@@ -1664,7 +1664,7 @@ func TestLexBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 	// PLRM binary token introducers occupy 0x80..0x9f. Bytes above that
 	// range remain ordinary name bytes and must not be split as tokens.
-	source := []byte{0xa0, 0xff, 'x', 132, 0x80, 0xfe}
+	source := []byte{0xa0, 0xff, 'x', 132, 0x80, 0, 0, 0, 0xfe}
 	tokens, err := New(source).All()
 	if err != nil {
 		t.Fatalf("scan high-byte names around a binary token: %v", err)
