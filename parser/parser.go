@@ -131,7 +131,14 @@ func (p *Parser) parseObject() (Node, error) {
 		node := Node{Kind: ArrayNode, Token: tok, Children: make([]Node, 0, len(values))}
 		for _, value := range values {
 			kind := lexer.Integer
-			if _, ok := value.(float64); ok { kind = lexer.Real }
+			switch value.(type) {
+			case int64:
+				// Integer values are emitted by the binary homogeneous-array decoder.
+			case float64:
+				kind = lexer.Real
+			default:
+				return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array element"}
+			}
 			node.Children = append(node.Children, Node{Kind: AtomNode, Token: lexer.Token{Kind: kind, Text: fmt.Sprint(value), Value: value, Start: tok.Start, End: tok.End}})
 		}
 		return node, nil
