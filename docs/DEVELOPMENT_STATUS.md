@@ -216,3 +216,5 @@ go vet ./...
 - 其余 Go 测试、race、fuzz、vet 和 Lexer/Parser 覆盖率步骤保持不变。
 - 提交：`19602d2eb6957b98b78b16561e8de3c08ce16e33`。
 - Run 273 的 Job 重跑后仍失败且无 steps/logs；当前仍没有测试通过或覆盖率数值证据。
+
+- Runner 诊断结果：固定 `ubuntu-24.04` 后 Run 276（`49977390095`）仍为 failure，Job `154050040027` 依旧没有步骤记录；说明问题不能简单归因于 `ubuntu-latest` 镜像漂移。需继续从 GitHub Actions 服务/仓库 Runner 配置侧排查。
