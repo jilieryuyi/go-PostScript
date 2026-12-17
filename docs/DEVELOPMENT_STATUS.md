@@ -462,3 +462,11 @@ go vet ./...
 - 加强 `TestParseBinaryObjectSequenceRejectsMismatchedObjectPayloadTypes`：针对 null、integer、real、name、boolean、string、immediately evaluated name、array 和 mark 九类对象，分别断言具体错误消息及 BOS Token 源位置。
 - 这让测试不仅确认失败，还能防止对象类型分派错误被统一错误或错误位置掩盖。仍集中在 `parser/parser_test.go`。
 - 测试提交：`8b7f96bf71bbdbafc31bd27b2461d8f7baf144a9`。CI 尚未提供可核验的步骤和日志，测试执行状态未确认。
+
+
+## 2026-12-17 — Homogeneous Number Array 空数组与深度边界
+
+- 在现有 `parser/parser_test.go` 增加 `TestParseEmptyHomogeneousArrayAtDepthLimit`。
+- 验证空 `[]any{}` 载荷能生成空 `ArrayNode`，并确认顶层 Homogeneous Number Array 在 maxDepth=1 时可合法解析。
+- 测试继续集中在 Parser 模块测试文件，没有新增测试文件。
+- 本次提交后仍需检查 GitHub Actions 是否真正进入执行步骤；没有有效 Go Runner 结果前，不报告测试通过或覆盖率达标。
