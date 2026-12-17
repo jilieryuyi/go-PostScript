@@ -288,3 +288,10 @@ go vet ./...
 - Parser 现在严格验证同质数值数组元素类型，仅接受 `int64` 和 `float64`，避免损坏 Token 被静默解释成整数。
 - 非法元素回归测试已合并至 `parser/parser_test.go`。
 - 最新代码提交：`832ad601eed0ebfc03f9c2ffb6aa433d43f1b2c8`；CI 执行结果待有效 Runner 日志确认。
+
+
+## 2026-12-17 — Binary Object Sequence 对象载荷校验
+
+- Parser 对 Binary Object Sequence 的各对象类型增加 Value 动态类型校验，阻止类型码与载荷不匹配的数据进入 AST。
+- 新增 9 类错误载荷回归测试，统一放在 `parser/parser_test.go`。
+- 最新测试提交：`c14fe9776b1608dbd5e14fc02e978efe8637c0c2`；CI 状态待有效执行记录确认。
