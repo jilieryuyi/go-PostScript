@@ -112,6 +112,9 @@ func (p *Parser) parse() (*Program, error) {
 }
 
 func (p *Parser) parseObject() (Node, error) {
+	if p == nil {
+		return Node{}, &SyntaxError{Message: "nil parser"}
+	}
 	tok, ok := p.current()
 	if !ok {
 		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
