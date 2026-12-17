@@ -680,3 +680,10 @@ go vet ./...
 
 - 最新 main HEAD `fa9c7b2263811d04a3d495eec8f838bc79341239` 已触发 Run `49990802104`；Job `154093718507` 在启动后立即失败，`runner_id=0`、`steps=[]`。
 - 没有 Go 命令执行记录，故本次重构尚未获得编译/测试验证，也没有新的覆盖率报告。后续仍需 Runner 可用后验证。
+
+
+## 2026-12-17 — Lexer 测试去重审计
+
+- 对照 `TestKindString` 与 `TestKindStringNamesEveryTokenKind`，确认二者覆盖相同的 Kind 值、期望字符串和未知 Kind 默认值，属于完全重复测试。
+- 删除后者，保留前者的完整枚举覆盖；没有删除独有断言，也没有新增测试文件。
+- 代码提交：`6f06d27530303b7778f839a594407ffbf5fdde5c`。CI Runner 仍需实际执行以确认完整测试结果。
