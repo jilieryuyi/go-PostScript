@@ -1495,3 +1495,12 @@
 - 因此，早期记录中“Form Feed 不终止注释”的说法错误；当前 `lexer/lexer.go` 的 `skipSpaceAndComments` 和 `lexer/lexer_test.go` 中的终止符用例符合第三版规范。无需修改生产代码或测试。
 - 已同步更正 `docs/SYNTAX_SUPPORT.md` 的注释规则矩阵和历史说明。参考：PLRM Third Edition §3.2（Syntax / Comments）。
 - 本次为文档纠错，不构成 Go 测试通过或覆盖率验收；当前 Actions runner 仍未执行测试步骤。
+
+
+## 2026-12-17 — main 最新提交 Runner 复核与解析覆盖率审计
+
+- 检查 main 当前 HEAD：`a47354155439d592abbdde33f444d92a5c1e2c17`。Lexer 与 Parser 的测试仍分别集中在 `lexer/lexer_test.go`、`parser/parser_test.go`，未新增测试文件。
+- 该提交对应 Go CI Run `50027369494` / Job `154215967469`，Runner Diagnostic Run `50027369487` / Jobs `154215967354`、`154215967799`。三个 Job 均 failure 且 `steps=null`；日志下载返回 BlobNotFound。没有证据表明 runner 执行过 checkout、Go 测试、coverage、race、fuzz 或 vet。
+- 再次静态审查 Lexer 文本扫描、二进制 token/BOS 解码以及 Parser 对象构造、名称执行属性、数组引用与深度控制。未发现足以证明为缺陷的新问题；在没有可运行验证的情况下，不修改生产解析逻辑、不堆叠猜测性测试。
+- 本轮未执行 gofmt、go test、race、fuzz、vet，也没有有效 coverprofile。Lexer / Parser 100% 语句覆盖率仍未测量、未验收；CI 失败属于 runner 启动前阻塞，不代表 Go 测试失败。
+- 后续执行顺序：恢复 runner 或 Go 执行环境 → 全量测试 → 分包覆盖率采集 → 按 coverprofile 定点补测 → race/fuzz/vet。测试继续按模块集中维护。
