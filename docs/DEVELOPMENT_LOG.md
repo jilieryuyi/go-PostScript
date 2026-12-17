@@ -1335,3 +1335,13 @@
 - 本轮未发现新的、能仅凭静态证据确认的生产代码缺陷；不做推测性修改，也不增加与现有用例等价的测试。当前 SYNTAX_SUPPORT 中仍明确列出 Appendix F 内置 system-name table、147/148 扩展及完整混合编码样本等未完成项，因此不能将现有实现称为完整 PostScript 语言覆盖。
 - 最新 Go CI Run `50012105582` Job `154164030079` 与 Runner Diagnostic Run `50012105911` 均失败，Job API 的 runner/steps 信息没有可执行步骤；日志请求返回 BlobNotFound。Go 1.23.2 容器没有仓库工作副本，且此前 GitHub DNS 访问失败，因此本轮仍未运行 gofmt、go test、race、fuzz、vet 或 coverage。
 - 结论：本轮是静态边界复核，不是测试验收；Lexer/Parser 100% 语句覆盖率仍未测量。解除 Runner/仓库访问阻塞后，必须先取得独立 coverprofile，再按实际未覆盖语句推进。
+
+
+## 2026-12-17 — Appendix F 标准系统名称表接入
+
+- 新增 `lexer/system_names.go`，实现可选的 `PLRMSystemNameTable` resolver，按 Adobe *PostScript Language Reference*, Third Edition, Appendix F 提供的索引映射解析标准系统名称。
+- 精确覆盖 Appendix F 的两个已分配区间：0–225（226 项）与 256–480（225 项）；226–255 为原表未分配区间，resolver 对其返回 `ok=false`。保留索引 48/49 均映射到 `cvs` 的规范表项，不擅自去重。
+- 不改变 `New` 的默认行为：默认仍保留未解析的 `EncodedSystemName`；需要扫描期替换时，调用方显式传入 `PLRMSystemNameTable{}` 或自定义 resolver。这样既提供标准表，也保留嵌入式解释器覆盖名称环境的能力。
+- Lexer 集中测试新增索引边界、未分配索引、重复名称、145/146 literal/executable token、BOS type 3/6 系统名称解析用例。Lexer 测试函数现为 134 个，仍集中于 `lexer/lexer_test.go`。
+- 代码/测试已提交，但 GitHub Actions 最新运行尚未提供可验证结果；当前没有本地仓库副本，因此尚未执行 gofmt、go test 或 coverage。不能将新增测试标记为通过，也不能宣称解析覆盖率达标。
+- 规范依据：Adobe PLRM 第三版 Appendix F（索引 0–480，含 226–255 空缺）及 §3.14.3（扫描时名称替换、未定义索引错误、literal/executable 属性）。详见项目语法支持矩阵。
