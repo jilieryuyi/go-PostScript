@@ -3458,3 +3458,24 @@ func TestLexASCII85AcceptsEveryPostScriptWhitespaceByte(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexNamesPreserveC1Bytes(t *testing.T) {
+	source := []byte{0x80, 'a', ' ', '/', 0x9f, 'b'}
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("Lex C1 bytes in names: %v", err)
+	}
+	if len(tokens) != 3 {
+		t.Fatalf("tokens = %#v, want name, literal name, EOF", tokens)
+	}
+	if tokens[0].Kind != Name || tokens[0].Value != string([]byte{0x80, 'a'}) {
+		t.Errorf("executable name = (%s, % x), want (%s, 80 61)", tokens[0].Kind, []byte(tokens[0].Value.(string)), Name)
+	}
+	if tokens[1].Kind != LiteralName || tokens[1].Value != string([]byte{0x9f, 'b'}) {
+		t.Errorf("literal name = (%s, % x), want (%s, 9f 62)", tokens[1].Kind, []byte(tokens[1].Value.(string)), LiteralName)
+	}
+	if tokens[0].Text != string([]byte{0x80, 'a'}) || tokens[1].Text != string([]byte{'/', 0x9f, 'b'}) {
+		t.Errorf("raw token text not preserved: %#v", tokens[:2])
+	}
+}
