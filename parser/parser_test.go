@@ -3372,3 +3372,52 @@ func TestCloneTokenValuePreservesPrefixViewsOfSharedBacking(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCloneTokenValuePreservesContainedOverlappingSliceViews(t *testing.T) {
+	t.Run("interface slice", func(t *testing.T) {
+		backing := []any{"zero", "one", "two", "three", "four"}
+		wide := backing[:2]
+		shifted := backing[1:3]
+		cloned := cloneTokenValue([]any{wide, shifted}).([]any)
+		wideClone := cloned[0].([]any)
+		shiftedClone := cloned[1].([]any)
+		if len(wideClone) != 2 || cap(wideClone) != 5 || len(shiftedClone) != 2 || cap(shiftedClone) != 4 {
+			t.Fatalf("cloned views len/cap = %d/%d and %d/%d, want 2/5 and 2/4", len(wideClone), cap(wideClone), len(shiftedClone), cap(shiftedClone))
+		}
+		if &wideClone[1] != &shiftedClone[0] {
+			t.Fatal("contained offset []any views do not share cloned backing storage")
+		}
+		shiftedClone[0] = "updated through shifted view"
+		if wideClone[1] != "updated through shifted view" {
+			t.Fatalf("overlapping []any clone write not visible: %#v", wideClone)
+		}
+		backing[1] = "source changed"
+		if wideClone[1] != "updated through shifted view" {
+			t.Fatalf("cloned []any views alias source backing storage: %#v", wideClone)
+		}
+	})
+
+	t.Run("byte slice", func(t *testing.T) {
+		backing := []byte{10, 20, 30, 40, 50}
+		wide := backing[:2]
+		shifted := backing[1:3]
+		cloned := cloneTokenValue([]any{wide, shifted}).([]any)
+		wideClone := cloned[0].([]byte)
+		shiftedClone := cloned[1].([]byte)
+		if len(wideClone) != 2 || cap(wideClone) != 5 || len(shiftedClone) != 2 || cap(shiftedClone) != 4 {
+			t.Fatalf("cloned views len/cap = %d/%d and %d/%d, want 2/5 and 2/4", len(wideClone), cap(wideClone), len(shiftedClone), cap(shiftedClone))
+		}
+		if &wideClone[1] != &shiftedClone[0] {
+			t.Fatal("contained offset []byte views do not share cloned backing storage")
+		}
+		shiftedClone[0] = 99
+		if wideClone[1] != 99 {
+			t.Fatalf("overlapping []byte clone write not visible: %v", wideClone)
+		}
+		backing[1] = 88
+		if wideClone[1] != 99 {
+			t.Fatalf("cloned []byte views alias source backing storage: %v", wideClone)
+		}
+	})
+}
