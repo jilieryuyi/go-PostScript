@@ -745,6 +745,9 @@ func TestParseBinaryObjectSequenceRejectsNegativeArrayReferenceComponents(t *tes
 		{name: "negative-offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 0}},
 		{name: "negative-length", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}},
 		{name: "both-negative", ref: lexer.BinaryArrayReference{Offset: -1, Length: -1}},
+		{name: "offset-beyond-end-with-empty-range", ref: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
+		{name: "length-beyond-end", ref: lexer.BinaryArrayReference{Offset: 0, Length: 2}},
+		{name: "integer-overflow-range", ref: lexer.BinaryArrayReference{Offset: int(^uint(0) >> 1), Length: 1}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
