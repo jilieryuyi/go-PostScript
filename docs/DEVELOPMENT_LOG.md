@@ -787,3 +787,9 @@
 - 每个子用例都检查 SyntaxError 类型、统一错误消息和 Binary Object Sequence Token 的源位置。
 - 测试归并在 `parser/parser_test.go`，代码提交 `77cfc63c9d7a9d935705c8e402c6d3f7de870965`。
 - 自动化 CI 尚无可读取的 job steps/logs，测试执行与覆盖率仍待确认。
+
+## 2026-12-17 — BOS 载荷错误诊断
+
+- 加强 Parser 的 BOS 对象载荷类型错误测试，逐类断言九种对象类型的具体错误消息和 token 源位置。
+- 测试保留在 `parser/parser_test.go`，提交 `8b7f96bf71bbdbafc31bd27b2461d8f7baf144a9`。
+- CI job 尚无可读取 steps/logs，因此本次测试仍未取得可验证的运行结果。
