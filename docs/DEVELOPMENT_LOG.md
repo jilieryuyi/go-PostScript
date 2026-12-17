@@ -957,3 +957,10 @@
 - 将 opaque 分段测试扩展为 CR/LF、CR/普通字节、CR/CRLF 三组输入，并在每个 segment 后断言 `pendingCR` 的精确状态。
 - 此矩阵针对 CR 状态跨 segment 延续、被非 LF 字节打断后重新处理 CR，以及连续换行计数的边界；不改变生产代码。
 - 测试仍集中于 `lexer/lexer_test.go`。提交：`1bed9e91cdec276e89395e7d4a9e051d06438cd9`、`8e3824eeb144c968ae96f6941c63e556cdeb67ed`。尚未执行 Go 测试。
+
+
+## 2026-12-17 — 数值转换范围边界回归
+
+- 新增 `TestParseNumberIntegerRangeAndOverflow`，用表驱动方式覆盖有符号 64 位整数边界、超界十进制整数的 float64 回退、radix 64 位无符号边界与溢出，以及极大十进制数的浮点溢出拒绝。
+- 继续将 Lexer 数值测试集中维护在 `lexer/lexer_test.go`，没有创建零散测试文件。
+- 提交：`f2a09ce9f6cbdb59cbb2b411532bc6a1a8cea4e1`。尚未执行 Go 测试。
