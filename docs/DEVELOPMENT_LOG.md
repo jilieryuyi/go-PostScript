@@ -151,3 +151,12 @@
 - 调整“类似 radix 数字”的负例：含不完整 # 转义的 token 不能误判为普通 Name；专门增加不完整/非法 radix-like name escape 测试。
 - CI 增加 Lexer 与 Parser 各 5 秒的 Fuzz smoke test，除常规单测、race detector、vet、覆盖率外持续检查随机输入健壮性。
 - 对最新 Actions job 执行一次重跑；仍然在 Runner 分配前失败，步骤与日志均为空。此状态是 Actions 执行基础设施故障，不代表代码测试通过或失败。
+
+
+## 2026-12-17 — 扩展 100% 解析目标至完整语言编码
+
+- 对照 Adobe PLRM 第三版第 3.14 节确认：PostScript 不只有 ASCII 语法，还定义 Binary Token Encoding（132–149）与 Binary Object Sequence Encoding（128–131），LanguageLevel 2/3 程序允许 ASCII 与二进制编码混合。
+- 因此当前 Lexer/Parser 首轮仅覆盖 ASCII 编码，不能称为完整 PostScript 语言解析 100%。已将 Binary Token、Binary Object Sequence、混合编码扫描纳入 docs/SYNTAX_SUPPORT.md 的未完成清单。
+- 二进制实现需单独设计字节序/number representation、长度边界、system name table、homogeneous number array、normal/extended object-sequence header、对象引用 offset 与 malformed token 诊断；不能简单把 128–159 当作普通名称字节。
+- 规范来源：Adobe《PostScript Language Reference》第三版，§3.14.1–§3.14.4（纸本页 158–171）；官方 PDF 在线版见 Adobe PLRM。
+- CI 继续无法分配 runner；最近一次重跑同样没有执行 steps。尚无 go test / race / fuzz / coverage 的有效结果。
