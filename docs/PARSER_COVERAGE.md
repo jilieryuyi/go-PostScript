@@ -23,3 +23,10 @@
 - Runner Diagnostic 最近三次运行 `50045809658`、`50045819463`、`50045827501` 均失败；最新 Ubuntu/Windows Jobs `154279481584` / `154279481841` 没有 steps。当前证据表明工作流未进入测试命令，不是测试断言失败的证据。
 - 本地尝试使用 Go 1.23.2 克隆仓库执行测试，但容器 DNS 无法解析 `github.com`，因此没有本地测试结果。
 - `lexer.cover`、`parser.cover` 均未生成，覆盖率状态仍为**未测量**。恢复真实执行能力后，分别执行 Lexer/Parser 覆盖率采集和 `go tool cover -func`，再针对未覆盖语句在现有模块测试文件中补测。
+
+
+## 2026-12-17 — Ubuntu 22.04 Runner 探测结果
+
+- 为验证是否仅 Ubuntu 24.04 runner 池异常，新增 Ubuntu 22.04 smoke-test，并保留 Ubuntu 24.04 与 Windows 探测。
+- Diagnostic Run `50046142410`（#295）三个 jobs（Ubuntu 22.04 `154280564579`、Ubuntu 24.04 `154280564434`、Windows `154280564064`）全部在无 steps/日志状态下失败；Go CI Run `50046142848`（#1007）Job `154280566865` 同样无 steps/日志。
+- 更换 runner 镜像版本未能启动任何 job，故测试命令仍未执行，不能得出测试通过/失败结论。没有 `lexer.cover` / `parser.cover`，覆盖率仍为**未测量**。
