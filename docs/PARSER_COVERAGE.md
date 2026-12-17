@@ -15,3 +15,11 @@
 - Runner Diagnostic Run `50045368182`（run #288）中 Ubuntu Job `154277894276`、Windows Job `154277893645` 均没有 steps。工作流未执行测试命令，不能据此判断测试断言失败或通过。
 - 本次复跑没有产出 `lexer.cover` / `parser.cover`。Parser 语句覆盖率仍未测量；不能用 115 个测试声明或静态审查代替覆盖率数据。
 - 执行恢复后的验收顺序：`go test ./...`；分别生成 Lexer/Parser coverprofile；检查每个函数未覆盖语句；仅在现有 `lexer/lexer_test.go`、`parser/parser_test.go` 内补齐同模块用例；最后复跑 race、fuzz、vet 和全量测试。
+
+
+## 2026-12-17 — 最新 CI 阻塞复核
+
+- Go CI 最近三次运行 `50045809706`、`50045819362`、`50045827359` 均失败；最新 Job `154279480240` 没有 steps 或日志。
+- Runner Diagnostic 最近三次运行 `50045809658`、`50045819463`、`50045827501` 均失败；最新 Ubuntu/Windows Jobs `154279481584` / `154279481841` 没有 steps。当前证据表明工作流未进入测试命令，不是测试断言失败的证据。
+- 本地尝试使用 Go 1.23.2 克隆仓库执行测试，但容器 DNS 无法解析 `github.com`，因此没有本地测试结果。
+- `lexer.cover`、`parser.cover` 均未生成，覆盖率状态仍为**未测量**。恢复真实执行能力后，分别执行 Lexer/Parser 覆盖率采集和 `go tool cover -func`，再针对未覆盖语句在现有模块测试文件中补测。
