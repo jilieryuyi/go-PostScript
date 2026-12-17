@@ -2623,18 +2623,27 @@ func TestLexerKindStringExhaustive(t *testing.T) {
 	}
 }
 
-// TestScanWordRejectsEmptyInternalInput exercises the defensive branch used
-// when scanWord is called directly with a delimiter. Next normally dispatches
-// delimiters before reaching scanWord, but keeping this guard prevents an
-// internal caller from silently accepting an empty token.
+// TestScanWordRejectsEmptyInternalInput exercises defensive branches used
+// when scanWord is called directly with a delimiter or at end of input.
 func TestScanWordRejectsEmptyInternalInput(t *testing.T) {
-	for _, source := range []string{"]", ")", " ", "%"} {
-		t.Run(fmt.Sprintf("byte-%02x", source[0]), func(t *testing.T) {
-			l := New([]byte(source))
+	tests := []struct {
+		name string
+		source string
+		wantMessage string
+	}{
+		{name: "array end", source: "]", wantMessage: "unexpected byte"},
+		{name: "parenthesis end", source: ")", wantMessage: "unexpected byte"},
+		{name: "space", source: " ", wantMessage: "unexpected byte"},
+		{name: "comment", source: "%", wantMessage: "unexpected byte"},
+		{name: "eof", source: "", wantMessage: "unexpected end of input"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			l := New([]byte(tt.source))
 			start := l.position()
 			token, err := l.scanWord(start)
 			if err == nil {
-				t.Fatalf("scanWord(%q) = (%#v, nil), want lexical error", source, token)
+				t.Fatalf("scanWord(%q) = (%#v, nil), want lexical error", tt.source, token)
 			}
 			lexErr, ok := err.(*LexError)
 			if !ok {
@@ -2643,8 +2652,8 @@ func TestScanWordRejectsEmptyInternalInput(t *testing.T) {
 			if lexErr.Position != start {
 				t.Errorf("error position = %+v, want %+v", lexErr.Position, start)
 			}
-			if !strings.Contains(lexErr.Message, "unexpected byte") {
-				t.Errorf("error message = %q, want unexpected byte", lexErr.Message)
+			if !strings.Contains(lexErr.Message, tt.wantMessage) {
+				t.Errorf("error message = %q, want substring %q", lexErr.Message, tt.wantMessage)
 			}
 			if l.off != 0 {
 				t.Errorf("lexer offset = %d, want unchanged offset 0", l.off)
