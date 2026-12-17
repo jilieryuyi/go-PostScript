@@ -1292,6 +1292,35 @@ func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceResolverPreservesUint32IndexBoundary(t *testing.T) {
+	const maxIndex = uint32(^uint32(0))
+	for _, objectType := range []byte{3, 6} {
+		t.Run(fmt.Sprintf("type-%d", objectType), func(t *testing.T) {
+			called := false
+			resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+				called = true
+				if index != maxIndex {
+					t.Fatalf("resolver index = %d, want %d", index, maxIndex)
+				}
+				return "boundaryName", true
+			})
+			record := bosObject(objectType, 0xffff, maxIndex, false)
+			record[0] |= 0x80
+			tokens, err := NewWithSystemNameResolver(bosNormal(128, 1, record, false), resolver).All()
+			if err != nil {
+				t.Fatalf("resolve maximum uint32 index: %v", err)
+			}
+			if !called {
+				t.Fatal("system-name resolver was not called")
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if seq.Objects[0].Value != "boundaryName" {
+				t.Fatalf("resolved value = %#v, want boundaryName", seq.Objects[0].Value)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRejectsUnknownResolvedSystemName(t *testing.T) {
 	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
 		if index == 1 { return "add", true }
