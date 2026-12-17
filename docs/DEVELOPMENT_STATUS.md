@@ -1,3 +1,10 @@
+## 2026-12-17 — main HEAD 1164919 后的 Lexer 边界补测
+
+- 最新代码变更：在 lexer/lexer_test.go 增加 TestAdvanceOpaqueRejectsInvalidAdvanceState，覆盖 advanceOpaque 的 nil receiver、负数/零推进量、负 offset、offset 位于输入末尾及超出末尾的防御性分支。
+- 测试布局不变：Lexer 仍为 lexer/lexer_test.go，Parser 仍为 parser/parser_test.go；没有新增零散测试文件，未改动 Parser 生产代码。
+- 已同步记录至 docs/PARSER_COVERAGE.md 与 docs/DEVELOPMENT_LOG.md。
+- 验证状态：GitHub Actions 最新 Go CI/Runner Diagnostic jobs 仍在 runner 分配阶段失败（runner_id=0、steps=[]）。本轮没有可执行的 Go 测试环境，未运行 go test、race、fuzz、vet，也未生成 coverprofile。Lexer/Parser 语句覆盖率仍为未测量，100% 目标未验收。
+
 ## 2026-12-17 — main HEAD 85bb221：覆盖率目标纳入 CI 验收
 
 - 已在 `.github/workflows/ci.yml` 增加 Lexer、Parser 两个包的 100% 语句覆盖率强制门禁；报告缺失、空报告或总覆盖率不是 `100.0%` 均会失败。
