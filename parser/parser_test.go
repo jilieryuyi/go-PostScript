@@ -343,3 +343,18 @@ func TestParseRejectsMalformedHomogeneousArrayToken(t *testing.T) {
 		t.Fatalf("error = %#v, want homogeneous array payload SyntaxError", err)
 	}
 }
+
+func TestParseEncodedSystemNameReferences(t *testing.T) {
+	tokens, err := lexer.New([]byte{145, 7, 146, 8}).All()
+	if err != nil { t.Fatal(err) }
+	program, err := New(tokens).Parse()
+	if err != nil { t.Fatal(err) }
+	if len(program.Nodes) != 2 || program.Nodes[0].Token.Kind != lexer.EncodedName || program.Nodes[1].Token.Kind != lexer.EncodedName {
+		t.Fatalf("encoded name nodes = %#v", program.Nodes)
+	}
+	first := program.Nodes[0].Token.Value.(lexer.EncodedSystemName)
+	second := program.Nodes[1].Token.Value.(lexer.EncodedSystemName)
+	if first.Index != 7 || !first.Literal || second.Index != 8 || second.Literal {
+		t.Fatalf("encoded system names = %#v, %#v", first, second)
+	}
+}
