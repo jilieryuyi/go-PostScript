@@ -635,3 +635,8 @@ go vet ./...
 
 - 任意 Token 流 Fuzz 对成功解析的 AST 增加递归结构检查，覆盖节点类型、起始 Token 类型及 Atom 无子节点约束。
 - 代码提交：`da63cd6fec6c85ecb7e11212db5b0b274fc6d550`。实际执行结果待 CI 可用 Runner 验证。
+
+## 2026-12-17 — 源码 Fuzz 混合复合 AST 校验
+
+- `FuzzParserNeverPanics` 新增数组/过程/字典交错嵌套种子，并校验成功解析 AST 的节点类型一致性、Atom 叶节点约束和默认深度上限。
+- 代码提交：`3c30a52e62d90428a0b7612f1cdd5281f7555089`。尚未获得实际 Go 执行和覆盖率数据。
