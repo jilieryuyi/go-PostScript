@@ -187,7 +187,6 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 		return Token{}, &LexError{Position: start, Message: "binary object sequence: " + message}
 	}
 	little := typ == 129 || typ == 131
-	native := typ == 130 || typ == 131
 	read := func(n int) ([]byte, error) {
 		if n < 0 || len(l.src)-l.off < n {
 			return nil, fmt.Errorf("truncated header: need %d bytes", n)
