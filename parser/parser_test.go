@@ -527,6 +527,9 @@ func TestParseDictionaryOperandOrderAndNesting(t *testing.T) {
 	if dict.Kind != DictionaryNode || len(dict.Children) != 4 {
 		t.Fatalf("unexpected dictionary structure: %#v", dict)
 	}
+	if !dict.Executable {
+		t.Fatal("dictionary construction node must be executable")
+	}
 	if dict.Children[0].Token.Value != "a" || dict.Children[1].Kind != ArrayNode ||
 		dict.Children[2].Token.Value != "b" || dict.Children[3].Kind != ProcedureNode {
 		t.Fatalf("dictionary operand order was not preserved: %#v", dict.Children)
