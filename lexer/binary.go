@@ -218,13 +218,13 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 	payloadSize := totalSize - headerSize
 	if payloadSize > len(l.src)-l.off { return fail("truncated sequence payload") }
 	payload := l.src[l.off:l.off+payloadSize]
-	seq, decodeErr := decodeBinaryObjectSequence(typ, topCount, totalSize, payload, little, native)
+	seq, decodeErr := decodeBinaryObjectSequence(typ, topCount, totalSize, payload, little)
 	if decodeErr != nil { return fail(decodeErr.Error()) }
 	l.advanceOpaque(payloadSize)
 	return l.token(BinaryObjectSequence, start, seq), nil
 }
 
-func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little, native bool) (*BinaryObjectSequence, error) {
+func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little bool) (*BinaryObjectSequence, error) {
 	u16 := func(p []byte) uint16 {
 		if little { return binary.LittleEndian.Uint16(p) }
 		return binary.BigEndian.Uint16(p)
