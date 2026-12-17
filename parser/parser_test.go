@@ -1344,16 +1344,39 @@ func TestParseConcurrentCallsShareCachedResult(t *testing.T) {
 }
 
 
-func TestParseBinaryObjectSequenceRejectsTypedNilPayload(t *testing.T) {
-	var sequence *lexer.BinaryObjectSequence
-	tokens := []lexer.Token{
-		{Kind: lexer.BinaryObjectSequence, Value: sequence},
-		{Kind: lexer.EOF},
+func TestParseBinaryObjectSequenceRejectsMalformedPayloads(t *testing.T) {
+	var typedNil *lexer.BinaryObjectSequence
+	tests := []struct {
+		name string
+		value any
+	}{
+		{name: "nil-interface", value: nil},
+		{name: "typed-nil", value: typedNil},
+		{name: "wrong-payload-type", value: "not a binary object sequence"},
+		{name: "negative-top-level-count", value: &lexer.BinaryObjectSequence{TopLevelCount: -1}},
+		{name: "top-level-count-exceeds-records", value: &lexer.BinaryObjectSequence{TopLevelCount: 1}},
 	}
-	if _, err := New(tokens).Parse(); err == nil {
-		t.Fatal("typed nil binary object sequence should be rejected")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: tt.value, Start: lexer.Position{Offset: 4, Line: 2, Column: 3}},
+				{Kind: lexer.EOF},
+			}
+			_, err := New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != "invalid binary object sequence payload" {
+				t.Errorf("message = %q, want invalid binary object sequence payload", syntaxErr.Message)
+			}
+			if syntaxErr.Position != (lexer.Position{Offset: 4, Line: 2, Column: 3}) {
+				t.Errorf("position = %+v, want binary token start", syntaxErr.Position)
+			}
+		})
 	}
 }
+
 
 func TestParseObjectRejectsEOFDirectly(t *testing.T) {
 	p := New([]lexer.Token{{Kind: lexer.EOF}})
