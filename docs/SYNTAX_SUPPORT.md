@@ -29,7 +29,7 @@
 | Source positions | byte offset、line、column | implemented |
 | Binary token encoding | 已实现 132–146 的整数/定点/实数/布尔/字符串及 system-name index、可选 resolver 扫描期替换和 149 homogeneous number array；提供可选 PLRMSystemNameTable（Appendix F 已分配索引 0–225、256–480）；147/148 Display PostScript extension 不支持 | partial |
 | Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real、top-level tag 保留、native real host-format 解码，以及包含零长度数组/字符串在内的 offset/边界校验；可注入 PLRMSystemNameTable 完成 Appendix F 名称解析 | implemented |
-| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；集中测试覆盖 ASCII number/name、注释和括号字符串上下文中的高位字节；仍需完成 Appendix F 内置名称表与完整混合流样本验证 | partial |
+| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；集中测试覆盖 ASCII number/name、注释和括号字符串上下文中的高位字节；Appendix F 表已提供为可选 resolver，仍需补充真实混合编码文件样本与更广泛的 LanguageLevel 2/3 回归 | partial |
 
 ## 语法范围
 
@@ -133,7 +133,7 @@ PostScript 中 `<<` 与 `>>` 是执行时构造字典的特殊操作符。Parser
 
 ## 规范范围补充：二进制语言编码
 
-PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Token Encoding 和 Binary Object Sequence Encoding；LanguageLevel 2/3 扫描器可在同一程序中混合识别这些编码。当前 Lexer/Parser 首轮只实现 ASCII 形式，因此不能把当前已覆盖的 ASCII 词法清单称为完整 PostScript 语言解析覆盖。
+PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Token Encoding 和 Binary Object Sequence Encoding；LanguageLevel 2/3 扫描器可在同一程序中混合识别这些编码。当前实现已覆盖 ASCII、Binary Token Encoding（标准类型 132–146、149）及 Binary Object Sequence（128–131）的首轮解码路径，并具备部分混合扫描边界处理；但混合编码真实文件回归、PLRM 逐项规范复核和实际测试执行仍未完成，因此不能把当前实现称为完整 PostScript 语言解析覆盖。
 
 - Binary token encoding：PLRM 3.14.1，token type 132–149；整数、定点数、实数、布尔、短/长字符串、编码系统名称及 homogeneous number array。
 - Binary object sequence：PLRM 3.14.2，token type 128–131；包含 normal/extended header、8-byte object records、子数组和字符串数据区。
@@ -292,3 +292,11 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - 修正本矩阵中“内置 Appendix F table 尚未提供/待补齐”的过时描述。该表是可选 resolver，并非默认启用：调用方需通过 `NewWithSystemNameResolver` 显式注入。
 - 复核 `TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive` 时发现原有 EOF 断言误用了新 Lexer 的首个 token，实际没有验证同一输入流消费后的 EOF。本轮修正为复用同一 Lexer 并断言第二次 `Next()` 返回 EOF；测试仍归并于 `lexer/lexer_test.go`，未增加测试文件。
 - 本次修改尚未由 Go Runner 执行；不报告测试通过或覆盖率数据。
+
+
+## 2026-12-17 — 二进制编码范围说明纠偏
+
+- 修正“当前 Lexer/Parser 首轮只实现 ASCII”的过时总述。当前代码已实现标准 Binary Token Encoding（132–146、149）与 Binary Object Sequence（128–131）的首轮解析，并覆盖部分 ASCII/binary 混合边界。
+- 修正混合编码矩阵中“Appendix F 内置名称表仍待完成”的描述：`PLRMSystemNameTable` 已存在，但通过 `NewWithSystemNameResolver` 显式注入，默认 Lexer 不自动启用。
+- Binary Token 147/148 属于 Display PostScript 扩展，仍明确列为标准 PostScript 第三版范围之外；混合编码真实 PS/EPS 样本与完整规范复核仍未完成。
+- 本次只纠正文档范围与状态，不改变解析实现；GitHub Actions 重试仍未启动 runner，因此不报告测试通过或覆盖率数据。
