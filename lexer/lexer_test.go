@@ -3229,6 +3229,9 @@ func TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples(t *testing.T) {
 	for _, source := range []string{
 		"<~v!!!!~>", // 'v' is outside the ASCII85 digit alphabet.
 		"<~!!!!!v~>",
+		"<~y!!!!~>", // 'y' is a btoa extension, not a PostScript ASCII85 abbreviation.
+		"<~!!!!!y~>",
+		"<~!~x>",
 		"<~uuuuu~>", // Five maximum digits exceed an unsigned 32-bit tuple.
 		"<~zz~>",    // 'z' is only valid as a complete four-byte zero tuple.
 	} {
