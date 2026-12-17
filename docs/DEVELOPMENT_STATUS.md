@@ -11,8 +11,8 @@
 
 ## 已有实现
 
-- Lexer：数字、可执行名称、literal name（含空名称）、immediately evaluated name（`//name`）、名称转义、注释、括号字符串、十六进制字符串、ASCII85 字符串、定界符和源位置。
-- Parser：顶层对象序列、整数/实数/名称/literal name/immediately evaluated name/字符串原子对象、数组/过程/字典递归结构、闭合符校验、复合结构最大深度；字典只保留操作数序列，键值语义由执行阶段处理。
+- Lexer：ASCII 数字、名称及转义、注释、括号/十六进制/ASCII85 字符串、定界符和源位置；Binary Token 首轮已支持 132–144、149，Boolean 和 homogeneous number array。
+- Parser：顶层对象序列、整数/实数/布尔/名称/literal name/immediately evaluated name/字符串原子对象、数组/过程/字典递归结构、homogeneous number array、闭合符校验及深度限制；字典只保留操作数序列。
 - Parser 对非法词法 token 明确报错。
 
 ## 本轮测试扩展
@@ -46,3 +46,10 @@ go vet ./...
 - 覆盖十进制符号、指数实数、基数边界、非法数字字符、空输入及不完整指数等分支。
 - 修正文档对 Parser 的描述：Parser 不校验字典操作数数量或键类型，只保留 `<< ... >>` 对象序列，运行时负责语义检查。
 - 本次仍未获得 GitHub Actions 的实际执行结果，不能标记测试通过或宣称覆盖率达标。
+
+## Binary Token 当前边界
+
+- 已有首轮解码：132–136 整数、137 定点数、138–140 实数、141 布尔、142–144 字符串、149 homogeneous number array。
+- 未完成：128–131 Binary Object Sequence；145/146 encoded system names；147/148 Display PostScript user-name 扩展。
+- 混合流目前已支持 binary token byte 终止前一 ASCII name/number，以及 binary string payload 的不透明读取；仍需更全面的 PLRM 交错编码测试。
+- 本阶段测试已写入集中测试文件，但 Actions runner 未运行测试步骤；测试状态仍为未验证。
