@@ -209,3 +209,10 @@ go vet ./...
 - 为测试 Job 设置 20 分钟超时，避免异常 Runner/测试任务无限占用。
 - 提交：`56e6091df1c46c41d71022dd6f8e9371fb176511`。
 - 上一轮 Run 268 的 Job 重跑后曾重新进入 queued（Job ID `154049428517`）；尚未取得 steps、日志或测试结果。
+
+## 2026-12-17 — CI Runner 镜像诊断
+
+- 将 CI runner 从浮动的 `ubuntu-latest` 固定为 `ubuntu-24.04`，作为 Runner 分配/启动异常的诊断变量。
+- 其余 Go 测试、race、fuzz、vet 和 Lexer/Parser 覆盖率步骤保持不变。
+- 提交：`19602d2eb6957b98b78b16561e8de3c08ce16e33`。
+- Run 273 的 Job 重跑后仍失败且无 steps/logs；当前仍没有测试通过或覆盖率数值证据。
