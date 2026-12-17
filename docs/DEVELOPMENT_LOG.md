@@ -160,3 +160,11 @@
 - 二进制实现需单独设计字节序/number representation、长度边界、system name table、homogeneous number array、normal/extended object-sequence header、对象引用 offset 与 malformed token 诊断；不能简单把 128–159 当作普通名称字节。
 - 规范来源：Adobe《PostScript Language Reference》第三版，§3.14.1–§3.14.4（纸本页 158–171）；官方 PDF 在线版见 Adobe PLRM。
 - CI 继续无法分配 runner；最近一次重跑同样没有执行 steps。尚无 go test / race / fuzz / coverage 的有效结果。
+
+
+## 2026-12-17 — ASCII85 测试用例一致性修正
+
+- 复核 Lexer 集中测试时发现，ASCII85 负例列表错误地将 `!!!!!z` 标记为非法，但同一测试又将其作为合法样例验证。
+- ASCII85 的 `z` 零组允许出现在完整五字符组边界之后；因此从非法样例列表移除该输入，保留在合法边界测试中。
+- 修改仅涉及现有 `lexer/lexer_test.go`，不新增测试文件，继续保持每个模块一个主要测试文件。
+- 对应测试仍待 GitHub Actions runner 实际执行；不将修正提交等同于测试通过。
