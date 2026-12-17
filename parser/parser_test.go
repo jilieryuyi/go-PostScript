@@ -313,7 +313,7 @@ func TestSyntaxErrorIncludesSourcePosition(t *testing.T) {
 }
 
 func TestParseBinaryBooleanAndHomogeneousArray(t *testing.T) {
-	source := []byte{141, 1, 149, 0, 0, 2, 0, 0, 0, 3, 0xff, 0xff, 0xff, 0xfe, 128}
+	source := []byte{141, 1, 149, 0, 0, 2, 0, 0, 0, 3, 0xff, 0xff, 0xff, 0xfe}
 	tokens, err := lexer.New(source).All()
 	if err != nil { t.Fatal(err) }
 	program, err := New(tokens).Parse()
