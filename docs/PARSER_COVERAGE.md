@@ -443,3 +443,11 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 新增测试随后整理格式，未新增测试文件、未修改生产解析代码。
 - 代码提交：`609fd02`；格式整理提交：`4c596c4`。
 - 本轮尚未取得 Go runner 执行结果，因此新增测试未宣称通过；语句覆盖率仍未测量。
+
+
+## 2026-12-17 — Binary object executable attribute matrix
+
+- 在 `parser/parser_test.go` 增加 `TestBinaryObjectNodeExecutableAttributeMatrix`，覆盖二进制对象类型 0/1/2/3/4/5/6/10 的 Executable 属性语义，以及 Type 3 编码系统名称 Literal 位优先规则、Type 6 忽略 Executable 位的规则。
+- 每个用例同时校验 AST atom 类型、Token.Kind、源位置和原始 Value 保留情况。
+- 代码提交：`86ecec4`；格式整理提交：`b6221d9`。测试文件仍按 Parser 模块集中，未新增文件、未改生产代码。
+- 本轮尚未取得可执行 Go runner；新增测试未获得实际编译或执行结果，覆盖率仍未测量。
