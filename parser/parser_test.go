@@ -465,3 +465,23 @@ func TestParseBinaryObjectSequenceCountsEnclosingCompositeDepth(t *testing.T) {
 		t.Fatalf("depth 2 should accept one ASCII array containing an empty binary sequence: %v", err)
 	}
 }
+
+func TestParseBinaryObjectSequenceNameAttributes(t *testing.T) {
+	payload := []byte{
+		0x83, 0, 0, 1, 0, 0, 0, 24,
+		0x03, 0, 0, 1, 0, 0, 0, 25,
+		0x06, 0, 0, 1, 0, 0, 0, 26,
+		'n', 'l', 'i',
+	}
+	tokens, err := lexer.New(append([]byte{128, 3, 0, 31}, payload...)).All()
+	if err != nil { t.Fatal(err) }
+	program, err := New(tokens).Parse()
+	if err != nil { t.Fatal(err) }
+	children := program.Nodes[0].Children
+	if len(children) != 3 ||
+		children[0].Token.Kind != lexer.Name || children[0].Token.Value != "n" ||
+		children[1].Token.Kind != lexer.LiteralName || children[1].Token.Value != "l" ||
+		children[2].Token.Kind != lexer.ImmediatelyEvaluatedName || children[2].Token.Value != "i" {
+		t.Fatalf("binary name attributes = %#v", children)
+	}
+}
