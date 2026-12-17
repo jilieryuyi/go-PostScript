@@ -380,7 +380,6 @@ func (p *Parser) parseObject() (Node, error) {
 		if p.depth >= p.maxDepth {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "maximum composite nesting depth exceeded"}
 		}
-		p.pos++
 		seq, ok := tok.Value.(*lexer.BinaryObjectSequence)
 		if !ok || seq == nil || seq.TopLevelCount < 1 || seq.TopLevelCount > len(seq.Objects) {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid binary object sequence payload"}
@@ -389,17 +388,21 @@ func (p *Parser) parseObject() (Node, error) {
 		path := make(map[int]bool)
 		for i := 0; i < seq.TopLevelCount; i++ {
 			child, err := binaryObjectNode(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth)
-			if err != nil { return Node{}, err }
+			if err != nil {
+				return Node{}, err
+			}
 			node.Children = append(node.Children, child)
 		}
+		p.pos++
 		return node, nil
 	case lexer.HomogeneousNumberArray:
 		if p.depth >= p.maxDepth {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "maximum composite nesting depth exceeded"}
 		}
-		p.pos++
 		values, ok := tok.Value.([]any)
-		if !ok { return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array payload"} }
+		if !ok {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array payload"}
+		}
 		node := Node{Kind: ArrayNode, Token: tok, Children: make([]Node, 0, len(values))}
 		for _, value := range values {
 			kind := lexer.Integer
@@ -413,6 +416,7 @@ func (p *Parser) parseObject() (Node, error) {
 			}
 			node.Children = append(node.Children, Node{Kind: AtomNode, Token: lexer.Token{Kind: kind, Text: fmt.Sprint(value), Value: value, Start: tok.Start, End: tok.End}})
 		}
+		p.pos++
 		return node, nil
 	case lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "unexpected closing delimiter " + tok.Kind.String()}
