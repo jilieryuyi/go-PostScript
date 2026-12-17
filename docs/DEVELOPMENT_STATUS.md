@@ -295,3 +295,11 @@ go vet ./...
 - Parser 对 Binary Object Sequence 的各对象类型增加 Value 动态类型校验，阻止类型码与载荷不匹配的数据进入 AST。
 - 新增 9 类错误载荷回归测试，统一放在 `parser/parser_test.go`。
 - 最新测试提交：`c14fe9776b1608dbd5e14fc02e978efe8637c0c2`；CI 状态待有效执行记录确认。
+
+
+## 2026-12-17 — BOS Name execution attribute
+
+- Parser 集中测试补齐 BOS type 3/6 的名称执行属性分支：literal/executable Name、未解析系统名称引用及 ImmediatelyEvaluatedName。
+- 测试文件仍集中在 `parser/parser_test.go`。
+- 提交：`99fa44bae250e447b3382bf86894557fe706e7ce`。
+- 本轮测试未获得有效 CI step 日志；实际执行与覆盖率仍未验证。
