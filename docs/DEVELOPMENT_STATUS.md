@@ -1129,3 +1129,9 @@ go vet ./...
 - 本地容器已确认 Go `1.23.2` 可用，但 `git ls-remote https://github.com/jilieryuyi/go-PostScript.git HEAD` 因 DNS 无法解析 `github.com` 失败；当前无法从该环境取得仓库源码进行真实测试。
 - 不能将静态审计视为测试通过，也不能推算 Lexer / Parser 覆盖率。100% 语句覆盖仍未验证。
 - 下一步需要仓库拥有者检查 GitHub Actions Runner/账户策略，或提供可访问仓库的 Go 执行环境。执行通道恢复后先跑 `gofmt`、`go test ./...`、Lexer 与 Parser 独立 coverprofile，再按未覆盖语句补测。
+
+
+### 最新 Go CI 重试状态（2026-12-17）
+
+- 手动重试最新 Go CI Job 后，重试 Job `154161405039` 仍以空步骤数组失败，日志归档不存在。
+- 目前确认不是 Go 测试报告失败，而是 Runner 尚未启动。没有新增覆盖率数据，Lexer / Parser 100% 目标仍未验收。
