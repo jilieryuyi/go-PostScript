@@ -715,3 +715,10 @@
 - 该用例覆盖“数组引用区域允许重叠但不越界”的合法组合，与既有完全共享引用、互递归引用用例形成补充。
 - 测试仍集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`，未新增测试文件。
 - 需要有效 CI Runner 执行后才能确认测试通过；不以测试代码存在作为通过证据。
+
+
+### BOS 部分重叠数组引用加入 Fuzz 种子
+
+- 将本轮新增的 `[1,3)` / `[2,4)` 部分重叠数组图同时加入 `FuzzLexerNeverPanics` 与 `FuzzParserNeverPanics` 的初始种子。
+- 使后续随机变异从一个合法、带共享记录的 BOS 图出发，重点扰动 offset、length、对象类型和边界字节。
+- 没有新增 Fuzz 测试函数或测试文件，继续复用 Lexer/Parser 现有入口。
