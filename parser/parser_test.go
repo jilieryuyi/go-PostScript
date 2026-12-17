@@ -4203,3 +4203,58 @@ func TestNestedCompositeFailureRollsBackEveryEnclosingCursor(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCloneTokenValuePreservesOffsetOverlappingViews covers overlapping
+// slice views whose data pointers differ and whose later view extends the
+// first view's capacity region. Both []any and []byte payloads must retain
+// shared-view identity while remaining detached from caller-owned storage.
+func TestCloneTokenValuePreservesOffsetOverlappingViews(t *testing.T) {
+	t.Run("any slices", func(t *testing.T) {
+		backing := []any{int64(10), int64(20), int64(30), int64(40), int64(50)}
+		first := backing[:2:2]
+		second := backing[1:4]
+		cloned := cloneTokenValue([]any{first, second}).([]any)
+		clonedFirst := cloned[0].([]any)
+		clonedSecond := cloned[1].([]any)
+
+		if len(clonedFirst) != 2 || cap(clonedFirst) != 2 ||
+			len(clonedSecond) != 3 || cap(clonedSecond) != 4 {
+			t.Fatalf("cloned views = len/cap %d/%d and %d/%d; want 2/2 and 3/4",
+				len(clonedFirst), cap(clonedFirst), len(clonedSecond), cap(clonedSecond))
+		}
+		clonedFirst[1] = int64(99)
+		if clonedSecond[0] != int64(99) {
+			t.Fatalf("overlapping any views lost shared storage: first=%#v second=%#v",
+				clonedFirst, clonedSecond)
+		}
+		backing[1] = int64(77)
+		if clonedFirst[1] != int64(99) || clonedSecond[0] != int64(99) {
+			t.Fatal("cloned any views still alias caller backing storage")
+		}
+	})
+
+	t.Run("byte slices", func(t *testing.T) {
+		backing := []byte{10, 20, 30, 40, 50}
+		first := backing[:2:2]
+		second := backing[1:4]
+		cloned := cloneTokenValue([]any{first, second}).([]any)
+		clonedFirst := cloned[0].([]byte)
+		clonedSecond := cloned[1].([]byte)
+
+		if len(clonedFirst) != 2 || cap(clonedFirst) != 2 ||
+			len(clonedSecond) != 3 || cap(clonedSecond) != 4 {
+			t.Fatalf("cloned byte views = len/cap %d/%d and %d/%d; want 2/2 and 3/4",
+				len(clonedFirst), cap(clonedFirst), len(clonedSecond), cap(clonedSecond))
+		}
+		clonedFirst[1] = 99
+		if clonedSecond[0] != 99 {
+			t.Fatalf("overlapping byte views lost shared storage: first=%v second=%v",
+				clonedFirst, clonedSecond)
+		}
+		backing[1] = 77
+		if clonedFirst[1] != 99 || clonedSecond[0] != 99 {
+			t.Fatal("cloned byte views still alias caller backing storage")
+		}
+	})
+}
