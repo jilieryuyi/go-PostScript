@@ -234,3 +234,4 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Extended the existing `TestCloneTokenValueByteSlicesDetachesBytesAndPreservesNilness` regression test to assert both nil and non-nil empty `[]any` behavior. The test remains in `parser/parser_test.go`; no additional test file or test function was added.
 - Commits: `3390f5cc30477b9b687d6f3fd9e7a42dfa7c101c` (implementation), `5a3352fae91ffab6f7f6f5e10f9345e9621565ac` (test).
 - Runtime validation is still unavailable because the latest workflow attempts fail before runner steps are created. Coverage remains unmeasured; this change is not represented as a passing test or a measured coverage gain.
+- CI follow-up for this change: Go CI Run `50036406124` and Runner Diagnostic Run `50036406066` both failed before job steps were created. The Go test job and Ubuntu/Windows smoke jobs expose `steps=null` and `logs_url=null`; no test or coverage command is evidenced.
