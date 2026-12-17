@@ -1,3 +1,10 @@
+## 2026-12-17 — Parser 字典构造节点执行属性修复
+
+- 源码提交 `e2de859a13f8e847ac57539a85c7ab2c251c5a24`：`parseDictionary` 构造 `DictionaryNode` 时显式设置 `Executable: true`。该行为与同一函数原有注释“`<<` 和 `>>` 是可执行的字典构造操作符”保持一致；此前字段默认值为 false，造成 AST 元数据与解析器自身语义说明冲突。
+- 回归测试提交 `c53481c1cef4b59ffbed0d3045e514ce404349a3`：在既有 `TestParseDictionaryOperandOrderAndNesting` 中断言字典构造节点为 executable；没有新建测试文件。
+- 本轮通过源码和现有测试静态审查定位该语义不一致，但当前 GitHub Actions jobs 仍无法分配 runner，尚未取得 Go 测试执行结果。该修复**尚未验证通过**，需要 Runner 恢复后执行 `go test ./...`。
+- 本修复只纠正 AST 的执行属性，不改变字典操作数顺序、配对数量或键类型验证策略。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标尚未验收。
+
 ## 2026-12-17 — main HEAD d233fba：CI 重试与集中测试声明审计
 
 - 对 Go CI Run `50060843434`（#1094）和 Runner Diagnostic Run `50060843410`（#382）执行失败 jobs 重试；GitHub 接受重试，但 Go CI Job `154335998824` 再次以 failure 结束，四个平台诊断 jobs `154336017075`、`154336017473`、`154336017557`、`154336017678` 也全部 failure。
