@@ -1411,8 +1411,16 @@ func TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload(t *testing
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, err := New(tt.source).All(); err == nil {
-				t.Fatalf("expected truncated binary token error for %v", tt.source)
+			_, err := New(tt.source).All()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("position = %+v, want binary token start", lexErr.Position)
+			}
+			if lexErr.Message == "" {
+				t.Error("truncated binary token error has empty message")
 			}
 		})
 	}
