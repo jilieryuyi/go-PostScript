@@ -4694,7 +4694,6 @@ func TestParseInternalNilParserReturnsSyntaxError(t *testing.T) {
 	}
 }
 
-
 // TestParseNilReceiverReturnsSyntaxError covers the public Parse nil-receiver guard.
 func TestParseNilReceiverReturnsSyntaxError(t *testing.T) {
 	var parser *Parser
