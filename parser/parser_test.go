@@ -4673,3 +4673,23 @@ func TestParseBinaryObjectSequenceTopLevelArrayCanReferenceTailRecords(t *testin
 		t.Fatalf("referenced tail values = %#v, want [31 47]", got)
 	}
 }
+
+// TestParseInternalNilParserReturnsSyntaxError covers the defensive nil
+// receiver guard of the internal parse traversal independently of Parse.
+func TestParseInternalNilParserReturnsSyntaxError(t *testing.T) {
+	var parser *Parser
+	program, err := parser.parse()
+	if program != nil {
+		t.Fatalf("parse() program = %#v, want nil", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("parse() error = %#v, want *SyntaxError", err)
+	}
+	if syntaxErr.Message != "nil parser" {
+		t.Fatalf("parse() error message = %q, want %q", syntaxErr.Message, "nil parser")
+	}
+	if syntaxErr.Position != (lexer.Position{}) {
+		t.Fatalf("parse() error position = %+v, want zero position", syntaxErr.Position)
+	}
+}
