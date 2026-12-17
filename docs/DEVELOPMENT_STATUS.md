@@ -537,3 +537,12 @@
 - 当前没有 `go test ./...`、Lexer/Parser coverprofile、race、fuzz 或 vet 的执行结果。不得将 CI 的预步骤失败误判为代码失败或通过。
 - 测试文件继续按模块集中于 `lexer/lexer_test.go`、`parser/parser_test.go`；未新增分散文件。
 - Lexer / Parser 语句覆盖率：**未测量**。100% 仍为待验收目标。解除阻塞后，先运行全量测试及两个包独立覆盖率，再按报告补齐。
+
+
+## 2026-12-18 — 最新 CI #1289 状态
+
+- 当前基线 HEAD：`7c7bca6d4ae1423c4d062e90976689efbe9cbd11`。Go CI Run `50104262679` / Job `154483774658` 失败，但 Steps API 为空、日志为 `BlobNotFound`、artifacts 为空；没有任何 Go 测试或覆盖率步骤的执行证据。
+- 同提交 Runner Diagnostic Run `50104262772`：Windows、Ubuntu 24.04、Ubuntu 22.04 jobs 无 steps 失败；macOS 检查时仍排队。
+- 当前集中测试文件静态清单：Parser 156 个 Test/Fuzz 函数，Lexer 173 个 Test/Fuzz 函数。函数数量不代表覆盖率或测试通过。
+- Parser/Lexer 测试仍分别集中于 `parser/parser_test.go` 和 `lexer/lexer_test.go`；未新增分散测试文件，未修改生产代码。
+- Lexer / Parser 语句覆盖率：**未测量**；100% 目标仍未验收。解除 Runner/源码访问阻塞后，必须真实运行全量测试及独立 coverprofile。
