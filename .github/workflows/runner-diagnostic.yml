@@ -41,3 +41,14 @@ jobs:
           Write-Output "Runner OS: $env:RUNNER_OS"
           Write-Output "Runner architecture: $env:RUNNER_ARCH"
           Get-Date -AsUTC
+
+  macos-runner-smoke-test:
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm macOS runner started
+        run: |
+          echo "GitHub Actions macOS runner started"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          date -u
