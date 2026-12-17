@@ -1861,3 +1861,25 @@ func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 		t.Fatalf("last token = %s, want EOF", tokens[3].Kind)
 	}
 }
+
+
+func TestLexBinaryPayloadCRAtBoundaryWithFollowingLF(t *testing.T) {
+	// The CR belongs to the opaque payload; the following LF is source
+	// whitespace. Together they must advance the source position by one line.
+	tokens, err := New([]byte{142, 1, '\r', '\n', 'x'}).All()
+	if err != nil {
+		t.Fatalf("scan binary string ending in CR: %v", err)
+	}
+	if len(tokens) != 3 || tokens[0].Kind != String || tokens[0].Value != "\r" {
+		t.Fatalf("binary string tokens = %#v", tokens)
+	}
+	if tokens[1].Kind != Name || tokens[1].Value != "x" {
+		t.Fatalf("following token = %#v, want name x", tokens[1])
+	}
+	if want := (Position{Offset: 4, Line: 2, Column: 1}); tokens[1].Start != want {
+		t.Fatalf("following token position = %+v, want %+v", tokens[1].Start, want)
+	}
+	if tokens[2].Kind != EOF {
+		t.Fatalf("last token = %s, want EOF", tokens[2].Kind)
+	}
+}
