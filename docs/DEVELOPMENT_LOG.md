@@ -645,3 +645,11 @@
 - Parser 对应的 binaryObjectNode 测试扩展为同一完整类型码范围，验证 AST 构建阶段不会静默接受未支持对象类型。
 - 新用例继续集中在 lexer/lexer_test.go 与 parser/parser_test.go，没有新增测试文件。
 - 当前 GitHub Actions Job 仍在 Runner 初始化前结束（steps 为空）；本次提交后仍需等待可执行 Runner 验证，不能标记测试通过或宣称覆盖率达标。
+
+
+## 2026-12-17 — Parser 非法二进制载荷边界补齐
+
+- 增加 typed-nil `*BinaryObjectSequence` 载荷测试，覆盖接口非 nil、底层指针为 nil 的防御分支。
+- 增加 `parseObject` 直接接收 EOF token 的边界测试，确保内部对象解析入口不会将 EOF 误识别为普通原子。
+- 测试仍集中在 `parser/parser_test.go`，不新增文件。
+- CI 最近失败的 Job 均显示 `runner_id=0`、`runner_name` 为空、`steps=[]`，属于 Runner 分配前失败；GitHub job 日志下载接口也未提供可用日志。本环境无法在仓库远端直接执行 `go test`，因此本轮不宣称测试通过。
