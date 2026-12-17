@@ -6,6 +6,12 @@ import (
 	"math"
 )
 
+// EncodedSystemName preserves a PLRM system-name-table reference for later resolution.
+type EncodedSystemName struct {
+	Index byte
+	Literal bool
+}
+
 // scanBinary decodes one LanguageLevel 2/3 binary token. Payload bytes are
 // consumed as data and are never reinterpreted as token introducers.
 func (l *Lexer) scanBinary(start Position) (Token, error) {
@@ -80,7 +86,8 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 		value, err := read(n); if err != nil { return fail(err.Error()) }
 		return l.token(String, start, string(value)), nil
 	case 145, 146:
-		return fail("encoded system names require the PLRM system-name table")
+		p, err := read(1); if err != nil { return fail(err.Error()) }
+		return l.token(EncodedName, start, EncodedSystemName{Index: p[0], Literal: typ == 145}), nil
 	case 147, 148:
 		return fail("reserved Display PostScript binary token")
 	case 149:
