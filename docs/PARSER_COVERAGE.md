@@ -361,3 +361,12 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 复核各对象类型的字段约束：null、integer、real/fixed-point、name/system-name、boolean、string、array、mark 的长度/保留字段和值域检查均已存在。当前没有发现有充分依据的解析缺陷，因此不修改生产逻辑，也不重复增加已有测试覆盖的场景。
 - 当前 main HEAD 为 `9eda0f6276ac31e904f72c620010a77278b24be6`。该提交触发 Go CI Run `50063357752`（#1107）与 Runner Diagnostic Run `50063357705`（#395）；Go CI job `154339653646` 以及四个平台 smoke-test jobs（`154339653890`、`154339654306`、`154339654465`、`154339654595`）均 failure，且全部 `steps=null`、`logs_url=null`。没有证据表明 workflow 已执行 checkout 或 Go 命令。
 - 因此没有可核验的 `go test ./...` 结果，也没有 Lexer / Parser coverprofile；覆盖率继续为**未测量**。本轮仅完成源码审计和 CI 状态核对，不能据此宣称测试通过或达到 100%。
+
+
+## 2026-12-17 — Binary Token 128–159 分支复核
+
+- 按 PLRM 第三版 §3.2、§3.14 的编码分类复核普通二进制 Token 128–159：132–146 的整数、定点数、IEEE/native 浮点数、字符串和系统名称路径已有集中测试；149 的 homogeneous number array 覆盖 16/32-bit 定点数、IEEE/native real 及大小端组合。
+- 147/148 对应当前实现明确拒绝的 Display PostScript encoded user-name 扩展；150–159 为未分配编码，已有非法输入测试。不能把这些拒绝路径误报为尚未实现的普通 PostScript 词法语法。
+- 复核 advanceOpaque / pendingCR 的分段 CRLF 行号处理，已有跨 Token 边界及分段消费测试；本轮没有发现新的可证实缺陷，也没有重复添加用例。
+- 官方规范依据：Adobe《PostScript Language Reference Manual》第三版，§3.2（数字语法）与 §3.14（二进制编码）。
+- 本轮未能执行 Go 测试；GitHub Actions 最近一次仍然是 jobs steps=null，不能据此给出覆盖率数字。Lexer / Parser 100% 目标仍须等待真实 go test 与独立 coverprofile 验收。
