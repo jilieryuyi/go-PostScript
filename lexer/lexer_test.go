@@ -634,7 +634,7 @@ func TestLexBinaryTokenErrors(t *testing.T) {
 	for _, source := range [][]byte{
 		{132, 0, 0}, {134, 0}, {136}, {137}, {137, 48, 0, 0, 0, 1},
 		{141}, {141, 2}, {142, 2, 'x'}, {143, 0, 2, 'x'},
-		{145}, {146}, {147}, {150},
+		{128}, {129}, {130}, {131}, {145}, {146}, {147}, {148}, {149, 48}, {149, 50, 0, 0}, {149, 0, 0, 1, 0}, {150},
 	} {
 		if _, err := New(source).All(); err == nil { t.Errorf("expected error for bytes %v", source) }
 	}
