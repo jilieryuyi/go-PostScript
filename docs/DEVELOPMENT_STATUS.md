@@ -582,3 +582,11 @@ go vet ./...
 - 既有集中测试 `TestLexBinaryPayloadCRAtBoundaryWithFollowingLF` 覆盖该情形及后续 token/EOF 位置。
 - 修复提交：`e306667d4ed079011e5036cfc8b7158f72fe76a6`。
 - 先前 `pendingCR` 删除造成的 CI failure 可能与该编译错误相关；仍须以修复后真实 CI 日志确认，当前不能报告测试通过或覆盖率数值。
+
+## 2026-12-17 — Parser 任意 Token 流 Fuzz 补充
+
+- 在 `parser/parser_test.go` 增加独立于 Lexer 的 `FuzzParserArbitraryTokenStreams`，随机构造 token kind、异常二进制对象序列载荷、异常 homogeneous array 载荷和不同 maxDepth，补充直接针对 Parser API 的健壮性入口。
+- 测试文件仍只有模块集中式组织，不新增测试文件；本次不修改生产代码。
+- 提交：`8b941861c003533bcebc5767da6bf96758d9da4b`。
+- 最新可检查 CI Run 475（`49987012769`）仍为 failure；Job `test` 的 `steps=null`、`logs_url=null`。当前无法确认是 Runner 启动问题还是代码问题，不能据此声称测试失败或通过。
+- **覆盖率仍未测量，绝非 100%。** 下一步必须取得可执行的 Go 环境或有效 Actions 日志，再运行完整测试、race、vet、Fuzz 和 Lexer/Parser 独立覆盖率报告。
