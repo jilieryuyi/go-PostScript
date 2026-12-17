@@ -1104,3 +1104,7 @@
 
 ## 2026-12-17 — BOS 共享数据区重叠覆盖
 - 新增 `TestLexBinaryObjectSequenceOverlappingStringAndNameStorageAcrossEncodings`：在 BOS Type 5 字符串与 Type 3 名称之间构造合法的部分重叠数据区（字符串 `abcd`、名称引用后缀 `cd`），覆盖 128/129/130/131 四种 BOS token 编码，并验证解码值、token 类型和总长度。测试继续归并在 `lexer/lexer_test.go`。提交：`a175165287a74d9bcaa14b0e0738025382decb0d`。
+
+
+## 2026-12-17 — BOS 非单调数据偏移审计
+- 新增 `TestLexBinaryObjectSequenceFindsEarliestSharedDataOffset`：验证对象记录按非单调顺序引用字符串数据区时，解码器仍以最早偏移确定记录区边界；覆盖四种 BOS 编码。测试数据采用第一条记录指向后段、第二条记录回指数据区起点的布局，验证记录计数与两个引用值。测试集中维护在 `lexer/lexer_test.go`。提交：`d6d6b575d7e2738e4e7d0adc7569421f6829cf09`。
