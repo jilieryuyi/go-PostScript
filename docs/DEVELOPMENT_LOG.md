@@ -1470,3 +1470,12 @@
 - 用 `#2F`、`#20`、`#00` 覆盖转义分隔符、空格和 NUL，确认 Lexer 解码结果能完整进入 AST，而不会在 Parser 阶段被重新解释或丢失。
 - 测试提交：`d210e2d276fa409764e9e2cf19fdc6eb028ea02b`。
 - 本轮仅新增测试；没有可用的本地 Go 执行环境证据，CI 也需进一步确认是否实际执行测试，不报告通过或覆盖率数字。
+
+## 2026-12-17 — 修复 BOS 顶层节点数回归断言
+
+- 审查 `parser/parser_test.go` 中的 `TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences`，发现断言期望 `len(root.Children) == 6`，但输入元数据 `TopLevelCount == 4`，而 Parser 只应将前四条记录作为顶层数组元素；原断言与 BOS 头部定义矛盾，必然失败。
+- 将断言改为与 `seq.TopLevelCount` 对照，并在失败信息中输出实际/预期值。没有修改 Parser 实现逻辑。
+- 另外检查了其他 BOS 顶层节点数断言和数组引用重叠用例；暂未发现同类计数不一致。此为静态审查，不能替代实际执行。
+- 修复提交：`2802d041bc8de2bc8c0311185215388b003de043`。
+- 当前测试函数数：Lexer 149，Parser 100。测试数量不等于覆盖率。
+- 本次提交对应 Go CI Run `50025123175` 和 Runner Diagnostic Run `50025123190` 均失败；三个 Job 的 `steps` 与 `logs_url` 仍为 null，未启动测试步骤。完整 `go test ./...` 和覆盖率报告仍未取得。
