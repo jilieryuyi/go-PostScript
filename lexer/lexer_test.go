@@ -3122,3 +3122,29 @@ func TestLexPLRMNumericLookalikesRemainNames(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexNameEscapesDecodeEveryByteValue verifies the complete two-hex-digit
+// escape domain in PostScript names, including bytes that would otherwise be
+// delimiters, whitespace, control characters, or binary-token prefixes.
+func TestLexNameEscapesDecodeEveryByteValue(t *testing.T) {
+	for value := 0; value < 256; value++ {
+		source := fmt.Sprintf("/#%02X", value)
+		t.Run(fmt.Sprintf("byte-%02X", value), func(t *testing.T) {
+			tokens, err := New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("Lex(%q) error = %v", source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != LiteralName {
+				t.Fatalf("Lex(%q) tokens = %#v, want one literal name and EOF", source, tokens)
+			}
+			want := string([]byte{byte(value)})
+			if got, ok := tokens[0].Value.(string); !ok || got != want {
+				t.Fatalf("Lex(%q) value = %#v, want byte 0x%02x", source, tokens[0].Value, value)
+			}
+			if tokens[0].Text != source || tokens[1].Kind != EOF {
+				t.Fatalf("Lex(%q) token text/terminator = %#v, want original spelling and EOF", source, tokens)
+			}
+		})
+	}
+}
