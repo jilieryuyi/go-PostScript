@@ -88,7 +88,22 @@ func (e *LexError) Error() string {
 }
 
 // Lexer scans a PostScript source byte slice.
+// SystemNameResolver maps a PLRM system-name index to its canonical name.
+// A resolver is supplied by the embedding interpreter because the standard
+// name table is part of that interpreter's environment.
+type SystemNameResolver interface {
+	ResolveSystemName(index uint32) (name string, ok bool)
+}
+
+// SystemNameResolverFunc adapts a function to SystemNameResolver.
+type SystemNameResolverFunc func(index uint32) (name string, ok bool)
+
+func (f SystemNameResolverFunc) ResolveSystemName(index uint32) (string, bool) {
+	return f(index)
+}
+
 type Lexer struct {
+	systemNames SystemNameResolver
 	src []byte
 	off int
 	line int
@@ -100,6 +115,13 @@ type Lexer struct {
 // PostScript source stream; non-ASCII bytes are preserved in strings and names.
 func New(src []byte) *Lexer {
 	return &Lexer{src: src, line: 1, col: 1}
+}
+
+// NewWithSystemNameResolver creates a lexer that resolves encoded system-name
+// references during scanning. Without a resolver, references remain explicit
+// EncodedSystemName values so callers can resolve them later.
+func NewWithSystemNameResolver(src []byte, resolver SystemNameResolver) *Lexer {
+	return &Lexer{src: src, line: 1, col: 1, systemNames: resolver}
 }
 
 // Next returns the next token, including EOF. Lexical errors are reported
