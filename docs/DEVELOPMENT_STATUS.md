@@ -891,3 +891,11 @@ go vet ./...
 ## 2026-12-17 — 注释行结束符修正
 - 修复注释终止规则：Form Feed（FF，`\\f`）仍是 PostScript 空白，但不终止 `%` 注释；注释仅在 CR、LF 或 CRLF 结束。新增 `TestLexFormFeedDoesNotTerminateComment`，同时验证 FF 在注释外仍可分隔 token。实现提交 `e0065e9f7dad6d518701534248561647c9f476a6`，回归测试提交 `713c4295e6021235dc1fbc2f63a6708765ad955b`。
 - 尚未获得可运行的 Actions Runner；Go 测试和覆盖率仍待执行。
+
+
+## 2026-12-17 — Parser 内部边界测试补充
+
+- 在既有 `parser/parser_test.go` 增加 `TestParserInternalBoundaryHelpers`，覆盖 nil receiver 的内部 `parse`/`parseObject` 入口，以及 `current`/`endPosition` 的空流、当前 token、流结束三种状态。
+- 测试按模块集中维护，没有新增测试文件。提交：`8b644123e4bb738c5266a76a131be147da265649`（测试排版整理；功能测试提交：`251082ef3194c2e8928dbba5c667b037e4192ff4`）。
+- GitHub Actions Run 704（两次尝试）均在 Runner 分配前失败：job 没有 steps，runner ID 为 0，日志下载返回 BlobNotFound。未取得 gofmt/go test/race/vet/coverage 的实际执行结果。
+- 语言解析 100% 语句覆盖率仍未验证；不得将静态源码审查或测试数量当作覆盖率证明。
