@@ -339,3 +339,11 @@
 - 测试断言同时检查 Lexer token kind 与 Parser NodeKind，避免仅执行分支而未验证结构结果。
 - 未新增测试文件，继续保持 Parser 测试集中组织。
 - 本次提交为测试覆盖补充；当前执行环境未运行 Go 工具链，因此不能宣称测试或 100% 覆盖率已达成。后续需以 `go test ./...`、`go test -coverprofile` 的实际结果为准。
+
+
+## 2026-12-17 — Lexer token kind 与 resolver 边界覆盖
+
+- 扩展既有 `TestKindString`，补齐 Boolean、HomogeneousNumberArray、EncodedName、BinaryObjectSequence、Null、Mark 六种 Token Kind 的 String 映射断言。
+- 新增 nil `SystemNameResolverFunc` 的边界测试，验证 nil 函数返回未解析结果而不 panic。
+- 继续将同模块测试集中放在 `lexer/lexer_test.go`，没有新增测试文件。
+- 本轮仍以补齐可验证分支为目标；GitHub Actions 最近多次在 runner 分配阶段结束（runner_id=0、无 steps），尚未取得 Go 测试实际执行结果，不能据此宣称覆盖率提升数值或测试通过。
