@@ -223,3 +223,12 @@
 - 已重试前一轮 Go CI #1063 与 Diagnostic #351；新运行仍失败。本轮未获得 gofmt、编译、测试、coverage、race、fuzz 或 vet 的执行记录，也没有覆盖率 artifact。
 - 代码覆盖率继续标记为**未测量**，不能据此宣称 0% 或 100%。语法覆盖率的 100% 还要求完成规范逐项复核，并为每个适用语法项提供正例、反例/边界及解析结果断言；单纯的 Test/Fuzz 声明数量不构成验收。
 - 本轮不修改 Parser/Lexer 生产代码，也不在没有 coverprofile 时凭猜测新增测试。待执行环境恢复后，先运行全量测试和两个独立 coverprofile，再按 `go tool cover -func` 的真实缺口补测。
+
+
+## 2026-12-17 — Go CI #1068 / Runner Diagnostic #356 重试结果
+
+- 对 Go CI `50053900667`（#1068）及 Runner Diagnostic `50053900426`（#356）执行失败任务重跑后，Go CI 仍失败，Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个 smoke-test jobs 也全部失败。
+- 最新尝试的 Go CI job `154307406545` 和诊断 jobs `154307425784`、`154307426266`、`154307426293`、`154307426403` 均未返回步骤明细（`steps: null`）。当前无法验证任何 Go 命令是否执行。
+- 现有结果不足以确定具体根因；不把失败归咎于 Parser/Lexer 代码，也不把它表述为已确认的 GitHub 平台事故。
+- Parser/Lexer 测试仍按模块集中；上次静态声明审计为 Parser 130、Lexer 171，无重名。声明计数不是覆盖率。
+- Lexer/Parser 语句覆盖率仍为**未测量**，无 coverprofile/coverage artifact。不得宣称 100%。恢复可执行环境后，以实际 `go test` 与 `go tool cover -func` 报告为依据补测，并结合 PostScript 规范逐项核对语言语法覆盖。
