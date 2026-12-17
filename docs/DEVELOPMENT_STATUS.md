@@ -91,3 +91,5 @@ go vet ./...
 - Lexer 现在对 length=0 的 array 仍检查 8-byte offset 对齐和记录区末端边界，并保留 offset；length=0 的 string 仍检查 offset 不超过 sequence 末端。
 - 集中测试覆盖空 array 的合法末端引用、未对齐引用、越过记录区引用，以及空 string 的合法/非法末端偏移。
 - 该修复尚未获得真实 Go 测试执行结果。
+
+- Parser 集中测试新增 BOS 零长度数组引用 AST 断言，确认合法的空数组 offset 保留为 `BinaryArrayReference`，且不会被错误归一化为 offset 0。
