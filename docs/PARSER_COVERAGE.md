@@ -1,3 +1,10 @@
+## 2026-12-17 — Parser 共享字节切片克隆身份补齐
+
+- 源码提交 `98f6c7321a5f96331c046139b2e431c69a26273f`：为 `cloneTokenValueWithSeen` 增加独立的 `[]byte` 克隆缓存。相同指针、长度、容量的重复字节切片引用现在复用同一克隆 backing array，同时完整复制容量范围，继续与调用方原始数据隔离。
+- 测试提交 `b973c8a1208a137490cc2fc7e04ee0ac5f84b4c6`：在既有 `parser/parser_test.go` 增加 `TestCloneTokenValuePreservesSharedByteSliceIdentity`，验证共享身份、容量保留、原始内存隔离和克隆内部共享行为。
+- 这是对克隆函数“preserves graph identity”契约的补齐；此前 `[]any` 有身份缓存，而 `[]byte` 每次都独立复制，导致同一 token payload 图中的重复字节切片引用丢失共享关系。
+- 尚未获得可核验的 Go 测试执行或 coverprofile。语句覆盖率仍为**未测量**；必须由真实运行结果确认编译、测试及覆盖率。
+
 ## 2026-12-17 — Parser 零长度切片容量与身份边界补测
 
 - 在既有 `parser/parser_test.go` 中新增 `TestCloneTokenValuePreservesEmptySliceCapacityAndIdentity`，覆盖 `len==0` 但 `cap>0` 的 `[]any` 视图。
