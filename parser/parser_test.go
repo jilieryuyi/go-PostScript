@@ -3028,3 +3028,51 @@ func TestCloneTokenValuePreservesByteAndBinaryObjectCapacity(t *testing.T) {
 		t.Fatalf("cloned nil Objects = %#v, want nil", clonedNilSequence.Objects)
 	}
 }
+
+func TestParseBinaryObjectSequenceRejectsInvalidObjectPayloads(t *testing.T) {
+	tests := []struct {
+		name string
+		object lexer.BinaryObject
+	}{
+		{name: "null payload", object: lexer.BinaryObject{Type: 0, Value: int64(1)}},
+		{name: "integer payload", object: lexer.BinaryObject{Type: 1, Value: "1"}},
+		{name: "real payload", object: lexer.BinaryObject{Type: 2, Value: int64(1)}},
+		{name: "name payload", object: lexer.BinaryObject{Type: 3, Value: int64(1)}},
+		{name: "immediately evaluated name payload", object: lexer.BinaryObject{Type: 6, Value: int64(1)}},
+		{name: "boolean payload", object: lexer.BinaryObject{Type: 4, Value: int64(1)}},
+		{name: "string payload", object: lexer.BinaryObject{Type: 5, Value: []byte("text")}},
+		{name: "array reference payload", object: lexer.BinaryObject{Type: 9, Value: "not a reference"}},
+		{name: "unsupported object type", object: lexer.BinaryObject{Type: 7}},
+		{name: "mark payload", object: lexer.BinaryObject{Type: 10, Value: false}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.object}}
+			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+			if _, err := New(tokens).Parse(); err == nil {
+				t.Fatal("expected invalid binary object payload error")
+			}
+		})
+	}
+}
+
+func TestParseBinaryObjectSequenceRejectsInvalidArrayReferenceRanges(t *testing.T) {
+	tests := []struct {
+		name string
+		ref  lexer.BinaryArrayReference
+	}{
+		{name: "negative offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 0}},
+		{name: "negative length", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}},
+		{name: "offset beyond object list", ref: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
+		{name: "length beyond object list", ref: lexer.BinaryArrayReference{Offset: 0, Length: 2}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 9, Value: tt.ref}}}
+			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+			if _, err := New(tokens).Parse(); err == nil {
+				t.Fatal("expected invalid binary array reference error")
+			}
+		})
+	}
+}
