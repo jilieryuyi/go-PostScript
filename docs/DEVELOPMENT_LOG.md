@@ -482,3 +482,11 @@
 - 在同模块既有测试文件 `parser/parser_test.go` 新增 `TestParseHomogeneousArrayHonorsEnclosingCompositeDepth`，验证外层数组深度 1 时拒绝、深度 2 时接受。
 - 变更提交：`3acd8ac99e4ba2e698eddabb14f0dd867491bb08`（修复）；`24ac684023951178d17e38f0fd4fc0ee0a6bab0e`（测试）。
 - 对应 CI Run 293（`49977950265`）仍在任何 step 执行前失败：Job `154051865394`，steps 为空，logs 下载返回 BlobNotFound 404，Artifacts 为空。该失败不能说明新测试通过或失败；当前仍无法运行 go test。
+
+## 2026-12-17 — BOS Parser 错误位置完整性
+
+- 静态审阅发现 `binaryObjectNode` 接收 BOS token 的 `start` 位置，但对象索引越界、未支持类型、无效数组引用、负偏移/长度、引用越界和递归深度超限等错误均未设置 `SyntaxError.Position`，导致调用方无法定位原始二进制 token。
+- 修复：为 `binaryObjectNode` 增加统一的带位置错误构造，以上错误现在均携带 token 起始位置。
+- 在既有 `parser/parser_test.go` 增加 `TestBinaryObjectNodeErrorsPreserveSourcePosition`，集中覆盖六类错误的位置保留。
+- 提交：`1b56fc6f4d2538a1848636d5df0f71ae1992438b`（实现）；`2e3af048c2981d263c7c7d841d7e1ce994e1269b`（测试）。
+- 最新代码提交对应 push workflow 暂未返回运行记录；之前 Run 293 仍在任何 step 执行前失败。当前变更尚未获得 go test、race、fuzz、vet 或 coverage 的实际验证。
