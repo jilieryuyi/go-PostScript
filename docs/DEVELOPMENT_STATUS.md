@@ -1272,3 +1272,12 @@ go vet ./...
 - 代码提交 `d0bc96c0a20388874ff552adebdb7f1550a70461` 对应 Go CI Run `50024466969`，Job `154205988000` 失败；Runner Diagnostic Run `50024467304` 的 Jobs `154205988326`、`154205988847` 失败。Jobs API 均返回 `steps=null`、`logs_url=null`，测试步骤未启动。
 - 本地尝试浅克隆 `main` 并运行 `go test ./...`，但执行环境无法解析 `github.com`（DNS 失败），因此克隆未完成，测试命令没有执行。
 - 结论：代码和回归测试已提交，但尚无编译/测试通过证据，也没有 coverprofile；Lexer / Parser 覆盖率仍未测量。不得宣称达到 100%。
+
+## 2026-12-17 — BOS 共享数组引用与互递归引用测试
+
+- 对照 PLRM 第三版 §3.14.2，新增 `TestParseBinaryObjectSequenceSupportsSharedAndMutualArrayReferences`，仍放在集中测试文件 `parser/parser_test.go`，未新增测试文件。
+- 子测试 `shared subsidiary array expands independently`：两个顶层数组对象指向同一段子数组记录，验证两条引用均能展开为独立 AST 子树且值序列保持一致，避免把合法共享引用误判为循环。
+- 子测试 `mutually recursive arrays terminate`：两个数组互相引用，验证解析终止并以引用叶节点表示闭环，不发生无限递归。
+- Parser Test/Fuzz 函数数量由 99 增至 100；函数数量不代表覆盖率。
+- 测试提交：`93803a445d286891debf91d35a4cd1dc247c3557`（`test: cover shared and mutually recursive BOS arrays`）。
+- 当前环境有 Go 1.23.2，但 GitHub DNS 无法解析，浅克隆失败，因此不能在完整仓库上运行 `go test ./...`。等待 Actions 的真实执行结果；尚无本轮测试通过或覆盖率证据。
