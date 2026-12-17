@@ -1196,3 +1196,11 @@ go vet ./...
 - 本轮没有有效 `lexer.cover` / `parser.cover`，也没有本地可执行的仓库工作副本。因此没有运行 gofmt、go test、race、fuzz、vet；不报告测试通过，不虚构覆盖率百分比，不宣称 100% 已达成。
 - 本轮未修改生产解析逻辑，也未盲目增加重复测试。当前明确阻塞仍是 GitHub-hosted Runner 未分配/启动；现有证据不能进一步断言具体账户额度或策略根因。
 - 执行通道恢复后的第一优先级：运行 `go test ./...`，分别生成 Lexer 与 Parser coverprofile，依据 `go tool cover -func` 的真实未覆盖语句定点补测；所有新增用例继续放在各自模块现有测试文件中，直至 Lexer 与 Parser 分别达到 100% 语句覆盖并通过完整测试。
+
+
+### 2026-12-17 — 最新 Go CI Job 重试复核
+
+- 基于当前 main HEAD `89943612265a33041f552df44ffeb68a201f4493`，对 Go CI Run `50016082296` 的失败 Job `154177429674` 发起单 Job 重试；GitHub 接受重试后生成 Job `154178288784`。
+- 重试 Job 曾进入 `queued`，随后以 `failure` 结束；Jobs API 仍返回 `steps=null`，没有 checkout、setup-go 或测试命令的执行记录。
+- 本次重试没有生成测试日志或 coverage artifact；Lexer / Parser 覆盖率仍无有效数据，100% 语句覆盖率未验收。该结果不能归因于 Go 测试失败。
+- 本轮只复核并记录 CI 执行状态，没有改动解析器生产代码或测试代码；继续保持 Parser 与 Lexer 测试分别集中在各自模块测试文件。
