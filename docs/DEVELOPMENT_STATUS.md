@@ -11,7 +11,7 @@
 
 ## 已有实现
 
-- Lexer：ASCII 数字、名称及转义、注释、括号/十六进制/ASCII85 字符串、定界符和源位置；Binary Token 已支持 132–149（147/148 Display PostScript extension 除外），145/146 支持可选 SystemNameResolver 扫描期替换；Binary Object Sequence 已支持 128–131 的 normal/extended 头部、完整连续对象记录区扫描、数组引用、IEEE/native real 与字符串数据区边界校验；Appendix F 内置索引表仍待补齐；未配置 resolver 时保留显式 EncodedSystemName 索引。
+- Lexer：ASCII 数字、名称及转义、注释、括号/十六进制/ASCII85 字符串、定界符和源位置；Binary Token 已支持 132–149（147/148 Display PostScript extension 除外），145/146 支持可选 SystemNameResolver 扫描期替换；Binary Object Sequence 已支持 128–131 的 normal/extended 头部、完整连续对象记录区扫描、数组引用、IEEE/native real、top-level tag 保留与字符串数据区边界校验；Appendix F 内置索引表仍待补齐；未配置 resolver 时保留显式 EncodedSystemName 索引。
 - Parser：顶层对象序列、整数/实数/布尔/null/mark/名称/literal name/immediately evaluated name/字符串原子对象、数组/过程/字典递归结构、homogeneous number array、Binary Object Sequence 及嵌套数组引用展开、闭合符校验和深度限制；字典只保留操作数序列。
 - Parser 对非法词法 token 明确报错。
 
@@ -74,3 +74,11 @@ go vet ./...
 - Job `test` 结果为 failure，但 GitHub job 返回 `steps=null`、`logs_url=null`，没有任何 step 级执行记录。
 - 因此当前仍不能判断是源码编译失败、测试失败，还是 runner 分配/启动基础设施故障；不得将其标记为代码测试失败或通过。
 - 本轮新增 Lexer BOS fuzz seeds 与 Parser no-panic fuzz target，尚未实际执行。
+
+
+## 2026-12-17 — Binary Object Sequence tag 校正
+
+- 对照 PLRM 第三版 §3.14.5（Structured Output）及 Figure 3.3，修正 BOS 第一条顶层对象记录的第二字节处理：它不是普通 reserved byte，而是整个 sequence 的 tag；只有后续 subsidiary object records 的第二字节必须为 0。
+- `BinaryObjectSequence` 新增 `Tag byte`，Lexer 保留顶层 tag，Parser 根 Token.Value 保留该元数据。
+- 增加 tag=250（标准错误报告 tag）Lexer 测试、subsidiary record 非零 unused byte 拒绝测试和 Parser 元数据保留测试。
+- 测试仍未实际执行，当前不能宣称编译/测试通过。
