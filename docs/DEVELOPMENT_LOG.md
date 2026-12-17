@@ -413,3 +413,11 @@
 - 当前尚未取得该提交的 Go 测试执行结果；覆盖率数字仍未知，不宣称达到 100%。
 
 - 验证跟进：测试提交对应 GitHub Actions Run 258 仍为 failure，job 返回 `runner steps=null`、`logs_url=null`；没有真实 Go 编译/测试输出。当前只能确认提交已推送，不能确认测试通过。
+
+## 2026-12-17 — Binary Token payload 行号边界测试
+
+- 在现有 `lexer/lexer_test.go` 增加 Binary Token 142 字符串 payload 行号测试。
+- 覆盖 CRLF 完整位于 payload、CR 位于 payload 末尾且 LF 位于 payload 外、CR 后直接跟随下一个 token，以及 payload 内单独 LF。
+- 验证 payload 按不透明字节消费的同时，后续 token 的行列位置仍正确；未新增测试文件。
+- 提交：`f3d621f7bfa235cd4cda00397f9b5b7719ba6ee4`。
+- GitHub Actions Run 263 已创建，当前 queued；测试执行结果和覆盖率尚未取得。
