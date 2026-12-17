@@ -120,7 +120,7 @@ go vet ./...
 - Lexer 新增 12 组 Homogeneous Number Array 有效 representation 边界用例，覆盖 fixed-point scale 边界、IEEE real、native real、两种字节序。
 - 新增 HNA 保留 representation 拒绝测试，以及 length=0 后继续解析后续 ASCII token 的边界测试。
 - Parser 新增 HNA 元素类型保真测试，确认 scale=0 为 Integer、非零 scale 为 Real。
-- 测试函数名静态重复检查：Lexer 74 个、Parser 37 个，均无重复；这不是编译或测试通过证明。
+- 测试函数名静态重复检查：Lexer 76 个、Parser 37 个，均无重复；这不是编译或测试通过证明。
 - GitHub Actions runner 仍返回空 steps/logs，真实 Go 测试结果未取得。
 
 - 后续补充 Token 137 非法 representation（48、127、176、177、255）拒绝测试；Homogeneous Number Array 对 8 种表示类别均增加 count=1 与 count=65535 的截断 payload 测试。
