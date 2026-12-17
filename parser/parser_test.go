@@ -2406,3 +2406,42 @@ func TestCompositeParserEntryGuards(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParserInternalBoundaryHelpers covers the parser's defensive entry
+// points and source-position helpers directly. These branches are not all
+// reachable through Parse, but remain part of the package's error contract.
+func TestParserInternalBoundaryHelpers(t *testing.T) {
+	var nilParser *Parser
+	if _, err := nilParser.parse(); err == nil || !strings.Contains(err.Error(), "nil parser") {
+		t.Fatalf("nil parser.parse() error = %v, want nil parser", err)
+	}
+	if _, err := nilParser.parseObject(); err == nil || !strings.Contains(err.Error(), "nil parser") {
+		t.Fatalf("nil parser.parseObject() error = %v, want nil parser", err)
+	}
+
+	empty := New(nil)
+	if _, ok := empty.current(); ok {
+		t.Fatal("current() on an empty token stream reported a token")
+	}
+	if got := empty.endPosition(); got != (lexer.Position{}) {
+		t.Fatalf("empty endPosition() = %+v, want zero position", got)
+	}
+
+	last := lexer.Token{
+		Kind: lexer.Integer,
+		Start: lexer.Position{Offset: 2, Line: 1, Column: 3},
+		End: lexer.Position{Offset: 5, Line: 1, Column: 6},
+	}
+	p := New([]lexer.Token{last})
+	if got, ok := p.current(); !ok || got != last {
+		t.Fatalf("current() = (%+v, %v), want last token", got, ok)
+	}
+	if got := p.endPosition(); got != last.Start {
+		t.Fatalf("endPosition() with current token = %+v, want start %+v", got, last.Start)
+	}
+	p.pos = len(p.tokens)
+	if got := p.endPosition(); got != last.End {
+		t.Fatalf("endPosition() after stream = %+v, want end %+v", got, last.End)
+	}
+}
