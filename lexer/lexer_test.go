@@ -316,7 +316,7 @@ func TestParseNumberStrictPostScriptForms(t *testing.T) {
 		"0", "+0", "-0", "123", "+123", "-123",
 		"0.0", "1.", ".1", "-.5", "+1.25",
 		"1e2", "1E+2", "1e-2", "-.5E+3",
-		"2#10", "8#17", "16#FF", "36#z",
+		"2#10", "8#17", "16#FF", "36#z", "36#Z",
 	}
 	for _, source := range valid {
 		if _, ok := parseNumber(source); !ok {
@@ -325,7 +325,7 @@ func TestParseNumberStrictPostScriptForms(t *testing.T) {
 	}
 	invalid := []string{
 		"", "+", "-", ".", "+.", "-.", "e2", ".e2", "1e", "1e+",
-		"NaN", "Inf", "-Infinity", "0x1p2", "1_000",
+		"NaN", "Inf", "-Infinity", "0x1p2", "1_000", "16#-FF", "16#+FF",
 		"+16#ff", "1#0", "37#0", "16#", "16#ff#1",
 	}
 	for _, source := range invalid {
@@ -371,5 +371,26 @@ func TestImmediatelyEvaluatedNameTokenText(t *testing.T) {
 	}
 	if tokens[1].Text != "/dict" || tokens[1].Kind != LiteralName {
 		t.Fatalf("second token = %#v", tokens[1])
+	}
+}
+
+
+func TestRadixDigitValidation(t *testing.T) {
+	tests := []struct {
+		source string
+		valid  bool
+	}{
+		{"2#0", true}, {"2#1", true}, {"2#2", false},
+		{"8#7", true}, {"8#8", false},
+		{"10#9", true}, {"10#A", false},
+		{"16#Ff", true}, {"16#G", false},
+		{"36#Z", true}, {"36#z", true},
+		{"36#-", false}, {"36#+1", false}, {"36#-1", false},
+	}
+	for _, tt := range tests {
+		_, got := parseNumber(tt.source)
+		if got != tt.valid {
+			t.Errorf("parseNumber(%q) valid = %v, want %v", tt.source, got, tt.valid)
+		}
 	}
 }
