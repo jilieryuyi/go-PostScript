@@ -244,3 +244,10 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - Go CI Run `50054258362`（#1072）的 Job `154308276579` failure，无步骤与日志 URL。Runner Diagnostic Run `50054258384`（#360）中四个平台 smoke-test jobs 全部 failure，也无步骤与日志 URL。
 - 当前集中测试文件静态声明计数为 Lexer 171、Parser 130，均无重复名称；早期记录的 Parser 115 属于较早快照，不作为当前计数。
 - 测试声明数不代表分支/语句覆盖率。当前无 Lexer/Parser coverprofile，无实际 `go test` 执行证据，覆盖率继续为未测量。
+
+
+## 2026-12-17 — CI #1075 与本地执行环境复核
+
+- 最新 Go CI #1075 与四平台 Runner Diagnostic #363 均无 steps/logs_url；五个 job 的日志下载均返回 `404 BlobNotFound`。
+- 当前容器访问 GitHub 远端失败于 DNS 解析（`Could not resolve host: github.com`），因此本轮无法建立本地源码副本执行 Go 测试。
+- 无 Lexer/Parser coverprofile；无可核验的测试执行、race、fuzz、vet 结果。静态审计不计作覆盖率，100% 目标仍未验收。
