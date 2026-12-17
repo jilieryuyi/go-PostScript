@@ -1143,3 +1143,10 @@
 - CI workflow 已配置 gofmt 检查、全量测试、Lexer/Parser 独立 cover profile、race、三组 fuzz 与 vet；但 Runner 未启动，不能将 workflow 失败归因为源码问题，也不能声称任何检查已通过。
 - 复核 Parser 解析入口和 BOS 物化测试组织，维持 `parser/parser_test.go` 单文件集中；Lexer 对应测试维持 `lexer/lexer_test.go`，不新增零散测试文件。
 - 当前没有覆盖率 profile，因此本轮不以静态推断补写生产逻辑或报告百分比。恢复 Runner 后，第一优先级是运行 `go test ./...` 与两个独立 cover profile，再按未覆盖语句补测至 100%。
+
+
+## 2026-12-17 — Runner Smoke Test 自动触发修正
+
+- 审计 `.github/workflows/runner-diagnostic.yml` 时发现其触发器实际只有 `workflow_dispatch`，与历史记录所述的 main push 自动诊断不符。
+- 已补充 main push 触发，继续保留 workflow_dispatch。Smoke Test 保持最小化，以区分 Hosted Runner 启动故障与项目 Go workflow 配置问题。
+- 提交：`9362f7164e51d0ad4f5f05409d0f16b03e289115`。提交后即时查询尚无关联 run；待后续检查实际 Runner 执行状态。
