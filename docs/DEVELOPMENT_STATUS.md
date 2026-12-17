@@ -118,3 +118,12 @@
 
 - 对 Go CI #1078 与 Runner Diagnostic #366 的失败 jobs 发起一次重跑。Go CI job `154310679674` 再次在 runner 分配/步骤启动前失败；四个平台诊断 jobs `154310695997`、`154310696345`、`154310696606`、`154310697148` 同样均无 runner ID、runner 名称和 steps。
 - 重跑没有产生 Go 测试日志或覆盖率 artifact。根因尚不能由现有 Actions 元数据确定；没有测试通过或 100% 解析覆盖率的证据。
+
+
+## 2026-12-17 — main HEAD 61d8e6f 状态
+
+- 当前开发分支：`main`；审计基线：`61d8e6f1131d9df43a56eac783987289b8e1cffa`。
+- 测试组织：Lexer 172 个、Parser 130 个 Test/Fuzz 声明，分别集中于 `lexer/lexer_test.go` 和 `parser/parser_test.go`；不增加碎片测试文件。
+- Parser 静态复核覆盖 EOF、未知 token、复合结构、字典、深度限制、原子 payload、homogeneous array、BOS 对象与引用图边界。静态映射不能替代动态覆盖率。
+- Go CI #1109 与 Runner Diagnostic #397 的 attempt 2 均失败，所有 job steps 为空；没有实际 Go 测试或覆盖率产物。
+- Lexer/Parser 语句覆盖率：**未测量**。100% 目标仍开放；不得以测试声明数量或 CI 状态代替 coverprofile。

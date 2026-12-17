@@ -132,3 +132,12 @@
 - Go CI attempt 2 再次失败，Job `154310679674` 的 `runner_id=0`、`runner_name` 为空、`steps=[]`。
 - Runner Diagnostic attempt 2 四个平台 jobs `154310695997`、`154310696345`、`154310696606`、`154310697148` 均再次失败，全部 `runner_id=0`、runner 名称为空、`steps=[]`。该结果进一步确认失败发生在任何 workflow step 执行之前；仍不能仅凭这些元数据断言平台侧具体根因。
 - 未取得 Go 测试步骤日志或 coverage artifact；本轮没有实际执行 `go test`、cover、race、fuzz 或 vet。没有源码修改，不报告测试通过或解析覆盖率达标。
+
+
+## 2026-12-17 — main HEAD 61d8e6f：解析分支复核与 CI 重试
+
+- 审计基线：`main` HEAD `61d8e6f1131d9df43a56eac783987289b8e1cffa`。测试仍集中在 `lexer/lexer_test.go`（172 个 Test/Fuzz 声明）与 `parser/parser_test.go`（130 个 Test/Fuzz 声明）；未新增测试文件。
+- 复核 Parser 主流程与边界测试：EOF 缺失/尾随 token、未知 Kind、数组/过程/字典入口与闭合、深度限制、homogeneous number array 的 payload/元素类型、原子 payload、BOS 对象类型/引用边界和递归路径均能在现有集中测试文件中找到对应测试。该结论是静态映射，不等于语句覆盖率。
+- 对 Go CI Run `50063762557`（#1109）与 Runner Diagnostic Run `50063763221`（#397）执行失败任务重跑（attempt 2）。Go CI job `154342897478` 仍为 failure 且 `steps=null`；四个平台诊断 jobs `154342916255`、`154342916708`、`154342916821`、`154342916830` 同样 failure 且 `steps=null`。
+- 重跑没有提供 checkout、Go 测试、coverprofile、race、fuzz 或 vet 的执行证据；本地环境仍无法通过 DNS 获取 GitHub 源码。因此本轮不修改生产解析逻辑、不虚构测试结果，也不将 CI failure 归因于代码断言。
+- Lexer/Parser 语句覆盖率继续标记为**未测量**，100% 目标未验收。下一步必须先获得真实 Go 执行环境和两个包的独立 coverprofile，再按逐函数缺口补测现有测试文件。

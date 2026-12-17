@@ -370,3 +370,12 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 复核 advanceOpaque / pendingCR 的分段 CRLF 行号处理，已有跨 Token 边界及分段消费测试；本轮没有发现新的可证实缺陷，也没有重复添加用例。
 - 官方规范依据：Adobe《PostScript Language Reference Manual》第三版，§3.2（数字语法）与 §3.14（二进制编码）。
 - 本轮未能执行 Go 测试；GitHub Actions 最近一次仍然是 jobs steps=null，不能据此给出覆盖率数字。Lexer / Parser 100% 目标仍须等待真实 go test 与独立 coverprofile 验收。
+
+
+## 2026-12-17 — main HEAD 61d8e6f：Parser 路径映射与 CI 重试
+
+- 对照 `parser/parser.go` 与现有 `parser/parser_test.go`，确认 EOF 缺失/EOF 后尾随 token、未知 token kind、复合结构入口防御、数组/过程/字典闭合与错配、嵌套深度、homogeneous number array 的 payload 类型和元素类型、原子 payload 校验、BOS 对象 payload 与数组引用范围均已有针对性用例。
+- Lexer 的二进制 token 128–159、BOS 短/扩展头、大小端、定点数/实数、系统名称和 opaque payload 行号边界已在前一轮完成静态映射。上述映射仅说明测试意图与代码路径对应，不代表这些语句已被执行。
+- 最新 Go CI Run `50063762557`（#1109）重跑 attempt 2 的 job `154342897478` 仍 failure 且 `steps=null`。Runner Diagnostic Run `50063763221`（#397）重跑 attempt 2 的四个平台 jobs `154342916255`、`154342916708`、`154342916821`、`154342916830` 也全部 failure 且 `steps=null`。
+- 本次没有 Go 测试日志、`lexer.cover` / `parser.cover` 或 coverage artifacts；本地环境也无法通过 DNS 克隆仓库。Lexer/Parser 语句覆盖率保持**未测量**，不得宣称达到 100%。
+- 不为制造提交而增加重复测试或改动生产解析逻辑。取得可执行环境后，先运行 `go test ./...`，再分别生成 Lexer/Parser coverprofile，并根据 `go tool cover -func` 的实际未覆盖语句补齐当前两个测试文件。
