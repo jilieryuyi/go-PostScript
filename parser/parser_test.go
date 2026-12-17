@@ -3487,3 +3487,48 @@ func TestNewPreservesSharedByteSliceAcrossTokenValues(t *testing.T) {
 		t.Fatalf("cloned token payload aliases diverged: %v / %v", clonedFirst, clonedSecond)
 	}
 }
+
+// TestCloneTokenValuePreservesOverlapsWhenInteriorViewAppearsFirst guards
+// against traversal-order-dependent cloning. An interior slice can be visited
+// before a wider view whose start precedes it; both must still share storage.
+func TestCloneTokenValuePreservesOverlapsWhenInteriorViewAppearsFirst(t *testing.T) {
+	t.Run("interface slice", func(t *testing.T) {
+		backing := []any{"zero", "one", "two", "three", "four"}
+		interior := backing[1:3]
+		wider := backing[:2]
+		cloned := cloneTokenValue([]any{interior, wider}).([]any)
+		interiorClone := cloned[0].([]any)
+		widerClone := cloned[1].([]any)
+		if &interiorClone[0] != &widerClone[1] {
+			t.Fatal("overlapping []any views lost shared backing when interior view was visited first")
+		}
+		interiorClone[0] = "updated"
+		if widerClone[1] != "updated" {
+			t.Fatalf("overlapping []any clone write not visible through wider view: %#v", widerClone)
+		}
+		backing[1] = "source changed"
+		if widerClone[1] != "updated" {
+			t.Fatalf("cloned []any views alias source: %#v", widerClone)
+		}
+	})
+
+	t.Run("byte slice", func(t *testing.T) {
+		backing := []byte{10, 20, 30, 40, 50}
+		interior := backing[1:3]
+		wider := backing[:2]
+		cloned := cloneTokenValue([]any{interior, wider}).([]any)
+		interiorClone := cloned[0].([]byte)
+		widerClone := cloned[1].([]byte)
+		if &interiorClone[0] != &widerClone[1] {
+			t.Fatal("overlapping []byte views lost shared backing when interior view was visited first")
+		}
+		interiorClone[0] = 99
+		if widerClone[1] != 99 {
+			t.Fatalf("overlapping []byte clone write not visible through wider view: %v", widerClone)
+		}
+		backing[1] = 88
+		if widerClone[1] != 99 {
+			t.Fatalf("cloned []byte views alias source: %v", widerClone)
+		}
+	})
+}
