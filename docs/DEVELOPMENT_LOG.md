@@ -1026,3 +1026,12 @@
 - 复核结果：当前 parser/parser_test.go 共 93 个 Test/Fuzz 函数名，无重复名称。
 - 修正提交：5eb2a423380c2484dfc6342148f40eccf360212e。
 - 注意：这是基于源码的静态检查，不等同于 go test；GitHub Actions 最新 run 仍在 Runner/Job 执行步骤产生前失败，未提供可用 steps，尚无测试通过或覆盖率报告。
+
+
+## 2026-12-17 — Parser 复合结构入口防御性校验
+
+- 审计发现 parseComposite 与 parseDictionary 直接索引 p.tokens[p.pos]，其内部调用通常由 parseObject 保证前置条件，但直接调用空 Parser 或错误入口 Token 会发生越界 panic，且入口节点类型不匹配时缺少明确的 SyntaxError。
+- 为两个复合结构解析入口增加 nil Parser、空 Token 流、错误 opener 检查；parseComposite 另校验 NodeKind 仅允许 ArrayNode / ProcedureNode。
+- 在既有 parser/parser_test.go 新增 TestCompositeParserEntryGuards，覆盖上述 7 种异常入口，不增加测试文件。
+- 相关提交：ad2cb8f（入口保护）、58ed009（回归测试）、fcf8d6a（测试 import 格式整理）。
+- 当前只能确认代码与测试用例已写入 main；尚未在可执行 Go 环境运行 gofmt/go test。GitHub Actions 仍未返回可用 job steps，不能声称测试通过或覆盖率提高。
