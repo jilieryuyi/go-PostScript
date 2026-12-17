@@ -61,3 +61,11 @@
 - Lexer 与 Parser 测试仍分别集中于 `lexer/lexer_test.go`、`parser/parser_test.go`；上次静态审计分别为 171 / 130 个顶层 Test/Fuzz 声明且无重名。此为源码静态统计，不是测试通过证据。
 - 语句覆盖率仍**未测量**，没有 `lexer.cover`、`parser.cover` 或覆盖率 artifact。100% 语言解析目标尚未验收。
 - 下一步需取得可运行的 GitHub-hosted/self-hosted runner 或本地可访问源码的 Go 环境；执行全量测试与 Lexer/Parser 独立 coverprofile，再按真实未覆盖语句和 PostScript 语言规范逐项补测。
+
+
+## 2026-12-17 — Actions Job 元数据与日志端点复核
+
+- 复核 Go CI Run `50053900667` 的第 2 次 attempt：Job `154307406545` 在 `12:34:36Z` 开始、`12:34:38Z` 结束，结论 failure；`runner_id=0`、`runner_name` 为空、`steps=[]`，Job API 的 `logs_url` 为 null。
+- 直接请求该 Job 日志下载接口返回 `404 BlobNotFound`；该 Run 没有生成任何 artifact。工作流元数据显示 Go CI workflow 处于 `active`，因此不是工作流被禁用的证据。
+- 这进一步确认失败发生在实际步骤执行记录出现之前，但仍无法从当前 API 数据判断平台调度、账户/组织策略、runner 服务或其他基础设施层面的具体原因。
+- 不修改 Go CI 的测试命令、不降低质量门槛，也不制造额外的测试文件来掩盖环境问题。源码基线未变化；Lexer/Parser 测试执行与覆盖率仍待可用 runner 验证。
