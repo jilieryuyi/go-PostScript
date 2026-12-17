@@ -3195,3 +3195,49 @@ func TestLexStringOctalEscapeConsumesAtMostThreeDigits(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples exercises the
+// character and 32-bit tuple limits of the ASCII85 alphabet.
+func TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples(t *testing.T) {
+	for _, source := range []string{
+		"<~v!!!!~>", // 'v' is outside the ASCII85 digit alphabet.
+		"<~!!!!!v~>",
+		"<~uuuuu~>", // Five maximum digits exceed an unsigned 32-bit tuple.
+		"<~zz~>",    // 'z' is only valid as a complete four-byte zero tuple.
+	} {
+		t.Run(source, func(t *testing.T) {
+			_, err := New([]byte(source)).All()
+			if err == nil {
+				t.Fatalf("Lex(%q) unexpectedly accepted invalid ASCII85 data", source)
+			}
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error type = %T, want *LexError", err)
+			}
+			if lexErr.Message == "" {
+				t.Fatal("LexError message is empty")
+			}
+		})
+	}
+}
+
+// TestLexASCII85ErrorsPointToOpeningDelimiter keeps diagnostics anchored to
+// the encoded string's opening delimiter rather than an internal decoder byte.
+func TestLexASCII85ErrorsPointToOpeningDelimiter(t *testing.T) {
+	for _, source := range []string{
+		"  <~!~>",
+		"\n<~unterminated",
+		"\t<~v!!!!~>",
+	} {
+		_, err := New([]byte(source)).All()
+		lexErr, ok := err.(*LexError)
+		if !ok {
+			t.Fatalf("Lex(%q) error = %#v, want *LexError", source, err)
+		}
+		start := strings.Index(source, "<~")
+		if lexErr.Position.Offset != start || lexErr.Position.Column != start+1 {
+			t.Errorf("Lex(%q) position = %+v, want opening delimiter at offset %d", source, lexErr.Position, start)
+		}
+	}
+}
