@@ -560,3 +560,10 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 最新 main HEAD 9dd1b63fa03a3beaad47276da53ccb15ba0e5c7c 的 Go CI Run 50075471988、Runner Diagnostic Run 50075471987 均失败。Run 时间戳显示 Go CI 约 3 秒结束；四个平台诊断 jobs 约 2–7 秒结束。
 - Check-runs API 确认所有对应 jobs 均 completed/failure，且各自带有 1–2 条 annotations；但 Jobs API 没有 steps，runner ID 为 0 或未提供，job 日志下载返回 BlobNotFound。由此只能确认未取得 runner/步骤/测试证据，不能归因为 Go 测试断言失败。当前连接无法读取 annotation 正文。
 - 本轮未生成 lexer.cover 或 parser.cover，也未运行 go test。两个包的语句覆盖率仍为**未测量**，100% 目标未验收；测试继续集中在 lexer/lexer_test.go、parser/parser_test.go。
+
+
+## 2026-12-17 — Latest runner availability check
+
+- main HEAD `87a0415417363bc59672ce47f9ede7f2b3911e5d` 的 Go CI Run `50075893716` 与 Runner Diagnostic Run `50075893792` 均在数秒内失败；test job 和四个平台 smoke jobs 均没有可用 steps。前一轮对应 job 日志下载返回 `BlobNotFound`。
+- 静态复核三份 workflow 配置，均为 active 且包含有效步骤，runner 标签为 GitHub-hosted 标准标签；Go 版本配置与 `go.mod` 的 1.22 一致。未发现有证据支持的 workflow 配置错误，因此不修改 CI 或解析器代码。
+- 本轮没有执行 go test、没有生成 lexer.cover / parser.cover。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。测试继续集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`。
