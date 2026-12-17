@@ -1131,6 +1131,9 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		{"real-scale-32-out-of-range", bosNormal(128, 1, bosObject(2, 32, 7, false), false)},
 		{"real-scale-maximum-uint16-out-of-range", bosNormal(128, 1, bosObject(2, 65535, 7, false), false)},
 		{"boolean-out-of-range", bosNormal(128, 1, bosObject(4, 0, 2, false), false)},
+		{"boolean-nonzero-unused-length", bosNormal(128, 1, bosObject(4, 1, 1, false), false)},
+		{"null-nonzero-unused-length", bosNormal(128, 1, bosObject(0, 1, 0, false), false)},
+		{"mark-nonzero-unused-length", bosNormal(128, 1, bosObject(10, 1, 0, false), false)},
 		{"array-unaligned-offset", bosNormal(128, 1, bosObject(9, 1, 1, false), false)},
 		{"array-out-of-bounds", bosNormal(128, 1, bosObject(9, 2, 0, false), false)},
 		{"array-overlaps-string-region", bosNormal(128, 1, append(bosObject(9, 1, 8, false), bosObject(5, 1, 8, false)...), false)},
@@ -1908,6 +1911,14 @@ func TestDecodeBinaryObjectSequenceRejectsNegativeTopLevelCount(t *testing.T) {
 	_, err := decodeBinaryObjectSequence(128, -1, 8, make([]byte, 8), false, nil)
 	if err == nil || !strings.Contains(err.Error(), "top-level object count") {
 		t.Fatalf("decodeBinaryObjectSequence error = %v, want invalid top-level object count", err)
+	}
+}
+
+func TestDecodeBinaryObjectSequenceRejectsTopLevelCountBeyondPayload(t *testing.T) {
+	payload := bosObject(1, 0, 7, false)
+	_, err := decodeBinaryObjectSequence(128, 2, 12, payload, false, nil)
+	if err == nil || !strings.Contains(err.Error(), "top-level object count exceeds sequence bounds") {
+		t.Fatalf("decodeBinaryObjectSequence error = %v, want top-level count bounds error", err)
 	}
 }
 
