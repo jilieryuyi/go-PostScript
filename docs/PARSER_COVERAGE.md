@@ -136,3 +136,11 @@
 - 静态映射复核：Parser 的 `cloneTokenValueWithSeen` 虽没有测试源码直接调用，但由 `NewWithMaxDepth` 对 token payload 的克隆路径间接执行；不能将“无直接引用”误报为未覆盖。Lexer 内部扫描函数同样主要通过 `Next`/`All` 间接执行。覆盖率缺口必须以 coverprofile 为准。
 - 本轮没有新增测试文件，也没有为追求测试声明数量而添加重复用例。Lexer/Parser 语句覆盖率仍为**未测量**；没有可验证的 `go test`、race、fuzz、vet 或覆盖率执行结果。
 - 后续优先事项仍是恢复 Actions Runner 执行能力；一旦出现实际 step 和日志，立即检查格式、全量测试、两个包的覆盖率报告，并按真实未覆盖语句在现有模块测试文件中补齐。
+
+## 2026-12-17 — 逆序重叠切片快照缺陷修复
+
+- 在既有 `parser/parser_test.go` 增加 `TestCloneTokenValuePreservesOverlapsWhenInteriorViewAppearsFirst`，分别构造 `[]any` 与 `[]byte`：先遍历从 backing array 中部开始的内部视图，再遍历起点更早的宽视图；断言克隆后的重叠位置仍指向同一存储、写入可见且与源数组隔离。
+- 该用例揭示了旧实现的遍历顺序依赖：旧缓存只能复用此前登记且覆盖当前视图的区域，无法在先遇到内部视图、后遇到更宽视图时回溯扩展已有克隆，因此同一 backing array 可能被拆成两份。
+- Parser 修复提交：`270f604b83a2ecaa27380e8011316a3bf778d5f3`、`ffb0c6c7a1def085c9ccd0cd65dbfb04ccd3b3e0`、`003e3ef665cb97cd387450aa33883647f673391a`。现在在克隆前先遍历可达 token payload / binary sequence，按地址区间排序并合并重叠的 `[]any` / `[]byte` 视图，再从统一的 detached backing region 生成各个切片视图；`[]any` 区域采用延迟填充并先标记已填充，避免循环引用递归。
+- 回退克隆路径也在登记 region 时先标记为 populated，防止循环 payload 在递归克隆期间重复填充。相邻但不重叠的地址区间不合并，避免把独立分配误当成共享 backing array。
+- 测试文件仍集中在 `parser/parser_test.go`，没有新建单测文件。当前 GitHub Actions 仍未提供可验证的 Go 测试 steps / logs；本次修复与回归用例尚未获得实际执行结果。Lexer/Parser 语句覆盖率仍为**未测量**，不能宣称该回归用例已通过或覆盖率已达 100%。
