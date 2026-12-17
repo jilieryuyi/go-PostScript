@@ -1516,16 +1516,19 @@ func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T)
 }
 
 func TestBinaryObjectNodeRejectsUnsupportedObjectTypes(t *testing.T) {
-	for objectType := byte(7); objectType < 128; objectType++ {
-		if objectType == 9 || objectType == 10 {
+	// Binary object type codes are bytes. Exercise the entire unsupported
+	// upper half as well as the reserved codes between the defined types.
+	for code := 7; code <= 255; code++ {
+		if code == 9 || code == 10 {
 			continue
 		}
-		t.Run(fmt.Sprintf("type-%d", objectType), func(t *testing.T) {
+		objectType := byte(code)
+		t.Run(fmt.Sprintf("type-%d", code), func(t *testing.T) {
 			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: objectType}}}
 			_, err := binaryObjectNode(seq, 0, map[int]bool{}, 0, lexer.Position{Line: 3, Column: 5}, lexer.Position{Line: 3, Column: 6}, 16)
 			syntaxErr, ok := err.(*SyntaxError)
-			if !ok || syntaxErr.Message != fmt.Sprintf("unsupported binary object type %d", objectType) {
-				t.Fatalf("error = %#v, want unsupported type %d", err, objectType)
+			if !ok || syntaxErr.Message != fmt.Sprintf("unsupported binary object type %d", code) {
+				t.Fatalf("error = %#v, want unsupported type %d", err, code)
 			}
 		})
 	}
