@@ -1345,3 +1345,6 @@
 - Lexer 集中测试新增索引边界、未分配索引、重复名称、145/146 literal/executable token、BOS type 3/6 系统名称解析用例。Lexer 测试函数现为 134 个，仍集中于 `lexer/lexer_test.go`。
 - 代码/测试已提交，但 GitHub Actions 最新运行尚未提供可验证结果；当前没有本地仓库副本，因此尚未执行 gofmt、go test 或 coverage。不能将新增测试标记为通过，也不能宣称解析覆盖率达标。
 - 规范依据：Adobe PLRM 第三版 Appendix F（索引 0–480，含 226–255 空缺）及 §3.14.3（扫描时名称替换、未定义索引错误、literal/executable 属性）。详见项目语法支持矩阵。
+
+
+- Appendix F resolver 提交后的 Go CI Run `50012677453` 与 Runner Diagnostic Run `50012677383` 均已结束为 failure；Job `154165966472` / `154165966442` 仍返回 `steps=null`，没有 Go 测试执行证据。新增系统名称测试目前仍未运行。
