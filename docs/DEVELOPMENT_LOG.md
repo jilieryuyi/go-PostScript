@@ -74,3 +74,12 @@
 - 补充了未知字符串转义、ASCII85 空白/零组、辅助十六进制解码错误路径，以及 Lexer/Parser Fuzz 种子。
 - GitHub Actions 对多个 push 均创建了 run，但 job 以 failure 结束且没有分配 runner（runner_id=0、steps 为空、日志不可获取）；目前无法据此判断代码测试结果。需要恢复仓库可用的 Actions runner 后再验证。
 - 当前不宣称 Lexer/Parser 测试通过，也不宣称语法覆盖率 100%；规范逐项复核仍是未完成工作。
+
+
+## 2026-12-17 — PLRM 名称与数值语法修正
+
+- 依据 Adobe《PostScript Language Reference》第三版第 3.2 节确认：`/` 是合法空 literal name；增加对应词法支持与测试。
+- 依据第 3.2 节及第 3.12.2 节增加 `//name` immediately evaluated name Token，并让 Parser 保留该原子类型；字典查找/替换留给扫描语义层，不在纯结构 Parser 中执行。
+- 修正数值识别：先校验 PostScript 数字语法，阻止 Go ParseFloat 接受 NaN、Inf、十六进制浮点数、下划线等非 PostScript 形式。
+- 新增正反例覆盖：空 literal name、立即求值名称、严格整数/实数/radix 语法。
+- 本轮尚未取得可执行的 CI runner，所有新增用例仍待 `go test ./...` 实际验证；语言规范矩阵保持未验收状态。
