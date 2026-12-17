@@ -47,6 +47,12 @@
 - Parser 首版已提交：支持顶层对象序列、数组、过程、字典嵌套及结构错误检测。
 - 上述功能目前标记为 implemented；测试已编写，但尚未在本轮执行环境中运行，不能标记为 tested/conformant。
 
+## 解析覆盖率专项要求
+
+- 目标：Lexer 与 Parser 的语言解析代码覆盖率达到 100%，以 go test -coverprofile / go tool cover -func 的实际输出为准。
+- Parser 已扩展集中式回归用例，覆盖非法 token、token 流边界、闭合符错误、复合结构深度及字典键值约束；尚未执行覆盖率测量，状态不能标记为 tested/conformant。
+- 同一模块测试集中放置，优先扩展 parser/parser_test.go 与 lexer/lexer_test.go，避免按测试场景拆分出大量文件。
+
 ## Lexer 首轮实现边界
 
 首轮实现覆盖表中标记为 implemented 的词法和结构解析项。仍需按规范核验数值边界、字符串转义细节、名称编码、复合对象语义及错误行为；当前状态不代表已通过测试或达到规范符合性。
