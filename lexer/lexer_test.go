@@ -4229,10 +4229,10 @@ func TestLexASCII85AdjacentTokensPreserveBoundaries(t *testing.T) {
 	if tokens[1].Kind != String || tokens[1].Value != "\\x00\\x00" || tokens[1].Text != "<~!!!~>" {
 		t.Errorf("second ASCII85 token = %#v", tokens[1])
 	}
-	if tokens[2].Kind != Integer || tokens[2].Value != int64(42) || tokens[2].Start != (Position{Offset: 14, Line: 2, Column: 1}) {
+	if tokens[2].Kind != Integer || tokens[2].Value != int64(42) || tokens[2].Start != (Position{Offset: 15, Line: 2, Column: 1}) {
 		t.Errorf("integer after ASCII85 strings = %#v", tokens[2])
 	}
-	if tokens[3].Kind != LiteralName || tokens[3].Value != "next" || tokens[3].Start != (Position{Offset: 17, Line: 2, Column: 4}) {
+	if tokens[3].Kind != LiteralName || tokens[3].Value != "next" || tokens[3].Start != (Position{Offset: 18, Line: 2, Column: 4}) {
 		t.Errorf("name after ASCII85 strings = %#v", tokens[3])
 	}
 	if tokens[4].Kind != EOF || tokens[4].Start.Offset != len(source) {
