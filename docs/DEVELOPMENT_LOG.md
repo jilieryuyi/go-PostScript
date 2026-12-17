@@ -1425,3 +1425,9 @@
 - 扩展 `parser/parser_test.go` 既有 `TestParseDictionaryPreservesOperandSequence`：除奇数操作数外，增加非名称键、复合对象操作数及多个未配对操作数。明确 Parser 只保留 `<< ... >>` 的结构和顺序，不提前执行字典构造阶段的键类型/键值数量校验。
 - 本批提交：Lexer `693ea52f4d0cf92610aacff41d41562168530e1d`；Parser `a6d1969c511e85d2b15c13ed77d1b5876bebd8f4`。
 - 尚未获得可执行 Go Runner 结果；没有运行 gofmt、go test、race、fuzz、vet，也没有 coverage profile。本轮只记录测试扩展，不宣称测试通过或覆盖率达标。
+
+
+### Parser 测试文件边界复核
+
+- 在扩展 `TestParseDictionaryPreservesOperandSequence` 后复核测试清单时，发现编辑操作把紧邻的 `TestParseRejectsUnknownTokenKind` 声明与上一函数的闭合括号粘连，导致该测试函数未被独立识别。已修正声明换行，并重新核对 Lexer/Parser 测试函数数量分别为 144/98，与修改前一致。
+- 修正提交：`e1b6900c4eb3babf5b9281f2c822ef22aa3fe857`。该修正仅恢复测试源文件结构；仍需真实 Go Runner 执行编译与测试确认。
