@@ -2007,6 +2007,46 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 // the complete token stream produced by representative PLRM lexical forms.
 // Lexical decoding is tested in lexer; this test protects the lexer/parser
 // boundary and AST atom/composite classification.
+func TestParseCompositeTokensPreserveExactSourceSpans(t *testing.T) {
+	source := "[1 {2} << /k 3 >>]"
+	program := parseSource(t, source)
+	root := program.Nodes[0]
+	procedure := root.Children[1]
+	dictionary := root.Children[2]
+
+	tests := []struct {
+		name string
+		token lexer.Token
+		text string
+		startOffset int
+		endOffset int
+	}{
+		{name: "array opener", token: root.Token, text: "[", startOffset: 0, endOffset: 1},
+		{name: "procedure opener", token: procedure.Token, text: "{", startOffset: 3, endOffset: 4},
+		{name: "dictionary opener", token: dictionary.Token, text: "<<", startOffset: 7, endOffset: 9},
+		{name: "dictionary key", token: dictionary.Children[0].Token, text: "/k", startOffset: 10, endOffset: 12},
+		{name: "dictionary value", token: dictionary.Children[1].Token, text: "3", startOffset: 13, endOffset: 14},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if tt.token.Text != tt.text {
+				t.Errorf("token text = %q, want %q", tt.token.Text, tt.text)
+			}
+			if tt.token.Start.Offset != tt.startOffset || tt.token.End.Offset != tt.endOffset {
+				t.Errorf("token span = [%d,%d), want [%d,%d)", tt.token.Start.Offset, tt.token.End.Offset, tt.startOffset, tt.endOffset)
+			}
+			if got := source[tt.token.Start.Offset:tt.token.End.Offset]; got != tt.text {
+				t.Errorf("source slice = %q, want %q", got, tt.text)
+			}
+			if tt.token.Start.Line != 1 || tt.token.End.Line != 1 ||
+				tt.token.Start.Column != tt.startOffset+1 || tt.token.End.Column != tt.endOffset+1 {
+				t.Errorf("token positions = start %+v end %+v, want line 1 columns %d and %d",
+					tt.token.Start, tt.token.End, tt.startOffset+1, tt.endOffset+1)
+			}
+		})
+	}
+}
+
 func TestParseDeepMixedCompositeTreePreservesOrder(t *testing.T) {
 	program := parseSource(t, "[1 {2 << /inner [3] >>} << /key {4} >>]")
 	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
