@@ -1638,3 +1638,24 @@ func TestLexBinaryObjectSequenceExtendedHeaderAt65536Bytes(t *testing.T) {
 		t.Fatalf("extended boundary sequence: size=%d top=%d string-len=%d", seq.TotalSize, seq.TopLevelCount, len(value))
 	}
 }
+
+
+func TestLexBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
+	payload := bosObject(9, 2, 8, false)  // records [1, 3)
+	payload = append(payload, bosObject(1, 0, 11, false)...)
+	payload = append(payload, bosObject(1, 0, 22, false)...)
+	payload = append(payload, bosObject(1, 0, 33, false)...)
+	// The first array range [1,3) and the second [2,4) share record 2.
+	payload[8+3] = 2 // replace record 1's integer type with array type
+	binary.BigEndian.PutUint16(payload[8+1:8+3], 2)
+	binary.BigEndian.PutUint32(payload[8+4:8+8], 16)
+	tokens, err := New(bosNormal(128, 2, payload, false)).All()
+	if err != nil {
+		t.Fatalf("overlapping array ranges rejected: %v", err)
+	}
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if len(seq.Objects) != 4 || seq.Objects[0].Value != (BinaryArrayReference{Offset: 1, Length: 2}) ||
+		seq.Objects[1].Value != (BinaryArrayReference{Offset: 2, Length: 2}) {
+		t.Fatalf("overlapping array references = %#v", seq.Objects[:2])
+	}
+}
