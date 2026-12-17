@@ -371,3 +371,10 @@
 - 原实现只在遍历子项时通过索引间接发现负 Offset；负 Length 则会令循环零次执行，错误地被接受为空数组。
 - 在既有 `parser/parser_test.go` 增加负 Offset、负 Length、两者同时为负的表驱动回归测试。
 - 未新增测试文件。实际 Go 测试与覆盖率仍待 runner 正常执行后确认。
+
+## 2026-12-17 — Parser Binary Array Reference 范围与溢出校验
+
+- 在负值校验基础上，增加引用范围验证：Offset 不得超过对象记录数量，Length 不得超过剩余对象记录数。
+- 使用 `Length > len(objects)-Offset` 的形式检查，避免先计算 Offset+Length 引发整数溢出。
+- 扩展既有 Parser 测试，覆盖空范围越界、长度越界和最大 int Offset 的溢出边界。
+- 测试仍需 CI/本地 Go 工具链实际执行后才能确认结果。
