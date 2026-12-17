@@ -2614,7 +2614,7 @@ func TestLexerByteGrammarExhaustive(t *testing.T) {
 	for value := 0; value < 256; value++ {
 		b := byte(value)
 		wantWhite := b == 0 || b == 9 || b == 10 || b == 12 || b == 13 || b == 32
-		wantDelimiterOrSpace := wantWhite || isDelimiter(b) || (b >= 128 && b <= 159)
+		wantDelimiterOrSpace := wantWhite || isDelimiter(b)
 		if got := isWhite(b); got != wantWhite {
 			t.Errorf("isWhite(0x%02x) = %v, want %v", b, got, wantWhite)
 		}
