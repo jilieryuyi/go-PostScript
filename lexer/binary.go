@@ -19,8 +19,8 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 			return nil, fmt.Errorf("truncated binary token %d: need %d payload bytes", typ, n)
 		}
 		p := l.src[l.off : l.off+n]
-		l.advanceN(n)
-		return p, nil
+		l.off += n
+		l.col += n // binary payload bytes are opaque; do not interpret embedded CR/LF
 	}
 	be16 := func(p []byte) uint16 { return binary.BigEndian.Uint16(p) }
 	le16 := func(p []byte) uint16 { return binary.LittleEndian.Uint16(p) }
