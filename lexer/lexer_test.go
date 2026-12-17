@@ -1128,6 +1128,8 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		{"reserved-byte", bosNormal(128, 1, append([]byte{1, 1, 0, 0, 0, 0, 0, 7}, nil...), false)},
 		{"unknown-object-type", bosNormal(128, 1, []byte{11, 0, 0, 0, 0, 0, 0, 0}, false)},
 		{"integer-unused-length", bosNormal(128, 1, bosObject(1, 1, 7, false), false)},
+		{"real-scale-32-out-of-range", bosNormal(128, 1, bosObject(2, 32, 7, false), false)},
+		{"real-scale-maximum-uint16-out-of-range", bosNormal(128, 1, bosObject(2, 65535, 7, false), false)},
 		{"boolean-out-of-range", bosNormal(128, 1, bosObject(4, 0, 2, false), false)},
 		{"array-unaligned-offset", bosNormal(128, 1, bosObject(9, 1, 1, false), false)},
 		{"array-out-of-bounds", bosNormal(128, 1, bosObject(9, 2, 0, false), false)},
@@ -1284,8 +1286,8 @@ func TestLexBinaryObjectSequenceRejectsExtendedHeaderErrors(t *testing.T) {
 	}
 }
 
-func TestLexBinaryObjectSequenceAcceptsFullFixedPointScaleRange(t *testing.T) {
-	for _, scale := range []uint16{1, 31, 32, 255, 32768, 65535} {
+func TestLexBinaryObjectSequenceAccepts32BitFixedPointScaleBoundary(t *testing.T) {
+	for _, scale := range []uint16{1, 31} {
 		source := bosNormal(128, 1, bosObject(2, scale, 7, false), false)
 		tokens, err := New(source).All()
 		if err != nil { t.Fatalf("scale %d: %v", scale, err) }
