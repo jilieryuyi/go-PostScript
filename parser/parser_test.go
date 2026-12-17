@@ -3319,3 +3319,56 @@ func TestCloneTokenValuePreservesSharedByteSliceIdentity(t *testing.T) {
 		t.Fatalf("shared byte-slice clone views no longer alias: %v / %v", first, second)
 	}
 }
+
+
+func TestCloneTokenValuePreservesPrefixViewsOfSharedBacking(t *testing.T) {
+	t.Run("interface slice", func(t *testing.T) {
+		backing := []any{"head", "middle", "tail"}
+		shortView := backing[:1]
+		longView := backing[:2]
+		cloned := cloneTokenValue([]any{shortView, longView}).([]any)
+		shortClone := cloned[0].([]any)
+		longClone := cloned[1].([]any)
+		if len(shortClone) != 1 || len(longClone) != 2 || cap(shortClone) != 3 || cap(longClone) != 3 {
+			t.Fatalf("cloned views len/cap = %d/%d and %d/%d, want 1/3 and 2/3", len(shortClone), cap(shortClone), len(longClone), cap(longClone))
+		}
+		shortFull := shortClone[:cap(shortClone)]
+		longFull := longClone[:cap(longClone)]
+		if &shortFull[0] != &longFull[0] {
+			t.Fatal("prefix views of the same []any backing array were cloned independently")
+		}
+		backing[0] = "original changed"
+		if shortFull[0] != "head" {
+			t.Fatalf("cloned []any backing array aliases source: %#v", shortFull)
+		}
+		longClone[1] = "shared clone changed"
+		if shortFull[1] != "shared clone changed" {
+			t.Fatalf("prefix clone views do not share backing storage: %#v", shortFull)
+		}
+	})
+
+	t.Run("byte slice", func(t *testing.T) {
+		backing := []byte{2, 4, 6, 8}
+		shortView := backing[:1]
+		longView := backing[:3]
+		cloned := cloneTokenValue([]any{shortView, longView}).([]any)
+		shortClone := cloned[0].([]byte)
+		longClone := cloned[1].([]byte)
+		if len(shortClone) != 1 || len(longClone) != 3 || cap(shortClone) != 4 || cap(longClone) != 4 {
+			t.Fatalf("cloned views len/cap = %d/%d and %d/%d, want 1/4 and 3/4", len(shortClone), cap(shortClone), len(longClone), cap(longClone))
+		}
+		shortFull := shortClone[:cap(shortClone)]
+		longFull := longClone[:cap(longClone)]
+		if &shortFull[0] != &longFull[0] {
+			t.Fatal("prefix views of the same []byte backing array were cloned independently")
+		}
+		backing[0] = 99
+		if shortFull[0] != 2 {
+			t.Fatalf("cloned []byte backing array aliases source: %v", shortFull)
+		}
+		longClone[1] = 12
+		if shortFull[1] != 12 {
+			t.Fatalf("prefix byte-slice clone views do not share backing storage: %v", shortFull)
+		}
+	})
+}
