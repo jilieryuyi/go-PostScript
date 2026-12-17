@@ -12,6 +12,12 @@ type EncodedSystemName struct {
 	Literal bool
 }
 
+// EncodedUserName preserves a PLRM user-name-table reference for later resolution.
+type EncodedUserName struct {
+	Index uint32
+	Literal bool
+}
+
 // scanBinary decodes one LanguageLevel 2/3 binary token. Payload bytes are
 // consumed as data and are never reinterpreted as token introducers.
 func (l *Lexer) scanBinary(start Position) (Token, error) {
@@ -302,14 +308,28 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		case 3, 6: // name / immediately evaluated name
 			switch int16(obj.Length) {
 			case 0:
-				return nil, fmt.Errorf("object %d uses reserved user-name encoding", i)
-			case -1:
-				if resolver != nil {
-					name, ok := resolver.ResolveSystemName(rawValue)
-					if !ok { return nil, fmt.Errorf("object %d references undefined system name index %d", i, rawValue) }
+				if signedValue < 0 {
+					return nil, fmt.Errorf("object %d has negative user-name index %d", i, signedValue)
+				}
+				index := uint32(signedValue)
+				if userResolver, ok := resolver.(UserNameResolver); ok {
+					name, found := userResolver.ResolveUserName(index)
+					if !found { return nil, fmt.Errorf("object %d references undefined user name index %d", i, index) }
 					obj.Value = name
 				} else {
-					obj.Value = EncodedSystemName{Index: rawValue, Literal: code == 3 && !obj.Executable}
+					obj.Value = EncodedUserName{Index: index, Literal: code == 3 && !obj.Executable}
+				}
+			case -1:
+				if signedValue < 0 {
+					return nil, fmt.Errorf("object %d has negative system-name index %d", i, signedValue)
+				}
+				index := uint32(signedValue)
+				if resolver != nil {
+					name, ok := resolver.ResolveSystemName(index)
+					if !ok { return nil, fmt.Errorf("object %d references undefined system name index %d", i, index) }
+					obj.Value = name
+				} else {
+					obj.Value = EncodedSystemName{Index: index, Literal: code == 3 && !obj.Executable}
 				}
 			default:
 				if int16(obj.Length) < 0 { return nil, fmt.Errorf("object %d has reserved negative name length %d", i, int16(obj.Length)) }
