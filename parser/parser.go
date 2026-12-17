@@ -117,12 +117,16 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if clone, ok := slices[key]; ok && key.pointer != 0 {
 			return clone
 		}
-		clone := make([]any, len(v))
+		clone := make([]any, len(v), cap(v))
 		if key.pointer != 0 {
 			slices[key] = clone
 		}
-		for i := range v {
-			clone[i] = cloneTokenValueWithSeen(v[i], sequences, slices)
+		// Preserve and detach the full resliceable backing range, not only
+		// the current length. Callers can legally extend a slice up to cap.
+		fullSource := v[:cap(v)]
+		fullClone := clone[:cap(clone)]
+		for i := range fullSource {
+			fullClone[i] = cloneTokenValueWithSeen(fullSource[i], sequences, slices)
 		}
 		return clone
 	case []byte:
