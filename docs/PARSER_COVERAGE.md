@@ -213,3 +213,13 @@
 - 修复后 Parser 共 130 个 Test/Fuzz 声明、Lexer 共 171 个 Test/Fuzz 声明，两个文件均无重复声明。数量仅用于静态完整性核查，不代表测试执行或语句覆盖率。
 - 修复提交 4dd8fa1ff6f4d81ddf3bada007b48ca64141afa9 的 Go CI Run 50053336236（#1061）和 Runner Diagnostic Run 50053335749（#349）仍失败；所有 jobs 的 steps 均为空/未返回，测试命令没有执行证据。
 - 当前 Parser/Lexer 语句覆盖率仍为**未测量**。新发现的重复函数声明已修复，但必须在可执行 Runner 上运行 go test ./... 确认编译，再生成两个包的独立 coverprofile；不能将静态名称审计当作编译或测试通过。
+
+
+## 2026-12-17 — 最新 CI Runner 阻塞与测试声明复核（HEAD `0864901095c99997a273108128857fa4313bc197`）
+
+- 重新扫描 `parser/parser_test.go` 与 `lexer/lexer_test.go` 顶层 `Test*` / `Fuzz*` 声明：Parser 130 个、Lexer 171 个，均无重复名称；测试文件仍各自集中在模块目录，没有增加碎片测试文件。
+- Go CI Run #1064（`50053639808`）job `154306169068` 在约 3 秒内失败，`steps` / `logs_url` 均为空。
+- Runner Diagnostic Run #352（`50053639747`）的 Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个最小 smoke-test jobs 均在约 4 秒内失败，且 `steps` / `logs_url` 均为空。诊断 workflow 不执行 Go 命令，也不需要 checkout；因此问题不是由当前 Parser/Lexer 测试断言直接触发。现有证据无法确定更具体的 GitHub Actions 根因。
+- 已重试前一轮 Go CI #1063 与 Diagnostic #351；新运行仍失败。本轮未获得 gofmt、编译、测试、coverage、race、fuzz 或 vet 的执行记录，也没有覆盖率 artifact。
+- 代码覆盖率继续标记为**未测量**，不能据此宣称 0% 或 100%。语法覆盖率的 100% 还要求完成规范逐项复核，并为每个适用语法项提供正例、反例/边界及解析结果断言；单纯的 Test/Fuzz 声明数量不构成验收。
+- 本轮不修改 Parser/Lexer 生产代码，也不在没有 coverprofile 时凭猜测新增测试。待执行环境恢复后，先运行全量测试和两个独立 coverprofile，再按 `go tool cover -func` 的真实缺口补测。
