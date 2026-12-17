@@ -331,3 +331,15 @@ func TestParseBinaryBooleanAndHomogeneousArray(t *testing.T) {
 		t.Fatalf("array elements = %#v", array.Children)
 	}
 }
+
+func TestParseRejectsMalformedHomogeneousArrayToken(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.HomogeneousNumberArray, Start: lexer.Position{Line: 1, Column: 1}},
+		{Kind: lexer.EOF},
+	}
+	_, err := New(tokens).Parse()
+	if err == nil { t.Fatal("expected malformed homogeneous array payload error") }
+	if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "invalid homogeneous number array payload" {
+		t.Fatalf("error = %#v, want homogeneous array payload SyntaxError", err)
+	}
+}
