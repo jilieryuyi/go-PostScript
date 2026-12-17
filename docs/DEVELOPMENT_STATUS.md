@@ -448,3 +448,12 @@
 - Runner Diagnostic run `50093647876` again shows Windows and both Ubuntu smoke jobs failing without steps; macOS remained queued at the last poll. Direct log retrieval for the Go CI and Ubuntu smoke jobs returns Azure `BlobNotFound`.
 - This is repeated evidence of workflow jobs not reaching a runner/step execution record. It is not a Go test failure report and not a passing test result. No checkout, `go test`, coverprofile, race, fuzz, or vet execution is established.
 - No source/test changes are justified without executable feedback. Tests remain grouped in `lexer/lexer_test.go` and `parser/parser_test.go`; Lexer/Parser statement coverage remains **unmeasured**, and the 100% target remains unverified. Next step is administrator-side Actions runner/policy/billing diagnosis or a working Go-enabled environment with repository access.
+
+
+## 2026-12-18 — 最新 main 执行状态
+
+- 审计基线：`3e2348f02fbc13055b1042630761971433d2dc6a`。
+- 测试组织：Parser 继续集中于 `parser/parser_test.go`；Lexer 继续集中于 `lexer/lexer_test.go`，本轮未增加测试文件。
+- 最新 Go CI Run `50093848237` / Job `154459104962` 在 Runner 分配阶段失败，`runner_id=0` 且 `steps=[]`；没有任何 Go 测试或覆盖率命令执行证据。容器内克隆仓库也因无法解析 `github.com` 失败。
+- Lexer / Parser 语句覆盖率均为**未测量**，100% 目标未验收。不得将 Runner 启动失败表述为代码测试失败或通过。
+- 下一步：恢复可执行 Runner/本地源码环境后，先运行 `go test ./...` 和两个包独立 coverprofile，再按真实未覆盖语句在既有模块测试文件中补齐。
