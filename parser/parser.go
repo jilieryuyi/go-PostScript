@@ -103,10 +103,16 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		cloneValue := *v
 		clone := &cloneValue
 		sequences[v] = clone
-		clone.Objects = make([]lexer.BinaryObject, len(v.Objects))
-		copy(clone.Objects, v.Objects)
-		for i := range clone.Objects {
-			clone.Objects[i].Value = cloneTokenValueWithSeen(clone.Objects[i].Value, sequences, slices)
+		if v.Objects == nil {
+			clone.Objects = nil
+		} else {
+			clone.Objects = make([]lexer.BinaryObject, len(v.Objects), cap(v.Objects))
+			fullSource := v.Objects[:cap(v.Objects)]
+			fullClone := clone.Objects[:cap(clone.Objects)]
+			copy(fullClone, fullSource)
+			for i := range fullClone {
+				fullClone[i].Value = cloneTokenValueWithSeen(fullClone[i].Value, sequences, slices)
+			}
 		}
 		return clone
 	case []any:
@@ -133,8 +139,8 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if v == nil {
 			return []byte(nil)
 		}
-		clone := make([]byte, len(v))
-		copy(clone, v)
+		clone := make([]byte, len(v), cap(v))
+		copy(clone[:cap(clone)], v[:cap(v)])
 		return clone
 	default:
 		return value
