@@ -3874,3 +3874,61 @@ func TestValidateAtomPayloadAcceptsEmptyStringValues(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCompositeDepthIsRestoredAfterEveryExit(t *testing.T) {
+	tests := []struct {
+		name  string
+		p     *Parser
+		parse func(*Parser) (Node, error)
+		wantErr bool
+	}{
+		{
+			name: "array success",
+			p: New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.ArrayEnd}}),
+			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+		},
+		{
+			name: "array child error",
+			p: New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.ArrayEnd}, {Kind: lexer.EOF}}),
+			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+			wantErr: false,
+		},
+		{
+			name: "array unterminated",
+			p: New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.EOF}}),
+			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+			wantErr: true,
+		},
+		{
+			name: "dictionary success",
+			p: New([]lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.DictionaryEnd}}),
+			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+		},
+		{
+			name: "dictionary child error",
+			p: New([]lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.ArrayEnd}}),
+			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+			wantErr: true,
+		},
+		{
+			name: "dictionary unterminated",
+			p: New([]lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.EOF}}),
+			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+			wantErr: true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tt.p.depth = 2
+			tt.p.maxDepth = 8
+			_, err := tt.parse(tt.p)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("parse() error = %v, wantErr %t", err, tt.wantErr)
+			}
+			if tt.p.depth != 2 {
+				t.Errorf("depth after parse = %d, want restored depth 2", tt.p.depth)
+			}
+		})
+	}
+}
