@@ -89,8 +89,8 @@ func (e *LexError) Error() string {
 
 // Lexer scans a PostScript source byte slice.
 // SystemNameResolver maps a PLRM system-name index to its canonical name.
-// A resolver is supplied by the embedding interpreter because the standard
-// name table is part of that interpreter's environment.
+// Callers may use PLRMSystemNameTable for the standard Appendix F mapping, or
+// supply an interpreter-specific resolver when its name environment differs.
 type SystemNameResolver interface {
 	ResolveSystemName(index uint32) (name string, ok bool)
 }
