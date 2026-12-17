@@ -18,7 +18,7 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
 | lexer | `lexer/lexer_test.go` | 152 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
-| parser | `parser/parser_test.go` | 101 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
+| parser | `parser/parser_test.go` | 102 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
 
