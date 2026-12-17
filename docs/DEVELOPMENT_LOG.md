@@ -636,3 +636,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收；没有实际 coverprofile 或未覆盖语句列表。本轮不猜测性修改解析器、不堆叠无依据用例。
 - CI 工作流已有全量测试、逐包独立 coverprofile、100.0% 门禁、Race、Fuzz、Vet。由于最新 job 在步骤启动前失败，不能声称上述命令已运行。
 - 不再重复重跑无 steps 的失败任务。后续需管理员检查 hosted-runner 可用性、Billing/使用额度、并发限制和 Actions policy，或先恢复本地 GitHub DNS/网络；通道恢复后按全量测试、独立覆盖率、按真实未覆盖语句补测、Race/Fuzz/Vet 的顺序推进。
+
+
+## 2026-12-18 — CI 触发收敛与最新 Runner 复核
+
+- 收敛 CI 自动触发：Go CI 成为唯一 push / pull_request 自动验证入口，负责全量测试、Lexer/Parser 独立覆盖率报告与 100.0% 门禁；专用 Parser/Lexer 覆盖率 workflow 保留为手动触发诊断入口。
+- Runner Diagnostic 改为手动触发；Go CI 加入 Go 源码 / 模块 / workflow 路径过滤和同 ref 并发取消，减少文档提交及重复工作流产生的无效 Job。
+- workflow commits：`98be569`、`8d1376d`、`0d90d93`。最新自动 Go CI Run `50187775092` 的 Job `154776902780` 仍在 steps 为空时失败，故这轮仍没有实际 Go 测试或覆盖率数据。
+- 没有修改 Lexer/Parser 实现或测试用例；覆盖率保持未测量，不能宣称达到 100%。待 Runner 恢复后仍按真实 coverprofile 定向补齐。
