@@ -1126,3 +1126,43 @@ func TestParseBinaryArraySharedReferenceExpandsIndependently(t *testing.T) {
 		}
 	}
 }
+
+
+func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 4,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Executable: false, Length: 0xffff, Value: lexer.EncodedSystemName{Index: 1, Literal: true}},
+			{Type: 3, Executable: true, Length: 0xffff, Value: lexer.EncodedSystemName{Index: 2}},
+			{Type: 3, Executable: true, Value: "add"},
+			{Type: 6, Executable: false, Value: "currentfile"},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 4 {
+		t.Fatalf("BOS AST = %#v", program.Nodes)
+	}
+	want := []struct {
+		kind  lexer.Kind
+		value any
+	}{
+		{lexer.EncodedName, lexer.EncodedSystemName{Index: 1, Literal: true}},
+		{lexer.EncodedName, lexer.EncodedSystemName{Index: 2}},
+		{lexer.Name, "add"},
+		{lexer.ImmediatelyEvaluatedName, "currentfile"},
+	}
+	for i, expected := range want {
+		got := program.Nodes[0].Children[i].Token
+		if got.Kind != expected.kind || got.Value != expected.value {
+			t.Errorf("name object %d = (%s, %#v), want (%s, %#v)",
+				i, got.Kind, got.Value, expected.kind, expected.value)
+		}
+	}
+}
