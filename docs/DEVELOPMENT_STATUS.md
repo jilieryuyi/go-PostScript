@@ -710,3 +710,11 @@
 - 静态复核 CI：Go CI 已配置全量测试、两个包独立 coverprofile、100.0% 门禁、Race、Fuzz、Vet；专用覆盖率 workflow 也配置独立 profile 与 artifact 上传。工作流配置存在不等于命令实际运行。
 - 本轮没有可执行 Runner，也无法取得源码工作树供本地运行；未执行 `go test`、`go tool cover`、Race、Fuzz 或 Vet，没有 coverage artifact。Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
 - 不重复重跑已确认无 steps 的失败 Job；不凭静态猜测修改解析器或补充测试。后续必须取得实际执行环境与 coverprofile，按未覆盖语句定向补测。
+
+
+## 2026-12-18 最新复核（main HEAD 923d666）
+
+- **解析器 100% 覆盖率：未验收（未测量）**。Go CI #1328 的 test Job 无 Runner、无 steps；Runner Diagnostic #616 的四个平台 smoke-test jobs 同样均无 Runner、无 steps，未执行测试命令。
+- **测试文件组织：符合当前约束**。Lexer 测试集中于 `lexer/lexer_test.go`（173 个 Test/Fuzz 声明）；Parser 测试集中于 `parser/parser_test.go`（156 个 Test/Fuzz 声明）。声明数不能替代语句覆盖率数据。
+- **本轮源码变更：无**。没有 coverage profile 和未覆盖行数据，不对生产解析逻辑或测试做猜测性修改。
+- **解除阻塞后的验收顺序**：`go test ./...` → `go test ./lexer -coverprofile=lexer.cover` 与 `go test ./parser -coverprofile=parser.cover` → `go tool cover -func` → 在两个现有测试文件中定向补齐 → Race/Fuzz/Vet。
