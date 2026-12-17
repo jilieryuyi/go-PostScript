@@ -1,3 +1,9 @@
+## 2026-12-17 — CI 覆盖率门禁
+
+- `main` 提交 `85bb221946c9555cb6c0be2c44aeb91cac2c856b` 在两个独立 coverprofile 报告之后加入覆盖率验收：Lexer 与 Parser 的 `go tool cover -func` 总覆盖率必须分别达到 `100.0%`。
+- 门禁在 profile 不存在或为空时失败，避免把“没有覆盖率数据”误判为通过。
+- 该门禁尚未由真实 Runner 执行；对应 Go CI Job 没有 steps。当前 Lexer/Parser 语句覆盖率仍标记为**未测量**，不得将目标值当作实际结果。
+
 ## 2026-12-17 — Parser 二进制对象图与深度边界复核
 
 - 复核 `parser/parser.go` 的 `binaryObjectNode`：对象类型 9 的引用范围在 Lexer 解码阶段和 AST 展开阶段分别校验；共享数组按兄弟分支独立展开；循环引用通过当前递归路径集合截断；循环闭合节点也计入最大深度，避免用环绕过限制。
