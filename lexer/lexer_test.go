@@ -779,3 +779,31 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		})
 	}
 }
+
+func TestLexNameDelimiterBoundaries(t *testing.T) {
+	tests := []struct { source string; kinds []Kind; values []any }{
+		{ "/[", []Kind{LiteralName, ArrayStart, EOF}, []any{"", nil, nil} },
+		{ "/%", []Kind{LiteralName, EOF}, []any{"%", nil} },
+		{ "//{", []Kind{ImmediatelyEvaluatedName, ProcedureStart, EOF}, []any{"", nil, nil} },
+		{ "/a(b)", []Kind{LiteralName, String, EOF}, []any{"a", "b", nil} },
+		{ "/a<<>>", []Kind{LiteralName, DictionaryStart, DictionaryEnd, EOF}, []any{"a", nil, nil, nil} },
+	}
+	for _, tt := range tests {
+		t.Run(tt.source, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil { t.Fatal(err) }
+			if len(tokens) != len(tt.kinds) { t.Fatalf("got %d tokens, want %d: %#v", len(tokens), len(tt.kinds), tokens) }
+			for i, kind := range tt.kinds {
+				if tokens[i].Kind != kind { t.Errorf("token %d kind = %s, want %s", i, tokens[i].Kind, kind) }
+				if tokens[i].Value != tt.values[i] { t.Errorf("token %d value = %#v, want %#v", i, tokens[i].Value, tt.values[i]) }
+			}
+		})
+	}
+}
+
+func TestLexCROnlyCommentAndPosition(t *testing.T) {
+	tokens, err := New([]byte("% comment\r42\r% second\r7")).All()
+	if err != nil { t.Fatal(err) }
+	if len(tokens) != 3 || tokens[0].Value != int64(42) || tokens[1].Value != int64(7) { t.Fatalf("unexpected tokens: %#v", tokens) }
+	if tokens[0].Start.Line != 2 || tokens[1].Start.Line != 4 { t.Fatalf("CR-only line positions = %+v, %+v", tokens[0].Start, tokens[1].Start) }
+}
