@@ -526,7 +526,7 @@ func (p *Parser) parseDictionary() (Node, error) {
 }
 
 func (p *Parser) current() (lexer.Token, bool) {
-	if p.pos >= len(p.tokens) {
+	if p.pos < 0 || p.pos >= len(p.tokens) {
 		return lexer.Token{}, false
 	}
 	return p.tokens[p.pos], true
