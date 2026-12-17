@@ -61,3 +61,6 @@ The most recent push run inspected for commit `6ee562182d657fbebba830db7a34deb1e
 5. Re-run all quality gates and update this audit with the measured results and commit SHA.
 
 Latest lexer numeric grammar commit: `784c3e24d55c5e6079e9f7e7a4e9017920f57748`; exhaustive name-escape byte corpus: `8cfc18be51d9406e8eb592099adab68b3d67f921`. Latest parser delimiter-matrix commit: `60dc9dbfa1f0179b035f0b78007b976e49e7048c`. GitHub workflow-run lookups returned no push run for these commits at the time of the audit; the new tests have therefore not yet been independently confirmed by CI.
+
+
+Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaustive` now exercises every assigned representation byte in the four-byte and two-byte fixed-point families, in both big-endian and little-endian forms (96 representation codes), checking integer-vs-real token kinds and exact scaled values.
