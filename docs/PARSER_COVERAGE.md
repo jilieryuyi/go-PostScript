@@ -17,8 +17,8 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
-| lexer | `lexer/lexer_test.go` | 149 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
-| parser | `parser/parser_test.go` | 100 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
+| lexer | `lexer/lexer_test.go` | 152 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
+| parser | `parser/parser_test.go` | 101 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
 
@@ -190,3 +190,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Retried Go CI run `50032985460` (attempt 2); it again completed as `failure` before any job steps were exposed (`steps=null`). No coverage artifacts were produced. The job log endpoint returned no stored log, so the precise infrastructure error is unavailable.
 - The independent Runner Diagnostic run `50032985348` also failed for both `ubuntu-latest`-class Ubuntu and `windows-latest` jobs. This corroborates an Actions runner provisioning/availability blocker across operating systems, rather than a parser test failure.
 - No source or test behavior is changed based on an unverified infrastructure symptom. The existing module-local test layout remains unchanged. Parser and lexer coverage percentages remain unmeasured until a runner executes the coverage steps.
+
+
+## 2026-12-17 — Latest main runner allocation audit (commit bb6b08a)
+
+- Verified current `main` HEAD: `bb6b08a397b91e4ea4270a5ce3c6e580a69a6ff6`. The only package test files remain `lexer/lexer_test.go` (152 Test/Fuzz functions) and `parser/parser_test.go` (101 Test/Fuzz functions); same-module tests remain consolidated.
+- Latest Go CI Run `50033231261` (attempt 2) failed before job execution. Job `154236770843` reports an empty step list and no runner allocation. The independent Runner Diagnostic Run `50033231513` also failed before execution on Ubuntu Job `154236407740` and Windows Job `154236409821`; both report `runner_id=0` and `steps=[]`.
+- The workflow definitions already contain full tests, independent Lexer/Parser coverage collection, race, fuzz, and vet. The current evidence points to runner allocation/provisioning, not a failing Go test. No test command ran and no coverage artifact was produced.
+- Lexer/Parser statement coverage remains **unmeasured**; 100% is not yet achieved or verified. Do not add speculative tests or claim success without executable coverage profiles. Next source batch must be driven by the first valid `go test -coverprofile` output, while preserving the existing two test files.
