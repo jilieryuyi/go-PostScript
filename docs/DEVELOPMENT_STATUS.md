@@ -463,3 +463,13 @@
 
 - Go CI Run `50097658427` Attempt 2 的 Job `154460892411` 仍以 failure 结束，且没有步骤/日志记录；未能执行 Go 测试和覆盖率采集。
 - Lexer / Parser 覆盖率仍为**未测量**，100% 验收目标未完成。测试仍分别集中在 `lexer/lexer_test.go`、`parser/parser_test.go`。需要先恢复 GitHub Runner 或本地 Go 执行环境。
+
+
+## 2026-12-18 — Latest main CI allocation audit (07bb35b)
+
+- 当前 main HEAD：`07bb35b5c420c011ffa00229961f9471a61e2a81`。
+- Go CI Run `50097848650`（run #1268，attempt 2）失败；Job `154462603411` 的 Steps API 返回空数组，日志下载返回 `BlobNotFound`，Run artifacts 为空。没有 checkout、Go setup、`go test` 或覆盖率采集的执行证据。
+- 同提交 Runner Diagnostic Run `50097848635`（run #556）在本次审计时仍为 queued，尚不能据此判断 runner 是否恢复。
+- 专用 Parser/Lexer Coverage workflow 配置仍包含完整测试、独立 coverprofile 和 100% 门禁；但最新 main 提交仅修改文档，不会触发其 path-filter push 事件。当前没有新的 coverprofile。
+- 因此本轮不虚构覆盖率，也不盲目添加测试或修改解析器逻辑。Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收；测试文件继续分别集中于 `lexer/lexer_test.go` 和 `parser/parser_test.go`。
+- 下一步应先确认 GitHub Actions Runner/Job 启动恢复，再对实际代码提交执行完整测试和两个包的独立覆盖率采集；按报告中的未覆盖语句补测。
