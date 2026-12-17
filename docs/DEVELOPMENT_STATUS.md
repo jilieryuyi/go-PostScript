@@ -1159,3 +1159,12 @@ go vet ./...
 - 最新 Go CI Run 803（`50014252561`）与 Runner Diagnostic Run 91（`50014252473`）均 failure。Go CI Job `154171285529` 的最新 API 状态为 `runner_id=0`、`runner_name` 为空、`steps=[]`，仍未分配 Runner；失败不是 Go 测试步骤返回失败的证据。
 - 本轮没有有效 coverprofile，也没有可执行的本地仓库工作副本。静态审查不能替代 `go test`；不凭猜测增加重复测试或修改解析语义。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
 - 执行通道恢复后，先运行 `gofmt`、`go test ./...`、`go test -coverprofile=lexer.cover ./lexer`、`go test -coverprofile=parser.cover ./parser`，再按 coverprofile 中的未覆盖语句补齐；继续保持每个模块的测试集中存放。
+
+
+## 2026-12-17 — 最新 Parser / Lexer 集中测试盘点与执行通道复核
+
+- 当前 `main` HEAD（盘点起点）为 `17d63d798fe885ddaa51a9cadb0eecc9e781c76e`。重新读取实际测试文件并统计函数：`parser/parser_test.go` 共 96 个 `Test` / `Fuzz` 函数，`lexer/lexer_test.go` 共 135 个；两个模块的测试仍各自集中在单个文件，未新增分散测试文件。此前状态记录中的 Parser 94 个函数已过时。
+- 静态复核 Lexer 主扫描、数字语法、字符串/名称、ASCII85、二进制 token 与 BOS 对象序列入口；测试集已覆盖多类表示边界、错误输入、数据偏移、跨段 CRLF、resolver 及 Appendix F 表索引。Parser 集中测试覆盖原子 token 属性、复合结构、深度限制、BOS AST 和错误位置等。
+- 最新 Go CI Run 806（`50014524476`）Job `154172190582` 与 Runner Diagnostic Run 94（`50014524538`）Job `154172191319` 均失败；Jobs API 返回 `steps=null`，没有测试命令执行证据。执行容器再次尝试 `git ls-remote`，仍因 DNS 无法解析 `github.com` 失败。
+- 因此本轮没有执行 `gofmt`、`go test ./...`、race、fuzz、vet，也没有生成有效 Lexer / Parser coverprofile。覆盖率百分比仍未知，100% 目标未验收。
+- 本轮不修改生产代码或追加推测性测试：在没有源码执行和覆盖率报告时，盲目加用例不能证明提升覆盖率，且可能制造重复测试。下一步应先由仓库管理员恢复 Actions Runner/授权，或提供能访问该私有仓库的 Go 执行环境；恢复后按独立 coverprofile 定点补齐未覆盖语句。
