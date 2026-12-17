@@ -1,3 +1,9 @@
+## 2026-12-17 — main HEAD 85bb221：覆盖率目标纳入 CI 验收
+
+- 已在 `.github/workflows/ci.yml` 增加 Lexer、Parser 两个包的 100% 语句覆盖率强制门禁；报告缺失、空报告或总覆盖率不是 `100.0%` 均会失败。
+- 测试文件组织不变：Lexer 仍集中在 `lexer/lexer_test.go`，Parser 仍集中在 `parser/parser_test.go`；本次无生产代码/测试断言变更。
+- 新提交触发的 Go CI Job 仍是 `steps=null`，没有执行 Go 命令。覆盖率尚未测量，门禁尚未验证；100% 目标尚未验收。
+
 ## 2026-12-17 — main HEAD 6ca57d5：Actions Job 分配阶段证据复核
 
 - 当前 main HEAD：`6ca57d55a2e08eee0baaf50f1a3e6c7121184f05`。本轮只更新开发记录，不修改 Lexer/Parser 生产代码或测试断言。
