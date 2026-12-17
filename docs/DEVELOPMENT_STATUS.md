@@ -759,3 +759,10 @@ go vet ./...
 - 测试集中规则保持不变：不拆分新测试文件。
 - 相关提交：`4c15e6a7be78fc9107b6107048ece615ae00e068`、`cd7dc020f08454ad73934940a5651d5a95a25f56`；开发日志提交：`6a2769d9d5c41646cdf09a1fd1b4f5d66a67d046`。
 - CI 最新 Job 在 Runner 启动前失败，`runner_id=0` 且无 steps；尚无 Go 测试与覆盖率实测结果。
+
+## 2026-12-17 — Binary Object Sequence executable/literal 属性
+
+- Parser AST `Node` 新增 `Executable` 字段，保留 BOS 对象记录中数组与字符串的执行属性；BOS 根数组标记 executable，名称继续通过 Name/LiteralName token kind 区分。
+- ASCII procedure 节点标记 executable，方括号数组节点标记 literal。
+- 回归测试已集中追加至 `parser/parser_test.go`。实现提交 `d7f4f7c650aaf8bdb3c5c0d791d87ce3b5802940`，测试提交 `73bd12cfa3fec4aa1022ba4cc8f878ff7e521c36`，开发日志提交 `14c567d22e1c2d2d6e07ea82008cd27c982586f4`。
+- CI Job 仍在 Runner 启动前失败（无 steps）；新增用例未取得 Go 执行结果，不能标记为测试通过或覆盖率达标。
