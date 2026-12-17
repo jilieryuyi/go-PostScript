@@ -2975,3 +2975,22 @@ func TestCloneTokenValueDistinguishesOverlappingSliceViews(t *testing.T) {
 		t.Fatalf("cloned views still alias caller backing array: %#v / %#v", clonedShort, clonedLong)
 	}
 }
+
+func TestCloneTokenValuePreservesAndDetachesSliceCapacity(t *testing.T) {
+	backing := []any{int64(41), int64(42), int64(43)}
+	view := backing[:1]
+	clonedOuter := cloneTokenValue([]any{view}).([]any)
+	clonedView, ok := clonedOuter[0].([]any)
+	if !ok {
+		t.Fatalf("cloned view type = %T, want []any", clonedOuter[0])
+	}
+	if len(clonedView) != 1 || cap(clonedView) != 3 {
+		t.Fatalf("cloned view len/cap = %d/%d, want 1/3", len(clonedView), cap(clonedView))
+	}
+	backing[1] = int64(99)
+	backing[2] = int64(100)
+	extended := clonedView[:cap(clonedView)]
+	if extended[1] != int64(42) || extended[2] != int64(43) {
+		t.Fatalf("resliced clone aliases original backing array: %#v", extended)
+	}
+}
