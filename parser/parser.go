@@ -98,7 +98,12 @@ func cloneTokenValue(value any) any {
 		}
 		return clone
 	case []byte:
-		return append([]byte(nil), v...)
+		if v == nil {
+			return []byte(nil)
+		}
+		clone := make([]byte, len(v))
+		copy(clone, v)
+		return clone
 	default:
 		return value
 	}
