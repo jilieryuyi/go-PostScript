@@ -132,3 +132,11 @@ go vet ./...
 - 增加对象 materialize 错误分支：未支持对象类型、错误数组引用 payload、负数组偏移、超出记录区的数组引用。
 - 增加引用数组递归深度超限，以及 Parser 当前已处于复合深度上限时拒绝 BOS 的用例。
 - 本轮只补充解析器错误路径回归测试，没有拆分测试文件。由于 Actions Runner 仍未分配（最近 job 的 runner_id=0、steps=[]），本轮测试尚未获得真实执行结果；不宣称编译、测试或 100% 覆盖率通过。
+
+
+## 2026-12-17 — 最新 Lexer 覆盖补充
+
+- `lexer/lexer_test.go` 新增 Binary Token 147–159 错误路径测试：147/148 扩展 token 拒绝，150–159 未分配 token 拒绝。
+- 所有用例校验错误类型、错误消息和源位置；未增加测试文件。
+- 覆盖率仍未测量，不能宣称 Lexer/Parser 已达到 100%。
+- 最新 Actions Run 229 job 没有 steps 或可下载日志；真实测试执行状态未知。验收仍以本地或 CI 实际执行 `go test ./...` 及 `go test -coverprofile=coverage.out ./lexer ./parser` 为准。
