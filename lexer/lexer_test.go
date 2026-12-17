@@ -1285,6 +1285,18 @@ func TestLexBinaryObjectSequenceResolvesUserNameReferences(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceResolvesBothNameTables(t *testing.T) {
+	payload := append(bosObject(3, 0, 42, false), bosObject(3, 0xffff, 7, false)...)
+	system := SystemNameResolverFunc(func(index uint32) (string, bool) { return "systemName", index == 7 })
+	user := UserNameResolverFunc(func(index uint32) (string, bool) { return "userName", index == 42 })
+	tokens, err := NewWithNameResolvers(bosNormal(128, 2, payload, false), system, user).All()
+	if err != nil { t.Fatal(err) }
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if seq.Objects[0].Value != "userName" || seq.Objects[1].Value != "systemName" {
+		t.Fatalf("resolved names = %#v, want userName and systemName", seq.Objects)
+	}
+}
+
 func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 	tests := []struct {
 		name string
