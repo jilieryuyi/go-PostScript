@@ -641,10 +641,30 @@ func TestLexBinaryTokenErrors(t *testing.T) {
 }
 
 func TestLexHomogeneousNumberArray(t *testing.T) {
-	source := []byte{149, 0, 0, 2, 0, 0, 0, 3, 0xff, 0xff, 0xff, 0xfe}
-	tokens, err := New(source).All()
-	if err != nil { t.Fatal(err) }
-	if tokens[0].Kind != HomogeneousNumberArray { t.Fatalf("kind = %v", tokens[0].Kind) }
-	values, ok := tokens[0].Value.([]any)
-	if !ok || !reflect.DeepEqual(values, []any{int64(3), int64(-2)}) { t.Fatalf("values = %#v", tokens[0].Value) }
+	native := make([]byte, 8)
+	native[0], native[1], native[2], native[3] = 149, 49, 1, 0
+	binary.NativeEndian.PutUint32(native[4:], math.Float32bits(1.5))
+	tests := []struct {
+		name string
+		source []byte
+		want []any
+	}{
+		{"fixed32-be", []byte{149, 0, 0, 2, 0, 0, 0, 3, 0xff, 0xff, 0xff, 0xfe}, []any{int64(3), int64(-2)}},
+		{"fixed16-be", []byte{149, 32, 0, 2, 0, 3, 0xff, 0xfe}, []any{int64(3), int64(-2)}},
+		{"fixed32-le", []byte{149, 128, 2, 0, 3, 0, 0, 0, 0xfe, 0xff, 0xff, 0xff}, []any{int64(3), int64(-2)}},
+		{"fixed16-le", []byte{149, 160, 2, 0, 3, 0, 0xfe, 0xff}, []any{int64(3), int64(-2)}},
+		{"ieee-be", []byte{149, 48, 0, 1, 0x3f, 0xc0, 0, 0}, []any{float64(1.5)}},
+		{"native-real", native, []any{float64(1.5)}},
+		{"ieee-le", []byte{149, 176, 1, 0, 0, 0, 0xc0, 0x3f}, []any{float64(1.5)}},
+		{"native-real-le", []byte{149, 177, 1, 0, 0, 0, 0xc0, 0x3f}, []any{float64(1.5)}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New(tt.source).All()
+			if err != nil { t.Fatal(err) }
+			if tokens[0].Kind != HomogeneousNumberArray { t.Fatalf("kind = %v", tokens[0].Kind) }
+			values, ok := tokens[0].Value.([]any)
+			if !ok || !reflect.DeepEqual(values, tt.want) { t.Fatalf("values = %#v, want %#v", tokens[0].Value, tt.want) }
+		})
+	}
 }
