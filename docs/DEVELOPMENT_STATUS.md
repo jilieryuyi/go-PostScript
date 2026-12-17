@@ -985,3 +985,11 @@ go vet ./...
 - 当前继续阻塞于外部代码获取/Runner 启动环境。需要恢复 GitHub Hosted Runner 或提供可访问仓库的 Go 执行环境后，才能完成 go test ./... 与 Lexer/Parser 100% 语句覆盖率攻坚。
 
 - 进一步请求 Run 723 / Run 11 的 Job 日志下载接口，GitHub 返回 404 BlobNotFound；步骤接口仍返回空数组。说明失败 Job 未产生可下载日志，无法从日志判定 runner 的底层拒绝原因。
+
+
+## 2026-12-17 — Parser nil BOS 序列防御分支补测
+
+- 在既有 `TestBinaryObjectNodeErrorsPreserveSourcePosition` 表驱动用例中加入 `nil-sequence` 场景，直接覆盖 `binaryObjectNode` 对 nil `*BinaryObjectSequence` 的错误处理，并验证错误仍保留调用方传入的源位置。
+- 测试继续集中在 `parser/parser_test.go`，没有新增测试文件；实现逻辑未做无依据改动。
+- 测试提交：`dd0772cea95685a4fbc7459e4354c5445aefa3f4`。
+- 当前 Actions Runner 初始化故障仍在：最近可观察的 Go CI Run 749 的 Job 为 failure，`steps=null`、`logs_url=null`，未进入测试步骤。本次新增测试尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量，不宣称达成。
