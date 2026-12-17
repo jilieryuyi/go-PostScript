@@ -49,3 +49,125 @@ func TestParseEmptyProgram(t *testing.T) {
 	program := parseSource(t, "% only a comment")
 	if len(program.Nodes) != 0 { t.Fatalf("got %d nodes", len(program.Nodes)) }
 }
+
+
+func TestParseRejectsIllegalToken(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.Illegal, Start: lexer.Position{Line: 1, Column: 1}},
+		{Kind: lexer.EOF, Start: lexer.Position{Line: 1, Column: 2}},
+	}
+	if _, err := New(tokens).Parse(); err == nil {
+		t.Fatal("expected illegal token error")
+	}
+}
+
+func TestParseTokenStreamBoundaries(t *testing.T) {
+	tests := []struct {
+		name   string
+		tokens []lexer.Token
+	}{
+		{name: "empty stream"},
+		{name: "missing EOF", tokens: []lexer.Token{{Kind: lexer.Integer}}},
+		{name: "tokens after EOF", tokens: []lexer.Token{{Kind: lexer.EOF}, {Kind: lexer.Integer}}},
+		{name: "array without EOF", tokens: []lexer.Token{{Kind: lexer.ArrayStart}}},
+		{name: "procedure without EOF", tokens: []lexer.Token{{Kind: lexer.ProcedureStart}}},
+		{name: "dictionary without EOF", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := New(tt.tokens).Parse(); err == nil {
+				t.Fatal("expected token stream error")
+			}
+		})
+	}
+}
+
+func TestParseMismatchedAndUnterminatedDelimiters(t *testing.T) {
+	tests := []string{
+		"[1 }",
+		"[1 >>",
+		"{1 ]",
+		"{1 >>",
+		"<< /a 1 ] >>",
+		"<< /a 1 } >>",
+		"[1",
+		"{1",
+		"<< /a 1",
+	}
+	for _, source := range tests {
+		t.Run(source, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("lex %q: %v", source, err)
+			}
+			if _, err := New(tokens).Parse(); err == nil {
+				t.Fatalf("expected parse error for %q", source)
+			}
+		})
+	}
+}
+
+func TestParseEmptyAndValidDictionaries(t *testing.T) {
+	for _, source := range []string{"[]", "{}", "<<>>", "<< /key 1 >>"} {
+		t.Run(source, func(t *testing.T) {
+			program := parseSource(t, source)
+			if len(program.Nodes) != 1 {
+				t.Fatalf("got %d top-level nodes", len(program.Nodes))
+			}
+		})
+	}
+}
+
+func TestParseDefaultDepthForNonPositiveLimit(t *testing.T) {
+	tokens, err := lexer.New([]byte("[1]")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, limit := range []int{0, -1} {
+		if _, err := NewWithMaxDepth(tokens, limit).Parse(); err != nil {
+			t.Errorf("limit %d should select default depth: %v", limit, err)
+		}
+	}
+}
+
+func TestParseObjectWithoutTokens(t *testing.T) {
+	if _, err := (&Parser{}).parseObject(); err == nil {
+		t.Fatal("expected empty token stream error")
+	}
+}
+
+func TestParseUnexpectedClosingDelimiters(t *testing.T) {
+	for _, kind := range []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd, lexer.EOF} {
+		p := New([]lexer.Token{{Kind: kind}, {Kind: lexer.EOF}})
+		if _, err := p.parseObject(); err == nil {
+			t.Errorf("expected parseObject error for token kind %v", kind)
+		}
+	}
+}
+
+func TestParseCompositeDepthBoundary(t *testing.T) {
+	tokens, err := lexer.New([]byte("[{}]")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewWithMaxDepth(tokens, 1).Parse(); err == nil {
+		t.Fatal("expected nested composite to exceed depth one")
+	}
+	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err != nil {
+		t.Fatalf("depth two should accept nested composites: %v", err)
+	}
+}
+
+func TestParseDictionaryRequiresPairs(t *testing.T) {
+	tokens, err := lexer.New([]byte("<< /key >>")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = New(tokens).Parse()
+	if err == nil {
+		t.Fatal("expected odd dictionary element count error")
+	}
+	if got := err.Error(); got != "parser: dictionary literal requires key/value pairs at 1:9" {
+		t.Fatalf("unexpected diagnostic: %q", got)
+	}
+}
