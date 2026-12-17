@@ -4133,3 +4133,42 @@ func TestParseNumberRadixAndDecimalConversionBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexStringLineContinuationPreservesSourcePositions(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   string
+		line   int
+		column int
+	}{
+		{name: "escaped-lf", source: "(a\\\nb) x", want: "ab", line: 2, column: 4},
+		{name: "escaped-cr", source: "(a\\\rb) x", want: "ab", line: 2, column: 4},
+		{name: "escaped-crlf", source: "(a\\\r\nb) x", want: "ab", line: 2, column: 4},
+		{name: "raw-crlf", source: "(a\r\nb) x", want: "a\nb", line: 2, column: 4},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != String || tokens[1].Kind != Name || tokens[2].Kind != EOF {
+				t.Fatalf("tokens = %#v, want String, Name, EOF", tokens)
+			}
+			if tokens[0].Value != tt.want || tokens[0].Text != tt.source[:strings.Index(tt.source, ")")+1] {
+				t.Fatalf("string token = %#v, want decoded %q and exact source spelling", tokens[0], tt.want)
+			}
+			if tokens[1].Start.Line != tt.line || tokens[1].Start.Column != tt.column {
+				t.Fatalf("following token starts at %+v, want line %d column %d", tokens[1].Start, tt.line, tt.column)
+			}
+			if tokens[0].End.Offset != len(tokens[0].Text) {
+				t.Fatalf("string end offset = %d, want byte length %d", tokens[0].End.Offset, len(tokens[0].Text))
+			}
+			if tokens[2].Start != tokens[1].End {
+				t.Fatalf("EOF position %+v does not match preceding token end %+v", tokens[2].Start, tokens[1].End)
+			}
+		})
+	}
+}
