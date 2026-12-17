@@ -28,8 +28,8 @@
 | Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
 | Binary token encoding | 已实现 132–144 的整数/定点/实数/布尔/字符串、145/146 system-name index 引用保留、可选 resolver 扫描期替换及 149 homogeneous number array；内置 Appendix F table 尚未提供，147/148 Display PostScript extension 不支持 | partial |
-| Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real 与 offset/边界校验；可注入 resolver 完成扫描期替换；内置 Appendix F table 仍待补齐 | implemented |
-| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；仍需完成 Appendix F 名称替换与完整混合流验证 | partial |
+| Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real、top-level tag 保留与 offset/边界校验；可注入 resolver 完成扫描期替换；内置 Appendix F table 仍待补齐 | implemented |
+| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；仍需完成 Appendix F 内置名称表与完整混合流验证 | partial |
 
 ## 语法范围
 
@@ -81,7 +81,7 @@
 - [ ] 对照 Adobe PostScript Language Reference 第三版逐项复核全部 lexical conventions，确认当前清单没有遗漏。
 - [ ] 为规范确认后的每个词法产生式建立独立的正例、反例和边界样例。
 - [ ] 使用真实 PS/EPS 样本补充语法回归集，并记录样本来源和许可。
-- [ ] 完成 LanguageLevel 2/3 Binary Token Encoding：132–146 与 149 已有首轮实现和集中测试；145/146 当前保留 index/literal 属性，仍需接入 Appendix F system-name table 并覆盖无效 index；147/148 按标准版不支持。
+- [ ] 完成 LanguageLevel 2/3 Binary Token Encoding：132–146 与 149 已有首轮实现和集中测试；145/146 支持可选 resolver 扫描期替换，默认仍保留 index/literal 属性；内置 Appendix F system-name table 尚未集成；147/148 按标准版不支持。
 - [x] 实现 Binary Object Sequence（token type 128–131）首轮解析：normal/extended header、四种数值表示选择、对象记录、嵌套数组引用、字符串/名称 offset 与 malformed sequence 校验；测试已写但尚未实际运行。
 - [ ] 完成 ASCII 与 binary 混合扫描验证：已覆盖 binary token 对前一 ASCII name 的终止及 binary string payload 中的高位字节；仍需补齐 number/comment/string 上下文和完整编码交错样本。
 
