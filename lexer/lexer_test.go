@@ -393,6 +393,23 @@ func FuzzLexerNeverPanics(f *testing.F) {
 		if len(tokens) == 0 || tokens[len(tokens)-1].Kind != EOF {
 			t.Fatalf("successful scan did not terminate with EOF: %#v", tokens)
 		}
+		previousEnd := 0
+		for i, token := range tokens {
+			if token.Start.Offset < previousEnd {
+				t.Fatalf("token %d starts before previous token ends: previous end=%d, token=%#v", i, previousEnd, token)
+			}
+			if token.Start.Offset < 0 || token.End.Offset < token.Start.Offset || token.End.Offset > len(source) {
+				t.Fatalf("token %d has invalid source span for %d input bytes: %#v", i, len(source), token)
+			}
+			if token.Start.Line < 1 || token.End.Line < 1 || token.Start.Column < 1 || token.End.Column < 1 {
+				t.Fatalf("token %d has non-positive source coordinates: %#v", i, token)
+			}
+			previousEnd = token.End.Offset
+		}
+		eof := tokens[len(tokens)-1]
+		if eof.Start.Offset != len(source) || eof.End.Offset != len(source) {
+			t.Fatalf("EOF span = [%d,%d), want input end %d", eof.Start.Offset, eof.End.Offset, len(source))
+		}
 	})
 }
 
