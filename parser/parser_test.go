@@ -1392,3 +1392,38 @@ func TestParseEmptyExtendedBinaryObjectSequence(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
+	payload := []byte{}
+	appendRecord := func(record []byte) { payload = append(payload, record...) }
+	appendRecord([]byte{9, 0, 0, 2, 0, 0, 0, 8})  // records [1, 3)
+	appendRecord([]byte{9, 0, 0, 2, 0, 0, 0, 16}) // records [2, 4)
+	appendRecord([]byte{1, 0, 0, 0, 0, 0, 0, 11})
+	appendRecord([]byte{1, 0, 0, 0, 0, 0, 0, 22})
+	source := append([]byte{128, 2, 0, 36}, payload...)
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatalf("lex overlapping BOS arrays: %v", err)
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("parse overlapping BOS arrays: %v", err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("BOS root = %#v", program.Nodes)
+	}
+	first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+	if first.Kind != ArrayNode || len(first.Children) != 2 ||
+		first.Children[0].Kind != ArrayNode || len(first.Children[0].Children) != 2 ||
+		first.Children[0].Children[0].Token.Value != int64(11) ||
+		first.Children[0].Children[1].Token.Value != int64(22) ||
+		first.Children[1].Token.Value != int64(11) {
+		t.Fatalf("first overlapping range = %#v", first)
+	}
+	if second.Kind != ArrayNode || len(second.Children) != 2 ||
+		second.Children[0].Token.Value != int64(11) ||
+		second.Children[1].Token.Value != int64(22) {
+		t.Fatalf("second overlapping range = %#v", second)
+	}
+}
