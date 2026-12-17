@@ -1008,3 +1008,12 @@
 - 在既有 parser/parser_test.go 增加 TestParseBinaryEncodedSystemNameUsesLiteralAttribute，使用互相矛盾的通用标志与 payload 标志，确保不会再次错误依赖通用字段。
 - 代码提交：实现 8ab2754d671ec26eae81c63fff1b6715d80c9519；集中测试 afffe18fedf22e3bfd242e77ee05d3b3fa5333bd。
 - 两次新触发 CI 均在 Runner 分配前失败（job runner_id=0、steps=[]），没有 Go 命令执行日志。本次修复与测试尚未取得运行验证；不报告为测试通过，也不宣称覆盖率提升。
+
+
+## 2026-12-17 — Parser Atom Token 矩阵审计
+
+- 在现有 parser/parser_test.go 增加 TestParseAtomKindsAndExecutionAttributes，集中覆盖 parseObject 接受的全部 Atom token 类别，并验证 executable/literal 属性：整数、实数、Name、LiteralName、ImmediatelyEvaluatedName、String、Boolean、EncodedName（literal/executable/非预期 payload）、Null、Mark。
+- 增加 TestParseRejectsUnknownTokenKind，验证未知 token kind 的错误消息与源码位置。
+- 未新增测试文件，继续按模块集中维护。
+- 提交：422d05cd1c7a84d6076a6ac1e9917834d612612a。
+- 验证限制：最近多次 Actions job 没有可用 steps/runner 记录，日志下载返回 BlobNotFound；本轮提交后仍需等 CI Runner 实际启动，当前不声称测试通过或覆盖率达标。
