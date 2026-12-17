@@ -1077,3 +1077,12 @@ go vet ./...
 - 两种不同 Hosted Runner 标签在同一提交上同时失败，进一步排除单一操作系统镜像标签是充分解释；但不能据此断言额度或策略的具体根因。
 - 仍未执行任何 Go 测试或覆盖率采集。本轮不改解析器实现，不增加未经覆盖率证据指导的重复用例。
 - 仓库管理员应优先检查账户/组织 Actions 使用限制、仓库 Actions policy、Runner group 授权，并向 GitHub Support 提供上述两个 Run/Job ID。
+
+
+## 2026-12-17 — Parser 覆盖率攻坚复核（main HEAD 00f1b77）
+
+- 本轮确认工作分支为 `main`，HEAD 为 `00f1b77a76d9f2a15af071560c1bc1cad64b486e`；Parser 测试仍集中在 `parser/parser_test.go`，Lexer 测试仍集中在 `lexer/lexer_test.go`，没有新增零散测试文件。
+- 对 `parser/parser.go` 的入口、Token 分派、复合结构/字典、深度限制、EOF/源位置、BOS 对象物化及数组引用递归/边界等分支进行静态复核；现有集中测试已覆盖大量防御分支。本轮没有发现可证明的解析语义缺陷，因此不做猜测性生产代码修改，也不重复堆叠等价测试。
+- 最新 Go CI Run 772（`50008368220`）与 Runner Smoke Run 60（`50008368059`）均失败。对应 Job `154151406712` 与 `154151406189` 均为 `runner_id=0`、`runner_name=""`、`steps=[]`，从启动到失败约 2 秒；没有进入 checkout、gofmt、`go test ./...` 或覆盖率采集步骤。
+- 因此本轮没有可用的 Go 测试结果，也没有 `lexer.cover` / `parser.cover`。Lexer / Parser 100% 语句覆盖率仍是明确目标，但当前数值未验证；不能把静态分支审查或 CI Runner 初始化失败写成测试通过。
+- 下一步优先恢复 GitHub Actions Runner 或可联网 Go 执行环境，运行完整测试并生成独立 coverprofile；再根据真实未覆盖语句补测。测试仍按模块集中维护，避免拆分出大量小文件。
