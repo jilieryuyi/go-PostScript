@@ -225,3 +225,7 @@
 - Binary Object Sequence 的顶层数组按扫描器语义标记为 executable；嵌套对象的源位置继承 BOS token 的起止位置。
 - 额外修正 Binary Token 145/146 的索引类型：token 本身的索引仍是 8-bit，BOS name object 的 system-name index 来自 32-bit value 字段，二者不能混用。
 - CI 最新可见 Run 124（commit `2290481`）仍是 `failure`，job `steps=null`，日志端点返回 BlobNotFound；没有可用的编译或测试执行记录。
+
+- 补充 Parser 对 BOS 数组引用的嵌套深度处理：计入当前外层 ASCII 复合对象和 BOS 顶层数组；循环引用先识别并保留为引用叶节点，不因递归展开深度误报。
+- 新增测试覆盖 BOS 内嵌数组的 maxDepth 边界、BOS 嵌套在 ASCII 数组中的深度计数、数组自引用，以及 executable/literal/immediately-evaluated name 三种属性。
+- 新增 BOS 对象区/字符串区交叠、top-level count 越界和 fixed-point scale 越界等 malformed sequence 用例。
