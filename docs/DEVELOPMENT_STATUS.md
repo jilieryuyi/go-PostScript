@@ -702,3 +702,10 @@ go vet ./...
 - 断言第一段结束时的 offset/line/column、CRLF 待处理状态，以及第二段完成后的最终坐标，直接覆盖 `pendingCR` 跨多次 opaque 消费的分支。
 - 测试位于既有 `lexer/lexer_test.go`，未新增文件。提交：`6f0ac0cf47cfbaa9307673b2f8a9dff9462fd6b1`。
 - 尚未获得 Go 执行结果；CI Runner 状态待本次提交后复查。
+
+
+## 2026-12-17 — opaque CRLF 回归提交后的 CI
+
+- 最新 main HEAD `ecfe5b3557d9cfd0b4db218247ac13c71e56d03e` 对应 Run `49991215269` / Job `154095058383`。
+- Job 启动即失败，`runner_id=0`、`steps=[]`；未执行 checkout、Go 测试、Race、Fuzz、Vet 或覆盖率采集。
+- 新增回归测试已确认存在于 main 源码，但尚未通过 Go 工具链执行验证。
