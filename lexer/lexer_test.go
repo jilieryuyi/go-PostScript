@@ -202,7 +202,7 @@ func TestLexASCII85ZeroTupleAndWhitespace(t *testing.T) {
 }
 
 func TestLexRejectsMalformedNamesAndEncodedStrings(t *testing.T) {
-	for _, source := range []string{"/", "name#", "name#0", "name#GG", "<G0>", "<~!~>"} {
+	for _, source := range []string{"name#", "name#0", "name#GG", "<G0>", "<~!~>"} {
 		t.Run(source, func(t *testing.T) {
 			if _, err := New([]byte(source)).All(); err == nil {
 				t.Fatalf("expected lexical error for %q", source)
@@ -332,5 +332,44 @@ func TestParseNumberStrictPostScriptForms(t *testing.T) {
 		if _, ok := parseNumber(source); ok {
 			t.Errorf("parseNumber(%q) accepted invalid form", source)
 		}
+	}
+}
+
+
+func TestLexEmptyAndImmediatelyEvaluatedNames(t *testing.T) {
+	tests := []struct {
+		source string
+		kind   Kind
+		value  string
+	}{
+		{source: "/", kind: LiteralName, value: ""},
+		{source: "//name", kind: ImmediatelyEvaluatedName, value: "name"},
+		{source: "//", kind: ImmediatelyEvaluatedName, value: ""},
+		{source: "/name", kind: LiteralName, value: "name"},
+		{source: "name", kind: Name, value: "name"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.source, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tokens[0].Kind != tt.kind || tokens[0].Value != tt.value {
+				t.Fatalf("got (%s, %q), want (%s, %q)", tokens[0].Kind, tokens[0].Value, tt.kind, tt.value)
+			}
+		})
+	}
+}
+
+func TestImmediatelyEvaluatedNameTokenText(t *testing.T) {
+	tokens, err := New([]byte("//dict /dict")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tokens[0].Text != "//dict" || tokens[0].Kind != ImmediatelyEvaluatedName {
+		t.Fatalf("first token = %#v", tokens[0])
+	}
+	if tokens[1].Text != "/dict" || tokens[1].Kind != LiteralName {
+		t.Fatalf("second token = %#v", tokens[1])
 	}
 }
