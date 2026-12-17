@@ -291,3 +291,5 @@
 - 普通对象记录第二字节仍按 §3.14.2 校验为 0；§3.14.5 中 `printobject` / `writeobject` 输出的顶层对象可携带 tag，subsidiary records 仍为 0。代码保留该 tag，不能将其误用于子记录。
 
 - Parser 回归测试进一步验证：BOS 中合法的零长度数组被 materialize 为无子节点的 ArrayNode，且 AST token 保留 offset=1、length=0 的原始引用信息。
+
+- 将空数组合法末端引用、空字符串越界引用和非对齐空数组引用加入 Lexer fuzz corpus；将合法空 subsidiary array 加入 Parser fuzz corpus，后续 fuzz 运行可优先探索这些边界。
