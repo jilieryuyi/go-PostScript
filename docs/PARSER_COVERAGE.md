@@ -1,3 +1,9 @@
+## 2026-12-18 — Go CI #1273 / Runner Diagnostic #561
+
+- Go CI Run `50100802565` 的 test Job `154471585894` failure，`steps=null`，日志返回 `BlobNotFound`；没有可用测试输出或覆盖率报告。
+- Runner Diagnostic Run `50100802495` 的 Ubuntu 24.04、Windows、Ubuntu 22.04 jobs 均无 steps 并失败，macOS job 当时仍 queued。
+- 本轮没有 coverprofile。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。模块测试继续集中于 `lexer/lexer_test.go` 和 `parser/parser_test.go`；等待可执行环境后再定向补测。
+
 ## 2026-12-18 — Latest CI runner allocation recheck
 
 - `main` HEAD `fd4b2e249dbd4e00c321d49209bbf1890ff715bd` 对应的 Go CI Run `50099603285` 失败，但测试 Job `154468369673` 没有步骤记录；未能确认测试命令启动。
