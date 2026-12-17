@@ -128,6 +128,9 @@ func NewWithSystemNameResolver(src []byte, resolver SystemNameResolver) *Lexer {
 // Next returns the next token, including EOF. Lexical errors are reported
 // without silently consuming malformed input as a valid token.
 func (l *Lexer) Next() (Token, error) {
+	if l == nil {
+		return Token{}, &LexError{Message: "nil lexer"}
+	}
 	l.skipSpaceAndComments()
 	start := l.position()
 	if l.eof() { return Token{Kind: EOF, Start: start, End: start}, nil }
