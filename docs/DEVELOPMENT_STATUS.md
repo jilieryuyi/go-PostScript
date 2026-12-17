@@ -320,3 +320,11 @@ go vet ./...
 - 规范依据：PLRM 3.14 允许并鼓励多个 Name 对象共享同一字符串值。
 - 测试提交：`2300d53c1c64002ddfe3cd0dd74ec759f8664b94`。
 - 未获得有效 Actions step 日志，尚不能报告测试通过或解析覆盖率数字。
+
+
+## 2026-12-17 — BOS Name/String 共享数据区
+
+- 新增 Name 与 String 对象指向同一字符区间的正向测试，和 Name/Name 共享用例一起覆盖共享存储。
+- 测试集中于 `lexer/lexer_test.go`。
+- 测试提交：`f9e66d2ec9d39ed5927d6c949afbe6eac6eab1d9`。
+- 尚无可读取的 Actions step 日志，不能确认测试通过。
