@@ -1009,3 +1009,11 @@ go vet ./...
 - 尝试在当前执行容器浅克隆 `main` 并执行 `go test ./...`，但容器无法解析 `github.com`（DNS failure），仓库未能克隆，因此本地测试也未执行。
 - 继续静态对照 Lexer 的词法入口、数值语法、字符串/Hex/ASCII85、二进制扫描和 BOS 解码函数及集中测试。现有测试已覆盖大量边界，但没有可执行环境和 coverprofile，无法严谨定位剩余未覆盖语句；不虚报覆盖率，不做猜测性生产代码修改。
 - 当前明确阻塞：GitHub Hosted Runner 未启动步骤，当前容器无法访问 GitHub。需要恢复其中任一执行通道，才能运行完整测试并采集独立 Lexer/Parser 覆盖率。
+
+
+## 2026-12-17 — 重试 GitHub Actions 失败 Job（Run 756 / 44）
+
+- 确认 `.github/workflows/ci.yml` 已配置完整验证链：gofmt、`go test ./...`、Lexer/Parser 独立 coverprofile、coverage 汇总与 Artifact、race、三组 fuzz、vet；本轮未发现 CI 步骤配置缺失。
+- 对 Run 754 的 Go CI 与 Run 42 的 Runner Diagnostic 执行 GitHub Actions failed-job rerun，API 接受重试；重试后分别生成 Go CI Run 756（`50006726284`）和 Runner Diagnostic Run 44（`50006726139`）。
+- 两个重试 Run 仍然 failure；Job `steps=null`、`logs_url=null`，没有任何 step 执行记录或日志。故重试仍未能运行 Go 测试和覆盖率采集。
+- 当前没有新的源码改动依据；保持生产解析器不变，避免以无证据改动扰乱语言语义。下一步需从 GitHub Actions Runner/账户环境侧排查启动失败，或在可联网 Go 环境中运行仓库验证链。
