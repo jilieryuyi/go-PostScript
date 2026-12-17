@@ -3702,3 +3702,63 @@ func TestNewPreservesSameStartSlicesWithDifferentCapacities(t *testing.T) {
 		t.Fatalf("cloned capacity region aliases source backing: %#v", longClone)
 	}
 }
+
+
+// TestParseCompositePreconditionErrors exercises the internal composite
+// parser's defensive preconditions independently of the normal dispatch path.
+func TestParseCompositePreconditionErrors(t *testing.T) {
+	position := lexer.Position{Offset: 3, Line: 2, Column: 1}
+	arrayOpen := lexer.Token{Kind: lexer.ArrayStart, Start: position}
+	tests := []struct {
+		name string
+		parser *Parser
+		kind NodeKind
+		closing lexer.Kind
+		want string
+	}{
+		{name: "nil parser", parser: nil, kind: ArrayNode, closing: lexer.ArrayEnd, want: "nil parser"},
+		{name: "empty stream", parser: &Parser{}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "unexpected end of token stream"},
+		{name: "invalid node kind", parser: &Parser{tokens: []lexer.Token{arrayOpen}}, kind: DictionaryNode, closing: lexer.ArrayEnd, want: "invalid composite node kind"},
+		{name: "invalid closing token", parser: &Parser{tokens: []lexer.Token{arrayOpen}}, kind: ArrayNode, closing: lexer.ProcedureEnd, want: "invalid composite closing token"},
+		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.ProcedureStart, Start: position}}}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "unexpected composite opening token"},
+		{name: "depth limit", parser: &Parser{tokens: []lexer.Token{arrayOpen}, depth: 1, maxDepth: 1}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "maximum composite nesting depth exceeded"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := tt.parser.parseComposite(tt.kind, tt.closing)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("parseComposite() error = %v, want substring %q", err, tt.want)
+			}
+			if tt.parser != nil && tt.parser.depth != 1 && tt.name == "depth limit" {
+				t.Fatalf("depth after rejected parse = %d, want unchanged 1", tt.parser.depth)
+			}
+		})
+	}
+}
+
+// TestParseDictionaryPreconditionErrors covers defensive dictionary entry
+// paths that valid lexer dispatch does not normally invoke.
+func TestParseDictionaryPreconditionErrors(t *testing.T) {
+	position := lexer.Position{Offset: 5, Line: 1, Column: 6}
+	tests := []struct {
+		name string
+		parser *Parser
+		want string
+	}{
+		{name: "nil parser", parser: nil, want: "nil parser"},
+		{name: "empty stream", parser: &Parser{}, want: "unexpected end of token stream"},
+		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.Integer, Start: position}}}, want: "unexpected dictionary opening token"},
+		{name: "depth limit", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Start: position}}, depth: 1, maxDepth: 1}, want: "maximum composite nesting depth exceeded"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := tt.parser.parseDictionary()
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("parseDictionary() error = %v, want substring %q", err, tt.want)
+			}
+			if tt.name == "depth limit" && tt.parser.depth != 1 {
+				t.Fatalf("depth after rejected parse = %d, want unchanged 1", tt.parser.depth)
+			}
+		})
+	}
+}
