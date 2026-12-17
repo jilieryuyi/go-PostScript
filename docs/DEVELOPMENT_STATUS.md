@@ -428,3 +428,10 @@ go vet ./...
 - 新增 `TestLexCommentSkipsBinaryTokenBytesUntilFormFeed`，将 Binary Token 引导字节范围 `0x80–0x9f` 全部放入注释，确认词法器不会在注释内部误启动二进制 Token 解码，并在 Form Feed 后恢复正常扫描。
 - 测试集中在既有 `lexer/lexer_test.go`，没有新增测试文件。
 - 本次只增加回归测试；由于当前执行环境无法连接 GitHub 克隆仓库，且 GitHub Actions 近期 Job 持续返回空步骤和空日志，尚无可验证的 Go 测试结果。
+
+## 2026-12-17 — ASCII 名称与 Binary Token 的相邻边界
+
+- 新增 `TestLexBinaryTokenTerminatesPrecedingASCIIName`，验证 `name` 后紧跟 Binary Token 132 时，扫描器必须先结束 ASCII 名称，再按二进制整数解码后续 token，并校验 token 起始位置。
+- 该行为由 PostScript Language Reference 第 3.12 节明确规定：128–159 范围的 Binary Token 引导字节会终止前一个 ASCII 名称或数字 token。
+- 测试仍集中于 `lexer/lexer_test.go`，没有增加测试文件。新增测试提交：`1bf6b90d3d1d8d8f1e2eda5f52fb1ff1fdcebe42`。
+- 本轮未获得可验证的 Go 测试执行结果；CI Job 的步骤与日志字段仍为空。
