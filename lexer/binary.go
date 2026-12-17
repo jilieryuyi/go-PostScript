@@ -229,6 +229,7 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 }
 
 func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little bool) (*BinaryObjectSequence, error) {
+	nativeReal := typ == 130 || typ == 131
 	u16 := func(p []byte) uint16 {
 		if little { return binary.LittleEndian.Uint16(p) }
 		return binary.BigEndian.Uint16(p)
@@ -270,7 +271,9 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			obj.Value = int64(signedValue)
 		case 2: // real; any non-zero 16-bit length is the fixed-point scale.
 			if obj.Length == 0 {
-				obj.Value = float64(math.Float32frombits(rawValue))
+				bits := rawValue
+				if nativeReal { bits = binary.NativeEndian.Uint32(record[4:8]) }
+				obj.Value = float64(math.Float32frombits(bits))
 			} else {
 				obj.Value = math.Ldexp(float64(signedValue), -int(obj.Length))
 			}
@@ -279,7 +282,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			case 0:
 				return nil, fmt.Errorf("object %d uses reserved user-name encoding", i)
 			case -1:
-				obj.Value = EncodedSystemName{Index: rawValue, Literal: !obj.Executable}
+				obj.Value = EncodedSystemName{Index: rawValue, Literal: code == 3 && !obj.Executable}
 			default:
 				if int16(obj.Length) < 0 { return nil, fmt.Errorf("object %d has reserved negative name length %d", i, int16(obj.Length)) }
 				if rawValue > uint32(len(payload)) || uint64(rawValue)+uint64(obj.Length) > uint64(len(payload)) {
