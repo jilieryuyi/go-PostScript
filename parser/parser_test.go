@@ -3152,3 +3152,30 @@ func TestParseAcceptsValidAtomicTokenPayloads(t *testing.T) {
 		t.Fatalf("parsed node count = %d, want %d", len(program.Nodes), len(tokens)-1)
 	}
 }
+
+
+func TestParseEmptyHomogeneousNumberArray(t *testing.T) {
+	tokens := []lexer.Token{
+		{
+			Kind:  lexer.HomogeneousNumberArray,
+			Value: []any{},
+			Start: lexer.Position{Line: 1, Column: 1},
+			End:   lexer.Position{Line: 1, Column: 5},
+		},
+		{Kind: lexer.EOF, Start: lexer.Position{Line: 1, Column: 5}, End: lexer.Position{Line: 1, Column: 5}},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("top-level nodes = %d, want 1", len(program.Nodes))
+	}
+	node := program.Nodes[0]
+	if node.Kind != ArrayNode || node.Token.Kind != lexer.HomogeneousNumberArray {
+		t.Fatalf("node = %#v, want homogeneous array node", node)
+	}
+	if node.Children == nil || len(node.Children) != 0 {
+		t.Fatalf("empty homogeneous array children = %#v, want non-nil empty slice", node.Children)
+	}
+}
