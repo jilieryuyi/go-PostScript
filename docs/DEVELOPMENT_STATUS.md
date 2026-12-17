@@ -258,3 +258,10 @@ go vet ./...
 - 在既有 `parser/parser_test.go` 增加 `TestBinaryObjectNodeErrorsPreserveSourcePosition`，集中覆盖六类错误的位置保留。
 - 提交：`1b56fc6f4d2538a1848636d5df0f71ae1992438b`（实现）；`2e3af048c2981d263c7c7d841d7e1ce994e1269b`（测试）。
 - 最新代码提交对应 push workflow 暂未返回运行记录；之前 Run 293 仍在任何 step 执行前失败。当前变更尚未获得 go test、race、fuzz、vet 或 coverage 的实际验证。
+
+## 2026-12-17 — Parser EOF 诊断补充
+
+- 缺失 EOF 时，Parser 现在以最后一个 token 的 End 位置报告截断点；空 token stream 无法推导源位置，仍使用零值位置。
+- 回归测试：`parser/parser_test.go` / `TestParseMissingEOFReportsEndPosition`。
+- 最新提交：`ad242df4c2f9b4dc2940b9fd6a2211ec58802d2f`。
+- CI Run 302（`49978386072`）queued；实际测试和覆盖率结果待 Runner 执行后确认。
