@@ -2003,7 +2003,7 @@ func TestLexCommentConsumesDelimitersAndFormFeedUntilLineEnding(t *testing.T) {
 		tokens[1].Kind != Name || tokens[1].Value != "right" || tokens[2].Kind != EOF {
 		t.Fatalf("comment delimiters were not ignored through form feed: %#v", tokens)
 	}
-	wantOffset := bytes.IndexByte(source, '\f') + 2
+	wantOffset := bytes.Index(source, []byte("right"))
 	if tokens[1].Start.Offset != wantOffset {
 		t.Fatalf("token after comment offset = %d, want %d", tokens[1].Start.Offset, wantOffset)
 	}
