@@ -298,3 +298,11 @@
 ## 2026-12-17 — Rechecked GitHub Actions runner startup
 
 Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (`50075072969`, attempt 2). Both completed as failures. The Go CI job (`154381297062`) and the four diagnostic jobs (`154381320513`, `154381321011`, `154381321032`, `154381321386`) returned empty step lists. No Go command was executed according to the available job metadata. Local clone/testing was also unavailable in this environment because DNS resolution for `github.com` failed. No test or coverage claims are made; no speculative source/test changes were committed. The next valid coverage step still requires a runner or local checkout capable of producing real `go test -coverprofile` output.
+
+
+## 2026-12-17 — Actions check-run metadata audit
+
+- Audited Go CI run 50075471988 and Runner Diagnostic run 50075471987 for main HEAD 9dd1b63fa03a3beaad47276da53ccb15ba0e5c7c. Go CI started at 14:26:08Z and completed at 14:26:11Z; the four diagnostic jobs completed within roughly 2–7 seconds.
+- Commit check-runs metadata confirms all five jobs concluded failure, each with 1–2 annotations. The Jobs API still exposes no steps and no assigned runner (runner_id=0 or absent); fetching job logs returns BlobNotFound. Annotation bodies are not readable through the available connector. This supports a failure before test-step execution, but does not establish the underlying account, policy, or GitHub service cause.
+- Repository metadata confirms the repository is private, main is the default branch, and the Go CI workflow is active. The Actions permissions endpoint is unavailable through the current connection, so billing/quota and repository/organization policy cannot be verified here.
+- No Go tests or coverage commands were executed in this turn; no coverage profile exists. Lexer/Parser coverage remains unmeasured and the 100% goal remains unverified. No speculative parser or test changes were made; tests remain consolidated by module.
