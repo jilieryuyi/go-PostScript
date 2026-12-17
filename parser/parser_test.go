@@ -563,3 +563,22 @@ func TestParseBinaryObjectSequenceEmptyArrayReference(t *testing.T) {
 		t.Fatalf("empty array reference = %#v, want zero-value reference", empty.Token.Value)
 	}
 }
+
+
+func TestParseBinaryFixedPointScaleZeroAsInteger(t *testing.T) {
+	for _, source := range [][]byte{
+		{137, 0, 0, 0, 0, 7},
+		{137, 32, 0, 7},
+		{137, 128, 7, 0, 0, 0},
+		{137, 160, 7, 0},
+	} {
+		tokens, err := lexer.New(source).All()
+		if err != nil { t.Fatalf("source %v: %v", source, err) }
+		program, err := New(tokens).Parse()
+		if err != nil { t.Fatalf("source %v: %v", source, err) }
+		if len(program.Nodes) != 1 || program.Nodes[0].Kind != AtomNode ||
+			program.Nodes[0].Token.Kind != lexer.Integer || program.Nodes[0].Token.Value != int64(7) {
+			t.Errorf("source %v parsed as %#v; want integer 7", source, program.Nodes)
+		}
+	}
+}
