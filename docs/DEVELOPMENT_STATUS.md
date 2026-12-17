@@ -575,3 +575,13 @@
 - 再次尝试在当前执行容器浅克隆 `main` 并运行 `go test ./...`，但 DNS 无法解析 `github.com`，clone 在源码下载阶段失败；因此没有运行 Go 测试或生成 coverprofile。
 - Lexer / Parser 语句覆盖率仍为**未测量**，100% 未验收；测试仍集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。本轮不做缺少运行反馈的生产代码或测试猜测性改动。
 - 需要仓库管理员检查 Actions 服务/托管 Runner 可用性、组织及仓库 Actions 策略、并发和分钟数限制。Runner 或本地网络恢复后，立即执行 `go test ./...`、两个包的独立 coverprofile、Race、Fuzz、Vet，并根据未覆盖语句补测。
+
+
+## 2026-12-18 — main HEAD f31c321：最新 CI / Check-run 注释复核
+
+- Go CI Run `50107041114`（#1297）test Job `154493658947` 已 failure，`steps=null`；没有 Runner ID、测试步骤或覆盖率产物。对应 check-run 仅返回 1 条 annotation 计数，注释正文接口当前不可读取；不能据此推断为 Go 测试断言失败。
+- Runner Diagnostic Run `50107041136`（#585）：Ubuntu 24.04、Ubuntu 22.04、Windows 三个 smoke-test jobs 已 failure，均无 steps；macOS job 仍 queued。其 check-runs 同样仅暴露 annotation 计数，正文不可读取。
+- Go CI workflow 本身状态为 active，且配置中已包含全量测试、独立 Lexer/Parser coverprofile、100% 覆盖率门禁、Race、Fuzz、Vet 和报告 artifact 上传。当前失败发生在步骤执行前；workflow active 不代表 runner 可用。
+- 继续核查没有取得可用源码执行通道：GitHub Actions 没有 runner/steps，本地浅克隆因 DNS 无法解析 `github.com` 而失败。因此本轮未执行 Go 编译、测试、Race/Fuzz/Vet 或 coverage。
+- Lexer / Parser 语句覆盖率仍为**未测量**，100% 未验收。测试文件仍分别集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。没有真实未覆盖行数据，不新增猜测性测试或修改生产解析逻辑。
+- 后续需要仓库/组织管理员从 GitHub Actions 服务状态、托管 Runner 分配、账户/组织配额与策略限制侧排查；恢复后先跑 `go test ./...` 和两个独立 coverprofile，再按实际未覆盖语句集中补测。
