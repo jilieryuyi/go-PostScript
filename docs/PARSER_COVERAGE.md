@@ -296,3 +296,4 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Changes are confined to `parser/parser.go` and the existing `parser/parser_test.go`.
 - Commits: `0829393` (fix), `1cd66d2` (tests).
 - Tests have not been executed in a Go runtime; coverage remains unmeasured.
+- CI follow-up for `1cd66d2`: Go CI Run `50037850765` and Runner Diagnostic Run `50037850885` failed before step initialization. The test job and both runner smoke-test jobs report `steps=null` and `logs_url=null`; no Go test or coverage result was produced.
