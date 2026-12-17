@@ -2480,6 +2480,13 @@ func TestParserInternalBoundaryHelpers(t *testing.T) {
 
 
 func TestParserCompositeArgumentValidation(t *testing.T) {
+	var nilParser *Parser
+	if _, err := nilParser.parseComposite(ArrayNode, lexer.ArrayEnd); err == nil {
+		t.Fatal("nil parser should reject composite parsing")
+	}
+	if _, err := New(nil).parseComposite(ArrayNode, lexer.ArrayEnd); err == nil {
+		t.Fatal("empty token stream should reject composite parsing")
+	}
 	validOpen := lexer.Token{Kind: lexer.ArrayStart, Start: lexer.Position{Line: 1, Column: 1}}
 	tests := []struct {
 		name        string
@@ -2509,6 +2516,13 @@ func TestParserCompositeArgumentValidation(t *testing.T) {
 }
 
 func TestParserDictionaryArgumentValidation(t *testing.T) {
+	var nilParser *Parser
+	if _, err := nilParser.parseDictionary(); err == nil {
+		t.Fatal("nil parser should reject dictionary parsing")
+	}
+	if _, err := New(nil).parseDictionary(); err == nil {
+		t.Fatal("empty token stream should reject dictionary parsing")
+	}
 	p := New([]lexer.Token{{Kind: lexer.ArrayStart}})
 	_, err := p.parseDictionary()
 	syntaxErr, ok := err.(*SyntaxError)
