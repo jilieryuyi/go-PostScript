@@ -1111,3 +1111,12 @@ go vet ./...
 - 验证状态：GitHub Actions Runner 未分配（相关 Job 的 steps 为空），新增测试尚未获得真实执行结果。
 - 覆盖率状态：未生成有效 `lexer.cover` / `parser.cover`，不得宣称达到 100%。
 - 下一验收步骤：恢复 Go 执行环境，执行 `gofmt -w lexer parser`、`go test ./...`、`go test ./lexer -coverprofile=lexer.cover`、`go test ./parser -coverprofile=parser.cover`，然后按 coverprofile 逐行补齐。
+
+
+## 2026-12-17 — Parser 测试去重后的状态
+
+- Parser 测试仍集中在 `parser/parser_test.go`，共 94 个测试函数。
+- 本轮移除了与既有 BOS 类型分派、数组引用边界、循环引用测试重复的追加用例，避免测试数量膨胀。
+- 最新代码提交：`10b6c44`（仅测试文件去重）。
+- 最新 Go CI Run 783 / Runner Diagnostic Run 71 仍未提供可执行测试步骤；Go 测试与覆盖率均未验证。
+- 当前首要阻塞是 GitHub Actions Runner 无法分配。恢复后先执行完整测试和独立 Lexer / Parser coverprofile，再依据未覆盖语句增补测试；目标仍为 Lexer 与 Parser 各自 100% 语句覆盖。
