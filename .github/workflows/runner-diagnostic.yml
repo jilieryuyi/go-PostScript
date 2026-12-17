@@ -3,8 +3,6 @@ name: Runner Diagnostic
 on:
   push:
     branches: [main]
-    paths:
-      - ".github/workflows/runner-diagnostic.yml"
   workflow_dispatch:
 
 permissions:
