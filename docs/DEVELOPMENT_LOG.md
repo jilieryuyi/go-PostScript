@@ -474,3 +474,11 @@
 - 现有连接工具无法读取私有仓库的 Actions 设置/账单/组织策略，也没有可用的 Workflow Dispatch 调用能力；因此不能从本连接确认 Actions 是否被禁用、额度是否耗尽或 Runner 服务端状态。需要在 GitHub 仓库 Settings → Actions → General 检查 Actions permissions 与 Fork pull request workflow restrictions，并检查账户/组织 Actions minutes/billing 与任何 self-hosted runner 状态。
 - Parser/BOS 深度分支经静态复核，已有顶层 BOS、嵌套数组、外层 ASCII composite、递归引用与超限引用测试；本轮未发现足以支持修改解析行为的新缺陷。
 - 当前仍无真实 go test、race、fuzz、vet 或 coverage 结果；100% Lexer/Parser 覆盖率目标未验证、未达成声明。
+
+## 2026-12-17 — Homogeneous Number Array 深度边界
+
+- 静态审阅发现 Parser 的 `HomogeneousNumberArray` 分支未检查当前 composite depth；因此该二进制数组可在外层数组/Procedure/Dictionary 已达到 `maxDepth` 时绕过限制。BOS 分支已有对应检查，普通 ASCII composite 也有检查。
+- 修复 `parser/parser.go`：在消费 HomogeneousNumberArray token 前检查 `p.depth >= p.maxDepth`，超限返回带 token 起始位置的 `SyntaxError`。
+- 在同模块既有测试文件 `parser/parser_test.go` 新增 `TestParseHomogeneousArrayHonorsEnclosingCompositeDepth`，验证外层数组深度 1 时拒绝、深度 2 时接受。
+- 变更提交：`3acd8ac99e4ba2e698eddabb14f0dd867491bb08`（修复）；`24ac684023951178d17e38f0fd4fc0ee0a6bab0e`（测试）。
+- 对应 CI Run 293（`49977950265`）仍在任何 step 执行前失败：Job `154051865394`，steps 为空，logs 下载返回 BlobNotFound 404，Artifacts 为空。该失败不能说明新测试通过或失败；当前仍无法运行 go test。
