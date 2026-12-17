@@ -769,3 +769,6 @@ go vet ./...
 
 - 补充：Binary Token 145/146 的 `EncodedSystemName.Literal` 也映射为 AST 的 executable 属性，避免编码系统名称在 Parser 阶段丢失属性；回归测试 `TestParseEncodedSystemNamePreservesExecutableAttribute` 已加入。
 - 后续提交：`2f40e998c00048ed7301c169c85ca13b5c577e9c`（实现）、`177215050292247480064a65bb7e41afe10bdcc9`（测试）、`e0de7ab24efd33fc571a67fb1ed245453839847a`（开发日志）。
+
+- 后续完善：Binary Token 145/146 的 `EncodedSystemName.Literal` 也映射至 AST `Node.Executable`；`Node` 字段已按 gofmt 对齐。相关提交：`2f40e998c00048ed7301c169c85ca13b5c577e9c`、`177215050292247480064a65bb7e41afe10bdcc9`、`ec0c942950b7f5b48bfaba87bbb576e73bebb8f5`。
+- 当前 main 已包含以上实现、测试与记录；CI Job 仍在 Runner 启动前失败，无测试步骤/日志。测试结果和 Go 覆盖率均未验证。
