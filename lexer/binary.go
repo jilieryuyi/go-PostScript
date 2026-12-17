@@ -402,6 +402,9 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
 	}
 	recordCount := minStringOffset / 8
+	if recordCount != len(objects) {
+		return nil, fmt.Errorf("object-record region overlaps string or name data")
+	}
 	if topCount > recordCount {
 		return nil, fmt.Errorf("top-level object count exceeds object-record region")
 	}
