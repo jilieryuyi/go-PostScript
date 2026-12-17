@@ -21,8 +21,12 @@ const (
 // Node represents one PostScript object or composite source construct.
 // Atom stores the original lexer token; composite nodes store their children.
 type Node struct {
-	Kind     NodeKind
-	Token    lexer.Token
+	Kind NodeKind
+	Token lexer.Token
+	// Executable preserves the PostScript executable/literal attribute for
+	// objects whose representation carries it (notably binary arrays/strings).
+	// Procedure syntax is executable; ordinary bracket arrays are literal.
+	Executable bool
 	Children []Node
 }
 
@@ -128,7 +132,7 @@ func (p *Parser) parseObject() (Node, error) {
 		if !ok || seq == nil || seq.TopLevelCount < 0 || seq.TopLevelCount > len(seq.Objects) {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid binary object sequence payload"}
 		}
-		node := Node{Kind: ArrayNode, Token: tok}
+		node := Node{Kind: ArrayNode, Token: tok, Executable: true}
 		path := make(map[int]bool)
 		for i := 0; i < seq.TopLevelCount; i++ {
 			child, err := binaryObjectNode(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth)
@@ -165,7 +169,7 @@ func (p *Parser) parseObject() (Node, error) {
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "illegal token"}
 	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean, lexer.EncodedName, lexer.Null, lexer.Mark:
 		p.pos++
-		return Node{Kind: AtomNode, Token: tok}, nil
+		return Node{Kind: AtomNode, Token: tok, Executable: tok.Kind == lexer.Name}, nil
 	default:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: fmt.Sprintf("unknown token kind %d", tok.Kind)}
 	}
@@ -179,7 +183,7 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error)
 	p.depth++
 	defer func() { p.depth-- }()
 	p.pos++
-	node := Node{Kind: kind, Token: open}
+	node := Node{Kind: kind, Token: open, Executable: kind == ProcedureNode}
 	for {
 		tok, ok := p.current()
 		if !ok || tok.Kind == lexer.EOF {
@@ -310,7 +314,7 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	}
 	token := lexer.Token{Kind: kind, Text: fmt.Sprint(obj.Value), Value: obj.Value, Start: start, End: end}
 	if kind == lexer.ArrayStart {
-		node := Node{Kind: ArrayNode, Token: token}
+		node := Node{Kind: ArrayNode, Token: token, Executable: obj.Executable}
 		// Type 9 payloads were validated and captured above.
 		ref := arrayReference
 		if ref.Offset < 0 || ref.Length < 0 {
@@ -330,7 +334,7 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		}
 		return node, nil
 	}
-	return Node{Kind: AtomNode, Token: token}, nil
+	return Node{Kind: AtomNode, Token: token, Executable: obj.Executable && (obj.Type == 3 || obj.Type == 5)}, nil
 }
 
 
