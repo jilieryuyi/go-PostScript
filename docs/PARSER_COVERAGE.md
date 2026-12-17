@@ -169,3 +169,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Attempted a local shallow clone of `main` to run Go tests, but the execution environment could not resolve `github.com`; the clone failed before any Go command ran.
 - Rechecked Parser's direct composite error cases and BOS materialization tests. Existing grouped tests already exercise invalid node kinds/closers/openers, invalid payload shapes, all unsupported BOS type codes, recursion and range checks. No source behavior change is justified without executable tests or a measured coverage profile.
 - No production source or test file was changed. Coverage remains **unmeasured**; no claim is made that tests pass or that 100% has been reached. Next action remains restoring an executable runner or network-accessible Go workspace, then collecting independent package profiles before adding targeted tests.
+
+
+## 2026-12-17 — Nil binary scanner entry-point regression
+
+- Added `TestBinaryScannerNilReceiversReturnLexicalErrors` to the existing `lexer/lexer_test.go`; no new test file was created.
+- The test directly exercises the defensive nil-receiver branches in `(*Lexer).scanBinary` and `(*Lexer).scanBinaryObjectSequence`, asserting both the `*LexError` type and exact message/source position.
+- Commit: `7dd716d3ede47201c2de0e8bad548bae8244447c`. The consolidated Lexer test inventory is now 150 Test/Fuzz functions; this count is not a coverage percentage.
+- The commit's Go CI Run `50029491677` and both independent Runner Diagnostic jobs in Run `50029491586` failed before runner allocation (`runner_id=0`, `steps=[]`). The new regression test has not been executed by CI. Lexer/Parser statement coverage remains unmeasured.
