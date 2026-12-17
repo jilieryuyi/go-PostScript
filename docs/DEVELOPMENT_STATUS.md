@@ -1068,3 +1068,12 @@ go vet ./...
 - attempt 2 的 Job `154150115289` 于启动后约 3 秒失败；原始 Job API 仍为 `runner_id=0`、`runner_name` 为空、`steps=[]`。因此本次重试仍未分配 Runner，也没有执行 gofmt、`go test ./...`、race、fuzz、vet 或覆盖率采集。
 - 当前没有新的 coverprofile，不能据此补写“覆盖率缺口”测试，也不能宣称 Lexer/Parser 达到 100%。生产解析器保持不变，避免在没有测试反馈时引入未经验证的语法行为修改。
 - 下一步需要仓库所有者检查 GitHub Actions 的 Hosted Runner 使用限制、仓库/组织策略和 Runner group；获得可执行环境后，第一时间运行全量测试并生成 Lexer、Parser 独立覆盖率报告。
+
+
+## 2026-12-17 — Linux 与 Windows Runner 同时未分配的复核
+
+- 最新提交 `5bba3358b5c4dcc611c0ccae68e7c6c60f500a9e` 同时触发 Go CI Run `50008139950` 和 Runner Diagnostic Run `50008140008`。
+- Linux Go CI Job `154150665131`（`ubuntu-24.04`）与 Windows 诊断 Job `154150666151`（`windows-latest`）均在约 2 秒内失败；两者均为 `runner_id=0`、空 `runner_name`、`steps=[]`。
+- 两种不同 Hosted Runner 标签在同一提交上同时失败，进一步排除单一操作系统镜像标签是充分解释；但不能据此断言额度或策略的具体根因。
+- 仍未执行任何 Go 测试或覆盖率采集。本轮不改解析器实现，不增加未经覆盖率证据指导的重复用例。
+- 仓库管理员应优先检查账户/组织 Actions 使用限制、仓库 Actions policy、Runner group 授权，并向 GitHub Support 提供上述两个 Run/Job ID。
