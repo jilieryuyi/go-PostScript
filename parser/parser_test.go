@@ -2555,3 +2555,36 @@ func TestParseBinaryArrayReferenceAtExactObjectTableEnd(t *testing.T) {
 		t.Fatal("non-empty array range starting at object-table end must be rejected")
 	}
 }
+
+
+// TestBinaryObjectNodeRestoresReferencePathAfterChildFailure verifies that
+// recursive-path bookkeeping is scoped to one expansion, including failures.
+func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
+	position := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 1, Value: "invalid integer payload"},
+		},
+	}
+	path := make(map[int]bool)
+	if _, err := binaryObjectNode(seq, 0, path, 1, position, position, 8); err == nil {
+		t.Fatal("expected malformed child record to fail expansion")
+	}
+	if len(path) != 0 {
+		t.Fatalf("reference path leaked after failed expansion: %#v", path)
+	}
+
+	seq.Objects[1] = lexer.BinaryObject{Type: 1, Value: int64(7)}
+	node, err := binaryObjectNode(seq, 0, path, 1, position, position, 8)
+	if err != nil {
+		t.Fatalf("retry after repairing child record failed: %v", err)
+	}
+	if len(path) != 0 {
+		t.Fatalf("reference path leaked after successful expansion: %#v", path)
+	}
+	if node.Kind != ArrayNode || len(node.Children) != 1 ||
+		node.Children[0].Token.Kind != lexer.Integer || node.Children[0].Token.Value != int64(7) {
+		t.Fatalf("re-expanded node = %#v", node)
+	}
+}
