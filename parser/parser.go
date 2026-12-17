@@ -109,7 +109,7 @@ func (p *Parser) parseObject() (Node, error) {
 		node := Node{Kind: ArrayNode, Token: tok}
 		path := make(map[int]bool)
 		for i := 0; i < seq.TopLevelCount; i++ {
-			child, err := binaryObjectNode(seq, i, path, 0, tok.Start, tok.End)
+			child, err := binaryObjectNode(seq, i, path, 1, tok.Start, tok.End, p.maxDepth)
 			if err != nil { return Node{}, err }
 			node.Children = append(node.Children, child)
 		}
@@ -211,11 +211,11 @@ func (p *Parser) current() (lexer.Token, bool) {
 // binaryObjectNode materializes one object record while retaining the flat
 // sequence in the root token. A recursive array reference is kept as a
 // reference-bearing leaf to avoid infinite AST expansion.
-func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position) (Node, error) {
+func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int) (Node, error) {
 	if index < 0 || index >= len(seq.Objects) {
 		return Node{}, &SyntaxError{Message: "binary object reference is outside sequence"}
 	}
-	if depth > 256 {
+	if depth > maxDepth {
 		return Node{}, &SyntaxError{Message: "binary object nesting depth exceeded"}
 	}
 	obj := seq.Objects[index]
@@ -244,7 +244,7 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		path[index] = true
 		defer delete(path, index)
 		for i := 0; i < ref.Length; i++ {
-			child, err := binaryObjectNode(seq, ref.Offset+i, path, depth+1, start, end)
+			child, err := binaryObjectNode(seq, ref.Offset+i, path, depth+1, start, end, maxDepth)
 			if err != nil { return Node{}, err }
 			node.Children = append(node.Children, child)
 		}
