@@ -1,3 +1,11 @@
+## 2026-12-17 — main HEAD d233fba：CI 重试与集中测试声明审计
+
+- 对 Go CI Run `50060843434`（#1094）和 Runner Diagnostic Run `50060843410`（#382）执行失败 jobs 重试；GitHub 接受重试，但 Go CI Job `154335998824` 再次以 failure 结束，四个平台诊断 jobs `154336017075`、`154336017473`、`154336017557`、`154336017678` 也全部 failure。
+- 重试后的五个 jobs 均没有 steps 记录（`steps=null`），没有证据表明 checkout、gofmt、Go 测试、覆盖率、race、fuzz 或 vet 已执行。该结果不能视为测试断言失败，也不能视为测试通过。
+- 重新扫描当前 `main` 的集中测试文件顶层声明：Lexer `lexer/lexer_test.go` 共 172 个 Test/Fuzz 声明，Parser `parser/parser_test.go` 共 130 个；均无重复函数名。声明数只用于静态完整性审计，不代表测试执行次数或覆盖率。
+- 测试组织保持每模块一个集中文件，没有增加碎片测试文件。没有 coverprofile / coverage artifact，Lexer 与 Parser 语句覆盖率仍为**未测量**；语言解析 100% 目标尚未验收。
+- 本轮没有修改生产解析逻辑或堆叠猜测性测试。下一步必须先取得可执行 Runner 或可访问源码的本地环境，运行 `go test ./...` 和两个包的独立 coverprofile，再按真实未覆盖语句补测。
+
 ## 2026-12-17 — main HEAD 6ca57d5：Actions Job 分配阶段证据复核
 
 - 当前 main HEAD：`6ca57d55a2e08eee0baaf50f1a3e6c7121184f05`。本轮只更新开发记录，不修改 Lexer/Parser 生产代码或测试断言。
