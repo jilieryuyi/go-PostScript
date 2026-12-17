@@ -208,6 +208,24 @@ func TestLexASCII85ZeroTupleAndWhitespace(t *testing.T) {
 	}
 }
 
+func TestLexASCII85PartialTupleBoundaries(t *testing.T) {
+	valid := []struct { source, want string }{
+		{"<~~>", ""},
+		{"<~!!~>", "\x00"},
+		{"<~!!!~>", "\x00\x00"},
+		{"<~!!!!~>", "\x00\x00\x00"},
+		{"<~!!!!!~>", "\x00\x00\x00\x00"},
+	}
+	for _, tt := range valid {
+		tokens, err := New([]byte(tt.source)).All()
+		if err != nil { t.Errorf("%q: %v", tt.source, err); continue }
+		if tokens[0].Value != tt.want { t.Errorf("%q decoded as %q, want %q", tt.source, tokens[0].Value, tt.want) }
+	}
+	for _, source := range []string{"<~!~>", "<~!z~>", "<~!!!!z~>"} {
+		if _, err := New([]byte(source)).All(); err == nil { t.Errorf("%q: expected malformed ASCII85 error", source) }
+	}
+}
+
 func TestLexRejectsMalformedNamesAndEncodedStrings(t *testing.T) {
 	for _, source := range []string{"name#", "name#0", "name#GG", "<G0>", "<~!~>"} {
 		t.Run(source, func(t *testing.T) {
