@@ -380,9 +380,8 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		return node, nil
 	}
 	executable := obj.Executable && (obj.Type == 3 || obj.Type == 5)
-	// Encoded system names carry their own literal/executable bit. When the
-	// system-name table is unresolved, that metadata is authoritative rather
-	// than the generic object-record flag.
+	// Encoded user/system names carry their own literal/executable bit when
+	// their name-table references remain unresolved.
 	if encoded, ok := obj.Value.(lexer.EncodedSystemName); ok && obj.Type == 3 {
 		// Only ordinary name objects carry the encoded literal/executable
 		// attribute. Type 6 is an immediately evaluated name: its own
