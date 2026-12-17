@@ -1228,3 +1228,10 @@ go vet ./...
 - 在既有集中测试文件 `lexer/lexer_test.go` 增加 `TestDecodeBinaryObjectSequenceRejectsCharacterDataOverlappingObjectRecords`，分别覆盖 name 与 string 数据重叠自身记录的输入；没有新增测试文件。
 - 提交：`c6a483e13dbd26c5ec816bb51ad0b4bf23da1b51`（`fix: reject BOS character data overlapping object records`）。当前 Lexer 测试函数计数为 149（函数数不是覆盖率）。
 - 本提交触发的 Go CI Run `50022952689` 与 Runner Diagnostic Run `50022952961` 均失败；Jobs API 的 steps 与 logs_url 仍为 null，测试命令没有执行证据。因此新增回归测试尚未在 CI 实际运行，Lexer / Parser 覆盖率仍未测量，100% 目标未验收。
+
+## 2026-12-17 — Form Feed 注释终止符修正
+
+- 按 Adobe《PostScript Language Reference》第三版 §3.2，注释应在 CR、LF、CRLF 或 Form Feed 处结束。修正 `lexer/lexer.go` 的 `skipSpaceAndComments`，将 `\f` 纳入注释终止条件；换页符在注释外仍作为普通空白字符处理。
+- 将原本错误断言“Form Feed 不终止注释”的 `TestLexFormFeedDoesNotTerminateComment` 改为 `TestLexFormFeedTerminatesComment`，覆盖 FF 后恢复扫描、FF 直接跟 token、以及注释外 FF 分隔 token。测试仍集中在 `lexer/lexer_test.go`，函数计数保持 149。
+- 代码提交：`d8eb0f7c9bc114d487437d84e289dd61f9fd0761`（`fix: terminate PostScript comments at form feed`）。
+- 本提交触发的 Go CI Run `50023506552` 在 job steps 创建前失败；Runner Diagnostic Run `50023506618` 亦有 job 在 steps 创建前失败，尚无测试命令实际执行记录。未取得 coverprofile；不得据此宣称测试通过或覆盖率达标。
