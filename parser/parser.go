@@ -79,18 +79,27 @@ func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 
 // cloneTokenValue detaches mutable lexer payloads from caller-owned token data.
 // Parser instances promise a stable token snapshot after construction.
-type sliceCloneKey struct {
+type anySliceCloneRegion struct {
 	pointer  uintptr
 	capacity int
+	clone    []any
+}
+
+type byteSliceCloneRegion struct {
+	pointer  uintptr
+	capacity int
+	clone    []byte
 }
 
 func cloneTokenValue(value any) any {
-	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), make(map[sliceCloneKey][]any), make(map[sliceCloneKey][]byte))
+	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), nil, nil)
 }
 
 // cloneTokenValueWithSeen preserves graph identity while detaching mutable
 // payloads. Token payloads may contain cyclic slices or sequence references.
-func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices map[sliceCloneKey][]any, byteSlices map[sliceCloneKey][]byte) any {
+// Slice regions let contained views with different starting offsets share the
+// same detached backing array.
+func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices *[]anySliceCloneRegion, byteSlices *[]byteSliceCloneRegion) any {
 	switch v := value.(type) {
 	case *lexer.BinaryObjectSequence:
 		if v == nil {
@@ -118,16 +127,22 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if v == nil {
 			return []any(nil)
 		}
-		key := sliceCloneKey{pointer: reflect.ValueOf(v).Pointer(), capacity: cap(v)}
-		if clone, ok := slices[key]; ok && key.pointer != 0 {
-			return clone[:len(v)]
+		pointer := reflect.ValueOf(v).Pointer()
+		if pointer != 0 && slices != nil {
+			elementSize := reflect.TypeOf((*any)(nil)).Elem().Size()
+			for _, region := range *slices {
+				if pointer >= region.pointer && (pointer-region.pointer)%elementSize == 0 {
+					offset := int((pointer - region.pointer) / elementSize)
+					if offset <= region.capacity && cap(v) <= region.capacity-offset {
+						return region.clone[offset : offset+len(v) : offset+cap(v)]
+					}
+				}
+			}
 		}
 		clone := make([]any, len(v), cap(v))
-		if key.pointer != 0 {
-			slices[key] = clone
+		if pointer != 0 && slices != nil {
+			*slices = append(*slices, anySliceCloneRegion{pointer: pointer, capacity: cap(v), clone: clone})
 		}
-		// Preserve and detach the full resliceable backing range, not only
-		// the current length. Callers can legally extend a slice up to cap.
 		fullSource := v[:cap(v)]
 		fullClone := clone[:cap(clone)]
 		for i := range fullSource {
@@ -138,13 +153,20 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if v == nil {
 			return []byte(nil)
 		}
-		key := sliceCloneKey{pointer: reflect.ValueOf(v).Pointer(), capacity: cap(v)}
-		if clone, ok := byteSlices[key]; ok && key.pointer != 0 {
-			return clone[:len(v)]
+		pointer := reflect.ValueOf(v).Pointer()
+		if pointer != 0 && byteSlices != nil {
+			for _, region := range *byteSlices {
+				if pointer >= region.pointer {
+					offset := int(pointer - region.pointer)
+					if offset <= region.capacity && cap(v) <= region.capacity-offset {
+						return region.clone[offset : offset+len(v) : offset+cap(v)]
+					}
+				}
+			}
 		}
 		clone := make([]byte, len(v), cap(v))
-		if key.pointer != 0 {
-			byteSlices[key] = clone
+		if pointer != 0 && byteSlices != nil {
+			*byteSlices = append(*byteSlices, byteSliceCloneRegion{pointer: pointer, capacity: cap(v), clone: clone})
 		}
 		copy(clone[:cap(clone)], v[:cap(v)])
 		return clone
