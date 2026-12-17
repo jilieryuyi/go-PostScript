@@ -2930,9 +2930,12 @@ func TestCloneTokenValuePreservesCyclicPayloadGraphs(t *testing.T) {
 		t.Fatal("cloned []any self-reference does not point to the cloned slice")
 	}
 
-	sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: make([]lexer.BinaryObject, 1)}
+	sequence := &lexer.BinaryObjectSequence{TokenType: 129, Tag: 7, TopLevelCount: 1, Executable: true, TotalSize: 88, Objects: make([]lexer.BinaryObject, 1)}
 	sequence.Objects[0].Value = sequence
 	clonedSequence := cloneTokenValue(sequence).(*lexer.BinaryObjectSequence)
+	if clonedSequence.TokenType != sequence.TokenType || clonedSequence.Tag != sequence.Tag || clonedSequence.TopLevelCount != sequence.TopLevelCount || clonedSequence.Executable != sequence.Executable || clonedSequence.TotalSize != sequence.TotalSize {
+		t.Fatalf("cloned sequence metadata = %+v, want %+v", clonedSequence, sequence)
+	}
 	backReference, ok := clonedSequence.Objects[0].Value.(*lexer.BinaryObjectSequence)
 	if !ok {
 		t.Fatalf("cloned sequence back-reference type = %T, want *lexer.BinaryObjectSequence", clonedSequence.Objects[0].Value)
