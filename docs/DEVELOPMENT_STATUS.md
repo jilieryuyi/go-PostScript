@@ -191,3 +191,11 @@ go vet ./...
 - GitHub Actions Run 263 已创建，当前 queued；测试执行结果和覆盖率尚未取得。
 
 - CI 跟进：Run 263 首次执行及失败 Job 重跑后仍为 failure；重跑 Job ID 为 `154048546679`，仍返回 `steps=null`、`logs_url=null`。暂时无法取得任何 Go 测试执行证据，需先修复/恢复 Actions runner 执行链路。
+
+## 2026-12-17 — CI 覆盖率报告可复核化
+
+- 修改 `.github/workflows/ci.yml`：Lexer、Parser 分别生成 `lexer.cover`、`parser.cover`。
+- 使用 `go tool cover -func` 输出逐函数覆盖率，并上传 Actions Artifact，便于定位未覆盖分支/函数。
+- 保留现有 `go test ./...`、race、fuzz、vet 检查；暂不设置 100% 强制门槛，避免在尚未测得基线前制造无意义的 CI 阻断。
+- 提交：`56b771322d8ea409cf8a4f63e146732e971460b7`。
+- 先前 Run 263 的 job steps 仍为空，日志下载返回 BlobNotFound；本次 workflow 修改的实际运行结果待 Actions 触发后检查。
