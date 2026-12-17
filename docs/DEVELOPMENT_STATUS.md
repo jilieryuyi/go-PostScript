@@ -53,3 +53,6 @@ go vet ./...
 - 未完成：128–131 Binary Object Sequence；145/146 encoded system names；147/148 Display PostScript user-name 扩展。
 - 混合流目前已支持 binary token byte 终止前一 ASCII name/number，以及 binary string payload 的不透明读取；仍需更全面的 PLRM 交错编码测试。
 - 本阶段测试已写入集中测试文件，但 Actions runner 未运行测试步骤；测试状态仍为未验证。
+
+
+- 145/146 binary encoded system name 已读取并保留 index 与 literal/executable 属性，Parser 可将其作为原子节点；系统名称表扫描期替换仍待实现。
