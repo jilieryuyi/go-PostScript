@@ -269,3 +269,8 @@ go vet ./...
 
 - `TestParseMissingEOFReportsEndPosition` 使用真实换行符，确保源位置断言验证第二行末尾，而非字面反斜杠字符。
 - 提交：`eea25ce63fcc3bf112987e4d05351c1fda5b5d91`；执行结果待 CI。
+## 2026-12-17 — 未闭合结构错误位置
+
+- 未闭合 Array/Procedure/Dictionary 现在定位到 EOF 起点；缺失 EOF 时定位到最后一个 Token 的 End。
+- 回归用例集中在 `parser/parser_test.go`，覆盖三种复合结构及 EOF 存在/缺失两种情况。
+- 最新提交：`2ee4b181bedeeae2a06a146b22e8d203e4db7f03`；CI 实际执行待确认。
