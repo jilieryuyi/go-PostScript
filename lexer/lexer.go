@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"unicode/utf8"
 )
 
 // Kind identifies a lexical token.
@@ -156,7 +155,6 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 }
 
 func (l *Lexer) scanName(start Position, literal bool) (Token, error) {
-	begin := l.off
 	if literal { l.advance() }
 	nameStart := l.off
 	for !l.eof() && !isDelimiterOrSpace(l.peek()) { l.advance() }
@@ -404,7 +402,7 @@ func (l *Lexer) advance() {
 		if !l.eof() && l.src[l.off] == '\n' { l.off++ }
 		l.line++; l.col=1
 	} else {
-		if b >= utf8.RuneSelf { l.col++ } else { l.col++ }
+		l.col++
 	}
 }
 func isWhite(b byte) bool { return b == 0 || b == 9 || b == 10 || b == 12 || b == 13 || b == 32 }
