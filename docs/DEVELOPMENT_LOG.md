@@ -6,3 +6,9 @@
 - 最新 Go CI Run `50044631009`（run #999）及 Runner Diagnostic Run `50044631003`（run #287）均失败。Go CI Job `154275358633`、Diagnostic Ubuntu/Windows Jobs `154275360118` / `154275359546` 均没有 steps；Go CI job 日志无法下载，两个 run 均没有 artifacts。工作流在步骤开始前终止。
 - 当前证据不支持把失败归因于 Go 代码或测试断言；也没有任何证据证明测试通过。现有工具无法在本轮直接启动远程 runner 或在本地访问 GitHub 拉取仓库执行 Go 命令。
 - 本轮未运行测试、race、fuzz、vet，也没有生成 coverprofile；不修改生产解析逻辑、不新增猜测性测试。100% 目标仍开放。后续必须先取得真实 Go 执行结果，再按覆盖报告定向补齐。
+
+## 2026-12-17 — Go CI 复跑结果
+
+- 对 Go CI Run `50045368251`（run #1000）发起失败任务重跑；重跑后该 Run 再次以 failure 结束。Job `154277894128` 仍未返回 steps 或可用日志。
+- 对应 Runner Diagnostic Run `50045368182`（run #288）的 Ubuntu/Windows Jobs `154277894276` / `154277893645` 也均无 steps。当前仍是 Actions 执行环境未进入步骤，不能据此判定 Go 测试失败或通过。
+- 本次复跑没有生成 Lexer/Parser coverprofile。继续保持不添加推测性测试；待可执行 runner 恢复后，先运行全量测试和独立覆盖率采集，再针对真实未覆盖语句修改现有模块测试文件。
