@@ -27,7 +27,7 @@
 | Dictionary delimiters | `<<`、`>>` | implemented |
 | Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
-| Binary token encoding | 已实现 132–144 的整数/定点/实数/布尔/字符串及 149 homogeneous number array；145/146 system-name table、147/148 Display PostScript extension 尚未实现 | partial |
+| Binary token encoding | 已实现 132–144 的整数/定点/实数/布尔/字符串、145/146 system-name index 引用保留及 149 homogeneous number array；system-name table 解析期替换尚未实现，147/148 Display PostScript extension 不支持 | partial |
 | Binary object sequence | token type 128–131，含头部、对象记录、嵌套数组和字符串区 | not-started |
 | Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界；仍需补齐 Binary Object Sequence 和完整混合流验证 | partial |
 
@@ -81,7 +81,7 @@
 - [ ] 对照 Adobe PostScript Language Reference 第三版逐项复核全部 lexical conventions，确认当前清单没有遗漏。
 - [ ] 为规范确认后的每个词法产生式建立独立的正例、反例和边界样例。
 - [ ] 使用真实 PS/EPS 样本补充语法回归集，并记录样本来源和许可。
-- [ ] 完成 LanguageLevel 2/3 Binary Token Encoding：132–144 与 149 已有首轮实现和集中测试；仍需实现 145/146 encoded system names，并按规范核验 147/148 扩展处理及所有边界。
+- [ ] 完成 LanguageLevel 2/3 Binary Token Encoding：132–146 与 149 已有首轮实现和集中测试；145/146 当前保留 index/literal 属性，仍需接入 Appendix F system-name table 并覆盖无效 index；147/148 按标准版不支持。
 - [ ] 实现并逐项覆盖 Binary Object Sequence（token type 128–131），包含 normal/extended header、对象类型、字节序、数组/字符串 offset、嵌套结构和 malformed sequence。
 - [ ] 完成 ASCII 与 binary 混合扫描验证：已覆盖 binary token 对前一 ASCII name 的终止及 binary string payload 中的高位字节；仍需补齐 number/comment/string 上下文和完整编码交错样本。
 
@@ -151,3 +151,11 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - Parser 将 Boolean 保留为原子对象，将 homogeneous number array 转换为 ArrayNode，并保留原始 token。
 - 尚未实现 128–131 Binary Object Sequence、145/146 encoded system names；147/148 Display PostScript 扩展暂报明确错误。
 - 已增加 Lexer/Parser 集中式正反例与截断输入测试；GitHub Actions runner 当前未实际执行步骤，因此尚无测试通过或覆盖率证据。
+
+
+### Encoded System Name 当前处理
+
+- Binary token 145/146 已读取一个字节的 system-name index，并保留 literal/executable 属性为 `lexer.EncodedSystemName`。
+- Parser 将其保留为原子节点，避免在缺少系统名称表时错误丢弃或拒绝结构。
+- 这只是语法/编码层面的引用保留；PLRM 要求扫描时替换为系统名称表中的普通名称对象。Appendix F 表和无效 index 的 `systemN` 诊断仍待接入 Runtime/Scanner context。
+- Binary token 147/148 属于 Display PostScript 扩展，不纳入标准 PostScript 第三版支持范围。
