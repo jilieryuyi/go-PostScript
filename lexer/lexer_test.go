@@ -2865,6 +2865,8 @@ func TestLexerAdvanceNBoundaries(t *testing.T) {
 		{name: "exact input length", input: "abc", count: 3, want: Position{Offset: 3, Line: 1, Column: 4}},
 		{name: "count beyond input", input: "abc", count: 8, want: Position{Offset: 3, Line: 1, Column: 4}},
 		{name: "CRLF pair", input: "a\r\nb", count: 3, want: Position{Offset: 3, Line: 2, Column: 1}},
+		{name: "stop between CR and LF", input: "a\r\nb", count: 2, want: Position{Offset: 2, Line: 2, Column: 1}},
+		{name: "stop before CRLF", input: "a\r\nb", count: 1, want: Position{Offset: 1, Line: 1, Column: 2}},
 		{name: "empty input", input: "", count: 1, want: Position{Offset: 0, Line: 1, Column: 1}},
 	}
 	for _, tt := range tests {
