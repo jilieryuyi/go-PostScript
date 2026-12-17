@@ -521,3 +521,9 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 最新 main HEAD：`13fad3f4420d19515ab3c823abaa4884584c1622`。静态 Test/Fuzz 声明统计：Lexer 173、Parser 142，无重名；测试文件仍仅 `lexer/lexer_test.go` 和 `parser/parser_test.go`。
 - 对应 Go CI Run `50070657252` 的 test job 已结束失败，`runner_id=0`、`steps=0`。Runner smoke Run `50070657119` 的 macOS、Windows、Ubuntu jobs 已同样以 `runner_id=0`、`steps=0` 结束，Ubuntu 22 job 仍排队且未分配。以上均不是测试失败报告，而是 Runner 未启动。
 - 本轮没有实际运行 `go test ./...`、race、fuzz、vet；没有 coverage profile，100%语句覆盖率尚未验收。
+
+
+## 2026-12-17 — Nested composite rollback propagation
+
+- 在已有 Array/Dictionary 游标回滚测试基础上，增加嵌套错误传播验证：Array 内嵌 Array、Array 内嵌 Dictionary、Dictionary 内嵌 Array、Dictionary 内嵌 Dictionary。子结构失败时，所有外层解析器均回滚到最外层起始 Token，且 `depth` 恢复为 0。
+- 测试集中追加到 `parser/parser_test.go`，未创建新测试文件。测试提交：`068f1d5`；格式整理：`493fc58`。尚未在 Go runner 上执行测试，覆盖率未测量。
