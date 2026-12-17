@@ -196,3 +196,9 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - Type 3 encoded system name：literal/executable 属性决定普通名称对象的执行属性。
 - Type 6 immediately evaluated name：保留独立 token 分类；其编码中的 literal/executable 位不影响最终查找结果，因此 Parser 的 `Node.Executable` 不继承该位。
 - 对应回归用例并入 `parser/parser_test.go` 的 `TestParseBinaryEncodedSystemNameUsesLiteralAttribute`。用例尚未获得有效 CI Runner 执行验证。
+
+
+### BOS Type 6 Lexer attribute 回归
+
+- Type 6 system-name index 的 literal/executable 位应被忽略：无 resolver 时 `EncodedSystemName.Literal` 固定为 false；有 resolver 时两种 attribute bit 均解析到同一名称。
+- 回归测试：`lexer/lexer_test.go` 中 `TestLexBOSImmediatelyEvaluatedSystemNameIgnoresAttribute`。
