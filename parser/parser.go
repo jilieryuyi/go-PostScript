@@ -135,7 +135,7 @@ func (p *Parser) parseObject() (Node, error) {
 		}
 		p.pos++
 		seq, ok := tok.Value.(*lexer.BinaryObjectSequence)
-		if !ok || seq == nil || seq.TopLevelCount < 0 || seq.TopLevelCount > len(seq.Objects) {
+		if !ok || seq == nil || seq.TopLevelCount < 1 || seq.TopLevelCount > len(seq.Objects) {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid binary object sequence payload"}
 		}
 		node := Node{Kind: ArrayNode, Token: tok, Executable: true}
