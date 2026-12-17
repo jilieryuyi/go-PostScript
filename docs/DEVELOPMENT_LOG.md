@@ -67,3 +67,10 @@
 - 本地容器已确认 Go 1.23.2 可用，但无法解析 github.com，无法通过 git clone 获取仓库，因此本地 go test 未执行。
 - GitHub Actions 已触发；首个 CI run 在 job 启动前失败（无 steps / 无可读取日志），后续测试提交对应的 runs 已排队。当前不能将测试标记为通过。
 - 下一步先取得 CI 可执行结果，修复测试/格式问题，再继续按 Adobe PostScript Language Reference 第三版逐项核验词法和语法产生式。
+
+
+### 后续检查补充
+- 复核现有 Parser 测试时发现顶层对象数量断言与输入中的五个对象不一致，已修正索引和数量断言。
+- 补充了未知字符串转义、ASCII85 空白/零组、辅助十六进制解码错误路径，以及 Lexer/Parser Fuzz 种子。
+- GitHub Actions 对多个 push 均创建了 run，但 job 以 failure 结束且没有分配 runner（runner_id=0、steps 为空、日志不可获取）；目前无法据此判断代码测试结果。需要恢复仓库可用的 Actions runner 后再验证。
+- 当前不宣称 Lexer/Parser 测试通过，也不宣称语法覆盖率 100%；规范逐项复核仍是未完成工作。
