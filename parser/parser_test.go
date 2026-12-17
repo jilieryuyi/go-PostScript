@@ -1211,3 +1211,15 @@ func TestBinaryObjectNodeAcceptsNilReferencePath(t *testing.T) {
 		t.Fatalf("materialized node = %#v", node)
 	}
 }
+
+func TestParseNilParserReturnsSyntaxError(t *testing.T) {
+	var p *Parser
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("program = %#v, want nil", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "nil parser" {
+		t.Fatalf("error = %#v, want nil parser SyntaxError", err)
+	}
+}
