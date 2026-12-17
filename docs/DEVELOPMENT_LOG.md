@@ -595,3 +595,9 @@
 - nil recursion-path map 自动初始化，避免内部测试/调用者误传 nil 时在递归标记处 panic。
 - 新增对应回归测试，集中追加至 `parser/parser_test.go`，未创建额外测试文件。
 - 本次仅完成 GitHub 源码提交；CI runner 未启动测试步骤，尚无实际 go test / cover 结果。
+
+## 2026-12-17 — Parser nil receiver 防护
+
+- 为 `Parser.Parse` 增加 nil receiver 检查，并在 `parser/parser_test.go` 增加结构化错误回归测试。
+- 保持 Parser 测试集中管理；该防御分支不冒充语言语法覆盖率。
+- 尚未取得有效 CI 测试日志或覆盖率报告。
