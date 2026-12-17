@@ -1708,12 +1708,19 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 				case 4:
 					object.Value = value%2 == 0
 				case 9:
-					object.Value = lexer.BinaryArrayReference{Offset: 1, Length: 1}
+					references := []lexer.BinaryArrayReference{
+						{Offset: 0, Length: 1}, // self-reference
+						{Offset: 1, Length: 1}, // valid child
+						{Offset: 2, Length: 0}, // empty reference at end
+						{Offset: 2, Length: 1}, // out-of-range child
+					}
+					object.Value = references[int(value)%len(references)]
 				default:
 					object.Value = int64(value)
 				}
+				topLevelCounts := []int{-1, 0, 1, 2, 3}
 				token.Value = &lexer.BinaryObjectSequence{
-					TopLevelCount: 1,
+					TopLevelCount: topLevelCounts[int(value)%len(topLevelCounts)],
 					Objects: []lexer.BinaryObject{
 						object,
 						{Type: 1, Value: int64(value)},
