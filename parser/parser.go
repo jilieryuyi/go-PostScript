@@ -100,13 +100,23 @@ func (p *Parser) parseObject() (Node, error) {
 		return p.parseComposite(ProcedureNode, lexer.ProcedureEnd)
 	case lexer.DictionaryStart:
 		return p.parseDictionary()
+	case lexer.HomogeneousNumberArray:
+		p.pos++
+		values, _ := tok.Value.([]any)
+		node := Node{Kind: ArrayNode, Token: tok, Children: make([]Node, 0, len(values))}
+		for _, value := range values {
+			kind := lexer.Integer
+			if _, ok := value.(float64); ok { kind = lexer.Real }
+			node.Children = append(node.Children, Node{Kind: AtomNode, Token: lexer.Token{Kind: kind, Text: fmt.Sprint(value), Value: value, Start: tok.Start, End: tok.End}})
+		}
+		return node, nil
 	case lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "unexpected closing delimiter " + tok.Kind.String()}
 	case lexer.EOF:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "unexpected EOF"}
 	case lexer.Illegal:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "illegal token"}
-	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String:
+	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean:
 		p.pos++
 		return Node{Kind: AtomNode, Token: tok}, nil
 	default:
