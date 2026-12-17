@@ -18,7 +18,7 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
 | lexer | `lexer/lexer_test.go` | 152 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
-| parser | `parser/parser_test.go` | 103 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
+| parser | `parser/parser_test.go` | 104 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
 
@@ -208,3 +208,12 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Commits: `7961f0d21cc56e7a7b4fdfc5861f9c2f13f83e2b` (tests), `8dc80e1586f2db08361f99dd4d2b1eea29e0e9a7` (inventory).
 - The latest Go CI Run `50035335448` and Runner Diagnostic Run `50035337254` failed before job steps were created. Their Jobs API records expose `steps=null` and `logs_url=null`; no Go command or coverage artifact is evidenced. The new regression tests are therefore not yet runtime-verified.
 - A further static comparison against PLRM §3.14.2 confirms the BOS header's four number-representation variants and the executable-array nature of the sequence; no additional parser behavior change was justified by this review. Lexer/Parser statement coverage remains unmeasured.
+
+## 2026-12-17 — Parser token snapshot isolation
+
+- `Parser` previously copied only the outer `[]lexer.Token`. Mutable payloads such as `*lexer.BinaryObjectSequence` (including its `Objects` slice) and homogeneous-number `[]any` remained aliased to caller-owned memory, contradicting the parser's immutable-snapshot assumption.
+- `NewWithMaxDepth` now clones known mutable token payloads recursively. Binary object record values, homogeneous arrays, and byte slices are detached; immutable scalar values remain shared safely.
+- Added `TestNewDetachesMutableTokenPayloads` to the existing parser test file. It mutates the original token slice, BOS records, and homogeneous array after construction and verifies parsing uses the captured values.
+- Parser Test/Fuzz inventory: 104 functions. This is not a coverage percentage.
+- Commits: `a6aef4028cfa6c726cf16d7e92f0e8b0103cf587` (implementation), `b7ac267b70148f4d439bbcc558bc93878c51f404` (regression test).
+- Runtime validation remains blocked by GitHub Actions jobs failing before step creation; the regression test is not yet reported as passing.
