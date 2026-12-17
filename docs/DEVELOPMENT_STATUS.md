@@ -146,3 +146,8 @@ go vet ./...
 - Lexer 集中测试新增 Binary Token primitive 的短 header / 短 payload 表驱动用例，覆盖整数、IEEE/native real、定点数、短/长字符串和 homogeneous array header。
 - 继续遵守每个模块集中维护测试文件的约束。
 - 覆盖率尚未测量；本轮测试尚未取得实际 Go 执行结果，不能视为通过。
+
+## 2026-12-17 — Parser Binary Array Reference 边界修复
+
+- Parser 现在拒绝 BinaryArrayReference 的负 Offset 和负 Length，避免负 Length 被静默解释为空数组。
+- 已增加集中式 Parser 回归测试；尚未取得 CI 实际执行日志，不能将其标记为测试通过。
