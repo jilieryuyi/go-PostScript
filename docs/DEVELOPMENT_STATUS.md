@@ -404,3 +404,13 @@
 - Attempted an independent local checkout to run tests, but this execution environment cannot resolve `github.com`; no local test execution or coverage profile is available from this session.
 - No speculative parser/lexer test cases or production changes were committed without executable feedback. Tests remain consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`; statement coverage remains **unmeasured**, and the 100% target remains unverified.
 - Next step: restore GitHub-hosted runner allocation and/or provide an environment with repository checkout and Go toolchain access. Then run the full suite, generate per-package coverprofiles, and fill only the function-level gaps shown by `go tool cover -func`.
+
+
+## 2026-12-17 — Go CI and hosted-runner recheck (#1254 / #542)
+
+- Audited the latest main-triggered Go CI run `50083081474` (#1254): test job `154408789118` concluded failure but exposes `steps: null`; a direct step query returns an empty list. No workflow artifacts are available, so no formatting, `go test`, coverage, race, fuzz, or vet command is evidenced.
+- Runner Diagnostic run `50083081553` (#542) repeats the cross-platform startup pattern: Ubuntu 22.04, Ubuntu 24.04, and Windows jobs completed failure without steps; macOS remains queued. This points to a hosted-runner startup/allocation problem rather than a demonstrated Go source/test failure, but the API does not reveal the account-level cause.
+- Reviewed `.github/workflows/ci.yml` and `.github/workflows/parser-lexer-coverage.yml`: both already define checkout, Go setup, package coverage collection, and the explicit 100.0% coverage gate. No workflow syntax or missing coverage command was identified in this review.
+- Independently attempted `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main` from the available execution container; DNS resolution for `github.com` failed. Consequently there was no local Go test run either.
+- No parser/lexer source or test changes were made without executable test feedback. Tests remain consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`. Lexer and Parser statement coverage remain **unmeasured**; 100% remains an unmet, unverified acceptance target.
+- Required unblock: restore GitHub Actions hosted-runner availability/account policy and provide an execution environment with GitHub access. Once a job exposes real steps, use its function-level cover reports to drive focused additions in the existing module test files.
