@@ -826,3 +826,47 @@ func TestLexBinaryPayloadCRLFCrossesTokenBoundary(t *testing.T) {
 		t.Fatalf("following token position = %+v, want line 2 column 1", tokens[1].Start)
 	}
 }
+
+func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
+	tests := []struct {
+		name string
+		object []byte
+		data []byte
+		want any
+		kind Kind
+	}{
+		{"null", bosObject(0, 0, 0, false), nil, nil, Null},
+		{"real-ieee", bosObject(2, 0, 0x3fc00000, false), nil, float64(1.5), Real},
+		{"real-fixed", bosObject(2, 2, 6, false), nil, float64(1.5), Real},
+		{"immediately-evaluated-name", bosObject(6, 3, 8, false), []byte("foo"), "foo", ImmediatelyEvaluatedName},
+		{"empty-string", bosObject(5, 0, 0xffffffff, false), nil, "", String},
+		{"empty-array", bosObject(9, 0, 0xffffffff, false), nil, BinaryArrayReference{}, ArrayStart},
+		{"mark", bosObject(10, 0, 0, false), nil, nil, Mark},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			payload := append([]byte(nil), tt.object...)
+			payload = append(payload, tt.data...)
+			tokens, err := New(bosNormal(128, 1, payload, false)).All()
+			if err != nil { t.Fatal(err) }
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			obj := seq.Objects[0]
+			if obj.Value != tt.want || obj.Type == 0 && tt.kind != Null {
+				t.Fatalf("object = %#v, want value %#v", obj, tt.want)
+			}
+			if tt.kind == ArrayStart {
+				if ref, ok := obj.Value.(BinaryArrayReference); !ok || ref.Length != 0 { t.Fatalf("empty array ref = %#v", obj.Value) }
+			}
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceRejectsExtendedHeaderErrors(t *testing.T) {
+	for _, source := range [][]byte{
+		{128, 0, 0, 1, 0, 0},
+		{129, 0, 1, 0, 7, 0, 0, 0},
+		{128, 0, 1, 0, 0, 0, 0, 8},
+	} {
+		if _, err := New(source).All(); err == nil { t.Errorf("expected extended header error for %v", source) }
+	}
+}
