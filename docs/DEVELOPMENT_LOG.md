@@ -229,3 +229,5 @@
 - 补充 Parser 对 BOS 数组引用的嵌套深度处理：计入当前外层 ASCII 复合对象和 BOS 顶层数组；循环引用先识别并保留为引用叶节点，不因递归展开深度误报。
 - 新增测试覆盖 BOS 内嵌数组的 maxDepth 边界、BOS 嵌套在 ASCII 数组中的深度计数、数组自引用，以及 executable/literal/immediately-evaluated name 三种属性。
 - 新增 BOS 对象区/字符串区交叠、top-level count 越界和 fixed-point scale 越界等 malformed sequence 用例。
+
+- 为 Lexer fuzz corpus 增加有效 normal/extended BOS 与截断 header 样本；Parser 新增 `FuzzParserNeverPanics`，覆盖 ASCII 程序、BOS 标量对象和递归数组引用种子。
