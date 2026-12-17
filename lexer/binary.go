@@ -240,16 +240,23 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	if topCount < 0 || topCount > len(payload)/8 {
 		return nil, fmt.Errorf("top-level object count exceeds sequence bounds")
 	}
+
+	// The object-record area is contiguous and ends at the earliest string or
+	// name payload offset. When there are no strings, it extends to token end.
+	// Parse every record in that area, including subsidiary records, rather
+	// than trusting only the ranges reached from the top-level array.
 	objects := make([]BinaryObject, 0, len(payload)/8)
-	maxObjects := topCount
 	minStringOffset := len(payload)
-	for i := 0; i < maxObjects; i++ {
+	arrayRefs := make([]BinaryArrayReference, 0)
+	for i := 0; i*8 < minStringOffset; i++ {
 		recordStart := i * 8
-		if recordStart < 0 || recordStart+8 > len(payload) {
-			return nil, fmt.Errorf("object record %d is outside sequence bounds", i)
+		if recordStart+8 > minStringOffset {
+			return nil, fmt.Errorf("object-record region ends in a partial record")
 		}
 		record := payload[recordStart:recordStart+8]
-		if record[1] != 0 { return nil, fmt.Errorf("object %d has non-zero reserved byte", i) }
+		if record[1] != 0 {
+			return nil, fmt.Errorf("object %d has non-zero reserved byte", i)
+		}
 		code := record[0] & 0x7f
 		obj := BinaryObject{Type: code, Executable: record[0]&0x80 != 0, Length: u16(record[2:4])}
 		rawValue := u32(record[4:8])
@@ -261,11 +268,10 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		case 1: // integer
 			if obj.Length != 0 { return nil, fmt.Errorf("object %d has non-zero unused integer length", i) }
 			obj.Value = int64(signedValue)
-		case 2: // real
+		case 2: // real; any non-zero 16-bit length is the fixed-point scale.
 			if obj.Length == 0 {
 				obj.Value = float64(math.Float32frombits(rawValue))
 			} else {
-				if obj.Length > 31 { return nil, fmt.Errorf("object %d has invalid fixed-point scale %d", i, obj.Length) }
 				obj.Value = math.Ldexp(float64(signedValue), -int(obj.Length))
 			}
 		case 3, 6: // name / immediately evaluated name
@@ -292,16 +298,21 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				}
 				if int(rawValue) < minStringOffset { minStringOffset = int(rawValue) }
 				obj.Value = string(payload[int(rawValue):int(rawValue)+int(obj.Length)])
-			} else { obj.Value = "" }
+			} else {
+				obj.Value = ""
+			}
 		case 9: // array reference
 			if obj.Length != 0 {
 				if rawValue%8 != 0 { return nil, fmt.Errorf("object %d array offset is not 8-byte aligned", i) }
 				start := uint64(rawValue / 8)
 				end := start + uint64(obj.Length)
 				if end > uint64(len(payload)/8) { return nil, fmt.Errorf("object %d array range is outside sequence bounds", i) }
-				if int(end) > maxObjects { maxObjects = int(end) }
-				obj.Value = BinaryArrayReference{Offset: int(start), Length: int(obj.Length)}
-			} else { obj.Value = BinaryArrayReference{} }
+				ref := BinaryArrayReference{Offset: int(start), Length: int(obj.Length)}
+				arrayRefs = append(arrayRefs, ref)
+				obj.Value = ref
+			} else {
+				obj.Value = BinaryArrayReference{}
+			}
 		case 10: // mark
 			if obj.Length != 0 || rawValue != 0 { return nil, fmt.Errorf("object %d has non-zero unused mark fields", i) }
 			obj.Value = nil
@@ -310,14 +321,17 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		}
 		objects = append(objects, obj)
 	}
-	if maxObjects*8 > minStringOffset {
-		return nil, fmt.Errorf("array records overlap the string/name data region")
+
+	if minStringOffset%8 != 0 {
+		return nil, fmt.Errorf("object-record region boundary is not 8-byte aligned")
 	}
-	for i, obj := range objects {
-		if ref, ok := obj.Value.(BinaryArrayReference); ok && ref.Length > 0 {
-			if (ref.Offset+ref.Length)*8 > minStringOffset {
-				return nil, fmt.Errorf("object %d array extends into string/name data region", i)
-			}
+	recordCount := minStringOffset / 8
+	if topCount > recordCount {
+		return nil, fmt.Errorf("top-level object count exceeds object-record region")
+	}
+	for i, ref := range arrayRefs {
+		if ref.Offset+ref.Length > recordCount {
+			return nil, fmt.Errorf("array reference %d extends beyond the object-record region", i)
 		}
 	}
 	return &BinaryObjectSequence{TokenType: typ, TopLevelCount: topCount, Executable: true, TotalSize: totalSize, Objects: objects}, nil
