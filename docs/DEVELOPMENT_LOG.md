@@ -706,3 +706,12 @@
 - 复核四种 BOS token type 的空 extended-header 用例时发现，原 Lexer 测试只为 little-endian 分支写入 8 字节总长度；big-endian fixture 错将长度编码为 `0x08000000`。
 - 修正 `TestLexBinaryObjectSequenceAcceptsEmptyExtendedHeader`，按 token type 对 32-bit 总长度字段分别使用 big-endian / little-endian 编码。
 - Parser 新增的对应测试已使用正确的双字节序构造方式。该修复属于测试 fixture 纠错，不代表此前 CI 失败原因已确定。
+
+
+## 2026-12-17 — BOS 重叠数组引用范围
+
+- 在 Lexer 与 Parser 集中测试中增加两个非完全相同的数组引用区间：第一个引用对象记录 `[1,3)`，第二个引用 `[2,4)`，两者共享一个对象记录。
+- 验证 Lexer 保留两个独立 offset/length 引用；Parser 对两条引用分别展开，并保留共享目标记录的值。
+- 该用例覆盖“数组引用区域允许重叠但不越界”的合法组合，与既有完全共享引用、互递归引用用例形成补充。
+- 测试仍集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`，未新增测试文件。
+- 需要有效 CI Runner 执行后才能确认测试通过；不以测试代码存在作为通过证据。
