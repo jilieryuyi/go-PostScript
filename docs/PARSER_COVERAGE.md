@@ -17,8 +17,8 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
-| lexer | `lexer/lexer_test.go` | 142 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
-| parser | `parser/parser_test.go` | 96 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
+| lexer | `lexer/lexer_test.go` | 144 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
+| parser | `parser/parser_test.go` | 98 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
 
@@ -40,7 +40,7 @@ The CI workflow currently runs:
 
 Coverage profiles are uploaded as the `parser-coverage-reports` artifact when the runner reaches those steps.
 
-The most recent push run inspected for commit `6ee562182d657fbebba830db7a34deb1edf66ebd` concluded with failure. The GitHub Actions job records exposed no step list, and the job-log endpoint returned no stored log. Therefore this audit cannot attribute the failure to Go code or report a measured statement-coverage percentage. Do not treat an unavailable report as zero coverage or as a passing test run.
+The latest inspected push runs for main commit `4e2036236a68593af96f20502c562f1594e905f8` are Go CI Run `50019711903` (Job `154189758959`) and Runner Diagnostic Run `50019712096` (Jobs `154189758784` and `154189759109`). All concluded with failure; the Jobs API returned `steps=null` for each, so there is no evidence that a runner began checkout or executed any Go command. The failure therefore cannot be attributed to Go code, and no measured statement-coverage percentage is available. Do not treat an unavailable report as zero coverage or as a passing test run.
 
 ## Rules for the 100% parser-implementation coverage target
 
@@ -73,3 +73,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Tests remain centralized in `lexer/lexer_test.go`; no test files were added.
 - Commits: `d4751f1`, `48dbfa8`, `738919b`.
 - Latest observed Go CI run for this batch (Run 842, commit `d4751f1`) failed before any job step: runner_id=0 and steps=[]. This is not evidence of a Go test failure or success. The new test has not yet been executed by CI; coverage remains unmeasured.
+
+
+## 2026-12-17 — Test inventory refresh
+
+- Re-counted the current `main` test files directly: `lexer/lexer_test.go` contains 144 `Test`/`Fuzz` functions and `parser/parser_test.go` contains 98. The inventory table above now reflects the files rather than the prior stale counts.
+- Test files remain grouped by package. No test files were split or added in this inventory refresh.
+- Latest inspected push workflows remain blocked before execution: Go CI Run `50019711903` and Runner Diagnostic Run `50019712096` expose `steps=null` on their jobs. No test, race, fuzz, vet, or coverage command was confirmed as executed.
+- Lexer and Parser statement coverage remains unmeasured; the 100% target is not yet verified.
