@@ -1720,6 +1720,26 @@ func TestLexCommentTerminatesAtFormFeed(t *testing.T) {
 	}
 }
 
+func TestLexBinaryTokenTerminatesPrecedingASCIIName(t *testing.T) {
+	source := []byte{'n', 'a', 'm', 'e', 132, 0, 0, 0, 42}
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("scan name followed by binary integer: %v", err)
+	}
+	if len(tokens) != 3 || tokens[0].Kind != Name || tokens[0].Value != "name" {
+		t.Fatalf("name token = %#v, want name followed by binary integer and EOF", tokens)
+	}
+	if tokens[1].Kind != Integer || tokens[1].Value != int64(42) {
+		t.Fatalf("binary token = %#v, want integer 42", tokens[1])
+	}
+	if tokens[1].Start.Offset != 4 || tokens[1].Start.Line != 1 || tokens[1].Start.Column != 5 {
+		t.Fatalf("binary token start = %+v, want offset 4 at 1:5", tokens[1].Start)
+	}
+	if tokens[2].Kind != EOF {
+		t.Fatalf("last token = %s, want EOF", tokens[2].Kind)
+	}
+}
+
 func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 	// Every byte outside the binary-token introducer range remains valid
 	// name data. Exercise the complete 0xa0..0xff range, not just samples.
