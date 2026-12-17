@@ -893,7 +893,7 @@ func TestBinaryObjectNodeErrorsPreserveSourcePosition(t *testing.T) {
 }
 
 func TestParseMissingEOFReportsEndPosition(t *testing.T) {
-	tokens, err := lexer.New([]byte("42\\n/name")).All()
+	tokens, err := lexer.New([]byte("42\n/name")).All()
 	if err != nil {
 		t.Fatal(err)
 	}
