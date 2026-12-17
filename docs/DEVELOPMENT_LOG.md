@@ -1,3 +1,11 @@
+## 2026-12-18 — Latest main CI runner allocation recheck (fd4b2e2)
+
+- `main` HEAD at audit: `fd4b2e249dbd4e00c321d49209bbf1890ff715bd`. Go CI Run `50099603285` failed in Job `154468369673`; the Jobs API returned `steps=null`. No test or coverage command execution is evidenced.
+- Runner Diagnostic Run `50099603639`: Ubuntu 22.04, Windows, and Ubuntu jobs completed failure with `steps=null`; macOS remained queued at the time of inspection.
+- The current GitHub integration cannot provide job-step/log evidence for this run. No local checkout or Go execution was available in this session, so no `go test`, race, fuzz, vet, or coverage profile was produced.
+- No speculative parser/lexer changes or scattered test files were added. Tests remain grouped in `lexer/lexer_test.go` and `parser/parser_test.go`. Lexer/Parser statement coverage remains **unmeasured**; the 100% target is not accepted.
+- Next action is operational: restore Actions runner allocation or provide an executable Go environment. Then run `go test ./...`, generate separate package coverprofiles, and add only tests justified by actual uncovered statements.
+
 ## 2026-12-18 — Go CI attempt 2 与 Runner Diagnostic 复核
 
 - 在 `main` 上对 Go CI Run `50099226514` 的失败 Job 发起重试；attempt 2 Job `154466539437` 仍失败。Jobs API 没有 runner/steps，日志返回 `BlobNotFound`，没有 coverage artifacts。
