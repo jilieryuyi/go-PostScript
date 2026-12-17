@@ -196,7 +196,7 @@ func TestLexHexStrings(t *testing.T) {
 }
 
 func TestLexASCII85ZeroTupleAndWhitespace(t *testing.T) {
-	for _, source := range []string{"<~z~>", "<~ \nz\t~>"} {
+	for _, source := range []string{"<~z~>", "<~ \\nz\\t~>", "<~\\x00\\t87cUR\\fD_*#TDfTZ)+T ~>"} {
 		tokens, err := New([]byte(source)).All()
 		if err != nil {
 			t.Fatalf("%q: %v", source, err)
