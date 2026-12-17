@@ -321,12 +321,15 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				if int(rawValue) < minStringOffset { minStringOffset = int(rawValue) }
 				obj.Value = string(payload[int(rawValue):int(rawValue)+int(obj.Length)])
 			} else {
-				if rawValue > uint32(len(payload)) {
-					return nil, fmt.Errorf("object %d empty string offset is outside sequence bounds", i)
-				}
+				// The value field is explicitly disregarded for an empty string.
 				obj.Value = ""
 			}
 		case 9: // array reference
+			if obj.Length == 0 {
+				// The value field is explicitly disregarded for an empty array.
+				obj.Value = BinaryArrayReference{}
+				break
+			}
 			if rawValue%8 != 0 {
 				return nil, fmt.Errorf("object %d array offset is not 8-byte aligned", i)
 			}
