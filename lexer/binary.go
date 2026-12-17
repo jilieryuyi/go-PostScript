@@ -65,6 +65,9 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 		if size == 4 { if little { n = int64(int32(le32(p))) } else { n = int64(int32(be32(p))) } } else {
 			if little { n = int64(int16(le16(p))) } else { n = int64(int16(be16(p))) }
 		}
+		if scale == 0 {
+			return l.token(Integer, start, n), nil
+		}
 		return l.token(Real, start, math.Ldexp(float64(n), -scale)), nil
 	case 138, 139, 140:
 		p, err := read(4); if err != nil { return fail(err.Error()) }
