@@ -616,3 +616,72 @@ func TestParseHomogeneousArrayPreservesIntegerAndRealElementKinds(t *testing.T) 
 		})
 	}
 }
+
+
+func TestParseBinaryObjectSequenceRejectsMalformedMetadata(t *testing.T) {
+	tests := []struct {
+		name  string
+		value any
+	}{
+		{name: "nil payload"},
+		{name: "wrong payload type", value: "not a sequence"},
+		{name: "negative top-level count", value: &lexer.BinaryObjectSequence{TopLevelCount: -1}},
+		{name: "top-level count exceeds records", value: &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: []lexer.BinaryObject{{Type: 1}}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: tt.value}, {Kind: lexer.EOF}}
+			if _, err := New(tokens).Parse(); err == nil {
+				t.Fatal("expected malformed binary object sequence error")
+			}
+		})
+	}
+}
+
+func TestParseBinaryObjectSequenceRejectsInvalidObjectRecords(t *testing.T) {
+	tests := []struct {
+		name string
+		obj  lexer.BinaryObject
+	}{
+		{name: "unsupported object type", obj: lexer.BinaryObject{Type: 7}},
+		{name: "invalid array reference payload", obj: lexer.BinaryObject{Type: 9, Value: "not a reference"}},
+		{name: "negative array reference", obj: lexer.BinaryObject{Type: 9, Value: lexer.BinaryArrayReference{Offset: -1, Length: 1}}},
+		{name: "array reference beyond records", obj: lexer.BinaryObject{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.obj}}
+			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+			if _, err := New(tokens).Parse(); err == nil {
+				t.Fatal("expected invalid binary object record error")
+			}
+		})
+	}
+}
+
+func TestParseBinaryObjectSequenceRejectsExcessiveReferencedArrayDepth(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: int64(42)},
+		},
+	}
+	tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err == nil {
+		t.Fatal("expected referenced binary array nesting to exceed max depth")
+	}
+}
+
+func TestParseObjectRejectsBinarySequenceAtCompositeDepthLimit(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{}},
+		{Kind: lexer.EOF},
+	}
+	p := NewWithMaxDepth(tokens, 1)
+	p.depth = 1
+	if _, err := p.parseObject(); err == nil {
+		t.Fatal("expected binary object sequence at depth limit to fail")
+	}
+}

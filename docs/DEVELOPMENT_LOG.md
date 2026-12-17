@@ -324,3 +324,11 @@
 - 最新 Actions job 仍无 steps/logs，不能据此认定测试通过。
 
 - 在边界矩阵后补充 malformed input 测试：Binary Token 137 的保留 representation 必须报错；Homogeneous Number Array 的 8 种有效表示类别，在单元素和最大 16-bit 元素数下均拒绝截断数据。
+
+
+## 2026-12-17 — Parser Binary Object Sequence 错误分支覆盖
+
+- 集中补充 Parser 对 BOS 元数据与对象记录的防御性错误路径：nil/错误 payload、负数或超范围 top-level count、未支持对象类型、错误数组引用值、负偏移、越界引用。
+- 增加 BOS 引用数组递归超过 maxDepth 的测试，并直接覆盖 Parser 已处于 maxDepth 时拒绝 BOS token 的分支。
+- 所有新增用例均合并到既有 `parser/parser_test.go`，保持 Lexer/Parser 各自单一主要测试文件的组织方式。
+- 验证限制：最新 Actions job 仍在 runner 分配前结束（runner_id=0，steps=[]），因此没有真实 Go 编译/测试/coverage 结果；本次仅记录测试代码变更，不将其视为通过。
