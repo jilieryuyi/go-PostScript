@@ -3898,3 +3898,68 @@ func TestLexBinaryObjectSequenceRejectsPartialObjectRecordRegion(t *testing.T) {
 		t.Fatalf("error = %v, want partial object-record region error", err)
 	}
 }
+
+
+func TestLexBinaryObjectSequenceRealAcrossAllByteOrderVariants(t *testing.T) {
+	const want = float32(1.5)
+	bits := math.Float32bits(want)
+	for _, tt := range []struct {
+		name   string
+		typ    byte
+		little bool
+		native bool
+	}{
+		{name: "big-endian", typ: 128},
+		{name: "little-endian", typ: 129, little: true},
+		{name: "big-header-native-real", typ: 130, native: true},
+		{name: "little-header-native-real", typ: 131, little: true, native: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			record := bosObject(2, 0, bits, tt.little)
+			if tt.native {
+				binary.NativeEndian.PutUint32(record[4:8], bits)
+			}
+			record[1] = 0x5a // The first record's tag is retained by the sequence.
+			source := bosNormal(tt.typ, 1, record, tt.little)
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("decode BOS real: %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence {
+				t.Fatalf("tokens = %#v, want BOS token and EOF", tokens)
+			}
+			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			if !ok {
+				t.Fatalf("BOS value type = %T", tokens[0].Value)
+			}
+			if seq.TokenType != tt.typ || seq.Tag != 0x5a || len(seq.Objects) != 1 {
+				t.Fatalf("sequence metadata = type %d tag %#x objects %d", seq.TokenType, seq.Tag, len(seq.Objects))
+			}
+			got, ok := seq.Objects[0].Value.(float64)
+			if !ok || got != float64(want) {
+				t.Fatalf("decoded real = %#v (%T), want %v", seq.Objects[0].Value, seq.Objects[0].Value, want)
+			}
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceImmediatelyEvaluatedNameObject(t *testing.T) {
+	record := bosObject(0x80|6, 3, 8, false)
+	record[1] = 0x7f
+	payload := append(record, []byte("abc")...)
+	tokens, err := New(bosNormal(128, 1, payload, false)).All()
+	if err != nil {
+		t.Fatalf("decode immediately evaluated name object: %v", err)
+	}
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if len(seq.Objects) != 1 {
+		t.Fatalf("object count = %d, want 1", len(seq.Objects))
+	}
+	obj := seq.Objects[0]
+	if obj.Type != 6 || !obj.Executable || obj.Length != 3 || obj.Value != "abc" {
+		t.Fatalf("decoded immediately evaluated name = %#v", obj)
+	}
+	if seq.Tag != 0x7f {
+		t.Fatalf("sequence tag = %#x, want 0x7f", seq.Tag)
+	}
+}
