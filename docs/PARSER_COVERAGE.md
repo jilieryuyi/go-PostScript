@@ -227,3 +227,10 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Validation remains blocked: Go CI Run `50035933512` and Runner Diagnostic Run `50035933421` both failed before job steps were created. Their Jobs API records expose `steps=null` and `logs_url=null`; no Go test, race, fuzz, vet, or coverage command is evidenced. Lexer/Parser statement coverage remains unmeasured, and 100% is not claimed.
 
 - Follow-up validation for the byte-slice regression: Go CI Run `50036196846` and Runner Diagnostic Run `50036196883` also failed before job steps were created. The Go job and both diagnostic jobs report `steps=null` and `logs_url=null`; this retry still provides no evidence that any Go command executed.
+
+## 2026-12-17 — Homogeneous payload nilness boundary
+
+- Static review found the same nil-versus-empty normalization issue in `cloneTokenValue` for `[]any`: `make([]any, 0)` converted a nil homogeneous payload into a non-nil empty slice. The clone now preserves nilness while continuing to detach non-nil arrays.
+- Extended the existing `TestCloneTokenValueByteSlicesDetachesBytesAndPreservesNilness` regression test to assert both nil and non-nil empty `[]any` behavior. The test remains in `parser/parser_test.go`; no additional test file or test function was added.
+- Commits: `3390f5cc30477b9b687d6f3fd9e7a42dfa7c101c` (implementation), `5a3352fae91ffab6f7f6f5e10f9345e9621565ac` (test).
+- Runtime validation is still unavailable because the latest workflow attempts fail before runner steps are created. Coverage remains unmeasured; this change is not represented as a passing test or a measured coverage gain.
