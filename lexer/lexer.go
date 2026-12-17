@@ -30,6 +30,9 @@ const (
 	Boolean
 	HomogeneousNumberArray
 	EncodedName
+	BinaryObjectSequence
+	Null
+	Mark
 )
 
 func (k Kind) String() string {
@@ -50,6 +53,9 @@ func (k Kind) String() string {
 	case Boolean: return "Boolean"
 	case HomogeneousNumberArray: return "HomogeneousNumberArray"
 	case EncodedName: return "EncodedName"
+	case BinaryObjectSequence: return "BinaryObjectSequence"
+	case Null: return "Null"
+	case Mark: return "Mark"
 	default: return "Illegal"
 	}
 }
