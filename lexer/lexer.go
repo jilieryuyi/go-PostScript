@@ -27,6 +27,8 @@ const (
 	DictionaryStart
 	DictionaryEnd
 	ImmediatelyEvaluatedName
+	Boolean
+	HomogeneousNumberArray
 )
 
 func (k Kind) String() string {
@@ -44,6 +46,8 @@ func (k Kind) String() string {
 	case DictionaryStart: return "<<"
 	case DictionaryEnd: return ">>"
 	case ImmediatelyEvaluatedName: return "ImmediatelyEvaluatedName"
+	case Boolean: return "Boolean"
+	case HomogeneousNumberArray: return "HomogeneousNumberArray"
 	default: return "Illegal"
 	}
 }
@@ -97,6 +101,9 @@ func (l *Lexer) Next() (Token, error) {
 	if l.eof() { return Token{Kind: EOF, Start: start, End: start}, nil }
 
 	b := l.peek()
+	if b >= 128 && b <= 159 {
+		return l.scanBinary(start)
+	}
 	switch b {
 	case '[':
 		l.advance(); return l.token(ArrayStart, start, nil), nil
@@ -472,7 +479,7 @@ func (l *Lexer) advance() {
 }
 func isWhite(b byte) bool { return b == 0 || b == 9 || b == 10 || b == 12 || b == 13 || b == 32 }
 func isDelimiterOrSpace(b byte) bool {
-	if isWhite(b) { return true }
+	if isWhite(b) || b >= 128 && b <= 159 { return true }
 	switch b { case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%': return true }
 	return false
 }
