@@ -502,3 +502,11 @@ go vet ./...
 - 构造顶层对象引用一个长度为零、起始位置恰好位于对象表末尾的数组，验证边界合法性。
 - 验证该空引用数组仍然是嵌套复合对象：maxDepth=1 拒绝，maxDepth=2 接受；并检查 AST 子节点类型、空子项和引用元数据。
 - 继续集中维护 Parser 测试文件；未修改生产代码。测试执行状态仍需有效 CI 日志确认。
+
+
+## 2026-12-17 — Parser 输入快照契约
+
+- 在既有 `parser/parser_test.go` 增加 `TestNewSnapshotsTokenSliceBeforeParsing`。
+- 验证 `New` 创建 Parser 后，调用方修改原 token slice 的元素，不会改变后续解析出的 token 种类和值。
+- 该测试锁定 Parser 构造函数文档承诺的 slice-copy 行为，防止调用方复用 Lexer token 缓冲区时引入隐蔽的解析结果变化。
+- 仅增加测试与进度记录，未修改生产逻辑；需以可读取的 CI 日志或本地测试输出确认执行结果。
