@@ -804,3 +804,11 @@ go vet ./...
 - 新增集中式回归测试 TestCompositeParserEntryGuards（7 个异常入口场景）。
 - 相关提交：ad2cb8f、58ed009、fcf8d6a、1a71972。
 - 尚未取得本轮 gofmt/go test 实际执行结果；CI job steps 不可读取，100% Parser/Lexer 语句覆盖率仍未验证。
+
+
+## 2026-12-17 — 复合结构分隔符契约
+
+- parseComposite 现同时校验 NodeKind、起始 Token 和结束 Token 契约：数组对应 []，过程对应 {}。
+- TestCompositeParserEntryGuards 增加 ArrayNode/ProcedureNode 与错误 closing Token 的双向回归场景。
+- 提交：2a1906b、db27503。
+- Go 测试、race、vet 与语句覆盖率仍未取得实际执行报告；100% 解析覆盖率未验证。
