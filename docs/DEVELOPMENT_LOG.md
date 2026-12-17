@@ -1479,3 +1479,11 @@
 - 修复提交：`2802d041bc8de2bc8c0311185215388b003de043`。
 - 当前测试函数数：Lexer 149，Parser 100。测试数量不等于覆盖率。
 - 本次提交对应 Go CI Run `50025123175` 和 Runner Diagnostic Run `50025123190` 均失败；三个 Job 的 `steps` 与 `logs_url` 仍为 null，未启动测试步骤。完整 `go test ./...` 和覆盖率报告仍未取得。
+
+## 2026-12-17 — Comment terminator and parser inventory re-audit
+
+- Rechecked PLRM third edition §3.2 against `skipSpaceAndComments` and the focused comment tests: comments terminate at newline or form feed. The existing lexer implementation and tests agree with the specification; no source change was warranted.
+- Rechecked literal-string line-ending normalization and escaped CR/LF continuation against §3.2. Existing implementation normalizes CR, LF, and CRLF to one LF and removes escaped line continuations; focused tests already cover all three line-ending forms.
+- Recounted the current centralized test files: Lexer 149 Test/Fuzz functions; Parser 100. Updated the inventory table above. Counts are not statement/branch coverage percentages.
+- Latest inspected runs for main `c2a46e9d0abb32bc2df7e2ea45f3aa022b4f47b6`: Go CI Run `50025198451` / Job `154208482365`; Runner Diagnostic Run `50025198445` / Jobs `154208482125` and `154208482562`. All failed with `steps=null` and `logs_url=null`; no Go test command was observed.
+- Full test execution and Lexer/Parser coverage profiles remain unavailable. Do not report a coverage percentage or passing result without an actual run.
