@@ -2,6 +2,7 @@ package lexer
 
 import (
 	"encoding/binary"
+	"fmt"
 	"math"
 	"reflect"
 	"strings"
