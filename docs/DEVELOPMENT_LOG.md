@@ -1250,3 +1250,12 @@
 - 最新 Go CI Run 772（`50008368220`）与 Runner Smoke Run 60（`50008368059`）均失败。对应 Job `154151406712` 与 `154151406189` 均为 `runner_id=0`、`runner_name=""`、`steps=[]`，从启动到失败约 2 秒；没有进入 checkout、gofmt、`go test ./...` 或覆盖率采集步骤。
 - 因此本轮没有可用的 Go 测试结果，也没有 `lexer.cover` / `parser.cover`。Lexer / Parser 100% 语句覆盖率仍是明确目标，但当前数值未验证；不能把静态分支审查或 CI Runner 初始化失败写成测试通过。
 - 下一步优先恢复 GitHub Actions Runner 或可联网 Go 执行环境，运行完整测试并生成独立 coverprofile；再根据真实未覆盖语句补测。测试仍按模块集中维护，避免拆分出大量小文件。
+
+
+## 2026-12-17 — 最新 main 提交的 CI 与本地执行通道复核（HEAD 7607d2a）
+
+- 最新 `main` HEAD 为 `7607d2ac791539c3f84b7046a2540a7fd6c83ebb`。该提交仅更新开发记录，没有改动 Lexer/Parser 生产代码或测试文件。
+- 对该 HEAD 自动触发的 Go CI Run 774（`50009187431`）和 Runner Diagnostic Run 62（`50009187518`）复核：Go CI Job `154154144434`、诊断 Job `154154144177` 均为 `runner_id=0`、空 runner_name、`steps=[]`，约 2 秒结束；仍未分配 Runner。
+- 再尝试从执行容器浅克隆仓库以运行本地 Go 测试，失败原因为 DNS 无法解析 `github.com`。因此当前既没有 GitHub Runner 执行通道，也没有本地网络克隆通道。
+- 静态审查 Parser 94 个测试函数及实现入口，现有用例已覆盖多类解析错误、复合结构、BOS 对象与数组引用边界。没有 coverprofile 时，无法证明具体剩余未覆盖语句；本轮不增加推测性测试、不修改解析语义。
+- Lexer / Parser 100% 语句覆盖率仍未验证。解除阻塞后应首先运行 `go test ./...`、分别生成 `lexer.cover` 与 `parser.cover`，再按报告精确补齐；测试继续集中在各自模块现有测试文件。
