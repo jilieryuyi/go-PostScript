@@ -1292,3 +1292,28 @@ func TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload(t *testing
 		})
 	}
 }
+
+func TestLexBinaryObjectSequenceAcceptsEmptyExtendedHeader(t *testing.T) {
+	for _, tt := range []struct {
+		tokenType byte
+		little    bool
+	}{{128, false}, {129, true}, {130, false}, {131, true}} {
+		t.Run(fmt.Sprintf("type-%d", tt.tokenType), func(t *testing.T) {
+			source := []byte{tt.tokenType, 0, 0, 0, 8, 0, 0, 0}
+			if tt.little {
+				binary.LittleEndian.PutUint32(source[4:8], 8)
+			}
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("empty extended sequence rejected: %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v", tokens)
+			}
+			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			if !ok || seq.TopLevelCount != 0 || len(seq.Objects) != 0 || seq.TotalSize != 8 {
+				t.Fatalf("empty sequence = %#v", tokens[0].Value)
+			}
+		})
+	}
+}
