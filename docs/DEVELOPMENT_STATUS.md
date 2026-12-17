@@ -1319,3 +1319,10 @@ go vet ./...
 - Lexer / Parser 测试仍分别集中于 `lexer/lexer_test.go` 和 `parser/parser_test.go`，没有新增分散测试文件。
 - **质量状态：**全量测试、race、fuzz、vet 和 Lexer/Parser 覆盖率均未获得本轮执行证据；100% 语句覆盖率目标仍未验收。不可将 runner 启动失败描述成测试通过或源码测试失败。
 - **下一步：**先恢复可用 Go Runner / 本地仓库执行环境，再按独立 coverprofile 报告补齐解析语句；不依据测试函数数量推断覆盖率。
+
+
+## 2026-12-17 — Actions 重试结果
+
+- 已对 Go CI Run `50027369494` 和 Runner Diagnostic Run `50027369487` 执行 failed-job retry。
+- Go CI attempt 2 的 Job `154217500930` 仍以 failure 结束，且 `steps=null`、`logs_url=null`；Runner Diagnostic attempt 2 也未进入可观察的执行步骤。
+- 当前仍没有全量 Go 测试、race、fuzz、vet 或覆盖率报告。Lexer / Parser 100% 语句覆盖率目标未验收；下一步必须先解决 Actions runner provisioning。
