@@ -573,3 +573,10 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 重试 Go CI Run `50076141970` 的失败 job 后，attempt 2 再次在数秒内失败，job `154384738895` 无 steps。Runner Diagnostic Run `50076142082` 的 attempt 2 中 Ubuntu 22.04、Ubuntu 24.04、Windows smoke jobs 也再次失败且无 steps；macOS job 在最后检查时仍 queued。
 - 因未取得 runner 和测试步骤证据，本轮没有 `go test` 结果、`lexer.cover` 或 `parser.cover`。Lexer/Parser 语句覆盖率仍**未测量**，100% 目标未验收。未更改解析器或测试代码。
+
+
+## 2026-12-17 — Latest workflow run remains blocked before test steps
+
+- 最新 HEAD `7befdb4` 对应 Go CI Run `50076402419`：job `154385158630` failure、无 steps。Runner Diagnostic Run `50076402458`：Ubuntu 22.04 / Ubuntu 24.04 / Windows jobs failure、无 steps，macOS job 在检查时仍 queued。
+- 对前一轮 attempt 2 的 job 进一步请求 steps 与 logs：steps API 返回空数组，日志 API 返回 `BlobNotFound`，未能取得 runner 分配/启动错误正文。当前 GitHub 连接无法读取仓库 Actions 管理设置或 Billing 信息。
+- 需要仓库管理员核实 Settings → Actions → General 的 Actions/runner policy，以及账户/组织 Billing → Usage 的 Actions 使用额度/付款状态。未取得测试执行证据，因此未运行或报告覆盖率；Lexer/Parser 100% 仍未验收。
