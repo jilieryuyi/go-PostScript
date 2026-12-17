@@ -243,6 +243,9 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		if ref.Offset < 0 || ref.Length < 0 {
 			return Node{}, &SyntaxError{Message: "binary array reference has negative offset or length"}
 		}
+		if ref.Offset > len(seq.Objects) || ref.Length > len(seq.Objects)-ref.Offset {
+			return Node{}, &SyntaxError{Message: "binary array reference is outside sequence"}
+		}
 		if path[index] { return node, nil }
 		if depth > maxDepth { return Node{}, &SyntaxError{Message: "binary object nesting depth exceeded"} }
 		path[index] = true
