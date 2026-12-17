@@ -1001,3 +1001,11 @@ go vet ./...
 - 对照 `lexer/lexer.go`、`lexer/binary.go` 与 `lexer/lexer_test.go`：词法字节类别、数字语法、名称转义、字符串/Hex/ASCII85、二进制原语、BOS 头部/对象记录/数据区偏移/名称解析/引用范围/行列位置等均有针对性测试。没有 coverprofile，无法据此断言 100% 或准确指出剩余未覆盖语句；本轮不为覆盖率数字猜测性增加重复测试。
 - 最新 Go CI Run 752（`50006263337`）和 Runner Diagnostic Run 40（`50006263286`）均 failure；两者 Job 分别为 `154144406486`、`154144404820`，GitHub 仍返回 `steps=null`、`logs_url=null`。测试和 smoke test 均未进入 step 阶段，未产生可用日志或覆盖率 Artifact。
 - 本轮未改生产解析逻辑，也未声称测试通过。下一步需要恢复 Hosted Runner 或提供可执行 Go 环境，取得 `go test ./...` 与 Lexer/Parser 独立 coverprofile 后，按真实未覆盖语句补测。
+
+
+## 2026-12-17 — Go CI Run 754 与本地执行环境复核
+
+- 复查最新文档提交 `9ef44d9ca8d490120c4f916a45e0b0c9b0cdbdb8` 触发的 Go CI Run 754（`50006494000`）及 Runner Diagnostic Run 42（`50006493992`）。两个 Job 均 failure，Job `steps=null`、`logs_url=null`，仍未进入任何测试步骤。
+- 尝试在当前执行容器浅克隆 `main` 并执行 `go test ./...`，但容器无法解析 `github.com`（DNS failure），仓库未能克隆，因此本地测试也未执行。
+- 继续静态对照 Lexer 的词法入口、数值语法、字符串/Hex/ASCII85、二进制扫描和 BOS 解码函数及集中测试。现有测试已覆盖大量边界，但没有可执行环境和 coverprofile，无法严谨定位剩余未覆盖语句；不虚报覆盖率，不做猜测性生产代码修改。
+- 当前明确阻塞：GitHub Hosted Runner 未启动步骤，当前容器无法访问 GitHub。需要恢复其中任一执行通道，才能运行完整测试并采集独立 Lexer/Parser 覆盖率。
