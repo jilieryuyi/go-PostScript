@@ -18,13 +18,13 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
 | lexer | `lexer/lexer_test.go` | 141 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
-| parser | `parser/parser_test.go` | 94 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, attributes, source spans, concurrency/cache behavior, fuzzing |
+| parser | `parser/parser_test.go` | 95 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds and cycles, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
 
 ## Language grammar regression corpus
 
-`lexer/lexer_test.go` includes a compact numeric-token corpus based on Adobe's *PostScript Language Reference*, 3rd edition, section 3.2. It checks the published decimal integer, real, and radix-number examples, preserving source spelling and verifying decoded values. Numeric-looking words outside the grammar are separately checked as names. This corpus is a targeted regression set, not a substitute for a complete PLRM grammar corpus. The name-escape regression iterates all 256 decoded byte values; the string-octal corpus iterates all 512 three-digit octal spellings and separately verifies the three-digit consumption limit. ASCII85 regression cases cover out-of-alphabet bytes, tuple overflow, invalid `z` placement, and opening-delimiter diagnostic positions.
+`lexer/lexer_test.go` includes a compact numeric-token corpus based on Adobe's *PostScript Language Reference*, 3rd edition, section 3.2. It checks the published decimal integer, real, and radix-number examples, preserving source spelling and verifying decoded values. Numeric-looking words outside the grammar are separately checked as names. This corpus is a targeted regression set, not a substitute for a complete PLRM grammar corpus. The name-escape regression iterates all 256 decoded byte values; the string-octal corpus iterates all 512 three-digit octal spellings and separately verifies the three-digit consumption limit. ASCII85 regression cases cover out-of-alphabet bytes, tuple overflow, invalid `z` placement, and opening-delimiter diagnostic positions. Parser BOS references now explicitly cover the valid empty range at the exact one-past-the-end object-table offset and reject a non-empty range from that offset.
 
 ## Coverage gates
 
