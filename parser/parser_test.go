@@ -455,7 +455,7 @@ func TestParseBinaryObjectSequenceRecursiveArrayReference(t *testing.T) {
 }
 
 func TestParseBinaryObjectSequenceCountsEnclosingCompositeDepth(t *testing.T) {
-	source := []byte{'[', 128, 0, 0, 0, 8, 0, 0, 0, ']'}
+	source := []byte{'[', 128, 0, 0, 0, 0, 0, 0, 8, ']'}
 	tokens, err := lexer.New(source).All()
 	if err != nil { t.Fatal(err) }
 	if _, err := NewWithMaxDepth(tokens, 1).Parse(); err == nil {
