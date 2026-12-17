@@ -1,3 +1,9 @@
+## 2026-12-17 — 字典执行属性修复后的 CI 复核
+
+- Parser 修复与回归断言已进入 `main`；对应 Go CI Run `50062658810`（#1098）Job `154337200916` 失败，Jobs API 的 `steps=null`。同提交 Runner Diagnostic Run `50062659150`（#386）四个平台 jobs `154337201519`、`154337201927`、`154337201949`、`154337202028` 全部失败且 `steps=null`。
+- Go CI 未产生 coverage artifacts。当前没有证据证明本次修改已通过编译或测试；不能把 workflow failure 归因为 Go 代码错误，因为 job 没有执行步骤。
+- Lexer/Parser 覆盖率仍为**未测量**。字典节点执行属性的修复及新增断言仍待真实 Go Runner 验证。
+
 ## 2026-12-17 — main HEAD 925859b：CI 重试与 Parser/Lexer 测试组织审计
 
 - 在 `main` 上复核当前 Lexer/Parser 测试文件，并扫描顶层 Test/Fuzz 声明：Lexer 172 个、Parser 130 个，均无重名；仍分别集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
