@@ -40,7 +40,7 @@ The CI workflow currently runs:
 
 Coverage profiles are uploaded as the `parser-coverage-reports` artifact when the runner reaches those steps.
 
-The latest inspected push runs for main commit `4e2036236a68593af96f20502c562f1594e905f8` are Go CI Run `50019711903` (Job `154189758959`) and Runner Diagnostic Run `50019712096` (Jobs `154189758784` and `154189759109`). All concluded with failure; the Jobs API returned `steps=null` for each, so there is no evidence that a runner began checkout or executed any Go command. The failure therefore cannot be attributed to Go code, and no measured statement-coverage percentage is available. Do not treat an unavailable report as zero coverage or as a passing test run.
+The latest inspected push runs are Go CI Run `50026321050` (Job `154212387017`) and Runner Diagnostic Run `50026321126` (Jobs `154212387195` and `154212387875`), triggered by main commit `f9a89f56453180d55f87ecc08288124f942935cd`. All concluded with failure; the Jobs API returned `steps=null` and no job logs for each. The Go CI run has no artifacts. There is no evidence that a runner began checkout or executed any Go command. The failure therefore cannot be attributed to Go code, and no measured statement-coverage percentage is available. Do not treat an unavailable report as zero coverage or as a passing test run.
 
 ## Rules for the 100% parser-implementation coverage target
 
@@ -126,3 +126,13 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Go CI job `154211866314` and diagnostic jobs `154211866766` / `154211867243` all completed as failures with `steps=null`; the API exposes no executed step list. No coverage artifact can be expected from this attempt.
 - Reviewed both workflow definitions. The Go CI is configured for `ubuntu-24.04`, Go `1.22.x` (matching `go.mod`'s Go 1.22 directive), package-specific coverage, race, fuzz, and vet. The diagnostic independently requests Ubuntu 24.04 and Windows latest. No workflow configuration mismatch was identified that explains the jobs failing before step creation.
 - Rechecked Parser and Lexer entry paths and current consolidated test files. No additional production change was justified by static evidence. The required next signal is a job that actually starts a runner; until then all test and statement-coverage claims remain unverified.
+
+
+## 2026-12-17 — Latest main run and artifact audit
+
+- Verified current `main` HEAD is `f9a89f56453180d55f87ecc08288124f942935cd`.
+- Go CI Run `50026321050` and Runner Diagnostic Run `50026321126` both completed with failure. Their three jobs expose `steps=null`; the Go CI job has no logs URL, and the workflow run exposes no artifacts.
+- Confirmed the active Go CI workflow still targets Ubuntu 24.04 with Go 1.22.x, matching `go.mod`, and already requests package-specific coverage, race, fuzz, and vet. No workflow YAML defect was found that explains failure before job steps.
+- Re-audited Lexer binary token dispatch and BOS object-record parsing, including fixed-point and homogeneous-array representation families. No additional production change was justified by static evidence.
+- Test inventory remains Lexer 149 and Parser 100 Test/Fuzz functions in the two consolidated package test files. These counts are not execution or coverage evidence.
+- `go test`, race, fuzz, vet, and both package coverage profiles remain unverified. Do not claim a pass or a 100% coverage milestone until an actual runner produces results.
