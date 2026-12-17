@@ -591,3 +591,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 静态复核 CI：Go CI 已配置全量测试、两个包独立 coverprofile、100.0% 门禁、Race、Fuzz、Vet；专用覆盖率 workflow 也配置独立 profile 与 artifact 上传。工作流配置存在不等于命令实际运行。
 - 本轮没有可执行 Runner，也无法取得源码工作树供本地运行；未执行 `go test`、`go tool cover`、Race、Fuzz 或 Vet，没有 coverage artifact。Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
 - 不重复重跑已确认无 steps 的失败 Job；不凭静态猜测修改解析器或补充测试。后续必须取得实际执行环境与 coverprofile，按未覆盖语句定向补测。
+
+
+## 2026-12-18 — main HEAD 923d666：最新 CI / Runner Diagnostic 复核
+
+- 本轮审计基线为 `main` HEAD `923d6660034f3960ed5b5441b31f491a0a8f876a`（提交 `docs: log latest parser coverage audit`）。
+- 同提交 Go CI Run `50182706176`（#1328）已 completed/failure；test Job `154766178080` 的 Jobs API 返回 `runner_id=0`、`runner_name=""`、`steps=[]`。没有 checkout、Go setup、`go test` 或 coverage 命令的执行记录。
+- 同提交 Runner Diagnostic Run `50182706258`（#616）中 Ubuntu 22.04、Ubuntu、macOS、Windows 四个 smoke-test jobs 均 completed/failure，全部 `runner_id=0` 且 `steps=[]`。这证明失败发生在 workflow step 启动前；现有证据不能进一步断言是账户额度、组织策略或 GitHub 服务端哪一项导致。
+- 当前源码树仍只有 `lexer/lexer_test.go` 和 `parser/parser_test.go` 两个模块测试文件；本轮静态复核分别识别到 173 与 156 个 Test/Fuzz 声明，没有拆分同模块测试文件。声明数量不代表覆盖率。
+- 当前无法取得 Runner 执行结果或 coverage artifact；本轮没有运行 `go test ./...`、Lexer/Parser 独立 coverprofile、Race、Fuzz 或 Vet。两个包的语句覆盖率仍为**未测量**，100% 目标未验收。
+- 未获得真实未覆盖语句清单，因此不猜测性修改解析器或堆叠测试。下一步必须先恢复 GitHub Actions Runner / 本地源码执行通道，再运行全量测试与两个包的独立 coverprofile，按实际未覆盖语句在现有模块测试文件中定向补齐。
