@@ -999,3 +999,12 @@
 - Parser 现按 `Literal` 反向恢复 executable 属性；增加 `TestParseEncodedSystemNamePreservesExecutableAttribute` 覆盖 literal/executable 两种编码名称。
 - 提交：`2f40e998c00048ed7301c169c85ca13b5c577e9c`（实现）、`177215050292247480064a65bb7e41afe10bdcc9`（测试）。
 - 本轮所有 Parser 测试仍集中于 `parser/parser_test.go`；CI Runner 未实际执行 Go 命令，结果待验证。
+
+
+## 2026-12-17 — BOS Encoded System Name 执行属性一致性修复
+
+- 复核 binaryObjectNode 后发现：Type 3 对象在未配置 SystemNameResolver 时以 lexer.EncodedSystemName 保存 literal/executable 位，但 Parser 仍从通用 BinaryObject.Executable 字段推导 AST 属性，导致 AST 与 encoded payload 的语义不一致。
+- 修复 Parser：当 payload 为 EncodedSystemName 时，以 !Literal 作为 Node.Executable 的权威来源；普通已解析名称仍沿用对象记录属性。
+- 在既有 parser/parser_test.go 增加 TestParseBinaryEncodedSystemNameUsesLiteralAttribute，使用互相矛盾的通用标志与 payload 标志，确保不会再次错误依赖通用字段。
+- 代码提交：实现 8ab2754d671ec26eae81c63fff1b6715d80c9519；集中测试 afffe18fedf22e3bfd242e77ee05d3b3fa5333bd。
+- 两次新触发 CI 均在 Runner 分配前失败（job runner_id=0、steps=[]），没有 Go 命令执行日志。本次修复与测试尚未取得运行验证；不报告为测试通过，也不宣称覆盖率提升。
