@@ -109,6 +109,9 @@ type Lexer struct {
 	off int
 	line int
 	col int
+	// pendingCR records a CR at the end of an opaque binary payload so a
+	// following LF outside that payload is still treated as the same line ending.
+	pendingCR bool
 }
 
 // New creates a lexer for source. The input is treated as a byte-oriented
@@ -522,6 +525,13 @@ func (l *Lexer) advanceN(n int) { for i:=0; i<n && !l.eof(); i++ { l.advance() }
 func (l *Lexer) advance() {
 	if l.eof() { return }
 	b := l.src[l.off]
+	if l.pendingCR {
+		l.pendingCR = false
+		if b == '\n' {
+			l.off++
+			return
+		}
+	}
 	l.off++
 	if b == '\n' { l.line++; l.col=1 } else if b == '\r' {
 		// CR is a line ending; CRLF is treated as one line break.
