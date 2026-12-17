@@ -402,3 +402,11 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 最新 Go CI Run `50063762557`（#1109）重跑 attempt 2 的 job `154342897478` 仍 failure 且 `steps=null`。Runner Diagnostic Run `50063763221`（#397）重跑 attempt 2 的四个平台 jobs `154342916255`、`154342916708`、`154342916821`、`154342916830` 也全部 failure 且 `steps=null`。
 - 本次没有 Go 测试日志、`lexer.cover` / `parser.cover` 或 coverage artifacts；本地环境也无法通过 DNS 克隆仓库。Lexer/Parser 语句覆盖率保持**未测量**，不得宣称达到 100%。
 - 不为制造提交而增加重复测试或改动生产解析逻辑。取得可执行环境后，先运行 `go test ./...`，再分别生成 Lexer/Parser coverprofile，并根据 `go tool cover -func` 的实际未覆盖语句补齐当前两个测试文件。
+
+
+## 2026-12-17 — Lexer opaque advance 防御分支补测
+
+- 在现有 lexer/lexer_test.go 中增加 TestAdvanceOpaqueRejectsInvalidAdvanceState，集中验证 advanceOpaque 的防御性提前返回：负数/零推进量、负 offset、offset 等于输入长度、offset 超出输入长度，以及 nil receiver。
+- 测试断言所有无效状态均不改变 Lexer 的 offset、line、column；正常推进与 CRLF 分段行为仍由现有测试覆盖。没有新增测试文件。
+- 变更提交：1164919（test lexer opaque advance guard paths）。这是静态补测，不代表已执行成功或覆盖率已提升到某个数值。
+- 当前 GitHub Actions runner 仍需单独核验；只有取得实际 go test 和 coverprofile 后，才能确认测试编译/通过并更新语句覆盖率。100% 解析覆盖目标仍未验收。
