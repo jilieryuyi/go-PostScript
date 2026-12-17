@@ -136,3 +136,11 @@
 - 最新代码已提交 main。
 - GitHub Actions 最新可见 job 在 runner 分配前失败（runner_id=0、steps 为空），没有执行日志；本地环境无法访问 GitHub 获取完整源码，因此本轮仍未取得可验证的 Go test/coverage 结果。
 - 不把测试文件已提交等同于测试通过。下一步继续按 PLRM 逐项复核 ASCII85、name delimiter、numeric range 与 composite construction 语法，并恢复可运行的 CI/本地 Go 验证。
+
+
+## 2026-12-17 — Lexer 错误位置与数字测试修正
+
+- 修正十六进制字符串扫描错误位置：非法字符现在报告该字节本身的 byte offset/line/column，而不是消费字符后的下一个位置。
+- 增加精确错误位置回归测试。
+- 修正数字形式测试的边界分类：形如 16# 的内容同时涉及不完整 name escape，不能简单归类为“普通 Name”；增加 malformed radix-like name escape 的错误断言，避免错误地把词法非法输入当作合法名称。
+- 本轮仍未取得可执行的 CI 结果，需在 Actions runner 恢复后完成测试验证。
