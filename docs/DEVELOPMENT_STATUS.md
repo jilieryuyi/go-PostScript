@@ -993,3 +993,11 @@ go vet ./...
 - 测试继续集中在 `parser/parser_test.go`，没有新增测试文件；实现逻辑未做无依据改动。
 - 测试提交：`dd0772cea95685a4fbc7459e4354c5445aefa3f4`。
 - 当前 Actions Runner 初始化故障仍在：最近可观察的 Go CI Run 749 的 Job 为 failure，`steps=null`、`logs_url=null`，未进入测试步骤。本次新增测试尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量，不宣称达成。
+
+
+## 2026-12-17 — Lexer / Parser 全量分支复核与 CI Run 752 复查
+
+- 再次逐项对照 `parser/parser.go` 与 `parser/parser_test.go`：token 分派、复合结构入口校验、错配闭合、EOF/缺失 EOF、深度限制、BOS 各对象类型/载荷/数组引用/递归路径、均质数组元素校验、缓存与并发入口均已有对应集中式用例。
+- 对照 `lexer/lexer.go`、`lexer/binary.go` 与 `lexer/lexer_test.go`：词法字节类别、数字语法、名称转义、字符串/Hex/ASCII85、二进制原语、BOS 头部/对象记录/数据区偏移/名称解析/引用范围/行列位置等均有针对性测试。没有 coverprofile，无法据此断言 100% 或准确指出剩余未覆盖语句；本轮不为覆盖率数字猜测性增加重复测试。
+- 最新 Go CI Run 752（`50006263337`）和 Runner Diagnostic Run 40（`50006263286`）均 failure；两者 Job 分别为 `154144406486`、`154144404820`，GitHub 仍返回 `steps=null`、`logs_url=null`。测试和 smoke test 均未进入 step 阶段，未产生可用日志或覆盖率 Artifact。
+- 本轮未改生产解析逻辑，也未声称测试通过。下一步需要恢复 Hosted Runner 或提供可执行 Go 环境，取得 `go test ./...` 与 Lexer/Parser 独立 coverprofile 后，按真实未覆盖语句补测。
