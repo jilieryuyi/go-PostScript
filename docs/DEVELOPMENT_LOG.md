@@ -766,3 +766,10 @@
 - 依据 PLRM 第 3.12 节，128–159 范围的二进制 token 类型字节会终止前一个 ASCII 名称或数字 token。参考：Adobe PostScript Language Reference, §3.12（https://files.connor.zip/blog/resources/pdfs/adobe-postscript-language-reference.pdf）。
 - 测试提交：`1bf6b90d3d1d8d8f1e2eda5f52fb1ff1fdcebe42`；测试文件保持集中在 `lexer/lexer_test.go`。
 - CI 当前仍未提供可验证的步骤/日志，不能报告测试通过或覆盖率结果。
+
+## 2026-12-17 — 前缀名称后的 Binary Token 边界
+
+- 增加 `TestLexBinaryTokenTerminatesPrefixedNames`，对 `/literal` 与 `//immediate` 两种前缀名称分别验证紧随 Binary Token 132 时的 token 切分和偏移。
+- 该测试补足普通可执行名称之外的词法边界情形，避免将 128–159 范围的二进制引导字节误并入前缀名称。
+- 测试集中维护在 `lexer/lexer_test.go`，提交 `4d2db9fe2be6e3ec6ecbf5d8e372f3a05286a952`。
+- 目前 GitHub Actions Job 无步骤和日志可检查，尚不能确认自动化测试实际运行。
