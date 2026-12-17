@@ -1381,3 +1381,12 @@
 - 再次静态审查 `lexer/lexer.go` 与 `lexer/binary.go`：核对源 token 分派、数字语法校验、字符串/十六进制/ASCII85、二进制数值、定长数组及 Binary Object Sequence 入口。未在无运行验证条件下发现可安全确认的新生产代码缺陷；不以猜测方式改写解析逻辑。
 - CI 已有 gofmt、全量测试、独立 lexer/parser coverprofile、race、三组 fuzz 和 vet 步骤，但 runner 没有启动，所有这些步骤均未执行。覆盖率仍无可用数据，100% 目标未验收。
 - 下一步应优先在 GitHub Actions 页面检查 runner 可用性/服务状态，或在可访问私有仓库的机器运行 `go test ./...` 与两个包的独立 coverage 命令。恢复执行后依据 `go tool cover -func` 的逐函数结果补齐遗漏，不按猜测增加测试。
+
+
+## 2026-12-17 — Parser 覆盖率攻坚续审（main）
+
+- 基线：`1440f1d0c763a30a33136c5de82cfb6bc4888c9e`。重新读取 `parser/parser.go`、`parser/parser_test.go`、`lexer/lexer.go`、`lexer/binary.go`、`lexer/lexer_test.go` 与 `.github/workflows/ci.yml`。
+- Parser 审查覆盖 token 分类与执行属性、顶层 EOF 约束、复合结构/字典边界、源位置、嵌套深度、BOS 对象类型与 payload、数组引用边界及递归图、均质数值数组元素类型、缓存结果和并发 Parse 入口。Lexer 测试仍按模块集中维护，没有为单个场景拆分文件。
+- CI workflow 已包含完整测试和覆盖率采集命令，当前问题不在缺少 coverage step。最新 Go CI Run `50015091868` 的 Job `154175930411` failure 且无执行 steps；Runner Diagnostic Run `50015091945` 同样失败。测试步骤未启动，故没有新的测试或覆盖率数据。
+- 本轮没有改动解析器生产代码或测试文件：缺少可运行的 coverprofile 时，无法可靠识别遗漏语句，继续堆叠推测性测试会增加重复用例而不能证明覆盖率提升。
+- 结论：这是一次静态审计与执行通道复核，不是测试验收。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。Runner 恢复后，按实际 coverprofile 定点补测，并继续保持每个模块的测试集中存放。
