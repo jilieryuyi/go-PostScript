@@ -590,3 +590,9 @@ go vet ./...
 - 提交：`8b941861c003533bcebc5767da6bf96758d9da4b`。
 - 最新可检查 CI Run 475（`49987012769`）仍为 failure；Job `test` 的 `steps=null`、`logs_url=null`。当前无法确认是 Runner 启动问题还是代码问题，不能据此声称测试失败或通过。
 - **覆盖率仍未测量，绝非 100%。** 下一步必须取得可执行的 Go 环境或有效 Actions 日志，再运行完整测试、race、vet、Fuzz 和 Lexer/Parser 独立覆盖率报告。
+
+## 2026-12-17 — Parser Fuzz 有效路径补充
+
+- `parser/parser_test.go` 的 `FuzzParserArbitraryTokenStreams` 已扩展有效/非法 token 流种子，并在 BOS/HNA 载荷中同时构造可成功物化与应拒绝的数据形态。
+- 本次提交：`82a96782a054f983f958fdaf03815f29280a5603`。测试仍集中在 Parser 单一主测试文件。
+- 仍无可核验 Go 执行结果；不得把 Fuzz 种子扩展等同于 Fuzz 已运行，也不得报告 100% 覆盖率。
