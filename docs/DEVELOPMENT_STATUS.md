@@ -646,3 +646,10 @@ go vet ./...
 - 新增同级复合对象回归测试，覆盖 Array、Procedure、Dictionary、BOS 和 Homogeneous Number Array 在 maxDepth=1 时依次解析。
 - 验证深度计数在每个顶层复合对象结束后释放；代码提交：`b07d3fbebd66729aea7c88473a66c8c0f7eaa867`。
 - 尚未获得有效 Runner 测试结果及覆盖率报告。
+
+
+## 2026-12-17 — Parser 公共 API 边界覆盖
+
+- 在现有 parser/parser_test.go 中集中增加 nil receiver、构造时 Token 快照隔离、成功结果缓存及未知 Token Kind 防御分支测试；未新增测试文件。
+- 测试覆盖 Parse 的 nil 接收者保护、New 的输入切片复制语义，以及 sync.Once 成功结果复用。
+- 等待具备实际 Runner 的 CI 执行；最近 Job 曾以 runner_id=0 且无执行步骤结束，不能视为测试通过或代码失败。
