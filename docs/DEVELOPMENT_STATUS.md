@@ -1260,3 +1260,10 @@ go vet ./...
 - Go CI Run `50024151540`（Job `154204907627`）失败；Runner Diagnostic Run `50024151714` 的两个 runner smoke-test Jobs（`154204908660`、`154204909091`）均失败。
 - 三个 Job 的 Jobs API 都返回 `steps=null` 与 `logs_url=null`，仍是步骤启动前失败，没有 `go test` 执行记录。当前只能确认源码与测试已提交，不能确认编译/测试通过。
 - 本轮代码提交 `0482c9e028711583f7de3cdf0c87d54da8a781e5`；开发状态文档提交 `4b2fa79ef3babf71affeccc5f6c3b96d6e500743`。Lexer 测试函数仍为 149，覆盖率尚未测得。
+
+## 2026-12-17 — BOS 系统名称索引按 uint32 解码
+
+- 对照 PLRM 第三版 §3.14.2–§3.14.3，修正 `lexer/binary.go`：当 BOS 名称/立即求值名称对象的有符号长度字段为 -1 时，value 字段是完整 32 位无符号 system-name index。旧实现将 value 转成 `int32` 并拒绝高位为 1 的索引，错误限制了合法索引空间；现改为直接使用 `rawValue uint32`，仅在 resolver 不存在/索引未定义时按现有接口保留或报错。
+- 将错误的“拒绝负系统名称索引”回归用例替换为 `TestLexBinaryObjectSequenceResolvesFullUint32SystemNameIndices`，覆盖名称类型 3 与立即求值名称类型 6 的 `0x80000000` 和 `0xffffffff` 索引，并验证 resolver 收到原始 uint32。移除对应的错误拒绝断言；测试仍集中于 `lexer/lexer_test.go`，Test/Fuzz 函数数保持 149。
+- 代码提交：`d0bc96c0a20388874ff552adebdb7f1550a70461`（`fix: decode BOS system name indices as uint32`）。
+- PLRM 明确指出 name 长度 -1 时 value 为 system-name index，且 BOS 索引不受 binary token 仅可引用前 256 个名称的限制；本修复按该字段定义保留完整 uint32 值。尚需由实际测试/覆盖率报告验收。
