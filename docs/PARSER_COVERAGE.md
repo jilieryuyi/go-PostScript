@@ -281,3 +281,9 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Commit: `4bc89b5`.
 - The test suite has not been executed in a Go runtime; coverage remains unmeasured.
 - CI result for commit `4bc89b5`: Go CI Run `50037447381` and Runner Diagnostic Run `50037447507` both failed before step initialization. The test job and both Ubuntu/Windows smoke jobs expose `steps=null` and `logs_url=null`; the new malformed-payload tests therefore remain unexecuted, and no coverage percentage is available.
+
+## 2026-12-17 — Remove unreachable BOS count guard
+
+- Decoder control-flow audit found a redundant `topCount < 0` check after `topCount <= 0` had already returned. Removed the unreachable half of the later bounds condition; the independent negative-count regression test remains in `lexer/lexer_test.go`.
+- Commit: `f84a5dd`.
+- This is a control-flow cleanup, not a claim of increased measured coverage. Go tests and coverage have not been executed in this environment.
