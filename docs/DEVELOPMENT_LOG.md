@@ -773,3 +773,10 @@
 - 该测试补足普通可执行名称之外的词法边界情形，避免将 128–159 范围的二进制引导字节误并入前缀名称。
 - 测试集中维护在 `lexer/lexer_test.go`，提交 `4d2db9fe2be6e3ec6ecbf5d8e372f3a05286a952`。
 - 目前 GitHub Actions Job 无步骤和日志可检查，尚不能确认自动化测试实际运行。
+
+## 2026-12-17 — 转义名称与二进制引导字节
+
+- 新增 `TestLexEscapedNamesTerminateAtBinaryToken`，验证普通、字面及立即求值名称中的 `#xx` 转义后紧接 Binary Token 时，名称解码和 token 边界正确。
+- 新增 `TestLexMalformedNameEscapeBeforeBinaryToken`，覆盖不完整名称转义在二进制 token 引导字节处终止时的错误类型和源位置。
+- 所有测试仍放在 `lexer/lexer_test.go`；代码提交 `a9e705dc4c764b67c64f0c86e800bc770346cdaf`。
+- 自动化运行仍无可用步骤与日志，测试通过情况及覆盖率保持未验证状态。
