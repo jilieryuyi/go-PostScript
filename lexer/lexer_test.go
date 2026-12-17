@@ -857,7 +857,7 @@ func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 			if obj.Value != tt.want || obj.Type != tt.objectType {
 				t.Fatalf("object = %#v, want value %#v", obj, tt.want)
 			}
-			if tt.kind == ArrayStart {
+			if tt.objectType == 9 {
 				if ref, ok := obj.Value.(BinaryArrayReference); !ok || ref.Length != 0 { t.Fatalf("empty array ref = %#v", obj.Value) }
 			}
 		})
