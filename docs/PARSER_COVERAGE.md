@@ -297,3 +297,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Commits: `0829393` (fix), `1cd66d2` (tests).
 - Tests have not been executed in a Go runtime; coverage remains unmeasured.
 - CI follow-up for `1cd66d2`: Go CI Run `50037850765` and Runner Diagnostic Run `50037850885` failed before step initialization. The test job and both runner smoke-test jobs report `steps=null` and `logs_url=null`; no Go test or coverage result was produced.
+
+## 2026-12-17 — Validate all atomic token payload contracts
+
+- Extended the encoded-name audit to every atomic token kind. Previously the Parser trusted the token kind but passed arbitrary or nil payloads through for integers, reals, names, strings, booleans, null, and mark tokens. Such malformed externally supplied token streams could produce structurally valid AST atoms whose Kind and Value disagree.
+- Added `validateAtomPayload` and invoke it before accepting an atom. Enforced lexer representations: `int64`, `float64`, `string`, `bool`, `EncodedSystemName`, and nil for Null/Mark.
+- Added grouped malformed and valid payload matrices to the existing `parser/parser_test.go`; no test file was added.
+- Commits: `c673dc9` (validation), `b7dc2a8` (tests).
+- Runtime tests and coverage have not yet been executed; coverage remains unmeasured.
