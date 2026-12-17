@@ -920,3 +920,11 @@
 - 对照现有测试清单发现 nil receiver、Token 快照复制、成功结果缓存和未知 Token Kind 已有对应测试；撤销本轮重复用例，保持 parser/parser_test.go 紧凑。
 - 后续以真实覆盖率报告为依据补齐未命中分支，避免仅增加重复测试数量。
 - CI 当前仍未获得 Runner 分配（runner_id=0，steps 为空），没有可信 Go 测试或覆盖率结论。
+
+
+## 2026-12-17 — CI 覆盖率报告采集前移
+
+- 发现原 workflow 将 Lexer/Parser 覆盖率采集放在 Race、Fuzz、Vet 之后；任一扩展检查失败都会阻断覆盖率步骤，降低定位解析器未覆盖代码的可观测性。
+- 将两模块的独立 `go test -coverprofile` 步骤移至基础 `go test ./...` 之后，并分别设置 always/continue-on-error；覆盖率报告与 artifact 上传也改为尽力执行，缺失 profile 时给出 warning。
+- 未调整生产解析逻辑、未增加测试文件；Parser/Lexer 测试仍集中在各自主测试文件。
+- CI 配置提交：`0d6730cff2e7085787c7645731d09fd3035164ce`。需要后续有效 Runner 证明实际生成 profile；覆盖率数值和 100% 目标仍未验证。
