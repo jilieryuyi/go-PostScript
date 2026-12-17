@@ -122,3 +122,17 @@
 - 复核 PLRM 对 `<<` / `>>` 的描述后，移除 Parser 对字典操作数必须为偶数的语义校验。
 - Parser 现在完整保留字典构造操作数序列；操作数配对、键类型和栈行为应由后续执行阶段负责。
 - 将原来的“奇数元素应解析失败”测试改为“奇数操作数也能完成结构解析并保留节点”。
+
+
+## 2026-12-17 — Parser 语义回归修复与 Lexer 边界扩展
+
+### 本轮工作
+- 修正 parser/parser_test.go 中遗留的错误断言：字典构造语法只保留操作数序列，奇数操作数/栈行为应在执行阶段验证，不应作为 Parser 结构错误。
+- 增加 Parser 回归测试：空 literal name、空 immediately evaluated name 的原始值保留；字典操作数顺序与嵌套结构保留；SyntaxError 的源位置和诊断文本。
+- 扩展 lexer/lexer_test.go：ASCII85 2/3/4 字符尾组、非法单字符尾组、z 只能位于 tuple 边界；注释分隔相邻 token；定界符与名称相邻；CRLF byte offset/line/column。
+- 继续将同模块测试集中在 lexer/lexer_test.go 和 parser/parser_test.go，没有新增碎片测试文件。
+
+### 验证状态
+- 最新代码已提交 main。
+- GitHub Actions 最新可见 job 在 runner 分配前失败（runner_id=0、steps 为空），没有执行日志；本地环境无法访问 GitHub 获取完整源码，因此本轮仍未取得可验证的 Go test/coverage 结果。
+- 不把测试文件已提交等同于测试通过。下一步继续按 PLRM 逐项复核 ASCII85、name delimiter、numeric range 与 composite construction 语法，并恢复可运行的 CI/本地 Go 验证。
