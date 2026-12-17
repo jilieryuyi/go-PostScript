@@ -71,7 +71,11 @@ func (p *Parser) Parse() (*Program, error) {
 	for {
 		tok, ok := p.current()
 		if !ok {
-			return nil, &SyntaxError{Message: "token stream is missing EOF"}
+			position := lexer.Position{}
+			if len(p.tokens) > 0 {
+				position = p.tokens[len(p.tokens)-1].End
+			}
+			return nil, &SyntaxError{Position: position, Message: "token stream is missing EOF"}
 		}
 		if tok.Kind == lexer.EOF {
 			p.pos++
