@@ -522,3 +522,12 @@
 - 测试继续合并在 `parser/parser_test.go`，未新增测试文件。
 - 提交：`0cf8046ae59a0abb5167ca08b387236eaed8eb72`。
 - CI 是否实际运行仍需确认；当前历史 Run 的 Job 没有 Steps/日志，不能据此声称通过。
+
+
+## 2026-12-17 — 校验 Parser 的 Homogeneous Number Array 载荷
+
+- 发现 Parser 对手工构造或损坏的 `HomogeneousNumberArray` Token 将任意非 `float64` 元素都当作 Integer，可能把字符串、nil 或其他类型错误地纳入 AST。
+- 现在仅接受 Lexer 解码器约定的 `int64` 与 `float64` 元素；其他动态类型返回带源位置的 `SyntaxError`。
+- 在既有 `parser/parser_test.go` 增加字符串、nil、无符号整数三种非法元素回归用例。
+- 实现提交：`133af41b9856f5b5ea86fd6b852e36f0fee25f6c`；测试提交：`832ad601eed0ebfc03f9c2ffb6aa433d43f1b2c8`。
+- 本次提交尚未取得有效 CI 执行结果；此前 Runner 的失败记录没有步骤与日志，不作为测试结论。
