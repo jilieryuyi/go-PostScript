@@ -459,9 +459,8 @@ func TestLexASCII85PartialTuples(t *testing.T) {
 
 func TestLexASCII85RejectsInvalidTupleBoundaries(t *testing.T) {
 	for _, source := range []string{
-		"<~!~>",       // one-character final tuple
-		"<~!z~>",      // z is only valid at a tuple boundary
-		"<~!!!!!z~>",  // z after a complete tuple is valid
+		"<~!~>",  // one-character final tuple
+		"<~!z~>", // z is only valid at a tuple boundary
 	} {
 		if _, err := New([]byte(source)).All(); err == nil {
 			t.Errorf("expected malformed ASCII85 error for %q", source)
