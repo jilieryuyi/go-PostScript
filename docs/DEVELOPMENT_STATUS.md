@@ -660,3 +660,10 @@ go vet ./...
 - 调整 `.github/workflows/ci.yml`：Lexer 与 Parser 覆盖率采集移至基础测试之后、Race/Fuzz/Vet 之前，避免扩展检查失败时完全丢失覆盖率数据。
 - Lexer、Parser 覆盖率分别运行且设置 `if: always()` / `continue-on-error`，尽可能独立生成 profile；报告与 artifact 上传也允许在前序步骤失败后执行。
 - 当前提交尚未获得 Runner 执行结果，不能据此声称 profile 已生成或覆盖率已测量。
+
+
+## 2026-12-17 — 覆盖率采集前移后的 CI 重试
+
+- CI 配置与文档已推送至 `main`；最新提交 `8b967a512742a67c80090943f620c3e989844316` 对应 Run 526（`49990516900`）第二次尝试仍在 Job 启动前失败。
+- Job `154092880400` 的 `runner_id=0`、`steps=[]`，没有日志或 Go 命令执行记录；不能据此判断 YAML/Go 测试结果，也未产生可验证覆盖率。
+- 下一步需在 Actions Runner 恢复后确认覆盖率步骤是否独立生成 Lexer/Parser profile，再按函数/语句报告补齐缺失路径。
