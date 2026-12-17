@@ -1017,3 +1017,11 @@ go vet ./...
 - 对 Run 754 的 Go CI 与 Run 42 的 Runner Diagnostic 执行 GitHub Actions failed-job rerun，API 接受重试；重试后分别生成 Go CI Run 756（`50006726284`）和 Runner Diagnostic Run 44（`50006726139`）。
 - 两个重试 Run 仍然 failure；Job `steps=null`、`logs_url=null`，没有任何 step 执行记录或日志。故重试仍未能运行 Go 测试和覆盖率采集。
 - 当前没有新的源码改动依据；保持生产解析器不变，避免以无证据改动扰乱语言语义。下一步需从 GitHub Actions Runner/账户环境侧排查启动失败，或在可联网 Go 环境中运行仓库验证链。
+
+
+## 2026-12-17 — Runner 初始化失败的进一步证据（Run 758 / 46）
+
+- 检查 GitHub Actions 原始 Job API：Go CI Run 758 的 Job `test` 使用标签 `ubuntu-24.04`，`runner_id=0`、`runner_name` 为空、`steps=[]`；从 started 到 completed 约 2 秒。Runner Diagnostic Run 46 同样失败，且没有执行任何 step。
+- Go CI Run 758 没有生成任何 Artifact；因此 `lexer.cover`、`parser.cover` 均未产生。Check Run 有 1 条 annotation，但当前可用 GitHub 读取接口未能取回 annotation 内容。
+- 这组证据进一步排除“测试执行后失败”的判断，当前是 Job 未分配到 Runner/Runner 启动前失败。CI YAML 本身仍保留 `ubuntu-24.04` 标准托管 Runner 配置。
+- 本轮继续不修改解析器生产代码；没有真实测试执行和 coverprofile 时，不能可靠定位缺失语句覆盖。
