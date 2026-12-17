@@ -1462,3 +1462,11 @@
 - 新增非法转义错误位置测试，检查错误定位在名称 token 起始位置。
 - 测试提交：`8fcee85e2eac4824de924d2465d00d22ba01873f`。
 - 以上为测试扩展；当前环境仍未实际执行 Go 测试，不能据此声称测试通过或覆盖率达到目标。
+
+
+## 2026-12-17 — Parser 名称对象属性保真
+
+- 在现有 `parser/parser_test.go` 中新增 `TestParsePreservesNameExecutionAndDecodedBytes`，验证解析器对可执行名称、字面名称、立即求值名称的 token kind、解码后字节、原始源码文本及 `Node.Executable` 属性均予以保留。
+- 用 `#2F`、`#20`、`#00` 覆盖转义分隔符、空格和 NUL，确认 Lexer 解码结果能完整进入 AST，而不会在 Parser 阶段被重新解释或丢失。
+- 测试提交：`d210e2d276fa409764e9e2cf19fdc6eb028ea02b`。
+- 本轮仅新增测试；没有可用的本地 Go 执行环境证据，CI 也需进一步确认是否实际执行测试，不报告通过或覆盖率数字。
