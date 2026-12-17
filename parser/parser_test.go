@@ -1816,12 +1816,21 @@ func TestParseRejectsEmptyBinaryObjectSequence(t *testing.T) {
 		TopLevelCount: 0,
 		Objects:       []lexer.BinaryObject{},
 	}
+	position := lexer.Position{Offset: 7, Line: 2, Column: 3}
 	tokens := []lexer.Token{
-		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position},
 		{Kind: lexer.EOF},
 	}
-	if _, err := NewWithMaxDepth(tokens, 1).Parse(); err == nil {
-		t.Fatal("zero-object binary object sequence must be rejected")
+	_, err := NewWithMaxDepth(tokens, 1).Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+	}
+	if syntaxErr.Message != "invalid binary object sequence payload" {
+		t.Errorf("message = %q, want invalid binary object sequence payload", syntaxErr.Message)
+	}
+	if syntaxErr.Position != position {
+		t.Errorf("position = %+v, want %+v", syntaxErr.Position, position)
 	}
 }
 
