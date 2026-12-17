@@ -211,6 +211,8 @@ func (l *Lexer) scanString(start Position) (Token, error) {
 					out = append(out, esc)
 				}
 			}
+		case '\n', '\r':
+			out = append(out, '\n')
 		default:
 			out = append(out, b)
 		}
