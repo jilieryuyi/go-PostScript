@@ -1,3 +1,10 @@
+## 2026-12-18 — CI Job Steps / Artifacts 交叉核验
+
+- 针对 Go CI Run `50125911742` 的最新重试 Job `154564626116`，额外调用 Job Steps 接口，返回 `steps=[]`；Run Artifacts 接口返回 `artifacts=[]`。日志下载端点返回 `BlobNotFound`。
+- 这进一步确认当前失败没有可审计的 workflow step、Go 测试输出或 Lexer/Parser coverage artifact。CI YAML 中的 100% 门禁配置存在，但尚未在本次 Runner 执行中得到验证。
+- 避免对同一个无步骤失败 Job 进行无效的连续重试；本轮不改动解析器逻辑，也不新增无法运行验证的测试。Lexer 与 Parser 覆盖率仍为**未测量**，不宣称达标。
+- 测试文件布局保持：`lexer/lexer_test.go` 与 `parser/parser_test.go`。恢复有实际步骤的 Runner 后，第一时间取得完整测试和两个独立 coverprofile，再按真实未覆盖行修补。
+
 ## 2026-12-18 — Go CI 再次重试：Job 仍未启动任何步骤
 
 - 再次对 Go CI Run `50125911742` 的 test Job 发起重试；GitHub 接受重试后，新 Job `154564626116` 仍 completed/failure，Jobs API 返回 `steps=null`、`logs_url=null`。没有证据表明 checkout、Go setup、gofmt、测试或覆盖率命令启动。
