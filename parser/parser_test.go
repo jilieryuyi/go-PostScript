@@ -2915,3 +2915,32 @@ func TestCloneTokenValueByteSlicesDetachesBytesAndPreservesNilness(t *testing.T)
 		t.Fatalf("cloned nil binary sequence = %#v, want typed nil", got)
 	}
 }
+
+// TestCloneTokenValuePreservesCyclicPayloadGraphs ensures defensive snapshot
+// cloning terminates and preserves self-references in mutable token payloads.
+func TestCloneTokenValuePreservesCyclicPayloadGraphs(t *testing.T) {
+	cyclicValues := make([]any, 1)
+	cyclicValues[0] = cyclicValues
+	clonedValues := cloneTokenValue(cyclicValues).([]any)
+	innerValues, ok := clonedValues[0].([]any)
+	if !ok {
+		t.Fatalf("cloned cyclic value type = %T, want []any", clonedValues[0])
+	}
+	if &innerValues[0] != &clonedValues[0] {
+		t.Fatal("cloned []any self-reference does not point to the cloned slice")
+	}
+
+	sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: make([]lexer.BinaryObject, 1)}
+	sequence.Objects[0].Value = sequence
+	clonedSequence := cloneTokenValue(sequence).(*lexer.BinaryObjectSequence)
+	backReference, ok := clonedSequence.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok {
+		t.Fatalf("cloned sequence back-reference type = %T, want *lexer.BinaryObjectSequence", clonedSequence.Objects[0].Value)
+	}
+	if backReference != clonedSequence {
+		t.Fatal("cloned binary sequence back-reference does not point to the cloned sequence")
+	}
+	if clonedSequence == sequence {
+		t.Fatal("cloned binary sequence aliases the original sequence")
+	}
+}
