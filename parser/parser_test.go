@@ -9,47 +9,74 @@ import (
 func parseSource(t *testing.T, source string) *Program {
 	t.Helper()
 	tokens, err := lexer.New([]byte(source)).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	program, err := New(tokens).Parse()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	return program
 }
 
 func TestParseTopLevelAndComposites(t *testing.T) {
 	program := parseSource(t, "10 /x [1 2] { add } << /a 1 /b [2] >>")
-	if len(program.Nodes) != 4 { t.Fatalf("got %d top-level nodes", len(program.Nodes)) }
-	if program.Nodes[2].Kind != ProcedureNode { t.Fatalf("third node kind = %v", program.Nodes[2].Kind) }
-	if program.Nodes[3].Kind != DictionaryNode { t.Fatalf("fourth node kind = %v", program.Nodes[3].Kind) }
-	if len(program.Nodes[3].Children) != 4 { t.Fatalf("dictionary children = %d", len(program.Nodes[3].Children)) }
+	if len(program.Nodes) != 4 {
+		t.Fatalf("got %d top-level nodes", len(program.Nodes))
+	}
+	if program.Nodes[2].Kind != ProcedureNode {
+		t.Fatalf("third node kind = %v", program.Nodes[2].Kind)
+	}
+	if program.Nodes[3].Kind != DictionaryNode {
+		t.Fatalf("fourth node kind = %v", program.Nodes[3].Kind)
+	}
+	if len(program.Nodes[3].Children) != 4 {
+		t.Fatalf("dictionary children = %d", len(program.Nodes[3].Children))
+	}
 }
 
 func TestParseNestedComposites(t *testing.T) {
 	program := parseSource(t, "[{ << /key [1] >> }]")
 	array := program.Nodes[0]
-	if array.Kind != ArrayNode || len(array.Children) != 1 { t.Fatalf("unexpected array: %#v", array) }
-	if array.Children[0].Kind != ProcedureNode { t.Fatalf("nested node = %v", array.Children[0].Kind) }
+	if array.Kind != ArrayNode || len(array.Children) != 1 {
+		t.Fatalf("unexpected array: %#v", array)
+	}
+	if array.Children[0].Kind != ProcedureNode {
+		t.Fatalf("nested node = %v", array.Children[0].Kind)
+	}
 }
 
 func TestParseRejectsMalformedComposites(t *testing.T) {
 	for _, source := range []string{"[1 2", "{ 1 ] }", "<< /a >>", "1 ]"} {
 		tokens, err := lexer.New([]byte(source)).All()
-		if err != nil { t.Fatalf("lexer failed for %q: %v", source, err) }
-		if _, err := New(tokens).Parse(); err == nil { t.Errorf("expected parse error for %q", source) }
+		if err != nil {
+			t.Fatalf("lexer failed for %q: %v", source, err)
+		}
+		if _, err := New(tokens).Parse(); err == nil {
+			t.Errorf("expected parse error for %q", source)
+		}
 	}
 }
 
 func TestParseNestingLimit(t *testing.T) {
 	tokens, err := lexer.New([]byte("[[[1]]]")).All()
-	if err != nil { t.Fatal(err) }
-	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err == nil { t.Fatal("expected nesting depth error") }
-	if _, err := NewWithMaxDepth(tokens, 3).Parse(); err != nil { t.Fatalf("depth 3 should parse: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err == nil {
+		t.Fatal("expected nesting depth error")
+	}
+	if _, err := NewWithMaxDepth(tokens, 3).Parse(); err != nil {
+		t.Fatalf("depth 3 should parse: %v", err)
+	}
 }
 
 func TestParseEmptyProgram(t *testing.T) {
 	program := parseSource(t, "% only a comment")
-	if len(program.Nodes) != 0 { t.Fatalf("got %d nodes", len(program.Nodes)) }
+	if len(program.Nodes) != 0 {
+		t.Fatalf("got %d nodes", len(program.Nodes))
+	}
 }
-
 
 func TestParseRejectsIllegalToken(t *testing.T) {
 	tokens := []lexer.Token{
@@ -169,5 +196,49 @@ func TestParseDictionaryRequiresPairs(t *testing.T) {
 	}
 	if got := err.Error(); got != "parser: dictionary literal requires key/value pairs at 1:9" {
 		t.Fatalf("unexpected diagnostic: %q", got)
+	}
+}
+
+func TestParseRejectsUnknownTokenKind(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.Kind(255), Start: lexer.Position{Line: 2, Column: 4}},
+		{Kind: lexer.EOF},
+	}
+	if _, err := New(tokens).Parse(); err == nil {
+		t.Fatal("expected unknown token kind error")
+	}
+}
+
+func TestParseAllAtomKinds(t *testing.T) {
+	program := parseSource(t, "12 1.5 executable /literal (text)")
+	if len(program.Nodes) != 5 {
+		t.Fatalf("got %d atoms, want 5", len(program.Nodes))
+	}
+	for i, node := range program.Nodes {
+		if node.Kind != AtomNode {
+			t.Errorf("node %d kind = %v, want AtomNode", i, node.Kind)
+		}
+	}
+	want := []lexer.Kind{lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.String}
+	for i, kind := range want {
+		if program.Nodes[i].Token.Kind != kind {
+			t.Errorf("atom %d token kind = %v, want %v", i, program.Nodes[i].Token.Kind, kind)
+		}
+	}
+}
+
+func TestParserCopiesInputTokens(t *testing.T) {
+	tokens, err := lexer.New([]byte("42")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := New(tokens)
+	tokens[0].Kind = lexer.Illegal
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(program.Nodes) != 1 || program.Nodes[0].Token.Kind != lexer.Integer {
+		t.Fatalf("parser did not retain its token snapshot: %#v", program)
 	}
 }
