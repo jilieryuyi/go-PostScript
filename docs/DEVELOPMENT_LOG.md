@@ -588,3 +588,10 @@
 - 扩展 `parser/parser_test.go`：覆盖 BOS 未知对象类型 7、8、11、127，以及 `binaryObjectNode` 的负索引/上界索引。
 - 维持 Parser 模块单文件集中测试，不新增测试文件。
 - 仅完成测试代码提交；Actions 尚未执行测试步骤，待 CI Runner 恢复后运行 `go test ./...` 和 Lexer/Parser 覆盖率测量。
+
+## 2026-12-17 — Parser BOS helper 防御性输入
+
+- 修复 `binaryObjectNode` 对 nil sequence 的潜在 panic：现在返回 `SyntaxError`。
+- nil recursion-path map 自动初始化，避免内部测试/调用者误传 nil 时在递归标记处 panic。
+- 新增对应回归测试，集中追加至 `parser/parser_test.go`，未创建额外测试文件。
+- 本次仅完成 GitHub 源码提交；CI runner 未启动测试步骤，尚无实际 go test / cover 结果。
