@@ -3459,3 +3459,31 @@ func TestCloneTokenValuePreservesByteSliceIdentityAcrossBinarySequence(t *testin
 		t.Fatalf("cross-container cloned aliases diverged: top=%v nested=%v", clonedTop, clonedNested)
 	}
 }
+
+
+func TestNewPreservesSharedByteSliceAcrossTokenValues(t *testing.T) {
+	backing := []byte{31, 37, 41, 43}
+	first := backing[:2]
+	second := backing[:2]
+	tokens := []lexer.Token{
+		{Kind: lexer.String, Value: first},
+		{Kind: lexer.String, Value: second},
+	}
+	parser := New(tokens)
+	clonedFirst := parser.tokens[0].Value.([]byte)
+	clonedSecond := parser.tokens[1].Value.([]byte)
+	if len(clonedFirst) != 2 || cap(clonedFirst) != 4 || len(clonedSecond) != 2 || cap(clonedSecond) != 4 {
+		t.Fatalf("cloned token len-cap = %d/%d and %d/%d, want 2/4 for both", len(clonedFirst), cap(clonedFirst), len(clonedSecond), cap(clonedSecond))
+	}
+	if &clonedFirst[:cap(clonedFirst)][0] != &clonedSecond[:cap(clonedSecond)][0] {
+		t.Fatal("token payloads sharing one source byte slice lost their shared clone backing")
+	}
+	backing[0] = 99
+	if clonedFirst[0] != 31 || clonedSecond[0] != 31 {
+		t.Fatalf("cloned token payload aliases source: %v / %v", clonedFirst, clonedSecond)
+	}
+	clonedFirst[1] = 88
+	if clonedSecond[1] != 88 {
+		t.Fatalf("cloned token payload aliases diverged: %v / %v", clonedFirst, clonedSecond)
+	}
+}
