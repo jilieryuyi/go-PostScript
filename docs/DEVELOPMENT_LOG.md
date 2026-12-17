@@ -1364,3 +1364,11 @@
 - 最新 Go CI Run 806（`50014524476`）Job `154172190582` 与 Runner Diagnostic Run 94（`50014524538`）Job `154172191319` 均未提供执行步骤（`steps=null`）。再次尝试从执行容器访问 GitHub，DNS 仍无法解析 `github.com`。
 - 本轮完成 Lexer 主扫描与 BOS 解码路径、Parser 测试组织及语法支持记录的静态盘点；没有发现足以在无法运行测试时安全修改的确定性缺陷，因此没有改动生产代码或盲目添加用例。
 - 未运行 gofmt、go test、race、fuzz、vet；没有生成独立 coverprofile。Lexer / Parser 100% 语句覆盖率仍未测量。执行通道恢复后必须按覆盖率报告补测，不以测试函数数量代替覆盖率。
+
+
+## 2026-12-17 — Go CI 重试结果
+
+- 针对 Go CI Run 808（Run ID `50014779465`）执行了单 Job 重试。重试 attempt 2 仍以 failure 结束，Job ID 更新为 `154173370004`，Jobs API 仍返回 `steps=null`，日志下载端点返回 BlobNotFound；未获得 checkout、Go 安装或测试命令的执行记录。
+- 同一提交对应的 Runner Diagnostic Run 96（Run ID `50014779468`）也失败。由于两个不同 workflow 分别使用 `ubuntu-24.04` 与 `windows-latest`，均没有步骤记录，现有证据更符合 GitHub-hosted runner 分配/启动层面的共同阻塞；但不能仅凭这些 API 响应断言账户额度或具体平台根因。
+- CI workflow 本身已配置基线 `go test ./...`、Lexer/Parser 独立 coverage profile、race、fuzz 与 vet。当前缺的是 runner 实际启动，而不是缺少覆盖率采集步骤。
+- 本次重试未产生测试或覆盖率证据；不修改 CI 命令、不报告测试通过。需要在 GitHub Actions 页面检查仓库/账户 runner 可用性与 billing/usage 限制，或在可访问私有仓库的本地 Go 环境执行同一套命令。
