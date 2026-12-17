@@ -809,3 +809,11 @@
 - 最新提交 `aed322e1dd2e53d411508166b13d32fdb51040bf` 对应 Go CI Run 473（`49986649139`）：Run 为 failure，但 Job 返回 `steps=null`、`logs_url=null`，未提供 Runner 执行步骤。该状态不能证明代码测试失败，也不能证明测试通过。
 - 当前仍无可核验的 `go test ./...`、`go test -race ./...`、`go vet ./...` 或 Lexer/Parser 语句覆盖率报告。不得把已编写测试的数量当成覆盖率，也不得宣称语言解析已达到 100%。
 - 下一轮应优先恢复可执行的 Go 验证路径；取得真实覆盖率后，按 `go tool cover -func` 的未覆盖函数/语句回到现有两个测试文件补齐。规范语法项清单与 Go 语句覆盖率继续分别统计。
+
+
+## 2026-12-17 — Lexer 换行状态清理
+
+- 检查 `lexer/lexer.go` 的源位置推进逻辑，发现 `Lexer.pendingCR` 从未被赋值，`advance` 中对应的延迟 CR 分支不可达。
+- 删除无效状态字段及不可达分支；现有 `advance` 仍直接将 CR 与紧随其后的 LF 合并为一次换行，保持 CR、LF、CRLF 的既有位置语义。
+- 没有新增测试文件；换行行为继续由 `lexer/lexer_test.go` 中已有的 CR/LF、CRLF、二进制载荷边界测试覆盖。
+- 代码提交：`1792c6af96b064c29232b583a0b62636949cb0ff`。尚未取得有效 Runner 日志，不能声称测试通过；本次修改需在 CI 恢复后验证。
