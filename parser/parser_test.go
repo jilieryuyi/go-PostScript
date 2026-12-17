@@ -1166,3 +1166,25 @@ func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T)
 		}
 	}
 }
+
+func TestBinaryObjectNodeRejectsUnsupportedObjectTypes(t *testing.T) {
+	for _, objectType := range []byte{7, 8, 11, 127} {
+		t.Run(fmt.Sprintf("type-%d", objectType), func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: objectType}}}
+			_, err := binaryObjectNode(seq, 0, map[int]bool{}, 0, lexer.Position{Line: 3, Column: 5}, lexer.Position{Line: 3, Column: 6}, 16)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != fmt.Sprintf("unsupported binary object type %d", objectType) {
+				t.Fatalf("error = %#v, want unsupported type %d", err, objectType)
+			}
+		})
+	}
+}
+
+func TestBinaryObjectNodeRejectsNegativeAndPastEndIndices(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}}}
+	for _, index := range []int{-1, len(seq.Objects)} {
+		if _, err := binaryObjectNode(seq, index, map[int]bool{}, 0, lexer.Position{}, lexer.Position{}, 16); err == nil {
+			t.Errorf("index %d should be rejected", index)
+		}
+	}
+}
