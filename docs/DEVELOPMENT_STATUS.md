@@ -272,3 +272,14 @@
 - Workflow 首先执行完整的 `go test ./...`；随后分别为 `./lexer` 与 `./parser` 生成 atomic coverage profile，并输出 `go tool cover -func` 的逐函数覆盖率明细；最后上传两个 profile 作为 14 天保留的 Actions artifact。
 - 此 workflow 为覆盖率目标提供可重复、可审计的测量入口，不设置未经基线测量的虚假阈值，也不把测试声明数量当作覆盖率。
 - 本次提交后仍需以 Actions 实际运行结果为准。此前 runner jobs 多次在 runner 分配前失败，因此本地/CI 测试与 100% 覆盖率均未验收；待 runner 可用后，根据 profile 的未覆盖语句继续补入现有 `lexer/lexer_test.go`、`parser/parser_test.go`。
+
+
+## 2026-12-17 — Actions Job runner 分配字段核验
+
+- 当前 main HEAD：`e8ba395d383af48ec598ceeb32ee6c7893c1b320`。本轮没有改动 Parser/Lexer 生产逻辑或测试。
+- 重新核验覆盖率 workflow：`Parser and Lexer Coverage`（workflow ID `458007252`）状态为 `active`，因此不是该 workflow 被禁用。最近 Run `50071771492` 的 attempt 3 中，Job `154370257649` 在约 2 秒内失败；Jobs REST 明确返回 `runner_id=0`、空 `runner_name`、`steps=[]`、`labels=[ubuntu-latest]`。
+- Runner Diagnostic Run `50071771434` 的 attempt 2：Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个 job 全部没有 runner 分配或 steps；Ubuntu 22.04 的重跑也未产生步骤。Go CI Run `50071771387` 同样在约 3 秒内失败，未分配 runner。
+- 以上证据将阻塞点收窄为 GitHub Actions job 未获得 runner，而非工作流步骤中的 Go 编译或测试失败。现有连接不允许读取 Actions permissions / runner 管理端点，因而无法进一步区分账户额度/计费限制、仓库 Actions 策略或 GitHub 服务端分配问题；不臆测具体根因。
+- 本地容器确认 Go `1.23.2` 已安装，但访问 GitHub 远程仓库时 DNS 解析失败，无法克隆源码。当前也没有完整本地源码副本，因此不能运行本地测试。
+- 本轮未执行 `go test`、race、fuzz、vet；未生成 `lexer.cover` / `parser.cover`。两个包语句覆盖率仍为**未测量**，100% 目标未验收。测试继续集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
+- 恢复路径：仓库所有者需在 GitHub 仓库 Settings → Actions → General 检查 Actions 是否允许运行，并在账户 Billing / Actions usage 检查额度或限制；同时检查 GitHub Status 的 Actions 服务状态。runner 可分配后再运行完整测试与覆盖率，不再对同一无 runner job 做无效重复重试。
