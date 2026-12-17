@@ -3099,3 +3099,56 @@ func TestParseRejectsMalformedEncodedNamePayload(t *testing.T) {
 		})
 	}
 }
+
+func TestParseRejectsMalformedAtomicTokenPayloads(t *testing.T) {
+	tests := []struct {
+		name string
+		kind lexer.Kind
+		value any
+	}{
+		{name: "integer", kind: lexer.Integer, value: "1"},
+		{name: "real", kind: lexer.Real, value: int64(1)},
+		{name: "name", kind: lexer.Name, value: int64(1)},
+		{name: "literal name", kind: lexer.LiteralName, value: nil},
+		{name: "immediately evaluated name", kind: lexer.ImmediatelyEvaluatedName, value: false},
+		{name: "string", kind: lexer.String, value: []byte("text")},
+		{name: "boolean", kind: lexer.Boolean, value: "true"},
+		{name: "null", kind: lexer.Null, value: false},
+		{name: "mark", kind: lexer.Mark, value: int64(0)},
+		{name: "encoded name", kind: lexer.EncodedName, value: "system-name"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: tt.kind, Value: tt.value},
+				{Kind: lexer.EOF},
+			}
+			if _, err := New(tokens).Parse(); err == nil {
+				t.Fatalf("expected malformed %s payload error", tt.kind)
+			}
+		})
+	}
+}
+
+func TestParseAcceptsValidAtomicTokenPayloads(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(1)},
+		{Kind: lexer.Real, Value: float64(1.5)},
+		{Kind: lexer.Name, Value: "name"},
+		{Kind: lexer.LiteralName, Value: "literal"},
+		{Kind: lexer.ImmediatelyEvaluatedName, Value: "immediate"},
+		{Kind: lexer.String, Value: "string"},
+		{Kind: lexer.Boolean, Value: true},
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 7}},
+		{Kind: lexer.Null},
+		{Kind: lexer.Mark},
+		{Kind: lexer.EOF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("valid atomic payloads rejected: %v", err)
+	}
+	if len(program.Nodes) != len(tokens)-1 {
+		t.Fatalf("parsed node count = %d, want %d", len(program.Nodes), len(tokens)-1)
+	}
+}
