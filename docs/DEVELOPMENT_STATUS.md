@@ -851,3 +851,8 @@ go vet ./...
 - Lexer 测试新增 Type 6 系统名称索引两种 attribute bit 的成对验证，并覆盖 unresolved 与 resolver 两种扫描模式。
 - 测试集中在 `lexer/lexer_test.go`；提交：`c669e782517764c57930da9d4929c64bc92b9ca0`。
 - 测试执行与覆盖率仍未验证。
+
+## 2026-12-17 — BOS Type 6 Parser 集成验证项
+
+- 补充 Parser 集成回归：系统名称解析器将 Type 6 索引解析为普通名称后，AST 仍保留 `ImmediatelyEvaluatedName`，且节点不得变为 executable；测试沿用 `parser/parser_test.go` 的既有用例 `TestParseResolvedBinaryObjectSequenceNames`。提交：`38e1a98e395ffb153ed83c4ba8897d268f54f509`。
+- 该回归已提交，尚待 CI Runner 实际执行。
