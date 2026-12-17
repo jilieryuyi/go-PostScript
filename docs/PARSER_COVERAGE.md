@@ -1,3 +1,11 @@
+## 2026-12-17 — 最新提交 CI 执行状态复核
+
+- 最新文档提交 `c7679800b7939a96423d121b44d4de1252764a39` 对应 Go CI Run `50048879082`（#1019），Job `154289851964`（test）以 failure 结束，但 GitHub 返回的 Job steps 为 `null`。
+- 同提交的 Runner Diagnostic Run `50048879010`（#307）中，Ubuntu、Windows、macOS、Ubuntu 22.04 四个 smoke-test jobs（`154289853605`、`154289854202`、`154289854241`、`154289854606`）全部 failure，steps 同样为 `null`。
+- 这表明本次工作流仍未提供任何实际测试步骤的执行证据；不能把 run 的 failure 解释为 Go 测试断言失败，也不能视为测试通过。
+- 本轮再次审查 Parser 测试文件，确认已有集中测试覆盖 token 快照克隆、循环/共享引用、切片容量隔离、原子 payload 合法与非法输入、复合结构入口防御等路径。没有发现足以在缺少 coverprofile 时可靠断言为“未覆盖”的分支，因此不为制造测试数量而重复添加用例。
+- 当前无可用 `lexer.cover` / `parser.cover`，Lexer/Parser 语句覆盖率继续为**未测量**。恢复可运行 Runner 后，必须先执行全量测试并采集独立 coverprofile，再以 `go tool cover -func` 的逐函数结果指导下一轮补测。
+
 ## 2026-12-17 — Parser 原子 Token 校验分支补测
 
 - 当前代码提交：`262b616e75f8e5c6f641c491c71a5074f7f2efd5`。
