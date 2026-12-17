@@ -660,3 +660,10 @@
 - 在现有 `lexer/lexer_test.go` 增加集中式表驱动测试，覆盖 Binary Token 紧邻 ASCII 数字和名称、注释内部包含二进制 token 起始字节、括号字符串内部包含高位字节等上下文。
 - 验证扫描器只在合法 token 边界切换编码：注释和字符串中的高位字节保持其上下文含义，ASCII name/number 遇到 128–159 起始字节时正确终止。
 - 不新增测试文件。该测试尚待有效 Runner 实际执行；当前 Actions job 的 runner_id=0、steps=[]，仍无法取得 Go 测试结果。
+
+
+## 2026-12-17 — Binary Token / BOS Fuzz 种子扩展
+
+- 扩展现有 `FuzzLexerNeverPanics`：为 Binary Token 132–149 的整数、定点数、IEEE/native real、boolean、短/长字符串、system-name 和 homogeneous array 增加有效与边界种子。
+- 扩展现有 `FuzzParserNeverPanics`：增加二进制原子对象、BOS normal/little-endian header、homogeneous array 与 ASCII/Binary 混合流种子。
+- 沿用 lexer/lexer_test.go、parser/parser_test.go 中已有 Fuzz 函数，不新增测试文件。Fuzz 种子被加入不代表已经执行 fuzz campaign；仍需可用 Runner 实际运行并记录执行样本数。
