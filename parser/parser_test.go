@@ -264,20 +264,33 @@ func FuzzParserNeverPanics(f *testing.F) {
 	// Empty subsidiary array at the end of the record region.
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0, 0, 0, 8})
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0xff, 0xff, 0xff, 0xff})
+	// Keep small local BOS builders here: lexer test helpers are package-private.
+	bosRecord := func(kind byte, length uint16, value uint32) []byte {
+		record := make([]byte, 8)
+		record[0] = kind
+		binary.BigEndian.PutUint16(record[2:4], length)
+		binary.BigEndian.PutUint32(record[4:8], value)
+		return record
+	}
+	bosSequence := func(topCount byte, payload []byte) []byte {
+		source := []byte{128, topCount, 0, 0}
+		binary.BigEndian.PutUint16(source[2:4], uint16(4+len(payload)))
+		return append(source, payload...)
+	}
 	// Exercise parser materialization for each supported BOS object kind and graph shape.
 	for _, payload := range [][]byte{
-		bosObject(0, 0, 0, false),
-		bosObject(1, 0, 0xffffffff, false),
-		bosObject(2, 0, 0x3f800000, false),
-		append(bosObject(3, 3, 8, false), []byte("foo")...),
-		bosObject(4, 0, 1, false),
-		append(bosObject(5, 2, 8, false), []byte("ok")...),
-		bosObject(6, 0xffff, 7, false),
-		bosObject(9, 1, 0, false),
-		bosObject(10, 0, 0, false),
-		append(bosObject(9, 1, 8, false), bosObject(1, 0, 42, false)...),
+		bosRecord(0, 0, 0),
+		bosRecord(1, 0, 0xffffffff),
+		bosRecord(2, 0, 0x3f800000),
+		append(bosRecord(3, 3, 8), []byte("foo")...),
+		bosRecord(4, 0, 1),
+		append(bosRecord(5, 2, 8), []byte("ok")...),
+		bosRecord(6, 0xffff, 7),
+		bosRecord(9, 1, 0),
+		bosRecord(10, 0, 0),
+		append(bosRecord(9, 1, 8), bosRecord(1, 0, 42)...),
 	} {
-		f.Add(bosNormal(128, 1, payload, false))
+		f.Add(bosSequence(1, payload))
 	}
 	// Include primitive binary tokens, homogeneous arrays, and mixed ASCII/binary streams.
 	for _, seed := range [][]byte{
