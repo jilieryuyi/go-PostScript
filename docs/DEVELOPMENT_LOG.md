@@ -855,3 +855,10 @@
 - 更新 `.github/workflows/ci.yml`，将源代码 Fuzz 与任意 Token 流 Fuzz 拆为两个独立步骤，均运行 5 秒。
 - 提交：`7add93816d00db5555d74916fdd473be71e9d85b`。
 - 本次 workflow 变更尚未取得有效 Runner 步骤与日志；不能将 CI 配置存在视为 Fuzz 已运行。
+
+## 2026-12-17 — Parser BOS Fuzz 元数据与引用边界扩展
+
+- 扩展 `FuzzParserArbitraryTokenStreams` 中 BOS payload 生成：TopLevelCount 现在覆盖负数、0、合法边界及超过对象记录数的值。
+- 数组引用覆盖自引用、有效子记录、记录表末尾零长度引用和越界引用，使 Fuzz 同时探索递归环、空范围与错误路径。
+- 保持 Parser 测试集中于 `parser/parser_test.go`，未新增测试文件，也未改变生产解析行为。
+- 提交：`cd2177c56828639f04f32c355e15ede77e79cd7d`。仍未取得 Go Fuzz 实际执行日志。
