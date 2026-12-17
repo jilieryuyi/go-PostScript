@@ -173,3 +173,11 @@
 - 最新 Go CI Run `50068392655` 与 Runner Diagnostic Run `50068392541` 均 completed/failure。Go CI Job `154357096733` 的 `runner_id=0`、`steps=[]`；Diagnostic 四平台 jobs 同样 `runner_id=0`、`steps=[]`。这表示未进入工作流步骤，不能据此认定测试代码失败或通过。
 - 未取得可运行 Go runner，未执行 go test、gofmt、race、fuzz、vet；没有 coverprofile。Lexer/Parser 语句覆盖率仍为未测量，100% 目标未验收。
 - 下一步优先解决 Actions Runner 启动阻塞；恢复后先运行 gofmt 与 go test ./...，再采集两个包独立 coverprofile，依据真实未覆盖语句继续补测。
+
+
+## 2026-12-17 — Parser composite precondition tests finalized
+
+- 当前 main HEAD：`db6f1c6539e864fcf074d78fa4a0ab526fc93353`。Parser 测试文件新增 `TestParseCompositePreconditionErrors` 与 `TestParseDictionaryPreconditionErrors`，并整理新增代码格式；Parser 测试仍集中在 `parser/parser_test.go`。
+- 静态审计：Lexer 173 个、Parser 132 个顶层 Test/Fuzz 声明，均无重复函数名；测试文件总数仍为两个：`lexer/lexer_test.go`、`parser/parser_test.go`。
+- 对最新 HEAD 触发的 Go CI Run `50068566846`，Job `154357706199` failure、`runner_id=0`、`steps=[]`；Runner Diagnostic Run `50068567143` 的 Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个 Job（`154357705116`、`154357705630`、`154357705632`、`154357705777`）也全部 `runner_id=0`、`steps=[]`。Go 命令没有执行。
+- 当前无可用 Go 执行结果和 coverprofile；本轮新增测试未验证编译/通过。Lexer/Parser 语句覆盖率仍为未测量，100% 目标未验收。
