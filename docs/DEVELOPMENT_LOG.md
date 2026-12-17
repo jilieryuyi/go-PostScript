@@ -614,3 +614,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - CI 配置仍具备全量测试、Lexer/Parser 独立 coverprofile、100.0% 语句覆盖率门禁、Race、Fuzz、Vet；但本轮没有任何 Go 命令执行证据，也没有 coverage artifacts。
 - Lexer 与 Parser 测试仍按模块分别集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`。覆盖率仍为**未测量**，100% 未验收；没有真实未覆盖语句清单，不猜测性修改解析器或堆叠测试。
 - 下一步需由仓库/组织管理员检查 GitHub Actions hosted-runner availability、账户/组织 Billing 与 concurrency limits、Actions policies。恢复后立即执行全量测试和独立覆盖率，再按真实未覆盖语句定向补齐。
+
+
+
+## 2026-12-18 — main HEAD 1549eeb：ubuntu-latest 覆盖率工作流前置诊断
+
+- 基线提交：`1549eeb5c68fe34c4435f8e31a5042b045c03ea2`，只在 `main` 操作。
+- 在 `.github/workflows/parser-lexer-coverage.yml` 的 coverage job 最前面增加 Runner preflight step，输出 `RUNNER_OS`、`RUNNER_ARCH`、`ImageOS`、`ImageVersion` 和 UTC 时间。该工作流使用 `ubuntu-latest`，可与原 Go CI / Runner Diagnostic 的 `ubuntu-24.04` 标签形成对照；只有该 step 实际出现，才说明 Runner 已分配并启动。
+- 本次提交触发 Go CI Run `50186374582`、Runner Diagnostic Run `50186374639`、Parser and Lexer Coverage Run `50186374625`。三者均 completed/failure；Jobs API 对应 job `154772056269`、`154772056176`、`154772056515` 均返回 `steps=null`，没有 runner 或 shell 步骤证据。尤其使用 `ubuntu-latest` 的独立覆盖率 job 也未启动，因此当前证据不支持“仅 ubuntu-24.04 标签不兼容”这一解释。
+- 本轮没有 checkout 源码、运行 Go 测试或生成 coverage artifact；Lexer/Parser 语句覆盖率仍为**未测量**，100% 未验收。没有依据修改解析器或增加猜测性测试。
+- 由于多个 workflow 均在首个步骤之前失败，继续重复提交或重跑不会产生新的诊断信息。下一步应由仓库/组织管理员检查 Actions 托管 Runner 可用性、账户/组织 Billing 与 Actions policy；恢复后优先执行全量测试和两个包的独立 coverprofile。
