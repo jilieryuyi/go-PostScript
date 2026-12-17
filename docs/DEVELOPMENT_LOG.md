@@ -1080,3 +1080,11 @@
 - 扩展既有 `TestParseBinaryEncodedSystemNameUsesLiteralAttribute`，在同一测试中覆盖 Type 3 两种属性，以及 Type 6 两种互相矛盾的通用执行标志/编码属性；没有新增测试函数或测试文件。
 - 实现提交：`418430b6c8a123168380a9755ad60565ccb189d4`；测试提交：`cdbe3124343b20305c61a42959e3d0c739d2490b`。
 - 验证限制：GitHub Actions 最近 Job 在 Runner 分配前失败（`runner_id=0`、`steps=[]`）；本次 Go 测试、race、vet 和覆盖率尚未实际执行。不得将测试用例已提交等同于测试通过。
+
+
+## 2026-12-17 — BOS Type 6 Lexer 属性回归
+
+- 在现有 `lexer/lexer_test.go` 集中增加 `TestLexBOSImmediatelyEvaluatedSystemNameIgnoresAttribute`。
+- 覆盖 Type 6 系统名称索引在 executable 标志为 0/1 时的两条路径：不配置系统名称解析器时均保留相同索引且不产生 literal 属性；配置解析器时均解析为相同名称。
+- 不新增测试文件；测试尚待可用 Runner 执行。
+- 测试提交：`c669e782517764c57930da9d4929c64bc92b9ca0`。
