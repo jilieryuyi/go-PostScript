@@ -899,3 +899,11 @@ go vet ./...
 - 测试按模块集中维护，没有新增测试文件。提交：`8b644123e4bb738c5266a76a131be147da265649`（测试排版整理；功能测试提交：`251082ef3194c2e8928dbba5c667b037e4192ff4`）。
 - GitHub Actions Run 704（两次尝试）均在 Runner 分配前失败：job 没有 steps，runner ID 为 0，日志下载返回 BlobNotFound。未取得 gofmt/go test/race/vet/coverage 的实际执行结果。
 - 语言解析 100% 语句覆盖率仍未验证；不得将静态源码审查或测试数量当作覆盖率证明。
+
+
+## 2026-12-17 — BOS 名称属性矩阵断言修正
+
+- 修复 `TestParseBinaryObjectSequencePreservesNameExecutionAttributes` 中 AST 子节点数期望值：BOS 顶层对象数和属性矩阵均为 6，原断言误写为 4。
+- 静态复核 Parser 测试文件中的 Test/Fuzz 函数名，无重复名称；这不替代编译和运行测试。
+- 修正提交：`302230d306faabb70600c6b7183a7b79ddeb569c`；记录提交：`11acda2b52a12336b74aefa5d4017520c7a4b94e`。
+- 最新 CI Run 708 的 Job 仍为 `steps=null`、`logs_url=null`，没有可核实的 Go 测试执行结果。覆盖率仍未测量，100% 目标未验证。
