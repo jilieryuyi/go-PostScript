@@ -549,3 +549,11 @@
 - 未新增测试文件；本轮只补齐既有解析分支的集中回归用例，没有把测试提交误报为功能实现。
 - 测试尚未获得有效 Runner 执行日志；不宣称编译、测试或覆盖率通过。
 - 测试提交：`99fa44bae250e447b3382bf86894557fe706e7ce`。
+
+
+## 2026-12-17 — BOS Name 数据区边界回归
+
+- 扩展现有 `lexer/lexer_test.go` 的 `TestLexBinaryObjectSequenceRejectsMalformedInputs`，补充 Name 数据指向对象记录区、Name 字符串越过 sequence 末尾、Name 数据区起点未按 8 字节边界对齐三类非法输入。
+- 这些用例针对 Name 与 String 共用数据区边界扫描的关键路径；没有新增测试文件，也没有改动实现代码。
+- 测试提交：`f8f3bbd99f0416b17f0a0390eda453286fdaa6d6`。
+- 尚未取得 Go 测试执行日志；不宣称测试通过或覆盖率达标。
