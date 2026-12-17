@@ -395,3 +395,12 @@
 - Parser test contract correction is on `main`: `c5d9509`; formatting follow-up: `739f775`.
 - Parser and Lexer Coverage #15 and Go CI #1247 both failed before exposing any steps; Runner Diagnostic #535 completed Ubuntu/Windows smoke jobs with empty step lists. No test or coverage command execution can be confirmed.
 - No coverage artifact/profile exists. Lexer/Parser coverage remains unmeasured; 100% Parser coverage is not accepted. Tests remain grouped in the existing two module files.
+
+
+## 2026-12-17 — Continued parser coverage verification (main)
+
+- Rechecked the current main HEAD: `131b7dc67544c9299078ba5fb985208b2c8787c5`. Its Go CI run `50082907334` (#1251) completed with failure; job `154408176595` reports no runner steps. Runner Diagnostic run `50082908204` again has Ubuntu 22.04, Ubuntu 24.04, and Windows jobs failing without steps; macOS remains queued at inspection time.
+- Queried the latest Go CI job steps and run artifacts directly: the step list is empty and no artifacts were produced. Job-log retrieval returns Azure `BlobNotFound`. Thus there is still no evidence that checkout, Go setup, `go test ./...`, or coverage commands ran.
+- Attempted an independent local checkout to run tests, but this execution environment cannot resolve `github.com`; no local test execution or coverage profile is available from this session.
+- No speculative parser/lexer test cases or production changes were committed without executable feedback. Tests remain consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`; statement coverage remains **unmeasured**, and the 100% target remains unverified.
+- Next step: restore GitHub-hosted runner allocation and/or provide an environment with repository checkout and Go toolchain access. Then run the full suite, generate per-package coverprofiles, and fill only the function-level gaps shown by `go tool cover -func`.
