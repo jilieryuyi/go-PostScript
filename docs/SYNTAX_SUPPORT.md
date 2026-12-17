@@ -24,7 +24,7 @@
 | Array delimiters | `[`、`]` | implemented |
 | Procedure delimiters | `{`、`}` | implemented |
 | Dictionary delimiters | `<<`、`>>` | implemented |
-| Delimiter errors | 非法或不匹配定界符 | not-started |
+| Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
 
 ## 语法范围
@@ -41,6 +41,12 @@
 | Malformed input | 未闭合字符串/复合结构、孤立结束符 | implemented |
 | Diagnostics | 稳定错误类别和源位置 | implemented |
 
-## 当前实现记录\n\n- Lexer 首版已提交：支持空白/注释、整数/实数/基数数值、名称及 #xx 名称转义、括号字符串、十六进制字符串、ASCII85 字符串、数组/过程/字典定界符和源位置。\n- Parser 首版已提交：支持顶层对象序列、数组、过程、字典嵌套及结构错误检测。\n- 上述功能目前标记为 implemented；测试已编写，但尚未在本轮执行环境中运行，不能标记为 tested/conformant。\n\n## Lexer 首轮实现边界
+## 当前实现记录
 
-首轮实现覆盖空白与注释、十进制整数/实数、literal/executable name、括号字符串、数组/过程/字典定界符及源位置。十六进制/ASCII85 字符串和更完整的数值语法随后按规范补齐；矩阵必须如实标注，不得把首轮范围视为完整 PostScript 词法覆盖。
+- Lexer 首版已提交：支持空白/注释、整数/实数/基数数值、名称及 #xx 名称转义、括号字符串、十六进制字符串、ASCII85 字符串、数组/过程/字典定界符和源位置。
+- Parser 首版已提交：支持顶层对象序列、数组、过程、字典嵌套及结构错误检测。
+- 上述功能目前标记为 implemented；测试已编写，但尚未在本轮执行环境中运行，不能标记为 tested/conformant。
+
+## Lexer 首轮实现边界
+
+首轮实现覆盖表中标记为 implemented 的词法和结构解析项。仍需按规范核验数值边界、字符串转义细节、名称编码、复合对象语义及错误行为；当前状态不代表已通过测试或达到规范符合性。
