@@ -1431,3 +1431,10 @@
 
 - 在扩展 `TestParseDictionaryPreservesOperandSequence` 后复核测试清单时，发现编辑操作把紧邻的 `TestParseRejectsUnknownTokenKind` 声明与上一函数的闭合括号粘连，导致该测试函数未被独立识别。已修正声明换行，并重新核对 Lexer/Parser 测试函数数量分别为 144/98，与修改前一致。
 - 修正提交：`e1b6900c4eb3babf5b9281f2c822ef22aa3fe857`。该修正仅恢复测试源文件结构；仍需真实 Go Runner 执行编译与测试确认。
+
+
+## 2026-12-17 — ASCII85 全量空白字节回归
+
+- 新增 `TestLexASCII85AcceptsEveryPostScriptWhitespaceByte`，分别覆盖 PostScript scanner whitespace 的六种字节：NUL、HT、LF、FF、CR、SP，验证它们在 ASCII85 数据段内均被忽略，`z` 零组简写仍解码为四个零字节。
+- 同时断言 token.Text 保留原始编码字节，且 EOF offset 精确落在 `~>` 之后。测试集中放入 `lexer/lexer_test.go`，没有增加测试文件。
+- 提交：`271d7370340f474134bf9a21f2eaf6708b18245e`。当前未取得可执行 Go Runner 结果，不能据此宣称测试通过或覆盖率达标。
