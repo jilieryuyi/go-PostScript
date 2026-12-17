@@ -6,3 +6,11 @@
 - 这两次最新失败都发生在工作流步骤执行前，不能归因为 Go 测试断言失败，也不能据此判定代码测试通过。当前无法取得真实 Go 执行结果。
 - CI workflow 已配置 gofmt、`go test ./...`、Lexer/Parser 独立 coverprofile、race、三组 fuzz 和 `go vet`。当前没有可用 coverprofile 或 `go tool cover -func` 输出；全量测试、race、fuzz、vet 均未获得实际执行证据。100% Lexer/Parser 语句覆盖率仍未测量、未验收。
 - 下一步门禁：先取得真实 Go runner 执行结果；运行全量测试并分别采集 `lexer.cover` / `parser.cover`，按 `go tool cover -func` 列出的未覆盖语句定向扩充现有测试文件，再复测全套质量检查。不得虚报测试结果或覆盖率。
+
+
+## 2026-12-17 — Go CI 失败任务复跑
+
+- 已对 Go CI Run `50045368251`（run #1000）执行失败任务重跑；重跑后仍为 failure，Job `154277894128` 的 steps 为空且没有可用日志。
+- Runner Diagnostic Run `50045368182`（run #288）的 Ubuntu/Windows Jobs `154277894276` / `154277893645` 同样没有 steps。该证据表明工作流仍未进入测试步骤，不能归因于 Go 代码或测试断言。
+- 测试布局不变：Lexer 171 个、Parser 115 个 Test/Fuzz 声明，分别集中在各自模块测试文件中。声明数量不是覆盖率。
+- 没有 coverprofile，因此 Lexer/Parser 语句覆盖率仍为**未测量**；100% 目标未验收。恢复执行后必须运行 `go test ./...`、独立 coverprofile、race、fuzz 和 vet，再依据 `go tool cover -func` 补测。
