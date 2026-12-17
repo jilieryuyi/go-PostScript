@@ -109,7 +109,7 @@ func (l *Lexer) Next() (Token, error) {
 	case '(':
 		return l.scanString(start)
 	case '/':
-		return l.scanName(start, true)
+		return l.scanName(start)
 	case '<':
 		if l.hasPrefix("<<") {
 			l.advanceN(2); return l.token(DictionaryStart, start, nil), nil
@@ -156,15 +156,12 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 	return l.token(Name, start, name), nil
 }
 
-func (l *Lexer) scanName(start Position, literal bool) (Token, error) {
-	kind := Name
-	if literal {
-		l.advance() // /
-		kind = LiteralName
-		if !l.eof() && l.peek() == '/' {
-			l.advance() // second slash: immediately evaluated name
-			kind = ImmediatelyEvaluatedName
-		}
+func (l *Lexer) scanName(start Position) (Token, error) {
+	l.advance() // /
+	kind := LiteralName
+	if !l.eof() && l.peek() == '/' {
+		l.advance() // second slash: immediately evaluated name
+		kind = ImmediatelyEvaluatedName
 	}
 	nameStart := l.off
 	for !l.eof() && !isDelimiterOrSpace(l.peek()) {
