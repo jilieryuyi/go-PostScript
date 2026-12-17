@@ -232,3 +232,8 @@
 - 现有结果不足以确定具体根因；不把失败归咎于 Parser/Lexer 代码，也不把它表述为已确认的 GitHub 平台事故。
 - Parser/Lexer 测试仍按模块集中；上次静态声明审计为 Parser 130、Lexer 171，无重名。声明计数不是覆盖率。
 - Lexer/Parser 语句覆盖率仍为**未测量**，无 coverprofile/coverage artifact。不得宣称 100%。恢复可执行环境后，以实际 `go test` 与 `go tool cover -func` 报告为依据补测，并结合 PostScript 规范逐项核对语言语法覆盖。
+
+
+## 2026-12-17 — Actions Job 元数据复核
+
+Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 秒，`runner_id=0`、Runner 名称为空、`steps=[]`、`logs_url=null`。日志下载接口返回 `404 BlobNotFound`，Run 无 artifacts。Go CI workflow 本身状态为 `active`。这些证据说明本次尝试没有可审计的测试/覆盖率步骤输出，但不足以确定基础设施失败的具体责任方。Lexer/Parser 的测试执行与语句覆盖率仍未测量；不得把静态测试声明计数当作覆盖率或测试通过率。
