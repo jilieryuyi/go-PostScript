@@ -17,12 +17,14 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
-| lexer | `lexer/lexer_test.go` | 137 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
+| lexer | `lexer/lexer_test.go` | 138 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
 | parser | `parser/parser_test.go` | 100 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
 
-## Language grammar regression corpus\n\n`lexer/lexer_test.go` includes a compact numeric-token corpus based on Adobe's *PostScript Language Reference*, 3rd edition, section 3.2. It checks the published decimal integer, real, and radix-number examples, preserving source spelling and verifying decoded values. Numeric-looking words outside the grammar are separately checked as names. This corpus is a targeted regression set, not a substitute for a complete PLRM grammar corpus.\n\n## Coverage gates
+## Language grammar regression corpus
+
+`lexer/lexer_test.go` includes a compact numeric-token corpus based on Adobe's *PostScript Language Reference*, 3rd edition, section 3.2. It checks the published decimal integer, real, and radix-number examples, preserving source spelling and verifying decoded values. Numeric-looking words outside the grammar are separately checked as names. This corpus is a targeted regression set, not a substitute for a complete PLRM grammar corpus.\n\n## Coverage gates
 
 The CI workflow currently runs:
 
@@ -54,4 +56,4 @@ The most recent push run inspected for commit `6ee562182d657fbebba830db7a34deb1e
 2. Use the profiles to identify remaining uncovered statements in `lexer` and `parser`.
 3. Prioritize missing grammar productions and malformed syntax paths over runtime/operator work.
 4. Add related cases to `lexer/lexer_test.go` or `parser/parser_test.go`; only split files when a package's test file becomes materially difficult to navigate.
-5. Re-run all quality gates and update this audit with the measured results and commit SHA.\n\nLatest lexer grammar-corpus commit: `784c3e24d55c5e6079e9f7e7a4e9017920f57748`. Latest parser delimiter-matrix commit: `60dc9dbfa1f0179b035f0b78007b976e49e7048c`. GitHub workflow-run lookups returned no push run for these commits at the time of the audit; the new tests have therefore not yet been independently confirmed by CI.
+5. Re-run all quality gates and update this audit with the measured results and commit SHA.\n\nLatest lexer numeric grammar commit: `784c3e24d55c5e6079e9f7e7a4e9017920f57748`; exhaustive name-escape byte corpus: `8cfc18be51d9406e8eb592099adab68b3d67f921`. Latest parser delimiter-matrix commit: `60dc9dbfa1f0179b035f0b78007b976e49e7048c`. GitHub workflow-run lookups returned no push run for these commits at the time of the audit; the new tests have therefore not yet been independently confirmed by CI.
