@@ -1318,3 +1318,49 @@ func TestLexBinaryObjectSequenceAcceptsEmptyExtendedHeader(t *testing.T) {
 		})
 	}
 }
+
+func TestLexBinaryPayloadPreservesLineAccounting(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		wantLine, wantColumn int
+	}{
+		{
+			name: "crlf-inside-payload",
+			source: []byte{142, 2, '\\r', '\\n', '4', '2'},
+			wantLine: 2, wantColumn: 1,
+		},
+		{
+			name: "cr-at-payload-boundary-before-lf",
+			source: []byte{142, 1, '\\r', '\\n', '4', '2'},
+			wantLine: 2, wantColumn: 1,
+		},
+		{
+			name: "cr-at-payload-boundary-before-token",
+			source: []byte{142, 1, '\\r', '4', '2'},
+			wantLine: 2, wantColumn: 1,
+		},
+		{
+			name: "lf-inside-payload",
+			source: []byte{142, 1, '\\n', '4', '2'},
+			wantLine: 2, wantColumn: 1,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New(tt.source).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != String || tokens[0].Value != string(tt.source[2:2+int(tt.source[1])]) {
+				t.Fatalf("unexpected binary string tokens: %#v", tokens)
+			}
+			if tokens[1].Kind != Integer || tokens[1].Value != int64(42) {
+				t.Fatalf("following token = %#v, want integer 42", tokens[1])
+			}
+			if tokens[1].Start.Line != tt.wantLine || tokens[1].Start.Column != tt.wantColumn {
+				t.Fatalf("following token position = %+v, want %d:%d", tokens[1].Start, tt.wantLine, tt.wantColumn)
+			}
+		})
+	}
+}
