@@ -991,3 +991,14 @@ func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
 		t.Fatalf("resolved object values = %#v", seq.Objects)
 	}
 }
+
+func TestLexBinaryObjectSequenceRejectsUnknownResolvedSystemName(t *testing.T) {
+	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+		if index == 1 { return "add", true }
+		return "", false
+	})
+	record := bosObject(3, 0xffff, 2, false)
+	if _, err := NewWithSystemNameResolver(bosNormal(128, 1, record, false), resolver).All(); err == nil {
+		t.Fatal("expected unknown BOS system-name index to fail")
+	}
+}
