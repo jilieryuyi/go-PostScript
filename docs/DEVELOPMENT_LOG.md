@@ -320,7 +320,7 @@
 - Homogeneous Number Array 新增 representation 边界：0/31、32/47、48/49、128/159、160/175、176/177。0、32、128、160 应输出 Integer，其余有效编码输出 Real。
 - 增加非法 representation（50、127、178、255）、空数组和后续 token 连续扫描用例。
 - Parser 新增 homogeneous array 元素类型保真用例，覆盖四种 scale=0 编码与四种非零 scale 编码。
-- 静态检查 Lexer 74 个、Parser 37 个 Test/Fuzz 函数名无重复。曾发现 Parser 测试新增了不必要的 reflect 引用，已改为标量直接比较；仍未执行 Go 编译。
+- 静态检查 Lexer 76 个、Parser 37 个 Test/Fuzz 函数名无重复。曾发现 Parser 测试新增了不必要的 reflect 引用，已改为标量直接比较；仍未执行 Go 编译。
 - 最新 Actions job 仍无 steps/logs，不能据此认定测试通过。
 
 - 在边界矩阵后补充 malformed input 测试：Binary Token 137 的保留 representation 必须报错；Homogeneous Number Array 的 8 种有效表示类别，在单元素和最大 16-bit 元素数下均拒绝截断数据。
