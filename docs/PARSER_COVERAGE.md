@@ -37,3 +37,12 @@
 - Go CI Run `50046209162`（#1010）Job `154280792311` 没有 steps；Diagnostic Run `50046209300`（#298）三个平台 jobs `154280791862`、`154280792390`、`154280792451` 也都没有 steps。
 - 对每个 job 查询 steps 均返回空数组；下载 job logs 均返回 `BlobNotFound`；两个 workflow run 的 artifacts 均为空。
 - 目前没有任何可核验的测试日志、`lexer.cover` 或 `parser.cover`。Parser 覆盖率保持**未测量**；不能以 CI failure 直接推断代码测试失败，也不能声称达到 100%。
+
+## 2026-12-17 — 跨平台 Runner 探测复核
+
+- 在 main 提交 `44073d7be062ab60075860d57d2e5a2379797561` 中增加 macOS smoke-test，扩大 Runner 池诊断范围。
+- 对应 Diagnostic Run `50047754098`（#302）：Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个 Job 全部 failure；Job ID 分别为 `154286077459`、`154286077002`、`154286077458`、`154286077343`。
+- Go CI Run `50047754076`（#1014）Job `154286076995` 同样 failure。
+- 五个 Job 均没有 steps 或可用日志；逐个请求日志均返回 `BlobNotFound`。Diagnostic Run 没有 artifacts。跨平台探测未能启动实际命令，因此不能归因于 Go 代码或测试断言。
+- 结论：当前 Actions 执行基础设施对多个 Runner 平台均未提供可执行 Job；继续增加平台探测或重复重跑不能产生覆盖率证据。需要先恢复仓库 Actions Runner/服务可用性。
+- Lexer/Parser 覆盖率仍为**未测量**，没有 `lexer.cover` / `parser.cover`。恢复执行后仍须先运行全量测试，再分别生成并审查两个包的覆盖率报告；不得将 CI 的基础设施失败表述为测试通过或代码失败。
