@@ -1041,6 +1041,33 @@ func TestLexBinaryObjectSequenceOverlappingStringAndNameStorageAcrossEncodings(t
 	}
 }
 
+func TestLexBinaryObjectSequenceSharedStringStorageWithDifferentLengths(t *testing.T) {
+	for _, encoding := range []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := bosObject(5, 4, 16, encoding.little)
+			payload = append(payload, bosObject(5, 2, 18, encoding.little)...)
+			payload = append(payload, 'a', 'b', 'c', 'd')
+			tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("decode shared string storage: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if len(seq.Objects) != 2 || seq.Objects[0].Value != "abcd" || seq.Objects[1].Value != "cd" {
+				t.Fatalf("shared string values = %#v, want abcd and cd", seq.Objects)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceFindsEarliestSharedDataOffset(t *testing.T) {
 	for _, encoding := range []struct {
 		name string
