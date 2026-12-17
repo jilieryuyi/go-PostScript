@@ -1,3 +1,10 @@
+## 2026-12-18 — Follow-up on queued Go CI retry
+
+- Followed retry Job `154474476555` for Run `50101480584`: it transitioned from queued to completed/failure in approximately three seconds, with `runner_id=0` and an empty `steps` array. The job-log endpoint returned HTTP 404 `BlobNotFound`; no artifacts were published.
+- The failure therefore still occurred before any observable workflow step. This is not evidence of a Go source or test failure.
+- No code or tests were changed: without a runner, compiler/test output, or coverprofile, changing parser behavior or adding guessed tests would be unsafe.
+- Lexer and Parser coverage remain unmeasured. Preserve the single-file test layout and resume implementation work once a runner produces real test and coverage data.
+
 ## 2026-12-18 — Latest main retry and local execution fallback
 
 - Audit HEAD: `55fc1ff35dec2409e5262323764608aad7fd747f`. Retried Go CI test Job `154473181660`; GitHub accepted the request, but the retry created Job `154473474442`, which again completed failure with `steps=null`. No runner/test log was available.
