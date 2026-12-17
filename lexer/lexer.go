@@ -458,8 +458,8 @@ func isDelimiterOrSpace(b byte) bool {
 }
 func isHex(b byte) bool { return b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F' }
 func hexDecode(dst, src []byte) (int, error) {
-	if len(src) < len(dst)*2 {
-		return 0, fmt.Errorf("short hexadecimal input")
+	if len(src) != len(dst)*2 {
+		return 0, fmt.Errorf("hexadecimal input length does not match destination")
 	}
 	for i := 0; i < len(dst); i++ {
 		hi, lo := src[i*2], src[i*2+1]
