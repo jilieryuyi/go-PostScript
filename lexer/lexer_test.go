@@ -548,6 +548,34 @@ func TestLexIntegerRangeSemantics(t *testing.T) {
 	}
 }
 
+func TestParseNumberIntegerRangeAndOverflow(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want any
+		valid bool
+	}{
+		{name: "int64-max", source: "9223372036854775807", want: int64(9223372036854775807), valid: true},
+		{name: "int64-min", source: "-9223372036854775808", want: int64(-9223372036854775808), valid: true},
+		{name: "decimal-above-int64", source: "9223372036854775808", want: float64(9223372036854775808), valid: true},
+		{name: "decimal-below-int64", source: "-9223372036854775809", want: float64(-9223372036854775808), valid: true},
+		{name: "radix-uint64-max", source: "16#FFFFFFFFFFFFFFFF", want: int64(-1), valid: true},
+		{name: "radix-uint64-overflow", source: "16#10000000000000000", valid: false},
+		{name: "decimal-float-overflow", source: "1" + strings.Repeat("0", 400), valid: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := parseNumber(tt.source)
+			if ok != tt.valid {
+				t.Fatalf("parseNumber(%q) valid = %v, want %v", tt.source, ok, tt.valid)
+			}
+			if tt.valid && !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("parseNumber(%q) = (%T) %#v, want (%T) %#v", tt.source, got, got, tt.want, tt.want)
+			}
+		})
+	}
+}
+
 func TestParseNumberLargeDecimalIntegerBecomesReal(t *testing.T) {
 	value, ok := parseNumber("9223372036854775808")
 	if !ok {
