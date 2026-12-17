@@ -996,3 +996,31 @@ func TestParseUnterminatedCompositePositionsAfterNestedContent(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseRejectsInvalidHomogeneousNumberArrayElements(t *testing.T) {
+	tests := []struct {
+		name  string
+		value any
+	}{
+		{name: "string", value: "12"},
+		{name: "nil", value: nil},
+		{name: "unsigned integer", value: uint64(12)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: lexer.HomogeneousNumberArray, Value: []any{tt.value}, Start: lexer.Position{Line: 1, Column: 1}},
+				{Kind: lexer.EOF},
+			}
+			_, err := New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Message != "invalid homogeneous number array element" {
+				t.Fatalf("message = %q", syntaxErr.Message)
+			}
+		})
+	}
+}
