@@ -1293,3 +1293,24 @@ func TestParseConcurrentCallsShareCachedResult(t *testing.T) {
 	}
 	for parseErr := range errors { if parseErr != nil { t.Fatalf("concurrent Parse error: %v", parseErr) } }
 }
+
+
+func TestParseBinaryObjectSequenceRejectsTypedNilPayload(t *testing.T) {
+	var sequence *lexer.BinaryObjectSequence
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	}
+	if _, err := New(tokens).Parse(); err == nil {
+		t.Fatal("typed nil binary object sequence should be rejected")
+	}
+}
+
+func TestParseObjectRejectsEOFDirectly(t *testing.T) {
+	p := New([]lexer.Token{{Kind: lexer.EOF}})
+	_, err := p.parseObject()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "unexpected EOF" {
+		t.Fatalf("parseObject EOF error = %#v, want unexpected EOF syntax error", err)
+	}
+}
