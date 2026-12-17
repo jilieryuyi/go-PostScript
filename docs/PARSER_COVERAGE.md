@@ -254,3 +254,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Commits: `f3c2089` (identity-key fix), `9da48ec` (regression test).
 - Tests have not yet been executed in a Go runtime. Coverage remains unmeasured.
 - CI follow-up: Go CI Run `50036808646` and Runner Diagnostic Run `50036808689` failed before any job steps were created. The Go test job and both runner smoke jobs report `steps=null` and `logs_url=null`; these results do not validate the newly added test.
+
+## 2026-12-17 — Full-capacity slice snapshot isolation
+
+- Review found that cloning only `len([]any)` left the original backing array reachable through the cloned slice's remaining capacity. A caller could reslice the snapshot up to `cap` and observe later mutations to the original payload.
+- The clone now preserves the original slice capacity and recursively detaches every element in the full resliceable range. Identity registration still occurs before traversing elements, so self-referential slices remain finite.
+- Added `TestCloneTokenValuePreservesAndDetachesSliceCapacity` to the existing parser test file. It checks len/cap preservation and mutation isolation after reslicing.
+- Commits: `d7c408b` (implementation), `4e24f2a` (regression test).
+- Tests have not yet been executed in a Go runtime; coverage remains unmeasured.
