@@ -1642,13 +1642,10 @@ func TestLexBinaryObjectSequenceExtendedHeaderAt65536Bytes(t *testing.T) {
 
 func TestLexBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 	payload := bosObject(9, 2, 8, false)  // records [1, 3)
+	payload = append(payload, bosObject(9, 2, 16, false)...) // records [2, 4)
 	payload = append(payload, bosObject(1, 0, 11, false)...)
 	payload = append(payload, bosObject(1, 0, 22, false)...)
-	payload = append(payload, bosObject(1, 0, 33, false)...)
 	// The first array range [1,3) and the second [2,4) share record 2.
-	payload[8+3] = 2 // replace record 1's integer type with array type
-	binary.BigEndian.PutUint16(payload[8+1:8+3], 2)
-	binary.BigEndian.PutUint32(payload[8+4:8+8], 16)
 	tokens, err := New(bosNormal(128, 2, payload, false)).All()
 	if err != nil {
 		t.Fatalf("overlapping array ranges rejected: %v", err)
