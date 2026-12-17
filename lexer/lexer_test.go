@@ -4072,3 +4072,64 @@ func TestLexBinaryObjectSequenceFixedPointSignedBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexDecimalRealIEEE754Boundaries(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   float64
+	}{
+		{name: "largest-finite", source: "1.7976931348623157e308", want: math.MaxFloat64},
+		{name: "smallest-normal", source: "2.2250738585072014e-308", want: math.SmallestNonzeroFloat64 * math.Exp2(52)},
+		{name: "smallest-subnormal", source: "4.9406564584124654e-324", want: math.SmallestNonzeroFloat64},
+		{name: "negative-smallest-subnormal", source: "-4.9406564584124654e-324", want: -math.SmallestNonzeroFloat64},
+		{name: "underflow-to-zero-boundary", source: "1e-324", want: 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex %q: %v", tt.source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Real {
+				t.Fatalf("tokens = %#v, want one real and EOF", tokens)
+			}
+			got, ok := tokens[0].Value.(float64)
+			if !ok || got != tt.want {
+				t.Fatalf("real value = %#v (%T), want %.17g", tokens[0].Value, tokens[0].Value, tt.want)
+			}
+		})
+	}
+}
+
+func TestParseNumberRadixAndDecimalConversionBoundaries(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   any
+		ok     bool
+	}{
+		{name: "radix-minimum-base", source: "2#10", want: int64(2), ok: true},
+		{name: "radix-maximum-base", source: "36#Z", want: int64(35), ok: true},
+		{name: "radix-uint64-maximum", source: "10#18446744073709551615", want: int64(-1), ok: true},
+		{name: "radix-uint64-overflow", source: "10#18446744073709551616", ok: false},
+		{name: "decimal-int64-maximum", source: "9223372036854775807", want: int64(math.MaxInt64), ok: true},
+		{name: "decimal-int64-minimum", source: "-9223372036854775808", want: int64(math.MinInt64), ok: true},
+		{name: "decimal-promoted-to-real", source: "9223372036854775808", want: float64(9223372036854775808), ok: true},
+		{name: "decimal-real-overflow", source: "1.7976931348623159e308", ok: false},
+		{name: "invalid-radix-sign", source: "+16#FF", ok: false},
+		{name: "duplicate-radix-separator", source: "16#F#F", ok: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := parseNumber(tt.source)
+			if ok != tt.ok {
+				t.Fatalf("parseNumber(%q) = (%#v, %v), want success %v", tt.source, got, ok, tt.ok)
+			}
+			if ok && got != tt.want {
+				t.Fatalf("parseNumber(%q) = %#v (%T), want %#v (%T)", tt.source, got, got, tt.want, tt.want)
+			}
+		})
+	}
+}
