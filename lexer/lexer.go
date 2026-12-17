@@ -29,6 +29,7 @@ const (
 	ImmediatelyEvaluatedName
 	Boolean
 	HomogeneousNumberArray
+	EncodedName
 )
 
 func (k Kind) String() string {
@@ -48,6 +49,7 @@ func (k Kind) String() string {
 	case ImmediatelyEvaluatedName: return "ImmediatelyEvaluatedName"
 	case Boolean: return "Boolean"
 	case HomogeneousNumberArray: return "HomogeneousNumberArray"
+	case EncodedName: return "EncodedName"
 	default: return "Illegal"
 	}
 }
