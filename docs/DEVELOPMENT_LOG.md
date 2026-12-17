@@ -667,3 +667,11 @@
 - 扩展现有 `FuzzLexerNeverPanics`：为 Binary Token 132–149 的整数、定点数、IEEE/native real、boolean、短/长字符串、system-name 和 homogeneous array 增加有效与边界种子。
 - 扩展现有 `FuzzParserNeverPanics`：增加二进制原子对象、BOS normal/little-endian header、homogeneous array 与 ASCII/Binary 混合流种子。
 - 沿用 lexer/lexer_test.go、parser/parser_test.go 中已有 Fuzz 函数，不新增测试文件。Fuzz 种子被加入不代表已经执行 fuzz campaign；仍需可用 Runner 实际运行并记录执行样本数。
+
+
+## 2026-12-17 — BOS 对象类型与引用图 Fuzz Corpus
+
+- 扩展现有 Lexer/Parser Fuzz corpus，为 PLRM BOS 支持的 object record 类型 0、1、2、3、4、5、6、9、10 分别增加结构化种子。
+- 增加自引用数组、嵌套数组、共享子数组和数组指向整数记录的图结构种子，覆盖 record offset、length、对象物化及递归终止路径。
+- 种子构造复用 lexer 测试文件内既有 `bosObject` / `bosNormal` helper，测试仍集中在两个模块测试文件，不新增文件。
+- 这些种子仅扩充 fuzz 输入语料；尚未获得 Runner 实际执行结果，不能据此宣称 fuzz 或 go test 通过。
