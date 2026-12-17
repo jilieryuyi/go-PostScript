@@ -558,3 +558,11 @@ go vet ./...
   - `go test -coverprofile=lexer.cover ./lexer && go tool cover -func=lexer.cover`
   - `go test -coverprofile=parser.cover ./parser && go tool cover -func=parser.cover`
 - 获得实际报告后，只针对真实未覆盖分支扩展现有模块测试文件；语言语法清单覆盖与 Go 代码语句覆盖继续分开验收。
+
+
+## 2026-12-17 — Lexer 换行状态清理
+
+- 删除从未被赋值的 `pendingCR` 字段及其不可达分支，避免维护无效状态；CRLF 合并仍由 `advance` 的直接处理逻辑完成。
+- 修改：`lexer/lexer.go`；沿用既有集中式换行测试，不新增测试文件。
+- 提交：`1792c6af96b064c29232b583a0b62636949cb0ff`。
+- 验证状态：等待 Go CI 的实际步骤与日志。当前解析语句覆盖率仍未测量，不能标记为 100%。
