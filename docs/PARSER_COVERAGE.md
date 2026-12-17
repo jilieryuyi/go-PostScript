@@ -205,3 +205,11 @@
 - 对当前 `parser/parser.go` 进行分段静态复核，重点检查 token 快照切片区域预扫描、重叠视图合并、递归引用、复合结构闭合、EOF、原子 payload 校验及二进制数组深度限制。静态审查不能替代运行覆盖率；未发现足以在没有 coverprofile 时可靠判定为未覆盖的解析分支，因此本轮不添加重复或猜测性测试。
 - 测试组织仍保持 Lexer 单文件 `lexer/lexer_test.go`、Parser 单文件 `parser/parser_test.go`，没有按单个语法点新增碎片测试文件。
 - 当前 Parser/Lexer 语句覆盖率仍为**未测量**，不是 0%，也不是 100%。下一步需要先恢复至少一个可分配的 Runner 或本地网络/执行环境，再运行全量测试、独立 coverprofile 与逐函数覆盖率审计；只有获得真实报告后，才针对实际未覆盖语句补测。
+
+
+## 2026-12-17 — 测试声明重复审计与修复
+
+- 对 parser/parser_test.go 与 lexer/lexer_test.go 的全部顶层 Test* / Fuzz* 函数声明进行名称重复检查。修复前 Parser 文件存在两个同名 TestCloneTokenValuePreservesCyclicPayloadGraphs；已将后一个（包含 self-referential 子测试的版本）改名为 TestCloneTokenValuePreservesSelfReferentialPayloadGraphs。
+- 修复后 Parser 共 130 个 Test/Fuzz 声明、Lexer 共 171 个 Test/Fuzz 声明，两个文件均无重复声明。数量仅用于静态完整性核查，不代表测试执行或语句覆盖率。
+- 修复提交 4dd8fa1ff6f4d81ddf3bada007b48ca64141afa9 的 Go CI Run 50053336236（#1061）和 Runner Diagnostic Run 50053335749（#349）仍失败；所有 jobs 的 steps 均为空/未返回，测试命令没有执行证据。
+- 当前 Parser/Lexer 语句覆盖率仍为**未测量**。新发现的重复函数声明已修复，但必须在可执行 Runner 上运行 go test ./... 确认编译，再生成两个包的独立 coverprofile；不能将静态名称审计当作编译或测试通过。
