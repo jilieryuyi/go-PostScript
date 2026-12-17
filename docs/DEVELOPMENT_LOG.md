@@ -1445,3 +1445,11 @@
 - 扩展既有 `TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples`：明确拒绝 btoa 的 `y` 零空格简写（PostScript ASCII85 不定义该简写），并覆盖非终止符形式 `~x`。
 - 继续复用 `lexer/lexer_test.go` 的现有 ASCII85 测试，不新增文件。
 - 提交：`0af4c717400ee546b607b4f39cf0198b299188b0`。本轮只增加规范边界断言，未修改解码实现；仍需真实 Go 执行结果验证。
+
+
+## 2026-12-17 — PostScript 名称中的 C1 字节边界
+
+- 发现 `isDelimiterOrSpace` 将 `0x80–0x9F` 误判为分隔/空白字节。这与 PostScript 的 ASCII 空白及 delimiter 集合不符，也违反 Lexer 注释中“非 ASCII 字节在名称中保留”的既定行为。
+- 修正为仅使用 PostScript scanner whitespace 和明确 delimiter 字符判断边界；补充 `TestLexNamesPreserveC1Bytes`，同时覆盖可执行名称、字面名称、原始 token 文本。
+- 实现提交：`c8b5fe16eaf3c99e586e266327d4a53b7a44368b`；测试提交：`f3032323b8a13c6b5de3e2ff17818b4b7ddaa709`（后续断言健壮性调整另有提交）。
+- 尚未获得实际 Go 测试执行结果；必须通过真实运行和覆盖率报告验证后，才能确认修复。
