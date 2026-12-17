@@ -834,3 +834,10 @@
 - 现有 `lexer/lexer_test.go` 的 `TestLexBinaryPayloadCRAtBoundaryWithFollowingLF` 已覆盖“CR 在载荷内、LF 在载荷外”的位置与 EOF 断言，无需拆分或新增测试文件。
 - 修复提交：`e306667d4ed079011e5036cfc8b7158f72fe76a6`。
 - 这是针对前一轮清理引入的编译回归修复。必须以该提交后的 Go CI 结果确认恢复；此前相关 CI failure 不可视为测试结论。
+
+## 2026-12-17 — Parser 任意 Token 流 Fuzz 入口
+
+- 在既有 `parser/parser_test.go` 新增 `FuzzParserArbitraryTokenStreams`，将任意输入字节映射为 Lexer Token Kind，构造异常 BOS / Homogeneous Number Array 载荷，并随机化复合嵌套深度。
+- 与现有 `FuzzParserNeverPanics`（真实源代码经 Lexer）互补：新入口直接验证 Parser 对非法 Token Kind、错序结束符、EOF 后残余 token、错误载荷类型及缺失结构的防御能力。
+- 测试仍集中在 `parser/parser_test.go`，没有增加测试文件；未修改生产解析逻辑。
+- 本次提交：`8b941861c003533bcebc5767da6bf96758d9da4b`。尚未取得 Go 执行结果，不能将 Fuzz、编译或覆盖率标记为通过。
