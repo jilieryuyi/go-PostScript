@@ -11,8 +11,8 @@
 
 ## 已有实现
 
-- Lexer：ASCII 数字、名称及转义、注释、括号/十六进制/ASCII85 字符串、定界符和源位置；Binary Token 首轮已支持 132–144、149，Boolean 和 homogeneous number array。
-- Parser：顶层对象序列、整数/实数/布尔/名称/literal name/immediately evaluated name/字符串原子对象、数组/过程/字典递归结构、homogeneous number array、闭合符校验及深度限制；字典只保留操作数序列。
+- Lexer：ASCII 数字、名称及转义、注释、括号/十六进制/ASCII85 字符串、定界符和源位置；Binary Token 已支持 132–146、149；Binary Object Sequence 已支持 128–131 的头部、对象记录、数组引用和边界校验。
+- Parser：顶层对象序列、整数/实数/布尔/null/mark/名称/literal name/immediately evaluated name/字符串原子对象、数组/过程/字典递归结构、homogeneous number array、Binary Object Sequence 及嵌套数组引用展开、闭合符校验和深度限制；字典只保留操作数序列。
 - Parser 对非法词法 token 明确报错。
 
 ## 本轮测试扩展
@@ -50,9 +50,19 @@ go vet ./...
 ## Binary Token 当前边界
 
 - 已有首轮解码：132–136 整数、137 定点数、138–140 实数、141 布尔、142–144 字符串、149 homogeneous number array。
-- 未完成：128–131 Binary Object Sequence；145/146 encoded system names；147/148 Display PostScript user-name 扩展。
+- 未完成：145/146 encoded system names 的 Appendix F 名称表扫描期替换；147/148 Display PostScript user-name 编码不纳入标准 PostScript 3 支持。
 - 混合流目前已支持 binary token byte 终止前一 ASCII name/number，以及 binary string payload 的不透明读取；仍需更全面的 PLRM 交错编码测试。
 - 本阶段测试已写入集中测试文件，但 Actions runner 未运行测试步骤；测试状态仍为未验证。
 
 
 - 145/146 binary encoded system name 已读取并保留 index 与 literal/executable 属性，Parser 可将其作为原子节点；系统名称表扫描期替换仍待实现。
+
+
+## 2026-12-17 Binary Object Sequence 进展
+
+- 新增 `BinaryObjectSequence` token payload，保留头部类型、top-level count、整体长度和扁平对象记录。
+- Lexer 实现 128–131 normal/extended header 解析、整数/浮点字段字节序、对象类型与结构引用解码。
+- 已覆盖的对象类型：null、integer、real、name、boolean、string、immediately evaluated name、array、mark；数组通过 offset/length 引用后续记录。
+- Parser 将 Binary Object Sequence 转成 ArrayNode，递归展开数组引用；递归环以引用型叶节点保留，根 token 中的扁平对象图完整保留。
+- 已增加集中式 Lexer/Parser 正反例、大小端、extended header、字符串区/数组区边界和非法对象字段测试。
+- 目前仅代码与测试已提交，Actions runner 仍未执行步骤；尚无编译、测试或覆盖率通过证据。
