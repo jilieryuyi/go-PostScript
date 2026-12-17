@@ -370,3 +370,9 @@ go vet ./...
 - 尚待有效 Runner 执行 go test ./... 与 Lexer 覆盖率；不能以已有测试代码代替实际执行结果。
 - 同步扩展现有 `TestLexNestedStringAndLineContinuation`，覆盖反斜杠后 LF、CR、CRLF 三种续行形式；测试仍位于 `lexer/lexer_test.go`。
 - 测试提交：`aab3e2c303b7714be6bf183f5fe9daaa9f20b77a`。
+
+## 2026-12-17 — ASCII85 空白字符兼容性
+
+- `scanASCII85` 在解码前移除 PostScript 词法定义的全部空白字节（NUL、HT、LF、FF、CR、SPACE），避免仅依赖标准库对 CR/LF 的特殊处理。
+- 扩展 `lexer/lexer_test.go` 中的 ASCII85 测试，覆盖混合 NUL、TAB、FORM FEED 与普通空格，并验证实际解码结果。
+- 本轮代码与测试已推送；当前尚未取得真实 Go 测试执行结果或覆盖率数据。
