@@ -1,3 +1,10 @@
+## 2026-12-18 — Go CI #1273 / Runner Diagnostic #561 evidence
+
+- Audit HEAD: `d10be5b666083fe95d84cfee91a85e2038a8a01c`. Go CI Run `50100802565` (Job `154471585894`) completed failure; Jobs API returned `steps=null`. Fetching its job log returned `BlobNotFound`; no evidence shows checkout, Go setup, tests, or coverage commands started.
+- Runner Diagnostic Run `50100802495`: Ubuntu 24.04, Windows, and Ubuntu 22.04 jobs completed failure with `steps=null`; macOS remained queued at inspection. This again points to a failure before observable job steps, without enough evidence to assign the cause to repository code or a specific account policy.
+- No coverage artifacts/profile were produced. Lexer and Parser statement coverage remain **unmeasured**; the 100% target is not accepted. Test organization remains one file per module: `lexer/lexer_test.go` and `parser/parser_test.go`.
+- No speculative parser/lexer changes were made. Resume code/test changes only after a Go execution environment provides real test output and separate coverprofiles.
+
 ## 2026-12-18 — Latest main CI runner allocation recheck (fd4b2e2)
 
 - `main` HEAD at audit: `fd4b2e249dbd4e00c321d49209bbf1890ff715bd`. Go CI Run `50099603285` failed in Job `154468369673`; the Jobs API returned `steps=null`. No test or coverage command execution is evidenced.
