@@ -4570,3 +4570,40 @@ func TestCloneTokenValueDiscoversPayloadsInBinaryObjectCapacityTail(t *testing.T
 		t.Fatalf("shared clone mutation not visible across capacity tail: top=%v tail=%v", clonedTop, clonedTail)
 	}
 }
+
+
+func TestCloneTokenValueDiscoversAnyPayloadsInBinaryObjectCapacityTail(t *testing.T) {
+	backing := []any{"zero", "one", "two", "three"}
+	shared := backing[1:3]
+	objects := make([]lexer.BinaryObject, 1, 2)
+	objects[:cap(objects)][1] = lexer.BinaryObject{Type: 3, Value: shared}
+	sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+	cloned := cloneTokenValue([]any{shared, sequence}).([]any)
+	clonedTop, ok := cloned[0].([]any)
+	if !ok {
+		t.Fatalf("top-level clone type = %T, want []any", cloned[0])
+	}
+	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequence)
+	if !ok {
+		t.Fatalf("sequence clone type = %T, want *BinaryObjectSequence", cloned[1])
+	}
+	if len(clonedSequence.Objects) != 1 || cap(clonedSequence.Objects) != 2 {
+		t.Fatalf("cloned object table len/cap = %d/%d, want 1/2", len(clonedSequence.Objects), cap(clonedSequence.Objects))
+	}
+	tail := clonedSequence.Objects[:cap(clonedSequence.Objects)][1].Value
+	clonedTail, ok := tail.([]any)
+	if !ok {
+		t.Fatalf("capacity-tail payload type = %T, want []any", tail)
+	}
+	if &clonedTop[:cap(clonedTop)][0] != &clonedTail[:cap(clonedTail)][0] {
+		t.Fatal("top-level and capacity-tail any views lost shared cloned backing")
+	}
+	backing[1] = "source changed"
+	if clonedTop[0] != "one" || clonedTail[0] != "one" {
+		t.Fatalf("capacity-tail payload aliases source: top=%#v tail=%#v", clonedTop, clonedTail)
+	}
+	clonedTail[1] = "clone changed"
+	if clonedTop[1] != "clone changed" {
+		t.Fatalf("shared clone mutation not visible across capacity tail: top=%#v tail=%#v", clonedTop, clonedTail)
+	}
+}
