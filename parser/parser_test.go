@@ -3179,3 +3179,41 @@ func TestParseEmptyHomogeneousNumberArray(t *testing.T) {
 		t.Fatalf("empty homogeneous array children = %#v, want non-nil empty slice", node.Children)
 	}
 }
+
+// TestValidateAtomPayload exercises the parser's atomic-token contract directly.
+// Keep these cases in the parser's single module test file so validation
+// coverage does not create a collection of one-off test files.
+func TestValidateAtomPayload(t *testing.T) {
+	tests := []struct {
+		name    string
+		token   lexer.Token
+		wantErr bool
+	}{
+		{name: "integer", token: lexer.Token{Kind: lexer.Integer, Value: int64(7)}},
+		{name: "invalid integer", token: lexer.Token{Kind: lexer.Integer, Value: "7"}, wantErr: true},
+		{name: "real", token: lexer.Token{Kind: lexer.Real, Value: float64(1.25)}},
+		{name: "invalid real", token: lexer.Token{Kind: lexer.Real, Value: int64(1)}, wantErr: true},
+		{name: "name", token: lexer.Token{Kind: lexer.Name, Value: "name"}},
+		{name: "literal name", token: lexer.Token{Kind: lexer.LiteralName, Value: "name"}},
+		{name: "immediately evaluated name", token: lexer.Token{Kind: lexer.ImmediatelyEvaluatedName, Value: "name"}},
+		{name: "string", token: lexer.Token{Kind: lexer.String, Value: "text"}},
+		{name: "invalid string", token: lexer.Token{Kind: lexer.String, Value: []byte("text")}, wantErr: true},
+		{name: "boolean", token: lexer.Token{Kind: lexer.Boolean, Value: true}},
+		{name: "invalid boolean", token: lexer.Token{Kind: lexer.Boolean, Value: "true"}, wantErr: true},
+		{name: "encoded system name", token: lexer.Token{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 9}}},
+		{name: "invalid encoded system name", token: lexer.Token{Kind: lexer.EncodedName, Value: "name"}, wantErr: true},
+		{name: "null", token: lexer.Token{Kind: lexer.Null}},
+		{name: "invalid null", token: lexer.Token{Kind: lexer.Null, Value: false}, wantErr: true},
+		{name: "mark", token: lexer.Token{Kind: lexer.Mark}},
+		{name: "invalid mark", token: lexer.Token{Kind: lexer.Mark, Value: int64(1)}, wantErr: true},
+		{name: "non-atomic token is ignored", token: lexer.Token{Kind: lexer.ArrayStart}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validateAtomPayload(tt.token)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("validateAtomPayload(%s, %#v) error = %v, wantErr %v", tt.token.Kind, tt.token.Value, err, tt.wantErr)
+			}
+		})
+	}
+}
