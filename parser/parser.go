@@ -340,7 +340,14 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		}
 		return node, nil
 	}
-	return Node{Kind: AtomNode, Token: token, Executable: obj.Executable && (obj.Type == 3 || obj.Type == 5)}, nil
+	executable := obj.Executable && (obj.Type == 3 || obj.Type == 5)
+	// Encoded system names carry their own literal/executable bit. When the
+	// system-name table is unresolved, that metadata is authoritative rather
+	// than the generic object-record flag.
+	if encoded, ok := obj.Value.(lexer.EncodedSystemName); ok {
+		executable = !encoded.Literal
+	}
+	return Node{Kind: AtomNode, Token: token, Executable: executable}, nil
 }
 
 
