@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"sync"
 	"encoding/binary"
 	"fmt"
 	"testing"
@@ -1260,4 +1261,32 @@ func TestParseCachesFailureAfterConsumingTokens(t *testing.T) {
 	if firstErr != secondErr {
 		t.Fatalf("repeated Parse returned different errors: %v and %v", firstErr, secondErr)
 	}
+}
+
+func TestParseConcurrentCallsShareCachedResult(t *testing.T) {
+	tokens, err := lexer.New([]byte("[1 {2}]")).All()
+	if err != nil { t.Fatal(err) }
+	p := New(tokens)
+	const callers = 16
+	results := make(chan *Program, callers)
+	errors := make(chan error, callers)
+	var wg sync.WaitGroup
+	for i := 0; i < callers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			program, parseErr := p.Parse()
+			results <- program
+			errors <- parseErr
+		}()
+	}
+	wg.Wait()
+	close(results)
+	close(errors)
+	var first *Program
+	for program := range results {
+		if program == nil { t.Fatal("concurrent Parse returned nil program") }
+		if first == nil { first = program } else if first != program { t.Fatal("concurrent Parse calls returned different Program pointers") }
+	}
+	for parseErr := range errors { if parseErr != nil { t.Fatalf("concurrent Parse error: %v", parseErr) } }
 }
