@@ -1570,7 +1570,7 @@ func TestLexBinaryObjectSequenceNormalHeaderMaximumByteLength(t *testing.T) {
 	const headerSize = 4
 	const recordSize = 8
 	const stringSize = totalSize - headerSize - recordSize
-	record := bosObject(5, stringSize, headerSize, false)
+	record := bosObject(5, stringSize, recordSize, false)
 	payload := append(record, bytes.Repeat([]byte{'x'}, stringSize)...)
 	source := bosNormal(128, 1, payload, false)
 	if len(source) != totalSize {
