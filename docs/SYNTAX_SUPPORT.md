@@ -180,3 +180,10 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - 修复零长度 string 跳过 offset 上界校验的问题：offset 可指向 sequence 末端，但不能越过整个 sequence。
 - 增加合法末端 offset、非对齐 array offset、越界 array offset、合法空 string 和越界空 string 五组集中回归用例。
 - BOS tag 的解释按 PLRM 区分：普通 object record 的第二字节为 unused/0；`printobject` / `writeobject` 输出的顶层对象可在该位置携带 sequence tag，subsidiary records 仍必须为 0。
+
+
+## 2026-12-17 — 零长度 BOS composite 的规范更正
+
+- 更正前一轮对零长度 string/array offset 的处理：PLRM §3.14.2 明确规定 length=0 时 value 字段被忽略。因此不得校验该字段的对齐或边界，也不得将它解释为有效引用；Lexer 将其规范化为空值。
+- 非零长度 string/array 仍严格执行 offset 区域、8-byte 对齐及范围检查。
+- 对应回归测试覆盖空数组/空字符串 value 字段为 0、非对齐值、越界值及最大 uint32 时均被忽略。
