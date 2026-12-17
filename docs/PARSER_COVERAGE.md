@@ -1,3 +1,10 @@
+## 2026-12-17 — Parser 二进制对象图与深度边界复核
+
+- 复核 `parser/parser.go` 的 `binaryObjectNode`：对象类型 9 的引用范围在 Lexer 解码阶段和 AST 展开阶段分别校验；共享数组按兄弟分支独立展开；循环引用通过当前递归路径集合截断；循环闭合节点也计入最大深度，避免用环绕过限制。
+- 核对既有集中测试 `parser/parser_test.go`：已包含单层/嵌套二进制数组深度边界、循环引用闭合深度、多节点互相引用、共享引用独立展开，以及空 homogeneous array 在深度上限处的行为。本轮没有发现可证实的 off-by-one 缺陷，因此不改生产代码、不重复添加相同测试。
+- 尝试在执行容器中浅克隆仓库以运行 Go 测试，但当前环境无法解析 `github.com`（DNS lookup failure）；GitHub Actions Go CI 与 Runner Diagnostic 最新 jobs 仍均为 `steps=null`，没有可用日志。故本轮未执行 `go test ./...`，也未生成 Lexer / Parser coverprofile。
+- 当前 Lexer / Parser 覆盖率仍为**未测量**。后续必须先恢复源码可达性和 Go 执行环境，再按实际 coverprofile 定向补齐，不能用静态测试数量替代覆盖率。
+
 ## 2026-12-17 — Binary Object Sequence 规范边界复核
 
 - 对照 Adobe PLRM 第三版 §3.14.2（对象记录与 tag）及 §3.14.6（`printobject` / `writeobject`）复核 `lexer/binary.go`：首个顶层对象记录的第二字节承载 sequence tag；后续 subsidiary object 记录的第二字节必须为 0。当前解码器已按该规则实现，且已有 `TestLexBinaryObjectSequencePreservesTopLevelTag` 与 `TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte` 覆盖，不重复堆叠测试。
