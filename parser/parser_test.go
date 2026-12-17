@@ -1431,7 +1431,7 @@ func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 4 {
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 6 {
 		t.Fatalf("BOS AST = %#v", program.Nodes)
 	}
 	want := []struct {
