@@ -2485,12 +2485,12 @@ func TestBinaryObjectNodeRejectsInvalidRecords(t *testing.T) {
 	start := lexer.Position{Line: 3, Column: 5}
 	end := lexer.Position{Line: 3, Column: 9}
 	tests := []struct {
-		name string
-		object lexer.BinaryObject
-		index int
-		path map[int]bool
-		depth int
-		maxDepth int
+		name        string
+		object      lexer.BinaryObject
+		index       int
+		path        map[int]bool
+		depth       int
+		maxDepth    int
 		wantMessage string
 	}{
 		{name: "nil sequence", index: 0, wantMessage: "invalid binary object sequence payload"},
@@ -2559,8 +2559,8 @@ func TestBinaryObjectNodeArrayCycleAndBoundary(t *testing.T) {
 
 func TestParseRejectsMalformedBinarySequenceCountsAndHomogeneousElements(t *testing.T) {
 	tests := []struct {
-		name string
-		value any
+		name        string
+		value       any
 		wantMessage string
 	}{
 		{name: "nil sequence", wantMessage: "invalid binary object sequence payload"},
@@ -2594,10 +2594,10 @@ func TestParseRejectsMalformedBinarySequenceCountsAndHomogeneousElements(t *test
 func TestParserCompositeArgumentValidation(t *testing.T) {
 	validOpen := lexer.Token{Kind: lexer.ArrayStart, Start: lexer.Position{Line: 1, Column: 1}}
 	tests := []struct {
-		name string
-		kind NodeKind
-		closing lexer.Kind
-		tokens []lexer.Token
+		name        string
+		kind        NodeKind
+		closing     lexer.Kind
+		tokens      []lexer.Token
 		wantMessage string
 	}{
 		{name: "unsupported node kind", kind: DictionaryNode, closing: lexer.ArrayEnd, tokens: []lexer.Token{validOpen}, wantMessage: "invalid composite node kind"},
