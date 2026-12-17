@@ -3585,3 +3585,35 @@ func TestDecodeBinaryObjectSequenceRejectsCharacterDataOverlappingObjectRecords(
 		})
 	}
 }
+
+
+// TestBinaryScannerNilReceiversReturnLexicalErrors covers the defensive nil
+// receiver guards on the internal binary-token entry points.
+func TestBinaryScannerNilReceiversReturnLexicalErrors(t *testing.T) {
+	var l *Lexer
+	start := Position{Offset: 3, Line: 2, Column: 4}
+
+	if _, err := l.scanBinary(start); err == nil {
+		t.Fatal("scanBinary() error = nil, want LexError")
+	} else {
+		lexErr, ok := err.(*LexError)
+		if !ok {
+			t.Fatalf("scanBinary() error type = %T, want *LexError", err)
+		}
+		if lexErr.Message != "nil lexer" || lexErr.Position != start {
+			t.Fatalf("scanBinary() error = %+v, want nil lexer at %+v", lexErr, start)
+		}
+	}
+
+	if _, err := l.scanBinaryObjectSequence(start, 128); err == nil {
+		t.Fatal("scanBinaryObjectSequence() error = nil, want LexError")
+	} else {
+		lexErr, ok := err.(*LexError)
+		if !ok {
+			t.Fatalf("scanBinaryObjectSequence() error type = %T, want *LexError", err)
+		}
+		if lexErr.Message != "binary object sequence: nil lexer" || lexErr.Position != start {
+			t.Fatalf("scanBinaryObjectSequence() error = %+v, want nil lexer at %+v", lexErr, start)
+		}
+	}
+}
