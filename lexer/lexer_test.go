@@ -3328,7 +3328,7 @@ func TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive(t *testing.T
 		real  bool
 		order binary.ByteOrder
 	}
-	tests := make([]representation, 0, 52)
+	tests := make([]representation, 0, 100)
 	for code := 0; code <= 31; code++ {
 		tests = append(tests, representation{code: byte(code), size: 4, scale: code, order: binary.BigEndian})
 	}
@@ -3354,7 +3354,11 @@ func TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive(t *testing.T
 		t.Run(fmt.Sprintf("representation-%d", tt.code), func(t *testing.T) {
 			src := make([]byte, 4+tt.size)
 			src[0], src[1] = 149, tt.code
-			binary.BigEndian.PutUint16(src[2:4], 1)
+			if tt.code >= 128 {
+				binary.LittleEndian.PutUint16(src[2:4], 1)
+			} else {
+				binary.BigEndian.PutUint16(src[2:4], 1)
+			}
 			if tt.real {
 				tt.order.PutUint32(src[4:], math.Float32bits(-1.25))
 			} else if tt.size == 4 {
