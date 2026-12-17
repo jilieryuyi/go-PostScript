@@ -291,21 +291,101 @@ func hexValue(b byte) byte {
 func parseNumber(s string) (any, bool) {
 	if strings.Contains(s, "#") {
 		parts := strings.Split(s, "#")
-		if len(parts) != 2 { return nil, false }
+		if len(parts) != 2 || !decimalDigits(parts[0]) || parts[1] == "" {
+			return nil, false
+		}
 		base, err := strconv.Atoi(parts[0])
-		if err != nil || base < 2 || base > 36 || parts[1] == "" { return nil, false }
+		if err != nil || base < 2 || base > 36 {
+			return nil, false
+		}
 		n, err := strconv.ParseInt(parts[1], base, 64)
-		if err != nil { return nil, false }
+		if err != nil {
+			return nil, false
+		}
 		return n, true
 	}
 	if strings.ContainsAny(s, ".eE") {
+		if !realSyntax(s) {
+			return nil, false
+		}
 		n, err := strconv.ParseFloat(s, 64)
-		if err != nil { return nil, false }
+		if err != nil {
+			return nil, false
+		}
 		return n, true
 	}
+	if !signedDecimalDigits(s) {
+		return nil, false
+	}
 	n, err := strconv.ParseInt(s, 10, 64)
-	if err != nil { return nil, false }
+	if err != nil {
+		return nil, false
+	}
 	return n, true
+}
+
+// decimalDigits reports whether s contains one or more ASCII decimal digits.
+func decimalDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// signedDecimalDigits accepts the optional sign used by decimal integers.
+func signedDecimalDigits(s string) bool {
+	if s == "" {
+		return false
+	}
+	if s[0] == '+' || s[0] == '-' {
+		s = s[1:]
+	}
+	return decimalDigits(s)
+}
+
+// realSyntax validates PostScript decimal real syntax before conversion.
+// Go's ParseFloat also accepts NaN, Inf, hexadecimal floats, and other forms
+// that are not PostScript real-number tokens.
+func realSyntax(s string) bool {
+	i := 0
+	if i < len(s) && (s[i] == '+' || s[i] == '-') {
+		i++
+	}
+	before := i
+	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+		i++
+	}
+	hasDigits := i > before
+	if i < len(s) && s[i] == '.' {
+		i++
+		after := i
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			i++
+		}
+		hasDigits = hasDigits || i > after
+	}
+	if !hasDigits {
+		return false
+	}
+	if i < len(s) && (s[i] == 'e' || s[i] == 'E') {
+		i++
+		if i < len(s) && (s[i] == '+' || s[i] == '-') {
+			i++
+		}
+		start := i
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			i++
+		}
+		if i == start {
+			return false
+		}
+	}
+	return i == len(s)
 }
 
 func (l *Lexer) token(k Kind, start Position, value any) Token {
