@@ -3036,3 +3036,20 @@ func TestLexBinaryTokensResolvePLRMSystemNames(t *testing.T) {
 		t.Fatal("binary token accepted unassigned system-name index 226")
 	}
 }
+
+
+func TestLexBinaryObjectSequenceResolvesPLRMSystemNames(t *testing.T) {
+	for _, objectType := range []byte{3, 6} {
+		record := bosObject(objectType, 0xffff, 0, false)
+		record[1] = 1
+		source := bosNormal(128, 1, record, false)
+		tokens, err := NewWithSystemNameResolver(source, PLRMSystemNameTable{}).All()
+		if err != nil {
+			t.Fatalf("object type %d: %v", objectType, err)
+		}
+		seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+		if !ok || len(seq.Objects) != 1 || seq.Objects[0].Value != "abs" {
+			t.Fatalf("object type %d resolved sequence = %#v", objectType, tokens[0].Value)
+		}
+	}
+}
