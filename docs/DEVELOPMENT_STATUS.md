@@ -1,3 +1,11 @@
+
+
+## 2026-12-17 — Parser composite helper 前置条件补测
+
+- 在既有 parser/parser_test.go 中增加 TestParseCompositePreconditionErrors，覆盖 parseComposite 的 nil receiver、空 token 流、非法 NodeKind、错误 closing token、错误 opening token、最大深度拒绝路径。
+- 增加 TestParseDictionaryPreconditionErrors，覆盖 parseDictionary 的 nil receiver、空 token 流、错误 opening token、最大深度拒绝路径，并检查拒绝时 depth 不被意外改变。
+- 测试仍集中在 Parser 模块原有测试文件；未增加测试文件，未改动生产解析代码。
+- 提交：2264e06。测试尚未执行；当前 Actions Runner 分配阻塞仍未解决，故不能报告编译/通过或覆盖率数值。
 ## 2026-12-17 — main HEAD 1164919 后的 Lexer 边界补测
 
 - 最新代码变更：在 lexer/lexer_test.go 增加 TestAdvanceOpaqueRejectsInvalidAdvanceState，覆盖 advanceOpaque 的 nil receiver、负数/零推进量、负 offset、offset 位于输入末尾及超出末尾的防御性分支。
