@@ -25,3 +25,9 @@
 - 为区分 Ubuntu 24.04 镜像问题与更广泛的 Actions runner 分配问题，在诊断工作流中增加 `ubuntu-22.04` smoke-test job，保留原有 Ubuntu 24.04 和 Windows 探测。
 - 新诊断 Run `50046142410`（#295）中 Ubuntu 22.04 Job `154280564579`、Ubuntu 24.04 Job `154280564434`、Windows Job `154280564064` 全部在无 steps、无日志的状态下失败；Go CI Run `50046142848`（#1007）的 Job `154280566865` 同样无 steps。
 - 更换 Ubuntu 镜像版本没有改变结果，证据进一步指向 Actions runner 分配/启动层，而不是项目脚本或 Go 版本。没有测试命令执行，也没有覆盖率产物。
+
+## 2026-12-17 — Actions Job 日志端点复核
+
+- 最新 Go CI Run `50046209162`（#1010）Job `154280792311` 仍无 steps、无日志 URL；Runner Diagnostic Run `50046209300`（#298）中 Ubuntu 24.04 Job `154280791862`、Ubuntu 22.04 Job `154280792390`、Windows Job `154280792451` 同样没有 steps。
+- 进一步调用每个 Job 的 steps 与日志接口：steps 均为空数组，日志下载接口均返回 `BlobNotFound`；两个 workflow run 均无 artifacts。
+- 这排除了“只是摘要接口未返回 steps”的可能：当前 GitHub Actions 任务没有可用执行日志或产物，无法取得测试结果。没有覆盖率数据，也不应修改解析器来响应基础设施故障。
