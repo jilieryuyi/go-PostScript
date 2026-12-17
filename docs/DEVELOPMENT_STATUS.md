@@ -122,3 +122,5 @@ go vet ./...
 - Parser 新增 HNA 元素类型保真测试，确认 scale=0 为 Integer、非零 scale 为 Real。
 - 测试函数名静态重复检查：Lexer 74 个、Parser 37 个，均无重复；这不是编译或测试通过证明。
 - GitHub Actions runner 仍返回空 steps/logs，真实 Go 测试结果未取得。
+
+- 后续补充 Token 137 非法 representation（48、127、176、177、255）拒绝测试；Homogeneous Number Array 对 8 种表示类别均增加 count=1 与 count=65535 的截断 payload 测试。
