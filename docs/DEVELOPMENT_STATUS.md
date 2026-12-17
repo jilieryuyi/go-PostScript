@@ -1334,3 +1334,12 @@ go vet ./...
 - Latest Go CI retry: Run `50027894353`, attempt 2, Job `154218818870`, commit `71817a018da531fd978918308834bf81d18d5d29`. GitHub reports failure, `runner_id=0`, and `steps=[]`; no Go command was executed visibly and no coverage artifact is available.
 - The CI workflow is enabled, but the runner provisioning failure remains external to source-level test evidence. Do not describe this as either a Go test failure or a successful test run.
 - 100% Lexer/Parser statement coverage is still a target, not an achieved result. Resume source changes from the first valid independent lexer/parser coverage profiles; preserve the one-main-test-file-per-module organization.
+
+
+## 2026-12-17 — Runner provisioning recheck (Ubuntu and Windows)
+
+- Verified `main` HEAD: `7c04dc890c88b8a2bc21f73e9836af26512d0a19`. Test organization remains consolidated: Lexer cases in `lexer/lexer_test.go` (149 Test/Fuzz functions), Parser cases in `parser/parser_test.go` (100 Test/Fuzz functions). No test-file sprawl was introduced.
+- Go CI Run `50028899394` / Job `154221207439` failed before any step, with `runner_id=0` and `steps=[]`. Runner Diagnostic Run `50028899401` independently failed before steps on both Ubuntu 24.04 (Job `154221208022`) and Windows latest (Job `154221207443`), also with `runner_id=0` and empty step lists.
+- Retried Go CI Run `50028889274`; attempt 2 again failed before runner allocation (Job `154221765295`). A local shallow clone also failed because this environment could not resolve `github.com`; no local Go test command was executed.
+- Static review did not establish a new parser defect worth changing blindly. No production or test source was modified in this round. Full tests, race, fuzz, vet, and package coverage profiles remain unverified. The 100% Lexer/Parser statement-coverage objective remains open.
+- Resume implementation work once a real Go execution environment is available: run the complete suite, produce separate `lexer.cover` and `parser.cover`, inspect uncovered statements, and add behavior-focused cases to the two existing test files.
