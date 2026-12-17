@@ -27,8 +27,8 @@
 | Dictionary delimiters | `<<`、`>>` | implemented |
 | Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
-| Binary token encoding | 已实现 132–146 的整数/定点/实数/布尔/字符串及 system-name index、可选 resolver 扫描期替换和 149 homogeneous number array；内置 Appendix F table 尚未提供，147/148 Display PostScript extension 不支持 | partial |
-| Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real、top-level tag 保留、native real host-format 解码，以及包含零长度数组/字符串在内的 offset/边界校验；可注入 resolver 完成扫描期替换；内置 Appendix F table 仍待补齐 | implemented |
+| Binary token encoding | 已实现 132–146 的整数/定点/实数/布尔/字符串及 system-name index、可选 resolver 扫描期替换和 149 homogeneous number array；提供可选 PLRMSystemNameTable（Appendix F 已分配索引 0–225、256–480）；147/148 Display PostScript extension 不支持 | partial |
+| Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real、top-level tag 保留、native real host-format 解码，以及包含零长度数组/字符串在内的 offset/边界校验；可注入 PLRMSystemNameTable 完成 Appendix F 名称解析 | implemented |
 | Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；集中测试覆盖 ASCII number/name、注释和括号字符串上下文中的高位字节；仍需完成 Appendix F 内置名称表与完整混合流样本验证 | partial |
 
 ## 语法范围
@@ -81,7 +81,7 @@
 - [ ] 对照 Adobe PostScript Language Reference 第三版逐项复核全部 lexical conventions，确认当前清单没有遗漏。
 - [ ] 为规范确认后的每个词法产生式建立独立的正例、反例和边界样例。
 - [ ] 使用真实 PS/EPS 样本补充语法回归集，并记录样本来源和许可。
-- [ ] 完成 LanguageLevel 2/3 Binary Token Encoding：132–146 与 149 已有首轮实现和集中测试；145/146 支持可选 resolver 扫描期替换，默认仍保留 index/literal 属性；内置 Appendix F system-name table 尚未集成；147/148 按标准版不支持。
+- [x] Binary Token Encoding：132–146 与 149 已实现并有集中测试；145/146 可通过 PLRMSystemNameTable 解析 Appendix F 已分配索引，默认仍保留 index/literal 属性；147/148 为 Display PostScript 扩展，不纳入标准版范围。
 - [x] 实现 Binary Object Sequence（token type 128–131）首轮解析：normal/extended header、四种数值表示选择、对象记录、嵌套数组引用、字符串/名称 offset 与 malformed sequence 校验；测试已写但尚未实际运行。
 - [ ] 完成 ASCII 与 binary 混合扫描验证：已覆盖 binary token 对前一 ASCII name/number 的终止、注释内高位字节忽略、括号字符串内高位字节保留，以及 binary token 负载隔离；仍需补充真实编码交错样本和更广泛的 LanguageLevel 2/3 文件回归。
 
@@ -283,3 +283,11 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - The resolver can be passed to `NewWithSystemNameResolver`. The default `New` behavior continues to preserve unresolved `EncodedSystemName` references, allowing callers to defer name resolution or provide an interpreter-specific table.
 - Binary token literal/executable attributes remain controlled by token types 145/146, independently of the canonical table entry.
 - Appendix F mapping tests cover the beginning/end of both assigned ranges, the intentional gap, duplicate `cvs` entries, and binary-token resolution. These tests have been added but not yet executed in a Go runtime.
+
+
+## 2026-12-17 — Appendix F resolver 状态核对
+
+- 核对当前源码 `lexer/system_names.go`：`PLRMSystemNameTable` 已内置 Appendix F 已分配名称索引 0–225 与 256–480，226–255 保持未分配；Lexer 的 145/146 binary name token 与 BOS Type 3/6 均可通过注入该 resolver 解析。
+- 修正本矩阵中“内置 Appendix F table 尚未提供/待补齐”的过时描述。该表是可选 resolver，并非默认启用：调用方需通过 `NewWithSystemNameResolver` 显式注入。
+- 复核 `TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive` 时发现原有 EOF 断言误用了新 Lexer 的首个 token，实际没有验证同一输入流消费后的 EOF。本轮修正为复用同一 Lexer 并断言第二次 `Next()` 返回 EOF；测试仍归并于 `lexer/lexer_test.go`，未增加测试文件。
+- 本次修改尚未由 Go Runner 执行；不报告测试通过或覆盖率数据。
