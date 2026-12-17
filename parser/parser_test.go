@@ -439,3 +439,17 @@ func TestParseBinaryObjectSequenceHonorsMaxDepth(t *testing.T) {
 		t.Fatalf("depth 2 should accept one nested binary array: %v", err)
 	}
 }
+
+func TestParseBinaryObjectSequenceRecursiveArrayReference(t *testing.T) {
+	payload := []byte{9, 0, 0, 1, 0, 0, 0, 0}
+	tokens, err := lexer.New(append([]byte{128, 1, 0, 12}, payload...)).All()
+	if err != nil { t.Fatal(err) }
+	program, err := New(tokens).Parse()
+	if err != nil { t.Fatal(err) }
+	root := program.Nodes[0]
+	if len(root.Children) != 1 || root.Children[0].Kind != ArrayNode || len(root.Children[0].Children) != 0 {
+		t.Fatalf("recursive array AST = %#v", root)
+	}
+	ref, ok := root.Children[0].Token.Value.(lexer.BinaryArrayReference)
+	if !ok || ref.Offset != 0 || ref.Length != 1 { t.Fatalf("recursive array reference = %#v", root.Children[0].Token.Value) }
+}
