@@ -1088,3 +1088,7 @@
 - 覆盖 Type 6 系统名称索引在 executable 标志为 0/1 时的两条路径：不配置系统名称解析器时均保留相同索引且不产生 literal 属性；配置解析器时均解析为相同名称。
 - 不新增测试文件；测试尚待可用 Runner 执行。
 - 测试提交：`c669e782517764c57930da9d4929c64bc92b9ca0`。
+
+## 2026-12-17 — BOS Type 6 Parser 集成回归
+
+- 补充 Parser 集成回归：系统名称解析器将 Type 6 索引解析为普通名称后，AST 仍保留 `ImmediatelyEvaluatedName`，且节点不得变为 executable；测试沿用 `parser/parser_test.go` 的既有用例 `TestParseResolvedBinaryObjectSequenceNames`。提交：`38e1a98e395ffb153ed83c4ba8897d268f54f509`。
