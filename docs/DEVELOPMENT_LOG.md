@@ -1,3 +1,11 @@
+## 2026-12-18 — Go CI 再次重试：Job 仍未启动任何步骤
+
+- 再次对 Go CI Run `50125911742` 的 test Job 发起重试；GitHub 接受重试后，新 Job `154564626116` 仍 completed/failure，Jobs API 返回 `steps=null`、`logs_url=null`。没有证据表明 checkout、Go setup、gofmt、测试或覆盖率命令启动。
+- Runner Diagnostic Run `50125911874` 的 Ubuntu、Ubuntu 22.04、Windows jobs 仍 completed/failure 且无 steps；macOS job `154560051486` 仍 queued。诊断工作流也未提供可用执行环境。
+- 本地执行回退再次尝试 `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main`，容器 DNS 无法解析 `github.com`，无法取得源码克隆。
+- 静态复核测试组织未变化：Lexer 测试集中于 `lexer/lexer_test.go`，Parser 集中于 `parser/parser_test.go`。本轮不将静态函数/测试名称匹配当作覆盖率证据。
+- 没有真实 Go 执行环境，未运行 `go test ./...`、Race、Fuzz、Vet，也未生成 `lexer.cover` / `parser.cover`。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收；不提交未经执行验证的源码或测试改动。
+
 ## 2026-12-18 — main Go CI 单 Job 重试：Runner 仍未进入步骤
 
 - 对 Go CI Run `50125911742` 的失败 test Job `154562204483` 发起单 Job 重试；GitHub 接受请求，但重试后 Job `154563578865` 再次 completed/failure，Jobs API 仍返回 `steps=null`、`logs_url=null`。日志端点返回 `BlobNotFound`，Run `50125911742` 没有 coverage artifacts。
