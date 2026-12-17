@@ -1343,3 +1343,10 @@ go vet ./...
 - Retried Go CI Run `50028889274`; attempt 2 again failed before runner allocation (Job `154221765295`). A local shallow clone also failed because this environment could not resolve `github.com`; no local Go test command was executed.
 - Static review did not establish a new parser defect worth changing blindly. No production or test source was modified in this round. Full tests, race, fuzz, vet, and package coverage profiles remain unverified. The 100% Lexer/Parser statement-coverage objective remains open.
 - Resume implementation work once a real Go execution environment is available: run the complete suite, produce separate `lexer.cover` and `parser.cover`, inspect uncovered statements, and add behavior-focused cases to the two existing test files.
+
+
+## 2026-12-17 — Lexer nil binary scanner guards
+
+- Added one focused regression test to `lexer/lexer_test.go` for nil receiver handling in the internal binary-token and BOS scanner entry points. It checks typed lexical errors and preserves the supplied source position. Existing test-file grouping is unchanged; Lexer now has 150 Test/Fuzz functions.
+- Code commit: `7dd716d3ede47201c2de0e8bad548bae8244447c`.
+- The corresponding Go CI run `50029491677` and Ubuntu/Windows runner diagnostics `50029491586` failed before runner allocation (`runner_id=0`, `steps=[]`). No Go test or coverage command ran. The new test is committed but unverified by execution; coverage remains unmeasured and the 100% target remains open.
