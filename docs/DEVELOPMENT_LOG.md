@@ -683,3 +683,11 @@
 - 在现有 `lexer/lexer_test.go` 增加 `TestLexBinaryObjectSequenceNormalHeaderMaximumByteLength`，构造总长度恰为 65,535 bytes 的合法 BOS，验证头部长度、顶层对象数、记录数及末尾字符串数据。
 - 此用例补齐 normal header 长度上界的正向边界；extended header 已有大于 65,535 bytes 的正向用例。未新增测试文件。
 - 测试尚待可用 CI Runner 实际执行；不将测试代码提交等同于通过。
+
+
+## 2026-12-17 — BOS 顶层对象数与扩展长度切换边界
+
+- 新增 normal header 顶层对象数 255 的正向边界测试，逐项检查对象记录及最后一个对象值。
+- 新增 extended header 总长度恰为 65,536 bytes 的正向测试，覆盖 normal header 16-bit 长度上限之后的最小扩展长度场景。
+- 与已有 256 个顶层对象 extended header 测试、65,535 bytes normal header 测试形成相邻边界组。
+- 测试集中追加至 `lexer/lexer_test.go`，未新增测试文件；等待 GitHub Actions Runner 实际执行。
