@@ -303,3 +303,12 @@
 - 为避免历史记录造成误解，之前关于“空 composite offset 必须校验/保留”的记录视为已被本条更正取代。
 
 - Fuzz corpus 追加空 string/array 的 `0xffffffff` value 字段，确保随机变异前先覆盖规范明确要求忽略的极端值。
+
+
+## 2026-12-17 — Binary Token 137 scale=0 类型修正
+
+- PLRM 第三版 §3.14.1 明确规定：fixed-point number 的 scale 为 0 时，scanner 产生 Integer；scale 非零时产生 Real。旧实现对所有 type 137 一律返回 Real，造成数值相同但 PostScript 对象类型不兼容。
+- 修正 Lexer：scale=0 返回 Integer/int64；scale>0 继续返回 Real/float64。
+- Lexer 测试覆盖 32-bit/16-bit 与高字节优先/低字节优先四种零 scale 编码；Parser 测试验证四种编码均保留为 Integer AST atom。
+- PLRM 依据：§3.14.1，Adobe 官方 PDF page 160（固定点数说明）。
+- 尚未取得真实 Go test 执行结果。
