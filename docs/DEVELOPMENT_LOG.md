@@ -722,3 +722,11 @@
 - 将本轮新增的 `[1,3)` / `[2,4)` 部分重叠数组图同时加入 `FuzzLexerNeverPanics` 与 `FuzzParserNeverPanics` 的初始种子。
 - 使后续随机变异从一个合法、带共享记录的 BOS 图出发，重点扰动 offset、length、对象类型和边界字节。
 - 没有新增 Fuzz 测试函数或测试文件，继续复用 Lexer/Parser 现有入口。
+
+## 2026-12-17 — 高位字节名称解析边界
+
+- 静态复核 Lexer 的名称终止条件后，补充 0xa0–0xff 高位字节作为普通名称内容的回归测试，并覆盖其与 Binary Token 132 的相邻边界。
+- Parser 增加端到端测试，确认高位字节名称的 Token.Text、Token.Value 与 AST 原子节点均保留原始字节。
+- 所有测试继续分别放在 lexer/lexer_test.go 和 parser/parser_test.go。
+- 提交：d9598acf9c8cf1d78af6b15a23469650738cd9d1、26097efee0e0dd8fe895a989207ca815078a3d4a、64e808fbd5a7cd0275ae6d0572c672dfc24d4e07。
+- 尚未获得真实 Go 测试与覆盖率执行结果；本轮仅确认代码写入 GitHub，不将测试标记为通过。
