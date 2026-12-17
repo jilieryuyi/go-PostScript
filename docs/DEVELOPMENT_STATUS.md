@@ -1102,3 +1102,12 @@ go vet ./...
 - 对 Go CI Run `50009187431` 执行了一次 GitHub Actions failed-jobs 重试（run_attempt 2）。重试后的 Job `154155580444` 再次在约 2 秒内结束，`runner_id=0`、`runner_name=""`、`steps=[]`，结论仍为 failure。
 - 重试没有进入 checkout、setup-go 或任何 Go 命令；因此它没有产生新的测试、覆盖率、race、fuzz 或 vet 结果。
 - 本轮不提交未经执行验证的解析器/测试改动。持续阻塞的证据已从单次失败扩展为多次自动运行及一次手动重试均未分配 Runner。
+
+
+## 2026-12-17 — 当前 Parser 覆盖率工作项
+
+- 最新测试补充位于 `parser/parser_test.go`：BOS 二进制对象记录类型分派、无效 payload、数组引用边界、循环引用和深度限制。
+- 最新代码提交：`e5b3102`；开发记录随后更新。
+- 验证状态：GitHub Actions Runner 未分配（相关 Job 的 steps 为空），新增测试尚未获得真实执行结果。
+- 覆盖率状态：未生成有效 `lexer.cover` / `parser.cover`，不得宣称达到 100%。
+- 下一验收步骤：恢复 Go 执行环境，执行 `gofmt -w lexer parser`、`go test ./...`、`go test ./lexer -coverprofile=lexer.cover`、`go test ./parser -coverprofile=parser.cover`，然后按 coverprofile 逐行补齐。
