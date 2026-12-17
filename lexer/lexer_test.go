@@ -1529,22 +1529,36 @@ func TestLexBinaryObjectSequenceExtendedHeaderLargeByteLength(t *testing.T) {
 }
 
 func TestLexBinaryObjectSequencePreservesTopLevelTag(t *testing.T) {
-	payload := bosObject(1, 0, 42, false)
-	payload[1] = 250 // Reserved error-reporting tag is valid as a sequence tag.
-	tokens, err := New(bosNormal(128, 1, payload, false)).All()
-	if err != nil { t.Fatal(err) }
-	seq := tokens[0].Value.(*BinaryObjectSequence)
-	if seq.Tag != 250 { t.Fatalf("sequence tag = %d, want 250", seq.Tag) }
-	if seq.Objects[0].Value != int64(42) { t.Fatalf("top-level object changed: %#v", seq.Objects[0]) }
+	for _, encoding := range []struct {
+		tokenType byte
+		little bool
+	}{{128, false}, {129, true}, {130, false}, {131, true}} {
+		t.Run(fmt.Sprintf("token-%d", encoding.tokenType), func(t *testing.T) {
+			payload := bosObject(1, 0, 42, encoding.little)
+			payload[1] = 250 // Reserved error-reporting tag is valid on the top-level object.
+			tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+			if err != nil { t.Fatal(err) }
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if seq.Tag != 250 { t.Fatalf("sequence tag = %d, want 250", seq.Tag) }
+			if seq.Objects[0].Value != int64(42) { t.Fatalf("top-level object changed: %#v", seq.Objects[0]) }
+		})
+	}
 }
 
 func TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte(t *testing.T) {
-	top := bosObject(9, 1, 8, false)
-	subsidiary := bosObject(1, 0, 42, false)
-	subsidiary[1] = 7
-	payload := append(top, subsidiary...)
-	if _, err := New(bosNormal(128, 1, payload, false)).All(); err == nil {
-		t.Fatal("expected nonzero subsidiary tag byte to be rejected")
+	for _, encoding := range []struct {
+		tokenType byte
+		little bool
+	}{{128, false}, {129, true}, {130, false}, {131, true}} {
+		t.Run(fmt.Sprintf("token-%d", encoding.tokenType), func(t *testing.T) {
+			top := bosObject(9, 1, 8, encoding.little)
+			subsidiary := bosObject(1, 0, 42, encoding.little)
+			subsidiary[1] = 7
+			payload := append(top, subsidiary...)
+			if _, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All(); err == nil {
+				t.Fatal("expected nonzero subsidiary tag byte to be rejected")
+			}
+		})
 	}
 }
 
