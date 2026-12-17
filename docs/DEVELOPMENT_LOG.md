@@ -978,3 +978,10 @@
 - 新增递归展开失败后的路径清理测试，使用一个有效数组引用指向不支持的对象类型，确保 `binaryObjectNode` 错误返回后不会污染复用的 path map，并保留调用方已有标记。
 - 测试追加到 `parser/parser_test.go`；无生产代码变更。
 - 提交：`e0ac0fb57848a4235086a31d010c842f89ca706b`；测试未执行。
+
+## 2026-12-17 — Parser CRLF 复合对象源码位置回归
+
+- 在既有 `parser/parser_test.go` 新增 `TestParseCompositeTokenSpansAcrossCRLF`，验证 CRLF 多行输入中数组起始符、literal name 和括号字符串的 Token 原文、字节偏移、起止行列。
+- 测试针对 Parser 保留 Lexer Token 源位置的契约，继续集中维护 Parser 单一测试文件，没有新增测试文件或修改生产解析逻辑。
+- 提交：`4c15e6a7be78fc9107b6107048ece615ae00e068`；随后修正 literal name 列号预期：`cd7dc020f08454ad73934940a5651d5a95a25f56`。
+- 最新 CI Run 571 的 Job 在 Runner 分配前失败（`runner_id=0`、`steps=[]`），本测试尚未获得 Go 工具链执行验证；不能据此报告测试通过或覆盖率提升。
