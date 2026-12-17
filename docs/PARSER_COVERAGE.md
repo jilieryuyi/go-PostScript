@@ -1,3 +1,10 @@
+## 2026-12-17 — Parser 共享切片克隆身份分支补测
+
+- 在既有 `parser/parser_test.go` 中新增 `TestCloneTokenValuePreservesSharedSliceIdentity`，覆盖两个入口引用同一个 `[]any` 切片时，克隆图应复用同一克隆切片，同时与原始 backing array 隔离。
+- 该用例针对 `cloneTokenValueWithSeen` 中按切片指针、长度、容量命中既有克隆的分支；此前已有循环切片及重叠视图测试，但没有明确断言完全相同切片视图的共享身份。
+- 代码提交：`614e3860609086b685cee0630f6fbbf201ffb7d3`。测试仍归档在 Parser 单一测试文件中，没有新增测试文件。
+- 本次提交尚无可核验的 Go 测试执行结果；Lexer/Parser 语句覆盖率仍为**未测量**。待 runner 正常后执行全量测试和两个包的独立 coverprofile，确认实际覆盖情况。
+
 ## 2026-12-17 — 最新提交 CI 执行状态复核
 
 - 最新文档提交 `c7679800b7939a96423d121b44d4de1252764a39` 对应 Go CI Run `50048879082`（#1019），Job `154289851964`（test）以 failure 结束，但 GitHub 返回的 Job steps 为 `null`。
