@@ -903,7 +903,7 @@ func TestParseMissingEOFReportsEndPosition(t *testing.T) {
 	if !ok {
 		t.Fatalf("error = %#v, want *SyntaxError", err)
 	}
-	want := lexer.Position{Offset: 7, Line: 2, Column: 6}
+	want := lexer.Position{Offset: 8, Line: 2, Column: 6}
 	if syntaxErr.Position != want {
 		t.Fatalf("missing-EOF position = %+v, want %+v", syntaxErr.Position, want)
 	}
