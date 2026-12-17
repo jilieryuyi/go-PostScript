@@ -1,3 +1,9 @@
+## 2026-12-18 — Go CI #1276 retry did not reach runner steps
+
+- The failed Go CI test job from Run `50101031367` was explicitly retried (GitHub accepted the retry). The retry job `154472738695` again completed failure with `steps=null`; downloading its log returned `BlobNotFound`.
+- The original run's Runner Diagnostic #564 had Ubuntu 24.04, Windows, and Ubuntu 22.04 jobs fail with no steps; macOS remained queued during inspection. Check-runs reported one annotation per failed job, but the connector could not retrieve annotation bodies.
+- This confirms the retry did not produce a Go test result. No source or test code was changed, and no coverage profile exists. Lexer/Parser coverage remains **unmeasured**; 100% is not accepted.
+
 ## 2026-12-18 — Go CI #1273 / Runner Diagnostic #561 evidence
 
 - Audit HEAD: `d10be5b666083fe95d84cfee91a85e2038a8a01c`. Go CI Run `50100802565` (Job `154471585894`) completed failure; Jobs API returned `steps=null`. Fetching its job log returned `BlobNotFound`; no evidence shows checkout, Go setup, tests, or coverage commands started.
