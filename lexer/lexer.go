@@ -304,8 +304,17 @@ func (l *Lexer) scanASCII85(start Position) (Token, error) {
 	if l.eof() { return Token{}, &LexError{Position: start, Message: "unterminated ASCII85 string"} }
 	encoded := l.src[begin:l.off]
 	l.advanceN(2)
-	decoded := make([]byte, len(encoded)*4/5+8)
-	n, _, err := ascii85.Decode(decoded, encoded, true)
+	// PostScript permits all scanner whitespace inside ASCII85 data.
+	// The standard library decoder only skips CR and LF, so normalize
+	// the complete PostScript whitespace set before decoding.
+	compact := make([]byte, 0, len(encoded))
+	for _, b := range encoded {
+		if !isWhite(b) {
+			compact = append(compact, b)
+		}
+	}
+	decoded := make([]byte, len(compact)*4/5+8)
+	n, _, err := ascii85.Decode(decoded, compact, true)
 	if err != nil { return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()} }
 	return l.token(String, start, string(decoded[:n])), nil
 }
