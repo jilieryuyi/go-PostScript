@@ -891,3 +891,23 @@ func TestBinaryObjectNodeErrorsPreserveSourcePosition(t *testing.T) {
 		})
 	}
 }
+
+func TestParseMissingEOFReportsEndPosition(t *testing.T) {
+	tokens, err := lexer.New([]byte("42\\n/name")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tokens = tokens[:len(tokens)-1] // Remove EOF while retaining the final token.
+	_, err = New(tokens).Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("error = %#v, want *SyntaxError", err)
+	}
+	want := lexer.Position{Offset: 7, Line: 2, Column: 6}
+	if syntaxErr.Position != want {
+		t.Fatalf("missing-EOF position = %+v, want %+v", syntaxErr.Position, want)
+	}
+	if syntaxErr.Message != "token stream is missing EOF" {
+		t.Fatalf("message = %q", syntaxErr.Message)
+	}
+}
