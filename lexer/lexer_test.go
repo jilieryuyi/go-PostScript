@@ -2875,3 +2875,51 @@ func TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences(t *testing
 		})
 	}
 }
+
+
+// TestDecodeBinaryObjectSequenceValidatesArrayRecordRanges distinguishes
+// payload bounds from the stricter object-record region bounds.
+func TestDecodeBinaryObjectSequenceValidatesArrayRecordRanges(t *testing.T) {
+	tests := []struct {
+		name string
+		payload []byte
+		want string
+	}{
+		{
+			name: "unaligned offset",
+			payload: bosObject(9, 1, 1, false),
+			want: "array offset is not 8-byte aligned",
+		},
+		{
+			name: "outside payload",
+			payload: bosObject(9, 2, 0, false),
+			want: "array range is outside sequence bounds",
+		},
+		{
+			name: "inside payload but outside record region",
+			payload: append(
+				bosObject(9, 2, 8, false),
+				append(bosObject(5, 8, 16, false), []byte("12345678")...)...,
+			),
+			want: "extends beyond the object-record region",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := decodeBinaryObjectSequence(128, 1, 4+len(tt.payload), tt.payload, false, nil)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("decodeBinaryObjectSequence() error = %v, want %q", err, tt.want)
+			}
+		})
+	}
+}
+
+// TestDecodeBinaryObjectSequenceRejectsPartialObjectRecord checks that a
+// character-data offset cannot split the fixed-width object-record area.
+func TestDecodeBinaryObjectSequenceRejectsPartialObjectRecord(t *testing.T) {
+	payload := append(bosObject(5, 1, 9, false), []byte("123456789")...)
+	_, err := decodeBinaryObjectSequence(128, 1, 4+len(payload), payload, false, nil)
+	if err == nil || !strings.Contains(err.Error(), "object-record region ends in a partial record") {
+		t.Fatalf("decodeBinaryObjectSequence() error = %v, want partial-record boundary error", err)
+	}
+}
