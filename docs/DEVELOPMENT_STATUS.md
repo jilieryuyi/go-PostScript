@@ -77,3 +77,11 @@
 - 当前测试文件静态声明计数：Lexer 171、Parser 130，均无重名。历史日志中的 Parser 115 为旧快照计数；本次开发日志已明确区分。
 - CI workflow 已包含全量测试、分包覆盖率、race、fuzz、vet；阻塞点仍是 Runner 在执行步骤前失败，而不是缺少测试命令配置。
 - 本轮仅进行源码/测试组织/CI 元数据审计并更新日志，没有实际执行 Go 测试、覆盖率、race、fuzz 或 vet；无源码改动，无 100% 覆盖率结论。
+
+
+## 2026-12-17 — CI #1075 / Runner Diagnostic #363
+
+- Go CI 与四平台 Runner Diagnostic jobs 均在 runner steps 产生前失败；五个 job 的 steps/logs_url 均为空，逐个下载日志均返回 `404 BlobNotFound`。
+- 主 CI 和诊断 workflow 已有测试、覆盖率、race、fuzz、vet 与多平台 smoke step 配置；当前证据不足以确定 runner 无法启动的根因，不将其归因于某一特定平台设置或账号限制。
+- 当前容器访问 GitHub 远端时 DNS 解析失败，无法取得源码副本执行本地 Go 命令。
+- 本轮只做静态源码复核与验证阻塞记录，无生产代码改动；没有 `go test` / coverage / race / fuzz / vet 的实际执行结果，100% 解析覆盖率尚未验收。
