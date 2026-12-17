@@ -798,11 +798,12 @@ func TestParseBinaryObjectSequenceAcceptsBoundaryEmptyAndRecursiveReferences(t *
 
 func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
-		TopLevelCount: 3,
+		TopLevelCount: 4,
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
-			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
 			{Type: 1, Value: int64(42)},
 		},
 	}
@@ -811,7 +812,7 @@ func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testi
 	if err != nil {
 		t.Fatalf("mutual/shared references rejected: %v", err)
 	}
-	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 3 {
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 4 {
 		t.Fatalf("BOS root = %#v", program.Nodes)
 	}
 	first := program.Nodes[0].Children[0]
@@ -819,7 +820,7 @@ func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testi
 		len(first.Children[0].Children[0].Children) != 0 {
 		t.Fatalf("mutual reference did not terminate at cycle: %#v", first)
 	}
-	for i := 1; i <= 2; i++ {
+	for i := 2; i <= 3; i++ {
 		array := program.Nodes[0].Children[i]
 		if len(array.Children) != 1 || array.Children[0].Token.Kind != lexer.Integer ||
 			array.Children[0].Token.Value != int64(42) {
@@ -827,3 +828,4 @@ func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testi
 		}
 	}
 }
+
