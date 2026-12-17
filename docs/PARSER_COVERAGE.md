@@ -136,3 +136,12 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Re-audited Lexer binary token dispatch and BOS object-record parsing, including fixed-point and homogeneous-array representation families. No additional production change was justified by static evidence.
 - Test inventory remains Lexer 149 and Parser 100 Test/Fuzz functions in the two consolidated package test files. These counts are not execution or coverage evidence.
 - `go test`, race, fuzz, vet, and both package coverage profiles remain unverified. Do not claim a pass or a 100% coverage milestone until an actual runner produces results.
+
+
+## 2026-12-17 — main 最新提交与 Runner 执行证据复核
+
+- 当前检查到的 main HEAD：`a47354155439d592abbdde33f444d92a5c1e2c17`（`docs: record PostScript comment rule correction`）。测试组织仍为每模块一个集中测试文件：`lexer/lexer_test.go` 与 `parser/parser_test.go`；本轮没有拆分测试文件。
+- 该提交触发 Go CI Run `50027369494`（Run 898）和 Runner Diagnostic Run `50027369487`（Run 186）。Go CI Job `154215967469`、Ubuntu Diagnostic Job `154215967354`、Windows Diagnostic Job `154215967799` 均以 failure 结束，Jobs API 的 `steps=null`；下载 Job 日志返回 BlobNotFound。没有 checkout、Go 测试或 coverage 命令执行证据。
+- 因 Runner 未启动，本轮不能生成或读取 `lexer.cover` / `parser.cover`。Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收；不把 workflow failure 误报为源码测试失败，也不把测试函数数当作覆盖率。
+- 再次静态核对 `lexer/lexer.go`、`lexer/binary.go`、`parser/parser.go` 与现有回归测试：本轮未发现有充分规范依据且可在未运行条件下安全修改的解析缺陷。没有为了制造提交而添加重复测试或改动解析器行为。
+- 下一步优先恢复可执行 Runner / 可访问仓库的 Go 环境；执行 `gofmt`、`go test ./...`、Lexer/Parser 独立 `-coverprofile`、`go tool cover -func`，再按实际未覆盖语句定点补齐，并继续把相关测试放在原有两个测试文件中。
