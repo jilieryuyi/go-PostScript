@@ -12,7 +12,7 @@
 ## 已有实现
 
 - Lexer：数字、可执行名称、literal name（含空名称）、immediately evaluated name（`//name`）、名称转义、注释、括号字符串、十六进制字符串、ASCII85 字符串、定界符和源位置。
-- Parser：顶层对象序列、整数/实数/名称/literal name/immediately evaluated name/字符串原子对象、数组/过程/字典递归结构、闭合符校验、字典键值对数量校验、复合结构最大深度。
+- Parser：顶层对象序列、整数/实数/名称/literal name/immediately evaluated name/字符串原子对象、数组/过程/字典递归结构、闭合符校验、字典键值对数量校验、复合结构最大深度；字典只保留操作数序列，不在解析阶段校验键值数量。
 - Parser 对非法词法 token 明确报错。
 
 ## 本轮测试扩展
@@ -39,3 +39,10 @@ go vet ./...
 2. 以覆盖率报告为依据补齐 Parser 每条未覆盖语句和分支。
 3. 对照 PostScript Language Reference 逐项核对词法与语法边界。
 4. 达成并验证解析覆盖率目标后，再扩大解释器与运行时实现。
+
+## 2026-12-17 — 数值语法辅助分支补测
+
+- 在现有 `lexer/lexer_test.go` 增加 `numericSyntax`、`decimalDigits`、`signedDecimalDigits`、`radixDigits`、`realSyntax` 的正反例与边界用例。
+- 覆盖十进制符号、指数实数、基数边界、非法数字字符、空输入及不完整指数等分支。
+- 修正文档对 Parser 的描述：Parser 不校验字典操作数数量或键类型，只保留 `<< ... >>` 对象序列，运行时负责语义检查。
+- 本次仍未获得 GitHub Actions 的实际执行结果，不能标记测试通过或宣称覆盖率达标。
