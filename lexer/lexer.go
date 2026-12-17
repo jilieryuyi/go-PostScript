@@ -234,7 +234,9 @@ func (l *Lexer) scanHexString(start Position) (Token, error) {
 	l.advance() // <
 	var digits []byte
 	for !l.eof() {
-		b := l.peek(); l.advance()
+		bytePosition := l.position()
+		b := l.peek()
+		l.advance()
 		if b == '>' {
 			if len(digits)%2 == 1 { digits = append(digits, '0') }
 			decoded := make([]byte, len(digits)/2)
@@ -244,7 +246,7 @@ func (l *Lexer) scanHexString(start Position) (Token, error) {
 			return l.token(String, start, string(decoded)), nil
 		}
 		if isWhite(b) { continue }
-		if !isHex(b) { return Token{}, &LexError{Position: l.position(), Message: "invalid byte in hexadecimal string"} }
+		if !isHex(b) { return Token{}, &LexError{Position: bytePosition, Message: "invalid byte in hexadecimal string"} }
 		digits = append(digits, b)
 	}
 	return Token{}, &LexError{Position: start, Message: "unterminated hexadecimal string"}
