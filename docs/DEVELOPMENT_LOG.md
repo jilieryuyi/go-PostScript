@@ -66,3 +66,14 @@
 - 当前 Parser/Lexer 的测试仍分别集中于两个模块测试文件；没有新增碎片测试文件。源码静态检查未提供可替代 Go 编译/测试的证据。
 - 继续检查 `.github/workflows/ci.yml`，已有 gofmt、`go test ./...`、Lexer/Parser 独立 coverprofile、`go tool cover -func`、race、三组 fuzz 与 vet 步骤，无需再堆叠重复 CI 步骤。
 - 本轮未修改生产解析代码，也未新增未经运行验证的测试。测试、race、fuzz、vet 均未实际执行；无 coverage artifact / coverprofile，100% 解析覆盖目标仍未验收。
+
+
+## 2026-12-17 — CI #1075 / Runner Diagnostic #363 深入复核
+
+- 当前审计基线：`main` HEAD `d64e6b81aa3d81f312fc85b4a372fc0020be0b87`。
+- Go CI Run `50054498062`（#1075）与 Runner Diagnostic Run `50054497997`（#363）均在约 4 秒/9 秒内结束为 failure。Go CI Job `154309091421`、诊断 Job `154309091710` / `154309092039` / `154309092343` / `154309092361` 均无 steps 与 logs_url。
+- 对五个 Job 分别调用日志下载接口，全部返回 `404 BlobNotFound`。因此目前只能确认 Actions 未提供可审计的步骤/日志，不能从现有信息判断根因属于 GitHub runner 分配、仓库策略、配额还是其他平台侧原因。
+- 复核 `.github/workflows/ci.yml` 与 `.github/workflows/runner-diagnostic.yml`：主 CI 已包含 `go test ./...`、Lexer/Parser 独立 coverprofile、race、fuzz 和 vet；诊断 workflow 已配置 Ubuntu 22.04/24.04、Windows、macOS 的最小 smoke step。继续增加相同命令不能解决当前“步骤未产生”的证据缺口。
+- 尝试在当前执行容器直接访问 GitHub 远端以建立本地测试副本，DNS 解析失败（`Could not resolve host: github.com`），无法在本环境执行 Go 测试。
+- 本轮完成 Lexer、Parser、BOS 解码代码和集中测试文件的静态复核；未发现足以安全修改生产解析逻辑的已证实缺陷，因此没有为制造提交而修改代码。
+- 未实际运行 `go test`、cover、race、fuzz 或 vet；没有 coverage profile。解析覆盖率目标仍未验收，静态测试声明数不等于语句/分支覆盖率。
