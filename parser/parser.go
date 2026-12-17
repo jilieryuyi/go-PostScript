@@ -67,8 +67,13 @@ func New(tokens []lexer.Token) *Parser {
 // depth. Values less than one select the safe default of 256.
 func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 	copied := append([]lexer.Token(nil), tokens...)
+	// Clone all token payloads with one graph context. Distinct tokens may
+	// reference the same mutable backing storage or binary object sequence.
+	var slices []anySliceCloneRegion
+	var byteSlices []byteSliceCloneRegion
+	sequences := make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence)
 	for i := range copied {
-		copied[i].Value = cloneTokenValue(copied[i].Value)
+		copied[i].Value = cloneTokenValueWithSeen(copied[i].Value, sequences, &slices, &byteSlices)
 	}
 	if maxDepth < 1 {
 		maxDepth = 256
