@@ -280,3 +280,4 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Both tests are in `parser/parser_test.go`; no new test file was introduced.
 - Commit: `4bc89b5`.
 - The test suite has not been executed in a Go runtime; coverage remains unmeasured.
+- CI result for commit `4bc89b5`: Go CI Run `50037447381` and Runner Diagnostic Run `50037447507` both failed before step initialization. The test job and both Ubuntu/Windows smoke jobs expose `steps=null` and `logs_url=null`; the new malformed-payload tests therefore remain unexecuted, and no coverage percentage is available.
