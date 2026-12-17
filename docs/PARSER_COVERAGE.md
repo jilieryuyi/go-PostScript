@@ -262,3 +262,5 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Added `TestCloneTokenValuePreservesAndDetachesSliceCapacity` to the existing parser test file. It checks len/cap preservation and mutation isolation after reslicing.
 - Commits: `d7c408b` (implementation), `4e24f2a` (regression test).
 - Tests have not yet been executed in a Go runtime; coverage remains unmeasured.
+- CI follow-up for the full-capacity snapshot change: Go CI Run `50036972977` and Runner Diagnostic Run `50036972893` failed before any job steps were created. Go test and both OS smoke jobs have `steps=null` and `logs_url=null`; no formatting, test, coverage, race, fuzz, or vet step ran.
+- Workflow configuration review: `.github/workflows/ci.yml` already runs `gofmt`, `go test ./...`, separate lexer/parser coverage profiles, race detection, parser/lexer fuzz targets, and `go vet`. The diagnostic workflow independently requests Ubuntu and Windows hosted runners. Because both OS smoke jobs and the Go job fail before steps, there is no evidence of a Go-code or individual test failure; the runner startup blocker remains unresolved.
