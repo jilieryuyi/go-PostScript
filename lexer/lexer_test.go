@@ -1864,22 +1864,70 @@ func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 
 
 func TestLexBinaryPayloadCRAtBoundaryWithFollowingLF(t *testing.T) {
-	// The CR belongs to the opaque payload; the following LF is source
-	// whitespace. Together they must advance the source position by one line.
-	tokens, err := New([]byte{142, 1, '\r', '\n', 'x'}).All()
-	if err != nil {
-		t.Fatalf("scan binary string ending in CR: %v", err)
+	tests := []struct {
+		name string
+		source []byte
+		wantValue string
+		wantEOF Position
+		wantNext *Position
+	}{
+		{
+			name: "CR-in-payload-LF-outside",
+			source: []byte{142, 1, '\r', '\n', 'x'},
+			wantValue: "\r",
+			wantEOF: Position{Offset: 5, Line: 2, Column: 2},
+			wantNext: &Position{Offset: 4, Line: 2, Column: 1},
+		},
+		{
+			name: "CR-in-payload-followed-by-name",
+			source: []byte{142, 1, '\r', 'x'},
+			wantValue: "\r",
+			wantEOF: Position{Offset: 4, Line: 2, Column: 2},
+			wantNext: &Position{Offset: 3, Line: 2, Column: 1},
+		},
+		{
+			name: "LF-in-payload-followed-by-name",
+			source: []byte{142, 1, '\n', 'x'},
+			wantValue: "\n",
+			wantEOF: Position{Offset: 4, Line: 2, Column: 2},
+			wantNext: &Position{Offset: 3, Line: 2, Column: 1},
+		},
+		{
+			name: "CRLF-entirely-in-payload",
+			source: []byte{142, 2, '\r', '\n', 'x'},
+			wantValue: "\r\n",
+			wantEOF: Position{Offset: 5, Line: 2, Column: 2},
+			wantNext: &Position{Offset: 4, Line: 2, Column: 1},
+		},
+		{
+			name: "CR-at-end-of-input",
+			source: []byte{142, 1, '\r'},
+			wantValue: "\r",
+			wantEOF: Position{Offset: 3, Line: 2, Column: 1},
+		},
 	}
-	if len(tokens) != 3 || tokens[0].Kind != String || tokens[0].Value != "\r" {
-		t.Fatalf("binary string tokens = %#v", tokens)
-	}
-	if tokens[1].Kind != Name || tokens[1].Value != "x" {
-		t.Fatalf("following token = %#v, want name x", tokens[1])
-	}
-	if want := (Position{Offset: 4, Line: 2, Column: 1}); tokens[1].Start != want {
-		t.Fatalf("following token position = %+v, want %+v", tokens[1].Start, want)
-	}
-	if tokens[2].Kind != EOF {
-		t.Fatalf("last token = %s, want EOF", tokens[2].Kind)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New(tt.source).All()
+			if err != nil {
+				t.Fatalf("scan binary string: %v", err)
+			}
+			if tokens[0].Kind != String || tokens[0].Value != tt.wantValue {
+				t.Fatalf("binary string = %#v, want %q", tokens[0], tt.wantValue)
+			}
+			if tt.wantNext != nil {
+				if len(tokens) != 3 || tokens[1].Kind != Name || tokens[1].Value != "x" {
+					t.Fatalf("following tokens = %#v, want name x and EOF", tokens)
+				}
+				if tokens[1].Start != *tt.wantNext {
+					t.Fatalf("following token position = %+v, want %+v", tokens[1].Start, *tt.wantNext)
+				}
+			} else if len(tokens) != 2 || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want binary string and EOF", tokens)
+			}
+			if tokens[len(tokens)-1].End != tt.wantEOF {
+				t.Fatalf("EOF position = %+v, want %+v", tokens[len(tokens)-1].End, tt.wantEOF)
+			}
+		})
 	}
 }
