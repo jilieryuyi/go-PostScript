@@ -689,3 +689,95 @@ func TestLexBinaryPayloadPreservesExactOffsetsAndLineEndings(t *testing.T) {
 		t.Fatalf("following token position = %+v, want line 2 column 1", tokens[1].Start)
 	}
 }
+
+func bosObject(kind byte, length uint16, value uint32, little bool) []byte {
+	record := make([]byte, 8)
+	record[0] = kind
+	if little {
+		binary.LittleEndian.PutUint16(record[2:4], length)
+		binary.LittleEndian.PutUint32(record[4:8], value)
+	} else {
+		binary.BigEndian.PutUint16(record[2:4], length)
+		binary.BigEndian.PutUint32(record[4:8], value)
+	}
+	return record
+}
+
+func bosNormal(tokenType byte, topCount byte, payload []byte, little bool) []byte {
+	out := []byte{tokenType, topCount, 0, 0}
+	total := uint16(4 + len(payload))
+	if little { binary.LittleEndian.PutUint16(out[2:4], total) } else { binary.BigEndian.PutUint16(out[2:4], total) }
+	return append(out, payload...)
+}
+
+func TestLexBinaryObjectSequenceNormalHeaderAndNestedArray(t *testing.T) {
+	for _, tt := range []struct { tokenType byte; little bool }{{128, false}, {129, true}, {130, false}, {131, true}} {
+		t.Run(string(rune('0'+tt.tokenType-128)), func(t *testing.T) {
+			payload := append(bosObject(1, 0, 42, tt.little), bosObject(9, 1, 16, tt.little)...)
+			payload = append(payload, bosObject(1, 0, uint32(int32(-7)), tt.little)...)
+			source := append(bosNormal(tt.tokenType, 2, payload, tt.little), 'x')
+			tokens, err := New(source).All()
+			if err != nil { t.Fatal(err) }
+			if len(tokens) != 3 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != Name || tokens[1].Value != "x" {
+				t.Fatalf("unexpected tokens: %#v", tokens)
+			}
+			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			if !ok || seq.TopLevelCount != 2 || len(seq.Objects) != 3 || seq.TotalSize != 28 {
+				t.Fatalf("sequence = %#v", tokens[0].Value)
+			}
+			if seq.Objects[0].Value != int64(42) { t.Fatalf("integer = %#v", seq.Objects[0]) }
+			ref, ok := seq.Objects[1].Value.(BinaryArrayReference)
+			if !ok || ref.Offset != 2 || ref.Length != 1 { t.Fatalf("array reference = %#v", seq.Objects[1].Value) }
+			if seq.Objects[2].Value != int64(-7) { t.Fatalf("subsidiary object = %#v", seq.Objects[2]) }
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceExtendedHeader(t *testing.T) {
+	payload := bosObject(4, 0, 1, false)
+	source := []byte{128, 0, 0, 1, 0, 0, 0, 16}
+	source = append(source, payload...)
+	tokens, err := New(source).All()
+	if err != nil { t.Fatal(err) }
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if seq.TopLevelCount != 1 || seq.TotalSize != 16 || seq.Objects[0].Value != true {
+		t.Fatalf("extended sequence = %#v", seq)
+	}
+}
+
+func TestLexBinaryObjectSequenceStringAndNameOffsets(t *testing.T) {
+	payload := bosObject(5, 2, 16, false)
+	payload = append(payload, bosObject(3, 2, 18, false)...)
+	payload = append(payload, 'o', 'k', 'n', 'm')
+	tokens, err := New(bosNormal(128, 2, payload, false)).All()
+	if err != nil { t.Fatal(err) }
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if seq.Objects[0].Value != "ok" || seq.Objects[1].Value != "nm" {
+		t.Fatalf("string/name values = %#v, %#v", seq.Objects[0].Value, seq.Objects[1].Value)
+	}
+}
+
+func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
+	validPayload := bosObject(1, 0, 7, false)
+	tests := []struct { name string; source []byte }{
+		{"truncated-normal-header", []byte{128, 1, 0}},
+		{"size-smaller-than-header", []byte{128, 1, 0, 3}},
+		{"truncated-payload", []byte{128, 1, 0, 12, 1, 0, 0, 0}},
+		{"reserved-byte", bosNormal(128, 1, append([]byte{1, 1, 0, 0, 0, 0, 0, 7}, nil...), false)},
+		{"unknown-object-type", bosNormal(128, 1, []byte{11, 0, 0, 0, 0, 0, 0, 0}, false)},
+		{"integer-unused-length", bosNormal(128, 1, bosObject(1, 1, 7, false), false)},
+		{"boolean-out-of-range", bosNormal(128, 1, bosObject(4, 0, 2, false), false)},
+		{"array-unaligned-offset", bosNormal(128, 1, bosObject(9, 1, 1, false), false)},
+		{"array-out-of-bounds", bosNormal(128, 1, bosObject(9, 2, 0, false), false)},
+		{"string-overlaps-records", bosNormal(128, 1, bosObject(5, 1, 0, false), false)},
+		{"string-out-of-bounds", bosNormal(128, 1, bosObject(5, 2, 8, false), false)},
+		{"nonzero-null-unused", bosNormal(128, 1, bosObject(0, 0, 1, false), false)},
+		{"nonzero-mark-unused", bosNormal(128, 1, bosObject(10, 0, 1, false), false)},
+	}
+	_ = validPayload
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := New(tt.source).All(); err == nil { t.Fatalf("expected error for %v", tt.source) }
+		})
+	}
+}
