@@ -3,6 +3,7 @@ package parser
 
 import (
 	"fmt"
+	"sync"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
 )
@@ -46,7 +47,7 @@ type Parser struct {
 	pos      int
 	depth    int
 	maxDepth int
-	parsed   bool
+	once     sync.Once
 	result   *Program
 	err      error
 }
@@ -73,11 +74,9 @@ func (p *Parser) Parse() (*Program, error) {
 	if p == nil {
 		return nil, &SyntaxError{Message: "nil parser"}
 	}
-	if p.parsed {
-		return p.result, p.err
-	}
-	p.parsed = true
-	p.result, p.err = p.parse()
+	p.once.Do(func() {
+		p.result, p.err = p.parse()
+	})
 	return p.result, p.err
 }
 
