@@ -94,7 +94,8 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if clone, ok := sequences[v]; ok {
 			return clone
 		}
-		clone := &lexer.BinaryObjectSequence{TopLevelCount: v.TopLevelCount}
+		cloneValue := *v
+		clone := &cloneValue
 		sequences[v] = clone
 		clone.Objects = make([]lexer.BinaryObject, len(v.Objects))
 		copy(clone.Objects, v.Objects)
