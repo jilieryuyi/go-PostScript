@@ -1244,27 +1244,31 @@ func TestLexBinaryPayloadCRLFCrossesTokenBoundary(t *testing.T) {
 }
 
 func TestLexBinaryObjectSequenceUserNameReferences(t *testing.T) {
-	for _, tt := range []struct {
-		name string
-		objectType byte
-		literal bool
-	}{
-		{name: "literal-name", objectType: 3, literal: true},
-		{name: "executable-name", objectType: 3, literal: false},
-		{name: "immediately-evaluated-name", objectType: 6, literal: false},
+	for _, encoding := range []struct { tokenType byte; little bool }{
+		{128, false}, {129, true}, {130, false}, {131, true},
 	} {
-		t.Run(tt.name, func(t *testing.T) {
-			recordType := tt.objectType
-			if tt.objectType == 3 && !tt.literal { recordType |= 0x80 }
-			source := bosNormal(128, 1, bosObject(recordType, 0, 42, false), false)
-			tokens, err := New(source).All()
-			if err != nil { t.Fatal(err) }
-			seq := tokens[0].Value.(*BinaryObjectSequence)
-			ref, ok := seq.Objects[0].Value.(EncodedUserName)
-			if !ok || ref.Index != 42 || ref.Literal != tt.literal {
-				t.Fatalf("user-name reference = %#v, want index 42 literal=%v", seq.Objects[0].Value, tt.literal)
-			}
-		})
+		for _, tt := range []struct {
+			name string
+			objectType byte
+			literal bool
+		}{
+			{name: "literal-name", objectType: 3, literal: true},
+			{name: "executable-name", objectType: 3, literal: false},
+			{name: "immediately-evaluated-name", objectType: 6, literal: false},
+		} {
+			t.Run(fmt.Sprintf("%d/%s", encoding.tokenType, tt.name), func(t *testing.T) {
+				recordType := tt.objectType
+				if tt.objectType == 3 && !tt.literal { recordType |= 0x80 }
+				source := bosNormal(encoding.tokenType, 1, bosObject(recordType, 0, 42, encoding.little), encoding.little)
+				tokens, err := New(source).All()
+				if err != nil { t.Fatal(err) }
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				ref, ok := seq.Objects[0].Value.(EncodedUserName)
+				if !ok || ref.Index != 42 || ref.Literal != tt.literal {
+					t.Fatalf("user-name reference = %#v, want index 42 literal=%v", seq.Objects[0].Value, tt.literal)
+				}
+			})
+		}
 	}
 }
 
@@ -1286,7 +1290,7 @@ func TestLexBinaryObjectSequenceResolvesUserNameReferences(t *testing.T) {
 }
 
 func TestLexBinaryObjectSequenceResolvesBothNameTables(t *testing.T) {
-	payload := append(bosObject(3, 0, 42, false), bosObject(3, 0xffff, 7, false)...)
+	payload := append(bosObject(3, 0, 42, false), bosObject(6, 0xffff, 7, false)...)
 	system := SystemNameResolverFunc(func(index uint32) (string, bool) { return "systemName", index == 7 })
 	user := UserNameResolverFunc(func(index uint32) (string, bool) { return "userName", index == 42 })
 	tokens, err := NewWithNameResolvers(bosNormal(128, 2, payload, false), system, user).All()
