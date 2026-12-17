@@ -50,7 +50,7 @@
 
 ## 2026-12-17 — 最新 main 快照与 Runner 再核验
 
-- GitHub 提交检索返回的最新 main 提交仍为 `e2661446e4a77a3ed91f424b7e44572320f88423`；本次未发现后续提交。此前文档顶部记录的 HEAD `2cd0a67...` 与当前提交检索结果不一致，不能继续将其当作当前 HEAD。
+- 本次源码审查开始时，最新代码提交为 `e2661446e4a77a3ed91f424b7e44572320f88423`；本次随后仅更新了本覆盖率记录文档，形成文档提交 `9266fc747133c454a175c17389df26993adebe54`。此前文档顶部记录的 HEAD `2cd0a67...` 与审查开始时的提交检索结果不一致，不能继续将其当作当前代码 HEAD。
 - 当前源码/测试快照：`lexer/lexer.go` blob `2d5eeb0683af3d9d1ace0f965c83bad6ccf7b0ce`，`lexer/lexer_test.go` blob `63d8c49434d3f622ca608b1724ca3430aaa664fa`；`parser/parser.go` blob `fe1c5d4f4679770dc490131ea4438814b15c49f2`，`parser/parser_test.go` blob `f1bf15def6ecb04458a885edd4b32cffd42948db`。测试仍集中在 Lexer/Parser 各自的单一测试文件中。
 - 最新可见 Go CI Run `50047892432`：Job `154287604638` 已结束为 failure，但 job 没有 steps、日志 URL 或 artifacts。最新 Runner Diagnostic Run `50047892332` 的 Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个 jobs（`154286525999`、`154286526710`、`154286526582`、`154286526711`）均 failure；均无 steps，run 无 artifacts。
 - 已读取当前 `.github/workflows/ci.yml`，确认工作流定义了全量测试、Lexer/Parser 独立覆盖率采集、race、三组 fuzz 与 vet；但没有任何本轮 job 执行这些步骤的证据。当前不能将 workflow 配置视为测试结果。
