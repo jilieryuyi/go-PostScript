@@ -1053,3 +1053,12 @@
 - 将 nil receiver 回归断言合并进现有 TestParseObjectWithoutTokens，不新增测试函数或文件，保持模块测试集中。
 - 代码提交：388864f；测试提交：f0eb940。
 - 当前 GitHub Actions Runner 仍未提供可执行步骤；本轮没有真实 Go 测试与覆盖率结果。
+
+
+## 2026-12-17 — Parser 内部遍历入口 nil 防护补充
+
+- 延续内部入口一致性审计，发现 parse() 被直接以 nil receiver 调用时仍会在 current() 处 panic，尽管公开 Parse() 已有保护。
+- parse() 现在在访问解析状态前检查 nil receiver，并返回 SyntaxError("nil parser")。
+- 将回归断言追加到既有 TestParseObjectWithoutTokens，不增加测试函数或文件。
+- 代码提交：10483dc；测试提交：977d649。
+- GitHub Actions 仍未提供 Runner steps / 可下载日志，本轮无法获得 Go 测试和覆盖率实测结果。
