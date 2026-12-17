@@ -1,0 +1,148 @@
+// Package parser builds a structural representation of PostScript source.
+package parser
+
+import (
+	"fmt"
+
+	"github.com/jilieryuyi/go-PostScript/lexer"
+)
+
+// NodeKind identifies a parsed source construct.
+type NodeKind uint8
+
+const (
+	AtomNode NodeKind = iota
+	ArrayNode
+	ProcedureNode
+	DictionaryNode
+)
+
+// Node represents one PostScript object or composite source construct.
+// Atom stores the original lexer token; composite nodes store their children.
+type Node struct {
+	Kind     NodeKind
+	Token    lexer.Token
+	Children []Node
+}
+
+// Program is the ordered sequence of top-level PostScript objects.
+type Program struct {
+	Nodes []Node
+}
+
+// SyntaxError reports a structural syntax error at a source position.
+type SyntaxError struct {
+	Position lexer.Position
+	Message  string
+}
+
+func (e *SyntaxError) Error() string {
+	return fmt.Sprintf("parser: %s at %d:%d", e.Message, e.Position.Line, e.Position.Column)
+}
+
+// Parser consumes a complete token stream, including its EOF token.
+type Parser struct {
+	tokens []lexer.Token
+	pos    int
+}
+
+// New creates a parser from lexer tokens. The token slice is copied so callers
+// may safely reuse or modify their original slice after construction.
+func New(tokens []lexer.Token) *Parser {
+	copied := append([]lexer.Token(nil), tokens...)
+	return &Parser{tokens: copied}
+}
+
+// Parse parses all top-level objects and rejects unmatched or incomplete
+// composite delimiters.
+func (p *Parser) Parse() (*Program, error) {
+	program := &Program{}
+	for {
+		tok, ok := p.current()
+		if !ok {
+			return nil, &SyntaxError{Message: "token stream is missing EOF"}
+		}
+		if tok.Kind == lexer.EOF {
+			p.pos++
+			if p.pos != len(p.tokens) {
+				return nil, &SyntaxError{Position: tok.Start, Message: "tokens found after EOF"}
+			}
+			return program, nil
+		}
+		node, err := p.parseObject()
+		if err != nil { return nil, err }
+		program.Nodes = append(program.Nodes, node)
+	}
+}
+
+func (p *Parser) parseObject() (Node, error) {
+	tok, ok := p.current()
+	if !ok { return Node{}, &SyntaxError{Message: "unexpected end of token stream"} }
+	switch tok.Kind {
+	case lexer.ArrayStart:
+		return p.parseComposite(ArrayNode, lexer.ArrayEnd)
+	case lexer.ProcedureStart:
+		return p.parseComposite(ProcedureNode, lexer.ProcedureEnd)
+	case lexer.DictionaryStart:
+		return p.parseDictionary()
+	case lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd:
+		return Node{}, &SyntaxError{Position: tok.Start, Message: "unexpected closing delimiter " + tok.Kind.String()}
+	case lexer.EOF:
+		return Node{}, &SyntaxError{Position: tok.Start, Message: "unexpected EOF"}
+	default:
+		p.pos++
+		return Node{Kind: AtomNode, Token: tok}, nil
+	}
+}
+
+func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error) {
+	open := p.tokens[p.pos]
+	p.pos++
+	node := Node{Kind: kind, Token: open}
+	for {
+		tok, ok := p.current()
+		if !ok || tok.Kind == lexer.EOF {
+			return Node{}, &SyntaxError{Position: open.Start, Message: "unterminated composite; expected " + closing.String()}
+		}
+		if tok.Kind == closing {
+			p.pos++
+			return node, nil
+		}
+		if tok.Kind == lexer.DictionaryEnd || tok.Kind == lexer.ArrayEnd || tok.Kind == lexer.ProcedureEnd {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: "mismatched closing delimiter " + tok.Kind.String()}
+		}
+		child, err := p.parseObject()
+		if err != nil { return Node{}, err }
+		node.Children = append(node.Children, child)
+	}
+}
+
+func (p *Parser) parseDictionary() (Node, error) {
+	open := p.tokens[p.pos]
+	p.pos++
+	node := Node{Kind: DictionaryNode, Token: open}
+	for {
+		tok, ok := p.current()
+		if !ok || tok.Kind == lexer.EOF {
+			return Node{}, &SyntaxError{Position: open.Start, Message: "unterminated dictionary; expected >>"}
+		}
+		if tok.Kind == lexer.DictionaryEnd {
+			p.pos++
+			if len(node.Children)%2 != 0 {
+				return Node{}, &SyntaxError{Position: tok.Start, Message: "dictionary literal requires key/value pairs"}
+			}
+			return node, nil
+		}
+		if tok.Kind == lexer.ArrayEnd || tok.Kind == lexer.ProcedureEnd {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: "mismatched closing delimiter " + tok.Kind.String()}
+		}
+		child, err := p.parseObject()
+		if err != nil { return Node{}, err }
+		node.Children = append(node.Children, child)
+	}
+}
+
+func (p *Parser) current() (lexer.Token, bool) {
+	if p.pos >= len(p.tokens) { return lexer.Token{}, false }
+	return p.tokens[p.pos], true
+}
