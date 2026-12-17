@@ -225,3 +225,5 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Parser Test/Fuzz inventory: 105 functions. This is an inventory count, not a coverage percentage.
 - Commits: `1f90919042f2366ee9db01d91c253dfcd01d5513` (implementation), `e5774c65b9e17b249148ed815c50eeb67d218194` (regression test).
 - Validation remains blocked: Go CI Run `50035933512` and Runner Diagnostic Run `50035933421` both failed before job steps were created. Their Jobs API records expose `steps=null` and `logs_url=null`; no Go test, race, fuzz, vet, or coverage command is evidenced. Lexer/Parser statement coverage remains unmeasured, and 100% is not claimed.
+
+- Follow-up validation for the byte-slice regression: Go CI Run `50036196846` and Runner Diagnostic Run `50036196883` also failed before job steps were created. The Go job and both diagnostic jobs report `steps=null` and `logs_url=null`; this retry still provides no evidence that any Go command executed.
