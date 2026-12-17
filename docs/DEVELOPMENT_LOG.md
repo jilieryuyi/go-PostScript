@@ -582,3 +582,9 @@
 - 该值无法通过正常字节流头部表达，因此仅通过内部解码函数的单元测试覆盖；不改变 PostScript 输入语法。
 - 测试仍合并在 Lexer 模块现有测试文件，没有新增测试文件。
 - 该用例尚待 Go 工具链实际执行；由于近期 GitHub Actions Job 在 Runner 初始化前失败且 `steps=[]`，不能把提交视为测试通过，也不能据此宣称 100% 覆盖率。
+
+## 2026-12-17 — Parser BOS 对象类型与索引边界
+
+- 扩展 `parser/parser_test.go`：覆盖 BOS 未知对象类型 7、8、11、127，以及 `binaryObjectNode` 的负索引/上界索引。
+- 维持 Parser 模块单文件集中测试，不新增测试文件。
+- 仅完成测试代码提交；Actions 尚未执行测试步骤，待 CI Runner 恢复后运行 `go test ./...` 和 Lexer/Parser 覆盖率测量。
