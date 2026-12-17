@@ -233,3 +233,14 @@
 - 为 Lexer fuzz corpus 增加有效 normal/extended BOS 与截断 header 样本；Parser 新增 `FuzzParserNeverPanics`，覆盖 ASCII 程序、BOS 标量对象和递归数组引用种子。
 
 - 最新复核：GitHub Actions Run 146（HEAD commit `e688653c14d15804c0ceaddf78eaa10c2de44bff`）仍为 failure，job 的 `steps=null` 且 `logs_url=null`；当前没有可确认的 Go 编译或测试执行步骤。
+
+
+## 2026-12-17 — Binary Object Sequence 记录区与数值表示校正
+
+- 对照 Adobe PLRM 第三版 §3.14.2、§3.14.4 复核实现，发现 BOS real 的 fixed-point scale 是完整 16-bit length 值，不应套用 Binary Token 137 的 0–31 表示参数限制；已移除错误限制，并增加 scale 1、31、32、255、32768、65535 的测试。
+- BOS native real 的 value 字段必须按宿主 native real 格式解码，不能复用 BOS 结构字段的 high/low byte order；已将 IEEE 与 native real 分开处理，增加 130/131 两种 token type 的 host-format 回归测试。
+- Type 6（immediately evaluated name）若引用 system-name index，其 literal/executable 属性位按 PLRM 规定忽略；已修正 EncodedSystemName 表示并增加回归测试。
+- 重构 BOS 记录区解析：不再只解析从 top-level array 可达的记录，而是扫描到最早 string/name payload offset（没有字符串时扫描到 token 末尾）；要求对象记录区按 8-byte 记录完整对齐，并验证全部 array reference 不越过该区域。
+- 增加 extended header 中 256 个 top-level object 的测试，以及尾部 partial record、非对齐 string region、完整记录区和完整 fixed-point scale 测试。
+- 测试仍未获得真实执行结果；GitHub Actions 最近的任务在 Runner 启动前失败，不能据此宣称 go test、gofmt、vet 或 coverage 通过。
+- 规范依据：Adobe《PostScript Language Reference》第三版 §3.14.2–§3.14.4（PDF 第 165–170 页）。其中明确规定 real object 的非零 length 为 fixed-point scale，native real 与整数 byte order 是独立的 number-representation 选择，type 6 system-name 引用忽略属性位。
