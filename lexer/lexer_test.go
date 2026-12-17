@@ -3155,7 +3155,7 @@ func TestLexNameEscapesDecodeEveryByteValue(t *testing.T) {
 // resulting low byte, so values above 0377 intentionally wrap to one byte.
 func TestLexStringOctalEscapesExhaustive(t *testing.T) {
 	for value := 0; value < 8*8*8; value++ {
-		source := fmt.Sprintf("(\\\\%03oZ)", value)
+		source := fmt.Sprintf("(\\%03oZ)", value)
 		t.Run(fmt.Sprintf("octal-%03o", value), func(t *testing.T) {
 			tokens, err := New([]byte(source)).All()
 			if err != nil {
@@ -3177,11 +3177,11 @@ func TestLexStringOctalEscapeConsumesAtMostThreeDigits(t *testing.T) {
 		source string
 		want   string
 	}{
-		{source: "(\\\\1X)", want: string([]byte{1, 'X'})},
-		{source: "(\\\\12X)", want: string([]byte{10, 'X'})},
-		{source: "(\\\\123X)", want: string([]byte{83, 'X'})},
-		{source: "(\\\\1234)", want: string([]byte{83, '4'})},
-		{source: "(\\\\777)", want: string([]byte{255})},
+		{source: "(\\1X)", want: string([]byte{1, 'X'})},
+		{source: "(\\12X)", want: string([]byte{10, 'X'})},
+		{source: "(\\123X)", want: string([]byte{83, 'X'})},
+		{source: "(\\1234)", want: string([]byte{83, '4'})},
+		{source: "(\\777)", want: string([]byte{255})},
 	}
 	for _, tt := range tests {
 		t.Run(tt.source, func(t *testing.T) {
