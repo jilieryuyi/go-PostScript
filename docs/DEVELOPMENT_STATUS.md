@@ -12,13 +12,13 @@
 ## 已有实现
 
 - Lexer：数字、可执行名称、literal name（含空名称）、immediately evaluated name（`//name`）、名称转义、注释、括号字符串、十六进制字符串、ASCII85 字符串、定界符和源位置。
-- Parser：顶层对象序列、整数/实数/名称/literal name/immediately evaluated name/字符串原子对象、数组/过程/字典递归结构、闭合符校验、字典键值对数量校验、复合结构最大深度；字典只保留操作数序列，不在解析阶段校验键值数量。
+- Parser：顶层对象序列、整数/实数/名称/literal name/immediately evaluated name/字符串原子对象、数组/过程/字典递归结构、闭合符校验、复合结构最大深度；字典只保留操作数序列，键值语义由执行阶段处理。
 - Parser 对非法词法 token 明确报错。
 
 ## 本轮测试扩展
 
 - 文件：parser/parser_test.go
-- 覆盖范围：非法 token、缺失 EOF、EOF 后残留 token、截断复合结构、错误闭合符、空复合对象、字典键值对、嵌套深度边界。
+- 覆盖范围：非法 token、缺失 EOF、EOF 后残留 token、截断复合结构、错误闭合符、空复合对象、字典操作数顺序与嵌套结构、嵌套深度边界。
 - 100% 覆盖率：目标，尚未测量达成。
 - 名称语法回归：修正 `/` 空 literal name 的旧错误断言；`//name` 和 `//` 的 Token 分类、值及原文由集中测试覆盖。
 - 测试执行：尚未验证。当前没有可用的 Go 执行结果，不得将测试视为通过。
