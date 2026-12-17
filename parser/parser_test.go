@@ -184,6 +184,44 @@ func TestParseUnexpectedClosingDelimiters(t *testing.T) {
 	}
 }
 
+func TestParseSiblingCompositesReuseDepthBudget(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: int64(9)},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.ArrayStart},
+		{Kind: lexer.Integer, Value: int64(1)},
+		{Kind: lexer.ArrayEnd},
+		{Kind: lexer.ProcedureStart},
+		{Kind: lexer.Integer, Value: int64(2)},
+		{Kind: lexer.ProcedureEnd},
+		{Kind: lexer.DictionaryStart},
+		{Kind: lexer.LiteralName, Value: "key"},
+		{Kind: lexer.Integer, Value: int64(3)},
+		{Kind: lexer.DictionaryEnd},
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(4), float64(5)}},
+		{Kind: lexer.EOF},
+	}
+
+	program, err := NewWithMaxDepth(tokens, 1).Parse()
+	if err != nil {
+		t.Fatalf("independent top-level composites should each fit depth 1: %v", err)
+	}
+	if len(program.Nodes) != 5 {
+		t.Fatalf("top-level node count = %d, want 5", len(program.Nodes))
+	}
+	wantKinds := []NodeKind{ArrayNode, ProcedureNode, DictionaryNode, ArrayNode, ArrayNode}
+	for i, want := range wantKinds {
+		if program.Nodes[i].Kind != want {
+			t.Errorf("node %d kind = %v, want %v", i, program.Nodes[i].Kind, want)
+		}
+	}
+}
+
 func TestParseCompositeDepthBoundary(t *testing.T) {
 	tokens, err := lexer.New([]byte("[{}]")).All()
 	if err != nil {
