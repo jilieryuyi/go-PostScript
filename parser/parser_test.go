@@ -2357,7 +2357,7 @@ func TestParseRejectsUnknownTokenKindPreservesPosition(t *testing.T) {
 
 func TestCompositeParserEntryGuards(t *testing.T) {
 	tests := []struct {
-		name string
+		name  string
 		parse func() (Node, error)
 		want  string
 	}{
