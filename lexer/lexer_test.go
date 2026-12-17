@@ -2826,3 +2826,52 @@ func TestLexBinaryRejectsReservedRepresentations(t *testing.T) {
 		})
 	}
 }
+
+
+// TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences covers
+// malformed negative indices, reserved negative name lengths, and unresolved
+// system-name references in BOS object records.
+func TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences(t *testing.T) {
+	resolver := SystemNameResolverFunc(func(uint32) (string, bool) {
+		return "", false
+	})
+	tests := []struct {
+		name string
+		length uint16
+		value uint32
+		resolver SystemNameResolver
+		want string
+	}{
+		{
+			name: "negative system name index",
+			length: 0xffff,
+			value: 0x80000000,
+			want: "negative system-name index",
+		},
+		{
+			name: "reserved negative name length",
+			length: 0xfffe,
+			value: 0,
+			want: "reserved negative name length",
+		},
+		{
+			name: "undefined resolved system name",
+			length: 0xffff,
+			value: 7,
+			resolver: resolver,
+			want: "undefined system name index",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			payload := bosObject(3, tt.length, tt.value, false)
+			_, err := decodeBinaryObjectSequence(128, 1, 12, payload, false, tt.resolver)
+			if err == nil {
+				t.Fatal("decodeBinaryObjectSequence() error = nil, want malformed system-name error")
+			}
+			if !strings.Contains(err.Error(), tt.want) {
+				t.Errorf("error = %q, want substring %q", err, tt.want)
+			}
+		})
+	}
+}
