@@ -2011,7 +2011,7 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 	program := parseSource(t, source)
 	wantKinds := []NodeKind{
 		AtomNode, AtomNode, AtomNode, AtomNode, AtomNode, AtomNode,
-		AtomNode, AtomNode, ArrayNode, ProcedureNode, DictionaryNode,
+		AtomNode, AtomNode, AtomNode, ArrayNode, ProcedureNode, DictionaryNode,
 	}
 	if len(program.Nodes) != len(wantKinds) {
 		t.Fatalf("top-level node count = %d, want %d: %#v", len(program.Nodes), len(wantKinds), program.Nodes)
@@ -2024,7 +2024,7 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 
 	wantTokenKinds := []lexer.Kind{
 		lexer.Real, lexer.Integer, lexer.Real, lexer.Real, lexer.String, lexer.String,
-		lexer.String, lexer.LiteralName,
+		lexer.String, lexer.LiteralName, lexer.ImmediatelyEvaluatedName,
 	}
 	for i, want := range wantTokenKinds {
 		if got := program.Nodes[i].Token.Kind; got != want {
@@ -2034,13 +2034,13 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 	if got := program.Nodes[7].Token.Value; got != "a b" {
 		t.Errorf("escaped literal name value = %#v, want %q", got, "a b")
 	}
-	if got := program.Nodes[8].Children; len(got) != 3 {
+	if got := program.Nodes[9].Children; len(got) != 3 {
 		t.Errorf("array child count = %d, want 3", len(got))
 	}
-	if got := program.Nodes[9].Children; len(got) != 1 || got[0].Token.Value != "dup" {
+	if got := program.Nodes[10].Children; len(got) != 1 || got[0].Token.Value != "dup" {
 		t.Errorf("procedure children = %#v, want executable name dup", got)
 	}
-	if got := program.Nodes[10].Children; len(got) != 2 {
+	if got := program.Nodes[11].Children; len(got) != 2 {
 		t.Errorf("dictionary operands = %d, want 2", len(got))
 	}
 }
