@@ -3648,3 +3648,54 @@ func TestNewPreservesSharedBinarySequenceIdentityAcrossTokens(t *testing.T) {
 		t.Fatalf("cloned shared sequence aliases caller Objects: %#v", first.Objects)
 	}
 }
+
+func TestNewPreservesReverseOrderOverlappingByteSlicesAcrossTokens(t *testing.T) {
+	backing := []byte{11, 22, 33, 44}
+	interior := backing[1:3]
+	wider := backing[:2]
+	tokens := []lexer.Token{
+		{Kind: lexer.String, Value: interior},
+		{Kind: lexer.String, Value: wider},
+	}
+	p := New(tokens)
+	interiorClone := p.tokens[0].Value.([]byte)
+	widerClone := p.tokens[1].Value.([]byte)
+	if &interiorClone[0] != &widerClone[1] {
+		t.Fatal("New split reverse-order overlapping []byte payloads across token values")
+	}
+	interiorClone[0] = 77
+	if widerClone[1] != 77 {
+		t.Fatalf("shared byte payload write not visible: %v", widerClone)
+	}
+	backing[1] = 99
+	if widerClone[1] != 77 {
+		t.Fatalf("parser byte snapshot aliases caller backing: %v", widerClone)
+	}
+}
+
+func TestNewPreservesSameStartSlicesWithDifferentCapacities(t *testing.T) {
+	backing := []any{"a", "b", "c", "d"}
+	short := backing[:1:2]
+	long := backing[:2:4]
+	tokens := []lexer.Token{
+		{Kind: lexer.ArrayStart, Value: short},
+		{Kind: lexer.ArrayStart, Value: long},
+	}
+	p := New(tokens)
+	shortClone := p.tokens[0].Value.([]any)
+	longClone := p.tokens[1].Value.([]any)
+	if cap(shortClone) != 2 || cap(longClone) != 4 {
+		t.Fatalf("cloned capacities = %d and %d, want 2 and 4", cap(shortClone), cap(longClone))
+	}
+	if &shortClone[:cap(shortClone)][0] != &longClone[:cap(longClone)][0] {
+		t.Fatal("same-start views with different capacities lost shared backing")
+	}
+	shortClone[:cap(shortClone)][1] = "shared-capacity-slot"
+	if longClone[:cap(longClone)][1] != "shared-capacity-slot" {
+		t.Fatalf("shared capacity slot not visible in wider view: %#v", longClone)
+	}
+	backing[1] = "source mutation"
+	if longClone[:cap(longClone)][1] != "shared-capacity-slot" {
+		t.Fatalf("cloned capacity region aliases source backing: %#v", longClone)
+	}
+}
