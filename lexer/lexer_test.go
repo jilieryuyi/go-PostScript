@@ -1912,25 +1912,24 @@ func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 func TestAdvanceOpaquePreservesCRLFAcrossSegments(t *testing.T) {
 	tests := []struct {
 		name string
-		second byte
+		source []byte
 		want Position
 	}{
-		{name: "lf-continues-crlf", second: '\n', want: Position{Offset: 2, Line: 2, Column: 1}},
-		{name: "non-lf-starts-next-column", second: 'x', want: Position{Offset: 2, Line: 2, Column: 2}},
+		{name: "lf-continues-crlf", source: []byte{'\\r', '\\n'}, want: Position{Offset: 2, Line: 2, Column: 1}},
+		{name: "non-lf-starts-next-column", source: []byte{'\\r', 'x'}, want: Position{Offset: 2, Line: 2, Column: 2}},
+		{name: "cr-followed-by-crlf", source: []byte{'\\r', '\\r', '\\n'}, want: Position{Offset: 3, Line: 3, Column: 1}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			l := New([]byte{'\r', tt.second})
-			l.advanceOpaque(1)
-			if l.position() != (Position{Offset: 1, Line: 2, Column: 1}) {
-				t.Fatalf("position after first segment = %+v", l.position())
+			l := New(tt.source)
+			for i := range tt.source {
+				l.advanceOpaque(1)
+				if i == 0 && !l.pendingCR {
+					t.Fatal("expected pending CR at opaque segment boundary")
+				}
 			}
-			if tt.second == '\n' && !l.pendingCR {
-				t.Fatal("expected pending CR at opaque segment boundary")
-			}
-			l.advanceOpaque(1)
 			if got := l.position(); got != tt.want {
-				t.Fatalf("position after second segment = %+v, want %+v", got, tt.want)
+				t.Fatalf("position = %+v, want %+v", got, tt.want)
 			}
 		})
 	}
