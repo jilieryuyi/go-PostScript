@@ -2868,3 +2868,40 @@ func TestNewDetachesMutableTokenPayloads(t *testing.T) {
 		t.Fatalf("homogeneous array payload changed after New: %#v", values)
 	}
 }
+
+// TestCloneTokenValueByteSlicesDetachesBytesAndPreservesNilness covers the
+// mutable byte-slice snapshot path, including the distinction between nil and
+// a non-nil empty payload. Nested byte slices are cloned through []any too.
+func TestCloneTokenValueByteSlicesDetachesBytesAndPreservesNilness(t *testing.T) {
+	original := []byte{1, 2, 3}
+	empty := make([]byte, 0)
+	var nilBytes []byte
+	nested := []any{[]byte{4, 5}}
+
+	cloned := cloneTokenValue(original).([]byte)
+	clonedEmpty := cloneTokenValue(empty).([]byte)
+	clonedNil := cloneTokenValue(nilBytes).([]byte)
+	clonedNested := cloneTokenValue(nested).([]any)
+	clonedNestedBytes := clonedNested[0].([]byte)
+
+	original[0] = 9
+	nested[0].([]byte)[0] = 8
+
+	if cloned[0] != 1 || cloned[1] != 2 || cloned[2] != 3 {
+		t.Fatalf("cloned bytes = %v, want [1 2 3]", cloned)
+	}
+	if clonedNestedBytes[0] != 4 || clonedNestedBytes[1] != 5 {
+		t.Fatalf("nested cloned bytes = %v, want [4 5]", clonedNestedBytes)
+	}
+	if clonedEmpty == nil || len(clonedEmpty) != 0 {
+		t.Fatalf("cloned empty bytes = %#v, want non-nil empty slice", clonedEmpty)
+	}
+	if clonedNil != nil {
+		t.Fatalf("cloned nil bytes = %#v, want nil", clonedNil)
+	}
+
+	var nilSequence *lexer.BinaryObjectSequence
+	if got := cloneTokenValue(nilSequence); got != (*lexer.BinaryObjectSequence)(nil) {
+		t.Fatalf("cloned nil binary sequence = %#v, want typed nil", got)
+	}
+}
