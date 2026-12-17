@@ -692,3 +692,12 @@
 - 最新源码树复核：Lexer 测试声明 173 个，集中于 `lexer/lexer_test.go`；Parser 测试声明 156 个，集中于 `parser/parser_test.go`。没有新增同模块分散测试文件。声明数量不代表语句覆盖率。
 - `.github/workflows/parser-lexer-coverage.yml` 与 `.github/workflows/ci.yml` 均 active；专用工作流含 `workflow_dispatch`、全量测试、Lexer/Parser 独立 coverprofile、逐包 100.0% 门禁和 artifact 上传。当前连接能力没有 workflow-dispatch 动作，且本地执行环境此前无法解析 `github.com`，因此本轮未运行 `go test`、Race、Fuzz、Vet，也未生成 coverage profile。
 - Lexer / Parser 语句覆盖率继续为**未测量**，100% 目标未验收。本轮不修改生产解析器、不堆叠猜测性测试；保持测试分别集中在两个模块测试文件中。恢复 Runner 或本地源码执行通道后，先跑全量测试与独立 coverprofile，再按真实未覆盖语句补齐。
+
+
+## 2026-12-18 — main HEAD 2503bb4：Go CI #1327 再核验
+
+- 当前基线：`main` HEAD `2503bb43f5654f2ed04385668bf6a8b28761ad87`。该提交触发的 Go CI Run `50182487911` 已 completed/failure；test Job `154758745864` 的 `runner_id=0`、`steps=[]`。Job logs 下载返回 `BlobNotFound`，Run artifacts 为空。没有 checkout、Go setup、测试或 coverage 命令执行证据。
+- 同提交 Runner Diagnostic Run `50182487690`：Ubuntu、Ubuntu 22.04、Windows smoke-test jobs 均 completed/failure，且 `runner_id=0`、`steps=[]`；macOS job 检查时仍 queued。故当前仍是 Runner/执行环境启动前阻塞，不能归因于源码或测试。
+- 本轮没有获得可执行源码环境，也没有 profile；未运行 `go test ./...`、Lexer/Parser 独立覆盖率、Race、Fuzz 或 Vet。两个包的语句覆盖率仍为**未测量**，100% 目标未验收。
+- 测试组织保持：`lexer/lexer_test.go`（173 个 Test/Fuzz 声明）与 `parser/parser_test.go`（156 个 Test/Fuzz 声明），同模块测试不拆散。声明数量不等于覆盖率。
+- 不对无步骤失败的 Job 做重复重试，也不根据猜测改动解析器或堆叠测试。下一步仍需先恢复 GitHub Actions Runner 或本地 GitHub 网络执行通道，再以实际 coverprofile 的未覆盖语句驱动补测。
