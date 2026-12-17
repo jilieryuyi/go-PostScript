@@ -31,3 +31,22 @@
 2. 对照 PostScript Language Reference 核验数值、名称、字符串和定界符边界。
 3. 完善 Parser 的对象语法与深度限制。
 4. 进入 Object Model 设计与实现。
+
+
+## 2026-12-17 — Parser 覆盖率专项推进
+
+### 本轮工作
+- Parser 遇到 lexer.Illegal token 时明确报错，避免将非法词法单元错误地当作普通原子对象。
+- 扩展集中式回归测试 parser/parser_test.go，覆盖缺失 EOF、EOF 后残留 token、空 token 流、复合结构截断、各类错误闭合符、非法 token、空复合对象、字典键值对约束、深度边界及非正数深度配置。
+- 保持同一模块测试集中在单个测试文件，不新增零散测试文件。
+
+### 验证状态
+- 已将实现与测试提交到 main。
+- 当前连接器未返回该提交对应的 push workflow run；本轮没有可用的 Go 执行环境，因此尚未实际执行 gofmt、go test、go test -cover 或 go vet。
+- 不将本轮测试标记为通过，也不宣称 Parser 已达到 100% 覆盖率。
+
+### 下一步
+1. 在 Go 环境执行 gofmt -w parser/parser.go parser/parser_test.go。
+2. 执行 go test ./...，修复全部失败用例。
+3. 执行 go test -coverprofile=coverage.out ./parser && go tool cover -func=coverage.out，逐项补齐 Parser 语句覆盖。
+4. 同步增加 Lexer 的边界与错误路径测试，最终以语言语法/词法覆盖清单逐项核对 100% 目标。
