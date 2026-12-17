@@ -8,6 +8,17 @@ on:
 permissions: {}
 
 jobs:
+  ubuntu-22-runner-smoke-test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Confirm Ubuntu 22.04 runner started
+        run: |
+          echo "GitHub Actions Ubuntu 22.04 runner started"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          date -u
+
   ubuntu-runner-smoke-test:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
