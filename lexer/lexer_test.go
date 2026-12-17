@@ -545,3 +545,37 @@ func TestLexHexErrorPointsAtInvalidByte(t *testing.T) {
 		t.Fatalf("error position = %+v, want offset 2 line 1 column 3", lexErr.Position)
 	}
 }
+
+
+func TestNumericSyntaxHelpers(t *testing.T) {
+	tests := []struct { source string; want bool }{
+		{"0", true}, {"-12", true}, {"+1.5", true}, {"1e+2", true},
+		{"16#FF", true}, {"2#101", true}, {"", false}, {"name", false},
+		{"1e+", false}, {"1.2.3", false}, {"1#0", false}, {"37#1", false},
+		{"16#GG", false}, {"16#", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.source, func(t *testing.T) {
+			if got := numericSyntax(tt.source); got != tt.want { t.Errorf("numericSyntax(%q) = %v, want %v", tt.source, got, tt.want) }
+		})
+	}
+}
+
+func TestNumberGrammarHelpers(t *testing.T) {
+	for _, tt := range []struct { source string; want bool }{{"0", true}, {"123", true}, {"", false}, {"12a", false}} {
+		if got := decimalDigits(tt.source); got != tt.want { t.Errorf("decimalDigits(%q) = %v, want %v", tt.source, got, tt.want) }
+	}
+	for _, tt := range []struct { source string; want bool }{{"+1", true}, {"-1", true}, {"1", true}, {"+", false}, {"-", false}, {"", false}, {"--1", false}} {
+		if got := signedDecimalDigits(tt.source); got != tt.want { t.Errorf("signedDecimalDigits(%q) = %v, want %v", tt.source, got, tt.want) }
+	}
+	for _, tt := range []struct { source string; base int; want bool }{{"0", 2, true}, {"1", 2, true}, {"2", 2, false}, {"Ff", 16, true}, {"G", 16, false}, {"Z", 36, true}, {"", 10, false}, {"+1", 10, false}} {
+		if got := radixDigits(tt.source, tt.base); got != tt.want { t.Errorf("radixDigits(%q, %d) = %v, want %v", tt.source, tt.base, got, tt.want) }
+	}
+}
+
+func TestRealSyntaxGrammarBoundaries(t *testing.T) {
+	valid := []string{"1", "1.", ".1", "-.1", "+1.25", "1e2", "1E+2", "1e-2", "-.5E+3"}
+	for _, source := range valid { if !realSyntax(source) { t.Errorf("realSyntax(%q) rejected valid spelling", source) } }
+	invalid := []string{"", "+", "-", ".", "+.", "-.", "e2", ".e2", "1e", "1e+", "1e-", "1.2.3", "1e2x"}
+	for _, source := range invalid { if realSyntax(source) { t.Errorf("realSyntax(%q) accepted invalid spelling", source) } }
+}
