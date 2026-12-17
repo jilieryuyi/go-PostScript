@@ -1423,6 +1423,8 @@ func TestLexBinaryObjectSequenceAcceptsEmptyExtendedHeader(t *testing.T) {
 			source := []byte{tt.tokenType, 0, 0, 0, 8, 0, 0, 0}
 			if tt.little {
 				binary.LittleEndian.PutUint32(source[4:8], 8)
+			} else {
+				binary.BigEndian.PutUint32(source[4:8], 8)
 			}
 			tokens, err := New(source).All()
 			if err != nil {
