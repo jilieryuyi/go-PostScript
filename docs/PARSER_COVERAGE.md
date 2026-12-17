@@ -46,3 +46,13 @@
 - 五个 Job 均没有 steps 或可用日志；逐个请求日志均返回 `BlobNotFound`。Diagnostic Run 没有 artifacts。跨平台探测未能启动实际命令，因此不能归因于 Go 代码或测试断言。
 - 结论：当前 Actions 执行基础设施对多个 Runner 平台均未提供可执行 Job；继续增加平台探测或重复重跑不能产生覆盖率证据。需要先恢复仓库 Actions Runner/服务可用性。
 - Lexer/Parser 覆盖率仍为**未测量**，没有 `lexer.cover` / `parser.cover`。恢复执行后仍须先运行全量测试，再分别生成并审查两个包的覆盖率报告；不得将 CI 的基础设施失败表述为测试通过或代码失败。
+
+
+## 2026-12-17 — 最新 main 快照与 Runner 再核验
+
+- GitHub 提交检索返回的最新 main 提交仍为 `e2661446e4a77a3ed91f424b7e44572320f88423`；本次未发现后续提交。此前文档顶部记录的 HEAD `2cd0a67...` 与当前提交检索结果不一致，不能继续将其当作当前 HEAD。
+- 当前源码/测试快照：`lexer/lexer.go` blob `2d5eeb0683af3d9d1ace0f965c83bad6ccf7b0ce`，`lexer/lexer_test.go` blob `63d8c49434d3f622ca608b1724ca3430aaa664fa`；`parser/parser.go` blob `fe1c5d4f4679770dc490131ea4438814b15c49f2`，`parser/parser_test.go` blob `f1bf15def6ecb04458a885edd4b32cffd42948db`。测试仍集中在 Lexer/Parser 各自的单一测试文件中。
+- 最新可见 Go CI Run `50047892432`：Job `154287604638` 已结束为 failure，但 job 没有 steps、日志 URL 或 artifacts。最新 Runner Diagnostic Run `50047892332` 的 Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个 jobs（`154286525999`、`154286526710`、`154286526582`、`154286526711`）均 failure；均无 steps，run 无 artifacts。
+- 已读取当前 `.github/workflows/ci.yml`，确认工作流定义了全量测试、Lexer/Parser 独立覆盖率采集、race、三组 fuzz 与 vet；但没有任何本轮 job 执行这些步骤的证据。当前不能将 workflow 配置视为测试结果。
+- 静态交叉检查仅发现若干内部函数名没有在测试文件中直接出现；它们可能由公开入口间接覆盖，不能据此判定遗漏。必须等待真实 coverprofile 后逐条判断，避免为了表面覆盖率添加重复或无效测试。
+- 本轮没有执行 Go 测试，没有生成覆盖率文件，也没有修改源码。覆盖率继续标记为**未测量**，不宣称达到 100%。在 Runner 恢复前，继续重复触发同类 jobs 不会提供有效覆盖率证据。
