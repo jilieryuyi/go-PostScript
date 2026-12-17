@@ -766,3 +766,6 @@ go vet ./...
 - ASCII procedure 节点标记 executable，方括号数组节点标记 literal。
 - 回归测试已集中追加至 `parser/parser_test.go`。实现提交 `d7f4f7c650aaf8bdb3c5c0d791d87ce3b5802940`，测试提交 `73bd12cfa3fec4aa1022ba4cc8f878ff7e521c36`，开发日志提交 `14c567d22e1c2d2d6e07ea82008cd27c982586f4`。
 - CI Job 仍在 Runner 启动前失败（无 steps）；新增用例未取得 Go 执行结果，不能标记为测试通过或覆盖率达标。
+
+- 补充：Binary Token 145/146 的 `EncodedSystemName.Literal` 也映射为 AST 的 executable 属性，避免编码系统名称在 Parser 阶段丢失属性；回归测试 `TestParseEncodedSystemNamePreservesExecutableAttribute` 已加入。
+- 后续提交：`2f40e998c00048ed7301c169c85ca13b5c577e9c`（实现）、`177215050292247480064a65bb7e41afe10bdcc9`（测试）、`e0de7ab24efd33fc571a67fb1ed245453839847a`（开发日志）。
