@@ -470,3 +470,11 @@ go vet ./...
 - 验证空 `[]any{}` 载荷能生成空 `ArrayNode`，并确认顶层 Homogeneous Number Array 在 maxDepth=1 时可合法解析。
 - 测试继续集中在 Parser 模块测试文件，没有新增测试文件。
 - 本次提交后仍需检查 GitHub Actions 是否真正进入执行步骤；没有有效 Go Runner 结果前，不报告测试通过或覆盖率达标。
+
+
+## 2026-12-17 — Binary Payload CRLF 跨边界位置测试
+
+- 扩展 Lexer 源位置边界覆盖：新增 `TestLexBinaryPayloadCRAtBoundaryWithFollowingLF`。
+- 验证二进制字符串载荷以 CR 结束、载荷外紧跟 LF 时，CRLF 仍只计为一次换行；后续名称的 byte offset、line、column 均准确。
+- 测试集中于既有 `lexer/lexer_test.go`，不新增测试文件；本轮仅补充回归测试。
+- 需要有效 Go Runner 执行后才能确认测试通过；覆盖率仍以实际报告为准。
