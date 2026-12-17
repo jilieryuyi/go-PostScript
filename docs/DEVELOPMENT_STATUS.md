@@ -967,3 +967,11 @@ go vet ./...
 - 因最小诊断 workflow 与项目 CI 同时在 Runner step 初始化前失败，当前证据指向 GitHub Actions Runner 分配/启动层，而非 Go 源码测试断言；仍不能判断源码测试是否通过。
 - 下一步：需在 GitHub 仓库 Actions 页面检查 Hosted Runner 使用限制、账单/额度、组织/仓库 Actions policy 与服务状态；本连接没有 workflow dispatch 或仓库设置读取/修改接口，不能代替仓库所有者更改这些设置。
 - Lexer / Parser 100% 语句覆盖率目标不变；在获得可执行测试 profile 前不报告覆盖率数字。
+
+
+## 2026-12-17 — Failed Runner Job 重试复核
+
+- 对 Runner Diagnostic Run 10（`50003103428`）和 Go CI Run 722（`50003103476`）执行 GitHub Actions failed-job retry。
+- 重试后 Diagnostic Job（`154134216042`）仍立即 failure；Go CI Job（`154134229758`）也随后 failure。两者仍为 `steps=null`、`logs_url=null`，没有可下载的执行日志。
+- 因独立 smoke test 与完整 CI 在重试后仍未进入 step 阶段，不能将故障归咎于 Go 测试或解析器实现。此轮未改生产代码、未伪造测试/覆盖率结果。
+- 已复核 CI 流程本身：Go 1.22.x、gofmt、`go test ./...`、Lexer/Parser 独立 coverprofile、race、三组 fuzz 和 vet 均配置在 Job steps 中；但 Runner 未启动，以上步骤均未执行。
