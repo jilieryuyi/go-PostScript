@@ -93,20 +93,29 @@ func TestParseRejectsIllegalToken(t *testing.T) {
 
 func TestParseTokenStreamBoundaries(t *testing.T) {
 	tests := []struct {
-		name   string
-		tokens []lexer.Token
+		name        string
+		tokens      []lexer.Token
+		wantMessage string
 	}{
-		{name: "empty stream"},
-		{name: "missing EOF", tokens: []lexer.Token{{Kind: lexer.Integer}}},
-		{name: "tokens after EOF", tokens: []lexer.Token{{Kind: lexer.EOF}, {Kind: lexer.Integer}}},
-		{name: "array without EOF", tokens: []lexer.Token{{Kind: lexer.ArrayStart}}},
-		{name: "procedure without EOF", tokens: []lexer.Token{{Kind: lexer.ProcedureStart}}},
-		{name: "dictionary without EOF", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}}},
+		{name: "empty stream", wantMessage: "token stream is missing EOF"},
+		{name: "missing EOF", tokens: []lexer.Token{{Kind: lexer.Integer}}, wantMessage: "token stream is missing EOF"},
+		{name: "tokens after EOF", tokens: []lexer.Token{{Kind: lexer.EOF}, {Kind: lexer.Integer}}, wantMessage: "tokens found after EOF"},
+		{name: "array without EOF", tokens: []lexer.Token{{Kind: lexer.ArrayStart}}, wantMessage: "unterminated composite; expected ArrayEnd"},
+		{name: "procedure without EOF", tokens: []lexer.Token{{Kind: lexer.ProcedureStart}}, wantMessage: "unterminated composite; expected ProcedureEnd"},
+		{name: "dictionary without EOF", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}}, wantMessage: "unterminated dictionary; expected >>"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, err := New(tt.tokens).Parse(); err == nil {
-				t.Fatal("expected token stream error")
+			_, err := New(tt.tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != (lexer.Position{}) {
+				t.Errorf("position = %+v, want zero position", syntaxErr.Position)
 			}
 		})
 	}
