@@ -461,3 +461,7 @@
 - 将诊断 workflow 调整为每次推送到 `main` 都触发，以便与主 CI 独立对照。
 - 目的：区分主 CI workflow 的步骤配置问题与 Hosted Runner 启动/执行链路问题。只有诊断 workflow 实际出现步骤和日志，才视为 Runner Smoke Test 成功。
 - 当前主 CI 最近一次 Run 283（`49977607920`）仍失败且无 steps；本次独立诊断 workflow 的执行结果待确认。
+
+- 独立 Smoke Test 已触发：Run 3（`49977651427`），Job `154050901530`；结果同样为 failure，`steps=[]`、`logs_url=null`。同一提交上的主 CI Run 285（`49977651508`）也失败且无 steps。
+- 由于 Smoke Test 只有一个简单 shell step，且不 checkout、不安装 Go，现有证据表明故障发生在项目测试命令之前，不能归因于 Lexer/Parser 测试或 Go 依赖；更可能在 Actions Job/Runner 启动或账户/仓库 Actions 可用性层，但现有 API 信息不足以区分具体原因。
+- 未获得任何测试执行或覆盖率结果；源码覆盖率状态仍未知。
