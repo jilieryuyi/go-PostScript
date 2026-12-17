@@ -1561,3 +1561,33 @@ func TestLexMixedASCIIAndBinaryEncodingContexts(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceNormalHeaderMaximumByteLength(t *testing.T) {
+	// A normal header can represent at most 65,535 bytes including its header.
+	const totalSize = 65535
+	const headerSize = 4
+	const recordSize = 8
+	const stringSize = totalSize - headerSize - recordSize
+	record := bosObject(5, stringSize, headerSize, false)
+	payload := append(record, bytes.Repeat([]byte{'x'}, stringSize)...)
+	source := bosNormal(128, 1, payload, false)
+	if len(source) != totalSize {
+		t.Fatalf("fixture size = %d, want %d", len(source), totalSize)
+	}
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("maximum-size normal sequence rejected: %v", err)
+	}
+	seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+	if !ok {
+		t.Fatalf("token value = %T, want *BinaryObjectSequence", tokens[0].Value)
+	}
+	if seq.TotalSize != totalSize || seq.TopLevelCount != 1 || len(seq.Objects) != 1 {
+		t.Fatalf("sequence metadata = size %d, top %d, objects %d", seq.TotalSize, seq.TopLevelCount, len(seq.Objects))
+	}
+	value, ok := seq.Objects[0].Value.(string)
+	if !ok || len(value) != stringSize || value[0] != 'x' || value[len(value)-1] != 'x' {
+		t.Fatalf("decoded maximum-size string has type %T and length %d", seq.Objects[0].Value, len(value))
+	}
+}
