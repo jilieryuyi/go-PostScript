@@ -510,3 +510,11 @@ go vet ./...
 - 验证 `New` 创建 Parser 后，调用方修改原 token slice 的元素，不会改变后续解析出的 token 种类和值。
 - 该测试锁定 Parser 构造函数文档承诺的 slice-copy 行为，防止调用方复用 Lexer token 缓冲区时引入隐蔽的解析结果变化。
 - 仅增加测试与进度记录，未修改生产逻辑；需以可读取的 CI 日志或本地测试输出确认执行结果。
+
+
+## 2026-12-17 — Parser Token Stream 边界诊断断言
+
+- 强化既有 `TestParseTokenStreamBoundaries`，不再只检查“是否报错”。
+- 分别断言空流/缺少 EOF、EOF 后存在多余 Token、数组/过程/字典未闭合的具体 SyntaxError 消息。
+- 同时检查这些人工构造 Token 流的错误位置为零值，明确锁定 EOF 缺失与复合对象截断的诊断契约。
+- 测试仍集中在 `parser/parser_test.go`；未修改生产代码。等待 CI 或本地真实测试输出。
