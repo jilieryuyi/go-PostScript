@@ -322,3 +322,11 @@
 - 通过 commit check-runs API 交叉确认：Go CI job 154381867151 与四个诊断 jobs 均为 completed/failure；每个 check run 有 1–2 条 annotation，但 Jobs API 的 steps 为空、runner_id 为 0 或缺失、日志下载返回 BlobNotFound。故失败发生在 runner 启动/分配或执行步骤前的可能性很高；annotation 正文当前连接无法读取，不能进一步定性。
 - 仓库 API 确认仓库为 private、default branch 为 main，相关 Go CI workflow 状态为 active。Actions permissions endpoint 不在当前连接允许范围内，因此无法验证账户额度、仓库策略或组织策略；不把其中任何一项写成已确认根因。
 - 本轮未改解析器和测试代码，未执行 Go 测试，也没有覆盖率 profile。Lexer/Parser 语句覆盖率仍未测量，100% 目标未验收；测试继续集中在各模块既有测试文件。
+
+
+## 2026-12-17 — Latest post-documentation CI recheck
+
+- 最新 main HEAD `87a0415417363bc59672ce47f9ede7f2b3911e5d` 自动触发 Go CI Run `50075893716` 与 Runner Diagnostic Run `50075893792`。两者均在数秒内 completed/failure；Go CI test job `154383353784` 和四个平台 smoke jobs 均未返回可用 steps。
+- 对前一轮两个 workflow runs 的 job 日志下载均返回 `BlobNotFound`。结合持续出现的空 steps / 无 runner 证据，当前没有任何测试命令已执行的证据。
+- 静态复核 `.github/workflows/ci.yml`、`runner-diagnostic.yml`、`parser-lexer-coverage.yml`：三套 workflow 均启用；使用标准 GitHub-hosted runner 标签（ubuntu-24.04、ubuntu-latest、ubuntu-22.04、windows-latest、macos-latest），均有实际 steps。CI 的 Go 版本与 go.mod 声明的 1.22 相符。没有发现能解释跨平台、跨 workflow 立即失败的 YAML 或 runner-label 错误，不作无依据修改。
+- 本轮未运行 go test、race、fuzz、vet，未生成 coverprofile；Lexer/Parser 覆盖率仍未测量，100% 目标未验收。测试文件布局保持模块内集中。
