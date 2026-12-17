@@ -35,7 +35,7 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 
 	switch typ {
 	case 128, 129, 130, 131:
-		return fail("binary object sequence encoding is not implemented")
+		return l.scanBinaryObjectSequence(start, typ)
 	case 132, 133:
 		p, err := read(4); if err != nil { return fail(err.Error()) }
 		var n int32
@@ -148,4 +148,175 @@ func (l *Lexer) advanceOpaque(n int) {
 			l.col++
 		}
 	}
+}
+
+
+// BinaryArrayReference identifies a range of object records in a binary
+// object sequence. Offset is relative to the first object record.
+type BinaryArrayReference struct {
+	Offset int
+	Length int
+}
+
+// BinaryObject is one decoded eight-byte record in a binary object sequence.
+// Composite arrays retain references into BinaryObjectSequence.Objects rather
+// than recursively copying values, so shared and recursive references remain
+// representable.
+type BinaryObject struct {
+	Type       byte
+	Executable bool
+	Length     uint16
+	Value      any
+}
+
+// BinaryObjectSequence is the decoded, flat object graph of a PLRM binary
+// object sequence. Objects[0:TopLevelCount] form the top-level array.
+type BinaryObjectSequence struct {
+	TokenType    byte
+	TopLevelCount int
+	TotalSize    int
+	Objects      []BinaryObject
+}
+
+func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error) {
+	fail := func(message string) (Token, error) {
+		return Token{}, &LexError{Position: start, Message: "binary object sequence: " + message}
+	}
+	little := typ == 129 || typ == 131
+	native := typ == 130 || typ == 131
+	read := func(n int) ([]byte, error) {
+		if n < 0 || len(l.src)-l.off < n {
+			return nil, fmt.Errorf("truncated header: need %d bytes", n)
+		}
+		p := l.src[l.off:l.off+n]
+		l.advanceOpaque(n)
+		return p, nil
+	}
+	u16 := func(p []byte) uint16 {
+		if little { return binary.LittleEndian.Uint16(p) }
+		return binary.BigEndian.Uint16(p)
+	}
+	u32 := func(p []byte) uint32 {
+		if little { return binary.LittleEndian.Uint32(p) }
+		return binary.BigEndian.Uint32(p)
+	}
+	header, err := read(3)
+	if err != nil { return fail(err.Error()) }
+	headerSize := 4
+	topCount := int(header[0])
+	totalSize := int(u16(header[1:3]))
+	if topCount == 0 {
+		extended, readErr := read(4)
+		if readErr != nil { return fail(readErr.Error()) }
+		topCount = int(u16(header[1:3]))
+		totalSize32 := u32(extended)
+		if totalSize32 > uint32(len(l.src)) { return fail("extended sequence length exceeds input size") }
+		totalSize = int(totalSize32)
+		headerSize = 8
+	}
+	if totalSize < headerSize { return fail("sequence length is smaller than its header") }
+	payloadSize := totalSize - headerSize
+	if payloadSize > len(l.src)-l.off { return fail("truncated sequence payload") }
+	payload := l.src[l.off:l.off+payloadSize]
+	seq, decodeErr := decodeBinaryObjectSequence(typ, topCount, totalSize, payload, little, native)
+	if decodeErr != nil { return fail(decodeErr.Error()) }
+	l.advanceOpaque(payloadSize)
+	return l.token(BinaryObjectSequence, start, seq), nil
+}
+
+func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little, native bool) (*BinaryObjectSequence, error) {
+	u16 := func(p []byte) uint16 {
+		if little { return binary.LittleEndian.Uint16(p) }
+		return binary.BigEndian.Uint16(p)
+	}
+	u32 := func(p []byte) uint32 {
+		if little { return binary.LittleEndian.Uint32(p) }
+		return binary.BigEndian.Uint32(p)
+	}
+	if topCount < 0 || topCount > len(payload)/8 {
+		return nil, fmt.Errorf("top-level object count exceeds sequence bounds")
+	}
+	objects := make([]BinaryObject, 0, len(payload)/8)
+	maxObjects := topCount
+	minStringOffset := len(payload)
+	for i := 0; i < maxObjects; i++ {
+		recordStart := i * 8
+		if recordStart < 0 || recordStart+8 > len(payload) {
+			return nil, fmt.Errorf("object record %d is outside sequence bounds", i)
+		}
+		record := payload[recordStart:recordStart+8]
+		if record[1] != 0 { return nil, fmt.Errorf("object %d has non-zero reserved byte", i) }
+		code := record[0] & 0x7f
+		obj := BinaryObject{Type: code, Executable: record[0]&0x80 != 0, Length: u16(record[2:4])}
+		rawValue := u32(record[4:8])
+		signedValue := int32(rawValue)
+		switch code {
+		case 0: // null
+			if obj.Length != 0 || rawValue != 0 { return nil, fmt.Errorf("object %d has non-zero unused null fields", i) }
+			obj.Value = nil
+		case 1: // integer
+			if obj.Length != 0 { return nil, fmt.Errorf("object %d has non-zero unused integer length", i) }
+			obj.Value = int64(signedValue)
+		case 2: // real
+			if obj.Length == 0 {
+				var bits uint32
+				if native { bits = rawValue } else { bits = rawValue }
+				obj.Value = float64(math.Float32frombits(bits))
+			} else {
+				if obj.Length > 31 { return nil, fmt.Errorf("object %d has invalid fixed-point scale %d", i, obj.Length) }
+				obj.Value = math.Ldexp(float64(signedValue), -int(obj.Length))
+			}
+		case 3, 6: // name / immediately evaluated name
+			switch obj.Length {
+			case 0:
+				return nil, fmt.Errorf("object %d uses reserved user-name encoding", i)
+			case 0xffff:
+				if rawValue > 255 { return nil, fmt.Errorf("object %d system-name index exceeds one byte", i) }
+				obj.Value = EncodedSystemName{Index: byte(rawValue), Literal: !obj.Executable}
+			default:
+				if rawValue > uint32(len(payload)) || uint64(rawValue)+uint64(obj.Length) > uint64(len(payload)) {
+					return nil, fmt.Errorf("object %d name offset is outside sequence bounds", i)
+				}
+				if int(rawValue) < minStringOffset { minStringOffset = int(rawValue) }
+				obj.Value = string(payload[int(rawValue):int(rawValue)+int(obj.Length)])
+			}
+		case 4: // boolean
+			if obj.Length != 0 || rawValue > 1 { return nil, fmt.Errorf("object %d has invalid boolean fields", i) }
+			obj.Value = rawValue == 1
+		case 5: // string
+			if obj.Length != 0 {
+				if rawValue > uint32(len(payload)) || uint64(rawValue)+uint64(obj.Length) > uint64(len(payload)) {
+					return nil, fmt.Errorf("object %d string offset is outside sequence bounds", i)
+				}
+				if int(rawValue) < minStringOffset { minStringOffset = int(rawValue) }
+				obj.Value = string(payload[int(rawValue):int(rawValue)+int(obj.Length)])
+			} else { obj.Value = "" }
+		case 9: // array reference
+			if obj.Length != 0 {
+				if rawValue%8 != 0 { return nil, fmt.Errorf("object %d array offset is not 8-byte aligned", i) }
+				start := uint64(rawValue / 8)
+				end := start + uint64(obj.Length)
+				if end > uint64(len(payload)/8) { return nil, fmt.Errorf("object %d array range is outside sequence bounds", i) }
+				if int(end) > maxObjects { maxObjects = int(end) }
+				obj.Value = BinaryArrayReference{Offset: int(start), Length: int(obj.Length)}
+			} else { obj.Value = BinaryArrayReference{} }
+		case 10: // mark
+			if obj.Length != 0 || rawValue != 0 { return nil, fmt.Errorf("object %d has non-zero unused mark fields", i) }
+			obj.Value = nil
+		default:
+			return nil, fmt.Errorf("object %d has undefined type code %d", i, code)
+		}
+		objects = append(objects, obj)
+	}
+	if maxObjects*8 > minStringOffset {
+		return nil, fmt.Errorf("array records overlap the string/name data region")
+	}
+	for i, obj := range objects {
+		if ref, ok := obj.Value.(BinaryArrayReference); ok && ref.Length > 0 {
+			if (ref.Offset+ref.Length)*8 > minStringOffset {
+				return nil, fmt.Errorf("object %d array extends into string/name data region", i)
+			}
+		}
+	}
+	return &BinaryObjectSequence{TokenType: typ, TopLevelCount: topCount, TotalSize: totalSize, Objects: objects}, nil
 }
