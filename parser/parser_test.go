@@ -336,7 +336,9 @@ func TestParseDictionaryPreservesOperandSequence(t *testing.T) {
 			}
 		})
 	}
-}func TestParseRejectsUnknownTokenKind(t *testing.T) {
+}
+
+func TestParseRejectsUnknownTokenKind(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.Kind(255), Start: lexer.Position{Line: 2, Column: 4}},
 		{Kind: lexer.EOF},
