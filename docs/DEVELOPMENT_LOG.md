@@ -1487,3 +1487,11 @@
 - Recounted the current centralized test files: Lexer 149 Test/Fuzz functions; Parser 100. Updated the inventory table above. Counts are not statement/branch coverage percentages.
 - Latest inspected runs for main `c2a46e9d0abb32bc2df7e2ea45f3aa022b4f47b6`: Go CI Run `50025198451` / Job `154208482365`; Runner Diagnostic Run `50025198445` / Jobs `154208482125` and `154208482562`. All failed with `steps=null` and `logs_url=null`; no Go test command was observed.
 - Full test execution and Lexer/Parser coverage profiles remain unavailable. Do not report a coverage percentage or passing result without an actual run.
+
+
+## 2026-12-17 — Form Feed 注释规则历史结论更正
+
+- 再次对照 Adobe《PostScript Language Reference》第三版 §3.2：注释包含从 `%` 到下一个 newline 或 Form Feed 的所有字符。Form Feed 是注释终止符，同时在注释外仍是空白字符。
+- 因此，早期记录中“Form Feed 不终止注释”的说法错误；当前 `lexer/lexer.go` 的 `skipSpaceAndComments` 和 `lexer/lexer_test.go` 中的终止符用例符合第三版规范。无需修改生产代码或测试。
+- 已同步更正 `docs/SYNTAX_SUPPORT.md` 的注释规则矩阵和历史说明。参考：PLRM Third Edition §3.2（Syntax / Comments）。
+- 本次为文档纠错，不构成 Go 测试通过或覆盖率验收；当前 Actions runner 仍未执行测试步骤。
