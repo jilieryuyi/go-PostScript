@@ -411,3 +411,5 @@
 - 未新增测试文件，继续集中维护 Parser 测试。
 - 提交：`65295d907bdd96f18d903a5b0ebc3cb8362695f2`。
 - 当前尚未取得该提交的 Go 测试执行结果；覆盖率数字仍未知，不宣称达到 100%。
+
+- 验证跟进：测试提交对应 GitHub Actions Run 258 仍为 failure，job 返回 `runner steps=null`、`logs_url=null`；没有真实 Go 编译/测试输出。当前只能确认提交已推送，不能确认测试通过。
