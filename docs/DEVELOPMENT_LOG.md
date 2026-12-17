@@ -435,3 +435,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - The same-commit Runner Diagnostic run `50097848635` was still queued at audit time. This is not evidence of a successful runner allocation.
 - The dedicated parser/lexer coverage workflow still defines full-suite tests, package-specific coverprofiles, and a strict 100% statement-coverage gate. The current documentation-only HEAD did not trigger its source-path push filter.
 - No source or test changes were made without executable feedback. Lexer and Parser coverage remain unmeasured; do not infer coverage from static test counts. Keep tests consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`.
+
+
+## 2026-12-18 — Rechecked latest main CI startup (5d467c8)
+
+- Current main HEAD: `5d467c8ffd0d180e7963ee5782c87cdaba323b2e`. Its push-triggered Go CI run `50101797943` (#1285) failed; test job `154476941122` returned `steps=null` and `logs_url=null`, and the run produced no artifacts.
+- No checkout, Go setup, `go test`, or coverage command execution is evidenced. This is a pre-step job/runner failure, not a demonstrated parser test failure and not a passing test result.
+- The same-commit Runner Diagnostic run `50101797685` (#573) was still queued at inspection time; runner recovery is therefore unresolved.
+- Tests remain consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`; no extra test files were added. Lexer/Parser statement coverage remains **unmeasured**, and the 100% target remains unverified.
+- Next valid development step is to restore a working runner or local Go checkout, run the full suite, collect both package coverprofiles, and add focused cases only for statements reported uncovered by `go tool cover -func`.
