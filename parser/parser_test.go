@@ -2023,7 +2023,7 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 	}
 
 	wantTokenKinds := []lexer.Kind{
-		lexer.Real, lexer.Integer, lexer.Real, lexer.Real, lexer.String, lexer.String,
+		lexer.Integer, lexer.Integer, lexer.Real, lexer.Real, lexer.String, lexer.String,
 		lexer.String, lexer.LiteralName, lexer.ImmediatelyEvaluatedName,
 	}
 	for i, want := range wantTokenKinds {
