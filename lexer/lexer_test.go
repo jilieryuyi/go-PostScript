@@ -2201,3 +2201,74 @@ func TestLexerGrammarHelperBoundaries(t *testing.T) {
 		}
 	})
 }
+
+
+// TestLexerByteGrammarExhaustive checks the complete byte domain rather than
+// relying on representative ASCII samples. PostScript names are byte-oriented,
+// and the binary-token introducer range is part of the lexical boundary.
+func TestLexerByteGrammarExhaustive(t *testing.T) {
+	isDelimiter := func(b byte) bool {
+		switch b {
+		case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%':
+			return true
+		default:
+			return false
+		}
+	}
+	for value := 0; value < 256; value++ {
+		b := byte(value)
+		wantWhite := b == 0 || b == 9 || b == 10 || b == 12 || b == 13 || b == 32
+		wantDelimiterOrSpace := wantWhite || isDelimiter(b) || (b >= 128 && b <= 159)
+		if got := isWhite(b); got != wantWhite {
+			t.Errorf("isWhite(0x%02x) = %v, want %v", b, got, wantWhite)
+		}
+		if got := isDelimiterOrSpace(b); got != wantDelimiterOrSpace {
+			t.Errorf("isDelimiterOrSpace(0x%02x) = %v, want %v", b, got, wantDelimiterOrSpace)
+		}
+		wantHex := b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F'
+		if got := isHex(b); got != wantHex {
+			t.Errorf("isHex(0x%02x) = %v, want %v", b, got, wantHex)
+		}
+		wantLower := b
+		if b >= 'A' && b <= 'Z' {
+			wantLower += 'a' - 'A'
+		}
+		if got := lower(b); got != wantLower {
+			t.Errorf("lower(0x%02x) = 0x%02x, want 0x%02x", b, got, wantLower)
+		}
+		if wantHex {
+			var want byte
+			switch {
+			case b >= '0' && b <= '9':
+				want = b - '0'
+			case b >= 'a' && b <= 'f':
+				want = b - 'a' + 10
+			default:
+				want = b - 'A' + 10
+			}
+			if got := hexValue(b); got != want {
+				t.Errorf("hexValue(0x%02x) = %d, want %d", b, got, want)
+			}
+		}
+	}
+}
+
+// TestLexerKindStringExhaustive keeps the public token-kind diagnostics in
+// sync with the complete token enumeration, including invalid future values.
+func TestLexerKindStringExhaustive(t *testing.T) {
+	want := []string{
+		"Illegal", "EOF", "Integer", "Real", "Name", "LiteralName", "String",
+		"[", "]", "{", "}", "<<", ">>", "ImmediatelyEvaluatedName", "Boolean",
+		"HomogeneousNumberArray", "EncodedName", "BinaryObjectSequence", "Null", "Mark",
+	}
+	for value, expected := range want {
+		if got := Kind(value).String(); got != expected {
+			t.Errorf("Kind(%d).String() = %q, want %q", value, got, expected)
+		}
+	}
+	for _, value := range []uint8{20, 127, 255} {
+		if got := Kind(value).String(); got != "Illegal" {
+			t.Errorf("unknown Kind(%d).String() = %q, want Illegal", value, got)
+		}
+	}
+}
