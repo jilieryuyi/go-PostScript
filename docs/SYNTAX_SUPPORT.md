@@ -28,7 +28,7 @@
 | Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
 | Binary token encoding | 已实现 132–146 的整数/定点/实数/布尔/字符串及 system-name index、可选 resolver 扫描期替换和 149 homogeneous number array；内置 Appendix F table 尚未提供，147/148 Display PostScript extension 不支持 | partial |
-| Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real、top-level tag 保留、native real host-format 解码与 offset/边界校验；可注入 resolver 完成扫描期替换；内置 Appendix F table 仍待补齐 | implemented |
+| Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real、top-level tag 保留、native real host-format 解码，以及包含零长度数组/字符串在内的 offset/边界校验；可注入 resolver 完成扫描期替换；内置 Appendix F table 仍待补齐 | implemented |
 | Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；仍需完成 Appendix F 内置名称表与完整混合流验证 | partial |
 
 ## 语法范围
@@ -172,3 +172,11 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - BinaryObjectSequence 保留平坦对象记录表和数组 offset 引用；Parser 将其解析为顶层 ArrayNode，并展开可表示的嵌套数组。递归引用保留为引用型叶节点，避免无限 AST 展开；原始平坦对象图仍在根 Token.Value 中。
 - 标准 PLRM 对象类型不包含 Ghostscript 的 type 15 dictionary extension，因此当前不接受该扩展。
 - 已在集中式 lexer/lexer_test.go、parser/parser_test.go 增加 normal/extended header、四种 token type、大小端、数组引用、字符串/名称 offset、对象类型和错误边界用例。实际测试执行仍待 runner 恢复。
+
+
+## 2026-12-17 — BOS 零长度 composite offset 边界
+
+- 修复零长度 array 记录跳过 offset 校验的问题：即使 length 为 0，array offset 仍须 8-byte 对齐，且空范围起点不能越过 object-record region 末端；保留其真实 offset，不再将其归一化成 offset 0。
+- 修复零长度 string 跳过 offset 上界校验的问题：offset 可指向 sequence 末端，但不能越过整个 sequence。
+- 增加合法末端 offset、非对齐 array offset、越界 array offset、合法空 string 和越界空 string 五组集中回归用例。
+- BOS tag 的解释按 PLRM 区分：普通 object record 的第二字节为 unused/0；`printobject` / `writeobject` 输出的顶层对象可在该位置携带 sequence tag，subsidiary records 仍必须为 0。
