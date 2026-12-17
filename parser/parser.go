@@ -86,6 +86,9 @@ func (p *Parser) Parse() (*Program, error) {
 
 // parse performs the one-time traversal of the parser's immutable token snapshot.
 func (p *Parser) parse() (*Program, error) {
+	if p == nil {
+		return nil, &SyntaxError{Message: "nil parser"}
+	}
 	program := &Program{}
 	for {
 		tok, ok := p.current()
