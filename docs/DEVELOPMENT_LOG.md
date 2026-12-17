@@ -1417,3 +1417,11 @@
 - 所有用例均放入原有 `lexer/lexer_test.go`，未新增测试文件，测试函数数量不变。此次是语法边界测试增强，不宣称覆盖率已提高或测试已通过。
 - 提交：`78b6ce4fc2706e51eb2fbdd67761f1faaead6145`。
 - 本轮仍未取得可执行 Runner 结果；需在 CI 真正启动后确认这些边界用例及全量测试。
+
+
+## 2026-12-17 — 数字产生式与字典结构边界扩展
+
+- 扩展 `lexer/lexer_test.go` 现有 PLRM 数字语法矩阵：覆盖 `.0`、带符号小数、尾随小数点、指数与小数点组合、零指数、radix 8/10/36、十进制前导零等合法形式；测试仍归并在原 Lexer 测试文件。
+- 扩展 `parser/parser_test.go` 既有 `TestParseDictionaryPreservesOperandSequence`：除奇数操作数外，增加非名称键、复合对象操作数及多个未配对操作数。明确 Parser 只保留 `<< ... >>` 的结构和顺序，不提前执行字典构造阶段的键类型/键值数量校验。
+- 本批提交：Lexer `693ea52f4d0cf92610aacff41d41562168530e1d`；Parser `a6d1969c511e85d2b15c13ed77d1b5876bebd8f4`。
+- 尚未获得可执行 Go Runner 结果；没有运行 gofmt、go test、race、fuzz、vet，也没有 coverage profile。本轮只记录测试扩展，不宣称测试通过或覆盖率达标。
