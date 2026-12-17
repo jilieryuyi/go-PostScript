@@ -1266,3 +1266,13 @@
 - 对 Go CI Run `50009187431` 执行了一次 GitHub Actions failed-jobs 重试（run_attempt 2）。重试后的 Job `154155580444` 再次在约 2 秒内结束，`runner_id=0`、`runner_name=""`、`steps=[]`，结论仍为 failure。
 - 重试没有进入 checkout、setup-go 或任何 Go 命令；因此它没有产生新的测试、覆盖率、race、fuzz 或 vet 结果。
 - 本轮不提交未经执行验证的解析器/测试改动。持续阻塞的证据已从单次失败扩展为多次自动运行及一次手动重试均未分配 Runner。
+
+
+## 2026-12-17 — BOS Parser 分支测试补充（main）
+
+- 在现有 `parser/parser_test.go` 中集中新增 `TestBinaryObjectNodeRecordValidation` 与 `TestBinaryObjectNodeArrayGraphBoundaries`，没有创建新的测试文件。
+- 新用例覆盖二进制对象记录的 Null / Integer / Real / Name / Boolean / String / ImmediatelyEvaluatedName / Mark 类型分派、错误 payload、未知类型、数组引用负偏移/负长度/越界、递归环及深度边界。
+- 提交：`78d581f`（新增测试）；随后提交 `e5b3102` 修正负索引测试 fixture。
+- 本次 Go CI Run `50010450662`（Go CI）与 Run `50010450649`（Runner Diagnostic）均失败；Job `154158508433` 与 `154158508137` 的步骤列表均为空。未进入 Go 命令执行阶段，不能据此确认新增测试通过。
+- Lexer / Parser 100% 语句覆盖率仍未验证。后续必须先恢复 Runner 或本地 Go 执行环境，再运行 `gofmt`、`go test ./...`、独立 Lexer / Parser coverprofile；根据真实未覆盖行继续补齐。
+- 约束继续保持：在 `main` 开发；同模块测试集中维护；不通过堆积测试文件制造表面覆盖率。
