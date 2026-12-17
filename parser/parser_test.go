@@ -21,17 +21,17 @@ func parseSource(t *testing.T, source string) *Program {
 
 func TestParseTopLevelAndComposites(t *testing.T) {
 	program := parseSource(t, "10 /x [1 2] { add } << /a 1 /b [2] >>")
-	if len(program.Nodes) != 4 {
+	if len(program.Nodes) != 5 {
 		t.Fatalf("got %d top-level nodes", len(program.Nodes))
 	}
-	if program.Nodes[2].Kind != ProcedureNode {
-		t.Fatalf("third node kind = %v", program.Nodes[2].Kind)
-	}
-	if program.Nodes[3].Kind != DictionaryNode {
+	if program.Nodes[3].Kind != ProcedureNode {
 		t.Fatalf("fourth node kind = %v", program.Nodes[3].Kind)
 	}
-	if len(program.Nodes[3].Children) != 4 {
-		t.Fatalf("dictionary children = %d", len(program.Nodes[3].Children))
+	if program.Nodes[4].Kind != DictionaryNode {
+		t.Fatalf("fifth node kind = %v", program.Nodes[4].Kind)
+	}
+	if len(program.Nodes[4].Children) != 4 {
+		t.Fatalf("dictionary children = %d", len(program.Nodes[4].Children))
 	}
 }
 
