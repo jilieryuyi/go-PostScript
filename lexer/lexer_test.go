@@ -1,6 +1,7 @@
 package lexer
 
 import (
+	"errors"
 	"bytes"
 	"encoding/binary"
 	"fmt"
@@ -9,6 +10,49 @@ import (
 	"strings"
 	"testing"
 )
+
+func TestLexerNextIncrementalAndStableEOF(t *testing.T) {
+	lexer := New([]byte("42"))
+	first, err := lexer.Next()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Kind != Integer || first.Value != int64(42) {
+		t.Fatalf("first token = %#v, want integer 42", first)
+	}
+
+	eof, err := lexer.Next()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if eof.Kind != EOF {
+		t.Fatalf("second token = %s, want EOF", eof.Kind)
+	}
+	repeated, err := lexer.Next()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if repeated.Kind != EOF || repeated.Start != eof.Start || repeated.End != eof.End {
+		t.Fatalf("repeated EOF = %#v, want stable EOF at %+v", repeated, eof.Start)
+	}
+}
+
+func TestLexerAllDiscardsPartialTokensOnLexicalError(t *testing.T) {
+	tokens, err := New([]byte("valid )")).All()
+	if err == nil {
+		t.Fatal("All() error = nil, want unexpected closing parenthesis")
+	}
+	if tokens != nil {
+		t.Fatalf("All() tokens = %#v, want nil on error", tokens)
+	}
+	var lexErr *LexError
+	if !errors.As(err, &lexErr) {
+		t.Fatalf("error type = %T, want *LexError", err)
+	}
+	if lexErr.Position.Offset != 6 {
+		t.Fatalf("error offset = %d, want 6", lexErr.Position.Offset)
+	}
+}
 
 func TestLexBasicTokens(t *testing.T) {
 	src := []byte("12 -3 4.5 1e2 /literal executable [ ] { } << >> % comment\n")
