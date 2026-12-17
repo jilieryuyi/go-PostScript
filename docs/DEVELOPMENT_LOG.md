@@ -454,3 +454,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 已核对 CI 工作流：主 CI 在测试前还包含 gofmt 检查；测试后配置 Lexer/Parser 独立 coverprofile、100.0% 语句覆盖率门禁、race、三组 fuzz 和 vet。当前 job 未产生任何 step，以上命令均无执行证据。
 - 测试布局保持集中：`lexer/lexer_test.go` 与 `parser/parser_test.go`。本轮未修改生产代码、未新增零散测试文件，也未推测性添加测试。
 - Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。下一步必须先恢复 Actions runner，或让本地 Go 环境获得仓库源码；随后真实执行完整测试和独立 coverprofile，再按未覆盖语句补测。
+
+
+## 2026-12-18 — 最新 main CI #1289 与测试清单复核
+
+- 当前审计基线：`main` HEAD `7c7bca6d4ae1423c4d062e90976689efbe9cbd11`。该提交触发的 Go CI Run `50104262679`（#1289）失败；Job `154483774658` 的 Steps API 返回空数组，日志下载返回 Azure `BlobNotFound`，Run artifacts 为空。没有 checkout、Go setup、gofmt、`go test` 或覆盖率命令的执行证据。
+- 同提交 Runner Diagnostic Run `50104262772`（#577）中 Windows、Ubuntu 24.04、Ubuntu 22.04 jobs 均失败且没有 steps；macOS job 检查时仍排队。与此前多轮结果一致，故仍按 Runner/job 启动阻塞处理，不归因为 Go 测试失败。
+- 静态复核集中测试文件：`parser/parser_test.go` 当前包含 156 个 Test/Fuzz 函数，`lexer/lexer_test.go` 当前包含 173 个 Test/Fuzz 函数。该数字只描述测试入口数量，不等同语句覆盖率，也不能证明全部用例通过。
+- 测试文件仍按模块集中，没有新增测试文件。生产代码未修改；由于没有真实编译/测试/coverprofile 反馈，本轮不以静态函数清单推断缺失分支或盲目扩写测试。
+- Lexer / Parser 语句覆盖率仍为**未测量**，100% 门禁未验收。必须先获得成功分配的 Runner 或可访问完整源码的本地 Go 工作树，执行全量测试与独立覆盖率，再按报告补测。
