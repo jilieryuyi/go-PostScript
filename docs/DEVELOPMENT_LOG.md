@@ -1398,3 +1398,13 @@
 - 重试 Job 曾进入 `queued`，随后以 `failure` 结束；Jobs API 仍返回 `steps=null`，没有 checkout、setup-go 或测试命令的执行记录。
 - 本次重试没有生成测试日志或 coverage artifact；Lexer / Parser 覆盖率仍无有效数据，100% 语句覆盖率未验收。该结果不能归因于 Go 测试失败。
 - 本轮只复核并记录 CI 执行状态，没有改动解析器生产代码或测试代码；继续保持 Parser 与 Lexer 测试分别集中在各自模块测试文件。
+
+
+## 2026-12-17 — 齐次数值数组 EOF 断言修正与 Appendix F 状态校准
+
+- 在 `lexer/lexer_test.go` 的 `TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive` 中修正 EOF 检查：100 个 PLRM assigned representation cases 现在复用同一 Lexer，先读取 Binary Token 149，再断言后续读取为 EOF。此前错误地创建新 Lexer 并再次断言首 token，不能验证流结束边界。
+- 更新 `docs/SYNTAX_SUPPORT.md`：明确 `PLRMSystemNameTable` 已实现 Appendix F 的已分配索引 0–225、256–480；索引 226–255 未分配。该 resolver 需由调用方通过 `NewWithSystemNameResolver` 显式注入，默认 `New` 不改变原有延迟解析行为。
+- 测试函数总数不变，仍集中于 `lexer/lexer_test.go` 和 `parser/parser_test.go`，没有新增测试文件。
+- 提交：测试修正 `eb8fcbb456ed9539a82ec58b2afd553a76e84470`；语法矩阵修正 `2feeca544d2c6e5964d4b1b8a16fcdcfeb299a75`。
+- 对最新 Go CI Run `50020323029` 与 Runner Diagnostic Run `50020323032` 发起失败 Job 重试；GitHub 接受重试，但两个 workflow 的 Job 随后仍 failure 且 `steps=null`。没有 Go 命令执行证据，也没有 coverage artifact。
+- 本轮未运行 gofmt、go test、race、fuzz、vet；100% 语句覆盖率与规范语法覆盖目标均未验收。后续需先恢复 Runner 或取得可访问私有仓库的本地执行环境，再用实际报告定点补测。
