@@ -653,3 +653,12 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 再次尝试本地执行：Go `1.23.2` 已安装，但 `git ls-remote https://github.com/jilieryuyi/go-PostScript.git HEAD` 因当前容器 DNS 无法解析 `github.com` 而失败；源码未能 checkout，未运行任何 Go 测试。
 - Lexer 与 Parser 测试文件仍分别集中于 `lexer/lexer_test.go`、`parser/parser_test.go`。本轮没有 coverprofile，两个包的语句覆盖率继续为**未测量**，100% 目标未验收。无真实未覆盖语句清单，不猜测性修改生产解析器或添加测试。
 - 后续需先恢复 GitHub Actions Runner 或本地网络执行通道；随后运行 `go test ./...`、两个包独立 coverprofile、Race、Fuzz、Vet，并按真实未覆盖语句定向补齐。
+
+
+## 2026-12-18 — main HEAD d0aff22：再次重试 Go CI 仍未进入测试步骤
+
+- 基线：`main` HEAD `d0aff2205d4cc8322a70599dd79f3c314d67bbe7`。Go CI Run `50124230312`（#1309）原 attempt 3 的 test Job `154556839343` 已失败且 Steps API 返回空数组；本轮通过 GitHub 接受该 Job 重跑。重跑后 Run 显示 attempt 4，Job `154558511900` 在数秒内再次 failure，Jobs API 仍为 `steps=null`，日志下载返回 `BlobNotFound`，没有 checkout、Go setup、`go test` 或 coverage 执行证据。
+- 同提交 Runner Diagnostic Run `50124230398`（#597）检查时 Ubuntu 22.04、Ubuntu、Windows jobs 均 failure 且无 steps；macOS job 仍 queued。该结果仍不能确定具体是账户额度、组织策略、Runner 服务还是其他 GitHub 执行环境原因。
+- 当前 `lexer/lexer_test.go` 含 173 个 Test/Fuzz 声明，`parser/parser_test.go` 含 156 个；两个文件均无测试声明重名。测试仍集中在各自模块文件，没有新增拆散测试文件。声明数量不代表语句覆盖率。
+- 本轮没有可用 coverprofile 或未覆盖语句清单；Lexer / Parser 语句覆盖率继续为**未测量**，100% 目标未验收。没有真实执行证据，不做猜测性解析器改动或重复堆积测试。
+- 下一步仍是先恢复可执行 Runner/本地源码通道，再运行 `go test ./...`、分别生成两个包的 coverprofile，并仅根据实际未覆盖语句在现有测试文件内集中补齐。
