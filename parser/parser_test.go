@@ -526,3 +526,17 @@ func bosParserObject(kind byte, length uint16, value uint32, little bool) []byte
 	}
 	return record
 }
+
+func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
+	record := bosParserObject(1, 0, 99, false)
+	record[1] = 250
+	source := append([]byte{128, 1, 0, 12}, record...)
+	tokens, err := lexer.New(source).All()
+	if err != nil { t.Fatal(err) }
+	program, err := New(tokens).Parse()
+	if err != nil { t.Fatal(err) }
+	seq, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequence)
+	if !ok || seq.Tag != 250 {
+		t.Fatalf("Parser lost BOS tag metadata: %#v", program.Nodes[0].Token.Value)
+	}
+}
