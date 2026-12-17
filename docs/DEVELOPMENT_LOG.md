@@ -1,3 +1,11 @@
+## 2026-12-18 — Latest main retry and local execution fallback
+
+- Audit HEAD: `55fc1ff35dec2409e5262323764608aad7fd747f`. Retried Go CI test Job `154473181660`; GitHub accepted the request, but the retry created Job `154473474442`, which again completed failure with `steps=null`. No runner/test log was available.
+- Runner Diagnostic Run `50101253806` continued to show Ubuntu 24.04, Windows, and Ubuntu 22.04 failures without steps; macOS remained queued at the latest inspection.
+- Attempted a fresh local shallow clone of `main` to run Go tests, but the execution environment could not resolve `github.com` (DNS lookup failure). Therefore no local `go test`, race, fuzz, vet, or coverage command could run.
+- Static inventory confirms Parser has 156 Test/Fuzz declarations in its single `parser/parser_test.go`; Lexer has 173 in its single `lexer/lexer_test.go`. These counts are organizational inventory only, not coverage evidence.
+- No speculative source/test changes were made. Lexer/Parser statement coverage remains **unmeasured**; 100% is not accepted. Continue only with real execution output and per-package coverprofiles.
+
 ## 2026-12-18 — Go CI #1276 retry did not reach runner steps
 
 - The failed Go CI test job from Run `50101031367` was explicitly retried (GitHub accepted the retry). The retry job `154472738695` again completed failure with `steps=null`; downloading its log returned `BlobNotFound`.
