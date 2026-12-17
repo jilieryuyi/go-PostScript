@@ -7,18 +7,9 @@ on:
 
 permissions: {}
 
+# Keep this diagnostic to one inexpensive Linux job. The previous four-platform
+# fan-out obscured whether a single GitHub-hosted runner could be allocated.
 jobs:
-  ubuntu-22-runner-smoke-test:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 5
-    steps:
-      - name: Confirm Ubuntu 22.04 runner started
-        run: |
-          echo "GitHub Actions Ubuntu 22.04 runner started"
-          echo "Runner OS: $RUNNER_OS"
-          echo "Runner architecture: $RUNNER_ARCH"
-          date -u
-
   ubuntu-runner-smoke-test:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -26,29 +17,6 @@ jobs:
       - name: Confirm Ubuntu runner started
         run: |
           echo "GitHub Actions Ubuntu runner started"
-          echo "Runner OS: $RUNNER_OS"
-          echo "Runner architecture: $RUNNER_ARCH"
-          date -u
-
-  windows-runner-smoke-test:
-    runs-on: windows-latest
-    timeout-minutes: 5
-    steps:
-      - name: Confirm Windows runner started
-        shell: pwsh
-        run: |
-          Write-Output "GitHub Actions Windows runner started"
-          Write-Output "Runner OS: $env:RUNNER_OS"
-          Write-Output "Runner architecture: $env:RUNNER_ARCH"
-          Get-Date -AsUTC
-
-  macos-runner-smoke-test:
-    runs-on: macos-latest
-    timeout-minutes: 5
-    steps:
-      - name: Confirm macOS runner started
-        run: |
-          echo "GitHub Actions macOS runner started"
           echo "Runner OS: $RUNNER_OS"
           echo "Runner architecture: $RUNNER_ARCH"
           date -u
