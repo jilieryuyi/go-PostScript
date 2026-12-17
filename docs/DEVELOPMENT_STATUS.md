@@ -93,3 +93,5 @@ go vet ./...
 - 该修复尚未获得真实 Go 测试执行结果。
 
 - Parser 集中测试新增 BOS 零长度数组引用 AST 断言，确认合法的空数组 offset 保留为 `BinaryArrayReference`，且不会被错误归一化为 offset 0。
+
+- Fuzz 种子已补充 BOS 空字符串/空数组 offset 边界；Lexer 与 Parser 仍各保留一个集中 fuzz target。
