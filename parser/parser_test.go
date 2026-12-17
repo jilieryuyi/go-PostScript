@@ -2477,3 +2477,107 @@ func TestParserInternalBoundaryHelpers(t *testing.T) {
 		t.Fatalf("endPosition() after stream = %+v, want end %+v", got, last.End)
 	}
 }
+
+
+// TestBinaryObjectNodeRejectsInvalidArrayReferences exercises the defensive
+// checks on manually constructed BOS graphs. Well-formed lexer output already
+// rejects these ranges, but Parser must not panic on externally supplied AST
+// tokens.
+func TestBinaryObjectNodeRejectsInvalidArrayReferences(t *testing.T) {
+	tests := []struct {
+		name string
+		ref lexer.BinaryArrayReference
+		want string
+	}{
+		{
+			name: "negative offset",
+			ref: lexer.BinaryArrayReference{Offset: -1, Length: 1},
+			want: "binary array reference has negative offset or length",
+		},
+		{
+			name: "negative length",
+			ref: lexer.BinaryArrayReference{Offset: 0, Length: -1},
+			want: "binary array reference has negative offset or length",
+		},
+		{
+			name: "range outside object table",
+			ref: lexer.BinaryArrayReference{Offset: 1, Length: 1},
+			want: "binary array reference is outside sequence",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{
+				Objects: []lexer.BinaryObject{
+					{Type: 9, Value: tt.ref},
+				},
+			}
+			_, err := binaryObjectNode(
+				seq, 0, nil, 2,
+				lexer.Position{Line: 1, Column: 1},
+				lexer.Position{Line: 1, Column: 2},
+				16,
+			)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("binaryObjectNode() error = %v, want %q", err, tt.want)
+			}
+		})
+	}
+}
+
+// TestBinaryObjectNodeRejectsMalformedRecordPayloads covers object type/value
+// mismatches that cannot be produced by the validated binary lexer.
+func TestBinaryObjectNodeRejectsMalformedRecordPayloads(t *testing.T) {
+	tests := []struct {
+		name string
+		object lexer.BinaryObject
+		want string
+	}{
+		{
+			name: "unsupported object type",
+			object: lexer.BinaryObject{Type: 7},
+			want: "unsupported binary object type",
+		},
+		{
+			name: "array reference has wrong payload type",
+			object: lexer.BinaryObject{Type: 9, Value: "not an array reference"},
+			want: "invalid binary array reference",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := binaryObjectNode(
+				&lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}},
+				0, nil, 2,
+				lexer.Position{Line: 3, Column: 4},
+				lexer.Position{Line: 3, Column: 5},
+				16,
+			)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("binaryObjectNode() error = %v, want %q", err, tt.want)
+			}
+		})
+	}
+}
+
+// TestParseBinaryObjectNodeEnforcesNestedArrayDepth covers the recursive BOS
+// materialization depth guard independently of the parser's outer delimiter
+// nesting guard.
+func TestParseBinaryObjectNodeEnforcesNestedArrayDepth(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: int64(42)},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: lexer.Position{Line: 1, Column: 1}},
+		{Kind: lexer.EOF},
+	}
+	_, err := NewWithMaxDepth(tokens, 2).Parse()
+	if err == nil || !strings.Contains(err.Error(), "binary object nesting depth exceeded") {
+		t.Fatalf("Parse() error = %v, want binary object nesting depth exceeded", err)
+	}
+}
