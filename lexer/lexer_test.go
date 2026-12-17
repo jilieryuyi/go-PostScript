@@ -1008,3 +1008,21 @@ func TestLexNilSystemNameResolverFailsWithoutPanic(t *testing.T) {
 	_, err := NewWithSystemNameResolver([]byte{146, 0}, resolver).All()
 	if err == nil { t.Fatal("expected unresolved system-name error") }
 }
+
+func TestLexBinaryObjectSequenceExtendedHeaderLargeByteLength(t *testing.T) {
+	const count = 8192
+	payload := make([]byte, count*8)
+	for i := 0; i < count; i++ {
+		record := bosObject(1, 0, uint32(i), false)
+		copy(payload[i*8:], record)
+	}
+	// 8-byte extended header, 8192 top-level records, 65544 bytes total.
+	source := []byte{128, 0, 0x20, 0, 0, 1, 0, 8}
+	source = append(source, payload...)
+	tokens, err := New(source).All()
+	if err != nil { t.Fatal(err) }
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if seq.TotalSize != 65544 || seq.TopLevelCount != count || len(seq.Objects) != count {
+		t.Fatalf("extended sequence: size=%d top=%d records=%d", seq.TotalSize, seq.TopLevelCount, len(seq.Objects))
+	}
+}
