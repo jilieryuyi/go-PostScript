@@ -187,3 +187,11 @@
 - 同提交触发的 Runner Diagnostic Run 50052469252（#344）中，Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个平台 jobs 均 failure，且都没有 steps / logs。没有证据表明 Go 命令已经启动。
 - 复核了 parseComposite、parseDictionary 的所有显式控制分支，并逐项对照既有用例：nil/空流、opening token 不匹配、closing token 参数不匹配、非法 NodeKind、深度上限、正确闭合、EOF/缺失闭合、错误闭合符、子节点解析错误以及 defer 深度恢复均已有对应测试。未添加重复测试。
 - 当前仍无可用 coverprofile；Parser / Lexer 语句覆盖率为**未测量**。接下来以 CI runner 恢复为阻塞解除条件，获得真实 go test ./... 和 go tool cover -func 数据后，再按函数级未覆盖语句补测。
+
+## 2026-12-17 — 再次重试 Go CI #1057
+
+- 对 Go CI Run 50052469061 的 test Job 单独执行 rerun；GitHub 接受了重试请求，但随后的同提交 workflow 仍生成 Go CI Run 50052673165（#1057）并失败。
+- 新 Go CI Job 154302856341 仍为 steps: null、logs_url: null；Runner Diagnostic Run 50052673039（#345）的 Windows、Ubuntu 22.04、Ubuntu 24.04、macOS jobs 同样没有 steps / logs。
+- 再次调用 Job steps 接口得到空数组；日志下载接口返回 BlobNotFound；Run 没有 coverage artifacts。
+- 这轮没有改动 Parser/Lexer 代码，也没有添加推测性测试。原因是当前所有平台在 runner 启动前就失败，尚未执行 gofmt、go test、coverage、race、fuzz 或 vet；在没有执行证据时制造代码提交会掩盖真正阻塞。
+- 语句覆盖率依旧未测量。恢复 runner 后的第一优先级仍是取得 Go CI 的实际测试和覆盖率报告。
