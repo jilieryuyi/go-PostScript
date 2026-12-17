@@ -848,3 +848,10 @@
 - 调整人工 Token 载荷生成：BOS 在合法/非法对象类型与值组合之间变化，包含可展开的数组引用；Homogeneous Number Array 在合法数值元素与非法元素之间变化，避免 Fuzz 入口只触发拒绝路径。
 - 继续复用 `parser/parser_test.go`，没有新增测试文件或生产代码改动。
 - 提交：`82a96782a054f983f958fdaf03815f29280a5603`。当前 GitHub Actions 仍未提供有效 Runner steps/logs，尚未取得编译、Fuzz 或覆盖率结果。
+
+## 2026-12-17 — Parser Token 流 Fuzz 接入 CI
+
+- 复核发现新增的 `FuzzParserArbitraryTokenStreams` 尚未被 CI 执行；原 workflow 只运行源代码入口 `FuzzParserNeverPanics`。
+- 更新 `.github/workflows/ci.yml`，将源代码 Fuzz 与任意 Token 流 Fuzz 拆为两个独立步骤，均运行 5 秒。
+- 提交：`7add93816d00db5555d74916fdd473be71e9d85b`。
+- 本次 workflow 变更尚未取得有效 Runner 步骤与日志；不能将 CI 配置存在视为 Fuzz 已运行。
