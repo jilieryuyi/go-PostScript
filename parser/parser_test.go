@@ -2994,3 +2994,37 @@ func TestCloneTokenValuePreservesAndDetachesSliceCapacity(t *testing.T) {
 		t.Fatalf("resliced clone aliases original backing array: %#v", extended)
 	}
 }
+
+func TestCloneTokenValuePreservesByteAndBinaryObjectCapacity(t *testing.T) {
+	byteBacking := []byte{7, 8, 9}
+	byteView := byteBacking[:1]
+	clonedBytes := cloneTokenValue(byteView).([]byte)
+	if len(clonedBytes) != 1 || cap(clonedBytes) != 3 {
+		t.Fatalf("cloned byte len/cap = %d/%d, want 1/3", len(clonedBytes), cap(clonedBytes))
+	}
+	byteBacking[1], byteBacking[2] = 80, 90
+	extendedBytes := clonedBytes[:cap(clonedBytes)]
+	if extendedBytes[0] != 7 || extendedBytes[1] != 8 || extendedBytes[2] != 9 {
+		t.Fatalf("resliced byte clone = %v, want [7 8 9]", extendedBytes)
+	}
+
+	objectBacking := []lexer.BinaryObject{
+		{Type: 1, Value: int64(11)},
+		{Type: 1, Value: int64(22)},
+	}
+	sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objectBacking[:1]}
+	clonedSequence := cloneTokenValue(sequence).(*lexer.BinaryObjectSequence)
+	if len(clonedSequence.Objects) != 1 || cap(clonedSequence.Objects) != 2 {
+		t.Fatalf("cloned object len/cap = %d/%d, want 1/2", len(clonedSequence.Objects), cap(clonedSequence.Objects))
+	}
+	objectBacking[1].Value = int64(99)
+	if got := clonedSequence.Objects[:cap(clonedSequence.Objects)][1].Value; got != int64(22) {
+		t.Fatalf("resliced binary object clone value = %#v, want 22", got)
+	}
+
+	nilSequence := &lexer.BinaryObjectSequence{}
+	clonedNilSequence := cloneTokenValue(nilSequence).(*lexer.BinaryObjectSequence)
+	if clonedNilSequence.Objects != nil {
+		t.Fatalf("cloned nil Objects = %#v, want nil", clonedNilSequence.Objects)
+	}
+}
