@@ -354,3 +354,13 @@
 - Latest inspected push-triggered Go CI run `50027369494` and Runner Diagnostic run `50027369487` both completed with failure. Their jobs API responses expose `steps=null` for Go CI and empty steps for both diagnostic jobs; no test or coverage command is evidenced. This is a pre-step execution/runner failure, not a Go test assertion result.
 - No coverprofile was produced or available. Lexer/Parser statement coverage therefore remains **unmeasured**; 100% is not claimed or accepted. No speculative parser/lexer source edits or ungrounded tests were added in the absence of a coverage report.
 - Next evidence-driven step: once a GitHub-hosted runner starts, require a successful `go test ./...`, then use the two package coverprofiles and per-function report to add missing cases inside the existing module test files until both totals reach 100.0%.
+
+
+## 2026-12-17 — Continued main-branch CI and coverage investigation
+
+- Confirmed repository default branch remains `main`; all inspection and documentation work in this round targets `main`.
+- The latest documentation commit `9a684fbea18efdc128402a78947742ed46e055ac` triggered Go CI Run `50080618868` (run #1243), which completed with failure. Its test job `154400048061` exposes no steps; the steps endpoint returns an empty array. Job-log retrieval returns Azure `BlobNotFound`, and the run has no coverage artifacts. This provides no evidence that checkout, Go setup, tests, or coverage commands ran.
+- Runner Diagnostic Run `50080618860` (run #531) is still partially queued: Ubuntu 22.04, Ubuntu 24.04, and Windows smoke jobs completed with failure, while macOS remains queued at the time of inspection. The three completed jobs do not expose steps. Thus runner startup remains unresolved across multiple hosted-runner labels; no source-level test failure has been established.
+- A retry request for Go CI was rejected because the workflow was already running (HTTP 403); no duplicate retry was started. The existing run was rechecked instead.
+- No coverage artifacts or profiles are available. Lexer and Parser statement coverage remain **unmeasured**, and the 100% target remains open. No parser/lexer code or tests were changed without executable test/coverage evidence. Existing test consolidation remains intact: `lexer/lexer_test.go` and `parser/parser_test.go`.
+- Next action remains operational: resolve GitHub Actions runner allocation/startup with repository/account administration, then run the complete suite and use actual per-function coverage output to drive focused additions to the two existing module test files.
