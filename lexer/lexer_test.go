@@ -1026,3 +1026,23 @@ func TestLexBinaryObjectSequenceExtendedHeaderLargeByteLength(t *testing.T) {
 		t.Fatalf("extended sequence: size=%d top=%d records=%d", seq.TotalSize, seq.TopLevelCount, len(seq.Objects))
 	}
 }
+
+func TestLexBinaryObjectSequencePreservesTopLevelTag(t *testing.T) {
+	payload := bosObject(1, 0, 42, false)
+	payload[1] = 250 // Reserved error-reporting tag is valid as a sequence tag.
+	tokens, err := New(bosNormal(128, 1, payload, false)).All()
+	if err != nil { t.Fatal(err) }
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if seq.Tag != 250 { t.Fatalf("sequence tag = %d, want 250", seq.Tag) }
+	if seq.Objects[0].Value != int64(42) { t.Fatalf("top-level object changed: %#v", seq.Objects[0]) }
+}
+
+func TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte(t *testing.T) {
+	top := bosObject(9, 1, 8, false)
+	subsidiary := bosObject(1, 0, 42, false)
+	subsidiary[1] = 7
+	payload := append(top, subsidiary...)
+	if _, err := New(bosNormal(128, 1, payload, false)).All(); err == nil {
+		t.Fatal("expected nonzero subsidiary tag byte to be rejected")
+	}
+}
