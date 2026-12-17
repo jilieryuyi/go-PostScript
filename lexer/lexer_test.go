@@ -1661,6 +1661,22 @@ func TestLexBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 	}
 }
 
+func TestLexCommentConsumesAllDelimitersUntilFormFeed(t *testing.T) {
+	source := []byte("left%()[]{}<>/%% nested-looking text\f right")
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("scan comment containing delimiters: %v", err)
+	}
+	if len(tokens) != 3 || tokens[0].Kind != Name || tokens[0].Value != "left" ||
+		tokens[1].Kind != Name || tokens[1].Value != "right" || tokens[2].Kind != EOF {
+		t.Fatalf("comment delimiters were not ignored through form feed: %#v", tokens)
+	}
+	wantOffset := bytes.IndexByte(source, '\f') + 2
+	if tokens[1].Start.Offset != wantOffset {
+		t.Fatalf("token after comment offset = %d, want %d", tokens[1].Start.Offset, wantOffset)
+	}
+}
+
 func TestLexCommentTerminatesAtFormFeed(t *testing.T) {
 	tokens, err := New([]byte("before% comment\fafter")).All()
 	if err != nil {
