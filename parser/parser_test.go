@@ -2465,7 +2465,7 @@ func TestParseAtomKindsAndExecutionAttributes(t *testing.T) {
 		{name: "boolean", kind: lexer.Boolean, value: true},
 		{name: "encoded executable name", kind: lexer.EncodedName, value: lexer.EncodedSystemName{Index: 1, Literal: false}, wantExec: true},
 		{name: "encoded literal name", kind: lexer.EncodedName, value: lexer.EncodedSystemName{Index: 2, Literal: true}},
-				{name: "null", kind: lexer.Null},
+		{name: "null", kind: lexer.Null},
 		{name: "mark", kind: lexer.Mark},
 	}
 	tokens := make([]lexer.Token, 0, len(tests)+1)
