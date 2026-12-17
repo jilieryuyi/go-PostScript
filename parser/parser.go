@@ -258,6 +258,7 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	}
 	obj := seq.Objects[index]
 	kind := lexer.Null
+	var arrayReference lexer.BinaryArrayReference
 	switch obj.Type {
 	case 0, 10:
 		if obj.Value != nil {
@@ -286,9 +287,11 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 			return Node{}, syntaxError("binary string object has invalid payload")
 		}
 	case 9:
-		if _, ok := obj.Value.(lexer.BinaryArrayReference); !ok {
+		ref, ok := obj.Value.(lexer.BinaryArrayReference)
+		if !ok {
 			return Node{}, syntaxError("invalid binary array reference")
 		}
+		arrayReference = ref
 	}
 	switch obj.Type {
 	case 0: kind = lexer.Null
@@ -308,8 +311,8 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	token := lexer.Token{Kind: kind, Text: fmt.Sprint(obj.Value), Value: obj.Value, Start: start, End: end}
 	if kind == lexer.ArrayStart {
 		node := Node{Kind: ArrayNode, Token: token}
-		ref, ok := obj.Value.(lexer.BinaryArrayReference)
-		if !ok { return Node{}, syntaxError("invalid binary array reference") }
+		// Type 9 payloads were validated and captured above.
+		ref := arrayReference
 		if ref.Offset < 0 || ref.Length < 0 {
 			return Node{}, syntaxError("binary array reference has negative offset or length")
 		}
