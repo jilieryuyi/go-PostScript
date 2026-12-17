@@ -25,8 +25,7 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 			return nil, fmt.Errorf("truncated binary token %d: need %d payload bytes", typ, n)
 		}
 		p := l.src[l.off : l.off+n]
-		l.off += n
-		l.col += n // binary payload bytes are opaque; do not interpret embedded CR/LF
+		l.advanceOpaque(n)
 		return p, nil
 	}
 	be16 := func(p []byte) uint16 { return binary.BigEndian.Uint16(p) }
@@ -126,5 +125,27 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 		return l.token(HomogeneousNumberArray, start, values), nil
 	default:
 		return fail(fmt.Sprintf("unassigned binary token type %d", typ))
+	}
+}
+
+ 
+// advanceOpaque consumes exactly n bytes while preserving physical line
+// accounting. Unlike advanceN, it never crosses the payload boundary.
+func (l *Lexer) advanceOpaque(n int) {
+	end := l.off + n
+	for l.off < end {
+		b := l.src[l.off]
+		l.off++
+		switch b {
+		case '\r':
+			if l.off < end && l.src[l.off] == '\n' { l.off++ }
+			l.line++
+			l.col = 1
+		case '\n':
+			l.line++
+			l.col = 1
+		default:
+			l.col++
+		}
 	}
 }
