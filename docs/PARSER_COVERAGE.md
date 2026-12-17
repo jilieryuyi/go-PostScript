@@ -180,3 +180,10 @@
 - 已通过 GitHub Actions 重试失败的 Go CI jobs；重试后 Run `50052236974` 状态为 `queued`，等待重新分配 runner。
 - 本轮复核 Parser 既有测试集中已覆盖大量入口防御、Token 分派、复合结构、BOS 引用图、深度边界和快照克隆场景。没有 coverprofile 时不凭静态猜测堆叠重复用例；下一步以重试是否真正进入 steps 为先决条件，争取取得 `go test ./...` 与独立 Lexer/Parser coverprofile。
 - 当前语句覆盖率仍为**未测量**，不能宣称 100%。
+
+## 2026-12-17 — Go CI 重试 #1056 与 Parser 结构分支复核
+
+- 对 Run 50052236974 的失败任务重试后，GitHub 为同一提交创建 Go CI Run 50052469061（#1056）；该 Run 再次 failure。Job 154302146129 仍返回 steps: null、logs_url: null。
+- 同提交触发的 Runner Diagnostic Run 50052469252（#344）中，Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个平台 jobs 均 failure，且都没有 steps / logs。没有证据表明 Go 命令已经启动。
+- 复核了 parseComposite、parseDictionary 的所有显式控制分支，并逐项对照既有用例：nil/空流、opening token 不匹配、closing token 参数不匹配、非法 NodeKind、深度上限、正确闭合、EOF/缺失闭合、错误闭合符、子节点解析错误以及 defer 深度恢复均已有对应测试。未添加重复测试。
+- 当前仍无可用 coverprofile；Parser / Lexer 语句覆盖率为**未测量**。接下来以 CI runner 恢复为阻塞解除条件，获得真实 go test ./... 和 go tool cover -func 数据后，再按函数级未覆盖语句补测。
