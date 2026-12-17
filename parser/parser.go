@@ -80,8 +80,7 @@ func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 // cloneTokenValue detaches mutable lexer payloads from caller-owned token data.
 // Parser instances promise a stable token snapshot after construction.
 type sliceCloneKey struct {
-	pointer uintptr
-	length  int
+	pointer  uintptr
 	capacity int
 }
 
