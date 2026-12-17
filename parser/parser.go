@@ -100,6 +100,20 @@ func (p *Parser) parseObject() (Node, error) {
 		return p.parseComposite(ProcedureNode, lexer.ProcedureEnd)
 	case lexer.DictionaryStart:
 		return p.parseDictionary()
+	case lexer.BinaryObjectSequence:
+		p.pos++
+		seq, ok := tok.Value.(*lexer.BinaryObjectSequence)
+		if !ok || seq == nil || seq.TopLevelCount < 0 || seq.TopLevelCount > len(seq.Objects) {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid binary object sequence payload"}
+		}
+		node := Node{Kind: ArrayNode, Token: tok}
+		path := make(map[int]bool)
+		for i := 0; i < seq.TopLevelCount; i++ {
+			child, err := binaryObjectNode(seq, i, path, 0)
+			if err != nil { return Node{}, err }
+			node.Children = append(node.Children, child)
+		}
+		return node, nil
 	case lexer.HomogeneousNumberArray:
 		p.pos++
 		values, ok := tok.Value.([]any)
@@ -117,7 +131,7 @@ func (p *Parser) parseObject() (Node, error) {
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "unexpected EOF"}
 	case lexer.Illegal:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "illegal token"}
-	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean, lexer.EncodedName:
+	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean, lexer.EncodedName, lexer.Null, lexer.Mark:
 		p.pos++
 		return Node{Kind: AtomNode, Token: tok}, nil
 	default:
@@ -191,4 +205,50 @@ func (p *Parser) current() (lexer.Token, bool) {
 		return lexer.Token{}, false
 	}
 	return p.tokens[p.pos], true
+}
+
+
+// binaryObjectNode materializes one object record while retaining the flat
+// sequence in the root token. A recursive array reference is kept as a
+// reference-bearing leaf to avoid infinite AST expansion.
+func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int) (Node, error) {
+	if index < 0 || index >= len(seq.Objects) {
+		return Node{}, &SyntaxError{Message: "binary object reference is outside sequence"}
+	}
+	if depth > 256 {
+		return Node{}, &SyntaxError{Message: "binary object nesting depth exceeded"}
+	}
+	obj := seq.Objects[index]
+	kind := lexer.Null
+	switch obj.Type {
+	case 0: kind = lexer.Null
+	case 1: kind = lexer.Integer
+	case 2: kind = lexer.Real
+	case 3:
+		if _, ok := obj.Value.(lexer.EncodedSystemName); ok { kind = lexer.EncodedName
+		} else if obj.Executable { kind = lexer.Name
+		} else { kind = lexer.LiteralName }
+	case 4: kind = lexer.Boolean
+	case 5: kind = lexer.String
+	case 6: kind = lexer.ImmediatelyEvaluatedName
+	case 9: kind = lexer.ArrayStart
+	case 10: kind = lexer.Mark
+	default: return Node{}, &SyntaxError{Message: fmt.Sprintf("unsupported binary object type %d", obj.Type)}
+	}
+	token := lexer.Token{Kind: kind, Text: fmt.Sprint(obj.Value), Value: obj.Value}
+	if kind == lexer.ArrayStart {
+		node := Node{Kind: ArrayNode, Token: token}
+		ref, ok := obj.Value.(lexer.BinaryArrayReference)
+		if !ok { return Node{}, &SyntaxError{Message: "invalid binary array reference"} }
+		if path[index] { return node, nil }
+		path[index] = true
+		defer delete(path, index)
+		for i := 0; i < ref.Length; i++ {
+			child, err := binaryObjectNode(seq, ref.Offset+i, path, depth+1)
+			if err != nil { return Node{}, err }
+			node.Children = append(node.Children, child)
+		}
+		return node, nil
+	}
+	return Node{Kind: AtomNode, Token: token}, nil
 }
