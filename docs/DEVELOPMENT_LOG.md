@@ -624,3 +624,15 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 本次提交触发 Go CI Run `50186374582`、Runner Diagnostic Run `50186374639`、Parser and Lexer Coverage Run `50186374625`。三者均 completed/failure；Jobs API 对应 job `154772056269`、`154772056176`、`154772056515` 均返回 `steps=null`，没有 runner 或 shell 步骤证据。尤其使用 `ubuntu-latest` 的独立覆盖率 job 也未启动，因此当前证据不支持“仅 ubuntu-24.04 标签不兼容”这一解释。
 - 本轮没有 checkout 源码、运行 Go 测试或生成 coverage artifact；Lexer/Parser 语句覆盖率仍为**未测量**，100% 未验收。没有依据修改解析器或增加猜测性测试。
 - 由于多个 workflow 均在首个步骤之前失败，继续重复提交或重跑不会产生新的诊断信息。下一步应由仓库/组织管理员检查 Actions 托管 Runner 可用性、账户/组织 Billing 与 Actions policy；恢复后优先执行全量测试和两个包的独立 coverprofile。
+
+
+
+## 2026-12-18 — main HEAD 658e74a：最新 Runner 与本地网络复核
+
+- 审计基线：`main` HEAD `658e74a0b2edd8d694c880b1d25f8c29aa85b9da`。
+- Go CI Run `50186427641` 的 test Job `154773348866` 已 completed/failure，Jobs API 的 `steps` 为 null，Steps API 为空数组；Runner Diagnostic Run `50186427458` 的单 Ubuntu job `154774908637` 同样 completed/failure 且没有任何步骤。Go CI job 日志端点返回 `BlobNotFound`。因此本次未执行 checkout、Go setup、测试、覆盖率或诊断 shell 命令。
+- 本地再次执行 `git clone --depth 1 --branch main`，失败原因仍为 DNS 无法解析 `github.com`；没有源码工作树可供本地 Go 测试。
+- 测试布局保持集中：`lexer/lexer_test.go` 有 173 个 Test/Fuzz 声明，`parser/parser_test.go` 有 156 个；同模块测试没有拆分到额外文件。声明数量不代表覆盖率。
+- Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收；没有实际 coverprofile 或未覆盖语句列表。本轮不猜测性修改解析器、不堆叠无依据用例。
+- CI 工作流已有全量测试、逐包独立 coverprofile、100.0% 门禁、Race、Fuzz、Vet。由于最新 job 在步骤启动前失败，不能声称上述命令已运行。
+- 不再重复重跑无 steps 的失败任务。后续需管理员检查 hosted-runner 可用性、Billing/使用额度、并发限制和 Actions policy，或先恢复本地 GitHub DNS/网络；通道恢复后按全量测试、独立覆盖率、按真实未覆盖语句补测、Race/Fuzz/Vet 的顺序推进。
