@@ -348,3 +348,10 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - No workflow-dispatch action is available through the connected GitHub tools in this session. Coverage artifacts remain unavailable; statement coverage is unmeasured, not zero.
 - No production or test source was changed in this audit. Test organization remains one consolidated test file per package; the corrected declaration inventory remains Lexer 171 / Parser 115.
 - Next action: restore an executing GitHub Actions runner or run the repository in an independently available Go environment, then collect and inspect the two coverage profiles before adding more tests.
+
+## 2026-12-17 — Retry result for latest runner failures
+
+- Retried the failed jobs for Go CI Run `50042134660` and Runner Diagnostic Run `50042134417` (commit `734aac5cacc85eed5d797a1598ac133f839abc8c`). GitHub accepted both retry requests.
+- The Go CI retry created Job `154267011741`, which again completed as failure with an empty step list and no coverage artifacts. Both Ubuntu and Windows diagnostic retry jobs also completed as failure before exposing any steps.
+- This confirms the retry did not reach checkout or the repository's test commands. It does not establish a source-code test failure or success. No coverage percentage can be reported.
+- No source/test change is justified by this runner-only failure. Keep the 171/115 centralized test inventory and prioritize obtaining an actual Go execution before further speculative test additions.
