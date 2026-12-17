@@ -29,7 +29,7 @@
 | Source positions | byte offset、line、column | implemented |
 | Binary token encoding | 已实现 132–146 的整数/定点/实数/布尔/字符串及 system-name index、可选 resolver 扫描期替换和 149 homogeneous number array；内置 Appendix F table 尚未提供，147/148 Display PostScript extension 不支持 | partial |
 | Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real、top-level tag 保留、native real host-format 解码，以及包含零长度数组/字符串在内的 offset/边界校验；可注入 resolver 完成扫描期替换；内置 Appendix F table 仍待补齐 | implemented |
-| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；仍需完成 Appendix F 内置名称表与完整混合流验证 | partial |
+| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；集中测试覆盖 ASCII number/name、注释和括号字符串上下文中的高位字节；仍需完成 Appendix F 内置名称表与完整混合流样本验证 | partial |
 
 ## 语法范围
 
@@ -83,7 +83,7 @@
 - [ ] 使用真实 PS/EPS 样本补充语法回归集，并记录样本来源和许可。
 - [ ] 完成 LanguageLevel 2/3 Binary Token Encoding：132–146 与 149 已有首轮实现和集中测试；145/146 支持可选 resolver 扫描期替换，默认仍保留 index/literal 属性；内置 Appendix F system-name table 尚未集成；147/148 按标准版不支持。
 - [x] 实现 Binary Object Sequence（token type 128–131）首轮解析：normal/extended header、四种数值表示选择、对象记录、嵌套数组引用、字符串/名称 offset 与 malformed sequence 校验；测试已写但尚未实际运行。
-- [ ] 完成 ASCII 与 binary 混合扫描验证：已覆盖 binary token 对前一 ASCII name 的终止及 binary string payload 中的高位字节；仍需补齐 number/comment/string 上下文和完整编码交错样本。
+- [ ] 完成 ASCII 与 binary 混合扫描验证：已覆盖 binary token 对前一 ASCII name/number 的终止、注释内高位字节忽略、括号字符串内高位字节保留，以及 binary token 负载隔离；仍需补充真实编码交错样本和更广泛的 LanguageLevel 2/3 文件回归。
 
 ### Parser 语法项检查清单
 
