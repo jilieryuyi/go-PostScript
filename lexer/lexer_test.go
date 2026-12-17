@@ -1660,3 +1660,28 @@ func TestLexBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 		t.Fatalf("overlapping array references = %#v", seq.Objects[:2])
 	}
 }
+
+func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
+	// PLRM binary token introducers occupy 0x80..0x9f. Bytes above that
+	// range remain ordinary name bytes and must not be split as tokens.
+	source := []byte{0xa0, 0xff, 'x', 132, 0x80, 0xfe}
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("scan high-byte names around a binary token: %v", err)
+	}
+	if len(tokens) != 4 {
+		t.Fatalf("token count = %d, want 4: %#v", len(tokens), tokens)
+	}
+	if tokens[0].Kind != Name || tokens[0].Value != string([]byte{0xa0, 0xff, 'x'}) {
+		t.Fatalf("first high-byte name = (%s, %q), want original bytes", tokens[0].Kind, tokens[0].Value)
+	}
+	if tokens[1].Kind != Integer || tokens[1].Value != int64(-2147483648) {
+		t.Fatalf("binary integer = (%s, %#v), want minimum int32", tokens[1].Kind, tokens[1].Value)
+	}
+	if tokens[2].Kind != Name || tokens[2].Value != string([]byte{0xfe}) {
+		t.Fatalf("second high-byte name = (%s, %q), want 0xfe", tokens[2].Kind, tokens[2].Value)
+	}
+	if tokens[3].Kind != EOF {
+		t.Fatalf("last token = %s, want EOF", tokens[3].Kind)
+	}
+}
