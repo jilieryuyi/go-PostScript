@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"encoding/binary"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
