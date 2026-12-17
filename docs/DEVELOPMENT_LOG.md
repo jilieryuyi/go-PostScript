@@ -312,3 +312,13 @@
 - Lexer 测试覆盖 32-bit/16-bit 与高字节优先/低字节优先四种零 scale 编码；Parser 测试验证四种编码均保留为 Integer AST atom。
 - PLRM 依据：§3.14.1，Adobe 官方 PDF page 160（固定点数说明）。
 - 尚未取得真实 Go test 执行结果。
+
+
+## 2026-12-17 — Binary Token 137 / Homogeneous Number Array 边界测试
+
+- 参照 Adobe PLRM 第三版 §3.14.1 与 §3.14.1 的 Table 3.26，补齐 Token 137 的 32/16-bit fixed-point scale 极值与两种字节序；零 scale 使用负数最小值确认有符号解释。
+- Homogeneous Number Array 新增 representation 边界：0/31、32/47、48/49、128/159、160/175、176/177。0、32、128、160 应输出 Integer，其余有效编码输出 Real。
+- 增加非法 representation（50、127、178、255）、空数组和后续 token 连续扫描用例。
+- Parser 新增 homogeneous array 元素类型保真用例，覆盖四种 scale=0 编码与四种非零 scale 编码。
+- 静态检查 Lexer 74 个、Parser 37 个 Test/Fuzz 函数名无重复。曾发现 Parser 测试新增了不必要的 reflect 引用，已改为标量直接比较；仍未执行 Go 编译。
+- 最新 Actions job 仍无 steps/logs，不能据此认定测试通过。
