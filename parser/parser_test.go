@@ -1513,3 +1513,22 @@ func TestParseBinaryObjectSequenceAcceptsArrayAtExactDepthLimit(t *testing.T) {
 		t.Fatalf("exact-depth array materialized incorrectly: %#v", array)
 	}
 }
+
+
+// TestParseEmptyHomogeneousArrayAtDepthLimit covers the empty representation
+// and confirms a top-level homogeneous array is accepted at depth one.
+func TestParseEmptyHomogeneousArrayAtDepthLimit(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.HomogeneousNumberArray, Value: []any{}},
+		{Kind: lexer.EOF},
+	}
+	program, err := NewWithMaxDepth(tokens, 1).Parse()
+	if err != nil {
+		t.Fatalf("empty homogeneous array at depth one should parse: %v", err)
+	}
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
+		program.Nodes[0].Token.Kind != lexer.HomogeneousNumberArray ||
+		len(program.Nodes[0].Children) != 0 {
+		t.Fatalf("empty homogeneous array AST = %#v", program.Nodes)
+	}
+}
