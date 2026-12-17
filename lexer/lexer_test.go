@@ -424,3 +424,88 @@ func TestParseNumberLargeDecimalIntegerBecomesReal(t *testing.T) {
 		t.Fatalf("large decimal integer type = %T, want float64", value)
 	}
 }
+
+
+func TestLexASCII85PartialTuples(t *testing.T) {
+	tests := []struct {
+		source string
+		want   string
+	}{
+		{"<~!!~>", "\x00"},
+		{"<~!!!~>", "\x00\x00"},
+		{"<~!!!!~>", "\x00\x00\x00"},
+		{"<~!!!!!~>", "\x00\x00\x00\x00"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.source, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := tokens[0].Value; got != tt.want {
+				t.Fatalf("decoded %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestLexASCII85RejectsInvalidTupleBoundaries(t *testing.T) {
+	for _, source := range []string{
+		"<~!~>",       // one-character final tuple
+		"<~z!!!!~>",   // z after a completed tuple is valid; covered separately below
+		"<~!!!!!z~>",  // z after a complete tuple is valid
+	} {
+		if source == "<~z!!!!~>" || source == "<~!!!!!z~>" {
+			continue
+		}
+		if _, err := New([]byte(source)).All(); err == nil {
+			t.Errorf("expected malformed ASCII85 error for %q", source)
+		}
+	}
+	for _, source := range []string{"<~z!!!!~>", "<~!!!!!z~>"} {
+		tokens, err := New([]byte(source)).All()
+		if err != nil {
+			t.Errorf("valid tuple boundary %q: %v", source, err)
+		}
+		if err == nil && tokens[0].Kind != String {
+			t.Errorf("%q token kind = %s, want String", source, tokens[0].Kind)
+		}
+	}
+}
+
+func TestLexCommentSeparatesAdjacentTokens(t *testing.T) {
+	tokens, err := New([]byte("first%comment\nsecond")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tokens) != 3 || tokens[0].Kind != Name || tokens[0].Value != "first" ||
+		tokens[1].Kind != Name || tokens[1].Value != "second" {
+		t.Fatalf("comment did not separate tokens: %#v", tokens)
+	}
+}
+
+func TestLexDelimiterBoundariesInsideNames(t *testing.T) {
+	tokens, err := New([]byte("left(right)tail [x]")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Kind{Name, String, Name, ArrayStart, Name, ArrayEnd, EOF}
+	if len(tokens) != len(want) {
+		t.Fatalf("got %d tokens, want %d: %#v", len(tokens), len(want), tokens)
+	}
+	for i, kind := range want {
+		if tokens[i].Kind != kind {
+			t.Errorf("token %d kind = %s, want %s", i, tokens[i].Kind, kind)
+		}
+	}
+}
+
+func TestLexCRLFPositionAndOffsets(t *testing.T) {
+	tokens, err := New([]byte("one\r\ntwo")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tokens[1].Start.Offset != 5 || tokens[1].Start.Line != 2 || tokens[1].Start.Column != 1 {
+		t.Fatalf("second token position = %+v, want offset 5 line 2 column 1", tokens[1].Start)
+	}
+}
