@@ -1120,3 +1120,10 @@
 
 ## 2026-12-17 — Form Feed 与 PostScript 注释边界
 - 修复注释终止规则：Form Feed（FF，`\\f`）仍是 PostScript 空白，但不终止 `%` 注释；注释仅在 CR、LF 或 CRLF 结束。新增 `TestLexFormFeedDoesNotTerminateComment`，同时验证 FF 在注释外仍可分隔 token。实现提交 `e0065e9f7dad6d518701534248561647c9f476a6`，回归测试提交 `713c4295e6021235dc1fbc2f63a6708765ad955b`。
+
+
+## 2026-12-17 — Parser 内部入口与位置辅助函数回归
+
+- 新增 `TestParserInternalBoundaryHelpers`，集中验证 nil Parser 直接调用内部 `parse`、`parseObject` 的错误契约；验证 `current()` 在空流与有效 token 的行为；验证 `endPosition()` 对空流、当前 token 和流结束位置的处理。
+- 测试沿用 `parser/parser_test.go`，没有拆分测试文件。功能测试提交：`251082ef3194c2e8928dbba5c667b037e4192ff4`；排版整理提交：`8b644123e4bb738c5266a76a131be147da265649`。
+- Run 704 重跑后仍在 Runner/steps 创建前失败（runner ID=0、steps 为空、无可下载日志）；因此本轮没有 go test 或覆盖率执行证据。下一步优先恢复 CI Runner 可观测性，再按实际 cover profile 补齐遗漏语句。
