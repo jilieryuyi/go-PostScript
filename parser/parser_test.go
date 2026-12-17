@@ -1024,3 +1024,31 @@ func TestParseRejectsInvalidHomogeneousNumberArrayElements(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseBinaryObjectSequenceRejectsMismatchedObjectPayloadTypes(t *testing.T) {
+	tests := []struct {
+		name string
+		obj  lexer.BinaryObject
+	}{
+		{name: "null payload", obj: lexer.BinaryObject{Type: 0, Value: "not null"}},
+		{name: "integer payload", obj: lexer.BinaryObject{Type: 1, Value: "42"}},
+		{name: "real payload", obj: lexer.BinaryObject{Type: 2, Value: int64(42)}},
+		{name: "name payload", obj: lexer.BinaryObject{Type: 3, Value: int64(42)}},
+		{name: "boolean payload", obj: lexer.BinaryObject{Type: 4, Value: "true"}},
+		{name: "string payload", obj: lexer.BinaryObject{Type: 5, Value: []byte("text")}},
+		{name: "immediately evaluated name payload", obj: lexer.BinaryObject{Type: 6, Value: false}},
+		{name: "array payload", obj: lexer.BinaryObject{Type: 9, Value: "[]"}},
+		{name: "mark payload", obj: lexer.BinaryObject{Type: 10, Value: true}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.obj}}
+			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+			_, err := New(tokens).Parse()
+			if syntaxErr, ok := err.(*SyntaxError); !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+		})
+	}
+}
