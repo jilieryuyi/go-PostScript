@@ -144,3 +144,10 @@
 - 增加精确错误位置回归测试。
 - 修正数字形式测试的边界分类：形如 16# 的内容同时涉及不完整 name escape，不能简单归类为“普通 Name”；增加 malformed radix-like name escape 的错误断言，避免错误地把词法非法输入当作合法名称。
 - 本轮仍未取得可执行的 CI 结果，需在 Actions runner 恢复后完成测试验证。
+
+
+### 本轮后续补充
+- 增加 Lexer 十六进制字符串非法字节位置测试，并修正扫描器报告位置为非法字节自身。
+- 调整“类似 radix 数字”的负例：含不完整 # 转义的 token 不能误判为普通 Name；专门增加不完整/非法 radix-like name escape 测试。
+- CI 增加 Lexer 与 Parser 各 5 秒的 Fuzz smoke test，除常规单测、race detector、vet、覆盖率外持续检查随机输入健壮性。
+- 对最新 Actions job 执行一次重跑；仍然在 Runner 分配前失败，步骤与日志均为空。此状态是 Actions 执行基础设施故障，不代表代码测试通过或失败。
