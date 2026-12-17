@@ -280,3 +280,12 @@
 - 对照 PLRM §3.14.4 发现 homogeneous number array representation 177 是 native real 的低字节序编号变体，但 native real 本身不受 integer byte order 控制；之前代码错误地按 IEEE little-endian 解码。现对 representation 49/177 都使用 `binary.NativeEndian`，并把 177 测试夹具改为宿主 native bytes，增加两种表示的交叉测试。
 - Appendix F 的标准索引表仍未内置；resolver 接口保持可选注入方式。实际测试仍未运行，需待 Actions runner 恢复后验证。
 - 规范依据：Adobe PLRM 第三版 §3.14.2、§3.14.4、§3.14.5。
+
+
+## 2026-12-17 — BOS 零长度 composite offset 校验
+
+- 对照 PLRM 第三版 §3.14.2 的 string/array length 与 offset 语义，发现 length=0 时旧实现直接跳过 offset 检查，导致空 array 的非对齐/越界 offset 和空 string 的越界 offset 被接受。
+- 修复空 array：无论长度是否为 0，均校验 offset 8-byte 对齐；统一在 object-record region 确定后校验其起点/范围不越界，并保留真实 `BinaryArrayReference.Offset`。
+- 修复空 string：即使 length=0，也要求 offset 不超过 sequence payload 末端；offset 等于末端仍合法。
+- 新增集中式 Lexer 回归测试覆盖合法/非法空数组和空字符串 offset。
+- 普通对象记录第二字节仍按 §3.14.2 校验为 0；§3.14.5 中 `printobject` / `writeobject` 输出的顶层对象可携带 tag，subsidiary records 仍为 0。代码保留该 tag，不能将其误用于子记录。
