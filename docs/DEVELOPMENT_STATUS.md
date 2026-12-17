@@ -442,3 +442,10 @@ go vet ./...
 - 验证名称 token 类型和值、后续二进制整数值及其字节偏移，确保二进制引导字节终止名称扫描，不被吞入名称内容。
 - 测试仍集中在 `lexer/lexer_test.go`。代码测试提交：`4d2db9fe2be6e3ec6ecbf5d8e372f3a05286a952`。
 - CI 目前仍未提供可核验的 job steps 或日志，因此本轮不报告测试通过或覆盖率数值。
+
+## 2026-12-17 — 转义名称与 Binary Token 边界
+
+- 新增 `TestLexEscapedNamesTerminateAtBinaryToken`，覆盖普通名称、Literal Name、Immediately Evaluated Name 中的 `#xx` 转义紧接 Binary Token 132 的情形，校验解码值、token 类型及二进制 token 起始偏移。
+- 新增 `TestLexMalformedNameEscapeBeforeBinaryToken`，验证不完整 `#` 转义在 Binary Token 引导字节处结束时仍被报告为词法错误，并检查错误位置。
+- 测试集中维护在 `lexer/lexer_test.go`。测试提交：`a9e705dc4c764b67c64f0c86e800bc770346cdaf`。
+- CI 尚未提供可检查的 job steps/logs，本轮没有可核验的自动化测试或覆盖率结果。
