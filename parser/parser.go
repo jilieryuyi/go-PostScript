@@ -109,7 +109,7 @@ func (p *Parser) parseObject() (Node, error) {
 		node := Node{Kind: ArrayNode, Token: tok}
 		path := make(map[int]bool)
 		for i := 0; i < seq.TopLevelCount; i++ {
-			child, err := binaryObjectNode(seq, i, path, 0)
+			child, err := binaryObjectNode(seq, i, path, 0, tok.Start, tok.End)
 			if err != nil { return Node{}, err }
 			node.Children = append(node.Children, child)
 		}
@@ -211,7 +211,7 @@ func (p *Parser) current() (lexer.Token, bool) {
 // binaryObjectNode materializes one object record while retaining the flat
 // sequence in the root token. A recursive array reference is kept as a
 // reference-bearing leaf to avoid infinite AST expansion.
-func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int) (Node, error) {
+func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position) (Node, error) {
 	if index < 0 || index >= len(seq.Objects) {
 		return Node{}, &SyntaxError{Message: "binary object reference is outside sequence"}
 	}
@@ -235,7 +235,7 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	case 10: kind = lexer.Mark
 	default: return Node{}, &SyntaxError{Message: fmt.Sprintf("unsupported binary object type %d", obj.Type)}
 	}
-	token := lexer.Token{Kind: kind, Text: fmt.Sprint(obj.Value), Value: obj.Value}
+	token := lexer.Token{Kind: kind, Text: fmt.Sprint(obj.Value), Value: obj.Value, Start: start, End: end}
 	if kind == lexer.ArrayStart {
 		node := Node{Kind: ArrayNode, Token: token}
 		ref, ok := obj.Value.(lexer.BinaryArrayReference)
@@ -244,7 +244,7 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		path[index] = true
 		defer delete(path, index)
 		for i := 0; i < ref.Length; i++ {
-			child, err := binaryObjectNode(seq, ref.Offset+i, path, depth+1)
+			child, err := binaryObjectNode(seq, ref.Offset+i, path, depth+1, start, end)
 			if err != nil { return Node{}, err }
 			node.Children = append(node.Children, child)
 		}
