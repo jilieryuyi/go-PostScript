@@ -637,3 +637,11 @@
 
 - 增加十进制整数转换、基数整数无符号位模式及溢出路径测试。
 - 明确区分合法的实现范围外十进制整数（转为 real）与超出 real 表示范围的词法错误。
+
+
+## 2026-12-17 — Binary Object Type Code 全范围拒绝测试
+
+- Lexer 增加 BOS object type code 7–127 的穷举负例，排除标准已定义的 array（9）和 mark（10），确保所有未定义类型均被拒绝。
+- Parser 对应的 binaryObjectNode 测试扩展为同一完整类型码范围，验证 AST 构建阶段不会静默接受未支持对象类型。
+- 新用例继续集中在 lexer/lexer_test.go 与 parser/parser_test.go，没有新增测试文件。
+- 当前 GitHub Actions Job 仍在 Runner 初始化前结束（steps 为空）；本次提交后仍需等待可执行 Runner 验证，不能标记测试通过或宣称覆盖率达标。
