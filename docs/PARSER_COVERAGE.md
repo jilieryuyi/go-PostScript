@@ -1,3 +1,10 @@
+## 2026-12-18 — 最新重试与本地执行环境复核
+
+- Go CI Job `154473181660` 重试后生成 Job `154473474442`，再次 failure 且无 steps。Runner Diagnostic Run `50101253806` 的 Ubuntu 24.04、Windows、Ubuntu 22.04 jobs 也无 steps；macOS 当时仍 queued。
+- 本地浅克隆仓库失败，原因是执行环境无法解析 `github.com`（DNS lookup failure）；未运行 Go 测试、race、fuzz、vet 或覆盖率命令。
+- 静态清点集中测试文件：Parser 156 个 Test/Fuzz 声明，Lexer 173 个。声明数量不是覆盖率证据。
+- 无 coverprofile，Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收；未修改解析器或堆叠推测性测试。
+
 ## 2026-12-18 — Go CI #1276 单 Job 重试仍无执行步骤
 
 - Go CI Run `50101031367` 的 test Job 重试后生成 Job `154472738695`，再次 failure 且 `steps=null`；日志端点返回 `BlobNotFound`。
