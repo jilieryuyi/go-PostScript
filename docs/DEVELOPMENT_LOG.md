@@ -463,3 +463,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 静态复核集中测试文件：`parser/parser_test.go` 当前包含 156 个 Test/Fuzz 函数，`lexer/lexer_test.go` 当前包含 173 个 Test/Fuzz 函数。该数字只描述测试入口数量，不等同语句覆盖率，也不能证明全部用例通过。
 - 测试文件仍按模块集中，没有新增测试文件。生产代码未修改；由于没有真实编译/测试/coverprofile 反馈，本轮不以静态函数清单推断缺失分支或盲目扩写测试。
 - Lexer / Parser 语句覆盖率仍为**未测量**，100% 门禁未验收。必须先获得成功分配的 Runner 或可访问完整源码的本地 Go 工作树，执行全量测试与独立覆盖率，再按报告补测。
+
+
+## 2026-12-18 — main HEAD f17eb47：最新 CI / Runner 分配复核
+
+- 审计基线：`main` HEAD `f17eb474ebe428d57afb0502257fb664efdda2af`（`docs: refresh parser lexer coverage status`）。
+- Go CI Run `50104463367`（#1291）已结束为 failure；Job `154490102479` 的 Jobs API 数据为 `runner_id=0`、`runner_name=""`、`steps=[]`。没有 checkout、Go setup、`go test` 或 coverage 命令的执行记录。
+- 同提交 Runner Diagnostic Run `50104463347`（#579）复核时仍 queued；其 Ubuntu 22.04、Ubuntu 24.04、Windows jobs 已 failure 且均为 `runner_id=0`、零 steps，macOS job 仍 queued。诊断任务未能证明任何 Runner 实际启动。
+- 因没有 Go 命令执行记录和 coverage artifacts，Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。不能将本次 CI failure 归因于源码或测试失败，也不能宣称测试通过。
+- 测试组织保持集中：Lexer 为 `lexer/lexer_test.go`，Parser 为 `parser/parser_test.go`；未新增分散测试文件。未取得真实未覆盖语句前，不猜测性改动解析逻辑或堆积测试用例。
+- 下一步：先解决 GitHub Actions job/runner 分配阻塞；一旦有真实执行环境，立即运行 `go test ./...`、Lexer/Parser 独立 coverprofile，再根据 `go tool cover -func` 的逐函数结果在现有模块测试文件中定向补齐，直至两个包均达到 100.0%。
