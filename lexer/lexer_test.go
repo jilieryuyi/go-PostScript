@@ -68,6 +68,25 @@ func TestLexerAllDiscardsPartialTokensOnLexicalError(t *testing.T) {
 	}
 }
 
+func TestLexFormFeedDoesNotTerminateComment(t *testing.T) {
+	tokens, err := New([]byte("% comment\fstill comment\n42")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tokens) != 2 || tokens[0].Kind != Integer || tokens[0].Value != int64(42) || tokens[1].Kind != EOF {
+		t.Fatalf("tokens after form-feed comment = %#v, want integer 42 and EOF", tokens)
+	}
+
+	// Form Feed remains ordinary PostScript whitespace outside comments.
+	tokens, err = New([]byte("1\f2")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tokens) != 3 || tokens[0].Value != int64(1) || tokens[1].Value != int64(2) {
+		t.Fatalf("tokens separated by form feed = %#v, want 1 and 2", tokens)
+	}
+}
+
 func TestLexBasicTokens(t *testing.T) {
 	src := []byte("12 -3 4.5 1e2 /literal executable [ ] { } << >> % comment\n")
 	got, err := New(src).All()
