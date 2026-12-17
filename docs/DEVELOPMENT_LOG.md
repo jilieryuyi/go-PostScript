@@ -261,3 +261,6 @@
 - 删除重复的第二个 fuzz 函数，将 BOS 标量与数组引用种子合并到原有 FuzzParserNeverPanics，保留每模块单一 fuzz 入口。
 - 静态复查 lexer/lexer_test.go 与 parser/parser_test.go 的 Test/Fuzz 函数名，目前未发现重复声明。
 - 该修复尚未获得编译或测试执行验证；Actions Run 168（HEAD commit 090f17b）仍在 runner 启动前失败，job steps 为空。后续仍需在 runner 恢复后执行 gofmt、go test ./...、race、fuzz、vet 与覆盖率。
+
+- 后续补充 extended BOS header 的长度上限回归：8192 个顶层对象、整体长度 65544 bytes（超过 normal header 的 65535-byte 上限），验证 32-bit overall length 与 16-bit object count 的组合边界。测试仍未获得真实执行确认。
+- 最新 Actions Run 171（commit `9dd962a`）仍为 failure，job steps/logs 为空，Runner 未执行 gofmt 或 Go 测试。
