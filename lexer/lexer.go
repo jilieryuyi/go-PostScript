@@ -522,7 +522,14 @@ func (l *Lexer) position() Position { return Position{Offset:l.off, Line:l.line,
 func (l *Lexer) eof() bool { return l.off >= len(l.src) }
 func (l *Lexer) peek() byte { return l.src[l.off] }
 func (l *Lexer) hasPrefix(s string) bool { return bytes.HasPrefix(l.src[l.off:], []byte(s)) }
-func (l *Lexer) advanceN(n int) { for i:=0; i<n && !l.eof(); i++ { l.advance() } }
+// advanceN consumes exactly n source bytes. It preserves CRLF accounting even
+// when the requested byte boundary falls between the CR and LF.
+func (l *Lexer) advanceN(n int) {
+	if l == nil || n <= 0 || l.eof() {
+		return
+	}
+	l.advanceOpaque(n)
+}
 func (l *Lexer) advance() {
 	if l.eof() { return }
 	b := l.src[l.off]
