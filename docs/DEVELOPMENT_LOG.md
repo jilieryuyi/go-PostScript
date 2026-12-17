@@ -540,3 +540,12 @@
 - 在既有 `parser/parser_test.go` 中集中增加 9 类类型错配用例。
 - 实现提交：`951cb671a61a78c39aaac8df1ee88730850bc55d`；测试提交：`c14fe9776b1608dbd5e14fc02e978efe8637c0c2`。
 - 尚未获得该提交对应的 CI Run；不能据此宣称测试通过。
+
+
+## 2026-12-17 — BOS 名称执行属性 Parser 覆盖
+
+- 在现有 `parser/parser_test.go` 增加 `TestParseBinaryObjectSequencePreservesNameExecutionAttributes`。
+- 覆盖 BOS Name 的 literal/executable 属性、未解析 EncodedSystemName 的保留，以及 executable Name 与 ImmediatelyEvaluatedName 的 Token.Kind 映射。
+- 未新增测试文件；本轮只补齐既有解析分支的集中回归用例，没有把测试提交误报为功能实现。
+- 测试尚未获得有效 Runner 执行日志；不宣称编译、测试或覆盖率通过。
+- 测试提交：`99fa44bae250e447b3382bf86894557fe706e7ce`。
