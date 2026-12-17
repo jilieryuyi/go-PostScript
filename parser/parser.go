@@ -67,6 +67,9 @@ func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 // Parse parses all top-level objects and rejects unmatched or incomplete
 // composite delimiters.
 func (p *Parser) Parse() (*Program, error) {
+	if p == nil {
+		return nil, &SyntaxError{Message: "nil parser"}
+	}
 	program := &Program{}
 	for {
 		tok, ok := p.current()
