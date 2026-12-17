@@ -714,7 +714,7 @@ func TestLexBinaryObjectSequenceNormalHeaderAndNestedArray(t *testing.T) {
 	for _, tt := range []struct { tokenType byte; little bool }{{128, false}, {129, true}, {130, false}, {131, true}} {
 		t.Run(string(rune('0'+tt.tokenType-128)), func(t *testing.T) {
 			payload := append(bosObject(1, 0, 42, tt.little), bosObject(9, 1, 16, tt.little)...)
-			payload = append(payload, bosObject(1, 0, uint32(int32(-7)), tt.little)...)
+			payload = append(payload, bosObject(1, 0, uint32(0xfffffff9), tt.little)...)
 			source := append(bosNormal(tt.tokenType, 2, payload, tt.little), 'x')
 			tokens, err := New(source).All()
 			if err != nil { t.Fatal(err) }
