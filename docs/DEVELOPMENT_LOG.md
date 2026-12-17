@@ -260,3 +260,10 @@
 - 审计发现 `parseComposite` 与 `parseDictionary` 在解析子节点失败、遇到不匹配结束符或输入未闭合时，会留下已消费的开头和部分子节点 Token。改为事务式游标语义：解析成功提交完整游标；任何错误均恢复到复合对象起始 Token，同时仍通过 defer 恢复嵌套深度。
 - 在现有 `parser/parser_test.go` 增加 `TestCompositeParsersRollbackCursorOnFailure`，覆盖 Array/Dictionary 的非法子节点、不匹配结束符、EOF 未闭合；增加 `TestCompositeParsersCommitCursorOnSuccess` 验证成功路径完整消费。
 - 生产代码提交：`8157a62`；测试提交：`e923b33`；格式整理：`0769a99`。尚未在 Go runner 上执行测试，覆盖率未测量。
+
+
+## 2026-12-17 — CI allocation verification
+
+- 最新 main HEAD：`13fad3f4420d19515ab3c823abaa4884584c1622`。静态 Test/Fuzz 声明统计：Lexer 173、Parser 142，无重名；测试文件仍仅 `lexer/lexer_test.go` 和 `parser/parser_test.go`。
+- 对应 Go CI Run `50070657252` 的 test job 已结束失败，`runner_id=0`、`steps=0`。Runner smoke Run `50070657119` 的 macOS、Windows、Ubuntu jobs 已同样以 `runner_id=0`、`steps=0` 结束，Ubuntu 22 job 仍排队且未分配。以上均不是测试失败报告，而是 Runner 未启动。
+- 本轮没有实际运行 `go test ./...`、race、fuzz、vet；没有 coverage profile，100%语句覆盖率尚未验收。
