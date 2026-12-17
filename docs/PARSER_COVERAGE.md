@@ -567,3 +567,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - main HEAD `87a0415417363bc59672ce47f9ede7f2b3911e5d` 的 Go CI Run `50075893716` 与 Runner Diagnostic Run `50075893792` 均在数秒内失败；test job 和四个平台 smoke jobs 均没有可用 steps。前一轮对应 job 日志下载返回 `BlobNotFound`。
 - 静态复核三份 workflow 配置，均为 active 且包含有效步骤，runner 标签为 GitHub-hosted 标准标签；Go 版本配置与 `go.mod` 的 1.22 一致。未发现有证据支持的 workflow 配置错误，因此不修改 CI 或解析器代码。
 - 本轮没有执行 go test、没有生成 lexer.cover / parser.cover。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。测试继续集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`。
+
+
+## 2026-12-17 — Retry result
+
+- 重试 Go CI Run `50076141970` 的失败 job 后，attempt 2 再次在数秒内失败，job `154384738895` 无 steps。Runner Diagnostic Run `50076142082` 的 attempt 2 中 Ubuntu 22.04、Ubuntu 24.04、Windows smoke jobs 也再次失败且无 steps；macOS job 在最后检查时仍 queued。
+- 因未取得 runner 和测试步骤证据，本轮没有 `go test` 结果、`lexer.cover` 或 `parser.cover`。Lexer/Parser 语句覆盖率仍**未测量**，100% 目标未验收。未更改解析器或测试代码。
