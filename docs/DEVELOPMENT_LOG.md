@@ -176,3 +176,10 @@
 - 验证目标是 Lexer 对“语法形态合法但实现数值范围无法表示”的输入返回 `*LexError`，而不是将其错误降级为 Name 或发生 panic。
 - 测试仍按 Lexer 模块集中维护；本次未新增测试文件。
 - 当前 Actions 的历史 job 在 runner 分配前失败且无执行 steps；本轮新增测试尚未取得可执行验证结果。
+
+## 2026-12-17 — 数值语法辅助分支补测与状态文档校正
+
+- 在 `lexer/lexer_test.go` 增加数值语法辅助函数的正反例：`numericSyntax`、`decimalDigits`、`signedDecimalDigits`、`radixDigits`、`realSyntax`。
+- 覆盖符号、指数实数、基数边界、非法数字字符、空输入和不完整指数。
+- 更正开发状态文档：Parser 不校验字典操作数数量或键类型，只保留 `<< ... >>` 对象序列。
+- 对应 CI Run 60 仍以 failure 结束；job 没有可用 steps 记录，无法确认 Go 测试已启动。测试和覆盖率仍未得到实际执行验证。
