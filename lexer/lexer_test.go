@@ -1140,7 +1140,8 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		{"name-out-of-bounds", bosNormal(128, 1, append(bosObject(3, 3, 8, false), 'a', 'b'), false)},
 		{"name-unaligned-data-region", bosNormal(128, 1, append(bosObject(3, 1, 9, false), 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'), false)},
 		{"negative-name-length", bosNormal(128, 1, bosObject(3, 0x8000, 0, false), false)},
-		{"negative-user-name-index", bosNormal(128, 1, bosObject(3, 0, 0xffffffff, false), false)},
+		{"reserved-zero-name-length", bosNormal(128, 1, bosObject(3, 0, 42, false), false)},
+		{"reserved-zero-immediately-evaluated-name-length", bosNormal(128, 1, bosObject(6, 0, 42, false), false)},
 		{"negative-system-name-index", bosNormal(128, 1, bosObject(3, 0xffff, 0xffffffff, false), false)},
 		{"nonzero-null-unused", bosNormal(128, 1, bosObject(0, 0, 1, false), false)},
 		{"nonzero-mark-unused", bosNormal(128, 1, bosObject(10, 0, 1, false), false)},
@@ -1240,64 +1241,6 @@ func TestLexBinaryPayloadCRLFCrossesTokenBoundary(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if tokens[1].Kind != Name || tokens[1].Start.Line != 2 || tokens[1].Start.Column != 1 {
 		t.Fatalf("following token position = %+v, want line 2 column 1", tokens[1].Start)
-	}
-}
-
-func TestLexBinaryObjectSequenceUserNameReferences(t *testing.T) {
-	for _, encoding := range []struct { tokenType byte; little bool }{
-		{128, false}, {129, true}, {130, false}, {131, true},
-	} {
-		for _, tt := range []struct {
-			name string
-			objectType byte
-			literal bool
-		}{
-			{name: "literal-name", objectType: 3, literal: true},
-			{name: "executable-name", objectType: 3, literal: false},
-			{name: "immediately-evaluated-name", objectType: 6, literal: false},
-		} {
-			t.Run(fmt.Sprintf("%d/%s", encoding.tokenType, tt.name), func(t *testing.T) {
-				recordType := tt.objectType
-				if tt.objectType == 3 && !tt.literal { recordType |= 0x80 }
-				source := bosNormal(encoding.tokenType, 1, bosObject(recordType, 0, 42, encoding.little), encoding.little)
-				tokens, err := New(source).All()
-				if err != nil { t.Fatal(err) }
-				seq := tokens[0].Value.(*BinaryObjectSequence)
-				ref, ok := seq.Objects[0].Value.(EncodedUserName)
-				if !ok || ref.Index != 42 || ref.Literal != tt.literal {
-					t.Fatalf("user-name reference = %#v, want index 42 literal=%v", seq.Objects[0].Value, tt.literal)
-				}
-			})
-		}
-	}
-}
-
-func TestLexBinaryObjectSequenceResolvesUserNameReferences(t *testing.T) {
-	payload := bosObject(3, 0, 42, false)
-	resolver := UserNameResolverFunc(func(index uint32) (string, bool) {
-		return "userName", index == 42
-	})
-	tokens, err := NewWithUserNameResolver(bosNormal(128, 1, payload, false), resolver).All()
-	if err != nil { t.Fatal(err) }
-	seq := tokens[0].Value.(*BinaryObjectSequence)
-	if seq.Objects[0].Value != "userName" {
-		t.Fatalf("resolved user name = %#v, want userName", seq.Objects[0].Value)
-	}
-	missing := UserNameResolverFunc(func(uint32) (string, bool) { return "", false })
-	if _, err := NewWithUserNameResolver(bosNormal(128, 1, payload, false), missing).All(); err == nil {
-		t.Fatal("expected undefined user-name index error")
-	}
-}
-
-func TestLexBinaryObjectSequenceResolvesBothNameTables(t *testing.T) {
-	payload := append(bosObject(6, 0, 42, false), bosObject(3, 0xffff, 7, false)...)
-	system := SystemNameResolverFunc(func(index uint32) (string, bool) { return "systemName", index == 7 })
-	user := UserNameResolverFunc(func(index uint32) (string, bool) { return "userName", index == 42 })
-	tokens, err := NewWithNameResolvers(bosNormal(128, 2, payload, false), system, user).All()
-	if err != nil { t.Fatal(err) }
-	seq := tokens[0].Value.(*BinaryObjectSequence)
-	if seq.Objects[0].Value != "userName" || seq.Objects[1].Value != "systemName" {
-		t.Fatalf("resolved names = %#v, want userName and systemName", seq.Objects)
 	}
 }
 
