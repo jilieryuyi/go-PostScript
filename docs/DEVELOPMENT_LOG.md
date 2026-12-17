@@ -735,3 +735,9 @@
 
 - 高位字节 Parser 测试提交对应 Run 418（49983434806）失败；Job 返回 steps=null、logs_url=null，仍属于 Runner/Job 启动前故障，无法取得源码测试执行证据。
 - 不重复重跑无步骤的失败 Job；后续优先恢复 Actions Runner 或取得可用 Go 本地执行环境，再继续按覆盖率报告补测。
+
+## 2026-12-17 — 完整高位名称字节范围
+
+- 将高位名称边界测试从少量样本扩展到完整 0xa0–0xff 范围，共 96 个字节；验证 Token.Text 与 Token.Value 保持原始字节，并验证二进制整数前后分词正确。
+- 测试继续集中在 lexer/lexer_test.go。提交：322e9750acddf4490fa4c2a018e192a1681d9411。
+- Actions Run 422 Job 没有可见步骤，日志不可用；本次改动仍需在可执行的 Go 环境中验证。
