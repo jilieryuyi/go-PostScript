@@ -3470,10 +3470,10 @@ func TestLexNamesPreserveC1Bytes(t *testing.T) {
 		t.Fatalf("tokens = %#v, want name, literal name, EOF", tokens)
 	}
 	if tokens[0].Kind != Name || tokens[0].Value != string([]byte{0x80, 'a'}) {
-		t.Errorf("executable name = (%s, % x), want (%s, 80 61)", tokens[0].Kind, []byte(tokens[0].Value.(string)), Name)
+		t.Errorf("executable name = (%s, %#v), want (%s, % x)", tokens[0].Kind, tokens[0].Value, Name, []byte{0x80, 'a'})
 	}
 	if tokens[1].Kind != LiteralName || tokens[1].Value != string([]byte{0x9f, 'b'}) {
-		t.Errorf("literal name = (%s, % x), want (%s, 9f 62)", tokens[1].Kind, []byte(tokens[1].Value.(string)), LiteralName)
+		t.Errorf("literal name = (%s, %#v), want (%s, % x)", tokens[1].Kind, tokens[1].Value, LiteralName, []byte{0x9f, 'b'})
 	}
 	if tokens[0].Text != string([]byte{0x80, 'a'}) || tokens[1].Text != string([]byte{'/', 0x9f, 'b'}) {
 		t.Errorf("raw token text not preserved: %#v", tokens[:2])
