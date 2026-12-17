@@ -2773,3 +2773,56 @@ func TestParseBinaryObjectSequenceCycleHonorsMaxDepth(t *testing.T) {
 		t.Fatalf("cycle-closing array at depth 3 should parse at max depth 3: %v", err)
 	}
 }
+
+
+func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
+	t.Run("multi-node cycle is bounded by depth", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+			},
+		}
+		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+		if _, err := NewWithMaxDepth(tokens, 3).Parse(); err == nil {
+			t.Fatal("two-array cycle closing at depth 4 must exceed max depth 3")
+		}
+		program, err := NewWithMaxDepth(tokens, 4).Parse()
+		if err != nil {
+			t.Fatalf("two-array cycle at max depth 4: %v", err)
+		}
+		root := program.Nodes[0]
+		if len(root.Children) != 1 || len(root.Children[0].Children) != 1 ||
+			len(root.Children[0].Children[0].Children) != 1 ||
+			len(root.Children[0].Children[0].Children[0].Children) != 0 {
+			t.Fatalf("cycle was not closed as a finite leaf: %#v", root)
+		}
+	})
+
+	t.Run("shared array is expanded independently for siblings", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 1, Value: int64(42)},
+			},
+		}
+		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("parse shared array references: %v", err)
+		}
+		root := program.Nodes[0]
+		if len(root.Children) != 2 {
+			t.Fatalf("root children = %d, want 2", len(root.Children))
+		}
+		for i, child := range root.Children {
+			if child.Kind != ArrayNode || len(child.Children) != 1 ||
+				child.Children[0].Token.Kind != lexer.Integer || child.Children[0].Token.Value != int64(42) {
+				t.Errorf("sibling %d did not independently expand shared array: %#v", i, child)
+			}
+		}
+	})
+}
