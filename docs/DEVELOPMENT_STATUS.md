@@ -958,3 +958,12 @@ go vet ./...
 - 已补充 `push.branches: [main]`，保留手动触发入口；最小 Smoke Test 仍只运行 shell 标记、`uname -a` 与 UTC 时间，不安装依赖、不 checkout 项目、不运行 Go 测试。
 - 提交：`9362f7164e51d0ad4f5f05409d0f16b03e289115`。
 - 提交后立即查询尚未返回关联 workflow run；需稍后复查。该修改本身不代表 Runner 已恢复，也不构成测试通过证据。
+
+
+## 2026-12-17 — Runner 自动诊断实测（Run 721 / Diagnostic Run 9）
+
+- main 推送触发后，独立 Runner Diagnostic Run 9（`50003055289`）与 Go CI Run 721（`50003055334`）均已结束为 failure。
+- 两个 Job 分别为 `154133774176`、`154133774117`，均返回 `steps=null`、`logs_url=null`；独立 Smoke Test 也未执行任何 shell step。
+- 因最小诊断 workflow 与项目 CI 同时在 Runner step 初始化前失败，当前证据指向 GitHub Actions Runner 分配/启动层，而非 Go 源码测试断言；仍不能判断源码测试是否通过。
+- 下一步：需在 GitHub 仓库 Actions 页面检查 Hosted Runner 使用限制、账单/额度、组织/仓库 Actions policy 与服务状态；本连接没有 workflow dispatch 或仓库设置读取/修改接口，不能代替仓库所有者更改这些设置。
+- Lexer / Parser 100% 语句覆盖率目标不变；在获得可执行测试 profile 前不报告覆盖率数字。
