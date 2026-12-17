@@ -634,7 +634,7 @@ func TestLexBinaryTokenErrors(t *testing.T) {
 	for _, source := range [][]byte{
 		{132, 0, 0}, {134, 0}, {136}, {137}, {137, 48, 0, 0, 0, 1},
 		{141}, {141, 2}, {142, 2, 'x'}, {143, 0, 2, 'x'},
-		{145, 0}, {147}, {150},
+		{145}, {146}, {147}, {150},
 	} {
 		if _, err := New(source).All(); err == nil { t.Errorf("expected error for bytes %v", source) }
 	}
@@ -666,5 +666,15 @@ func TestLexHomogeneousNumberArray(t *testing.T) {
 			values, ok := tokens[0].Value.([]any)
 			if !ok || !reflect.DeepEqual(values, tt.want) { t.Fatalf("values = %#v, want %#v", tokens[0].Value, tt.want) }
 		})
+	}
+}
+
+func TestLexEncodedSystemNameReferences(t *testing.T) {
+	for _, tt := range []struct { token byte; literal bool }{{145, true}, {146, false}} {
+		tokens, err := New([]byte{tt.token, 42}).All()
+		if err != nil { t.Fatal(err) }
+		if tokens[0].Kind != EncodedName { t.Fatalf("kind = %v", tokens[0].Kind) }
+		ref, ok := tokens[0].Value.(EncodedSystemName)
+		if !ok || ref.Index != 42 || ref.Literal != tt.literal { t.Fatalf("encoded name = %#v", tokens[0].Value) }
 	}
 }
