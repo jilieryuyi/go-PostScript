@@ -301,3 +301,5 @@
 - 修正 `lexer/binary.go`：零长度 string 直接生成空字符串，不校验 raw value；零长度 array 生成零值 `BinaryArrayReference`，不检查对齐、不做范围引用，也不把该字段纳入数组引用检查。非零长度引用的严格校验保持不变。
 - 修正集中测试：空 string/array 的 raw value 取 0、非对齐值、超出 token 的值和 `0xffffffff` 都应被忽略；Parser 测试验证空数组节点不保留无意义 offset。
 - 为避免历史记录造成误解，之前关于“空 composite offset 必须校验/保留”的记录视为已被本条更正取代。
+
+- Fuzz corpus 追加空 string/array 的 `0xffffffff` value 字段，确保随机变异前先覆盖规范明确要求忽略的极端值。
