@@ -314,8 +314,11 @@ func (l *Lexer) scanASCII85(start Position) (Token, error) {
 		}
 	}
 	decoded := make([]byte, len(compact)*4/5+8)
-	n, _, err := ascii85.Decode(decoded, compact, true)
+	n, consumed, err := ascii85.Decode(decoded, compact, true)
 	if err != nil { return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()} }
+	if consumed != len(compact) {
+		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: trailing encoded data"}
+	}
 	return l.token(String, start, string(decoded[:n])), nil
 }
 
