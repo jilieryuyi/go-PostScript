@@ -1080,30 +1080,41 @@ func TestParseRejectsInvalidHomogeneousNumberArrayElements(t *testing.T) {
 func TestParseBinaryObjectSequenceRejectsMismatchedObjectPayloadTypes(t *testing.T) {
 	tests := []struct {
 		name string
-		obj  lexer.BinaryObject
+		obj lexer.BinaryObject
+		wantMessage string
 	}{
-		{name: "null payload", obj: lexer.BinaryObject{Type: 0, Value: "not null"}},
-		{name: "integer payload", obj: lexer.BinaryObject{Type: 1, Value: "42"}},
-		{name: "real payload", obj: lexer.BinaryObject{Type: 2, Value: int64(42)}},
-		{name: "name payload", obj: lexer.BinaryObject{Type: 3, Value: int64(42)}},
-		{name: "boolean payload", obj: lexer.BinaryObject{Type: 4, Value: "true"}},
-		{name: "string payload", obj: lexer.BinaryObject{Type: 5, Value: []byte("text")}},
-		{name: "immediately evaluated name payload", obj: lexer.BinaryObject{Type: 6, Value: false}},
-		{name: "array payload", obj: lexer.BinaryObject{Type: 9, Value: "[]"}},
-		{name: "mark payload", obj: lexer.BinaryObject{Type: 10, Value: true}},
+		{name: "null payload", obj: lexer.BinaryObject{Type: 0, Value: "not null"}, wantMessage: "binary object type 0 has invalid payload"},
+		{name: "integer payload", obj: lexer.BinaryObject{Type: 1, Value: "42"}, wantMessage: "binary integer object has invalid payload"},
+		{name: "real payload", obj: lexer.BinaryObject{Type: 2, Value: int64(42)}, wantMessage: "binary real object has invalid payload"},
+		{name: "name payload", obj: lexer.BinaryObject{Type: 3, Value: int64(42)}, wantMessage: "binary name object type 3 has invalid payload"},
+		{name: "boolean payload", obj: lexer.BinaryObject{Type: 4, Value: "true"}, wantMessage: "binary boolean object has invalid payload"},
+		{name: "string payload", obj: lexer.BinaryObject{Type: 5, Value: []byte("text")}, wantMessage: "binary string object has invalid payload"},
+		{name: "immediately evaluated name payload", obj: lexer.BinaryObject{Type: 6, Value: false}, wantMessage: "binary name object type 6 has invalid payload"},
+		{name: "array payload", obj: lexer.BinaryObject{Type: 9, Value: "[]"}, wantMessage: "invalid binary array reference"},
+		{name: "mark payload", obj: lexer.BinaryObject{Type: 10, Value: true}, wantMessage: "binary object type 10 has invalid payload"},
 	}
+	position := lexer.Position{Offset: 19, Line: 3, Column: 7}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.obj}}
-			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+			tokens := []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position},
+				{Kind: lexer.EOF},
+			}
 			_, err := New(tokens).Parse()
-			if syntaxErr, ok := err.(*SyntaxError); !ok {
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
 				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("position = %+v, want %+v", syntaxErr.Position, position)
 			}
 		})
 	}
 }
-
 
 func TestParseBinaryArrayReferenceBounds(t *testing.T) {
 	tests := []struct {
