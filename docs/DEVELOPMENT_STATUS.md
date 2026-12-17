@@ -257,3 +257,11 @@
 
 - 在已有 Array/Dictionary 游标回滚测试基础上，增加嵌套错误传播验证：Array 内嵌 Array、Array 内嵌 Dictionary、Dictionary 内嵌 Array、Dictionary 内嵌 Dictionary。子结构失败时，所有外层解析器均回滚到最外层起始 Token，且 `depth` 恢复为 0。
 - 测试集中追加到 `parser/parser_test.go`，未创建新测试文件。测试提交：`068f1d5`；格式整理：`493fc58`。尚未在 Go runner 上执行测试，覆盖率未测量。
+
+## 2026-12-17 — Parser/Lexer coverage audit and runner retry
+
+- 静态审计确认测试仍集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`，当前分别包含 Lexer 173、Parser 142 个 Test/Fuzz 声明；没有为同一模块继续拆分测试文件。
+- Parser 测试已覆盖文本复合结构、Token 流边界、原子 Token payload 校验、BOS 对象物化与引用图、最大嵌套深度、游标事务回滚、并发缓存和 Token payload 图快照等关键路径。Lexer 测试覆盖 PostScript 词法形式、数字语法、字符串/Hex/ASCII85、二进制 token/BOS、名称解析、位置追踪及边界防御路径。
+- 对 Go CI Run `50071015516` 和 Runner Diagnostic Run `50071015237` 执行失败任务重跑。重跑后 Go CI job `154367080972` 与诊断 jobs `154367093945`、`154367094518`、`154367094534`、`154367094705` 仍返回 `steps=null`、`logs_url=null`；没有证据表明 runner 已启动。
+- 因 runner 未执行任何步骤，本轮仍无法取得 `go test ./...`、race、fuzz、vet 或 coverage profile 的真实结果。静态测试声明数量不是覆盖率；Lexer 与 Parser 的 100% 语句覆盖率均未验收。
+- 下一步优先恢复可用的 Go Actions runner；一旦实际执行成功，先运行 `go test ./...`，再分别生成 Lexer、Parser 的 coverage profile，按未覆盖语句逐项补测。继续保持每个模块仅使用现有集中测试文件。
