@@ -3217,3 +3217,37 @@ func TestValidateAtomPayload(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCloneTokenValuePreservesSharedSliceIdentity verifies that repeated
+// references to the same []any view resolve to one detached clone, rather
+// than producing independent copies or retaining the caller's backing array.
+func TestCloneTokenValuePreservesSharedSliceIdentity(t *testing.T) {
+	backing := []any{int64(17), int64(29)}
+	shared := backing[:]
+	payload := []any{shared, shared}
+
+	cloned := cloneTokenValue(payload).([]any)
+	if len(cloned) != 2 {
+		t.Fatalf("cloned outer length = %d, want 2", len(cloned))
+	}
+	first, ok := cloned[0].([]any)
+	if !ok {
+		t.Fatalf("first cloned view type = %T, want []any", cloned[0])
+	}
+	second, ok := cloned[1].([]any)
+	if !ok {
+		t.Fatalf("second cloned view type = %T, want []any", cloned[1])
+	}
+	if len(first) == 0 || len(second) == 0 || &first[0] != &second[0] {
+		t.Fatal("repeated references to one source slice did not preserve clone identity")
+	}
+	backing[0] = int64(99)
+	if first[0] != int64(17) || second[1] != int64(29) {
+		t.Fatalf("shared clone aliases source or changed unexpectedly: %#v / %#v", first, second)
+	}
+	first[0] = int64(41)
+	if second[0] != int64(41) {
+		t.Fatalf("shared clone views no longer alias each other: %#v / %#v", first, second)
+	}
+}
