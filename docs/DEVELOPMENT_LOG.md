@@ -83,3 +83,12 @@
 - 修正数值识别：先校验 PostScript 数字语法，阻止 Go ParseFloat 接受 NaN、Inf、十六进制浮点数、下划线等非 PostScript 形式。
 - 新增正反例覆盖：空 literal name、立即求值名称、严格整数/实数/radix 语法。
 - 本轮尚未取得可执行的 CI runner，所有新增用例仍待 `go test ./...` 实际验证；语言规范矩阵保持未验收状态。
+
+## 2026-12-17 — 名称语法一致性修正与回归测试
+
+- 检查最新 main 时发现 Lexer 已支持空 literal name `/`，但旧错误用例仍把单独 `/` 列为非法输入；该断言与规范及当前实现冲突。
+- 修正 `lexer/lexer_test.go`：移除过期错误断言，保留并集中覆盖 `/`、`//`、`/name`、`//name` 的 Token 类型和值；Kind.String 的 ImmediatelyEvaluatedName 分支也纳入测试。
+- 核对 Parser 已显式接受 `ImmediatelyEvaluatedName`，并且现有 `parser/parser_test.go` 已覆盖该原子 Token；同步更新语法覆盖矩阵与开发状态说明。
+- 测试文件继续按模块集中：Lexer 仅维护 `lexer/lexer_test.go`，Parser 仅维护 `parser/parser_test.go`。
+- 验证限制：最新 GitHub Actions run 的 job 以 failure 结束，但返回 `runner_id=0`、`steps=[]`，未分配 runner，不能据此认定测试失败于代码，也不能认定测试通过。本轮没有可用的实际 Go 测试/覆盖率结果。
+- 下一步：恢复可用 CI runner 后执行 `gofmt`、`go test ./...`、`go test -coverprofile=coverage.out ./lexer ./parser`、`go tool cover -func=coverage.out` 和 `go vet ./...`；按真实未覆盖语句继续补齐，规范项逐条核验完成前不宣称 100%。
