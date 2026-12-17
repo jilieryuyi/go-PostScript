@@ -183,3 +183,12 @@
 - 覆盖符号、指数实数、基数边界、非法数字字符、空输入和不完整指数。
 - 更正开发状态文档：Parser 不校验字典操作数数量或键类型，只保留 `<< ... >>` 对象序列。
 - 对应 CI Run 60 仍以 failure 结束；job 没有可用 steps 记录，无法确认 Go 测试已启动。测试和覆盖率仍未得到实际执行验证。
+## 2026-12-17 — Binary Token 首轮解析
+
+- 依据 PLRM 第三版 3.14.1 新增 `lexer/binary.go`，实现 token type 132–144 与 149 的首轮解码：整数、定点数、IEEE/native 32-bit real、boolean、短/长字符串、homogeneous number array。
+- Lexer 对 128–159 起始字节分派二进制编码；负载按长度整体消费，避免负载字节被错误地当作 token 引导符。
+- ASCII name/number 的扫描边界识别 128–159；注释/字符串中的高位字节仍按上下文作为数据。
+- Parser 增加 Boolean 原子对象和 homogeneous number array -> ArrayNode 的结构转换，并对伪造/错误 token payload 返回 SyntaxError。
+- 集中测试覆盖整数端序、定点数、实数、布尔、短/长字符串、混合 ASCII/binary、截断数据、非法布尔/表示参数及 homogeneous array。
+- 未实现范围明确保留：128–131 Binary Object Sequence；145/146 encoded system names；147/148 Display PostScript user-name extension。
+- 当前 GitHub Actions 的 job 记录无 steps，runner 未实际运行；本轮代码尚未获得 go test、race、fuzz、vet 或覆盖率验证，不能标记通过。
