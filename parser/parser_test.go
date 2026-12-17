@@ -1009,7 +1009,7 @@ func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testi
 	if err != nil {
 		t.Fatalf("mutual/shared references rejected: %v", err)
 	}
-	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 4 {
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 6 {
 		t.Fatalf("BOS root = %#v", program.Nodes)
 	}
 	first := program.Nodes[0].Children[0]
@@ -1412,12 +1412,14 @@ func TestParseBinaryArraySharedReferenceExpandsIndependently(t *testing.T) {
 
 func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
-		TopLevelCount: 4,
+		TopLevelCount: 6,
 		Objects: []lexer.BinaryObject{
 			{Type: 3, Executable: false, Length: 0xffff, Value: lexer.EncodedSystemName{Index: 1, Literal: true}},
 			{Type: 3, Executable: true, Length: 0xffff, Value: lexer.EncodedSystemName{Index: 2}},
+			{Type: 3, Executable: false, Value: "literalName"},
 			{Type: 3, Executable: true, Value: "add"},
 			{Type: 6, Executable: false, Value: "currentfile"},
+			{Type: 6, Executable: true, Value: "immediateName"},
 		},
 	}
 	tokens := []lexer.Token{
@@ -1437,14 +1439,19 @@ func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T)
 	}{
 		{lexer.EncodedName, lexer.EncodedSystemName{Index: 1, Literal: true}},
 		{lexer.EncodedName, lexer.EncodedSystemName{Index: 2}},
+		{lexer.LiteralName, "literalName"},
 		{lexer.Name, "add"},
 		{lexer.ImmediatelyEvaluatedName, "currentfile"},
+		{lexer.ImmediatelyEvaluatedName, "immediateName"},
 	}
 	for i, expected := range want {
 		got := program.Nodes[0].Children[i].Token
 		if got.Kind != expected.kind || got.Value != expected.value {
 			t.Errorf("name object %d = (%s, %#v), want (%s, %#v)",
 				i, got.Kind, got.Value, expected.kind, expected.value)
+		}
+		if i == 5 && program.Nodes[0].Children[i].Executable {
+			t.Error("Type 6 string name inherited executable attribute; want false")
 		}
 	}
 }
