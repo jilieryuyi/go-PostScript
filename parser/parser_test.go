@@ -681,6 +681,67 @@ func TestParseBinaryObjectSequenceHonorsMaxDepth(t *testing.T) {
 		t.Fatalf("depth 2 should accept one nested binary array: %v", err)
 	}
 }
+func TestParseBinaryObjectSequenceSupportsSharedAndMutualArrayReferences(t *testing.T) {
+	t.Run("shared subsidiary array expands independently", func(t *testing.T) {
+		payload := []byte{
+			9, 0, 0, 2, 0, 0, 0, 16, // top-level array A -> records 2 and 3
+			9, 0, 0, 2, 0, 0, 0, 16, // top-level array B -> same records 2 and 3
+			1, 0, 0, 0, 0, 0, 0, 11,
+			1, 0, 0, 0, 0, 0, 0, 22,
+		}
+		source := append([]byte{128, 2, 0, 36}, payload...)
+		tokens, err := lexer.New(source).All()
+		if err != nil {
+			t.Fatalf("lex shared array references: %v", err)
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("parse shared array references: %v", err)
+		}
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+			t.Fatalf("top-level nodes = %#v", program.Nodes)
+		}
+		for i, array := range program.Nodes[0].Children {
+			if array.Kind != ArrayNode || len(array.Children) != 2 {
+				t.Fatalf("array %d = %#v; want two expanded children", i, array)
+			}
+			if array.Children[0].Token.Value != int64(11) || array.Children[1].Token.Value != int64(22) {
+				t.Errorf("array %d children = %#v; want [11 22]", i, array.Children)
+			}
+		}
+	})
+	t.Run("mutually recursive arrays terminate", func(t *testing.T) {
+		payload := []byte{
+			9, 0, 0, 1, 0, 0, 0, 8, // record 0 -> record 1
+			9, 0, 0, 1, 0, 0, 0, 0, // record 1 -> record 0
+		}
+		source := append([]byte{128, 1, 0, 20}, payload...)
+		tokens, err := lexer.New(source).All()
+		if err != nil {
+			t.Fatalf("lex mutually recursive arrays: %v", err)
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("parse mutually recursive arrays: %v", err)
+		}
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+			t.Fatalf("root = %#v", program.Nodes)
+		}
+		first := program.Nodes[0].Children[0]
+		if first.Kind != ArrayNode || len(first.Children) != 1 {
+			t.Fatalf("first referenced array = %#v", first)
+		}
+		second := first.Children[0]
+		if second.Kind != ArrayNode || len(second.Children) != 0 {
+			t.Fatalf("cycle-closing reference = %#v; want bounded leaf array", second)
+		}
+		ref, ok := second.Token.Value.(lexer.BinaryArrayReference)
+		if !ok || ref.Offset != 0 || ref.Length != 1 {
+			t.Fatalf("cycle-closing reference metadata = %#v", second.Token.Value)
+		}
+	})
+}
+
 func TestParseBinaryObjectSequenceRecursiveArrayReference(t *testing.T) {
 	payload := []byte{9, 0, 0, 1, 0, 0, 0, 0}
 	tokens, err := lexer.New(append([]byte{128, 1, 0, 12}, payload...)).All()
