@@ -403,3 +403,9 @@ go vet ./...
 - 测试提交 64e808fbd5a7cd0275ae6d0572c672dfc24d4e07 对应 Go CI Run 418（49983434806），结果为 failure。
 - Job test（154069756359）仍返回 steps=null、logs_url=null；没有证据表明 Runner 已开始执行 checkout、gofmt 或 Go 测试命令。
 - 因此本次高位字节测试的编译/执行结果未知，不能归类为测试失败，也不能归类为通过。Lexer/Parser 覆盖率仍未取得。
+
+## 2026-12-17 — 完整高位名称字节范围
+
+- 扩展 Lexer 回归测试，遍历 0xa0–0xff 全部 96 个字节，验证它们作为 PostScript 名称字节时原样保留；同时覆盖与二进制整数 Token 相邻的边界。
+- 继续复用 lexer/lexer_test.go，不新增测试文件。
+- 先前 CI Run 422（49983520102）Job 在 steps 为空时失败，日志接口返回 BlobNotFound；目前 Actions 仍未提供可验证的源码执行结果。
