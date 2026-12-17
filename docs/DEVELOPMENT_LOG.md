@@ -244,3 +244,12 @@
 - 增加 extended header 中 256 个 top-level object 的测试，以及尾部 partial record、非对齐 string region、完整记录区和完整 fixed-point scale 测试。
 - 测试仍未获得真实执行结果；GitHub Actions 最近的任务在 Runner 启动前失败，不能据此宣称 go test、gofmt、vet 或 coverage 通过。
 - 规范依据：Adobe《PostScript Language Reference》第三版 §3.14.2–§3.14.4（PDF 第 165–170 页）。其中明确规定 real object 的非零 length 为 fixed-point scale，native real 与整数 byte order 是独立的 number-representation 选择，type 6 system-name 引用忽略属性位。
+
+
+## 2026-12-17 — Encoded System Name resolver 接口
+
+- 新增 SystemNameResolver / SystemNameResolverFunc 和 NewWithSystemNameResolver，允许宿主解释器将 system-name index 映射到普通名称对象。
+- Binary Token 145/146 在配置 resolver 时于扫描期替换为 LiteralName/Name；无 resolver 时继续保留 EncodedSystemName，避免在缺少表数据时猜测索引含义。
+- Binary Object Sequence type 3/6 的 system-name index 同样支持扫描期替换；type 6 按规范忽略 literal/executable 属性位，Parser 仍保留 ImmediatelyEvaluatedName 节点种类。
+- resolver 对不存在的 index 返回 LexError；新增 Lexer 和 Parser 集中式回归测试覆盖 literal、executable、immediately-evaluated、未知索引和默认未解析引用。
+- 内置 Appendix F 完整索引表尚未加入，因此当前是可注入解析机制，不宣称已完成默认 system-name table 支持。
