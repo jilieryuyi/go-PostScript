@@ -580,3 +580,10 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 最新 HEAD `7befdb4` 对应 Go CI Run `50076402419`：job `154385158630` failure、无 steps。Runner Diagnostic Run `50076402458`：Ubuntu 22.04 / Ubuntu 24.04 / Windows jobs failure、无 steps，macOS job 在检查时仍 queued。
 - 对前一轮 attempt 2 的 job 进一步请求 steps 与 logs：steps API 返回空数组，日志 API 返回 `BlobNotFound`，未能取得 runner 分配/启动错误正文。当前 GitHub 连接无法读取仓库 Actions 管理设置或 Billing 信息。
 - 需要仓库管理员核实 Settings → Actions → General 的 Actions/runner policy，以及账户/组织 Billing → Usage 的 Actions 使用额度/付款状态。未取得测试执行证据，因此未运行或报告覆盖率；Lexer/Parser 100% 仍未验收。
+
+
+## 2026-12-18 — Latest main CI evidence (07bb35b)
+
+- Go CI run `50097848650` (attempt 2) failed before any observable job steps. Job `154462603411` returned an empty Steps API result; log retrieval returned `BlobNotFound`; no workflow artifacts were produced.
+- Runner Diagnostic run `50097848635` was still queued when checked. The dedicated coverage workflow remains configured with package-specific coverprofiles and a strict 100.0% gate, but this documentation-only commit did not match its source-path push filter.
+- No valid `lexer.cover` or `parser.cover` profile exists for this HEAD. Both statement-coverage values remain **unmeasured**, not zero and not passing. Keep tests in the existing module-level test files; resume branch-driven additions only after executable coverage reports are available.

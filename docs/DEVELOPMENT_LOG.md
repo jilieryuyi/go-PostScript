@@ -385,3 +385,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 对 Go CI Run `50097658427`（main HEAD `6b850d9ae4de4646780d41f9e8d5dce34ddb145a`）执行失败任务重跑，GitHub 接受请求。Attempt 2 的 Job `154460892411` 随后仍以 failure 结束，Jobs API 返回 `steps=null`、`logs_url=null`，没有 Runner/测试步骤执行证据。
 - 本次重跑未能提供 Go 测试或覆盖率数据。Parser/Lexer 语句覆盖率仍为**未测量**，100% 目标仍未验收。
 - 未修改解析器生产代码或增加测试文件；模块测试继续集中在 `parser/parser_test.go` 与 `lexer/lexer_test.go`。在获得可执行环境前，避免以静态推测代替真实覆盖率驱动开发。
+
+
+## 2026-12-18 — Main CI runner allocation recheck
+
+- Audited main HEAD `07bb35b5c420c011ffa00229961f9471a61e2a81`. Go CI run `50097848650` (run #1268, attempt 2) failed; its job `154462603411` exposed no steps, its log download returned `BlobNotFound`, and the run had no artifacts.
+- The same-commit Runner Diagnostic run `50097848635` was still queued at audit time. This is not evidence of a successful runner allocation.
+- The dedicated parser/lexer coverage workflow still defines full-suite tests, package-specific coverprofiles, and a strict 100% statement-coverage gate. The current documentation-only HEAD did not trigger its source-path push filter.
+- No source or test changes were made without executable feedback. Lexer and Parser coverage remain unmeasured; do not infer coverage from static test counts. Keep tests consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`.
