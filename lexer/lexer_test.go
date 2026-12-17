@@ -11,6 +11,20 @@ import (
 	"testing"
 )
 
+func TestLexerNilReceiverReturnsLexicalError(t *testing.T) {
+	var l *Lexer
+	if _, err := l.Next(); err == nil {
+		t.Fatal("expected nil lexer error")
+	} else if lexErr, ok := err.(*LexError); !ok || lexErr.Message != "nil lexer" {
+		t.Fatalf("Next error = %#v, want nil lexer LexError", err)
+	}
+	if _, err := l.All(); err == nil {
+		t.Fatal("expected nil lexer error from All")
+	} else if lexErr, ok := err.(*LexError); !ok || lexErr.Message != "nil lexer" {
+		t.Fatalf("All error = %#v, want nil lexer LexError", err)
+	}
+}
+
 func TestLexerNextIncrementalAndStableEOF(t *testing.T) {
 	lexer := New([]byte("42"))
 	first, err := lexer.Next()
