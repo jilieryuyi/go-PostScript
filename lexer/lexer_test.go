@@ -1260,3 +1260,34 @@ func TestLexReservedAndUnassignedBinaryTokenErrors(t *testing.T) {
 		})
 	}
 }
+
+func TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+	}{
+		{"int32-be-short", []byte{132, 0, 0, 0}},
+		{"int32-le-short", []byte{133, 0, 0, 0}},
+		{"int16-be-short", []byte{134, 0}},
+		{"int16-le-short", []byte{135, 0}},
+		{"real32-be-short", []byte{138, 0, 0, 0}},
+		{"real32-le-short", []byte{139, 0, 0, 0}},
+		{"real32-native-short", []byte{140, 0, 0, 0}},
+		{"boolean-short", []byte{141}},
+		{"short-string-length-missing", []byte{142}},
+		{"short-string-payload-short", []byte{142, 2, 'x'}},
+		{"long-string-be-length-short", []byte{143, 0}},
+		{"long-string-le-length-short", []byte{144, 0}},
+		{"long-string-be-payload-short", []byte{143, 0, 2, 'x'}},
+		{"long-string-le-payload-short", []byte{144, 2, 0, 'x'}},
+		{"homogeneous-array-representation-missing", []byte{149}},
+		{"homogeneous-array-count-short", []byte{149, 0, 0}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := New(tt.source).All(); err == nil {
+				t.Fatalf("expected truncated binary token error for %v", tt.source)
+			}
+		})
+	}
+}
