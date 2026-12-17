@@ -145,3 +145,9 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - 因 Runner 未启动，本轮不能生成或读取 `lexer.cover` / `parser.cover`。Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收；不把 workflow failure 误报为源码测试失败，也不把测试函数数当作覆盖率。
 - 再次静态核对 `lexer/lexer.go`、`lexer/binary.go`、`parser/parser.go` 与现有回归测试：本轮未发现有充分规范依据且可在未运行条件下安全修改的解析缺陷。没有为了制造提交而添加重复测试或改动解析器行为。
 - 下一步优先恢复可执行 Runner / 可访问仓库的 Go 环境；执行 `gofmt`、`go test ./...`、Lexer/Parser 独立 `-coverprofile`、`go tool cover -func`，再按实际未覆盖语句定点补齐，并继续把相关测试放在原有两个测试文件中。
+
+
+## 2026-12-17 — Failed workflow retry result
+
+- 对上一轮失败的 Go CI Run `50027369494` 和 Runner Diagnostic Run `50027369487` 发起了 GitHub Actions failed-job retry（attempt 2）。Go CI attempt 2 再次以 failure 结束，Job `154217500930` 仍为 `steps=null`、`logs_url=null`；Runner Diagnostic attempt 2 也失败。重试没有产生测试执行或覆盖率 artifact。
+- 结论不变：Runner/Job provisioning 是当前验证阻塞；源码测试结果和 Lexer/Parser 语句覆盖率仍未测量。不可将重试触发成功误认为测试成功。
