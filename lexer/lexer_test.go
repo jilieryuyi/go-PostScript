@@ -3148,3 +3148,50 @@ func TestLexNameEscapesDecodeEveryByteValue(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexStringOctalEscapesExhaustive covers every three-digit octal escape.
+// PostScript string escapes consume at most three octal digits and append the
+// resulting low byte, so values above 0377 intentionally wrap to one byte.
+func TestLexStringOctalEscapesExhaustive(t *testing.T) {
+	for value := 0; value < 8*8*8; value++ {
+		source := fmt.Sprintf("(\\\\%03oZ)", value)
+		t.Run(fmt.Sprintf("octal-%03o", value), func(t *testing.T) {
+			tokens, err := New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("Lex(%q) error = %v", source, err)
+			}
+			want := string([]byte{byte(value), 'Z'})
+			if len(tokens) != 2 || tokens[0].Kind != String || tokens[0].Value != want {
+				t.Fatalf("Lex(%q) = %#v, want string bytes % x", source, tokens, []byte(want))
+			}
+			if tokens[0].Text != source || tokens[1].Kind != EOF {
+				t.Fatalf("Lex(%q) token text/terminator = %#v", source, tokens)
+			}
+		})
+	}
+}
+
+func TestLexStringOctalEscapeConsumesAtMostThreeDigits(t *testing.T) {
+	tests := []struct {
+		source string
+		want   string
+	}{
+		{source: "(\\\\1X)", want: string([]byte{1, 'X'})},
+		{source: "(\\\\12X)", want: string([]byte{10, 'X'})},
+		{source: "(\\\\123X)", want: string([]byte{83, 'X'})},
+		{source: "(\\\\1234)", want: string([]byte{83, '4'})},
+		{source: "(\\\\777)", want: string([]byte{255})},
+	}
+	for _, tt := range tests {
+		t.Run(tt.source, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tokens[0].Kind != String || tokens[0].Value != tt.want {
+				t.Fatalf("value = % x, want % x", []byte(tokens[0].Value.(string)), []byte(tt.want))
+			}
+		})
+	}
+}
