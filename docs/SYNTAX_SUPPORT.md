@@ -28,8 +28,8 @@
 | Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
 | Binary token encoding | 已实现 132–144 的整数/定点/实数/布尔/字符串、145/146 system-name index 引用保留及 149 homogeneous number array；system-name table 解析期替换尚未实现，147/148 Display PostScript extension 不支持 | partial |
-| Binary object sequence | 已实现 128–131 normal/extended header、对象记录、数值/名称/布尔/字符串/mark/null、数组引用及 offset/边界校验；系统名称表解析期替换仍待完成 | implemented |
-| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界；仍需补齐 Binary Object Sequence 和完整混合流验证 | partial |
+| Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real 与 offset/边界校验；系统名称表解析期替换仍待完成 | implemented |
+| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；仍需完成 Appendix F 名称替换与完整混合流验证 | partial |
 
 ## 语法范围
 
