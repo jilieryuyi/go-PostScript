@@ -1670,6 +1670,9 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		{},
 		{byte(lexer.ArrayStart), byte(lexer.ArrayEnd)},
 		{byte(lexer.ProcedureStart), byte(lexer.DictionaryStart), byte(lexer.ArrayEnd)},
+		{byte(lexer.ArrayStart), byte(lexer.ProcedureStart), byte(lexer.DictionaryStart), byte(lexer.DictionaryEnd), byte(lexer.ProcedureEnd), byte(lexer.ArrayEnd)},
+		{byte(lexer.Integer), byte(lexer.Real), byte(lexer.Name), byte(lexer.LiteralName), byte(lexer.String)},
+		{byte(lexer.ImmediatelyEvaluatedName), byte(lexer.Boolean), byte(lexer.EncodedName), byte(lexer.Null), byte(lexer.Mark)},
 		{byte(lexer.BinaryObjectSequence), 0xff},
 		{byte(lexer.HomogeneousNumberArray), 0x7f},
 		{byte(lexer.EOF), byte(lexer.Integer)},
@@ -1689,16 +1692,39 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 			}
 			switch kind {
 			case lexer.BinaryObjectSequence:
-				// Deliberately vary the metadata and payload shape. The parser
-				// must reject malformed values without panicking.
+				// Mix valid object payloads with malformed type/value pairs so
+				// mutations exercise both AST materialization and diagnostics.
+				objectType := []byte{0, 1, 2, 3, 4, 5, 6, 9, 10, 7, 255}[int(value)%11]
+				object := lexer.BinaryObject{Type: objectType}
+				switch objectType {
+				case 0, 10:
+					object.Value = nil
+				case 1:
+					object.Value = int64(value)
+				case 2:
+					object.Value = float64(value)
+				case 3, 5, 6:
+					object.Value = string([]byte{value})
+				case 4:
+					object.Value = value%2 == 0
+				case 9:
+					object.Value = lexer.BinaryArrayReference{Offset: 1, Length: 1}
+				default:
+					object.Value = int64(value)
+				}
 				token.Value = &lexer.BinaryObjectSequence{
-					TopLevelCount: int(int8(value)),
-					Objects: []lexer.BinaryObject{{
-						Type: byte(i), Value: int64(value),
-					}},
+					TopLevelCount: 1,
+					Objects: []lexer.BinaryObject{
+						object,
+						{Type: 1, Value: int64(value)},
+					},
 				}
 			case lexer.HomogeneousNumberArray:
-				token.Value = []any{int64(value), float64(value), "invalid"}
+				if value%2 == 0 {
+					token.Value = []any{int64(value), float64(value)}
+				} else {
+					token.Value = []any{int64(value), float64(value), "invalid"}
+				}
 			}
 			tokens = append(tokens, token)
 		}
