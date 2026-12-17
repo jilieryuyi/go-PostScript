@@ -1281,3 +1281,8 @@ go vet ./...
 - Parser Test/Fuzz 函数数量由 99 增至 100；函数数量不代表覆盖率。
 - 测试提交：`93803a445d286891debf91d35a4cd1dc247c3557`（`test: cover shared and mutually recursive BOS arrays`）。
 - 当前环境有 Go 1.23.2，但 GitHub DNS 无法解析，浅克隆失败，因此不能在完整仓库上运行 `go test ./...`。等待 Actions 的真实执行结果；尚无本轮测试通过或覆盖率证据。
+### 共享/互递归 BOS 数组测试后的 CI 复核
+
+- Go CI Run `50024729485` / Job `154206889339` 失败；Runner Diagnostic Run `50024729678` / Jobs `154206890750`、`154206891594` 失败。
+- 三个 Job 均返回 `steps=null`、`logs_url=null`，没有任何测试步骤启动记录。不能据此判定新增用例通过或失败于源码；只能确认 runner 未进入执行步骤。
+- 代码测试提交 `93803a445d286891debf91d35a4cd1dc247c3557`；当前 `main` HEAD `1da2a30a2ad6a43a7e05c90fbc71f23b82ea16dc`。完整测试和覆盖率仍待可用执行环境。
