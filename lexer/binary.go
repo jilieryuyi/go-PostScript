@@ -178,6 +178,7 @@ type BinaryObject struct {
 type BinaryObjectSequence struct {
 	TokenType    byte
 	TopLevelCount int
+	Executable bool
 	TotalSize    int
 	Objects      []BinaryObject
 }
@@ -319,5 +320,5 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			}
 		}
 	}
-	return &BinaryObjectSequence{TokenType: typ, TopLevelCount: topCount, TotalSize: totalSize, Objects: objects}, nil
+	return &BinaryObjectSequence{TokenType: typ, TopLevelCount: topCount, Executable: true, TotalSize: totalSize, Objects: objects}, nil
 }
