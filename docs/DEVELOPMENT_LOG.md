@@ -204,3 +204,10 @@
 - 最新 main HEAD：`6a7e7ac28a185a1c246af045081347014eb65809`。静态统计 Lexer 173、Parser 134 个顶层 Test/Fuzz 声明，均无重名；仓库仍只有 `lexer/lexer_test.go` 与 `parser/parser_test.go` 两个测试文件。
 - 最新 Go CI Run `50069108355` Job `154359596840` 已结束为 failure，但 `runner_id=0`、`steps=[]`；Runner Diagnostic Run `50069108331` 的已完成平台 jobs 同样没有 runner/steps（其中 Ubuntu 22.04 job 当时仍未分配 runner）。这仍是执行环境启动前失败，不是 Go 测试结果。
 - 本轮没有 `go test` 执行记录、race/fuzz/vet 结果或有效 coverprofile；不能判定新增测试编译通过，解析语句覆盖率仍未测量。
+
+
+## 2026-12-17 — String-backed atom payload validation
+
+- 在现有 `parser/parser_test.go` 扩展 `validateAtomPayload` 专项验证：Name、LiteralName、ImmediatelyEvaluatedName、String 四类字符串载荷分别拒绝 nil、整数、字节切片和布尔值；同时确认四类均接受空字符串。
+- 新增 `TestValidateAtomPayloadRejectsEveryStringBackedKind` 与 `TestValidateAtomPayloadAcceptsEmptyStringValues`，不改生产代码，不新增测试文件。
+- 提交：`a1a6bc7`；格式整理：`3722139`。测试未能在本环境实际执行，不能据此宣称编译或测试通过；语句覆盖率仍未测量。
