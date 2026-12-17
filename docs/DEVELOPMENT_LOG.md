@@ -747,3 +747,9 @@
 - 依据 PostScript Language Reference 第 3.2 节，注释应在 CR、LF 或 Form Feed 结束。Lexer 原先仅识别 CR/LF，导致 `% comment\fnext` 中 `next` 被错误吞掉。
 - 修复 `lexer/lexer.go` 的注释扫描循环，并在 `lexer/lexer_test.go` 增加 Form Feed 边界回归测试（含列位置断言）。
 - 相关提交：`85208e8`（修复）、`90cd970`（测试）、`bfa1389`（修正列位置断言）。Go 测试尚未获得可用 CI 执行结果。
+
+## 2026-12-17 — 注释分隔符内容边界
+
+- 新增 Lexer 回归测试，覆盖注释内 `()[]{}<>/%` 等所有语法分隔符，确认它们不会终止注释；Form Feed 才是终止点，并校验后续 Token 的字节偏移。
+- 测试集中在 `lexer/lexer_test.go`。代码提交：`4f44c91af3ca4f47e0071e3d7ccef7f0355e01d8`。
+- 重跑 Run 428 后 Job 依然没有步骤与日志，测试执行状态不可确认。
