@@ -444,3 +444,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - The same-commit Runner Diagnostic run `50101797685` (#573) was still queued at inspection time; runner recovery is therefore unresolved.
 - Tests remain consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`; no extra test files were added. Lexer/Parser statement coverage remains **unmeasured**, and the 100% target remains unverified.
 - Next valid development step is to restore a working runner or local Go checkout, run the full suite, collect both package coverprofiles, and add focused cases only for statements reported uncovered by `go tool cover -func`.
+
+
+## 2026-12-18 — CI 重跑与本地 Go 环境双路径排查
+
+- 审计基线仍为 `main` HEAD `25955c60dbce06726c647b8720cecaa052333a6f`。对 Go CI Run `50101797943` 的失败 Job 发起重跑后，新 Go CI Run `50103931475`（run #1287）仍以 failure 结束；Job `154482604544` 没有步骤记录，日志下载返回 Azure `BlobNotFound`。
+- 同提交 Runner Diagnostic Run `50103931491`（run #575）中，Ubuntu 22.04、Ubuntu 24.04、Windows smoke jobs 均在无步骤记录的情况下失败；macOS job 在本次检查时仍排队。当前证据指向 Actions runner/job 分配或启动层，不能据此归因为 Go 源码或测试失败。
+- 额外检查执行容器：本地存在 Go `1.23.2`（linux/amd64），但尝试浅克隆仓库时 DNS 无法解析 `github.com`，因此无法取得完整工作树并运行本地测试。这说明 Go 工具链存在，但源码可达性仍阻塞本地验证。
+- 已核对 CI 工作流：主 CI 在测试前还包含 gofmt 检查；测试后配置 Lexer/Parser 独立 coverprofile、100.0% 语句覆盖率门禁、race、三组 fuzz 和 vet。当前 job 未产生任何 step，以上命令均无执行证据。
+- 测试布局保持集中：`lexer/lexer_test.go` 与 `parser/parser_test.go`。本轮未修改生产代码、未新增零散测试文件，也未推测性添加测试。
+- Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。下一步必须先恢复 Actions runner，或让本地 Go 环境获得仓库源码；随后真实执行完整测试和独立 coverprofile，再按未覆盖语句补测。
