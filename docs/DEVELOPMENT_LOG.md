@@ -1197,3 +1197,12 @@
 - Diagnostic Run 49（`50007145477`）最终 failure；原始 Job API 显示 `runner_id=0`、`runner_name` 为空、`steps=[]`，约 19 秒后结束。Go CI Run 761（`50007145633`）同样 failure，Job `runner_id=0`、`steps=[]`，约 2 秒结束。
 - 两种 Runner 标签下的独立 smoke test 与 Go CI 均未分配 Runner，标签差异未能解决故障；失败仍发生在 Runner 分配/启动步骤之前。Job 日志下载接口返回 BlobNotFound，未产生可用执行日志或覆盖率 Artifact。
 - 本轮未执行 Go 测试、race、fuzz、vet 或覆盖率采集；Lexer / Parser 100% 语句覆盖率仍未验证。下一步检查仓库/账户 Actions Hosted Runner 可用性、额度与策略设置，或恢复可联网的本地 Go 执行环境，再继续覆盖率攻坚。
+
+
+## 2026-12-17 — Runner 标签实验后续推送复核（Run 763 / Diagnostic Run 763）
+
+- 复核 `main` 最新开发记录提交触发的 Go CI Run `50007335257` 与 Runner Diagnostic Run `50007335237`。Go CI Job `154147973183` 和诊断 Job `154147973265` 均 failure；原始 Job API 仍显示 `runner_id=0`、`runner_name` 为空、`steps=[]`，没有执行步骤。
+- 诊断工作流已使用 `ubuntu-latest`，正式 Go CI 使用 `ubuntu-24.04`；两者在相同推送下仍同时无法分配 Runner。故可排除单一 Runner 标签导致的故障，但无法仅凭当前接口确定账户额度、组织策略或 GitHub Hosted Runner 服务端哪一项具体原因。
+- 尝试读取仓库 Actions permissions / runners 管理 API，当前 GitHub 连接不允许访问这些管理端点；无法代替仓库管理员查看或更改账户/仓库设置。
+- 当前 `main` 生产源码没有新增修改。本轮仍未执行 gofmt、`go test ./...`、race、fuzz、vet，也未生成 Lexer/Parser coverprofile。100% 语句覆盖率未验证。
+- 后续应由仓库管理员在 GitHub Settings → Actions 检查 Actions 权限、Runner 可用性与账户使用限制；一旦 Runner 恢复，先获取完整测试日志和 `lexer.cover` / `parser.cover`，再按真实未覆盖语句补测。
