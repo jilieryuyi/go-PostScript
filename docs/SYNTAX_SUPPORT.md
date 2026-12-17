@@ -189,3 +189,10 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - Homogeneous Number Array (149) 覆盖有效 representation 边界 0、31、32、47、48、49、128、159、160、175、176、177；其中 0/32/128/160 产生整数元素，其余有效 representation 产生实数元素。
 - 覆盖保留/无效 representation、零元素数组以及零元素数组后紧跟 ASCII token 的 token 边界。
 - Parser 回归验证 homogeneous array 的整数/实数元素类型不丢失。实际 Go 测试仍需 runner 执行确认。
+
+
+### 2026-12-17 BOS Type 6 规范补充
+
+- Type 3 encoded system name：literal/executable 属性决定普通名称对象的执行属性。
+- Type 6 immediately evaluated name：保留独立 token 分类；其编码中的 literal/executable 位不影响最终查找结果，因此 Parser 的 `Node.Executable` 不继承该位。
+- 对应回归用例并入 `parser/parser_test.go` 的 `TestParseBinaryEncodedSystemNameUsesLiteralAttribute`。用例尚未获得有效 CI Runner 执行验证。
