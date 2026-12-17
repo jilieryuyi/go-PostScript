@@ -35,6 +35,34 @@ jobs:
       - name: Run tests
         run: go test ./...
 
+      # Collect parser-focused coverage immediately after the baseline test suite.
+      # Always run both packages so one package failure does not hide the other report.
+      - name: Collect lexer coverage
+        if: always()
+        continue-on-error: true
+        run: go test -coverprofile=lexer.cover ./lexer
+
+      - name: Collect parser coverage
+        if: always()
+        continue-on-error: true
+        run: go test -coverprofile=parser.cover ./parser
+
+      - name: Report available package statement coverage
+        if: always()
+        run: |
+          if [ -f lexer.cover ]; then go tool cover -func=lexer.cover; else echo "lexer coverage profile unavailable"; fi
+          if [ -f parser.cover ]; then go tool cover -func=parser.cover; else echo "parser coverage profile unavailable"; fi
+
+      - name: Upload lexer and parser coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parser-coverage-reports
+          path: |
+            lexer.cover
+            parser.cover
+          if-no-files-found: warn
+
       - name: Run race detector
         run: go test -race ./...
 
@@ -50,18 +78,3 @@ jobs:
       - name: Run go vet
         run: go vet ./...
 
-      - name: Report package statement coverage
-        run: |
-          go test -coverprofile=lexer.cover ./lexer
-          go test -coverprofile=parser.cover ./parser
-          go tool cover -func=lexer.cover
-          go tool cover -func=parser.cover
-
-      - name: Upload lexer and parser coverage reports
-        uses: actions/upload-artifact@v4
-        with:
-          name: parser-coverage-reports
-          path: |
-            lexer.cover
-            parser.cover
-          if-no-files-found: error
