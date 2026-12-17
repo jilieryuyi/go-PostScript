@@ -941,7 +941,7 @@ func TestLexBinaryObjectSequenceExtendedHeaderLargeTopLevelArray(t *testing.T) {
 	for i := 0; i < count; i++ {
 		copy(payload[i*8:], bosObject(1, 0, uint32(i), true))
 	}
-	source := []byte{129, 0, 1, 0, 8, 0, 0, 0}
+	source := []byte{129, 0, 0, 1, 8, 8, 0, 0}
 	source = append(source, payload...)
 	tokens, err := New(source).All()
 	if err != nil { t.Fatal(err) }
