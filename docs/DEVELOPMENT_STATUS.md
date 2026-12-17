@@ -694,3 +694,11 @@ go vet ./...
 - 最新 main HEAD `daeb181b026e5d86fc2eaa33b46b75c304a3424b` 对应 Run `49990986838` / Job `154094333355`。
 - Job 在启动阶段失败：`runner_id=0`、`steps=[]`，未执行 checkout、Go 测试或覆盖率采集。
 - Lexer 测试函数数从 103 降为 102（保留全部独立断言）；这只是源码静态计数，不代表测试通过或覆盖率结果。
+
+
+## 2026-12-17 — Lexer opaque CRLF 跨段边界测试
+
+- 为 `advanceOpaque` 增加集中式回归测试，分别覆盖 CR 位于一个 opaque segment 末尾、下一个 segment 以 LF 开始，以及下一个 segment 以普通字节开始两种后续情况。
+- 断言第一段结束时的 offset/line/column、CRLF 待处理状态，以及第二段完成后的最终坐标，直接覆盖 `pendingCR` 跨多次 opaque 消费的分支。
+- 测试位于既有 `lexer/lexer_test.go`，未新增文件。提交：`6f0ac0cf47cfbaa9307673b2f8a9dff9462fd6b1`。
+- 尚未获得 Go 执行结果；CI Runner 状态待本次提交后复查。
