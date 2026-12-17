@@ -66,10 +66,42 @@ func New(tokens []lexer.Token) *Parser {
 // depth. Values less than one select the safe default of 256.
 func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 	copied := append([]lexer.Token(nil), tokens...)
+	for i := range copied {
+		copied[i].Value = cloneTokenValue(copied[i].Value)
+	}
 	if maxDepth < 1 {
 		maxDepth = 256
 	}
 	return &Parser{tokens: copied, maxDepth: maxDepth}
+}
+
+
+// cloneTokenValue detaches mutable lexer payloads from caller-owned token data.
+// Parser instances promise a stable token snapshot after construction.
+func cloneTokenValue(value any) any {
+	switch v := value.(type) {
+	case *lexer.BinaryObjectSequence:
+		if v == nil {
+			return (*lexer.BinaryObjectSequence)(nil)
+		}
+		clone := *v
+		clone.Objects = make([]lexer.BinaryObject, len(v.Objects))
+		copy(clone.Objects, v.Objects)
+		for i := range clone.Objects {
+			clone.Objects[i].Value = cloneTokenValue(clone.Objects[i].Value)
+		}
+		return &clone
+	case []any:
+		clone := make([]any, len(v))
+		for i := range v {
+			clone[i] = cloneTokenValue(v[i])
+		}
+		return clone
+	case []byte:
+		return append([]byte(nil), v...)
+	default:
+		return value
+	}
 }
 
 // Parse parses all top-level objects and rejects unmatched or incomplete
