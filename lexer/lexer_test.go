@@ -3429,3 +3429,29 @@ func TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive(t *testing.T
 		})
 	}
 }
+
+
+func TestLexASCII85AcceptsEveryPostScriptWhitespaceByte(t *testing.T) {
+	whitespace := []byte{0, '\t', '\n', '\f', '\r', ' '}
+	for _, b := range whitespace {
+		source := append([]byte("<~"), b)
+		source = append(source, 'z')
+		source = append(source, b)
+		source = append(source, []byte("~>")...)
+		t.Run(fmt.Sprintf("whitespace-0x%02x", b), func(t *testing.T) {
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("lex ASCII85 with whitespace 0x%02x: %v", b, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != String || tokens[0].Value != "\x00\x00\x00\x00" {
+				t.Fatalf("tokens = %#v, want one ASCII85 string containing four zero bytes and EOF", tokens)
+			}
+			if tokens[0].Text != string(source) {
+				t.Errorf("token text = %q, want original source %q", tokens[0].Text, source)
+			}
+			if tokens[1].Kind != EOF || tokens[1].Start.Offset != len(source) {
+				t.Errorf("EOF = %#v, want offset %d", tokens[1], len(source))
+			}
+		})
+	}
+}
