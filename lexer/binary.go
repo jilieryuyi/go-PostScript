@@ -208,6 +208,15 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 	fail := func(message string) (Token, error) {
 		return Token{}, &LexError{Position: start, Message: "binary object sequence: " + message}
 	}
+	if l == nil {
+		return fail("nil lexer")
+	}
+	if typ < 128 || typ > 131 {
+		return fail(fmt.Sprintf("invalid binary object sequence token type %d", typ))
+	}
+	if l.off < 0 || l.off > len(l.src) {
+		return fail(fmt.Sprintf("lexer offset %d is outside input bounds", l.off))
+	}
 	little := typ == 129 || typ == 131
 	read := func(n int) ([]byte, error) {
 		if n < 0 || len(l.src)-l.off < n {
