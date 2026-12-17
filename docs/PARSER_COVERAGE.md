@@ -81,3 +81,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Test files remain grouped by package. No test files were split or added in this inventory refresh.
 - Latest inspected push workflows remain blocked before execution: Go CI Run `50019711903` and Runner Diagnostic Run `50019712096` expose `steps=null` on their jobs. No test, race, fuzz, vet, or coverage command was confirmed as executed.
 - Lexer and Parser statement coverage remains unmeasured; the 100% target is not yet verified.
+
+## 2026-12-17 — Latest main audit (commit e03c477)
+
+- Rechecked the live `main` tree and confirmed test consolidation remains intact: `lexer/lexer_test.go` and `parser/parser_test.go` are the only package test files. Current inventory is 148 Lexer test/fuzz functions and 99 Parser test/fuzz functions; counts are not coverage measurements.
+- The latest Go CI run is 870 (run ID `50022284370`) and the runner diagnostic is 158 (run ID `50022284373`). Both failed before job steps were created; both diagnostic jobs expose `steps=null` and `logs_url=null`. This is consistent with runner provisioning/availability failure, not evidence of a Go source failure.
+- CI already has explicit lexer/parser coverage collection, artifacts, race, fuzz, and vet steps. Since no runner reached any step, changing test commands cannot produce trustworthy coverage until GitHub Actions starts a runner.
+- No Lexer/Parser coverage percentage is available. Do not infer zero coverage, passing tests, or a 100% milestone from the failed workflow status.
+- Next engineering action remains to obtain an actual Go execution environment, run `go test ./...`, collect independent package profiles, inspect `go tool cover -func`, then add only behavior-focused cases for measured uncovered parser/lexer paths. Keep all related tests in the two existing package test files.
