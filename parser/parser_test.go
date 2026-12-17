@@ -2007,6 +2007,39 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 // the complete token stream produced by representative PLRM lexical forms.
 // Lexical decoding is tested in lexer; this test protects the lexer/parser
 // boundary and AST atom/composite classification.
+func TestParseCompositeTokenSpansAcrossCRLF(t *testing.T) {
+	source := "[\r\n /key\r\n (value)\r\n]"
+	program := parseSource(t, source)
+	root := program.Nodes[0]
+	tests := []struct {
+		name string
+		token lexer.Token
+		text string
+		startOffset, endOffset int
+		startLine, startColumn int
+		endLine, endColumn int
+	}{
+		{name: "array opener", token: root.Token, text: "[", startOffset: 0, endOffset: 1, startLine: 1, startColumn: 1, endLine: 1, endColumn: 2},
+		{name: "literal name", token: root.Children[0].Token, text: "/key", startOffset: 4, endOffset: 8, startLine: 2, startColumn: 3, endLine: 2, endColumn: 7},
+		{name: "parenthesized string", token: root.Children[1].Token, text: "(value)", startOffset: 11, endOffset: 18, startLine: 3, startColumn: 2, endLine: 3, endColumn: 9},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if tt.token.Text != tt.text {
+				t.Errorf("token text = %q, want %q", tt.token.Text, tt.text)
+			}
+			if tt.token.Start.Offset != tt.startOffset || tt.token.End.Offset != tt.endOffset {
+				t.Errorf("offset span = [%d,%d), want [%d,%d)", tt.token.Start.Offset, tt.token.End.Offset, tt.startOffset, tt.endOffset)
+			}
+			if tt.token.Start.Line != tt.startLine || tt.token.Start.Column != tt.startColumn ||
+				tt.token.End.Line != tt.endLine || tt.token.End.Column != tt.endColumn {
+				t.Errorf("positions = start %+v end %+v, want start %d:%d end %d:%d",
+					tt.token.Start, tt.token.End, tt.startLine, tt.startColumn, tt.endLine, tt.endColumn)
+			}
+		})
+	}
+}
+
 func TestParseCompositeTokensPreserveExactSourceSpans(t *testing.T) {
 	source := "[1 {2} << /k 3 >>]"
 	program := parseSource(t, source)
