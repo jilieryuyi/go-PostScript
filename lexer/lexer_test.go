@@ -819,3 +819,11 @@ func TestLexBinaryObjectSequenceSystemNameIndex(t *testing.T) {
 		t.Fatalf("system name = %#v", seq.Objects[0].Value)
 	}
 }
+
+func TestLexBinaryPayloadCRLFCrossesTokenBoundary(t *testing.T) {
+	tokens, err := New([]byte{142, 1, '\r', '\n', 'x'}).All()
+	if err != nil { t.Fatal(err) }
+	if tokens[1].Kind != Name || tokens[1].Start.Line != 2 || tokens[1].Start.Column != 1 {
+		t.Fatalf("following token position = %+v, want line 2 column 1", tokens[1].Start)
+	}
+}
