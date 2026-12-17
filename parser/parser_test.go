@@ -582,3 +582,37 @@ func TestParseBinaryFixedPointScaleZeroAsInteger(t *testing.T) {
 		}
 	}
 }
+
+
+func TestParseHomogeneousArrayPreservesIntegerAndRealElementKinds(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		kind lexer.Kind
+		want any
+	}{
+		{"fixed32-be-integer", []byte{149, 0, 0, 1, 0xff, 0xff, 0xff, 0xfe}, lexer.Integer, int64(-2)},
+		{"fixed16-be-integer", []byte{149, 32, 0, 1, 0xff, 0xfe}, lexer.Integer, int64(-2)},
+		{"fixed32-le-integer", []byte{149, 128, 1, 0, 0xfe, 0xff, 0xff, 0xff}, lexer.Integer, int64(-2)},
+		{"fixed16-le-integer", []byte{149, 160, 1, 0, 0xfe, 0xff}, lexer.Integer, int64(-2)},
+		{"fixed32-be-real", []byte{149, 31, 0, 1, 0x40, 0, 0, 0}, lexer.Real, float64(0.5)},
+		{"fixed16-be-real", []byte{149, 47, 0, 1, 0x40, 0}, lexer.Real, float64(0.5)},
+		{"fixed32-le-real", []byte{149, 159, 1, 0, 0, 0, 0, 0x40}, lexer.Real, float64(0.5)},
+		{"fixed16-le-real", []byte{149, 175, 1, 0, 0, 0x40}, lexer.Real, float64(0.5)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New(tt.source).All()
+			if err != nil { t.Fatal(err) }
+			program, err := New(tokens).Parse()
+			if err != nil { t.Fatal(err) }
+			if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 1 {
+				t.Fatalf("program = %#v", program.Nodes)
+			}
+			child := program.Nodes[0].Children[0]
+			if child.Kind != AtomNode || child.Token.Kind != tt.kind || !reflect.DeepEqual(child.Token.Value, tt.want) {
+				t.Fatalf("child = %#v, want %v %#v", child, tt.kind, tt.want)
+			}
+		})
+	}
+}
