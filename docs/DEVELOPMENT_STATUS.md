@@ -915,3 +915,12 @@ go vet ./...
 - 复核 Lexer 二进制对象序列解码的头部长度、记录区边界、数组引用范围、字符串/名称数据偏移、固定点表示及 CRLF 跨 token 边界处理；现有测试已包含相应边界用例，本轮没有发现足以支持修改生产逻辑的新缺陷，因此不做猜测性改动。
 - 对 Run 709 对应 Job 执行单 Job 重试后生成 Run 710，仍在任何步骤执行前失败；Job steps 为空，日志 URL 为空，覆盖率 artifact 也不存在。当前无法获得真实 `go test` 或 `go tool cover` 结果。
 - 当前覆盖率目标仍是 Lexer / Parser 各自 100% 语句覆盖；在恢复可执行 Runner 并取得 profile 前，不宣称达成。
+
+
+## 2026-12-17 — BOS 非法对象字段与计数边界测试
+
+- 在既有 `lexer/lexer_test.go` 的 BOS 畸形输入表中补充 Boolean、Null、Mark 对象的非零保留长度字段用例，验证这些类型的未使用字段必须拒绝非零值。
+- 补充 `decodeBinaryObjectSequence` 的顶层对象数超过 payload 可容纳记录数的直接边界测试；没有新增测试文件，Lexer 测试仍集中维护。
+- 测试提交：`fc4f2329d0d275c65eafb9b9ef81e2699524ca9e`。
+- 对应 GitHub Actions Run 目前仍在初始化后立即失败：Job steps 为空，日志下载返回 BlobNotFound，未产生可用的 Go 测试日志或覆盖率 Artifact。新增用例尚未获得实际执行验证。
+- Lexer / Parser 100% 语句覆盖率目标仍未验证；不能以测试用例静态存在代替运行结果。
