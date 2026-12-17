@@ -764,6 +764,30 @@ func TestLexBinaryObjectSequenceExtendedHeader(t *testing.T) {
 	}
 }
 
+// Multiple name objects may intentionally share the same character storage.
+// This is explicitly encouraged by PLRM because names are unique by definition.
+func TestLexBinaryObjectSequenceSharedNameStorage(t *testing.T) {
+	payload := bosObject(3, 3, 16, false)
+	payload = append(payload, bosObject(3, 3, 16, false)...)
+	payload = append(payload, 'f', 'o', 'o')
+	source := append(bosNormal(128, 2, payload, false), 132, 0, 0, 0, 42)
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("shared name storage rejected: %v", err)
+	}
+	if len(tokens) != 3 || tokens[0].Kind != BinaryObjectSequence ||
+		tokens[1].Kind != Integer || tokens[1].Value != int64(42) {
+		t.Fatalf("tokens after shared-name sequence = %#v", tokens)
+	}
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if len(seq.Objects) != 2 || seq.Objects[0].Value != "foo" || seq.Objects[1].Value != "foo" {
+		t.Fatalf("shared name values = %#v", seq.Objects)
+	}
+	if seq.Objects[0].Value != seq.Objects[1].Value {
+		t.Fatal("shared name text did not decode identically")
+	}
+}
+
 func TestLexBinaryObjectSequenceStringAndNameOffsets(t *testing.T) {
 	payload := bosObject(5, 2, 16, false)
 	payload = append(payload, bosObject(3, 2, 18, false)...)
