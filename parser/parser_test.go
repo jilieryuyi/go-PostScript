@@ -1517,6 +1517,37 @@ func TestParseBinaryObjectSequenceAcceptsArrayAtExactDepthLimit(t *testing.T) {
 
 // TestParseEmptyHomogeneousArrayAtDepthLimit covers the empty representation
 // and confirms a top-level homogeneous array is accepted at depth one.
+func TestParseEmptyBOSArrayReferenceDepthBoundary(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 0}},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}
+	if _, err := NewWithMaxDepth(tokens, 1).Parse(); err == nil {
+		t.Fatal("empty referenced array must count as a nested composite at depth 1")
+	}
+	program, err := NewWithMaxDepth(tokens, 2).Parse()
+	if err != nil {
+		t.Fatalf("depth 2 should accept an empty referenced array: %v", err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("program = %#v, want one root with one empty child array", program)
+	}
+	child := program.Nodes[0].Children[0]
+	if child.Kind != ArrayNode || len(child.Children) != 0 {
+		t.Fatalf("referenced empty array = %#v", child)
+	}
+	ref, ok := child.Token.Value.(lexer.BinaryArrayReference)
+	if !ok || ref.Offset != 1 || ref.Length != 0 {
+		t.Fatalf("empty reference metadata = %#v", child.Token.Value)
+	}
+}
+
 func TestParseEmptyBinaryObjectSequenceAtDepthLimit(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
 		TopLevelCount: 0,
