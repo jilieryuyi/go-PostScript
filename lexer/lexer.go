@@ -95,6 +95,19 @@ type SystemNameResolver interface {
 	ResolveSystemName(index uint32) (name string, ok bool)
 }
 
+// UserNameResolver maps a PLRM user-name-table index to its canonical name.
+type UserNameResolver interface {
+	ResolveUserName(index uint32) (name string, ok bool)
+}
+
+// UserNameResolverFunc adapts a function to UserNameResolver.
+type UserNameResolverFunc func(index uint32) (name string, ok bool)
+
+func (f UserNameResolverFunc) ResolveUserName(index uint32) (string, bool) {
+	if f == nil { return "", false }
+	return f(index)
+}
+
 // SystemNameResolverFunc adapts a function to SystemNameResolver.
 type SystemNameResolverFunc func(index uint32) (name string, ok bool)
 
@@ -105,6 +118,7 @@ func (f SystemNameResolverFunc) ResolveSystemName(index uint32) (string, bool) {
 
 type Lexer struct {
 	systemNames SystemNameResolver
+	userNames UserNameResolver
 	src []byte
 	off int
 	line int
@@ -124,7 +138,20 @@ func New(src []byte) *Lexer {
 // references during scanning. Without a resolver, references remain explicit
 // EncodedSystemName values so callers can resolve them later.
 func NewWithSystemNameResolver(src []byte, resolver SystemNameResolver) *Lexer {
-	return &Lexer{src: src, line: 1, col: 1, systemNames: resolver}
+	return NewWithNameResolvers(src, resolver, nil)
+}
+
+// NewWithUserNameResolver creates a lexer that resolves encoded user-name
+// references during scanning. Without a resolver, references remain explicit
+// EncodedUserName values so callers can resolve them later.
+func NewWithUserNameResolver(src []byte, resolver UserNameResolver) *Lexer {
+	return NewWithNameResolvers(src, nil, resolver)
+}
+
+// NewWithNameResolvers creates a lexer that can resolve both PLRM name tables.
+// A nil resolver leaves references to that table explicitly encoded.
+func NewWithNameResolvers(src []byte, system SystemNameResolver, user UserNameResolver) *Lexer {
+	return &Lexer{src: src, line: 1, col: 1, systemNames: system, userNames: user}
 }
 
 // Next returns the next token, including EOF. Lexical errors are reported
