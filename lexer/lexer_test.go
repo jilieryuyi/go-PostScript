@@ -3236,8 +3236,10 @@ func TestLexASCII85ErrorsPointToOpeningDelimiter(t *testing.T) {
 			t.Fatalf("Lex(%q) error = %#v, want *LexError", source, err)
 		}
 		start := strings.Index(source, "<~")
-		if lexErr.Position.Offset != start || lexErr.Position.Column != start+1 {
-			t.Errorf("Lex(%q) position = %+v, want opening delimiter at offset %d", source, lexErr.Position, start)
+		expectedColumn := start - strings.LastIndex(source[:start], "\n")
+		expectedLine := strings.Count(source[:start], "\n") + 1
+		if lexErr.Position.Offset != start || lexErr.Position.Line != expectedLine || lexErr.Position.Column != expectedColumn {
+			t.Errorf("Lex(%q) position = %+v, want opening delimiter at offset %d line %d column %d", source, lexErr.Position, start, expectedLine, expectedColumn)
 		}
 	}
 }
