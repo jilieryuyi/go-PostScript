@@ -258,3 +258,10 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - PLRM 第三版 §3.14.2 将 binary object sequence 定义为包含一个或多个对象的单一 token；extended header 中 16-bit top-level count 为 0 不代表空数组，而是非法序列。
 - Lexer 在读取 extended header 后立即拒绝零 top-level count；空数组仍可通过一个 top-level array object（Type 9，length 0）表示。
 - 将原先接受空 extended BOS 的测试改为覆盖 128/129/130/131 四种编码均拒绝零对象数，保持测试集中于 lexer/lexer_test.go。
+
+
+### BOS Type 2 的 32-bit fixed-point scale 限制
+
+- PLRM §3.14.2 表 3.27 规定 Type 2 的 length=0 表示浮点数，非零表示 fixed-point scale；§3.14.1 对 32-bit fixed-point 的 scale 定义为 0–31。
+- 修复此前将任意 uint16 length 当作 scale 的宽松行为：Type 2 length 大于 31 现在报 malformed BOS；0 仍表示 IEEE/native float，1–31 仍表示 32-bit fixed-point。
+- `lexer/lexer_test.go` 的 `TestLexBinaryObjectSequenceAccepts32BitFixedPointScaleBoundary` 验证合法边界 1/31；`TestLexBinaryObjectSequenceRejectsMalformedInputs` 增加 32 和 65535 的非法输入。测试文件不拆分。
