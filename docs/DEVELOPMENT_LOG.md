@@ -1135,3 +1135,11 @@
 - 已将子节点数量断言修正为 6；未修改 Parser 生产逻辑，测试仍集中在 `parser/parser_test.go`。
 - 提交：`302230d306faabb70600c6b7183a7b79ddeb569c`。
 - 尚未取得 Go 工具链实际执行结果；GitHub Actions Runner 近期在分配/创建 steps 前失败，不能宣称本测试或全量测试已通过。
+
+
+## 2026-12-17 — Lexer / Parser 覆盖率攻坚状态复核（Run 716）
+
+- 核对最新 main HEAD `93d0a4737df7671939c88c402ed923b5acc4822e` 的 Go CI：Run 716（`50002624357`）失败；Job `test` 返回 `runner_id=0`、`steps=null`、`logs_url=null`，没有任何可核验的测试步骤或日志。
+- CI workflow 已配置 gofmt 检查、全量测试、Lexer/Parser 独立 cover profile、race、三组 fuzz 与 vet；但 Runner 未启动，不能将 workflow 失败归因为源码问题，也不能声称任何检查已通过。
+- 复核 Parser 解析入口和 BOS 物化测试组织，维持 `parser/parser_test.go` 单文件集中；Lexer 对应测试维持 `lexer/lexer_test.go`，不新增零散测试文件。
+- 当前没有覆盖率 profile，因此本轮不以静态推断补写生产逻辑或报告百分比。恢复 Runner 后，第一优先级是运行 `go test ./...` 与两个独立 cover profile，再按未覆盖语句补测至 100%。
