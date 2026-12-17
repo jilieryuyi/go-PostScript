@@ -640,3 +640,9 @@ go vet ./...
 
 - `FuzzParserNeverPanics` 新增数组/过程/字典交错嵌套种子，并校验成功解析 AST 的节点类型一致性、Atom 叶节点约束和默认深度上限。
 - 代码提交：`3c30a52e62d90428a0b7612f1cdd5281f7555089`。尚未获得实际 Go 执行和覆盖率数据。
+
+## 2026-12-17 — Parser 同级复合对象深度预算
+
+- 新增同级复合对象回归测试，覆盖 Array、Procedure、Dictionary、BOS 和 Homogeneous Number Array 在 maxDepth=1 时依次解析。
+- 验证深度计数在每个顶层复合对象结束后释放；代码提交：`b07d3fbebd66729aea7c88473a66c8c0f7eaa867`。
+- 尚未获得有效 Runner 测试结果及覆盖率报告。
