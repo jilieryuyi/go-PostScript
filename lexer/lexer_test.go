@@ -2923,3 +2923,63 @@ func TestDecodeBinaryObjectSequenceRejectsPartialObjectRecord(t *testing.T) {
 		t.Fatalf("decodeBinaryObjectSequence() error = %v, want partial-record boundary error", err)
 	}
 }
+
+
+// TestDecodeBinaryObjectSequenceRejectsCharacterDataOffsetsOutsidePayload
+// exercises the independent name and string offset guards.
+func TestDecodeBinaryObjectSequenceRejectsCharacterDataOffsetsOutsidePayload(t *testing.T) {
+	tests := []struct {
+		name string
+		object []byte
+		want string
+	}{
+		{
+			name: "name offset",
+			object: bosObject(3, 1, 8, false),
+			want: "name offset is outside sequence bounds",
+		},
+		{
+			name: "string offset",
+			object: bosObject(5, 1, 8, false),
+			want: "string offset is outside sequence bounds",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := decodeBinaryObjectSequence(128, 1, 12, tt.object, false, nil)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("decodeBinaryObjectSequence() error = %v, want %q", err, tt.want)
+			}
+		})
+	}
+}
+
+// TestDecodeBinaryObjectSequenceRejectsInconsistentDeclaredSizes checks the
+// decoder's payload-length and inferred-header-size preconditions.
+func TestDecodeBinaryObjectSequenceRejectsInconsistentDeclaredSizes(t *testing.T) {
+	payload := bosObject(1, 0, 7, false)
+	tests := []struct {
+		name string
+		totalSize int
+		want string
+	}{
+		{
+			name: "declared size smaller than payload",
+			totalSize: 7,
+			want: "sequence length is smaller than payload",
+		},
+		{
+			name: "inferred header size is invalid",
+			totalSize: 8,
+			want: "invalid sequence header size",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := decodeBinaryObjectSequence(128, 1, tt.totalSize, payload, false, nil)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("decodeBinaryObjectSequence() error = %v, want %q", err, tt.want)
+			}
+		})
+	}
+}
