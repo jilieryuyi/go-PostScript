@@ -2623,6 +2623,44 @@ func TestLexerKindStringExhaustive(t *testing.T) {
 	}
 }
 
+// TestScanBinaryEntryGuards covers invalid internal entry states without
+// allowing a nil receiver, EOF, or a non-binary byte to panic or consume data.
+func TestScanBinaryEntryGuards(t *testing.T) {
+	start := Position{Offset: 4, Line: 2, Column: 3}
+	tests := []struct {
+		name string
+		lexer *Lexer
+		wantMessage string
+	}{
+		{name: "nil lexer", lexer: nil, wantMessage: "nil lexer"},
+		{name: "eof", lexer: New(nil), wantMessage: "unexpected end of input"},
+		{name: "ascii byte", lexer: New([]byte("x")), wantMessage: "invalid binary token introducer"},
+		{name: "low control byte", lexer: New([]byte{127}), wantMessage: "invalid binary token introducer"},
+		{name: "high byte outside binary range", lexer: New([]byte{160}), wantMessage: "invalid binary token introducer"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := tt.lexer.scanBinary(start)
+			if err == nil {
+				t.Fatal("scanBinary() error = nil, want LexError")
+			}
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error type = %T, want *LexError", err)
+			}
+			if lexErr.Position != start {
+				t.Errorf("error position = %+v, want %+v", lexErr.Position, start)
+			}
+			if !strings.Contains(lexErr.Message, tt.wantMessage) {
+				t.Errorf("error message = %q, want substring %q", lexErr.Message, tt.wantMessage)
+			}
+			if tt.lexer != nil && tt.lexer.off != 0 {
+				t.Errorf("lexer offset = %d, want unchanged offset 0", tt.lexer.off)
+			}
+		})
+	}
+}
+
 // TestScanWordRejectsEmptyInternalInput exercises defensive branches used
 // when scanWord is called directly with a delimiter or at end of input.
 func TestScanWordRejectsEmptyInternalInput(t *testing.T) {
