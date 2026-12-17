@@ -1182,3 +1182,10 @@
 - 对 Go CI Run 754 与 Runner Diagnostic Run 42 执行 failed-job rerun。重试产生 Run 756（Go CI）和 Run 44（Runner Diagnostic），但两个 Job 仍在执行步骤初始化前失败，`steps=null`、`logs_url=null`。
 - 本轮没有获得可用 Go 测试结果或覆盖率数据，也没有修改生产源码。当前阻塞已进一步确认在 Runner 执行启动阶段，而不是某个已运行的 Go 测试断言。
 - 后续优先恢复 Actions Runner 或可联网的本地 Go 执行环境，再以实际 coverprofile 驱动补测。
+
+
+## 2026-12-17 — Runner 初始化失败的进一步证据（Run 758 / 46）
+
+- 读取 Run 758 的原始 Job API：`runner_id=0`、`runner_name` 为空、`steps=[]`，Job 仅持续约 2 秒即结束；Runner Diagnostic Run 46 也没有任何执行步骤。
+- Run 758 没有生成 Artifact，Lexer/Parser 覆盖率文件未产生。可用读取接口未能获取 Check Run 的 annotation 内容。
+- 当前阻塞可明确定位为 GitHub Actions Job 在 Runner 分配/启动前失败，而非 Go 源码测试断言失败。没有据此修改生产代码。
