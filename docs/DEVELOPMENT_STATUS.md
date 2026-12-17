@@ -1095,3 +1095,10 @@ go vet ./...
 - 再尝试从执行容器浅克隆仓库以运行本地 Go 测试，失败原因为 DNS 无法解析 `github.com`。因此当前既没有 GitHub Runner 执行通道，也没有本地网络克隆通道。
 - 静态审查 Parser 94 个测试函数及实现入口，现有用例已覆盖多类解析错误、复合结构、BOS 对象与数组引用边界。没有 coverprofile 时，无法证明具体剩余未覆盖语句；本轮不增加推测性测试、不修改解析语义。
 - Lexer / Parser 100% 语句覆盖率仍未验证。解除阻塞后应首先运行 `go test ./...`、分别生成 `lexer.cover` 与 `parser.cover`，再按报告精确补齐；测试继续集中在各自模块现有测试文件。
+
+
+## 2026-12-17 — Go CI 774 重试结果
+
+- 对 Go CI Run `50009187431` 执行了一次 GitHub Actions failed-jobs 重试（run_attempt 2）。重试后的 Job `154155580444` 再次在约 2 秒内结束，`runner_id=0`、`runner_name=""`、`steps=[]`，结论仍为 failure。
+- 重试没有进入 checkout、setup-go 或任何 Go 命令；因此它没有产生新的测试、覆盖率、race、fuzz 或 vet 结果。
+- 本轮不提交未经执行验证的解析器/测试改动。持续阻塞的证据已从单次失败扩展为多次自动运行及一次手动重试均未分配 Runner。
