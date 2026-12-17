@@ -135,6 +135,10 @@ func (l *Lexer) advanceOpaque(n int) {
 	end := l.off + n
 	for l.off < end {
 		b := l.src[l.off]
+		if l.pendingCR {
+			l.pendingCR = false
+			if b == '\n' { l.off++; continue }
+		}
 		l.off++
 		switch b {
 		case '\r':
