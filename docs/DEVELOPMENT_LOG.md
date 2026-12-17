@@ -964,3 +964,10 @@
 - 新增 `TestParseNumberIntegerRangeAndOverflow`，用表驱动方式覆盖有符号 64 位整数边界、超界十进制整数的 float64 回退、radix 64 位无符号边界与溢出，以及极大十进制数的浮点溢出拒绝。
 - 继续将 Lexer 数值测试集中维护在 `lexer/lexer_test.go`，没有创建零散测试文件。
 - 提交：`f2a09ce9f6cbdb59cbb2b411532bc6a1a8cea4e1`。尚未执行 Go 测试。
+
+
+## 2026-12-17 — Parser 复合对象深度计数回归
+
+- 新增直接调用 `parseComposite` / `parseDictionary` 的回归测试，覆盖成功、错配结束符、未闭合 EOF 三种返回路径，确保 defer 清理深度计数。
+- 测试集中追加至 `parser/parser_test.go`，未增加分散文件。
+- 提交：`eb7eb0ee2a0105ab3ab66adb3c21b357a1d3492a`；未声称测试已运行。
