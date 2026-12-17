@@ -502,3 +502,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 继续核查没有取得可用源码执行通道：GitHub Actions 没有 runner/steps，本地浅克隆因 DNS 无法解析 `github.com` 而失败。因此本轮未执行 Go 编译、测试、Race/Fuzz/Vet 或 coverage。
 - Lexer / Parser 语句覆盖率仍为**未测量**，100% 未验收。测试文件仍分别集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。没有真实未覆盖行数据，不新增猜测性测试或修改生产解析逻辑。
 - 后续需要仓库/组织管理员从 GitHub Actions 服务状态、托管 Runner 分配、账户/组织配额与策略限制侧排查；恢复后先跑 `go test ./...` 和两个独立 coverprofile，再按实际未覆盖语句集中补测。
+
+
+## 2026-12-18 — Go CI #1298 failed-job retry verification
+
+- Repository metadata confirms the repository is private and the connected GitHub identity has admin/push permissions; this does not grant visibility into organization-level hosted-runner allocation or billing controls.
+- For Go CI Run `50107162426` (attempt 1), explicitly re-ran failed test Job `154494131896`. GitHub accepted the retry and created attempt 2 Job `154494510036`; it completed failure with `steps=null` within seconds. No checkout, Go setup, test, or coverage command ran.
+- Runner Diagnostic #586 remains queued for macOS while its other OS smoke-test jobs have repeatedly failed before steps. The repeated cross-OS pattern plus empty Go CI steps is consistent with an execution/runner allocation blocker, but does not identify the exact account, organization, service, or policy cause.
+- Local environment check confirms Go `1.23.2` and Git are installed, but `github.com` cannot be resolved from the container; source checkout is therefore still unavailable locally. No Go package tests or coverprofiles were generated.
+- Lexer/Parser statement coverage remains **unmeasured**, 100% unaccepted. Keep tests consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`; do not change parser behavior or invent tests without execution/coverage evidence.
+- Required administrator-side follow-up: inspect Actions hosted-runner availability, account/organization billing and concurrency limits, and repository/organization Actions policies. Once execution is restored, run `go test ./...`, per-package coverage profiles, Race, Fuzz, and Vet.
