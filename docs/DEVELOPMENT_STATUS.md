@@ -596,3 +596,9 @@ go vet ./...
 - `parser/parser_test.go` 的 `FuzzParserArbitraryTokenStreams` 已扩展有效/非法 token 流种子，并在 BOS/HNA 载荷中同时构造可成功物化与应拒绝的数据形态。
 - 本次提交：`82a96782a054f983f958fdaf03815f29280a5603`。测试仍集中在 Parser 单一主测试文件。
 - 仍无可核验 Go 执行结果；不得把 Fuzz 种子扩展等同于 Fuzz 已运行，也不得报告 100% 覆盖率。
+
+## 2026-12-17 — Parser Token 流 Fuzz 纳入 CI
+
+- `.github/workflows/ci.yml` 现分别执行 `FuzzParserNeverPanics`（源代码→Lexer→Parser）和 `FuzzParserArbitraryTokenStreams`（直接 Token 流→Parser）。
+- workflow 提交：`7add93816d00db5555d74916fdd473be71e9d85b`。待 Runner 正常启动后验证两项 Fuzz 是否实际执行。
+- 当前仍没有可核验的 Go 测试、Fuzz、race、vet 或 coverage 结果；100% 目标未测量。
