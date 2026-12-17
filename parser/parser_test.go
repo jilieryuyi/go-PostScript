@@ -4030,9 +4030,9 @@ func TestParseObjectAdvancesCursorAfterValidArrayPayloads(t *testing.T) {
 
 func TestCompositeParsersRollbackCursorOnFailure(t *testing.T) {
 	tests := []struct {
-		name  string
+		name   string
 		tokens []lexer.Token
-		parse func(*Parser) (Node, error)
+		parse  func(*Parser) (Node, error)
 	}{
 		{
 			name: "array illegal child",
@@ -4045,14 +4045,14 @@ func TestCompositeParsersRollbackCursorOnFailure(t *testing.T) {
 			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
 		},
 		{
-			name: "array mismatched closer",
+			name:   "array mismatched closer",
 			tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.DictionaryEnd}},
-			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+			parse:  func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
 		},
 		{
-			name: "array unterminated",
+			name:   "array unterminated",
 			tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.EOF}},
-			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+			parse:  func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
 		},
 		{
 			name: "dictionary illegal child",
@@ -4065,14 +4065,14 @@ func TestCompositeParsersRollbackCursorOnFailure(t *testing.T) {
 			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
 		},
 		{
-			name: "dictionary mismatched closer",
+			name:   "dictionary mismatched closer",
 			tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.ProcedureEnd}},
-			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+			parse:  func(p *Parser) (Node, error) { return p.parseDictionary() },
 		},
 		{
-			name: "dictionary unterminated",
+			name:   "dictionary unterminated",
 			tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.EOF}},
-			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+			parse:  func(p *Parser) (Node, error) { return p.parseDictionary() },
 		},
 	}
 	for _, tt := range tests {
@@ -4094,21 +4094,21 @@ func TestCompositeParsersRollbackCursorOnFailure(t *testing.T) {
 
 func TestCompositeParsersCommitCursorOnSuccess(t *testing.T) {
 	tests := []struct {
-		name   string
-		tokens []lexer.Token
-		parse  func(*Parser) (Node, error)
+		name    string
+		tokens  []lexer.Token
+		parse   func(*Parser) (Node, error)
 		wantPos int
 	}{
 		{
-			name: "array",
-			tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.ArrayEnd}},
-			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+			name:    "array",
+			tokens:  []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.ArrayEnd}},
+			parse:   func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
 			wantPos: 3,
 		},
 		{
-			name: "dictionary",
-			tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.DictionaryEnd}},
-			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+			name:    "dictionary",
+			tokens:  []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.DictionaryEnd}},
+			parse:   func(p *Parser) (Node, error) { return p.parseDictionary() },
 			wantPos: 3,
 		},
 	}
