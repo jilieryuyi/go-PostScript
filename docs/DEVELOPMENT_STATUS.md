@@ -416,3 +416,9 @@ go vet ./...
 - 修复 `skipSpaceAndComments`，将 FF 纳入注释终止符；FF 本身仍按 PostScript 空白字符处理。
 - 在 `lexer/lexer_test.go` 增加 `TestLexCommentTerminatesAtFormFeed`，验证注释前后名称分离、EOF 和源位置；未新增测试文件。
 - 本次源码与测试已提交 main。测试尚待具备可用步骤/日志的 Go CI Runner 验证。
+
+## 2026-12-17 — 注释内容分隔符边界测试
+
+- 新增 `TestLexCommentConsumesAllDelimitersUntilFormFeed`，验证注释中的括号、方括号、花括号、尖括号、斜杠和百分号均作为普通注释内容处理，不会提前结束注释；只有 Form Feed 才结束该注释。
+- 测试放在既有 `lexer/lexer_test.go`，未新增测试文件。
+- 重跑 Go CI Run 428 后，Job 仍返回 `steps=null`、`logs_url=null`；无法确认测试命令是否执行。当前新增测试也尚未获得可验证的执行结果。
