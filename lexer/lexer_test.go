@@ -4172,3 +4172,43 @@ func TestLexStringLineContinuationPreservesSourcePositions(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexHexStringsAcceptEveryPostScriptWhitespaceByte(t *testing.T) {
+	tests := []struct {
+		name   string
+		source []byte
+		want   string
+	}{
+		{name: "nul", source: []byte{'<', '4', 0, '1', '>'}, want: "A"},
+		{name: "tab", source: []byte{'<', '4', '\\t', '1', '>'}, want: "A"},
+		{name: "line-feed", source: []byte{'<', '4', '\\n', '1', '>'}, want: "A"},
+		{name: "form-feed", source: []byte{'<', '4', '\\f', '1', '>'}, want: "A"},
+		{name: "carriage-return", source: []byte{'<', '4', '\\r', '1', '>'}, want: "A"},
+		{name: "space", source: []byte{'<', '4', ' ', '1', '>'}, want: "A"},
+		{name: "odd-nibble-across-whitespace", source: []byte{'<', 'A', '\\r', '\\n', '>'}, want: "\\xa0"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New(tt.source).All()
+			if err != nil {
+				t.Fatalf("lex % x: %v", tt.source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != String || tokens[0].Value != tt.want {
+				t.Fatalf("tokens = %#v, want one String with value % x", tokens, []byte(tt.want))
+			}
+		})
+	}
+}
+
+func TestLexHexErrorPositionAfterCRLF(t *testing.T) {
+	_, err := New([]byte("<A\\r\\nG>")).All()
+	lexErr, ok := err.(*LexError)
+	if !ok {
+		t.Fatalf("error = %#v, want *LexError", err)
+	}
+	want := Position{Offset: 4, Line: 2, Column: 1}
+	if lexErr.Position != want {
+		t.Fatalf("error position = %+v, want %+v", lexErr.Position, want)
+	}
+}
