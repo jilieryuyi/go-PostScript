@@ -922,7 +922,17 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, err := New(tt.source).All(); err == nil { t.Fatalf("expected error for %v", tt.source) }
+			_, err := New(tt.source).All()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("position = %+v, want binary object sequence start", lexErr.Position)
+			}
+			if !strings.HasPrefix(lexErr.Message, "binary object sequence: ") {
+				t.Errorf("message = %q, want binary object sequence context", lexErr.Message)
+			}
 		})
 	}
 }
