@@ -457,3 +457,9 @@
 - 最新 Go CI Run `50093848237` / Job `154459104962` 在 Runner 分配阶段失败，`runner_id=0` 且 `steps=[]`；没有任何 Go 测试或覆盖率命令执行证据。容器内克隆仓库也因无法解析 `github.com` 失败。
 - Lexer / Parser 语句覆盖率均为**未测量**，100% 目标未验收。不得将 Runner 启动失败表述为代码测试失败或通过。
 - 下一步：恢复可执行 Runner/本地源码环境后，先运行 `go test ./...` 和两个包独立 coverprofile，再按真实未覆盖语句在既有模块测试文件中补齐。
+
+
+## 2026-12-18 — Go CI 重跑结果
+
+- Go CI Run `50097658427` Attempt 2 的 Job `154460892411` 仍以 failure 结束，且没有步骤/日志记录；未能执行 Go 测试和覆盖率采集。
+- Lexer / Parser 覆盖率仍为**未测量**，100% 验收目标未完成。测试仍分别集中在 `lexer/lexer_test.go`、`parser/parser_test.go`。需要先恢复 GitHub Runner 或本地 Go 执行环境。
