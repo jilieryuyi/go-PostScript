@@ -310,11 +310,13 @@ func parseNumber(s string) (any, bool) {
 		if !radixDigits(parts[1], base) {
 			return nil, false
 		}
-		n, err := strconv.ParseInt(parts[1], base, 64)
+		n, err := strconv.ParseUint(parts[1], base, 64)
 		if err != nil {
 			return nil, false
 		}
-		return n, true
+		// PostScript radix integers are unsigned bit patterns. Interpreting
+		// the bits as int64 preserves the specified two's-complement value.
+		return int64(n), true
 	}
 	if strings.ContainsAny(s, ".eE") {
 		if !realSyntax(s) {
@@ -330,10 +332,16 @@ func parseNumber(s string) (any, bool) {
 		return nil, false
 	}
 	n, err := strconv.ParseInt(s, 10, 64)
-	if err != nil {
+	if err == nil {
+		return n, true
+	}
+	// Decimal integers outside the implementation's integer range are
+	// represented as real numbers when they remain representable as float64.
+	real, realErr := strconv.ParseFloat(s, 64)
+	if realErr != nil {
 		return nil, false
 	}
-	return n, true
+	return real, true
 }
 
 // radixDigits validates an unsigned digit sequence for the requested radix.
