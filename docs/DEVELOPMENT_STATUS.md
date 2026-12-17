@@ -1042,3 +1042,11 @@ go vet ./...
 - 尝试读取仓库 Actions permissions / runners 管理 API，当前 GitHub 连接不允许访问这些管理端点；无法代替仓库管理员查看或更改账户/仓库设置。
 - 当前 `main` 生产源码没有新增修改。本轮仍未执行 gofmt、`go test ./...`、race、fuzz、vet，也未生成 Lexer/Parser coverprofile。100% 语句覆盖率未验证。
 - 后续应由仓库管理员在 GitHub Settings → Actions 检查 Actions 权限、Runner 可用性与账户使用限制；一旦 Runner 恢复，先获取完整测试日志和 `lexer.cover` / `parser.cover`，再按真实未覆盖语句补测。
+
+
+## 2026-12-17 — Windows Hosted Runner 交叉验证（Diagnostic Run 764）
+
+- 将独立诊断工作流 `.github/workflows/runner-diagnostic.yml` 的 Runner 标签从 `ubuntu-latest` 改为 `windows-latest`，并将 smoke step 改为 PowerShell，仅输出 Runner OS、架构与 UTC 时间；正式 Go CI `.github/workflows/ci.yml` 未改变，仍使用 `ubuntu-24.04`。
+- 诊断提交：`ec338d6afc49fed0d78fad5e951564f217d06f48`。Windows Diagnostic Run `50007635697`，Job `154148968992` 最终 failure；原始 Job API 显示 `runner_id=0`、`runner_name` 为空、`steps=[]`，没有进入 PowerShell step。
+- 结合此前 `ubuntu-24.04`、`ubuntu-latest` 两种 Linux 标签下的失败，当前已观察到 Linux 与 Windows Hosted Runner 都未能分配。证据进一步指向仓库/账户级 Hosted Runner 调度或策略问题，而非 Go 版本、项目测试或某个 Linux 镜像标签；仍不能仅凭当前数据断言具体账户额度或策略原因。
+- 本轮没有执行 Go 测试、race、fuzz、vet 或覆盖率采集；Lexer/Parser 100% 语句覆盖率仍未验证。下一步需由仓库管理员检查 Actions 账单/使用限制、组织与仓库 Actions policy、GitHub Status，并确认是否允许 GitHub-hosted runners。
