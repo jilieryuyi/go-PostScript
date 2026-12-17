@@ -3949,3 +3949,80 @@ func TestParserInternalBoundaryHelpersRejectNegativeCursor(t *testing.T) {
 		t.Fatalf("endPosition() at negative cursor = %+v, want final token end %+v", got, last.End)
 	}
 }
+
+
+func TestParseObjectPreservesCursorOnInvalidArrayPayloads(t *testing.T) {
+	tests := []struct {
+		name  string
+		kind  lexer.Kind
+		value any
+	}{
+		{
+			name:  "binary sequence wrong payload type",
+			kind:  lexer.BinaryObjectSequence,
+			value: "not a sequence",
+		},
+		{
+			name:  "binary sequence invalid child object",
+			kind:  lexer.BinaryObjectSequence,
+			value: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects:       []lexer.BinaryObject{{Type: 1, Value: "not an integer"}},
+			},
+		},
+		{
+			name:  "homogeneous array wrong payload type",
+			kind:  lexer.HomogeneousNumberArray,
+			value: "not an array",
+		},
+		{
+			name:  "homogeneous array invalid element",
+			kind:  lexer.HomogeneousNumberArray,
+			value: []any{int64(1), "not a number"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New([]lexer.Token{{Kind: tt.kind, Value: tt.value}})
+			if _, err := p.parseObject(); err == nil {
+				t.Fatal("parseObject() error = nil, want malformed array payload error")
+			}
+			if p.pos != 0 {
+				t.Errorf("parser cursor after failure = %d, want unchanged cursor 0", p.pos)
+			}
+		})
+	}
+}
+
+func TestParseObjectAdvancesCursorAfterValidArrayPayloads(t *testing.T) {
+	tests := []struct {
+		name  string
+		kind  lexer.Kind
+		value any
+	}{
+		{
+			name: "valid binary sequence",
+			kind: lexer.BinaryObjectSequence,
+			value: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(42)}},
+			},
+		},
+		{
+			name:  "valid homogeneous array",
+			kind:  lexer.HomogeneousNumberArray,
+			value: []any{int64(1), float64(2.5)},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New([]lexer.Token{{Kind: tt.kind, Value: tt.value}})
+			if _, err := p.parseObject(); err != nil {
+				t.Fatalf("parseObject() error = %v", err)
+			}
+			if p.pos != 1 {
+				t.Errorf("parser cursor after success = %d, want 1", p.pos)
+			}
+		})
+	}
+}
