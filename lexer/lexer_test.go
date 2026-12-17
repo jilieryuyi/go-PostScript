@@ -2983,3 +2983,56 @@ func TestDecodeBinaryObjectSequenceRejectsInconsistentDeclaredSizes(t *testing.T
 		})
 	}
 }
+
+
+func TestPLRMSystemNameTableIndices(t *testing.T) {
+	resolver := PLRMSystemNameTable{}
+	tests := []struct {
+		index uint32
+		want string
+		ok bool
+	}{
+		{0, "abs", true},
+		{48, "cvs", true},
+		{49, "cvs", true},
+		{225, "setpattern", true},
+		{226, "", false},
+		{255, "", false},
+		{256, "=", true},
+		{368, "wait", true},
+		{376, "A", true},
+		{427, "z", true},
+		{428, "setvmthreshold", true},
+		{429, "<<", true},
+		{430, ">>", true},
+		{480, "DeviceN", true},
+		{481, "", false},
+	}
+	for _, tt := range tests {
+		got, ok := resolver.ResolveSystemName(tt.index)
+		if got != tt.want || ok != tt.ok {
+			t.Errorf("ResolveSystemName(%d) = (%q, %v), want (%q, %v)", tt.index, got, ok, tt.want, tt.ok)
+		}
+	}
+}
+
+func TestLexBinaryTokensResolvePLRMSystemNames(t *testing.T) {
+	for _, tt := range []struct {
+		token byte
+		wantKind Kind
+	}{
+		{145, LiteralName},
+		{146, Name},
+	} {
+		tokens, err := NewWithSystemNameResolver([]byte{tt.token, 0}, PLRMSystemNameTable{}).All()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if tokens[0].Kind != tt.wantKind || tokens[0].Value != "abs" {
+			t.Fatalf("token %d = (%v, %#v), want (%v, abs)", tt.token, tokens[0].Kind, tokens[0].Value, tt.wantKind)
+		}
+	}
+	if _, err := NewWithSystemNameResolver([]byte{146, 226}, PLRMSystemNameTable{}).All(); err == nil {
+		t.Fatal("binary token accepted unassigned system-name index 226")
+	}
+}
