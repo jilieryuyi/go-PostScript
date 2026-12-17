@@ -1035,3 +1035,12 @@
 - 在既有 parser/parser_test.go 新增 TestCompositeParserEntryGuards，覆盖上述 7 种异常入口，不增加测试文件。
 - 相关提交：ad2cb8f（入口保护）、58ed009（回归测试）、fcf8d6a 与 1a71972（测试 import / 表格格式整理）。
 - 当前只能确认代码与测试用例已写入 main；尚未在可执行 Go 环境运行 gofmt/go test。GitHub Actions 仍未返回可用 job steps，不能声称测试通过或覆盖率提高。
+
+
+## 2026-12-17 — Parser 复合结构分隔符契约校验
+
+- 延续入口审计，发现 parseComposite 虽校验 NodeKind 与 opener，但没有校验调用方传入的 closing Token 是否与节点类型匹配；内部错误调用可能将不一致的分隔符契约带入解析循环。
+- 增加 ArrayNode 必须使用 ArrayEnd、ProcedureNode 必须使用 ProcedureEnd 的入口校验，错误时返回 SyntaxError。
+- 在 parser/parser_test.go 的 TestCompositeParserEntryGuards 中增加两个反向错误 closer 场景；仍集中在原测试文件，不新增测试文件。
+- 代码提交：2a1906b；回归测试提交：db27503。
+- 当前未取得 Go 工具链实际执行结果；GitHub Actions Job 仍未返回可检查的 steps，不能声称测试通过或覆盖率达标。
