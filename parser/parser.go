@@ -502,7 +502,7 @@ func (p *Parser) parseDictionary() (Node, error) {
 	p.depth++
 	defer func() { p.depth-- }()
 	p.pos++
-	node := Node{Kind: DictionaryNode, Token: open}
+	node := Node{Kind: DictionaryNode, Token: open, Executable: true}
 	for {
 		tok, ok := p.current()
 		if !ok || tok.Kind == lexer.EOF {
