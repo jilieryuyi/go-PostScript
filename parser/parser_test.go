@@ -4607,3 +4607,36 @@ func TestCloneTokenValueDiscoversAnyPayloadsInBinaryObjectCapacityTail(t *testin
 		t.Fatalf("shared clone mutation not visible across capacity tail: top=%#v tail=%#v", clonedTop, clonedTail)
 	}
 }
+
+
+func TestParseBinaryObjectSequenceUsesDeclaredTopLevelCount(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: int64(17)},
+			{Type: 1, Value: int64(23)},
+			{Type: 5, Value: "referenced-only"},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+	}
+	root := program.Nodes[0]
+	if root.Kind != ArrayNode || len(root.Children) != 1 {
+		t.Fatalf("BOS root = %#v, want one declared top-level child", root)
+	}
+	if got := root.Children[0].Token.Value; got != int64(17) {
+		t.Fatalf("declared top-level value = %#v, want 17", got)
+	}
+	if root.Children[0].Token.Value == int64(23) || root.Children[0].Token.Value == "referenced-only" {
+		t.Fatalf("object-table tail leaked into top-level AST: %#v", root.Children)
+	}
+}
