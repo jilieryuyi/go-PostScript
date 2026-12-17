@@ -26,6 +26,7 @@ const (
 	ProcedureEnd
 	DictionaryStart
 	DictionaryEnd
+	ImmediatelyEvaluatedName
 )
 
 func (k Kind) String() string {
@@ -42,6 +43,7 @@ func (k Kind) String() string {
 	case ProcedureEnd: return "}"
 	case DictionaryStart: return "<<"
 	case DictionaryEnd: return ">>"
+	case ImmediatelyEvaluatedName: return "ImmediatelyEvaluatedName"
 	default: return "Illegal"
 	}
 }
@@ -155,16 +157,25 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 }
 
 func (l *Lexer) scanName(start Position, literal bool) (Token, error) {
-	if literal { l.advance() }
-	nameStart := l.off
-	for !l.eof() && !isDelimiterOrSpace(l.peek()) { l.advance() }
-	if nameStart == l.off {
-		return Token{}, &LexError{Position: start, Message: "empty literal name"}
-	}
-	value, err := decodeName(l.src[nameStart:l.off])
-	if err != nil { return Token{}, &LexError{Position: start, Message: err.Error()} }
 	kind := Name
-	if literal { kind = LiteralName }
+	if literal {
+		l.advance() // /
+		kind = LiteralName
+		if !l.eof() && l.peek() == '/' {
+			l.advance() // second slash: immediately evaluated name
+			kind = ImmediatelyEvaluatedName
+		}
+	}
+	nameStart := l.off
+	for !l.eof() && !isDelimiterOrSpace(l.peek()) {
+		l.advance()
+	}
+	// The PostScript syntax explicitly permits / as an empty literal name.
+	// The // prefix similarly represents an immediately evaluated empty name.
+	value, err := decodeName(l.src[nameStart:l.off])
+	if err != nil {
+		return Token{}, &LexError{Position: start, Message: err.Error()}
+	}
 	return l.token(kind, start, value), nil
 }
 
