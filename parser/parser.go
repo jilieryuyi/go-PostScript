@@ -249,13 +249,13 @@ func (p *Parser) parseObject() (Node, error) {
 	case lexer.Illegal:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "illegal token"}
 	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean, lexer.EncodedName, lexer.Null, lexer.Mark:
+		if err := validateAtomPayload(tok); err != nil {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
 		p.pos++
 		executable := tok.Kind == lexer.Name
 		if tok.Kind == lexer.EncodedName {
-			encoded, ok := tok.Value.(lexer.EncodedSystemName)
-			if !ok {
-				return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid encoded system-name payload"}
-			}
+			encoded := tok.Value.(lexer.EncodedSystemName)
 			executable = !encoded.Literal
 		}
 		return Node{Kind: AtomNode, Token: tok, Executable: executable}, nil
@@ -484,6 +484,27 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		executable = !encoded.Literal
 	}
 	return Node{Kind: AtomNode, Token: token, Executable: executable}, nil
+}
+
+// validateAtomPayload enforces the value representation emitted by the lexer.
+// Rejecting malformed externally supplied tokens prevents downstream consumers
+// from receiving an atom whose Kind and Value disagree.
+func validateAtomPayload(tok lexer.Token) error {
+	switch tok.Kind {
+	case lexer.Integer:
+		if _, ok := tok.Value.(int64); !ok { return fmt.Errorf("invalid integer token payload: %T", tok.Value) }
+	case lexer.Real:
+		if _, ok := tok.Value.(float64); !ok { return fmt.Errorf("invalid real token payload: %T", tok.Value) }
+	case lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String:
+		if _, ok := tok.Value.(string); !ok { return fmt.Errorf("invalid %s token payload: %T", tok.Kind, tok.Value) }
+	case lexer.Boolean:
+		if _, ok := tok.Value.(bool); !ok { return fmt.Errorf("invalid boolean token payload: %T", tok.Value) }
+	case lexer.EncodedName:
+		if _, ok := tok.Value.(lexer.EncodedSystemName); !ok { return fmt.Errorf("invalid encoded system-name payload: %T", tok.Value) }
+	case lexer.Null, lexer.Mark:
+		if tok.Value != nil { return fmt.Errorf("invalid %s token payload: %T", tok.Kind, tok.Value) }
+	}
+	return nil
 }
 
 // endPosition returns the next token's start or, for a truncated token
