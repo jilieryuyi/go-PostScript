@@ -27,6 +27,9 @@
 | Dictionary delimiters | `<<`、`>>` | implemented |
 | Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
+| Binary token encoding | LanguageLevel 2/3 的 token type 132–149，允许与 ASCII 混合 | not-started |
+| Binary object sequence | token type 128–131，含头部、对象记录、嵌套数组和字符串区 | not-started |
+| Mixed ASCII/binary scanner | binary token byte 可终止前一个 ASCII name/number；字符串和注释中的高位字节仍是数据 | not-started |
 
 ## 语法范围
 
@@ -78,6 +81,9 @@
 - [ ] 对照 Adobe PostScript Language Reference 第三版逐项复核全部 lexical conventions，确认当前清单没有遗漏。
 - [ ] 为规范确认后的每个词法产生式建立独立的正例、反例和边界样例。
 - [ ] 使用真实 PS/EPS 样本补充语法回归集，并记录样本来源和许可。
+- [ ] 实现并逐项覆盖 LanguageLevel 2/3 Binary Token Encoding（token type 132–149），包含数值、定长/变长字符串、encoded system names、homogeneous number arrays、保留/未分配类型。
+- [ ] 实现并逐项覆盖 Binary Object Sequence（token type 128–131），包含 normal/extended header、对象类型、字节序、数组/字符串 offset、嵌套结构和 malformed sequence。
+- [ ] 覆盖 ASCII 与 binary 混合扫描、binary token 对前一 ASCII name/number 的终止规则，以及字符串/注释中的 128–159 数据字节。
 
 ### Parser 语法项检查清单
 
@@ -123,3 +129,14 @@
 
 ### Parser 语法与执行语义边界
 PostScript 中 `<<` 与 `>>` 是执行时构造字典的特殊操作符。Parser 只保留两者之间的对象/操作数序列；奇数个操作数、键对象类型等问题交给执行阶段按操作数栈和字典操作规则报告，不能误判为词法/结构语法错误。
+
+
+## 规范范围补充：二进制语言编码
+
+PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Token Encoding 和 Binary Object Sequence Encoding；LanguageLevel 2/3 扫描器可在同一程序中混合识别这些编码。当前 Lexer/Parser 首轮只实现 ASCII 形式，因此不能把当前已覆盖的 ASCII 词法清单称为完整 PostScript 语言解析覆盖。
+
+- Binary token encoding：PLRM 3.14.1，token type 132–149；整数、定点数、实数、布尔、短/长字符串、编码系统名称及 homogeneous number array。
+- Binary object sequence：PLRM 3.14.2，token type 128–131；包含 normal/extended header、8-byte object records、子数组和字符串数据区。
+- Mixed encoding：PLRM 3.14 对 ASCII 与 binary 混合扫描、token boundary 和高位字节上下文有明确规则。
+
+后续 100% 验收分两层报告：ASCII lexical/syntactic productions；LanguageLevel 2/3 binary encoding productions。两层都完成并通过后，才能宣称 PostScript language parsing 100%。
