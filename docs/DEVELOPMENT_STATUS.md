@@ -397,3 +397,9 @@ go vet ./...
 - 在 parser/parser_test.go 增加端到端回归用例，确认 Lexer 产生的高位字节名称在 AST 中保留原始字节和值。
 - 测试仍集中在现有模块测试文件，没有新增测试文件。
 - 本次变更尚未取得 Go 测试执行结果；不得据此宣称通过或覆盖率达标。下一步需恢复可用的本地/CI Go 执行环境，再生成 Lexer/Parser 覆盖率报告。
+
+## 2026-12-17 — 高位字节回归提交的 CI 状态
+
+- 测试提交 64e808fbd5a7cd0275ae6d0572c672dfc24d4e07 对应 Go CI Run 418（49983434806），结果为 failure。
+- Job test（154069756359）仍返回 steps=null、logs_url=null；没有证据表明 Runner 已开始执行 checkout、gofmt 或 Go 测试命令。
+- 因此本次高位字节测试的编译/执行结果未知，不能归类为测试失败，也不能归类为通过。Lexer/Parser 覆盖率仍未取得。
