@@ -574,3 +574,11 @@ go vet ./...
 - 在集中测试文件 `lexer/lexer_test.go` 中补齐 `Kind.String()` 所有已定义 token kind、未知 kind 回退及 `LexError.Error()` 格式化断言。
 - 相关提交：`0e714410dda2eb5b9b137281f424ab5c1bca86ad`、`86c69681e7a927a18fceaf51f821bacd46930995`。
 - 最新 CI Run 480（提交 `86c6968`）仍返回 failure，但 GitHub API 未提供 job steps 和日志（均为 null）；无法判断是代码测试失败还是 Runner/日志服务异常。未取得有效 Go 测试和覆盖率报告，不得宣称通过或达到 100%。
+
+
+## 2026-12-17 — 二进制载荷 CRLF 跨边界回归修复
+
+- 已恢复 `Lexer.pendingCR` 与 `advance` 的配套处理。该状态被 `lexer/binary.go:advanceOpaque` 使用，用于正确处理 CR 位于二进制载荷末尾、LF 位于载荷之后的跨边界 CRLF。
+- 既有集中测试 `TestLexBinaryPayloadCRAtBoundaryWithFollowingLF` 覆盖该情形及后续 token/EOF 位置。
+- 修复提交：`e306667d4ed079011e5036cfc8b7158f72fe76a6`。
+- 先前 `pendingCR` 删除造成的 CI failure 可能与该编译错误相关；仍须以修复后真实 CI 日志确认，当前不能报告测试通过或覆盖率数值。
