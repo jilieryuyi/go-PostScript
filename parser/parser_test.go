@@ -951,3 +951,48 @@ func TestParseUnterminatedCompositesReportEndPosition(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseUnterminatedCompositePositionsAfterNestedContent(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{name: "array", source: "[1\n2"},
+		{name: "procedure", source: "{1\n2"},
+		{name: "dictionary", source: "<< /a 1\n/b 2"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name+"/with-EOF", func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := tokens[len(tokens)-1].Start
+			_, err = New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Position != want {
+				t.Fatalf("position = %+v, want EOF start %+v", syntaxErr.Position, want)
+			}
+		})
+		t.Run(tt.name+"/without-EOF", func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			tokens = tokens[:len(tokens)-1]
+			want := tokens[len(tokens)-1].End
+			_, err = New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Position != want {
+				t.Fatalf("position = %+v, want final token end %+v", syntaxErr.Position, want)
+			}
+		})
+	}
+}
