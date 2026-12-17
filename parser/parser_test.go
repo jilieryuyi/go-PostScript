@@ -610,7 +610,7 @@ func TestParseHomogeneousArrayPreservesIntegerAndRealElementKinds(t *testing.T) 
 				t.Fatalf("program = %#v", program.Nodes)
 			}
 			child := program.Nodes[0].Children[0]
-			if child.Kind != AtomNode || child.Token.Kind != tt.kind || !reflect.DeepEqual(child.Token.Value, tt.want) {
+			if child.Kind != AtomNode || child.Token.Kind != tt.kind || child.Token.Value != tt.want {
 				t.Fatalf("child = %#v, want %v %#v", child, tt.kind, tt.want)
 			}
 		})
