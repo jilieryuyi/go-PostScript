@@ -1408,3 +1408,12 @@
 - 提交：测试修正 `eb8fcbb456ed9539a82ec58b2afd553a76e84470`；语法矩阵修正 `2feeca544d2c6e5964d4b1b8a16fcdcfeb299a75`。
 - 对最新 Go CI Run `50020323029` 与 Runner Diagnostic Run `50020323032` 发起失败 Job 重试；GitHub 接受重试，但两个 workflow 的 Job 随后仍 failure 且 `steps=null`。没有 Go 命令执行证据，也没有 coverage artifact。
 - 本轮未运行 gofmt、go test、race、fuzz、vet；100% 语句覆盖率与规范语法覆盖目标均未验收。后续需先恢复 Runner 或取得可访问私有仓库的本地执行环境，再用实际报告定点补测。
+
+
+## 2026-12-17 — PLRM 数字词法边界扩展
+
+- 扩展现有 `TestLexPLRMNumberGrammarConformance`，补充带正号实数、无整数部分小数、带指数的小数点尾数、大小写 radix 数字及 2/36 进制边界。
+- 扩展现有 `TestLexPLRMNumericLookalikesRemainNames`，验证孤立符号、不完整指数、非法 radix 前缀/数字等不符合 PostScript 数字语法的词素仍按名称处理。
+- 所有用例均放入原有 `lexer/lexer_test.go`，未新增测试文件，测试函数数量不变。此次是语法边界测试增强，不宣称覆盖率已提高或测试已通过。
+- 提交：`78b6ce4fc2706e51eb2fbdd67761f1faaead6145`。
+- 本轮仍未取得可执行 Runner 结果；需在 CI 真正启动后确认这些边界用例及全量测试。
