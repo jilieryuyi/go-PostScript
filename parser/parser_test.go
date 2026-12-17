@@ -2020,7 +2020,7 @@ func TestParseCompositeTokenSpansAcrossCRLF(t *testing.T) {
 		endLine, endColumn int
 	}{
 		{name: "array opener", token: root.Token, text: "[", startOffset: 0, endOffset: 1, startLine: 1, startColumn: 1, endLine: 1, endColumn: 2},
-		{name: "literal name", token: root.Children[0].Token, text: "/key", startOffset: 4, endOffset: 8, startLine: 2, startColumn: 3, endLine: 2, endColumn: 7},
+		{name: "literal name", token: root.Children[0].Token, text: "/key", startOffset: 4, endOffset: 8, startLine: 2, startColumn: 2, endLine: 2, endColumn: 6},
 		{name: "parenthesized string", token: root.Children[1].Token, text: "(value)", startOffset: 11, endOffset: 18, startLine: 3, startColumn: 2, endLine: 3, endColumn: 9},
 	}
 	for _, tt := range tests {
