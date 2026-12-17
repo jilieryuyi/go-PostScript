@@ -642,7 +642,7 @@ func TestLexBinaryTokenErrors(t *testing.T) {
 
 func TestLexHomogeneousNumberArray(t *testing.T) {
 	native := make([]byte, 8)
-	native[0], native[1], native[2], native[3] = 149, 49, 1, 0
+	native[0], native[1], native[2], native[3] = 149, 49, 0, 1
 	binary.NativeEndian.PutUint32(native[4:], math.Float32bits(1.5))
 	tests := []struct {
 		name string
