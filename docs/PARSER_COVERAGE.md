@@ -1,3 +1,10 @@
+## 2026-12-17 — 同一 backing array 内偏移视图的克隆共享
+
+- 源码提交 `dc22bc3d229ef00031396d658180bb3cc14c14ab` 与初始化修正 `aff5380d84c1efe4ec2b2731ada1c81b3955cee5`：将 `[]any` / `[]byte` 的精确视图缓存改为 backing region 登记。后续视图若起点位于已登记区域内、且其完整容量范围也被该区域包含，则返回同一克隆 backing array 上对应偏移的视图。
+- 测试提交 `317e726b4fd5dbe06944d471140a92125783c6b5`：在既有 `parser/parser_test.go` 增加 `TestCloneTokenValuePreservesContainedOverlappingSliceViews`，覆盖 `[]any` 与 `[]byte` 的不同起点重叠视图、长度/容量、共享写入和原始数据隔离。
+- 当前实现能正确处理“后访问视图完整包含于先登记视图容量范围”的情形；若两个视图部分相交、彼此都不包含，或较大视图先于较小视图访问，尚不能保证合并为同一克隆 backing store。需要进一步的图预扫描/分配策略，不能宣称已支持任意重叠切片。
+- 测试和覆盖率仍需 Runner 正常后真实执行确认；本轮未获得可核验的本地或 CI 测试结果，语句覆盖率仍为**未测量**。
+
 ## 2026-12-17 — 同起点、不同长度的共享 backing slice 视图
 
 - 源码提交 `90e3e82f7ff8d07c8f09e38f0d66649a8e4a54ea`：`[]any` 和 `[]byte` 克隆缓存键改为底层起点指针 + 容量；命中缓存时按当前视图长度 reslice 返回。此前缓存键还包含长度，会把同一 backing array 的前缀视图错误地复制成独立数组。
