@@ -667,3 +667,10 @@ go vet ./...
 - CI 配置与文档已推送至 `main`；最新提交 `8b967a512742a67c80090943f620c3e989844316` 对应 Run 526（`49990516900`）第二次尝试仍在 Job 启动前失败。
 - Job `154092880400` 的 `runner_id=0`、`steps=[]`，没有日志或 Go 命令执行记录；不能据此判断 YAML/Go 测试结果，也未产生可验证覆盖率。
 - 下一步需在 Actions Runner 恢复后确认覆盖率步骤是否独立生成 Lexer/Parser profile，再按函数/语句报告补齐缺失路径。
+
+
+## 2026-12-17 — BOS 数组引用校验去重
+
+- `binaryObjectNode` 在对象类型校验阶段一次性验证并保存 Type 9 的 `BinaryArrayReference`，后续数组物化复用该值，删除重复且在正常控制流下不可达的二次类型断言错误分支。
+- 未改变合法/非法载荷的接受规则；现有 `TestParseBinaryObjectSequenceRejectsMismatchedObjectPayloadTypes` 与数组引用边界测试覆盖相应校验行为。
+- 代码提交：`13555d314b6d80b70f8fb2b74b286d048a8f575f`。Go 测试与覆盖率仍需有效 Runner 实际执行确认。
