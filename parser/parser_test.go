@@ -847,3 +847,17 @@ func TestSyntaxErrorWithoutPosition(t *testing.T) {
 		t.Fatalf("error = %q, want parser: missing EOF at 0:0", err)
 	}
 }
+
+func TestParseHomogeneousArrayHonorsEnclosingCompositeDepth(t *testing.T) {
+	source := []byte{'[', 149, 0, 0, 1, 0, 0, 0, 1, ']'}
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewWithMaxDepth(tokens, 1).Parse(); err == nil {
+		t.Fatal("expected homogeneous array inside an array to exceed max depth 1")
+	}
+	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err != nil {
+		t.Fatalf("depth 2 should accept one ASCII array containing a homogeneous array: %v", err)
+	}
+}
