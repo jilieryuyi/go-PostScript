@@ -975,3 +975,11 @@ go vet ./...
 - 重试后 Diagnostic Job（`154134216042`）仍立即 failure；Go CI Job（`154134229758`）也随后 failure。两者仍为 `steps=null`、`logs_url=null`，没有可下载的执行日志。
 - 因独立 smoke test 与完整 CI 在重试后仍未进入 step 阶段，不能将故障归咎于 Go 测试或解析器实现。此轮未改生产代码、未伪造测试/覆盖率结果。
 - 已复核 CI 流程本身：Go 1.22.x、gofmt、`go test ./...`、Lexer/Parser 独立 coverprofile、race、三组 fuzz 和 vet 均配置在 Job steps 中；但 Runner 未启动，以上步骤均未执行。
+
+
+## 2026-12-17 — CI Run 723 与本地执行环境复核
+
+- 最新 main push 的 Go CI Run 723（`50003243835`）与 Runner Diagnostic Run 11（`50003243800`）均为 failure；Job `154134388222` 与 `154134387857` 均无 steps、无 logs_url，仍未启动执行步骤。
+- 本轮检查本地辅助执行环境：存在 Go 1.23.2，但没有仓库工作副本；尝试从 GitHub 克隆 main 因当前执行容器 DNS 无法解析 github.com 而失败。因此没有在本地运行 Go 测试，也没有覆盖率数据。
+- 再次静态核对 Parser 主要分支与集中式测试，现有测试已覆盖大部分显式防御分支；在没有 coverprofile 的情况下，无法可靠区分真正未覆盖语句与已覆盖语句，不追加猜测性重复测试。
+- 当前继续阻塞于外部代码获取/Runner 启动环境。需要恢复 GitHub Hosted Runner 或提供可访问仓库的 Go 执行环境后，才能完成 go test ./... 与 Lexer/Parser 100% 语句覆盖率攻坚。
