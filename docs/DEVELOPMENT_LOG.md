@@ -337,3 +337,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Commit: `c5d9509901fe6804d1f88afa5b595570463a036a`.
 - Validation limitation: GitHub Actions Go CI run `50081738793` (job `154404052650`) and Runner Diagnostic run `50081738770` (jobs including `154404052266`) both exposed empty step lists; job-log retrieval returned no usable logs. This correction is statically consistent with the parser payload validator but has **not** been compiled or executed in this environment.
 - Lexer/Parser statement coverage remains **unmeasured**; the 100% parser target is not yet accepted. Continue with the same two consolidated module test files and use real `go test -coverprofile` output once execution is available.
+
+
+## 2026-12-17 — Parser test correction verification status
+
+- Follow-up formatting commit: `739f7754cbff84a0034d12346f3ddd55956c4099`; the atom-kind matrix now contains only valid `EncodedSystemName` payloads, while the malformed-payload table rejects `uint32`.
+- The correction commit triggered Parser and Lexer Coverage run `50082700078` (#15), Go CI run `50082700175` (#1247), and Runner Diagnostic run `50082699966` (#535). The coverage job `154407470461`, Go CI job `154407470802`, and completed Ubuntu/Windows/Ubuntu-22 diagnostic jobs all returned empty step lists; no test command or coverage command is evidenced. macOS remained queued at the last inspection.
+- This means the change has not been compiled or executed. No coverage artifact/profile was produced. Do not infer a source/test failure or success from these run conclusions alone.
+- Current test files remain consolidated: `lexer/lexer_test.go` and `parser/parser_test.go`. Parser statement coverage remains **unmeasured** and the 100% acceptance target remains open.
