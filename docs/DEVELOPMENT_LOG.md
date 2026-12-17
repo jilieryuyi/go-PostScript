@@ -899,3 +899,10 @@
   - 所有子节点递归满足相同约束。
 - 修改仍集中在 `parser/parser_test.go`，不增加测试文件、不改变生产代码。
 - 代码提交：`da63cd6fec6c85ecb7e11212db5b0b274fc6d550`。
+
+## 2026-12-17 — 源码 Fuzz 增加混合复合结构与 AST 深度断言
+
+- 为 `FuzzParserNeverPanics` 增加多层数组、过程、字典混合嵌套的确定性种子，确保语法有效的深层复合结构可重复进入 Fuzz corpus。
+- 对成功解析结果增加 AST 非 nil、节点类型/起始 Token 类型一致、Atom 无子节点及 AST 深度不超过默认限制（256）的递归断言。
+- 变更仅修改 `parser/parser_test.go`，继续集中维护 Parser 测试文件。
+- 代码提交：`3c30a52e62d90428a0b7612f1cdd5281f7555089`。CI 执行结果待确认。
