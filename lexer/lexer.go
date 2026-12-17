@@ -150,7 +150,9 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 		case float64: return l.token(Real, start, n), nil
 		}
 	}
-	return l.token(Name, start, raw), nil
+	name, err := decodeName([]byte(raw))
+	if err != nil { return Token{}, &LexError{Position: start, Message: err.Error()} }
+	return l.token(Name, start, name), nil
 }
 
 func (l *Lexer) scanName(start Position, literal bool) (Token, error) {
