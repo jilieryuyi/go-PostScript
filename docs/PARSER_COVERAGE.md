@@ -151,3 +151,10 @@
 - 测试检查两个 token payload 克隆后仍共享同一重叠元素，修改其中一个克隆视图可从另一个视图观察到，同时原始 backing array 的后续修改不会污染 Parser 快照。
 - 测试集中原则保持不变，没有新增文件。对应测试提交：`3eeb69ff94d7ea3b175cda22d820a832216254d8`。
 - 截至本次查询，GitHub 提交工作流查询尚未返回该提交的 workflow run；此前 Runner Diagnostic 的四平台 jobs 均无 steps / logs。该新增用例尚未执行验证，覆盖率仍未测量。不得将静态审查等同于测试通过。
+
+## 2026-12-17 — 循环引用 Token Payload 快照回归
+
+- 在既有 `parser/parser_test.go` 增加 `TestCloneTokenValuePreservesCyclicPayloadGraphs`，覆盖自引用 `[]any` 和自引用 `*lexer.BinaryObjectSequence`。
+- 两个子测试均验证克隆后循环闭合到克隆图自身，而不是原始输入图；随后修改原始图，克隆图仍保持独立。
+- 该测试针对快照预扫描的 visited 集合、延迟填充标记和 Sequence 身份缓存之间的协作，避免递归图在克隆时无限递归或错误回指原对象。
+- 对应代码提交：`3f0278f21edf91b002275b6fa925d59ea5c2c1bb`。截至记录时该提交尚未出现 push workflow run；最近可见的前序 Go CI 和 Runner Diagnostic 仍报告 jobs 的 steps / logs 为空，因此新增测试尚无实际执行结果。
