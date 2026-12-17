@@ -833,15 +833,15 @@ func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 		object []byte
 		data []byte
 		want any
-		kind Kind
+		objectType byte
 	}{
-		{"null", bosObject(0, 0, 0, false), nil, nil, Null},
-		{"real-ieee", bosObject(2, 0, 0x3fc00000, false), nil, float64(1.5), Real},
-		{"real-fixed", bosObject(2, 2, 6, false), nil, float64(1.5), Real},
-		{"immediately-evaluated-name", bosObject(6, 3, 8, false), []byte("foo"), "foo", ImmediatelyEvaluatedName},
-		{"empty-string", bosObject(5, 0, 0xffffffff, false), nil, "", String},
-		{"empty-array", bosObject(9, 0, 0xffffffff, false), nil, BinaryArrayReference{}, ArrayStart},
-		{"mark", bosObject(10, 0, 0, false), nil, nil, Mark},
+		{"null", bosObject(0, 0, 0, false), nil, nil, 0},
+		{"real-ieee", bosObject(2, 0, 0x3fc00000, false), nil, float64(1.5), 2},
+		{"real-fixed", bosObject(2, 2, 6, false), nil, float64(1.5), 2},
+		{"immediately-evaluated-name", bosObject(6, 3, 8, false), []byte("foo"), "foo", 6},
+		{"empty-string", bosObject(5, 0, 0xffffffff, false), nil, "", 5},
+		{"empty-array", bosObject(9, 0, 0xffffffff, false), nil, BinaryArrayReference{}, 9},
+		{"mark", bosObject(10, 0, 0, false), nil, nil, 10},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -851,7 +851,7 @@ func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 			if err != nil { t.Fatal(err) }
 			seq := tokens[0].Value.(*BinaryObjectSequence)
 			obj := seq.Objects[0]
-			if obj.Value != tt.want || obj.Type == 0 && tt.kind != Null {
+			if obj.Value != tt.want || obj.Type != tt.objectType {
 				t.Fatalf("object = %#v, want value %#v", obj, tt.want)
 			}
 			if tt.kind == ArrayStart {
