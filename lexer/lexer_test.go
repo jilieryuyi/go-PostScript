@@ -2623,6 +2623,36 @@ func TestLexerKindStringExhaustive(t *testing.T) {
 	}
 }
 
+
+// TestDecodeBinaryObjectSequenceMetadataGuards exercises the decoder directly,
+// independently of the token scanner's header validation.
+func TestDecodeBinaryObjectSequenceMetadataGuards(t *testing.T) {
+	tests := []struct {
+		name string
+		typ byte
+		topCount int
+		totalSize int
+		payload []byte
+		little bool
+		want string
+	}{
+		{name: "invalid token type", typ: 127, topCount: 1, totalSize: 12, payload: make([]byte, 8), want: "invalid binary object sequence token type"},
+		{name: "byte order mismatch", typ: 129, topCount: 1, totalSize: 12, payload: make([]byte, 8), little: false, want: "byte order does not match"},
+		{name: "zero top-level count", typ: 128, topCount: 0, totalSize: 12, payload: make([]byte, 8), want: "must be non-zero"},
+		{name: "negative top-level count", typ: 128, topCount: -1, totalSize: 12, payload: make([]byte, 8), want: "must be non-zero"},
+		{name: "total size smaller than payload", typ: 128, topCount: 1, totalSize: 7, payload: make([]byte, 8), want: "smaller than payload"},
+		{name: "invalid header size", typ: 128, topCount: 1, totalSize: 13, payload: make([]byte, 8), want: "invalid sequence header size"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := decodeBinaryObjectSequence(tt.typ, tt.topCount, tt.totalSize, tt.payload, tt.little, nil)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("decodeBinaryObjectSequence() error = %v, want substring %q", err, tt.want)
+			}
+		})
+	}
+}
+
 // TestScanBinaryObjectSequenceEntryGuards verifies the binary object
 // sequence decoder rejects invalid internal scanner state before slicing.
 func TestScanBinaryObjectSequenceEntryGuards(t *testing.T) {
