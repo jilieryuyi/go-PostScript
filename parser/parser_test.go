@@ -4422,3 +4422,35 @@ func TestCloneTokenValueNilAndZeroCapacityPayloads(t *testing.T) {
 		}
 	})
 }
+
+func TestCloneTokenValueKeepsDisjointSliceRegionsSeparate(t *testing.T) {
+	t.Run("any slices", func(t *testing.T) {
+		backing := []any{int64(1), int64(2), int64(3), int64(4), int64(5)}
+		first, second := backing[:1:1], backing[3:4:1]
+		cloned := cloneTokenValue([]any{first, second}).([]any)
+		clonedFirst, clonedSecond := cloned[0].([]any), cloned[1].([]any)
+		clonedFirst[0] = int64(10)
+		if clonedSecond[0] != int64(4) {
+			t.Fatalf("disjoint any regions unexpectedly share storage: first=%#v second=%#v", clonedFirst, clonedSecond)
+		}
+		backing[3] = int64(40)
+		if clonedSecond[0] != int64(4) {
+			t.Fatal("cloned any region still aliases caller backing storage")
+		}
+	})
+
+	t.Run("byte slices", func(t *testing.T) {
+		backing := []byte{1, 2, 3, 4, 5}
+		first, second := backing[:1:1], backing[3:4:1]
+		cloned := cloneTokenValue([]any{first, second}).([]any)
+		clonedFirst, clonedSecond := cloned[0].([]byte), cloned[1].([]byte)
+		clonedFirst[0] = 10
+		if clonedSecond[0] != 4 {
+			t.Fatalf("disjoint byte regions unexpectedly share storage: first=%v second=%v", clonedFirst, clonedSecond)
+		}
+		backing[3] = 40
+		if clonedSecond[0] != 4 {
+			t.Fatal("cloned byte region still aliases caller backing storage")
+		}
+	})
+}
