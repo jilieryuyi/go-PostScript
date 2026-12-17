@@ -1750,7 +1750,7 @@ func TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload(t *testing
 	}
 }
 
-func TestLexBinaryObjectSequenceAcceptsEmptyExtendedHeader(t *testing.T) {
+func TestLexBinaryObjectSequenceRejectsZeroTopLevelCountInExtendedHeader(t *testing.T) {
 	for _, tt := range []struct {
 		tokenType byte
 		little    bool
@@ -1762,16 +1762,13 @@ func TestLexBinaryObjectSequenceAcceptsEmptyExtendedHeader(t *testing.T) {
 			} else {
 				binary.BigEndian.PutUint32(source[4:8], 8)
 			}
-			tokens, err := New(source).All()
-			if err != nil {
-				t.Fatalf("empty extended sequence rejected: %v", err)
+			_, err := New(source).All()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error = %#v, want *LexError", err)
 			}
-			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
-				t.Fatalf("tokens = %#v", tokens)
-			}
-			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
-			if !ok || seq.TopLevelCount != 0 || len(seq.Objects) != 0 || seq.TotalSize != 8 {
-				t.Fatalf("empty sequence = %#v", tokens[0].Value)
+			if !strings.Contains(lexErr.Message, "top-level object count must be non-zero") {
+				t.Fatalf("error = %q, want zero top-level count diagnostic", lexErr.Message)
 			}
 		})
 	}
