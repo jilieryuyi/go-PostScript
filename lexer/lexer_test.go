@@ -4146,6 +4146,7 @@ func TestLexStringLineContinuationPreservesSourcePositions(t *testing.T) {
 		{name: "escaped-lf", source: "(a\\\nb) x", want: "ab", line: 2, column: 4},
 		{name: "escaped-cr", source: "(a\\\rb) x", want: "ab", line: 2, column: 4},
 		{name: "escaped-crlf", source: "(a\\\r\nb) x", want: "ab", line: 2, column: 4},
+		{name: "escaped-crlf-followed-by-lf", source: "(a\\\r\n\nb) x", want: "a\nb", line: 3, column: 4},
 		{name: "raw-crlf", source: "(a\r\nb) x", want: "a\nb", line: 2, column: 4},
 	}
 	for _, tt := range tests {
