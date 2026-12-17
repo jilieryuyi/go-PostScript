@@ -1454,3 +1454,19 @@ func TestDecodeBinaryObjectSequenceRejectsNegativeTopLevelCount(t *testing.T) {
 		t.Fatalf("decodeBinaryObjectSequence error = %v, want invalid top-level object count", err)
 	}
 }
+
+
+func TestLexBinaryObjectSequenceRejectsEveryUndefinedObjectTypeCode(t *testing.T) {
+	for code := byte(7); code < 128; code++ {
+		if code == 9 || code == 10 {
+			continue
+		}
+		t.Run(fmt.Sprintf("object-type-%d", code), func(t *testing.T) {
+			payload := bosObject(code, 0, 0, false)
+			source := bosNormal(128, 1, payload, false)
+			if _, err := New(source).All(); err == nil {
+				t.Fatalf("undefined binary object type %d should be rejected", code)
+			}
+		})
+	}
+}
