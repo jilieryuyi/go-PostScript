@@ -140,3 +140,9 @@ go vet ./...
 - 所有用例校验错误类型、错误消息和源位置；未增加测试文件。
 - 覆盖率仍未测量，不能宣称 Lexer/Parser 已达到 100%。
 - 最新 Actions Run 229 job 没有 steps 或可下载日志；真实测试执行状态未知。验收仍以本地或 CI 实际执行 `go test ./...` 及 `go test -coverprofile=coverage.out ./lexer ./parser` 为准。
+
+## 2026-12-17 — Binary Primitive 截断边界补充
+
+- Lexer 集中测试新增 Binary Token primitive 的短 header / 短 payload 表驱动用例，覆盖整数、IEEE/native real、定点数、短/长字符串和 homogeneous array header。
+- 继续遵守每个模块集中维护测试文件的约束。
+- 覆盖率尚未测量；本轮测试尚未取得实际 Go 执行结果，不能视为通过。
