@@ -861,3 +861,33 @@ func TestParseHomogeneousArrayHonorsEnclosingCompositeDepth(t *testing.T) {
 		t.Fatalf("depth 2 should accept one ASCII array containing a homogeneous array: %v", err)
 	}
 }
+
+func TestBinaryObjectNodeErrorsPreserveSourcePosition(t *testing.T) {
+	position := lexer.Position{Offset: 17, Line: 3, Column: 5}
+	tests := []struct {
+		name  string
+		seq   *lexer.BinaryObjectSequence
+		index int
+		depth int
+		limit int
+	}{
+		{name: "index-out-of-range", seq: &lexer.BinaryObjectSequence{}, index: 0, depth: 1, limit: 8},
+		{name: "unsupported-type", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 7}}}, index: 0, depth: 1, limit: 8},
+		{name: "invalid-array-reference", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 9, Value: "invalid"}}}, index: 0, depth: 1, limit: 8},
+		{name: "negative-array-reference", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: -1, Length: 1}}}}, index: 0, depth: 1, limit: 8},
+		{name: "array-reference-out-of-range", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}}}, index: 0, depth: 1, limit: 8},
+		{name: "array-depth-exceeded", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 0}}}}, index: 0, depth: 2, limit: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := binaryObjectNode(tt.seq, tt.index, make(map[int]bool), tt.depth, position, lexer.Position{}, tt.limit)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Position != position {
+				t.Fatalf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+		})
+	}
+}
