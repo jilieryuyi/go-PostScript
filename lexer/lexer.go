@@ -93,6 +93,7 @@ type Lexer struct {
 	off int
 	line int
 	col int
+	pendingCR bool
 }
 
 // New creates a lexer for source. The input is treated as a byte-oriented
@@ -476,7 +477,12 @@ func (l *Lexer) hasPrefix(s string) bool { return bytes.HasPrefix(l.src[l.off:],
 func (l *Lexer) advanceN(n int) { for i:=0; i<n && !l.eof(); i++ { l.advance() } }
 func (l *Lexer) advance() {
 	if l.eof() { return }
-	b := l.src[l.off]; l.off++
+	b := l.src[l.off]
+	if l.pendingCR {
+		l.pendingCR = false
+		if b == '\n' { l.off++; return }
+	}
+	l.off++
 	if b == '\n' { l.line++; l.col=1 } else if b == '\r' {
 		// CR is a line ending; CRLF is treated as one line break.
 		if !l.eof() && l.src[l.off] == '\n' { l.off++ }
