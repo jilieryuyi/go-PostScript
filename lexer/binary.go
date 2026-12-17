@@ -225,6 +225,9 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 		extended, readErr := read(4)
 		if readErr != nil { return fail(readErr.Error()) }
 		topCount = int(u16(header[1:3]))
+		if topCount == 0 {
+			return fail("top-level object count must be non-zero")
+		}
 		totalSize32 := u32(extended)
 		if totalSize32 > uint32(len(l.src)) { return fail("extended sequence length exceeds input size") }
 		totalSize = int(totalSize32)
