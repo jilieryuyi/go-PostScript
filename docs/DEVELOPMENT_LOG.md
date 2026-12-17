@@ -293,3 +293,11 @@
 - Parser 回归测试进一步验证：BOS 中合法的零长度数组被 materialize 为无子节点的 ArrayNode，且 AST token 保留 offset=1、length=0 的原始引用信息。
 
 - 将空数组合法末端引用、空字符串越界引用和非对齐空数组引用加入 Lexer fuzz corpus；将合法空 subsidiary array 加入 Parser fuzz corpus，后续 fuzz 运行可优先探索这些边界。
+
+
+## 2026-12-17 — 更正 BOS 零长度 composite offset 处理
+
+- 重新核对 Adobe PLRM 第三版 §3.14.2（PDF page 168，lines 3405–3407）：当 string 或 array length 为 0 时，其 value 字段被明确规定为 disregarded。上一轮增加空对象 offset 校验是错误的过度约束，会拒绝规范允许的编码。
+- 修正 `lexer/binary.go`：零长度 string 直接生成空字符串，不校验 raw value；零长度 array 生成零值 `BinaryArrayReference`，不检查对齐、不做范围引用，也不把该字段纳入数组引用检查。非零长度引用的严格校验保持不变。
+- 修正集中测试：空 string/array 的 raw value 取 0、非对齐值、超出 token 的值和 `0xffffffff` 都应被忽略；Parser 测试验证空数组节点不保留无意义 offset。
+- 为避免历史记录造成误解，之前关于“空 composite offset 必须校验/保留”的记录视为已被本条更正取代。
