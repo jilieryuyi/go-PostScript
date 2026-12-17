@@ -2492,8 +2492,11 @@ func TestParseCompositeMismatchedClosersReportExactPosition(t *testing.T) {
 		want string
 	}{
 		{name: "array closed by procedure delimiter", open: lexer.ArrayStart, close: lexer.ProcedureEnd, want: "mismatched closing delimiter ProcedureEnd"},
+		{name: "array closed by dictionary delimiter", open: lexer.ArrayStart, close: lexer.DictionaryEnd, want: "mismatched closing delimiter DictionaryEnd"},
 		{name: "procedure closed by array delimiter", open: lexer.ProcedureStart, close: lexer.ArrayEnd, want: "mismatched closing delimiter ArrayEnd"},
+		{name: "procedure closed by dictionary delimiter", open: lexer.ProcedureStart, close: lexer.DictionaryEnd, want: "mismatched closing delimiter DictionaryEnd"},
 		{name: "dictionary closed by array delimiter", open: lexer.DictionaryStart, close: lexer.ArrayEnd, want: "mismatched closing delimiter ArrayEnd"},
+		{name: "dictionary closed by procedure delimiter", open: lexer.DictionaryStart, close: lexer.ProcedureEnd, want: "mismatched closing delimiter ProcedureEnd"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
