@@ -198,3 +198,13 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Latest Go CI Run `50033231261` (attempt 2) failed before job execution. Job `154236770843` reports an empty step list and no runner allocation. The independent Runner Diagnostic Run `50033231513` also failed before execution on Ubuntu Job `154236407740` and Windows Job `154236409821`; both report `runner_id=0` and `steps=[]`.
 - The workflow definitions already contain full tests, independent Lexer/Parser coverage collection, race, fuzz, and vet. The current evidence points to runner allocation/provisioning, not a failing Go test. No test command ran and no coverage artifact was produced.
 - Lexer/Parser statement coverage remains **unmeasured**; 100% is not yet achieved or verified. Do not add speculative tests or claim success without executable coverage profiles. Next source batch must be driven by the first valid `go test -coverprofile` output, while preserving the existing two test files.
+
+## 2026-12-17 — BOS reference-graph regression follow-up
+
+- Added `TestParseBinaryObjectSequenceReferenceGraphTraversal` to the existing `parser/parser_test.go`.
+- The multi-node-cycle subtest verifies that a two-array cycle is rejected when its closing node exceeds `maxDepth`, and is materialized as a finite leaf at the exact allowed depth.
+- The shared-reference subtest verifies that two sibling arrays can independently expand the same subsidiary object range; traversal-path cleanup must not mistake the second sibling for a recursive cycle.
+- The Parser Test/Fuzz inventory is now 103 functions. This is an inventory count, not a coverage percentage.
+- Commits: `7961f0d21cc56e7a7b4fdfc5861f9c2f13f83e2b` (tests), `8dc80e1586f2db08361f99dd4d2b1eea29e0e9a7` (inventory).
+- The latest Go CI Run `50035335448` and Runner Diagnostic Run `50035337254` failed before job steps were created. Their Jobs API records expose `steps=null` and `logs_url=null`; no Go command or coverage artifact is evidenced. The new regression tests are therefore not yet runtime-verified.
+- A further static comparison against PLRM §3.14.2 confirms the BOS header's four number-representation variants and the executable-array nature of the sequence; no additional parser behavior change was justified by this review. Lexer/Parser statement coverage remains unmeasured.
