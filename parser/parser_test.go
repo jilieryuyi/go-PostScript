@@ -2007,6 +2007,70 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 // the complete token stream produced by representative PLRM lexical forms.
 // Lexical decoding is tested in lexer; this test protects the lexer/parser
 // boundary and AST atom/composite classification.
+
+func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 6,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}},
+			{Type: 9, Executable: false, Value: lexer.BinaryArrayReference{Offset: 7, Length: 1}},
+			{Type: 5, Executable: true, Value: "exec"},
+			{Type: 5, Executable: false, Value: "literal"},
+			{Type: 3, Executable: true, Value: "executable-name"},
+			{Type: 3, Executable: false, Value: "literal-name"},
+			{Type: 1, Value: int64(1)},
+			{Type: 1, Value: int64(2)},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("parse binary object sequence: %v", err)
+	}
+	root := program.Nodes[0]
+	if !root.Executable {
+		t.Fatal("binary object sequence root must be executable")
+	}
+	if len(root.Children) != 6 {
+		t.Fatalf("root child count = %d, want 6", len(root.Children))
+	}
+	for i, want := range []bool{true, false, true, false, true, false} {
+		if got := root.Children[i].Executable; got != want {
+			t.Errorf("child %d executable = %v, want %v", i, got, want)
+		}
+	}
+	if root.Children[0].Kind != ArrayNode || root.Children[1].Kind != ArrayNode {
+		t.Fatalf("array object nodes = %v, %v; want ArrayNode", root.Children[0].Kind, root.Children[1].Kind)
+	}
+	if root.Children[2].Token.Kind != lexer.String || root.Children[3].Token.Kind != lexer.String {
+		t.Fatalf("string object token kinds = %v, %v", root.Children[2].Token.Kind, root.Children[3].Token.Kind)
+	}
+	if root.Children[4].Token.Kind != lexer.Name || root.Children[5].Token.Kind != lexer.LiteralName {
+		t.Fatalf("name object token kinds = %v, %v; want Name and LiteralName",
+			root.Children[4].Token.Kind, root.Children[5].Token.Kind)
+	}
+	if len(root.Children[0].Children) != 1 || len(root.Children[1].Children) != 1 {
+		t.Fatalf("array object children = %d, %d; want one each",
+			len(root.Children[0].Children), len(root.Children[1].Children))
+	}
+}
+
+func TestParseASCIICompositeExecutableAttributes(t *testing.T) {
+	program := parseSource(t, "[] {}")
+	if len(program.Nodes) != 2 {
+		t.Fatalf("top-level node count = %d, want 2", len(program.Nodes))
+	}
+	if program.Nodes[0].Executable {
+		t.Fatal("bracket array must be literal")
+	}
+	if !program.Nodes[1].Executable {
+		t.Fatal("procedure must be executable")
+	}
+}
+
 func TestParseCompositeTokenSpansAcrossCRLF(t *testing.T) {
 	source := "[\r\n /key\r\n (value)\r\n]"
 	program := parseSource(t, source)
