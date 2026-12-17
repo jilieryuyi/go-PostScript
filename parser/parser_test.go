@@ -295,6 +295,10 @@ func FuzzParserNeverPanics(f *testing.F) {
 	sharedArrayTarget := append(bosRecord(9, 1, 16), bosRecord(9, 1, 16)...)
 	sharedArrayTarget = append(sharedArrayTarget, bosRecord(1, 0, 42)...)
 	f.Add(bosSequence(2, sharedArrayTarget))
+	overlappingArrayRanges := append(bosRecord(9, 2, 8), bosRecord(9, 2, 16)...)
+	overlappingArrayRanges = append(overlappingArrayRanges, bosRecord(1, 0, 11)...)
+	overlappingArrayRanges = append(overlappingArrayRanges, bosRecord(1, 0, 22)...)
+	f.Add(bosSequence(2, overlappingArrayRanges))
 	mutualArrayCycle := append(bosRecord(9, 1, 8), bosRecord(9, 1, 0)...)
 	f.Add(bosSequence(1, mutualArrayCycle))
 	// Include primitive binary tokens, homogeneous arrays, and mixed ASCII/binary streams.
