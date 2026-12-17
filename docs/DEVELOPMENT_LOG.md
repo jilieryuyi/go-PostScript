@@ -450,3 +450,7 @@
 - Run 273 的 Job 重跑后仍失败且无 steps/logs；当前仍没有测试通过或覆盖率数值证据。
 
 - Runner 诊断结果：固定 `ubuntu-24.04` 后 Run 276（`49977390095`）仍为 failure，Job `154050040027` 依旧没有步骤记录；说明问题不能简单归因于 `ubuntu-latest` 镜像漂移。需继续从 GitHub Actions 服务/仓库 Runner 配置侧排查。
+
+- 对 Run 280（`49977436538`）再次重跑 Job：新 Job `154050420269` 很快结束为 failure，步骤列表仍为空；日志下载返回 BlobNotFound 404。重跑没有产生可验证的测试输出，也没有覆盖率 Artifact。
+- 仓库元数据确认默认分支为 `main`，当前连接账户具备 admin/push 权限；这只能确认仓库访问权限，不能证明 Actions runner 可用或 Actions 账单/策略状态正常。
+- 暂不新增猜测性的 Parser/Lexer 测试或覆盖率门槛；在没有可执行测试结果/coverage profile 时，不能科学判断具体未覆盖分支。
