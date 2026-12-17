@@ -1244,6 +1244,27 @@ func TestLexBinaryPayloadCRLFCrossesTokenBoundary(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceRejectsReservedZeroNameLength(t *testing.T) {
+	for _, encoding := range []struct {
+		tokenType byte
+		little bool
+	}{{128, false}, {129, true}, {130, false}, {131, true}} {
+		for _, objectType := range []byte{3, 6} {
+			t.Run(fmt.Sprintf("token-%d/object-%d", encoding.tokenType, objectType), func(t *testing.T) {
+				source := bosNormal(encoding.tokenType, 1, bosObject(objectType, 0, 42, encoding.little), encoding.little)
+				_, err := New(source).All()
+				lexErr, ok := err.(*LexError)
+				if !ok {
+					t.Fatalf("error = %T (%v), want *LexError", err, err)
+				}
+				if !strings.Contains(lexErr.Message, "reserved name length 0") {
+					t.Fatalf("error = %q, want reserved zero name length", lexErr.Message)
+				}
+			})
+		}
+	}
+}
+
 func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 	tests := []struct {
 		name string
