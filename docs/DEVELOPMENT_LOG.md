@@ -1348,3 +1348,11 @@
 
 
 - Appendix F resolver 提交后的 Go CI Run `50012677453` 与 Runner Diagnostic Run `50012677383` 均已结束为 failure；Job `154165966472` / `154165966442` 仍返回 `steps=null`，没有 Go 测试执行证据。新增系统名称测试目前仍未运行。
+
+
+## 2026-12-17 — Parser 覆盖率审计续记（main HEAD 673d960）
+
+- 静态复核当前 Parser 主实现及集中测试：`parser/parser_test.go` 保持单文件组织，当前包含 94 个测试函数；Lexer 测试继续集中于 `lexer/lexer_test.go`。复核范围包括 token 分类、复合对象/字典、深度边界、BOS payload 校验、数组引用图、错误位置和 Parser 缓存并发路径。
+- 最新 Go CI Run 803（`50014252561`）对应 Job `154171285529`；Job API 返回 `runner_id=0`、空 runner_name、`steps=[]`。Runner Diagnostic Run 91（`50014252473`）也失败。没有进入 checkout、setup-go 或测试步骤的证据。
+- 当前没有有效 `lexer.cover` / `parser.cover`，本地环境也没有该仓库源码工作副本可供真实运行。因而不推算覆盖率，不把静态审查当作测试通过，不为追求数字而堆叠等价用例。
+- 本轮仅更新开发状态记录，没有改动 Lexer / Parser 生产代码或测试代码。后续必须先恢复 Runner 或可访问仓库的 Go 执行环境，再用独立 coverprofile 精确定位未覆盖语句，目标仍为 Lexer 与 Parser 各自 100% 语句覆盖。
