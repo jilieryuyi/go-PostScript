@@ -635,3 +635,12 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 复核 `.github/workflows/ci.yml`：全量测试、Lexer/Parser 独立 coverprofile、100.0% 语句覆盖率门禁、artifact 上传、Race、Fuzz、Vet 已配置；本次失败发生在步骤执行前，配置存在不代表命令已运行。
 - Lexer 与 Parser 测试仍分别集中于 `lexer/lexer_test.go`、`parser/parser_test.go`，未新增分散测试文件。没有实际 coverprofile 和未覆盖语句清单，不猜测性改动生产解析器或堆叠测试用例。
 - Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。恢复可执行 Runner 后，先执行 `go test ./...` 和两个包的独立 coverprofile，再根据 `go tool cover -func` 的逐函数结果集中补测，直至两个包均达到 100.0%。
+
+
+## 2026-12-18 — Go CI retry #1307 与本地网络复核
+
+- 基线：`main` HEAD `5670036ab4c4fec55ea9cd17e7e52ddf41c7ce2c`。针对 Go CI Run `50119689071` 的失败 Job 发起 attempt 2 重试；重试 Job `154538696034` 仍以 failure 结束，`runner_id=0`、`steps=[]`。没有 checkout、Go setup、编译、测试或覆盖率命令执行证据。
+- 同提交 Runner Diagnostic Run `50119689128` 的 Ubuntu 24.04 Job 同样无 runner、无 steps 后失败；Ubuntu 22.04、Windows、macOS jobs 在检查时仍 queued。不能仅据此确定组织策略、账户额度或 GitHub 服务端的具体根因。
+- 再次尝试本地执行：Go `1.23.2` 已安装，但 `git ls-remote https://github.com/jilieryuyi/go-PostScript.git HEAD` 因当前容器 DNS 无法解析 `github.com` 而失败；源码未能 checkout，未运行任何 Go 测试。
+- Lexer 与 Parser 测试文件仍分别集中于 `lexer/lexer_test.go`、`parser/parser_test.go`。本轮没有 coverprofile，两个包的语句覆盖率继续为**未测量**，100% 目标未验收。无真实未覆盖语句清单，不猜测性修改生产解析器或添加测试。
+- 后续需先恢复 GitHub Actions Runner 或本地网络执行通道；随后运行 `go test ./...`、两个包独立 coverprofile、Race、Fuzz、Vet，并按真实未覆盖语句定向补齐。
