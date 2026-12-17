@@ -1,3 +1,12 @@
+## 2026-12-17 — main HEAD 81c48bf：解析覆盖率审计与执行环境复核
+
+- 审计基准：`main` HEAD `81c48bff67af7bb13f39df2e78a2f6362c268817`。Lexer 与 Parser 的测试仍分别集中在 `lexer/lexer_test.go`、`parser/parser_test.go`；本轮未新增测试文件，也未将同模块测试拆散。
+- 重新核对 `lexer/lexer.go`、`parser/parser.go` 与现有测试声明。当前测试已覆盖 PLRM 数值词法、名称/字符串转义、ASCII85、二进制 token/BOS 对象、复合结构边界、原子 payload、BOS 数组引用图、Parser token 快照与共享/循环 payload 图等大量路径。
+- 最新 Go CI Run `50057653080`（#1084）Job `154319933919` 失败，`runner_id=0` 且 `steps=[]`；同一 HEAD 的 Runner Diagnostic Run `50057653125`（#372）中 Ubuntu、Ubuntu 22、macOS、Windows 四个 Job 均为 `runner_id=0`、无 steps。工作流没有启动任何测试命令，因此该 failure 不是 Go 测试断言失败的证据。
+- 本地尝试克隆仓库运行测试时，环境无法解析 `github.com`（DNS lookup failure）；未产生本地测试结果。
+- 当前没有可核验的 `lexer.cover` / `parser.cover` 或 `go tool cover -func` 输出。Lexer/Parser 语句覆盖率继续标记为**未测量**，不能根据测试数量或静态审查声称达到 100%。
+- 本轮不为了增加测试声明而重复添加测试。下一步应在可执行环境先运行 `go test ./...`，再分别生成 Lexer/Parser coverprofile；根据逐函数未覆盖语句在现有两个模块测试文件中补测，最后复跑 race、fuzz、vet 与全量测试。
+
 ## 2026-12-17 — 跨 token 的 payload 图快照
 
 - 生产修复提交 `276ac40d34057f40a99d74017485949b463c6781`：`NewWithMaxDepth` 不再对每个 token payload 单独创建克隆上下文，而是在整个 token 列表范围内共享 BinaryObjectSequence、`[]any` 和 `[]byte` 的克隆登记表。
