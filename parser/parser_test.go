@@ -921,6 +921,64 @@ func TestParseHomogeneousArrayHonorsEnclosingCompositeDepth(t *testing.T) {
 	}
 }
 
+func TestBinaryObjectNodeSharedAndCyclicReferences(t *testing.T) {
+	position := lexer.Position{Offset: 4, Line: 1, Column: 5}
+	end := lexer.Position{Offset: 12, Line: 1, Column: 13}
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: int64(42)},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+		},
+	}
+
+	// Two independent roots may share the same child record. The child must
+	// be expanded under both roots; a global visited set would lose one copy.
+	first, err := binaryObjectNode(seq, 0, make(map[int]bool), 1, position, end, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := binaryObjectNode(seq, 1, make(map[int]bool), 1, position, end, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, node := range map[string]Node{"first": first, "second": second} {
+		if node.Kind != ArrayNode || len(node.Children) != 1 ||
+			node.Children[0].Token.Kind != lexer.Integer || node.Children[0].Token.Value != int64(42) {
+			t.Errorf("%s shared-reference expansion = %#v", name, node)
+		}
+	}
+
+	// Record 3 points to itself. The cycle is represented as a finite empty
+	// array node rather than recursing indefinitely.
+	cyclic, err := binaryObjectNode(seq, 3, make(map[int]bool), 1, position, end, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cyclic.Kind != ArrayNode || len(cyclic.Children) != 1 ||
+		cyclic.Children[0].Kind != ArrayNode || len(cyclic.Children[0].Children) != 0 {
+		t.Fatalf("cyclic reference expansion = %#v", cyclic)
+	}
+}
+
+func TestBinaryObjectNodeDepthBoundary(t *testing.T) {
+	position := lexer.Position{Line: 1, Column: 1}
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: int64(7)},
+		},
+	}
+	if _, err := binaryObjectNode(seq, 0, make(map[int]bool), 1, position, position, 2); err != nil {
+		t.Fatalf("nested arrays at depth limit should parse: %v", err)
+	}
+	if _, err := binaryObjectNode(seq, 0, make(map[int]bool), 1, position, position, 1); err == nil {
+		t.Fatal("expected nested arrays beyond depth limit to fail")
+	}
+}
+
 func TestBinaryObjectNodeErrorsPreserveSourcePosition(t *testing.T) {
 	position := lexer.Position{Offset: 17, Line: 3, Column: 5}
 	tests := []struct {
