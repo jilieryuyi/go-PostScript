@@ -353,6 +353,21 @@ func FuzzLexerNeverPanics(f *testing.F) {
 			t.Fatalf("successful scan did not terminate with EOF: %#v", tokens)
 		}
 	})
+
+	// Seed every binary primitive family and representative byte-order/length variants.
+	for _, seed := range [][]byte{
+		{132, 0, 0, 0, 1}, {133, 1, 0, 0, 0},
+		{134, 0, 1}, {135, 1, 0}, {136, 0xff},
+		{137, 0, 0, 0, 0, 1}, {137, 32, 0, 1},
+		{137, 128, 1, 0, 0, 0}, {137, 160, 1, 0},
+		{138, 0x3f, 0x80, 0, 0}, {139, 0, 0, 0x80, 0x3f}, {140, 0, 0, 0, 0},
+		{141, 1}, {142, 2, 'o', 'k'}, {143, 0, 1, 'x'}, {144, 1, 0, 'x'},
+		{145, 7}, {146, 7}, {147, 0}, {148, 0},
+		{149, 0, 0, 1, 0, 0, 0, 1}, {149, 48, 0, 1, 0x3f, 0x80, 0, 0},
+		{149, 176, 1, 0, 0, 0x80, 0x3f},
+	} {
+		f.Add(seed)
+	}
 }
 
 
