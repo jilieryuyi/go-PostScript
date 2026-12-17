@@ -906,3 +906,10 @@
 - 对成功解析结果增加 AST 非 nil、节点类型/起始 Token 类型一致、Atom 无子节点及 AST 深度不超过默认限制（256）的递归断言。
 - 变更仅修改 `parser/parser_test.go`，继续集中维护 Parser 测试文件。
 - 代码提交：`3c30a52e62d90428a0b7612f1cdd5281f7555089`。CI 执行结果待确认。
+
+## 2026-12-17 — Parser 顶层兄弟复合对象深度预算回归
+
+- 新增 `TestParseSiblingCompositesReuseDepthBudget`，在 maxDepth=1 下连续解析数组、过程、字典、含原子对象的 BOS 以及 Homogeneous Number Array。
+- 验证前一个顶层复合对象结束后，深度计数正确恢复，不会错误累积并拒绝后续同级对象。
+- 测试集中维护于 `parser/parser_test.go`，未修改生产代码。
+- 代码提交：`b07d3fbebd66729aea7c88473a66c8c0f7eaa867`。
