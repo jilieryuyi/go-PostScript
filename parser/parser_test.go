@@ -2623,3 +2623,40 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("re-expanded node = %#v", node)
 	}
 }
+
+func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
+	source := "run /lit //eval a#2Fb /x#20y //z#00q"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lex source: %v", err)
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("parse source: %v", err)
+	}
+	tests := []struct {
+		kind       lexer.Kind
+		value      string
+		executable bool
+		raw        string
+	}{
+		{lexer.Name, "run", true, "run"},
+		{lexer.LiteralName, "lit", false, "/lit"},
+		{lexer.ImmediatelyEvaluatedName, "eval", false, "//eval"},
+		{lexer.Name, "a/b", true, "a#2Fb"},
+		{lexer.LiteralName, "x y", false, "/x#20y"},
+		{lexer.ImmediatelyEvaluatedName, string([]byte{'z', 0, 'q'}), false, "//z#00q"},
+	}
+	if len(program.Nodes) != len(tests) {
+		t.Fatalf("nodes = %d, want %d: %#v", len(program.Nodes), len(tests), program.Nodes)
+	}
+	for i, tt := range tests {
+		node := program.Nodes[i]
+		if node.Kind != AtomNode || node.Token.Kind != tt.kind ||
+			node.Token.Value != tt.value || node.Executable != tt.executable ||
+			node.Token.Text != tt.raw {
+			t.Errorf("node[%d] = {kind:%v token:%#v executable:%v}, want token kind %v value % x raw %q executable %v",
+				i, node.Kind, node.Token, node.Executable, tt.kind, []byte(tt.value), tt.raw, tt.executable)
+		}
+	}
+}
