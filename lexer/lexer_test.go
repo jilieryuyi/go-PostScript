@@ -1265,6 +1265,32 @@ func TestLexBinaryObjectSequenceRejectsReservedZeroNameLength(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceSharedNameTextReferences(t *testing.T) {
+	for _, encoding := range []struct {
+		tokenType byte
+		little bool
+	}{{128, false}, {129, true}, {130, false}, {131, true}} {
+		t.Run(fmt.Sprintf("token-%d", encoding.tokenType), func(t *testing.T) {
+			payload := append(bosObject(3, 3, 24, encoding.little), bosObject(3, 3, 24, encoding.little)...)
+			payload = append(payload, bosObject(6, 3, 24, encoding.little)...)
+			payload = append(payload, 'f', 'o', 'o')
+			tokens, err := New(bosNormal(encoding.tokenType, 3, payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("lex shared name text: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if len(seq.Objects) != 3 {
+				t.Fatalf("decoded object count = %d, want 3", len(seq.Objects))
+			}
+			for i, obj := range seq.Objects {
+				if obj.Value != "foo" {
+					t.Errorf("object %d value = %#v, want shared name text %q", i, obj.Value, "foo")
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 	tests := []struct {
 		name string
