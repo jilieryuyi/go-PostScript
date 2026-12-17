@@ -7,3 +7,11 @@
 - CI 已配置独立 Lexer/Parser coverprofile、全量测试、race、fuzz、vet。当前没有 coverprofile 或 `go tool cover -func` 输出；覆盖率状态为**未测量**，不是 0%，也不能宣称已达到 100%。
 - Parser 静态审查涉及 EOF/尾随 token、复合结构/字典闭合、原子 payload 验证、BOS 类型与引用边界、循环引用和深度限制、token 快照克隆等路径。静态检查不能代替行覆盖率证据。
 - 后续门禁：先获得可用 runner 并执行 `go test ./...`；分别采集 `go test -coverprofile=lexer.cover ./lexer` 和 `go test -coverprofile=parser.cover ./parser`；检查 `go tool cover -func` 输出，只针对真实未覆盖语句扩充既有测试文件，随后重新运行全套质量检查。不得虚报测试结果或覆盖率。
+
+
+## 2026-12-17 — Go CI 失败任务复跑记录
+
+- Go CI Run `50045368251`（run #1000）失败任务已重跑，结果仍为 failure；Job `154277894128` 没有 steps 或可用日志。
+- Runner Diagnostic Run `50045368182`（run #288）中 Ubuntu Job `154277894276`、Windows Job `154277893645` 均没有 steps。工作流未执行测试命令，不能据此判断测试断言失败或通过。
+- 本次复跑没有产出 `lexer.cover` / `parser.cover`。Parser 语句覆盖率仍未测量；不能用 115 个测试声明或静态审查代替覆盖率数据。
+- 执行恢复后的验收顺序：`go test ./...`；分别生成 Lexer/Parser coverprofile；检查每个函数未覆盖语句；仅在现有 `lexer/lexer_test.go`、`parser/parser_test.go` 内补齐同模块用例；最后复跑 race、fuzz、vet 和全量测试。
