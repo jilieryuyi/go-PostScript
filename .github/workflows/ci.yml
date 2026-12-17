@@ -31,6 +31,12 @@ jobs:
       - name: Run race detector
         run: go test -race ./...
 
+      - name: Fuzz lexer grammar
+        run: go test ./lexer -run=^$ -fuzz=FuzzLexerNeverPanics -fuzztime=5s
+
+      - name: Fuzz parser grammar
+        run: go test ./parser -run=^$ -fuzz=FuzzParserNeverPanics -fuzztime=5s
+
       - name: Run go vet
         run: go vet ./...
 
