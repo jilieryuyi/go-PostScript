@@ -3077,6 +3077,15 @@ func TestLexPLRMNumberGrammarConformance(t *testing.T) {
 		{"1E6", Real, float64(1e6)},
 		{"-1.", Real, float64(-1)},
 		{"0.0", Real, float64(0)},
+		{".0", Real, float64(0)},
+		{"+.0", Real, float64(0)},
+		{"0.", Real, float64(0)},
+		{"+0.", Real, float64(0)},
+		{"-0.", Real, float64(0)},
+		{"0e0", Real, float64(0)},
+		{"+0E+0", Real, float64(0)},
+		{"-.1e+2", Real, float64(-10)},
+		{"1.e-2", Real, float64(0.01)},
 		{"+0.0", Real, float64(0)},
 		{"+.5", Real, float64(0.5)},
 		{"-.5", Real, float64(-0.5)},
@@ -3088,6 +3097,12 @@ func TestLexPLRMNumberGrammarConformance(t *testing.T) {
 		{"36#z", Integer, int64(35)},
 		{"36#Z", Integer, int64(35)},
 		{"2#111111", Integer, int64(63)},
+		{"8#10", Integer, int64(8)},
+		{"10#09", Integer, int64(9)},
+		{"36#10", Integer, int64(36)},
+		{"000123", Integer, int64(123)},
+		{"+000", Integer, int64(0)},
+		{"-000", Integer, int64(0)},
 	}
 	for _, tt := range tests {
 		t.Run(tt.source, func(t *testing.T) {
