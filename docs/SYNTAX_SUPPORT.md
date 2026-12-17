@@ -181,3 +181,11 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - 回归测试覆盖空数组/空字符串 value 字段为 0、非对齐值、越界值及最大 uint32 时均被忽略。
 - 更早提交中“空 composite offset 必须验证并保留”的处理及对应测试已经被纠正，不再代表当前实现。
 - BOS tag 的解释按 PLRM 区分：普通 object record 的第二字节为 unused/0；`printobject` / `writeobject` 输出的顶层对象可在该位置携带 sequence tag，subsidiary records 仍必须为 0。
+
+
+## 2026-12-17 — Binary Token 137 / Homogeneous Number Array representation 边界
+
+- Binary Token 137 的 fixed-point 表示覆盖 scale=0 与最大 scale：32-bit scale 0..31、16-bit scale 0..15，分别验证高字节优先和低字节优先；scale=0 产生 Integer，非零 scale 产生 Real。
+- Homogeneous Number Array (149) 覆盖有效 representation 边界 0、31、32、47、48、49、128、159、160、175、176、177；其中 0/32/128/160 产生整数元素，其余有效 representation 产生实数元素。
+- 覆盖保留/无效 representation、零元素数组以及零元素数组后紧跟 ASCII token 的 token 边界。
+- Parser 回归验证 homogeneous array 的整数/实数元素类型不丢失。实际 Go 测试仍需 runner 执行确认。
