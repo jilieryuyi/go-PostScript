@@ -257,6 +257,8 @@ func FuzzParserNeverPanics(f *testing.F) {
 	} {
 		f.Add([]byte(seed))
 	}
+	f.Add([]byte{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 42})
+	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 1, 0, 0, 0, 0})
 	f.Fuzz(func(t *testing.T, source []byte) {
 		tokens, err := lexer.New(source).All()
 		if err != nil {
@@ -485,17 +487,6 @@ func TestParseBinaryObjectSequenceNameAttributes(t *testing.T) {
 		children[2].Token.Kind != lexer.ImmediatelyEvaluatedName || children[2].Token.Value != "i" {
 		t.Fatalf("binary name attributes = %#v", children)
 	}
-}
-
-func FuzzParserNeverPanics(f *testing.F) {
-	f.Add([]byte("42 /name (text) [1 2] {add} << /key 1 >>"))
-	f.Add([]byte{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 42})
-	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 1, 0, 0, 0, 0})
-	f.Fuzz(func(t *testing.T, source []byte) {
-		tokens, err := lexer.New(source).All()
-		if err != nil { return }
-		_, _ = New(tokens).Parse()
-	})
 }
 
 func TestParseResolvedBinaryObjectSequenceNames(t *testing.T) {
