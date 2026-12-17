@@ -935,6 +935,39 @@ func TestParseBinaryObjectSequenceMaterializesEverySupportedObjectKind(t *testin
 	}
 }
 
+// TestBinaryObjectNodeRejectsInvalidPayloadShapes covers the value-type
+// contract between the BOS decoder and parser materializer.
+func TestBinaryObjectNodeRejectsInvalidPayloadShapes(t *testing.T) {
+	position := lexer.Position{Offset: 9, Line: 2, Column: 4}
+	tests := []struct {
+		name string
+		object lexer.BinaryObject
+	}{
+		{name: "null-non-nil", object: lexer.BinaryObject{Type: 0, Value: int64(0)}},
+		{name: "integer-not-int64", object: lexer.BinaryObject{Type: 1, Value: int(1)}},
+		{name: "real-not-float64", object: lexer.BinaryObject{Type: 2, Value: int64(1)}},
+		{name: "name-invalid-value", object: lexer.BinaryObject{Type: 3, Value: true}},
+		{name: "immediately-evaluated-name-invalid-value", object: lexer.BinaryObject{Type: 6, Value: []byte("name")}},
+		{name: "boolean-not-bool", object: lexer.BinaryObject{Type: 4, Value: int64(1)}},
+		{name: "string-not-string", object: lexer.BinaryObject{Type: 5, Value: []byte("text")}},
+		{name: "array-reference-not-reference", object: lexer.BinaryObject{Type: 9, Value: int64(0)}},
+		{name: "mark-non-nil", object: lexer.BinaryObject{Type: 10, Value: false}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}}
+			_, err := binaryObjectNode(seq, 0, nil, 1, position, lexer.Position{}, 8)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+		})
+	}
+}
+
 func TestParseBinaryObjectSequenceRejectsNegativeArrayReferenceComponents(t *testing.T) {
 	tests := []struct {
 		name string
