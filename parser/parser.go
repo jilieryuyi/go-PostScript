@@ -86,12 +86,12 @@ type sliceCloneKey struct {
 }
 
 func cloneTokenValue(value any) any {
-	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), make(map[sliceCloneKey][]any))
+	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), make(map[sliceCloneKey][]any), make(map[sliceCloneKey][]byte))
 }
 
 // cloneTokenValueWithSeen preserves graph identity while detaching mutable
 // payloads. Token payloads may contain cyclic slices or sequence references.
-func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices map[sliceCloneKey][]any) any {
+func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices map[sliceCloneKey][]any, byteSlices map[sliceCloneKey][]byte) any {
 	switch v := value.(type) {
 	case *lexer.BinaryObjectSequence:
 		if v == nil {
@@ -111,7 +111,7 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 			fullClone := clone.Objects[:cap(clone.Objects)]
 			copy(fullClone, fullSource)
 			for i := range fullClone {
-				fullClone[i].Value = cloneTokenValueWithSeen(fullClone[i].Value, sequences, slices)
+				fullClone[i].Value = cloneTokenValueWithSeen(fullClone[i].Value, sequences, slices, byteSlices)
 			}
 		}
 		return clone
@@ -132,14 +132,21 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		fullSource := v[:cap(v)]
 		fullClone := clone[:cap(clone)]
 		for i := range fullSource {
-			fullClone[i] = cloneTokenValueWithSeen(fullSource[i], sequences, slices)
+			fullClone[i] = cloneTokenValueWithSeen(fullSource[i], sequences, slices, byteSlices)
 		}
 		return clone
 	case []byte:
 		if v == nil {
 			return []byte(nil)
 		}
+		key := sliceCloneKey{pointer: reflect.ValueOf(v).Pointer(), length: len(v), capacity: cap(v)}
+		if clone, ok := byteSlices[key]; ok && key.pointer != 0 {
+			return clone
+		}
 		clone := make([]byte, len(v), cap(v))
+		if key.pointer != 0 {
+			byteSlices[key] = clone
+		}
 		copy(clone[:cap(clone)], v[:cap(v)])
 		return clone
 	default:
