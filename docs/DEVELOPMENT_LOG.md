@@ -1214,3 +1214,13 @@
 - 诊断提交：`ec338d6afc49fed0d78fad5e951564f217d06f48`。Windows Diagnostic Run `50007635697`，Job `154148968992` 最终 failure；原始 Job API 显示 `runner_id=0`、`runner_name` 为空、`steps=[]`，没有进入 PowerShell step。
 - 结合此前 `ubuntu-24.04`、`ubuntu-latest` 两种 Linux 标签下的失败，当前已观察到 Linux 与 Windows Hosted Runner 都未能分配。证据进一步指向仓库/账户级 Hosted Runner 调度或策略问题，而非 Go 版本、项目测试或某个 Linux 镜像标签；仍不能仅凭当前数据断言具体账户额度或策略原因。
 - 本轮没有执行 Go 测试、race、fuzz、vet 或覆盖率采集；Lexer/Parser 100% 语句覆盖率仍未验证。下一步需由仓库管理员检查 Actions 账单/使用限制、组织与仓库 Actions policy、GitHub Status，并确认是否允许 GitHub-hosted runners。
+
+
+## 2026-12-17 — Hosted Runner 故障复跑与官方状态核对
+
+- 对 Go CI Run `50007689562` 执行 failed-job rerun（attempt 2），重试后仍失败。新 Job `154149466665` 的原始 API 数据仍为 `runner_id=0`、`runner_name` 为空、`steps=[]`，确认没有启动 Go CI 测试步骤。
+- 同日 Runner Diagnostic Run `50007690154` 也失败，Job `154149152693` 同样没有 Runner 和步骤。此前 Linux（`ubuntu-24.04`、`ubuntu-latest`）与 Windows（`windows-latest`）标签交叉测试均未分配成功。
+- 核对 GitHub 官方状态页：截至本次检查，GitHub.com 显示 All Systems Operational，Actions 标记 Operational，12 月 17 日没有公开事件记录。官方状态正常不排除单账户/仓库级策略、额度、区域或未公开的局部 Runner 容量问题；当前证据不足以断言根因。
+- 公开社区中有 12 月 17 日 Hosted Runner 长时间无法启动的用户报告，但仅作为旁证，不作为本仓库根因证明。
+- 本轮未执行 Go 源码测试、Race、Fuzz、Vet，也没有生成 Lexer/Parser coverprofile。解析覆盖率仍无可验证数据。
+- 下一步优先由仓库所有者检查 Actions 账单与额度、组织/仓库 Actions 策略、Runner group 可用范围，并向 GitHub Support 提供 Run `50007689562` / Job `154149466665` 与 Diagnostic Run `50007690154` / Job `154149152693`，要求核查 Runner assignment failure。不要继续通过无差别更换标签或堆叠测试来掩盖基础设施阻塞。
