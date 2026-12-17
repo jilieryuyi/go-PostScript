@@ -313,3 +313,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - The documentation commits produced main HEAD `87a0415417363bc59672ce47f9ede7f2b3911e5d`. Go CI run `50075893716` and Runner Diagnostic run `50075893792` both completed as failures within seconds; the Go test job and all four hosted-runner smoke jobs expose no usable step records. Job-log retrieval for the preceding run also returned `BlobNotFound`.
 - Re-read `.github/workflows/ci.yml`, `.github/workflows/runner-diagnostic.yml`, `.github/workflows/parser-lexer-coverage.yml`, and `go.mod`. All three workflows are active and define steps; runner labels are standard GitHub-hosted labels; CI Go version 1.22 matches the module declaration. No evidence-backed workflow syntax or runner-label defect was found, so no speculative CI or parser changes were made.
 - No Go test, race, fuzz, vet, or coverage command ran in this turn. No coverage profile exists; Lexer/Parser statement coverage remains unmeasured and the 100% target remains unverified. Tests remain consolidated by module.
+
+
+## 2026-12-17 — Retried failed Actions jobs
+
+- Invoked GitHub's re-run-failed-jobs operation for Go CI run `50076141970` and Runner Diagnostic run `50076142082`; both requests were accepted.
+- Go CI attempt 2 failed again within seconds, with job `154384738895` exposing no steps. In diagnostic attempt 2, Ubuntu 22.04, Ubuntu 24.04, and Windows smoke jobs failed again with no steps; macOS remained queued at the last poll. No runner assignment or test-step execution was observed.
+- The retry did not restore execution. No Go tests or coverage profiles were produced; Lexer/Parser coverage remains unmeasured and the 100% target remains unverified. No speculative parser/test changes were made.
