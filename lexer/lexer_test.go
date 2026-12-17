@@ -3367,7 +3367,8 @@ func TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive(t *testing.T
 				tt.order.PutUint16(src[4:], uint16(int16(-2)))
 			}
 
-			token, err := New(src).Next()
+			lexer := New(src)
+			token, err := lexer.Next()
 			if err != nil {
 				t.Fatalf("Next() error: %v", err)
 			}
@@ -3395,8 +3396,9 @@ func TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive(t *testing.T
 			if token.Text != string(src) {
 				t.Fatalf("token text = %v, want original bytes %v", []byte(token.Text), src)
 			}
-			if eof, err := New(src).Next(); err != nil || eof.Kind != HomogeneousNumberArray {
-				t.Fatalf("fresh lexer first token = (%v, %v), want homogeneous array", eof.Kind, err)
+			eof, err := lexer.Next()
+			if err != nil || eof.Kind != EOF {
+				t.Fatalf("second token = (%v, %v), want EOF", eof.Kind, err)
 			}
 		})
 	}
