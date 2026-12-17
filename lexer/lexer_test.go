@@ -2793,3 +2793,36 @@ func TestLexerAdvanceNBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexBinaryRejectsReservedRepresentations covers malformed representation
+// selectors and invalid boolean payloads in standalone binary tokens.
+func TestLexBinaryRejectsReservedRepresentations(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		want string
+	}{
+		{name: "fixed point selector", source: []byte{137, 48}, want: "invalid fixed-point representation"},
+		{name: "boolean payload", source: []byte{141, 2}, want: "invalid binary boolean value"},
+		{name: "homogeneous array selector", source: []byte{149, 50, 0, 0}, want: "invalid homogeneous-array representation"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := New(tt.source).Next()
+			if err == nil {
+				t.Fatal("Next() error = nil, want malformed binary token error")
+			}
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error type = %T, want *LexError", err)
+			}
+			if !strings.Contains(lexErr.Message, tt.want) {
+				t.Errorf("error message = %q, want substring %q", lexErr.Message, tt.want)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want binary token start", lexErr.Position)
+			}
+		})
+	}
+}
