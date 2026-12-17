@@ -582,3 +582,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 再次尝试本地执行：Go `1.23.2` 已安装，但 `git ls-remote https://github.com/jilieryuyi/go-PostScript.git HEAD` 因当前容器 DNS 无法解析 `github.com` 而失败；源码未能 checkout，未运行任何 Go 测试。
 - Lexer 与 Parser 测试文件仍分别集中于 `lexer/lexer_test.go`、`parser/parser_test.go`。本轮没有 coverprofile，两个包的语句覆盖率继续为**未测量**，100% 目标未验收。无真实未覆盖语句清单，不猜测性修改生产解析器或添加测试。
 - 后续需先恢复 GitHub Actions Runner 或本地网络执行通道；随后运行 `go test ./...`、两个包独立 coverprofile、Race、Fuzz、Vet，并按真实未覆盖语句定向补齐。
+
+
+## 2026-12-18 — main HEAD 93dff09：CI #1328 执行环境复核与测试组织审计
+
+- 当前审计基线：`main` HEAD `93dff09e87c1e773455e7d0d21a9bdcdc8ce7b96`。该提交 Go CI Run `50182591749` 已失败，test Job `154759092184` 的 Jobs API 返回 `steps=null`；没有任何步骤执行记录。Runner Diagnostic Run `50182591705` 中 Ubuntu、Ubuntu 22.04、Windows jobs 均无 steps 失败，macOS job 检查时仍 queued。
+- 测试组织复核：`lexer/lexer_test.go` 当前 173 个 Test/Fuzz 声明、`parser/parser_test.go` 当前 156 个 Test/Fuzz 声明；两个文件内均未发现重名测试函数。模块测试仍各自集中，没有拆出新的零散测试文件。
+- 静态复核 CI：Go CI 已配置全量测试、两个包独立 coverprofile、100.0% 门禁、Race、Fuzz、Vet；专用覆盖率 workflow 也配置独立 profile 与 artifact 上传。工作流配置存在不等于命令实际运行。
+- 本轮没有可执行 Runner，也无法取得源码工作树供本地运行；未执行 `go test`、`go tool cover`、Race、Fuzz 或 Vet，没有 coverage artifact。Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
+- 不重复重跑已确认无 steps 的失败 Job；不凭静态猜测修改解析器或补充测试。后续必须取得实际执行环境与 coverprofile，按未覆盖语句定向补测。
