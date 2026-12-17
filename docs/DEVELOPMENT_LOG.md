@@ -328,3 +328,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Go CI job `154385158630` failed with no steps. Diagnostic Ubuntu 22.04 (`154385159731`), Ubuntu 24.04 (`154385160635`), and Windows (`154385160710`) jobs also failed with no steps; macOS (`154385160500`) was still queued at the last poll.
 - Further retrieval of prior retry jobs returned empty step arrays and Azure `BlobNotFound` for logs. The connected GitHub tools cannot read repository Actions administration settings or account/organization billing usage, so the root cause remains unconfirmed.
 - Requested admin-side verification: repository Settings → Actions → General (Actions enablement and runner policy) and account/organization Billing → Usage (Actions minutes/limits/payment status). No Go tests or coverage profiles were produced; parser/lexer coverage remains unmeasured. No speculative source changes.
+
+
+## 2026-12-17 — Encoded-name parser test contract correction
+
+- Static cross-check of `parseObject` and `validateAtomPayload` found an inconsistent Parser test: `TestParseAtomKindsAndExecutionAttributes` treated a raw `uint32` as a valid `EncodedName` payload, while the production contract correctly requires `lexer.EncodedSystemName`.
+- Corrected the existing consolidated `parser/parser_test.go` matrix by removing the invalid success case and adding the `uint32` value to `TestParseRejectsMalformedEncodedNamePayload`. No production behavior was weakened and no test file was added.
+- Commit: `c5d9509901fe6804d1f88afa5b595570463a036a`.
+- Validation limitation: GitHub Actions Go CI run `50081738793` (job `154404052650`) and Runner Diagnostic run `50081738770` (jobs including `154404052266`) both exposed empty step lists; job-log retrieval returned no usable logs. This correction is statically consistent with the parser payload validator but has **not** been compiled or executed in this environment.
+- Lexer/Parser statement coverage remains **unmeasured**; the 100% parser target is not yet accepted. Continue with the same two consolidated module test files and use real `go test -coverprofile` output once execution is available.
