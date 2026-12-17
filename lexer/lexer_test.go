@@ -1002,3 +1002,9 @@ func TestLexBinaryObjectSequenceRejectsUnknownResolvedSystemName(t *testing.T) {
 		t.Fatal("expected unknown BOS system-name index to fail")
 	}
 }
+
+func TestLexNilSystemNameResolverFailsWithoutPanic(t *testing.T) {
+	var resolver SystemNameResolverFunc
+	_, err := NewWithSystemNameResolver([]byte{146, 0}, resolver).All()
+	if err == nil { t.Fatal("expected unresolved system-name error") }
+}
