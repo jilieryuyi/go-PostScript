@@ -3798,10 +3798,10 @@ func TestBinaryObjectNodeRejectsInvalidArrayReferenceRanges(t *testing.T) {
 func TestBinaryObjectNodeExecutableAttributeMatrix(t *testing.T) {
 	position := lexer.Position{Offset: 21, Line: 4, Column: 2}
 	tests := []struct {
-		name       string
-		object     lexer.BinaryObject
-		wantKind   lexer.Kind
-		wantExec   bool
+		name     string
+		object   lexer.BinaryObject
+		wantKind lexer.Kind
+		wantExec bool
 	}{
 		{name: "null ignores executable bit", object: lexer.BinaryObject{Type: 0, Executable: true}, wantKind: lexer.Null},
 		{name: "integer ignores executable bit", object: lexer.BinaryObject{Type: 1, Value: int64(7), Executable: true}, wantKind: lexer.Integer},
