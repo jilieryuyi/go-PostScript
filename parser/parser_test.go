@@ -2947,3 +2947,31 @@ func TestCloneTokenValuePreservesCyclicPayloadGraphs(t *testing.T) {
 		t.Fatal("cloned binary sequence aliases the original sequence")
 	}
 }
+
+func TestCloneTokenValueDistinguishesOverlappingSliceViews(t *testing.T) {
+	backing := []any{int64(11), int64(22), int64(33)}
+	shortView := backing[:1]
+	longView := backing[:3]
+	payload := []any{shortView, longView}
+
+	cloned := cloneTokenValue(payload).([]any)
+	if len(cloned) != 2 {
+		t.Fatalf("cloned outer length = %d, want 2", len(cloned))
+	}
+	clonedShort, ok := cloned[0].([]any)
+	if !ok {
+		t.Fatalf("cloned short view type = %T, want []any", cloned[0])
+	}
+	clonedLong, ok := cloned[1].([]any)
+	if !ok {
+		t.Fatalf("cloned long view type = %T, want []any", cloned[1])
+	}
+	if len(clonedShort) != 1 || len(clonedLong) != 3 {
+		t.Fatalf("cloned view lengths = %d and %d, want 1 and 3", len(clonedShort), len(clonedLong))
+	}
+	backing[0] = int64(99)
+	backing[2] = int64(99)
+	if clonedShort[0] != int64(11) || clonedLong[2] != int64(33) {
+		t.Fatalf("cloned views still alias caller backing array: %#v / %#v", clonedShort, clonedLong)
+	}
+}
