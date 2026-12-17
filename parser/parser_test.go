@@ -1811,6 +1811,51 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		if len(data) > 0 {
 			limit = int(data[0]%8) + 1
 		}
-		_, _ = NewWithMaxDepth(tokens, limit).Parse()
+		program, err := NewWithMaxDepth(tokens, limit).Parse()
+		if err != nil {
+			return
+		}
+		if program == nil {
+			t.Fatal("successful parse returned a nil program")
+		}
+		var validate func(Node)
+		validate = func(node Node) {
+			t.Helper()
+			switch node.Kind {
+			case AtomNode:
+				if len(node.Children) != 0 {
+					t.Fatalf("atom node has children: %#v", node)
+				}
+				switch node.Token.Kind {
+				case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName,
+					lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean,
+					lexer.EncodedName, lexer.Null, lexer.Mark:
+				default:
+					t.Fatalf("atom node has non-atom token kind %v", node.Token.Kind)
+				}
+			case ArrayNode:
+				switch node.Token.Kind {
+				case lexer.ArrayStart, lexer.BinaryObjectSequence, lexer.HomogeneousNumberArray:
+				default:
+					t.Fatalf("array node has invalid opening token kind %v", node.Token.Kind)
+				}
+			case ProcedureNode:
+				if node.Token.Kind != lexer.ProcedureStart {
+					t.Fatalf("procedure node has opening token kind %v", node.Token.Kind)
+				}
+			case DictionaryNode:
+				if node.Token.Kind != lexer.DictionaryStart {
+					t.Fatalf("dictionary node has opening token kind %v", node.Token.Kind)
+				}
+			default:
+				t.Fatalf("unknown AST node kind %d", node.Kind)
+			}
+			for _, child := range node.Children {
+				validate(child)
+			}
+		}
+		for _, node := range program.Nodes {
+			validate(node)
+		}
 	})
 }
