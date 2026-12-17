@@ -46,6 +46,9 @@ type Parser struct {
 	pos      int
 	depth    int
 	maxDepth int
+	parsed   bool
+	result   *Program
+	err      error
 }
 
 // New creates a parser from lexer tokens. The token slice is copied so callers
@@ -70,6 +73,16 @@ func (p *Parser) Parse() (*Program, error) {
 	if p == nil {
 		return nil, &SyntaxError{Message: "nil parser"}
 	}
+	if p.parsed {
+		return p.result, p.err
+	}
+	p.parsed = true
+	p.result, p.err = p.parse()
+	return p.result, p.err
+}
+
+// parse performs the one-time traversal of the parser's immutable token snapshot.
+func (p *Parser) parse() (*Program, error) {
 	program := &Program{}
 	for {
 		tok, ok := p.current()
