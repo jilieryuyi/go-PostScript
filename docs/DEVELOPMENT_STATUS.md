@@ -828,3 +828,11 @@ go vet ./...
 - 回归断言并入现有 Parser 测试，不增加测试文件或测试函数。
 - 提交：10483dc、977d649。
 - 测试、Race、Vet 与 Lexer/Parser 覆盖率仍需 CI Runner 恢复后验证；100% 解析覆盖率尚未验证。
+
+
+## 2026-12-17 — Lexer nil receiver 防护
+
+- Lexer.Next() 增加 nil receiver 检查，返回 LexError("nil lexer")；Lexer.All() 通过 Next() 自动获得同样保护。
+- 在现有 lexer/lexer_test.go 增加一个回归测试覆盖两个入口，没有新增测试文件。
+- 提交：e19475d、3b0285e。
+- Go test / race / vet / coverage 尚未取得有效 Runner 执行结果，解析覆盖率 100% 目标尚未验证。
