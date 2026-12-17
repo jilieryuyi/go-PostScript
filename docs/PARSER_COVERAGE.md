@@ -451,3 +451,10 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 每个用例同时校验 AST atom 类型、Token.Kind、源位置和原始 Value 保留情况。
 - 代码提交：`86ecec4`；格式整理提交：`b6221d9`。测试文件仍按 Parser 模块集中，未新增文件、未改生产代码。
 - 本轮尚未取得可执行 Go runner；新增测试未获得实际编译或执行结果，覆盖率仍未测量。
+
+
+## 2026-12-17 — Latest CI verification after executable matrix
+
+- 最新 main HEAD：`6a7e7ac28a185a1c246af045081347014eb65809`。静态统计 Lexer 173、Parser 134 个顶层 Test/Fuzz 声明，均无重名；仓库仍只有 `lexer/lexer_test.go` 与 `parser/parser_test.go` 两个测试文件。
+- 最新 Go CI Run `50069108355` Job `154359596840` 已结束为 failure，但 `runner_id=0`、`steps=[]`；Runner Diagnostic Run `50069108331` 的已完成平台 jobs 同样没有 runner/steps（其中 Ubuntu 22.04 job 当时仍未分配 runner）。这仍是执行环境启动前失败，不是 Go 测试结果。
+- 本轮没有 `go test` 执行记录、race/fuzz/vet 结果或有效 coverprofile；不能判定新增测试编译通过，解析语句覆盖率仍未测量。
