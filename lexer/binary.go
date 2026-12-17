@@ -152,6 +152,15 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 // advanceOpaque consumes exactly n bytes while preserving physical line
 // accounting. Unlike advanceN, it never crosses the payload boundary.
 func (l *Lexer) advanceOpaque(n int) {
+	if l == nil || n <= 0 || l.off < 0 || l.off >= len(l.src) {
+		return
+	}
+	// Clamp before adding so an oversized count cannot overflow int and
+	// accidentally turn a forward advance into a no-op.
+	remaining := len(l.src) - l.off
+	if n > remaining {
+		n = remaining
+	}
 	end := l.off + n
 	for l.off < end {
 		b := l.src[l.off]
