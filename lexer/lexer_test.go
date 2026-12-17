@@ -758,7 +758,6 @@ func TestLexBinaryObjectSequenceStringAndNameOffsets(t *testing.T) {
 }
 
 func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
-	validPayload := bosObject(1, 0, 7, false)
 	tests := []struct { name string; source []byte }{
 		{"truncated-normal-header", []byte{128, 1, 0}},
 		{"size-smaller-than-header", []byte{128, 1, 0, 3}},
@@ -774,7 +773,6 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		{"nonzero-null-unused", bosNormal(128, 1, bosObject(0, 0, 1, false), false)},
 		{"nonzero-mark-unused", bosNormal(128, 1, bosObject(10, 0, 1, false), false)},
 	}
-	_ = validPayload
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if _, err := New(tt.source).All(); err == nil { t.Fatalf("expected error for %v", tt.source) }
