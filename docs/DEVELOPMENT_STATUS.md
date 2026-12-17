@@ -1221,3 +1221,10 @@ go vet ./...
 - 本地执行环境有 Go 1.23.2，但无法解析 github.com，无法 clone 当前 main；因此本轮没有执行 gofmt、go test、race、fuzz、vet，也没有可用 coverprofile。
 - CI 配置已包含全量测试、独立 Lexer/Parser 覆盖率采集、race、fuzz 和 vet。当前不能靠调整测试命令解决 runner 未启动的问题；现有证据不能确定是账户策略、额度还是 GitHub 托管 Runner 服务原因。
 - 不追加推测性重复测试、不修改解析语义。待可访问的执行环境恢复后，先跑完整测试和两个包独立 coverprofile，再按未覆盖语句定点补测。Lexer 与 Parser 的 100% 语句覆盖目标仍未验收。
+
+## 2026-12-17 — BOS 字符数据与对象记录重叠校验
+
+- 在 `lexer/binary.go` 的 `decodeBinaryObjectSequence` 中补充对象记录区完整性检查：推导出的记录数必须与已解析记录数一致，拒绝名称/字符串数据偏移回指到对象记录区内部的畸形 BOS。
+- 在既有集中测试文件 `lexer/lexer_test.go` 增加 `TestDecodeBinaryObjectSequenceRejectsCharacterDataOverlappingObjectRecords`，分别覆盖 name 与 string 数据重叠自身记录的输入；没有新增测试文件。
+- 提交：`c6a483e13dbd26c5ec816bb51ad0b4bf23da1b51`（`fix: reject BOS character data overlapping object records`）。当前 Lexer 测试函数计数为 149（函数数不是覆盖率）。
+- 本提交触发的 Go CI Run `50022952689` 与 Runner Diagnostic Run `50022952961` 均失败；Jobs API 的 steps 与 logs_url 仍为 null，测试命令没有执行证据。因此新增回归测试尚未在 CI 实际运行，Lexer / Parser 覆盖率仍未测量，100% 目标未验收。
