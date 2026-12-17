@@ -542,3 +542,10 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 上一轮文档提交触发 Go CI Run `50073504467`（run #1208），Job `154374942293` 已结束 failure；Jobs API 未提供 runner、steps 或 logs_url。该结果仍不能证明 Go 编译或测试命令运行过。
 - 同提交 Runner Diagnostic Run `50073504377` 中 Ubuntu 与 Windows smoke jobs 已失败且无可用步骤信息，macOS 与 Ubuntu 22.04 jobs 当时仍排队。当前证据继续指向 Actions 执行环境未正常启动，但无法仅凭 API 响应确定根因。
 - 不以 Runner 分配失败替代代码验证，也不盲目新增测试。Lexer/Parser 测试仍集中在各自单一测试文件；本轮没有生产代码变更、没有执行 `go test` / race / fuzz / vet，也没有有效 coverprofile。两模块语句覆盖率仍为未测量，100% 目标未验收。
+
+## 2026-12-17 — Latest main coverage-run verification (ae9b542)
+
+- `main` HEAD `ae9b542aef38c3ae886b8b772f1bca6b59cf3e76` 的专用覆盖率 Run `50074186091`（attempt 2）失败。Job `Go tests and package coverage` 的 Jobs API 字段为 `runner_id=0`、空 `runner_name`、`steps=[]`；没有 Go 命令执行证据，也没有 `lexer.cover` / `parser.cover` artifact。
+- 同一提交 Go CI Run `50074186449`（attempt 2）与 Runner Diagnostic Run `50074186196` 四平台 jobs 同样在无 runner、无 steps 状态下失败。现有证据只支持“Runner 未分配/未启动”，不能归因为测试代码错误或断言失败。
+- 不根据静态测试声明数量推算覆盖率，不在缺少覆盖报告时盲目堆叠测试。继续将 Lexer 与 Parser 测试分别集中在 `lexer/lexer_test.go`、`parser/parser_test.go`。
+- 当前 Lexer/Parser 语句覆盖率均为**未测量**，100% 尚未验收。Runner 可用后执行 `go test ./...`，随后分别采集 `go test -coverprofile=lexer.cover ./lexer` 与 `go test -coverprofile=parser.cover ./parser`，再以 `go tool cover -func` 的真实未覆盖语句作为补测依据。
