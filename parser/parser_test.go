@@ -4365,3 +4365,60 @@ func TestCompositeParserDepthGuardsDoNotAdvanceCursor(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCloneTokenValueNilAndZeroCapacityPayloads(t *testing.T) {
+	t.Run("nil interface slice", func(t *testing.T) {
+		var source []any
+		clone, ok := cloneTokenValue(source).([]any)
+		if !ok || clone != nil {
+			t.Fatalf("clone = %#v (%T), want nil []any", clone, clone)
+		}
+	})
+
+	t.Run("nil byte slice", func(t *testing.T) {
+		var source []byte
+		clone, ok := cloneTokenValue(source).([]byte)
+		if !ok || clone != nil {
+			t.Fatalf("clone = %#v (%T), want nil []byte", clone, clone)
+		}
+	})
+
+	t.Run("zero capacity interface slice", func(t *testing.T) {
+		source := make([]any, 0)
+		clone, ok := cloneTokenValue(source).([]any)
+		if !ok || clone == nil || len(clone) != 0 || cap(clone) != 0 {
+			t.Fatalf("clone = %#v, want non-nil empty []any", clone)
+		}
+	})
+
+	t.Run("zero capacity byte slice", func(t *testing.T) {
+		source := make([]byte, 0)
+		clone, ok := cloneTokenValue(source).([]byte)
+		if !ok || clone == nil || len(clone) != 0 || cap(clone) != 0 {
+			t.Fatalf("clone = %#v, want non-nil empty []byte", clone)
+		}
+	})
+
+	t.Run("nil binary sequence", func(t *testing.T) {
+		var source *lexer.BinaryObjectSequence
+		clone, ok := cloneTokenValue(source).(*lexer.BinaryObjectSequence)
+		if !ok || clone != nil {
+			t.Fatalf("clone = %#v (%T), want nil binary sequence", clone, clone)
+		}
+	})
+
+	t.Run("binary sequence with nil object table", func(t *testing.T) {
+		source := &lexer.BinaryObjectSequence{TopLevelCount: 0}
+		clone, ok := cloneTokenValue(source).(*lexer.BinaryObjectSequence)
+		if !ok || clone == nil {
+			t.Fatalf("clone = %#v (%T), want non-nil binary sequence", clone, clone)
+		}
+		if clone == source {
+			t.Fatal("binary sequence clone aliases caller-owned sequence")
+		}
+		if clone.Objects != nil {
+			t.Fatalf("clone.Objects = %#v, want nil", clone.Objects)
+		}
+	})
+}
