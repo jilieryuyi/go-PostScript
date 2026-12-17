@@ -2765,3 +2765,31 @@ func TestScanWordRejectsEmptyInternalInput(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexerAdvanceNBoundaries exercises the bounded byte-advance helper at
+// empty, negative, exact-end, and beyond-end counts. CRLF remains one line.
+func TestLexerAdvanceNBoundaries(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		count int
+		want  Position
+	}{
+		{name: "negative count", input: "abc", count: -1, want: Position{Offset: 0, Line: 1, Column: 1}},
+		{name: "zero count", input: "abc", count: 0, want: Position{Offset: 0, Line: 1, Column: 1}},
+		{name: "exact input length", input: "abc", count: 3, want: Position{Offset: 3, Line: 1, Column: 4}},
+		{name: "count beyond input", input: "abc", count: 8, want: Position{Offset: 3, Line: 1, Column: 4}},
+		{name: "CRLF pair", input: "a\r\nb", count: 3, want: Position{Offset: 3, Line: 2, Column: 1}},
+		{name: "empty input", input: "", count: 1, want: Position{Offset: 0, Line: 1, Column: 1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			l := New([]byte(tt.input))
+			l.advanceN(tt.count)
+			if got := l.position(); got != tt.want {
+				t.Errorf("position after advanceN(%d) = %+v, want %+v", tt.count, got, tt.want)
+			}
+		})
+	}
+}
