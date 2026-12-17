@@ -15,7 +15,16 @@ type EncodedSystemName struct {
 // scanBinary decodes one LanguageLevel 2/3 binary token. Payload bytes are
 // consumed as data and are never reinterpreted as token introducers.
 func (l *Lexer) scanBinary(start Position) (Token, error) {
+	if l == nil {
+		return Token{}, &LexError{Position: start, Message: "nil lexer"}
+	}
+	if l.eof() {
+		return Token{}, &LexError{Position: start, Message: "unexpected end of input while scanning binary token"}
+	}
 	typ := l.peek()
+	if typ < 128 || typ > 159 {
+		return Token{}, &LexError{Position: start, Message: fmt.Sprintf("invalid binary token introducer 0x%02x", typ)}
+	}
 	l.advance()
 	fail := func(message string) (Token, error) {
 		return Token{}, &LexError{Position: start, Message: message}
