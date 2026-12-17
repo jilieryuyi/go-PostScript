@@ -2489,6 +2489,33 @@ func TestParseAtomKindsAndExecutionAttributes(t *testing.T) {
 	}
 }
 
+// TestParseRejectsEveryUnknownTokenKind exhaustively covers the uint8 token
+// kind space beyond the currently assigned public token enumeration.
+func TestParseRejectsEveryUnknownTokenKind(t *testing.T) {
+	for value := uint8(20); ; value++ {
+		kind := lexer.Kind(value)
+		t.Run(fmt.Sprintf("kind-%d", value), func(t *testing.T) {
+			start := lexer.Position{Offset: 7, Line: 2, Column: 8}
+			tokens := []lexer.Token{{Kind: kind, Start: start}, {Kind: lexer.EOF}}
+			_, err := New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			want := fmt.Sprintf("unknown token kind %d", value)
+			if syntaxErr.Message != want {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, want)
+			}
+			if syntaxErr.Position != start {
+				t.Errorf("position = %+v, want %+v", syntaxErr.Position, start)
+			}
+		})
+		if value == 255 {
+			break
+		}
+	}
+}
+
 func TestParseRejectsUnknownTokenKindPreservesPosition(t *testing.T) {
 	tokens := []lexer.Token{{Kind: lexer.Kind(255), Start: lexer.Position{Line: 4, Column: 9}}, {Kind: lexer.EOF}}
 	_, err := New(tokens).Parse()
