@@ -244,3 +244,4 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Added TestCloneTokenValuePreservesCyclicPayloadGraphs to the existing parser/parser_test.go, covering cyclic slices, sequence self-references, and metadata retention. No new test file was added.
 - Commits: ae6a5c7 (cycle-safe clone), 1763b0f (cycle regression), da04b80 (preserve sequence metadata), 74b1e0a (metadata assertion).
 - Tests have been added but not yet executed in a Go runtime. Coverage remains unmeasured.
+- CI follow-up for this batch: Go CI Run `50036630596` and Runner Diagnostic Run `50036630788` both failed before job steps were created. The test job and Ubuntu/Windows smoke jobs report `steps=null` and `logs_url=null`; no Go test command executed, so the new regression cases remain unverified.
