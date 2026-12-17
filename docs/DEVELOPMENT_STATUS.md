@@ -368,3 +368,5 @@ go vet ./...
 - 修复字符串字面量原始 CRLF 被解码为两个 LF 的问题；CR、LF、CRLF 统一解码为单个 LF。
 - 复用现有 lexer/lexer_test.go 的 TestStringLineEndingNormalization，既有 CRLF 断言直接覆盖回归，无需增加测试文件。
 - 尚待有效 Runner 执行 go test ./... 与 Lexer 覆盖率；不能以已有测试代码代替实际执行结果。
+- 同步扩展现有 `TestLexNestedStringAndLineContinuation`，覆盖反斜杠后 LF、CR、CRLF 三种续行形式；测试仍位于 `lexer/lexer_test.go`。
+- 测试提交：`aab3e2c303b7714be6bf183f5fe9daaa9f20b77a`。
