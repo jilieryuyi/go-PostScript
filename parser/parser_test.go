@@ -3,8 +3,8 @@ package parser
 import (
 	"encoding/binary"
 	"fmt"
-	"sync"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
