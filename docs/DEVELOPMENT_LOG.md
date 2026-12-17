@@ -77,3 +77,11 @@
 - 尝试在当前执行容器直接访问 GitHub 远端以建立本地测试副本，DNS 解析失败（`Could not resolve host: github.com`），无法在本环境执行 Go 测试。
 - 本轮完成 Lexer、Parser、BOS 解码代码和集中测试文件的静态复核；未发现足以安全修改生产解析逻辑的已证实缺陷，因此没有为制造提交而修改代码。
 - 未实际运行 `go test`、cover、race、fuzz 或 vet；没有 coverage profile。解析覆盖率目标仍未验收，静态测试声明数不等于语句/分支覆盖率。
+
+
+## 2026-12-17 — 重跑 Go CI #1078 与 Runner Diagnostic #366
+
+- 在不修改源码、以当前 `main` HEAD `79d8a148b9b1e0e01d604e044e7f30511775d489` 为基线的情况下，对 Go CI Run `50054849543` 和 Runner Diagnostic Run `50054849655` 的失败 jobs 发起一次 GitHub Actions rerun（attempt 2）。GitHub API 接受了两次重跑请求。
+- Go CI attempt 2 再次失败，Job `154310679674` 的 `runner_id=0`、`runner_name` 为空、`steps=[]`。
+- Runner Diagnostic attempt 2 四个平台 jobs `154310695997`、`154310696345`、`154310696606`、`154310697148` 均再次失败，全部 `runner_id=0`、runner 名称为空、`steps=[]`。该结果进一步确认失败发生在任何 workflow step 执行之前；仍不能仅凭这些元数据断言平台侧具体根因。
+- 未取得 Go 测试步骤日志或 coverage artifact；本轮没有实际执行 `go test`、cover、race、fuzz 或 vet。没有源码修改，不报告测试通过或解析覆盖率达标。
