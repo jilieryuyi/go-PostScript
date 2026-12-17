@@ -439,3 +439,12 @@
 - Push-triggered Go CI run `50093235220` and Parser/Lexer Coverage run `50093235087` both failed. Their jobs (`154444790736` and `154444789728`) expose `steps=null`, `logs_url=null`; direct step queries return empty arrays. Runner Diagnostic run `50093235199` also shows Ubuntu 22.04, Ubuntu 24.04, and Windows smoke jobs failing without steps; macOS was still queued at the latest poll.
 - These records do not show that checkout, Go setup, `go test`, coverage collection, race, fuzz, or vet executed. The current connection cannot retrieve job logs (`BlobNotFound`) or coverage artifacts. The failure remains an execution/runner-startup blocker, not evidence of a source-level test failure.
 - No coverage percentage is inferred from test counts or static inspection. Lexer and Parser statement coverage remain **unmeasured**; 100% is not accepted. Keep tests consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`; resume coverage-driven test additions only after a real runner produces `lexer.cover` and `parser.cover`.
+
+
+## 2026-12-17 — Post-documentation CI runner recheck
+
+- Latest `main` HEAD at audit time: `cf36feb446766e9b9210944ec89142bb5f9bcdd0`.
+- Go CI run `50093647970` failed; its only test job `154446248664` exposes `steps=null` and `logs_url=null`. Parser/Lexer coverage run `50093235087` from the preceding code commit likewise had no steps and no artifacts.
+- Runner Diagnostic run `50093647876` again shows Windows and both Ubuntu smoke jobs failing without steps; macOS remained queued at the last poll. Direct log retrieval for the Go CI and Ubuntu smoke jobs returns Azure `BlobNotFound`.
+- This is repeated evidence of workflow jobs not reaching a runner/step execution record. It is not a Go test failure report and not a passing test result. No checkout, `go test`, coverprofile, race, fuzz, or vet execution is established.
+- No source/test changes are justified without executable feedback. Tests remain grouped in `lexer/lexer_test.go` and `parser/parser_test.go`; Lexer/Parser statement coverage remains **unmeasured**, and the 100% target remains unverified. Next step is administrator-side Actions runner/policy/billing diagnosis or a working Go-enabled environment with repository access.
