@@ -1478,6 +1478,35 @@ func TestLexHomogeneousNativeRealIgnoresIntegerByteOrder(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceStringEndingAtSequenceBoundary(t *testing.T) {
+	for _, encoding := range []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := bosObject(5, 3, 8, encoding.little)
+			payload = append(payload, 'e', 'n', 'd')
+			tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("string ending at final sequence byte: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if len(seq.Objects) != 1 || seq.Objects[0].Value != "end" {
+				t.Fatalf("boundary string sequence = %#v", seq)
+			}
+			if seq.TotalSize != 15 {
+				t.Fatalf("total size = %d, want 15", seq.TotalSize)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceDisregardsEmptyCompositeOffsets(t *testing.T) {
 	for _, value := range []uint32{0, 1, 9, ^uint32(0)} {
 		t.Run(fmt.Sprintf("empty-array-offset-%d", value), func(t *testing.T) {
