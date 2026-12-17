@@ -264,3 +264,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Tests have not yet been executed in a Go runtime; coverage remains unmeasured.
 - CI follow-up for the full-capacity snapshot change: Go CI Run `50036972977` and Runner Diagnostic Run `50036972893` failed before any job steps were created. Go test and both OS smoke jobs have `steps=null` and `logs_url=null`; no formatting, test, coverage, race, fuzz, or vet step ran.
 - Workflow configuration review: `.github/workflows/ci.yml` already runs `gofmt`, `go test ./...`, separate lexer/parser coverage profiles, race detection, parser/lexer fuzz targets, and `go vet`. The diagnostic workflow independently requests Ubuntu and Windows hosted runners. Because both OS smoke jobs and the Go job fail before steps, there is no evidence of a Go-code or individual test failure; the runner startup blocker remains unresolved.
+
+## 2026-12-17 — Capacity isolation for every mutable slice payload
+
+- Follow-up review extended the same reslicing threat to the other mutable containers accepted by token snapshots: `[]byte` and `BinaryObjectSequence.Objects`. Their clones previously truncated capacity to length, allowing callers to reslice into original backing storage.
+- Byte slices now retain capacity and copy the full resliceable range. Binary object sequences now preserve nil `Objects` and clone the full capacity range, recursively detaching each object payload while preserving sequence metadata and cycles.
+- Added `TestCloneTokenValuePreservesByteAndBinaryObjectCapacity` to the existing parser test file. It checks byte reslicing, object-record reslicing, and nil-slice preservation.
+- Commits: `b4abfef` (implementation), `aab1c39` (regression test).
+- Tests have not yet been executed in a Go runtime; statement coverage remains unmeasured.
