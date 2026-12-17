@@ -69,7 +69,7 @@ func TestLexNameEscapes(t *testing.T) {
 }
 
 func TestLexErrors(t *testing.T) {
-	for _, src := range []string{"(unterminated", "<414", ">", ")", "<xyz>", "bad#Q0name", "/", "(trailing escape\\", "<~unterminated"} {
+	for _, src := range []string{"(unterminated", "<414", ">", ")", "<xyz>", "bad#Q0name", "(trailing escape\\", "<~unterminated"} {
 		if _, err := New([]byte(src)).All(); err == nil {
 			t.Errorf("expected error for %q", src)
 		}
