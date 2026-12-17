@@ -724,3 +724,10 @@ go vet ./...
 - 最新 main HEAD `0586b37ffcd2c9cc57188c4a72c265cd6edb6bbe` 对应 Run `49991410942` / Job `154095706888`。
 - Job 在 runner 分配前失败：`runner_id=0`、`steps=[]`。没有执行 checkout、gofmt、Go 测试或覆盖率命令。
 - 本轮新增测试尚未获得执行验证；CI 故障仍属于 runner 基础设施层面，不能归因于代码测试失败。
+
+
+## 2026-12-17 — Lexer 数值转换范围边界测试
+
+- 在既有 `lexer/lexer_test.go` 新增 `TestParseNumberIntegerRangeAndOverflow`，集中覆盖 int64 最大/最小值、超出 int64 后转 float64、radix uint64 最大位模式、radix uint64 溢出，以及十进制浮点转换溢出。
+- 该测试补充 `parseNumber` 中 ParseInt 成功/失败、ParseUint 成功/失败及 ParseFloat 成功/失败的边界路径；未新增测试文件，也未修改生产代码。
+- 提交：`f2a09ce9f6cbdb59cbb2b411532bc6a1a8cea4e1`。尚未取得 Go 执行结果，不能据此报告覆盖率数字。
