@@ -267,10 +267,9 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - `lexer/lexer_test.go` 的 `TestLexBinaryObjectSequenceAccepts32BitFixedPointScaleBoundary` 验证合法边界 1/31；`TestLexBinaryObjectSequenceRejectsMalformedInputs` 增加 32 和 65535 的非法输入。测试文件不拆分。
 
 
-### BOS 名称对象的用户名称表引用
 
-- Type 3（name）和 Type 6（immediately evaluated name）的 length 字段为 `0` 时，value 是用户名称表索引；length 为 `0xffff` 时，value 是系统名称表索引；正长度表示名称字符数据。
-- 之前将 length=0 错误地视为保留编码。现在支持保留为 `EncodedUserName`，或通过 `UserNameResolver` / `NewWithUserNameResolver` 解析；`NewWithNameResolvers` 可同时配置两种名称表。
-- 用户名和系统名索引按有符号 32 位字段解释，负索引作为非法 BOS 数据拒绝。
-- 解析器保留用户名称引用及 Type 3 的 literal/executable 属性；Type 6 仍按 immediately-evaluated name 处理。
-- 回归用例集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
+### BOS 名称对象的保留长度编码
+
+- PLRM §3.14.2 明确规定 Type 3/6 名称对象的 length 按 16 位有符号整数解释：正值表示名称文本长度，`-1` 表示系统名称索引，`0` 是保留的 Display PostScript 扩展编码。
+- 标准 PostScript BOS 不将 length=0 解释为用户名称表索引；Lexer 对 Type 3 和 Type 6 的该编码统一报错。系统名称索引仍由 `SystemNameResolver` 支持。
+- 回归测试集中在 `lexer/lexer_test.go`，同时覆盖两种名称对象类型。
