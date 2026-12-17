@@ -1242,3 +1242,9 @@ go vet ./...
 - 修正三组集中测试：注释中的分隔符/二进制 token 字节仍被忽略至 Form Feed；Form Feed 后恢复 token 扫描；Form Feed 不推进 CR/LF 行计数，而后续 CRLF 仍正确推进行号。测试文件仍只有 `lexer/lexer_test.go`，Test/Fuzz 函数数维持 149。
 - 提交：`9a82a80c24344ca451c56ba9050da2e82860142d`（`test: align comment regressions with PostScript form-feed rules`）。
 - 本轮未能在本地或 CI 执行 Go 测试。此前 CI Job 在 steps 创建前失败；本提交的 CI 结果需以新 Run 的 Jobs/Steps API 后续复核。不得把修正测试断言等同于测试通过。
+
+### Form Feed 回归用例提交后的 CI 复核
+
+- 测试修正提交 `9a82a80c24344ca451c56ba9050da2e82860142d` 对应 Go CI Run `50023830459`，Job `154203809714` 失败；Runner Diagnostic Run `50023830290` 的 Jobs `154203808820`、`154203808952` 也失败。
+- 三个 Job 的 Jobs API 均为 `steps=null`、`logs_url=null`，没有任何测试步骤执行证据。因此仍无法确认刚修改的回归测试在 Go 环境编译或通过。
+- 当前 `main` 已包含源码修复和三组冲突测试修正；Lexer 测试函数数为 149。未取得 coverprofile，Lexer / Parser 100% 语句覆盖目标继续标记为未验收。
