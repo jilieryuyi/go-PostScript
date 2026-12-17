@@ -1,3 +1,10 @@
+## 2026-12-18 — Go CI #1273 / Runner Diagnostic #561
+
+- 审计基线：`main` HEAD `d10be5b666083fe95d84cfee91a85e2038a8a01c`。Go CI Run `50100802565` 的 Job `154471585894` failure，Jobs API 无 steps；日志读取返回 `BlobNotFound`，没有测试/覆盖率执行证据。
+- Runner Diagnostic Run `50100802495`：Ubuntu 24.04、Windows、Ubuntu 22.04 jobs 均 failure 且无 steps；macOS job 检查时仍 queued。现有证据只能说明未进入可观察步骤，不能断言是 Go 代码问题，也不能确认具体账户策略根因。
+- 本次未取得 coverage artifact 或 coverprofile。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。测试文件仍分别集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
+- 没有为制造代码提交而猜测性修改解析器。恢复可执行 Go 环境后，先执行全量测试及两个独立 coverprofile，再按真实未覆盖语句补测。
+
 ## 2026-12-18 — Latest main CI runner allocation recheck
 
 - 审计基线：`main` HEAD `fd4b2e249dbd4e00c321d49209bbf1890ff715bd`。最新 Go CI Run `50099603285` 的 Job `154468369673` 以 failure 结束，但 Jobs API 返回 `steps=null`，没有证据表明 checkout、Go setup、`go test` 或覆盖率命令已执行。
