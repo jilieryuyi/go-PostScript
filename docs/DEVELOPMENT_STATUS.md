@@ -84,3 +84,10 @@ go vet ./...
 - 测试仍未实际执行，当前不能宣称编译/测试通过。
 
 - Binary Object Sequence 的 top-level tag 已保留；homogeneous number array 的 native real representation 49/177 均按宿主原生 real 格式读取，不能把 177 当作 IEEE little-endian。
+
+
+## 2026-12-17 — BOS 空对象 offset 校验
+
+- Lexer 现在对 length=0 的 array 仍检查 8-byte offset 对齐和记录区末端边界，并保留 offset；length=0 的 string 仍检查 offset 不超过 sequence 末端。
+- 集中测试覆盖空 array 的合法末端引用、未对齐引用、越过记录区引用，以及空 string 的合法/非法末端偏移。
+- 该修复尚未获得真实 Go 测试执行结果。
