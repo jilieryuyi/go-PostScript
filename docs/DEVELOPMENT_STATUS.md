@@ -652,3 +652,11 @@
 - 测试结构复核：Lexer 173 个 Test/Fuzz 声明、Parser 156 个；测试分别保留在 `lexer/lexer_test.go`、`parser/parser_test.go`，无声明重名，不拆分同模块测试文件。
 - 没有实际 coverprofile，因此两个包语句覆盖率仍为**未测量**，100% 目标未验收。本轮只记录可复核的执行阻塞，不以声明数量代替覆盖率，不做未经测试的生产代码修改。
 - 恢复 Runner 后的执行顺序：`go test ./...` → Lexer/Parser 独立 coverprofile → 按未覆盖语句补测 → Race/Fuzz/Vet。
+
+
+## 2026-12-18 — main HEAD 89c6895：CI #1311 仍未启动 Runner
+
+- Go CI Run `50125567177`（#1311）test Job `154558848208` failure，Steps API 返回 `steps=null`，无 artifacts；Runner Diagnostic Run `50125567282` 的 Ubuntu 22.04、Ubuntu 24.04、Windows jobs 同样无 steps 失败，macOS 检查时仍 queued。
+- 本轮本地 `git clone` 仍因 DNS 无法解析 `github.com` 失败，未运行 Go 命令。专用覆盖率 workflow 已具备源码路径触发与手动触发配置；主 CI 已具备完整测试、独立 coverprofile、100.0% 门禁、Race/Fuzz/Vet。
+- 不修改解析器代码、不添加无覆盖率依据的测试。Lexer/Parser 测试仍分别集中于单个模块测试文件；覆盖率继续标记为**未测量**。
+- 后续以真实执行证据为准：先恢复 Runner 或本地网络，再跑全量测试和独立覆盖率，按遗漏语句定向补测。
