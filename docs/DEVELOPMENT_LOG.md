@@ -699,3 +699,10 @@
 - 新增 `TestParseEmptyExtendedBinaryObjectSequence`，覆盖 token type 128–131（big/little endian、IEEE/native real 变体）的空序列。
 - 验证 Parser 将合法空 BOS 物化为零子节点的 ArrayNode，并保留 token 中的 TopLevelCount 与 TotalSize 元数据。
 - 测试集中放入 `parser/parser_test.go`，没有新增测试文件；仍需有效 Runner 执行确认。
+
+
+### Empty BOS extended-header fixture 字节序修正
+
+- 复核四种 BOS token type 的空 extended-header 用例时发现，原 Lexer 测试只为 little-endian 分支写入 8 字节总长度；big-endian fixture 错将长度编码为 `0x08000000`。
+- 修正 `TestLexBinaryObjectSequenceAcceptsEmptyExtendedHeader`，按 token type 对 32-bit 总长度字段分别使用 big-endian / little-endian 编码。
+- Parser 新增的对应测试已使用正确的双字节序构造方式。该修复属于测试 fixture 纠错，不代表此前 CI 失败原因已确定。
