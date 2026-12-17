@@ -1356,3 +1356,11 @@
 - 最新 Go CI Run 803（`50014252561`）对应 Job `154171285529`；Job API 返回 `runner_id=0`、空 runner_name、`steps=[]`。Runner Diagnostic Run 91（`50014252473`）也失败。没有进入 checkout、setup-go 或测试步骤的证据。
 - 当前没有有效 `lexer.cover` / `parser.cover`，本地环境也没有该仓库源码工作副本可供真实运行。因而不推算覆盖率，不把静态审查当作测试通过，不为追求数字而堆叠等价用例。
 - 本轮仅更新开发状态记录，没有改动 Lexer / Parser 生产代码或测试代码。后续必须先恢复 Runner 或可访问仓库的 Go 执行环境，再用独立 coverprofile 精确定位未覆盖语句，目标仍为 Lexer 与 Parser 各自 100% 语句覆盖。
+
+
+## 2026-12-17 — 最新 Lexer / Parser 测试盘点
+
+- 重新统计仓库当前测试文件：`lexer/lexer_test.go` 含 135 个测试/模糊测试函数，`parser/parser_test.go` 含 96 个；此前状态中记录的 Parser 94 个函数已过时。两模块测试仍分别集中在单文件中。
+- 最新 Go CI Run 806（`50014524476`）Job `154172190582` 与 Runner Diagnostic Run 94（`50014524538`）Job `154172191319` 均未提供执行步骤（`steps=null`）。再次尝试从执行容器访问 GitHub，DNS 仍无法解析 `github.com`。
+- 本轮完成 Lexer 主扫描与 BOS 解码路径、Parser 测试组织及语法支持记录的静态盘点；没有发现足以在无法运行测试时安全修改的确定性缺陷，因此没有改动生产代码或盲目添加用例。
+- 未运行 gofmt、go test、race、fuzz、vet；没有生成独立 coverprofile。Lexer / Parser 100% 语句覆盖率仍未测量。执行通道恢复后必须按覆盖率报告补测，不以测试函数数量代替覆盖率。
