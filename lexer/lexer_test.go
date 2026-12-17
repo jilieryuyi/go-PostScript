@@ -768,7 +768,6 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		{"reserved-byte", bosNormal(128, 1, append([]byte{1, 1, 0, 0, 0, 0, 0, 7}, nil...), false)},
 		{"unknown-object-type", bosNormal(128, 1, []byte{11, 0, 0, 0, 0, 0, 0, 0}, false)},
 		{"integer-unused-length", bosNormal(128, 1, bosObject(1, 1, 7, false), false)},
-		{"fixed-point-scale-too-large", bosNormal(128, 1, bosObject(2, 32, 7, false), false)},
 		{"boolean-out-of-range", bosNormal(128, 1, bosObject(4, 0, 2, false), false)},
 		{"array-unaligned-offset", bosNormal(128, 1, bosObject(9, 1, 1, false), false)},
 		{"array-out-of-bounds", bosNormal(128, 1, bosObject(9, 2, 0, false), false)},
@@ -874,5 +873,43 @@ func TestLexBinaryObjectSequenceRejectsExtendedHeaderErrors(t *testing.T) {
 		{128, 0, 1, 0, 0, 0, 0, 8},
 	} {
 		if _, err := New(source).All(); err == nil { t.Errorf("expected extended header error for %v", source) }
+	}
+}
+
+func TestLexBinaryObjectSequenceAcceptsFullFixedPointScaleRange(t *testing.T) {
+	for _, scale := range []uint16{1, 31, 32, 255, 32768, 65535} {
+		source := bosNormal(128, 1, bosObject(2, scale, 7, false), false)
+		tokens, err := New(source).All()
+		if err != nil { t.Fatalf("scale %d: %v", scale, err) }
+		got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+		want := math.Ldexp(7, -int(scale))
+		if got != want { t.Errorf("scale %d = %v, want %v", scale, got, want) }
+	}
+}
+
+func TestLexBinaryObjectSequenceParsesEntireRecordRegion(t *testing.T) {
+	// The second record is subsidiary data even though the top-level object
+	// does not reference it; the token's record region is still contiguous.
+	payload := append(bosObject(1, 0, 7, false), bosObject(4, 0, 1, false)...)
+	tokens, err := New(bosNormal(128, 1, payload, false)).All()
+	if err != nil { t.Fatal(err) }
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if len(seq.Objects) != 2 || seq.Objects[1].Value != true {
+		t.Fatalf("decoded records = %#v", seq.Objects)
+	}
+}
+
+func TestLexBinaryObjectSequenceRejectsPartialRecordRegion(t *testing.T) {
+	payload := append(bosObject(1, 0, 7, false), 0xff)
+	if _, err := New(bosNormal(128, 1, payload, false)).All(); err == nil {
+		t.Fatal("expected trailing partial object record to be rejected")
+	}
+}
+
+func TestLexBinaryObjectSequenceRejectsUnalignedStringRegion(t *testing.T) {
+	payload := bosObject(5, 1, 9, false)
+	payload = append(payload, 'x')
+	if _, err := New(bosNormal(128, 1, payload, false)).All(); err == nil {
+		t.Fatal("expected unaligned object/string boundary to be rejected")
 	}
 }
