@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"sync"
+	"strings"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
@@ -2350,5 +2351,37 @@ func TestParseRejectsUnknownTokenKindPreservesPosition(t *testing.T) {
 	}
 	if syntaxErr.Position != (lexer.Position{Line: 4, Column: 9}) {
 		t.Errorf("position = %+v, want token start", syntaxErr.Position)
+	}
+}
+
+
+func TestCompositeParserEntryGuards(t *testing.T) {
+	tests := []struct {
+		name string
+		parse func() (Node, error)
+		want  string
+	}{
+		{name: "nil composite parser", parse: func() (Node, error) { return (*Parser)(nil).parseComposite(ArrayNode, lexer.ArrayEnd) }, want: "nil parser"},
+		{name: "empty composite stream", parse: func() (Node, error) { return New(nil).parseComposite(ArrayNode, lexer.ArrayEnd) }, want: "unexpected end of token stream"},
+		{name: "wrong array opener", parse: func() (Node, error) { return New([]lexer.Token{{Kind: lexer.ProcedureStart}}).parseComposite(ArrayNode, lexer.ArrayEnd) }, want: "unexpected composite opening token"},
+		{name: "unsupported composite node kind", parse: func() (Node, error) { return New([]lexer.Token{{Kind: lexer.ArrayStart}}).parseComposite(DictionaryNode, lexer.ArrayEnd) }, want: "invalid composite node kind"},
+		{name: "nil dictionary parser", parse: func() (Node, error) { return (*Parser)(nil).parseDictionary() }, want: "nil parser"},
+		{name: "empty dictionary stream", parse: func() (Node, error) { return New(nil).parseDictionary() }, want: "unexpected end of token stream"},
+		{name: "wrong dictionary opener", parse: func() (Node, error) { return New([]lexer.Token{{Kind: lexer.ArrayStart}}).parseDictionary() }, want: "unexpected dictionary opening token"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := tt.parse()
+			if err == nil {
+				t.Fatal("expected syntax error")
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error type = %T, want *SyntaxError", err)
+			}
+			if !strings.Contains(syntaxErr.Message, tt.want) {
+				t.Errorf("message = %q, want substring %q", syntaxErr.Message, tt.want)
+			}
+		})
 	}
 }
