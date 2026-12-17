@@ -261,6 +261,7 @@ func FuzzParserNeverPanics(f *testing.F) {
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 1, 0, 0, 0, 0})
 	// Empty subsidiary array at the end of the record region.
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0, 0, 0, 8})
+	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0xff, 0xff, 0xff, 0xff})
 	f.Fuzz(func(t *testing.T, source []byte) {
 		tokens, err := lexer.New(source).All()
 		if err != nil {
