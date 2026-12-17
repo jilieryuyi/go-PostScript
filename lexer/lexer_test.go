@@ -3502,3 +3502,27 @@ func TestLexNameEscapeErrorsReportTokenStart(t *testing.T) {
 		})
 	}
 }
+
+// TestDecodeBinaryObjectSequenceRejectsCharacterDataOverlappingObjectRecords
+// ensures character payload offsets cannot point back into a subsidiary record.
+func TestDecodeBinaryObjectSequenceRejectsCharacterDataOverlappingObjectRecords(t *testing.T) {
+	tests := []struct {
+		name string
+		kind byte
+	}{
+		{name: "name data overlaps its own record", kind: 3},
+		{name: "string data overlaps its own record", kind: 5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Object 0 is the only top-level object. Object 1 is a subsidiary
+			// record, but its character-data offset points to byte 8, exactly
+			// where that same record begins.
+			payload := append(bosObject(0, 0, 0, false), bosObject(tt.kind, 1, 8, false)...)
+			_, err := decodeBinaryObjectSequence(128, 1, 4+len(payload), payload, false, nil)
+			if err == nil || !strings.Contains(err.Error(), "overlaps string or name data") {
+				t.Fatalf("decodeBinaryObjectSequence() error = %v, want overlapping object-record error", err)
+			}
+		})
+	}
+}
