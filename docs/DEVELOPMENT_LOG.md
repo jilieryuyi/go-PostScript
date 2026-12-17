@@ -1166,3 +1166,11 @@
 - 本轮未发现可凭静态证据确认的生产逻辑缺陷，因此不做无依据的代码改动，也不增加重复用例。
 - 复查 Go CI Run 752（`50006263337`）与 Runner Diagnostic Run 40（`50006263286`）：两个 Job 均在 step 初始化前失败，`steps=null`、`logs_url=null`，无可下载测试日志、无覆盖率结果。
 - 当前阻塞仍是 GitHub Actions Runner 启动/分配；本轮没有实际执行 `gofmt`、`go test ./...`、race、fuzz、vet 或 cover。100% 语句覆盖率目标保持未验证。
+
+
+## 2026-12-17 — Go CI Run 754 与本地执行环境复核
+
+- 对最新 `main` 提交触发的 Go CI Run 754、Runner Diagnostic Run 42 进行复核：两个 Job 均未生成 steps 或日志链接，无法证明任何 Go 测试实际执行。
+- 尝试本地浅克隆仓库以绕过 Actions Runner，但当前容器 DNS 无法解析 `github.com`，克隆失败；因此没有执行 `go test ./...`。
+- 静态复核 Lexer 的词法入口、数字语法、字符串与编码扫描、二进制 Token/BOS 解码及其集中式测试。没有 coverprofile 时不把静态检查当作覆盖率证据，也不猜测补写测试或改动解析逻辑。
+- 下一步仍以恢复可执行环境为先，随后采集 Lexer/Parser 分开的 coverprofile，按真实未覆盖语句补测。
