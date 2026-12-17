@@ -88,7 +88,7 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 		p, err := read(1); if err != nil { return fail(err.Error()) }
 		return l.token(EncodedName, start, EncodedSystemName{Index: uint32(p[0]), Literal: typ == 145}), nil
 	case 147, 148:
-		return fail("reserved Display PostScript binary token")
+		return fail("Display PostScript encoded user-name token is unsupported")
 	case 149:
 		header, err := read(3); if err != nil { return fail(err.Error()) }
 		r := int(header[0])
