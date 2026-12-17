@@ -735,8 +735,8 @@ func TestLexBinaryObjectSequenceNormalHeaderAndNestedArray(t *testing.T) {
 
 func TestLexBinaryObjectSequenceExtendedHeader(t *testing.T) {
 	payload := bosObject(4, 0, 1, false)
-	source := []byte{128, 0, 0, 1, 0, 0, 0, 16}
-	source = append(source, payload...)
+	source := []byte{129, 0, 1, 0, 16, 0, 0, 0}
+	source = append(source, bosObject(4, 0, 1, true)...)
 	tokens, err := New(source).All()
 	if err != nil { t.Fatal(err) }
 	seq := tokens[0].Value.(*BinaryObjectSequence)
@@ -770,6 +770,7 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		{"array-out-of-bounds", bosNormal(128, 1, bosObject(9, 2, 0, false), false)},
 		{"string-overlaps-records", bosNormal(128, 1, bosObject(5, 1, 0, false), false)},
 		{"string-out-of-bounds", bosNormal(128, 1, bosObject(5, 2, 8, false), false)},
+		{"negative-name-length", bosNormal(128, 1, bosObject(3, 0x8000, 0, false), false)},
 		{"nonzero-null-unused", bosNormal(128, 1, bosObject(0, 0, 1, false), false)},
 		{"nonzero-mark-unused", bosNormal(128, 1, bosObject(10, 0, 1, false), false)},
 	}
@@ -806,4 +807,15 @@ func TestLexCROnlyCommentAndPosition(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if len(tokens) != 3 || tokens[0].Value != int64(42) || tokens[1].Value != int64(7) { t.Fatalf("unexpected tokens: %#v", tokens) }
 	if tokens[0].Start.Line != 2 || tokens[1].Start.Line != 4 { t.Fatalf("CR-only line positions = %+v, %+v", tokens[0].Start, tokens[1].Start) }
+}
+
+func TestLexBinaryObjectSequenceSystemNameIndex(t *testing.T) {
+	record := bosObject(3, 0xffff, 0x1234, false)
+	tokens, err := New(bosNormal(128, 1, record, false)).All()
+	if err != nil { t.Fatal(err) }
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	name, ok := seq.Objects[0].Value.(EncodedSystemName)
+	if !ok || name.Index != 0x1234 || name.Literal {
+		t.Fatalf("system name = %#v", seq.Objects[0].Value)
+	}
 }
