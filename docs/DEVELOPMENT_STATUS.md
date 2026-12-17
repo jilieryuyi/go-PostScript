@@ -494,3 +494,11 @@ go vet ./...
 - 验证 TopLevelCount 为 0、对象记录为空的 Binary Object Sequence 可在 maxDepth=1 时解析为无子节点的 ArrayNode。
 - 与 Homogeneous Number Array 的空数组深度边界测试形成对照，确保两种二进制复合数组的根节点深度语义一致。
 - 测试集中维护在 Parser 模块文件，不增加测试文件；尚待有效 Go Runner 结果确认执行状态。
+
+
+## 2026-12-17 — 空 BOS 引用数组的深度边界
+
+- 在现有 `parser/parser_test.go` 增加 `TestParseEmptyBOSArrayReferenceDepthBoundary`。
+- 构造顶层对象引用一个长度为零、起始位置恰好位于对象表末尾的数组，验证边界合法性。
+- 验证该空引用数组仍然是嵌套复合对象：maxDepth=1 拒绝，maxDepth=2 接受；并检查 AST 子节点类型、空子项和引用元数据。
+- 继续集中维护 Parser 测试文件；未修改生产代码。测试执行状态仍需有效 CI 日志确认。
