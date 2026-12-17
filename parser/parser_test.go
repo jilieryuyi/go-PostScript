@@ -1674,6 +1674,9 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		{byte(lexer.Integer), byte(lexer.Real), byte(lexer.Name), byte(lexer.LiteralName), byte(lexer.String)},
 		{byte(lexer.ImmediatelyEvaluatedName), byte(lexer.Boolean), byte(lexer.EncodedName), byte(lexer.Null), byte(lexer.Mark)},
 		{byte(lexer.BinaryObjectSequence), 0xff},
+		{byte(lexer.BinaryObjectSequence), 1},
+		{byte(lexer.BinaryObjectSequence), 8},
+		{byte(lexer.BinaryObjectSequence), 41},
 		{byte(lexer.HomogeneousNumberArray), 0x7f},
 		{byte(lexer.EOF), byte(lexer.Integer)},
 		{byte(lexer.Kind(255))},
@@ -1692,9 +1695,14 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 			}
 			switch kind {
 			case lexer.BinaryObjectSequence:
-				// Mix valid object payloads with malformed type/value pairs so
-				// mutations exercise both AST materialization and diagnostics.
-				objectType := []byte{0, 1, 2, 3, 4, 5, 6, 9, 10, 7, 255}[int(value)%11]
+				// Use following input bytes as payload selectors. The current
+				// byte is fixed by the BOS token kind, so deriving all metadata
+				// from it would accidentally exercise only one object shape.
+				selector := byte(i * 37)
+				if i+1 < len(data) {
+					selector = data[i+1]
+				}
+				objectType := []byte{0, 1, 2, 3, 4, 5, 6, 9, 10, 7, 255}[int(selector)%11]
 				object := lexer.BinaryObject{Type: objectType}
 				switch objectType {
 				case 0, 10:
@@ -1714,13 +1722,13 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 						{Offset: 2, Length: 0}, // empty reference at end
 						{Offset: 2, Length: 1}, // out-of-range child
 					}
-					object.Value = references[int(value)%len(references)]
+					object.Value = references[int(selector)%len(references)]
 				default:
 					object.Value = int64(value)
 				}
 				topLevelCounts := []int{-1, 0, 1, 2, 3}
 				token.Value = &lexer.BinaryObjectSequence{
-					TopLevelCount: topLevelCounts[int(value)%len(topLevelCounts)],
+					TopLevelCount: topLevelCounts[int(selector)%len(topLevelCounts)],
 					Objects: []lexer.BinaryObject{
 						object,
 						{Type: 1, Value: int64(value)},
