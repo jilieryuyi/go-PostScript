@@ -615,3 +615,13 @@
 - Parser/Lexer coverage workflow 的全量测试、独立 coverprofile、100% 门禁和 artifact 上传配置均已存在；`go.mod` 与 Go CI 均使用 Go 1.22。
 - 未运行 Go 测试、race、fuzz、vet；Lexer/Parser 语句覆盖率继续标记为**未测量**，100% 目标未验收。测试文件仍按模块集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
 - 当前阻塞仍需在 GitHub Actions Runner/账户可用性层面排查。获得真实执行环境后，先运行全量测试及两个包的独立 coverprofile，再依据未覆盖语句定向补测。
+
+
+## 2026-12-18 — main HEAD 95dd44f：Runner retry 与解析覆盖率验收阻塞
+
+- 审计基线：`main` HEAD `95dd44f15a0c25d02213833a7aa4fe0458689ed1`；本轮仅在 `main` 上操作。
+- 最新 Go CI Run `50114295633`（#1306）首次 Job `154519253161` 在启动后约 3 秒 failure，Jobs API 没有 runner ID、runner 名称或执行 steps。已显式重试失败 Job，attempt 2 的 Job `154537771144` 同样约 3 秒 failure，仍无任何 steps；因此 checkout、Go setup、`go test`、coverage、Race、Fuzz、Vet 均未得到执行证据。日志下载端点返回 HTTP 404 `BlobNotFound`。
+- 同提交 Runner Diagnostic Run `50114295686`（#594）：Ubuntu 22.04、Ubuntu 24.04、Windows smoke-test jobs 均在无 runner、无 steps 状态下失败；macOS job 仍 queued。跨平台结果支持“Actions 执行环境未启动”的判断，但无法从当前 API 证据确定账户额度、组织策略或 GitHub 服务端的具体根因。
+- 复核 `.github/workflows/ci.yml`：全量测试、Lexer/Parser 独立 coverprofile、100.0% 语句覆盖率门禁、artifact 上传、Race、Fuzz、Vet 已配置；本次失败发生在步骤执行前，配置存在不代表命令已运行。
+- Lexer 与 Parser 测试仍分别集中于 `lexer/lexer_test.go`、`parser/parser_test.go`，未新增分散测试文件。没有实际 coverprofile 和未覆盖语句清单，不猜测性改动生产解析器或堆叠测试用例。
+- Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。恢复可执行 Runner 后，先执行 `go test ./...` 和两个包的独立 coverprofile，再根据 `go tool cover -func` 的逐函数结果集中补测，直至两个包均达到 100.0%。
