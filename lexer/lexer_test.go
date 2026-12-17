@@ -3745,3 +3745,55 @@ func TestBinaryTokenSystemNameResolutionAndOpaqueLineAccounting(t *testing.T) {
 		t.Errorf("token after opaque CRLF position = %+v, want offset 4 at 2:1", tokens[1].Start)
 	}
 }
+
+
+func TestLexHomogeneousNumberArrayEmptyAndTruncatedPayload(t *testing.T) {
+	t.Run("empty-array", func(t *testing.T) {
+		tokens, err := New([]byte{149, 0, 0, 0}).All()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(tokens) != 2 || tokens[0].Kind != HomogeneousNumberArray {
+			t.Fatalf("tokens = %#v, want homogeneous array and EOF", tokens)
+		}
+		values, ok := tokens[0].Value.([]any)
+		if !ok || values == nil || len(values) != 0 {
+			t.Fatalf("empty homogeneous array payload = %#v, want non-nil empty []any", tokens[0].Value)
+		}
+	})
+
+	t.Run("truncated-four-byte-integer", func(t *testing.T) {
+		// Representation 0 is a four-byte signed integer; count 1 requires
+		// four payload bytes, but only three are present.
+		_, err := New([]byte{149, 0, 0, 1, 0, 0, 42}).All()
+		if err == nil {
+			t.Fatal("truncated homogeneous integer payload unexpectedly succeeded")
+		}
+		if !strings.Contains(err.Error(), "truncated homogeneous number array payload") {
+			t.Fatalf("error = %q, want truncated homogeneous number array payload", err)
+		}
+	})
+
+	t.Run("truncated-two-byte-integer", func(t *testing.T) {
+		// Representation 32 is a two-byte signed integer; count 2 requires
+		// four payload bytes, but only three are present.
+		_, err := New([]byte{149, 32, 0, 2, 0, 1, 0}).All()
+		if err == nil {
+			t.Fatal("truncated homogeneous two-byte integer payload unexpectedly succeeded")
+		}
+		if !strings.Contains(err.Error(), "truncated homogeneous number array payload") {
+			t.Fatalf("error = %q, want truncated homogeneous number array payload", err)
+		}
+	})
+
+	t.Run("truncated-ieee-real", func(t *testing.T) {
+		// Representation 48 is a four-byte IEEE real.
+		_, err := New([]byte{149, 48, 0, 1, 0x3f, 0x80}).All()
+		if err == nil {
+			t.Fatal("truncated homogeneous real payload unexpectedly succeeded")
+		}
+		if !strings.Contains(err.Error(), "truncated homogeneous number array payload") {
+			t.Fatalf("error = %q, want truncated homogeneous number array payload", err)
+		}
+	})
+}
