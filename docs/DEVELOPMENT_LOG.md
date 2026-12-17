@@ -936,3 +936,10 @@
 - 改为在首次校验时保存引用，物化阶段复用已验证值，减少重复判断与不可达覆盖率噪声；不改变对错误 payload 的拒绝行为。
 - 既有集中测试覆盖 Type 9 错误 payload、负 offset/length、越界范围、空范围、自引用、共享引用和嵌套深度。
 - 代码提交：`13555d314b6d80b70f8fb2b74b286d048a8f575f`。当前未获得 Go 实际执行结果，仍不能宣称测试通过或覆盖率达标。
+
+
+## 2026-12-17 — Lexer 测试去重
+
+- 审计发现 `TestKindString` 与 `TestKindStringNamesEveryTokenKind` 的测试数据和断言完全相同，均覆盖所有已定义 Kind 及 `Kind(255)` 的默认字符串。
+- 删除重复的 `TestKindStringNamesEveryTokenKind`，保留 `TestKindString`，减少无增量的测试维护成本，符合测试集中、避免冗余的要求。
+- 代码提交：`6f06d27530303b7778f839a594407ffbf5fdde5c`。尚未获得 Runner 实际执行结果。
