@@ -540,3 +540,23 @@ func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
 		t.Fatalf("Parser lost BOS tag metadata: %#v", program.Nodes[0].Token.Value)
 	}
 }
+
+func TestParseBinaryObjectSequenceEmptyArrayReference(t *testing.T) {
+	record := bosParserObject(9, 0, 8, false)
+	source := append([]byte{128, 1, 0, 12}, record...)
+	tokens, err := lexer.New(source).All()
+	if err != nil { t.Fatal(err) }
+	program, err := New(tokens).Parse()
+	if err != nil { t.Fatal(err) }
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("program nodes = %#v", program.Nodes)
+	}
+	empty := program.Nodes[0].Children[0]
+	if empty.Kind != ArrayNode || len(empty.Children) != 0 {
+		t.Fatalf("empty array node = %#v", empty)
+	}
+	ref, ok := empty.Token.Value.(lexer.BinaryArrayReference)
+	if !ok || ref.Offset != 1 || ref.Length != 0 {
+		t.Fatalf("empty array reference = %#v", empty.Token.Value)
+	}
+}
