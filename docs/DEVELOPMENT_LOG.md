@@ -621,3 +621,9 @@
 - 当前 Actions Runner 初始化故障仍阻断测试验证，尚无真实覆盖率数据。
 - 扩展 `TestLexNestedStringAndLineContinuation`，将转义续行的 LF、CR、CRLF 组合纳入同一组回归测试。
 - 测试提交：`aab3e2c303b7714be6bf183f5fe9daaa9f20b77a`。
+
+## 2026-12-17 — ASCII85 空白字符兼容性
+
+- ASCII85 输入先按 PostScript 空白定义过滤，再交由标准库解码器校验字符组与尾部数据。
+- 回归测试仍集中在 `lexer/lexer_test.go`，验证混合空白不会改变解码内容。
+- 需要有效 CI Runner 执行 `go test ./...` 后再确认通过状态。
