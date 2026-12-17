@@ -246,3 +246,10 @@
 - 修复 `parseObject` 对 `BinaryObjectSequence` 与 `HomogeneousNumberArray` 的游标提交时机：先完成载荷类型、元素和子对象验证及 AST 构造，全部成功后才推进 `p.pos`。此前这两类路径在载荷非法或子对象解码失败时会提前消费 Token，与普通 Atom 的失败行为不一致。
 - 在 `parser/parser_test.go` 新增失败时游标不变、成功时游标恰好前进一位的两组表驱动测试，覆盖二进制序列错误载荷类型、错误子对象、同质数组错误载荷类型和非法元素，以及两类合法载荷。
 - 生产代码提交：`d9871b5`；测试提交：`5ddff5e`；格式整理：`d0e001a`。尚未在 Go runner 上执行测试，覆盖率未测量。
+
+
+## 2026-12-17 — Post-change CI allocation check
+
+- 最新 main HEAD（本次检查前）：`11a92ef42675a032c61d601fd1f79df93f6db4dd`。静态声明统计 Lexer 173、Parser 140，无重名；测试文件仍为 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
+- 对应 Go CI Run `50070307989` 的 test job 已失败，`runner_id=0`、`steps=0`。Runner smoke Run `50070308059` 中三个已结束平台 job 同样 `runner_id=0`、`steps=0`，Ubuntu 22 runner job 尚未分配。不能视为 Go 测试执行结果。
+- 本轮改动尚未实际执行 `go test ./...`、race、fuzz、vet；无 coverage profile，100%语句覆盖率仍未验收。
