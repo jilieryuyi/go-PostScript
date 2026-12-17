@@ -1949,26 +1949,40 @@ func TestParseNilParser(t *testing.T) {
 	var p *Parser
 	_, err := p.Parse()
 	syntaxErr, ok := err.(*SyntaxError)
-	if !ok { t.Fatalf("error = %T (%v), want *SyntaxError", err, err) }
-	if syntaxErr.Message != "nil parser" { t.Fatalf("message = %q, want nil parser", syntaxErr.Message) }
+	if !ok {
+		t.Fatalf("error = %T (%v), want *SyntaxError", err, err)
+	}
+	if syntaxErr.Message != "nil parser" {
+		t.Fatalf("message = %q, want nil parser", syntaxErr.Message)
+	}
 }
 
 // TestParseCachesSuccessfulResultAndUsesTokenSnapshot verifies constructor
 // ownership and Parse's once-only result caching.
 func TestParseCachesSuccessfulResultAndUsesTokenSnapshot(t *testing.T) {
 	tokens, err := lexer.New([]byte("42 /answer")).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	p := New(tokens)
 	tokens[0].Kind = lexer.Illegal
 	tokens[0].Text = "mutated"
+
 	first, err := p.Parse()
-	if err != nil { t.Fatalf("parse copied token snapshot: %v", err) }
-	if len(first.Nodes) != 2 || first.Nodes[0].Token.Kind != lexer.Integer || first.Nodes[0].Token.Text != "42" {
+	if err != nil {
+		t.Fatalf("parse copied token snapshot: %v", err)
+	}
+	if len(first.Nodes) != 2 || first.Nodes[0].Token.Kind != lexer.Integer ||
+		first.Nodes[0].Token.Text != "42" {
 		t.Fatalf("program does not reflect the constructor snapshot: %#v", first)
 	}
 	second, err := p.Parse()
-	if err != nil { t.Fatalf("second Parse: %v", err) }
-	if second != first { t.Fatalf("Parse returned different cached programs: %p and %p", first, second) }
+	if err != nil {
+		t.Fatalf("second Parse: %v", err)
+	}
+	if second != first {
+		t.Fatalf("Parse returned different cached programs: %p and %p", first, second)
+	}
 }
 
 // TestParseRejectsUnknownTokenKind covers the defensive default branch for
@@ -1980,7 +1994,13 @@ func TestParseRejectsUnknownTokenKind(t *testing.T) {
 	}
 	_, err := New(tokens).Parse()
 	syntaxErr, ok := err.(*SyntaxError)
-	if !ok { t.Fatalf("error = %T (%v), want *SyntaxError", err, err) }
-	if syntaxErr.Message != "unknown token kind 255" { t.Fatalf("message = %q, want unknown token kind 255", syntaxErr.Message) }
-	if syntaxErr.Position != tokens[0].Start { t.Fatalf("position = %+v, want %+v", syntaxErr.Position, tokens[0].Start) }
+	if !ok {
+		t.Fatalf("error = %T (%v), want *SyntaxError", err, err)
+	}
+	if syntaxErr.Message != "unknown token kind 255" {
+		t.Fatalf("message = %q, want unknown token kind 255", syntaxErr.Message)
+	}
+	if syntaxErr.Position != tokens[0].Start {
+		t.Fatalf("position = %+v, want %+v", syntaxErr.Position, tokens[0].Start)
+	}
 }
