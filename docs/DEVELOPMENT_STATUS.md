@@ -731,3 +731,10 @@ go vet ./...
 - 在既有 `lexer/lexer_test.go` 新增 `TestParseNumberIntegerRangeAndOverflow`，集中覆盖 int64 最大/最小值、超出 int64 后转 float64、radix uint64 最大位模式、radix uint64 溢出，以及十进制浮点转换溢出。
 - 该测试补充 `parseNumber` 中 ParseInt 成功/失败、ParseUint 成功/失败及 ParseFloat 成功/失败的边界路径；未新增测试文件，也未修改生产代码。
 - 提交：`f2a09ce9f6cbdb59cbb2b411532bc6a1a8cea4e1`。尚未取得 Go 执行结果，不能据此报告覆盖率数字。
+
+
+## 2026-12-17 — 数值边界测试提交后的 CI
+
+- 最新 main HEAD `4b88dd990a032fa9f963cb7887c206cd5df8b83c` 对应 Run `49991568233` / Job `154096216298`。
+- Job 仍在 Runner 启动前失败：`runner_id=0`、`steps=[]`；没有执行 checkout、gofmt、Go 测试或覆盖率采集。
+- 新增数值边界测试已确认位于 main，但尚未由 CI 或本地 Go 工具链执行验证。
