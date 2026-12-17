@@ -528,3 +528,12 @@
 - 测试布局保持不变：Parser 集中于 `parser/parser_test.go`，Lexer 集中于 `lexer/lexer_test.go`。未新增分散测试文件。
 - Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。当前阻塞仍是 Actions Job 未进入 Runner，而非已证实的代码测试失败；不以静态推测伪造覆盖率或盲目修改解析器。
 - 下一步：先恢复可执行 Runner/本地 Go 环境；随后执行 `go test ./...`、分别生成 `lexer.cover` 与 `parser.cover`，按 `go tool cover -func` 的实际未覆盖语句在现有模块测试文件中补齐。
+
+
+## 2026-12-18 — 执行环境状态复核（main）
+
+- 最新 Go CI 重跑仍在 Runner/Job 启动前失败：Run `50103931475` / Job `154482604544` 无步骤记录，日志不可取（`BlobNotFound`）。同提交 Runner Diagnostic 中 Ubuntu 22.04、Ubuntu 24.04、Windows 均未进入步骤；macOS 当时仍排队。
+- 本地容器有 Go `1.23.2`，但无法解析 `github.com`，仓库克隆失败，无法形成可执行源码工作树。
+- 当前没有 `go test ./...`、Lexer/Parser coverprofile、race、fuzz 或 vet 的执行结果。不得将 CI 的预步骤失败误判为代码失败或通过。
+- 测试文件继续按模块集中于 `lexer/lexer_test.go`、`parser/parser_test.go`；未新增分散文件。
+- Lexer / Parser 语句覆盖率：**未测量**。100% 仍为待验收目标。解除阻塞后，先运行全量测试及两个包独立覆盖率，再按报告补齐。
