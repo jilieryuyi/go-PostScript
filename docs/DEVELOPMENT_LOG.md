@@ -1,3 +1,10 @@
+## 2026-12-17 — 按 PLRM 纠正字典 AST literal 属性
+
+- 对照 PLRM 第三版 §3.3、§3.14.1 与 §3.14.2 复核 AST 的对象属性：`<< ... >>` 构造 literal dictionary；binary homogeneous number array（149）构造 literal array；binary object sequence 构造 executable array。
+- 因此撤销上一轮误将 `DictionaryNode.Executable` 设为 true 的改动，恢复默认 false，并在原有字典嵌套测试中明确断言该节点为 literal。代码提交：`223223c20ac4972d74433c3f00d80ba20a00e79c`；测试提交：`21538055678c806a9517c100e29d29d8b3c81c7b`。
+- 对应 Go CI Run `50062878645`（#1103）Job `154337979780` 失败且 `steps=null`；Runner Diagnostic Run `50062878655` 四个平台 jobs `154337980120`、`154337980544`、`154337980623`、`154337980785` 同样没有 steps。没有可证明的编译/测试执行记录。
+- 这次规范复核纠正了上一轮引入的语义回归；目前修改已进入 main，但尚未经过 Go 测试运行验证。覆盖率仍未测量，不能宣称 100%。
+
 ## 2026-12-17 — 字典执行属性修复后的 CI 复核
 
 - Parser 修复与回归断言已进入 `main`；对应 Go CI Run `50062658810`（#1098）Job `154337200916` 失败，Jobs API 的 `steps=null`。同提交 Runner Diagnostic Run `50062659150`（#386）四个平台 jobs `154337201519`、`154337201927`、`154337201949`、`154337202028` 全部失败且 `steps=null`。
