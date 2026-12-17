@@ -3710,11 +3710,11 @@ func TestParseCompositePreconditionErrors(t *testing.T) {
 	position := lexer.Position{Offset: 3, Line: 2, Column: 1}
 	arrayOpen := lexer.Token{Kind: lexer.ArrayStart, Start: position}
 	tests := []struct {
-		name string
-		parser *Parser
-		kind NodeKind
+		name    string
+		parser  *Parser
+		kind    NodeKind
 		closing lexer.Kind
-		want string
+		want    string
 	}{
 		{name: "nil parser", parser: nil, kind: ArrayNode, closing: lexer.ArrayEnd, want: "nil parser"},
 		{name: "empty stream", parser: &Parser{}, kind: ArrayNode, closing: lexer.ArrayEnd, want: "unexpected end of token stream"},
@@ -3729,7 +3729,7 @@ func TestParseCompositePreconditionErrors(t *testing.T) {
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Fatalf("parseComposite() error = %v, want substring %q", err, tt.want)
 			}
-			if tt.parser != nil && tt.parser.depth != 1 && tt.name == "depth limit" {
+			if tt.name == "depth limit" && tt.parser.depth != 1 {
 				t.Fatalf("depth after rejected parse = %d, want unchanged 1", tt.parser.depth)
 			}
 		})
@@ -3741,9 +3741,9 @@ func TestParseCompositePreconditionErrors(t *testing.T) {
 func TestParseDictionaryPreconditionErrors(t *testing.T) {
 	position := lexer.Position{Offset: 5, Line: 1, Column: 6}
 	tests := []struct {
-		name string
+		name   string
 		parser *Parser
-		want string
+		want   string
 	}{
 		{name: "nil parser", parser: nil, want: "nil parser"},
 		{name: "empty stream", parser: &Parser{}, want: "unexpected end of token stream"},
