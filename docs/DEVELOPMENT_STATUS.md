@@ -151,3 +151,9 @@ go vet ./...
 
 - Parser 现在拒绝 BinaryArrayReference 的负 Offset 和负 Length，避免负 Length 被静默解释为空数组。
 - 已增加集中式 Parser 回归测试；尚未取得 CI 实际执行日志，不能将其标记为测试通过。
+
+## 2026-12-17 — Binary Array Reference 防御性范围检查
+
+- Parser 拒绝负 Offset/Length，并对非负范围执行无溢出边界检查。
+- 回归测试覆盖负值、越界空引用、越界长度与最大 int 溢出输入。
+- 当前未获得实际 Go 测试执行结果，解析覆盖率仍未测量，不宣称达到 100%。
