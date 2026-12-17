@@ -274,3 +274,10 @@ go vet ./...
 - 未闭合 Array/Procedure/Dictionary 现在定位到 EOF 起点；缺失 EOF 时定位到最后一个 Token 的 End。
 - 回归用例集中在 `parser/parser_test.go`，覆盖三种复合结构及 EOF 存在/缺失两种情况。
 - 最新提交：`2ee4b181bedeeae2a06a146b22e8d203e4db7f03`；CI 实际执行待确认。
+
+
+## 2026-12-17 — Parser 多行复合对象 EOF 回归
+
+- 增加多行未闭合 Array、Procedure、Dictionary 的 EOF 与缺失 EOF 位置断言。
+- 覆盖嵌套内容后的 EOF 位置，测试集中于 `parser/parser_test.go`。
+- 提交：`0cf8046ae59a0abb5167ca08b387236eaed8eb72`；测试执行结果待 CI Runner 提供有效日志。
