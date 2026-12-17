@@ -1090,6 +1090,40 @@ func TestLexBinaryObjectSequenceSystemNameIndex(t *testing.T) {
 	}
 }
 
+func TestLexBOSImmediatelyEvaluatedSystemNameIgnoresAttribute(t *testing.T) {
+	payload := bosObject(6, 0xffff, 0x1234, false)
+	second := bosObject(6, 0xffff, 0x1234, false)
+	second[0] |= 0x80
+	payload = append(payload, second...)
+
+	tokens, err := New(bosNormal(128, 2, payload, false)).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	for i, obj := range seq.Objects[:2] {
+		name, ok := obj.Value.(EncodedSystemName)
+		if !ok || name.Index != 0x1234 || name.Literal {
+			t.Errorf("unresolved Type 6 object %d = %#v, want index 0x1234 without literal attribute", i, obj.Value)
+		}
+	}
+
+	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+		return "resolvedName", index == 0x1234
+	})
+	resolved, err := NewWithSystemNameResolver(bosNormal(128, 2, payload, false), resolver).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolvedSeq := resolved[0].Value.(*BinaryObjectSequence)
+	for i, obj := range resolvedSeq.Objects[:2] {
+		if obj.Value != "resolvedName" {
+			t.Errorf("resolved Type 6 object %d = %#v, want resolvedName", i, obj.Value)
+		}
+	}
+}
+
+
 func TestLexBinaryPayloadCRLFCrossesTokenBoundary(t *testing.T) {
 	tokens, err := New([]byte{142, 1, '\r', '\n', 'x'}).All()
 	if err != nil { t.Fatal(err) }
