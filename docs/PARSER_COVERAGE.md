@@ -1,3 +1,9 @@
+## 2026-12-17 — 跨 BinaryObjectSequence 的字节切片别名测试
+
+- 测试提交 `dcfee6390cf3ffe78c85f5431138728b495ee342`：新增 `TestCloneTokenValuePreservesByteSliceIdentityAcrossBinarySequence`，验证同一 `[]byte` 同时出现在顶层 token payload 与 `BinaryObjectSequence.Objects` 时，克隆后仍共享 backing array，同时与原始数据隔离。
+- 本测试覆盖共享缓存跨递归容器传递的契约；没有改变生产逻辑。
+- 本次测试尚未获得 Go 执行结果，语句覆盖率仍为**未测量**。
+
 ## 2026-12-17 — 同一 backing array 内偏移视图的克隆共享
 
 - 源码提交 `dc22bc3d229ef00031396d658180bb3cc14c14ab` 与初始化修正 `aff5380d84c1efe4ec2b2731ada1c81b3955cee5`：将 `[]any` / `[]byte` 的精确视图缓存改为 backing region 登记。后续视图若起点位于已登记区域内、且其完整容量范围也被该区域包含，则返回同一克隆 backing array 上对应偏移的视图。
