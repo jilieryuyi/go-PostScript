@@ -630,3 +630,8 @@ go vet ./...
 
 - 新增共享引用重复展开、自循环引用有限截断、嵌套数组深度边界测试，均集中于 `parser/parser_test.go`。
 - 提交：`4c5e549e6a74c13db8f13ac27c876701e7d1becf`。当前没有可信的测试执行和覆盖率结果。
+
+## 2026-12-17 — Parser AST Fuzz 不变量
+
+- 任意 Token 流 Fuzz 对成功解析的 AST 增加递归结构检查，覆盖节点类型、起始 Token 类型及 Atom 无子节点约束。
+- 代码提交：`da63cd6fec6c85ecb7e11212db5b0b274fc6d550`。实际执行结果待 CI 可用 Runner 验证。
