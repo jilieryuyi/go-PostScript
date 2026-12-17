@@ -622,7 +622,7 @@ func TestLexBinaryTokenPrimitives(t *testing.T) {
 }
 
 func TestLexMixedASCIIAndBinaryToken(t *testing.T) {
-	source := append([]byte("add"), 132, 0, 0, 0, 7, '1', '2', '3', 133, 8, 0, 0)
+	source := append([]byte("add"), 132, 0, 0, 0, 7, '1', '2', '3', 133, 8, 0, 0, 0)
 	tokens, err := New(source).All()
 	if err != nil { t.Fatal(err) }
 	if len(tokens) != 4 || tokens[0].Kind != Name || tokens[0].Value != "add" || tokens[1].Kind != Integer || tokens[1].Value != int64(7) || tokens[2].Kind != Integer || tokens[2].Value != int64(123) || tokens[3].Kind != Integer || tokens[3].Value != int64(8) {
