@@ -1215,3 +1215,11 @@ func TestLexHomogeneousNumberArrayRejectsTruncatedPayloads(t *testing.T) {
 		}
 	}
 }
+
+
+func TestSystemNameResolverFuncNil(t *testing.T) {
+	var resolver SystemNameResolverFunc
+	if name, ok := resolver.ResolveSystemName(7); ok || name != "" {
+		t.Fatalf("nil resolver returned (%q, %v), want empty unresolved result", name, ok)
+	}
+}
