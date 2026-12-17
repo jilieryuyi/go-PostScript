@@ -513,3 +513,12 @@
 - 在既有 `parser/parser_test.go` 增加数组、过程、字典在 EOF 存在/缺失两种情况下的位置回归测试。
 - 提交：`3124520c0213c0e3bc361cda1b2e1fd1955a0be2`（实现）；`2ee4b181bedeeae2a06a146b22e8d203e4db7f03`（测试）。
 - 测试尚未执行；当前 CI Runner 仍在 Job 初始化阶段失败，不能报告通过。
+
+
+## 2026-12-17 — 复合对象内容后的 EOF 定位回归
+
+- 扩展 Parser EOF 位置测试，覆盖包含多行内容的未闭合 Array、Procedure、Dictionary。
+- 分别验证 EOF 存在时定位到 EOF.Start，以及移除 EOF 后定位到最后一个内容 Token.End；不再只验证空复合对象。
+- 测试继续合并在 `parser/parser_test.go`，未新增测试文件。
+- 提交：`0cf8046ae59a0abb5167ca08b387236eaed8eb72`。
+- CI 是否实际运行仍需确认；当前历史 Run 的 Job 没有 Steps/日志，不能据此声称通过。
