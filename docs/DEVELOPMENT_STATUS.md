@@ -199,3 +199,5 @@ go vet ./...
 - 保留现有 `go test ./...`、race、fuzz、vet 检查；暂不设置 100% 强制门槛，避免在尚未测得基线前制造无意义的 CI 阻断。
 - 提交：`56b771322d8ea409cf8a4f63e146732e971460b7`。
 - 先前 Run 263 的 job steps 仍为空，日志下载返回 BlobNotFound；本次 workflow 修改的实际运行结果待 Actions 触发后检查。
+
+- CI 验证跟进：覆盖率 workflow 提交 `56b771322d8ea409cf8a4f63e146732e971460b7` 对应 Run 268 仍为 failure；Job ID `154048993945` 的步骤列表为空，日志下载返回 BlobNotFound。覆盖率产物尚未生成，不能推断测试或覆盖率结果。
