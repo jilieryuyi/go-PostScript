@@ -17,7 +17,8 @@
 | Real | 小数、指数形式 | implemented |
 | Radix number | `base#digits` 形式及基数范围检查 | implemented |
 | Executable name | 普通名称 token | implemented |
-| Literal name | `/name` 形式 | implemented |
+| Literal name | `/name` 形式，包含空名称 `/` | implemented |
+| Immediately evaluated name | `//name` 形式（LanguageLevel 2/3） | implemented |
 | Parenthesized string | 嵌套括号字符串、转义和八进制转义 | implemented |
 | Hexadecimal string | `<...>` 字符串及空白/奇数 nibble 处理 | implemented |
 | ASCII85 string | `<~...~>` 形式 | implemented |
@@ -68,7 +69,7 @@
 - [x] % 行注释及 LF/CR/CRLF 行结束。
 - [x] 十进制整数、正负号、实数、小数点前后省略数字、指数形式。
 - [x] 2–36 进制 radix integer，及基数/数字越界和畸形形式。
-- [x] Executable name、literal name、#xx 名称转义和空/畸形名称。
+- [x] Executable name、literal name（包括空名称 /）、immediately evaluated name（//name）、#xx 名称转义和畸形名称。
 - [x] 嵌套括号字符串、标准转义、未知转义、八进制转义、行续接和行结束归一化。
 - [x] 十六进制字符串：空字符串、空白、奇数 nibble、非法字符和未终止输入。
 - [x] ASCII85 字符串：标准数据、z 零组、空白、非法数据和未终止输入。
@@ -98,3 +99,15 @@
 - 只有规范清单复核完成、所有适用项均有测试并通过，才能将语言解析覆盖率标记为 100%。
 
 当前状态：本轮扩大了集中测试和 Fuzz 种子，但尚未取得 CI 成功结果，也未完成完整规范逐项复核，因此不得宣称解析覆盖率已达到 100%。
+
+
+## 2026-12-17 规范对照补充：名称与数值语法
+
+对照 Adobe《PostScript Language Reference》第三版第 3.2 节（Syntax）及第 3.12.2 节（Immediately Evaluated Names）后，修正并扩展以下语法：
+
+- 单独的斜杠 `/` 是合法的空 literal name，不应作为词法错误。
+- `//name` 是 immediately evaluated name，作为独立 Token 保留；Parser 将其作为原子对象保存，不在解析阶段执行字典查找。
+- 数字识别先执行 PostScript 十进制语法校验，再调用 Go 数值转换，避免 Go 特有的 NaN、Inf、十六进制浮点数和下划线数字被错误识别为 PostScript 数字。
+- Radix number 的 base 必须是无符号十进制整数且处于 2..36；number 按指定基数解释。
+
+规范依据：Adobe《PostScript Language Reference》第三版，3.2 节 pp. 28–31、3.12.2 节 pp. 121–122。立即求值名称的字典查找/替换属于扫描期语义，当前 Parser 只保留语法信息，后续 Runtime/Scanner integration 再实现查找与替换。
