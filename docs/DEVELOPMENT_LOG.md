@@ -1096,3 +1096,7 @@
 ## 2026-12-17 — BOS 普通名称属性矩阵补充
 
 - 扩展既有 `TestParseBinaryObjectSequencePreservesNameExecutionAttributes`：增加 Type 3 literal 普通名称，以及 executable 位为 1 的 Type 6 普通字符串名称；验证 Type 3 保留属性、Type 6 AST 始终为 `ImmediatelyEvaluatedName` 且不继承 executable 位。测试仍集中在 `parser/parser_test.go`。提交：`c20f1dfab4d07d42b2847371b1db300f1d62af8b`。
+
+
+## 2026-12-17 — BOS 系统名称索引边界
+- 扩展系统名称 resolver 边界测试：对 BOS Type 3 与 Type 6 分别传入最大 `uint32` 索引（`0xffffffff`），验证 resolver 收到的索引不发生截断/符号转换，且可正常解析。测试合并在既有 `lexer/lexer_test.go`。提交：`3c77b8ab9e7b2b43cf292a0ce557e39cd36cb23c`。
