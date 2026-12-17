@@ -347,3 +347,12 @@
 - 新增 nil `SystemNameResolverFunc` 的边界测试，验证 nil 函数返回未解析结果而不 panic。
 - 继续将同模块测试集中放在 `lexer/lexer_test.go`，没有新增测试文件。
 - 本轮仍以补齐可验证分支为目标；GitHub Actions 最近多次在 runner 分配阶段结束（runner_id=0、无 steps），尚未取得 Go 测试实际执行结果，不能据此宣称覆盖率提升数值或测试通过。
+
+
+## 2026-12-17 — 保留及未分配 Binary Token 错误路径
+
+- 在既有 `lexer/lexer_test.go` 集中增加 Binary Token 147–159 的错误路径表驱动测试。
+- 147/148 分别验证 Display PostScript user-name 扩展被明确拒绝；150–159 逐项验证未分配 token 类型错误。
+- 每个用例同时断言 `*LexError`、精确错误消息，以及跳过空白和换行后的起始位置（offset/line/column）。
+- 没有新增测试文件，也没有改变语言支持范围。
+- 当前 GitHub Actions Run 229 的 job 已结束但 `steps=null`、`logs_url=null`；日志下载也未返回可用日志。因此无法判断源码是否进入 runner 执行阶段，本轮新增测试尚未得到真实 Go 执行验证。
