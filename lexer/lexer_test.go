@@ -2,7 +2,6 @@ package lexer
 
 import (
 	"math"
-	"strings"
 	"testing"
 )
 
@@ -264,7 +263,7 @@ func TestHexDecode(t *testing.T) {
 	if n, err := hexDecode(dst, []byte("4142")); err != nil || n != 2 || string(dst) != "AB" {
 		t.Fatalf("hexDecode = %d, %q, %v", n, dst, err)
 	}
-	if !strings.Contains(strings.ToLower(lower('F')+"") , "f") {
-		t.Fatal("lower helper returned unexpected result")
+	if got := lower('F'); got != 'f' {
+		t.Fatalf("lower('F') = %q, want 'f'", got)
 	}
 }
