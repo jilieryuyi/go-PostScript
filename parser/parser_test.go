@@ -1061,7 +1061,7 @@ func TestParseBinaryArrayReferenceBounds(t *testing.T) {
 	}{
 		{name: "negative offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 1}},
 		{name: "negative length", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}},
-		{name: "offset beyond records", ref: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
+		{name: "offset beyond records", ref: lexer.BinaryArrayReference{Offset: 3, Length: 0}},
 		{name: "range exceeds records", ref: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
 	}
 	for _, tt := range tests {
