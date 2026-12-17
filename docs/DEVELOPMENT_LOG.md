@@ -207,3 +207,16 @@
 - 本轮没有拆分测试文件，Lexer 测试仍集中在 `lexer/lexer_test.go`。
 - 验证限制仍存在：GitHub Actions job failure 的 `runner_id=0` 且 `steps=[]`，runner 未启动，无法取得 go test、race、vet 或覆盖率结果。新用例尚未获得实际执行确认。
 - 后续应在 runner 恢复后先执行 `gofmt` 与 `go test ./...`；如出现失败先修复测试/实现，再取得覆盖率报告。不得把 CI 未分配 runner 误报为代码测试失败或通过。
+
+## 2026-12-17 — Binary Object Sequence 首轮实现
+
+- 对照 Adobe PLRM 第三版 3.14.2（pp. 164–168）实现 token type 128–131。
+- Lexer 新增 normal（4-byte）与 extended（8-byte）header 解析，读取 top-level object count 和整体长度；支持 128/130 big-endian、129/131 little-endian 的结构字段解释。
+- 新增 `BinaryObjectSequence`、`BinaryObject`、`BinaryArrayReference` 数据结构，保留平坦对象记录表，避免复制对象图造成递归结构无限展开。
+- 支持 null、integer、real（IEEE float32/fixed-point）、name、boolean、string、immediately evaluated name、array reference、mark。
+- 对象记录校验包括：保留字节、未使用字段、未知 type code、布尔值、fixed-point scale、name signed length、字符串/名称 offset、数组 8-byte 对齐、数组范围及对象记录区/字符串区重叠。
+- Parser 将 BOS token 转为顶层 ArrayNode，并展开数组引用指向的嵌套对象；递归引用保留为引用型叶节点，完整扁平图仍可从根 Token.Value 读取。
+- 扩展集中式 `lexer/lexer_test.go` 和 `parser/parser_test.go`：normal/extended header、四种 BOS token type、大小端、整数/real/fixed、名称与字符串 offset、嵌套数组、空字符串/数组、null/mark、非法对象字段和截断头。
+- 修正 BOS name length 必须按 signed int16 解释；`0xffff` 表示 system-name index，保留 32-bit index，不能错误限制为 Binary Token 的 8-bit index。
+- 修正 binary payload 与后继 LF 跨 token 边界时 CRLF 行号被重复计数的问题。
+- 测试仍未实际执行：GitHub Actions 的 job 当前返回 `steps=null`，日志下载端点也未提供 job log；本轮不能宣称 go test、gofmt、vet 或覆盖率通过。
