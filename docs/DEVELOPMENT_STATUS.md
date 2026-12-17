@@ -728,3 +728,12 @@
 - **Lexer / Parser 语句覆盖率：未测量，100% 未验收。** 没有 coverage artifact 或可用执行日志，不能把 CI workflow 配置当作测试结果。
 - 测试仍分别集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`；本轮没有新增分散测试文件，也没有生产解析器或测试代码修改。
 - 阻塞需要检查仓库/组织 GitHub Actions hosted-runner availability、Billing、并发额度与 Actions 策略。恢复后先执行 `go test ./...`，再采集 Lexer/Parser 独立 coverprofile，按实际未覆盖语句补测，最后执行 Race/Fuzz/Vet。
+
+
+
+## 2026-12-18 — ubuntu-latest Runner preflight result
+
+- `main` commit `1549eeb5c68fe34c4435f8e31a5042b045c03ea2` added a preflight step to the dedicated parser/lexer coverage workflow, which uses `ubuntu-latest`, to record runner OS, architecture, image, and UTC timestamp before checkout.
+- This commit triggered Go CI Run `50186374582`, Runner Diagnostic Run `50186374639`, and Parser and Lexer Coverage Run `50186374625`. All three failed; jobs `154772056269`, `154772056176`, and `154772056515` returned `steps=null`. The `ubuntu-latest` coverage job also failed before its first step, so there is no evidence that changing only the `ubuntu-24.04` label would resolve the issue.
+- No Go command ran and no coverage artifact was produced. Lexer/Parser statement coverage remains **unmeasured**; 100% is not verified. Keep tests consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`.
+- Further blind retries or workflow-only commits are not useful until a repository/organization administrator checks hosted-runner availability, Actions billing/usage, and Actions policies. Once execution is restored, run `go test ./...` and collect both package coverage profiles before changing parser code.
