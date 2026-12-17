@@ -1,3 +1,11 @@
+## 2026-12-18 — 最新重试及本地执行环境复核
+
+- 审计基线：`main` HEAD `55fc1ff35dec2409e5262323764608aad7fd747f`。对 Go CI test Job `154473181660` 发起重试，GitHub 接受请求，但新 Job `154473474442` 再次 failure，仍为 `steps=null`，没有可用 runner/测试日志。
+- Runner Diagnostic Run `50101253806` 的 Ubuntu 24.04、Windows、Ubuntu 22.04 jobs 仍无 steps 且失败；最近检查时 macOS 仍 queued。
+- 再次尝试本地浅克隆 main 以运行 Go 测试，但执行环境 DNS 无法解析 `github.com`。因此本轮没有运行本地 go test、race、fuzz、vet 或覆盖率命令。
+- 静态测试入口清点：Parser 集中测试文件有 156 个 Test/Fuzz 声明，Lexer 有 173 个；仅用于核对测试组织，不代表覆盖率或执行成功。
+- 没有添加推测性源码/测试改动。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收；后续以真实执行结果和独立 coverprofile 为准。
+
 ## 2026-12-18 — Go CI #1276 重试结果
 
 - 对 Go CI Run `50101031367` 的失败 test Job 发起单 Job 重试，GitHub 接受请求；重试 Job `154472738695` 再次 failure，仍为 `steps=null`。下载日志返回 `BlobNotFound`。
