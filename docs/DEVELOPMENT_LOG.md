@@ -218,3 +218,10 @@
 - 在 `parser/parser_test.go` 新增 `TestCompositeDepthIsRestoredAfterEveryExit`，覆盖 Array 与 Dictionary 两种复合解析器在成功、子节点解析失败、输入未闭合三类退出路径后，均恢复调用前的 `Parser.depth`。
 - 该测试直接验证 `parseComposite` / `parseDictionary` 的 defer 清理行为，不改生产代码；仍复用 Parser 单一测试文件。
 - 提交：`f3ca840`（初始测试）、`04a472e`（修正子节点失败场景）、`e67bc46`（格式整理）。测试尚未实际执行，覆盖率未测量。
+
+
+## 2026-12-17 — Verification snapshot
+
+- 最新 main HEAD：`8abd3810fb8f2e3f80327e38441a02facdaaff90`。Lexer 173、Parser 137 个顶层 Test/Fuzz 声明，未发现重名；测试文件仍仅 `lexer/lexer_test.go`、`parser/parser_test.go`。
+- Go CI Run `50069664656` 的 test job 以 failure 结束，但 `runner_id=0`、`steps=[]`；Runner smoke test Run `50069664896` 的已完成平台 jobs 也未分配 runner、没有步骤。失败发生在执行环境启动前。
+- 本轮新增测试未实际编译或执行；未生成 coverprofile，100% 语句覆盖率目标仍未验收。
