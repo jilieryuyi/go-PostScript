@@ -2364,6 +2364,8 @@ func TestCompositeParserEntryGuards(t *testing.T) {
 		{name: "nil composite parser", parse: func() (Node, error) { return (*Parser)(nil).parseComposite(ArrayNode, lexer.ArrayEnd) }, want: "nil parser"},
 		{name: "empty composite stream", parse: func() (Node, error) { return New(nil).parseComposite(ArrayNode, lexer.ArrayEnd) }, want: "unexpected end of token stream"},
 		{name: "wrong array opener", parse: func() (Node, error) { return New([]lexer.Token{{Kind: lexer.ProcedureStart}}).parseComposite(ArrayNode, lexer.ArrayEnd) }, want: "unexpected composite opening token"},
+		{name: "array with procedure closer", parse: func() (Node, error) { return New([]lexer.Token{{Kind: lexer.ArrayStart}}).parseComposite(ArrayNode, lexer.ProcedureEnd) }, want: "invalid composite closing token"},
+		{name: "procedure with array closer", parse: func() (Node, error) { return New([]lexer.Token{{Kind: lexer.ProcedureStart}}).parseComposite(ProcedureNode, lexer.ArrayEnd) }, want: "invalid composite closing token"},
 		{name: "unsupported composite node kind", parse: func() (Node, error) { return New([]lexer.Token{{Kind: lexer.ArrayStart}}).parseComposite(DictionaryNode, lexer.ArrayEnd) }, want: "invalid composite node kind"},
 		{name: "nil dictionary parser", parse: func() (Node, error) { return (*Parser)(nil).parseDictionary() }, want: "nil parser"},
 		{name: "empty dictionary stream", parse: func() (Node, error) { return New(nil).parseDictionary() }, want: "unexpected end of token stream"},
