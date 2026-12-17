@@ -2058,6 +2058,26 @@ func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
 	}
 }
 
+
+func TestParseEncodedSystemNamePreservesExecutableAttribute(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 12, Literal: false}},
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 13, Literal: true}},
+		{Kind: lexer.EOF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("parse encoded system names: %v", err)
+	}
+	if len(program.Nodes) != 2 {
+		t.Fatalf("node count = %d, want 2", len(program.Nodes))
+	}
+	if !program.Nodes[0].Executable || program.Nodes[1].Executable {
+		t.Fatalf("encoded name executable flags = %v, %v; want true, false",
+			program.Nodes[0].Executable, program.Nodes[1].Executable)
+	}
+}
+
 func TestParseASCIICompositeExecutableAttributes(t *testing.T) {
 	program := parseSource(t, "[] {}")
 	if len(program.Nodes) != 2 {
