@@ -146,6 +146,25 @@ func TestLexNumberFormsAndFallbackNames(t *testing.T) {
 	}
 }
 
+func TestLexNumericRangeAndRadixBoundaries(t *testing.T) {
+	valid := []struct { source string; kind Kind; want any }{
+		{"9223372036854775807", Integer, int64(9223372036854775807)},
+		{"-9223372036854775808", Integer, int64(-9223372036854775808)},
+		{"9223372036854775808", Real, float64(9223372036854775808)},
+		{"16#FFFFFFFFFFFFFFFF", Integer, int64(-1)},
+		{"2#1111111111111111111111111111111111111111111111111111111111111111", Integer, int64(-1)},
+		{"36#Z", Integer, int64(35)},
+	}
+	for _, tt := range valid {
+		tokens, err := New([]byte(tt.source)).All()
+		if err != nil { t.Errorf("%q: %v", tt.source, err); continue }
+		if tokens[0].Kind != tt.kind || tokens[0].Value != tt.want { t.Errorf("%q = (%v, %#v), want (%v, %#v)", tt.source, tokens[0].Kind, tokens[0].Value, tt.kind, tt.want) }
+	}
+	for _, source := range []string{"1e9999", "16#10000000000000000"} {
+		if _, err := New([]byte(source)).All(); err == nil { t.Errorf("%q: expected numeric range error", source) }
+	}
+}
+
 func TestLexAllWhitespaceAndCommentLineEndings(t *testing.T) {
 	source := []byte{0, '\t', '\n', '\f', '\r', ' ', '%', 'c', '1', '\r', '2', '%', 'c', '2', '\n', '3'}
 	tokens, err := New(source).All()
