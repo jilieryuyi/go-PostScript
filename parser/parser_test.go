@@ -179,6 +179,11 @@ func TestParseObjectWithoutTokens(t *testing.T) {
 	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "nil parser" {
 		t.Fatalf("nil parser error = %#v, want nil parser SyntaxError", err)
 	}
+	if _, err := (*Parser)(nil).parse(); err == nil {
+		t.Fatal("expected nil parser traversal error")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "nil parser" {
+		t.Fatalf("nil parser traversal error = %#v, want nil parser SyntaxError", err)
+	}
 }
 
 func TestParseUnexpectedClosingDelimiters(t *testing.T) {
