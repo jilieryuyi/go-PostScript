@@ -3314,3 +3314,85 @@ func TestLexFixedPointRepresentationCodesExhaustive(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive exercises
+// every assigned representation byte from PLRM Table 3.13, including both
+// byte orders, both fixed-point widths, and native/IEEE real encodings.
+func TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive(t *testing.T) {
+	type representation struct {
+		code  byte
+		size  int
+		scale int
+		real  bool
+		order binary.ByteOrder
+	}
+	tests := make([]representation, 0, 52)
+	for code := 0; code <= 31; code++ {
+		tests = append(tests, representation{code: byte(code), size: 4, scale: code, order: binary.BigEndian})
+	}
+	for code := 32; code <= 47; code++ {
+		tests = append(tests, representation{code: byte(code), size: 2, scale: code - 32, order: binary.BigEndian})
+	}
+	tests = append(tests,
+		representation{code: 48, size: 4, real: true, order: binary.BigEndian},
+		representation{code: 49, size: 4, real: true, order: binary.NativeEndian},
+	)
+	for code := 128; code <= 159; code++ {
+		tests = append(tests, representation{code: byte(code), size: 4, scale: code - 128, order: binary.LittleEndian})
+	}
+	for code := 160; code <= 175; code++ {
+		tests = append(tests, representation{code: byte(code), size: 2, scale: code - 160, order: binary.LittleEndian})
+	}
+	tests = append(tests,
+		representation{code: 176, size: 4, real: true, order: binary.LittleEndian},
+		representation{code: 177, size: 4, real: true, order: binary.NativeEndian},
+	)
+
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("representation-%d", tt.code), func(t *testing.T) {
+			src := make([]byte, 4+tt.size)
+			src[0], src[1] = 149, tt.code
+			binary.BigEndian.PutUint16(src[2:4], 1)
+			if tt.real {
+				tt.order.PutUint32(src[4:], math.Float32bits(-1.25))
+			} else if tt.size == 4 {
+				tt.order.PutUint32(src[4:], uint32(int32(-2)))
+			} else {
+				tt.order.PutUint16(src[4:], uint16(int16(-2)))
+			}
+
+			token, err := New(src).Next()
+			if err != nil {
+				t.Fatalf("Next() error: %v", err)
+			}
+			if token.Kind != HomogeneousNumberArray {
+				t.Fatalf("token kind = %v, want HomogeneousNumberArray", token.Kind)
+			}
+			values, ok := token.Value.([]any)
+			if !ok || len(values) != 1 {
+				t.Fatalf("token value = %#v, want one-element []any", token.Value)
+			}
+			if tt.real {
+				if got, ok := values[0].(float64); !ok || got != -1.25 {
+					t.Fatalf("element = %#v, want float64(-1.25)", values[0])
+				}
+			} else if tt.scale == 0 {
+				if got, ok := values[0].(int64); !ok || got != -2 {
+					t.Fatalf("element = %#v, want int64(-2)", values[0])
+				}
+			} else {
+				want := math.Ldexp(-2, -tt.scale)
+				if got, ok := values[0].(float64); !ok || got != want {
+					t.Fatalf("element = %#v, want float64(%g)", values[0], want)
+				}
+			}
+			if token.Text != string(src) {
+				t.Fatalf("token text = %v, want original bytes %v", []byte(token.Text), src)
+			}
+			if eof, err := New(src).Next(); err != nil || eof.Kind != HomogeneousNumberArray {
+				t.Fatalf("fresh lexer first token = (%v, %v), want homogeneous array", eof.Kind, err)
+			}
+		})
+	}
+}
