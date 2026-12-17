@@ -1170,7 +1170,10 @@ func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T)
 }
 
 func TestBinaryObjectNodeRejectsUnsupportedObjectTypes(t *testing.T) {
-	for _, objectType := range []byte{7, 8, 11, 127} {
+	for objectType := byte(7); objectType < 128; objectType++ {
+		if objectType == 9 || objectType == 10 {
+			continue
+		}
 		t.Run(fmt.Sprintf("type-%d", objectType), func(t *testing.T) {
 			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: objectType}}}
 			_, err := binaryObjectNode(seq, 0, map[int]bool{}, 0, lexer.Position{Line: 3, Column: 5}, lexer.Position{Line: 3, Column: 6}, 16)
