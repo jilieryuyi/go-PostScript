@@ -765,3 +765,33 @@ func TestParseBinaryObjectSequenceRejectsNegativeArrayReferenceComponents(t *tes
 		})
 	}
 }
+
+func TestParseBinaryObjectSequenceAcceptsBoundaryEmptyAndRecursiveReferences(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("valid self-reference and empty end-boundary reference rejected: %v", err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("program shape = %#v", program.Nodes)
+	}
+	self := program.Nodes[0].Children[0]
+	if self.Kind != ArrayNode || len(self.Children) != 1 ||
+		self.Children[0].Kind != ArrayNode || len(self.Children[0].Children) != 0 {
+		t.Fatalf("self-referential array materialization = %#v", self)
+	}
+	empty := program.Nodes[0].Children[1]
+	if empty.Kind != ArrayNode || len(empty.Children) != 0 {
+		t.Fatalf("empty boundary array = %#v", empty)
+	}
+}
