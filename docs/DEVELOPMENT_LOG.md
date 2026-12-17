@@ -691,3 +691,11 @@
 - 新增 extended header 总长度恰为 65,536 bytes 的正向测试，覆盖 normal header 16-bit 长度上限之后的最小扩展长度场景。
 - 与已有 256 个顶层对象 extended header 测试、65,535 bytes normal header 测试形成相邻边界组。
 - 测试集中追加至 `lexer/lexer_test.go`，未新增测试文件；等待 GitHub Actions Runner 实际执行。
+
+
+## 2026-12-17 — Parser 空 BOS extended sequence 语义覆盖
+
+- Lexer 已允许 extended header 表示 0 个 top-level objects；本轮补齐 Parser 层语义回归。
+- 新增 `TestParseEmptyExtendedBinaryObjectSequence`，覆盖 token type 128–131（big/little endian、IEEE/native real 变体）的空序列。
+- 验证 Parser 将合法空 BOS 物化为零子节点的 ArrayNode，并保留 token 中的 TopLevelCount 与 TotalSize 元数据。
+- 测试集中放入 `parser/parser_test.go`，没有新增测试文件；仍需有效 Runner 执行确认。
