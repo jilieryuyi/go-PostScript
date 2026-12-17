@@ -1223,3 +1223,40 @@ func TestSystemNameResolverFuncNil(t *testing.T) {
 		t.Fatalf("nil resolver returned (%q, %v), want empty unresolved result", name, ok)
 	}
 }
+
+
+func TestLexReservedAndUnassignedBinaryTokenErrors(t *testing.T) {
+	tests := []struct {
+		name string
+		token byte
+		message string
+	}{
+		{"display-user-name-literal", 147, "Display PostScript encoded user-name token is unsupported"},
+		{"display-user-name-executable", 148, "Display PostScript encoded user-name token is unsupported"},
+		{"unassigned-150", 150, "unassigned binary token type 150"},
+		{"unassigned-151", 151, "unassigned binary token type 151"},
+		{"unassigned-152", 152, "unassigned binary token type 152"},
+		{"unassigned-153", 153, "unassigned binary token type 153"},
+		{"unassigned-154", 154, "unassigned binary token type 154"},
+		{"unassigned-155", 155, "unassigned binary token type 155"},
+		{"unassigned-156", 156, "unassigned binary token type 156"},
+		{"unassigned-157", 157, "unassigned binary token type 157"},
+		{"unassigned-158", 158, "unassigned binary token type 158"},
+		{"unassigned-159", 159, "unassigned binary token type 159"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := New([]byte{' ', '\n', tt.token}).All()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Message != tt.message {
+				t.Errorf("message = %q, want %q", lexErr.Message, tt.message)
+			}
+			if lexErr.Position != (Position{Offset: 2, Line: 2, Column: 1}) {
+				t.Errorf("position = %+v, want offset 2 line 2 column 1", lexErr.Position)
+			}
+		})
+	}
+}
