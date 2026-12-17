@@ -1661,3 +1661,56 @@ func TestParseConcurrentCallsShareCachedFailure(t *testing.T) {
 		t.Fatalf("cached error = %#v, want unterminated procedure SyntaxError", first)
 	}
 }
+
+// FuzzParserArbitraryTokenStreams exercises parser validation independently of
+// the lexer. This reaches malformed token payloads and delimiter sequences
+// that cannot be produced by a well-behaved lexer.
+func FuzzParserArbitraryTokenStreams(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{byte(lexer.ArrayStart), byte(lexer.ArrayEnd)},
+		{byte(lexer.ProcedureStart), byte(lexer.DictionaryStart), byte(lexer.ArrayEnd)},
+		{byte(lexer.BinaryObjectSequence), 0xff},
+		{byte(lexer.HomogeneousNumberArray), 0x7f},
+		{byte(lexer.EOF), byte(lexer.Integer)},
+		{byte(lexer.Kind(255))},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, data []byte) {
+		tokens := make([]lexer.Token, 0, len(data)+1)
+		for i, value := range data {
+			kind := lexer.Kind(value)
+			token := lexer.Token{
+				Kind:  kind,
+				Start: lexer.Position{Offset: i, Line: 1, Column: i + 1},
+				End:   lexer.Position{Offset: i + 1, Line: 1, Column: i + 2},
+			}
+			switch kind {
+			case lexer.BinaryObjectSequence:
+				// Deliberately vary the metadata and payload shape. The parser
+				// must reject malformed values without panicking.
+				token.Value = &lexer.BinaryObjectSequence{
+					TopLevelCount: int(int8(value)),
+					Objects: []lexer.BinaryObject{{
+						Type: byte(i), Value: int64(value),
+					}},
+				}
+			case lexer.HomogeneousNumberArray:
+				token.Value = []any{int64(value), float64(value), "invalid"}
+			}
+			tokens = append(tokens, token)
+		}
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.EOF,
+			Start: lexer.Position{Offset: len(data), Line: 1, Column: len(data) + 1},
+			End:   lexer.Position{Offset: len(data), Line: 1, Column: len(data) + 1},
+		})
+		limit := 1
+		if len(data) > 0 {
+			limit = int(data[0]%8) + 1
+		}
+		_, _ = NewWithMaxDepth(tokens, limit).Parse()
+	})
+}
