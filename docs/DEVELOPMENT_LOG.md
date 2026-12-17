@@ -92,3 +92,20 @@
 - 测试文件继续按模块集中：Lexer 仅维护 `lexer/lexer_test.go`，Parser 仅维护 `parser/parser_test.go`。
 - 验证限制：最新 GitHub Actions run 的 job 以 failure 结束，但返回 `runner_id=0`、`steps=[]`，未分配 runner，不能据此认定测试失败于代码，也不能认定测试通过。本轮没有可用的实际 Go 测试/覆盖率结果。
 - 下一步：恢复可用 CI runner 后执行 `gofmt`、`go test ./...`、`go test -coverprofile=coverage.out ./lexer ./parser`、`go tool cover -func=coverage.out` 和 `go vet ./...`；按真实未覆盖语句继续补齐，规范项逐条核验完成前不宣称 100%。
+
+
+## 2026-12-17 — 继续推进 PLRM 词法兼容性
+
+### 代码与测试
+- 新增 ImmediatelyEvaluatedName Token 类型；Lexer 识别 `//name`，Parser 保留为原子节点，不提前执行环境查找。
+- 修正单独 `/` 的行为：依据 PLRM 3.2，它是合法空 literal name。
+- 严格校验 PostScript 实数词法，防止 Go 的 NaN、Inf、十六进制浮点数、下划线数字被识别为 PostScript Real。
+- 严格校验 radix 数字串为无符号且每个数字小于基数；大写 A-Z 统一处理。
+- Radix 数值以无符号 64-bit 解析，再按 two's-complement 转换为 int64；超出 int64 的十进制整数在 float64 可表示时转为 Real。
+- 扩展集中式 Lexer/Parser 测试，覆盖空 literal name、immediately evaluated name、严格数值形式、radix 边界、整数范围。
+- CI 的格式化步骤改为在 Runner 上先 gofmt，再运行测试，避免未格式化源码使测试步骤无法启动。
+
+### 验证
+- 已触发 main 分支 GitHub Actions；当前 workflow job 仍以 failure 结束，job 无 steps / 无 runner 日志，无法确认测试是否启动。
+- 本地环境无法从 GitHub 获取私有仓库源码，尚未执行本地 go test。
+- 仍不宣称测试通过或解析覆盖率 100%；下一阶段继续逐项核对 PLRM 词法规则，并恢复可用的测试执行环境。
