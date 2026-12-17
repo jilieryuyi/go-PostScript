@@ -20,6 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # This first step distinguishes runner allocation from checkout/toolchain failures.
+      - name: Record hosted runner environment
+        run: |
+          echo "Hosted runner started"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          echo "Image: $ImageOS $ImageVersion"
+          date -u
+
       - name: Check out source
         uses: actions/checkout@v4
 
