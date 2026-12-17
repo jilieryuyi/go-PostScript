@@ -4014,3 +4014,61 @@ func TestLexBinaryObjectSequenceEmptyStringAndArrayIgnoreValueField(t *testing.T
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceNameExecutionAttributes(t *testing.T) {
+	tests := []struct {
+		name       string
+		code       byte
+		executable bool
+	}{
+		{name: "literal-name", code: 3, executable: false},
+		{name: "executable-name", code: 3, executable: true},
+		{name: "literal-immediately-evaluated-name", code: 6, executable: false},
+		{name: "executable-immediately-evaluated-name", code: 6, executable: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			code := tt.code
+			if tt.executable {
+				code |= 0x80
+			}
+			record := bosObject(code, 3, 8, false)
+			payload := append(record, []byte("foo")...)
+			tokens, err := New(bosNormal(128, 1, payload, false)).All()
+			if err != nil {
+				t.Fatalf("decode name object: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			obj := seq.Objects[0]
+			if obj.Type != tt.code || obj.Executable != tt.executable || obj.Value != "foo" {
+				t.Fatalf("decoded name = %#v, want type %d executable %v value foo", obj, tt.code, tt.executable)
+			}
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceFixedPointSignedBoundaries(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		scale uint16
+		raw   uint32
+	}{
+		{name: "negative-one-at-scale-one", scale: 1, raw: 0xfffffffe},
+		{name: "minimum-int32-at-scale-one", scale: 1, raw: 0x80000000},
+		{name: "maximum-int32-at-scale-thirty-one", scale: 31, raw: 0x7fffffff},
+		{name: "minimum-int32-at-scale-thirty-one", scale: 31, raw: 0x80000000},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New(bosNormal(128, 1, bosObject(2, tt.scale, tt.raw, false), false)).All()
+			if err != nil {
+				t.Fatalf("decode fixed-point real: %v", err)
+			}
+			got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+			want := math.Ldexp(float64(int32(tt.raw)), -int(tt.scale))
+			if got != want {
+				t.Fatalf("fixed-point value = %.17g, want %.17g", got, want)
+			}
+		})
+	}
+}
