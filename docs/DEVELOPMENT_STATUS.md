@@ -1363,3 +1363,12 @@ go vet ./...
 - Retried Go CI run `50032985460` (attempt 2); it again completed as `failure` before any job steps were exposed (`steps=null`). No coverage artifacts were produced. The job log endpoint returned no stored log, so the precise infrastructure error is unavailable.
 - The independent Runner Diagnostic run `50032985348` also failed for both `ubuntu-latest`-class Ubuntu and `windows-latest` jobs. This corroborates an Actions runner provisioning/availability blocker across operating systems, rather than a parser test failure.
 - No source or test behavior is changed based on an unverified infrastructure symptom. The existing module-local test layout remains unchanged. Parser and lexer coverage percentages remain unmeasured until a runner executes the coverage steps.
+
+
+## 2026-12-17 — 最新 CI 复核（ed166e8）
+
+- 最新 main HEAD：`ed166e8ee12b0f5cedf4697edd40839868a0afb4`；Go CI workflow `457398910` 状态为 active。
+- 该提交触发 Go CI Run `50034355192` 与 Runner Diagnostic Run `50034355345`，两者均以 failure 结束。Go CI Job `154239979717` 返回 `steps=null`、`logs_url=null`；日志下载端点返回 BlobNotFound，说明当前没有可供分析的 runner 执行日志。
+- 前一提交的 CI 重试同样未产生步骤。当前失败证据仍指向 Actions runner/job 启动或日志基础设施，不能归因于 Go 源码或测试失败。
+- 本轮复核未修改 Lexer/Parser 源码，也未伪造覆盖率数字。继续保持测试文件集中策略：`lexer/lexer_test.go`、`parser/parser_test.go`。
+- 解除阻塞的验收条件：至少一个 Go CI Job 实际生成步骤与日志；随后必须取得 `go test ./...` 结果以及 Lexer/Parser 独立 `go test -coverprofile` 和 `go tool cover -func` 输出，再按未覆盖行定向开发。
