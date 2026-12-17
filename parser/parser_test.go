@@ -264,6 +264,21 @@ func FuzzParserNeverPanics(f *testing.F) {
 	// Empty subsidiary array at the end of the record region.
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0, 0, 0, 8})
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0xff, 0xff, 0xff, 0xff})
+	// Exercise parser materialization for each supported BOS object kind and graph shape.
+	for _, payload := range [][]byte{
+		bosObject(0, 0, 0, false),
+		bosObject(1, 0, 0xffffffff, false),
+		bosObject(2, 0, 0x3f800000, false),
+		append(bosObject(3, 3, 8, false), []byte("foo")...),
+		bosObject(4, 0, 1, false),
+		append(bosObject(5, 2, 8, false), []byte("ok")...),
+		bosObject(6, 0xffff, 7, false),
+		bosObject(9, 1, 0, false),
+		bosObject(10, 0, 0, false),
+		append(bosObject(9, 1, 8, false), bosObject(1, 0, 42, false)...),
+	} {
+		f.Add(bosNormal(128, 1, payload, false))
+	}
 	// Include primitive binary tokens, homogeneous arrays, and mixed ASCII/binary streams.
 	for _, seed := range [][]byte{
 		{132, 0, 0, 0, 42}, {133, 42, 0, 0, 0},
