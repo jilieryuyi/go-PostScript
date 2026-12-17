@@ -3793,3 +3793,49 @@ func TestBinaryObjectNodeRejectsInvalidArrayReferenceRanges(t *testing.T) {
 		})
 	}
 }
+
+
+func TestBinaryObjectNodeExecutableAttributeMatrix(t *testing.T) {
+	position := lexer.Position{Offset: 21, Line: 4, Column: 2}
+	tests := []struct {
+		name       string
+		object     lexer.BinaryObject
+		wantKind   lexer.Kind
+		wantExec   bool
+	}{
+		{name: "null ignores executable bit", object: lexer.BinaryObject{Type: 0, Executable: true}, wantKind: lexer.Null},
+		{name: "integer ignores executable bit", object: lexer.BinaryObject{Type: 1, Value: int64(7), Executable: true}, wantKind: lexer.Integer},
+		{name: "real ignores executable bit", object: lexer.BinaryObject{Type: 2, Value: float64(1.5), Executable: true}, wantKind: lexer.Real},
+		{name: "ordinary executable name", object: lexer.BinaryObject{Type: 3, Value: "add", Executable: true}, wantKind: lexer.Name, wantExec: true},
+		{name: "ordinary literal name", object: lexer.BinaryObject{Type: 3, Value: "add"}, wantKind: lexer.LiteralName},
+		{name: "boolean ignores executable bit", object: lexer.BinaryObject{Type: 4, Value: true, Executable: true}, wantKind: lexer.Boolean},
+		{name: "executable string", object: lexer.BinaryObject{Type: 5, Value: "text", Executable: true}, wantKind: lexer.String, wantExec: true},
+		{name: "literal string", object: lexer.BinaryObject{Type: 5, Value: "text"}, wantKind: lexer.String},
+		{name: "immediately evaluated name ignores executable bit", object: lexer.BinaryObject{Type: 6, Value: "add", Executable: true}, wantKind: lexer.ImmediatelyEvaluatedName},
+		{name: "mark ignores executable bit", object: lexer.BinaryObject{Type: 10, Executable: true}, wantKind: lexer.Mark},
+		{name: "encoded ordinary name literal", object: lexer.BinaryObject{Type: 3, Value: lexer.EncodedSystemName{Name: "add", Literal: true}, Executable: true}, wantKind: lexer.EncodedName},
+		{name: "encoded ordinary name executable", object: lexer.BinaryObject{Type: 3, Value: lexer.EncodedSystemName{Name: "add"}, Executable: false}, wantKind: lexer.EncodedName, wantExec: true},
+		{name: "encoded immediately evaluated name ignores encoded bit", object: lexer.BinaryObject{Type: 6, Value: lexer.EncodedSystemName{Name: "add"}, Executable: true}, wantKind: lexer.ImmediatelyEvaluatedName},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}}
+			node, err := binaryObjectNode(seq, 0, nil, 0, position, lexer.Position{}, 8)
+			if err != nil {
+				t.Fatalf("binaryObjectNode() error = %v", err)
+			}
+			if node.Kind != AtomNode || node.Token.Kind != tt.wantKind {
+				t.Fatalf("node kind/token kind = %v/%v, want %v/%v", node.Kind, node.Token.Kind, AtomNode, tt.wantKind)
+			}
+			if node.Executable != tt.wantExec {
+				t.Errorf("Executable = %t, want %t", node.Executable, tt.wantExec)
+			}
+			if node.Token.Start != position {
+				t.Errorf("token start = %+v, want %+v", node.Token.Start, position)
+			}
+			if node.Token.Value != tt.object.Value {
+				t.Errorf("token value = %#v, want %#v", node.Token.Value, tt.object.Value)
+			}
+		})
+	}
+}
