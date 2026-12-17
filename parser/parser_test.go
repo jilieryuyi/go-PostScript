@@ -3076,3 +3076,26 @@ func TestParseBinaryObjectSequenceRejectsInvalidArrayReferenceRanges(t *testing.
 		})
 	}
 }
+
+func TestParseRejectsMalformedEncodedNamePayload(t *testing.T) {
+	tests := []struct {
+		name  string
+		value any
+	}{
+		{name: "nil", value: nil},
+		{name: "string", value: "name"},
+		{name: "integer", value: int64(12)},
+		{name: "wrong pointer", value: &lexer.EncodedSystemName{Index: 12}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: lexer.EncodedName, Value: tt.value},
+				{Kind: lexer.EOF},
+			}
+			if _, err := New(tokens).Parse(); err == nil {
+				t.Fatal("expected malformed encoded-name payload error")
+			}
+		})
+	}
+}
