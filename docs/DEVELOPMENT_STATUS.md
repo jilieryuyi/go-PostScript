@@ -788,3 +788,11 @@ go vet ./...
 - 最新测试提交：422d05cd1c7a84d6076a6ac1e9917834d612612a。
 - 测试文件仍按模块集中，不拆分文件。
 - CI 当前受 GitHub Actions Runner 启动/日志不可用影响，未取得本轮 Go 测试和覆盖率结果；100% 解析语句覆盖率尚未验证。
+
+
+## 2026-12-17 — 测试完整性复核
+
+- 修复新旧未知 Token 测试函数重名，新增用例现命名为 TestParseRejectsUnknownTokenKindPreservesPosition。
+- 静态扫描 parser/parser_test.go 的 93 个 Test/Fuzz 函数名，未发现重复名称。
+- 最新代码修正提交：5eb2a423380c2484dfc6342148f40eccf360212e。
+- CI 仍未实际启动测试步骤；不将静态检查当作测试通过，100% 解析覆盖率仍待真实覆盖率报告确认。
