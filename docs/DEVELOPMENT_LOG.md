@@ -1062,3 +1062,12 @@
 - 将回归断言追加到既有 TestParseObjectWithoutTokens，不增加测试函数或文件。
 - 代码提交：10483dc；测试提交：977d649。
 - GitHub Actions 仍未提供 Runner steps / 可下载日志，本轮无法获得 Go 测试和覆盖率实测结果。
+
+
+## 2026-12-17 — Lexer 公共入口 nil receiver 防护
+
+- Lexer API 审计发现 Next() 未检查 nil receiver；通过 nil *Lexer 调用 Next() 或 All() 会 panic。
+- Next() 现在在访问扫描状态前返回 LexError("nil lexer")；All() 复用 Next() 的统一保护。
+- 在现有 lexer/lexer_test.go 中新增单个入口回归测试，同时验证 Next() 与 All()，未新增测试文件。
+- 代码提交：e19475d；测试提交：3b0285e。
+- 本轮仍未取得 Actions Runner 的实际步骤/日志，Go 测试与覆盖率尚未实测。
