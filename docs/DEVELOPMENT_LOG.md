@@ -1150,3 +1150,11 @@
 - 审计 `.github/workflows/runner-diagnostic.yml` 时发现其触发器实际只有 `workflow_dispatch`，与历史记录所述的 main push 自动诊断不符。
 - 已补充 main push 触发，继续保留 workflow_dispatch。Smoke Test 保持最小化，以区分 Hosted Runner 启动故障与项目 Go workflow 配置问题。
 - 提交：`9362f7164e51d0ad4f5f05409d0f16b03e289115`。提交后即时查询尚无关联 run；待后续检查实际 Runner 执行状态。
+
+
+## 2026-12-17 — Parser nil BOS 序列防御分支补测
+
+- 复核 `binaryObjectNode` 的错误路径后，发现 nil sequence 入口尚缺少直接回归用例；在既有 `TestBinaryObjectNodeErrorsPreserveSourcePosition` 表中增加 `nil-sequence` 场景，校验 `*SyntaxError` 与源位置保持。
+- 继续复用 `parser/parser_test.go`，不拆分测试文件；未修改生产解析逻辑。
+- 测试提交：`dd0772cea95685a4fbc7459e4354c5445aefa3f4`。
+- 最近 Go CI Run 749 的 Job 未分配可执行 Runner（`steps=null`、`logs_url=null`），本次测试尚无实际执行结果；覆盖率未测量，100% 目标仍未验证。
