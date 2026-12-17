@@ -29,11 +29,11 @@ func TestLexRadixAndNames(t *testing.T) {
 	got, err := New([]byte("16#ff /a#20b")).All()
 	if err != nil { t.Fatal(err) }
 	if got[0].Value.(int64) != 255 { t.Fatalf("radix value = %v",got[0].Value) }
-	if got[1].Value != "a#20b" { t.Fatalf("name value = %v",got[1].Value) }
+	if got[1].Value != "a b" { t.Fatalf("name value = %v",got[1].Value) }
 }
 
-func TestLexErrors(t *testing.T) {
-	for _,src := range []string{"(unterminated", "<414", ">", ")", "<xyz>"} {
+func TestLexNameEscapes(t *testing.T) {\n\tgot, err := New([]byte("a#2Fb /x#23y")).All()\n\tif err != nil { t.Fatal(err) }\n\tif got[0].Value != "a/b" || got[1].Value != "x#y" { t.Fatalf("decoded names = %v, %v", got[0].Value, got[1].Value) }\n}\n\nfunc TestLexErrors(t *testing.T) {
+	for _,src := range []string{"(unterminated", "<414", ">", ")", "<xyz>", "bad#Q0name"} {
 		if _,err := New([]byte(src)).All(); err == nil { t.Errorf("expected error for %q",src) }
 	}
 }
