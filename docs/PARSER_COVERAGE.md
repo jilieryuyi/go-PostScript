@@ -1,3 +1,9 @@
+## 2026-12-18 — Go CI #1276 单 Job 重试仍无执行步骤
+
+- Go CI Run `50101031367` 的 test Job 重试后生成 Job `154472738695`，再次 failure 且 `steps=null`；日志端点返回 `BlobNotFound`。
+- Runner Diagnostic #564 的 Ubuntu 24.04、Windows、Ubuntu 22.04 jobs 同样没有 steps，macOS job 当时仍 queued。失败 Check-run 有 annotation 计数，但 annotation 正文无法从当前连接读取。
+- 未取得测试或覆盖率证据；Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。未添加猜测性测试或生产代码修改。
+
 ## 2026-12-18 — Go CI #1273 / Runner Diagnostic #561
 
 - Go CI Run `50100802565` 的 test Job `154471585894` failure，`steps=null`，日志返回 `BlobNotFound`；没有可用测试输出或覆盖率报告。
