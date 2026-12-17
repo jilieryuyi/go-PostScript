@@ -1280,6 +1280,7 @@ func TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload(t *testing
 		{"long-string-le-length-short", []byte{144, 0}},
 		{"long-string-be-payload-short", []byte{143, 0, 2, 'x'}},
 		{"long-string-le-payload-short", []byte{144, 2, 0, 'x'}},
+		{"fixed-point-header-without-payload", []byte{137, 0}},
 		{"homogeneous-array-representation-missing", []byte{149}},
 		{"homogeneous-array-count-short", []byte{149, 0, 0}},
 	}
