@@ -1120,3 +1120,12 @@ go vet ./...
 - 最新代码提交：`10b6c44`（仅测试文件去重）。
 - 最新 Go CI Run 783 / Runner Diagnostic Run 71 仍未提供可执行测试步骤；Go 测试与覆盖率均未验证。
 - 当前首要阻塞是 GitHub Actions Runner 无法分配。恢复后先执行完整测试和独立 Lexer / Parser coverprofile，再依据未覆盖语句增补测试；目标仍为 Lexer 与 Parser 各自 100% 语句覆盖。
+
+
+## 2026-12-17 — 最新执行环境复核（main）
+
+- 当前 Parser 测试仍集中在 `parser/parser_test.go`（94 个测试函数）；Lexer 测试集中在 `lexer/lexer_test.go`（131 个测试函数）。本轮静态复核同时检查了 Parser 主入口及 BOS 解码模块的边界分支。
+- 最新 Go CI Run `50010844243` 的 Job `154159815693`、Runner Diagnostic Run `50010844348` 的 Job `154159816586` 均返回空步骤数组；没有 checkout / setup-go / Go 命令执行证据。
+- 本地容器已确认 Go `1.23.2` 可用，但 `git ls-remote https://github.com/jilieryuyi/go-PostScript.git HEAD` 因 DNS 无法解析 `github.com` 失败；当前无法从该环境取得仓库源码进行真实测试。
+- 不能将静态审计视为测试通过，也不能推算 Lexer / Parser 覆盖率。100% 语句覆盖仍未验证。
+- 下一步需要仓库拥有者检查 GitHub Actions Runner/账户策略，或提供可访问仓库的 Go 执行环境。执行通道恢复后先跑 `gofmt`、`go test ./...`、Lexer 与 Parser 独立 coverprofile，再按未覆盖语句补测。
