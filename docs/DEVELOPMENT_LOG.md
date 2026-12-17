@@ -793,3 +793,11 @@
 - 加强 Parser 的 BOS 对象载荷类型错误测试，逐类断言九种对象类型的具体错误消息和 token 源位置。
 - 测试保留在 `parser/parser_test.go`，提交 `8b7f96bf71bbdbafc31bd27b2461d8f7baf144a9`。
 - CI job 尚无可读取 steps/logs，因此本次测试仍未取得可验证的运行结果。
+
+
+## 2026-12-17 — Parser 并发失败缓存回归
+
+- 在现有 `parser/parser_test.go` 增加 `TestParseConcurrentCallsShareCachedFailure`，与已有并发成功缓存测试形成对照。
+- 通过 16 个并发调用验证同一个 Parser 在首次解析失败后，所有调用均获得同一个缓存的 SyntaxError，而不是重复遍历 token 或返回不同错误对象。
+- 测试继续集中在 Parser 模块主测试文件，没有新增测试文件，也没有修改生产代码。
+- 本次提交：`8a6ed2482f20e49d9654b5e9914e5c15845d1f22`。尚未取得可核验的 Go Runner 执行日志，不将该测试标记为通过；语言解析 100% 覆盖率仍未达成/未测量。
