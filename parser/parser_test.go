@@ -2521,3 +2521,37 @@ func TestParseCompositeMismatchedClosersReportExactPosition(t *testing.T) {
 }
 
 
+
+
+// TestParseBinaryArrayReferenceAtExactObjectTableEnd distinguishes an empty
+// range at the one-past-the-end offset from a non-empty out-of-bounds range.
+func TestParseBinaryArrayReferenceAtExactObjectTableEnd(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 0}},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("empty array range at exact object-table end should be valid: %v", err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("unexpected BOS AST shape: %#v", program.Nodes)
+	}
+	empty := program.Nodes[0].Children[0]
+	ref, ok := empty.Token.Value.(lexer.BinaryArrayReference)
+	if empty.Kind != ArrayNode || len(empty.Children) != 0 || !ok ||
+		ref.Offset != len(seq.Objects) || ref.Length != 0 {
+		t.Fatalf("exact-end empty array = %#v, want offset %d length 0", empty, len(seq.Objects))
+	}
+
+	seq.Objects[0].Value = lexer.BinaryArrayReference{Offset: len(seq.Objects), Length: 1}
+	if _, err := New(tokens).Parse(); err == nil {
+		t.Fatal("non-empty array range starting at object-table end must be rejected")
+	}
+}
