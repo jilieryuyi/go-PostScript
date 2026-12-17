@@ -361,3 +361,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Audited the resulting Go CI run `50093235220`, coverage run `50093235087`, and runner diagnostic run `50093235199`. All completed jobs checked so far failed before exposing any steps; the Go and coverage jobs have no job logs or coverage artifacts. Runner smoke jobs show the same no-step failure pattern.
 - No `go test`, race, fuzz, vet, or coverage command execution is evidenced. Do not classify the workflow failure as a Go test assertion failure or as a passing run. Lexer/Parser coverage remains unmeasured and the 100% target remains open.
 - Tests remain grouped in the two existing module test files. Further speculative test additions are deferred until a runner or local Go environment can produce actual test and coverprofile output.
+
+
+## 2026-12-17 — CI runner recheck after Parser nil-receiver test
+
+- Rechecked `main` HEAD `cf36feb`. Go CI run `50093647970` and Runner Diagnostic run `50093647876` were triggered by the documentation update. The Go CI test job and completed Ubuntu/Windows smoke jobs failed without step records; macOS was still queued at inspection time.
+- Job-log retrieval returned `BlobNotFound`; the Go CI run had no artifacts. No test, coverage, race, fuzz, or vet command execution can be confirmed.
+- Kept the source and consolidated module tests unchanged rather than adding speculative cases. Parser/Lexer coverage remains unmeasured; 100% is still an acceptance target, not a reported result.
