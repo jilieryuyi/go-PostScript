@@ -31,3 +31,10 @@
 - Run `50046142410`（#295）：Ubuntu 22.04 Job `154280564579`、Ubuntu 24.04 Job `154280564434`、Windows Job `154280564064` 均无 steps/日志并失败。
 - 同一提交的 Go CI Run `50046142848`（#1007）Job `154280566865` 也无 steps/日志并失败。
 - Ubuntu 22.04 与 24.04 结果一致，不能通过更换镜像规避当前 Runner 故障。项目测试仍未执行；Lexer/Parser 覆盖率仍未测量。
+
+
+## 2026-12-17 — Actions 日志端点复核
+
+- Go CI Run `50046209162`（#1010）Job `154280792311` 无 steps；Diagnostic Run `50046209300`（#298）的 Ubuntu 24.04 / Ubuntu 22.04 / Windows jobs `154280791862`、`154280792390`、`154280792451` 均无 steps。
+- 对以上四个 jobs 单独查询 steps，均返回空数组；下载 job logs 均返回 `BlobNotFound`；两个 run 均无 artifacts。
+- 因此当前没有可检查的 Go test 日志或 coverprofile，不能确认测试通过/失败，也不能验收 100% Parser 覆盖率。解析器代码尚未获得新的执行验证。
