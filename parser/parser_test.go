@@ -911,3 +911,43 @@ func TestParseMissingEOFReportsEndPosition(t *testing.T) {
 		t.Fatalf("message = %q", syntaxErr.Message)
 	}
 }
+
+
+func TestParseUnterminatedCompositesReportEndPosition(t *testing.T) {
+	for _, source := range []string{"[", "{", "<<"} {
+		t.Run(source, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(source)).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			want := lexer.Position{Offset: len(source), Line: 1, Column: len(source) + 1}
+			if syntaxErr.Position != want {
+				t.Fatalf("unterminated position = %+v, want %+v", syntaxErr.Position, want)
+			}
+		})
+	}
+
+	for _, source := range []string{"[", "{", "<<"} {
+		t.Run("missing-EOF-"+source, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(source)).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			tokens = tokens[:len(tokens)-1]
+			_, err = New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			want := lexer.Position{Offset: len(source), Line: 1, Column: len(source) + 1}
+			if syntaxErr.Position != want {
+				t.Fatalf("truncated composite position = %+v, want %+v", syntaxErr.Position, want)
+			}
+		})
+	}
+}
