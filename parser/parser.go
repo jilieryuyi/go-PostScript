@@ -190,10 +190,15 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error)
 		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
 	}
 	expectedOpen := lexer.ArrayStart
+	expectedClosing := lexer.ArrayEnd
 	if kind == ProcedureNode {
 		expectedOpen = lexer.ProcedureStart
+		expectedClosing = lexer.ProcedureEnd
 	} else if kind != ArrayNode {
 		return Node{}, &SyntaxError{Position: open.Start, Message: "invalid composite node kind"}
+	}
+	if closing != expectedClosing {
+		return Node{}, &SyntaxError{Position: open.Start, Message: "invalid composite closing token " + closing.String()}
 	}
 	if open.Kind != expectedOpen {
 		return Node{}, &SyntaxError{Position: open.Start, Message: "unexpected composite opening token " + open.Kind.String()}
