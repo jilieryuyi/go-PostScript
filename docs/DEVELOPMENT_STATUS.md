@@ -595,3 +595,14 @@
 - Local environment check confirms Go `1.23.2` and Git are installed, but `github.com` cannot be resolved from the container; source checkout is therefore still unavailable locally. No Go package tests or coverprofiles were generated.
 - Lexer/Parser statement coverage remains **unmeasured**, 100% unaccepted. Keep tests consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`; do not change parser behavior or invent tests without execution/coverage evidence.
 - Required administrator-side follow-up: inspect Actions hosted-runner availability, account/organization billing and concurrency limits, and repository/organization Actions policies. Once execution is restored, run `go test ./...`, per-package coverage profiles, Race, Fuzz, and Vet.
+
+
+## 2026-12-18 — Latest main CI execution gate recheck
+
+- Current main before this documentation update: `2d8d71717106bae93bcff2d32151178983bf648e`.
+- Go CI Run `50107386207` failed; its test Job `154494926104` completed with `steps=null`. The GitHub job-steps endpoint independently returned an empty array. This confirms no workflow step ran; it is not evidence of a Go source/test failure.
+- Runner Diagnostic Run `50107386225`: Ubuntu, Ubuntu 22.04, and Windows jobs failed with empty steps; macOS remains queued. The preceding diagnostic run `50107375069` shows the same pre-step pattern. No runner has produced smoke-test output.
+- Both workflows remain enabled/active. Repository is private; connected GitHub permissions include admin and push, but the available repository API does not expose the underlying hosted-runner allocation or organization billing/policy cause.
+- Rechecked local execution: Go `1.23.2` and Git `2.47.3` are installed, but `git ls-remote https://github.com/jilieryuyi/go-PostScript.git HEAD` fails because this environment cannot resolve `github.com`. No local checkout or test run is possible in this environment at present.
+- No production or test source changes are justified without source access and coverage evidence. Lexer/Parser coverage remains **unmeasured**; 100% is not accepted. Preserve consolidated tests in `lexer/lexer_test.go` and `parser/parser_test.go`.
+- Blocker remains external to observed workflow steps. Repository/organization administrator should inspect GitHub Actions hosted-runner availability, account/organization billing and concurrency limits, and Actions policies. After runner/network recovery, run full tests and per-package coverage before targeted coverage work.
