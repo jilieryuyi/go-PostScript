@@ -1993,8 +1993,8 @@ func TestLexBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 	}
 }
 
-func TestLexCommentConsumesAllDelimitersUntilFormFeed(t *testing.T) {
-	source := []byte("left%()[]{}<>/%% nested-looking text\f right")
+func TestLexCommentConsumesDelimitersAndFormFeedUntilLineEnding(t *testing.T) {
+	source := []byte("left%()[]{}<>/%% nested-looking text\f still comment\n right")
 	tokens, err := New(source).All()
 	if err != nil {
 		t.Fatalf("scan comment containing delimiters: %v", err)
@@ -2009,13 +2009,13 @@ func TestLexCommentConsumesAllDelimitersUntilFormFeed(t *testing.T) {
 	}
 }
 
-func TestLexCommentSkipsBinaryTokenBytesUntilFormFeed(t *testing.T) {
+func TestLexCommentSkipsBinaryTokenBytesUntilLineEnding(t *testing.T) {
 	source := []byte("before%")
 	for b := 128; b <= 159; b++ {
 		source = append(source, byte(b))
 	}
 	source = append(source, '\f')
-	source = append(source, []byte("after")...)
+	source = append(source, []byte("still comment\r\nafter")...)
 
 	tokens, err := New(source).All()
 	if err != nil {
@@ -2030,10 +2030,10 @@ func TestLexCommentSkipsBinaryTokenBytesUntilFormFeed(t *testing.T) {
 	}
 }
 
-func TestLexCommentTerminatesAtFormFeed(t *testing.T) {
-	tokens, err := New([]byte("before% comment\fafter")).All()
+func TestLexCommentDoesNotTerminateAtFormFeed(t *testing.T) {
+	tokens, err := New([]byte("before% comment\fafter\nnext")).All()
 	if err != nil {
-		t.Fatalf("scan comment terminated by form feed: %v", err)
+		t.Fatalf("scan comment containing form feed: %v", err)
 	}
 	if len(tokens) != 3 {
 		t.Fatalf("token count = %d, want 3: %#v", len(tokens), tokens)
@@ -2041,14 +2041,14 @@ func TestLexCommentTerminatesAtFormFeed(t *testing.T) {
 	if tokens[0].Kind != Name || tokens[0].Value != "before" {
 		t.Fatalf("token before comment = %#v", tokens[0])
 	}
-	if tokens[1].Kind != Name || tokens[1].Value != "after" {
-		t.Fatalf("token after form-feed comment = %#v", tokens[1])
+	if tokens[1].Kind != Name || tokens[1].Value != "next" {
+		t.Fatalf("token after comment = %#v", tokens[1])
 	}
 	if tokens[2].Kind != EOF {
 		t.Fatalf("last token = %s, want EOF", tokens[2].Kind)
 	}
-	if tokens[1].Start.Line != 1 || tokens[1].Start.Column != 17 {
-		t.Fatalf("token after form feed position = %+v, want 1:17", tokens[1].Start)
+	if tokens[1].Start.Line != 2 || tokens[1].Start.Column != 1 {
+		t.Fatalf("token after comment position = %+v, want 2:1", tokens[1].Start)
 	}
 }
 
