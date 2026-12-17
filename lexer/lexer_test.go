@@ -3963,3 +3963,54 @@ func TestLexBinaryObjectSequenceImmediatelyEvaluatedNameObject(t *testing.T) {
 		t.Fatalf("sequence tag = %#x, want 0x7f", seq.Tag)
 	}
 }
+
+
+func TestLexBinaryObjectSequenceExtendedHeaderAndArrayReferenceBounds(t *testing.T) {
+	t.Run("valid-extended-header", func(t *testing.T) {
+		record := bosObject(1, 0, 42, false)
+		source := []byte{128, 0, 0, 1, 0, 0, 0, 16}
+		source = append(source, record...)
+		tokens, err := New(source).All()
+		if err != nil {
+			t.Fatalf("decode extended BOS header: %v", err)
+		}
+		seq := tokens[0].Value.(*BinaryObjectSequence)
+		if seq.TopLevelCount != 1 || seq.TotalSize != 16 || len(seq.Objects) != 1 || seq.Objects[0].Value != int64(42) {
+			t.Fatalf("decoded extended BOS = %#v", seq)
+		}
+	})
+
+	t.Run("array-reference-into-string-area", func(t *testing.T) {
+		array := bosObject(9, 1, 16, false)
+		stringObject := bosObject(5, 1, 16, false)
+		payload := append(array, stringObject...)
+		payload = append(payload, 'x', 0, 0, 0, 0, 0, 0, 0)
+		_, err := New(bosNormal(128, 1, payload, false)).All()
+		if err == nil || !strings.Contains(err.Error(), "array reference 0 extends beyond the object-record region") {
+			t.Fatalf("error = %v, want array reference beyond record region", err)
+		}
+	})
+}
+
+func TestLexBinaryObjectSequenceEmptyStringAndArrayIgnoreValueField(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		code byte
+		want any
+	}{
+		{name: "empty-string", code: 5, want: ""},
+		{name: "empty-array", code: 9, want: BinaryArrayReference{}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			record := bosObject(tt.code, 0, 0xffffffff, false)
+			tokens, err := New(bosNormal(128, 1, record, false)).All()
+			if err != nil {
+				t.Fatalf("decode empty object: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if len(seq.Objects) != 1 || !reflect.DeepEqual(seq.Objects[0].Value, tt.want) {
+				t.Fatalf("decoded value = %#v, want %#v", seq.Objects, tt.want)
+			}
+		})
+	}
+}
