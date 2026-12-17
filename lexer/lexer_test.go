@@ -792,6 +792,7 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		{"string-overlaps-records", bosNormal(128, 1, bosObject(5, 1, 0, false), false)},
 		{"string-out-of-bounds", bosNormal(128, 1, bosObject(5, 2, 8, false), false)},
 		{"negative-name-length", bosNormal(128, 1, bosObject(3, 0x8000, 0, false), false)},
+		{"zero-name-length-reserved", bosNormal(128, 1, bosObject(3, 0, 0, false), false)},
 		{"nonzero-null-unused", bosNormal(128, 1, bosObject(0, 0, 1, false), false)},
 		{"nonzero-mark-unused", bosNormal(128, 1, bosObject(10, 0, 1, false), false)},
 	}
