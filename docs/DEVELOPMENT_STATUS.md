@@ -780,3 +780,11 @@ go vet ./...
 - 新回归测试追加在 parser/parser_test.go，继续保持 Parser 单一主测试文件组织。
 - 最新代码提交：afffe18fedf22e3bfd242e77ee05d3b3fa5333bd。
 - 验证状态：CI job 在 Runner 分配前失败，runner_id=0 且 steps=[]；没有实际 Go 测试或覆盖率报告。100% 解析覆盖率仍是目标，当前不能确认达成。
+
+
+## 2026-12-17 — Parser Atom Token 覆盖补充
+
+- parser/parser_test.go 新增 atom token 矩阵测试，覆盖 parseObject 全部合法原子 token 分类及执行属性，并增加未知 token kind 错误位置测试。
+- 最新测试提交：422d05cd1c7a84d6076a6ac1e9917834d612612a。
+- 测试文件仍按模块集中，不拆分文件。
+- CI 当前受 GitHub Actions Runner 启动/日志不可用影响，未取得本轮 Go 测试和覆盖率结果；100% 解析语句覆盖率尚未验证。
