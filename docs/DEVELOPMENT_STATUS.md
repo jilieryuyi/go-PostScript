@@ -1326,3 +1326,11 @@ go vet ./...
 - 已对 Go CI Run `50027369494` 和 Runner Diagnostic Run `50027369487` 执行 failed-job retry。
 - Go CI attempt 2 的 Job `154217500930` 仍以 failure 结束，且 `steps=null`、`logs_url=null`；Runner Diagnostic attempt 2 也未进入可观察的执行步骤。
 - 当前仍没有全量 Go 测试、race、fuzz、vet 或覆盖率报告。Lexer / Parser 100% 语句覆盖率目标未验收；下一步必须先解决 Actions runner provisioning。
+
+
+## 2026-12-17 — Runner retry audit and parser coverage gate
+
+- Main remains the only development branch. The existing module test files remain `lexer/lexer_test.go` (149 test/fuzz functions) and `parser/parser_test.go` (100 test/fuzz functions); same-module cases stay grouped.
+- Latest Go CI retry: Run `50027894353`, attempt 2, Job `154218818870`, commit `71817a018da531fd978918308834bf81d18d5d29`. GitHub reports failure, `runner_id=0`, and `steps=[]`; no Go command was executed visibly and no coverage artifact is available.
+- The CI workflow is enabled, but the runner provisioning failure remains external to source-level test evidence. Do not describe this as either a Go test failure or a successful test run.
+- 100% Lexer/Parser statement coverage is still a target, not an achieved result. Resume source changes from the first valid independent lexer/parser coverage profiles; preserve the one-main-test-file-per-module organization.
