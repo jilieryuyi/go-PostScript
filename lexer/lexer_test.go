@@ -764,6 +764,22 @@ func TestLexBinaryObjectSequenceExtendedHeader(t *testing.T) {
 	}
 }
 
+// Name and String objects both address the BOS character-data area. An
+// identical byte range may be referenced by either object kind.
+func TestLexBinaryObjectSequenceSharedNameAndStringStorage(t *testing.T) {
+	payload := bosObject(3, 3, 16, false)
+	payload = append(payload, bosObject(5, 3, 16, false)...)
+	payload = append(payload, 'f', 'o', 'o')
+	tokens, err := New(bosNormal(128, 2, payload, false)).All()
+	if err != nil {
+		t.Fatalf("shared name/string storage rejected: %v", err)
+	}
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if len(seq.Objects) != 2 || seq.Objects[0].Value != "foo" || seq.Objects[1].Value != "foo" {
+		t.Fatalf("shared name/string values = %#v", seq.Objects)
+	}
+}
+
 // Multiple name objects may intentionally share the same character storage.
 // This is explicitly encouraged by PLRM because names are unique by definition.
 func TestLexBinaryObjectSequenceSharedNameStorage(t *testing.T) {
