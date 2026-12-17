@@ -1185,3 +1185,14 @@ go vet ./...
 - 再次静态审查 `lexer/lexer.go` 与 `lexer/binary.go`：核对源 token 分派、数字语法校验、字符串/十六进制/ASCII85、二进制数值、定长数组及 Binary Object Sequence 入口。未在无运行验证条件下发现可安全确认的新生产代码缺陷；不以猜测方式改写解析逻辑。
 - CI 已有 gofmt、全量测试、独立 lexer/parser coverprofile、race、三组 fuzz 和 vet 步骤，但 runner 没有启动，所有这些步骤均未执行。覆盖率仍无可用数据，100% 目标未验收。
 - 下一步应优先在 GitHub Actions 页面检查 runner 可用性/服务状态，或在可访问私有仓库的机器运行 `go test ./...` 与两个包的独立 coverage 命令。恢复执行后依据 `go tool cover -func` 的逐函数结果补齐遗漏，不按猜测增加测试。
+
+
+## 2026-12-17 — Parser 覆盖率攻坚续审（main HEAD 1440f1d）
+
+- 本轮以 `main` HEAD `1440f1d0c763a30a33136c5de82cfb6bc4888c9e` 为基线，重新读取 Parser/Lexer 生产文件、集中测试文件和 CI 配置。
+- 测试组织符合当前约定：Parser 测试集中于 `parser/parser_test.go`，Lexer 测试集中于 `lexer/lexer_test.go`；本轮没有创建拆散模块测试的新文件。
+- Parser 静态审查重点包括 token kind 分派、atom executable 属性、复合结构和字典闭合、EOF/缺失 EOF、深度预算、BOS 对象 payload 类型、数组引用范围/循环/共享引用、homogeneous number array 类型验证及 Parser 缓存并发入口。现有测试已包含对应的大量针对性用例；没有覆盖率报告时，不把静态用例盘点等同于语句覆盖率。
+- CI 配置已具备 gofmt、`go test ./...`、Lexer/Parser 独立 coverprofile、race、三组 fuzz 和 vet。最新 Go CI Run `50015091868` 与 Runner Diagnostic Run `50015091945` 均 failure；Go CI Job `154175930411` 的 Jobs API 返回空 steps，未进入 checkout 或任何 Go 命令。
+- 本轮没有有效 `lexer.cover` / `parser.cover`，也没有本地可执行的仓库工作副本。因此没有运行 gofmt、go test、race、fuzz、vet；不报告测试通过，不虚构覆盖率百分比，不宣称 100% 已达成。
+- 本轮未修改生产解析逻辑，也未盲目增加重复测试。当前明确阻塞仍是 GitHub-hosted Runner 未分配/启动；现有证据不能进一步断言具体账户额度或策略根因。
+- 执行通道恢复后的第一优先级：运行 `go test ./...`，分别生成 Lexer 与 Parser coverprofile，依据 `go tool cover -func` 的真实未覆盖语句定点补测；所有新增用例继续放在各自模块现有测试文件中，直至 Lexer 与 Parser 分别达到 100% 语句覆盖并通过完整测试。
