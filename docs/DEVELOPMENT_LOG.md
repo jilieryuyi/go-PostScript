@@ -294,3 +294,7 @@
 - 失败发生在工作流命令执行前，不能声称 Go 编译、测试、race、fuzz、vet 或覆盖率采集已执行。未生成有效 coverprofile。
 - 本轮继续遵守“测试按模块集中”的约束，不新增测试文件。由于缺少真实覆盖率报告，不做猜测性测试扩充或生产代码变更；下一步必须先恢复可执行 Runner，再按 Lexer/Parser 逐函数覆盖报告定向补齐。
 - Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
+
+## 2026-12-17 — Rechecked GitHub Actions runner startup
+
+Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (`50075072969`, attempt 2). Both completed as failures. The Go CI job (`154381297062`) and the four diagnostic jobs (`154381320513`, `154381321011`, `154381321032`, `154381321386`) returned empty step lists. No Go command was executed according to the available job metadata. Local clone/testing was also unavailable in this environment because DNS resolution for `github.com` failed. No test or coverage claims are made; no speculative source/test changes were committed. The next valid coverage step still requires a runner or local checkout capable of producing real `go test -coverprofile` output.
