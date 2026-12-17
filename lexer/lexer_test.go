@@ -2044,3 +2044,160 @@ func TestLexErrorFormatting(t *testing.T) {
 		t.Fatalf("LexError.Error() = %q", err)
 	}
 }
+
+
+// TestLexerGrammarHelperBoundaries keeps the lexical grammar's small
+// predicates and decoders covered in one module-level test file. These helpers
+// define the exact boundary between PostScript tokens and malformed input.
+func TestLexerGrammarHelperBoundaries(t *testing.T) {
+	t.Run("name-decoding", func(t *testing.T) {
+		for _, tt := range []struct {
+			source string
+			want   string
+			ok     bool
+		}{
+			{"", "", true},
+			{"plain-name", "plain-name", true},
+			{"a#20b", "a b", true},
+			{"##", "", false},
+			{"name#", "", false},
+			{"name#0", "", false},
+			{"name#GG", "", false},
+		} {
+			got, err := decodeName([]byte(tt.source))
+			if (err == nil) != tt.ok || (err == nil && got != tt.want) {
+				t.Errorf("decodeName(%q) = (%q, %v), want (%q, ok=%v)", tt.source, got, err, tt.want, tt.ok)
+			}
+		}
+	})
+
+	t.Run("number-syntax", func(t *testing.T) {
+		for _, tt := range []struct {
+			source string
+			want   any
+			ok     bool
+		}{
+			{"0", int64(0), true},
+			{"+17", int64(17), true},
+			{"-17", int64(-17), true},
+			{"16#ff", int64(255), true},
+			{"2#111", int64(7), true},
+			{"36#z", int64(35), true},
+			{"0.5", float64(0.5), true},
+			{".5", float64(0.5), true},
+			{"1.", float64(1), true},
+			{"1e+2", float64(100), true},
+			{"NaN", nil, false},
+			{"1e", nil, false},
+			{"1#2", nil, false},
+			{"37#z", nil, false},
+			{"2#2", nil, false},
+			{"--1", nil, false},
+		} {
+			got, ok := parseNumber(tt.source)
+			if ok != tt.ok || (ok && got != tt.want) {
+				t.Errorf("parseNumber(%q) = (%#v, %v), want (%#v, %v)", tt.source, got, ok, tt.want, tt.ok)
+			}
+		}
+		for _, tt := range []struct {
+			source string
+			want   bool
+		}{
+			{"1", true}, {"-1", true}, {"16#ff", true}, {"1.0", true},
+			{".5", true}, {"1e-2", true}, {"NaN", false}, {"1e", false},
+			{"1#x", false}, {"37#z", false}, {"", false},
+		} {
+			if got := numericSyntax(tt.source); got != tt.want {
+				t.Errorf("numericSyntax(%q) = %v, want %v", tt.source, got, tt.want)
+			}
+		}
+	})
+
+	t.Run("numeric-predicates", func(t *testing.T) {
+		for _, tt := range []struct {
+			source string
+			base   int
+			want   bool
+		}{
+			{"0", 2, true}, {"101", 2, true}, {"102", 2, false},
+			{"z", 36, true}, {"Z", 36, true}, {"g", 16, false},
+			{"", 10, false}, {"-", 10, false}, {"12", 1, false},
+		} {
+			if got := radixDigits(tt.source, tt.base); got != tt.want {
+				t.Errorf("radixDigits(%q, %d) = %v, want %v", tt.source, tt.base, got, tt.want)
+			}
+		}
+		for _, tt := range []struct {
+			source string
+			want   bool
+		}{
+			{"0", true}, {"123", true}, {"", false}, {"12a", false},
+		} {
+			if got := decimalDigits(tt.source); got != tt.want {
+				t.Errorf("decimalDigits(%q) = %v, want %v", tt.source, got, tt.want)
+			}
+		}
+		for _, tt := range []struct {
+			source string
+			want   bool
+		}{
+			{"1", true}, {"+1", true}, {"-1", true}, {"+", false},
+			{"-", false}, {"", false}, {"1.0", false},
+		} {
+			if got := signedDecimalDigits(tt.source); got != tt.want {
+				t.Errorf("signedDecimalDigits(%q) = %v, want %v", tt.source, got, tt.want)
+			}
+		}
+		for _, tt := range []struct {
+			source string
+			want   bool
+		}{
+			{"0", true}, {".5", true}, {"1.", true}, {"1e2", true},
+			{"-1.2E-3", true}, {"+.5", true}, {".", false}, {"e2", false},
+			{"1e", false}, {"1e+", false}, {"1.2.3", false}, {"NaN", false},
+		} {
+			if got := realSyntax(tt.source); got != tt.want {
+				t.Errorf("realSyntax(%q) = %v, want %v", tt.source, got, tt.want)
+			}
+		}
+	})
+
+	t.Run("byte-predicates-and-hex-decoder", func(t *testing.T) {
+		for _, b := range []byte{0, 9, 10, 12, 13, 32} {
+			if !isWhite(b) {
+				t.Errorf("isWhite(0x%02x) = false", b)
+			}
+		}
+		for _, b := range []byte{'(', ')', '<', '>', '[', ']', '{', '}', '/', '%', 128, 159} {
+			if !isDelimiterOrSpace(b) {
+				t.Errorf("isDelimiterOrSpace(0x%02x) = false", b)
+			}
+		}
+		for _, b := range []byte{'a', 'f', 'A', 'F', '0', '9'} {
+			if !isHex(b) {
+				t.Errorf("isHex(%q) = false", b)
+			}
+		}
+		for _, b := range []byte{'g', 'G', '/', 0xff} {
+			if isHex(b) {
+				t.Errorf("isHex(0x%02x) = true", b)
+			}
+		}
+		if got := lower('Z'); got != 'z' {
+			t.Errorf("lower('Z') = %q, want z", got)
+		}
+		if got := lower('z'); got != 'z' {
+			t.Errorf("lower('z') = %q, want z", got)
+		}
+		dst := make([]byte, 2)
+		if n, err := hexDecode(dst, []byte("41ff")); err != nil || n != 2 || !bytes.Equal(dst, []byte{0x41, 0xff}) {
+			t.Errorf("hexDecode valid input = (%d, %v, %x)", n, err, dst)
+		}
+		if _, err := hexDecode(make([]byte, 1), []byte("0")); err == nil {
+			t.Error("hexDecode accepted mismatched input length")
+		}
+		if _, err := hexDecode(make([]byte, 1), []byte("0g")); err == nil {
+			t.Error("hexDecode accepted non-hex input")
+		}
+	})
+}
