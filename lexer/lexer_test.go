@@ -1470,3 +1470,58 @@ func TestLexBinaryObjectSequenceRejectsEveryUndefinedObjectTypeCode(t *testing.T
 		})
 	}
 }
+
+
+func TestLexMixedASCIIAndBinaryEncodingContexts(t *testing.T) {
+	binarySeven := []byte{132, 0, 0, 0, 7}
+	tests := []struct {
+		name string
+		source []byte
+		wantKinds []Kind
+		wantValues []any
+	}{
+		{
+			name: "ascii-number-boundary",
+			source: append(append([]byte("123"), binarySeven...), []byte("456")...),
+			wantKinds: []Kind{Integer, Integer, Integer, EOF},
+			wantValues: []any{int64(123), int64(7), int64(456), nil},
+		},
+		{
+			name: "ascii-name-boundary",
+			source: append(append([]byte("add"), binarySeven...), []byte("sub")...),
+			wantKinds: []Kind{Name, Integer, Name, EOF},
+			wantValues: []any{"add", int64(7), "sub", nil},
+		},
+		{
+			name: "binary-bytes-inside-comment-are-ignored",
+			source: append(append([]byte("% ignored "), binarySeven...), append([]byte("\r\n"), binarySeven...)...),
+			wantKinds: []Kind{Integer, EOF},
+			wantValues: []any{int64(7), nil},
+		},
+		{
+			name: "high-byte-inside-parenthesized-string-is-data",
+			source: append([]byte{'(', 132, ')'}, binarySeven...),
+			wantKinds: []Kind{String, Integer, EOF},
+			wantValues: []any{string([]byte{132}), int64(7), nil},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New(tt.source).All()
+			if err != nil {
+				t.Fatalf("mixed-encoding scan failed: %v", err)
+			}
+			if len(tokens) != len(tt.wantKinds) {
+				t.Fatalf("token count = %d, want %d: %#v", len(tokens), len(tt.wantKinds), tokens)
+			}
+			for i, token := range tokens {
+				if token.Kind != tt.wantKinds[i] {
+					t.Errorf("token %d kind = %s, want %s", i, token.Kind, tt.wantKinds[i])
+				}
+				if !reflect.DeepEqual(token.Value, tt.wantValues[i]) {
+					t.Errorf("token %d value = %#v, want %#v", i, token.Value, tt.wantValues[i])
+				}
+			}
+		})
+	}
+}
