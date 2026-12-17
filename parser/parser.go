@@ -21,13 +21,13 @@ const (
 // Node represents one PostScript object or composite source construct.
 // Atom stores the original lexer token; composite nodes store their children.
 type Node struct {
-	Kind NodeKind
-	Token lexer.Token
+	Kind       NodeKind
+	Token      lexer.Token
 	// Executable preserves the PostScript executable/literal attribute for
 	// objects whose representation carries it (notably binary arrays/strings).
 	// Procedure syntax is executable; ordinary bracket arrays are literal.
 	Executable bool
-	Children []Node
+	Children   []Node
 }
 
 // Program is the ordered sequence of top-level PostScript objects.
