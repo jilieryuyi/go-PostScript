@@ -1189,3 +1189,11 @@
 - 读取 Run 758 的原始 Job API：`runner_id=0`、`runner_name` 为空、`steps=[]`，Job 仅持续约 2 秒即结束；Runner Diagnostic Run 46 也没有任何执行步骤。
 - Run 758 没有生成 Artifact，Lexer/Parser 覆盖率文件未产生。可用读取接口未能获取 Check Run 的 annotation 内容。
 - 当前阻塞可明确定位为 GitHub Actions Job 在 Runner 分配/启动前失败，而非 Go 源码测试断言失败。没有据此修改生产代码。
+
+
+## 2026-12-17 — Runner 标签隔离实验（Run 761 / Diagnostic Run 49）
+
+- 为排除 `ubuntu-24.04` 标签特异性问题，仅将独立 Runner Diagnostic 工作流的 `runs-on` 改为 `ubuntu-latest`；正式 Go CI 仍保持 `ubuntu-24.04`，未改变项目测试环境。实验提交：`ab05ab59d342f8684f82c35d5af9bd2c4433c8d8`。
+- Diagnostic Run 49（`50007145477`）最终 failure；原始 Job API 显示 `runner_id=0`、`runner_name` 为空、`steps=[]`，约 19 秒后结束。Go CI Run 761（`50007145633`）同样 failure，Job `runner_id=0`、`steps=[]`，约 2 秒结束。
+- 两种 Runner 标签下的独立 smoke test 与 Go CI 均未分配 Runner，标签差异未能解决故障；失败仍发生在 Runner 分配/启动步骤之前。Job 日志下载接口返回 BlobNotFound，未产生可用执行日志或覆盖率 Artifact。
+- 本轮未执行 Go 测试、race、fuzz、vet 或覆盖率采集；Lexer / Parser 100% 语句覆盖率仍未验证。下一步检查仓库/账户 Actions Hosted Runner 可用性、额度与策略设置，或恢复可联网的本地 Go 执行环境，再继续覆盖率攻坚。
