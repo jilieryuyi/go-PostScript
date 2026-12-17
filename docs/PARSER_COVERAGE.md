@@ -257,3 +257,12 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 
 - Go CI #1078 attempt 2 的 job 在 runner steps 产生前失败；Runner Diagnostic #366 attempt 2 的 Ubuntu 22.04、Ubuntu 24.04、Windows、macOS jobs 也均无 steps。
 - 本次重试未产生可用的 Lexer/Parser coverage profile；未获得真实 Go 测试执行结果。100% 解析覆盖率仍未验收。
+
+
+## 2026-12-17 — Go CI #1082 / Runner Diagnostic #370 第三次重试
+
+- 在当前 main HEAD `3a3ea31802cc690b35fd37270a2b0ce6b7b541dd` 上再次重跑 Go CI Run `50056357764`（#1082）与 Runner Diagnostic Run `50056357734`（#370）。GitHub 接受了重跑请求，但 Go CI Job `154318925845` 在约数秒内以 failure 结束，`runner_id=0`、`steps=null`、`logs_url=null`。
+- Runner Diagnostic 第三次 attempt 的四个平台 jobs（Windows `154318942631`、Ubuntu 22.04 `154318942643`、Ubuntu 24.04 `154318943152`、macOS `154318944055`）全部 failure；每个 job 均为 `runner_id=0` 且 `steps=[]`。最小 smoke-test 也没有进入第一条 shell 命令。
+- 本轮再次尝试通过本地容器克隆仓库时，DNS 无法解析 `github.com`；本地环境虽有 Go 1.23.2，但没有取得仓库源码副本，不能据此声称执行过本项目测试。
+- 因此本轮没有实际执行 `gofmt`、`go test ./...`、race、fuzz、vet，也没有生成 `lexer.cover` / `parser.cover`。覆盖率继续标记为**未测量**；Actions job failure 不能解释为测试断言失败或通过。
+- 继续保持测试集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`。在 runner 启动问题解决前，不为制造提交而盲目增加重复用例；下一有效验收动作仍是取得可执行环境，运行全量测试和两个包的独立 coverprofile，再依据实际未覆盖语句补测。
