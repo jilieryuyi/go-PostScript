@@ -456,3 +456,9 @@ go vet ./...
 - 覆盖 nil interface、typed-nil 指针、错误载荷类型、负 TopLevelCount，以及 TopLevelCount 超过对象记录数；同时验证错误类型、错误消息和原始 Token 起始位置。
 - 测试仍集中在 `parser/parser_test.go`。代码提交：`77cfc63c9d7a9d935705c8e402c6d3f7de870965`。
 - 当前 CI Job 仍缺失 steps/logs，无法据此确认自动化测试或覆盖率结果。
+
+## 2026-12-17 — BOS 对象载荷错误诊断断言
+
+- 加强 `TestParseBinaryObjectSequenceRejectsMismatchedObjectPayloadTypes`：针对 null、integer、real、name、boolean、string、immediately evaluated name、array 和 mark 九类对象，分别断言具体错误消息及 BOS Token 源位置。
+- 这让测试不仅确认失败，还能防止对象类型分派错误被统一错误或错误位置掩盖。仍集中在 `parser/parser_test.go`。
+- 测试提交：`8b7f96bf71bbdbafc31bd27b2461d8f7baf144a9`。CI 尚未提供可核验的步骤和日志，测试执行状态未确认。
