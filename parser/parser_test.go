@@ -4304,3 +4304,64 @@ func TestNewPreservesOverlappingViewsAcrossTokenPayloads(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCompositeParserDepthGuardsDoNotAdvanceCursor(t *testing.T) {
+	tests := []struct {
+		name  string
+		p     *Parser
+		parse func(*Parser) (Node, error)
+	}{
+		{
+			name: "array",
+			p: func() *Parser {
+				p := New([]lexer.Token{{Kind: lexer.ArrayStart}})
+				p.depth, p.maxDepth = 3, 3
+				return p
+			}(),
+			parse: func(p *Parser) (Node, error) {
+				return p.parseComposite(ArrayNode, lexer.ArrayEnd)
+			},
+		},
+		{
+			name: "procedure",
+			p: func() *Parser {
+				p := New([]lexer.Token{{Kind: lexer.ProcedureStart}})
+				p.depth, p.maxDepth = 3, 3
+				return p
+			}(),
+			parse: func(p *Parser) (Node, error) {
+				return p.parseComposite(ProcedureNode, lexer.ProcedureEnd)
+			},
+		},
+		{
+			name: "dictionary",
+			p: func() *Parser {
+				p := New([]lexer.Token{{Kind: lexer.DictionaryStart}})
+				p.depth, p.maxDepth = 3, 3
+				return p
+			}(),
+			parse: func(p *Parser) (Node, error) {
+				return p.parseDictionary()
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := tt.parse(tt.p)
+			if err == nil {
+				t.Fatal("depth-limited composite unexpectedly parsed")
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || !strings.Contains(syntaxErr.Message, "maximum composite nesting depth exceeded") {
+				t.Fatalf("error = %T %v, want composite depth SyntaxError", err, err)
+			}
+			if tt.p.pos != 0 {
+				t.Errorf("cursor = %d, want unchanged opening-token position 0", tt.p.pos)
+			}
+			if tt.p.depth != 3 {
+				t.Errorf("depth = %d, want unchanged caller depth 3", tt.p.depth)
+			}
+		})
+	}
+}
