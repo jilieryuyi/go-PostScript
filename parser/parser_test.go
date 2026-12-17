@@ -341,6 +341,12 @@ func FuzzParserNeverPanics(f *testing.F) {
 		"<< /outer << /inner [ { 1 } ] >> >>",
 		"[ << /a { [ << /b 2 >> ] } >> ]",
 		"[[[[[[[[1]]]]]]]]",
+		"/ // /name //name",
+		"-2147483649 16#ff .5 1. 1e-3",
+		"(nested (string)\\(escaped\\)) <4142> <~z~>",
+		"/a#20b //systemName",
+		"[true false null] { dup } << /key 7 >>",
+		"% comments terminate on form feed\f1 2",
 		"[1 }",
 		"<< /key >>",
 	} {
