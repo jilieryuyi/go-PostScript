@@ -514,3 +514,18 @@ func TestLexCRLFPositionAndOffsets(t *testing.T) {
 		t.Fatalf("second token position = %+v, want offset 5 line 2 column 1", tokens[1].Start)
 	}
 }
+
+
+func TestLexHexErrorPointsAtInvalidByte(t *testing.T) {
+	_, err := New([]byte("<4G>")).All()
+	if err == nil {
+		t.Fatal("expected invalid hexadecimal byte error")
+	}
+	lexErr, ok := err.(*LexError)
+	if !ok {
+		t.Fatalf("error type = %T, want *LexError", err)
+	}
+	if lexErr.Position.Offset != 2 || lexErr.Position.Line != 1 || lexErr.Position.Column != 3 {
+		t.Fatalf("error position = %+v, want offset 2 line 1 column 3", lexErr.Position)
+	}
+}
