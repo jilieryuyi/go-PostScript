@@ -23,3 +23,11 @@
 - 当前容器安装 Go 1.23.2，但尝试克隆 GitHub 仓库时因无法解析 `github.com` 而失败，未能建立本地源码副本，未运行 `go test`。
 - Lexer/Parser 覆盖率仍**未测量**，没有 `lexer.cover` / `parser.cover`。100% 目标未验收；不得把 runner 分配失败或网络失败描述成代码通过/失败。
 - 测试文件组织要求不变：Lexer 与 Parser 测试继续分别集中于各自模块的测试文件；恢复执行后按实际 coverprofile 补测，不为增加文件数量而拆分。
+
+
+## 2026-12-17 — Runner 兼容性探测
+
+- 诊断工作流新增 `ubuntu-22.04` smoke-test，原有 `ubuntu-24.04`、`windows-latest` 保留。
+- Run `50046142410`（#295）：Ubuntu 22.04 Job `154280564579`、Ubuntu 24.04 Job `154280564434`、Windows Job `154280564064` 均无 steps/日志并失败。
+- 同一提交的 Go CI Run `50046142848`（#1007）Job `154280566865` 也无 steps/日志并失败。
+- Ubuntu 22.04 与 24.04 结果一致，不能通过更换镜像规避当前 Runner 故障。项目测试仍未执行；Lexer/Parser 覆盖率仍未测量。
