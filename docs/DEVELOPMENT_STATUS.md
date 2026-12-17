@@ -291,3 +291,11 @@
 - Runner Diagnostic 四个平台 Job：`154371661182`（Ubuntu 24.04）、`154371661542`（macOS）、`154371661607`（Ubuntu 22.04）、`154371661618`（Windows），均 completed/failure，且 `logs_url=null`、`steps=null`。Go CI Job `154371661065` 同样 completed/failure、无日志和步骤。
 - 因此最新 main 提交再次复现“Job 未进入步骤执行”的故障。没有任何证据显示 Go 编译、单元测试、覆盖率、race、fuzz 或 vet 已启动；不能将这些 Run 标记为代码测试失败或通过。
 - 当前不再通过无意义的重复 rerun 消耗诊断次数。需先由仓库/账户所有者检查 Actions 策略、额度与 GitHub Actions 服务状态。Lexer/Parser 语句覆盖率继续为**未测量**，100% 目标未验收；测试文件仍按模块分别集中。
+
+
+## 2026-12-17 — Actions allocation blocker confirmed across all hosted runner families
+
+- 本轮核验 main 最新 Go CI Run `50073622176`（#1210）：Job `154375354936` completed/failure，`runner_id=0`、`steps=null`、`logs_url=null`。同提交 Runner Diagnostic Run `50073622566` 的 Ubuntu 24.04、Ubuntu 22.04、Windows、macOS 四个 jobs（`154375356996`、`154375356918`、`154375356952`、`154375356232`）全部 completed/failure，均无 runner、steps 或日志 URL。
+- 通过 Workflow API 确认 Go CI（ID `457398910`）、Runner Diagnostic（ID `457456224`）和 Parser and Lexer Coverage（ID `458007252`）均为 `active`。因此不是这些 workflow 被禁用；但现有 GitHub 连接不开放 Actions 账户计费/额度与仓库策略管理端点，不能据此判断 runner 分配失败的具体账户或平台原因。
+- 不再重复重跑同类无 runner jobs。仓库所有者需检查 Settings → Actions → General、账户 Billing / Actions usage，并核对 GitHub Status 的 Actions 服务状态。确认 runner 能启动后，先跑全量测试与专用覆盖率 workflow。
+- 本轮仅做仓库与 CI 状态审计，未改 Parser/Lexer 生产代码和测试。未执行 `go test ./...`、race、fuzz、vet，未生成 coverprofile；Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。测试仍集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
