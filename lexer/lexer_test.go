@@ -1181,3 +1181,34 @@ func TestLexHomogeneousNumberArrayZeroLengthAndTrailingToken(t *testing.T) {
 		t.Fatalf("trailing token = %#v, want integer 7", tokens[1])
 	}
 }
+
+
+func TestLexBinaryFixedPointRejectsReservedRepresentations(t *testing.T) {
+	for _, rep := range []byte{48, 127, 176, 177, 255} {
+		source := []byte{137, rep, 0, 0, 0, 0}
+		if _, err := New(source).All(); err == nil {
+			t.Errorf("representation %d: expected syntax error", rep)
+		}
+	}
+}
+
+func TestLexHomogeneousNumberArrayRejectsTruncatedPayloads(t *testing.T) {
+	for _, rep := range []byte{0, 32, 48, 49, 128, 160, 176, 177} {
+		count := []byte{0, 1}
+		if rep >= 128 { count = []byte{1, 0} }
+		source := []byte{149, rep}
+		source = append(source, count...)
+		if _, err := New(source).All(); err == nil {
+			t.Errorf("representation %d: expected truncated payload error", rep)
+		}
+	}
+	for _, rep := range []byte{0, 32, 48, 49, 128, 160, 176, 177} {
+		count := []byte{0xff, 0xff}
+		if rep >= 128 { count = []byte{0xff, 0xff} }
+		source := []byte{149, rep}
+		source = append(source, count...)
+		if _, err := New(source).All(); err == nil {
+			t.Errorf("representation %d with maximum count: expected truncated payload error", rep)
+		}
+	}
+}
