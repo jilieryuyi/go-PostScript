@@ -648,8 +648,8 @@ go vet ./...
 - 尚未获得有效 Runner 测试结果及覆盖率报告。
 
 
-## 2026-12-17 — Parser 公共 API 边界覆盖
+## 2026-12-17 — Parser 测试去重审计
 
-- 在现有 parser/parser_test.go 中集中增加 nil receiver、构造时 Token 快照隔离、成功结果缓存及未知 Token Kind 防御分支测试；未新增测试文件。
-- 测试覆盖 Parse 的 nil 接收者保护、New 的输入切片复制语义，以及 sync.Once 成功结果复用。
-- 等待具备实际 Runner 的 CI 执行；最近 Job 曾以 runner_id=0 且无执行步骤结束，不能视为测试通过或代码失败。
+- 对照现有 parser/parser_test.go 的测试清单，确认 nil receiver、Token 切片快照、Parse 成功缓存和未知 Token Kind 均已有同等测试覆盖；本轮撤销重复用例，避免无效膨胀测试文件。
+- Parser 测试仍集中在单一模块文件。下一步应以实际覆盖率报告定位未命中分支，而不是继续堆叠重复用例。
+- 最新 CI Job 未分配 Runner（runner_id=0，steps 为空），当前无法据此获得可信覆盖率。
