@@ -2,6 +2,7 @@ package lexer
 
 import (
 	"math"
+	"reflect"
 	"strings"
 	"testing"
 )
