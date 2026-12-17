@@ -2465,8 +2465,7 @@ func TestParseAtomKindsAndExecutionAttributes(t *testing.T) {
 		{name: "boolean", kind: lexer.Boolean, value: true},
 		{name: "encoded executable name", kind: lexer.EncodedName, value: lexer.EncodedSystemName{Index: 1, Literal: false}, wantExec: true},
 		{name: "encoded literal name", kind: lexer.EncodedName, value: lexer.EncodedSystemName{Index: 2, Literal: true}},
-		{name: "encoded name with unresolved opaque value", kind: lexer.EncodedName, value: uint32(3)},
-		{name: "null", kind: lexer.Null},
+				{name: "null", kind: lexer.Null},
 		{name: "mark", kind: lexer.Mark},
 	}
 	tokens := make([]lexer.Token, 0, len(tests)+1)
@@ -3089,6 +3088,7 @@ func TestParseRejectsMalformedEncodedNamePayload(t *testing.T) {
 		{name: "string", value: "name"},
 		{name: "integer", value: int64(12)},
 		{name: "wrong pointer", value: &lexer.EncodedSystemName{Index: 12}},
+		{name: "uint32 index is not a typed encoded name", value: uint32(12)},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
