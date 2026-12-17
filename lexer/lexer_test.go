@@ -44,6 +44,14 @@ func TestLexNestedStringAndLineContinuation(t *testing.T) {
 	if got[0].Value != "outer(inner)continued" { t.Fatalf("got %q",got[0].Value) }
 }
 
+func TestStringLineEndingNormalization(t *testing.T) {
+	for _, source := range []string{"(a\\nb)", "(a\\rb)", "(a\\r\\nb)"} {
+		got, err := New([]byte(source)).All()
+		if err != nil { t.Fatalf("%q: %v", source, err) }
+		if got[0].Value != "a\\nb" { t.Errorf("%q decoded as %q", source, got[0].Value) }
+	}
+}
+
 func TestSourcePosition(t *testing.T) {
 	got,err := New([]byte("a\nb")).All()
 	if err != nil { t.Fatal(err) }
