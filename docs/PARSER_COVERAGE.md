@@ -177,3 +177,10 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - The test directly exercises the defensive nil-receiver branches in `(*Lexer).scanBinary` and `(*Lexer).scanBinaryObjectSequence`, asserting both the `*LexError` type and exact message/source position.
 - Commit: `7dd716d3ede47201c2de0e8bad548bae8244447c`. The consolidated Lexer test inventory is now 150 Test/Fuzz functions; this count is not a coverage percentage.
 - The commit's Go CI Run `50029491677` and both independent Runner Diagnostic jobs in Run `50029491586` failed before runner allocation (`runner_id=0`, `steps=[]`). The new regression test has not been executed by CI. Lexer/Parser statement coverage remains unmeasured.
+
+## 2026-12-17 — Latest main audit (commit a152b61)
+
+- Re-read the current `main` source and package tests after the latest parser token-kind regression commit. The consolidated test inventory is Lexer 152 Test/Fuzz functions in `lexer/lexer_test.go` and Parser 101 in `parser/parser_test.go`; tests remain grouped by module and no test files were added.
+- The latest Go CI run is `50030550806` (attempt 2), job `154228217750`. It concluded with failure before runner allocation: `runner_id=0`, `steps=[]`. This provides no evidence that checkout, Go tests, race, fuzz, vet, or coverage collection executed.
+- A local shallow clone was also attempted, but this environment could not resolve `github.com`; no local Go command could run. Therefore lexer/parser statement coverage remains **unmeasured** and no pass/fail claim is made about the current source.
+- Static review confirms the recent parser tests now cover unknown token kinds and retain the existing malformed-payload, binary-reference, recursion-path, and depth-boundary suites. Without an executable coverage profile, adding speculative tests would not identify the remaining uncovered statements. Next action is to restore an executing runner or Go workspace, collect independent package coverage profiles, and target only measured gaps.
