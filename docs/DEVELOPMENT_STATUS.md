@@ -342,3 +342,10 @@ go vet ./...
 - 对 nil recursion-path map 进行惰性初始化，使独立调用与递归入口都保持安全。
 - 在 `parser/parser_test.go` 增加 nil sequence 拒绝和 nil path 正常物化测试；仍集中在 Parser 单一测试文件。
 - GitHub Actions 当前在 runner 初始化前失败，测试执行状态未知，不能宣称通过或覆盖率达标。
+
+## 2026-12-17 — Parser nil receiver 防护
+
+- `(*Parser)(nil).Parse()` 现在返回 `SyntaxError{Message: "nil parser"}`，避免公共解析入口因 nil receiver panic。
+- 在现有 `parser/parser_test.go` 增加 nil receiver 回归测试，不新增测试文件。
+- 该项是 API 防御性行为，不计作 PostScript 语法产生式覆盖。
+- Actions Job 仍未进入执行步骤，尚无实际测试和覆盖率证据。
