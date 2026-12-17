@@ -1661,6 +1661,28 @@ func TestLexBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 	}
 }
 
+func TestLexCommentTerminatesAtFormFeed(t *testing.T) {
+	tokens, err := New([]byte("before% comment\fafter")).All()
+	if err != nil {
+		t.Fatalf("scan comment terminated by form feed: %v", err)
+	}
+	if len(tokens) != 3 {
+		t.Fatalf("token count = %d, want 3: %#v", len(tokens), tokens)
+	}
+	if tokens[0].Kind != Name || tokens[0].Value != "before" {
+		t.Fatalf("token before comment = %#v", tokens[0])
+	}
+	if tokens[1].Kind != Name || tokens[1].Value != "after" {
+		t.Fatalf("token after form-feed comment = %#v", tokens[1])
+	}
+	if tokens[2].Kind != EOF {
+		t.Fatalf("last token = %s, want EOF", tokens[2].Kind)
+	}
+	if tokens[1].Start.Line != 1 || tokens[1].Start.Column != 16 {
+		t.Fatalf("token after form feed position = %+v, want 1:16", tokens[1].Start)
+	}
+}
+
 func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 	// Every byte outside the binary-token introducer range remains valid
 	// name data. Exercise the complete 0xa0..0xff range, not just samples.
