@@ -3589,3 +3589,62 @@ func TestCloneTokenValuePreservesCyclicPayloadGraphs(t *testing.T) {
 		}
 	})
 }
+
+func TestCloneTokenValuePreservesMutuallyRecursiveInterfaceSlices(t *testing.T) {
+	first := make([]any, 1)
+	second := make([]any, 1)
+	first[0] = second
+	second[0] = first
+
+	clonedFirst := cloneTokenValue(first).([]any)
+	clonedSecond, ok := clonedFirst[0].([]any)
+	if !ok || len(clonedSecond) != 1 {
+		t.Fatalf("second cloned node = %#v (%T), want one-element []any", clonedFirst[0], clonedFirst[0])
+	}
+	backToFirst, ok := clonedSecond[0].([]any)
+	if !ok || len(backToFirst) != 1 {
+		t.Fatalf("cycle-closing node = %#v (%T), want cloned first slice", clonedSecond[0], clonedSecond[0])
+	}
+	if &backToFirst[0] != &clonedFirst[0] {
+		t.Fatal("mutually recursive slices did not close onto the cloned first slice")
+	}
+
+	first[0] = "source first changed"
+	second[0] = "source second changed"
+	if _, ok := clonedFirst[0].([]any); !ok {
+		t.Fatalf("first cloned edge changed through source mutation: %#v", clonedFirst[0])
+	}
+	if _, ok := clonedSecond[0].([]any); !ok {
+		t.Fatalf("second cloned edge changed through source mutation: %#v", clonedSecond[0])
+	}
+}
+
+func TestNewPreservesSharedBinarySequenceIdentityAcrossTokens(t *testing.T) {
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+	}
+	p := New(tokens)
+	first, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok {
+		t.Fatalf("first token value = %T, want *BinaryObjectSequence", p.tokens[0].Value)
+	}
+	second, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	if !ok {
+		t.Fatalf("second token value = %T, want *BinaryObjectSequence", p.tokens[1].Value)
+	}
+	if first != second {
+		t.Fatal("New cloned one shared BinaryObjectSequence pointer into distinct objects")
+	}
+	if first == sequence {
+		t.Fatal("New retained the caller's BinaryObjectSequence pointer")
+	}
+	sequence.Objects[0].Value = int64(99)
+	if first.Objects[0].Value != int64(7) {
+		t.Fatalf("cloned shared sequence aliases caller Objects: %#v", first.Objects)
+	}
+}
