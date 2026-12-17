@@ -815,7 +815,7 @@ func TestLexBinaryObjectSequenceSystemNameIndex(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	seq := tokens[0].Value.(*BinaryObjectSequence)
 	name, ok := seq.Objects[0].Value.(EncodedSystemName)
-	if !ok || name.Index != 0x1234 || name.Literal {
+	if !ok || name.Index != 0x1234 || !name.Literal {
 		t.Fatalf("system name = %#v", seq.Objects[0].Value)
 	}
 }
