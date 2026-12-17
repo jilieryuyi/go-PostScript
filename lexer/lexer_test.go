@@ -2623,6 +2623,42 @@ func TestLexerKindStringExhaustive(t *testing.T) {
 	}
 }
 
+// TestScanBinaryObjectSequenceEntryGuards verifies the binary object
+// sequence decoder rejects invalid internal scanner state before slicing.
+func TestScanBinaryObjectSequenceEntryGuards(t *testing.T) {
+	start := Position{Offset: 7, Line: 3, Column: 2}
+	tests := []struct {
+		name string
+		lexer *Lexer
+		typ byte
+		wantMessage string
+	}{
+		{name: "nil lexer", lexer: nil, typ: 128, wantMessage: "nil lexer"},
+		{name: "invalid token below range", lexer: New(nil), typ: 127, wantMessage: "invalid binary object sequence token type"},
+		{name: "invalid token above range", lexer: New(nil), typ: 132, wantMessage: "invalid binary object sequence token type"},
+		{name: "negative offset", lexer: &Lexer{src: []byte{1}, off: -1}, typ: 128, wantMessage: "outside input bounds"},
+		{name: "offset past input", lexer: &Lexer{src: []byte{1}, off: 2}, typ: 128, wantMessage: "outside input bounds"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := tt.lexer.scanBinaryObjectSequence(start, tt.typ)
+			if err == nil {
+				t.Fatal("scanBinaryObjectSequence() error = nil, want LexError")
+			}
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error type = %T, want *LexError", err)
+			}
+			if lexErr.Position != start {
+				t.Errorf("error position = %+v, want %+v", lexErr.Position, start)
+			}
+			if !strings.Contains(lexErr.Message, tt.wantMessage) {
+				t.Errorf("error message = %q, want substring %q", lexErr.Message, tt.wantMessage)
+			}
+		})
+	}
+}
+
 // TestScanBinaryEntryGuards covers invalid internal entry states without
 // allowing a nil receiver, EOF, or a non-binary byte to panic or consume data.
 func TestScanBinaryEntryGuards(t *testing.T) {
