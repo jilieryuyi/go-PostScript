@@ -2255,3 +2255,38 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 		t.Errorf("dictionary operands = %d, want 2", len(got))
 	}
 }
+
+
+func TestParseBinaryEncodedSystemNameUsesLiteralAttribute(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Executable: false, Value: lexer.EncodedSystemName{Index: 17, Literal: false}},
+			{Type: 3, Executable: true, Value: lexer.EncodedSystemName{Index: 23, Literal: true}},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: lexer.Position{Line: 1, Column: 1}},
+		{Kind: lexer.EOF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("parse encoded system names: %v", err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("BOS AST shape = %#v", program.Nodes)
+	}
+	for i, wantExecutable := range []bool{true, false} {
+		node := program.Nodes[0].Children[i]
+		if node.Kind != AtomNode || node.Token.Kind != lexer.EncodedName {
+			t.Errorf("node %d = %#v, want encoded-name atom", i, node)
+		}
+		if node.Executable != wantExecutable {
+			t.Errorf("node %d executable = %t, want %t", i, node.Executable, wantExecutable)
+		}
+		encoded, ok := node.Token.Value.(lexer.EncodedSystemName)
+		if !ok || encoded.Literal == wantExecutable {
+			t.Errorf("node %d encoded payload = %#v, inconsistent with executable=%t", i, node.Token.Value, wantExecutable)
+		}
+	}
+}
