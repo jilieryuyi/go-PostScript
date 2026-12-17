@@ -1942,3 +1942,45 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		}
 	})
 }
+
+
+// TestParseNilParser exercises the nil-receiver guard on the public Parse API.
+func TestParseNilParser(t *testing.T) {
+	var p *Parser
+	_, err := p.Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok { t.Fatalf("error = %T (%v), want *SyntaxError", err, err) }
+	if syntaxErr.Message != "nil parser" { t.Fatalf("message = %q, want nil parser", syntaxErr.Message) }
+}
+
+// TestParseCachesSuccessfulResultAndUsesTokenSnapshot verifies constructor
+// ownership and Parse's once-only result caching.
+func TestParseCachesSuccessfulResultAndUsesTokenSnapshot(t *testing.T) {
+	tokens, err := lexer.New([]byte("42 /answer")).All()
+	if err != nil { t.Fatal(err) }
+	p := New(tokens)
+	tokens[0].Kind = lexer.Illegal
+	tokens[0].Text = "mutated"
+	first, err := p.Parse()
+	if err != nil { t.Fatalf("parse copied token snapshot: %v", err) }
+	if len(first.Nodes) != 2 || first.Nodes[0].Token.Kind != lexer.Integer || first.Nodes[0].Token.Text != "42" {
+		t.Fatalf("program does not reflect the constructor snapshot: %#v", first)
+	}
+	second, err := p.Parse()
+	if err != nil { t.Fatalf("second Parse: %v", err) }
+	if second != first { t.Fatalf("Parse returned different cached programs: %p and %p", first, second) }
+}
+
+// TestParseRejectsUnknownTokenKind covers the defensive default branch for
+// token kinds that are not part of the lexer contract.
+func TestParseRejectsUnknownTokenKind(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.Kind(255), Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
+	}
+	_, err := New(tokens).Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok { t.Fatalf("error = %T (%v), want *SyntaxError", err, err) }
+	if syntaxErr.Message != "unknown token kind 255" { t.Fatalf("message = %q, want unknown token kind 255", syntaxErr.Message) }
+	if syntaxErr.Position != tokens[0].Start { t.Fatalf("position = %+v, want %+v", syntaxErr.Position, tokens[0].Start) }
+}
