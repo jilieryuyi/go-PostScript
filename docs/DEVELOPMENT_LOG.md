@@ -730,3 +730,8 @@
 - 所有测试继续分别放在 lexer/lexer_test.go 和 parser/parser_test.go。
 - 提交：d9598acf9c8cf1d78af6b15a23469650738cd9d1、26097efee0e0dd8fe895a989207ca815078a3d4a、64e808fbd5a7cd0275ae6d0572c672dfc24d4e07。
 - 尚未获得真实 Go 测试与覆盖率执行结果；本轮仅确认代码写入 GitHub，不将测试标记为通过。
+
+## 2026-12-17 — CI 验证跟进
+
+- 高位字节 Parser 测试提交对应 Run 418（49983434806）失败；Job 返回 steps=null、logs_url=null，仍属于 Runner/Job 启动前故障，无法取得源码测试执行证据。
+- 不重复重跑无步骤的失败 Job；后续优先恢复 Actions Runner 或取得可用 Go 本地执行环境，再继续按覆盖率报告补测。
