@@ -307,6 +307,9 @@ func parseNumber(s string) (any, bool) {
 		if err != nil || base < 2 || base > 36 {
 			return nil, false
 		}
+		if !radixDigits(parts[1], base) {
+			return nil, false
+		}
 		n, err := strconv.ParseInt(parts[1], base, 64)
 		if err != nil {
 			return nil, false
@@ -331,6 +334,29 @@ func parseNumber(s string) (any, bool) {
 		return nil, false
 	}
 	return n, true
+}
+
+// radixDigits validates an unsigned digit sequence for the requested radix.
+func radixDigits(s string, base int) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		b := lower(s[i])
+		var digit int
+		switch {
+		case b >= '0' && b <= '9':
+			digit = int(b - '0')
+		case b >= 'a' && b <= 'z':
+			digit = int(b-'a') + 10
+		default:
+			return false
+		}
+		if digit >= base {
+			return false
+		}
+	}
+	return true
 }
 
 // decimalDigits reports whether s contains one or more ASCII decimal digits.
