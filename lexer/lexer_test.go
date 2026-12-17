@@ -1,6 +1,7 @@
 package lexer
 
 import (
+	"encoding/binary"
 	"math"
 	"reflect"
 	"strings"
@@ -597,13 +598,15 @@ func TestLexBinaryTokenPrimitives(t *testing.T) {
 		{"fixed16-le", []byte{137, 168, 0x80, 0xfe}, Real, float64(-1.5)},
 		{"real32-be", []byte{138, 0x3f, 0xc0, 0, 0}, Real, float64(1.5)},
 		{"real32-le", []byte{139, 0, 0, 0xc0, 0x3f}, Real, float64(1.5)},
-		{"native-real", []byte{140, 0, 0, 0xc0, 0x3f}, Real, float64(1.5)},
 		{"boolean-false", []byte{141, 0}, Boolean, false},
 		{"boolean-true", []byte{141, 1}, Boolean, true},
 		{"short-string", []byte{142, 3, 'a', 128, 'b'}, String, string([]byte{'a', 128, 'b'})},
 		{"long-string-be", []byte{143, 0, 2, 'o', 'k'}, String, "ok"},
 		{"long-string-le", []byte{144, 2, 0, 'o', 'k'}, String, "ok"},
 	}
+	nativeReal := []byte{140, 0, 0, 0, 0}
+	binary.NativeEndian.PutUint32(nativeReal[1:], math.Float32bits(1.5))
+	tests = append(tests, struct { name string; src []byte; kind Kind; want any }{"native-real", nativeReal, Real, float64(1.5)})
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tokens, err := New(tt.src).All()
