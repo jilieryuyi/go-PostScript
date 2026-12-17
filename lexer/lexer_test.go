@@ -3681,3 +3681,67 @@ func TestSystemNameResolverFuncNilAndCallback(t *testing.T) {
 		t.Fatalf("resolver returned (%q, %t), want (resolved, true)", name, ok)
 	}
 }
+
+
+func TestBinaryTokenSystemNameResolutionAndOpaqueLineAccounting(t *testing.T) {
+	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+		switch index {
+		case 7:
+			return "system-literal", true
+		case 8:
+			return "system-executable", true
+		default:
+			return "", false
+		}
+	})
+
+	tokens, err := NewWithSystemNameResolver([]byte{145, 7, 146, 8}, resolver).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tokens) != 3 {
+		t.Fatalf("resolved tokens = %d, want 2 names and EOF: %#v", len(tokens), tokens)
+	}
+	if tokens[0].Kind != LiteralName || tokens[0].Value != "system-literal" {
+		t.Errorf("literal system name = %#v, want LiteralName system-literal", tokens[0])
+	}
+	if tokens[1].Kind != Name || tokens[1].Value != "system-executable" {
+		t.Errorf("executable system name = %#v, want Name system-executable", tokens[1])
+	}
+
+	// Without a resolver, the token retains its explicit system-name index.
+	tokens, err = New([]byte{145, 7}).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, ok := tokens[0].Value.(EncodedSystemName)
+	if !ok || encoded.Index != 7 || !encoded.Literal || tokens[0].Kind != EncodedName {
+		t.Fatalf("unresolved system name = %#v, want literal EncodedSystemName index 7", tokens[0])
+	}
+
+	// A configured resolver must reject an unknown index rather than silently
+	// converting it into an unresolved or ordinary name.
+	if _, err := NewWithSystemNameResolver([]byte{146, 9}, resolver).All(); err == nil {
+		t.Fatal("unknown system-name index unexpectedly resolved")
+	}
+	if _, err := NewWithSystemNameResolver([]byte{145, 7}, SystemNameResolverFunc(nil)).All(); err == nil {
+		t.Fatal("nil resolver function unexpectedly resolved a system name")
+	}
+
+	// CR at the end of an opaque binary payload and the following LF form one
+	// physical line ending, even though the scanner must not consume LF as data.
+	source := []byte{142, 1, '\\r', '\\n', '7'}
+	tokens, err = New(source).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tokens) != 3 || tokens[0].Kind != String || tokens[0].Value != "\\r" {
+		t.Fatalf("binary string tokens = %#v, want one CR string, integer, and EOF", tokens)
+	}
+	if tokens[1].Kind != Integer || tokens[1].Value != int64(7) {
+		t.Fatalf("token after opaque CRLF = %#v, want integer 7", tokens[1])
+	}
+	if tokens[1].Start.Offset != 4 || tokens[1].Start.Line != 2 || tokens[1].Start.Column != 1 {
+		t.Errorf("token after opaque CRLF position = %+v, want offset 4 at 2:1", tokens[1].Start)
+	}
+}
