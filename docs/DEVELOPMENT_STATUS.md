@@ -388,3 +388,10 @@
 - Commit: `c5d9509901fe6804d1f88afa5b595570463a036a`.
 - This is a static consistency correction only. No successful Go test or coverage run is available; Lexer/Parser coverage remains unmeasured and the 100% goal remains unverified.
 - Test layout remains `lexer/lexer_test.go` and `parser/parser_test.go`.
+
+
+## 2026-12-17 — Latest Parser coverage workflow (#15)
+
+- Parser test contract correction is on `main`: `c5d9509`; formatting follow-up: `739f775`.
+- Parser and Lexer Coverage #15 and Go CI #1247 both failed before exposing any steps; Runner Diagnostic #535 completed Ubuntu/Windows smoke jobs with empty step lists. No test or coverage command execution can be confirmed.
+- No coverage artifact/profile exists. Lexer/Parser coverage remains unmeasured; 100% Parser coverage is not accepted. Tests remain grouped in the existing two module files.
