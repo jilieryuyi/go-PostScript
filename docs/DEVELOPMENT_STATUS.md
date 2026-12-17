@@ -95,3 +95,10 @@ go vet ./...
 - Parser 集中测试新增 BOS 零长度数组引用 AST 断言，确认合法的空数组 offset 保留为 `BinaryArrayReference`，且不会被错误归一化为 offset 0。
 
 - Fuzz 种子已补充 BOS 空字符串/空数组 offset 边界；Lexer 与 Parser 仍各保留一个集中 fuzz target。
+
+
+## 规范更正（2026-12-17）
+
+- 已纠正零长度 BOS composite 处理：PLRM §3.14.2 明确规定 string/array length 为 0 时 value 字段 disregarded。当前 Lexer 忽略空 string/array 的 value 字段；只对非零长度引用执行 offset 校验。此前文档中声称空对象 offset 必须验证、并保留空数组 offset 的记录已被本次更正取代。
+- Parser 对空数组引用呈现为空 ArrayNode；其 token payload 中的 `BinaryArrayReference` 为零值，不承诺保留被规范忽略的 value 字段。
+- 本轮真实 Go 测试仍未运行。
