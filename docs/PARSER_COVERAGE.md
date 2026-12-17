@@ -1,3 +1,11 @@
+## 2026-12-17 — 依据 PLRM 修正 DictionaryNode 的 literal 属性
+
+- 复核 PostScript Language Reference Manual 第三版 §3.3 与 §3.14.1 后，确认 `<< ... >>` 扫描产生的是**literal dictionary object**，而不是 executable dictionary object。此前把“字典构造语法”误读为“构造结果可执行”，将 `DictionaryNode.Executable` 设为 true 的提交属于语义错误。
+- 已在 `main` 回退该错误属性：`parseDictionary` 创建节点时不设置 `Executable`（保持 false），并修正注释为分隔符构造 literal 字典；结构解析仍保留操作数序列，键类型/配对校验留给执行阶段。
+- 回归断言同步修正为要求字典节点 `Executable == false`。生产修正提交 `223223c20ac4972d74433c3f00d80ba20a00e79c`；测试提交 `21538055678c806a9517c100e29d29d8b3c81c7b`。
+- PLRM 亦明确 homogeneous number array token（149）扫描为 literal array；现有 Parser 逻辑保持 `Executable=false` 是正确的。Binary Object Sequence 则是 executable array，源码已有独立执行属性处理。
+- 本轮通过规范交叉核对发现并纠正上一轮引入的语义回归。Go CI 尚未提供可执行 steps/覆盖率报告，当前修正仍待实际 `go test ./...` 验证；Lexer/Parser 覆盖率仍为**未测量**。
+
 ## 2026-12-17 — 字典执行属性修复后的 CI 复核
 
 - Parser 修复与回归断言已进入 `main`；对应 Go CI Run `50062658810`（#1098）Job `154337200916` 失败，Jobs API 的 `steps=null`。同提交 Runner Diagnostic Run `50062659150`（#386）四个平台 jobs `154337201519`、`154337201927`、`154337201949`、`154337202028` 全部失败且 `steps=null`。
