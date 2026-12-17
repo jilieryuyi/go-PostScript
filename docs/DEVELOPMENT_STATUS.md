@@ -796,3 +796,11 @@ go vet ./...
 - 静态扫描 parser/parser_test.go 的 93 个 Test/Fuzz 函数名，未发现重复名称。
 - 最新代码修正提交：5eb2a423380c2484dfc6342148f40eccf360212e。
 - CI 仍未实际启动测试步骤；不将静态检查当作测试通过，100% 解析覆盖率仍待真实覆盖率报告确认。
+
+
+## 2026-12-17 — Parser 复合结构入口校验
+
+- parseComposite / parseDictionary 增加 nil、空流和 opener 前置条件检查，避免内部入口被错误调用时直接 panic。
+- 新增集中式回归测试 TestCompositeParserEntryGuards（7 个异常入口场景）。
+- 相关提交：ad2cb8f、58ed009、fcf8d6a。
+- 尚未取得本轮 gofmt/go test 实际执行结果；CI job steps 不可读取，100% Parser/Lexer 语句覆盖率仍未验证。
