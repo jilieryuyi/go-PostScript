@@ -414,3 +414,11 @@
 - Independently attempted `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main` from the available execution container; DNS resolution for `github.com` failed. Consequently there was no local Go test run either.
 - No parser/lexer source or test changes were made without executable test feedback. Tests remain consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`. Lexer and Parser statement coverage remain **unmeasured**; 100% remains an unmet, unverified acceptance target.
 - Required unblock: restore GitHub Actions hosted-runner availability/account policy and provide an execution environment with GitHub access. Once a job exposes real steps, use its function-level cover reports to drive focused additions in the existing module test files.
+
+## 2026-12-17 — Go CI 重试第 6 次仍未进入 Runner
+
+- 当前审计基线仍为 `main` HEAD `629382576b5605624be2a48ed8272bb5c8d1a08b`。针对 Go CI Run `50083267602` 的 Job `154416399507` 发起第 6 次重试，GitHub 接受请求；重试后 Job ID 更新为 `154435228653`，最终仍以 failure 结束。
+- 最新 Jobs API 返回 `steps=null`、`logs_url=null`；尝试下载 Job 日志得到 `BlobNotFound`。没有 checkout、Go setup、测试或覆盖率命令的执行证据。故本次失败仍属于 Runner/Job 启动阶段阻塞，不能归类为 Go 测试失败，也不能当作测试通过。
+- 对 Parser 源码和集中测试文件做了静态入口映射：`parser/parser.go` 当前 708 行，`parser/parser_test.go` 当前 4,676 行；公开/内部解析路径均有大量对应测试入口。该映射只用于审查测试组织和调用关系，不能推导逐语句覆盖率。
+- 测试文件组织未变：Parser 仍集中在 `parser/parser_test.go`，Lexer 仍集中在 `lexer/lexer_test.go`。本轮没有添加零散测试文件，也没有在缺乏可执行反馈时改动生产解析逻辑。
+- Lexer / Parser coverprofile 仍未生成，两个包的语句覆盖率仍为**未测量**；100% 目标尚未验收。下一步必须先恢复 Runner 或本地可访问源码的 Go 执行环境，再以 `go test ./...` 和独立 `go tool cover -func` 报告驱动补测。
