@@ -68,22 +68,33 @@ func TestLexerAllDiscardsPartialTokensOnLexicalError(t *testing.T) {
 	}
 }
 
-func TestLexFormFeedDoesNotTerminateComment(t *testing.T) {
+func TestLexFormFeedTerminatesComment(t *testing.T) {
+	// Form Feed ends the comment; scanning resumes after it.
 	tokens, err := New([]byte("% comment\fstill comment\n42")).All()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(tokens) != 2 || tokens[0].Kind != Integer || tokens[0].Value != int64(42) || tokens[1].Kind != EOF {
-		t.Fatalf("tokens after form-feed comment = %#v, want integer 42 and EOF", tokens)
+	if len(tokens) != 3 || tokens[0].Kind != Name || tokens[0].Value != "still" ||
+		tokens[1].Kind != Integer || tokens[1].Value != int64(42) || tokens[2].Kind != EOF {
+		t.Fatalf("tokens after form-feed comment = %#v, want name still, integer 42, and EOF", tokens)
 	}
 
-	// Form Feed remains ordinary PostScript whitespace outside comments.
+	// Form Feed also remains ordinary PostScript whitespace outside comments.
 	tokens, err = New([]byte("1\f2")).All()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(tokens) != 3 || tokens[0].Value != int64(1) || tokens[1].Value != int64(2) {
 		t.Fatalf("tokens separated by form feed = %#v, want 1 and 2", tokens)
+	}
+
+	// A comment ending directly at Form Feed must not swallow the next token.
+	tokens, err = New([]byte("% comment\f42")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tokens) != 2 || tokens[0].Kind != Integer || tokens[0].Value != int64(42) || tokens[1].Kind != EOF {
+		t.Fatalf("tokens after terminal form-feed = %#v, want integer 42 and EOF", tokens)
 	}
 }
 
