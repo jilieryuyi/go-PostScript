@@ -306,3 +306,11 @@
 - 本次失败发生在 Runner 分配/启动之前，没有 checkout、Go setup、测试步骤或 coverage artifact；不能解释为 Go 测试失败，也不能解释为通过。现有权限不足以确认 Actions 账户额度、仓库策略或 GitHub 平台侧的具体根因。
 - 静态检查确认 Parser/Lexer 生产代码与测试入口仍分模块集中；测试文件保持 `parser/parser_test.go`、`lexer/lexer_test.go` 两个文件。本轮没有可靠的 coverprofile 来指认具体未覆盖语句，因此不添加猜测性测试或无依据的解析器改动。
 - 本轮未实际执行 `go test ./...`、race、fuzz、vet；Lexer/Parser 语句覆盖率继续为**未测量**，100% 目标未验收。Runner 恢复后先执行全量测试和两个包独立 coverprofile，再按逐函数报告补测。
+
+## 2026-12-17 Runner retry verification
+
+- Retried failed jobs for Go CI run `50075073352` (attempt 2) and Runner Diagnostic run `50075072969` (attempt 2).
+- Both retries completed with `failure`; Go CI job `154381297062` and diagnostic jobs `154381320513`, `154381321011`, `154381321032`, `154381321386` expose empty step lists through the Actions jobs API.
+- No checkout, Go setup, test, or coverage step is evidenced. This is an execution-environment/runner-start failure, not evidence that Go tests themselves failed.
+- Lexer and Parser coverage remain unmeasured; 100% is not yet verified. No coverage-driven tests or parser/lexer production changes are made without an actual profile.
+- Tests remain consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`; all work remains on `main`.
