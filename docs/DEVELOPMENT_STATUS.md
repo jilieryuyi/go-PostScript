@@ -1,8 +1,8 @@
-## 2026-12-17 — main 最新 Parser/CI 复核（HEAD 7fd4ac3）
+## 2026-12-17 — main 最新 Parser/CI 复核（HEAD 2cd0a67）
 
-- 当前开发分支为 `main`，HEAD 为 `7fd4ac359fed8d4620c93d40847782aa25fa7baa`。测试文件继续按模块集中：Lexer 为 `lexer/lexer_test.go`（171 个 Test/Fuzz 声明），Parser 为 `parser/parser_test.go`（115 个 Test/Fuzz 声明）；声明数量不代表执行数量或语句覆盖率。
-- 本轮重新核查 Parser 源码及测试布局，复核范围包括 EOF/尾随 token、复合结构和字典闭合、原子 payload 类型、BOS 对象类型/引用范围/循环路径/深度边界，以及 token 快照克隆。静态审查不能替代覆盖率报告。
-- 最新 Go CI Run `50044083867` 第 3 次尝试 Job `154274690231` 失败；Runner Diagnostic Run `50044083696` 第 3 次尝试的 Ubuntu Job `154274590253` 与 Windows Job `154274590711` 均失败。三个 Job 均为 `runner_id=0`、`steps=[]`，未分配 runner，也未执行任何步骤。
-- 已再次请求重跑 Go CI 失败任务；目前仍需检查后续尝试是否能分配 runner。双平台 smoke test 同样在 runner 分配前失败，故当前证据指向 GitHub Actions 执行环境，而不是 Go 测试断言失败。
+- 当前开发分支为 `main`，HEAD 为 `2cd0a67ee7c1658ea4dd92d88fdd41b31f9340b0`。测试文件继续按模块集中：Lexer 为 `lexer/lexer_test.go`（171 个 Test/Fuzz 声明），Parser 为 `parser/parser_test.go`（115 个 Test/Fuzz 声明）；声明数量不代表执行数量或语句覆盖率。
+- 本轮重新核查 Parser/Lexer 源码、模块测试文件及 CI workflow。Parser 静态审查范围包括 EOF/尾随 token、复合结构与字典闭合、原子 payload 校验、BOS 类型/引用范围/循环路径/深度边界，以及输入快照克隆。静态审查不能替代覆盖率报告。
+- 最新 Go CI Run `50044631009`（run #999，HEAD 同上）失败；Runner Diagnostic Run `50044631003`（run #287）也失败。Go CI Job `154275358633`、Diagnostic Ubuntu Job `154275360118` 与 Windows Job `154275359546` 均返回空 steps；Go CI 没有可用 job 日志，两个 workflow 均没有产出 artifact。此前同类 Job 记录为 `runner_id=0`，未能进入任何工作流步骤。
+- 这两次最新失败都发生在工作流步骤执行前，不能归因为 Go 测试断言失败，也不能据此判定代码测试通过。当前无法取得真实 Go 执行结果。
 - CI workflow 已配置 gofmt、`go test ./...`、Lexer/Parser 独立 coverprofile、race、三组 fuzz 和 `go vet`。当前没有可用 coverprofile 或 `go tool cover -func` 输出；全量测试、race、fuzz、vet 均未获得实际执行证据。100% Lexer/Parser 语句覆盖率仍未测量、未验收。
-- 下一步门禁：先恢复真实 Go runner；运行全量测试并分别采集 `lexer.cover` / `parser.cover`，按 `go tool cover -func` 列出的未覆盖语句定向扩充现有测试文件，再复测全套质量检查。不得虚报测试结果或覆盖率。
+- 下一步门禁：先取得真实 Go runner 执行结果；运行全量测试并分别采集 `lexer.cover` / `parser.cover`，按 `go tool cover -func` 列出的未覆盖语句定向扩充现有测试文件，再复测全套质量检查。不得虚报测试结果或覆盖率。
