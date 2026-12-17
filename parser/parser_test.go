@@ -1081,6 +1081,23 @@ func TestBinaryObjectNodeSharedAndCyclicReferences(t *testing.T) {
 	}
 }
 
+func TestBinaryObjectNodeCleansReferencePathAfterFailure(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 7},
+		},
+	}
+	path := map[int]bool{99: true}
+	_, err := binaryObjectNode(seq, 0, path, 0, lexer.Position{}, lexer.Position{}, 8)
+	if err == nil {
+		t.Fatal("expected unsupported nested object error")
+	}
+	if len(path) != 1 || !path[99] {
+		t.Fatalf("reference path after failed expansion = %#v, want only pre-existing entry 99", path)
+	}
+}
+
 func TestBinaryObjectNodeDepthBoundary(t *testing.T) {
 	position := lexer.Position{Line: 1, Column: 1}
 	seq := &lexer.BinaryObjectSequence{
