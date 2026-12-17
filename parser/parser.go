@@ -252,10 +252,11 @@ func (p *Parser) parseObject() (Node, error) {
 		p.pos++
 		executable := tok.Kind == lexer.Name
 		if tok.Kind == lexer.EncodedName {
-			switch encoded := tok.Value.(type) {
-			case lexer.EncodedSystemName:
-				executable = !encoded.Literal
+			encoded, ok := tok.Value.(lexer.EncodedSystemName)
+			if !ok {
+				return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid encoded system-name payload"}
 			}
+			executable = !encoded.Literal
 		}
 		return Node{Kind: AtomNode, Token: tok, Executable: executable}, nil
 	default:
