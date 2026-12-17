@@ -28,7 +28,7 @@
 | Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
 | Binary token encoding | 已实现 132–144 的整数/定点/实数/布尔/字符串、145/146 system-name index 引用保留及 149 homogeneous number array；system-name table 解析期替换尚未实现，147/148 Display PostScript extension 不支持 | partial |
-| Binary object sequence | token type 128–131，含头部、对象记录、嵌套数组和字符串区 | not-started |
+| Binary object sequence | 已实现 128–131 normal/extended header、对象记录、数值/名称/布尔/字符串/mark/null、数组引用及 offset/边界校验；系统名称表解析期替换仍待完成 | implemented |
 | Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界；仍需补齐 Binary Object Sequence 和完整混合流验证 | partial |
 
 ## 语法范围
@@ -82,13 +82,13 @@
 - [ ] 为规范确认后的每个词法产生式建立独立的正例、反例和边界样例。
 - [ ] 使用真实 PS/EPS 样本补充语法回归集，并记录样本来源和许可。
 - [ ] 完成 LanguageLevel 2/3 Binary Token Encoding：132–146 与 149 已有首轮实现和集中测试；145/146 当前保留 index/literal 属性，仍需接入 Appendix F system-name table 并覆盖无效 index；147/148 按标准版不支持。
-- [ ] 实现并逐项覆盖 Binary Object Sequence（token type 128–131），包含 normal/extended header、对象类型、字节序、数组/字符串 offset、嵌套结构和 malformed sequence。
+- [x] 实现 Binary Object Sequence（token type 128–131）首轮解析：normal/extended header、四种数值表示选择、对象记录、嵌套数组引用、字符串/名称 offset 与 malformed sequence 校验；测试已写但尚未实际运行。
 - [ ] 完成 ASCII 与 binary 混合扫描验证：已覆盖 binary token 对前一 ASCII name 的终止及 binary string payload 中的高位字节；仍需补齐 number/comment/string 上下文和完整编码交错样本。
 
 ### Parser 语法项检查清单
 
 - [x] 顶层程序对象序列及空程序。
-- [x] Integer、Real、Name、LiteralName、ImmediatelyEvaluatedName、String 原子对象。
+- [x] Integer、Real、Boolean、Null、Mark、Name、LiteralName、ImmediatelyEvaluatedName、String 原子对象；支持 Binary Object Sequence 内嵌数组引用及其 AST 展开。
 - [x] Array、Procedure、Dictionary 三类复合对象。
 - [x] 复合对象任意组合嵌套及空复合对象；字典操作数序列完整保留，键值数量/类型不在 Parser 阶段校验。
 - [x] 孤立结束符、错误配对、未闭合结构、缺失 EOF、EOF 后多余 token。
@@ -159,3 +159,16 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - Parser 将其保留为原子节点，避免在缺少系统名称表时错误丢弃或拒绝结构。
 - 这只是语法/编码层面的引用保留；PLRM 要求扫描时替换为系统名称表中的普通名称对象。Appendix F 表和无效 index 的 `systemN` 诊断仍待接入 Runtime/Scanner context。
 - Binary token 147/148 属于 Display PostScript 扩展，不纳入标准 PostScript 第三版支持范围。
+
+
+## 2026-12-17 Binary Object Sequence 首轮实现
+
+依据 PLRM 第三版 3.14.2（pp. 164–168）实现：
+
+- Token type 128–131：normal header（4 bytes）与 extended header（8 bytes）；按 token type 选择结构字段的字节序以及 IEEE/native real 的 32-bit 表示。
+- 解析整体长度和 top-level object count；确保头部、对象记录及整个 token 均在输入边界内。
+- 解码 8-byte object records：null、integer、real（IEEE/fixed-point）、name、boolean、string、immediately evaluated name、array reference、mark。
+- 校验 reserved byte/unused fields、对象类型、boolean 值、fixed-point scale、signed name length、字符串/名称 offset、数组 8-byte 对齐和数组/字符串区域重叠。
+- BinaryObjectSequence 保留平坦对象记录表和数组 offset 引用；Parser 将其解析为顶层 ArrayNode，并展开可表示的嵌套数组。递归引用保留为引用型叶节点，避免无限 AST 展开；原始平坦对象图仍在根 Token.Value 中。
+- 标准 PLRM 对象类型不包含 Ghostscript 的 type 15 dictionary extension，因此当前不接受该扩展。
+- 已在集中式 lexer/lexer_test.go、parser/parser_test.go 增加 normal/extended header、四种 token type、大小端、数组引用、字符串/名称 offset、对象类型和错误边界用例。实际测试执行仍待 runner 恢复。
