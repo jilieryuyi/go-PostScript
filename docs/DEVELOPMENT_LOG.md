@@ -741,3 +741,9 @@
 - 将高位名称边界测试从少量样本扩展到完整 0xa0–0xff 范围，共 96 个字节；验证 Token.Text 与 Token.Value 保持原始字节，并验证二进制整数前后分词正确。
 - 测试继续集中在 lexer/lexer_test.go。提交：322e9750acddf4490fa4c2a018e192a1681d9411。
 - Actions Run 422 Job 没有可见步骤，日志不可用；本次改动仍需在可执行的 Go 环境中验证。
+
+## 2026-12-17 — PostScript 注释 Form Feed 终止符
+
+- 依据 PostScript Language Reference 第 3.2 节，注释应在 CR、LF 或 Form Feed 结束。Lexer 原先仅识别 CR/LF，导致 `% comment\fnext` 中 `next` 被错误吞掉。
+- 修复 `lexer/lexer.go` 的注释扫描循环，并在 `lexer/lexer_test.go` 增加 Form Feed 边界回归测试（含列位置断言）。
+- 相关提交：`85208e8`（修复）、`90cd970`（测试）、`bfa1389`（修正列位置断言）。Go 测试尚未获得可用 CI 执行结果。
