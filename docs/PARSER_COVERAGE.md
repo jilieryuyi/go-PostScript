@@ -672,3 +672,12 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 复核 `.github/workflows/ci.yml` 与 `.github/workflows/parser-lexer-coverage.yml`：两者均已配置测试与独立覆盖率收集；主 CI 还配置 100.0% 门禁、Race、Fuzz、Vet。专用覆盖率工作流支持 `workflow_dispatch`，并在 lexer/parser 源码变更时触发。当前阻塞发生在 Runner 未启动阶段，调整 Go 测试参数无法解决。
 - Lexer / Parser 测试仍分别集中在 `lexer/lexer_test.go`、`parser/parser_test.go`。没有可用 coverprofile，两个包语句覆盖率仍为**未测量**；100% 目标未验收。不得把 Runner 启动失败记作测试失败，也不得把测试声明数量当作覆盖率。
 - 下一步：恢复 GitHub Actions Runner 或本地 DNS/网络后，优先取得实际 coverprofile；在此之前不凭猜测改动解析器实现或重复添加测试。
+
+
+## 2026-12-18 — main HEAD 97ad5cb：CI #1313 与本地执行通道复核
+
+- 基线：`main` HEAD `97ad5cbbf2f7df149c6aad1daee6304d65cae0dc`。Go CI Run `50125773230`（#1313）test Job `154559579633` failure，Steps API 返回 `steps=null`，Run artifacts 为空；未见 checkout、Go setup、测试或覆盖率步骤。
+- Runner Diagnostic Run `50125773313`（#601）检查时仍 queued；前几轮诊断中多个平台的 smoke-test jobs 已在无 steps 状态失败。尚无可用 Runner 启动日志，不能确定具体根因。
+- 本轮在执行容器再次尝试 `git clone --depth 1 --branch main`，仍因 DNS 无法解析 `github.com` 而失败。未获得本地工作树，因此未运行 Go 测试、Race、Fuzz、Vet 或覆盖率工具。
+- Lexer / Parser 语句覆盖率继续为**未测量**，100% 目标未验收。测试文件组织维持 `lexer/lexer_test.go` 与 `parser/parser_test.go` 各一个；本轮不凭空添加用例或修改解析器实现。
+- 下一步必须先恢复至少一条真实执行通道（Actions Runner 或本地 GitHub 网络/DNS）。一旦恢复，第一批命令为 `go test ./...`、`go test ./lexer -coverprofile=lexer.cover`、`go test ./parser -coverprofile=parser.cover`，再按覆盖率报告补齐遗漏语句。
