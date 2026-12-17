@@ -269,6 +269,12 @@ func TestHexDecode(t *testing.T) {
 	if _, err := hexDecode(make([]byte, 1), []byte("4G")); err == nil {
 		t.Fatal("hexDecode accepted an invalid digit")
 	}
+	if _, err := hexDecode(make([]byte, 1), []byte("4")); err == nil {
+		t.Fatal("hexDecode accepted a short input")
+	}
+	if _, err := hexDecode(make([]byte, 1), []byte("414")); err == nil {
+		t.Fatal("hexDecode accepted excess input")
+	}
 }
 
 
