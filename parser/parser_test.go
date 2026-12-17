@@ -1431,3 +1431,23 @@ func TestParseBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 		t.Fatalf("second overlapping range = %#v", second)
 	}
 }
+
+func TestParsePreservesHighByteNameSource(t *testing.T) {
+	source := []byte{0xa0, 0xff}
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatalf("lex high-byte name: %v", err)
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("parse high-byte name: %v", err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+	}
+	node := program.Nodes[0]
+	want := string(source)
+	if node.Kind != AtomNode || node.Token.Kind != lexer.Name || node.Token.Value != want || node.Token.Text != want {
+		t.Fatalf("high-byte name node = %#v, want original byte spelling", node)
+	}
+}
