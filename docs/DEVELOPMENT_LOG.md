@@ -356,3 +356,11 @@
 - 每个用例同时断言 `*LexError`、精确错误消息，以及跳过空白和换行后的起始位置（offset/line/column）。
 - 没有新增测试文件，也没有改变语言支持范围。
 - 当前 GitHub Actions Run 229 的 job 已结束但 `steps=null`、`logs_url=null`；日志下载也未返回可用日志。因此无法判断源码是否进入 runner 执行阶段，本轮新增测试尚未得到真实 Go 执行验证。
+
+## 2026-12-17 — Binary Primitive 截断输入分支
+
+- 在现有 `lexer/lexer_test.go` 增加表驱动测试，覆盖 Binary Token 132–149 的常见 primitive header/payload 截断路径。
+- 补齐 133/135 little-endian integer、138/139/140 real、142 short string 长度与 payload、143/144 long string 长度头与 payload，以及 149 representation/count header 的短输入。
+- 补充 137 合法 representation header 后缺少数值 payload 的情况。
+- 该轮只扩展集中测试文件，不新增测试文件、不改变 Lexer 行为。
+- 测试目前仍未在 Go runtime 中执行；新增用例的编译与通过状态、覆盖率变化均待 CI/本地真实执行确认。
