@@ -566,3 +566,11 @@ go vet ./...
 - 修改：`lexer/lexer.go`；沿用既有集中式换行测试，不新增测试文件。
 - 提交：`1792c6af96b064c29232b583a0b62636949cb0ff`。
 - 验证状态：等待 Go CI 的实际步骤与日志。当前解析语句覆盖率仍未测量，不能标记为 100%。
+
+
+## 2026-12-17 — Lexer Token Kind 与错误格式补测
+
+- 清理 `skipSpaceAndComments` 的无效 error 返回值，明确该函数只负责跳过空白和注释。
+- 在集中测试文件 `lexer/lexer_test.go` 中补齐 `Kind.String()` 所有已定义 token kind、未知 kind 回退及 `LexError.Error()` 格式化断言。
+- 相关提交：`0e714410dda2eb5b9b137281f424ab5c1bca86ad`、`86c69681e7a927a18fceaf51f821bacd46930995`。
+- 最新 CI Run 480（提交 `86c6968`）仍返回 failure，但 GitHub API 未提供 job steps 和日志（均为 null）；无法判断是代码测试失败还是 Runner/日志服务异常。未取得有效 Go 测试和覆盖率报告，不得宣称通过或达到 100%。
