@@ -496,7 +496,6 @@ func TestParseBinaryObjectSequenceHonorsMaxDepth(t *testing.T) {
 		t.Fatalf("depth 2 should accept one nested binary array: %v", err)
 	}
 }
-
 func TestParseBinaryObjectSequenceRecursiveArrayReference(t *testing.T) {
 	payload := []byte{9, 0, 0, 1, 0, 0, 0, 0}
 	tokens, err := lexer.New(append([]byte{128, 1, 0, 12}, payload...)).All()
@@ -996,8 +995,7 @@ func TestParseUnterminatedCompositesReportEndPosition(t *testing.T) {
 				t.Fatalf("error = %#v, want *SyntaxError", err)
 			}
 			want := lexer.Position{Offset: len(source), Line: 1, Column: len(source) + 1}
-			if syntaxErr.Position != want {
-				t.Fatalf("truncated composite position = %+v, want %+v", syntaxErr.Position, want)
+			if syntaxErr.Position != want {				t.Fatalf("truncated composite position = %+v, want %+v", syntaxErr.Position, want)
 			}
 		})
 	}
@@ -1483,5 +1481,35 @@ func TestParsePreservesHighByteNameSource(t *testing.T) {
 	want := string(source)
 	if node.Kind != AtomNode || node.Token.Kind != lexer.Name || node.Token.Value != want || node.Token.Text != want {
 		t.Fatalf("high-byte name node = %#v, want original byte spelling", node)
+	}
+}
+
+// TestParseBinaryObjectSequenceAcceptsArrayAtExactDepthLimit ensures the
+// maximum depth is inclusive for a referenced array and that scalar leaves
+// do not consume additional composite nesting depth.
+func TestParseBinaryObjectSequenceAcceptsArrayAtExactDepthLimit(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 1, Value: int64(42)},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}
+	program, err := NewWithMaxDepth(tokens, 2).Parse()
+	if err != nil {
+		t.Fatalf("array at the exact composite depth limit should parse: %v", err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("unexpected BOS program shape: %#v", program)
+	}
+	array := program.Nodes[0].Children[0]
+	if array.Kind != ArrayNode || len(array.Children) != 1 ||
+		array.Children[0].Token.Kind != lexer.Integer ||
+		array.Children[0].Token.Value != int64(42) {
+		t.Fatalf("exact-depth array materialized incorrectly: %#v", array)
 	}
 }
