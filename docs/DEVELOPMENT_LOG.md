@@ -1511,3 +1511,10 @@
 - 对 Go CI Run `50027369494` 与 Runner Diagnostic Run `50027369487` 执行 failed-job retry，GitHub 接受重试请求。
 - Go CI attempt 2 Job `154217500930` 再次 failure，Jobs API 仍返回 `steps=null`、`logs_url=null`；Runner Diagnostic attempt 2 同样未提供可执行步骤。未观察到 Go test / coverage 命令执行。
 - 重试仅验证了 runner 启动阻塞仍存在，不构成源码测试结果。Lexer / Parser 覆盖率保持未测量；没有新增测试文件或改动解析实现。
+
+## 2026-12-17 — Latest main audit (commit a152b61)
+
+- Re-read the current `main` source and package tests after the latest parser token-kind regression commit. The consolidated test inventory is Lexer 152 Test/Fuzz functions in `lexer/lexer_test.go` and Parser 101 in `parser/parser_test.go`; tests remain grouped by module and no test files were added.
+- The latest Go CI run is `50030550806` (attempt 2), job `154228217750`. It concluded with failure before runner allocation: `runner_id=0`, `steps=[]`. This provides no evidence that checkout, Go tests, race, fuzz, vet, or coverage collection executed.
+- A local shallow clone was also attempted, but this environment could not resolve `github.com`; no local Go command could run. Therefore lexer/parser statement coverage remains **unmeasured** and no pass/fail claim is made about the current source.
+- Static review confirms the recent parser tests now cover unknown token kinds and retain the existing malformed-payload, binary-reference, recursion-path, and depth-boundary suites. Without an executable coverage profile, adding speculative tests would not identify the remaining uncovered statements. Next action is to restore an executing runner or Go workspace, collect independent package coverage profiles, and target only measured gaps.
