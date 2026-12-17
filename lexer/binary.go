@@ -86,7 +86,7 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 		return l.token(String, start, string(value)), nil
 	case 145, 146:
 		p, err := read(1); if err != nil { return fail(err.Error()) }
-		return l.token(EncodedName, start, EncodedSystemName{Index: p[0], Literal: typ == 145}), nil
+		return l.token(EncodedName, start, EncodedSystemName{Index: uint32(p[0]), Literal: typ == 145}), nil
 	case 147, 148:
 		return fail("reserved Display PostScript binary token")
 	case 149:
@@ -265,12 +265,13 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				obj.Value = math.Ldexp(float64(signedValue), -int(obj.Length))
 			}
 		case 3, 6: // name / immediately evaluated name
-			switch obj.Length {
+			switch int16(obj.Length) {
 			case 0:
 				return nil, fmt.Errorf("object %d uses reserved user-name encoding", i)
-			case 0xffff:
+			case -1:
 				obj.Value = EncodedSystemName{Index: rawValue, Literal: !obj.Executable}
 			default:
+				if int16(obj.Length) < 0 { return nil, fmt.Errorf("object %d has reserved negative name length %d", i, int16(obj.Length)) }
 				if rawValue > uint32(len(payload)) || uint64(rawValue)+uint64(obj.Length) > uint64(len(payload)) {
 					return nil, fmt.Errorf("object %d name offset is outside sequence bounds", i)
 				}
