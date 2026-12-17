@@ -292,6 +292,11 @@ func FuzzParserNeverPanics(f *testing.F) {
 	} {
 		f.Add(bosSequence(1, payload))
 	}
+	sharedArrayTarget := append(bosRecord(9, 1, 16), bosRecord(9, 1, 16)...)
+	sharedArrayTarget = append(sharedArrayTarget, bosRecord(1, 0, 42)...)
+	f.Add(bosSequence(2, sharedArrayTarget))
+	mutualArrayCycle := append(bosRecord(9, 1, 8), bosRecord(9, 1, 0)...)
+	f.Add(bosSequence(1, mutualArrayCycle))
 	// Include primitive binary tokens, homogeneous arrays, and mixed ASCII/binary streams.
 	for _, seed := range [][]byte{
 		{132, 0, 0, 0, 42}, {133, 42, 0, 0, 0},
