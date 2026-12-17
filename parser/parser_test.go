@@ -4486,3 +4486,51 @@ func TestCloneTokenValueKeepsAdjacentSliceRegionsSeparate(t *testing.T) {
 		}
 	})
 }
+
+func TestCloneTokenValueMergesTransitiveOverlappingSliceRegions(t *testing.T) {
+	t.Run("any slices", func(t *testing.T) {
+		backing := []any{int64(0), int64(1), int64(2), int64(3), int64(4), int64(5)}
+		first, second, third := backing[:1:2], backing[1:2:3], backing[3:4:3]
+		cloned := cloneTokenValue([]any{first, second, third}).([]any)
+		clonedFirst := cloned[0].([]any)
+		clonedSecond := cloned[1].([]any)
+		clonedThird := cloned[2].([]any)
+		clonedFirstFull := clonedFirst[:cap(clonedFirst)]
+		clonedSecondFull := clonedSecond[:cap(clonedSecond)]
+		clonedFirstFull[1] = int64(11)
+		if clonedSecond[0] != int64(11) {
+			t.Fatalf("first and second any views lost overlap: %#v %#v", clonedFirst, clonedSecond)
+		}
+		clonedSecondFull[2] = int64(33)
+		if clonedThird[0] != int64(33) {
+			t.Fatalf("second and third any views lost overlap: %#v %#v", clonedSecond, clonedThird)
+		}
+		backing[3] = int64(99)
+		if clonedThird[0] != int64(33) {
+			t.Fatal("transitively merged any views still alias caller storage")
+		}
+	})
+
+	t.Run("byte slices", func(t *testing.T) {
+		backing := []byte{0, 1, 2, 3, 4, 5}
+		first, second, third := backing[:1:2], backing[1:2:3], backing[3:4:3]
+		cloned := cloneTokenValue([]any{first, second, third}).([]any)
+		clonedFirst := cloned[0].([]byte)
+		clonedSecond := cloned[1].([]byte)
+		clonedThird := cloned[2].([]byte)
+		clonedFirstFull := clonedFirst[:cap(clonedFirst)]
+		clonedSecondFull := clonedSecond[:cap(clonedSecond)]
+		clonedFirstFull[1] = 11
+		if clonedSecond[0] != 11 {
+			t.Fatalf("first and second byte views lost overlap: %v %v", clonedFirst, clonedSecond)
+		}
+		clonedSecondFull[2] = 33
+		if clonedThird[0] != 33 {
+			t.Fatalf("second and third byte views lost overlap: %v %v", clonedSecond, clonedThird)
+		}
+		backing[3] = 99
+		if clonedThird[0] != 33 {
+			t.Fatal("transitively merged byte views still alias caller storage")
+		}
+	})
+}
