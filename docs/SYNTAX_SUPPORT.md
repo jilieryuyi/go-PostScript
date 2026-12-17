@@ -67,8 +67,8 @@
 
 - [x] PostScript 空白字节：NUL、HT、LF、FF、CR、SP。
 - [x] % 行注释及 LF/CR/CRLF 行结束。
-- [x] 十进制整数、正负号、实数、小数点前后省略数字、指数形式。
-- [x] 2–36 进制 radix integer，及基数/数字越界和畸形形式。
+- [x] 十进制整数、正负号、实数、小数点前后省略数字、指数形式及整数超出 int64 后转实数。
+- [x] 2–36 进制 radix integer、无符号数字约束、数字越界和 64-bit two's-complement 位模式。
 - [x] Executable name、literal name（包括空名称 /）、immediately evaluated name（//name）、#xx 名称转义和畸形名称。
 - [x] 嵌套括号字符串、标准转义、未知转义、八进制转义、行续接和行结束归一化。
 - [x] 十六进制字符串：空字符串、空白、奇数 nibble、非法字符和未终止输入。
@@ -111,3 +111,11 @@
 - Radix number 的 base 必须是无符号十进制整数且处于 2..36；number 按指定基数解释。
 
 规范依据：Adobe《PostScript Language Reference》第三版，3.2 节 pp. 28–31、3.12.2 节 pp. 121–122。立即求值名称的字典查找/替换属于扫描期语义，当前 Parser 只保留语法信息，后续 Runtime/Scanner integration 再实现查找与替换。
+
+
+### 本轮规范核验补充（PLRM 第三版）
+- Slash-only token `/` 已按规范作为空 literal name 接受。
+- `//name` 已作为独立 immediately evaluated name token 保留；名称查找和替换不属于结构 Parser。
+- 数值语法已与 Go 的 ParseFloat 接受范围解耦；只接受 PostScript 十进制 real 形式。
+- Radix number 的数值串按无符号数字处理，并按 64-bit two's-complement 解释结果。
+- 以上仍需 CI 实际执行和覆盖率测量后，才可从 implemented/test-written 升级到 tested。
