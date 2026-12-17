@@ -210,16 +210,16 @@ func TestParseRejectsUnknownTokenKind(t *testing.T) {
 }
 
 func TestParseAllAtomKinds(t *testing.T) {
-	program := parseSource(t, "12 1.5 executable /literal (text)")
-	if len(program.Nodes) != 5 {
-		t.Fatalf("got %d atoms, want 5", len(program.Nodes))
+	program := parseSource(t, "12 1.5 executable /literal //early (text)")
+	if len(program.Nodes) != 6 {
+		t.Fatalf("got %d atoms, want 6", len(program.Nodes))
 	}
 	for i, node := range program.Nodes {
 		if node.Kind != AtomNode {
 			t.Errorf("node %d kind = %v, want AtomNode", i, node.Kind)
 		}
 	}
-	want := []lexer.Kind{lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.String}
+	want := []lexer.Kind{lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String}
 	for i, kind := range want {
 		if program.Nodes[i].Token.Kind != kind {
 			t.Errorf("atom %d token kind = %v, want %v", i, program.Nodes[i].Token.Kind, kind)
