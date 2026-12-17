@@ -410,3 +410,11 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 测试断言所有无效状态均不改变 Lexer 的 offset、line、column；正常推进与 CRLF 分段行为仍由现有测试覆盖。没有新增测试文件。
 - 变更提交：1164919（test lexer opaque advance guard paths）。这是静态补测，不代表已执行成功或覆盖率已提升到某个数值。
 - 当前 GitHub Actions runner 仍需单独核验；只有取得实际 go test 和 coverprofile 后，才能确认测试编译/通过并更新语句覆盖率。100% 解析覆盖目标仍未验收。
+
+
+## 2026-12-17 — Parser composite helper 前置条件补测
+
+- 在既有 parser/parser_test.go 中增加 TestParseCompositePreconditionErrors，覆盖 parseComposite 的 nil receiver、空 token 流、非法 NodeKind、错误 closing token、错误 opening token、最大深度拒绝路径。
+- 增加 TestParseDictionaryPreconditionErrors，覆盖 parseDictionary 的 nil receiver、空 token 流、错误 opening token、最大深度拒绝路径，并检查拒绝时 depth 不被意外改变。
+- 测试仍集中在 Parser 模块原有测试文件；未增加测试文件，未改动生产解析代码。
+- 提交：2264e06。测试尚未执行；当前 Actions Runner 分配阻塞仍未解决，故不能报告编译/通过或覆盖率数值。
