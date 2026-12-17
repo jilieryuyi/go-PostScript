@@ -50,3 +50,14 @@
 - `.github/workflows/ci.yml` 已包含 gofmt、全量测试、Lexer/Parser 独立覆盖率、race、fuzz 与 vet；本轮未重复添加无效工作流步骤。
 - Parser/Lexer Go 语句覆盖率：**未测量**。语言语法清单也尚未完成规范逐项核验；不能将测试函数数量或静态清单勾选等同于 100% 语言解析覆盖率。
 - 下一步：先恢复 Actions runner 或获得可访问仓库源码的本地 Go 执行环境；运行 `gofmt -l`、`go test ./...`、两个独立 coverprofile、`go test -race ./...`、Fuzz 与 `go vet ./...`，然后按实际未覆盖语句补测，保持模块测试集中。
+
+
+## 2026-12-17 — Go CI #1068 / Runner Diagnostic #356 重试结果
+
+- 审计源码基线：`main` 的 `ec9a38cd9921aac817b0a732503380727a89c4fb`。本轮未改动 Lexer/Parser 生产代码。
+- 对 Go CI Run `50053900667`（#1068）和 Runner Diagnostic Run `50053900426`（#356）再次执行失败任务重跑。重跑后 Go CI 仍为 failure；诊断工作流四个平台（Ubuntu 22.04、Ubuntu 24.04、Windows、macOS）也均为 failure。
+- Go CI Job `154307406545` 与四个诊断 Job `154307425784`、`154307426266`、`154307426293`、`154307426403` 的步骤信息均未返回（`steps: null`）。没有 checkout、gofmt、Go 编译、测试、覆盖率、race、fuzz 或 vet 的可验证执行记录。
+- 现有证据只支持“Actions jobs 未提供可执行步骤记录且运行失败”，不足以断言是 GitHub 平台故障、账户配额、Runner 配置或仓库工作流语法中的哪一种根因。继续修改 Parser/Lexer 或增加测试无法解决尚未定位的启动阻塞，因此本轮不作无依据的代码变更。
+- Lexer 与 Parser 测试仍分别集中于 `lexer/lexer_test.go`、`parser/parser_test.go`；上次静态审计分别为 171 / 130 个顶层 Test/Fuzz 声明且无重名。此为源码静态统计，不是测试通过证据。
+- 语句覆盖率仍**未测量**，没有 `lexer.cover`、`parser.cover` 或覆盖率 artifact。100% 语言解析目标尚未验收。
+- 下一步需取得可运行的 GitHub-hosted/self-hosted runner 或本地可访问源码的 Go 环境；执行全量测试与 Lexer/Parser 独立 coverprofile，再按真实未覆盖语句和 PostScript 语言规范逐项补测。
