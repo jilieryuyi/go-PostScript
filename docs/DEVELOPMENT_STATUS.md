@@ -435,3 +435,10 @@ go vet ./...
 - 该行为由 PostScript Language Reference 第 3.12 节明确规定：128–159 范围的 Binary Token 引导字节会终止前一个 ASCII 名称或数字 token。
 - 测试仍集中于 `lexer/lexer_test.go`，没有增加测试文件。新增测试提交：`1bf6b90d3d1d8d8f1e2eda5f52fb1ff1fdcebe42`。
 - 本轮未获得可验证的 Go 测试执行结果；CI Job 的步骤与日志字段仍为空。
+
+## 2026-12-17 — Binary Token 与前缀名称边界
+
+- 新增 `TestLexBinaryTokenTerminatesPrefixedNames`，覆盖 `/literal` 与 `//immediate` 两类前缀名称紧接 Binary Token 132 的情况。
+- 验证名称 token 类型和值、后续二进制整数值及其字节偏移，确保二进制引导字节终止名称扫描，不被吞入名称内容。
+- 测试仍集中在 `lexer/lexer_test.go`。代码测试提交：`4d2db9fe2be6e3ec6ecbf5d8e372f3a05286a952`。
+- CI 目前仍未提供可核验的 job steps 或日志，因此本轮不报告测试通过或覆盖率数值。
