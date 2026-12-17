@@ -2899,6 +2899,16 @@ func TestCloneTokenValueByteSlicesDetachesBytesAndPreservesNilness(t *testing.T)
 	if clonedNil != nil {
 		t.Fatalf("cloned nil bytes = %#v, want nil", clonedNil)
 	}
+	var nilValues []any
+	emptyValues := make([]any, 0)
+	clonedNilValues := cloneTokenValue(nilValues).([]any)
+	clonedEmptyValues := cloneTokenValue(emptyValues).([]any)
+	if clonedNilValues != nil {
+		t.Fatalf("cloned nil values = %#v, want nil", clonedNilValues)
+	}
+	if clonedEmptyValues == nil || len(clonedEmptyValues) != 0 {
+		t.Fatalf("cloned empty values = %#v, want non-nil empty slice", clonedEmptyValues)
+	}
 
 	var nilSequence *lexer.BinaryObjectSequence
 	if got := cloneTokenValue(nilSequence); got != (*lexer.BinaryObjectSequence)(nil) {
