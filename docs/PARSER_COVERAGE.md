@@ -527,3 +527,11 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 
 - 在已有 Array/Dictionary 游标回滚测试基础上，增加嵌套错误传播验证：Array 内嵌 Array、Array 内嵌 Dictionary、Dictionary 内嵌 Array、Dictionary 内嵌 Dictionary。子结构失败时，所有外层解析器均回滚到最外层起始 Token，且 `depth` 恢复为 0。
 - 测试集中追加到 `parser/parser_test.go`，未创建新测试文件。测试提交：`068f1d5`；格式整理：`493fc58`。尚未在 Go runner 上执行测试，覆盖率未测量。
+
+
+## 2026-12-17 — Go CI retry still blocked before runner allocation
+
+- 当前 main 基线：`11ca90fc1e4fd67c943f12ee9987668b4bbe5bea`。本轮对 Go CI Run `50072796300` 的失败 Job 发起重试（attempt 2）；重试 Job `154374236389` 很快以 failure 结束，Jobs API 返回 `runner_id=null`、`steps=null`、`logs_url=null`。下载该 Job 日志端点返回 `BlobNotFound`，没有 checkout、Go setup、测试或覆盖率命令的执行证据。
+- 同一提交 Runner Diagnostic Run `50072796364` 的四个平台 Job 均在数秒内失败，`runner_id=0` 且 `steps=[]`。结合 Go CI 的重试结果，问题仍位于 Actions Job/Runner 分配或启动阶段；现有证据不足以断言是仓库配置、账户额度还是 GitHub 服务端原因。
+- 重新读取当前测试入口，Lexer 与 Parser 仍分别集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`，未新增分散测试文件。本轮不基于静态猜测补写覆盖率测试，也不修改解析器生产逻辑。
+- 本轮未执行 `go test ./...`、Race、Fuzz、Vet，未生成 `lexer.cover` / `parser.cover`。Lexer/Parser 语句覆盖率继续标记为**未测量**，100% 目标未验收。恢复 Runner 后，必须先取得实际 coverprofile，再按未覆盖语句在现有模块测试文件中补齐。
