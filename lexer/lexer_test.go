@@ -196,14 +196,15 @@ func TestLexHexStrings(t *testing.T) {
 }
 
 func TestLexASCII85ZeroTupleAndWhitespace(t *testing.T) {
-	for _, source := range []string{"<~z~>", "<~ \\nz\\t~>", "<~\\x00\\t87cUR\\fD_*#TDfTZ)+T ~>"} {
-		tokens, err := New([]byte(source)).All()
-		if err != nil {
-			t.Fatalf("%q: %v", source, err)
-		}
-		if tokens[0].Value != "\x00\x00\x00\x00" {
-			t.Errorf("%q decoded as %q", source, tokens[0].Value)
-		}
+	tests := []struct { source, want string }{
+		{"<~z~>", "\x00\x00\x00\x00"},
+		{"<~ \nz\t~>", "\x00\x00\x00\x00"},
+		{"<~\x00\t87cUR\fD_*#TDfTZ)+T ~>", "Hello, world!"},
+	}
+	for _, tt := range tests {
+		tokens, err := New([]byte(tt.source)).All()
+		if err != nil { t.Fatalf("%q: %v", tt.source, err) }
+		if tokens[0].Value != tt.want { t.Errorf("%q decoded as %q, want %q", tt.source, tokens[0].Value, tt.want) }
 	}
 }
 
