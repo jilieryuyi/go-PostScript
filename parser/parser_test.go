@@ -38,6 +38,13 @@ func TestParseRejectsMalformedComposites(t *testing.T) {
 	}
 }
 
+func TestParseNestingLimit(t *testing.T) {
+	tokens, err := lexer.New([]byte("[[[1]]]")).All()
+	if err != nil { t.Fatal(err) }
+	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err == nil { t.Fatal("expected nesting depth error") }
+	if _, err := NewWithMaxDepth(tokens, 3).Parse(); err != nil { t.Fatalf("depth 3 should parse: %v", err) }
+}
+
 func TestParseEmptyProgram(t *testing.T) {
 	program := parseSource(t, "% only a comment")
 	if len(program.Nodes) != 0 { t.Fatalf("got %d nodes", len(program.Nodes)) }
