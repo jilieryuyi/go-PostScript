@@ -144,3 +144,10 @@
 - Parser 修复提交：`270f604b83a2ecaa27380e8011316a3bf778d5f3`、`ffb0c6c7a1def085c9ccd0cd65dbfb04ccd3b3e0`、`003e3ef665cb97cd387450aa33883647f673391a`。现在在克隆前先遍历可达 token payload / binary sequence，按地址区间排序并合并重叠的 `[]any` / `[]byte` 视图，再从统一的 detached backing region 生成各个切片视图；`[]any` 区域采用延迟填充并先标记已填充，避免循环引用递归。
 - 回退克隆路径也在登记 region 时先标记为 populated，防止循环 payload 在递归克隆期间重复填充。相邻但不重叠的地址区间不合并，避免把独立分配误当成共享 backing array。
 - 测试文件仍集中在 `parser/parser_test.go`，没有新建单测文件。当前 GitHub Actions 仍未提供可验证的 Go 测试 steps / logs；本次修复与回归用例尚未获得实际执行结果。Lexer/Parser 语句覆盖率仍为**未测量**，不能宣称该回归用例已通过或覆盖率已达 100%。
+
+## 2026-12-17 — 跨 Token 快照的逆序别名回归
+
+- 在现有 `parser/parser_test.go` 增加 `TestNewPreservesReverseOrderOverlappingAnySlicesAcrossTokens`，通过 `New` 的真实构造入口传入两个 token：第一个携带内部视图，第二个携带起点更早的宽视图。
+- 测试检查两个 token payload 克隆后仍共享同一重叠元素，修改其中一个克隆视图可从另一个视图观察到，同时原始 backing array 的后续修改不会污染 Parser 快照。
+- 测试集中原则保持不变，没有新增文件。对应测试提交：`3eeb69ff94d7ea3b175cda22d820a832216254d8`。
+- 截至本次查询，GitHub 提交工作流查询尚未返回该提交的 workflow run；此前 Runner Diagnostic 的四平台 jobs 均无 steps / logs。该新增用例尚未执行验证，覆盖率仍未测量。不得将静态审查等同于测试通过。
