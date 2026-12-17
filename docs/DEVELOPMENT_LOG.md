@@ -817,3 +817,11 @@
 - 删除无效状态字段及不可达分支；现有 `advance` 仍直接将 CR 与紧随其后的 LF 合并为一次换行，保持 CR、LF、CRLF 的既有位置语义。
 - 没有新增测试文件；换行行为继续由 `lexer/lexer_test.go` 中已有的 CR/LF、CRLF、二进制载荷边界测试覆盖。
 - 代码提交：`1792c6af96b064c29232b583a0b62636949cb0ff`。尚未取得有效 Runner 日志，不能声称测试通过；本次修改需在 CI 恢复后验证。
+
+
+## 2026-12-17 — Lexer 无错误路径与 Token 文本覆盖
+
+- 将 `skipSpaceAndComments` 从无意义的 `error` 返回函数改为无返回值函数；该实现只推进空白与注释，不存在错误分支，调用方不再保留永远不会触发的错误检查。
+- 在既有 `lexer/lexer_test.go` 集中补充所有 Token Kind 的 `String()` 映射（含未知 Kind 回退）以及 `LexError.Error()` 格式化断言。
+- 代码提交：`0e714410dda2eb5b9b137281f424ab5c1bca86ad`、`86c69681e7a927a18fceaf51f821bacd46930995`。
+- 验证限制：GitHub Actions job 仍未返回 steps/logs，当前环境也未能取得 Go 执行结果；新增测试和代码变更均未标记为已通过。语句覆盖率必须待有效 coverage profile 生成后再报告。
