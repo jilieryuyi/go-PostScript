@@ -1095,3 +1095,89 @@ func TestLexBinaryObjectSequenceDisregardsEmptyCompositeOffsets(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryFixedPointRepresentationBoundaries(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		kind Kind
+		want any
+	}{
+		{"32be-scale-zero-min", []byte{137, 0, 0x80, 0, 0}, Integer, int64(-2147483648)},
+		{"32be-scale-max", []byte{137, 31, 0x7f, 0xff, 0xff}, Real, math.Ldexp(float64(0x7fffffff), -31)},
+		{"16be-scale-zero-min", []byte{137, 32, 0x80, 0}, Integer, int64(-32768)},
+		{"16be-scale-max", []byte{137, 47, 0x7f, 0xff}, Real, math.Ldexp(float64(32767), -15)},
+		{"32le-scale-zero-min", []byte{137, 128, 0, 0, 0, 0x80}, Integer, int64(-2147483648)},
+		{"32le-scale-max", []byte{137, 159, 0xff, 0xff, 0xff, 0x7f}, Real, math.Ldexp(float64(0x7fffffff), -31)},
+		{"16le-scale-zero-min", []byte{137, 160, 0, 0x80}, Integer, int64(-32768)},
+		{"16le-scale-max", []byte{137, 175, 0xff, 0x7f}, Real, math.Ldexp(float64(32767), -15)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New(tt.source).All()
+			if err != nil { t.Fatal(err) }
+			if len(tokens) != 1 || tokens[0].Kind != tt.kind || !reflect.DeepEqual(tokens[0].Value, tt.want) {
+				t.Fatalf("got %#v, want kind=%v value=%#v", tokens, tt.kind, tt.want)
+			}
+		})
+	}
+}
+
+func TestLexHomogeneousNumberArrayRepresentationBoundaries(t *testing.T) {
+	tests := []struct {
+		name string
+		rep byte
+		count []byte
+		payload []byte
+		want any
+	}{
+		{"fixed32-be-scale-zero", 0, []byte{0, 1}, []byte{0x80, 0, 0, 0}, []any{int64(-2147483648)}},
+		{"fixed32-be-scale-max", 31, []byte{0, 1}, []byte{0x7f, 0xff, 0xff, 0xff}, []any{math.Ldexp(float64(0x7fffffff), -31)}},
+		{"fixed16-be-scale-zero", 32, []byte{0, 1}, []byte{0x80, 0}, []any{int64(-32768)}},
+		{"fixed16-be-scale-max", 47, []byte{0, 1}, []byte{0x7f, 0xff}, []any{math.Ldexp(float64(32767), -15)}},
+		{"ieee-be", 48, []byte{0, 1}, []byte{0x3f, 0x80, 0, 0}, []any{float64(1)}},
+		{"native-real", 49, []byte{0, 1}, func() []byte { b := make([]byte, 4); binary.NativeEndian.PutUint32(b, math.Float32bits(1)); return b }(), []any{float64(1)}},
+		{"fixed32-le-scale-zero", 128, []byte{1, 0}, []byte{0, 0, 0, 0x80}, []any{int64(-2147483648)}},
+		{"fixed32-le-scale-max", 159, []byte{1, 0}, []byte{0xff, 0xff, 0xff, 0x7f}, []any{math.Ldexp(float64(0x7fffffff), -31)}},
+		{"fixed16-le-scale-zero", 160, []byte{1, 0}, []byte{0, 0x80}, []any{int64(-32768)}},
+		{"fixed16-le-scale-max", 175, []byte{1, 0}, []byte{0xff, 0x7f}, []any{math.Ldexp(float64(32767), -15)}},
+		{"ieee-le", 176, []byte{1, 0}, []byte{0, 0, 0x80, 0x3f}, []any{float64(1)}},
+		{"native-real-le", 177, []byte{1, 0}, func() []byte { b := make([]byte, 4); binary.NativeEndian.PutUint32(b, math.Float32bits(1)); return b }(), []any{float64(1)}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte{149, tt.rep}
+			source = append(source, tt.count...)
+			source = append(source, tt.payload...)
+			tokens, err := New(source).All()
+			if err != nil { t.Fatal(err) }
+			if len(tokens) != 1 || tokens[0].Kind != HomogeneousNumberArray || !reflect.DeepEqual(tokens[0].Value, tt.want) {
+				t.Fatalf("got %#v, want %#v", tokens, tt.want)
+			}
+		})
+	}
+}
+
+func TestLexHomogeneousNumberArrayRejectsReservedRepresentations(t *testing.T) {
+	for _, rep := range []byte{50, 127, 178, 255} {
+		source := []byte{149, rep, 0, 0}
+		if _, err := New(source).All(); err == nil {
+			t.Errorf("representation %d: expected syntax error", rep)
+		}
+	}
+}
+
+func TestLexHomogeneousNumberArrayZeroLengthAndTrailingToken(t *testing.T) {
+	source := []byte{149, 0, 0, 0, '7'}
+	tokens, err := New(source).All()
+	if err != nil { t.Fatal(err) }
+	if len(tokens) != 2 || tokens[0].Kind != HomogeneousNumberArray {
+		t.Fatalf("tokens = %#v, want empty array followed by integer token", tokens)
+	}
+	values, ok := tokens[0].Value.([]any)
+	if !ok || len(values) != 0 { t.Fatalf("empty homogeneous array = %#v", tokens[0].Value) }
+	if tokens[1].Kind != Integer || tokens[1].Value != int64(7) {
+		t.Fatalf("trailing token = %#v, want integer 7", tokens[1])
+	}
+}
