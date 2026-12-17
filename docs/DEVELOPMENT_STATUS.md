@@ -718,3 +718,13 @@
 - **测试文件组织：符合当前约束**。Lexer 测试集中于 `lexer/lexer_test.go`（173 个 Test/Fuzz 声明）；Parser 测试集中于 `parser/parser_test.go`（156 个 Test/Fuzz 声明）。声明数不能替代语句覆盖率数据。
 - **本轮源码变更：无**。没有 coverage profile 和未覆盖行数据，不对生产解析逻辑或测试做猜测性修改。
 - **解除阻塞后的验收顺序**：`go test ./...` → `go test ./lexer -coverprofile=lexer.cover` 与 `go test ./parser -coverprofile=parser.cover` → `go tool cover -func` → 在两个现有测试文件中定向补齐 → Race/Fuzz/Vet。
+
+
+
+## 2026-12-18 — main HEAD b2186d4：单 Runner 诊断复核
+
+- 最新 main 代码提交：`b2186d40bb30f10d239072733cd9c8ec7a8b96c9`；随后仅更新开发日志。
+- Runner Diagnostic 已从四平台并发收敛为单个 Ubuntu 24.04 job，但 Run `50186049920` 的首次执行和 attempt 2 重试仍均在 workflow steps 启动前失败。Go CI Run `50186049841` 的首次执行及 attempt 2 重试同样没有 steps；重试 Job `154771218144` 未运行 checkout、Go setup 或测试。
+- **Lexer / Parser 语句覆盖率：未测量，100% 未验收。** 没有 coverage artifact 或可用执行日志，不能把 CI workflow 配置当作测试结果。
+- 测试仍分别集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`；本轮没有新增分散测试文件，也没有生产解析器或测试代码修改。
+- 阻塞需要检查仓库/组织 GitHub Actions hosted-runner availability、Billing、并发额度与 Actions 策略。恢复后先执行 `go test ./...`，再采集 Lexer/Parser 独立 coverprofile，按实际未覆盖语句补测，最后执行 Race/Fuzz/Vet。
