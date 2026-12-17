@@ -1390,3 +1390,11 @@
 - CI workflow 已包含完整测试和覆盖率采集命令，当前问题不在缺少 coverage step。最新 Go CI Run `50015091868` 的 Job `154175930411` failure 且无执行 steps；Runner Diagnostic Run `50015091945` 同样失败。测试步骤未启动，故没有新的测试或覆盖率数据。
 - 本轮没有改动解析器生产代码或测试文件：缺少可运行的 coverprofile 时，无法可靠识别遗漏语句，继续堆叠推测性测试会增加重复用例而不能证明覆盖率提升。
 - 结论：这是一次静态审计与执行通道复核，不是测试验收。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。Runner 恢复后，按实际 coverprofile 定点补测，并继续保持每个模块的测试集中存放。
+
+
+### 2026-12-17 — 最新 Go CI Job 重试复核
+
+- 基于当前 main HEAD `89943612265a33041f552df44ffeb68a201f4493`，对 Go CI Run `50016082296` 的失败 Job `154177429674` 发起单 Job 重试；GitHub 接受重试后生成 Job `154178288784`。
+- 重试 Job 曾进入 `queued`，随后以 `failure` 结束；Jobs API 仍返回 `steps=null`，没有 checkout、setup-go 或测试命令的执行记录。
+- 本次重试没有生成测试日志或 coverage artifact；Lexer / Parser 覆盖率仍无有效数据，100% 语句覆盖率未验收。该结果不能归因于 Go 测试失败。
+- 本轮只复核并记录 CI 执行状态，没有改动解析器生产代码或测试代码；继续保持 Parser 与 Lexer 测试分别集中在各自模块测试文件。
