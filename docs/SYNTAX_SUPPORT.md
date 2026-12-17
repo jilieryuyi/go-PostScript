@@ -213,7 +213,8 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 
 
 ### BOS 系统名称索引边界
-- 扩展系统名称 resolver 边界测试：对 BOS Type 3 与 Type 6 分别传入最大 `uint32` 索引（`0xffffffff`），验证 resolver 收到的索引不发生截断/符号转换，且可正常解析。测试合并在既有 `lexer/lexer_test.go`。提交：`3c77b8ab9e7b2b43cf292a0ce557e39cd36cb23c`。
+- 更正此前错误的边界预期：BOS 名称对象的 value 字段按有符号 32 位整数读取，符号位为 1 的值是负索引，不能作为有效系统名称索引传给 resolver。
+- `lexer/lexer_test.go` 验证最大非负索引 `0x7fffffff` 可完整传递给 resolver，并覆盖 Type 3/Type 6 对 `0x80000000`、`0xffffffff` 负索引的拒绝。
 
 
 ### BOS 字符串与名称共享数据区
