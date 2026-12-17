@@ -109,3 +109,10 @@
 - 已触发 main 分支 GitHub Actions；当前 workflow job 仍以 failure 结束，job 无 steps / 无 runner 日志，无法确认测试是否启动。
 - 本地环境无法从 GitHub 获取私有仓库源码，尚未执行本地 go test。
 - 仍不宣称测试通过或解析覆盖率 100%；下一阶段继续逐项核对 PLRM 词法规则，并恢复可用的测试执行环境。
+
+
+### 词法边界再补充
+- 依据 PLRM 第三版 3.2 节：radix number 的数字串为无符号；实现改用 ParseUint 并将 64-bit 位模式按 two's-complement 映射到 int64。
+- 十进制整数超出 int64 但仍可由 float64 表示时，按规范方向转换为 Real。
+- 十六进制解码器增加输入长度严格校验，避免短输入导致越界访问，并移除逐字节临时切片分配。
+- 对应测试仍集中在 lexer/lexer_test.go，没有增加零散测试文件。
