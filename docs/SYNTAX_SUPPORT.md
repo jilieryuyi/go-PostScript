@@ -35,7 +35,7 @@
 | Flat program | 顶层对象序列 | implemented |
 | Procedure | 嵌套过程体 | implemented |
 | Array construction | 数组语法结构 | implemented |
-| Dictionary construction | 字典语法结构 | implemented |
+| Dictionary construction | 保留 `<< ... >>` 操作数序列；键值数量/类型由执行阶段验证 | implemented |
 | Literal/executable distinction | 保留对象执行属性 | implemented |
 | Nested composites | 任意合法嵌套结构及深度限制 | implemented |
 | Empty composites | 空数组、空字典、空过程 | implemented |
@@ -84,7 +84,7 @@
 - [x] 顶层程序对象序列及空程序。
 - [x] Integer、Real、Name、LiteralName、ImmediatelyEvaluatedName、String 原子对象。
 - [x] Array、Procedure、Dictionary 三类复合对象。
-- [x] 复合对象任意组合嵌套、空复合对象和字典 key/value 成对约束。
+- [x] 复合对象任意组合嵌套及空复合对象；字典操作数序列完整保留，键值数量/类型不在 Parser 阶段校验。
 - [x] 孤立结束符、错误配对、未闭合结构、缺失 EOF、EOF 后多余 token。
 - [x] 非法/未知 token kind 和可配置嵌套深度边界。
 - [x] 保留原始 Token，区分 executable name 与 literal name。
@@ -119,3 +119,7 @@
 - 数值语法已与 Go 的 ParseFloat 接受范围解耦；只接受 PostScript 十进制 real 形式。
 - Radix number 的数值串按无符号数字处理，并按 64-bit two's-complement 解释结果。
 - 以上仍需 CI 实际执行和覆盖率测量后，才可从 implemented/test-written 升级到 tested。
+
+
+### Parser 语法与执行语义边界
+PostScript 中 `<<` 与 `>>` 是执行时构造字典的特殊操作符。Parser 只保留两者之间的对象/操作数序列；奇数个操作数、键对象类型等问题交给执行阶段按操作数栈和字典操作规则报告，不能误判为词法/结构语法错误。
