@@ -292,3 +292,45 @@ func FuzzLexerNeverPanics(f *testing.F) {
 		}
 	})
 }
+
+
+func TestLexRejectsGoOnlyNumericFormsAsNumbers(t *testing.T) {
+	for _, source := range []string{
+		"NaN", "Inf", "-Inf", "Infinity", "0x1p2", "1_000",
+		"1e", "1e+", "1e-", ".e2", "+.e2", "16#",
+	} {
+		t.Run(source, func(t *testing.T) {
+			tokens, err := New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("invalid numeric spelling should remain a name: %v", err)
+			}
+			if tokens[0].Kind != Name {
+				t.Fatalf("%q classified as %s, want Name", source, tokens[0].Kind)
+			}
+		})
+	}
+}
+
+func TestParseNumberStrictPostScriptForms(t *testing.T) {
+	valid := []string{
+		"0", "+0", "-0", "123", "+123", "-123",
+		"0.0", "1.", ".1", "-.5", "+1.25",
+		"1e2", "1E+2", "1e-2", "-.5E+3",
+		"2#10", "8#17", "16#FF", "36#z",
+	}
+	for _, source := range valid {
+		if _, ok := parseNumber(source); !ok {
+			t.Errorf("parseNumber(%q) rejected valid form", source)
+		}
+	}
+	invalid := []string{
+		"", "+", "-", ".", "+.", "-.", "e2", ".e2", "1e", "1e+",
+		"NaN", "Inf", "-Infinity", "0x1p2", "1_000",
+		"+16#ff", "1#0", "37#0", "16#", "16#ff#1",
+	}
+	for _, source := range invalid {
+		if _, ok := parseNumber(source); ok {
+			t.Errorf("parseNumber(%q) accepted invalid form", source)
+		}
+	}
+}
