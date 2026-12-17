@@ -288,7 +288,10 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		case 1: // integer
 			if obj.Length != 0 { return nil, fmt.Errorf("object %d has non-zero unused integer length", i) }
 			obj.Value = int64(signedValue)
-		case 2: // real; any non-zero 16-bit length is the fixed-point scale.
+		case 2: // real; zero selects IEEE float, otherwise a 32-bit fixed-point scale.
+			if obj.Length > 31 {
+				return nil, fmt.Errorf("object %d has invalid 32-bit fixed-point scale %d", i, obj.Length)
+			}
 			if obj.Length == 0 {
 				bits := rawValue
 				if nativeReal { bits = binary.NativeEndian.Uint32(record[4:8]) }
