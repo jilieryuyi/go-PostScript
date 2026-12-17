@@ -876,3 +876,9 @@
 - 在同一 Fuzz target 中增加成功扫描结果不变量：Token 源偏移单调不回退、区间合法且不越过输入长度、行列坐标为正数、EOF 起止偏移均精确等于输入长度。
 - 仅修改既有 `lexer/lexer_test.go`，未新增测试文件或改动生产代码。
 - 提交：`cf58bad331ce3b93043373498fbd5481425f4756`。尚未取得有效 CI 执行日志。
+
+## 2026-12-17 — Lexer Fuzz 坐标与原文一致性
+
+- 在既有 `FuzzLexerNeverPanics` 中继续增加成功扫描 Token 的坐标单调性检查（行列不倒退）、Token.End 不早于 Token.Start，以及非 EOF Token.Text 必须与原始输入对应字节区间完全一致。
+- 这些约束覆盖普通词法 token、转义字符串、换行归一化、二进制 token/载荷等成功扫描路径的共同输出契约；仍集中维护于 `lexer/lexer_test.go`。
+- 提交：`04bd868bdd99f2eed67514395a07aa02584452d5`。尚未取得 Go 执行日志和覆盖率数据。
