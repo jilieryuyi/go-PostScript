@@ -195,9 +195,9 @@ func TestCompositeDepthRestoredAfterDirectParse(t *testing.T) {
 		{name: "array success", kind: ArrayNode, closing: lexer.ArrayEnd, tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.ArrayEnd}}},
 		{name: "array mismatch", kind: ArrayNode, closing: lexer.ArrayEnd, tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.ProcedureEnd}}, wantErr: true},
 		{name: "array unterminated", kind: ArrayNode, closing: lexer.ArrayEnd, tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.EOF}}, wantErr: true},
-		{name: "dictionary success", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.DictionaryEnd}}},
-		{name: "dictionary mismatch", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.ArrayEnd}}, wantErr: true},
-		{name: "dictionary unterminated", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.EOF}}, wantErr: true},
+		{name: "dictionary success", kind: DictionaryNode, tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.DictionaryEnd}}},
+		{name: "dictionary mismatch", kind: DictionaryNode, tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.ArrayEnd}}, wantErr: true},
+		{name: "dictionary unterminated", kind: DictionaryNode, tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.EOF}}, wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
