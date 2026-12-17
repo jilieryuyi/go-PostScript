@@ -823,6 +823,7 @@ func TestParseBinaryObjectSequenceRejectsMalformedMetadata(t *testing.T) {
 		{name: "nil payload"},
 		{name: "wrong payload type", value: "not a sequence"},
 		{name: "negative top-level count", value: &lexer.BinaryObjectSequence{TopLevelCount: -1}},
+		{name: "zero top-level count", value: &lexer.BinaryObjectSequence{TopLevelCount: 0}},
 		{name: "top-level count exceeds records", value: &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: []lexer.BinaryObject{{Type: 1}}}},
 	}
 	for _, tt := range tests {
@@ -1802,7 +1803,7 @@ func TestParseEmptyBOSArrayReferenceDepthBoundary(t *testing.T) {
 	}
 }
 
-func TestParseEmptyBinaryObjectSequenceAtDepthLimit(t *testing.T) {
+func TestParseRejectsEmptyBinaryObjectSequence(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
 		TopLevelCount: 0,
 		Objects:       []lexer.BinaryObject{},
@@ -1811,19 +1812,8 @@ func TestParseEmptyBinaryObjectSequenceAtDepthLimit(t *testing.T) {
 		{Kind: lexer.BinaryObjectSequence, Value: seq},
 		{Kind: lexer.EOF},
 	}
-	program, err := NewWithMaxDepth(tokens, 1).Parse()
-	if err != nil {
-		t.Fatalf("parse empty binary object sequence at depth limit: %v", err)
-	}
-	if len(program.Nodes) != 1 {
-		t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
-	}
-	node := program.Nodes[0]
-	if node.Kind != ArrayNode || node.Token.Kind != lexer.BinaryObjectSequence {
-		t.Fatalf("node = %#v, want empty BOS array node", node)
-	}
-	if len(node.Children) != 0 {
-		t.Fatalf("empty BOS children = %#v, want none", node.Children)
+	if _, err := NewWithMaxDepth(tokens, 1).Parse(); err == nil {
+		t.Fatal("zero-object binary object sequence must be rejected")
 	}
 }
 
