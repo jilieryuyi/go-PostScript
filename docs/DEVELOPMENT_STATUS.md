@@ -1267,3 +1267,8 @@ go vet ./...
 - 将错误的“拒绝负系统名称索引”回归用例替换为 `TestLexBinaryObjectSequenceResolvesFullUint32SystemNameIndices`，覆盖名称类型 3 与立即求值名称类型 6 的 `0x80000000` 和 `0xffffffff` 索引，并验证 resolver 收到原始 uint32。移除对应的错误拒绝断言；测试仍集中于 `lexer/lexer_test.go`，Test/Fuzz 函数数保持 149。
 - 代码提交：`d0bc96c0a20388874ff552adebdb7f1550a70461`（`fix: decode BOS system name indices as uint32`）。
 - PLRM 明确指出 name 长度 -1 时 value 为 system-name index，且 BOS 索引不受 binary token 仅可引用前 256 个名称的限制；本修复按该字段定义保留完整 uint32 值。尚需由实际测试/覆盖率报告验收。
+### BOS uint32 索引修正后的验证状态
+
+- 代码提交 `d0bc96c0a20388874ff552adebdb7f1550a70461` 对应 Go CI Run `50024466969`，Job `154205988000` 失败；Runner Diagnostic Run `50024467304` 的 Jobs `154205988326`、`154205988847` 失败。Jobs API 均返回 `steps=null`、`logs_url=null`，测试步骤未启动。
+- 本地尝试浅克隆 `main` 并运行 `go test ./...`，但执行环境无法解析 `github.com`（DNS 失败），因此克隆未完成，测试命令没有执行。
+- 结论：代码和回归测试已提交，但尚无编译/测试通过证据，也没有 coverprofile；Lexer / Parser 覆盖率仍未测量。不得宣称达到 100%。
