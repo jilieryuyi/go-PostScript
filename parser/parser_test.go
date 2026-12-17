@@ -1189,3 +1189,25 @@ func TestBinaryObjectNodeRejectsNegativeAndPastEndIndices(t *testing.T) {
 		}
 	}
 }
+
+func TestBinaryObjectNodeRejectsNilSequence(t *testing.T) {
+	_, err := binaryObjectNode(nil, 0, nil, 0, lexer.Position{Line: 1, Column: 1}, lexer.Position{}, 16)
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "invalid binary object sequence payload" {
+		t.Fatalf("error = %#v, want invalid sequence payload", err)
+	}
+}
+
+func TestBinaryObjectNodeAcceptsNilReferencePath(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+		{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		{Type: 1, Value: int64(42)},
+	}}
+	node, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 16)
+	if err != nil {
+		t.Fatalf("nil recursion path should be initialized safely: %v", err)
+	}
+	if node.Kind != ArrayNode || len(node.Children) != 1 || node.Children[0].Token.Value != int64(42) {
+		t.Fatalf("materialized node = %#v", node)
+	}
+}
