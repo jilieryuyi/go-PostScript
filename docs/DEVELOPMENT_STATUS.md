@@ -380,3 +380,11 @@
 - Explicitly re-ran the failed Go CI test job (new job `154403713541`) and the failed Parser/Lexer coverage job (new job `154403739426`). GitHub accepted both re-run requests, but both jobs again completed with `failure` and exposed no steps; the coverage run still produced no artifacts. Thus the re-run did not reach a test command and yielded no coverage data.
 - Runner Diagnostic run #533 continues to show Ubuntu 22.04, Ubuntu 24.04, and Windows smoke jobs failing without steps; macOS remained queued at the latest check. This is consistent with runner allocation/startup failure, but the available API output does not identify a billing or policy root cause.
 - No parser/lexer production code or tests were changed in this round. Lexer and Parser coverage remain **unmeasured**; the 100% acceptance target remains open. Next useful action is to inspect the account-level Actions usage/spending limit and any Actions policy restriction, then rerun the same jobs and require actual step logs and coverprofile artifacts before adding coverage-driven tests.
+
+
+## 2026-12-17 — Parser encoded-name test contract
+
+- Fixed a contradictory Parser test fixture: raw `uint32` is now classified as malformed `EncodedName` payload; valid `lexer.EncodedSystemName` values remain in the successful atom matrix.
+- Commit: `c5d9509901fe6804d1f88afa5b595570463a036a`.
+- This is a static consistency correction only. No successful Go test or coverage run is available; Lexer/Parser coverage remains unmeasured and the 100% goal remains unverified.
+- Test layout remains `lexer/lexer_test.go` and `parser/parser_test.go`.
