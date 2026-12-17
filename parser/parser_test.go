@@ -453,3 +453,15 @@ func TestParseBinaryObjectSequenceRecursiveArrayReference(t *testing.T) {
 	ref, ok := root.Children[0].Token.Value.(lexer.BinaryArrayReference)
 	if !ok || ref.Offset != 0 || ref.Length != 1 { t.Fatalf("recursive array reference = %#v", root.Children[0].Token.Value) }
 }
+
+func TestParseBinaryObjectSequenceCountsEnclosingCompositeDepth(t *testing.T) {
+	source := []byte{'[', 128, 0, 0, 0, 8, 0, 0, 0, ']'}
+	tokens, err := lexer.New(source).All()
+	if err != nil { t.Fatal(err) }
+	if _, err := NewWithMaxDepth(tokens, 1).Parse(); err == nil {
+		t.Fatal("expected binary sequence inside an array to exceed depth 1")
+	}
+	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err != nil {
+		t.Fatalf("depth 2 should accept one ASCII array containing an empty binary sequence: %v", err)
+	}
+}
