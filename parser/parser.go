@@ -218,8 +218,11 @@ func (p *Parser) current() (lexer.Token, bool) {
 // sequence in the root token. A recursive array reference is kept as a
 // reference-bearing leaf to avoid infinite AST expansion.
 func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int) (Node, error) {
+	syntaxError := func(message string) error {
+		return &SyntaxError{Position: start, Message: message}
+	}
 	if index < 0 || index >= len(seq.Objects) {
-		return Node{}, &SyntaxError{Message: "binary object reference is outside sequence"}
+		return Node{}, syntaxError("binary object reference is outside sequence")
 	}
 	obj := seq.Objects[index]
 	kind := lexer.Null
@@ -236,21 +239,21 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	case 6: kind = lexer.ImmediatelyEvaluatedName
 	case 9: kind = lexer.ArrayStart
 	case 10: kind = lexer.Mark
-	default: return Node{}, &SyntaxError{Message: fmt.Sprintf("unsupported binary object type %d", obj.Type)}
+	default: return Node{}, syntaxError(fmt.Sprintf("unsupported binary object type %d", obj.Type))
 	}
 	token := lexer.Token{Kind: kind, Text: fmt.Sprint(obj.Value), Value: obj.Value, Start: start, End: end}
 	if kind == lexer.ArrayStart {
 		node := Node{Kind: ArrayNode, Token: token}
 		ref, ok := obj.Value.(lexer.BinaryArrayReference)
-		if !ok { return Node{}, &SyntaxError{Message: "invalid binary array reference"} }
+		if !ok { return Node{}, syntaxError("invalid binary array reference") }
 		if ref.Offset < 0 || ref.Length < 0 {
-			return Node{}, &SyntaxError{Message: "binary array reference has negative offset or length"}
+			return Node{}, syntaxError("binary array reference has negative offset or length")
 		}
 		if ref.Offset > len(seq.Objects) || ref.Length > len(seq.Objects)-ref.Offset {
-			return Node{}, &SyntaxError{Message: "binary array reference is outside sequence"}
+			return Node{}, syntaxError("binary array reference is outside sequence")
 		}
 		if path[index] { return node, nil }
-		if depth > maxDepth { return Node{}, &SyntaxError{Message: "binary object nesting depth exceeded"} }
+		if depth > maxDepth { return Node{}, syntaxError("binary object nesting depth exceeded") }
 		path[index] = true
 		defer delete(path, index)
 		for i := 0; i < ref.Length; i++ {
