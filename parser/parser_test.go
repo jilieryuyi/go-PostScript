@@ -558,7 +558,7 @@ func TestParseBinaryObjectSequenceEmptyArrayReference(t *testing.T) {
 		t.Fatalf("empty array node = %#v", empty)
 	}
 	ref, ok := empty.Token.Value.(lexer.BinaryArrayReference)
-	if !ok || ref.Offset != 1 || ref.Length != 0 {
-		t.Fatalf("empty array reference = %#v", empty.Token.Value)
+	if !ok || ref.Offset != 0 || ref.Length != 0 {
+		t.Fatalf("empty array reference = %#v, want zero-value reference", empty.Token.Value)
 	}
 }
