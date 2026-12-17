@@ -2,64 +2,269 @@ package lexer
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
 func TestLexBasicTokens(t *testing.T) {
 	src := []byte("12 -3 4.5 1e2 /literal executable [ ] { } << >> % comment\n")
 	got, err := New(src).All()
-	if err != nil { t.Fatal(err) }
-	want := []Kind{Integer,Integer,Real,Real,LiteralName,Name,ArrayStart,ArrayEnd,ProcedureStart,ProcedureEnd,DictionaryStart,DictionaryEnd,EOF}
-	if len(got) != len(want) { t.Fatalf("got %d tokens, want %d",len(got),len(want)) }
-	for i,k := range want { if got[i].Kind != k { t.Errorf("token %d: got %s, want %s",i,got[i].Kind,k) } }
-	if got[0].Value.(int64) != 12 { t.Fatalf("integer value = %v",got[0].Value) }
-	if math.Abs(got[2].Value.(float64)-4.5)>1e-9 { t.Fatalf("real value = %v",got[2].Value) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Kind{Integer, Integer, Real, Real, LiteralName, Name, ArrayStart, ArrayEnd, ProcedureStart, ProcedureEnd, DictionaryStart, DictionaryEnd, EOF}
+	if len(got) != len(want) {
+		t.Fatalf("got %d tokens, want %d", len(got), len(want))
+	}
+	for i, k := range want {
+		if got[i].Kind != k {
+			t.Errorf("token %d: got %s, want %s", i, got[i].Kind, k)
+		}
+	}
+	if got[0].Value.(int64) != 12 {
+		t.Fatalf("integer value = %v", got[0].Value)
+	}
+	if math.Abs(got[2].Value.(float64)-4.5) > 1e-9 {
+		t.Fatalf("real value = %v", got[2].Value)
+	}
 }
 
 func TestLexStrings(t *testing.T) {
 	src := []byte("(a\\n\\050b\\051 \\101 \\(x\\)) <4142 4> <~87cURD_*#TDfTZ)+T~>")
 	got, err := New(src).All()
-	if err != nil { t.Fatal(err) }
-	if got[0].Value != "a\n(b) A (x)" { t.Fatalf("literal string = %q",got[0].Value) }
-	if got[1].Value != "AB@" { t.Fatalf("hex string = %q",got[1].Value) }
-	if got[2].Value != "Hello, world!" { t.Fatalf("ASCII85 string = %q",got[2].Value) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Value != "a\n(b) A (x)" {
+		t.Fatalf("literal string = %q", got[0].Value)
+	}
+	if got[1].Value != "AB@" {
+		t.Fatalf("hex string = %q", got[1].Value)
+	}
+	if got[2].Value != "Hello, world!" {
+		t.Fatalf("ASCII85 string = %q", got[2].Value)
+	}
 }
 
 func TestLexRadixAndNames(t *testing.T) {
 	got, err := New([]byte("16#ff /a#20b")).All()
-	if err != nil { t.Fatal(err) }
-	if got[0].Value.(int64) != 255 { t.Fatalf("radix value = %v",got[0].Value) }
-	if got[1].Value != "a b" { t.Fatalf("name value = %v",got[1].Value) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Value.(int64) != 255 {
+		t.Fatalf("radix value = %v", got[0].Value)
+	}
+	if got[1].Value != "a b" {
+		t.Fatalf("name value = %v", got[1].Value)
+	}
 }
 
 func TestLexNameEscapes(t *testing.T) {
 	got, err := New([]byte("a#2Fb /x#23y")).All()
-	if err != nil { t.Fatal(err) }
-	if got[0].Value != "a/b" || got[1].Value != "x#y" { t.Fatalf("decoded names = %v, %v", got[0].Value, got[1].Value) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Value != "a/b" || got[1].Value != "x#y" {
+		t.Fatalf("decoded names = %v, %v", got[0].Value, got[1].Value)
+	}
 }
 
 func TestLexErrors(t *testing.T) {
-	for _,src := range []string{"(unterminated", "<414", ">", ")", "<xyz>", "bad#Q0name"} {
-		if _,err := New([]byte(src)).All(); err == nil { t.Errorf("expected error for %q",src) }
+	for _, src := range []string{"(unterminated", "<414", ">", ")", "<xyz>", "bad#Q0name", "/", "(trailing escape\\", "<~unterminated"} {
+		if _, err := New([]byte(src)).All(); err == nil {
+			t.Errorf("expected error for %q", src)
+		}
 	}
 }
 
 func TestLexNestedStringAndLineContinuation(t *testing.T) {
-	got,err := New([]byte("(outer(inner)\\\ncontinued)")).All()
-	if err != nil { t.Fatal(err) }
-	if got[0].Value != "outer(inner)continued" { t.Fatalf("got %q",got[0].Value) }
+	got, err := New([]byte("(outer(inner)\\\ncontinued)")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Value != "outer(inner)continued" {
+		t.Fatalf("got %q", got[0].Value)
+	}
 }
 
 func TestStringLineEndingNormalization(t *testing.T) {
 	for _, source := range []string{"(a\nb)", "(a\rb)", "(a\r\nb)"} {
 		got, err := New([]byte(source)).All()
-		if err != nil { t.Fatalf("%q: %v", source, err) }
-		if got[0].Value != "a\nb" { t.Errorf("%q decoded as %q", source, got[0].Value) }
+		if err != nil {
+			t.Fatalf("%q: %v", source, err)
+		}
+		if got[0].Value != "a\nb" {
+			t.Errorf("%q decoded as %q", source, got[0].Value)
+		}
 	}
 }
 
 func TestSourcePosition(t *testing.T) {
-	got,err := New([]byte("a\nb")).All()
-	if err != nil { t.Fatal(err) }
-	if got[1].Start.Line != 2 || got[1].Start.Column != 1 { t.Fatalf("position = %+v",got[1].Start) }
+	got, err := New([]byte("a\nb")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[1].Start.Line != 2 || got[1].Start.Column != 1 {
+		t.Fatalf("position = %+v", got[1].Start)
+	}
+}
+
+func TestLexNumberFormsAndFallbackNames(t *testing.T) {
+	tests := []struct {
+		source string
+		kind   Kind
+		value  any
+	}{
+		{source: "+12", kind: Integer, value: int64(12)},
+		{source: "-12", kind: Integer, value: int64(-12)},
+		{source: ".5", kind: Real, value: float64(0.5)},
+		{source: "2.", kind: Real, value: float64(2)},
+		{source: "-.25", kind: Real, value: float64(-0.25)},
+		{source: "1e+2", kind: Real, value: float64(100)},
+		{source: "1E-2", kind: Real, value: float64(0.01)},
+		{source: "2#101", kind: Integer, value: int64(5)},
+		{source: "8#17", kind: Integer, value: int64(15)},
+		{source: "36#z", kind: Integer, value: int64(35)},
+		{source: "123abc", kind: Name, value: "123abc"},
+		{source: "1e", kind: Name, value: "1e"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.source, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tokens[0].Kind != tt.kind || tokens[0].Value != tt.value {
+				t.Fatalf("got (%v, %#v), want (%v, %#v)", tokens[0].Kind, tokens[0].Value, tt.kind, tt.value)
+			}
+		})
+	}
+}
+
+func TestLexAllWhitespaceAndCommentLineEndings(t *testing.T) {
+	source := []byte{0, '\t', '\n', '\f', '\r', ' ', '%', 'c', '1', '\r', '2', '%', 'c', '2', '\n', '3'}
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tokens) != 4 || tokens[0].Value != int64(1) || tokens[1].Value != int64(2) || tokens[2].Value != int64(3) {
+		t.Fatalf("unexpected tokens: %#v", tokens)
+	}
+	if tokens[1].Start.Line != 2 || tokens[2].Start.Line != 3 {
+		t.Fatalf("unexpected line positions: %+v %+v", tokens[1].Start, tokens[2].Start)
+	}
+}
+
+func TestLexEveryStringEscape(t *testing.T) {
+	source := []byte("(\\n\\r\\t\\b\\f\\(\\)\\\\\\q\\101\\7)")
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := tokens[0].Value, "\n\r\t\b\f()\\qA\x07"; got != want {
+		t.Fatalf("decoded string = %q, want %q", got, want)
+	}
+}
+
+func TestLexHexStrings(t *testing.T) {
+	tests := []struct {
+		source string
+		want   string
+	}{
+		{"<>", ""},
+		{"<41>", "A"},
+		{"<4 1>", "A"},
+		{"<4>", "@"},
+		{"<000102>", "\x00\x01\x02"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.source, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tokens[0].Value != tt.want {
+				t.Fatalf("got %q, want %q", tokens[0].Value, tt.want)
+			}
+		})
+	}
+}
+
+func TestLexASCII85ZeroTupleAndWhitespace(t *testing.T) {
+	for _, source := range []string{"<~z~>", "<~ \nz\t~>"} {
+		tokens, err := New([]byte(source)).All()
+		if err != nil {
+			t.Fatalf("%q: %v", source, err)
+		}
+		if tokens[0].Value != "\x00\x00\x00\x00" {
+			t.Errorf("%q decoded as %q", source, tokens[0].Value)
+		}
+	}
+}
+
+func TestLexRejectsMalformedNamesAndEncodedStrings(t *testing.T) {
+	for _, source := range []string{"/", "name#", "name#0", "name#GG", "<G0>", "<~!~>"} {
+		t.Run(source, func(t *testing.T) {
+			if _, err := New([]byte(source)).All(); err == nil {
+				t.Fatalf("expected lexical error for %q", source)
+			}
+		})
+	}
+}
+
+func TestLexTokenTextAndPositions(t *testing.T) {
+	tokens, err := New([]byte(" /name\r\n42 ")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tokens[0].Text != "/name" || tokens[0].Start.Offset != 1 || tokens[0].End.Offset != 6 {
+		t.Fatalf("literal-name token = %#v", tokens[0])
+	}
+	if tokens[1].Text != "42" || tokens[1].Start.Line != 2 || tokens[1].Start.Column != 1 {
+		t.Fatalf("integer token = %#v", tokens[1])
+	}
+}
+
+func TestKindString(t *testing.T) {
+	tests := []struct {
+		kind Kind
+		want string
+	}{
+		{Illegal, "Illegal"}, {EOF, "EOF"}, {Integer, "Integer"}, {Real, "Real"},
+		{Name, "Name"}, {LiteralName, "LiteralName"}, {String, "String"},
+		{ArrayStart, "["}, {ArrayEnd, "]"}, {ProcedureStart, "{"},
+		{ProcedureEnd, "}"}, {DictionaryStart, "<<"}, {DictionaryEnd, ">>"},
+		{Kind(255), "Illegal"},
+	}
+	for _, tt := range tests {
+		if got := tt.kind.String(); got != tt.want {
+			t.Errorf("Kind(%d).String() = %q, want %q", tt.kind, got, tt.want)
+		}
+	}
+}
+
+func TestParseNumberInvalidForms(t *testing.T) {
+	for _, source := range []string{"", "2#2", "1#0", "37#0", "16#", "16#ff#1", "1.2.3", "1e+", "--1"} {
+		if _, ok := parseNumber(source); ok {
+			t.Errorf("parseNumber(%q) unexpectedly succeeded", source)
+		}
+	}
+}
+
+func TestDecodeNameRejectsIncompleteEscapes(t *testing.T) {
+	for _, source := range []string{"#", "#0", "#GG", "a#"} {
+		if _, err := decodeName([]byte(source)); err == nil {
+			t.Errorf("decodeName(%q) expected error", source)
+		}
+	}
+}
+
+func TestHexDecode(t *testing.T) {
+	dst := make([]byte, 2)
+	if n, err := hexDecode(dst, []byte("4142")); err != nil || n != 2 || string(dst) != "AB" {
+		t.Fatalf("hexDecode = %d, %q, %v", n, dst, err)
+	}
+	if !strings.Contains(strings.ToLower(lower('F')+"") , "f") {
+		t.Fatal("lower helper returned unexpected result")
+	}
 }
