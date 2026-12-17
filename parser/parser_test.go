@@ -3532,3 +3532,27 @@ func TestCloneTokenValuePreservesOverlapsWhenInteriorViewAppearsFirst(t *testing
 		}
 	})
 }
+
+func TestNewPreservesReverseOrderOverlappingAnySlicesAcrossTokens(t *testing.T) {
+	backing := []any{"zero", "one", "two", "three"}
+	interior := backing[1:3]
+	wider := backing[:2]
+	tokens := []lexer.Token{
+		{Kind: lexer.ArrayStart, Value: interior},
+		{Kind: lexer.ArrayStart, Value: wider},
+	}
+	p := New(tokens)
+	interiorClone := p.tokens[0].Value.([]any)
+	widerClone := p.tokens[1].Value.([]any)
+	if &interiorClone[0] != &widerClone[1] {
+		t.Fatal("New split reverse-order overlapping []any payloads across token values")
+	}
+	interiorClone[0] = "updated through first token"
+	if widerClone[1] != "updated through first token" {
+		t.Fatalf("shared token payload write not visible: %#v", widerClone)
+	}
+	backing[1] = "source mutation"
+	if widerClone[1] != "updated through first token" {
+		t.Fatalf("parser token snapshot aliases caller backing: %#v", widerClone)
+	}
+}
