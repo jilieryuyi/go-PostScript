@@ -253,3 +253,4 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Added `TestCloneTokenValueDistinguishesOverlappingSliceViews` to the existing `parser/parser_test.go`; it verifies both view lengths and mutation isolation. No new test file was added.
 - Commits: `f3c2089` (identity-key fix), `9da48ec` (regression test).
 - Tests have not yet been executed in a Go runtime. Coverage remains unmeasured.
+- CI follow-up: Go CI Run `50036808646` and Runner Diagnostic Run `50036808689` failed before any job steps were created. The Go test job and both runner smoke jobs report `steps=null` and `logs_url=null`; these results do not validate the newly added test.
