@@ -783,7 +783,7 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 func TestLexNameDelimiterBoundaries(t *testing.T) {
 	tests := []struct { source string; kinds []Kind; values []any }{
 		{ "/[", []Kind{LiteralName, ArrayStart, EOF}, []any{"", nil, nil} },
-		{ "/%", []Kind{LiteralName, EOF}, []any{"%", nil} },
+		{ "/%", []Kind{LiteralName, EOF}, []any{"", nil} },
 		{ "//{", []Kind{ImmediatelyEvaluatedName, ProcedureStart, EOF}, []any{"", nil, nil} },
 		{ "/a(b)", []Kind{LiteralName, String, EOF}, []any{"a", "b", nil} },
 		{ "/a<<>>", []Kind{LiteralName, DictionaryStart, DictionaryEnd, EOF}, []any{"a", nil, nil, nil} },
