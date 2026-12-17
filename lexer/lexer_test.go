@@ -647,6 +647,9 @@ func TestLexHomogeneousNumberArray(t *testing.T) {
 	native := make([]byte, 8)
 	native[0], native[1], native[2], native[3] = 149, 49, 0, 1
 	binary.NativeEndian.PutUint32(native[4:], math.Float32bits(1.5))
+	nativeLittle := make([]byte, 8)
+	nativeLittle[0], nativeLittle[1], nativeLittle[2], nativeLittle[3] = 149, 177, 1, 0
+	binary.NativeEndian.PutUint32(nativeLittle[4:], math.Float32bits(1.5))
 	tests := []struct {
 		name string
 		source []byte
@@ -659,7 +662,7 @@ func TestLexHomogeneousNumberArray(t *testing.T) {
 		{"ieee-be", []byte{149, 48, 0, 1, 0x3f, 0xc0, 0, 0}, []any{float64(1.5)}},
 		{"native-real", native, []any{float64(1.5)}},
 		{"ieee-le", []byte{149, 176, 1, 0, 0, 0, 0xc0, 0x3f}, []any{float64(1.5)}},
-		{"native-real-le", []byte{149, 177, 1, 0, 0, 0, 0xc0, 0x3f}, []any{float64(1.5)}},
+		{"native-real-le", nativeLittle, []any{float64(1.5)}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -1044,5 +1047,18 @@ func TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte(t *testing.T) {
 	payload := append(top, subsidiary...)
 	if _, err := New(bosNormal(128, 1, payload, false)).All(); err == nil {
 		t.Fatal("expected nonzero subsidiary tag byte to be rejected")
+	}
+}
+
+func TestLexHomogeneousNativeRealIgnoresIntegerByteOrder(t *testing.T) {
+	for _, representation := range []byte{49, 177} {
+		source := []byte{149, representation, 1, 0, 0, 0, 0, 0}
+		binary.NativeEndian.PutUint32(source[4:], math.Float32bits(-2.25))
+		tokens, err := New(source).All()
+		if err != nil { t.Fatalf("representation %d: %v", representation, err) }
+		values := tokens[0].Value.([]any)
+		if len(values) != 1 || values[0] != float64(-2.25) {
+			t.Errorf("representation %d decoded %v; want native -2.25", representation, values)
+		}
 	}
 }
