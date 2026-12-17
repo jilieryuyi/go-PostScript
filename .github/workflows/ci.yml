@@ -41,8 +41,11 @@ jobs:
       - name: Fuzz lexer grammar
         run: go test ./lexer -run=^$ -fuzz=FuzzLexerNeverPanics -fuzztime=5s
 
-      - name: Fuzz parser grammar
+      - name: Fuzz parser source grammar
         run: go test ./parser -run=^$ -fuzz=FuzzParserNeverPanics -fuzztime=5s
+
+      - name: Fuzz parser arbitrary token streams
+        run: go test ./parser -run=^$ -fuzz=FuzzParserArbitraryTokenStreams -fuzztime=5s
 
       - name: Run go vet
         run: go vet ./...
