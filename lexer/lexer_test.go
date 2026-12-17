@@ -908,8 +908,29 @@ func TestLexBinaryObjectSequenceRejectsPartialRecordRegion(t *testing.T) {
 
 func TestLexBinaryObjectSequenceRejectsUnalignedStringRegion(t *testing.T) {
 	payload := bosObject(5, 1, 9, false)
-	payload = append(payload, 'x')
+	payload = append(payload, 'x', 'y')
 	if _, err := New(bosNormal(128, 1, payload, false)).All(); err == nil {
 		t.Fatal("expected unaligned object/string boundary to be rejected")
+	}
+}
+
+func TestLexBinaryObjectSequenceNativeRealUsesHostFormat(t *testing.T) {
+	for _, tt := range []struct { tokenType byte; little bool }{{130, false}, {131, true}} {
+		record := bosObject(2, 0, 0, tt.little)
+		binary.NativeEndian.PutUint32(record[4:], math.Float32bits(1.5))
+		tokens, err := New(bosNormal(tt.tokenType, 1, record, tt.little)).All()
+		if err != nil { t.Fatalf("type %d: %v", tt.tokenType, err) }
+		got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+		if got != float64(1.5) { t.Errorf("type %d native real = %v, want 1.5", tt.tokenType, got) }
+	}
+}
+
+func TestLexBinaryObjectSequenceImmediatelyEvaluatedSystemNameIgnoresAttribute(t *testing.T) {
+	record := bosObject(6, 0xffff, 42, false)
+	tokens, err := New(bosNormal(128, 1, record, false)).All()
+	if err != nil { t.Fatal(err) }
+	name := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value.(EncodedSystemName)
+	if name.Index != 42 || name.Literal {
+		t.Fatalf("immediately evaluated system name = %#v; literal/executable attribute must be disregarded", name)
 	}
 }
