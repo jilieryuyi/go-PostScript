@@ -1255,3 +1255,8 @@ go vet ./...
 - 将原先与规范冲突的 `TestLexNamesPreserveC1Bytes` 替换为 `TestLexBinaryTokenIntroducersTerminateASCIIWordsAndNames`，覆盖可执行名称、字面名称、数字紧邻二进制整数 token 的边界，以及二进制 payload 按原样消费。测试仍集中在 `lexer/lexer_test.go`，Test/Fuzz 函数数维持 149。
 - 代码与回归测试提交：`0482c9e028711583f7de3cdf0c87d54da8a781e5`（`fix: terminate ASCII tokens at binary token introducers`）。
 - 此提交后的 Actions 结果以最新 Jobs API 复核为准。没有可用的本地 Go 执行环境或成功的 CI step 证据时，不将新增测试表述为已通过；Lexer / Parser 100% 语句覆盖率仍需真实 coverprofile 验收。
+### Binary token 边界修正后的 CI 复核
+
+- Go CI Run `50024151540`（Job `154204907627`）失败；Runner Diagnostic Run `50024151714` 的两个 runner smoke-test Jobs（`154204908660`、`154204909091`）均失败。
+- 三个 Job 的 Jobs API 都返回 `steps=null` 与 `logs_url=null`，仍是步骤启动前失败，没有 `go test` 执行记录。当前只能确认源码与测试已提交，不能确认编译/测试通过。
+- 本轮代码提交 `0482c9e028711583f7de3cdf0c87d54da8a781e5`；开发状态文档提交 `4b2fa79ef3babf71affeccc5f6c3b96d6e500743`。Lexer 测试函数仍为 149，覆盖率尚未测得。
