@@ -1310,3 +1310,12 @@ go vet ./...
 - 统一采用 Adobe《PostScript Language Reference》第三版 §3.2：注释终止于下一个 newline 或 Form Feed；CRLF 作为一个换行序列处理。
 - 早期状态记录中“Form Feed 不终止注释”的结论有误。当前 Lexer 实现和集中测试均保留 FF 终止注释行为，未修改生产代码或测试。
 - `docs/SYNTAX_SUPPORT.md` 已更新为第三版规则。测试执行和覆盖率仍需真实 Go Runner 结果验证。
+
+
+## 2026-12-17 — main 最新 Runner 状态与覆盖率目标
+
+- 当前核对的 main HEAD：`a47354155439d592abbdde33f444d92a5c1e2c17`。
+- 对应 Go CI Run `50027369494` 与 Runner Diagnostic Run `50027369487` 均失败；Go Job `154215967469`、Ubuntu Job `154215967354`、Windows Job `154215967799` 均无执行步骤（`steps=null`），Job 日志下载端点返回 BlobNotFound。当前不能确认任何 Go 命令已执行。
+- Lexer / Parser 测试仍分别集中于 `lexer/lexer_test.go` 和 `parser/parser_test.go`，没有新增分散测试文件。
+- **质量状态：**全量测试、race、fuzz、vet 和 Lexer/Parser 覆盖率均未获得本轮执行证据；100% 语句覆盖率目标仍未验收。不可将 runner 启动失败描述成测试通过或源码测试失败。
+- **下一步：**先恢复可用 Go Runner / 本地仓库执行环境，再按独立 coverprofile 报告补齐解析语句；不依据测试函数数量推断覆盖率。
