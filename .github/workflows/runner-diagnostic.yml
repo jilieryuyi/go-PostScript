@@ -5,15 +5,25 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  runner-smoke-test:
+  ubuntu-runner-smoke-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Confirm Ubuntu runner started
+        run: |
+          echo "GitHub Actions Ubuntu runner started"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          date -u
+
+  windows-runner-smoke-test:
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
-      - name: Confirm runner started
+      - name: Confirm Windows runner started
         shell: pwsh
         run: |
           Write-Output "GitHub Actions Windows runner started"
