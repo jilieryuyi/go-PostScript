@@ -1,3 +1,10 @@
+## 2026-12-18 — Go CI retry 跟进
+
+- 持续跟进 Run `50101480584` 的重试 Job `154474476555`：它从 queued 在约三秒内变为 completed/failure，`runner_id=0`，`steps` 为空。Job 日志接口返回 HTTP 404 `BlobNotFound`，没有生成 artifacts。
+- 失败仍发生在任何可观察 workflow step 之前，不能据此认定 Go 源码或测试失败。
+- 本轮未修改代码或测试：缺少 Runner、编译/测试输出和 coverprofile，不能安全地猜测解析器缺陷或盲目补测试。
+- Lexer/Parser 覆盖率仍未测量。继续保持各模块单一测试文件，待 Runner 能提供真实测试与覆盖率数据后再推进针对性补测。
+
 ## 2026-12-18 — 最新重试及本地执行环境复核
 
 - 审计基线：`main` HEAD `55fc1ff35dec2409e5262323764608aad7fd747f`。对 Go CI test Job `154473181660` 发起重试，GitHub 接受请求，但新 Job `154473474442` 再次 failure，仍为 `steps=null`，没有可用 runner/测试日志。
