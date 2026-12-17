@@ -161,7 +161,7 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error)
 	for {
 		tok, ok := p.current()
 		if !ok || tok.Kind == lexer.EOF {
-			return Node{}, &SyntaxError{Position: open.Start, Message: "unterminated composite; expected " + closing.String()}
+			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated composite; expected " + closing.String()}
 		}
 		if tok.Kind == closing {
 			p.pos++
@@ -190,7 +190,7 @@ func (p *Parser) parseDictionary() (Node, error) {
 	for {
 		tok, ok := p.current()
 		if !ok || tok.Kind == lexer.EOF {
-			return Node{}, &SyntaxError{Position: open.Start, Message: "unterminated dictionary; expected >>"}
+			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated dictionary; expected >>"}
 		}
 		if tok.Kind == lexer.DictionaryEnd {
 			p.pos++
@@ -268,4 +268,17 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		return node, nil
 	}
 	return Node{Kind: AtomNode, Token: token}, nil
+}
+
+
+// endPosition returns the next token's start or, for a truncated token
+// stream, the end of the last available token.
+func (p *Parser) endPosition() lexer.Position {
+	if tok, ok := p.current(); ok {
+		return tok.Start
+	}
+	if len(p.tokens) > 0 {
+		return p.tokens[len(p.tokens)-1].End
+	}
+	return lexer.Position{}
 }
