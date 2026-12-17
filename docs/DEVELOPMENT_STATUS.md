@@ -1150,3 +1150,12 @@ go vet ./...
 - 抽查较早、中间、最新的 Go CI Job，均没有可用步骤记录。结合 Ubuntu 与 Windows 诊断工作流均未进入步骤，故障持续存在，不是单次提交造成。
 - 具体根因仍需管理员检查账户/组织 Actions 策略与托管 Runner 可用性；不能仅凭失败记录断言额度耗尽。
 - Lexer 与 Parser 语句覆盖率仍无有效数据；代码与测试本轮未修改。
+
+
+## 2026-12-17 — Parser 覆盖率审计续记（main HEAD 673d960）
+
+- 当前 `main` HEAD 为 `673d9609d9e2b6dc7bf3aa04f80d1516634d431b`。本轮复核了 `parser/parser.go`、集中测试 `parser/parser_test.go`、Lexer 测试入口及 CI 工作流；Parser 测试仍集中在单一文件，没有拆分测试文件。
+- Parser 测试文件当前包含 94 个测试函数，覆盖 token 分派、复合对象与字典、错误位置、深度预算、BOS 对象类型与 payload 校验、数组引用（共享/循环/互相引用）、缓存及并发调用等路径。Lexer 测试仍集中在 `lexer/lexer_test.go`。
+- 最新 Go CI Run 803（`50014252561`）与 Runner Diagnostic Run 91（`50014252473`）均 failure。Go CI Job `154167302991` 的最新 API 状态为 `runner_id=0`、`runner_name` 为空、`steps=[]`，仍未分配 Runner；失败不是 Go 测试步骤返回失败的证据。
+- 本轮没有有效 coverprofile，也没有可执行的本地仓库工作副本。静态审查不能替代 `go test`；不凭猜测增加重复测试或修改解析语义。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+- 执行通道恢复后，先运行 `gofmt`、`go test ./...`、`go test -coverprofile=lexer.cover ./lexer`、`go test -coverprofile=parser.cover ./parser`，再按 coverprofile 中的未覆盖语句补齐；继续保持每个模块的测试集中存放。
