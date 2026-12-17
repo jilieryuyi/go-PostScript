@@ -3556,3 +3556,36 @@ func TestNewPreservesReverseOrderOverlappingAnySlicesAcrossTokens(t *testing.T) 
 		t.Fatalf("parser token snapshot aliases caller backing: %#v", widerClone)
 	}
 }
+
+func TestCloneTokenValuePreservesCyclicPayloadGraphs(t *testing.T) {
+	t.Run("self-referential interface slice", func(t *testing.T) {
+		backing := make([]any, 1)
+		backing[0] = backing
+		cloned := cloneTokenValue(backing).([]any)
+		recursive, ok := cloned[0].([]any)
+		if !ok || len(recursive) != 1 {
+			t.Fatalf("recursive clone = %#v (%T), want one-element []any", cloned[0], cloned[0])
+		}
+		if &recursive[0] != &cloned[0] {
+			t.Fatal("self-referential []any payload did not retain its cloned cycle")
+		}
+		backing[0] = "mutated source"
+		if _, ok := cloned[0].([]any); !ok {
+			t.Fatalf("cloned cycle was changed through source mutation: %#v", cloned[0])
+		}
+	})
+
+	t.Run("self-referential binary sequence", func(t *testing.T) {
+		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1}
+		sequence.Objects = []lexer.BinaryObject{{Type: 1, Value: sequence}}
+		cloned := cloneTokenValue(sequence).(*lexer.BinaryObjectSequence)
+		recursive, ok := cloned.Objects[0].Value.(*lexer.BinaryObjectSequence)
+		if !ok || recursive != cloned {
+			t.Fatalf("recursive sequence clone = %#v, want cloned sequence identity %p", cloned.Objects[0].Value, cloned)
+		}
+		sequence.Objects[0].Value = "mutated source"
+		if cloned.Objects[0].Value != cloned {
+			t.Fatal("cloned sequence cycle was changed through source mutation")
+		}
+	})
+}
