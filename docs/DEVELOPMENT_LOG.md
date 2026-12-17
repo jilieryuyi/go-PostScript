@@ -607,3 +607,9 @@
 - Parse() 增加一次性解析状态和结果缓存；重复调用不会重新遍历已消费的 token。
 - 回归测试覆盖正常输入与未闭合数组输入的重复调用，失败结果必须保持失败且错误对象一致。
 - 测试集中在 parser/parser_test.go；尚无实际 Go 测试/覆盖率结果。
+
+## 2026-12-17 — Parser 并发重复调用安全
+
+- 用 sync.Once 保护首次解析和结果缓存，使同一 Parser 实例的并发 Parse 调用安全。
+- 新增并发回归测试，保持 Parser 测试集中在 parser/parser_test.go。
+- 尚未取得 go test 或 race detector 的实际运行结果。
