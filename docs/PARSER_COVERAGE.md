@@ -30,3 +30,10 @@
 - 为验证是否仅 Ubuntu 24.04 runner 池异常，新增 Ubuntu 22.04 smoke-test，并保留 Ubuntu 24.04 与 Windows 探测。
 - Diagnostic Run `50046142410`（#295）三个 jobs（Ubuntu 22.04 `154280564579`、Ubuntu 24.04 `154280564434`、Windows `154280564064`）全部在无 steps/日志状态下失败；Go CI Run `50046142848`（#1007）Job `154280566865` 同样无 steps/日志。
 - 更换 runner 镜像版本未能启动任何 job，故测试命令仍未执行，不能得出测试通过/失败结论。没有 `lexer.cover` / `parser.cover`，覆盖率仍为**未测量**。
+
+
+## 2026-12-17 — 最新 Job 日志与产物核验
+
+- Go CI Run `50046209162`（#1010）Job `154280792311` 没有 steps；Diagnostic Run `50046209300`（#298）三个平台 jobs `154280791862`、`154280792390`、`154280792451` 也都没有 steps。
+- 对每个 job 查询 steps 均返回空数组；下载 job logs 均返回 `BlobNotFound`；两个 workflow run 的 artifacts 均为空。
+- 目前没有任何可核验的测试日志、`lexer.cover` 或 `parser.cover`。Parser 覆盖率保持**未测量**；不能以 CI failure 直接推断代码测试失败，也不能声称达到 100%。
