@@ -1292,3 +1292,12 @@
 - 新 Job 的步骤列表仍为 `steps=[]`，日志归档返回 BlobNotFound；未进入 checkout、setup-go、gofmt、go test 或 coverage 命令。
 - 本次重试没有产生新的测试结果或覆盖率数据。该结果进一步确认当前失败发生在 Runner 启动/分配之前，而不是 Go 代码测试失败。
 - 目前不继续反复重试或堆积未经执行的测试。需要先恢复仓库的 GitHub-hosted runner 使用权限/额度或提供可联网 Go 执行环境。
+
+
+## 2026-12-17 — 双平台 Runner 启动故障复核（main）
+
+- 当前复核基准提交：`0b0265c81fe609b5f6e595be0df0e728cdae62bf`。
+- 同一提交触发的 Go CI Run `50011386721`（`ubuntu-24.04`）和 Runner Diagnostic Run `50011386716`（`windows-latest`）均失败；对应 Job `154161627067`、`154161627423` 的步骤列表均为空。
+- 两个不同宿主系统均未进入第一步执行，进一步排除单一 OS 镜像或 Go 工具链步骤导致失败的可能；现有证据仍不足以断言具体账户配额原因，需由仓库/组织管理员检查 Actions 使用额度、策略及托管 Runner 可用性。
+- 本次没有改动解析器实现或测试文件。没有可运行的 Job、源码执行环境或有效 coverprofile，因此不报告测试通过或覆盖率数值。
+- 恢复执行通道后的验收顺序保持不变：格式检查、`go test ./...`、Lexer 与 Parser 独立 coverprofile、按未覆盖语句补测，之后再执行 race、fuzz 与 vet。
