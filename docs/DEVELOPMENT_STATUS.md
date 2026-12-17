@@ -364,3 +364,11 @@
 - A retry request for Go CI was rejected because the workflow was already running (HTTP 403); no duplicate retry was started. The existing run was rechecked instead.
 - No coverage artifacts or profiles are available. Lexer and Parser statement coverage remain **unmeasured**, and the 100% target remains open. No parser/lexer code or tests were changed without executable test/coverage evidence. Existing test consolidation remains intact: `lexer/lexer_test.go` and `parser/parser_test.go`.
 - Next action remains operational: resolve GitHub Actions runner allocation/startup with repository/account administration, then run the complete suite and use actual per-function coverage output to drive focused additions to the two existing module test files.
+
+
+## 2026-12-17 — Coverage workflow evidence across parser test commits
+
+- Expanded the CI audit beyond the documentation-only commit: the Parser and Lexer Coverage workflow was triggered by five consecutive parser-test commits on `main` (runs #10–#14; run IDs `50079720278`, `50079879523`, `50080004424`, `50080191625`, `50080352206`). All five runs concluded `failure`.
+- For each of those five runs, the coverage job concluded `failure`, exposed `steps: null`, and the workflow run had no artifacts. The latest coverage job (run #14, job `154399100406`) also returned an empty step list when queried directly. Therefore none of these results establishes that `go test ./...`, either package coverage command, or the 100% gate actually executed.
+- Corresponding Go CI runs for the same commits also failed with their test job exposing no steps. Runner Diagnostic runs repeatedly showed Ubuntu 22.04, Ubuntu 24.04, and Windows smoke jobs failing with no steps, while macOS remained queued at inspection time.
+- This confirms the blocker affects the parser-test commits themselves, not merely the later documentation commits. No coverage profile is available, so package coverage remains **unmeasured** and the 100% requirement remains unverified. The large consolidated test files are retained; further speculative test additions are deferred until a runner can execute them and produce a function-level report.
