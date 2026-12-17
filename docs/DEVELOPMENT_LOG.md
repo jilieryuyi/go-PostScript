@@ -280,3 +280,10 @@
 - 在 main HEAD `11ca90fc1e4fd67c943f12ee9987668b4bbe5bea` 上重试 Go CI Run `50072796300`。attempt 2 的 Job `154374236389` 很快结束失败，Jobs API 未返回 runner、steps 或日志 URL；尝试下载日志得到 `BlobNotFound`。因此没有证据显示 Go 命令实际启动。
 - 同提交 Runner Diagnostic Run `50072796364` 的 macOS、Ubuntu 22.04、Ubuntu 24.04、Windows jobs 全部失败且 `runner_id=0`、`steps=[]`。该现象不是测试用例失败，无法据此判定代码是否可编译或测试是否通过。
 - 本轮仍未运行 `go test ./...`、race、fuzz、vet，也未生成 Lexer/Parser coverage profile；100% 语句覆盖率保持未测量、未验收状态。测试仍按模块集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`，未新增测试文件。
+
+
+## 2026-12-17 — Latest push-triggered CI allocation failure
+
+- 上一轮文档提交触发 Go CI Run `50073504467`（run #1208），Job `154374942293` 已结束 failure；Jobs API 未提供 runner、steps 或 logs_url。该结果仍不能证明 Go 编译或测试命令运行过。
+- 同提交 Runner Diagnostic Run `50073504377` 中 Ubuntu 与 Windows smoke jobs 已失败且无可用步骤信息，macOS 与 Ubuntu 22.04 jobs 当时仍排队。当前证据继续指向 Actions 执行环境未正常启动，但无法仅凭 API 响应确定根因。
+- 不以 Runner 分配失败替代代码验证，也不盲目新增测试。Lexer/Parser 测试仍集中在各自单一测试文件；本轮没有生产代码变更、没有执行 `go test` / race / fuzz / vet，也没有有效 coverprofile。两模块语句覆盖率仍为未测量，100% 目标未验收。
