@@ -1425,8 +1425,8 @@ func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
 	}
 }
 
-func TestLexBinaryObjectSequenceResolverPreservesUint32IndexBoundary(t *testing.T) {
-	const maxIndex = uint32(^uint32(0))
+func TestLexBinaryObjectSequenceResolverPreservesInt32IndexBoundary(t *testing.T) {
+	const maxIndex = uint32(0x7fffffff)
 	for _, objectType := range []byte{3, 6} {
 		t.Run(fmt.Sprintf("type-%d", objectType), func(t *testing.T) {
 			called := false
@@ -1441,7 +1441,7 @@ func TestLexBinaryObjectSequenceResolverPreservesUint32IndexBoundary(t *testing.
 			record[0] |= 0x80
 			tokens, err := NewWithSystemNameResolver(bosNormal(128, 1, record, false), resolver).All()
 			if err != nil {
-				t.Fatalf("resolve maximum uint32 index: %v", err)
+				t.Fatalf("resolve maximum non-negative int32 index: %v", err)
 			}
 			if !called {
 				t.Fatal("system-name resolver was not called")
@@ -1451,6 +1451,19 @@ func TestLexBinaryObjectSequenceResolverPreservesUint32IndexBoundary(t *testing.
 				t.Fatalf("resolved value = %#v, want boundaryName", seq.Objects[0].Value)
 			}
 		})
+	}
+}
+
+func TestLexBinaryObjectSequenceRejectsNegativeSystemNameIndices(t *testing.T) {
+	for _, rawIndex := range []uint32{0x80000000, 0xffffffff} {
+		for _, objectType := range []byte{3, 6} {
+			t.Run(fmt.Sprintf("type-%d/index-%08x", objectType, rawIndex), func(t *testing.T) {
+				record := bosObject(objectType, 0xffff, rawIndex, false)
+				if _, err := New(bosNormal(128, 1, record, false)).All(); err == nil {
+					t.Fatalf("negative signed system-name index %#08x should be rejected", rawIndex)
+				}
+			})
+		}
 	}
 }
 
