@@ -184,6 +184,42 @@ func TestParseUnexpectedClosingDelimiters(t *testing.T) {
 	}
 }
 
+func TestCompositeDepthRestoredAfterDirectParse(t *testing.T) {
+	tests := []struct {
+		name string
+		kind NodeKind
+		closing lexer.Kind
+		tokens []lexer.Token
+		wantErr bool
+	}{
+		{name: "array success", kind: ArrayNode, closing: lexer.ArrayEnd, tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.ArrayEnd}}},
+		{name: "array mismatch", kind: ArrayNode, closing: lexer.ArrayEnd, tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.ProcedureEnd}}, wantErr: true},
+		{name: "array unterminated", kind: ArrayNode, closing: lexer.ArrayEnd, tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.EOF}}, wantErr: true},
+		{name: "dictionary success", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.DictionaryEnd}}},
+		{name: "dictionary mismatch", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.ArrayEnd}}, wantErr: true},
+		{name: "dictionary unterminated", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.EOF}}, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			if tt.kind == DictionaryNode {
+				_, err := p.parseDictionary()
+				if (err != nil) != tt.wantErr {
+					t.Fatalf("parseDictionary error = %v, wantErr %v", err, tt.wantErr)
+				}
+			} else {
+				_, err := p.parseComposite(tt.kind, tt.closing)
+				if (err != nil) != tt.wantErr {
+					t.Fatalf("parseComposite error = %v, wantErr %v", err, tt.wantErr)
+				}
+			}
+			if p.depth != 0 {
+				t.Fatalf("depth after parse = %d, want 0", p.depth)
+			}
+		})
+	}
+}
+
 func TestParseSiblingCompositesReuseDepthBudget(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
 		TopLevelCount: 1,
