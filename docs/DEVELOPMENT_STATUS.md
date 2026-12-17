@@ -11,7 +11,7 @@
 
 ## 已有实现
 
-- Lexer：ASCII 数字、名称及转义、注释、括号/十六进制/ASCII85 字符串、定界符和源位置；Binary Token 已支持 132–149（147/148 Display PostScript extension 除外），145/146 支持可选 SystemNameResolver 扫描期替换；Binary Object Sequence 已支持 128–131 的 normal/extended 头部、完整连续对象记录区扫描、数组引用、IEEE/native real（含 homogeneous array representation 49/177）、top-level tag 保留与字符串数据区边界校验；Appendix F 内置索引表仍待补齐；未配置 resolver 时保留显式 EncodedSystemName 索引。
+- Lexer：ASCII 数字、名称及转义、注释、括号/十六进制/ASCII85 字符串、定界符和源位置；Binary Token 已支持 132–149（147/148 Display PostScript extension 除外），145/146 支持可选 SystemNameResolver 扫描期替换；Binary Object Sequence 已支持 128–131 的 normal/extended 头部、完整连续对象记录区扫描、数组引用、IEEE/native real（含 homogeneous array representation 49/177）、top-level tag 保留与字符串数据区边界校验；Appendix F 标准系统名称表已新增可选 PLRMSystemNameTable resolver（0–225、256–480；226–255 未分配），默认仍允许调用方自定义 resolver；未配置 resolver 时保留显式 EncodedSystemName 索引。
 - Parser：顶层对象序列、整数/实数/布尔/null/mark/名称/literal name/immediately evaluated name/字符串原子对象、数组/过程/字典递归结构、homogeneous number array、Binary Object Sequence 及嵌套数组引用展开、闭合符校验和深度限制；字典只保留操作数序列。
 - Parser 对非法词法 token 明确报错。
 
