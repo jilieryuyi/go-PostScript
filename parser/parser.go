@@ -169,7 +169,13 @@ func (p *Parser) parseObject() (Node, error) {
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "illegal token"}
 	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean, lexer.EncodedName, lexer.Null, lexer.Mark:
 		p.pos++
-		return Node{Kind: AtomNode, Token: tok, Executable: tok.Kind == lexer.Name}, nil
+		executable := tok.Kind == lexer.Name
+		if tok.Kind == lexer.EncodedName {
+			if encoded, ok := tok.Value.(lexer.EncodedSystemName); ok {
+				executable = !encoded.Literal
+			}
+		}
+		return Node{Kind: AtomNode, Token: tok, Executable: executable}, nil
 	default:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: fmt.Sprintf("unknown token kind %d", tok.Kind)}
 	}
