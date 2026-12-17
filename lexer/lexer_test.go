@@ -579,3 +579,66 @@ func TestRealSyntaxGrammarBoundaries(t *testing.T) {
 	invalid := []string{"", "+", "-", ".", "+.", "-.", "e2", ".e2", "1e", "1e+", "1e-", "1.2.3", "1e2x"}
 	for _, source := range invalid { if realSyntax(source) { t.Errorf("realSyntax(%q) accepted invalid spelling", source) } }
 }
+
+func TestLexBinaryTokenPrimitives(t *testing.T) {
+	tests := []struct {
+		name string
+		src []byte
+		kind Kind
+		want any
+	}{
+		{"int32-be", []byte{132, 0, 0, 0, 123}, Integer, int64(123)},
+		{"int32-le", []byte{133, 123, 0, 0, 0}, Integer, int64(123)},
+		{"int16-be", []byte{134, 0, 123}, Integer, int64(123)},
+		{"int16-le", []byte{135, 123, 0}, Integer, int64(123)},
+		{"int8-negative", []byte{136, 0xfb}, Integer, int64(-5)},
+		{"fixed32-be", []byte{137, 8, 0, 0, 1, 128}, Real, float64(1.5)},
+		{"fixed16-le", []byte{137, 168, 0, 192}, Real, float64(-1.5)},
+		{"real32-be", []byte{138, 0x3f, 0xc0, 0, 0}, Real, float64(1.5)},
+		{"real32-le", []byte{139, 0, 0, 0xc0, 0x3f}, Real, float64(1.5)},
+		{"native-real", []byte{140, 0x3f, 0xc0, 0, 0}, Real, float64(1.5)},
+		{"boolean-false", []byte{141, 0}, Boolean, false},
+		{"boolean-true", []byte{141, 1}, Boolean, true},
+		{"short-string", []byte{142, 3, 'a', 128, 'b'}, String, string([]byte{'a', 128, 'b'})},
+		{"long-string-be", []byte{143, 0, 2, 'o', 'k'}, String, "ok"},
+		{"long-string-le", []byte{144, 2, 0, 'o', 'k'}, String, "ok"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New(tt.src).All()
+			if err != nil { t.Fatal(err) }
+			if tokens[0].Kind != tt.kind || !reflect.DeepEqual(tokens[0].Value, tt.want) {
+				t.Fatalf("got (%v, %#v), want (%v, %#v)", tokens[0].Kind, tokens[0].Value, tt.kind, tt.want)
+			}
+			if tokens[0].End.Offset != len(tt.src) { t.Fatalf("end offset = %d, want %d", tokens[0].End.Offset, len(tt.src)) }
+		})
+	}
+}
+
+func TestLexMixedASCIIAndBinaryToken(t *testing.T) {
+	source := append([]byte("add"), 132, 0, 0, 0, 7)
+	tokens, err := New(source).All()
+	if err != nil { t.Fatal(err) }
+	if len(tokens) != 3 || tokens[0].Kind != Name || tokens[0].Value != "add" || tokens[1].Kind != Integer || tokens[1].Value != int64(7) {
+		t.Fatalf("unexpected mixed tokens: %#v", tokens)
+	}
+}
+
+func TestLexBinaryTokenErrors(t *testing.T) {
+	for _, source := range [][]byte{
+		{132, 0, 0}, {134, 0}, {136}, {137}, {137, 48, 0, 0, 0, 1},
+		{141}, {141, 2}, {142, 2, 'x'}, {143, 0, 2, 'x'},
+		{145, 0}, {147}, {150},
+	} {
+		if _, err := New(source).All(); err == nil { t.Errorf("expected error for bytes %v", source) }
+	}
+}
+
+func TestLexHomogeneousNumberArray(t *testing.T) {
+	source := []byte{149, 0, 0, 2, 0, 0, 0, 3, 0xff, 0xff, 0xff, 0xfe}
+	tokens, err := New(source).All()
+	if err != nil { t.Fatal(err) }
+	if tokens[0].Kind != HomogeneousNumberArray { t.Fatalf("kind = %v", tokens[0].Kind) }
+	values, ok := tokens[0].Value.([]any)
+	if !ok || !reflect.DeepEqual(values, []any{int64(3), int64(-2)}) { t.Fatalf("values = %#v", tokens[0].Value) }
+}
