@@ -253,3 +253,11 @@
 - Binary Object Sequence type 3/6 的 system-name index 同样支持扫描期替换；type 6 按规范忽略 literal/executable 属性位，Parser 仍保留 ImmediatelyEvaluatedName 节点种类。
 - resolver 对不存在的 index 返回 LexError；新增 Lexer 和 Parser 集中式回归测试覆盖 literal、executable、immediately-evaluated、未知索引和默认未解析引用。
 - 内置 Appendix F 完整索引表尚未加入，因此当前是可注入解析机制，不宣称已完成默认 system-name table 支持。
+
+
+## 2026-12-17 — 合并重复的 Parser Fuzz 入口
+
+- 静态检查集中式 parser/parser_test.go 时发现本轮追加的 BOS fuzz 种子误用了已存在的 FuzzParserNeverPanics 函数名，形成重复声明，若执行 Go 编译会失败。
+- 删除重复的第二个 fuzz 函数，将 BOS 标量与数组引用种子合并到原有 FuzzParserNeverPanics，保留每模块单一 fuzz 入口。
+- 静态复查 lexer/lexer_test.go 与 parser/parser_test.go 的 Test/Fuzz 函数名，目前未发现重复声明。
+- 该修复尚未获得编译或测试执行验证；Actions Run 168（HEAD commit 090f17b）仍在 runner 启动前失败，job steps 为空。后续仍需在 runner 恢复后执行 gofmt、go test ./...、race、fuzz、vet 与覆盖率。
