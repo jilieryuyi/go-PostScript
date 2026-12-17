@@ -1,3 +1,11 @@
+## 2026-12-18 — main Go CI 单 Job 重试：Runner 仍未进入步骤
+
+- 对 Go CI Run `50125911742` 的失败 test Job `154562204483` 发起单 Job 重试；GitHub 接受请求，但重试后 Job `154563578865` 再次 completed/failure，Jobs API 仍返回 `steps=null`、`logs_url=null`。日志端点返回 `BlobNotFound`，Run `50125911742` 没有 coverage artifacts。
+- 同提交 Runner Diagnostic Run `50125911874`：Ubuntu、Ubuntu 22.04、Windows jobs `154560050329`、`154560050833`、`154560050972` 均 completed/failure 且无 steps；macOS job `154560051486` 在本轮检查时仍 queued。
+- 静态复核 `.github/workflows/ci.yml`：工作流已包含 `gofmt`、`go test ./...`、Lexer/Parser 独立 coverprofile、100.0% 强制门禁、race、三组 fuzz 与 vet。当前失败发生在任何可观察步骤之前，不能认定这些命令已执行，也不能将其归因于 Go 源码。
+- 本轮未取得本地可执行源码环境；没有运行 `go test`，没有生成 `lexer.cover` / `parser.cover`。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
+- 测试布局保持不变：Lexer `lexer/lexer_test.go`、Parser `parser/parser_test.go`。不添加无法验证的猜测性测试或生产代码修改；恢复 Runner 后按真实 coverprofile 定向补齐。
+
 ## 2026-12-18 — main HEAD e90c70d：最新 CI 与解析覆盖率阻塞复核
 
 - 审计基线：`main` HEAD `e90c70d113503b9239e1162e1c37e47492e98d53`。当前 Go CI Run `50119940301`（#1308）Job `154550903996` 已 failure；Jobs API 返回 `runner_id=0`、空 runner 名称、`steps=[]`。日志端点返回 `BlobNotFound`，没有测试输出或覆盖率 artifact。
