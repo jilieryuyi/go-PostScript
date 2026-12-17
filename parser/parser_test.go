@@ -3762,3 +3762,34 @@ func TestParseDictionaryPreconditionErrors(t *testing.T) {
 		})
 	}
 }
+
+
+func TestBinaryObjectNodeRejectsInvalidArrayReferenceRanges(t *testing.T) {
+	position := lexer.Position{Offset: 13, Line: 3, Column: 2}
+	tests := []struct {
+		name string
+		ref  lexer.BinaryArrayReference
+		want string
+	}{
+		{name: "negative offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 0}, want: "negative offset or length"},
+		{name: "negative length", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}, want: "negative offset or length"},
+		{name: "offset beyond sequence", ref: lexer.BinaryArrayReference{Offset: 2, Length: 0}, want: "outside sequence"},
+		{name: "length beyond sequence", ref: lexer.BinaryArrayReference{Offset: 1, Length: 2}, want: "outside sequence"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+				{Type: 9, Value: tt.ref},
+				{Type: 1, Value: int64(7)},
+			}}
+			_, err := binaryObjectNode(seq, 0, nil, 0, position, lexer.Position{}, 8)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || !strings.Contains(syntaxErr.Message, tt.want) {
+				t.Fatalf("binaryObjectNode() error = %#v, want message containing %q", err, tt.want)
+			}
+			if syntaxErr.Position != position {
+				t.Fatalf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+		})
+	}
+}
