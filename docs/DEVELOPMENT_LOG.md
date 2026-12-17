@@ -505,3 +505,11 @@
 - 已将 fixture 修正为真实 LF 换行；期望位置 Offset=8、Line=2、Column=6 与输入 `42\n/name` 的最后一个 Token End 对齐。
 - 提交：`eea25ce63fcc3bf112987e4d05351c1fda5b5d91`。
 - 此修正是测试输入纠错，不代表测试已实际执行；CI Runner 尚未提供步骤日志。
+## 2026-12-17 — 未闭合复合对象的 EOF 定位
+
+- 静态审阅发现 Parser 对未闭合数组、过程和字典始终报告开括号位置，未指向实际截断位置。
+- 新增 `Parser.endPosition()`：优先使用当前 EOF token 的 Start；缺少 EOF 时回退到最后一个 token 的 End；空 token stream 返回零值位置。
+- `parseComposite` 与 `parseDictionary` 统一使用截断位置报告未闭合结构。
+- 在既有 `parser/parser_test.go` 增加数组、过程、字典在 EOF 存在/缺失两种情况下的位置回归测试。
+- 提交：`3124520c0213c0e3bc361cda1b2e1fd1955a0be2`（实现）；`2ee4b181bedeeae2a06a146b22e8d203e4db7f03`（测试）。
+- 测试尚未执行；当前 CI Runner 仍在 Job 初始化阶段失败，不能报告通过。
