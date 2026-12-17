@@ -50,3 +50,20 @@
 2. 执行 go test ./...，修复全部失败用例。
 3. 执行 go test -coverprofile=coverage.out ./parser && go tool cover -func=coverage.out，逐项补齐 Parser 语句覆盖。
 4. 同步增加 Lexer 的边界与错误路径测试，最终以语言语法/词法覆盖清单逐项核对 100% 目标。
+
+
+## 2026-12-17 — 解析覆盖率优先与测试基线扩充
+
+### 本轮工作
+- 继续直接在 main 分支开发。
+- Parser 原子 token 分支改为显式枚举 Integer、Real、Name、LiteralName、String；未知 token kind 不再被错误接纳为 Atom。
+- 扩展 lexer/lexer_test.go：覆盖数值形式、radix 边界、全部字符串转义、十六进制/ASCII85 边界、空白与注释行结束、名称转义错误、Token 原文/位置及辅助函数边界。
+- 扩展 parser/parser_test.go：覆盖全部原子 token 类型、未知 token kind、输入 token 快照及结构解析边界。
+- 在现有模块测试文件内增加 Lexer/Parser Fuzz 测试，没有按功能拆分出大量零散测试文件。
+- 新增 .github/workflows/ci.yml，在 main push / PR 时执行 gofmt 检查、go test ./...、go test -race ./...、go vet ./... 和覆盖率报告。
+- 扩展 docs/SYNTAX_SUPPORT.md，将“语言语法项覆盖”与 Go 代码覆盖率明确分开，并列出尚待规范复核的检查项。
+
+### 验证状态
+- 本地容器已确认 Go 1.23.2 可用，但无法解析 github.com，无法通过 git clone 获取仓库，因此本地 go test 未执行。
+- GitHub Actions 已触发；首个 CI run 在 job 启动前失败（无 steps / 无可读取日志），后续测试提交对应的 runs 已排队。当前不能将测试标记为通过。
+- 下一步先取得 CI 可执行结果，修复测试/格式问题，再继续按 Adobe PostScript Language Reference 第三版逐项核验词法和语法产生式。
