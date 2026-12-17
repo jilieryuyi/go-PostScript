@@ -260,7 +260,13 @@ func (l *Lexer) scanString(start Position) (Token, error) {
 					out = append(out, esc)
 				}
 			}
-		case '\n', '\r':
+		case '\n':
+			out = append(out, '\n')
+		case '\r':
+			// Normalize CR and CRLF to one PostScript string newline.
+			if !l.eof() && l.peek() == '\n' {
+				l.advance()
+			}
 			out = append(out, '\n')
 		default:
 			out = append(out, b)
