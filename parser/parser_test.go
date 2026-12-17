@@ -1995,3 +1995,52 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		}
 	})
 }
+
+
+// TestParseIntegratedPostScriptLexicalForms verifies that the parser preserves
+// the complete token stream produced by representative PLRM lexical forms.
+// Lexical decoding is tested in lexer; this test protects the lexer/parser
+// boundary and AST atom/composite classification.
+func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
+	source := "% leading comment\n" +
+		"-2147483649 16#ff .5 1. " +
+		"(outer (nested)\\(literal\\)) <4142> <~z~> " +
+		"/a#20b //name " +
+		"[true false null] { dup } << /key 7 >> % trailing comment\n"
+
+	program := parseSource(t, source)
+	wantKinds := []NodeKind{
+		AtomNode, AtomNode, AtomNode, AtomNode, AtomNode, AtomNode,
+		AtomNode, AtomNode, ArrayNode, ProcedureNode, DictionaryNode,
+	}
+	if len(program.Nodes) != len(wantKinds) {
+		t.Fatalf("top-level node count = %d, want %d: %#v", len(program.Nodes), len(wantKinds), program.Nodes)
+	}
+	for i, want := range wantKinds {
+		if got := program.Nodes[i].Kind; got != want {
+			t.Errorf("node %d kind = %v, want %v", i, got, want)
+		}
+	}
+
+	wantTokenKinds := []lexer.Kind{
+		lexer.Real, lexer.Integer, lexer.Real, lexer.Real, lexer.String, lexer.String,
+		lexer.String, lexer.LiteralName,
+	}
+	for i, want := range wantTokenKinds {
+		if got := program.Nodes[i].Token.Kind; got != want {
+			t.Errorf("atom %d token kind = %v, want %v", i, got, want)
+		}
+	}
+	if got := program.Nodes[7].Token.Value; got != "a b" {
+		t.Errorf("escaped literal name value = %#v, want %q", got, "a b")
+	}
+	if got := program.Nodes[8].Children; len(got) != 3 {
+		t.Errorf("array child count = %d, want 3", len(got))
+	}
+	if got := program.Nodes[9].Children; len(got) != 1 || got[0].Token.Value != "dup" {
+		t.Errorf("procedure children = %#v, want executable name dup", got)
+	}
+	if got := program.Nodes[10].Children; len(got) != 2 {
+		t.Errorf("dictionary operands = %d, want 2", len(got))
+	}
+}
