@@ -643,3 +643,12 @@
 - 再次尝试本地执行：Go `1.23.2` 已安装，但 `git ls-remote https://github.com/jilieryuyi/go-PostScript.git HEAD` 因当前容器 DNS 无法解析 `github.com` 而失败；源码未能 checkout，未运行任何 Go 测试。
 - Lexer 与 Parser 测试文件仍分别集中于 `lexer/lexer_test.go`、`parser/parser_test.go`。本轮没有 coverprofile，两个包的语句覆盖率继续为**未测量**，100% 目标未验收。无真实未覆盖语句清单，不猜测性修改生产解析器或添加测试。
 - 后续需先恢复 GitHub Actions Runner 或本地网络执行通道；随后运行 `go test ./...`、两个包独立 coverprofile、Race、Fuzz、Vet，并按真实未覆盖语句定向补齐。
+
+
+## 2026-12-18 — main HEAD d0aff22：Go CI 重跑仍被 Runner 阻塞
+
+- 对 Go CI Run `50124230312` 的失败 test Job `154556839343` 发起重跑，GitHub 接受请求；重跑后 attempt 4 的 Job `154558511900` 仍在数秒内失败，Steps API 为 `steps=null`，日志端点返回 `BlobNotFound`。没有证据表明 checkout、Go setup、测试或覆盖率步骤执行。
+- Runner Diagnostic Run `50124230398` 的 Ubuntu 22.04、Ubuntu、Windows jobs 同样无 steps 失败，macOS job 检查时仍 queued。当前 API 证据不足以定位账户额度、组织策略或 GitHub Runner 服务端的具体根因。
+- 测试结构复核：Lexer 173 个 Test/Fuzz 声明、Parser 156 个；测试分别保留在 `lexer/lexer_test.go`、`parser/parser_test.go`，无声明重名，不拆分同模块测试文件。
+- 没有实际 coverprofile，因此两个包语句覆盖率仍为**未测量**，100% 目标未验收。本轮只记录可复核的执行阻塞，不以声明数量代替覆盖率，不做未经测试的生产代码修改。
+- 恢复 Runner 后的执行顺序：`go test ./...` → Lexer/Parser 独立 coverprofile → 按未覆盖语句补测 → Race/Fuzz/Vet。
