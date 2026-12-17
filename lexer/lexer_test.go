@@ -1662,9 +1662,15 @@ func TestLexBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 }
 
 func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
-	// PLRM binary token introducers occupy 0x80..0x9f. Bytes above that
-	// range remain ordinary name bytes and must not be split as tokens.
-	source := []byte{0xa0, 0xff, 'x', 132, 0x80, 0, 0, 0, 0xfe}
+	// Every byte outside the binary-token introducer range remains valid
+	// name data. Exercise the complete 0xa0..0xff range, not just samples.
+	name := make([]byte, 0x100-0xa0)
+	for i := range name {
+		name[i] = byte(0xa0 + i)
+	}
+	source := append([]byte(nil), name...)
+	source = append(source, 132, 0x80, 0, 0, 0, 0xfe)
+
 	tokens, err := New(source).All()
 	if err != nil {
 		t.Fatalf("scan high-byte names around a binary token: %v", err)
@@ -1672,8 +1678,8 @@ func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 	if len(tokens) != 4 {
 		t.Fatalf("token count = %d, want 4: %#v", len(tokens), tokens)
 	}
-	if tokens[0].Kind != Name || tokens[0].Value != string([]byte{0xa0, 0xff, 'x'}) {
-		t.Fatalf("first high-byte name = (%s, %q), want original bytes", tokens[0].Kind, tokens[0].Value)
+	if tokens[0].Kind != Name || tokens[0].Value != string(name) || tokens[0].Text != string(name) {
+		t.Fatalf("first high-byte name = (%s, %q), want all original bytes", tokens[0].Kind, tokens[0].Value)
 	}
 	if tokens[1].Kind != Integer || tokens[1].Value != int64(-2147483648) {
 		t.Fatalf("binary integer = (%s, %#v), want minimum int32", tokens[1].Kind, tokens[1].Value)
