@@ -841,3 +841,10 @@
 - 与现有 `FuzzParserNeverPanics`（真实源代码经 Lexer）互补：新入口直接验证 Parser 对非法 Token Kind、错序结束符、EOF 后残余 token、错误载荷类型及缺失结构的防御能力。
 - 测试仍集中在 `parser/parser_test.go`，没有增加测试文件；未修改生产解析逻辑。
 - 本次提交：`8b941861c003533bcebc5767da6bf96758d9da4b`。尚未取得 Go 执行结果，不能将 Fuzz、编译或覆盖率标记为通过。
+
+## 2026-12-17 — Parser Token 流 Fuzz 种子与有效载荷扩展
+
+- 扩展既有 `FuzzParserArbitraryTokenStreams` 的语法种子，覆盖全部原子 Token 类别、合法嵌套复合结构、错配定界符、未知 Token Kind 和 EOF 后残留输入。
+- 调整人工 Token 载荷生成：BOS 在合法/非法对象类型与值组合之间变化，包含可展开的数组引用；Homogeneous Number Array 在合法数值元素与非法元素之间变化，避免 Fuzz 入口只触发拒绝路径。
+- 继续复用 `parser/parser_test.go`，没有新增测试文件或生产代码改动。
+- 提交：`82a96782a054f983f958fdaf03815f29280a5603`。当前 GitHub Actions 仍未提供有效 Runner steps/logs，尚未取得编译、Fuzz 或覆盖率结果。
