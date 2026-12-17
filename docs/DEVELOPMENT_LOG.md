@@ -1504,3 +1504,10 @@
 - 再次静态审查 Lexer 文本扫描、二进制 token/BOS 解码以及 Parser 对象构造、名称执行属性、数组引用与深度控制。未发现足以证明为缺陷的新问题；在没有可运行验证的情况下，不修改生产解析逻辑、不堆叠猜测性测试。
 - 本轮未执行 gofmt、go test、race、fuzz、vet，也没有有效 coverprofile。Lexer / Parser 100% 语句覆盖率仍未测量、未验收；CI 失败属于 runner 启动前阻塞，不代表 Go 测试失败。
 - 后续执行顺序：恢复 runner 或 Go 执行环境 → 全量测试 → 分包覆盖率采集 → 按 coverprofile 定点补测 → race/fuzz/vet。测试继续按模块集中维护。
+
+
+## 2026-12-17 — GitHub Actions failed-job retry
+
+- 对 Go CI Run `50027369494` 与 Runner Diagnostic Run `50027369487` 执行 failed-job retry，GitHub 接受重试请求。
+- Go CI attempt 2 Job `154217500930` 再次 failure，Jobs API 仍返回 `steps=null`、`logs_url=null`；Runner Diagnostic attempt 2 同样未提供可执行步骤。未观察到 Go test / coverage 命令执行。
+- 重试仅验证了 runner 启动阻塞仍存在，不构成源码测试结果。Lexer / Parser 覆盖率保持未测量；没有新增测试文件或改动解析实现。
