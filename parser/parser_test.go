@@ -2338,7 +2338,7 @@ func TestParseAtomKindsAndExecutionAttributes(t *testing.T) {
 	}
 }
 
-func TestParseRejectsUnknownTokenKind(t *testing.T) {
+func TestParseRejectsUnknownTokenKindPreservesPosition(t *testing.T) {
 	tokens := []lexer.Token{{Kind: lexer.Kind(255), Start: lexer.Position{Line: 4, Column: 9}}, {Kind: lexer.EOF}}
 	_, err := New(tokens).Parse()
 	syntaxErr, ok := err.(*SyntaxError)
