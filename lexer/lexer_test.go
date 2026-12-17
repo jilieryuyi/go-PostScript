@@ -1407,3 +1407,10 @@ func TestLexBinaryPayloadPreservesLineAccounting(t *testing.T) {
 		})
 	}
 }
+
+func TestDecodeBinaryObjectSequenceRejectsNegativeTopLevelCount(t *testing.T) {
+	_, err := decodeBinaryObjectSequence(128, -1, 8, make([]byte, 8), false, nil)
+	if err == nil || !strings.Contains(err.Error(), "top-level object count") {
+		t.Fatalf("decodeBinaryObjectSequence error = %v, want invalid top-level object count", err)
+	}
+}
