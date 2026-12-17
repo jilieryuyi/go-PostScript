@@ -1127,3 +1127,11 @@
 - 新增 `TestParserInternalBoundaryHelpers`，集中验证 nil Parser 直接调用内部 `parse`、`parseObject` 的错误契约；验证 `current()` 在空流与有效 token 的行为；验证 `endPosition()` 对空流、当前 token 和流结束位置的处理。
 - 测试沿用 `parser/parser_test.go`，没有拆分测试文件。功能测试提交：`251082ef3194c2e8928dbba5c667b037e4192ff4`；排版整理提交：`8b644123e4bb738c5266a76a131be147da265649`。
 - Run 704 重跑后仍在 Runner/steps 创建前失败（runner ID=0、steps 为空、无可下载日志）；因此本轮没有 go test 或覆盖率执行证据。下一步优先恢复 CI Runner 可观测性，再按实际 cover profile 补齐遗漏语句。
+
+
+## 2026-12-17 — 修正 BOS 名称属性矩阵测试断言
+
+- 审查 `TestParseBinaryObjectSequencePreservesNameExecutionAttributes` 时发现：测试输入的 `TopLevelCount` 为 6，期望矩阵有 6 个元素，循环也访问 6 个子节点，但 AST 子节点数量断言错误写成 4，导致测试会在矩阵逐项断言前失败。
+- 已将子节点数量断言修正为 6；未修改 Parser 生产逻辑，测试仍集中在 `parser/parser_test.go`。
+- 提交：`302230d306faabb70600c6b7183a7b79ddeb569c`。
+- 尚未取得 Go 工具链实际执行结果；GitHub Actions Runner 近期在分配/创建 steps 前失败，不能宣称本测试或全量测试已通过。
