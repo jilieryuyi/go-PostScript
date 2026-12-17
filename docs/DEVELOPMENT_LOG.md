@@ -56,3 +56,13 @@
 - 对 Go CI Run #1063（50053439352）与 Runner Diagnostic Run #351（50053439645）执行失败 job 重试。重试后两者仍失败；Go CI job 未提供步骤明细，步骤列表为空，job 日志下载接口返回 BlobNotFound；四个平台诊断 job 同样失败。没有证据表明 checkout、gofmt、Go 测试或覆盖率命令已经运行。
 - 本轮没有改动 Parser/Lexer 生产逻辑，也没有盲目堆叠测试。没有可执行 Go 环境，无法证明新增测试有效；覆盖率继续标记为未测量，不能宣称 100%。
 - 下一步需要恢复 Actions Runner 的可用性，或在具备 Go 1.22+ 的本地/替代 CI 环境执行现有 workflow 命令；一旦有 coverprofile，再按函数逐项补足真实缺口。
+
+
+## 2026-12-17 — Go CI #1072 / Runner Diagnostic #360 与静态清单复核
+
+- 当前源码基线仍为 `main` HEAD `45f864e174c98cf87cf7ca9692875ab66284b309`；本轮读取并静态检查 Lexer、Parser、Binary Token/BOS 解码实现、集中测试文件、语法矩阵和 CI workflow。
+- 最新 Go CI Run `50054258362`（#1072）Job `154308276579` failure，未返回 steps / logs_url。Runner Diagnostic Run `50054258384`（#360）的 Ubuntu 24.04、Ubuntu 22.04、Windows、macOS 四个 Job `154308276255` / `154308276823` / `154308276065` / `154308276639` 全部 failure，同样无 steps / logs_url。
+- 静态函数声明计数应以当前文件内容为准：Lexer `lexer/lexer_test.go` 171 个，Parser `parser/parser_test.go` 130 个顶层 Test/Fuzz 声明；均无重复名称。早期本日志中 Parser 115 的计数属于较早文件快照，不应与当前计数混用。
+- 当前 Parser/Lexer 的测试仍分别集中于两个模块测试文件；没有新增碎片测试文件。源码静态检查未提供可替代 Go 编译/测试的证据。
+- 继续检查 `.github/workflows/ci.yml`，已有 gofmt、`go test ./...`、Lexer/Parser 独立 coverprofile、`go tool cover -func`、race、三组 fuzz 与 vet 步骤，无需再堆叠重复 CI 步骤。
+- 本轮未修改生产解析代码，也未新增未经运行验证的测试。测试、race、fuzz、vet 均未实际执行；无 coverage artifact / coverprofile，100% 解析覆盖目标仍未验收。
