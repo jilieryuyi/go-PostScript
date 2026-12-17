@@ -340,19 +340,32 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		arrayReference = ref
 	}
 	switch obj.Type {
-	case 0: kind = lexer.Null
-	case 1: kind = lexer.Integer
-	case 2: kind = lexer.Real
+	case 0:
+		kind = lexer.Null
+	case 1:
+		kind = lexer.Integer
+	case 2:
+		kind = lexer.Real
 	case 3:
-		if _, ok := obj.Value.(lexer.EncodedSystemName); ok { kind = lexer.EncodedName
-		} else if obj.Executable { kind = lexer.Name
-		} else { kind = lexer.LiteralName }
-	case 4: kind = lexer.Boolean
-	case 5: kind = lexer.String
-	case 6: kind = lexer.ImmediatelyEvaluatedName
-	case 9: kind = lexer.ArrayStart
-	case 10: kind = lexer.Mark
-	default: return Node{}, syntaxError(fmt.Sprintf("unsupported binary object type %d", obj.Type))
+		if _, ok := obj.Value.(lexer.EncodedSystemName); ok {
+			kind = lexer.EncodedName
+		} else if obj.Executable {
+			kind = lexer.Name
+		} else {
+			kind = lexer.LiteralName
+		}
+	case 4:
+		kind = lexer.Boolean
+	case 5:
+		kind = lexer.String
+	case 6:
+		kind = lexer.ImmediatelyEvaluatedName
+	case 9:
+		kind = lexer.ArrayStart
+	case 10:
+		kind = lexer.Mark
+	default:
+		return Node{}, syntaxError(fmt.Sprintf("unsupported binary object type %d", obj.Type))
 	}
 	token := lexer.Token{Kind: kind, Text: fmt.Sprint(obj.Value), Value: obj.Value, Start: start, End: end}
 	if kind == lexer.ArrayStart {
@@ -365,13 +378,19 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		if ref.Offset > len(seq.Objects) || ref.Length > len(seq.Objects)-ref.Offset {
 			return Node{}, syntaxError("binary array reference is outside sequence")
 		}
-		if path[index] { return node, nil }
-		if depth > maxDepth { return Node{}, syntaxError("binary object nesting depth exceeded") }
+		if path[index] {
+			return node, nil
+		}
+		if depth > maxDepth {
+			return Node{}, syntaxError("binary object nesting depth exceeded")
+		}
 		path[index] = true
 		defer delete(path, index)
 		for i := 0; i < ref.Length; i++ {
 			child, err := binaryObjectNode(seq, ref.Offset+i, path, depth+1, start, end, maxDepth)
-			if err != nil { return Node{}, err }
+			if err != nil {
+				return Node{}, err
+			}
 			node.Children = append(node.Children, child)
 		}
 		return node, nil
@@ -387,7 +406,6 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	}
 	return Node{Kind: AtomNode, Token: token, Executable: executable}, nil
 }
-
 
 // endPosition returns the next token's start or, for a truncated token
 // stream, the end of the last available token.
