@@ -1324,3 +1324,14 @@
 执行通道复核：
 - 最新 Go CI Run `50011736727` 的 Job `154162784899` 与 Runner Diagnostic Run `50011736729` 的 Job `154162784848` 均失败，API 返回的 steps 为 null；没有证据表明任何 Go 命令已执行。
 - 仍不通过无证据的重复重试来制造进度。恢复 Go runner 或提供可执行环境后，按独立 coverprofile 流程定位未覆盖语句。
+
+
+## 2026-12-17 — Binary 编码与 Parser AST 边界复核（main）
+
+- 当前 main HEAD（审查开始时）为 `76133efc9096957ed629eb1c396bc44ab0f542f3`；Lexer/Parser 集中测试文件未变化，分别为 131 / 94 个测试函数。
+- 复核 `lexer/binary.go` 的 Binary Token 132–149：整数符号扩展、fixed-point scale 选择、IEEE/native real 分支、boolean 负载、短/长字符串长度、system-name resolver、homogeneous-array representation 与 payload 截断边界。
+- 复核 BOS 128–131：normal/extended header、token byte order、top-level count、8-byte record 扫描、tag/unused byte、各 object type 负载、name/string 数据区最早偏移、数组引用范围及零长度字段处理。
+- 复核 Parser 对 BOS 与 homogeneous number array 的 AST 构造：复合深度检查、整数/实数元素类型保留、BOS 数组引用递归路径和引用边界。
+- 本轮未发现新的、能仅凭静态证据确认的生产代码缺陷；不做推测性修改，也不增加与现有用例等价的测试。当前 SYNTAX_SUPPORT 中仍明确列出 Appendix F 内置 system-name table、147/148 扩展及完整混合编码样本等未完成项，因此不能将现有实现称为完整 PostScript 语言覆盖。
+- 最新 Go CI Run `50012105582` Job `154164030079` 与 Runner Diagnostic Run `50012105911` 均失败，Job API 的 runner/steps 信息没有可执行步骤；日志请求返回 BlobNotFound。Go 1.23.2 容器没有仓库工作副本，且此前 GitHub DNS 访问失败，因此本轮仍未运行 gofmt、go test、race、fuzz、vet 或 coverage。
+- 结论：本轮是静态边界复核，不是测试验收；Lexer/Parser 100% 语句覆盖率仍未测量。解除 Runner/仓库访问阻塞后，必须先取得独立 coverprofile，再按实际未覆盖语句推进。
