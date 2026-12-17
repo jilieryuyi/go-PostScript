@@ -1949,3 +1949,36 @@ func TestLexBinaryPayloadCRAtBoundaryWithFollowingLF(t *testing.T) {
 		})
 	}
 }
+
+
+func TestKindStringNamesEveryTokenKind(t *testing.T) {
+	tests := []struct {
+		kind Kind
+		want string
+	}{
+		{Illegal, "Illegal"}, {EOF, "EOF"}, {Integer, "Integer"},
+		{Real, "Real"}, {Name, "Name"}, {LiteralName, "LiteralName"},
+		{String, "String"}, {ArrayStart, "["}, {ArrayEnd, "]"},
+		{ProcedureStart, "{"}, {ProcedureEnd, "}"},
+		{DictionaryStart, "<<"}, {DictionaryEnd, ">>"},
+		{ImmediatelyEvaluatedName, "ImmediatelyEvaluatedName"},
+		{Boolean, "Boolean"}, {HomogeneousNumberArray, "HomogeneousNumberArray"},
+		{EncodedName, "EncodedName"}, {BinaryObjectSequence, "BinaryObjectSequence"},
+		{Null, "Null"}, {Mark, "Mark"}, {Kind(255), "Illegal"},
+	}
+	for _, tt := range tests {
+		if got := tt.kind.String(); got != tt.want {
+			t.Errorf("Kind(%d).String() = %q, want %q", tt.kind, got, tt.want)
+		}
+	}
+}
+
+func TestLexErrorFormatting(t *testing.T) {
+	err := (&LexError{
+		Position: Position{Offset: 7, Line: 3, Column: 5},
+		Message:  "bad token",
+	}).Error()
+	if err != "lexer: bad token at 3:5" {
+		t.Fatalf("LexError.Error() = %q", err)
+	}
+}
