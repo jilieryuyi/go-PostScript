@@ -189,3 +189,5 @@ go vet ./...
 - 验证 payload 按不透明字节消费的同时，后续 token 的行列位置仍正确；未新增测试文件。
 - 提交：`f3d621f7bfa235cd4cda00397f9b5b7719ba6ee4`。
 - GitHub Actions Run 263 已创建，当前 queued；测试执行结果和覆盖率尚未取得。
+
+- CI 跟进：Run 263 首次执行及失败 Job 重跑后仍为 failure；重跑 Job ID 为 `154048546679`，仍返回 `steps=null`、`logs_url=null`。暂时无法取得任何 Go 测试执行证据，需先修复/恢复 Actions runner 执行链路。
