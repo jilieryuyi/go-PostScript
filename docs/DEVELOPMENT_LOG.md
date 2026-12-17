@@ -1,3 +1,10 @@
+## 2026-12-17 — main HEAD 85bb221：增加解析语句覆盖率强制门禁
+
+- CI 工作流提交 `85bb221946c9555cb6c0be2c44aeb91cac2c856b`：在 Lexer、Parser 独立 coverprofile 生成与报告之后，增加强制检查，要求两个包的 `go tool cover -func` 总语句覆盖率均为 `100.0%`；缺少/空 profile 或低于目标都会使该门禁失败。
+- 沿用 `lexer/lexer_test.go` 与 `parser/parser_test.go` 两个集中测试文件；本次没有添加重复测试，也没有修改解析器生产代码。
+- 提交后触发 Go CI Run `50065624181`，Job `154347465562` 仍以 failure 结束且 `steps=null`；Runner Diagnostic Run `50065624087` 的平台 jobs 也未产生可用步骤记录。新门禁尚未实际执行。
+- 当前 Lexer/Parser 覆盖率仍为**未测量**，不能据此声称达到 100%。待 Runner 可用后，先运行全量测试与独立 coverprofile，再依据真实未覆盖语句补测。
+
 ## 2026-12-17 — 按 PLRM 纠正字典 AST literal 属性
 
 - 对照 PLRM 第三版 §3.3、§3.14.1 与 §3.14.2 复核 AST 的对象属性：`<< ... >>` 构造 literal dictionary；binary homogeneous number array（149）构造 literal array；binary object sequence 构造 executable array。
