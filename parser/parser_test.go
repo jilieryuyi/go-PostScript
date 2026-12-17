@@ -4026,3 +4026,101 @@ func TestParseObjectAdvancesCursorAfterValidArrayPayloads(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCompositeParsersRollbackCursorOnFailure(t *testing.T) {
+	tests := []struct {
+		name  string
+		tokens []lexer.Token
+		parse func(*Parser) (Node, error)
+	}{
+		{
+			name: "array illegal child",
+			tokens: []lexer.Token{
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.Integer, Value: int64(1)},
+				{Kind: lexer.Illegal},
+				{Kind: lexer.ArrayEnd},
+			},
+			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+		},
+		{
+			name: "array mismatched closer",
+			tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.DictionaryEnd}},
+			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+		},
+		{
+			name: "array unterminated",
+			tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.EOF}},
+			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+		},
+		{
+			name: "dictionary illegal child",
+			tokens: []lexer.Token{
+				{Kind: lexer.DictionaryStart},
+				{Kind: lexer.Integer, Value: int64(1)},
+				{Kind: lexer.Illegal},
+				{Kind: lexer.DictionaryEnd},
+			},
+			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+		},
+		{
+			name: "dictionary mismatched closer",
+			tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.ProcedureEnd}},
+			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+		},
+		{
+			name: "dictionary unterminated",
+			tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.EOF}},
+			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			_, err := tt.parse(p)
+			if err == nil {
+				t.Fatal("parse() error = nil, want failure")
+			}
+			if p.pos != 0 {
+				t.Errorf("cursor after failed composite parse = %d, want rollback to opening token 0", p.pos)
+			}
+			if p.depth != 0 {
+				t.Errorf("depth after failed composite parse = %d, want 0", p.depth)
+			}
+		})
+	}
+}
+
+func TestCompositeParsersCommitCursorOnSuccess(t *testing.T) {
+	tests := []struct {
+		name   string
+		tokens []lexer.Token
+		parse  func(*Parser) (Node, error)
+		wantPos int
+	}{
+		{
+			name: "array",
+			tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.ArrayEnd}},
+			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+			wantPos: 3,
+		},
+		{
+			name: "dictionary",
+			tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.DictionaryEnd}},
+			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+			wantPos: 3,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			if _, err := tt.parse(p); err != nil {
+				t.Fatalf("parse() error = %v", err)
+			}
+			if p.pos != tt.wantPos {
+				t.Errorf("cursor after successful parse = %d, want %d", p.pos, tt.wantPos)
+			}
+		})
+	}
+}
