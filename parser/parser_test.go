@@ -4454,3 +4454,35 @@ func TestCloneTokenValueKeepsDisjointSliceRegionsSeparate(t *testing.T) {
 		}
 	})
 }
+
+func TestCloneTokenValueKeepsAdjacentSliceRegionsSeparate(t *testing.T) {
+	t.Run("any slices", func(t *testing.T) {
+		backing := []any{int64(1), int64(2), int64(3), int64(4)}
+		first, second := backing[:2:2], backing[2:4:2]
+		cloned := cloneTokenValue([]any{first, second}).([]any)
+		clonedFirst, clonedSecond := cloned[0].([]any), cloned[1].([]any)
+		clonedFirst[1] = int64(20)
+		if clonedSecond[0] != int64(3) {
+			t.Fatalf("adjacent any regions unexpectedly merged: first=%#v second=%#v", clonedFirst, clonedSecond)
+		}
+		backing[2] = int64(30)
+		if clonedSecond[0] != int64(3) {
+			t.Fatal("cloned adjacent any region still aliases caller backing storage")
+		}
+	})
+
+	t.Run("byte slices", func(t *testing.T) {
+		backing := []byte{1, 2, 3, 4}
+		first, second := backing[:2:2], backing[2:4:2]
+		cloned := cloneTokenValue([]any{first, second}).([]any)
+		clonedFirst, clonedSecond := cloned[0].([]byte), cloned[1].([]byte)
+		clonedFirst[1] = 20
+		if clonedSecond[0] != 3 {
+			t.Fatalf("adjacent byte regions unexpectedly merged: first=%v second=%v", clonedFirst, clonedSecond)
+		}
+		backing[2] = 30
+		if clonedSecond[0] != 3 {
+			t.Fatal("cloned adjacent byte region still aliases caller backing storage")
+		}
+	})
+}
