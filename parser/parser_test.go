@@ -424,3 +424,18 @@ func TestParseBinaryObjectSequenceEncodedNameNode(t *testing.T) {
 	ref := name.Value.(lexer.EncodedSystemName)
 	if ref.Index != 7 || !ref.Literal { t.Fatalf("encoded name = %#v", ref) }
 }
+
+func TestParseBinaryObjectSequenceHonorsMaxDepth(t *testing.T) {
+	payload := []byte{
+		9, 0, 0, 1, 0, 0, 0, 8,
+		1, 0, 0, 0, 0, 0, 0, 5,
+	}
+	tokens, err := lexer.New(append([]byte{128, 1, 0, 20}, payload...)).All()
+	if err != nil { t.Fatal(err) }
+	if _, err := NewWithMaxDepth(tokens, 1).Parse(); err == nil {
+		t.Fatal("expected nested binary array to exceed max depth 1")
+	}
+	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err != nil {
+		t.Fatalf("depth 2 should accept one nested binary array: %v", err)
+	}
+}
