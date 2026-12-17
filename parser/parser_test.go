@@ -1160,7 +1160,7 @@ func TestBinaryObjectNodeCleansReferencePathAfterFailure(t *testing.T) {
 }
 
 func TestBinaryObjectNodeDepthBoundary(t *testing.T) {
-	position := lexer.Position{Line: 1, Column: 1}
+	position := lexer.Position{Offset: 11, Line: 2, Column: 4}
 	seq := &lexer.BinaryObjectSequence{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
@@ -1168,11 +1168,27 @@ func TestBinaryObjectNodeDepthBoundary(t *testing.T) {
 			{Type: 1, Value: int64(7)},
 		},
 	}
-	if _, err := binaryObjectNode(seq, 0, make(map[int]bool), 1, position, position, 2); err != nil {
+
+	node, err := binaryObjectNode(seq, 0, make(map[int]bool), 1, position, position, 2)
+	if err != nil {
 		t.Fatalf("nested arrays at depth limit should parse: %v", err)
 	}
-	if _, err := binaryObjectNode(seq, 0, make(map[int]bool), 1, position, position, 1); err == nil {
-		t.Fatal("expected nested arrays beyond depth limit to fail")
+	if node.Kind != ArrayNode || len(node.Children) != 1 ||
+		node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 1 ||
+		node.Children[0].Children[0].Token.Kind != lexer.Integer {
+		t.Fatalf("nested arrays at depth limit produced unexpected AST: %#v", node)
+	}
+
+	_, err = binaryObjectNode(seq, 0, make(map[int]bool), 1, position, position, 1)
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("depth overflow error = %#v, want *SyntaxError", err)
+	}
+	if syntaxErr.Message != "binary object nesting depth exceeded" {
+		t.Fatalf("depth overflow message = %q", syntaxErr.Message)
+	}
+	if syntaxErr.Position != position {
+		t.Fatalf("depth overflow position = %+v, want %+v", syntaxErr.Position, position)
 	}
 }
 
