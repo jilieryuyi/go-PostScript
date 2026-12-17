@@ -320,3 +320,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Invoked GitHub's re-run-failed-jobs operation for Go CI run `50076141970` and Runner Diagnostic run `50076142082`; both requests were accepted.
 - Go CI attempt 2 failed again within seconds, with job `154384738895` exposing no steps. In diagnostic attempt 2, Ubuntu 22.04, Ubuntu 24.04, and Windows smoke jobs failed again with no steps; macOS remained queued at the last poll. No runner assignment or test-step execution was observed.
 - The retry did not restore execution. No Go tests or coverage profiles were produced; Lexer/Parser coverage remains unmeasured and the 100% target remains unverified. No speculative parser/test changes were made.
+
+
+## 2026-12-17 — Latest CI jobs fail before steps; diagnostic evidence unavailable
+
+- Latest documentation HEAD `7befdb40776a40ac7a8091568b2ef279763f7649` triggered Go CI run `50076402419` and Runner Diagnostic run `50076402458`.
+- Go CI job `154385158630` failed with no steps. Diagnostic Ubuntu 22.04 (`154385159731`), Ubuntu 24.04 (`154385160635`), and Windows (`154385160710`) jobs also failed with no steps; macOS (`154385160500`) was still queued at the last poll.
+- Further retrieval of prior retry jobs returned empty step arrays and Azure `BlobNotFound` for logs. The connected GitHub tools cannot read repository Actions administration settings or account/organization billing usage, so the root cause remains unconfirmed.
+- Requested admin-side verification: repository Settings → Actions → General (Actions enablement and runner policy) and account/organization Billing → Usage (Actions minutes/limits/payment status). No Go tests or coverage profiles were produced; parser/lexer coverage remains unmeasured. No speculative source changes.
