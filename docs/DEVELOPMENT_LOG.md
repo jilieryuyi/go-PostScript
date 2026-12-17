@@ -264,3 +264,11 @@
 
 - 后续补充 extended BOS header 的长度上限回归：8192 个顶层对象、整体长度 65544 bytes（超过 normal header 的 65535-byte 上限），验证 32-bit overall length 与 16-bit object count 的组合边界。测试仍未获得真实执行确认。
 - 最新 Actions Run 171（commit `9dd962a`）仍为 failure，job steps/logs 为空，Runner 未执行 gofmt 或 Go 测试。
+
+
+## 2026-12-17 — BOS tag 字段规范修正
+
+- PLRM 第三版 §3.14.5 明确：只有顶层对象记录的第二字节承载 BOS tag；子记录的第二字节必须为 0。之前将所有记录的第二字节统一当作 reserved byte 校验，会错误拒绝合法的带 tag 输出对象序列。
+- `BinaryObjectSequence` 增加 `Tag` 字段；解码首条顶层记录时提取 tag，其余记录仍严格要求 unused byte 为 0。
+- 增加 tag=250、子记录非零 unused byte 的 Lexer 回归用例，以及 Parser 根 token 元数据保留用例。
+- 规范来源：Adobe《PostScript Language Reference》第三版 §3.14.2 Figure 3.3、§3.14.5（tag 0–249 可供一般用途，250–255 保留；250 用于错误报告）。
