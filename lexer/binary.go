@@ -8,7 +8,7 @@ import (
 
 // EncodedSystemName preserves a PLRM system-name-table reference for later resolution.
 type EncodedSystemName struct {
-	Index byte
+	Index uint32
 	Literal bool
 }
 
@@ -259,9 +259,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			obj.Value = int64(signedValue)
 		case 2: // real
 			if obj.Length == 0 {
-				var bits uint32
-				if native { bits = rawValue } else { bits = rawValue }
-				obj.Value = float64(math.Float32frombits(bits))
+				obj.Value = float64(math.Float32frombits(rawValue))
 			} else {
 				if obj.Length > 31 { return nil, fmt.Errorf("object %d has invalid fixed-point scale %d", i, obj.Length) }
 				obj.Value = math.Ldexp(float64(signedValue), -int(obj.Length))
@@ -271,8 +269,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			case 0:
 				return nil, fmt.Errorf("object %d uses reserved user-name encoding", i)
 			case 0xffff:
-				if rawValue > 255 { return nil, fmt.Errorf("object %d system-name index exceeds one byte", i) }
-				obj.Value = EncodedSystemName{Index: byte(rawValue), Literal: !obj.Executable}
+				obj.Value = EncodedSystemName{Index: rawValue, Literal: !obj.Executable}
 			default:
 				if rawValue > uint32(len(payload)) || uint64(rawValue)+uint64(obj.Length) > uint64(len(payload)) {
 					return nil, fmt.Errorf("object %d name offset is outside sequence bounds", i)
