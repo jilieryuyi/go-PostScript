@@ -3490,18 +3490,37 @@ func TestLexASCII85AcceptsEveryPostScriptWhitespaceByte(t *testing.T) {
 }
 
 
-func TestLexNamesPreserveC1Bytes(t *testing.T) {
-	// C1 bytes introduce binary tokens only at token boundaries; inside an
-	// already-started name they remain ordinary name bytes.
-	source := []byte{'a', 0x80, ' ', '/', 'x', 0x9f, 'b'}
+func TestLexBinaryTokenIntroducersTerminateASCIIWordsAndNames(t *testing.T) {
+	// Binary token type bytes 128–159 terminate the preceding ASCII token.
+	// Their payload bytes are then consumed opaquely by the binary scanner.
+	source := []byte{'a', 'l', 'p', 'h', 'a', 136, 42, ' ', '/', 'b', 'e', 't', 'a', 136, 0xff, ' ', '1', '2', '3', 136, 1}
 	tokens, err := New(source).All()
-	if err != nil { t.Fatalf("Lex C1 bytes in names: %v", err) }
-	if len(tokens) != 3 { t.Fatalf("tokens = %#v, want name, literal name, EOF", tokens) }
-	wantExecutable := string([]byte{'a', 0x80})
-	wantLiteral := string([]byte{'x', 0x9f, 'b'})
-	if tokens[0].Kind != Name || tokens[0].Value != wantExecutable { t.Errorf("executable name = (%s, % x), want (%s, % x)", tokens[0].Kind, []byte(tokens[0].Value.(string)), Name, []byte(wantExecutable)) }
-	if tokens[1].Kind != LiteralName || tokens[1].Value != wantLiteral { t.Errorf("literal name = (%s, % x), want (%s, % x)", tokens[1].Kind, []byte(tokens[1].Value.(string)), LiteralName, []byte(wantLiteral)) }
-	if tokens[0].Text != wantExecutable || tokens[1].Text != "/"+wantLiteral { t.Errorf("raw token text not preserved: %#v", tokens[:2]) }
+	if err != nil {
+		t.Fatalf("lex ASCII words adjacent to binary tokens: %v", err)
+	}
+	if len(tokens) != 7 {
+		t.Fatalf("token count = %d, want 7 (three ASCII tokens, three binary tokens, EOF): %#v", len(tokens), tokens)
+	}
+	want := []struct {
+		kind  Kind
+		value any
+		text  string
+	}{
+		{kind: Name, value: "alpha", text: "alpha"},
+		{kind: Integer, value: int64(42), text: string([]byte{136, 42})},
+		{kind: LiteralName, value: "beta", text: "/beta"},
+		{kind: Integer, value: int64(-1), text: string([]byte{136, 0xff})},
+		{kind: Integer, value: int64(123), text: "123"},
+		{kind: Integer, value: int64(1), text: string([]byte{136, 1})},
+	}
+	for i, expected := range want {
+		if tokens[i].Kind != expected.kind || tokens[i].Value != expected.value || tokens[i].Text != expected.text {
+			t.Errorf("token %d = (%s, %#v, % x), want (%s, %#v, % x)", i, tokens[i].Kind, tokens[i].Value, []byte(tokens[i].Text), expected.kind, expected.value, []byte(expected.text))
+		}
+	}
+	if tokens[len(want)].Kind != EOF {
+		t.Errorf("last token = %s, want EOF", tokens[len(want)].Kind)
+	}
 }
 
 func TestLexNameEscapesCanEncodeDelimiterBytes(t *testing.T) {
