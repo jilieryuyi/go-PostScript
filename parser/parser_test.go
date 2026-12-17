@@ -3284,3 +3284,38 @@ func TestCloneTokenValuePreservesEmptySliceCapacityAndIdentity(t *testing.T) {
 		t.Fatalf("resliced empty clone aliases original backing array: %#v", firstFull)
 	}
 }
+
+
+func TestCloneTokenValuePreservesSharedByteSliceIdentity(t *testing.T) {
+	backing := []byte{3, 5, 8, 13}
+	shared := backing[:2]
+	payload := []any{shared, shared}
+	cloned := cloneTokenValue(payload).([]any)
+	if len(cloned) != 2 {
+		t.Fatalf("cloned outer length = %d, want 2", len(cloned))
+	}
+	first, ok := cloned[0].([]byte)
+	if !ok {
+		t.Fatalf("first cloned value type = %T, want []byte", cloned[0])
+	}
+	second, ok := cloned[1].([]byte)
+	if !ok {
+		t.Fatalf("second cloned value type = %T, want []byte", cloned[1])
+	}
+	if len(first) != 2 || cap(first) != 4 || len(second) != 2 || cap(second) != 4 {
+		t.Fatalf("cloned byte len/cap = %d/%d and %d/%d, want 2/4 for both", len(first), cap(first), len(second), cap(second))
+	}
+	firstFull := first[:cap(first)]
+	secondFull := second[:cap(second)]
+	if &firstFull[0] != &secondFull[0] {
+		t.Fatal("repeated references to one byte slice did not preserve clone identity")
+	}
+	backing[0], backing[2] = 99, 100
+	if firstFull[0] != 3 || firstFull[2] != 8 {
+		t.Fatalf("cloned byte slice aliases original backing array: %v", firstFull)
+	}
+	first[0] = 21
+	if second[0] != 21 {
+		t.Fatalf("shared byte-slice clone views no longer alias: %v / %v", first, second)
+	}
+}
