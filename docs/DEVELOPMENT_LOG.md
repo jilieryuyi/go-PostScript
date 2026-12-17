@@ -273,3 +273,10 @@
 
 - 在已有 Array/Dictionary 游标回滚测试基础上，增加嵌套错误传播验证：Array 内嵌 Array、Array 内嵌 Dictionary、Dictionary 内嵌 Array、Dictionary 内嵌 Dictionary。子结构失败时，所有外层解析器均回滚到最外层起始 Token，且 `depth` 恢复为 0。
 - 测试集中追加到 `parser/parser_test.go`，未创建新测试文件。测试提交：`068f1d5`；格式整理：`493fc58`。尚未在 Go runner 上执行测试，覆盖率未测量。
+
+
+## 2026-12-17 — Retry of Go CI and runner allocation evidence
+
+- 在 main HEAD `11ca90fc1e4fd67c943f12ee9987668b4bbe5bea` 上重试 Go CI Run `50072796300`。attempt 2 的 Job `154374236389` 很快结束失败，Jobs API 未返回 runner、steps 或日志 URL；尝试下载日志得到 `BlobNotFound`。因此没有证据显示 Go 命令实际启动。
+- 同提交 Runner Diagnostic Run `50072796364` 的 macOS、Ubuntu 22.04、Ubuntu 24.04、Windows jobs 全部失败且 `runner_id=0`、`steps=[]`。该现象不是测试用例失败，无法据此判定代码是否可编译或测试是否通过。
+- 本轮仍未运行 `go test ./...`、race、fuzz、vet，也未生成 Lexer/Parser coverage profile；100% 语句覆盖率保持未测量、未验收状态。测试仍按模块集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`，未新增测试文件。
