@@ -734,7 +734,6 @@ func TestLexBinaryObjectSequenceNormalHeaderAndNestedArray(t *testing.T) {
 }
 
 func TestLexBinaryObjectSequenceExtendedHeader(t *testing.T) {
-	payload := bosObject(4, 0, 1, false)
 	source := []byte{129, 0, 1, 0, 16, 0, 0, 0}
 	source = append(source, bosObject(4, 0, 1, true)...)
 	tokens, err := New(source).All()
