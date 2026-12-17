@@ -1052,3 +1052,77 @@ func TestParseBinaryObjectSequenceRejectsMismatchedObjectPayloadTypes(t *testing
 		})
 	}
 }
+
+
+func TestParseBinaryArrayReferenceBounds(t *testing.T) {
+	tests := []struct {
+		name string
+		ref  lexer.BinaryArrayReference
+	}{
+		{name: "negative offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 1}},
+		{name: "negative length", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}},
+		{name: "offset beyond records", ref: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
+		{name: "range exceeds records", ref: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 9, Value: tt.ref},
+					{Type: 1, Value: int64(42)},
+				},
+			}
+			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+			if _, err := New(tokens).Parse(); err == nil {
+				t.Fatalf("reference %+v should be rejected", tt.ref)
+			}
+		})
+	}
+}
+
+func TestParseBinaryArrayReferenceAtEndWithZeroLength(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 0}},
+			{Type: 1, Value: int64(42)},
+		},
+	}
+	tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("empty reference at end of object table should be valid: %v", err)
+	}
+	array := program.Nodes[0].Children[0]
+	if array.Kind != ArrayNode || len(array.Children) != 0 {
+		t.Fatalf("empty array node = %#v", array)
+	}
+}
+
+func TestParseBinaryArraySharedReferenceExpandsIndependently(t *testing.T) {
+	shared := lexer.BinaryArrayReference{Offset: 2, Length: 1}
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: shared},
+			{Type: 9, Value: shared},
+			{Type: 1, Value: int64(42)},
+		},
+	}
+	tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatal(err)
+	}
+	children := program.Nodes[0].Children
+	if len(children) != 2 {
+		t.Fatalf("top-level child count = %d, want 2", len(children))
+	}
+	for i, child := range children {
+		if child.Kind != ArrayNode || len(child.Children) != 1 ||
+			child.Children[0].Token.Kind != lexer.Integer || child.Children[0].Token.Value != int64(42) {
+			t.Errorf("shared reference expansion %d = %#v", i, child)
+		}
+	}
+}
