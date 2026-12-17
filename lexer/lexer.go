@@ -184,7 +184,7 @@ func (l *Lexer) All() ([]Token, error) {
 
 func (l *Lexer) scanWord(start Position) (Token, error) {
 	begin := l.off
-	for !l.eof() && !isDelimiterOrSpace(l.peek()) { l.advance() }
+	for !l.eof() && !isDelimiterOrSpace(l.peek()) && !isBinaryTokenIntroducer(l.peek()) { l.advance() }
 	if begin == l.off {
 		if l.eof() {
 			return Token{}, &LexError{Position: start, Message: "unexpected end of input while scanning word"}
@@ -215,7 +215,7 @@ func (l *Lexer) scanName(start Position) (Token, error) {
 		kind = ImmediatelyEvaluatedName
 	}
 	nameStart := l.off
-	for !l.eof() && !isDelimiterOrSpace(l.peek()) {
+	for !l.eof() && !isDelimiterOrSpace(l.peek()) && !isBinaryTokenIntroducer(l.peek()) {
 		l.advance()
 	}
 	// The PostScript syntax explicitly permits / as an empty literal name.
@@ -544,6 +544,7 @@ func (l *Lexer) advance() {
 	}
 }
 func isWhite(b byte) bool { return b == 0 || b == 9 || b == 10 || b == 12 || b == 13 || b == 32 }
+func isBinaryTokenIntroducer(b byte) bool { return b >= 128 && b <= 159 }
 func isDelimiterOrSpace(b byte) bool {
 	if isWhite(b) { return true }
 	switch b { case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%': return true }
