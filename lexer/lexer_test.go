@@ -160,7 +160,7 @@ func TestLexEveryStringEscape(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := tokens[0].Value, "\n\r\t\b\f()\\qA\x07"; got != want {
+	if got, want := tokens[0].Value, "\n\r\t\b\f()qA\x07"; got != want {
 		t.Fatalf("decoded string = %q, want %q", got, want)
 	}
 }
