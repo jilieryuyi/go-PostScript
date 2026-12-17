@@ -759,3 +759,10 @@
 - 增加回归测试，遍历 `0x80–0x9f` 全部 Binary Token 引导字节，验证注释扫描必须优先于二进制 Token 识别，并在 Form Feed 后继续解析后续名称。
 - 测试仍集中于 `lexer/lexer_test.go`。测试提交：`3564f66743ac0d86a4d2143902c58aa959976a3c`。
 - 当前无法从执行环境克隆仓库（网络 DNS 不可用）；GitHub Actions Job 同样没有步骤与日志，因此不报告测试通过或覆盖率数字。
+
+## 2026-12-17 — Binary Token 终止前置 ASCII 名称
+
+- 增加 Lexer 回归测试：ASCII 名称后直接出现 Binary Token 132，必须将名称与二进制整数识别为两个独立 token，并检查二进制 token 的源位置。
+- 依据 PLRM 第 3.12 节，128–159 范围的二进制 token 类型字节会终止前一个 ASCII 名称或数字 token。参考：Adobe PostScript Language Reference, §3.12（https://files.connor.zip/blog/resources/pdfs/adobe-postscript-language-reference.pdf）。
+- 测试提交：`1bf6b90d3d1d8d8f1e2eda5f52fb1ff1fdcebe42`；测试文件保持集中在 `lexer/lexer_test.go`。
+- CI 当前仍未提供可验证的步骤/日志，不能报告测试通过或覆盖率结果。
