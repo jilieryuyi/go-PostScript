@@ -79,13 +79,19 @@ func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 
 // cloneTokenValue detaches mutable lexer payloads from caller-owned token data.
 // Parser instances promise a stable token snapshot after construction.
+type sliceCloneKey struct {
+	pointer uintptr
+	length  int
+	capacity int
+}
+
 func cloneTokenValue(value any) any {
-	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), make(map[uintptr][]any))
+	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), make(map[sliceCloneKey][]any))
 }
 
 // cloneTokenValueWithSeen preserves graph identity while detaching mutable
 // payloads. Token payloads may contain cyclic slices or sequence references.
-func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices map[uintptr][]any) any {
+func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices map[sliceCloneKey][]any) any {
 	switch v := value.(type) {
 	case *lexer.BinaryObjectSequence:
 		if v == nil {
@@ -107,13 +113,13 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if v == nil {
 			return []any(nil)
 		}
-		pointer := reflect.ValueOf(v).Pointer()
-		if clone, ok := slices[pointer]; ok && pointer != 0 {
+		key := sliceCloneKey{pointer: reflect.ValueOf(v).Pointer(), length: len(v), capacity: cap(v)}
+		if clone, ok := slices[key]; ok && key.pointer != 0 {
 			return clone
 		}
 		clone := make([]any, len(v))
-		if pointer != 0 {
-			slices[pointer] = clone
+		if key.pointer != 0 {
+			slices[key] = clone
 		}
 		for i := range v {
 			clone[i] = cloneTokenValueWithSeen(v[i], sequences, slices)
