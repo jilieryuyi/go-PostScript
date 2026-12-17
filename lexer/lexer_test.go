@@ -295,7 +295,7 @@ func FuzzLexerNeverPanics(f *testing.F) {
 	f.Add([]byte{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 42})
 	f.Add([]byte{129, 0, 1, 0, 16, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0})
 	f.Add([]byte{128, 1, 0, 4})
-	// Empty string/array values still carry offsets that must be bounded.
+	// Empty string/array value fields are disregarded when their lengths are zero.
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0, 0, 0, 8})
 	f.Add([]byte{128, 1, 0, 12, 5, 0, 0, 0, 0, 0, 0, 9})
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0xff, 0xff, 0xff, 0xff})
@@ -608,6 +608,10 @@ func TestLexBinaryTokenPrimitives(t *testing.T) {
 		{"fixed32-le", []byte{137, 136, 0x80, 0x01, 0, 0}, Real, float64(1.5)},
 		{"fixed16-be", []byte{137, 40, 0x01, 0x80}, Real, float64(1.5)},
 		{"fixed16-le", []byte{137, 168, 0x80, 0xfe}, Real, float64(-1.5)},
+		{"fixed32-scale-zero-be", []byte{137, 0, 0, 0, 0, 7}, Integer, int64(7)},
+		{"fixed16-scale-zero-be", []byte{137, 32, 0, 7}, Integer, int64(7)},
+		{"fixed32-scale-zero-le", []byte{137, 128, 7, 0, 0, 0}, Integer, int64(7)},
+		{"fixed16-scale-zero-le", []byte{137, 160, 7, 0}, Integer, int64(7)},
 		{"real32-be", []byte{138, 0x3f, 0xc0, 0, 0}, Real, float64(1.5)},
 		{"real32-le", []byte{139, 0, 0, 0xc0, 0x3f}, Real, float64(1.5)},
 		{"boolean-false", []byte{141, 0}, Boolean, false},
