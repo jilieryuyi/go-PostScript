@@ -182,7 +182,22 @@ func (p *Parser) parseObject() (Node, error) {
 }
 
 func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error) {
-	open := p.tokens[p.pos]
+	if p == nil {
+		return Node{}, &SyntaxError{Message: "nil parser"}
+	}
+	open, ok := p.current()
+	if !ok {
+		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
+	}
+	expectedOpen := lexer.ArrayStart
+	if kind == ProcedureNode {
+		expectedOpen = lexer.ProcedureStart
+	} else if kind != ArrayNode {
+		return Node{}, &SyntaxError{Position: open.Start, Message: "invalid composite node kind"}
+	}
+	if open.Kind != expectedOpen {
+		return Node{}, &SyntaxError{Position: open.Start, Message: "unexpected composite opening token " + open.Kind.String()}
+	}
 	if p.depth >= p.maxDepth {
 		return Node{}, &SyntaxError{Position: open.Start, Message: "maximum composite nesting depth exceeded"}
 	}
@@ -211,7 +226,16 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error)
 }
 
 func (p *Parser) parseDictionary() (Node, error) {
-	open := p.tokens[p.pos]
+	if p == nil {
+		return Node{}, &SyntaxError{Message: "nil parser"}
+	}
+	open, ok := p.current()
+	if !ok {
+		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
+	}
+	if open.Kind != lexer.DictionaryStart {
+		return Node{}, &SyntaxError{Position: open.Start, Message: "unexpected dictionary opening token " + open.Kind.String()}
+	}
 	if p.depth >= p.maxDepth {
 		return Node{}, &SyntaxError{Position: open.Start, Message: "maximum composite nesting depth exceeded"}
 	}
