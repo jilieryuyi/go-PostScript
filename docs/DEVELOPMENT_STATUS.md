@@ -802,5 +802,5 @@ go vet ./...
 
 - parseComposite / parseDictionary 增加 nil、空流和 opener 前置条件检查，避免内部入口被错误调用时直接 panic。
 - 新增集中式回归测试 TestCompositeParserEntryGuards（7 个异常入口场景）。
-- 相关提交：ad2cb8f、58ed009、fcf8d6a。
+- 相关提交：ad2cb8f、58ed009、fcf8d6a、1a71972。
 - 尚未取得本轮 gofmt/go test 实际执行结果；CI job steps 不可读取，100% Parser/Lexer 语句覆盖率仍未验证。
