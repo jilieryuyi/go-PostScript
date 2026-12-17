@@ -1135,3 +1135,10 @@ go vet ./...
 
 - 手动重试最新 Go CI Job 后，重试 Job `154161405039` 仍以空步骤数组失败，日志归档不存在。
 - 目前确认不是 Go 测试报告失败，而是 Runner 尚未启动。没有新增覆盖率数据，Lexer / Parser 100% 目标仍未验收。
+
+
+### 双平台 Runner 最新复核（2026-12-17）
+
+- 基于提交 `0b0265c`，`ubuntu-24.04` Go CI Run `50011386721` 与 `windows-latest` Runner Diagnostic Run `50011386716` 均失败，两个 Job 的步骤数组均为空。
+- 当前故障发生在 Runner 启动/分配阶段；尚无证据可归因到 Go 代码、gofmt 或测试命令，也不能据此确定具体 Actions 配额/策略原因。
+- 未新增解析器或测试代码；Lexer / Parser 覆盖率仍未测得。
