@@ -177,7 +177,10 @@ func (p *Parser) parseObject() (Node, error) {
 		p.pos++
 		executable := tok.Kind == lexer.Name
 		if tok.Kind == lexer.EncodedName {
-			if encoded, ok := tok.Value.(lexer.EncodedSystemName); ok {
+			switch encoded := tok.Value.(type) {
+			case lexer.EncodedSystemName:
+				executable = !encoded.Literal
+			case lexer.EncodedUserName:
 				executable = !encoded.Literal
 			}
 		}
@@ -319,7 +322,7 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		}
 	case 3, 6:
 		switch obj.Value.(type) {
-		case string, lexer.EncodedSystemName:
+		case string, lexer.EncodedSystemName, lexer.EncodedUserName:
 		default:
 			return Node{}, syntaxError(fmt.Sprintf("binary name object type %d has invalid payload", obj.Type))
 		}
@@ -344,6 +347,7 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	case 2: kind = lexer.Real
 	case 3:
 		if _, ok := obj.Value.(lexer.EncodedSystemName); ok { kind = lexer.EncodedName
+		} else if _, ok := obj.Value.(lexer.EncodedUserName); ok { kind = lexer.EncodedName
 		} else if obj.Executable { kind = lexer.Name
 		} else { kind = lexer.LiteralName }
 	case 4: kind = lexer.Boolean
@@ -383,6 +387,9 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		// Only ordinary name objects carry the encoded literal/executable
 		// attribute. Type 6 is an immediately evaluated name: its own
 		// attribute is ignored by PLRM §3.14.3.
+		executable = !encoded.Literal
+	}
+	if encoded, ok := obj.Value.(lexer.EncodedUserName); ok && obj.Type == 3 {
 		executable = !encoded.Literal
 	}
 	return Node{Kind: AtomNode, Token: token, Executable: executable}, nil
