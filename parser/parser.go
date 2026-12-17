@@ -3,6 +3,7 @@ package parser
 
 import (
 	"fmt"
+	"reflect"
 	"sync"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
@@ -79,25 +80,42 @@ func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 // cloneTokenValue detaches mutable lexer payloads from caller-owned token data.
 // Parser instances promise a stable token snapshot after construction.
 func cloneTokenValue(value any) any {
+	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), make(map[uintptr][]any))
+}
+
+// cloneTokenValueWithSeen preserves graph identity while detaching mutable
+// payloads. Token payloads may contain cyclic slices or sequence references.
+func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices map[uintptr][]any) any {
 	switch v := value.(type) {
 	case *lexer.BinaryObjectSequence:
 		if v == nil {
 			return (*lexer.BinaryObjectSequence)(nil)
 		}
-		clone := *v
+		if clone, ok := sequences[v]; ok {
+			return clone
+		}
+		clone := &lexer.BinaryObjectSequence{TopLevelCount: v.TopLevelCount}
+		sequences[v] = clone
 		clone.Objects = make([]lexer.BinaryObject, len(v.Objects))
 		copy(clone.Objects, v.Objects)
 		for i := range clone.Objects {
-			clone.Objects[i].Value = cloneTokenValue(clone.Objects[i].Value)
+			clone.Objects[i].Value = cloneTokenValueWithSeen(clone.Objects[i].Value, sequences, slices)
 		}
-		return &clone
+		return clone
 	case []any:
 		if v == nil {
 			return []any(nil)
 		}
+		pointer := reflect.ValueOf(v).Pointer()
+		if clone, ok := slices[pointer]; ok && pointer != 0 {
+			return clone
+		}
 		clone := make([]any, len(v))
+		if pointer != 0 {
+			slices[pointer] = clone
+		}
 		for i := range v {
-			clone[i] = cloneTokenValue(v[i])
+			clone[i] = cloneTokenValueWithSeen(v[i], sequences, slices)
 		}
 		return clone
 	case []byte:
