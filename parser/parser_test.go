@@ -4124,3 +4124,82 @@ func TestCompositeParsersCommitCursorOnSuccess(t *testing.T) {
 		})
 	}
 }
+
+
+func TestNestedCompositeFailureRollsBackEveryEnclosingCursor(t *testing.T) {
+	tests := []struct {
+		name   string
+		tokens []lexer.Token
+		parse  func(*Parser) (Node, error)
+	}{
+		{
+			name: "nested array in array",
+			tokens: []lexer.Token{
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.Integer, Value: int64(1)},
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.Illegal},
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.ArrayEnd},
+			},
+			parse: func(p *Parser) (Node, error) {
+				return p.parseComposite(ArrayNode, lexer.ArrayEnd)
+			},
+		},
+		{
+			name: "nested dictionary in array",
+			tokens: []lexer.Token{
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.DictionaryStart},
+				{Kind: lexer.Integer, Value: int64(1)},
+				{Kind: lexer.ProcedureEnd},
+				{Kind: lexer.DictionaryEnd},
+				{Kind: lexer.ArrayEnd},
+			},
+			parse: func(p *Parser) (Node, error) {
+				return p.parseComposite(ArrayNode, lexer.ArrayEnd)
+			},
+		},
+		{
+			name: "nested array in dictionary",
+			tokens: []lexer.Token{
+				{Kind: lexer.DictionaryStart},
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.Illegal},
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.DictionaryEnd},
+			},
+			parse: func(p *Parser) (Node, error) {
+				return p.parseDictionary()
+			},
+		},
+		{
+			name: "nested dictionary in dictionary",
+			tokens: []lexer.Token{
+				{Kind: lexer.DictionaryStart},
+				{Kind: lexer.DictionaryStart},
+				{Kind: lexer.Illegal},
+				{Kind: lexer.DictionaryEnd},
+				{Kind: lexer.DictionaryEnd},
+			},
+			parse: func(p *Parser) (Node, error) {
+				return p.parseDictionary()
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			_, err := tt.parse(p)
+			if err == nil {
+				t.Fatal("nested parse error = nil, want failure")
+			}
+			if p.pos != 0 {
+				t.Errorf("cursor after nested failure = %d, want outer opening token 0", p.pos)
+			}
+			if p.depth != 0 {
+				t.Errorf("depth after nested failure = %d, want 0", p.depth)
+			}
+		})
+	}
+}
