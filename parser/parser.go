@@ -109,7 +109,7 @@ func (p *Parser) parseObject() (Node, error) {
 		node := Node{Kind: ArrayNode, Token: tok}
 		path := make(map[int]bool)
 		for i := 0; i < seq.TopLevelCount; i++ {
-			child, err := binaryObjectNode(seq, i, path, 1, tok.Start, tok.End, p.maxDepth)
+			child, err := binaryObjectNode(seq, i, path, 2, tok.Start, tok.End, p.maxDepth)
 			if err != nil { return Node{}, err }
 			node.Children = append(node.Children, child)
 		}
