@@ -102,3 +102,5 @@ go vet ./...
 - 已纠正零长度 BOS composite 处理：PLRM §3.14.2 明确规定 string/array length 为 0 时 value 字段 disregarded。当前 Lexer 忽略空 string/array 的 value 字段；只对非零长度引用执行 offset 校验。此前文档中声称空对象 offset 必须验证、并保留空数组 offset 的记录已被本次更正取代。
 - Parser 对空数组引用呈现为空 ArrayNode；其 token payload 中的 `BinaryArrayReference` 为零值，不承诺保留被规范忽略的 value 字段。
 - 本轮真实 Go 测试仍未运行。
+
+- Lexer 与 Parser fuzz corpus 已加入空 array 的 `0xffffffff` offset；Lexer 另加入空 string 的 `0xffffffff` offset。按 PLRM §3.14.2，这些字段在 length=0 时必须忽略。
