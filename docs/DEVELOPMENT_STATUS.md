@@ -674,3 +674,9 @@ go vet ./...
 - `binaryObjectNode` 在对象类型校验阶段一次性验证并保存 Type 9 的 `BinaryArrayReference`，后续数组物化复用该值，删除重复且在正常控制流下不可达的二次类型断言错误分支。
 - 未改变合法/非法载荷的接受规则；现有 `TestParseBinaryObjectSequenceRejectsMismatchedObjectPayloadTypes` 与数组引用边界测试覆盖相应校验行为。
 - 代码提交：`13555d314b6d80b70f8fb2b74b286d048a8f575f`。Go 测试与覆盖率仍需有效 Runner 实际执行确认。
+
+
+## 2026-12-17 — BOS 引用重构后的 CI 状态
+
+- 最新 main HEAD `fa9c7b2263811d04a3d495eec8f838bc79341239` 已触发 Run `49990802104`；Job `154093718507` 在启动后立即失败，`runner_id=0`、`steps=[]`。
+- 没有 Go 命令执行记录，故本次重构尚未获得编译/测试验证，也没有新的覆盖率报告。后续仍需 Runner 可用后验证。
