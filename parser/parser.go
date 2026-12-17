@@ -4,6 +4,7 @@ package parser
 import (
 	"fmt"
 	"reflect"
+	"sort"
 	"sync"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
@@ -69,8 +70,9 @@ func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 	copied := append([]lexer.Token(nil), tokens...)
 	// Clone all token payloads with one graph context. Distinct tokens may
 	// reference the same mutable backing storage or binary object sequence.
-	var slices []anySliceCloneRegion
-	var byteSlices []byteSliceCloneRegion
+	values := make([]any, len(copied))
+	for i := range copied { values[i] = copied[i].Value }
+	slices, byteSlices := prepareTokenSliceClones(values)
 	sequences := make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence)
 	for i := range copied {
 		copied[i].Value = cloneTokenValueWithSeen(copied[i].Value, sequences, &slices, &byteSlices)
@@ -85,21 +87,105 @@ func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 // cloneTokenValue detaches mutable lexer payloads from caller-owned token data.
 // Parser instances promise a stable token snapshot after construction.
 type anySliceCloneRegion struct {
-	pointer  uintptr
+	pointer uintptr
 	capacity int
-	clone    []any
+	clone []any
+	source []any
+	populated bool
 }
-
 type byteSliceCloneRegion struct {
-	pointer  uintptr
+	pointer uintptr
 	capacity int
-	clone    []byte
+	clone []byte
+	source []byte
 }
 
 func cloneTokenValue(value any) any {
-	var slices []anySliceCloneRegion
-	var byteSlices []byteSliceCloneRegion
+	slices, byteSlices := prepareTokenSliceClones([]any{value})
 	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), &slices, &byteSlices)
+}
+
+// prepareTokenSliceClones discovers reachable slice views before cloning so
+// overlapping views share storage regardless of traversal order.
+func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCloneRegion) {
+	var anyViews []anySliceCloneRegion
+	var byteViews []byteSliceCloneRegion
+	seenAny, seenBytes := make(map[[2]uintptr]bool), make(map[[2]uintptr]bool)
+	seenSequences := make(map[*lexer.BinaryObjectSequence]bool)
+	var visit func(any)
+	visit = func(value any) {
+		switch v := value.(type) {
+		case []any:
+			if v == nil || cap(v) == 0 { return }
+			p := reflect.ValueOf(v).Pointer()
+			key := [2]uintptr{p, uintptr(cap(v))}
+			if seenAny[key] { return }
+			seenAny[key] = true
+			full := v[:cap(v)]
+			anyViews = append(anyViews, anySliceCloneRegion{pointer:p, capacity:cap(v), source:full})
+			for _, item := range full { visit(item) }
+		case []byte:
+			if v == nil || cap(v) == 0 { return }
+			p := reflect.ValueOf(v).Pointer()
+			key := [2]uintptr{p, uintptr(cap(v))}
+			if !seenBytes[key] {
+				seenBytes[key] = true
+				byteViews = append(byteViews, byteSliceCloneRegion{pointer:p, capacity:cap(v), source:v[:cap(v)]})
+			}
+		case *lexer.BinaryObjectSequence:
+			if v == nil || seenSequences[v] { return }
+			seenSequences[v] = true
+			if v.Objects != nil {
+				for _, object := range v.Objects[:cap(v.Objects)] { visit(object.Value) }
+			}
+		}
+	}
+	for _, value := range values { visit(value) }
+
+	elementSize := reflect.TypeOf((*any)(nil)).Elem().Size()
+	sort.Slice(anyViews, func(i,j int) bool { return anyViews[i].pointer < anyViews[j].pointer })
+	var anyRegions []anySliceCloneRegion
+	for _, view := range anyViews {
+		end := view.pointer + uintptr(view.capacity)*elementSize
+		if len(anyRegions)==0 { anyRegions=append(anyRegions,view); continue }
+		last:=&anyRegions[len(anyRegions)-1]
+		lastEnd:=last.pointer+uintptr(last.capacity)*elementSize
+		if view.pointer>lastEnd { anyRegions=append(anyRegions,view); continue }
+		if end>lastEnd {
+			newCap:=int((end-last.pointer)/elementSize)
+			expanded:=make([]any,newCap)
+			copy(expanded,last.source)
+			last.source=expanded
+			last.capacity=newCap
+		}
+		offset:=int((view.pointer-last.pointer)/elementSize)
+		copy(last.source[offset:offset+view.capacity],view.source)
+	}
+	for i:=range anyRegions { anyRegions[i].clone=make([]any,anyRegions[i].capacity) }
+
+	sort.Slice(byteViews,func(i,j int) bool { return byteViews[i].pointer<byteViews[j].pointer })
+	var byteRegions []byteSliceCloneRegion
+	for _, view := range byteViews {
+		end:=view.pointer+uintptr(view.capacity)
+		if len(byteRegions)==0 { byteRegions=append(byteRegions,view); continue }
+		last:=&byteRegions[len(byteRegions)-1]
+		lastEnd:=last.pointer+uintptr(last.capacity)
+		if view.pointer>lastEnd { byteRegions=append(byteRegions,view); continue }
+		if end>lastEnd {
+			newCap:=int(end-last.pointer)
+			expanded:=make([]byte,newCap)
+			copy(expanded,last.source)
+			last.source=expanded
+			last.capacity=newCap
+		}
+		offset:=int(view.pointer-last.pointer)
+		copy(last.source[offset:offset+view.capacity],view.source)
+	}
+	for i:=range byteRegions {
+		byteRegions[i].clone=make([]byte,byteRegions[i].capacity)
+		copy(byteRegions[i].clone,byteRegions[i].source)
+	}
+	return anyRegions,byteRegions
 }
 
 // cloneTokenValueWithSeen preserves graph identity while detaching mutable
@@ -137,10 +223,17 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		pointer := reflect.ValueOf(v).Pointer()
 		if pointer != 0 && slices != nil {
 			elementSize := reflect.TypeOf((*any)(nil)).Elem().Size()
-			for _, region := range *slices {
+			for i := range *slices {
+				region := &(*slices)[i]
 				if pointer >= region.pointer && (pointer-region.pointer)%elementSize == 0 {
 					offset := int((pointer - region.pointer) / elementSize)
 					if offset <= region.capacity && cap(v) <= region.capacity-offset {
+						if !region.populated {
+							region.populated = true
+							for j, item := range region.source {
+								region.clone[j] = cloneTokenValueWithSeen(item, sequences, slices, byteSlices)
+							}
+						}
 						return region.clone[offset : offset+len(v) : offset+cap(v)]
 					}
 				}
