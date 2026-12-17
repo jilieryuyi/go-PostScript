@@ -943,3 +943,10 @@
 - 审计发现 `TestKindString` 与 `TestKindStringNamesEveryTokenKind` 的测试数据和断言完全相同，均覆盖所有已定义 Kind 及 `Kind(255)` 的默认字符串。
 - 删除重复的 `TestKindStringNamesEveryTokenKind`，保留 `TestKindString`，减少无增量的测试维护成本，符合测试集中、避免冗余的要求。
 - 代码提交：`6f06d27530303b7778f839a594407ffbf5fdde5c`。尚未获得 Runner 实际执行结果。
+
+
+## 2026-12-17 — Lexer opaque CRLF 跨段回归
+
+- 在 `lexer/lexer_test.go` 中新增 `TestAdvanceOpaquePreservesCRLFAcrossSegments`，验证 `advanceOpaque` 分段消费时 CR/LF 跨段仍计为一个换行，并验证 CR 后接非 LF 时下一字节按新行第 2 列计数。
+- 该测试针对 `advanceOpaque` 内 `pendingCR` 的设置与消费路径；与已有 token 边界测试互补，不另建测试文件。
+- 提交：`6f0ac0cf47cfbaa9307673b2f8a9dff9462fd6b1`。尚未执行 Go 测试，不能据此声称覆盖率提升已由运行数据确认。
