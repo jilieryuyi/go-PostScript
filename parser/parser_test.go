@@ -3251,3 +3251,36 @@ func TestCloneTokenValuePreservesSharedSliceIdentity(t *testing.T) {
 		t.Fatalf("shared clone views no longer alias each other: %#v / %#v", first, second)
 	}
 }
+
+
+// TestCloneTokenValuePreservesEmptySliceCapacityAndIdentity covers a zero-length
+// view with spare capacity. The clone must retain the resliceable range and
+// preserve identity when that exact empty view appears more than once.
+func TestCloneTokenValuePreservesEmptySliceCapacityAndIdentity(t *testing.T) {
+	backing := []any{int64(31), int64(47)}
+	emptyView := backing[:0]
+	cloned := cloneTokenValue([]any{emptyView, emptyView}).([]any)
+	if len(cloned) != 2 {
+		t.Fatalf("cloned outer length = %d, want 2", len(cloned))
+	}
+	first, ok := cloned[0].([]any)
+	if !ok {
+		t.Fatalf("first empty view type = %T, want []any", cloned[0])
+	}
+	second, ok := cloned[1].([]any)
+	if !ok {
+		t.Fatalf("second empty view type = %T, want []any", cloned[1])
+	}
+	if len(first) != 0 || len(second) != 0 || cap(first) != 2 || cap(second) != 2 {
+		t.Fatalf("empty clone len/cap = %d/%d and %d/%d, want 0/2 for both", len(first), cap(first), len(second), cap(second))
+	}
+	firstFull := first[:cap(first)]
+	secondFull := second[:cap(second)]
+	if &firstFull[0] != &secondFull[0] {
+		t.Fatal("repeated empty views did not preserve cloned backing-array identity")
+	}
+	backing[0], backing[1] = int64(99), int64(100)
+	if firstFull[0] != int64(31) || firstFull[1] != int64(47) {
+		t.Fatalf("resliced empty clone aliases original backing array: %#v", firstFull)
+	}
+}
