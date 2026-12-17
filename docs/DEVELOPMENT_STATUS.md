@@ -653,3 +653,10 @@ go vet ./...
 - 对照现有 parser/parser_test.go 的测试清单，确认 nil receiver、Token 切片快照、Parse 成功缓存和未知 Token Kind 均已有同等测试覆盖；本轮撤销重复用例，避免无效膨胀测试文件。
 - Parser 测试仍集中在单一模块文件。下一步应以实际覆盖率报告定位未命中分支，而不是继续堆叠重复用例。
 - 最新 CI Job 未分配 Runner（runner_id=0，steps 为空），当前无法据此获得可信覆盖率。
+
+
+## 2026-12-17 — 覆盖率报告前移
+
+- 调整 `.github/workflows/ci.yml`：Lexer 与 Parser 覆盖率采集移至基础测试之后、Race/Fuzz/Vet 之前，避免扩展检查失败时完全丢失覆盖率数据。
+- Lexer、Parser 覆盖率分别运行且设置 `if: always()` / `continue-on-error`，尽可能独立生成 profile；报告与 artifact 上传也允许在前序步骤失败后执行。
+- 当前提交尚未获得 Runner 执行结果，不能据此声称 profile 已生成或覆盖率已测量。
