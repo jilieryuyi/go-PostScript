@@ -245,3 +245,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Commits: ae6a5c7 (cycle-safe clone), 1763b0f (cycle regression), da04b80 (preserve sequence metadata), 74b1e0a (metadata assertion).
 - Tests have been added but not yet executed in a Go runtime. Coverage remains unmeasured.
 - CI follow-up for this batch: Go CI Run `50036630596` and Runner Diagnostic Run `50036630788` both failed before job steps were created. The test job and Ubuntu/Windows smoke jobs report `steps=null` and `logs_url=null`; no Go test command executed, so the new regression cases remain unverified.
+
+## 2026-12-17 — Overlapping slice-view snapshot identity
+
+- A further review found that using only a slice's backing-array start pointer as the cycle-detection key conflates distinct views that begin at the same element but have different lengths/capacities. For example, `backing[:1]` and `backing[:3]` could incorrectly reuse the first clone and silently truncate the second view.
+- Snapshot identity now includes backing pointer, length, and capacity. This retains cycle detection for the exact same slice view while distinguishing overlapping views with different descriptors.
+- Added `TestCloneTokenValueDistinguishesOverlappingSliceViews` to the existing `parser/parser_test.go`; it verifies both view lengths and mutation isolation. No new test file was added.
+- Commits: `f3c2089` (identity-key fix), `9da48ec` (regression test).
+- Tests have not yet been executed in a Go runtime. Coverage remains unmeasured.
