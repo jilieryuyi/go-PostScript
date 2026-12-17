@@ -365,6 +365,10 @@ func FuzzLexerNeverPanics(f *testing.F) {
 	sharedArrayTarget := append(bosObject(9, 1, 16, false), bosObject(9, 1, 16, false)...)
 	sharedArrayTarget = append(sharedArrayTarget, bosObject(1, 0, 42, false)...)
 	f.Add(bosNormal(128, 2, sharedArrayTarget, false))
+	overlappingArrayRanges := append(bosObject(9, 2, 8, false), bosObject(9, 2, 16, false)...)
+	overlappingArrayRanges = append(overlappingArrayRanges, bosObject(1, 0, 11, false)...)
+	overlappingArrayRanges = append(overlappingArrayRanges, bosObject(1, 0, 22, false)...)
+	f.Add(bosNormal(128, 2, overlappingArrayRanges, false))
 	mutualArrayCycle := append(bosObject(9, 1, 8, false), bosObject(9, 1, 0, false)...)
 	f.Add(bosNormal(128, 1, mutualArrayCycle, false))
 	// Seed every binary primitive family and representative byte-order/length variants.
