@@ -2270,10 +2270,14 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 
 func TestParseBinaryEncodedSystemNameUsesLiteralAttribute(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
-		TopLevelCount: 2,
+		TopLevelCount: 4,
 		Objects: []lexer.BinaryObject{
 			{Type: 3, Executable: false, Value: lexer.EncodedSystemName{Index: 17, Literal: false}},
 			{Type: 3, Executable: true, Value: lexer.EncodedSystemName{Index: 23, Literal: true}},
+			// Type 6 is an immediately evaluated name. Its encoded
+			// executable/literal bit must not leak into the resulting AST.
+			{Type: 6, Executable: false, Value: lexer.EncodedSystemName{Index: 31, Literal: false}},
+			{Type: 6, Executable: true, Value: lexer.EncodedSystemName{Index: 37, Literal: true}},
 		},
 	}
 	tokens := []lexer.Token{
@@ -2284,20 +2288,26 @@ func TestParseBinaryEncodedSystemNameUsesLiteralAttribute(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse encoded system names: %v", err)
 	}
-	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 4 {
 		t.Fatalf("BOS AST shape = %#v", program.Nodes)
 	}
-	for i, wantExecutable := range []bool{true, false} {
+	for i, wantExecutable := range []bool{true, false, false, false} {
 		node := program.Nodes[0].Children[i]
-		if node.Kind != AtomNode || node.Token.Kind != lexer.EncodedName {
-			t.Errorf("node %d = %#v, want encoded-name atom", i, node)
+		wantKind := lexer.EncodedName
+		if i >= 2 {
+			wantKind = lexer.ImmediatelyEvaluatedName
+		}
+		if node.Kind != AtomNode || node.Token.Kind != wantKind {
+			t.Errorf("node %d = %#v, want %s atom", i, node, wantKind)
 		}
 		if node.Executable != wantExecutable {
 			t.Errorf("node %d executable = %t, want %t", i, node.Executable, wantExecutable)
 		}
 		encoded, ok := node.Token.Value.(lexer.EncodedSystemName)
-		if !ok || encoded.Literal == wantExecutable {
-			t.Errorf("node %d encoded payload = %#v, inconsistent with executable=%t", i, node.Token.Value, wantExecutable)
+		if !ok {
+			t.Errorf("node %d encoded payload = %#v, want EncodedSystemName", i, node.Token.Value)
+		} else if i < 2 && encoded.Literal == wantExecutable {
+			t.Errorf("node %d encoded payload = %#v, inconsistent with executable=%t", i, encoded, wantExecutable)
 		}
 	}
 }
