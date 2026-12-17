@@ -17,8 +17,8 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
-| lexer | `lexer/lexer_test.go` | 152 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
-| parser | `parser/parser_test.go` | 105 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
+| lexer | `lexer/lexer_test.go` | 171 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
+| parser | `parser/parser_test.go` | 115 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
 
@@ -333,3 +333,9 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Because even the independent Ubuntu and Windows smoke jobs fail before their first step, the available evidence points to GitHub Actions runner provisioning/log infrastructure rather than a demonstrated lexer/parser regression. The exact platform-side cause is not exposed by the available job metadata.
 - Requested a failed-job retry for Go CI Run `50041760979`; GitHub accepted the request. This is only a retry request, not a successful run.
 - Coverage remains unmeasured. No source/test changes were made without executable feedback; the two-module test-file organization is unchanged.
+
+## 2026-12-17 — Test inventory correction
+
+- Recounted declarations directly from the current `main` test sources: `lexer/lexer_test.go` contains 171 Test/Fuzz functions and `parser/parser_test.go` contains 115.
+- Corrected the inventory table above, which had fallen behind subsequent test additions (152/105).
+- These are declaration counts only; they do not measure executed tests, statement coverage, branch coverage, or pass status. No new test files were added.
