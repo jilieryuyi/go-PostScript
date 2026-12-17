@@ -299,3 +299,10 @@
 - 通过 Workflow API 确认 Go CI（ID `457398910`）、Runner Diagnostic（ID `457456224`）和 Parser and Lexer Coverage（ID `458007252`）均为 `active`。因此不是这些 workflow 被禁用；但现有 GitHub 连接不开放 Actions 账户计费/额度与仓库策略管理端点，不能据此判断 runner 分配失败的具体账户或平台原因。
 - 不再重复重跑同类无 runner jobs。仓库所有者需检查 Settings → Actions → General、账户 Billing / Actions usage，并核对 GitHub Status 的 Actions 服务状态。确认 runner 能启动后，先跑全量测试与专用覆盖率 workflow。
 - 本轮仅做仓库与 CI 状态审计，未改 Parser/Lexer 生产代码和测试。未执行 `go test ./...`、race、fuzz、vet，未生成 coverprofile；Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。测试仍集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
+
+## 2026-12-17 — Latest main verification (ae9b542)
+
+- 当前 `main` HEAD：`ae9b542aef38c3ae886b8b772f1bca6b59cf3e76`。最新 Parser and Lexer Coverage Run `50074186091`（attempt 2）、Go CI Run `50074186449`（attempt 2）均 completed/failure；Jobs API 分别返回 `runner_id=0`、`runner_name=""`、`steps=[]`。同提交 Runner Diagnostic Run `50074186196` 的 Ubuntu、Ubuntu 22.04、Windows、macOS 四个平台 jobs 也全部 `runner_id=0`、`steps=[]`。
+- 本次失败发生在 Runner 分配/启动之前，没有 checkout、Go setup、测试步骤或 coverage artifact；不能解释为 Go 测试失败，也不能解释为通过。现有权限不足以确认 Actions 账户额度、仓库策略或 GitHub 平台侧的具体根因。
+- 静态检查确认 Parser/Lexer 生产代码与测试入口仍分模块集中；测试文件保持 `parser/parser_test.go`、`lexer/lexer_test.go` 两个文件。本轮没有可靠的 coverprofile 来指认具体未覆盖语句，因此不添加猜测性测试或无依据的解析器改动。
+- 本轮未实际执行 `go test ./...`、race、fuzz、vet；Lexer/Parser 语句覆盖率继续为**未测量**，100% 目标未验收。Runner 恢复后先执行全量测试和两个包独立 coverprofile，再按逐函数报告补测。
