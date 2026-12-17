@@ -27,8 +27,8 @@
 | Dictionary delimiters | `<<`、`>>` | implemented |
 | Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
-| Binary token encoding | 已实现 132–144 的整数/定点/实数/布尔/字符串、145/146 system-name index 引用保留、可选 resolver 扫描期替换及 149 homogeneous number array；内置 Appendix F table 尚未提供，147/148 Display PostScript extension 不支持 | partial |
-| Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real、top-level tag 保留与 offset/边界校验；可注入 resolver 完成扫描期替换；内置 Appendix F table 仍待补齐 | implemented |
+| Binary token encoding | 已实现 132–146 的整数/定点/实数/布尔/字符串及 system-name index、可选 resolver 扫描期替换和 149 homogeneous number array；内置 Appendix F table 尚未提供，147/148 Display PostScript extension 不支持 | partial |
+| Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real、top-level tag 保留、native real host-format 解码与 offset/边界校验；可注入 resolver 完成扫描期替换；内置 Appendix F table 仍待补齐 | implemented |
 | Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；仍需完成 Appendix F 内置名称表与完整混合流验证 | partial |
 
 ## 语法范围
