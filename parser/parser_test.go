@@ -291,22 +291,52 @@ func TestParseCompositeDepthBoundary(t *testing.T) {
 }
 
 func TestParseDictionaryPreservesOperandSequence(t *testing.T) {
-	tokens, err := lexer.New([]byte("<< /key >>")).All()
-	if err != nil {
-		t.Fatal(err)
+	tests := []struct {
+		name string
+		source string
+		wantKinds []NodeKind
+	}{
+		{
+			name: "odd operand count",
+			source: "<< /key >>",
+			wantKinds: []NodeKind{AtomNode},
+		},
+		{
+			name: "non-name key and composite operand",
+			source: "<< 7 (not-a-name) [1] >>",
+			wantKinds: []NodeKind{AtomNode, AtomNode, ArrayNode},
+		},
+		{
+			name: "multiple unpaired operands",
+			source: "<< /a 1 /b >>",
+			wantKinds: []NodeKind{AtomNode, AtomNode, AtomNode},
+		},
 	}
-	program, err := New(tokens).Parse()
-	if err != nil {
-		t.Fatalf("structural parsing should preserve operands for runtime validation: %v", err)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex %q: %v", tt.source, err)
+			}
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("structural parsing must preserve operands for runtime validation: %v", err)
+			}
+			if len(program.Nodes) != 1 || program.Nodes[0].Kind != DictionaryNode {
+				t.Fatalf("unexpected program: %#v", program)
+			}
+			children := program.Nodes[0].Children
+			if len(children) != len(tt.wantKinds) {
+				t.Fatalf("dictionary operand count = %d, want %d", len(children), len(tt.wantKinds))
+			}
+			for i, want := range tt.wantKinds {
+				if children[i].Kind != want {
+					t.Errorf("operand %d kind = %v, want %v", i, children[i].Kind, want)
+				}
+			}
+		})
 	}
-	if len(program.Nodes) != 1 || program.Nodes[0].Kind != DictionaryNode {
-		t.Fatalf("unexpected program: %#v", program)
-	}
-	if len(program.Nodes[0].Children) != 1 {
-		t.Fatalf("dictionary operand count = %d, want 1", len(program.Nodes[0].Children))
-	}
-}
-func TestParseRejectsUnknownTokenKind(t *testing.T) {
+}func TestParseRejectsUnknownTokenKind(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.Kind(255), Start: lexer.Position{Line: 2, Column: 4}},
 		{Kind: lexer.EOF},
