@@ -3053,3 +3053,72 @@ func TestLexBinaryObjectSequenceResolvesPLRMSystemNames(t *testing.T) {
 		}
 	}
 }
+
+
+// TestLexPLRMNumberGrammarConformance keeps the published PostScript number
+// forms together as a small language-level regression corpus. The examples
+// follow PLRM 3rd ed., section 3.2 (Numbers).
+func TestLexPLRMNumberGrammarConformance(t *testing.T) {
+	tests := []struct {
+		source string
+		kind   Kind
+		value  any
+	}{
+		{"123", Integer, int64(123)},
+		{"-98", Integer, int64(-98)},
+		{"43445", Integer, int64(43445)},
+		{"0", Integer, int64(0)},
+		{"+17", Integer, int64(17)},
+		{"-.002", Real, float64(-0.002)},
+		{"34.5", Real, float64(34.5)},
+		{"-3.62", Real, float64(-3.62)},
+		{"123.6e10", Real, float64(123.6e10)},
+		{"1.0E-5", Real, float64(1.0e-5)},
+		{"1E6", Real, float64(1e6)},
+		{"-1.", Real, float64(-1)},
+		{"0.0", Real, float64(0)},
+		{"8#1777", Integer, int64(1023)},
+		{"16#FFFE", Integer, int64(65534)},
+		{"2#1000", Integer, int64(8)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.source, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("Lex(%q) error = %v", tt.source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != tt.kind || tokens[0].Text != tt.source {
+				t.Fatalf("Lex(%q) first token = %#v, want kind %v and original text", tt.source, tokens[0], tt.kind)
+			}
+			switch want := tt.value.(type) {
+			case int64:
+				if got, ok := tokens[0].Value.(int64); !ok || got != want {
+					t.Fatalf("Lex(%q) value = %#v, want int64(%d)", tt.source, tokens[0].Value, want)
+				}
+			case float64:
+				if got, ok := tokens[0].Value.(float64); !ok || math.Abs(got-want) > math.Abs(want)*1e-12+1e-15 {
+					t.Fatalf("Lex(%q) value = %#v, want float64(%g)", tt.source, tokens[0].Value, want)
+				}
+			}
+			if tokens[1].Kind != EOF {
+				t.Fatalf("Lex(%q) terminator = %v, want EOF", tt.source, tokens[1].Kind)
+			}
+		})
+	}
+}
+
+// TestLexPLRMNumericLookalikesRemainNames verifies that numeric-looking words
+// outside the PostScript number grammar remain executable names.
+func TestLexPLRMNumericLookalikesRemainNames(t *testing.T) {
+	for _, source := range []string{"23A", "1e", "1e+", "2#2", "1#0", "37#1", "16#FG"} {
+		t.Run(source, func(t *testing.T) {
+			tokens, err := New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("Lex(%q) error = %v", source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != source {
+				t.Fatalf("Lex(%q) = %#v, want one executable name followed by EOF", source, tokens)
+			}
+		})
+	}
+}
