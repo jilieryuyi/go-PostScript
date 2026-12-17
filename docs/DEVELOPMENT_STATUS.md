@@ -907,3 +907,11 @@ go vet ./...
 - 静态复核 Parser 测试文件中的 Test/Fuzz 函数名，无重复名称；这不替代编译和运行测试。
 - 修正提交：`302230d306faabb70600c6b7183a7b79ddeb569c`；记录提交：`11acda2b52a12336b74aefa5d4017520c7a4b94e`。
 - 最新 CI Run 708 的 Job 仍为 `steps=null`、`logs_url=null`，没有可核实的 Go 测试执行结果。覆盖率仍未测量，100% 目标未验证。
+
+
+## 2026-12-17 — Parser / Lexer 持续审查与 CI 重试
+
+- 复核 `parser/parser.go`、`lexer/lexer.go`、`lexer/binary.go` 与对应集中测试文件；此前发现的 BOS 名称属性矩阵子节点数断言已修正为 6。
+- 复核 Lexer 二进制对象序列解码的头部长度、记录区边界、数组引用范围、字符串/名称数据偏移、固定点表示及 CRLF 跨 token 边界处理；现有测试已包含相应边界用例，本轮没有发现足以支持修改生产逻辑的新缺陷，因此不做猜测性改动。
+- 对 Run 709 对应 Job 执行单 Job 重试后生成 Run 710，仍在任何步骤执行前失败；Job steps 为空，日志 URL 为空，覆盖率 artifact 也不存在。当前无法获得真实 `go test` 或 `go tool cover` 结果。
+- 当前覆盖率目标仍是 Lexer / Parser 各自 100% 语句覆盖；在恢复可执行 Runner 并取得 profile 前，不宣称达成。
