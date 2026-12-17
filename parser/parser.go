@@ -92,6 +92,9 @@ func cloneTokenValue(value any) any {
 		}
 		return &clone
 	case []any:
+		if v == nil {
+			return []any(nil)
+		}
 		clone := make([]any, len(v))
 		for i := range v {
 			clone[i] = cloneTokenValue(v[i])
