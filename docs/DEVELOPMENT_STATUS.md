@@ -687,3 +687,10 @@ go vet ./...
 - 对照 `TestKindString` 与 `TestKindStringNamesEveryTokenKind`，确认二者覆盖相同的 Kind 值、期望字符串和未知 Kind 默认值，属于完全重复测试。
 - 删除后者，保留前者的完整枚举覆盖；没有删除独有断言，也没有新增测试文件。
 - 代码提交：`6f06d27530303b7778f839a594407ffbf5fdde5c`。CI Runner 仍需实际执行以确认完整测试结果。
+
+
+## 2026-12-17 — Lexer 去重提交后的 CI 结果
+
+- 最新 main HEAD `daeb181b026e5d86fc2eaa33b46b75c304a3424b` 对应 Run `49990986838` / Job `154094333355`。
+- Job 在启动阶段失败：`runner_id=0`、`steps=[]`，未执行 checkout、Go 测试或覆盖率采集。
+- Lexer 测试函数数从 103 降为 102（保留全部独立断言）；这只是源码静态计数，不代表测试通过或覆盖率结果。
