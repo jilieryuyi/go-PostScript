@@ -345,3 +345,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - The correction commit triggered Parser and Lexer Coverage run `50082700078` (#15), Go CI run `50082700175` (#1247), and Runner Diagnostic run `50082699966` (#535). The coverage job `154407470461`, Go CI job `154407470802`, and completed Ubuntu/Windows/Ubuntu-22 diagnostic jobs all returned empty step lists; no test command or coverage command is evidenced. macOS remained queued at the last inspection.
 - This means the change has not been compiled or executed. No coverage artifact/profile was produced. Do not infer a source/test failure or success from these run conclusions alone.
 - Current test files remain consolidated: `lexer/lexer_test.go` and `parser/parser_test.go`. Parser statement coverage remains **unmeasured** and the 100% acceptance target remains open.
+
+
+## 2026-12-17 — Coverage runner recheck
+
+- Audited main HEAD `131b7dc67544c9299078ba5fb985208b2c8787c5`: Go CI run `50082907334` (#1251) has no executable job steps; Runner Diagnostic run `50082908204` again fails before steps on Ubuntu 22.04, Ubuntu 24.04, and Windows, with macOS still queued.
+- The latest Go CI job has an empty step list and no downloadable log; the workflow run has no artifacts. This does not establish a Go test failure or success because test execution is not evidenced.
+- Local checkout was also unavailable because this environment could not resolve `github.com`. No Go tests or coverage commands were run in this session.
+- No speculative test additions or parser/lexer source edits were made. Module tests remain grouped in `parser/parser_test.go` and `lexer/lexer_test.go`; Parser/Lexer statement coverage is still unmeasured pending an executable runner.
