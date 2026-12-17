@@ -1017,3 +1017,12 @@
 - 未新增测试文件，继续按模块集中维护。
 - 提交：422d05cd1c7a84d6076a6ac1e9917834d612612a。
 - 验证限制：最近多次 Actions job 没有可用 steps/runner 记录，日志下载返回 BlobNotFound；本轮提交后仍需等 CI Runner 实际启动，当前不声称测试通过或覆盖率达标。
+
+
+## 2026-12-17 — Parser 测试名称冲突复核
+
+- 对 parser/parser_test.go 的全部测试函数名进行静态检查，发现新增加的未知 Token 错误位置测试与既有 TestParseRejectsUnknownTokenKind 重名。
+- 已将新增用例重命名为 TestParseRejectsUnknownTokenKindPreservesPosition，避免 Go 测试包因重复函数声明无法编译。
+- 复核结果：当前 parser/parser_test.go 共 93 个 Test/Fuzz 函数名，无重复名称。
+- 修正提交：5eb2a423380c2484dfc6342148f40eccf360212e。
+- 注意：这是基于源码的静态检查，不等同于 go test；GitHub Actions 最新 run 仍在 Runner/Job 执行步骤产生前失败，未提供可用 steps，尚无测试通过或覆盖率报告。
