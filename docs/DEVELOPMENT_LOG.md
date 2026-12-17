@@ -1112,3 +1112,7 @@
 
 ## 2026-12-17 — BOS 字符串子区间共享
 - 新增 `TestLexBinaryObjectSequenceSharedStringStorageWithDifferentLengths`：验证两个 Type 5 字符串可引用同一数据区中的不同长度重叠子区间（`abcd` 与 `cd`），并覆盖四种 BOS token 编码。测试归并于 `lexer/lexer_test.go`。提交：`f00bc025d3f815700368d97ba46d7c34b4cc7169`。
+
+
+## 2026-12-17 — BOS 字符串序列末尾边界
+- 新增 `TestLexBinaryObjectSequenceStringEndingAtSequenceBoundary`：验证 Type 5 字符串从对象记录区之后开始，并且最后一个字节恰好是 BOS 序列最后一个字节时可被完整解码；覆盖 128/129/130/131 四种编码。测试集中维护于 `lexer/lexer_test.go`。提交：`a9d3b06598fb6e8fd118d7d2818246b11dde3045`。
