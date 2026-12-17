@@ -356,3 +356,9 @@ go vet ./...
 - Parser 现在缓存首次解析的 Program 或 error；重复调用返回同一结果，避免部分消费状态泄漏。
 - 在现有 parser/parser_test.go 增加成功结果缓存和失败结果缓存测试，不新增测试文件。
 - 该变更尚待 Go 测试执行验证；Actions Runner 近期存在初始化失败，不能预先声称测试通过。
+
+## 2026-12-17 — Parser 并发重复调用安全
+
+- 将 Parse 结果缓存改为 sync.Once，避免多个 goroutine 并发调用同一 Parser 时对解析状态、结果和错误产生数据竞争。
+- 在现有 parser/parser_test.go 增加 16 个并发调用的回归测试，检查所有调用共享同一 Program 且无错误。
+- 需要在可用 CI Runner 上执行 go test -race ./... 验证；当前 Runner 初始化故障仍可能阻断实际执行。
