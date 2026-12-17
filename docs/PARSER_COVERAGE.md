@@ -1,3 +1,9 @@
+## 2026-12-17 — 字典执行属性修复后的 CI 复核
+
+- Parser 修复与回归断言已进入 `main`；对应 Go CI Run `50062658810`（#1098）Job `154337200916` 失败，Jobs API 的 `steps=null`。同提交 Runner Diagnostic Run `50062659150`（#386）四个平台 jobs `154337201519`、`154337201927`、`154337201949`、`154337202028` 全部失败且 `steps=null`。
+- Go CI 未产生 coverage artifacts。当前没有证据证明本次修改已通过编译或测试；不能把 workflow failure 归因为 Go 代码错误，因为 job 没有执行步骤。
+- Lexer/Parser 覆盖率仍为**未测量**。字典节点执行属性的修复及新增断言仍待真实 Go Runner 验证。
+
 ## 2026-12-17 — Parser 字典构造节点执行属性修复
 
 - 源码提交 `e2de859a13f8e847ac57539a85c7ab2c251c5a24`：`parseDictionary` 构造 `DictionaryNode` 时显式设置 `Executable: true`。该行为与同一函数原有注释“`<<` 和 `>>` 是可执行的字典构造操作符”保持一致；此前字段默认值为 false，造成 AST 元数据与解析器自身语义说明冲突。
