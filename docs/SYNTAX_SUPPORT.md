@@ -27,9 +27,9 @@
 | Dictionary delimiters | `<<`、`>>` | implemented |
 | Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
-| Binary token encoding | LanguageLevel 2/3 的 token type 132–149，允许与 ASCII 混合 | not-started |
+| Binary token encoding | 已实现 132–144 的整数/定点/实数/布尔/字符串及 149 homogeneous number array；145/146 system-name table、147/148 Display PostScript extension 尚未实现 | partial |
 | Binary object sequence | token type 128–131，含头部、对象记录、嵌套数组和字符串区 | not-started |
-| Mixed ASCII/binary scanner | binary token byte 可终止前一个 ASCII name/number；字符串和注释中的高位字节仍是数据 | not-started |
+| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界；仍需补齐 Binary Object Sequence 和完整混合流验证 | partial |
 
 ## 语法范围
 
@@ -81,9 +81,9 @@
 - [ ] 对照 Adobe PostScript Language Reference 第三版逐项复核全部 lexical conventions，确认当前清单没有遗漏。
 - [ ] 为规范确认后的每个词法产生式建立独立的正例、反例和边界样例。
 - [ ] 使用真实 PS/EPS 样本补充语法回归集，并记录样本来源和许可。
-- [ ] 实现并逐项覆盖 LanguageLevel 2/3 Binary Token Encoding（token type 132–149），包含数值、定长/变长字符串、encoded system names、homogeneous number arrays、保留/未分配类型。
+- [ ] 完成 LanguageLevel 2/3 Binary Token Encoding：132–144 与 149 已有首轮实现和集中测试；仍需实现 145/146 encoded system names，并按规范核验 147/148 扩展处理及所有边界。
 - [ ] 实现并逐项覆盖 Binary Object Sequence（token type 128–131），包含 normal/extended header、对象类型、字节序、数组/字符串 offset、嵌套结构和 malformed sequence。
-- [ ] 覆盖 ASCII 与 binary 混合扫描、binary token 对前一 ASCII name/number 的终止规则，以及字符串/注释中的 128–159 数据字节。
+- [ ] 完成 ASCII 与 binary 混合扫描验证：已覆盖 binary token 对前一 ASCII name 的终止及 binary string payload 中的高位字节；仍需补齐 number/comment/string 上下文和完整编码交错样本。
 
 ### Parser 语法项检查清单
 
@@ -140,3 +140,14 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - Mixed encoding：PLRM 3.14 对 ASCII 与 binary 混合扫描、token boundary 和高位字节上下文有明确规则。
 
 后续 100% 验收分两层报告：ASCII lexical/syntactic productions；LanguageLevel 2/3 binary encoding productions。两层都完成并通过后，才能宣称 PostScript language parsing 100%。
+
+
+## 2026-12-17 Binary Token 首轮实现
+
+- 新增 `lexer/binary.go`，按 PLRM 3.14.1 分派二进制 token。
+- 已实现 token type 132–136 整数、137 定点数、138–140 32-bit real、141 boolean、142–144 短/长字符串、149 homogeneous number array。
+- Lexer 将 128–159 作为编码起始字节；二进制负载按指定长度整体消费，不将负载内的高位字节再次解释为 token 起始符。
+- ASCII name/number 在 128–159 字节处终止；字符串和注释内部的高位字节保持数据。
+- Parser 将 Boolean 保留为原子对象，将 homogeneous number array 转换为 ArrayNode，并保留原始 token。
+- 尚未实现 128–131 Binary Object Sequence、145/146 encoded system names；147/148 Display PostScript 扩展暂报明确错误。
+- 已增加 Lexer/Parser 集中式正反例与截断输入测试；GitHub Actions runner 当前未实际执行步骤，因此尚无测试通过或覆盖率证据。
