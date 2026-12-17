@@ -1223,3 +1223,41 @@ func TestParseNilParserReturnsSyntaxError(t *testing.T) {
 		t.Fatalf("error = %#v, want nil parser SyntaxError", err)
 	}
 }
+
+func TestParseCachesSuccessfulResult(t *testing.T) {
+	tokens, err := lexer.New([]byte("[1]")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := New(tokens)
+	first, firstErr := p.Parse()
+	if firstErr != nil {
+		t.Fatal(firstErr)
+	}
+	second, secondErr := p.Parse()
+	if secondErr != nil {
+		t.Fatal(secondErr)
+	}
+	if first != second {
+		t.Fatalf("repeated Parse returned different Program pointers: %p and %p", first, second)
+	}
+}
+
+func TestParseCachesFailureAfterConsumingTokens(t *testing.T) {
+	tokens, err := lexer.New([]byte("[1")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := New(tokens)
+	first, firstErr := p.Parse()
+	if firstErr == nil || first != nil {
+		t.Fatalf("first Parse = (%#v, %v), want nil program and error", first, firstErr)
+	}
+	second, secondErr := p.Parse()
+	if secondErr == nil || second != nil {
+		t.Fatalf("second Parse = (%#v, %v), want nil program and error", second, secondErr)
+	}
+	if firstErr != secondErr {
+		t.Fatalf("repeated Parse returned different errors: %v and %v", firstErr, secondErr)
+	}
+}
