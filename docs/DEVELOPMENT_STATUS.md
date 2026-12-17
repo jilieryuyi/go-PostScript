@@ -362,3 +362,9 @@ go vet ./...
 - 将 Parse 结果缓存改为 sync.Once，避免多个 goroutine 并发调用同一 Parser 时对解析状态、结果和错误产生数据竞争。
 - 在现有 parser/parser_test.go 增加 16 个并发调用的回归测试，检查所有调用共享同一 Program 且无错误。
 - 需要在可用 CI Runner 上执行 go test -race ./... 验证；当前 Runner 初始化故障仍可能阻断实际执行。
+
+## 2026-12-17 — PostScript 字符串 CRLF 规范化修复
+
+- 修复字符串字面量原始 CRLF 被解码为两个 LF 的问题；CR、LF、CRLF 统一解码为单个 LF。
+- 复用现有 lexer/lexer_test.go 的 TestStringLineEndingNormalization，既有 CRLF 断言直接覆盖回归，无需增加测试文件。
+- 尚待有效 Runner 执行 go test ./... 与 Lexer 覆盖率；不能以已有测试代码代替实际执行结果。
