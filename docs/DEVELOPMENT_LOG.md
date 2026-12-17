@@ -39,3 +39,11 @@
 - 最新 Go CI / Runner Diagnostic jobs 均为 `runner_id=0`、无 steps；容器本地克隆也因无法解析 `github.com` 失败。Go 测试、race、fuzz、vet 与覆盖率采集均未执行。
 - 详细证据与下一步门禁已追加到 `docs/PARSER_COVERAGE.md`。Lexer / Parser 语句覆盖率继续标记为**未测量**。
 - 测试文件组织维持 Lexer / Parser 各自集中在现有测试文件，不新增零散测试文件。
+
+
+## 2026-12-17 — 修复 Parser 测试重复函数声明
+
+- 对现有 `parser/parser_test.go` 做完整函数声明名审计时，发现 `TestCloneTokenValuePreservesCyclicPayloadGraphs` 被声明了两次（原文件约第 2921 行和第 3560 行）。Go 不允许同一 package 出现同名顶层函数，这会导致 Parser 测试包编译失败；此前 Runner 在启动任何 step 前失败，因而 CI 没有暴露该源码级问题。
+- 保留较早的综合测试名称，将后续带子测试的版本重命名为 `TestCloneTokenValuePreservesSelfReferentialPayloadGraphs`，保留两组测试的断言与覆盖场景，不删除测试内容。
+- 修复提交：`4dd8fa1ff6f4d81ddf3bada007b48ca64141afa9`。测试仍集中在 `parser/parser_test.go`，没有新增测试文件。
+- 本轮尚未取得 Go 编译/测试执行结果；必须等待新提交的 Go CI 真正进入 steps，确认重复声明修复后再采集 Parser/Lexer coverprofile。语句覆盖率仍未测量。
