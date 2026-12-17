@@ -675,3 +675,11 @@
 - 增加自引用数组、嵌套数组、共享子数组和数组指向整数记录的图结构种子，覆盖 record offset、length、对象物化及递归终止路径。
 - 种子构造复用 lexer 测试文件内既有 `bosObject` / `bosNormal` helper，测试仍集中在两个模块测试文件，不新增文件。
 - 这些种子仅扩充 fuzz 输入语料；尚未获得 Runner 实际执行结果，不能据此宣称 fuzz 或 go test 通过。
+
+
+## 2026-12-17 — BOS normal header 最大长度边界
+
+- 依据 PLRM §3.14.2（pp. 164–165），normal header 的总长度字段为 16-bit，最大可表示 65,535 bytes；超过该范围必须使用 extended header。
+- 在现有 `lexer/lexer_test.go` 增加 `TestLexBinaryObjectSequenceNormalHeaderMaximumByteLength`，构造总长度恰为 65,535 bytes 的合法 BOS，验证头部长度、顶层对象数、记录数及末尾字符串数据。
+- 此用例补齐 normal header 长度上界的正向边界；extended header 已有大于 65,535 bytes 的正向用例。未新增测试文件。
+- 测试尚待可用 CI Runner 实际执行；不将测试代码提交等同于通过。
