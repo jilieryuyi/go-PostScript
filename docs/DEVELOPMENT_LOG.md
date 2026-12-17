@@ -869,3 +869,10 @@
 - 改为使用后续输入字节独立驱动 BOS 对象类型、TopLevelCount 和数组引用选择；增加有效数组引用种子（BOS 后跟选择值 117），并保留非法元数据种子。
 - 变更仅限 `parser/parser_test.go`，没有新增测试文件或生产代码改动。
 - 提交：`58ee89ad663533e6d80c9f088ec4acd375825f4f`。CI 尚待取得有效 Runner 执行日志。
+
+## 2026-12-17 — Lexer Fuzz 源区间不变量
+
+- 审计现有 `FuzzLexerNeverPanics`：其种子已独立覆盖 BOS 支持对象类型、共享/循环数组引用及二进制 Token 家族，未发现与 Parser Fuzz 相同的 Token Kind/载荷选择器耦合。
+- 在同一 Fuzz target 中增加成功扫描结果不变量：Token 源偏移单调不回退、区间合法且不越过输入长度、行列坐标为正数、EOF 起止偏移均精确等于输入长度。
+- 仅修改既有 `lexer/lexer_test.go`，未新增测试文件或改动生产代码。
+- 提交：`cf58bad331ce3b93043373498fbd5481425f4756`。尚未取得有效 CI 执行日志。
