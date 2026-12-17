@@ -288,7 +288,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		if little { return binary.LittleEndian.Uint32(p) }
 		return binary.BigEndian.Uint32(p)
 	}
-	if topCount < 0 || topCount > len(payload)/8 {
+	if topCount > len(payload)/8 {
 		return nil, fmt.Errorf("top-level object count exceeds sequence bounds")
 	}
 
