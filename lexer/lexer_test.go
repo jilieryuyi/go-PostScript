@@ -291,6 +291,9 @@ func FuzzLexerNeverPanics(f *testing.F) {
 	} {
 		f.Add([]byte(seed))
 	}
+	f.Add([]byte{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 42})
+	f.Add([]byte{129, 0, 1, 0, 16, 0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0})
+	f.Add([]byte{128, 1, 0, 4})
 	f.Fuzz(func(t *testing.T, source []byte) {
 		tokens, err := New(source).All()
 		if err != nil {
