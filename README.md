@@ -4,7 +4,7 @@
 
 go-PostScript aims to provide a modular, embeddable PostScript language interpreter and graphics runtime implemented primarily in Go. The long-term compatibility target is **PostScript LanguageLevel 3**, including parsing, execution, graphics, fonts, image processing, and output devices.
 
-> **Project status:** Initial project definition. The architecture and roadmap below describe intended goals, not a claim that these features are already implemented. Feature support and compatibility will be tracked by executable tests and documented capability matrices.
+> **Project status:** Early implementation. The initial Go module, first Lexer and structural Parser implementations, focused tests, architecture notes, and capability-matrix baselines have been added. The test suite has not yet been executed in the current development environment; this is not a production-ready interpreter and no LanguageLevel conformance is claimed. Feature support will be promoted only after reproducible tests and specification checks.
 
 [English](#english) | [中文](#中文)
 
