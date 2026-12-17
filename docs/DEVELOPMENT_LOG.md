@@ -889,3 +889,13 @@
 - 增加嵌套数组深度边界测试，验证恰好达到 maxDepth 可通过、超过限制时报错。
 - 本次仅新增测试，不修改生产实现；提交：`4c5e549e6a74c13db8f13ac27c876701e7d1becf`。
 - 测试执行与覆盖率待 CI 有效日志确认。
+
+## 2026-12-17 — Parser Token Fuzz 增加 AST 结构不变量
+
+- `FuzzParserArbitraryTokenStreams` 不再只检查解析过程是否 panic；对成功解析结果进一步递归验证 AST：
+  - 成功结果必须返回非 nil Program。
+  - Atom 节点不得包含子节点，且 Token Kind 必须属于原子类型。
+  - Array / Procedure / Dictionary 节点的起始 Token Kind 必须匹配其节点类型。
+  - 所有子节点递归满足相同约束。
+- 修改仍集中在 `parser/parser_test.go`，不增加测试文件、不改变生产代码。
+- 代码提交：`da63cd6fec6c85ecb7e11212db5b0b274fc6d550`。
