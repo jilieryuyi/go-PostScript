@@ -100,6 +100,8 @@ func (p *Parser) parseObject() (Node, error) {
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "unexpected closing delimiter " + tok.Kind.String()}
 	case lexer.EOF:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "unexpected EOF"}
+	case lexer.Illegal:
+		return Node{}, &SyntaxError{Position: tok.Start, Message: "illegal token"}
 	default:
 		p.pos++
 		return Node{Kind: AtomNode, Token: tok}, nil
