@@ -950,3 +950,10 @@
 - 在 `lexer/lexer_test.go` 中新增 `TestAdvanceOpaquePreservesCRLFAcrossSegments`，验证 `advanceOpaque` 分段消费时 CR/LF 跨段仍计为一个换行，并验证 CR 后接非 LF 时下一字节按新行第 2 列计数。
 - 该测试针对 `advanceOpaque` 内 `pendingCR` 的设置与消费路径；与已有 token 边界测试互补，不另建测试文件。
 - 提交：`6f0ac0cf47cfbaa9307673b2f8a9dff9462fd6b1`。尚未执行 Go 测试，不能据此声称覆盖率提升已由运行数据确认。
+
+
+## 2026-12-17 — opaque CRLF 状态矩阵扩展
+
+- 将 opaque 分段测试扩展为 CR/LF、CR/普通字节、CR/CRLF 三组输入，并在每个 segment 后断言 `pendingCR` 的精确状态。
+- 此矩阵针对 CR 状态跨 segment 延续、被非 LF 字节打断后重新处理 CR，以及连续换行计数的边界；不改变生产代码。
+- 测试仍集中于 `lexer/lexer_test.go`。提交：`1bed9e91cdec276e89395e7d4a9e051d06438cd9`、`8e3824eeb144c968ae96f6941c63e556cdeb67ed`。尚未执行 Go 测试。
