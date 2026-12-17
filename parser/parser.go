@@ -378,11 +378,14 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		if ref.Offset > len(seq.Objects) || ref.Length > len(seq.Objects)-ref.Offset {
 			return Node{}, syntaxError("binary array reference is outside sequence")
 		}
-		if path[index] {
-			return node, nil
-		}
+		// Enforce the composite-depth limit before terminating a cycle.
+		// A cycle-closing reference is still an array node in the materialized
+		// tree and must not provide a way to bypass maxDepth.
 		if depth > maxDepth {
 			return Node{}, syntaxError("binary object nesting depth exceeded")
+		}
+		if path[index] {
+			return node, nil
 		}
 		path[index] = true
 		defer delete(path, index)
