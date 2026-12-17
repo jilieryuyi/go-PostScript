@@ -266,4 +266,29 @@ func TestHexDecode(t *testing.T) {
 	if got := lower('F'); got != 'f' {
 		t.Fatalf("lower('F') = %q, want 'f'", got)
 	}
+	if _, err := hexDecode(make([]byte, 1), []byte("4G")); err == nil {
+		t.Fatal("hexDecode accepted an invalid digit")
+	}
+}
+
+
+func FuzzLexerNeverPanics(f *testing.F) {
+	for _, seed := range []string{
+		"42 /name (text) [1 2] {add} << /key 1 >>",
+		"<~87cURD_*#TDfTZ)+T~>",
+		"(nested (string)\\\\101)",
+		"16#ff % comment\\n",
+		"<unterminated",
+	} {
+		f.Add([]byte(seed))
+	}
+	f.Fuzz(func(t *testing.T, source []byte) {
+		tokens, err := New(source).All()
+		if err != nil {
+			return
+		}
+		if len(tokens) == 0 || tokens[len(tokens)-1].Kind != EOF {
+			t.Fatalf("successful scan did not terminate with EOF: %#v", tokens)
+		}
+	})
 }
