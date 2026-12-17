@@ -392,3 +392,35 @@ func TestParseRejectsMalformedBinaryObjectSequencePayload(t *testing.T) {
 	_, err := New(tokens).Parse()
 	if err == nil { t.Fatal("expected invalid binary object sequence payload error") }
 }
+
+func TestParseBinaryObjectSequenceNullMarkAndEncodedName(t *testing.T) {
+	payload := append([]byte(nil), []byte{0, 0, 0, 0, 0, 0, 0, 0}...)
+	payload = append(payload, []byte{10, 0, 0, 0, 0, 0, 0, 0}...)
+	source := append([]byte{128, 2, 0, 20}, payload...)
+	tokens, err := lexer.New(source).All()
+	if err != nil { t.Fatal(err) }
+	program, err := New(tokens).Parse()
+	if err != nil { t.Fatal(err) }
+	children := program.Nodes[0].Children
+	if len(children) != 2 || children[0].Token.Kind != lexer.Null || children[1].Token.Kind != lexer.Mark {
+		t.Fatalf("null/mark nodes = %#v", children)
+	}
+	if !tokens[0].Value.(*lexer.BinaryObjectSequence).Executable {
+		t.Fatal("binary object sequence top-level array must be executable")
+	}
+}
+
+func TestParseBinaryObjectSequenceEncodedNameNode(t *testing.T) {
+	record := []byte{3, 0, 0xff, 0xff, 0, 0, 0, 7}
+	source := append([]byte{128, 1, 0, 12}, record...)
+	tokens, err := lexer.New(source).All()
+	if err != nil { t.Fatal(err) }
+	program, err := New(tokens).Parse()
+	if err != nil { t.Fatal(err) }
+	name := program.Nodes[0].Children[0].Token
+	if name.Kind != lexer.EncodedName {
+		t.Fatalf("encoded name token kind = %v", name.Kind)
+	}
+	ref := name.Value.(lexer.EncodedSystemName)
+	if ref.Index != 7 || !ref.Literal { t.Fatalf("encoded name = %#v", ref) }
+}
