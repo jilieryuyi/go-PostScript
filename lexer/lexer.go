@@ -99,6 +99,7 @@ type SystemNameResolver interface {
 type SystemNameResolverFunc func(index uint32) (name string, ok bool)
 
 func (f SystemNameResolverFunc) ResolveSystemName(index uint32) (string, bool) {
+	if f == nil { return "", false }
 	return f(index)
 }
 
