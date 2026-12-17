@@ -829,3 +829,21 @@ func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testi
 	}
 }
 
+func TestBinaryObjectNodeRejectsOutOfRangeIndex(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{}
+	_, err := binaryObjectNode(seq, -1, make(map[int]bool), 1, lexer.Position{}, lexer.Position{}, 8)
+	if err == nil {
+		t.Fatal("expected out-of-range binary object index error")
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary object reference is outside sequence" {
+		t.Fatalf("error = %#v, want out-of-range SyntaxError", err)
+	}
+}
+
+func TestSyntaxErrorWithoutPosition(t *testing.T) {
+	err := (&SyntaxError{Message: "missing EOF"}).Error()
+	if err != "parser: missing EOF at 0:0" {
+		t.Fatalf("error = %q, want parser: missing EOF at 0:0", err)
+	}
+}
