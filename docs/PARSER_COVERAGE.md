@@ -287,3 +287,4 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Decoder control-flow audit found a redundant `topCount < 0` check after `topCount <= 0` had already returned. Removed the unreachable half of the later bounds condition; the independent negative-count regression test remains in `lexer/lexer_test.go`.
 - Commit: `f84a5dd`.
 - This is a control-flow cleanup, not a claim of increased measured coverage. Go tests and coverage have not been executed in this environment.
+- CI follow-up: Go CI Run `50037671829` and Runner Diagnostic Run `50037671714` both failed before step initialization. Their jobs report `steps=null` and `logs_url=null`; no test or coverage result is available.
