@@ -186,6 +186,9 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 	begin := l.off
 	for !l.eof() && !isDelimiterOrSpace(l.peek()) { l.advance() }
 	if begin == l.off {
+		if l.eof() {
+			return Token{}, &LexError{Position: start, Message: "unexpected end of input while scanning word"}
+		}
 		return Token{}, &LexError{Position: start, Message: fmt.Sprintf("unexpected byte 0x%02x", l.peek())}
 	}
 	raw := string(l.src[begin:l.off])
