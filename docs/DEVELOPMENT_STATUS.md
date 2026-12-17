@@ -181,3 +181,11 @@ go vet ./...
 - 已覆盖自引用、互递归引用、多个数组共享同一目标记录，以及零长度末尾引用。
 - 测试集中在现有 Parser 测试文件。
 - CI Job 近期持续没有步骤日志，尚不能确认新增用例已执行；覆盖率仍待可复现报告。
+
+## 2026-12-17 — Binary Token payload 行号边界测试
+
+- 在现有 `lexer/lexer_test.go` 增加 Binary Token 142 字符串 payload 行号测试。
+- 覆盖 CRLF 完整位于 payload、CR 位于 payload 末尾且 LF 位于 payload 外、CR 后直接跟随下一个 token，以及 payload 内单独 LF。
+- 验证 payload 按不透明字节消费的同时，后续 token 的行列位置仍正确；未新增测试文件。
+- 提交：`f3d621f7bfa235cd4cda00397f9b5b7719ba6ee4`。
+- GitHub Actions Run 263 已创建，当前 queued；测试执行结果和覆盖率尚未取得。
