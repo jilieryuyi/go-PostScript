@@ -1,3 +1,11 @@
+## 2026-12-17 — main 后续推进：覆盖率门禁重试与 Lexer/Parser 测试入口复核
+
+- 当前 main HEAD（本记录提交前）为 `a0b5674e0ac960eece87588b3909bbdc411f4977`。对 Go CI Run `50065973685`（#1115）的失败 Job `154348679789` 发起单 Job 重试；Run attempt 2 再次在约数秒内失败。Jobs REST 返回 `runner_id=0`、空 runner 名称、`steps=[]`，没有 checkout、Go setup、测试或覆盖率命令的执行记录。
+- 进一步静态复核 `lexer/lexer_test.go` 顶层 Test/Fuzz 声明为 172 个，`parser/parser_test.go` 为 130 个；本轮扫描未发现同名顶层测试入口。测试仍按模块集中在各自单一文件，没有新增碎片测试文件。
+- 对 Lexer 主扫描路径及 `lexer/binary.go` 的二进制入口进行交叉检查，现有集中用例已覆盖 nil receiver、EOF 稳定性、注释与空白、字符串/十六进制/ASCII85、数字语法、名称转义、二进制 token、BOS 记录/元数据/偏移/引用及 system-name resolver 等主题。该检查仅核对测试主题与实现入口，不等于语句覆盖率数据。
+- 当前没有可用的本地仓库源码副本，也没有可运行的 GitHub Actions Runner；本轮未执行 `gofmt`、`go test ./...`、race、fuzz、vet，未生成 `lexer.cover` / `parser.cover`。Lexer/Parser 语句覆盖率继续为**未测量**，100% 目标未验收。
+- 本轮没有为了制造提交而修改解析器生产逻辑或添加推测性重复测试。恢复执行环境后，立即运行全量测试和两个独立 coverprofile，并依据 `go tool cover -func` 的实际未覆盖语句在现有模块测试文件中补齐。
+
 ## 2026-12-17 — main HEAD 1dcb8db：Parser 覆盖目标与执行阻塞复核
 
 - 当前审计基线：`main` HEAD `1dcb8db1e27fafac3bc117ed78a2ea40926cc585`。本轮重新读取 Parser/Lexer 源码、集中测试文件与 CI 工作流；未发现足以支持修改解析语义的确定性缺陷，因此不提交猜测性生产代码或重复测试。
