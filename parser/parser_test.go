@@ -1185,6 +1185,7 @@ func TestBinaryObjectNodeErrorsPreserveSourcePosition(t *testing.T) {
 		depth int
 		limit int
 	}{
+		{name: "nil-sequence", seq: nil, index: 0, depth: 1, limit: 8},
 		{name: "index-out-of-range", seq: &lexer.BinaryObjectSequence{}, index: 0, depth: 1, limit: 8},
 		{name: "unsupported-type", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 7}}}, index: 0, depth: 1, limit: 8},
 		{name: "invalid-array-reference", seq: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{Type: 9, Value: "invalid"}}}, index: 0, depth: 1, limit: 8},
