@@ -265,3 +265,12 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - PLRM §3.14.2 表 3.27 规定 Type 2 的 length=0 表示浮点数，非零表示 fixed-point scale；§3.14.1 对 32-bit fixed-point 的 scale 定义为 0–31。
 - 修复此前将任意 uint16 length 当作 scale 的宽松行为：Type 2 length 大于 31 现在报 malformed BOS；0 仍表示 IEEE/native float，1–31 仍表示 32-bit fixed-point。
 - `lexer/lexer_test.go` 的 `TestLexBinaryObjectSequenceAccepts32BitFixedPointScaleBoundary` 验证合法边界 1/31；`TestLexBinaryObjectSequenceRejectsMalformedInputs` 增加 32 和 65535 的非法输入。测试文件不拆分。
+
+
+### BOS 名称对象的用户名称表引用
+
+- Type 3（name）和 Type 6（immediately evaluated name）的 length 字段为 `0` 时，value 是用户名称表索引；length 为 `0xffff` 时，value 是系统名称表索引；正长度表示名称字符数据。
+- 之前将 length=0 错误地视为保留编码。现在支持保留为 `EncodedUserName`，或通过 `UserNameResolver` / `NewWithUserNameResolver` 解析；`NewWithNameResolvers` 可同时配置两种名称表。
+- 用户名和系统名索引按有符号 32 位字段解释，负索引作为非法 BOS 数据拒绝。
+- 解析器保留用户名称引用及 Type 3 的 literal/executable 属性；Type 6 仍按 immediately-evaluated name 处理。
+- 回归用例集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
