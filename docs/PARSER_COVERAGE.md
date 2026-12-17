@@ -1,3 +1,9 @@
+## 2026-12-18 — Latest CI runner allocation recheck
+
+- `main` HEAD `fd4b2e249dbd4e00c321d49209bbf1890ff715bd` 对应的 Go CI Run `50099603285` 失败，但测试 Job `154468369673` 没有步骤记录；未能确认测试命令启动。
+- Runner Diagnostic Run `50099603639` 的 Ubuntu 22.04、Windows、Ubuntu jobs 均无 steps 并失败，macOS job 当时仍排队。没有新的 coverprofile/artifact 可供分析。
+- 本轮未执行 `go test ./...`，Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。测试文件继续集中于 `lexer/lexer_test.go` 和 `parser/parser_test.go`；恢复可执行环境后再按实际未覆盖语句补测。
+
 ## 2026-12-18 — 最新 CI 重试仍未进入测试步骤
 
 - Go CI Run `50099226514` attempt 2 的 Job `154466539437` 仍为 failure；没有 runner/steps，日志不可用（`BlobNotFound`），无 coverage artifacts。
