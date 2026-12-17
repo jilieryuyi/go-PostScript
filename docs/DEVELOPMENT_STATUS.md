@@ -303,3 +303,11 @@ go vet ./...
 - 测试文件仍集中在 `parser/parser_test.go`。
 - 提交：`99fa44bae250e447b3382bf86894557fe706e7ce`。
 - 本轮测试未获得有效 CI step 日志；实际执行与覆盖率仍未验证。
+
+
+## 2026-12-17 — BOS Name 数据区边界覆盖
+
+- Lexer 集中测试新增 Name 数据与对象记录区重叠、Name 数据范围超出 sequence、Name 数据区起点未对齐三种非法输入。
+- 测试继续合并在 `lexer/lexer_test.go`，未新增测试文件。
+- 提交：`f8f3bbd99f0416b17f0a0390eda453286fdaa6d6`。
+- 当前无可用 Runner step 日志；测试执行和解析覆盖率仍未验证。
