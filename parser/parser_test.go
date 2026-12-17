@@ -3421,3 +3421,41 @@ func TestCloneTokenValuePreservesContainedOverlappingSliceViews(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCloneTokenValuePreservesByteSliceIdentityAcrossBinarySequence(t *testing.T) {
+	backing := []byte{17, 19, 23, 29}
+	shared := backing[:2]
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{Type: 1, Value: shared}},
+	}
+	payload := []any{shared, sequence}
+	cloned := cloneTokenValue(payload).([]any)
+	clonedTop, ok := cloned[0].([]byte)
+	if !ok {
+		t.Fatalf("top-level cloned value type = %T, want []byte", cloned[0])
+	}
+	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequence)
+	if !ok {
+		t.Fatalf("cloned sequence type = %T, want *lexer.BinaryObjectSequence", cloned[1])
+	}
+	clonedNested, ok := clonedSequence.Objects[0].Value.([]byte)
+	if !ok {
+		t.Fatalf("nested cloned value type = %T, want []byte", clonedSequence.Objects[0].Value)
+	}
+	if len(clonedTop) != len(clonedNested) || cap(clonedTop) != cap(clonedNested) {
+		t.Fatalf("top/nested len-cap = %d/%d and %d/%d, want identical views", len(clonedTop), cap(clonedTop), len(clonedNested), cap(clonedNested))
+	}
+	if &clonedTop[:cap(clonedTop)][0] != &clonedNested[:cap(clonedNested)][0] {
+		t.Fatal("byte slice identity was not preserved across top-level and binary sequence payloads")
+	}
+	backing[0] = 99
+	if clonedTop[0] != 17 || clonedNested[0] != 17 {
+		t.Fatalf("cloned payload aliases original bytes: top=%v nested=%v", clonedTop, clonedNested)
+	}
+	clonedNested[1] = 88
+	if clonedTop[1] != 88 {
+		t.Fatalf("cross-container cloned aliases diverged: top=%v nested=%v", clonedTop, clonedNested)
+	}
+}
