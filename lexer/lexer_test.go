@@ -3077,9 +3077,17 @@ func TestLexPLRMNumberGrammarConformance(t *testing.T) {
 		{"1E6", Real, float64(1e6)},
 		{"-1.", Real, float64(-1)},
 		{"0.0", Real, float64(0)},
+		{"+0.0", Real, float64(0)},
+		{"+.5", Real, float64(0.5)},
+		{"-.5", Real, float64(-0.5)},
+		{"1.e2", Real, float64(100)},
+		{"1E-6", Real, float64(1e-6)},
 		{"8#1777", Integer, int64(1023)},
 		{"16#FFFE", Integer, int64(65534)},
 		{"2#1000", Integer, int64(8)},
+		{"36#z", Integer, int64(35)},
+		{"36#Z", Integer, int64(35)},
+		{"2#111111", Integer, int64(63)},
 	}
 	for _, tt := range tests {
 		t.Run(tt.source, func(t *testing.T) {
@@ -3110,7 +3118,10 @@ func TestLexPLRMNumberGrammarConformance(t *testing.T) {
 // TestLexPLRMNumericLookalikesRemainNames verifies that numeric-looking words
 // outside the PostScript number grammar remain executable names.
 func TestLexPLRMNumericLookalikesRemainNames(t *testing.T) {
-	for _, source := range []string{"23A", "1e", "1e+", "1.2.3", "1e2e3"} {
+	for _, source := range []string{
+		"23A", "1e", "1e+", "1.2.3", "1e2e3",
+		"+", ".", "-.", "1e-", "1e++2", "16#", "16#gg", "37#z", "1#1",
+	} {
 		t.Run(source, func(t *testing.T) {
 			tokens, err := New([]byte(source)).All()
 			if err != nil {
