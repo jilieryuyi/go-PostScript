@@ -1,3 +1,10 @@
+## 2026-12-17 — 跨 token 的 payload 图快照
+
+- 生产修复提交 `276ac40d34057f40a99d74017485949b463c6781`：`NewWithMaxDepth` 不再对每个 token payload 单独创建克隆上下文，而是在整个 token 列表范围内共享 BinaryObjectSequence、`[]any` 和 `[]byte` 的克隆登记表。
+- 回归测试提交 `b746a7485737564f3eb2c368516a6c6b16ba08c0`：新增 `TestNewPreservesSharedByteSliceAcrossTokenValues`，验证两个 token 引用同一字节 backing array 时，Parser 快照仍保留克隆后的共享关系，并与调用方源数据隔离。
+- 此修复解决的是跨 token payload 的共享关系丢失；任意非包含型重叠切片视图仍未解决。
+- CI 是否实际执行测试及语句覆盖率仍待 Runner 恢复后测量。
+
 ## 2026-12-17 — 跨 BinaryObjectSequence 的字节切片别名测试
 
 - 测试提交 `dcfee6390cf3ffe78c85f5431138728b495ee342`：新增 `TestCloneTokenValuePreservesByteSliceIdentityAcrossBinarySequence`，验证同一 `[]byte` 同时出现在顶层 token payload 与 `BinaryObjectSequence.Objects` 时，克隆后仍共享 backing array，同时与原始数据隔离。
