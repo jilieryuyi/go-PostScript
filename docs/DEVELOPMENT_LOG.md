@@ -575,3 +575,10 @@
 - 测试集中在 `lexer/lexer_test.go`，未新增文件；本轮未修改解码器实现。
 - 提交：`f9e66d2ec9d39ed5927d6c949afbe6eac6eab1d9`。
 - Actions 未提供有效 step 日志，执行状态待验证。
+
+## 2026-12-17 — Binary Object Sequence 内部计数防御分支
+
+- 在 `lexer/lexer_test.go` 增加 `TestDecodeBinaryObjectSequenceRejectsNegativeTopLevelCount`，直接覆盖 BOS 解码器对负顶层对象数的防御性校验。
+- 该值无法通过正常字节流头部表达，因此仅通过内部解码函数的单元测试覆盖；不改变 PostScript 输入语法。
+- 测试仍合并在 Lexer 模块现有测试文件，没有新增测试文件。
+- 该用例尚待 Go 工具链实际执行；由于近期 GitHub Actions Job 在 Runner 初始化前失败且 `steps=[]`，不能把提交视为测试通过，也不能据此宣称 100% 覆盖率。
