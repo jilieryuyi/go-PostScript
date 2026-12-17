@@ -180,8 +180,6 @@ func (p *Parser) parseObject() (Node, error) {
 			switch encoded := tok.Value.(type) {
 			case lexer.EncodedSystemName:
 				executable = !encoded.Literal
-			case lexer.EncodedUserName:
-				executable = !encoded.Literal
 			}
 		}
 		return Node{Kind: AtomNode, Token: tok, Executable: executable}, nil
