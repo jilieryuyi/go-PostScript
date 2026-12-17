@@ -465,3 +465,10 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 在现有 `parser/parser_test.go` 扩展 `validateAtomPayload` 专项验证：Name、LiteralName、ImmediatelyEvaluatedName、String 四类字符串载荷分别拒绝 nil、整数、字节切片和布尔值；同时确认四类均接受空字符串。
 - 新增 `TestValidateAtomPayloadRejectsEveryStringBackedKind` 与 `TestValidateAtomPayloadAcceptsEmptyStringValues`，不改生产代码，不新增测试文件。
 - 提交：`a1a6bc7`；格式整理：`3722139`。测试未能在本环境实际执行，不能据此宣称编译或测试通过；语句覆盖率仍未测量。
+
+
+## 2026-12-17 — Composite parser depth restoration
+
+- 在 `parser/parser_test.go` 新增 `TestCompositeDepthIsRestoredAfterEveryExit`，覆盖 Array 与 Dictionary 两种复合解析器在成功、子节点解析失败、输入未闭合三类退出路径后，均恢复调用前的 `Parser.depth`。
+- 该测试直接验证 `parseComposite` / `parseDictionary` 的 defer 清理行为，不改生产代码；仍复用 Parser 单一测试文件。
+- 提交：`f3ca840`（初始测试）、`04a472e`（修正子节点失败场景）、`e67bc46`（格式整理）。测试尚未实际执行，覆盖率未测量。
