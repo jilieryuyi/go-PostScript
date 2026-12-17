@@ -326,7 +326,7 @@ func (l *Lexer) skipSpaceAndComments() error {
 	for !l.eof() {
 		if isWhite(l.peek()) { l.advance(); continue }
 		if l.peek() == '%' {
-			for !l.eof() && l.peek() != '\n' && l.peek() != '\r' { l.advance() }
+			for !l.eof() && l.peek() != '\n' && l.peek() != '\r' && l.peek() != '\f' { l.advance() }
 			continue
 		}
 		break
