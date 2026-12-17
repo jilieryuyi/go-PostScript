@@ -409,3 +409,10 @@ go vet ./...
 - 扩展 Lexer 回归测试，遍历 0xa0–0xff 全部 96 个字节，验证它们作为 PostScript 名称字节时原样保留；同时覆盖与二进制整数 Token 相邻的边界。
 - 继续复用 lexer/lexer_test.go，不新增测试文件。
 - 先前 CI Run 422（49983520102）Job 在 steps 为空时失败，日志接口返回 BlobNotFound；目前 Actions 仍未提供可验证的源码执行结果。
+
+## 2026-12-17 — 注释换页符边界修复
+
+- 对照 PostScript Language Reference 第 3.2 节发现：注释在 CR、LF 或 Form Feed（FF，0x0c）处终止；此前 Lexer 只在 CR/LF 终止注释，会把 FF 后面的有效程序文本吞入注释。
+- 修复 `skipSpaceAndComments`，将 FF 纳入注释终止符；FF 本身仍按 PostScript 空白字符处理。
+- 在 `lexer/lexer_test.go` 增加 `TestLexCommentTerminatesAtFormFeed`，验证注释前后名称分离、EOF 和源位置；未新增测试文件。
+- 本次源码与测试已提交 main。测试尚待具备可用步骤/日志的 Go CI Runner 验证。
