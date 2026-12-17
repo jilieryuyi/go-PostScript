@@ -458,11 +458,15 @@ func isDelimiterOrSpace(b byte) bool {
 }
 func isHex(b byte) bool { return b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F' }
 func hexDecode(dst, src []byte) (int, error) {
-	const digits = "0123456789abcdef"
-	for i:=0; i<len(dst); i++ {
-		a, b := bytes.IndexByte([]byte(digits), lower(src[i*2])), bytes.IndexByte([]byte(digits), lower(src[i*2+1]))
-		if a < 0 || b < 0 { return 0, fmt.Errorf("bad hex") }
-		dst[i] = byte(a<<4|b)
+	if len(src) < len(dst)*2 {
+		return 0, fmt.Errorf("short hexadecimal input")
+	}
+	for i := 0; i < len(dst); i++ {
+		hi, lo := src[i*2], src[i*2+1]
+		if !isHex(hi) || !isHex(lo) {
+			return 0, fmt.Errorf("bad hex")
+		}
+		dst[i] = hexValue(hi)<<4 | hexValue(lo)
 	}
 	return len(dst), nil
 }
