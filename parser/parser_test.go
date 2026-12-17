@@ -2407,7 +2407,6 @@ func TestCompositeParserEntryGuards(t *testing.T) {
 	}
 }
 
-
 // TestParserInternalBoundaryHelpers covers the parser's defensive entry
 // points and source-position helpers directly. These branches are not all
 // reachable through Parse, but remain part of the package's error contract.
