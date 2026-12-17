@@ -314,3 +314,7 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Latest push Go CI Run `50040272493` (Job `154260337957`) and Runner Diagnostic Run `50040272695` (Jobs `154260338810`, `154260339329`) all failed before any runner was assigned: `runner_id=0`, empty `steps`, and no Go command execution. This is not evidence of a source or test failure, and it does not validate the recent tests.
 - The parser implementation and parser regression matrix were statically re-audited. The current CI configuration already contains `go test ./...`, separate Lexer/Parser coverage profiles, race detection, fuzzing, and `go vet`; changing test code or workflow commands cannot yield trustworthy coverage while hosted runners never start.
 - No statement-coverage percentage is reported. The 100% target remains open. Next required step is a real Go execution: run the complete suite, generate `lexer.cover` and `parser.cover`, inspect `go tool cover -func`, then add behavior-focused cases only for measured uncovered paths. Keep tests grouped in the two existing package files.
+
+## 2026-12-17 — CI retry attempt
+
+- Re-ran the failed Go CI jobs for Run `50040272493` using GitHub's failed-job retry operation. GitHub accepted the retry; attempt 2 was observed in `queued` state at 2026-12-17T11:24:35Z. This is a queued retry, not a test result. Coverage remains unmeasured until the job actually starts and uploads its coverage artifact.
