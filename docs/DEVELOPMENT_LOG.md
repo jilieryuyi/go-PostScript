@@ -192,3 +192,5 @@
 - 集中测试覆盖整数端序、定点数、实数、布尔、短/长字符串、混合 ASCII/binary、截断数据、非法布尔/表示参数及 homogeneous array。
 - 未实现范围明确保留：128–131 Binary Object Sequence；145/146 encoded system names；147/148 Display PostScript user-name extension。
 - 当前 GitHub Actions 的 job 记录无 steps，runner 未实际运行；本轮代码尚未获得 go test、race、fuzz、vet 或覆盖率验证，不能标记通过。
+
+- 补充 145/146 encoded system name 支持：Lexer 读取 index 并保留 literal/executable 属性为 `EncodedSystemName`，Parser 保留为原子对象；Appendix F 名称表替换仍未实现。147/148 是 Display PostScript 扩展，标准版明确不支持。
