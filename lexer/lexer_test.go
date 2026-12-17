@@ -3461,21 +3461,44 @@ func TestLexASCII85AcceptsEveryPostScriptWhitespaceByte(t *testing.T) {
 
 
 func TestLexNamesPreserveC1Bytes(t *testing.T) {
-	source := []byte{0x80, 'a', ' ', '/', 0x9f, 'b'}
+	// C1 bytes introduce binary tokens only at token boundaries; inside an
+	// already-started name they remain ordinary name bytes.
+	source := []byte{'a', 0x80, ' ', '/', 'x', 0x9f, 'b'}
 	tokens, err := New(source).All()
-	if err != nil {
-		t.Fatalf("Lex C1 bytes in names: %v", err)
+	if err != nil { t.Fatalf("Lex C1 bytes in names: %v", err) }
+	if len(tokens) != 3 { t.Fatalf("tokens = %#v, want name, literal name, EOF", tokens) }
+	wantExecutable := string([]byte{'a', 0x80})
+	wantLiteral := string([]byte{'x', 0x9f, 'b'})
+	if tokens[0].Kind != Name || tokens[0].Value != wantExecutable { t.Errorf("executable name = (%s, % x), want (%s, % x)", tokens[0].Kind, []byte(tokens[0].Value.(string)), Name, []byte(wantExecutable)) }
+	if tokens[1].Kind != LiteralName || tokens[1].Value != wantLiteral { t.Errorf("literal name = (%s, % x), want (%s, % x)", tokens[1].Kind, []byte(tokens[1].Value.(string)), LiteralName, []byte(wantLiteral)) }
+	if tokens[0].Text != wantExecutable || tokens[1].Text != "/"+wantLiteral { t.Errorf("raw token text not preserved: %#v", tokens[:2]) }
+}
+
+func TestLexNameEscapesCanEncodeDelimiterBytes(t *testing.T) {
+	tests := []struct { source string; kind Kind; want string }{
+		{"a#2Fb", Name, "a/b"},
+		{"a#28b#29", Name, "a(b)"},
+		{"/a#20b", LiteralName, "a b"},
+		{"/a#00b", LiteralName, string([]byte{'a', 0, 'b'})},
+		{"//a#2Fb", ImmediatelyEvaluatedName, "a/b"},
 	}
-	if len(tokens) != 3 {
-		t.Fatalf("tokens = %#v, want name, literal name, EOF", tokens)
+	for _, tt := range tests {
+		t.Run(tt.source, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil { t.Fatalf("Lex(%q): %v", tt.source, err) }
+			if len(tokens) != 2 || tokens[0].Kind != tt.kind || tokens[0].Value != tt.want { t.Fatalf("Lex(%q) = %#v, want kind %s and value % x", tt.source, tokens, tt.kind, []byte(tt.want)) }
+			if tokens[0].Text != tt.source { t.Errorf("raw text = %q, want %q", tokens[0].Text, tt.source) }
+		})
 	}
-	if tokens[0].Kind != Name || tokens[0].Value != string([]byte{0x80, 'a'}) {
-		t.Errorf("executable name = (%s, %#v), want (%s, % x)", tokens[0].Kind, tokens[0].Value, Name, []byte{0x80, 'a'})
-	}
-	if tokens[1].Kind != LiteralName || tokens[1].Value != string([]byte{0x9f, 'b'}) {
-		t.Errorf("literal name = (%s, %#v), want (%s, % x)", tokens[1].Kind, tokens[1].Value, LiteralName, []byte{0x9f, 'b'})
-	}
-	if tokens[0].Text != string([]byte{0x80, 'a'}) || tokens[1].Text != string([]byte{'/', 0x9f, 'b'}) {
-		t.Errorf("raw token text not preserved: %#v", tokens[:2])
+}
+
+func TestLexNameEscapeErrorsReportTokenStart(t *testing.T) {
+	for _, source := range []string{"bad#", "/bad#0", "//bad#GG"} {
+		t.Run(source, func(t *testing.T) {
+			_, err := New([]byte(source)).All()
+			lexErr, ok := err.(*LexError)
+			if !ok { t.Fatalf("error = %T %v, want *LexError", err, err) }
+			if lexErr.Position.Offset != 0 || lexErr.Position.Line != 1 || lexErr.Position.Column != 1 { t.Errorf("error position = %+v, want start of name", lexErr.Position) }
+		})
 	}
 }
