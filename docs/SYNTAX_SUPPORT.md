@@ -274,3 +274,12 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - PLRM 第三版 §3.14.2 明确规定 Type 3/6 名称对象的 length 按 16 位有符号整数解释：正值表示名称文本长度，`-1` 表示系统名称索引，`0` 是保留的 Display PostScript 扩展编码。第二版曾将零长度定义为 Display PostScript 用户名称索引；该行为不属于本项目以第三版为基准的标准解析范围。
 - 标准 PostScript BOS 不将 length=0 解释为用户名称表索引；Lexer 对 Type 3 和 Type 6 的该编码统一报错。系统名称索引仍由 `SystemNameResolver` 支持。
 - 回归测试集中在 `lexer/lexer_test.go`，同时覆盖两种名称对象类型。
+
+
+## Encoded system names — Appendix F
+
+- Added `PLRMSystemNameTable`, an opt-in resolver for the standard system-name indices listed in Adobe *PostScript Language Reference*, Third Edition, Appendix F.
+- The table covers assigned indices 0–225 and 256–480. Indices 226–255 are intentionally unassigned in the published table; all other unknown indices return `ok=false`.
+- The resolver can be passed to `NewWithSystemNameResolver`. The default `New` behavior continues to preserve unresolved `EncodedSystemName` references, allowing callers to defer name resolution or provide an interpreter-specific table.
+- Binary token literal/executable attributes remain controlled by token types 145/146, independently of the canonical table entry.
+- Appendix F mapping tests cover the beginning/end of both assigned ranges, the intentional gap, duplicate `cvs` entries, and binary-token resolution. These tests have been added but not yet executed in a Go runtime.
