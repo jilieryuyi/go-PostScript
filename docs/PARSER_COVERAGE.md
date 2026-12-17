@@ -272,3 +272,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Added `TestCloneTokenValuePreservesByteAndBinaryObjectCapacity` to the existing parser test file. It checks byte reslicing, object-record reslicing, and nil-slice preservation.
 - Commits: `b4abfef` (implementation), `aab1c39` (regression test).
 - Tests have not yet been executed in a Go runtime; statement coverage remains unmeasured.
+
+## 2026-12-17 — Binary object payload and reference rejection matrix
+
+- Audited `binaryObjectNode` validation against all supported binary object kinds. Added a table-driven regression test for malformed null, integer, real, name, immediately-evaluated-name, boolean, string, array-reference, mark, and unsupported object payloads.
+- Added a separate reference-range matrix for negative offsets, negative lengths, offsets beyond the object list, and ranges extending beyond the object list.
+- Both tests are in `parser/parser_test.go`; no new test file was introduced.
+- Commit: `4bc89b5`.
+- The test suite has not been executed in a Go runtime; coverage remains unmeasured.
