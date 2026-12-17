@@ -2602,6 +2602,40 @@ func TestLexerGrammarHelperBoundaries(t *testing.T) {
 // TestLexerByteGrammarExhaustive checks the complete byte domain rather than
 // relying on representative ASCII samples. PostScript names are byte-oriented,
 // and the binary-token introducer range is part of the lexical boundary.
+
+// TestLexerEveryBinaryIntroducerTerminatesWordAndName exhaustively checks
+// that each binary token introducer ends both executable and prefixed names.
+func TestLexerEveryBinaryIntroducerTerminatesWordAndName(t *testing.T) {
+	for value := 128; value <= 159; value++ {
+		introducer := byte(value)
+		t.Run(fmt.Sprintf("byte-%d", value), func(t *testing.T) {
+			for _, tc := range []struct {
+				name   string
+				source []byte
+				kind   Kind
+			}{
+				{name: "word", source: []byte{'x', introducer}, kind: Name},
+				{name: "literal-name", source: []byte{'/', 'x', introducer}, kind: LiteralName},
+				{name: "immediately-evaluated-name", source: []byte{'/', '/', 'x', introducer}, kind: ImmediatelyEvaluatedName},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					l := New(tc.source)
+					tok, err := l.Next()
+					if err != nil {
+						t.Fatalf("Next() error = %v", err)
+					}
+					if tok.Kind != tc.kind || tok.Value != "x" {
+						t.Fatalf("token = (%s, %#v), want (%s, %q)", tok.Kind, tok.Value, tc.kind, "x")
+					}
+					if l.off != len(tc.source)-1 {
+						t.Fatalf("lexer offset = %d, want introducer offset %d", l.off, len(tc.source)-1)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestLexerByteGrammarExhaustive(t *testing.T) {
 	isDelimiter := func(b byte) bool {
 		switch b {
