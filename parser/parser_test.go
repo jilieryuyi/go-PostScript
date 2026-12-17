@@ -1517,6 +1517,31 @@ func TestParseBinaryObjectSequenceAcceptsArrayAtExactDepthLimit(t *testing.T) {
 
 // TestParseEmptyHomogeneousArrayAtDepthLimit covers the empty representation
 // and confirms a top-level homogeneous array is accepted at depth one.
+func TestParseEmptyBinaryObjectSequenceAtDepthLimit(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 0,
+		Objects:       []lexer.BinaryObject{},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}
+	program, err := NewWithMaxDepth(tokens, 1).Parse()
+	if err != nil {
+		t.Fatalf("parse empty binary object sequence at depth limit: %v", err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+	}
+	node := program.Nodes[0]
+	if node.Kind != ArrayNode || node.Token.Kind != lexer.BinaryObjectSequence {
+		t.Fatalf("node = %#v, want empty BOS array node", node)
+	}
+	if len(node.Children) != 0 {
+		t.Fatalf("empty BOS children = %#v, want none", node.Children)
+	}
+}
+
 func TestParseEmptyHomogeneousArrayAtDepthLimit(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.HomogeneousNumberArray, Value: []any{}},
