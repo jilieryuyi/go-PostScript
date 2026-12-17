@@ -314,3 +314,11 @@
 - No checkout, Go setup, test, or coverage step is evidenced. This is an execution-environment/runner-start failure, not evidence that Go tests themselves failed.
 - Lexer and Parser coverage remain unmeasured; 100% is not yet verified. No coverage-driven tests or parser/lexer production changes are made without an actual profile.
 - Tests remain consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`; all work remains on `main`.
+
+
+## 2026-12-17 — Check-run metadata narrows the Actions failure window
+
+- 最新 main HEAD 9dd1b63fa03a3beaad47276da53ccb15ba0e5c7c 的 Go CI Run 50075471988 与 Runner Diagnostic Run 50075471987 均已结束失败。Run 元数据显示 Go CI 从 14:26:08Z 启动并于 14:26:11Z 结束；四平台诊断 jobs 约在 2–7 秒内结束。
+- 通过 commit check-runs API 交叉确认：Go CI job 154381867151 与四个诊断 jobs 均为 completed/failure；每个 check run 有 1–2 条 annotation，但 Jobs API 的 steps 为空、runner_id 为 0 或缺失、日志下载返回 BlobNotFound。故失败发生在 runner 启动/分配或执行步骤前的可能性很高；annotation 正文当前连接无法读取，不能进一步定性。
+- 仓库 API 确认仓库为 private、default branch 为 main，相关 Go CI workflow 状态为 active。Actions permissions endpoint 不在当前连接允许范围内，因此无法验证账户额度、仓库策略或组织策略；不把其中任何一项写成已确认根因。
+- 本轮未改解析器和测试代码，未执行 Go 测试，也没有覆盖率 profile。Lexer/Parser 语句覆盖率仍未测量，100% 目标未验收；测试继续集中在各模块既有测试文件。
