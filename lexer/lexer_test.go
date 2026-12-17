@@ -1011,6 +1011,36 @@ func TestLexBinaryObjectSequenceStringAndNameOffsets(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceOverlappingStringAndNameStorageAcrossEncodings(t *testing.T) {
+	for _, encoding := range []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := bosObject(5, 4, 16, encoding.little)
+			payload = append(payload, bosObject(3, 2, 18, encoding.little)...)
+			payload = append(payload, 'a', 'b', 'c', 'd')
+			tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("decode overlapping string/name storage: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if len(seq.Objects) != 2 || seq.Objects[0].Value != "abcd" || seq.Objects[1].Value != "cd" {
+				t.Fatalf("overlapping data values = %#v, want string abcd and name cd", seq.Objects)
+			}
+			if seq.TokenType != encoding.tokenType || seq.TotalSize != 24 {
+				t.Fatalf("sequence metadata = type %d size %d", seq.TokenType, seq.TotalSize)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 	tests := []struct { name string; source []byte }{
 		{"truncated-normal-header", []byte{128, 1, 0}},
