@@ -1,3 +1,12 @@
+## 2026-12-17 — main HEAD 1dcb8db：Parser 覆盖目标与执行阻塞复核
+
+- 当前审计基线：`main` HEAD `1dcb8db1e27fafac3bc117ed78a2ea40926cc585`。本轮重新读取 Parser/Lexer 源码、集中测试文件与 CI 工作流；未发现足以支持修改解析语义的确定性缺陷，因此不提交猜测性生产代码或重复测试。
+- 当前测试组织符合模块集中要求：Parser 的 `Test*` / `Fuzz*` 顶层声明共 130 个，全部位于 `parser/parser_test.go`；Lexer 共 172 个，全部位于 `lexer/lexer_test.go`。本轮未新增测试文件。声明数只反映静态测试入口数量，不代表执行成功或覆盖率。
+- Parser 静态审计覆盖范围包括输入 token 快照与循环/共享 payload 图克隆、EOF 与尾随 token 约束、原子 payload 校验、数组/过程/字典闭合与深度限制、BOS 对象类型/负值与越界引用/循环及共享数组展开/递归深度，以及错误位置保留。以上是源码与现有用例的静态对应检查，不替代 `go tool cover` 的逐语句数据。
+- 最新 Go CI Run `50065724557`（#1114）Job `154347808699` failure，Jobs API 返回 `steps=null`、`logs_url=null`；同提交 Runner Diagnostic Run `50065724628` 的 Windows、macOS、Ubuntu 24.04、Ubuntu 22.04 四个 Job（`154347808704`、`154347809340`、`154347809358`、`154347809364`）同样 failure 且没有 steps/logs。没有证据表明 checkout、Go 编译、测试或覆盖率命令实际启动。
+- 因此本轮没有执行 `go test ./...`、Race、Fuzz、Vet，也没有生成 Lexer/Parser coverprofile；两个包的语句覆盖率继续标记为**未测量**，100% 目标尚未验收。CI 已配置 100.0% 强制门禁，但门禁本身尚未被真实 Runner 执行。
+- 后续顺序保持不变：先恢复可执行 Runner 或本地源码执行环境；取得 `go test ./...` 与两个包独立 coverprofile；按 `go tool cover -func` 的实际未覆盖语句在现有模块测试文件中集中补测；只有实际报告达到 100.0% 才能关闭目标。
+
 ## 2026-12-17 — CI 覆盖率门禁
 
 - `main` 提交 `85bb221946c9555cb6c0be2c44aeb91cac2c856b` 在两个独立 coverprofile 报告之后加入覆盖率验收：Lexer 与 Parser 的 `go tool cover -func` 总覆盖率必须分别达到 `100.0%`。
