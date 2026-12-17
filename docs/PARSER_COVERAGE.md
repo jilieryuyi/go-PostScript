@@ -237,3 +237,10 @@
 ## 2026-12-17 — Actions Job 元数据复核
 
 Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 秒，`runner_id=0`、Runner 名称为空、`steps=[]`、`logs_url=null`。日志下载接口返回 `404 BlobNotFound`，Run 无 artifacts。Go CI workflow 本身状态为 `active`。这些证据说明本次尝试没有可审计的测试/覆盖率步骤输出，但不足以确定基础设施失败的具体责任方。Lexer/Parser 的测试执行与语句覆盖率仍未测量；不得把静态测试声明计数当作覆盖率或测试通过率。
+
+
+## 2026-12-17 — CI #1072 / Runner Diagnostic #360
+
+- Go CI Run `50054258362`（#1072）的 Job `154308276579` failure，无步骤与日志 URL。Runner Diagnostic Run `50054258384`（#360）中四个平台 smoke-test jobs 全部 failure，也无步骤与日志 URL。
+- 当前集中测试文件静态声明计数为 Lexer 171、Parser 130，均无重复名称；早期记录的 Parser 115 属于较早快照，不作为当前计数。
+- 测试声明数不代表分支/语句覆盖率。当前无 Lexer/Parser coverprofile，无实际 `go test` 执行证据，覆盖率继续为未测量。
