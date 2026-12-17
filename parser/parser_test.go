@@ -2547,7 +2547,7 @@ func TestBinaryObjectNodeRecordValidation(t *testing.T) {
 		want string
 	}{
 		{"nil sequence", nil, 0, nil, 0, 8, "invalid binary object sequence payload"},
-		{"negative index", &[]lexer.BinaryObject{{}}[0:0], -1, nil, 0, 8, "outside sequence"},
+		{"negative index", []lexer.BinaryObject{{Type: 1, Value: int64(1)}}, -1, nil, 0, 8, "outside sequence"},
 		{"index past end", []lexer.BinaryObject{{}}, 1, nil, 0, 8, "outside sequence"},
 		{"null payload", []lexer.BinaryObject{{Type: 0, Value: "unexpected"}}, 0, nil, 0, 8, "type 0 has invalid payload"},
 		{"integer payload", []lexer.BinaryObject{{Type: 1, Value: "9"}}, 0, nil, 0, 8, "integer object has invalid payload"},
