@@ -42,7 +42,7 @@
 
 ## 2026-12-17 — main 源码快照 `0864901095c99997a273108128857fa4313bc197` 审计结果
 
-- 当前分支：`main`；HEAD：`0864901095c99997a273108128857fa4313bc197`。
+- 审计时的源码基线位于 `main`：`0864901095c99997a273108128857fa4313bc197`；随后仅追加了本次状态/覆盖率审计文档提交，未改动 Lexer/Parser 源码。
 - 测试文件布局：`lexer/lexer_test.go` 与 `parser/parser_test.go` 继续按模块集中。重新扫描顶层 `Test*` / `Fuzz*` 声明：Lexer 171 个、Parser 130 个，均无重复名称。此统计是静态声明审计，不代表测试执行次数、编译成功或覆盖率。
 - 最新 Go CI Run #1064（`50053639808`）于 2026-12-17T12:32:36Z 启动，约 3 秒后 failure；Job `154306169068` 返回 `steps: null`、`logs_url: null`。
 - 同提交 Runner Diagnostic Run #352（`50053639747`）约 4 秒后 failure；Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个 Job 均返回 `steps: null`、`logs_url: null`。该诊断工作流只执行最小 runner smoke-test，不依赖 Go、checkout 或仓库代码；四平台同时无步骤失败，说明当前阻塞位于 Actions job/runner 启动阶段，但 API 证据不足以进一步确定账户额度、服务故障或其他根因。
