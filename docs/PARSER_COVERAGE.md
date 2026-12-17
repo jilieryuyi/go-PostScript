@@ -159,3 +159,13 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Latest Go CI push run: `50027894353`, attempt 2, job `154218818870`, commit `71817a018da531fd978918308834bf81d18d5d29`. The job completed as failure with `runner_id=0` and an empty `steps` array. The Actions API exposes no executed step or Go command output.
 - The `Go CI` workflow is enabled. This retry still provides no source-level pass/fail evidence and no coverage artifact. Lexer/Parser statement coverage remains unmeasured; do not infer a percentage from test count.
 - No new test files were created. The next code change should be driven by a real `go test -coverprofile` report, not speculative branch tests.
+
+
+## 2026-12-17 — Cross-platform Runner provisioning recheck
+
+- Verified current `main` HEAD remains `7c04dc890c88b8a2bc21f73e9836af26512d0a19`. The only package test files remain `lexer/lexer_test.go` (149 Test/Fuzz functions) and `parser/parser_test.go` (100 Test/Fuzz functions).
+- Latest Go CI Run `50028899394` / Job `154221207439` failed with `runner_id=0` and `steps=[]`. The separate Runner Diagnostic Run `50028899401` also failed before steps on both `ubuntu-24.04` (Job `154221208022`) and `windows-latest` (Job `154221207443`); both report `runner_id=0` and empty steps.
+- Retried the previous Go CI failed jobs (Run `50028889274`, attempt 2). The retry again ended before runner allocation (Job `154221765295`, `runner_id=0`, `steps=[]`). This confirms the blocker is not specific to the Go test job's Ubuntu image; the independent Windows smoke test is affected too.
+- Attempted a local shallow clone of `main` to run Go tests, but the execution environment could not resolve `github.com`; the clone failed before any Go command ran.
+- Rechecked Parser's direct composite error cases and BOS materialization tests. Existing grouped tests already exercise invalid node kinds/closers/openers, invalid payload shapes, all unsupported BOS type codes, recursion and range checks. No source behavior change is justified without executable tests or a measured coverage profile.
+- No production source or test file was changed. Coverage remains **unmeasured**; no claim is made that tests pass or that 100% has been reached. Next action remains restoring an executable runner or network-accessible Go workspace, then collecting independent package profiles before adding targeted tests.
