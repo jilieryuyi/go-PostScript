@@ -158,3 +158,10 @@
 - 两个子测试均验证克隆后循环闭合到克隆图自身，而不是原始输入图；随后修改原始图，克隆图仍保持独立。
 - 该测试针对快照预扫描的 visited 集合、延迟填充标记和 Sequence 身份缓存之间的协作，避免递归图在克隆时无限递归或错误回指原对象。
 - 对应代码提交：`3f0278f21edf91b002275b6fa925d59ea5c2c1bb`。截至记录时该提交尚未出现 push workflow run；最近可见的前序 Go CI 和 Runner Diagnostic 仍报告 jobs 的 steps / logs 为空，因此新增测试尚无实际执行结果。
+
+## 2026-12-17 — 互相递归切片与共享 Sequence 快照回归
+
+- 在 `parser/parser_test.go` 增加 `TestCloneTokenValuePreservesMutuallyRecursiveInterfaceSlices`：构造两个 `[]any` 节点互相引用，验证克隆图的回边指向克隆节点，并验证原图变更不会污染克隆图。
+- 增加 `TestNewPreservesSharedBinarySequenceIdentityAcrossTokens`：两个 Token 引用同一个 `*BinaryObjectSequence`，验证 Parser 快照仍共享同一个克隆指针，同时与调用方对象隔离。
+- 新增用例集中在现有 Parser 测试文件，没有拆分测试文件。代码提交：`c3d31931c77de95f36ec769469037e27f112a8e8`。
+- 查询时该提交尚未返回 push workflow run；当前不能声称用例已通过。后续必须取得真实 Go CI 结果及 `go tool cover -func` 报告，才能量化解析器覆盖率。
