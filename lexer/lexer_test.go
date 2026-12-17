@@ -360,6 +360,12 @@ func FuzzLexerNeverPanics(f *testing.F) {
 	} {
 		f.Add(bosNormal(128, 1, payload, false))
 	}
+	// Two top-level arrays share one target record; a separate pair forms a mutual cycle.
+	sharedArrayTarget := append(bosObject(9, 1, 16, false), bosObject(9, 1, 16, false)...)
+	sharedArrayTarget = append(sharedArrayTarget, bosObject(1, 0, 42, false)...)
+	f.Add(bosNormal(128, 2, sharedArrayTarget, false))
+	mutualArrayCycle := append(bosObject(9, 1, 8, false), bosObject(9, 1, 0, false)...)
+	f.Add(bosNormal(128, 1, mutualArrayCycle, false))
 	// Seed every binary primitive family and representative byte-order/length variants.
 	for _, seed := range [][]byte{
 		{132, 0, 0, 0, 1}, {133, 1, 0, 0, 0},
