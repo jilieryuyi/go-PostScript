@@ -306,3 +306,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Commits: `c673dc9` (validation), `b7dc2a8` (tests).
 - Runtime tests and coverage have not yet been executed; coverage remains unmeasured.
 - CI follow-up for `b7dc2a8`: Go CI Run `50038072584` and Runner Diagnostic Run `50038072559` failed before step initialization. The Go test job and both Ubuntu/Windows smoke-test jobs expose `steps=null` and `logs_url=null`; no Go test or coverage command is evidenced.
+
+## 2026-12-17 — Main-branch continuation audit (HEAD d735f39)
+
+- Re-read the live `main` tree and verified the test layout remains consolidated: `lexer/lexer_test.go` and `parser/parser_test.go` are the only package test files. Current inventory: Lexer 171 Test/Fuzz functions; Parser 115 Test/Fuzz functions. These counts are not coverage measurements.
+- The latest commit is `d735f39a9cbba0bfdaf0d79f801a7975f0ea6f03` (`test(lexer): correct ASCII85 boundary offsets`). Recent changes continue to concentrate lexical grammar/binary boundary tests in the existing lexer test file.
+- Latest push Go CI Run `50040272493` (Job `154260337957`) and Runner Diagnostic Run `50040272695` (Jobs `154260338810`, `154260339329`) all failed before any runner was assigned: `runner_id=0`, empty `steps`, and no Go command execution. This is not evidence of a source or test failure, and it does not validate the recent tests.
+- The parser implementation and parser regression matrix were statically re-audited. The current CI configuration already contains `go test ./...`, separate Lexer/Parser coverage profiles, race detection, fuzzing, and `go vet`; changing test code or workflow commands cannot yield trustworthy coverage while hosted runners never start.
+- No statement-coverage percentage is reported. The 100% target remains open. Next required step is a real Go execution: run the complete suite, generate `lexer.cover` and `parser.cover`, inspect `go tool cover -func`, then add behavior-focused cases only for measured uncovered paths. Keep tests grouped in the two existing package files.
