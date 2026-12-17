@@ -1622,3 +1622,42 @@ func TestParseEmptyHomogeneousArrayAtDepthLimit(t *testing.T) {
 		t.Fatalf("empty homogeneous array AST = %#v", program.Nodes)
 	}
 }
+
+
+func TestParseConcurrentCallsShareCachedFailure(t *testing.T) {
+	tokens, err := lexer.New([]byte("{1")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := New(tokens)
+	const callers = 16
+	results := make(chan error, callers)
+	var wg sync.WaitGroup
+	for i := 0; i < callers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, parseErr := p.Parse()
+			results <- parseErr
+		}()
+	}
+	wg.Wait()
+	close(results)
+
+	var first error
+	for parseErr := range results {
+		if parseErr == nil {
+			t.Fatal("concurrent Parse unexpectedly succeeded")
+		}
+		if first == nil {
+			first = parseErr
+			continue
+		}
+		if parseErr != first {
+			t.Fatalf("concurrent Parse returned distinct cached errors: %p and %p", first, parseErr)
+		}
+	}
+	if syntaxErr, ok := first.(*SyntaxError); !ok || syntaxErr.Message != "unterminated composite; expected }" {
+		t.Fatalf("cached error = %#v, want unterminated procedure SyntaxError", first)
+	}
+}
