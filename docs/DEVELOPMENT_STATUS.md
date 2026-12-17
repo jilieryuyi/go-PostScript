@@ -1204,3 +1204,12 @@ go vet ./...
 - 重试 Job 曾进入 `queued`，随后以 `failure` 结束；Jobs API 仍返回 `steps=null`，没有 checkout、setup-go 或测试命令的执行记录。
 - 本次重试没有生成测试日志或 coverage artifact；Lexer / Parser 覆盖率仍无有效数据，100% 语句覆盖率未验收。该结果不能归因于 Go 测试失败。
 - 本轮只复核并记录 CI 执行状态，没有改动解析器生产代码或测试代码；继续保持 Parser 与 Lexer 测试分别集中在各自模块测试文件。
+
+
+## 2026-12-17 — Lexer / Parser 测试清单复核
+
+- 直接读取 `main` 当前测试文件并重新统计：`lexer/lexer_test.go` 为 144 个 `Test` / `Fuzz` 函数，`parser/parser_test.go` 为 98 个。测试继续按模块集中维护，没有拆分出零散测试文件。
+- 本轮仅修正 `docs/PARSER_COVERAGE.md` 中过时的测试函数数量与 CI 状态记录，文档提交为 `8970d2cbae17d65345a0e93c32a635205097c265`。
+- 该提交触发的 Go CI Run `50019995382`（Job `154190723882`）和 Runner Diagnostic Run `50019995428`（Jobs `154190722988`、`154190723809`）均失败；Jobs API 均返回 `steps=null`，未确认任何 Go 命令执行。
+- 本轮没有可用的 `lexer.cover` / `parser.cover`，没有执行成功的 `go test`、race、fuzz 或 vet 结果。100% 语句覆盖目标仍未验收；不得用测试函数数量替代覆盖率数据。
+- 下一步仍以恢复可执行 Runner 为前置条件；取得真实 coverprofile 后按未覆盖语句定点补测，继续把同模块测试放在原有测试文件中。
