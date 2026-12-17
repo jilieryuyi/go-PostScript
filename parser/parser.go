@@ -118,6 +118,9 @@ func (p *Parser) parseObject() (Node, error) {
 		}
 		return node, nil
 	case lexer.HomogeneousNumberArray:
+		if p.depth >= p.maxDepth {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: "maximum composite nesting depth exceeded"}
+		}
 		p.pos++
 		values, ok := tok.Value.([]any)
 		if !ok { return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array payload"} }
