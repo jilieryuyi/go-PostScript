@@ -1774,6 +1774,63 @@ func TestLexBinaryTokenTerminatesPrefixedNames(t *testing.T) {
 	}
 }
 
+func TestLexEscapedNamesTerminateAtBinaryToken(t *testing.T) {
+	binarySeven := []byte{132, 0, 0, 0, 7}
+	tests := []struct {
+		name string
+		prefix []byte
+		kind Kind
+		value string
+	}{
+		{name: "executable-name", prefix: []byte("a#2Fb"), kind: Name, value: "a/b"},
+		{name: "literal-name", prefix: []byte("/a#2Fb"), kind: LiteralName, value: "a/b"},
+		{name: "immediately-evaluated-name", prefix: []byte("//a#2Fb"), kind: ImmediatelyEvaluatedName, value: "a/b"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := append(append([]byte(nil), tt.prefix...), binarySeven...)
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("scan escaped name followed by binary token: %v", err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != tt.kind || tokens[0].Value != tt.value {
+				t.Fatalf("name token = %#v, want %s %q", tokens, tt.kind, tt.value)
+			}
+			if tokens[1].Kind != Integer || tokens[1].Value != int64(7) {
+				t.Fatalf("binary token = %#v, want integer 7", tokens[1])
+			}
+			if tokens[1].Start.Offset != len(tt.prefix) {
+				t.Fatalf("binary token offset = %d, want %d", tokens[1].Start.Offset, len(tt.prefix))
+			}
+			if tokens[2].Kind != EOF {
+				t.Fatalf("last token = %s, want EOF", tokens[2].Kind)
+			}
+		})
+	}
+}
+
+func TestLexMalformedNameEscapeBeforeBinaryToken(t *testing.T) {
+	for _, prefix := range [][]byte{
+		[]byte("name#"),
+		[]byte("name#0"),
+		[]byte("/name#"),
+		[]byte("//name#0"),
+	} {
+		source := append(append([]byte(nil), prefix...), 132, 0, 0, 0, 7)
+		_, err := New(source).All()
+		if err == nil {
+			t.Fatalf("expected malformed name escape error for %q followed by binary token", prefix)
+		}
+		lexErr, ok := err.(*LexError)
+		if !ok {
+			t.Fatalf("error type = %T, want *LexError", err)
+		}
+		if lexErr.Position.Offset != 0 || lexErr.Position.Line != 1 || lexErr.Position.Column != 1 {
+			t.Fatalf("error position = %+v, want source start 0 at 1:1", lexErr.Position)
+		}
+	}
+}
+
 func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 	// Every byte outside the binary-token introducer range remains valid
 	// name data. Exercise the complete 0xa0..0xff range, not just samples.
