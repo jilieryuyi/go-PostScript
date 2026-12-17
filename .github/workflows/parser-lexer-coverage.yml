@@ -1,14 +1,8 @@
 name: Parser and Lexer Coverage
 
+# The canonical Go CI already runs the full suite and enforces both 100% gates.
+# Keep this focused workflow available for explicit coverage-only diagnostics.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'lexer/**'
-      - 'parser/**'
-      - 'go.mod'
-      - 'go.sum'
-      - '.github/workflows/parser-lexer-coverage.yml'
   workflow_dispatch:
 
 permissions:
