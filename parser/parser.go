@@ -117,7 +117,7 @@ func (p *Parser) parseObject() (Node, error) {
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "unexpected EOF"}
 	case lexer.Illegal:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "illegal token"}
-	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean:
+	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean, lexer.EncodedName:
 		p.pos++
 		return Node{Kind: AtomNode, Token: tok}, nil
 	default:
