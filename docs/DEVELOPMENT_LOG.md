@@ -653,3 +653,10 @@
 - 增加 `parseObject` 直接接收 EOF token 的边界测试，确保内部对象解析入口不会将 EOF 误识别为普通原子。
 - 测试仍集中在 `parser/parser_test.go`，不新增文件。
 - CI 最近失败的 Job 均显示 `runner_id=0`、`runner_name` 为空、`steps=[]`，属于 Runner 分配前失败；GitHub job 日志下载接口也未提供可用日志。本环境无法在仓库远端直接执行 `go test`，因此本轮不宣称测试通过。
+
+
+## 2026-12-17 — ASCII/Binary 混合编码上下文回归
+
+- 在现有 `lexer/lexer_test.go` 增加集中式表驱动测试，覆盖 Binary Token 紧邻 ASCII 数字和名称、注释内部包含二进制 token 起始字节、括号字符串内部包含高位字节等上下文。
+- 验证扫描器只在合法 token 边界切换编码：注释和字符串中的高位字节保持其上下文含义，ASCII name/number 遇到 128–159 起始字节时正确终止。
+- 不新增测试文件。该测试尚待有效 Runner 实际执行；当前 Actions job 的 runner_id=0、steps=[]，仍无法取得 Go 测试结果。
