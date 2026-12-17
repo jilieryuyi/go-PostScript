@@ -2749,3 +2749,27 @@ func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
 		}
 	}
 }
+
+
+func TestParseBinaryObjectSequenceCycleHonorsMaxDepth(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}
+
+	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err == nil {
+		t.Fatal("cycle-closing array at depth 3 must exceed max depth 2")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+		t.Fatalf("depth error = %#v, want binary object nesting depth exceeded", err)
+	}
+
+	if _, err := NewWithMaxDepth(tokens, 3).Parse(); err != nil {
+		t.Fatalf("cycle-closing array at depth 3 should parse at max depth 3: %v", err)
+	}
+}
