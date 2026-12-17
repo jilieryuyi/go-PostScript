@@ -502,7 +502,7 @@ func (p *Parser) parseDictionary() (Node, error) {
 	p.depth++
 	defer func() { p.depth-- }()
 	p.pos++
-	node := Node{Kind: DictionaryNode, Token: open, Executable: true}
+	node := Node{Kind: DictionaryNode, Token: open}
 	for {
 		tok, ok := p.current()
 		if !ok || tok.Kind == lexer.EOF {
@@ -510,9 +510,8 @@ func (p *Parser) parseDictionary() (Node, error) {
 		}
 		if tok.Kind == lexer.DictionaryEnd {
 			p.pos++
-			// << and >> are executable dictionary-construction operators.
-			// Pair-count and key-type checks depend on execution semantics,
-			// so the structural parser preserves the operand sequence.
+			// The delimiters construct a literal dictionary object. Preserve
+			// operands structurally; pair and key validation belongs to execution.
 			return node, nil
 		}
 		if tok.Kind == lexer.ArrayEnd || tok.Kind == lexer.ProcedureEnd {
