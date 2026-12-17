@@ -120,7 +120,7 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 			p := payload[i*size:(i+1)*size]
 			if real {
 				var bits uint32
-				if little { bits = le32(p) } else if r == 49 { bits = binary.NativeEndian.Uint32(p) } else { bits = be32(p) }
+				if r == 49 || r == 177 { bits = binary.NativeEndian.Uint32(p) } else if little { bits = le32(p) } else { bits = be32(p) }
 				values[i] = float64(math.Float32frombits(bits))
 				continue
 			}
