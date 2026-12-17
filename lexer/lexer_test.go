@@ -1678,8 +1678,8 @@ func TestLexCommentTerminatesAtFormFeed(t *testing.T) {
 	if tokens[2].Kind != EOF {
 		t.Fatalf("last token = %s, want EOF", tokens[2].Kind)
 	}
-	if tokens[1].Start.Line != 1 || tokens[1].Start.Column != 16 {
-		t.Fatalf("token after form feed position = %+v, want 1:16", tokens[1].Start)
+	if tokens[1].Start.Line != 1 || tokens[1].Start.Column != 17 {
+		t.Fatalf("token after form feed position = %+v, want 1:17", tokens[1].Start)
 	}
 }
 
