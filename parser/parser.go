@@ -102,7 +102,8 @@ func (p *Parser) parseObject() (Node, error) {
 		return p.parseDictionary()
 	case lexer.HomogeneousNumberArray:
 		p.pos++
-		values, _ := tok.Value.([]any)
+		values, ok := tok.Value.([]any)
+		if !ok { return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array payload"} }
 		node := Node{Kind: ArrayNode, Token: tok, Children: make([]Node, 0, len(values))}
 		for _, value := range values {
 			kind := lexer.Integer
