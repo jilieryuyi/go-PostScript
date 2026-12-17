@@ -1,3 +1,10 @@
+## 2026-12-17 — 同起点、不同长度的共享 backing slice 视图
+
+- 源码提交 `90e3e82f7ff8d07c8f09e38f0d66649a8e4a54ea`：`[]any` 和 `[]byte` 克隆缓存键改为底层起点指针 + 容量；命中缓存时按当前视图长度 reslice 返回。此前缓存键还包含长度，会把同一 backing array 的前缀视图错误地复制成独立数组。
+- 测试提交 `5954bc4c763ed7850a0bdefbcfb1e7ceae2b9247`：在既有 Parser 测试文件增加 `TestCloneTokenValuePreservesPrefixViewsOfSharedBacking`，分别覆盖 `[]any` 和 `[]byte` 的同起点、同容量、不同长度视图，检查长度/容量、共享写入及源数据隔离。
+- 该修复保留了同一 backing array 的前缀视图关系；偏移量不同的任意重叠子切片仍需进一步设计统一的 backing-store 克隆机制，不将本次修复夸大为覆盖所有重叠切片布局。
+- Go CI 仍需实际运行确认；本次用例未获得可核验的执行结果，语句覆盖率仍为**未测量**。
+
 ## 2026-12-17 — Parser 共享字节切片克隆身份补齐
 
 - 源码提交 `98f6c7321a5f96331c046139b2e431c69a26273f`：为 `cloneTokenValueWithSeen` 增加独立的 `[]byte` 克隆缓存。相同指针、长度、容量的重复字节切片引用现在复用同一克隆 backing array，同时完整复制容量范围，继续与调用方原始数据隔离。
