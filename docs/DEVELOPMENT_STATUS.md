@@ -382,3 +382,10 @@ go vet ./...
 - ASCII85 解码后显式检查输入消费长度，拒绝未被解码器消费的尾随编码数据。
 - 新增 `TestLexASCII85PartialTupleBoundaries`，覆盖空输入、2/3/4/5 字符尾组、非法单字符尾组及组内 `z`。
 - 测试继续集中在 `lexer/lexer_test.go`；当前仍需有效 CI Runner 实际执行后才能确认通过。
+
+## 2026-12-17 — 数字范围与基数边界回归
+
+- 新增 `TestLexNumericRangeAndRadixBoundaries`，覆盖 int64 正负边界、十进制整数溢出转 real、64 位基数位模式、二进制 64 位全 1、36 进制上界。
+- 覆盖实数指数溢出和超出 64 位的基数整数，要求词法错误而非静默截断。
+- 对照 Adobe PLRM：基数数字是无符号数值，不接受可选符号；本轮未改变已符合该规则的实现。
+- 测试仍集中于 `lexer/lexer_test.go`，尚待有效 CI Runner 执行验证。
