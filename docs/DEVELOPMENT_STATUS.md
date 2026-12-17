@@ -349,3 +349,10 @@ go vet ./...
 - 在现有 `parser/parser_test.go` 增加 nil receiver 回归测试，不新增测试文件。
 - 该项是 API 防御性行为，不计作 PostScript 语法产生式覆盖。
 - Actions Job 仍未进入执行步骤，尚无实际测试和覆盖率证据。
+
+## 2026-12-17 — Parser 重复调用结果稳定性
+
+- 修复同一 Parser 实例解析失败后再次调用 Parse() 可能从已消费 token 继续、错误地返回成功的问题。
+- Parser 现在缓存首次解析的 Program 或 error；重复调用返回同一结果，避免部分消费状态泄漏。
+- 在现有 parser/parser_test.go 增加成功结果缓存和失败结果缓存测试，不新增测试文件。
+- 该变更尚待 Go 测试执行验证；Actions Runner 近期存在初始化失败，不能预先声称测试通过。
