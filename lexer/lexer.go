@@ -272,10 +272,8 @@ func (l *Lexer) scanString(start Position) (Token, error) {
 		case '\n':
 			out = append(out, '\n')
 		case '\r':
-			// Normalize CR and CRLF to one PostScript string newline.
-			if !l.eof() && l.peek() == '\n' {
-				l.advance()
-			}
+			// advance already consumes a following LF as part of CRLF.
+			// A subsequent LF is a distinct newline and is handled next.
 			out = append(out, '\n')
 		default:
 			out = append(out, b)
