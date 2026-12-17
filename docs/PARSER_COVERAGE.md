@@ -1,3 +1,10 @@
+## 2026-12-17 — Binary Object Sequence 规范边界复核
+
+- 对照 Adobe PLRM 第三版 §3.14.2（对象记录与 tag）及 §3.14.6（`printobject` / `writeobject`）复核 `lexer/binary.go`：首个顶层对象记录的第二字节承载 sequence tag；后续 subsidiary object 记录的第二字节必须为 0。当前解码器已按该规则实现，且已有 `TestLexBinaryObjectSequencePreservesTopLevelTag` 与 `TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte` 覆盖，不重复堆叠测试。
+- 同步核对 BOS 对象记录：类型 0/1/4/10 未使用字段、类型 2 fixed-point scale、类型 3/6 name 编码、类型 5 string 偏移、类型 9 array 对齐/范围等关键校验均有对应实现。此轮未发现足够证据支持修改生产逻辑，故不作猜测性改动。
+- 当前 main 最新 CI：Go CI Run `50062936972`（#1105）Job `154338176458` failure、`steps=null`；Runner Diagnostic Run `50062936658` 的四个平台 jobs `154338175363`、`154338175463`、`154338175507`、`154338194210` 同样 failure 且 `steps=null`。没有测试或覆盖率执行证据。
+- 覆盖率继续标记为**未测量**。下一步需要恢复可执行 Go Runner 或提供本地源码执行环境，先运行 `go test ./...`，再生成 Lexer / Parser 独立 coverprofile；只按实际未覆盖行补测。
+
 ## 2026-12-17 — 依据 PLRM 修正 DictionaryNode 的 literal 属性
 
 - 复核 PostScript Language Reference Manual 第三版 §3.3 与 §3.14.1 后，确认 `<< ... >>` 扫描产生的是**literal dictionary object**，而不是 executable dictionary object。此前把“字典构造语法”误读为“构造结果可执行”，将 `DictionaryNode.Executable` 设为 true 的提交属于语义错误。
