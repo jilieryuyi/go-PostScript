@@ -752,3 +752,10 @@ go vet ./...
 - 在既有 `parser/parser_test.go` 新增 `TestBinaryObjectNodeCleansReferencePathAfterFailure`：根数组引用递归展开到不支持的子对象时，验证错误返回后当前递归路径 map 已撤销本层标记，同时保留调用方预置的路径项。
 - 覆盖 `binaryObjectNode` 中递归引用路径的 defer 清理分支；未修改生产代码、未新增测试文件。
 - 提交：`e0ac0fb57848a4235086a31d010c842f89ca706b`。未执行 Go 测试。
+
+## 2026-12-17 — Parser CRLF 源位置回归
+
+- `parser/parser_test.go` 已增加 CRLF 多行复合结构位置测试，覆盖数组、名称、字符串 Token 的原文、offset、line、column。
+- 测试集中规则保持不变：不拆分新测试文件。
+- 相关提交：`4c15e6a7be78fc9107b6107048ece615ae00e068`、`cd7dc020f08454ad73934940a5651d5a95a25f56`；开发日志提交：`6a2769d9d5c41646cdf09a1fd1b4f5d66a67d046`。
+- CI 最新 Job 在 Runner 启动前失败，`runner_id=0` 且无 steps；尚无 Go 测试与覆盖率实测结果。
