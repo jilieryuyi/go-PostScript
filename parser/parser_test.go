@@ -2007,6 +2007,50 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 // the complete token stream produced by representative PLRM lexical forms.
 // Lexical decoding is tested in lexer; this test protects the lexer/parser
 // boundary and AST atom/composite classification.
+func TestParseDeepMixedCompositeTreePreservesOrder(t *testing.T) {
+	program := parseSource(t, "[1 {2 << /inner [3] >>} << /key {4} >>]")
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+		t.Fatalf("top-level program = %#v, want one array", program.Nodes)
+	}
+
+	root := program.Nodes[0]
+	if len(root.Children) != 3 {
+		t.Fatalf("root children = %d, want 3", len(root.Children))
+	}
+	if root.Children[0].Token.Kind != lexer.Integer || root.Children[0].Token.Value != int64(1) {
+		t.Fatalf("first array child = %#v, want integer 1", root.Children[0])
+	}
+
+	procedure := root.Children[1]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 2 {
+		t.Fatalf("second array child = %#v, want procedure with two operands", procedure)
+	}
+	if procedure.Children[0].Token.Value != int64(2) {
+		t.Fatalf("first procedure operand = %#v, want integer 2", procedure.Children[0].Token)
+	}
+	innerDictionary := procedure.Children[1]
+	if innerDictionary.Kind != DictionaryNode || len(innerDictionary.Children) != 2 {
+		t.Fatalf("nested procedure dictionary = %#v", innerDictionary)
+	}
+	if innerDictionary.Children[0].Token.Value != "inner" ||
+		innerDictionary.Children[1].Kind != ArrayNode ||
+		len(innerDictionary.Children[1].Children) != 1 ||
+		innerDictionary.Children[1].Children[0].Token.Value != int64(3) {
+		t.Fatalf("nested dictionary operands = %#v", innerDictionary.Children)
+	}
+
+	dictionary := root.Children[2]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("third array child = %#v, want dictionary with two operands", dictionary)
+	}
+	if dictionary.Children[0].Token.Value != "key" ||
+		dictionary.Children[1].Kind != ProcedureNode ||
+		len(dictionary.Children[1].Children) != 1 ||
+		dictionary.Children[1].Children[0].Token.Value != int64(4) {
+		t.Fatalf("outer dictionary operands = %#v", dictionary.Children)
+	}
+}
+
 func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 	source := "% leading comment\n" +
 		"-2147483649 16#ff .5 1. " +
