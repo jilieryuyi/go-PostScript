@@ -148,3 +148,11 @@
 - 对 Go CI Run `50063762557`（#1109）与 Runner Diagnostic Run `50063763221`（#397）执行失败任务重跑（attempt 2）。Go CI job `154342897478` 仍为 failure 且 `steps=null`；四个平台诊断 jobs `154342916255`、`154342916708`、`154342916821`、`154342916830` 同样 failure 且 `steps=null`。
 - 重跑没有提供 checkout、Go 测试、coverprofile、race、fuzz 或 vet 的执行证据；本地环境仍无法通过 DNS 获取 GitHub 源码。因此本轮不修改生产解析逻辑、不虚构测试结果，也不将 CI failure 归因于代码断言。
 - Lexer/Parser 语句覆盖率继续标记为**未测量**，100% 目标未验收。下一步必须先获得真实 Go 执行环境和两个包的独立 coverprofile，再按逐函数缺口补测现有测试文件。
+
+
+## 2026-12-17 — Lexer opaque advance 防御分支补测
+
+- 在现有 lexer/lexer_test.go 中追加 TestAdvanceOpaqueRejectsInvalidAdvanceState，覆盖 advanceOpaque 的 nil receiver、非正推进量、负 offset、offset 位于输入末尾及越过末尾等提前返回路径，并断言 Lexer 位置状态保持不变。
+- 测试仍按模块集中，没有新增测试文件；生产解析逻辑未改动。
+- 测试提交：1164919；覆盖率审计文档提交：59947ae。
+- 当前仍未获得真实 Go 测试执行和 coverprofile。最新 CI 的 job 元数据显示 runner_id=0 且 steps 为空；不能将 workflow failure 解释为测试断言失败，也不能宣称测试通过。Lexer/Parser 语句覆盖率仍未测量，100% 目标未验收。
