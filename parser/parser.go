@@ -92,7 +92,9 @@ type byteSliceCloneRegion struct {
 }
 
 func cloneTokenValue(value any) any {
-	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), nil, nil)
+	var slices []anySliceCloneRegion
+	var byteSlices []byteSliceCloneRegion
+	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), &slices, &byteSlices)
 }
 
 // cloneTokenValueWithSeen preserves graph identity while detaching mutable
