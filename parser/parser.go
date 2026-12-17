@@ -232,6 +232,12 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	syntaxError := func(message string) error {
 		return &SyntaxError{Position: start, Message: message}
 	}
+	if seq == nil {
+		return Node{}, syntaxError("invalid binary object sequence payload")
+	}
+	if path == nil {
+		path = make(map[int]bool)
+	}
 	if index < 0 || index >= len(seq.Objects) {
 		return Node{}, syntaxError("binary object reference is outside sequence")
 	}
