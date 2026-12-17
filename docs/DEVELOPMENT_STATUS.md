@@ -1372,3 +1372,12 @@ go vet ./...
 - 前一提交的 CI 重试同样未产生步骤。当前失败证据仍指向 Actions runner/job 启动或日志基础设施，不能归因于 Go 源码或测试失败。
 - 本轮复核未修改 Lexer/Parser 源码，也未伪造覆盖率数字。继续保持测试文件集中策略：`lexer/lexer_test.go`、`parser/parser_test.go`。
 - 解除阻塞的验收条件：至少一个 Go CI Job 实际生成步骤与日志；随后必须取得 `go test ./...` 结果以及 Lexer/Parser 独立 `go test -coverprofile` 和 `go tool cover -func` 输出，再按未覆盖行定向开发。
+
+
+## 2026-12-17 — BOS 循环引用深度限制修复
+
+- 静态审查发现 `binaryObjectNode` 先检查递归路径中的循环引用，再检查最大嵌套深度；循环闭合节点因此可能提前返回，绕过 `maxDepth`。
+- 已调整检查顺序：对数组引用先执行深度边界检查，再将循环闭合引用物化为有限叶节点。循环检测仍使用当前递归路径，不改变共享数组在不同根节点下独立展开的行为。
+- 在现有 `parser/parser_test.go` 增加 `TestParseBinaryObjectSequenceCycleHonorsMaxDepth`：深度 3 的自循环在 maxDepth=2 时必须报错，在 maxDepth=3 时允许解析。
+- 源码提交：`82192f605c96a65b48560eac68630aae16baabbe`；回归测试提交：`9f8da388734accf5019b266e43643caaed3e79bb`。
+- 对应 Go CI Run `50034905730` 已触发，但 Job `154241875720` 再次在无 steps、无 logs_url 的状态下失败。该修复与测试尚未获得实际 Go 执行结果；不宣称测试通过或覆盖率提升。
