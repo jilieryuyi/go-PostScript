@@ -422,3 +422,11 @@
 - 对 Parser 源码和集中测试文件做了静态入口映射：`parser/parser.go` 当前 708 行，`parser/parser_test.go` 当前 4,676 行；公开/内部解析路径均有大量对应测试入口。该映射只用于审查测试组织和调用关系，不能推导逐语句覆盖率。
 - 测试文件组织未变：Parser 仍集中在 `parser/parser_test.go`，Lexer 仍集中在 `lexer/lexer_test.go`。本轮没有添加零散测试文件，也没有在缺乏可执行反馈时改动生产解析逻辑。
 - Lexer / Parser coverprofile 仍未生成，两个包的语句覆盖率仍为**未测量**；100% 目标尚未验收。下一步必须先恢复 Runner 或本地可访问源码的 Go 执行环境，再以 `go test ./...` 和独立 `go tool cover -func` 报告驱动补测。
+
+## 2026-12-17 — Parser 内部 nil 接收者保护分支补测
+
+- 在现有 parser/parser_test.go 中新增 TestParseInternalNilParserReturnsSyntaxError，直接调用内部 parse() 的 nil 接收者路径，并断言返回值、错误类型、错误消息及零值位置。
+- 未新增测试文件；Parser 测试仍集中在 parser/parser_test.go。当前 Parser 测试入口由 154 个增加为 155 个（Test/Fuzz/Example 入口计数）。
+- 提交：e8b5efaa718897ba41b8f8c9b56c7856f647f2fc。
+- 对应 Go CI Run 50092066445 / Job 154440614661 已失败，但 Jobs API 返回 steps=null；Runner Diagnostic Run 50092066473 的已完成 smoke jobs 同样没有步骤。当前仍无证据表明 Go 测试命令实际执行。
+- 本次补测是基于源码分支审查的针对性用例，不代表已获得覆盖率增量。Parser/Lexer coverprofile 仍未生成，100% 语句覆盖率目标仍未验收。
