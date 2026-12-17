@@ -358,3 +358,37 @@ func TestParseEncodedSystemNameReferences(t *testing.T) {
 		t.Fatalf("encoded system names = %#v, %#v", first, second)
 	}
 }
+
+func TestParseBinaryObjectSequenceAST(t *testing.T) {
+	payload := []byte{
+		1, 0, 0, 0, 0, 0, 0, 42, // integer 42
+		9, 0, 0, 1, 0, 0, 0, 16, // array of one object at record 2
+		0x84, 0, 0, 0, 0, 0, 0, 1, // executable boolean true
+	}
+	source := append([]byte{128, 2, 0, 28}, payload...)
+	tokens, err := lexer.New(source).All()
+	if err != nil { t.Fatal(err) }
+	program, err := New(tokens).Parse()
+	if err != nil { t.Fatal(err) }
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("binary sequence AST = %#v", program.Nodes)
+	}
+	top := program.Nodes[0]
+	if top.Children[0].Token.Kind != lexer.Integer || top.Children[0].Token.Value != int64(42) {
+		t.Fatalf("first object = %#v", top.Children[0])
+	}
+	nested := top.Children[1]
+	if nested.Kind != ArrayNode || len(nested.Children) != 1 ||
+		nested.Children[0].Token.Kind != lexer.Boolean || nested.Children[0].Token.Value != true {
+		t.Fatalf("nested array = %#v", nested)
+	}
+}
+
+func TestParseRejectsMalformedBinaryObjectSequencePayload(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: "not a sequence"},
+		{Kind: lexer.EOF},
+	}
+	_, err := New(tokens).Parse()
+	if err == nil { t.Fatal("expected invalid binary object sequence payload error") }
+}
