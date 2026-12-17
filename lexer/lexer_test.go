@@ -2851,7 +2851,7 @@ func TestScanWordRejectsEmptyInternalInput(t *testing.T) {
 
 	// When the byte limit stops after CR, the following LF must complete the
 	// same physical newline without incrementing the line a second time.
-	l := New([]byte("a\\r\\nb"))
+	l := New([]byte("a\r\nb"))
 	l.advanceN(2)
 	l.advance()
 	if got, want := l.position(), (Position{Offset: 3, Line: 2, Column: 1}); got != want {
