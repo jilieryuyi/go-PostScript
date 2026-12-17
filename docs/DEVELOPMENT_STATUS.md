@@ -542,3 +542,19 @@ go vet ./...
 - 测试与既有成功路径并发缓存用例共同覆盖 `sync.Once` 的成功/失败两种结果路径。
 - 测试文件仍集中在 `parser/parser_test.go`，没有新增测试文件。
 - 当前仍缺少有效 Go Runner 执行日志；未确认编译、测试、race detector 或覆盖率报告结果。不得将语言解析覆盖率标记为 100%。
+
+
+## 2026-12-17 — 当前解析覆盖率验证状态（CI Run 473）
+
+- 当前主线：`main`；最新文档审计提交：`4ffbdced83fe78de39331ade1f696fa061b5ea08`。
+- 测试组织符合约束：Lexer 相关用例集中于 `lexer/lexer_test.go`，Parser 相关用例集中于 `parser/parser_test.go`；未拆分出更多同模块测试文件。
+- CI Run 473（`49986649139`）显示 workflow failure，但 job 的 `steps` 和 `logs_url` 均为空，未分配/未报告可检查的执行步骤。不能据此判定源码测试失败或通过。
+- **覆盖率状态：未测量，不是 100%。** 目前没有可核验的 Go 语句覆盖率、race、vet 结果。
+- 下一步验收命令仍为：
+  - `gofmt -l $(find . -name '*.go' -not -path './vendor/*')`
+  - `go test ./...`
+  - `go test -race ./...`
+  - `go vet ./...`
+  - `go test -coverprofile=lexer.cover ./lexer && go tool cover -func=lexer.cover`
+  - `go test -coverprofile=parser.cover ./parser && go tool cover -func=parser.cover`
+- 获得实际报告后，只针对真实未覆盖分支扩展现有模块测试文件；语言语法清单覆盖与 Go 代码语句覆盖继续分开验收。
