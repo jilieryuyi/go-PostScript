@@ -311,3 +311,23 @@ func TestSyntaxErrorIncludesSourcePosition(t *testing.T) {
 		t.Fatalf("error text = %q", got)
 	}
 }
+
+func TestParseBinaryBooleanAndHomogeneousArray(t *testing.T) {
+	source := []byte{141, 1, 149, 0, 0, 2, 0, 0, 0, 3, 0xff, 0xff, 0xff, 0xfe, 128}
+	tokens, err := lexer.New(source).All()
+	if err != nil { t.Fatal(err) }
+	program, err := New(tokens).Parse()
+	if err != nil { t.Fatal(err) }
+	if len(program.Nodes) != 2 { t.Fatalf("node count = %d, want 2", len(program.Nodes)) }
+	if program.Nodes[0].Token.Kind != lexer.Boolean || program.Nodes[0].Token.Value != true {
+		t.Fatalf("boolean node = %#v", program.Nodes[0])
+	}
+	array := program.Nodes[1]
+	if array.Kind != ArrayNode || array.Token.Kind != lexer.HomogeneousNumberArray || len(array.Children) != 2 {
+		t.Fatalf("homogeneous array = %#v", array)
+	}
+	if array.Children[0].Token.Kind != lexer.Integer || array.Children[0].Token.Value != int64(3) ||
+		array.Children[1].Token.Kind != lexer.Integer || array.Children[1].Token.Value != int64(-2) {
+		t.Fatalf("array elements = %#v", array.Children)
+	}
+}
