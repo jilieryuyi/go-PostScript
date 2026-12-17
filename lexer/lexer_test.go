@@ -303,7 +303,7 @@ func FuzzLexerNeverPanics(f *testing.F) {
 func TestLexRejectsGoOnlyNumericFormsAsNumbers(t *testing.T) {
 	for _, source := range []string{
 		"NaN", "Inf", "-Inf", "Infinity", "0x1p2", "1_000",
-		"1e", "1e+", "1e-", ".e2", "+.e2", "16#",
+		"1e", "1e+", "1e-", ".e2", "+.e2",
 	} {
 		t.Run(source, func(t *testing.T) {
 			tokens, err := New([]byte(source)).All()
@@ -314,6 +314,14 @@ func TestLexRejectsGoOnlyNumericFormsAsNumbers(t *testing.T) {
 				t.Fatalf("%q classified as %s, want Name", source, tokens[0].Kind)
 			}
 		})
+	}
+}
+
+func TestLexRejectsMalformedRadixLikeNameEscapes(t *testing.T) {
+	for _, source := range []string{"16#", "1#0", "37#0", "16#-FF"} {
+		if _, err := New([]byte(source)).All(); err == nil {
+			t.Errorf("expected malformed name escape error for %q", source)
+		}
 	}
 }
 
