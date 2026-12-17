@@ -283,3 +283,11 @@
 - 本地容器确认 Go `1.23.2` 已安装，但访问 GitHub 远程仓库时 DNS 解析失败，无法克隆源码。当前也没有完整本地源码副本，因此不能运行本地测试。
 - 本轮未执行 `go test`、race、fuzz、vet；未生成 `lexer.cover` / `parser.cover`。两个包语句覆盖率仍为**未测量**，100% 目标未验收。测试继续集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
 - 恢复路径：仓库所有者需在 GitHub 仓库 Settings → Actions → General 检查 Actions 是否允许运行，并在账户 Billing / Actions usage 检查额度或限制；同时检查 GitHub Status 的 Actions 服务状态。runner 可分配后再运行完整测试与覆盖率，不再对同一无 runner job 做无效重复重试。
+
+
+## 2026-12-17 — 最新 main 提交后的 Actions 回归检查
+
+- 诊断记录提交 `92b5058e133d72b3381d73cecfe28eed66a9061e` 后，GitHub 自动触发 Runner Diagnostic Run `50072567902`（#493）与 Go CI Run `50072568166`（#1205）。
+- Runner Diagnostic 四个平台 Job：`154371661182`（Ubuntu 24.04）、`154371661542`（macOS）、`154371661607`（Ubuntu 22.04）、`154371661618`（Windows），均 completed/failure，且 `logs_url=null`、`steps=null`。Go CI Job `154371661065` 同样 completed/failure、无日志和步骤。
+- 因此最新 main 提交再次复现“Job 未进入步骤执行”的故障。没有任何证据显示 Go 编译、单元测试、覆盖率、race、fuzz 或 vet 已启动；不能将这些 Run 标记为代码测试失败或通过。
+- 当前不再通过无意义的重复 rerun 消耗诊断次数。需先由仓库/账户所有者检查 Actions 策略、额度与 GitHub Actions 服务状态。Lexer/Parser 语句覆盖率继续为**未测量**，100% 目标未验收；测试文件仍按模块分别集中。
