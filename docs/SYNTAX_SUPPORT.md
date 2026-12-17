@@ -12,7 +12,7 @@
 | 特性 | 说明 | 状态 |
 | --- | --- | --- |
 | Whitespace | 空格、制表、换行及规范定义的空白 | implemented |
-| Comments | `%` 至 CR、LF 或 CRLF 行结束符；Form Feed 属于空白但不终止注释 | implemented |
+| Comments | `%` 至下一个 newline（CR、LF、CRLF）或 Form Feed（FF）结束 | implemented |
 | Integer | 十进制整数及符号 | implemented |
 | Real | 小数、指数形式 | implemented |
 | Radix number | `base#digits` 形式及基数范围检查 | implemented |
@@ -233,14 +233,15 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - 新增 `TestLexBinaryObjectSequenceStringEndingAtSequenceBoundary`：验证 Type 5 字符串从对象记录区之后开始，并且最后一个字节恰好是 BOS 序列最后一个字节时可被完整解码；覆盖 128/129/130/131 四种编码。测试集中维护于 `lexer/lexer_test.go`。提交：`a9d3b06598fb6e8fd118d7d2818246b11dde3045`。
 
 
-### 注释与 Form Feed 边界
-- 修复注释终止规则：Form Feed（FF，`\\f`）仍是 PostScript 空白，但不终止 `%` 注释；注释仅在 CR、LF 或 CRLF 结束。新增 `TestLexFormFeedDoesNotTerminateComment`，同时验证 FF 在注释外仍可分隔 token。实现提交 `e0065e9f7dad6d518701534248561647c9f476a6`，回归测试提交 `713c4295e6021235dc1fbc2f63a6708765ad955b`。
+### 注释与 Form Feed 边界（历史记录更正）
 
+- 此处早期记录中“Form Feed 不终止注释”的结论不正确，现予以更正。依据 Adobe《PostScript Language Reference》第三版 §3.2，注释从 `%` 延续至下一个 newline 或 Form Feed；CR、LF、CRLF 作为换行序列处理。
+- 当前实现与集中测试均按 Form Feed 终止注释处理；FF 在注释外仍是普通空白。历史提交号仅用于追溯，不代表旧结论正确。
 
-## 2026-12-17 — 注释行结束符回归用例统一
+## 2026-12-17 — 注释边界测试统一（更正后的规范）
 
-- 按 PLRM 规则统一旧有注释测试：Form Feed（FF）属于空白，但不会终止 `%` 注释；只有 CR、LF、CRLF 才结束注释。
-- 将此前仍期待 FF 结束注释的三个旧用例改为验证 FF 后续内容仍属于注释，并在真正行结束符之后恢复 token 扫描；覆盖普通定界符、二进制 token 起始字节和源位置。
+- 注释内的普通定界符和 Binary Token 引导字节均作为注释内容；扫描在 Form Feed 或换行符处恢复。
+- 测试集中在 `lexer/lexer_test.go`，覆盖 FF 后恢复扫描、CR/LF/CRLF 行位置，以及 FF 在注释外分隔 token。
 - 清理 Lexer 中未被赋值的 `pendingCR` 状态分支，CRLF 由 `advance` 在消费 CR 时作为单一换行处理，避免保留不可达状态。
 - 测试仍集中在 `lexer/lexer_test.go`。本次通过 GitHub 文件提交完成，当前环境未执行 Go 测试；须以 CI 结果为准，不宣称测试通过或覆盖率达标。
 
