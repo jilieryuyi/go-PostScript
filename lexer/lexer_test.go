@@ -32,7 +32,13 @@ func TestLexRadixAndNames(t *testing.T) {
 	if got[1].Value != "a b" { t.Fatalf("name value = %v",got[1].Value) }
 }
 
-func TestLexNameEscapes(t *testing.T) {\n\tgot, err := New([]byte("a#2Fb /x#23y")).All()\n\tif err != nil { t.Fatal(err) }\n\tif got[0].Value != "a/b" || got[1].Value != "x#y" { t.Fatalf("decoded names = %v, %v", got[0].Value, got[1].Value) }\n}\n\nfunc TestLexErrors(t *testing.T) {
+func TestLexNameEscapes(t *testing.T) {
+	got, err := New([]byte("a#2Fb /x#23y")).All()
+	if err != nil { t.Fatal(err) }
+	if got[0].Value != "a/b" || got[1].Value != "x#y" { t.Fatalf("decoded names = %v, %v", got[0].Value, got[1].Value) }
+}
+
+func TestLexErrors(t *testing.T) {
 	for _,src := range []string{"(unterminated", "<414", ">", ")", "<xyz>", "bad#Q0name"} {
 		if _,err := New([]byte(src)).All(); err == nil { t.Errorf("expected error for %q",src) }
 	}
@@ -45,10 +51,10 @@ func TestLexNestedStringAndLineContinuation(t *testing.T) {
 }
 
 func TestStringLineEndingNormalization(t *testing.T) {
-	for _, source := range []string{"(a\\nb)", "(a\\rb)", "(a\\r\\nb)"} {
+	for _, source := range []string{"(a\nb)", "(a\rb)", "(a\r\nb)"} {
 		got, err := New([]byte(source)).All()
 		if err != nil { t.Fatalf("%q: %v", source, err) }
-		if got[0].Value != "a\\nb" { t.Errorf("%q decoded as %q", source, got[0].Value) }
+		if got[0].Value != "a\nb" { t.Errorf("%q decoded as %q", source, got[0].Value) }
 	}
 }
 
