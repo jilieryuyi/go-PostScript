@@ -1,3 +1,9 @@
+## 2026-12-18 — Go CI attempt 2 与 Runner Diagnostic 复核
+
+- 在 `main` 上对 Go CI Run `50099226514` 的失败 Job 发起重试；attempt 2 Job `154466539437` 仍失败。Jobs API 没有 runner/steps，日志返回 `BlobNotFound`，没有 coverage artifacts。
+- Runner Diagnostic Run `50099226741` 的 Ubuntu 22.04、Windows、Ubuntu 三个 Job 已失败且无 steps；macOS Job 仍 queued。故障仍位于工作流步骤启动前，不能归因于项目 Go 测试，也不能视为测试通过。
+- 本地浅克隆因 DNS 无法解析 `github.com` 失败；本轮未运行 Go 测试、Race、Fuzz、Vet，未生成 Lexer/Parser coverprofile。
+- 未提交猜测性代码或重复测试。Lexer/Parser 语句覆盖率仍为**未测量**；待 Runner/本地源码执行环境恢复后，以实际 `go tool cover -func` 报告为依据，在两个既有集中测试文件内补齐。
 ## 2026-12-17 — main HEAD 85bb221：增加解析语句覆盖率强制门禁
 
 - CI 工作流提交 `85bb221946c9555cb6c0be2c44aeb91cac2c856b`：在 Lexer、Parser 独立 coverprofile 生成与报告之后，增加强制检查，要求两个包的 `go tool cover -func` 总语句覆盖率均为 `100.0%`；缺少/空 profile 或低于目标都会使该门禁失败。

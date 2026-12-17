@@ -1,3 +1,11 @@
+## 2026-12-18 — Go CI attempt 2 与多平台 Runner Diagnostic 复核
+
+- 审计基线：`main` HEAD `042fb4095723f8e46b75c9d70a62009feb308a10`。
+- 对 Go CI Run `50099226514`（attempt 1）执行失败 Job 重试；attempt 2 的 Job `154466539437` 最终仍为 failure，Jobs API 未返回 runner/steps，日志下载返回 `BlobNotFound`，且没有 coverage artifacts。没有证据表明 checkout、Go 编译或测试命令实际启动。
+- 同提交 Runner Diagnostic Run `50099226741`：Ubuntu 22.04、Windows、Ubuntu 平台三个 Job 已 failure 且无 steps；macOS Job `154466081652` 在复核时仍 queued。诊断工作流也未能提供可执行环境证据。
+- 本地再次尝试浅克隆 `main`，执行环境因无法解析 `github.com`（DNS lookup failure）而失败；因此没有运行 `go test ./...`、race、fuzz、vet，也没有生成 Lexer/Parser coverprofile。
+- Lexer 与 Parser 覆盖率继续标记为**未测量**，100% 目标未验收。没有修改生产解析逻辑或增加猜测性测试；测试仍集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`。
+- 当前阻塞需要仓库管理员核对 GitHub Actions 启用策略、账户/组织 Actions 配额与 runner 可用性；恢复后先执行全量测试及独立 coverprofile，再按真实未覆盖语句补测。
 
 
 ## 2026-12-17 — Parser composite helper 前置条件补测

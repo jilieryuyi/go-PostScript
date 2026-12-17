@@ -1,3 +1,9 @@
+## 2026-12-18 — 最新 CI 重试仍未进入测试步骤
+
+- Go CI Run `50099226514` attempt 2 的 Job `154466539437` 仍为 failure；没有 runner/steps，日志不可用（`BlobNotFound`），无 coverage artifacts。
+- Runner Diagnostic Run `50099226741` 中三个平台 Job 已失败且无 steps，macOS Job 尚 queued。该状态不能提供 Go 测试或覆盖率证据。
+- 本地浅克隆因 DNS lookup failure 无法访问 `github.com`。本轮未运行 `go test ./...` 或覆盖率命令；Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
+- 测试文件布局保持不变：Lexer `lexer/lexer_test.go`，Parser `parser/parser_test.go`。恢复执行环境后，先跑全量测试与独立 coverprofile，再按未覆盖语句定向补测。
 ## 2026-12-17 — main 后续推进：覆盖率门禁重试与 Lexer/Parser 测试入口复核
 
 - 当前 main HEAD（本记录提交前）为 `a0b5674e0ac960eece87588b3909bbdc411f4977`。对 Go CI Run `50065973685`（#1115）的失败 Job `154348679789` 发起单 Job 重试；Run attempt 2 再次在约数秒内失败。Jobs REST 返回 `runner_id=0`、空 runner 名称、`steps=[]`，没有 checkout、Go setup、测试或覆盖率命令的执行记录。
