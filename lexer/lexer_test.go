@@ -1537,10 +1537,16 @@ func TestLexBinaryObjectSequencePreservesTopLevelTag(t *testing.T) {
 			payload := bosObject(1, 0, 42, encoding.little)
 			payload[1] = 250 // Reserved error-reporting tag is valid on the top-level object.
 			tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			seq := tokens[0].Value.(*BinaryObjectSequence)
-			if seq.Tag != 250 { t.Fatalf("sequence tag = %d, want 250", seq.Tag) }
-			if seq.Objects[0].Value != int64(42) { t.Fatalf("top-level object changed: %#v", seq.Objects[0]) }
+			if seq.Tag != 250 {
+				t.Fatalf("sequence tag = %d, want 250", seq.Tag)
+			}
+			if seq.Objects[0].Value != int64(42) {
+				t.Fatalf("top-level object changed: %#v", seq.Objects[0])
+			}
 		})
 	}
 }
