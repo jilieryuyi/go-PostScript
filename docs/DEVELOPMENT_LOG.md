@@ -353,3 +353,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - The latest Go CI job has an empty step list and no downloadable log; the workflow run has no artifacts. This does not establish a Go test failure or success because test execution is not evidenced.
 - Local checkout was also unavailable because this environment could not resolve `github.com`. No Go tests or coverage commands were run in this session.
 - No speculative test additions or parser/lexer source edits were made. Module tests remain grouped in `parser/parser_test.go` and `lexer/lexer_test.go`; Parser/Lexer statement coverage is still unmeasured pending an executable runner.
+
+
+## 2026-12-17 — Parser nil-receiver regression test and CI evidence
+
+- Added `TestParseNilReceiverReturnsSyntaxError` to the existing `parser/parser_test.go`; it exercises the public nil-receiver guard and checks the returned Program, error type, message, and position. Commit `f1c19b0`; formatting-only follow-up `3a9772b`.
+- Audited the resulting Go CI run `50093235220`, coverage run `50093235087`, and runner diagnostic run `50093235199`. All completed jobs checked so far failed before exposing any steps; the Go and coverage jobs have no job logs or coverage artifacts. Runner smoke jobs show the same no-step failure pattern.
+- No `go test`, race, fuzz, vet, or coverage command execution is evidenced. Do not classify the workflow failure as a Go test assertion failure or as a passing run. Lexer/Parser coverage remains unmeasured and the 100% target remains open.
+- Tests remain grouped in the two existing module test files. Further speculative test additions are deferred until a runner or local Go environment can produce actual test and coverprofile output.
