@@ -17,7 +17,7 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
-| lexer | `lexer/lexer_test.go` | 141 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
+| lexer | `lexer/lexer_test.go` | 142 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
 | parser | `parser/parser_test.go` | 96 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
@@ -64,3 +64,12 @@ Latest lexer numeric grammar commit: `784c3e24d55c5e6079e9f7e7a4e9017920f57748`;
 
 
 Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaustive` now exercises every assigned representation byte in the four-byte and two-byte fixed-point families, in both big-endian and little-endian forms (96 representation codes), checking integer-vs-real token kinds and exact scaled values.
+
+
+## 2026-12-17 — Homogeneous number-array representation audit
+
+- Added one table-driven Lexer test covering all 100 assigned representation bytes in PLRM Table 3.13: 32-bit and 16-bit fixed point, IEEE real, native real, big-endian and little-endian forms.
+- The test encodes the two-byte element count using the byte order selected by the representation byte and checks decoded element kind/value, original token bytes, and EOF.
+- Tests remain centralized in `lexer/lexer_test.go`; no test files were added.
+- Commits: `d4751f1`, `48dbfa8`, `738919b`.
+- Latest observed Go CI run for this batch (Run 842, commit `d4751f1`) failed before any job step: runner_id=0 and steps=[]. This is not evidence of a Go test failure or success. The new test has not yet been executed by CI; coverage remains unmeasured.
