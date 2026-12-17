@@ -198,3 +198,12 @@
 - 追加 Binary Token 回归边界：16/32-bit fixed-point 双端序、homogeneous array 的 16/32-bit fixed、IEEE/native real 及双端序、混合流中的 ASCII 数值边界、encoded system name index 和 binary payload 内 CRLF 的精确偏移/行列处理。
 - 扩充错误输入：128–131 未实现的 object sequence、147/148 Display PostScript 扩展、150 未分配 token、无效 homogeneous-array representation 与截断头/负载。
 - 最近的 CI run 97 仍未产生任何 job steps 或日志；不能据此确认 gofmt、编译或测试是否开始。
+
+## 2026-12-17 — Lexer 名称边界与行结束回归扩展
+
+- 移除 `scanName` 中始终为 true 的 `literal` 参数及不可达的 executable-name 分支；可执行名称仍由 `scanWord` 统一扫描，斜杠名称扫描只处理 literal/immediately-evaluated 两类。
+- 在集中式 `lexer/lexer_test.go` 增加名称紧邻数组/过程/字典/字符串/注释定界符的边界用例，验证扫描器不会吞并相邻 token。
+- 增加 CR-only 注释与行号测试，补充 PostScript CR 行结束行为回归。
+- 本轮没有拆分测试文件，Lexer 测试仍集中在 `lexer/lexer_test.go`。
+- 验证限制仍存在：GitHub Actions job failure 的 `runner_id=0` 且 `steps=[]`，runner 未启动，无法取得 go test、race、vet 或覆盖率结果。新用例尚未获得实际执行确认。
+- 后续应在 runner 恢复后先执行 `gofmt` 与 `go test ./...`；如出现失败先修复测试/实现，再取得覆盖率报告。不得把 CI 未分配 runner 误报为代码测试失败或通过。
