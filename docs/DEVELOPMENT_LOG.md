@@ -1224,3 +1224,11 @@
 - 公开社区中有 12 月 17 日 Hosted Runner 长时间无法启动的用户报告，但仅作为旁证，不作为本仓库根因证明。
 - 本轮未执行 Go 源码测试、Race、Fuzz、Vet，也没有生成 Lexer/Parser coverprofile。解析覆盖率仍无可验证数据。
 - 下一步优先由仓库所有者检查 Actions 账单与额度、组织/仓库 Actions 策略、Runner group 可用范围，并向 GitHub Support 提供 Run `50007689562` / Job `154149466665` 与 Diagnostic Run `50007690154` / Job `154149152693`，要求核查 Runner assignment failure。不要继续通过无差别更换标签或堆叠测试来掩盖基础设施阻塞。
+
+
+## 2026-12-17 — Go CI Run 770 第二次尝试复核
+
+- 对 Go CI Run 770（`50007836038`）执行 failed-job rerun，GitHub 接受重试并生成 attempt 2。
+- attempt 2 的 Job `154150115289` 于启动后约 3 秒失败；原始 Job API 仍为 `runner_id=0`、`runner_name` 为空、`steps=[]`。因此本次重试仍未分配 Runner，也没有执行 gofmt、`go test ./...`、race、fuzz、vet 或覆盖率采集。
+- 当前没有新的 coverprofile，不能据此补写“覆盖率缺口”测试，也不能宣称 Lexer/Parser 达到 100%。生产解析器保持不变，避免在没有测试反馈时引入未经验证的语法行为修改。
+- 下一步需要仓库所有者检查 GitHub Actions 的 Hosted Runner 使用限制、仓库/组织策略和 Runner group；获得可执行环境后，第一时间运行全量测试并生成 Lexer、Parser 独立覆盖率报告。
