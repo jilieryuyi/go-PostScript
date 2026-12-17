@@ -233,3 +233,12 @@ go vet ./...
 - 独立 Smoke Test 已触发：Run 3（`49977651427`），Job `154050901530`；结果同样为 failure，`steps=[]`、`logs_url=null`。同一提交上的主 CI Run 285（`49977651508`）也失败且无 steps。
 - 由于 Smoke Test 只有一个简单 shell step，且不 checkout、不安装 Go，现有证据表明故障发生在项目测试命令之前，不能归因于 Lexer/Parser 测试或 Go 依赖；更可能在 Actions Job/Runner 启动或账户/仓库 Actions 可用性层，但现有 API 信息不足以区分具体原因。
 - 未获得任何测试执行或覆盖率结果；源码覆盖率状态仍未知。
+
+## 2026-12-17 — Runner 诊断收敛
+
+- 最新主 CI Run 288（`49977693687`）与 Runner Diagnostic Run 6（`49977693790`）均为 failure；对应 Job 分别为 `154051039486`、`154051040022`，两者 steps 均为空，日志下载均返回 BlobNotFound 404，Artifacts 均为空。
+- 独立 Smoke Test 与主 CI 同时在任何 step 执行前失败，继续重复推送/重跑无法提供更多诊断价值。
+- 将 `.github/workflows/runner-diagnostic.yml` 改为仅 `workflow_dispatch` 手动触发，保留最小 Runner 检查但不再随每次 main 推送额外触发失败 Job。
+- 现有连接工具无法读取私有仓库的 Actions 设置/账单/组织策略，也没有可用的 Workflow Dispatch 调用能力；因此不能从本连接确认 Actions 是否被禁用、额度是否耗尽或 Runner 服务端状态。需要在 GitHub 仓库 Settings → Actions → General 检查 Actions permissions 与 Fork pull request workflow restrictions，并检查账户/组织 Actions minutes/billing 与任何 self-hosted runner 状态。
+- Parser/BOS 深度分支经静态复核，已有顶层 BOS、嵌套数组、外层 ASCII composite、递归引用与超限引用测试；本轮未发现足以支持修改解析行为的新缺陷。
+- 当前仍无真实 go test、race、fuzz、vet 或 coverage 结果；100% Lexer/Parser 覆盖率目标未验证、未达成声明。
