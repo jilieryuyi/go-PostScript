@@ -932,3 +932,12 @@ go vet ./...
 - 同时校验这些无效载荷返回 `*SyntaxError`，并保留 BOS 源位置；测试仍集中在 Parser 模块现有文件中。
 - 测试提交：`d4616083c981642bb3b6b0f0175b010e68ca3b7c`。
 - 本轮仅做静态检查和 GitHub 文件提交；尚未获得 Go 编译、测试或覆盖率 profile 的可用执行结果。当前 CI Runner 的 steps/logs 初始化故障仍需解决，100% 语句覆盖率目标未验证。
+
+
+## 2026-12-17 — Lexer / Parser 第二轮静态分支审计
+
+- 重新逐段检查 `parser/parser.go` 的 token 分派、复合对象闭合、EOF 校验、最大嵌套深度、BOS 对象物化和 HomogeneousNumberArray 元素校验。
+- 对照现有集中式测试，确认已存在覆盖：未知/非法 Token、EOF 缺失及尾随 Token、复合对象错配与未闭合、深度边界、BOS 各对象类型与载荷类型、数组引用越界/递归/共享引用，以及均质数值数组的非法元素。
+- 检查 `lexer/lexer.go` 与 `lexer/binary.go` 的字符串转义、十六进制/ASCII85、数值语法、二进制整数/定点/实数、系统名称、均质数组、BOS payload 边界和 CRLF 跨 opaque payload 处理。对照现有测试，主要分支已有针对性用例；本轮未发现足以支持修改生产代码的确定性缺陷，因此没有进行猜测性改动。
+- 当前 GitHub Actions 的历史 Run 714 仍为 Job 初始化失败（steps/logs 均不可用）；本轮也未取得可运行的 Go 环境。不能据静态检查推断测试通过或覆盖率数值，100% 目标继续保持未验证状态。
+- 本轮为审计记录提交，不代表新增测试已经执行。
