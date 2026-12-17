@@ -18,7 +18,7 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
 | lexer | `lexer/lexer_test.go` | 152 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
-| parser | `parser/parser_test.go` | 104 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
+| parser | `parser/parser_test.go` | 105 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
 
@@ -217,3 +217,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Parser Test/Fuzz inventory: 104 functions. This is not a coverage percentage.
 - Commits: `a6aef4028cfa6c726cf16d7e92f0e8b0103cf587` (implementation), `b7ac267b70148f4d439bbcc558bc93878c51f404` (regression test).
 - Runtime validation remains blocked by GitHub Actions jobs failing before step creation; the regression test is not yet reported as passing.
+
+## 2026-12-17 — Byte-slice snapshot boundary
+
+- Corrected `cloneTokenValue` so cloning a non-nil empty `[]byte` preserves its non-nil empty state instead of collapsing it to nil. Nil byte slices remain nil, and non-empty slices are detached.
+- Added `TestCloneTokenValueByteSlicesDetachesBytesAndPreservesNilness` to the existing `parser/parser_test.go`. It checks direct and nested byte-slice cloning, mutation isolation, empty/nil distinction, and a typed-nil binary sequence. No new test file was created.
+- Parser Test/Fuzz inventory: 105 functions. This is an inventory count, not a coverage percentage.
+- Commits: `1f90919042f2366ee9db01d91c253dfcd01d5513` (implementation), `e5774c65b9e17b249148ed815c50eeb67d218194` (regression test).
+- Validation remains blocked: Go CI Run `50035933512` and Runner Diagnostic Run `50035933421` both failed before job steps were created. Their Jobs API records expose `steps=null` and `logs_url=null`; no Go test, race, fuzz, vet, or coverage command is evidenced. Lexer/Parser statement coverage remains unmeasured, and 100% is not claimed.
