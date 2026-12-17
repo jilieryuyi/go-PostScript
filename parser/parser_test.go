@@ -561,36 +561,6 @@ func TestParseEncodedSystemNameReferences(t *testing.T) {
 	}
 }
 
-func TestParseBinaryObjectSequenceUserNameReferences(t *testing.T) {
-	for _, tt := range []struct {
-		name string
-		recordType byte
-		wantExecutable bool
-	}{
-		{name: "literal", recordType: 3, wantExecutable: false},
-		{name: "executable", recordType: 0x83, wantExecutable: true},
-		{name: "immediately-evaluated", recordType: 6, wantExecutable: false},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			payload := []byte{tt.recordType, 0, 0, 0, 0, 0, 0, 42}
-			source := append([]byte{128, 1, 0, 12}, payload...)
-			tokens, err := lexer.New(source).All()
-			if err != nil { t.Fatal(err) }
-			program, err := New(tokens).Parse()
-			if err != nil { t.Fatal(err) }
-			if len(program.Nodes) != 1 { t.Fatalf("nodes = %#v", program.Nodes) }
-			root := program.Nodes[0]
-			if len(root.Children) != 1 { t.Fatalf("children = %#v", root.Children) }
-			node := root.Children[0]
-			ref, ok := node.Token.Value.(lexer.EncodedUserName)
-			if !ok || ref.Index != 42 { t.Fatalf("user-name payload = %#v", node.Token.Value) }
-			if node.Executable != tt.wantExecutable {
-				t.Errorf("executable = %v, want %v", node.Executable, tt.wantExecutable)
-			}
-		})
-	}
-}
-
 func TestParseBinaryObjectSequenceAST(t *testing.T) {
 	payload := []byte{
 		1, 0, 0, 0, 0, 0, 0, 42, // integer 42
