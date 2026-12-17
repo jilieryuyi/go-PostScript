@@ -2290,3 +2290,65 @@ func TestParseBinaryEncodedSystemNameUsesLiteralAttribute(t *testing.T) {
 		}
 	}
 }
+
+
+// TestParseAtomKindsAndExecutionAttributes is a table-driven audit of every
+// atom token accepted by parseObject. It keeps token classification and the
+// executable/literal distinction explicit at the lexer/parser boundary.
+func TestParseAtomKindsAndExecutionAttributes(t *testing.T) {
+	tests := []struct {
+		name       string
+		kind       lexer.Kind
+		value      any
+		wantExec   bool
+	}{
+		{name: "integer", kind: lexer.Integer, value: int64(7)},
+		{name: "real", kind: lexer.Real, value: 1.5},
+		{name: "executable name", kind: lexer.Name, value: "add", wantExec: true},
+		{name: "literal name", kind: lexer.LiteralName, value: "key"},
+		{name: "immediately evaluated name", kind: lexer.ImmediatelyEvaluatedName, value: "name"},
+		{name: "string", kind: lexer.String, value: "text"},
+		{name: "boolean", kind: lexer.Boolean, value: true},
+		{name: "encoded executable name", kind: lexer.EncodedName, value: lexer.EncodedSystemName{Index: 1, Literal: false}, wantExec: true},
+		{name: "encoded literal name", kind: lexer.EncodedName, value: lexer.EncodedSystemName{Index: 2, Literal: true}},
+		{name: "encoded name with unresolved opaque value", kind: lexer.EncodedName, value: uint32(3)},
+		{name: "null", kind: lexer.Null},
+		{name: "mark", kind: lexer.Mark},
+	}
+	tokens := make([]lexer.Token, 0, len(tests)+1)
+	for _, tt := range tests {
+		tokens = append(tokens, lexer.Token{Kind: tt.kind, Value: tt.value})
+	}
+	tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("parse atom token matrix: %v", err)
+	}
+	if len(program.Nodes) != len(tests) {
+		t.Fatalf("node count = %d, want %d", len(program.Nodes), len(tests))
+	}
+	for i, tt := range tests {
+		node := program.Nodes[i]
+		if node.Kind != AtomNode || node.Token.Kind != tt.kind {
+			t.Errorf("%s: node = %#v, want AtomNode with token kind %v", tt.name, node, tt.kind)
+		}
+		if node.Executable != tt.wantExec {
+			t.Errorf("%s: executable = %t, want %t", tt.name, node.Executable, tt.wantExec)
+		}
+	}
+}
+
+func TestParseRejectsUnknownTokenKind(t *testing.T) {
+	tokens := []lexer.Token{{Kind: lexer.Kind(255), Start: lexer.Position{Line: 4, Column: 9}}, {Kind: lexer.EOF}}
+	_, err := New(tokens).Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("error = %#v, want *SyntaxError", err)
+	}
+	if syntaxErr.Message != "unknown token kind 255" {
+		t.Errorf("message = %q, want unknown token kind 255", syntaxErr.Message)
+	}
+	if syntaxErr.Position != (lexer.Position{Line: 4, Column: 9}) {
+		t.Errorf("position = %+v, want token start", syntaxErr.Position)
+	}
+}
