@@ -1213,3 +1213,11 @@ go vet ./...
 - 该提交触发的 Go CI Run `50019995382`（Job `154190723882`）和 Runner Diagnostic Run `50019995428`（Jobs `154190722988`、`154190723809`）均失败；Jobs API 均返回 `steps=null`，未确认任何 Go 命令执行。
 - 本轮没有可用的 `lexer.cover` / `parser.cover`，没有执行成功的 `go test`、race、fuzz 或 vet 结果。100% 语句覆盖目标仍未验收；不得用测试函数数量替代覆盖率数据。
 - 下一步仍以恢复可执行 Runner 为前置条件；取得真实 coverprofile 后按未覆盖语句定点补测，继续把同模块测试放在原有测试文件中。
+
+## 2026-12-17 — main 分支最新执行状态
+
+- 最新覆盖率审计记录提交：`5e7306ee4c2982b2c3a8b0956ce7baad739af6f1`。测试仍按模块集中：Lexer `lexer/lexer_test.go` 统计 148 个 Test/Fuzz 函数；Parser `parser/parser_test.go` 统计 99 个 Test/Fuzz 函数。数量不代表语句覆盖率。
+- 最新 Go CI Run 870（`50022284370`）与 Runner Diagnostic Run 158（`50022284373`）均在任何 job step 创建前失败；Go CI Job `154198517027`、Ubuntu/Windows smoke-test jobs 的 Steps API 均为 null，logs_url 也不可用。
+- 本地执行环境有 Go 1.23.2，但无法解析 github.com，无法 clone 当前 main；因此本轮没有执行 gofmt、go test、race、fuzz、vet，也没有可用 coverprofile。
+- CI 配置已包含全量测试、独立 Lexer/Parser 覆盖率采集、race、fuzz 和 vet。当前不能靠调整测试命令解决 runner 未启动的问题；现有证据不能确定是账户策略、额度还是 GitHub 托管 Runner 服务原因。
+- 不追加推测性重复测试、不修改解析语义。待可访问的执行环境恢复后，先跑完整测试和两个包独立 coverprofile，再按未覆盖语句定点补测。Lexer 与 Parser 的 100% 语句覆盖目标仍未验收。
