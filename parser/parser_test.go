@@ -1359,3 +1359,36 @@ func TestParseObjectRejectsEOFDirectly(t *testing.T) {
 		t.Fatalf("parseObject EOF error = %#v, want unexpected EOF syntax error", err)
 	}
 }
+
+
+func TestParseEmptyExtendedBinaryObjectSequence(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		tokenType byte
+		little bool
+	}{{"big-endian", 128, false}, {"little-endian", 129, true}, {"big-endian-native-real", 130, false}, {"little-endian-native-real", 131, true}} {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte{tt.tokenType, 0, 0, 0, 8, 0, 0, 0}
+			if tt.little {
+				binary.LittleEndian.PutUint32(source[4:8], 8)
+			} else {
+				binary.BigEndian.PutUint32(source[4:8], 8)
+			}
+			tokens, err := lexer.New(source).All()
+			if err != nil {
+				t.Fatalf("lex empty extended sequence: %v", err)
+			}
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("parse empty extended sequence: %v", err)
+			}
+			if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 0 {
+				t.Fatalf("empty sequence AST = %#v", program.Nodes)
+			}
+			seq, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequence)
+			if !ok || seq.TopLevelCount != 0 || seq.TotalSize != 8 {
+				t.Fatalf("empty sequence metadata = %#v", program.Nodes[0].Token.Value)
+			}
+		})
+	}
+}
