@@ -1592,3 +1592,47 @@ func TestLexBinaryObjectSequenceNormalHeaderMaximumByteLength(t *testing.T) {
 		t.Fatalf("decoded maximum-size string has type %T and length %d", seq.Objects[0].Value, len(value))
 	}
 }
+
+
+func TestLexBinaryObjectSequenceNormalHeaderMaximumTopLevelCount(t *testing.T) {
+	const count = 255
+	payload := make([]byte, count*8)
+	for i := 0; i < count; i++ {
+		copy(payload[i*8:], bosObject(1, 0, uint32(i), false))
+	}
+	source := bosNormal(128, count, payload, false)
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("maximum normal-header top-level count rejected: %v", err)
+	}
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if seq.TopLevelCount != count || len(seq.Objects) != count || seq.Objects[count-1].Value != int64(count-1) {
+		t.Fatalf("maximum normal sequence: top=%d records=%d last=%#v", seq.TopLevelCount, len(seq.Objects), seq.Objects[len(seq.Objects)-1])
+	}
+}
+
+func TestLexBinaryObjectSequenceExtendedHeaderAt65536Bytes(t *testing.T) {
+	const totalSize = 65536
+	const headerSize = 8
+	const recordSize = 8
+	const stringSize = totalSize - headerSize - recordSize
+	record := bosObject(5, stringSize, recordSize, false)
+	payload := append(record, bytes.Repeat([]byte{'z'}, stringSize)...)
+	// A zero first count byte selects the extended header; the following
+	// 16-bit field carries the actual top-level count.
+	source := []byte{128, 0, 0, 1, 0, 1, 0, 0}
+	binary.BigEndian.PutUint32(source[4:8], totalSize)
+	source = append(source, payload...)
+	if len(source) != totalSize {
+		t.Fatalf("fixture size = %d, want %d", len(source), totalSize)
+	}
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("minimum extended-header size above normal limit rejected: %v", err)
+	}
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	value := seq.Objects[0].Value.(string)
+	if seq.TotalSize != totalSize || seq.TopLevelCount != 1 || len(value) != stringSize || value[0] != 'z' || value[len(value)-1] != 'z' {
+		t.Fatalf("extended boundary sequence: size=%d top=%d string-len=%d", seq.TotalSize, seq.TopLevelCount, len(value))
+	}
+}
