@@ -242,3 +242,23 @@ func TestParserCopiesInputTokens(t *testing.T) {
 		t.Fatalf("parser did not retain its token snapshot: %#v", program)
 	}
 }
+
+
+func FuzzParserNeverPanics(f *testing.F) {
+	for _, seed := range []string{
+		"1 /name (string) [1 2] {add} << /key 1 >>",
+		"[[[[[]]]]]",
+		"<< /a [1] /b {2} >>",
+		"[1 }",
+		"<< /key >>",
+	} {
+		f.Add([]byte(seed))
+	}
+	f.Fuzz(func(t *testing.T, source []byte) {
+		tokens, err := lexer.New(source).All()
+		if err != nil {
+			return
+		}
+		_, _ = New(tokens).Parse()
+	})
+}
