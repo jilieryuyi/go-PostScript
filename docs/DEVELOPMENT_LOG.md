@@ -231,3 +231,5 @@
 - 新增 BOS 对象区/字符串区交叠、top-level count 越界和 fixed-point scale 越界等 malformed sequence 用例。
 
 - 为 Lexer fuzz corpus 增加有效 normal/extended BOS 与截断 header 样本；Parser 新增 `FuzzParserNeverPanics`，覆盖 ASCII 程序、BOS 标量对象和递归数组引用种子。
+
+- 最新复核：GitHub Actions Run 146（HEAD commit `e688653c14d15804c0ceaddf78eaa10c2de44bff`）仍为 failure，job 的 `steps=null` 且 `logs_url=null`；当前没有可确认的 Go 编译或测试执行步骤。
