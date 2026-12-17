@@ -449,3 +449,10 @@ go vet ./...
 - 新增 `TestLexMalformedNameEscapeBeforeBinaryToken`，验证不完整 `#` 转义在 Binary Token 引导字节处结束时仍被报告为词法错误，并检查错误位置。
 - 测试集中维护在 `lexer/lexer_test.go`。测试提交：`a9e705dc4c764b67c64f0c86e800bc770346cdaf`。
 - CI 尚未提供可检查的 job steps/logs，本轮没有可核验的自动化测试或覆盖率结果。
+
+## 2026-12-17 — Parser 的 BOS 载荷入口校验
+
+- 将原先仅覆盖 typed-nil 的测试扩展为 `TestParseBinaryObjectSequenceRejectsMalformedPayloads` 表驱动测试。
+- 覆盖 nil interface、typed-nil 指针、错误载荷类型、负 TopLevelCount，以及 TopLevelCount 超过对象记录数；同时验证错误类型、错误消息和原始 Token 起始位置。
+- 测试仍集中在 `parser/parser_test.go`。代码提交：`77cfc63c9d7a9d935705c8e402c6d3f7de870965`。
+- 当前 CI Job 仍缺失 steps/logs，无法据此确认自动化测试或覆盖率结果。
