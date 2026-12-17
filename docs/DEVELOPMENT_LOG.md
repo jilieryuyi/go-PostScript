@@ -170,6 +170,6 @@
 
 - 最新 main HEAD：`264660d78cf10d0335abcaa12a117146c667f871`。Parser 测试文件增加两个集中测试：TestParseCompositePreconditionErrors（6 类入口/状态）与 TestParseDictionaryPreconditionErrors（4 类入口/状态），测试文件仍为 parser/parser_test.go。
 - Lexer / Parser 顶层 Test/Fuzz 声明数静态统计为 173 / 132；当前测试文件路径仍仅有 lexer/lexer_test.go 与 parser/parser_test.go。声明数不是测试执行数或覆盖率。
-- 最新 Go CI Run `50068392655` 与 Runner Diagnostic Run `50068392541` 均 completed/failure。Go CI Job `154357...`（以 Jobs API 为准）`runner_id=0`、`steps=[]`；Diagnostic 四平台 jobs 同样 `runner_id=0`、`steps=[]`。这表示未进入工作流步骤，不能据此认定测试代码失败或通过。
+- 最新 Go CI Run `50068392655` 与 Runner Diagnostic Run `50068392541` 均 completed/failure。Go CI Job `154357096733` 的 `runner_id=0`、`steps=[]`；Diagnostic 四平台 jobs 同样 `runner_id=0`、`steps=[]`。这表示未进入工作流步骤，不能据此认定测试代码失败或通过。
 - 未取得可运行 Go runner，未执行 go test、gofmt、race、fuzz、vet；没有 coverprofile。Lexer/Parser 语句覆盖率仍为未测量，100% 目标未验收。
 - 下一步优先解决 Actions Runner 启动阻塞；恢复后先运行 gofmt 与 go test ./...，再采集两个包独立 coverprofile，依据真实未覆盖语句继续补测。
