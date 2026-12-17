@@ -251,3 +251,9 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 最新 Go CI #1075 与四平台 Runner Diagnostic #363 均无 steps/logs_url；五个 job 的日志下载均返回 `404 BlobNotFound`。
 - 当前容器访问 GitHub 远端失败于 DNS 解析（`Could not resolve host: github.com`），因此本轮无法建立本地源码副本执行 Go 测试。
 - 无 Lexer/Parser coverprofile；无可核验的测试执行、race、fuzz、vet 结果。静态审计不计作覆盖率，100% 目标仍未验收。
+
+
+## 2026-12-17 — CI attempt 2 验证
+
+- Go CI #1078 attempt 2 的 job 在 runner steps 产生前失败；Runner Diagnostic #366 attempt 2 的 Ubuntu 22.04、Ubuntu 24.04、Windows、macOS jobs 也均无 steps。
+- 本次重试未产生可用的 Lexer/Parser coverage profile；未获得真实 Go 测试执行结果。100% 解析覆盖率仍未验收。
