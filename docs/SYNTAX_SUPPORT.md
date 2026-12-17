@@ -82,7 +82,7 @@
 ### Parser 语法项检查清单
 
 - [x] 顶层程序对象序列及空程序。
-- [x] Integer、Real、Name、LiteralName、String 原子对象。
+- [x] Integer、Real、Name、LiteralName、ImmediatelyEvaluatedName、String 原子对象。
 - [x] Array、Procedure、Dictionary 三类复合对象。
 - [x] 复合对象任意组合嵌套、空复合对象和字典 key/value 成对约束。
 - [x] 孤立结束符、错误配对、未闭合结构、缺失 EOF、EOF 后多余 token。
