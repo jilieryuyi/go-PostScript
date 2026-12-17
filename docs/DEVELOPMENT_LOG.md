@@ -1044,3 +1044,12 @@
 - 在 parser/parser_test.go 的 TestCompositeParserEntryGuards 中增加两个反向错误 closer 场景；仍集中在原测试文件，不新增测试文件。
 - 代码提交：2a1906b；回归测试提交：db27503。
 - 当前未取得 Go 工具链实际执行结果；GitHub Actions Job 仍未返回可检查的 steps，不能声称测试通过或覆盖率达标。
+
+
+## 2026-12-17 — Parser 原子对象入口 nil 防护
+
+- 静态审计发现 parseObject 与 parseComposite / parseDictionary 的入口保护不一致：内部直接以 nil receiver 调用 parseObject 会在 current() 处 panic。
+- parseObject 现在先检查 nil receiver，并返回统一的 SyntaxError("nil parser")。
+- 将 nil receiver 回归断言合并进现有 TestParseObjectWithoutTokens，不新增测试函数或文件，保持模块测试集中。
+- 代码提交：388864f；测试提交：f0eb940。
+- 当前 GitHub Actions Runner 仍未提供可执行步骤；本轮没有真实 Go 测试与覆盖率结果。
