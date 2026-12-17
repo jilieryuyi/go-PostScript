@@ -2,6 +2,7 @@ package lexer
 
 import (
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -514,6 +515,22 @@ func TestLexCRLFPositionAndOffsets(t *testing.T) {
 	}
 }
 
+
+
+func TestLexRejectsNumericValuesOutsideSupportedRange(t *testing.T) {
+	for _, source := range []string{
+		"16#10000000000000000",
+		"1" + strings.Repeat("0", 400),
+	} {
+		t.Run(source[:min(len(source), 24)], func(t *testing.T) {
+			if _, err := New([]byte(source)).All(); err == nil {
+				t.Fatalf("expected numeric range error for %q", source)
+			} else if _, ok := err.(*LexError); !ok {
+				t.Fatalf("error type = %T, want *LexError", err)
+			}
+		})
+	}
+}
 
 func TestLexHexErrorPointsAtInvalidByte(t *testing.T) {
 	_, err := New([]byte("<4G>")).All()
