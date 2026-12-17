@@ -332,3 +332,10 @@
 - 增加 BOS 引用数组递归超过 maxDepth 的测试，并直接覆盖 Parser 已处于 maxDepth 时拒绝 BOS token 的分支。
 - 所有新增用例均合并到既有 `parser/parser_test.go`，保持 Lexer/Parser 各自单一主要测试文件的组织方式。
 - 验证限制：最新 Actions job 仍在 runner 分配前结束（runner_id=0，steps=[]），因此没有真实 Go 编译/测试/coverage 结果；本次仅记录测试代码变更，不将其视为通过。
+
+## 2026-12-17 — Parser BOS 对象类型分派覆盖补充
+
+- 在既有 `parser/parser_test.go` 中集中增加 BOS 全对象类型分派测试，覆盖 null、integer、real、name、boolean、string、immediately-evaluated name、array reference 与 mark 的 AST 节点映射。
+- 测试断言同时检查 Lexer token kind 与 Parser NodeKind，避免仅执行分支而未验证结构结果。
+- 未新增测试文件，继续保持 Parser 测试集中组织。
+- 本次提交为测试覆盖补充；当前执行环境未运行 Go 工具链，因此不能宣称测试或 100% 覆盖率已达成。后续需以 `go test ./...`、`go test -coverprofile` 的实际结果为准。
