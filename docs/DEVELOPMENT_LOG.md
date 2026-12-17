@@ -433,3 +433,11 @@
 - 先前 Run 263 的 job steps 仍为空，日志下载返回 BlobNotFound；本次 workflow 修改的实际运行结果待 Actions 触发后检查。
 
 - CI 验证跟进：覆盖率 workflow 提交 `56b771322d8ea409cf8a4f63e146732e971460b7` 对应 Run 268 仍为 failure；Job ID `154048993945` 的步骤列表为空，日志下载返回 BlobNotFound。覆盖率产物尚未生成，不能推断测试或覆盖率结果。
+
+## 2026-12-17 — CI 格式检查与手动触发能力
+
+- 将原先 CI 中执行 `gofmt -w` 的步骤改为只检查格式；发现未格式化文件时明确失败并列出文件，不再静默修改 Runner 工作区。
+- 增加 `workflow_dispatch`，允许从 GitHub Actions 页面手动触发验证。
+- 为测试 Job 设置 20 分钟超时，避免异常 Runner/测试任务无限占用。
+- 提交：`56e6091df1c46c41d71022dd6f8e9371fb176511`。
+- 上一轮 Run 268 的 Job 重跑后曾重新进入 queued（Job ID `154049428517`）；尚未取得 steps、日志或测试结果。
