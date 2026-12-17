@@ -556,3 +556,12 @@
 - 因没有 Go 命令执行记录和 coverage artifacts，Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。不能将本次 CI failure 归因于源码或测试失败，也不能宣称测试通过。
 - 测试组织保持集中：Lexer 为 `lexer/lexer_test.go`，Parser 为 `parser/parser_test.go`；未新增分散测试文件。未取得真实未覆盖语句前，不猜测性改动解析逻辑或堆积测试用例。
 - 下一步：先解决 GitHub Actions job/runner 分配阻塞；一旦有真实执行环境，立即运行 `go test ./...`、Lexer/Parser 独立 coverprofile，再根据 `go tool cover -func` 的逐函数结果在现有模块测试文件中定向补齐，直至两个包均达到 100.0%。
+
+
+## 2026-12-18 — main HEAD bbfc2b6：CI runner 阻塞复核
+
+- Go CI Run `50106737276`（#1293）在约三秒内 failure；Job `154492619121` 的步骤字段为 `null`，没有 runner 分配、checkout、Go setup、测试命令或 coverage 输出。
+- 同提交 Runner Diagnostic Run `50106737252`（#581）复核时 Ubuntu、Windows、Ubuntu 22.04 jobs 已 failure 且 steps 为 `null`，macOS job 仍 queued。不能将此类失败误判为源码/测试失败。
+- 检查 `.github/workflows/ci.yml`：当前 workflow 已有全量 `go test ./...`、Lexer/Parser 独立 coverprofile、100.0% 覆盖率门禁、Race、Fuzz、Vet 和 coverage artifact 上传步骤。由于 Job 未启动，这些步骤均未执行，不能据配置存在推断测试通过。
+- Lexer / Parser 语句覆盖率仍为**未测量**；100% 尚未验收。测试仍集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`，本轮不增加分散文件，也不做无执行证据的猜测性生产代码修改。
+- 后续优先由仓库管理员检查 Actions 是否启用、账户/组织分钟数与并发配额、托管 Runner 可用性及策略限制。恢复后首先运行 `go test ./...`，生成独立 coverprofile，再针对真实未覆盖语句补测。
