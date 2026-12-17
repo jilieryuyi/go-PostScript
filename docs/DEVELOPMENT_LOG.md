@@ -13,11 +13,11 @@
 - 建立架构边界与依赖方向：`docs/ARCHITECTURE.md`。
 - 建立操作符能力矩阵初始索引：`docs/OPERATOR_SUPPORT.md`。
 - 建立词法/语法能力矩阵：`docs/SYNTAX_SUPPORT.md`。
-- 启动 Lexer 首轮实现。
+- 初始化 Go Module：`go.mod`（Go 1.22）。\n- 实现 Lexer 首版：数字、名称与名称转义、注释、字符串（括号/十六进制/ASCII85）、定界符和源位置。\n- 添加 Lexer 集中测试：`lexer/lexer_test.go`。\n- 实现 Parser 首版：顶层对象、数组、过程、字典的递归结构解析及错误检测。\n- 添加 Parser 测试：`parser/parser_test.go`。
 
 ### 验证
 
-- 代码尚未形成可在 GitHub 远端直接执行的本地测试结果；提交后需在可运行 Go 环境执行 `go test ./...`。
+- 已编写 Lexer/Parser 测试，但当前执行环境无法解析 github.com，无法克隆仓库到本地，因此本轮未能实际运行 `go test ./...`；不得将测试标记为通过。\n- 需在可访问仓库的 Go 环境运行 `gofmt -w lexer parser`、`go test ./...`、`go vet ./...`，发现问题后优先修正。
 - 当前能力矩阵为规划索引，未实现项目功能不得标记为 supported/conformant。
 
 ### 下一步
