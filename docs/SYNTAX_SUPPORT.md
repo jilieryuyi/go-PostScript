@@ -251,3 +251,10 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - `lexer/lexer_test.go` 已有 `TestAdvanceOpaquePreservesCRLFAcrossSegments` 与 `TestLexBinaryPayloadCRAtBoundaryWithFollowingLF`，覆盖 CR/LF 跨负载边界、CR 后非 LF、CRLF 完全位于负载内和 EOF 边界。
 - 这是对前一轮“删除不可达 pendingCR”修改的纠正：该状态在二进制负载跨段场景仍然可达，不能移除。提交 `afebc96` 恢复跨段状态处理。
 - 当前未获得 GitHub Actions 执行记录，不能宣称测试通过；需以 CI 实际结果为准。
+
+
+### BOS Extended Header 的 top-level count 下限
+
+- PLRM 第三版 §3.14.2 将 binary object sequence 定义为包含一个或多个对象的单一 token；extended header 中 16-bit top-level count 为 0 不代表空数组，而是非法序列。
+- Lexer 在读取 extended header 后立即拒绝零 top-level count；空数组仍可通过一个 top-level array object（Type 9，length 0）表示。
+- 将原先接受空 extended BOS 的测试改为覆盖 128/129/130/131 四种编码均拒绝零对象数，保持测试集中于 lexer/lexer_test.go。
