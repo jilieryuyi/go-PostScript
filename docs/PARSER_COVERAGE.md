@@ -172,3 +172,11 @@
 - 增加 `TestNewPreservesSameStartSlicesWithDifferentCapacities`，覆盖相同起始地址但容量不同的 `[]any` 视图，检查克隆保留各自容量、共享容量范围内的底层存储，并隔离调用方修改。
 - 测试仍集中在 `parser/parser_test.go`。代码提交：`d055ac45380e9eef724de302d63308b63053703c`。
 - 提交查询时尚未返回对应 push workflow run。测试没有本地或 CI 执行证据，覆盖率数据仍缺失；本条记录不代表测试通过。
+
+## 2026-12-17 — Runner 日志接口与 Go CI 失败任务重试
+
+- 对最近一次 Go CI Run `50052236974`（#1055）及 Runner Diagnostic Run `50052236855`（#343）检查 jobs：Go CI Job `154301343759` 与诊断 Jobs 均返回 `steps: null`、`logs_url: null`。
+- 尝试下载 Go CI Job 日志，GitHub 日志存储返回 `BlobNotFound`；当前无法从日志确认 runner 初始化失败的具体根因，也没有测试命令执行证据。
+- 已通过 GitHub Actions 重试失败的 Go CI jobs；重试后 Run `50052236974` 状态为 `queued`，等待重新分配 runner。
+- 本轮复核 Parser 既有测试集中已覆盖大量入口防御、Token 分派、复合结构、BOS 引用图、深度边界和快照克隆场景。没有 coverprofile 时不凭静态猜测堆叠重复用例；下一步以重试是否真正进入 steps 为先决条件，争取取得 `go test ./...` 与独立 Lexer/Parser coverprofile。
+- 当前语句覆盖率仍为**未测量**，不能宣称 100%。
