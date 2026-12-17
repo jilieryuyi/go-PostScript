@@ -54,7 +54,7 @@ jobs:
           if [ -f parser.cover ]; then go tool cover -func=parser.cover; else echo "parser coverage profile unavailable"; fi
 
       - name: Enforce 100 percent lexer and parser statement coverage
-        if: success()
+        if: always()
         run: |
           set -eu
           check_coverage() {
