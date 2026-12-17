@@ -1235,3 +1235,10 @@ go vet ./...
 - 将原本错误断言“Form Feed 不终止注释”的 `TestLexFormFeedDoesNotTerminateComment` 改为 `TestLexFormFeedTerminatesComment`，覆盖 FF 后恢复扫描、FF 直接跟 token、以及注释外 FF 分隔 token。测试仍集中在 `lexer/lexer_test.go`，函数计数保持 149。
 - 代码提交：`d8eb0f7c9bc114d487437d84e289dd61f9fd0761`（`fix: terminate PostScript comments at form feed`）。
 - 本提交触发的 Go CI Run `50023506552` 在 job steps 创建前失败；Runner Diagnostic Run `50023506618` 亦有 job 在 steps 创建前失败，尚无测试命令实际执行记录。未取得 coverprofile；不得据此宣称测试通过或覆盖率达标。
+
+## 2026-12-17 — 修正 Form Feed 注释规则的冲突回归用例
+
+- 复核 `lexer/lexer_test.go` 时发现三组旧回归用例仍假定 Form Feed 不结束注释，与 PLRM 第三版 §3.2 及本轮 Lexer 修复相冲突；这些测试会错误拒绝规范要求的行为。
+- 修正三组集中测试：注释中的分隔符/二进制 token 字节仍被忽略至 Form Feed；Form Feed 后恢复 token 扫描；Form Feed 不推进 CR/LF 行计数，而后续 CRLF 仍正确推进行号。测试文件仍只有 `lexer/lexer_test.go`，Test/Fuzz 函数数维持 149。
+- 提交：`9a82a80c24344ca451c56ba9050da2e82860142d`（`test: align comment regressions with PostScript form-feed rules`）。
+- 本轮未能在本地或 CI 执行 Go 测试。此前 CI Job 在 steps 创建前失败；本提交的 CI 结果需以新 Run 的 Jobs/Steps API 后续复核。不得把修正测试断言等同于测试通过。
