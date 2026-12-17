@@ -1041,6 +1041,41 @@ func TestLexBinaryObjectSequenceOverlappingStringAndNameStorageAcrossEncodings(t
 	}
 }
 
+func TestLexBinaryObjectSequenceFindsEarliestSharedDataOffset(t *testing.T) {
+	for _, encoding := range []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// The first record points later in the data area. The second
+			// record moves the boundary backwards and shares a contained range.
+			payload := bosObject(5, 2, 24, encoding.little)
+			payload = append(payload, bosObject(3, 4, 16, encoding.little)...)
+			payload = append(payload, bosObject(5, 1, 18, encoding.little)...)
+			payload = append(payload, bosObject(1, 0, 99, encoding.little)...)
+			payload = append(payload, 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j')
+			tokens, err := New(bosNormal(encoding.tokenType, 3, payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("decode reverse-ordered shared data offsets: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if len(seq.Objects) != 4 {
+				t.Fatalf("decoded object count = %d, want 4", len(seq.Objects))
+			}
+			if seq.Objects[0].Value != "ij" || seq.Objects[1].Value != "abcd" ||
+				seq.Objects[2].Value != "c" || seq.Objects[3].Value != int64(99) {
+				t.Fatalf("reverse-ordered shared data values = %#v", seq.Objects)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 	tests := []struct { name string; source []byte }{
 		{"truncated-normal-header", []byte{128, 1, 0}},
