@@ -339,3 +339,12 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Recounted declarations directly from the current `main` test sources: `lexer/lexer_test.go` contains 171 Test/Fuzz functions and `parser/parser_test.go` contains 115.
 - Corrected the inventory table above, which had fallen behind subsequent test additions (152/105).
 - These are declaration counts only; they do not measure executed tests, statement coverage, branch coverage, or pass status. No new test files were added.
+
+## 2026-12-17 — Latest main CI startup audit
+
+- Checked Go CI Run `50042024223` and Runner Diagnostic Run `50042024277`, both triggered by HEAD `99b86b835cc1ac5232024802bdcffe75462cc265`. Both completed with failure.
+- The Go test job `154266369307` and both independent smoke jobs (`154266370177` Ubuntu, `154266370836` Windows) expose empty step arrays. Fetching job logs again returned GitHub `BlobNotFound`. No runner step or command execution is evidenced.
+- The CI workflow was reviewed directly: it already includes gofmt, `go test ./...`, separate Lexer and Parser coverage profiles, artifact upload, race detection, three fuzz targets, and `go vet ./...`. The diagnostic workflow independently checks Ubuntu and Windows runner startup. The failure occurs before any of those steps, so editing test commands would not address the observed blocker.
+- No workflow-dispatch action is available through the connected GitHub tools in this session. Coverage artifacts remain unavailable; statement coverage is unmeasured, not zero.
+- No production or test source was changed in this audit. Test organization remains one consolidated test file per package; the corrected declaration inventory remains Lexer 171 / Parser 115.
+- Next action: restore an executing GitHub Actions runner or run the repository in an independently available Go environment, then collect and inspect the two coverage profiles before adding more tests.
