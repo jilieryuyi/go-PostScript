@@ -1896,22 +1896,22 @@ func TestLexBinaryPayloadPreservesLineAccounting(t *testing.T) {
 	}{
 		{
 			name: "crlf-inside-payload",
-			source: []byte{142, 2, '\\r', '\\n', '4', '2'},
+			source: []byte{142, 2, '\r', '\n', '4', '2'},
 			wantLine: 2, wantColumn: 1,
 		},
 		{
 			name: "cr-at-payload-boundary-before-lf",
-			source: []byte{142, 1, '\\r', '\\n', '4', '2'},
+			source: []byte{142, 1, '\r', '\n', '4', '2'},
 			wantLine: 2, wantColumn: 1,
 		},
 		{
 			name: "cr-at-payload-boundary-before-token",
-			source: []byte{142, 1, '\\r', '4', '2'},
+			source: []byte{142, 1, '\r', '4', '2'},
 			wantLine: 2, wantColumn: 1,
 		},
 		{
 			name: "lf-inside-payload",
-			source: []byte{142, 1, '\\n', '4', '2'},
+			source: []byte{142, 1, '\n', '4', '2'},
 			wantLine: 2, wantColumn: 1,
 		},
 	}
@@ -2339,16 +2339,16 @@ func TestAdvanceOpaquePreservesCRLFAcrossSegments(t *testing.T) {
 		source []byte
 		want Position
 	}{
-		{name: "lf-continues-crlf", source: []byte{'\\r', '\\n'}, want: Position{Offset: 2, Line: 2, Column: 1}},
-		{name: "non-lf-starts-next-column", source: []byte{'\\r', 'x'}, want: Position{Offset: 2, Line: 2, Column: 2}},
-		{name: "cr-followed-by-crlf", source: []byte{'\\r', '\\r', '\\n'}, want: Position{Offset: 3, Line: 3, Column: 1}},
+		{name: "lf-continues-crlf", source: []byte{'\r', '\n'}, want: Position{Offset: 2, Line: 2, Column: 1}},
+		{name: "non-lf-starts-next-column", source: []byte{'\r', 'x'}, want: Position{Offset: 2, Line: 2, Column: 2}},
+		{name: "cr-followed-by-crlf", source: []byte{'\r', '\r', '\n'}, want: Position{Offset: 3, Line: 3, Column: 1}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			l := New(tt.source)
 			for i := range tt.source {
 				l.advanceOpaque(1)
-				wantPendingCR := tt.source[i] == '\\r' && i+1 < len(tt.source) && tt.source[i+1] == '\\n'
+				wantPendingCR := tt.source[i] == '\r' && i+1 < len(tt.source) && tt.source[i+1] == '\n'
 				if l.pendingCR != wantPendingCR {
 					t.Fatalf("pendingCR after segment %d = %v, want %v", i, l.pendingCR, wantPendingCR)
 				}
@@ -3730,12 +3730,12 @@ func TestBinaryTokenSystemNameResolutionAndOpaqueLineAccounting(t *testing.T) {
 
 	// CR at the end of an opaque binary payload and the following LF form one
 	// physical line ending, even though the scanner must not consume LF as data.
-	source := []byte{142, 1, '\\r', '\\n', '7'}
+	source := []byte{142, 1, '\r', '\n', '7'}
 	tokens, err = New(source).All()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(tokens) != 3 || tokens[0].Kind != String || tokens[0].Value != "\\r" {
+	if len(tokens) != 3 || tokens[0].Kind != String || tokens[0].Value != "\r" {
 		t.Fatalf("binary string tokens = %#v, want one CR string, integer, and EOF", tokens)
 	}
 	if tokens[1].Kind != Integer || tokens[1].Value != int64(7) {
