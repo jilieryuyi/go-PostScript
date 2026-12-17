@@ -345,3 +345,12 @@
 - 对上一轮重试的 job 调用 steps/logs API：steps 返回空数组；日志下载返回 Azure `BlobNotFound`。这意味着当前连接拿不到 runner 失败的原始日志/annotation 正文，无法确认具体根因。
 - 需要仓库管理员在 GitHub 仓库 Settings → Actions → General 检查 Actions 是否启用、允许的 Actions / runner policy；并在账户或组织 Billing → Usage 查看 Actions minutes/额度与付款状态。当前连接无权读取 Actions 管理设置和 Billing 信息。请提供页面中的错误提示或截图，才能继续定位。
 - 本轮未运行 Go 测试，未生成 coverage profile；Lexer/Parser 覆盖率仍未测量，100% 目标未验收。未做猜测性代码改动。
+
+
+## 2026-12-17 — Parser/Lexer coverage inventory and runner recheck
+
+- Re-audited the centralized test files on `main`: `lexer/lexer_test.go` contains 173 Test/Fuzz functions and `parser/parser_test.go` contains 154. Tests remain grouped by module; no extra test files were introduced.
+- Re-read `.github/workflows/parser-lexer-coverage.yml` and `.github/workflows/ci.yml`: both invoke `go test ./...`, generate separate Lexer and Parser coverprofiles, print per-function coverage, and enforce exactly `100.0%` statement coverage. The dedicated workflow also uploads both profiles.
+- Latest inspected push-triggered Go CI run `50027369494` and Runner Diagnostic run `50027369487` both completed with failure. Their jobs API responses expose `steps=null` for Go CI and empty steps for both diagnostic jobs; no test or coverage command is evidenced. This is a pre-step execution/runner failure, not a Go test assertion result.
+- No coverprofile was produced or available. Lexer/Parser statement coverage therefore remains **unmeasured**; 100% is not claimed or accepted. No speculative parser/lexer source edits or ungrounded tests were added in the absence of a coverage report.
+- Next evidence-driven step: once a GitHub-hosted runner starts, require a successful `go test ./...`, then use the two package coverprofiles and per-function report to add missing cases inside the existing module test files until both totals reach 100.0%.
