@@ -3963,8 +3963,8 @@ func TestParseObjectPreservesCursorOnInvalidArrayPayloads(t *testing.T) {
 			value: "not a sequence",
 		},
 		{
-			name:  "binary sequence invalid child object",
-			kind:  lexer.BinaryObjectSequence,
+			name: "binary sequence invalid child object",
+			kind: lexer.BinaryObjectSequence,
 			value: &lexer.BinaryObjectSequence{
 				TopLevelCount: 1,
 				Objects:       []lexer.BinaryObject{{Type: 1, Value: "not an integer"}},
