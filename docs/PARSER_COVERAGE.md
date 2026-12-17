@@ -479,3 +479,10 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 最新 main HEAD：`8abd3810fb8f2e3f80327e38441a02facdaaff90`。Lexer 173、Parser 137 个顶层 Test/Fuzz 声明，未发现重名；测试文件仍仅 `lexer/lexer_test.go`、`parser/parser_test.go`。
 - Go CI Run `50069664656` 的 test job 以 failure 结束，但 `runner_id=0`、`steps=[]`；Runner smoke test Run `50069664896` 的已完成平台 jobs 也未分配 runner、没有步骤。失败发生在执行环境启动前。
 - 本轮新增测试未实际编译或执行；未生成 coverprofile，100% 语句覆盖率目标仍未验收。
+
+
+## 2026-12-17 — Negative parser cursor guard
+
+- 审计 `Parser.current()` 时发现仅判断 `pos >= len(tokens)`，若内部游标意外为负数会发生切片越界 panic。现增加 `pos < 0` 防护，非法游标返回零值 Token 与 `false`；`endPosition()` 在该边界下回退到最后一个 Token 的 End 位置。
+- 在既有 `parser/parser_test.go` 新增 `TestParserInternalBoundaryHelpersRejectNegativeCursor`，覆盖非法游标读取与错误位置回退。未新增测试文件。
+- 生产代码提交：`20aab13`；测试提交：`3429ccb`；格式整理：`d1e04a9`。本轮测试未能在 Go runner 上实际执行，覆盖率仍未测量。
