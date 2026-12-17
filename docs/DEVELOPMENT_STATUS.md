@@ -70,8 +70,8 @@ go vet ./...
 
 ## 最新验证状态（2026-12-17）
 
-- 最新可见 GitHub Actions：Run 257，commit `5d4f609097cb91044b8eb91875a28457393bee5a`。
-- Job `test` 结果为 failure，但 GitHub job 返回 `steps=null`、`logs_url=null`，没有任何 step 级执行记录。随后新增 Parser 防御性错误路径测试，提交 `65295d907bdd96f18d903a5b0ebc3cb8362695f2`，其 CI 结果待检查。
+- 最新可见 GitHub Actions：Run 258，测试提交 `65295d907bdd96f18d903a5b0ebc3cb8362695f2`。
+- Job `test` 结果为 failure，但 GitHub job 返回 `steps=null`、`logs_url=null`，没有任何 step 级执行记录。Run 258 对应测试提交同样未提供 runner steps 或日志，不能确认源码是否被执行。
 - 因此当前仍不能判断是源码编译失败、测试失败，还是 runner 分配/启动基础设施故障；不得将其标记为代码测试失败或通过。
 - 本轮新增 Lexer BOS fuzz seeds 与 Parser no-panic fuzz target，尚未实际执行。
 
