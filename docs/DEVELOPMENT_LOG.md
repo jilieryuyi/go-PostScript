@@ -619,3 +619,5 @@
 - scanString 对原始 CRLF 做成对消费，输出一个 LF；单独 CR 和 LF 行为保持一致。
 - 现有 TestStringLineEndingNormalization 已覆盖 LF、CR、CRLF 三种输入，保持测试文件集中。
 - 当前 Actions Runner 初始化故障仍阻断测试验证，尚无真实覆盖率数据。
+- 扩展 `TestLexNestedStringAndLineContinuation`，将转义续行的 LF、CR、CRLF 组合纳入同一组回归测试。
+- 测试提交：`aab3e2c303b7714be6bf183f5fe9daaa9f20b77a`。
