@@ -430,3 +430,12 @@
 - 提交：e8b5efaa718897ba41b8f8c9b56c7856f647f2fc。
 - 对应 Go CI Run 50092066445 / Job 154440614661 已失败，但 Jobs API 返回 steps=null；Runner Diagnostic Run 50092066473 的已完成 smoke jobs 同样没有步骤。当前仍无证据表明 Go 测试命令实际执行。
 - 本次补测是基于源码分支审查的针对性用例，不代表已获得覆盖率增量。Parser/Lexer coverprofile 仍未生成，100% 语句覆盖率目标仍未验收。
+
+
+## 2026-12-17 — Public Parser nil-receiver branch and latest runner audit
+
+- `main` HEAD is `3a9772b23ef85a3da28bbd27147473014cda478e` (`style(parser): normalize nil receiver test spacing`). The preceding test commit `f1c19b06960e8d3faef943ad5d59887f580d8db4` adds `TestParseNilReceiverReturnsSyntaxError` to the existing `parser/parser_test.go`; the follow-up only normalizes blank-line spacing.
+- The new test checks the public `(*Parser).Parse()` nil-receiver path: nil Program, `*SyntaxError`, exact message, and zero position. No additional test file was created.
+- Push-triggered Go CI run `50093235220` and Parser/Lexer Coverage run `50093235087` both failed. Their jobs (`154444790736` and `154444789728`) expose `steps=null`, `logs_url=null`; direct step queries return empty arrays. Runner Diagnostic run `50093235199` also shows Ubuntu 22.04, Ubuntu 24.04, and Windows smoke jobs failing without steps; macOS was still queued at the latest poll.
+- These records do not show that checkout, Go setup, `go test`, coverage collection, race, fuzz, or vet executed. The current connection cannot retrieve job logs (`BlobNotFound`) or coverage artifacts. The failure remains an execution/runner-startup blocker, not evidence of a source-level test failure.
+- No coverage percentage is inferred from test counts or static inspection. Lexer and Parser statement coverage remain **unmeasured**; 100% is not accepted. Keep tests consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`; resume coverage-driven test additions only after a real runner produces `lexer.cover` and `parser.cover`.
