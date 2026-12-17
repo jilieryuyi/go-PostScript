@@ -3890,9 +3890,9 @@ func TestCompositeDepthIsRestoredAfterEveryExit(t *testing.T) {
 		},
 		{
 			name: "array child error",
-			p: New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.ArrayEnd}, {Kind: lexer.EOF}}),
+			p: New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Illegal}, {Kind: lexer.ArrayEnd}}),
 			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
-			wantErr: false,
+			wantErr: true,
 		},
 		{
 			name: "array unterminated",
