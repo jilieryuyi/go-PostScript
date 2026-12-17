@@ -517,3 +517,14 @@
 - 专用 Parser/Lexer Coverage workflow 配置仍包含完整测试、独立 coverprofile 和 100% 门禁；但最新 main 提交仅修改文档，不会触发其 path-filter push 事件。当前没有新的 coverprofile。
 - 因此本轮不虚构覆盖率，也不盲目添加测试或修改解析器逻辑。Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收；测试文件继续分别集中于 `lexer/lexer_test.go` 和 `parser/parser_test.go`。
 - 下一步应先确认 GitHub Actions Runner/Job 启动恢复，再对实际代码提交执行完整测试和两个包的独立覆盖率采集；按报告中的未覆盖语句补测。
+
+
+## 2026-12-18 — main HEAD 5d467c8：最新 CI 启动状态复核
+
+- 当前审计基线：`main` HEAD `5d467c8ffd0d180e7963ee5782c87cdaba323b2e`（提交说明：`docs: record pre-step CI retry failure`）。
+- 该提交触发的 Go CI Run `50101797943`（run #1285）已结束为 failure；Job `154476941122` 的 Jobs API 返回 `steps=null`、`logs_url=null`，Run artifacts 为空。没有 checkout、Go setup、`go test` 或覆盖率命令的执行证据。
+- 同提交 Runner Diagnostic Run `50101797685`（run #573）在本次检查时仍为 queued，尚无 Runner 恢复结论。
+- Parser/Lexer 专用覆盖率工作流仍配置独立 coverprofile 与严格 100.0% 门禁；但当前文档提交没有触发其源码路径过滤规则，因而不能据此获得新的覆盖率数据。
+- 测试布局保持不变：Parser 集中于 `parser/parser_test.go`，Lexer 集中于 `lexer/lexer_test.go`。未新增分散测试文件。
+- Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。当前阻塞仍是 Actions Job 未进入 Runner，而非已证实的代码测试失败；不以静态推测伪造覆盖率或盲目修改解析器。
+- 下一步：先恢复可执行 Runner/本地 Go 环境；随后执行 `go test ./...`、分别生成 `lexer.cover` 与 `parser.cover`，按 `go tool cover -func` 的实际未覆盖语句在现有模块测试文件中补齐。
