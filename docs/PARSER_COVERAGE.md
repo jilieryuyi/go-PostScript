@@ -288,3 +288,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Commit: `f84a5dd`.
 - This is a control-flow cleanup, not a claim of increased measured coverage. Go tests and coverage have not been executed in this environment.
 - CI follow-up: Go CI Run `50037671829` and Runner Diagnostic Run `50037671714` both failed before step initialization. Their jobs report `steps=null` and `logs_url=null`; no test or coverage result is available.
+
+## 2026-12-17 — Reject malformed encoded-name token payloads
+
+- Parser atom dispatch previously accepted `lexer.EncodedName` with any payload type and silently treated non-`EncodedSystemName` values as non-executable. The lexer contract emits `EncodedSystemName` when a system-name reference remains unresolved; a malformed payload must be a syntax error, not a silently reinterpreted name.
+- Added explicit payload validation in `parseObject` and `TestParseRejectsMalformedEncodedNamePayload` for nil, string, integer, and wrong-pointer payloads. Existing valid encoded-name tests continue to cover literal/executable attributes.
+- Changes are confined to `parser/parser.go` and the existing `parser/parser_test.go`.
+- Commits: `0829393` (fix), `1cd66d2` (tests).
+- Tests have not been executed in a Go runtime; coverage remains unmeasured.
