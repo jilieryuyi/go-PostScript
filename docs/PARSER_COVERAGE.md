@@ -266,3 +266,11 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 本轮再次尝试通过本地容器克隆仓库时，DNS 无法解析 `github.com`；本地环境虽有 Go 1.23.2，但没有取得仓库源码副本，不能据此声称执行过本项目测试。
 - 因此本轮没有实际执行 `gofmt`、`go test ./...`、race、fuzz、vet，也没有生成 `lexer.cover` / `parser.cover`。覆盖率继续标记为**未测量**；Actions job failure 不能解释为测试断言失败或通过。
 - 继续保持测试集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`。在 runner 启动问题解决前，不为制造提交而盲目增加重复用例；下一有效验收动作仍是取得可执行环境，运行全量测试和两个包的独立 coverprofile，再依据实际未覆盖语句补测。
+
+
+## 2026-12-17 — Go CI #1083 / Runner Diagnostic #371 结果核验
+
+- 文档提交 `4bac60df4a35078abd16aa91b50b5b2ccbf3c1e8` 触发 Go CI Run `50057453196`（#1083）与 Runner Diagnostic Run `50057453128`（#371）；两个 run 均 completed/failure。
+- Go CI Job `154319249321` 与四个平台诊断 Jobs（macOS `154319249249`、Ubuntu 22.04 `154319249717`、Windows `154319249744`、Ubuntu 24.04 `154319249767`）均未返回步骤记录（`steps=null`）或日志 URL（`logs_url=null`）。两个 run 的 artifacts 均为空。
+- 因此 CI workflow 中虽配置了 gofmt、`go test ./...`、独立 coverprofile、race、fuzz、vet，但本次运行没有证据表明任何步骤已执行。此次 failure 不能当作 Go 测试断言失败，也不能当作测试通过。
+- 本次未产生 `lexer.cover` / `parser.cover`；Lexer/Parser 语句覆盖率仍为**未测量**。测试文件继续分别集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`；下一步必须取得真实执行日志与两个包的覆盖率报告，再按未覆盖语句补测。
