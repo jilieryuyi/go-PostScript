@@ -378,3 +378,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 本轮再次尝试在执行容器中克隆 `main`，但 DNS 无法解析 `github.com`，本地源码执行路径同样不可用。当前连接未提供可执行的 Go 环境或有效 Actions Runner。
 - 没有生成 `lexer.cover` / `parser.cover`；Lexer 与 Parser 语句覆盖率继续标记为**未测量**，语言解析 100% 覆盖率目标仍未验收。本轮不在没有运行反馈时添加猜测性测试或修改解析生产代码。
 - 后续门禁：先恢复 GitHub Actions Runner 或源码可达的 Go 环境，执行 `go test ./...`，分别生成 Lexer/Parser coverprofile，并以 `go tool cover -func` 的未覆盖语句为依据，在现有两个模块测试文件内集中补测。
+
+
+## 2026-12-18 — Go CI 第 2 次尝试仍未启动 Runner
+
+- 对 Go CI Run `50097658427`（main HEAD `6b850d9ae4de4646780d41f9e8d5dce34ddb145a`）执行失败任务重跑，GitHub 接受请求。Attempt 2 的 Job `154460892411` 随后仍以 failure 结束，Jobs API 返回 `steps=null`、`logs_url=null`，没有 Runner/测试步骤执行证据。
+- 本次重跑未能提供 Go 测试或覆盖率数据。Parser/Lexer 语句覆盖率仍为**未测量**，100% 目标仍未验收。
+- 未修改解析器生产代码或增加测试文件；模块测试继续集中在 `parser/parser_test.go` 与 `lexer/lexer_test.go`。在获得可执行环境前，避免以静态推测代替真实覆盖率驱动开发。
