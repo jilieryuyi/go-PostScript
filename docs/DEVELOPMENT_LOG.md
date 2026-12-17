@@ -181,3 +181,11 @@
 - 静态审计：Lexer 173 个、Parser 132 个顶层 Test/Fuzz 声明，均无重复函数名；测试文件总数仍为两个：`lexer/lexer_test.go`、`parser/parser_test.go`。
 - 对最新 HEAD 触发的 Go CI Run `50068566846`，Job `154357706199` failure、`runner_id=0`、`steps=[]`；Runner Diagnostic Run `50068567143` 的 Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个 Job（`154357705116`、`154357705630`、`154357705632`、`154357705777`）也全部 `runner_id=0`、`steps=[]`。Go 命令没有执行。
 - 当前无可用 Go 执行结果和 coverprofile；本轮新增测试未验证编译/通过。Lexer/Parser 语句覆盖率仍为未测量，100% 目标未验收。
+
+
+## 2026-12-17 — Binary array reference 边界补测
+
+- 在既有 `parser/parser_test.go` 增加 `TestBinaryObjectNodeRejectsInvalidArrayReferenceRanges`，覆盖二进制数组引用的负 offset、负 length、offset 超出对象表、length 超出对象表四类非法范围，并校验错误位置。
+- 新增测试随后整理格式，未新增测试文件、未修改生产解析代码。
+- 代码提交：`609fd02`；格式整理提交：`4c596c4`。
+- 本轮尚未取得 Go runner 执行结果，因此新增测试未宣称通过；语句覆盖率仍未测量。
