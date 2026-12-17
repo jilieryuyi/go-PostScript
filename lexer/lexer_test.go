@@ -81,12 +81,14 @@ func TestLexErrors(t *testing.T) {
 }
 
 func TestLexNestedStringAndLineContinuation(t *testing.T) {
-	got, err := New([]byte("(outer(inner)\\\ncontinued)")).All()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got[0].Value != "outer(inner)continued" {
-		t.Fatalf("got %q", got[0].Value)
+	for _, source := range []string{"(outer(inner)\\\ncontinued)", "(outer(inner)\\\rcontinued)", "(outer(inner)\\\r\ncontinued)"} {
+		got, err := New([]byte(source)).All()
+		if err != nil {
+			t.Fatalf("%q: %v", source, err)
+		}
+		if got[0].Value != "outer(inner)continued" {
+			t.Errorf("%q decoded as %q", source, got[0].Value)
+		}
 	}
 }
 
