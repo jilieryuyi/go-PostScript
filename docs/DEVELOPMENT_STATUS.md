@@ -737,3 +737,15 @@
 - This commit triggered Go CI Run `50186374582`, Runner Diagnostic Run `50186374639`, and Parser and Lexer Coverage Run `50186374625`. All three failed; jobs `154772056269`, `154772056176`, and `154772056515` returned `steps=null`. The `ubuntu-latest` coverage job also failed before its first step, so there is no evidence that changing only the `ubuntu-24.04` label would resolve the issue.
 - No Go command ran and no coverage artifact was produced. Lexer/Parser statement coverage remains **unmeasured**; 100% is not verified. Keep tests consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`.
 - Further blind retries or workflow-only commits are not useful until a repository/organization administrator checks hosted-runner availability, Actions billing/usage, and Actions policies. Once execution is restored, run `go test ./...` and collect both package coverage profiles before changing parser code.
+
+
+
+## 2026-12-18 最新复核（main HEAD 658e74a）
+
+- 当前基线：`main` HEAD `658e74a0b2edd8d694c880b1d25f8c29aa85b9da`；本轮未切换分支。
+- 最新 Go CI Run `50186427641` 的 test Job `154773348866` completed/failure；Jobs API 返回 `steps=null`，Steps API 返回空数组。最新 Runner Diagnostic Run `50186427458` 的单 Ubuntu job `154774908637` 同样 failure 且无 steps。两个 job 均没有进入 checkout、Go setup 或 shell 命令；Go CI job 日志下载返回 `BlobNotFound`。
+- 本轮再次尝试本地浅克隆 `main`，仍因执行容器 DNS 无法解析 `github.com` 失败；没有本地源码工作树，不能运行 Go 命令。
+- 源码树复核：Lexer 实现文件仍为 `lexer/lexer.go`、`lexer/binary.go`、`lexer/system_names.go`，测试集中于 `lexer/lexer_test.go`（173 个 Test/Fuzz 声明）；Parser 实现集中于 `parser/parser.go`，测试集中于 `parser/parser_test.go`（156 个 Test/Fuzz 声明）。没有新增分散测试文件。
+- **Lexer / Parser 语句覆盖率仍为未测量，100% 目标未验收。** 本轮没有 coverprofile、未覆盖语句清单或真实测试执行结果；不根据静态猜测修改生产解析器，也不为增加测试数量而堆叠用例。
+- 当前 CI 已配置全量测试、两个包独立 coverprofile、100.0% 门禁、Race、Fuzz、Vet；但 Runner 未启动，配置不等于执行结果。停止无诊断增量的重复重跑。
+- 下一步阻塞项：需要仓库/组织管理员检查 GitHub Actions hosted-runner 可用性、Billing/使用额度、并发限制与 Actions 策略；或恢复本地 GitHub DNS/网络。执行通道恢复后，按 `go test ./...` → Lexer/Parser 独立 coverprofile → 按真实未覆盖语句补测（仍分别写入现有两个测试文件）→ Race/Fuzz/Vet 的顺序验收。
