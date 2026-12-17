@@ -531,3 +531,12 @@
 - 在既有 `parser/parser_test.go` 增加字符串、nil、无符号整数三种非法元素回归用例。
 - 实现提交：`133af41b9856f5b5ea86fd6b852e36f0fee25f6c`；测试提交：`832ad601eed0ebfc03f9c2ffb6aa433d43f1b2c8`。
 - 本次提交尚未取得有效 CI 执行结果；此前 Runner 的失败记录没有步骤与日志，不作为测试结论。
+
+
+## 2026-12-17 — 校验 Binary Object Sequence 对象载荷类型
+
+- 发现 Parser 对外部构造或损坏的 `BinaryObjectSequence` 只校验对象类型码，却没有验证 `BinaryObject.Value` 与类型码是否匹配，可能把错误类型的值包装成 Integer、Real、Boolean、String 等 AST Token。
+- 增加各支持对象类型的载荷类型校验：Null/Mark 必须为 nil；Integer 为 int64；Real 为 float64；Name/ImmediatelyEvaluatedName 为 string 或 EncodedSystemName；Boolean 为 bool；String 为 string；Array 为 BinaryArrayReference。
+- 在既有 `parser/parser_test.go` 中集中增加 9 类类型错配用例。
+- 实现提交：`951cb671a61a78c39aaac8df1ee88730850bc55d`；测试提交：`c14fe9776b1608dbd5e14fc02e978efe8637c0c2`。
+- 尚未获得该提交对应的 CI Run；不能据此宣称测试通过。
