@@ -566,3 +566,12 @@
 - 依据 PLRM 3.14：多个 name 对象共享同一字符串值不仅合法，而且被明确鼓励；Name/String 字符数据没有 8 字节对齐要求。参考 PLRM Binary Encoding Details。
 - 提交：`2300d53c1c64002ddfe3cd0dd74ec759f8664b94`。
 - 当前未取得可用的 CI step 日志；测试执行状态仍待验证。
+
+
+## 2026-12-17 — BOS Name/String 共享数据区覆盖
+
+- 新增 `TestLexBinaryObjectSequenceSharedNameAndStringStorage`，验证 Name 与 String 对象可以引用同一字符数据区间，并分别保留正确的字符串值。
+- 与既有 `TestLexBinaryObjectSequenceSharedNameStorage` 配合，覆盖同类型 Name 共享以及跨 Name/String 类型共享两条正向路径。
+- 测试集中在 `lexer/lexer_test.go`，未新增文件；本轮未修改解码器实现。
+- 提交：`f9e66d2ec9d39ed5927d6c949afbe6eac6eab1d9`。
+- Actions 未提供有效 step 日志，执行状态待验证。
