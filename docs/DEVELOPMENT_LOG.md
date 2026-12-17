@@ -1158,3 +1158,11 @@
 - 继续复用 `parser/parser_test.go`，不拆分测试文件；未修改生产解析逻辑。
 - 测试提交：`dd0772cea95685a4fbc7459e4354c5445aefa3f4`。
 - 最近 Go CI Run 749 的 Job 未分配可执行 Runner（`steps=null`、`logs_url=null`），本次测试尚无实际执行结果；覆盖率未测量，100% 目标仍未验证。
+
+
+## 2026-12-17 — Lexer / Parser 全量分支复核与 CI Run 752 复查
+
+- 再次交叉检查 Lexer、Parser 生产代码和集中测试文件，逐类核对 token 分派、复合结构边界、EOF、深度、BOS 记录类型与引用、数字/名称/字符串编码及二进制数据边界。已有测试覆盖面广，但没有实际 coverprofile，不能把静态测试清单等同于 100% 语句覆盖率。
+- 本轮未发现可凭静态证据确认的生产逻辑缺陷，因此不做无依据的代码改动，也不增加重复用例。
+- 复查 Go CI Run 752（`50006263337`）与 Runner Diagnostic Run 40（`50006263286`）：两个 Job 均在 step 初始化前失败，`steps=null`、`logs_url=null`，无可下载测试日志、无覆盖率结果。
+- 当前阻塞仍是 GitHub Actions Runner 启动/分配；本轮没有实际执行 `gofmt`、`go test ./...`、race、fuzz、vet 或 cover。100% 语句覆盖率目标保持未验证。
