@@ -866,3 +866,8 @@ go vet ./...
 ## 2026-12-17 — BOS resolver 索引边界
 - 扩展系统名称 resolver 边界测试：对 BOS Type 3 与 Type 6 分别传入最大 `uint32` 索引（`0xffffffff`），验证 resolver 收到的索引不发生截断/符号转换，且可正常解析。测试合并在既有 `lexer/lexer_test.go`。提交：`3c77b8ab9e7b2b43cf292a0ce557e39cd36cb23c`。
 - CI 尚未提供可执行 Runner 的成功测试结果；覆盖率状态不变。
+
+
+## 2026-12-17 — BOS 字符串/名称部分重叠覆盖
+- 新增 `TestLexBinaryObjectSequenceOverlappingStringAndNameStorageAcrossEncodings`：在 BOS Type 5 字符串与 Type 3 名称之间构造合法的部分重叠数据区（字符串 `abcd`、名称引用后缀 `cd`），覆盖 128/129/130/131 四种 BOS token 编码，并验证解码值、token 类型和总长度。测试继续归并在 `lexer/lexer_test.go`。提交：`a175165287a74d9bcaa14b0e0738025382decb0d`。
+- 尚待 CI Runner 执行，未取得实际测试与覆盖率结果。
