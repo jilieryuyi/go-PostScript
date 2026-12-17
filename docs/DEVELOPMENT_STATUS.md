@@ -709,3 +709,11 @@ go vet ./...
 - 最新 main HEAD `ecfe5b3557d9cfd0b4db218247ac13c71e56d03e` 对应 Run `49991215269` / Job `154095058383`。
 - Job 启动即失败，`runner_id=0`、`steps=[]`；未执行 checkout、Go 测试、Race、Fuzz、Vet 或覆盖率采集。
 - 新增回归测试已确认存在于 main 源码，但尚未通过 Go 工具链执行验证。
+
+
+## 2026-12-17 — 扩展 opaque CRLF 跨段状态矩阵
+
+- 扩展 `TestAdvanceOpaquePreservesCRLFAcrossSegments`，增加 CR 后紧接 CRLF 的连续分段场景；逐段断言 `pendingCR` 状态，最终验证两个换行事件及 offset/line/column。
+- 保留在 `lexer/lexer_test.go` 单文件集中管理，没有新增测试文件。
+- 代码提交：`1bed9e91cdec276e89395e7d4a9e051d06438cd9`；随后细化逐段状态断言：`8e3824eeb144c968ae96f6941c63e556cdeb67ed`。
+- Go 测试尚未执行；需等待 CI runner 正常启动后获取真实结果。
