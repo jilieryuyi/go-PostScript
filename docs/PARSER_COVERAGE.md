@@ -1,0 +1,57 @@
+# Language Front-End Coverage Audit
+
+Updated: 2026-12-17
+
+## Scope
+
+This audit covers the source-language front end only:
+
+- `lexer`: byte-oriented scanning, textual PostScript tokens, binary tokens, binary object sequences, source positions, and lexical diagnostics.
+- `parser`: structural parsing, composite delimiters, execution attributes, binary object materialization, nesting limits, and syntax diagnostics.
+
+It does **not** claim complete PostScript LanguageLevel 1/2/3 compatibility. Parsing coverage, Go statement coverage, operator coverage, and semantic conformance are separate measurements.
+
+## Current test organization
+
+Keep tests grouped by implementation package. Related cases belong in the existing package test file; do not create one-file-per-case test sprawl.
+
+| Package | Test file | Test functions at audit | Focus |
+| --- | --- | ---: | --- |
+| lexer | `lexer/lexer_test.go` | 135 | Text grammar, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
+| parser | `parser/parser_test.go` | 99 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, attributes, source spans, concurrency/cache behavior, fuzzing |
+
+Test-function counts are inventory counts, not coverage percentages.
+
+## Coverage gates
+
+The CI workflow currently runs:
+
+1. `go test ./...`
+2. Package coverage collection for `./lexer` and `./parser`
+3. `go test -race ./...`
+4. Lexer source fuzzing
+5. Parser source fuzzing
+6. Parser arbitrary-token-stream fuzzing
+7. `go vet ./...`
+
+Coverage profiles are uploaded as the `parser-coverage-reports` artifact when the runner reaches those steps.
+
+The most recent push run inspected for commit `6ee562182d657fbebba830db7a34deb1edf66ebd` concluded with failure. The GitHub Actions job records exposed no step list, and the job-log endpoint returned no stored log. Therefore this audit cannot attribute the failure to Go code or report a measured statement-coverage percentage. Do not treat an unavailable report as zero coverage or as a passing test run.
+
+## Rules for the 100% parser-implementation coverage target
+
+- Measure lexer and parser independently with `go test -coverprofile` and `go tool cover -func`.
+- Close every uncovered statement/branch with a behavior-focused test; do not add tests that merely call private helpers without asserting externally meaningful behavior unless the branch is otherwise unreachable.
+- Keep malformed-input tests asserting error type, message, and source position where applicable.
+- Keep binary-format cases table-driven and grouped with their token family.
+- Preserve fuzz targets and add minimized regression cases to the package's existing test file.
+- Run the complete suite, race detector, fuzz targets, and vet after each implementation batch.
+- Report measured percentages only from actual coverage profiles. A passing CI run is required before declaring a coverage milestone complete.
+
+## Next audit sequence
+
+1. Restore a usable CI runner and collect fresh lexer/parser coverage profiles.
+2. Use the profiles to identify remaining uncovered statements in `lexer` and `parser`.
+3. Prioritize missing grammar productions and malformed syntax paths over runtime/operator work.
+4. Add related cases to `lexer/lexer_test.go` or `parser/parser_test.go`; only split files when a package's test file becomes materially difficult to navigate.
+5. Re-run all quality gates and update this audit with the measured results and commit SHA.
