@@ -165,3 +165,10 @@
 - 增加 `TestNewPreservesSharedBinarySequenceIdentityAcrossTokens`：两个 Token 引用同一个 `*BinaryObjectSequence`，验证 Parser 快照仍共享同一个克隆指针，同时与调用方对象隔离。
 - 新增用例集中在现有 Parser 测试文件，没有拆分测试文件。代码提交：`c3d31931c77de95f36ec769469037e27f112a8e8`。
 - 查询时该提交尚未返回 push workflow run；当前不能声称用例已通过。后续必须取得真实 Go CI 结果及 `go tool cover -func` 报告，才能量化解析器覆盖率。
+
+## 2026-12-17 — Token 间字节切片重叠与容量边界
+
+- 在 `parser/parser_test.go` 增加 `TestNewPreservesReverseOrderOverlappingByteSlicesAcrossTokens`，验证跨 Token 的 `[]byte` 内部视图先出现、宽视图后出现时，克隆仍保留重叠别名且与原始 backing array 隔离。
+- 增加 `TestNewPreservesSameStartSlicesWithDifferentCapacities`，覆盖相同起始地址但容量不同的 `[]any` 视图，检查克隆保留各自容量、共享容量范围内的底层存储，并隔离调用方修改。
+- 测试仍集中在 `parser/parser_test.go`。代码提交：`d055ac45380e9eef724de302d63308b63053703c`。
+- 提交查询时尚未返回对应 push workflow run。测试没有本地或 CI 执行证据，覆盖率数据仍缺失；本条记录不代表测试通过。
