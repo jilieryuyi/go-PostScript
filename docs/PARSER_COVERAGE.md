@@ -325,3 +325,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - The latest push also triggered Go CI Run `50041677286` and Runner Diagnostic Run `50041677197`; both completed with failure before usable job-step evidence was produced. This continues to indicate an Actions runner/startup or log-availability problem, not a demonstrated Go source failure.
 - No Go test suite or coverage profile was produced. The 100% Lexer/Parser statement-coverage objective remains unverified. Do not add speculative tests or alter parser behavior until execution evidence is available.
 - Test organization remains limited to the existing `lexer/lexer_test.go` and `parser/parser_test.go`; no additional test files were introduced.
+
+## 2026-12-17 — Latest runner failure and retry
+
+- Inspected the newest runs for HEAD `c277fec8181d0d1aba9fbe72da094a2546bc0590`: Go CI Run `50041760979` and Runner Diagnostic Run `50041761016` both completed with failure.
+- The Go test job `154265451867` and Ubuntu/Windows smoke jobs `154265451573` / `154265452097` all expose empty step lists. All three job-log requests return `BlobNotFound`; no runner execution or Go command is evidenced.
+- Because even the independent Ubuntu and Windows smoke jobs fail before their first step, the available evidence points to GitHub Actions runner provisioning/log infrastructure rather than a demonstrated lexer/parser regression. The exact platform-side cause is not exposed by the available job metadata.
+- Requested a failed-job retry for Go CI Run `50041760979`; GitHub accepted the request. This is only a retry request, not a successful run.
+- Coverage remains unmeasured. No source/test changes were made without executable feedback; the two-module test-file organization is unchanged.
