@@ -4640,3 +4640,36 @@ func TestParseBinaryObjectSequenceUsesDeclaredTopLevelCount(t *testing.T) {
 		t.Fatalf("object-table tail leaked into top-level AST: %#v", root.Children)
 	}
 }
+
+
+func TestParseBinaryObjectSequenceTopLevelArrayCanReferenceTailRecords(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 1, Value: int64(31)},
+			{Type: 1, Value: int64(47)},
+		},
+	}
+	program, err := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("program node count = %d, want 1", len(program.Nodes))
+	}
+	root := program.Nodes[0]
+	if root.Kind != ArrayNode || len(root.Children) != 1 {
+		t.Fatalf("top-level BOS node = %#v, want one array-reference object", root)
+	}
+	array := root.Children[0]
+	if array.Kind != ArrayNode || len(array.Children) != 2 {
+		t.Fatalf("referenced array = %#v, want two children", array)
+	}
+	if got := []any{array.Children[0].Token.Value, array.Children[1].Token.Value}; got[0] != int64(31) || got[1] != int64(47) {
+		t.Fatalf("referenced tail values = %#v, want [31 47]", got)
+	}
+}
