@@ -156,3 +156,11 @@
 - 测试仍按模块集中，没有新增测试文件；生产解析逻辑未改动。
 - 测试提交：1164919；覆盖率审计文档提交：59947ae。
 - 当前仍未获得真实 Go 测试执行和 coverprofile。最新 CI 的 job 元数据显示 runner_id=0 且 steps 为空；不能将 workflow failure 解释为测试断言失败，也不能宣称测试通过。Lexer/Parser 语句覆盖率仍未测量，100% 目标未验收。
+
+
+## 2026-12-17 — Parser composite helper 前置条件补测
+
+- 在既有 parser/parser_test.go 中增加 TestParseCompositePreconditionErrors，覆盖 parseComposite 的 nil receiver、空 token 流、非法 NodeKind、错误 closing token、错误 opening token、最大深度拒绝路径。
+- 增加 TestParseDictionaryPreconditionErrors，覆盖 parseDictionary 的 nil receiver、空 token 流、错误 opening token、最大深度拒绝路径，并检查拒绝时 depth 不被意外改变。
+- 测试仍集中在 Parser 模块原有测试文件；未增加测试文件，未改动生产解析代码。
+- 提交：2264e06。测试尚未执行；当前 Actions Runner 分配阻塞仍未解决，故不能报告编译/通过或覆盖率数值。
