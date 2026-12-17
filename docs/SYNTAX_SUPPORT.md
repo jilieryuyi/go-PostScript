@@ -242,3 +242,12 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - 将此前仍期待 FF 结束注释的三个旧用例改为验证 FF 后续内容仍属于注释，并在真正行结束符之后恢复 token 扫描；覆盖普通定界符、二进制 token 起始字节和源位置。
 - 清理 Lexer 中未被赋值的 `pendingCR` 状态分支，CRLF 由 `advance` 在消费 CR 时作为单一换行处理，避免保留不可达状态。
 - 测试仍集中在 `lexer/lexer_test.go`。本次通过 GitHub 文件提交完成，当前环境未执行 Go 测试；须以 CI 结果为准，不宣称测试通过或覆盖率达标。
+
+
+## 2026-12-17 — 二进制负载跨段 CRLF 状态修复
+
+- 复核发现：CRLF 状态不能从 Lexer 中整体删除。普通 ASCII 扫描可在 `advance` 中一次消费 CRLF，但二进制字符串/对象序列负载必须严格按负载长度消费，不能越界吞掉负载之后的 LF。
+- 恢复 `pendingCR`，并让普通 `advance` 在紧接着的 LF 到来时只消费该字节、不重复增加行号；`advanceOpaque` 在 CR 恰好位于负载末尾时保留状态。
+- `lexer/lexer_test.go` 已有 `TestAdvanceOpaquePreservesCRLFAcrossSegments` 与 `TestLexBinaryPayloadCRAtBoundaryWithFollowingLF`，覆盖 CR/LF 跨负载边界、CR 后非 LF、CRLF 完全位于负载内和 EOF 边界。
+- 这是对前一轮“删除不可达 pendingCR”修改的纠正：该状态在二进制负载跨段场景仍然可达，不能移除。提交 `afebc96` 恢复跨段状态处理。
+- 当前未获得 GitHub Actions 执行记录，不能宣称测试通过；需以 CI 实际结果为准。
