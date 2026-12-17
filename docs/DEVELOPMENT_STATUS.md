@@ -683,3 +683,12 @@
 - 本轮本地 `git clone` 仍因 DNS 无法解析 `github.com` 失败，未运行 Go 命令。专用覆盖率 workflow 已具备源码路径触发与手动触发配置；主 CI 已具备完整测试、独立 coverprofile、100.0% 门禁、Race/Fuzz/Vet。
 - 不修改解析器代码、不添加无覆盖率依据的测试。Lexer/Parser 测试仍分别集中于单个模块测试文件；覆盖率继续标记为**未测量**。
 - 后续以真实执行证据为准：先恢复 Runner 或本地网络，再跑全量测试和独立覆盖率，按遗漏语句定向补测。
+
+
+## 2026-12-18 — main HEAD 25e908b：Runner Diagnostic #612 复核
+
+- 当前审计基线：`main` HEAD `25e908b92fb9c47841c2a86f0ea3a1229c3423d8`。最新 Runner Diagnostic Run `50128387428`（#612）已结束；macOS、Ubuntu、Ubuntu 22.04、Windows 四个 smoke-test jobs 均为 failure，四者 `runner_id=0` 且 `steps=[]`，没有任何平台执行到 workflow step。
+- 最近一次可见 Go CI Run `50127294712`（#1320）的 test Job `154564902269` 同样为 failure，`runner_id=0`、`steps=[]`。这些证据指向 Actions 执行环境未启动，不能归因为 Go 源码或测试失败；当前证据仍不足以确定具体账户、组织策略或 GitHub 服务端根因。
+- 最新源码树复核：Lexer 测试声明 173 个，集中于 `lexer/lexer_test.go`；Parser 测试声明 156 个，集中于 `parser/parser_test.go`。没有新增同模块分散测试文件。声明数量不代表语句覆盖率。
+- `.github/workflows/parser-lexer-coverage.yml` 与 `.github/workflows/ci.yml` 均 active；专用工作流含 `workflow_dispatch`、全量测试、Lexer/Parser 独立 coverprofile、逐包 100.0% 门禁和 artifact 上传。当前连接能力没有 workflow-dispatch 动作，且本地执行环境此前无法解析 `github.com`，因此本轮未运行 `go test`、Race、Fuzz、Vet，也未生成 coverage profile。
+- Lexer / Parser 语句覆盖率继续为**未测量**，100% 目标未验收。本轮不修改生产解析器、不堆叠猜测性测试；保持测试分别集中在两个模块测试文件中。恢复 Runner 或本地源码执行通道后，先跑全量测试与独立 coverprofile，再按真实未覆盖语句补齐。
