@@ -337,3 +337,11 @@
 - 对 Go CI Run `50076141970` 和 Runner Diagnostic Run `50076142082` 执行 GitHub `re-run failed jobs`，两次 API 均接受重试。Go CI attempt 2 再次在约数秒内 failure，Job `154384738895` 没有 steps；诊断 attempt 2 中 Ubuntu 22.04、Ubuntu 24.04、Windows jobs 再次失败且无 steps，macOS job 在最后检查时仍 queued。
 - 重试没有恢复可见 Runner/步骤记录。没有 `go test` 实际执行证据，也没有覆盖率 profile。根因仍未能从当前 GitHub 连接确认；不将其归因于 Go 源码或测试断言。
 - 本轮仅重试失败 jobs 和记录证据，未修改解析器或测试代码；Lexer/Parser 覆盖率仍未测量，100% 目标未验收。
+
+
+## 2026-12-17 — Latest push still cannot start Actions jobs
+
+- 本次文档提交 `7befdb4` 触发 Go CI Run `50076402419` 与 Runner Diagnostic Run `50076402458`。Go CI job `154385158630` 已 failure，仍无 steps；诊断 job `154385159731`（Ubuntu 22.04）、`154385160635`（Ubuntu 24.04）、`154385160710`（Windows）已 failure 且无 steps，macOS job `154385160500` 在检查时仍 queued。
+- 对上一轮重试的 job 调用 steps/logs API：steps 返回空数组；日志下载返回 Azure `BlobNotFound`。这意味着当前连接拿不到 runner 失败的原始日志/annotation 正文，无法确认具体根因。
+- 需要仓库管理员在 GitHub 仓库 Settings → Actions → General 检查 Actions 是否启用、允许的 Actions / runner policy；并在账户或组织 Billing → Usage 查看 Actions minutes/额度与付款状态。当前连接无权读取 Actions 管理设置和 Billing 信息。请提供页面中的错误提示或截图，才能继续定位。
+- 本轮未运行 Go 测试，未生成 coverage profile；Lexer/Parser 覆盖率仍未测量，100% 目标未验收。未做猜测性代码改动。
