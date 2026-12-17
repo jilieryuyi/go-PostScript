@@ -1,0 +1,318 @@
+// Package lexer implements the PostScript lexical scanner.
+package lexer
+
+import (
+	"bytes"
+	"encoding/ascii85"
+	"fmt"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
+// Kind identifies a lexical token.
+type Kind uint8
+
+const (
+	Illegal Kind = iota
+	EOF
+	Integer
+	Real
+	Name
+	LiteralName
+	String
+	ArrayStart
+	ArrayEnd
+	ProcedureStart
+	ProcedureEnd
+	DictionaryStart
+	DictionaryEnd
+)
+
+func (k Kind) String() string {
+	switch k {
+	case EOF: return "EOF"
+	case Integer: return "Integer"
+	case Real: return "Real"
+	case Name: return "Name"
+	case LiteralName: return "LiteralName"
+	case String: return "String"
+	case ArrayStart: return "["
+	case ArrayEnd: return "]"
+	case ProcedureStart: return "{"
+	case ProcedureEnd: return "}"
+	case DictionaryStart: return "<<"
+	case DictionaryEnd: return ">>"
+	default: return "Illegal"
+	}
+}
+
+// Position is a one-based source location with a zero-based byte offset.
+type Position struct {
+	Offset int
+	Line   int
+	Column int
+}
+
+// Token is a lexical unit. Value contains decoded string data or parsed numbers;
+// Text always contains the original source spelling.
+type Token struct {
+	Kind  Kind
+	Text  string
+	Value any
+	Start Position
+	End   Position
+}
+
+// LexError describes a malformed lexical construct.
+type LexError struct {
+	Position Position
+	Message  string
+}
+
+func (e *LexError) Error() string {
+	return fmt.Sprintf("lexer: %s at %d:%d", e.Message, e.Position.Line, e.Position.Column)
+}
+
+// Lexer scans a PostScript source byte slice.
+type Lexer struct {
+	src []byte
+	off int
+	line int
+	col int
+}
+
+// New creates a lexer for source. The input is treated as a byte-oriented
+// PostScript source stream; non-ASCII bytes are preserved in strings and names.
+func New(src []byte) *Lexer {
+	return &Lexer{src: src, line: 1, col: 1}
+}
+
+// Next returns the next token, including EOF. Lexical errors are reported
+// without silently consuming malformed input as a valid token.
+func (l *Lexer) Next() (Token, error) {
+	if err := l.skipSpaceAndComments(); err != nil { return Token{}, err }
+	start := l.position()
+	if l.eof() { return Token{Kind: EOF, Start: start, End: start}, nil }
+
+	b := l.peek()
+	switch b {
+	case '[':
+		l.advance(); return l.token(ArrayStart, start, nil), nil
+	case ']':
+		l.advance(); return l.token(ArrayEnd, start, nil), nil
+	case '{':
+		l.advance(); return l.token(ProcedureStart, start, nil), nil
+	case '}':
+		l.advance(); return l.token(ProcedureEnd, start, nil), nil
+	case '(':
+		return l.scanString(start)
+	case '/':
+		return l.scanName(start, true)
+	case '<':
+		if l.hasPrefix("<<") {
+			l.advanceN(2); return l.token(DictionaryStart, start, nil), nil
+		}
+		if l.hasPrefix("<~") { return l.scanASCII85(start) }
+		return l.scanHexString(start)
+	case '>':
+		if l.hasPrefix(">>") {
+			l.advanceN(2); return l.token(DictionaryEnd, start, nil), nil
+		}
+		return Token{}, &LexError{Position: start, Message: "unexpected '>'"}
+	case ')':
+		return Token{}, &LexError{Position: start, Message: "unexpected ')'"}
+	default:
+		return l.scanWord(start)
+	}
+}
+
+func (l *Lexer) All() ([]Token, error) {
+	var out []Token
+	for {
+		t, err := l.Next()
+		if err != nil { return nil, err }
+		out = append(out, t)
+		if t.Kind == EOF { return out, nil }
+	}
+}
+
+func (l *Lexer) scanWord(start Position) (Token, error) {
+	begin := l.off
+	for !l.eof() && !isDelimiterOrSpace(l.peek()) { l.advance() }
+	if begin == l.off {
+		return Token{}, &LexError{Position: start, Message: fmt.Sprintf("unexpected byte 0x%02x", l.peek())}
+	}
+	raw := string(l.src[begin:l.off])
+	if v, ok := parseNumber(raw); ok {
+		switch n := v.(type) {
+		case int64: return l.token(Integer, start, n), nil
+		case float64: return l.token(Real, start, n), nil
+		}
+	}
+	return l.token(Name, start, raw), nil
+}
+
+func (l *Lexer) scanName(start Position, literal bool) (Token, error) {
+	begin := l.off
+	if literal { l.advance() }
+	nameStart := l.off
+	for !l.eof() && !isDelimiterOrSpace(l.peek()) { l.advance() }
+	if nameStart == l.off {
+		return Token{}, &LexError{Position: start, Message: "empty literal name"}
+	}
+	value := string(l.src[nameStart:l.off])
+	kind := Name
+	if literal { kind = LiteralName }
+	return l.token(kind, start, value), nil
+}
+
+func (l *Lexer) scanString(start Position) (Token, error) {
+	l.advance() // (
+	depth := 1
+	var out []byte
+	for !l.eof() {
+		b := l.peek()
+		l.advance()
+		switch b {
+		case '(':
+			depth++
+			out = append(out, b)
+		case ')':
+			depth--
+			if depth == 0 { return l.token(String, start, string(out)), nil }
+			out = append(out, b)
+		case '\\':
+			if l.eof() { return Token{}, &LexError{Position: start, Message: "unterminated escape in string"} }
+			esc := l.peek()
+			l.advance()
+			switch esc {
+			case 'n': out = append(out, '\n')
+			case 'r': out = append(out, '\r')
+			case 't': out = append(out, '\t')
+			case 'b': out = append(out, '\b')
+			case 'f': out = append(out, '\f')
+			case '(', ')', '\\': out = append(out, esc)
+			case '\n': // escaped line continuation
+			case '\r':
+				if !l.eof() && l.peek() == '\n' { l.advance() }
+			default:
+				if esc >= '0' && esc <= '7' {
+					n := int(esc - '0')
+					for i := 0; i < 2 && !l.eof() && l.peek() >= '0' && l.peek() <= '7'; i++ {
+						n = n*8 + int(l.peek()-'0'); l.advance()
+					}
+					out = append(out, byte(n))
+				} else {
+					// PostScript ignores the backslash for an otherwise unrecognized escape.
+					out = append(out, esc)
+				}
+			}
+		default:
+			out = append(out, b)
+		}
+	}
+	return Token{}, &LexError{Position: start, Message: "unterminated string"}
+}
+
+func (l *Lexer) scanHexString(start Position) (Token, error) {
+	l.advance() // <
+	var digits []byte
+	for !l.eof() {
+		b := l.peek(); l.advance()
+		if b == '>' {
+			if len(digits)%2 == 1 { digits = append(digits, '0') }
+			decoded := make([]byte, len(digits)/2)
+			if _, err := hexDecode(decoded, digits); err != nil {
+				return Token{}, &LexError{Position: start, Message: "invalid hexadecimal string"}
+			}
+			return l.token(String, start, string(decoded)), nil
+		}
+		if isWhite(b) { continue }
+		if !isHex(b) { return Token{}, &LexError{Position: l.position(), Message: "invalid byte in hexadecimal string"} }
+		digits = append(digits, b)
+	}
+	return Token{}, &LexError{Position: start, Message: "unterminated hexadecimal string"}
+}
+
+func (l *Lexer) scanASCII85(start Position) (Token, error) {
+	l.advanceN(2) // <~
+	begin := l.off
+	for !l.eof() && !l.hasPrefix("~>") { l.advance() }
+	if l.eof() { return Token{}, &LexError{Position: start, Message: "unterminated ASCII85 string"} }
+	encoded := l.src[begin:l.off]
+	l.advanceN(2)
+	decoded := make([]byte, len(encoded)*4/5+8)
+	n, _, err := ascii85.Decode(decoded, encoded, true)
+	if err != nil { return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()} }
+	return l.token(String, start, string(decoded[:n])), nil
+}
+
+func (l *Lexer) skipSpaceAndComments() error {
+	for !l.eof() {
+		if isWhite(l.peek()) { l.advance(); continue }
+		if l.peek() == '%' {
+			for !l.eof() && l.peek() != '\n' && l.peek() != '\r' { l.advance() }
+			continue
+		}
+		break
+	}
+	return nil
+}
+
+func parseNumber(s string) (any, bool) {
+	if strings.Contains(s, "#") {
+		parts := strings.Split(s, "#")
+		if len(parts) != 2 { return nil, false }
+		base, err := strconv.Atoi(parts[0])
+		if err != nil || base < 2 || base > 36 || parts[1] == "" { return nil, false }
+		n, err := strconv.ParseInt(parts[1], base, 64)
+		if err != nil { return nil, false }
+		return n, true
+	}
+	if strings.ContainsAny(s, ".eE") {
+		n, err := strconv.ParseFloat(s, 64)
+		if err != nil { return nil, false }
+		return n, true
+	}
+	n, err := strconv.ParseInt(s, 10, 64)
+	if err != nil { return nil, false }
+	return n, true
+}
+
+func (l *Lexer) token(k Kind, start Position, value any) Token {
+	return Token{Kind: k, Text: string(l.src[start.Offset:l.off]), Value: value, Start: start, End: l.position()}
+}
+func (l *Lexer) position() Position { return Position{Offset:l.off, Line:l.line, Column:l.col} }
+func (l *Lexer) eof() bool { return l.off >= len(l.src) }
+func (l *Lexer) peek() byte { return l.src[l.off] }
+func (l *Lexer) hasPrefix(s string) bool { return bytes.HasPrefix(l.src[l.off:], []byte(s)) }
+func (l *Lexer) advanceN(n int) { for i:=0; i<n && !l.eof(); i++ { l.advance() } }
+func (l *Lexer) advance() {
+	if l.eof() { return }
+	b := l.src[l.off]; l.off++
+	if b == '\n' { l.line++; l.col=1 } else if b == '\r' {
+		// CR is a line ending; CRLF is treated as one line break.
+		if !l.eof() && l.src[l.off] == '\n' { l.off++ }
+		l.line++; l.col=1
+	} else {
+		if b >= utf8.RuneSelf { l.col++ } else { l.col++ }
+	}
+}
+func isWhite(b byte) bool { return b == 0 || b == 9 || b == 10 || b == 12 || b == 13 || b == 32 }
+func isDelimiterOrSpace(b byte) bool {
+	if isWhite(b) { return true }
+	switch b { case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%': return true }
+	return false
+}
+func isHex(b byte) bool { return b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F' }
+func hexDecode(dst, src []byte) (int, error) {
+	const digits = "0123456789abcdef"
+	for i:=0; i<len(dst); i++ {
+		a, b := bytes.IndexByte([]byte(digits), lower(src[i*2])), bytes.IndexByte([]byte(digits), lower(src[i*2+1]))
+		if a < 0 || b < 0 { return 0, fmt.Errorf("bad hex") }
+		dst[i] = byte(a<<4|b)
+	}
+	return len(dst), nil
+}
+func lower(b byte) byte { if b >= 'A' && b <= 'F' { return b + ('a'-'A') }; return b }
