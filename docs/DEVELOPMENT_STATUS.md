@@ -1176,3 +1176,12 @@ go vet ./...
 - 同一提交对应的 Runner Diagnostic Run 96（Run ID `50014779468`）也失败。由于两个不同 workflow 分别使用 `ubuntu-24.04` 与 `windows-latest`，均没有步骤记录，现有证据更符合 GitHub-hosted runner 分配/启动层面的共同阻塞；但不能仅凭这些 API 响应断言账户额度或具体平台根因。
 - CI workflow 本身已配置基线 `go test ./...`、Lexer/Parser 独立 coverage profile、race、fuzz 与 vet。当前缺的是 runner 实际启动，而不是缺少覆盖率采集步骤。
 - 本次重试未产生测试或覆盖率证据；不修改 CI 命令、不报告测试通过。需要在 GitHub Actions 页面检查仓库/账户 runner 可用性与 billing/usage 限制，或在可访问私有仓库的本地 Go 环境执行同一套命令。
+
+
+## 2026-12-17 — Runner 启动层复核与源码静态检查
+
+- 最新 main 基线：`28ec305be2097d87bd8c2f9d931fd15a674099fe`。最新 Go CI Run 810（`50014946071`）与 Runner Diagnostic Run 98（`50014946085`）均失败。分别读取 Job Steps API，Go Job `154173611697` 和 Windows smoke-test Job `154173611988` 均返回空步骤数组；没有可供分析的测试日志。
+- Runner Diagnostic 工作流仅在 Windows Runner 启动后输出 OS、架构与 UTC 时间；其空步骤意味着连第一条 smoke-test 命令都没有开始。结合 Ubuntu Go CI 同样无步骤，进一步确认故障发生在工作流 job 执行前/runner 启动阶段；当前 API 证据仍不足以定位具体账户配额或 GitHub 服务端原因。
+- 再次静态审查 `lexer/lexer.go` 与 `lexer/binary.go`：核对源 token 分派、数字语法校验、字符串/十六进制/ASCII85、二进制数值、定长数组及 Binary Object Sequence 入口。未在无运行验证条件下发现可安全确认的新生产代码缺陷；不以猜测方式改写解析逻辑。
+- CI 已有 gofmt、全量测试、独立 lexer/parser coverprofile、race、三组 fuzz 和 vet 步骤，但 runner 没有启动，所有这些步骤均未执行。覆盖率仍无可用数据，100% 目标未验收。
+- 下一步应优先在 GitHub Actions 页面检查 runner 可用性/服务状态，或在可访问私有仓库的机器运行 `go test ./...` 与两个包的独立 coverage 命令。恢复执行后依据 `go tool cover -func` 的逐函数结果补齐遗漏，不按猜测增加测试。
