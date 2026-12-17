@@ -15,8 +15,8 @@
 - 建立词法/语法能力矩阵：`docs/SYNTAX_SUPPORT.md`。
 - 初始化 Go Module：`go.mod`（Go 1.22）。
 - 实现 Lexer 首版：数字、名称与名称转义、注释、字符串（括号/十六进制/ASCII85）、定界符和源位置。
-- 添加 Lexer 集中测试：`lexer/lexer_test.go`。
-- 实现 Parser 首版：顶层对象、数组、过程、字典的递归结构解析及错误检测。
+- 添加 Lexer 集中测试：`lexer/lexer_test.go`，覆盖名称转义、字符串转义、十六进制/ASCII85 字符串、行结束符归一化和错误输入。
+- 实现 Parser 首版：顶层对象、数组、过程、字典的递归结构解析及错误检测，并加入可配置的复合结构最大嵌套深度（默认 256）。
 - 添加 Parser 测试：`parser/parser_test.go`。
 
 ### 验证
