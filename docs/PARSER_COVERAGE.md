@@ -704,3 +704,11 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 本轮在执行容器再次尝试 `git clone --depth 1 --branch main`，仍因 DNS 无法解析 `github.com` 而失败。未获得本地工作树，因此未运行 Go 测试、Race、Fuzz、Vet 或覆盖率工具。
 - Lexer / Parser 语句覆盖率继续为**未测量**，100% 目标未验收。测试文件组织维持 `lexer/lexer_test.go` 与 `parser/parser_test.go` 各一个；本轮不凭空添加用例或修改解析器实现。
 - 下一步必须先恢复至少一条真实执行通道（Actions Runner 或本地 GitHub 网络/DNS）。一旦恢复，第一批命令为 `go test ./...`、`go test ./lexer -coverprofile=lexer.cover`、`go test ./parser -coverprofile=parser.cover`，再按覆盖率报告补齐遗漏语句。
+
+## 2026-12-18 — Go CI #1323 重试与 Runner Diagnostic #611 复核
+
+- 审计基线：`main` 当前 HEAD `bb33599b9e0a01c42635c2d97281c92eead9bd08`。对 Go CI Run `50127455018` 的 test Job 发起单 Job 重试；新 Job `154568267706` 再次 completed/failure。Jobs API 未提供可用 steps/logs，日志下载返回 `BlobNotFound`，Run 无 coverage artifacts。
+- 同提交 Runner Diagnostic Run `50127455048`：Ubuntu、Ubuntu 22.04、Windows jobs `154565458552`、`154565459053`、`154565459080` 均 failure 且无 steps；macOS job `154565459085` 在本次检查时仍 queued。诊断仍未提供可用执行环境。
+- 复核 `.github/workflows/ci.yml`：工作流已包含 gofmt、`go test ./...`、Lexer/Parser 独立 coverprofile、100.0% 门禁、race、fuzz 与 vet。由于 Job 未进入任何可观察步骤，不能将失败归因于源码，也不能声称这些命令已运行。
+- 本轮没有可用本地源码执行环境（此前克隆因 DNS 无法解析 github.com 失败），未执行 Go 测试、Race、Fuzz、Vet，未生成 `lexer.cover` / `parser.cover`。Lexer 与 Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
+- 测试组织保持模块集中：`lexer/lexer_test.go` 与 `parser/parser_test.go`。不再对无步骤失败 Job 做无效连续重试；待 Runner 恢复或取得可执行源码环境后，先运行全量测试与两个独立 coverprofile，再按真实未覆盖行补测。
