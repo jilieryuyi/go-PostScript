@@ -394,6 +394,7 @@ func FuzzLexerNeverPanics(f *testing.F) {
 			t.Fatalf("successful scan did not terminate with EOF: %#v", tokens)
 		}
 		previousEnd := 0
+		previousPosition := Position{Line: 1, Column: 1}
 		for i, token := range tokens {
 			if token.Start.Offset < previousEnd {
 				t.Fatalf("token %d starts before previous token ends: previous end=%d, token=%#v", i, previousEnd, token)
@@ -404,7 +405,17 @@ func FuzzLexerNeverPanics(f *testing.F) {
 			if token.Start.Line < 1 || token.End.Line < 1 || token.Start.Column < 1 || token.End.Column < 1 {
 				t.Fatalf("token %d has non-positive source coordinates: %#v", i, token)
 			}
+			if token.Start.Line < previousPosition.Line ||
+				(token.Start.Line == previousPosition.Line && token.Start.Column < previousPosition.Column) ||
+				token.End.Line < token.Start.Line ||
+				(token.End.Line == token.Start.Line && token.End.Column < token.Start.Column) {
+				t.Fatalf("token %d has non-monotonic source coordinates: previous=%#v token=%#v", i, previousPosition, token)
+			}
+			if token.Kind != EOF && token.Text != string(source[token.Start.Offset:token.End.Offset]) {
+				t.Fatalf("token %d text does not match its source span: text=%q span=%q", i, token.Text, source[token.Start.Offset:token.End.Offset])
+			}
 			previousEnd = token.End.Offset
+			previousPosition = token.End
 		}
 		eof := tokens[len(tokens)-1]
 		if eof.Start.Offset != len(source) || eof.End.Offset != len(source) {
