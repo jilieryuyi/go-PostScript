@@ -3243,3 +3243,74 @@ func TestLexASCII85ErrorsPointToOpeningDelimiter(t *testing.T) {
 		}
 	}
 }
+
+
+func TestLexFixedPointRepresentationCodesExhaustive(t *testing.T) {
+	tests := make([]struct {
+		code  byte
+		size  int
+		scale int
+		order binary.ByteOrder
+	}, 0, 96)
+	for code := 0; code <= 31; code++ {
+		tests = append(tests, struct {
+			code byte
+			size int
+			scale int
+			order binary.ByteOrder
+		}{byte(code), 4, code, binary.BigEndian})
+	}
+	for code := 32; code <= 47; code++ {
+		tests = append(tests, struct {
+			code byte
+			size int
+			scale int
+			order binary.ByteOrder
+		}{byte(code), 2, code - 32, binary.BigEndian})
+	}
+	for code := 128; code <= 159; code++ {
+		tests = append(tests, struct {
+			code byte
+			size int
+			scale int
+			order binary.ByteOrder
+		}{byte(code), 4, code - 128, binary.LittleEndian})
+	}
+	for code := 160; code <= 175; code++ {
+		tests = append(tests, struct {
+			code byte
+			size int
+			scale int
+			order binary.ByteOrder
+		}{byte(code), 2, code - 160, binary.LittleEndian})
+	}
+
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("representation-%d", tt.code), func(t *testing.T) {
+			src := make([]byte, 2+tt.size)
+			src[0], src[1] = 137, tt.code
+			if tt.size == 4 {
+				tt.order.PutUint32(src[2:], 1)
+			} else {
+				tt.order.PutUint16(src[2:], 1)
+			}
+			token, err := New(src).Next()
+			if err != nil {
+				t.Fatalf("Next() error: %v", err)
+			}
+			if tt.scale == 0 {
+				if token.Kind != Integer || token.Value != int64(1) {
+					t.Fatalf("token = %#v, want integer 1", token)
+				}
+				return
+			}
+			want := math.Ldexp(1, -tt.scale)
+			if token.Kind != Real || token.Value != want {
+				t.Fatalf("token = %#v, want real %g", token, want)
+			}
+			if token.Text != string(src) {
+				t.Fatalf("token text = %v, want exact binary spelling %v", []byte(token.Text), src)
+			}
+		})
+	}
+}
