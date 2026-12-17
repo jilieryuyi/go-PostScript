@@ -844,3 +844,10 @@ go vet ./...
 - 回归覆盖已合并进 `parser/parser_test.go` 现有测试，未新增测试文件。
 - 代码：`418430b6c8a123168380a9755ad60565ccb189d4`；测试：`cdbe3124343b20305c61a42959e3d0c739d2490b`。
 - 测试执行和语句覆盖率仍待可用 Runner；语言解析 100% 尚未达成/验证。
+
+
+## 2026-12-17 — BOS Type 6 Lexer 属性回归
+
+- Lexer 测试新增 Type 6 系统名称索引两种 attribute bit 的成对验证，并覆盖 unresolved 与 resolver 两种扫描模式。
+- 测试集中在 `lexer/lexer_test.go`；提交：`c669e782517764c57930da9d4929c64bc92b9ca0`。
+- 测试执行与覆盖率仍未验证。
