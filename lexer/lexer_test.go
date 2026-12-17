@@ -3617,3 +3617,29 @@ func TestBinaryScannerNilReceiversReturnLexicalErrors(t *testing.T) {
 		}
 	}
 }
+
+
+// TestSystemNameResolverFuncNilAndCallback covers both the nil adapter guard
+// and the delegated resolver path.
+func TestSystemNameResolverFuncNilAndCallback(t *testing.T) {
+	var nilResolver SystemNameResolverFunc
+	if name, ok := nilResolver.ResolveSystemName(17); name != "" || ok {
+		t.Fatalf("nil resolver returned (%q, %t), want empty name and false", name, ok)
+	}
+
+	called := false
+	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+		called = true
+		if index != 17 {
+			t.Errorf("resolver index = %d, want 17", index)
+		}
+		return "resolved", true
+	})
+	name, ok := resolver.ResolveSystemName(17)
+	if !called {
+		t.Fatal("resolver callback was not invoked")
+	}
+	if name != "resolved" || !ok {
+		t.Fatalf("resolver returned (%q, %t), want (resolved, true)", name, ok)
+	}
+}
