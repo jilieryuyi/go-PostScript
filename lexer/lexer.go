@@ -458,4 +458,4 @@ func hexDecode(dst, src []byte) (int, error) {
 	}
 	return len(dst), nil
 }
-func lower(b byte) byte { if b >= 'A' && b <= 'F' { return b + ('a'-'A') }; return b }
+func lower(b byte) byte { if b >= 'A' && b <= 'Z' { return b + ('a'-'A') }; return b }
