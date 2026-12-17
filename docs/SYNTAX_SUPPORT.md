@@ -257,7 +257,7 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 ### BOS Extended Header 的 top-level count 下限
 
 - PLRM 第三版 §3.14.2 将 binary object sequence 定义为包含一个或多个对象的单一 token；extended header 中 16-bit top-level count 为 0 不代表空数组，而是非法序列。
-- Lexer 在读取 extended header 后立即拒绝零 top-level count；空数组仍可通过一个 top-level array object（Type 9，length 0）表示。
+- Lexer 在 normal/extended header 中均拒绝零 top-level count；空数组仍可通过一个 top-level array object（Type 9，length 0）表示。Parser 也对外部构造或损坏的 `BinaryObjectSequence` 元数据执行相同的非零约束，避免接受 Lexer 不可能产生的空 BOS token。
 - 将原先接受空 extended BOS 的测试改为覆盖 128/129/130/131 四种编码均拒绝零对象数，保持测试集中于 lexer/lexer_test.go。
 
 
