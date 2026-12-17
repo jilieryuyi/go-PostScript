@@ -265,3 +265,7 @@ go vet ./...
 - 回归测试：`parser/parser_test.go` / `TestParseMissingEOFReportsEndPosition`。
 - 最新提交：`ad242df4c2f9b4dc2940b9fd6a2211ec58802d2f`。
 - CI Run 302（`49978386072`）queued；实际测试和覆盖率结果待 Runner 执行后确认。
+## 2026-12-17 — EOF 测试 fixture 纠正
+
+- `TestParseMissingEOFReportsEndPosition` 使用真实换行符，确保源位置断言验证第二行末尾，而非字面反斜杠字符。
+- 提交：`eea25ce63fcc3bf112987e4d05351c1fda5b5d91`；执行结果待 CI。
