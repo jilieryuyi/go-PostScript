@@ -18,7 +18,7 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
 | lexer | `lexer/lexer_test.go` | 137 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
-| parser | `parser/parser_test.go` | 99 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, attributes, source spans, concurrency/cache behavior, fuzzing |
+| parser | `parser/parser_test.go` | 100 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
 
@@ -54,4 +54,4 @@ The most recent push run inspected for commit `6ee562182d657fbebba830db7a34deb1e
 2. Use the profiles to identify remaining uncovered statements in `lexer` and `parser`.
 3. Prioritize missing grammar productions and malformed syntax paths over runtime/operator work.
 4. Add related cases to `lexer/lexer_test.go` or `parser/parser_test.go`; only split files when a package's test file becomes materially difficult to navigate.
-5. Re-run all quality gates and update this audit with the measured results and commit SHA.\n\nLatest grammar-corpus test commit: `784c3e24d55c5e6079e9f7e7a4e9017920f57748`. The GitHub workflow-run lookup returned no push run for this commit at the time of this update; the new tests have therefore not yet been independently confirmed by CI.
+5. Re-run all quality gates and update this audit with the measured results and commit SHA.\n\nLatest lexer grammar-corpus commit: `784c3e24d55c5e6079e9f7e7a4e9017920f57748`. Latest parser delimiter-matrix commit: `60dc9dbfa1f0179b035f0b78007b976e49e7048c`. GitHub workflow-run lookups returned no push run for these commits at the time of the audit; the new tests have therefore not yet been independently confirmed by CI.
