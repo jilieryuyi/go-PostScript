@@ -2035,6 +2035,10 @@ func TestParseCompositeTokensPreserveExactSourceSpans(t *testing.T) {
 			if tt.token.Start.Offset != tt.startOffset || tt.token.End.Offset != tt.endOffset {
 				t.Errorf("token span = [%d,%d), want [%d,%d)", tt.token.Start.Offset, tt.token.End.Offset, tt.startOffset, tt.endOffset)
 			}
+			if tt.token.Start.Offset < 0 || tt.token.End.Offset < tt.token.Start.Offset || tt.token.End.Offset > len(source) {
+				t.Fatalf("token has invalid source span [%d,%d) for %d-byte source",
+					tt.token.Start.Offset, tt.token.End.Offset, len(source))
+			}
 			if got := source[tt.token.Start.Offset:tt.token.End.Offset]; got != tt.text {
 				t.Errorf("source slice = %q, want %q", got, tt.text)
 			}
