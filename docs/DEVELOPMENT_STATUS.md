@@ -745,3 +745,10 @@ go vet ./...
 - 在既有 `parser/parser_test.go` 新增 `TestCompositeDepthRestoredAfterDirectParse`，对数组与字典的成功解析、遇到不匹配结束符、遇到 EOF 未闭合等路径，断言递归深度计数在返回后恢复为 0。
 - 继续复用 Parser 模块现有测试文件；未新增测试文件，未修改生产代码。
 - 提交：`eb7eb0ee2a0105ab3ab66adb3c21b357a1d3492a`。测试尚未由 Go 工具链执行。
+
+
+## 2026-12-17 — BOS 引用路径失败清理
+
+- 在既有 `parser/parser_test.go` 新增 `TestBinaryObjectNodeCleansReferencePathAfterFailure`：根数组引用递归展开到不支持的子对象时，验证错误返回后当前递归路径 map 已撤销本层标记，同时保留调用方预置的路径项。
+- 覆盖 `binaryObjectNode` 中递归引用路径的 defer 清理分支；未修改生产代码、未新增测试文件。
+- 提交：`e0ac0fb57848a4235086a31d010c842f89ca706b`。未执行 Go 测试。
