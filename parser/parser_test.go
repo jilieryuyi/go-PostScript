@@ -67,8 +67,16 @@ func TestParseNestingLimit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err == nil {
-		t.Fatal("expected nesting depth error")
+	_, err = NewWithMaxDepth(tokens, 2).Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("depth 2 error = %#v, want *SyntaxError", err)
+	}
+	if syntaxErr.Message != "maximum composite nesting depth exceeded" {
+		t.Errorf("depth 2 message = %q, want maximum composite nesting depth exceeded", syntaxErr.Message)
+	}
+	if syntaxErr.Position != tokens[2].Start {
+		t.Errorf("depth 2 position = %+v, want third opener %+v", syntaxErr.Position, tokens[2].Start)
 	}
 	if _, err := NewWithMaxDepth(tokens, 3).Parse(); err != nil {
 		t.Fatalf("depth 3 should parse: %v", err)
@@ -2475,5 +2483,43 @@ func TestParserInternalBoundaryHelpers(t *testing.T) {
 	p.pos = len(p.tokens)
 	if got := p.endPosition(); got != last.End {
 		t.Fatalf("endPosition() after stream = %+v, want end %+v", got, last.End)
+	}
+}
+
+
+// TestParseCompositeMismatchedClosersReportExactPosition asserts the precise
+// delimiter diagnostic for each composite parser, not merely that parsing
+// fails. This distinguishes the array, procedure, and dictionary branches.
+func TestParseCompositeMismatchedClosersReportExactPosition(t *testing.T) {
+	position := lexer.Position{Offset: 12, Line: 2, Column: 5}
+	tests := []struct {
+		name string
+		open lexer.Kind
+		close lexer.Kind
+		want string
+	}{
+		{name: "array closed by procedure delimiter", open: lexer.ArrayStart, close: lexer.ProcedureEnd, want: "mismatched closing delimiter ProcedureEnd"},
+		{name: "procedure closed by array delimiter", open: lexer.ProcedureStart, close: lexer.ArrayEnd, want: "mismatched closing delimiter ArrayEnd"},
+		{name: "dictionary closed by array delimiter", open: lexer.DictionaryStart, close: lexer.ArrayEnd, want: "mismatched closing delimiter ArrayEnd"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: tt.open, Start: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+				{Kind: tt.close, Start: position},
+				{Kind: lexer.EOF},
+			}
+			_, err := New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Message != tt.want {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.want)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("position = %+v, want %+v", syntaxErr.Position, position)
+			}
+		})
 	}
 }
