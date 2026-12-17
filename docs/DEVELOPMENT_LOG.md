@@ -1174,3 +1174,11 @@
 - 尝试本地浅克隆仓库以绕过 Actions Runner，但当前容器 DNS 无法解析 `github.com`，克隆失败；因此没有执行 `go test ./...`。
 - 静态复核 Lexer 的词法入口、数字语法、字符串与编码扫描、二进制 Token/BOS 解码及其集中式测试。没有 coverprofile 时不把静态检查当作覆盖率证据，也不猜测补写测试或改动解析逻辑。
 - 下一步仍以恢复可执行环境为先，随后采集 Lexer/Parser 分开的 coverprofile，按真实未覆盖语句补测。
+
+
+## 2026-12-17 — 重试 GitHub Actions 失败 Job（Run 756 / 44）
+
+- 检查 `.github/workflows/ci.yml`，确认已覆盖 gofmt、全量 Go tests、Lexer/Parser 独立语句覆盖率、覆盖率 Artifact、race、Lexer/Parser fuzz 和 vet；未发现遗漏验证步骤。
+- 对 Go CI Run 754 与 Runner Diagnostic Run 42 执行 failed-job rerun。重试产生 Run 756（Go CI）和 Run 44（Runner Diagnostic），但两个 Job 仍在执行步骤初始化前失败，`steps=null`、`logs_url=null`。
+- 本轮没有获得可用 Go 测试结果或覆盖率数据，也没有修改生产源码。当前阻塞已进一步确认在 Runner 执行启动阶段，而不是某个已运行的 Go 测试断言。
+- 后续优先恢复 Actions Runner 或可联网的本地 Go 执行环境，再以实际 coverprofile 驱动补测。
