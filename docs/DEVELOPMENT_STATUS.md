@@ -265,3 +265,10 @@
 - 对 Go CI Run `50071015516` 和 Runner Diagnostic Run `50071015237` 执行失败任务重跑。重跑后 Go CI job `154367080972` 与诊断 jobs `154367093945`、`154367094518`、`154367094534`、`154367094705` 仍返回 `steps=null`、`logs_url=null`；没有证据表明 runner 已启动。
 - 因 runner 未执行任何步骤，本轮仍无法取得 `go test ./...`、race、fuzz、vet 或 coverage profile 的真实结果。静态测试声明数量不是覆盖率；Lexer 与 Parser 的 100% 语句覆盖率均未验收。
 - 下一步优先恢复可用的 Go Actions runner；一旦实际执行成功，先运行 `go test ./...`，再分别生成 Lexer、Parser 的 coverage profile，按未覆盖语句逐项补测。继续保持每个模块仅使用现有集中测试文件。
+
+## 2026-12-17 — Dedicated Lexer/Parser coverage workflow
+
+- 新增 `.github/workflows/parser-lexer-coverage.yml`，仅在 main 上 Lexer/Parser、Go module 或该 workflow 变更时触发，也支持手动触发。
+- Workflow 首先执行完整的 `go test ./...`；随后分别为 `./lexer` 与 `./parser` 生成 atomic coverage profile，并输出 `go tool cover -func` 的逐函数覆盖率明细；最后上传两个 profile 作为 14 天保留的 Actions artifact。
+- 此 workflow 为覆盖率目标提供可重复、可审计的测量入口，不设置未经基线测量的虚假阈值，也不把测试声明数量当作覆盖率。
+- 本次提交后仍需以 Actions 实际运行结果为准。此前 runner jobs 多次在 runner 分配前失败，因此本地/CI 测试与 100% 覆盖率均未验收；待 runner 可用后，根据 profile 的未覆盖语句继续补入现有 `lexer/lexer_test.go`、`parser/parser_test.go`。
