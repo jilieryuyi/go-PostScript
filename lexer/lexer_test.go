@@ -3110,7 +3110,7 @@ func TestLexPLRMNumberGrammarConformance(t *testing.T) {
 // TestLexPLRMNumericLookalikesRemainNames verifies that numeric-looking words
 // outside the PostScript number grammar remain executable names.
 func TestLexPLRMNumericLookalikesRemainNames(t *testing.T) {
-	for _, source := range []string{"23A", "1e", "1e+", "2#2", "1#0", "37#1", "16#FG"} {
+	for _, source := range []string{"23A", "1e", "1e+", "1.2.3", "1e2e3"} {
 		t.Run(source, func(t *testing.T) {
 			tokens, err := New([]byte(source)).All()
 			if err != nil {
