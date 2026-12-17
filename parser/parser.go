@@ -81,14 +81,18 @@ func (p *Parser) Parse() (*Program, error) {
 			return program, nil
 		}
 		node, err := p.parseObject()
-		if err != nil { return nil, err }
+		if err != nil {
+			return nil, err
+		}
 		program.Nodes = append(program.Nodes, node)
 	}
 }
 
 func (p *Parser) parseObject() (Node, error) {
 	tok, ok := p.current()
-	if !ok { return Node{}, &SyntaxError{Message: "unexpected end of token stream"} }
+	if !ok {
+		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
+	}
 	switch tok.Kind {
 	case lexer.ArrayStart:
 		return p.parseComposite(ArrayNode, lexer.ArrayEnd)
@@ -102,9 +106,11 @@ func (p *Parser) parseObject() (Node, error) {
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "unexpected EOF"}
 	case lexer.Illegal:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "illegal token"}
-	default:
+	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.String:
 		p.pos++
 		return Node{Kind: AtomNode, Token: tok}, nil
+	default:
+		return Node{}, &SyntaxError{Position: tok.Start, Message: fmt.Sprintf("unknown token kind %d", tok.Kind)}
 	}
 }
 
@@ -130,7 +136,9 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error)
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "mismatched closing delimiter " + tok.Kind.String()}
 		}
 		child, err := p.parseObject()
-		if err != nil { return Node{}, err }
+		if err != nil {
+			return Node{}, err
+		}
 		node.Children = append(node.Children, child)
 	}
 }
@@ -160,12 +168,16 @@ func (p *Parser) parseDictionary() (Node, error) {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "mismatched closing delimiter " + tok.Kind.String()}
 		}
 		child, err := p.parseObject()
-		if err != nil { return Node{}, err }
+		if err != nil {
+			return Node{}, err
+		}
 		node.Children = append(node.Children, child)
 	}
 }
 
 func (p *Parser) current() (lexer.Token, bool) {
-	if p.pos >= len(p.tokens) { return lexer.Token{}, false }
+	if p.pos >= len(p.tokens) {
+		return lexer.Token{}, false
+	}
 	return p.tokens[p.pos], true
 }
