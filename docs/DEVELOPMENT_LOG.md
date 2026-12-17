@@ -971,3 +971,10 @@
 - 新增直接调用 `parseComposite` / `parseDictionary` 的回归测试，覆盖成功、错配结束符、未闭合 EOF 三种返回路径，确保 defer 清理深度计数。
 - 测试集中追加至 `parser/parser_test.go`，未增加分散文件。
 - 提交：`eb7eb0ee2a0105ab3ab66adb3c21b357a1d3492a`；未声称测试已运行。
+
+
+## 2026-12-17 — BOS 引用路径回滚回归
+
+- 新增递归展开失败后的路径清理测试，使用一个有效数组引用指向不支持的对象类型，确保 `binaryObjectNode` 错误返回后不会污染复用的 path map，并保留调用方已有标记。
+- 测试追加到 `parser/parser_test.go`；无生产代码变更。
+- 提交：`e0ac0fb57848a4235086a31d010c842f89ca706b`；测试未执行。
