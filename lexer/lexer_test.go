@@ -1920,7 +1920,7 @@ func TestAdvanceOpaquePreservesCRLFAcrossSegments(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			l := New([]byte{'\\r', tt.second})
+			l := New([]byte{'\r', tt.second})
 			l.advanceOpaque(1)
 			if l.position() != (Position{Offset: 1, Line: 2, Column: 1}) {
 				t.Fatalf("position after first segment = %+v", l.position())
