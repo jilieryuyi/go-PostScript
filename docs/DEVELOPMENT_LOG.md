@@ -490,3 +490,12 @@
 - 在既有 `parser/parser_test.go` 增加 `TestBinaryObjectNodeErrorsPreserveSourcePosition`，集中覆盖六类错误的位置保留。
 - 提交：`1b56fc6f4d2538a1848636d5df0f71ae1992438b`（实现）；`2e3af048c2981d263c7c7d841d7e1ce994e1269b`（测试）。
 - 最新代码提交对应 push workflow 暂未返回运行记录；之前 Run 293 仍在任何 step 执行前失败。当前变更尚未获得 go test、race、fuzz、vet 或 coverage 的实际验证。
+
+## 2026-12-17 — Parser 缺失 EOF 的源位置诊断
+
+- 静态审阅发现 Parser 对缺失 EOF 的 token stream 返回错误时没有携带位置，调用方无法定位截断点。
+- 修复 `parser/parser.go`：token stream 缺少 EOF 时，若存在 token，使用最后一个 token 的 End 位置作为错误位置；空 token stream 保留零值位置。
+- 在现有 `parser/parser_test.go` 增加 `TestParseMissingEOFReportsEndPosition`，验证行、列、字节偏移及错误消息。
+- 测试仍集中在 Parser 模块现有测试文件，没有新增测试文件。
+- 提交：`e886acdbd9fa70e9676ace01284216118ce6dfcb`（实现）；`066a1f4971bdb65701070906b1d4475a9848fd84`（测试）；`ad242df4c2f9b4dc2940b9fd6a2211ec58802d2f`（修正字节偏移断言）。
+- 最新 CI Run 302（`49978386072`）已排队，尚未返回执行步骤或测试结果。当前不能宣称测试通过或覆盖率达标。
