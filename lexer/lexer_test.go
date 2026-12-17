@@ -1924,8 +1924,9 @@ func TestAdvanceOpaquePreservesCRLFAcrossSegments(t *testing.T) {
 			l := New(tt.source)
 			for i := range tt.source {
 				l.advanceOpaque(1)
-				if i == 0 && !l.pendingCR {
-					t.Fatal("expected pending CR at opaque segment boundary")
+				wantPendingCR := tt.source[i] == '\\r' && i+1 < len(tt.source) && tt.source[i+1] == '\\n'
+				if l.pendingCR != wantPendingCR {
+					t.Fatalf("pendingCR after segment %d = %v, want %v", i, l.pendingCR, wantPendingCR)
 				}
 			}
 			if got := l.position(); got != tt.want {
