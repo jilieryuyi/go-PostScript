@@ -820,3 +820,11 @@ go vet ./...
 - nil receiver 回归断言并入 TestParseObjectWithoutTokens，未增加测试文件。
 - 提交：388864f、f0eb940。
 - Go test / race / vet / coverage 尚未得到有效 Runner 执行结果，100% 解析覆盖率未验证。
+
+
+## 2026-12-17 — Parser 内部遍历入口 nil 防护
+
+- parse() 增加 nil receiver 检查，避免内部直接调用时因访问 current() 而 panic。
+- 回归断言并入现有 Parser 测试，不增加测试文件或测试函数。
+- 提交：10483dc、977d649。
+- 测试、Race、Vet 与 Lexer/Parser 覆盖率仍需 CI Runner 恢复后验证；100% 解析覆盖率尚未验证。
