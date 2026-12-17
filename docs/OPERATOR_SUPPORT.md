@@ -1,0 +1,55 @@
+# PostScript 操作符覆盖矩阵
+
+> 状态：清单基线，待逐项对照 Adobe PostScript Language Reference, Third Edition 校订。  
+> 本文不宣称当前操作符已实现。只有达到 `conformant` 才计入严格语义覆盖率。
+
+## 状态定义
+
+| 状态 | 含义 |
+| --- | --- |
+| not-started | 尚未分析或实现 |
+| specified | 已记录规范、参数、栈效果和错误 |
+| implemented | 已有实现，测试/语义验证不完整 |
+| tested | 模块测试通过，仍有规范差异待核对 |
+| conformant | 关键规范行为、错误和边界均有测试 |
+| unsupported | 明确不支持并记录原因 |
+
+## 功能域清单（初始索引）
+
+下表是开发分组索引，不是规范完整性声明。正式逐项清单需在 P0/P4/P7/P8 对照规范逐条补齐。
+
+| Domain | 代表性操作符 | Level | Package | Status |
+| --- | --- | --- | --- | --- |
+| Arithmetic | add, div, idiv, mod, mul, sub, neg, abs, ceiling, floor, round, truncate, sqrt, exp, ln, log, sin, cos, atan | 1 | operators/arithmetic | not-started |
+| Comparison / Boolean | eq, ne, gt, ge, lt, le, and, or, xor, not, bitshift | 1 | operators/relational | not-started |
+| Stack | dup, exch, pop, clear, count, index, roll, copy, mark, cleartomark, counttomark | 1 | operators/stack | not-started |
+| Dictionary | dict, begin, end, def, load, store, get, put, known, where, currentdict, countdictstack, dictstack, maxlength | 1 | operators/dictionary | not-started |
+| Array | array, length, get, put, getinterval, putinterval, aload, astore, forall | 1 | operators/array | not-started |
+| String | string, length, get, put, getinterval, putinterval, copy, anchorsearch, search, token | 1 | operators/string | not-started |
+| Control | exec, if, ifelse, for, repeat, loop, exit, stop, stopped, countexecstack, execstack | 1 | operators/control | not-started |
+| Type / Access | type, cvx, cvlit, xcheck, executeonly, noaccess, readonly, rcheck, wcheck | 1 | operators/type | not-started |
+| File / Stream | file, closefile, read, readhexstring, readline, write, writestring, flush, flushfile, status | 1 | operators/file | not-started |
+| Graphics State | gsave, grestore, initgraphics, setlinewidth, setlinecap, setlinejoin, setmiterlimit, setdash, setgray, setrgbcolor | 1 | operators/graphics | not-started |
+| Path / Painting | newpath, moveto, rmoveto, lineto, rlineto, curveto, closepath, stroke, fill, eofill, clip, eoclip, rectfill, rectstroke | 1 | operators/graphics | not-started |
+| Text / Font | findfont, scalefont, setfont, show, stringwidth, moveto, charpath | 1 | operators/font | not-started |
+| Level 2 additions | color spaces, patterns, forms, image/filter and resource operators | 2 | domain packages | not-started |
+| Level 3 additions | advanced color/imaging and Level 3 operators including relevant DeviceN behavior | 3 | domain packages | not-started |
+
+## 逐项记录模板
+
+规范核对时，为每个操作符补充独立记录或结构化表格字段：
+
+- Name / LanguageLevel / Domain
+- Specification section
+- Operand types and stack effect
+- Side effects and access checks
+- Standard errors
+- Implementation package and test location
+- Status and known deviations
+
+## 统计规则
+
+- 名称已注册但行为不完整：不计入严格覆盖率。
+- 部分支持必须注明缺失语义，不得标记 conformant。
+- Level 2/3 需区分操作符是否引入于该级别，以及设备是否具备对应能力。
+- 每次更新需记录清单版本和核对依据。
