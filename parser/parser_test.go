@@ -3932,3 +3932,20 @@ func TestCompositeDepthIsRestoredAfterEveryExit(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParserInternalBoundaryHelpersRejectNegativeCursor(t *testing.T) {
+	last := lexer.Token{
+		Kind:  lexer.Integer,
+		Start: lexer.Position{Offset: 2, Line: 1, Column: 3},
+		End:   lexer.Position{Offset: 5, Line: 1, Column: 6},
+	}
+	p := New([]lexer.Token{last})
+	p.pos = -1
+	if got, ok := p.current(); ok || got != (lexer.Token{}) {
+		t.Fatalf("current() at negative cursor = (%+v, %t), want zero token and false", got, ok)
+	}
+	if got := p.endPosition(); got != last.End {
+		t.Fatalf("endPosition() at negative cursor = %+v, want final token end %+v", got, last.End)
+	}
+}
