@@ -353,3 +353,11 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - Go CI Job `154319249321` 与四个平台诊断 Jobs（macOS `154319249249`、Ubuntu 22.04 `154319249717`、Windows `154319249744`、Ubuntu 24.04 `154319249767`）均未返回步骤记录（`steps=null`）或日志 URL（`logs_url=null`）。两个 run 的 artifacts 均为空。
 - 因此 CI workflow 中虽配置了 gofmt、`go test ./...`、独立 coverprofile、race、fuzz、vet，但本次运行没有证据表明任何步骤已执行。此次 failure 不能当作 Go 测试断言失败，也不能当作测试通过。
 - 本次未产生 `lexer.cover` / `parser.cover`；Lexer/Parser 语句覆盖率仍为**未测量**。测试文件继续分别集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`；下一步必须取得真实执行日志与两个包的覆盖率报告，再按未覆盖语句补测。
+
+
+## 2026-12-17 — Binary Object Sequence 边界复核与 CI #1107
+
+- 复核 `lexer/binary.go` 的 BOS 头部与记录区解析：短/扩展头、大小端选择、对象记录 8 字节边界、最早字符串/名称偏移、顶层对象数量、数组引用对齐与引用终点均有对应检查；空字符串和空数组的 value 字段按规范忽略。
+- 复核各对象类型的字段约束：null、integer、real/fixed-point、name/system-name、boolean、string、array、mark 的长度/保留字段和值域检查均已存在。当前没有发现有充分依据的解析缺陷，因此不修改生产逻辑，也不重复增加已有测试覆盖的场景。
+- 当前 main HEAD 为 `9eda0f6276ac31e904f72c620010a77278b24be6`。该提交触发 Go CI Run `50063357752`（#1107）与 Runner Diagnostic Run `50063357705`（#395）；Go CI job `154339653646` 以及四个平台 smoke-test jobs（`154339653890`、`154339654306`、`154339654465`、`154339654595`）均 failure，且全部 `steps=null`、`logs_url=null`。没有证据表明 workflow 已执行 checkout 或 Go 命令。
+- 因此没有可核验的 `go test ./...` 结果，也没有 Lexer / Parser coverprofile；覆盖率继续为**未测量**。本轮仅完成源码审计和 CI 状态核对，不能据此宣称测试通过或达到 100%。
