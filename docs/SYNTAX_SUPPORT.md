@@ -234,3 +234,11 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 
 ### 注释与 Form Feed 边界
 - 修复注释终止规则：Form Feed（FF，`\\f`）仍是 PostScript 空白，但不终止 `%` 注释；注释仅在 CR、LF 或 CRLF 结束。新增 `TestLexFormFeedDoesNotTerminateComment`，同时验证 FF 在注释外仍可分隔 token。实现提交 `e0065e9f7dad6d518701534248561647c9f476a6`，回归测试提交 `713c4295e6021235dc1fbc2f63a6708765ad955b`。
+
+
+## 2026-12-17 — 注释行结束符回归用例统一
+
+- 按 PLRM 规则统一旧有注释测试：Form Feed（FF）属于空白，但不会终止 `%` 注释；只有 CR、LF、CRLF 才结束注释。
+- 将此前仍期待 FF 结束注释的三个旧用例改为验证 FF 后续内容仍属于注释，并在真正行结束符之后恢复 token 扫描；覆盖普通定界符、二进制 token 起始字节和源位置。
+- 清理 Lexer 中未被赋值的 `pendingCR` 状态分支，CRLF 由 `advance` 在消费 CR 时作为单一换行处理，避免保留不可达状态。
+- 测试仍集中在 `lexer/lexer_test.go`。本次通过 GitHub 文件提交完成，当前环境未执行 Go 测试；须以 CI 结果为准，不宣称测试通过或覆盖率达标。
