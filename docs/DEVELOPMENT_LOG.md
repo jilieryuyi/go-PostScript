@@ -780,3 +780,10 @@
 - 新增 `TestLexMalformedNameEscapeBeforeBinaryToken`，覆盖不完整名称转义在二进制 token 引导字节处终止时的错误类型和源位置。
 - 所有测试仍放在 `lexer/lexer_test.go`；代码提交 `a9e705dc4c764b67c64f0c86e800bc770346cdaf`。
 - 自动化运行仍无可用步骤与日志，测试通过情况及覆盖率保持未验证状态。
+
+## 2026-12-17 — Parser BOS 载荷入口边界
+
+- 扩展为 `TestParseBinaryObjectSequenceRejectsMalformedPayloads`，集中验证 nil interface、typed-nil、错误类型载荷、负顶层对象数及顶层对象数越界。
+- 每个子用例都检查 SyntaxError 类型、统一错误消息和 Binary Object Sequence Token 的源位置。
+- 测试归并在 `parser/parser_test.go`，代码提交 `77cfc63c9d7a9d935705c8e402c6d3f7de870965`。
+- 自动化 CI 尚无可读取的 job steps/logs，测试执行与覆盖率仍待确认。
