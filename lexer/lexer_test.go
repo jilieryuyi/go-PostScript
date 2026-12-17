@@ -934,3 +934,19 @@ func TestLexBinaryObjectSequenceImmediatelyEvaluatedSystemNameIgnoresAttribute(t
 		t.Fatalf("immediately evaluated system name = %#v; literal/executable attribute must be disregarded", name)
 	}
 }
+
+func TestLexBinaryObjectSequenceExtendedHeaderLargeTopLevelArray(t *testing.T) {
+	const count = 256
+	payload := make([]byte, count*8)
+	for i := 0; i < count; i++ {
+		copy(payload[i*8:], bosObject(1, 0, uint32(i), true))
+	}
+	source := []byte{129, 0, 1, 0, 8, 0, 0, 0}
+	source = append(source, payload...)
+	tokens, err := New(source).All()
+	if err != nil { t.Fatal(err) }
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if seq.TopLevelCount != count || len(seq.Objects) != count || seq.Objects[count-1].Value != int64(count-1) {
+		t.Fatalf("extended large sequence: top=%d records=%d last=%#v", seq.TopLevelCount, len(seq.Objects), seq.Objects[len(seq.Objects)-1])
+	}
+}
