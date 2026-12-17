@@ -222,3 +222,7 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 
 ### BOS 非单调数据偏移
 - 新增 `TestLexBinaryObjectSequenceFindsEarliestSharedDataOffset`：验证对象记录按非单调顺序引用字符串数据区时，解码器仍以最早偏移确定记录区边界；覆盖四种 BOS 编码。测试数据采用第一条记录指向后段、第二条记录回指数据区起点的布局，验证记录计数与两个引用值。测试集中维护在 `lexer/lexer_test.go`。提交：`d6d6b575d7e2738e4e7d0adc7569421f6829cf09`。
+
+
+### BOS 字符串共享子区间
+- 新增 `TestLexBinaryObjectSequenceSharedStringStorageWithDifferentLengths`：验证两个 Type 5 字符串可引用同一数据区中的不同长度重叠子区间（`abcd` 与 `cd`），并覆盖四种 BOS token 编码。测试归并于 `lexer/lexer_test.go`。提交：`f00bc025d3f815700368d97ba46d7c34b4cc7169`。
