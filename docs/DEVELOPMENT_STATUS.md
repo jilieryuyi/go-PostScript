@@ -602,3 +602,9 @@ go vet ./...
 - `.github/workflows/ci.yml` 现分别执行 `FuzzParserNeverPanics`（源代码→Lexer→Parser）和 `FuzzParserArbitraryTokenStreams`（直接 Token 流→Parser）。
 - workflow 提交：`7add93816d00db5555d74916fdd473be71e9d85b`。待 Runner 正常启动后验证两项 Fuzz 是否实际执行。
 - 当前仍没有可核验的 Go 测试、Fuzz、race、vet 或 coverage 结果；100% 目标未测量。
+
+## 2026-12-17 — BOS Fuzz 边界增强
+
+- 任意 Token 流 Fuzz 现对 BOS TopLevelCount 生成负值、空序列、合法计数和越界计数；数组引用生成自引用、合法子引用、末尾空引用及越界引用。
+- 代码提交：`cd2177c56828639f04f32c355e15ede77e79cd7d`。未新增测试文件。
+- 尚未获得有效 Go Fuzz/测试日志，覆盖率仍未测量。
