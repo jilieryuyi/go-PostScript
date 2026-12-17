@@ -53,6 +53,28 @@ jobs:
           if [ -f lexer.cover ]; then go tool cover -func=lexer.cover; else echo "lexer coverage profile unavailable"; fi
           if [ -f parser.cover ]; then go tool cover -func=parser.cover; else echo "parser coverage profile unavailable"; fi
 
+      - name: Enforce 100 percent lexer and parser statement coverage
+        if: success()
+        run: |
+          set -eu
+          check_coverage() {
+            profile="$1"
+            package="$2"
+            if [ ! -s "$profile" ]; then
+              echo "$package coverage profile is missing or empty"
+              return 1
+            fi
+            report="$(go tool cover -func="$profile")"
+            printf '%s\n' "$report"
+            total="$(printf '%s\n' "$report" | awk '$1 == "total:" { print $3 }')"
+            if [ "$total" != "100.0%" ]; then
+              echo "$package statement coverage is $total; required 100.0%"
+              return 1
+            fi
+          }
+          check_coverage lexer.cover lexer
+          check_coverage parser.cover parser
+
       - name: Upload lexer and parser coverage reports
         if: always()
         uses: actions/upload-artifact@v4
