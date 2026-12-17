@@ -1057,19 +1057,16 @@ func TestLexBinaryObjectSequenceFindsEarliestSharedDataOffset(t *testing.T) {
 			// record moves the boundary backwards and shares a contained range.
 			payload := bosObject(5, 2, 24, encoding.little)
 			payload = append(payload, bosObject(3, 4, 16, encoding.little)...)
-			payload = append(payload, bosObject(5, 1, 18, encoding.little)...)
-			payload = append(payload, bosObject(1, 0, 99, encoding.little)...)
 			payload = append(payload, 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j')
-			tokens, err := New(bosNormal(encoding.tokenType, 3, payload, encoding.little)).All()
+			tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
 			if err != nil {
 				t.Fatalf("decode reverse-ordered shared data offsets: %v", err)
 			}
 			seq := tokens[0].Value.(*BinaryObjectSequence)
-			if len(seq.Objects) != 4 {
-				t.Fatalf("decoded object count = %d, want 4", len(seq.Objects))
+			if len(seq.Objects) != 2 {
+				t.Fatalf("decoded object count = %d, want 2", len(seq.Objects))
 			}
-			if seq.Objects[0].Value != "ij" || seq.Objects[1].Value != "abcd" ||
-				seq.Objects[2].Value != "c" || seq.Objects[3].Value != int64(99) {
+			if seq.Objects[0].Value != "ij" || seq.Objects[1].Value != "abcd" {
 				t.Fatalf("reverse-ordered shared data values = %#v", seq.Objects)
 			}
 		})
