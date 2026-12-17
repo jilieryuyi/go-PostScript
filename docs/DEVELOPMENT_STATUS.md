@@ -104,3 +104,11 @@ go vet ./...
 - 本轮真实 Go 测试仍未运行。
 
 - Lexer 与 Parser fuzz corpus 已加入空 array 的 `0xffffffff` offset；Lexer 另加入空 string 的 `0xffffffff` offset。按 PLRM §3.14.2，这些字段在 length=0 时必须忽略。
+
+
+## 2026-12-17 — Binary Token 137 整数类型修正
+
+- 对照 PLRM §3.14.1：16/32-bit fixed-point binary token 的 scale 为 0 时，扫描结果必须是 Integer；scale 非零时才是 Real。
+- Lexer 现在按 scale 选择 token kind；增加 32-bit/16-bit、high-order/low-order byte first 四种 scale=0 回归测试。
+- Parser 增加对应类型保持测试，确认整数不会在 AST 中被错误提升为 Real。
+- 本轮变更尚未获得真实 Go 测试执行结果。
