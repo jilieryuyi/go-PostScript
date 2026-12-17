@@ -86,7 +86,15 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 		return l.token(String, start, string(value)), nil
 	case 145, 146:
 		p, err := read(1); if err != nil { return fail(err.Error()) }
-		return l.token(EncodedName, start, EncodedSystemName{Index: uint32(p[0]), Literal: typ == 145}), nil
+		index := uint32(p[0])
+		if l.systemNames != nil {
+			name, ok := l.systemNames.ResolveSystemName(index)
+			if !ok { return fail(fmt.Sprintf("undefined system name index %d", index)) }
+			kind := Name
+			if typ == 145 { kind = LiteralName }
+			return l.token(kind, start, name), nil
+		}
+		return l.token(EncodedName, start, EncodedSystemName{Index: index, Literal: typ == 145}), nil
 	case 147, 148:
 		return fail("Display PostScript encoded user-name token is unsupported")
 	case 149:
@@ -222,13 +230,13 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 	payloadSize := totalSize - headerSize
 	if payloadSize > len(l.src)-l.off { return fail("truncated sequence payload") }
 	payload := l.src[l.off:l.off+payloadSize]
-	seq, decodeErr := decodeBinaryObjectSequence(typ, topCount, totalSize, payload, little)
+	seq, decodeErr := decodeBinaryObjectSequence(typ, topCount, totalSize, payload, little, l.systemNames)
 	if decodeErr != nil { return fail(decodeErr.Error()) }
 	l.advanceOpaque(payloadSize)
 	return l.token(BinaryObjectSequence, start, seq), nil
 }
 
-func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little bool) (*BinaryObjectSequence, error) {
+func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little bool, resolver SystemNameResolver) (*BinaryObjectSequence, error) {
 	nativeReal := typ == 130 || typ == 131
 	u16 := func(p []byte) uint16 {
 		if little { return binary.LittleEndian.Uint16(p) }
@@ -282,7 +290,13 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			case 0:
 				return nil, fmt.Errorf("object %d uses reserved user-name encoding", i)
 			case -1:
-				obj.Value = EncodedSystemName{Index: rawValue, Literal: code == 3 && !obj.Executable}
+				if resolver != nil {
+					name, ok := resolver.ResolveSystemName(rawValue)
+					if !ok { return nil, fmt.Errorf("object %d references undefined system name index %d", i, rawValue) }
+					obj.Value = name
+				} else {
+					obj.Value = EncodedSystemName{Index: rawValue, Literal: code == 3 && !obj.Executable}
+				}
 			default:
 				if int16(obj.Length) < 0 { return nil, fmt.Errorf("object %d has reserved negative name length %d", i, int16(obj.Length)) }
 				if rawValue > uint32(len(payload)) || uint64(rawValue)+uint64(obj.Length) > uint64(len(payload)) {
