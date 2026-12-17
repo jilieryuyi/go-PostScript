@@ -47,3 +47,12 @@
 - 保留较早的综合测试名称，将后续带子测试的版本重命名为 `TestCloneTokenValuePreservesSelfReferentialPayloadGraphs`，保留两组测试的断言与覆盖场景，不删除测试内容。
 - 修复提交：`4dd8fa1ff6f4d81ddf3bada007b48ca64141afa9`。测试仍集中在 `parser/parser_test.go`，没有新增测试文件。
 - 本轮尚未取得 Go 编译/测试执行结果；必须等待新提交的 Go CI 真正进入 steps，确认重复声明修复后再采集 Parser/Lexer coverprofile。语句覆盖率仍未测量。
+
+
+## 2026-12-17 — CI 重试与前端静态复核
+
+- 复核 main 当前 HEAD `e69a381f6dc3e6a4060e0d6e93fe63179b21e54d`：Parser 与 Lexer 的实现文件及集中测试文件均已重新读取；Parser 130 个、Lexer 171 个 Test/Fuzz 顶层声明无重名。
+- 检查 `.github/workflows/ci.yml`：现有流水线已包含全量 `go test ./...`、Lexer/Parser 独立 coverprofile、`go tool cover -func`、race、三组 fuzz 与 `go vet`。当前主要障碍不是缺少覆盖率采集步骤，而是 Actions job 无法启动。
+- 对 Go CI Run #1063（50053439352）与 Runner Diagnostic Run #351（50053439645）执行失败 job 重试。重试后两者仍失败；Go CI job 未提供步骤明细，步骤列表为空，job 日志下载接口返回 BlobNotFound；四个平台诊断 job 同样失败。没有证据表明 checkout、gofmt、Go 测试或覆盖率命令已经运行。
+- 本轮没有改动 Parser/Lexer 生产逻辑，也没有盲目堆叠测试。没有可执行 Go 环境，无法证明新增测试有效；覆盖率继续标记为未测量，不能宣称 100%。
+- 下一步需要恢复 Actions Runner 的可用性，或在具备 Go 1.22+ 的本地/替代 CI 环境执行现有 workflow 命令；一旦有 coverprofile，再按函数逐项补足真实缺口。
