@@ -596,7 +596,7 @@ func TestLexBinaryTokenPrimitives(t *testing.T) {
 		{"fixed16-le", []byte{137, 168, 0x80, 0xfe}, Real, float64(-1.5)},
 		{"real32-be", []byte{138, 0x3f, 0xc0, 0, 0}, Real, float64(1.5)},
 		{"real32-le", []byte{139, 0, 0, 0xc0, 0x3f}, Real, float64(1.5)},
-		{"native-real", []byte{140, 0x3f, 0xc0, 0, 0}, Real, float64(1.5)},
+		{"native-real", []byte{140, 0, 0, 0xc0, 0x3f}, Real, float64(1.5)},
 		{"boolean-false", []byte{141, 0}, Boolean, false},
 		{"boolean-true", []byte{141, 1}, Boolean, true},
 		{"short-string", []byte{142, 3, 'a', 128, 'b'}, String, string([]byte{'a', 128, 'b'})},
