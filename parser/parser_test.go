@@ -1144,8 +1144,9 @@ func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testi
 	if err != nil {
 		t.Fatalf("mutual/shared references rejected: %v", err)
 	}
-	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 6 {
-		t.Fatalf("BOS root = %#v", program.Nodes)
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != seq.TopLevelCount {
+		t.Fatalf("BOS root has %d top-level children, want %d: %#v",
+			len(program.Nodes[0].Children), seq.TopLevelCount, program.Nodes)
 	}
 	first := program.Nodes[0].Children[0]
 	if len(first.Children) != 1 || len(first.Children[0].Children) != 1 ||
