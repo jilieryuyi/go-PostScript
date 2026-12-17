@@ -1,3 +1,9 @@
+## 2026-12-18 — Go CI #1276 重试结果
+
+- 对 Go CI Run `50101031367` 的失败 test Job 发起单 Job 重试，GitHub 接受请求；重试 Job `154472738695` 再次 failure，仍为 `steps=null`。下载日志返回 `BlobNotFound`。
+- 同提交 Runner Diagnostic #564 的 Ubuntu 24.04、Windows、Ubuntu 22.04 jobs 均无 steps 并失败，macOS 检查时仍 queued。Check-runs 显示失败项各有一条 annotation，但当前连接无法读取 annotation 正文。
+- 本次重试仍未产生 Go 测试结果。没有修改源码或测试，也没有 coverage profile；Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
+
 ## 2026-12-18 — Go CI #1273 / Runner Diagnostic #561
 
 - 审计基线：`main` HEAD `d10be5b666083fe95d84cfee91a85e2038a8a01c`。Go CI Run `50100802565` 的 Job `154471585894` failure，Jobs API 无 steps；日志读取返回 `BlobNotFound`，没有测试/覆盖率执行证据。
