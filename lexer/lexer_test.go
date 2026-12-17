@@ -1677,6 +1677,27 @@ func TestLexCommentConsumesAllDelimitersUntilFormFeed(t *testing.T) {
 	}
 }
 
+func TestLexCommentSkipsBinaryTokenBytesUntilFormFeed(t *testing.T) {
+	source := []byte("before%")
+	for b := 128; b <= 159; b++ {
+		source = append(source, byte(b))
+	}
+	source = append(source, '\f')
+	source = append(source, []byte("after")...)
+
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("binary-token introducers inside comment must remain comment data: %v", err)
+	}
+	if len(tokens) != 3 || tokens[0].Kind != Name || tokens[0].Value != "before" ||
+		tokens[1].Kind != Name || tokens[1].Value != "after" || tokens[2].Kind != EOF {
+		t.Fatalf("unexpected tokens around binary-byte comment: %#v", tokens)
+	}
+	if tokens[1].Start.Offset != len(source)-len("after") {
+		t.Fatalf("token after comment offset = %d, want %d", tokens[1].Start.Offset, len(source)-len("after"))
+	}
+}
+
 func TestLexCommentTerminatesAtFormFeed(t *testing.T) {
 	tokens, err := New([]byte("before% comment\fafter")).All()
 	if err != nil {
