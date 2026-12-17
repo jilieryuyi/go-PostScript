@@ -233,7 +233,7 @@ func TestKindString(t *testing.T) {
 		{Name, "Name"}, {LiteralName, "LiteralName"}, {String, "String"},
 		{ArrayStart, "["}, {ArrayEnd, "]"}, {ProcedureStart, "{"},
 		{ProcedureEnd, "}"}, {DictionaryStart, "<<"}, {DictionaryEnd, ">>"},
-		{Kind(255), "Illegal"},
+		{ImmediatelyEvaluatedName, "ImmediatelyEvaluatedName"}, {Kind(255), "Illegal"},
 	}
 	for _, tt := range tests {
 		if got := tt.kind.String(); got != tt.want {
