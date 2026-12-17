@@ -185,20 +185,22 @@ func TestParseCompositeDepthBoundary(t *testing.T) {
 	}
 }
 
-func TestParseDictionaryRequiresPairs(t *testing.T) {
+func TestParseDictionaryPreservesOperandSequence(t *testing.T) {
 	tokens, err := lexer.New([]byte("<< /key >>")).All()
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = New(tokens).Parse()
-	if err == nil {
-		t.Fatal("expected odd dictionary element count error")
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("structural parsing should preserve operands for runtime validation: %v", err)
 	}
-	if got := err.Error(); got != "parser: dictionary literal requires key/value pairs at 1:9" {
-		t.Fatalf("unexpected diagnostic: %q", got)
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != DictionaryNode {
+		t.Fatalf("unexpected program: %#v", program)
+	}
+	if len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("dictionary operand count = %d, want 1", len(program.Nodes[0].Children))
 	}
 }
-
 func TestParseRejectsUnknownTokenKind(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.Kind(255), Start: lexer.Position{Line: 2, Column: 4}},
