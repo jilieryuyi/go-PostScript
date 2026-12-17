@@ -717,3 +717,10 @@ go vet ./...
 - 保留在 `lexer/lexer_test.go` 单文件集中管理，没有新增测试文件。
 - 代码提交：`1bed9e91cdec276e89395e7d4a9e051d06438cd9`；随后细化逐段状态断言：`8e3824eeb144c968ae96f6941c63e556cdeb67ed`。
 - Go 测试尚未执行；需等待 CI runner 正常启动后获取真实结果。
+
+
+## 2026-12-17 — 扩展 CRLF 测试后的 CI 状态
+
+- 最新 main HEAD `0586b37ffcd2c9cc57188c4a72c265cd6edb6bbe` 对应 Run `49991410942` / Job `154095706888`。
+- Job 在 runner 分配前失败：`runner_id=0`、`steps=[]`。没有执行 checkout、gofmt、Go 测试或覆盖率命令。
+- 本轮新增测试尚未获得执行验证；CI 故障仍属于 runner 基础设施层面，不能归因于代码测试失败。
