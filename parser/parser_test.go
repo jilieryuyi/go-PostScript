@@ -736,3 +736,29 @@ func TestParseBinaryObjectSequenceMaterializesEverySupportedObjectKind(t *testin
 		}
 	}
 }
+
+func TestParseBinaryObjectSequenceRejectsNegativeArrayReferenceComponents(t *testing.T) {
+	tests := []struct {
+		name string
+		ref lexer.BinaryArrayReference
+	}{
+		{name: "negative-offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 0}},
+		{name: "negative-length", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}},
+		{name: "both-negative", ref: lexer.BinaryArrayReference{Offset: -1, Length: -1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 9, Value: tt.ref}},
+			}
+			tokens := []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: seq},
+				{Kind: lexer.EOF},
+			}
+			if _, err := New(tokens).Parse(); err == nil {
+				t.Fatalf("expected invalid reference error for %+v", tt.ref)
+			}
+		})
+	}
+}
