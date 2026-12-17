@@ -220,3 +220,8 @@
 - 修正 BOS name length 必须按 signed int16 解释；`0xffff` 表示 system-name index，保留 32-bit index，不能错误限制为 Binary Token 的 8-bit index。
 - 修正 binary payload 与后继 LF 跨 token 边界时 CRLF 行号被重复计数的问题。
 - 测试仍未实际执行：GitHub Actions 的 job 当前返回 `steps=null`，日志下载端点也未提供 job log；本轮不能宣称 go test、gofmt、vet 或覆盖率通过。
+
+- 后续补齐 BOS 对象类型回归：real IEEE/fixed-point、immediately evaluated name、空 string/array、system-name index（32-bit）、null/mark；Parser 覆盖 null/mark/encoded-name AST。
+- Binary Object Sequence 的顶层数组按扫描器语义标记为 executable；嵌套对象的源位置继承 BOS token 的起止位置。
+- 额外修正 Binary Token 145/146 的索引类型：token 本身的索引仍是 8-bit，BOS name object 的 system-name index 来自 32-bit value 字段，二者不能混用。
+- CI 最新可见 Run 124（commit `2290481`）仍是 `failure`，job `steps=null`，日志端点返回 BlobNotFound；没有可用的编译或测试执行记录。
