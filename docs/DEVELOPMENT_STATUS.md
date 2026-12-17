@@ -112,3 +112,13 @@ go vet ./...
 - Lexer 现在按 scale 选择 token kind；增加 32-bit/16-bit、high-order/low-order byte first 四种 scale=0 回归测试。
 - Parser 增加对应类型保持测试，确认整数不会在 AST 中被错误提升为 Real。
 - 本轮变更尚未获得真实 Go 测试执行结果。
+
+
+## 2026-12-17 — Binary number representation 边界覆盖
+
+- Lexer 新增 8 组 Binary Token 137 边界用例，覆盖 16/32-bit、两种字节序、scale=0 负数最小值与最大 scale。
+- Lexer 新增 12 组 Homogeneous Number Array 有效 representation 边界用例，覆盖 fixed-point scale 边界、IEEE real、native real、两种字节序。
+- 新增 HNA 保留 representation 拒绝测试，以及 length=0 后继续解析后续 ASCII token 的边界测试。
+- Parser 新增 HNA 元素类型保真测试，确认 scale=0 为 Integer、非零 scale 为 Real。
+- 测试函数名静态重复检查：Lexer 74 个、Parser 37 个，均无重复；这不是编译或测试通过证明。
+- GitHub Actions runner 仍返回空 steps/logs，真实 Go 测试结果未取得。
