@@ -394,3 +394,27 @@ func TestRadixDigitValidation(t *testing.T) {
 		}
 	}
 }
+
+
+func TestLexIntegerRangeSemantics(t *testing.T) {
+	tokens, err := New([]byte("9223372036854775808 16#FFFFFFFFFFFFFFFF")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tokens[0].Kind != Real {
+		t.Fatalf("out-of-range decimal integer kind = %s, want Real", tokens[0].Kind)
+	}
+	if tokens[1].Kind != Integer || tokens[1].Value != int64(-1) {
+		t.Fatalf("radix two's-complement value = (%s, %v), want (Integer, -1)", tokens[1].Kind, tokens[1].Value)
+	}
+}
+
+func TestParseNumberLargeDecimalIntegerBecomesReal(t *testing.T) {
+	value, ok := parseNumber("9223372036854775808")
+	if !ok {
+		t.Fatal("large decimal integer should convert to a real")
+	}
+	if _, ok := value.(float64); !ok {
+		t.Fatalf("large decimal integer type = %T, want float64", value)
+	}
+}
