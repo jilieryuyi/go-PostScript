@@ -31,3 +31,11 @@
 - 最新 Go CI Run `50046209162`（#1010）Job `154280792311` 仍无 steps、无日志 URL；Runner Diagnostic Run `50046209300`（#298）中 Ubuntu 24.04 Job `154280791862`、Ubuntu 22.04 Job `154280792390`、Windows Job `154280792451` 同样没有 steps。
 - 进一步调用每个 Job 的 steps 与日志接口：steps 均为空数组，日志下载接口均返回 `BlobNotFound`；两个 workflow run 均无 artifacts。
 - 这排除了“只是摘要接口未返回 steps”的可能：当前 GitHub Actions 任务没有可用执行日志或产物，无法取得测试结果。没有覆盖率数据，也不应修改解析器来响应基础设施故障。
+
+
+## 2026-12-17 — Parser 覆盖率验证阻塞复核
+
+- 基于 main 提交 `dd9c997d` 复核 Parser 解析主流程与 token payload 快照克隆逻辑；未发现可在缺少执行报告时负责任地标记为“未覆盖”的新分支，因此没有添加重复测试或未经验证的生产代码变更。
+- 最新 Go CI / Runner Diagnostic jobs 均为 `runner_id=0`、无 steps；容器本地克隆也因无法解析 `github.com` 失败。Go 测试、race、fuzz、vet 与覆盖率采集均未执行。
+- 详细证据与下一步门禁已追加到 `docs/PARSER_COVERAGE.md`。Lexer / Parser 语句覆盖率继续标记为**未测量**。
+- 测试文件组织维持 Lexer / Parser 各自集中在现有测试文件，不新增零散测试文件。
