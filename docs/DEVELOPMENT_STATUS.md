@@ -14,3 +14,12 @@
 - Runner Diagnostic Run `50045368182`（run #288）的 Ubuntu/Windows Jobs `154277894276` / `154277893645` 同样没有 steps。该证据表明工作流仍未进入测试步骤，不能归因于 Go 代码或测试断言。
 - 测试布局不变：Lexer 171 个、Parser 115 个 Test/Fuzz 声明，分别集中在各自模块测试文件中。声明数量不是覆盖率。
 - 没有 coverprofile，因此 Lexer/Parser 语句覆盖率仍为**未测量**；100% 目标未验收。恢复执行后必须运行 `go test ./...`、独立 coverprofile、race、fuzz 和 vet，再依据 `go tool cover -func` 补测。
+
+
+## 2026-12-17 — 最新 CI 及本地执行环境状态
+
+- 最近三次文档提交触发的 Go CI Runs `50045809706`（#1001）、`50045819362`（#1002）、`50045827359`（#1003）全部失败；最新 Job `154279480240` 无 steps、无可用日志。
+- Runner Diagnostic Runs `50045809658`（#289）、`50045819463`（#290）、`50045827501`（#291）连续失败；最新 Ubuntu/Windows Jobs `154279481584` / `154279481841` 均无 steps。故障发生在工作流执行阶段之前，不能归因为 Go 测试断言。
+- 当前容器安装 Go 1.23.2，但尝试克隆 GitHub 仓库时因无法解析 `github.com` 而失败，未能建立本地源码副本，未运行 `go test`。
+- Lexer/Parser 覆盖率仍**未测量**，没有 `lexer.cover` / `parser.cover`。100% 目标未验收；不得把 runner 分配失败或网络失败描述成代码通过/失败。
+- 测试文件组织要求不变：Lexer 与 Parser 测试继续分别集中于各自模块的测试文件；恢复执行后按实际 coverprofile 补测，不为增加文件数量而拆分。
