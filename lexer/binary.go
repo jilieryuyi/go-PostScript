@@ -63,7 +63,7 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 	case 138, 139, 140:
 		p, err := read(4); if err != nil { return fail(err.Error()) }
 		var bits uint32
-		if typ == 139 { bits = le32(p) } else { bits = be32(p) }
+		if typ == 139 { bits = le32(p) } else if typ == 140 { bits = binary.NativeEndian.Uint32(p) } else { bits = be32(p) }
 		return l.token(Real, start, float64(math.Float32frombits(bits))), nil
 	case 141:
 		p, err := read(1); if err != nil { return fail(err.Error()) }
@@ -105,7 +105,7 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 			p := payload[i*size:(i+1)*size]
 			if real {
 				var bits uint32
-				if little { bits = le32(p) } else { bits = be32(p) }
+				if little { bits = le32(p) } else if r == 49 { bits = binary.NativeEndian.Uint32(p) } else { bits = be32(p) }
 				values[i] = float64(math.Float32frombits(bits))
 				continue
 			}
