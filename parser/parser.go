@@ -238,6 +238,38 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	obj := seq.Objects[index]
 	kind := lexer.Null
 	switch obj.Type {
+	case 0, 10:
+		if obj.Value != nil {
+			return Node{}, syntaxError(fmt.Sprintf("binary object type %d has invalid payload", obj.Type))
+		}
+	case 1:
+		if _, ok := obj.Value.(int64); !ok {
+			return Node{}, syntaxError("binary integer object has invalid payload")
+		}
+	case 2:
+		if _, ok := obj.Value.(float64); !ok {
+			return Node{}, syntaxError("binary real object has invalid payload")
+		}
+	case 3, 6:
+		switch obj.Value.(type) {
+		case string, lexer.EncodedSystemName:
+		default:
+			return Node{}, syntaxError(fmt.Sprintf("binary name object type %d has invalid payload", obj.Type))
+		}
+	case 4:
+		if _, ok := obj.Value.(bool); !ok {
+			return Node{}, syntaxError("binary boolean object has invalid payload")
+		}
+	case 5:
+		if _, ok := obj.Value.(string); !ok {
+			return Node{}, syntaxError("binary string object has invalid payload")
+		}
+	case 9:
+		if _, ok := obj.Value.(lexer.BinaryArrayReference); !ok {
+			return Node{}, syntaxError("invalid binary array reference")
+		}
+	}
+	switch obj.Type {
 	case 0: kind = lexer.Null
 	case 1: kind = lexer.Integer
 	case 2: kind = lexer.Real
