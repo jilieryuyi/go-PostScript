@@ -271,6 +271,19 @@ func FuzzParserNeverPanics(f *testing.F) {
 		}
 		_, _ = New(tokens).Parse()
 	})
+
+	// Include primitive binary tokens, homogeneous arrays, and mixed ASCII/binary streams.
+	for _, seed := range [][]byte{
+		{132, 0, 0, 0, 42}, {133, 42, 0, 0, 0},
+		{138, 0x3f, 0x80, 0, 0}, {141, 1},
+		{142, 2, 'o', 'k'}, {145, 3}, {146, 3},
+		{149, 48, 0, 1, 0x3f, 0x80, 0, 0},
+		append([]byte("add "), []byte{132, 0, 0, 0, 1}...),
+		{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 7},
+		{129, 1, 12, 0, 1, 0, 0, 0, 1, 0, 0, 0, 7, 0, 0, 0},
+	} {
+		f.Add(seed)
+	}
 }
 
 
