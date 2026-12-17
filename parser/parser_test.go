@@ -3557,7 +3557,7 @@ func TestNewPreservesReverseOrderOverlappingAnySlicesAcrossTokens(t *testing.T) 
 	}
 }
 
-func TestCloneTokenValuePreservesCyclicPayloadGraphs(t *testing.T) {
+func TestCloneTokenValuePreservesSelfReferentialPayloadGraphs(t *testing.T) {
 	t.Run("self-referential interface slice", func(t *testing.T) {
 		backing := make([]any, 1)
 		backing[0] = backing
