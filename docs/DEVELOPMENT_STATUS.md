@@ -1248,3 +1248,10 @@ go vet ./...
 - 测试修正提交 `9a82a80c24344ca451c56ba9050da2e82860142d` 对应 Go CI Run `50023830459`，Job `154203809714` 失败；Runner Diagnostic Run `50023830290` 的 Jobs `154203808820`、`154203808952` 也失败。
 - 三个 Job 的 Jobs API 均为 `steps=null`、`logs_url=null`，没有任何测试步骤执行证据。因此仍无法确认刚修改的回归测试在 Go 环境编译或通过。
 - 当前 `main` 已包含源码修复和三组冲突测试修正；Lexer 测试函数数为 149。未取得 coverprofile，Lexer / Parser 100% 语句覆盖目标继续标记为未验收。
+
+## 2026-12-17 — ASCII token 与二进制 token 边界修正
+
+- 对照 Adobe《PostScript Language Reference》第三版 §3.14.1，修正 `lexer/lexer.go`：`scanWord` 与 `scanName` 在扫描 ASCII token 时，遇到 `0x80–0x9F` 二进制 token 引导字节立即停止，不再把该字节吸收到名称/数字文本中；随后由 `Next` 识别并解码独立的二进制 token。
+- 将原先与规范冲突的 `TestLexNamesPreserveC1Bytes` 替换为 `TestLexBinaryTokenIntroducersTerminateASCIIWordsAndNames`，覆盖可执行名称、字面名称、数字紧邻二进制整数 token 的边界，以及二进制 payload 按原样消费。测试仍集中在 `lexer/lexer_test.go`，Test/Fuzz 函数数维持 149。
+- 代码与回归测试提交：`0482c9e028711583f7de3cdf0c87d54da8a781e5`（`fix: terminate ASCII tokens at binary token introducers`）。
+- 此提交后的 Actions 结果以最新 Jobs API 复核为准。没有可用的本地 Go 执行环境或成功的 CI step 证据时，不将新增测试表述为已通过；Lexer / Parser 100% 语句覆盖率仍需真实 coverprofile 验收。
