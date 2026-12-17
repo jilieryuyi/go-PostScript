@@ -364,3 +364,10 @@
 - 补充 137 合法 representation header 后缺少数值 payload 的情况。
 - 该轮只扩展集中测试文件，不新增测试文件、不改变 Lexer 行为。
 - 测试目前仍未在 Go runtime 中执行；新增用例的编译与通过状态、覆盖率变化均待 CI/本地真实执行确认。
+
+## 2026-12-17 — Parser Binary Array Reference 负值校验
+
+- 修复 `binaryObjectNode` 对 BinaryArrayReference 的边界校验：现在 Offset 或 Length 任一为负数都会返回结构错误。
+- 原实现只在遍历子项时通过索引间接发现负 Offset；负 Length 则会令循环零次执行，错误地被接受为空数组。
+- 在既有 `parser/parser_test.go` 增加负 Offset、负 Length、两者同时为负的表驱动回归测试。
+- 未新增测试文件。实际 Go 测试与覆盖率仍待 runner 正常执行后确认。
