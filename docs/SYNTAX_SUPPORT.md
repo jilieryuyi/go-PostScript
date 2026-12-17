@@ -71,7 +71,7 @@
 - [x] 2–36 进制 radix integer、无符号数字约束、数字越界和 64-bit two's-complement 位模式。
 - [x] Executable name、literal name（包括空名称 /）、immediately evaluated name（//name）、#xx 名称转义和畸形名称。
 - [x] 嵌套括号字符串、标准转义、未知转义、八进制转义、行续接和行结束归一化。
-- [x] 十六进制字符串：空字符串、空白、奇数 nibble、非法字符和未终止输入。
+- [x] 十六进制字符串：空字符串、空白、奇数 nibble、非法字符的精确错误位置和未终止输入。
 - [x] ASCII85 字符串：标准数据、z 零组、空白、2–4 字符尾组、非法单字符尾组、非法 z 位置和未终止输入。
 - [x] 数组、过程、字典的开始/结束定界符及孤立 ) / >。
 - [x] Token 原文、byte offset、line、column 和 EOF；包含 CRLF 偏移/行列边界。
