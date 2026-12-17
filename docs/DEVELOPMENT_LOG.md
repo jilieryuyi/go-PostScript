@@ -289,3 +289,5 @@
 - 修复空 string：即使 length=0，也要求 offset 不超过 sequence payload 末端；offset 等于末端仍合法。
 - 新增集中式 Lexer 回归测试覆盖合法/非法空数组和空字符串 offset。
 - 普通对象记录第二字节仍按 §3.14.2 校验为 0；§3.14.5 中 `printobject` / `writeobject` 输出的顶层对象可携带 tag，subsidiary records 仍为 0。代码保留该 tag，不能将其误用于子记录。
+
+- Parser 回归测试进一步验证：BOS 中合法的零长度数组被 materialize 为无子节点的 ArrayNode，且 AST token 保留 offset=1、length=0 的原始引用信息。
