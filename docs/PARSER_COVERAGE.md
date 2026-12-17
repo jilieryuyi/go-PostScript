@@ -151,3 +151,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 
 - 对上一轮失败的 Go CI Run `50027369494` 和 Runner Diagnostic Run `50027369487` 发起了 GitHub Actions failed-job retry（attempt 2）。Go CI attempt 2 再次以 failure 结束，Job `154217500930` 仍为 `steps=null`、`logs_url=null`；Runner Diagnostic attempt 2 也失败。重试没有产生测试执行或覆盖率 artifact。
 - 结论不变：Runner/Job provisioning 是当前验证阻塞；源码测试结果和 Lexer/Parser 语句覆盖率仍未测量。不可将重试触发成功误认为测试成功。
+
+
+## 2026-12-17 — Latest runner retry audit
+
+- Recounted the checked-in test files: `lexer/lexer_test.go` has 149 `Test`/`Fuzz` functions and `parser/parser_test.go` has 100. Tests remain consolidated by package; no per-case files were added.
+- Latest Go CI push run: `50027894353`, attempt 2, job `154218818870`, commit `71817a018da531fd978918308834bf81d18d5d29`. The job completed as failure with `runner_id=0` and an empty `steps` array. The Actions API exposes no executed step or Go command output.
+- The `Go CI` workflow is enabled. This retry still provides no source-level pass/fail evidence and no coverage artifact. Lexer/Parser statement coverage remains unmeasured; do not infer a percentage from test count.
+- No new test files were created. The next code change should be driven by a real `go test -coverprofile` report, not speculative branch tests.
