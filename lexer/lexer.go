@@ -147,9 +147,13 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 	raw := string(l.src[begin:l.off])
 	if v, ok := parseNumber(raw); ok {
 		switch n := v.(type) {
-		case int64: return l.token(Integer, start, n), nil
-		case float64: return l.token(Real, start, n), nil
+		case int64:
+			return l.token(Integer, start, n), nil
+		case float64:
+			return l.token(Real, start, n), nil
 		}
+	} else if numericSyntax(raw) {
+		return Token{}, &LexError{Position: start, Message: "numeric value exceeds implementation range"}
 	}
 	name, err := decodeName([]byte(raw))
 	if err != nil { return Token{}, &LexError{Position: start, Message: err.Error()} }
@@ -339,6 +343,23 @@ func parseNumber(s string) (any, bool) {
 		return nil, false
 	}
 	return real, true
+}
+
+// numericSyntax reports whether a token has PostScript numeric spelling,
+// independent of whether its value fits the implementation's numeric range.
+func numericSyntax(s string) bool {
+	if strings.Contains(s, "#") {
+		parts := strings.Split(s, "#")
+		if len(parts) != 2 || !decimalDigits(parts[0]) {
+			return false
+		}
+		base, err := strconv.Atoi(parts[0])
+		return err == nil && base >= 2 && base <= 36 && radixDigits(parts[1], base)
+	}
+	if strings.ContainsAny(s, ".eE") {
+		return realSyntax(s)
+	}
+	return signedDecimalDigits(s)
 }
 
 // radixDigits validates an unsigned digit sequence for the requested radix.
