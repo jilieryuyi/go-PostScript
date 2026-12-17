@@ -4212,3 +4212,52 @@ func TestLexHexErrorPositionAfterCRLF(t *testing.T) {
 		t.Fatalf("error position = %+v, want %+v", lexErr.Position, want)
 	}
 }
+
+
+func TestLexASCII85AdjacentTokensPreserveBoundaries(t *testing.T) {
+	source := []byte("<~!!~><~!!!~>\\r\\n42 /next")
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("lex adjacent ASCII85 strings: %v", err)
+	}
+	if len(tokens) != 5 {
+		t.Fatalf("token count = %d, want 5: %#v", len(tokens), tokens)
+	}
+	if tokens[0].Kind != String || tokens[0].Value != "\\x00" || tokens[0].Text != "<~!!~>" {
+		t.Errorf("first ASCII85 token = %#v", tokens[0])
+	}
+	if tokens[1].Kind != String || tokens[1].Value != "\\x00\\x00" || tokens[1].Text != "<~!!!~>" {
+		t.Errorf("second ASCII85 token = %#v", tokens[1])
+	}
+	if tokens[2].Kind != Integer || tokens[2].Value != int64(42) || tokens[2].Start != (Position{Offset: 14, Line: 2, Column: 1}) {
+		t.Errorf("integer after ASCII85 strings = %#v", tokens[2])
+	}
+	if tokens[3].Kind != LiteralName || tokens[3].Value != "next" || tokens[3].Start != (Position{Offset: 17, Line: 2, Column: 4}) {
+		t.Errorf("name after ASCII85 strings = %#v", tokens[3])
+	}
+	if tokens[4].Kind != EOF || tokens[4].Start.Offset != len(source) {
+		t.Errorf("EOF token = %#v", tokens[4])
+	}
+}
+
+func TestLexASCII85RejectsTrailingEncodedDataBeforeTerminator(t *testing.T) {
+	for _, source := range []string{
+		"<~!!!!!!~>",
+		"<~!!!!z~>",
+		"<~!!!!!x~>",
+	} {
+		t.Run(source, func(t *testing.T) {
+			_, err := New([]byte(source)).All()
+			if err == nil {
+				t.Fatalf("expected malformed ASCII85 input to fail")
+			}
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error = %#v, want *LexError", err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Fatalf("error position = %+v, want opening delimiter", lexErr.Position)
+			}
+		})
+	}
+}
