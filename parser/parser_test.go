@@ -3878,43 +3878,43 @@ func TestValidateAtomPayloadAcceptsEmptyStringValues(t *testing.T) {
 
 func TestCompositeDepthIsRestoredAfterEveryExit(t *testing.T) {
 	tests := []struct {
-		name  string
-		p     *Parser
-		parse func(*Parser) (Node, error)
+		name    string
+		p       *Parser
+		parse   func(*Parser) (Node, error)
 		wantErr bool
 	}{
 		{
-			name: "array success",
-			p: New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.ArrayEnd}}),
+			name:  "array success",
+			p:     New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.ArrayEnd}}),
 			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
 		},
 		{
-			name: "array child error",
-			p: New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Illegal}, {Kind: lexer.ArrayEnd}}),
-			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+			name:    "array child error",
+			p:       New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.Illegal}, {Kind: lexer.ArrayEnd}}),
+			parse:   func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
 			wantErr: true,
 		},
 		{
-			name: "array unterminated",
-			p: New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.EOF}}),
-			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+			name:    "array unterminated",
+			p:       New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.EOF}}),
+			parse:   func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
 			wantErr: true,
 		},
 		{
-			name: "dictionary success",
-			p: New([]lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.DictionaryEnd}}),
+			name:  "dictionary success",
+			p:     New([]lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.DictionaryEnd}}),
 			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
 		},
 		{
-			name: "dictionary child error",
-			p: New([]lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.ArrayEnd}}),
-			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+			name:    "dictionary child error",
+			p:       New([]lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.ArrayEnd}}),
+			parse:   func(p *Parser) (Node, error) { return p.parseDictionary() },
 			wantErr: true,
 		},
 		{
-			name: "dictionary unterminated",
-			p: New([]lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.EOF}}),
-			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+			name:    "dictionary unterminated",
+			p:       New([]lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.EOF}}),
+			parse:   func(p *Parser) (Node, error) { return p.parseDictionary() },
 			wantErr: true,
 		},
 	}
