@@ -2826,3 +2826,45 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 		}
 	})
 }
+
+
+func TestNewDetachesMutableTokenPayloads(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 1, Value: int64(42)},
+		},
+	}
+	homogeneous := []any{int64(7), float64(2.5)}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.HomogeneousNumberArray, Value: homogeneous},
+		{Kind: lexer.EOF},
+	}
+	p := New(tokens)
+
+	// Mutate every caller-owned container after parser construction.
+	seq.Objects[0].Value = lexer.BinaryArrayReference{Offset: 99, Length: 1}
+	seq.Objects[1].Value = int64(99)
+	homogeneous[0] = int64(99)
+	tokens[0].Value = nil
+	tokens[1].Value = nil
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("parse detached token snapshot: %v", err)
+	}
+	if len(program.Nodes) != 2 {
+		t.Fatalf("node count = %d, want 2", len(program.Nodes))
+	}
+	array := program.Nodes[0]
+	if len(array.Children) != 1 || array.Children[0].Token.Value != int64(42) {
+		t.Fatalf("BOS payload changed after New: %#v", array)
+	}
+	values := program.Nodes[1]
+	if len(values.Children) != 2 || values.Children[0].Token.Value != int64(7) ||
+		values.Children[1].Token.Value != float64(2.5) {
+		t.Fatalf("homogeneous array payload changed after New: %#v", values)
+	}
+}
