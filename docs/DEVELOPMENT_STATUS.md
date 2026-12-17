@@ -772,3 +772,11 @@ go vet ./...
 
 - 后续完善：Binary Token 145/146 的 `EncodedSystemName.Literal` 也映射至 AST `Node.Executable`；`Node` 字段已按 gofmt 对齐。相关提交：`2f40e998c00048ed7301c169c85ca13b5c577e9c`、`177215050292247480064a65bb7e41afe10bdcc9`、`ec0c942950b7f5b48bfaba87bbb576e73bebb8f5`。
 - 当前 main 已包含以上实现、测试与记录；CI Job 仍在 Runner 启动前失败，无测试步骤/日志。测试结果和 Go 覆盖率均未验证。
+
+
+## 2026-12-17 — 最新 Parser 语义修复
+
+- 已修复 BOS Type 3 未解析 EncodedSystemName 的 AST 执行属性来源：严格按 EncodedSystemName.Literal 还原，避免通用对象记录标志与 payload 语义不一致。
+- 新回归测试追加在 parser/parser_test.go，继续保持 Parser 单一主测试文件组织。
+- 最新代码提交：afffe18fedf22e3bfd242e77ee05d3b3fa5333bd。
+- 验证状态：CI job 在 Runner 分配前失败，runner_id=0 且 steps=[]；没有实际 Go 测试或覆盖率报告。100% 解析覆盖率仍是目标，当前不能确认达成。
