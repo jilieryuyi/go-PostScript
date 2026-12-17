@@ -812,3 +812,11 @@ go vet ./...
 - TestCompositeParserEntryGuards 增加 ArrayNode/ProcedureNode 与错误 closing Token 的双向回归场景。
 - 提交：2a1906b、db27503。
 - Go 测试、race、vet 与语句覆盖率仍未取得实际执行报告；100% 解析覆盖率未验证。
+
+
+## 2026-12-17 — Parser 对象入口 nil 防护
+
+- parseObject 增加 nil receiver 检查，避免直接调用内部入口时发生 nil dereference panic。
+- nil receiver 回归断言并入 TestParseObjectWithoutTokens，未增加测试文件。
+- 提交：388864f、f0eb940。
+- Go test / race / vet / coverage 尚未得到有效 Runner 执行结果，100% 解析覆盖率未验证。
