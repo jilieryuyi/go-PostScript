@@ -101,6 +101,9 @@ func (p *Parser) parseObject() (Node, error) {
 	case lexer.DictionaryStart:
 		return p.parseDictionary()
 	case lexer.BinaryObjectSequence:
+		if p.depth >= p.maxDepth {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: "maximum composite nesting depth exceeded"}
+		}
 		p.pos++
 		seq, ok := tok.Value.(*lexer.BinaryObjectSequence)
 		if !ok || seq == nil || seq.TopLevelCount < 0 || seq.TopLevelCount > len(seq.Objects) {
@@ -109,7 +112,7 @@ func (p *Parser) parseObject() (Node, error) {
 		node := Node{Kind: ArrayNode, Token: tok}
 		path := make(map[int]bool)
 		for i := 0; i < seq.TopLevelCount; i++ {
-			child, err := binaryObjectNode(seq, i, path, 2, tok.Start, tok.End, p.maxDepth)
+			child, err := binaryObjectNode(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth)
 			if err != nil { return Node{}, err }
 			node.Children = append(node.Children, child)
 		}
