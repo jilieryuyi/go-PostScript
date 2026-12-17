@@ -3294,7 +3294,8 @@ func TestLexFixedPointRepresentationCodesExhaustive(t *testing.T) {
 			} else {
 				tt.order.PutUint16(src[2:], 1)
 			}
-			token, err := New(src).Next()
+			lex := New(src)
+			token, err := lex.Next()
 			if err != nil {
 				t.Fatalf("Next() error: %v", err)
 			}
