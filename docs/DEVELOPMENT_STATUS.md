@@ -124,3 +124,11 @@ go vet ./...
 - GitHub Actions runner 仍返回空 steps/logs，真实 Go 测试结果未取得。
 
 - 后续补充 Token 137 非法 representation（48、127、176、177、255）拒绝测试；Homogeneous Number Array 对 8 种表示类别均增加 count=1 与 count=65535 的截断 payload 测试。
+
+
+## 2026-12-17 — Parser 防御性分支覆盖补充
+
+- 在集中式 `parser/parser_test.go` 增加 Binary Object Sequence 畸形元数据用例：nil/错误 payload 类型、负 top-level count、top-level count 超出记录数。
+- 增加对象 materialize 错误分支：未支持对象类型、错误数组引用 payload、负数组偏移、超出记录区的数组引用。
+- 增加引用数组递归深度超限，以及 Parser 当前已处于复合深度上限时拒绝 BOS 的用例。
+- 本轮只补充解析器错误路径回归测试，没有拆分测试文件。由于 Actions Runner 仍未分配（最近 job 的 runner_id=0、steps=[]），本轮测试尚未获得真实执行结果；不宣称编译、测试或 100% 覆盖率通过。
