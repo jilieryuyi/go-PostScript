@@ -1067,40 +1067,24 @@ func TestLexHomogeneousNativeRealIgnoresIntegerByteOrder(t *testing.T) {
 	}
 }
 
-func TestLexBinaryObjectSequenceValidatesEmptyCompositeOffsets(t *testing.T) {
-	t.Run("empty-array-at-record-region-end", func(t *testing.T) {
-		record := bosObject(9, 0, 8, false)
-		tokens, err := New(bosNormal(128, 1, record, false)).All()
-		if err != nil { t.Fatal(err) }
-		ref := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value.(BinaryArrayReference)
-		if ref.Offset != 1 || ref.Length != 0 {
-			t.Fatalf("empty array reference = %+v, want offset 1 length 0", ref)
-		}
-	})
-	t.Run("empty-array-misaligned-offset", func(t *testing.T) {
-		record := bosObject(9, 0, 1, false)
-		if _, err := New(bosNormal(128, 1, record, false)).All(); err == nil {
-			t.Fatal("expected misaligned empty-array offset to fail")
-		}
-	})
-	t.Run("empty-array-beyond-record-region", func(t *testing.T) {
-		record := bosObject(9, 0, 16, false)
-		if _, err := New(bosNormal(128, 1, record, false)).All(); err == nil {
-			t.Fatal("expected out-of-range empty-array offset to fail")
-		}
-	})
-	t.Run("empty-string-at-sequence-end", func(t *testing.T) {
-		record := bosObject(5, 0, 8, false)
-		tokens, err := New(bosNormal(128, 1, record, false)).All()
-		if err != nil { t.Fatal(err) }
-		if got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value; got != "" {
-			t.Fatalf("empty string value = %#v", got)
-		}
-	})
-	t.Run("empty-string-beyond-sequence", func(t *testing.T) {
-		record := bosObject(5, 0, 9, false)
-		if _, err := New(bosNormal(128, 1, record, false)).All(); err == nil {
-			t.Fatal("expected out-of-range empty-string offset to fail")
-		}
-	})
+func TestLexBinaryObjectSequenceDisregardsEmptyCompositeOffsets(t *testing.T) {
+	for _, value := range []uint32{0, 1, 9, ^uint32(0)} {
+		t.Run(fmt.Sprintf("empty-array-offset-%d", value), func(t *testing.T) {
+			record := bosObject(9, 0, value, false)
+			tokens, err := New(bosNormal(128, 1, record, false)).All()
+			if err != nil { t.Fatalf("empty array value field must be disregarded: %v", err) }
+			ref := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value.(BinaryArrayReference)
+			if ref.Offset != 0 || ref.Length != 0 {
+				t.Fatalf("empty array reference = %+v, want zero-value reference", ref)
+			}
+		})
+		t.Run(fmt.Sprintf("empty-string-offset-%d", value), func(t *testing.T) {
+			record := bosObject(5, 0, value, false)
+			tokens, err := New(bosNormal(128, 1, record, false)).All()
+			if err != nil { t.Fatalf("empty string value field must be disregarded: %v", err) }
+			if got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value; got != "" {
+				t.Fatalf("empty string value = %#v", got)
+			}
+		})
+	}
 }
