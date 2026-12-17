@@ -1,3 +1,10 @@
+## 2026-12-18 — Go CI 重试跟进
+
+- Run `50101480584` 的重试 Job `154474476555` 从 queued 转为 completed/failure，耗时约三秒；GitHub 返回 `runner_id=0`、空 `steps`。日志下载为 HTTP 404 `BlobNotFound`，无 artifacts。
+- 这是 workflow 步骤启动前的失败，不是 Go 测试失败证据。
+- 本轮没有 coverprofile，也没有修改解析器/测试代码。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
+- 保持测试集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`；恢复 Runner 后按实际未覆盖语句补测。
+
 ## 2026-12-18 — 最新重试与本地执行环境复核
 
 - Go CI Job `154473181660` 重试后生成 Job `154473474442`，再次 failure 且无 steps。Runner Diagnostic Run `50101253806` 的 Ubuntu 24.04、Windows、Ubuntu 22.04 jobs 也无 steps；macOS 当时仍 queued。
