@@ -1286,6 +1286,31 @@ func TestParseNilParserReturnsSyntaxError(t *testing.T) {
 	}
 }
 
+func TestNewSnapshotsTokenSliceBeforeParsing(t *testing.T) {
+	tokens, err := lexer.New([]byte("42 /name")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	parser := New(tokens)
+	// New promises an independent token-slice snapshot. Mutating the caller's
+	// slice after construction must not change the program being parsed.
+	tokens[0] = lexer.Token{Kind: lexer.Integer, Text: "99", Value: int64(99)}
+	tokens[1] = lexer.Token{Kind: lexer.Integer, Text: "7", Value: int64(7)}
+	program, err := parser.Parse()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(program.Nodes) != 2 {
+		t.Fatalf("parsed node count = %d, want 2", len(program.Nodes))
+	}
+	if program.Nodes[0].Token.Kind != lexer.Integer || program.Nodes[0].Token.Value != int64(42) {
+		t.Fatalf("first node reflects caller mutation: %#v", program.Nodes[0])
+	}
+	if program.Nodes[1].Token.Kind != lexer.LiteralName || program.Nodes[1].Token.Value != "name" {
+		t.Fatalf("second node reflects caller mutation: %#v", program.Nodes[1])
+	}
+}
+
 func TestParseCachesSuccessfulResult(t *testing.T) {
 	tokens, err := lexer.New([]byte("[1]")).All()
 	if err != nil {
