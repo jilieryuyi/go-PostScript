@@ -1,3 +1,11 @@
+## 2026-12-17 — main HEAD 1116941：Go CI #1088 / Runner Diagnostic #376 复核
+
+- 当前审计基线：`main` HEAD `1116941120ca6b1db7ba62a0f5579f0b09283216`。Parser 测试文件 blob 为 `ded8de4795669a3f331d656aca5c2ac25c769f05`，Lexer 测试文件 blob 为 `40a31a6fdef7f885e776822bcf4f3039fe6b88d6`；测试仍分别集中在 `parser/parser_test.go` 与 `lexer/lexer_test.go`，没有新增分散测试文件。
+- 最新 Go CI Run `50059119996`（#1088）Job `154325769506` failure，Jobs API 返回 `steps=null`、`logs_url=null`。同一提交的 Runner Diagnostic Run `50059120016`（#376）中 Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个平台 jobs `154325780347`、`154325780924`、`154325781141`、`154325780784` 全部 failure，均无 steps / 可用日志。
+- CI workflow 已包含全量 `go test ./...`、Lexer/Parser 独立 coverprofile、race、三组 fuzz 与 vet；Runner Diagnostic workflow 仅执行最小环境输出。两类 workflow 都未产生 step 记录，当前证据支持“Job 未进入步骤执行阶段”，但不足以判定平台侧具体根因。
+- 本轮未运行 Go 测试、Race、Fuzz、Vet；没有生成 `lexer.cover` / `parser.cover`。Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。测试声明数与静态代码审查不能替代覆盖率数据。
+- 因缺少真实 Go 执行环境，本轮不对 Parser 生产逻辑或测试断言作猜测性修改。下一步仍是先恢复可执行 Runner 或本地源码环境，再执行全量测试和独立 coverprofile，按逐函数报告在现有两个测试文件中定向补齐。
+
 ## 2026-12-17 — main 最新快照复核（Go CI #1085 / Runner Diagnostic #373）
 
 - 本轮读取的 Parser 测试文件 blob：`ded8de4795669a3f331d656aca5c2ac25c769f05`；Lexer 测试文件 blob：`40a31a6fdef7f885e776822bcf4f3039fe6b88d6`。
