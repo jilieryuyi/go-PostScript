@@ -422,3 +422,9 @@ go vet ./...
 - 新增 `TestLexCommentConsumesAllDelimitersUntilFormFeed`，验证注释中的括号、方括号、花括号、尖括号、斜杠和百分号均作为普通注释内容处理，不会提前结束注释；只有 Form Feed 才结束该注释。
 - 测试放在既有 `lexer/lexer_test.go`，未新增测试文件。
 - 重跑 Go CI Run 428 后，Job 仍返回 `steps=null`、`logs_url=null`；无法确认测试命令是否执行。当前新增测试也尚未获得可验证的执行结果。
+
+## 2026-12-17 — 注释中的二进制 Token 字节边界
+
+- 新增 `TestLexCommentSkipsBinaryTokenBytesUntilFormFeed`，将 Binary Token 引导字节范围 `0x80–0x9f` 全部放入注释，确认词法器不会在注释内部误启动二进制 Token 解码，并在 Form Feed 后恢复正常扫描。
+- 测试集中在既有 `lexer/lexer_test.go`，没有新增测试文件。
+- 本次只增加回归测试；由于当前执行环境无法连接 GitHub 克隆仓库，且 GitHub Actions 近期 Job 持续返回空步骤和空日志，尚无可验证的 Go 测试结果。
