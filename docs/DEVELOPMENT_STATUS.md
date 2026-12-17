@@ -738,3 +738,10 @@ go vet ./...
 - 最新 main HEAD `4b88dd990a032fa9f963cb7887c206cd5df8b83c` 对应 Run `49991568233` / Job `154096216298`。
 - Job 仍在 Runner 启动前失败：`runner_id=0`、`steps=[]`；没有执行 checkout、gofmt、Go 测试或覆盖率采集。
 - 新增数值边界测试已确认位于 main，但尚未由 CI 或本地 Go 工具链执行验证。
+
+
+## 2026-12-17 — Parser 复合对象深度清理路径
+
+- 在既有 `parser/parser_test.go` 新增 `TestCompositeDepthRestoredAfterDirectParse`，对数组与字典的成功解析、遇到不匹配结束符、遇到 EOF 未闭合等路径，断言递归深度计数在返回后恢复为 0。
+- 继续复用 Parser 模块现有测试文件；未新增测试文件，未修改生产代码。
+- 提交：`eb7eb0ee2a0105ab3ab66adb3c21b357a1d3492a`。测试尚未由 Go 工具链执行。
