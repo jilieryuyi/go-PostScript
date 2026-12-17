@@ -42,15 +42,26 @@ func (e *SyntaxError) Error() string {
 
 // Parser consumes a complete token stream, including its EOF token.
 type Parser struct {
-	tokens []lexer.Token
-	pos    int
+	tokens   []lexer.Token
+	pos      int
+	depth    int
+	maxDepth int
 }
 
 // New creates a parser from lexer tokens. The token slice is copied so callers
 // may safely reuse or modify their original slice after construction.
 func New(tokens []lexer.Token) *Parser {
+	return NewWithMaxDepth(tokens, 256)
+}
+
+// NewWithMaxDepth creates a parser with an explicit maximum composite nesting
+// depth. Values less than one select the safe default of 256.
+func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 	copied := append([]lexer.Token(nil), tokens...)
-	return &Parser{tokens: copied}
+	if maxDepth < 1 {
+		maxDepth = 256
+	}
+	return &Parser{tokens: copied, maxDepth: maxDepth}
 }
 
 // Parse parses all top-level objects and rejects unmatched or incomplete
@@ -97,6 +108,11 @@ func (p *Parser) parseObject() (Node, error) {
 
 func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error) {
 	open := p.tokens[p.pos]
+	if p.depth >= p.maxDepth {
+		return Node{}, &SyntaxError{Position: open.Start, Message: "maximum composite nesting depth exceeded"}
+	}
+	p.depth++
+	defer func() { p.depth-- }()
 	p.pos++
 	node := Node{Kind: kind, Token: open}
 	for {
@@ -119,6 +135,11 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error)
 
 func (p *Parser) parseDictionary() (Node, error) {
 	open := p.tokens[p.pos]
+	if p.depth >= p.maxDepth {
+		return Node{}, &SyntaxError{Position: open.Start, Message: "maximum composite nesting depth exceeded"}
+	}
+	p.depth++
+	defer func() { p.depth-- }()
 	p.pos++
 	node := Node{Kind: DictionaryNode, Token: open}
 	for {
