@@ -486,3 +486,11 @@ go vet ./...
 - 同时校验后续 Token 的 byte offset、line、column 与 EOF 位置，避免仅验证换行计数而漏掉偏移错误。
 - 沿用 lexer/lexer_test.go 原有测试函数，不增加测试文件；本轮未修改生产代码。
 - 等待 Go CI 提供真实执行结果后再确认通过状态；覆盖率仍未宣称达标。
+
+
+## 2026-12-17 — 空 BOS 数组的深度边界
+
+- 在既有 `parser/parser_test.go` 增加 `TestParseEmptyBinaryObjectSequenceAtDepthLimit`。
+- 验证 TopLevelCount 为 0、对象记录为空的 Binary Object Sequence 可在 maxDepth=1 时解析为无子节点的 ArrayNode。
+- 与 Homogeneous Number Array 的空数组深度边界测试形成对照，确保两种二进制复合数组的根节点深度语义一致。
+- 测试集中维护在 Parser 模块文件，不增加测试文件；尚待有效 Go Runner 结果确认执行状态。
