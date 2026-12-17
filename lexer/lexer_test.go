@@ -1740,6 +1740,40 @@ func TestLexBinaryTokenTerminatesPrecedingASCIIName(t *testing.T) {
 	}
 }
 
+func TestLexBinaryTokenTerminatesPrefixedNames(t *testing.T) {
+	binarySeven := []byte{132, 0, 0, 0, 7}
+	tests := []struct {
+		name string
+		prefix []byte
+		kind Kind
+		value string
+	}{
+		{name: "literal-name", prefix: []byte("/literal"), kind: LiteralName, value: "literal"},
+		{name: "immediately-evaluated-name", prefix: []byte("//immediate"), kind: ImmediatelyEvaluatedName, value: "immediate"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := append(append([]byte(nil), tt.prefix...), binarySeven...)
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("scan prefixed name followed by binary token: %v", err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != tt.kind || tokens[0].Value != tt.value {
+				t.Fatalf("name token = %#v, want %s %q", tokens, tt.kind, tt.value)
+			}
+			if tokens[1].Kind != Integer || tokens[1].Value != int64(7) {
+				t.Fatalf("binary token = %#v, want integer 7", tokens[1])
+			}
+			if tokens[1].Start.Offset != len(tt.prefix) {
+				t.Fatalf("binary token offset = %d, want %d", tokens[1].Start.Offset, len(tt.prefix))
+			}
+			if tokens[2].Kind != EOF {
+				t.Fatalf("last token = %s, want EOF", tokens[2].Kind)
+			}
+		})
+	}
+}
+
 func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 	// Every byte outside the binary-token introducer range remains valid
 	// name data. Exercise the complete 0xa0..0xff range, not just samples.
