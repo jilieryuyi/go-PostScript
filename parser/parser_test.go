@@ -496,3 +496,41 @@ func FuzzParserNeverPanics(f *testing.F) {
 		_, _ = New(tokens).Parse()
 	})
 }
+
+func TestParseResolvedBinaryObjectSequenceNames(t *testing.T) {
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		names := []string{"add", "currentfile", "pop"}
+		if index >= uint32(len(names)) { return "", false }
+		return names[index], true
+	})
+	payload := bosParserObject(3, 0xffff, 0, false)
+	executable := bosParserObject(3, 0xffff, 1, false)
+	executable[0] |= 0x80
+	immediate := bosParserObject(6, 0xffff, 2, false)
+	payload = append(payload, executable...)
+	payload = append(payload, immediate...)
+	tokens, err := lexer.NewWithSystemNameResolver(append([]byte{128, 3, 0, 28}, payload...), resolver).All()
+	if err != nil { t.Fatal(err) }
+	program, err := New(tokens).Parse()
+	if err != nil { t.Fatal(err) }
+	children := program.Nodes[0].Children
+	if len(children) != 3 ||
+		children[0].Token.Kind != lexer.LiteralName || children[0].Token.Value != "add" ||
+		children[1].Token.Kind != lexer.Name || children[1].Token.Value != "currentfile" ||
+		children[2].Token.Kind != lexer.ImmediatelyEvaluatedName || children[2].Token.Value != "pop" {
+		t.Fatalf("resolved names = %#v", children)
+	}
+}
+
+func bosParserObject(kind byte, length uint16, value uint32, little bool) []byte {
+	record := make([]byte, 8)
+	record[0] = kind
+	if little {
+		binary.LittleEndian.PutUint16(record[2:4], length)
+		binary.LittleEndian.PutUint32(record[4:8], value)
+	} else {
+		binary.BigEndian.PutUint16(record[2:4], length)
+		binary.BigEndian.PutUint32(record[4:8], value)
+	}
+	return record
+}
