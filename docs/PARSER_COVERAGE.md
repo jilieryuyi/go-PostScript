@@ -493,3 +493,10 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 最新 main HEAD：`36944d222cfb84ee015f62eddb6b9a3b6c450ba0`。静态统计 Lexer 173、Parser 138 个顶层 Test/Fuzz 声明，未发现重名；测试文件仍只有 lexer 与 parser 各一个。
 - Go CI Run `50069946754` 的 test job 已完成失败，`runner_id=0`、`steps=[]`。Runner smoke Run `50069946852` 的四个平台 job 也全部以 `runner_id=0`、`steps=[]` 结束，未执行测试步骤。
 - 未运行 go test、race、fuzz、vet，未生成有效 coverage profile；语句覆盖率未测量，100%目标未验收。
+
+
+## 2026-12-17 — Array payload cursor atomicity
+
+- 修复 `parseObject` 对 `BinaryObjectSequence` 与 `HomogeneousNumberArray` 的游标提交时机：先完成载荷类型、元素和子对象验证及 AST 构造，全部成功后才推进 `p.pos`。此前这两类路径在载荷非法或子对象解码失败时会提前消费 Token，与普通 Atom 的失败行为不一致。
+- 在 `parser/parser_test.go` 新增失败时游标不变、成功时游标恰好前进一位的两组表驱动测试，覆盖二进制序列错误载荷类型、错误子对象、同质数组错误载荷类型和非法元素，以及两类合法载荷。
+- 生产代码提交：`d9871b5`；测试提交：`5ddff5e`；格式整理：`d0e001a`。尚未在 Go runner 上执行测试，覆盖率未测量。
