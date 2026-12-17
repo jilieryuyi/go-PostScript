@@ -1438,3 +1438,10 @@
 - 新增 `TestLexASCII85AcceptsEveryPostScriptWhitespaceByte`，分别覆盖 PostScript scanner whitespace 的六种字节：NUL、HT、LF、FF、CR、SP，验证它们在 ASCII85 数据段内均被忽略，`z` 零组简写仍解码为四个零字节。
 - 同时断言 token.Text 保留原始编码字节，且 EOF offset 精确落在 `~>` 之后。测试集中放入 `lexer/lexer_test.go`，没有增加测试文件。
 - 提交：`271d7370340f474134bf9a21f2eaf6708b18245e`。当前未取得可执行 Go Runner 结果，不能据此宣称测试通过或覆盖率达标。
+
+
+## 2026-12-17 — ASCII85 非标准简写拒绝用例
+
+- 扩展既有 `TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples`：明确拒绝 btoa 的 `y` 零空格简写（PostScript ASCII85 不定义该简写），并覆盖非终止符形式 `~x`。
+- 继续复用 `lexer/lexer_test.go` 的现有 ASCII85 测试，不新增文件。
+- 提交：`0af4c717400ee546b607b4f39cf0198b299188b0`。本轮只增加规范边界断言，未修改解码实现；仍需真实 Go 执行结果验证。
