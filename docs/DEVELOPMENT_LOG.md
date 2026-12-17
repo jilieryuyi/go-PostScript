@@ -825,3 +825,12 @@
 - 在既有 `lexer/lexer_test.go` 集中补充所有 Token Kind 的 `String()` 映射（含未知 Kind 回退）以及 `LexError.Error()` 格式化断言。
 - 代码提交：`0e714410dda2eb5b9b137281f424ab5c1bca86ad`、`86c69681e7a927a18fceaf51f821bacd46930995`。
 - 验证限制：GitHub Actions job 仍未返回 steps/logs，当前环境也未能取得 Go 执行结果；新增测试和代码变更均未标记为已通过。语句覆盖率必须待有效 coverage profile 生成后再报告。
+
+
+## 2026-12-17 — 修复二进制载荷跨边界 CRLF 状态回归
+
+- 复查发现前一轮删除 `Lexer.pendingCR` 不完整：`lexer/binary.go` 的 `advanceOpaque` 仍依赖该字段，在二进制载荷恰好以 CR 结束且后续 ASCII 字节为 LF 时，需要将 LF 作为 CRLF 的第二个字节消费，避免重复增加行号。
+- 恢复 `pendingCR` 字段及 `advance` 中对应的跨边界处理分支；保留 `advanceOpaque` 的载荷边界保护。
+- 现有 `lexer/lexer_test.go` 的 `TestLexBinaryPayloadCRAtBoundaryWithFollowingLF` 已覆盖“CR 在载荷内、LF 在载荷外”的位置与 EOF 断言，无需拆分或新增测试文件。
+- 修复提交：`e306667d4ed079011e5036cfc8b7158f72fe76a6`。
+- 这是针对前一轮清理引入的编译回归修复。必须以该提交后的 Go CI 结果确认恢复；此前相关 CI failure 不可视为测试结论。
