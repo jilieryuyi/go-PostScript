@@ -330,3 +330,10 @@
 - 对前一轮两个 workflow runs 的 job 日志下载均返回 `BlobNotFound`。结合持续出现的空 steps / 无 runner 证据，当前没有任何测试命令已执行的证据。
 - 静态复核 `.github/workflows/ci.yml`、`runner-diagnostic.yml`、`parser-lexer-coverage.yml`：三套 workflow 均启用；使用标准 GitHub-hosted runner 标签（ubuntu-24.04、ubuntu-latest、ubuntu-22.04、windows-latest、macos-latest），均有实际 steps。CI 的 Go 版本与 go.mod 声明的 1.22 相符。没有发现能解释跨平台、跨 workflow 立即失败的 YAML 或 runner-label 错误，不作无依据修改。
 - 本轮未运行 go test、race、fuzz、vet，未生成 coverprofile；Lexer/Parser 覆盖率仍未测量，100% 目标未验收。测试文件布局保持模块内集中。
+
+
+## 2026-12-17 — Failed-job retry confirms CI failure is pre-step
+
+- 对 Go CI Run `50076141970` 和 Runner Diagnostic Run `50076142082` 执行 GitHub `re-run failed jobs`，两次 API 均接受重试。Go CI attempt 2 再次在约数秒内 failure，Job `154384738895` 没有 steps；诊断 attempt 2 中 Ubuntu 22.04、Ubuntu 24.04、Windows jobs 再次失败且无 steps，macOS job 在最后检查时仍 queued。
+- 重试没有恢复可见 Runner/步骤记录。没有 `go test` 实际执行证据，也没有覆盖率 profile。根因仍未能从当前 GitHub 连接确认；不将其归因于 Go 源码或测试断言。
+- 本轮仅重试失败 jobs 和记录证据，未修改解析器或测试代码；Lexer/Parser 覆盖率仍未测量，100% 目标未验收。
