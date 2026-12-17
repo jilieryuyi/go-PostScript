@@ -344,6 +344,22 @@ func FuzzLexerNeverPanics(f *testing.F) {
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0xff, 0xff, 0xff, 0xff})
 	f.Add([]byte{128, 1, 0, 12, 5, 0, 0, 0, 0xff, 0xff, 0xff, 0xff})
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0, 0, 0, 1})
+	// Seed every supported BOS record type, including shared and cyclic array graphs.
+	for _, payload := range [][]byte{
+		bosObject(0, 0, 0, false),
+		bosObject(1, 0, 0xffffffff, false),
+		bosObject(2, 0, 0x3f800000, false),
+		append(bosObject(3, 3, 8, false), []byte("foo")...),
+		bosObject(4, 0, 1, false),
+		append(bosObject(5, 2, 8, false), []byte("ok")...),
+		bosObject(6, 0xffff, 7, false),
+		bosObject(9, 1, 0, false), // self-referential array
+		bosObject(10, 0, 0, false),
+		append(bosObject(9, 1, 8, false), bosObject(1, 0, 42, false)...),
+		append(append(bosObject(9, 1, 8, false), bosObject(9, 1, 16, false)...), bosObject(1, 0, 42, false)...),
+	} {
+		f.Add(bosNormal(128, 1, payload, false))
+	}
 	// Seed every binary primitive family and representative byte-order/length variants.
 	for _, seed := range [][]byte{
 		{132, 0, 0, 0, 1}, {133, 1, 0, 0, 0},
