@@ -328,3 +328,10 @@ go vet ./...
 - 测试集中于 `lexer/lexer_test.go`。
 - 测试提交：`f9e66d2ec9d39ed5927d6c949afbe6eac6eab1d9`。
 - 尚无可读取的 Actions step 日志，不能确认测试通过。
+
+## 2026-12-17 — Parser BOS 对象类型与索引边界
+
+- 在 `parser/parser_test.go` 集中补充未知 BOS 对象类型（7、8、11、127）拒绝用例，覆盖 `binaryObjectNode` 类型映射的 unsupported 分支。
+- 补充直接调用对象物化函数时负索引和越界索引的拒绝用例。
+- 这些测试覆盖内部防御性边界，不代表 PostScript 新增语法产生式；测试尚待实际执行。
+- 当前 Actions Runner 初始化失败，未取得测试日志和覆盖率报告，不能标记为 tested 或宣称 100%。
