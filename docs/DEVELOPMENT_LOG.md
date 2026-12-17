@@ -985,3 +985,10 @@
 - 测试针对 Parser 保留 Lexer Token 源位置的契约，继续集中维护 Parser 单一测试文件，没有新增测试文件或修改生产解析逻辑。
 - 提交：`4c15e6a7be78fc9107b6107048ece615ae00e068`；随后修正 literal name 列号预期：`cd7dc020f08454ad73934940a5651d5a95a25f56`。
 - 最新 CI Run 571 的 Job 在 Runner 分配前失败（`runner_id=0`、`steps=[]`），本测试尚未获得 Go 工具链执行验证；不能据此报告测试通过或覆盖率提升。
+
+## 2026-12-17 — Parser 保留 Binary Object Sequence 执行属性
+
+- 对照 PLRM 第三版 §3.14.2 审计发现：Lexer 已将 BOS 对象记录的 executable/literal 位保存在 `BinaryObject.Executable`，但 Parser 物化 AST 时，数组对象和字符串对象没有将该属性带入 AST；这会丢失后续执行阶段所需的信息。
+- 为 `Node` 增加 `Executable` 元数据：BOS 顶层序列标记为 executable；BOS 数组和字符串按对象记录属性保留；BOS 普通名称仍由 Name/LiteralName token kind 表达；ASCII procedure 标记 executable、ASCII bracket array 保持 literal。
+- 在 `parser/parser_test.go` 增加 `TestParseBinaryObjectSequencePreservesExecutableAttributes` 与 `TestParseASCIICompositeExecutableAttributes`，覆盖二进制数组/字符串/名称属性和 ASCII 数组/过程属性。
+- 提交：`d7f4f7c650aaf8bdb3c5c0d791d87ce3b5802940`（实现）、`73bd12cfa3fec4aa1022ba4cc8f878ff7e521c36`（回归测试）。Go 测试尚未由有效 Runner 执行验证。
