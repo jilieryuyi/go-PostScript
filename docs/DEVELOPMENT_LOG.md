@@ -915,8 +915,8 @@
 - 代码提交：`b07d3fbebd66729aea7c88473a66c8c0f7eaa867`。
 
 
-## 2026-12-17 — Parser 公共 API 边界覆盖
+## 2026-12-17 — Parser 测试去重审计
 
-- 扩展 parser/parser_test.go：覆盖 nil Parser 调用、构造后修改原 Token 切片不影响解析、重复 Parse 返回同一缓存 Program，以及未知 Token Kind 的结构化错误和源位置。
-- 遵循同模块测试集中原则，没有增加新的测试文件。
-- 本轮测试提交：d3db0442d04e8fab6e907685c2ea838a7667d117。尚未获得可核验的 Go 测试、Race、Vet 和覆盖率结果；最近 CI Job 未分配 Runner（runner_id=0，steps 为空）。
+- 对照现有测试清单发现 nil receiver、Token 快照复制、成功结果缓存和未知 Token Kind 已有对应测试；撤销本轮重复用例，保持 parser/parser_test.go 紧凑。
+- 后续以真实覆盖率报告为依据补齐未命中分支，避免仅增加重复测试数量。
+- CI 当前仍未获得 Runner 分配（runner_id=0，steps 为空），没有可信 Go 测试或覆盖率结论。
