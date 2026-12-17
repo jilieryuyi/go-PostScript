@@ -318,3 +318,10 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 ## 2026-12-17 — CI retry attempt
 
 - Re-ran the failed Go CI jobs for Run `50040272493` using GitHub's failed-job retry operation. GitHub accepted the retry; attempt 2 was observed in `queued` state at 2026-12-17T11:24:35Z. This is a queued retry, not a test result. Coverage remains unmeasured until the job actually starts and uploads its coverage artifact.
+
+## 2026-12-17 — Follow-up after retry attempt 2
+
+- Rechecked the retry of Go CI Run `50040272493`: attempt 2 completed with failure. Its job `154265093450` exposes an empty step list; fetching the job log returned GitHub's `BlobNotFound` response. No checkout, setup-go, test, coverage, race, fuzz, or vet step is evidenced.
+- The latest push also triggered Go CI Run `50041677286` and Runner Diagnostic Run `50041677197`; both completed with failure before usable job-step evidence was produced. This continues to indicate an Actions runner/startup or log-availability problem, not a demonstrated Go source failure.
+- No Go test suite or coverage profile was produced. The 100% Lexer/Parser statement-coverage objective remains unverified. Do not add speculative tests or alter parser behavior until execution evidence is available.
+- Test organization remains limited to the existing `lexer/lexer_test.go` and `parser/parser_test.go`; no additional test files were introduced.
