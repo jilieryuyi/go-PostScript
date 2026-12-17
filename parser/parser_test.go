@@ -685,3 +685,54 @@ func TestParseObjectRejectsBinarySequenceAtCompositeDepthLimit(t *testing.T) {
 		t.Fatal("expected binary object sequence at depth limit to fail")
 	}
 }
+
+// TestParseBinaryObjectSequenceMaterializesEverySupportedObjectKind keeps
+// the parser's BOS object-type dispatch covered in one focused module test.
+func TestParseBinaryObjectSequenceMaterializesEverySupportedObjectKind(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 9,
+		Objects: []lexer.BinaryObject{
+			{Type: 0, Value: nil},
+			{Type: 1, Value: int64(-7)},
+			{Type: 2, Value: float64(1.25)},
+			{Type: 3, Value: "literal", Executable: false},
+			{Type: 4, Value: true},
+			{Type: 5, Value: "text"},
+			{Type: 6, Value: "immediate"},
+			{Type: 9, Value: lexer.BinaryArrayReference{}},
+			{Type: 10, Value: nil},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != len(seq.Objects) {
+		t.Fatalf("BOS AST = %#v", program.Nodes)
+	}
+	children := program.Nodes[0].Children
+	want := []struct {
+		kind lexer.Kind
+		node NodeKind
+	}{
+		{lexer.Null, AtomNode},
+		{lexer.Integer, AtomNode},
+		{lexer.Real, AtomNode},
+		{lexer.LiteralName, AtomNode},
+		{lexer.Boolean, AtomNode},
+		{lexer.String, AtomNode},
+		{lexer.ImmediatelyEvaluatedName, AtomNode},
+		{lexer.ArrayStart, ArrayNode},
+		{lexer.Mark, AtomNode},
+	}
+	for i, expected := range want {
+		if children[i].Token.Kind != expected.kind || children[i].Kind != expected.node {
+			t.Errorf("object %d = kind %v/node %v, want %v/node %v", i,
+				children[i].Token.Kind, children[i].Kind, expected.kind, expected.node)
+		}
+	}
+}
