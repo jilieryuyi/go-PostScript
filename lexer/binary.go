@@ -321,20 +321,23 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				if int(rawValue) < minStringOffset { minStringOffset = int(rawValue) }
 				obj.Value = string(payload[int(rawValue):int(rawValue)+int(obj.Length)])
 			} else {
+				if rawValue > uint32(len(payload)) {
+					return nil, fmt.Errorf("object %d empty string offset is outside sequence bounds", i)
+				}
 				obj.Value = ""
 			}
 		case 9: // array reference
-			if obj.Length != 0 {
-				if rawValue%8 != 0 { return nil, fmt.Errorf("object %d array offset is not 8-byte aligned", i) }
-				start := uint64(rawValue / 8)
-				end := start + uint64(obj.Length)
-				if end > uint64(len(payload)/8) { return nil, fmt.Errorf("object %d array range is outside sequence bounds", i) }
-				ref := BinaryArrayReference{Offset: int(start), Length: int(obj.Length)}
-				arrayRefs = append(arrayRefs, ref)
-				obj.Value = ref
-			} else {
-				obj.Value = BinaryArrayReference{}
+			if rawValue%8 != 0 {
+				return nil, fmt.Errorf("object %d array offset is not 8-byte aligned", i)
 			}
+			start := uint64(rawValue / 8)
+			end := start + uint64(obj.Length)
+			if end > uint64(len(payload)/8) {
+				return nil, fmt.Errorf("object %d array range is outside sequence bounds", i)
+			}
+			ref := BinaryArrayReference{Offset: int(start), Length: int(obj.Length)}
+			arrayRefs = append(arrayRefs, ref)
+			obj.Value = ref
 		case 10: // mark
 			if obj.Length != 0 || rawValue != 0 { return nil, fmt.Errorf("object %d has non-zero unused mark fields", i) }
 			obj.Value = nil
