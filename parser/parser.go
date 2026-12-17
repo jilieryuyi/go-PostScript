@@ -231,7 +231,7 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 
 // cloneTokenValueWithSeen preserves graph identity while detaching mutable
 // payloads. Token payloads may contain cyclic slices or sequence references.
-// Slice regions let contained views with different starting offsets share the
+// Slice regions let overlapping views with different starting offsets share the
 // same detached backing array.
 func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices *[]anySliceCloneRegion, byteSlices *[]byteSliceCloneRegion) any {
 	switch v := value.(type) {
@@ -281,10 +281,13 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 			}
 		}
 		clone := make([]any, len(v), cap(v))
-		if pointer != 0 && slices != nil {
-			*slices = append(*slices, anySliceCloneRegion{pointer: pointer, capacity: cap(v), clone: clone})
-		}
 		fullSource := v[:cap(v)]
+		if pointer != 0 && slices != nil {
+			*slices = append(*slices, anySliceCloneRegion{
+				pointer: pointer, capacity: cap(v), clone: clone,
+				source: fullSource, populated: true,
+			})
+		}
 		fullClone := clone[:cap(clone)]
 		for i := range fullSource {
 			fullClone[i] = cloneTokenValueWithSeen(fullSource[i], sequences, slices, byteSlices)
