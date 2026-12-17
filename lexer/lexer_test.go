@@ -4261,3 +4261,28 @@ func TestLexASCII85RejectsTrailingEncodedDataBeforeTerminator(t *testing.T) {
 		})
 	}
 }
+
+
+// TestPLRMSystemNameTableExhaustiveAssignedRanges checks every published
+// Appendix F index, including the intentionally unassigned gap.
+func TestPLRMSystemNameTableExhaustiveAssignedRanges(t *testing.T) {
+	resolver := PLRMSystemNameTable{}
+	for index := uint32(0); index <= 480; index++ {
+		_, ok := resolver.ResolveSystemName(index)
+		assigned := index <= 225 || index >= 256
+		if ok != assigned {
+			t.Errorf("ResolveSystemName(%d) assigned = %v, want %v", index, ok, assigned)
+		}
+		if assigned {
+			name, _ := resolver.ResolveSystemName(index)
+			if name == "" {
+				t.Errorf("ResolveSystemName(%d) returned an empty canonical name", index)
+			}
+		}
+	}
+	for _, index := range []uint32{481, ^uint32(0)} {
+		if name, ok := resolver.ResolveSystemName(index); ok || name != "" {
+			t.Errorf("ResolveSystemName(%d) = (%q, %v), want empty, false", index, name, ok)
+		}
+	}
+}
