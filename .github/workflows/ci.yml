@@ -40,5 +40,18 @@ jobs:
       - name: Run go vet
         run: go vet ./...
 
-      - name: Report statement coverage
-        run: go test -cover ./...
+      - name: Report package statement coverage
+        run: |
+          go test -coverprofile=lexer.cover ./lexer
+          go test -coverprofile=parser.cover ./parser
+          go tool cover -func=lexer.cover
+          go tool cover -func=parser.cover
+
+      - name: Upload lexer and parser coverage reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: parser-coverage-reports
+          path: |
+            lexer.cover
+            parser.cover
+          if-no-files-found: error
