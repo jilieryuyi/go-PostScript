@@ -1,3 +1,12 @@
+## 2026-12-18 — main HEAD e90c70d：最新 CI 与解析覆盖率阻塞复核
+
+- 审计基线：`main` HEAD `e90c70d113503b9239e1162e1c37e47492e98d53`。当前 Go CI Run `50119940301`（#1308）Job `154550903996` 已 failure；Jobs API 返回 `runner_id=0`、空 runner 名称、`steps=[]`。日志端点返回 `BlobNotFound`，没有测试输出或覆盖率 artifact。
+- 同提交 Runner Diagnostic Run `50119940366`：Ubuntu 22.04、Ubuntu、Windows jobs `154539123567`、`154539123929`、`154539124051` 均 failure 且无 steps；macOS job `154539124179` 在本次复核时仍 queued。多个平台均未提供实际执行步骤。
+- 静态核查仍确认测试按模块集中：Parser `parser/parser_test.go` 有 156 个 Test/Fuzz 声明，Lexer `lexer/lexer_test.go` 有 173 个；声明数不等于执行结果或覆盖率。
+- Parser 源码与集中测试文件已重新核对，但没有可运行的 Go Runner，也无法取得本地源码执行环境。本轮没有运行 `gofmt`、`go test ./...`、Race、Fuzz、Vet，未生成 `lexer.cover` / `parser.cover`。
+- Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。本轮不添加无法验证的猜测性测试，也不修改未证实有缺陷的解析逻辑。
+- 继续保持测试文件布局：Lexer `lexer/lexer_test.go`，Parser `parser/parser_test.go`。Runner 恢复后立即执行全量测试与两个包独立 coverprofile，按实际未覆盖语句补齐；只有真实报告达到 100.0% 才验收。
+
 ## 2026-12-18 — Go CI 重试跟进
 
 - Run `50101480584` 的重试 Job `154474476555` 从 queued 转为 completed/failure，耗时约三秒；GitHub 返回 `runner_id=0`、空 `steps`。日志下载为 HTTP 404 `BlobNotFound`，无 artifacts。
