@@ -1,3 +1,10 @@
+## 2026-12-17 — Parser 零长度切片容量与身份边界补测
+
+- 在既有 `parser/parser_test.go` 中新增 `TestCloneTokenValuePreservesEmptySliceCapacityAndIdentity`，覆盖 `len==0` 但 `cap>0` 的 `[]any` 视图。
+- 用例验证克隆保留可 reslice 的完整容量范围、重复引用相同空视图时仍共享克隆 backing array，并且与原始数组隔离。这针对切片克隆逻辑中依赖 data pointer、length、capacity 的缓存键边界；此前空切片测试主要覆盖零容量场景。
+- 代码提交：`f634437d4c8725a5a5dbe75a184dea88f8c182c1`。测试仍集中在 Parser 既有测试文件。
+- 当前 Actions job 日志下载接口返回 `BlobNotFound`，且 job steps 为空；新增用例尚未获得可核验的 Go 执行结果。覆盖率继续标记为**未测量**，不能将分支针对性补测等同于覆盖率数字提升。
+
 ## 2026-12-17 — Parser 共享切片克隆身份分支补测
 
 - 在既有 `parser/parser_test.go` 中新增 `TestCloneTokenValuePreservesSharedSliceIdentity`，覆盖两个入口引用同一个 `[]any` 切片时，克隆图应复用同一克隆切片，同时与原始 backing array 隔离。
