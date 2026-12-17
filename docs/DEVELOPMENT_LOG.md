@@ -1276,3 +1276,11 @@
 - 本次 Go CI Run `50010450662`（Go CI）与 Run `50010450649`（Runner Diagnostic）均失败；Job `154158508433` 与 `154158508137` 的步骤列表均为空。未进入 Go 命令执行阶段，不能据此确认新增测试通过。
 - Lexer / Parser 100% 语句覆盖率仍未验证。后续必须先恢复 Runner 或本地 Go 执行环境，再运行 `gofmt`、`go test ./...`、独立 Lexer / Parser coverprofile；根据真实未覆盖行继续补齐。
 - 约束继续保持：在 `main` 开发；同模块测试集中维护；不通过堆积测试文件制造表面覆盖率。
+
+
+## 2026-12-17 — Parser 测试去重与覆盖审计（main）
+
+- 重新按 Parser 实现入口与 94 个测试函数逐项审计，发现上一轮追加的 BOS 对象分派、数组引用边界用例与既有测试（包括 `TestParseBinaryObjectSequenceMaterializesEverySupportedObjectKind`、`TestBinaryObjectNodeRejectsInvalidPayloadShapes`、`TestBinaryObjectNodeSharedAndCyclicReferences` 等）存在明显重复。
+- 已从 `parser/parser_test.go` 删除重复追加的两组测试，保留既有更完整的集中测试集；没有拆分测试文件，也没有修改解析器生产逻辑。删除提交：`10b6c44`。
+- 本次提交触发 Go CI Run `50010760721`（Run 783）和 Runner Diagnostic Run `50010760691`（Run 71）；Job `154159544766` 与 `154159544478` 均失败，未获得可用步骤记录，继续表现为 Runner 初始化/分配阻塞。
+- Parser 当前测试函数数仍为 94。静态审计不等于覆盖率证明；当前仍没有有效 Go 测试结果或 Parser coverprofile。下一步必须先恢复执行通道，再以真实 coverprofile 精确定位未覆盖语句，避免继续添加重复测试。
