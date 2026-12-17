@@ -4258,3 +4258,49 @@ func TestCloneTokenValuePreservesOffsetOverlappingViews(t *testing.T) {
 		}
 	})
 }
+
+
+// TestNewPreservesOverlappingViewsAcrossTokenPayloads verifies that the
+// parser's single snapshot graph context preserves shared storage even when
+// overlapping views are rooted in different tokens.
+func TestNewPreservesOverlappingViewsAcrossTokenPayloads(t *testing.T) {
+	t.Run("any slices", func(t *testing.T) {
+		backing := []any{int64(1), int64(2), int64(3), int64(4)}
+		tokens := []lexer.Token{
+			{Kind: lexer.HomogeneousNumberArray, Value: backing[:2:2]},
+			{Kind: lexer.HomogeneousNumberArray, Value: backing[1:3]},
+			{Kind: lexer.EOF},
+		}
+		p := New(tokens)
+		first := p.tokens[0].Value.([]any)
+		second := p.tokens[1].Value.([]any)
+		first[1] = int64(22)
+		if second[0] != int64(22) {
+			t.Fatalf("token payload views no longer overlap: first=%#v second=%#v", first, second)
+		}
+		backing[1] = int64(99)
+		if first[1] != int64(22) || second[0] != int64(22) {
+			t.Fatal("token snapshot still aliases caller-owned any slice")
+		}
+	})
+
+	t.Run("byte slices nested in token payloads", func(t *testing.T) {
+		backing := []byte{1, 2, 3, 4}
+		tokens := []lexer.Token{
+			{Kind: lexer.HomogeneousNumberArray, Value: []any{backing[:2:2]}},
+			{Kind: lexer.HomogeneousNumberArray, Value: []any{backing[1:3]}},
+			{Kind: lexer.EOF},
+		}
+		p := New(tokens)
+		first := p.tokens[0].Value.([]any)[0].([]byte)
+		second := p.tokens[1].Value.([]any)[0].([]byte)
+		first[1] = 22
+		if second[0] != 22 {
+			t.Fatalf("nested token byte views no longer overlap: first=%v second=%v", first, second)
+		}
+		backing[1] = 99
+		if first[1] != 22 || second[0] != 22 {
+			t.Fatal("token snapshot still aliases caller-owned byte slice")
+		}
+	})
+}
