@@ -3,9 +3,23 @@ name: Go CI
 on:
   push:
     branches: [main]
+    paths:
+      - '**.go'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/**'
   pull_request:
     branches: [main]
+    paths:
+      - '**.go'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/**'
   workflow_dispatch:
+
+concurrency:
+  group: go-postscript-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
