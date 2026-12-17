@@ -2622,3 +2622,33 @@ func TestLexerKindStringExhaustive(t *testing.T) {
 		}
 	}
 }
+
+// TestScanWordRejectsEmptyInternalInput exercises the defensive branch used
+// when scanWord is called directly with a delimiter. Next normally dispatches
+// delimiters before reaching scanWord, but keeping this guard prevents an
+// internal caller from silently accepting an empty token.
+func TestScanWordRejectsEmptyInternalInput(t *testing.T) {
+	for _, source := range []string{"]", ")", " ", "%"} {
+		t.Run(fmt.Sprintf("byte-%02x", source[0]), func(t *testing.T) {
+			l := New([]byte(source))
+			start := l.position()
+			token, err := l.scanWord(start)
+			if err == nil {
+				t.Fatalf("scanWord(%q) = (%#v, nil), want lexical error", source, token)
+			}
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error type = %T, want *LexError", err)
+			}
+			if lexErr.Position != start {
+				t.Errorf("error position = %+v, want %+v", lexErr.Position, start)
+			}
+			if !strings.Contains(lexErr.Message, "unexpected byte") {
+				t.Errorf("error message = %q, want unexpected byte", lexErr.Message)
+			}
+			if l.off != 0 {
+				t.Errorf("lexer offset = %d, want unchanged offset 0", l.off)
+			}
+		})
+	}
+}
