@@ -4304,3 +4304,34 @@ func TestPLRMSystemNameTableExhaustiveAssignedRanges(t *testing.T) {
 		}
 	}
 }
+
+
+// TestAdvanceOpaqueRejectsInvalidAdvanceState covers defensive no-op paths
+// before advanceOpaque computes an end offset or reads from the source.
+func TestAdvanceOpaqueRejectsInvalidAdvanceState(t *testing.T) {
+	tests := []struct {
+		name string
+		offset int
+		count int
+	}{
+		{name: "negative count", offset: 0, count: -1},
+		{name: "zero count", offset: 0, count: 0},
+		{name: "negative lexer offset", offset: -1, count: 1},
+		{name: "offset at end", offset: 3, count: 1},
+		{name: "offset beyond end", offset: 4, count: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			l := New([]byte("abc"))
+			l.off = tt.offset
+			before := l.position()
+			l.advanceOpaque(tt.count)
+			if got := l.position(); got != before {
+				t.Fatalf("position after advanceOpaque(%d) at offset %d = %+v, want unchanged %+v", tt.count, tt.offset, got, before)
+			}
+		})
+	}
+
+	var nilLexer *Lexer
+	nilLexer.advanceOpaque(1)
+}
