@@ -924,3 +924,11 @@ go vet ./...
 - 测试提交：`fc4f2329d0d275c65eafb9b9ef81e2699524ca9e`。
 - 对应 GitHub Actions Run 目前仍在初始化后立即失败：Job steps 为空，日志下载返回 BlobNotFound，未产生可用的 Go 测试日志或覆盖率 Artifact。新增用例尚未获得实际执行验证。
 - Lexer / Parser 100% 语句覆盖率目标仍未验证；不能以测试用例静态存在代替运行结果。
+
+
+## 2026-12-17 — Parser BOS 载荷类型契约测试
+
+- 在现有 `parser/parser_test.go` 增加 `TestBinaryObjectNodeRejectsInvalidPayloadShapes`，覆盖 Null、Integer、Real、Name、ImmediatelyEvaluatedName、Boolean、String、ArrayReference、Mark 九类 BOS 对象与错误 Go 值类型的组合。
+- 同时校验这些无效载荷返回 `*SyntaxError`，并保留 BOS 源位置；测试仍集中在 Parser 模块现有文件中。
+- 测试提交：`d4616083c981642bb3b6b0f0175b010e68ca3b7c`。
+- 本轮仅做静态检查和 GitHub 文件提交；尚未获得 Go 编译、测试或覆盖率 profile 的可用执行结果。当前 CI Runner 的 steps/logs 初始化故障仍需解决，100% 语句覆盖率目标未验证。
