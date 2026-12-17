@@ -17,8 +17,8 @@ Keep tests grouped by implementation package. Related cases belong in the existi
 
 | Package | Test file | Test functions at audit | Focus |
 | --- | --- | ---: | --- |
-| lexer | `lexer/lexer_test.go` | 144 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
-| parser | `parser/parser_test.go` | 98 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
+| lexer | `lexer/lexer_test.go` | 149 | Text grammar, PLRM numeric conformance corpus, numeric/name/string forms, byte boundaries, binary token families, BOS decoding, positions, resolver behavior, errors, fuzzing |
+| parser | `parser/parser_test.go` | 100 | Atoms, arrays/procedures/dictionaries, malformed streams, depth limits, binary arrays/BOS, array-reference bounds, cycle handling, path cleanup after failed expansion, exhaustive unsupported BOS byte type codes, attributes, source spans, concurrency/cache behavior, fuzzing |
 
 Test-function counts are inventory counts, not coverage percentages.
 
@@ -108,3 +108,13 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Recounted the current centralized test files: Lexer 149 Test/Fuzz functions; Parser 100. Updated the inventory table above. Counts are not statement/branch coverage percentages.
 - Latest inspected runs for main `c2a46e9d0abb32bc2df7e2ea45f3aa022b4f47b6`: Go CI Run `50025198451` / Job `154208482365`; Runner Diagnostic Run `50025198445` / Jobs `154208482125` and `154208482562`. All failed with `steps=null` and `logs_url=null`; no Go test command was observed.
 - Full test execution and Lexer/Parser coverage profiles remain unavailable. Do not report a coverage percentage or passing result without an actual run.
+
+
+## 2026-12-17 — Latest runner retry audit
+
+- Rechecked `main`: HEAD remains `87b5014e940b799aa5713abf4ca3c2aaf4eeac96` (`docs: refresh parser coverage audit and lexical spec checks`). The two latest workflow runs for that commit were retried: Go CI Run `50025529032` and Runner Diagnostic Run `50025529189`.
+- Both retries completed with failure, but the Go CI job and both diagnostic jobs report `runner_id=0` and zero steps. No checkout, Go test, race, fuzz, vet, or coverage command ran. This remains a runner allocation/provisioning blocker; it is not a source-test result.
+- Current consolidated inventory: Lexer `lexer/lexer_test.go` has 149 Test/Fuzz functions; Parser `parser/parser_test.go` has 100. No additional test files are introduced. Function counts are not coverage percentages.
+- The CI workflow already contains separate Lexer and Parser coverage collection and uploads `parser-coverage-reports`; changing coverage commands without an executing runner would not yield evidence. Keep coverage status **unmeasured** until actual profiles are produced.
+- Static re-audit of binary token dispatch, BOS object-record boundaries, payload type validation, array-reference bounds, Parser execution attributes, cycle handling, and nesting limits did not identify a new defect with sufficient evidence to justify changing production behavior.
+- Next step: obtain a runner that executes the existing workflow; then inspect both package profiles and close uncovered language-front-end statements with behavior-focused tests in the existing package test files.
