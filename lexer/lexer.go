@@ -546,7 +546,7 @@ func (l *Lexer) advance() {
 }
 func isWhite(b byte) bool { return b == 0 || b == 9 || b == 10 || b == 12 || b == 13 || b == 32 }
 func isDelimiterOrSpace(b byte) bool {
-	if isWhite(b) || b >= 128 && b <= 159 { return true }
+	if isWhite(b) { return true }
 	switch b { case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%': return true }
 	return false
 }
