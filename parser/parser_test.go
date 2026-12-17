@@ -4693,3 +4693,23 @@ func TestParseInternalNilParserReturnsSyntaxError(t *testing.T) {
 		t.Fatalf("parse() error position = %+v, want zero position", syntaxErr.Position)
 	}
 }
+
+
+// TestParseNilReceiverReturnsSyntaxError covers the public Parse nil-receiver guard.
+func TestParseNilReceiverReturnsSyntaxError(t *testing.T) {
+	var parser *Parser
+	program, err := parser.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+	}
+	if syntaxErr.Message != "nil parser" {
+		t.Fatalf("Parse() error message = %q, want %q", syntaxErr.Message, "nil parser")
+	}
+	if syntaxErr.Position != (lexer.Position{}) {
+		t.Fatalf("Parse() error position = %+v, want zero position", syntaxErr.Position)
+	}
+}
