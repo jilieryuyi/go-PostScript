@@ -272,3 +272,11 @@
 - `BinaryObjectSequence` 增加 `Tag` 字段；解码首条顶层记录时提取 tag，其余记录仍严格要求 unused byte 为 0。
 - 增加 tag=250、子记录非零 unused byte 的 Lexer 回归用例，以及 Parser 根 token 元数据保留用例。
 - 规范来源：Adobe《PostScript Language Reference》第三版 §3.14.2 Figure 3.3、§3.14.5（tag 0–249 可供一般用途，250–255 保留；250 用于错误报告）。
+
+
+## 2026-12-17 — BOS tag 与 native-real 交叉核对
+
+- 修正 BOS 对象记录第二字节：顶层第一个对象记录的 byte 1 是 sequence tag，其他对象记录该字节必须为 0。`BinaryObjectSequence.Tag` 保存该 tag，Parser 根 Token.Value 保留元数据。新增 tag=250、非法 subsidiary tag 和 Parser 保留测试。
+- 对照 PLRM §3.14.4 发现 homogeneous number array representation 177 是 native real 的低字节序编号变体，但 native real 本身不受 integer byte order 控制；之前代码错误地按 IEEE little-endian 解码。现对 representation 49/177 都使用 `binary.NativeEndian`，并把 177 测试夹具改为宿主 native bytes，增加两种表示的交叉测试。
+- Appendix F 的标准索引表仍未内置；resolver 接口保持可选注入方式。实际测试仍未运行，需待 Actions runner 恢复后验证。
+- 规范依据：Adobe PLRM 第三版 §3.14.2、§3.14.4、§3.14.5。
