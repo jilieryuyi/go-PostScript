@@ -1092,3 +1092,7 @@
 ## 2026-12-17 — BOS Type 6 Parser 集成回归
 
 - 补充 Parser 集成回归：系统名称解析器将 Type 6 索引解析为普通名称后，AST 仍保留 `ImmediatelyEvaluatedName`，且节点不得变为 executable；测试沿用 `parser/parser_test.go` 的既有用例 `TestParseResolvedBinaryObjectSequenceNames`。提交：`38e1a98e395ffb153ed83c4ba8897d268f54f509`。
+
+## 2026-12-17 — BOS 普通名称属性矩阵补充
+
+- 扩展既有 `TestParseBinaryObjectSequencePreservesNameExecutionAttributes`：增加 Type 3 literal 普通名称，以及 executable 位为 1 的 Type 6 普通字符串名称；验证 Type 3 保留属性、Type 6 AST 始终为 `ImmediatelyEvaluatedName` 且不继承 executable 位。测试仍集中在 `parser/parser_test.go`。提交：`c20f1dfab4d07d42b2847371b1db300f1d62af8b`。
