@@ -161,7 +161,8 @@ func (l *Lexer) scanName(start Position, literal bool) (Token, error) {
 	if nameStart == l.off {
 		return Token{}, &LexError{Position: start, Message: "empty literal name"}
 	}
-	value := string(l.src[nameStart:l.off])
+	value, err := decodeName(l.src[nameStart:l.off])
+	if err != nil { return Token{}, &LexError{Position: start, Message: err.Error()} }
 	kind := Name
 	if literal { kind = LiteralName }
 	return l.token(kind, start, value), nil
@@ -258,6 +259,29 @@ func (l *Lexer) skipSpaceAndComments() error {
 		break
 	}
 	return nil
+}
+
+func decodeName(src []byte) (string, error) {
+	out := make([]byte, 0, len(src))
+	for i := 0; i < len(src); i++ {
+		if src[i] != '#' {
+			out = append(out, src[i])
+			continue
+		}
+		if i+2 >= len(src) || !isHex(src[i+1]) || !isHex(src[i+2]) {
+			return "", fmt.Errorf("invalid hexadecimal escape in name")
+		}
+		hi, lo := hexValue(src[i+1]), hexValue(src[i+2])
+		out = append(out, hi<<4|lo)
+		i += 2
+	}
+	return string(out), nil
+}
+
+func hexValue(b byte) byte {
+	b = lower(b)
+	if b >= '0' && b <= '9' { return b - '0' }
+	return b - 'a' + 10
 }
 
 func parseNumber(s string) (any, bool) {
