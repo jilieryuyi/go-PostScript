@@ -1303,3 +1303,10 @@ go vet ./...
 - Recounted the current centralized test files: Lexer 149 Test/Fuzz functions; Parser 100. Updated the inventory table above. Counts are not statement/branch coverage percentages.
 - Latest inspected runs for main `c2a46e9d0abb32bc2df7e2ea45f3aa022b4f47b6`: Go CI Run `50025198451` / Job `154208482365`; Runner Diagnostic Run `50025198445` / Jobs `154208482125` and `154208482562`. All failed with `steps=null` and `logs_url=null`; no Go test command was observed.
 - Full test execution and Lexer/Parser coverage profiles remain unavailable. Do not report a coverage percentage or passing result without an actual run.
+
+
+## 2026-12-17 — Form Feed 注释规范结论更正
+
+- 统一采用 Adobe《PostScript Language Reference》第三版 §3.2：注释终止于下一个 newline 或 Form Feed；CRLF 作为一个换行序列处理。
+- 早期状态记录中“Form Feed 不终止注释”的结论有误。当前 Lexer 实现和集中测试均保留 FF 终止注释行为，未修改生产代码或测试。
+- `docs/SYNTAX_SUPPORT.md` 已更新为第三版规则。测试执行和覆盖率仍需真实 Go Runner 结果验证。
