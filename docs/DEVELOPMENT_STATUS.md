@@ -222,3 +222,10 @@ go vet ./...
 - 对 Run 280（`49977436538`）再次重跑 Job：新 Job `154050420269` 很快结束为 failure，步骤列表仍为空；日志下载返回 BlobNotFound 404。重跑没有产生可验证的测试输出，也没有覆盖率 Artifact。
 - 仓库元数据确认默认分支为 `main`，当前连接账户具备 admin/push 权限；这只能确认仓库访问权限，不能证明 Actions runner 可用或 Actions 账单/策略状态正常。
 - 暂不新增猜测性的 Parser/Lexer 测试或覆盖率门槛；在没有可执行测试结果/coverage profile 时，不能科学判断具体未覆盖分支。
+
+## 2026-12-17 — 独立 Runner Smoke Test
+
+- 新增 `.github/workflows/runner-diagnostic.yml`，只执行最小的 shell 命令（输出 runner 启动标记、`uname -a` 和 UTC 时间），不 checkout、不安装 Go、不运行项目测试。
+- 将诊断 workflow 调整为每次推送到 `main` 都触发，以便与主 CI 独立对照。
+- 目的：区分主 CI workflow 的步骤配置问题与 Hosted Runner 启动/执行链路问题。只有诊断 workflow 实际出现步骤和日志，才视为 Runner Smoke Test 成功。
+- 当前主 CI 最近一次 Run 283（`49977607920`）仍失败且无 steps；本次独立诊断 workflow 的执行结果待确认。
