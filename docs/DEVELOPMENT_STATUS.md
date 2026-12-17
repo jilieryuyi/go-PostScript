@@ -1,3 +1,13 @@
+## 2026-12-17 — main HEAD 6ca57d5：Actions Job 分配阶段证据复核
+
+- 当前 main HEAD：`6ca57d55a2e08eee0baaf50f1a3e6c7121184f05`。本轮只更新开发记录，不修改 Lexer/Parser 生产代码或测试断言。
+- 对 Go CI Run `50060428863`（#1091，attempt 2）直接读取 Jobs REST 结果：Job `154330090612` 创建于 `13:10:34Z`、完成于 `13:10:36Z`，`runner_id=0`、`runner_name=""`、`steps=[]`。Run 在启动后数秒内失败，未分配实际 runner，也未执行 checkout、Go 或任何测试步骤。
+- 对 Runner Diagnostic Run `50060429056`（#379，attempt 2）四个 Job 逐一核验：Windows `154330103359`、macOS `154330103821`、Ubuntu 24.04 `154330103944`、Ubuntu 22.04 `154330104165`，全部 `runner_id=0`、空 runner 名称、`steps=[]`；均未进入工作流脚本。
+- 尝试下载上述五个 Job 日志，GitHub 日志端点均返回 `BlobNotFound`。这与无 runner 分配、无 steps 的 REST 记录一致。证据将故障范围进一步收窄至 GitHub Actions job/runner 分配之前或分配阶段；但当前权限与 API 回包不足以区分仓库 Actions 策略、账户/计费限制或 GitHub 服务端问题，不能擅自指定根因。
+- 工作流 run 与 job 均已被 GitHub 接受并创建，故 workflow YAML 至少已被识别；但不能据此证明执行环境可用。需要仓库所有者在 GitHub 仓库 Settings → Actions → General 及账户 Billing/Actions 页面核对 Actions 是否启用、使用限制/额度与 runner 可用性；也可查看 GitHub Status 的 Actions 事件。
+- 本轮没有可运行的 Go 环境，未执行 `go test ./...`、Race、Fuzz、Vet；没有生成 Lexer/Parser coverprofile。语句覆盖率继续标记为**未测量**，100% 目标未验收。
+- 测试组织保持不变：Lexer 测试集中于 `lexer/lexer_test.go`，Parser 测试集中于 `parser/parser_test.go`。待 runner 恢复后，先执行全量测试和两个包的独立 coverprofile，再按未覆盖语句在原测试文件中补测。
+
 ## 2026-12-17 — main HEAD 1116941：Go CI #1088 / Runner Diagnostic #376 复核
 
 - 当前审计基线：`main` HEAD `1116941120ca6b1db7ba62a0f5579f0b09283216`。Parser 测试文件 blob 为 `ded8de4795669a3f331d656aca5c2ac25c769f05`，Lexer 测试文件 blob 为 `40a31a6fdef7f885e776822bcf4f3039fe6b88d6`；测试仍分别集中在 `parser/parser_test.go` 与 `lexer/lexer_test.go`，没有新增分散测试文件。
