@@ -1,3 +1,11 @@
+## 2026-12-18 — CI 触发收敛与最新 Runner 复核
+
+- 为避免同一代码变更重复消耗 Runner，统一由 `.github/workflows/ci.yml` 承担 push / pull_request 的全量测试与 Lexer、Parser 各自 100.0% 语句覆盖率门禁；覆盖率专用工作流改为手动触发，保留按需诊断能力。
+- Runner Diagnostic 改为手动触发，避免每次 push 都额外创建一个无代码验证价值的 Runner Job。
+- Go CI 增加路径过滤，仅 Go 源码、模块文件和 workflow 变更自动触发；文档修改不再触发 Go 构建。增加同 ref 并发组及取消旧运行设置，减少过期提交的重复执行。
+- 本次三项 workflow 调整提交位于 main：`98be569`、`8d1376d`、`0d90d93`。最新 Go CI Run `50187775092` 仍 failure，Job `154776902780` 的 steps 为 null；未启动 checkout、Go setup 或测试命令。
+- 这是 CI 触发治理，不代表 Runner 故障已解决。没有生成 Lexer / Parser coverprofile；两包语句覆盖率仍为**未测量**，100% 目标未验收。测试文件继续集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
+
 ## 2026-12-18 — CI Job Steps / Artifacts 交叉核验
 
 - 针对 Go CI Run `50125911742` 的最新重试 Job `154564626116`，额外调用 Job Steps 接口，返回 `steps=[]`；Run Artifacts 接口返回 `artifacts=[]`。日志下载端点返回 `BlobNotFound`。
