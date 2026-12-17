@@ -119,9 +119,9 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if v == nil {
 			return []any(nil)
 		}
-		key := sliceCloneKey{pointer: reflect.ValueOf(v).Pointer(), length: len(v), capacity: cap(v)}
+		key := sliceCloneKey{pointer: reflect.ValueOf(v).Pointer(), capacity: cap(v)}
 		if clone, ok := slices[key]; ok && key.pointer != 0 {
-			return clone
+			return clone[:len(v)]
 		}
 		clone := make([]any, len(v), cap(v))
 		if key.pointer != 0 {
@@ -139,9 +139,9 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if v == nil {
 			return []byte(nil)
 		}
-		key := sliceCloneKey{pointer: reflect.ValueOf(v).Pointer(), length: len(v), capacity: cap(v)}
+		key := sliceCloneKey{pointer: reflect.ValueOf(v).Pointer(), capacity: cap(v)}
 		if clone, ok := byteSlices[key]; ok && key.pointer != 0 {
-			return clone
+			return clone[:len(v)]
 		}
 		clone := make([]byte, len(v), cap(v))
 		if key.pointer != 0 {
