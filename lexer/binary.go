@@ -185,6 +185,7 @@ type BinaryObject struct {
 // object sequence. Objects[0:TopLevelCount] form the top-level array.
 type BinaryObjectSequence struct {
 	TokenType    byte
+	Tag          byte
 	TopLevelCount int
 	Executable bool
 	TotalSize    int
@@ -255,6 +256,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	// Parse every record in that area, including subsidiary records, rather
 	// than trusting only the ranges reached from the top-level array.
 	objects := make([]BinaryObject, 0, len(payload)/8)
+	var tag byte
 	minStringOffset := len(payload)
 	arrayRefs := make([]BinaryArrayReference, 0)
 	for i := 0; i*8 < minStringOffset; i++ {
@@ -263,8 +265,11 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			return nil, fmt.Errorf("object-record region ends in a partial record")
 		}
 		record := payload[recordStart:recordStart+8]
-		if record[1] != 0 {
-			return nil, fmt.Errorf("object %d has non-zero reserved byte", i)
+		if i == 0 {
+			// The second byte of the first top-level object is the BOS tag.
+			tag = record[1]
+		} else if record[1] != 0 {
+			return nil, fmt.Errorf("object %d has non-zero unused tag byte", i)
 		}
 		code := record[0] & 0x7f
 		obj := BinaryObject{Type: code, Executable: record[0]&0x80 != 0, Length: u16(record[2:4])}
@@ -351,5 +356,5 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			return nil, fmt.Errorf("array reference %d extends beyond the object-record region", i)
 		}
 	}
-	return &BinaryObjectSequence{TokenType: typ, TopLevelCount: topCount, Executable: true, TotalSize: totalSize, Objects: objects}, nil
+	return &BinaryObjectSequence{TokenType: typ, Tag: tag, TopLevelCount: topCount, Executable: true, TotalSize: totalSize, Objects: objects}, nil
 }
