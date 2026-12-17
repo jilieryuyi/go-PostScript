@@ -992,3 +992,10 @@
 - 为 `Node` 增加 `Executable` 元数据：BOS 顶层序列标记为 executable；BOS 数组和字符串按对象记录属性保留；BOS 普通名称仍由 Name/LiteralName token kind 表达；ASCII procedure 标记 executable、ASCII bracket array 保持 literal。
 - 在 `parser/parser_test.go` 增加 `TestParseBinaryObjectSequencePreservesExecutableAttributes` 与 `TestParseASCIICompositeExecutableAttributes`，覆盖二进制数组/字符串/名称属性和 ASCII 数组/过程属性。
 - 提交：`d7f4f7c650aaf8bdb3c5c0d791d87ce3b5802940`（实现）、`73bd12cfa3fec4aa1022ba4cc8f878ff7e521c36`（回归测试）。Go 测试尚未由有效 Runner 执行验证。
+
+## 2026-12-17 — Encoded System Name 执行属性补齐
+
+- 复查执行属性修复时发现 Binary Token 145/146 的 `EncodedName` 走普通原子节点分支，`EncodedSystemName.Literal` 尚未映射到 AST 的 `Node.Executable`。
+- Parser 现按 `Literal` 反向恢复 executable 属性；增加 `TestParseEncodedSystemNamePreservesExecutableAttribute` 覆盖 literal/executable 两种编码名称。
+- 提交：`2f40e998c00048ed7301c169c85ca13b5c577e9c`（实现）、`177215050292247480064a65bb7e41afe10bdcc9`（测试）。
+- 本轮所有 Parser 测试仍集中于 `parser/parser_test.go`；CI Runner 未实际执行 Go 命令，结果待验证。
