@@ -523,3 +523,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Rechecked local execution: Go `1.23.2` and Git `2.47.3` are installed, but `git ls-remote https://github.com/jilieryuyi/go-PostScript.git HEAD` fails because this environment cannot resolve `github.com`. No local checkout or test run is possible in this environment at present.
 - No production or test source changes are justified without source access and coverage evidence. Lexer/Parser coverage remains **unmeasured**; 100% is not accepted. Preserve consolidated tests in `lexer/lexer_test.go` and `parser/parser_test.go`.
 - Blocker remains external to observed workflow steps. Repository/organization administrator should inspect GitHub Actions hosted-runner availability, account/organization billing and concurrency limits, and Actions policies. After runner/network recovery, run full tests and per-package coverage before targeted coverage work.
+
+
+## 2026-12-18 — main HEAD 6fbc584：Runner Diagnostic 再核验
+
+- 当前 main HEAD：`6fbc5846110112c6110a13bdd2e1ec80f1cc8de4`。最新 Runner Diagnostic Run `50107546745` 仍为 queued；其 Windows、Ubuntu 24.04、Ubuntu 22.04 三个 Job 已 failure，macOS Job 仍 queued。三个已结束 Job 的 `runner_id=0` 且 `steps=[]`。
+- 同提交 Go CI Run `50107546724` 已 failure（attempt 5）。Job `154509157291` 没有可用的执行步骤；job-log 下载返回 `BlobNotFound`。Runner Diagnostic 没有 artifacts。
+- 复核 `.github/workflows/parser-lexer-coverage.yml`：已配置全量测试、Lexer/Parser 独立 coverprofile、逐包 100% 门禁及 profile 上传；`go.mod` 声明 Go 1.22，与 Go CI 的版本设置一致。当前未发现可据此解释 runner 分配失败的工作流版本不一致。
+- 本轮未运行 Go 测试、race、fuzz、vet，也未取得 `lexer.cover` / `parser.cover`。Lexer/Parser 覆盖率仍为**未测量**，100% 未验收。未对生产解析器或测试做无覆盖率依据的猜测性修改。
