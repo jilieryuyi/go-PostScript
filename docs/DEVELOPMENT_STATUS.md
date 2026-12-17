@@ -85,3 +85,9 @@
 - 主 CI 和诊断 workflow 已有测试、覆盖率、race、fuzz、vet 与多平台 smoke step 配置；当前证据不足以确定 runner 无法启动的根因，不将其归因于某一特定平台设置或账号限制。
 - 当前容器访问 GitHub 远端时 DNS 解析失败，无法取得源码副本执行本地 Go 命令。
 - 本轮只做静态源码复核与验证阻塞记录，无生产代码改动；没有 `go test` / coverage / race / fuzz / vet 的实际执行结果，100% 解析覆盖率尚未验收。
+
+
+## 2026-12-17 — CI 重试结果（attempt 2）
+
+- 对 Go CI #1078 与 Runner Diagnostic #366 的失败 jobs 发起一次重跑。Go CI job `154310679674` 再次在 runner 分配/步骤启动前失败；四个平台诊断 jobs `154310695997`、`154310696345`、`154310696606`、`154310697148` 同样均无 runner ID、runner 名称和 steps。
+- 重跑没有产生 Go 测试日志或覆盖率 artifact。根因尚不能由现有 Actions 元数据确定；没有测试通过或 100% 解析覆盖率的证据。
