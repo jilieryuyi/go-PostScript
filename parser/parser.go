@@ -440,7 +440,7 @@ func (p *Parser) parseObject() (Node, error) {
 	}
 }
 
-func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error) {
+func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (node Node, err error) {
 	if p == nil {
 		return Node{}, &SyntaxError{Message: "nil parser"}
 	}
@@ -465,10 +465,16 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error)
 	if p.depth >= p.maxDepth {
 		return Node{}, &SyntaxError{Position: open.Start, Message: "maximum composite nesting depth exceeded"}
 	}
+	startPos := p.pos
 	p.depth++
 	defer func() { p.depth-- }()
+	defer func() {
+		if err != nil {
+			p.pos = startPos
+		}
+	}()
 	p.pos++
-	node := Node{Kind: kind, Token: open, Executable: kind == ProcedureNode}
+	node = Node{Kind: kind, Token: open, Executable: kind == ProcedureNode}
 	for {
 		tok, ok := p.current()
 		if !ok || tok.Kind == lexer.EOF {
@@ -489,7 +495,7 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (Node, error)
 	}
 }
 
-func (p *Parser) parseDictionary() (Node, error) {
+func (p *Parser) parseDictionary() (node Node, err error) {
 	if p == nil {
 		return Node{}, &SyntaxError{Message: "nil parser"}
 	}
@@ -503,10 +509,16 @@ func (p *Parser) parseDictionary() (Node, error) {
 	if p.depth >= p.maxDepth {
 		return Node{}, &SyntaxError{Position: open.Start, Message: "maximum composite nesting depth exceeded"}
 	}
+	startPos := p.pos
 	p.depth++
 	defer func() { p.depth-- }()
+	defer func() {
+		if err != nil {
+			p.pos = startPos
+		}
+	}()
 	p.pos++
-	node := Node{Kind: DictionaryNode, Token: open}
+	node = Node{Kind: DictionaryNode, Token: open}
 	for {
 		tok, ok := p.current()
 		if !ok || tok.Kind == lexer.EOF {
