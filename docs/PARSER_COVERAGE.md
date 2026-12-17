@@ -235,3 +235,12 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - Commits: `3390f5cc30477b9b687d6f3fd9e7a42dfa7c101c` (implementation), `5a3352fae91ffab6f7f6f5e10f9345e9621565ac` (test).
 - Runtime validation is still unavailable because the latest workflow attempts fail before runner steps are created. Coverage remains unmeasured; this change is not represented as a passing test or a measured coverage gain.
 - CI follow-up for this change: Go CI Run `50036406124` and Runner Diagnostic Run `50036406066` both failed before job steps were created. The Go test job and Ubuntu/Windows smoke jobs expose `steps=null` and `logs_url=null`; no test or coverage command is evidenced.
+
+## 2026-12-17 — Cyclic token-payload snapshot graphs
+
+- Defensive cloning previously recursed without tracking object identity. A caller-supplied self-referential []any or a BinaryObjectSequence whose object payload points back to the sequence could recurse indefinitely during New/NewWithMaxDepth.
+- Added identity-aware cloning for []any and *BinaryObjectSequence, preserving cycles while still detaching the cloned graph from caller-owned mutable storage.
+- The cycle-safe implementation was reviewed against the full BinaryObjectSequence definition; the clone copies the complete struct before replacing its Objects slice, preserving TokenType, Tag, Executable, TotalSize, and future metadata fields.
+- Added TestCloneTokenValuePreservesCyclicPayloadGraphs to the existing parser/parser_test.go, covering cyclic slices, sequence self-references, and metadata retention. No new test file was added.
+- Commits: ae6a5c7 (cycle-safe clone), 1763b0f (cycle regression), da04b80 (preserve sequence metadata), 74b1e0a (metadata assertion).
+- Tests have been added but not yet executed in a Go runtime. Coverage remains unmeasured.
