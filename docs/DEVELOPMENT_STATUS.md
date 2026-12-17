@@ -950,3 +950,11 @@ go vet ./...
 - 本轮再次核对集中测试组织：Lexer 测试保留在 `lexer/lexer_test.go`，Parser 测试保留在 `parser/parser_test.go`；不为单个边界场景拆分测试文件。
 - Parser 现有用例已覆盖 token 分类、复合结构/EOF/深度、BOS 对象物化与载荷契约、数组引用范围/递归/共享引用、并发缓存和源位置等主要路径。静态审查不替代语句覆盖率 profile，本轮不做无证据的生产代码改动。
 - 下一步仍以恢复可执行 Go Runner、取得 `lexer.cover` 与 `parser.cover` 为先；随后严格按未覆盖语句逐项补测，分别达到 100% 语句覆盖率后再进入后续解释器阶段。
+
+
+## 2026-12-17 — Runner 独立诊断触发修正
+
+- 复核发现 `.github/workflows/runner-diagnostic.yml` 实际仅配置 `workflow_dispatch`，与此前开发记录中“每次推送 main 自动触发”的描述不一致。
+- 已补充 `push.branches: [main]`，保留手动触发入口；最小 Smoke Test 仍只运行 shell 标记、`uname -a` 与 UTC 时间，不安装依赖、不 checkout 项目、不运行 Go 测试。
+- 提交：`9362f7164e51d0ad4f5f05409d0f16b03e289115`。
+- 提交后立即查询尚未返回关联 workflow run；需稍后复查。该修改本身不代表 Runner 已恢复，也不构成测试通过证据。
