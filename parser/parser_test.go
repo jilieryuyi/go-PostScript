@@ -47,7 +47,7 @@ func TestParseNestedComposites(t *testing.T) {
 }
 
 func TestParseRejectsMalformedComposites(t *testing.T) {
-	for _, source := range []string{"[1 2", "{ 1 ] }", "<< /a >>", "1 ]"} {
+	for _, source := range []string{"[1 2", "{ 1 ] }", "1 ]"} {
 		tokens, err := lexer.New([]byte(source)).All()
 		if err != nil {
 			t.Fatalf("lexer failed for %q: %v", source, err)
@@ -263,4 +263,51 @@ func FuzzParserNeverPanics(f *testing.F) {
 		}
 		_, _ = New(tokens).Parse()
 	})
+}
+
+
+func TestParsePreservesEmptyAndImmediatelyEvaluatedNameValues(t *testing.T) {
+	program := parseSource(t, "/ //")
+	if len(program.Nodes) != 2 {
+		t.Fatalf("got %d nodes, want 2", len(program.Nodes))
+	}
+	if program.Nodes[0].Token.Kind != lexer.LiteralName || program.Nodes[0].Token.Value != "" {
+		t.Fatalf("empty literal name not preserved: %#v", program.Nodes[0].Token)
+	}
+	if program.Nodes[1].Token.Kind != lexer.ImmediatelyEvaluatedName || program.Nodes[1].Token.Value != "" {
+		t.Fatalf("empty immediately evaluated name not preserved: %#v", program.Nodes[1].Token)
+	}
+}
+
+func TestParseDictionaryOperandOrderAndNesting(t *testing.T) {
+	program := parseSource(t, "<< /a [1] /b {2} >>")
+	dict := program.Nodes[0]
+	if dict.Kind != DictionaryNode || len(dict.Children) != 4 {
+		t.Fatalf("unexpected dictionary structure: %#v", dict)
+	}
+	if dict.Children[0].Token.Value != "a" || dict.Children[1].Kind != ArrayNode ||
+		dict.Children[2].Token.Value != "b" || dict.Children[3].Kind != ProcedureNode {
+		t.Fatalf("dictionary operand order was not preserved: %#v", dict.Children)
+	}
+}
+
+func TestSyntaxErrorIncludesSourcePosition(t *testing.T) {
+	tokens, err := lexer.New([]byte("1\n]")).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = New(tokens).Parse()
+	if err == nil {
+		t.Fatal("expected syntax error")
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("error type = %T, want *SyntaxError", err)
+	}
+	if syntaxErr.Position.Line != 2 || syntaxErr.Position.Column != 1 {
+		t.Fatalf("error position = %+v, want 2:1", syntaxErr.Position)
+	}
+	if got := syntaxErr.Error(); got != "parser: unexpected closing delimiter ] at 2:1" {
+		t.Fatalf("error text = %q", got)
+	}
 }
