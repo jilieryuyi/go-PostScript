@@ -1531,7 +1531,7 @@ func TestLexBinaryObjectSequenceExtendedHeaderLargeByteLength(t *testing.T) {
 func TestLexBinaryObjectSequencePreservesTopLevelTag(t *testing.T) {
 	for _, encoding := range []struct {
 		tokenType byte
-		little bool
+		little    bool
 	}{{128, false}, {129, true}, {130, false}, {131, true}} {
 		t.Run(fmt.Sprintf("token-%d", encoding.tokenType), func(t *testing.T) {
 			payload := bosObject(1, 0, 42, encoding.little)
@@ -1548,7 +1548,7 @@ func TestLexBinaryObjectSequencePreservesTopLevelTag(t *testing.T) {
 func TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte(t *testing.T) {
 	for _, encoding := range []struct {
 		tokenType byte
-		little bool
+		little    bool
 	}{{128, false}, {129, true}, {130, false}, {131, true}} {
 		t.Run(fmt.Sprintf("token-%d", encoding.tokenType), func(t *testing.T) {
 			top := bosObject(9, 1, 8, encoding.little)
