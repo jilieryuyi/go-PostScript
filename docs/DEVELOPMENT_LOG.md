@@ -1071,3 +1071,12 @@
 - 在现有 lexer/lexer_test.go 中新增单个入口回归测试，同时验证 Next() 与 All()，未新增测试文件。
 - 代码提交：e19475d；测试提交：3b0285e。
 - 本轮仍未取得 Actions Runner 的实际步骤/日志，Go 测试与覆盖率尚未实测。
+
+
+## 2026-12-17 — BOS immediately evaluated name 属性语义修正
+
+- 对照 Adobe《PostScript Language Reference》第三版 §3.14.3（Encoded System Names）复核发现：Binary Object Sequence 的 Type 6 immediately evaluated name 不应继承普通 encoded name 的 literal/executable 属性；规范明确该属性对 Type 6 的最终结果没有影响。
+- 修复 `parser.binaryObjectNode`：仅 BOS Type 3 普通名称从 `EncodedSystemName.Literal` 推导 `Node.Executable`；Type 6 始终不将该位映射为节点执行属性，同时保留 `ImmediatelyEvaluatedName` token 和索引 payload。
+- 扩展既有 `TestParseBinaryEncodedSystemNameUsesLiteralAttribute`，在同一测试中覆盖 Type 3 两种属性，以及 Type 6 两种互相矛盾的通用执行标志/编码属性；没有新增测试函数或测试文件。
+- 实现提交：`418430b6c8a123168380a9755ad60565ccb189d4`；测试提交：`cdbe3124343b20305c61a42959e3d0c739d2490b`。
+- 验证限制：GitHub Actions 最近 Job 在 Runner 分配前失败（`runner_id=0`、`steps=[]`）；本次 Go 测试、race、vet 和覆盖率尚未实际执行。不得将测试用例已提交等同于测试通过。
