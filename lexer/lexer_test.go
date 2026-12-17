@@ -2621,6 +2621,10 @@ func TestLexerByteGrammarExhaustive(t *testing.T) {
 		if got := isDelimiterOrSpace(b); got != wantDelimiterOrSpace {
 			t.Errorf("isDelimiterOrSpace(0x%02x) = %v, want %v", b, got, wantDelimiterOrSpace)
 		}
+		wantBinaryIntroducer := b >= 128 && b <= 159
+		if got := isBinaryTokenIntroducer(b); got != wantBinaryIntroducer {
+			t.Errorf("isBinaryTokenIntroducer(0x%02x) = %v, want %v", b, got, wantBinaryIntroducer)
+		}
 		wantHex := b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F'
 		if got := isHex(b); got != wantHex {
 			t.Errorf("isHex(0x%02x) = %v, want %v", b, got, wantHex)
