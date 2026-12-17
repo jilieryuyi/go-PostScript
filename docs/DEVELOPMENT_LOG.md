@@ -194,3 +194,7 @@
 - 当前 GitHub Actions 的 job 记录无 steps，runner 未实际运行；本轮代码尚未获得 go test、race、fuzz、vet 或覆盖率验证，不能标记通过。
 
 - 补充 145/146 encoded system name 支持：Lexer 读取 index 并保留 literal/executable 属性为 `EncodedSystemName`，Parser 保留为原子对象；Appendix F 名称表替换仍未实现。147/148 是 Display PostScript 扩展，标准版明确不支持。
+
+- 追加 Binary Token 回归边界：16/32-bit fixed-point 双端序、homogeneous array 的 16/32-bit fixed、IEEE/native real 及双端序、混合流中的 ASCII 数值边界、encoded system name index 和 binary payload 内 CRLF 的精确偏移/行列处理。
+- 扩充错误输入：128–131 未实现的 object sequence、147/148 Display PostScript 扩展、150 未分配 token、无效 homogeneous-array representation 与截断头/负载。
+- 最近的 CI run 97 仍未产生任何 job steps 或日志；不能据此确认 gofmt、编译或测试是否开始。
