@@ -613,3 +613,9 @@
 - 用 sync.Once 保护首次解析和结果缓存，使同一 Parser 实例的并发 Parse 调用安全。
 - 新增并发回归测试，保持 Parser 测试集中在 parser/parser_test.go。
 - 尚未取得 go test 或 race detector 的实际运行结果。
+
+## 2026-12-17 — PostScript 字符串 CRLF 规范化修复
+
+- scanString 对原始 CRLF 做成对消费，输出一个 LF；单独 CR 和 LF 行为保持一致。
+- 现有 TestStringLineEndingNormalization 已覆盖 LF、CR、CRLF 三种输入，保持测试文件集中。
+- 当前 Actions Runner 初始化故障仍阻断测试验证，尚无真实覆盖率数据。
