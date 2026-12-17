@@ -557,3 +557,12 @@
 - 这些用例针对 Name 与 String 共用数据区边界扫描的关键路径；没有新增测试文件，也没有改动实现代码。
 - 测试提交：`f8f3bbd99f0416b17f0a0390eda453286fdaa6d6`。
 - 尚未取得 Go 测试执行日志；不宣称测试通过或覆盖率达标。
+
+
+## 2026-12-17 — BOS 共享 Name 存储回归
+
+- 在 `lexer/lexer_test.go` 增加 `TestLexBinaryObjectSequenceSharedNameStorage`：两个 Name 对象指向同一字符数据区，验证合法共享存储不会被误判为记录区重叠。
+- 用例同时在 BOS 后追加 ASCII Binary Token（32-bit integer），验证 BOS 按声明长度消费输入后，Lexer 能继续从正确边界扫描后续 token。
+- 依据 PLRM 3.14：多个 name 对象共享同一字符串值不仅合法，而且被明确鼓励；Name/String 字符数据没有 8 字节对齐要求。参考 PLRM Binary Encoding Details。
+- 提交：`2300d53c1c64002ddfe3cd0dd74ec759f8664b94`。
+- 当前未取得可用的 CI step 日志；测试执行状态仍待验证。
