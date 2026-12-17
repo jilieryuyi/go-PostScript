@@ -12,12 +12,6 @@ type EncodedSystemName struct {
 	Literal bool
 }
 
-// EncodedUserName preserves a PLRM user-name-table reference for later resolution.
-type EncodedUserName struct {
-	Index uint32
-	Literal bool
-}
-
 // scanBinary decodes one LanguageLevel 2/3 binary token. Payload bytes are
 // consumed as data and are never reinterpreted as token introducers.
 func (l *Lexer) scanBinary(start Position) (Token, error) {
@@ -243,13 +237,13 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 	payloadSize := totalSize - headerSize
 	if payloadSize > len(l.src)-l.off { return fail("truncated sequence payload") }
 	payload := l.src[l.off:l.off+payloadSize]
-	seq, decodeErr := decodeBinaryObjectSequence(typ, topCount, totalSize, payload, little, l.systemNames, l.userNames)
+	seq, decodeErr := decodeBinaryObjectSequence(typ, topCount, totalSize, payload, little, l.systemNames)
 	if decodeErr != nil { return fail(decodeErr.Error()) }
 	l.advanceOpaque(payloadSize)
 	return l.token(BinaryObjectSequence, start, seq), nil
 }
 
-func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little bool, resolver SystemNameResolver, userResolver UserNameResolver) (*BinaryObjectSequence, error) {
+func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little bool, resolver SystemNameResolver) (*BinaryObjectSequence, error) {
 	nativeReal := typ == 130 || typ == 131
 	u16 := func(p []byte) uint16 {
 		if little { return binary.LittleEndian.Uint16(p) }
@@ -308,17 +302,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		case 3, 6: // name / immediately evaluated name
 			switch int16(obj.Length) {
 			case 0:
-				if signedValue < 0 {
-					return nil, fmt.Errorf("object %d has negative user-name index %d", i, signedValue)
-				}
-				index := uint32(signedValue)
-				if userResolver != nil {
-					name, found := userResolver.ResolveUserName(index)
-					if !found { return nil, fmt.Errorf("object %d references undefined user name index %d", i, index) }
-					obj.Value = name
-				} else {
-					obj.Value = EncodedUserName{Index: index, Literal: code == 3 && !obj.Executable}
-				}
+				return nil, fmt.Errorf("object %d has reserved name length 0 (Display PostScript extension)", i)
 			case -1:
 				if signedValue < 0 {
 					return nil, fmt.Errorf("object %d has negative system-name index %d", i, signedValue)
