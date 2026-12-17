@@ -1,3 +1,12 @@
+## 2026-12-17 — main 最新快照复核（Go CI #1085 / Runner Diagnostic #373）
+
+- 本轮读取的 Parser 测试文件 blob：`ded8de4795669a3f331d656aca5c2ac25c769f05`；Lexer 测试文件 blob：`40a31a6fdef7f885e776822bcf4f3039fe6b88d6`。
+- 静态扫描顶层测试声明：Parser `parser/parser_test.go` 共 130 个 Test/Fuzz 声明；Lexer `lexer/lexer_test.go` 共 172 个 Test/Fuzz 声明；两文件均未发现重复函数名。测试仍按模块集中在各自单一文件，没有增加测试文件。
+- 最新 Go CI Run `50058886233`（#1085）Job `154324162653` 失败，GitHub Jobs API 未提供 steps（`steps=null`）。同提交 Runner Diagnostic Run `50058886284`（#373）四个平台 jobs（macOS `154324162696`、Windows `154324163054`、Ubuntu 22.04 `154324163092`、Ubuntu 24.04 `154324163378`）均失败；没有任何 step 执行记录。
+- Diagnostic workflow 仅运行平台信息输出，不依赖 Go、checkout 或项目源码；四个平台均未产生 steps，进一步表明故障发生在 job/runner 执行前。但现有 API 证据仍不足以确定具体根因，不能断言是账户额度、GitHub 服务或仓库配置。
+- 本轮未运行 Go 测试、Race、Fuzz、Vet；未生成 `lexer.cover` / `parser.cover`。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
+- 本轮不提交猜测性的解析器代码或重复测试。有效下一步仍是获得可执行 Runner/本地源码环境，执行 `go test ./...` 和两个包的独立 coverprofile，再依据逐函数报告补测。测试文件继续保持模块内聚，不拆分。
+
 ## 2026-12-17 — main 最新 Parser/CI 复核（HEAD 2cd0a67）
 
 - 当前开发分支为 `main`，HEAD 为 `2cd0a67ee7c1658ea4dd92d88fdd41b31f9340b0`。测试文件继续按模块集中：Lexer 为 `lexer/lexer_test.go`（171 个 Test/Fuzz 声明），Parser 为 `parser/parser_test.go`（115 个 Test/Fuzz 声明）；声明数量不代表执行数量或语句覆盖率。
