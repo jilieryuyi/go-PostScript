@@ -298,6 +298,8 @@ func FuzzLexerNeverPanics(f *testing.F) {
 	// Empty string/array values still carry offsets that must be bounded.
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0, 0, 0, 8})
 	f.Add([]byte{128, 1, 0, 12, 5, 0, 0, 0, 0, 0, 0, 9})
+	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0xff, 0xff, 0xff, 0xff})
+	f.Add([]byte{128, 1, 0, 12, 5, 0, 0, 0, 0xff, 0xff, 0xff, 0xff})
 	f.Add([]byte{128, 1, 0, 12, 9, 0, 0, 0, 0, 0, 0, 1})
 	f.Fuzz(func(t *testing.T, source []byte) {
 		tokens, err := New(source).All()
