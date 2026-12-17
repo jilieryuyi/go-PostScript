@@ -66,3 +66,11 @@ go vet ./...
 - Parser 将 Binary Object Sequence 转成 ArrayNode，递归展开数组引用；递归环以引用型叶节点保留，根 token 中的扁平对象图完整保留。
 - 已增加集中式 Lexer/Parser 正反例、大小端、extended header、字符串区/数组区边界和非法对象字段测试。
 - 目前仅代码与测试已提交，Actions runner 仍未执行步骤；尚无编译、测试或覆盖率通过证据。
+
+
+## 最新验证状态（2026-12-17）
+
+- 最新可见 GitHub Actions：Run 146，commit `e688653c14d15804c0ceaddf78eaa10c2de44bff`。
+- Job `test` 结果为 failure，但 GitHub job 返回 `steps=null`、`logs_url=null`，没有任何 step 级执行记录。
+- 因此当前仍不能判断是源码编译失败、测试失败，还是 runner 分配/启动基础设施故障；不得将其标记为代码测试失败或通过。
+- 本轮新增 Lexer BOS fuzz seeds 与 Parser no-panic fuzz target，尚未实际执行。
