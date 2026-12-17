@@ -174,6 +174,11 @@ func TestParseObjectWithoutTokens(t *testing.T) {
 	if _, err := (&Parser{}).parseObject(); err == nil {
 		t.Fatal("expected empty token stream error")
 	}
+	if _, err := (*Parser)(nil).parseObject(); err == nil {
+		t.Fatal("expected nil parser error")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "nil parser" {
+		t.Fatalf("nil parser error = %#v, want nil parser SyntaxError", err)
+	}
 }
 
 func TestParseUnexpectedClosingDelimiters(t *testing.T) {
