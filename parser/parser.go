@@ -159,9 +159,9 @@ func (p *Parser) parseDictionary() (Node, error) {
 		}
 		if tok.Kind == lexer.DictionaryEnd {
 			p.pos++
-			if len(node.Children)%2 != 0 {
-				return Node{}, &SyntaxError{Position: tok.Start, Message: "dictionary literal requires key/value pairs"}
-			}
+			// << and >> are executable dictionary-construction operators.
+			// Pair-count and key-type checks depend on execution semantics,
+			// so the structural parser preserves the operand sequence.
 			return node, nil
 		}
 		if tok.Kind == lexer.ArrayEnd || tok.Kind == lexer.ProcedureEnd {
