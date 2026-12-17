@@ -928,3 +928,11 @@
 - 将两模块的独立 `go test -coverprofile` 步骤移至基础 `go test ./...` 之后，并分别设置 always/continue-on-error；覆盖率报告与 artifact 上传也改为尽力执行，缺失 profile 时给出 warning。
 - 未调整生产解析逻辑、未增加测试文件；Parser/Lexer 测试仍集中在各自主测试文件。
 - CI 配置提交：`0d6730cff2e7085787c7645731d09fd3035164ce`。需要后续有效 Runner 证明实际生成 profile；覆盖率数值和 100% 目标仍未验证。
+
+
+## 2026-12-17 — Parser BOS 数组引用校验去重
+
+- 审查 `binaryObjectNode` 发现 Type 9 的 `BinaryArrayReference` 在对象类型验证阶段已完成类型断言，进入 ArrayNode 物化分支又重复断言一次；后一个失败分支在当前控制流下不可达。
+- 改为在首次校验时保存引用，物化阶段复用已验证值，减少重复判断与不可达覆盖率噪声；不改变对错误 payload 的拒绝行为。
+- 既有集中测试覆盖 Type 9 错误 payload、负 offset/length、越界范围、空范围、自引用、共享引用和嵌套深度。
+- 代码提交：`13555d314b6d80b70f8fb2b74b286d048a8f575f`。当前未获得 Go 实际执行结果，仍不能宣称测试通过或覆盖率达标。
