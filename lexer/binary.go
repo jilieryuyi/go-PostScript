@@ -262,6 +262,23 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 }
 
 func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byte, little bool, resolver SystemNameResolver) (*BinaryObjectSequence, error) {
+	if typ < 128 || typ > 131 {
+		return nil, fmt.Errorf("invalid binary object sequence token type %d", typ)
+	}
+	expectedLittle := typ == 129 || typ == 131
+	if little != expectedLittle {
+		return nil, fmt.Errorf("binary object sequence byte order does not match token type %d", typ)
+	}
+	if topCount <= 0 {
+		return nil, fmt.Errorf("top-level object count must be non-zero")
+	}
+	if totalSize < len(payload) {
+		return nil, fmt.Errorf("sequence length is smaller than payload")
+	}
+	headerSize := totalSize - len(payload)
+	if headerSize != 4 && headerSize != 8 {
+		return nil, fmt.Errorf("invalid sequence header size %d", headerSize)
+	}
 	nativeReal := typ == 130 || typ == 131
 	u16 := func(p []byte) uint16 {
 		if little { return binary.LittleEndian.Uint16(p) }
