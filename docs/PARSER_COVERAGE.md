@@ -1,3 +1,10 @@
+## 2026-12-17 — Parser 原子 Token 校验分支补测
+
+- 当前代码提交：`262b616e75f8e5c6f641c491c71a5074f7f2efd5`。
+- 在既有 `parser/parser_test.go` 中新增表驱动 `TestValidateAtomPayload`，直接覆盖整数、实数、名称、字面名称、立即求值名称、字符串、布尔值、编码系统名称、Null、Mark 的合法/非法 payload，以及非原子 token 的忽略行为；没有新增测试文件。
+- 本次只增加测试，不改变 Parser 运行语义。新增测试尚未获得实际 Go Runner 执行结果；本提交对应的 push workflow 查询暂未返回 run。
+- Lexer/Parser 语句覆盖率仍为**未测量**。下一步必须先恢复真实测试执行，再用 `go test -coverprofile` 和 `go tool cover -func` 获取逐函数数据；不得将新增测试声明视为覆盖率提升的证明。
+
 ## 2026-12-17 — main HEAD 2cd0a67：Parser 覆盖率与 Runner 最新复核
 
 - 当前 `main` HEAD：`2cd0a67ee7c1658ea4dd92d88fdd41b31f9340b0`。
