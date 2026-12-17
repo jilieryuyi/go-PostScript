@@ -368,3 +368,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Rechecked `main` HEAD `cf36feb`. Go CI run `50093647970` and Runner Diagnostic run `50093647876` were triggered by the documentation update. The Go CI test job and completed Ubuntu/Windows smoke jobs failed without step records; macOS was still queued at inspection time.
 - Job-log retrieval returned `BlobNotFound`; the Go CI run had no artifacts. No test, coverage, race, fuzz, or vet command execution can be confirmed.
 - Kept the source and consolidated module tests unchanged rather than adding speculative cases. Parser/Lexer coverage remains unmeasured; 100% is still an acceptance target, not a reported result.
+
+
+## 2026-12-18 — main HEAD 3e2348f：解析覆盖率与执行环境复核
+
+- 本轮基线为 `main` HEAD `3e2348f02fbc13055b1042630761971433d2dc6a`。仓库树确认 Parser 测试仍集中于 `parser/parser_test.go`，Lexer 测试仍集中于 `lexer/lexer_test.go`；没有创建新的零散测试文件。
+- 静态复核 Parser 生产入口及集中测试清单，覆盖普通原子、复合结构、字典、EOF/游离 token、深度限制、BOS 对象与数组引用图、原子 payload 校验、游标回滚、输入快照克隆及并发缓存等路径。该检查仅是静态映射，不代表所有分支已执行，也不能替代语句覆盖率。
+- 最新 Go CI Run `50093848237`（run #1264，attempt 6）对应 Job `154459104962` 于约 3 秒内结束为 failure；Jobs API 明确返回 `runner_id=0`、空 runner 名称、`steps=[]`。因此没有 checkout、Go setup、`go test`、coverprofile、race、fuzz 或 vet 的执行记录。该结果不能归因为解析代码/测试失败，也不能视为测试通过。
+- 本轮再次尝试在执行容器中克隆 `main`，但 DNS 无法解析 `github.com`，本地源码执行路径同样不可用。当前连接未提供可执行的 Go 环境或有效 Actions Runner。
+- 没有生成 `lexer.cover` / `parser.cover`；Lexer 与 Parser 语句覆盖率继续标记为**未测量**，语言解析 100% 覆盖率目标仍未验收。本轮不在没有运行反馈时添加猜测性测试或修改解析生产代码。
+- 后续门禁：先恢复 GitHub Actions Runner 或源码可达的 Go 环境，执行 `go test ./...`，分别生成 Lexer/Parser coverprofile，并以 `go tool cover -func` 的未覆盖语句为依据，在现有两个模块测试文件内集中补测。
