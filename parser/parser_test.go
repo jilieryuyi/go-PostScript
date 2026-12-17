@@ -3839,3 +3839,38 @@ func TestBinaryObjectNodeExecutableAttributeMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+func TestValidateAtomPayloadRejectsEveryStringBackedKind(t *testing.T) {
+	kinds := []lexer.Kind{
+		lexer.Name,
+		lexer.LiteralName,
+		lexer.ImmediatelyEvaluatedName,
+		lexer.String,
+	}
+	for _, kind := range kinds {
+		t.Run(kind.String(), func(t *testing.T) {
+			for _, value := range []any{nil, int64(1), []byte("value"), true} {
+				err := validateAtomPayload(lexer.Token{Kind: kind, Value: value})
+				if err == nil {
+					t.Errorf("validateAtomPayload(%s, %#v) = nil, want error", kind, value)
+				}
+			}
+		})
+	}
+}
+
+func TestValidateAtomPayloadAcceptsEmptyStringValues(t *testing.T) {
+	for _, kind := range []lexer.Kind{
+		lexer.Name,
+		lexer.LiteralName,
+		lexer.ImmediatelyEvaluatedName,
+		lexer.String,
+	} {
+		t.Run(kind.String(), func(t *testing.T) {
+			if err := validateAtomPayload(lexer.Token{Kind: kind, Value: ""}); err != nil {
+				t.Fatalf("empty string payload rejected for %s: %v", kind, err)
+			}
+		})
+	}
+}
