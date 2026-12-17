@@ -42,6 +42,24 @@ jobs:
           go test ./parser -covermode=atomic -coverprofile=parser.cover
           go tool cover -func=parser.cover
 
+      - name: Enforce 100 percent lexer and parser statement coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          check_coverage() {
+            profile="$1"
+            package="$2"
+            report="$(go tool cover -func="$profile")"
+            printf '%s\\n' "$report"
+            total="$(printf '%s\\n' "$report" | awk '$1 == "total:" { print $3 }')"
+            if [[ "$total" != "100.0%" ]]; then
+              echo "$package statement coverage is $total; required 100.0%"
+              return 1
+            fi
+          }
+          check_coverage lexer.cover lexer
+          check_coverage parser.cover parser
+
       - name: Upload coverage profiles
         uses: actions/upload-artifact@v4
         with:
