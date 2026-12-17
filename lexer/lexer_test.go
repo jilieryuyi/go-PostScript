@@ -1494,13 +1494,29 @@ func TestLexBinaryObjectSequenceResolverPreservesInt32IndexBoundary(t *testing.T
 	}
 }
 
-func TestLexBinaryObjectSequenceRejectsNegativeSystemNameIndices(t *testing.T) {
+func TestLexBinaryObjectSequenceResolvesFullUint32SystemNameIndices(t *testing.T) {
 	for _, rawIndex := range []uint32{0x80000000, 0xffffffff} {
 		for _, objectType := range []byte{3, 6} {
 			t.Run(fmt.Sprintf("type-%d/index-%08x", objectType, rawIndex), func(t *testing.T) {
+				called := false
+				resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+					called = true
+					if index != rawIndex {
+						t.Fatalf("resolver index = %#08x, want %#08x", index, rawIndex)
+					}
+					return "highIndexName", true
+				})
 				record := bosObject(objectType, 0xffff, rawIndex, false)
-				if _, err := New(bosNormal(128, 1, record, false)).All(); err == nil {
-					t.Fatalf("negative signed system-name index %#08x should be rejected", rawIndex)
+				tokens, err := NewWithSystemNameResolver(bosNormal(128, 1, record, false), resolver).All()
+				if err != nil {
+					t.Fatalf("resolve unsigned system-name index %#08x: %v", rawIndex, err)
+				}
+				if !called {
+					t.Fatal("system-name resolver was not called")
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				if seq.Objects[0].Value != "highIndexName" {
+					t.Fatalf("resolved value = %#v, want highIndexName", seq.Objects[0].Value)
 				}
 			})
 		}
@@ -2859,8 +2875,8 @@ func TestLexBinaryRejectsReservedRepresentations(t *testing.T) {
 
 
 // TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences covers
-// malformed negative indices, reserved negative name lengths, and unresolved
-// system-name references in BOS object records.
+// reserved negative name lengths and unresolved system-name references in BOS
+// object records. The value field for a -1 name length is unsigned uint32.
 func TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences(t *testing.T) {
 	resolver := SystemNameResolverFunc(func(uint32) (string, bool) {
 		return "", false
@@ -2872,12 +2888,6 @@ func TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences(t *testing
 		resolver SystemNameResolver
 		want string
 	}{
-		{
-			name: "negative system name index",
-			length: 0xffff,
-			value: 0x80000000,
-			want: "negative system-name index",
-		},
 		{
 			name: "reserved negative name length",
 			length: 0xfffe,

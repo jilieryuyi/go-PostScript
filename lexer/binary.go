@@ -339,10 +339,9 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			case 0:
 				return nil, fmt.Errorf("object %d has reserved name length 0 (Display PostScript extension)", i)
 			case -1:
-				if signedValue < 0 {
-					return nil, fmt.Errorf("object %d has negative system-name index %d", i, signedValue)
-				}
-				index := uint32(signedValue)
+				// The value field is an unsigned 32-bit system-name index.
+				// Do not interpret its high bit as an integer sign bit.
+				index := rawValue
 				if resolver != nil {
 					name, ok := resolver.ResolveSystemName(index)
 					if !ok { return nil, fmt.Errorf("object %d references undefined system name index %d", i, index) }
