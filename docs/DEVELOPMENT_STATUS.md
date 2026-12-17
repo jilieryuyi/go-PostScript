@@ -478,3 +478,11 @@ go vet ./...
 - 验证二进制字符串载荷以 CR 结束、载荷外紧跟 LF 时，CRLF 仍只计为一次换行；后续名称的 byte offset、line、column 均准确。
 - 测试集中于既有 `lexer/lexer_test.go`，不新增测试文件；本轮仅补充回归测试。
 - 需要有效 Go Runner 执行后才能确认测试通过；覆盖率仍以实际报告为准。
+
+
+## 2026-12-17 — Binary Payload 换行边界矩阵
+
+- 将单一 CR/LF 跨载荷边界测试扩展为表驱动矩阵，覆盖 CR 在载荷末尾后接 LF、CR 后接普通名称、LF 在载荷末尾、CRLF 完整位于载荷内，以及 CR 位于输入末尾。
+- 同时校验后续 Token 的 byte offset、line、column 与 EOF 位置，避免仅验证换行计数而漏掉偏移错误。
+- 沿用 lexer/lexer_test.go 原有测试函数，不增加测试文件；本轮未修改生产代码。
+- 等待 Go CI 提供真实执行结果后再确认通过状态；覆盖率仍未宣称达标。
