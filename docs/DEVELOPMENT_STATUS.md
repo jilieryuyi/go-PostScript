@@ -526,3 +526,11 @@ go vet ./...
 - 每个用例现在都验证错误类型为 `*LexError`、错误位置准确指向二进制 token 起点，并确保诊断消息非空。
 - 测试继续集中在 `lexer/lexer_test.go`，没有增加新的测试文件。
 - 本次仅更新测试与开发记录；尚未取得本地执行结果或可读取的 CI 日志。
+
+
+## 2026-12-17 — Binary Object Sequence 诊断上下文断言
+
+- 强化既有 `TestLexBinaryObjectSequenceRejectsMalformedInputs`：对每类损坏 BOS 输入断言返回 `*LexError`。
+- 进一步锁定错误位置必须指向 BOS token 起点，错误消息必须保留 `binary object sequence:` 上下文前缀。
+- 覆盖截断 header、长度异常、非法对象记录、引用越界、字符串/name 区域重叠等已有负向样例。
+- 未增加测试文件；本次修改仍需 CI 实际执行验证。
