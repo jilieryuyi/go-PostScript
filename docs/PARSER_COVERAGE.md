@@ -118,3 +118,11 @@ Lexer binary fixed-point follow-up: `TestLexFixedPointRepresentationCodesExhaust
 - The CI workflow already contains separate Lexer and Parser coverage collection and uploads `parser-coverage-reports`; changing coverage commands without an executing runner would not yield evidence. Keep coverage status **unmeasured** until actual profiles are produced.
 - Static re-audit of binary token dispatch, BOS object-record boundaries, payload type validation, array-reference bounds, Parser execution attributes, cycle handling, and nesting limits did not identify a new defect with sufficient evidence to justify changing production behavior.
 - Next step: obtain a runner that executes the existing workflow; then inspect both package profiles and close uncovered language-front-end statements with behavior-focused tests in the existing package test files.
+
+
+## 2026-12-17 — Post-audit commit CI inspection
+
+- The documentation-only commit `d0742a29920619648198f584a5acd98592998595` triggered Go CI Run `50026174692` and Runner Diagnostic Run `50026174694`.
+- Go CI job `154211866314` and diagnostic jobs `154211866766` / `154211867243` all completed as failures with `steps=null`; the API exposes no executed step list. No coverage artifact can be expected from this attempt.
+- Reviewed both workflow definitions. The Go CI is configured for `ubuntu-24.04`, Go `1.22.x` (matching `go.mod`'s Go 1.22 directive), package-specific coverage, race, fuzz, and vet. The diagnostic independently requests Ubuntu 24.04 and Windows latest. No workflow configuration mismatch was identified that explains the jobs failing before step creation.
+- Rechecked Parser and Lexer entry paths and current consolidated test files. No additional production change was justified by static evidence. The required next signal is a job that actually starts a runner; until then all test and statement-coverage claims remain unverified.
