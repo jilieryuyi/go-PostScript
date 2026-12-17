@@ -255,7 +255,8 @@ func (l *Lexer) scanString(start Position) (Token, error) {
 			case '(', ')', '\\': out = append(out, esc)
 			case '\n': // escaped line continuation
 			case '\r':
-				if !l.eof() && l.peek() == '\n' { l.advance() }
+				// advance already consumes a following LF as part of CRLF.
+				// Do not consume another LF: it is a separate newline in the string.
 			default:
 				if esc >= '0' && esc <= '7' {
 					n := int(esc - '0')
