@@ -1,2 +1,259 @@
 # go-PostScript
-GO PostScript runtime
+
+**A PostScript interpreter and runtime written in Go.**
+
+go-PostScript aims to provide a modular, embeddable PostScript language interpreter and graphics runtime implemented primarily in Go. The long-term compatibility target is **PostScript LanguageLevel 3**, including parsing, execution, graphics, fonts, image processing, and output devices.
+
+> **Project status:** Initial project definition. The architecture and roadmap below describe intended goals, not a claim that these features are already implemented. Feature support and compatibility will be tracked by executable tests and documented capability matrices.
+
+[English](#english) | [中文](#中文)
+
+---
+
+## English
+
+### Vision
+
+Build a reusable PostScript runtime rather than only a one-off PS/EPS converter. The runtime should be usable both as a command-line tool and as a Go library embedded into other applications.
+
+The implementation should be **Go-first and self-contained**: implement the language VM and PostScript semantics in this repository, avoid requiring Ghostscript or another external PostScript interpreter at runtime, and keep optional third-party dependencies behind narrow interfaces. Pure-Go implementation is the preferred direction; any dependency exception should be justified and documented.
+
+### Goals
+
+1. Parse PostScript source and report useful lexical and syntax errors.
+2. Implement the PostScript object model and language execution semantics.
+3. Provide a virtual machine with the standard PostScript stacks and dictionary/name lookup behavior.
+4. Implement language operators in a modular, testable way.
+5. Implement the graphics state and imaging model independently of output encoders.
+6. Support paths, clipping, painting, text, fonts, colors, and images.
+7. Expose a stable, context-aware Go API and a practical CLI.
+8. Render to multiple output formats through pluggable devices.
+9. Provide resource limits and isolation controls for untrusted documents.
+10. Measure compatibility against the language reference, conformance tests, real-world files, and differential tests.
+
+### Compatibility target
+
+The long-term target is **PostScript LanguageLevel 3**. Compatibility is multidimensional and will not be represented by a single operator-count percentage.
+
+We will track at least these separate dimensions:
+
+- **Syntax coverage:** lexical forms, procedures, literal/composite objects, and source constructs.
+- **Operator coverage:** operators defined by each language level and their implementation status.
+- **Semantic conformance:** operand types, stack effects, errors, side effects, access attributes, execution behavior, and edge cases.
+- **Graphics conformance:** coordinate transforms, paths, painting, clipping, color, images, and text.
+- **Document compatibility:** behavior on representative PS/EPS documents and real-world workloads.
+
+An operator is not considered supported merely because its name is registered. It must have correct behavior, operand validation, error behavior, and tests. Unsupported features and implementation-specific limitations must be explicit.
+
+### Architecture
+
+| Layer | Responsibility |
+| --- | --- |
+| Lexer / Parser | Tokenization, parsing, source positions, syntax diagnostics |
+| Object system | Numbers, names, strings, arrays, dictionaries, procedures, files, save objects, and access attributes |
+| Virtual machine | Operand stack, execution stack, dictionary stack, name lookup, execution control, memory model |
+| Operator packages | Arithmetic, stack, dictionary, array, string, control, file, graphics, font, color, and filter operators |
+| Graphics model | Graphics state, CTM, paths, clipping, painting, text, and image semantics |
+| Rendering backends | Rasterization and device-specific output |
+| Runtime / API | Configuration, execution lifecycle, resource limits, error reporting, and embedding API |
+| CLI | File execution, rendering, diagnostics, and inspection commands |
+
+Key design principles:
+
+- Keep language semantics independent from rasterization and file encoders.
+- Make operators small, grouped by domain, and independently testable.
+- Model PostScript execution semantics explicitly; do not treat the language as a simple list of drawing commands.
+- Keep device-specific behavior behind interfaces.
+- Make resource consumption and host capabilities explicit runtime policy.
+
+### Planned package layout
+
+The exact layout may evolve as implementation work reveals better boundaries.
+
+~~~text
+go-PostScript/
+├── cmd/gops/             # CLI
+├── lexer/                # Lexical analysis
+├── parser/               # Parsing and source diagnostics
+├── ast/                  # Syntax representation (if needed by parser design)
+├── object/               # PostScript object model
+├── vm/                   # Interpreter and VM stacks
+├── operators/
+│   ├── arithmetic/
+│   ├── stack/
+│   ├── dictionary/
+│   ├── array/
+│   ├── string/
+│   ├── control/
+│   ├── file/
+│   ├── graphics/
+│   ├── font/
+│   ├── color/
+│   └── filter/
+├── graphics/             # Graphics state, paths, imaging model
+├── fonts/                # Font loading and glyph mapping
+├── devices/              # Output device interfaces and backends
+├── runtime/              # Public embedding API and configuration
+├── errors/               # Structured errors
+├── tests/                # Conformance and integration tests
+├── examples/
+└── docs/
+~~~
+
+### Development roadmap
+
+The roadmap is ordered by dependency. Each phase should have design notes, implementation, focused tests, integration tests, and an updated support matrix before it is considered complete.
+
+| Phase | Scope | Exit criteria |
+| --- | --- | --- |
+| 0. Project foundation | Reference documents, architecture decisions, coding conventions, test harness, support matrix | Reproducible test workflow and documented design decisions |
+| 1. Language front end | Lexer, parser, names, numbers, strings, arrays, procedures, comments, syntax diagnostics | Parser tests cover valid and invalid lexical/syntactic cases |
+| 2. Object model and VM | Object attributes, operand/execution/dictionary stacks, lookup, procedure execution, control flow, memory/save model | VM semantic tests cover stack effects, lookup, errors, and execution behavior |
+| 3. Core language operators | Arithmetic, comparison, stack, dictionary, array, string, relational, and control operators | Per-operator behavior and error tests; level-based operator matrix |
+| 4. File and resource model | File objects, streams, access policy, resource operators, error handling | File/stream tests and sandbox policy tests |
+| 5. Level 1 graphics foundation | Graphics state, CTM, path construction, fill/stroke, clipping, line styles, basic raster output | Geometry and rendering golden tests |
+| 6. Level 2 capabilities | Advanced graphics, color spaces, patterns, forms, image support, filters, resource handling, composite-font foundations | Feature-specific conformance tests and documented limitations |
+| 7. Level 3 capabilities | Level 3 operators and advanced color/imaging capabilities, including relevant DeviceN/Separation behavior | Level 3 support matrix backed by tests |
+| 8. Fonts and output devices | Type 1 / Type 3 / CID font work as scoped, text layout, PNG/JPEG/TIFF and vector/PDF device exploration | Font and device test corpus; backend capability documentation |
+| 9. Compatibility and hardening | Real-world PS/EPS corpus, differential testing, fuzzing, performance, resource isolation, API stability | Published compatibility report, security limits, and release criteria |
+
+The roadmap is a target plan, not a promise that every feature is equally feasible or required by every device. Each phase must record specification references and any deliberate deviations.
+
+### Testing and quality strategy
+
+- Unit tests for lexer, parser, objects, VM primitives, and individual operators.
+- Table-driven operator tests grouped by operator domain; related cases should live together rather than being scattered across redundant files.
+- Semantic tests for operand types, stack effects, error names, access attributes, and edge cases.
+- Graphics tests using deterministic geometry and image golden files with documented tolerances.
+- Integration tests using small hand-written PS/EPS programs.
+- A curated real-world PS/EPS corpus, with licensing and provenance recorded.
+- Differential tests against a mature implementation such as Ghostscript as a **test oracle only**, where behavior is comparable; Ghostscript is not a runtime dependency.
+- Fuzzing for lexer/parser robustness and safe failure.
+- Benchmarks for parsing, execution, path operations, and rendering.
+
+Coverage reports should distinguish code coverage from language/operator coverage and semantic conformance. A 100% operator-name registration rate is not equivalent to 100% PostScript compatibility.
+
+### Runtime safety
+
+PostScript programs can perform file operations, consume substantial CPU or memory, and construct dynamically executed procedures. The runtime must therefore provide configurable controls, including:
+
+- Context cancellation and execution-step/instruction budgets.
+- Memory and operand/container size limits.
+- Time limits where enforceable.
+- Restricted file access through an explicit file-system abstraction or sandbox.
+- Configurable operator/device capabilities.
+- Bounded image dimensions and decoded resource sizes.
+- Clear distinction between trusted and untrusted execution modes.
+
+No untrusted PostScript input should receive unrestricted host filesystem or process access by default.
+
+### Intended Go API
+
+The following is an illustrative target API; it is not a statement that these methods are implemented yet.
+
+~~~go
+rt := runtime.New(
+    runtime.WithLanguageLevel(3),
+    runtime.WithMemoryLimit(128 << 20),
+)
+
+result, err := rt.Execute(ctx, input)
+if err != nil {
+    return err
+}
+
+return result.SavePNG("output.png")
+~~~
+
+The public API should eventually support reader/byte/string/file inputs, runtime configuration, structured execution errors, and output-device selection. Exact signatures will be finalized alongside the implementation.
+
+### References
+
+The primary normative reference is **Adobe, _PostScript Language Reference, Third Edition_**. Implementation and compatibility research may also consult Ghostscript documentation/source and other independently maintained PostScript implementations. References inform behavior; they do not replace conformance tests.
+
+---
+
+## 中文
+
+### 项目愿景
+
+go-PostScript 旨在成为一套使用 Go 编写、可嵌入应用的 PostScript 语言解释器与 Runtime，而不只是一个 PS/EPS 文件转换工具。
+
+最终希望同时提供可执行 PS/EPS 文件的命令行工具、可被其他 Go 项目直接调用的 Runtime Library，以及可扩展的图形渲染和文档处理基础设施。
+
+技术方向以 **Go 为核心、自主实现语言虚拟机和 PostScript 语义** 为原则。优先采用纯 Go 实现，不要求运行时依赖 Ghostscript 或其他外部 PostScript 解释器。第三方库如确有必要，应通过清晰接口隔离，并说明依赖理由。
+
+### 核心目标
+
+1. 实现 PostScript 词法分析和语法解析能力。
+2. 建立准确的 PostScript 对象模型。
+3. 实现操作数栈、执行栈、字典栈及名称查找机制。
+4. 按标准和功能域分组实现内置操作符。
+5. 实现独立于输出编码器的图形状态和图像模型。
+6. 支持路径、裁剪、填充、描边、文本、字体、颜色和图像。
+7. 提供稳定、支持 context 取消的 Go API。
+8. 提供命令行工具和可插拔输出设备。
+9. 对不可信 PS 文件提供资源限制和安全隔离。
+10. 通过标准测试、真实文件测试和差分测试持续衡量兼容性。
+
+### 标准兼容性目标
+
+长期目标为 **PostScript LanguageLevel 3**。兼容性不能只用操作符数量衡量，至少需要分别统计语法覆盖率、各 LanguageLevel 的操作符覆盖率、操作符语义正确性、图形和图像模型符合程度，以及真实 PS/EPS 文件兼容性。
+
+操作符仅完成注册不代表实现完成。必须验证参数类型、栈行为、副作用、错误语义、访问属性和边界情况，并提供相应测试。
+
+### 架构原则
+
+- Lexer / Parser：语言前端。
+- Object System：PostScript 对象及访问属性。
+- VM：执行语义、栈和名称查找。
+- Operators：按功能域独立组织。
+- Graphics Model：图形语义，不直接依赖某一种图片格式。
+- Rendering Backends：具体光栅化和输出。
+- Runtime：生命周期、配置、安全策略和对外 API。
+
+解释器和图形引擎必须解耦。fill、stroke、moveto、lineto 等操作符应调用统一的图形接口，而不是直接调用 PNG/JPEG 编码器。
+
+### 开发阶段
+
+1. **项目基础设施**：标准资料、架构决策、测试框架、覆盖清单。
+2. **语言前端**：Lexer、Parser、对象语法和诊断信息。
+3. **对象模型与虚拟机**：三大栈、名称查找、Procedure 执行、控制流和内存语义。
+4. **核心语言操作符**：算术、比较、栈、字典、数组、字符串和控制操作符。
+5. **文件和资源模型**：文件对象、流、过滤器基础、安全访问策略。
+6. **Level 1 图形能力**：Graphics State、CTM、Path、Fill、Stroke、Clipping 和基础光栅化。
+7. **Level 2 能力**：高级图形、颜色空间、Pattern、Form、Image、Filter 和复合字体基础。
+8. **Level 3 能力**：Level 3 操作符、高级颜色和图像能力，包括适用的 DeviceN / Separation 语义。
+9. **字体与输出设备**：Type 1、Type 3、CID 字体，以及 PNG/JPEG/TIFF 和矢量/PDF 输出能力。
+10. **兼容性与生产化**：真实文件语料、差分测试、Fuzzing、性能优化、安全隔离和 API 稳定性。
+
+每个阶段都必须先明确设计，再实现功能和测试，最后更新覆盖矩阵及文档，不能仅以代码编译通过作为阶段完成标准。
+
+### 测试与质量要求
+
+- Lexer、Parser、对象模型和 VM 基础能力使用单元测试。
+- 操作符测试按功能模块组织，同一模块的相关用例集中放置。
+- 验证操作数类型、栈变化、错误名称、访问属性和边界行为。
+- 图形功能使用确定性几何用例和图像 Golden Test。
+- 建立小型手写 PS/EPS 集成测试和真实文件测试语料。
+- 可使用 Ghostscript 作为差分测试参照，但不作为 Runtime 运行依赖。
+- 对 Lexer、Parser 和运行时输入实施 Fuzzing。
+- 分别统计代码覆盖率、操作符覆盖率和语义符合程度。
+
+### 安全要求
+
+Runtime 必须支持 context 取消、指令执行预算、内存限制、文件访问隔离、图像尺寸限制和可配置操作符权限。默认不得允许不可信 PostScript 程序无限制访问宿主机文件系统或进程能力。
+
+### 参考标准
+
+以 Adobe **《PostScript Language Reference, Third Edition》** 作为主要规范依据。Ghostscript 文档、源码及其他实现可作为辅助研究和差分测试参考，但不能替代标准语义测试。
+
+---
+
+## Initial implementation priorities
+
+The first implementation milestone should establish the lexer/parser test harness, the PostScript object model, and the VM semantic design before broad operator expansion. Maintain a traceable checklist mapping each supported language feature and operator to its specification section, implementation package, and tests.
+
+## License
+
+License: to be determined.
