@@ -335,3 +335,10 @@ go vet ./...
 - 补充直接调用对象物化函数时负索引和越界索引的拒绝用例。
 - 这些测试覆盖内部防御性边界，不代表 PostScript 新增语法产生式；测试尚待实际执行。
 - 当前 Actions Runner 初始化失败，未取得测试日志和覆盖率报告，不能标记为 tested 或宣称 100%。
+
+## 2026-12-17 — Parser BOS helper 防御性输入
+
+- `binaryObjectNode` 增加 nil sequence 检查，避免内部调用在解引用对象表时 panic，并返回结构化 `SyntaxError`。
+- 对 nil recursion-path map 进行惰性初始化，使独立调用与递归入口都保持安全。
+- 在 `parser/parser_test.go` 增加 nil sequence 拒绝和 nil path 正常物化测试；仍集中在 Parser 单一测试文件。
+- GitHub Actions 当前在 runner 初始化前失败，测试执行状态未知，不能宣称通过或覆盖率达标。
