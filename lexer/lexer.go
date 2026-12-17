@@ -127,7 +127,7 @@ func NewWithSystemNameResolver(src []byte, resolver SystemNameResolver) *Lexer {
 // Next returns the next token, including EOF. Lexical errors are reported
 // without silently consuming malformed input as a valid token.
 func (l *Lexer) Next() (Token, error) {
-	if err := l.skipSpaceAndComments(); err != nil { return Token{}, err }
+	l.skipSpaceAndComments()
 	start := l.position()
 	if l.eof() { return Token{Kind: EOF, Start: start, End: start}, nil }
 
@@ -321,7 +321,7 @@ func (l *Lexer) scanASCII85(start Position) (Token, error) {
 	return l.token(String, start, string(decoded[:n])), nil
 }
 
-func (l *Lexer) skipSpaceAndComments() error {
+func (l *Lexer) skipSpaceAndComments() {
 	for !l.eof() {
 		if isWhite(l.peek()) { l.advance(); continue }
 		if l.peek() == '%' {
@@ -330,7 +330,6 @@ func (l *Lexer) skipSpaceAndComments() error {
 		}
 		break
 	}
-	return nil
 }
 
 func decodeName(src []byte) (string, error) {
