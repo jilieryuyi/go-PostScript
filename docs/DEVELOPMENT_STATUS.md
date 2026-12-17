@@ -518,3 +518,11 @@ go vet ./...
 - 分别断言空流/缺少 EOF、EOF 后存在多余 Token、数组/过程/字典未闭合的具体 SyntaxError 消息。
 - 同时检查这些人工构造 Token 流的错误位置为零值，明确锁定 EOF 缺失与复合对象截断的诊断契约。
 - 测试仍集中在 `parser/parser_test.go`；未修改生产代码。等待 CI 或本地真实测试输出。
+
+
+## 2026-12-17 — Binary Token 截断诊断断言
+
+- 强化 `TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload`，覆盖 int32/int16、float32、boolean、短/长字符串、fixed-point 和 homogeneous-array 的截断输入。
+- 每个用例现在都验证错误类型为 `*LexError`、错误位置准确指向二进制 token 起点，并确保诊断消息非空。
+- 测试继续集中在 `lexer/lexer_test.go`，没有增加新的测试文件。
+- 本次仅更新测试与开发记录；尚未取得本地执行结果或可读取的 CI 日志。
