@@ -535,3 +535,10 @@ Go CI Run `50053900667` 第 2 次 attempt 的 Job `154307406545` 仅运行约 2 
 - 同一提交 Runner Diagnostic Run `50072796364` 的四个平台 Job 均在数秒内失败，`runner_id=0` 且 `steps=[]`。结合 Go CI 的重试结果，问题仍位于 Actions Job/Runner 分配或启动阶段；现有证据不足以断言是仓库配置、账户额度还是 GitHub 服务端原因。
 - 重新读取当前测试入口，Lexer 与 Parser 仍分别集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`，未新增分散测试文件。本轮不基于静态猜测补写覆盖率测试，也不修改解析器生产逻辑。
 - 本轮未执行 `go test ./...`、Race、Fuzz、Vet，未生成 `lexer.cover` / `parser.cover`。Lexer/Parser 语句覆盖率继续标记为**未测量**，100% 目标未验收。恢复 Runner 后，必须先取得实际 coverprofile，再按未覆盖语句在现有模块测试文件中补齐。
+
+
+## 2026-12-17 — Latest push-triggered CI allocation failure
+
+- 上一轮文档提交触发 Go CI Run `50073504467`（run #1208），Job `154374942293` 已结束 failure；Jobs API 未提供 runner、steps 或 logs_url。该结果仍不能证明 Go 编译或测试命令运行过。
+- 同提交 Runner Diagnostic Run `50073504377` 中 Ubuntu 与 Windows smoke jobs 已失败且无可用步骤信息，macOS 与 Ubuntu 22.04 jobs 当时仍排队。当前证据继续指向 Actions 执行环境未正常启动，但无法仅凭 API 响应确定根因。
+- 不以 Runner 分配失败替代代码验证，也不盲目新增测试。Lexer/Parser 测试仍集中在各自单一测试文件；本轮没有生产代码变更、没有执行 `go test` / race / fuzz / vet，也没有有效 coverprofile。两模块语句覆盖率仍为未测量，100% 目标未验收。
