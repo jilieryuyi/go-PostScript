@@ -215,9 +215,6 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	if index < 0 || index >= len(seq.Objects) {
 		return Node{}, &SyntaxError{Message: "binary object reference is outside sequence"}
 	}
-	if depth > maxDepth {
-		return Node{}, &SyntaxError{Message: "binary object nesting depth exceeded"}
-	}
 	obj := seq.Objects[index]
 	kind := lexer.Null
 	switch obj.Type {
@@ -237,6 +234,7 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	}
 	token := lexer.Token{Kind: kind, Text: fmt.Sprint(obj.Value), Value: obj.Value, Start: start, End: end}
 	if kind == lexer.ArrayStart {
+		if depth > maxDepth { return Node{}, &SyntaxError{Message: "binary object nesting depth exceeded"} }
 		node := Node{Kind: ArrayNode, Token: token}
 		ref, ok := obj.Value.(lexer.BinaryArrayReference)
 		if !ok { return Node{}, &SyntaxError{Message: "invalid binary array reference"} }
