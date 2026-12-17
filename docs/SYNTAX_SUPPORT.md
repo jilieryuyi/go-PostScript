@@ -21,7 +21,7 @@
 | Immediately evaluated name | `//name` 形式（LanguageLevel 2/3） | implemented |
 | Parenthesized string | 嵌套括号字符串、转义和八进制转义 | implemented |
 | Hexadecimal string | `<...>` 字符串及空白/奇数 nibble 处理 | implemented |
-| ASCII85 string | `<~...~>` 形式 | implemented |
+| ASCII85 string | `<~...~>` 形式、空白、`z` 零组、2–4 字符尾组及非法尾组 | implemented |
 | Array delimiters | `[`、`]` | implemented |
 | Procedure delimiters | `{`、`}` | implemented |
 | Dictionary delimiters | `<<`、`>>` | implemented |
@@ -66,15 +66,15 @@
 ### Lexer 语法项检查清单
 
 - [x] PostScript 空白字节：NUL、HT、LF、FF、CR、SP。
-- [x] % 行注释及 LF/CR/CRLF 行结束。
+- [x] % 行注释及 LF/CR/CRLF 行结束；注释作为 token 间空白分隔。
 - [x] 十进制整数、正负号、实数、小数点前后省略数字、指数形式及整数超出 int64 后转实数。
 - [x] 2–36 进制 radix integer、无符号数字约束、数字越界和 64-bit two's-complement 位模式。
 - [x] Executable name、literal name（包括空名称 /）、immediately evaluated name（//name）、#xx 名称转义和畸形名称。
 - [x] 嵌套括号字符串、标准转义、未知转义、八进制转义、行续接和行结束归一化。
 - [x] 十六进制字符串：空字符串、空白、奇数 nibble、非法字符和未终止输入。
-- [x] ASCII85 字符串：标准数据、z 零组、空白、非法数据和未终止输入。
+- [x] ASCII85 字符串：标准数据、z 零组、空白、2–4 字符尾组、非法单字符尾组、非法 z 位置和未终止输入。
 - [x] 数组、过程、字典的开始/结束定界符及孤立 ) / >。
-- [x] Token 原文、byte offset、line、column 和 EOF。
+- [x] Token 原文、byte offset、line、column 和 EOF；包含 CRLF 偏移/行列边界。
 - [ ] 对照 Adobe PostScript Language Reference 第三版逐项复核全部 lexical conventions，确认当前清单没有遗漏。
 - [ ] 为规范确认后的每个词法产生式建立独立的正例、反例和边界样例。
 - [ ] 使用真实 PS/EPS 样本补充语法回归集，并记录样本来源和许可。
