@@ -334,8 +334,7 @@ func (l *Lexer) skipSpaceAndComments() {
 	for !l.eof() {
 		if isWhite(l.peek()) { l.advance(); continue }
 		if l.peek() == '%' {
-			// PostScript comments end at an end-of-line marker (CR, LF, or
-			// CRLF). Form Feed is whitespace, but does not terminate a comment.
+			// PostScript comments end at CR, LF, CRLF, or Form Feed.
 			for !l.eof() && l.peek() != '\n' && l.peek() != '\r' && l.peek() != '\f' { l.advance() }
 			continue
 		}
