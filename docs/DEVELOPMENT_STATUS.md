@@ -941,3 +941,12 @@ go vet ./...
 - 检查 `lexer/lexer.go` 与 `lexer/binary.go` 的字符串转义、十六进制/ASCII85、数值语法、二进制整数/定点/实数、系统名称、均质数组、BOS payload 边界和 CRLF 跨 opaque payload 处理。对照现有测试，主要分支已有针对性用例；本轮未发现足以支持修改生产代码的确定性缺陷，因此没有进行猜测性改动。
 - 当前 GitHub Actions 的历史 Run 714 仍为 Job 初始化失败（steps/logs 均不可用）；本轮也未取得可运行的 Go 环境。不能据静态检查推断测试通过或覆盖率数值，100% 目标继续保持未验证状态。
 - 本轮为审计记录提交，不代表新增测试已经执行。
+
+
+## 2026-12-17 — Lexer / Parser 覆盖率攻坚状态复核（Run 716）
+
+- 当前 main HEAD：`93d0a4737df7671939c88c402ed923b5acc4822e`；对应 Go CI Run 716（`50002624357`）。
+- Run 716 的 `test` Job 结束为 failure，但 GitHub 返回 `runner_id=0`、`steps=null`、`logs_url=null`；未执行 checkout、gofmt、`go test ./...`、race、fuzz、vet 或 Lexer/Parser 覆盖率采集。该结果属于 Runner 启动/分配链路不可观测，不能据此判断代码测试失败或通过。
+- 本轮再次核对集中测试组织：Lexer 测试保留在 `lexer/lexer_test.go`，Parser 测试保留在 `parser/parser_test.go`；不为单个边界场景拆分测试文件。
+- Parser 现有用例已覆盖 token 分类、复合结构/EOF/深度、BOS 对象物化与载荷契约、数组引用范围/递归/共享引用、并发缓存和源位置等主要路径。静态审查不替代语句覆盖率 profile，本轮不做无证据的生产代码改动。
+- 下一步仍以恢复可执行 Go Runner、取得 `lexer.cover` 与 `parser.cover` 为先；随后严格按未覆盖语句逐项补测，分别达到 100% 语句覆盖率后再进入后续解释器阶段。
