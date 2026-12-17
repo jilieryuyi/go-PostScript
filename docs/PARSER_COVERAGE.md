@@ -119,3 +119,12 @@
 - 已读取当前 `.github/workflows/ci.yml`，确认工作流定义了全量测试、Lexer/Parser 独立覆盖率采集、race、三组 fuzz 与 vet；但没有任何本轮 job 执行这些步骤的证据。当前不能将 workflow 配置视为测试结果。
 - 静态交叉检查仅发现若干内部函数名没有在测试文件中直接出现；它们可能由公开入口间接覆盖，不能据此判定遗漏。必须等待真实 coverprofile 后逐条判断，避免为了表面覆盖率添加重复或无效测试。
 - 本轮没有执行 Go 测试，没有生成覆盖率文件，也没有修改源码。覆盖率继续标记为**未测量**，不宣称达到 100%。在 Runner 恢复前，继续重复触发同类 jobs 不会提供有效覆盖率证据。
+
+## 2026-12-17 — 最新 main 快照与 Go CI Runner 阻塞复核（20:15 +08:00）
+
+- 本轮按 `main` 读取的源码快照：`parser/parser.go` blob `5b0daf413b0365034708f4a94437a65f3f1008d2`；`parser/parser_test.go` blob `1351708638f02e12d94f5b910fb935e93ac5f4e8`；`lexer/lexer_test.go` blob `63d8c49434d3f622ca608b1724ca3430aaa664fa`。
+- 测试仍按模块集中：Lexer 单文件 `lexer/lexer_test.go`，171 个 Test/Fuzz 声明；Parser 单文件 `parser/parser_test.go`，123 个 Test/Fuzz 声明。没有拆分出额外测试文件；声明数量不等于实际执行次数或覆盖率。
+- 最新可见 Go CI Run `50050548857`（run #1040）Job `154295553619` 以 failure 结束，但 `steps=null`、`logs_url=null`。同轮 Runner Diagnostic Run `50050548842` 的 Ubuntu 22.04、Windows、Ubuntu、macOS 四个 jobs（`154295552962`、`154295553469`、`154295553569`、`154295553592`）全部 failure，且均为 `steps=null`、`logs_url=null`。
+- 因所有平台均未进入任何工作流 step，本轮没有证据表明 Go 格式检查、`go test ./...`、Lexer/Parser 覆盖率采集、race、fuzz 或 vet 实际执行。该状态属于 Runner/Actions 启动层阻塞，不能解释为 Go 测试断言失败，也不能视为通过。
+- 静态复核现有 Parser 测试覆盖了 ASCII 结构语法、原子 token/payload 校验、EOF 与分隔符错误、嵌套深度、BOS 对象类型/引用/循环/深度、homogeneous arrays、执行属性、源位置、缓存并发及 token payload 快照。未获得 coverprofile 前，不根据函数名或测试声明猜测未覆盖语句，也不为增加测试数量重复造例。
+- 本轮没有生成 `lexer.cover` / `parser.cover`，语句覆盖率继续为**未测量**，不能宣称语言解析达到 100%。当前下一步的有效动作是恢复可执行 Runner 后运行全量测试、分别采集两个包的 coverprofile，并按 `go tool cover -func` 的实际未覆盖语句补测；新增用例继续放在现有两个模块测试文件中。
