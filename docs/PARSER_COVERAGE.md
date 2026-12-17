@@ -128,3 +128,11 @@
 - 因所有平台均未进入任何工作流 step，本轮没有证据表明 Go 格式检查、`go test ./...`、Lexer/Parser 覆盖率采集、race、fuzz 或 vet 实际执行。该状态属于 Runner/Actions 启动层阻塞，不能解释为 Go 测试断言失败，也不能视为通过。
 - 静态复核现有 Parser 测试覆盖了 ASCII 结构语法、原子 token/payload 校验、EOF 与分隔符错误、嵌套深度、BOS 对象类型/引用/循环/深度、homogeneous arrays、执行属性、源位置、缓存并发及 token payload 快照。未获得 coverprofile 前，不根据函数名或测试声明猜测未覆盖语句，也不为增加测试数量重复造例。
 - 本轮没有生成 `lexer.cover` / `parser.cover`，语句覆盖率继续为**未测量**，不能宣称语言解析达到 100%。当前下一步的有效动作是恢复可执行 Runner 后运行全量测试、分别采集两个包的 coverprofile，并按 `go tool cover -func` 的实际未覆盖语句补测；新增用例继续放在现有两个模块测试文件中。
+
+## 2026-12-17 — 最新 CI 重跑结果与静态覆盖映射复核
+
+- 对 Go CI Run `50050548857`（#1040）执行 failed-jobs 重跑，生成 Go CI Run `50050805996`（#1041）；Job `154296444174` 仍以 failure 结束，steps 为空，日志下载返回 `BlobNotFound`。因此仍无实际 Go 命令执行证据。
+- 对 Runner Diagnostic Run `50050806015`（#329）执行 failed-jobs 重跑。Ubuntu 22.04、Ubuntu、macOS、Windows 四个 jobs（`154297053740`、`154297054069`、`154297054212`、`154297054236`）再次全部 failure，steps 为空。跨平台重跑仍未启动 step。
+- 静态映射复核：Parser 的 `cloneTokenValueWithSeen` 虽没有测试源码直接调用，但由 `NewWithMaxDepth` 对 token payload 的克隆路径间接执行；不能将“无直接引用”误报为未覆盖。Lexer 内部扫描函数同样主要通过 `Next`/`All` 间接执行。覆盖率缺口必须以 coverprofile 为准。
+- 本轮没有新增测试文件，也没有为追求测试声明数量而添加重复用例。Lexer/Parser 语句覆盖率仍为**未测量**；没有可验证的 `go test`、race、fuzz、vet 或覆盖率执行结果。
+- 后续优先事项仍是恢复 Actions Runner 执行能力；一旦出现实际 step 和日志，立即检查格式、全量测试、两个包的覆盖率报告，并按真实未覆盖语句在现有模块测试文件中补齐。
