@@ -3835,3 +3835,66 @@ func TestLexBinaryObjectSequenceRejectsMalformedRecordFields(t *testing.T) {
 		}
 	})
 }
+
+
+func TestLexBinaryObjectSequenceRejectsMalformedHeaders(t *testing.T) {
+	tests := []struct {
+		name        string
+		source      []byte
+		wantMessage string
+	}{
+		{name: "truncated-normal-header", source: []byte{128, 1}, wantMessage: "truncated header: need 3 bytes"},
+		{name: "truncated-extended-header", source: []byte{128, 0, 0, 0, 0}, wantMessage: "truncated header: need 4 bytes"},
+		{name: "zero-extended-top-level-count", source: []byte{128, 0, 0, 0, 0, 0, 0, 8}, wantMessage: "top-level object count must be non-zero"},
+		{name: "normal-size-smaller-than-header", source: []byte{128, 1, 0, 3}, wantMessage: "sequence length is smaller than its header"},
+		{name: "truncated-normal-payload", source: []byte{128, 1, 0, 12, 1, 0, 0, 0}, wantMessage: "truncated sequence payload"},
+		{name: "extended-size-exceeds-input", source: []byte{128, 0, 0, 0, 0, 0, 0, 20}, wantMessage: "extended sequence length exceeds input size"},
+		{name: "extended-size-smaller-than-header", source: []byte{128, 0, 0, 0, 1, 0, 0, 7}, wantMessage: "sequence length is smaller than its header"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := New(tt.source).All()
+			if err == nil || !strings.Contains(err.Error(), tt.wantMessage) {
+				t.Fatalf("error = %v, want message containing %q", err, tt.wantMessage)
+			}
+		})
+	}
+}
+
+func TestDecodeBinaryObjectSequenceRejectsInvalidArguments(t *testing.T) {
+	tests := []struct {
+		name        string
+		typ         byte
+		topCount    int
+		totalSize   int
+		payload     []byte
+		little      bool
+		wantMessage string
+	}{
+		{name: "token-type-below-range", typ: 127, topCount: 1, totalSize: 12, payload: make([]byte, 8), wantMessage: "invalid binary object sequence token type"},
+		{name: "token-type-above-range", typ: 132, topCount: 1, totalSize: 12, payload: make([]byte, 8), wantMessage: "invalid binary object sequence token type"},
+		{name: "wrong-byte-order-for-big-endian", typ: 128, topCount: 1, totalSize: 12, payload: make([]byte, 8), little: true, wantMessage: "byte order does not match"},
+		{name: "wrong-byte-order-for-little-endian", typ: 129, topCount: 1, totalSize: 12, payload: make([]byte, 8), wantMessage: "byte order does not match"},
+		{name: "negative-top-level-count", typ: 128, topCount: -1, totalSize: 12, payload: make([]byte, 8), wantMessage: "top-level object count must be non-zero"},
+		{name: "payload-larger-than-total-size", typ: 128, topCount: 1, totalSize: 7, payload: make([]byte, 8), wantMessage: "sequence length is smaller than payload"},
+		{name: "unsupported-header-size", typ: 128, topCount: 1, totalSize: 13, payload: make([]byte, 8), wantMessage: "invalid sequence header size"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := decodeBinaryObjectSequence(tt.typ, tt.topCount, tt.totalSize, tt.payload, tt.little, nil)
+			if err == nil || !strings.Contains(err.Error(), tt.wantMessage) {
+				t.Fatalf("error = %v, want message containing %q", err, tt.wantMessage)
+			}
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceRejectsPartialObjectRecordRegion(t *testing.T) {
+	record := bosObject(5, 1, 9, false)
+	payload := append(record, make([]byte, 8)...)
+	payload[9] = 'x'
+	_, err := New(bosNormal(128, 1, payload, false)).All()
+	if err == nil || !strings.Contains(err.Error(), "object-record region ends in a partial record") {
+		t.Fatalf("error = %v, want partial object-record region error", err)
+	}
+}
