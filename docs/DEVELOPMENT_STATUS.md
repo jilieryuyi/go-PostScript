@@ -38,3 +38,15 @@
 - Go CI Run `50046209162`（#1010）Job `154280792311` 无 steps；Diagnostic Run `50046209300`（#298）的 Ubuntu 24.04 / Ubuntu 22.04 / Windows jobs `154280791862`、`154280792390`、`154280792451` 均无 steps。
 - 对以上四个 jobs 单独查询 steps，均返回空数组；下载 job logs 均返回 `BlobNotFound`；两个 run 均无 artifacts。
 - 因此当前没有可检查的 Go test 日志或 coverprofile，不能确认测试通过/失败，也不能验收 100% Parser 覆盖率。解析器代码尚未获得新的执行验证。
+
+
+## 2026-12-17 — main HEAD `0864901095c99997a273108128857fa4313bc197` 最新状态
+
+- 当前分支：`main`；HEAD：`0864901095c99997a273108128857fa4313bc197`。
+- 测试文件布局：`lexer/lexer_test.go` 与 `parser/parser_test.go` 继续按模块集中。重新扫描顶层 `Test*` / `Fuzz*` 声明：Lexer 171 个、Parser 130 个，均无重复名称。此统计是静态声明审计，不代表测试执行次数、编译成功或覆盖率。
+- 最新 Go CI Run #1064（`50053639808`）于 2026-12-17T12:32:36Z 启动，约 3 秒后 failure；Job `154306169068` 返回 `steps: null`、`logs_url: null`。
+- 同提交 Runner Diagnostic Run #352（`50053639747`）约 4 秒后 failure；Ubuntu 22.04、Ubuntu 24.04、Windows、macOS 四个 Job 均返回 `steps: null`、`logs_url: null`。该诊断工作流只执行最小 runner smoke-test，不依赖 Go、checkout 或仓库代码；四平台同时无步骤失败，说明当前阻塞位于 Actions job/runner 启动阶段，但 API 证据不足以进一步确定账户额度、服务故障或其他根因。
+- 已重试 Go CI #1063 和 Runner Diagnostic #351；新建的 #1064/#352 仍失败。没有测试命令执行证据，也没有 coverprofile 或 coverage artifact。
+- `.github/workflows/ci.yml` 已包含 gofmt、全量测试、Lexer/Parser 独立覆盖率、race、fuzz 与 vet；本轮未重复添加无效工作流步骤。
+- Parser/Lexer Go 语句覆盖率：**未测量**。语言语法清单也尚未完成规范逐项核验；不能将测试函数数量或静态清单勾选等同于 100% 语言解析覆盖率。
+- 下一步：先恢复 Actions runner 或获得可访问仓库源码的本地 Go 执行环境；运行 `gofmt -l`、`go test ./...`、两个独立 coverprofile、`go test -race ./...`、Fuzz 与 `go vet ./...`，然后按实际未覆盖语句补测，保持模块测试集中。
