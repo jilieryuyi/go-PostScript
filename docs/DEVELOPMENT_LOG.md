@@ -601,3 +601,16 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 当前源码树仍只有 `lexer/lexer_test.go` 和 `parser/parser_test.go` 两个模块测试文件；本轮静态复核分别识别到 173 与 156 个 Test/Fuzz 声明，没有拆分同模块测试文件。声明数量不代表覆盖率。
 - 当前无法取得 Runner 执行结果或 coverage artifact；本轮没有运行 `go test ./...`、Lexer/Parser 独立 coverprofile、Race、Fuzz 或 Vet。两个包的语句覆盖率仍为**未测量**，100% 目标未验收。
 - 未获得真实未覆盖语句清单，因此不猜测性修改解析器或堆叠测试。下一步必须先恢复 GitHub Actions Runner / 本地源码执行通道，再运行全量测试与两个包的独立 coverprofile，按实际未覆盖语句在现有模块测试文件中定向补齐。
+
+
+
+## 2026-12-18 — main HEAD b2186d4：单 Runner 诊断与 CI 重试复核
+
+- 本轮基线：`main` HEAD `b2186d40bb30f10d239072733cd9c8ec7a8b96c9`，仅在 main 分支操作。
+- 为排除四平台并发诊断对 Runner 资源的影响，将 `.github/workflows/runner-diagnostic.yml` 收敛为单个 Ubuntu 24.04 smoke-test job；移除 Ubuntu 22.04、Windows、macOS 的并发诊断任务。
+- 该提交触发 Runner Diagnostic Run `50186049920` 与 Go CI Run `50186049841`。两者首次执行均在无 steps 状态下 failure。随后对两个 Run 的失败任务发起 rerun，GitHub 接受重试；attempt 2 的 Runner Diagnostic Job `154771237771` 与 Go CI Job `154771218144` 仍迅速 failure，Jobs API 均返回 `steps=null`。未执行 checkout、Go setup、smoke-test shell、`go test` 或 coverage 命令。
+- Go CI 重试没有可用 job steps；日志下载返回 `BlobNotFound`。当前证据仍只能确认 workflow step 未启动，不能据此断言是账户额度、组织策略或 GitHub 服务端的具体根因。
+- Repository API 确认连接身份对私有仓库具有 admin/push 权限；该权限信息不包含组织级 hosted-runner 额度、Billing 或策略状态。
+- CI 配置仍具备全量测试、Lexer/Parser 独立 coverprofile、100.0% 语句覆盖率门禁、Race、Fuzz、Vet；但本轮没有任何 Go 命令执行证据，也没有 coverage artifacts。
+- Lexer 与 Parser 测试仍按模块分别集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`。覆盖率仍为**未测量**，100% 未验收；没有真实未覆盖语句清单，不猜测性修改解析器或堆叠测试。
+- 下一步需由仓库/组织管理员检查 GitHub Actions hosted-runner availability、账户/组织 Billing 与 concurrency limits、Actions policies。恢复后立即执行全量测试和独立覆盖率，再按真实未覆盖语句定向补齐。
