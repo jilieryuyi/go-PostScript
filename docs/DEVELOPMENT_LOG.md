@@ -287,3 +287,10 @@
 - 上一轮文档提交触发 Go CI Run `50073504467`（run #1208），Job `154374942293` 已结束 failure；Jobs API 未提供 runner、steps 或 logs_url。该结果仍不能证明 Go 编译或测试命令运行过。
 - 同提交 Runner Diagnostic Run `50073504377` 中 Ubuntu 与 Windows smoke jobs 已失败且无可用步骤信息，macOS 与 Ubuntu 22.04 jobs 当时仍排队。当前证据继续指向 Actions 执行环境未正常启动，但无法仅凭 API 响应确定根因。
 - 不以 Runner 分配失败替代代码验证，也不盲目新增测试。Lexer/Parser 测试仍集中在各自单一测试文件；本轮没有生产代码变更、没有执行 `go test` / race / fuzz / vet，也没有有效 coverprofile。两模块语句覆盖率仍为未测量，100% 目标未验收。
+
+## 2026-12-17 — Latest main coverage verification (ae9b542)
+
+- 核验最新 `main` HEAD `ae9b542aef38c3ae886b8b772f1bca6b59cf3e76`：专用 Parser/Lexer Coverage Run `50074186091`（attempt 2）与 Go CI Run `50074186449`（attempt 2）均失败；Jobs API 均显示 `runner_id=0`、空 runner 名称、`steps=[]`。Runner Diagnostic Run `50074186196` 的四个平台 smoke jobs 也全部未分配 runner、没有 steps。
+- 失败发生在工作流命令执行前，不能声称 Go 编译、测试、race、fuzz、vet 或覆盖率采集已执行。未生成有效 coverprofile。
+- 本轮继续遵守“测试按模块集中”的约束，不新增测试文件。由于缺少真实覆盖率报告，不做猜测性测试扩充或生产代码变更；下一步必须先恢复可执行 Runner，再按 Lexer/Parser 逐函数覆盖报告定向补齐。
+- Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
