@@ -836,3 +836,11 @@ go vet ./...
 - 在现有 lexer/lexer_test.go 增加一个回归测试覆盖两个入口，没有新增测试文件。
 - 提交：e19475d、3b0285e。
 - Go test / race / vet / coverage 尚未取得有效 Runner 执行结果，解析覆盖率 100% 目标尚未验证。
+
+
+## 2026-12-17 — BOS Type 6 immediately evaluated name 修正
+
+- 已修复 Type 6 被错误套用普通 encoded system name literal/executable 位的问题；规范依据为 PLRM 第三版 §3.14.3。
+- 回归覆盖已合并进 `parser/parser_test.go` 现有测试，未新增测试文件。
+- 代码：`418430b6c8a123168380a9755ad60565ccb189d4`；测试：`cdbe3124343b20305c61a42959e3d0c739d2490b`。
+- 测试执行和语句覆盖率仍待可用 Runner；语言解析 100% 尚未达成/验证。
