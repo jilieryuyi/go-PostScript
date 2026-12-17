@@ -1909,6 +1909,33 @@ func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 }
 
 
+func TestAdvanceOpaquePreservesCRLFAcrossSegments(t *testing.T) {
+	tests := []struct {
+		name string
+		second byte
+		want Position
+	}{
+		{name: "lf-continues-crlf", second: '\n', want: Position{Offset: 2, Line: 2, Column: 1}},
+		{name: "non-lf-starts-next-column", second: 'x', want: Position{Offset: 2, Line: 2, Column: 2}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			l := New([]byte{'\\r', tt.second})
+			l.advanceOpaque(1)
+			if l.position() != (Position{Offset: 1, Line: 2, Column: 1}) {
+				t.Fatalf("position after first segment = %+v", l.position())
+			}
+			if tt.second == '\n' && !l.pendingCR {
+				t.Fatal("expected pending CR at opaque segment boundary")
+			}
+			l.advanceOpaque(1)
+			if got := l.position(); got != tt.want {
+				t.Fatalf("position after second segment = %+v, want %+v", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestLexBinaryPayloadCRAtBoundaryWithFollowingLF(t *testing.T) {
 	tests := []struct {
 		name string
