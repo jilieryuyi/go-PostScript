@@ -1,6 +1,7 @@
 package lexer
 
 import (
+	"bytes"
 	"encoding/binary"
 	"fmt"
 	"math"
