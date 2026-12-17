@@ -263,6 +263,10 @@ func FuzzParserNeverPanics(f *testing.F) {
 		"1 /name (string) [1 2] {add} << /key 1 >>",
 		"[[[[[]]]]]",
 		"<< /a [1] /b {2} >>",
+		"[ { << /a [1] >> } ]",
+		"<< /outer << /inner [ { 1 } ] >> >>",
+		"[ << /a { [ << /b 2 >> ] } >> ]",
+		"[[[[[[[[1]]]]]]]]",
 		"[1 }",
 		"<< /key >>",
 	} {
@@ -327,7 +331,48 @@ func FuzzParserNeverPanics(f *testing.F) {
 		if err != nil {
 			return
 		}
-		_, _ = New(tokens).Parse()
+		program, err := New(tokens).Parse()
+		if err != nil {
+			return
+		}
+		if program == nil {
+			t.Fatal("successful source parse returned a nil program")
+		}
+		var checkDepth func(Node, int)
+		checkDepth = func(node Node, depth int) {
+			t.Helper()
+			if depth > 256 {
+				t.Fatalf("AST depth %d exceeds parser default limit", depth)
+			}
+			switch node.Kind {
+			case AtomNode:
+				if len(node.Children) != 0 {
+					t.Fatalf("atom node contains children: %#v", node)
+				}
+			case ArrayNode:
+				if node.Token.Kind != lexer.ArrayStart &&
+					node.Token.Kind != lexer.BinaryObjectSequence &&
+					node.Token.Kind != lexer.HomogeneousNumberArray {
+					t.Fatalf("array node has unexpected token kind %v", node.Token.Kind)
+				}
+			case ProcedureNode:
+				if node.Token.Kind != lexer.ProcedureStart {
+					t.Fatalf("procedure node has unexpected token kind %v", node.Token.Kind)
+				}
+			case DictionaryNode:
+				if node.Token.Kind != lexer.DictionaryStart {
+					t.Fatalf("dictionary node has unexpected token kind %v", node.Token.Kind)
+				}
+			default:
+				t.Fatalf("unknown AST node kind %d", node.Kind)
+			}
+			for _, child := range node.Children {
+				checkDepth(child, depth+1)
+			}
+		}
+		for _, node := range program.Nodes {
+			checkDepth(node, 1)
+		}
 	})
 }
 
