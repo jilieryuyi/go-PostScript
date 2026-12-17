@@ -1677,6 +1677,7 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		{byte(lexer.BinaryObjectSequence), 1},
 		{byte(lexer.BinaryObjectSequence), 8},
 		{byte(lexer.BinaryObjectSequence), 41},
+		{byte(lexer.BinaryObjectSequence), 117}, // valid top-level array reference to an integer
 		{byte(lexer.HomogeneousNumberArray), 0x7f},
 		{byte(lexer.EOF), byte(lexer.Integer)},
 		{byte(lexer.Kind(255))},
