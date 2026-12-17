@@ -1,3 +1,11 @@
+## 2026-12-18 — Latest main CI runner allocation recheck
+
+- 审计基线：`main` HEAD `fd4b2e249dbd4e00c321d49209bbf1890ff715bd`。最新 Go CI Run `50099603285` 的 Job `154468369673` 以 failure 结束，但 Jobs API 返回 `steps=null`，没有证据表明 checkout、Go setup、`go test` 或覆盖率命令已执行。
+- Runner Diagnostic Run `50099603639` 中 Ubuntu 22.04、Windows、Ubuntu 三个 Job 均以 failure 结束且无 steps；macOS Job 在本次检查时仍 queued。
+- 当前会话没有可用的本地仓库克隆/Go 执行环境，未运行全量测试、Race、Fuzz、Vet，未生成 `lexer.cover` / `parser.cover`。不能将 Runner 启动失败归类为代码测试失败或通过。
+- 测试仍集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`，未新增零散测试文件，也未提交缺少执行反馈的猜测性解析器改动。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
+- 下一步需要先恢复 GitHub Actions Runner 分配或提供可访问源码的 Go 执行环境，再按真实 coverprofile 的未覆盖语句定向补测。
+
 ## 2026-12-18 — Go CI attempt 2 与多平台 Runner Diagnostic 复核
 
 - 审计基线：`main` HEAD `042fb4095723f8e46b75c9d70a62009feb308a10`。
