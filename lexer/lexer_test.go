@@ -678,3 +678,14 @@ func TestLexEncodedSystemNameReferences(t *testing.T) {
 		if !ok || ref.Index != 42 || ref.Literal != tt.literal { t.Fatalf("encoded name = %#v", tokens[0].Value) }
 	}
 }
+
+func TestLexBinaryPayloadPreservesExactOffsetsAndLineEndings(t *testing.T) {
+	tokens, err := New([]byte{142, 2, '\r', '\n', 'x'}).All()
+	if err != nil { t.Fatal(err) }
+	if tokens[0].Value != "\r\n" || tokens[0].End.Offset != 4 {
+		t.Fatalf("binary string = %#v, end = %+v", tokens[0].Value, tokens[0].End)
+	}
+	if tokens[1].Kind != Name || tokens[1].Value != "x" || tokens[1].Start.Line != 2 || tokens[1].Start.Column != 1 {
+		t.Fatalf("following token position = %+v, want line 2 column 1", tokens[1].Start)
+	}
+}
