@@ -950,3 +950,44 @@ func TestLexBinaryObjectSequenceExtendedHeaderLargeTopLevelArray(t *testing.T) {
 		t.Fatalf("extended large sequence: top=%d records=%d last=%#v", seq.TopLevelCount, len(seq.Objects), seq.Objects[len(seq.Objects)-1])
 	}
 }
+
+func TestLexEncodedSystemNamesWithResolver(t *testing.T) {
+	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+		names := []string{"add", "currentfile"}
+		if index >= uint32(len(names)) { return "", false }
+		return names[index], true
+	})
+	for _, tt := range []struct { typ byte; kind Kind; value string }{
+		{145, LiteralName, "add"},
+		{146, Name, "currentfile"},
+	} {
+		tokens, err := NewWithSystemNameResolver([]byte{tt.typ, 0}, resolver).All()
+		if err != nil { t.Fatal(err) }
+		if tokens[0].Kind != tt.kind || tokens[0].Value != tt.value {
+			t.Errorf("type %d token = %#v; want %s %q", tt.typ, tokens[0], tt.kind, tt.value)
+		}
+	}
+	if _, err := NewWithSystemNameResolver([]byte{146, 2}, resolver).All(); err == nil {
+		t.Fatal("expected unknown system-name index to fail")
+	}
+}
+
+func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
+	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+		names := []string{"add", "currentfile", "pop"}
+		if index >= uint32(len(names)) { return "", false }
+		return names[index], true
+	})
+	payload := bosObject(3, 0xffff, 0, false)
+	executable := bosObject(3, 0xffff, 1, false)
+	executable[0] |= 0x80
+	immediate := bosObject(6, 0xffff, 2, false) // attribute bit is disregarded for type 6.
+	payload = append(payload, executable...)
+	payload = append(payload, immediate...)
+	tokens, err := NewWithSystemNameResolver(bosNormal(128, 3, payload, false), resolver).All()
+	if err != nil { t.Fatal(err) }
+	seq := tokens[0].Value.(*BinaryObjectSequence)
+	if seq.Objects[0].Value != "add" || seq.Objects[1].Value != "currentfile" || seq.Objects[2].Value != "pop" {
+		t.Fatalf("resolved object values = %#v", seq.Objects)
+	}
+}
