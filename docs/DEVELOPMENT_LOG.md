@@ -2214,3 +2214,13 @@
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
 
 - Increment 279 CI inspection: Go CI run `50346107240` (job `155311014558`) and Runner Diagnostic run `50346107444` (job `155311020608`) both failed with no steps or job log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
+
+### Increment 280 — dictionary-scope rollback after control-flow errors
+- Audited error cleanup in `Interpreter.Execute`: execution-stack state and the context execution-stack pointer were restored, but dictionary scopes opened by a failing loop/repeat procedure could remain on the dictionary stack.
+- Changed Execute to snapshot the exact dictionary-stack pointer sequence and restore it on errors, clearing mutated backing slots. Successful execution retains its previous behavior.
+- Added table-driven repeat and loop regressions that open a local dictionary and then fail on an undefined executable name. The tests verify dictionary pointer identity/depth, execution-stack cleanup, and interpreter reuse.
+- Tests remain in `vm/vm_test.go`; no new test file.
+- Production commit: `4acf87ca4c25ce9d282755304eb9f31ff57f8f82`.
+- Test commit: `975f318fc311048917fec6ba87db23a9a5a6c0a1`.
+- Plan: `docs/plans/2026-12-19-vm-dictionary-scope-error-rollback-increment-280.md`.
+- gofmt and Go tests have not yet been executed; no passing result is claimed.
