@@ -2269,4 +2269,4 @@
 - [x] Verify over-capacity failure atomicity, destination-only deletion, exact-capacity retry, last-alias-wins, and repeated alias-order changes.
 - [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
 - [x] Archive plan: docs/plans/2026-12-19-dictionary-signed-zero-copy-retry-lifecycle-increment-370.md.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] CI Go run 50378248523 and Runner Diagnostic run 50378248199 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
