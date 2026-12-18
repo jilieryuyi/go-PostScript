@@ -6229,3 +6229,73 @@ func TestSystemAndUserDictionaryOperatorsRejectIncompleteContextsAtomically(t *t
 		})
 	}
 }
+
+
+func TestOperatorRegistryZeroValueAndSystemDictionarySnapshotConsistency(t *testing.T) {
+	t.Run("zero-value registry supports registration", func(t *testing.T) {
+		var registry OperatorRegistry
+		called := false
+		if err := registry.Register("zero-value-probe", func(*ExecutionContext) error {
+				called = true
+				return nil
+			}); err != nil {
+			t.Fatalf("Register on zero-value registry: %v", err)
+		}
+		if !registry.Has("zero-value-probe") {
+			t.Fatal("zero-value registry did not retain registered operator")
+		}
+		context, err := NewExecutionContext(1, 1, 5)
+		if err != nil { t.Fatal(err) }
+		if err := registry.Execute("zero-value-probe", context); err != nil {
+			t.Fatalf("Execute registered operator: %v", err)
+		}
+		if !called { t.Fatal("registered operator was not invoked") }
+		if err := registry.Register("zero-value-probe", func(*ExecutionContext) error { return nil }); err == nil {
+			t.Fatal("duplicate registration succeeded")
+		}
+	})
+
+	t.Run("systemdict is an exact registry snapshot", func(t *testing.T) {
+		registry := NewStandardOperatorRegistry()
+		if err := registry.Register("increment-294-probe", func(*ExecutionContext) error { return nil }); err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(2, 4, 20)
+		if err != nil { t.Fatal(err) }
+		if err := context.InitializeDictionaries(registry); err != nil {
+			t.Fatalf("InitializeDictionaries: %v", err)
+		}
+
+		names := registry.Names()
+		if got := context.SystemDictionary.Len(); got != len(names) {
+			t.Fatalf("systemdict length = %d, registry names = %d", got, len(names))
+		}
+		for _, name := range names {
+			key := object.Object{Kind: object.LiteralNameKind, Value: name}
+			value, found, err := context.SystemDictionary.Get(key)
+			if err != nil || !found {
+				t.Fatalf("systemdict missing registry operator %q: found=%v err=%v", name, found, err)
+			}
+			if value.Kind != object.OperatorKind || value.Value != name {
+				t.Fatalf("systemdict[%q] = %#v, want operator object named %q", name, value, name)
+			}
+		}
+
+		if err := registry.Register("late-increment-294-probe", func(*ExecutionContext) error { return nil }); err != nil {
+			t.Fatal(err)
+		}
+		lateKey := object.Object{Kind: object.LiteralNameKind, Value: "late-increment-294-probe"}
+		if _, found, err := context.SystemDictionary.Get(lateKey); err != nil || found {
+			t.Fatalf("existing systemdict changed after registry mutation: found=%v err=%v", found, err)
+		}
+
+		fresh, err := NewExecutionContext(2, 4, 20)
+		if err != nil { t.Fatal(err) }
+		if err := fresh.InitializeDictionaries(registry); err != nil {
+			t.Fatalf("initialize fresh context after registry mutation: %v", err)
+		}
+		if value, found, err := fresh.SystemDictionary.Get(lateKey); err != nil || !found || value.Kind != object.OperatorKind || value.Value != "late-increment-294-probe" {
+			t.Fatalf("fresh systemdict late operator = %#v found=%v err=%v", value, found, err)
+		}
+	})
+}
