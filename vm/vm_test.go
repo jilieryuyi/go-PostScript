@@ -3734,3 +3734,36 @@ func TestExecStackSnapshotAndFailureAtomicity(t *testing.T) {
 	if err := registry.Execute("execstack", unavailable); err == nil { t.Fatal("execstack succeeded without an execution stack") }
 	if got, _ := unavailable.OperandStack.Peek(0); got.Value != array { t.Fatal("execstack without execution stack consumed its array operand") }
 }
+
+func TestInterpreterExecStackCapturesRemainingProgram(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.OperatorKind, Value: "array"},
+		{Kind: object.OperatorKind, Value: "execstack"},
+		{Kind: object.IntegerKind, Value: int64(42)},
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.OperatorKind, Value: "add"},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("Execute: %v", err) }
+	if context.OperandStack.Len() != 2 { t.Fatalf("operand depth = %d, want 2", context.OperandStack.Len()) }
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Kind != object.IntegerKind || result.Value != int64(49) {
+		t.Fatalf("program result = %#v, %v; want 49", result, err)
+	}
+	snapshot, err := context.OperandStack.Peek(1)
+	if err != nil || snapshot.Kind != object.ArrayKind { t.Fatalf("snapshot operand = %#v, %v", snapshot, err) }
+	array, ok := snapshot.Value.(*object.Array)
+	if !ok || array == nil { t.Fatalf("snapshot payload = %T", snapshot.Value) }
+	values, err := array.Values()
+	if err != nil { t.Fatal(err) }
+	if len(values) != 3 { t.Fatalf("snapshot length = %d, want 3", len(values)) }
+	if values[0].Kind != object.OperatorKind || values[0].Value != "add" ||
+		values[1].Kind != object.IntegerKind || values[1].Value != int64(7) ||
+		values[2].Kind != object.IntegerKind || values[2].Value != int64(42) {
+		t.Fatalf("snapshot values = %#v, want [add 7 42]", values)
+	}
+}
