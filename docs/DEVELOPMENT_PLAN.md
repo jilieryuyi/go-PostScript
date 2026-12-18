@@ -537,3 +537,14 @@
 - [x] 增量计划、状态、日志及覆盖率记录已归档。
 - [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁；等待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 147 — Parser token position metadata
+
+- [x] 明确 Parser 职责边界：Parser 不持有原始源码，不能校验 Token 偏移相对源码长度是否越界；该约束由 Lexer/source producer 负责。
+- [x] 新增 TestParsePreservesAtomSourcePositions，验证 AST Atom 原样保留 Token.Start / End。
+- [x] 新增 TestParseAtomPositionErrorUsesStartAndKeepsCursor，验证 Atom 结构错误锚定 Start 而非 End。
+- [x] 验证失败游标停留在错误 Token，重复 Parse 返回同一缓存错误。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 独立增量计划及状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和独立覆盖率门禁；等待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
