@@ -2,8 +2,8 @@ package object
 
 import (
 	"fmt"
-	"reflect"
 	"math"
+	"reflect"
 	"strings"
 	"testing"
 
