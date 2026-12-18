@@ -21,4 +21,4 @@ Cover the legacy `Object.Children` array representation in `copy`, complementing
 - [ ] Add inline Children short-destination atomicity regression test.
 - [x] Update plan, status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution.
-- [ ] Inspect push CI; infrastructure failures do not block development.
+- [x] Inspect push CI: Runner Diagnostic run 50386633086 and Go CI run 50386633072 failed with `steps=null`; no validation steps ran. Classified as recurring CI/Runner infrastructure failure.
