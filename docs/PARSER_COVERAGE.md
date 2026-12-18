@@ -1,3 +1,10 @@
+## 2026-12-18 — BOS reference metadata rollback increment 90
+
+- Extended `TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure` with a Type 9 object whose valid reference range has `BinaryObject.Length=2` but `BinaryArrayReference.Length=1`.
+- Existing rollback assertions verify SyntaxError, BOS source position, and unchanged parser cursor.
+- No production changes, no new test function or file. Test commit: `f0f93beba855716c9ae7bfbb483fd4ceb7c1a93b`; plan: `docs/plans/2026-12-18-parser-coverage-increment-90.md`.
+- Go tests and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
 ### Increment 89 — exact CI evidence
 
 - Runner Diagnostic Run `50285698974` (#1217), Job `155102959612`: failure; Jobs API returned `steps=null`, `logs_url=null`.
