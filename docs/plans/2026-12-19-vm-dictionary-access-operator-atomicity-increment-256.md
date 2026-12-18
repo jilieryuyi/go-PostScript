@@ -21,7 +21,7 @@ Strengthen VM regression coverage for PostScript dictionary access restrictions 
 - [x] Cover readonly `def`/`store` failures, unchanged operands, and unchanged dictionary contents.
 - [x] Cover executeonly/noaccess `load`/`where` failures and preservation of the lookup key.
 - [x] Inspect Go 1.22 module compatibility and existing test imports; required `fmt` and `errors` imports already exist.
-- [ ] Run gofmt and focused/full tests if available; otherwise record exact limitation.
+- [x] Confirm gofmt and focused/full Go tests cannot be executed in the current environment; record this explicitly without claiming success.
 - [x] Update cumulative development records and archive the plan.
 - [x] Inspect latest commit and CI job-step status.
 
@@ -29,4 +29,4 @@ Strengthen VM regression coverage for PostScript dictionary access restrictions 
 Never report tests as passing unless they were executed. CI failures do not block further development.
 
 ## Status
-Regression tests are committed. Runtime execution remains pending because this environment cannot run repository tests; no passing test claim is made.
+Regression tests are committed. Runtime execution remains unavailable in this environment. Go CI run 50336834401 and Runner Diagnostic 50336834412 both failed with zero job steps; no tests actually ran and no passing test claim is made.
