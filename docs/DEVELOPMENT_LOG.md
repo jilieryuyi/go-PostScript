@@ -2026,3 +2026,5 @@
 - Added consolidated regression coverage to the existing `vm/vm_test.go`, including result values and operand preservation when the operand stack is full.
 - No new test file was created. The plan is archived at `docs/plans/2026-12-19-vm-stack-depth-operators-increment-262.md`.
 - Formatting and Go tests have not been executed in this environment; no passing test claim is made.
+
+- Increment 262 CI inspection: Go CI run `50339625752` (job `155288395878`) and Runner Diagnostic run `50339625615` (job `155288394010`) both failed with empty job-step lists. No Go test command ran; formatting and test results remain unverified. CI runner failures are non-blocking.
