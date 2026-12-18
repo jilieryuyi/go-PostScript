@@ -8735,3 +8735,113 @@ func TestCompositeEmptyViewAccessMatrix(t *testing.T) {
 		})
 	}
 }
+
+// TestCompositeNestedExecuteOnlySnapshotsAndSiblingIsolation verifies that
+// nested ExecuteOnly views expose only their own executable snapshots while
+// preserving independent permissions and shared backing-store visibility.
+func TestCompositeNestedExecuteOnlySnapshotsAndSiblingIsolation(t *testing.T) {
+	t.Run("array nested views", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(0)},
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+			{Kind: IntegerKind, Value: int64(4)},
+			{Kind: IntegerKind, Value: int64(5)},
+		})
+		parent, err := root.Slice(1, 5)
+		if err != nil { t.Fatal(err) }
+		child, err := parent.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		grandchild, err := child.Slice(0, 2)
+		if err != nil { t.Fatal(err) }
+		sibling, err := root.Slice(2, 4)
+		if err != nil { t.Fatal(err) }
+
+		if err := child.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		if err := grandchild.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		for name, view := range map[string]*Array{"child": child, "grandchild": grandchild} {
+			if !view.CanExecute() { t.Errorf("%s should be executable", name) }
+			if _, err := view.Get(0); err == nil { t.Errorf("%s unexpectedly readable", name) }
+			if _, err := view.Values(); err == nil { t.Errorf("%s Values unexpectedly succeeded", name) }
+			if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(90)}); err == nil { t.Errorf("%s unexpectedly writable", name) }
+			if _, err := view.Slice(0, 1); err == nil { t.Errorf("%s unexpectedly allowed nested Slice", name) }
+		}
+		snapshot, err := child.ExecutableValues()
+		if err != nil { t.Fatal(err) }
+		if len(snapshot) != 2 || snapshot[0].Value != int64(2) || snapshot[1].Value != int64(3) {
+			t.Fatalf("child snapshot = %#v, want [2 3]", snapshot)
+		}
+		grandSnapshot, err := grandchild.ExecutableValues()
+		if err != nil { t.Fatal(err) }
+		if !reflect.DeepEqual(grandSnapshot, snapshot) { t.Fatalf("grandchild snapshot = %#v, want %#v", grandSnapshot, snapshot) }
+		snapshot[0] = Object{Kind: IntegerKind, Value: int64(200)}
+		if fresh, err := child.ExecutableValues(); err != nil || fresh[0].Value != int64(2) {
+			t.Fatalf("mutating snapshot changed child: %#v, %v", fresh, err)
+		}
+
+		if parent.Access() != ReadWrite || root.Access() != ReadWrite || sibling.Access() != ReadWrite {
+			t.Fatalf("unrelated permissions changed: root/parent/sibling=%v/%v/%v", root.Access(), parent.Access(), sibling.Access())
+		}
+		if err := root.Put(2, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
+		if snapshot[1].Value != int64(3) { t.Fatalf("captured snapshot changed after root mutation: %#v", snapshot) }
+		if fresh, err := child.ExecutableValues(); err != nil || fresh[0].Value != int64(20) {
+			t.Fatalf("fresh child snapshot after root mutation = %#v, %v", fresh, err)
+		}
+		if got, err := sibling.Get(0); err != nil || got.Value != int64(20) {
+			t.Fatalf("sibling did not observe shared write: %#v, %v", got, err)
+		}
+		if err := sibling.Put(1, Object{Kind: IntegerKind, Value: int64(30)}); err != nil { t.Fatal(err) }
+		if fresh, err := child.ExecutableValues(); err != nil || fresh[1].Value != int64(30) {
+			t.Fatalf("child snapshot did not observe sibling write: %#v, %v", fresh, err)
+		}
+	})
+
+	t.Run("string nested views", func(t *testing.T) {
+		root := NewString([]byte("012345"))
+		parent, err := root.Slice(1, 5)
+		if err != nil { t.Fatal(err) }
+		child, err := parent.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		grandchild, err := child.Slice(0, 2)
+		if err != nil { t.Fatal(err) }
+		sibling, err := root.Slice(2, 4)
+		if err != nil { t.Fatal(err) }
+
+		if err := child.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		if err := grandchild.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		for name, view := range map[string]*String{"child": child, "grandchild": grandchild} {
+			if !view.CanExecute() { t.Errorf("%s should be executable", name) }
+			if _, err := view.Get(0); err == nil { t.Errorf("%s unexpectedly readable", name) }
+			if _, err := view.Bytes(); err == nil { t.Errorf("%s Bytes unexpectedly succeeded", name) }
+			if err := view.Put(0, 'X'); err == nil { t.Errorf("%s unexpectedly writable", name) }
+			if _, err := view.Slice(0, 1); err == nil { t.Errorf("%s unexpectedly allowed nested Slice", name) }
+		}
+		snapshot, err := child.ExecutableBytes()
+		if err != nil { t.Fatal(err) }
+		if string(snapshot) != "23" { t.Fatalf("child snapshot = %q, want 23", snapshot) }
+		grandSnapshot, err := grandchild.ExecutableBytes()
+		if err != nil { t.Fatal(err) }
+		if string(grandSnapshot) != string(snapshot) { t.Fatalf("grandchild snapshot = %q, want %q", grandSnapshot, snapshot) }
+		snapshot[0] = 'X'
+		if fresh, err := child.ExecutableBytes(); err != nil || string(fresh) != "23" {
+			t.Fatalf("mutating snapshot changed child: %q, %v", fresh, err)
+		}
+
+		if parent.Access() != ReadWrite || root.Access() != ReadWrite || sibling.Access() != ReadWrite {
+			t.Fatalf("unrelated permissions changed: root/parent/sibling=%v/%v/%v", root.Access(), parent.Access(), sibling.Access())
+		}
+		if err := root.Put(2, 'A'); err != nil { t.Fatal(err) }
+		if string(snapshot) != "X3" { t.Fatalf("captured snapshot changed after root mutation: %q", snapshot) }
+		if fresh, err := child.ExecutableBytes(); err != nil || string(fresh) != "A3" {
+			t.Fatalf("fresh child snapshot after root mutation = %q, %v", fresh, err)
+		}
+		if got, err := sibling.Get(0); err != nil || got != 'A' {
+			t.Fatalf("sibling did not observe shared write: %q, %v", got, err)
+		}
+		if err := sibling.Put(1, 'B'); err != nil { t.Fatal(err) }
+		if fresh, err := child.ExecutableBytes(); err != nil || string(fresh) != "AB" {
+			t.Fatalf("child snapshot did not observe sibling write: %q, %v", fresh, err)
+		}
+	})
+}
