@@ -187,14 +187,23 @@ func operatorCount(context *ExecutionContext) error {
 
 // operatorCountDictStack pushes the current dictionary-stack depth.
 func operatorCountDictStack(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil || context.DictionaryStack == nil {
+		return fmt.Errorf("vm: countdictstack requires an available execution and dictionary stack")
+	}
+	if err := context.DictionaryStack.validateEntries(); err != nil {
+		return err
+	}
 	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(context.DictionaryStack.Len())})
 }
 
 // operatorDictStack copies the dictionary stack into an array in bottom-to-top
 // order and returns a shared view of the populated prefix.
 func operatorDictStack(context *ExecutionContext) error {
-	if context.DictionaryStack == nil {
-		return fmt.Errorf("vm: dictstack requires an available dictionary stack")
+	if context == nil || context.DictionaryStack == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: dictstack requires available execution, operand, and dictionary stacks")
+	}
+	if err := context.DictionaryStack.validateEntries(); err != nil {
+		return err
 	}
 	operand, err := context.OperandStack.Peek(0)
 	if err != nil {
