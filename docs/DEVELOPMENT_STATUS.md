@@ -5206,3 +5206,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
 - [x] 查询最终测试提交 `82ef904412c8c8dfef98ed3d4140fb296344279e` 的 Push CI / Runner Diagnostic：未返回 workflow runs，CI 状态不可用。
 - 测试提交：`82ef904412c8c8dfef98ed3d4140fb296344279e`（补强切片共享存储断言）；`e21cf6cb63361c941e63c1161755e31ed8866edc`（初始测试）。
+
+
+### Increment 452 — Procedure 嵌套对象访问边界
+- [x] 在 `object/object_test.go` 增加 `TestProcedureNestedObjectsEnforceIndependentAccess`。
+- [x] 验证 Procedure 经 Dictionary.CopyFrom 后仍保留原 Array、Dictionary 指针身份。
+- [x] 验证通过 Procedure.Children 访问 ExecuteOnly Array 时普通读取被拒绝、执行快照仍可用。
+- [x] 验证嵌套 Dictionary 设置 NoAccess 后，无论经 Procedure 还是 Array 执行快照取得引用，均不能绕过权限检查。
+- [x] 验证 Array 进一步收紧为 NoAccess 后执行快照被拒绝，Procedure 结构引用保持不变。
+- [x] 测试集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-procedure-nested-access-increment-452.md`。
+- [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：待查询。
+- 测试提交：`efe4ba87c9f89b1b0236e094f0fc2e633191a59d`。
