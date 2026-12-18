@@ -5657,3 +5657,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
 - [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
 - 实现状态：测试代码已完成；本地验证状态：未执行；CI 状态：待查询。
+
+
+## 2026-12-19 — Increment 480: Array 与 String 多层嵌套 Slice 语义对齐
+
+- [x] 检查现有 Array/String 嵌套偏移、空边界和权限测试，识别缺少同场景并列回归覆盖。
+- [x] 检查 Array.Slice 与 String.Slice 的范围校验、底层共享和访问状态复制。
+- [x] 增量计划归档：docs/plans/2026-12-19-array-string-nested-slice-alignment-increment-480.md。
+- [x] 在既有 object/object_test.go 增加 TestCompositeArrayStringNestedSliceSemanticsStayAligned。
+- [x] 覆盖 Array/String 多层非零偏移的根索引映射一致性。
+- [x] 覆盖空兄弟视图与非空叶子视图重叠边界的写入可见性及零长度保持。
+- [x] 覆盖 ReadOnly / NoAccess 空分支权限隔离，不影响非空兄弟分支继续写入。
+- [x] 测试集中在既有 object/object_test.go；无新增测试文件、无生产代码修改。
+- [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
+- 实现状态：测试代码已提交；本地验证状态：未执行；CI 状态：待查询。
