@@ -10588,8 +10588,11 @@ func TestNewPreservesNilAndEmptySliceSemantics(t *testing.T) {
 		t.Errorf("empty []byte snapshot = %#v (%T), want non-nil len/cap 0/0", snapshot[3], snapshot[3])
 	}
 
-	if root[0] != nil || root[2] != nil {
-		t.Errorf("caller-owned nil slice entries changed: %#v", root)
+	if got := root[0].([]any); got != nil {
+		t.Errorf("caller-owned nil []any changed: %#v", got)
+	}
+	if got := root[2].([]byte); got != nil {
+		t.Errorf("caller-owned nil []byte changed: %#v", got)
 	}
 	if got := root[1].([]any); got == nil || len(got) != 0 || cap(got) != 0 {
 		t.Errorf("caller-owned empty []any changed: %#v", got)
