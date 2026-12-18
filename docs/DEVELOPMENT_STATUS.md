@@ -1,3 +1,18 @@
+### Increment 89 — CI 原始记录
+
+- Runner Diagnostic Run `50285698974`（#1217），Job `155102959612`：failure，`steps=null`、`logs_url=null`。
+- Go CI Run `50285698609`（#1603），Job `155102961588`：failure，`steps=null`、`logs_url=null`。
+- 无 Go 命令输出或 coverage artifact；测试执行和覆盖率验收仍待办。
+
+### Increment 89 — CI 验证状态
+
+- [x] 复核 Runner Diagnostic #1217 / Go CI #1603。
+- [x] 确认两个 Job 均无 steps 和日志 URL。
+- [ ] gofmt / go test ./parser / go test ./...：未取得真实执行结果。
+- [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：45f5e54e321c44bbf2a22ec57d9badff9a4f9cbe；计划：docs/plans/2026-12-18-parser-coverage-increment-89.md。
+
 ## 2026-12-18 Parser BOS 空引用偏移增量 89
 
 - [x] 审查 BOS 引用区间现有边界测试。
