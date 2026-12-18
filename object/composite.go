@@ -8,7 +8,7 @@ type Access uint8
 const (
 	ReadWrite Access = iota
 	ReadOnly
-	WriteOnly
+	ExecuteOnly
 )
 
 // Array is a mutable, reference-backed sequence of PostScript objects.
