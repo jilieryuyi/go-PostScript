@@ -2055,4 +2055,4 @@
 - [x] Cover repeated temporary dictionary references, combined end + cleardictstack followed by execution failure, exact in-place stack identity restoration, nil discarded backing slots, and Current/Find/Lookup consistency.
 - [x] Cover successful end + cleardictstack after rollback, confirming only systemdict/userdict remain and outer lookup becomes visible.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; runtime validation remains unverified in this session.
-- [ ] Inspect final CI result and update status/log.
+- [x] CI follow-up: Go CI run `50363178509` and Runner Diagnostic run `50363178386` both failed; jobs `155370318076` and `155370317261` returned empty `steps: []`. No test command ran; runner/job startup infrastructure failure, not a code-test failure. Status/log updated.
