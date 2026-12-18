@@ -3506,3 +3506,10 @@
 - Push workflows Go CI run 50379966251 and Runner Diagnostic run 50379966247 both failed with empty job step lists; no test command executed.
 - Classified as CI/runner infrastructure failure, not a code test failure. Development remains non-blocking.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
+
+
+### Increment 377 — Multi-hop Dictionary CopyFrom composite reference consistency
+- Added TestDictionaryCopyFromMultiHopCompositeReferenceConsistency to object/object_test.go; no new test file or production-code changes.
+- Covered nested Dictionary pointer identity across source → middle → destination CopyFrom hops, shared nested mutation, top-level replacement isolation, and explicit destination reconciliation on a later CopyFrom.
+- Plan: docs/plans/2026-12-19-dictionary-multi-hop-copy-reference-consistency-increment-377.md.
+- gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; validation remains unverified.
