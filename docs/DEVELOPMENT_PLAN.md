@@ -1271,3 +1271,10 @@
 - [x] Existing Lexer tests already cover repeated-index callback behavior and empty-success semantics; no duplicate Lexer test was added.
 - [x] Tests remain in `parser/parser_test.go`; no production change or extra test file. Plan: `docs/plans/2026-12-18-parser-repeated-system-name-resolution-increment-236.md`.
 - [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
+
+### Increment 237 — Parser AST equivalence across BOS byte-order variants
+- [x] Added `TestParseSourceWithSystemNameResolverBOSByteOrderEquivalence` covering BOS variants 128, 129, 130, and 131.
+- [x] Compared complete ASTs for equivalent Type 3 executable/literal and Type 6 name records; asserted resolver order and token semantics.
+- [x] Reused Lexer byte-order coverage; Parser test remains in `parser/parser_test.go`, with no production change or new test file.
+- [x] Plan: `docs/plans/2026-12-18-parser-bos-byte-order-equivalence-increment-237.md`.
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
