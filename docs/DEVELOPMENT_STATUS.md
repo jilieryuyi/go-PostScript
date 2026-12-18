@@ -2572,3 +2572,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档至 docs/plans/2026-12-19-vm-nested-repeat-unwind-increment-271.md。
 - [ ] gofmt、定向 VM 测试和 go test ./... 等待实际执行。
 - [ ] CI job/steps 待检查。
+
+- Increment 271 CI：Runner Diagnostic run `50343404938`（job `155301622694`）和 Go CI run `50343405164`（job `155301624202`）均失败且 steps 为空，没有实际执行测试。gofmt、定向 VM 测试和 `go test ./...` 未验证，不宣称通过。
