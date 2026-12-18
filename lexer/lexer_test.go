@@ -4565,6 +4565,90 @@ func TestLexASCII85TerminatorAndEOFBoundaries(t *testing.T) {
 	}
 }
 
+func TestLexASCII85CompositeDelimiterAndCommentBoundaries(t *testing.T) {
+	t.Run("immediate-composite-delimiters", func(t *testing.T) {
+		source := "<~z~>[]{}<<>>"
+		tokens, err := New([]byte(source)).All()
+		if err != nil {
+			t.Fatalf("lex ASCII85 followed by composite delimiters: %v", err)
+		}
+		wantKinds := []Kind{String, ArrayStart, ArrayEnd, ProcedureStart, ProcedureEnd, DictionaryStart, DictionaryEnd, EOF}
+		wantOffsets := []int{0, 5, 6, 7, 8, 9, 11, 13}
+		for i, wantKind := range wantKinds {
+			if tokens[i].Kind != wantKind {
+				t.Errorf("token %d kind = %s, want %s", i, tokens[i].Kind, wantKind)
+			}
+			wantPosition := Position{Offset: wantOffsets[i], Line: 1, Column: wantOffsets[i] + 1}
+			if tokens[i].Start != wantPosition {
+				t.Errorf("token %d position = %+v, want %+v", i, tokens[i].Start, wantPosition)
+			}
+		}
+		if len(tokens) != len(wantKinds) {
+			t.Fatalf("token count = %d, want %d: %#v", len(tokens), len(wantKinds), tokens)
+		}
+		if tokens[0].Text != "<~z~>" || tokens[0].Value != "\x00\x00\x00\x00" {
+			t.Errorf("ASCII85 token = %#v", tokens[0])
+		}
+	})
+
+	for _, ending := range []struct {
+		name string
+		text string
+	}{
+		{name: "LF", text: "\n"},
+		{name: "CR", text: "\r"},
+		{name: "CRLF", text: "\r\n"},
+	} {
+		t.Run("comment-"+ending.name, func(t *testing.T) {
+			source := "<~z~>%note" + ending.text + "42"
+			tokens, err := New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("lex ASCII85 followed by comment: %v", err)
+			}
+			if len(tokens) != 3 {
+				t.Fatalf("token count = %d, want 3: %#v", len(tokens), tokens)
+			}
+			if tokens[0].Kind != String || tokens[0].Text != "<~z~>" {
+				t.Errorf("ASCII85 token = %#v", tokens[0])
+			}
+			wantOffset := len("<~z~>%note" + ending.text)
+			wantPosition := Position{Offset: wantOffset, Line: 2, Column: 1}
+			if tokens[1].Kind != Integer || tokens[1].Value != int64(42) || tokens[1].Start != wantPosition {
+				t.Errorf("integer after %s comment = %#v, want position %+v", ending.name, tokens[1], wantPosition)
+			}
+			if tokens[2].Kind != EOF || tokens[2].Start.Offset != len(source) {
+				t.Errorf("EOF token = %#v, want offset %d", tokens[2], len(source))
+			}
+		})
+	}
+
+	t.Run("incremental-next-matches-all", func(t *testing.T) {
+		source := "<~z~>[]{}<<>>%tail\r\n/after"
+		all, err := New([]byte(source)).All()
+		if err != nil {
+			t.Fatalf("All(): %v", err)
+		}
+		lexer := New([]byte(source))
+		var incremental []Token
+		for {
+			token, nextErr := lexer.Next()
+			if nextErr != nil {
+				t.Fatalf("Next() after %d tokens: %v", len(incremental), nextErr)
+			}
+			incremental = append(incremental, token)
+			if token.Kind == EOF {
+				break
+			}
+			if len(incremental) > len(all)+1 {
+				t.Fatalf("Next() did not reach EOF: %#v", incremental)
+			}
+		}
+		if !reflect.DeepEqual(incremental, all) {
+			t.Errorf("incremental Next() tokens differ from All()\nNext: %#v\nAll:  %#v", incremental, all)
+		}
+	})
+}
+
 func TestLexASCII85EmptyAndFollowingTokenPositions(t *testing.T) {
 	tests := []struct {
 		name      string
