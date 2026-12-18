@@ -4126,3 +4126,13 @@
 - gofmt, focused object tests, and go test ./... were not executed; validation remains unverified.
 
 - [x] Push CI 已检查：Go CI Run 50396148344 与 Runner Diagnostic Run 50396148233 均 completed/failure；对应 Job 155486530945、155486530152 的 steps=null，下载日志返回 BlobNotFound，无法确认测试是否执行或失败原因。CI 不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
+
+### Increment 437 — Nested empty composite views
+- Added TestCompositeNestedEmptyViewsPreserveRangeAndAccess in object/object_test.go.
+- Covered Array and String empty child views at both boundaries, followed by grandchild and great-grandchild views.
+- Verified zero length and ReadOnly inheritance at every generation, rejection of access elevation, writes, and executable snapshots.
+- Verified parent mutation does not change nested empty view ranges.
+- No production code changes and no new test files.
+- Archive: docs/plans/2026-12-19-object-nested-empty-views-increment-437.md.
+- Test commits: 56c9867914d4ae7680d42c902bf6b9fb28348438 and 126ea8e1adbe9628f0ad56a28f92d380d4e1d8d8; archive commit: 0765f0d9cd45331e4a4036e100644c696aa700c5.
+- gofmt, focused object tests, and go test ./... were not executed; validation remains unverified.
