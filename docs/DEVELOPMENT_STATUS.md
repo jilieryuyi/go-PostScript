@@ -5562,3 +5562,23 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
 
 - Increment 473 测试提交：`d07e6dd33d0aabe8efe2776ff6d7136f42ca316b`。
+
+
+## 2026-12-19 — Increment 474: 多个父对象共享嵌套复合对象
+
+- [x] 检查 main 分支及已有 ArrayFrom 嵌套别名测试。
+- [x] 在既有 `object/object_test.go` 增加 `TestArrayFromSharedNestedCompositeObjectsAcrossCopies`。
+- [x] 覆盖多个父对象共享同一 Children backing slice、引用相同嵌套复合对象。
+- [x] 覆盖不同 ArrayFrom 副本通过嵌套路径修改叶子对象，验证共享写入可见。
+- [x] 覆盖共享父层 Children 槽位替换在不同副本之间可见。
+- [x] 覆盖嵌套 Children 共享容量内 append，以及单个局部视图扩容后的隔离边界。
+- [x] 覆盖 Array.Put 外层槽位替换仅影响当前 Array 实例。
+- [x] 验证存储的嵌套 slice header 长度不会因局部 append 改变。
+- [x] 测试集中在既有文件；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-shared-nested-composite-copies-increment-474.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询最终测试提交 Push CI：2 个 workflow run，结果未据此宣称通过；不阻塞后续开发。
+- 实现状态：已完成；本地验证状态：未执行；CI 状态：有 workflow run，需查看实际结论。
+
+- Increment 474 初始测试提交：`b9a9250f03f2b8514cba9061d418570411ce86c2`。
+- Increment 474 最终测试提交：`6f37ee631e9f981a64130f8be30fdd774cb7df3b`。
