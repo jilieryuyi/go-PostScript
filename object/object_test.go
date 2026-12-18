@@ -7847,3 +7847,110 @@ func TestCompositeExecutableSnapshotsRemainStableAfterSourceMutation(t *testing.
 		}
 	})
 }
+
+// TestCompositeEmptyExecutableSnapshotsAndViews verifies zero-length roots and
+// boundary views preserve snapshot, access, and range semantics.
+func TestCompositeEmptyExecutableSnapshotsAndViews(t *testing.T) {
+	t.Run("empty array root", func(t *testing.T) {
+		root := ArrayFrom(nil)
+		snapshot, err := root.ExecutableValues()
+		if err != nil {
+			t.Fatalf("ExecutableValues on empty root: %v", err)
+		}
+		if len(snapshot) != 0 || cap(snapshot) != 0 {
+			t.Fatalf("empty root snapshot len/cap = %d/%d, want 0/0", len(snapshot), cap(snapshot))
+		}
+		snapshot = append(snapshot, Object{Kind: IntegerKind, Value: int64(9)})
+		if root.Len() != 0 {
+			t.Fatalf("appending to empty snapshot changed root length: %d", root.Len())
+		}
+		if err := root.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := root.ExecutableValues(); err != nil || len(got) != 0 {
+			t.Fatalf("ExecuteOnly empty root snapshot = %#v, %v", got, err)
+		}
+		if err := root.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := root.ExecutableValues(); err == nil {
+			t.Fatal("NoAccess empty root produced executable snapshot")
+		}
+	})
+
+	t.Run("array boundary views", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+		})
+		for _, boundary := range []int{0, root.Len()} {
+			view, err := root.Slice(boundary, boundary)
+			if err != nil {
+				t.Fatalf("Slice(%d,%d): %v", boundary, boundary, err)
+			}
+			snapshot, err := view.ExecutableValues()
+			if err != nil {
+				t.Fatalf("ExecutableValues at boundary %d: %v", boundary, err)
+			}
+			if len(snapshot) != 0 || cap(snapshot) != 0 || view.Len() != 0 {
+				t.Fatalf("boundary %d view/snapshot len/cap = %d/%d/%d", boundary, view.Len(), len(snapshot), cap(snapshot))
+			}
+			if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil {
+				t.Fatalf("empty boundary view %d accepted index 0 write", boundary)
+			}
+		}
+		if got, err := root.Values(); err != nil || len(got) != 2 || got[0].Value != int64(1) || got[1].Value != int64(2) {
+			t.Fatalf("root changed through empty boundary views: %#v, %v", got, err)
+		}
+	})
+
+	t.Run("empty string root", func(t *testing.T) {
+		root := NewString(nil)
+		snapshot, err := root.ExecutableBytes()
+		if err != nil {
+			t.Fatalf("ExecutableBytes on empty root: %v", err)
+		}
+		if len(snapshot) != 0 || cap(snapshot) != 0 {
+			t.Fatalf("empty root snapshot len/cap = %d/%d, want 0/0", len(snapshot), cap(snapshot))
+		}
+		snapshot = append(snapshot, 'x')
+		if root.Len() != 0 {
+			t.Fatalf("appending to empty snapshot changed root length: %d", root.Len())
+		}
+		if err := root.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := root.ExecutableBytes(); err != nil || len(got) != 0 {
+			t.Fatalf("ExecuteOnly empty root snapshot = %q, %v", got, err)
+		}
+		if err := root.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := root.ExecutableBytes(); err == nil {
+			t.Fatal("NoAccess empty root produced executable snapshot")
+		}
+	})
+
+	t.Run("string boundary views", func(t *testing.T) {
+		root := NewString([]byte("ab"))
+		for _, boundary := range []int{0, root.Len()} {
+			view, err := root.Slice(boundary, boundary)
+			if err != nil {
+				t.Fatalf("Slice(%d,%d): %v", boundary, boundary, err)
+			}
+			snapshot, err := view.ExecutableBytes()
+			if err != nil {
+				t.Fatalf("ExecutableBytes at boundary %d: %v", boundary, err)
+			}
+			if len(snapshot) != 0 || cap(snapshot) != 0 || view.Len() != 0 {
+				t.Fatalf("boundary %d view/snapshot len/cap = %d/%d/%d", boundary, view.Len(), len(snapshot), cap(snapshot))
+			}
+			if err := view.Put(0, 'x'); err == nil {
+				t.Fatalf("empty boundary view %d accepted index 0 write", boundary)
+			}
+		}
+		if got, err := root.Text(); err != nil || got != "ab" {
+			t.Fatalf("root changed through empty boundary views: %q, %v", got, err)
+		}
+	})
+}
