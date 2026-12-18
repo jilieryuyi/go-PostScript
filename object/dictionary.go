@@ -20,6 +20,7 @@ type Entry struct {
 type Dictionary struct {
 	capacity int
 	entries  []Entry
+	access   Access
 }
 
 // NewDictionary creates an empty dictionary with the requested maximum size.
@@ -27,7 +28,7 @@ func NewDictionary(capacity int) (*Dictionary, error) {
 	if capacity < 0 {
 		return nil, fmt.Errorf("object: negative dictionary capacity %d", capacity)
 	}
-	return &Dictionary{capacity: capacity, entries: make([]Entry, 0, capacity)}, nil
+	return &Dictionary{capacity: capacity, entries: make([]Entry, 0, capacity), access: ReadWrite}, nil
 }
 
 // Len returns the number of key/value pairs.
@@ -39,6 +40,20 @@ func (d *Dictionary) Len() int {
 }
 
 // Capacity returns the dictionary's maximum number of entries.
+func (d *Dictionary) Access() Access {
+	if d == nil { return NoAccess }
+	return d.access
+}
+
+// SetAccess can only restrict dictionary permissions.
+func (d *Dictionary) SetAccess(access Access) error {
+	if d == nil { return fmt.Errorf("object: nil dictionary") }
+	if access > NoAccess { return fmt.Errorf("object: invalid access mode %d", access) }
+	if !accessCanRestrict(d.access, access) { return fmt.Errorf("object: dictionary access cannot be increased from %d to %d", d.access, access) }
+	d.access = access
+	return nil
+}
+
 func (d *Dictionary) Capacity() int {
 	if d == nil {
 		return 0
@@ -59,6 +74,7 @@ func (d *Dictionary) Get(key Object) (Object, bool, error) {
 	if d == nil {
 		return Object{}, false, fmt.Errorf("object: nil dictionary")
 	}
+	if d.access == ExecuteOnly || d.access == NoAccess { return Object{}, false, fmt.Errorf("object: dictionary is not readable") }
 	if err := validateDictionaryKey(key); err != nil {
 		return Object{}, false, err
 	}
@@ -75,6 +91,7 @@ func (d *Dictionary) Put(key, value Object) error {
 	if d == nil {
 		return fmt.Errorf("object: nil dictionary")
 	}
+	if d.access != ReadWrite { return fmt.Errorf("object: dictionary is not writable") }
 	if err := validateDictionaryKey(key); err != nil {
 		return err
 	}
@@ -96,6 +113,7 @@ func (d *Dictionary) Delete(key Object) (Object, bool, error) {
 	if d == nil {
 		return Object{}, false, fmt.Errorf("object: nil dictionary")
 	}
+	if d.access != ReadWrite { return Object{}, false, fmt.Errorf("object: dictionary is not writable") }
 	if err := validateDictionaryKey(key); err != nil {
 		return Object{}, false, err
 	}
