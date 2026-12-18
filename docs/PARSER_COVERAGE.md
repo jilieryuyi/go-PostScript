@@ -477,3 +477,10 @@ undefinedundefinedundefined
 - [x] Covers first-token successful AST materialization followed by second-token malformed payload failure.
 - [x] Verifies source-position accuracy, cursor rollback/stability, and isolation of the earlier AST.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+## Increment 248 — shared nested BOS records from distinct token roots
+- [x] Covers two BOS tokens with overlapping object-table views and different root records.
+- [x] Verifies shared nested graph records expand into independent AST trees.
+- [x] Verifies token-specific spans, AST mutation isolation, caller-input isolation, and successful parser completion.
+- [ ] Runtime execution and coverage measurement remain unverified.
