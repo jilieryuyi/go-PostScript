@@ -1374,3 +1374,12 @@
 - Go CI Run 50318906647 (#1762), Job 155216212733, and Runner Diagnostic Run 50318906589 (#1376), Job 155216211877, completed with failure.
 - The Jobs API returned no step details, combined status checks were empty, and both jobs had null log URLs. No Go test output or failing step could be inspected.
 - The failure is recorded without attributing it to code or claiming a pass. CI failure does not block further development.
+
+
+### Increment 206 — BOS object-table overlap boundaries
+
+- Reviewed the Increment 205 object-table region discovery, merging, and population paths. No additional production defect was established, so this increment is regression-focused.
+- Added three-view transitive overlap coverage, adjacent/disjoint region isolation coverage, and nested shared []any/[]byte payload identity plus source-detachment coverage to the existing parser/parser_test.go.
+- Repaired the misplaced mutual-sequence test comment. No new test file and no production-code changes.
+- Plan: docs/plans/2026-12-18-parser-bos-object-table-overlap-boundaries-increment-206.md.
+- gofmt and Go tests have not been executed; no passing result is claimed.
