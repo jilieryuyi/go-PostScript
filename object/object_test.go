@@ -903,11 +903,10 @@ func TestArrayFromSharedNestedCompositeObjectsAcrossCopies(t *testing.T) {
 
 	// Distinct parent containers both refer to the same nested composite
 	// value, whose Children payload is itself shared by slice semantics.
-	leftParentChildren := []Object{sharedComposite}
-	rightParentChildren := []Object{sharedComposite}
+	sharedParentChildren := []Object{sharedComposite}
 	source := []Object{
-		{Kind: ArrayKind, Children: leftParentChildren},
-		{Kind: ProcedureKind, Children: rightParentChildren},
+		{Kind: ArrayKind, Children: sharedParentChildren},
+		{Kind: ProcedureKind, Children: sharedParentChildren},
 	}
 	firstCopy := ArrayFrom(source)
 	secondCopy := ArrayFrom(source)
