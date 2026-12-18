@@ -1600,3 +1600,5 @@
 - [x] Archived plan at docs/plans/2026-12-19-vm-mixed-control-unwinding-increment-270.md.
 - [ ] gofmt, focused VM tests, and go test ./... await actual execution.
 - [ ] CI jobs/steps pending inspection.
+
+- [x] CI inspected for test commit `a0be90d0ed7094cfde4a04614e4074affe1e9e67`: Runner Diagnostic run 50343046697 and Go CI run 50343046788 failed with empty job-step lists. Neither ran tests; local gofmt and Go tests remain unverified.
