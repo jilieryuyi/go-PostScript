@@ -5021,3 +5021,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 检查 Push CI 工作流及日志：待查询。
 
 - [x] Push CI 已检查：Go CI Run 50397096803 与 Runner Diagnostic Run 50397096930 均 completed/failure；Job 155489791573、155489792441 的 steps=null，日志下载返回 BlobNotFound，无法确认测试是否执行及失败原因。CI 异常不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
+
+### Increment 441 — ExecuteOnly 视图权限转换与隔离
+- [x] 审查现有权限矩阵及嵌套视图覆盖，补充 ExecuteOnly 视图专项测试。
+- [x] 在 object/object_test.go 新增 TestCompositeExecuteOnlyViewTransitionsAndIsolation。
+- [x] 对 Array/String 对称验证 ExecuteOnly 视图允许 CanExecute 与 executable snapshot。
+- [x] 验证 Get、Values/Bytes、Put 和进一步 Slice 均被拒绝。
+- [x] 验证 ExecuteOnly 不能提升为 ReadWrite，也不能转换为 ReadOnly。
+- [x] 验证 ExecuteOnly 可以进一步收紧为 NoAccess，且 NoAccess 禁止执行快照。
+- [x] 验证兄弟视图权限独立，写入仍通过共享底层存储可见。
+- [x] 测试集中在 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：docs/plans/2026-12-19-object-execute-only-view-transitions-increment-441.md。
+- [ ] gofmt、定向 object 测试、go test ./...：未执行，验证未确认。
+- [ ] 检查 Push CI 工作流及日志：待查询。
