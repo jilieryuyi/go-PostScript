@@ -7,6 +7,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/object"
 )
 
@@ -8694,5 +8695,61 @@ func TestDictionaryCopyOperatorMalformedAndMixedOperandsAreAtomic(t *testing.T) 
 			if err := registry.Execute("copy", context); err == nil { t.Fatal("copy unexpectedly accepted malformed/mixed operands") }
 			if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("failed copy changed operands") }
 		})
+	}
+}
+
+
+// TestDictionaryCopyOperatorEncodedNameIdentityIntegration verifies that the
+// VM copy operator preserves the object-layer identity of encoded system names.
+func TestDictionaryCopyOperatorEncodedNameIdentityIntegration(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 4, 40)
+	if err != nil { t.Fatal(err) }
+
+	source, err := object.NewDictionary(0)
+	if err != nil { t.Fatal(err) }
+	destination, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+
+	encodedCurrentLiteral := object.Object{Kind: object.EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: true}}
+	encodedCurrentExecutable := object.Object{Kind: object.EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: false}}
+	encodedGetLiteral := object.Object{Kind: object.EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: true}}
+	encodedGetExecutable := object.Object{Kind: object.EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: false}}
+	currentKey := object.Object{Kind: object.LiteralNameKind, Value: "currentshared"}
+	getKey := object.Object{Kind: object.LiteralNameKind, Value: "get"}
+	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+
+	for _, item := range []struct{ key, val object.Object }{
+		{encodedCurrentLiteral, value(10)},
+		{encodedCurrentExecutable, value(11)},
+		{encodedGetLiteral, value(20)},
+		{encodedGetExecutable, value(21)},
+	} {
+		if err := source.Put(item.key, item.val); err != nil { t.Fatalf("source Put(%v): %v", item.key, err) }
+	}
+	if source.Len() != 2 { t.Fatalf("source Len = %d, want two resolved system-name identities", source.Len()) }
+	if err := destination.Put(currentKey, value(1)); err != nil { t.Fatal(err) }
+	if err := destination.Put(getKey, value(2)); err != nil { t.Fatal(err) }
+
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("copy", context); err != nil { t.Fatalf("dictionary copy: %v", err) }
+
+	if context.OperandStack.Len() != 1 { t.Fatalf("operand stack Len = %d, want 1", context.OperandStack.Len()) }
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Kind != object.DictionaryKind || result.Value != destination {
+		t.Fatalf("copy result = %#v, err=%v; want original destination dictionary", result, err)
+	}
+	if destination.Len() != 2 { t.Fatalf("destination Len = %d, want 2", destination.Len()) }
+	for _, check := range []struct{ keys []object.Object; want int64 }{
+		{[]object.Object{currentKey, encodedCurrentLiteral, encodedCurrentExecutable}, 11},
+		{[]object.Object{getKey, encodedGetLiteral, encodedGetExecutable}, 21},
+	} {
+		for _, key := range check.keys {
+			got, found, err := destination.Get(key)
+			if err != nil || !found || got.Value != check.want {
+				t.Fatalf("destination.Get(%v) = %#v, found=%v, err=%v; want %d", key.Kind, got, found, err, check.want)
+			}
+		}
 	}
 }
