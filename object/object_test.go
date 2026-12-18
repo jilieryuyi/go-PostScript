@@ -12417,3 +12417,107 @@ func TestCompositeSliceNestedAliasingAndCapacityIsolation(t *testing.T) {
 		}
 	})
 }
+
+
+// TestCompositeSliceAccessSnapshotIndependence documents that access modes are
+// copied when views are created and then restricted independently per view.
+func TestCompositeSliceAccessSnapshotIndependence(t *testing.T) {
+	t.Run("array access snapshots", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+		})
+		child, err := root.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		grandchild, err := child.Slice(0, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if err := root.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if root.Access() != ReadOnly || child.Access() != ReadWrite || grandchild.Access() != ReadWrite {
+			t.Fatalf("access after restricting root: root=%v child=%v grandchild=%v; want ReadOnly/ReadWrite/ReadWrite",
+				root.Access(), child.Access(), grandchild.Access())
+		}
+		if err := child.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+			t.Fatalf("existing child should retain its creation-time write access: %v", err)
+		}
+
+		restrictedChild, err := root.Slice(0, 1)
+		if err != nil {
+			t.Fatalf("slice from ReadOnly root: %v", err)
+		}
+		if restrictedChild.Access() != ReadOnly {
+			t.Fatalf("new child access = %v, want ReadOnly", restrictedChild.Access())
+		}
+		if err := restrictedChild.SetAccess(ReadWrite); err == nil {
+			t.Fatal("new child elevated inherited ReadOnly access")
+		}
+
+		if err := child.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if root.Access() != ReadOnly || child.Access() != ExecuteOnly || grandchild.Access() != ReadWrite {
+			t.Fatalf("access after restricting child: root=%v child=%v grandchild=%v; want ReadOnly/ExecuteOnly/ReadWrite",
+				root.Access(), child.Access(), grandchild.Access())
+		}
+		if err := grandchild.Put(0, Object{Kind: IntegerKind, Value: int64(11)}); err != nil {
+			t.Fatalf("pre-existing grandchild should retain its own access: %v", err)
+		}
+		if got, err := root.Get(0); err == nil || got.Value != nil {
+			t.Fatalf("ReadOnly root Get result = %#v, %v; want read error", got, err)
+		}
+	})
+
+	t.Run("string access snapshots", func(t *testing.T) {
+		root := StringFromText("ab")
+		child, err := root.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		grandchild, err := child.Slice(0, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if err := root.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if root.Access() != NoAccess || child.Access() != ReadWrite || grandchild.Access() != ReadWrite {
+			t.Fatalf("access after restricting root: root=%v child=%v grandchild=%v; want NoAccess/ReadWrite/ReadWrite",
+				root.Access(), child.Access(), grandchild.Access())
+		}
+		if err := child.Put(1, 'X'); err != nil {
+			t.Fatalf("existing child should retain its creation-time write access: %v", err)
+		}
+
+		restrictedChild, err := child.Slice(0, 1)
+		if err != nil {
+			t.Fatalf("slice from independently writable child: %v", err)
+		}
+		if restrictedChild.Access() != ReadWrite {
+			t.Fatalf("new child access = %v, want ReadWrite", restrictedChild.Access())
+		}
+		if err := child.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if root.Access() != NoAccess || child.Access() != ExecuteOnly ||
+			grandchild.Access() != ReadWrite || restrictedChild.Access() != ReadWrite {
+			t.Fatalf("independent access states: root=%v child=%v grandchild=%v newChild=%v; want NoAccess/ExecuteOnly/ReadWrite/ReadWrite",
+				root.Access(), child.Access(), grandchild.Access(), restrictedChild.Access())
+		}
+		if err := grandchild.Put(0, 'Y'); err != nil {
+			t.Fatalf("pre-existing grandchild should retain its own access: %v", err)
+		}
+		if _, err := root.Text(); err == nil {
+			t.Fatal("NoAccess root unexpectedly allowed Text")
+		}
+		if got, err := child.ExecutableBytes(); err != nil || string(got) != "aX" {
+			t.Fatalf("ExecuteOnly child executable bytes = %q, %v; want aX", got, err)
+		}
+	})
+}
