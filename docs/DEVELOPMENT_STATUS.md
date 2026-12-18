@@ -2224,3 +2224,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证 Resolver 按顺序且仅调用一次，索引为 7、8、9；验证已解析与未解析对象的 Token、Value 和执行属性。
 - [x] 测试集中在 `parser/parser_test.go`，未新增测试文件，未修改生产代码。
 - [ ] 本地 gofmt、Parser/全量测试、Race / Vet 和覆盖率尚未执行。
+
+## 2026-12-18 Parser repeated BOS system-name resolution — Increment 236
+- [x] 新增 `TestParseSourceWithSystemNameResolverRepeatedIndexIsPerOccurrence`，验证相同索引 42 在同一对象序列中被独立解析两次。
+- [x] 首次 Resolver 返回 `("", true)`，第二次返回 `("second", true)`；验证空名称是有效解析结果。
+- [x] 验证 Type 3 字面名称与 Type 6 立即求值名称的 AST 语义。
+- [x] Lexer 已有重复索引及空名称成功测试，本轮未重复增加 Lexer 测试；Parser 测试仍集中在 `parser/parser_test.go`。
+- [ ] 本地 gofmt、Parser/全量测试、Race / Vet 和覆盖率尚未执行。
