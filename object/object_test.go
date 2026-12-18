@@ -6993,13 +6993,13 @@ func TestDictionaryCopyFromOverlappingEntryStorageIsolated(t *testing.T) {
 	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
 	entry := func(name string, n int64) Entry { return Entry{Key: key(name), Value: value(n)} }
 
-	// Distinct Dictionary objects can still be wired to overlapping slices by
-	// package-internal construction, so their snapshots must be independent.
+	// Distinct Dictionary objects can be wired to partially overlapping
+	// slices by package-internal construction. Index 1 belongs to both views.
 	sharedBacking := make([]Entry, 3, 6)
 	sharedBacking[0] = entry("destination", 1)
-	sharedBacking[1] = entry("source-a", 2)
-	sharedBacking[2] = entry("source-b", 3)
-	destination.entries = sharedBacking[:1]
+	sharedBacking[1] = entry("shared", 2)
+	sharedBacking[2] = entry("source-only", 3)
+	destination.entries = sharedBacking[:2]
 	source.entries = sharedBacking[1:3]
 
 	if err := destination.CopyFrom(source); err != nil {
@@ -7007,8 +7007,8 @@ func TestDictionaryCopyFromOverlappingEntryStorageIsolated(t *testing.T) {
 	}
 	want := []Entry{
 		entry("destination", 1),
-		entry("source-a", 2),
-		entry("source-b", 3),
+		entry("shared", 2),
+		entry("source-only", 3),
 	}
 	if got := destination.Entries(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("destination after overlapping CopyFrom = %#v, want %#v", got, want)
@@ -7020,8 +7020,8 @@ func TestDictionaryCopyFromOverlappingEntryStorageIsolated(t *testing.T) {
 	// Mutating every region of the shared input array must not mutate the
 	// committed result, even though source and destination were overlapping.
 	sharedBacking[0] = entry("overwritten-destination", 10)
-	sharedBacking[1] = entry("overwritten-source-a", 20)
-	sharedBacking[2] = entry("overwritten-source-b", 30)
+	sharedBacking[1] = entry("overwritten-shared", 20)
+	sharedBacking[2] = entry("overwritten-source-only", 30)
 	if got := destination.Entries(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("destination changed after shared backing mutation: got %#v want %#v", got, want)
 	}
