@@ -1292,3 +1292,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 ### 增量 41 Runner 结果
 
 - Go CI #1430（Run 50256546758）未分配 Runner，Jobs API 为 runner_id=0、steps=[]；未执行测试或覆盖率命令。P41-06 待执行，不将其记为源码测试失败或通过。
+
+
+## 2026-12-18 — Parser BOS recursive source-span invariant increment 42
+
+- 在既有 parser/parser_test.go 增加 TestParseBinaryObjectSequencePreservesSourceSpanAcrossMaterializedGraph。
+- 构造两层嵌套 BOS 数组及整数叶节点，验证每个递归物化节点保留根 BinaryObjectSequence Token 的 Start / End 源位置。
+- 同时验证外层 executable array 与内层 literal array 的 Executable 属性独立保留。
+- 未修改生产代码、未新增测试文件；计划归档至 docs/plans/2026-12-18-parser-coverage-increment-42.md。
+- Go tests 与 Parser coverprofile 尚未实际执行；100% Lexer / Parser 语句覆盖率仍未测量、未验收。
