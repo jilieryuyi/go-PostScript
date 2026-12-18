@@ -78,3 +78,16 @@
 - [x] Archive plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 105 — restore caller path state after cycle depth rejection
+
+- [x] Review cycle detection and max-depth check ordering.
+- [x] Add a two-array mutual cycle with caller-owned false marks on both active frames and unrelated true/false entries.
+- [x] Assert maxDepth 2 rejects cycle closure at depth 3 with the expected SyntaxError.
+- [x] Assert exact caller map key/value preservation after depth-error unwind.
+- [x] Retry same graph and map at maxDepth 3; assert finite cycle closure and unchanged caller marks.
+- [x] Reuse existing `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure`; no new test file.
+- [x] Archive incremental plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
