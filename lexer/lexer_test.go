@@ -5425,3 +5425,67 @@ func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 	}
 }
 
+// TestLexBinaryTokenErrorsLeaveDeterministicNextState verifies that a rejected
+// binary token consumes only the bytes required to identify the error. A
+// subsequent Next call must begin at the first byte after that consumed prefix.
+func TestLexBinaryTokenErrorsLeaveDeterministicNextState(t *testing.T) {
+	resolver := SystemNameResolverFunc(func(uint32) (string, bool) {
+		return "", false
+	})
+	tests := []struct {
+		name     string
+		source   []byte
+		resolver SystemNameResolver
+		offset   int
+	}{
+		{
+			name:   "invalid-boolean-payload",
+			source: []byte{141, 2, 't', 'a', 'i', 'l'},
+			offset: 2,
+		},
+		{
+			name:     "undefined-system-name",
+			source:   []byte{146, 7, 't', 'a', 'i', 'l'},
+			resolver: resolver,
+			offset:   2,
+		},
+		{
+			name:   "invalid-fixed-point-header",
+			source: []byte{137, 48, 't', 'a', 'i', 'l'},
+			offset: 2,
+		},
+		{
+			name:   "unsupported-user-name-token",
+			source: []byte{147, 't', 'a', 'i', 'l'},
+			offset: 1,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := NewWithSystemNameResolver(tt.source, tt.resolver)
+			_, err := lexer.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("first Next() error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want binary token start", lexErr.Position)
+			}
+
+			token, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("second Next() error = %v", err)
+			}
+			if token.Kind != Name || token.Value != "tail" {
+				t.Fatalf("second token = (%s, %#v), want Name %q", token.Kind, token.Value, "tail")
+			}
+			if token.Start != (Position{Offset: tt.offset, Line: 1, Column: tt.offset + 1}) {
+				t.Errorf("recovery token start = %+v, want offset %d", token.Start, tt.offset)
+			}
+			if token.End.Offset != len(tt.source) {
+				t.Errorf("recovery token end offset = %d, want %d", token.End.Offset, len(tt.source))
+			}
+		})
+	}
+}
