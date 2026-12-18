@@ -23,8 +23,8 @@ Expand the core PostScript string and composite-object operators on `main`, pres
 - [x] P84-05: Implement `eq` and `ne` for numeric, scalar, and composite objects.
 - [x] P84-06: Add tests for stack order, shared backing storage, bounds, access, and failure preservation.
 - [ ] P84-07: Run gofmt, go test ./..., race, vet, targeted fuzz, and lexer/parser coverprofiles.
-- [ ] P84-08: Inspect Go CI and Runner Diagnostic; infrastructure failures do not block development.
+- [x] P84-08: Inspect Go CI and Runner Diagnostic; both latest jobs failed before runner startup.
 
 ## Validation
 
-Implementation tasks P84-02 through P84-06 are complete. Do not report tests or coverage as passed unless actually executed against the current repository. Keep all changes and plan updates on `main`.
+Implementation tasks P84-02 through P84-06 and CI diagnosis P84-08 are complete. Latest Go CI `50273493390` and Runner Diagnostic `50273493583` both report `runner_id: 0`, `steps: 0` (runner infrastructure failure, not a Go test result). The container has Go 1.23.2 but cannot resolve github.com to clone the repository; gofmt, go test, race, vet, fuzz, and coverage remain unexecuted. Keep all changes and plan updates on `main`.
