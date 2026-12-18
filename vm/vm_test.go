@@ -3948,7 +3948,7 @@ func TestInterpreterExecStackInsideNestedProcedure(t *testing.T) {
 		outer,
 		{Kind: object.NameKind, Value: "exec", Executable: true},
 	}}); err != nil { t.Fatalf("Execute: %v", err) }
-	if got := context.OperandStack.Len(); got != 3 { t.Fatalf("operand depth = %d, want 3", got) }
+	if got := context.OperandStack.Len(); got != 4 { t.Fatalf("operand depth = %d, want 4 (literal inner procedure, count, snapshot, continuation)", got) }
 	last, err := context.OperandStack.Peek(0)
 	if err != nil || last.Kind != object.IntegerKind || last.Value != int64(91) {
 		t.Fatalf("outer continuation = %#v, %v; want 91", last, err)
