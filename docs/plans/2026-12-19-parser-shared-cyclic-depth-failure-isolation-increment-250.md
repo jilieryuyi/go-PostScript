@@ -9,17 +9,19 @@ Verify different-depth entry paths into one shared cyclic component remain indep
 - Verify both roots expand at the exact depth boundary.
 - Reuse one reference-path map across deep failure and shallow success; assert failure unwinds only its own marks and preserves a pre-existing caller mark.
 - Repeat the sequence to verify stable errors and successful retries.
-- No production changes unless a regression is exposed.
+- No production changes were required.
 
 ## Checklist
 - [x] Audit existing root isolation and depth-boundary coverage.
 - [x] Identify missing shared-cycle, different-depth, failure-then-success combination.
-- [ ] Add focused regression coverage.
-- [ ] Update cumulative development records.
-- [ ] Verify commit and CI state.
+- [x] Add focused regression coverage.
+- [x] Update cumulative development records.
+- [x] Verify commit and CI state.
 
 ## Validation
-Runtime Go validation pending unless an execution environment becomes available.
+- Test source and documentation were re-read from the committed `main` branch.
+- Runtime Go validation (gofmt, focused/full tests, Race, Vet, coverage) was not executed in this environment.
+- No GitHub workflow run was returned for the verified commit; CI status is unknown.
 
 ## Status
-In progress.
+Implementation and documentation archived; runtime validation pending.
