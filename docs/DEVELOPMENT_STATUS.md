@@ -3102,3 +3102,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Job 155353473780、155353473269 均返回 `steps: null`；日志下载均返回 HTTP 404 BlobNotFound，无测试输出，根因未知。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI 无有效步骤不阻塞开发。
+
+
+### Increment 308 — 嵌套字典 undef / store 可见性转换
+- [x] 审查现有嵌套作用域、store、undef、where、load 测试。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestInterpreterUndefRevealsOuterDefinitionAndStoreUpdatesIt`。
+- [x] 验证内层同名定义优先可见，undef 删除后 where 转而定位 userdict。
+- [x] 验证名称查找回退到外层定义，随后 store 更新新的最近定义。
+- [x] 验证退出内层作用域后字典栈身份和深度保持正确。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [ ] 测试提交 `c401c432769dda3ac5d52a93b1e3a1fc097ac01b` 初次查询未返回 push workflow，后续核查中。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`c401c432769dda3ac5d52a93b1e3a1fc097ac01b`。
