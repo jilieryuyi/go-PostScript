@@ -1495,3 +1495,12 @@
 - [ ] CI status for the new commits remains to be checked; CI failures do not block subsequent increments.
 
 - [x] Checked CI for test commit `1a675b95cd26ba1c5ae66dfe4ec5ed9185647be1`: Go CI run 50339625752 and Runner Diagnostic run 50339625615 both failed with empty job-step lists; no Go tests ran. Formatting and test execution remain unverified.
+
+
+## Increment 263 — execution stack depth inspection
+- [x] Audited the execution-stack lifecycle and confirmed `ExecutionStack.Len()` is the existing source of pending-work depth.
+- [x] Registered `countexecstack`; it returns an integer count and reports an explicit error if no execution stack is attached to the context.
+- [x] Added `TestCountExecStackAndFailureAtomicity` to existing `vm/vm_test.go`, covering depth, unavailable stack, and operand overflow state preservation.
+- [x] Archived the increment at `docs/plans/2026-12-19-vm-execution-stack-depth-increment-263.md`.
+- [ ] gofmt, focused VM tests, and `go test ./...` remain unexecuted; no test pass is claimed.
+- [ ] CI status for the implementation/test commits remains to be checked; CI runner failures do not block the next increment.
