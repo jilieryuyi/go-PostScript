@@ -5874,7 +5874,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试断言数组元素和字符串字节内容均未改变。
 - [x] 测试继续集中在 vm/vm_test.go，无新增测试文件。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
-- [ ] CI 待查询；CI 失败不阻塞后续增量。
+- [x] CI 已复查；Go CI 与 Runner Diagnostic 均失败且无可用步骤/日志，根因未知；不阻塞后续增量。
 - 计划归档：docs/plans/2026-12-19-vm-array-putinterval-readonly-destination-increment-495.md。
 - 测试提交：bc42ea83eb9a664cf0082a3ccc7af8f5a29c253e。
 
