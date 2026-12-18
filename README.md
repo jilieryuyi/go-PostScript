@@ -266,7 +266,7 @@ if err != nil {
 _ = program
 ```
 
-`ParseSource` runs the Lexer and structural Parser in sequence. It returns lexical errors unchanged and reports malformed composite syntax as `*parser.SyntaxError`. It does not execute the program; VM/runtime execution is a later roadmap phase.
+`ParseSource` runs the Lexer and structural Parser in sequence. It returns lexical errors unchanged and reports malformed composite syntax as `*parser.SyntaxError`. For binary PostScript sources that use encoded system-name references, call `parser.ParseSourceWithSystemNameResolver(source, resolver)` to supply a `lexer.SystemNameResolver`. It does not execute the program; VM/runtime execution is a later roadmap phase.
 
 ## 已实现的 Go 语言前端 API
 
@@ -280,7 +280,7 @@ if err != nil {
 _ = program
 ```
 
-`ParseSource` 内部依次执行 Lexer 和结构化 Parser。词法错误原样返回，复合结构语法错误返回 `*parser.SyntaxError`。该 API 只负责解析，不执行 PostScript 程序；VM / Runtime 执行能力仍属于后续开发阶段。
+`ParseSource` 内部依次执行 Lexer 和结构化 Parser。词法错误原样返回，复合结构语法错误返回 `*parser.SyntaxError`。对于包含编码系统名称引用的二进制 PostScript 源码，可使用 `parser.ParseSourceWithSystemNameResolver(source, resolver)` 传入 `lexer.SystemNameResolver`。该 API 只负责解析，不执行 PostScript 程序；VM / Runtime 执行能力仍属于后续开发阶段。
 
 ## License
 
