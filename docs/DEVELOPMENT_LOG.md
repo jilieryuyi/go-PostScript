@@ -1639,3 +1639,4 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 测试追加至 vm/vm_test.go；未执行 gofmt / go test / race / vet / fuzz / coverprofile。
 - cvs / cvrs 暂缓，等待明确字符串缓冲区写入和结果子串的 PostScript 语义。
 - Increment 85 CI 诊断：Go CI `50274324296` / Runner Diagnostic `50274324400` 均 `runner_id=0`、`steps=0`；容器 Go 1.23.2 存在，但 GitHub DNS 解析失败，未执行 gofmt / go test / race / vet / fuzz / coverprofile。
+- Increment 85 补充 `cvlit` procedure-to-literal-array 转换及测试；最新 Go CI `50274615341` / Runner Diagnostic `50274615382` 均 `runner_id=0`、`steps=0`。
