@@ -1031,3 +1031,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：309d7f23c6926a9e40b9ba85cc4e851cd06ccd13。
+
+ 
+## 2026-12-18 Parser unknown token kind rollback — Increment 152
+
+- [x] 新增 TestParseMixedCompositeUnknownTokenKindUnwindsAndCachesError，覆盖混合嵌套复合结构中的未知 Token Kind。
+- [x] 断言 SyntaxError 消息为 unknown token kind 255，位置精确为未知 Token.Start。
+- [x] 验证嵌套失败后 pos/depth 均恢复为 0；重复 Parse 返回同一缓存错误。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-unknown-token-kind-rollback-increment-152.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：58c043d6780757b0bf120e5a87740a6c1b01b8fe。
