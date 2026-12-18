@@ -1319,3 +1319,6 @@
 - 新增 TestParseObjectPreservesCursorOnInvalidAtomicPayloads，覆盖十类原子 Token 的错误 payload 类型。
 - 每个用例都断言返回 *SyntaxError、错误位置保持 token.Start，且解析游标仍为 0，确保校验失败不会消费输入。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 待 Runner 实际执行；100% 未验收。
+
+
+- P37-06 验证结果：Go CI #1424（Run 50255425926）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；未执行 checkout、Go tests 或 coverage。保持 Pending，不归因于源码。
