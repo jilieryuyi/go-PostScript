@@ -5926,3 +5926,100 @@ func TestDictionaryIntrospectionPreservesOperandsOnAccessFailure(t *testing.T) {
 	if err := registry.Execute("where", context); err == nil { t.Fatal("where accepted execute-only dictionary") }
 	if context.OperandStack.Len() != 1 { t.Fatal("where access failure consumed key") }
 }
+
+
+func TestDictionaryGetPutUndefFailuresPreserveOperandsAndEntries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		operator string
+		access object.Access
+		key object.Object
+		capacity int
+	}{
+		{"get execute-only", "get", object.ExecuteOnly, object.Object{Kind: object.LiteralNameKind, Value: "k"}, 1},
+		{"put read-only", "put", object.ReadOnly, object.Object{Kind: object.LiteralNameKind, Value: "new"}, 1},
+		{"put capacity", "put", object.ReadWrite, object.Object{Kind: object.LiteralNameKind, Value: "new"}, 1},
+		{"undef read-only", "undef", object.ReadOnly, object.Object{Kind: object.LiteralNameKind, Value: "k"}, 1},
+		{"undef unsupported key", "undef", object.ReadWrite, object.Object{Kind: object.ArrayKind, Value: nil}, 1},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(6, 6, 40)
+			if err != nil { t.Fatal(err) }
+			dictionary, _ := object.NewDictionary(test.capacity)
+			existing := object.Object{Kind: object.LiteralNameKind, Value: "k"}
+			if err := dictionary.Put(existing, object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(test.access); err != nil { t.Fatal(err) }
+			dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+			if test.operator == "get" || test.operator == "undef" {
+				if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(test.key); err != nil { t.Fatal(err) }
+			} else {
+				if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(test.key); err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)}); err != nil { t.Fatal(err) }
+			}
+			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			beforeEntries := dictionary.Entries()
+			if err := registry.Execute(test.operator, context); err == nil { t.Fatalf("%s unexpectedly succeeded", test.operator) }
+			if !reflect.DeepEqual(context.OperandStack.values, beforeStack) { t.Fatalf("%s changed operand stack on failure", test.operator) }
+			if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) { t.Fatalf("%s changed dictionary on failure", test.operator) }
+		})
+	}
+}
+
+func TestDictionaryUndefThenPutReusesCapacityThroughOperators(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(6, 6, 40)
+	if err != nil { t.Fatal(err) }
+	dictionary, _ := object.NewDictionary(1)
+	oldKey := object.Object{Kind: object.LiteralNameKind, Value: "old"}
+	newKey := object.Object{Kind: object.LiteralNameKind, Value: "new"}
+	_ = dictionary.Put(oldKey, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	_ = context.OperandStack.Push(dictObject)
+	_ = context.OperandStack.Push(oldKey)
+	if err := registry.Execute("undef", context); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 || dictionary.Len() != 0 { t.Fatal("undef did not remove key and consume operands") }
+	_ = context.OperandStack.Push(dictObject)
+	_ = context.OperandStack.Push(newKey)
+	_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+	if err := registry.Execute("put", context); err != nil { t.Fatalf("put after undef: %v", err) }
+	if context.OperandStack.Len() != 0 { t.Fatal("put did not consume operands") }
+	if got, found, err := dictionary.Get(newKey); err != nil || !found || got.Value != int64(2) {
+		t.Fatalf("reinserted value=%#v found=%v err=%v", got, found, err)
+	}
+}
+
+func TestDictionaryCopyOperatorAccessFailuresAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, test := range []struct { name string; sourceAccess object.Access; destinationAccess object.Access }{
+		{"unreadable source", object.ExecuteOnly, object.ReadWrite},
+		{"unwritable destination", object.ReadWrite, object.ReadOnly},
+		{"inaccessible source", object.NoAccess, object.ReadWrite},
+		{"inaccessible destination", object.ReadWrite, object.NoAccess},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 4, 40)
+			if err != nil { t.Fatal(err) }
+			source, _ := object.NewDictionary(1)
+			destination, _ := object.NewDictionary(2)
+			sourceKey := object.Object{Kind: object.LiteralNameKind, Value: "source"}
+			keepKey := object.Object{Kind: object.LiteralNameKind, Value: "keep"}
+			_ = source.Put(sourceKey, object.Object{Kind: object.IntegerKind, Value: int64(10)})
+			_ = destination.Put(keepKey, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+			_ = source.SetAccess(test.sourceAccess)
+			_ = destination.SetAccess(test.destinationAccess)
+			sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+			destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+			_ = context.OperandStack.Push(sourceObject)
+			_ = context.OperandStack.Push(destinationObject)
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			beforeEntries := destination.Entries()
+			if err := registry.Execute("copy", context); err == nil { t.Fatal("copy unexpectedly succeeded") }
+			if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("copy failure changed operand stack") }
+			if !reflect.DeepEqual(destination.Entries(), beforeEntries) { t.Fatal("copy failure changed destination") }
+		})
+	}
+}
