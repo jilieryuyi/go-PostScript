@@ -4937,3 +4937,5 @@
 - Reused object/dictionary_test.go; no new test file and no production changes.
 - Plan: docs/plans/2026-12-19-dictionary-key-normalization-boundaries-increment-511.md.
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
+
+- Increment 511 CI: Go CI Run 50413678353 and Runner Diagnostic Run 50413678267 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local gofmt and Go tests remain unexecuted.
