@@ -4819,3 +4819,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中在既有 object/object_test.go；无生产代码修改、无新增测试文件。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-self-storage-increment-425.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
+- [x] Increment 425 Push CI 已检查：Go CI Run 50393835584 与 Runner Diagnostic Run 50393835961 均 completed/failure；Go CI Job 155478536347、Runner Job 155478536737 均 steps=null 且无可下载日志，无法判断测试是否执行或失败原因。CI 失败不阻塞开发；gofmt、定向 object 测试和 go test ./... 仍未在本地执行，验证状态未确认。
