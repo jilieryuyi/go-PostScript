@@ -558,3 +558,13 @@
 - CI runs 1662 / 1276 were queued at initial inspection; gofmt, focused tests, full suite, and independent coverage remain unverified until their results are available.
 
 - CI follow-up: Go CI #1662 (run 50298691215, job 155146907374) and Runner Diagnostic #1276 (run 50298691231, job 155146905295) both failed with no returned steps; both job-log retrieval attempts returned NOT_FOUND. Local clone remains blocked by GitHub DNS. No gofmt or Go test success is claimed.
+
+## 2026-12-18 — Lexer nested string and malformed-string boundaries increment 135
+
+- Extended the existing nested-string test with escaped opening / closing parentheses around genuinely nested groups.
+- Asserted decoded value, original string token text, following token kind and exact byte offset.
+- Extended the existing lexical error test for an unterminated nested string and EOF immediately after a string escape, asserting error type, message, and exact source position (offset 9, line 2, column 3).
+- Reused lexer/lexer_test.go; no new test file and no production code changes.
+- Plan: docs/plans/2026-12-18-lexer-coverage-increment-135.md.
+- Test commit: 0c6ad27cc69cc10a03e5979dd07bf0b481d78aea.
+- Formatting, focused tests, full test suite, and independent coverage remain pending actual execution.
