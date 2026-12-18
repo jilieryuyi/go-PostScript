@@ -409,3 +409,14 @@
 - Runner Diagnostic Run `50296198635` (#1266), Job `155138453759`: completed / failure; Jobs API returned `steps=null`.
 - No step logs or Go command output were exposed; test execution and outcome are unknown.
 - Formatting, focused tests, full suite, and independent coverage remain without actual execution output. CI failure does not block further implementation.
+
+
+## 2026-12-18 — Parser binary-token cursor invariants increment 126
+
+- Audited cursor assertions for BOS and HomogeneousNumberArray direct materialization.
+- Added four malformed cases and asserted errors preserve cursor position zero; repeated parseObject calls preserve diagnostics and cursor.
+- Added BOS and homogeneous-array success cases asserting exactly one token is consumed and EOF remains current.
+- Reused `parser/parser_test.go`; no production change and no new test file.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-126.md`.
+- Test commit: `0cc4cc91945d3d9a70459c8b3fbb21d5accabe87`.
+- gofmt, focused tests, full suite, and independent coverage profiles have not been executed; 100.0% remains unmeasured.
