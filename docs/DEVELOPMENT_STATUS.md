@@ -2463,3 +2463,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 未新增测试文件；计划已归档至 `docs/plans/2026-12-19-vm-execution-stack-depth-increment-263.md`。
 - [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未执行，不标记为通过。
 - [ ] CI 状态待检查；Runner 故障不阻塞后续开发。
+
+- Increment 263 CI：Go CI run `50339966705`（job `155289590980`）和 Runner Diagnostic run `50339967057`（job `155289590614`）均失败，steps 为空，没有 Go 测试实际执行的证据。gofmt、定向测试及 `go test ./...` 仍待验证；不宣称通过。CI Runner 故障不阻塞后续开发。
