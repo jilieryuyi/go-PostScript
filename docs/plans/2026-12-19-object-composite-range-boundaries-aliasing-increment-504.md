@@ -5,10 +5,10 @@ Harden the new Array/String PutRange APIs at integer boundaries and prove overla
 
 ## Checklist
 - [x] Inspect PutRange and existing String byte-length semantics.
-- [ ] Avoid overflow in invalid-range diagnostics at maximum integer indices.
-- [ ] Add direct overlapping-slice tests for Array.PutRange and String.PutRange.
-- [ ] Add UTF-8 byte-range test proving byte offsets and unchanged surrounding bytes.
-- [ ] Add empty-range-at-end and maximal-index rejection tests.
+- [x] Avoid overflow in invalid-range diagnostics at maximum integer indices.
+- [x] Add direct overlapping-slice tests for Array.PutRange and String.PutRange.
+- [x] Add UTF-8 byte-range test proving byte offsets and unchanged surrounding bytes.
+- [x] Add empty-range-at-end and maximal-index rejection tests.
 - [ ] Run gofmt, go test ./object, go test ./vm, and go test ./....
 - [ ] Inspect CI and record outcome.
 
