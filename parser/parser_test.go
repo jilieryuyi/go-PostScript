@@ -5358,6 +5358,82 @@ func TestNewPreservesCrossTokenOverlappingBOSCycle(t *testing.T) {
 	}
 }
 
+// TestNewPreservesCrossTokenBOSCapacityTailIdentity verifies that distinct
+// token roots preserve overlapping object-table views with different capacity
+// windows, including a cycle reachable only through one view's capacity tail.
+func TestNewPreservesCrossTokenBOSCapacityTailIdentity(t *testing.T) {
+	backing := make([]lexer.BinaryObject, 5)
+	first := &lexer.BinaryObjectSequence{
+		TokenType: 128, Tag: 31, TopLevelCount: 1,
+		Objects: backing[0:1:4],
+	}
+	second := &lexer.BinaryObjectSequence{
+		TokenType: 129, Tag: 32, TopLevelCount: 2,
+		Objects: backing[2:4:5],
+	}
+	target := &lexer.BinaryObjectSequence{
+		TokenType: 130, Tag: 33, TopLevelCount: 1,
+		Objects: make([]lexer.BinaryObject, 1),
+	}
+	nested := []any{target}
+	deepNested := []any{nested, target}
+	backing[0] = lexer.BinaryObject{Type: 1, Value: int64(10)}
+	backing[1] = lexer.BinaryObject{Type: 1, Value: int64(11)}
+	backing[2] = lexer.BinaryObject{Type: 1, Value: nested}
+	backing[3] = lexer.BinaryObject{Type: 1, Value: target}
+	backing[4] = lexer.BinaryObject{Type: 1, Value: int64(14)}
+	target.Objects[0] = lexer.BinaryObject{Type: 1, Value: first}
+
+	parser := New([]lexer.Token{
+		{Value: first},
+		{Value: second},
+		{Value: deepNested},
+	})
+	firstClone := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	secondClone := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	clonedNested := parser.tokens[2].Value.([]any)
+	clonedInner := clonedNested[0].([]any)
+	targetFromTail, ok := firstClone.Objects[:cap(firstClone.Objects)][3].Value.(*lexer.BinaryObjectSequence)
+	if !ok || targetFromTail == target {
+		t.Fatalf("capacity-tail target = %#v, want detached sequence clone", firstClone.Objects[:cap(firstClone.Objects)][3].Value)
+	}
+	targetFromNested, ok := clonedInner[0].(*lexer.BinaryObjectSequence)
+	if !ok || targetFromNested != targetFromTail {
+		t.Fatalf("nested target = %#v, want capacity-tail sequence clone %#v", clonedInner[0], targetFromTail)
+	}
+	targetFromSecondNested, ok := clonedNested[1].(*lexer.BinaryObjectSequence)
+	if !ok || targetFromSecondNested != targetFromTail {
+		t.Fatalf("second nested target = %#v, want same sequence clone %#v", clonedNested[1], targetFromTail)
+	}
+	if firstClone == first || secondClone == second {
+		t.Fatal("Parser retained caller-owned BOS sequence pointers")
+	}
+	if len(firstClone.Objects) != 1 || cap(firstClone.Objects) != 4 ||
+		len(secondClone.Objects) != 2 || cap(secondClone.Objects) != 3 {
+		t.Fatalf("cloned object table len/cap = %d/%d and %d/%d, want 1/4 and 2/3",
+			len(firstClone.Objects), cap(firstClone.Objects), len(secondClone.Objects), cap(secondClone.Objects))
+	}
+	firstFull := firstClone.Objects[:cap(firstClone.Objects)]
+	secondFull := secondClone.Objects[:cap(secondClone.Objects)]
+	if &firstFull[2] != &secondFull[0] {
+		t.Fatal("overlapping object-table views with different capacities lost shared storage")
+	}
+	targetBackEdge, ok := targetFromTail.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok || targetBackEdge != firstClone {
+		t.Fatalf("target back edge = %#v, want first sequence clone", targetFromTail.Objects[0].Value)
+	}
+
+	backing[3].Value = nil
+	target.Tag = 99
+	if firstFull[3].Value != targetFromTail || targetFromTail.Tag != 33 {
+		t.Fatal("source capacity-tail or nested sequence mutation leaked into snapshot")
+	}
+	secondFull[0].Value = int64(77)
+	if firstFull[2].Value != int64(77) {
+		t.Fatal("shared object-table storage mutation was not visible through first view")
+	}
+}
+
 // TestNewPreservesTransitiveOverlappingBinaryObjectTables verifies three
 // distinct sequence views whose object-table ranges overlap transitively.
 func TestNewPreservesTransitiveOverlappingBinaryObjectTables(t *testing.T) {
