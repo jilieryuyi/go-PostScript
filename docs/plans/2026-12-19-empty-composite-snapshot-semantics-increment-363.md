@@ -19,3 +19,7 @@ Specify zero-length snapshot behavior across Array/String and readable/executabl
 
 ## Scope
 Test-only behavior characterization. No API changes. CI runner infrastructure failures do not block development.
+
+## CI diagnosis
+- Go CI run 50376197824 and Runner Diagnostic run 50376206446 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed tests.
+- Classified as CI runner infrastructure failure, not a code-test result. Runtime validation remains unverified.
