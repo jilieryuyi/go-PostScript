@@ -7275,3 +7275,108 @@ func TestDictionaryCopyFromPreservesArrayAndStringObjectIdentity(t *testing.T) {
 		t.Fatalf("source String first byte after destination mutation = %q, err=%v; want 'a'", firstByte, err)
 	}
 }
+
+
+// TestDictionaryCopyFromPreservesRuntimeObjectAccess verifies CopyFrom retains
+// the identity and restrictive access mode of referenced Array and String values.
+func TestDictionaryCopyFromPreservesRuntimeObjectAccess(t *testing.T) {
+	modes := []struct {
+		name        string
+		access      Access
+		readable    bool
+		writable    bool
+		executable  bool
+	}{
+		{name: "read-write", access: ReadWrite, readable: true, writable: true, executable: true},
+		{name: "read-only", access: ReadOnly, readable: true, writable: false, executable: false},
+		{name: "execute-only", access: ExecuteOnly, readable: false, writable: false, executable: true},
+		{name: "no-access", access: NoAccess, readable: false, writable: false, executable: false},
+	}
+
+	for _, mode := range modes {
+		t.Run(mode.name, func(t *testing.T) {
+			source, err := NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			destination, err := NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+			if err := array.SetAccess(mode.access); err != nil {
+				t.Fatalf("set Array access: %v", err)
+			}
+			stringValue := NewString([]byte("x"))
+			if err := stringValue.SetAccess(mode.access); err != nil {
+				t.Fatalf("set String access: %v", err)
+			}
+			arrayKey := Object{Kind: LiteralNameKind, Value: "array"}
+			stringKey := Object{Kind: LiteralNameKind, Value: "string"}
+			if err := source.Put(arrayKey, Object{Kind: ArrayKind, Value: array}); err != nil {
+				t.Fatalf("source Put Array: %v", err)
+			}
+			if err := source.Put(stringKey, Object{Kind: StringKind, Value: stringValue}); err != nil {
+				t.Fatalf("source Put String: %v", err)
+			}
+			if err := destination.CopyFrom(source); err != nil {
+				t.Fatalf("CopyFrom: %v", err)
+			}
+
+			arrayObject, found, err := destination.Get(arrayKey)
+			if err != nil || !found {
+				t.Fatalf("destination Get Array: found=%v err=%v", found, err)
+			}
+			copiedArray, ok := arrayObject.Value.(*Array)
+			if !ok || copiedArray != array || copiedArray.Access() != mode.access {
+				t.Fatalf("copied Array = %p (%T), access=%v; want %p access=%v",
+					copiedArray, arrayObject.Value, copiedArray.Access(), array, mode.access)
+			}
+			stringObject, found, err := destination.Get(stringKey)
+			if err != nil || !found {
+				t.Fatalf("destination Get String: found=%v err=%v", found, err)
+			}
+			copiedString, ok := stringObject.Value.(*String)
+			if !ok || copiedString != stringValue || copiedString.Access() != mode.access {
+				t.Fatalf("copied String = %p (%T), access=%v; want %p access=%v",
+					copiedString, stringObject.Value, copiedString.Access(), stringValue, mode.access)
+			}
+
+			_, arrayReadErr := copiedArray.Get(0)
+			if (arrayReadErr == nil) != mode.readable {
+				t.Errorf("Array.Get readable=%v, want %v (err=%v)", arrayReadErr == nil, mode.readable, arrayReadErr)
+			}
+			arrayWriteErr := copiedArray.Put(0, Object{Kind: IntegerKind, Value: int64(2)})
+			if (arrayWriteErr == nil) != mode.writable {
+				t.Errorf("Array.Put writable=%v, want %v (err=%v)", arrayWriteErr == nil, mode.writable, arrayWriteErr)
+			}
+			_, arrayExecuteErr := copiedArray.ExecutableValues()
+			if (arrayExecuteErr == nil) != mode.executable {
+				t.Errorf("Array executable=%v, want %v (err=%v)", arrayExecuteErr == nil, mode.executable, arrayExecuteErr)
+			}
+
+			_, stringReadErr := copiedString.Get(0)
+			if (stringReadErr == nil) != mode.readable {
+				t.Errorf("String.Get readable=%v, want %v (err=%v)", stringReadErr == nil, mode.readable, stringReadErr)
+			}
+			stringWriteErr := copiedString.Put(0, 'y')
+			if (stringWriteErr == nil) != mode.writable {
+				t.Errorf("String.Put writable=%v, want %v (err=%v)", stringWriteErr == nil, mode.writable, stringWriteErr)
+			}
+			_, stringExecuteErr := copiedString.ExecutableBytes()
+			if (stringExecuteErr == nil) != mode.executable {
+				t.Errorf("String executable=%v, want %v (err=%v)", stringExecuteErr == nil, mode.executable, stringExecuteErr)
+			}
+
+			sourceArrayObject, found, err := source.Get(arrayKey)
+			if err != nil || !found || sourceArrayObject.Value.(*Array) != array {
+				t.Errorf("source Array reference changed after CopyFrom: found=%v err=%v value=%#v", found, err, sourceArrayObject.Value)
+			}
+			sourceStringObject, found, err := source.Get(stringKey)
+			if err != nil || !found || sourceStringObject.Value.(*String) != stringValue {
+				t.Errorf("source String reference changed after CopyFrom: found=%v err=%v value=%#v", found, err, sourceStringObject.Value)
+			}
+		})
+	}
+}
