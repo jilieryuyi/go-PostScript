@@ -2783,3 +2783,10 @@
 - Test commit: `768716c9a997aceee694bd5f32797c8df885c337`.
 - Runtime validation: gofmt, focused object tests, and `go test ./...` were not executed; validation remains unverified.
 - CI: pending inspection; prior runner startup failures do not block development.
+
+
+### Increment 324 — CI diagnosis
+- Runner Diagnostic run `50364993149` and Go CI run `50364992962` both failed for test commit `768716c9a997aceee694bd5f32797c8df885c337`.
+- Jobs `155376642322` and `155376642184` returned `steps: null` and `logs_url: null`; no test steps or logs were available.
+- No test command execution evidence exists. Treat this as runner/job startup or log infrastructure failure, not a code-test failure.
+- gofmt, focused object tests, and `go test ./...` remain unexecuted and unverified; CI failure does not block development.
