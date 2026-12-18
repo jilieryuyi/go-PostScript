@@ -18,9 +18,9 @@ Complete VM-level coverage for PostScript dictionary `copy` by connecting the ob
 
 ## Checklist
 - [x] Audit operatorCopy, Dictionary.CopyFrom, and existing VM dictionary-copy tests.
-- [ ] Add alias replacement, ReadOnly source, and self-copy access matrix tests.
-- [ ] Add full-capacity alias merge and genuine-overflow atomicity tests.
-- [ ] Add malformed payload and mixed operand atomicity tests.
+- [x] Add alias replacement, ReadOnly source, and self-copy access matrix tests in existing vm/vm_test.go.
+- [x] Add full-capacity alias merge and genuine-overflow atomicity tests.
+- [x] Add malformed payload and mixed operand atomicity tests.
 - [ ] Run gofmt, focused tests, and go test ./...; record only actual results.
 - [ ] Update plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
 - [ ] Inspect CI runs; infrastructure failures do not block development.
