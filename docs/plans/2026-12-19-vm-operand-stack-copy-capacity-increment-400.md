@@ -14,8 +14,8 @@ The current preflight checks `n > limit-len`, but `copy` consumes the count oper
 
 ## Checklist
 - [x] Inspect operand stack limit semantics and `operatorCopy` mutation order.
-- [ ] Fix the capacity preflight.
-- [ ] Add exact-capacity success and overflow atomicity tests.
-- [ ] Update plan, status, and development log.
+- [x] Fix the capacity preflight using the post-pop stack growth calculation.
+- [x] Add exact-capacity success and overflow atomicity tests in the existing VM copy test.
+- [x] Update plan, status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution.
 - [ ] Inspect push CI; infrastructure failures do not block development.
