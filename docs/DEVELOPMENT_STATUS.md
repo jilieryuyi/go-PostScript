@@ -1300,3 +1300,8 @@
 - 新增 TestBinaryObjectNodeAcceptsEmptyArrayReferenceAtSequenceEnd，验证 Offset=len(Objects)、Length=0 合法并生成空 ArrayNode。
 - 扩展 FuzzParserArbitraryTokenStreams 种子，分别稳定触发 Type 9 普通子引用、自引用闭环、序列末尾空区间；三个种子均构造有效 top-level count。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / fuzz seeds / coverprofile 待 Runner 实际执行；100% 未验收。
+
+
+### 增量 35 Runner 结果
+
+- Go CI #1422（Run 50254909268）没有分配 Runner，Jobs API 为 runner_id=0、steps=[]；P35-07 继续待执行，当前无 Go 测试或 coverprofile 结果。
