@@ -95,3 +95,29 @@ func TestExecutionContextOwnsIndependentStacks(t *testing.T) {
 	if err := first.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)}); err != nil { t.Fatal(err) }
 	if first.OperandStack.Len() != 1 || second.OperandStack.Len() != 0 { t.Fatal("execution contexts share operand state") }
 }
+
+func TestDictionaryStackLookupPropagatesDictionaryKeyValidation(t *testing.T) {
+	stack, err := NewDictionaryStack(1)
+	if err != nil { t.Fatal(err) }
+	dictionary, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	if err := stack.Push(dictionary); err != nil { t.Fatal(err) }
+	invalidKey := object.Object{Kind: object.LiteralNameKind, Value: 123}
+	if _, _, err := stack.Lookup(invalidKey); err == nil {
+		t.Fatal("Lookup accepted malformed dictionary key")
+	}
+}
+
+func TestZeroCapacityStacksRejectPush(t *testing.T) {
+	operands, err := NewOperandStack(0)
+	if err != nil { t.Fatal(err) }
+	if err := operands.Push(object.Object{Kind: object.NullKind}); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("zero-capacity operand Push = %v", err)
+	}
+	dictionaries, err := NewDictionaryStack(0)
+	if err != nil { t.Fatal(err) }
+	dictionary, _ := object.NewDictionary(0)
+	if err := dictionaries.Push(dictionary); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("zero-capacity dictionary Push = %v", err)
+	}
+}
