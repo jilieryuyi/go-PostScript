@@ -2894,6 +2894,11 @@ func TestLexerAdvanceNBoundaries(t *testing.T) {
 			}
 		})
 	}
+	// advanceN is intentionally safe on a nil receiver, matching its bounded
+	// no-op contract for non-positive counts and exhausted input.
+	var nilLexer *Lexer
+	nilLexer.advanceN(1)
+
 }
 
 
