@@ -6027,6 +6027,88 @@ func TestLexBOSArrayReferenceBoundariesAcrossEncodings(t *testing.T) {
 	}
 }
 
+func TestLexBOSSharedStringPayloadAndEmptyStringOffsets(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			header := func(topCount uint16, payloadSize int) []byte {
+				out := []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(out[2:4], topCount)
+					binary.LittleEndian.PutUint32(out[4:8], uint32(8+payloadSize))
+				} else {
+					binary.BigEndian.PutUint16(out[2:4], topCount)
+					binary.BigEndian.PutUint32(out[4:8], uint32(8+payloadSize))
+				}
+				return out
+			}
+			decodeError := func(t *testing.T, topCount uint16, payload []byte, want string) {
+				t.Helper()
+				lexer := New(append(header(topCount, len(payload)), payload...))
+				_, err := lexer.Next()
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, want) {
+					t.Fatalf("Next() error = %v, want %q", err, want)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+				}
+				if lexer.off != 8 || lexer.position() != (Position{Offset: 8, Line: 1, Column: 9}) {
+					t.Errorf("lexer position after decode error = %+v (offset %d), want offset 8 / 1:9", lexer.position(), lexer.off)
+				}
+			}
+
+			t.Run("two-strings-share-exact-payload-range", func(t *testing.T) {
+				payload := bosObject(5, 3, 16, encoding.little)
+				payload = append(payload, bosObject(5, 3, 16, encoding.little)...)
+				payload = append(payload, 's', 'h', 'r')
+				tokens, err := New(append(header(2, len(payload)), payload...)).All()
+				if err != nil {
+					t.Fatalf("decode shared string payload: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				if len(seq.Objects) != 2 || seq.Objects[0].Value != "shr" || seq.Objects[1].Value != "shr" {
+					t.Fatalf("shared strings = %#v, want two String(\"shr\") values", seq.Objects)
+				}
+				if tokens[0].End.Offset != 27 || tokens[1].Kind != EOF {
+					t.Errorf("BOS end/next token = %+v / %v, want end offset 27 then EOF", tokens[0].End, tokens[1].Kind)
+				}
+			})
+
+			t.Run("empty-string-ignores-maximal-offset", func(t *testing.T) {
+				payload := bosObject(5, 0, ^uint32(0), encoding.little)
+				payload = append(payload, bosObject(5, 1, 16, encoding.little)...)
+				payload = append(payload, 'z')
+				tokens, err := New(append(header(2, len(payload)), payload...)).All()
+				if err != nil {
+					t.Fatalf("decode empty and non-empty strings: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				if len(seq.Objects) != 2 || seq.Objects[0].Value != "" || seq.Objects[1].Value != "z" {
+					t.Fatalf("empty/non-empty strings = %#v, want empty string and String(\"z\")", seq.Objects)
+				}
+			})
+
+			t.Run("malformed-non-empty-offset-still-rejected-next-to-empty", func(t *testing.T) {
+				payload := bosObject(5, 0, ^uint32(0), encoding.little)
+				payload = append(payload, bosObject(5, 1, 17, encoding.little)...)
+				payload = append(payload, 'z')
+				decodeError(t, 2, payload, "string offset is outside sequence bounds")
+			})
+		})
+	}
+}
+
 func TestLexBOSObjectRecordAndStringDataBoundaries(t *testing.T) {
 	encodings := []struct {
 		name      string
