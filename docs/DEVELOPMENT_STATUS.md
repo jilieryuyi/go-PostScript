@@ -1092,4 +1092,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中于 parser/parser_test.go，无生产代码修改。
 - [x] 计划：docs/plans/2026-12-18-bos-depth-across-ascii-composites-increment-156.md。
 - [ ] Go 格式化、定向/全量测试、race/vet、覆盖率尚未执行；不宣称通过。
-- 测试提交：f53a012081abde7407fdb9c2b3184c80706c010e。
+- 测试提交：02a54011ffb0eb3bd7e5a0cce01d92a7a6532ad8。
