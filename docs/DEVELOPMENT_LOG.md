@@ -3418,3 +3418,8 @@
 - Covered MinInt64/-2^63 aliasing, the 2^53 precision boundary, MaxInt64/+2^63 distinction, exact-capacity merge, and atomic NaN-source rejection.
 - Plan: docs/plans/2026-12-19-dictionary-numeric-extreme-copy-boundaries-increment-369.md.
 - Local formatting and test execution remain unverified pending a working runner.
+
+### Increment 369 — CI runner diagnosis
+- Go CI run 50378012008 and Runner Diagnostic run 50378012126 failed with empty job step lists; no test command ran.
+- Classified as runner infrastructure failure, not a code-test result; development continues.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
