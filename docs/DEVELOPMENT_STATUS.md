@@ -1598,3 +1598,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证 Lexer 游标仍停留在 header 后 offset 4 / line 1 column 5，pendingCR 不变，完整 Payload 保持原样。
 - [x] 测试集中于既有 `lexer/lexer_test.go`，无新测试文件、无生产代码修改；增量计划已归档。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；当前会话没有可用 Go 命令输出，不标记为通过。
+
+
+### Increment 193 — CI 验证状态
+
+- Go CI Run `50314577000` (#1744), Job `155201225165`：completed / failure；Jobs API 返回空 steps。
+- Runner Diagnostic Run `50314576656` (#1358), Job `155201222046`：completed / failure；Jobs API 返回空 steps。
+- 当前未取得 Go 命令输出，不能推断测试失败或通过；定向/全量测试、gofmt 和覆盖率仍待实际执行。CI runner 故障不阻塞后续开发。
