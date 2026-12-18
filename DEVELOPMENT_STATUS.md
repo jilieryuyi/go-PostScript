@@ -7,7 +7,7 @@
 The repository has an established front-end, object model, VM foundation, and a growing set of core operators. The project remains an early implementation and does not claim PostScript LanguageLevel 3 conformance.
 
 ## Current focus
-**Dictionary numeric-key semantics**, particularly floating-point keys and integer/real equivalence.
+**Dictionary and VM dictionary-operator semantics**, including key equivalence, access permissions, and query/removal operators.
 
 ## Source inspection
 - [x] Dictionary supports insertion-ordered scalar-key storage.
@@ -21,10 +21,11 @@ The repository has an established front-end, object model, VM foundation, and a 
 - [x] Added `object/dictionary_test.go` with grouped table-driven tests for floating-point keys, signed zero, exact integer/real aliases, precision boundaries, infinities, and NaN rejection across Put/Get/Delete.
 - [x] Added `DEVELOPMENT_PLAN.md` and this status file.
 - [ ] Go tests have not yet been executed in this environment; do not interpret test source addition as a passing test run.
-- [ ] Dictionary behavior test coverage has been expanded, but the module is not marked complete until tests execute and integration coverage is reviewed.
+- [ ] Dictionary container behavior has expanded coverage for copy, access, deletion, and numeric keys; it remains incomplete pending executed tests and compatibility review.
+- [x] Hardened VM `known` and `undef` against nil context/operand stack; added tests for lookup/removal, aliases, access control, and operand preservation.
 
 ## CI
-- Earlier push workflow `Runner Diagnostic`, run #1804 was queued when checked. No workflow run was returned for the latest test commit; current CI outcome is unknown.
+- Earlier push workflow `Runner Diagnostic`, run #1804 was queued when checked. The latest VM operator commits have no confirmed CI conclusion yet; current CI outcome is unknown.
 - CI failures are tracked separately and do not block independent implementation work.
 
 ## Quality gates
