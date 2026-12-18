@@ -3741,3 +3741,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
 - [x] CI Runner/日志基础设施问题不阻塞后续开发。
+
+### Increment 346 — Dictionary 删除的相邻 Integer/Real 精度边界
+- [x] 在既有 `object/object_test.go` 增加 `TestDictionaryDeleteKeepsAdjacentIntegerAndRealKeysDistinct`，未新增测试文件。
+- [x] 覆盖 int64(`2^53+1`) 与 float64(`2^53`) 可同时作为不同键存在。
+- [x] 覆盖删除 Real 键不会误删相邻 Integer 键，反向删除 Integer 键也不会误删 Real 键。
+- [x] 覆盖缺失的跨类型删除返回零值且不改变条目顺序和值。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-adjacent-integer-real-identity-increment-346.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- 测试提交：`276c50320c4bf8cdc824bc71891804d9d2e76d66`。
