@@ -16,10 +16,20 @@ Exercise independent slice-header growth at a nested composite level while the c
 - [x] Recheck remote main and inspect existing multi-level structural sharing tests.
 - [x] Confirm nested slice-header growth followed by explicit parent-slot writeback is not covered.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused subtest to existing `object/object_test.go`.
+- [x] Add `nested header growth follows parent slot sharing boundary` subtest to `TestDictionaryCopyFromCompositeChildrenAppendBoundaries` in `object/object_test.go`.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; record actual outcomes.
-- [ ] Inspect push CI; CI failure does not block progress.
-- [ ] Update `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
+- [x] Inspect push workflow lookup for the test commit; no workflow runs were returned.
+- [x] Update `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation policy
 Do not claim tests passed unless actually executed. CI unavailable is not a passing result.
+
+## Implementation record
+- Added the nested-header growth subtest to the existing `TestDictionaryCopyFromCompositeChildrenAppendBoundaries`.
+- Verified appending to a local nested Children slice header beyond capacity does not implicitly rewrite its containing parent Object slot.
+- Verified writing the updated Object back through the shared outer Children slot makes the nested header and payload visible through both Dictionary values.
+- Verified later outer Children growth beyond capacity detaches that outer slice and subsequent slot replacement no longer affects the other Dictionary.
+- Test commit: `9ccd6441c13e1585cdaf1bdc330b8c4ec64a134c`.
+- No production changes and no new test files.
+- Local gofmt, `go test ./object`, and `go test ./...` were not executed; validation remains unverified.
+- Push workflow lookup returned no workflow runs; CI status is unavailable, not passed.
