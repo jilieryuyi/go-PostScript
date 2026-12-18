@@ -34,3 +34,5 @@ Do not mark tests passed unless executed. Distinguish CI failure from local test
 - Test commits: `bbc5782d8830587922db22628a1be8c861170e25` and capacity correction `837ba533310656485af7ea3b0e2f77e2a3a15df8`.
 - No production code changes and no new test files.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
+
+- [x] Push CI 已检查：Go CI Run `50399059622` 与 Runner Diagnostic Run `50399059733` 均 completed/failure；Job `155496455669`、`155496455297` 的 `steps=null` 且 `logs_url=null`，无法确认测试是否启动及失败原因。CI 失败不阻塞开发；本地测试未执行。
