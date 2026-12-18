@@ -8442,3 +8442,49 @@ func TestParseCompositeKindsHonorExactDepthBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseMixedCompositeUnknownTokenKindUnwindsAndCachesError protects the
+// parser's default token-kind rejection path inside nested composites.
+func TestParseMixedCompositeUnknownTokenKindUnwindsAndCachesError(t *testing.T) {
+	unknown := lexer.Kind(255)
+	tokens := []lexer.Token{
+		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
+		{Kind: lexer.ProcedureStart, Start: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+		{Kind: unknown, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 5, Line: 1, Column: 6}},
+	}
+	p := New(tokens)
+
+	program, firstErr := p.Parse()
+	if program != nil {
+		t.Fatalf("program = %#v, want nil", program)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("Parse() error = %#v, want *SyntaxError", firstErr)
+	}
+	if syntaxErr.Position != tokens[4].Start {
+		t.Errorf("error position = %+v, want unknown token start %+v", syntaxErr.Position, tokens[4].Start)
+	}
+	wantMessage := "unknown token kind 255"
+	if syntaxErr.Message != wantMessage {
+		t.Errorf("error message = %q, want %q", syntaxErr.Message, wantMessage)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("state after failure = pos %d, depth %d; want 0/0", p.pos, p.depth)
+	}
+
+	secondProgram, secondErr := p.Parse()
+	if secondProgram != nil {
+		t.Errorf("second program = %#v, want nil", secondProgram)
+	}
+	if secondErr != firstErr {
+		t.Errorf("second error %p = %v, want cached error %p = %v", secondErr, secondErr, firstErr, firstErr)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("state after cached failure = pos %d, depth %d; want 0/0", p.pos, p.depth)
+	}
+}
