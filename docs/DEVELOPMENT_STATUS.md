@@ -1367,3 +1367,8 @@
 - P45-01 至 P45-05、P45-07：已完成；新增 EOF 后尾随 Token 拒绝测试，验证 nil Program、精确错误消息与 EOF 位置。
 - P45-06：待执行；Parser tests / coverprofile 尚无实际执行结果。
 - 本轮仅修改 parser/parser_test.go 与开发文档，无生产代码变更、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+- P46-01 至 P46-06、P46-08：已完成；EOF 后尾随 Token 的测试现已验证错误位置、游标边界、重复 Parse 的缓存错误身份及游标稳定性。
+- P46-07：待执行；Parser tests / coverprofile 尚无实际执行结果。
+- 本轮仅扩展 parser/parser_test.go 与开发文档，无生产代码变更、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
