@@ -658,3 +658,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 未取得步骤日志或 Go 命令输出，无法确认测试是否执行及结果。
 - gofmt、定向测试、`go test ./...`、独立覆盖率仍无实际执行记录；100.0% 未测量、未验收。
 - CI 故障不阻塞后续开发。
+
+
+## 2026-12-18 Parser 嵌套 BOS 成功游标提交增量 129
+
+- [x] 审查增量 128 失败回滚用例对应的成功解析路径。
+- [x] 增加数组内 BOS 子节点后接兄弟 Atom 的用例，验证物化及游标提交。
+- [x] 增加字典内 BOS value 的用例，验证物化及游标提交。
+- [x] 验证复合解析后 EOF 仍为当前 Token，depth 恢复为 0。
+- [x] 复用 `parser/parser_test.go`，无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-parser-coverage-increment-129.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、独立 Lexer / Parser 覆盖率尚无实际执行结果。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`8be96ab95ab5055f16d9f3f8df38d82f24e7a8a3`。
