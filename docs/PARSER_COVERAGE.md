@@ -757,3 +757,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 继续补充 nil slice-region registry fallback 的 capacity-tail 边界：slice 的 len 小于 cap 时，clone 必须复制完整容量范围，而不只是可见长度。
 - 现有集中测试新增 `[]any` hidden tail（包含嵌套 `[]byte`）和 `[]byte` hidden tail 场景，并检查克隆数据与源 backing storage 隔离。
 - 新用例仍只是覆盖候选；没有 Go 执行或 coverprofile 证据，不能据此声称覆盖率提升或 100% 达标。
+
+### 增量 23 的执行状态
+
+- Go CI #1408 / Runner Diagnostic #729 均未产生 job steps、logs 或 coverage artifacts；没有 Go 命令实际执行的证据。
+- 不将 Runner 启动失败当作源码测试结果；不重复重试无 steps 的 Job。Parser / Lexer coverage 仍未测量，100% 未验收。
