@@ -1,3 +1,14 @@
+## 2026-12-18 增量 05：引用型可执行数组权限边界
+
+- [x] 审查 `scheduleObject` 对引用型 Array 的调度路径及 `ExecutableValues` 权限语义。
+- [x] 在 `vm/vm_test.go` 增加 ExecuteOnly 引用型数组执行结果测试（期望 13）。
+- [x] 增加 NoAccess 引用型数组拒绝执行及执行栈清理测试。
+- [ ] 执行 gofmt 与 go test ./...：待执行，CI jobs 没有 steps。
+- [ ] 生成 Lexer/Parser coverprofile 并达到各自 100%：未测量、未验收。
+- [ ] Race/Fuzz/Vet：未执行。
+- 代码提交：`de6a4b0`、`a01f6f9`；计划：`docs/plans/2026-12-18-development-increment-05.md`。
+- Go CI #1573 Job `155077080357` failure、steps=null；Runner Diagnostic #1187 Job `155077080041` failure、steps=null。无实际测试执行证据。
+
 
 
 ## 2026-12-18 — VM self-referential executable-name alias budget test
