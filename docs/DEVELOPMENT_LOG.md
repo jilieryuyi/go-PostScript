@@ -1455,3 +1455,4 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 复核发现 Increment 61 的两个构造器测试与既有 TestNewWithMaxDepthNonPositiveUsesDefaultLimit 重复。将 -256 纳入既有行为测试矩阵，删除重复测试函数，避免冗余测试。
 - 保留实际解析行为验证：非正深度限制使用默认 256，允许 256 层并拒绝 257 层。
 - 变更仅涉及 parser/parser_test.go 和归档文档；无生产代码改动、无新增测试文件。Go tests / coverprofile 未执行。
+- Increment 62 补充：将 -256 同时加入 TestParseDefaultDepthForNonPositiveLimit，确保一般解析入口也覆盖该非正深度回退值。具体修正提交 `b4836d297c97851c6c12366b1449e3504d3805eb`。
