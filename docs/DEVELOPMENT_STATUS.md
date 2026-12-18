@@ -1368,3 +1368,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-shared-character-storage-increment-178.md。
 - [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - 测试提交：8b3b663228dbf016c668f37c687b77aed05360e0；计划提交：97998f42de5b311be55d027701a4d384075387aa。
+
+
+## 2026-12-18 BOS mixed character ranges and source spans — Increment 179
+
+- [x] 新增真实 BOS 字节流端到端测试，混合三组重叠字符区和一个独立字符区。
+- [x] 对象记录顺序与字符数据偏移顺序相反；验证 AST 为 String `wxyz`、String `xy`、LiteralName `yz`、String `ab`。
+- [x] 四种 token 变体 128–131 均覆盖；检查 Kind、Value、Text 及所有子节点继承 BOS Token 的源位置范围。
+- [x] 测试集中于 parser/parser_test.go，复用 bosParserObject；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-mixed-character-ranges-increment-179.md。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- 测试提交：0bfa3ff78ec982a556a14b082bea5c22f37c3001；计划提交：05691bdb2561b191062b6bc6decd660bca6d93f1。
