@@ -1437,3 +1437,13 @@ go test -cover ./...
 - 延期：cvs / cvrs，待明确目标字符串缓冲区及返回区间语义。
 - P85-08：已检查 Go CI `50274324296` / Runner Diagnostic `50274324400`，均未启动 Runner；P85-07 待网络恢复后执行 gofmt、go test、race、vet、fuzz 与覆盖率。
 - P85 补充：覆盖 `cvlit` 将过程转换为 literal array；最新 CI `50274615341` / `50274615382` 仍未启动 Runner。
+
+
+## 增量计划 2026-12-18-86：字符串格式化与可执行源字符串
+
+归档：`docs/plans/2026-12-18-vm-string-format-exec-increment-86.md`
+
+- P86-01 至 P86-05：实现已完成。新增 String.ExecutableBytes、exec 字符串解析执行、cvs、cvrs；测试集中于 vm/vm_test.go。
+- P86-06：待执行 gofmt、`go test ./...`、race、vet、fuzz 和 Lexer/Parser coverprofile。
+- P86-07：待检查最新 Go CI / Runner Diagnostic。
+- 限制：cvrs 当前明确支持整数；cvs 暂支持标量及字符串，不伪造复合对象打印格式。
