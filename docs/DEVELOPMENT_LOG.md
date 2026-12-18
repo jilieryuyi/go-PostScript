@@ -938,3 +938,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Existing focused tests cover the reviewed matrices; tests remain consolidated in `lexer/lexer_test.go`. No evidence-backed independent gap was found, and no speculative production change or duplicate test was added.
 - Re-ran Go CI #`50247640987` (attempt 2) and Runner Diagnostic #`50247640932` (attempt 2). Both failed with no job steps; no Go command or coverage artifact was produced.
 - Lexer / Parser 100% remains unmeasured and unverified.
+
+
+## 2026-12-18 — Parser token contract and mixed nesting increment 10
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-10.md`.
+- Reviewed Token Kind / payload contracts, mixed ordinary composites and BOS / homogeneous arrays, node order and executable attributes, cursor rollback / commit, depth restoration, EOF and trailing-token boundaries.
+- Existing focused tests cover the reviewed matrices; tests remain consolidated in `parser/parser_test.go`. No evidence-backed independent statement gap was found; no speculative production change or duplicate test was added.
+- Retried Go CI #`50247879581` and Runner Diagnostic #`50247879611`; both jobs failed with steps=null. No Go command ran and no coverage profile was produced.
+- Lexer / Parser 100% remains unmeasured and unverified.
