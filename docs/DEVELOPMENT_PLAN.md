@@ -1468,3 +1468,11 @@
 - [x] Added VM get/put/known/undef coverage for string, integer, boolean, and real keys; composite keys are rejected without consuming operands.
 - [x] Added VM mixed dictionary/array copy rejection tests with operand preservation.
 - [ ] Runtime tests remain unverified: Go is installed locally but repository files are not checked out; latest CI jobs failed with zero steps.
+
+
+## Increment 260 — dictionary-stack operator semantics
+- [x] Align `load` with the scalar-key model used by DictionaryStack.Lookup; removed its redundant literal-name-only gate. Dictionary.Get remains responsible for rejecting unsupported composite keys and enforcing read access.
+- [x] Added VM tests for string/integer/boolean scalar-key load, undefined scalar keys, composite-key rejection, and operand preservation on failure.
+- [x] Added nested dictionary-stack tests proving ExecuteOnly/NoAccess dictionaries stop load/where/store lookup rather than being silently skipped.
+- [x] Added where stack-overflow atomicity, zero-capacity dict, live length/maxlength, undef length update, and begin dictionary-stack overflow tests.
+- [ ] Go formatting/tests remain unverified pending CI runner execution.
