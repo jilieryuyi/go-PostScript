@@ -367,6 +367,9 @@ func operatorPop(context *ExecutionContext) error {
 }
 
 func operatorClear(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: clear requires an available execution context and operand stack")
+	}
 	context.OperandStack.Clear()
 	return nil
 }
