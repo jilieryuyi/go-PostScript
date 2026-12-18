@@ -4138,3 +4138,13 @@
 - gofmt, focused object tests, and go test ./... were not executed; validation remains unverified.
 
 - [x] Push CI 已检查：Runner Diagnostic Run 50396377135 与 Go CI Run 50396377127 均 completed/failure；Job 155487322376、155487323068 的 steps=null，日志下载返回 BlobNotFound，无法确认是否执行测试及失败原因。CI 异常不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
+
+### Increment 438 — Nested Slice offsets and empty-range validation
+- Added TestCompositeNestedSliceOffsetsAndEmptyRangeValidation in object/object_test.go.
+- Verified cumulative Array/String view offsets and that nested writes reach the correct root backing indices/bytes.
+- Verified an empty nested view accepts only [0,0), rejecting non-empty, reversed, negative, and out-of-range ranges.
+- Confirmed invalid empty-view slicing leaves root data unchanged.
+- No production code changes and no new test files.
+- Archive: docs/plans/2026-12-19-object-nested-slice-offsets-empty-range-validation-increment-438.md.
+- Test commit: 5f461646c6a535f9cc33257a02f022bc3469b3df; archive commit: 1f4f2df55c681c78f6aa71f6dc324e3543a5410e.
+- gofmt, focused object tests, and go test ./... were not executed; validation remains unverified.
