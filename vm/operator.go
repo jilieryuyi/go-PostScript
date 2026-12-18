@@ -501,13 +501,25 @@ func operatorCurrentDict(c *ExecutionContext) error {
 }
 
 func operatorLoad(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
+		return fmt.Errorf("vm: load requires available execution, operand, and dictionary stacks")
+	}
+	if err := c.DictionaryStack.validateEntries(); err != nil {
+		return err
+	}
 	key, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	// Dictionary keys are scalar objects, not names only. Let Lookup delegate
 	// key validation and access checks to Dictionary.Get just like where/store.
 	value, found, err := c.DictionaryStack.Lookup(key)
-	if err != nil { return err }
-	if !found { return fmt.Errorf("%w: %v", ErrUndefinedName, key.Value) }
+	if err != nil {
+		return err
+	}
+	if !found {
+		return fmt.Errorf("%w: %v", ErrUndefinedName, key.Value)
+	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(normalizeRuntimeObject(value))
 }
@@ -540,10 +552,20 @@ func operatorStore(c *ExecutionContext) error {
 
 // operatorWhere reports the nearest dictionary containing a key.
 func operatorWhere(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
+		return fmt.Errorf("vm: where requires available execution, operand, and dictionary stacks")
+	}
+	if err := c.DictionaryStack.validateEntries(); err != nil {
+		return err
+	}
 	key, err := c.OperandStack.Peek(0)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	dictionary, found, err := c.DictionaryStack.Find(key)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if found && c.OperandStack.Len()+1 > c.OperandStack.Limit() {
 		return ErrStackOverflow
 	}
@@ -551,7 +573,9 @@ func operatorWhere(c *ExecutionContext) error {
 	if !found {
 		return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false})
 	}
-	if err := c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil { return err }
+	if err := c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil {
+		return err
+	}
 	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
 }
 
