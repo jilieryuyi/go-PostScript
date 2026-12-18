@@ -21,3 +21,8 @@ Cover valid zero-length String intervals at the beginning, middle, and end, and 
 
 ## Validation policy
 Never claim tests passed without actual execution. CI failures do not block continued independent development.
+
+## CI follow-up
+- Go CI Run #2222 for implementation commit 243a706e failed; job metadata exposes no steps and logs_url is null.
+- Runner Diagnostic #1836 also failed without step/log details.
+- The failure cause cannot be established from available metadata. Local tests were not run; no pass is claimed.
