@@ -2368,3 +2368,5 @@
 - Confirmed the test belongs in the existing vm/vm_test.go; no production code change was required by this increment.
 - Plan: docs/plans/2026-12-19-interpreter-dictionary-lookup-integration-increment-291.md.
 - Local gofmt and Go test execution remain unverified.
+
+- Increment 291 CI inspection: Go CI run `50351793198` (job `155330715038`) and Runner Diagnostic run `50351793152` (job `155330713696`) failed with null steps/log URLs; no evidence of actual gofmt or Go test execution.
