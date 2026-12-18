@@ -416,3 +416,8 @@ undefinedundefinedundefined
 - [x] Covers Type 3 executable/literal and Type 6 name records; verifies resolver invocation order/count, token kinds/values, and execution attributes.
 - [x] Compares complete ASTs across equivalent byte-order encodings.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+## Increment 238 — inline BOS payload metadata integration
+- [x] Added public `ParseSource` integration coverage for an executable Type 3 inline UTF-8 name and a literal Type 5 inline UTF-8 string.
+- [x] Verifies inline payload offsets/byte lengths are decoded into exact AST values and preserves token/execution semantics.
+- [ ] Runtime execution and coverage measurement remain unverified.
