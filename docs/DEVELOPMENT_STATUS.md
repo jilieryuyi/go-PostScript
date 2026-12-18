@@ -3628,3 +3628,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤和日志，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，验证未确认。
 - [x] Runner 基础设施故障不阻塞开发，已记录。
+
+
+### Increment 339 — 嵌套 Dictionary 身份与生命周期
+- [x] 覆盖 Dictionary 值中嵌套 `*Dictionary` 的 Get 指针身份。
+- [x] 覆盖 CopyFrom 后嵌套字典的身份保留和跨容器共享修改。
+- [x] 覆盖 Delete 仅移除外层 Entry，不使外部持有的嵌套字典引用失效。
+- [x] 测试集中在 `object/object_test.go`，未新增文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-dictionary-nested-identity-increment-339.md`。
+- 测试提交：`4b3e3806`。
