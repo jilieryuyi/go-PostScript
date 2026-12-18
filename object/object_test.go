@@ -7712,6 +7712,8 @@ func TestCompositeExecutableSnapshotsAreDetachedAndViewScoped(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(2)},
 			{Kind: IntegerKind, Value: int64(3)},
 		})
+		view, err := root.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
 		if err := root.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
 		rootSnapshot, err := root.ExecutableValues()
 		if err != nil { t.Fatal(err) }
