@@ -2269,3 +2269,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verifies resolver order `[17, 18, 19]` and exact nested AST token kinds, values, and executable attributes.
 - [x] No production-code changes and no additional test file; plan archived.
 - [ ] Runtime validation (gofmt, focused/full tests, Race / Vet, coverage) remains pending; no pass is claimed.
+
+
+### Increment 242 — CI diagnosis
+- Go CI Run 50332074404 / Job 155262076868 and Runner Diagnostic Run 50332074463 / Job 155262077565 failed immediately; both Jobs API responses expose empty step lists.
+- No step-level failure evidence is available. The CI result cannot confirm whether the new test passed or failed.
+- CI infrastructure failure is recorded but does not block continued development; local runtime validation remains pending.
