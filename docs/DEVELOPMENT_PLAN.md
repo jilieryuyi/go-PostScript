@@ -129,3 +129,16 @@
 - [x] Archive plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 109 — cross-linked cyclic component traversal and recovery
+
+- [x] Inspect binary array range checks, depth guard and path ownership restoration.
+- [x] Add a three-node strongly connected component A → B → C → {A, B}, entered independently from all three root siblings.
+- [x] Append an out-of-range reference after the SCC entries and assert the expected range SyntaxError.
+- [x] Verify caller-owned path-map key presence and boolean values after failure.
+- [x] Repair the trailing object to integer 43 and retry the same graph/map; verify three expanded entries and final atom.
+- [x] Reuse existing Parser path-restoration test; no new test file or top-level test.
+- [x] Archive plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
