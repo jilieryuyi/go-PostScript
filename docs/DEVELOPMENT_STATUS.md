@@ -8,7 +8,8 @@
 - [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：`2043a7e430d364b9ba42ec22d02a2940f5064b79`；计划：`docs/plans/2026-12-18-development-increment-18.md`。
-- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+- Go CI Run `50281200205`（#1589）Job `155087709018` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50281200156`（#1203）Job `155087707595` 同样无 steps/logs。
+- 未修改生产代码，未新增测试文件；Runner 未提供实际命令证据，测试为已编写、待执行，不标记通过。
 
 ## 2026-12-18 增量 17：嵌套 loop/repeat/stopped marker 边界
 
