@@ -2982,3 +2982,9 @@
 - Plan: `docs/plans/2026-12-19-dictionary-crud-key-consistency-increment-335.md`.
 - Test commit: `283b1cc71d2efed663a6d2eda07d18d7a408c060`.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified.
+
+
+### Increment 335 — Fixture review and CI diagnosis
+- Reviewed encoded-name fixtures: system-name index 75 resolves to `get`; aligned CRUD aliases and canonical-key expectations in follow-up test commits `3d409d9`, `f4dc6cc`, and `f6ea63c`.
+- Go CI run `50369109059` (job `155391001600`) and Runner Diagnostic run `50369109019` (job `155390997310`) both failed with no steps or logs; no Go test output is available.
+- gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified. Runner infrastructure failure is non-blocking.
