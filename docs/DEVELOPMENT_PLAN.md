@@ -833,3 +833,12 @@ go test -cover ./...
 - P25-06：未完成；需真实 Go Runner 执行 Parser / 全量测试并生成 coverprofile。
 - 在既有 `TestCloneTokenValueWithoutSliceRegionRegistry` 中增加 BinaryObjectSequence fallback 图克隆场景：覆盖共享 clone identity、Objects 容量尾部记录、嵌套 byte payload 隔离及递归回指。
 - 不改生产代码、不新增测试文件。Lexer / Parser 100% 仍未测量、未验收。
+
+## 增量计划 2026-12-18-26：Lexer token-span fuzz
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-26.md`
+
+- L26-01 至 L26-05、L26-07：已完成。
+- L26-06：未完成；需要实际执行 Lexer / Parser 测试、fuzz campaign 并生成 coverprofile。
+- 在现有 `lexer/lexer_test.go` 增加 fuzz target，验证任意输入下 token span 单调且在输入范围内、Token.Text 与原始字节完全一致、EOF 位置稳定，以及扫描器在有限步数内终止。
+- 不新增测试文件、不修改生产代码。100% 覆盖率仍未测量、未验收。
