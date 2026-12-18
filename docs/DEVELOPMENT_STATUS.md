@@ -1178,3 +1178,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`265f8888c19e0dd0db05790cde04cd567975a486`；计划归档提交：`0fb1c91c990ab404c22451a5915c0c9e88e51b94`。
 
+
+
+## 2026-12-18 BOS input snapshot isolation — Increment 164
+
+- [x] 审查 Parser.New 对 BOS 对象图的复制：构造时复制 token，并通过图上下文克隆可达的 BinaryObjectSequence。
+- [x] 新增 `TestNewBOSInputSnapshotIsolatedFromCallerMutation`，验证 New 后修改调用方根引用不会改变解析结构。
+- [x] 验证 New 后修改被引用叶对象的 Type / Value 不会改变解析器 AST，仍解析为原始整数 41。
+- [x] 验证 Parse 不会覆盖或修改调用方后续对原对象图所做的修改。
+- [x] 复用 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-input-snapshot-isolation-increment-164.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和 Lexer / Parser 覆盖率待真实执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`9021bff1aaf43726edb31b33eceee0d6bbca63de`；计划归档提交：`a51b683f7e0497dd92572ac91b2ed994e2c48410`。
+
