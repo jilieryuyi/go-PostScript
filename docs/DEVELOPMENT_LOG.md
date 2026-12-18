@@ -3910,3 +3910,12 @@
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
 
 - [x] Push CI 已检查：Go CI Run 50391530148 与 Runner Diagnostic Run 50391529967 均 completed/failure；两者 Job steps=null，下载日志返回 BlobNotFound，未取得 Go 测试输出。不能据此归因为代码测试失败或通过；gofmt/测试仍未获得可验证结果，CI 不阻塞后续开发。
+
+
+### Increment 417 — Dictionary Copy normalized capacity boundaries
+- Added exact-fit coverage where a legacy destination has duplicate aliases that collapse before source merge, allowing the normalized three-entry result to fit capacity 3.
+- Added post-normalization overflow coverage requiring four entries for capacity 3; verifies both source and destination snapshots remain unchanged.
+- Deleted a destination-only key after the failed copy, retried with the same source, and verified exact-capacity success and insertion order.
+- Tests remain in object/object_test.go; no new test file and no production code change.
+- Archive: docs/plans/2026-12-19-object-dictionary-copy-normalized-capacity-increment-417.md.
+- gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
