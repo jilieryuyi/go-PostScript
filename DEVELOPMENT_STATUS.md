@@ -103,3 +103,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting and tests not executed; CI pending.
 
 - Batch 15 CI #2223 and diagnostic #1837 failed. Local gofmt/tests not run; no passing result claimed and no unsupported root-cause attribution.
+
+
+## Batch 16 — Array interval and putinterval access atomicity
+- [x] Added grouped tests in vm/vm_test.go for nested views and access failures.
+- [x] No production changes or new test file.
+- [ ] Local formatting/tests not executed; CI pending.
