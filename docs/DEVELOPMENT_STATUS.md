@@ -5865,3 +5865,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 计划归档：docs/plans/2026-12-19-vm-array-putinterval-type-errors-increment-494.md。
 
 - Increment 494 CI 复查：Go CI #2229、Runner Diagnostic #1843 均失败（测试提交 782ea4cd）。Go CI 作业日志接口返回 BlobNotFound，无法确认具体失败原因；本地格式化和测试尚未执行。
+
+
+## 2026-12-19 — Increment 495: putinterval 只读目标原子性
+- [x] 检查 Array / String 的只读访问语义及 putinterval 实现。
+- [x] 在既有 vm/vm_test.go 中增加只读 managed Array 和只读 String 目标测试。
+- [x] 测试断言失败后操作数栈三个操作数完整保留。
+- [x] 测试断言数组元素和字符串字节内容均未改变。
+- [x] 测试继续集中在 vm/vm_test.go，无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询；CI 失败不阻塞后续增量。
+- 计划归档：docs/plans/2026-12-19-vm-array-putinterval-readonly-destination-increment-495.md。
+- 测试提交：bc42ea83eb9a664cf0082a3ccc7af8f5a29c253e。
