@@ -3898,12 +3898,21 @@ func TestParseCompositePreconditionErrors(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			initialDepth := 0
+			if tt.parser != nil {
+				initialDepth = tt.parser.depth
+			}
 			_, err := tt.parser.parseComposite(tt.kind, tt.closing)
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Fatalf("parseComposite() error = %v, want substring %q", err, tt.want)
 			}
-			if tt.name == "depth limit" && tt.parser.depth != 1 {
-				t.Fatalf("depth after rejected parse = %d, want unchanged 1", tt.parser.depth)
+			if tt.parser != nil {
+				if tt.parser.pos != 0 {
+					t.Errorf("cursor after rejected precondition = %d, want unchanged 0", tt.parser.pos)
+				}
+				if tt.parser.depth != initialDepth {
+					t.Errorf("depth after rejected precondition = %d, want unchanged %d", tt.parser.depth, initialDepth)
+				}
 			}
 		})
 	}
@@ -3925,12 +3934,21 @@ func TestParseDictionaryPreconditionErrors(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			initialDepth := 0
+			if tt.parser != nil {
+				initialDepth = tt.parser.depth
+			}
 			_, err := tt.parser.parseDictionary()
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Fatalf("parseDictionary() error = %v, want substring %q", err, tt.want)
 			}
-			if tt.name == "depth limit" && tt.parser.depth != 1 {
-				t.Fatalf("depth after rejected parse = %d, want unchanged 1", tt.parser.depth)
+			if tt.parser != nil {
+				if tt.parser.pos != 0 {
+					t.Errorf("cursor after rejected precondition = %d, want unchanged 0", tt.parser.pos)
+				}
+				if tt.parser.depth != initialDepth {
+					t.Errorf("depth after rejected precondition = %d, want unchanged %d", tt.parser.depth, initialDepth)
+				}
 			}
 		})
 	}
