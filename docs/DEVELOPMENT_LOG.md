@@ -1615,3 +1615,4 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 测试新增并集中于 vm/vm_test.go，涵盖正常路径、栈效果、边界、访问限制、类型错误和失败时操作数保留。
 - 未运行本地 Go 测试，测试状态不标记为通过。
 - Increment 83 CI 诊断：最新 Go CI `50272637624` / Runner Diagnostic `50272637485` 均 `runner_id=0`、`steps=0`；Go 1.23.2 可用但 GitHub 网络不可达，未执行 gofmt / go test / race / vet / fuzz / coverprofile。
+- Increment 83 最新 CI：Go CI `50272774113` / Runner Diagnostic `50272774106` 均未启动 Runner（`runner_id=0`、`steps=0`），未产生任何测试步骤结果。
