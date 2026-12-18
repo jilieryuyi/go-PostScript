@@ -17,9 +17,9 @@ Verify that pushing the same Dictionary pointer multiple times creates distinct 
 ## Checklist
 - [x] Audit existing repeated-scope and rollback coverage.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused repeated-reference tests to `vm/vm_test.go`.
-- [ ] Run gofmt, focused VM tests, and `go test ./...`; if unavailable, mark runtime validation unverified.
-- [ ] Inspect CI; runner startup failures remain non-blocking.
+- [x] Add `TestInterpreterRepeatedBeginSameDictionaryPopsOneLevelAtATime` and `TestInterpreterRepeatedDictionaryReferencesRestoreExactStackOnError` to existing `vm/vm_test.go`; no new test file. to `vm/vm_test.go`.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; not executed in this session, so runtime validation remains unverified.
+- [x] Inspect CI for test commit `58b7c1a2`: checks `Go validation on ubuntu-slim` (`155366010658`) and `test` (`155366010053`) were queued at inspection.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
