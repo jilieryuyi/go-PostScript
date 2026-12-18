@@ -4298,3 +4298,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50381028462 与 Runner Diagnostic run 50381028549 均失败，两个 Job 的 steps 均为空，未执行测试命令。
 - [x] 归类为 CI/Runner 基础设施故障，不作为代码测试失败，不阻塞开发。
 - [ ] 本地 gofmt、Dictionary 定向测试及 go test ./... 仍未执行，运行验证未确认。
+
+
+### Increment 381 — 混合键别名 CopyFrom、删除与重插顺序
+- [x] 在 object/object_test.go 增加一个跨键族组合回归测试，不新增测试文件。
+- [x] 同时覆盖 String/Name/LiteralName/ImmediateName 与 Integer/Real 等价键。
+- [x] 验证 CopyFrom 更新已有键时保留 destination 原键表示和原位置。
+- [x] 验证新增 String 键被规范化为 LiteralName 并追加，destination-only 项顺序不变。
+- [x] 验证通过不同别名删除后重新插入，键移动到尾部。
+- [x] 验证满容量时所有别名仍可查到重插后的值。
+- [x] 验证操作前 Entries 快照保持独立。
+- [x] 生产代码未修改，测试继续集中在 object/object_test.go。
+- [ ] gofmt、Dictionary 定向测试及 go test ./... 尚未实际执行，运行验证未确认。
+- [ ] push CI 结果待检查；基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-mixed-alias-lifecycle-increment-381.md。
