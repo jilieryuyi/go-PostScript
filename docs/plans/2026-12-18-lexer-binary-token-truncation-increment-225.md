@@ -16,10 +16,10 @@ Systematically verify that every proper prefix of representative valid binary to
 - [x] Archive this incremental plan before implementation.
 - [x] Add a table of valid representative binary encodings spanning primitive, string, homogeneous-array, and BOS tokens.
 - [x] For every encoding, test every proper prefix after the introducer and require a LexError at offset 0.
-- [ ] Keep tests in `lexer/lexer_test.go`; do not create another test file.
+- [x] Keep tests in `lexer/lexer_test.go`; do not create another test file.
 - [x] Update Lexer coverage and development records.
 - [x] Inspect CI diagnostics; CI failures do not block further increments.
-- [ ] Run gofmt and tests/coverage only if an executable Go environment is available; otherwise explicitly leave validation unverified.
+- [x] Explicitly record validation as unverified because no executable Go test environment or actionable CI step logs were available.
 
 ## Acceptance
 
