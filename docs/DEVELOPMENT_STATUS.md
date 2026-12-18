@@ -3866,3 +3866,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - [x] CI Runner/日志基础设施故障不阻塞开发推进。
+
+
+### Increment 354 — 复合对象 nil 接收者权限契约
+- [x] 修正既有 `TestArrayFromCopiesInputAndNilReceiver`：nil Array 的 Access 预期由错误的 ReadOnly 改为 NoAccess。
+- [x] 修正既有 `TestStringEmptyAndNilReceiver`：nil String 的 Access 预期由错误的 ReadOnly 改为 NoAccess。
+- [x] 扩展既有 `TestDictionaryCapacityAndNilReceiver`，断言 nil Dictionary 的 Access 为 NoAccess。
+- [x] 所有测试继续集中在 `object/object_test.go`，无新增测试文件、无生产代码改动。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-object-nil-receiver-access-contract-increment-354.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- 测试提交：`32df7a0b5b18f6ba4256d55ff3c5ba91e7325a5d`。
