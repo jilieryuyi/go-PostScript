@@ -3897,3 +3897,5 @@
 - 测试继续集中在 vm/vm_test.go；无生产代码修改、无新增测试文件。
 - 增量计划：docs/plans/2026-12-19-vm-dictionary-copy-zero-capacity-increment-415.md。
 - gofmt、VM 定向测试和 go test ./... 尚未执行；运行验证未确认。
+
+- [x] Push CI 检查：测试提交 21d591d1f539a75d53c53774892b2624cfbe0b06 及本轮归档提交 22d3e43160593e5428780308f79aa9c275952f4b 均未返回关联 workflow runs 或 commit status；没有可用的 CI 测试结果。不得据此认定测试通过/失败，运行验证仍未确认；CI 状态不阻塞后续开发。
