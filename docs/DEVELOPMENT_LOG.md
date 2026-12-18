@@ -1570,3 +1570,10 @@
 - No production-code change and no new test file; static review did not reveal a reproducible defect in this combined graph.
 - Plan: docs/plans/2026-12-18-parser-combined-cyclic-overlapping-bos-graph-increment-218.md.
 - Local gofmt, focused tests, go test ./..., Race, Vet, and coverage were not executed; no passing result is claimed.
+
+
+### Increment 218 — CI diagnostics
+
+- Go CI Run 50323592284, Job 155232541770, and Runner Diagnostic Run 50323592312, Job 155232541148, completed with failure for test commit 8a16d569a7efec7bd8ee7507d408fe718b6df514.
+- Jobs API returned null logs URLs and null step details for both jobs; no actionable trace was available. This result does not establish the test's pass/fail behavior.
+- Local Go validation remains unexecuted; CI failure does not block subsequent development.
