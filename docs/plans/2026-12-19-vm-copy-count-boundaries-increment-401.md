@@ -21,4 +21,4 @@ Lock down integer-count `copy` behavior for zero, negative, insufficient operand
 - [x] Add negative, insufficient-operand, and malformed-payload failure tests with unchanged stack.
 - [x] Update plan, status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution.
-- [ ] Inspect push CI; infrastructure failures do not block development.
+- [x] Inspect push CI: Runner Diagnostic run 50386385128 and Go CI run 50386385070 failed with `steps=null`; no validation steps ran. Classified as recurring CI/Runner infrastructure failure.
