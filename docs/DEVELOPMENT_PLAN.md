@@ -1011,3 +1011,13 @@ go test -cover ./...
 - P42-05：待执行；需实际运行 Parser tests 并生成 coverprofile。
 - 新增 TestParseBinaryObjectSequencePreservesSourceSpanAcrossMaterializedGraph：检查递归物化的外层数组、内层数组和叶子整数都保留根 BOS Token 的 Start / End；同时断言数组执行属性不串扰。
 - 仅修改 parser/parser_test.go 和开发文档，无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-43：BOS 物化失败时 Parser 游标不前进
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-43.md
+
+- P43-01 至 P43-06、P43-08：已完成（审计 parseObject 的 BOS 游标提交点；覆盖后续顶层对象错误、嵌套引用对象错误、后续顶层数组引用错误；断言 SyntaxError 类型与 BOS 起始位置；测试集中并归档）。
+- P43-07：待执行；需实际运行 Parser tests 并生成 coverprofile。
+- 新增 TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure：三组用例验证 BOS 任一物化阶段失败都不会消费当前 token。
+- 仅修改 parser/parser_test.go 和开发文档，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
