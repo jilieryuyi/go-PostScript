@@ -869,3 +869,12 @@ go test -cover ./...
 - L29-05：待执行 Lexer / Parser 测试、name decoder fuzz campaign 并生成 coverprofile。
 - 在既有 `lexer/lexer_test.go` 中新增直接针对 `decodeName` 的 fuzz target，以独立参考实现核对普通字节与 `#xx` 转义；截断和非十六进制转义必须报错。
 - 不新增测试文件、不修改生产代码。100% 语句覆盖率仍未测量、未验收。
+
+## 增量计划 2026-12-18-30：PostScript numeric grammar classification fuzz
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-30.md`
+
+- L30-01 至 L30-05、L30-07：已完成。
+- L30-06：待执行 Lexer / Parser 测试、numeric grammar fuzz campaign 并生成 coverprofile。
+- 在既有 `lexer/lexer_test.go` 增加独立数字语法 oracle，核对 radix integer、signed decimal integer、decimal real 的词法分类与转换一致性。
+- 不新增测试文件、不修改生产代码。100% 语句覆盖率仍未测量、未验收。
