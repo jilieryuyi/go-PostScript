@@ -911,3 +911,6 @@ go test -cover ./...
 - P33-06：待执行；需 Go Runner 执行 Parser tests 并生成独立 coverprofile。
 - 扩展 `TestParseHomogeneousArrayHonorsEnclosingCompositeDepth`，统一验证 Homogeneous Number Array 嵌入数组、过程和字典时均消耗一层复合深度预算：maxDepth=1 拒绝，maxDepth=2 接受。
 - 不修改生产代码、不新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+- P33 测试字面量格式已规范化（提交 `dccd089d9a155a5ba62380fc8cf937b86b0a4ca9`）。Runner Diagnostic #837 在 Runner 分配前失败（`runner_id=0`、`steps=[]`）；Go CI #1420 最近一次查询仍排队中，尚无测试结果。
