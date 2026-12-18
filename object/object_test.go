@@ -5167,7 +5167,6 @@ func TestDictionaryCopyFromPreservesSharedNestedCompositePayloadsAcrossRetry(t *
 	sharedKey := Object{Kind: LiteralNameKind, Value: "shared"}
 	localKey := Object{Kind: LiteralNameKind, Value: "local"}
 	procedureKey := Object{Kind: LiteralNameKind, Value: "procedure"}
-	arrayKey := Object{Kind: LiteralNameKind, Value: "array"}
 	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
 
 	leafChildren := []Object{value(1)}
@@ -5231,10 +5230,6 @@ func TestDictionaryCopyFromPreservesSharedNestedCompositePayloadsAcrossRetry(t *
 	// Mutations through the destination's array path must be visible through
 	// its procedure path and through the source's original composite objects.
 	copiedArray.Children[0].Children[0].Value = int64(42)
-	sourceArray, found, err := source.Get(arrayKey)
-	_ = sourceArray
-	_ = found
-	_ = err
 	sourceShared, found, err := source.Get(sharedKey)
 	if err != nil || !found || sourceShared.Children[0].Children[0].Value != int64(42) {
 		t.Fatalf("source did not observe nested destination mutation: %#v found=%v err=%v", sourceShared, found, err)
