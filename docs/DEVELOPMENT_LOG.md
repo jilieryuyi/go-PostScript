@@ -721,3 +721,13 @@
 - Plan: docs/plans/2026-12-18-parser-mixed-composite-failure-increment-149.md.
 - Test commit: ea38f4eed97b29de162cfa6bea4c677a9827bce7.
 - gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
+
+## 2026-12-18 — Parser mixed composite EOF rollback increment 150
+
+- Added TestParseMixedCompositeEOFUnwindsAndCachesError for mixed Array → Procedure → Dictionary → Array nesting terminated before the inner Array closes.
+- Covered both explicit EOF tokens and token streams without an EOF token.
+- Asserted exact unterminated-composite message and end position (EOF.Start / final Token.End), full cursor/depth unwind, and cached error identity/state stability on repeated Parse.
+- Reused parser/parser_test.go; no new test files and no production changes.
+- Plan: docs/plans/2026-12-18-parser-mixed-composite-eof-increment-150.md.
+- Test commit: ed15295a07688a462bba0647f1f210591d300059.
+- gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
