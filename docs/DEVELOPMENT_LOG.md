@@ -1815,3 +1815,10 @@
 - Reused existing Lexer tests for callback-per-object and empty-success behavior; no new Lexer test file or production change.
 - Plan: `docs/plans/2026-12-18-parser-repeated-system-name-resolution-increment-236.md`.
 - Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+### Increment 237 — Parser AST equivalence across BOS byte-order variants
+- Added end-to-end AST equivalence coverage for normal BOS variants 128, 129, 130, and 131.
+- The fixture covers Type 3 executable and literal names plus Type 6 immediately evaluated names; resolver order/count and token semantics are asserted.
+- Existing Lexer byte-order coverage was reused; no production change or extra test file.
+- Plan: `docs/plans/2026-12-18-parser-bos-byte-order-equivalence-increment-237.md`.
+- Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
