@@ -2067,3 +2067,57 @@ func TestControlOperatorsRequireExecutionStackWithoutConsumingOperands(t *testin
 		})
 	}
 }
+
+func TestExitAndStopWithoutMatchingScopePreserveState(t *testing.T) {
+	cases := []struct {
+		name     string
+		operator string
+	}{
+		{name: "exit_without_loop_or_repeat", operator: "exit"},
+		{name: "stop_without_stopped", operator: "stop"},
+	}
+
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			executionStack, err := NewExecutionStack(16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context.ExecutionStack = executionStack
+
+			original := []object.Object{
+				{Kind: object.IntegerKind, Value: int64(17)},
+				{Kind: object.BooleanKind, Value: true},
+			}
+			for _, operand := range original {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			err = NewStandardOperatorRegistry().Execute(test.operator, context)
+			if err == nil {
+				t.Fatalf("%s succeeded without a matching control scope", test.operator)
+			}
+			if got := executionStack.Len(); got != 0 {
+				t.Fatalf("%s changed execution stack depth to %d, want 0", test.operator, got)
+			}
+			if got, want := context.OperandStack.Len(), len(original); got != want {
+				t.Fatalf("%s changed operand depth to %d, want %d", test.operator, got, want)
+			}
+			for depth, want := range original {
+				got, peekErr := context.OperandStack.Peek(len(original) - 1 - depth)
+				if peekErr != nil {
+					t.Fatalf("%s operand %d: %v", test.operator, depth, peekErr)
+				}
+				if got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("%s changed operand %d: got %#v, want %#v", test.operator, depth, got, want)
+				}
+			}
+		})
+	}
+}
