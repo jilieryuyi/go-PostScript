@@ -5,10 +5,10 @@ Branch: main
 | ID | Work item | Status | Acceptance |
 | --- | --- | --- | --- |
 | L141-01 | Audit scanner error consumption and existing error-position coverage | Completed | Confirm which malformed scanners consume through invalid byte, terminator, or EOF |
-| L141-02 | Test Next state after recoverable malformed hex / ASCII85 input | Planned | Following Next begins at the scanner's actual consumed offset; no false token loss |
-| L141-03 | Test repeated EOF after unterminated ASCII85 / string errors | Planned | EOF remains stable after scanner reaches end of input |
-| L141-04 | Test UTF-8 byte-oriented columns and token source spans | Planned | Offsets and columns follow byte-oriented lexer contract |
-| L141-05 | Reuse lexer/lexer_test.go and archive plan/status/log/coverage | Planned | No new test file |
+| L141-02 | Test Next state after recoverable malformed hex / ASCII85 input | Completed | Following Next begins at the scanner's actual consumed offset; no false token loss |
+| L141-03 | Test repeated EOF after unterminated ASCII85 / string errors | Completed | EOF remains stable after scanner reaches end of input |
+| L141-04 | Test UTF-8 byte-oriented columns and token source spans | Completed | Offsets and columns follow byte-oriented lexer contract |
+| L141-05 | Reuse lexer/lexer_test.go and archive plan/status/log/coverage | Completed | No new test file |
 | L141-06 | Run gofmt, focused tests, full suite, and coverage gate | Pending | Record only actual command results |
 
 ## Verification boundary
