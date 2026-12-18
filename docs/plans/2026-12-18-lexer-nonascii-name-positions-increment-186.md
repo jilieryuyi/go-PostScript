@@ -30,3 +30,9 @@ Verify the byte-oriented contract for PostScript names across executable, litera
 - Test changes committed as `7047553bc851075be20191cbdd9ee7110632a953`.
 - gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet have not been executed in this environment. Do not claim success.
 - CI infrastructure failures without Go command logs do not block the next increment.
+
+## CI evidence
+
+- Runner Diagnostic Run `50312099955` (#1346) and Go CI Run `50312099975` (#1732) completed as failure.
+- Both jobs exposed no steps and log downloads returned `BlobNotFound`; no Go command output is available.
+- Test execution remains unverified. CI infrastructure/log failure does not block continued development.
