@@ -5877,3 +5877,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI 待查询；CI 失败不阻塞后续增量。
 - 计划归档：docs/plans/2026-12-19-vm-array-putinterval-readonly-destination-increment-495.md。
 - 测试提交：bc42ea83eb9a664cf0082a3ccc7af8f5a29c253e。
+
+- Increment 495 CI 复查：Go CI #2230（Run 50410549664）与 Runner Diagnostic #1844（Run 50410549655）均失败；两个 Job 均返回 steps=null，日志下载返回 BlobNotFound，无法确认失败根因。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
