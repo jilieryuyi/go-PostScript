@@ -1081,3 +1081,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-cycle-closing-array-attributes-increment-155.md。
 - [ ] Go 格式化、测试、race/vet 与覆盖率尚未执行；不宣称通过。
 - 测试提交：ab84f62bcdfd78f433ec861c47cc1f5557d95b64。
+
+
+## 2026-12-18 BOS depth budget across ASCII composite kinds — Increment 156
+
+- [x] 新增 TestParseBOSDepthBudgetAcrossAllASCIICompositeKinds。
+- [x] 对 Array、Procedure、Dictionary 分别覆盖 maxDepth=2 失败与 maxDepth=3 成功。
+- [x] 失败路径检查 BOS 位置、Parser pos/depth 回滚、缓存错误实例稳定。
+- [x] 成功路径检查 BOS wrapper、Type 9 子数组、整数叶节点 AST 结构及解析状态。
+- [x] 测试集中于 parser/parser_test.go，无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-depth-across-ascii-composites-increment-156.md。
+- [ ] Go 格式化、定向/全量测试、race/vet、覆盖率尚未执行；不宣称通过。
+- 测试提交：f53a012081abde7407fdb9c2b3184c80706c010e。
