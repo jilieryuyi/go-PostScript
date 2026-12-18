@@ -12614,3 +12614,112 @@ func executePutIntervalOperandsExpectFailure(t *testing.T, registry *OperatorReg
 		}
 	}
 }
+
+
+// TestPutIntervalAccessPermissions verifies independent read permissions on
+// sources and write permissions on destinations for both composite types.
+func TestPutIntervalAccessPermissions(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("array readonly source is readable", func(t *testing.T) {
+		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(6)}})
+		if err := source.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(0)}})
+		executePutIntervalSuccessfully(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination}, 0,
+			object.Object{Kind: object.ArrayKind, Value: source})
+		assertArrayIntegerValues(t, destination, []int64{6})
+	})
+
+	t.Run("array executeonly source rejected", func(t *testing.T) {
+		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(6)}})
+		if err := source.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(0)}})
+		executePutIntervalOperandsExpectFailure(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination},
+			object.Object{Kind: object.IntegerKind, Value: int64(0)},
+			object.Object{Kind: object.ArrayKind, Value: source})
+		assertArrayIntegerValues(t, destination, []int64{0})
+	})
+
+	t.Run("array noaccess source rejected", func(t *testing.T) {
+		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(6)}})
+		if err := source.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(0)}})
+		executePutIntervalOperandsExpectFailure(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination},
+			object.Object{Kind: object.IntegerKind, Value: int64(0)},
+			object.Object{Kind: object.ArrayKind, Value: source})
+		assertArrayIntegerValues(t, destination, []int64{0})
+	})
+
+	for _, access := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+		t.Run("array destination rejects access "+access.String(), func(t *testing.T) {
+			destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(3)}})
+			alias, err := destination.Slice(0, destination.Len())
+			if err != nil { t.Fatal(err) }
+			if err := destination.SetAccess(access); err != nil { t.Fatal(err) }
+			source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})
+			executePutIntervalOperandsExpectFailure(t, registry,
+				object.Object{Kind: object.ArrayKind, Value: destination},
+				object.Object{Kind: object.IntegerKind, Value: int64(0)},
+				object.Object{Kind: object.ArrayKind, Value: source})
+			assertArrayIntegerValues(t, alias, []int64{3})
+		})
+	}
+
+	t.Run("string readonly source is readable", func(t *testing.T) {
+		source := object.StringFromText("R")
+		if err := source.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		destination := object.StringFromText("_")
+		executePutIntervalSuccessfully(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination}, 0,
+			object.Object{Kind: object.StringKind, Value: source})
+		if got, err := destination.Text(); err != nil || got != "R" {
+			t.Fatalf("destination = %q, %v; want R", got, err)
+		}
+	})
+
+	t.Run("string executeonly source rejected", func(t *testing.T) {
+		source := object.StringFromText("R")
+		if err := source.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+		destination := object.StringFromText("_")
+		executePutIntervalOperandsExpectFailure(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination},
+			object.Object{Kind: object.IntegerKind, Value: int64(0)},
+			object.Object{Kind: object.StringKind, Value: source})
+		if got, err := destination.Text(); err != nil || got != "_" {
+			t.Fatalf("destination = %q, %v; want _", got, err)
+		}
+	})
+
+	t.Run("string noaccess source rejected", func(t *testing.T) {
+		source := object.StringFromText("R")
+		if err := source.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+		destination := object.StringFromText("_")
+		executePutIntervalOperandsExpectFailure(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination},
+			object.Object{Kind: object.IntegerKind, Value: int64(0)},
+			object.Object{Kind: object.StringKind, Value: source})
+		if got, err := destination.Text(); err != nil || got != "_" {
+			t.Fatalf("destination = %q, %v; want _", got, err)
+		}
+	})
+
+	for _, access := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+		t.Run("string destination rejects access "+access.String(), func(t *testing.T) {
+			destination := object.StringFromText("S")
+			alias, err := destination.Slice(0, destination.Len())
+			if err != nil { t.Fatal(err) }
+			if err := destination.SetAccess(access); err != nil { t.Fatal(err) }
+			source := object.StringFromText("X")
+			executePutIntervalOperandsExpectFailure(t, registry,
+				object.Object{Kind: object.StringKind, Value: destination},
+				object.Object{Kind: object.IntegerKind, Value: int64(0)},
+				object.Object{Kind: object.StringKind, Value: source})
+			if got, err := alias.Text(); err != nil || got != "S" {
+				t.Fatalf("destination backing = %q, %v; want S", got, err)
+			}
+		})
+	}
+}
