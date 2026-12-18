@@ -556,3 +556,5 @@
 - Plan: `docs/plans/2026-12-18-lexer-coverage-increment-134.md`.
 - Test commit: `6dbc9a88ce31e168ca4ba3d46af0dfa164e39827`.
 - CI runs 1662 / 1276 were queued at initial inspection; gofmt, focused tests, full suite, and independent coverage remain unverified until their results are available.
+
+- CI follow-up: Go CI #1662 (run 50298691215, job 155146907374) and Runner Diagnostic #1276 (run 50298691231, job 155146905295) both failed with no returned steps; both job-log retrieval attempts returned NOT_FOUND. Local clone remains blocked by GitHub DNS. No gofmt or Go test success is claimed.
