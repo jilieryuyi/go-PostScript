@@ -4989,7 +4989,6 @@ func TestDictStackValidationFailuresPreserveOperandsAndArray(t *testing.T) {
 				_ = array.SetAccess(object.ReadOnly)
 				return object.Object{Kind: object.ArrayKind, Value: array}
 			}(),
-			check: func(t *testing.T) {},
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -5042,5 +5041,103 @@ func TestDictStackValidationFailuresPreserveOperandsAndArray(t *testing.T) {
 				t.Fatalf("failed dictstack changed dictionary depth to %d", context.DictionaryStack.Len())
 			}
 		})
+	}
+}
+
+
+func TestClearDictStackPreservesPermanentDictionaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	if !registry.Has("cleardictstack") {
+		t.Fatal("standard cleardictstack operator is not registered")
+	}
+	context, err := NewExecutionContext(4, 8, 50)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatalf("InitializeDictionaries: %v", err)
+	}
+	system, user := context.SystemDictionary, context.UserDictionary
+	for i := 0; i < 3; i++ {
+		dictionary, err := object.NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.DictionaryStack.Push(dictionary); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(123)}
+	if err := context.OperandStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("cleardictstack", context); err != nil {
+		t.Fatalf("cleardictstack: %v", err)
+	}
+	if got := context.DictionaryStack.Len(); got != 2 {
+		t.Fatalf("dictionary depth = %d, want permanent base depth 2", got)
+	}
+	if context.DictionaryStack.values[0] != system || context.DictionaryStack.values[1] != user {
+		t.Fatal("cleardictstack changed permanent dictionary identity or order")
+	}
+	if current, err := context.DictionaryStack.Current(); err != nil || current != user {
+		t.Fatalf("current dictionary = %p, %v; want userdict %p", current, err, user)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("cleardictstack changed operand depth to %d", got)
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("cleardictstack changed operand = %#v, %v", got, err)
+	}
+	if err := registry.Execute("end", context); !errors.Is(err, ErrDictStackUnderflow) {
+		t.Fatalf("end at permanent base = %v, want ErrDictStackUnderflow", err)
+	}
+	if got := context.DictionaryStack.Len(); got != 2 {
+		t.Fatalf("end removed a permanent dictionary; depth = %d", got)
+	}
+}
+
+func TestClearDictStackWithoutInitializedPermanentBase(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(2, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		dictionary, err := object.NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.DictionaryStack.Push(dictionary); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("cleardictstack", context); err != nil {
+		t.Fatalf("cleardictstack on uninitialized context: %v", err)
+	}
+	if got := context.DictionaryStack.Len(); got != 0 {
+		t.Fatalf("uninitialized dictionary stack depth = %d, want 0", got)
+	}
+}
+
+func TestClearDictStackWithNoTemporaryScopesIsIdempotent(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(2, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	system, user := context.SystemDictionary, context.UserDictionary
+	for i := 0; i < 2; i++ {
+		if err := registry.Execute("cleardictstack", context); err != nil {
+			t.Fatalf("cleardictstack call %d: %v", i+1, err)
+		}
+		if context.DictionaryStack.Len() != 2 ||
+			context.DictionaryStack.values[0] != system ||
+			context.DictionaryStack.values[1] != user {
+			t.Fatalf("cleardictstack call %d changed permanent dictionary stack", i+1)
+		}
 	}
 }
