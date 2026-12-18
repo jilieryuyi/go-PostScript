@@ -457,3 +457,59 @@ func TestDictionaryCopyFromRejectsCapacityAndAccessBeforeMutation(t *testing.T) 
 	if err := destination.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
 	if err := destination.CopyFrom(destination); err == nil { t.Fatal("readonly self-copy unexpectedly succeeded") }
 }
+
+
+func TestDictionarySupportedScalarKeyKindsRoundTrip(t *testing.T) {
+	keys := []Object{
+		{Kind: NullKind},
+		{Kind: IntegerKind, Value: int64(17)},
+		{Kind: RealKind, Value: 2.5},
+		{Kind: BooleanKind, Value: true},
+		{Kind: StringKind, Value: "scalar"},
+		{Kind: NameKind, Value: "scalar"},
+		{Kind: LiteralNameKind, Value: "scalar"},
+		{Kind: ImmediateNameKind, Value: "scalar"},
+	}
+	dictionary, err := NewDictionary(len(keys))
+	if err != nil { t.Fatal(err) }
+	for i, key := range keys {
+		value := Object{Kind: IntegerKind, Value: int64(i + 100)}
+		if err := dictionary.Put(key, value); err != nil { t.Fatalf("Put key kind %s: %v", key.Kind, err) }
+	}
+	for i, key := range keys {
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != int64(i+100) {
+			t.Fatalf("Get key kind %s = %#v, found=%v, err=%v", key.Kind, got, found, err)
+		}
+		if _, found, err := dictionary.Delete(key); err != nil || !found {
+			t.Fatalf("Delete key kind %s found=%v, err=%v", key.Kind, found, err)
+		}
+		if err := dictionary.Put(key, Object{Kind: BooleanKind, Value: true}); err != nil {
+			t.Fatalf("reuse capacity for key kind %s: %v", key.Kind, err)
+		}
+	}
+	if dictionary.Len() != len(keys) { t.Fatalf("dictionary length after delete/reinsert = %d, want %d", dictionary.Len(), len(keys)) }
+}
+
+func TestDictionaryDeletePreservesOrderAndReusesCapacity(t *testing.T) {
+	dictionary, err := NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	keys := []Object{
+		{Kind: LiteralNameKind, Value: "first"},
+		{Kind: LiteralNameKind, Value: "middle"},
+		{Kind: LiteralNameKind, Value: "last"},
+	}
+	for i, key := range keys {
+		if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(i)}); err != nil { t.Fatal(err) }
+	}
+	if _, found, err := dictionary.Delete(keys[1]); err != nil || !found { t.Fatalf("Delete middle found=%v, err=%v", found, err) }
+	replacement := Object{Kind: LiteralNameKind, Value: "replacement"}
+	if err := dictionary.Put(replacement, Object{Kind: IntegerKind, Value: int64(9)}); err != nil { t.Fatalf("insert after delete: %v", err) }
+	entries := dictionary.Entries()
+	if len(entries) != 3 || entries[0].Key.Value != "first" || entries[1].Key.Value != "last" || entries[2].Key.Value != "replacement" {
+		t.Fatalf("entry order after delete/reinsert = %#v", entries)
+	}
+	if _, found, err := dictionary.Delete(Object{Kind: LiteralNameKind, Value: "absent"}); err != nil || found {
+		t.Fatalf("Delete absent key found=%v, err=%v", found, err)
+	}
+}
