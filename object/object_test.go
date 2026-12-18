@@ -232,7 +232,8 @@ func TestDictionaryRejectsUnsupportedAndMalformedKeys(t *testing.T) {
 		{name: "procedure key", key: Object{Kind: ProcedureKind}, want: "not supported as a scalar key"},
 		{name: "invalid integer payload", key: Object{Kind: IntegerKind, Value: "1"}, want: "integer dictionary key has payload"},
 		{name: "invalid name payload", key: Object{Kind: NameKind, Value: 1}, want: "name dictionary key has payload"},
-		{name: "invalid null payload", key: Object{Kind: NullKind, Value: "bad"}, want: "null dictionary key has payload"},
+		{name: "null key with nil payload", key: Object{Kind: NullKind}, want: "null is not a valid dictionary key"},
+		{name: "null key with malformed payload", key: Object{Kind: NullKind, Value: "bad"}, want: "null is not a valid dictionary key"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -269,19 +270,23 @@ func TestDictionaryCapacityAndNilReceiver(t *testing.T) {
 	}
 }
 
-func TestDictionaryKeyKindsRemainDistinct(t *testing.T) {
-	dictionary, err := NewDictionary(2)
+func TestDictionaryNameAttributesDoNotAffectKeyIdentity(t *testing.T) {
+	dictionary, err := NewDictionary(1)
 	if err != nil {
 		t.Fatalf("NewDictionary: %v", err)
 	}
-	if err := dictionary.Put(Object{Kind: NameKind, Value: "x"}, Object{Value: int64(1)}); err != nil {
+	if err := dictionary.Put(Object{Kind: NameKind, Value: "x", Executable: true}, Object{Value: int64(1)}); err != nil {
 		t.Fatal(err)
 	}
 	if err := dictionary.Put(Object{Kind: LiteralNameKind, Value: "x"}, Object{Value: int64(2)}); err != nil {
 		t.Fatal(err)
 	}
-	if dictionary.Len() != 2 {
-		t.Fatalf("Len = %d, want distinct executable and literal name keys", dictionary.Len())
+	if dictionary.Len() != 1 {
+		t.Fatalf("Len = %d, want one key for executable/literal name aliases", dictionary.Len())
+	}
+	got, found, err := dictionary.Get(Object{Kind: ImmediateNameKind, Value: "x", Executable: true})
+	if err != nil || !found || got.Value != int64(2) {
+		t.Fatalf("immediate-name alias lookup = %#v found=%v err=%v", got, found, err)
 	}
 }
 
@@ -464,14 +469,10 @@ func TestDictionaryCopyFromRejectsCapacityAndAccessBeforeMutation(t *testing.T) 
 
 func TestDictionarySupportedScalarKeyKindsRoundTrip(t *testing.T) {
 	keys := []Object{
-		{Kind: NullKind},
 		{Kind: IntegerKind, Value: int64(17)},
 		{Kind: RealKind, Value: 2.5},
 		{Kind: BooleanKind, Value: true},
 		{Kind: StringKind, Value: "scalar"},
-		{Kind: NameKind, Value: "scalar"},
-		{Kind: LiteralNameKind, Value: "scalar"},
-		{Kind: ImmediateNameKind, Value: "scalar"},
 		{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 23, Literal: true}},
 	}
 	dictionary, err := NewDictionary(len(keys))
@@ -1452,5 +1453,141 @@ func TestDictionaryCopyFromMergesIntegerAndRealNumericAliases(t *testing.T) {
 				t.Fatalf("destination lookup = %#v found=%v err=%v", got, found, err)
 			}
 		})
+	}
+}
+
+
+func TestDictionaryStringAndNameKeysShareCanonicalIdentity(t *testing.T) {
+	tests := []struct {
+		name string
+		left Object
+		right Object
+		want string
+	}{
+		{name: "string and executable name", left: Object{Kind: StringKind, Value: "alpha"}, right: Object{Kind: NameKind, Value: "alpha", Executable: true}, want: "alpha"},
+		{name: "literal and immediate name", left: Object{Kind: LiteralNameKind, Value: "beta"}, right: Object{Kind: ImmediateNameKind, Value: "beta"}, want: "beta"},
+		{name: "string and encoded system name", left: Object{Kind: StringKind, Value: "get"}, right: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 23, Literal: false}}, want: "get"},
+		{name: "encoded literal flag is ignored", left: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 23, Literal: true}}, right: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 23, Literal: false}}, want: "get"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			dictionary, err := NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(test.left, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+				t.Fatalf("Put(left): %v", err)
+			}
+			if err := dictionary.Put(test.right, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+				t.Fatalf("Put(right alias): %v", err)
+			}
+			if dictionary.Len() != 1 {
+				t.Fatalf("Len = %d, want 1", dictionary.Len())
+			}
+			entries := dictionary.Entries()
+			if entries[0].Key.Kind != LiteralNameKind || entries[0].Key.Value != test.want {
+				t.Fatalf("stored key = %#v, want canonical literal name %q", entries[0].Key, test.want)
+			}
+			for _, key := range []Object{test.left, test.right} {
+				got, found, err := dictionary.Get(key)
+				if err != nil || !found || got.Value != int64(2) {
+					t.Fatalf("Get(%s) = %#v found=%v err=%v", key.Kind, got, found, err)
+				}
+			}
+			if _, found, err := dictionary.Delete(test.right); err != nil || !found || dictionary.Len() != 0 {
+				t.Fatalf("Delete(alias) found=%v err=%v len=%d", found, err, dictionary.Len())
+			}
+		})
+	}
+}
+
+func TestDictionaryNameKeysRemainCaseSensitive(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(Object{Kind: StringKind, Value: "Name"}, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(Object{Kind: LiteralNameKind, Value: "name"}, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	if dictionary.Len() != 2 {
+		t.Fatalf("case-distinct names produced %d entries, want 2", dictionary.Len())
+	}
+}
+
+func TestDictionaryCopyFromMergesStringAndNameAliases(t *testing.T) {
+	destination, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(Object{Kind: StringKind, Value: "shared"}, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(Object{Kind: ImmediateNameKind, Value: "shared"}, Object{Kind: IntegerKind, Value: int64(9)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom name alias at full capacity: %v", err)
+	}
+	if destination.Len() != 1 {
+		t.Fatalf("destination Len = %d, want 1", destination.Len())
+	}
+	got, found, err := destination.Get(Object{Kind: StringKind, Value: "shared"})
+	if err != nil || !found || got.Value != int64(9) {
+		t.Fatalf("Get(string alias) = %#v found=%v err=%v", got, found, err)
+	}
+}
+
+func TestDictionaryRejectsNullKeysForEveryOperationAndCopyFromAtomically(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	validKey := Object{Kind: LiteralNameKind, Value: "stable"}
+	if err := dictionary.Put(validKey, Object{Kind: IntegerKind, Value: int64(7)}); err != nil {
+		t.Fatal(err)
+	}
+	before := dictionary.Entries()
+	nullKey := Object{Kind: NullKind}
+	if err := dictionary.Put(nullKey, Object{Kind: IntegerKind, Value: int64(8)}); err == nil || !strings.Contains(err.Error(), "null is not a valid dictionary key") {
+		t.Fatalf("Put(null) error = %v", err)
+	}
+	if _, _, err := dictionary.Get(nullKey); err == nil || !strings.Contains(err.Error(), "null is not a valid dictionary key") {
+		t.Fatalf("Get(null) error = %v", err)
+	}
+	if _, _, err := dictionary.Delete(nullKey); err == nil || !strings.Contains(err.Error(), "null is not a valid dictionary key") {
+		t.Fatalf("Delete(null) error = %v", err)
+	}
+	if !reflect.DeepEqual(dictionary.Entries(), before) {
+		t.Fatalf("dictionary mutated after null-key operations: got %#v want %#v", dictionary.Entries(), before)
+	}
+
+	source, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source.entries = append(source.entries, Entry{Key: nullKey, Value: Object{Kind: IntegerKind, Value: int64(99)}})
+	if err := dictionary.CopyFrom(source); err == nil || !strings.Contains(err.Error(), "null is not a valid dictionary key") {
+		t.Fatalf("CopyFrom(null source key) error = %v", err)
+	}
+	if !reflect.DeepEqual(dictionary.Entries(), before) {
+		t.Fatalf("CopyFrom(null) mutated destination: got %#v want %#v", dictionary.Entries(), before)
+	}
+}
+
+func TestDictionaryRejectsUnresolvedEncodedNameKey(t *testing.T) {
+	dictionary, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 226, Literal: true}}
+	if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(1)}); err == nil || !strings.Contains(err.Error(), "not defined by the PostScript system-name table") {
+		t.Fatalf("Put(unresolved encoded name) error = %v", err)
 	}
 }
