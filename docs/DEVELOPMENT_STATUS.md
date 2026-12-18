@@ -4598,4 +4598,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 审查 `Dictionary.Entries` 与 `CopyFrom` 的浅复制实现，无需生产代码修改。
 - [x] 未新增测试文件；计划归档：`docs/plans/2026-12-19-vm-dictionary-copy-composite-identity-increment-404.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
-- [ ] Push CI 结果待检查。
+- [x] Push CI 已检查：Go CI run 50387203557、Runner Diagnostic run 50387203512 均失败且 job `steps=null`，没有实际验证步骤；归类为 CI/Runner 基础设施故障，不阻塞开发。
