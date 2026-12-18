@@ -772,3 +772,14 @@
 - Plan: docs/plans/2026-12-18-bos-array-executable-locality-increment-154.md.
 - Test commit: 3d5152e410f1d55fcc4a01e4daa687a54ac7ea1a.
 - gofmt, focused/full tests, race/vet and coverage have not been executed; no pass or coverage percentage is claimed.
+
+ 
+### Increment 155 — BOS cycle-closing array attribute preservation
+
+- Added TestBinaryObjectNodeCycleClosurePreservesArrayExecutableAttribute.
+- Verifies a cycle-closing Type 9 array remains an ArrayNode and retains its own Executable=true flag while expansion terminates as a finite leaf.
+- Confirms recursion-path bookkeeping is cleaned after successful materialization.
+- Reused parser/parser_test.go; no production code or test-file proliferation.
+- Plan: docs/plans/2026-12-18-bos-cycle-closing-array-attributes-increment-155.md.
+- Test commit: ab84f62bcdfd78f433ec861c47cc1f5557d95b64.
+- Go commands and coverage remain unexecuted in this environment.
