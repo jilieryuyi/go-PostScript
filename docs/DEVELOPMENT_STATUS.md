@@ -1104,3 +1104,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-default-depth-chain-increment-157.md。
 - [ ] Go 格式化、定向/全量测试、race/vet、覆盖率尚未执行；不宣称通过。
 - 测试提交：75399d50ed7078226a9cfd7631e5879a011571a9。
+
+
+## 2026-12-18 BOS top-level isolation and failure atomicity — Increment 158
+
+- [x] 新增 TestParseBOSIsolatesTopLevelExpansionAndFailure。
+- [x] 第一个顶层根形成循环后，第二个顶层根独立展开相同引用子图，确认 path bookkeeping 不跨根泄漏。
+- [x] 后续顶层根含非法整数 payload 时，Parse 返回 nil Program，而非此前已成功解析的部分 Program。
+- [x] 检查 BOS 错误位置、pos/depth 状态、重复 Parse 的缓存错误实例。
+- [x] 测试集中于 parser/parser_test.go，无生产代码修改或新增测试文件。
+- [x] 计划：docs/plans/2026-12-18-bos-top-level-isolation-increment-158.md。
+- [ ] Go 格式化、定向/全量测试、race/vet、覆盖率尚未执行；不宣称通过。
+- 测试提交：7962aaa665bd4f9a01ede05393c112c599045f8b。
