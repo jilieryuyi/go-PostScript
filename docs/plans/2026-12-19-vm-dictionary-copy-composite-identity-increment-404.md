@@ -16,7 +16,7 @@ Extend dictionary-copy shallow-copy guarantees beyond nested dictionaries to oth
 
 ## Checklist
 - [x] Inspect existing dictionary copy coverage and avoid duplicate self-copy/permission/capacity cases.
-- [ ] Add composite payload identity and shared-mutation regression test.
-- [ ] Update plan, status, and development log.
+- [x] Add one focused test covering nested Array, String, and Procedure payload identity plus shared Array/String mutation visibility.
+- [x] Update plan, status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution.
 - [ ] Inspect push CI; infrastructure failures do not block development.
