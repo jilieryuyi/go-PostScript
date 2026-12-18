@@ -756,3 +756,14 @@ go test -cover ./...
 - P17-07：未完成；无可用 checkout / runner steps / logs，Parser 与 Lexer coverprofile 未生成。
 - 本轮核对 Parse 主循环、Atom dispatch、Composite/Dictionary 入口与 defer 回滚、BOS 对象物化和 atom payload 验证；现有集中测试已有对应边界矩阵，未发现可证明的新缺口。
 - 未改动生产代码或测试文件；100% coverage 未测量、未验收。
+
+
+## 增量计划 2026-12-18-18：CI 独立质量检查与覆盖率诊断
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-18.md`
+
+- P18-01 至 P18-05、P18-07：已完成（CI 顺序审查、Fuzz target 名称核对、workflow 修改和回读）。
+- P18-06：未完成；尚未取得可用 workflow run / job steps / coverage artifact。
+- 修正 coverage gate 失败会默认跳过后续 Race / Fuzz / Vet 的问题：为 checkout、setup-go 增加 ID，五项独立质量检查使用 `always()`，并要求 checkout / setup-go 成功。
+- 不降低 100% coverage gate；本轮未执行 Go 测试，Lexer / Parser coverprofile 未生成。
+- Workflow 修改提交：`3825b4a78475c1dacc1d45e71022a54f5bb30a48`。
