@@ -462,3 +462,13 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Go CI Run `50294783762` (#1646), Job `155133648440`: completed / failure; `steps=null`.
 - No step output was exposed; workflow failure does not establish whether Go tests ran or whether the code passed.
 - Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
+
+
+## 2026-12-18 Procedure parser transaction — increment 120
+
+- [x] 审查现有复合对象事务测试，确认 Array / Dictionary 已覆盖，而 Procedure 缺少专门的 cursor rollback / commit 表格用例。
+- [x] 在 `TestCompositeParsersRollbackCursorOnFailure` 增加 Procedure 子项失败回滚。
+- [x] 在 `TestCompositeParsersCommitCursorOnSuccess` 增加 Procedure 成功提交游标。
+- [x] 在 `TestNestedCompositeFailureRollsBackEveryEnclosingCursor` 增加嵌套 Procedure 失败场景，验证外层游标与 depth 恢复。
+- [x] 全部复用 `parser/parser_test.go`，未新增测试文件。
+- [ ] gofmt、Parser 定向测试、`go test ./...` 和覆盖率尚未执行；100% 覆盖率未验收。
