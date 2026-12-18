@@ -9135,3 +9135,55 @@ func TestDictionaryAliasPutOverwriteUndefReinsertSequence(t *testing.T) {
 	runConsumed("put", dictObject, canonical, value(60))
 	assertValue(60)
 }
+
+
+// TestDictionaryUndefMissingKeyIsIdempotent verifies that undef of an absent
+// key is a successful no-op and remains safe across repeated calls.
+func TestDictionaryUndefMissingKeyIsIdempotent(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(6, 4, 40)
+	if err != nil { t.Fatal(err) }
+	dictionary, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	existingKey := object.Object{Kind: object.LiteralNameKind, Value: "still-here"}
+	missingKey := object.Object{Kind: object.LiteralNameKind, Value: "already-absent"}
+	existingValue := object.Object{Kind: object.IntegerKind, Value: int64(17)}
+	if err := dictionary.Put(existingKey, existingValue); err != nil { t.Fatal(err) }
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+
+	for attempt := 1; attempt <= 3; attempt++ {
+		context.OperandStack.Clear()
+		if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(missingKey); err != nil { t.Fatal(err) }
+		beforeEntries := dictionary.Entries()
+		if err := registry.Execute("undef", context); err != nil {
+			t.Fatalf("undef absent key attempt %d: %v", attempt, err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("undef attempt %d left %d operands", attempt, context.OperandStack.Len())
+		}
+		if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) {
+			t.Fatalf("undef attempt %d changed entries: before=%#v after=%#v", attempt, beforeEntries, dictionary.Entries())
+		}
+		if dictionary.Len() != 1 || dictionary.Capacity() != 2 {
+			t.Fatalf("undef attempt %d changed len/capacity to %d/%d", attempt, dictionary.Len(), dictionary.Capacity())
+		}
+	}
+
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(missingKey); err != nil { t.Fatal(err) }
+	if err := registry.Execute("known", context); err != nil { t.Fatalf("known absent key: %v", err) }
+	known, err := context.OperandStack.Pop()
+	if err != nil || known.Kind != object.BooleanKind || known.Value != false {
+		t.Fatalf("known(absent) = %#v, err=%v; want false", known, err)
+	}
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(existingKey); err != nil { t.Fatal(err) }
+	if err := registry.Execute("get", context); err != nil { t.Fatalf("get preserved key: %v", err) }
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(17) {
+		t.Fatalf("get(preserved) = %#v, err=%v; want 17", got, err)
+	}
+}
