@@ -886,3 +886,14 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Both primary CI Run #1360 (`ubuntu-24.04`) and the fallback Runner Diagnostic (`ubuntu-slim`) were triggered. Both jobs completed as failures with empty step arrays; neither reached checkout, setup-go, or any Go command.
 - This confirms a hosted-runner startup/allocation issue across both configured runner labels, not a Go source/test failure. Local execution remains unavailable because the environment cannot resolve github.com.
 - No coverage profile was produced. Lexer / Parser statement coverage remains unmeasured and the 100% target is not accepted.
+
+
+## 2026-12-18 — Lexer numeric grammar and name fallback increment 06
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-06.md`.
+- Reviewed `parseNumber`, `numericSyntax`, radix/decimal digit validators, signed decimal validation, and `realSyntax` against the focused tests for strict PostScript numeric grammar, range boundaries, radix conversion, invalid Go-only forms, and numeric lookalikes that must remain names.
+- Reviewed `Next`, `scanWord`, and `scanName` dispatch boundaries, including delimiters, binary-token introducers, empty names, and malformed name escapes.
+- Confirmed test organization remains concentrated in `lexer/lexer_test.go` and `parser/parser_test.go`; no scattered test files were added.
+- No evidence-backed independent missing branch was identified, so no duplicate tests or speculative production edits were made.
+- No Go tests or coverprofiles were produced. Both hosted runner paths continue to fail before executing steps; local environment cannot resolve github.com.
+- Lexer / Parser statement coverage remains unmeasured; neither 100% target is accepted.
