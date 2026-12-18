@@ -105,7 +105,7 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 		if !value.Executable { return stack.Push(normalizeRuntimeObject(value)) }
 		if value.Children != nil || value.Value == nil { return pushExecutionObjects(stack, value.Children) }
 		if array, ok := value.Value.(*object.Array); ok && array != nil {
-			values, err := array.Values()
+			values, err := array.ExecutableValues()
 			if err != nil { return err }
 			return pushExecutionObjects(stack, values)
 		}
