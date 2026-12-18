@@ -1033,3 +1033,16 @@
 - [x] 验证空 String 旁边的非空 String 偏移越界时仍被拒绝，错误位置及 offset 8 游标保留正确。
 - [x] 测试复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改；未对未明确规定的部分重叠字符串行为作假设。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
+
+
+
+### Increment 212 — Parser zero-length slice-view aliasing
+
+- [x] 审计 Parser 快照克隆器的 full-capacity slice region 发现与 len/cap 窗口重建逻辑。
+- [x] 归档计划：`docs/plans/2026-12-18-parser-zero-length-slice-view-aliasing-increment-212.md`。
+- [x] 在既有 `parser/parser_test.go` 新增 `TestNewPreservesZeroLengthSliceViewAliases`。
+- [x] 覆盖 `[]any` 与 `[]byte` 的 len=0、cap=3 视图及其重叠非空视图。
+- [x] 验证快照保留 len/cap；在零长度视图上 append 后，重叠快照视图可观察到写入。
+- [x] 验证 append 不会修改调用方原始 backing storage。
+- [x] 无新增测试文件、无生产代码修改。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：当前环境无法访问 GitHub 克隆仓库，尚无实际 Go 命令输出，未验证。
