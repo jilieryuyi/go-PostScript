@@ -618,3 +618,12 @@
 - Formatting, focused tests, full suite, and independent coverage remain pending actual execution.
 
 - CI follow-up: Go CI #1669 and Runner Diagnostic #1283 failed without usable job steps or logs_url. No local Go test execution is established; no test success is claimed.
+
+## 2026-12-18 — Lexer ASCII85 name, string, whitespace, and EOF boundaries increment 140
+
+- Added `TestLexASCII85AdjacentNamesAndStringForms` for LiteralName, ImmediatelyEvaluatedName, ordinary strings, and hexadecimal strings directly after ASCII85.
+- Asserted token kinds, decoded values, raw source text, exact Start / End positions, and EOF offset.
+- Added `TestLexASCII85MixedWhitespaceCommentAndStableEOF` for spaces, TAB, comments, LF / CR / CRLF, following-name positions, and repeated EOF stability.
+- Reused `lexer/lexer_test.go`; no new test file and no production code changes.
+- Plan: `docs/plans/2026-12-18-lexer-coverage-increment-140.md`; test commit: `804f1ebb6b6d1501845bc89a3385a125086cc837`.
+- Formatting, focused tests, full suite, and independent coverage remain pending actual execution.
