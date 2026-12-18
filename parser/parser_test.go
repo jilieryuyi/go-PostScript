@@ -5251,6 +5251,51 @@ func TestCloneTokenValuePreservesMutuallyRecursiveInterfaceSlices(t *testing.T) 
 
 // TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens verifies
 // that one snapshot context clones a mutually recursive pair exactly once.
+// TestNewPreservesOverlappingBinaryObjectTableBackingAcrossSequences verifies
+// distinct BOS sequence pointers retain overlapping Objects storage in the
+// parser snapshot, including the capacity tail shared by both views.
+func TestNewPreservesOverlappingBinaryObjectTableBackingAcrossSequences(t *testing.T) {
+	backing := make([]lexer.BinaryObject, 3)
+	firstView := backing[:2]
+	secondView := backing[1:3]
+	first := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: firstView}
+	second := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: secondView}
+	backing[0] = lexer.BinaryObject{Type: 1, Value: int64(10)}
+	backing[1] = lexer.BinaryObject{Type: 1, Value: int64(20)}
+	backing[2] = lexer.BinaryObject{Type: 1, Value: int64(30)}
+
+	parser := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first},
+		{Kind: lexer.BinaryObjectSequence, Value: second},
+	})
+	clonedFirst := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	clonedSecond := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	if clonedFirst == first || clonedSecond == second {
+		t.Fatal("New retained caller-owned sequence pointers")
+	}
+	if len(clonedFirst.Objects) != 2 || cap(clonedFirst.Objects) != 3 ||
+		len(clonedSecond.Objects) != 2 || cap(clonedSecond.Objects) != 2 {
+		t.Fatalf("cloned object table len/cap = %d/%d and %d/%d, want 2/3 and 2/2",
+			len(clonedFirst.Objects), cap(clonedFirst.Objects), len(clonedSecond.Objects), cap(clonedSecond.Objects))
+	}
+	firstFull := clonedFirst.Objects[:cap(clonedFirst.Objects)]
+	if &firstFull[1] != &clonedSecond.Objects[0] {
+		t.Fatal("overlapping BOS object-table views lost shared backing identity")
+	}
+	backing[1].Value = int64(99)
+	if clonedFirst.Objects[1].Value != int64(20) || clonedSecond.Objects[0].Value != int64(20) {
+		t.Fatal("parser snapshot aliases caller-owned object-table backing")
+	}
+	clonedSecond.Objects[0].Value = int64(77)
+	if clonedFirst.Objects[1].Value != int64(77) {
+		t.Fatal("mutating one cloned object-table view was not visible through the overlapping view")
+	}
+	firstFull[2].Value = int64(88)
+	if clonedSecond.Objects[:cap(clonedSecond.Objects)][1].Value != int64(88) {
+		t.Fatal("capacity-tail object-table alias was not preserved")
+	}
+}
+
 func TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens(t *testing.T) {
 	first := &lexer.BinaryObjectSequence{
 		TokenType: 128,
@@ -6971,7 +7016,7 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 	t.Run("interface slice", func(t *testing.T) {
 		sourceBytes := []byte{1, 2, 3}
 		source := []any{int64(7), sourceBytes}
-		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil).([]any)
+		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil, nil).([]any)
 		if len(cloned) != len(source) || cloned[0] != int64(7) {
 			t.Fatalf("cloned interface slice = %#v, want [7 byte-slice]", cloned)
 		}
@@ -7032,7 +7077,7 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 		fullBacking := backing[:cap(backing)]
 		fullBacking[1] = lexer.BinaryObject{Type: 3, Value: []any{sequence}}
 
-		cloned, ok := cloneTokenValueWithSeen(sequence, sequences, nil, nil).(*lexer.BinaryObjectSequence)
+		cloned, ok := cloneTokenValueWithSeen(sequence, sequences, nil, nil, nil).(*lexer.BinaryObjectSequence)
 		if !ok || cloned == nil || cloned == sequence {
 			t.Fatalf("sequence clone = %#v, want a distinct non-nil sequence", cloned)
 		}
@@ -7059,29 +7104,29 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 
 	t.Run("nil and zero-capacity payloads", func(t *testing.T) {
 		var nilSequence *lexer.BinaryObjectSequence
-		clonedSequence, ok := cloneTokenValueWithSeen(nilSequence, sequences, nil, nil).(*lexer.BinaryObjectSequence)
+		clonedSequence, ok := cloneTokenValueWithSeen(nilSequence, sequences, nil, nil, nil).(*lexer.BinaryObjectSequence)
 		if !ok || clonedSequence != nil {
 			t.Fatalf("nil sequence clone = %#v (%T), want typed nil sequence", clonedSequence, clonedSequence)
 		}
 
 		var nilAny []any
-		clonedNilAny, ok := cloneTokenValueWithSeen(nilAny, sequences, nil, nil).([]any)
+		clonedNilAny, ok := cloneTokenValueWithSeen(nilAny, sequences, nil, nil, nil).([]any)
 		if !ok || clonedNilAny != nil {
 			t.Fatalf("nil interface-slice clone = %#v (%T), want typed nil slice", clonedNilAny, clonedNilAny)
 		}
 		var nilBytes []byte
-		clonedNilBytes, ok := cloneTokenValueWithSeen(nilBytes, sequences, nil, nil).([]byte)
+		clonedNilBytes, ok := cloneTokenValueWithSeen(nilBytes, sequences, nil, nil, nil).([]byte)
 		if !ok || clonedNilBytes != nil {
 			t.Fatalf("nil byte-slice clone = %#v (%T), want typed nil slice", clonedNilBytes, clonedNilBytes)
 		}
 
 		emptyAny := make([]any, 0)
-		clonedEmptyAny, ok := cloneTokenValueWithSeen(emptyAny, sequences, nil, nil).([]any)
+		clonedEmptyAny, ok := cloneTokenValueWithSeen(emptyAny, sequences, nil, nil, nil).([]any)
 		if !ok || clonedEmptyAny == nil || len(clonedEmptyAny) != 0 || cap(clonedEmptyAny) != 0 {
 			t.Fatalf("zero-capacity interface-slice clone = %#v (%T), want non-nil empty slice", clonedEmptyAny, clonedEmptyAny)
 		}
 		emptyBytes := make([]byte, 0)
-		clonedEmptyBytes, ok := cloneTokenValueWithSeen(emptyBytes, sequences, nil, nil).([]byte)
+		clonedEmptyBytes, ok := cloneTokenValueWithSeen(emptyBytes, sequences, nil, nil, nil).([]byte)
 		if !ok || clonedEmptyBytes == nil || len(clonedEmptyBytes) != 0 || cap(clonedEmptyBytes) != 0 {
 			t.Fatalf("zero-capacity byte-slice clone = %#v (%T), want non-nil empty slice", clonedEmptyBytes, clonedEmptyBytes)
 		}
@@ -7371,7 +7416,7 @@ func TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles(t 
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			anyRegions, byteRegions := prepareTokenSliceClones(tt.values)
+			anyRegions, byteRegions, objectRegions := prepareTokenSliceClones(tt.values)
 			if len(anyRegions) != 0 {
 				t.Errorf("any slice regions = %d, want 0", len(anyRegions))
 			}
