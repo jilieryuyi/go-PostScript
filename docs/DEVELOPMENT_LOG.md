@@ -4770,3 +4770,5 @@
 - Reused vm/vm_test.go; no additional test file.
 - Plan: docs/plans/2026-12-19-vm-putinterval-overlapping-composites-increment-497.md.
 - Local gofmt and Go tests have not been executed; CI pending.
+
+- Increment 497 CI: Go CI Run 50411023776 and Runner Diagnostic Run 50411023860 failed for test commit f004ae75. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
