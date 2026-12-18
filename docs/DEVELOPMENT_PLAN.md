@@ -981,3 +981,13 @@ go test -cover ./...
 - P39-06：待执行；需实际运行 Parser tests 并生成 coverprofile。
 - 新增 TestParseBinaryObjectSequenceValidatesOnlyMaterializedRecords：未引用的 Type 7 尾记录不应污染顶层解析；通过数组引用到达的 Type 7 记录必须报错，且不返回部分 Program。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-40：BOS 空名称载荷边界
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-40.md
+
+- P40-01 至 P40-05、P40-07：已完成（审计 Type 3/6 长度覆盖、增加空普通名称/已解析系统名称/未解析编码系统名称矩阵、测试集中、计划归档）。
+- P40-06：待执行；需实际运行 Parser tests 并生成 coverprofile。
+- 新增 TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries，覆盖 Type 3、Type 6 的零字节名称以及 0xffff 系统名称长度哨兵路径。
+- 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未测量、未验收。
