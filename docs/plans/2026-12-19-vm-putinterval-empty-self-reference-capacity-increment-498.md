@@ -13,8 +13,8 @@ Complete the next putinterval edge-case matrix for empty composites, identical s
 
 ## Checklist
 - [x] Inspect current putinterval range checks, source snapshots, and slice capacity behavior.
-- [ ] Add empty composite and same-reference tests.
-- [ ] Add capacity-constrained inline Array overlap test.
+- [x] Add empty composite and same-reference tests.
+- [x] Add capacity-constrained inline Array overlap test.
 - [ ] Run gofmt and focused go test ./vm.
 - [ ] Run go test ./....
 - [ ] Inspect CI and record observed outcome.
