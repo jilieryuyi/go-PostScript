@@ -1993,3 +1993,10 @@
 - Runtime validation is pending CI runner inspection; do not treat runner failures as code test failures.
 
 - Increment 258 validation: Go CI run 50337901756 and Runner Diagnostic 50337901826 failed with zero job steps. No tests executed; this remains a runner/infrastructure issue and does not block the next increment.
+
+
+### Increment 259 — dictionary key semantics and capacity reuse
+- Expanded object-level dictionary key round-trip tests to all currently supported scalar kinds, including encoded system names. Composite keys remain intentionally rejected.
+- Verified delete/reinsert capacity reuse, stable insertion order after deletion, and deletion of an absent key.
+- Added VM-level key contract coverage across get/put/known/undef for string, integer, boolean, and real keys, plus failure atomicity for composite keys and mixed dictionary/array copy operands.
+- Tests remain unexecuted: local Go 1.23.2 is available but this environment has no repository checkout; GitHub CI/Runner Diagnostic both fail with zero steps.
