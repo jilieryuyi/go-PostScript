@@ -13,10 +13,10 @@ Lock down array `copy` behavior for empty arrays, zero-length interval views, an
 
 ## Checklist
 - [x] Inspect existing array-copy tests and interval-view semantics.
-- [ ] Extend the existing array-copy test with empty/zero-length/boundary cases.
-- [ ] Assert successful no-op copies return the original destination.
-- [ ] Assert exact-boundary copies update only the intended destination range.
-- [ ] Update plan, cumulative status, and development log.
+- [x] Extend the existing array-copy test with empty/zero-length/boundary cases.
+- [x] Assert successful no-op copies return the original destination.
+- [x] Assert exact-boundary copies update only the intended destination range.
+- [x] Update plan, cumulative status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution status.
 - [ ] Inspect push CI; infrastructure failures do not block development.
 
