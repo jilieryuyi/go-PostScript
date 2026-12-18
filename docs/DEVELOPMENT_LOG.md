@@ -4707,3 +4707,12 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 491 CI: Go CI #2225 and Runner Diagnostic #1839 failed for implementation commit ed50c688. Local formatting and Go tests were not executed; cause is not inferred.
+
+
+### Increment 492 — Empty Array interval boundaries
+- Added TestArrayIntervalEmptyBoundaryAndZeroLengthPutInterval to existing vm/vm_test.go.
+- Covers getinterval(len, 0) for managed and inline arrays, nested empty managed Slice, and empty-source putinterval at the end boundary.
+- Verifies operand consumption and unchanged original values.
+- No production changes and no new test file.
+- Plan: docs/plans/2026-12-19-vm-array-empty-interval-increment-492.md.
+- Local gofmt and Go tests have not been executed; CI pending.
