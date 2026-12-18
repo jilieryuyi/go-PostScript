@@ -3408,3 +3408,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 计划提交：`296f2fc2483bf58fca0a90f26b52aa64852bec38`。
 - 生产实现提交：`da1a45711ce52c1e050d02103e36eabae2eeaff8`。
 - 测试提交：`f0488ffa7c553378ab1cd7c31facabb8ecc8e8d1`；编码名称索引修正：`f48d0a0c02777dc282ed8c3bf444af915a1680b2`。
+
+
+### Increment 327 — CI 与运行验证结果
+- [x] 测试提交 `f48d0a0c02777dc282ed8c3bf444af915a1680b2` 触发 Runner Diagnostic run `50365921802` 和 Go CI run `50365921209`，均失败。
+- [x] Job `155379888915`、`155379886551` 均返回 `steps: null`、`logs_url: null`，没有测试步骤或日志。
+- [x] 尝试本地克隆 main 以执行测试，git 报错 `Could not resolve host: github.com`；未能取得仓库源码。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] CI/DNS 故障不阻塞开发；Increment 327 代码、计划、状态和日志已归档。
