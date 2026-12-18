@@ -71,3 +71,13 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 
 - Go CI Run 50325895825 / Job 155240589462 and Runner Diagnostic Run 50325895601 / Job 155240567967 failed with empty step arrays and no actionable logs.
 - Test correctness and coverage remain unverified; this infrastructure-level ambiguity does not block subsequent increments.
+
+
+## Increment 224 — Opaque advancement and segmented CRLF
+
+- [x] Restored the missing `Lexer.advanceOpaque` implementation used by binary payload reads and `advanceN`.
+- [x] Added bounded consumption and cross-segment CRLF state handling through `pendingCR`.
+- [x] Added `TestAdvanceOpaqueMatchesEverySegmentation`: exhaustive source sequences over {ordinary, CR, LF} through length five and every possible segmentation.
+- [x] Added `TestAdvanceOpaqueBoundsAndNoOpCases` for negative, zero, oversized, EOF, and nil-receiver cases.
+- [x] Tests remain in the existing `lexer/lexer_test.go`; no extra test file.
+- [ ] gofmt, focused/full tests, and `go tool cover`: not executed; coverage remains unmeasured.
