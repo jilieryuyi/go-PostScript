@@ -1,3 +1,12 @@
+## 2026-12-18 — Parser BOS metadata consolidation increment 81
+
+- 静态审查发现 BOS 长度元数据异常矩阵已存在于 `TestBinaryObjectNodeRejectsInvalidLengthMetadata`；移除了本轮临时增加的重复独立测试函数，避免测试文件继续膨胀。
+- 在既有表格中补充 Type 6（ImmediatelyEvaluatedName）携带非 `0xffff` 长度的 EncodedSystemName 载荷场景，断言具体错误消息。
+- 测试仍集中在 `parser/parser_test.go`；无生产代码修改、无新增测试文件。
+- 测试整理提交：`262858b2cb23561f3c5fd7ba193e088943f50ca4`；增量计划：`docs/plans/2026-12-18-parser-coverage-increment-81.md`。
+- 本轮未取得真实 Go 命令输出，未执行 gofmt、`go test ./parser`、`go test ./...`，未生成 Parser/Lexer coverprofile；100.0% 语句覆盖率仍未测量、未验收。
+- CI/Runner 未提供可核验的执行步骤时，不将基础设施失败归类为源码失败，也不将其视为测试通过。
+
 ## 2026-12-18 — Parser coverage increment 80: nested binary payload rollback
 
 - 审查 BOS 与 homogeneous number array 的 parseObject 失败如何向 dictionary 解析传播。
