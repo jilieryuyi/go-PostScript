@@ -12271,3 +12271,149 @@ func TestCompositePutRangeEmptyBoundaryMatrixAndNilReceivers(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCompositeSliceNestedAliasingAndCapacityIsolation(t *testing.T) {
+	t.Run("nested array views share selected elements", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(10)},
+			{Kind: IntegerKind, Value: int64(20)},
+			{Kind: IntegerKind, Value: int64(30)},
+			{Kind: IntegerKind, Value: int64(40)},
+			{Kind: IntegerKind, Value: int64(50)},
+		})
+		outer, err := root.Slice(1, 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		inner, err := outer.Slice(1, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if inner.Len() != 1 || cap(inner.values) != 1 {
+			t.Fatalf("nested array view len/cap = %d/%d, want 1/1", inner.Len(), cap(inner.values))
+		}
+		if err := inner.Put(0, Object{Kind: IntegerKind, Value: int64(99)}); err != nil {
+			t.Fatal(err)
+		}
+		got, err := root.Get(2)
+		if err != nil || got.Value != int64(99) {
+			t.Fatalf("root element after nested write = %#v, %v; want 99", got, err)
+		}
+	})
+
+	t.Run("array append cannot overwrite adjacent parent elements", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+			{Kind: IntegerKind, Value: int64(4)},
+		})
+		view, err := root.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cap(view.values) != view.Len() {
+			t.Fatalf("array view capacity = %d, want len %d", cap(view.values), view.Len())
+		}
+		extended := append(view.values, Object{Kind: IntegerKind, Value: int64(77)})
+		if len(extended) != 3 || extended[2].Value != int64(77) {
+			t.Fatalf("appended array view = %#v", extended)
+		}
+		got, err := root.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := []Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+			{Kind: IntegerKind, Value: int64(4)},
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("parent array changed after append: got %#v, want %#v", got, want)
+		}
+	})
+
+	t.Run("empty array view append cannot reach parent tail", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(5)},
+			{Kind: IntegerKind, Value: int64(6)},
+		})
+		empty, err := root.Slice(1, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cap(empty.values) != 0 {
+			t.Fatalf("empty array view capacity = %d, want 0", cap(empty.values))
+		}
+		extended := append(empty.values, Object{Kind: IntegerKind, Value: int64(88)})
+		if len(extended) != 1 || extended[0].Value != int64(88) {
+			t.Fatalf("appended empty array view = %#v", extended)
+		}
+		got, err := root.Get(1)
+		if err != nil || got.Value != int64(6) {
+			t.Fatalf("parent tail after empty-view append = %#v, %v; want 6", got, err)
+		}
+	})
+
+	t.Run("nested string views share selected bytes", func(t *testing.T) {
+		root := StringFromText("abcdef")
+		outer, err := root.Slice(1, 5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		inner, err := outer.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if inner.Len() != 2 || cap(inner.bytes) != 2 {
+			t.Fatalf("nested string view len/cap = %d/%d, want 2/2", inner.Len(), cap(inner.bytes))
+		}
+		if err := inner.Put(0, 'X'); err != nil {
+			t.Fatal(err)
+		}
+		got, err := root.Text()
+		if err != nil || got != "abXdef" {
+			t.Fatalf("root string after nested write = %q, %v; want abXdef", got, err)
+		}
+	})
+
+	t.Run("string append cannot overwrite adjacent parent bytes", func(t *testing.T) {
+		root := StringFromText("abcd")
+		view, err := root.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cap(view.bytes) != view.Len() {
+			t.Fatalf("string view capacity = %d, want len %d", cap(view.bytes), view.Len())
+		}
+		extended := append(view.bytes, 'X')
+		if string(extended) != "bcX" {
+			t.Fatalf("appended string view = %q, want bcX", extended)
+		}
+		got, err := root.Text()
+		if err != nil || got != "abcd" {
+			t.Fatalf("parent string changed after append: %q, %v; want abcd", got, err)
+		}
+	})
+
+	t.Run("empty string view append cannot reach parent tail", func(t *testing.T) {
+		root := StringFromText("xy")
+		empty, err := root.Slice(1, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cap(empty.bytes) != 0 {
+			t.Fatalf("empty string view capacity = %d, want 0", cap(empty.bytes))
+		}
+		extended := append(empty.bytes, 'Z')
+		if string(extended) != "Z" {
+			t.Fatalf("appended empty string view = %q, want Z", extended)
+		}
+		got, err := root.Text()
+		if err != nil || got != "xy" {
+			t.Fatalf("parent string changed after empty-view append: %q, %v; want xy", got, err)
+		}
+	})
+}
