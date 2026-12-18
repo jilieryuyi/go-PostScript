@@ -9185,3 +9185,64 @@ func TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently(t *testing.T
 		t.Fatalf("mutating first cyclic sibling changed second sibling leaf to %#v, want 53", got)
 	}
 }
+
+
+// TestParseBOSRepeatedCyclicSiblingsShareDepthBoundary verifies that repeated
+// cyclic references are each charged for their full materialized depth: a
+// previously completed sibling cannot make a later sibling bypass maxDepth.
+func TestParseBOSRepeatedCyclicSiblingsShareDepthBoundary(t *testing.T) {
+	makeTokens := func() []lexer.Token {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			}
+		}
+		return []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+	}
+
+	t.Run("rejects one below repeated cycle boundary", func(t *testing.T) {
+		p := NewWithMaxDepth(makeTokens(), 4)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() program = %#v, want nil on depth failure", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+			t.Fatalf("Parse() error = %#v, want nesting-depth SyntaxError", err)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Errorf("parser state after failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
+
+	t.Run("accepts both siblings at exact cycle boundary", func(t *testing.T) {
+		p := NewWithMaxDepth(makeTokens(), 5)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() at exact repeated-cycle boundary: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+			t.Fatalf("program = %#v, want one BOS root", program)
+		}
+		root := program.Nodes[0].Children[0]
+		if root.Kind != ArrayNode || len(root.Children) != 2 {
+			t.Fatalf("root = %#v, want two sibling references", root)
+		}
+		for i, sibling := range root.Children {
+			if sibling.Kind != ArrayNode || len(sibling.Children) != 1 {
+				t.Fatalf("sibling %d = %#v, want one cycle child", i, sibling)
+			}
+			cycle := sibling.Children[0]
+			if cycle.Kind != ArrayNode || len(cycle.Children) != 0 {
+				t.Fatalf("sibling %d cycle closure = %#v, want empty array", i, cycle)
+			}
+		}
+		if p.pos != 1 || p.depth != 0 {
+			t.Errorf("parser state after success = pos %d depth %d, want 1/0", p.pos, p.depth)
+		}
+	})
+}
