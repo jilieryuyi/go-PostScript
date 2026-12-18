@@ -2547,3 +2547,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI job/steps 状态待检查。
 
 - Increment 269 CI：Go CI run `50342699497`（job `155299161855`）和 Runner Diagnostic run `50342699539`（job `155299162306`）均失败且 steps 为空，没有实际执行测试。gofmt、定向 VM 测试和 `go test ./...` 未验证，不宣称通过。
+
+
+### Increment 270 — 混合控制流退出与连续错误恢复
+- [x] 增加 exit 穿越内层 stopped 并终止最近外层 loop 的解释器测试。
+- [x] 验证 stopped 内部待执行对象和 stopped 后续 continuation 被丢弃，但 loop 之后的程序仍执行。
+- [x] 增加 loop 内执行 stop 的测试，验证 stopped 返回 true，外层 loop continuation 保留并可正常 exit。
+- [x] 同一个 Interpreter 连续触发两次 undefined-name 错误，逐次检查执行栈长度和底层槽位均已清理。
+- [x] 验证连续错误后同一个 Interpreter 可以再次成功执行。
+- [x] 测试集中在现有 vm/vm_test.go，没有新增测试文件。
+- [x] 计划归档至 docs/plans/2026-12-19-vm-mixed-control-unwinding-increment-270.md。
+- [ ] gofmt、定向 VM 测试和 go test ./... 等待实际执行。
+- [ ] CI job/steps 待检查。
