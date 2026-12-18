@@ -17,8 +17,8 @@ Lock down integer-count `copy` behavior for zero, negative, insufficient operand
 
 ## Checklist
 - [x] Inspect integer operand validation and count/index arithmetic.
-- [ ] Add zero-count success on a full operand stack.
-- [ ] Add negative, insufficient-operand, and malformed-payload failure tests with unchanged stack.
-- [ ] Update plan, status, and development log.
+- [x] Add zero-count success on a full operand stack.
+- [x] Add negative, insufficient-operand, and malformed-payload failure tests with unchanged stack.
+- [x] Update plan, status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution.
 - [ ] Inspect push CI; infrastructure failures do not block development.
