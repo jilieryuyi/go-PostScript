@@ -1933,3 +1933,13 @@
 - [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unavailable/unverified.
 - [x] Inspect GitHub Actions: Go CI run 50358329655 and Runner Diagnostic run 50358329817 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+
+
+## Increment 308 — Nested dictionary shadowing across undef/store/where/load
+- [x] Audit existing nested-scope, store, undef, where, and load tests.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-nested-dictionary-undef-store-visibility-increment-308.md`.
+- [x] Add `TestInterpreterUndefRevealsOuterDefinitionAndStoreUpdatesIt` to existing `vm/vm_test.go`.
+- [x] Cover inner shadow lookup, `where` identity before/after `undef`, outer fallback lookup, `store` targeting the newly visible outer definition, and scope exit.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unavailable/unverified.
+- [ ] Inspect GitHub Actions; initial push-workflow lookup for test commit `c401c43` returned no runs; follow-up inspection pending.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
