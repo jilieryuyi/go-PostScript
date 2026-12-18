@@ -4189,3 +4189,93 @@ func TestInterpreterRepeatedErrorsDoNotRetainExecutionMarkers(t *testing.T) {
 		t.Fatalf("result after repeated errors = %#v, %v; want 904", value, err)
 	}
 }
+
+
+func TestInterpreterExitInsideStoppedTargetsNearestRepeat(t *testing.T) {
+	context, err := NewExecutionContext(24, 4, 300)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.NameKind, Value: "exit", Executable: true},
+					{Kind: object.IntegerKind, Value: int64(905)},
+				}},
+				{Kind: object.NameKind, Value: "stopped", Executable: true},
+				{Kind: object.IntegerKind, Value: int64(906)},
+			}},
+			{Kind: object.IntegerKind, Value: int64(907)},
+		}},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(908)},
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("Execute: %v", err) }
+	if got := context.OperandStack.Len(); got != 2 { t.Fatalf("operand depth = %d, want 2", got) }
+	top, err := context.OperandStack.Peek(0)
+	if err != nil || top.Kind != object.IntegerKind || top.Value != int64(908) { t.Fatalf("post-loop value = %#v, %v; want 908", top, err) }
+	next, err := context.OperandStack.Peek(1)
+	if err != nil || next.Kind != object.IntegerKind || next.Value != int64(907) { t.Fatalf("post-repeat value = %#v, %v; want 907", next, err) }
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack = %d, want 0", got) }
+}
+
+func TestInterpreterStopInsideStoppedWithinRepeatPreservesRepeat(t *testing.T) {
+	context, err := NewExecutionContext(24, 4, 300)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.NameKind, Value: "stop", Executable: true},
+			}},
+			{Kind: object.NameKind, Value: "stopped", Executable: true},
+			{Kind: object.IntegerKind, Value: int64(42)},
+		}},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("Execute: %v", err) }
+	if got := context.OperandStack.Len(); got != 4 { t.Fatalf("operand depth = %d, want 4", got) }
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(42)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(42)},
+		{Kind: object.BooleanKind, Value: true},
+	}
+	for index, expected := range want {
+		actual, err := context.OperandStack.Peek(index)
+		if err != nil || actual.Kind != expected.Kind || actual.Value != expected.Value {
+			t.Fatalf("operand[%d] = %#v, %v; want %#v", index, actual, err, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack = %d, want 0", got) }
+}
+
+func TestInterpreterInitialSchedulingFailureClearsPartialExecutionStack(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1)
+	if err != nil { t.Fatal(err) }
+	previous := interpreter.ExecutionStack
+	context.ExecutionStack = previous
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(909)}}},
+		{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(910)}}},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("Execute error = %v, want ErrStackOverflow", err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack = %d, want 0", got) }
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if value.Kind != object.InvalidKind || value.Value != nil || value.Executable || value.Children != nil {
+			t.Fatalf("backing slot %d retained object: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != previous { t.Fatal("context execution stack pointer was not restored after initial scheduling failure") }
+	if got := context.OperandStack.Len(); got != 0 { t.Fatalf("operand depth = %d, want 0", got) }
+}
