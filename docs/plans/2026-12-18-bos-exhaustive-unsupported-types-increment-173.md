@@ -12,7 +12,7 @@ Close gaps left by the sampled unsupported-type checks in Increment 172 by exhau
 | P173-02 | Expand unsupported type regression matrix | Completed (written) | Cover 7, 8, and every value from 11 through 255 |
 | P173-03 | Assert diagnostic and state invariants | Completed (written) | Exact type-specific message, source position, and unchanged caller path map |
 | P173-04 | Keep tests colocated | Completed | Reuse parser/parser_test.go; no new test file |
-| P173-05 | Archive plan, roadmap, status, and log | In progress | All four tracking records committed |
+| P173-05 | Archive plan, roadmap, status, and log | Completed | Plan, roadmap, status, and development log committed |
 | P173-06 | Run formatting and Go verification | Pending | Record actual results only; CI failure does not block next increment |
 
 ## Implementation record
