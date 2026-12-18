@@ -3765,3 +3765,5 @@
 - Reused the existing VM copy test; no new test file or production change.
 - Plan archive: `docs/plans/2026-12-19-vm-copy-count-boundaries-increment-401.md`.
 - gofmt and Go tests have not yet been executed; validation remains unverified.
+
+- CI follow-up: Runner Diagnostic run 50386385128 and Go CI run 50386385070 both failed with job `steps=null`; no validation steps ran. Local gofmt and test execution remain unverified.
