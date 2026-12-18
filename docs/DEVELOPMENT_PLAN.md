@@ -54,3 +54,15 @@
 - [x] Archive incremental plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 103 — restore explicit false caller-owned path entries
+
+- [x] Inspect increment 102 ownership behavior and identify loss of pre-existing false map entries.
+- [x] Capture prior value and key existence before setting the active recursion mark.
+- [x] Restore an existing false mark after a malformed sibling failure.
+- [x] Restore the same false mark after a successful retry.
+- [x] Extend the existing Parser path-restoration test; no new test file or top-level test.
+- [x] Archive incremental plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
