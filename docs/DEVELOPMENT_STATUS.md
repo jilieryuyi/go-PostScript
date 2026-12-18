@@ -1873,3 +1873,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Runner Diagnostic Run 50320076379 (#1381), Job 155220307036；Go CI Run 50320076371 (#1767), Job 155220307647：均 completed / failure。
 - Jobs API 对两个 Job 均返回 steps: null、logs_url: null，没有可用步骤级错误或测试输出。
 - 本地 gofmt 和 Go 测试未执行；测试状态未验证，不宣称通过。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Parser BOS cross-token capacity-tail identity — Increment 209
+
+- [x] 审查 BOS 对象表全容量预扫描、重叠区域合并和按视图 len/cap 重建逻辑。
+- [x] 归档增量计划：docs/plans/2026-12-18-parser-bos-cross-token-capacity-tail-identity-increment-209.md。
+- [x] 在现有 parser/parser_test.go 增加不同起始偏移、不同 len/cap 的跨 Token BOS 对象表共享测试。
+- [x] 覆盖仅能从一个 BOS 视图容量尾部访问的 sequence，并通过另一个 Token 的多层 []any 路径重复引用。
+- [x] 验证共享底层地址、视图 len/cap、循环回边、重复 sequence 身份和源数据隔离。
+- [ ] gofmt、定向测试、go test ./...：本地未执行，未验证。
