@@ -2662,4 +2662,4 @@
 - Import ordering was manually aligned with gofmt conventions; gofmt and runtime tests were not executed in this session.
 - Plan: `docs/plans/2026-12-19-dictionary-zero-capacity-empty-copy-increment-313.md`.
 - Final test commit: `0e0838d20b385ff7a49df82b36b44d366e5a493e`.
-- CI at inspection: checks `test` (`155361598251`) and `Go validation on ubuntu-slim` (`155361597789`) were queued; no outcome was available yet.
+- CI follow-up: Go CI run `50360672375` and Runner Diagnostic run `50360672258` both failed. Jobs `155361598251` and `155361597789` returned empty `steps: []`; no test command ran and no test output exists. Classify as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
