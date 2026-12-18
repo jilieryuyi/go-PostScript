@@ -1295,16 +1295,33 @@ func TestSyntaxErrorWithoutPosition(t *testing.T) {
 }
 
 func TestParseHomogeneousArrayHonorsEnclosingCompositeDepth(t *testing.T) {
-	source := []byte{'[', 149, 0, 0, 1, 0, 0, 0, 1, ']'}
-	tokens, err := lexer.New(source).All()
-	if err != nil {
-		t.Fatal(err)
+	// Binary homogeneous-number arrays are composite AST nodes too. Verify
+	// that every ASCII composite parent consumes one level of the same budget.
+	tests := []struct {
+		name   string
+		prefix []byte
+		suffix []byte
+	}{
+		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
+		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
+		{name: "dictionary", prefix: []byte{'<', '<'}, suffix: []byte{'>' , '>'}},
 	}
-	if _, err := NewWithMaxDepth(tokens, 1).Parse(); err == nil {
-		t.Fatal("expected homogeneous array inside an array to exceed max depth 1")
-	}
-	if _, err := NewWithMaxDepth(tokens, 2).Parse(); err != nil {
-		t.Fatalf("depth 2 should accept one ASCII array containing a homogeneous array: %v", err)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := append([]byte{}, tt.prefix...)
+			source = append(source, 149, 0, 0, 1, 0, 0, 0, 1)
+			source = append(source, tt.suffix...)
+			tokens, err := lexer.New(source).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := NewWithMaxDepth(tokens, 1).Parse(); err == nil {
+				t.Fatal("expected nested homogeneous array to exceed max depth 1")
+			}
+			if _, err := NewWithMaxDepth(tokens, 2).Parse(); err != nil {
+				t.Fatalf("depth 2 should accept one ASCII composite containing a homogeneous array: %v", err)
+			}
+		})
 	}
 }
 
