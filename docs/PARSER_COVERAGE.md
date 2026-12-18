@@ -1,3 +1,8 @@
+### Increment 83 — runner outcome
+
+- Go CI #1597 Job `155096133639` and Runner Diagnostic #1211 Job `155096133408` both failed with `steps=null` and `logs_url=null`.
+- Fetching the Go CI job log returned HTTP 404 BlobNotFound. No Go test output or coverage profile is available. Increment 83 test code remains execution-unverified; Parser/Lexer 100% statement coverage remains unmeasured and unaccepted.
+
 ## 2026-12-18 — Parser BOS Type 6 encoded-name attribute increment 83
 
 - Extended the existing `TestBinaryObjectNodeExecutableAttributeMatrix` with a Type 6 `EncodedSystemName{Literal:true}` case and outer `Executable:false`.
