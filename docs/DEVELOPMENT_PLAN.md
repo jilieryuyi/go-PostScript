@@ -961,3 +961,13 @@ go test -cover ./...
 - P37-06：待执行；需实际运行 Parser tests 并生成 coverprofile。
 - 新增 TestParseObjectPreservesCursorOnInvalidAtomicPayloads，覆盖 Integer/Real/Name/LiteralName/ImmediatelyEvaluatedName/String/Boolean/EncodedName/Null/Mark；逐项检查 SyntaxError.Position 和 Parser.pos。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-38：BOS UTF-8 字节长度语义
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-38.md
+
+- P38-01 至 P38-05、P38-07：已完成（审计 Type 3/5/6 长度校验、增加多字节 UTF-8 正反向矩阵、断言 AST 保留原始字符串、测试集中与计划归档）。
+- P38-06：待执行；需实际运行 Parser tests 并生成 coverprofile。
+- 新增 TestBinaryObjectNodeUsesByteLengthForUTF8PayloadMetadata，覆盖 Name、ImmediatelyEvaluatedName、String；正确 UTF-8 字节长度接受，错误的字符数长度拒绝。
+- 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未测量、未验收。
