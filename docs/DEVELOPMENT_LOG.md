@@ -1470,3 +1470,13 @@
 - Go CI Run 50320952010 (#1770), Job 155223386681, and Runner Diagnostic Run 50320951991 (#1384), Job 155223385671, completed with failure.
 - The Jobs API returned steps: null and logs_url: null for both jobs; no failing step or test output was available.
 - Local gofmt and Go tests were not executed; test status remains unverified. CI failure does not block further development.
+
+
+
+### Increment 212 — Parser zero-length slice-view aliasing
+
+- Reviewed the Parser snapshot clone pre-scan and full-capacity region reconstruction. Existing coverage exercised non-empty overlapping views and capacity-tail aliases, but did not directly assert a zero-length view with positive capacity.
+- Added TestNewPreservesZeroLengthSliceViewAliases to the existing parser/parser_test.go. The test covers []any and []byte views with len 0 / cap 3 overlapping non-empty views.
+- Appending within each zero-length view's capacity must be visible through the overlapping cloned view while leaving the caller-owned backing array unchanged.
+- No production-code change and no new test file. Plan: docs/plans/2026-12-18-parser-zero-length-slice-view-aliasing-increment-212.md.
+- Local gofmt and Go tests were not executed: the environment could not resolve github.com to clone the repository. Test status remains unverified; no pass is claimed. CI availability does not block the next increment.
