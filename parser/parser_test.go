@@ -3274,6 +3274,36 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 			t.Fatalf("mutating first empty node changed second node: %#v", second)
 		}
 	})
+
+	t.Run("empty end-boundary sibling does not bypass self-cycle depth accounting", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 0}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			}
+		}
+		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+		if _, err := NewWithMaxDepth(tokens, 2).Parse(); err == nil {
+			t.Fatal("self-cycle closing at depth 3 must exceed max depth 2")
+		}
+		program, err := NewWithMaxDepth(tokens, 3).Parse()
+		if err != nil {
+			t.Fatalf("parse mixed empty and self-cycle graph at max depth 3: %v", err)
+		}
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+			t.Fatalf("mixed graph root shape = %#v", program.Nodes)
+		}
+		empty, cycle := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+		if empty.Kind != ArrayNode || len(empty.Children) != 0 {
+			t.Fatalf("empty end-boundary sibling = %#v, want empty array", empty)
+		}
+		if cycle.Kind != ArrayNode || len(cycle.Children) != 1 ||
+			cycle.Children[0].Kind != ArrayNode || len(cycle.Children[0].Children) != 0 {
+			t.Fatalf("self-cycle sibling was not finitely closed: %#v", cycle)
+		}
+	})
 }
 
 
