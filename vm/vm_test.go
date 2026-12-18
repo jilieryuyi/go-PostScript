@@ -6024,3 +6024,65 @@ func TestDictionaryCopyOperatorAccessFailuresAreAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestInterpreterDictionaryLookupLoadWhereStoreShareNestedScope(t *testing.T) {
+	context, err := NewExecutionContext(16, 6, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+
+	key := object.Object{Kind: object.LiteralNameKind, Value: "scope_value"}
+	inner, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	innerObject := object.Object{Kind: object.DictionaryKind, Value: inner}
+	executable := func(name string) object.Object {
+		return object.Object{Kind: object.NameKind, Value: name, Executable: true}
+	}
+	program := &object.Program{Objects: []object.Object{
+		key,
+		{Kind: object.IntegerKind, Value: int64(10)},
+		executable("def"),
+		innerObject,
+		executable("begin"),
+		key,
+		{Kind: object.IntegerKind, Value: int64(20)},
+		executable("def"),
+		{NameKind: object.NameKind, Value: "scope_value", Executable: true},
+		key,
+		executable("load"),
+		key,
+		executable("where"),
+		key,
+		{Kind: object.IntegerKind, Value: int64(30)},
+		executable("store"),
+		executable("end"),
+		{NameKind: object.NameKind, Value: "scope_value", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("Execute: %v", err) }
+
+	if got := context.OperandStack.Len(); got != 5 { t.Fatalf("operand stack length = %d, want 5", got) }
+	outerValue, _ := context.OperandStack.At(4)
+	if outerValue.Kind != object.IntegerKind || outerValue.Value != int64(10) {
+		t.Fatalf("outer executable lookup after end = %#v, want 10", outerValue)
+	}
+	whereResult, _ := context.OperandStack.At(3)
+	whereDictionary, _ := context.OperandStack.At(2)
+	if whereResult.Kind != object.BooleanKind || whereResult.Value != true || whereDictionary.Kind != object.DictionaryKind || whereDictionary.Value != inner {
+		t.Fatalf("where result = %#v, dictionary = %#v; want inner dictionary and true", whereResult, whereDictionary)
+	}
+	loadValue, _ := context.OperandStack.At(1)
+	innerExecutableValue, _ := context.OperandStack.At(0)
+	for label, value := range map[string]object.Object{"load": loadValue, "executable name": innerExecutableValue} {
+		if value.Kind != object.IntegerKind || value.Value != int64(20) {
+			t.Fatalf("%s in nested scope = %#v, want 20", label, value)
+		}
+	}
+	if got, found, err := inner.Get(key); err != nil || !found || got.Kind != object.IntegerKind || got.Value != int64(30) {
+		t.Fatalf("store did not update nearest inner definition: %#v found=%v err=%v", got, found, err)
+	}
+	if got, found, err := context.UserDictionary.Get(key); err != nil || !found || got.Kind != object.IntegerKind || got.Value != int64(10) {
+		t.Fatalf("store modified outer definition: %#v found=%v err=%v", got, found, err)
+	}
+	if context.DictionaryStack.Len() != 2 { t.Fatalf("dictionary stack depth after end = %d, want 2", context.DictionaryStack.Len()) }
+}
