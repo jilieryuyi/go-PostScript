@@ -19,12 +19,24 @@ Make the `systemdict` and `userdict` VM operators reject incomplete execution co
 ## Checklist
 - [x] Inspect current operators and existing bootstrap tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Harden `systemdict` and `userdict` dependency checks.
-- [ ] Test nil context, missing operand stack, uninitialized dictionary, successful identity, and stack overflow preservation.
+- [x] Harden `systemdict` and `userdict` dependency checks for nil execution contexts and missing operand stacks.
+- [x] Add table-driven tests for nil context, missing operand stack, uninitialized dictionary, successful identity, and stack overflow preservation.
 - [ ] Run gofmt and focused tests when a Go runner is available.
 - [ ] Run `go test ./...` when a Go runner is available.
-- [ ] Inspect CI workflow runs and record infrastructure outcomes.
-- [ ] Update development plan, status, and log with completion and validation state.
+- [x] Inspect push workflow runs for the test commit; no workflow run was returned, so CI validation remains unavailable.
+- [x] Update development plan, status, and log with completion and validation state.
 
 ## Validation policy
 Never mark gofmt or tests as passed without execution evidence. CI initialization failures do not block the next increment.
+
+
+## Implementation record
+- Both operators now reject nil execution contexts and missing operand stacks before reading dictionary metadata.
+- Existing uninitialized-dictionary errors and dictionary pointer identity are preserved.
+- Added `TestSystemAndUserDictionaryOperatorsRejectIncompleteContextsAtomically` to the existing `vm/vm_test.go`; no new test file.
+- Production commit: `d9897a2dfe402f65cd8a836e1188e2f1296a4765`.
+- Test commit: `ea3e11875ec2f5da3ac8690dcdd9056ff7c3161a`.
+
+## Validation record
+- No local Go runner is available; gofmt, focused tests, and `go test ./...` remain unexecuted/unverified.
+- No push-triggered workflow run was returned for the test commit. Do not mark formatting or tests as passed.
