@@ -360,3 +360,64 @@ func TestDictionaryOperatorsRejectInvalidInputWithoutConsumingOperands(t *testin
 	if err := registry.Execute("begin", context); err == nil { t.Fatal("begin accepted integer") }
 	if context.OperandStack.Len() != 1 { t.Fatal("invalid begin changed operand stack") }
 }
+
+
+func TestStoreUpdatesNearestDefinitionAndDefinesMissingKey(t *testing.T) {
+	context, _ := NewExecutionContext(12, 4, 40)
+	outer, _ := object.NewDictionary(4)
+	inner, _ := object.NewDictionary(4)
+	key := object.Object{Kind: object.LiteralNameKind, Value: "count"}
+	if err := outer.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(outer); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(inner); err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("store", context); err != nil { t.Fatal(err) }
+	if got, found, _ := outer.Get(key); !found || got.Value != int64(2) { t.Fatalf("outer stored value = %#v, found %v", got, found) }
+	if inner.Len() != 0 { t.Fatal("store shadowed an existing outer definition") }
+
+	newKey := object.Object{Kind: object.StringKind, Value: "new"}
+	if err := context.OperandStack.Push(newKey); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("store", context); err != nil { t.Fatal(err) }
+	if got, found, _ := inner.Get(newKey); !found || got.Value != true { t.Fatalf("inner stored value = %#v, found %v", got, found) }
+}
+
+func TestWhereReturnsNearestDictionaryOrFalse(t *testing.T) {
+	context, _ := NewExecutionContext(8, 3, 30)
+	outer, _ := object.NewDictionary(2)
+	inner, _ := object.NewDictionary(2)
+	key := object.Object{Kind: object.LiteralNameKind, Value: "x"}
+	if err := outer.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := inner.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(outer); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(inner); err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	if err := registry.Execute("where", context); err != nil { t.Fatal(err) }
+	truth, _ := context.OperandStack.Pop()
+	dictObject, _ := context.OperandStack.Pop()
+	if truth.Kind != object.BooleanKind || truth.Value != true || dictObject.Value != inner { t.Fatalf("where result = %#v %#v", dictObject, truth) }
+	missing := object.Object{Kind: object.LiteralNameKind, Value: "missing"}
+	if err := context.OperandStack.Push(missing); err != nil { t.Fatal(err) }
+	if err := registry.Execute("where", context); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Pop(); got.Kind != object.BooleanKind || got.Value != false { t.Fatalf("missing where result = %#v", got) }
+}
+
+func TestInterpreterDictionaryDefinitionShadowsBuiltinOperator(t *testing.T) {
+	context, _ := NewExecutionContext(8, 2, 30)
+	dictionary, _ := object.NewDictionary(4)
+	if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.LiteralNameKind, Value: "add"},
+		{Kind: object.IntegerKind, Value: int64(99)},
+		{Kind: object.NameKind, Value: "def", Executable: true},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(99) { t.Fatalf("shadowed add = %#v, %v", got, err) }
+}
