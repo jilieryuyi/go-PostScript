@@ -4697,3 +4697,47 @@ func TestControlScopeExecutionBudgetExactBoundary(t *testing.T) {
 		})
 	}
 }
+
+
+func TestNestedRepeatExecutesDynamicExecutableArraysInOrder(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 200)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+
+	dynamicArray := object.Object{
+		Kind: object.ArrayKind,
+		Executable: true,
+		Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.NameKind, Value: "add", Executable: true},
+		}),
+	}
+	innerProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{dynamicArray}}
+	outerProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		innerProcedure,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		outerProcedure,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute nested repeat with dynamic executable array: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth = %d, want 1", got)
+	}
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Kind != object.IntegerKind || result.Value != int64(4) {
+		t.Fatalf("nested repeat result = %#v, %v; want integer 4", result, err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after nested repeat = %d, want 0", got)
+	}
+}
