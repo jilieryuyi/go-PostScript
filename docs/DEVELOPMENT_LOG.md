@@ -4805,3 +4805,12 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 500 CI: Go CI Run 50411581525 and Runner Diagnostic Run 50411581561 failed for test commit b48fc82e. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
+
+
+### Increment 501 — putinterval access permissions
+- Added Array and String source permission cases: ReadOnly is readable; ExecuteOnly and NoAccess are rejected.
+- Added destination permission cases for ReadOnly, ExecuteOnly, and NoAccess.
+- Failure cases verify operands remain and backing data is unchanged; restricted targets are inspected through a separately retained writable alias.
+- Reused vm/vm_test.go; no new test file.
+- Plan: docs/plans/2026-12-19-vm-putinterval-access-permissions-increment-501.md.
+- Local gofmt and Go tests have not been executed; CI pending.
