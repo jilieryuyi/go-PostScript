@@ -1,3 +1,9 @@
+## 2026-12-18 — Parser 默认深度回归测试 CI 跟进
+
+- 测试提交 `b6e9bb2794b660142077ddfb08ed624ef313b253` 对应 Go CI Run `50244298353`（#1355），Job `154964116286` failure；Jobs API 返回 `steps=null`、`logs_url=null`。
+- 没有 Go 测试输出、步骤或覆盖率 artifact 证据。新增测试仍未执行，不能归类为代码测试失败，也不能标记通过。
+- main 当前文档归档 HEAD 为 `d1a623e55c342dc5cbdcdb9efb80ab7d06215f78`。详细状态已同步至增量计划与开发状态。
+
 ## 2026-12-18 — Parser 非正数最大深度默认值回归测试
 
 - 静态路径审查定位到 `NewWithMaxDepth` 的 `maxDepth < 1` 默认值回退分支，补充既有 `parser/parser_test.go` 测试 `TestNewWithMaxDepthNonPositiveUsesDefaultLimit`。
