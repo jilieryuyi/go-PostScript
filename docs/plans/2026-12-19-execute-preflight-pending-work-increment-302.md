@@ -18,11 +18,11 @@ Pin the Execute preflight contract when the interpreter execution stack is alrea
 ## Checklist
 - [x] Audit Execute preflight ordering and existing execution-stack cleanup coverage.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add `TestExecutePreflightPreservesPendingExecutionWork` to existing `vm/vm_test.go`.
+- [x] Add `TestExecutePreflightPreservesPendingExecutionWork` to existing `vm/vm_test.go`.
 - [ ] Run gofmt and focused VM test if execution is available; otherwise report as unverified.
 - [ ] Run `go test ./...` if execution is available; do not claim success without actual output.
-- [ ] Inspect GitHub Actions; CI failure or runner allocation failure does not block continued development.
-- [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [x] Inspect GitHub Actions; no push run was returned for the test commit at inspection time. CI absence/failure does not block continued development.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 The regression must verify object identity/value preservation, stack depth, unchanged context execution-stack pointer, and successful subsequent execution after explicit caller cleanup. Do not conflate a preflight rejection with a started execution, whose deferred cleanup is intentionally different.
