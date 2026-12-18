@@ -14,11 +14,11 @@ Exhaustively verify PostScript parenthesized-string escape behavior for every po
 
 - [x] Inspect current scanString, byte advancement, line-ending behavior, and existing string escape tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add an exhaustive 0..255 escaped-byte matrix to existing lexer/lexer_test.go.
-- [ ] Verify token kind, decoded bytes, exact source spelling, and source span for every case.
-- [ ] Update Lexer coverage notes, development plan, status, and log.
-- [ ] Inspect CI diagnostics; CI failure does not block subsequent increments.
-- [ ] Run gofmt, focused tests, full tests, and coverage if execution is available; otherwise mark unverified.
+- [x] Add `TestLexStringEscapesEveryFollowingByte` with an exhaustive 0..255 escaped-byte matrix to existing `lexer/lexer_test.go`.
+- [x] Verify token kind, decoded bytes, exact source spelling, and source span for every case.
+- [x] Update Lexer coverage notes, development plan, status, and log.
+- [x] Inspect CI: Go CI Run 50325137839 / Job 155237944015 and Runner Diagnostic Run 50325137950 / Job 155237944013 failed; both Jobs API responses had null logs URLs and null steps.
+- [x] Record local validation as unverified: no Go command output was available for gofmt, focused tests, full tests, or coverage.
 
 ## Acceptance
 
