@@ -1038,3 +1038,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Increment 63 新增用例与既有 TestBinaryObjectNodeRejectsInvalidLengthMetadata 重复，已移除重复函数；原有九类用例现在断言具体错误消息。
 - 本轮为测试质量修正，不代表覆盖率提升。Go tests / coverprofile 未执行；100%语句覆盖率未验收。
+
+## 2026-12-18 — Parser branch audit increment 65
+
+- 静态核对 Parser 主分支组与集中测试：token/EOF/atom/homogeneous array、composite rollback/depth、BOS payload/metadata/reference graph、token graph cloning、Parse cache/concurrency 均已有对应测试主题。
+- 本轮未新增测试或生产代码，避免无覆盖率报告时重复堆积用例。静态审计不代表实际语句覆盖率；Go tests / parser.cover 仍待可用 Runner。
