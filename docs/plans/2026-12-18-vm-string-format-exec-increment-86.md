@@ -9,10 +9,10 @@ Implement PostScript string-buffer formatting operators and execute source strin
 ## Tasks
 
 - [x] P86-01: Inspect String access semantics, interpreter scheduling, parser API, and object conversion.
-- [ ] P86-02: Add execute-only-safe string source access and parse executable strings into scheduled VM objects.
-- [ ] P86-03: Implement `cvs` with bounded buffer writes and returned shared substring.
-- [ ] P86-04: Implement `cvrs` with radix validation and bounded buffer writes.
-- [ ] P86-05: Add consolidated tests for string execution, formatting, buffer bounds, access modes, and failure preservation.
+- [x] P86-02: Add execute-only-safe string source access and parse executable strings into scheduled VM objects.
+- [x] P86-03: Implement `cvs` with bounded buffer writes and returned shared substring.
+- [x] P86-04: Implement `cvrs` with radix validation and bounded buffer writes.
+- [x] P86-05: Add consolidated tests for string execution, formatting, buffer bounds, access modes, and failure preservation.
 - [ ] P86-06: Run gofmt, go test ./..., race, vet, fuzz, and lexer/parser coverprofiles.
 - [ ] P86-07: Inspect Go CI and Runner Diagnostic; infrastructure failures do not block development.
 
@@ -26,4 +26,4 @@ Implement PostScript string-buffer formatting operators and execute source strin
 
 ## Validation
 
-Never claim tests or coverage passed without execution against the current checkout.
+Implementation tasks P86-02 through P86-05 are complete. `cvs` currently formats scalar values and strings; `cvrs` currently formats integers for radices 2 through 36. Composite pretty-printing and real-number radix formatting are intentionally not approximated. Never claim tests or coverage passed without execution against the current checkout.
