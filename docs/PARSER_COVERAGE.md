@@ -167,3 +167,11 @@
 - Test execution and independent Lexer / Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
 
 - Verification update: Go 1.23.2 is present, but source checkout failed on GitHub DNS. Go CI #1661 returned a failed job with no steps and its log endpoint returned NOT_FOUND; Runner Diagnostic #1275 failed. No test execution or coverage percentage is established.
+
+### Increment 134 — Lexer whitespace and comment terminator matrix
+
+- Expanded existing trivia test coverage for all six PostScript whitespace bytes and three non-whitespace near-misses.
+- Added explicit token-position checks for comment termination at LF, CR, CRLF, and Form Feed, and comment-at-EOF behavior.
+- Reused `lexer/lexer_test.go`; no new test file or production change.
+- Plan: docs/plans/2026-12-18-lexer-coverage-increment-134.md.
+- Actual Go test and coverprofile results remain pending; 100.0% statement coverage is not measured or accepted.
