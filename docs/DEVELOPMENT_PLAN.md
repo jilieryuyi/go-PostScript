@@ -1403,3 +1403,12 @@ go test -cover ./...
 - P82-08：待检查最新 Go CI / Runner Diagnostic。
 - P82-09：待生成 Lexer / Parser 独立 coverprofile，目标分别达到 100.0% 语句覆盖率。
 - P82-08：已检查 Go CI `50271819426` 与 Runner Diagnostic `50271819453`，均为 Runner 启动前失败；不阻塞后续开发。P82-07 与 P82-09 继续待真实执行和覆盖率证据。
+
+
+## 增量计划 2026-12-18-83：数组与操作数栈
+
+归档：`docs/plans/2026-12-18-vm-arrays-stack-increment-83.md`
+
+- P83-01 至 P83-06：实现已完成。新增 array / length / get / put / aload / astore / copy / index / roll / mark / cleartomark / counttomark；修正新数组的 null 初始化；覆盖引用式数组、解析 Children 数组和字符串字节访问。
+- P83-07：待执行 gofmt、`go test ./...`、race、vet、fuzz 和 Lexer/Parser coverprofile；当前无本地实测结果。
+- P83-08：待检查最新 Go CI / Runner Diagnostic。
