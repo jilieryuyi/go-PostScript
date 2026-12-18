@@ -4559,3 +4559,66 @@ func TestInterpreterRejectsUnknownExecutionMarkerAndCleansUp(t *testing.T) {
 		t.Fatal("context execution stack pointer was not restored after malformed marker")
 	}
 }
+
+
+func TestRepeatAndStoppedSchedulingOverflowPreservesOperands(t *testing.T) {
+	tests := []struct {
+		name string
+		operator string
+		operands []object.Object
+	}{
+		{
+			name: "repeat",
+			operator: "repeat",
+			operands: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(21)},
+					{Kind: object.IntegerKind, Value: int64(22)},
+				}},
+			},
+		},
+		{
+			name: "stopped",
+			operator: "stopped",
+			operands: []object.Object{
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(23)},
+					{Kind: object.IntegerKind, Value: int64(24)},
+				}},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 20)
+			if err != nil { t.Fatal(err) }
+			// A two-object procedure needs three execution slots including
+			// its marker; this stack is deliberately one slot too small.
+			execution, err := NewExecutionStack(2)
+			if err != nil { t.Fatal(err) }
+			context.ExecutionStack = execution
+			for _, operand := range tt.operands {
+				if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+
+			err = NewStandardOperatorRegistry().Execute(tt.operator, context)
+			if !errors.Is(err, ErrStackOverflow) {
+				t.Fatalf("%s error = %v, want ErrStackOverflow", tt.operator, err)
+			}
+			if got := context.OperandStack.Len(); got != len(tt.operands) {
+				t.Fatalf("operand depth after %s scheduling failure = %d, want %d", tt.operator, got, len(tt.operands))
+			}
+			for index, want := range tt.operands {
+				got, peekErr := context.OperandStack.Peek(len(tt.operands)-1-index)
+				if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value || len(got.Children) != len(want.Children) {
+					t.Fatalf("operand %d after %s scheduling failure = %#v, %v; want %#v", index, got, tt.operator, peekErr, want)
+				}
+			}
+			if got := execution.Len(); got != 0 {
+				t.Fatalf("execution stack after %s scheduling failure = %d, want 0", tt.operator, got)
+			}
+		})
+	}
+}
