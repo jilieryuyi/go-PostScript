@@ -10646,3 +10646,87 @@ func TestDictionaryCopyPermissionMatrixAndIntrospection(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionaryKnownAndUndefOperators(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 2, 20)
+	if err != nil { t.Fatal(err) }
+	dictionary, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	key := object.Object{Kind: object.LiteralNameKind, Value: "entry"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(42)}
+	if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+
+	// known consumes dictionary/key and reports true for a present key.
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	if err := registry.Execute("known", context); err != nil { t.Fatal(err) }
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.BooleanKind || got.Value != true { t.Fatalf("known existing = %#v, %v; want true", got, err) }
+
+	// A string key and its name form share PostScript dictionary identity.
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: "entry"}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("known", context); err != nil { t.Fatal(err) }
+	got, err = context.OperandStack.Pop()
+	if err != nil || got.Kind != object.BooleanKind || got.Value != true { t.Fatalf("known string alias = %#v, %v; want true", got, err) }
+
+	// undef removes the key and consumes both operands.
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	if err := registry.Execute("undef", context); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("undef left %d operands", context.OperandStack.Len()) }
+	if _, found, err := dictionary.Get(key); err != nil || found { t.Fatalf("key after undef: found=%v err=%v", found, err) }
+
+	// Missing keys are valid for undef and known reports false.
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	if err := registry.Execute("known", context); err != nil { t.Fatal(err) }
+	got, err = context.OperandStack.Pop()
+	if err != nil || got.Kind != object.BooleanKind || got.Value != false { t.Fatalf("known missing = %#v, %v; want false", got, err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	if err := registry.Execute("undef", context); err != nil { t.Fatalf("undef missing key: %v", err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("undef missing left %d operands", context.OperandStack.Len()) }
+}
+
+func TestKnownAndUndefRejectInvalidInputsWithoutConsumingOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, _ := NewExecutionContext(4, 1, 10)
+	key := object.Object{Kind: object.LiteralNameKind, Value: "key"}
+
+	if err := registry.Execute("known", context); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("known underflow = %v", err) }
+	if err := registry.Execute("undef", context); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("undef underflow = %v", err) }
+
+	for _, name := range []string{"known", "undef"} {
+		context.OperandStack.Clear()
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = context.OperandStack.Push(key)
+		if err := registry.Execute(name, context); err == nil { t.Fatalf("%s accepted non-dictionary operand", name) }
+		if context.OperandStack.Len() != 2 { t.Fatalf("%s consumed operands on invalid input", name) }
+	}
+	if err := operatorKnown(nil); err == nil { t.Fatal("known accepted nil context") }
+	if err := operatorUndef(nil); err == nil { t.Fatal("undef accepted nil context") }
+	if err := operatorKnown(&ExecutionContext{}); err == nil { t.Fatal("known accepted context without operand stack") }
+	if err := operatorUndef(&ExecutionContext{}); err == nil { t.Fatal("undef accepted context without operand stack") }
+}
+
+func TestKnownAndUndefRespectDictionaryAccess(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	dictionary, _ := object.NewDictionary(1)
+	key := object.Object{Kind: object.LiteralNameKind, Value: "locked"}
+	_ = dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	if err := dictionary.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+
+	for _, name := range []string{"known", "undef"} {
+		context, _ := NewExecutionContext(4, 1, 10)
+		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+		_ = context.OperandStack.Push(key)
+		if err := registry.Execute(name, context); err != nil { t.Fatalf("%s on read-only dictionary: %v", name, err) }
+		if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.BooleanKind || got.Value != true {
+			t.Fatalf("%s result = %#v, %v; want true", name, got, err)
+		}
+	}
+	if _, found, err := dictionary.Get(key); err != nil || !found { t.Fatalf("read-only dictionary key was removed: found=%v err=%v", found, err) }
+}
