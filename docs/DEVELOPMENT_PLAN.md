@@ -1216,3 +1216,12 @@ go test -cover ./...
 - P64-01 至 P64-03：已完成；审计发现 Increment 63 的新测试与既有 TestBinaryObjectNodeRejectsInvalidLengthMetadata 重复，已删除重复函数，并在原测试矩阵中加入九类精确错误消息断言。
 - P64-04：待实际运行 Parser tests 并生成 coverprofile。
 - 本轮属于测试质量修正，不宣称覆盖率提升；无生产代码改动、无新增测试文件。
+
+## 增量计划 2026-12-18-65：Parser 分支静态审计
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-65.md`
+
+- P65-01 至 P65-03：已完成；复核 token 分派、复合结构错误回滚与深度、BOS 对象/引用/循环、payload 图克隆和 Parse 缓存并发路径，对照集中测试文件确认已有对应测试。
+- P65-04：待可用 Go runner 执行全量测试。
+- P65-05：待生成 parser.cover，按真实未覆盖语句补测并验收 100.0%。
+- 本轮不新增重复测试，不修改生产代码；静态对应不等同于语句覆盖率。
