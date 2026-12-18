@@ -969,3 +969,13 @@
 - 本轮未修改 Parser / Lexer 生产代码。
 - 执行环境仍无法解析 github.com；CI Job 未启动任何 step。未执行 gofmt、go test、Race、Fuzz、Vet，未取得 Lexer / Parser coverprofile。
 - 语句覆盖率仍为未测量，Lexer 与 Parser 的 100% 目标均未验收。静态测试对应关系不作为覆盖率证明。
+
+
+## 2026-12-18 — CI 文档变更触发链路增量 05
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-05.md`。
+- 检查 `.github/workflows/ci.yml`：已有 `go test ./...`、Lexer / Parser 独立 coverprofile、100.0% 覆盖率门禁、Race、Fuzz、Vet 和覆盖率 artifact 上传。
+- 发现 push / pull_request 的 paths 未包含 `docs/**`，纯文档归档不会触发 CI。
+- 本轮拟将 `docs/**` 加入两类事件的 paths；不改变任何测试命令或质量门禁。
+- 本轮触发是否成功、Runner 是否启动、是否产生覆盖率 artifact 尚待提交 workflow 修改后验证。
+- 在真实 Go 执行结果产生前，Lexer / Parser 覆盖率仍未测量，100% 未验收。
