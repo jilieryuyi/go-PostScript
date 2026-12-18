@@ -254,3 +254,15 @@
 - [x] Assert nil Program, `*SyntaxError`, exact source position and delimiter diagnostic.
 - [x] Reuse `TestParseSourceEndToEnd` in `parser/parser_test.go`; no new test file or top-level test.
 - [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; record actual results.
+
+
+### Increment 122 — Parser BOS metadata validation coverage
+
+- [x] Audit `binaryObjectNode` BOS metadata-validation branches and identify missing grouped regression cases.
+- [x] Add 14 malformed-record cases covering null/mark length and payload, integer length, real scale, type-3/type-6 name metadata, boolean length, string length, array-reference length, and unsupported object type.
+- [x] Assert concrete `*SyntaxError`, exact source position, and exact diagnostic message.
+- [x] Reuse `parser/parser_test.go`; no additional test file.
+- [x] Archive incremental plan, log, and status.
+- [ ] Execute gofmt, focused Parser tests, `go test ./...`, and independent Lexer/Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+- [ ] Race / Fuzz / Vet remain unexecuted.
