@@ -5803,3 +5803,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 计划归档：docs/plans/2026-12-19-vm-string-putinterval-access-atomicity-increment-489.md。
 
 - Increment 489 CI 复查：Go CI #2223、Runner Diagnostic #1837 均失败（代码提交 09fbdd66）。尚未执行本地 gofmt/Go 测试；记录失败但不臆测根因。
+
+
+## 2026-12-19 — Increment 490: Array interval 视图与 putinterval 权限原子性
+- [x] 在既有 vm/vm_test.go 增加嵌套 Array 视图测试。
+- [x] 验证视图共享底层存储，且创建后访问权限快照相互独立。
+- [x] 覆盖 ExecuteOnly、NoAccess 源/目标数组的 putinterval 失败路径。
+- [x] 验证失败后操作数栈和目标数组底层数据不变。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-array-interval-access-increment-490.md。
