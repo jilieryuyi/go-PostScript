@@ -510,6 +510,17 @@ func TestCompositeSliceEmptyBoundariesAndAccess(t *testing.T) {
 	}
 	if _, err := array.Slice(0, array.Len()+1); err == nil { t.Error("Array.Slice accepted end beyond length") }
 	if _, err := array.Slice(2, 1); err == nil { t.Error("Array.Slice accepted reversed interval") }
+	for _, bounds := range [][2]int{{-1, 0}, {0, -1}, {-1, -1}} {
+		before, snapshotErr := array.Values()
+		if snapshotErr != nil { t.Fatal(snapshotErr) }
+		if _, err := array.Slice(bounds[0], bounds[1]); err == nil {
+			t.Errorf("Array.Slice%v accepted negative boundary", bounds)
+		}
+		after, snapshotErr := array.Values()
+		if snapshotErr != nil || !reflect.DeepEqual(after, before) || array.Len() != len(before) {
+			t.Errorf("rejected Array.Slice%v changed source: values=%#v err=%v", bounds, after, snapshotErr)
+		}
+	}
 
 	value := NewString([]byte("ab"))
 	for _, boundary := range []int{0, 1, value.Len()} {
@@ -536,6 +547,17 @@ func TestCompositeSliceEmptyBoundariesAndAccess(t *testing.T) {
 	}
 	if _, err := value.Slice(0, value.Len()+1); err == nil { t.Error("String.Slice accepted end beyond length") }
 	if _, err := value.Slice(2, 1); err == nil { t.Error("String.Slice accepted reversed interval") }
+	for _, bounds := range [][2]int{{-1, 0}, {0, -1}, {-1, -1}} {
+		before, snapshotErr := value.Bytes()
+		if snapshotErr != nil { t.Fatal(snapshotErr) }
+		if _, err := value.Slice(bounds[0], bounds[1]); err == nil {
+			t.Errorf("String.Slice%v accepted negative boundary", bounds)
+		}
+		after, snapshotErr := value.Bytes()
+		if snapshotErr != nil || string(after) != string(before) || value.Len() != len(before) {
+			t.Errorf("rejected String.Slice%v changed source: bytes=%q err=%v", bounds, after, snapshotErr)
+		}
+	}
 }
 
 func TestDictionaryCopyFromIsAtomicAndPreservesDestinationEntries(t *testing.T) {
