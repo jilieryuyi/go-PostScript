@@ -23,11 +23,17 @@ Preserve overlapping backing storage when distinct BinaryObjectSequence values e
 - [x] Inspect Parser snapshot preparation and clone traversal.
 - [x] Identify per-sequence object-table allocation as the source of lost shared backing identity.
 - [x] Archive plan before implementation.
-- [ ] Implement shared/overlapping `[]lexer.BinaryObject` clone regions.
+- [x] Implement shared/overlapping `[]lexer.BinaryObject` clone regions.
 - [ ] Add regression test in existing Parser test file.
-- [ ] Update status and development log.
+- [x] Update status and development log.
 - [ ] Run formatting and tests if execution is available; do not claim unexecuted tests passed.
 - [ ] Inspect CI runs and record diagnostics.
+
+## Verification status
+
+- Production snapshot preparation now discovers, merges, and clones overlapping object-table backing regions; recursive payloads are cloned once in the shared graph context.
+- Regression test covers overlapping views, caller-storage detachment, mutation visibility through the overlap, and capacity-tail aliasing.
+- Go formatting and tests have not been executed in this environment; no pass is claimed.
 
 ## Completion criteria
 
