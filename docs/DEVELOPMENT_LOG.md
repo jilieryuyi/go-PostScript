@@ -1664,3 +1664,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 注册并实现 `bitshift`，支持正向左移、负向算术右移、64 位边界和 MinInt64 位移量；非法类型与 malformed payload 不消费操作数。
 - 新增测试追加到既有 `vm/vm_test.go`，保持 VM 测试集中管理。
 - 增量计划已归档。当前未执行 gofmt / go test / race / vet / fuzz / coverprofile，不宣称测试通过；Lexer / Parser 100% 语句覆盖率仍待真实 profile 验收。
+
+
+## 2026-12-18 — VM unary numeric operators increment 89
+
+- 在标准 OperatorRegistry 注册 `neg`、`abs`、`ceiling`、`floor`、`round`、`truncate`、`sqrt`、`ln`、`log`、`sin`、`cos`。
+- 整数 `neg` / `abs` 保留整数类型并检查 MinInt64 溢出；实数舍入函数和数学函数检查非有限输入/输出及定义域；sin/cos 使用角度制。
+- 回归测试集中追加至 `vm/vm_test.go`，覆盖舍入半值、整数边界、数学定义域、NaN、错误 payload 与失败时操作数保留。
+- 增量计划、开发计划、状态和日志已归档；没有新增测试文件。
+- 尚未执行 gofmt / go test / race / vet / fuzz / coverprofile，不宣称通过。Lexer / Parser 100% 语句覆盖率仍未验收。
