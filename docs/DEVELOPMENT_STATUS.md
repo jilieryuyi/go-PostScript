@@ -1520,3 +1520,11 @@
 - 复核 Parser / Lexer 实现与现有测试清单，确认测试继续分别集中在 `parser/parser_test.go` 和 `lexer/lexer_test.go`；没有新增测试文件。
 - 避免在没有真实 coverprofile 的情况下重复添加测试或宣称覆盖率提升。下一步以真实未覆盖语句为驱动补测。
 - Go tests、race、vet、fuzz 和两个包的 coverprofile 仍待可用 Runner 执行；100.0% 语句覆盖率未验收。
+
+
+## 2026-12-18 — Runner failure isolation increment 68
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-68.md`。
+- 最新 Go CI 与 ubuntu-slim Runner Diagnostic 均失败，GitHub job summary 的 `steps` 为 null；失败发生在步骤执行前，无法获得 Go 测试或覆盖率结果。
+- Lexer / Parser 测试仍分别集中在 `lexer/lexer_test.go`、`parser/parser_test.go`。不新增重复用例，不根据静态审计伪报覆盖率。
+- 100% 语句覆盖率仍未测量、未验收；后续继续开发并等待可用 Runner。
