@@ -5747,6 +5747,70 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 }
 
 
+func TestLexBOSExtendedLengthIntegerBoundariesRecover(t *testing.T) {
+	tests := []struct {
+		name       string
+		tokenType  byte
+		totalSize  uint32
+		wantError  string
+	}{
+		{name: "big-endian-zero", tokenType: 128, totalSize: 0, wantError: "sequence length is smaller than its header"},
+		{name: "little-endian-seven", tokenType: 129, totalSize: 7, wantError: "sequence length is smaller than its header"},
+		{name: "big-endian-high-bit", tokenType: 128, totalSize: 0x80000000, wantError: "extended sequence length exceeds input size"},
+		{name: "little-endian-high-bit", tokenType: 129, totalSize: 0x80000000, wantError: "extended sequence length exceeds input size"},
+		{name: "big-endian-uint32-max", tokenType: 130, totalSize: ^uint32(0), wantError: "extended sequence length exceeds input size"},
+		{name: "little-endian-uint32-max", tokenType: 131, totalSize: ^uint32(0), wantError: "extended sequence length exceeds input size"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			length := make([]byte, 4)
+			if tt.tokenType == 129 || tt.tokenType == 131 {
+				binary.LittleEndian.PutUint32(length, tt.totalSize)
+			} else {
+				binary.BigEndian.PutUint32(length, tt.totalSize)
+			}
+			source := []byte{tt.tokenType, 0, 0, 1}
+			source = append(source, length...)
+			source = append(source, []byte("tail")...)
+			lexer := New(source)
+
+			_, err := lexer.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("first Next() error = %T (%v), want *LexError", err, err)
+			}
+			if !strings.Contains(lexErr.Message, tt.wantError) {
+				t.Errorf("error message = %q, want substring %q", lexErr.Message, tt.wantError)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+			}
+
+			token, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() after extended-length error: %v", err)
+			}
+			if token.Kind != Name || token.Text != "tail" || token.Value != "tail" {
+				t.Fatalf("recovery token = %#v, want Name(\"tail\")", token)
+			}
+			if token.Start != (Position{Offset: 8, Line: 1, Column: 9}) ||
+				token.End != (Position{Offset: 12, Line: 1, Column: 13}) {
+				t.Errorf("recovery token positions = %+v..%+v, want offset 8..12 at 1:9..1:13", token.Start, token.End)
+			}
+
+			eof, err := lexer.Next()
+			if err != nil || eof.Kind != EOF {
+				t.Fatalf("Next() after recovery token = %#v, error = %v; want EOF", eof, err)
+			}
+			repeated, err := lexer.Next()
+			if err != nil || repeated.Kind != EOF || repeated.Start != eof.Start || repeated.End != eof.End {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeated, err, eof.Start)
+			}
+		})
+	}
+}
+
 func TestLexBOSExtendedHeaderCRLFSplitBoundaryRecovery(t *testing.T) {
 	tests := []struct {
 		name      string
