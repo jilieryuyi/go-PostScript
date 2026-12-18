@@ -10784,3 +10784,85 @@ func TestNewPreservesCyclicBOSSequenceIdentity(t *testing.T) {
 		t.Errorf("source C -> A cycle edge changed: %#v", c.Objects[0].Value)
 	}
 }
+
+
+// TestNewPreservesOverlappingBOSObjectSliceRegions verifies that BOS object
+// slices with different starts and partially overlapping capacities retain one
+// shared, detached backing region in the Parser snapshot.
+func TestNewPreservesOverlappingBOSObjectSliceRegions(t *testing.T) {
+	nested := []byte("nested")
+	backing := []lexer.BinaryObject{
+		{Type: 1, Value: int64(10)},
+		{Type: 1, Value: int64(20)},
+		{Type: 5, Value: nested},
+		{Type: 1, Value: int64(40)},
+		{Type: 1, Value: int64(50)},
+		{Type: 1, Value: int64(60)},
+		{Type: 1, Value: int64(70)},
+	}
+	left := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       backing[0:1:4],
+	}
+	right := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       backing[2:3:7],
+	}
+	parser := New([]lexer.Token{
+		{Kind: lexer.Null, Value: []any{left, right}},
+		{Kind: lexer.EOF},
+	})
+
+	root, ok := parser.tokens[0].Value.([]any)
+	if !ok || len(root) != 2 {
+		t.Fatalf("snapshot root = %#v, want two sequence references", parser.tokens[0].Value)
+	}
+	cloneLeft, ok := root[0].(*lexer.BinaryObjectSequence)
+	if !ok || cloneLeft == nil {
+		t.Fatalf("left sequence = %#v, want non-nil snapshot", root[0])
+	}
+	cloneRight, ok := root[1].(*lexer.BinaryObjectSequence)
+	if !ok || cloneRight == nil {
+		t.Fatalf("right sequence = %#v, want non-nil snapshot", root[1])
+	}
+	if len(cloneLeft.Objects) != 1 || cap(cloneLeft.Objects) != 4 {
+		t.Fatalf("left Objects len/cap = %d/%d, want 1/4",
+			len(cloneLeft.Objects), cap(cloneLeft.Objects))
+	}
+	if len(cloneRight.Objects) != 1 || cap(cloneRight.Objects) != 5 {
+		t.Fatalf("right Objects len/cap = %d/%d, want 1/5",
+			len(cloneRight.Objects), cap(cloneRight.Objects))
+	}
+
+	leftFull := cloneLeft.Objects[:cap(cloneLeft.Objects)]
+	rightFull := cloneRight.Objects[:cap(cloneRight.Objects)]
+	if &leftFull[2] != &rightFull[0] || &leftFull[3] != &rightFull[1] {
+		t.Fatal("overlapping object records do not share the same snapshot addresses")
+	}
+	if &leftFull[0] == &backing[0] || &rightFull[0] == &backing[2] {
+		t.Fatal("snapshot object region still aliases caller-owned backing storage")
+	}
+
+	cloneNested, ok := leftFull[2].Value.([]byte)
+	if !ok || string(cloneNested) != "nested" {
+		t.Fatalf("cloned nested payload = %#v, want []byte(nested)", leftFull[2].Value)
+	}
+	cloneNested[0] = 'N'
+	if string(nested) != "nested" {
+		t.Errorf("mutating nested snapshot bytes changed source payload to %q", nested)
+	}
+	if got := rightFull[0].Value.([]byte)[0]; got != 'N' {
+		t.Errorf("overlapping view did not observe shared cloned nested payload: %q", got)
+	}
+
+	leftFull[3] = lexer.BinaryObject{Type: 2, Value: float64(99)}
+	if rightFull[1].Type != 2 || rightFull[1].Value != float64(99) {
+		t.Errorf("overlapping snapshot record not shared: right = %#v", rightFull[1])
+	}
+	if backing[3].Type != 1 || backing[3].Value != int64(40) {
+		t.Errorf("mutating overlapping snapshot record changed source: %#v", backing[3])
+	}
+	if backing[2].Value.([]byte)[0] != 'n' {
+		t.Errorf("nested source bytes changed through snapshot: %q", backing[2].Value)
+	}
+}
