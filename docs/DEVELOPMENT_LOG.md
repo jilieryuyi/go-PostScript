@@ -1576,3 +1576,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 DictionaryStack.Find、store、where，覆盖最近定义更新、当前字典回退和 where 布尔结果。
 - 所有 VM 测试继续集中于 vm/vm_test.go；计划已归档。
 - 未执行 Go 测试、gofmt、race、vet、fuzz 或 coverprofile，不宣称通过。
+
+
+## 2026-12-18 — VM standard dictionary bootstrap increment 80
+
+- 新增 OperatorKind 和标准字典初始化：systemdict 收录 OperatorRegistry 内的可执行运算符对象，userdict 位于字典栈顶；解释器自动初始化空且容量足够的字典栈。
+- 新增 systemdict / userdict 操作符；系统字典内的 OperatorKind 直接分派到注册表，避免名称解析重复计费。
+- 在 vm/vm_test.go 增加初始化、内置运算符、访问操作符和自定义字典栈保留测试；未新增测试文件。
+- 增量计划已归档。未执行 Go 测试、gofmt、race、vet、fuzz 或 coverprofile，不宣称通过。
