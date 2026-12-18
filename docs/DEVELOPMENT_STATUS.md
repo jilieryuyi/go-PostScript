@@ -3908,3 +3908,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - [x] 计划归档：`docs/plans/2026-12-19-composite-slice-boundaries-increment-356.md`。
 - 测试提交：`6789fddc03165095fb68396715c22537285c2f6e`。
+
+
+### Increment 357 — Composite Slice 负边界验证
+- [x] 在既有 `object/object_test.go` 的复合切片测试中补齐负边界用例，无新增测试文件。
+- [x] Array.Slice 覆盖 start<0、end<0、两端均负三种输入，均要求拒绝。
+- [x] String.Slice 覆盖 start<0、end<0、两端均负三种输入，均要求拒绝。
+- [x] 每次拒绝后检查源对象长度与内容保持不变。
+- [x] 保留 Increment 356 已有的空区间与权限传播用例。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-composite-slice-negative-boundaries-increment-357.md`。
+- 测试提交：`d0d4822c37958ce7d226d6e241ef6ea9a48a29b0`。
