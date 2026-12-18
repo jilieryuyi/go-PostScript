@@ -1171,3 +1171,13 @@ go test -cover ./...
 - P59-04：待执行；需要实际运行 Parser tests 并生成 coverprofile。
 - P59-05：待执行；依据真实覆盖率报告更新未覆盖语句清单。
 - 测试集中在 `parser/parser_test.go`；无生产代码改动、无新增测试文件。100% 目标未验收。
+
+
+## 增量计划 2026-12-18-60：Parser 跨 Token 的 []any / BOS 共享身份
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-60.md`
+
+- P60-01 至 P60-03：已完成；审计 NewWithMaxDepth 的全 Token 图预扫描与共享克隆上下文，新增跨两个 Token 的 []any 顶层 payload / BOS 嵌套 payload 共享身份测试，验证 len/cap、底层别名、容量尾部和源数据隔离。
+- P60-04：待执行；需要实际运行 Parser tests 并生成 coverprofile。
+- P60-05：待执行；依据真实覆盖率报告更新未覆盖语句清单。
+- 测试集中在 `parser/parser_test.go`；无生产代码改动、无新增测试文件。100% 目标未验收。
