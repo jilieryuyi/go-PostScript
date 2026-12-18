@@ -3555,3 +3555,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI Job `155390035903`、Runner Diagnostic Job `155390033834` 均返回 `steps: null`、`logs_url: null`，没有测试步骤或日志。
 - [ ] gofmt、定向 object 测试和 `go test ./...` 未实际执行，验证仍为未验证；不能将 Runner 启动故障认定为代码测试失败。
 - [x] CI 故障不阻塞开发，计划、状态、日志已增量归档。
+
+
+### Increment 335 — Dictionary CRUD 键一致性
+- [x] 审查 Put/Get/Delete/CopyFrom 的键规范化与插入顺序逻辑。
+- [x] 在现有 `object/object_test.go` 增加字符串/名称/编码名称别名的 CRUD 一致性测试。
+- [x] 增加 Integer/Real 数值键替换、查询、删除测试。
+- [x] 增加 CopyFrom 等价键合并测试，确认不产生重复项且保留目标键位置。
+- [x] 测试继续集中在 object 模块既有文件，未新增测试文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-crud-key-consistency-increment-335.md`。
+- 测试提交：`283b1cc71d2efed663a6d2eda07d18d7a408c060`。
