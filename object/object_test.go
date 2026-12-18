@@ -163,3 +163,121 @@ func TestConvertRejectsMismatchedCompositeToken(t *testing.T) {
 		t.Fatalf("Convert(mismatched composite) error = %v", err)
 	}
 }
+
+
+func TestDictionaryCRUDAndInsertionOrder(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
+	firstKey := Object{Kind: LiteralNameKind, Value: "first"}
+	secondKey := Object{Kind: IntegerKind, Value: int64(2)}
+	if err := dictionary.Put(firstKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatalf("Put first: %v", err)
+	}
+	if err := dictionary.Put(secondKey, Object{Kind: StringKind, Value: "two"}); err != nil {
+		t.Fatalf("Put second: %v", err)
+	}
+	if dictionary.Len() != 2 || dictionary.Capacity() != 2 {
+		t.Fatalf("size/capacity = %d/%d", dictionary.Len(), dictionary.Capacity())
+	}
+	if err := dictionary.Put(firstKey, Object{Kind: BooleanKind, Value: false}); err != nil {
+		t.Fatalf("replace at capacity: %v", err)
+	}
+	value, found, err := dictionary.Get(firstKey)
+	if err != nil || !found || value.Value != false {
+		t.Fatalf("Get first = %#v, %v, %v", value, found, err)
+	}
+	entries := dictionary.Entries()
+	if len(entries) != 2 || entries[0].Key.Value != "first" || entries[1].Key.Value != int64(2) {
+		t.Fatalf("insertion order = %#v", entries)
+	}
+	entries[0].Value.Value = "mutated snapshot"
+	value, found, err = dictionary.Get(firstKey)
+	if err != nil || !found || value.Value != false {
+		t.Fatalf("Entries snapshot changed dictionary: %#v, %v, %v", value, found, err)
+	}
+	if err := dictionary.Put(Object{Kind: StringKind, Value: "third"}, Object{}); err == nil {
+		t.Fatal("Put beyond capacity succeeded")
+	}
+	deleted, found, err := dictionary.Delete(firstKey)
+	if err != nil || !found || deleted.Value != false {
+		t.Fatalf("Delete first = %#v, %v, %v", deleted, found, err)
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("Len after delete = %d, want 1", dictionary.Len())
+	}
+	if _, found, err := dictionary.Get(firstKey); err != nil || found {
+		t.Fatalf("Get deleted key = found %v, err %v", found, err)
+	}
+	if err := dictionary.Put(Object{Kind: StringKind, Value: "third"}, Object{Kind: NullKind}); err != nil {
+		t.Fatalf("Put after delete: %v", err)
+	}
+}
+
+func TestDictionaryRejectsUnsupportedAndMalformedKeys(t *testing.T) {
+	dictionary, err := NewDictionary(3)
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
+	tests := []struct {
+		name string
+		key  Object
+		want string
+	}{
+		{name: "array key", key: Object{Kind: ArrayKind}, want: "not supported as a scalar key"},
+		{name: "procedure key", key: Object{Kind: ProcedureKind}, want: "not supported as a scalar key"},
+		{name: "invalid integer payload", key: Object{Kind: IntegerKind, Value: "1"}, want: "integer dictionary key has payload"},
+		{name: "invalid name payload", key: Object{Kind: NameKind, Value: 1}, want: "name dictionary key has payload"},
+		{name: "invalid null payload", key: Object{Kind: NullKind, Value: "bad"}, want: "null dictionary key has payload"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := dictionary.Put(test.key, Object{}); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("Put error = %v, want substring %q", err, test.want)
+			}
+		})
+	}
+}
+
+func TestDictionaryCapacityAndNilReceiver(t *testing.T) {
+	if _, err := NewDictionary(-1); err == nil {
+		t.Fatal("NewDictionary(-1) succeeded")
+	}
+	zero, err := NewDictionary(0)
+	if err != nil {
+		t.Fatalf("NewDictionary(0): %v", err)
+	}
+	if err := zero.Put(Object{Kind: IntegerKind, Value: int64(1)}, Object{}); err == nil {
+		t.Fatal("zero-capacity dictionary accepted an entry")
+	}
+	var nilDictionary *Dictionary
+	if nilDictionary.Len() != 0 || nilDictionary.Capacity() != 0 || nilDictionary.Entries() != nil {
+		t.Fatal("nil dictionary accessors returned unexpected values")
+	}
+	if _, _, err := nilDictionary.Get(Object{Kind: NullKind}); err == nil {
+		t.Fatal("nil dictionary Get succeeded")
+	}
+	if err := nilDictionary.Put(Object{Kind: NullKind}, Object{}); err == nil {
+		t.Fatal("nil dictionary Put succeeded")
+	}
+	if _, _, err := nilDictionary.Delete(Object{Kind: NullKind}); err == nil {
+		t.Fatal("nil dictionary Delete succeeded")
+	}
+}
+
+func TestDictionaryKeyKindsRemainDistinct(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
+	if err := dictionary.Put(Object{Kind: NameKind, Value: "x"}, Object{Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(Object{Kind: LiteralNameKind, Value: "x"}, Object{Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	if dictionary.Len() != 2 {
+		t.Fatalf("Len = %d, want distinct executable and literal name keys", dictionary.Len())
+	}
+}
