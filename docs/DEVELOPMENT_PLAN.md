@@ -1001,3 +1001,13 @@ go test -cover ./...
 - P41-06：待执行；需实际运行 Lexer tests 并生成 coverprofile。
 - 扩展 lexer/lexer_test.go 中 TestNumericSyntaxHelpers、TestParseNumberRadixAndDecimalConversionBoundaries、TestLexNumericValuesOutsideImplementationRange 的 fallback 用例；无新增测试文件、无生产代码改动。
 - Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-42：BOS 递归物化源位置不变量
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-42.md
+
+- P42-01 至 P42-04、P42-06：已完成（审计 binaryObjectNode 递归传递 source span 的路径；新增嵌套 BOS array / atom 的源位置回归；分别验证外层 executable 与内层 literal 属性；复用 parser/parser_test.go 并归档）。
+- P42-05：待执行；需实际运行 Parser tests 并生成 coverprofile。
+- 新增 TestParseBinaryObjectSequencePreservesSourceSpanAcrossMaterializedGraph：检查递归物化的外层数组、内层数组和叶子整数都保留根 BOS Token 的 Start / End；同时断言数组执行属性不串扰。
+- 仅修改 parser/parser_test.go 和开发文档，无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
