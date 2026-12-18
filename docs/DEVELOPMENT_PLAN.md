@@ -1639,3 +1639,14 @@
 - [ ] Inspect CI job steps; empty runner jobs are non-blocking.
 
 - [x] 检查 Increment 273 的 CI Job/steps；两个 Job 均无 steps/logs，未执行测试，记录为基础设施故障。
+
+## Increment 274 — centralize nearest control-marker unwinding
+- [x] Added `removeNearestMarker(kinds ...executionMarkerKind)`, returning the actual matched kind and whether removal occurred.
+- [x] Centralized clearing of discarded backing slots before truncating the execution stack.
+- [x] Delegated `removeThroughMarker` to the shared implementation.
+- [x] Refactored `operatorExit` to remove the nearest loop/repeat marker through the shared implementation.
+- [x] Added tests for nearest matching scope, outer-scope preservation, backing-slot zeroing, and non-mutating missing-scope lookup.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-nearest-control-marker-unwinding-increment-274.md`.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no pass is claimed before execution.
+- [ ] Inspect CI job steps; empty runner jobs are non-blocking.
