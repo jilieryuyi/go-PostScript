@@ -7623,6 +7623,7 @@ func TestExecuteBeginCapacityOverflowRestoresDictionaryStackAndAllowsReuse(t *te
 	before := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
 	temporaryObject := object.Object{Kind: object.DictionaryKind, Value: temporary}
 	begin := object.Object{Kind: object.NameKind, Value: "begin", Executable: true}
+	end := object.Object{Kind: object.NameKind, Value: "end", Executable: true}
 	program := &object.Program{Objects: []object.Object{
 		temporaryObject,
 		begin,
@@ -7652,7 +7653,7 @@ func TestExecuteBeginCapacityOverflowRestoresDictionaryStackAndAllowsReuse(t *te
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 		temporaryObject,
 		begin,
-		beginObjectEnd(),
+		end,
 	}}); err != nil {
 		t.Fatalf("interpreter reuse after begin overflow: %v", err)
 	}
