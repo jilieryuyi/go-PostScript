@@ -830,7 +830,7 @@ func operatorGetInterval(c *ExecutionContext) error {
 		return fmt.Errorf("vm: getinterval requires an array or string")
 	}
 	for i:=0;i<3;i++ { _, _ = c.OperandStack.Pop() }
-	return c.OperandStack.Push(result)
+	return c.OperandStack.Push(normalizeRuntimeObject(result))
 }
 
 func operatorPutInterval(c *ExecutionContext) error {
