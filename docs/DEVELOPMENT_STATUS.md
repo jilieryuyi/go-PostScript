@@ -3725,3 +3725,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - [ ] Push workflow runs / commit status 未返回记录；CI 未提供测试结果，不据此判断代码失败或通过。
 - 测试提交：`2a8ee59e6653fba0cb99d0f2a0abdbbdffacf9ee`。
+
+
+### Increment 345 — Dictionary Delete 拒绝与无操作原子性
+- [x] 在既有 `object/object_test.go` 增加 `TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic`，未新增测试文件。
+- [x] 覆盖不存在键返回零值 Object、found=false、nil error，且 entries/backing storage/len/cap 不变。
+- [x] 覆盖错误 Integer payload、NaN、Null key 拒绝且不修改字典。
+- [x] 覆盖 ReadOnly、ExecuteOnly、NoAccess 下 Delete 被拒绝且状态不变。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-rejection-atomicity-increment-345.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- 测试提交：`4b3843c298e3239159e9828ef83a8d88454163c2`（包含前序测试提交 `de15c5e0`）。
