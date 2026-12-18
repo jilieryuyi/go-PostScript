@@ -852,3 +852,13 @@
 - [x] 测试放在 `lexer/lexer_test.go` 既有字符串测试区域；未新增测试文件，未修改生产代码。
 - [x] 计划：`docs/plans/2026-12-18-lexer-string-escape-boundaries-increment-184.md`。
 - [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；未宣称通过。
+
+
+### Increment 185 — Lexer malformed-name recovery
+
+- [x] 审计名称转义测试；已有合法转义、全字节解码和错误位置覆盖，缺少错误后的确定性恢复验证。
+- [x] 扩展 `TestLexErrorsLeaveDeterministicNextState`，覆盖 executable name `bad#G0`、literal name `/bad#0`、immediately evaluated name `//bad#GG`。
+- [x] 每个场景断言错误信息、后续 Name(`tail`) 的精确 offset/line/column，以及随后 EOF。
+- [x] 测试集中在 `lexer/lexer_test.go` 既有恢复测试中；无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-malformed-name-recovery-increment-185.md`。
+- [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
