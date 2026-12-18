@@ -845,3 +845,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 新增 ASCII85 任意负载往返 fuzz，覆盖 PostScript 空格、Tab、LF、CR、FF、VT 在编码数据中的穿插。
 - 核对解码字节、token 类型、完整源文本和 EOF 偏移。输入单例上限 4096 字节。
 - Fuzz 尚未执行；没有 coverprofile，不据此推断覆盖率提升或宣称 100% 达标。
+
+### 增量 31 Runner 结果
+
+- Go CI #1416 / Runner Diagnostic #809 均无 job steps、无 logs、无 coverage artifacts；没有 Go tests 或 fuzz 实际执行证据。
+- Lexer / Parser 语句覆盖率仍未测量，100% 未验收；不重复重试无步骤 Job。
