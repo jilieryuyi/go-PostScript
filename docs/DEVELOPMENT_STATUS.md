@@ -3995,3 +3995,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run `50375709105` 与 Runner Diagnostic run `50375709244` 均失败；Go CI Job `test` 显示 `runner_id=0`、`runner_name=""`、`steps=[]`。
 - [x] 没有 Runner 执行步骤或测试输出，归类为 CI 基础设施故障，不作为代码测试结果，不阻塞开发。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+
+### Increment 362 — Composite Snapshot 权限生命周期
+- [x] 在既有 `object/object_test.go` 增加快照权限生命周期测试，无新增测试文件。
+- [x] Array.Values 在 ReadWrite/ReadOnly 下成功，在 ExecuteOnly/NoAccess 下拒绝。
+- [x] String.Bytes 在 ReadWrite/ReadOnly 下成功，在 ExecuteOnly/NoAccess 下拒绝。
+- [x] Array.ExecutableValues 在 ReadWrite/ExecuteOnly 下成功，在 ReadOnly/NoAccess 下拒绝。
+- [x] String.ExecutableBytes 在 ReadWrite/ExecuteOnly 下成功，在 ReadOnly/NoAccess 下拒绝。
+- [x] 验证权限收紧后既有快照仍可独立使用；新快照请求遵循当前权限。
+- [x] 验证拒绝请求不改变对象权限状态及长度；拒绝模式下内容仍受访问控制保护。
+- [x] 验证 Array/String 的四种快照 API 对 nil receiver 均返回错误，不发生 panic。
+- [x] 仅验证返回 slice/byte buffer，不宣称 Object 内部引用值递归深拷贝。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-composite-snapshot-access-increment-362.md`。
+- 测试提交：`2a5b962b06de0d3ce144ccba99be59bd45c8ab30`。
