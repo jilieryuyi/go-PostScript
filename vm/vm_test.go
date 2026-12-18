@@ -3553,3 +3553,69 @@ func TestInterpreterRejectedBeginDoesNotLeakUnreadableScope(t *testing.T) {
 		t.Fatalf("outer-scope value after failed begin = %#v, %v", got, err)
 	}
 }
+
+
+func TestStackDepthOperatorsAndFailureAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(3, 3, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	first, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(second); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("count", context); err != nil {
+		t.Fatalf("count: %v", err)
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(2) {
+		t.Fatalf("count result = %#v, %v; want integer 2", got, err)
+	}
+
+	context.OperandStack.Clear()
+	if err := registry.Execute("countdictstack", context); err != nil {
+		t.Fatalf("countdictstack: %v", err)
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(2) {
+		t.Fatalf("countdictstack result = %#v, %v; want integer 2", got, err)
+	}
+
+	context.OperandStack.Clear()
+	for _, value := range []int64{1, 2, 3} {
+		if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, operator := range []string{"count", "countdictstack"} {
+		if err := registry.Execute(operator, context); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("%s on full operand stack = %v, want stack overflow", operator, err)
+		}
+		if context.OperandStack.Len() != 3 {
+			t.Fatalf("%s changed full operand stack depth to %d", operator, context.OperandStack.Len())
+		}
+		for index, want := range []int64{1, 2, 3} {
+			got, err := context.OperandStack.At(index)
+			if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+				t.Fatalf("%s changed operand at index %d: %#v, %v", operator, index, got, err)
+			}
+		}
+	}
+}
