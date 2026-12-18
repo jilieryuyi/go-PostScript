@@ -31,3 +31,14 @@
 - [x] Archive incremental plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 101 — cyclic sibling cleanup after later branch failure
+
+- [x] Review existing path cleanup and cycle sibling tests.
+- [x] Add a two-node cycle as first sibling and malformed atom as later sibling.
+- [x] Verify path map is restored after failure.
+- [x] Repair malformed atom and retry with same path map; verify cycle and sibling re-expand correctly.
+- [x] Archive incremental plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
