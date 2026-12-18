@@ -24,3 +24,9 @@ Prevent dictionary scopes opened by a failing procedure from leaking into subseq
 
 ## Validation policy
 Do not claim tests passed unless commands actually ran. CI runner failures with empty job-step lists are infrastructure failures and do not block subsequent increments.
+
+
+## CI validation record
+- Test commit: `975f318fc311048917fec6ba87db23a9a5a6c0a1`.
+- Runner Diagnostic run `50346642337` (job `155312867245`) and Go CI run `50346642217` (job `155312868638`) both failed with `steps=null` and no job log URLs.
+- No test command execution is evidenced. gofmt, focused VM tests, and `go test ./...` remain unverified; no pass is claimed.
