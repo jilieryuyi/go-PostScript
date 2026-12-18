@@ -590,6 +590,76 @@ func TestArrayFromChildrenEmptyAndRepeatedAppendGrowth(t *testing.T) {
 	})
 }
 
+func TestArrayFromSiblingChildrenViewsAppendIndependently(t *testing.T) {
+	backing := make([]Object, 3, 6)
+	backing[0] = Object{Kind: IntegerKind, Value: int64(10)}
+	backing[1] = Object{Kind: IntegerKind, Value: int64(20)}
+	backing[2] = Object{Kind: IntegerKind, Value: int64(30)}
+	leftView := backing[:1:3]
+	rightView := backing[1:2:3]
+	array := ArrayFrom([]Object{
+		{Kind: ArrayKind, Children: leftView},
+		{Kind: ProcedureKind, Children: rightView},
+	})
+
+	left, err := array.Get(0)
+	if err != nil { t.Fatal(err) }
+	right, err := array.Get(1)
+	if err != nil { t.Fatal(err) }
+
+	// Both views initially share the same backing array. Each append below
+	// first consumes the spare slot visible to the sibling.
+	left.Children = append(left.Children, Object{Kind: BooleanKind, Value: true})
+	if got := right.Children[:1][0]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("right view did not observe left append: %#v", got)
+	}
+	right.Children = append(right.Children, Object{Kind: StringKind, Value: "right"})
+	if got := left.Children[:3][2]; got.Kind != StringKind || got.Value != "right" {
+		t.Fatalf("left view did not observe right append: %#v", got)
+	}
+
+	// Force each local view to grow beyond its own capacity. The two
+	// reallocated views now own independent backing arrays.
+	left.Children = append(left.Children, Object{Kind: IntegerKind, Value: int64(40)})
+	right.Children = append(right.Children, Object{Kind: IntegerKind, Value: int64(50)})
+	if len(left.Children) != 4 || len(right.Children) != 3 {
+		t.Fatalf("grown view lengths = %d/%d, want 4/3", len(left.Children), len(right.Children))
+	}
+
+	// Mutations through the original backing array remain visible to the
+	// original sibling view, but must not leak into either detached copy.
+	backing[1] = Object{Kind: IntegerKind, Value: int64(21)}
+	if got := rightView[0]; got.Value != int64(21) {
+		t.Fatalf("original right view lost backing-array alias: %#v", got)
+	}
+	if got := left.Children[1]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("left detached copy changed after original backing mutation: %#v", got)
+	}
+	if got := right.Children[0]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("right detached copy changed after original backing mutation: %#v", got)
+	}
+
+	// The detached arrays are independent from each other as well.
+	left.Children[0] = Object{Kind: IntegerKind, Value: int64(111)}
+	right.Children[0] = Object{Kind: IntegerKind, Value: int64(222)}
+	if got := left.Children[0]; got.Value != int64(111) {
+		t.Fatalf("left detached view mutation lost: %#v", got)
+	}
+	if got := right.Children[0]; got.Value != int64(222) {
+		t.Fatalf("right detached view mutation lost: %#v", got)
+	}
+	if len(leftView) != 1 || len(rightView) != 1 {
+		t.Fatalf("original stored view lengths changed: %d/%d", len(leftView), len(rightView))
+	}
+	storedLeft, err := array.Get(0)
+	if err != nil { t.Fatal(err) }
+	storedRight, err := array.Get(1)
+	if err != nil { t.Fatal(err) }
+	if len(storedLeft.Children) != 1 || len(storedRight.Children) != 1 {
+		t.Fatalf("Array stored view headers changed: %d/%d", len(storedLeft.Children), len(storedRight.Children))
+	}
+}
+
 func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)
