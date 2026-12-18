@@ -11315,3 +11315,70 @@ func TestArrayFromPreservesNestedArrayPayloadIdentityAndAccess(t *testing.T) {
 		t.Fatalf("nested Array after outer slot replacement = %#v err=%v", got, err)
 	}
 }
+
+
+
+func TestDictionaryArrayPayloadSurvivesReplaceAndDelete(t *testing.T) {
+	key := Object{Kind: LiteralNameKind, Value: "payload"}
+	oldArray := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+	replacement := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(2)}})
+	dictionary, err := NewDictionary(1)
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
+	if err := dictionary.Put(key, Object{Kind: ArrayKind, Value: oldArray}); err != nil {
+		t.Fatalf("Put original Array: %v", err)
+	}
+
+	snapshot := dictionary.Entries()
+	if len(snapshot) != 1 || snapshot[0].Value.Value != oldArray {
+		t.Fatalf("initial Entries snapshot = %#v", snapshot)
+	}
+	if err := dictionary.Put(key, Object{Kind: ArrayKind, Value: replacement}); err != nil {
+		t.Fatalf("replace Array payload: %v", err)
+	}
+	current, found, err := dictionary.Get(key)
+	if err != nil || !found || current.Value != replacement {
+		t.Fatalf("Get replacement = %#v found=%v err=%v", current, found, err)
+	}
+
+	// Replacing the dictionary slot must not retarget references already
+	// returned by Get or Entries, nor merge the old and new Array storage.
+	if err := oldArray.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatalf("mutate retained old Array: %v", err)
+	}
+	if got, err := snapshot[0].Value.Value.(*Array).Get(0); err != nil || got.Value != int64(10) {
+		t.Fatalf("old snapshot Array after replacement = %#v err=%v", got, err)
+	}
+	if got, err := replacement.Get(0); err != nil || got.Value != int64(2) {
+		t.Fatalf("replacement Array changed with old reference = %#v err=%v", got, err)
+	}
+
+	deleted, found, err := dictionary.Delete(key)
+	if err != nil || !found || deleted.Value != replacement {
+		t.Fatalf("Delete replacement = %#v found=%v err=%v", deleted, found, err)
+	}
+	if dictionary.Len() != 0 {
+		t.Fatalf("Dictionary.Len after Delete = %d, want 0", dictionary.Len())
+	}
+	if err := replacement.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatalf("mutate deleted Array: %v", err)
+	}
+	deletedArray := deleted.Value.(*Array)
+	if got, err := deletedArray.Get(0); err != nil || got.Value != int64(20) {
+		t.Fatalf("deleted Array reference after mutation = %#v err=%v", got, err)
+	}
+	if got, err := oldArray.Get(0); err != nil || got.Value != int64(10) {
+		t.Fatalf("old replaced Array after deleting replacement = %#v err=%v", got, err)
+	}
+
+	if err := replacement.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("restrict deleted Array: %v", err)
+	}
+	if err := deletedArray.Put(0, Object{Kind: IntegerKind, Value: int64(30)}); err == nil {
+		t.Fatal("Delete result bypassed the retained Array's ReadOnly restriction")
+	}
+	if got, err := replacement.Get(0); err != nil || got.Value != int64(20) {
+		t.Fatalf("deleted Array after rejected write = %#v err=%v", got, err)
+	}
+}

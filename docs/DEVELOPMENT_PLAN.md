@@ -4339,3 +4339,32 @@ Keep the test in object/object_test.go beside ArrayFrom and composite snapshot t
 
 ## Validation policy
 Never report tests passed unless executed. Distinguish local validation from GitHub Actions outcomes.
+
+
+# Increment 476 — Dictionary 中 Array payload 的替换与删除生命周期
+
+## Goal
+验证 Dictionary 替换或删除包含 *Array 的 Object.Value 时，已返回的 Get / Entries / Delete 引用仍指向原 Array 实例；替换后的新 Array 与旧 Array 相互独立，访问权限仍绑定各自实例。
+
+## Scope
+- 在既有 object/object_test.go 增加一个分组回归测试，不新增测试文件。
+- 通过 Entries 快照保留旧 Array 引用，再替换 Dictionary 同键值，验证旧快照不被重定向。
+- 分别修改旧 Array 与替换后的 Array，验证存储隔离。
+- 删除替换后的 Array，验证 Delete 返回原指针且字典移除条目。
+- 删除后继续修改该 Array，并验证 Delete 返回引用观察到修改；限制其为 ReadOnly 后验证旧引用不能绕过 ACL。
+- 除非测试暴露明确缺陷，否则不修改生产代码。
+
+## Checklist
+- [x] 检查 Dictionary.Put 替换、Entries 浅快照、Get 与 Delete 返回语义。
+- [x] 检查 Array 指针身份与访问控制实现。
+- [x] 归档本轮增量计划。
+- [x] 在 object/object_test.go 增加 Array payload 替换/删除生命周期测试。
+- [ ] 执行 gofmt、go test ./object 与 go test ./...；执行结果待验证。
+- [ ] 查询 Push CI / Runner Diagnostic；CI 失败不阻塞后续开发。
+- [ ] 根据真实验证结果更新 DEVELOPMENT_STATUS.md 与 DEVELOPMENT_LOG.md。
+
+## Test organization
+测试放在 object/object_test.go 的 Dictionary / composite payload 生命周期测试区域，与既有 String 生命周期测试保持同模块集中管理。
+
+## Validation policy
+未实际执行不得标记测试通过；本地测试与 GitHub Actions 状态分别记录。

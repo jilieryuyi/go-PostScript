@@ -5597,3 +5597,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
 - [ ] Push CI / Runner Diagnostic：本次提交后查询；CI 不可用或失败均不阻塞后续开发。
 - 实现状态：测试代码已提交；本地验证状态：未执行；CI 状态：待查询。
+
+
+## 2026-12-19 — Increment 476: Dictionary 中 Array payload 的替换与删除生命周期
+
+- [x] 检查 Dictionary.Put 替换、Entries 浅快照、Get 与 Delete 返回语义。
+- [x] 检查 Array 指针身份与访问控制实现。
+- [x] 增量计划归档：docs/plans/2026-12-19-dictionary-array-payload-replace-delete-lifetime-increment-476.md。
+- [x] 在既有 object/object_test.go 增加 TestDictionaryArrayPayloadSurvivesReplaceAndDelete。
+- [x] 覆盖 Entries/Get 保留的旧 Array 引用在替换后仍有效，且不会指向新 Array。
+- [x] 覆盖旧 Array 与替换 Array 的数据隔离。
+- [x] 覆盖 Delete 返回 Array 引用、删除后继续存活及 ReadOnly 权限沿引用生效。
+- [x] 测试集中在既有 object/object_test.go；无新增测试文件、无生产代码修改。
+- [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
+- 实现状态：测试代码已完成；本地验证状态：未执行；CI 状态：待查询。
