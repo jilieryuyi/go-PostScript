@@ -85,3 +85,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No new test file and no production changes.
 - [ ] Local formatting and tests not executed.
 - CI pending; no pass claimed.
+
+- Batch 13 CI #2221 and diagnostic #1835 failed without exposed steps or logs; cause unknown. Local tests not executed; no pass claimed.
