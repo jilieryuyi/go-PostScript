@@ -2004,5 +2004,5 @@
 - [x] Add `TestDictionaryCopyFromAllowsReadOnlySource` to existing `object/object_test.go`; no new test file.
 - [x] Verify source ReadOnly is accepted; matching values are replaced, source-only entries append in order, destination-only entries remain, and both access modes stay unchanged.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; runtime validation remains unverified in this session.
-- [x] Inspect CI for test commit `6f942b61`: checks `test` (`155362893866`) and `Go validation on ubuntu-slim` (`155362892959`) were queued at inspection.
+- [x] CI follow-up for test commit `6f942b61`: Go CI run `50361041240` and Runner Diagnostic run `50361041102` failed; jobs `155362893866` and `155362892959` had empty `steps: []`, so no tests executed. Infrastructure failure is non-blocking.
 - [x] Update development status and log.
