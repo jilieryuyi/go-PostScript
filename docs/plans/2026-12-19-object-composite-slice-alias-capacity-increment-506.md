@@ -24,3 +24,4 @@ Do not claim tests passed unless commands execute. CI failures do not block deve
 ## Current verification
 - Source inspection confirms both Slice implementations use a full-slice expression: values[start:end:end] and bytes[start:end:end].
 - Local formatting and Go tests have not yet been executed.
+- CI for test commit 8bb47c9d3c0c235a8a83013241017f59df4b2e5e: Go CI Run 50412920209 and Runner Diagnostic Run 50412920130 both failed. Their job records expose steps=null and logs_url=null; root cause is unknown.
