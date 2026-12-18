@@ -1095,3 +1095,12 @@ go test -cover ./...
 - L51-01 至 L51-05、L51-07：已完成。新增 TestLexAllTriviaReturnsSingleEOFAtFinalPosition，覆盖空输入、仅空白、注释直到 EOF、CRLF 注释结束、Form Feed 注释结束；逐项验证 All() 仅返回一个 EOF，且 Start / End 均精确等于最终位置。
 - L51-06：待执行；需要实际运行 Lexer tests 并采集覆盖率。
 - 仅扩展 lexer/lexer_test.go，无新增测试文件、无生产代码改动。覆盖率仍未测量。
+
+
+## 增量计划 2026-12-18-52：Lexer opaque CR 后非 LF 延续状态
+
+归档：docs/plans/2026-12-18-lexer-coverage-increment-52.md
+
+- L52-01 至 L52-05、L52-07：已完成；审计 advanceOpaque / advance 的 pendingCR 状态，增加非 LF 延续路径回归，覆盖普通 advance 与 opaque advance，并验证随后 LF 正常开始下一行；测试集中在 lexer/lexer_test.go。
+- L52-06：待执行；需要真实运行 Lexer tests 并采集 coverprofile。
+- 本轮仅修改 Lexer 测试与开发文档，无生产代码改动、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
