@@ -1,0 +1,30 @@
+# Increment 260 — dictionary-stack operator semantics
+
+## Goal
+Align dictionary-stack lookup operators around the dictionary's scalar-key model, and strengthen boundary/atomicity coverage for dict, begin/end, where, load, store, and maxlength.
+
+## Findings
+- DictionaryStack.Lookup and Find already delegate key validation and access checks to Dictionary.Get.
+- VM `load` adds an extra literal-name-only restriction, unlike `where` and `store`, which use the dictionary's scalar-key contract.
+- `where` preflights its net stack growth before consuming the key; `begin` pushes to the dictionary stack before consuming its operand.
+- `length` and `maxlength` are backed by live dictionary length and fixed capacity.
+
+## Scope
+- Remove the redundant literal-name-only gate from `load`; let DictionaryStack.Lookup validate supported scalar keys and propagate access errors.
+- Add VM tests for load of non-name scalar keys, undefined scalar keys, composite-key rejection, and operand preservation on errors.
+- Add dictionary-stack tests for readonly/executeonly/noaccess lookup propagation across nested dictionaries, store write failures, and where stack-overflow atomicity.
+- Add boundary tests for zero-capacity dictionaries, length/maxlength after put/undef, and begin/end dictionary-stack overflow/underflow.
+- Keep all VM tests in existing `vm/vm_test.go`; no new test files.
+- Update cumulative records and mark validation accurately.
+
+## Checklist
+- [x] Inspect dictionary-stack and operator implementations.
+- [x] Identify the load-only key-kind restriction as inconsistent with dictionary scalar-key lookup.
+- [ ] Align load with DictionaryStack.Lookup key validation.
+- [ ] Add scalar-key load and failure-atomicity tests.
+- [ ] Add dictionary-stack access and capacity boundary tests.
+- [ ] Inspect CI execution status; do not claim tests passed without execution.
+- [ ] Update cumulative plan, log, status, and this plan.
+
+## Validation
+The GitHub CI runners have repeatedly failed before executing any steps. This increment records actual execution status and does not block progress on infrastructure failures.
