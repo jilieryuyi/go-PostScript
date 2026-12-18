@@ -646,3 +646,15 @@
 - [x] 测试复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
 - [x] 增量计划及状态、日志、覆盖率记录归档。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
+
+
+### Increment 156 — BOS depth budget across ASCII composite kinds
+
+- [x] 审计现有 BOS 深度测试：此前跨 ASCII 容器的组合矩阵仅覆盖 Array。
+- [x] 新增 TestParseBOSDepthBudgetAcrossAllASCIICompositeKinds。
+- [x] 覆盖 Array、Procedure、Dictionary 三类外层复合节点。
+- [x] 每类验证低于边界时在 BOS 引用数组处失败、错误位置准确、pos/depth 回滚及错误缓存稳定。
+- [x] 每类验证精确深度边界可成功解析并得到预期 AST。
+- [x] 复用 parser/parser_test.go；无生产代码修改、无新增测试文件。
+- [x] 计划、状态、日志及覆盖率记录已归档。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
