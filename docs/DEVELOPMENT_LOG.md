@@ -4836,3 +4836,5 @@
 - Tests remain grouped in object/object_test.go and vm/vm_test.go; no new test file.
 - Plan: docs/plans/2026-12-19-vm-putinterval-range-write-atomicity-increment-503.md.
 - Local formatting and Go tests have not been executed; CI pending.
+
+- Increment 503 CI: Go CI Run 50412247118 and Runner Diagnostic Run 50412246652 failed with steps=null; log downloads returned BlobNotFound. Root cause unknown. Local clone attempt failed because github.com DNS resolution was unavailable, so gofmt and Go tests were not run.
