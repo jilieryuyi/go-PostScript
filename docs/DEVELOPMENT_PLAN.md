@@ -1518,3 +1518,14 @@
 - [ ] CI status for the implementation/test commits remains to be checked; runner failures do not block further development.
 
 - [x] Checked CI for test commit `7d5b3d112173290df4c76002253685f07a717183`: Go CI run 50340313467 and Runner Diagnostic run 50340313418 failed with empty job-step lists; no Go tests ran. Formatting and test results remain unverified.
+
+
+## Increment 265 — correct execstack contract and interpreter integration
+- [x] Checked the PostScript Language Reference: `execstack` takes an array, stores bottommost execution object at index 0 and topmost at index n-1, and returns the populated prefix subarray.
+- [x] Corrected Increment 264's initial interface: `execstack` now requires a writable array, fills it in specification order, and returns a shared prefix subarray while preserving the execution stack.
+- [x] Added failure coverage for undersized and readonly arrays, missing execution stack, private marker filtering, operand preservation, and no partial array writes.
+- [x] Added interpreter integration coverage proving pending source objects are captured and the program continues executing.
+- [x] Tests remain consolidated in existing `vm/vm_test.go`; no new test file.
+- [x] Archived correction at `docs/plans/2026-12-19-vm-execstack-contract-increment-265.md`.
+- [ ] Local gofmt and focused/full Go tests remain unexecuted because the environment cannot resolve github.com; no pass is claimed.
+- [ ] CI status for the test commit remains to be checked; runner failures do not block further work.
