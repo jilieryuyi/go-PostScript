@@ -688,7 +688,7 @@ func TestLexNumericValuesOutsideImplementationRange(t *testing.T) {
 		})
 	}
 
-	for _, source := range []string{"1e+", "1.2.3", "16#GG"} {
+	for _, source := range []string{"1e+", "1.2.3", "16#GG", "999999999999999999999999999999999999#1"} {
 		t.Run("non-numeric-"+source, func(t *testing.T) {
 			token, err := New([]byte(source)).Next()
 			if err != nil {
@@ -4226,6 +4226,7 @@ func TestParseNumberRadixAndDecimalConversionBoundaries(t *testing.T) {
 		{name: "decimal-real-overflow", source: "1.7976931348623159e308", ok: false},
 		{name: "invalid-radix-sign", source: "+16#FF", ok: false},
 		{name: "duplicate-radix-separator", source: "16#F#F", ok: false},
+		{name: "radix-base-overflows-int", source: "999999999999999999999999999999999999#1", ok: false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
