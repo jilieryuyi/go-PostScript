@@ -30,4 +30,5 @@
 - 新增 `TestStoppedExecutionBudgetExhaustionDoesNotReportNormalCompletion`：stopped 过程体执行后在完成 marker 处耗尽预算，验证返回 `ErrExecutionLimit` 而不是压入 false，已发生的操作数副作用保留。
 - 测试集中于既有 `vm/vm_test.go`，未新增测试文件，未修改生产代码。
 - 测试提交：`2043a7e430d364b9ba42ec22d02a2940f5064b79`。
-- 当前测试状态：已编写，待实际执行；未宣称通过。
+- Go CI Run `50281200205`（#1589）Job `155087709018` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50281200156`（#1203）Job `155087707595` 同样无 steps/logs。
+- 无可核验的 Go 命令执行证据；测试仍为已编写、待执行，未宣称通过。
