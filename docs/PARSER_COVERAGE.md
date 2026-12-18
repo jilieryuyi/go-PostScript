@@ -1,3 +1,9 @@
+### Increment 87 — exact CI evidence
+
+- Go CI Run `50285042737` (#1601), Job `155100704065`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Runner Diagnostic Run `50285042522` (#1215), Job `155100702066`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go test output or coverage profile is available. Test code remains execution-unverified; Parser/Lexer 100% statement coverage remains unmeasured and unaccepted.
+
 ## 2026-12-18 — Nested BOS reference-path unwind increment 87
 
 - Expanded `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure` to use two nested sibling array branches: the first succeeds, while the second fails at a malformed leaf.
