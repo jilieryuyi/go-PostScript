@@ -7042,3 +7042,49 @@ func TestAdvanceOpaqueBoundsAndNoOpCases(t *testing.T) {
 	var nilLexer *Lexer
 	nilLexer.advanceOpaque(math.MaxInt)
 }
+
+
+// TestLexBinaryTokensRejectEveryProperPrefix systematically checks every
+// truncation boundary of representative complete binary token encodings.
+func TestLexBinaryTokensRejectEveryProperPrefix(t *testing.T) {
+	fixtures := []struct {
+		name   string
+		source []byte
+	}{
+		{name: "int32-big-endian", source: []byte{132, 0, 0, 0, 42}},
+		{name: "int16-big-endian", source: []byte{134, 0, 42}},
+		{name: "int8", source: []byte{136, 42}},
+		{name: "fixed-point-int32", source: []byte{137, 0, 0, 0, 0, 42}},
+		{name: "real32-big-endian", source: []byte{138, 0x3f, 0x80, 0, 0}},
+		{name: "boolean", source: []byte{141, 1}},
+		{name: "short-string", source: []byte{142, 2, 'o', 'k'}},
+		{name: "long-string-big-endian", source: []byte{143, 0, 2, 'o', 'k'}},
+		{name: "encoded-system-name", source: []byte{145, 7}},
+		{name: "homogeneous-int32-array", source: []byte{149, 0, 0, 1, 0, 0, 0, 42}},
+		{name: "bos-ordinary", source: bosNormal(128, 1, bosObject(1, 0, 42, false), false)},
+		{name: "bos-little-endian", source: bosNormal(129, 1, bosObject(1, 0, 42, true), true)},
+		{name: "bos-native-real", source: bosNormal(130, 1, bosObject(1, 0, 42, false), false)},
+		{name: "bos-little-native-real", source: bosNormal(131, 1, bosObject(1, 0, 42, true), true)},
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			if _, err := New(fixture.source).All(); err != nil {
+				t.Fatalf("complete fixture rejected: %v; source=%v", err, fixture.source)
+			}
+			for cut := 1; cut < len(fixture.source); cut++ {
+				prefix := append([]byte(nil), fixture.source[:cut]...)
+				_, err := New(prefix).All()
+				lexErr, ok := err.(*LexError)
+				if !ok {
+					t.Errorf("prefix length %d/%d error = %T (%v), want *LexError; prefix=%v",
+						cut, len(fixture.source), err, err, prefix)
+					continue
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("prefix length %d/%d error position = %+v, want token start",
+						cut, len(fixture.source), lexErr.Position)
+				}
+			}
+		})
+	}
+}
