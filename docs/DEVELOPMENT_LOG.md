@@ -1367,3 +1367,10 @@
 - Plan: docs/plans/2026-12-18-parser-shared-bos-object-table-backing-increment-205.md.
 - Production commits: 7e69692e0f255b4b19e91ac6d3db3df0a481c934, 472eaf3268db52bccbc051bff14a68b1f6d7386d, 75928441c05bf56222ad1b2eeedcc965e3aea61b; test commits: 51992ac40d92c103133a3858afc022fd1af770b7, e1d0cc4b33d9946db5c2b5136de35bb1d53b2d50, 8a7d8bb8de7e6befa4202e59a35a10688bd87ca2.
 - gofmt and Go tests have not been executed; no pass is claimed. CI diagnostics will be recorded separately.
+
+
+### Increment 205 — CI failure diagnostics
+
+- Go CI Run 50318906647 (#1762), Job 155216212733, and Runner Diagnostic Run 50318906589 (#1376), Job 155216211877, completed with failure.
+- The Jobs API returned no step details, combined status checks were empty, and both jobs had null log URLs. No Go test output or failing step could be inspected.
+- The failure is recorded without attributing it to code or claiming a pass. CI failure does not block further development.
