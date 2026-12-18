@@ -3219,3 +3219,12 @@
 - Go CI run 50374128476 and Runner Diagnostic run 50374128588 both completed with failure. Both jobs reported runner_id=0, an empty runner_name, and steps=[]; no Go test output was produced.
 - The workflow status does not establish whether tests ran or passed. Local gofmt, focused object tests, and go test ./... were not executed; runtime validation remains unverified.
 - Runner infrastructure failure does not block further development.
+
+
+### Increment 355 — Execute-only composite snapshots
+- Added focused tests for Array.ExecutableValues and String.ExecutableBytes in the existing object/object_test.go.
+- Covered ReadWrite and ExecuteOnly success, detached snapshot behavior, ReadOnly and NoAccess rejection, and nil receiver errors.
+- No production code changes and no new test files.
+- Plan: docs/plans/2026-12-19-object-executable-composite-snapshots-increment-355.md.
+- Test commit: a10a53c82dbc6be5ce5f110b36884c2fea89acd6.
+- gofmt, focused object tests, and go test ./... have not been executed in this environment; runtime validation remains unverified.
