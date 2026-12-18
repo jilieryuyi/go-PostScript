@@ -1615,3 +1615,13 @@
 - [ ] CI jobs/steps pending inspection.
 
 - [x] CI inspected for test commit `d01416f7172bbe5aecc2a2031a97d435efc06d98`: Runner Diagnostic run 50343404938 and Go CI run 50343405164 failed with empty job-step lists. Neither ran tests; local gofmt and Go tests remain unverified.
+
+
+### Increment 272 — control operators outside their required scopes
+- [x] Add interpreter coverage for `exit` outside loop/repeat and assert the operand stack remains unchanged on error.
+- [x] Add interpreter coverage for `stop` outside stopped and assert prior operands remain intact.
+- [x] Verify both error paths clear the execution stack and restore the previous context stack pointer.
+- [x] Keep related tests in the existing `vm/vm_test.go`; no new test file.
+- [x] Archive the incremental plan and update cumulative records.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no pass is claimed before execution.
+- [ ] Inspect CI job steps; empty runner jobs are non-blocking.
