@@ -897,3 +897,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 ### Increment 35 — validation outcome
 
 - Go CI #1422 failed before runner allocation (runner_id=0, steps=[]). No Parser test/fuzz execution or coverprofile was produced. Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
+
+
+## 2026-12-18 — Parser atom-payload non-atomic kind matrix increment 36
+
+- 新增非原子 Token fallback 矩阵测试，验证 validateAtomPayload 对结构 Token、BOS/Homogeneous Number Array 和未知 kind 不执行原子 payload 断言。
+- 未取得 Go 执行或 coverprofile 前，不推断覆盖率提升。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
