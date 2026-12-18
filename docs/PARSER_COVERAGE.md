@@ -148,3 +148,12 @@
 - Reused the existing Parser test file/function; no production changes or new test files.
 - Plan: docs/plans/2026-12-18-parser-coverage-increment-111.md.
 - Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+### Increment 132 — composite-kind exact depth boundaries
+
+- Added one grouped Parser test for all three ASCII composite root kinds (Array, Procedure, Dictionary), each accepted at maxDepth 1.
+- Added both Array → Procedure → Dictionary and Dictionary → Procedure → Array nested paths; each rejects at maxDepth 2 and accepts at maxDepth 3.
+- Checked the exact rejected opener position, cursor rollback, EOF consumption, and depth restoration.
+- Reused `parser/parser_test.go`; no new test file and no production change.
+- Plan: docs/plans/2026-12-18-parser-coverage-increment-132.md.
+- Test execution and independent Lexer / Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
