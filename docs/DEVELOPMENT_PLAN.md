@@ -1951,5 +1951,5 @@
 - [x] Add `TestDictionaryDeleteClearsVacatedBackingSlots` to existing `object/object_test.go`.
 - [x] Verify middle and tail deletion clear the vacated backing-array slot while preserving capacity, length, surviving values, and insertion order.
 - [ ] Run gofmt, focused object test, and `go test ./...`; local execution remains unavailable/unverified.
-- [ ] Inspect GitHub Actions; follow-up pending.
+- [x] Inspect GitHub Actions: Go CI run 50359090076 and Runner Diagnostic run 50359089995 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
