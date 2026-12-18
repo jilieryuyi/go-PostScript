@@ -6639,3 +6639,126 @@ func TestDictionaryEncodedNameAliasCopyDeleteReinsertLifecycle(t *testing.T) {
 		t.Fatalf("initial Entries snapshot changed: %#v", initialSnapshot)
 	}
 }
+
+
+// TestDictionaryMultipleEncodedSystemNamesRemainIndependentAcrossDeleteAndRetry
+// verifies that distinct resolved system-name indices never alias each other.
+func TestDictionaryMultipleEncodedSystemNamesRemainIndependentAcrossDeleteAndRetry(t *testing.T) {
+	dictionary, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	currentShared := Object{Kind: LiteralNameKind, Value: "currentshared"}
+	getName := Object{Kind: LiteralNameKind, Value: "get"}
+	marker := Object{Kind: LiteralNameKind, Value: "marker"}
+	tail := Object{Kind: LiteralNameKind, Value: "tail"}
+	encodedCurrentLiteral := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: true}}
+	encodedCurrentExecutable := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: false}}
+	encodedGetLiteral := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: true}}
+	encodedGetExecutable := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: false}}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(key, v Object) Entry { return Entry{Key: key, Value: v} }
+	assertEntries := func(label string, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+	}
+	assertValue := func(label string, key Object, want int64) {
+		t.Helper()
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != want {
+			t.Fatalf("%s Get(%v) = %#v found=%v err=%v, want %d", label, key.Kind, got, found, err, want)
+		}
+	}
+
+	for _, item := range []Entry{
+		entry(currentShared, value(1)),
+		entry(getName, value(2)),
+		entry(marker, value(3)),
+	} {
+		if err := dictionary.Put(item.Key, item.Value); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Both encodings of each index resolve to one name, while index 42 and
+	// index 75 remain independent keys.
+	source.entries = []Entry{
+		entry(encodedCurrentLiteral, value(10)),
+		entry(encodedCurrentExecutable, value(11)),
+		entry(encodedGetLiteral, value(20)),
+		entry(encodedGetExecutable, value(21)),
+	}
+	if err := dictionary.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom two encoded names: %v", err)
+	}
+	assertEntries("after two-name CopyFrom",
+		entry(currentShared, value(11)),
+		entry(getName, value(21)),
+		entry(marker, value(3)),
+	)
+	assertValue("encoded currentShared", encodedCurrentExecutable, 11)
+	assertValue("encoded get", encodedGetExecutable, 21)
+
+	// Removing one encoded name must not affect the other encoded identity.
+	if deleted, found, err := dictionary.Delete(encodedCurrentLiteral); err != nil || !found || deleted.Value != int64(11) {
+		t.Fatalf("Delete(encoded currentshared) = %#v found=%v err=%v", deleted, found, err)
+	}
+	assertValue("other encoded name survives deletion", encodedGetLiteral, 21)
+	assertValue("marker survives deletion", marker, 3)
+
+	// Reinsert the removed name through an ordinary Name representation.
+	if err := dictionary.Put(Object{Kind: NameKind, Value: "currentshared"}, value(30)); err != nil {
+		t.Fatalf("reinsert currentshared: %v", err)
+	}
+	assertEntries("after independent delete/reinsert",
+		entry(getName, value(21)),
+		entry(marker, value(3)),
+		entry(currentShared, value(30)),
+	)
+
+	// At capacity, a source that adds a fourth distinct key must fail without
+	// changing either encoded-name identity. Removing marker allows exact retry.
+	source.entries = []Entry{
+		entry(encodedGetExecutable, value(40)),
+		entry(encodedCurrentLiteral, value(31)),
+		entry(tail, value(50)),
+	}
+	beforeFailure := dictionary.Entries()
+	if err := dictionary.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom with a fourth distinct key succeeded at full capacity")
+	}
+	if got := dictionary.Entries(); !reflect.DeepEqual(got, beforeFailure) {
+		t.Fatalf("destination changed after capacity failure: got %#v want %#v", got, beforeFailure)
+	}
+	if deleted, found, err := dictionary.Delete(marker); err != nil || !found || deleted.Value != int64(3) {
+		t.Fatalf("Delete(marker) = %#v found=%v err=%v", deleted, found, err)
+	}
+	if err := dictionary.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom retry after freeing capacity: %v", err)
+	}
+	assertEntries("after successful retry",
+		entry(getName, value(40)),
+		entry(currentShared, value(31)),
+		entry(tail, value(50)),
+	)
+
+	for _, check := range []struct {
+		keys []Object
+		want int64
+	}{
+		{[]Object{getName, encodedGetLiteral, encodedGetExecutable}, 40},
+		{[]Object{currentShared, encodedCurrentLiteral, encodedCurrentExecutable}, 31},
+		{[]Object{tail}, 50},
+	} {
+		for _, key := range check.keys {
+			assertValue("final identity reconciliation", key, check.want)
+		}
+	}
+}
