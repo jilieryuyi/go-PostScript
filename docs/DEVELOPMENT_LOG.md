@@ -3339,3 +3339,8 @@
 - Plan: docs/plans/2026-12-19-empty-composite-snapshot-semantics-increment-363.md.
 - Test commit: c48e4143f9e3a5f5c31201d7dd9068e66db2db6e.
 - gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
+
+### Increment 363 — CI runner diagnosis
+- Go CI run 50376197824 and Runner Diagnostic run 50376206446 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed tests and no test output was produced.
+- Classified as runner infrastructure failure, not a code-test result; development continues.
+- Local gofmt, focused object tests, and go test ./... remain unexecuted; runtime validation is unverified.
