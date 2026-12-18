@@ -1122,3 +1122,12 @@ go test -cover ./...
 - P54-01 至 P54-03、P54-05：已完成；明确区分 nil `BinaryObjectSequence.Objects` 与已分配但为空的对象表，验证克隆后保持非 nil 且 len/cap 为 0；测试集中在 parser/parser_test.go。
 - P54-04：待执行；需要真实运行 Parser tests 并采集 coverprofile。
 - 本轮仅增加测试与计划文档，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未验收。
+
+
+## 增量计划 2026-12-18-55：Parser zero-length BOS capacity-tail cloning
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-55.md
+
+- P55-01 至 P55-05、P55-07：已完成；覆盖 Objects len=0/cap=1 时隐藏容量尾部对象记录及其可变 byte payload 的深拷贝隔离；测试集中在 parser/parser_test.go。
+- P55-06：待执行；需要真实运行 Parser tests 并采集 coverprofile。
+- 本轮仅增加测试与计划文档，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未验收。
