@@ -909,3 +909,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 新增原子 Token 畸形 payload 的 parseObject 直接测试，覆盖错误类型、源位置保留和失败时游标不前进。
 - 未取得 Go 执行或 coverprofile 前，不推断覆盖率提升。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+### Increment 37 — validation outcome
+
+- Go CI #1424 failed before runner allocation (runner_id=0, steps=[]). No Parser test or coverprofile was produced. Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
