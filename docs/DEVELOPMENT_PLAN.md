@@ -807,3 +807,13 @@
 - [x] 测试集中于 `parser/parser_test.go`，复用 `bosParserObject`；无新增测试文件、无生产代码修改。
 - [x] 计划归档：`docs/plans/2026-12-18-bos-mixed-empty-character-objects-increment-180.md`。
 - [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
+
+
+### Increment 181 — BOS identical, contained, and reverse character ranges
+
+- [x] 审计既有部分重叠及混合 Name 测试，补足完全相同区间、包含区间和非单调偏移的组合。
+- [x] 新增 `TestParseBOSIdenticalContainedAndReverseCharacterRangesEndToEnd`：两个 String 共享 `[44,48)`，LiteralName 引用 `[45,47)`，ImmediatelyEvaluatedName 引用 `[46,48)`，可执行 Name 引用相邻 `[48,50)`。
+- [x] 验证 AST 值依次为 `abcd`、`abcd`、`bc`、`cd`、`ef`，并检查 token kind 与执行属性。
+- [x] 覆盖 BOS Token 128–131；测试集中于 `parser/parser_test.go`，复用 `bosParserObject`，无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-bos-identical-contained-reverse-ranges-increment-181.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
