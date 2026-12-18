@@ -8078,3 +8078,132 @@ func TestCompositeNestedEmptyViewsPreserveRangeAndAccess(t *testing.T) {
 		}
 	})
 }
+
+// TestCompositeNestedSliceOffsetsAndEmptyRangeValidation verifies nested
+// non-empty views map relative indices to the original backing storage and
+// empty views cannot be sliced into a non-empty or out-of-range region.
+func TestCompositeNestedSliceOffsetsAndEmptyRangeValidation(t *testing.T) {
+	t.Run("array relative offsets", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(10)},
+			{Kind: IntegerKind, Value: int64(20)},
+			{Kind: IntegerKind, Value: int64(30)},
+			{Kind: IntegerKind, Value: int64(40)},
+			{Kind: IntegerKind, Value: int64(50)},
+		})
+		parent, err := root.Slice(1, 5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		child, err := parent.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := child.Values(); err != nil || len(got) != 2 || got[0].Value != int64(30) || got[1].Value != int64(40) {
+			t.Fatalf("nested child values = %#v, %v; want [30 40]", got, err)
+		}
+		if err := child.Put(0, Object{Kind: IntegerKind, Value: int64(300)}); err != nil {
+			t.Fatalf("write child index 0: %v", err)
+		}
+		grandchild, err := child.Slice(1, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := grandchild.Get(0); err != nil || got.Value != int64(40) {
+			t.Fatalf("grandchild index 0 = %#v, %v; want 40", got, err)
+		}
+		if err := grandchild.Put(0, Object{Kind: IntegerKind, Value: int64(400)}); err != nil {
+			t.Fatalf("write grandchild index 0: %v", err)
+		}
+		rootValues, err := root.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := []int64{10, 20, 300, 400, 50}
+		for i, value := range want {
+			if rootValues[i].Value != value {
+				t.Errorf("root[%d] = %v, want %d", i, rootValues[i].Value, value)
+			}
+		}
+	})
+
+	t.Run("array empty range validation", func(t *testing.T) {
+		root := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
+		parent, err := root.Slice(1, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		empty, err := parent.Slice(1, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if view, err := empty.Slice(0, 0); err != nil || view.Len() != 0 {
+			t.Fatalf("Slice(0,0) on empty nested view = %#v, %v", view, err)
+		}
+		for _, bounds := range [][2]int{{0, 1}, {1, 1}, {-1, 0}, {0, -1}} {
+			if _, err := empty.Slice(bounds[0], bounds[1]); err == nil {
+				t.Errorf("empty view Slice(%d,%d) unexpectedly succeeded", bounds[0], bounds[1])
+			}
+		}
+		values, err := root.Values()
+		if err != nil || len(values) != 2 || values[0].Value != int64(1) || values[1].Value != int64(2) {
+			t.Fatalf("root changed after invalid empty-view slicing: %#v, %v", values, err)
+		}
+	})
+
+	t.Run("string relative offsets", func(t *testing.T) {
+		root := NewString([]byte("abcdef"))
+		parent, err := root.Slice(1, 6)
+		if err != nil {
+			t.Fatal(err)
+		}
+		child, err := parent.Slice(2, 5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := child.Text(); err != nil || got != "def" {
+			t.Fatalf("nested child text = %q, %v; want def", got, err)
+		}
+		if err := child.Put(0, 'D'); err != nil {
+			t.Fatalf("write child index 0: %v", err)
+		}
+		grandchild, err := child.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := grandchild.Text(); err != nil || got != "ef" {
+			t.Fatalf("grandchild text = %q, %v; want ef", got, err)
+		}
+		if err := grandchild.Put(0, 'E'); err != nil {
+			t.Fatalf("write grandchild index 0: %v", err)
+		}
+		text, err := root.Text()
+		if err != nil || text != "abcDEf" {
+			t.Fatalf("root text = %q, %v; want abcDEf", text, err)
+		}
+	})
+
+	t.Run("string empty range validation", func(t *testing.T) {
+		root := NewString([]byte("xy"))
+		parent, err := root.Slice(1, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		empty, err := parent.Slice(1, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if view, err := empty.Slice(0, 0); err != nil || view.Len() != 0 {
+			t.Fatalf("Slice(0,0) on empty nested view = %#v, %v", view, err)
+		}
+		for _, bounds := range [][2]int{{0, 1}, {1, 1}, {-1, 0}, {0, -1}} {
+			if _, err := empty.Slice(bounds[0], bounds[1]); err == nil {
+				t.Errorf("empty view Slice(%d,%d) unexpectedly succeeded", bounds[0], bounds[1])
+			}
+		}
+		text, err := root.Text()
+		if err != nil || text != "xy" {
+			t.Fatalf("root changed after invalid empty-view slicing: %q, %v", text, err)
+		}
+	})
+}
