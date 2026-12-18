@@ -4674,3 +4674,12 @@
 - Local gofmt and Go tests not executed; CI pending.
 
 - Increment 488 CI: Go CI #2222 and Runner Diagnostic #1836 failed; both job records expose no steps and logs_url is null. Root cause unknown; local tests remain unexecuted.
+
+
+### Increment 489 — VM String putinterval access failure atomicity
+- Added TestStringPutIntervalAccessFailuresPreserveOperandsAndBackingBytes to existing vm/vm_test.go.
+- Covers ExecuteOnly and NoAccess source strings and ExecuteOnly and NoAccess destination strings.
+- Verifies error, exact operand preservation, and unchanged shared destination backing bytes through a pre-created observer view.
+- No production changes and no new test file.
+- Plan: docs/plans/2026-12-19-vm-string-putinterval-access-atomicity-increment-489.md.
+- Local gofmt and Go tests have not been executed; CI pending.
