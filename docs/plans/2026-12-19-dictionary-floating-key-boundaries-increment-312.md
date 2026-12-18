@@ -18,11 +18,11 @@ Lock down dictionary real-key equality at IEEE-754 boundary values without expan
 ## Checklist
 - [x] Audit existing real-key tests and equality implementation.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused infinity-key coverage to `object/object_test.go`.
-- [ ] Add adjacent-float key distinction coverage to the same test file.
-- [ ] Run gofmt, focused object tests, and `go test ./...` if execution is available; otherwise retain unverified status.
-- [ ] Inspect CI and record actual run/job diagnostics; infrastructure failures remain non-blocking.
-- [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [x] Add focused infinity-key coverage to `object/object_test.go`.
+- [x] Add adjacent-float key distinction coverage to the same test file.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; execution is unavailable in this session, so validation remains unverified.
+- [x] Inspect CI: the latest visible Go CI and Runner Diagnostic runs are still for the prior commit `9b600aa`; no run for this increment's test commit was visible at inspection time. Do not infer a pass or failure.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 Tests should establish scalar float64 key equality semantics only. They must not imply cross-kind numeric equality or any conversion between IntegerKind and RealKind.
