@@ -164,7 +164,14 @@ type Interpreter struct {
 // and execution stacks. The supplied operator registry is used as-is.
 func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, executionLimit int) (*Interpreter, error) {
 	if context == nil { return nil, fmt.Errorf("vm: nil execution context") }
+	if context.OperandStack == nil { return nil, fmt.Errorf("vm: nil operand stack") }
 	if context.DictionaryStack == nil { return nil, fmt.Errorf("vm: nil dictionary stack") }
+	if err := context.DictionaryStack.validateEntries(); err != nil {
+		return nil, fmt.Errorf("vm: invalid dictionary stack: %w", err)
+	}
+	if _, err := context.permanentDictionaryDepth(); err != nil {
+		return nil, fmt.Errorf("vm: invalid permanent dictionary state: %w", err)
+	}
 	if operators == nil { return nil, fmt.Errorf("vm: nil operator registry") }
 	stack, err := NewExecutionStack(executionLimit)
 	if err != nil { return nil, err }
