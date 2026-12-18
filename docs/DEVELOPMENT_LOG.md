@@ -1,3 +1,12 @@
+## 2026-12-18 — Increment 14: control operators require active execution stack
+
+- 静态审查 `operatorIf`、`operatorIfElse`、`operatorRepeat`、`operatorLoop`、`operatorStopped`：均通过 `activeExecutionStack` 要求活动执行栈。
+- 在既有 `vm/vm_test.go` 新增 `TestControlOperatorsRequireExecutionStackWithoutConsumingOperands`，用合法操作数逐一覆盖缺少执行栈的错误路径。
+- 测试断言五个操作符均返回错误，operand stack 深度、顺序及 Kind/Value/Executable 保持不变。
+- 未修改生产代码，未新增测试文件。测试提交：`8aec143130f55e0231539e518493f138c2503c6a`。
+- 增量计划：`docs/plans/2026-12-18-development-increment-14.md`。
+- 尚无真实 Go Runner 命令输出；未声称 gofmt 或 go test 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+
 ## 2026-12-18 — Increment 13: nearest repeat/loop exit scope
 
 - 静态审查 `vm/operator.go` 的 `operatorExit`：按执行栈逆序查找最近的 `markerLoop` 或 `markerRepeat`，删除该 marker 及其上方待执行对象。
