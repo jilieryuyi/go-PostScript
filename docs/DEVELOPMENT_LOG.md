@@ -743,3 +743,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 在 Parser 现有测试文件中新增 `TestParseResolvedBOSSystemNamesEndToEnd`，从真实 BOS 字节流出发，注入 SystemNameResolver，验证 Type 3 可执行名称与 Type 6 立即求值名称在 Lexer→Parser 完整链路中的解析结果和执行属性。
 - 该测试补足上一轮仅以手工构造 BinaryObject 验证 Parser 接受 0xffff 哨兵的缺口；不新增测试文件，不修改生产解析逻辑。
 - Go 测试尚未执行，覆盖率未测量。
+
+
+## 2026-12-18 — BOS 数组引用图端到端回归
+
+- 新增 `TestParseBOSArrayReferenceGraphsEndToEnd`，从 BOS 原始字节流经 Lexer 和 Parser 验证共享数组引用与双节点循环引用。
+- 共享引用用例确认两个兄弟引用都独立物化为含整数 42 的数组；循环引用用例确认对象图被有限展开，并以循环闭合叶节点终止。
+- 测试归并在现有 `parser/parser_test.go`；未改动生产代码。Go 测试尚未执行，覆盖率未测量。

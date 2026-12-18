@@ -646,6 +646,73 @@ func TestParseResolvedBOSSystemNamesEndToEnd(t *testing.T) {
 	}
 }
 
+func TestParseBOSArrayReferenceGraphsEndToEnd(t *testing.T) {
+	makeObject := func(kind byte, length uint16, value uint32) []byte {
+		record := make([]byte, 8)
+		record[0] = kind
+		binary.BigEndian.PutUint16(record[2:4], length)
+		binary.BigEndian.PutUint32(record[4:8], value)
+		return record
+	}
+	makeSequence := func(topCount byte, objects ...[]byte) []byte {
+		payload := make([]byte, 0, len(objects)*8)
+		for _, object := range objects {
+			payload = append(payload, object...)
+		}
+		source := []byte{128, topCount, 0, byte(4 + len(payload))}
+		return append(source, payload...)
+	}
+
+	t.Run("shared array references expand independently", func(t *testing.T) {
+		// The first two records both reference record 2 (byte offset 16).
+		source := makeSequence(2,
+			makeObject(9, 1, 16),
+			makeObject(9, 1, 16),
+			makeObject(1, 0, 42),
+		)
+		tokens, err := lexer.New(source).All()
+		if err != nil {
+			t.Fatalf("lex shared references: %v", err)
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("parse shared references: %v", err)
+		}
+		root := program.Nodes[0]
+		if len(root.Children) != 2 {
+			t.Fatalf("root children = %d, want 2", len(root.Children))
+		}
+		for i, child := range root.Children {
+			if child.Kind != ArrayNode || len(child.Children) != 1 ||
+				child.Children[0].Token.Kind != lexer.Integer || child.Children[0].Token.Value != int64(42) {
+				t.Errorf("shared reference %d = %#v, want independent [42] array", i, child)
+			}
+		}
+	})
+
+	t.Run("two-node cycle closes as finite tree", func(t *testing.T) {
+		// Record 0 points to record 1 and record 1 points back to record 0.
+		source := makeSequence(1,
+			makeObject(9, 1, 8),
+			makeObject(9, 1, 0),
+		)
+		tokens, err := lexer.New(source).All()
+		if err != nil {
+			t.Fatalf("lex cyclic references: %v", err)
+		}
+		program, err := NewWithMaxDepth(tokens, 4).Parse()
+		if err != nil {
+			t.Fatalf("parse cyclic references: %v", err)
+		}
+		root := program.Nodes[0]
+		if len(root.Children) != 1 || len(root.Children[0].Children) != 1 ||
+			len(root.Children[0].Children[0].Children) != 1 ||
+			len(root.Children[0].Children[0].Children[0].Children) != 0 {
+			t.Fatalf("cycle was not represented as a finite leaf: %#v", root)
+		}
+	})
+}
+
 func TestParseBinaryObjectSequenceAST(t *testing.T) {
 	payload := []byte{
 		1, 0, 0, 0, 0, 0, 0, 42, // integer 42
