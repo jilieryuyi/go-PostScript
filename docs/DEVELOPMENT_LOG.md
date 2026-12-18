@@ -3715,3 +3715,11 @@
 - gofmt, focused VM tests, and `go test ./...` were not executed through the GitHub editing workflow; validation remains unverified.
 
 - CI follow-up: Go CI run 50385061492 and Runner Diagnostic run 50385061497 both failed with job `steps=null`; no validation steps ran. Classified as CI/Runner infrastructure failure, not a code-test result; development remains non-blocking.
+
+
+### Increment 397 — VM Array copy 空数组与零长度区间边界
+- Extended the existing `TestArrayCopyOverlapAndAccessAtomicity` in `vm/vm_test.go` with empty-to-empty, empty-to-nonempty, zero-length end-boundary views, and non-empty exact-end-boundary copies.
+- Asserted no-op destination identity/content preservation and exact resulting contents for the boundary copy.
+- Reused the existing test function and file; no production changes or additional test files.
+- Plan archive: `docs/plans/2026-12-19-vm-array-copy-empty-boundaries-increment-397.md`.
+- gofmt, focused VM tests, and `go test ./...` have not been executed through the GitHub editing workflow; validation remains unverified.
