@@ -3226,7 +3226,6 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("nested retry child = %#v, want integer siblings 29 and 31", nestedChild)
 	}
 
-
 	// A depth error at the cycle-closing edge occurs before the cycle check.
 	// Both active frames must still restore caller-owned false entries.
 	depthCycleSequence := &lexer.BinaryObjectSequence{
