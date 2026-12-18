@@ -2292,3 +2292,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verifies the BOS array contains integer 7 and the following `/tail 9` operands remain in order.
 - [x] No production changes or new test files; plan archived.
 - [ ] Runtime validation (gofmt, focused/full tests, Race / Vet, coverage) remains pending; no pass is claimed.
+
+
+### Increment 245 — nested Dictionary/Array BOS failure rollback
+- [x] Added regression coverage for malformed BOS payload nested under Dictionary -> Array parsing.
+- [x] The test begins from cursor 1 / depth 1 and checks rollback restores those exact entry values.
+- [x] Checks the precise BOS SyntaxError message and source position; retries the parse to confirm no token consumption.
+- [x] Kept coverage in `parser/parser_test.go`; no production changes or new test files.
+- [ ] Runtime validation (gofmt, focused/full tests, Race / Vet, coverage) remains pending.
