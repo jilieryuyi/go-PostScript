@@ -452,11 +452,15 @@ func operatorClearDictStack(c *ExecutionContext) error {
 		return fmt.Errorf("vm: cleardictstack requires an available dictionary stack")
 	}
 	permanentDepth := 0
-	if c.SystemDictionary != nil && c.DictionaryStack.Len() > 0 &&
-		c.DictionaryStack.values[0] == c.SystemDictionary {
+	if c.SystemDictionary != nil {
+		if c.DictionaryStack.Len() < 1 || c.DictionaryStack.values[0] != c.SystemDictionary {
+			return fmt.Errorf("vm: cleardictstack found an inconsistent permanent systemdict entry")
+		}
 		permanentDepth = 1
-		if c.UserDictionary != nil && c.DictionaryStack.Len() > 1 &&
-			c.DictionaryStack.values[1] == c.UserDictionary {
+		if c.UserDictionary != nil {
+			if c.DictionaryStack.Len() < 2 || c.DictionaryStack.values[1] != c.UserDictionary {
+				return fmt.Errorf("vm: cleardictstack found an inconsistent permanent userdict entry")
+			}
 			permanentDepth = 2
 		}
 	}
