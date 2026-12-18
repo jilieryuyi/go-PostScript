@@ -1341,3 +1341,12 @@
 
 
 - A local verification attempt tried to shallow-clone `main` and run the focused Parser test plus `go test ./...`. The environment could not resolve `github.com` (DNS/network unavailable), so cloning failed before any Go test command ran.
+
+
+### Increment 204 — Parser mutual BOS sequence graph snapshot identity
+
+- Added `TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens` to the existing `parser/parser_test.go`.
+- The test supplies two distinct mutually recursive `BinaryObjectSequence` pointers as separate tokens and verifies each source pointer is cloned once, both mutual edges close on the corresponding cloned instances, and source header mutations do not affect the snapshot.
+- No production-code change and no new test file. Plan: `docs/plans/2026-12-18-parser-mutual-bos-sequence-graph-increment-204.md`.
+- Test commit: `7e30668021c1c8e24b5b3318b29d90b59a7b15e3`; plan commit: `84f7b47fdc20e47fdb62394c8b0c50589fbfe42d`.
+- Push workflow runs: 2; combined status checks: 0. No local Go command output is available; gofmt, focused/full tests, Race, Vet, and coverage remain unverified.
