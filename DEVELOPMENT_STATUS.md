@@ -7,7 +7,7 @@
 The repository has an established front-end, object model, VM foundation, and a growing set of core operators. The project remains an early implementation and does not claim PostScript LanguageLevel 3 conformance.
 
 ## Current focus
-**Dictionary and VM dictionary-operator semantics**, including key equivalence, access permissions, and query/removal operators.
+**VM dictionary and core stack-operator safety**, including key semantics, access permissions, dictionary-scope lifecycle, and operand-stack isolation.
 
 ## Source inspection
 - [x] Dictionary supports insertion-ordered scalar-key storage.
@@ -24,6 +24,7 @@ The repository has an established front-end, object model, VM foundation, and a 
 - [ ] Dictionary container behavior has expanded coverage for copy, access, deletion, and numeric keys; it remains incomplete pending executed tests and compatibility review.
 - [x] Hardened VM `known` and `undef` against nil context/operand stack; added tests for lookup/removal, aliases, access control, and operand preservation.
 - [x] Added VM failure-path coverage for `def`, `store`, `load`, and `where`: write permission failures, capacity exhaustion, execute-only lookup, malformed keys, and result-stack overflow.
+- [x] Hardened `clear` against nil contexts/missing operand stacks and added interpreter-level coverage that it does not alter dictionary scopes.
 - [ ] VM integration tests have been authored but not executed; no passing result is claimed.
 
 ## CI
