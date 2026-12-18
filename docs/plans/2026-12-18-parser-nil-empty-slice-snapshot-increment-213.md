@@ -24,8 +24,8 @@ Verify that Parser snapshot cloning preserves the semantic distinction between n
 - [x] Archive this increment plan before implementation.
 - [x] Add `TestNewPreservesNilAndEmptySliceSemantics` to the existing `parser/parser_test.go`; cover nil and non-nil empty `[]any` / `[]byte` payloads.
 - [x] Update development plan, status, and log.
-- [ ] Run gofmt and focused/full Go tests if an executable checkout is available; otherwise explicitly leave validation unverified.
-- [x] Inspect CI availability after the test commit; record diagnostics without blocking subsequent development.
+- [ ] Run gofmt and focused/full Go tests: no executable Go checkout or command output is available; validation remains unverified.
+- [x] Inspect CI: Go CI Run 50321652138 / Job 155225797014 and Runner Diagnostic Run 50321652231 / Job 155225798074 both failed; Jobs API returned empty steps and null logs URLs, so no diagnostic output is available.
 
 ## Completion criteria
 
