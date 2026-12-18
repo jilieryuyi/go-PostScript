@@ -964,6 +964,107 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 	if err:=registry.Execute("copy",context);err!=nil { t.Fatal(err) }
 	if context.OperandStack.Len()!=1 { t.Fatalf("array copy stack depth = %d",context.OperandStack.Len()) }
 	if got,err:=destination.Get(1);err!=nil||got.Value!=int64(8) { t.Fatalf("array copy second item = %#v, %v",got,err) }
+
+	t.Run("string copy and overlapping views", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			sourceStart, destinationStart int
+			want string
+		}{
+			{name:"forward overlap",sourceStart:0,destinationStart:1,want:"aabcd"},
+			{name:"backward overlap",sourceStart:1,destinationStart:0,want:"bcdee"},
+		} {
+			t.Run(tc.name,func(t *testing.T) {
+				backing:=object.StringFromText("abcde")
+				source,err:=backing.Slice(tc.sourceStart,tc.sourceStart+4)
+				if err!=nil { t.Fatal(err) }
+				destination,err:=backing.Slice(tc.destinationStart,tc.destinationStart+4)
+				if err!=nil { t.Fatal(err) }
+				if err:=source.SetAccess(object.ReadOnly);err!=nil { t.Fatal(err) }
+				ctx,err:=NewExecutionContext(4,2,20)
+				if err!=nil { t.Fatal(err) }
+				sourceObject:=object.Object{Kind:object.StringKind,Value:source}
+				destinationObject:=object.Object{Kind:object.StringKind,Value:destination}
+				_ = ctx.OperandStack.Push(sourceObject)
+				_ = ctx.OperandStack.Push(destinationObject)
+				if err:=registry.Execute("copy",ctx);err!=nil { t.Fatalf("string copy failed: %v",err) }
+				if ctx.OperandStack.Len()!=1 { t.Fatalf("string copy stack depth=%d",ctx.OperandStack.Len()) }
+				result,err:=ctx.OperandStack.Pop()
+				if err!=nil||result.Value!=destination { t.Fatalf("copy result=%#v, err=%v; want destination",result,err) }
+				if got,err:=backing.Text();err!=nil||got!=tc.want { t.Fatalf("overlapping string result=%q, err=%v; want %q",got,err,tc.want) }
+			})
+		}
+	})
+
+	t.Run("string copy ordinary and preserves destination tail",func(t *testing.T) {
+		source:=object.StringFromText("hey")
+		destination:=object.StringFromText("------")
+		ctx,_:=NewExecutionContext(4,2,20)
+		_ = ctx.OperandStack.Push(object.Object{Kind:object.StringKind,Value:source})
+		destinationObject:=object.Object{Kind:object.StringKind,Value:destination}
+		_ = ctx.OperandStack.Push(destinationObject)
+		if err:=registry.Execute("copy",ctx);err!=nil { t.Fatal(err) }
+		result,err:=ctx.OperandStack.Pop()
+		if err!=nil||result.Value!=destination { t.Fatalf("copy result=%#v, err=%v",result,err) }
+		if got,_:=destination.Text();got!="hey---" { t.Fatalf("destination=%q; want hey---",got) }
+	})
+
+	t.Run("string and array mixed operands fail atomically",func(t *testing.T) {
+		for _,tc:=range []struct{name string; source,destination object.Object}{
+			{name:"string to array",source:object.Object{Kind:object.StringKind,Value:object.StringFromText("xy")},destination:object.Object{Kind:object.ArrayKind,Value:object.ArrayFrom([]object.Object{{Kind:object.NullKind},{Kind:object.NullKind}})}},
+			{name:"array to string",source:object.Object{Kind:object.ArrayKind,Value:object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(1)}})},destination:object.Object{Kind:object.StringKind,Value:object.StringFromText("zz")}},
+		} {
+			t.Run(tc.name,func(t *testing.T) {
+				ctx,_:=NewExecutionContext(4,2,20)
+				_ = ctx.OperandStack.Push(tc.source)
+				_ = ctx.OperandStack.Push(tc.destination)
+				before:=append([]object.Object(nil),ctx.OperandStack.values...)
+				var beforeString string
+				var beforeArray []object.Object
+				if tc.destination.Kind==object.StringKind { beforeString,_=tc.destination.Value.(*object.String).Text() } else { beforeArray,_=tc.destination.Value.(*object.Array).Values() }
+				if err:=registry.Execute("copy",ctx);err==nil { t.Fatal("mixed array/string copy unexpectedly succeeded") }
+				if !reflect.DeepEqual(ctx.OperandStack.values,before) { t.Fatal("mixed-type failure changed operands") }
+				if tc.destination.Kind==object.StringKind {
+					after,_:=tc.destination.Value.(*object.String).Text()
+					if after!=beforeString { t.Fatalf("mixed-type failure changed destination string: %q -> %q",beforeString,after) }
+				} else {
+					after,_:=tc.destination.Value.(*object.Array).Values()
+					if !reflect.DeepEqual(after,beforeArray) { t.Fatal("mixed-type failure changed destination array") }
+				}
+			})
+		}
+	})
+
+	t.Run("string access and capacity failures are atomic",func(t *testing.T) {
+		tests:=[]struct{name string; sourceAccess,destinationAccess object.Access; destinationText string}{
+			{name:"execute-only source",sourceAccess:object.ExecuteOnly,destinationAccess:object.ReadWrite,destinationText:"----"},
+			{name:"no-access source",sourceAccess:object.NoAccess,destinationAccess:object.ReadWrite,destinationText:"----"},
+			{name:"read-only destination",sourceAccess:object.ReadOnly,destinationAccess:object.ReadOnly,destinationText:"----"},
+			{name:"undersized destination",sourceAccess:object.ReadOnly,destinationAccess:object.ReadWrite,destinationText:"--"},
+		}
+		for _,tc:=range tests { t.Run(tc.name,func(t *testing.T) {
+			source:=object.StringFromText("long")
+			destination:=object.StringFromText(tc.destinationText)
+			observer,err:=destination.Slice(0,destination.Len())
+			if err!=nil { t.Fatal(err) }
+			if err:=source.SetAccess(tc.sourceAccess);err!=nil { t.Fatal(err) }
+			if err:=destination.SetAccess(tc.destinationAccess);err!=nil { t.Fatal(err) }
+			beforeDestination,err:=observer.Text()
+			if err!=nil { t.Fatal(err) }
+			ctx,_:=NewExecutionContext(4,2,20)
+			sourceObject:=object.Object{Kind:object.StringKind,Value:source}
+			destinationObject:=object.Object{Kind:object.StringKind,Value:destination}
+			_ = ctx.OperandStack.Push(sourceObject)
+			_ = ctx.OperandStack.Push(destinationObject)
+			before:=append([]object.Object(nil),ctx.OperandStack.values...)
+			if err:=registry.Execute("copy",ctx);err==nil { t.Fatal("invalid string copy unexpectedly succeeded") }
+			if !reflect.DeepEqual(ctx.OperandStack.values,before) { t.Fatal("failed string copy changed operands") }
+			afterDestination,err:=observer.Text()
+			if err!=nil { t.Fatal(err) }
+			if afterDestination!=beforeDestination { t.Fatalf("failed copy changed destination: %q -> %q",beforeDestination,afterDestination) }
+		}) }
+	})
+
 }
 
 func TestIndexAndRollOperateOnOperandStack(t *testing.T) {
