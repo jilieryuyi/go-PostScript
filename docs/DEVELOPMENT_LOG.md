@@ -2940,3 +2940,16 @@
 - Attempted a shallow clone of main to run gofmt/tests, but GitHub DNS resolution failed (`Could not resolve host: github.com`); no local checkout was created.
 - gofmt, focused tests, and go test ./... were not executed; validation remains unverified.
 - Runner infrastructure failures do not block continued development.
+
+
+### Increment 333 — VM Dictionary copy operator alias and failure matrix
+- Audited operatorCopy and Dictionary.CopyFrom delegation plus existing VM coverage.
+- Added tests to existing vm/vm_test.go for string/name and integer/real alias replacement; ReadOnly sources are accepted and the original destination identity is returned as the sole operand.
+- Added self-copy permission matrix coverage: only ReadWrite succeeds; other access modes fail without changing operands or dictionary entries.
+- Added exact-capacity alias replacement success and genuine capacity-overflow failure atomicity tests.
+- Added malformed dictionary payload and dictionary/non-dictionary mixed-operand failure tests, verifying operands remain intact.
+- No production code change was required.
+- Plan: docs/plans/2026-12-19-vm-dictionary-copy-operator-increment-333.md.
+- VM test commit: a17944fe7b131cf4da7d4d6fbdd591d8ae19767c.
+- gofmt, focused tests, and go test ./... have not been executed; validation remains unverified.
+- CI inspection pending.
