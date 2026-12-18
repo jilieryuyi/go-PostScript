@@ -2841,3 +2841,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Increment 290 CI：Go CI run `50351109883`（job `155328307758`）和 Runner Diagnostic run `50351109683`（job `155328305099`）均失败，steps/logs_url 为空，没有实际测试执行证据。
 
 - Increment 290 最终 CI 检查（导入格式修正后）：Go CI run `50351315901`（job `155329034831`）及 Runner Diagnostic run `50351315822`（job `155329034677`）均失败，steps/logs_url 为空，无测试或格式化执行证据。
+
+
+### Increment 291 — 解释器字典查找集成
+- [x] 同一解释器执行中验证可执行名称解析与 load 读取同一嵌套作用域定义。
+- [x] 验证 where 返回最近命中的内部字典。
+- [x] 验证 store 更新最近定义，不修改外层同名定义。
+- [x] 验证 end 后恢复外层名称解析。
+- [x] 测试集中在 vm/vm_test.go；本轮无需生产代码改动。
+- [ ] gofmt 与 Go 测试尚未取得实际执行结果。
