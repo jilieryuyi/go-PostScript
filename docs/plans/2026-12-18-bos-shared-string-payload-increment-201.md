@@ -19,9 +19,15 @@ Lock down string payload sharing and empty-string handling without assuming undo
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
 - [x] Update development plan, status, and log.
-- [ ] Record CI evidence; infrastructure failure does not block progress.
+- [x] Record CI evidence; infrastructure failure does not block progress.
 - [ ] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
 Shared valid string ranges and empty strings with ignored offsets decode as expected; malformed non-empty offsets fail without consuming payload beyond the extended header. No test pass is claimed without actual Go command output.
+
+
+## CI evidence
+
+- Go CI Run `50317319328` (#1752), Job `155210692657`, and Runner Diagnostic Run `50317319521` (#1366), Job `155210692975`, completed as failure with empty step lists.
+- No Go command output is available. Formatting and test execution remain unverified; no pass is claimed.
