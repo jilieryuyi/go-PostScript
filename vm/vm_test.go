@@ -787,7 +787,7 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 	for _,want:=range []int64{5,4} {
 		if got,_:=context.OperandStack.Pop();got.Value!=want { t.Fatalf("stack copy value = %#v, want %d",got,want) }
 	}
-	_,_ = context.OperandStack.Pop()
+	context.OperandStack.Clear()
 	source:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(7)},{Kind:object.IntegerKind,Value:int64(8)}})
 	destination:=object.ArrayFrom([]object.Object{{Kind:object.NullKind},{Kind:object.NullKind},{Kind:object.NullKind}})
 	_ = context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:source})
@@ -806,7 +806,7 @@ func TestIndexAndRollOperateOnOperandStack(t *testing.T) {
 	context.OperandStack.Clear()
 	for _,n:=range []int64{1,2,3,3,1} { _ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:n}) }
 	if err:=registry.Execute("roll",context);err!=nil { t.Fatal(err) }
-	for _,want:=range []int64{1,2,3} {
+	for _,want:=range []int64{2,1,3} {
 		if got,_:=context.OperandStack.Pop();got.Value!=want { t.Fatalf("roll pop = %#v, want %d",got,want) }
 	}
 }
