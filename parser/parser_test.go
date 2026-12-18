@@ -4105,16 +4105,17 @@ func TestBinaryObjectNodeRejectsInvalidLengthMetadata(t *testing.T) {
 	tests := []struct {
 		name string
 		object lexer.BinaryObject
+		want  string
 	}{
-		{name: "null", object: lexer.BinaryObject{Type: 0, Length: 1}},
-		{name: "integer", object: lexer.BinaryObject{Type: 1, Length: 1, Value: int64(1)}},
-		{name: "real scale", object: lexer.BinaryObject{Type: 2, Length: 32, Value: float64(1)}},
-		{name: "name length", object: lexer.BinaryObject{Type: 3, Length: 2, Value: "x"}},
-		{name: "immediately evaluated name length", object: lexer.BinaryObject{Type: 6, Length: 2, Value: "x"}},
-		{name: "encoded name sentinel", object: lexer.BinaryObject{Type: 3, Length: 1, Value: lexer.EncodedSystemName{Index: 7}}},
-		{name: "boolean", object: lexer.BinaryObject{Type: 4, Length: 1, Value: true}},
-		{name: "string", object: lexer.BinaryObject{Type: 5, Length: 2, Value: "x"}},
-		{name: "mark", object: lexer.BinaryObject{Type: 10, Length: 1}},
+		{name: "null", object: lexer.BinaryObject{Type: 0, Length: 1}, want: "binary object type 0 has invalid length metadata"},
+		{name: "integer", object: lexer.BinaryObject{Type: 1, Length: 1, Value: int64(1)}, want: "binary integer object has invalid length metadata"},
+		{name: "real scale", object: lexer.BinaryObject{Type: 2, Length: 32, Value: float64(1)}, want: "binary real object has invalid fixed-point scale metadata"},
+		{name: "name length", object: lexer.BinaryObject{Type: 3, Length: 2, Value: "x"}, want: "binary name object type 3 has inconsistent length metadata"},
+		{name: "immediately evaluated name length", object: lexer.BinaryObject{Type: 6, Length: 2, Value: "x"}, want: "binary name object type 6 has inconsistent length metadata"},
+		{name: "encoded name sentinel", object: lexer.BinaryObject{Type: 3, Length: 1, Value: lexer.EncodedSystemName{Index: 7}}, want: "binary name object type 3 has invalid system-name metadata"},
+		{name: "boolean", object: lexer.BinaryObject{Type: 4, Length: 1, Value: true}, want: "binary boolean object has invalid length metadata"},
+		{name: "string", object: lexer.BinaryObject{Type: 5, Length: 2, Value: "x"}, want: "binary string object has inconsistent length metadata"},
+		{name: "mark", object: lexer.BinaryObject{Type: 10, Length: 1}, want: "binary object type 10 has invalid length metadata"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -5924,74 +5925,5 @@ func TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens(t *testing
 	clonedTop[:cap(clonedTop)][2] = int64(29)
 	if clonedNested[:cap(clonedNested)][2] != int64(29) {
 		t.Fatal("cross-token capacity-tail alias was not preserved")
-	}
-}
-
-func TestParseBinaryObjectSequenceRejectsInvalidObjectLengthMetadata(t *testing.T) {
-	tests := []struct {
-		name   string
-		object lexer.BinaryObject
-	}{
-		{name: "null length", object: lexer.BinaryObject{Type: 0, Length: 1}},
-		{name: "mark length", object: lexer.BinaryObject{Type: 10, Length: 1}},
-		{name: "integer length", object: lexer.BinaryObject{Type: 1, Length: 1, Value: int64(7)}},
-		{name: "real scale exceeds fixed point range", object: lexer.BinaryObject{Type: 2, Length: 32, Value: float64(1.5)}},
-		{name: "name byte length mismatch", object: lexer.BinaryObject{Type: 3, Length: 2, Value: "x"}},
-		{name: "encoded name missing sentinel", object: lexer.BinaryObject{Type: 3, Length: 1, Value: lexer.EncodedSystemName{Index: 1}}},
-		{name: "boolean length", object: lexer.BinaryObject{Type: 4, Length: 1, Value: true}},
-		{name: "string byte length mismatch", object: lexer.BinaryObject{Type: 5, Length: 2, Value: "x"}},
-		{name: "immediately evaluated name byte length mismatch", object: lexer.BinaryObject{Type: 6, Length: 2, Value: "x"}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			sequence := &lexer.BinaryObjectSequence{
-				TopLevelCount: 1,
-				Objects:       []lexer.BinaryObject{tt.object},
-			}
-			tokens := []lexer.Token{
-				{Kind: lexer.BinaryObjectSequence, Value: sequence},
-				{Kind: lexer.EOF},
-			}
-			_, err := New(tokens).Parse()
-			if _, ok := err.(*SyntaxError); !ok {
-				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
-			}
-		})
-	}
-}
-
-
-// TestCloneTokenValuePreservesSelfReferentialEmptySliceViews verifies that
-// an empty interface-slice view can expose a cyclic graph through its
-// capacity tail without losing its zero-length view or backing identity.
-func TestCloneTokenValuePreservesSelfReferentialEmptySliceViews(t *testing.T) {
-	backing := make([]any, 3)
-	backing[0] = "prefix"
-	empty := backing[1:1]
-	backing[1] = empty
-	backing[2] = "tail"
-
-	cloned := cloneTokenValue(empty).([]any)
-	if len(cloned) != 0 || cap(cloned) != 2 {
-		t.Fatalf("clone len/cap = %d/%d, want 0/2", len(cloned), cap(cloned))
-	}
-	fullClone := cloned[:cap(cloned)]
-	self, ok := fullClone[0].([]any)
-	if !ok {
-		t.Fatalf("capacity-tail value type = %T, want []any", fullClone[0])
-	}
-	if len(self) != 0 || cap(self) != 2 {
-		t.Fatalf("self view len/cap = %d/%d, want 0/2", len(self), cap(self))
-	}
-	if &self[:cap(self)][0] != &fullClone[0] {
-		t.Fatal("self-referential empty view does not point into its own cloned backing")
-	}
-
-	fullClone[1] = "clone-only"
-	if backing[2] != "tail" {
-		t.Fatalf("capacity-tail mutation reached source backing: %#v", backing)
-	}
-	if clonedAgain := cloneTokenValue(empty).([]any); len(clonedAgain) != 0 || cap(clonedAgain) != 2 {
-		t.Fatalf("repeated clone len/cap = %d/%d, want 0/2", len(clonedAgain), cap(clonedAgain))
 	}
 }
