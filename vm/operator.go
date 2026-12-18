@@ -944,13 +944,24 @@ func equalObjects(left,right object.Object) bool {
 	case object.BooleanKind:
 		l,lok:=left.Value.(bool);r,rok:=right.Value.(bool);return lok&&rok&&l==r
 	case object.StringKind:
-		if l,lok:=left.Value.(string);lok {
-			if r,rok:=right.Value.(string);rok{return l==r}
+		leftText,leftIsText:=left.Value.(string)
+		rightText,rightIsText:=right.Value.(string)
+		if leftIsText && rightIsText { return leftText==rightText }
+		leftString,leftIsString:=left.Value.(*object.String)
+		rightString,rightIsString:=right.Value.(*object.String)
+		if leftIsString && rightIsString && leftString!=nil && rightString!=nil {
+			leftBytes,leftErr:=leftString.Bytes()
+			rightBytes,rightErr:=rightString.Bytes()
+			return leftErr==nil && rightErr==nil && bytes.Equal(leftBytes,rightBytes)
 		}
-		l,lok:=left.Value.(*object.String);r,rok:=right.Value.(*object.String)
-		if lok&&rok&&l!=nil&&r!=nil { lb,le:=l.Bytes();rb,re:=r.Bytes();return le==nil&&re==nil&&bytes.Equal(lb,rb) }
-		if lok&&r,rok:=right.Value.(string);rok&&l!=nil { lb,err:=l.Bytes();return err==nil&&string(lb)==r }
-		if l,lok:=left.Value.(string);lok&&rok { rb,err:=r.Bytes();return err==nil&&l==string(rb) }
+		if leftIsString && rightIsText && leftString!=nil {
+			data,err:=leftString.Bytes()
+			return err==nil && string(data)==rightText
+		}
+		if leftIsText && rightIsString && rightString!=nil {
+			data,err:=rightString.Bytes()
+			return err==nil && leftText==string(data)
+		}
 		return false
 	case object.ArrayKind:
 		l,lok:=left.Value.(*object.Array);r,rok:=right.Value.(*object.Array)
