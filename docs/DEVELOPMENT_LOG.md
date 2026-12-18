@@ -4652,3 +4652,11 @@
 
 - Increment 486 delivery correction: post-commit inspection found that the initial multi-file tree commit had not updated vm/vm_test.go. Added both planned tests directly to the existing file in follow-up commit 3f6a72e0ce12305b7d1f972680869a9f9f5a6f96 and verified the file now contains the test symbols.
 - CI follow-up: Go CI #2218 (commit cb3a0e6) and #2219 (documentation commit c6a1381) failed; diagnostic #1832 and #1833 also failed. No workflow run for test follow-up commit 3f6a72e0 is visible yet. Local tests remain unexecuted.
+
+
+### Increment 487 — Nested VM String interval views
+- Added TestStringGetIntervalNestedViewsShareStorageAndKeepIndependentAccess in existing vm/vm_test.go.
+- Exercises nested getinterval offset composition, shared backing bytes, and per-view access snapshots after restricting the outer view.
+- No production changes and no new test file.
+- Plan: docs/plans/2026-12-19-vm-string-nested-interval-increment-487.md.
+- Local gofmt and Go tests have not been run; CI pending.
