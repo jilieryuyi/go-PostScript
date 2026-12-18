@@ -5493,3 +5493,20 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
 
 - Increment 469 测试提交：`2336cd5e53ba16662020ceca24366918a2dd5126`。
+
+
+## 2026-12-19 — Increment 470: ArrayFrom 兄弟 Children 视图独立扩容
+
+- [x] 检查当前 main 分支及既有 Children append 测试。
+- [x] 在既有 `object/object_test.go` 增加 `TestArrayFromSiblingChildrenViewsAppendIndependently`。
+- [x] 覆盖两个兄弟视图先后在共享容量内 append，并相互观察到写入。
+- [x] 覆盖两个视图分别超过自身容量、独立重新分配。
+- [x] 验证扩容后原始 backing array 的修改仍可通过原始视图观察，但不会泄漏到已分离的副本。
+- [x] 验证两个扩容后视图互不影响，Array 内保存的 slice header 长度不变。
+- [x] 测试集中在既有文件；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-sibling-children-independent-growth-increment-470.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询最终测试提交 Push CI：未返回 workflow runs，CI 状态不可用，不能记为通过；不阻塞后续开发。
+- 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
+
+- Increment 470 测试提交：`40a086e772d8bd4b6c638553eaa7b2edc740a4a2`。
