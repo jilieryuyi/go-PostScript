@@ -1379,3 +1379,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-mixed-character-ranges-increment-179.md。
 - [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - 测试提交：0bfa3ff78ec982a556a14b082bea5c22f37c3001；计划提交：05691bdb2561b191062b6bc6decd660bca6d93f1。
+
+
+## 2026-12-18 BOS mixed empty and non-empty character objects — Increment 180
+
+- [x] 新增真实 BOS 字节流端到端测试，混合首尾空 String 和三个非空字符对象。
+- [x] 两个空 String 的偏移字段分别为 UINT32_MAX 和 0，验证空对象不消费或扰乱字符区。
+- [x] 非空对象引用相邻区间，AST 依次为 empty String、String `cd`、可执行 Name `ab`、ImmediatelyEvaluatedName `ef`、empty String。
+- [x] 四种 token 变体 128–131 均覆盖；字符数据 `abcdef` 位于声明序列末尾。
+- [x] 测试集中于 parser/parser_test.go，复用 bosParserObject；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-mixed-empty-character-objects-increment-180.md。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- 测试提交：673bc931fd50abe57553ded009e35ab3accd07a6；计划提交：3566b87c0a26b3e24bc7455629db37964efcbbf6。
