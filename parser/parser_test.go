@@ -5717,3 +5717,45 @@ func TestCloneTokenValueDetachesZeroLengthBinaryObjectCapacityTail(t *testing.T)
 		t.Fatalf("mutating cloned tail payload changed original: %q", originalPayload)
 	}
 }
+
+
+// TestCloneTokenValueDetachesEmptyBytePayloadInZeroLengthObjectTail verifies
+// that a non-nil zero-length byte view retains and detaches its capacity
+// backing when reachable only through an invisible BOS object-table tail.
+func TestCloneTokenValueDetachesEmptyBytePayloadInZeroLengthObjectTail(t *testing.T) {
+	backing := []byte("hidden-byte-tail")
+	payload := backing[:0]
+	objects := make([]lexer.BinaryObject, 0, 1)
+	objects[:cap(objects)][0] = lexer.BinaryObject{Type: 5, Value: payload}
+	original := &lexer.BinaryObjectSequence{Objects: objects}
+
+	cloned := cloneTokenValue(original).(*lexer.BinaryObjectSequence)
+	if cloned.Objects == nil || len(cloned.Objects) != 0 || cap(cloned.Objects) != 1 {
+		t.Fatalf("cloned Objects nil/len/cap = %t/%d/%d, want false/0/1",
+			cloned.Objects == nil, len(cloned.Objects), cap(cloned.Objects))
+	}
+
+	originalPayload := original.Objects[:cap(original.Objects)][0].Value.([]byte)
+	clonedPayload := cloned.Objects[:cap(cloned.Objects)][0].Value.([]byte)
+	if originalPayload == nil || clonedPayload == nil {
+		t.Fatalf("payload nilness = original:%t cloned:%t, want both non-nil",
+			originalPayload == nil, clonedPayload == nil)
+	}
+	if len(clonedPayload) != 0 || cap(clonedPayload) != len(backing) {
+		t.Fatalf("cloned payload len/cap = %d/%d, want 0/%d",
+			len(clonedPayload), cap(clonedPayload), len(backing))
+	}
+	originalFull := originalPayload[:cap(originalPayload)]
+	clonedFull := clonedPayload[:cap(clonedPayload)]
+	if &originalFull[0] == &clonedFull[0] {
+		t.Fatal("empty cloned byte payload shares backing storage with original")
+	}
+	backing[0] = 'H'
+	if clonedFull[0] != 'h' {
+		t.Fatalf("mutating original hidden byte capacity changed clone: %q", clonedFull)
+	}
+	clonedFull[1] = 'C'
+	if backing[1] != 'i' {
+		t.Fatalf("mutating cloned hidden byte capacity changed original: %q", backing)
+	}
+}
