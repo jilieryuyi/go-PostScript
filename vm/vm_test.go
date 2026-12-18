@@ -3686,30 +3686,34 @@ func TestExecStackSnapshotAndFailureAtomicity(t *testing.T) {
 		if err := execution.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) }
 	}
 	if err := execution.Push(markerObject(&executionMarker{kind: markerLoop})); err != nil { t.Fatal(err) }
-	array, err := object.NewArray(3)
+	array, err := object.NewArray(5)
 	if err != nil { t.Fatal(err) }
 	arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
 	if err := context.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
 	if err := registry.Execute("execstack", context); err != nil { t.Fatalf("execstack: %v", err) }
 	if context.OperandStack.Len() != 1 { t.Fatalf("execstack operand depth = %d, want 1", context.OperandStack.Len()) }
-	if got, _ := context.OperandStack.Peek(0); got.Value != array { t.Fatalf("execstack did not leave input array: %#v", got) }
-	values, err := array.Values()
+	result, err := context.OperandStack.Peek(0)
 	if err != nil { t.Fatal(err) }
-	for index, expected := range []int64{30, 20, 10} {
+	subarray, ok := result.Value.(*object.Array)
+	if result.Kind != object.ArrayKind || !ok || subarray == nil { t.Fatalf("execstack result = %#v, want subarray", result) }
+	if subarray == array { t.Fatal("execstack returned original array instead of a subarray view") }
+	if subarray.Len() != 3 { t.Fatalf("execstack subarray length = %d, want 3", subarray.Len()) }
+	values, err := subarray.Values()
+	if err != nil { t.Fatal(err) }
+	for index, expected := range []int64{10, 20, 30} {
 		if values[index].Kind != object.IntegerKind || values[index].Value != expected {
-			t.Fatalf("array[%d] = %#v, want integer %d", index, values[index], expected)
+			t.Fatalf("subarray[%d] = %#v, want integer %d", index, values[index], expected)
 		}
 	}
 	if execution.Len() != 4 { t.Fatalf("execstack mutated execution stack depth to %d", execution.Len()) }
 
-	// An undersized array must not be partially modified.
+	// An undersized array must not be partially modified or consumed.
 	small, err := object.NewArray(2)
 	if err != nil { t.Fatal(err) }
-	smallObject := object.Object{Kind: object.ArrayKind, Value: small}
 	smallContext, err := NewExecutionContext(2, 2, 20)
 	if err != nil { t.Fatal(err) }
 	smallContext.ExecutionStack = execution
-	if err := smallContext.OperandStack.Push(smallObject); err != nil { t.Fatal(err) }
+	if err := smallContext.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: small}); err != nil { t.Fatal(err) }
 	if err := registry.Execute("execstack", smallContext); err == nil { t.Fatal("execstack succeeded with an undersized array") }
 	if got, _ := small.Get(0); got.Kind != object.NullKind { t.Fatalf("undersized execstack partially changed array: %#v", got) }
 	if got, _ := smallContext.OperandStack.Peek(0); got.Value != small { t.Fatal("undersized execstack consumed its array operand") }
