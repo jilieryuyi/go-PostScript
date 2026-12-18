@@ -5064,3 +5064,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 检查 Push CI 工作流及日志：待查询。
 
 - [x] Push CI 已检查：Runner Diagnostic Run 50397827924 与 Go CI Run 50397827937 均 completed/failure；Job 155492264605、155492265275 的 steps=null，日志下载返回 BlobNotFound，无法确认测试是否执行及失败原因。CI 异常不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
+
+### Increment 444 — 嵌套 ExecuteOnly 快照与 sibling 隔离
+- [x] 检查已有执行快照、视图隔离及权限限制测试。
+- [x] 在 object/object_test.go 新增 TestCompositeNestedExecuteOnlySnapshotsAndSiblingIsolation。
+- [x] Array/String 覆盖 root、parent、nested child、已有 grandchild 和重叠 sibling。
+- [x] child 与 grandchild 独立收紧为 ExecuteOnly，验证快照仅包含各自视图范围。
+- [x] 验证 ExecuteOnly 视图拒绝 Get、Values/Bytes、Put 和继续 Slice。
+- [x] 验证快照为独立副本，父对象/sibling 修改不改变旧快照，但新快照可见共享存储更新。
+- [x] 验证 root、parent、sibling 的权限仍保持 ReadWrite。
+- [x] 无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：docs/plans/2026-12-19-object-nested-execute-only-snapshots-increment-444.md。
+- [ ] gofmt、定向 object 测试、go test ./...：未执行，验证未确认。
+- [ ] 检查 Push CI 工作流及日志：待查询。
