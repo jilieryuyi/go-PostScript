@@ -9382,3 +9382,37 @@ func TestBinaryObjectNodeSharedMalformedLeafProducesStableErrors(t *testing.T) {
 		}
 	}
 }
+
+
+// TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts
+// fixes the validation priority for malformed references on a cycle path.
+func TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts(t *testing.T) {
+	position := lexer.Position{Offset: 531, Line: 38, Column: 7}
+	tests := []struct {
+		name string
+		ref  lexer.BinaryArrayReference
+		length uint16
+	}{
+		{name: "negative offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 0}},
+		{name: "negative length", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}, length: ^uint16(0)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+				{Type: 9, Length: tt.length, Value: tt.ref},
+			}}
+			path := map[int]bool{0: true, 91: true}
+			_, err := binaryObjectNode(seq, 0, path, 99, position, position, 1)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "binary array reference has negative offset or length" {
+				t.Fatalf("binaryObjectNode() error = %#v, want negative-reference error before cycle/depth handling", err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if len(path) != 2 || !path[0] || !path[91] {
+				t.Errorf("path changed on pre-traversal validation failure: %#v", path)
+			}
+		})
+	}
+}
