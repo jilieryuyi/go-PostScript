@@ -963,3 +963,12 @@
 - [x] 验证重复 EOF 位置稳定；测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
 - [x] 计划：`docs/plans/2026-12-18-bos-extended-header-crlf-split-increment-194.md`。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
+
+
+### Increment 195 — BOS extended-length integer boundaries
+
+- [x] 新增 `TestLexBOSExtendedLengthIntegerBoundariesRecover`，覆盖大端/小端及 Token 128–131。
+- [x] 覆盖扩展长度 0、7、0x80000000、0xffffffff，分别检查小于 8 字节扩展头的拒绝和超出输入长度的拒绝。
+- [x] 验证所有错误定位于 BOS introducer，完整扩展头之后的 Name(`tail`) 从 offset 8 / 1:9 开始，到 offset 12 / 1:13 结束，重复 EOF 稳定。
+- [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改；计划已归档。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
