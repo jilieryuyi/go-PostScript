@@ -2722,3 +2722,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - Increment 282 CI：Go CI run `50347460047`（job `test`）和 Runner Diagnostic run `50347459854`（job `Go validation on ubuntu-slim`）均失败，两个 job 的 `steps` 均为空，没有执行 gofmt 或 Go 测试的证据。因此本增量代码与测试用例已提交，验证状态仍为待执行，不标记为测试通过。Runner 故障不阻塞后续开发。
+
+
+### Increment 283 — cleardictstack 与永久字典保护
+- [x] 修复 Increment 282 遗留的测试表格多余字段，消除编译错误。
+- [x] 在标准 VM 运算符注册表中注册 `cleardictstack`。
+- [x] 实现清除临时字典作用域，并保留已初始化的 systemdict/userdict 永久字典对。
+- [x] 清理前校验永久字典的栈位置和指针身份，避免内部状态异常时误删永久字典。
+- [x] 修正 `end`：已初始化的 systemdict/userdict 两个永久条目均不可弹出。
+- [x] 增加多层临时作用域清理、永久字典身份、操作数栈不变、未初始化上下文及幂等性测试。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-cleardictstack-operator-increment-283.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未取得实际执行结果，不标记为通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
