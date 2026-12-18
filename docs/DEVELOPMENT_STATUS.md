@@ -3509,3 +3509,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-copy-self-and-mixed-scope-increment-332.md`。
 - [ ] CI 待检查。
 - 对象测试提交：`d1d8ba40d5868fa709222eb6ff279128fd88f2d1`；VM 测试提交：`298324cbce4daf0dfe30ff616c1f18376aebdd01`。
+
+
+### Increment 332 — CI 与运行验证结果
+- [x] 对象测试提交 `d1d8ba40d5868fa709222eb6ff279128fd88f2d1` 触发 Go CI run `50367929980`、Runner Diagnostic run `50367929899`，均失败。
+- [x] VM 测试提交 `298324cbce4daf0dfe30ff616c1f18376aebdd01` 触发 Go CI run `50367981441`、Runner Diagnostic run `50367981413`，均失败。
+- [x] 四个 Job（`155386886939`、`155386887454`、`155387066792`、`155387066202`）均返回 `steps: null`、`logs_url: null`，没有可用执行日志。
+- [x] 尝试本地浅克隆 main 以运行 gofmt/测试，但 GitHub DNS 解析失败（`Could not resolve host: github.com`），未能建立本地工作副本。
+- [ ] gofmt、定向测试、`go test ./...` 未实际执行；验证仍为未确认。
+- [x] CI runner 故障不阻塞开发，增量计划与状态已归档。
