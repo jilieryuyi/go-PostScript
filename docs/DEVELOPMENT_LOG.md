@@ -2009,3 +2009,10 @@
 - Runtime test/format validation remains pending CI runner availability.
 
 - Increment 260 validation: Go CI run 50339007848 and Runner Diagnostic 50339007822 both failed with zero job steps. The local container has Go 1.23.2 but no repository checkout, so formatting/tests were not run. No test pass is claimed.
+
+
+### Increment 261 — begin dictionary access validation
+- Fixed `begin` to validate dictionary readability before pushing it. ExecuteOnly and NoAccess now fail immediately; ReadWrite and ReadOnly remain valid.
+- Added VM tests for all access modes and stack atomicity, plus interpreter regression coverage for failed-begin scope leakage and subsequent outer-scope lookup.
+- Tests remain consolidated in `vm/vm_test.go`; no new test file was created.
+- Go formatting/test execution remains pending CI runner availability.
