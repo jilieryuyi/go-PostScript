@@ -4817,3 +4817,69 @@ func TestControlScopeErrorsRestoreDictionaryStackForInterpreterReuse(t *testing.
 		})
 	}
 }
+
+
+func TestInterpreterPreservesSuccessfulDictionaryScopesAndRestoresPoppedEntryOnError(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 200)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+
+	// A successful begin/def intentionally changes the persistent dictionary
+	// stack and must remain visible to the next Execute call.
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(4)},
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.LiteralNameKind, Value: "scope_value"},
+		{Kind: object.IntegerKind, Value: int64(88)},
+		{Kind: object.NameKind, Value: "def", Executable: true},
+	}}); err != nil {
+		t.Fatalf("Execute successful dictionary scope: %v", err)
+	}
+	if got := context.DictionaryStack.Len(); got != 3 {
+		t.Fatalf("dictionary depth after successful begin = %d, want 3", got)
+	}
+	entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "scope_value", Executable: true},
+	}}); err != nil {
+		t.Fatalf("lookup in persisted dictionary scope: %v", err)
+	}
+	value, err := context.OperandStack.Pop()
+	if err != nil || value.Kind != object.IntegerKind || value.Value != int64(88) {
+		t.Fatalf("persisted scope lookup = %#v, %v; want integer 88", value, err)
+	}
+
+	// Pop a dictionary that existed at Execute entry, then fail. Rollback must
+	// restore its identity, not merely truncate the current stack to a depth.
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "end", Executable: true},
+		{Kind: object.NameKind, Value: "missing_after_entry_end", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute after entry end error = %v, want ErrUndefinedName", err)
+	}
+	if got := context.DictionaryStack.Len(); got != len(entry) {
+		t.Fatalf("dictionary depth after error = %d, want %d", got, len(entry))
+	}
+	for index, dictionary := range entry {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary entry %d identity changed after rollback", index)
+		}
+	}
+	if got := context.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after rollback = %d, want 0", got)
+	}
+
+	// The restored dictionary is still searchable after the failed call.
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "scope_value", Executable: true},
+	}}); err != nil {
+		t.Fatalf("lookup after restoring popped entry dictionary: %v", err)
+	}
+	value, err = context.OperandStack.Pop()
+	if err != nil || value.Kind != object.IntegerKind || value.Value != int64(88) {
+		t.Fatalf("lookup after rollback = %#v, %v; want integer 88", value, err)
+	}
+}
