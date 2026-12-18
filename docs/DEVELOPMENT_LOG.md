@@ -126,3 +126,13 @@
 - 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-107.md`。
 - gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+
+## 2026-12-18 — Parser multi-level shared-cycle wrappers and repeated failure recovery increment 108
+
+- 扩展既有路径恢复测试：两个深度不同的 wrapper 链汇聚到同一个自循环数组，根数组最后一个兄弟初始为越界数组引用。
+- maxDepth 5 时较深共享循环分支触发深度错误；提高到 8 后两个循环分支通过，最后一个兄弟触发范围错误；两次失败后均逐项验证调用方 path map 的 key 和 value 完整保留。
+- 将最后一个对象修复为整数 41，复用同一对象图和 map 重试，验证两个 wrapper 链独立有限闭合且整数 41 正确物化。
+- 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-108.md`。
+- gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
