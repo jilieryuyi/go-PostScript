@@ -903,3 +903,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 新增非原子 Token fallback 矩阵测试，验证 validateAtomPayload 对结构 Token、BOS/Homogeneous Number Array 和未知 kind 不执行原子 payload 断言。
 - 未取得 Go 执行或 coverprofile 前，不推断覆盖率提升。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser malformed atomic payload cursor invariant increment 37
+
+- 新增原子 Token 畸形 payload 的 parseObject 直接测试，覆盖错误类型、源位置保留和失败时游标不前进。
+- 未取得 Go 执行或 coverprofile 前，不推断覆盖率提升。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
