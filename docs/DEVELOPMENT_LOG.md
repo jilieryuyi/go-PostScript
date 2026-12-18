@@ -686,3 +686,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 修正 `lexer/binary.go`：只有表示码 49 使用 `binary.NativeEndian`；表示码 177 走既有 little-endian 解码分支。
 - 修正 `lexer/lexer_test.go` 的 177 测试输入，显式使用 `binary.LittleEndian.PutUint32`，避免测试数据随运行主机字节序变化。沿用原有 Lexer 测试文件，不新增测试文件。
 - 本修复由规范表格与源码分支直接对应得出；当前环境未能运行 Go 测试，故不能宣称回归测试通过或覆盖率提升。Lexer / Parser 语句覆盖率仍为**未测量**。
+
+
+## 2026-12-18 — 更正：Homogeneous Number Array 表示码 177 的 Native Real 语义
+
+- 对前一条关于表示码 177 的修复记录作规范更正。重新核对 PLRM 第三版 §3.14.1 表 3.26 与 §3.14.4 后确认：177 映射到 49（Native Real），而 §3.14.4 明确规定 Native real 使用解释器宿主机原生格式，字节序选择与该实数格式无关。因此，177 也必须按 `binary.NativeEndian` 解码，不能强制使用 little-endian。
+- 已撤回上一提交引入的错误分支变化，并恢复测试夹具使用 `binary.NativeEndian.PutUint32`。此前“177 在大端机器上应按 little-endian 解码”的结论作废。
+- 此次更正是规范复核后的纠错；本轮没有新增解析语义变更。Go 测试仍未执行，Lexer / Parser 覆盖率仍为**未测量**。
