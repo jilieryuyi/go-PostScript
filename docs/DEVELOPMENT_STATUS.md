@@ -4062,3 +4062,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI Go run 50376851441 与 Runner Diagnostic run 50376850749 在 Runner 分配前失败（runner_id=0、steps=[]），未执行测试；按基础设施故障记录。
 
 - [x] CI Go run 50376851441 与 Runner Diagnostic run 50376850749 均失败；两个 Job 的 runner_id=0、runner_name 为空、steps=[]，未执行测试命令。归类为 Runner 基础设施故障，不作为代码测试失败，不阻塞开发。
+
+
+### Increment 366 — Dictionary 多轮 CopyFrom 合并与顺序稳定性
+- [x] 在现有 object/object_test.go 增加一个分组测试，不新增测试文件。
+- [x] 覆盖连续三轮 CopyFrom，包含重叠键更新和新键追加。
+- [x] 验证源字典删除键不会删除目标字典中已保留的目标独有项。
+- [x] 验证被替换键保持目标原位置，新键按源顺序追加。
+- [x] 验证前两轮取得的历史快照不受后续复制影响。
+- [x] 验证源与目标后续标量更新相互独立。
+- [ ] gofmt、定向 Dictionary 测试及 go test ./... 尚未实际执行，运行验证未确认。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-repeated-copy-merge-order-increment-366.md。
+- [ ] CI 结果及 Runner 诊断待记录。
