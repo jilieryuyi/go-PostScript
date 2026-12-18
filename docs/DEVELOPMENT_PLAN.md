@@ -2885,7 +2885,7 @@ Complete shallow-copy identity coverage for pointer-backed String and Dictionary
 - [x] Keep the test in the existing VM module test file; no new test file.
 - [x] Update cumulative plan, status, development log, and this increment archive.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; execution status not yet verified.
-- [ ] Inspect push CI after commit; CI/Runner failures remain non-blocking.
+- [x] Push CI 已检查：Go CI run 50387719368、Runner Diagnostic run 50387719028 均失败且对应 job `steps=null`，没有执行任何测试步骤；日志下载返回 404（无可用日志），归类为 CI/Runner 基础设施故障，不阻塞开发。
 
 ## Validation targets
 - Managed and inline array copies preserve the exact nested String pointer.
