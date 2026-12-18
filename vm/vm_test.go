@@ -710,3 +710,155 @@ func TestConditionalSchedulingOverflowPreservesOperands(t *testing.T) {
 	if !errors.Is(err,ErrStackOverflow) { t.Fatalf("if scheduling error = %v",err) }
 	if context.OperandStack.Len()!=2 { t.Fatalf("if consumed operands on overflow: depth %d",context.OperandStack.Len()) }
 }
+
+
+func TestArrayLengthGetAndPut(t *testing.T) {
+	context,_:=NewExecutionContext(16,2,100)
+	registry:=NewStandardOperatorRegistry()
+	array:=object.ArrayFrom([]object.Object{
+		{Kind:object.IntegerKind,Value:int64(10)},
+		{Kind:object.IntegerKind,Value:int64(20)},
+	})
+	arrayObject:=object.Object{Kind:object.ArrayKind,Value:array}
+	_ = context.OperandStack.Push(arrayObject)
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(1)})
+	if err:=registry.Execute("get",context);err!=nil { t.Fatal(err) }
+	if got,_:=context.OperandStack.Pop();got.Kind!=object.IntegerKind||got.Value!=int64(20) { t.Fatalf("get result = %#v",got) }
+	_ = context.OperandStack.Push(arrayObject)
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(0)})
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(99)})
+	if err:=registry.Execute("put",context);err!=nil { t.Fatal(err) }
+	if got,err:=array.Get(0);err!=nil||got.Value!=int64(99) { t.Fatalf("put value = %#v, %v",got,err) }
+	_ = context.OperandStack.Push(arrayObject)
+	if err:=registry.Execute("length",context);err!=nil { t.Fatal(err) }
+	if got,_:=context.OperandStack.Pop();got.Value!=int64(2) { t.Fatalf("array length = %#v",got) }
+}
+
+func TestArrayConstructorAndStringLengthGetPut(t *testing.T) {
+	context,_:=NewExecutionContext(12,2,100)
+	registry:=NewStandardOperatorRegistry()
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(3)})
+	if err:=registry.Execute("array",context);err!=nil { t.Fatal(err) }
+	created,_:=context.OperandStack.Pop()
+	array,ok:=created.Value.(*object.Array)
+	if created.Kind!=object.ArrayKind||!ok||array.Len()!=3 { t.Fatalf("array result = %#v",created) }
+	str:=object.StringFromText("abc")
+	stringObject:=object.Object{Kind:object.StringKind,Value:str}
+	_ = context.OperandStack.Push(stringObject)
+	if err:=registry.Execute("length",context);err!=nil { t.Fatal(err) }
+	if got,_:=context.OperandStack.Pop();got.Value!=int64(3) { t.Fatalf("string length = %#v",got) }
+	_ = context.OperandStack.Push(stringObject)
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(1)})
+	if err:=registry.Execute("get",context);err!=nil { t.Fatal(err) }
+	if got,_:=context.OperandStack.Pop();got.Kind!=object.IntegerKind||got.Value!=int64('b') { t.Fatalf("string get = %#v",got) }
+	_ = context.OperandStack.Push(stringObject)
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(1)})
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64('Z')})
+	if err:=registry.Execute("put",context);err!=nil { t.Fatal(err) }
+	if got,_:=str.Text();got!="aZc" { t.Fatalf("string put result = %q",got) }
+}
+
+func TestArrayLoadAndStorePreservePostScriptStackOrder(t *testing.T) {
+	context,_:=NewExecutionContext(16,2,100)
+	registry:=NewStandardOperatorRegistry()
+	array:=object.ArrayFrom([]object.Object{{Kind:object.NullKind},{Kind:object.NullKind},{Kind:object.NullKind}})
+	arrayObject:=object.Object{Kind:object.ArrayKind,Value:array}
+	for _,n:=range []int64{1,2,3} { _ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:n}) }
+	_ = context.OperandStack.Push(arrayObject)
+	if err:=registry.Execute("astore",context);err!=nil { t.Fatal(err) }
+	if context.OperandStack.Len()!=1 { t.Fatalf("astore stack depth = %d",context.OperandStack.Len()) }
+	for i,want:=range []int64{1,2,3} {
+		got,err:=array.Get(i)
+		if err!=nil||got.Value!=want { t.Fatalf("astore element %d = %#v, %v",i,got,err) }
+	}
+	if err:=registry.Execute("aload",context);err!=nil { t.Fatal(err) }
+	if context.OperandStack.Len()!=5 { t.Fatalf("aload stack depth = %d",context.OperandStack.Len()) }
+	if got,_:=context.OperandStack.Pop();got.Kind!=object.ArrayKind { t.Fatalf("aload top is not original array: %#v",got) }
+	for want:=int64(3);want>=1;want-- {
+		if got,_:=context.OperandStack.Pop();got.Kind!=object.IntegerKind||got.Value!=want { t.Fatalf("aload element = %#v, want %d",got,want) }
+	}
+}
+
+func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
+	context,_:=NewExecutionContext(16,2,100)
+	registry:=NewStandardOperatorRegistry()
+	for _,n:=range []int64{4,5,2} { _ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:n}) }
+	if err:=registry.Execute("copy",context);err!=nil { t.Fatal(err) }
+	for _,want:=range []int64{5,4} {
+		if got,_:=context.OperandStack.Pop();got.Value!=want { t.Fatalf("stack copy value = %#v, want %d",got,want) }
+	}
+	_,_ = context.OperandStack.Pop()
+	source:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(7)},{Kind:object.IntegerKind,Value:int64(8)}})
+	destination:=object.ArrayFrom([]object.Object{{Kind:object.NullKind},{Kind:object.NullKind},{Kind:object.NullKind}})
+	_ = context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:source})
+	_ = context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:destination})
+	if err:=registry.Execute("copy",context);err!=nil { t.Fatal(err) }
+	if context.OperandStack.Len()!=1 { t.Fatalf("array copy stack depth = %d",context.OperandStack.Len()) }
+	if got,err:=destination.Get(1);err!=nil||got.Value!=int64(8) { t.Fatalf("array copy second item = %#v, %v",got,err) }
+}
+
+func TestIndexAndRollOperateOnOperandStack(t *testing.T) {
+	context,_:=NewExecutionContext(16,2,100)
+	registry:=NewStandardOperatorRegistry()
+	for _,n:=range []int64{10,20,30,2} { _ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:n}) }
+	if err:=registry.Execute("index",context);err!=nil { t.Fatal(err) }
+	if got,_:=context.OperandStack.Pop();got.Value!=int64(10) { t.Fatalf("index result = %#v",got) }
+	context.OperandStack.Clear()
+	for _,n:=range []int64{1,2,3,3,1} { _ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:n}) }
+	if err:=registry.Execute("roll",context);err!=nil { t.Fatal(err) }
+	for _,want:=range []int64{1,2,3} {
+		if got,_:=context.OperandStack.Pop();got.Value!=want { t.Fatalf("roll pop = %#v, want %d",got,want) }
+	}
+}
+
+func TestMarkClearToMarkAndCountToMark(t *testing.T) {
+	context,_:=NewExecutionContext(12,2,100)
+	registry:=NewStandardOperatorRegistry()
+	if err:=registry.Execute("mark",context);err!=nil { t.Fatal(err) }
+	for _,n:=range []int64{3,4,5} { _ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:n}) }
+	if err:=registry.Execute("counttomark",context);err!=nil { t.Fatal(err) }
+	if got,_:=context.OperandStack.Pop();got.Kind!=object.IntegerKind||got.Value!=int64(3) { t.Fatalf("counttomark = %#v",got) }
+	if err:=registry.Execute("cleartomark",context);err!=nil { t.Fatal(err) }
+	if context.OperandStack.Len()!=0 { t.Fatalf("cleartomark left %d operands",context.OperandStack.Len()) }
+	if err:=registry.Execute("cleartomark",context);err==nil { t.Fatal("cleartomark without mark succeeded") }
+	if err:=registry.Execute("counttomark",context);err==nil { t.Fatal("counttomark without mark succeeded") }
+}
+
+func TestArrayOperatorsPreserveOperandsOnTypeRangeAndAccessErrors(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	tests:=[]struct{name string; operands []object.Object}{
+		{name:"array length type",operands:[]object.Object{{Kind:object.BooleanKind,Value:true}}},
+		{name:"get index type",operands:[]object.Object{{Kind:object.ArrayKind,Value:object.ArrayFrom([]object.Object{{Kind:object.NullKind}})},{Kind:object.RealKind,Value:0.0}}},
+		{name:"get out of range",operands:[]object.Object{{Kind:object.ArrayKind,Value:object.ArrayFrom([]object.Object{{Kind:object.NullKind}})},{Kind:object.IntegerKind,Value:int64(2)}}},
+		{name:"put readonly",operands:[]object.Object{{Kind:object.ArrayKind,Value:func()*object.Array{a:=object.ArrayFrom([]object.Object{{Kind:object.NullKind}});_ = a.SetAccess(object.ReadOnly);return a}()},{Kind:object.IntegerKind,Value:int64(0)},{Kind:object.NullKind}}},
+		{name:"astore underflow",operands:[]object.Object{{Kind:object.ArrayKind,Value:object.ArrayFrom([]object.Object{{Kind:object.NullKind},{Kind:object.NullKind}})}}},
+	}
+	operators:=map[string]string{"array length type":"length","get index type":"get","get out of range":"get","put readonly":"put","astore underflow":"astore"}
+	for _,tc:=range tests {
+		t.Run(tc.name,func(t *testing.T){
+			context,_:=NewExecutionContext(12,2,100)
+			for _,value:=range tc.operands { _ = context.OperandStack.Push(value) }
+			before:=context.OperandStack.Len()
+			if err:=registry.Execute(operators[tc.name],context);err==nil { t.Fatal("invalid operands accepted") }
+			if context.OperandStack.Len()!=before { t.Fatalf("failure consumed operands: before=%d after=%d",before,context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestArrayAndStackOperatorsRejectInvalidCountsWithoutMutation(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	for _,test:=range []struct{name string; op string; values []object.Object}{
+		{name:"negative array",op:"array",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(-1)}}},
+		{name:"negative index",op:"index",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(-1)}}},
+		{name:"negative roll",op:"roll",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(-1)}}},
+		{name:"missing mark",op:"cleartomark",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)}}},
+	}{
+		t.Run(test.name,func(t *testing.T){
+			context,_:=NewExecutionContext(12,2,100)
+			for _,v:=range test.values { _ = context.OperandStack.Push(v) }
+			before:=context.OperandStack.Len()
+			if err:=registry.Execute(test.op,context);err==nil { t.Fatal("invalid count accepted") }
+			if context.OperandStack.Len()!=before { t.Fatalf("stack changed on failure: %d -> %d",before,context.OperandStack.Len()) }
+		})
+	}
+}
