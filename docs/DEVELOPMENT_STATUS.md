@@ -992,3 +992,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：e27825a5faeb9d177d8dcfda160f2139c74b68d4。
+
+## 2026-12-18 Parser mixed composite failure rollback — Increment 149
+
+- [x] 审计已有混合复合树、同类嵌套回滚和深度边界覆盖，避免重复。
+- [x] 新增 TestParseMixedCompositeFailureRollsBackAndCachesError，覆盖 Array → Procedure → Dictionary → Array 的跨类型嵌套失败。
+- [x] 错误闭合符定位到内层 Array 中的 ProcedureEnd，消息精确。
+- [x] 整体 Parse 失败后游标回滚到顶层起点，depth 恢复为 0。
+- [x] 重复 Parse 返回相同缓存错误，游标与 depth 均保持稳定。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-mixed-composite-failure-increment-149.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：ea38f4eed97b29de162cfa6bea4c677a9827bce7。
