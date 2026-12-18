@@ -2393,3 +2393,15 @@
 - Test commit: `ea3e11875ec2f5da3ac8690dcdd9056ff7c3161a`.
 - Validation: gofmt, focused tests, and `go test ./...` remain unexecuted/unverified. No push-triggered workflow run was returned for the test commit; no passing result is claimed.
 - CI availability is non-blocking; continue with the next planned increment.
+
+
+### Increment 294 — operator registry and systemdict consistency
+- Audited the registry and dictionary bootstrap path. `Register` panicked when called on the exported `OperatorRegistry` zero value because its map was nil.
+- Changed `Register` to lazily allocate the internal map after argument validation; duplicate registration behavior is unchanged.
+- Added `TestOperatorRegistryZeroValueAndSystemDictionarySnapshotConsistency` in existing `vm/vm_test.go`. It verifies zero-value registration/execution/duplicate rejection, exact registry-to-systemdict parity, and initialization-time snapshot semantics.
+- No new test file and no object-module changes.
+- Plan: `docs/plans/2026-12-19-operator-registry-systemdict-consistency-increment-294.md`.
+- Production commit: `2c6bd6ec000e16bd7c5ad100343861038dd46136`.
+- Test commit: `ffd98f9613e451f89eace33518214d33699ebb07`.
+- Validation: gofmt, focused registry/initialization tests, and `go test ./...` remain unexecuted/unverified. No push-triggered workflow run was returned for the test commit; no passing result is claimed.
+- CI availability is non-blocking; continue with the next increment.
