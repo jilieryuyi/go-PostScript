@@ -5747,6 +5747,98 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 }
 
 
+func TestLexBOSArrayReferenceBoundariesAcrossEncodings(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			header := func(topCount uint16, totalSize uint32) []byte {
+				out := []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(out[1:3], topCount)
+					binary.LittleEndian.PutUint32(out[4:8], totalSize)
+				} else {
+					binary.BigEndian.PutUint16(out[1:3], topCount)
+					binary.BigEndian.PutUint32(out[4:8], totalSize)
+				}
+				return out
+			}
+			assertDecodeError := func(t *testing.T, topCount uint16, payload []byte, want string) {
+				t.Helper()
+				source := append(header(topCount, uint32(8+len(payload))), payload...)
+				lexer := New(source)
+				_, err := lexer.Next()
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, want) {
+					t.Fatalf("Next() error = %v, want %q", err, want)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+				}
+				if lexer.off != 8 || lexer.position() != (Position{Offset: 8, Line: 1, Column: 9}) {
+					t.Errorf("lexer position after error = %+v (offset %d), want offset 8 / 1:9", lexer.position(), lexer.off)
+				}
+			}
+
+			t.Run("reference-ends-exactly-at-record-region-end", func(t *testing.T) {
+				payload := bosObject(9, 2, 8, encoding.little)
+				payload = append(payload, bosObject(1, 0, 11, encoding.little)...)
+				payload = append(payload, bosObject(1, 0, 22, encoding.little)...)
+				tokens, err := New(append(header(1, 32), payload...)).All()
+				if err != nil {
+					t.Fatalf("decode exact-end array reference: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				if len(seq.Objects) != 3 || seq.Objects[0].Value != (BinaryArrayReference{Offset: 1, Length: 2}) {
+					t.Fatalf("decoded objects = %#v, want array reference [1,3)", seq.Objects)
+				}
+				if seq.Objects[1].Value != int64(11) || seq.Objects[2].Value != int64(22) {
+					t.Errorf("target records = %#v, want integers 11 and 22", seq.Objects[1:])
+				}
+			})
+
+			t.Run("two-references-share-final-record", func(t *testing.T) {
+				payload := bosObject(9, 1, 16, encoding.little)
+				payload = append(payload, bosObject(9, 1, 16, encoding.little)...)
+				payload = append(payload, bosObject(1, 0, 33, encoding.little)...)
+				tokens, err := New(append(header(2, 32), payload...)).All()
+				if err != nil {
+					t.Fatalf("decode shared array target: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				want := BinaryArrayReference{Offset: 2, Length: 1}
+				if len(seq.Objects) != 3 || seq.Objects[0].Value != want || seq.Objects[1].Value != want {
+					t.Fatalf("shared references = %#v, want both %+v", seq.Objects, want)
+				}
+				if seq.Objects[2].Value != int64(33) {
+					t.Errorf("shared target = %#v, want integer 33", seq.Objects[2].Value)
+				}
+			})
+
+			t.Run("unaligned-reference-offset", func(t *testing.T) {
+				payload := bosObject(9, 1, 9, encoding.little)
+				payload = append(payload, bosObject(1, 0, 0, encoding.little)...)
+				assertDecodeError(t, 1, payload, "array offset is not 8-byte aligned")
+			})
+
+			t.Run("aligned-reference-extends-past-record-region", func(t *testing.T) {
+				payload := bosObject(9, 1, 16, encoding.little)
+				payload = append(payload, bosObject(1, 0, 0, encoding.little)...)
+				assertDecodeError(t, 1, payload, "array range is outside sequence bounds")
+			})
+		})
+	}
+}
+
 func TestLexBOSObjectRecordAndStringDataBoundaries(t *testing.T) {
 	encodings := []struct {
 		name      string
