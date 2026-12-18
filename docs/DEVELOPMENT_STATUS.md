@@ -5097,3 +5097,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI Job `155494627262` 与 Runner Job `155494626027` 均返回 `steps=null`、`logs_url=null`；无法确认测试是否实际启动及失败原因。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - CI 异常不阻塞后续增量开发。
+
+
+### Increment 446 — Dictionary.CopyFrom 复合 payload 别名契约
+- [x] 审查 `Dictionary.CopyFrom` 实现及既有容量、权限、失败原子性测试。
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryCopyFromPreservesCompositePayloadAliases`。
+- [x] 覆盖已有键替换、源端新键追加及目标字典插入顺序。
+- [x] 覆盖 Array/String 运行时对象引用共享与结构化 Children 底层切片共享。
+- [x] 验证 CopyFrom 后源/目标字典成员集合独立，分别删除/新增不会串扰。
+- [x] 测试集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-dictionary-copyfrom-composite-aliases-increment-446.md`。
+- [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：待查询。
+- 测试提交：`b031db32abdeddea2650770e2b985cfee2b129ae`。
