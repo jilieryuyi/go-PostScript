@@ -680,3 +680,13 @@
 - Plan: docs/plans/2026-12-18-parser-atom-payload-matrix-increment-145.md.
 - Test commits: e3e278b259b1cd3d0a45c8008a4c50abd0510ac3 and c1b5dc7c5e6a01c698f5adfc722fdea2ca3036b9.
 - gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
+
+## 2026-12-18 — Parser atom source/value consistency increment 146
+
+- Audited lexer.Token contract: Text preserves original source spelling; Value stores typed/decoded semantic data.
+- Extended TestParseAllAtomKinds with numeric tokens, name variants, empty literal name, escaped name, and escaped string cases.
+- Asserted AST token Text exactly matches the original source slice identified by Start/End offsets, offsets are in bounds, and Value / Kind / Executable match expectations.
+- Reused parser/parser_test.go; no new test file and no production changes.
+- Plan: docs/plans/2026-12-18-parser-atom-source-value-consistency-increment-146.md.
+- Test commits: dae1d410d8f7aaac8e72e4a0b72511f317526f15 and fixture correction 9aa76605d346e624ad4745c7e9bcc41fbd505193.
+- gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
