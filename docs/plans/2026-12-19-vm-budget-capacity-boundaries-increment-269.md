@@ -23,3 +23,10 @@ Exercise bounded execution failure paths and verify that internal control marker
 
 ## Validation
 No test pass is claimed without execution. Empty CI job-step lists are infrastructure failures and do not block continued development.
+
+
+## CI validation record
+- Test commit: 286445a526e1ccd767492682bd8c0deca7275681.
+- Go CI run 50342699497 (job 155299161855) failed with an empty steps list.
+- Runner Diagnostic run 50342699539 (job 155299162306) failed with an empty steps list.
+- Neither job executed test steps. gofmt, focused VM tests, and go test ./... remain unverified; no pass is claimed.
