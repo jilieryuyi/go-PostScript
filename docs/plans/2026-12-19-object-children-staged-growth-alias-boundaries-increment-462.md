@@ -18,10 +18,19 @@ Cover the transition from shared in-capacity appends to independent backing stor
 - [x] Recheck remote main and inspect existing Children append boundary tests.
 - [x] Confirm staged shared-capacity-then-reallocation sequence is not already covered.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add staged-growth subtest to `object/object_test.go`.
+- [x] Add staged-growth subtest to `TestDictionaryCopyFromCompositeChildrenAppendBoundaries` in `object/object_test.go`.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; record actual outcomes.
-- [ ] Inspect push CI; CI failure does not block progress.
-- [ ] Update `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
+- [x] Inspect push workflow lookup for the test commit; no workflow runs were returned.
+- [x] Update `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation policy
 Never claim test success without execution. Record unavailable CI separately from passing CI.
+
+## Implementation record
+- Added subtest `shared append then one-sided reallocation detaches` to the existing `TestDictionaryCopyFromCompositeChildrenAppendBoundaries`.
+- Verified the first append consumes shared spare capacity and is visible through the other slice header.
+- Verified the next append beyond capacity reallocates only the appending header, preserves the old header and old backing slot, and isolates subsequent writes.
+- Test commit: `5f7fa661726145c2f1ba1ebaf9107289be1c5897`.
+- No production changes and no new test files.
+- Local gofmt, `go test ./object`, and `go test ./...` were not executed; validation remains unverified.
+- Push workflow lookup returned no workflow runs; CI status is unavailable, not passed.
