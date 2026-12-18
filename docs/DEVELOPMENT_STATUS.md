@@ -1647,3 +1647,4 @@
 - 尚未运行 gofmt、go test、race、vet、fuzz 或 coverprofile；不能宣称测试通过。Lexer / Parser 100% 语句覆盖率仍待实测验收。
 
 - Increment 81 CI：Go CI `50271127223` / Runner Diagnostic `50271127206` 均在 job 启动前失败（`runner_id=0`、`steps=0`）。当前容器有 Go 1.23.2，但无法解析/连接 github.com，无法获取仓库进行本地 gofmt 和测试；不将其记作源码测试失败或通过。
+- Increment 81 最新代码提交 `e9e4441` 对应 Go CI `50271310574` / Runner Diagnostic `50271310632` 仍为 `runner_id=0`、`steps=0`，确认是 Runner 启动前故障。
