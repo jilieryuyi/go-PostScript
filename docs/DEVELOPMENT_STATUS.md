@@ -2767,3 +2767,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档至 `docs/plans/2026-12-19-vm-dictionary-stack-defensive-invariants-increment-285.md`。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 未执行，不标记通过；本地尝试克隆仓库时 DNS 无法解析 github.com。
 - [ ] CI 仍待基础设施恢复后验证；不因 Runner 故障阻塞后续开发。
+
+
+- Increment 285 追加校正：将缺失字典栈的测试改为显式置空 `DictionaryStack`，确保真正覆盖缺失依赖分支；补充测试提交 `a15b7de3af5af624adbe7b636ee485ece30e94e0`。
+- Increment 285 当前 Go CI run `50348767227` 与 Runner Diagnostic run `50348767105` 已触发，当前状态 queued；尚无测试结果。
