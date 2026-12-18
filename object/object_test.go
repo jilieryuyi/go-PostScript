@@ -10048,3 +10048,71 @@ func TestStringEmptySliceBoundariesAndNestedViews(t *testing.T) {
 		t.Fatalf("invalid/empty slicing changed source = %q, want %q", got, "abcd")
 	}
 }
+
+
+func TestArraySnapshotsPreserveStringPayloadIdentity(t *testing.T) {
+	stringValue := NewString([]byte("shared"))
+	input := []Object{{Kind: StringKind, Value: stringValue}}
+	array := ArrayFrom(input)
+	input[0] = Object{Kind: IntegerKind, Value: int64(99)}
+
+	arrayValue, err := array.Get(0)
+	if err != nil {
+		t.Fatalf("Array.Get: %v", err)
+	}
+	if arrayValue.Value != stringValue {
+		t.Fatalf("ArrayFrom String payload = %p, want original %p", arrayValue.Value, stringValue)
+	}
+
+	values, err := array.Values()
+	if err != nil {
+		t.Fatalf("Array.Values: %v", err)
+	}
+	if values[0].Value != stringValue {
+		t.Fatalf("Values String payload = %p, want original %p", values[0].Value, stringValue)
+	}
+	values[0] = Object{Kind: IntegerKind, Value: int64(7)}
+	if got, err := array.Get(0); err != nil || got.Value != stringValue {
+		t.Fatalf("replacing Values slot changed Array slot: %#v err=%v", got, err)
+	}
+	if err := values[0].Value.(int64); err != nil {
+		// This branch is intentionally unreachable; slot replacement above is
+		// validated through the source Array rather than the snapshot's type.
+		t.Fatalf("unexpected snapshot replacement payload: %v", err)
+	}
+
+	if err := stringValue.Put(0, 'S'); err != nil {
+		t.Fatalf("mutate String through original pointer: %v", err)
+	}
+	if got, err := values[0].Value.(int64), error(nil); err != nil || got != int64(7) {
+		t.Fatalf("detached Values slot = %v err=%v, want 7", got, err)
+	}
+	arrayString := arrayValue.Value.(*String)
+	if got, err := arrayString.Text(); err != nil || got != "Shared" {
+		t.Fatalf("Array String payload after shared mutation = %q err=%v", got, err)
+	}
+
+	if err := array.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("set Array ExecuteOnly: %v", err)
+	}
+	executable, err := array.ExecutableValues()
+	if err != nil {
+		t.Fatalf("Array.ExecutableValues: %v", err)
+	}
+	if executable[0].Value != stringValue {
+		t.Fatalf("ExecutableValues String payload = %p, want original %p", executable[0].Value, stringValue)
+	}
+	executable[0] = Object{Kind: IntegerKind, Value: int64(8)}
+	if got, err := array.ExecutableValues(); err != nil || got[0].Value != stringValue {
+		t.Fatalf("replacing executable snapshot slot changed Array: %#v err=%v", got, err)
+	}
+	if err := stringValue.SetAccess(NoAccess); err != nil {
+		t.Fatalf("restrict shared String: %v", err)
+	}
+	if _, err := arrayString.Bytes(); err == nil {
+		t.Fatal("Array's String reference bypassed shared NoAccess restriction")
+	}
+	if _, err := executable[0].Value.(int64), error(nil); err != nil {
+		t.Fatalf("unexpected executable snapshot payload: %v", err)
+	}
+}
