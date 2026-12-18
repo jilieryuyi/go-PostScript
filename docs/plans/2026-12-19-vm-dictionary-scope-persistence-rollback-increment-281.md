@@ -24,3 +24,9 @@ Lock down both sides of the Execute dictionary-stack contract: successful explic
 
 ## Validation policy
 No test pass is claimed without execution evidence. Empty CI runner jobs are recorded as infrastructure failures and do not block continued development.
+
+
+## CI validation record
+- Test commit: `c2c308c0cefa5a6d965a4b00db5ac7e4b3adaa9e`.
+- Runner Diagnostic run `50346977393` (job `155314025423`) and Go CI run `50346977199` (job `155314026409`) both failed with `steps=null` and no job log URLs.
+- No test command execution is evidenced. gofmt, focused VM tests, and `go test ./...` remain unverified; no pass is claimed.
