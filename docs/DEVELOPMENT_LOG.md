@@ -4847,3 +4847,5 @@
 - Reused object/object_test.go; no new test file.
 - Plan: docs/plans/2026-12-19-object-composite-range-boundaries-aliasing-increment-504.md.
 - Local gofmt and Go tests have not been executed; CI pending.
+
+- Increment 504 CI: Go CI Run 50412499338 and Runner Diagnostic Run 50412498986 failed with steps=null; logs returned BlobNotFound. Root cause unknown. Local gofmt and Go test commands were not executed.
