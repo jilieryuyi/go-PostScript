@@ -31,4 +31,5 @@
 - 新增 `TestControlOperatorSchedulingOverflowPreservesOperands`，覆盖 if、ifelse、repeat 的执行栈调度容量不足，断言 ErrStackOverflow、原操作数深度/顺序/类型/值/过程体长度保留，且执行栈清空。
 - 测试均集中在既有 `vm/vm_test.go`；未修改生产代码，未新增测试文件。
 - 测试提交：`f5e6b06392b5d47545b1530785ce09dc80c6ae3a`、`a4b71f84ce78fbae033c22c68bd628e91f6122cd`、`a78290b378ac72fee9bbcd7376cda0cf8decfe23`。
-- 当前测试状态：已编写，待实际执行；未宣称通过。
+- Go CI Run `50280651941`（#1587）Job `155085800865` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50280651938`（#1201）Job `155085799814` 同样无 steps/logs。
+- 无可核验的 Go 命令执行证据；测试状态仍为已编写、待执行，未宣称通过。
