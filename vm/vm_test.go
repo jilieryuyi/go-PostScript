@@ -12218,11 +12218,8 @@ func TestPutIntervalOverlappingCompositeStorage(t *testing.T) {
 		if context.OperandStack.Len() != 0 {
 			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
 		}
-		if got, err := base.Text(); err != nil || got != "ababc f" {
-			// The exact backing bytes are checked below; keep the diagnostic explicit.
-			if got, err := base.Text(); err != nil || got != "aab cdef" {
-				t.Fatalf("backing string = %q, %v; want bytes [a b a b c f]", got, err)
-			}
+		if got, err := base.Text(); err != nil || got != "ababcf" {
+			t.Fatalf("backing string = %q, %v; want ababcf", got, err)
 		}
 	})
 }
