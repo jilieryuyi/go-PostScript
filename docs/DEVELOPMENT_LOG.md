@@ -4231,3 +4231,5 @@
 - Test commit: `cafbdb09db698a708566dd834cf66e9161b5b807`; plan: `docs/plans/2026-12-19-object-dictionary-entry-shallow-snapshots-increment-445.md`.
 - No production code change and no new test file.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation is unverified.
+
+- [x] Push CI 已检查：Go CI Run `50398526622` 与 Runner Diagnostic Run `50398526518` 均 completed/failure；Job `155494627262`、`155494626027` 的 `steps=null`、`logs_url=null`，无法确认测试是否执行及失败原因。CI 异常不阻塞后续开发；本地 gofmt、定向 object 测试及 `go test ./...` 未执行，验证未确认。
