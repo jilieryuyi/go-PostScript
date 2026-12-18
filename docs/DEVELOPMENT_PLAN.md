@@ -924,3 +924,6 @@ go test -cover ./...
 - P34-06：待执行；需真实 Go Runner 执行 Parser tests 并生成 coverprofile。
 - 在现有 parser/parser_test.go 中增加 Type 2 Length=31 的最大合法 scale 接受断言，并将 BOS 不支持对象类型的拒绝测试明确覆盖 Type 7、Type 8。
 - 不修改生产代码、不新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+- P34-06 验证结果：Go CI #1421（Run 50254562537）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；没有执行 checkout、Go test 或 coverage。继续标记 Pending，不归因于源码。
