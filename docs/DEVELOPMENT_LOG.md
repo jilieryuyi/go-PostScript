@@ -1047,3 +1047,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Added an explicit offset bounds guard to `scanBinary` before EOF / peek access.
 - Extended the existing `TestScanBinaryEntryGuards` in place for negative and past-end offsets; assertions preserve the original invalid offset.
 - Changes were read back from GitHub. No Go test, race, fuzz, vet, or coverage profile execution is claimed.
+
+
+## 2026-12-18 — BOS object-record and reference-range audit increment 21
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-21.md`.
+- Audited header lengths, record-region alignment/partial records, name/string offsets and overlap, array-reference bounds, object field validation, and full-width system-name indices against the existing centralized tests.
+- No independently verifiable coverage gap or correctness defect was identified; no speculative code/test changes were made.
+- Go CI #1405 completed without steps/logs and produced no artifacts. Test execution and coverage remain unverified.
