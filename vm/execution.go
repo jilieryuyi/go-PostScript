@@ -44,6 +44,55 @@ func (s *ExecutionStack) Pop() (object.Object, error) {
 }
 
 
+
+type executionMarkerKind uint8
+
+const (
+	markerRepeat executionMarkerKind = iota + 1
+	markerLoop
+	markerStopped
+)
+
+type executionMarker struct {
+	kind executionMarkerKind
+	procedure object.Object
+	remaining int64
+}
+
+func markerObject(marker *executionMarker) object.Object {
+	return object.Object{Kind: object.InvalidKind, Value: marker}
+}
+
+func (s *ExecutionStack) pushProcedureScope(marker *executionMarker) error {
+	if s == nil { return fmt.Errorf("vm: nil execution stack") }
+	required := len(marker.procedure.Children) + 1
+	if required > s.limit-s.Len() { return ErrStackOverflow }
+	if err := s.Push(markerObject(marker)); err != nil { return err }
+	return pushExecutionObjects(s, marker.procedure.Children)
+}
+
+// removeThroughMarker discards pending work through the nearest marker of kind.
+func (s *ExecutionStack) removeThroughMarker(kind executionMarkerKind) bool {
+	if s == nil { return false }
+	for n := len(s.values)-1; n >= 0; n-- {
+		marker, ok := s.values[n].Value.(*executionMarker)
+		if s.values[n].Kind == object.InvalidKind && ok && marker.kind == kind {
+			for j := n; j < len(s.values); j++ { s.values[j] = object.Object{} }
+			s.values = s.values[:n]
+			return true
+		}
+	}
+	return false
+}
+
+func (s *ExecutionStack) nextMarker() (*executionMarker, bool) {
+	value, err := s.Pop()
+	if err != nil { return nil, false }
+	marker, ok := value.Value.(*executionMarker)
+	if value.Kind != object.InvalidKind || !ok { return nil, false }
+	return marker, true
+}
+
 func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
 	if stack == nil { return fmt.Errorf("vm: nil execution stack") }
 	if len(values) > stack.limit-stack.Len() { return ErrStackOverflow }
@@ -114,6 +163,25 @@ func (i *Interpreter) Execute(program *object.Program) error {
 	for i.ExecutionStack.Len() > 0 {
 		current, err := i.ExecutionStack.Pop()
 		if err != nil { return err }
+		if current.Kind == object.InvalidKind {
+			if marker, ok := current.Value.(*executionMarker); ok {
+				switch marker.kind {
+				case markerRepeat:
+					if marker.remaining > 1 {
+						marker.remaining--
+						if err := i.ExecutionStack.pushProcedureScope(marker); err != nil { return err }
+					}
+				case markerLoop:
+					if err := i.Context.Tick(); err != nil { return err }
+					if err := i.ExecutionStack.pushProcedureScope(marker); err != nil { return err }
+				case markerStopped:
+					if err := i.Context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false}); err != nil { return err }
+				default:
+					return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
+				}
+				continue
+			}
+		}
 		if current.Kind == object.OperatorKind {
 			name, ok := current.Value.(string)
 			if !ok { return fmt.Errorf("vm: operator object has malformed payload %T", current.Value) }
