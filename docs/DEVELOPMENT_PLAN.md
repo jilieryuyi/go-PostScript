@@ -862,3 +862,13 @@
 - [x] 测试集中在 `lexer/lexer_test.go` 既有恢复测试中；无新测试文件、无生产代码修改。
 - [x] 计划：`docs/plans/2026-12-18-lexer-malformed-name-recovery-increment-185.md`。
 - [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
+
+
+### Increment 186 — Lexer non-ASCII name bytes and positions
+
+- [x] 审计名称覆盖：已有转义字节穷举，但缺少原始非 ASCII 字节在三种名称类型中的直接断言。
+- [x] 新增 `TestLexNamesPreserveNonASCIIBytesAndBytePositions`，覆盖 executable、literal、immediately evaluated name。
+- [x] 对原始字节 `A0 C3 FF` 验证解码值、原始 Text、Token End offset/column 及后续 Name 的起始 offset。
+- [x] 验证位置按字节计数；复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-nonascii-name-positions-increment-186.md`。
+- [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
