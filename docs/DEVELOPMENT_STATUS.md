@@ -1,3 +1,8 @@
+## 2026-12-18 — Binary Lexer CI 环境复核
+
+- Go CI Run #1357（`50244910903`）的 Job `154966110677` 失败；Jobs API 返回 `steps=null`、`logs_url=null`，无可核验的 Go 测试执行输出。
+- 不将其判定为源码测试失败或测试通过；实际 go test 与 coverprofile 仍待可执行环境。
+
 ## 2026-12-18 — 二进制词法解析专项
 
 - 完成 `lexer/binary.go` 与集中测试静态交叉审计：primitive token、BOS 头部和对象记录、system-name resolver、名称/字符串偏移、数组引用范围、不透明 payload 行号推进。
