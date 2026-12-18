@@ -3268,3 +3268,13 @@
 - Go CI run 50374951375 and Runner Diagnostic run 50374951269 both failed. The Go CI test job reported runner_id=0, empty runner_name, and steps=[]; no test execution or test output occurred.
 - Classified as runner infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused object tests, and go test ./... remain unexecuted, so runtime validation is unverified.
+
+
+### Increment 359 — Nested composite slice views
+- Added nested Array and String slice tests to the existing object/object_test.go; no new test file or production changes.
+- Verified relative indexing, multi-level shared backing storage, and bidirectional visibility between root, child, and grandchild views.
+- Verified empty nested slices at start/middle/end remain zero-length and safely sliceable.
+- Verified access is copied from the immediate source at view creation; later ancestor restrictions do not retroactively rewrite descendants, and each view's own restrictions remain monotonic.
+- Plan: docs/plans/2026-12-19-nested-composite-slices-increment-359.md.
+- Test commit: 95e708e26ac21a9863fcd4038b2eb2393dc88aef.
+- gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
