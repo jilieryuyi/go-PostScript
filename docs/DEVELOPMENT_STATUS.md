@@ -1506,3 +1506,9 @@
 - 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-65.md`。
 - 静态复核 Parser 主要分支组：token/EOF/atom/homogeneous-array、复合结构与深度回滚、BOS 对象和引用图、payload 图克隆、Parse 缓存及并发调用。已有集中测试与这些路径对应，本轮未添加重复用例。
 - 当前 Go CI Runner 仍在 Job Steps 前失败，真实 go test 与 coverprofile 未取得。100% 语句覆盖率仍未测量、未验收。
+
+## 2026-12-18 — CI trigger cleanup increment 66
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-66.md`。
+- 从 Runner Diagnostic 的 push / pull_request paths 移除 `docs/**`，避免文档归档触发无 Go 验证价值的 hosted runner；保留 Go 源码、go.mod、go.sum、workflow 和 workflow_dispatch。
+- Go CI 仍需由代码变更触发并取得实际 steps。当前 Runner allocation failure 未解决；Go tests / coverage 仍无结果，100% 未验收。
