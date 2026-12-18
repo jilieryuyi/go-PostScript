@@ -17,3 +17,7 @@ Lock down the observable boundary contract of Array.Slice and String.Slice. A vi
 
 ## Scope
 Test-only coverage of visible indexing boundaries and shared-storage isolation. Keep tests in object/object_test.go; no new test file. No production API expansion in this increment. CI runner infrastructure failures do not block progress.
+
+## CI diagnosis
+- Go CI run 50375452244 and Runner Diagnostic run 50375452147 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed the tests.
+- Classified as runner infrastructure failure, not a code-test result. Runtime validation remains unverified.
