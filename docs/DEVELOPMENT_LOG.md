@@ -4962,3 +4962,10 @@
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
 
 - Increment 513 CI: Go CI Run 50414036347 and Runner Diagnostic Run 50414036155 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local gofmt and Go tests remain unexecuted.
+
+### Increment 514 — Execute final-operator stack-integrity rollback ordering
+- Fixed vm/execution.go deferred cleanup ordering: stack-pointer integrity errors synthesized during defer are now assigned before the dictionary-stack rollback decision.
+- Added TestExecuteDeferredIntegrityFailureRollsBackDictionaryEntries in vm/vm_test.go. The terminal operator removes the original top dictionary and replaces context stack pointers; the test verifies pointer restoration, dictionary entry rollback, permanent dictionary identity/lookup, execution-stack cleanup, and interpreter reuse.
+- Test remains grouped in vm/vm_test.go; no new test file.
+- Plan: docs/plans/2026-12-19-interpreter-final-operator-stack-integrity-rollback-increment-514.md.
+- Local gofmt and Go tests have not been executed; no test pass is claimed.
