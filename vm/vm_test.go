@@ -307,3 +307,56 @@ func TestExecutionStackCapacityAndClear(t *testing.T) {
 	if err := nilStack.Push(value); err == nil { t.Fatal("nil Push succeeded") }
 	if _, err := nilStack.Pop(); err == nil { t.Fatal("nil Pop succeeded") }
 }
+
+
+func TestDictionaryOperatorsDefineAndLoadNames(t *testing.T) {
+	context, _ := NewExecutionContext(8, 4, 30)
+	dictionary, _ := object.NewDictionary(4)
+	if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	if err := context.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "answer"}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(42)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("def", context); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatal("def did not consume key and value") }
+	if err := context.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "answer"}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("load", context); err != nil { t.Fatal(err) }
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(42) { t.Fatalf("load result = %#v, %v", got, err) }
+}
+
+func TestDictionaryOperatorsCreateBeginCurrentAndEnd(t *testing.T) {
+	context, _ := NewExecutionContext(8, 2, 30)
+	registry := NewStandardOperatorRegistry()
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(3)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("dict", context); err != nil { t.Fatal(err) }
+	dictObject, _ := context.OperandStack.Peek(0)
+	dictionary, ok := dictObject.Value.(*object.Dictionary)
+	if dictObject.Kind != object.DictionaryKind || !ok || dictionary.Capacity() != 3 { t.Fatalf("dict result = %#v", dictObject) }
+	if err := registry.Execute("begin", context); err != nil { t.Fatal(err) }
+	if context.DictionaryStack.Len() != 1 { t.Fatalf("dictionary depth = %d", context.DictionaryStack.Len()) }
+	if err := registry.Execute("currentdict", context); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Pop(); got.Value != dictionary { t.Fatalf("currentdict = %#v", got) }
+	if err := registry.Execute("end", context); err != nil { t.Fatal(err) }
+	if context.DictionaryStack.Len() != 0 { t.Fatal("end did not pop dictionary") }
+	if err := registry.Execute("end", context); !errors.Is(err, ErrEmptyDictStack) { t.Fatalf("end empty = %v", err) }
+}
+
+func TestDictionaryOperatorsRejectInvalidInputWithoutConsumingOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, _ := NewExecutionContext(4, 1, 20)
+	if err := context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("dict", context); err == nil { t.Fatal("dict accepted boolean capacity") }
+	if context.OperandStack.Len() != 1 { t.Fatal("invalid dict changed operand stack") }
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("def", context); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("def underflow = %v", err) }
+	if context.OperandStack.Len() != 1 { t.Fatal("def underflow changed operand stack") }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(8)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("def", context); err == nil { t.Fatal("def accepted non-name key") }
+	if context.OperandStack.Len() != 2 { t.Fatal("invalid def changed operand stack") }
+	context.OperandStack.Clear()
+	if err := registry.Execute("begin", context); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("begin underflow = %v", err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("begin", context); err == nil { t.Fatal("begin accepted integer") }
+	if context.OperandStack.Len() != 1 { t.Fatal("invalid begin changed operand stack") }
+}
