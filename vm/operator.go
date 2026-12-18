@@ -1617,26 +1617,9 @@ func equalObjects(left,right object.Object) bool {
 	case object.BooleanKind:
 		l,lok:=left.Value.(bool);r,rok:=right.Value.(bool);return lok&&rok&&l==r
 	case object.StringKind:
-		leftText,leftIsText:=left.Value.(string)
-		rightText,rightIsText:=right.Value.(string)
-		if leftIsText && rightIsText { return leftText==rightText }
-		leftString,leftIsString:=left.Value.(*object.String)
-		rightString,rightIsString:=right.Value.(*object.String)
-		if leftIsString && rightIsString && leftString!=nil && rightString!=nil {
-			if leftString==rightString { return true }
-			leftBytes,leftErr:=leftString.Bytes()
-			rightBytes,rightErr:=rightString.Bytes()
-			return leftErr==nil && rightErr==nil && bytes.Equal(leftBytes,rightBytes)
-		}
-		if leftIsString && rightIsText && leftString!=nil {
-			data,err:=leftString.Bytes()
-			return err==nil && string(data)==rightText
-		}
-		if leftIsText && rightIsString && rightString!=nil {
-			data,err:=rightString.Bytes()
-			return err==nil && leftText==string(data)
-		}
-		return false
+		leftString,leftOK:=left.Value.(*object.String)
+		rightString,rightOK:=right.Value.(*object.String)
+		return leftOK && rightOK && leftString!=nil && leftString==rightString
 	case object.ArrayKind:
 		l,lok:=left.Value.(*object.Array);r,rok:=right.Value.(*object.Array)
 		if lok||rok { return lok&&rok&&l!=nil&&l==r }
