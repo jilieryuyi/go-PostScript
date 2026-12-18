@@ -3215,7 +3215,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证 ReadOnly 源可以复制到 ReadWrite 目标；共享键值替换、源独有键追加、目标独有键保留且顺序正确。
 - [x] 验证复制前后源仍为 ReadOnly、目标仍为 ReadWrite，源数据可读且未改变。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，保持未验证。
-- [x] 测试提交 `6f942b6141a919555382a4fd0c547bde71b5f8c1` 的 checks `test`（`155362893866`）和 `Go validation on ubuntu-slim`（`155362892959`）检查时处于 queued。
+- [x] 测试提交 `6f942b6141a919555382a4fd0c547bde71b5f8c1` 的 Go CI run `50361041240`、Runner Diagnostic run `50361041102` 均失败；Job `155362893866`、`155362892959` 均为空 `steps: []`，未执行测试命令。属于 Runner/Job 启动基础设施问题，不作为代码测试失败。
 - [x] 开发计划、状态及日志已更新。
 
 - 测试提交：`6f942b6141a919555382a4fd0c547bde71b5f8c1`。
