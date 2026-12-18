@@ -515,3 +515,14 @@
 - [x] 增量计划、状态、日志及覆盖率记录已归档。
 - [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁；等待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 145 — Parser atom payload validation matrix
+
+- [x] 审计 validateAtomPayload 及现有 malformed atom 测试，复用已有校验实现。
+- [x] 扩展非法 payload 矩阵：Integer / Real nil 值，以及 LiteralName / ImmediatelyEvaluatedName 错误类型。
+- [x] 每个非法 Atom 前加入合法 Integer 前缀，断言前缀被消费、失败 Token 保持当前游标。
+- [x] 断言错误类型、精确位置、消息，以及重复 Parse 的缓存错误身份和游标稳定性。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划、状态、日志及覆盖率记录已归档。
+- [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁；等待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
