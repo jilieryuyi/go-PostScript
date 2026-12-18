@@ -8872,6 +8872,11 @@ func TestDictionaryEntriesShallowCompositeSnapshotContract(t *testing.T) {
 		t.Fatalf("Entries length = %d, want 3", len(snapshot))
 	}
 
+	// Keep shallow payload copies before replacing the detached Entry slot.
+	arraySnapshot := snapshot[0].Value
+	stringSnapshot := snapshot[1].Value
+	structuralSnapshot := snapshot[2].Value
+
 	// The Entry slice and its slots are detached from dictionary storage.
 	snapshot[0].Key.Value = "changed-key"
 	snapshot[0].Value = Object{Kind: BooleanKind, Value: false}
@@ -8885,7 +8890,7 @@ func TestDictionaryEntriesShallowCompositeSnapshotContract(t *testing.T) {
 
 	// Object payloads are intentionally shallow: runtime composite references
 	// remain shared between the dictionary and the returned entry snapshot.
-	snapshot[1].Value.Value.(*String).Put(0, 'X')
+	stringSnapshot.Value.(*String).Put(0, 'X')
 	storedString, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "string"})
 	if err != nil || !found {
 		t.Fatalf("Get string entry: found=%v err=%v", found, err)
@@ -8895,7 +8900,7 @@ func TestDictionaryEntriesShallowCompositeSnapshotContract(t *testing.T) {
 		t.Fatalf("shared String payload = %q, %v; want Xbc", text, err)
 	}
 
-	if err := snapshot[0].Value.Value.(*Array).Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err != nil {
+	if err := arraySnapshot.Value.(*Array).Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err != nil {
 		t.Fatalf("mutate shared Array payload: %v", err)
 	}
 	storedArray, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "array"})
@@ -8909,7 +8914,7 @@ func TestDictionaryEntriesShallowCompositeSnapshotContract(t *testing.T) {
 
 	// Parsed/structural composites preserve their Children backing relationship
 	// under the same shallow Object copy contract.
-	snapshot[2].Value.Children[0].Value = int64(11)
+	structuralSnapshot.Children[0].Value = int64(11)
 	storedStructural, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "structural"})
 	if err != nil || !found || storedStructural.Children[0].Value != int64(11) {
 		t.Fatalf("shared structural Children = %#v found=%v err=%v; want child 11", storedStructural.Children, found, err)
