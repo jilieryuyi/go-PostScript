@@ -3124,6 +3124,48 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 			}
 		}
 	})
+
+	t.Run("diamond branches independently expand a nested cyclic subgraph", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 1, Value: int64(99)},
+			},
+		}
+		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("parse diamond graph with nested cycle: %v", err)
+		}
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 ||
+			len(program.Nodes[0].Children[0].Children) != 2 {
+			t.Fatalf("diamond graph root shape = %#v", program.Nodes)
+		}
+		left, right := program.Nodes[0].Children[0].Children[0], program.Nodes[0].Children[0].Children[1]
+		for i, branch := range []Node{left, right} {
+			if branch.Kind != ArrayNode || len(branch.Children) != 1 {
+				t.Fatalf("branch %d = %#v, want one shared-subgraph child", i, branch)
+			}
+			shared := branch.Children[0]
+			if shared.Kind != ArrayNode || len(shared.Children) != 2 ||
+				shared.Children[0].Kind != ArrayNode || len(shared.Children[0].Children) != 0 ||
+				shared.Children[1].Token.Kind != lexer.Integer || shared.Children[1].Token.Value != int64(99) {
+				t.Fatalf("branch %d shared cyclic subgraph = %#v", i, shared)
+			}
+		}
+
+		// Both paths must materialize independent AST nodes even though they
+		// traverse the same object-table records.
+		left.Children[0].Children[1].Token.Value = int64(7)
+		if right.Children[0].Children[1].Token.Value != int64(99) {
+			t.Fatalf("mutating left materialization changed right branch: %#v", right)
+		}
+	})
 }
 
 
