@@ -250,3 +250,11 @@
 - Test execution and coverprofiles remain pending; 100.0% statement coverage remains unmeasured.
 
 - Increment 141 verification: Go CI #1672 and Runner Diagnostic #1286 failed without usable job steps or logs_url. No local test execution or coverprofile is established; 100.0% statement coverage remains unmeasured.
+
+### Increment 142 — Lexer binary-token error recovery boundaries
+
+- Added deterministic cursor-recovery coverage for malformed binary Boolean, unresolved system-name, invalid fixed-point header, and unsupported encoded user-name tokens.
+- Asserted that a subsequent Next() returns the trailing Name token at the exact post-error byte offset.
+- Test: TestLexBinaryTokenErrorsLeaveDeterministicNextState in lexer/lexer_test.go. No production code changed.
+- Plan: docs/plans/2026-12-18-lexer-binary-error-recovery-increment-142.md.
+- Test execution and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
