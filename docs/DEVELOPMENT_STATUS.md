@@ -1457,3 +1457,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Runner Diagnostic Run `50311545505` (#1344), Job `155190809041`: failure; Jobs API reported `steps=null`, separate steps query was empty, log download returned `BlobNotFound`.
 - Go CI Run `50311545525` (#1730), Job `155190809976`: failure; Jobs API reported `steps=null`, separate steps query was empty, log download returned `BlobNotFound`.
 - No Go command output was available. Tests and coverage remain unverified; these infrastructure/log failures are not evidence of source-test failure or success and do not block further development.
+
+
+## 2026-12-18 Lexer malformed-name recovery — Increment 185
+
+- [x] 新增 executable / literal / immediately evaluated name 三类非法十六进制转义的错误恢复测试。
+- [x] 验证错误后分别从 offset 6、7、9 继续读取 Name(`tail`)，并最终到达 EOF。
+- [x] 复用 `TestLexErrorsLeaveDeterministicNextState`，测试集中于 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-malformed-name-recovery-increment-185.md`。
+- [ ] gofmt、定向/全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；尚未验证，不宣称通过。
+- 测试提交：`c512f51da1ce0eafa932f6312f28bab7baf1a971`；计划提交：`801e3f4e139cd7f291bfecb7e6c587cd735ddfb5`。
