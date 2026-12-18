@@ -17,7 +17,7 @@ Verify that ArrayFrom's shallow copy preserves not only each composite object's 
 - [x] Add `TestArrayFromPreservesSharedChildrenAcrossSiblingObjects` to `object/object_test.go`.
 - [ ] Run gofmt and `go test ./object`.
 - [ ] Run `go test ./...`; record actual outcome.
-- [ ] Inspect push CI; CI failure or unavailable workflow does not block further development.
+- [x] Inspect push CI; no workflow run was returned for this commit, so CI status is unavailable and does not block further development.
 - [ ] Update development status and log with commit and validation outcomes.
 
 ## Test organization
@@ -30,3 +30,6 @@ Do not report tests as passing unless actually executed. Distinguish local test 
 - Added sibling-root alias preservation coverage for shared Children backing storage and caller outer-slot replacement isolation.
 - No production changes and no new test files.
 - Local formatting and test execution pending.
+
+- Test commit: `ea1615f6d5a293cd4f7d3c8be466721321e9f47f`.
+- Push workflow lookup for this exact commit returned no runs; CI status unavailable, not passing.
