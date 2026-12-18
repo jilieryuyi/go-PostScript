@@ -4391,3 +4391,141 @@ func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
 		if _, err := value.ExecutableBytes(); err == nil { t.Error("nil String.ExecutableBytes succeeded") }
 	})
 }
+
+
+func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
+	t.Run("array Values empty sources and access", func(t *testing.T) {
+		newSources := map[string]func() *Array{
+			"ArrayFrom": func() *Array { return ArrayFrom(nil) },
+			"NewArray": func() *Array { value, err := NewArray(0); if err != nil { t.Fatal(err) }; return value },
+			"zero-length view": func() *Array {
+				root := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+				view, err := root.Slice(0, 0)
+				if err != nil { t.Fatal(err) }
+				return view
+			},
+		}
+		for name, create := range newSources {
+			for _, access := range []Access{ReadWrite, ReadOnly} {
+				array := create()
+				if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+				snapshot, err := array.Values()
+				if err != nil { t.Fatalf("%s Values with %v: %v", name, access, err) }
+				if snapshot != nil || len(snapshot) != 0 {
+					t.Fatalf("%s Values with %v = %#v (nil=%v, len=%d), want nil empty snapshot", name, access, snapshot, snapshot == nil, len(snapshot))
+				}
+			}
+			for _, access := range []Access{ExecuteOnly, NoAccess} {
+				array := create()
+				if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+				if snapshot, err := array.Values(); err == nil || snapshot != nil {
+					t.Errorf("%s Values with %v = %#v, %v; want nil snapshot and error", name, access, snapshot, err)
+				}
+				if array.Len() != 0 || array.Access() != access {
+					t.Errorf("%s state after denied Values: Len=%d Access=%v", name, array.Len(), array.Access())
+				}
+			}
+		}
+	})
+
+	t.Run("array ExecutableValues empty sources and access", func(t *testing.T) {
+		for _, access := range []Access{ReadWrite, ExecuteOnly} {
+			array, err := NewArray(0)
+			if err != nil { t.Fatal(err) }
+			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			snapshot, err := array.ExecutableValues()
+			if err != nil { t.Fatalf("ExecutableValues with %v: %v", access, err) }
+			if snapshot != nil || len(snapshot) != 0 {
+				t.Fatalf("ExecutableValues with %v = %#v, want nil empty snapshot", access, snapshot)
+			}
+		}
+		for _, access := range []Access{ReadOnly, NoAccess} {
+			array, err := NewArray(0)
+			if err != nil { t.Fatal(err) }
+			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			if snapshot, err := array.ExecutableValues(); err == nil || snapshot != nil {
+				t.Errorf("ExecutableValues with %v = %#v, %v; want nil snapshot and error", access, snapshot, err)
+			}
+			if array.Len() != 0 || array.Access() != access {
+				t.Errorf("array state after denied ExecutableValues: Len=%d Access=%v", array.Len(), array.Access())
+			}
+		}
+	})
+
+	t.Run("string Bytes empty sources and access", func(t *testing.T) {
+		newSources := map[string]func() *String{
+			"NewString": func() *String { return NewString(nil) },
+			"StringFromText": func() *String { return StringFromText("") },
+			"zero-length view": func() *String {
+				root := NewString([]byte("x"))
+				view, err := root.Slice(0, 0)
+				if err != nil { t.Fatal(err) }
+				return view
+			},
+		}
+		for name, create := range newSources {
+			for _, access := range []Access{ReadWrite, ReadOnly} {
+				value := create()
+				if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+				snapshot, err := value.Bytes()
+				if err != nil { t.Fatalf("%s Bytes with %v: %v", name, access, err) }
+				if snapshot != nil || len(snapshot) != 0 {
+					t.Fatalf("%s Bytes with %v = %#v (nil=%v, len=%d), want nil empty snapshot", name, access, snapshot, snapshot == nil, len(snapshot))
+				}
+			}
+			for _, access := range []Access{ExecuteOnly, NoAccess} {
+				value := create()
+				if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+				if snapshot, err := value.Bytes(); err == nil || snapshot != nil {
+					t.Errorf("%s Bytes with %v = %#v, %v; want nil snapshot and error", name, access, snapshot, err)
+				}
+				if value.Len() != 0 || value.Access() != access {
+					t.Errorf("%s state after denied Bytes: Len=%d Access=%v", name, value.Len(), value.Access())
+				}
+			}
+		}
+	})
+
+	t.Run("string ExecutableBytes empty sources and access", func(t *testing.T) {
+		for _, access := range []Access{ReadWrite, ExecuteOnly} {
+			value := NewString(nil)
+			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			snapshot, err := value.ExecutableBytes()
+			if err != nil { t.Fatalf("ExecutableBytes with %v: %v", access, err) }
+			if snapshot != nil || len(snapshot) != 0 {
+				t.Fatalf("ExecutableBytes with %v = %#v, want nil empty snapshot", access, snapshot)
+			}
+		}
+		for _, access := range []Access{ReadOnly, NoAccess} {
+			value := NewString(nil)
+			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			if snapshot, err := value.ExecutableBytes(); err == nil || snapshot != nil {
+				t.Errorf("ExecutableBytes with %v = %#v, %v; want nil snapshot and error", access, snapshot, err)
+			}
+			if value.Len() != 0 || value.Access() != access {
+				t.Errorf("string state after denied ExecutableBytes: Len=%d Access=%v", value.Len(), value.Access())
+			}
+		}
+	})
+
+	t.Run("empty success differs from nil receiver failure", func(t *testing.T) {
+		array := ArrayFrom(nil)
+		arrayValues, arrayErr := array.Values()
+		if arrayErr != nil || arrayValues != nil {
+			t.Fatalf("empty Array.Values = %#v, %v; want nil, nil", arrayValues, arrayErr)
+		}
+		var nilArray *Array
+		if nilValues, err := nilArray.Values(); err == nil || nilValues != nil {
+			t.Fatalf("nil Array.Values = %#v, %v; want nil and non-nil error", nilValues, err)
+		}
+		value := NewString(nil)
+		stringBytes, stringErr := value.Bytes()
+		if stringErr != nil || stringBytes != nil {
+			t.Fatalf("empty String.Bytes = %#v, %v; want nil, nil", stringBytes, stringErr)
+		}
+		var nilString *String
+		if nilBytes, err := nilString.Bytes(); err == nil || nilBytes != nil {
+			t.Fatalf("nil String.Bytes = %#v, %v; want nil and non-nil error", nilBytes, err)
+		}
+	})
+}
