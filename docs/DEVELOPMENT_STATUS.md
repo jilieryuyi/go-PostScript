@@ -343,3 +343,13 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Go CI Run `50292773097`（#1639）与 Runner Diagnostic Run `50292772996`（#1253）均 completed / failure；Jobs API 均返回 `steps=null`、`logs_url=null`。
 - 两个 Job 的日志下载均返回 BlobNotFound；没有 Go 命令步骤或测试输出。该 CI failure 不能归因为测试失败，也不能证明测试通过。
 - gofmt、focused Lexer test、`go test ./...` 和独立 coverprofile 仍未获得真实执行结果；CI Runner 故障不阻塞下一增量。
+
+
+## 2026-12-18 Independent Lexer / Parser coverage gate increment 113
+
+- [x] 新增仓库根目录 `coverage.sh`，提供统一、可重复的覆盖率入口。
+- [x] 脚本先运行 `go test ./...`，再分别生成 Lexer 与 Parser 的临时 coverprofile。
+- [x] 分别检查两个包的语句覆盖率是否达到 100.0%；未达标时返回非零状态。
+- [x] 使用临时目录并自动清理，不向仓库写入覆盖率产物；无外部依赖、无新增测试文件。
+- [ ] 实际执行 `./coverage.sh` 并记录 Lexer / Parser 覆盖率：待可用 Go 运行环境。
+- [ ] Race / Fuzz / Vet：未执行。
