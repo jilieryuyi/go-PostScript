@@ -19,7 +19,7 @@ Verify PostScript array `copy` behaves correctly for overlapping interval views 
 - [x] Assert rejected copies preserve operands and destination contents.
 - [x] Update cumulative status, development log, and this increment archive.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution status.
-- [ ] Inspect push CI; pending latest run inspection, CI/Runner infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Go CI run 50385061492 and Runner Diagnostic run 50385061497 failed with `steps=null`; no validation steps ran. Classified as CI/Runner infrastructure failure and non-blocking.
 
 ## Validation targets
 - Forward overlap: [1,2,3,4,5] copied from [0:4] to [1:5] becomes [1,1,2,3,4].
