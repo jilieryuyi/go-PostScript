@@ -20,11 +20,11 @@ Verify and strengthen the dictionary key contract across object and VM operators
 ## Checklist
 - [x] Inspect dictionary key validation/equality and VM dictionary operators.
 - [x] Confirm current test files are grouped by module.
-- [ ] Add scalar-key round-trip and key-kind distinction tests.
-- [ ] Add deletion/capacity-reuse and insertion-order tests.
-- [ ] Add VM operator key-contract and mixed-copy failure tests.
-- [ ] Run or inspect formatting, tests, and CI; report execution accurately.
-- [ ] Update cumulative plan, log, status, and this plan.
+- [x] Add round-trip coverage for null, integer, real, boolean, string, name, literal-name, immediate-name, and encoded-name scalar keys.
+- [x] Add deletion/capacity-reuse and insertion-order tests, including absent-key deletion.
+- [x] Add VM get/put/known/undef key-contract and mixed-copy failure atomicity tests.
+- [x] Inspect local tool availability and CI: Go 1.23.2 exists but the repository is not checked out in the local container; latest Go CI and Runner Diagnostic both fail with zero steps.
+- [x] Update cumulative plan, log, status, and this plan.
 
 ## Validation
 Do not claim Go tests passed unless they actually ran. CI failures with zero steps are infrastructure failures and do not block development.
