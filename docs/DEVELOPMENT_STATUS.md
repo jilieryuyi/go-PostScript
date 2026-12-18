@@ -1189,3 +1189,10 @@
 - 未修改生产代码，未新增测试文件。Go 测试和 coverage 尚未执行；100% 目标未验收。
 
 - 增量 23 的 Go CI #1408 与 Runner Diagnostic #729 均在无 steps / 无 logs 的状态下失败，未执行 Go 命令；不重复重试无执行步骤的 Job。
+
+## 2026-12-18 — Parser nil / empty slice-clone fallback coverage increment 24
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-24.md`。
+- 在原有 Parser 测试函数中增加 typed-nil sequence / slice 与非 nil 零容量 slice 的 fallback 用例。
+- 验证动态类型、nilness，以及非 nil 空 slice 的状态保留。
+- 未修改生产逻辑；Go 测试和 coverage 仍待执行，100% 未验收。
