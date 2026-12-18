@@ -127,3 +127,14 @@ func TestConvertEmptyProgramReturnsNonNilSlice(t *testing.T) {
 		t.Fatalf("empty object program = %#v, want non-nil empty Objects", program)
 	}
 }
+
+
+func TestConvertRejectsCyclicOrExcessivelyNestedNodeGraphs(t *testing.T) {
+	children := make([]parser.Node, 1)
+	root := parser.Node{Kind: parser.ArrayNode, Children: children}
+	children[0] = root
+	_, err := Convert(&parser.Program{Nodes: []parser.Node{root}})
+	if err == nil || !strings.Contains(err.Error(), "maximum object conversion depth") {
+		t.Fatalf("Convert(cyclic node graph) error = %v, want bounded-depth error", err)
+	}
+}
