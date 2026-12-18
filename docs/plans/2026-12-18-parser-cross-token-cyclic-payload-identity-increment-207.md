@@ -8,7 +8,7 @@ Exercise graph identity when mutable payloads are shared across tokens and form 
 
 - NewWithMaxDepth creates one clone registry for every token, which should preserve shared payload identity across token boundaries.
 - Existing tests cover mutual BOS sequence references and nested payload sharing inside one sequence, but do not directly prove a cross-token []any ↔ BOS cycle closes on the cloned nodes.
-- Increment 206's nested payload identity assertion uses reflect.ValueOf(slice).Pointer(), while the test file's import list does not include reflect. Repair this compile-time issue in the existing test file as part of this increment; prefer direct element-address identity assertions where possible.
+- Increment 206's nested payload identity assertion uses reflect.ValueOf(slice).Pointer(). A fresh inspection confirms reflect is already imported, so no import repair is necessary; retain the existing valid identity assertion.
 
 ## Scope
 
@@ -23,12 +23,19 @@ Exercise graph identity when mutable payloads are shared across tokens and form 
 
 - [x] Inspect token clone context and existing graph-identity coverage.
 - [x] Archive this increment plan before implementation.
-- [ ] Repair the nested-payload identity assertion.
-- [ ] Add cross-token shared payload identity coverage.
-- [ ] Add a cross-type cyclic graph snapshot test.
+- [x] Recheck the nested-payload identity assertion; reflect is already imported and the assertion is valid, so no repair was needed.
+- [x] Add cross-token shared payload identity coverage.
+- [x] Add a cross-type cyclic graph snapshot test.
 - [ ] Update development status and log.
 - [ ] Run gofmt and focused/full Go tests if the environment permits; do not claim unexecuted tests passed.
 - [ ] Inspect CI and record available diagnostics.
+
+## Verification status
+
+- Added cross-token shared `[]any` identity coverage, including nested byte payload aliasing and source-detachment assertions.
+- Added a cross-type cycle spanning `[]any` and `BinaryObjectSequence.Objects`; both directions are asserted to point to the cloned nodes.
+- No production code changes were justified by the reviewed behavior.
+- Local formatting and Go test commands remain unexecuted; results are unverified.
 
 ## Completion criteria
 
