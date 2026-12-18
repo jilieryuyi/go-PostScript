@@ -1807,3 +1807,15 @@
 - [x] Follow-up workflow lookup returned two push runs for test commit `3b7c80a2bc5747ecf2387f1d448d337ec176fb9e`: Go CI and Runner Diagnostic both concluded failure.
 - [x] Both job log downloads returned 404; underlying failure cause remains undetermined. Do not classify as a code or runner defect without logs.
 - [ ] gofmt, focused isolation test, and `go test ./...` remain unexecuted.
+
+
+## Increment 297 — interpreter construction preflight
+- [x] Audit constructor prerequisites and malformed execution-context paths.
+- [x] Require a non-nil operand stack before constructing an Interpreter.
+- [x] Validate existing dictionary-stack entries and permanent systemdict/userdict metadata before returning an Interpreter.
+- [x] Preserve valid caller-supplied custom dictionary stacks and low-capacity bootstrap-skip behavior.
+- [x] Add table-driven atomic rejection tests to existing `vm/vm_test.go` for nil operand stack, nil dictionary entry, and incomplete permanent dictionary metadata.
+- [x] Verify rejected construction preserves dictionary entries, metadata, and the pre-existing context execution-stack pointer.
+- [x] Archive plan at `docs/plans/2026-12-19-interpreter-construction-preflight-increment-297.md`.
+- [ ] Run gofmt, focused constructor test, and `go test ./...`; not executed.
+- [ ] Record final Go CI and Runner Diagnostic outcomes after workflow completion.
