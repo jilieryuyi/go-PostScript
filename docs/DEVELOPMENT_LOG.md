@@ -808,3 +808,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 同时验证 `1e+`、`1.2.3`、`16#GG` 等不满足 PostScript 数字语法的词串仍作为 Name 返回，避免将普通名称误报为数值范围错误。
 - 测试归档于 `lexer/lexer_test.go`，提交 `cd9f77158ff4e6e7ddf269906feee7b6614b88d3`。尚未执行测试或覆盖率测量。
 
+## 2026-12-18 — Go CI Run #1358
+
+- 数字词法范围测试提交触发 Go CI Run #1358（`50245115475`），Job `154966782097` completed/failure。
+- Jobs API 返回 `steps=null`、`logs_url=null`，未提供可核验测试步骤或日志。未将该 CI 结果归类为源码测试失败或通过。
+
