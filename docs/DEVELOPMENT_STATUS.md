@@ -2261,3 +2261,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证嵌套 AST 结构、payload 值与 Token 类型、字面量语义，以及同一字符串记录经不同引用路径访问。
 - [x] 测试集中在 `parser/parser_test.go`，未修改生产代码或新增测试文件。
 - [ ] 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行。
+
+
+### Increment 242 — nested BOS system-name resolution
+- [x] Added `TestParseSourceWithSystemNameResolverNestedBOSArrays` in the existing Parser test module.
+- [x] Covers a root Type 9 reference to a nested Type 9 array containing executable Type 3, literal Type 3, and Type 6 system-name references.
+- [x] Verifies resolver order `[17, 18, 19]` and exact nested AST token kinds, values, and executable attributes.
+- [x] No production-code changes and no additional test file; plan archived.
+- [ ] Runtime validation (gofmt, focused/full tests, Race / Vet, coverage) remains pending; no pass is claimed.
