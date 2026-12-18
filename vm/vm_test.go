@@ -12384,3 +12384,139 @@ func executePutIntervalSuccessfully(t *testing.T, registry *OperatorRegistry, de
 	}
 	return context
 }
+
+
+// TestPutIntervalInvalidRangesPreserveState verifies rejected intervals neither
+// mutate their destination nor consume the operator's three operands.
+func TestPutIntervalInvalidRangesPreserveState(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("array negative start", func(t *testing.T) {
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})
+		executePutIntervalExpectFailure(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination}, -1,
+			object.Object{Kind: object.ArrayKind, Value: source})
+		assertArrayIntegerValues(t, destination, []int64{1})
+	})
+
+	t.Run("array empty source beyond end", func(t *testing.T) {
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(2)}})
+		source := object.ArrayFrom(nil)
+		executePutIntervalExpectFailure(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination}, 2,
+			object.Object{Kind: object.ArrayKind, Value: source})
+		assertArrayIntegerValues(t, destination, []int64{2})
+	})
+
+	t.Run("array nonempty source at exact end", func(t *testing.T) {
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(3)}})
+		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(8)}})
+		executePutIntervalExpectFailure(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination}, 1,
+			object.Object{Kind: object.ArrayKind, Value: source})
+		assertArrayIntegerValues(t, destination, []int64{3})
+	})
+
+	t.Run("array nonempty source beyond end", func(t *testing.T) {
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(4)}})
+		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(8)}})
+		executePutIntervalExpectFailure(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination}, 2,
+			object.Object{Kind: object.ArrayKind, Value: source})
+		assertArrayIntegerValues(t, destination, []int64{4})
+	})
+
+	t.Run("array max int64 start", func(t *testing.T) {
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(5)}})
+		source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}})
+		executePutIntervalExpectFailure(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination}, int64(^uint64(0)>>1),
+			object.Object{Kind: object.ArrayKind, Value: source})
+		assertArrayIntegerValues(t, destination, []int64{5})
+	})
+
+	t.Run("string negative start", func(t *testing.T) {
+		destination := object.StringFromText("a")
+		source := object.StringFromText("Z")
+		executePutIntervalExpectFailure(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination}, -1,
+			object.Object{Kind: object.StringKind, Value: source})
+		if got, err := destination.Text(); err != nil || got != "a" {
+			t.Fatalf("destination = %q, %v; want a", got, err)
+		}
+	})
+
+	t.Run("string empty source beyond end", func(t *testing.T) {
+		destination := object.StringFromText("b")
+		source := object.StringFromText("")
+		executePutIntervalExpectFailure(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination}, 2,
+			object.Object{Kind: object.StringKind, Value: source})
+		if got, err := destination.Text(); err != nil || got != "b" {
+			t.Fatalf("destination = %q, %v; want b", got, err)
+		}
+	})
+
+	t.Run("string nonempty source at exact end", func(t *testing.T) {
+		destination := object.StringFromText("c")
+		source := object.StringFromText("X")
+		executePutIntervalExpectFailure(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination}, 1,
+			object.Object{Kind: object.StringKind, Value: source})
+		if got, err := destination.Text(); err != nil || got != "c" {
+			t.Fatalf("destination = %q, %v; want c", got, err)
+		}
+	})
+
+	t.Run("string nonempty source beyond end", func(t *testing.T) {
+		destination := object.StringFromText("d")
+		source := object.StringFromText("X")
+		executePutIntervalExpectFailure(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination}, 2,
+			object.Object{Kind: object.StringKind, Value: source})
+		if got, err := destination.Text(); err != nil || got != "d" {
+			t.Fatalf("destination = %q, %v; want d", got, err)
+		}
+	})
+
+	t.Run("string max int64 start", func(t *testing.T) {
+		destination := object.StringFromText("e")
+		source := object.StringFromText("X")
+		executePutIntervalExpectFailure(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination}, int64(^uint64(0)>>1),
+			object.Object{Kind: object.StringKind, Value: source})
+		if got, err := destination.Text(); err != nil || got != "e" {
+			t.Fatalf("destination = %q, %v; want e", got, err)
+		}
+	})
+}
+
+func executePutIntervalExpectFailure(t *testing.T, registry *OperatorRegistry, destination object.Object, start int64, source object.Object) {
+	t.Helper()
+	context, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{
+		destination,
+		{Kind: object.IntegerKind, Value: start},
+		source,
+	} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("putinterval", context); err == nil {
+		t.Fatal("putinterval unexpectedly succeeded for invalid interval")
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("operand stack length = %d; want 3", context.OperandStack.Len())
+	}
+	for i, want := range []object.Object{source, {Kind: object.IntegerKind, Value: start}, destination} {
+		got, peekErr := context.OperandStack.Peek(i)
+		if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value || len(got.Children) != len(want.Children) {
+			t.Fatalf("operand %d = %#v, %v; want %#v", i, got, peekErr, want)
+		}
+	}
+}
