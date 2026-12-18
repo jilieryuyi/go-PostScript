@@ -4557,3 +4557,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 未新增测试文件；计划归档：`docs/plans/2026-12-19-vm-operand-stack-copy-capacity-increment-400.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI run 50386139778、Runner Diagnostic run 50386139704 均失败且 job `steps=null`，没有实际验证步骤；归类为 CI/Runner 基础设施故障，不阻塞开发。
+
+
+### Increment 401 — VM `n copy` 计数边界与失败原子性
+- [x] 在既有 `TestCopySupportsOperandStackAndArrayDestinations` 中覆盖满栈 `0 copy`：只消费计数参数，不复制元素。
+- [x] 覆盖负数计数、计数超过可用操作数、IntegerKind 携带非 int64 payload 三种拒绝场景。
+- [x] 所有无效计数场景验证执行失败且操作数栈完全不变。
+- [x] 审查确认 `integerOperand` 校验和计数边界检查顺序正确，本增量无需生产代码修改。
+- [x] 未新增测试文件；计划归档：`docs/plans/2026-12-19-vm-copy-count-boundaries-increment-401.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
+- [ ] Push CI 结果待检查。
