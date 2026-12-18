@@ -1435,3 +1435,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 TestCloneTokenValuePreservesAnySliceIdentityAcrossBinarySequence，验证跨容器共享身份、len/cap、容量尾部别名、克隆内部双向写入可见，以及源 backing 隔离。
 - 测试集中在 parser/parser_test.go；无生产代码改动、无新增测试文件。Go tests / coverprofile 尚未实际执行。
 - P59-04 / P59-05 保持 Pending；不将无 Runner 执行证据的 CI 状态视为源码测试结果。
+
+
+## 2026-12-18 — Parser cross-token []any/BOS identity increment 60
+
+- 审计 NewWithMaxDepth：构造 Parser 时先对所有 Token payload 执行一次图预扫描，再通过共享 slices / byteSlices / sequences 注册表克隆，确保跨 Token 别名可保留。
+- 新增 TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens，验证同一 []any backing 同时出现在第一个 Token 顶层 payload 和第二个 Token 的 BOS Objects payload 时，克隆后仍共享同一底层数组；检查 len/cap、跨容器修改可见、容量尾部别名及调用方源数据隔离。
+- 测试集中在 parser/parser_test.go；无生产代码改动、无新增测试文件。Go tests / coverprofile 尚未实际执行。
+- P60-04 / P60-05 保持 Pending；Lexer / Parser 100% 语句覆盖率未验收。
