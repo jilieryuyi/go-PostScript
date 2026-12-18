@@ -165,3 +165,13 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 
 - Go CI Run 50328100394 / Job 155248239426 and Runner Diagnostic Run 50328100452 / Job 155248239894 failed with empty step arrays and no actionable logs.
 - Local execution and coverage remain unverified; no passing test result or coverage percentage is claimed.
+
+
+## Increment 230 — BOS system-name resolver outcome matrix
+
+- [x] Added `TestLexBOSSystemNameResolverEmptySuccessAndFailureMatrix`.
+- [x] Distinguishes a valid empty resolved name (`"", true`) from an unresolved result (`"must-not-be-accepted", false`).
+- [x] Crosses Type 3 / Type 6, executable attribute on/off, and BOS token types 128–131.
+- [x] Verifies the full unsigned 32-bit index, stored object metadata/value, and BOS-start error position.
+- [x] Tests remain in `lexer/lexer_test.go`; no new test file.
+- [ ] Local gofmt, tests, and coverage remain unverified.
