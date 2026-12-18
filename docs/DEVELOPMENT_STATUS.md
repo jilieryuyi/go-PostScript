@@ -2784,3 +2784,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试继续集中在 `vm/vm_test.go`。
 - [x] 计划归档至 `docs/plans/2026-12-19-vm-scope-operator-consistency-increment-286.md`。
 - [ ] gofmt 和 Go 测试尚未取得实际执行结果，不标记通过。
+
+- Increment 286 CI：Go CI run `50349126214`（job `155321443908`）和 Runner Diagnostic run `50349126200`（job `155321442221`）均失败，`steps` 与 `logs_url` 为空/null，无实际 gofmt 或 Go 测试执行证据。验证保持未验证。
