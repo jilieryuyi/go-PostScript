@@ -474,3 +474,10 @@ go test -cover ./...
 - P1-15：复核 NewWithMaxDepth / cloneTokenValueWithSeen / prepareTokenSliceClones 对 []any、[]byte、BinaryObjectSequence 的快照隔离、容量保留、共享身份、重叠/相邻/不相交视图合并、循环图和对象表容量尾部遍历。
 - 与 parser/parser_test.go 的 nil/zero-capacity、共享/互递归切片、反向重叠、同起点不同容量、传递重叠、相邻/分离区域、跨 Token 共享、BOS 容量尾部与输入隔离用例逐项核对；未发现可确认的新增独立语句缺口。
 - 本轮仅静态审计，未运行 Go 测试、竞态检测或覆盖率测量；不能据此宣称 100%。
+
+## 2026-12-18 Lexer → Parser 集成边界复核
+
+- P1-16：静态复核 Token 的 Start/End Offset、Line/Column、原始 Text，Parser 复合节点保留 opener Token，以及 ASCII/二进制混合输入的源码跨度。
+- 复核 advance / advanceOpaque / pendingCR 对 CR、LF、CRLF 的跨负载边界记账；BOS header/payload 与 primitive binary payload 均按原始字节推进，token End 由最终 lexer position 生成。
+- 现有 lexer 与 parser 测试覆盖精确跨度、CRLF、二进制负载行记账、跨 Token CRLF、混合编码、词法错误不返回部分 Token、Parser 语法错误位置。未发现可确认的独立缺失分支，不新增重复测试。
+- 本轮静态审计；未执行 Go 测试或生成 coverprofile。100% 仍未验收。
