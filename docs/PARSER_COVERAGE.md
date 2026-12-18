@@ -1,3 +1,10 @@
+## 2026-12-18 — Parser array token depth-limit rollback increment 86
+
+- Extended `TestParseObjectPreservesCursorOnInvalidArrayPayloads` with valid BOS and homogeneous-number-array payloads rejected at `depth == maxDepth`.
+- Both cases assert `parseObject` returns an error while preserving the token cursor and parser depth. They exercise depth guards independently of malformed payload checks.
+- No production changes, no new test function or test file. Test commit: `d83fd657a7f911a6bf333eaa6d64b4def2652127`; plan: `docs/plans/2026-12-18-parser-coverage-increment-86.md`.
+- Go tests and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
 ### Increment 85 — exact CI evidence
 
 - Go CI Run `50284294811` (#1599), Job `155098165810`: failure; Jobs API returned `steps=null`, `logs_url=null`.
