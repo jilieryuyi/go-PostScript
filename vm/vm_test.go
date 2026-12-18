@@ -2960,3 +2960,51 @@ func TestEndProtectsInitializedSystemDictionary(t *testing.T) {
 		t.Fatalf("failed end removed systemdict: current=%p err=%v", current, err)
 	}
 }
+
+
+func TestInterpreterRestoresOuterDictionaryAfterNestedScope(t *testing.T) {
+	context, err := NewExecutionContext(12, 4, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	literalX := object.Object{Kind: object.LiteralNameKind, Value: "scope-value"}
+	executableX := object.Object{Kind: object.NameKind, Value: "scope-value", Executable: true}
+	operator := func(name string) object.Object {
+		return object.Object{Kind: object.OperatorKind, Value: name}
+	}
+	program := &object.Program{Objects: []object.Object{
+		literalX,
+		{Kind: object.IntegerKind, Value: int64(11)},
+		operator("def"),
+		{Kind: object.IntegerKind, Value: int64(4)},
+		operator("dict"),
+		operator("begin"),
+		literalX,
+		{Kind: object.IntegerKind, Value: int64(22)},
+		operator("def"),
+		executableX,
+		operator("end"),
+		executableX,
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute nested dictionary scope: %v", err)
+	}
+	if got := context.DictionaryStack.Len(); got != 2 {
+		t.Fatalf("dictionary depth after scope exit = %d, want systemdict and userdict", got)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand stack length = %d, want two resolved values", got)
+	}
+	innerValue, err := context.OperandStack.Pop()
+	if err != nil || innerValue.Kind != object.IntegerKind || innerValue.Value != int64(22) {
+		t.Fatalf("inner-scope lookup = %#v, %v; want 22", innerValue, err)
+	}
+	outerValue, err := context.OperandStack.Pop()
+	if err != nil || outerValue.Kind != object.IntegerKind || outerValue.Value != int64(11) {
+		t.Fatalf("outer-scope lookup after end = %#v, %v; want 11", outerValue, err)
+	}
+}
