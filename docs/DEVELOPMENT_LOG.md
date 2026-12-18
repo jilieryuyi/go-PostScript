@@ -2336,3 +2336,13 @@
 - Formatting and Go test execution remain unverified.
 
 - Increment 288 CI inspection: Go CI run `50350136938` (job `155324956733`) and Runner Diagnostic run `50350136254` (job `155324953365`) failed with null steps/log URLs; there is no evidence of actual formatting or test execution.
+
+
+### Increment 289 — dictionary key equality and introspection
+- Reject NaN real keys because IEEE equality is non-reflexive for NaN and would make inserted keys unfindable.
+- Preserve signed-zero equality and test encoded system-name value equality.
+- Test CopyFrom atomicity for malformed source keys.
+- Verify length/maxlength/known/where consistency and access-failure operand preservation.
+- Tests grouped in existing object/object_test.go and vm/vm_test.go.
+- Plan: docs/plans/2026-12-19-dictionary-key-equality-introspection-increment-289.md.
+- Formatting and Go test execution remain unverified.
