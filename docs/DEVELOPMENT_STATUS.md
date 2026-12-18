@@ -1005,3 +1005,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：ea38f4eed97b29de162cfa6bea4c677a9827bce7。
+
+## 2026-12-18 Parser mixed composite EOF rollback — Increment 150
+
+- [x] 新增 TestParseMixedCompositeEOFUnwindsAndCachesError，覆盖 Array → Procedure → Dictionary → Array 混合嵌套在最内层 Array 未闭合时结束。
+- [x] 同时覆盖带显式 EOF 与不带 EOF Token 的两种输入流。
+- [x] 断言错误消息与错误位置准确：EOF.Start / 最后 Token.End。
+- [x] 验证整体失败后游标和 depth 均恢复为 0。
+- [x] 验证重复 Parse 返回同一缓存错误且状态稳定。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-mixed-composite-eof-increment-150.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：ed15295a07688a462bba0647f1f210591d300059。
