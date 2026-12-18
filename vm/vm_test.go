@@ -2165,10 +2165,12 @@ func TestStringSearchIntervalsAndEqualityRejectErrorsWithoutConsuming(t *testing
 
 func TestEqualityComparesNumbersScalarsAndCompositeIdentity(t *testing.T) {
 	registry:=NewStandardOperatorRegistry()
+	sharedString:=object.StringFromText("same")
 	tests:=[]struct{name string;left,right object.Object;want bool}{
 		{name:"integer-real",left:object.Object{Kind:object.IntegerKind,Value:int64(3)},right:object.Object{Kind:object.RealKind,Value:3.0},want:true},
 		{name:"different numeric",left:object.Object{Kind:object.IntegerKind,Value:int64(3)},right:object.Object{Kind:object.RealKind,Value:4.0},want:false},
-		{name:"equal strings",left:object.Object{Kind:object.StringKind,Value:object.StringFromText("same")},right:object.Object{Kind:object.StringKind,Value:object.StringFromText("same")},want:true},
+		{name:"same string reference",left:object.Object{Kind:object.StringKind,Value:sharedString},right:object.Object{Kind:object.StringKind,Value:sharedString},want:true},
+		{name:"distinct strings with equal contents",left:object.Object{Kind:object.StringKind,Value:object.StringFromText("same")},right:object.Object{Kind:object.StringKind,Value:object.StringFromText("same")},want:false},
 		{name:"same array reference",left:object.Object{Kind:object.ArrayKind,Value:object.ArrayFrom(nil)},right:object.Object{Kind:object.ArrayKind,Value:nil},want:false},
 	}
 	array:=object.ArrayFrom(nil)
@@ -10985,4 +10987,21 @@ func TestEqualityTypeAndNumericConversionRejectIncompleteContexts(t *testing.T) 
 			if err := registry.Execute(name, &ExecutionContext{}); err == nil { t.Fatalf("%s accepted missing operand stack", name) }
 		})
 	}
+}
+
+
+func TestStringEqualityRejectsMalformedAndNilReferences(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	tests:=[]struct{name string;left,right object.Object}{
+		{name:"nil left",left:object.Object{Kind:object.StringKind,Value:(*object.String)(nil)},right:object.Object{Kind:object.StringKind,Value:object.StringFromText("x")}},
+		{name:"nil right",left:object.Object{Kind:object.StringKind,Value:object.StringFromText("x")},right:object.Object{Kind:object.StringKind,Value:(*object.String)(nil)}},
+		{name:"raw string payloads",left:object.Object{Kind:object.StringKind,Value:"x"},right:object.Object{Kind:object.StringKind,Value:"x"}},
+	}
+	for _,tt:=range tests { t.Run(tt.name,func(t *testing.T){
+		context,err:=NewExecutionContext(4,1,10);if err!=nil{t.Fatal(err)}
+		_ = context.OperandStack.Push(tt.left);_ = context.OperandStack.Push(tt.right)
+		if err:=registry.Execute("eq",context);err!=nil{t.Fatal(err)}
+		result,err:=context.OperandStack.Pop();if err!=nil{t.Fatal(err)}
+		if result.Kind!=object.BooleanKind||result.Value!=false{t.Fatalf("eq = %#v, want false",result)}
+	})}
 }
