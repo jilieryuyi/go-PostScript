@@ -12,7 +12,7 @@ Verify that repeated CopyFrom operations normalize Integer/Real aliases consiste
 - [x] Verify a new distinct numeric identity beyond capacity fails atomically, including entries and backing storage.
 - [x] Verify snapshots captured after earlier successful rounds remain unchanged.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] Go CI run 50377772537 and Runner Diagnostic run 50377772441 failed before executing steps; both job step lists are empty. Classified as runner infrastructure failure, non-blocking.
 
 ## Scope
 Test-only increment. No production implementation change unless execution exposes a defect. CI runner infrastructure failures remain non-blocking.
