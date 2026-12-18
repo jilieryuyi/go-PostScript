@@ -1116,3 +1116,14 @@
 - [x] 修复 `lexer/lexer.go` 两个错误分支，单独关闭符号消费一个字节；`>>` 仍按字典结束符处理。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：未执行，测试未验证。
 - [ ] CI 结果待检查。
+
+
+### Increment 220 — Lexer truncated octal string escapes
+
+- [x] 审查字符串转义、ASCII85、Hex、名称和数值边界测试；确认八进制转义在输入 EOF 处缺少一至三位截断组合的直接断言。
+- [x] 归档计划：`docs/plans/2026-12-18-lexer-truncated-octal-string-escapes-increment-220.md`。
+- [x] 在现有 `lexer/lexer_test.go` 新增 `TestLexTruncatedOctalStringEscapesReachStableEOF`，覆盖 1/2/3 个八进制数字后 EOF。
+- [x] 断言错误锚定起始括号、消费到 EOF、EOF 偏移/列号准确且重复 EOF 稳定。
+- [x] 静态审查未发现生产代码缺陷，因此无生产代码修改、无新增测试文件。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：未执行，测试未验证。
+- [ ] CI 结果待检查。
