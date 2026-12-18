@@ -4737,3 +4737,5 @@
 - Covers invalid destination, index, and source types for managed and inline representations; checks operand preservation and unchanged destination contents.
 - Plan: docs/plans/2026-12-19-vm-array-putinterval-type-errors-increment-494.md.
 - Local gofmt and Go tests have not been executed; CI pending.
+
+- Increment 494 CI: Go CI #2229 and Runner Diagnostic #1843 failed for test commit 782ea4cd. The Go CI job log was unavailable (BlobNotFound); root cause unknown. Local formatting and Go tests were not executed.
