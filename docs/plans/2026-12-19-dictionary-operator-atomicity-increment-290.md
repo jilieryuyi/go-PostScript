@@ -23,7 +23,7 @@ Verify and harden dictionary access behavior across VM get/put/undef/copy operat
 - [x] Add delete/reinsert capacity reuse operator test.
 - [x] Add CopyFrom access matrix and order/self-copy tests.
 - [x] Archive status and development log.
-- [ ] Inspect CI and record validation evidence.
+- [x] Inspect CI; runner jobs returned no steps or logs.
 
 ## Validation policy
 Do not claim gofmt or tests pass without execution evidence. CI failures without logs do not block implementation.
@@ -37,3 +37,9 @@ Do not claim gofmt or tests pass without execution evidence. CI failures without
 - Tests remain grouped in `object/object_test.go` and `vm/vm_test.go`.
 - Test commits: `d95ab7a49d5bbda7b1f551de47eb8b96c10a9af7`, `af8b452caca88f4b35e8ca8a626644f6f73dbc20`, `7ba1f3c103374a30a4e67e678a94ba54f6f63ee1`, `f18e462f0b4a935a98a0536ab5e4b0715e23fceb`.
 - gofmt and local Go tests have not been run in this environment.
+
+
+## CI inspection record
+- Go CI run `50351109883`, job `155328307758` (`test`): failed; `steps` and `logs_url` are null.
+- Runner Diagnostic run `50351109683`, job `155328305099`: failed; `steps` and `logs_url` are null.
+- No evidence that gofmt or Go tests were actually executed.
