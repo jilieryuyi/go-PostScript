@@ -1379,4 +1379,14 @@ go test -cover ./...
 - P80-08：待执行 gofmt、`go test ./...`、race、vet 与 fuzz；当前没有可用 Go 命令执行结果。
 - P80-09：待检查 Go CI / Runner Diagnostic；Runner 基础设施故障不阻塞开发。
 - P80-10：待生成 Lexer / Parser 独立 coverprofile，分别达到 100.0% 语句覆盖率后才能验收。
-- userdict 当前容量固定为 1024；`bind`、访问属性、save/restore 与 systemdict 栈保护仍待实现。
+- userdict 当前容量固定为 1024；访问属性、save/restore 与 systemdict 栈保护仍待实现。`exec` / `bind` 已在 Increment 81 实现基础语义。
+
+
+## 增量计划 2026-12-18-81：VM exec 与 bind
+
+归档：`docs/plans/2026-12-18-vm-exec-bind-increment-81.md`
+
+- P81-01 至 P81-06：已完成。过程字面量改为压入操作数栈；新增有界过程/可执行数组调度、`exec` 和递归 `bind`；测试覆盖显式执行、字典名称调用、嵌套绑定、数组执行及失败时栈保持。
+- P81-07：待执行 gofmt、`go test ./...`、race、vet 与 fuzz；当前无本地 Go 命令执行结果。
+- P81-08：待检查 CI / Runner Diagnostic；基础设施故障不阻塞开发。
+- P81-09：待真实 Lexer / Parser coverprofile，目标分别为 100.0% 语句覆盖率。
