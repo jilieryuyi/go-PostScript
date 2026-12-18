@@ -922,3 +922,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：464fa8ef525646d016608bed1fb82e0ed3d289ac。
+
+## 2026-12-18 ParseSource lexical failure atomicity — Increment 143
+
+- [x] 审计确认 ParseSourceWithSystemNameResolver 先调用 Lexer.All()，成功后才构造 Parser；后续词法错误不应暴露部分 AST。
+- [x] 在 TestParseSourceEndToEnd 中新增有效顶层整数和名称后跟未闭合字符串的集成测试。
+- [x] 断言 Program 为 nil，错误类型为 *lexer.LexError，位置为 Offset 9 / Line 1 / Column 10，消息为 unterminated string。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-source-lexical-atomicity-increment-143.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：be9d0322973ea31cfb6e83cfa11899c047c573e4。
