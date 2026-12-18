@@ -5295,6 +5295,69 @@ func TestNewPreservesOverlappingBinaryObjectTableBackingAcrossSequences(t *testi
 	}
 }
 
+// TestNewPreservesCrossTokenOverlappingBOSCycle verifies that object-table
+// views rooted in different tokens retain shared storage while cyclic edges
+// resolve to the same cloned sequence pointers.
+func TestNewPreservesCrossTokenOverlappingBOSCycle(t *testing.T) {
+	backing := make([]lexer.BinaryObject, 3)
+	first := &lexer.BinaryObjectSequence{
+		TokenType: 128, Tag: 11, TopLevelCount: 2,
+		Objects: backing[:2],
+	}
+	second := &lexer.BinaryObjectSequence{
+		TokenType: 129, Tag: 22, TopLevelCount: 2,
+		Objects: backing[1:],
+	}
+	backing[0] = lexer.BinaryObject{Type: 1, Value: second}
+	backing[1] = lexer.BinaryObject{Type: 1, Value: first}
+	backing[2] = lexer.BinaryObject{Type: 1, Value: second}
+
+	parser := New([]lexer.Token{
+		{Value: first},
+		{Value: second},
+	})
+	clonedFirst, ok := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok || clonedFirst == nil {
+		t.Fatalf("first token value = %#v, want cloned BOS sequence", parser.tokens[0].Value)
+	}
+	clonedSecond, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	if !ok || clonedSecond == nil {
+		t.Fatalf("second token value = %#v, want cloned BOS sequence", parser.tokens[1].Value)
+	}
+	if clonedFirst == first || clonedSecond == second {
+		t.Fatal("cross-token BOS snapshot retained a caller-owned sequence pointer")
+	}
+	if &clonedFirst.Objects[1] != &clonedSecond.Objects[0] {
+		t.Fatal("cross-token overlapping object-table views lost shared backing identity")
+	}
+	firstEdge, ok := clonedFirst.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok || firstEdge != clonedSecond {
+		t.Fatalf("first sequence edge = %#v, want second token's clone", clonedFirst.Objects[0].Value)
+	}
+	secondEdge, ok := clonedSecond.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok || secondEdge != clonedFirst {
+		t.Fatalf("second sequence edge = %#v, want first token's clone", clonedSecond.Objects[0].Value)
+	}
+	repeatedEdge, ok := clonedSecond.Objects[1].Value.(*lexer.BinaryObjectSequence)
+	if !ok || repeatedEdge != clonedSecond {
+		t.Fatalf("repeated sequence edge = %#v, want the existing second clone", clonedSecond.Objects[1].Value)
+	}
+
+	first.Tag = 101
+	second.Tag = 202
+	backing[0].Value = nil
+	if clonedFirst.Tag != 11 || clonedSecond.Tag != 22 {
+		t.Fatal("source sequence header mutation leaked into the snapshot")
+	}
+	if clonedFirst.Objects[0].Value != clonedSecond || clonedSecond.Objects[0].Value != clonedFirst {
+		t.Fatal("source object-table mutation changed the cloned cycle")
+	}
+	clonedSecond.Tag = 303
+	if firstEdge.Tag != 303 || repeatedEdge.Tag != 303 {
+		t.Fatal("repeated references do not observe mutation of the shared cloned sequence")
+	}
+}
+
 // TestNewPreservesTransitiveOverlappingBinaryObjectTables verifies three
 // distinct sequence views whose object-table ranges overlap transitively.
 func TestNewPreservesTransitiveOverlappingBinaryObjectTables(t *testing.T) {
