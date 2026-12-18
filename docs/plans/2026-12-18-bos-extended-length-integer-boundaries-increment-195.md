@@ -18,9 +18,15 @@ Exercise the full unsigned 32-bit extended sequence length at values that are ea
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
 - [x] Update development plan, status, and log.
-- [ ] Record CI evidence separately; infrastructure failure does not block progress.
+- [x] Record CI evidence separately; infrastructure failure does not block progress.
 - [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
 All four BOS variants reject undersized and out-of-input extended lengths without integer truncation or accidental payload consumption. The following Name and repeated EOF have deterministic spans. No test pass is claimed without actual Go command output.
+
+
+## CI evidence
+
+- Go CI Run `50315291037` (#1746), Job `155203664051`, and Runner Diagnostic Run `50315291222` (#1360), Job `155203663659`, completed as failure with empty step lists.
+- No Go command output is available. Formatting and test execution remain unverified; no pass is claimed.
