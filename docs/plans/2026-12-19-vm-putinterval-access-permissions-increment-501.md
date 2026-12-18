@@ -13,9 +13,9 @@ Specify and test read/write permission requirements independently for Array and 
 
 ## Checklist
 - [x] Inspect composite access semantics and putinterval runtime accessors.
-- [ ] Add Array source and destination permission cases.
-- [ ] Add String source and destination permission cases.
-- [ ] Verify stack preservation and destination backing storage.
+- [x] Add Array source and destination permission cases.
+- [x] Add String source and destination permission cases.
+- [x] Verify stack preservation and destination backing storage.
 - [ ] Run gofmt and focused go test ./vm.
 - [ ] Run go test ./....
 - [ ] Inspect CI and record outcome.
