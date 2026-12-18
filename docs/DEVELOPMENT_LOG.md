@@ -1,3 +1,13 @@
+## 2026-12-18 — Increment 16: conditional branches and repeat boundaries
+
+- 审查 if / ifelse / repeat 调度顺序和容量预检逻辑。
+- 在既有 `vm/vm_test.go` 新增条件分支集成测试：if true/false、ifelse true/false，确认只有被选中的过程体执行。
+- 新增 repeat 0/1/4 次测试，使用累加结果验证精确执行次数，并确认 execution stack 最终清空。
+- 新增 if / ifelse / repeat 调度溢出测试，验证 ErrStackOverflow 返回时操作数深度、顺序、类型、值及过程体长度保持不变，execution stack 被清理。
+- 未修改生产代码、未新增测试文件。测试提交：`f5e6b06392b5d47545b1530785ce09dc80c6ae3a`、`a4b71f84ce78fbae033c22c68bd628e91f6122cd`、`a78290b378ac72fee9bbcd7376cda0cf8decfe23`。
+- 增量计划：`docs/plans/2026-12-18-development-increment-16.md`。
+- 尚未取得真实 Go Runner 命令输出；未声称 gofmt、`go test ./...` 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+
 ## 2026-12-18 — Increment 15: exit/stop without matching scope
 
 - 静态审查 `operatorExit` 与 `operatorStop`：没有对应 loop/repeat 或 stopped marker 时均返回错误，且不会移除执行栈内容。
