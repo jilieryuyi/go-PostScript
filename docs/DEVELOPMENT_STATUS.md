@@ -2231,3 +2231,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证 Type 3 字面名称与 Type 6 立即求值名称的 AST 语义。
 - [x] Lexer 已有重复索引及空名称成功测试，本轮未重复增加 Lexer 测试；Parser 测试仍集中在 `parser/parser_test.go`。
 - [ ] 本地 gofmt、Parser/全量测试、Race / Vet 和覆盖率尚未执行。
+
+## 2026-12-18 Parser BOS byte-order AST equivalence — Increment 237
+- [x] 新增 `TestParseSourceWithSystemNameResolverBOSByteOrderEquivalence`，覆盖 BOS 变体 128、129、130、131。
+- [x] 比较等价 Type 3 可执行/字面名称及 Type 6 名称记录的完整 AST，并检查 Resolver 顺序和 Token 语义。
+- [x] 复用 Lexer 既有字节序测试；Parser 测试集中在 `parser/parser_test.go`，未修改生产代码或新增测试文件。
+- [ ] 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行。
