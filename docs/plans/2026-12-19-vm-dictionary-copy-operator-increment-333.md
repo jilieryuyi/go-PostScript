@@ -21,9 +21,9 @@ Complete VM-level coverage for PostScript dictionary `copy` by connecting the ob
 - [x] Add alias replacement, ReadOnly source, and self-copy access matrix tests in existing vm/vm_test.go.
 - [x] Add full-capacity alias merge and genuine-overflow atomicity tests.
 - [x] Add malformed payload and mixed operand atomicity tests.
-- [ ] Run gofmt, focused tests, and go test ./...; record only actual results.
-- [ ] Update plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
-- [ ] Inspect CI runs; infrastructure failures do not block development.
+- [ ] Run gofmt, focused tests, and go test ./...; not executed, validation remains unverified.
+- [x] Update plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
+- [x] Inspect CI runs; Go CI and Runner Diagnostic failed, and both jobs returned no steps/logs.
 
 ## Validation targets
 - Successful copy leaves exactly one operand: the original destination dictionary object.
