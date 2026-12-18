@@ -3438,3 +3438,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Job `155381286094`、`155381286816` 均返回 `steps: null`、`logs_url: null`，无测试执行步骤或日志。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 未实际执行，验证状态为未验证；不将 runner 故障误判为代码测试失败。
 - [x] CI 故障不阻塞增量推进，计划、实现、测试及日志均已提交。
+
+
+### Increment 329 — VM Dictionary operator key alias integration
+- [x] 审查 put/get/known/undef/load/store/where：均委托 object.Dictionary 的 Get/Put/Delete 或 DictionaryStack 的 Lookup/Find；def 保留 literal-name 语法约束。
+- [x] 在现有 `vm/vm_test.go` 增加跨操作符名称别名测试：put(StringKind) 后通过 LiteralName/ImmediateName/Name 执行 get、known、load、where、store、undef。
+- [x] 增加整数/实数别名的 VM put/store/get/undef 集成验证，确认 store 更新同一逻辑键而不创建重复条目。
+- [x] 对 put/get/known/undef/load/store/where 全部增加 NullKind 拒绝、操作数栈不变和字典内容不变的覆盖。
+- [x] 未发现需要修改 VM 生产代码；本增量为回归测试补强，保持已有 operator delegation 结构。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-vm-dictionary-key-alias-operators-increment-329.md`。
+- [ ] 本轮 CI 尚待查询；CI 启动故障不阻塞开发。
+- 测试提交：`a633ac034242f261ec751e216c3c5d479a9e003e`。
