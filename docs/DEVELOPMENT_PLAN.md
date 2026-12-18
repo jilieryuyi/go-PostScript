@@ -462,3 +462,9 @@ go test -cover ./...
 - P1-13：复核 `scanString`、`scanHexString`、`scanASCII85`、`decodeName` 与 `hexDecode`，并逐项对照现有集中测试中的转义、嵌套、CR/LF/CRLF、八进制转义、奇数 Hex 半字节、全部 PostScript 空白、ASCII85 z/部分组/非法数字/溢出组/尾随数据、名称 #xx 解码与错误位置用例。
 - 审计未发现可确认的缺失语句分支；不重复增加已有用例。该结论仅为静态交叉检查，不代表覆盖率。
 - Lexer/Parser 独立 coverprofile 与 100% 实测验收仍待执行环境恢复。
+
+## 2026-12-18 Parser 对象分派与 BOS 物化静态复核
+
+- P1-14：复核 parseObject 的 token-kind 分派、原子 payload 校验、Homogeneous Number Array 元素类型、BOS 类型/长度元数据/引用范围/循环路径/嵌套深度，以及 binaryObjectNode 的错误位置。
+- 与现有 parser/parser_test.go 中 unknown/Illegal/EOF、全部 atom kind、损坏 payload、homogeneous array、BOS 各对象类型、共享/循环引用、负/越界引用、depth boundary 和 source position 用例逐项对照；未发现可确认的新独立语句缺口。
+- 本项为静态审计，不等同于覆盖率测量；P1-04/P1-06/P1-07 仍待 Go 执行环境。
