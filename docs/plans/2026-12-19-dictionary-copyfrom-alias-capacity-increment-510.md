@@ -28,3 +28,5 @@ Do not claim tests passed unless commands execute. CI failures do not block deve
 - Added TestDictionaryCopyFromAliasAndCapacitySemantics.
 - Covered shared Array payload identity, self-copy with a self-reference, replacement at full capacity, capacity-failure atomicity, zero-capacity behavior, and retained aliases after Delete.
 - No production change was required based on the inspected behavior.
+
+- CI for test commit 5b195d33bfc5b0524d44f44fc6f8e0344b7a5bce: Go CI Run 50413515254 and Runner Diagnostic Run 50413515201 both failed. Job records expose steps=null and logs_url=null; root cause is unknown.
