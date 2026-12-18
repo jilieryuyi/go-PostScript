@@ -3704,3 +3704,12 @@
 - CI follow-up: Go CI run 50384614317 and Runner Diagnostic run 50384614308 both failed with job `steps=null`; no validation steps ran. Classified as CI/Runner infrastructure failure, not a code-test failure; development remains non-blocking.
 
 - Latest CI follow-up after the consolidated test commit: Go CI run 50384750521 and Runner Diagnostic run 50384750255 both failed with job `steps=null`; no validation steps ran. This is the same CI/Runner infrastructure failure mode and does not block the next increment.
+
+
+### Increment 396 — VM Array copy 重叠区间与权限失败原子性
+- Added `TestArrayCopyOverlapAndAccessAtomicity` to the existing `vm/vm_test.go`.
+- Covered forward/backward overlapping interval views sharing backing storage, ReadOnly source success, ExecuteOnly source rejection, and ReadOnly destination rejection.
+- Asserted exact backing-array results, original destination-view return, and unchanged operands/destination backing storage on failures.
+- No production code changes and no new test file.
+- Plan archive: `docs/plans/2026-12-19-vm-array-copy-overlap-atomicity-increment-396.md`.
+- gofmt, focused VM tests, and `go test ./...` were not executed through the GitHub editing workflow; validation remains unverified.
