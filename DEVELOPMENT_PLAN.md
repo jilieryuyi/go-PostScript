@@ -49,3 +49,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute `go test ./object` and `go test ./...`; execution remains unverified.
 - CI observation: no workflow run was returned for commit `ecf835ce79816e499c0cdae808cbdca59dd4fb0f`.
 - Commits: `256f0cc` (test additions), `ecf835c` (safe snapshot assertion).
+
+### 2026-12-19 — Batch 3: dictionary query/removal operators
+- [x] Inspect the existing VM dictionary operator implementation and colocated VM tests.
+- [x] Harden `known` and `undef` against nil execution contexts and missing operand stacks; return errors instead of panicking.
+- [x] Add grouped tests for present/missing keys, string/name key aliases, undef removal, read-only behavior, malformed operands, and operand preservation on failure.
+- [x] Keep all VM tests in the existing `vm/vm_test.go` module test file.
+- [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified in this environment.
+- CI observation: workflow result for the latest commit has not yet been confirmed.
+- Commits: `18b1408` (nil-context guards), `2b30a2a` (operator tests), `289e207` (read-only undef expectation).
