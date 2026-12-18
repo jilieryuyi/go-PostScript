@@ -841,3 +841,14 @@
 - Added MaxInt/MinInt regression coverage, including a one-record object table, and asserted stable error details.
 - Tests remain colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-top-level-count-increment-161.md.
 - Go tests and coverage remain pending; no pass percentage is claimed.
+
+
+### Increment 172 — BOS reserved object type diagnostics
+
+- Added `TestBinaryObjectNodeRejectsReservedObjectTypes` for unsupported BOS type codes 7, 8, 11, and 255.
+- Uses opaque payloads and maximal length metadata to confirm the unsupported-type diagnostic remains deterministic.
+- Asserts exact SyntaxError message and source position, and confirms caller-owned recursion-path state is unchanged.
+- Reused `parser/parser_test.go`; no production changes or new test files.
+- Plan: `docs/plans/2026-12-18-bos-reserved-object-types-increment-172.md`.
+- Test commit: `7c9ac17de8cd5dd0d65a776f9fac807b2eca01e9`; plan commit: `0343b66e2475012c4bf5ef7888729a13c9d0815f`.
+- gofmt, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
