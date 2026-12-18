@@ -5371,3 +5371,137 @@ func TestDictionaryCopyFromSharedNestedDictionaryDeleteReinsertAcrossRounds(t *t
 		t.Fatalf("replacement dictionary was unexpectedly mutated: %#v found=%v err=%v", replacementValue, found, err)
 	}
 }
+
+
+func TestDictionaryCopyFromMixedCompositeCycleCapacityRetryAndEdgeRemoval(t *testing.T) {
+	root, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	third, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	programKey := Object{Kind: LiteralNameKind, Value: "program"}
+	metadataKey := Object{Kind: LiteralNameKind, Value: "metadata"}
+	secondNextKey := Object{Kind: LiteralNameKind, Value: "next"}
+	thirdNextKey := Object{Kind: LiteralNameKind, Value: "next"}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+	localKey := Object{Kind: LiteralNameKind, Value: "local"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+
+	// root -> Procedure -> Array -> second -> third -> root
+	array := Object{Kind: ArrayKind, Children: []Object{
+		{Kind: DictionaryKind, Value: second},
+	}}
+	procedure := Object{Kind: ProcedureKind, Children: []Object{array}}
+	if err := root.Put(programKey, procedure); err != nil {
+		t.Fatal(err)
+	}
+	if err := second.Put(secondNextKey, Object{Kind: DictionaryKind, Value: third}); err != nil {
+		t.Fatal(err)
+	}
+	if err := third.Put(thirdNextKey, Object{Kind: DictionaryKind, Value: root}); err != nil {
+		t.Fatal(err)
+	}
+	if err := third.Put(stateKey, value(1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := root.Put(metadataKey, value(2)); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(localKey, value(9)); err != nil {
+		t.Fatal(err)
+	}
+
+	before := destination.Entries()
+	backing := &destination.entries[0]
+	if err := destination.CopyFrom(root); err == nil {
+		t.Fatal("CopyFrom unexpectedly succeeded beyond destination capacity")
+	}
+	if !reflect.DeepEqual(destination.Entries(), before) {
+		t.Fatalf("failed CopyFrom changed destination: got %#v, want %#v", destination.Entries(), before)
+	}
+	if &destination.entries[0] != backing {
+		t.Fatal("failed CopyFrom replaced destination backing storage")
+	}
+	if root.Len() != 2 || second.Len() != 1 || third.Len() != 2 {
+		t.Fatalf("failed CopyFrom changed cycle node sizes: root=%d second=%d third=%d", root.Len(), second.Len(), third.Len())
+	}
+
+	if _, found, err := destination.Delete(localKey); err != nil || !found {
+		t.Fatalf("Delete(local): found=%v err=%v", found, err)
+	}
+	if err := destination.CopyFrom(root); err != nil {
+		t.Fatalf("CopyFrom after freeing capacity: %v", err)
+	}
+	entries := destination.Entries()
+	if len(entries) != 2 || entries[0].Key.Value != "program" || entries[1].Key.Value != "metadata" {
+		t.Fatalf("destination order after retry = %#v", entries)
+	}
+
+	copiedProgram, found, err := destination.Get(programKey)
+	if err != nil || !found || copiedProgram.Kind != ProcedureKind {
+		t.Fatalf("Get copied program: %#v found=%v err=%v", copiedProgram, found, err)
+	}
+	copiedSecond, ok := copiedProgram.Children[0].Children[0].Value.(*Dictionary)
+	if !ok || copiedSecond != second {
+		t.Fatalf("procedure/array edge identity = %p (%T), want second %p", copiedSecond, copiedProgram.Children[0].Children[0].Value, second)
+	}
+	next, found, err := copiedSecond.Get(secondNextKey)
+	if err != nil || !found {
+		t.Fatalf("second -> third: found=%v err=%v", found, err)
+	}
+	copiedThird, ok := next.Value.(*Dictionary)
+	if !ok || copiedThird != third {
+		t.Fatalf("second -> third identity = %p (%T), want third %p", copiedThird, next.Value, third)
+	}
+	back, found, err := copiedThird.Get(thirdNextKey)
+	if err != nil || !found {
+		t.Fatalf("third -> root: found=%v err=%v", found, err)
+	}
+	backRoot, ok := back.Value.(*Dictionary)
+	if !ok || backRoot != root {
+		t.Fatalf("third -> root identity = %p (%T), want source root %p", backRoot, back.Value, root)
+	}
+
+	// Mutate through the destination's composite path and observe it at the
+	// source cycle endpoint; then remove only the root's outer edge.
+	if err := copiedThird.Put(stateKey, value(42)); err != nil {
+		t.Fatal(err)
+	}
+	state, found, err := third.Get(stateKey)
+	if err != nil || !found || state.Value != int64(42) {
+		t.Fatalf("shared cycle mutation not visible: %#v found=%v err=%v", state, found, err)
+	}
+	if _, found, err := destination.Delete(programKey); err != nil || !found {
+		t.Fatalf("remove destination program edge: found=%v err=%v", found, err)
+	}
+	if root.Len() != 2 || second.Len() != 1 || third.Len() != 2 {
+		t.Fatalf("removing destination edge mutated source graph: root=%d second=%d third=%d", root.Len(), second.Len(), third.Len())
+	}
+
+	// Break the actual cycle explicitly, one edge at a time, and ensure the
+	// remaining composite path can still be traversed until its edge is removed.
+	if _, found, err := third.Delete(thirdNextKey); err != nil || !found {
+		t.Fatalf("remove third -> root edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := second.Delete(secondNextKey); err != nil || !found {
+		t.Fatalf("remove second -> third edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := root.Delete(programKey); err != nil || !found {
+		t.Fatalf("remove root composite edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := root.Delete(metadataKey); err != nil || !found {
+		t.Fatalf("remove root metadata edge: found=%v err=%v", found, err)
+	}
+}
