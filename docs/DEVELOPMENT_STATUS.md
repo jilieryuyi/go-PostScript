@@ -955,3 +955,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：e3e278b259b1cd3d0a45c8008a4c50abd0510ac3；游标断言补充：c1b5dc7c5e6a01c698f5adfc722fdea2ca3036b9。
+
+## 2026-12-18 Parser atom source/value consistency — Increment 146
+
+- [x] 扩展 TestParseAllAtomKinds，覆盖数字、名称变体、空 LiteralName、转义名称和转义字符串。
+- [x] 验证 Token.Text 保存原始源码拼写，Token.Value 保存类型化/解码结果，二者不应直接等同。
+- [x] 每个 AST Atom 的 Text 与原始源码 span 精确匹配；span 在源码边界内。
+- [x] 检查 Token Kind、Value 和 Executable 标记。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-atom-source-value-consistency-increment-146.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：dae1d410d8f7aaac8e72e4a0b72511f317526f15；转义字符串 fixture 修正：9aa76605d346e624ad4745c7e9bcc41fbd505193。
