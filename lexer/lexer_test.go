@@ -7344,3 +7344,77 @@ func TestLexBOSExtremeStringAndNameLengthBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBOSSystemNameResolverEmptySuccessAndFailureMatrix(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, objectType := range []byte{3, 6} {
+				for _, executable := range []bool{false, true} {
+					name := fmt.Sprintf("type-%d/executable-%t", objectType, executable)
+					t.Run(name, func(t *testing.T) {
+						record := bosObject(objectType, 0xffff, 0xfedcba98, encoding.little)
+						if executable {
+							record[0] |= 0x80
+						}
+						source := bosNormal(encoding.tokenType, 1, record, encoding.little)
+
+						t.Run("empty-name-is-success", func(t *testing.T) {
+							called := false
+							resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+								called = true
+								if index != 0xfedcba98 {
+									t.Fatalf("resolver index = %#08x, want %#08x", index, uint32(0xfedcba98))
+								}
+								return "", true
+							})
+							tokens, err := NewWithSystemNameResolver(source, resolver).All()
+							if err != nil {
+								t.Fatalf("empty successful resolution rejected: %v", err)
+							}
+							if !called {
+								t.Fatal("resolver was not called")
+							}
+							if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+								t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+							}
+							seq := tokens[0].Value.(*BinaryObjectSequence)
+							obj := seq.Objects[0]
+							if obj.Value != "" || obj.Type != objectType || obj.Executable != executable {
+								t.Errorf("resolved object = %#v, want empty name, type %d, executable %t", obj, objectType, executable)
+							}
+						})
+
+						t.Run("non-empty-name-with-false-status-is-failure", func(t *testing.T) {
+							resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+								if index != 0xfedcba98 {
+									t.Fatalf("resolver index = %#08x, want %#08x", index, uint32(0xfedcba98))
+								}
+								return "must-not-be-accepted", false
+							})
+							lexer := NewWithSystemNameResolver(source, resolver)
+							_, err := lexer.Next()
+							var lexErr *LexError
+							if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "undefined system name index") {
+								t.Fatalf("unresolved name error = %v, want undefined-system-name *LexError", err)
+							}
+							if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+								t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+							}
+						})
+					})
+				}
+			}
+		})
+	}
+}
