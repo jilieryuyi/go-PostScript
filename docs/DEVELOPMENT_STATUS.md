@@ -1756,3 +1756,6 @@
 - Plan: `docs/plans/2026-12-18-vm-integer-division-increment-90.md`。
 - Status: 实现和测试代码已写；gofmt、Go 测试、race、vet、fuzz 与 CI 验证待执行，不标记通过。
 - Lexer / Parser 100% 语句覆盖率仍未验收。
+
+
+- Increment 90 CI check: Go CI `50276578171` / Runner Diagnostic `50276577993` failed before steps (`steps=null`); no source test ran. This is infrastructure evidence only. gofmt / go test / race / vet / fuzz and Lexer / Parser coverage validation remain pending.
