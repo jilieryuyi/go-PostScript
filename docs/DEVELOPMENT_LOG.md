@@ -3755,3 +3755,5 @@
 - Reused the existing VM copy test; no new test file.
 - Plan archive: `docs/plans/2026-12-19-vm-operand-stack-copy-capacity-increment-400.md`.
 - gofmt and Go tests have not yet been executed; validation remains unverified.
+
+- CI follow-up: Go CI run 50386139778 and Runner Diagnostic run 50386139704 both failed with job `steps=null`; no validation steps ran. CI failure is infrastructure-related, not evidence of a test failure. Local gofmt and test execution remain unverified.
