@@ -3747,3 +3747,11 @@
 - gofmt, focused VM tests, and `go test ./...` have not been executed; validation remains unverified.
 
 - CI follow-up: Go CI run 50385831902 and Runner Diagnostic run 50385831885 both failed with job `steps=null`; no validation steps ran. This is the recurring CI/Runner infrastructure issue, not a test result. Local formatting and test execution remain unverified.
+
+
+### Increment 400 — VM operand-stack copy 容量边界修复
+- Fixed an off-by-one in `n copy` stack-capacity preflight. Since the count operand is popped first, final depth is `len-1+n`; valid exact-capacity copies are no longer rejected.
+- Added tests for one-item duplication on a full stack, two-item duplication with exactly one free slot, and genuine overflow preserving all operands.
+- Reused the existing VM copy test; no new test file.
+- Plan archive: `docs/plans/2026-12-19-vm-operand-stack-copy-capacity-increment-400.md`.
+- gofmt and Go tests have not yet been executed; validation remains unverified.
