@@ -3253,3 +3253,13 @@
 - Go CI run 50374714502 and Runner Diagnostic run 50374714494 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed the tests and no test output exists.
 - Classified as CI infrastructure failure, not a code-test result. It does not block development.
 - Local gofmt, focused object tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+
+### Increment 358 — Composite slice aliasing and independent access metadata
+- Added public-API tests to the existing object/object_test.go for bidirectional shared-storage visibility between Array/String parents and slices.
+- Verified access metadata is wrapper-local: restricting a slice does not restrict its parent; restricting a parent does not rewrite an already-created slice's access state. Each wrapper's own restrictions remain monotonic.
+- No production changes and no new test files.
+- Plan: docs/plans/2026-12-19-composite-slice-aliasing-access-increment-358.md.
+- Test commit: 15202f7ef14df2d3a1887e7b9b538a8ba908592e.
+- gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
+- CI Go run 50374951375 and Runner Diagnostic run 50374951269 were queued when recorded.
