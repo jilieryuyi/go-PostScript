@@ -15,12 +15,12 @@ Verify that an extended BOS header read in two stages preserves CRLF line accoun
 
 ## Checklist
 
-- [ ] Add focused test to `lexer/lexer_test.go`.
+- [x] Add focused test to `lexer/lexer_test.go`.
 - [ ] Run gofmt and focused BOS test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or unavailable environment.
-- [ ] Append results to development plan, status, and log.
+- [x] Append results to development plan, status, and log.
 - [ ] Record CI evidence separately; infrastructure failures do not block development.
-- [ ] Commit all increment artifacts on `main`.
+- [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
