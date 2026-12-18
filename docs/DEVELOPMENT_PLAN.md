@@ -817,3 +817,15 @@
 - [x] 覆盖 BOS Token 128–131；测试集中于 `parser/parser_test.go`，复用 `bosParserObject`，无新增测试文件、无生产代码修改。
 - [x] 计划归档：`docs/plans/2026-12-18-bos-identical-contained-reverse-ranges-increment-181.md`。
 - [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
+
+
+
+### Increment 182 — Lexer binary-token error recovery
+
+- [x] 审查既有二进制 Token 错误恢复矩阵；此前覆盖 Boolean、system-name、fixed-point header 和 unsupported user-name，未覆盖 homogeneous-array representation 拒绝后的游标恢复。
+- [x] 扩展既有 `TestLexBinaryTokenErrorsLeaveDeterministicNextState`，增加 Type 149 reserved representation 50 场景。
+- [x] 验证完整读取 3 字节 homogeneous-array header 后拒绝，下一次扫描从 offset 4 读取 Name `tail`。
+- [x] 复用 `lexer/lexer_test.go` 既有测试，无新增测试文件或顶层测试函数，无生产代码改动。
+- [x] 增量计划归档：`docs/plans/2026-12-18-lexer-binary-error-recovery-increment-182.md`。
+- [ ] gofmt、Lexer 定向测试、`go test ./...` 和独立覆盖率门禁待真实执行；不得宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收；Race / Fuzz / Vet 未执行。
