@@ -4565,6 +4565,92 @@ func TestLexASCII85TerminatorAndEOFBoundaries(t *testing.T) {
 	}
 }
 
+func TestLexASCII85AdjacentNamesAndStringForms(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		wantKind   Kind
+		wantValue  string
+		wantEnd    Position
+	}{
+		{name: "literal-name", source: "<~z~>/name", wantKind: LiteralName, wantValue: "name", wantEnd: Position{Offset: 10, Line: 1, Column: 11}},
+		{name: "immediately-evaluated-name", source: "<~z~>//name", wantKind: ImmediatelyEvaluatedName, wantValue: "name", wantEnd: Position{Offset: 11, Line: 1, Column: 12}},
+		{name: "ordinary-string", source: "<~z~>(x)", wantKind: String, wantValue: "x", wantEnd: Position{Offset: 8, Line: 1, Column: 9}},
+		{name: "hexadecimal-string", source: "<~z~><4142>", wantKind: String, wantValue: "AB", wantEnd: Position{Offset: 11, Line: 1, Column: 12}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("Lex(%q): %v", tt.source, err)
+			}
+			if len(tokens) != 3 {
+				t.Fatalf("token count = %d, want 3: %#v", len(tokens), tokens)
+			}
+			if tokens[0].Kind != String || tokens[0].Value != "\x00\x00\x00\x00" || tokens[0].Text != "<~z~>" {
+				t.Errorf("ASCII85 token = %#v", tokens[0])
+			}
+			if tokens[1].Kind != tt.wantKind || tokens[1].Value != tt.wantValue {
+				t.Errorf("following token = %#v, want %s value %q", tokens[1], tt.wantKind, tt.wantValue)
+			}
+			wantStart := Position{Offset: 5, Line: 1, Column: 6}
+			if tokens[1].Start != wantStart || tokens[1].End != tt.wantEnd {
+				t.Errorf("following token span = %+v..%+v, want %+v..%+v", tokens[1].Start, tokens[1].End, wantStart, tt.wantEnd)
+			}
+			if tokens[2].Kind != EOF || tokens[2].Start.Offset != len(tt.source) {
+				t.Errorf("EOF token = %#v, want offset %d", tokens[2], len(tt.source))
+			}
+		})
+	}
+}
+
+func TestLexASCII85MixedWhitespaceCommentAndStableEOF(t *testing.T) {
+	for _, ending := range []struct {
+		name string
+		text string
+	}{
+		{name: "LF", text: "\n"},
+		{name: "CR", text: "\r"},
+		{name: "CRLF", text: "\r\n"},
+	} {
+		t.Run(ending.name, func(t *testing.T) {
+			prefix := "<~z~> \t% mixed comment" + ending.text
+			source := prefix + "//after"
+			lexer := New([]byte(source))
+
+			first, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("first Next(): %v", err)
+			}
+			if first.Kind != String || first.Text != "<~z~>" {
+				t.Fatalf("first token = %#v, want ASCII85 String", first)
+			}
+
+			second, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("second Next(): %v", err)
+			}
+			wantStart := Position{Offset: len(prefix), Line: 2, Column: 1}
+			wantEnd := Position{Offset: len(source), Line: 2, Column: 7}
+			if second.Kind != ImmediatelyEvaluatedName || second.Value != "after" || second.Start != wantStart || second.End != wantEnd {
+				t.Errorf("name after mixed whitespace/comment = %#v, want span %+v..%+v", second, wantStart, wantEnd)
+			}
+
+			eof, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("EOF Next(): %v", err)
+			}
+			repeated, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("repeated EOF Next(): %v", err)
+			}
+			if eof.Kind != EOF || repeated.Kind != EOF || repeated.Start != eof.Start || repeated.End != eof.End {
+				t.Errorf("EOF sequence = %#v then %#v; want stable EOF", eof, repeated)
+			}
+		})
+	}
+}
+
 func TestLexASCII85CompositeDelimiterAndCommentBoundaries(t *testing.T) {
 	t.Run("immediate-composite-delimiters", func(t *testing.T) {
 		source := "<~z~>[]{}<<>>"
