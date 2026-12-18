@@ -1170,3 +1170,11 @@
 - 在现有 `parser/parser_test.go` 增加 `TestCloneTokenValueWithoutSliceRegionRegistry`，覆盖 nil slice-region registry 下 `[]any`、嵌套 `[]byte` 与直接 `[]byte` 的 fallback clone 路径，并验证数据隔离。
 - 未新增测试文件，未修改生产解析逻辑。
 - 当前仅有 GitHub 文件提交与回读证据；Go 测试、Race、Fuzz、Vet 和 coverprofile 均未执行/取得。Lexer / Parser 100% 仍未测量、未验收。
+
+### 增量 22 验证结果补充
+
+- Parser 测试文件和新增用例已从 `main` 回读确认，测试空行格式已规范化。
+- Go CI Run #1407（`50250954343`）Job #`154985911892` failure，`steps=null`、`logs_url=null`；Runner Diagnostic #721（`50250954290`）Job #`154985911377` 同样没有执行步骤或日志。
+- 两个 Job 均未进入 checkout / setup-go / Go 命令；这属于 Runner 启动/分配故障，不是源码测试失败，也不能作为测试通过证据。
+- 本地 Go 1.23.2 可用，但执行环境无法解析 github.com，无法 clone 仓库；未运行 go test、Race、Fuzz、Vet，未生成 coverprofile。
+- P22-04 继续未完成；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
