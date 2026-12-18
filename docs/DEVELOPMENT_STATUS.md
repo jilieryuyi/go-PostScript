@@ -2431,3 +2431,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增加嵌套 ExecuteOnly/NoAccess 字典对 load/where/store 查找的阻断测试。
 - [x] 增加 where 操作数栈溢出原子性、零容量 dict、length/maxlength 动态值、undef 后长度、begin 字典栈溢出测试。
 - [ ] Go 格式与测试尚待 CI Runner 实际执行验证。
+
+- Increment 260 验证：Go CI run 50339007848、Runner Diagnostic 50339007822 均失败且 steps=0，未执行测试；本地虽安装 Go 1.23.2，但没有仓库检出目录，无法运行 gofmt/go test。
