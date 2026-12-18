@@ -907,3 +907,8 @@
 - 代码提交：`cd9f77158ff4e6e7ddf269906feee7b6614b88d3`。
 - 用例尚未执行；未运行 gofmt/go test，未生成 coverprofile。Lexer / Parser 100% 覆盖率仍未验收。
 
+## 2026-12-18 — Go CI #1358 Runner 复核
+
+- Go CI Run #1358（`50245115475`）Job `154966782097` 失败；Jobs API 未返回 steps 或 logs URL（均为 null），无可核验的 Go 测试执行证据。
+- 不将其解释为源码测试失败或通过；Go test 与 coverage 仍待真实执行环境。
+
