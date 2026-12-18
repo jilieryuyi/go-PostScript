@@ -5,13 +5,18 @@ Add a single interpreter-level regression workflow that composes nested dictiona
 
 ## Checklist
 - [x] Inspect begin/end/def/load/store/undef and existing nested-scope tests.
-- [ ] Define an outer LiteralName binding and an inner String-key alias.
-- [ ] Execute nested begin, load, store via String alias, undef inner alias, and load fallback through the interpreter.
-- [ ] Verify the inner entry was updated before removal and absent after undef.
-- [ ] Verify the outer binding is visible after inner undef and remains intact after end.
-- [ ] Verify interpreter operand results and dictionary stack restoration.
-- [ ] Reuse vm/vm_test.go; no new test file.
+- [x] Define an outer LiteralName binding and an inner String-key alias.
+- [x] Execute nested begin, load, store via String alias, undef inner alias, and load fallback through the interpreter.
+- [x] Verify the inner entry was updated before removal and absent after undef.
+- [x] Verify the outer binding is visible after inner undef and remains intact after end.
+- [x] Verify interpreter operand results and dictionary stack restoration.
+- [x] Reuse vm/vm_test.go; no new test file.
 - [ ] Run gofmt and focused/full Go tests.
 
 ## Validation policy
 Tests must assert actual interpreter behavior and state transitions. Do not claim local tests passed unless executed. CI failures do not block further work; record only observed status and logs.
+
+## Progress
+- Added TestInterpreterNestedScopeStringKeyStoreUndefRestoresOuterBinding to vm/vm_test.go.
+- The test composes interpreter begin/load/store/undef/end and verifies alias-based nearest-scope updates, outer-binding restoration, operand results, and dictionary-stack identity.
+- No production changes were needed.
