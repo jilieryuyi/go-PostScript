@@ -31,3 +31,5 @@ Close the Array/String coverage asymmetry for nested slice access snapshots unde
 - Array nested views preserve creation-time access snapshots.
 - Restricting root and child views does not mutate grandchild access.
 - Grandchild writes remain visible through the root backing array.
+
+- [x] Push CI 已检查：Runner Diagnostic Run 50395067313 与 Go CI Run 50395067286 均 completed/failure；对应 Job 155482800149、155482801633 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；本地 gofmt、定向 object 测试和 go test ./... 尚未执行，验证状态未确认。
