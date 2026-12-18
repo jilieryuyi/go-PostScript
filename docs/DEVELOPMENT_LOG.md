@@ -3995,3 +3995,11 @@
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
 
 - [x] Push CI 已检查：Go CI Run 50393550782 与 Runner Diagnostic Run 50393550810 均 completed/failure；Go CI Job 155477524106、Runner Job 155477522699 均 steps=null，未取得 Go 测试日志。无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
+
+
+### Increment 425 — Dictionary CopyFrom self-copy storage stability
+- Added TestDictionaryCopyFromSelfCopyPreservesEntryStorage to strengthen existing self-copy coverage.
+- The test verifies unchanged entries, slice length/capacity, and original Entry backing-array identity.
+- Change is limited to object/object_test.go; no production code change and no new test file.
+- Archive: docs/plans/2026-12-19-object-dictionary-copy-self-storage-increment-425.md.
+- gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
