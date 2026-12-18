@@ -1,3 +1,12 @@
+### Increment 86 — CI 验证状态
+
+- [x] 复核 Go CI #1600 / Runner Diagnostic #1214。
+- [x] 确认两个 Job 均无 steps 和日志 URL。
+- [ ] gofmt / go test ./parser / go test ./...：未取得真实执行结果。
+- [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：d83fd657a7f911a6bf333eaa6d64b4def2652127；计划：docs/plans/2026-12-18-parser-coverage-increment-86.md。
+
 ## 2026-12-18 Parser array token 深度回滚增量 86
 
 - [x] 审计 Parser 复合对象、字典、BOS 物化及嵌套错误回滚测试。
