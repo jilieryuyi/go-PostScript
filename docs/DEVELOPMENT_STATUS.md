@@ -1334,3 +1334,6 @@
 
 
 - P39-06 验证结果：Go CI #1426（Run 50255934093）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；未执行 checkout、Go tests 或 coverage。保持 Pending，不归因于源码。
+
+
+- P40-06：待执行；新增 TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries，覆盖 Type 3/6 空名称及系统名称哨兵元数据。Go tests 与 coverprofile 尚未执行。
