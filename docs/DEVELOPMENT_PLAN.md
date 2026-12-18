@@ -1161,3 +1161,13 @@ go test -cover ./...
 - P58-04：待执行；需要运行 Parser 测试并生成真实 coverprofile。
 - P58-05：待执行；取得实际覆盖率后更新未覆盖语句清单；100% 目标未验收。
 - 不修改生产代码，不新增测试文件；同模块测试继续集中在 `parser/parser_test.go`。
+
+
+## 增量计划 2026-12-18-59：Parser []any 跨 BOS 对象图共享身份
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-59.md`
+
+- P59-01 至 P59-03：已完成；对照已有 []byte 跨 BinaryObjectSequence 共享测试，补齐 []any 对应路径，验证顶层 Token payload 与 BOS Objects 嵌套 payload 克隆后仍共享同一 backing，且容量尾部别名和源数据隔离成立。
+- P59-04：待执行；需要实际运行 Parser tests 并生成 coverprofile。
+- P59-05：待执行；依据真实覆盖率报告更新未覆盖语句清单。
+- 测试集中在 `parser/parser_test.go`；无生产代码改动、无新增测试文件。100% 目标未验收。
