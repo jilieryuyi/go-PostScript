@@ -4749,3 +4749,5 @@
 - Kept tests in the existing VM module test file; no new test file.
 - Plan: docs/plans/2026-12-19-vm-array-putinterval-readonly-destination-increment-495.md.
 - Local gofmt and Go tests have not been executed; CI result pending.
+
+- Increment 495 CI: Go CI Run 50410549664 and Runner Diagnostic Run 50410549655 failed for test commit bc42ea83. Both jobs had steps=null and log downloads returned BlobNotFound; cause remains unknown. Local gofmt and Go tests were not executed.
