@@ -1190,3 +1190,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Go CI #1418 and Runner Diagnostic #825 failed before runner allocation; Jobs API reports `runner_id=0` and `steps=[]`.
 - No Go test, fuzz, or coverage command ran. L32-05 remains pending; this is not evidence of a source test failure or pass.
+
+
+## 2026-12-18 — Parser homogeneous-array depth matrix increment 33
+
+- 复核 Homogeneous Number Array 的复合节点深度语义，发现现有 enclosing-depth 测试只覆盖 ASCII array 父节点。
+- 将既有测试扩展为 array / procedure / dictionary 三种父节点矩阵，分别断言 maxDepth=1 失败、maxDepth=2 成功。
+- 测试继续集中在 `parser/parser_test.go`，没有生产代码改动或新增文件。Go tests / coverprofile 尚待 Runner 实际执行。
