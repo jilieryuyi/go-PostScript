@@ -29,3 +29,9 @@ Exercise deterministic scanner state after malformed hexadecimal escapes in exec
 - Test changes committed as `c512f51da1ce0eafa932f6312f28bab7baf1a971`.
 - gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet have not been executed in this environment. Do not claim success.
 - CI failures without step logs do not block the next increment.
+
+## CI evidence
+
+- Runner Diagnostic Run `50311830628` (#1345) and Go CI Run `50311830466` (#1731) completed as failure.
+- Both jobs exposed no steps and log downloads returned `BlobNotFound`; no Go command output is available.
+- Test execution remains unverified. CI infrastructure/log failure does not block continued development.
