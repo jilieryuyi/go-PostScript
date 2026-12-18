@@ -1711,3 +1711,12 @@
 - 尚未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不宣称测试通过。
 - 计划归档：`docs/plans/2026-12-18-vm-string-format-exec-increment-86.md`。
 - Increment 86 CI：Go CI `50275065948` 与 Runner Diagnostic `50275066077` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`）；容器无法解析 github.com，Go 测试及覆盖率未执行。
+
+
+## 2026-12-18 — Increment 87（VM 比较与布尔/位运算）
+- [x] 注册并实现 lt / le / gt / ge；整数与实数混合比较使用精确有理数表示。
+- [x] 注册并实现 and / or / xor / not；支持 Boolean 逻辑与 Integer 按位运算。
+- [x] 回归测试集中追加至 vm/vm_test.go，覆盖 int64 精度边界、非法/非有限数值、混合类型、栈效果及失败时操作数保留。
+- [ ] gofmt 与 Go 测试执行并通过。
+- [ ] race / vet / fuzz / coverprofile 验证。
+- [ ] Lexer / Parser 100% 语句覆盖率仍未验收；需真实 coverprofile 证明。
