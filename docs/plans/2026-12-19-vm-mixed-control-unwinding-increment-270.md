@@ -22,3 +22,10 @@ Verify the interaction of exit and stop across loop/stopped boundaries, and ensu
 
 ## Validation
 Do not mark Go tests passed unless they actually execute. Empty CI job-step lists indicate runner/infrastructure failure and do not block development.
+
+
+## CI validation record
+- Test commit: a0be90d0ed7094cfde4a04614e4074affe1e9e67.
+- Runner Diagnostic run 50343046697 (job 155300365284) failed with an empty steps list.
+- Go CI run 50343046788 (job 155300366524) failed with an empty steps list.
+- Neither job executed test steps. gofmt, focused VM tests, and go test ./... remain unverified; no pass is claimed.
