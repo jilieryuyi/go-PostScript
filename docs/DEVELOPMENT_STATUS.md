@@ -1769,3 +1769,10 @@
 
 
 - Increment 90 CI check: Go CI `50276578171` / Runner Diagnostic `50276577993` failed before steps (`steps=null`); no source test ran. This is infrastructure evidence only. gofmt / go test / race / vet / fuzz and Lexer / Parser coverage validation remain pending.
+
+
+## 2026-12-18 — Parser resolver 集成测试提交后 CI 复核
+
+- 测试提交 `34bcbb4d47cbd4793aae213c81fe36f7358e73f5` 对应 Go CI Run `50276995768`（#1570），Job `155073338177` failure，Jobs API 返回 `steps=null`。
+- Runner Diagnostic Run `50276995719` 的 Job `155073337142` 同样 failure 且无 steps。没有可核验的测试执行输出或 coverage artifact。
+- 新增 resolver 集成测试继续标记为“已编写、未执行”；Lexer/Parser 覆盖率仍未测量，100% 目标未验收。开发不因 CI 启动故障停止。
