@@ -932,3 +932,15 @@
 - Plan: `docs/plans/2026-12-18-bos-mixed-character-ranges-increment-179.md`.
 - Test commit: `0bfa3ff78ec982a556a14b082bea5c22f37c3001`; plan commit: `05691bdb2561b191062b6bc6decd660bca6d93f1`.
 - Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
+
+
+### Increment 180 — BOS mixed empty and non-empty character objects
+
+- Added `TestParseBOSMixedEmptyAndNonEmptyCharacterObjectsEndToEnd` to `parser/parser_test.go`.
+- Combines zero-length Strings at the beginning and end (with ignored offsets `UINT32_MAX` and 0) with three non-empty adjacent character-data ranges.
+- Asserts AST order: empty String, String `cd`, executable Name `ab`, ImmediatelyEvaluatedName `ef`, empty String.
+- Runs BOS token variants 128–131; character data `abcdef` fills the final six bytes of the declared sequence.
+- Reuses `bosParserObject`; no production code changes or new test files.
+- Plan: `docs/plans/2026-12-18-bos-mixed-empty-character-objects-increment-180.md`.
+- Test commit: `673bc931fd50abe57553ded009e35ab3accd07a6`; plan commit: `3566b87c0a26b3e24bc7455629db37964efcbbf6`.
+- Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
