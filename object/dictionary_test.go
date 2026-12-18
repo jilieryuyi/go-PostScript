@@ -205,7 +205,10 @@ func TestDictionaryCopyFromSemantics(t *testing.T) {
 		after := destination.Entries()
 		if len(after) != len(before) { t.Fatalf("entry count changed from %d to %d", len(before), len(after)) }
 		for i := range before {
-			if before[i] != after[i] { t.Fatalf("destination entry %d changed after failed copy: before=%#v after=%#v", i, before[i], after[i]) }
+			if before[i].Key.Kind != after[i].Key.Kind || before[i].Key.Value != after[i].Key.Value ||
+				before[i].Value.Kind != after[i].Value.Kind || before[i].Value.Value != after[i].Value.Value {
+				t.Fatalf("destination entry %d changed after failed copy: before=%#v after=%#v", i, before[i], after[i])
+			}
 		}
 	})
 
