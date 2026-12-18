@@ -3001,3 +3001,11 @@
 ### Increment 336 — CI and runtime validation diagnosis
 - Go CI run `50369404420` (job `155392026806`) and Runner Diagnostic run `50369404456` (job `155392026128`) both failed with `steps: null` and `logs_url: null`; no Go test output is available.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified. Runner infrastructure failure is non-blocking.
+
+
+### Increment 337 — Dictionary Copy ordering and snapshot isolation
+- Added `TestDictionaryCopyFromDeduplicatesEquivalentSourceEntriesDeterministically`, `TestDictionaryCopyFromEmptySourceAndEmptyDestination`, and `TestDictionaryEntriesSnapshotDoesNotMutateDictionary` to existing `object/object_test.go`.
+- Coverage verifies deterministic duplicate-key resolution (first position/canonical key, last value), empty dictionary copy combinations, zero-capacity rejection atomicity, and detached Entries snapshots.
+- Plan: `docs/plans/2026-12-19-dictionary-copy-order-snapshot-increment-337.md`.
+- Test commit: `81247690e73c49eeaa29059c82f636dc80071eb8`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified.
