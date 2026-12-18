@@ -951,3 +951,13 @@ go test -cover ./...
 - P36-05：待执行；需真实运行 Parser tests 并生成 coverprofile。
 - validateAtomPayload 只校验原子 Token payload；结构及未知 kind 由 parseObject 分发/拒绝。本轮不修改生产代码、不新增测试文件。
 - Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-37：原子 payload 错误游标不前进矩阵
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-37.md
+
+- P37-01 至 P37-05、P37-07：已完成（审计 parseObject 校验顺序、十类原子 Token 畸形 payload、错误位置与游标不前进断言、测试集中和计划归档）。
+- P37-06：待执行；需实际运行 Parser tests 并生成 coverprofile。
+- 新增 TestParseObjectPreservesCursorOnInvalidAtomicPayloads，覆盖 Integer/Real/Name/LiteralName/ImmediatelyEvaluatedName/String/Boolean/EncodedName/Null/Mark；逐项检查 SyntaxError.Position 和 Parser.pos。
+- 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
