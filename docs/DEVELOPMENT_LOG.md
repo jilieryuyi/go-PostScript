@@ -370,3 +370,15 @@
 - Runner Diagnostic Run `50295747953` (#1264), Job `155136912060`: completed / failure; Jobs API returned `steps=null`.
 - No usable step logs were exposed, so the workflow conclusions do not establish whether Go tests ran or passed.
 - No gofmt, focused test, full-suite, or independent coverage command output is available. CI diagnostics do not block the next increment.
+
+
+## 2026-12-18 — Parser homogeneous-number-array validation increment 124
+
+- Audited the `HomogeneousNumberArray` dispatch path and existing happy-path / depth tests.
+- Added malformed payload cases for nil and wrong concrete slice type; malformed element cases for string, boolean, and nil.
+- Asserted nil Program, `*SyntaxError`, exact source position, and diagnostic.
+- Added valid empty-array materialization and depth-limit guard coverage.
+- Reused `parser/parser_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-124.md`.
+- Test commit: `f9c1c9331ad66eec1295df93f0f8c2583b9c450b`.
+- gofmt, focused tests, full suite, and independent coverage profiles have not been executed; 100.0% remains unmeasured.
