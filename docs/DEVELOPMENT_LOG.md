@@ -4391,3 +4391,13 @@
 - Plan archived at `docs/plans/2026-12-19-object-dictionary-structural-snapshot-delete-reinsert-increment-461.md`.
 - No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
 - Push workflow lookup returned no runs; CI status unavailable.
+
+
+### Increment 462 — Structural Children staged growth and alias boundaries
+- Added a staged-growth subtest to `TestDictionaryCopyFromCompositeChildrenAppendBoundaries` in `object/object_test.go`.
+- Covered one in-capacity append observed through both aliases, followed by a one-sided append beyond capacity that reallocates only that slice header.
+- Verified old backing storage remains valid and subsequent source/destination writes are isolated.
+- Test commit: `5f7fa661726145c2f1ba1ebaf9107289be1c5897`.
+- Plan archived at `docs/plans/2026-12-19-object-children-staged-growth-alias-boundaries-increment-462.md`.
+- No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
+- Push workflow lookup returned no runs; CI status unavailable.
