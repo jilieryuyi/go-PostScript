@@ -14,12 +14,12 @@ Exercise the full unsigned 32-bit extended sequence length at values that are ea
 
 ## Checklist
 
-- [ ] Add focused extended-length boundary recovery test.
+- [x] Add focused extended-length boundary recovery test.
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
-- [ ] Update development plan, status, and log.
+- [x] Update development plan, status, and log.
 - [ ] Record CI evidence separately; infrastructure failure does not block progress.
-- [ ] Commit all increment artifacts on `main`.
+- [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
