@@ -4150,3 +4150,13 @@
 - gofmt, focused object tests, and go test ./... were not executed; validation remains unverified.
 
 - [x] Push CI 已检查：Runner Diagnostic Run 50396641521 与 Go CI Run 50396641401 均 completed/failure；Job 155488231607、155488232332 的 steps=null，日志下载返回 BlobNotFound，无法确认测试是否执行及失败原因。CI 异常不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
+
+### Increment 439 — Sibling view boundaries and overlap
+- Added TestCompositeSiblingViewBoundariesAndOverlap in object/object_test.go.
+- Covered first/last/single-element/full-parent/empty-boundary slices from non-zero-offset Array and String views.
+- Verified writes through overlapping sibling views are shared, while writes to non-overlapping positions remain isolated.
+- Verified final root contents for both composite types.
+- No production code changes and no new test files.
+- Archive: docs/plans/2026-12-19-object-sibling-view-boundaries-overlap-increment-439.md.
+- Test commit: f67f2e215a6698eacabd718568412974ffc7e6e1; archive commit: d4258ec6216626b151ffe9be35fe08b18ca377bc.
+- gofmt, focused object tests, and go test ./... were not executed; validation remains unverified.
