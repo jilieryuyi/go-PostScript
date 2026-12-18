@@ -5473,5 +5473,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中在既有文件；无新增测试文件、无生产代码修改。
 - [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-children-append-capacity-increment-468.md`。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：待执行，验证未确认。
-- [ ] 查询本次提交 Push CI；CI 失败或不可用不阻塞后续开发。
-- 实现状态：已完成；本地验证状态：待执行。
+- [x] 查询本次提交 Push CI：该提交未返回 workflow runs，CI 状态不可用，不能记为通过；不阻塞后续开发。
+- 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
+
+- Increment 468 测试提交：`d6a6d786a25acb40903335d60c949c40ad401600`。
