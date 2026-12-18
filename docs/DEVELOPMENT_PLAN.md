@@ -1414,3 +1414,13 @@
 - [x] No production code change and no new test file; corrected test remains in `parser/parser_test.go`.
 - [ ] Runtime gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
 - [ ] CI status for the correction is pending; CI failure remains non-blocking.
+
+
+## Increment 254 — protect base systemdict from end
+- [x] Identified a VM semantic defect: after removing `userdict`, `end` could also pop the initialized base `systemdict`.
+- [x] Added exported sentinel `ErrDictStackUnderflow` and guarded `operatorEnd` when an initialized interpreter has only its base system dictionary remaining.
+- [x] Preserved standalone, non-bootstrapped dictionary-stack behavior.
+- [x] Added `TestEndProtectsInitializedSystemDictionary` to the existing `vm/vm_test.go`; no new test file.
+- [x] Verified by source inspection that the first `end` removes userdict, the second returns the sentinel, and the stack retains systemdict.
+- [ ] Local `gofmt`, focused/full Go tests, Race, Vet, and coverage were not executed (GitHub DNS/network unavailable in the runtime).
+- CI Go run 50336021008 was cancelled; Runner Diagnostic 50336021038 failed. These are runner/CI diagnostics, not evidence of a source test failure; CI remains non-blocking.
