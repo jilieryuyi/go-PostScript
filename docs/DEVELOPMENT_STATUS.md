@@ -3308,3 +3308,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 没有测试命令执行记录或测试输出，根因无法进一步确认；归类为 Runner/Job 启动或日志基础设施故障，不作为代码测试失败。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 仍未实际执行，保持未验证。
 - [x] CI 失败不阻塞开发，Increment 322 实现与计划归档完成。
+
+
+### Increment 323 — Dictionary 正负零删除、重插与复制别名
+- [x] 审查既有正负零 Put 替换、Get 等价及 CopyFrom 插入顺序覆盖。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionarySignedZeroDeleteReinsertAndCopyFromAlias`，未新增测试文件或生产代码。
+- [x] 覆盖以 -0.0 删除 +0.0 键、反向符号重插及两种符号查询。
+- [x] 覆盖 CopyFrom 将源 -0.0 合并到目标 +0.0，不产生重复键，保留目标原有键顺序并追加源独有键。
+- [x] 验证 CopyFrom 不修改源字典。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-signed-zero-mutation-increment-323.md`。
+- [ ] 本轮 CI 尚待查询；Runner 启动故障不阻塞开发。
+
+- 测试提交：`b76d4c8d8b9057308af0c8a515b1d1c6ab304c23`。
