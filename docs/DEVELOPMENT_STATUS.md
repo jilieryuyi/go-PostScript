@@ -3431,3 +3431,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 计划提交：`f0b3393ad2dc137c92ea5a78f57103c0f946a5f2`。
 - 测试提交：`a12ca76962e7c17b492f986df33284d3eb171005`、`5ac49e2e46bcb830c82fc4231ceb485e8a25849c`。
 - 生产实现提交：`e9a47aba93900c07548cde6b396d189aaac67c6d`。
+
+
+### Increment 328 — CI 与运行验证结果
+- [x] 生产实现提交 `e9a47aba93900c07548cde6b396d189aaac67c6d` 触发 Runner Diagnostic run `50366316321` 与 Go CI run `50366316581`，均失败。
+- [x] Job `155381286094`、`155381286816` 均返回 `steps: null`、`logs_url: null`，无测试执行步骤或日志。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 未实际执行，验证状态为未验证；不将 runner 故障误判为代码测试失败。
+- [x] CI 故障不阻塞增量推进，计划、实现、测试及日志均已提交。
