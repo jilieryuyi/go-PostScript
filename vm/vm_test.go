@@ -7747,3 +7747,99 @@ func TestBeginEndRepeatedPermanentDictionaryReferencesPreserveBase(t *testing.T)
 	}
 }
 
+func TestExecuteDictionaryStackRollbackKeepsCurrentFindLookupConsistent(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 8, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	system, user := context.SystemDictionary, context.UserDictionary
+	key := object.Object{Kind: object.LiteralNameKind, Value: "increment_319_scope_value"}
+	outerValue := object.Object{Kind: object.IntegerKind, Value: int64(319)}
+	innerValue := object.Object{Kind: object.IntegerKind, Value: int64(320)}
+	if err := user.Put(key, outerValue); err != nil {
+		t.Fatal(err)
+	}
+	temporary, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := temporary.Put(key, innerValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(temporary); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(temporary); err != nil {
+		t.Fatal(err)
+	}
+
+	stack := context.DictionaryStack
+	backing := stack.values[:cap(stack.values)]
+	entry := append([]*object.Dictionary(nil), stack.values...)
+	if len(entry) != 4 || entry[0] != system || entry[1] != user || entry[2] != temporary || entry[3] != temporary {
+		t.Fatal("test setup did not create permanent base plus repeated temporary references")
+	}
+	end := object.Object{Kind: object.NameKind, Value: "end", Executable: true}
+	clear := object.Object{Kind: object.NameKind, Value: "cleardictstack", Executable: true}
+	missing := object.Object{Kind: object.NameKind, Value: "increment_319_missing_after_clear", Executable: true}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{end, clear, missing}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute error = %v, want ErrUndefinedName", err)
+	}
+
+	if stack.Len() != len(entry) {
+		t.Fatalf("dictionary stack depth after rollback = %d, want %d", stack.Len(), len(entry))
+	}
+	for index, dictionary := range entry {
+		if stack.values[index] != dictionary || backing[index] != dictionary {
+			t.Fatalf("dictionary stack entry %d was not restored in place", index)
+		}
+	}
+	for index := len(entry); index < len(backing); index++ {
+		if backing[index] != nil {
+			t.Fatalf("stale dictionary reference remains in backing slot %d: %p", index, backing[index])
+		}
+	}
+	if current, err := stack.Current(); err != nil || current != temporary {
+		t.Fatalf("Current after rollback = %p, %v; want temporary %p", current, err, temporary)
+	}
+	if found, ok, err := stack.Find(key); err != nil || !ok || found != temporary {
+		t.Fatalf("Find after rollback = %p, found=%v err=%v; want temporary %p", found, ok, err, temporary)
+	}
+	if value, ok, err := stack.Lookup(key); err != nil || !ok || value.Kind != innerValue.Kind || value.Value != innerValue.Value {
+		t.Fatalf("Lookup after rollback = %#v, found=%v err=%v; want %#v", value, ok, err, innerValue)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after rollback = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{end, clear}}); err != nil {
+		t.Fatalf("successful end/cleardictstack after rollback: %v", err)
+	}
+	if stack.Len() != 2 || stack.values[0] != system || stack.values[1] != user {
+		t.Fatal("successful cleanup did not preserve exactly the permanent dictionary base")
+	}
+	for index := 2; index < len(backing); index++ {
+		if backing[index] != nil {
+			t.Fatalf("successful cleanup retained temporary reference in backing slot %d", index)
+		}
+	}
+	if current, err := stack.Current(); err != nil || current != user {
+		t.Fatalf("Current after successful cleanup = %p, %v; want userdict %p", current, err, user)
+	}
+	if found, ok, err := stack.Find(key); err != nil || !ok || found != user {
+		t.Fatalf("Find after successful cleanup = %p, found=%v err=%v; want userdict %p", found, ok, err, user)
+	}
+	if value, ok, err := stack.Lookup(key); err != nil || !ok || value.Kind != outerValue.Kind || value.Value != outerValue.Value {
+		t.Fatalf("Lookup after successful cleanup = %#v, found=%v err=%v; want %#v", value, ok, err, outerValue)
+	}
+}
+
