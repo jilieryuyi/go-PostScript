@@ -4939,4 +4939,44 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 			t.Fatalf("byte clone aliases source: source=%v clone=%v", source, cloned)
 		}
 	})
+
+	t.Run("interface slice capacity tail", func(t *testing.T) {
+		backing := make([]any, 3)
+		backing[0] = int64(11)
+		tailBytes := []byte{7, 8}
+		backing[1] = tailBytes
+		backing[2] = int64(13)
+		source := backing[:1:3]
+		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil).([]any)
+		if len(cloned) != 1 || cap(cloned) != 3 {
+			t.Fatalf("cloned interface slice len/cap = %d/%d, want 1/3", len(cloned), cap(cloned))
+		}
+		fullClone := cloned[:cap(cloned)]
+		clonedTail, ok := fullClone[1].([]byte)
+		if !ok {
+			t.Fatalf("capacity-tail value type = %T, want []byte", fullClone[1])
+		}
+		clonedTail[0] = 99
+		if tailBytes[0] != 7 {
+			t.Fatalf("capacity-tail byte slice aliases source: source=%v clone=%v", tailBytes, clonedTail)
+		}
+		fullClone[2] = int64(17)
+		if backing[2] != int64(13) {
+			t.Fatalf("capacity-tail interface element aliases source: source=%#v clone=%#v", backing[2], fullClone[2])
+		}
+	})
+
+	t.Run("byte slice capacity tail", func(t *testing.T) {
+		backing := []byte{4, 5, 6, 7}
+		source := backing[:2:4]
+		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil).([]byte)
+		if len(cloned) != 2 || cap(cloned) != 4 {
+			t.Fatalf("cloned byte slice len/cap = %d/%d, want 2/4", len(cloned), cap(cloned))
+		}
+		fullClone := cloned[:cap(cloned)]
+		fullClone[3] = 8
+		if backing[3] != 7 {
+			t.Fatalf("capacity-tail byte aliases source: source=%v clone=%v", backing, fullClone)
+		}
+	})
 }
