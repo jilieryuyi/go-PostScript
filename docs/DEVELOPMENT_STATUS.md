@@ -857,3 +857,15 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Runner Diagnostic Run 50299988240（#1281），Job 155151303278：completed / failure，未返回 steps 或 logs_url。
 - CI 对应测试提交：2a3f34802494e38fea1d90edf0d19d21efc95061。
 - 本地仓库仍受 GitHub DNS 影响无法克隆；gofmt、定向测试、go test ./... 和独立覆盖率均未执行。
+
+## 2026-12-18 Lexer ASCII85 composite delimiter and comment boundaries — Increment 139
+
+- [x] 新增 `TestLexASCII85CompositeDelimiterAndCommentBoundaries`。
+- [x] 覆盖 ASCII85 后立即出现的数组 `[]`、过程 `{}`、字典 `<<>>` 分隔符，断言 Token 类型和精确位置。
+- [x] 覆盖 ASCII85 后注释由 LF、CR、CRLF 结束时的后续整数 Token 位置。
+- [x] 比较 `Next()` 连续读取与 `All()` 的完整 Token 序列。
+- [x] 复用 `lexer/lexer_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-coverage-increment-139.md`。
+- [ ] gofmt、定向测试、完整测试和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`cced5d4c2e3002fae270ba0cc25bf3b22c3c407d`。
