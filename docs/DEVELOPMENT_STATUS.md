@@ -1129,3 +1129,13 @@
 - 本轮未修改生产代码或测试文件，避免添加重复或猜测性测试。
 - 实际 Go 测试、Race、Fuzz、Vet 和 coverprofile 均未执行；Runner 无 steps/logs，容器无法通过 GitHub DNS checkout。
 - Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — CI 独立质量检查与覆盖率诊断增量 18
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-18.md`。
+- 发现原 CI 的 coverage gate 位于 Race / Fuzz / Vet 之前，且 gate 失败后会使后续步骤默认跳过，掩盖独立质量检查结果。
+- 更新 `.github/workflows/ci.yml`：checkout / setup-go 增加 ID；Race、三个 Fuzz target、Vet 使用 `always()`，并以 checkout 与 setup-go 成功作为执行前提。
+- Workflow 提交：`3825b4a78475c1dacc1d45e71022a54f5bb30a48`；已读取回验文件内容。
+- 新 workflow run 尚无可用 job / steps / artifact；本轮未执行 Go tests、Race、Fuzz、Vet，未生成 coverage profile。
+- Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
