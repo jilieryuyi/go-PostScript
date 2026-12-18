@@ -4624,3 +4624,14 @@
 - CI status will be queried after the commit; CI failure does not block continued development.
 
 - Increment 484 review correction: aligned test expected String contents with the actual mutated indices (old root aAcdef; new root uvXxyz; replacement view Xx).
+
+
+### Increment 485 — Overlapping String views in VM copy
+- Added TestStringCopyOverlappingViewsUsesSourceSnapshot to vm/vm_test.go.
+- Covered forward and backward overlapping source/destination String views over shared backing bytes.
+- Used a ReadOnly source view to verify copy reads without requiring source write access.
+- Verified resulting backing bytes, destination view contents, and successful operand-stack result identity.
+- Plan archived at docs/plans/2026-12-19-vm-string-copy-overlapping-views-increment-485.md.
+- Test-only increment; no production changes and no new test files.
+- Local gofmt, go test ./vm, and go test ./... have not been executed; validation remains unverified.
+- Prior Go CI Run #2214 failed before exposing any job steps; logs are unavailable (artifact/log endpoint returned BlobNotFound). This failure does not block the increment.

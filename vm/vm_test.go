@@ -11072,3 +11072,66 @@ func TestExecutableConversionsPreserveProcedureIdentity(t *testing.T) {
 		})
 	}
 }
+
+
+// TestStringCopyOverlappingViewsUsesSourceSnapshot verifies PostScript copy
+// reads a stable source snapshot when source and destination share bytes.
+func TestStringCopyOverlappingViewsUsesSourceSnapshot(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name             string
+		sourceStart      int
+		destinationStart int
+		wantRoot         string
+		wantDestination  string
+	}{
+		{name: "forward overlap", sourceStart: 0, destinationStart: 1, wantRoot: "aabcdf", wantDestination: "abcd"},
+		{name: "backward overlap", sourceStart: 1, destinationStart: 0, wantRoot: "bcdeef", wantDestination: "bcde"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			backing := object.StringFromText("abcdef")
+			source, err := backing.Slice(tc.sourceStart, tc.sourceStart+4)
+			if err != nil {
+				t.Fatalf("source Slice: %v", err)
+			}
+			destination, err := backing.Slice(tc.destinationStart, tc.destinationStart+4)
+			if err != nil {
+				t.Fatalf("destination Slice: %v", err)
+			}
+			if err := source.SetAccess(object.ReadOnly); err != nil {
+				t.Fatalf("set source ReadOnly: %v", err)
+			}
+
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sourceObject := object.Object{Kind: object.StringKind, Value: source}
+			destinationObject := object.Object{Kind: object.StringKind, Value: destination}
+			if err := context.OperandStack.Push(sourceObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(destinationObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("copy", context); err != nil {
+				t.Fatalf("overlapping string copy: %v", err)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("successful copy left %d operands; want destination", context.OperandStack.Len())
+			}
+			result, err := context.OperandStack.Pop()
+			if err != nil || result.Value != destination {
+				t.Fatalf("copy result = %#v, err=%v; want original destination view", result, err)
+			}
+			if got, err := backing.Text(); err != nil || got != tc.wantRoot {
+				t.Fatalf("backing string = %q, %v; want %q", got, err, tc.wantRoot)
+			}
+			if got, err := destination.Text(); err != nil || got != tc.wantDestination {
+				t.Fatalf("destination view = %q, %v; want %q", got, err, tc.wantDestination)
+			}
+		})
+	}
+}

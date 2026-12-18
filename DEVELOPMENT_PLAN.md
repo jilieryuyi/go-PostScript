@@ -129,3 +129,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute `go test ./object ./vm` and `go test ./...`; execution remains unverified.
 - CI observation: pending lookup for final documentation commit.
 - Commits: `caf7994` (object identity token), `8610e07` (procedure identity equality), `10bebd2` (regression tests).
+
+
+### 2026-12-19 — Batch 11: overlapping String views in VM copy
+- [x] Inspect the String branch of operatorCopy and existing VM copy coverage.
+- [x] Confirm the implementation snapshots source bytes before writing overlapping destination views.
+- [x] Add grouped forward/backward overlap tests to the existing vm/vm_test.go; no new test file.
+- [x] Verify ReadOnly source access, final backing bytes, destination identity, and operand-stack result.
+- [ ] Execute gofmt, go test ./vm, and go test ./...; execution remains unverified through the current GitHub connection.
+- CI observation: previous Go CI Run #2214 failed before exposing job steps; logs unavailable. This does not block independent work.
+- Plan archive: docs/plans/2026-12-19-vm-string-copy-overlapping-views-increment-485.md.
