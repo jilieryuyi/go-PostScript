@@ -4730,3 +4730,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-normalized-capacity-increment-417.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI Run 50391790287 与 Runner Diagnostic Run 50391790319 均 completed/failure；Go CI Job 155471406459、Runner Job 155471406058 均 steps=null，combined status 无 checks。未获得 Go 测试日志，不能据此认定代码测试失败或通过；gofmt/测试执行仍未验证。CI 故障不阻塞后续开发。
+
+
+### Increment 418 — Dictionary 底层容量断言修正
+- [x] 审查 Dictionary.Capacity() 逻辑容量与 entries slice backing capacity 的区别。
+- [x] 发现 TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage 将 slice cap 错误地固定断言为逻辑容量 5；Go append 的扩容策略不保证二者相等。
+- [x] 改为填满字典后捕获实际 backing capacity，后续 Delete/Put 只断言 backing capacity 保持稳定。
+- [x] 保留 backing array identity 检查，继续验证删除/重插不更换底层数组。
+- [x] 修改集中在 object/object_test.go，无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-dictionary-backing-capacity-invariant-increment-418.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
+- [ ] Push CI 待检查；CI 失败不阻塞后续开发。
