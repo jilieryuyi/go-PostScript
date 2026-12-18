@@ -6913,3 +6913,67 @@ func TestDictionaryCopyFromNormalizedCapacityBoundariesAndRetry(t *testing.T) {
 		}
 	})
 }
+
+
+func TestDictionaryCopyFromDetachesEntryStorageAfterMerge(t *testing.T) {
+	destination, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	shared := Object{Kind: LiteralNameKind, Value: "shared"}
+	local := Object{Kind: LiteralNameKind, Value: "local"}
+	sourceOnly := Object{Kind: LiteralNameKind, Value: "source-only"}
+	sourceTail := Object{Kind: LiteralNameKind, Value: "source-tail"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(key Object, n int64) Entry { return Entry{Key: key, Value: value(n)} }
+
+	// Give both dictionaries spare backing capacity so a regression that
+	// reuses either input slice can be detected independently of logical Len.
+	destination.entries = make([]Entry, 1, 8)
+	destination.entries[0] = entry(shared, 1)
+	source.entries = make([]Entry, 2, 8)
+	source.entries[0] = entry(shared, 10)
+	source.entries[1] = entry(sourceOnly, 20)
+	destinationBacking := destination.entries[:cap(destination.entries)]
+	sourceBacking := source.entries[:cap(source.entries)]
+
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom: %v", err)
+	}
+	want := []Entry{entry(shared, 10), entry(sourceOnly, 20)}
+	if got := destination.Entries(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("destination after CopyFrom = %#v, want %#v", got, want)
+	}
+	if len(destination.entries) == 0 || &destination.entries[0] == &destinationBacking[0] {
+		t.Fatal("CopyFrom reused destination's original entries backing array")
+	}
+	if len(destination.entries) == 0 || &destination.entries[0] == &sourceBacking[0] {
+		t.Fatal("CopyFrom reused source's entries backing array")
+	}
+
+	// Mutate both original backing arrays directly. The committed destination
+	// must remain independent while retaining the expected shallow Object data.
+	destinationBacking[0] = entry(local, 30)
+	sourceBacking[0] = entry(shared, 40)
+	sourceBacking[1] = entry(sourceTail, 50)
+	if got := destination.Entries(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("destination changed after input backing-array mutation: got %#v want %#v", got, want)
+	}
+	if got, found, err := destination.Get(shared); err != nil || !found || !reflect.DeepEqual(got, value(10)) {
+		t.Fatalf("destination shared value after input mutation = %#v found=%v err=%v", got, found, err)
+	}
+	if got, found, err := destination.Get(sourceOnly); err != nil || !found || !reflect.DeepEqual(got, value(20)) {
+		t.Fatalf("destination source-only value after input mutation = %#v found=%v err=%v", got, found, err)
+	}
+	if _, found, err := destination.Get(local); err != nil || found {
+		t.Fatalf("destination unexpectedly observed old destination backing mutation: found=%v err=%v", found, err)
+	}
+	if _, found, err := destination.Get(sourceTail); err != nil || found {
+		t.Fatalf("destination unexpectedly observed source backing append: found=%v err=%v", found, err)
+	}
+}
