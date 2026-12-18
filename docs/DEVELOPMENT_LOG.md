@@ -1350,3 +1350,10 @@
 - No production-code change and no new test file. Plan: `docs/plans/2026-12-18-parser-mutual-bos-sequence-graph-increment-204.md`.
 - Test commit: `7e30668021c1c8e24b5b3318b29d90b59a7b15e3`; plan commit: `84f7b47fdc20e47fdb62394c8b0c50589fbfe42d`.
 - Push workflow runs: 2; combined status checks: 0. No local Go command output is available; gofmt, focused/full tests, Race, Vet, and coverage remain unverified.
+
+
+### Increment 204 — CI failure diagnostics
+
+- Go CI Run `50318327684` (#1756), Job `155214210531`, and Runner Diagnostic Run `50318327647` (#1370), Job `155214209819`, completed with failure.
+- The Jobs API returned no step details; downloading both job logs returned GitHub 404 `BlobNotFound`. The failing step and Go command result cannot be identified.
+- This is recorded as an infrastructure/CI diagnostic limitation, not as proof of a code failure or a passing test. Local Go tests remain unverified; development continues.
