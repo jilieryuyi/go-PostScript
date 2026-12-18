@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/jilieryuyi/go-PostScript/object"
+	"github.com/jilieryuyi/go-PostScript/parser"
 )
 
 // OperatorFunc executes one built-in or user-registered operator.
@@ -80,6 +81,8 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("systemdict", operatorSystemDict)
 	_ = registry.Register("userdict", operatorUserDict)
 	_ = registry.Register("exec", operatorExec)
+	_ = registry.Register("cvs", operatorCVS)
+	_ = registry.Register("cvrs", operatorCVRS)
 	_ = registry.Register("bind", operatorBind)
 	_ = registry.Register("if", operatorIf)
 	_ = registry.Register("ifelse", operatorIfElse)
@@ -341,9 +344,96 @@ func operatorExec(c *ExecutionContext) error {
 	if c.ExecutionStack == nil { return fmt.Errorf("vm: exec requires an active interpreter") }
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
+	if value.Kind == object.StringKind {
+		source, err := executableStringBytes(value, "exec")
+		if err != nil { return err }
+		parsed, err := parser.ParseSource(source)
+		if err != nil { return fmt.Errorf("vm: exec string parse: %w", err) }
+		program, err := object.Convert(parsed)
+		if err != nil { return fmt.Errorf("vm: exec string conversion: %w", err) }
+		if len(program.Objects) > c.ExecutionStack.limit-c.ExecutionStack.Len() { return ErrStackOverflow }
+		if err := pushExecutionObjects(c.ExecutionStack, program.Objects); err != nil { return err }
+		_, _ = c.OperandStack.Pop()
+		return nil
+	}
 	if err := scheduleObject(c.ExecutionStack, value); err != nil { return err }
 	_, _ = c.OperandStack.Pop()
 	return nil
+}
+
+func executableStringBytes(value object.Object, operator string) ([]byte, error) {
+	if value.Kind != object.StringKind { return nil, fmt.Errorf("vm: %s requires a string", operator) }
+	switch str := value.Value.(type) {
+	case *object.String:
+		if str == nil { return nil, fmt.Errorf("vm: %s has nil string payload", operator) }
+		return str.ExecutableBytes()
+	case string:
+		return []byte(str), nil
+	default:
+		return nil, fmt.Errorf("vm: %s has malformed string payload %T", operator, value.Value)
+	}
+}
+
+func formatCVSObject(value object.Object) (string, error) {
+	switch value.Kind {
+	case object.NullKind:
+		return "null", nil
+	case object.IntegerKind:
+		n, ok := value.Value.(int64); if !ok { return "", fmt.Errorf("vm: cvs has malformed integer payload %T", value.Value) }
+		return strconv.FormatInt(n,10), nil
+	case object.RealKind:
+		n, ok := value.Value.(float64); if !ok { return "", fmt.Errorf("vm: cvs has malformed real payload %T", value.Value) }
+		if math.IsNaN(n) { return "NaN",nil }; if math.IsInf(n,1) { return "Infinity",nil }; if math.IsInf(n,-1) { return "-Infinity",nil }
+		return strconv.FormatFloat(n,'g',-1,64),nil
+	case object.BooleanKind:
+		n, ok := value.Value.(bool); if !ok { return "", fmt.Errorf("vm: cvs has malformed boolean payload %T", value.Value) }
+		return strconv.FormatBool(n),nil
+	case object.NameKind, object.ImmediateNameKind:
+		n, ok := value.Value.(string); if !ok { return "", fmt.Errorf("vm: cvs has malformed name payload %T", value.Value) }
+		return n,nil
+	case object.LiteralNameKind:
+		n, ok := value.Value.(string); if !ok { return "", fmt.Errorf("vm: cvs has malformed literal-name payload %T", value.Value) }
+		return "/"+n,nil
+	case object.StringKind:
+		return stringOperand(value,"cvs")
+	default:
+		return "", fmt.Errorf("vm: cvs does not support object kind %s",value.Kind)
+	}
+}
+
+func writeStringBuffer(buffer *object.String, text string, operator string) (*object.String,error) {
+	if buffer == nil { return nil,fmt.Errorf("vm: %s has nil string buffer",operator) }
+	if buffer.Access()!=object.ReadWrite { return nil,fmt.Errorf("vm: %s requires a writable string buffer",operator) }
+	if len(text)>buffer.Len() { return nil,fmt.Errorf("vm: %s buffer too small: need %d bytes, have %d",operator,len(text),buffer.Len()) }
+	for n:=0;n<len(text);n++ { if err:=buffer.Put(n,text[n]);err!=nil{return nil,err} }
+	return buffer.Slice(0,len(text))
+}
+
+func operatorCVS(c *ExecutionContext) error {
+	bufferValue,err:=c.OperandStack.Peek(0); if err!=nil{return err}
+	objectValue,err:=c.OperandStack.Peek(1); if err!=nil{return err}
+	if bufferValue.Kind!=object.StringKind { return fmt.Errorf("vm: cvs requires a string buffer") }
+	buffer,ok:=bufferValue.Value.(*object.String); if !ok||buffer==nil { return fmt.Errorf("vm: cvs requires a runtime string buffer") }
+	text,err:=formatCVSObject(objectValue); if err!=nil{return err}
+	result,err:=writeStringBuffer(buffer,text,"cvs"); if err!=nil{return err}
+	_,_=c.OperandStack.Pop(); _,_=c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind:object.StringKind,Value:result})
+}
+
+func operatorCVRS(c *ExecutionContext) error {
+	bufferValue,err:=c.OperandStack.Peek(0); if err!=nil{return err}
+	radixValue,err:=c.OperandStack.Peek(1); if err!=nil{return err}
+	numberValue,err:=c.OperandStack.Peek(2); if err!=nil{return err}
+	if bufferValue.Kind!=object.StringKind { return fmt.Errorf("vm: cvrs requires a string buffer") }
+	buffer,ok:=bufferValue.Value.(*object.String); if !ok||buffer==nil { return fmt.Errorf("vm: cvrs requires a runtime string buffer") }
+	radix,err:=integerOperand(radixValue,"cvrs"); if err!=nil{return err}
+	if radix<2||radix>36 { return fmt.Errorf("vm: cvrs radix %d outside [2,36]",radix) }
+	if numberValue.Kind!=object.IntegerKind { return fmt.Errorf("vm: cvrs currently requires an integer number") }
+	number,err:=integerOperand(numberValue,"cvrs"); if err!=nil{return err}
+	text:=strconv.FormatInt(number,int(radix))
+	result,err:=writeStringBuffer(buffer,text,"cvrs"); if err!=nil{return err}
+	_,_=c.OperandStack.Pop(); _,_=c.OperandStack.Pop(); _,_=c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind:object.StringKind,Value:result})
 }
 
 // bindChildren returns a bound copy of a composite object's children. Only
