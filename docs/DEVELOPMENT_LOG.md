@@ -4859,3 +4859,5 @@
 - Plan: docs/plans/2026-12-19-object-composite-putrange-empty-boundaries-increment-505.md.
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
 - The push workflow query for commit c3c5ebf73cb31829602a2aff778d70e14232af3d returned no workflow runs at query time; CI status remains pending/unobserved.
+
+- Increment 505 CI: Go CI Run 50412767297 and Runner Diagnostic Run 50412767311 both failed. Their job records reported steps=null and logs_url=null; root cause is unknown. Local gofmt and Go tests remain unexecuted.
