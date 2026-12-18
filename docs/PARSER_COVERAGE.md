@@ -94,3 +94,12 @@
 - Reused the existing Parser test file/function; no production changes or new test files.
 - Plan: docs/plans/2026-12-18-parser-coverage-increment-105.md.
 - Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 106 — repeated shared-cycle sibling expansion
+
+- Extended the existing path-restoration test with two distinct siblings that both traverse the same self-cyclic descendant, followed by a malformed final sibling.
+- Verified failure unwinds all transient path marks; after repairing the final sibling to integer 37, retrying with the same map independently expands both cycle branches and leaves no path marks.
+- Reused the existing Parser test file/function; no production changes or new test files.
+- Plan: docs/plans/2026-12-18-parser-coverage-increment-106.md.
+- Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
