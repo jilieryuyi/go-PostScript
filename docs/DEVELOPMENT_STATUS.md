@@ -1,3 +1,16 @@
+## 2026-12-18 增量 17：嵌套 loop/repeat/stopped marker 边界
+
+- [x] 静态审查 execution marker 的压栈、重入和移除语义。
+- [x] 新增 `TestExitInsideLoopNestedInRepeatPreservesOuterRepeat`：验证 exit 仅退出最近 loop，外层 repeat 继续完成三轮。
+- [x] 新增 `TestStopInsideLoopNestedInStoppedDiscardsOnlyStoppedScope`：验证 stop 清理到最近 stopped marker 并使外层继续。
+- [x] 新增 `TestStoppedNormalCompletionInsideLoopCanExitLoop`：验证 stopped 正常结束返回 false 后，loop 可被 exit 终止。
+- [x] 新增 `TestNestedLoopExecutionErrorRestoresContextAndAllowsReuse`：验证异常清理 execution stack、恢复原 context stack，并可复用 interpreter。
+- [ ] gofmt、`go test ./...`：待实际执行，未取得 Go Runner 命令输出。
+- [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：`80cd804a5e69c258ba28470e3342c4ece30df994`；计划：`docs/plans/2026-12-18-development-increment-17.md`。
+- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+
 ## 2026-12-18 增量 16：条件分支与 repeat 次数边界
 
 - [x] 静态审查 if / ifelse / repeat 的操作数顺序、过程体调度与 marker 规则。
