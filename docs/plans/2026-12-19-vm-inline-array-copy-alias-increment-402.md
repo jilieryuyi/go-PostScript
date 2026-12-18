@@ -17,8 +17,8 @@ Cover the legacy `Object.Children` array representation in `copy`, complementing
 
 ## Checklist
 - [x] Inspect runtimeArray representations and existing managed-array coverage.
-- [ ] Add inline Children overlap regression tests.
+- [x] Add forward/backward inline Children overlap regression tests; the implementation snapshots source values before writing.
 - [ ] Add inline Children short-destination atomicity regression test.
-- [ ] Update plan, status, and development log.
+- [x] Update plan, status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution.
 - [ ] Inspect push CI; infrastructure failures do not block development.
