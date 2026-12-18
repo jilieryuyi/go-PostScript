@@ -7386,3 +7386,55 @@ func TestDictionaryCopyFromPreservesRuntimeObjectAccess(t *testing.T) {
 		})
 	}
 }
+
+
+// TestDictionaryCopyFromPreservesNestedRuntimeObjectAccessGraph verifies that
+// access restrictions on runtime objects nested inside an Array remain shared
+// and observable through both dictionaries after a shallow CopyFrom.
+func TestDictionaryCopyFromPreservesNestedRuntimeObjectAccessGraph(t *testing.T) {
+	inner, err := NewArray(2)
+	if err != nil { t.Fatal(err) }
+	textValue := NewString([]byte("nested"))
+	nestedDictionary, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	if err := nestedDictionary.Put(Object{Kind: LiteralNameKind, Value: "item"}, Object{Kind: IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+	if err := inner.Put(0, Object{Kind: StringKind, Value: textValue}); err != nil { t.Fatal(err) }
+	if err := inner.Put(1, Object{Kind: DictionaryKind, Value: nestedDictionary}); err != nil { t.Fatal(err) }
+	root, err := NewArray(1)
+	if err != nil { t.Fatal(err) }
+	if err := root.Put(0, Object{Kind: ArrayKind, Value: inner}); err != nil { t.Fatal(err) }
+
+	source, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	destination, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	key := Object{Kind: LiteralNameKind, Value: "graph"}
+	if err := source.Put(key, Object{Kind: ArrayKind, Value: root}); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom nested runtime graph: %v", err) }
+
+	copiedRootObject, found, err := destination.Get(key)
+	if err != nil || !found { t.Fatalf("destination Get root: found=%v err=%v", found, err) }
+	copiedRoot, ok := copiedRootObject.Value.(*Array)
+	if !ok || copiedRoot != root { t.Fatalf("root Array identity = %p (%T), want %p", copiedRoot, copiedRootObject.Value, root) }
+	copiedInnerObject, err := copiedRoot.Get(0)
+	if err != nil { t.Fatalf("root Get nested Array: %v", err) }
+	copiedInner, ok := copiedInnerObject.Value.(*Array)
+	if !ok || copiedInner != inner { t.Fatalf("nested Array identity = %p (%T), want %p", copiedInner, copiedInnerObject.Value, inner) }
+	copiedTextObject, err := copiedInner.Get(0)
+	if err != nil { t.Fatalf("nested Array Get String: %v", err) }
+	copiedText, ok := copiedTextObject.Value.(*String)
+	if !ok || copiedText != textValue { t.Fatalf("nested String identity = %p (%T), want %p", copiedText, copiedTextObject.Value, textValue) }
+	copiedDictionaryObject, err := copiedInner.Get(1)
+	if err != nil { t.Fatalf("nested Array Get Dictionary: %v", err) }
+	copiedDictionary, ok := copiedDictionaryObject.Value.(*Dictionary)
+	if !ok || copiedDictionary != nestedDictionary { t.Fatalf("nested Dictionary identity = %p (%T), want %p", copiedDictionary, copiedDictionaryObject.Value, nestedDictionary) }
+
+	if err := copiedText.SetAccess(ExecuteOnly); err != nil { t.Fatalf("restrict nested String through destination: %v", err) }
+	if err := copiedDictionary.SetAccess(ReadOnly); err != nil { t.Fatalf("restrict nested Dictionary through destination: %v", err) }
+	if textValue.Access() != ExecuteOnly { t.Fatalf("source nested String access = %v, want ExecuteOnly", textValue.Access()) }
+	if nestedDictionary.Access() != ReadOnly { t.Fatalf("source nested Dictionary access = %v, want ReadOnly", nestedDictionary.Access()) }
+	if _, err := textValue.Get(0); err == nil { t.Fatal("source nested String remained readable after ExecuteOnly restriction") }
+	if _, err := textValue.ExecutableBytes(); err != nil { t.Fatalf("source nested String lost execute access: %v", err) }
+	if _, _, err := nestedDictionary.Get(Object{Kind: LiteralNameKind, Value: "item"}); err != nil { t.Fatalf("source nested Dictionary lost read access: %v", err) }
+	if err := nestedDictionary.Put(Object{Kind: LiteralNameKind, Value: "other"}, Object{Kind: IntegerKind, Value: int64(8)}); err == nil { t.Fatal("source nested Dictionary remained writable after ReadOnly restriction") }
+}
