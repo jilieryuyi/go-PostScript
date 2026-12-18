@@ -887,3 +887,14 @@ go test -cover ./...
 - L31-06：待执行 Lexer / Parser 测试、ASCII85 fuzz campaign 并生成 coverprofile。
 - 在既有 `lexer/lexer_test.go` 增加任意二进制负载往返测试，并穿插 PostScript 全部空白字节，核对解码内容、Token.Text 和 EOF 边界。
 - 不新增测试文件、不修改生产代码。100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-32：ASCII85 PostScript 空白字符纠正
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-32.md`
+
+- L32-01 至 L32-04、L32-06：已完成（规范交叉审计、测试修正、集中回归用例与滚动计划归档）。
+- L32-05：未完成；需真实执行 Lexer tests、fuzz seeds 并生成 Lexer coverprofile。
+- 修正增量 31 将 VT 误列为 PostScript whitespace 的问题。合法集合为 NUL、HT、LF、FF、CR、Space；生产 `isWhite` 已正确实现，不修改生产逻辑。
+- 在 `lexer/lexer_test.go` 修正 ASCII85 fuzz whitespace 列表，并增加 VT 必须被拒绝的回归断言；不新增测试文件。
+- Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
