@@ -1467,3 +1467,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：`docs/plans/2026-12-18-lexer-malformed-name-recovery-increment-185.md`。
 - [ ] gofmt、定向/全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；尚未验证，不宣称通过。
 - 测试提交：`c512f51da1ce0eafa932f6312f28bab7baf1a971`；计划提交：`801e3f4e139cd7f291bfecb7e6c587cd735ddfb5`。
+
+### Increment 185 — CI 验证状态
+
+- Runner Diagnostic Run `50311830628` (#1345), Job `155191795142`：failure；Jobs API `steps=null`，单独 steps 查询为空，日志下载返回 `BlobNotFound`。
+- Go CI Run `50311830466` (#1731), Job `155191793574`：failure；Jobs API `steps=null`，单独 steps 查询为空，日志下载返回 `BlobNotFound`。
+- 没有 Go 命令输出；定向测试、全量测试和覆盖率仍未验证。CI 基础设施/日志故障不阻塞后续开发。
