@@ -11318,3 +11318,41 @@ func TestParseSourceBOSSharedInlinePayloadAcrossObjectTypes(t *testing.T) {
 		t.Errorf("shared inline string node = %#v, want literal String %q", stringNode, shared)
 	}
 }
+
+// TestParseSourceBOSNestedArraysWithInlinePayloads verifies nested array
+// references can contain inline strings and names without losing AST structure.
+func TestParseSourceBOSNestedArraysWithInlinePayloads(t *testing.T) {
+	payload := bosParserObject(9, 2, 8, false) // root -> records 1 and 2
+	payload = append(payload, bosParserObject(9, 2, 16, false)...) // nested -> records 2 and 3
+	payload = append(payload, bosParserObject(5, 3, 40, false)...) // inline string
+	payload = append(payload, bosParserObject(3, 1, 43, false)...) // inline literal name
+	payload = append(payload, bosParserObject(1, 0, 99, false)...) // unrelated record
+	payload = append(payload, 'a', 'b', 'c', 'x')
+	source := append([]byte{128, 1, 0, 48}, payload...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+		t.Fatalf("program = %#v, want one root array", program)
+	}
+	root := program.Nodes[0]
+	if len(root.Children) != 2 || root.Children[0].Kind != ArrayNode {
+		t.Fatalf("root children = %#v, want nested array and string", root.Children)
+	}
+	nested := root.Children[0]
+	if len(nested.Children) != 2 {
+		t.Fatalf("nested children = %#v, want string and literal name", nested.Children)
+	}
+	stringNode, nameNode := nested.Children[0], nested.Children[1]
+	if stringNode.Token.Kind != lexer.String || stringNode.Token.Value != "abc" || stringNode.Executable {
+		t.Errorf("nested string = %#v, want literal String abc", stringNode)
+	}
+	if nameNode.Token.Kind != lexer.LiteralName || nameNode.Token.Value != "x" || nameNode.Executable {
+		t.Errorf("nested name = %#v, want literal Name x", nameNode)
+	}
+	if root.Children[1].Token.Kind != lexer.String || root.Children[1].Token.Value != "abc" {
+		t.Errorf("root sibling = %#v, want shared string abc", root.Children[1])
+	}
+}
