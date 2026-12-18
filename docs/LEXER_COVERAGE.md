@@ -197,3 +197,9 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 
 - Go CI Run 50328739937 / Job 155250478324 and Runner Diagnostic Run 50328739755 / Job 155250476526 failed with empty step arrays and no actionable logs.
 - Local execution and coverage remain unverified; no passing test result or coverage percentage is claimed.
+
+## Increment 232 — PLRM system-name table domain audit
+- [x] Confirmed existing `TestPLRMSystemNameTableExhaustiveAssignedRanges` covers all indices 0..480, the unassigned 226..255 range, non-empty resolved names, and out-of-domain 481 / MaxUint32.
+- [x] Confirmed `TestPLRMSystemNameTableIndices` checks `cvs` at both indices 48 and 49.
+- [x] No duplicate test was added; test files remain consolidated in `lexer/lexer_test.go`.
+- [ ] Runtime test execution and coverage measurement remain unverified.
