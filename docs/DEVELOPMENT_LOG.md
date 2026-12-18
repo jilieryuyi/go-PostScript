@@ -1,3 +1,8 @@
+## 2026-12-18 — Increment 12 CI runner review
+
+- Go CI Run `50279591615`（#1581）和 Runner Diagnostic Run `50279591653`（#1195）均失败；Job API 返回 `steps=null`、`logs_url=null`。
+- 没有可核验的 gofmt、go test 或 coverprofile 输出；本轮回归测试保持待执行状态，不据此判断源码失败或通过。
+
 ## 2026-12-18 — exit preserves enclosing stopped scope
 
 - 在既有 `vm/vm_test.go` 新增 `TestExitInsideStoppedLoopPreservesEnclosingStoppedScope`，覆盖 stopped 包裹 loop 时，loop 内 exit 只移除 loop marker 与其待执行内容，外层 stopped marker 保留。
