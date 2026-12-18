@@ -12,6 +12,7 @@ Extend the Dictionary.Entries snapshot contract across multiple structural mutat
 - [x] Keep the test in the existing object module test file.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; runtime validation remains unverified in this environment.
 - [x] Record current CI runner failures as infrastructure failures only; do not block the next increment.
+- [x] CI Go run 50376851441 and Runner Diagnostic run 50376850749 both failed with runner_id=0, empty runner_name, and steps=[]; no test command ran. Classified as runner infrastructure failure, not a code-test result.
 
 ## Scope
 Test-only increment. No production behavior change is justified by the source audit. CI runner failures do not block development.
