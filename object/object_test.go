@@ -4889,3 +4889,89 @@ func TestDictionaryCopyFromRepeatedCapacityFailuresAreAtomicAndRecoverable(t *te
 		t.Fatalf("destination changed after post-recovery capacity failure: got %#v, want %#v", got, before)
 	}
 }
+
+
+func TestDictionaryCopyFromRepeatedNumericAliasesNormalizeAtCapacityBoundaries(t *testing.T) {
+	destination, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	integer7 := Object{Kind: IntegerKind, Value: int64(7)}
+	real7 := Object{Kind: RealKind, Value: float64(7)}
+	integer8 := Object{Kind: IntegerKind, Value: int64(8)}
+	real8 := Object{Kind: RealKind, Value: float64(8)}
+	integer9 := Object{Kind: IntegerKind, Value: int64(9)}
+	name := Object{Kind: LiteralNameKind, Value: "marker"}
+	entry := func(key Object, value int64) Entry {
+		return Entry{Key: key, Value: Object{Kind: IntegerKind, Value: value}}
+	}
+	assertEntries := func(label string, dictionary *Dictionary, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+	}
+
+	if err := destination.Put(real7, Object{Kind: IntegerKind, Value: int64(70)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(name, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	// Public Put already coalesces numeric aliases. Populate the source's
+	// internal entries to model legacy snapshots with mixed Integer/Real keys.
+	source.entries = []Entry{
+		entry(integer7, 700),
+		entry(integer8, 80),
+		entry(real7, 701),
+		entry(real8, 81),
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("first CopyFrom with aliases: %v", err)
+	}
+	firstSnapshot := destination.Entries()
+	assertEntries("first merge at exact capacity",
+		destination, entry(real7, 701), entry(name, 1), entry(integer8, 81))
+	if destination.Len() != destination.Capacity() {
+		t.Fatalf("Len/Capacity after first merge = %d/%d, want full", destination.Len(), destination.Capacity())
+	}
+
+	// Reverse the alias order. The destination keeps its original Real(7)
+	// key position and representation, while the last source alias wins.
+	source.entries = []Entry{
+		entry(real8, 800),
+		entry(integer7, 710),
+		entry(integer8, 801),
+		entry(real7, 711),
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("second CopyFrom with reversed aliases: %v", err)
+	}
+	secondSnapshot := destination.Entries()
+	assertEntries("second merge retains destination key identities and order",
+		destination, entry(real7, 711), entry(name, 1), entry(integer8, 801))
+
+	// A third distinct numeric key exceeds capacity. Equivalent aliases for
+	// existing keys must still normalize, but the new identity must fail atomically.
+	source.entries = append(source.entries, entry(integer9, 90), entry(Object{Kind: RealKind, Value: float64(9)}, 91))
+	before := destination.Entries()
+	backing := &destination.entries[0]
+	length, capacity := len(destination.entries), cap(destination.entries)
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom with a third distinct numeric key unexpectedly succeeded")
+	}
+	assertEntries("after over-capacity alias merge", destination, before...)
+	if len(destination.entries) != length || cap(destination.entries) != capacity || &destination.entries[0] != backing {
+		t.Fatalf("destination storage changed after failed alias merge: len=%d cap=%d", len(destination.entries), cap(destination.entries))
+	}
+	if !reflect.DeepEqual(firstSnapshot, []Entry{entry(real7, 701), entry(name, 1), entry(integer8, 81)}) {
+		t.Fatalf("first snapshot changed after later merges: %#v", firstSnapshot)
+	}
+	if !reflect.DeepEqual(secondSnapshot, []Entry{entry(real7, 711), entry(name, 1), entry(integer8, 801)}) {
+		t.Fatalf("second snapshot changed after failed merge: %#v", secondSnapshot)
+	}
+}
