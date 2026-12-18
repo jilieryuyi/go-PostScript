@@ -3287,3 +3287,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖后续执行错误时字典栈回滚、已完成字典修改保留、操作数结果保留，以及 Current/Find/Lookup 一致性。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未执行，保持未验证。
 - [x] Runner Diagnostic run `50364139249`、Go CI run `50364139147` 均失败；Job `155373667260`、`155373667518` 均为空 `steps: []`，未执行测试命令。判定为 Runner/Job 启动基础设施故障，不作为代码测试失败；已补充日志。
+
+
+### Increment 322 — Dictionary 浮点键 NaN 位模式边界
+- [x] 审查既有 NaN、正负零、正负无穷、相邻浮点数及 CopyFrom 原子性覆盖。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionaryRejectsDistinctNaNRealKeyEncodingsAtomically`，未新增测试文件或生产代码。
+- [x] 覆盖正/负 quiet NaN、signaling NaN 及不同 payload 共五种 IEEE 754 位模式。
+- [x] 对每种编码验证 Put、Get、Delete 均拒绝，并且不改变字典。
+- [x] 对每种编码验证 CopyFrom 拒绝损坏源键，目标条目、顺序、长度、容量和值保持不变。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-real-key-nan-payloads-increment-322.md`。
+- [ ] CI 尚待本轮提交触发及查询；CI 启动失败不阻塞后续开发。
+
+- 测试提交：`13f35f39b952a729dc974a3dc146b2e70d796dee`。
