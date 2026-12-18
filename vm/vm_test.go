@@ -2595,3 +2595,145 @@ func TestStoppedExecutionBudgetExhaustionDoesNotReportNormalCompletion(t *testin
 		t.Fatalf("execution stack after stopped budget exhaustion = %d, want 0", got)
 	}
 }
+
+func TestLoopScopeSchedulingAtExactCapacityAndOneBelow(t *testing.T) {
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(99)},
+	}}
+	for _, test := range []struct {
+		name string
+		limit int
+		wantErr error
+	}{
+		{name: "exact capacity", limit: 3},
+		{name: "one below capacity", limit: 2, wantErr: ErrStackOverflow},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 30)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), test.limit)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				procedure,
+				{Kind: object.NameKind, Value: "loop", Executable: true},
+			}})
+			if test.wantErr != nil {
+				if !errors.Is(err, test.wantErr) {
+					t.Fatalf("Execute() error = %v, want %v", err, test.wantErr)
+				}
+				if got := context.OperandStack.Len(); got != 1 {
+					t.Fatalf("operand depth after loop scheduling failure = %d, want 1", got)
+				}
+				if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.ProcedureKind {
+					t.Fatalf("loop procedure after scheduling failure = %#v, %v", got, peekErr)
+				}
+			} else if err != nil {
+				t.Fatalf("Execute() at exact capacity: %v", err)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack after loop boundary case = %d, want 0", got)
+			}
+		})
+	}
+}
+
+func TestRepeatAndStoppedScopesScheduleAtExactCapacity(t *testing.T) {
+	cases := []struct {
+		name string
+		objects []object.Object
+		want []object.Object
+	}{
+		{
+			name: "repeat",
+			objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(7)},
+					{Kind: object.IntegerKind, Value: int64(8)},
+				}},
+				{Kind: object.NameKind, Value: "repeat", Executable: true},
+			},
+			want: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(7)},
+				{Kind: object.IntegerKind, Value: int64(8)},
+			},
+		},
+		{
+			name: "stopped",
+			objects: []object.Object{
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(7)},
+					{Kind: object.IntegerKind, Value: int64(8)},
+				}},
+				{Kind: object.NameKind, Value: "stopped", Executable: true},
+			},
+			want: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(7)},
+				{Kind: object.IntegerKind, Value: int64(8)},
+				{Kind: object.BooleanKind, Value: false},
+			},
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(&object.Program{Objects: test.objects}); err != nil {
+				t.Fatalf("Execute() at exact scope capacity: %v", err)
+			}
+			if got := context.OperandStack.Len(); got != len(test.want) {
+				t.Fatalf("operand depth = %d, want %d", got, len(test.want))
+			}
+			for depth, want := range test.want {
+				got, peekErr := context.OperandStack.Peek(len(test.want) - 1 - depth)
+				if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("result %d = %#v, %v; want %#v", depth, got, peekErr, want)
+				}
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack after exact-capacity scope = %d, want 0", got)
+			}
+		})
+	}
+}
+
+func TestStoppedNormalCompletionOperandOverflowClearsMarker(t *testing.T) {
+	context, err := NewExecutionContext(1, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(31)},
+	}}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		body,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+	}})
+	if !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("stopped completion error = %v, want ErrStackOverflow", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after stopped completion overflow = %d, want 1", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(31) {
+		t.Fatalf("completed stopped body side effect = %#v, %v", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after stopped completion overflow = %d, want 0", got)
+	}
+}
