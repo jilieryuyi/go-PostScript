@@ -1277,3 +1277,12 @@ go test -cover ./...
 - P70-07：待执行；本地 git clone 因无法解析 github.com 失败；Go CI run `50266600998` 与 Runner Diagnostic `50266601011` 均失败且没有 job steps，故 gofmt / tests / race / vet / fuzz 均未执行。
 - P70-08：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
 - API、测试与文档已提交；不得把 CI Runner 失败说成代码测试失败，也不得宣称测试通过。
+
+
+## 增量计划 2026-12-18-71：支持系统名称解析器的源码入口
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-71.md`
+
+- P71-01 至 P71-06：已完成。新增 `parser.ParseSourceWithSystemNameResolver(source, resolver)`，让二进制 PostScript 的编码系统名称解析也可通过统一源码 API 完成；原 `ParseSource` 委托新 API 并使用 nil resolver，保持未解析名称的既有表示。将既有 `TestParseResolvedBOSSystemNamesEndToEnd` 改为调用公开 API，验证 Type 3 可执行名称与 Type 6 立即求值名称；README 中英文同步更新。无新增测试文件、无外部依赖。
+- P71-07：待执行；Go CI `50266905188` 与 Runner Diagnostic `50266904926` 均失败且 job 无 steps，Go 测试、gofmt、race、vet、fuzz 未运行。
+- P71-08：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
