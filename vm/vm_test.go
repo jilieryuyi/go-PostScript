@@ -421,3 +421,54 @@ func TestInterpreterDictionaryDefinitionShadowsBuiltinOperator(t *testing.T) {
 	got, err := context.OperandStack.Pop()
 	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(99) { t.Fatalf("shadowed add = %#v, %v", got, err) }
 }
+
+
+func TestInterpreterBootstrapsSystemAndUserDictionaries(t *testing.T) {
+	context, err := NewExecutionContext(12, 2, 40)
+	if err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil { t.Fatal(err) }
+	if context.DictionaryStack.Len() != 2 { t.Fatalf("dictionary depth = %d, want 2", context.DictionaryStack.Len()) }
+	if context.SystemDictionary == nil || context.UserDictionary == nil { t.Fatal("standard dictionaries were not initialized") }
+	if current, _ := context.DictionaryStack.Current(); current != context.UserDictionary { t.Fatal("userdict is not the top dictionary") }
+	key := object.Object{Kind: object.LiteralNameKind, Value: "add"}
+	if value, found, err := context.SystemDictionary.Get(key); err != nil || !found || value.Kind != object.OperatorKind || value.Value != "add" {
+		t.Fatalf("systemdict add = %#v, found %v, err %v", value, found, err)
+	}
+	if context.UserDictionary.Len() != 0 { t.Fatalf("new userdict entries = %d", context.UserDictionary.Len()) }
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(4)},
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+	}}); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Pop(); got.Kind != object.IntegerKind || got.Value != int64(9) { t.Fatalf("builtin add = %#v", got) }
+}
+
+func TestSystemdictAndUserdictOperatorsExposeInitializedDictionaries(t *testing.T) {
+	context, _ := NewExecutionContext(8, 2, 30)
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "systemdict", Executable: true},
+		{Kind: object.NameKind, Value: "userdict", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	user, _ := context.OperandStack.Pop()
+	system, _ := context.OperandStack.Pop()
+	if user.Kind != object.DictionaryKind || user.Value != context.UserDictionary { t.Fatalf("userdict result = %#v", user) }
+	if system.Kind != object.DictionaryKind || system.Value != context.SystemDictionary { t.Fatalf("systemdict result = %#v", system) }
+}
+
+func TestInterpreterInitializesDictionariesOnlyForEmptyStackWithCapacity(t *testing.T) {
+	context, _ := NewExecutionContext(4, 1, 10)
+	if _, err := NewInterpreter(context, NewStandardOperatorRegistry(), 4); err != nil { t.Fatal(err) }
+	if context.SystemDictionary != nil || context.UserDictionary != nil || context.DictionaryStack.Len() != 0 {
+		t.Fatal("bootstrap should be skipped when dictionary stack cannot hold both standard dictionaries")
+	}
+	custom, _ := NewExecutionContext(4, 2, 10)
+	dictionary, _ := object.NewDictionary(2)
+	if err := custom.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+	if _, err := NewInterpreter(custom, NewStandardOperatorRegistry(), 4); err != nil { t.Fatal(err) }
+	if custom.SystemDictionary != nil || custom.DictionaryStack.Len() != 1 { t.Fatal("custom dictionary stack was unexpectedly replaced") }
+}
