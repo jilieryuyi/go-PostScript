@@ -105,6 +105,9 @@ func (s *DictionaryStack) Pop() (*object.Dictionary, error) {
 	if len(s.values) == 0 { return nil, ErrEmptyDictStack }
 	last := len(s.values)-1
 	dictionary := s.values[last]
+	if dictionary == nil {
+		return nil, fmt.Errorf("vm: dictionary stack contains nil dictionary at index %d", last)
+	}
 	s.values[last] = nil
 	s.values = s.values[:last]
 	return dictionary, nil
@@ -112,7 +115,11 @@ func (s *DictionaryStack) Pop() (*object.Dictionary, error) {
 
 func (s *DictionaryStack) Current() (*object.Dictionary, error) {
 	if s == nil || len(s.values) == 0 { return nil, ErrEmptyDictStack }
-	return s.values[len(s.values)-1], nil
+	current := s.values[len(s.values)-1]
+	if current == nil {
+		return nil, fmt.Errorf("vm: dictionary stack contains nil dictionary at index %d", len(s.values)-1)
+	}
+	return current, nil
 }
 
 // validateEntries rejects malformed internal stack entries before lookup or
