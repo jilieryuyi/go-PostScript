@@ -400,11 +400,51 @@ func TestHexDecode(t *testing.T) {
 	if n, err := hexDecode(dst, []byte("4142")); err != nil || n != 2 || string(dst) != "AB" {
 		t.Fatalf("hexDecode = %d, %q, %v", n, dst, err)
 	}
-	if got := lower('F'); got != 'f' {
-		t.Fatalf("lower('F') = %q, want 'f'", got)
+
+	if n, err := hexDecode(nil, nil); err != nil || n != 0 {
+		t.Fatalf("hexDecode empty input = %d, %v; want 0, nil", n, err)
 	}
-	if _, err := hexDecode(make([]byte, 1), []byte("4G")); err == nil {
-		t.Fatal("hexDecode accepted an invalid digit")
+
+	for _, tt := range []struct {
+		input byte
+		want  bool
+	}{
+		{'0', true}, {'9', true}, {'A', true}, {'F', true},
+		{'a', true}, {'f', true},
+		{'/', false}, {':', false}, {'@', false}, {'G', false},
+		(''), {0x80, false},
+	} {
+		if got := isHex(tt.input); got != tt.want {
+			t.Errorf("isHex(%q) = %v, want %v", tt.input, got, tt.want)
+		}
+	}
+
+	for i := byte(0); i < 16; i++ {
+		for _, input := range []byte{
+			"0123456789abcdef"[i],
+			"0123456789ABCDEF"[i],
+		} {
+			if got := hexValue(input); got != i {
+				t.Errorf("hexValue(%q) = %d, want %d", input, got, i)
+			}
+		}
+	}
+
+	for input := byte('A'); input <= 'Z'; input++ {
+		if got, want := lower(input), input+('a'-'A'); got != want {
+			t.Errorf("lower(%q) = %q, want %q", input, got, want)
+		}
+	}
+	for _, input := range []byte{'a', 'z', '0', ' ', 0x80, 0xff} {
+		if got := lower(input); got != input {
+			t.Errorf("lower(%q) = %q, want unchanged byte %q", input, got, input)
+		}
+	}
+
+	for _, input := range []string{"G1", "1G"} {
+		if _, err := hexDecode(make([]byte, 1), []byte(input)); err == nil {
+			t.Errorf("hexDecode accepted invalid input %q", input)
+		}
 	}
 	if _, err := hexDecode(make([]byte, 1), []byte("4")); err == nil {
 		t.Fatal("hexDecode accepted a short input")
