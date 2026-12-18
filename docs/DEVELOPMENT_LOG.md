@@ -1287,3 +1287,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - 扩展 TestNumericSyntaxHelpers、TestParseNumberRadixAndDecimalConversionBoundaries 与 TestLexNumericValuesOutsideImplementationRange，覆盖超大 radix base 前缀导致 strconv.Atoi 溢出：不分类为数值语法、parseNumber 拒绝、Lexer.Next 回退为普通 Name。
 - 仅修改 lexer/lexer_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 待实际执行。
+
+
+### 增量 41 Runner 结果
+
+- Go CI #1430（Run 50256546758）未分配 Runner，Jobs API 为 runner_id=0、steps=[]；未执行测试或覆盖率命令。P41-06 待执行，不将其记为源码测试失败或通过。
