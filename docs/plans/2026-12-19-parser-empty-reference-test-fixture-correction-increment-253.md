@@ -17,13 +17,14 @@ Correct the Increment 252 regression fixture so its test indices correspond to a
 
 ## Checklist
 - [x] Inspect Increment 252 committed test and identify index/length mismatch.
-- [ ] Correct fixture and explicit index-to-offset mapping.
-- [ ] Update Increment 252 plan status and cumulative development records.
-- [ ] Inspect resulting commit and CI diagnostics.
+- [x] Correct fixture to four records and explicitly map object indices 0, 1, 3 to offsets 0, 1, and `len(Objects)`.
+- [x] Preserve invalid negative/past-end offset and traversal-path checks.
+- [x] Update Increment 252 plan status and cumulative development records.
+- [x] Inspect resulting source commit and CI state.
 
 ## Validation
 - Runtime Go tests are not available in the current workflow; do not claim local execution.
 - CI remains diagnostic and non-blocking.
 
 ## Status
-Plan archived before correction; implementation pending.
+Fixture correction committed. The regression test structure was inspected after the change; runtime Go validation remains pending.
