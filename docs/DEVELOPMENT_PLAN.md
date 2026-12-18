@@ -1068,3 +1068,12 @@ go test -cover ./...
 - P48-01 至 P48-05、P48-07：已完成。新增 TestNewDetachesTokenSliceAndTokenMetadata，在 New 后修改调用方原始 Token 切片中的 Kind、Text、Value、Start、End，并替换 EOF 条目；验证 Parse 仍基于构造时快照生成原始整数 AST 节点及准确源位置。
 - P48-06：待执行；需要实际运行 Parser tests 并生成 coverprofile。
 - 仅扩展 parser/parser_test.go，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-49：Parser 前置条件失败状态不变性
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-49.md
+
+- P49-01 至 P49-04、P49-06：已完成。扩展 TestParseCompositePreconditionErrors 与 TestParseDictionaryPreconditionErrors，对所有非 nil Parser 的前置条件失败统一断言游标保持 0、嵌套深度保持调用前值；覆盖空 token 流、错误节点/分隔符、错误起始 token 和深度限制。
+- P49-05：待执行；需要实际运行 Parser tests 并采集覆盖率。
+- 仅扩展 parser/parser_test.go，无新增测试文件、无生产代码改动。覆盖率仍未测量。
