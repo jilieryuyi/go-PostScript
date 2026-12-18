@@ -61,6 +61,8 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("end", operatorEnd)
 	_ = registry.Register("currentdict", operatorCurrentDict)
 	_ = registry.Register("load", operatorLoad)
+	_ = registry.Register("store", operatorStore)
+	_ = registry.Register("where", operatorWhere)
 	return registry
 }
 
@@ -227,4 +229,41 @@ func operatorLoad(c *ExecutionContext) error {
 	if !found { return fmt.Errorf("%w: %v", ErrUndefinedName, name.Value) }
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(value)
+}
+
+
+// operatorStore replaces the nearest existing definition, or defines in the
+// current dictionary when the key is not present in the dictionary stack.
+func operatorStore(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	key, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	dictionary, found, err := c.DictionaryStack.Find(key)
+	if err != nil { return err }
+	if !found {
+		dictionary, err = c.DictionaryStack.Current()
+		if err != nil { return err }
+	}
+	if err := dictionary.Put(key, value); err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return nil
+}
+
+// operatorWhere reports the nearest dictionary containing a key.
+func operatorWhere(c *ExecutionContext) error {
+	key, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	dictionary, found, err := c.DictionaryStack.Find(key)
+	if err != nil { return err }
+	if found && c.OperandStack.Len()+1 > c.OperandStack.Limit() {
+		return ErrStackOverflow
+	}
+	_, _ = c.OperandStack.Pop()
+	if !found {
+		return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false})
+	}
+	if err := c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil { return err }
+	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
 }
