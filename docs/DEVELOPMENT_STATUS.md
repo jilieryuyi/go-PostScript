@@ -4655,3 +4655,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [x] 补充 Dictionary typed-nil 源/目标 payload 用例，复用既有 Dictionary malformed/mixed 测试函数；无新增测试文件。
 - [x] Push CI 已检查：Go CI run 50389490530 与 Runner Diagnostic run 50389490533 均已触发，检查时仍为 queued，job `steps=null`，尚未执行测试步骤；CI/Runner 故障不阻塞开发。
+
+
+### Increment 411 — Dictionary Copy 失败原子性
+- [x] 审查现有 Dictionary Copy malformed、typed-nil、mixed、权限、容量、自复制与权限矩阵测试；确认 String undersized destination 已有目标字节快照断言，不重复添加。
+- [x] 扩展既有 `TestDictionaryCopyOperatorMalformedAndMixedOperandsAreAtomic`：有效目标字典先写入 sentinel entry，失败后逐项验证 Entries 未改变。
+- [x] 保留完整操作数栈不变断言。
+- [x] 无生产代码修改、无新增测试文件。
+- [x] 计划归档：`docs/plans/2026-12-19-vm-dictionary-copy-failure-atomicity-increment-411.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行。
+- [ ] Push CI 待提交后检查。

@@ -9686,12 +9686,24 @@ func TestDictionaryCopyOperatorMalformedAndMixedOperandsAreAtomic(t *testing.T) 
 		{"array source with dictionary destination", object.Object{Kind: object.ArrayKind}, object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			context, _ := NewExecutionContext(4, 4, 40)
+			context, err := NewExecutionContext(4, 4, 40)
+			if err != nil { t.Fatal(err) }
+			var destinationDictionary *object.Dictionary
+			var beforeEntries []object.DictionaryEntry
+			if dictionary, ok := tc.destination.Value.(*object.Dictionary); ok && dictionary != nil {
+				destinationDictionary = dictionary
+				keepKey := object.Object{Kind: object.LiteralNameKind, Value: "keep"}
+				if err := dictionary.Put(keepKey, object.Object{Kind: object.IntegerKind, Value: int64(77)}); err != nil { t.Fatal(err) }
+				beforeEntries = dictionary.Entries()
+			}
 			if err := context.OperandStack.Push(tc.source); err != nil { t.Fatal(err) }
 			if err := context.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
 			before := append([]object.Object(nil), context.OperandStack.values...)
 			if err := registry.Execute("copy", context); err == nil { t.Fatal("copy unexpectedly accepted malformed/mixed operands") }
 			if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("failed copy changed operands") }
+			if destinationDictionary != nil && !reflect.DeepEqual(destinationDictionary.Entries(), beforeEntries) {
+				t.Fatal("failed copy changed valid destination dictionary")
+			}
 		})
 	}
 }

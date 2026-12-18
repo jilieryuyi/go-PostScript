@@ -3856,3 +3856,9 @@
 - gofmt and Go tests remain unverified.
 
 - Increment 410 follow-up: added typed-nil Dictionary source and destination payload cases to the existing Dictionary malformed/mixed test. Go CI run 50389490530 and Runner Diagnostic run 50389490533 were queued at inspection time; both jobs had `steps=null`, so no tests had started. Local gofmt and Go tests remain unverified.
+
+### Increment 411 — VM Dictionary Copy failure atomicity
+- Extended the existing malformed/mixed Dictionary Copy table test to seed valid destinations and assert their entries remain unchanged after failure; operand stack preservation remains asserted.
+- Audited String undersized-destination coverage and avoided duplicating its existing destination snapshot test.
+- No production changes or new test files. Archive: `docs/plans/2026-12-19-vm-dictionary-copy-failure-atomicity-increment-411.md`.
+- gofmt and Go tests remain unverified.
