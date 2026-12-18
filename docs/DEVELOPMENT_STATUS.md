@@ -4871,3 +4871,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 
 - [x] Increment 429 Push CI 已检查：Go CI Run 50394646469 与 Runner Diagnostic Run 50394646465 均 completed/failure；Go CI Job 155481362004、Runner Job 155481361646 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；本地 gofmt、定向 object 测试和 go test ./... 尚未执行，验证状态未确认。
+
+
+### Increment 430 — Dictionary CopyFrom Array/String Slice 视图
+- [x] 审查现有 Slice 别名、视图权限、嵌套切片及 CopyFrom Children 覆盖，确认缺少运行时 *Array/*String 视图与 CopyFrom 的组合测试。
+- [x] 新增 TestDictionaryCopyFromPreservesArrayAndStringSliceViews。
+- [x] 验证 CopyFrom 保留 Array.Slice/String.Slice 返回的视图指针身份。
+- [x] 验证通过目标字典取得的视图写入会反映到底层原始 Array/String。
+- [x] 验证收紧视图权限不会改变原始 Array/String 的权限。
+- [x] 测试集中在 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-slice-views-increment-430.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
