@@ -11008,3 +11008,54 @@ func TestParseSourceWithSystemNameResolverPreservesLexicalFailure(t *testing.T) 
 		t.Errorf("resolver calls = %v, want exactly [7 8]", calls)
 	}
 }
+
+// TestParseSourceNilResolverMatchesDefaultAPI verifies that explicitly passing
+// a nil resolver is equivalent to ParseSource and preserves all unresolved BOS
+// name-reference attributes.
+func TestParseSourceNilResolverMatchesDefaultAPI(t *testing.T) {
+	record := func(objectType byte, executable bool, index byte) []byte {
+		first := objectType
+		if executable {
+			first |= 0x80
+		}
+		return []byte{first, 0, 0xff, 0xff, 0, 0, 0, index}
+	}
+	payload := append(record(3, true, 7), record(3, false, 8)... )
+	payload = append(payload, record(6, true, 9)... )
+	source := append([]byte{128, 3, 0, 30}, payload...)
+
+	defaultProgram, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	nilResolverProgram, err := ParseSourceWithSystemNameResolver(source, nil)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver(nil) error = %v", err)
+	}
+	if !reflect.DeepEqual(nilResolverProgram, defaultProgram) {
+		t.Fatalf("nil-resolver program = %#v, ParseSource program = %#v; want deeply equal ASTs", nilResolverProgram, defaultProgram)
+	}
+	if len(nilResolverProgram.Nodes) != 1 || len(nilResolverProgram.Nodes[0].Children) != 3 {
+		t.Fatalf("program = %#v, want one BOS array with three children", nilResolverProgram)
+	}
+	want := []struct {
+		kind       lexer.Kind
+		index      uint32
+		literal    bool
+		executable bool
+	}{
+		{kind: lexer.EncodedName, index: 7, literal: false, executable: true},
+		{kind: lexer.EncodedName, index: 8, literal: true, executable: false},
+		{kind: lexer.ImmediatelyEvaluatedName, index: 9, literal: false, executable: false},
+	}
+	for i, expected := range want {
+		child := nilResolverProgram.Nodes[0].Children[i]
+		encoded, ok := child.Token.Value.(lexer.EncodedSystemName)
+		if !ok {
+			t.Fatalf("child %d payload = %#v (%T), want EncodedSystemName", i, child.Token.Value, child.Token.Value)
+		}
+		if child.Kind != AtomNode || child.Token.Kind != expected.kind || encoded.Index != expected.index || encoded.Literal != expected.literal || child.Executable != expected.executable {
+			t.Errorf("child %d = %#v, encoded=%#v; want kind=%v index=%d literal=%v executable=%v", i, child, encoded, expected.kind, expected.index, expected.literal, expected.executable)
+		}
+	}
+}
