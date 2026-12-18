@@ -1414,3 +1414,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：`docs/plans/2026-12-18-lexer-binary-error-recovery-increment-182.md`。
 - [ ] gofmt、Lexer 定向测试、`go test ./...`、独立覆盖率、Race / Fuzz / Vet：待真实执行；本增量尚未验证，不宣称通过。
 - 测试提交：`f5850b293ad4d8bfb186892df8ffb6fbc47a964a`；计划提交：`e250aa2523816166f748390bc6f5e6865e37b264`。
+
+
+## CI result — Increment 182
+
+- Go CI Run `50310799112` (#1726), Job `155188241864`: completed / failure; Jobs API returned `steps=null`, separate steps query returned an empty array, and log download returned `BlobNotFound`.
+- Runner Diagnostic Run `50310799118` (#1340), Job `155188241272`: completed / failure; Jobs API returned `steps=null`, separate steps query returned an empty array, and log download returned `BlobNotFound`.
+- Neither workflow exposed a Go command or test output. This does not establish test failure or success. The increment remains execution-unverified; CI runner failure does not block the next development increment.
