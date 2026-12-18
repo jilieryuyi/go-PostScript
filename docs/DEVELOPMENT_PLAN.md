@@ -1296,3 +1296,13 @@ go test -cover ./...
 - P72-07：待执行。Go CI `50267259545` 与 Runner Diagnostic `50267259472` 失败且 job 无 steps；本地 Go 测试、race、vet、fuzz、gofmt 及覆盖率未执行。
 - P72-08：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
 - 对象模型只建立结构转换边界；字典键值配对、名称查找、过程执行与 VM 语义仍待开发。
+
+
+## 增量计划 2026-12-18-73：运行时有序字典容器
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-73.md`
+
+- P73-01 至 P73-06：已完成。在 `object/dictionary.go` 新增 Dictionary / Entry，支持固定容量、Get / Put / Delete、Len / Capacity 和有序 Entries 快照；覆盖已有键不改变插入顺序。对标量键执行类型与 payload 校验；当前拒绝复合对象键，因为对象模型尚未定义引用身份语义。测试集中追加到 `object/object_test.go`，覆盖容量、替换、查找、删除、快照隔离、nil receiver、非法键和名称类型区分。README 中英文同步更新。
+- P73-07：待执行。Go CI `50267673292` 与 Runner Diagnostic `50267673343` 均失败且 steps 为 null，未执行 gofmt / go test / race / vet / fuzz。
+- P73-08：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
+- 当前字典仅提供数据结构与有限标量键相等规则，不代表完整 PLRM 字典操作符、访问控制或复合键引用身份语义。
