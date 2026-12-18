@@ -895,6 +895,96 @@ func TestArrayFromRepeatedShallowCopiesPreserveNestedAliases(t *testing.T) {
 	}
 }
 
+func TestArrayFromSharedNestedCompositeObjectsAcrossCopies(t *testing.T) {
+	leafBacking := make([]Object, 2, 4)
+	leafBacking[0] = Object{Kind: IntegerKind, Value: int64(10)}
+	leafBacking[1] = Object{Kind: IntegerKind, Value: int64(20)}
+	sharedComposite := Object{Kind: ArrayKind, Children: leafBacking[:2]}
+
+	// Distinct parent containers both refer to the same nested composite
+	// value, whose Children payload is itself shared by slice semantics.
+	leftParentChildren := []Object{sharedComposite}
+	rightParentChildren := []Object{sharedComposite}
+	source := []Object{
+		{Kind: ArrayKind, Children: leftParentChildren},
+		{Kind: ProcedureKind, Children: rightParentChildren},
+	}
+	firstCopy := ArrayFrom(source)
+	secondCopy := ArrayFrom(source)
+
+	// Mutating a leaf through either copied parent reaches the shared leaf
+	// backing array, and the other parent sees the same nested payload.
+	leftParent, err := firstCopy.Get(0)
+	if err != nil { t.Fatal(err) }
+	rightParent, err := secondCopy.Get(1)
+	if err != nil { t.Fatal(err) }
+	leftNested := leftParent.Children[0]
+	rightNested := rightParent.Children[0]
+	leftNested.Children[0] = Object{Kind: IntegerKind, Value: int64(11)}
+	if got := rightNested.Children[0]; got.Value != int64(11) {
+		t.Fatalf("shared nested composite did not observe leaf mutation: %#v", got)
+	}
+
+	// Replacing the nested slot writes into the parent Children backing
+	// array, which is also shared by the ArrayFrom shallow copies.
+	leftParent.Children[0] = Object{Kind: StringKind, Value: "replaced-nested"}
+	rightParent, err = secondCopy.Get(1)
+	if err != nil { t.Fatal(err) }
+	if got := rightParent.Children[0]; got.Kind != StringKind || got.Value != "replaced-nested" {
+		t.Fatalf("sibling copy did not observe shared parent-child slot replacement: %#v", got)
+	}
+
+	// Restore the shared nested composite through the second parent, then
+	// append within the nested payload's spare capacity.
+	rightParent.Children[0] = sharedComposite
+	rightNested = rightParent.Children[0]
+	rightNested.Children = append(rightNested.Children, Object{Kind: BooleanKind, Value: true})
+	if got := leafBacking[:3][2]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("nested append did not write into shared spare capacity: %#v", got)
+	}
+
+	// Force one local nested Children view to reallocate. The shared source
+	// and other copy remain attached to the original backing array.
+	rightNested.Children = append(rightNested.Children,
+		Object{Kind: IntegerKind, Value: int64(30)},
+		Object{Kind: IntegerKind, Value: int64(31)},
+	)
+	leafBacking[0] = Object{Kind: IntegerKind, Value: int64(12)}
+	if got := rightNested.Children[0]; got.Value != int64(11) {
+		t.Fatalf("detached nested view changed after original backing mutation: %#v", got)
+	}
+	leftParent, err = firstCopy.Get(0)
+	if err != nil { t.Fatal(err) }
+	leftStoredNested := leftParent.Children[0]
+	if got := leftStoredNested.Children[0]; got.Value != int64(12) {
+		t.Fatalf("other copy lost original nested backing alias: %#v", got)
+	}
+
+	// Replacing an Array's own outer slot is isolated to that Array's values,
+	// unlike replacement inside the shared Children slice above.
+	if err := firstCopy.Put(0, Object{Kind: StringKind, Value: "outer-only"}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := secondCopy.Get(0); got.Kind != ArrayKind {
+		t.Fatalf("second copy outer slot changed after first copy Put: %#v", got)
+	}
+	if got, _ := ArrayFrom(source).Get(0); got.Kind != ArrayKind {
+		t.Fatalf("source outer slot changed after first copy Put: %#v", got)
+	}
+
+	// Local append changed only rightNested's slice header; the nested
+	// Object stored in the shared parent Children slot retains its old length.
+	storedParent, err := secondCopy.Get(1)
+	if err != nil { t.Fatal(err) }
+	storedNested := storedParent.Children[0]
+	if len(storedNested.Children) != 2 {
+		t.Fatalf("stored nested Children length = %d, want 2", len(storedNested.Children))
+	}
+	if len(leafBacking) != 2 {
+		t.Fatalf("original leaf backing length = %d, want 2", len(leafBacking))
+	}
+}
+
 func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)
