@@ -32,3 +32,5 @@ Do not report tests passed unless executed. Separate local validation from GitHu
 - Test commits: `7a8a8ce14732384361c5e9a9ee84ea992599f60a`, fixture capacity correction `bf6125a77eb95bc2556e795c6ed8b552378d99be`, and safe field-wise snapshot comparison `114fad2b9bdb043316afa72c80577006c90ce5ab`.
 - No production code changes and no new test files.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
+
+- [x] Push CI 已检查：Go CI Run `50399557756` 与 Runner Diagnostic Run `50399557805` 均 completed/failure；Job `155498183333`、`155498183303` 的 `steps=null` 且 `logs_url=null`，无法确认失败原因。CI 失败不阻塞开发；本地测试未执行。
