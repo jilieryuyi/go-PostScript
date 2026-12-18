@@ -2642,3 +2642,14 @@
 - Go CI run 50359870770 and Runner Diagnostic run 50359870726 both concluded failure.
 - Jobs 155358839317 and 155358837556 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
 - Local gofmt, focused object tests, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
+
+
+### Increment 312 — Dictionary floating-point key boundaries
+- Audited existing real-key coverage: NaN rejection and +0/-0 equivalence were already tested.
+- Added `TestDictionaryRealKeysHandleInfinityAndAdjacentFloats` to the existing `object/object_test.go`. It verifies independent +Inf/-Inf keys, replacement and lookup stability, and distinct adjacent representable finite values.
+- Deleting the upper adjacent float leaves the lower key and value intact.
+- No production code or additional test file was changed; current float64 equality semantics satisfy the audited cases.
+- Plan: `docs/plans/2026-12-19-dictionary-floating-key-boundaries-increment-312.md`.
+- Test commit: `a1bef22097ba9277f2d649eef2ec6aa95f84fca8`.
+- Validation: gofmt, focused object tests, and `go test ./...` have not been executed in this session and remain unverified.
+- CI: latest visible Go CI and Runner Diagnostic runs still target prior commit `9b600aa`; no run for this increment's test commit was visible at inspection time. No CI result is inferred.
