@@ -379,6 +379,71 @@ func TestStringEmptyAndNilReceiver(t *testing.T) {
 	if err := nilString.SetAccess(ReadOnly); err == nil { t.Fatal("nil string SetAccess succeeded") }
 }
 
+func TestArrayExecutableValuesAccessAndSnapshot(t *testing.T) {
+	for _, access := range []Access{ReadWrite, ExecuteOnly} {
+		array := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(11)},
+			{Kind: StringKind, Value: "payload"},
+		})
+		if err := array.SetAccess(access); err != nil { t.Fatalf("SetAccess(%v): %v", access, err) }
+
+		snapshot, err := array.ExecutableValues()
+		if err != nil { t.Fatalf("ExecutableValues with access %v: %v", access, err) }
+		if !reflect.DeepEqual(snapshot, []Object{{Kind: IntegerKind, Value: int64(11)}, {Kind: StringKind, Value: "payload"}}) {
+			t.Fatalf("ExecutableValues with access %v = %#v", access, snapshot)
+		}
+		snapshot[0] = Object{Kind: IntegerKind, Value: int64(99)}
+		again, err := array.ExecutableValues()
+		if err != nil { t.Fatalf("ExecutableValues second snapshot with access %v: %v", access, err) }
+		if again[0].Value != int64(11) {
+			t.Fatalf("mutating executable snapshot changed source with access %v: %#v", access, again[0])
+		}
+	}
+
+	for _, access := range []Access{ReadOnly, NoAccess} {
+		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+		if err := array.SetAccess(access); err != nil { t.Fatalf("SetAccess(%v): %v", access, err) }
+		if _, err := array.ExecutableValues(); err == nil {
+			t.Errorf("ExecutableValues unexpectedly succeeded with access %v", access)
+		}
+	}
+
+	var nilArray *Array
+	if _, err := nilArray.ExecutableValues(); err == nil {
+		t.Fatal("nil Array ExecutableValues succeeded")
+	}
+}
+
+func TestStringExecutableBytesAccessAndSnapshot(t *testing.T) {
+	for _, access := range []Access{ReadWrite, ExecuteOnly} {
+		value := NewString([]byte("payload"))
+		if err := value.SetAccess(access); err != nil { t.Fatalf("SetAccess(%v): %v", access, err) }
+
+		snapshot, err := value.ExecutableBytes()
+		if err != nil { t.Fatalf("ExecutableBytes with access %v: %v", access, err) }
+		if string(snapshot) != "payload" { t.Fatalf("ExecutableBytes with access %v = %q", access, snapshot) }
+		snapshot[0] = 'X'
+		again, err := value.ExecutableBytes()
+		if err != nil { t.Fatalf("ExecutableBytes second snapshot with access %v: %v", access, err) }
+		if string(again) != "payload" {
+			t.Fatalf("mutating executable snapshot changed source with access %v: %q", access, again)
+		}
+	}
+
+	for _, access := range []Access{ReadOnly, NoAccess} {
+		value := NewString([]byte("payload"))
+		if err := value.SetAccess(access); err != nil { t.Fatalf("SetAccess(%v): %v", access, err) }
+		if _, err := value.ExecutableBytes(); err == nil {
+			t.Errorf("ExecutableBytes unexpectedly succeeded with access %v", access)
+		}
+	}
+
+	var nilString *String
+	if _, err := nilString.ExecutableBytes(); err == nil {
+		t.Fatal("nil String ExecutableBytes succeeded")
+	}
+}
+
 func TestCompositeAccessCannotBeReenabled(t *testing.T) {
 	array := ArrayFrom([]Object{{Kind: NullKind}})
 	if !array.CanExecute() { t.Fatal("new array should be executable") }
