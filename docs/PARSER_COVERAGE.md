@@ -306,3 +306,12 @@
 - Retains existing Dictionary contract: ordered operands are preserved without parser-level key/value pairing or key-type validation.
 - Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-nested-dictionary-rollback-increment-148.md.
 - Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+### Increment 149 — Parser mixed composite failure rollback
+
+- Added TestParseMixedCompositeFailureRollsBackAndCachesError for cross-kind Array → Procedure → Dictionary → Array nesting.
+- Exercises a mismatched ProcedureEnd inside the innermost Array and checks exact error anchoring.
+- Verifies all enclosing parser frames unwind: top-level cursor returns to zero and composite depth returns to zero.
+- Repeated Parse preserves cached error identity and parser state.
+- Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-mixed-composite-failure-increment-149.md.
+- Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
