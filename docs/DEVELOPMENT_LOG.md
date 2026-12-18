@@ -3572,3 +3572,10 @@
 - Runner Diagnostic run 50381314054 and Go CI run 50381314117 both failed with empty job step lists; no test command ran.
 - Classified as CI/runner infrastructure failure, not a code test failure; development remains non-blocking.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
+
+
+### Increment 382 — Mixed alias CopyFrom capacity failure, retry, and reconciliation
+- Added TestDictionaryCopyFromMixedAliasesCapacityFailureDeleteRetryAndReconcile to object/object_test.go; no new test file and no production-code changes.
+- Covered a full-capacity CopyFrom failure with duplicate String/Name and Integer/Real aliases, destination/snapshot atomicity, deletion and exact-source retry, last-value-wins normalization, alias reinsertion, and a second CopyFrom reconciliation preserving insertion order.
+- Plan: docs/plans/2026-12-19-dictionary-mixed-alias-copyfrom-retry-increment-382.md.
+- gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; validation remains unverified.
