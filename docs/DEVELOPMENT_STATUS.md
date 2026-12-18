@@ -3976,3 +3976,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run `50375452244` 与 Runner Diagnostic run `50375452147` 均失败；Go CI Job `test` 报告 `runner_id=0`、`runner_name=""`、`steps=[]`。
 - [x] 无 Runner 分配、无执行步骤和测试输出，归类为 CI 基础设施故障，不作为代码测试结果，不阻塞开发。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+
+### Increment 361 — Composite Snapshot 隔离语义
+- [x] 在既有 `object/object_test.go` 增加快照隔离测试，无新增测试文件。
+- [x] Array.Values 快照不受后续源数组修改影响。
+- [x] 修改一个 Array.Values 快照不影响源数组及另一个独立快照。
+- [x] 从 Array 切片视图获取 Values 快照，验证快照与视图/根数组双向隔离；视图自身仍与根数组共享存储。
+- [x] String.Bytes 快照不受后续源字符串修改影响。
+- [x] 修改一个 String.Bytes 快照不影响源字符串及另一个独立快照。
+- [x] 从 String 切片视图获取 Bytes 快照，验证快照与视图/根字符串双向隔离；视图自身仍与根字符串共享存储。
+- [x] 验证空 Array/String 快照合法且长度为零。
+- [x] 仅验证切片/字节缓冲区隔离，不宣称 Object 内部引用值被递归深拷贝。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-composite-snapshot-isolation-increment-361.md`。
+- 测试提交：`d5033915a4d2a8a93efe062a409a018a29668a46`。
