@@ -1752,3 +1752,21 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Push workflow runs 查询未返回 workflow run；Combined commit status 返回空 status checks。
 - 没有可用 Go 命令输出；gofmt、定向/全量测试、Race / Vet / 覆盖率继续标记为未验证，不声明通过。
 - CI 未触发/未提供结果不阻塞后续增量开发。
+
+
+## 2026-12-18 BOS Parser end-to-end cross-type shared payload — Increment 203
+
+- [x] 审查 Parser 现有 BOS 对象图、Token clone、ParseSource 集成覆盖。
+- [x] 确认 exact cross-type shared-range 端到端场景的覆盖缺口。
+- [x] 归档增量计划：`docs/plans/2026-12-18-bos-parser-cross-type-shared-payload-increment-203.md`。
+- [x] 在既有 `parser/parser_test.go` 增加 `TestParseBOSCrossTypeSharedPayloadEndToEnd`，覆盖 Token 128–131。
+- [x] 通过公开 `ParseSource` 路径验证 LiteralName 与 String 共用 offset 16 / length 3 的 `foo` 数据区，并验证 AST token kind/value/text、可执行属性和 BOS 元数据。
+- [x] 无新增测试文件、无生产代码修改。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：没有真实 Go 命令输出，尚未验证。
+- 测试提交：`3994fdaf68e1c1d489f990e1a06ebad5725260fe`；计划提交：`d6eee8d124a296fdde811c1c7a113fb8bb3130de`。
+
+### Increment 203 — CI 查询结果
+
+- Push workflow runs 查询未返回 workflow run；Combined commit status 返回空 status checks。
+- 未获得 Go 命令输出；gofmt、定向/全量测试、Race / Vet / 覆盖率均未标记通过。
+- CI 未提供执行结果不阻塞后续开发。
