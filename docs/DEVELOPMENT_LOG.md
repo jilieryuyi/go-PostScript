@@ -1054,3 +1054,9 @@
 - Plan: `docs/plans/2026-12-18-lexer-binary-name-boundaries-increment-187.md`.
 - Test commit: `76d9d9a24846ed827aacdf5f44db7516204d49e5`; plan commit: `3721cacef867bea649e2f777b5f5a93f42a8a0fe`.
 - gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
+
+### Increment 187 — CI verification
+
+- Runner Diagnostic Run `50312389760` (#1347) and Go CI Run `50312389870` (#1733) failed.
+- Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
+- Tests and coverage remain unverified; CI infrastructure/log failures do not block the next increment.
