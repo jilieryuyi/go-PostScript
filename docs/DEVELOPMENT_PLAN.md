@@ -4223,3 +4223,32 @@ Append one focused test to object/object_test.go; keep Array/Dictionary access t
 
 ## Validation policy
 Do not report tests passed unless executed. Distinguish local validation from CI outcomes.
+
+
+# Increment 452 — Procedure structural references and nested access enforcement
+
+## Goal
+Clarify that Procedure is a structural Object wrapper (not an independently permissioned container) while referenced Array, String, and Dictionary instances enforce their own access modes.
+
+## Scope
+- Add one grouped regression test to object/object_test.go.
+- Place nested Array and Dictionary references inside Procedure.Children and retain their identity through a Dictionary value.
+- Restrict nested Array and Dictionary independently; access through references extracted from Procedure must still honor each object's own access checks.
+- Verify ExecuteOnly Array supports ExecutableValues but not Get, and NoAccess rejects executable snapshots.
+- Verify Procedure.Children structural metadata remains available as Object data; it does not grant bypass access to nested mutable objects.
+- No production changes unless a concrete defect is exposed; no new test files.
+
+## Checklist
+- [x] Inspect Procedure representation and confirm it is an Object with Children, not an independently permissioned runtime container.
+- [x] Inspect existing Procedure/Array/Dictionary identity coverage.
+- [x] Archive this incremental plan.
+- [ ] Add Procedure nested-access boundary regression coverage.
+- [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
+- [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
+- [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
+
+## Test organization
+Append one focused test to object/object_test.go. Keep related composite-object tests together.
+
+## Validation policy
+Do not report tests passed unless executed. Distinguish local validation from CI outcomes.
