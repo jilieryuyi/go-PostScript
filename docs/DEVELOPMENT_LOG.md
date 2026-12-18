@@ -2503,3 +2503,13 @@
 - 两个 Job 均未返回步骤详情（steps 为 null），Job 日志下载返回 HTTP 404；没有可用测试输出，无法判断失败根因。
 - 因此不把该结果表述为 VM 测试失败，也不宣称测试通过。gofmt、定向 VM 测试及 go test ./... 仍未实际执行。
 - CI 的无步骤失败不阻塞开发；后续继续按增量计划推进。
+
+
+### Increment 303 — Dictionary scope release and backing-slot integrity
+- Audited `DictionaryStack.Pop`, `end`, and `cleardictstack`. Pop already clears the removed backing slot; the missing coverage was a direct assertion that discarded dictionary pointers are released from the backing array.
+- Added `TestDictionaryScopeRemovalClearsBackingSlots` to existing `vm/vm_test.go`. The subtests exercise `end` and `cleardictstack` with initialized permanent dictionaries and two temporary scopes, retain a full-capacity view of the backing array, and assert that retained entries preserve exact pointer identity/order while all discarded slots are nil.
+- The test also verifies permanent systemdict/userdict metadata and unrelated operand-stack contents are unchanged. No production code or new test file was needed.
+- Plan: `docs/plans/2026-12-19-dictionary-scope-backing-slot-integrity-increment-303.md`.
+- Test commit: `30d19a28ba67f9c54f614cda238c57e302c11164`.
+- Validation: source/test change recorded; local gofmt, focused VM test, and `go test ./...` have not been executed and remain unverified.
+- CI: Go CI run 50356784998 and Runner Diagnostic run 50356785111 both concluded failure. Both jobs returned `steps: null`; log downloads returned HTTP 404. No test output or root cause is available. CI failure is non-blocking and is not represented as a code-test failure.
