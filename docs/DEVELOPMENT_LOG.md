@@ -2145,3 +2145,13 @@
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
 
 - Increment 273 CI inspection: Runner Diagnostic run `50344158627` (job `155304272900`) and Go CI run `50344158456` (job `155304272525`) both failed with no steps or log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
+
+### Increment 274 — centralize nearest control-marker unwinding
+- Audited marker-removal logic and found duplicated backward scans/backing-slot clearing in `operatorExit` and `ExecutionStack.removeThroughMarker`.
+- Added shared `removeNearestMarker`, preserving the actual matched kind and centralizing cleanup; delegated `removeThroughMarker` and refactored `operatorExit` to use it.
+- Added focused stack tests proving the nearest matching marker is removed, outer scope remains, discarded backing slots are zeroed, and a missing scope leaves the stack unchanged.
+- Tests remain in `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-19-vm-nearest-control-marker-unwinding-increment-274.md`.
+- Production commits: `1b4eb6ef2e0a4eebd04670fa8a6b1a9d02fb4e73`, `3688f2529bb05f4fdaeac406d7fcd8199158475e`.
+- Test commit: `f43a322d2265bf7d472dcf3563ed673adcfa0889`.
+- gofmt and Go tests have not yet been executed; no passing result is claimed.
