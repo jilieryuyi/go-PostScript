@@ -95,3 +95,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting and tests not executed; CI pending.
 
 - Batch 14 CI #2222 and diagnostic #1836 failed without job steps/log URLs; root cause unknown. Local tests not executed; no pass claimed.
+
+
+## Batch 15 — String putinterval access atomicity
+- [x] Added ExecuteOnly/NoAccess source and destination failure coverage in vm/vm_test.go.
+- [x] No new test file or production change.
+- [ ] Local formatting and tests not executed; CI pending.
