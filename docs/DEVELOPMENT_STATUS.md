@@ -3531,3 +3531,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-vm-dictionary-copy-operator-increment-333.md`。
 - [ ] CI 待检查。
 - VM 测试提交：`a17944fe7b131cf4da7d4d6fbdd591d8ae19767c`。
+
+
+### Increment 333 — CI 与运行验证结果
+- [x] VM 测试提交 `a17944fe7b131cf4da7d4d6fbdd591d8ae19767c` 触发 Go CI run `50368370827` 与 Runner Diagnostic run `50368370930`，均失败。
+- [x] 两个 Job（`155388435330`、`155388435117`）均返回 `steps: null`、`logs_url: null`，无可用执行日志。
+- [ ] gofmt、定向 VM 测试、`go test ./...` 未实际执行，验证未确认。
+- [x] CI 故障不阻塞开发；本增量计划、状态、日志均已归档。
