@@ -2311,5 +2311,5 @@
 - [x] Verify capacity-failure atomicity, exact-capacity retry, deletion of one alias, independent replacement insertion, and later CopyFrom reconciliation.
 - [x] Verify shared identity, insertion order, replacement isolation, and explicit cycle teardown.
 - [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] Go CI run 50379318304 and Runner Diagnostic run 50379318309 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
 - [x] Archive plan: docs/plans/2026-12-19-dictionary-shared-cycle-alias-reconciliation-increment-374.md.
