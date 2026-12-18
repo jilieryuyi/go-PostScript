@@ -1888,3 +1888,11 @@
 - The test enters with cursor 1 and depth 1, asserts the original BOS error and source location, and repeats the direct parse to verify cursor/depth remain unchanged.
 - Kept the regression in the existing Parser test file; no production implementation changes.
 - Plan and cumulative records archived. Runtime Go validation remains pending.
+
+
+### Increment 246 — repeated BOS token expansion isolation
+- Audited existing coverage for cyclic reference paths, root-level expansion isolation, partial-program failure behavior, and cross-token BOS graph cloning.
+- Added `TestParseRepeatedBOSTokensResetCycleExpansionState` to cover a gap: two separate BOS tokens reuse the same self-referential sequence.
+- The test checks each token independently materializes a finite cycle, preserves its own source span, and produces distinct AST nodes whose mutation is isolated.
+- No production implementation changes; the test remains in the existing Parser test module.
+- Plan and cumulative records archived. Runtime Go validation remains pending.
