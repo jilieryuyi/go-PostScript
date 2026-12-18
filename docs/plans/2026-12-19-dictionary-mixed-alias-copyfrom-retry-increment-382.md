@@ -15,7 +15,7 @@ Verify that mixed string/name and integer/real aliases are normalized before cap
 - [x] Verify all aliases resolve to reconciled values and global order remains stable.
 - [x] Keep production code unchanged and tests consolidated in object/object_test.go.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified in this environment.
-- [ ] Inspect push CI; infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Go CI run 50381581091 and Runner Diagnostic run 50381581210 failed with empty job step lists; no test command executed, classify as runner infrastructure failure and continue.
 
 ## Scope
 Test-only coverage for atomic capacity failure and recovery across mixed key-equivalence families, followed by delete/reinsert and reconciliation.
