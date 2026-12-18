@@ -2836,3 +2836,10 @@
 - Plan commit: 296f2fc2483bf58fca0a90f26b52aa64852bec38; implementation commit: da1a45711ce52c1e050d02103e36eabae2eeaff8; test commits: f0488ffa7c553378ab1cd7c31facabb8ecc8e8d1 and f48d0a0c02777dc282ed8c3bf444af915a1680b2.
 - Runtime validation: gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
 - CI: pending inspection; runner startup failures do not block development.
+
+
+### Increment 327 — CI and runtime validation diagnosis
+- Runner Diagnostic run `50365921802` and Go CI run `50365921209` both failed for test commit `f48d0a0c02777dc282ed8c3bf444af915a1680b2`.
+- Jobs `155379888915` and `155379886551` returned `steps: null` and `logs_url: null`; no test steps or logs were available.
+- Attempted to clone main locally for test execution; git failed with `Could not resolve host: github.com`. The repository could not be downloaded into the execution environment.
+- gofmt, focused object tests, and `go test ./...` remain unexecuted and unverified. CI/DNS failures are not treated as code-test failures; development continues.
