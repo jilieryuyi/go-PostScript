@@ -1236,3 +1236,5 @@
 - 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-29.md`。
 - 在既有 `lexer/lexer_test.go` 增加 `FuzzDecodeNameEscapesMatchesReference`，直接测试 `decodeName` 的任意字节输入，并用独立参考算法验证 `#xx` 转义结果及非法转义拒绝行为。
 - 未新增测试文件或修改生产代码。Go 执行与 coverprofile 待验证；100% 未验收。
+
+- 增量 29 的 Go CI #1414 / Runner Diagnostic #789 均无 job steps、无 logs；未执行 Go tests / fuzz / coverage，L29-05 仍待执行。
