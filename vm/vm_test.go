@@ -4965,7 +4965,6 @@ func TestDictStackValidationFailuresPreserveOperandsAndArray(t *testing.T) {
 	for _, test := range []struct {
 		name  string
 		input object.Object
-		check func(*testing.T)
 	}{
 		{
 			name:  "wrong operand type",
@@ -4981,7 +4980,6 @@ func TestDictStackValidationFailuresPreserveOperandsAndArray(t *testing.T) {
 				array, _ := object.NewArray(0)
 				return object.Object{Kind: object.ArrayKind, Value: array}
 			}(),
-			check: func(t *testing.T) {},
 		},
 		{
 			name: "read-only array",
@@ -5035,7 +5033,7 @@ func TestDictStackValidationFailuresPreserveOperandsAndArray(t *testing.T) {
 					t.Fatalf("failed dictstack changed array length from %d to %d", len(before), len(after))
 				}
 				for index := range before {
-					if after[index] != before[index] {
+					if after[index].Kind != before[index].Kind || after[index].Value != before[index].Value || after[index].Executable != before[index].Executable {
 						t.Fatalf("failed dictstack changed array element %d: %#v, want %#v", index, after[index], before[index])
 					}
 				}
