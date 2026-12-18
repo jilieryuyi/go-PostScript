@@ -528,6 +528,68 @@ func TestArrayFromChildrenAppendCapacityAndReallocation(t *testing.T) {
 	})
 }
 
+func TestArrayFromChildrenEmptyAndRepeatedAppendGrowth(t *testing.T) {
+	t.Run("zero capacity empty view reallocates immediately", func(t *testing.T) {
+		backing := []Object{{Kind: IntegerKind, Value: int64(7)}}
+		empty := backing[:0:0]
+		array := ArrayFrom([]Object{
+			{Kind: ArrayKind, Children: empty},
+			{Kind: ProcedureKind, Children: backing},
+		})
+
+		left, err := array.Get(0)
+		if err != nil { t.Fatal(err) }
+		right, err := array.Get(1)
+		if err != nil { t.Fatal(err) }
+		left.Children = append(left.Children, Object{Kind: BooleanKind, Value: true})
+		if len(left.Children) != 1 || left.Children[0].Kind != BooleanKind {
+			t.Fatalf("append to zero-capacity view = %#v", left.Children)
+		}
+		if got := right.Children[0]; got.Kind != IntegerKind || got.Value != int64(7) {
+			t.Fatalf("zero-capacity append modified sibling storage: %#v", got)
+		}
+		if len(empty) != 0 || cap(empty) != 0 {
+			t.Fatalf("original empty view changed: len=%d cap=%d", len(empty), cap(empty))
+		}
+	})
+
+	t.Run("repeated append crosses capacity once", func(t *testing.T) {
+		backing := make([]Object, 2, 3)
+		backing[0] = Object{Kind: IntegerKind, Value: int64(10)}
+		backing[1] = Object{Kind: IntegerKind, Value: int64(20)}
+		leftView := backing[:2]
+		siblingView := backing[1:2]
+		array := ArrayFrom([]Object{
+			{Kind: ArrayKind, Children: leftView},
+			{Kind: ProcedureKind, Children: siblingView},
+		})
+
+		left, err := array.Get(0)
+		if err != nil { t.Fatal(err) }
+		sibling, err := array.Get(1)
+		if err != nil { t.Fatal(err) }
+		// First append consumes the sole spare slot in the shared backing array.
+		left.Children = append(left.Children, Object{Kind: BooleanKind, Value: true})
+		if got := sibling.Children[:1][0]; got.Kind != IntegerKind || got.Value != int64(20) {
+			t.Fatalf("first append unexpectedly changed sibling's visible element: %#v", got)
+		}
+		if got := sibling.Children[:1:1]; len(got) != 1 {
+			t.Fatalf("sibling view length = %d, want 1", len(got))
+		}
+		// The second append exceeds capacity and detaches the local left view.
+		left.Children = append(left.Children, Object{Kind: IntegerKind, Value: int64(40)})
+		if len(left.Children) != 4 || left.Children[2].Kind != BooleanKind || left.Children[3].Value != int64(40) {
+			t.Fatalf("left view after capacity growth = %#v", left.Children)
+		}
+		if got := sibling.Children[0]; got.Kind != IntegerKind || got.Value != int64(20) {
+			t.Fatalf("repeated append altered sibling's original view: %#v", got)
+		}
+		if len(leftView) != 2 || len(siblingView) != 1 {
+			t.Fatalf("stored view lengths changed: left=%d sibling=%d", len(leftView), len(siblingView))
+		}
+	})
+}
+
 func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)
