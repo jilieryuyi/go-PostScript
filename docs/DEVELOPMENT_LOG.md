@@ -4792,3 +4792,5 @@
 - Reused vm/vm_test.go and added one shared failure helper; no new test file.
 - Plan: docs/plans/2026-12-19-vm-putinterval-invalid-ranges-atomicity-increment-499.md.
 - Local gofmt and Go tests have not been executed; CI pending.
+
+- Increment 499 CI: Go CI Run 50411390708 and Runner Diagnostic Run 50411390713 failed for test commit a00eec13. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
