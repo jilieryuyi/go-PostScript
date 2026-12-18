@@ -473,7 +473,7 @@ func TestDictionarySupportedScalarKeyKindsRoundTrip(t *testing.T) {
 		{Kind: RealKind, Value: 2.5},
 		{Kind: BooleanKind, Value: true},
 		{Kind: StringKind, Value: "scalar"},
-		{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 23, Literal: true}},
+		{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: true}},
 	}
 	dictionary, err := NewDictionary(len(keys))
 	if err != nil { t.Fatal(err) }
@@ -1466,8 +1466,8 @@ func TestDictionaryStringAndNameKeysShareCanonicalIdentity(t *testing.T) {
 	}{
 		{name: "string and executable name", left: Object{Kind: StringKind, Value: "alpha"}, right: Object{Kind: NameKind, Value: "alpha", Executable: true}, want: "alpha"},
 		{name: "literal and immediate name", left: Object{Kind: LiteralNameKind, Value: "beta"}, right: Object{Kind: ImmediateNameKind, Value: "beta"}, want: "beta"},
-		{name: "string and encoded system name", left: Object{Kind: StringKind, Value: "get"}, right: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 23, Literal: false}}, want: "get"},
-		{name: "encoded literal flag is ignored", left: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 23, Literal: true}}, right: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 23, Literal: false}}, want: "get"},
+		{name: "string and encoded system name", left: Object{Kind: StringKind, Value: "get"}, right: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: false}}, want: "get"},
+		{name: "encoded literal flag is ignored", left: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: true}}, right: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: false}}, want: "get"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
