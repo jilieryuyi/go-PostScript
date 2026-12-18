@@ -669,3 +669,14 @@
 - [x] 验证 256 层引用数组超过默认深度时失败，并检查状态回滚和错误缓存。
 - [x] 复用 parser/parser_test.go；无生产代码修改、无新增测试文件。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
+
+
+### Increment 158 — BOS 顶层对象隔离与失败原子性
+
+- [x] 审计现有覆盖：已有共享引用、循环路径清理和 BOS 物化失败游标测试，但缺少跨顶层根的循环路径隔离组合验证。
+- [x] 新增 TestParseBOSIsolatesTopLevelExpansionAndFailure。
+- [x] 验证第一个顶层根形成循环后，第二个根仍能独立展开同一引用子图。
+- [x] 验证后续顶层根损坏时 Parse 返回 nil Program，不泄漏之前已解析的前缀节点。
+- [x] 验证错误定位、游标/深度状态和 Parse 错误缓存。
+- [x] 复用 parser/parser_test.go；无生产代码修改、无新增测试文件。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
