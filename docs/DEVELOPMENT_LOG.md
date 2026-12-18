@@ -3398,3 +3398,11 @@
 - Go CI run 50377527032 and Runner Diagnostic run 50377527003 failed with empty job step lists; no test command ran.
 - Classified as runner infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+
+### Increment 368 — Dictionary repeated numeric-alias CopyFrom normalization
+- Added one grouped regression test to existing object/object_test.go; no new test file or production changes.
+- Exercised legacy source snapshots containing Integer/Real aliases over repeated CopyFrom rounds; checked last-alias-wins semantics, destination key identity/order, exact-capacity success, and atomic overflow failure.
+- Verified snapshots from earlier successful rounds remain unchanged.
+- Plan: docs/plans/2026-12-19-dictionary-repeated-numeric-alias-copy-increment-368.md.
+- gofmt, focused Dictionary tests, and go test ./... have not yet been executed; runtime validation remains unverified.
