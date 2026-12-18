@@ -8702,3 +8702,70 @@ func TestParseBOSDepthBudgetAcrossAllASCIICompositeKinds(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseBOSDefaultDepthLimitCoversReferencedArrayChains ensures the
+// constructor's default depth limit also bounds deeply nested Type 9 arrays.
+func TestParseBOSDefaultDepthLimitCoversReferencedArrayChains(t *testing.T) {
+	makeTokens := func(arrayCount int) []lexer.Token {
+		objects := make([]lexer.BinaryObject, arrayCount+1)
+		for i := 0; i < arrayCount; i++ {
+			objects[i] = lexer.BinaryObject{
+				Type:   9,
+				Length: 1,
+				Value:  lexer.BinaryArrayReference{Offset: i + 1, Length: 1},
+			}
+		}
+		objects[arrayCount] = lexer.BinaryObject{Type: 1, Value: int64(256)}
+		return []lexer.Token{
+			{
+				Kind: lexer.BinaryObjectSequence,
+				Value: &lexer.BinaryObjectSequence{
+					TopLevelCount: 1,
+					Objects:       objects,
+				},
+			},
+			{Kind: lexer.EOF},
+		}
+	}
+
+	t.Run("accepts 255 referenced arrays at default depth 256", func(t *testing.T) {
+		program, err := NewWithMaxDepth(makeTokens(255), 0).Parse()
+		if err != nil {
+			t.Fatalf("default depth should accept 255 referenced arrays: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("program = %#v, want one BOS wrapper", program)
+		}
+		node := program.Nodes[0]
+		if node.Kind != ArrayNode || len(node.Children) != 1 {
+			t.Fatalf("BOS wrapper = %#v, want one root reference", node)
+		}
+		for i := 0; i < 255; i++ {
+			if node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 1 {
+				t.Fatalf("reference level %d = %#v, want one-child array", i+1, node.Children[0])
+			}
+			node = Node{Kind: ArrayNode, Children: node.Children[0].Children}
+		}
+		if got := node.Children[0].Token.Value; got != int64(256) {
+			t.Fatalf("terminal value = %#v, want int64(256)", got)
+		}
+	})
+
+	t.Run("rejects 256 referenced arrays beyond default depth 256", func(t *testing.T) {
+		p := NewWithMaxDepth(makeTokens(256), 0)
+		_, err := p.Parse()
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+			t.Fatalf("Parse() error = %#v, want binary object nesting depth exceeded", err)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Errorf("parser state after depth failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+		firstErr := err
+		_, cachedErr := p.Parse()
+		if cachedErr != firstErr {
+			t.Errorf("cached error = %#v, want same error instance %#v", cachedErr, firstErr)
+		}
+	})
+}
