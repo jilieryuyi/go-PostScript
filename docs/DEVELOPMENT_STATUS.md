@@ -5904,6 +5904,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证最终 backing storage 精确内容及成功后操作数消费。
 - [x] 测试集中在既有 vm/vm_test.go，无新增测试文件。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
-- [ ] CI 待查询。
+- [x] CI 已复查；Go CI 与 Runner Diagnostic 均失败，steps=null、日志 BlobNotFound，根因未知；不阻塞后续增量。
 - 计划归档：docs/plans/2026-12-19-vm-putinterval-overlapping-composites-increment-497.md。
 - 测试提交：f004ae75f931eddb2cb24b479c1e5771dd8833ca。
+
+- Increment 497 CI 复查：Go CI Run 50411023776、Runner Diagnostic Run 50411023860 均失败；两个 Job 的 steps=null，日志下载均返回 BlobNotFound。无法确认失败根因。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
