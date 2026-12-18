@@ -2143,3 +2143,5 @@
 - Production commits: `46a3b0788100be74b358ee2f727fda5e85e78047`, `186e33f39735c8ea3d769a9dabedd09a00460b8f`.
 - Test commits: `88c795f827fc5ac9b21b50efbc4cfc0b085ebcbe`, `8c737165da3ee464d371914e7a16f3b60754e551`.
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
+
+- Increment 273 CI inspection: Runner Diagnostic run `50344158627` (job `155304272900`) and Go CI run `50344158456` (job `155304272525`) both failed with no steps or log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
