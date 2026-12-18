@@ -1529,3 +1529,5 @@
 - [x] Archived correction at `docs/plans/2026-12-19-vm-execstack-contract-increment-265.md`.
 - [ ] Local gofmt and focused/full Go tests remain unexecuted because the environment cannot resolve github.com; no pass is claimed.
 - [ ] CI status for the test commit remains to be checked; runner failures do not block further work.
+
+- [x] CI checked for test commit `83c50a72922e72bad80d24a7bfbc760264dfe195`: Go CI run 50340834943 and Runner Diagnostic run 50340834915 failed with empty job-step lists. No Go tests ran; local formatting/tests remain unverified.
