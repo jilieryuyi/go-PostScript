@@ -10187,3 +10187,83 @@ func TestArraySnapshotsPreserveStructuralChildrenSharing(t *testing.T) {
 		t.Fatalf("detached executable slot changed unexpectedly: %#v", executable[0])
 	}
 }
+
+
+func TestDictionaryArraySnapshotsPreserveMultiHopChildrenSharing(t *testing.T) {
+	key := Object{Kind: LiteralNameKind, Value: "graph"}
+	dictionary, err := NewDictionary(1)
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
+	original := Object{
+		Kind: ArrayKind,
+		Children: []Object{{
+			Kind: ArrayKind,
+			Children: []Object{{Kind: IntegerKind, Value: int64(1)}},
+		}},
+	}
+	if err := dictionary.Put(key, original); err != nil {
+		t.Fatalf("Dictionary.Put: %v", err)
+	}
+
+	entries := dictionary.Entries()
+	if len(entries) != 1 || len(entries[0].Value.Children) != 1 {
+		t.Fatalf("Entries snapshot = %#v", entries)
+	}
+	array := ArrayFrom(entries[0].Value.Children)
+	values, err := array.Values()
+	if err != nil {
+		t.Fatalf("Array.Values: %v", err)
+	}
+	if len(values) != 1 || len(values[0].Children) != 1 {
+		t.Fatalf("Array.Values snapshot = %#v", values)
+	}
+
+	// Each API detaches its own outer slots, while the nested Children
+	// backing array remains shared across Dictionary -> Entries -> Array -> Values.
+	values[0].Children[0].Value = int64(42)
+	stored, found, err := dictionary.Get(key)
+	if err != nil || !found {
+		t.Fatalf("Dictionary.Get after leaf mutation: found=%v err=%v", found, err)
+	}
+	if got := stored.Children[0].Children[0].Value; got != int64(42) {
+		t.Fatalf("nested leaf through Dictionary = %#v, want 42", got)
+	}
+
+	// Replacing the outer Entry value is local to the Entries snapshot.
+	entries[0].Value = Object{Kind: IntegerKind, Value: int64(100)}
+	stored, found, err = dictionary.Get(key)
+	if err != nil || !found || stored.Kind != ArrayKind {
+		t.Fatalf("replacing Entry snapshot value changed Dictionary: %#v found=%v err=%v", stored, found, err)
+	}
+
+	// Replacing the Array's element is local to Array storage, and replacing
+	// the Values slot is local to that returned snapshot.
+	if err := array.Put(0, Object{Kind: IntegerKind, Value: int64(200)}); err != nil {
+		t.Fatalf("Array.Put: %v", err)
+	}
+	if got, err := array.Get(0); err != nil || got.Kind != IntegerKind || got.Value != int64(200) {
+		t.Fatalf("Array slot after Put = %#v err=%v", got, err)
+	}
+	values[0] = Object{Kind: IntegerKind, Value: int64(300)}
+	if got, err := array.Get(0); err != nil || got.Kind != IntegerKind || got.Value != int64(200) {
+		t.Fatalf("Values slot replacement changed Array: %#v err=%v", got, err)
+	}
+	stored, found, err = dictionary.Get(key)
+	if err != nil || !found || stored.Children[0].Kind != ArrayKind {
+		t.Fatalf("Array slot replacement leaked into Dictionary: %#v found=%v err=%v", stored, found, err)
+	}
+	if got := stored.Children[0].Children[0].Value; got != int64(42) {
+		t.Fatalf("shared nested leaf changed after slot replacement = %#v, want 42", got)
+	}
+
+	freshEntries := dictionary.Entries()
+	freshArray := ArrayFrom(freshEntries[0].Value.Children)
+	freshValues, err := freshArray.Values()
+	if err != nil {
+		t.Fatalf("fresh Array.Values: %v", err)
+	}
+	if got := freshValues[0].Children[0].Value; got != int64(42) {
+		t.Fatalf("fresh multi-hop snapshot leaf = %#v, want 42", got)
+	}
+}
