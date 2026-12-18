@@ -11019,3 +11019,29 @@ func TestCVINumericStringOutsideInt64RangePreservesOperand(t *testing.T) {
 		})
 	}
 }
+
+
+func TestExecutableConversionOperatorsRejectIncompleteContexts(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	for _,name:=range []string{"cvx","cvlit"} {
+		t.Run(name+"/nil-context",func(t *testing.T){
+			if err:=registry.Execute(name,nil);err==nil{t.Fatalf("%s accepted nil context",name)}
+		})
+		t.Run(name+"/missing-stack",func(t *testing.T){
+			if err:=registry.Execute(name,&ExecutionContext{});err==nil{t.Fatalf("%s accepted missing operand stack",name)}
+		})
+	}
+}
+
+func TestCVRRejectsNonFiniteRealAndPreservesOperand(t *testing.T) {
+	for _,value:=range []float64{math.NaN(),math.Inf(1),math.Inf(-1)} {
+		t.Run(strconv.FormatFloat(value,'g',-1,64),func(t *testing.T){
+			context,err:=NewExecutionContext(4,1,10);if err!=nil{t.Fatal(err)}
+			input:=object.Object{Kind:object.RealKind,Value:value}
+			_ = context.OperandStack.Push(input)
+			if err:=NewStandardOperatorRegistry().Execute("cvr",context);err==nil{t.Fatal("non-finite real accepted")}
+			got,err:=context.OperandStack.Peek(0);if err!=nil{t.Fatal(err)}
+			if got.Kind!=input.Kind||!reflect.DeepEqual(got.Value,input.Value){t.Fatalf("operand changed: %#v",got)}
+		})
+	}
+}
