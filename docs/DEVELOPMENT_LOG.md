@@ -1794,3 +1794,10 @@
 - No production code change and no additional test file.
 - Plan: `docs/plans/2026-12-18-parser-resolver-source-error-increment-233.md`.
 - Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+### Increment 234 — nil system-name resolver API equivalence
+- Added a Parser API equivalence test for `ParseSource` and `ParseSourceWithSystemNameResolver(source, nil)`.
+- Covered executable/literal Type 3 references and Type 6 immediately evaluated names; asserted deep AST equality and unresolved encoded-name metadata.
+- No production code change or extra test file.
+- Plan: `docs/plans/2026-12-18-parser-nil-system-name-resolver-increment-234.md`.
+- Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
