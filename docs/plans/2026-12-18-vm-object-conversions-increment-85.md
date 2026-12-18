@@ -24,7 +24,7 @@ Implement core PostScript object introspection, access restriction, execution-at
 - [x] P85-05: Implement `cvi`, `cvr`, and `cvn` with range and parse validation.
 - [x] P85-06: Add consolidated tests for types, aliases, permissions, conversion, and failure preservation.
 - [ ] P85-07: Run gofmt, go test ./..., race, vet, fuzz, and lexer/parser coverprofiles.
-- [ ] P85-08: Inspect Go CI and Runner Diagnostic; infrastructure failures do not block development.
+- [x] P85-08: Inspect Go CI and Runner Diagnostic; both latest jobs failed before runner startup.
 
 ## Deferred
 
@@ -32,4 +32,4 @@ Implement core PostScript object introspection, access restriction, execution-at
 
 ## Validation
 
-Implementation tasks P85-02 through P85-06 are complete. `cvs` / `cvrs` are deferred to a later increment pending the exact string-buffer semantics. Do not report tests or coverage as passed unless actually executed against the current repository. Keep all changes and plan updates on `main`.
+Implementation tasks P85-02 through P85-06 are complete. `cvs` / `cvrs` are deferred to a later increment pending the exact string-buffer semantics. Latest Go CI `50274324296` and Runner Diagnostic `50274324400` both report `runner_id: 0`, `steps: 0` (runner infrastructure failure, not a Go test result). Container Go version is `go1.23.2`; `git ls-remote` cannot resolve `github.com`, so gofmt, go test, race, vet, fuzz, and coverage remain unexecuted. Do not report tests or coverage as passed unless actually executed against the current repository. Keep all changes and plan updates on `main`.
