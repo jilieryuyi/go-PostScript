@@ -3156,3 +3156,8 @@
 - Plan: `docs/plans/2026-12-19-dictionary-delete-numeric-alias-sequence-increment-349.md`.
 - Test commits: `d43f29f85866cd48c3acd880bef3922ea7613ec2` and assertion correction `4de420d2a27715150c0d6c62b36dbf58254154cc`.
 - gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
+
+### Increment 349 — CI and runtime validation diagnosis
+- Go CI run `50372842443` (job `155403974780`) failed with no execution steps; log download returned BlobNotFound and no Go test output.
+- Runner Diagnostic run `50372842412` (job `155403974277`) was still queued at inspection; it had no execution steps and log download returned BlobNotFound, so no diagnostic result was available yet.
+- gofmt, focused object tests, and `go test ./...` remain unexecuted; validation is unverified. CI runner/log infrastructure issues do not block development.
