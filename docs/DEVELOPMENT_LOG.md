@@ -1203,3 +1203,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Normalized the dictionary delimiter byte literal in the existing Parser test file.
 - Runner Diagnostic #837 failed before runner allocation (`runner_id=0`, `steps=[]`). Go CI #1420 was queued at the latest check; no test or coverage result is available.
+
+
+## 2026-12-18 — Parser BOS metadata boundary matrix increment 34
+
+- BOS 元数据审计补齐 Type 2 fixed-point scale 上界：现有拒绝测试验证 32，本轮增加 31 应被接受的直接回归测试。
+- 不支持 BOS object type 的拒绝用例由 Type 7 扩展为 Type 7、Type 8。
+- 所有测试仍集中在 parser/parser_test.go，没有生产代码变更或新增测试文件。Go 执行和 coverprofile 仍待可用 Runner。
