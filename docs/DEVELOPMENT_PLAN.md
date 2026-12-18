@@ -1444,3 +1444,11 @@
 - [x] No production code changes and no new test file.
 - [ ] Local gofmt and focused/full Go tests were not executed in this environment; no passing test claim is made.
 - CI status is checked after the test commit; runner failures remain non-blocking.
+
+
+## Increment 257 — core dictionary operators
+- [x] Extended VM `length` to support dictionaries (entry count).
+- [x] Extended `get` and `put` to support dictionary key/value operations while retaining existing array/string behavior.
+- [x] Added and registered `maxlength`, `known`, and `undef`.
+- [x] Added `TestDictionaryCoreOperatorsAndFailureAtomicity` to existing `vm/vm_test.go`, covering success paths, missing-key get, and readonly mutation failures with operands preserved.
+- [ ] Local gofmt and Go tests are not available in this execution environment; validation status will be updated after CI inspection.
