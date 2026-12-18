@@ -4339,10 +4339,10 @@ func TestAdvanceOpaqueRejectsInvalidAdvanceState(t *testing.T) {
 
 func TestBinarySequenceLengthFitsUsesFullInputWidth(t *testing.T) {
 	tests := []struct {
-		name       string
-		totalSize  uint32
+		name        string
+		totalSize   uint32
 		inputLength uint64
-		want       bool
+		want        bool
 	}{
 		{name: "equal length", totalSize: 128, inputLength: 128, want: true},
 		{name: "input is longer", totalSize: 128, inputLength: 129, want: true},
