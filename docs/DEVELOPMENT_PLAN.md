@@ -1306,3 +1306,13 @@ go test -cover ./...
 - P73-07：待执行。Go CI `50267673292` 与 Runner Diagnostic `50267673343` 均失败且 steps 为 null，未执行 gofmt / go test / race / vet / fuzz。
 - P73-08：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
 - 当前字典仅提供数据结构与有限标量键相等规则，不代表完整 PLRM 字典操作符、访问控制或复合键引用身份语义。
+
+
+## 增量计划 2026-12-18-74：运行时数组与字符串容器
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-74.md`
+
+- P74-01 至 P74-07：已完成。新增 `object/composite.go`，提供 Array、String 与 Access；实现索引读写、边界检查、长度、快照、区间视图和执行权限查询。访问属性包括 ReadWrite / ReadOnly / ExecuteOnly / NoAccess，权限只能收紧，不能重新开放。数组和字符串区间视图共享底层存储并继承源对象权限；Values / Bytes 返回独立快照。测试集中追加到 `object/object_test.go`，覆盖区间别名、快照、权限、字节长度、边界、空值和 nil receiver。README 已说明语义边界。
+- P74-08：待执行。Go CI `50268305120` 与 Runner Diagnostic `50268305187` 均失败且 steps 为 null，未执行 gofmt / go test / race / vet / fuzz。
+- P74-09：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
+- 运行时容器尚未接入 PostScript 运算符分派或 VM 操作数栈；完整 PLRM 访问属性及运算符符合性仍待实现。
