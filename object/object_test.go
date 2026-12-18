@@ -11875,3 +11875,89 @@ func TestBoundedSliceCapacitySurvivesArrayAndDictionaryCopies(t *testing.T) {
 		}
 	})
 }
+
+
+func TestBoundedStringSliceIdentitySurvivesCompositeObjectCopies(t *testing.T) {
+	root := NewString([]byte("abcdef"))
+	view, err := root.Slice(1, 4)
+	if err != nil { t.Fatalf("root.Slice: %v", err) }
+	sibling, err := root.Slice(4, 6)
+	if err != nil { t.Fatalf("sibling Slice: %v", err) }
+	if cap(view.bytes) != view.Len() || cap(sibling.bytes) != sibling.Len() {
+		t.Fatalf("initial String view capacities = %d/%d; lengths = %d/%d",
+			cap(view.bytes), cap(sibling.bytes), view.Len(), sibling.Len())
+	}
+
+	array := ArrayFrom([]Object{
+		{Kind: StringKind, Value: root},
+		{Kind: StringKind, Value: view},
+		{Kind: StringKind, Value: sibling},
+	})
+	arrayValues, err := array.Values()
+	if err != nil { t.Fatalf("Array.Values: %v", err) }
+	copiedView, ok := arrayValues[1].Value.(*String)
+	if !ok || copiedView != view {
+		t.Fatalf("Array snapshot String view identity = %p (%T), want %p", copiedView, arrayValues[1].Value, view)
+	}
+	if cap(copiedView.bytes) != copiedView.Len() {
+		t.Fatalf("Array snapshot widened String view capacity: cap=%d len=%d", cap(copiedView.bytes), copiedView.Len())
+	}
+
+	source, err := NewDictionary(3)
+	if err != nil { t.Fatalf("NewDictionary source: %v", err) }
+	destination, err := NewDictionary(3)
+	if err != nil { t.Fatalf("NewDictionary destination: %v", err) }
+	keys := []Object{
+		{Kind: LiteralNameKind, Value: "root-string"},
+		{Kind: LiteralNameKind, Value: "view-string"},
+		{Kind: LiteralNameKind, Value: "sibling-string"},
+	}
+	values := []Object{
+		{Kind: StringKind, Value: root},
+		{Kind: StringKind, Value: view},
+		{Kind: StringKind, Value: sibling},
+	}
+	for i := range keys {
+		if err := source.Put(keys[i], values[i]); err != nil { t.Fatalf("source.Put(%d): %v", i, err) }
+	}
+	if err := destination.CopyFrom(source); err != nil { t.Fatalf("Dictionary.CopyFrom: %v", err) }
+	entries := destination.Entries()
+	if len(entries) != 3 { t.Fatalf("Entries length = %d; want 3", len(entries)) }
+	for i, want := range []*String{root, view, sibling} {
+		got, found, err := destination.Get(keys[i])
+		if err != nil || !found { t.Fatalf("destination.Get(%d): found=%v err=%v", i, found, err) }
+		payload, ok := got.Value.(*String)
+		if !ok || payload != want {
+			t.Fatalf("Dictionary payload %d identity = %p (%T), want %p", i, payload, got.Value, want)
+		}
+		if cap(payload.bytes) != payload.Len() && i != 0 {
+			t.Fatalf("Dictionary String view %d capacity = %d; length = %d", i, cap(payload.bytes), payload.Len())
+		}
+		if entries[i].Value.Value != want {
+			t.Fatalf("Entries snapshot %d payload = %#v; want original String pointer %p", i, entries[i].Value.Value, want)
+		}
+	}
+
+	if err := view.Put(0, 'X'); err != nil { t.Fatalf("view.Put: %v", err) }
+	if got, err := root.Text(); err != nil || got != "aXcdef" {
+		t.Fatalf("root after copied-view alias mutation = %q, %v; want aXcdef", got, err)
+	}
+	if err := copiedView.Put(1, 'Y'); err != nil { t.Fatalf("copiedView.Put: %v", err) }
+	if got, err := root.Text(); err != nil || got != "aXYdef" {
+		t.Fatalf("root after Array snapshot alias mutation = %q, %v; want aXYdef", got, err)
+	}
+
+	extended := append(copiedView.bytes, 'Z')
+	if len(extended) != copiedView.Len()+1 || extended[len(extended)-1] != 'Z' {
+		t.Fatalf("append to copied String view = %q", extended)
+	}
+	if got, err := root.Text(); err != nil || got != "aXYdef" {
+		t.Fatalf("root after append to copied view = %q, %v; want aXYdef", got, err)
+	}
+	if got, err := sibling.Text(); err != nil || got != "ef" {
+		t.Fatalf("sibling String view after append = %q, %v; want ef", got, err)
+	}
+	if cap(copiedView.bytes) != copiedView.Len() {
+		t.Fatalf("copied String view capacity changed: cap=%d len=%d", cap(copiedView.bytes), copiedView.Len())
+	}
+}

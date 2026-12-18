@@ -4549,3 +4549,36 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ## Validation policy
 未实际执行不得标记测试通过；本地测试与 CI 状态分别记录。
+
+
+# Increment 483 — String Slice 身份、别名与容量边界跨复合对象复制
+
+## Goal
+补齐 String 与 Array 的嵌套对象复制一致性覆盖：String Slice 作为 Object.Value 经 ArrayFrom/Values 和 Dictionary.Put/CopyFrom/Get/Entries 流转时，应保留 String 对象身份、共享底层字节存储及 Slice 容量上限。
+
+## Scope
+- 在既有 object/object_test.go 增加一个组合测试，不新增测试文件。
+- 创建 String 根视图、非零偏移子视图和相邻兄弟视图。
+- 将根 String 与子视图分别放入 Array 和 Dictionary，验证 Values / CopyFrom / Get / Entries 不会替换 String 指针。
+- 通过原始视图、Array 快照中的视图指针进行写入，验证根 String 共享字节可见。
+- 对复制得到的受限视图底层 bytes 执行 append，验证不会覆盖根对象或相邻兄弟视图。
+- 不修改生产代码，除非回归测试揭示明确缺陷。
+
+## Checklist
+- [x] 检查 Object.Value 的 String 表示及现有 String Slice / Array / Dictionary 别名测试。
+- [x] 确认现有测试覆盖 String 指针身份和共享字节，但缺少容量边界跨 Array/Dictionary 复制的集中验证。
+- [x] 归档本轮增量计划。
+- [x] 增加 TestBoundedStringSliceIdentitySurvivesCompositeObjectCopies。
+- [x] 覆盖 ArrayFrom / Values 保留 String 根对象及受限视图指针。
+- [x] 覆盖 Dictionary Put / CopyFrom / Get / Entries 保留 String 指针身份和视图容量。
+- [x] 覆盖跨路径别名写入及 append 不越过视图边界。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] 执行 gofmt、go test ./object 与 go test ./...；执行结果待验证。
+- [ ] 查询 Push CI / Runner Diagnostic；CI 失败不阻塞后续开发。
+- [ ] 根据真实验证结果更新 DEVELOPMENT_STATUS.md 与 DEVELOPMENT_LOG.md。
+
+## Test organization
+测试追加到 object/object_test.go 的 String Slice / composite payload 生命周期测试区域，不新增测试文件。
+
+## Validation policy
+未实际执行不得标记测试通过；本地测试与 CI 状态分别记录。
