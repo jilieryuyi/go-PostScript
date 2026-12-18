@@ -22,3 +22,10 @@ Unify control-marker removal so `exit` and `stop` use one implementation for nea
 
 ## Validation policy
 Do not claim tests passed unless commands actually ran. CI runner failures with empty job-step lists are infrastructure failures and do not block subsequent increments.
+
+
+## CI validation record
+- Test commit: `f43a322d2265bf7d472dcf3563ed673adcfa0889`.
+- Go CI run `50344491005` (job `155305403629`) failed with `steps=null` and no log URL.
+- Runner Diagnostic run `50344490912` (job `155305397530`) failed with `steps=null` and no log URL.
+- Neither job exposed executed steps; gofmt, focused VM tests, and `go test ./...` remain unverified. No pass is claimed.
