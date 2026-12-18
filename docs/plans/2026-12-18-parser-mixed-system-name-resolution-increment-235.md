@@ -3,18 +3,17 @@
 ## Goal
 Verify Parser source integration when a resolver resolves some BOS system-name references but misses others in the same object sequence.
 
-## Planned work
-- [ ] Audit existing resolved and unresolved source-level tests for mixed-outcome coverage.
-- [ ] Add one end-to-end test in `parser/parser_test.go` with resolved Type 3, unresolved Type 3, and resolved Type 6 references.
-- [ ] Assert resolver invocation order and exact indices, resolved token/value/execution semantics, and unresolved encoded payload preservation.
-- [ ] Keep tests consolidated; no new test file and no production change unless a defect is found.
-- [ ] Update plan, development plan/status/log, and Parser coverage notes.
-- [ ] Record runtime validation accurately; do not claim tests passed without execution.
+## Completed
+- [x] Audited existing source-level resolved and unresolved tests; neither combined success and miss outcomes in one BOS sequence.
+- [x] Added `TestParseSourceWithSystemNameResolverMixedOutcomes` to `parser/parser_test.go`.
+- [x] Covered resolved executable Type 3, unresolved literal Type 3, and resolved Type 6 immediately evaluated name references.
+- [x] Asserted resolver invocation count/order and exact indices `[7, 8, 9]`.
+- [x] Asserted resolved token kinds/values/execution flags and unresolved encoded index/literal metadata.
+- [x] Kept tests consolidated; no new test file and no production change.
 
-## Acceptance
-- Resolved and unresolved references coexist correctly in one parsed BOS stream.
-- Resolver is called exactly once per eligible reference in source order.
-- Type 6 remains immediately evaluated and non-executable in the AST.
+## Validation
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, Race / Vet, and coverage were not executed; no pass is claimed.
+- [x] GitHub Actions lookup for the latest code commit returned no push workflow run.
 
 ## Status
-In progress.
+Implementation and documentation complete; runtime validation remains pending.
