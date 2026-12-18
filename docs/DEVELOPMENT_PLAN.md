@@ -1476,3 +1476,10 @@
 - [x] Added nested dictionary-stack tests proving ExecuteOnly/NoAccess dictionaries stop load/where/store lookup rather than being silently skipped.
 - [x] Added where stack-overflow atomicity, zero-capacity dict, live length/maxlength, undef length update, and begin dictionary-stack overflow tests.
 - [ ] Go formatting/tests remain unverified pending CI runner execution.
+
+
+## Increment 261 — begin dictionary access validation
+- [x] `begin` now rejects ExecuteOnly and NoAccess dictionaries before changing either stack; ReadWrite and ReadOnly dictionaries remain accepted.
+- [x] Added coverage for all four access modes, operand preservation, dictionary-stack preservation, and readable dictionary acceptance.
+- [x] Added interpreter-level regression coverage proving a failed begin does not leak an inaccessible scope and later name lookup still resolves in the prior scope.
+- [ ] Go formatting/tests remain unverified pending CI Runner execution.
