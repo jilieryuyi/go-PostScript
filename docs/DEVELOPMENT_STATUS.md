@@ -1139,3 +1139,11 @@
 - Workflow 提交：`3825b4a78475c1dacc1d45e71022a54f5bb30a48`；已读取回验文件内容。
 - 新 workflow run 尚无可用 job / steps / artifact；本轮未执行 Go tests、Race、Fuzz、Vet，未生成 coverage profile。
 - Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Lexer 主扫描路径复核增量 19
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-19.md`。
+- 逐函数映射 Lexer 的 Next / All、Word / Name、String / Hex / ASCII85、数字语法与范围转换；现有集中测试已有对应主要边界矩阵，未确认新的独立缺口。
+- Go CI #1402 的 Job 重试后处于 queued；当前没有可读取的 steps、logs 或 coverage artifact。
+- 本轮未执行 Go tests、Race、Fuzz、Vet；未生成 coverprofile；100% 解析覆盖率未验收。
