@@ -8696,8 +8696,8 @@ func TestParseBOSDepthBudgetAcrossAllASCIICompositeKinds(t *testing.T) {
 				bos.Children[0].Children[0].Token.Value != int64(73) {
 				t.Fatalf("BOS AST = %#v, want subsidiary array containing 73", bos)
 			}
-			if p.pos != 0 || p.depth != 0 {
-				t.Errorf("parser state after success = pos %d depth %d, want reset 0/0", p.pos, p.depth)
+			if p.pos != len(tokens) || p.depth != 0 {
+				t.Errorf("parser state after success = pos %d depth %d, want EOF cursor %d and depth 0", p.pos, p.depth, len(tokens))
 			}
 		})
 	}
