@@ -2824,3 +2824,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中在 object/object_test.go 与 vm/vm_test.go。
 - [x] 计划归档至 docs/plans/2026-12-19-dictionary-key-equality-introspection-increment-289.md。
 - [ ] gofmt 和 Go 测试尚未取得实际执行结果。
+
+- Increment 289 CI：Go CI run `50350596170`（job `155326535076`）与 Runner Diagnostic run `50350596281`（job `155326535507`）均失败，steps/logs_url 为 null，无实际测试或格式化执行证据。
