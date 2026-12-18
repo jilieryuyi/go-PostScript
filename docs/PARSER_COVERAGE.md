@@ -745,3 +745,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 静态检查 `cloneTokenValueWithSeen` 中 `[]any` / `[]byte` 在 slice-region registry 缺失时的独立复制分支；正常 `cloneTokenValue` 会预先建立 registry，因此新增直接 helper 调用用例验证防御性 fallback。
 - `parser/parser_test.go` 新增 `TestCloneTokenValueWithoutSliceRegionRegistry`，覆盖 interface slice、嵌套 byte slice、直接 byte slice 的值保留与底层存储隔离。
 - 这是新增语句覆盖候选，不代表已取得 coverprofile；需待 Go Runner 可执行后以报告确认覆盖率变化。
+
+### 增量 22 的执行状态
+
+- 新增 fallback 用例已写入并回读确认，但没有本地或 CI 执行结果。
+- Go CI #1407 与 Runner Diagnostic #721 均在 steps 为空、logs_url 为空的状态下失败；未执行任何 Go 命令。
+- 不将 Runner 启动失败记为源码测试失败或通过。Lexer / Parser coverprofile 仍缺失，100% 语句覆盖率继续标记为未测量。
