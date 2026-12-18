@@ -8896,3 +8896,38 @@ func TestBinaryObjectNodeValidatesEndBoundaryBeforeCycleAndDepthShortcuts(t *tes
 		}
 	})
 }
+
+
+// TestBinaryObjectNodeRejectsExtremeArrayReferenceRangesWithoutOverflow
+// ensures the range check remains subtraction-based for machine-sized offsets.
+func TestBinaryObjectNodeRejectsExtremeArrayReferenceRangesWithoutOverflow(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	position := lexer.Position{Offset: 52, Line: 6, Column: 4}
+	tests := []struct {
+		name string
+		ref lexer.BinaryArrayReference
+		length uint16
+	}{
+		{name: "maximum offset with empty range", ref: lexer.BinaryArrayReference{Offset: maxInt, Length: 0}},
+		{name: "maximum offset with one element", ref: lexer.BinaryArrayReference{Offset: maxInt, Length: 1}, length: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+				{Type: 9, Length: tt.length, Value: tt.ref},
+			}}
+			path := map[int]bool{77: true}
+			_, err := binaryObjectNode(seq, 0, path, 1, position, position, 8)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+				t.Fatalf("binaryObjectNode() error = %#v, want out-of-sequence SyntaxError", err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if len(path) != 1 || !path[77] {
+				t.Errorf("extreme range failure changed caller path: %#v", path)
+			}
+		})
+	}
+}
