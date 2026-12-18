@@ -4622,3 +4622,5 @@
 - Test-only change; no production changes and no new test files.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
 - CI status will be queried after the commit; CI failure does not block continued development.
+
+- Increment 484 review correction: aligned test expected String contents with the actual mutated indices (old root aAcdef; new root uvXxyz; replacement view Xx).

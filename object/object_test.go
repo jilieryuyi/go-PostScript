@@ -12010,8 +12010,8 @@ func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
 		t.Fatalf("old snapshot view after replacement = %q, %v; want Ac", got, err)
 	}
 	if err := newRoot.Put(2, 'X'); err != nil { t.Fatalf("mutate newRoot: %v", err) }
-	if got, err := newView.Text(); err != nil || got != "Xw" {
-		t.Fatalf("current replacement view = %q, %v; want Xw", got, err)
+	if got, err := newView.Text(); err != nil || got != "Xx" {
+		t.Fatalf("current replacement view = %q, %v; want Xx", got, err)
 	}
 	if got := oldSnapshot[0].Value.Value.(*String); got != oldView {
 		t.Fatalf("old snapshot identity changed = %p; want %p", got, oldView)
@@ -12048,11 +12048,11 @@ func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
 	if len(extendedNew) != newView.Len()+1 || extendedNew[len(extendedNew)-1] != '?' {
 		t.Fatalf("append to deleted view = %q", extendedNew)
 	}
-	if got, err := oldRoot.Text(); err != nil || got != "aAbcdef" {
-		t.Fatalf("old root after append to detached views = %q, %v; want aAbcdef", got, err)
+	if got, err := oldRoot.Text(); err != nil || got != "aAcdef" {
+		t.Fatalf("old root after append to detached views = %q, %v; want aAcdef", got, err)
 	}
-	if got, err := newRoot.Text(); err != nil || got != "uvXwxyz" {
-		t.Fatalf("new root after append to detached views = %q, %v; want uvXwxyz", got, err)
+	if got, err := newRoot.Text(); err != nil || got != "uvXxyz" {
+		t.Fatalf("new root after append to detached views = %q, %v; want uvXxyz", got, err)
 	}
 	if got, err := reinserted.Value.(*String).Text(); err != nil || got != "Ac" {
 		t.Fatalf("reinserted old view after detached append = %q, %v; want Ac", got, err)
