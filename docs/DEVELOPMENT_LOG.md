@@ -3737,3 +3737,11 @@
 - gofmt, focused VM tests, and `go test ./...` have not yet been executed; validation remains unverified.
 
 - CI follow-up: Go CI run 50385545128 and Runner Diagnostic run 50385545097 both failed with job `steps=null`; no validation steps ran. This is the recurring CI/Runner infrastructure failure, not a code-test result; development remains non-blocking.
+
+
+### Increment 399 — VM String copy 字节语义与别名边界
+- Added UTF-8 byte-oriented copy, String self-copy, empty-to-empty, and empty-to-nonempty cases to the existing VM copy test.
+- Added atomic rejection checks proving even zero-length copies enforce source readability and destination writability.
+- Reused `vm/vm_test.go`; no new test file and no production-code changes.
+- Plan archive: `docs/plans/2026-12-19-vm-string-copy-byte-alias-increment-399.md`.
+- gofmt, focused VM tests, and `go test ./...` have not been executed; validation remains unverified.
