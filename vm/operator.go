@@ -1290,7 +1290,7 @@ func operatorCopy(c *ExecutionContext) error {
 		n, err := integerOperand(top, "copy")
 		if err != nil { return err }
 		if n < 0 || uint64(n) > uint64(c.OperandStack.Len()-1) { return fmt.Errorf("vm: copy count %d exceeds available operands", n) }
-		if n > int64(c.OperandStack.Limit()-c.OperandStack.Len()) { return ErrStackOverflow }
+		if n > 0 && n-1 > int64(c.OperandStack.Limit()-c.OperandStack.Len()) { return ErrStackOverflow }
 		start := c.OperandStack.Len()-1-int(n)
 		items := append([]object.Object(nil), c.OperandStack.values[start:start+int(n)]...)
 		_, _ = c.OperandStack.Pop()
