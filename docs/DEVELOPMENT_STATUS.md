@@ -4138,3 +4138,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50378248523 与 Runner Diagnostic run 50378248199 均失败；两个 Job 的 steps 均为空，没有执行测试命令。
 - [x] 归类为 Runner/CI 基础设施故障，不作为代码测试失败，不阻塞后续开发。
 - [ ] gofmt、定向 Dictionary 测试及 go test ./... 尚未在本环境实际执行，运行验证未确认。
+
+
+### Increment 371 — Dictionary 共享嵌套复合对象 CopyFrom 重试
+- [x] 在 object/object_test.go 增加一个分组测试，不新增测试文件。
+- [x] 覆盖数组与过程对象共享嵌套数组载荷。
+- [x] 验证超容量失败时目标条目、底层存储及源引用图不变。
+- [x] 删除目标独有键后精确容量重试成功，并验证嵌套引用身份及源/目标双向修改可见。
+- [ ] gofmt、定向测试和 go test ./... 尚未执行，运行验证未确认。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-shared-nested-composite-copy-retry-increment-371.md。
+- [ ] CI 结果待记录。
