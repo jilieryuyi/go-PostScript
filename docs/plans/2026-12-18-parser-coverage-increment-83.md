@@ -13,7 +13,7 @@
 | P83-04 | Run gofmt and focused Parser tests | Pending | Actual Go command output required |
 | P83-05 | Run full tests and independent Lexer / Parser coverprofiles | Pending | Actual Go command output and coverprofiles required |
 | P83-06 | Verify 100.0% Lexer and Parser statement coverage | Pending | Both `go tool cover -func` totals equal 100.0% |
-| P83-07 | Archive plan, log, status and coverage evidence | In progress | All records committed on main |
+| P83-07 | Archive plan, log, status and coverage evidence | Completed | All records committed on main |
 
 ## Implementation record
 
@@ -24,3 +24,10 @@ No production code changes, no new test file, and no standalone test function.
 ## Verification boundary
 
 The preceding repository CI attempts failed before exposing steps or logs. This increment's test is implemented but not execution-verified until a Go runner produces real output. Lexer / Parser coverprofiles remain unmeasured and 100.0% is not accepted.
+
+
+## CI evidence — increment 83
+
+- Go CI Run `50283700759` (#1597), Job `155096133639`: completed/failure; Jobs API returned `steps=null`, `logs_url=null`; attempting to fetch job logs returned HTTP 404 BlobNotFound.
+- Runner Diagnostic Run `50283700880` (#1211), Job `155096133408`: completed/failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go command, test output, or coverage artifact was exposed. The new table case is implemented but not execution-verified; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
