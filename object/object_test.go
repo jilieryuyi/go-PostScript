@@ -1,6 +1,8 @@
 package object
 
-import (\n\t"fmt"\n\t"reflect"
+import (
+	"fmt"
+	"reflect"
 	"math"
 	"strings"
 	"testing"
