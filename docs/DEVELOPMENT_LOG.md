@@ -1425,3 +1425,5 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 验证容量保留、跨视图偏移别名、克隆内部写入可见性，以及原始 backing storage 与克隆隔离。
 - 未修改生产代码，未新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
 - P58-04 / P58-05 保持 Pending；CI Runner 基础设施故障不阻塞后续开发。
+
+- 增量 58 复核修正：第三段视图的 full-slice maximum 改为 8（`backing[5:6:8]`），确保合法构造 len=1/cap=3 的目标视图；该修正先于测试执行完成。
