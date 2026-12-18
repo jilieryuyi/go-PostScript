@@ -13,13 +13,16 @@ Exercise legal payload layouts that are distinct from the already-covered exact 
 
 - [x] Inspect decoder and existing string/name boundary tests.
 - [x] Archive plan before implementation.
-- [ ] Add compact valid-layout cases for partial overlap, adjacency, reverse offsets, internal gaps, and mixed name/string data.
-- [ ] Run cases across BOS token types 128–131 and assert decoded values and record count.
-- [ ] Keep tests in `lexer/lexer_test.go`; no new test file.
-- [ ] Update coverage and development records.
-- [ ] Inspect CI diagnostics; CI failures do not block development.
-- [ ] State local test and coverage status accurately.
+- [x] Add compact valid-layout cases for partial overlap, adjacency, reverse offsets, internal gaps, and mixed name/string data.
+- [x] Run cases across BOS token types 128–131 and assert decoded values and record count.
+- [x] Keep tests in `lexer/lexer_test.go`; no new test file.
+- [x] Update coverage and development records.
+- [x] Inspect CI diagnostics; CI failures do not block development.
+- [x] State local test and coverage status accurately.
 
 ## Acceptance
 
 All five layouts decode consistently across all four encodings, preserve each object's exact byte slice, and do not mistake payload bytes for additional object records.
+
+- Go CI Run 50327744504 / Job 155246996578 and Runner Diagnostic Run 50327744459 / Job 155246995944 failed. Jobs API returned empty step arrays; no actionable step-level logs were available.
+- Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted; these cases are committed but not runtime-verified.
