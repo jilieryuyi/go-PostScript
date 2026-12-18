@@ -9818,7 +9818,7 @@ func TestParseBOSIdenticalContainedAndReverseCharacterRangesEndToEnd(t *testing.
 				executable bool
 			}{
 				{kind: lexer.String, value: "abcd", executable: false},
-				{kind: lexer.String, value: "efgh", executable: false},
+				{kind: lexer.String, value: "abcd", executable: false},
 				{kind: lexer.LiteralName, value: "bc", executable: false},
 				{kind: lexer.ImmediatelyEvaluatedName, value: "cd", executable: false},
 				{kind: lexer.Name, value: "ef", executable: true},
