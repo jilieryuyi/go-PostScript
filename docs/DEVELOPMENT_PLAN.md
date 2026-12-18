@@ -1066,3 +1066,13 @@
 - [x] 覆盖 `[]any` / `[]byte` 的相邻 full-capacity 窗口，验证 len/cap、边界元素隔离、快照内写入隔离及源 backing storage 不变。
 - [x] 无新增测试文件、无生产代码修改；当前区域合并边界符合预期。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：本轮未取得 Go 命令执行结果，测试未验证。
+
+
+### Increment 215 — Parser BOS object-slice capacity boundaries
+
+- [x] 审查 `BinaryObjectSequence.Objects` 的地址排序、相邻区域拆分及 len/cap 窗口重建逻辑。
+- [x] 归档计划：`docs/plans/2026-12-18-parser-bos-object-slice-capacity-boundaries-increment-215.md`。
+- [x] 在既有 `parser/parser_test.go` 新增 `TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent`。
+- [x] 覆盖两个 BOS sequence 的相邻 Objects full-capacity 区域，验证 len/cap、底层元素地址独立、边界写入不串扰及源存储隔离。
+- [x] 无新增测试文件、无生产代码修改；现有相邻区域判断逻辑未发现可复现缺陷。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：待实际执行，未取得 Go 命令输出前不宣称通过。
