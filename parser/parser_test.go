@@ -5755,6 +5755,34 @@ func TestNestedCompositeFailureRollsBackEveryEnclosingCursor(t *testing.T) {
 				return p.parseDictionary()
 			},
 		},
+		{
+			name: "malformed BOS in nested array",
+			tokens: []lexer.Token{
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{
+					TopLevelCount: 1,
+					Objects:       []lexer.BinaryObject{{Type: 1, Value: "malformed"}},
+				}},
+				{Kind: lexer.ArrayEnd},
+			},
+			parse: func(p *Parser) (Node, error) {
+				return p.parseComposite(ArrayNode, lexer.ArrayEnd)
+			},
+		},
+		{
+			name: "malformed BOS in nested dictionary",
+			tokens: []lexer.Token{
+				{Kind: lexer.DictionaryStart},
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{
+					TopLevelCount: 1,
+					Objects:       []lexer.BinaryObject{{Type: 1, Value: "malformed"}},
+				}},
+				{Kind: lexer.DictionaryEnd},
+			},
+			parse: func(p *Parser) (Node, error) {
+				return p.parseDictionary()
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
