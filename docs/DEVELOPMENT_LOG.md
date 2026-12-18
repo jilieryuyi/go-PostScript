@@ -1154,3 +1154,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Go CI #1414 and Runner Diagnostic #789 failed with no job steps or logs. Available metadata provides no evidence that Go tests, fuzzing, or coverage ran.
 - L29-05 remains pending; no repeated retry was issued for these no-step jobs.
+
+## 2026-12-18 — PostScript numeric grammar classification fuzz increment 30
+
+- Added `FuzzPostScriptNumericGrammarClassification` to the existing `lexer/lexer_test.go`.
+- An independent reference grammar checks radix integers, signed decimal integers, and decimal reals. The fuzz oracle compares `numericSyntax` and verifies `parseNumber` acceptance and finite-real output.
+- No production code or additional test file was added. Go execution and coverage remain pending.
