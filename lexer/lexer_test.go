@@ -1754,6 +1754,56 @@ func TestLexBinaryObjectSequenceSharedNameTextReferences(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceCrossTypeSharedPayload(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// Name and String records intentionally share the same trailing
+			// data range. The object-record area must still end at offset 16.
+			payload := bosObject(3, 3, 16, encoding.little)
+			payload = append(payload, bosObject(5, 3, 16, encoding.little)...)
+			payload = append(payload, 'f', 'o', 'o')
+
+			source := bosNormal(encoding.tokenType, 2, payload, encoding.little)
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("decode cross-type shared payload: %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want BOS token followed by EOF", tokens)
+			}
+
+			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			if !ok {
+				t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", tokens[0].Value)
+			}
+			if seq.TokenType != encoding.tokenType || seq.TopLevelCount != 2 || seq.TotalSize != len(payload)+4 {
+				t.Fatalf("sequence metadata = %#v", seq)
+			}
+			if len(seq.Objects) != 2 {
+				t.Fatalf("decoded object count = %d, want 2", len(seq.Objects))
+			}
+			if seq.Objects[0].Type != 3 || seq.Objects[0].Value != "foo" {
+				t.Errorf("Name object = %#v, want type 3 value %q", seq.Objects[0], "foo")
+			}
+			if seq.Objects[1].Type != 5 || seq.Objects[1].Value != "foo" {
+				t.Errorf("String object = %#v, want type 5 value %q", seq.Objects[1], "foo")
+			}
+			if tokens[0].End.Offset != len(source) || tokens[1].Start.Offset != len(source) {
+				t.Errorf("BOS/EOF offsets = %d/%d, want %d", tokens[0].End.Offset, tokens[1].Start.Offset, len(source))
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 	tests := []struct {
 		name string
