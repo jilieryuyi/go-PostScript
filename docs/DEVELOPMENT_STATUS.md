@@ -1387,3 +1387,8 @@
 - P49-01 至 P49-04、P49-06：已完成；Parser composite / dictionary 前置条件失败路径现在统一验证游标与嵌套深度均不发生变化。
 - P49-05：待执行；尚无 Parser 测试和覆盖率实际执行结果。
 - 本轮仅扩展 parser/parser_test.go 与开发文档，无生产代码变更、无新增测试文件。
+
+
+- P50-01 至 P50-05、P50-07：已完成；新增 Parser current / endPosition 边界测试，覆盖 nil、负游标、正常游标、EOF、末尾、越界和空流。
+- P50-06：待执行；Parser 测试和覆盖率尚无实际执行结果。
+- 本轮仅扩展 parser/parser_test.go 与开发文档，无生产代码变更、无新增测试文件。
