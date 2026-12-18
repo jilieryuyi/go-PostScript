@@ -544,3 +544,17 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 未提供可用步骤日志，无法确认 Go 测试命令是否执行及其结果；不将 workflow failure 等同于代码测试失败。
 - gofmt、Parser 定向测试、`go test ./...` 和独立覆盖率仍未获得实际命令输出；100.0% 未测量、未验收。
 - CI 日志不可用不阻塞后续开发。
+
+
+## 2026-12-18 Parser HomogeneousNumberArray 校验增量 124
+
+- [x] 审查 HomogeneousNumberArray 分派路径及既有合法元素 / 深度测试。
+- [x] 增加 nil payload、错误具体 slice 类型两类非法 payload。
+- [x] 增加 string、boolean、nil 三类非法元素。
+- [x] 断言 Program 为 nil、具体 `*SyntaxError`、精确源码位置和错误消息。
+- [x] 覆盖合法空数组物化及深度限制分支。
+- [x] 复用 `parser/parser_test.go`，未新增测试文件。
+- [x] 计划归档：`docs/plans/2026-12-18-parser-coverage-increment-124.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...` 和独立 Lexer / Parser 覆盖率尚未执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收；Race / Fuzz / Vet 未执行。
+- 测试提交：`f9c1c9331ad66eec1295df93f0f8c2583b9c450b`。
