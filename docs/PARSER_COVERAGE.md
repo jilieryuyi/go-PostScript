@@ -290,3 +290,11 @@
 - Test: TestParseAllAtomKinds in parser/parser_test.go. No production code changed.
 - Plan: docs/plans/2026-12-18-parser-atom-source-value-consistency-increment-146.md.
 - Test execution and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+### Increment 147 — Parser token position metadata
+
+- Added TestParsePreservesAtomSourcePositions: successful AST atoms retain the exact Token.Start / End structs.
+- Added TestParseAtomPositionErrorUsesStartAndKeepsCursor: malformed atom payload errors point to Token.Start, preserve failure cursor, and retain cached error identity on repeated Parse.
+- Source-relative offset/span validity is intentionally not enforced by Parser because Parser has no original source bytes; it remains a Lexer/source-producer contract.
+- Tests are in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-token-position-metadata-increment-147.md.
+- Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
