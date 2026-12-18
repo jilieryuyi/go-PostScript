@@ -217,3 +217,12 @@
 - Test execution and coverprofiles are pending; 100.0% statement coverage remains unmeasured.
 
 - Verification update for Increment 138: Go CI #1667 and Runner Diagnostic #1281 failed without job steps or logs_url. Local checkout remains blocked by GitHub DNS. No tests or coverprofiles are established; 100.0% statement coverage remains unmeasured.
+
+### Increment 139 — Lexer ASCII85 composite delimiter and comment boundaries
+
+- Added composite delimiter coverage for array, procedure, and dictionary tokens immediately following ASCII85 strings.
+- Added comment-ending matrix (LF, CR, CRLF) and asserted the next integer token's exact position.
+- Added a consistency assertion comparing repeated `Next()` calls with `All()` for the same source sequence.
+- Test: `TestLexASCII85CompositeDelimiterAndCommentBoundaries` in `lexer/lexer_test.go`; no production code changed.
+- Plan: `docs/plans/2026-12-18-lexer-coverage-increment-139.md`.
+- Test execution and coverprofiles remain pending; 100.0% statement coverage remains unmeasured.
