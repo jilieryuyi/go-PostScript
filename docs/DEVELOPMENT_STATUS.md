@@ -3750,3 +3750,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-adjacent-integer-real-identity-increment-346.md`。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - 测试提交：`276c50320c4bf8cdc824bc71891804d9d2e76d66`。
+
+### Increment 346 — CI 与运行验证诊断
+- [x] Go CI run `50372075713`（Job `155401365475`）与 Runner Diagnostic run `50372075631`（Job `155401345605`）均失败。
+- [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
+- [x] CI Runner/日志基础设施故障不阻塞开发。
