@@ -968,3 +968,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：dae1d410d8f7aaac8e72e4a0b72511f317526f15；转义字符串 fixture 修正：9aa76605d346e624ad4745c7e9bcc41fbd505193。
 - Fixture follow-up: corrected the PostScript escaped-string fixture to contain one source backslash (`\n` escape), commit 075c054773fc96923c868830f41a8b6102184dcb.
+
+## 2026-12-18 Parser token position metadata — Increment 147
+
+- [x] 明确 Token.Start / End 的职责边界：Parser 不拥有原始源码，不负责相对源码长度的偏移合法性校验。
+- [x] 新增 TestParsePreservesAtomSourcePositions，断言成功 AST Atom 精确保留 Start / End。
+- [x] 新增 TestParseAtomPositionErrorUsesStartAndKeepsCursor，断言非法 Atom payload 的 SyntaxError 定位到 Token.Start 而非 End。
+- [x] 断言错误后游标停在失败 Token，重复 Parse 返回相同缓存错误。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-token-position-metadata-increment-147.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：b086d8541e7d4ced50690c9dcdfb501503ded15f。
