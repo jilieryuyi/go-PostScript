@@ -4430,3 +4430,11 @@
 - Test commit: `2646a670196c40c1417e6306c8c283c11215274b`.
 - Push Go CI run `50403313717` completed with failure; job `155511063359` returned no step details, so the cause is unknown. Runner Diagnostic run `50403313718` was queued at inspection time.
 - Local gofmt and Go tests remain unexecuted; CI failure does not block development.
+
+
+### Increment 466 — ArrayFrom sibling composite Children alias preservation
+- Added `TestArrayFromPreservesSharedChildrenAcrossSiblingObjects` to `object/object_test.go`.
+- Covered shared Children backing storage across Array/Procedure sibling roots, mutations observed in both directions, and isolation from caller outer-slot replacement.
+- Plan archived at `docs/plans/2026-12-19-object-arrayfrom-sibling-children-alias-increment-466.md`.
+- No production changes and no new test files.
+- Local gofmt and Go tests remain pending; validation is not claimed.
