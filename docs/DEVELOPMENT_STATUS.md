@@ -5409,3 +5409,19 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
 - 测试提交：`75d75f407ced1f43b297f29d0b1ec2590f7cb2d5`。
+
+
+## 2026-12-19 — Increment 465: ArrayFrom 外层槽位隔离与复合 Children 共享
+
+- [x] 审查 ArrayFrom 实现及现有 Array 快照 / Children 共享测试。
+- [x] 确认外层 Object 槽位复制与嵌套 Children slice header 浅共享的组合边界尚未单独覆盖。
+- [x] 在 `object/object_test.go` 增加 `TestArrayFromCopiesOuterSlotsAndSharesCompositeChildren`。
+- [x] 验证修改输入外层槽位不会替换 Array 内部 Object。
+- [x] 验证原始 Children 底层存储的元素修改可经 Array.Get 观察到。
+- [x] 验证调用方替换 Children slice header 不会重定向 Array 已保存的 header。
+- [x] 验证共享 Children 底层槽位替换仍可见。
+- [x] 测试集中在既有 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-composite-shallow-copy-increment-465.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：待执行，验证未确认。
+- [ ] Push CI：提交后查询；CI 失败不阻塞后续开发。
+- 实现状态：已完成；验证状态：待执行。
