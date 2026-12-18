@@ -816,3 +816,12 @@
 - Plan: docs/plans/2026-12-18-bos-top-level-isolation-increment-158.md.
 - Test commit: 7962aaa665bd4f9a01ede05393c112c599045f8b.
 - Formatting, Go tests, race/vet and coverage remain unexecuted in this environment.
+
+
+### Increment 159 — BOS end-boundary validation
+
+- Corrected an inconsistent test expectation for the valid empty range at the object-table end.
+- Added exact-end empty/non-empty and beyond-end empty range cases.
+- Added assertion that range validation precedes cycle/depth short-circuits and preserves caller-owned path state.
+- Tests are colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-end-boundary-increment-159.md.
+- Tests and coverage remain pending; no pass percentage is claimed.
