@@ -138,3 +138,28 @@ func TestConvertRejectsCyclicOrExcessivelyNestedNodeGraphs(t *testing.T) {
 		t.Fatalf("Convert(cyclic node graph) error = %v, want bounded-depth error", err)
 	}
 }
+
+
+func TestConvertPreservesNullAndMarkObjects(t *testing.T) {
+	parsed := &parser.Program{Nodes: []parser.Node{
+		{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Null}},
+		{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Mark}},
+	}}
+	program, err := Convert(parsed)
+	if err != nil {
+		t.Fatalf("convert null and mark: %v", err)
+	}
+	if len(program.Objects) != 2 || program.Objects[0].Kind != NullKind || program.Objects[1].Kind != MarkKind {
+		t.Fatalf("null/mark objects = %#v", program.Objects)
+	}
+}
+
+func TestConvertRejectsMismatchedCompositeToken(t *testing.T) {
+	parsed := &parser.Program{Nodes: []parser.Node{
+		{Kind: parser.ArrayNode, Token: lexer.Token{Kind: lexer.String, Value: "not an array"}},
+	}}
+	_, err := Convert(parsed)
+	if err == nil || !strings.Contains(err.Error(), "array node has incompatible token kind") {
+		t.Fatalf("Convert(mismatched composite) error = %v", err)
+	}
+}
