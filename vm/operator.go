@@ -691,16 +691,10 @@ func operatorLoop(c *ExecutionContext) error {
 func operatorExit(c *ExecutionContext) error {
 	stack, err := activeExecutionStack(c, "exit")
 	if err != nil { return err }
-	for n := stack.Len()-1; n >= 0; n-- {
-		value := stack.values[n]
-		marker, ok := value.Value.(*executionMarker)
-		if value.Kind == object.InvalidKind && ok && (marker.kind == markerLoop || marker.kind == markerRepeat) {
-			for j := n; j < len(stack.values); j++ { stack.values[j] = object.Object{} }
-			stack.values = stack.values[:n]
-			return nil
-		}
+	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat); !removed {
+		return fmt.Errorf("vm: exit is not inside a loop")
 	}
-	return fmt.Errorf("vm: exit is not inside a loop")
+	return nil
 }
 
 // operatorStop exits the nearest stopped scope.
