@@ -707,3 +707,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - `docs/SYNTAX_SUPPORT.md` 原先同时保留“177 必须 little-endian”和后续撤销说明，读者可能误读。现将两段合并为单一正确规范描述：49/177 的 Native Real 负载均使用宿主机原生格式；177 的低位优先不应用于 Native Real。
 - 同步确认 Lexer 源码仍使用 `binary.NativeEndian` 处理 49/177，测试夹具仍以 NativeEndian 构造负载；不改变生产解析逻辑。
 - 文档静态核对已完成；Go 测试未执行，覆盖率仍未测量。
+
+
+## 2026-12-18 — Parser token-snapshot 与 Lexer 边界静态审查
+
+- 静态复核 `parser/parser.go` 的 `prepareTokenSliceClones` / `cloneTokenValueWithSeen`：检查同一底层存储的重叠、包含、传递重叠、相邻与不相交 slice view，跨 token / BinaryObjectSequence capacity tail 的共享关系，以及自引用和互递归 interface slice。现有测试已针对这些边界建立集中回归，本轮未发现可证实的新缺陷。
+- 复核 Parser 的 ASCII composite / dictionary 错误回滚、BOS 数组引用边界、cycle path 清理与 maxDepth 约束；未发现新的可复现语义问题。
+- 复核 Lexer 的 PostScript 数字语法（radix 2..36、uint64 two's-complement、十进制溢出转 Real）、括号字符串转义/CRLF 续行、注释 Form Feed 终止、Hex/ASCII85 空白及尾组边界；已有集中测试覆盖上述已识别边界，本轮不重复堆叠测试。
+- 本轮为源码静态审查，不代表 Go 测试执行。没有 coverprofile；Lexer / Parser 语句覆盖率仍未测量，100% 目标未验收。测试文件继续保持 `lexer/lexer_test.go` 与 `parser/parser_test.go` 两个模块集中入口。
