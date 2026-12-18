@@ -1699,3 +1699,14 @@
 - 计划归档：`docs/plans/2026-12-18-vm-object-conversions-increment-85.md`。
 - Increment 85 CI：Go CI `50274324296` 与 Runner Diagnostic `50274324400` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`）；本地 Go 1.23.2 可用，但 `git ls-remote` 因无法解析 github.com 失败，未执行 Go 测试。
 - Increment 85 补充修正：`cvlit` 作用于过程时转换为不可执行的数组对象；新增相应测试。最新 Go CI `50274615341` 与 Runner Diagnostic `50274615382` 仍在 Runner 启动前失败（`runner_id=0`、`steps=0`）。
+
+
+## 2026-12-18 — VM string formatting and executable strings increment 86
+
+- 新增 `String.ExecutableBytes`：允许执行权限读取源码快照，包括 execute-only；不改变普通 `Bytes` 的只读限制。
+- 扩展 `exec`：字符串通过项目 `parser.ParseSource` 和 `object.Convert` 解析，按原始顺序压入执行栈；解析、转换或容量预检失败时不消费源字符串。
+- 新增 `cvs`：支持 null、整数、实数、布尔、名称和字符串标量；写入可写缓冲区前检查容量，返回共享的已写前缀视图。
+- 新增 `cvrs`：支持整数和 2..36 进制，覆盖负数及 int64 最小值；不支持的类型或进制明确报错。
+- 测试集中追加到 `vm/vm_test.go`，覆盖 cvs/cvrs 格式、缓冲区边界、权限、失败原子性、可执行字符串和 execute-only 源字符串。
+- 尚未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不宣称测试通过。
+- 计划归档：`docs/plans/2026-12-18-vm-string-format-exec-increment-86.md`。
