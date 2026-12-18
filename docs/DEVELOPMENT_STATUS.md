@@ -1357,3 +1357,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-empty-character-data-boundary-increment-177.md。
 - [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - 测试提交：4b05f2d6273933c5693eab7c9a7a14d6bf755559、4e33929e460b64e3cbe5587474687497fd4e4519；计划提交：086ba880ad9f6c7ad349a56ff38fa94e0dd48442。
+
+
+## 2026-12-18 BOS shared character storage end-to-end — Increment 178
+
+- [x] 新增真实 BOS 字节流端到端测试，验证两个 String 共享同一字符区、LiteralName 引用其重叠后缀。
+- [x] 覆盖四种 token 变体 128–131；AST 结果分别为 `abcd`、`abcd`、`cd`。
+- [x] 字符区正好位于声明序列的最后四个字节，兼顾序列尾边界。
+- [x] 测试集中于 parser/parser_test.go，复用 bosParserObject；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-shared-character-storage-increment-178.md。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- 测试提交：8b3b663228dbf016c668f37c687b77aed05360e0；计划提交：97998f42de5b311be55d027701a4d384075387aa。
