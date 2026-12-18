@@ -411,3 +411,11 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Go CI Run `50294089082` (#1643), Job `155131283141`: completed / failure; `steps=null`.
 - No step output was exposed. These statuses do not establish whether the Go test command ran or whether the change passed.
 - Repository-wide gofmt, focused Parser test, `go test ./...`, and independent Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
+
+
+## 2026-12-18 ParseSource unterminated dictionary — increment 117
+
+- [x] 在既有 `TestParseSourceEndToEnd` 中新增真实 PostScript 字典未闭合的端到端用例。
+- [x] 输入 `<< /key 1`，断言 Program 为 nil、错误类型为 `*SyntaxError`、EOF 位置 `Offset:9, Line:1, Column:10`，以及消息 `unterminated dictionary; expected >>`。
+- [x] 复用 `parser/parser_test.go`，未增加测试文件或顶层测试函数。
+- [ ] gofmt、Parser 定向测试、`go test ./...` 和 Lexer / Parser 覆盖率门禁尚未执行；不得据此宣称测试通过或达到 100%。
