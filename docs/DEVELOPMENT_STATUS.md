@@ -918,3 +918,10 @@
 - 未发现可确认的新增独立语句覆盖缺口，因此没有添加重复用例或拆分测试文件。
 - 本轮仅完成静态审计；未运行 Go 测试、gofmt 或 coverage。Lexer/Parser 100% 仍未验收。
 
+
+## 2026-12-18 — Parser token 分派与 BOS AST 静态复核
+
+- 静态复核 Parser token-kind 分派、atom payload 校验、Homogeneous Number Array 元素分派、BOS 对象元数据与数组引用物化、循环路径清理、深度限制和错误位置。
+- 与现有 parser/parser_test.go 的非法/未知 token、EOF、原子类型、BOS 类型矩阵、元数据错误、引用边界、共享/循环图和深度边界测试交叉核对；未发现可确认的独立语句覆盖缺口。
+- 本轮不增加重复测试，不拆分模块测试文件。未运行 Go 测试或 coverprofile；100% 仍未验收。
+
