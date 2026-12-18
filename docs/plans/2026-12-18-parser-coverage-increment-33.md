@@ -23,3 +23,9 @@ The existing `TestParseHomogeneousArrayHonorsEnclosingCompositeDepth` checked on
 ## Verification boundary
 
 Source and test changes are committed and read back from GitHub. Go tests and coverprofile are pending because recent Actions jobs fail before runner allocation (`runner_id=0`, `steps=[]`). No coverage percentage is claimed. Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
+
+
+### Formatting and runner update
+
+- Normalized the dictionary closing-delimiter byte literal in `parser/parser_test.go` for gofmt consistency (commit `dccd089d9a155a5ba62380fc8cf937b86b0a4ca9`).
+- Runner Diagnostic #837 completed before runner allocation (`runner_id=0`, `steps=[]`). Go CI #1420 was queued at the last status check; no test result is available yet.
