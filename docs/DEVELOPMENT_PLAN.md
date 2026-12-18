@@ -1402,3 +1402,4 @@ go test -cover ./...
 - P82-07：待执行 gofmt、`go test ./...`、race、vet 与 fuzz；尚无本地 Go 测试证据。
 - P82-08：待检查最新 Go CI / Runner Diagnostic。
 - P82-09：待生成 Lexer / Parser 独立 coverprofile，目标分别达到 100.0% 语句覆盖率。
+- P82-08：已检查 Go CI `50271819426` 与 Runner Diagnostic `50271819453`，均为 Runner 启动前失败；不阻塞后续开发。P82-07 与 P82-09 继续待真实执行和覆盖率证据。
