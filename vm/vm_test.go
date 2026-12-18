@@ -4279,3 +4279,60 @@ func TestInterpreterInitialSchedulingFailureClearsPartialExecutionStack(t *testi
 	if context.ExecutionStack != previous { t.Fatal("context execution stack pointer was not restored after initial scheduling failure") }
 	if got := context.OperandStack.Len(); got != 0 { t.Fatalf("operand depth = %d, want 0", got) }
 }
+
+
+func TestInterpreterExitAndStopOutsideControlScopePreserveOperands(t *testing.T) {
+	tests := []struct {
+		name string
+		program *object.Program
+		want []object.Object
+	}{
+		{
+			name: "exit outside loop",
+			program: &object.Program{Objects: []object.Object{
+				{Kind: object.NameKind, Value: "exit", Executable: true},
+				{Kind: object.IntegerKind, Value: int64(911)},
+			}},
+			want: nil,
+		},
+		{
+			name: "stop outside stopped",
+			program: &object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(912)},
+				{Kind: object.NameKind, Value: "stop", Executable: true},
+			}},
+			want: []object.Object{{Kind: object.IntegerKind, Value: int64(912)}},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 100)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(tt.program); err == nil {
+				t.Fatal("Execute succeeded outside the required control scope")
+			}
+			if got := context.OperandStack.Len(); got != len(tt.want) {
+				t.Fatalf("operand depth = %d, want %d", got, len(tt.want))
+			}
+			for index, expected := range tt.want {
+				actual, err := context.OperandStack.Peek(index)
+				if err != nil || actual.Kind != expected.Kind || actual.Value != expected.Value {
+					t.Fatalf("operand[%d] = %#v, %v; want %#v", index, actual, err, expected)
+				}
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack after scope error = %d, want 0", got)
+			}
+			if context.ExecutionStack != nil {
+				t.Fatal("context execution stack pointer was not restored after scope error")
+			}
+		})
+	}
+}
