@@ -1496,3 +1496,12 @@
 - Go CI Run 50321652138, Job 155225797014, and Runner Diagnostic Run 50321652231, Job 155225798074, completed with failure.
 - The Jobs API returned an empty steps array and null logs URL for both jobs; no actionable step-level output was available.
 - The CI failure is recorded as an infrastructure/diagnostic gap only; it does not establish whether the new test passes or fails and does not block the next increment.
+
+
+### Increment 214 — Parser adjacent slice-region boundaries
+
+- Reviewed the address-sorted slice-region coalescing boundary in prepareTokenSliceClones. A view beginning exactly at the prior region end must be represented by a separate clone region.
+- Added TestNewKeepsAdjacentSliceRegionsIndependent to the existing parser/parser_test.go. It covers adjacent full-capacity []any and []byte views, verifies len/cap windows, writes into the left view's final capacity element, and confirms the right view and caller-owned backing storage remain unchanged.
+- No production-code change and no new test file. The region boundary condition appears correct; executable validation remains outstanding.
+- Plan: docs/plans/2026-12-18-parser-adjacent-slice-region-boundaries-increment-214.md.
+- Local gofmt, focused tests, go test ./..., Race, Vet, and coverage were not executed; no passing result is claimed.
