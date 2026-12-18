@@ -248,3 +248,5 @@
 - Tests: `TestLexErrorsLeaveDeterministicNextState`, `TestLexUnterminatedErrorsReachStableEOF`, and `TestLexUTF8PositionsUseByteOffsetsAndColumns` in `lexer/lexer_test.go`.
 - No production code changed. Plan: `docs/plans/2026-12-18-lexer-coverage-increment-141.md`.
 - Test execution and coverprofiles remain pending; 100.0% statement coverage remains unmeasured.
+
+- Increment 141 verification: Go CI #1672 and Runner Diagnostic #1286 failed without usable job steps or logs_url. No local test execution or coverprofile is established; 100.0% statement coverage remains unmeasured.
