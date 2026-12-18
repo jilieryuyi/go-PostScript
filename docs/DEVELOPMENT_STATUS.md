@@ -4897,3 +4897,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 
 - [x] Push CI 已检查：Runner Diagnostic Run 50395067313 与 Go CI Run 50395067286 均 completed/failure；对应 Job 155482800149、155482801633 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；本地 gofmt、定向 object 测试和 go test ./... 尚未执行，验证状态未确认。
+
+
+### Increment 432 — 嵌套 Slice 权限不可提升
+- [x] 审查权限继承与单向收紧覆盖，补足 Array/String 子视图及孙视图拒绝提升权限的对称验证。
+- [x] 新增 TestCompositeSliceAccessCannotBeElevatedAcrossNestedViews。
+- [x] 验证 ReadOnly root 创建的 child/grandchild 均继承 ReadOnly。
+- [x] 验证 Array/String 的两级视图均拒绝 SetAccess(ReadWrite) 和写入。
+- [x] 验证拒绝操作未改变 root 底层数据。
+- [x] 测试集中在 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-nested-slice-access-non-escalation-increment-432.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
