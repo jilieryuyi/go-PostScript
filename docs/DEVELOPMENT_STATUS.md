@@ -2363,3 +2363,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 保留负偏移、超过末尾偏移拒绝，以及 traversal path 原样保留的检查。
 - [x] 修改仍集中在 `parser/parser_test.go`，未修改生产代码、未新增测试文件。
 - [ ] 本地 Go 测试、gofmt、Race、Vet、覆盖率尚未执行；CI 状态待观察，不阻塞开发。
+
+
+### Increment 254 — protect base systemdict from end
+- [x] 修复 VM 字典栈语义：初始化后的解释器在移除 `userdict` 后，不能继续通过 `end` 移除永久底层 `systemdict`。
+- [x] 新增 `ErrDictStackUnderflow`，并在仅剩底层 systemdict 时拒绝 `end`。
+- [x] 未初始化 systemdict 的独立字典栈保持原有行为。
+- [x] 在现有 `vm/vm_test.go` 添加 `TestEndProtectsInitializedSystemDictionary`，覆盖正常移除 userdict、再次 end 报错、失败后栈状态不变。
+- [x] 未新增测试文件，未改动无关模块。
+- [ ] 本地 gofmt、定向/全量测试、Race、Vet、覆盖率未执行（运行环境无法解析 github.com），不宣称通过。
+- CI Go run 50336021008 被取消，Runner Diagnostic 50336021038 失败；没有证据表明源代码测试执行失败，CI 不阻塞后续开发。
