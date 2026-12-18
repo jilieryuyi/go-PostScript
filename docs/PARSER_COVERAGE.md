@@ -258,3 +258,11 @@
 - Test: TestLexBinaryTokenErrorsLeaveDeterministicNextState in lexer/lexer_test.go. No production code changed.
 - Plan: docs/plans/2026-12-18-lexer-binary-error-recovery-increment-142.md.
 - Test execution and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+### Increment 143 — ParseSource lexical failure atomicity
+
+- Added a source-to-AST integration regression proving valid prefix objects are not returned as a partial Program when a later string token is unterminated.
+- Asserts original *lexer.LexError, exact byte offset / line / column, and message.
+- Test: TestParseSourceEndToEnd subtest in parser/parser_test.go. No production code changed.
+- Plan: docs/plans/2026-12-18-parser-source-lexical-atomicity-increment-143.md.
+- Test execution and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
