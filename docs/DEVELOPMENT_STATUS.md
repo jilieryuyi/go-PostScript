@@ -3142,3 +3142,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Job 155356121825、155356120767 均返回 `steps: null`；日志下载均返回 HTTP 404 BlobNotFound，无测试输出，根因未知。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI 无有效步骤不阻塞开发。
+
+
+### Increment 310 — CopyFrom 后置非法键校验原子性
+- [x] 审查已有 CopyFrom 成功复制、容量失败、非法键和访问权限测试。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionaryCopyFromLateMalformedKeyIsAtomic`。
+- [x] 构造先出现有效替换项、有效追加项，最后出现 NaN 非法键的源字典。
+- [x] 验证 CopyFrom 失败后目标字典条目、顺序、长度、容量及原值完全不变。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [ ] CI 状态待核查。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`29484883ac8198f268d57b544d9a6c8857735748`。
