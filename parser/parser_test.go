@@ -4202,6 +4202,7 @@ func TestBinaryObjectNodeExecutableAttributeMatrix(t *testing.T) {
 		{name: "encoded ordinary name literal", object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add", Literal: true}, Executable: true}, wantKind: lexer.EncodedName},
 		{name: "encoded ordinary name executable", object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add"}, Executable: false}, wantKind: lexer.EncodedName, wantExec: true},
 		{name: "encoded immediately evaluated name ignores encoded bit", object: lexer.BinaryObject{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add"}, Executable: true}, wantKind: lexer.ImmediatelyEvaluatedName},
+		{name: "encoded immediately evaluated name ignores literal bit", object: lexer.BinaryObject{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add", Literal: true}}, wantKind: lexer.ImmediatelyEvaluatedName},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
