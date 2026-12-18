@@ -863,3 +863,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Go CI #1418 and Runner Diagnostic #825 failed before runner allocation (`runner_id=0`, `steps=[]`). No checkout, Go setup, tests, fuzz, or coverage steps ran.
 - Lexer / Parser coverage remains unmeasured; 100% remains unaccepted. L32-05 stays pending and runner allocation failure is not classified as a source failure.
+
+
+## 2026-12-18 — Parser homogeneous-array depth matrix increment 33
+
+- 扩展现有 Parser 深度边界测试，覆盖 Homogeneous Number Array 位于 array、procedure、dictionary 内时共享同一 composite-depth budget。
+- 该测试扩展是覆盖候选；未取得 Go 执行或 coverprofile 前，不推断覆盖率提升。100% 语句覆盖率仍未测量、未验收。
