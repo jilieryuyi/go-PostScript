@@ -1,0 +1,31 @@
+# VM control flow increment 82
+
+Date: 2026-12-18
+
+## Goal
+
+Add core PostScript conditional and looping operators using the existing bounded execution stack, without recursively invoking Interpreter.Execute.
+
+## Scope
+
+- `if`, `ifelse`, `repeat`, `loop`, `exit`, `stop`, and `stopped`.
+- Internal execution markers delimit loop and stopped scopes; markers are not user-visible operands.
+- Validate operand types and scheduling capacity before consuming operands.
+- Ensure execution budget is charged for dispatched operators and procedure objects as in the current interpreter model.
+- Keep all VM tests in `vm/vm_test.go`.
+
+## Tasks
+
+- [x] P82-01: Inspect execution stack, operator registry, object kinds, and existing VM test conventions.
+- [ ] P82-02: Add private execution markers and safe stack-scope truncation helpers.
+- [ ] P82-03: Implement `if` and `ifelse` with operand-preserving validation.
+- [ ] P82-04: Implement `repeat` and `loop` with bounded scheduling.
+- [ ] P82-05: Implement `exit`, `stop`, and `stopped` scope semantics.
+- [ ] P82-06: Add tests for branch selection, zero/positive repeat counts, loop exit, nested loops, stop/stopped, invalid operands, and execution-budget exhaustion.
+- [ ] P82-07: Run gofmt, go test ./..., race, vet, and targeted fuzz tests.
+- [ ] P82-08: Inspect Go CI and Runner Diagnostic; infrastructure failures do not block development.
+- [ ] P82-09: Generate real Lexer / Parser coverprofiles and reach 100.0% statement coverage before acceptance.
+
+## Validation
+
+No tests or coverage are claimed as passed until executed against the actual repository. Keep all changes on `main`.
