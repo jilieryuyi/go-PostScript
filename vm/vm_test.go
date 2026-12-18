@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"bytes"
 	"reflect"
 	"errors"
 	"fmt"
