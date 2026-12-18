@@ -17,7 +17,7 @@ Verify alias boundaries when an ancestor Children view and nested child views gr
 - [x] Archive this incremental plan.
 - [ ] Run gofmt and `go test ./object`.
 - [ ] Run `go test ./...` and record actual outcome.
-- [ ] Query Actions for the test commit; CI failures/unavailability do not block development.
+- [x] Query Actions for the test commit; no workflow run was returned, CI status unavailable and does not block development.
 - [ ] Update development status and log with exact validation results.
 
 ## Validation
@@ -25,3 +25,7 @@ Local formatting and tests have not yet been executed. Do not report them as pas
 
 ## Implementation record
 Test-only change; no new test files and no production code changes.
+
+- Test commit: `973c23ae8c8eebea7a21cea50d353dda81b896ab`.
+- Push workflow lookup for this exact commit returned no runs; CI status unavailable, not passing.
+- Local gofmt and Go tests were not executed; validation remains unverified.
