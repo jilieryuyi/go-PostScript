@@ -1127,3 +1127,13 @@
 - [x] 静态审查未发现生产代码缺陷，因此无生产代码修改、无新增测试文件。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：未执行，测试未验证。
 - [ ] CI 结果待检查。
+
+
+### Increment 221 — Lexer all-byte string escapes
+
+- [x] 审计 `scanString`：补齐反斜杠后 0..255 全字节域的行为矩阵。
+- [x] 归档计划：`docs/plans/2026-12-18-lexer-all-byte-string-escapes-increment-221.md`。
+- [x] 在既有 `lexer/lexer_test.go` 新增 `TestLexStringEscapesEveryFollowingByte`，验证 256 个字节的解码规则、token 原文和位置。
+- [x] 无新增测试文件、无生产代码修改；本轮属于覆盖扩展，未发现可复现生产缺陷。
+- [ ] gofmt、`go test ./lexer`、`go test ./...`、Race / Vet / 覆盖率：未执行，测试未验证。
+- [ ] CI 结果待检查。
