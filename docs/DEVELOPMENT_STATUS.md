@@ -327,16 +327,14 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - gofmt、go test ./parser、go test ./... 和 coverprofile 均未取得真实执行结果，仍待实际执行。
 
 
-## 2026-12-18 Lexer nil system-name resolver adapter increment 112
+## 2026-12-18 Lexer nil system-name resolver coverage audit increment 112 — corrected
 
-- [x] 检查 `SystemNameResolverFunc.ResolveSystemName` 的 nil receiver 防护分支。
-- [x] 在 `lexer/lexer_test.go` 增加 `TestNilSystemNameResolverFunctionReturnsUnresolved`，验证 nil 函数适配器返回空名称和 false。
-- [x] 测试按模块归档在既有 Lexer 测试文件，无新增测试文件。
-- [x] 增量计划已归档：`docs/plans/2026-12-18-lexer-coverage-increment-112.md`。
+- [x] 复核发现既有 `TestSystemNameResolverFuncNilAndCallback` 已覆盖 nil 适配器返回空名称和 false。
+- [x] 删除本轮重复追加的测试函数，避免重复覆盖；原有测试保留在 Lexer 模块测试区。
+- [x] 更正后的增量计划：`docs/plans/2026-12-18-lexer-coverage-increment-112.md`。
 - [ ] gofmt、Lexer focused test、go test ./...：尚未取得真实命令输出。
 - [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
-- [ ] Race / Fuzz / Vet：未执行。
-- 测试提交：`5d52ff8f9a3daac6e6708162ce3b61150cae7236`；不声明测试通过。
+- 删除重复测试提交：`203185c5e8dd620d7c0888b7cf029b49bb63de64`。
 
 
 ### Increment 112 — CI 查询结果
