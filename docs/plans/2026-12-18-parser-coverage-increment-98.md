@@ -26,3 +26,10 @@ Extended existing `TestParseBinaryObjectSequenceReferenceGraphTraversal` with tw
 ## Verification boundary
 
 Code is committed but not execution-verified. No local Go runtime output, gofmt result, test result, or coverprofile is available. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+## CI evidence — increment 98
+
+- Go CI Run `50288478771` (#1612), Job `155112342884`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Runner Diagnostic Run `50288478629` (#1226), Job `155112341685`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Neither job exposed a Go command step or test output. Regression remains execution-unverified; runner/infrastructure failure does not block further development. No test pass is claimed.
