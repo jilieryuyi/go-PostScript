@@ -2334,3 +2334,5 @@
 - Tests remain grouped in `object/object_test.go` and `vm/vm_test.go`.
 - Plan: `docs/plans/2026-12-19-dictionary-capacity-atomicity-increment-288.md`.
 - Formatting and Go test execution remain unverified.
+
+- Increment 288 CI inspection: Go CI run `50350136938` (job `155324956733`) and Runner Diagnostic run `50350136254` (job `155324953365`) failed with null steps/log URLs; there is no evidence of actual formatting or test execution.
