@@ -1275,3 +1275,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - 新增 TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries，验证普通空名称、已解析系统名称（可执行/字面/立即求值）和未解析空编码系统名称的 AST Token 类型及 Executable 属性。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 待实际执行。
+
+
+### 增量 40 Runner 结果与复核
+
+- Go CI #1427（Run 50256220436）未分配 Runner，Jobs API 为 runner_id=0、steps=[]；P40-06 待执行，没有 Go 测试或 coverprofile 结果。
+- 复核后将一个 Type 3 默认字面名称用例的名称修正为 empty ordinary literal name，测试行为未变。
