@@ -7,7 +7,8 @@
 - [ ] Parser / Lexer 独立 coverprofile 与 100.0%：未生成、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：b1d5c9dbcfdd353ea92533e77f074c1fe928dba5；计划：docs/plans/2026-12-18-parser-coverage-increment-80.md。
-- 本轮测试已编写、待执行；未将静态审查视为覆盖率证据。
+- Go CI Run `50282506915`（#1593）Job `155092055340` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50282506879`（#1207）Job `155092054233` 同样无 steps/logs。
+- Runner 未提供 Go 命令、测试输出或 coverage artifact；本轮测试已编写、待执行，不将 CI 资源失败当作源码测试失败。
 
 ## 2026-12-18 Parser 覆盖率增量 77：Dictionary 失败回滚
 
