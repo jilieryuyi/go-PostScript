@@ -10733,3 +10733,97 @@ func TestKnownAndUndefRespectDictionaryAccess(t *testing.T) {
 	if context.OperandStack.Len() != 2 { t.Fatal("undef consumed operands after read-only rejection") }
 	if _, found, err := dictionary.Get(key); err != nil || !found { t.Fatalf("read-only dictionary key was removed: found=%v err=%v", found, err) }
 }
+
+
+func TestDefAndStorePreserveOperandsWhenDictionaryWriteFails(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "locked"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(7)}
+
+	tests := []struct {
+		name string
+		operator string
+		access object.Access
+	}{
+		{name: "def on read-only current dictionary", operator: "def", access: object.ReadOnly},
+		{name: "store on read-only current dictionary", operator: "store", access: object.ReadOnly},
+		{name: "def on no-access current dictionary", operator: "def", access: object.NoAccess},
+		{name: "store on no-access current dictionary", operator: "store", access: object.NoAccess},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(4, 1, 10)
+			dictionary, _ := object.NewDictionary(1)
+			if err := dictionary.SetAccess(tt.access); err != nil { t.Fatal(err) }
+			if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+			_ = context.OperandStack.Push(key)
+			_ = context.OperandStack.Push(value)
+			if err := registry.Execute(tt.operator, context); err == nil { t.Fatalf("%s unexpectedly wrote to %v dictionary", tt.operator, tt.access) }
+			if context.OperandStack.Len() != 2 { t.Fatalf("%s consumed operands after failed write", tt.operator) }
+			gotValue, _ := context.OperandStack.Peek(0)
+			gotKey, _ := context.OperandStack.Peek(1)
+			if gotValue != value || gotKey != key { t.Fatalf("%s changed operands: key=%#v value=%#v", tt.operator, gotKey, gotValue) }
+			if dictionary.Len() != 0 { t.Fatalf("%s partially mutated dictionary", tt.operator) }
+		})
+	}
+}
+
+func TestStoreCapacityFailurePreservesOperandsAndDefinitions(t *testing.T) {
+	context, _ := NewExecutionContext(6, 2, 10)
+	outer, _ := object.NewDictionary(1)
+	inner, _ := object.NewDictionary(0)
+	key := object.Object{Kind: object.LiteralNameKind, Value: "new"}
+	_ = outer.Put(object.Object{Kind: object.LiteralNameKind, Value: "occupied"}, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	_ = context.DictionaryStack.Push(outer)
+	_ = context.DictionaryStack.Push(inner)
+	_ = context.OperandStack.Push(key)
+	_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+
+	if err := NewStandardOperatorRegistry().Execute("store", context); err == nil { t.Fatal("store succeeded in full current dictionary") }
+	if context.OperandStack.Len() != 2 { t.Fatal("store consumed operands after capacity failure") }
+	if inner.Len() != 0 || outer.Len() != 1 { t.Fatal("store partially changed dictionary stack") }
+}
+
+func TestWherePreservesKeyWhenResultWouldOverflowOperandStack(t *testing.T) {
+	context, _ := NewExecutionContext(2, 1, 10)
+	dictionary, _ := object.NewDictionary(1)
+	key := object.Object{Kind: object.LiteralNameKind, Value: "present"}
+	_ = dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	_ = context.DictionaryStack.Push(dictionary)
+	_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(99)})
+	_ = context.OperandStack.Push(key)
+
+	if err := NewStandardOperatorRegistry().Execute("where", context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("where overflow = %v, want ErrStackOverflow", err)
+	}
+	if context.OperandStack.Len() != 2 { t.Fatal("where consumed key on result overflow") }
+	got, _ := context.OperandStack.Peek(0)
+	if got != key { t.Fatalf("where top operand = %#v, want original key", got) }
+}
+
+func TestLoadPreservesKeyWhenLookupFails(t *testing.T) {
+	context, _ := NewExecutionContext(4, 1, 10)
+	dictionary, _ := object.NewDictionary(1)
+	if err := dictionary.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+	key := object.Object{Kind: object.LiteralNameKind, Value: "hidden"}
+	_ = context.OperandStack.Push(key)
+
+	if err := NewStandardOperatorRegistry().Execute("load", context); err == nil { t.Fatal("load read execute-only dictionary") }
+	if context.OperandStack.Len() != 1 { t.Fatal("load consumed key after lookup failure") }
+	got, _ := context.OperandStack.Peek(0)
+	if got != key { t.Fatalf("load changed key: %#v", got) }
+}
+
+func TestDefRejectsMalformedNameWithoutConsumingOperands(t *testing.T) {
+	context, _ := NewExecutionContext(4, 1, 10)
+	dictionary, _ := object.NewDictionary(1)
+	_ = context.DictionaryStack.Push(dictionary)
+	malformed := object.Object{Kind: object.LiteralNameKind, Value: int64(1)}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+	_ = context.OperandStack.Push(malformed)
+	_ = context.OperandStack.Push(value)
+
+	if err := NewStandardOperatorRegistry().Execute("def", context); err == nil { t.Fatal("def accepted malformed literal name payload") }
+	if context.OperandStack.Len() != 2 || dictionary.Len() != 0 { t.Fatal("def changed state after malformed key") }
+}
