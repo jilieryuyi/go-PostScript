@@ -20,9 +20,9 @@ Verify that canonical string/name and integer/real key identity does not bypass 
 - [x] Audit Dictionary access checks and existing VM permission tests.
 - [x] Add object-level alias permission and CopyFrom source/destination access matrix tests in existing object/object_test.go.
 - [x] Add VM alias access and denied-inner-scope regression tests in existing vm/vm_test.go.
-- [ ] Run gofmt, focused tests, and go test ./...; record actual results only.
+- [ ] Run gofmt, focused tests, and go test ./...; not executed, validation remains unverified.
 - [x] Update plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
-- [ ] Inspect CI runs; infrastructure failures do not block development.
+- [x] Inspect CI runs; both object and VM test commits triggered Go CI and Runner Diagnostic failures whose jobs returned no steps/logs.
 
 ## Validation
 - Aliased keys cannot read ExecuteOnly/NoAccess dictionaries.
