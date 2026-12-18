@@ -2125,3 +2125,5 @@
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-copy-order-snapshot-increment-337.md`。
 - 测试提交：`81247690e73c49eeaa29059c82f636dc80071eb8`。
+
+- [x] Increment 337 CI diagnosis: Go CI run `50369642242` and Runner Diagnostic run `50369642356` failed with empty steps/logs; no test command ran. Runner infrastructure issue is non-blocking.
