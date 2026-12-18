@@ -1706,6 +1706,69 @@ func TestArrayCopyPreservesStringAndDictionaryReferenceIdentity(t *testing.T) {
 
 // TestArrayCopyMalformedPayloadsPreserveOperandsAndDestination verifies that
 // malformed source or destination array payloads fail before mutating VM state.
+
+// TestArrayCopyPermissionMatrix verifies that array copy requires a readable
+// source and a writable destination, while preserving operands and contents
+// whenever either permission check rejects the operation.
+func TestArrayCopyPermissionMatrix(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	modes := []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess}
+
+	for _, sourceMode := range modes {
+		for _, destinationMode := range modes {
+			name := fmt.Sprintf("source-%d/destination-%d", sourceMode, destinationMode)
+			t.Run(name, func(t *testing.T) {
+				context, err := NewExecutionContext(4, 2, 20)
+				if err != nil { t.Fatal(err) }
+
+				source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(41)}})
+				destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}, {Kind: object.IntegerKind, Value: int64(8)}})
+				if err := source.SetAccess(sourceMode); err != nil { t.Fatal(err) }
+				if err := destination.SetAccess(destinationMode); err != nil { t.Fatal(err) }
+
+				sourceObject := object.Object{Kind: object.ArrayKind, Value: source}
+				destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
+				if err := context.OperandStack.Push(sourceObject); err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(destinationObject); err != nil { t.Fatal(err) }
+				beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+
+				var destinationObserver *object.Array
+				if destinationMode == object.ReadWrite {
+					destinationObserver, err = destination.Slice(0, destination.Len())
+				} else {
+					// Create an observer before restricting destination access.
+					destinationObserver, err = object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}, {Kind: object.IntegerKind, Value: int64(8)}}).Slice(0, 2)
+				}
+				if err != nil { t.Fatal(err) }
+				beforeDestination, err := destinationObserver.Values()
+				if err != nil { t.Fatal(err) }
+
+				wantSuccess := (sourceMode == object.ReadWrite || sourceMode == object.ReadOnly) && destinationMode == object.ReadWrite
+				err = registry.Execute("copy", context)
+				if wantSuccess {
+					if err != nil { t.Fatalf("copy rejected readable source/writable destination: %v", err) }
+					if context.OperandStack.Len() != 1 { t.Fatalf("successful copy left %d operands; want destination result", context.OperandStack.Len()) }
+					result, popErr := context.OperandStack.Pop()
+					if popErr != nil || result.Value != destination { t.Fatalf("copy result = %#v, err=%v; want destination", result, popErr) }
+					got, getErr := destination.Get(0)
+					if getErr != nil || got.Value != int64(41) { t.Fatalf("destination[0] = %#v, err=%v; want 41", got, getErr) }
+					tail, getErr := destination.Get(1)
+					if getErr != nil || tail.Value != int64(8) { t.Fatalf("destination tail = %#v, err=%v; want 8", tail, getErr) }
+					return
+				}
+
+				if err == nil { t.Fatalf("copy unexpectedly succeeded for source=%d destination=%d", sourceMode, destinationMode) }
+				if !reflect.DeepEqual(context.OperandStack.values, beforeStack) { t.Fatal("failed copy changed operands") }
+				if destinationMode == object.ReadWrite {
+					after, valuesErr := destination.Values()
+					if valuesErr != nil { t.Fatal(valuesErr) }
+					if !reflect.DeepEqual(after, beforeDestination) { t.Fatalf("failed copy changed destination: got %#v, want %#v", after, beforeDestination) }
+				}
+			})
+		}
+	}
+}
+
 func TestArrayCopyMalformedPayloadsPreserveOperandsAndDestination(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {

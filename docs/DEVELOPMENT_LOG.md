@@ -3824,3 +3824,12 @@
 
 
 - CI follow-up for Increment 406: Go CI run 50388113228 failed with job `steps=null`; no test steps ran. Runner Diagnostic run 50388113246 remained queued at inspection time. Classified as CI/Runner infrastructure, non-blocking; local test execution remains unverified.
+
+
+### Increment 407 — VM Array copy permission matrix
+- Compared managed Array `Values`/`Put` access checks with Dictionary `CopyFrom` semantics.
+- Added a 4×4 source/destination permission matrix in existing `vm/vm_test.go`.
+- Asserted exactly two combinations succeed (readable source + ReadWrite destination), preserve destination identity, copy the source value, and leave the destination tail untouched.
+- Asserted all other combinations fail atomically.
+- No production changes and no new test file. Plan archive: `docs/plans/2026-12-19-vm-array-copy-permission-matrix-increment-407.md`.
+- gofmt and Go tests have not yet been executed; validation remains unverified.
