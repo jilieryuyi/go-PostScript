@@ -5681,6 +5681,7 @@ func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 		source []byte
 		wantKind Kind
 		wantNext Position
+		wantEnd Position
 		wantText string
 	}{
 		{
@@ -5688,6 +5689,7 @@ func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 			source: []byte{132, '\r', '\n'},
 			wantKind: EOF,
 			wantNext: Position{Offset: 3, Line: 2, Column: 1},
+			wantEnd: Position{Offset: 3, Line: 2, Column: 1},
 		},
 		{
 			name: "long-string-length-header-consumed-before-truncated-payload",
@@ -5700,6 +5702,7 @@ func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 			source: []byte{142, 3, 'x', '\r'},
 			wantKind: Name,
 			wantNext: Position{Offset: 2, Line: 1, Column: 3},
+			wantEnd: Position{Offset: 3, Line: 1, Column: 4},
 			wantText: "x",
 		},
 	}
@@ -5718,7 +5721,7 @@ func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Next() after truncated binary token: %v", err)
 			}
-			if next.Kind != tt.wantKind || next.Start != tt.wantNext || next.End != tt.wantNext || (tt.wantText != "" && next.Text != tt.wantText) {
+			if next.Kind != tt.wantKind || next.Start != tt.wantNext || next.End != tt.wantEnd || (tt.wantText != "" && next.Text != tt.wantText) {
 				t.Errorf("recovery token = %#v, want %s %q at %+v", next, tt.wantKind, tt.wantText, tt.wantNext)
 			}
 			eof := next
