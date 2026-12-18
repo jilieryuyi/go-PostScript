@@ -641,3 +641,63 @@ func TestDictionaryCopyFromRejectsMalformedNonReflexiveSourceKeyAtomically(t *te
 	}
 	if destination.Len() != 1 { t.Fatalf("destination length = %d, want 1", destination.Len()) }
 }
+
+
+func TestDictionaryCopyFromAccessMatrixAndInsertionOrder(t *testing.T) {
+	for _, mode := range []Access{ReadOnly, ExecuteOnly, NoAccess} {
+		t.Run(fmt.Sprintf("destination-%d", mode), func(t *testing.T) {
+			source, _ := NewDictionary(2)
+			destination, _ := NewDictionary(3)
+			first := Object{Kind: LiteralNameKind, Value: "first"}
+			second := Object{Kind: LiteralNameKind, Value: "second"}
+			_ = source.Put(first, Object{Kind: IntegerKind, Value: int64(10)})
+			_ = source.Put(second, Object{Kind: IntegerKind, Value: int64(20)})
+			_ = destination.Put(first, Object{Kind: IntegerKind, Value: int64(1)})
+			_ = destination.SetAccess(mode)
+			before := destination.Entries()
+			if err := destination.CopyFrom(source); err == nil { t.Fatal("CopyFrom accepted non-writable destination") }
+			if !reflect.DeepEqual(destination.Entries(), before) { t.Fatal("destination changed after access failure") }
+		})
+	}
+	for _, mode := range []Access{ExecuteOnly, NoAccess} {
+		t.Run(fmt.Sprintf("source-%d", mode), func(t *testing.T) {
+			source, _ := NewDictionary(1)
+			destination, _ := NewDictionary(2)
+			key := Object{Kind: LiteralNameKind, Value: "source"}
+			_ = source.Put(key, Object{Kind: IntegerKind, Value: int64(10)})
+			_ = source.SetAccess(mode)
+			_ = destination.Put(Object{Kind: LiteralNameKind, Value: "keep"}, Object{Kind: IntegerKind, Value: int64(1)})
+			before := destination.Entries()
+			if err := destination.CopyFrom(source); err == nil { t.Fatal("CopyFrom accepted unreadable source") }
+			if !reflect.DeepEqual(destination.Entries(), before) { t.Fatal("destination changed after source access failure") }
+		})
+	}
+	source, _ := NewDictionary(2)
+	destination, _ := NewDictionary(3)
+	a := Object{Kind: LiteralNameKind, Value: "a"}
+	b := Object{Kind: LiteralNameKind, Value: "b"}
+	c := Object{Kind: LiteralNameKind, Value: "c"}
+	_ = destination.Put(a, Object{Kind: IntegerKind, Value: int64(1)})
+	_ = destination.Put(b, Object{Kind: IntegerKind, Value: int64(2)})
+	_ = source.Put(b, Object{Kind: IntegerKind, Value: int64(22)})
+	_ = source.Put(c, Object{Kind: IntegerKind, Value: int64(3)})
+	if err := destination.CopyFrom(source); err != nil { t.Fatal(err) }
+	entries := destination.Entries()
+	if len(entries) != 3 || entries[0].Key.Value != "a" || entries[1].Key.Value != "b" || entries[2].Key.Value != "c" {
+		t.Fatalf("copy changed insertion order: %#v", entries)
+	}
+	if entries[1].Value.Value != int64(22) { t.Fatalf("replacement value = %#v", entries[1].Value) }
+	if err := destination.CopyFrom(destination); err != nil { t.Fatalf("self copy: %v", err) }
+	if !reflect.DeepEqual(destination.Entries(), entries) { t.Fatal("self copy changed dictionary") }
+}
+
+func TestDictionaryDeleteReinsertReusesCapacity(t *testing.T) {
+	dictionary, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	first := Object{Kind: LiteralNameKind, Value: "first"}
+	second := Object{Kind: LiteralNameKind, Value: "second"}
+	if err := dictionary.Put(first, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if _, found, err := dictionary.Delete(first); err != nil || !found { t.Fatalf("delete found=%v err=%v", found, err) }
+	if err := dictionary.Put(second, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatalf("reinsert after delete: %v", err) }
+	if dictionary.Len() != 1 { t.Fatalf("length = %d, want 1", dictionary.Len()) }
+}
