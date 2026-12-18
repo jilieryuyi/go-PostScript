@@ -1613,3 +1613,5 @@
 - [x] Archived plan at docs/plans/2026-12-19-vm-nested-repeat-unwind-increment-271.md.
 - [ ] gofmt, focused VM tests, and go test ./... await actual execution.
 - [ ] CI jobs/steps pending inspection.
+
+- [x] CI inspected for test commit `d01416f7172bbe5aecc2a2031a97d435efc06d98`: Runner Diagnostic run 50343404938 and Go CI run 50343405164 failed with empty job-step lists. Neither ran tests; local gofmt and Go tests remain unverified.
