@@ -1890,3 +1890,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run 50320380632 (#1768), Job 155221373343；Runner Diagnostic Run 50320380602 (#1382), Job 155221372321：均 completed / failure。
 - Jobs API 均返回 steps: null、logs_url: null，无法取得失败步骤或测试输出。
 - 本地 gofmt 和 Go 测试未执行；测试未验证，不宣称通过。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Parser BOS multi-region cross-graph identity — Increment 210
+
+- [x] 审查统一预扫描、sequence clone 注册和 slice/object region 递归填充顺序。
+- [x] 归档增量计划：docs/plans/2026-12-18-parser-bos-multi-region-cross-graph-increment-210.md。
+- [x] 在现有 parser/parser_test.go 新增三个独立 BOS 对象表区域之间的嵌套交叉循环测试。
+- [x] 覆盖多个 Token 根节点经由共享与嵌套 []any 路径重复到达同一 sequence 和 payload。
+- [x] 验证 sequence 克隆唯一性、嵌套切片身份、跨区域边、循环闭合和源数据隔离。
+- [ ] gofmt、定向测试、go test ./...：本地未执行，未验证。
