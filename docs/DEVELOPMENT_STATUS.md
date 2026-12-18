@@ -1192,3 +1192,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`9021bff1aaf43726edb31b33eceee0d6bbca63de`；计划归档提交：`a51b683f7e0497dd92572ac91b2ed994e2c48410`。
 
+
+
+## 2026-12-18 repeated cyclic BOS sibling references — Increment 165
+
+- [x] 审查已有 BOS 图遍历、共享引用、循环闭合及路径清理测试。
+- [x] 新增 `TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently`：同一父数组的两个兄弟节点分别引用同一个自循环数组。
+- [x] 验证两个兄弟引用各自展开，循环只在各自活动路径中闭合，且后续整数叶节点均保留。
+- [x] 验证两个兄弟 AST 存储独立，修改第一个分支叶节点不污染第二个分支。
+- [x] 测试集中在 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-repeated-cyclic-siblings-increment-165.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和 Lexer / Parser 覆盖率待真实执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`dcaf1f67c62a720180c41d16cebcec4b51bae73f`；计划归档提交：`084de9a05686476f90206b2fa92e238c5ea58a4c`。
+
