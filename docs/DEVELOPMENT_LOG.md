@@ -1368,3 +1368,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审查 current() / endPosition() 的边界分支，补充此前没有集中覆盖的负游标、越界游标、nil receiver 和空 Token 流组合。
 - 新增 TestParserCurrentAndEndPositionBoundaries：检查有效游标返回当前 Token；负数及越界游标返回 false；endPosition() 分别使用当前 Token.Start、最后 Token.End 或空位置；确认辅助函数不推进游标。
 - 测试集中在 parser/parser_test.go，无新增文件。Go tests / coverprofile 尚未实际执行。
+
+
+## 2026-12-18 — Lexer trivia-only EOF positions increment 51
+
+- 审查既有空白和注释测试，发现混合内容路径已覆盖，但缺少聚焦验证 All() 对纯 trivia 输入只产生 EOF 及其最终位置的表格测试。
+- 新增 TestLexAllTriviaReturnsSingleEOFAtFinalPosition：覆盖空输入、空白、注释到 EOF、CRLF 与 Form Feed 终止注释；检查 token 数量、EOF 类型及 Start/End 位置。
+- 测试集中在 lexer/lexer_test.go，无新增文件。Go tests / coverprofile 尚未实际执行。
