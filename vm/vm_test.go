@@ -11564,3 +11564,96 @@ func TestArrayIntervalNestedViewsAndPutIntervalAccessAtomicity(t *testing.T) {
 		}
 	})
 }
+
+
+// TestArrayPutIntervalOverlappingViewsUsesSourceSnapshot checks that managed
+// and inline array views use source values captured before destination writes.
+func TestArrayPutIntervalOverlappingViewsUsesSourceSnapshot(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name                 string
+		sourceStart, destStart int
+		want                 []int64
+	}{
+		{name: "forward overlap", sourceStart: 0, destStart: 1, want: []int64{1, 1, 2, 3, 4}},
+		{name: "backward overlap", sourceStart: 1, destStart: 0, want: []int64{2, 3, 4, 5, 5}},
+	}
+
+	for _, representation := range []string{"managed", "inline"} {
+		for _, tc := range tests {
+			t.Run(representation+"/"+tc.name, func(t *testing.T) {
+				var source, destination object.Object
+				var assertValues func() error
+				if representation == "managed" {
+					backing := object.ArrayFrom([]object.Object{
+						{Kind: object.IntegerKind, Value: int64(1)},
+						{Kind: object.IntegerKind, Value: int64(2)},
+						{Kind: object.IntegerKind, Value: int64(3)},
+						{Kind: object.IntegerKind, Value: int64(4)},
+						{Kind: object.IntegerKind, Value: int64(5)},
+					})
+					sourceView, err := backing.Slice(tc.sourceStart, tc.sourceStart+4)
+					if err != nil {
+						t.Fatal(err)
+					}
+					destinationView, err := backing.Slice(tc.destStart, tc.destStart+4)
+					if err != nil {
+						t.Fatal(err)
+					}
+					source = object.Object{Kind: object.ArrayKind, Value: sourceView}
+					destination = object.Object{Kind: object.ArrayKind, Value: destinationView}
+					assertValues = func() error {
+						for i, want := range tc.want {
+							got, err := backing.Get(i)
+							if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+								return fmt.Errorf("backing[%d] = %#v, %v; want %d", i, got, err, want)
+							}
+						}
+						return nil
+					}
+				} else {
+					backing := []object.Object{
+						{Kind: object.IntegerKind, Value: int64(1)},
+						{Kind: object.IntegerKind, Value: int64(2)},
+						{Kind: object.IntegerKind, Value: int64(3)},
+						{Kind: object.IntegerKind, Value: int64(4)},
+						{Kind: object.IntegerKind, Value: int64(5)},
+					}
+					source = object.Object{Kind: object.ArrayKind, Children: backing[tc.sourceStart : tc.sourceStart+4]}
+					destination = object.Object{Kind: object.ArrayKind, Children: backing[tc.destStart : tc.destStart+4]}
+					assertValues = func() error {
+						for i, want := range tc.want {
+							if got := backing[i]; got.Kind != object.IntegerKind || got.Value != want {
+								return fmt.Errorf("backing[%d] = %#v; want %d", i, got, want)
+							}
+						}
+						return nil
+					}
+				}
+
+				context, err := NewExecutionContext(4, 2, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(destination); err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(source); err != nil {
+					t.Fatal(err)
+				}
+				if err := registry.Execute("putinterval", context); err != nil {
+					t.Fatalf("putinterval: %v", err)
+				}
+				if context.OperandStack.Len() != 0 {
+					t.Fatalf("successful putinterval left %d operands; want 0", context.OperandStack.Len())
+				}
+				if err := assertValues(); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
