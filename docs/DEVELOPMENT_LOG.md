@@ -690,3 +690,4 @@
 - Plan: docs/plans/2026-12-18-parser-atom-source-value-consistency-increment-146.md.
 - Test commits: dae1d410d8f7aaac8e72e4a0b72511f317526f15 and fixture correction 9aa76605d346e624ad4745c7e9bcc41fbd505193.
 - gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
+- Follow-up fixture correction: ensure escaped-string source contains one PostScript backslash before `n`; commit 075c054773fc96923c868830f41a8b6102184dcb.
