@@ -1449,3 +1449,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审计 NewWithMaxDepth 的 maxDepth < 1 分支，补充零值与负值输入的构造器回归测试，并验证 New 使用默认深度 256。
 - 新增 TestNewWithMaxDepthUsesDefaultForNonPositiveValues 与 TestNewUsesDefaultMaxDepth，均位于 parser/parser_test.go。
 - 无生产代码改动、无新增测试文件。Go tests / coverprofile 尚未实际执行；P61-04 / P61-05 Pending。
+
+## 2026-12-18 — Parser default-depth test consolidation increment 62
+
+- 复核发现 Increment 61 的两个构造器测试与既有 TestNewWithMaxDepthNonPositiveUsesDefaultLimit 重复。将 -256 纳入既有行为测试矩阵，删除重复测试函数，避免冗余测试。
+- 保留实际解析行为验证：非正深度限制使用默认 256，允许 256 层并拒绝 257 层。
+- 变更仅涉及 parser/parser_test.go 和归档文档；无生产代码改动、无新增测试文件。Go tests / coverprofile 未执行。
