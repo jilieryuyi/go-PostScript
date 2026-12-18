@@ -7438,3 +7438,69 @@ func TestDictionaryCopyFromPreservesNestedRuntimeObjectAccessGraph(t *testing.T)
 	if _, _, err := nestedDictionary.Get(Object{Kind: LiteralNameKind, Value: "item"}); err != nil { t.Fatalf("source nested Dictionary lost read access: %v", err) }
 	if err := nestedDictionary.Put(Object{Kind: LiteralNameKind, Value: "other"}, Object{Kind: IntegerKind, Value: int64(8)}); err == nil { t.Fatal("source nested Dictionary remained writable after ReadOnly restriction") }
 }
+
+
+// TestDictionaryCopyFromKeepsParentAndAliasedChildAccessIndependent verifies
+// parent Array restrictions do not cascade into child objects, aliases retain
+// one shared child's permissions, and replacing one slot leaves other aliases intact.
+func TestDictionaryCopyFromKeepsParentAndAliasedChildAccessIndependent(t *testing.T) {
+	child := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+	parent := ArrayFrom([]Object{
+		{Kind: ArrayKind, Value: child},
+		{Kind: ArrayKind, Value: child},
+	})
+	source, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	destination, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	key := Object{Kind: LiteralNameKind, Value: "parent"}
+	if err := source.Put(key, Object{Kind: ArrayKind, Value: parent}); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom: %v", err) }
+
+	copiedObject, found, err := destination.Get(key)
+	if err != nil || !found { t.Fatalf("destination Get: found=%v err=%v", found, err) }
+	copiedParent, ok := copiedObject.Value.(*Array)
+	if !ok || copiedParent != parent { t.Fatalf("parent identity = %p (%T), want %p", copiedParent, copiedObject.Value, parent) }
+	if err := copiedParent.SetAccess(ExecuteOnly); err != nil { t.Fatalf("restrict parent: %v", err) }
+	if copiedParent.Access() != ExecuteOnly || child.Access() != ReadWrite {
+		t.Fatalf("parent/child access = %v/%v, want ExecuteOnly/ReadWrite", copiedParent.Access(), child.Access())
+	}
+	if _, err := copiedParent.Get(0); err == nil { t.Fatal("ExecuteOnly parent unexpectedly allowed read") }
+	if _, err := copiedParent.ExecutableValues(); err != nil { t.Fatalf("ExecuteOnly parent should remain executable: %v", err) }
+
+	// A retained child reference remains independently writable even though
+	// its containing Array is ExecuteOnly.
+	if err := child.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatalf("child permission incorrectly inherited parent restriction: %v", err)
+	}
+	if err := copiedParent.SetAccess(NoAccess); err != nil { t.Fatalf("further restrict parent: %v", err) }
+	if child.Access() != ReadWrite { t.Fatalf("child access changed with parent: got %v", child.Access()) }
+
+	// The second alias is the same child object and therefore observes its
+	// own permission changes regardless of the parent's access mode.
+	if err := child.SetAccess(ReadOnly); err != nil { t.Fatalf("restrict shared child: %v", err) }
+	if child.Access() != ReadOnly { t.Fatalf("shared child access = %v, want ReadOnly", child.Access()) }
+	if err := child.Put(0, Object{Kind: IntegerKind, Value: int64(3)}); err == nil {
+		t.Fatal("ReadOnly shared child unexpectedly allowed write")
+	}
+
+	// Replace the first slot through a separate writable parent that aliases
+	// the same child graph; the second slot must continue to reference child.
+	replacement := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(9)}})
+	editableParent := ArrayFrom([]Object{
+		{Kind: ArrayKind, Value: child},
+		{Kind: ArrayKind, Value: child},
+	})
+	if err := editableParent.Put(0, Object{Kind: ArrayKind, Value: replacement}); err != nil { t.Fatalf("replace first alias: %v", err) }
+	first, err := editableParent.Get(0)
+	if err != nil { t.Fatalf("read replacement slot: %v", err) }
+	second, err := editableParent.Get(1)
+	if err != nil { t.Fatalf("read retained alias slot: %v", err) }
+	firstArray, firstOK := first.Value.(*Array)
+	secondArray, secondOK := second.Value.(*Array)
+	if !firstOK || firstArray != replacement { t.Fatalf("first slot identity = %p (%T), want replacement %p", firstArray, first.Value, replacement) }
+	if !secondOK || secondArray != child { t.Fatalf("second slot identity = %p (%T), want original child %p", secondArray, second.Value, child) }
+	if child.Access() != ReadOnly || replacement.Access() != ReadWrite {
+		t.Fatalf("replacement changed access isolation: old=%v new=%v", child.Access(), replacement.Access())
+	}
+}
