@@ -32,3 +32,9 @@
 - 新增测试集中于既有 `vm/vm_test.go`，没有新增测试文件，未修改生产代码。
 - 测试提交：`cbae5b2680037122cdeaeee13ee9ef6b2168bb7e`。
 - 测试状态：已编写，待实际执行；未宣称通过。
+
+## CI 记录
+
+- Go CI Run `50281495044`（#1590）Job `155088657663` failure，`steps=null`、`logs_url=null`。
+- Runner Diagnostic Run `50281494990`（#1204）Job `155088657209` failure，`steps=null`、`logs_url=null`。
+- Runner 没有提供实际命令执行证据；本轮测试仍为已编写、待执行，不能据此认定源码测试通过或失败。
