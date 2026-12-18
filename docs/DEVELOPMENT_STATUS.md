@@ -3592,3 +3592,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均返回 `steps: null`、`logs_url: null`，没有 Go 测试输出，属于 Runner/Job 执行基础设施问题。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证状态仍为未确认。
 - [x] CI 故障不阻塞开发，已记录并继续推进。
+
+
+### Increment 337 — Dictionary Copy 顺序与快照隔离
+- [x] 增加 CopyFrom 源字典存在等价重复键时的合并确定性测试。
+- [x] 验证首次出现的等价键保留顺序和规范键表示，最后出现的等价键值生效。
+- [x] 覆盖空源、空目标、零容量目标及非空目标组合。
+- [x] 验证 Entries 快照中修改键值、追加元素均不影响原字典。
+- [x] 测试集中在 `object/object_test.go`，未新增文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-dictionary-copy-order-snapshot-increment-337.md`。
+- 测试提交：`81247690e73c49eeaa29059c82f636dc80071eb8`。
