@@ -765,3 +765,12 @@
 - Lexer / Parser 语句覆盖率：**未测量**；100% 目标：**未验收**。没有 coverprofile，不得报告虚构百分比。
 - 测试布局保持每模块单文件：`lexer/lexer_test.go`、`parser/parser_test.go`。本轮没有新增分散测试文件，也没有未经运行验证的解析器代码改动。
 - 阻塞解除条件：恢复 GitHub Actions Runner 或本地 Go 源码执行通道。随后执行全量测试、两个包独立 coverprofile，并按真实未覆盖语句补测，直至两包均达到 100.0%。
+
+
+## 2026-12-18 — Go CI #1341 最新执行证据
+
+- 审计基线：`main` HEAD `4cb8f0d150e0983c611cc871dee56266bff85ffe`。最新 Go CI Run `50187775092`（attempt 7，head SHA `0d90d936791149c1600bfce8bfd3a9bd5ee48a6e`）失败；Job `154818338942` 返回 `runner_id=0`、空 runner 名称、`steps=[]`。
+- Job 日志接口返回 `BlobNotFound`，Run Artifacts 返回空列表。失败发生在任何可观察 workflow step 之前，不能据此判断 Go 代码/测试失败，也没有测试通过证据。
+- `.github/workflows/ci.yml` 已配置全量测试、Lexer/Parser 独立 100.0% 语句覆盖率门禁、race、fuzz、vet；本次无 runner 执行记录，所有这些质量项仍未验证。
+- 测试布局保持：`lexer/lexer_test.go`、`parser/parser_test.go`。覆盖率仍为**未测量**，100% 目标未验收；本轮不提交未经编译和执行验证的解析器改动。
+- 需要先解决 Actions job/runner 分配问题，并检查仓库 Settings → Actions、账户使用限制及 GitHub Actions 服务状态；恢复后再运行测试并依据真实 coverprofile 补齐。
