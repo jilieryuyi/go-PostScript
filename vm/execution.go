@@ -227,12 +227,15 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			integrityChanged = true
 		}
 		context.ExecutionStack = previousExecutionStack
+		// Treat integrity failures discovered during deferred cleanup exactly
+		// like errors returned by the execution loop: the dictionary stack must
+		// be restored before Execute returns.
+		if integrityChanged && executeErr == nil {
+			executeErr = fmt.Errorf("vm: operator replaced an execution context stack")
+		}
 		if executeErr != nil {
 			for n := range dictionaryStack.values { dictionaryStack.values[n] = nil }
 			dictionaryStack.values = append(dictionaryStack.values[:0], dictionariesAtEntry...)
-		}
-		if integrityChanged && executeErr == nil {
-			executeErr = fmt.Errorf("vm: operator replaced an execution context stack")
 		}
 	}()
 
