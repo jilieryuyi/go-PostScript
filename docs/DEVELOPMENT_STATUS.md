@@ -2064,3 +2064,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run 50325895825 / Job 155240589462、Runner Diagnostic Run 50325895601 / Job 155240567967 均失败；Jobs API 返回空 steps，没有可用步骤日志。
 - CI 结果无法判断测试本身是否通过；本地 gofmt、定向测试、全量测试和覆盖率仍未执行。
 - Increment 223 的代码与计划归档已完成，CI 故障不阻塞 Increment 224。
+
+
+## 2026-12-18 Lexer opaque advancement — Increment 224
+
+- [x] 已归档计划：`docs/plans/2026-12-18-lexer-opaque-advance-boundaries-increment-224.md`。
+- [x] 修复发现的生产代码缺陷：`advanceN` 和二进制 payload 读取调用了不存在的 `advanceOpaque` 方法。
+- [x] 恢复 `Lexer.advanceOpaque`，支持长度边界保护、CR/LF 行列位置更新，以及跨分段 CRLF 状态。
+- [x] 新增全分段组合测试：普通字节、CR、LF 的长度五以内序列，枚举每一种分段方式。
+- [x] 新增负数、零、超长、EOF 和 nil receiver 边界测试。
+- [x] 测试集中在现有 `lexer/lexer_test.go`，无新增测试文件。
+- [ ] gofmt、定向测试、全量测试、Race / Vet 和覆盖率尚未执行，未验证；Lexer / Parser 100% 覆盖率目标尚未验收。
