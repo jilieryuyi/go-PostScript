@@ -1730,3 +1730,5 @@
 - 代码与测试已写入 main；尚未执行 gofmt / go test / race / vet / fuzz / coverprofile，不宣称通过。
 - Lexer / Parser 100% 语句覆盖率仍未验收，必须由独立真实 coverprofile 证明。
 - 计划归档：`docs/plans/2026-12-18-vm-bitshift-increment-88.md`。
+
+- Increment 88 CI 诊断：Go CI `50275975296` 与 Runner Diagnostic `50275974181` 均失败于 Runner 启动前（`runner_id=0`、`steps=[]`）；未运行任何 Go 测试步骤，故不作为源码测试失败或通过证据。
