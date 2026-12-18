@@ -14,3 +14,7 @@ Extend cyclic object-graph coverage to direct self-reference, a three-node indir
 
 ## Design boundary
 The tests document pointer identity and the existing transactional capacity check in CopyFrom. They do not add cycle detection, cycle collection, or deep-copy behavior.
+
+## CI follow-up
+- [x] CI diagnosis: Go CI run `50370950263` (job `155397392411`) and Runner Diagnostic run `50370950377` (job `155397392734`) failed with `steps: null` and `logs_url: null`; no Go test output was produced.
+- [ ] gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. Runner startup failure is non-blocking.
