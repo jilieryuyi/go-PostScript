@@ -1648,3 +1648,13 @@
 
 - Increment 81 CI：Go CI `50271127223` / Runner Diagnostic `50271127206` 均在 job 启动前失败（`runner_id=0`、`steps=0`）。当前容器有 Go 1.23.2，但无法解析/连接 github.com，无法获取仓库进行本地 gofmt 和测试；不将其记作源码测试失败或通过。
 - Increment 81 最新代码提交 `e9e4441` 对应 Go CI `50271310574` / Runner Diagnostic `50271310632` 仍为 `runner_id=0`、`steps=0`，确认是 Runner 启动前故障。
+
+
+## 2026-12-18 — VM control flow increment 82
+
+- 新增 `if` / `ifelse` 条件分支，验证布尔值和过程类型后再消费操作数。
+- 新增 `repeat` / `loop`，使用私有执行标记在现有有界执行栈中调度过程；新增 `exit`，只退出最近的循环作用域。
+- 新增 `stop` / `stopped`，stop 展开到最近 stopped 标记并返回 true，正常完成返回 false。
+- 所有控制标记消耗执行预算，防止空 repeat / loop 无界运行；测试继续集中于 `vm/vm_test.go`。
+- 计划归档：`docs/plans/2026-12-18-vm-control-flow-increment-82.md`。
+- 尚未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不宣称测试通过。
