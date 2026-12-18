@@ -182,3 +182,13 @@
 - Go CI Run `50292773097`（#1639）与 Runner Diagnostic Run `50292772996`（#1253）均 completed / failure；Jobs API 均返回 `steps=null`、`logs_url=null`。
 - 两个 Job 的日志下载均返回 BlobNotFound；没有 Go 命令步骤或测试输出。该 CI failure 不能归因为测试失败，也不能证明测试通过。
 - gofmt、focused Lexer test、`go test ./...` 和独立 coverprofile 仍未获得真实执行结果；CI Runner 故障不阻塞下一增量。
+
+
+## 2026-12-18 — independent Lexer / Parser coverage gate increment 113
+
+- 新增根目录 `coverage.sh`，作为完整测试与模块独立语句覆盖率的统一入口。
+- 首先执行 `go test ./...`；随后分别执行 Lexer、Parser 包测试并生成独立 coverprofile。
+- 使用 `go tool cover -func` 读取 total 语句覆盖率，两个包均需达到 100.0%；任一未达标即非零退出。
+- 覆盖率文件存放在临时目录并在退出时清理；脚本仅依赖 Go 工具链和 POSIX shell 常用工具。
+- 尚未执行脚本；当前容器访问 github.com DNS 失败，GitHub Actions runner jobs 也未提供有效步骤日志。不得将 100.0% 标记为已达成。
+- 增量计划：`docs/plans/2026-12-18-coverage-gate-increment-113.md`。
