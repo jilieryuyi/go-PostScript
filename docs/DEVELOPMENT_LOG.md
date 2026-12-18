@@ -1375,3 +1375,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审查既有空白和注释测试，发现混合内容路径已覆盖，但缺少聚焦验证 All() 对纯 trivia 输入只产生 EOF 及其最终位置的表格测试。
 - 新增 TestLexAllTriviaReturnsSingleEOFAtFinalPosition：覆盖空输入、空白、注释到 EOF、CRLF 与 Form Feed 终止注释；检查 token 数量、EOF 类型及 Start/End 位置。
 - 测试集中在 lexer/lexer_test.go，无新增文件。Go tests / coverprofile 尚未实际执行。
+
+
+## 2026-12-18 — Lexer opaque-CR continuation increment 52
+
+- 审计 lexer/binary.go 的 advanceOpaque 与 lexer/lexer.go 的 advance：opaque payload 末尾 CR 会设置 pendingCR；后续字节为 LF 时与 CR 合并，非 LF 时应清除 pendingCR 并按普通字节计数。
+- 在现有 lexer/lexer_test.go 新增 TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes，覆盖普通 advance / opaque advance 两条非 LF 延续路径及其后的 LF 行号变化。
+- 仅增加测试和计划记录，无生产逻辑改动、无新增测试文件。Go 测试与 coverage 尚未运行，未宣称覆盖率提升或 100% 达标。
