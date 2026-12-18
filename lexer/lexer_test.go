@@ -412,7 +412,7 @@ func TestHexDecode(t *testing.T) {
 		{'0', true}, {'9', true}, {'A', true}, {'F', true},
 		{'a', true}, {'f', true},
 		{'/', false}, {':', false}, {'@', false}, {'G', false},
-		(''), {0x80, false},
+		{0x7f, false}, {0x80, false},
 	} {
 		if got := isHex(tt.input); got != tt.want {
 			t.Errorf("isHex(%q) = %v, want %v", tt.input, got, tt.want)
