@@ -1,0 +1,22 @@
+# ParseSource unterminated dictionary contract — increment 117 — 2026-12-18
+
+Branch: main
+Baseline: increment 116 documentation commit `4324e38361aca33f9c62ce7df53c5ab022d31db8`
+
+| ID | Work item | Status | Acceptance |
+| --- | --- | --- | --- |
+| P117-01 | Audit source-level dictionary EOF coverage | Completed | Existing direct parser tests cover dictionary EOF, but ParseSource integration case is absent |
+| P117-02 | Add unterminated dictionary ParseSource subtest | Planned | Assert nil Program, *SyntaxError, exact EOF position and message |
+| P117-03 | Reuse TestParseSourceEndToEnd | Planned | No new test file or top-level test |
+| P117-04 | Verify formatting and focused Parser test | Pending | Requires actual Go command output |
+| P117-05 | Run full suite and independent coverage gate | Pending | Record actual results only; no assumed coverage percentage |
+
+## Rationale
+
+The existing Parser unit tests exercise dictionary EOF handling with synthetic token streams. The public ParseSource end-to-end test does not exercise that branch using real PostScript source. Add one integration case for `<< /key 1` to verify dictionary EOF diagnostics and position through the lexer-to-parser boundary.
+
+Expected EOF position: byte offset 9, line 1, column 10. Expected message: `unterminated dictionary; expected >>`.
+
+## Verification boundary
+
+Do not claim tests or coverage passed without actual Go command output. CI jobs have recently failed without exposing step logs; repository retrieval has also encountered DNS failures.
