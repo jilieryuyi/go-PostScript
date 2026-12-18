@@ -7269,3 +7269,78 @@ func TestLexBOSStringAndNamePayloadRangeLayouts(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBOSExtremeStringAndNameLengthBoundaries(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	lengths := []struct {
+		name   string
+		kind   byte
+		length uint16
+	}{
+		{name: "maximum-string-uint16", kind: 5, length: ^uint16(0)},
+		{name: "maximum-positive-name-int16", kind: 3, length: 0x7fff},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			makeSource := func(kind byte, length uint16, dataLength int) []byte {
+				payload := bosObject(kind, length, 8, encoding.little)
+				payload = append(payload, bytes.Repeat([]byte{'q'}, dataLength)...)
+				header := []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(header[1:3], 1)
+					binary.LittleEndian.PutUint32(header[4:8], uint32(8+len(payload)))
+				} else {
+					binary.BigEndian.PutUint16(header[1:3], 1)
+					binary.BigEndian.PutUint32(header[4:8], uint32(8+len(payload)))
+				}
+				return append(header, payload...)
+			}
+
+			for _, tc := range lengths {
+				t.Run(tc.name, func(t *testing.T) {
+					source := makeSource(tc.kind, tc.length, int(tc.length))
+					tokens, err := New(source).All()
+					if err != nil {
+						t.Fatalf("decode exact-fit maximum payload: %v", err)
+					}
+					if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+						t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+					}
+					seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+					if !ok || len(seq.Objects) != 1 {
+						t.Fatalf("decoded sequence = %#v, want one object", tokens[0].Value)
+					}
+					value, ok := seq.Objects[0].Value.(string)
+					if !ok || len(value) != int(tc.length) || value[0] != 'q' || value[len(value)-1] != 'q' {
+						t.Fatalf("decoded value type=%T length=%d, want string length %d", seq.Objects[0].Value, len(value), tc.length)
+					}
+					if tokens[0].End.Offset != len(source) || tokens[1].Start.Offset != len(source) {
+						t.Errorf("BOS/EOF boundary = %d/%d, want %d", tokens[0].End.Offset, tokens[1].Start.Offset, len(source))
+					}
+
+					truncated := makeSource(tc.kind, tc.length, int(tc.length)-1)
+					lexer := New(truncated)
+					_, err = lexer.Next()
+					var lexErr *LexError
+					if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "offset is outside sequence bounds") {
+						t.Fatalf("one-byte-truncated payload error = %v, want out-of-bounds *LexError", err)
+					}
+					if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+						t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+					}
+				})
+			}
+		})
+	}
+}
