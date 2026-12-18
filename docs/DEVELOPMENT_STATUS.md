@@ -2490,3 +2490,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 新提交 CI 状态待检查；Runner 故障不阻塞后续开发。
 
 - Increment 265 CI：Go CI run `50340834943`（job `155292646045`）和 Runner Diagnostic run `50340834915`（job `155292643919`）均失败且 steps 为空，未执行测试。由于本地也无法解析 github.com，gofmt、定向测试、`go test ./...` 均未验证，不标记为通过。
+
+
+### Increment 266 — 执行栈可见深度语义统一
+- [x] 对照 Adobe PostScript Language Reference 审核 `countexecstack` 和 `execstack`：两者必须使用一致的语言可见执行对象集合。
+- [x] 新增 `visibleExecutionStackSnapshot`，过滤 VM 私有 repeat/loop/stopped 控制标记。
+- [x] `countexecstack` 和 `execstack` 共用快照定义，保证计数值等于返回子数组长度。
+- [x] 测试覆盖三类内部标记、计数与子数组长度一致、对象顺序及执行栈不变性。
+- [x] 增加返回子数组与原数组共享底层存储的测试。
+- [x] 测试继续集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-visible-execstack-semantics-increment-266.md`。
+- [ ] gofmt、定向 VM 测试、`go test ./...` 尚未执行；环境有 Go 1.23.2，但没有仓库检出目录，且 github.com DNS 解析失败，不宣称通过。
+- [ ] CI 状态待检查；Runner 故障不阻塞后续开发。
