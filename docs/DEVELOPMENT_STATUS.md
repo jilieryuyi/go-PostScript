@@ -5423,5 +5423,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中在既有 `object/object_test.go`；无生产代码修改、无新增测试文件。
 - [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-composite-shallow-copy-increment-465.md`。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：待执行，验证未确认。
-- [ ] Push CI：提交后查询；CI 失败不阻塞后续开发。
-- 实现状态：已完成；验证状态：待执行。
+- [x] Push CI：Go CI Run `50403313717` completed/failure，Job `155511063359` 未返回 steps，失败原因不可确认；Runner Diagnostic Run `50403313718` 当时 queued，尚无诊断结果。CI 失败不阻塞后续开发。
+- 实现状态：已完成；本地验证状态：未执行；CI 状态：Go CI 失败（原因不可确认），Runner Diagnostic 排队中。
+
+- Increment 465 提交：`2646a670196c40c1417e6306c8c283c11215274b`。
