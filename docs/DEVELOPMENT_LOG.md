@@ -582,3 +582,13 @@
 - Formatting, focused tests, full test suite, and independent coverage remain pending actual execution.
 
 - CI follow-up: Go CI #1665 (run 50299405057, job 155149316852) and Runner Diagnostic #1279 (run 50299405011, job 155149316376) both failed without usable steps; both log retrieval attempts returned NOT_FOUND. Local checkout remains blocked by GitHub DNS. No formatting or test success is claimed.
+
+## 2026-12-18 — Lexer ASCII85 terminator and EOF boundaries increment 137
+
+- Added `TestLexASCII85TerminatorAndEOFBoundaries` to the existing lexer test file.
+- Covered missing `~>`, a lone trailing tilde, tilde followed by a non-terminator byte, and an extra tilde immediately before a terminator candidate.
+- Exercised incremental `Next()`: a preceding Name token is returned first, then the ASCII85 lexical error is checked for message and exact opening-delimiter position after CRLF.
+- No new test file and no production code change.
+- Plan: `docs/plans/2026-12-18-lexer-coverage-increment-137.md`.
+- Test commit: `e7827c9436f8a2f4128f953fa4b976df9e0884bd`.
+- Formatting, focused tests, full test suite, and independent coverage remain pending actual execution.
