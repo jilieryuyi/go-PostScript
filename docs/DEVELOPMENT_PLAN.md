@@ -1385,3 +1385,13 @@
 - [x] Reuse a reference-path map across failure/success/retry and verify only caller-owned marks remain.
 - [x] Archive plan: `docs/plans/2026-12-19-parser-shared-cyclic-depth-failure-isolation-increment-250.md`.
 - [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
+
+
+## Increment 251 — empty and adjacent ranges around shared BOS cycles
+- [x] Audit existing empty-range, end-boundary, cycle, and depth tests.
+- [x] Add `TestBinaryObjectNodeEmptyAdjacentRangesAroundSharedCycle` to the existing Parser test file.
+- [x] Cover an outer root with an empty child range, a shared cyclic child, and an adjacent primitive sibling.
+- [x] Cover a separate zero-length root at sequence end and a direct root into the shared cycle.
+- [x] Verify sibling ordering, finite cycle closure, integer values, exact depth boundary, and traversal-path cleanup.
+- [x] Archive plan: `docs/plans/2026-12-19-parser-empty-adjacent-shared-cycle-increment-251.md`.
+- [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
