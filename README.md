@@ -438,3 +438,11 @@ The VM registers `type`, `readonly`, `executeonly`, `noaccess`, `cvx`, `cvlit`, 
 ## 对象类型、访问权限与转换
 
 VM 新增 `type`、`readonly`、`executeonly`、`noaccess`、`cvx`、`cvlit`、`cvi`、`cvr` 和 `cvn`。`type` 返回 PostScript 类型名；数组、字符串和字典支持单向收紧访问权限。运行时字面量数组会物化为共享引用，别名可观察到相同权限变化。execute-only 数组仍可执行，但不能通过普通数组读取接口读取内容。转换操作支持数值截断/解析以及字符串与名称转换。
+
+## String formatting and executable source strings
+
+The VM registers `cvs` and `cvrs` for bounded writes into writable string buffers. Both return a shared view of the written prefix; `cvrs` supports integer radices 2 through 36. `exec` now accepts executable strings, parses them through the project's lexer/parser and object conversion pipeline, and schedules the resulting objects. Execute-only strings can be executed without exposing their contents through ordinary read APIs.
+
+## 字符串格式化与可执行源字符串
+
+VM 新增 `cvs` 和 `cvrs`，将格式化结果写入可写字符串缓冲区，并返回与缓冲区共享存储的有效前缀视图；`cvrs` 支持 2 到 36 进制整数。`exec` 现在支持可执行字符串，复用项目 Lexer、Parser 和对象转换流程解析并调度执行。execute-only 字符串可以执行，但普通读取接口仍不能读取其内容。
