@@ -2100,3 +2100,15 @@
 
 - [x] Increment 335 fixture audit: encoded system-name index 75 resolves to `get`; corrected alias fixtures and canonical key assertions in follow-up test commits `3d409d9`, `f4dc6cc`, `f6ea63c`.
 - [x] Increment 335 CI diagnosis: Go CI run `50369109059` and Runner Diagnostic run `50369109019` failed with `steps: null`, no logs or test output. Runner infrastructure failure is non-blocking.
+
+
+## Increment 336 — Dictionary capacity and failure atomicity
+- [x] Audit NewDictionary, Put, Delete, and CopyFrom capacity handling.
+- [x] Cover zero capacity, exact capacity, full-dictionary replacement, and overflow insertion.
+- [x] Verify failed Put leaves entries/length/capacity unchanged.
+- [x] Verify Delete releases capacity for a subsequent insertion.
+- [x] Verify CopyFrom overflow does not partially replace existing values or insert new keys.
+- [x] Keep tests consolidated in existing `object/object_test.go`; no new test file.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; runtime validation remains unverified.
+- [x] Archive plan at `docs/plans/2026-12-19-dictionary-capacity-atomicity-increment-336.md`.
+- Test commit: `69f7f71344d3f247a790e4d71bf2e666f8a02c99`.
