@@ -948,3 +948,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Go CI #1427 failed before runner allocation (runner_id=0, steps=[]); no Go tests or coverprofile were produced. P40-06 remains pending.
 - Clarified the Type 3 default non-executable empty-name test label; no behavior changed. 100% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 41 — oversized radix base
+
+- Extended Lexer tests for a decimal radix-base prefix that overflows host int: numericSyntax rejects it, parseNumber rejects it, and Next falls back to Name.
+- Go tests and coverprofile remain pending; Lexer / Parser 100% statement coverage is not measured or accepted.
