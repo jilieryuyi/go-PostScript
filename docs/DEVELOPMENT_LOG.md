@@ -136,3 +136,13 @@
 - 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-108.md`。
 - gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+
+## 2026-12-18 — Parser cross-linked strongly connected cycle component increment 109
+
+- 扩展既有路径恢复测试，构造三节点强连通对象图 A → B → C → {A, B}，根节点分别从 A、B、C 进入同一组件，覆盖重叠回边和不同入口。
+- 在三个入口之后放置越界引用，验证递归遍历后发生范围错误，并检查调用方 path map 精确保留。
+- 修复末尾对象为整数 43，使用同一对象图和 map 重试，验证三个组件入口均有限展开，末尾整数正确物化。
+- 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-109.md`。
+- gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
