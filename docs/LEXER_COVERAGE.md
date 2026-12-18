@@ -81,3 +81,9 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 - [x] Added `TestAdvanceOpaqueBoundsAndNoOpCases` for negative, zero, oversized, EOF, and nil-receiver cases.
 - [x] Tests remain in the existing `lexer/lexer_test.go`; no extra test file.
 - [ ] gofmt, focused/full tests, and `go tool cover`: not executed; coverage remains unmeasured.
+
+
+### Increment 224 — CI diagnostics
+
+- Go CI Run 50326254908 / Job 155241813318 and Runner Diagnostic Run 50326254770 / Job 155241811508 failed with empty step arrays and no actionable logs.
+- Local test execution and coverage remain unverified; the missing production helper was restored, but no coverage percentage or passing test result is claimed.
