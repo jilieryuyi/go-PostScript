@@ -1813,3 +1813,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 扩展空 payload / 自引用 BOS 的区域发现测试；未新增测试文件。
 - [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：当前环境无实际 Go 命令输出，未验证。
 - 生产实现提交：7e69692e0f255b4b19e91ac6d3db3df0a481c934、472eaf3268db52bccbc051bff14a68b1f6d7386d、75928441c05bf56222ad1b2eeedcc965e3aea61b；测试提交：51992ac40d92c103133a3858afc022fd1af770b7、e1d0cc4b33d9946db5c2b5136de35bb1d53b2d50、8a7d8bb8de7e6befa4202e59a35a10688bd87ca2。
+
+
+### Increment 205 — CI 失败诊断
+
+- Go CI Run 50318906647 (#1762), Job 155216212733：completed / failure。
+- Runner Diagnostic Run 50318906589 (#1376), Job 155216211877：completed / failure。
+- Jobs API 未返回 Steps，Combined status checks 为空；日志 URL 不可用（Job logs_url 为 null），未取得 Go 测试输出或具体失败步骤。
+- 因此不推断失败源于代码，也不宣称测试通过。CI 故障不阻塞后续开发。
