@@ -2771,3 +2771,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Increment 285 追加校正：将缺失字典栈的测试改为显式置空 `DictionaryStack`，确保真正覆盖缺失依赖分支；补充测试提交 `a15b7de3af5af624adbe7b636ee485ece30e94e0`。
 - Increment 285 当前 Go CI run `50348767227` 与 Runner Diagnostic run `50348767105` 已触发，当前状态 queued；尚无测试结果。
+
+- Increment 285 CI 最终结果：Go CI run `50348767227`（job `155320203125`，`test`）和 Runner Diagnostic run `50348767105`（job `155320202563`）均失败；`steps` 与 `logs_url` 均为 null，没有 gofmt 或 Go 测试实际执行证据。验证仍未完成，不标记通过。
