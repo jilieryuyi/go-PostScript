@@ -572,7 +572,7 @@ func TestDictionaryAccessPermissionMatrixAndMonotonicity(t *testing.T) {
 
 
 func TestDictionaryLargeLogicalCapacityDoesNotPreallocateEntries(t *testing.T) {
-	const capacity = int(1 << 62)
+	capacity := int(^uint(0) >> 1)
 	dictionary, err := NewDictionary(capacity)
 	if err != nil { t.Fatal(err) }
 	if dictionary.Capacity() != capacity || dictionary.Len() != 0 {
