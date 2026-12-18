@@ -1,0 +1,22 @@
+# ParseSource unterminated procedure contract — increment 118 — 2026-12-18
+
+Branch: main
+Baseline: increment 117 documentation commit `4ffeb82b47951639edb4c5118ea7aed4698c5436`
+
+| ID | Work item | Status | Acceptance |
+| --- | --- | --- | --- |
+| P118-01 | Audit existing procedure EOF coverage | Completed | Synthetic-token Parser test exists; ParseSource source-level case is absent |
+| P118-02 | Add unterminated procedure ParseSource subtest | Planned | Assert nil Program, *SyntaxError, exact EOF position and message |
+| P118-03 | Reuse TestParseSourceEndToEnd | Planned | No new test file or top-level test |
+| P118-04 | Verify formatting and focused Parser test | Pending | Requires actual Go command output |
+| P118-05 | Run full suite and independent coverage gate | Pending | Record actual results only |
+
+## Rationale
+
+Add source-level coverage for the Procedure EOF branch using `{ 1`. Existing Parser tests exercise this error with synthetic tokens, but the public source-to-AST entry point has not checked the diagnostic and location for this input.
+
+Expected EOF position: byte offset 3, line 1, column 4. Expected message: `unterminated composite; expected ProcedureEnd`.
+
+## Verification boundary
+
+Do not claim tests or coverage passed without actual Go command output. CI jobs have recently failed without exposing step logs; repository retrieval has also encountered DNS failures.
