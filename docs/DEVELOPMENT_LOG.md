@@ -1,3 +1,14 @@
+## 2026-12-18 — Increment 17: nested loop/repeat/stopped marker boundaries
+
+- 静态复核 ExecutionStack marker 处理：exit 寻找最近 loop/repeat；stop 清理到最近 stopped。
+- 新增 repeat 内嵌套 loop 的 exit 测试：内层 loop 退出后，外层 repeat 继续三轮。
+- 新增 stopped 内嵌套 loop 的 stop 测试：stop 清除 loop 与 stopped 内待执行内容，返回 true 后外层继续。
+- 新增 loop 内 stopped 正常结束后 exit 的测试：stopped 返回 false，随后 loop 退出。
+- 新增嵌套 loop 执行错误恢复测试：确认 execution stack 清空、旧 context stack 恢复、interpreter 可复用。
+- 所有测试集中在 `vm/vm_test.go`；未新增测试文件，未修改生产代码。测试提交：`80cd804a5e69c258ba28470e3342c4ece30df994`。
+- 增量计划：`docs/plans/2026-12-18-development-increment-17.md`。
+- 测试尚未取得真实 Go Runner 命令输出；未声称 gofmt、`go test ./...` 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+
 ## 2026-12-18 — Increment 16: conditional branches and repeat boundaries
 
 - 审查 if / ifelse / repeat 调度顺序和容量预检逻辑。
