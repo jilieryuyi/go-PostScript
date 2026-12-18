@@ -29,6 +29,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      # Emit runner metadata before checkout so allocation/startup failures are distinguishable.
+      - name: Diagnose hosted runner
+        run: |
+          echo "GitHub-hosted runner started"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          echo "Image: $ImageOS $ImageVersion"
+          date -u
+
       - name: Check out source
         uses: actions/checkout@v4
 
