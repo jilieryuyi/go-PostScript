@@ -1,3 +1,11 @@
+## 2026-12-18 — nested stopped marker boundary
+
+- 在 `vm/vm_test.go` 新增 `TestNestedStoppedScopesCatchStopAtInnermostBoundary`。
+- 覆盖嵌套 stopped 过程中 stop 只命中最近 marker，内层剩余执行项丢弃，内层返回 true、外层正常结束返回 false，并检查 execution stack 清空。
+- 未修改生产代码、未新增测试文件。提交：`fb7c4a514494969bb794237732d730b2a6e1bcbc`。
+- Go CI Run `50279123433`、Runner Diagnostic Run `50279123402` 初查 queued；上一轮两条工作流均失败且 steps=null，无测试执行证据。
+- 测试待实际执行；Lexer/Parser 覆盖率未测量，100% 目标未验收。计划：`docs/plans/2026-12-18-development-increment-10.md`。
+
 ## 2026-12-18 — stopped error cleanup and interpreter reuse
 
 - 在 `vm/vm_test.go` 新增 `TestStoppedExecutionErrorClearsScopeAndRestoresPreviousExecutionStack`。
