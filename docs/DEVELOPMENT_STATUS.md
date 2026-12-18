@@ -4390,3 +4390,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、VM 定向测试及 go test ./... 尚未执行，运行验证未确认。
 - [ ] push CI 结果待检查；CI/Runner 基础设施故障不阻塞后续开发。
 - [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-encoded-name-integration-increment-385.md。
+
+
+### Increment 386 — VM known/where 与 EncodedName 别名集成
+- [x] 在现有 vm/vm_test.go 新增组合回归测试，不新增测试文件。
+- [x] 覆盖 PLRM 索引 42（currentshared）与 75（get），并使用未知索引验证否定路径。
+- [x] 验证 known 可通过 EncodedName literal/executable 与普通 LiteralName 查询已有键。
+- [x] 验证 where 对同一系统名称在内外层均存在时返回最近的 inner 字典。
+- [x] 验证不同系统名称索引独立，索引 75 仍定位 outer 字典。
+- [x] 验证 known 缺失键及 where 未知编码索引均返回 false。
+- [x] 生产代码未修改，测试集中在 vm/vm_test.go。
+- [ ] gofmt、VM 定向测试及 go test ./... 尚未执行，运行验证未确认。
+- [ ] push CI 结果待检查；CI/Runner 基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-vm-known-where-encoded-name-aliases-increment-386.md。

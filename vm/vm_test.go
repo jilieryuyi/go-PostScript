@@ -8753,3 +8753,86 @@ func TestDictionaryCopyOperatorEncodedNameIdentityIntegration(t *testing.T) {
 		}
 	}
 }
+
+
+// TestDictionaryKnownAndWhereResolveEncodedSystemNameAliases checks that
+// dictionary membership and scope lookup share the resolved EncodedName identity.
+func TestDictionaryKnownAndWhereResolveEncodedSystemNameAliases(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(12, 4, 60)
+	if err != nil { t.Fatal(err) }
+	outer, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	inner, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+
+	encoded := func(index uint16, literal bool) object.Object {
+		return object.Object{Kind: object.EncodedNameKind, Value: lexer.EncodedSystemName{Index: index, Literal: literal}}
+	}
+	literal := func(name string) object.Object { return object.Object{Kind: object.LiteralNameKind, Value: name} }
+	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+	currentLiteral, currentExecutable := encoded(42, true), encoded(42, false)
+	getLiteral, getExecutable := encoded(75, true), encoded(75, false)
+
+	if err := outer.Put(currentLiteral, value(10)); err != nil { t.Fatal(err) }
+	if err := outer.Put(getLiteral, value(20)); err != nil { t.Fatal(err) }
+	if err := inner.Put(currentExecutable, value(11)); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(outer); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(inner); err != nil { t.Fatal(err) }
+
+	push := func(items ...object.Object) {
+		t.Helper()
+		context.OperandStack.Clear()
+		for _, item := range items {
+			if err := context.OperandStack.Push(item); err != nil { t.Fatalf("push %s: %v", item.Kind, err) }
+		}
+	}
+	execute := func(name string) {
+		t.Helper()
+		if err := registry.Execute(name, context); err != nil { t.Fatalf("%s: %v", name, err) }
+	}
+
+	// known must resolve both encoded forms and the ordinary canonical name.
+	for _, key := range []object.Object{currentLiteral, currentExecutable, literal("currentshared"), getLiteral, getExecutable, literal("get")} {
+		push(object.Object{Kind: object.DictionaryKind, Value: outer}, key)
+		execute("known")
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.BooleanKind || got.Value != true {
+			t.Fatalf("known(%s) = %#v, err=%v; want true", key.Kind, got, err)
+		}
+	}
+	push(object.Object{Kind: object.DictionaryKind, Value: inner}, getExecutable)
+	execute("known")
+	if got, _ := context.OperandStack.Pop(); got.Kind != object.BooleanKind || got.Value != false {
+		t.Fatalf("known for absent encoded identity = %#v, want false", got)
+	}
+
+	// where must return the nearest dictionary for the shared index, regardless
+	// of which encoded representation is used for lookup.
+	for _, key := range []object.Object{currentLiteral, currentExecutable, literal("currentshared")} {
+		push(key)
+		execute("where")
+		found, err := context.OperandStack.Pop()
+		dict, dictErr := context.OperandStack.Pop()
+		if err != nil || dictErr != nil || found.Kind != object.BooleanKind || found.Value != true ||
+			dict.Kind != object.DictionaryKind || dict.Value != inner {
+			t.Fatalf("where(%s) = dictionary %#v, found %#v, errors %v/%v; want inner,true", key.Kind, dict, found, dictErr, err)
+		}
+	}
+	// The second identity remains independently resolvable in the outer scope.
+	for _, key := range []object.Object{getLiteral, getExecutable, literal("get")} {
+		push(key)
+		execute("where")
+		found, _ := context.OperandStack.Pop()
+		dict, _ := context.OperandStack.Pop()
+		if found.Kind != object.BooleanKind || found.Value != true || dict.Value != outer {
+			t.Fatalf("where(%s) = %#v, %#v; want outer,true", key.Kind, dict, found)
+		}
+	}
+
+	push(encoded(99, false))
+	execute("where")
+	if got, _ := context.OperandStack.Pop(); got.Kind != object.BooleanKind || got.Value != false {
+		t.Fatalf("where for unknown encoded index = %#v; want false", got)
+	}
+}
