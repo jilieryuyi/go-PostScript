@@ -1463,3 +1463,10 @@
 - Both snapshots assert the same root mapping, shared slice identity, BOS payload aliases, cycle closure, and detachment from source sequence/slice storage.
 - No production-code change and no new test file. Plan: docs/plans/2026-12-18-parser-token-root-order-invariance-increment-211.md.
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
+
+
+### Increment 211 — CI failure diagnostics
+
+- Go CI Run 50320952010 (#1770), Job 155223386681, and Runner Diagnostic Run 50320951991 (#1384), Job 155223385671, completed with failure.
+- The Jobs API returned steps: null and logs_url: null for both jobs; no failing step or test output was available.
+- Local gofmt and Go tests were not executed; test status remains unverified. CI failure does not block further development.
