@@ -1278,3 +1278,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`f47e6682082946d94e5e2488265d0aaed3cf0ff6`；计划提交：`a7104c1e31592085f36d555931876d9ad4d7d0f2`。
 
+
+
+## 2026-12-18 BOS invalid reference validation priority — Increment 171
+
+- [x] 复核既有引用范围优先于循环/深度快捷返回的测试，补充负 offset 与已标记循环路径的组合。
+- [x] 在 depth=99、maxDepth=1 且当前对象已位于 path 时，验证负 offset 仍先触发引用范围错误。
+- [x] 明确 BOS 对象 Length 为 uint16，无法表示负数；负 reference length 与 Length 元数据不一致时，先报告元数据不匹配。
+- [x] 验证错误位置保持输入源位置，调用方预置 path 标记不被修改。
+- [x] 测试集中在 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-reference-validation-priority-increment-171.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 与覆盖率待真实执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 最终测试内容提交：`04a59de0763f1917b3ae40e0a24d1e101ceaada9`；计划提交：`860471fcadc5928ee773d4e8a44f292c010589cb`。
+
