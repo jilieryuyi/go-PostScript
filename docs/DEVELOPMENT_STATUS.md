@@ -1293,3 +1293,10 @@
 ### 增量 34 Runner 结果
 
 - Go CI #1421（Run 50254562537）无 Runner / 无执行步骤（runner_id=0、steps=[]），P34-06 继续待执行；不能据此判断源码测试通过或失败。
+
+
+## 2026-12-18 — Parser BOS empty-reference boundary increment 35
+
+- 新增 TestBinaryObjectNodeAcceptsEmptyArrayReferenceAtSequenceEnd，验证 Offset=len(Objects)、Length=0 合法并生成空 ArrayNode。
+- 扩展 FuzzParserArbitraryTokenStreams 种子，分别稳定触发 Type 9 普通子引用、自引用闭环、序列末尾空区间；三个种子均构造有效 top-level count。
+- 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / fuzz seeds / coverprofile 待 Runner 实际执行；100% 未验收。
