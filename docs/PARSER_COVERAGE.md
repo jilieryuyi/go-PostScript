@@ -795,3 +795,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Go CI #1411 / Runner Diagnostic #759 均无 job steps、无 logs、无 coverage artifacts；没有 Go tests 或 fuzz 实际执行证据。
 - Lexer / Parser 语句覆盖率仍未测量，100% 未验收；不重复重试无步骤 Job。
+
+## 2026-12-18 — Binary object sequence decoder fuzz increment 27
+
+- 增加 decoder 级 fuzz target，覆盖 token type、top-level count、header size、任意 payload 与 endian flag 组合。
+- 对成功解码结果验证元数据一致性、对象数量以及 BinaryArrayReference 的有效范围。
+- Fuzz 尚未执行；没有 coverprofile，不据此推断覆盖率提升或宣称 100% 达标。
