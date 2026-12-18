@@ -2114,3 +2114,14 @@
 - Test commit: `69f7f71344d3f247a790e4d71bf2e666f8a02c99`.
 
 - [x] Increment 336 CI diagnosis: Go CI run `50369404420` (job `155392026806`) and Runner Diagnostic run `50369404456` (job `155392026128`) failed with empty steps/logs; no test command ran. Runner infrastructure issue is non-blocking.
+
+
+## Increment 337 — Dictionary Copy 顺序与快照隔离
+- [x] 审查 CopyFrom 源数据规范化、目标合并和 Entries 快照行为。
+- [x] 增加源数据含等价重复键时的确定性测试：首次出现决定位置/键表示，最后一次出现决定值。
+- [x] 覆盖空源字典复制到空/非空目标，以及非空源复制到零容量目标。
+- [x] 验证修改 Entries 返回的元素和切片长度不会反向修改字典。
+- [x] 测试继续集中在现有 `object/object_test.go`，未新增测试文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-copy-order-snapshot-increment-337.md`。
+- 测试提交：`81247690e73c49eeaa29059c82f636dc80071eb8`。
