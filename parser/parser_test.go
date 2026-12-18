@@ -1269,6 +1269,38 @@ func TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences(t *testi
 			t.Fatalf("shared target %d materialized incorrectly: %#v", i, array)
 		}
 	}
+
+	// A completed top-level self-cycle must not leave its index in the
+	// shared recursion path and truncate a later top-level reference.
+	topLevelCycle := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		},
+	}
+	topLevelTokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: topLevelCycle},
+		{Kind: lexer.EOF},
+	}
+	topLevelProgram, err := New(topLevelTokens).Parse()
+	if err != nil {
+		t.Fatalf("parse top-level records sharing a cyclic target: %v", err)
+	}
+	if len(topLevelProgram.Nodes) != 1 || len(topLevelProgram.Nodes[0].Children) != 2 {
+		t.Fatalf("top-level cycle program = %#v, want two top-level arrays", topLevelProgram.Nodes)
+	}
+	firstRoot, secondRoot := topLevelProgram.Nodes[0].Children[0], topLevelProgram.Nodes[0].Children[1]
+	if firstRoot.Kind != ArrayNode || len(firstRoot.Children) != 1 ||
+		firstRoot.Children[0].Kind != ArrayNode || len(firstRoot.Children[0].Children) != 0 {
+		t.Fatalf("first top-level self-cycle = %#v", firstRoot)
+	}
+	if secondRoot.Kind != ArrayNode || len(secondRoot.Children) != 1 ||
+		secondRoot.Children[0].Kind != ArrayNode || len(secondRoot.Children[0].Children) != 1 ||
+		secondRoot.Children[0].Children[0].Kind != ArrayNode ||
+		len(secondRoot.Children[0].Children[0].Children) != 0 {
+		t.Fatalf("second top-level reference inherited stale cycle path: %#v", secondRoot)
+	}
 }
 
 func TestBinaryObjectNodeRejectsOutOfRangeIndex(t *testing.T) {
