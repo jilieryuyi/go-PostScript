@@ -792,5 +792,5 @@
 - Each case checks below-boundary failure, source position, parser rollback, cached error identity, and exact-boundary success with AST structure.
 - Reused parser/parser_test.go; no production changes or additional test files.
 - Plan: docs/plans/2026-12-18-bos-depth-across-ascii-composites-increment-156.md.
-- Test commit: f53a012081abde7407fdb9c2b3184c80706c010e.
+- Test commit: 02a54011ffb0eb3bd7e5a0cce01d92a7a6532ad8.
 - Formatting, Go tests, race/vet and coverage remain unexecuted in this environment.
