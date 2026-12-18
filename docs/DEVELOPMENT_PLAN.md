@@ -315,3 +315,15 @@
 - [x] Archive incremental plan and update status / log.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 127 — Parser BOS construction-time snapshot isolation
+
+- [x] Audit mutation-after-New coverage for nested BOS references.
+- [x] Add a regression test mutating BOS header metadata and original object-table records after Parser construction but before Parse.
+- [x] Assert nested array references still materialize the original integer value.
+- [x] Assert AST root token contains a detached BOS pointer and construction-time metadata / object records.
+- [x] Reuse `parser/parser_test.go`; no production change or additional test file.
+- [x] Archive incremental plan and update status / log.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
