@@ -22,7 +22,7 @@ Verify that dictionary read/write permissions are enforced consistently through 
 - [x] Add VM permission-denial and failure-atomicity tests.
 - [x] Fix access operators to reject nil execution contexts.
 - [x] Archive status and development log.
-- [ ] Inspect CI and attempt local tests when repository checkout is available.
+- [x] Inspect CI; runner failures provide no execution evidence.
 
 ## Validation policy
 Do not report tests as passing without actual execution output. CI runner failures do not block implementation.
@@ -37,3 +37,9 @@ Do not report tests as passing without actual execution output. CI runner failur
 - Object test commit: `fab9bbedd96524c9a0d7a07a25686b249cc013ce`.
 - VM test commit: `cd5394469400506c5f1f6642dc65cf5691be69e2`.
 - Test execution and gofmt are not yet verified.
+
+
+## CI inspection record
+- Go CI run `50349608811`, job `155323136292` (`test`): failed with null `steps` and `logs_url`.
+- Runner Diagnostic run `50349608731`, job `155323135255`: failed with null `steps` and `logs_url`.
+- Both runs correspond to VM test commit `cd5394469400506c5f1f6642dc65cf5691be69e2`. No test or formatting execution is evidenced.
