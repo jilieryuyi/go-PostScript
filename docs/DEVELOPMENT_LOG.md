@@ -1,3 +1,11 @@
+## 2026-12-18 — stopped/stop overflow state preservation
+
+- 在 `vm/vm_test.go` 新增 `TestStoppedSchedulingAndStopOverflowPreserveState`。
+- 覆盖 stopped procedure 因执行栈容量不足而调度失败时保留 procedure，以及 stop 因 operand stack 已满而失败时保留 stopped marker 和既有 operand。
+- 未修改生产代码、未新增测试文件。提交：`478acfc15f2c6a21a72e5d5cc61da341ae1acdca`。
+- Go CI Run `50278701037`、Runner Diagnostic Run `50278701086` 初查 queued；此前 Run `50278518368` / `50278518376` 均失败且 steps=null，无测试执行证据。
+- 测试待实际执行；Lexer/Parser 覆盖率未测量，100% 目标未验收。计划：`docs/plans/2026-12-18-development-increment-08.md`。
+
 ## 2026-12-18 — ifelse scheduling overflow atomicity
 
 - 审查 `operatorIfElse` 的执行栈容量预检和弹栈顺序。
