@@ -3385,3 +3385,11 @@
 - Go CI run 50377190231 and Runner Diagnostic run 50377190179 both failed with empty job step lists; no test command ran.
 - Classified as CI runner infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+
+### Increment 367 — Dictionary repeated CopyFrom capacity failure and recovery
+- Added one grouped regression test to existing object/object_test.go; no new test file or production changes.
+- Repeated over-capacity CopyFrom attempts assert destination entries, length, capacity, and backing-array identity remain unchanged.
+- After deleting a destination-only entry, the same merge succeeds at exact capacity; a subsequent over-capacity merge is checked for atomicity again.
+- Plan: docs/plans/2026-12-19-dictionary-repeated-copy-capacity-recovery-increment-367.md.
+- gofmt, focused Dictionary tests, and go test ./... have not yet been executed; runtime validation remains unverified.
