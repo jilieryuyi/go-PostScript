@@ -1033,3 +1033,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 新增非法 BOS 对象长度元数据回归用例，覆盖 null/mark、integer、real scale、name/sentinel、boolean、string 及 immediately evaluated name。
 - 无生产代码改动、无新增测试文件。Go tests / coverprofile 未执行；Lexer / Parser 100%语句覆盖率未测量、未验收。
+
+## 2026-12-18 — Parser test consolidation increment 64
+
+- Increment 63 新增用例与既有 TestBinaryObjectNodeRejectsInvalidLengthMetadata 重复，已移除重复函数；原有九类用例现在断言具体错误消息。
+- 本轮为测试质量修正，不代表覆盖率提升。Go tests / coverprofile 未执行；100%语句覆盖率未验收。
