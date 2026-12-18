@@ -1415,3 +1415,11 @@
 - 覆盖 nil / 零容量 any 与 byte 切片、nil BinaryObjectSequence、Objects=nil、自引用 BinaryObjectSequence，以及空根输入；断言不产生错误的 slice clone region。
 - 未新增测试文件或修改生产代码。Go tests 与 coverprofile 尚未实际执行；100% 目标未验收。
 - P53-07 保持 Pending；Runner 基础设施失败不阻塞后续增量开发。
+
+
+## 2026-12-18 — Parser empty BOS object-table increment 54
+
+- 新增归档：docs/plans/2026-12-18-parser-coverage-increment-54.md。
+- 在 parser/parser_test.go 新增 TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable，验证空但非 nil 的 BOS Objects 表经 cloneTokenValue 后仍保持非 nil、len=0、cap=0，且序列对象已分离。
+- 未新增测试文件或修改生产代码。Go tests 与 coverprofile 尚未执行；100% 目标未验收。
+- P54-04 保持 Pending；CI Runner 故障不阻塞后续开发。
