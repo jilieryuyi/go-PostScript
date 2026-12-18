@@ -24,3 +24,9 @@ Harden execution-marker handling against malformed internal marker payloads, ens
 
 ## Validation policy
 Do not claim tests passed unless commands actually ran. CI runner failures with empty job-step lists are infrastructure failures and do not block subsequent increments.
+
+
+## CI validation record
+- Test commit: `e933c6736a859235fb24a8cce73e3b27664653da`.
+- Runner Diagnostic run `50344829576` (job `155306561278`) and Go CI run `50344829117` (job `155306564631`) both failed with `steps=null` and no log URLs.
+- Neither job exposed executed steps; gofmt, focused VM tests, and `go test ./...` remain unverified. No pass is claimed.
