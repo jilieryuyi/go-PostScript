@@ -6817,6 +6817,60 @@ func TestDictionaryCopyOperatorReplacesAndReturnsDestination(t *testing.T) {
 	if got, found, err := destination.Get(key); err != nil || !found || got.Value != int64(2) {
 		t.Fatalf("destination replacement = %#v found=%v err=%v", got, found, err)
 	}
+
+	t.Run("empty source preserves destination", func(t *testing.T) {
+		emptySource, err := object.NewDictionary(0)
+		if err != nil { t.Fatal(err) }
+		dst, err := object.NewDictionary(2)
+		if err != nil { t.Fatal(err) }
+		keepKey := object.Object{Kind: object.LiteralNameKind, Value: "keep"}
+		if err := dst.Put(keepKey, object.Object{Kind: object.IntegerKind, Value: int64(71)}); err != nil { t.Fatal(err) }
+		ctx, err := NewExecutionContext(4, 4, 40)
+		if err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: emptySource}); err != nil { t.Fatal(err) }
+		dstObject := object.Object{Kind: object.DictionaryKind, Value: dst}
+		if err := ctx.OperandStack.Push(dstObject); err != nil { t.Fatal(err) }
+		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("empty source copy: %v", err) }
+		if ctx.OperandStack.Len() != 1 { t.Fatalf("result stack depth=%d; want 1", ctx.OperandStack.Len()) }
+		result, err := ctx.OperandStack.Peek(0)
+		if err != nil || result.Value != dst { t.Fatalf("result=%#v err=%v", result, err) }
+		if dst.Len() != 1 { t.Fatalf("destination length=%d; want 1", dst.Len()) }
+		if got, found, err := dst.Get(keepKey); err != nil || !found || got.Value != int64(71) {
+			t.Fatalf("preserved entry=%#v found=%v err=%v", got, found, err)
+		}
+	})
+
+	t.Run("overlapping source keys preserve destination order", func(t *testing.T) {
+		src, err := object.NewDictionary(3)
+		if err != nil { t.Fatal(err) }
+		dst, err := object.NewDictionary(4)
+		if err != nil { t.Fatal(err) }
+		keyA := object.Object{Kind: object.LiteralNameKind, Value: "a"}
+		keyB := object.Object{Kind: object.LiteralNameKind, Value: "b"}
+		keyC := object.Object{Kind: object.LiteralNameKind, Value: "c"}
+		keyKeep := object.Object{Kind: object.LiteralNameKind, Value: "keep"}
+		for _, entry := range []struct{ key object.Object; value int64 }{{keyA, 10}, {keyB, 20}, {keyC, 30}} {
+			if err := src.Put(entry.key, object.Object{Kind: object.IntegerKind, Value: entry.value}); err != nil { t.Fatal(err) }
+		}
+		for _, entry := range []struct{ key object.Object; value int64 }{{keyC, 3}, {keyA, 1}, {keyKeep, 9}} {
+			if err := dst.Put(entry.key, object.Object{Kind: object.IntegerKind, Value: entry.value}); err != nil { t.Fatal(err) }
+		}
+		ctx, err := NewExecutionContext(4, 4, 40)
+		if err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: src}); err != nil { t.Fatal(err) }
+		dstObject := object.Object{Kind: object.DictionaryKind, Value: dst}
+		if err := ctx.OperandStack.Push(dstObject); err != nil { t.Fatal(err) }
+		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("overlapping copy: %v", err) }
+		entries := dst.Entries()
+		wantKeys := []object.Object{keyC, keyA, keyKeep, keyB}
+		wantValues := []int64{30, 10, 9, 20}
+		if len(entries) != len(wantKeys) { t.Fatalf("entry count=%d; want %d", len(entries), len(wantKeys)) }
+		for i, entry := range entries {
+			if entry.Key.Value != wantKeys[i].Value || entry.Value.Value != wantValues[i] {
+				t.Fatalf("entry[%d]=(%v,%v); want (%v,%d)", i, entry.Key.Value, entry.Value.Value, wantKeys[i].Value, wantValues[i])
+			}
+		}
+	})
 }
 
 func TestDictionaryCreationAndDefinitionOperatorsRejectMissingDependencies(t *testing.T) {
