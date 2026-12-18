@@ -2393,3 +2393,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 未修改生产代码，未新增测试文件。
 - [ ] 本地 gofmt 和 Go 测试未执行，不宣称通过。
 - CI 不阻塞后续开发。
+
+- Increment 256 CI：Go CI run 50336834401、Runner Diagnostic 50336834412 均失败且 Job steps=0，测试未实际执行；不将其归因于代码测试失败。
