@@ -1311,3 +1311,13 @@
 - [x] Keep the test in `parser/parser_test.go`; no new test file or production-code change.
 - [x] Archive plan: `docs/plans/2026-12-18-parser-nested-bos-system-name-resolution-increment-242.md`.
 - [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
+
+
+## Increment 243 — shared nested BOS name resolver occurrences
+- [x] Audit existing repeated-index resolver and nested BOS Parser coverage.
+- [x] Add an end-to-end case where two nested Type 9 arrays reference the same Type 3 system-name record.
+- [x] Assert resolver is called twice for the same object index and returns occurrence-specific names.
+- [x] Verify both nested AST paths preserve executable Name semantics and independent values.
+- [x] Keep test in `parser/parser_test.go`; no production-code change or new test file.
+- [x] Archive plan: `docs/plans/2026-12-18-parser-shared-bos-name-resolver-occurrences-increment-243.md`.
+- [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
