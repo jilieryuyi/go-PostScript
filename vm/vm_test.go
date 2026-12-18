@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
@@ -11041,7 +11042,8 @@ func TestCVRRejectsNonFiniteRealAndPreservesOperand(t *testing.T) {
 			_ = context.OperandStack.Push(input)
 			if err:=NewStandardOperatorRegistry().Execute("cvr",context);err==nil{t.Fatal("non-finite real accepted")}
 			got,err:=context.OperandStack.Peek(0);if err!=nil{t.Fatal(err)}
-			if got.Kind!=input.Kind||!reflect.DeepEqual(got.Value,input.Value){t.Fatalf("operand changed: %#v",got)}
+			gotValue,ok:=got.Value.(float64)
+			if got.Kind!=input.Kind||!ok||(!math.IsNaN(value)&&gotValue!=value)||(math.IsNaN(value)&&!math.IsNaN(gotValue)){t.Fatalf("operand changed: %#v",got)}
 		})
 	}
 }
