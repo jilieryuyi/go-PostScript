@@ -7152,6 +7152,52 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		}
 	})
 
+	t.Run("mixed composite delimiters preserve source positions", func(t *testing.T) {
+		tests := []struct {
+			name        string
+			source      string
+			position    lexer.Position
+			wantMessage string
+		}{
+			{
+				name:        "array closed by dictionary delimiter",
+				source:      "[1 >>",
+				position:    lexer.Position{Offset: 3, Line: 1, Column: 4},
+				wantMessage: "mismatched closing delimiter >>",
+			},
+			{
+				name:        "procedure closed by array delimiter",
+				source:      "{ 1 ]",
+				position:    lexer.Position{Offset: 4, Line: 1, Column: 5},
+				wantMessage: "mismatched closing delimiter ]",
+			},
+			{
+				name:        "dictionary closed by procedure delimiter",
+				source:      "<< /key 1 }",
+				position:    lexer.Position{Offset: 10, Line: 1, Column: 11},
+				wantMessage: "mismatched closing delimiter }",
+			},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				program, err := ParseSource([]byte(tt.source))
+				if program != nil {
+					t.Fatalf("program = %#v, want nil for mismatched delimiter", program)
+				}
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok {
+					t.Fatalf("error type = %T (%v), want *SyntaxError", err, err)
+				}
+				if syntaxErr.Position != tt.position {
+					t.Errorf("syntax error position = %+v, want %+v", syntaxErr.Position, tt.position)
+				}
+				if syntaxErr.Message != tt.wantMessage {
+					t.Errorf("syntax error message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+				}
+			})
+		}
+	})
+
 	t.Run("syntax error is preserved", func(t *testing.T) {
 		program, err := ParseSource([]byte("[1"))
 		if program != nil {
