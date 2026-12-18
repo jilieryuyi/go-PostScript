@@ -9304,3 +9304,42 @@ func TestBinaryObjectNodeMultiNodeCyclePreservesPerNodeMetadata(t *testing.T) {
 		node = node.Children[0]
 	}
 }
+
+
+// TestBinaryObjectNodeFailureRestoresPreexistingReferencePathMarks verifies
+// recursive failure unwinds only marks introduced by this traversal.
+func TestBinaryObjectNodeFailureRestoresPreexistingReferencePathMarks(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: "not-an-integer"},
+		},
+	}
+	path := map[int]bool{
+		0:  false,
+		77: true,
+	}
+	start := lexer.Position{Offset: 301, Line: 22, Column: 4}
+	end := lexer.Position{Offset: 319, Line: 22, Column: 22}
+
+	_, err := binaryObjectNode(seq, 0, path, 1, start, end, 8)
+	if err == nil {
+		t.Fatal("binaryObjectNode() error = nil, want malformed nested integer payload error")
+	}
+	if !strings.Contains(err.Error(), "binary integer object has invalid payload") {
+		t.Fatalf("binaryObjectNode() error = %v, want invalid integer payload", err)
+	}
+	if value, ok := path[0]; !ok || value {
+		t.Errorf("preexisting false mark path[0] = %v, present=%v; want present false", value, ok)
+	}
+	if value, ok := path[77]; !ok || !value {
+		t.Errorf("unrelated path[77] = %v, present=%v; want present true", value, ok)
+	}
+	if _, ok := path[1]; ok {
+		t.Errorf("introduced path[1] mark remains after failure: %#v", path)
+	}
+	if len(path) != 2 {
+		t.Errorf("path after failure = %#v, want exactly the two preexisting entries", path)
+	}
+}
