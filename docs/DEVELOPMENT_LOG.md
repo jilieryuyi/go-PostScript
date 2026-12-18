@@ -1641,3 +1641,12 @@
 - Go CI Run 50325570393 / Job 155239434203 and Runner Diagnostic Run 50325570239 / Job 155239426320 completed with failure for test commit 7bf98504dca924207b443cf974b2b95961de2a91.
 - Jobs API returned empty step arrays and no actionable step-level logs. This does not establish whether the new test passes or fails.
 - Local Go validation remains unexecuted; CI failure does not block subsequent increments.
+
+
+### Increment 223 — Lexer byte-classifier complete domain
+
+- Audited the byte predicates: six PostScript whitespace bytes and ten syntax delimiter bytes.
+- Added `TestLexerByteClassifiersCoverEveryByte` to the existing `lexer/lexer_test.go`, checking all 256 byte values independently for both predicates.
+- No production-code change and no new test file; Lexer tests remain consolidated.
+- Plan: `docs/plans/2026-12-18-lexer-byte-classifier-domain-increment-223.md`.
+- Local Go formatting, focused/full tests, Race, Vet, and coverage have not been executed; no pass or coverage percentage is claimed.
