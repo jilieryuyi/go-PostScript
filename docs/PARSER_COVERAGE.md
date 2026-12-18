@@ -51,3 +51,10 @@
 - Asserted path-map cleanup after failure, then repaired the atom and retried using the same map; the cycle re-expands to a finite tree and the sibling materializes integer 11.
 - Test commit: `bc54696e20d471746c53070c73be972cf975b847`; plan: `docs/plans/2026-12-18-parser-coverage-increment-101.md`.
 - Test execution and Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 101 — exact CI evidence
+
+- Go CI Run `50289268852` (#1615), Job `155115007489`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Runner Diagnostic Run `50289268794` (#1229), Job `155115006601`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- No Go test output or coverage artifact is available. The regression remains execution-unverified; Parser/Lexer 100.0% statement coverage remains unmeasured and unaccepted.
