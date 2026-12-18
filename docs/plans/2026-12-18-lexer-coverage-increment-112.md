@@ -7,8 +7,8 @@ Scope: Close a small, explicit Lexer API edge case in SystemNameResolverFunc; ke
 | ID | Work item | Status | Acceptance |
 | --- | --- | --- | --- |
 | L112-01 | Inspect resolver adapter and existing Lexer resolver tests | Completed | Confirm nil function adapter has a dedicated defensive branch |
-| L112-02 | Add nil-adapter test to existing Lexer test file | Planned | Calling ResolveSystemName on a nil SystemNameResolverFunc returns empty name and false |
-| L112-03 | Keep test organization module-local | Planned | No new test file; test remains in lexer/lexer_test.go |
+| L112-02 | Add nil-adapter test to existing Lexer test file | Completed | Calling ResolveSystemName on a nil SystemNameResolverFunc returns empty name and false |
+| L112-03 | Keep test organization module-local | Completed | No new test file; test remains in lexer/lexer_test.go |
 | L112-04 | Run gofmt, focused Lexer test and full Go suite | Pending | Mark complete only with actual Go command output |
 | L112-05 | Measure independent Lexer/Parser statement coverage | Pending | Record actual percentages; 100.0% remains unaccepted until measured |
 
