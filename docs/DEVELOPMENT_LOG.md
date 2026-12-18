@@ -1485,3 +1485,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 对照 `parser/parser.go`、`lexer/lexer.go`、`lexer/binary.go` 与现有测试函数清单复核主要分支主题，避免在缺少运行覆盖率报告时继续堆积重复用例。
 - 确认同模块测试仍分别集中在 `parser/parser_test.go` 与 `lexer/lexer_test.go`，没有增加测试文件。
 - 仅归档审计与下一步验收任务；没有 Go 源码或测试逻辑变更。真实 go test / race / vet / fuzz / coverprofile 仍待 Runner，100% 未验收。
+
+
+## 2026-12-18 — Runner failure isolation increment 68
+
+- 检查最近的 Go CI run `50265443279` 与 Runner Diagnostic run `50265443372`；两个 job 均失败，GitHub 未返回任何 steps（`steps: null`），因此失败发生在 runner 执行 job 步骤之前。
+- 该结果不能证明源码或测试失败，也没有可用 coverprofile。保持模块测试文件集中，不猜测未覆盖语句。
+- 本轮只归档 CI 诊断与后续任务，不改 Go 源码、不新增测试文件；100% 目标仍待真实运行验收。
