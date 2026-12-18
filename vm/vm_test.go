@@ -6780,3 +6780,56 @@ func TestExecuteErrorAfterEndRestoresCallerDictionaryScope(t *testing.T) {
 		t.Fatalf("dictionary depth after interpreter reuse = %d, want %d", context.DictionaryStack.Len(), len(entriesAtEntry))
 	}
 }
+
+
+func TestExecutePreflightPreservesPendingExecutionWork(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	pending := object.Object{Kind: object.IntegerKind, Value: int64(73)}
+	if err := interpreter.ExecutionStack.Push(pending); err != nil {
+		t.Fatal(err)
+	}
+	previousExecutionStack := context.ExecutionStack
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(99)},
+	}})
+	if err == nil || err.Error() != "vm: execution stack is not empty" {
+		t.Fatalf("Execute with pending work error = %v, want non-empty execution-stack rejection", err)
+	}
+	if interpreter.ExecutionStack.Len() != 1 {
+		t.Fatalf("pending execution depth after preflight rejection = %d, want 1", interpreter.ExecutionStack.Len())
+	}
+	got, err := interpreter.ExecutionStack.Pop()
+	if err != nil || got.Kind != pending.Kind || got.Value != pending.Value {
+		t.Fatalf("pending execution object after rejection = %#v, %v; want %#v", got, err, pending)
+	}
+	if context.ExecutionStack != previousExecutionStack {
+		t.Fatal("preflight rejection changed the context execution-stack pointer")
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack changed during preflight rejection: depth %d", context.OperandStack.Len())
+	}
+
+	// The caller owns pending work rejected before execution starts and clears
+	// it explicitly; the interpreter can then execute a fresh program.
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(99)},
+	}}); err != nil {
+		t.Fatalf("Execute after caller cleanup: %v", err)
+	}
+	result, err := context.OperandStack.Pop()
+	if err != nil || result.Kind != object.IntegerKind || result.Value != int64(99) {
+		t.Fatalf("execution result after preflight rejection = %#v, %v; want integer 99", result, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != previousExecutionStack {
+		t.Fatal("interpreter execution state was not clean after reuse")
+	}
+}
