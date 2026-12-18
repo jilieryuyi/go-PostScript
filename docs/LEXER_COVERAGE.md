@@ -175,3 +175,9 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 - [x] Verifies the full unsigned 32-bit index, stored object metadata/value, and BOS-start error position.
 - [x] Tests remain in `lexer/lexer_test.go`; no new test file.
 - [ ] Local gofmt, tests, and coverage remain unverified.
+
+
+### Increment 230 — CI diagnostics
+
+- Go CI Run 50328430501 / Job 155249382813 and Runner Diagnostic Run 50328430477 / Job 155249381639 failed with empty step arrays and no actionable logs.
+- Local execution and coverage remain unverified; no passing test result or coverage percentage is claimed.
