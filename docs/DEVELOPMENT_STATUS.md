@@ -1599,3 +1599,11 @@
 - 测试集中追加到 `vm/vm_test.go`，README 与增量计划同步更新。
 - Go CI `50269113932`、Runner Diagnostic `50269113824` 均失败且 job `steps: null`；本地 clone 也因 github.com DNS 解析失败。未执行 gofmt / go test / race / vet / fuzz / coverprofile。Lexer / Parser 100% 语句覆盖率未验收。
 - 归档：`docs/plans/2026-12-18-parser-coverage-increment-76.md`。
+
+
+## 2026-12-18 — VM execution loop increment 77
+
+- 新增 `vm/execution.go`：有界 ExecutionStack、Interpreter 执行入口；对象按源码顺序入栈执行，过程按源码顺序展开。
+- 可执行名称优先分派现有运算符，否则通过 DictionaryStack 查找；字面名称直接压入操作数栈，未定义名称返回 ErrUndefinedName。
+- 测试追加至既有 `vm/vm_test.go`，未新增 VM 测试文件；增量计划归档为 `docs/plans/2026-12-18-vm-execution-increment-77.md`。
+- 当前环境未执行 gofmt / go test / race / vet / fuzz；不宣称测试通过。Lexer / Parser 100% 覆盖率仍待真实 coverprofile 验收。
