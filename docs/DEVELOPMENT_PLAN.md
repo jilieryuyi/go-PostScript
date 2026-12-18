@@ -1412,3 +1412,4 @@ go test -cover ./...
 - P83-01 至 P83-06：实现已完成。新增 array / length / get / put / aload / astore / copy / index / roll / mark / cleartomark / counttomark；修正新数组的 null 初始化；覆盖引用式数组、解析 Children 数组和字符串字节访问。
 - P83-07：待执行 gofmt、`go test ./...`、race、vet、fuzz 和 Lexer/Parser coverprofile；当前无本地实测结果。
 - P83-08：待检查最新 Go CI / Runner Diagnostic。
+- P83-08：已检查 Go CI `50272637624` 与 Runner Diagnostic `50272637485`，均为 Runner 启动前失败；不阻塞后续开发。P83-07 仍待真实测试和覆盖率证据。
