@@ -14,7 +14,7 @@ Implement PostScript string-buffer formatting operators and execute source strin
 - [x] P86-04: Implement `cvrs` with radix validation and bounded buffer writes.
 - [x] P86-05: Add consolidated tests for string execution, formatting, buffer bounds, access modes, and failure preservation.
 - [ ] P86-06: Run gofmt, go test ./..., race, vet, fuzz, and lexer/parser coverprofiles.
-- [ ] P86-07: Inspect Go CI and Runner Diagnostic; infrastructure failures do not block development.
+- [x] P86-07: Inspect Go CI and Runner Diagnostic; both latest jobs failed before runner startup.
 
 ## Semantics / limits
 
@@ -26,4 +26,4 @@ Implement PostScript string-buffer formatting operators and execute source strin
 
 ## Validation
 
-Implementation tasks P86-02 through P86-05 are complete. `cvs` currently formats scalar values and strings; `cvrs` currently formats integers for radices 2 through 36. Composite pretty-printing and real-number radix formatting are intentionally not approximated. Never claim tests or coverage passed without execution against the current checkout.
+Implementation tasks P86-02 through P86-05 are complete. `cvs` currently formats scalar values and strings; `cvrs` currently formats integers for radices 2 through 36. Composite pretty-printing and real-number radix formatting are intentionally not approximated. Latest Go CI `50275065948` and Runner Diagnostic `50275066077` both report `runner_id: 0`, `steps: 0` (runner infrastructure failure, not a Go test result). The container has Go 1.23.2 but cannot resolve github.com to clone the repository; gofmt, go test, race, vet, fuzz, and coverage remain unexecuted. Never claim tests or coverage passed without execution against the current checkout.
