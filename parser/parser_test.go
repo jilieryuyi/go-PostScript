@@ -1971,9 +1971,10 @@ func TestParseBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 	appendRecord := func(record []byte) { payload = append(payload, record...) }
 	appendRecord([]byte{9, 0, 0, 2, 0, 0, 0, 8})  // records [1, 3)
 	appendRecord([]byte{9, 0, 0, 2, 0, 0, 0, 16}) // records [2, 4)
-	appendRecord([]byte{1, 0, 0, 0, 0, 0, 0, 11})
+	appendRecord([]byte{9, 0, 0, 1, 0, 0, 0, 32}) // record [4, 5)
 	appendRecord([]byte{1, 0, 0, 0, 0, 0, 0, 22})
-	source := append([]byte{128, 2, 0, 36}, payload...)
+	appendRecord([]byte{1, 0, 0, 0, 0, 0, 0, 11})
+	source := append([]byte{128, 2, 0, 44}, payload...)
 	tokens, err := lexer.New(source).All()
 	if err != nil {
 		t.Fatalf("lex overlapping BOS arrays: %v", err)
@@ -1988,15 +1989,27 @@ func TestParseBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 	first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
 	if first.Kind != ArrayNode || len(first.Children) != 2 ||
 		first.Children[0].Kind != ArrayNode || len(first.Children[0].Children) != 2 ||
-		first.Children[0].Children[0].Token.Value != int64(11) ||
+		first.Children[0].Children[0].Kind != ArrayNode ||
+		len(first.Children[0].Children[0].Children) != 1 ||
+		first.Children[0].Children[0].Children[0].Token.Value != int64(11) ||
 		first.Children[0].Children[1].Token.Value != int64(22) ||
-		first.Children[1].Token.Value != int64(11) {
+		first.Children[1].Kind != ArrayNode || len(first.Children[1].Children) != 1 ||
+		first.Children[1].Children[0].Token.Value != int64(11) {
 		t.Fatalf("first overlapping range = %#v", first)
 	}
 	if second.Kind != ArrayNode || len(second.Children) != 2 ||
-		second.Children[0].Token.Value != int64(11) ||
+		second.Children[0].Kind != ArrayNode || len(second.Children[0].Children) != 1 ||
+		second.Children[0].Children[0].Token.Value != int64(11) ||
 		second.Children[1].Token.Value != int64(22) {
 		t.Fatalf("second overlapping range = %#v", second)
+	}
+
+	// The same nested record is expanded through three overlapping paths.
+	// Mutating one materialization must not alter either sibling copy.
+	first.Children[0].Children[0].Children[0].Token.Value = int64(99)
+	if first.Children[1].Children[0].Token.Value != int64(11) ||
+		second.Children[0].Children[0].Token.Value != int64(11) {
+		t.Fatalf("shared nested record materializations alias: first=%#v second=%#v", first, second)
 	}
 }
 
