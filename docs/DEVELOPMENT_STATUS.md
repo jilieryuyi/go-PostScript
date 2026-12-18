@@ -2922,3 +2922,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 检查测试提交 push workflow：未返回 workflow run；CI 不阻塞开发。
 
 - 测试提交：`3b7c80a2bc5747ecf2387f1d448d337ec176fb9e`。
+
+
+### Increment 296 — CI 结果补充核实
+- [x] 后续查询发现测试提交对应的 Go CI 与 Runner Diagnostic 两个 push workflow 均失败。
+- [x] 两个 job 的日志下载均返回 404，无法据此判断根因；不推断是代码问题或 runner 基础设施问题。
+- [ ] gofmt、定向隔离测试及 `go test ./...` 仍未实际执行。
