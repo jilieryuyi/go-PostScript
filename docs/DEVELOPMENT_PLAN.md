@@ -2203,3 +2203,5 @@
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-cyclic-copy-replacement-increment-343.md`。
 - 测试提交：`178d3e8c4b241321e9e4d6952549c6f045baa415`。
+
+- [x] Increment 343 CI diagnosis: Go CI run `50371212127` and Runner Diagnostic run `50371211926` failed with empty steps/logs; no Go test command ran.
