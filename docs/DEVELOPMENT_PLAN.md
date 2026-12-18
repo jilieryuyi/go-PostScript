@@ -548,3 +548,15 @@
 - [x] 独立增量计划及状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和独立覆盖率门禁；等待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 148 — Parser nested Dictionary rollback
+
+- [x] 审计 Dictionary 结构契约：保留有序操作数；奇数个操作数、非 Name 键等语义校验留给执行阶段。
+- [x] 新增 TestParseNestedDictionaryFailureRollsBackAndCachesError，覆盖嵌套 Dictionary 中出现错误闭合符。
+- [x] 验证 SyntaxError 精确定位到内层错误闭合符。
+- [x] 验证嵌套解析失败时游标回滚到最外层 Dictionary 起点。
+- [x] 验证重复 Parse 返回同一缓存错误且游标不变。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 独立增量计划及状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和独立覆盖率门禁待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
