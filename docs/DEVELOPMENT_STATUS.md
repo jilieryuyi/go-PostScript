@@ -5879,3 +5879,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：bc42ea83eb9a664cf0082a3ccc7af8f5a29c253e。
 
 - Increment 495 CI 复查：Go CI #2230（Run 50410549664）与 Runner Diagnostic #1844（Run 50410549655）均失败；两个 Job 均返回 steps=null，日志下载返回 BlobNotFound，无法确认失败根因。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
+
+
+## 2026-12-19 — Increment 496: putinterval ExecuteOnly / NoAccess 权限边界
+- [x] 覆盖 ExecuteOnly、NoAccess 两种访问级别。
+- [x] 覆盖 Array / String 作为源对象时的访问拒绝。
+- [x] 覆盖 Array / String 作为目标对象时的访问拒绝。
+- [x] 所有失败用例检查三个操作数完整保留。
+- [x] 对仍允许读取的 ExecuteOnly 目标，检查底层内容未改变；NoAccess 对象不绕过公开 API 读取。
+- [x] 测试集中在既有 vm/vm_test.go，无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-putinterval-executeonly-noaccess-increment-496.md。
+- 测试提交：faf393e77b433f9f8b1ff9aec8f47d3328031a8f。
