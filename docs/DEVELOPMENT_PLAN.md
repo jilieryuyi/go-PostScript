@@ -1920,5 +1920,5 @@
 - [x] Verify a completed `def` remains in userdict after a later undefined-name error, while dictionary-stack membership and permanent metadata remain unchanged.
 - [x] Verify no operand residue, execution-stack cleanup, and successful resolution of the definition in a subsequent Execute.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unavailable/unverified.
-- [ ] Inspect GitHub Actions; initial push-workflow lookup for test commit `66b430e` returned no runs; follow-up inspection pending.
+- [x] Inspect GitHub Actions: Go CI run 50357972877 and Runner Diagnostic run 50357973073 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
