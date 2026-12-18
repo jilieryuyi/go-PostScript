@@ -1935,3 +1935,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无新增测试文件、无生产代码修改。
 - [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：本环境无法解析 github.com，仓库未能克隆；没有执行结果，测试状态未验证。
 - CI 失败不阻塞后续开发；未取得本增量对应的可诊断 CI 日志，不推断代码失败或通过。
+
+
+## 2026-12-18 Parser nil and empty slice snapshot semantics — Increment 213
+
+- [x] 审查 `cloneTokenValueWithSeen` 对 nil 与非 nil 零容量 `[]any` / `[]byte` 的分支。
+- [x] 归档增量计划：docs/plans/2026-12-18-parser-nil-empty-slice-snapshot-increment-213.md。
+- [x] 在既有 parser/parser_test.go 新增 TestNewPreservesNilAndEmptySliceSemantics。
+- [x] 验证目标覆盖 nil slice 保持 nil、非 nil 空 slice 保持非 nil，且 len/cap 均为 0；检查调用方根图不变。
+- [x] 无新增测试文件、无生产代码修改；未发现需要修复的实现缺陷。
+- [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：本轮未能执行 Go 命令，测试状态未验证。
+- [ ] 对应 CI 运行结果尚未取得；CI 失败不阻塞后续开发。
