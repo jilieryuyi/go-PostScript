@@ -1502,3 +1502,14 @@ go test -cover ./...
 - [ ] race / vet / fuzz 验证。
 - [ ] CI / Runner Diagnostic 检查。
 - [ ] Lexer / Parser 独立 coverprofile 均达到 100.0% 语句覆盖率。
+
+
+## 2026-12-18 — Increment 92: Parser shared BOS token AST independence
+
+- [x] Preserve shared BinaryObjectSequence identity in the parser's detached token snapshot.
+- [x] Parse two tokens referencing that shared sequence and assert both AST subtrees.
+- [x] Prove AST materialization independence by mutating one leaf and checking the sibling root.
+- [x] Keep the regression in the existing parser test function and file.
+- [x] Archive the incremental plan, development log, status, and coverage note.
+- [ ] Execute gofmt, focused Parser tests, and the full Go suite when a runner is available.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage is not yet measured or accepted.
