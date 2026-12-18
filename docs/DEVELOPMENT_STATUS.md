@@ -1746,3 +1746,13 @@
 
 
 - Increment 89 CI check: Go CI `50276387967` / Runner Diagnostic `50276388090` both failed before steps (`steps=null`); no Go test step ran. This is an infrastructure/runner failure, not a code-test result. Actual gofmt / go test / race / vet / fuzz and independent Lexer / Parser coverprofiles remain pending.
+
+
+## Increment 90 — VM integer division and remainder (2026-12-18)
+
+- Branch: `main`。
+- Implementation: `vm/operator.go` 已注册并实现 `idiv` / `mod`；整数商向零截断，余数遵循被除数符号。除零、非整数、错误 payload 被拒绝；`idiv` 的 MinInt64 / -1 溢出明确报错。
+- Tests: 已追加到既有 `vm/vm_test.go`，覆盖正负操作数、精确除法、MinInt64 余数、除零、溢出和失败时操作数保留。
+- Plan: `docs/plans/2026-12-18-vm-integer-division-increment-90.md`。
+- Status: 实现和测试代码已写；gofmt、Go 测试、race、vet、fuzz 与 CI 验证待执行，不标记通过。
+- Lexer / Parser 100% 语句覆盖率仍未验收。
