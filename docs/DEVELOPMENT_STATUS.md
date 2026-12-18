@@ -2928,3 +2928,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 后续查询发现测试提交对应的 Go CI 与 Runner Diagnostic 两个 push workflow 均失败。
 - [x] 两个 job 的日志下载均返回 404，无法据此判断根因；不推断是代码问题或 runner 基础设施问题。
 - [ ] gofmt、定向隔离测试及 `go test ./...` 仍未实际执行。
+
+
+### Increment 297 — Interpreter 构造前置校验
+- [x] `NewInterpreter` 新增 OperandStack 非 nil 校验。
+- [x] 构造前校验 DictionaryStack 中不存在 nil entry。
+- [x] 构造前校验 systemdict/userdict 永久字典元数据完整且与字典栈基项一致。
+- [x] 保留有效自定义非空字典栈，以及字典栈容量不足时跳过标准字典自动初始化的既有行为。
+- [x] 在现有 `vm/vm_test.go` 增加表驱动回归测试，覆盖 nil 操作数栈、nil 字典项、永久字典元数据不完整。
+- [x] 验证构造拒绝时字典栈内容、永久字典元数据和原有 Context.ExecutionStack 指针不变。
+- [x] 计划归档：`docs/plans/2026-12-19-interpreter-construction-preflight-increment-297.md`。
+- [ ] gofmt、定向构造测试和 `go test ./...` 尚未执行。
+- [ ] Go CI 与 Runner Diagnostic 最终状态待 workflow 完成后记录。
+
+- 生产代码提交：`9ea216c7e3d55dd5a070a38c02734bf9c04a7f5d`。
+- 测试提交：`55c34613bb624c9132eeb19d0b1bd6082416776e`。
