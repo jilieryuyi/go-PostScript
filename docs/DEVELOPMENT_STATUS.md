@@ -1479,3 +1479,10 @@
 - 新增测试覆盖 NewWithMaxDepth 的非正 maxDepth 回退分支（0、-1、-256）及 New 默认值 256。
 - P61-01 至 P61-03 已完成；P61-04 / P61-05 待实际 Go 测试与 coverprofile。
 - 无生产代码改动、无新增测试文件；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+## 2026-12-18 — Parser default-depth test consolidation increment 62
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-62.md`。
+- 将 -256 加入既有 TestNewWithMaxDepthNonPositiveUsesDefaultLimit 行为边界矩阵，覆盖默认深度边界及超限拒绝；删除 Increment 61 中重复的两个构造器测试。
+- P62-01 至 P62-03 已完成；P62-04 / P62-05 待真实 Go 测试与 coverprofile。
+- 无生产代码改动、无新增测试文件；Lexer / Parser 100% 语句覆盖率未测量、未验收。
