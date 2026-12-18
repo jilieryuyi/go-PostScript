@@ -4784,3 +4784,11 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 498 CI: Go CI Run 50411215547 and Runner Diagnostic Run 50411215587 failed for test commit be10f355. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
+
+
+### Increment 499 — putinterval invalid ranges and failure atomicity
+- Added Array and String failure cases for negative starts, empty sources beyond the destination end, non-empty sources at/beyond the end, and MaxInt64 starts.
+- Every failure case checks unchanged destination data and preservation of all three operands.
+- Reused vm/vm_test.go and added one shared failure helper; no new test file.
+- Plan: docs/plans/2026-12-19-vm-putinterval-invalid-ranges-atomicity-increment-499.md.
+- Local gofmt and Go tests have not been executed; CI pending.
