@@ -1,3 +1,14 @@
+## 2026-12-18 增量 09：stopped 错误退出清理与解释器复用
+
+- [x] 审查 `Interpreter.Execute` 的 defer 清理与执行栈引用恢复。
+- [x] 新增 `TestStoppedExecutionErrorClearsScopeAndRestoresPreviousExecutionStack`。
+- [x] 覆盖未定义名称错误、执行栈清理、context 引用恢复、operand side effect 保留及同一 Interpreter 二次执行。
+- [ ] gofmt、go test ./...：待执行；CI 初查 queued。
+- [ ] Lexer/Parser coverprofile 及各自 100%：未测量、未验收。
+- [ ] Race/Fuzz/Vet：未执行。
+- 代码提交：`420d92e`；计划：`docs/plans/2026-12-18-development-increment-09.md`。
+- Go CI Run `50278908683` / Runner Diagnostic Run `50278908678` 初查 queued。
+
 ## 2026-12-18 增量 08：stopped/stop 状态原子性
 
 - [x] 审查 `operatorStopped` 的 procedure scope 容量预检。
