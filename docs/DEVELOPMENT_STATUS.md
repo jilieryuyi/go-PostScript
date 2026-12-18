@@ -1573,3 +1573,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Runner Diagnostic Run `50313870711` (#1356), Job `155198793432`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
 - Go CI Run `50313870619` (#1742), Job `155198794264`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
 - 未取得 Go 命令输出；gofmt、定向/全量测试、覆盖率仍未验证。CI 日志问题不阻塞后续开发。
+
+
+## 2026-12-18 BOS decode-error payload recovery — Increment 192
+
+- [x] 新增 `TestLexBOSDecodeErrorsPreservePayloadForRecovery`，覆盖 Token 128–131 四种 BOS 编码变体。
+- [x] 验证头部已读取、对象记录区长度不足导致解码失败时，Payload 保持未消费；后续 Name(`tail`) 精确从 offset 4 开始并结束于 offset 8。
+- [x] 验证重复 EOF 的位置稳定；测试复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
+- [x] Increment 192 实现与断言已完成；计划已归档。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率未执行；当前会话没有可用的 Go 命令执行环境，不标记为通过。
