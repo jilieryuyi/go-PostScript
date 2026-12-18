@@ -762,3 +762,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Go CI #1408 / Runner Diagnostic #729 均未产生 job steps、logs 或 coverage artifacts；没有 Go 命令实际执行的证据。
 - 不将 Runner 启动失败当作源码测试结果；不重复重试无 steps 的 Job。Parser / Lexer coverage 仍未测量，100% 未验收。
+
+## 2026-12-18 — Parser nil / empty slice-clone fallback coverage increment 24
+
+- 对 nil slice-region registry 的直接 fallback 调用补充 typed-nil 与非 nil 零容量 payload 边界。
+- 覆盖 typed-nil `*BinaryObjectSequence`、`[]any`、`[]byte`，并检查非 nil 空 slice 的 nilness / len / cap。
+- 用例仍待实际 Go 执行确认；没有 coverprofile，不据此推断语句覆盖率或宣称 100% 达标。
