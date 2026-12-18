@@ -857,3 +857,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 对照 PostScript lexical whitespace 规则复核 ASCII85 fuzz oracle，确认 Vertical Tab（0x0B）不属于 PostScript whitespace；标准集合为 NUL、HT、LF、FF、CR、Space。
 - 修正 `FuzzASCII85RoundTripWithPostScriptWhitespace` 的生成字节集合，并在既有 `lexer/lexer_test.go` 增加 VT 拒绝回归断言。生产 `isWhite` 已正确，无需改动。
 - Go tests / fuzz / coverprofile 尚无执行证据；Lexer / Parser 语句覆盖率仍未测量，100% 未验收。
+
+
+### Increment 32 — runner outcome
+
+- Go CI #1418 and Runner Diagnostic #825 failed before runner allocation (`runner_id=0`, `steps=[]`). No checkout, Go setup, tests, fuzz, or coverage steps ran.
+- Lexer / Parser coverage remains unmeasured; 100% remains unaccepted. L32-05 stays pending and runner allocation failure is not classified as a source failure.
