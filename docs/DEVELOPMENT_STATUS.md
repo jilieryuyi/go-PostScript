@@ -1406,3 +1406,12 @@
 - 断言边界 CR 设置 pendingCR；后续非 LF 清除状态并正常推进列号；再后续 LF 单独推进到下一行。
 - 未新增测试文件或修改生产代码。Go tests 与 coverprofile 尚未实际执行；100% 目标未验收。
 - L52-06 保持 Pending，等待可执行的 Go Runner；Runner 基础设施失败不阻塞后续增量开发。
+
+
+## 2026-12-18 — Parser payload graph discovery increment 53
+
+- 新增归档：docs/plans/2026-12-18-parser-coverage-increment-53.md。
+- 在现有 parser/parser_test.go 增加 TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles。
+- 覆盖 nil / 零容量 any 与 byte 切片、nil BinaryObjectSequence、Objects=nil、自引用 BinaryObjectSequence，以及空根输入；断言不产生错误的 slice clone region。
+- 未新增测试文件或修改生产代码。Go tests 与 coverprofile 尚未实际执行；100% 目标未验收。
+- P53-07 保持 Pending；Runner 基础设施失败不阻塞后续增量开发。
