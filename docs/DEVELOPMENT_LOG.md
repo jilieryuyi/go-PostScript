@@ -1234,3 +1234,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 直接覆盖 validateAtomPayload 对非原子 Token 的默认分支，涵盖 EOF、Illegal、复合分隔符、BOS、Homogeneous Number Array 和未知 kind。
 - 该 helper 的 fallback 仅表示“不属于原子 payload 校验范围”，并不放宽 parseObject 对非法/未知 Token 的拒绝。
 - 测试集中在 parser/parser_test.go；无生产代码改动或新增测试文件。Go 执行与 coverprofile 待验证。
+
+
+## 2026-12-18 — Parser malformed atomic payload cursor invariant increment 37
+
+- 直接审计并锁定 parseObject 的原子 payload 失败路径：validateAtomPayload 在 p.pos++ 前运行。
+- 表驱动覆盖十类原子 Token 的错误 payload，并检查 SyntaxError.Position 与 cursor unchanged invariant。
+- 测试集中在 parser/parser_test.go；无生产代码改动或新增测试文件。Go 执行与 coverprofile 待验证。
