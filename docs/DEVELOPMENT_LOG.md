@@ -2298,3 +2298,5 @@
 
 - Follow-up test correction: explicitly set `DictionaryStack = nil` in missing-stack precondition cases so those tests exercise the intended branch. Commit: `a15b7de3af5af624adbe7b636ee485ece30e94e0`.
 - CI runs triggered for that commit: Go CI `50348767227` and Runner Diagnostic `50348767105`; both were queued at inspection time, with no result yet.
+
+- Increment 285 CI inspection: Go CI run `50348767227` (job `155320203125`) and Runner Diagnostic run `50348767105` (job `155320202563`) both failed with null `steps` and `logs_url`. No gofmt or Go test execution is evidenced; validation remains unverified.
