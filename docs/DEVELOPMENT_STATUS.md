@@ -1347,3 +1347,8 @@
 
 
 - P41-06 验证结果：Go CI #1430（Run 50256546758）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；未执行 checkout、go test、fuzz 或 coverprofile。P41-06 保持 Pending，属于 CI 基础设施问题。
+
+
+- P42-01 至 P42-04、P42-06：已完成；新增 BOS 递归物化源位置与数组执行属性回归测试，测试集中于 parser/parser_test.go，计划已归档。
+- P42-05：待执行；Parser tests / coverprofile 尚无实际执行结果。CI runner 资源异常继续单独记录，不阻塞后续测试设计与开发。
+- Lexer / Parser 100% 语句覆盖率仍未测量、未验收；不得将源码已提交或 CI 无 Runner 误记为测试通过。
