@@ -1,3 +1,10 @@
+## 2026-12-18 — stop preserves enclosing repeat scope
+
+- 在 `vm/vm_test.go` 新增 `TestStopInsideStoppedPreservesEnclosingRepeatScope`，覆盖 repeat 中嵌套 stopped 的两轮执行，确保 stop 仅清除最近 stopped scope，保留外层 repeat marker。
+- 断言两个 stopped 返回 true、累加结果为 2、执行栈最终清空。
+- 未修改生产代码、未新增测试文件。提交：`7eabd87a5c46cff1d36536f121dd2a3bb75ac2dc`。
+- 测试待实际执行；Lexer/Parser 覆盖率未测量。计划：`docs/plans/2026-12-18-development-increment-11.md`。
+
 ## 2026-12-18 — nested stopped marker boundary
 
 - 在 `vm/vm_test.go` 新增 `TestNestedStoppedScopesCatchStopAtInnermostBoundary`。
