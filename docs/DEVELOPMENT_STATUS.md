@@ -1439,3 +1439,11 @@
 - 新增 TestCloneTokenValueDetachesEmptyBytePayloadInZeroLengthObjectTail：覆盖零长度 BOS 对象表容量尾部中的非 nil 空 []byte（len=0、cap>0），验证克隆保持 nilness/len/cap，且重切片后的 backing storage 分离、源与克隆双向修改隔离。
 - 测试集中在 parser/parser_test.go；没有新增测试文件或修改生产代码。Go tests 与 coverprofile 尚未实际执行；100% 目标未验收。
 - P56-07 保持 Pending；Runner 故障不阻塞后续开发。
+
+
+## 2026-12-18 — Parser interior empty slice views increment 57
+
+- 新增归档：docs/plans/2026-12-18-parser-coverage-increment-57.md。
+- 新增 TestCloneTokenValuePreservesInteriorEmptyViews，分别覆盖 []any / []byte 的 interior zero-length view（len=0、cap=3）先于 wider view 被发现的场景，验证重切片后与 wider clone 对应位置共享存储，且原始 backing 不会污染克隆。
+- 测试集中在 parser/parser_test.go；没有新增测试文件或修改生产代码。Go tests 与 coverprofile 尚未实际执行；100% 目标未验收。
+- P57-07 保持 Pending；Runner 故障不阻塞后续开发。
