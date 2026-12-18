@@ -2009,4 +2009,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 新增 `TestLexUnexpectedClosingDelimiterRecovery` 于现有 `lexer/lexer_test.go`，覆盖两种字符、恢复 token 位置和稳定 EOF。
 - [x] 保留 `>>` 字典结束符路径，不新增测试文件。
 - [ ] 本地 gofmt、Lexer 定向测试、全量测试和覆盖率：没有实际执行结果，未验证。
-- [ ] CI 诊断待检查。
+- [x] CI 已检查：Go CI Run 50324065974 / Job 155234197497 与 Runner Diagnostic Run 50324065333 / Job 155234194683 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
