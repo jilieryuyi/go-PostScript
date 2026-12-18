@@ -3141,7 +3141,7 @@ Verify that a successful multi-key Copy leaves dictionary storage in a consisten
 - [x] Keep tests in vm/vm_test.go.
 - [x] Update cumulative plan, status, log, and increment archive.
 - [ ] Run gofmt, focused VM tests, and go test ./...; not executed in this environment.
-- [ ] Inspect push CI; do not block development on queued/failed runners.
+- [x] Push CI 检查：Go CI run 50390702882、Runner Diagnostic run 50390702985 检查时均 queued，job `steps=null`，测试步骤尚未启动；本地 gofmt 和 Go 测试未执行，运行验证未确认。
 
 ## Expected behavior
 - Delete removes the logical entry and releases one capacity slot.
