@@ -3640,3 +3640,11 @@
 - Verified shallow-copy semantics: nested Dictionary payload pointers are shared, nested mutations remain visible through both copied bindings, destination-only entries survive, and later outer-binding replacement is isolated.
 - Plan: `docs/plans/2026-12-19-vm-dictionary-copy-nested-reference-increment-388.md`.
 - gofmt, focused VM tests, and `go test ./...` have not been executed; validation remains unverified.
+
+
+### Increment 389 — VM 字典 copy 容量失败原子性
+- Added `TestDictionaryCopyCapacityFailurePreservesDestinationAndOperands` to existing `vm/vm_test.go`.
+- Covered merged-capacity overflow with overlapping, source-only, and destination-only keys; asserted destination snapshot, overlapping value, source-only absence, and operand stack are unchanged on failure.
+- No production code changes and no new test file.
+- Plan archive: `docs/plans/2026-12-19-vm-dictionary-copy-capacity-atomicity-increment-389.md`.
+- gofmt, focused VM tests, and `go test ./...` not executed; validation unverified.

@@ -4427,3 +4427,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、VM 定向测试及 go test ./... 尚未执行，运行验证未确认。
 - [ ] push CI 结果待检查；CI/Runner 基础设施故障不阻塞开发。
 - [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-nested-reference-increment-388.md。
+
+
+### Increment 389 — VM 字典 copy 容量失败原子性
+- [x] 在现有 vm/vm_test.go 增加字典 copy 容量溢出原子性测试。
+- [x] 覆盖源/目标重叠键、源独有键、目标独有键共同导致最终容量超限的场景。
+- [x] 验证失败后目标字典条目快照、重叠键原值均保持不变。
+- [x] 验证源独有键未部分写入，两个操作数仍保留在操作数栈。
+- [x] 未新增测试文件，未修改生产代码。
+- [ ] gofmt、定向 VM 测试和 go test ./... 尚未执行，运行验证未确认。
+- [ ] push CI 结果待检查；CI/Runner 故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-capacity-atomicity-increment-389.md。
