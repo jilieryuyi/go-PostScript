@@ -298,3 +298,11 @@
 - Go CI Run `50294783762` (#1646), Job `155133648440`: completed / failure; `steps=null`.
 - No step output was exposed; workflow failure does not establish whether Go tests ran or whether the code passed.
 - Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
+
+
+## 2026-12-18 — Procedure parser transaction increment 120
+
+- 审查确认 Parser 的专门事务矩阵已有 Array / Dictionary，但遗漏 Procedure 分支。
+- 补充 Procedure 直接失败回滚、成功提交，以及嵌套 Procedure 失败时外层状态回滚。
+- 复用 `parser/parser_test.go`，没有新增测试文件。Go 测试尚未执行。
+- 计划：`docs/plans/2026-12-18-parser-coverage-increment-120.md`。
