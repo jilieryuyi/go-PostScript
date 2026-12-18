@@ -20,9 +20,15 @@ Lock down the boundary between the contiguous 8-byte object-record region and re
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
 - [x] Update development plan, status, and log.
-- [ ] Record CI evidence separately; infrastructure failure does not block progress.
+- [x] Record CI evidence separately; infrastructure failure does not block progress.
 - [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
 All four BOS variants agree on record/string boundary behavior. A string beginning exactly at the record boundary decodes; offsets overlapping records or exceeding payload bounds fail without advancing the lexer past the header. No test pass is claimed without actual Go command output.
+
+
+## CI evidence
+
+- Go CI Run `50315961178` (#1748), Job `155206000570`, and Runner Diagnostic Run `50315961252` (#1362), Job `155205997907`, completed as failure with empty step lists.
+- No Go command output is available. Formatting and test execution remain unverified; no pass is claimed.
