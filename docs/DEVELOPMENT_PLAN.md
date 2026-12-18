@@ -2074,3 +2074,14 @@
 - [x] Cover three distinct nested dictionaries, undef revealing outer definitions, redefinition, end-based restoration, re-entry, and execution-error rollback.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; runtime validation remains unverified in this session.
 - [x] CI follow-up: Runner Diagnostic run `50364139249` and Go CI run `50364139147` both failed; jobs `155373667260` and `155373667518` returned empty `steps: []`. No test command ran; runner/job startup infrastructure failure, not a code-test failure. Status/log updated.
+
+
+## Increment 334 — Dictionary key equality relation
+- [x] Audit dictionary key equality, name canonicalization, numeric aliases, and invalid-key boundaries.
+- [x] Add reflexivity, symmetry, and transitivity checks for representative valid scalar keys in existing `object/object_test.go`.
+- [x] Cover signed zero, integer/real aliases, string/name/encoded-name aliases, and type/case isolation.
+- [x] No production change required by source audit; no new test file.
+- [x] Archive plan at `docs/plans/2026-12-19-dictionary-key-equality-relation-increment-334.md`.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; runtime validation remains unverified.
+- [x] Keep same-module tests consolidated in `object/object_test.go`.
+- Test commit: `4f3026d791633fb5de4ac5a6a12550a4cd31abe3`.
