@@ -6057,7 +6057,7 @@ func TestInterpreterDictionaryLookupLoadWhereStoreShareNestedScope(t *testing.T)
 		{Kind: object.IntegerKind, Value: int64(30)},
 		executable("store"),
 		executable("end"),
-		{NameKind: object.NameKind, Value: "scope_value", Executable: true},
+		{Kind: object.NameKind, Value: "scope_value", Executable: true},
 	}}
 	if err := interpreter.Execute(program); err != nil { t.Fatalf("Execute: %v", err) }
 
