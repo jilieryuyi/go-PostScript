@@ -3937,3 +3937,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档：`docs/plans/2026-12-19-composite-slice-aliasing-access-increment-358.md`。
 - 测试提交：`15202f7ef14df2d3a1887e7b9b538a8ba908592e`。
 - CI Go run `50374951375` 与 Runner Diagnostic run `50374951269` 在记录时均处于 queued，结果待定。
+
+### Increment 358 — CI Runner 诊断
+- [x] Go CI run `50374951375` 与 Runner Diagnostic run `50374951269` 均失败；Go CI Job `test` 报告 `runner_id=0`、`runner_name=""`、`steps=[]`。
+- [x] 没有分配 Runner、没有执行步骤或测试输出，按 CI 基础设施故障记录，不视为代码测试结果，不阻塞开发。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 仍未在本环境实际执行，运行验证未确认。
