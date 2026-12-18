@@ -889,3 +889,9 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 测试提交：`804f1ebb6b6d1501845bc89a3385a125086cc837`。
 
 - 位置断言复核：`//after` 共 7 个字节，End column 修正为 8；修正提交：`465e193419cb0434d8126af64e76faba4e30a003`。
+
+### Increment 140 — CI / 本地验证补充
+
+Go CI Run 50300763501 (#1671), Job 155153902238, and Runner Diagnostic Run 50300763576 (#1285), Job 155153902383, both completed with failure but returned no steps and no logs_url. Both workflows target test commit `465e193419cb0434d8126af64e76faba4e30a003`. This does not establish a Go test failure. Local checkout / Go command execution is unavailable in this session; gofmt, focused tests, `go test ./...`, and coverprofiles were not executed.
+
+Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
