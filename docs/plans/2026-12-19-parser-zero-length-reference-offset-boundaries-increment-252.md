@@ -13,9 +13,11 @@ Verify the Parser's handling of externally supplied zero-length Type 9 array ref
 ## Checklist
 - [x] Audit Increment 251 and existing empty-range Parser/Lexer coverage.
 - [x] Identify missing Parser-level offset-boundary matrix (start/interior/end plus invalid offsets).
-- [ ] Add focused regression test in the existing Parser test module.
-- [ ] Update cumulative development records and archive this plan.
-- [ ] Verify committed source and CI state.
+- [x] Add `TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries` to the existing `parser/parser_test.go`.
+- [x] Verify offsets 0, 1, and `len(Objects)` are accepted; negative and past-end offsets are rejected.
+- [x] Verify caller-owned traversal marks are preserved for valid and invalid empty ranges.
+- [x] Update cumulative development records and archive this plan.
+- [x] Verify committed source and inspect CI state.
 
 ## Validation
 - Runtime Go validation (gofmt, focused/full tests, Race, Vet, coverage) will be reported only if actually executed.
