@@ -2919,7 +2919,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件；审计未发现需要生产代码修复的问题。
 - [x] 计划归档：`docs/plans/2026-12-19-shared-registry-interpreter-isolation-increment-296.md`。
 - [ ] gofmt、定向隔离测试及 `go test ./...` 尚未实际执行，不标记通过。
-- [x] 检查测试提交 push workflow：未返回 workflow run；CI 不阻塞开发。
+- [x] 检查测试提交 push workflow：后续查询确认 Go CI 与 Runner Diagnostic 均失败；日志下载 404，根因未知。
 
 - 测试提交：`3b7c80a2bc5747ecf2387f1d448d337ec176fb9e`。
 
