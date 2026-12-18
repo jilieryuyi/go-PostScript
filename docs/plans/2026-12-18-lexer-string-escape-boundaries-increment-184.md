@@ -27,3 +27,9 @@ Strengthen the existing parenthesized-string escape tests around PostScript octa
 - Test changes committed as `cae6dbf5c9664140865cad8cdcfaff7a604979d6`.
 - gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet have not been executed in this environment. Do not claim success.
 - CI runner failures without step logs do not block the next increment.
+
+## CI evidence
+
+- Runner Diagnostic Run `50311545505` (#1344) and Go CI Run `50311545525` (#1730) completed as failure.
+- Jobs returned no step details; log downloads returned `BlobNotFound`. No Go test output is available.
+- Execution remains unverified; CI infrastructure failure does not block the next increment.
