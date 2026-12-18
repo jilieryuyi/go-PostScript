@@ -1559,3 +1559,17 @@
 - [ ] gofmt and Go tests have not yet run; CI result pending.
 
 - [x] CI inspected for test commit `dc763240eff186ba8a9bd302b5af7ce44725a960`: Runner Diagnostic run 50341886699 and Go CI run 50341886708 failed with empty job-step lists; neither executed tests. gofmt and Go tests remain unverified.
+
+
+## Increment 268 — nested control exits and interpreter recovery
+- [x] Audited nearest-marker unwinding: exit targets the nearest repeat/loop; stop targets the nearest stopped scope.
+- [x] Added nested repeat-inside-loop coverage proving inner exit preserves the outer loop and outer exit terminates it.
+- [x] Added nested stopped coverage proving stop interrupts only the nearest stopped scope and the outer scope continues.
+- [x] Added error-path cleanup coverage with pending procedure objects and control markers.
+- [x] Verified execution backing-array slots are zeroed after failure, releasing pending references.
+- [x] Verified the context's previous execution-stack pointer is restored on failure and success.
+- [x] Reused the same Interpreter after an undefined-name error and verified a subsequent program succeeds.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file and no production change required.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-nested-control-recovery-increment-268.md`.
+- [ ] gofmt, focused VM tests, and `go test ./...` await actual execution.
+- [ ] CI result pending inspection; runner failures do not block further development.
