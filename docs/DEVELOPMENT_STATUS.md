@@ -3756,3 +3756,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
 - [x] CI Runner/日志基础设施故障不阻塞开发。
+
+### Increment 347 — Dictionary 删除的负数值边界
+- [x] 在既有 `object/object_test.go` 增加 `TestDictionaryDeleteNegativeNumericBoundariesRemainDistinct`，未新增测试文件。
+- [x] 覆盖 `math.MinInt64` 与 Real `-2^63` 的精确别名替换及删除。
+- [x] 覆盖 `-2^53-1` 与 Real `-2^53` 的相邻负整数键隔离。
+- [x] 覆盖负小数、正无穷、负无穷与 Integer 键的删除隔离，并验证双向删除及重新插入。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-negative-numeric-boundaries-increment-347.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- 测试提交：`11adb76083ad72ac510b0765df6b100bb10c8055`。
