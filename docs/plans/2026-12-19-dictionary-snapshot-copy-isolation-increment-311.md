@@ -21,8 +21,14 @@ Verify that public dictionary snapshots and CopyFrom results do not share mutabl
 - [x] Add `TestDictionaryEntriesReturnsDetachedSnapshot` to existing `object/object_test.go`.
 - [x] Add `TestDictionaryCopyFromKeepsSourceAndDestinationStorageIndependent` to the same file.
 - [ ] Run gofmt, focused object tests, and `go test ./...` if execution is available; otherwise retain unverified status.
-- [ ] Inspect GitHub Actions; CI failure does not block development.
+- [x] Inspect GitHub Actions: Go CI run 50359870770 and Runner Diagnostic run 50359870726 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 Tests prove entry-slice ownership isolation while explicitly limiting the guarantee to slice/Entry storage rather than recursive cloning of arbitrary Object.Value payloads.
+
+
+## CI follow-up
+- Go CI run 50359870770 and Runner Diagnostic run 50359870726 both concluded `failure`.
+- Jobs 155358839317 and 155358837556 returned `steps: null`; log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
+- Local gofmt, focused object tests, and `go test ./...` remain unexecuted/unverified.
