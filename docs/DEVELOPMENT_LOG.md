@@ -32,3 +32,13 @@
 - Go CI Run `50288729874`（#1613），Job `155113179581`：failure，Jobs API 返回 `steps=null`、`logs_url=null`；单独查询 steps 为空数组。
 - Runner Diagnostic Run `50288729811`（#1227），Job `155113179466`：failure，Jobs API 返回 `steps=null`、`logs_url=null`；单独查询 steps 为空数组。
 - 两个 Job 均未暴露 Go 命令步骤或测试输出，不能据此认定测试失败或通过；本轮测试执行状态为未验证，CI Runner 故障不阻塞后续开发。
+
+
+## 2026-12-18 — Parser mixed empty/mutual-cycle BOS graph increment 100
+
+- 扩展既有 `TestParseBinaryObjectSequenceReferenceGraphTraversal`，新增根数组同时包含对象表末尾零长度引用和双节点互循环的场景。
+- 互循环闭合边位于深度 4：max depth 3 必须拒绝，max depth 4 必须接受。
+- 验证空数组兄弟分支保持为空，并验证两个互循环展开方向都能有限闭合为叶节点。
+- 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-100.md`。
+- 尚无本地 Go 测试、gofmt 或 coverage profile 实际执行结果；100.0% 语句覆盖率仍未测量、未验收。
