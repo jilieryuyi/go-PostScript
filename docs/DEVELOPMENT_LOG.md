@@ -4888,3 +4888,5 @@
 - Plan: docs/plans/2026-12-19-object-slice-access-snapshot-independence-increment-507.md.
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
 - CI lookup for final test commit f0522b23a2ad0e0eac0cc3fc0c5ab70bc2c3c7cc returned no workflow runs at the time of logging; CI remains pending/unobserved.
+
+- Increment 507 CI: Go CI Run 50413099316 and Runner Diagnostic Run 50413099386 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local formatting and Go tests remain unexecuted.
