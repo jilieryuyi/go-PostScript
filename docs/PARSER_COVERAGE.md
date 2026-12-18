@@ -266,3 +266,11 @@
 - Test: TestParseSourceEndToEnd subtest in parser/parser_test.go. No production code changed.
 - Plan: docs/plans/2026-12-18-parser-source-lexical-atomicity-increment-143.md.
 - Test execution and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+### Increment 144 — Parser top-level cursor invariants
+
+- Added cursor assertions to token-stream boundary coverage for missing EOF, trailing tokens after EOF, and composite rollback.
+- Added top-level valid-prefix / Illegal-token failure regression, checking nil Program, SyntaxError position, retained failing-token cursor, and stable cached error on repeated Parse.
+- Tests: TestParseTokenStreamBoundaries and TestParseTopLevelFailureKeepsCursorAndCachedErrorStable in parser/parser_test.go. No production code changed.
+- Plan: docs/plans/2026-12-18-parser-top-level-cursor-invariants-increment-144.md.
+- Test execution and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
