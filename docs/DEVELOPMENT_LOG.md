@@ -1965,3 +1965,11 @@
 - Added an interpreter-level regression test for nested dictionary scope restoration. It defines an outer value, enters a nested dictionary, shadows the name, verifies inner lookup, exits the scope, and verifies lookup resolves to the outer value again.
 - Test is colocated in existing `vm/vm_test.go`; no new test file and no production code changes were needed after the audit.
 - Local formatting/tests were not executed because the runtime cannot reach GitHub. No passing test claim is made. CI remains non-blocking.
+
+
+### Increment 256 — dictionary access operator atomicity
+- Added operator-boundary regression coverage for dictionary access failures in the existing `vm/vm_test.go`.
+- Readonly `def/store` failures must preserve both stack operands and the dictionary's original stored value.
+- Executeonly/noaccess `load/where` failures must preserve the lookup key on the operand stack.
+- The object-level access enforcement was already present; this increment adds coverage only, without production changes or a new test file.
+- Local gofmt/Go tests were not executed; no passing test claim is made. CI remains non-blocking.
