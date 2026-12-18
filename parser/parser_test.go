@@ -11597,9 +11597,9 @@ func TestParseRepeatedBOSTokensResetCycleExpansionState(t *testing.T) {
 		t.Errorf("second wrapper span = %+v..%+v, want %+v..%+v", secondWrapper.Token.Start, secondWrapper.Token.End, secondStart, secondEnd)
 	}
 
-	firstCycle := firstWrapper.Children[0].Children[0]
-	secondCycle := secondWrapper.Children[0].Children[0]
-	if &firstCycle == &secondCycle {
+	firstCycle := &firstWrapper.Children[0].Children[0]
+	secondCycle := &secondWrapper.Children[0].Children[0]
+	if firstCycle == secondCycle {
 		t.Fatal("separate BOS tokens unexpectedly share materialized cycle nodes")
 	}
 	firstCycle.Token.Text = "mutated-first-token"
