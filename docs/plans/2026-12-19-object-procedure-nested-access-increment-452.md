@@ -34,3 +34,5 @@ Do not report tests passed unless executed. Distinguish local validation from CI
 - Verified permission changes do not rewrite Procedure structural references.
 - Test commit: `efe4ba87c9f89b1b0236e094f0fc2e633191a59d`.
 - No production changes and no new test files. Local gofmt and Go tests have not been executed; validation remains unverified.
+
+- [x] Push CI 已检查：Go CI Run `50400345367` 与 Runner Diagnostic Run `50400345531` 均 completed/failure；Job `155500900040`、`155500900472` 均未提供 steps/logs，失败原因不可确认。CI 失败不阻塞开发；本地测试未执行。
