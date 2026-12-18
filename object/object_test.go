@@ -6542,3 +6542,100 @@ func TestDictionaryCopyFromMixedAliasesCapacityFailureDeleteRetryAndReconcile(t 
 		t.Fatalf("pre-failure snapshot changed after retry and reconciliation: %#v", beforeFailure)
 	}
 }
+
+
+// TestDictionaryEncodedNameAliasCopyDeleteReinsertLifecycle verifies that a
+// resolved PLRM system name shares identity with ordinary name keys throughout
+// repeated CopyFrom, Delete, and reinsertion operations.
+func TestDictionaryEncodedNameAliasCopyDeleteReinsertLifecycle(t *testing.T) {
+	dictionary, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	literal := Object{Kind: LiteralNameKind, Value: "currentshared"}
+	name := Object{Kind: NameKind, Value: "currentshared"}
+	stringKey := Object{Kind: StringKind, Value: "currentshared"}
+	encodedLiteral := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: true}}
+	encodedExecutable := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: false}}
+	marker := Object{Kind: LiteralNameKind, Value: "marker"}
+	tail := Object{Kind: LiteralNameKind, Value: "tail"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(key, v Object) Entry { return Entry{Key: key, Value: v} }
+	assertEntries := func(label string, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+	}
+
+	if err := dictionary.Put(literal, value(1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(marker, value(2)); err != nil {
+		t.Fatal(err)
+	}
+	initialSnapshot := dictionary.Entries()
+
+	// Encoded literal and executable forms resolve to the same system name;
+	// repeated source aliases collapse and update the destination in place.
+	source.entries = []Entry{
+		entry(encodedLiteral, value(10)),
+		entry(encodedExecutable, value(11)),
+		entry(tail, value(3)),
+	}
+	if err := dictionary.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom encoded aliases: %v", err)
+	}
+	assertEntries("after encoded CopyFrom",
+		entry(literal, value(11)),
+		entry(marker, value(2)),
+		entry(tail, value(3)),
+	)
+
+	// Delete through an encoded representation, then reinsert through an
+	// ordinary Name. The canonical LiteralName key returns at the tail.
+	if deleted, found, err := dictionary.Delete(encodedExecutable); err != nil || !found || deleted.Value != int64(11) {
+		t.Fatalf("Delete(encoded alias) = %#v found=%v err=%v", deleted, found, err)
+	}
+	if err := dictionary.Put(name, value(20)); err != nil {
+		t.Fatalf("reinsert through Name: %v", err)
+	}
+	assertEntries("after encoded delete and name reinsertion",
+		entry(marker, value(2)),
+		entry(tail, value(3)),
+		entry(literal, value(20)),
+	)
+
+	// A subsequent CopyFrom via String and encoded aliases must update the
+	// reinserted slot without moving it or changing its canonical key.
+	source.entries = []Entry{
+		entry(stringKey, value(30)),
+		entry(encodedLiteral, value(31)),
+	}
+	if err := dictionary.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom after encoded delete/reinsert: %v", err)
+	}
+	assertEntries("after encoded reconciliation",
+		entry(marker, value(2)),
+		entry(tail, value(3)),
+		entry(literal, value(31)),
+	)
+
+	for _, key := range []Object{literal, name, stringKey, encodedLiteral, encodedExecutable} {
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != int64(31) {
+			t.Fatalf("Get(%v) = %#v found=%v err=%v, want 31", key.Kind, got, found, err)
+		}
+	}
+	if !reflect.DeepEqual(initialSnapshot, []Entry{
+		entry(literal, value(1)),
+		entry(marker, value(2)),
+	}) {
+		t.Fatalf("initial Entries snapshot changed: %#v", initialSnapshot)
+	}
+}
