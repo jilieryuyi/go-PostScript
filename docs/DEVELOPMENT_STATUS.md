@@ -2750,3 +2750,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档至 `docs/plans/2026-12-19-vm-permanent-dictionary-invariant-increment-284.md`。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未取得实际执行结果，不标记通过。
 - [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
+
+
+- Increment 284 CI：Go CI run `50348233946`（job `155318349217`，`test`）和 Runner Diagnostic run `50348234031`（job `155318349380`）均失败；Job 的 `steps` 与 `logs_url` 均为空/null，没有 gofmt 或 Go 测试实际执行的证据。对应测试提交 `0271271e8385d48c57b00ef67464488cb335dc74`。验证状态保持未验证，不阻塞后续开发。
