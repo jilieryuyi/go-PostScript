@@ -3041,3 +3041,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50357167451 与 Runner Diagnostic run 50357167534 均失败，Job steps 为 null；没有可用测试输出，CI 失败不阻塞开发。
 
 - 测试提交：`9e26e139d72f84769d78aa1e7f7d8b4d785198a8`。
+
+
+### Increment 305 — Operator 错误与上下文栈变更恢复
+- [x] 审查既有栈指针替换、字典回滚及已完成操作数效果保留测试，避免重复覆盖。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExecuteOperatorFailureRestoresContextAfterStackMutation`。
+- [x] 自定义 Operator 先修改原始操作数栈和字典栈，再替换三个上下文栈指针，最后返回哨兵错误。
+- [x] 验证 Execute 保留原始错误链、恢复原始栈指针、回滚字典栈条目，同时保留已完成的操作数效果。
+- [x] 验证解释器在错误后可继续复用，原始栈身份保持不变。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [ ] 测试提交 `1e9b737ea43154a91ed6d24260adaa119101e427` 初次查询未返回 push workflow；后续继续核查。
+- [x] 完成开发计划、状态及日志更新。
+
+- 测试提交：`1e9b737ea43154a91ed6d24260adaa119101e427`。
