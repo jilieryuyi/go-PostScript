@@ -6935,3 +6935,26 @@ func TestKindStringCoversDeclaredAndUnknownKinds(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexerByteClassifiersCoverEveryByte(t *testing.T) {
+	whitespace := map[byte]bool{
+		0: true, '\t': true, '\n': true, '\f': true, '\r': true, ' ': true,
+	}
+	delimiters := map[byte]bool{
+		'(': true, ')': true, '<': true, '>': true,
+		'[': true, ']': true, '{': true, '}': true,
+		'/': true, '%': true,
+	}
+	for value := 0; value < 256; value++ {
+		b := byte(value)
+		wantWhite := whitespace[b]
+		if got := isWhite(b); got != wantWhite {
+			t.Errorf("isWhite(0x%02x) = %v, want %v", b, got, wantWhite)
+		}
+		wantDelimiterOrSpace := wantWhite || delimiters[b]
+		if got := isDelimiterOrSpace(b); got != wantDelimiterOrSpace {
+			t.Errorf("isDelimiterOrSpace(0x%02x) = %v, want %v", b, got, wantDelimiterOrSpace)
+		}
+	}
+}
