@@ -4079,3 +4079,85 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCompositeSliceVisibleBoundaryIsolation(t *testing.T) {
+	t.Run("array view boundaries", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(10)},
+			{Kind: IntegerKind, Value: int64(20)},
+			{Kind: IntegerKind, Value: int64(30)},
+			{Kind: IntegerKind, Value: int64(40)},
+			{Kind: IntegerKind, Value: int64(50)},
+		})
+		view, err := root.Slice(1, 4)
+		if err != nil { t.Fatal(err) }
+		if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(21)}); err != nil {
+			t.Fatalf("write first visible element: %v", err)
+		}
+		if err := view.Put(view.Len()-1, Object{Kind: IntegerKind, Value: int64(39)}); err != nil {
+			t.Fatalf("write last visible element: %v", err)
+		}
+		for index, want := range []int64{10, 21, 30, 39, 50} {
+			got, err := root.Get(index)
+			if err != nil || got.Value != want {
+				t.Fatalf("root[%d] = %#v, %v; want %d", index, got, err, want)
+			}
+		}
+		for _, index := range []int{-1, view.Len()} {
+			if err := view.Put(index, Object{Kind: IntegerKind, Value: int64(99)}); err == nil {
+				t.Errorf("view.Put(%d) unexpectedly succeeded", index)
+			}
+		}
+		for index, want := range []int64{10, 21, 30, 39, 50} {
+			got, err := root.Get(index)
+			if err != nil || got.Value != want {
+				t.Fatalf("root[%d] after rejected boundary writes = %#v, %v; want %d", index, got, err, want)
+			}
+		}
+	})
+
+	t.Run("string view boundaries", func(t *testing.T) {
+		root := NewString([]byte("abcde"))
+		view, err := root.Slice(1, 4)
+		if err != nil { t.Fatal(err) }
+		if err := view.Put(0, 'B'); err != nil { t.Fatalf("write first visible byte: %v", err) }
+		if err := view.Put(view.Len()-1, 'D'); err != nil { t.Fatalf("write last visible byte: %v", err) }
+		if got, err := root.Text(); err != nil || got != "aBcDe" {
+			t.Fatalf("root after in-view writes = %q, %v; want aBcDe", got, err)
+		}
+		for _, index := range []int{-1, view.Len()} {
+			if err := view.Put(index, 'X'); err == nil {
+				t.Errorf("view.Put(%d) unexpectedly succeeded", index)
+			}
+		}
+		if got, err := root.Text(); err != nil || got != "aBcDe" {
+			t.Fatalf("root after rejected boundary writes = %q, %v; want aBcDe", got, err)
+		}
+	})
+
+	t.Run("empty views reject writes", func(t *testing.T) {
+		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
+		emptyArray, err := array.Slice(1, 1)
+		if err != nil { t.Fatal(err) }
+		if err := emptyArray.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil {
+			t.Fatal("empty array view accepted index 0")
+		}
+		for index, want := range []int64{1, 2} {
+			got, err := array.Get(index)
+			if err != nil || got.Value != want {
+				t.Fatalf("array[%d] after rejected empty-view write = %#v, %v; want %d", index, got, err, want)
+			}
+		}
+
+		value := NewString([]byte("xy"))
+		emptyString, err := value.Slice(1, 1)
+		if err != nil { t.Fatal(err) }
+		if err := emptyString.Put(0, 'Z'); err == nil {
+			t.Fatal("empty string view accepted index 0")
+		}
+		if got, err := value.Text(); err != nil || got != "xy" {
+			t.Fatalf("string after rejected empty-view write = %q, %v; want xy", got, err)
+		}
+	})
+}
