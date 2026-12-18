@@ -2217,3 +2217,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证未解析名称索引、Literal 标记、Token 类型及 AST 执行属性。
 - [x] 测试集中在 `parser/parser_test.go`，未新增测试文件，未修改生产代码。
 - [ ] 本地 gofmt、Parser/全量测试、Race / Vet 和覆盖率尚未执行。
+
+## 2026-12-18 Parser mixed BOS system-name resolution — Increment 235
+- [x] 新增 `TestParseSourceWithSystemNameResolverMixedOutcomes`，在同一 BOS 序列中混合成功解析和解析失败的名称引用。
+- [x] 覆盖 Type 3 可执行名称、Type 3 字面名称及 Type 6 立即求值名称。
+- [x] 验证 Resolver 按顺序且仅调用一次，索引为 7、8、9；验证已解析与未解析对象的 Token、Value 和执行属性。
+- [x] 测试集中在 `parser/parser_test.go`，未新增测试文件，未修改生产代码。
+- [ ] 本地 gofmt、Parser/全量测试、Race / Vet 和覆盖率尚未执行。
