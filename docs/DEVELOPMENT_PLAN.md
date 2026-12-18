@@ -1021,3 +1021,13 @@ go test -cover ./...
 - P43-07：待执行；需实际运行 Parser tests 并生成 coverprofile。
 - 新增 TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure：三组用例验证 BOS 任一物化阶段失败都不会消费当前 token。
 - 仅修改 parser/parser_test.go 和开发文档，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-44：嵌套复合对象解析失败时游标回滚
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-44.md
+
+- P44-01 至 P44-07、P44-09：已完成（审计 parseComposite / parseDictionary 的错误回滚；成功时断言游标消费全部输入；直接及嵌套子节点错误时断言回滚至起始位置；保留 depth 恢复断言；测试集中并归档）。
+- P44-08：待执行；需实际运行 Parser tests 并生成 coverprofile。
+- 扩展 TestCompositeDepthIsRestoredAfterEveryExit，增加嵌套数组与嵌套字典子节点失败用例，并对成功/失败路径统一断言游标位置。
+- 仅修改 parser/parser_test.go 与开发文档，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
