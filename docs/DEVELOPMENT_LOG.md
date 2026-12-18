@@ -2513,3 +2513,14 @@
 - Test commit: `30d19a28ba67f9c54f614cda238c57e302c11164`.
 - Validation: source/test change recorded; local gofmt, focused VM test, and `go test ./...` have not been executed and remain unverified.
 - CI: Go CI run 50356784998 and Runner Diagnostic run 50356785111 both concluded failure. Both jobs returned `steps: null`; log downloads returned HTTP 404. No test output or root cause is available. CI failure is non-blocking and is not represented as a code-test failure.
+
+
+### Increment 304 — Reentrant Execute preflight isolation
+- Audited the existing `Execute` reentrancy guard. When a custom operator calls `Execute` recursively on the same interpreter, the nested call is rejected because the context already points at that interpreter's active execution stack. The rejection occurs before cleanup defers are installed.
+- Added `TestInterpreterRejectsReentrantExecuteWithoutDisturbingOuterWork` to existing `vm/vm_test.go`. A custom operator attempts a nested Execute while the outer program has a pending integer; the test verifies the exact rejection, unchanged outer stack pointer and pending object, and successful outer completion in source order.
+- The test also verifies that the rejected nested preflight does not consume execution budget: only the three outer objects contribute to the step count.
+- No production change or new test file was needed; the current guard already implements the intended contract.
+- Plan: `docs/plans/2026-12-19-reentrant-execute-preflight-isolation-increment-304.md`.
+- Test commit: `9e26e139d72f84769d78aa1e7f7d8b4d785198a8`.
+- Validation: local gofmt, focused VM test, and `go test ./...` have not been executed and remain unverified.
+- CI: Go CI run 50357167451 and Runner Diagnostic run 50357167534 both concluded `failure`; both jobs returned `steps: null`. No test output is available, so the workflow result is not treated as a code-test failure. CI failure is non-blocking.
