@@ -27,3 +27,5 @@ Do not claim tests passed unless commands execute. CI failures do not block deve
 ## Current verification
 - Source inspection confirms Put/Get/Entries/CopyFrom/Delete use shallow values and do not recursively traverse composite payloads.
 - Existing tests do not explicitly cover cyclic dictionary references.
+
+- CI for test commit 60c2a54064ab1af2d39b89f44dd7edbf5fd4c3cd: Go CI Run 50413384084 and Runner Diagnostic Run 50413384105 both failed. Job records expose steps=null and logs_url=null; root cause is unknown.
