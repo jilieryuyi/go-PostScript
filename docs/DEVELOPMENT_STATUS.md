@@ -3321,3 +3321,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本轮 CI 尚待查询；Runner 启动故障不阻塞开发。
 
 - 测试提交：`b76d4c8d8b9057308af0c8a515b1d1c6ab304c23`。
+
+
+### Increment 323 — CI 结果补充
+- [x] Go CI run `50364771722` 与 Runner Diagnostic run `50364771549` 均失败。
+- [x] Job `155375874061`、`155375873083` 均返回 `steps: null`、`logs_url: null`；无可用测试步骤及日志。
+- [x] 无测试命令执行证据，不能判定代码测试失败；归类为 Runner/Job 启动或日志基础设施故障，不阻塞开发。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] Increment 323 实现及计划归档完成。
