@@ -6870,6 +6870,27 @@ func TestDictionaryCopyOperatorReplacesAndReturnsDestination(t *testing.T) {
 				t.Fatalf("entry[%d]=(%v,%v); want (%v,%d)", i, entry.Key.Value, entry.Value.Value, wantKeys[i].Value, wantValues[i])
 			}
 		}
+
+		// Deleting an existing key frees exactly one slot; reinserting through
+		// an equivalent key representation appends it at the end.
+		if _, found, err := dst.Delete(keyA); err != nil || !found {
+			t.Fatalf("delete copied key a: found=%v err=%v", found, err)
+		}
+		aliasA := object.Object{Kind: object.StringKind, Value: "a"}
+		if err := dst.Put(aliasA, object.Object{Kind: object.IntegerKind, Value: int64(11)}); err != nil {
+			t.Fatalf("reinsert deleted key through alias: %v", err)
+		}
+		entries = dst.Entries()
+		wantReinsertedKeys := []object.Object{keyC, keyKeep, keyB, aliasA}
+		wantReinsertedValues := []int64{30, 9, 20, 11}
+		if len(entries) != len(wantReinsertedKeys) || dst.Len() != dst.Capacity() {
+			t.Fatalf("after delete/reinsert len/capacity=%d/%d; entries=%d", dst.Len(), dst.Capacity(), len(entries))
+		}
+		for i, entry := range entries {
+			if entry.Key.Value != wantReinsertedKeys[i].Value || entry.Value.Value != wantReinsertedValues[i] {
+				t.Fatalf("reinserted entry[%d]=(%v,%v); want (%v,%d)", i, entry.Key.Value, entry.Value.Value, wantReinsertedKeys[i].Value, wantReinsertedValues[i])
+			}
+		}
 	})
 }
 

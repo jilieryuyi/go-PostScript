@@ -4687,3 +4687,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-empty-source-overlap-order-increment-413.md。
 - [ ] gofmt、VM 定向测试和 go test ./... 尚未执行。
 - [x] Push CI 检查：Go CI run 50390421223、Runner Diagnostic run 50390421154 检查时均 queued，job `steps=null`，测试尚未启动；本地 gofmt 和 Go 测试未执行，运行验证未确认。
+
+### Increment 414 — Dictionary Copy 后删除与别名重插
+- [x] 审查现有 alias overwrite/undef/reinsert 与 Copy 顺序测试，避免重复。
+- [x] 扩展 Copy 多键重叠测试：复制后删除已有键，再通过等价 String 键别名重新插入。
+- [x] 验证删除释放容量、重插键移动到末尾、最终长度等于容量且值与顺序正确。
+- [x] 继续复用 vm/vm_test.go，无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-vm-dictionary-copy-delete-reinsert-increment-414.md。
+- [ ] gofmt、VM 定向测试和 go test ./... 尚未执行。
+- [ ] Push CI 待提交后检查。
