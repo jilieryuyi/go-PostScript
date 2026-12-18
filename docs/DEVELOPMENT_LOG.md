@@ -2382,3 +2382,14 @@
 - Test commit: `9f007828a7f1e0d2fcb5e3fbafdf5c838f923b87`.
 - Validation: gofmt, focused VM tests, and `go test ./...` remain unexecuted/unverified. No push-triggered workflow run was returned for the test commit; no passing result is claimed.
 - CI availability is non-blocking; continue with the next planned increment.
+
+
+### Increment 293 — systemdict/userdict operator dependency safety
+- Hardened `operatorSystemDict` and `operatorUserDict` against nil execution contexts and missing operand stacks.
+- Preserved uninitialized-dictionary error behavior and pushed the original dictionary pointer on success.
+- Added `TestSystemAndUserDictionaryOperatorsRejectIncompleteContextsAtomically` in existing `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-19-systemdict-userdict-operator-safety-increment-293.md`.
+- Production commit: `d9897a2dfe402f65cd8a836e1188e2f1296a4765`.
+- Test commit: `ea3e11875ec2f5da3ac8690dcdd9056ff7c3161a`.
+- Validation: gofmt, focused tests, and `go test ./...` remain unexecuted/unverified. No push-triggered workflow run was returned for the test commit; no passing result is claimed.
+- CI availability is non-blocking; continue with the next planned increment.
