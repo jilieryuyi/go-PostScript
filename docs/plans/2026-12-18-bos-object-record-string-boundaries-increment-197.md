@@ -16,12 +16,12 @@ Lock down the boundary between the contiguous 8-byte object-record region and re
 
 ## Checklist
 
-- [ ] Add focused object-record/string-data boundary test.
+- [x] Add focused object-record/string-data boundary test.
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
-- [ ] Update development plan, status, and log.
+- [x] Update development plan, status, and log.
 - [ ] Record CI evidence separately; infrastructure failure does not block progress.
-- [ ] Commit all increment artifacts on `main`.
+- [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
