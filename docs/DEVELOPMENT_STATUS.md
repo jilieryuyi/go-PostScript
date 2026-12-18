@@ -3959,3 +3959,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run `50375213907` 与 Runner Diagnostic run `50375213809` 均失败；Go CI Job `test` 显示 `runner_id=0`、`runner_name=""`、`steps=[]`。
 - [x] 没有 Runner 执行步骤或测试输出，归类为 CI 基础设施故障，不作为代码测试结果，不阻塞后续开发。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+
+### Increment 360 — Composite Slice 可见边界隔离
+- [x] 在既有 `object/object_test.go` 增加切片边界隔离测试，无新增测试文件。
+- [x] Array 视图首尾有效索引写入映射到正确父数组位置；视图外相邻元素保持不变。
+- [x] Array 视图拒绝 -1 与 Len() 索引，且拒绝操作不改变共享存储。
+- [x] String 视图首尾有效字节写入映射到正确父字符串位置；视图外相邻字节保持不变。
+- [x] String 视图拒绝 -1 与 Len() 索引，且拒绝操作不改变共享存储。
+- [x] 空 Array/String 视图拒绝索引 0 写入，父对象内容保持不变。
+- [x] 当前公开 API 未提供容量查询或 Append/Extend 操作，本增量不臆测 Go slice capacity 或扩展行为。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-composite-slice-visible-boundaries-increment-360.md`。
+- 测试提交：`4ce036a155e3f7301d46043cafdc52799dc69b1a`。
