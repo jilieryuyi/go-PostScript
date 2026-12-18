@@ -2475,3 +2475,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 未新增测试文件；计划归档至 `docs/plans/2026-12-19-vm-execstack-snapshot-increment-264.md`。
 - [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
 - [ ] 新提交 CI 状态待检查；Runner 故障不阻塞后续开发。
+
+- Increment 264 CI：Go CI run `50340313467`（job `155290821880`）和 Runner Diagnostic run `50340313418`（job `155290821379`）均失败，steps 为空，没有实际执行 Go 测试。gofmt、定向测试、`go test ./...` 仍待验证，不标记为通过。CI Runner 故障不阻塞后续开发。
