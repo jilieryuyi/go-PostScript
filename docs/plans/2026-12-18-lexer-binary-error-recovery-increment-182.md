@@ -27,3 +27,10 @@ Extend the existing grouped Lexer recovery matrix for a binary-token failure bra
 - Source edit committed as `f5850b293ad4d8bfb186892df8ffb6fbc47a964a`.
 - gofmt, focused tests, `go test ./...`, coverage, Race, Fuzz, and Vet have not been executed in this environment. This increment is written but execution-unverified.
 - CI failures without step logs remain infrastructure evidence only and do not block the next increment.
+
+
+## CI evidence
+
+- Go CI Run `50310799112` (#1726), Job `155188241864`: failure; no steps, no log URL, separate steps query empty, log download `BlobNotFound`.
+- Runner Diagnostic Run `50310799118` (#1340), Job `155188241272`: failure; no steps, no log URL, separate steps query empty, log download `BlobNotFound`.
+- No Go test output is available. The failure is not attributed to the test change; execution remains unverified and work continues.
