@@ -481,3 +481,24 @@ go test -cover ./...
 - 复核 advance / advanceOpaque / pendingCR 对 CR、LF、CRLF 的跨负载边界记账；BOS header/payload 与 primitive binary payload 均按原始字节推进，token End 由最终 lexer position 生成。
 - 现有 lexer 与 parser 测试覆盖精确跨度、CRLF、二进制负载行记账、跨 Token CRLF、混合编码、词法错误不返回部分 Token、Parser 语法错误位置。未发现可确认的独立缺失分支，不新增重复测试。
 - 本轮静态审计；未执行 Go 测试或生成 coverprofile。100% 仍未验收。
+
+
+## 增量计划 2026-12-18-02：Lexer / Parser 覆盖率静态复核与实测准备
+
+> 归档：`docs/plans/2026-12-18-parser-coverage-increment-02.md`
+> 基线 HEAD：`24e04bce1d44340bd6d82c222ead9b6e2795a2a9`
+
+| 编号 | 工作项 | 状态 | 验收标准 |
+| --- | --- | --- | --- |
+| P2-01 | 核对 main HEAD、目录结构及上一轮计划 | 已完成 | 确认当前分支、提交及测试文件位置 |
+| P2-02 | 复核 Parser 实现函数与集中测试声明 | 已完成（静态） | 核对 Token 克隆、BOS 物化、payload 校验、深度及错误回滚 |
+| P2-03 | 复核模块测试组织 | 已完成 | 测试仍集中在 lexer/lexer_test.go 与 parser/parser_test.go |
+| P2-04 | 核验 Go CI 实际执行状态 | 已完成 | 无 steps 的失败不归因为源码测试失败 |
+| P2-05 | 归档增量计划并同步状态/日志 | 已完成 | 归档文件及滚动文档已更新 |
+| P2-06 | gofmt 与 go test ./... | 未完成（执行环境不可用） | 取得真实命令输出 |
+| P2-07 | Lexer / Parser 独立 coverprofile | 未完成（执行环境不可用） | 取得两份 profile 与逐函数覆盖率报告 |
+| P2-08 | 按未覆盖语句定向补测 | 待 P2-07 | 测试落在既有模块测试文件 |
+| P2-09 | Lexer / Parser 分别达到 100.0% | 未完成 | 以真实报告验收 |
+| P2-10 | Race、Fuzz、Vet 与全量回归 | 未完成 | 记录实际执行结果 |
+
+本轮没有发现可由静态证据确认的新增独立语句缺口，因此不堆叠重复测试、不猜测性修改生产解析器。覆盖率仍为**未测量**，不能宣称达到 100%。CI Runner 问题继续单独跟踪，不阻塞后续可开展的源码工作。
