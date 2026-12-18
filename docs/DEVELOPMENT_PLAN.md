@@ -473,3 +473,14 @@
 - [x] 增量计划及开发状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 141 — Lexer error recovery state and byte-position boundaries
+
+- [x] 审计扫描器错误时的游标消费行为及既有错误位置测试。
+- [x] 增加非法十六进制字符串、非法 ASCII85 字符串后继续调用 Next() 的状态测试。
+- [x] 增加未闭合 ASCII85 / 普通字符串错误后到达 EOF，以及重复 EOF 稳定性测试。
+- [x] 增加 UTF-8 LiteralName 和普通字符串的 byte offset / byte column / Token span 测试。
+- [x] 复用 lexer/lexer_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划及开发状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
