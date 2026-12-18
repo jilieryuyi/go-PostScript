@@ -64,3 +64,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Covered ReadOnly source views and source-snapshot behavior.
 - [ ] Tests have not been executed in this environment; no passing result is claimed.
 - CI: previous Run #2214 failed before job steps were reported; logs unavailable. Continue independent work.
+
+- Batch 11 CI: Run #2217 and Runner Diagnostic #1831 failed before reporting steps; logs unavailable, cause unknown. Do not block unrelated work.

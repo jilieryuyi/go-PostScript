@@ -139,3 +139,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, go test ./vm, and go test ./...; execution remains unverified through the current GitHub connection.
 - CI observation: previous Go CI Run #2214 failed before exposing job steps; logs unavailable. This does not block independent work.
 - Plan archive: docs/plans/2026-12-19-vm-string-copy-overlapping-views-increment-485.md.
+
+- Batch 11 CI follow-up: Go CI Run #2217 and Runner Diagnostic #1831 failed with no exposed job steps or logs; root cause remains unknown.
