@@ -6348,8 +6348,8 @@ func TestDictionaryCopyFromReplacementCapacityFailureRetryRetainsSnapshots(t *te
 	if got, err := oldSnapshot[0].Value.Value.(*Array).Get(0); err != nil || got.Value != int64(11) {
 		t.Fatalf("old snapshot payload changed after retry: %#v err=%v", got, err)
 	}
-	if got, err := source.Get(sharedKey); err != nil || got.Value != newLeaf {
-		t.Fatalf("source graph after retry = %#v err=%v", got, err)
+	if got, found, err := source.Get(sharedKey); err != nil || !found || got.Value != newLeaf {
+		t.Fatalf("source graph after retry = %#v found=%v err=%v", got, found, err)
 	}
 }
 
