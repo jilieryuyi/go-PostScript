@@ -8577,3 +8577,122 @@ func TestDictionaryStoreCapacityAndInvalidKeyFailuresAreAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionaryCopyOperatorCanonicalAliasesAndReadOnlySource(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(6, 4, 60)
+	if err != nil { t.Fatal(err) }
+	source, _ := object.NewDictionary(2)
+	destination, _ := object.NewDictionary(2)
+	stringKey := object.Object{Kind: object.StringKind, Value: "copy_alias"}
+	nameAlias := object.Object{Kind: object.ImmediateNameKind, Value: "copy_alias"}
+	integerKey := object.Object{Kind: object.IntegerKind, Value: int64(9)}
+	realAlias := object.Object{Kind: object.RealKind, Value: float64(9)}
+	if err := source.Put(nameAlias, object.Object{Kind: object.IntegerKind, Value: int64(22)}); err != nil { t.Fatal(err) }
+	if err := source.Put(realAlias, object.Object{Kind: object.IntegerKind, Value: int64(33)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(stringKey, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(integerKey, object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if err := source.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+	destinationOperand := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(destinationOperand); err != nil { t.Fatal(err) }
+	if err := registry.Execute("copy", context); err != nil { t.Fatalf("copy from ReadOnly source: %v", err) }
+	if context.OperandStack.Len() != 1 { t.Fatalf("result stack depth = %d, want 1", context.OperandStack.Len()) }
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Value != destination { t.Fatalf("copy result = %#v err=%v", result, err) }
+	if destination.Len() != 2 { t.Fatalf("destination len = %d, want 2 (aliases replace)", destination.Len()) }
+	if got, found, err := destination.Get(object.Object{Kind: object.LiteralNameKind, Value: "copy_alias"}); err != nil || !found || got.Value != int64(22) {
+		t.Fatalf("name alias replacement = %#v found=%v err=%v", got, found, err)
+	}
+	if got, found, err := destination.Get(object.Object{Kind: object.IntegerKind, Value: int64(9)}); err != nil || !found || got.Value != int64(33) {
+		t.Fatalf("numeric alias replacement = %#v found=%v err=%v", got, found, err)
+	}
+	if source.Access() != object.ReadOnly { t.Fatalf("source access changed to %v", source.Access()) }
+}
+
+func TestDictionaryCopyOperatorSelfCopyPermissionMatrix(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, mode := range []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+		t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
+			context, err := NewExecutionContext(4, 4, 40)
+			if err != nil { t.Fatal(err) }
+			dictionary, _ := object.NewDictionary(1)
+			key := object.Object{Kind: object.LiteralNameKind, Value: "self"}
+			if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(44)}); err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(mode); err != nil { t.Fatal(err) }
+			operand := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+			if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			beforeEntries := dictionary.Entries()
+			err = registry.Execute("copy", context)
+			if mode == object.ReadWrite {
+				if err != nil { t.Fatalf("ReadWrite self-copy failed: %v", err) }
+				if context.OperandStack.Len() != 1 { t.Fatalf("successful self-copy stack depth = %d", context.OperandStack.Len()) }
+				result, _ := context.OperandStack.Peek(0)
+				if result.Value != dictionary { t.Fatal("self-copy did not return original dictionary") }
+			} else {
+				if err == nil { t.Fatalf("self-copy bypassed access mode %d", mode) }
+				if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("failed self-copy changed operands") }
+			}
+			if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) { t.Fatal("self-copy changed dictionary entries") }
+			if dictionary.Access() != mode { t.Fatal("self-copy changed dictionary access") }
+		})
+	}
+}
+
+func TestDictionaryCopyOperatorCapacityAliasMergeAndOverflowAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	t.Run("alias merge at exact capacity", func(t *testing.T) {
+		context, _ := NewExecutionContext(4, 4, 40)
+		source, _ := object.NewDictionary(2)
+		destination, _ := object.NewDictionary(2)
+		if err := source.Put(object.Object{Kind: object.StringKind, Value: "same"}, object.Object{Kind: object.IntegerKind, Value: int64(5)}); err != nil { t.Fatal(err) }
+		if err := source.Put(object.Object{Kind: object.RealKind, Value: float64(3)}, object.Object{Kind: object.IntegerKind, Value: int64(6)}); err != nil { t.Fatal(err) }
+		if err := destination.Put(object.Object{Kind: object.LiteralNameKind, Value: "same"}, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+		if err := destination.Put(object.Object{Kind: object.IntegerKind, Value: int64(3)}, object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source})
+		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination})
+		if err := registry.Execute("copy", context); err != nil { t.Fatalf("alias merge at capacity: %v", err) }
+		if destination.Len() != 2 || destination.Capacity() != 2 { t.Fatalf("destination len/capacity = %d/%d", destination.Len(), destination.Capacity()) }
+	})
+
+	t.Run("genuine overflow", func(t *testing.T) {
+		context, _ := NewExecutionContext(4, 4, 40)
+		source, _ := object.NewDictionary(2)
+		destination, _ := object.NewDictionary(1)
+		if err := source.Put(object.Object{Kind: object.LiteralNameKind, Value: "new"}, object.Object{Kind: object.IntegerKind, Value: int64(8)}); err != nil { t.Fatal(err) }
+		if err := destination.Put(object.Object{Kind: object.LiteralNameKind, Value: "kept"}, object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source})
+		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination})
+		beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+		beforeEntries := destination.Entries()
+		if err := registry.Execute("copy", context); err == nil { t.Fatal("copy unexpectedly exceeded destination capacity") }
+		if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) { t.Fatal("overflow failure changed operands") }
+		if !reflect.DeepEqual(destination.Entries(), beforeEntries) { t.Fatal("overflow failure changed destination") }
+	})
+}
+
+func TestDictionaryCopyOperatorMalformedAndMixedOperandsAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name string
+		source object.Object
+		destination object.Object
+	}{
+		{"malformed source payload", object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}, object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}},
+		{"malformed destination payload", object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}, object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}},
+		{"dictionary source with array destination", object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}, object.Object{Kind: object.ArrayKind}},
+		{"array source with dictionary destination", object.Object{Kind: object.ArrayKind}, object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(4, 4, 40)
+			if err := context.OperandStack.Push(tc.source); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := registry.Execute("copy", context); err == nil { t.Fatal("copy unexpectedly accepted malformed/mixed operands") }
+			if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("failed copy changed operands") }
+		})
+	}
+}
