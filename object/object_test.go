@@ -2248,3 +2248,93 @@ func TestDictionaryCopyFromPreservesCompositePayloadSharing(t *testing.T) {
 		t.Fatalf("destination composite mutation not visible in source: %#v found=%v err=%v", fromSource, found, err)
 	}
 }
+
+
+func TestDictionaryNestedDictionaryValuePreservesIdentity(t *testing.T) {
+	inner, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	innerKey := Object{Kind: LiteralNameKind, Value: "inner"}
+	if err := inner.Put(innerKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+
+	outer, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	outerKey := Object{Kind: LiteralNameKind, Value: "nested"}
+	if err := outer.Put(outerKey, Object{Kind: DictionaryKind, Value: inner}); err != nil { t.Fatal(err) }
+
+	value, found, err := outer.Get(outerKey)
+	if err != nil || !found { t.Fatalf("Get nested dictionary: found=%v err=%v", found, err) }
+	gotInner, ok := value.Value.(*Dictionary)
+	if !ok || gotInner != inner {
+		t.Fatalf("nested dictionary identity = %p (%T), want original %p", gotInner, value.Value, inner)
+	}
+
+	if err := gotInner.Put(innerKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatalf("mutate nested dictionary through retrieved value: %v", err)
+	}
+	updated, found, err := inner.Get(innerKey)
+	if err != nil || !found || updated.Value != int64(2) {
+		t.Fatalf("nested mutation not visible through original dictionary: %#v found=%v err=%v", updated, found, err)
+	}
+}
+
+func TestDictionaryCopyFromPreservesNestedDictionaryIdentity(t *testing.T) {
+	nested, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	nestedKey := Object{Kind: LiteralNameKind, Value: "child"}
+	if err := nested.Put(nestedKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
+
+	source, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	destination, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	outerKey := Object{Kind: LiteralNameKind, Value: "nested"}
+	if err := source.Put(outerKey, Object{Kind: DictionaryKind, Value: nested}); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom nested dictionary: %v", err) }
+
+	sourceValue, sourceFound, sourceErr := source.Get(outerKey)
+	destinationValue, destinationFound, destinationErr := destination.Get(outerKey)
+	if sourceErr != nil || destinationErr != nil || !sourceFound || !destinationFound {
+		t.Fatalf("Get nested values: source found=%v err=%v; destination found=%v err=%v", sourceFound, sourceErr, destinationFound, destinationErr)
+	}
+	sourceNested, sourceOK := sourceValue.Value.(*Dictionary)
+	destinationNested, destinationOK := destinationValue.Value.(*Dictionary)
+	if !sourceOK || !destinationOK || sourceNested != nested || destinationNested != nested || sourceNested != destinationNested {
+		t.Fatalf("CopyFrom changed nested dictionary identity: source=%p destination=%p original=%p", sourceNested, destinationNested, nested)
+	}
+
+	if err := destinationNested.Put(nestedKey, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatalf("mutate nested dictionary through destination: %v", err)
+	}
+	updated, found, err := sourceNested.Get(nestedKey)
+	if err != nil || !found || updated.Value != int64(20) {
+		t.Fatalf("nested mutation through destination not visible in source: %#v found=%v err=%v", updated, found, err)
+	}
+}
+
+func TestDictionaryDeleteRetainsExternalCompositeReferences(t *testing.T) {
+	nested, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	nestedKey := Object{Kind: LiteralNameKind, Value: "still_alive"}
+	if err := nested.Put(nestedKey, Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+
+	outer, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	outerKey := Object{Kind: LiteralNameKind, Value: "nested"}
+	if err := outer.Put(outerKey, Object{Kind: DictionaryKind, Value: nested}); err != nil { t.Fatal(err) }
+
+	deleted, found, err := outer.Delete(outerKey)
+	if err != nil || !found { t.Fatalf("Delete nested dictionary entry: found=%v err=%v", found, err) }
+	deletedNested, ok := deleted.Value.(*Dictionary)
+	if !ok || deletedNested != nested {
+		t.Fatalf("Delete returned nested dictionary %p (%T), want original %p", deletedNested, deleted.Value, nested)
+	}
+	if outer.Len() != 0 { t.Fatalf("outer Len after Delete = %d, want 0", outer.Len()) }
+
+	if err := deletedNested.Put(Object{Kind: LiteralNameKind, Value: "after_delete"}, Object{Kind: IntegerKind, Value: int64(9)}); err != nil {
+		t.Fatalf("external nested reference became unusable after Delete: %v", err)
+	}
+	got, found, err := nested.Get(Object{Kind: LiteralNameKind, Value: "after_delete"})
+	if err != nil || !found || got.Value != int64(9) {
+		t.Fatalf("nested dictionary mutation after Delete not retained: %#v found=%v err=%v", got, found, err)
+	}
+}
