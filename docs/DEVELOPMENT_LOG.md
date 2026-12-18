@@ -715,3 +715,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 复核 Parser 的 ASCII composite / dictionary 错误回滚、BOS 数组引用边界、cycle path 清理与 maxDepth 约束；未发现新的可复现语义问题。
 - 复核 Lexer 的 PostScript 数字语法（radix 2..36、uint64 two's-complement、十进制溢出转 Real）、括号字符串转义/CRLF 续行、注释 Form Feed 终止、Hex/ASCII85 空白及尾组边界；已有集中测试覆盖上述已识别边界，本轮不重复堆叠测试。
 - 本轮为源码静态审查，不代表 Go 测试执行。没有 coverprofile；Lexer / Parser 语句覆盖率仍未测量，100% 目标未验收。测试文件继续保持 `lexer/lexer_test.go` 与 `parser/parser_test.go` 两个模块集中入口。
+
+
+## 2026-12-18 — Parser Type 9 数组引用元数据一致性
+
+- 修复 `binaryObjectNode` 对外部构造 BinaryObject 的校验缺口：Type 9 的记录 `Length` 必须与 `BinaryArrayReference.Length` 一致。此前 AST 展开仅使用 Value 中的引用长度，忽略记录元数据，可能接受内部字段互相矛盾的对象。
+- 在既有 `TestBinaryObjectNodeRejectsInvalidPayloadShapes` 表驱动测试中加入不一致用例；未新增测试文件。
+- 已提交源码与回归测试；当前执行环境未运行 Go 测试，不能宣称测试通过，覆盖率仍未测量。

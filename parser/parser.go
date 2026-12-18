@@ -600,6 +600,9 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		if !ok {
 			return Node{}, syntaxError("invalid binary array reference")
 		}
+		if int(obj.Length) != ref.Length {
+			return Node{}, syntaxError("binary array reference length metadata does not match payload")
+		}
 		arrayReference = ref
 	}
 	switch obj.Type {

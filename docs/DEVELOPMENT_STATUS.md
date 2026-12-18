@@ -820,3 +820,9 @@
 
 - 已静态审查 Parser token 快照深拷贝、重叠 slice backing storage、BOS 对象图递归/深度限制，以及 Lexer 数值、字符串、注释、Hex/ASCII85 边界；本轮未发现可证实的新缺陷，因此不作推测性生产代码修改。
 - Go 测试未执行，覆盖率未测量；Lexer / Parser 100% 语句覆盖率目标仍未验收。测试继续集中在各模块原有测试文件。
+
+
+## 2026-12-18 — Type 9 引用长度校验
+
+- Parser 现在拒绝 Type 9 BinaryObject 中记录 Length 与 BinaryArrayReference.Length 不一致的外部输入。
+- 回归用例并入既有 parser 测试文件。Go 测试未执行，覆盖率未测量。

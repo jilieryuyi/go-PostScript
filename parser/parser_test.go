@@ -1055,6 +1055,7 @@ func TestBinaryObjectNodeRejectsInvalidPayloadShapes(t *testing.T) {
 		{name: "boolean-not-bool", object: lexer.BinaryObject{Type: 4, Value: int64(1)}},
 		{name: "string-not-string", object: lexer.BinaryObject{Type: 5, Value: []byte("text")}},
 		{name: "array-reference-not-reference", object: lexer.BinaryObject{Type: 9, Value: int64(0)}},
+		{name: "array-reference-length-metadata-mismatch", object: lexer.BinaryObject{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 0}}},
 		{name: "mark-non-nil", object: lexer.BinaryObject{Type: 10, Value: false}},
 	}
 	for _, tt := range tests {
