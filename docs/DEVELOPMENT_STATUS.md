@@ -4495,3 +4495,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 VM 测试和 go test ./... 尚未执行，运行验证未确认。
 - [ ] Push CI 结果待检查；CI/Runner 故障不阻塞开发。
 - [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-permission-metadata-increment-394.md。
+
+
+### Increment 395 — VM Dictionary copy 自身别名与权限边界
+- [x] 在现有 `vm/vm_test.go` 增加 Dictionary copy self-alias 权限矩阵，覆盖 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 四种模式。
+- [x] 验证 ReadWrite self-copy 返回原字典对象，且条目、长度、容量保持不变。
+- [x] 验证其余三种访问模式拒绝 self-copy，失败时操作数栈与字典状态保持不变。
+- [x] 未新增测试文件，未修改生产代码。
+- [x] 计划归档：`docs/plans/2026-12-19-vm-dictionary-self-copy-access-increment-395.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
+- [ ] Push CI 结果待检查；CI/Runner 基础设施故障不阻塞开发。
