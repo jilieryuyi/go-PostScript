@@ -1,3 +1,11 @@
+## 2026-12-18 — BOS 重叠嵌套引用独立展开增量 91
+
+- 审查顶层对象数量、尾部对象引用及重叠引用覆盖后，增强 TestParseBinaryObjectSequenceOverlappingArrayRanges：两个顶层数组区间重叠于同一个 Type 9 嵌套数组记录，该记录再引用整数 11。
+- 同一嵌套记录经由三个路径展开：第一个区间的后代、第一个区间的直接成员、第二个区间的直接成员。
+- 断言三份嵌套 AST 结构和值完整，并修改第一份叶节点后验证另外两份仍为 11，以检测 materialization alias。
+- 测试提交：60f7932aad0b8f13d5034f9edeb5d20d8664fbe9；计划：docs/plans/2026-12-18-parser-coverage-increment-91.md。
+- 无生产代码修改、无新增测试函数或文件。gofmt、go test ./parser、go test ./...、race / fuzz / vet 和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+
 ## 2026-12-18 — Increment 90 CI 复核
 
 - Go CI Run 50286012588（#1604）Job 155104058175 failure；Runner Diagnostic Run 50286012664（#1218）Job 155104056788 failure。
