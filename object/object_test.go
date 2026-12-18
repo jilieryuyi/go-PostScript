@@ -6762,3 +6762,60 @@ func TestDictionaryMultipleEncodedSystemNamesRemainIndependentAcrossDeleteAndRet
 		}
 	}
 }
+
+
+func TestDictionaryCopyFromNormalizesDestinationSnapshotAtomically(t *testing.T) {
+	t.Run("deduplicates destination aliases before merging source", func(t *testing.T) {
+		destination, err := NewDictionary(3)
+		if err != nil { t.Fatal(err) }
+		source, err := NewDictionary(1)
+		if err != nil { t.Fatal(err) }
+
+		// Simulate a legacy destination snapshot with two aliases for one key.
+		destination.entries = []Entry{
+			{Key: Object{Kind: StringKind, Value: "shared"}, Value: Object{Kind: IntegerKind, Value: int64(1)}},
+			{Key: Object{Kind: LiteralNameKind, Value: "shared"}, Value: Object{Kind: IntegerKind, Value: int64(2)}},
+			{Key: Object{Kind: BooleanKind, Value: true}, Value: Object{Kind: IntegerKind, Value: int64(3)}},
+		}
+		if err := source.Put(Object{Kind: StringKind, Value: "shared"}, Object{Kind: IntegerKind, Value: int64(4)}); err != nil { t.Fatal(err) }
+
+		if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom legacy destination: %v", err) }
+		want := []Entry{
+			{Key: Object{Kind: LiteralNameKind, Value: "shared"}, Value: Object{Kind: IntegerKind, Value: int64(4)}},
+			{Key: Object{Kind: BooleanKind, Value: true}, Value: Object{Kind: IntegerKind, Value: int64(3)}},
+		}
+		if got := destination.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("normalized destination entries = %#v, want %#v", got, want)
+		}
+		if destination.Len() != 2 || destination.Capacity() != 3 {
+			t.Fatalf("destination len/capacity = %d/%d, want 2/3", destination.Len(), destination.Capacity())
+		}
+	})
+
+	t.Run("rejects malformed destination entry without mutation", func(t *testing.T) {
+		destination, err := NewDictionary(2)
+		if err != nil { t.Fatal(err) }
+		source, err := NewDictionary(1)
+		if err != nil { t.Fatal(err) }
+		destination.entries = []Entry{
+			{Key: Object{Kind: LiteralNameKind, Value: "valid"}, Value: Object{Kind: IntegerKind, Value: int64(1)}},
+			{Key: Object{Kind: IntegerKind, Value: "malformed"}, Value: Object{Kind: IntegerKind, Value: int64(2)}},
+		}
+		if err := source.Put(Object{Kind: LiteralNameKind, Value: "source"}, Object{Kind: IntegerKind, Value: int64(3)}); err != nil { t.Fatal(err) }
+
+		beforeDestination := destination.Entries()
+		beforeSource := source.Entries()
+		if err := destination.CopyFrom(source); err == nil || !strings.Contains(err.Error(), "invalid destination dictionary entry") {
+			t.Fatalf("CopyFrom malformed destination error = %v, want destination-entry validation error", err)
+		}
+		if got := destination.Entries(); !reflect.DeepEqual(got, beforeDestination) {
+			t.Fatalf("malformed destination changed: got %#v want %#v", got, beforeDestination)
+		}
+		if got := source.Entries(); !reflect.DeepEqual(got, beforeSource) {
+			t.Fatalf("source changed after malformed destination rejection: got %#v want %#v", got, beforeSource)
+		}
+		if destination.Len() != 2 || destination.Capacity() != 2 {
+			t.Fatalf("destination len/capacity = %d/%d, want 2/2", destination.Len(), destination.Capacity())
+		}
+	})
+}
