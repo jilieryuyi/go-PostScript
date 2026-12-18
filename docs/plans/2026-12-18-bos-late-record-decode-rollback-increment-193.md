@@ -14,12 +14,12 @@ Strengthen the BOS decode-error cursor contract beyond header/count failures: if
 
 ## Checklist
 
-- [ ] Add focused test to existing `lexer/lexer_test.go`.
+- [x] Add focused test to existing `lexer/lexer_test.go`.
 - [ ] Run gofmt and focused BOS recovery test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or unavailable environment.
-- [ ] Append result to `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [x] Append result to `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 - [ ] Record CI run evidence separately; CI infrastructure failures do not block development.
-- [ ] Commit all increment artifacts on `main`.
+- [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
