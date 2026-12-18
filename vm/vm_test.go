@@ -236,23 +236,22 @@ func TestNumericSubtractionMultiplicationAndMixedOperands(t *testing.T) {
 }
 
 
-func TestInterpreterExecutesProcedureInSourceOrder(t *testing.T) {
+func TestInterpreterKeepsProcedureLiteralUntilExec(t *testing.T) {
 	context, _ := NewExecutionContext(8, 2, 20)
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
 	if err != nil { t.Fatal(err) }
-	program := &object.Program{Objects: []object.Object{
+	procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.IntegerKind, Value: int64(3)},
-		{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.NameKind, Value: "add", Executable: true},
-		}},
+		{Kind: object.NameKind, Value: "add", Executable: true},
 	}}
-	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{procedure}}); err != nil { t.Fatal(err) }
 	got, err := context.OperandStack.Peek(0)
-	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(5) {
-		t.Fatalf("procedure result = %#v, %v", got, err)
-	}
-	if context.Steps() != 4 { t.Fatalf("steps = %d, want 4", context.Steps()) }
+	if err != nil || got.Kind != object.ProcedureKind { t.Fatalf("procedure literal = %#v, %v", got, err) }
+	if context.OperandStack.Len() != 1 { t.Fatalf("operand depth before exec = %d", context.OperandStack.Len()) }
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "exec", Executable: true}}}); err != nil { t.Fatal(err) }
+	result, err := context.OperandStack.Pop()
+	if err != nil || result.Kind != object.IntegerKind || result.Value != int64(5) { t.Fatalf("exec result = %#v, %v", result, err) }
 }
 
 func TestInterpreterResolvesDictionaryNamesAndPreservesLiteralNames(t *testing.T) {
@@ -471,4 +470,67 @@ func TestInterpreterInitializesDictionariesOnlyForEmptyStackWithCapacity(t *test
 	if err := custom.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
 	if _, err := NewInterpreter(custom, NewStandardOperatorRegistry(), 4); err != nil { t.Fatal(err) }
 	if custom.SystemDictionary != nil || custom.DictionaryStack.Len() != 1 { t.Fatal("custom dictionary stack was unexpectedly replaced") }
+}
+
+
+func TestInterpreterExecutesProcedureResolvedFromDictionary(t *testing.T) {
+	context, _ := NewExecutionContext(8, 2, 30)
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil { t.Fatal(err) }
+	procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(6)},
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.NameKind, Value: "mul", Executable: true},
+	}}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "product"}
+	if err := context.UserDictionary.Put(key, procedure); err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "product", Executable: true}}}); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Pop(); got.Kind != object.IntegerKind || got.Value != int64(42) { t.Fatalf("dictionary procedure result = %#v", got) }
+}
+
+func TestBindRecursivelyReplacesOperatorNamesOnly(t *testing.T) {
+	context, _ := NewExecutionContext(8, 2, 40)
+	registry := NewStandardOperatorRegistry()
+	interpreter, err := NewInterpreter(context, registry, 12)
+	if err != nil { t.Fatal(err) }
+	procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{
+		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.LiteralNameKind, Value: "add"},
+		{Kind: object.NameKind, Value: "notDefined", Executable: true},
+		{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{
+			{Kind: object.NameKind, Value: "mul", Executable: true},
+		}},
+	}}
+	if err := context.OperandStack.Push(procedure); err != nil { t.Fatal(err) }
+	if err := registry.Execute("bind", context); err != nil { t.Fatal(err) }
+	bound, _ := context.OperandStack.Pop()
+	if bound.Children[0].Kind != object.OperatorKind || bound.Children[0].Value != "add" { t.Fatalf("add was not bound: %#v", bound.Children[0]) }
+	if bound.Children[1].Kind != object.LiteralNameKind { t.Fatalf("literal name changed: %#v", bound.Children[1]) }
+	if bound.Children[2].Kind != object.NameKind || bound.Children[2].Value != "notDefined" { t.Fatalf("unresolved name changed: %#v", bound.Children[2]) }
+	nested := bound.Children[3]
+	if nested.Children[0].Kind != object.OperatorKind || nested.Children[0].Value != "mul" { t.Fatalf("nested mul was not bound: %#v", nested.Children[0]) }
+
+	// A later user definition must not replace the already-bound operator.
+	if err := context.UserDictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: "add"}, object.Object{Kind: object.IntegerKind, Value: int64(99)}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(3)}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(bound); err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "exec", Executable: true}}}); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Pop(); got.Kind != object.IntegerKind || got.Value != int64(5) { t.Fatalf("bound operator was shadowed: %#v", got) }
+}
+
+func TestExecPreservesProcedureWhenExecutionStackCapacityIsInsufficient(t *testing.T) {
+	context, _ := NewExecutionContext(8, 2, 20)
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1)
+	if err != nil { t.Fatal(err) }
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}}
+	if err := context.OperandStack.Push(procedure); err != nil { t.Fatal(err) }
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "exec", Executable: true}}})
+	if !errors.Is(err, ErrStackOverflow) { t.Fatalf("exec overflow = %v", err) }
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.ProcedureKind {
+		t.Fatalf("procedure operand was consumed on failure: %#v, %v", got, peekErr)
+	}
 }
