@@ -404,3 +404,9 @@ undefinedundefinedundefined
 - [x] Verifies resolver invocation order/count, resolved token values, unresolved encoded metadata, and AST execution attributes.
 - [x] Tests remain consolidated in `parser/parser_test.go`; no new test file.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+## Increment 236 — repeated BOS system-name references
+- [x] Added source-to-AST coverage proving repeated identical BOS name indices are resolved independently per occurrence.
+- [x] Covers successful empty-string Type 3 literal name followed by a distinct Type 6 immediate name; checks callback order/count and AST semantics.
+- [x] Existing Lexer tests already cover repeated-index resolution and empty-success semantics; no duplicate Lexer coverage added.
+- [ ] Runtime execution and coverage measurement remain unverified.
