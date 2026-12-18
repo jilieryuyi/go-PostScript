@@ -1424,3 +1424,4 @@ go test -cover ./...
 - P84-07：待执行 gofmt、`go test ./...`、race、vet、fuzz 和 Lexer/Parser coverprofile；当前无本地实测结果。
 - P84-08：待检查最新 Go CI / Runner Diagnostic。
 - P84-08：已检查 Go CI `50273493390` 与 Runner Diagnostic `50273493583`，均为 Runner 启动前失败；P84-07 仍待真实测试和 Lexer/Parser 覆盖率验收。
+- P84-08 最新检查：Go CI `50273708523` / Runner Diagnostic `50273708536` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`）；P84-07 继续待真实执行。
