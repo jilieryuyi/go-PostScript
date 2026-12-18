@@ -3524,7 +3524,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	// on a retry, then a successful retry with the same caller-owned path map.
 	multiComponentSequence := &lexer.BinaryObjectSequence{
 		Objects: []lexer.BinaryObject{
-			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 7}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
@@ -3567,8 +3567,8 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("multi-component retry after repairing range failed: %v", err)
 	}
 	assertMultiComponentPath("multi-component successful retry")
-	if multiComponentNode.Kind != ArrayNode || len(multiComponentNode.Children) != 3 {
-		t.Fatalf("multi-component root = %#v, want three children", multiComponentNode)
+	if multiComponentNode.Kind != ArrayNode || len(multiComponentNode.Children) != 7 {
+		t.Fatalf("multi-component root = %#v, want seven indexed entries", multiComponentNode)
 	}
 	firstComponentEntry := multiComponentNode.Children[0]
 	if firstComponentEntry.Kind != ArrayNode || len(firstComponentEntry.Children) != 2 ||
@@ -3581,11 +3581,11 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	if nestedSecondComponent.Kind != ArrayNode || len(nestedSecondComponent.Children) != 2 {
 		t.Errorf("nested second component = %#v, want D with E/F children", nestedSecondComponent)
 	}
-	directSecondComponent := multiComponentNode.Children[1]
+	directSecondComponent := multiComponentNode.Children[3]
 	if directSecondComponent.Kind != ArrayNode || len(directSecondComponent.Children) != 2 {
 		t.Errorf("direct second component = %#v, want D with E/F children", directSecondComponent)
 	}
-	lastMultiComponent := multiComponentNode.Children[2]
+	lastMultiComponent := multiComponentNode.Children[6]
 	if lastMultiComponent.Kind != AtomNode || lastMultiComponent.Token.Kind != lexer.Integer ||
 		lastMultiComponent.Token.Value != int64(47) {
 		t.Fatalf("repaired multi-component sibling = %#v, want integer 47", lastMultiComponent)
