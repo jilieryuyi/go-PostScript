@@ -12064,7 +12064,8 @@ func TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries(t *testing.T) {
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 0, Length: 0}},
 			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 1, Length: 0}},
-			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 3, Length: 0}},
+			{Type: 1, Value: int64(89)},
+			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 4, Length: 0}},
 		},
 	}
 	start := lexer.Position{Offset: 181, Line: 18, Column: 2}
@@ -12072,17 +12073,17 @@ func TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries(t *testing.T) {
 
 	t.Run("valid empty ranges", func(t *testing.T) {
 		path := map[int]bool{77: true}
-		for index, wantOffset := range []int{0, 1, len(seq.Objects)} {
-			node, err := binaryObjectNode(seq, index, path, 1, start, end, 4)
+		for _, boundary := range []struct{ index, offset int }{{0, 0}, {1, 1}, {3, len(seq.Objects)}} {
+			node, err := binaryObjectNode(seq, boundary.index, path, 1, start, end, 4)
 			if err != nil {
-				t.Fatalf("empty reference at offset %d: %v", wantOffset, err)
+				t.Fatalf("empty reference at offset %d (object %d): %v", boundary.offset, boundary.index, err)
 			}
-			want := lexer.BinaryArrayReference{Offset: wantOffset, Length: 0}
+			want := lexer.BinaryArrayReference{Offset: boundary.offset, Length: 0}
 			if node.Kind != ArrayNode || len(node.Children) != 0 || node.Token.Value != want {
-				t.Errorf("node at offset %d = %#v, want empty array carrying %+v", wantOffset, node, want)
+				t.Errorf("node at offset %d = %#v, want empty array carrying %+v", boundary.offset, node, want)
 			}
 			if len(path) != 1 || !path[77] {
-				t.Fatalf("path after empty reference at offset %d = %#v, want preserved caller mark 77", wantOffset, path)
+				t.Fatalf("path after empty reference at offset %d = %#v, want preserved caller mark 77", boundary.offset, path)
 			}
 		}
 	})
