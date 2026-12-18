@@ -1143,3 +1143,84 @@ func TestDictionaryRejectsDistinctNaNRealKeyEncodingsAtomically(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionarySignedZeroDeleteReinsertAndCopyFromAlias(t *testing.T) {
+	positiveZero := Object{Kind: RealKind, Value: float64(0)}
+	negativeZero := Object{Kind: RealKind, Value: math.Copysign(0, -1)}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+
+	t.Run("delete through opposite sign and reinsert", func(t *testing.T) {
+		dictionary, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(positiveZero, value(1)); err != nil {
+			t.Fatal(err)
+		}
+		deleted, found, err := dictionary.Delete(negativeZero)
+		if err != nil || !found || deleted.Value != int64(1) {
+			t.Fatalf("Delete(-0) = %#v found=%v err=%v", deleted, found, err)
+		}
+		if dictionary.Len() != 0 {
+			t.Fatalf("Len after signed-zero Delete = %d, want 0", dictionary.Len())
+		}
+		if err := dictionary.Put(negativeZero, value(2)); err != nil {
+			t.Fatal(err)
+		}
+		for label, key := range map[string]Object{"positive": positiveZero, "negative": negativeZero} {
+			got, found, err := dictionary.Get(key)
+			if err != nil || !found || got.Value != int64(2) {
+				t.Fatalf("%s-zero lookup = %#v found=%v err=%v", label, got, found, err)
+			}
+		}
+	})
+
+	t.Run("copy replaces alias without duplicate or reordering", func(t *testing.T) {
+		destination, err := NewDictionary(4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		first := Object{Kind: LiteralNameKind, Value: "first"}
+		last := Object{Kind: LiteralNameKind, Value: "last"}
+		if err := destination.Put(first, value(10)); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.Put(positiveZero, value(11)); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.Put(last, value(12)); err != nil {
+			t.Fatal(err)
+		}
+		if err := source.Put(negativeZero, value(99)); err != nil {
+			t.Fatal(err)
+		}
+		if err := source.Put(Object{Kind: LiteralNameKind, Value: "source-only"}, value(13)); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatal(err)
+		}
+		entries := destination.Entries()
+		if len(entries) != 4 {
+			t.Fatalf("destination entries = %d, want 4 (no duplicate zero key)", len(entries))
+		}
+		if entries[0].Key.Value != "first" || entries[1].Key.Kind != RealKind || entries[1].Key.Value != float64(0) || entries[2].Key.Value != "last" || entries[3].Key.Value != "source-only" {
+			t.Fatalf("CopyFrom insertion order/key representation = %#v", entries)
+		}
+		for label, key := range map[string]Object{"positive": positiveZero, "negative": negativeZero} {
+			got, found, err := destination.Get(key)
+			if err != nil || !found || got.Value != int64(99) {
+				t.Fatalf("%s-zero merged lookup = %#v found=%v err=%v", label, got, found, err)
+			}
+		}
+		sourceValue, found, err := source.Get(negativeZero)
+		if err != nil || !found || sourceValue.Value != int64(99) {
+			t.Fatalf("source changed after CopyFrom: %#v found=%v err=%v", sourceValue, found, err)
+		}
+	})
+}
