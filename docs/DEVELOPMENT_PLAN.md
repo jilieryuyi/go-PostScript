@@ -1302,3 +1302,12 @@
 - [x] Verified nested AST shape, payload values/token kinds, literal semantics, and a shared string record reached through separate reference paths.
 - [x] Test remains in `parser/parser_test.go`; no production changes or extra test file. Plan: `docs/plans/2026-12-18-parser-bos-nested-array-inline-payload-increment-241.md`.
 - [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
+
+
+## Increment 242 — nested BOS system-name resolution
+- [x] Audit existing nested BOS array and system-name resolver coverage before adding a case.
+- [x] Add an end-to-end Parser test for nested Type 9 references containing executable/literal Type 3 and Type 6 system-name records.
+- [x] Assert resolver invocation order and the resulting nested AST token/value/executable semantics.
+- [x] Keep the test in `parser/parser_test.go`; no new test file or production-code change.
+- [x] Archive plan: `docs/plans/2026-12-18-parser-nested-bos-system-name-resolution-increment-242.md`.
+- [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
