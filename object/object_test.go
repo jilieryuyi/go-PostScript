@@ -4529,3 +4529,137 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCompositeSnapshotsRemainDetachedAcrossRepeatedMutations(t *testing.T) {
+	t.Run("array snapshots across mutation epochs", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+		})
+		first, err := root.Values()
+		if err != nil { t.Fatal(err) }
+		if err := root.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
+		second, err := root.ExecutableValues()
+		if err != nil { t.Fatal(err) }
+		if err := root.Put(1, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
+		third, err := root.Values()
+		if err != nil { t.Fatal(err) }
+		if err := root.Put(2, Object{Kind: IntegerKind, Value: int64(30)}); err != nil { t.Fatal(err) }
+
+		assertValues := func(label string, values []Object, want []int64) {
+			t.Helper()
+			if len(values) != len(want) { t.Fatalf("%s length = %d, want %d", label, len(values), len(want)) }
+			for i, expected := range want {
+				if values[i].Value != expected { t.Errorf("%s[%d] = %#v, want %d", label, i, values[i].Value, expected) }
+			}
+		}
+		assertValues("first snapshot", first, []int64{1, 2, 3})
+		assertValues("second snapshot", second, []int64{10, 2, 3})
+		assertValues("third snapshot", third, []int64{10, 20, 3})
+		current, err := root.Values()
+		if err != nil { t.Fatal(err) }
+		assertValues("current source snapshot", current, []int64{10, 20, 30})
+
+		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := root.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+		if _, err := root.Values(); err == nil { t.Fatal("Values succeeded after source access was restricted to NoAccess") }
+		first[0] = Object{Kind: IntegerKind, Value: int64(100)}
+		second[1] = Object{Kind: IntegerKind, Value: int64(200)}
+		third[2] = Object{Kind: IntegerKind, Value: int64(300)}
+		assertValues("first snapshot after restriction and local write", first, []int64{100, 2, 3})
+		assertValues("second snapshot after restriction and local write", second, []int64{10, 200, 3})
+		assertValues("third snapshot after restriction and local write", third, []int64{10, 20, 300})
+	})
+
+	t.Run("array view snapshots across root and view writes", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+			{Kind: IntegerKind, Value: int64(4)},
+		})
+		view, err := root.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		fromViewFirst, err := view.Values()
+		if err != nil { t.Fatal(err) }
+		if err := root.Put(1, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
+		fromViewSecond, err := view.ExecutableValues()
+		if err != nil { t.Fatal(err) }
+		if err := view.Put(1, Object{Kind: IntegerKind, Value: int64(300)}); err != nil { t.Fatal(err) }
+		if err := root.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
+
+		if got := []int64{fromViewFirst[0].Value.(int64), fromViewFirst[1].Value.(int64)}; got[0] != 2 || got[1] != 3 {
+			t.Fatalf("first view snapshot changed: %v", got)
+		}
+		if got := []int64{fromViewSecond[0].Value.(int64), fromViewSecond[1].Value.(int64)}; got[0] != 20 || got[1] != 3 {
+			t.Fatalf("second view snapshot changed: %v", got)
+		}
+		rootValues, err := root.Values()
+		if err != nil { t.Fatal(err) }
+		wantRoot := []int64{10, 20, 300, 4}
+		for i, want := range wantRoot {
+			if rootValues[i].Value != want { t.Errorf("root[%d] = %#v, want %d", i, rootValues[i].Value, want) }
+		}
+		if err := view.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := root.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+		if _, err := view.Values(); err == nil { t.Fatal("view Values succeeded after view restriction") }
+		fromViewFirst[0] = Object{Kind: IntegerKind, Value: int64(2000)}
+		fromViewSecond[1] = Object{Kind: IntegerKind, Value: int64(3000)}
+		if fromViewFirst[0].Value != int64(2000) || fromViewSecond[1].Value != int64(3000) {
+			t.Fatal("view snapshots were not independently mutable after access restriction")
+		}
+	})
+
+	t.Run("string snapshots across mutation epochs", func(t *testing.T) {
+		root := NewString([]byte("abc"))
+		first, err := root.Bytes()
+		if err != nil { t.Fatal(err) }
+		if err := root.Put(0, 'A'); err != nil { t.Fatal(err) }
+		second, err := root.ExecutableBytes()
+		if err != nil { t.Fatal(err) }
+		if err := root.Put(1, 'B'); err != nil { t.Fatal(err) }
+		third, err := root.Bytes()
+		if err != nil { t.Fatal(err) }
+		if err := root.Put(2, 'C'); err != nil { t.Fatal(err) }
+		if string(first) != "abc" || string(second) != "Abc" || string(third) != "ABc" {
+			t.Fatalf("snapshots across mutation epochs = %q / %q / %q", first, second, third)
+		}
+		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := root.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+		if _, err := root.Bytes(); err == nil { t.Fatal("Bytes succeeded after source access was restricted to NoAccess") }
+		first[0], second[1], third[2] = 'x', 'y', 'z'
+		if string(first) != "xbc" || string(second) != "Ayc" || string(third) != "ABz" {
+			t.Fatalf("snapshots not independently mutable after restriction: %q / %q / %q", first, second, third)
+		}
+	})
+
+	t.Run("string view snapshots across root and view writes", func(t *testing.T) {
+		root := NewString([]byte("abcd"))
+		view, err := root.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		fromViewFirst, err := view.Bytes()
+		if err != nil { t.Fatal(err) }
+		if err := root.Put(1, 'B'); err != nil { t.Fatal(err) }
+		fromViewSecond, err := view.ExecutableBytes()
+		if err != nil { t.Fatal(err) }
+		if err := view.Put(1, 'C'); err != nil { t.Fatal(err) }
+		if err := root.Put(0, 'A'); err != nil { t.Fatal(err) }
+		if string(fromViewFirst) != "bc" || string(fromViewSecond) != "Bc" {
+			t.Fatalf("view snapshots changed after shared-storage writes: %q / %q", fromViewFirst, fromViewSecond)
+		}
+		if got, err := root.Text(); err != nil || got != "ABCd" {
+			t.Fatalf("root after root/view writes = %q, %v; want ABCd", got, err)
+		}
+		if err := view.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := root.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+		if _, err := view.Bytes(); err == nil { t.Fatal("view Bytes succeeded after access restriction") }
+		fromViewFirst[0], fromViewSecond[1] = 'x', 'y'
+		if string(fromViewFirst) != "xc" || string(fromViewSecond) != "By" {
+			t.Fatalf("view snapshots not independently mutable after restriction: %q / %q", fromViewFirst, fromViewSecond)
+		}
+	})
+}
