@@ -12,7 +12,7 @@ Specify the aliasing contract for Array.Slice and String.Slice: slices are views
 - [x] Verify access restrictions remain monotonic independently on each wrapper.
 - [x] Keep tests limited to observable public APIs; no production change was required.
 - [ ] gofmt, focused object tests, and go test ./... have not been executed in this environment; runtime validation remains unverified.
-- [x] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md; CI runs are queued at time of recording.
+- [x] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md; CI runs completed with no runner assigned; recorded as infrastructure failures.
 
 ## Scope
 Test-only contract clarification for shared composite views. All tests remain grouped in object/object_test.go. CI runner failures do not block development.
