@@ -1991,3 +1991,5 @@
 - Extended PostScript VM `copy` to support dictionary-to-dictionary copies and return the destination dictionary.
 - Added regression tests in existing object and VM test files; no new test file was created.
 - Runtime validation is pending CI runner inspection; do not treat runner failures as code test failures.
+
+- Increment 258 validation: Go CI run 50337901756 and Runner Diagnostic 50337901826 failed with zero job steps. No tests executed; this remains a runner/infrastructure issue and does not block the next increment.
