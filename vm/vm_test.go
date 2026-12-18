@@ -11307,3 +11307,88 @@ func TestStringGetIntervalNestedViewsShareStorageAndKeepIndependentAccess(t *tes
 		t.Fatalf("outer view after nested write = %q, %v; want cXefg", got, err)
 	}
 }
+
+
+// TestStringGetIntervalEmptyAndBoundaryRanges covers legal empty views at
+// interior and terminal boundaries, plus invalid ranges that must preserve
+// the complete operand stack.
+func TestStringGetIntervalEmptyAndBoundaryRanges(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name      string
+		start     int64
+		count     int64
+		wantError bool
+	}{
+		{name: "empty at beginning", start: 0, count: 0},
+		{name: "empty in middle", start: 3, count: 0},
+		{name: "empty at end", start: 6, count: 0},
+		{name: "full interval", start: 0, count: 6},
+		{name: "negative start", start: -1, count: 0, wantError: true},
+		{name: "negative count", start: 2, count: -1, wantError: true},
+		{name: "start beyond end", start: 7, count: 0, wantError: true},
+		{name: "range crosses end", start: 5, count: 2, wantError: true},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := object.StringFromText("abcdef")
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			operands := []object.Object{
+				{Kind: object.StringKind, Value: source},
+				{Kind: object.IntegerKind, Value: tc.start},
+				{Kind: object.IntegerKind, Value: tc.count},
+			}
+			for _, operand := range operands {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			err = registry.Execute("getinterval", context)
+			if tc.wantError {
+				if err == nil {
+					t.Fatal("getinterval unexpectedly succeeded")
+				}
+				if context.OperandStack.Len() != len(operands) {
+					t.Fatalf("failed getinterval left %d operands; want %d", context.OperandStack.Len(), len(operands))
+				}
+				for i, want := range []object.Object{operands[2], operands[1], operands[0]} {
+					got, peekErr := context.OperandStack.Peek(i)
+					if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
+						t.Fatalf("operand %d = %#v, %v; want %#v", i, got, peekErr, want)
+					}
+				}
+				if got, textErr := source.Text(); textErr != nil || got != "abcdef" {
+					t.Fatalf("source changed after failed getinterval: %q, %v", got, textErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("getinterval: %v", err)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("successful getinterval left %d operands; want one", context.OperandStack.Len())
+			}
+			result, popErr := context.OperandStack.Pop()
+			if popErr != nil {
+				t.Fatal(popErr)
+			}
+			view, ok := result.Value.(*object.String)
+			if result.Kind != object.StringKind || !ok {
+				t.Fatalf("getinterval result = %#v; want String", result)
+			}
+			if view.Len() != int(tc.count) {
+				t.Fatalf("view length = %d; want %d", view.Len(), tc.count)
+			}
+			if tc.count == 0 {
+				if got, textErr := view.Text(); textErr != nil || got != "" {
+					t.Fatalf("empty view text = %q, %v", got, textErr)
+				}
+			}
+		})
+	}
+}
