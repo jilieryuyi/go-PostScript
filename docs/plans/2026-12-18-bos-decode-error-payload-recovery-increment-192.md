@@ -20,7 +20,7 @@ Verify that a structurally malformed Binary Object Sequence (BOS) reports a lexi
 - [ ] Run race/vet/coverage when practical; record unavailable commands honestly.
 - [x] Append the result to `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
 - [x] Implementation and assertions are complete; test execution status remains separate.
-- [ ] Commit all increment artifacts on `main`.
+- [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
