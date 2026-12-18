@@ -19,3 +19,7 @@ Make the boundary between detached entry slices and shared composite Object payl
 
 ## Design note
 Treat the Entry slice as a detached container snapshot. Treat nested composite payloads as shallowly copied shared data in the current representation. Revisit deep-copy behavior only alongside explicit PostScript composite reference semantics.
+
+## CI follow-up
+- [x] CI diagnosis: Go CI run `50369911430` (job `155393791232`) and Runner Diagnostic run `50369911434` (job `155393790259`) failed with `steps: null` and `logs_url: null`; no Go test output was produced.
+- [ ] gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. Runner startup failure is non-blocking.
