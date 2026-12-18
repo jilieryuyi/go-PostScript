@@ -2310,3 +2310,5 @@
 - Plan: `docs/plans/2026-12-19-vm-scope-operator-consistency-increment-286.md`.
 - Implementation commit: `77d788142953e1b70286efe4288bf1756aae1d30`; test commit: `03fa5765286da72af214cf16c9be79d737f100fa`.
 - Validation remains unverified: the environment previously failed to resolve github.com for a local checkout, and no Go test execution output is available.
+
+- Increment 286 CI inspection: Go CI run `50349126214` (job `155321443908`) and Runner Diagnostic run `50349126200` (job `155321442221`) failed with null `steps` and `logs_url`; no actual formatting or test execution is evidenced.
