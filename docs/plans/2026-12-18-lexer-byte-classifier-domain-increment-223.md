@@ -15,12 +15,15 @@ Exhaustively verify the byte-oriented whitespace and delimiter predicates over t
 
 - [x] Inspect predicate implementations and current delimiter/name tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add exhaustive 256-byte matrix assertions to existing `lexer/lexer_test.go`.
-- [ ] Verify both predicates independently and ensure every non-ASCII byte remains ordinary non-whitespace/non-delimiter data.
-- [ ] Update Lexer coverage tracking, development plan, status, and log.
-- [ ] Inspect CI diagnostics; CI failures do not block the next increment.
+- [x] Add exhaustive 256-byte matrix assertions to existing `lexer/lexer_test.go`.
+- [x] Verify both predicates independently and ensure every non-ASCII byte remains ordinary non-whitespace/non-delimiter data.
+- [x] Update Lexer coverage tracking, development plan, status, and log.
+- [x] Inspect CI diagnostics; CI failures do not block the next increment.
 - [ ] Run gofmt, focused/full tests, and coverage only when executable Go validation is available; otherwise explicitly retain unverified status.
 
 ## Acceptance
 
 All 256 byte values match the documented PostScript whitespace and delimiter sets. No production-code change or additional test file is introduced.
+
+- Go CI Run 50325895825 / Job 155240589462 and Runner Diagnostic Run 50325895601 / Job 155240567967 completed with failure; the Jobs API returned empty step arrays and no actionable step-level logs.
+- Local Go execution, gofmt, focused/full tests, and coverage remain unverified. CI failure is not interpreted as a test result and does not block Increment 224.
