@@ -16,8 +16,8 @@ Lock down no-op copy permission semantics, monotonic access tightening, and the 
 
 ## Checklist
 - [x] Audit CopyFrom, DictionaryStack.Lookup/Find, operatorStore, and existing capacity/shadowing tests.
-- [ ] Add object CopyFrom self-copy/access tightening and capacity-preflight tests.
-- [ ] Add VM mixed-scope and store failure atomicity tests.
+- [x] Add object CopyFrom self-copy/access tightening and capacity-preflight tests in existing object/object_test.go.
+- [x] Add VM mixed-scope and store failure atomicity tests in existing vm/vm_test.go.
 - [ ] Run gofmt, focused tests, and go test ./...; record only actual results.
 - [ ] Update plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
 - [ ] Inspect CI runs; infrastructure failures do not block development.
