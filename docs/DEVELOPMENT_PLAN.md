@@ -1963,3 +1963,14 @@
 - [ ] Run gofmt, focused object test, and `go test ./...`; local execution remains unverified.
 - [x] Inspect GitHub Actions: Go CI run 50359482493 and Runner Diagnostic run 50359482538 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+
+
+## Increment 311 — Dictionary snapshot and copy isolation
+- [x] Audit existing Entries, CopyFrom, and dictionary storage tests.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-dictionary-snapshot-copy-isolation-increment-311.md`.
+- [x] Add `TestDictionaryEntriesReturnsDetachedSnapshot` to existing `object/object_test.go`.
+- [x] Add `TestDictionaryCopyFromKeepsSourceAndDestinationStorageIndependent` to the same test file.
+- [x] Verify snapshot mutation and later dictionary mutation remain isolated; verify source and destination updates/deletes do not leak across CopyFrom.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; local execution remains unverified.
+- [ ] Inspect GitHub Actions; follow-up pending.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
