@@ -992,3 +992,13 @@
 - [x] 所有解码错误均验证错误定位于 BOS 起始处，且 Lexer 游标保持在已消费扩展头后的 offset 8 / 1:9，未提前消费 Payload。
 - [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改；计划已归档。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
+
+
+### Increment 198 — BOS array-reference boundary consistency
+
+- [x] 新增 `TestLexBOSArrayReferenceBoundariesAcrossEncodings`，覆盖 Token 128–131 四种编码变体，使用扩展头。
+- [x] 验证数组引用从记录 1 开始并恰好结束于对象记录区末尾，目标 Integer 记录正确保留。
+- [x] 验证两个数组引用可共享最后一个目标记录，且两个引用均解码为相同的 `BinaryArrayReference`。
+- [x] 验证非 8 字节对齐偏移被拒绝，以及对齐但越过记录区末尾的引用被拒绝。
+- [x] 错误用例验证错误位置在 BOS introducer，Lexer 游标保持扩展头之后 offset 8；测试复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
