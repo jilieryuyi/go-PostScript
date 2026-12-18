@@ -2300,3 +2300,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Checks the precise BOS SyntaxError message and source position; retries the parse to confirm no token consumption.
 - [x] Kept coverage in `parser/parser_test.go`; no production changes or new test files.
 - [ ] Runtime validation (gofmt, focused/full tests, Race / Vet, coverage) remains pending.
+
+
+### Increment 246 — repeated BOS token expansion isolation
+- [x] Added coverage for two independent BOS tokens referencing the same cyclic object sequence.
+- [x] Verifies fresh cycle expansion per token, finite cycle closure, distinct AST storage, and token-specific source spans.
+- [x] Kept the test in `parser/parser_test.go`; no production changes or new test files.
+- [ ] Runtime validation (gofmt, focused/full tests, Race / Vet, coverage) remains pending.
