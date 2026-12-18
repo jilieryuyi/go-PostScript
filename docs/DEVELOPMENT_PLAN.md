@@ -1076,3 +1076,13 @@
 - [x] 覆盖两个 BOS sequence 的相邻 Objects full-capacity 区域，验证 len/cap、底层元素地址独立、边界写入不串扰及源存储隔离。
 - [x] 无新增测试文件、无生产代码修改；现有相邻区域判断逻辑未发现可复现缺陷。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：待实际执行，未取得 Go 命令输出前不宣称通过。
+
+
+### Increment 216 — Parser cyclic BOS sequence snapshot identity
+
+- [x] 审查 `cloneTokenValueWithSeen` 的 sequence seen-map 注册顺序，以及 object clone region 的 populated 防重入保护。
+- [x] 归档计划：`docs/plans/2026-12-18-parser-cyclic-bos-sequence-snapshot-increment-216.md`。
+- [x] 在既有 `parser/parser_test.go` 新增 `TestNewPreservesCyclicBOSSequenceIdentity`。
+- [x] 覆盖 A → B → C → A 三节点循环、根对象重复引用、快照指针身份、源/快照分离和源对象记录不变。
+- [x] 无新增测试文件、无生产代码修改；代码路径已显示先登记 clone 指针、再递归克隆对象值，可闭合循环。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：未取得 Go 命令执行结果，测试未验证。
