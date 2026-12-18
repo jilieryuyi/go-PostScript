@@ -1,3 +1,11 @@
+## 2026-12-18 — Parser coverage increment 80: nested binary payload rollback
+
+- 审查 BOS 与 homogeneous number array 的 parseObject 失败如何向 dictionary 解析传播。
+- 扩展既有 TestParseDictionaryFailuresRestoreCursorAndDepth：新增 BOS 整数对象 payload 错误、homogeneous array 非数值元素错误两种嵌套字典场景；验证 SyntaxError 与 cursor/depth 回滚。
+- 测试集中在 parser/parser_test.go，无新增测试文件、无生产代码修改。测试提交：b1d5c9dbcfdd353ea92533e77f074c1fe928dba5。
+- 增量计划：docs/plans/2026-12-18-parser-coverage-increment-80.md。
+- 测试待实际执行；未生成 coverprofile，不宣称 Parser/Lexer 覆盖率提升或 100% 达标。
+
 ## 2026-12-18 — Parser coverage increment 77: dictionary failure rollback
 
 - 静态审查 `parseDictionary`：错误 defer 应恢复入口 cursor，depth defer 应恢复调用前嵌套深度；子 composite 解析失败需与父 dictionary rollback 正确组合。
