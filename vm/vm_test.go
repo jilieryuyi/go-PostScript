@@ -8370,6 +8370,9 @@ func TestDefRequiresLiteralNameWhileStoreAcceptsStringAlias(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
 	keyString := object.Object{Kind: object.StringKind, Value: "increment_330_def_form"}
 	keyLiteral := object.Object{Kind: object.LiteralNameKind, Value: "increment_330_def_form"}
 	value := object.Object{Kind: object.IntegerKind, Value: int64(41)}
