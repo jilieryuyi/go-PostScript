@@ -3714,3 +3714,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤和日志，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，验证未确认。
 - [x] Runner 基础设施故障不阻塞开发，已记录。
+
+
+### Increment 344 — Dictionary Delete 压缩与引用清理
+- [x] 在既有 `object/object_test.go` 增加删除压缩与尾槽清零测试，未新增测试文件。
+- [x] 覆盖中间删除后的剩余条目顺序、删除值中的 Dictionary 指针身份。
+- [x] 覆盖删除中间/首个/末尾条目后底层 slice 腾空槽位均被清零。
+- [x] 覆盖删除后相同键重新插入追加到末尾，且活动条目不保留旧关联。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-compaction-cleanup-increment-344.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [ ] Push workflow runs / commit status 未返回记录；CI 未提供测试结果，不据此判断代码失败或通过。
+- 测试提交：`2a8ee59e6653fba0cb99d0f2a0abdbbdffacf9ee`。
