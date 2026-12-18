@@ -3949,6 +3949,43 @@ func TestBinaryObjectNodeAcceptsResolvedSystemNames(t *testing.T) {
 	}
 }
 
+func TestBinaryObjectNodeUsesByteLengthForUTF8PayloadMetadata(t *testing.T) {
+	tests := []struct {
+		name   string
+		kind   uint8
+		value  string
+		length uint16
+		wantOK bool
+	}{
+		{name: "name exact UTF-8 byte length", kind: 3, value: "é", length: 2, wantOK: true},
+		{name: "name rune count is not byte length", kind: 3, value: "é", length: 1},
+		{name: "immediately evaluated name exact byte length", kind: 6, value: "界", length: 3, wantOK: true},
+		{name: "immediately evaluated name rune count is not byte length", kind: 6, value: "界", length: 1},
+		{name: "string exact UTF-8 byte length", kind: 5, value: "🙂", length: 4, wantOK: true},
+		{name: "string rune count is not byte length", kind: 5, value: "🙂", length: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{
+				Type: tt.kind, Length: tt.length, Value: tt.value,
+			}}}
+			node, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8)
+			if tt.wantOK {
+				if err != nil {
+					t.Fatalf("binaryObjectNode() rejected %q with byte length %d: %v", tt.value, tt.length, err)
+				}
+				if node.Kind != AtomNode || node.Token.Value != tt.value {
+					t.Fatalf("node = %#v, want atom preserving UTF-8 payload", node)
+				}
+				return
+			}
+			if err == nil {
+				t.Fatalf("binaryObjectNode() accepted %q with rune-count length %d; want byte-length mismatch", tt.value, tt.length)
+			}
+		})
+	}
+}
+
 func TestBinaryObjectNodeAcceptsMaximumRealScale(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
 		Objects: []lexer.BinaryObject{
