@@ -4410,3 +4410,12 @@
 - Plan archived at `docs/plans/2026-12-19-object-nested-children-header-growth-increment-463.md`.
 - No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
 - Push workflow lookup returned no runs; CI status unavailable.
+
+
+### Increment 464 — CopyFrom replacement capacity retry and retained snapshots
+- Added `TestDictionaryCopyFromReplacementCapacityFailureRetryRetainsSnapshots` to `object/object_test.go`.
+- Covered replacement plus source-only insertion causing capacity failure, destination atomicity, retry after freeing a slot, old snapshot identity retention, and old/new graph isolation.
+- Test commit: `75d75f407ced1f43b297f29d0b1ec2590f7cb2d5`.
+- Plan archived at `docs/plans/2026-12-19-object-copyfrom-replacement-capacity-retry-snapshot-increment-464.md`.
+- No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
+- Push workflow lookup returned no runs; CI status unavailable.
