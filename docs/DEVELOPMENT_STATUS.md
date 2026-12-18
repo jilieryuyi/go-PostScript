@@ -1018,3 +1018,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：ed15295a07688a462bba0647f1f210591d300059。
+
+## 2026-12-18 Parser illegal token before EOF — Increment 151
+
+- [x] 新增 TestParseMixedCompositeIllegalTokenBeforeEOFUnwindsAndCachesError，覆盖 Array → Procedure → Dictionary → Array 内 Illegal Token 后接 EOF。
+- [x] 验证较早出现的 Illegal Token 被报告，而不是后续 EOF。
+- [x] 验证错误消息及位置（illegal token / Illegal.Start）。
+- [x] 验证整体失败后游标/depth 均恢复为 0。
+- [x] 验证重复 Parse 返回相同缓存错误，解析器状态不变。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-illegal-token-before-eof-increment-151.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：309d7f23c6926a9e40b9ba85cc4e851cd06ccd13。
