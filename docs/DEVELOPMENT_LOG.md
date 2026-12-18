@@ -2028,3 +2028,11 @@
 - Formatting and Go tests have not been executed in this environment; no passing test claim is made.
 
 - Increment 262 CI inspection: Go CI run `50339625752` (job `155288395878`) and Runner Diagnostic run `50339625615` (job `155288394010`) both failed with empty job-step lists. No Go test command ran; formatting and test results remain unverified. CI runner failures are non-blocking.
+
+
+### Increment 263 — execution stack depth inspection
+- Added and registered `countexecstack`, reusing `ExecutionStack.Len()` to report pending execution objects.
+- The operator returns an explicit error when the execution context has no attached execution stack; it does not synthesize a depth.
+- Added `TestCountExecStackAndFailureAtomicity` to the existing `vm/vm_test.go`, covering depth reporting, missing-stack behavior, and operand preservation on overflow.
+- No new test file was created. Plan archived at `docs/plans/2026-12-19-vm-execution-stack-depth-increment-263.md`.
+- gofmt and Go tests have not been executed; no passing test claim is made.
