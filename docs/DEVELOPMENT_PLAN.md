@@ -266,3 +266,15 @@
 - [ ] Execute gofmt, focused Parser tests, `go test ./...`, and independent Lexer/Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
 - [ ] Race / Fuzz / Vet remain unexecuted.
+
+
+### Increment 123 — Parser BOS boundary metadata acceptance
+
+- [x] Audit increment 122 rejection tests and existing BOS valid-record tests for complementary boundary gaps.
+- [x] Add six acceptance cases for maximum legal real scale (31), Type 3 / Type 6 0xffff system-name sentinel with resolved strings, and encoded system-name references.
+- [x] Assert materialized token kinds, source positions, Type 3 encoded literal/executable semantics, and Type 6 executable-bit suppression.
+- [x] Reuse `parser/parser_test.go`; no additional test file.
+- [x] Archive this incremental plan and update status / log.
+- [ ] Execute gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+- [ ] Race / Fuzz / Vet remain unexecuted.
