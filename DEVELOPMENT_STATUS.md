@@ -127,3 +127,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting/tests not executed; CI pending.
 
 - Batch 18 CI #2226 and diagnostic #1840 failed. Local formatting/tests not run; no pass claimed and no unsupported root-cause attribution.
+
+
+## Batch 19 — Array putinterval integer boundaries
+- [x] Added managed/inline invalid-boundary tests in vm/vm_test.go.
+- [x] Failure cases assert operand and storage atomicity.
+- [ ] Local formatting/tests not executed; CI pending.
