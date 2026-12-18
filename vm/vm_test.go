@@ -1480,3 +1480,70 @@ func TestBitshiftRejectsInvalidOperandsWithoutMutation(t *testing.T) {
 		})
 	}
 }
+
+
+func TestUnaryNumericOperators(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name, operator string
+		input object.Object
+		wantKind object.Kind
+		wantFloat float64
+		wantInteger int64
+	}{
+		{"neg integer", "neg", object.Object{Kind: object.IntegerKind, Value: int64(7)}, object.IntegerKind, 0, -7},
+		{"abs integer", "abs", object.Object{Kind: object.IntegerKind, Value: int64(-7)}, object.IntegerKind, 0, 7},
+		{"ceiling", "ceiling", object.Object{Kind: object.RealKind, Value: 2.1}, object.RealKind, 3, 0},
+		{"floor", "floor", object.Object{Kind: object.RealKind, Value: -2.1}, object.RealKind, -3, 0},
+		{"round positive tie", "round", object.Object{Kind: object.RealKind, Value: 2.5}, object.RealKind, 3, 0},
+		{"round negative tie", "round", object.Object{Kind: object.RealKind, Value: -2.5}, object.RealKind, -3, 0},
+		{"truncate", "truncate", object.Object{Kind: object.RealKind, Value: -2.9}, object.RealKind, -2, 0},
+		{"sqrt", "sqrt", object.Object{Kind: object.IntegerKind, Value: int64(9)}, object.RealKind, 3, 0},
+		{"ln", "ln", object.Object{Kind: object.RealKind, Value: math.E}, object.RealKind, 1, 0},
+		{"log", "log", object.Object{Kind: object.IntegerKind, Value: int64(100)}, object.RealKind, 2, 0},
+		{"sin degrees", "sin", object.Object{Kind: object.IntegerKind, Value: int64(90)}, object.RealKind, 1, 0},
+		{"cos degrees", "cos", object.Object{Kind: object.IntegerKind, Value: int64(180)}, object.RealKind, -1, 0},
+		{"integer rounding identity", "floor", object.Object{Kind: object.IntegerKind, Value: int64(-9)}, object.IntegerKind, 0, -9},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(4, 2, 100)
+			_ = context.OperandStack.Push(test.input)
+			if err := registry.Execute(test.operator, context); err != nil { t.Fatal(err) }
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != test.wantKind { t.Fatalf("%s result = %#v, %v", test.operator, got, err) }
+			if got.Kind == object.IntegerKind {
+				if got.Value != test.wantInteger { t.Fatalf("%s = %v, want %d", test.operator, got.Value, test.wantInteger) }
+			} else if actual, ok := got.Value.(float64); !ok || math.Abs(actual-test.wantFloat) > 1e-12 {
+				t.Fatalf("%s = %#v, want %v", test.operator, got.Value, test.wantFloat)
+			}
+			if context.OperandStack.Len() != 0 { t.Fatalf("stack depth = %d, want 0", context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestUnaryNumericOperatorErrorsPreserveOperand(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct { name, operator string; input object.Object }{
+		{"neg minimum overflow", "neg", object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}},
+		{"abs minimum overflow", "abs", object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}},
+		{"sqrt negative", "sqrt", object.Object{Kind: object.RealKind, Value: -1.0}},
+		{"ln zero", "ln", object.Object{Kind: object.IntegerKind, Value: int64(0)}},
+		{"log negative", "log", object.Object{Kind: object.RealKind, Value: -10.0}},
+		{"sin nan", "sin", object.Object{Kind: object.RealKind, Value: math.NaN()}},
+		{"malformed integer", "neg", object.Object{Kind: object.IntegerKind, Value: "bad"}},
+		{"wrong type", "sqrt", object.Object{Kind: object.BooleanKind, Value: true}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(4, 2, 100)
+			_ = context.OperandStack.Push(test.input)
+			if err := registry.Execute(test.operator, context); err == nil { t.Fatal("invalid operand succeeded") }
+			if context.OperandStack.Len() != 1 { t.Fatalf("failure consumed operand: depth=%d", context.OperandStack.Len()) }
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != test.input.Kind || got.Value != test.input.Value {
+				t.Fatalf("operand changed on failure: %#v, %v", got, err)
+			}
+		})
+	}
+}
