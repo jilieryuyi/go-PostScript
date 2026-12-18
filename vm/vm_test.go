@@ -11823,3 +11823,82 @@ func TestArrayPutIntervalInvalidIntegerBoundariesAreAtomic(t *testing.T) {
 		}
 	}
 }
+
+
+// TestArrayPutIntervalTypeErrorsPreserveOperandsAndStorage checks that invalid
+// destination, index, and source types fail without partially changing state.
+func TestArrayPutIntervalTypeErrorsPreserveOperandsAndStorage(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, representation := range []string{"managed", "inline"} {
+		t.Run(representation, func(t *testing.T) {
+			values := []object.Object{
+				{Kind: object.IntegerKind, Value: int64(10)},
+				{Kind: object.IntegerKind, Value: int64(20)},
+				{Kind: object.IntegerKind, Value: int64(30)},
+			}
+			destination := object.Object{Kind: object.ArrayKind, Children: values}
+			var managed *object.Array
+			if representation == "managed" {
+				managed = object.ArrayFrom(values)
+				destination = object.Object{Kind: object.ArrayKind, Value: managed}
+			}
+			validSource := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(40)},
+			}}
+			if representation == "managed" {
+				validSource = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+					{Kind: object.IntegerKind, Value: int64(40)},
+				})}
+			}
+			tests := []struct {
+				name     string
+				dest     object.Object
+				start    object.Object
+				source   object.Object
+			}{
+				{name: "invalid destination type", dest: {Kind: object.IntegerKind, Value: int64(9)}, start: {Kind: object.IntegerKind, Value: int64(0)}, source: validSource},
+				{name: "invalid index type", dest: destination, start: {Kind: object.BooleanKind, Value: true}, source: validSource},
+				{name: "invalid source type", dest: destination, start: {Kind: object.IntegerKind, Value: int64(0)}, source: {Kind: object.IntegerKind, Value: int64(7)}},
+			}
+			for _, tc := range tests {
+				t.Run(tc.name, func(t *testing.T) {
+					context, err := NewExecutionContext(8, 2, 32)
+					if err != nil {
+						t.Fatal(err)
+					}
+					operands := []object.Object{tc.dest, tc.start, tc.source}
+					for _, operand := range operands {
+						if err := context.OperandStack.Push(operand); err != nil {
+							t.Fatal(err)
+						}
+					}
+					if err := registry.Execute("putinterval", context); err == nil {
+						t.Fatal("putinterval unexpectedly succeeded")
+					}
+					if context.OperandStack.Len() != len(operands) {
+						t.Fatalf("operand stack length = %d; want %d", context.OperandStack.Len(), len(operands))
+					}
+					for i, want := range []object.Object{tc.source, tc.start, tc.dest} {
+						got, peekErr := context.OperandStack.Peek(i)
+						if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
+							t.Fatalf("operand %d = %#v, %v; want %#v", i, got, peekErr, want)
+						}
+					}
+					if tc.dest.Kind == object.ArrayKind {
+						for i, want := range []int64{10, 20, 30} {
+							var got object.Object
+							if managed != nil {
+								got, err = managed.Get(i)
+							} else {
+								got = values[i]
+							}
+							if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+								t.Fatalf("destination[%d] = %#v, %v; want %d", i, got, err, want)
+							}
+						}
+					}
+				})
+			}
+		})
+	}
+}
