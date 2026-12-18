@@ -1643,6 +1643,36 @@ func TestLexBOSImmediatelyEvaluatedSystemNameIgnoresAttribute(t *testing.T) {
 }
 
 
+func TestLexBinaryLengthHeaderCRLFCrossesPayloadBoundary(t *testing.T) {
+	// The final byte of the 16-bit big-endian length header is CR; the
+	// first payload byte is LF. Position tracking must treat the adjacent
+	// bytes as one physical CRLF even though they are consumed by separate reads.
+	source := []byte{143, 0, 13, '\n', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 142, 1, '\r', 'x'}
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("scan adjacent binary tokens: %v", err)
+	}
+	if len(tokens) != 4 {
+		t.Fatalf("tokens = %#v, want two strings, name, EOF", tokens)
+	}
+	wantPayload := string([]byte{'\n', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l'})
+	if tokens[0].Kind != String || tokens[0].Value != wantPayload {
+		t.Errorf("first binary string = %#v, want payload %q", tokens[0], wantPayload)
+	}
+	if tokens[1].Kind != String || tokens[1].Value != "\r" {
+		t.Errorf("second binary string = %#v, want CR string", tokens[1])
+	}
+	if tokens[1].Start != (Position{Offset: 16, Line: 2, Column: 1}) {
+		t.Errorf("second binary token start = %+v, want 16 at 2:1", tokens[1].Start)
+	}
+	if tokens[2].Kind != Name || tokens[2].Value != "x" || tokens[2].Start != (Position{Offset: 19, Line: 3, Column: 1}) {
+		t.Errorf("trailing name = %#v, want Name(x) at 19 / 3:1", tokens[2])
+	}
+	if tokens[3].Kind != EOF || tokens[3].End != (Position{Offset: 20, Line: 3, Column: 2}) {
+		t.Errorf("EOF = %#v, want end at 20 / 3:2", tokens[3])
+	}
+}
+
 func TestLexBinaryPayloadCRLFCrossesTokenBoundary(t *testing.T) {
 	tokens, err := New([]byte{142, 1, '\r', '\n', 'x'}).All()
 	if err != nil { t.Fatal(err) }
