@@ -3818,3 +3818,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
 - [x] CI Runner/日志基础设施问题不阻塞开发推进。
+
+### Increment 351 — Dictionary 数值别名删除/重插生命周期
+- [x] 在既有 `object/object_test.go` 增加 `TestDictionaryDeleteReinsertNumericAliasLifecycle`，未新增测试文件。
+- [x] 对同一数值键交替使用 Integer/Real 表示，执行四轮删除、缺失别名重复删除、重插。
+- [x] 保留相邻数值键与名称哨兵，验证其值和身份不受别名生命周期操作影响。
+- [x] 验证每轮 Delete 返回当前代值、重插追加到末尾、两种表示均可 Get。
+- [x] 每轮核对 Len、Capacity、条目顺序及缺失删除的原子性。
+- [x] 增量计划：`docs/plans/2026-12-19-dictionary-delete-reinsert-alias-cycles-increment-351.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- 测试提交：`9665b9a868ca528c093b5f9ae6d719562ea70d51`。
