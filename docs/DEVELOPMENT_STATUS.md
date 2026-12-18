@@ -3672,3 +3672,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证未确认。
 - [x] 计划归档：`docs/plans/2026-12-19-dictionary-cyclic-reference-increment-341.md`。
 - 测试提交：`8e6c307c`（含前序测试提交 `65470ae6`）。
+
+
+### Increment 341 — CI 与运行验证结果
+- [x] Go CI run `50370693905`（Job `155396495867`）与 Runner Diagnostic run `50370693776`（Job `155396494700`）均失败。
+- [x] 两个 Job 均无执行步骤和日志，没有 Go 测试输出。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，验证未确认。
+- [x] Runner 基础设施故障不阻塞开发，已记录。
