@@ -7465,3 +7465,71 @@ func TestBinaryObjectNodeAcceptsBoundaryMetadata(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseHomogeneousNumberArrayRejectsMalformedPayloads covers the parser
+// boundary for homogeneous-array tokens supplied by the binary decoder.
+func TestParseHomogeneousNumberArrayRejectsMalformedPayloads(t *testing.T) {
+	position := lexer.Position{Offset: 17, Line: 3, Column: 8}
+	tests := []struct {
+		name        string
+		value       any
+		wantMessage string
+	}{
+		{name: "nil payload", value: nil, wantMessage: "invalid homogeneous number array payload"},
+		{name: "wrong payload type", value: []int64{1, 2}, wantMessage: "invalid homogeneous number array payload"},
+		{name: "string element", value: []any{int64(1), "2"}, wantMessage: "invalid homogeneous number array element"},
+		{name: "boolean element", value: []any{true}, wantMessage: "invalid homogeneous number array element"},
+		{name: "nil element", value: []any{nil}, wantMessage: "invalid homogeneous number array element"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: lexer.HomogeneousNumberArray, Value: tt.value, Start: position, End: position},
+				{Kind: lexer.EOF},
+			}
+			program, err := New(tokens).Parse()
+			if program != nil {
+				t.Fatalf("program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+		})
+	}
+}
+
+// TestParseHomogeneousNumberArrayEmptyAndDepthBoundary protects the empty
+// valid representation and the composite-depth guard for this token kind.
+func TestParseHomogeneousNumberArrayEmptyAndDepthBoundary(t *testing.T) {
+	position := lexer.Position{Offset: 5, Line: 1, Column: 6}
+	tokens := []lexer.Token{
+		{Kind: lexer.HomogeneousNumberArray, Value: []any{}, Start: position, End: position},
+		{Kind: lexer.EOF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("empty homogeneous number array should parse: %v", err)
+	}
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 0 {
+		t.Fatalf("empty homogeneous array AST = %#v", program.Nodes)
+	}
+
+	p := NewWithMaxDepth(tokens, 1)
+	p.depth = 1
+	_, err = p.parseObject()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "maximum composite nesting depth exceeded" {
+		t.Fatalf("depth-limit error = %#v, want maximum composite nesting depth exceeded", err)
+	}
+	if syntaxErr.Position != position {
+		t.Errorf("depth-limit position = %+v, want %+v", syntaxErr.Position, position)
+	}
+}
