@@ -1978,4 +1978,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖三节点 A → B → C → A、重复指针、快照闭环、快照与源指针分离、源对象记录隔离。
 - [x] 无新增测试文件、无生产代码修改；静态审查未发现可复现缺陷。
 - [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：未执行，测试状态未验证。
-- [ ] 对应 CI 结果待检查；CI 失败不阻塞后续开发。
+- [x] CI 已检查：Go CI Run 50322760104 / Job 155229626001 与 Runner Diagnostic Run 50322759717 / Job 155229622422 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
