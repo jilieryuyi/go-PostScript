@@ -27,4 +27,5 @@
 - 在 `vm/vm_test.go` 新增 `TestControlOperatorsRequireExecutionStackWithoutConsumingOperands`，覆盖 `if`、`ifelse`、`repeat`、`loop`、`stopped` 五个操作符。
 - 每个子测试提供类型合法的操作数，但不设置 `ExecutionStack`；断言操作符返回错误、操作数深度不变、每个操作数的 Kind/Value/Executable 与原顺序保持一致。
 - 代码提交：`8aec143130f55e0231539e518493f138c2503c6a`。未修改生产代码、未新增测试文件。
-- 尚未取得 Go 命令执行输出，测试状态为已编写、待执行。
+- Go CI Run `50280130289`（#1583）失败；Job `155084031354` 返回 `steps=null`、`logs_url=null`，没有 Go 命令执行证据。Runner Diagnostic Run `50280130295`（#1197）同样无 steps/logs。
+- 该结果属于 Runner/Job 未启动可观察步骤，不能判定测试失败，也不能判定测试通过；测试状态仍为已编写、待执行。
