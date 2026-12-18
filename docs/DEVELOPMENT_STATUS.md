@@ -1,3 +1,9 @@
+### Increment 85 — CI 原始记录
+
+- Go CI Run `50284294811`（#1599），Job `155098165810`：failure，`steps=null`、`logs_url=null`。
+- Runner Diagnostic Run `50284295096`（#1213），Job `155098166002`：failure，`steps=null`、`logs_url=null`。
+- 没有 Go 命令输出或 coverage artifact；测试执行与 100.0% 覆盖率验收仍待办。
+
 ### Increment 85 — CI 验证状态
 
 - [x] 复核 Go CI #1599 / Runner Diagnostic #1213。
