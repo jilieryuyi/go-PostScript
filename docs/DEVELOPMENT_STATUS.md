@@ -4483,3 +4483,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 VM 测试和 go test ./... 尚未执行，运行验证未确认。
 - [ ] Push CI 结果待检查；CI/Runner 故障不阻塞开发。
 - [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-operator-access-matrix-increment-393.md。
+
+
+### Increment 394 — 字典 copy 权限矩阵与元数据读取
+- [x] 在现有 vm/vm_test.go 增加 copy 源/目标访问权限 16 组组合测试。
+- [x] 验证仅可读源字典（ReadWrite/ReadOnly）复制到 ReadWrite 目标时成功。
+- [x] 验证成功复制的返回对象及目标字典内容。
+- [x] 验证其余权限组合失败时操作数和目标条目保持不变。
+- [x] 验证 length/maxlength 在四种访问权限下均可读取且不修改字典。
+- [x] 未新增测试文件，未修改生产代码。
+- [ ] gofmt、定向 VM 测试和 go test ./... 尚未执行，运行验证未确认。
+- [ ] Push CI 结果待检查；CI/Runner 故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-permission-metadata-increment-394.md。
