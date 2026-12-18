@@ -3239,3 +3239,12 @@
 - Plan: docs/plans/2026-12-19-composite-slice-boundaries-increment-356.md.
 - Test commit: 6789fddc03165095fb68396715c22537285c2f6e.
 - gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
+
+
+### Increment 357 — Composite slice negative-boundary validation
+- Closed the Increment 356 checklist gap by adding explicit negative-boundary tests for Array.Slice and String.Slice in the existing object/object_test.go.
+- Covered negative start, negative end, and both endpoints negative; each rejected operation is checked for source length/content preservation.
+- No production changes and no new test files.
+- Plan: docs/plans/2026-12-19-composite-slice-negative-boundaries-increment-357.md.
+- Test commit: d0d4822c37958ce7d226d6e241ef6ea9a48a29b0.
+- gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
