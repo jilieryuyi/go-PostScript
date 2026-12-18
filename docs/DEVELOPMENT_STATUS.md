@@ -499,3 +499,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Runner Diagnostic Run `50295254492` (#1262), Job `155135254438`: completed / failure; `steps=null`.
 - No step output was exposed; workflow failure does not establish whether Go tests ran or whether the change passed.
 - Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
+
+
+## 2026-12-18 Parser BOS 元数据校验覆盖增量 122
+
+- [x] 审查 `binaryObjectNode` 的 BOS 元数据校验分支，识别缺少的分组回归用例。
+- [x] 增加 14 个非法记录用例，覆盖 Null/Mark 长度与 payload、Integer 长度、Real scale、Type 3/6 名称元数据、Boolean 长度、String 长度、数组引用长度及不支持的对象类型。
+- [x] 每个用例断言具体 `*SyntaxError`、精确源码位置和错误消息。
+- [x] 复用 `parser/parser_test.go`，未新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-18-parser-coverage-increment-122.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...` 和独立覆盖率门禁：尚未真实执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率：未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试代码提交：`400cfab38917b442d0f8d7236d6415e80ba7ba81`；不得据此宣称测试通过。
