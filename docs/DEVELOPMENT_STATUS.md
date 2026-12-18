@@ -2041,3 +2041,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无生产代码修改、无新增测试文件；测试仍集中在 Lexer 模块现有测试文件。
 - [ ] gofmt、`go test ./lexer`、`go test ./...`、Race / Vet 和覆盖率尚未执行；不宣称通过，100% Lexer / Parser 覆盖率仍未实测。
 - [ ] CI 诊断待检查；CI 失败不阻塞后续开发。
+
+
+### Increment 222 — CI 失败诊断
+
+- Go CI Run 50325570393 / Job 155239434203 与 Runner Diagnostic Run 50325570239 / Job 155239426320 均 completed / failure；Jobs API 返回空 steps 数组，没有可用步骤级日志。
+- 该 CI 结果不能证明测试通过或失败；本地 gofmt、定向测试、全量测试和覆盖率仍未执行，状态为未验证。
+- 增量 222 的计划、测试代码及文档归档已完成；CI 失败不阻塞后续开发。
