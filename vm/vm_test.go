@@ -3821,6 +3821,7 @@ func TestInterpreterExecStackInsideControlScopes(t *testing.T) {
 		name string
 		program []object.Object
 		wantSnapshot []object.Object
+		wantCount int64
 		wantBoolean *bool
 	}{
 		{
@@ -3830,14 +3831,15 @@ func TestInterpreterExecStackInsideControlScopes(t *testing.T) {
 				{Kind: object.ProcedureKind, Children: []object.Object{
 					{Kind: object.IntegerKind, Value: int64(4)},
 					{Kind: object.OperatorKind, Value: "array"},
-					{Kind: object.OperatorKind, Value: "countexecstack"},
 					{Kind: object.IntegerKind, Value: int64(4)},
 					{Kind: object.OperatorKind, Value: "array"},
 					{Kind: object.OperatorKind, Value: "execstack"},
+					{Kind: object.OperatorKind, Value: "countexecstack"},
 				}},
 				{Kind: object.NameKind, Value: "repeat", Executable: true},
 			},
-			wantSnapshot: nil,
+			wantSnapshot: []object.Object{{Kind: object.OperatorKind, Value: "countexecstack"}},
+			wantCount: 0,
 		},
 		{
 			name: "loop marker hidden but pending exit visible",
@@ -3845,15 +3847,16 @@ func TestInterpreterExecStackInsideControlScopes(t *testing.T) {
 				{Kind: object.ProcedureKind, Children: []object.Object{
 					{Kind: object.IntegerKind, Value: int64(4)},
 					{Kind: object.OperatorKind, Value: "array"},
-					{Kind: object.OperatorKind, Value: "countexecstack"},
 					{Kind: object.IntegerKind, Value: int64(4)},
 					{Kind: object.OperatorKind, Value: "array"},
 					{Kind: object.OperatorKind, Value: "execstack"},
+					{Kind: object.OperatorKind, Value: "countexecstack"},
 					{Kind: object.NameKind, Value: "exit", Executable: true},
 				}},
 				{Kind: object.NameKind, Value: "loop", Executable: true},
 			},
-			wantSnapshot: []object.Object{{Kind: object.OperatorKind, Value: "exit"}},
+			wantSnapshot: []object.Object{{Kind: object.OperatorKind, Value: "countexecstack"}, {Kind: object.NameKind, Value: "exit", Executable: true}},
+			wantCount: 1,
 		},
 		{
 			name: "stopped marker is hidden",
@@ -3868,7 +3871,8 @@ func TestInterpreterExecStackInsideControlScopes(t *testing.T) {
 				}},
 				{Kind: object.NameKind, Value: "stopped", Executable: true},
 			},
-			wantSnapshot: nil,
+			wantSnapshot: []object.Object{{Kind: object.OperatorKind, Value: "countexecstack"}},
+			wantCount: 0,
 			wantBoolean: func() *bool { value := false; return &value }(),
 		},
 	}
@@ -3903,8 +3907,8 @@ func TestInterpreterExecStackInsideControlScopes(t *testing.T) {
 				count, err = context.OperandStack.Peek(1)
 				if err != nil { t.Fatal(err) }
 			}
-			if count.Kind != object.IntegerKind || count.Value != int64(len(test.wantSnapshot)) {
-				t.Fatalf("countexecstack = %#v; want %d", count, len(test.wantSnapshot))
+			if count.Kind != object.IntegerKind || count.Value != test.wantCount {
+				t.Fatalf("countexecstack = %#v; want %d", count, test.wantCount)
 			}
 			if snapshot.Kind != object.ArrayKind { t.Fatalf("execstack result = %#v, want array", snapshot) }
 			array, ok := snapshot.Value.(*object.Array)
