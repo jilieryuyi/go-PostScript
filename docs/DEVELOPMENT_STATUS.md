@@ -1,3 +1,12 @@
+### Increment 85 — CI 验证状态
+
+- [x] 复核 Go CI #1599 / Runner Diagnostic #1213。
+- [x] 确认两个 Job 均无 steps 和日志 URL。
+- [ ] gofmt / go test ./parser / go test ./...：未取得真实执行结果。
+- [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：ffddfee715a8626ce5356ac5e3de1551a6cd44a4；计划：docs/plans/2026-12-18-parser-coverage-increment-85.md。
+
 ## 2026-12-18 Parser nested BOS array 属性增量 85
 
 - [x] 审计现有 BOS Type 9 属性测试，确认嵌套数组层级未覆盖。
