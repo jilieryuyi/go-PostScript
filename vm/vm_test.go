@@ -3964,3 +3964,93 @@ func TestInterpreterExecStackInsideNestedProcedure(t *testing.T) {
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack after nested procedure = %d, want 0", got) }
 }
+
+
+func TestInterpreterNestedRepeatExitPreservesOuterLoop(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 300)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.NameKind, Value: "exit", Executable: true},
+			}},
+			{Kind: object.NameKind, Value: "repeat", Executable: true},
+			{Kind: object.IntegerKind, Value: int64(99)},
+			{Kind: object.NameKind, Value: "exit", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("Execute: %v", err) }
+	if got := context.OperandStack.Len(); got != 1 { t.Fatalf("operand depth = %d, want 1", got) }
+	value, err := context.OperandStack.Peek(0)
+	if err != nil || value.Kind != object.IntegerKind || value.Value != int64(99) {
+		t.Fatalf("nested repeat/loop result = %#v, %v; want 99", value, err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack = %d, want 0", got) }
+}
+
+func TestInterpreterStopTargetsNearestNestedStoppedScope(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 300)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.NameKind, Value: "stop", Executable: true},
+				{Kind: object.IntegerKind, Value: int64(500)}, // discarded by the inner stop
+			}},
+			{Kind: object.NameKind, Value: "stopped", Executable: true},
+			{Kind: object.IntegerKind, Value: int64(17)},
+		}},
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("Execute: %v", err) }
+	if got := context.OperandStack.Len(); got != 3 { t.Fatalf("operand depth = %d, want 3", got) }
+	top, err := context.OperandStack.Peek(0)
+	if err != nil || top.Kind != object.BooleanKind || top.Value != false { t.Fatalf("outer stopped result = %#v, %v; want false", top, err) }
+	middle, err := context.OperandStack.Peek(1)
+	if err != nil || middle.Kind != object.IntegerKind || middle.Value != int64(17) { t.Fatalf("outer continuation = %#v, %v; want 17", middle, err) }
+	inner, err := context.OperandStack.Peek(2)
+	if err != nil || inner.Kind != object.BooleanKind || inner.Value != true { t.Fatalf("inner stopped result = %#v, %v; want true", inner, err) }
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack = %d, want 0", got) }
+}
+
+func TestInterpreterErrorClearsExecutionReferencesAndCanBeReused(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 300)
+	if err != nil { t.Fatal(err) }
+	previous, err := NewExecutionStack(2)
+	if err != nil { t.Fatal(err) }
+	if err := previous.Push(object.Object{Kind: object.IntegerKind, Value: int64(700)}); err != nil { t.Fatal(err) }
+	context.ExecutionStack = previous
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+
+	failing := &object.Program{Objects: []object.Object{
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "missing_increment_268_name", Executable: true},
+			{Kind: object.IntegerKind, Value: int64(808)},
+		}},
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	if err := interpreter.Execute(failing); err == nil { t.Fatal("Execute succeeded, want undefined-name error") }
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack after error = %d, want 0", got) }
+	if context.ExecutionStack != previous { t.Fatal("context execution stack was not restored after error") }
+	if got := context.ExecutionStack.Len(); got != 1 { t.Fatalf("previous execution stack depth = %d, want 1", got) }
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if value != (object.Object{}) { t.Fatalf("execution backing slot %d retained reference: %#v", index, value) }
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(123)},
+	}}); err != nil { t.Fatalf("reuse Execute: %v", err) }
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Kind != object.IntegerKind || result.Value != int64(123) {
+		t.Fatalf("reused interpreter result = %#v, %v; want 123", result, err)
+	}
+	if context.ExecutionStack != previous { t.Fatal("context execution stack was not restored after reuse") }
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack after reuse = %d, want 0", got) }
+}
