@@ -1605,3 +1605,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run `50314577000` (#1744), Job `155201225165`：completed / failure；Jobs API 返回空 steps。
 - Runner Diagnostic Run `50314576656` (#1358), Job `155201222046`：completed / failure；Jobs API 返回空 steps。
 - 当前未取得 Go 命令输出，不能推断测试失败或通过；定向/全量测试、gofmt 和覆盖率仍待实际执行。CI runner 故障不阻塞后续开发。
+
+
+## 2026-12-18 BOS extended-header CRLF split-boundary recovery — Increment 194
+
+- [x] 新增 `TestLexBOSExtendedHeaderCRLFSplitBoundaryRecovery`，覆盖 BOS Token 128–131。
+- [x] 验证 CR/LF 跨越初始 3 字节头部和扩展 4 字节长度字段的两次读取时，只推进一个物理行。
+- [x] 扩展长度错误发生后，验证后续 Name(`tail`) 的位置为 offset 8 / 2:4，结束于 offset 12 / 2:8，重复 EOF 稳定。
+- [x] 测试集中于 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改；计划已归档。
+- [ ] gofmt、定向/全量测试、Race / Vet / 覆盖率未执行；没有实际 Go 命令输出，不标记通过。
