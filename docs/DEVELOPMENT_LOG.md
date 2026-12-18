@@ -802,3 +802,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 `TestParseBOSArrayReferenceGraphsEndToEnd`，从 BOS 原始字节流经 Lexer 和 Parser 验证共享数组引用与双节点循环引用。
 - 共享引用用例确认两个兄弟引用都独立物化为含整数 42 的数组；循环引用用例确认对象图被有限展开，并以循环闭合叶节点终止。
 - 测试归并在现有 `parser/parser_test.go`；未改动生产代码。Go 测试尚未执行，覆盖率未测量。
+## 2026-12-18 — Numeric range diagnostic tests
+
+- 补充端到端词法测试，覆盖 `scanWord` 中数字拼写有效但数值转换超出实现范围的 LexError 分支（radix uint64 overflow、decimal float64 overflow）。
+- 同时验证 `1e+`、`1.2.3`、`16#GG` 等不满足 PostScript 数字语法的词串仍作为 Name 返回，避免将普通名称误报为数值范围错误。
+- 测试归档于 `lexer/lexer_test.go`，提交 `cd9f77158ff4e6e7ddf269906feee7b6614b88d3`。尚未执行测试或覆盖率测量。
+
