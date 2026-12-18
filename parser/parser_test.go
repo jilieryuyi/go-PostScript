@@ -5878,3 +5878,51 @@ func TestCloneTokenValuePreservesAnySliceIdentityAcrossBinarySequence(t *testing
 		t.Fatalf("cross-container capacity-tail aliases diverged: top=%#v nested=%#v", clonedTopFull, clonedNestedFull)
 	}
 }
+
+func TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens(t *testing.T) {
+	backing := []any{int64(13), int64(17), int64(19)}
+	shared := backing[:2]
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       []lexer.BinaryObject{{Type: 1, Value: shared}},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.String, Value: shared},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+	}
+
+	parser := New(tokens)
+	clonedTop, ok := parser.tokens[0].Value.([]any)
+	if !ok {
+		t.Fatalf("first token payload type = %T, want []any", parser.tokens[0].Value)
+	}
+	clonedSequence, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	if !ok {
+		t.Fatalf("second token payload type = %T, want *BinaryObjectSequence", parser.tokens[1].Value)
+	}
+	clonedNested, ok := clonedSequence.Objects[0].Value.([]any)
+	if !ok {
+		t.Fatalf("nested object payload type = %T, want []any", clonedSequence.Objects[0].Value)
+	}
+	if len(clonedTop) != 2 || cap(clonedTop) != 3 ||
+		len(clonedNested) != 2 || cap(clonedNested) != 3 {
+		t.Fatalf("top/nested len-cap = %d/%d and %d/%d, want 2/3 for both",
+			len(clonedTop), cap(clonedTop), len(clonedNested), cap(clonedNested))
+	}
+	if &clonedTop[0] != &clonedNested[0] {
+		t.Fatal("New did not preserve []any backing identity across tokens and BOS payloads")
+	}
+
+	backing[0] = int64(99)
+	if clonedTop[0] != int64(13) || clonedNested[0] != int64(13) {
+		t.Fatalf("parser snapshot aliases caller backing: top=%#v nested=%#v", clonedTop, clonedNested)
+	}
+	clonedNested[1] = int64(23)
+	if clonedTop[1] != int64(23) {
+		t.Fatalf("cross-token shared clone diverged: top=%#v nested=%#v", clonedTop, clonedNested)
+	}
+	clonedTop[:cap(clonedTop)][2] = int64(29)
+	if clonedNested[:cap(clonedNested)][2] != int64(29) {
+		t.Fatal("cross-token capacity-tail alias was not preserved")
+	}
+}
