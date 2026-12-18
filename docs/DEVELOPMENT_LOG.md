@@ -1,3 +1,14 @@
+## 2026-12-18 — Increment 19: control scope scheduling capacity boundaries
+
+- 静态审查 loop/repeat/stopped 的 marker 与过程体容量预检；stop 先检查结果压栈容量再移除 marker。
+- 新增 loop 精确容量/少一格测试，确认容量不足时过程体操作数不被消费。
+- 新增 repeat 与 stopped 精确容量测试，检查结果栈及 marker 正常收尾。
+- 新增 stopped 正常结束但 OperandStack 已满的测试，确认返回 `ErrStackOverflow`、已完成过程体副作用保留、execution stack 清空。
+- 复用既有 stop 溢出失败原子性测试，未重复添加相同覆盖。
+- 所有新增测试集中在 `vm/vm_test.go`；未新增测试文件，未修改生产代码。测试提交：`cbae5b2680037122cdeaeee13ee9ef6b2168bb7e`。
+- 增量计划：`docs/plans/2026-12-18-development-increment-19.md`。
+- 测试为已编写、待执行；未声称 gofmt、`go test ./...`、Race、Fuzz 或 Vet 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+
 ## 2026-12-18 — Increment 18: execution budget exhaustion and marker cleanup
 
 - 静态审查 Tick 调用：普通执行对象和控制 marker 会消耗预算；预算耗尽由 Execute 返回 `ErrExecutionLimit`，defer 清空执行栈并恢复调用方 execution stack。
