@@ -7,7 +7,8 @@
 - 复用既有 stop 溢出失败原子性测试，未重复添加相同覆盖。
 - 所有新增测试集中在 `vm/vm_test.go`；未新增测试文件，未修改生产代码。测试提交：`cbae5b2680037122cdeaeee13ee9ef6b2168bb7e`。
 - 增量计划：`docs/plans/2026-12-18-development-increment-19.md`。
-- 测试为已编写、待执行；未声称 gofmt、`go test ./...`、Race、Fuzz 或 Vet 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+- Go CI Run `50281495044`（#1590）Job `155088657663` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50281494990`（#1204）Job `155088657209` 同样无 steps/logs。
+- 无真实 Go 命令执行证据；未声称 gofmt、`go test ./...`、Race、Fuzz 或 Vet 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
 
 ## 2026-12-18 — Increment 18: execution budget exhaustion and marker cleanup
 
