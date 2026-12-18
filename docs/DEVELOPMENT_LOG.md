@@ -3372,3 +3372,11 @@
 
 - Test commit: 97461a0de9915064222f0598d9d5c9d3ed9e8581; formatting follow-up commit: 1efc2b9300d00c9fe27d7a2d17bea2783cfb157d.
 - CI Go run 50376851441 and Runner Diagnostic run 50376850749 both failed before executing steps (runner_id=0, empty runner_name, steps=[]). This is a runner infrastructure failure, not a test result. Local Go test execution remains unavailable; validation is unverified.
+
+
+### Increment 366 — Dictionary repeated CopyFrom merge order and snapshot stability
+- Added one grouped regression test to existing object/object_test.go; no new test file and no production code changes.
+- Covered three successive CopyFrom rounds with overlapping and new keys, source-side deletion, stable destination insertion positions, and source-order appends.
+- Verified earlier snapshots remain unchanged and later scalar mutations in source/destination dictionaries are independent.
+- Plan: docs/plans/2026-12-19-dictionary-repeated-copy-merge-order-increment-366.md.
+- gofmt, focused Dictionary tests, and go test ./... have not yet been executed; runtime validation remains unverified.
