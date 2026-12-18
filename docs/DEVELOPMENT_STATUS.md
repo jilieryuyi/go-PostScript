@@ -1235,3 +1235,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`78e6650e0672a94800a1a4be35b08052169d43a3`；计划归档提交：`22058887d3d2b0203349a5176a3fb54a6d0bb838`。
 
+
+
+## 2026-12-18 BOS cycle Token text provenance — Increment 168
+
+- [x] 复查 Increment 167 的三节点循环测试，直接扩展既有测试，不新增文件。
+- [x] 为每个展开节点及循环闭合节点增加 `Token.Text` 断言。
+- [x] 期望文本由对应对象记录的 `BinaryArrayReference` 经 `fmt.Sprint` 得出，并与 `Token.Value` 分别核验。
+- [x] 确认循环闭合节点的文本来自被引用的根对象记录，而非其父节点或前一个遍历节点。
+- [x] 仅修改 `parser/parser_test.go`，无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-cycle-token-text-increment-168.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 与覆盖率待真实执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试扩展提交：`9b5bb9c3f9ba7920296e32c81a653dfe45c8635a`；计划提交：`ca5dfd4130d6943d54141ac6eb6c885b58787660`。
+
