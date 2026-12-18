@@ -1084,3 +1084,137 @@ func TestStringPutIntervalAndEmptySearch(t *testing.T) {
 	postText,_:=post.Value.(*object.String).Text()
 	if preText!=""||matchText!=""||postText!="abc" { t.Fatalf("empty search slices = %q / %q / %q",preText,matchText,postText) }
 }
+
+
+func TestTypeOperatorReturnsPostScriptTypeNames(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	tests:=[]struct{name string;value object.Object;want string}{
+		{name:"integer",value:object.Object{Kind:object.IntegerKind,Value:int64(1)},want:"integertype"},
+		{name:"real",value:object.Object{Kind:object.RealKind,Value:1.5},want:"realtype"},
+		{name:"boolean",value:object.Object{Kind:object.BooleanKind,Value:true},want:"booleantype"},
+		{name:"string",value:object.Object{Kind:object.StringKind,Value:"abc"},want:"stringtype"},
+		{name:"literal name",value:object.Object{Kind:object.LiteralNameKind,Value:"x"},want:"nametype"},
+		{name:"array",value:object.Object{Kind:object.ArrayKind,Children:[]object.Object{}},want:"arraytype"},
+		{name:"procedure",value:object.Object{Kind:object.ProcedureKind},want:"arraytype"},
+		{name:"dictionary",value:object.Object{Kind:object.DictionaryKind,Value:func()*object.Dictionary{d,_:=object.NewDictionary(2);return d}()},want:"dicttype"},
+		{name:"operator",value:object.Object{Kind:object.OperatorKind,Value:"add"},want:"operatortype"},
+		{name:"null",value:object.Object{Kind:object.NullKind},want:"nulltype"},
+	}
+	for _,test:=range tests {
+		t.Run(test.name,func(t *testing.T){
+			context,_:=NewExecutionContext(4,2,100)
+			_ = context.OperandStack.Push(test.value)
+			if err:=registry.Execute("type",context);err!=nil { t.Fatal(err) }
+			got,err:=context.OperandStack.Pop()
+			if err!=nil||got.Kind!=object.LiteralNameKind||got.Value!=test.want { t.Fatalf("type result = %#v, %v; want %q",got,err,test.want) }
+		})
+	}
+}
+
+func TestAccessOperatorsRestrictSharedRuntimeComposites(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	array:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(1)}})
+	context,_:=NewExecutionContext(8,2,100)
+	_ = context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:array})
+	_ = context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:array})
+	if err:=registry.Execute("readonly",context);err!=nil { t.Fatal(err) }
+	if array.Access()!=object.ReadOnly { t.Fatalf("array access = %v",array.Access()) }
+	if err:=array.Put(0,object.Object{Kind:object.IntegerKind,Value:int64(2)});err==nil { t.Fatal("readonly array accepted mutation") }
+	alias,_:=context.OperandStack.Pop()
+	if alias.Value!=array { t.Fatal("readonly replaced shared array identity") }
+
+	str:=object.StringFromText("abc")
+	_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:str})
+	if err:=registry.Execute("executeonly",context);err!=nil { t.Fatal(err) }
+	if str.Access()!=object.ExecuteOnly||!str.CanExecute() { t.Fatalf("executeonly access = %v",str.Access()) }
+	if _,err:=str.Get(0);err==nil { t.Fatal("executeonly string remained readable") }
+
+	dict,_:=object.NewDictionary(2)
+	_ = dict.Put(object.Object{Kind:object.LiteralNameKind,Value:"k"},object.Object{Kind:object.IntegerKind,Value:int64(1)})
+	_ = context.OperandStack.Push(object.Object{Kind:object.DictionaryKind,Value:dict})
+	if err:=registry.Execute("noaccess",context);err!=nil { t.Fatal(err) }
+	if dict.Access()!=object.NoAccess { t.Fatalf("dictionary access = %v",dict.Access()) }
+	if _,_,err:=dict.Get(object.Object{Kind:object.LiteralNameKind,Value:"k"});err==nil { t.Fatal("noaccess dictionary remained readable") }
+	if err:=dict.Put(object.Object{Kind:object.LiteralNameKind,Value:"x"},object.Object{Kind:object.NullKind});err==nil { t.Fatal("noaccess dictionary remained writable") }
+}
+
+func TestInterpreterNormalizesLiteralArraysIntoSharedRuntimeReferences(t *testing.T) {
+	context,_:=NewExecutionContext(12,2,100)
+	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),20)
+	if err!=nil { t.Fatal(err) }
+	program:=&object.Program{Objects:[]object.Object{
+		{Kind:object.ArrayKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(4)}}},
+		{Kind:object.NameKind,Value:"dup",Executable:true},
+		{Kind:object.NameKind,Value:"readonly",Executable:true},
+	}}
+	if err:=interpreter.Execute(program);err!=nil { t.Fatal(err) }
+	first,_:=context.OperandStack.Pop()
+	second,_:=context.OperandStack.Pop()
+	a,ok:=first.Value.(*object.Array)
+	b,bok:=second.Value.(*object.Array)
+	if !ok||!bok||a!=b { t.Fatalf("literal array aliases were not normalized to same reference: %#v / %#v",first,second) }
+	if a.Access()!=object.ReadOnly { t.Fatalf("aliased array access = %v",a.Access()) }
+}
+
+func TestCvxAndCvlitConvertNamesAndCompositeAttributes(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	context,_:=NewExecutionContext(8,2,100)
+	_ = context.OperandStack.Push(object.Object{Kind:object.LiteralNameKind,Value:"sample"})
+	if err:=registry.Execute("cvx",context);err!=nil { t.Fatal(err) }
+	name,_:=context.OperandStack.Peek(0)
+	if name.Kind!=object.NameKind||!name.Executable { t.Fatalf("cvx name = %#v",name) }
+	if err:=registry.Execute("cvlit",context);err!=nil { t.Fatal(err) }
+	name,_=context.OperandStack.Pop()
+	if name.Kind!=object.LiteralNameKind||name.Executable { t.Fatalf("cvlit name = %#v",name) }
+	array:=object.Object{Kind:object.ArrayKind,Value:object.ArrayFrom(nil)}
+	_ = context.OperandStack.Push(array)
+	if err:=registry.Execute("cvx",context);err!=nil { t.Fatal(err) }
+	converted,_:=context.OperandStack.Pop()
+	if !converted.Executable { t.Fatalf("cvx array executable = %#v",converted) }
+	_ = context.OperandStack.Push(converted)
+	if err:=registry.Execute("cvlit",context);err!=nil { t.Fatal(err) }
+	converted,_=context.OperandStack.Pop()
+	if converted.Executable { t.Fatalf("cvlit array executable = %#v",converted) }
+}
+
+func TestNumericAndNameConversionOperators(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	tests:=[]struct{name,op string;input object.Object;wantKind object.Kind;want any}{
+		{name:"cvi integer",op:"cvi",input:object.Object{Kind:object.RealKind,Value:3.9},wantKind:object.IntegerKind,want:int64(3)},
+		{name:"cvi negative",op:"cvi",input:object.Object{Kind:object.RealKind,Value:-3.9},wantKind:object.IntegerKind,want:int64(-3)},
+		{name:"cvi string",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"42.8"},wantKind:object.IntegerKind,want:int64(42)},
+		{name:"cvr integer",op:"cvr",input:object.Object{Kind:object.IntegerKind,Value:int64(7)},wantKind:object.RealKind,want:float64(7)},
+		{name:"cvr string",op:"cvr",input:object.Object{Kind:object.StringKind,Value:"2.25"},wantKind:object.RealKind,want:float64(2.25)},
+		{name:"cvn string",op:"cvn",input:object.Object{Kind:object.StringKind,Value:"token"},wantKind:object.NameKind,want:"token"},
+		{name:"cvn literal name",op:"cvn",input:object.Object{Kind:object.LiteralNameKind,Value:"token"},wantKind:object.NameKind,want:"token"},
+	}
+	for _,test:=range tests {
+		t.Run(test.name,func(t *testing.T){
+			context,_:=NewExecutionContext(4,2,100)
+			_ = context.OperandStack.Push(test.input)
+			if err:=registry.Execute(test.op,context);err!=nil { t.Fatal(err) }
+			got,err:=context.OperandStack.Pop()
+			if err!=nil||got.Kind!=test.wantKind||got.Value!=test.want { t.Fatalf("%s result = %#v, %v; want kind=%v value=%v",test.op,got,err,test.wantKind,test.want) }
+		})
+	}
+}
+
+func TestConversionsAndAccessFailuresPreserveOperands(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	tests:=[]struct{name,op string;input object.Object}{
+		{name:"cvi invalid text",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"not-a-number"}},
+		{name:"cvi overflow",op:"cvi",input:object.Object{Kind:object.RealKind,Value:math.Inf(1)}},
+		{name:"cvr invalid type",op:"cvr",input:object.Object{Kind:object.BooleanKind,Value:true}},
+		{name:"cvn invalid type",op:"cvn",input:object.Object{Kind:object.IntegerKind,Value:int64(1)}},
+		{name:"type invalid",op:"type",input:object.Object{Kind:object.InvalidKind}},
+		{name:"readonly scalar",op:"readonly",input:object.Object{Kind:object.IntegerKind,Value:int64(1)}},
+	}
+	for _,test:=range tests {
+		t.Run(test.name,func(t *testing.T){
+			context,_:=NewExecutionContext(4,2,100)
+			_ = context.OperandStack.Push(test.input)
+			if err:=registry.Execute(test.op,context);err==nil { t.Fatal("invalid operand accepted") }
+			if context.OperandStack.Len()!=1 { t.Fatalf("failure consumed operand: depth=%d",context.OperandStack.Len()) }
+		})
+	}
+}
