@@ -1,3 +1,10 @@
+## 2026-12-18 — Overlapping BOS nested-reference independence increment 91
+
+- Strengthened `TestParseBinaryObjectSequenceOverlappingArrayRanges`: overlapping top-level array ranges now share a nested Type 9 array record, itself referencing integer 11.
+- Verified three independent materializations of that nested record, then mutated one leaf and asserted the other two copies remained unchanged.
+- No production changes, no new test function or file. Test commit: `60f7932aad0b8f13d5034f9edeb5d20d8664fbe9`; plan: `docs/plans/2026-12-18-parser-coverage-increment-91.md`.
+- Go tests and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
 ### Increment 90 — exact CI evidence
 
 - Go CI Run `50286012588` (#1604), Job `155104058175`: failure; Jobs API returned `steps=null`, `logs_url=null`.
