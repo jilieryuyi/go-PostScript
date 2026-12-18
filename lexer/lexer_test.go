@@ -5675,6 +5675,66 @@ func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 // TestLexBinaryTokenErrorsLeaveDeterministicNextState verifies that a rejected
 // binary token consumes only the bytes required to identify the error. A
 // subsequent Next call must begin at the first byte after that consumed prefix.
+func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		wantNext Position
+		wantText string
+		wantEOF Position
+	}{
+		{
+			name: "fixed-width-payload-remains-unconsumed-after-truncation",
+			source: append([]byte{132, '\r', '\n'}, []byte("tail")...),
+			wantNext: Position{Offset: 3, Line: 2, Column: 1},
+			wantText: "tail",
+			wantEOF: Position{Offset: 7, Line: 2, Column: 5},
+		},
+		{
+			name: "long-string-length-header-consumed-before-truncated-payload",
+			source: append([]byte{143, '\r', '\n'}, []byte("tail")...),
+			wantNext: Position{Offset: 3, Line: 2, Column: 1},
+			wantText: "tail",
+			wantEOF: Position{Offset: 7, Line: 2, Column: 5},
+		},
+		{
+			name: "short-string-truncated-payload-prefix-remains-unconsumed",
+			source: []byte{142, 3, 'x', '\r'},
+			wantNext: Position{Offset: 2, Line: 1, Column: 3},
+			wantText: "x",
+			wantEOF: Position{Offset: 4, Line: 2, Column: 1},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New(tt.source)
+			_, err := lexer.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("first Next() error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want binary token start", lexErr.Position)
+			}
+			next, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() after truncated binary token: %v", err)
+			}
+			if next.Kind != Name || next.Text != tt.wantText || next.Start != tt.wantNext {
+				t.Errorf("recovery token = %#v, want Name %q at %+v", next, tt.wantText, tt.wantNext)
+			}
+			eof, err := lexer.Next()
+			if err != nil || eof.Kind != EOF || eof.Start != tt.wantEOF || eof.End != tt.wantEOF {
+				t.Errorf("EOF after recovery = %#v, error = %v; want stable EOF at %+v", eof, err, tt.wantEOF)
+			}
+			repeated, err := lexer.Next()
+			if err != nil || repeated.Kind != EOF || repeated.Start != eof.Start || repeated.End != eof.End {
+				t.Errorf("repeated EOF = %#v, error = %v; want same EOF", repeated, err)
+			}
+		})
+	}
+}
+
 func TestLexBinaryTokenErrorsLeaveDeterministicNextState(t *testing.T) {
 	resolver := SystemNameResolverFunc(func(uint32) (string, bool) {
 		return "", false
