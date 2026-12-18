@@ -2574,3 +2574,14 @@
 - Go CI run 50358329655 and Runner Diagnostic run 50358329817 both concluded failure.
 - Jobs 155353473780 and 155353473269 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available; the cause remains unknown.
 - Local gofmt, focused VM test, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
+
+
+### Increment 308 — Nested dictionary shadowing across undef/store/where/load
+- Audited existing nested-scope, store, undef, where, and load tests to avoid duplicating their isolated coverage.
+- Added `TestInterpreterUndefRevealsOuterDefinitionAndStoreUpdatesIt` to existing `vm/vm_test.go`.
+- The integration program enters an inner dictionary with a shadowing key, verifies `where` identifies the inner dictionary, removes that key with `undef`, then verifies `where` and executable lookup fall back to userdict.
+- It subsequently runs `store` and confirms the newly visible outer definition is updated; after `end`, dictionary-stack identities/depth and both dictionary contents are checked.
+- No production code or additional test file was changed.
+- Plan: `docs/plans/2026-12-19-nested-dictionary-undef-store-visibility-increment-308.md`.
+- Test commit: `c401c432769dda3ac5d52a93b1e3a1fc097ac01b`.
+- Validation: local gofmt, focused VM test, and `go test ./...` have not been executed and remain unverified. Initial push-workflow lookup returned no runs; follow-up inspection pending.
