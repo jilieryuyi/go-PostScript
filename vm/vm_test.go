@@ -7140,3 +7140,103 @@ func TestExecuteFailurePreservesCompletedPermanentDictionaryDefinition(t *testin
 		t.Fatalf("dictionary depth after reuse = %d, want %d", context.DictionaryStack.Len(), len(baseEntries))
 	}
 }
+
+
+func TestExecuteFailurePreservesCompletedStoreAndUndefEffects(t *testing.T) {
+	for _, operation := range []string{"store", "undef"} {
+		t.Run(operation, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			key := object.Object{Kind: object.LiteralNameKind, Value: "increment_307_dictionary_value"}
+			initial := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+			updated := object.Object{Kind: object.IntegerKind, Value: int64(307)}
+			if err := context.UserDictionary.Put(key, initial); err != nil {
+				t.Fatal(err)
+			}
+			baseEntries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+			systemDictionary, userDictionary := context.SystemDictionary, context.UserDictionary
+
+			var program []object.Object
+			if operation == "store" {
+				program = []object.Object{
+					key,
+					updated,
+					{Kind: object.NameKind, Value: "store", Executable: true},
+				}
+			} else {
+				program = []object.Object{
+					{Kind: object.NameKind, Value: "userdict", Executable: true},
+					key,
+					{Kind: object.NameKind, Value: "undef", Executable: true},
+				}
+			}
+			program = append(program, object.Object{
+				Kind: object.NameKind, Value: "increment_307_missing_name", Executable: true,
+			})
+			err = interpreter.Execute(&object.Program{Objects: program})
+			if !errors.Is(err, ErrUndefinedName) {
+				t.Fatalf("Execute error = %v, want ErrUndefinedName", err)
+			}
+
+			if context.DictionaryStack.Len() != len(baseEntries) {
+				t.Fatalf("dictionary depth after %s failure = %d, want %d", operation, context.DictionaryStack.Len(), len(baseEntries))
+			}
+			for index, dictionary := range baseEntries {
+				if context.DictionaryStack.values[index] != dictionary {
+					t.Fatalf("%s changed dictionary-stack entry %d", operation, index)
+				}
+			}
+			if context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
+				t.Fatalf("%s changed permanent dictionary metadata", operation)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("%s left %d operand values after failure, want 0", operation, context.OperandStack.Len())
+			}
+			if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+				t.Fatalf("%s did not clean up execution state", operation)
+			}
+
+			got, found, err := userDictionary.Get(key)
+			if err != nil {
+				t.Fatalf("read userdict after %s: %v", operation, err)
+			}
+			if operation == "store" {
+				if !found || got.Kind != updated.Kind || got.Value != updated.Value {
+					t.Fatalf("stored value after failure = %#v, found %v; want %#v", got, found, updated)
+				}
+				if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+					{Kind: object.NameKind, Value: "increment_307_dictionary_value", Executable: true},
+				}}); err != nil {
+					t.Fatalf("resolve stored value after failure: %v", err)
+				}
+				resolved, err := context.OperandStack.Pop()
+				if err != nil || resolved.Kind != updated.Kind || resolved.Value != updated.Value {
+					t.Fatalf("resolved stored value = %#v, %v; want %#v", resolved, err, updated)
+				}
+			} else {
+				if found {
+					t.Fatalf("undef deletion was rolled back: found %#v", got)
+				}
+				err := interpreter.Execute(&object.Program{Objects: []object.Object{
+					{Kind: object.NameKind, Value: "increment_307_dictionary_value", Executable: true},
+				}})
+				if !errors.Is(err, ErrUndefinedName) {
+					t.Fatalf("lookup after undef = %v, want ErrUndefinedName", err)
+				}
+			}
+			if context.DictionaryStack.Len() != len(baseEntries) {
+				t.Fatalf("dictionary depth after %s interpreter reuse = %d, want %d", operation, context.DictionaryStack.Len(), len(baseEntries))
+			}
+			if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+				t.Fatalf("%s left execution state attached after reuse", operation)
+			}
+		})
+	}
+}
