@@ -7609,3 +7609,42 @@ func TestNestedArraySliceAccessSnapshotsAcrossAncestorRestrictions(t *testing.T)
 		t.Fatal("grandchild access restriction was reversible")
 	}
 }
+
+
+// TestCompositeSliceAccessCannotBeElevatedAcrossNestedViews exercises the
+// permission inheritance and non-escalation matrix for both composite types.
+func TestCompositeSliceAccessCannotBeElevatedAcrossNestedViews(t *testing.T) {
+	t.Run("array", func(t *testing.T) {
+		root := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
+		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		child, err := root.Slice(0, 2)
+		if err != nil { t.Fatalf("ReadOnly root Slice: %v", err) }
+		grandchild, err := child.Slice(0, 1)
+		if err != nil { t.Fatalf("ReadOnly child Slice: %v", err) }
+		for name, view := range map[string]*Array{"child": child, "grandchild": grandchild} {
+			if view.Access() != ReadOnly { t.Errorf("%s access = %v, want ReadOnly", name, view.Access()) }
+			if err := view.SetAccess(ReadWrite); err == nil { t.Errorf("%s access escalation to ReadWrite succeeded", name) }
+			if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil { t.Errorf("%s allowed write with ReadOnly access", name) }
+		}
+		if got, err := root.Get(0); err != nil || got.Value != int64(1) {
+			t.Fatalf("root changed after rejected escalation: %#v, %v", got, err)
+		}
+	})
+
+	t.Run("string", func(t *testing.T) {
+		root := NewString([]byte("ab"))
+		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		child, err := root.Slice(0, 2)
+		if err != nil { t.Fatalf("ReadOnly root Slice: %v", err) }
+		grandchild, err := child.Slice(0, 1)
+		if err != nil { t.Fatalf("ReadOnly child Slice: %v", err) }
+		for name, view := range map[string]*String{"child": child, "grandchild": grandchild} {
+			if view.Access() != ReadOnly { t.Errorf("%s access = %v, want ReadOnly", name, view.Access()) }
+			if err := view.SetAccess(ReadWrite); err == nil { t.Errorf("%s access escalation to ReadWrite succeeded", name) }
+			if err := view.Put(0, 'X'); err == nil { t.Errorf("%s allowed write with ReadOnly access", name) }
+		}
+		if got, err := root.Text(); err != nil || got != "ab" {
+			t.Fatalf("root changed after rejected escalation: %q, %v", got, err)
+		}
+	})
+}
