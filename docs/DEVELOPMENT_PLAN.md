@@ -941,3 +941,13 @@ go test -cover ./...
 
 
 - P35-07 验证结果：Go CI #1422（Run 50254909268）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；未执行 checkout、Go tests、Fuzz seeds 或 coverage。保持 Pending，不归因于源码。
+
+
+## 增量计划 2026-12-18-36：Atom payload helper 非原子 Token 矩阵
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-36.md
+
+- P36-01 至 P36-04、P36-06：已完成（确认 helper 职责、覆盖 EOF/Illegal/各复合分隔符/BOS/Homogeneous Number Array/未知 kind、测试集中和计划归档）。
+- P36-05：待执行；需真实运行 Parser tests 并生成 coverprofile。
+- validateAtomPayload 只校验原子 Token payload；结构及未知 kind 由 parseObject 分发/拒绝。本轮不修改生产代码、不新增测试文件。
+- Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
