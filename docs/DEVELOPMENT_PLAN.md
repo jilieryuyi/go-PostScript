@@ -227,3 +227,11 @@
 - [x] Add `{ 1` end-to-end case asserting nil Program, `*SyntaxError`, EOF position (`Offset:3, Line:1, Column:4`) and exact diagnostic.
 - [x] Reuse `TestParseSourceEndToEnd` in `parser/parser_test.go`; no new test file or top-level test.
 - [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; record only actual results.
+
+
+### Increment 119 — malformed atom Parser integration
+
+- [x] Audit confirms `TestValidateAtomPayload` already exercises valid / invalid helper payloads; avoid duplicating those assertions.
+- [x] Add `TestParseRejectsMalformedAtomPayloads` with eight malformed payload families, checking nil Program, `*SyntaxError`, exact token position, and diagnostic.
+- [x] Reuse `parser/parser_test.go`; no new test file.
+- [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; record actual results.
