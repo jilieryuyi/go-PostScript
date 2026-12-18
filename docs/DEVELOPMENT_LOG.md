@@ -1,3 +1,9 @@
+## 2026-12-18 — Increment 87 CI 复核
+
+- Go CI Run 50285042737（#1601）Job 155100704065 failure；Runner Diagnostic Run 50285042522（#1215）Job 155100702066 failure。
+- 两个 Job 的 Jobs API 均返回 `steps=null`、`logs_url=null`，没有可审计 Go 命令输出或 coverage artifact。
+- 本轮测试实现完成但未执行验证；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。Runner 故障不阻塞后续开发，也不作为测试通过证据。
+
 ## 2026-12-18 — Nested BOS reference-path unwind increment 87
 
 - 扩展 TestBinaryObjectNodeRestoresReferencePathAfterChildFailure：根 Type 9 数组包含两个嵌套数组分支；第一分支成功，第二分支在叶子整数载荷处失败。
