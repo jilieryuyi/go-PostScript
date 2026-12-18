@@ -3786,3 +3786,5 @@
 - Reused the existing VM test file; no new test file.
 - Plan archive: `docs/plans/2026-12-19-vm-array-copy-object-identity-increment-403.md`.
 - gofmt and Go tests have not yet been executed; validation remains unverified.
+
+- CI follow-up: Runner Diagnostic run 50386886041 and Go CI run 50386886010 both failed with job `steps=null`; no validation steps ran. Local gofmt and Go tests remain unverified.
