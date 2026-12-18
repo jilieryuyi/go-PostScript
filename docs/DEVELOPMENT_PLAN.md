@@ -777,3 +777,13 @@ go test -cover ./...
 - P19-06：进行中；Go CI #1402 Job 重试后已排队，尚无 steps / logs / artifact。
 - 核对 Next / All、Word / Name、String / Hex / ASCII85 与数字语法范围；现有 lexer/lexer_test.go 已有主要正反边界用例，未发现可证实的新漏测分支。
 - 未新增重复测试或生产代码改动；Lexer / Parser coverage profile 未生成，100% 未验收。
+
+
+## 增量计划 2026-12-18-20：二进制 Token 扫描器入口状态防护
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-20.md`
+
+- P20-01 至 P20-04、P20-06：已完成。
+- P20-05：未完成；尚无可用 Go 测试 / CI coverage 证据。
+- 修复 `scanBinary` 在读取 introducer 前未检查非法负偏移的问题；将负偏移与超出输入长度用例并入现有 `TestScanBinaryEntryGuards`，保持测试文件按模块集中。
+- 本轮仅完成 GitHub 文件回读验证，未声称 Go 测试通过；Lexer / Parser 100% coverage 仍未验收。
