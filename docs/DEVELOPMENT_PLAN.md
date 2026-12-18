@@ -1225,3 +1225,12 @@ go test -cover ./...
 - P65-04：待可用 Go runner 执行全量测试。
 - P65-05：待生成 parser.cover，按真实未覆盖语句补测并验收 100.0%。
 - 本轮不新增重复测试，不修改生产代码；静态对应不等同于语句覆盖率。
+
+## 增量计划 2026-12-18-66：减少文档变更触发 Runner 诊断
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-66.md`
+
+- P66-01 至 P66-03：已完成；移除 `.github/workflows/runner-diagnostic.yml` 的 `docs/**` push / pull_request 触发条件，保留 Go 源码、模块文件、workflow 变更和手动触发。
+- P66-04：待后续代码变更验证 Runner 能否启动并返回步骤。
+- P66-05：待真实 go test 与 Lexer/Parser coverprofile。
+- 本轮为 CI 触发噪声治理，不表示 Runner 分配问题已解决。
