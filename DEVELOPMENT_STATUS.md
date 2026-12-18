@@ -109,3 +109,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added grouped tests in vm/vm_test.go for nested views and access failures.
 - [x] No production changes or new test file.
 - [ ] Local formatting/tests not executed; CI pending.
+
+- Batch 16 CI #2224 and diagnostic #1838 failed. Local formatting/tests not run; no pass claimed and no unsupported root-cause attribution.
