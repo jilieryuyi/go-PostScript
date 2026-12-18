@@ -1,3 +1,16 @@
+## 2026-12-18 Parser BOS 重叠嵌套引用增量 91
+
+- [x] 审查顶层对象数量、尾部对象引用与重叠区间覆盖。
+- [x] 扩展重叠区间 fixture，使两个顶层引用共享 Type 9 嵌套数组记录。
+- [x] 验证共享嵌套记录经由三个路径分别完整展开。
+- [x] 通过修改一份 AST 叶节点验证另外两份展开结果不发生 alias。
+- [x] 测试集中在 parser/parser_test.go 既有函数，无新增测试函数或文件。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：60f7932aad0b8f13d5034f9edeb5d20d8664fbe9；计划：docs/plans/2026-12-18-parser-coverage-increment-91.md。
+
 ### Increment 90 — CI 原始记录
 
 - Go CI Run `50286012588`（#1604），Job `155104058175`：failure，`steps=null`、`logs_url=null`。
