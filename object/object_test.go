@@ -295,12 +295,12 @@ func TestArrayMutationAccessAndSlices(t *testing.T) {
 	if slice.Len() != 2 { t.Fatalf("slice Len = %d, want 2", slice.Len()) }
 	if err := slice.Put(0, Object{Kind: IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
 	value, _ = array.Get(1)
-	if value.Value != int64(42) { t.Fatal("slice mutation changed source array") }
+	if value.Value != int64(7) { t.Fatal("slice mutation was not visible in source array") }
 	snapshot, err := array.Values()
 	if err != nil { t.Fatal(err) }
 	snapshot[1] = Object{Kind: NullKind}
 	value, _ = array.Get(1)
-	if value.Value != int64(42) { t.Fatal("Values snapshot changed source array") }
+	if value.Value != int64(7) { t.Fatal("Values snapshot changed source array") }
 	if err := array.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
 	if err := array.Put(0, Object{}); err == nil { t.Fatal("write to read-only array succeeded") }
 	if err := array.SetAccess(ExecuteOnly); err == nil { t.Fatal("array permission escalation succeeded") }
