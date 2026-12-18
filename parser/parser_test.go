@@ -9611,3 +9611,51 @@ func TestParseBOSEmptyCharacterObjectsAtDataBoundaryEndToEnd(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseBOSSharedCharacterStorageEndToEnd(t *testing.T) {
+	encodings := []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := bosParserObject(5, 4, 24, encoding.little)
+			payload = append(payload, bosParserObject(5, 4, 24, encoding.little)...)
+			payload = append(payload, bosParserObject(3, 2, 26, encoding.little)...)
+			payload = append(payload, 'a', 'b', 'c', 'd')
+			source := append([]byte{encoding.tokenType, 3, 0, 28}, payload...)
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+				t.Fatalf("program root = %#v, want one array node", program.Nodes)
+			}
+			children := program.Nodes[0].Children
+			if len(children) != 3 {
+				t.Fatalf("root child count = %d, want 3", len(children))
+			}
+			wants := []struct {
+				kind lexer.Kind
+				value string
+			}{
+				{kind: lexer.String, value: "abcd"},
+				{kind: lexer.String, value: "abcd"},
+				{kind: lexer.LiteralName, value: "cd"},
+			}
+			for i, want := range wants {
+				if children[i].Token.Kind != want.kind || children[i].Token.Value != want.value {
+					t.Errorf("child %d = %v/%#v, want %v/%#v", i, children[i].Token.Kind, children[i].Token.Value, want.kind, want.value)
+				}
+			}
+		})
+	}
+}
