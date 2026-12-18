@@ -8,7 +8,8 @@
 - [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：`f5e6b06392b5d47545b1530785ce09dc80c6ae3a`、`a4b71f84ce78fbae033c22c68bd628e91f6122cd`、`a78290b378ac72fee9bbcd7376cda0cf8decfe23`；计划：`docs/plans/2026-12-18-development-increment-16.md`。
-- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+- Go CI Run `50280651941`（#1587）Job `155085800865` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50280651938`（#1201）Job `155085799814` 同样无 steps/logs。
+- 未修改生产代码，未新增测试文件；Runner 未提供实际命令证据，测试为已编写、待执行，不标记通过。
 
 ## 2026-12-18 增量 15：exit / stop 无匹配作用域时的失败原子性
 
