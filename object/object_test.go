@@ -2929,3 +2929,62 @@ func TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionaryDeleteKeepsAdjacentIntegerAndRealKeysDistinct(t *testing.T) {
+	integerKey := Object{Kind: IntegerKind, Value: int64((1 << 53) + 1)}
+	realKey := Object{Kind: RealKind, Value: float64(1 << 53)}
+	integerValue := Object{Kind: StringKind, Value: "integer"}
+	realValue := Object{Kind: StringKind, Value: "real"}
+
+	dictionary, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(integerKey, integerValue); err != nil {
+		t.Fatalf("Put adjacent integer key: %v", err)
+	}
+	if err := dictionary.Put(realKey, realValue); err != nil {
+		t.Fatalf("Put rounded real key: %v", err)
+	}
+	if dictionary.Len() != 2 {
+		t.Fatalf("Len with adjacent integer/real keys = %d, want 2", dictionary.Len())
+	}
+
+	deleted, found, err := dictionary.Delete(realKey)
+	if err != nil || !found || deleted.Value != "real" {
+		t.Fatalf("Delete(real) = %#v found=%v err=%v, want real value", deleted, found, err)
+	}
+	got, found, err := dictionary.Get(integerKey)
+	if err != nil || !found || got.Value != "integer" {
+		t.Fatalf("adjacent integer after Delete(real) = %#v found=%v err=%v", got, found, err)
+	}
+	if _, found, err := dictionary.Get(realKey); err != nil || found {
+		t.Fatalf("real key after Delete(real) found=%v err=%v, want absent", found, err)
+	}
+
+	// A real lookup/deletion must not alias the adjacent integer even when the
+	// real key is absent from the dictionary.
+	before := dictionary.Entries()
+	if deleted, found, err := dictionary.Delete(realKey); err != nil || found || !reflect.DeepEqual(deleted, Object{}) {
+		t.Fatalf("Delete(absent real alias) = %#v found=%v err=%v, want zero,false,nil", deleted, found, err)
+	}
+	if !reflect.DeepEqual(dictionary.Entries(), before) {
+		t.Fatalf("absent real deletion changed entries: got %#v want %#v", dictionary.Entries(), before)
+	}
+
+	if err := dictionary.Put(realKey, realValue); err != nil {
+		t.Fatalf("reinsert real key: %v", err)
+	}
+	deleted, found, err = dictionary.Delete(integerKey)
+	if err != nil || !found || deleted.Value != "integer" {
+		t.Fatalf("Delete(integer) = %#v found=%v err=%v, want integer value", deleted, found, err)
+	}
+	got, found, err = dictionary.Get(realKey)
+	if err != nil || !found || got.Value != "real" {
+		t.Fatalf("real key after Delete(integer) = %#v found=%v err=%v", got, found, err)
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("Len after deleting adjacent integer = %d, want 1", dictionary.Len())
+	}
+}
