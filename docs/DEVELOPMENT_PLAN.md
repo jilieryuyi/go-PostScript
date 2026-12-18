@@ -2332,3 +2332,22 @@ Pin down the shallow-copy contract for composite Object values copied through Di
 
 ## Scope
 Test-only increment. This test documents shallow composite-value sharing, not recursive deep-copy behavior. CI failures remain non-blocking, but unexecuted tests must not be reported as passing.
+
+
+# Increment 376 — Dictionary CopyFrom composite Children append boundaries
+
+## Goal
+Specify the slice-header boundary of the existing shallow-copy contract: CopyFrom preserves the composite Object's Children backing-array alias at copy time, but each copied Object retains its own slice length/capacity header. Appends within shared capacity can expose writes through reslicing; an append that reallocates detaches subsequent element mutations.
+
+## Checklist
+- [x] Inspect the Increment 375 test and keep related coverage in object/object_test.go.
+- [x] Add grouped subtests for append within shared capacity and append beyond capacity.
+- [x] Verify append updates only the appending slice header's length.
+- [x] Verify elements written within the shared backing array remain visible through the other slice after reslicing.
+- [x] Verify append beyond capacity reallocates and subsequent element mutation is isolated.
+- [x] Keep production code unchanged; no new test file.
+- [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution is not available/confirmed in this turn.
+- [ ] Inspect push CI result; do not block subsequent development on infrastructure failure.
+
+## Semantics
+This is intentionally a shallow-copy contract, not deep-copy behavior. Appending does not synchronize slice headers between copied Object values. The test uses local Object values returned by Get to make the header and backing-array behavior explicit.
