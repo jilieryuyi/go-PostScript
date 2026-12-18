@@ -3271,7 +3271,6 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("depth retry did not close the mutual cycle at depth 3: %#v", depthCycleNode)
 	}
 
-
 	// Two different siblings share the same cyclic descendant. The first
 	// expansion must not leave a stale path mark that changes the second
 	// sibling; a later malformed sibling then forces both completed branches
