@@ -1652,6 +1652,7 @@ func equalObjects(left,right object.Object) bool {
 }
 
 func operatorEqual(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: eq requires an available execution context and operand stack") }
 	right,err:=c.OperandStack.Peek(0);if err!=nil{return err}
 	left,err:=c.OperandStack.Peek(1);if err!=nil{return err}
 	result:=equalObjects(left,right)
@@ -1698,6 +1699,7 @@ func postScriptTypeName(value object.Object) (string, error) {
 }
 
 func operatorType(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: type requires an available execution context and operand stack") }
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	name, err := postScriptTypeName(value)
@@ -1795,6 +1797,7 @@ func parseNumericText(value object.Object, operator string) (float64, error) {
 }
 
 func operatorCvi(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: cvi requires an available execution context and operand stack") }
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	var result int64
@@ -1825,6 +1828,7 @@ func operatorCvi(c *ExecutionContext) error {
 }
 
 func operatorCvr(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: cvr requires an available execution context and operand stack") }
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	var result float64
