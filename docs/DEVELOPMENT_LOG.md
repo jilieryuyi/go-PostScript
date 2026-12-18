@@ -1478,3 +1478,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审计发现 Runner Diagnostic 对 `docs/**` 的路径过滤会令纯文档归档也消耗 runner，而 Go CI 本身已排除文档路径。
 - 已移除 Runner Diagnostic push / pull_request 的 `docs/**` 触发；保留 Go 源码、模块文件、workflow 变更和手动触发。未改 Go 源码或测试。
 - 此项只减少 CI 触发噪声，不代表 hosted runner allocation 故障已修复。
+
+
+## 2026-12-18 — Parser/Lexer evidence-first coverage audit increment 67
+
+- 对照 `parser/parser.go`、`lexer/lexer.go`、`lexer/binary.go` 与现有测试函数清单复核主要分支主题，避免在缺少运行覆盖率报告时继续堆积重复用例。
+- 确认同模块测试仍分别集中在 `parser/parser_test.go` 与 `lexer/lexer_test.go`，没有增加测试文件。
+- 仅归档审计与下一步验收任务；没有 Go 源码或测试逻辑变更。真实 go test / race / vet / fuzz / coverprofile 仍待 Runner，100% 未验收。
