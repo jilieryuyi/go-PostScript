@@ -652,3 +652,12 @@
 - Plan: docs/plans/2026-12-18-lexer-binary-error-recovery-increment-142.md.
 - Test commit: 464fa8ef525646d016608bed1fb82e0ed3d289ac.
 - gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
+
+## 2026-12-18 — ParseSource lexical failure atomicity increment 143
+
+- Audited the public source API boundary: ParseSourceWithSystemNameResolver completes Lexer.All() before constructing Parser.
+- Added a TestParseSourceEndToEnd case with valid top-level objects followed by an unterminated string. It asserts no partial Program escapes and the original *lexer.LexError retains exact position (offset 9, line 1, column 10) and message.
+- Reused parser/parser_test.go; no new test file and no production code changes.
+- Plan: docs/plans/2026-12-18-parser-source-lexical-atomicity-increment-143.md.
+- Test commit: be9d0322973ea31cfb6e83cfa11899c047c573e4.
+- gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
