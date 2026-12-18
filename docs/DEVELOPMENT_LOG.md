@@ -1431,3 +1431,10 @@
 - Assertions cover exact len/cap windows, shared backing identity, repeated sequence identity, cycle closure, and source detachment.
 - No production-code change and no new test file. Plan: docs/plans/2026-12-18-parser-bos-cross-token-capacity-tail-identity-increment-209.md.
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
+
+
+### Increment 209 — CI failure diagnostics
+
+- Go CI Run 50320380632 (#1768), Job 155221373343, and Runner Diagnostic Run 50320380602 (#1382), Job 155221372321, completed with failure.
+- The Jobs API returned steps: null and logs_url: null for both jobs; no failing step or Go test output was available.
+- Local gofmt and Go tests were not executed; test status remains unverified. CI failure does not block further development.
