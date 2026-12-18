@@ -3914,3 +3914,29 @@ Exercise boundary slices from intermediate Array/String views and verify overlap
 - [ ] Update cumulative plan, status, and development log.
 - [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
 - [ ] Inspect push CI runs and logs: pending.
+
+# Increment 440 — Sibling and descendant access isolation
+
+## Goal
+Lock down local, creation-time access semantics for Array/String views: restricting one view must not rewrite parent, sibling, or already-created descendant access; new descendants inherit the immediate source view's current access.
+
+## Changes
+- Add TestCompositeSiblingAndDescendantAccessRestrictions to object/object_test.go.
+- For Array and String, create roots, overlapping siblings, and existing descendants with ReadWrite access.
+- Restrict one view to ReadOnly, create a descendant inheriting ReadOnly, then tighten the source view to NoAccess.
+- Verify NoAccess prevents further slicing while sibling and existing descendant access snapshots remain independent.
+- Verify shared backing-storage writes remain visible across views with independent permissions.
+- Verify ReadOnly descendants reject writes and access elevation.
+- No production code changes and no new test files.
+
+## Checklist
+- [x] Inspect existing composite access behavior.
+- [x] Add symmetric Array/String local restriction tests.
+- [x] Verify inheritance for newly-created descendants.
+- [x] Verify existing sibling and descendant access isolation.
+- [x] Verify shared-storage aliasing under independent access states.
+- [x] Keep tests centralized in object/object_test.go.
+- [x] Archive this incremental plan.
+- [ ] Update cumulative plan, status, and development log.
+- [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
+- [ ] Inspect push CI runs and logs: pending.
