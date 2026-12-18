@@ -2307,3 +2307,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verifies fresh cycle expansion per token, finite cycle closure, distinct AST storage, and token-specific source spans.
 - [x] Kept the test in `parser/parser_test.go`; no production changes or new test files.
 - [ ] Runtime validation (gofmt, focused/full tests, Race / Vet, coverage) remains pending.
+
+
+### Increment 247 — overlapping BOS success/failure isolation
+- [x] Added sequential success-then-failure coverage for BOS tokens with overlapping object-table backing views.
+- [x] Verifies snapshot backing identity, detachment from caller data, first AST integrity, second-token source position, and stable rollback cursor.
+- [x] No production changes and no new test files.
+- [ ] Runtime validation remains pending.
