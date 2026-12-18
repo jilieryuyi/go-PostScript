@@ -1093,3 +1093,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-depth-across-ascii-composites-increment-156.md。
 - [ ] Go 格式化、定向/全量测试、race/vet、覆盖率尚未执行；不宣称通过。
 - 测试提交：02a54011ffb0eb3bd7e5a0cce01d92a7a6532ad8。
+
+
+## 2026-12-18 BOS default depth limit for referenced array chains — Increment 157
+
+- [x] 新增 TestParseBOSDefaultDepthLimitCoversReferencedArrayChains。
+- [x] 默认深度 256 下，255 个嵌套 Type 9 数组接受；256 个嵌套 Type 9 数组拒绝。
+- [x] 成功路径检查完整引用链末端整数；失败路径检查 pos/depth 回滚和缓存错误实例稳定。
+- [x] 测试集中于 parser/parser_test.go，无生产代码修改或新增测试文件。
+- [x] 计划：docs/plans/2026-12-18-bos-default-depth-chain-increment-157.md。
+- [ ] Go 格式化、定向/全量测试、race/vet、覆盖率尚未执行；不宣称通过。
+- 测试提交：75399d50ed7078226a9cfd7631e5879a011571a9。
