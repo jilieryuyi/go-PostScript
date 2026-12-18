@@ -1818,4 +1818,4 @@
 - [x] Verify rejected construction preserves dictionary entries, metadata, and the pre-existing context execution-stack pointer.
 - [x] Archive plan at `docs/plans/2026-12-19-interpreter-construction-preflight-increment-297.md`.
 - [ ] Run gofmt, focused constructor test, and `go test ./...`; not executed.
-- [ ] Record final Go CI and Runner Diagnostic outcomes after workflow completion.
+- [x] Go CI and Runner Diagnostic both completed with failure; job step lists were empty, so the root cause remains unknown. CI failure does not block development.
