@@ -47,6 +47,9 @@ func (a *Array) Access() Access {
 func (a *Array) SetAccess(access Access) error {
 	if a == nil { return fmt.Errorf("object: nil array") }
 	if access > WriteOnly { return fmt.Errorf("object: invalid access mode %d", access) }
+	if !accessCanRestrict(a.access, access) {
+		return fmt.Errorf("object: array access cannot be increased from %d to %d", a.access, access)
+	}
 	a.access = access
 	return nil
 }
@@ -117,6 +120,9 @@ func (s *String) Access() Access {
 func (s *String) SetAccess(access Access) error {
 	if s == nil { return fmt.Errorf("object: nil string") }
 	if access > WriteOnly { return fmt.Errorf("object: invalid access mode %d", access) }
+	if !accessCanRestrict(s.access, access) {
+		return fmt.Errorf("object: string access cannot be increased from %d to %d", s.access, access)
+	}
 	s.access = access
 	return nil
 }
@@ -150,4 +156,10 @@ func (s *String) Text() (string, error) {
 	data, err := s.Bytes()
 	if err != nil { return "", err }
 	return string(data), nil
+}
+
+func accessCanRestrict(current, next Access) bool {
+	allowsRead := func(access Access) bool { return access != WriteOnly }
+	allowsWrite := func(access Access) bool { return access != ReadOnly }
+	return (!allowsRead(next) || allowsRead(current)) && (!allowsWrite(next) || allowsWrite(current))
 }
