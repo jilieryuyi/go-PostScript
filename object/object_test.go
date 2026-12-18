@@ -10317,3 +10317,76 @@ func TestDictionaryCopyFromCompositeCapacityFailureDoesNotLeakAliases(t *testing
 		t.Fatalf("retry source-only Array = %#v found=%v err=%v", got, found, err)
 	}
 }
+
+
+func TestDictionaryStructuralSnapshotSurvivesDeleteAndReinsert(t *testing.T) {
+	dictionary, err := NewDictionary(1)
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
+	key := Object{Kind: LiteralNameKind, Value: "graph"}
+	oldGraph := Object{Kind: ArrayKind, Children: []Object{{
+		Kind: ProcedureKind,
+		Children: []Object{{Kind: IntegerKind, Value: int64(1)}},
+	}}}
+	if err := dictionary.Put(key, oldGraph); err != nil {
+		t.Fatalf("Put original graph: %v", err)
+	}
+
+	snapshot := dictionary.Entries()
+	if len(snapshot) != 1 || len(snapshot[0].Value.Children) != 1 {
+		t.Fatalf("initial Entries snapshot = %#v", snapshot)
+	}
+	oldProcedure := snapshot[0].Value.Children[0]
+	if oldProcedure.Kind != ProcedureKind || len(oldProcedure.Children) != 1 {
+		t.Fatalf("snapshot procedure = %#v", oldProcedure)
+	}
+
+	deleted, found, err := dictionary.Delete(key)
+	if err != nil || !found {
+		t.Fatalf("Delete original graph: found=%v err=%v", found, err)
+	}
+	if deleted.Kind != ArrayKind || len(deleted.Children) != 1 ||
+		&deleted.Children[0] != &snapshot[0].Value.Children[0] {
+		t.Fatal("Delete result did not retain the snapshot's original Children storage")
+	}
+
+	newGraph := Object{Kind: ArrayKind, Children: []Object{{
+		Kind: ProcedureKind,
+		Children: []Object{{Kind: IntegerKind, Value: int64(2)}},
+	}}}
+	if err := dictionary.Put(key, newGraph); err != nil {
+		t.Fatalf("reinsert replacement graph: %v", err)
+	}
+
+	// The old snapshot and Delete result intentionally keep the original
+	// structural Children storage; reinserting the same key must not retarget it.
+	snapshot[0].Value.Children[0].Children[0].Value = int64(10)
+	if got := deleted.Children[0].Children[0].Value; got != int64(10) {
+		t.Fatalf("deleted graph did not observe old snapshot mutation: %#v", got)
+	}
+	current, found, err := dictionary.Get(key)
+	if err != nil || !found || current.Kind != ArrayKind || len(current.Children) != 1 {
+		t.Fatalf("Get reinserted graph: %#v found=%v err=%v", current, found, err)
+	}
+	if got := current.Children[0].Children[0].Value; got != int64(2) {
+		t.Fatalf("old snapshot mutation leaked into reinserted graph: %#v, want 2", got)
+	}
+
+	// Replacing the detached Entry slot is local to the snapshot and does not
+	// replace either the deleted graph held by the caller or the live graph.
+	snapshot[0].Value = Object{Kind: IntegerKind, Value: int64(99)}
+	if deleted.Children[0].Children[0].Value != int64(10) {
+		t.Fatal("replacing snapshot Entry slot changed deleted structural graph")
+	}
+	current, found, err = dictionary.Get(key)
+	if err != nil || !found || current.Children[0].Children[0].Value != int64(2) {
+		t.Fatalf("replacing snapshot Entry slot changed live graph: %#v found=%v err=%v", current, found, err)
+	}
+
+	// The newly inserted graph remains independently mutable.
+	current.Children[0].Children[0].Value = int64(20)
+	if deleted.Children[0].Children[0].Value != int64(10) {
+		t.Fatalf("new graph mutation changed deleted graph: %#v", deleted.Children[0].Children[0].Value)
+	}
+}
