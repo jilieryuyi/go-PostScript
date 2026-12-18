@@ -4288,6 +4288,8 @@
 ### Increment 451 — Array access and nested Dictionary boundaries
 - Added `TestArrayAccessRestrictionsPreserveNestedDictionaryBoundaries` to `object/object_test.go`.
 - Covered ReadOnly, ExecuteOnly, and NoAccess behavior; nested Dictionary permission independence; and slice permission inheritance with shared backing storage.
-- Test commit: `e21cf6cb63361c941e63c1161755e31ed8866edc`.
+- Test commit: `e21cf6cb63361c941e63c1161755e31ed8866edc`, refined by `82ef904412c8c8dfef98ed3d4140fb296344279e` to assert that a source Array mutation is visible through its shared slice.
 - Plan archived at `docs/plans/2026-12-19-object-array-access-reference-boundaries-increment-451.md`.
 - No production changes and no new test file. Local gofmt and Go tests not executed; validation unverified.
+
+- Final test commit workflow lookup returned no runs; CI status unavailable. Local gofmt and Go tests were not executed; validation unverified.
