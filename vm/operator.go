@@ -875,10 +875,23 @@ func operatorCopy(c *ExecutionContext) error {
 		for _, item := range items { if err := c.OperandStack.Push(normalizeRuntimeObject(item)); err != nil { return err } }
 		return nil
 	}
-	destination, destinationContents, err := runtimeArray(top)
-	if err != nil { return fmt.Errorf("vm: copy destination must be an array or integer count: %w", err) }
 	sourceValue, err := c.OperandStack.Peek(1)
 	if err != nil { return err }
+	if top.Kind == object.DictionaryKind || sourceValue.Kind == object.DictionaryKind {
+		if top.Kind != object.DictionaryKind || sourceValue.Kind != object.DictionaryKind {
+			return fmt.Errorf("vm: dictionary copy requires dictionary source and destination")
+		}
+		destinationDictionary, ok := top.Value.(*object.Dictionary)
+		if !ok || destinationDictionary == nil { return fmt.Errorf("vm: copy has malformed destination dictionary payload %T", top.Value) }
+		sourceDictionary, ok := sourceValue.Value.(*object.Dictionary)
+		if !ok || sourceDictionary == nil { return fmt.Errorf("vm: copy has malformed source dictionary payload %T", sourceValue.Value) }
+		if err := destinationDictionary.CopyFrom(sourceDictionary); err != nil { return err }
+		_, _ = c.OperandStack.Pop()
+		_, _ = c.OperandStack.Pop()
+		return c.OperandStack.Push(top)
+	}
+	destination, destinationContents, err := runtimeArray(top)
+	if err != nil { return fmt.Errorf("vm: copy destination must be an array, dictionary, or integer count: %w", err) }
 	_, source, err := runtimeArray(sourceValue)
 	if err != nil { return err }
 	if len(source) > len(destinationContents) { return fmt.Errorf("vm: copy source length %d exceeds destination length %d", len(source), len(destinationContents)) }
