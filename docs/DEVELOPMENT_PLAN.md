@@ -1922,3 +1922,14 @@
 - [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unavailable/unverified.
 - [x] Inspect GitHub Actions: Go CI run 50357972877 and Runner Diagnostic run 50357973073 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+
+
+## Increment 307 — Store and undef side effects across Execute failure
+- [x] Audit existing store, undef, and Execute failure coverage.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-store-undef-failure-side-effects-increment-307.md`.
+- [x] Add `TestExecuteFailurePreservesCompletedStoreAndUndefEffects` to existing `vm/vm_test.go`.
+- [x] Cover persistent replacement via `store` and persistent deletion via `undef` after a later undefined-name error.
+- [x] Verify dictionary-stack identities, permanent metadata, operand/execution cleanup, and subsequent lookup behavior.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unavailable/unverified.
+- [ ] Inspect GitHub Actions; initial push-workflow lookup for test commit `f65d937` returned no runs; follow-up inspection pending.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
