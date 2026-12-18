@@ -1391,3 +1391,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-mixed-empty-character-objects-increment-180.md。
 - [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - 测试提交：673bc931fd50abe57553ded009e35ab3accd07a6；计划提交：3566b87c0a26b3e24bc7455629db37964efcbbf6。
+
+
+## 2026-12-18 BOS identical, contained, and reverse character ranges — Increment 181
+
+- [x] 新增真实 BOS 字节流端到端测试，组合完全相同的 String 区间、被包含的 Name 区间及相邻区间。
+- [x] 两个 String 共享 `[44,48)`；LiteralName 使用 `[45,47)`；ImmediatelyEvaluatedName 使用 `[46,48)`；可执行 Name 使用 `[48,50)`。
+- [x] 对象记录顺序与字符区偏移顺序不一致，验证 AST 值 `abcd`、`abcd`、`bc`、`cd`、`ef`。
+- [x] 四种 BOS token 变体 128–131 均覆盖，并检查 Name 执行属性。
+- [x] 测试集中于 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-identical-contained-reverse-ranges-increment-181.md。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- 测试提交：b5bed477c88a68a4e822003478363ff8931872eb；计划提交：690cac34c5189c7779d42cba8b8d45f0087dcb7f。
