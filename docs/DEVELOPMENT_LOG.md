@@ -4241,3 +4241,5 @@
 - Test commit: `b031db32abdeddea2650770e2b985cfee2b129ae`; plan archived at `docs/plans/2026-12-19-object-dictionary-copyfrom-composite-aliases-increment-446.md`.
 - No production changes and no new test file.
 - Local gofmt, focused object tests, and `go test ./...` not executed; validation unverified.
+
+- [x] Push CI 检查：Runner Diagnostic Run `50398806039`、Go CI Run `50398806035` 均 completed/failure；Job `155495601679`、`155495602846` 返回 `steps=null`、`logs_url=null`，失败原因不可见。CI 不阻塞开发；本地 gofmt、定向测试及 `go test ./...` 未执行，验证未确认。
