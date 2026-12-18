@@ -25,3 +25,5 @@ Audit the dictionary key comparator as an equivalence relation and lock down cro
 
 ## Validation status
 The test is committed, but no Go command has been executed in this environment. Do not infer runtime success from source inspection or CI startup status.
+
+- [x] Inspect GitHub Actions for test commit `4f3026d791633fb5de4ac5a6a12550a4cd31abe3`: Go CI run `50368836989` and Runner Diagnostic run `50368837004` both failed before exposing job steps; both jobs returned `steps: null` and `logs_url: null`. No Go test output exists; classify as runner/job infrastructure failure, not a code-test failure.
