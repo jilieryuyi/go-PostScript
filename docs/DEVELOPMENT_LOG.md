@@ -2807,3 +2807,14 @@
 - Jobs `155377215832` and `155377214848` returned `steps: null` and `logs_url: null`; no test steps or logs were available.
 - No test command execution evidence exists. Treat this as runner/job startup or log infrastructure failure, not a code-test failure.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted and unverified; CI failure does not block development.
+
+
+### Increment 326 — Numeric equality across integer and real dictionary keys
+- Added `TestDictionaryIntegerAndRealKeysShareExactNumericIdentity` and `TestDictionaryCopyFromMergesIntegerAndRealNumericAliases` to existing `object/object_test.go`; no new test file.
+- Covered positive/negative values, signed zero, exactly representable values around 2^53, int64 minimum/upper boundary, fractional reals, adjacent large integers that round to the same float64, and infinities.
+- Updated `object/dictionary.go` so integer/real aliases compare numerically. Conversion is performed only after finite, integral, and int64-range checks, preventing precision-loss collisions for distinct int64 values.
+- PostScript semantic reference: Adobe PLRM third edition, `eq` states integers and reals compare freely and are equal when they represent the same mathematical value.
+- Plan: `docs/plans/2026-12-19-dictionary-integer-real-key-equality-increment-326.md`.
+- Test commit: `b62374213ca85a80544fb17edc545ca9b95f64a5`; implementation commit: `ef49f8987f822562423df79f507e5cb62a6d2564`.
+- Runtime validation: gofmt, focused object tests, and `go test ./...` were not executed; validation remains unverified.
+- CI: pending inspection; runner startup failures do not block development.
