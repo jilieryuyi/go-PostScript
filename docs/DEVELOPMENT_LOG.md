@@ -1285,3 +1285,14 @@
 - Runner Diagnostic Run `50316984980` (#1365), Job `155209518210`, and Go CI Run `50316985219` (#1751), Job `155209519956`, completed as failure.
 - Both Jobs API responses contain empty step lists; no Go command output is available, so test success/failure cannot be inferred.
 - gofmt, focused/full tests, Race, Vet, and coverage were not executed. Runner failures do not block continued implementation.
+
+
+### Increment 201 — BOS shared string payload and empty-string offset semantics
+
+- Added `TestLexBOSSharedStringPayloadAndEmptyStringOffsets` to existing `lexer/lexer_test.go`, covering token types 128–131.
+- Verified two String objects sharing the same valid payload range, empty String ignoring a maximal uint32 offset, and a neighboring non-empty String decoding normally.
+- Verified the shared payload begins after the complete object-record region, BOS ends at its declared size, and malformed non-empty offsets still fail while preserving the extended-header cursor.
+- No production-code change and no new test file; no assumptions were made about unspecified partial-overlap behavior.
+- Plan: `docs/plans/2026-12-18-bos-shared-string-payload-increment-201.md`.
+- Test commit: `86725db365f1863bfa5cc54e5a6d8f9c4a323590`; plan commit: `92aab1d354ccaf137c2eea36577c368b810a94ef`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage have not been executed in this session; no pass is claimed.
