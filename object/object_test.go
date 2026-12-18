@@ -9248,3 +9248,136 @@ func TestDictionaryCopyFromPreservesSelfAndMutualCycles(t *testing.T) {
 		t.Fatalf("destination deletion changed source self-cycle: %#v found=%v err=%v", got, found, err)
 	}
 }
+
+
+func TestDictionaryCopyFromCyclicMutationAndFailureAtomicity(t *testing.T) {
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatalf("NewDictionary source: %v", err)
+	}
+	peer, err := NewDictionary(2)
+	if err != nil {
+		t.Fatalf("NewDictionary peer: %v", err)
+	}
+	first, err := NewDictionary(3)
+	if err != nil {
+		t.Fatalf("NewDictionary first destination: %v", err)
+	}
+	second, err := NewDictionary(2)
+	if err != nil {
+		t.Fatalf("NewDictionary second destination: %v", err)
+	}
+	failing, err := NewDictionary(2)
+	if err != nil {
+		t.Fatalf("NewDictionary failing destination: %v", err)
+	}
+
+	selfKey := Object{Kind: LiteralNameKind, Value: "self"}
+	peerKey := Object{Kind: LiteralNameKind, Value: "peer"}
+	backKey := Object{Kind: LiteralNameKind, Value: "back"}
+	localKey := Object{Kind: LiteralNameKind, Value: "local"}
+	failureKey := Object{Kind: LiteralNameKind, Value: "failure-only"}
+	replacementKey := Object{Kind: LiteralNameKind, Value: "replacement"}
+
+	if err := source.Put(selfKey, Object{Kind: DictionaryKind, Value: source}); err != nil {
+		t.Fatalf("source self-reference: %v", err)
+	}
+	if err := source.Put(peerKey, Object{Kind: DictionaryKind, Value: peer}); err != nil {
+		t.Fatalf("source peer-reference: %v", err)
+	}
+	if err := peer.Put(backKey, Object{Kind: DictionaryKind, Value: source}); err != nil {
+		t.Fatalf("peer back-reference: %v", err)
+	}
+	if err := first.Put(localKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatalf("first destination local entry: %v", err)
+	}
+	if err := second.Put(localKey, Object{Kind: BooleanKind, Value: false}); err != nil {
+		t.Fatalf("second destination local entry: %v", err)
+	}
+	if err := first.CopyFrom(source); err != nil {
+		t.Fatalf("first CopyFrom: %v", err)
+	}
+	if err := second.CopyFrom(source); err != nil {
+		t.Fatalf("second CopyFrom: %v", err)
+	}
+
+	// Each destination owns its top-level entries but keeps shallow references
+	// into the same original cyclic graph.
+	for label, destination := range map[string]*Dictionary{"first": first, "second": second} {
+		self, found, err := destination.Get(selfKey)
+		if err != nil || !found || self.Value != source {
+			t.Errorf("%s self edge = %#v found=%v err=%v; want source pointer", label, self, found, err)
+		}
+		peerValue, found, err := destination.Get(peerKey)
+		if err != nil || !found || peerValue.Value != peer {
+			t.Errorf("%s peer edge = %#v found=%v err=%v; want peer pointer", label, peerValue, found, err)
+		}
+	}
+	if err := first.Put(replacementKey, Object{Kind: IntegerKind, Value: int64(449)}); err != nil {
+		t.Fatalf("add first-only key: %v", err)
+	}
+	if _, found, err := second.Get(replacementKey); err != nil || found {
+		t.Fatalf("first destination membership leaked into second: found=%v err=%v", found, err)
+	}
+
+	// Replacing then deleting a cyclic edge changes only the selected entry.
+	if err := first.Put(selfKey, Object{Kind: DictionaryKind, Value: peer}); err != nil {
+		t.Fatalf("replace self edge with peer edge: %v", err)
+	}
+	replaced, found, err := first.Get(selfKey)
+	if err != nil || !found || replaced.Value != peer {
+		t.Fatalf("replaced edge = %#v found=%v err=%v; want peer", replaced, found, err)
+	}
+	deleted, found, err := first.Delete(selfKey)
+	if err != nil || !found || deleted.Value != peer {
+		t.Fatalf("delete replaced edge = %#v found=%v err=%v", deleted, found, err)
+	}
+	sourceSelf, found, err := source.Get(selfKey)
+	if err != nil || !found || sourceSelf.Value != source {
+		t.Fatalf("source self-cycle changed by destination replace/delete: %#v found=%v err=%v", sourceSelf, found, err)
+	}
+	peerBack, found, err := peer.Get(backKey)
+	if err != nil || !found || peerBack.Value != source {
+		t.Fatalf("peer back-edge changed by destination replace/delete: %#v found=%v err=%v", peerBack, found, err)
+	}
+
+	// Repeating CopyFrom restores source entries without duplicating keys and
+	// keeps all cyclic payload references pointed at the original graph.
+	if err := first.CopyFrom(source); err != nil {
+		t.Fatalf("repeat CopyFrom: %v", err)
+	}
+	if first.Len() != 4 {
+		t.Fatalf("first destination length after repeat CopyFrom = %d, want 4", first.Len())
+	}
+	selfAgain, found, err := first.Get(selfKey)
+	if err != nil || !found || selfAgain.Value != source {
+		t.Fatalf("self edge after repeat CopyFrom = %#v found=%v err=%v", selfAgain, found, err)
+	}
+	if _, found, err := source.Get(replacementKey); err != nil || found {
+		t.Fatalf("first-only replacement key leaked into source: found=%v err=%v", found, err)
+	}
+
+	// A capacity failure must leave every existing destination entry intact.
+	if err := failing.Put(failureKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatalf("seed failing destination: %v", err)
+	}
+	before := failing.Entries()
+	if err := failing.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom with insufficient capacity succeeded; want error")
+	}
+	after := failing.Entries()
+	if len(after) != len(before) {
+		t.Fatalf("failed CopyFrom changed destination length: got %d, want %d", len(after), len(before))
+	}
+	for i := range before {
+		if after[i].Key != before[i].Key || after[i].Value.Kind != before[i].Value.Kind || after[i].Value.Value != before[i].Value.Value {
+			t.Fatalf("failed CopyFrom changed destination entry %d: before=%#v after=%#v", i, before[i], after[i])
+		}
+	}
+	if _, found, err := failing.Get(failureKey); err != nil || !found {
+		t.Fatalf("failed CopyFrom removed original destination entry: found=%v err=%v", found, err)
+	}
+	if _, found, err := failing.Get(selfKey); err != nil || found {
+		t.Fatalf("failed CopyFrom partially installed cyclic source entry: found=%v err=%v", found, err)
+	}
+}
