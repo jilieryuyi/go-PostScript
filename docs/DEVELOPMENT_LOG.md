@@ -2478,3 +2478,12 @@
 - Plan: `docs/plans/2026-12-19-nested-control-unwind-dictionary-recovery-increment-300.md`.
 - Test commit: `71901ac2543f24d2966a5c8b94831860b96b6da6`.
 - Validation: test diff inspected; local gofmt and Go tests not executed. Go CI run 1948 failed with no detailed job output; Runner Diagnostic run 1562 was queued at last check.
+
+
+### Increment 301 — Execute rollback after end
+- Audited existing control-flow cleanup and begin/end rollback coverage.
+- Added `TestExecuteErrorAfterEndRestoresCallerDictionaryScope` to existing `vm/vm_test.go`. It pushes a caller-owned temporary dictionary before Execute, runs `end`, triggers an undefined-name error, and verifies exact dictionary-stack restoration, unchanged permanent metadata, execution-stack cleanup, and successful interpreter reuse.
+- No production change was necessary; the existing deferred dictionary snapshot rollback satisfies the scenario.
+- Plan: `docs/plans/2026-12-19-execute-end-rollback-increment-301.md`.
+- Test commit: `56b80a91f786bd8e2f38cdbe979827c0cfb289d7`.
+- Validation: diff inspected; local gofmt and Go tests not executed. Runner Diagnostic run 1563 was queued at the latest check; no Go CI run had been returned for this commit at that time.
