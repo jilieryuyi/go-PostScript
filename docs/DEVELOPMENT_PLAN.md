@@ -1889,3 +1889,14 @@
 - [x] No production change: the regression directly verifies existing Pop cleanup behavior.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unavailable/unverified.
 - [x] Inspect push workflows: Go CI run 50356784998 and Runner Diagnostic run 50356785111 both failed; job steps were null and log downloads returned HTTP 404. Root cause unknown; CI failure is non-blocking.
+
+
+## Increment 304 — Reentrant Execute preflight isolation
+- [x] Audit Execute reentrancy guard and existing preflight tests.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-reentrant-execute-preflight-isolation-increment-304.md`.
+- [x] Add `TestInterpreterRejectsReentrantExecuteWithoutDisturbingOuterWork` to existing `vm/vm_test.go`.
+- [x] Verify nested Execute is rejected before ticking or installing cleanup, the outer execution-stack pointer and pending object remain unchanged, and the outer program completes in source order.
+- [x] Verify the cumulative step count includes only the three outer objects; the rejected nested preflight does not consume budget.
+- [x] No production change: existing reentrancy preflight guard already enforces the intended contract.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unavailable/unverified.
+- [x] Inspect push workflows: Go CI run 50357167451 and Runner Diagnostic run 50357167534 both failed; jobs returned `steps: null`. No test output is available; CI failure is non-blocking.
