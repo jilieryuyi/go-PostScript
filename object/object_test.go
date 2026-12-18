@@ -7954,3 +7954,125 @@ func TestCompositeEmptyExecutableSnapshotsAndViews(t *testing.T) {
 		}
 	})
 }
+
+// TestCompositeNestedEmptyViewsPreserveRangeAndAccess verifies that repeated
+// zero-length slicing keeps an empty range and carries access restrictions
+// through every descendant view for both composite object types.
+func TestCompositeNestedEmptyViewsPreserveRangeAndAccess(t *testing.T) {
+	t.Run("array nested empty views", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+		})
+		for _, boundary := range []int{0, root.Len()} {
+			t.Run(fmt.Sprintf("boundary_%d", boundary), func(t *testing.T) {
+				child, err := root.Slice(boundary, boundary)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := child.SetAccess(ReadOnly); err != nil {
+					t.Fatal(err)
+				}
+				grandchild, err := child.Slice(0, 0)
+				if err != nil {
+					t.Fatalf("slice empty child: %v", err)
+				}
+				greatGrandchild, err := grandchild.Slice(0, 0)
+				if err != nil {
+					t.Fatalf("slice empty grandchild: %v", err)
+				}
+				for name, view := range map[string]*Array{
+					"child": child, "grandchild": grandchild, "great-grandchild": greatGrandchild,
+				} {
+					if view.Len() != 0 {
+						t.Errorf("%s Len = %d, want 0", name, view.Len())
+					}
+					if view.Access() != ReadOnly {
+						t.Errorf("%s Access = %v, want ReadOnly", name, view.Access())
+					}
+					if err := view.SetAccess(ReadWrite); err == nil {
+						t.Errorf("%s unexpectedly elevated access", name)
+					}
+					if _, err := view.ExecutableValues(); err == nil {
+						t.Errorf("%s unexpectedly produced executable snapshot without execute access", name)
+					}
+					if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil {
+						t.Errorf("%s unexpectedly accepted index-zero write", name)
+					}
+				}
+				if err := root.Put(boundary, Object{Kind: IntegerKind, Value: int64(7)}); boundary < root.Len() && err != nil {
+					t.Fatalf("mutate parent at boundary %d: %v", boundary, err)
+				}
+				for name, view := range map[string]*Array{
+					"child": child, "grandchild": grandchild, "great-grandchild": greatGrandchild,
+				} {
+					snapshot, err := view.Values()
+					if err != nil {
+						t.Fatalf("%s Values: %v", name, err)
+					}
+					if len(snapshot) != 0 {
+						t.Errorf("%s became non-empty after parent mutation: %#v", name, snapshot)
+					}
+				}
+			})
+		}
+	})
+
+	t.Run("string nested empty views", func(t *testing.T) {
+		root := NewString([]byte("ab"))
+		for _, boundary := range []int{0, root.Len()} {
+			t.Run(fmt.Sprintf("boundary_%d", boundary), func(t *testing.T) {
+				child, err := root.Slice(boundary, boundary)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := child.SetAccess(ReadOnly); err != nil {
+					t.Fatal(err)
+				}
+				grandchild, err := child.Slice(0, 0)
+				if err != nil {
+					t.Fatalf("slice empty child: %v", err)
+				}
+				greatGrandchild, err := grandchild.Slice(0, 0)
+				if err != nil {
+					t.Fatalf("slice empty grandchild: %v", err)
+				}
+				for name, view := range map[string]*String{
+					"child": child, "grandchild": grandchild, "great-grandchild": greatGrandchild,
+				} {
+					if view.Len() != 0 {
+						t.Errorf("%s Len = %d, want 0", name, view.Len())
+					}
+					if view.Access() != ReadOnly {
+						t.Errorf("%s Access = %v, want ReadOnly", name, view.Access())
+					}
+					if err := view.SetAccess(ReadWrite); err == nil {
+						t.Errorf("%s unexpectedly elevated access", name)
+					}
+					if _, err := view.ExecutableBytes(); err == nil {
+						t.Errorf("%s unexpectedly produced executable snapshot without execute access", name)
+					}
+					if err := view.Put(0, 'x'); err == nil {
+						t.Errorf("%s unexpectedly accepted index-zero write", name)
+					}
+				}
+				if boundary < root.Len() {
+					if err := root.Put(boundary, 'z'); err != nil {
+						t.Fatalf("mutate parent at boundary %d: %v", boundary, err)
+					}
+				}
+				for name, view := range map[string]*String{
+					"child": child, "grandchild": grandchild, "great-grandchild": greatGrandchild,
+				} {
+					snapshot, err := view.Bytes()
+					if err != nil {
+						t.Fatalf("%s Bytes: %v", name, err)
+					}
+					if len(snapshot) != 0 {
+						t.Errorf("%s became non-empty after parent mutation: %q", name, snapshot)
+					}
+				}
+			})
+		}
+	})
+}
