@@ -569,3 +569,18 @@ func TestDictionaryAccessPermissionMatrixAndMonotonicity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionaryLargeLogicalCapacityDoesNotPreallocateEntries(t *testing.T) {
+	const capacity = int(1 << 62)
+	dictionary, err := NewDictionary(capacity)
+	if err != nil { t.Fatal(err) }
+	if dictionary.Capacity() != capacity || dictionary.Len() != 0 {
+		t.Fatalf("large dictionary state: capacity=%d length=%d", dictionary.Capacity(), dictionary.Len())
+	}
+	key := Object{Kind: LiteralNameKind, Value: "first"}
+	if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatalf("insert into large logical-capacity dictionary: %v", err)
+	}
+	if dictionary.Len() != 1 { t.Fatalf("length after insert = %d, want 1", dictionary.Len()) }
+}
