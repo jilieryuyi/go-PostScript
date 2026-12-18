@@ -1377,3 +1377,8 @@
 - P47-01 至 P47-05、P47-07：已完成；成功 Parse 并发缓存路径现已验证游标到达流末尾、顺序重复调用返回同一 Program 且游标稳定。
 - P47-06：待执行；Parser tests / coverprofile 尚无实际执行结果。
 - 本轮仅扩展 parser/parser_test.go 与开发文档，无生产代码变更、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+- P48-01 至 P48-05、P48-07：已完成；新增 Token slice / Token struct 快照隔离测试，验证调用方在 New 后修改 Token 字段和替换 EOF 不会改变解析结果。
+- P48-06：待执行；Parser tests / coverprofile 尚无实际执行结果。
+- 本轮仅扩展 parser/parser_test.go 与开发文档，无生产代码变更、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
