@@ -1,3 +1,11 @@
+## 2026-12-18 — BOS 引用元数据回滚增量 90
+
+- 审查 Type 9 payload / Length 元数据验证，扩展 TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure。
+- 新增一个引用区间本身有效、但 BinaryObject.Length=2 与 BinaryArrayReference.Length=1 不一致的 Type 9 对象，隔离元数据一致性错误分支。
+- 验证由既有矩阵检查 SyntaxError、错误位置及解析器 cursor 回滚。
+- 测试提交：f0f93beba855716c9ae7bfbb483fd4ceb7c1a93b；计划：docs/plans/2026-12-18-parser-coverage-increment-90.md。
+- 无生产代码修改、无新增测试函数或文件。gofmt、go test ./parser、go test ./...、race / fuzz / vet 和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+
 ## 2026-12-18 — Increment 89 CI 复核
 
 - Runner Diagnostic Run 50285698974（#1217）Job 155102959612 failure；Go CI Run 50285698609（#1603）Job 155102961588 failure。
