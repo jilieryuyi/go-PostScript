@@ -107,3 +107,10 @@
   - 图结构：自引用与互递归 interface slice、共享 BinaryObjectSequence、跨 Token 的共享字节视图。
   - BOS 对象表：对象表长度/容量保持，以及容量尾部对象值的可达性和共享存储隔离。
 - 对照集中测试未发现可确认的独立语句覆盖缺口，因此不增加重复用例。没有 coverprofile 和 Go 执行证据，100% 目标仍未验收。
+
+## Lexer / Parser 集成边界复核（2026-12-18）
+
+- P1-16 已复核 Token 源位置与原文跨度：`Text` 对应 `[Start.Offset:End.Offset]`，行列位置按字节推进；Parser 复合节点保留 opener Token，不重建或丢弃源位置。
+- 复核普通扫描、二进制 primitive/BOS header 与 payload、CR/LF/CRLF、opaque payload 末尾 CR 与后续 LF 的 `pendingCR` 交接；错误统一指向对应词法 Token 起始位置，Parser 的结构错误使用相关 Token 位置。
+- 现有集中测试覆盖上述关键边界及 `All` 遇到词法错误时丢弃部分 Token。没有发现可确认的新增独立语句缺口。
+- 未执行 go test、race 或覆盖率测量；不得宣称 100%。
