@@ -4083,3 +4083,11 @@
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
 
 - [x] Push CI 已检查：Go CI Run 50395271046 与 Runner Diagnostic Run 50395271023 均 completed/failure；对应 Job 155483504582、155483504411 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；本地 gofmt、定向 object 测试和 go test ./... 尚未执行，验证状态未确认。
+
+
+### Increment 433 — Composite access entry-point matrix
+- Added TestCompositeAccessEntryPointMatrix, a table-driven parity matrix for Array and String across ReadWrite, ReadOnly, ExecuteOnly, and NoAccess.
+- Covered ordinary reads, executable snapshots, writes, Slice creation, and metadata Len/Access.
+- No production code changes and no new test files; tests remain in object/object_test.go.
+- Archive: docs/plans/2026-12-19-object-composite-access-entrypoint-matrix-increment-433.md.
+- gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
