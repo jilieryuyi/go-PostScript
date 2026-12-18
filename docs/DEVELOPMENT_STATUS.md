@@ -1,3 +1,16 @@
+## 2026-12-18 Parser 共享嵌套 BOS 子树增量 88
+
+- [x] 审计已有共享引用与 cycle 测试，确认已有共享标量目标覆盖。
+- [x] 将共享目标升级为 Type 9 嵌套数组，两个独立根指向同一数组记录。
+- [x] 断言两个根均完整展开 nested array -> integer 42。
+- [x] 保留同一测试中的自引用 cycle 有界终止检查。
+- [x] 测试集中在 parser/parser_test.go，无新增测试函数、测试文件或生产代码修改。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：b440d2621fa3704ec02b91de6f7ac536feecf8a6；计划：docs/plans/2026-12-18-parser-coverage-increment-88.md。
+
 ### Increment 87 — CI 原始记录
 
 - Go CI Run `50285042737`（#1601），Job `155100704065`：failure，`steps=null`、`logs_url=null`。
