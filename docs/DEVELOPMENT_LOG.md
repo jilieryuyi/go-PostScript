@@ -1593,3 +1593,12 @@
 - Go CI Run 50324065974 / Job 155234197497 and Runner Diagnostic Run 50324065333 / Job 155234194683 completed with failure for production fix commit 517faefe3f18975fc529e5413c40c91d06d13507.
 - Jobs API returned `logs_url: null` and `steps: null` for both jobs; no actionable runner trace was available. The CI result does not establish whether the new tests pass or fail.
 - No local Go execution output is available; formatting, focused tests, full tests, and coverage remain unverified. CI failure does not block subsequent increments.
+
+
+### Increment 220 — Lexer truncated octal string escapes
+
+- Audited string, ASCII85, hexadecimal, name, and numeric edge coverage. The suite covered exhaustive octal values and unterminated trailing backslashes, but lacked direct assertions for EOF immediately after one, two, or three octal digits.
+- Added `TestLexTruncatedOctalStringEscapesReachStableEOF` to the existing `lexer/lexer_test.go`. It checks the opening-parenthesis diagnostic, full input consumption, EOF byte offset/column, and repeatable EOF.
+- Static review found the current production scanner already follows the expected behavior; no production change or new test file was needed.
+- Plan: `docs/plans/2026-12-18-lexer-truncated-octal-string-escapes-increment-220.md`.
+- Local gofmt, focused/full Go tests, Race, Vet, and coverage were not executed; no passing result is claimed.
