@@ -1605,3 +1605,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增测试集中在 vm/vm_test.go：条件分支、repeat 0/1/4 次、循环与嵌套退出、stopped 两种路径、类型错误不消费操作数、预算与容量边界。
 - 计划已归档；尚未执行 gofmt、Go 测试、race、vet、fuzz 或 coverprofile，不宣称通过。
 - Increment 82 CI 诊断：最新 Go CI `50271819426` / Runner Diagnostic `50271819453` 均 `runner_id=0`、`steps=0`；Go 1.23.2 可用但 GitHub 网络不可达，未执行 gofmt / go test / race / vet / fuzz / coverprofile。
+
+
+## 2026-12-18 — VM arrays and operand-stack increment 83
+
+- 在标准 OperatorRegistry 注册数组和栈操作符：array、length、get、put、aload、astore、copy、index、roll、mark、cleartomark、counttomark。
+- 数组操作同时兼容 `object.Array` 引用式存储与解析对象的 Children 存储；字符串 get/put 支持 byte index。
+- 修复 `object.NewArray` 的零值初始化问题，明确将每个元素设置为 `NullKind`；length 对 ExecuteOnly 数组可用。
+- 测试新增并集中于 vm/vm_test.go，涵盖正常路径、栈效果、边界、访问限制、类型错误和失败时操作数保留。
+- 未运行本地 Go 测试，测试状态不标记为通过。
