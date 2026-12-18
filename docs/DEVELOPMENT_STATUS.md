@@ -1552,3 +1552,12 @@
 - 将现有 BOS resolver 端到端测试切换为公开源码 API，验证 Type 3 executable 与 Type 6 immediately-evaluated 名称语义；README 中英文更新。
 - Go CI `50266905188` 与 Runner Diagnostic `50266904926` 均失败且无执行 steps；未取得 gofmt、go test、race、vet、fuzz 或 coverprofile 结果。100% Lexer / Parser 语句覆盖率未验收。
 - 归档：`docs/plans/2026-12-18-parser-coverage-increment-71.md`。
+
+
+## 2026-12-18 — PostScript object model increment 72
+
+- 新增独立 `object` 包：`Kind`、`Object`、`Program` 与 `Convert(*parser.Program)`，为 Parser AST 和未来 VM 建立结构转换边界。
+- 转换保留标量种类、名称执行属性、编码名称、复合子节点、字典有序操作数和源码位置；校验 token payload / composite token，并限制递归深度。
+- 新模块测试集中于 `object/object_test.go`，覆盖转换、错误输入、null/mark 和循环 AST 防护；README 中英文更新。
+- Go CI `50267259545` 与 Runner Diagnostic `50267259472` 均失败且 job 无 steps。未执行 gofmt / go test / race / vet / fuzz / coverprofile；100% Lexer / Parser 语句覆盖率未验收。
+- 归档：`docs/plans/2026-12-18-parser-coverage-increment-72.md`。
