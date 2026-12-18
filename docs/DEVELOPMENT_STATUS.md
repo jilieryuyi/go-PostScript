@@ -4577,3 +4577,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 未新增测试文件；计划归档：`docs/plans/2026-12-19-vm-inline-array-copy-alias-increment-402.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Runner Diagnostic run 50386633086、Go CI run 50386633072 均失败且 job `steps=null`，没有实际验证步骤；归类为 CI/Runner 基础设施故障，不阻塞开发。
+
+
+### Increment 403 — VM Array copy 浅拷贝与对象身份
+- [x] 在既有数组 copy 测试函数中补充托管数组与 inline Children 数组的嵌套复合对象身份测试。
+- [x] 验证嵌套 Array 指针身份、Procedure.Children 底层存储身份均被保留，copy 不执行递归深拷贝。
+- [x] 验证目标数组比源数组更长时，源长度以外的目标尾部元素保持不变。
+- [x] 覆盖托管数组和 inline Children 数组自复制，验证内容与目标对象身份。
+- [x] 复核实现：源快照复制 Object 值，保留其 Value 指针与 Children slice header；目标仅写入源长度范围，无需生产代码修改。
+- [x] 未新增测试文件；计划归档：`docs/plans/2026-12-19-vm-array-copy-object-identity-increment-403.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
+- [ ] Push CI 结果待检查。
