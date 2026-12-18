@@ -844,3 +844,9 @@
 
 - 新增 Lexer→Parser 端到端测试，覆盖 resolver 已解析的 Type 3/Type 6 BOS 系统名称及其执行属性。
 - 测试仍集中于 `parser/parser_test.go`；本地/CI 执行通道未恢复，测试结果与覆盖率仍未测量。
+
+
+## 2026-12-18 — BOS 对象图端到端回归
+
+- 增加原始 BOS 字节流的共享数组引用与双节点循环引用端到端测试，覆盖 Lexer 解码、Parser 引用展开和有限循环闭合。
+- 测试仍集中于 `parser/parser_test.go`。Go 测试未执行，Lexer/Parser 覆盖率仍未测量。
