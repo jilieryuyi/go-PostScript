@@ -15,7 +15,7 @@ Verify replacing or deleting Dictionary entries does not invalidate externally h
 - [x] Inspect existing replacement/deletion tests and String slice/access tests.
 - [x] Confirm Dictionary.Put replacement, Delete return semantics, and String APIs.
 - [x] Archive this incremental plan.
-- [ ] Add String replacement/deletion lifetime regression coverage.
+- [x] Add String replacement/deletion lifetime regression coverage.
 - [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
 - [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
 - [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
@@ -25,3 +25,11 @@ Append one focused test to object/object_test.go beside composite reference life
 
 ## Validation policy
 Do not report tests passed unless executed. Distinguish local validation from CI outcomes.
+
+## Implementation record
+- Added `TestDictionaryStringReplacementAndDeletionPreserveExternalViews` to `object/object_test.go`.
+- Verified replacing a String-slice entry does not invalidate a previously captured view, and source writes remain visible through that view.
+- Verified deleting the source String entry returns the original pointer, which remains writable and continues sharing storage with the external view.
+- Verified restricting the external view to NoAccess does not change the deleted root String's ReadWrite permission or the replacement entry.
+- Test commits: `b8c6d4219f87f5c272c4e87ca23024cac8ae9134`, refined by `98d613105fc4146f498313b788abaffefcbb52b8` to correct the final shared-storage expectation.
+- No production changes and no new test files. Local gofmt and Go tests have not been executed; validation remains unverified.
