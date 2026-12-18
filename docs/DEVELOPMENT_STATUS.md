@@ -4073,7 +4073,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证源与目标后续标量更新相互独立。
 - [ ] gofmt、定向 Dictionary 测试及 go test ./... 尚未实际执行，运行验证未确认。
 - [x] 计划归档：docs/plans/2026-12-19-dictionary-repeated-copy-merge-order-increment-366.md。
-- [ ] CI 结果及 Runner 诊断待记录。
+- [x] CI 结果及 Runner 诊断已记录：Go CI run 50377190231、Runner Diagnostic run 50377190179 均在执行步骤前失败，steps 为空。
 
 ### Increment 366 — CI Runner 诊断
 - [x] Go CI run 50377190231 与 Runner Diagnostic run 50377190179 均失败；两个 Job 的 steps 均为空，没有执行测试命令。
