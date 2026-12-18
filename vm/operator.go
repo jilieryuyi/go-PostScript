@@ -3,6 +3,7 @@ package vm
 import (
 	"fmt"
 	"math"
+	"math/big"
 
 	"github.com/jilieryuyi/go-PostScript/object"
 )
@@ -97,36 +98,59 @@ func numeric(value object.Object) (float64, bool) {
 	}
 }
 
-func binaryNumeric(context *ExecutionContext, operation func(float64, float64) float64, integerSafe bool) error {
+func binaryNumeric(context *ExecutionContext, operation string, integerResult bool) error {
 	right, err := context.OperandStack.Peek(0)
 	if err != nil { return err }
 	left, err := context.OperandStack.Peek(1)
 	if err != nil { return err }
+
+	if integerResult && left.Kind == object.IntegerKind && right.Kind == object.IntegerKind {
+		l, lok := left.Value.(int64)
+		r, rok := right.Value.(int64)
+		if !lok || !rok { return fmt.Errorf("vm: malformed integer operand") }
+		a, b, result := big.NewInt(l), big.NewInt(r), new(big.Int)
+		switch operation {
+		case "add": result.Add(a, b)
+		case "sub": result.Sub(a, b)
+		case "mul": result.Mul(a, b)
+		default: return fmt.Errorf("vm: unsupported integer operation %q", operation)
+		}
+		_, _ = context.OperandStack.Pop()
+		_, _ = context.OperandStack.Pop()
+		if result.IsInt64() {
+			return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: result.Int64()})
+		}
+		real, _ := new(big.Float).SetInt(result).Float64()
+		return context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: real})
+	}
+
 	l, lok := numeric(left)
 	r, rok := numeric(right)
 	if !lok || !rok { return fmt.Errorf("vm: numeric operator requires integer or real operands") }
-	result := operation(l, r)
-	if math.IsInf(result, 0) || math.IsNaN(result) { return fmt.Errorf("vm: numeric result is not finite") }
-	if integerSafe && left.Kind == object.IntegerKind && right.Kind == object.IntegerKind && result >= math.MinInt64 && result <= math.MaxInt64 && math.Trunc(result) == result {
-		if result < math.MaxInt64 && result > math.MinInt64 {
-			_, _ = context.OperandStack.Pop()
-			_, _ = context.OperandStack.Pop()
-			return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(result)})
-		}
+	var result float64
+	switch operation {
+	case "add": result = l + r
+	case "sub": result = l - r
+	case "mul": result = l * r
+	case "div":
+		if r == 0 { return fmt.Errorf("vm: division by zero") }
+		result = l / r
+	default: return fmt.Errorf("vm: unsupported numeric operation %q", operation)
 	}
+	if math.IsInf(result, 0) || math.IsNaN(result) { return fmt.Errorf("vm: numeric result is not finite") }
 	_, _ = context.OperandStack.Pop()
 	_, _ = context.OperandStack.Pop()
 	return context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: result})
 }
 
-func operatorAdd(c *ExecutionContext) error { return binaryNumeric(c, func(a,b float64) float64 { return a+b }, true) }
-func operatorSub(c *ExecutionContext) error { return binaryNumeric(c, func(a,b float64) float64 { return a-b }, true) }
-func operatorMul(c *ExecutionContext) error { return binaryNumeric(c, func(a,b float64) float64 { return a*b }, true) }
+func operatorAdd(c *ExecutionContext) error { return binaryNumeric(c, "add", true) }
+func operatorSub(c *ExecutionContext) error { return binaryNumeric(c, "sub", true) }
+func operatorMul(c *ExecutionContext) error { return binaryNumeric(c, "mul", true) }
 func operatorDiv(c *ExecutionContext) error {
 	right, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	r, ok := numeric(right)
 	if !ok { return fmt.Errorf("vm: div requires integer or real operands") }
 	if r == 0 { return fmt.Errorf("vm: division by zero") }
-	return binaryNumeric(c, func(a,b float64) float64 { return a/b }, false)
+	return binaryNumeric(c, "div", false)
 }
