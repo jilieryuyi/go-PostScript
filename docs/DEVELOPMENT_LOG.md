@@ -2433,3 +2433,13 @@
 - A follow-up lookup surfaced two push workflows for test commit `3b7c80a2bc5747ecf2387f1d448d337ec176fb9e`: Go CI and Runner Diagnostic both failed.
 - Both job log downloads returned 404. The cause remains unknown; do not attribute the failure to source code or runner infrastructure without evidence.
 - gofmt, the focused isolation test, and `go test ./...` remain unexecuted/unverified.
+
+
+### Increment 297 — interpreter construction preflight
+- Audit found `NewInterpreter` accepted a context with a nil OperandStack when a caller-provided non-empty DictionaryStack caused automatic dictionary bootstrap to be skipped. It also did not validate nil dictionary entries or partially corrupted permanent dictionary metadata.
+- Updated `NewInterpreter` to validate OperandStack, all dictionary-stack entries, and permanent dictionary metadata before creating the interpreter.
+- Added `TestNewInterpreterRejectsMalformedExecutionContextAtomically` to existing `vm/vm_test.go`. It covers nil operand stack, nil dictionary entry, and incomplete permanent dictionary metadata; verifies rejected construction leaves dictionary entries, metadata, and the previous context execution-stack pointer unchanged.
+- Preserved valid custom dictionary stack behavior and the low-capacity bootstrap-skip behavior. No new test file.
+- Plan: `docs/plans/2026-12-19-interpreter-construction-preflight-increment-297.md`.
+- Production commit: `9ea216c7e3d55dd5a070a38c02734bf9c04a7f5d`; test commit: `55c34613bb624c9132eeb19d0b1bd6082416776e`.
+- Validation: source diffs inspected; gofmt and Go tests not executed. Go CI and Runner Diagnostic were queued at initial inspection; final outcome pending.
