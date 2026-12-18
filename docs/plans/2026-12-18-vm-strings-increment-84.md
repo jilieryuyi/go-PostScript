@@ -27,4 +27,4 @@ Expand the core PostScript string and composite-object operators on `main`, pres
 
 ## Validation
 
-Implementation tasks P84-02 through P84-06 and CI diagnosis P84-08 are complete. Latest Go CI `50273493390` and Runner Diagnostic `50273493583` both report `runner_id: 0`, `steps: 0` (runner infrastructure failure, not a Go test result). The container has Go 1.23.2 but cannot resolve github.com to clone the repository; gofmt, go test, race, vet, fuzz, and coverage remain unexecuted. Keep all changes and plan updates on `main`.
+Implementation tasks P84-02 through P84-06 and CI diagnosis P84-08 are complete. Latest Go CI `50273708523` and Runner Diagnostic `50273708536` both report `runner_id: 0`, `steps: 0` (runner infrastructure failure, not a Go test result). The container has Go 1.23.2 but cannot resolve github.com to clone the repository; gofmt, go test, race, vet, fuzz, and coverage remain unexecuted. Additional edge tests cover string `putinterval` and empty-seek `search`. Keep all changes and plan updates on `main`.
