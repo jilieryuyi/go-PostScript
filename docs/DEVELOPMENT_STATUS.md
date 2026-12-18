@@ -1336,3 +1336,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-primitive-decode-ast-integration-increment-175.md。
 - [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - 测试提交：ed746ea40707668e5f3996d7d53c05da93e1ee7b；计划提交：083ebf59d03d073676e61a573beb2e2b87f644ee。
+
+
+## 2026-12-18 BOS composite decode-to-AST integration — Increment 176
+
+- [x] 新增真实 BOS 字节流端到端测试，贯通字符数据偏移、名称/字符串重叠引用、数组记录引用与 Parser AST。
+- [x] 四种 token 变体 128–131 均执行相同场景；断言字符串 `abcd`、LiteralName `cd`、数组 `[42]`。
+- [x] 测试集中于 parser/parser_test.go，复用 bosParserObject；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-composite-decode-ast-integration-increment-176.md。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- 测试提交：cf527b21c37f8cb9f57db3f63f80233ff9da28a8；计划提交：40e01cc568ff31d12de457f3e489e21f0f3171ee。
