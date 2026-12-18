@@ -6844,3 +6844,57 @@ func TestLexTruncatedOctalStringEscapesReachStableEOF(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexStringEscapesEveryFollowingByte(t *testing.T) {
+	for value := 0; value < 256; value++ {
+		escaped := byte(value)
+		source := []byte{'(', '\\', escaped, ')'}
+		want := []byte{escaped}
+		switch escaped {
+		case 'n':
+			want[0] = '\n'
+		case 'r':
+			want[0] = '\r'
+		case 't':
+			want[0] = '\t'
+		case 'b':
+			want[0] = '\b'
+		case 'f':
+			want[0] = '\f'
+		case '\n', '\r':
+			want = nil // Escaped line endings are continuations.
+		default:
+			if escaped >= '0' && escaped <= '7' {
+				want[0] = escaped - '0'
+			}
+		}
+
+		t.Run(fmt.Sprintf("byte-%02x", value), func(t *testing.T) {
+			lexer := New(source)
+			token, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() error = %v", err)
+			}
+			if token.Kind != String {
+				t.Fatalf("token kind = %s, want String", token.Kind)
+			}
+			if got := []byte(token.Value.(string)); !bytes.Equal(got, want) {
+				t.Fatalf("decoded bytes = % x, want % x", got, want)
+			}
+			if !bytes.Equal([]byte(token.Text), source) {
+				t.Fatalf("token text = % x, want exact source % x", []byte(token.Text), source)
+			}
+			if token.Start != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("token start = %+v, want opening parenthesis", token.Start)
+			}
+			wantEnd := Position{Offset: len(source), Line: 1, Column: len(source) + 1}
+			if escaped == '\n' || escaped == '\r' {
+				wantEnd = Position{Offset: len(source), Line: 2, Column: 2}
+			}
+			if token.End != wantEnd {
+				t.Errorf("token end = %+v, want %+v", token.End, wantEnd)
+			}
+		})
+	}
+}
