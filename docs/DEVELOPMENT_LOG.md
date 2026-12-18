@@ -3656,3 +3656,5 @@
 - No new test file or production changes.
 - Plan archive: `docs/plans/2026-12-19-vm-dictionary-alias-put-undef-sequence-increment-390.md`.
 - gofmt, focused VM tests, and `go test ./...` not executed; validation remains unverified.
+
+- Follow-up review corrected the test helper to distinguish consuming operators (put/undef) from value-producing operators (get/known), so result operands are popped and asserted rather than treated as leftovers.
