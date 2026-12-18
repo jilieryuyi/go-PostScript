@@ -142,3 +142,16 @@
 - [x] Archive plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 110 — connected strongly connected components and staged retry
+
+- [x] Inspect binary array validation and path restoration behavior.
+- [x] Add two connected SCCs: A ↔ B reaches D ↔ E, with F also referencing E; root independently enters D.
+- [x] At maxDepth 5, verify the nested second component triggers the expected depth SyntaxError and caller marks remain unchanged.
+- [x] Retry at maxDepth 8; verify trailing out-of-range reference error and exact caller map restoration.
+- [x] Repair trailing object to integer 47 and retry same graph/map; verify both cyclic components and direct/nested entries.
+- [x] Reuse existing Parser path-restoration test; no new test file or top-level test.
+- [x] Archive plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
