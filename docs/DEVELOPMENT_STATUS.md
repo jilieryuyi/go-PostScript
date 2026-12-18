@@ -5787,7 +5787,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 非法区间验证操作数栈和源字符串不变。
 - [x] 无生产代码改动、无新增测试文件。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
-- [ ] CI 待查询。
+- [x] CI 已复查；Go CI 与 Runner Diagnostic 均失败，steps=null 且日志 BlobNotFound，无法确认根因；不阻塞后续增量。
 - 计划归档：docs/plans/2026-12-19-vm-string-getinterval-boundaries-increment-488.md。
 
 - Increment 488 CI 复查：Go CI #2222、Runner Diagnostic #1836 均失败；job 无 steps 且 logs_url 为空，无法判断根因。未执行本地测试，不标记通过。
@@ -5892,3 +5892,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI 待查询。
 - 计划归档：docs/plans/2026-12-19-vm-putinterval-executeonly-noaccess-increment-496.md。
 - 测试提交：faf393e77b433f9f8b1ff9aec8f47d3328031a8f。
+
+- Increment 496 CI 复查：Go CI Run 50410753730、Runner Diagnostic Run 50410752319 均失败；两个 Job 的 steps=null，日志下载均返回 BlobNotFound。根因未知。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
