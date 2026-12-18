@@ -5942,3 +5942,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：a00eec1376e763076cc2e1956447b76f8c74aa15。
 
 - Increment 499 CI 复查：Go CI Run 50411390708、Runner Diagnostic Run 50411390713 均失败；两个 Job 的 steps=null，日志下载均返回 BlobNotFound。无法确认根因。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
+
+
+## 2026-12-19 — Increment 500: putinterval 类型错误与操作数保留
+- [x] 覆盖 Array 目标拒绝 String / Integer / Boolean 源。
+- [x] 覆盖 String 目标拒绝 Array / Integer / Boolean 源。
+- [x] 覆盖不支持的目标类型。
+- [x] 覆盖 Array / String 目标的非整数起始索引。
+- [x] 所有失败用例检查三个操作数完整保留。
+- [x] 检查可变目标内容未被修改。
+- [x] 测试集中在既有 vm/vm_test.go，无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-putinterval-type-errors-stack-preservation-increment-500.md。
+- 测试提交：b48fc82e55be144359927e344c88adafdcc6eff7。
