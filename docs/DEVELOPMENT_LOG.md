@@ -2121,3 +2121,13 @@
 - gofmt and Go tests await actual execution; no pass is claimed.
 
 - Increment 271 CI inspection: Runner Diagnostic run `50343404938` (job `155301622694`) and Go CI run `50343405164` (job `155301624202`) both failed with empty step lists. No tests ran; gofmt and Go tests remain unverified.
+
+
+### Increment 272 — control operators outside their required scopes
+- Added interpreter-level negative-path tests for `exit` without an enclosing loop/repeat and `stop` without an enclosing stopped scope.
+- Verified both operators return errors without corrupting the operand stack: exit leaves it unchanged, while stop preserves the preceding operand.
+- Verified Execute cleanup clears the execution stack and restores the prior context execution-stack pointer on both failures.
+- Tests remain in existing `vm/vm_test.go`; no additional test file.
+- Plan: `docs/plans/2026-12-19-vm-control-operators-outside-scope-increment-272.md`.
+- Test commit: `184f62e9bc2896c8c3e4ef6e0a85226657723d98`.
+- gofmt and Go tests have not yet been executed; no passing result is claimed.
