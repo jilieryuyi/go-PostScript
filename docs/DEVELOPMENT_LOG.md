@@ -3692,3 +3692,11 @@
 - No production changes or new test files.
 - Plan archive: `docs/plans/2026-12-19-vm-dictionary-copy-permission-metadata-increment-394.md`.
 - gofmt, focused VM tests, and `go test ./...` not executed; validation unverified.
+
+
+### Increment 395 — VM Dictionary copy 自身别名与权限边界
+- Added `TestDictionaryCopySelfAliasRespectsAccessModes` to the existing `vm/vm_test.go`.
+- Covered ReadWrite, ReadOnly, ExecuteOnly, and NoAccess self-copy; writable self-copy returns the original dictionary and preserves exact entries/length/capacity, while denied self-copy preserves operands and dictionary state.
+- No new test file and no production-code changes.
+- Plan archive: `docs/plans/2026-12-19-vm-dictionary-self-copy-access-increment-395.md`.
+- gofmt, focused VM tests, and `go test ./...` were not executed through the GitHub editing workflow; validation remains unverified.
