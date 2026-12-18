@@ -1137,6 +1137,9 @@ func operatorMaxLength(c *ExecutionContext) error {
 }
 
 func operatorKnown(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: known requires an available execution context and operand stack")
+	}
 	key, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	container, err := c.OperandStack.Peek(1)
@@ -1152,6 +1155,9 @@ func operatorKnown(c *ExecutionContext) error {
 }
 
 func operatorUndef(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: undef requires an available execution context and operand stack")
+	}
 	key, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	container, err := c.OperandStack.Peek(1)
