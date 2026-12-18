@@ -228,3 +228,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
 - [ ] Record CI outcome.
 - Plan archive: docs/plans/2026-12-19-vm-array-putinterval-integer-boundaries-increment-493.md.
+
+- Batch 19 CI follow-up: Go CI #2227 and Runner Diagnostic #1841 failed for implementation commit 214ba237. Local tests not run; cause not inferred.
