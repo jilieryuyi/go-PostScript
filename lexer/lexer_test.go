@@ -397,6 +397,58 @@ func TestLexAllWhitespaceAndCommentLineEndings(t *testing.T) {
 	})
 }
 
+func TestLexStringOctalAndLineContinuationBoundaries(t *testing.T) {
+	tests := []struct {
+		name   string
+		source []byte
+		want   string
+	}{
+		{
+			name:   "octal-three-digit-wraps-to-byte",
+			source: []byte{'(', '\\', '7', '7', '7', ')'},
+			want:   string([]byte{0xff}),
+		},
+		{
+			name:   "octal-consumes-at-most-three-digits",
+			source: []byte{'(', '\\', '1', '2', '3', '4', ')'},
+			want:   "S4",
+		},
+		{
+			name:   "octal-one-two-and-three-digit-forms",
+			source: []byte{'(', '\\', '7', '\\', '1', '2', '\\', '1', '2', '3', ')'},
+			want:   string([]byte{0x07, 0x0a, 'S'}),
+		},
+		{
+			name:   "escaped-crlf-is-line-continuation",
+			source: []byte{'(', 'a', '\\', '\r', '\n', 'b', ')'},
+			want:   "ab",
+		},
+		{
+			name:   "escaped-cr-followed-by-independent-lf",
+			source: []byte{'(', 'a', '\\', '\r', '\n', 'b', ')'},
+			want:   "ab",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New(tt.source)
+			token, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() error = %v", err)
+			}
+			if token.Kind != String || token.Value != tt.want {
+				t.Fatalf("token = (%s, %q), want String %q", token.Kind, token.Value, tt.want)
+			}
+			if token.End.Offset != len(tt.source) {
+				t.Errorf("token end offset = %d, want %d", token.End.Offset, len(tt.source))
+			}
+			if token.End.Line != 2 && bytes.Contains(tt.source, []byte{'\\r', '\\n'}) {
+				t.Errorf("token end position = %+v, want line 2 after CRLF", token.End)
+			}
+		})
+	}
+}
+
 func TestLexEveryStringEscape(t *testing.T) {
 	source := []byte("(\\n\\r\\t\\b\\f\\(\\)\\\\\\q\\101\\7)")
 	tokens, err := New(source).All()
