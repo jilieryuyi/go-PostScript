@@ -1979,3 +1979,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无新增测试文件、无生产代码修改；静态审查未发现可复现缺陷。
 - [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：未执行，测试状态未验证。
 - [x] CI 已检查：Go CI Run 50322760104 / Job 155229626001 与 Runner Diagnostic Run 50322759717 / Job 155229622422 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Parser overlapping BOS object regions — Increment 217
+
+- [x] 审查对象区域发现、排序、重叠合并与快照重建路径。
+- [x] 归档计划：docs/plans/2026-12-18-parser-overlapping-bos-object-regions-increment-217.md。
+- [x] 新增 TestNewPreservesOverlappingBOSObjectSliceRegions，覆盖不同偏移、部分重叠、扩展尾部、len/cap、共享快照地址和嵌套 []byte。
+- [x] 确认修改快照的重叠记录及嵌套字节不会改变源 backing array。
+- [x] 无新增测试文件、无生产代码修改；静态审查未发现可复现缺陷。
+- [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：未执行，测试未验证。
+- [ ] CI 结果待检查。
