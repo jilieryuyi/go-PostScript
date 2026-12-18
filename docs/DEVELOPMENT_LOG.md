@@ -4838,3 +4838,12 @@
 - Local formatting and Go tests have not been executed; CI pending.
 
 - Increment 503 CI: Go CI Run 50412247118 and Runner Diagnostic Run 50412246652 failed with steps=null; log downloads returned BlobNotFound. Root cause unknown. Local clone attempt failed because github.com DNS resolution was unavailable, so gofmt and Go tests were not run.
+
+
+### Increment 504 — composite range boundaries and aliasing
+- Changed Array/String invalid-range diagnostics to avoid computing start+length, preventing integer overflow in error formatting.
+- Added forward/backward overlapping-source tests for Array.PutRange and String.PutRange.
+- Added UTF-8 byte-indexing coverage, max-int range rejection without mutation, and empty range at end.
+- Reused object/object_test.go; no new test file.
+- Plan: docs/plans/2026-12-19-object-composite-range-boundaries-aliasing-increment-504.md.
+- Local gofmt and Go tests have not been executed; CI pending.
