@@ -47,3 +47,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Corrected PostScript string `eq` semantics to compare runtime string references rather than contents; added same-reference, distinct-equal-content, nil, and malformed-payload tests.
 - [x] Improved `cvi` for decimal integer strings: exact `int64` boundary values are parsed without lossy float64 round-tripping; out-of-range values remain errors with operands preserved.
 - [ ] Batch 8 tests authored but not executed in this environment; CI has no confirmed run.
+
+- [x] Added nil-context and missing-stack guards for `cvx` and `cvlit`.
+- [x] Made `cvr` reject NaN and infinities for direct Real operands, preserving the original operand on error; numeric strings already reject non-finite values.
+- [x] Added colocated tests for conversion guards and non-finite real failure atomicity.
+- [ ] Batch 9 tests authored but not executed; no passing test result is claimed.
