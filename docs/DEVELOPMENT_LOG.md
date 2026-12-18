@@ -6,7 +6,8 @@
 - 新增 if / ifelse / repeat 调度溢出测试，验证 ErrStackOverflow 返回时操作数深度、顺序、类型、值及过程体长度保持不变，execution stack 被清理。
 - 未修改生产代码、未新增测试文件。测试提交：`f5e6b06392b5d47545b1530785ce09dc80c6ae3a`、`a4b71f84ce78fbae033c22c68bd628e91f6122cd`、`a78290b378ac72fee9bbcd7376cda0cf8decfe23`。
 - 增量计划：`docs/plans/2026-12-18-development-increment-16.md`。
-- 尚未取得真实 Go Runner 命令输出；未声称 gofmt、`go test ./...` 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+- Go CI Run `50280651941`（#1587）Job `155085800865` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50280651938`（#1201）Job `155085799814` 同样无 steps/logs。
+- 没有真实 Go 命令执行输出；未声称 gofmt、`go test ./...` 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
 
 ## 2026-12-18 — Increment 15: exit/stop without matching scope
 
