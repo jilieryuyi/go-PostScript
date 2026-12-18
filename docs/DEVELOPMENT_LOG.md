@@ -1253,3 +1253,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 TestBinaryObjectNodeUsesByteLengthForUTF8PayloadMetadata，覆盖 Type 3 / 6 / 5 多字节 UTF-8 payload。
 - 验证正确字节长度接受、错误 rune-count 长度拒绝，并确认成功物化的 AST atom 保留原始字符串。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 待实际执行。
+
+
+### 增量 38 Runner 结果
+
+- Go CI #1425（Run 50255686736）未分配 Runner，Jobs API 为 runner_id=0、steps=[]；P38-06 继续待执行，当前没有 Go 测试或 coverprofile 结果。
