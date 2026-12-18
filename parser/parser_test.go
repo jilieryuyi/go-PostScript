@@ -829,6 +829,109 @@ func TestParseBinaryObjectSequenceEncodedNameNode(t *testing.T) {
 	if ref.Index != 7 || !ref.Literal { t.Fatalf("encoded name = %#v", ref) }
 }
 
+// TestParseBinaryObjectSequenceDepthAcrossNestedASCIIComposites protects
+// the combined depth budget when a BOS subsidiary array is nested in ASCII
+// arrays. The BOS root and its referenced array both consume depth.
+func TestParseBinaryObjectSequenceDepthAcrossNestedASCIIComposites(t *testing.T) {
+	bosPosition := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	makeBOS := func() lexer.Token {
+		return lexer.Token{
+			Kind:  lexer.BinaryObjectSequence,
+			Start: bosPosition,
+			Value: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+					{Type: 1, Value: int64(37)},
+				},
+			},
+		}
+	}
+	tests := []struct {
+		name      string
+		tokens    []lexer.Token
+		limit     int
+		wantError bool
+	}{
+		{
+			name: "one ASCII level below exact BOS boundary",
+			tokens: []lexer.Token{
+				{Kind: lexer.ArrayStart},
+				makeBOS(),
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.EOF},
+			},
+			limit:     2,
+			wantError: true,
+		},
+		{
+			name: "one ASCII level at exact BOS boundary",
+			tokens: []lexer.Token{
+				{Kind: lexer.ArrayStart},
+				makeBOS(),
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.EOF},
+			},
+			limit: 3,
+		},
+		{
+			name: "two ASCII levels below exact BOS boundary",
+			tokens: []lexer.Token{
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.ArrayStart},
+				makeBOS(),
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.EOF},
+			},
+			limit:     3,
+			wantError: true,
+		},
+		{
+			name: "two ASCII levels at exact BOS boundary",
+			tokens: []lexer.Token{
+				{Kind: lexer.ArrayStart},
+				{Kind: lexer.ArrayStart},
+				makeBOS(),
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.EOF},
+			},
+			limit: 4,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			program, err := NewWithMaxDepth(tt.tokens, tt.limit).Parse()
+			if (err != nil) != tt.wantError {
+				t.Fatalf("Parse() error = %v, wantError %v", err, tt.wantError)
+			}
+			if tt.wantError {
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok {
+					t.Fatalf("error = %T (%v), want *SyntaxError", err, err)
+				}
+				if syntaxErr.Position != bosPosition {
+					t.Errorf("depth error position = %+v, want BOS start %+v", syntaxErr.Position, bosPosition)
+				}
+				return
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("program = %#v, want one top-level composite", program)
+			}
+			node := program.Nodes[0]
+			for node.Kind == ArrayNode && len(node.Children) == 1 && node.Children[0].Kind == ArrayNode {
+				node = node.Children[0]
+			}
+			if node.Kind != ArrayNode || len(node.Children) != 1 ||
+				node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 1 ||
+				node.Children[0].Children[0].Token.Value != int64(37) {
+				t.Fatalf("nested BOS AST = %#v, want referenced array containing integer 37", program.Nodes[0])
+			}
+		})
+	}
+}
+
 func TestParseBinaryObjectSequenceHonorsMaxDepth(t *testing.T) {
 	payload := []byte{
 		9, 0, 0, 1, 0, 0, 0, 8,
