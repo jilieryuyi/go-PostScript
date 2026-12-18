@@ -680,3 +680,15 @@
 - [x] 验证错误定位、游标/深度状态和 Parse 错误缓存。
 - [x] 复用 parser/parser_test.go；无生产代码修改、无新增测试文件。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
+
+
+### Increment 159 — BOS 引用区间末尾边界与校验优先级
+
+- [x] 审计空数组引用和对象表末尾偏移的既有测试。
+- [x] 修正既有非法区间测试：将真正越界的偏移从 Offset == len 改为 Offset > len；保留 Offset == len、Length == 0 的合法语义。
+- [x] 增加精确末尾空区间成功测试。
+- [x] 增加 Offset == len、Length > 0 的拒绝测试。
+- [x] 增加活动循环路径与超深度状态下，非法区间仍优先报区间错误的测试。
+- [x] 检查失败时调用方 path map 不被修改。
+- [x] 复用 parser/parser_test.go；无生产代码修改、无新增测试文件。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
