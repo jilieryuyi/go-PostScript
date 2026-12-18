@@ -4739,3 +4739,13 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 494 CI: Go CI #2229 and Runner Diagnostic #1843 failed for test commit 782ea4cd. The Go CI job log was unavailable (BlobNotFound); root cause unknown. Local formatting and Go tests were not executed.
+
+
+### Increment 495 — putinterval read-only destination atomicity
+- Inspected Array and String access modes and the current putinterval mutation order.
+- Added TestPutIntervalReadOnlyDestinationsAreAtomic to vm/vm_test.go.
+- Covered a read-only managed Array and a read-only String with valid source operands and an in-range start index.
+- Asserted failed execution preserves all three operands and leaves backing array values/string bytes unchanged.
+- Kept tests in the existing VM module test file; no new test file.
+- Plan: docs/plans/2026-12-19-vm-array-putinterval-readonly-destination-increment-495.md.
+- Local gofmt and Go tests have not been executed; CI result pending.
