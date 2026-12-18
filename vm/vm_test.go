@@ -5704,7 +5704,7 @@ func TestDictOperatorCapacityBoundariesAndAtomicFailure(t *testing.T) {
 			t.Fatalf("dict %d returned malformed dictionary: %#v", capacity, result)
 		}
 	}
-	for _, capacity := range []int64{-1, 1 << 62} {
+	for _, capacity := range []int64{-1} {
 		context, err := NewExecutionContext(4, 4, 30)
 		if err != nil { t.Fatal(err) }
 		input := object.Object{Kind: object.IntegerKind, Value: capacity}
@@ -5715,6 +5715,18 @@ func TestDictOperatorCapacityBoundariesAndAtomicFailure(t *testing.T) {
 		if got, err := context.OperandStack.Peek(0); err != nil || got.Value != capacity {
 			t.Fatalf("dict failure consumed capacity operand %d: %#v, %v", capacity, got, err)
 		}
+	}
+
+	largeContext, err := NewExecutionContext(4, 4, 30)
+	if err != nil { t.Fatal(err) }
+	largeCapacity := int64(1 << 62)
+	if err := largeContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: largeCapacity}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("dict", largeContext); err != nil { t.Fatalf("dict with large logical capacity: %v", err) }
+	largeResult, err := largeContext.OperandStack.Peek(0)
+	if err != nil { t.Fatal(err) }
+	largeDictionary, ok := largeResult.Value.(*object.Dictionary)
+	if !ok || largeDictionary.Capacity() != int(largeCapacity) {
+		t.Fatalf("large dict capacity = %#v", largeResult)
 	}
 }
 
