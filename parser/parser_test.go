@@ -5581,6 +5581,94 @@ func TestNewPreservesSharedPayloadIdentityAcrossTokens(t *testing.T) {
 	}
 }
 
+// TestNewPreservesMultiRegionBOSCrossGraphIdentity verifies that distinct
+// BOS object-table regions connected through shared nested payloads form one
+// coherent detached clone graph across multiple token roots.
+func TestNewPreservesMultiRegionBOSCrossGraphIdentity(t *testing.T) {
+	first := &lexer.BinaryObjectSequence{
+		TokenType: 128, Tag: 41, TopLevelCount: 1,
+		Objects: make([]lexer.BinaryObject, 1),
+	}
+	second := &lexer.BinaryObjectSequence{
+		TokenType: 129, Tag: 42, TopLevelCount: 1,
+		Objects: make([]lexer.BinaryObject, 1),
+	}
+	third := &lexer.BinaryObjectSequence{
+		TokenType: 130, Tag: 43, TopLevelCount: 1,
+		Objects: make([]lexer.BinaryObject, 1),
+	}
+
+	shared := []any{first, second, third}
+	inner := []any{second, shared}
+	nested := []any{shared, inner}
+	first.Objects[0] = lexer.BinaryObject{Type: 1, Value: nested}
+	second.Objects[0] = lexer.BinaryObject{Type: 1, Value: shared}
+	third.Objects[0] = lexer.BinaryObject{Type: 1, Value: inner}
+
+	parser := New([]lexer.Token{
+		{Value: shared},
+		{Value: nested},
+		{Value: first},
+		{Value: second},
+		{Value: third},
+	})
+	clonedShared := parser.tokens[0].Value.([]any)
+	clonedNested := parser.tokens[1].Value.([]any)
+	clonedInner := clonedNested[1].([]any)
+	cloneFirst := parser.tokens[2].Value.(*lexer.BinaryObjectSequence)
+	cloneSecond := parser.tokens[3].Value.(*lexer.BinaryObjectSequence)
+	cloneThird := parser.tokens[4].Value.(*lexer.BinaryObjectSequence)
+
+	if cloneFirst == first || cloneSecond == second || cloneThird == third {
+		t.Fatal("Parser retained a caller-owned sequence pointer")
+	}
+	if cloneFirst == cloneSecond || cloneSecond == cloneThird || cloneFirst == cloneThird {
+		t.Fatal("distinct source sequences were merged into one clone")
+	}
+	if reflect.ValueOf(clonedShared).Pointer() != reflect.ValueOf(clonedNested[0]).Pointer() {
+		t.Fatal("shared payload reached through separate token roots lost slice identity")
+	}
+	if reflect.ValueOf(clonedInner).Pointer() != reflect.ValueOf(cloneThird.Objects[0].Value.([]any)).Pointer() {
+		t.Fatal("third object-table region lost its nested payload alias")
+	}
+	if clonedShared[0] != cloneFirst || clonedShared[1] != cloneSecond || clonedShared[2] != cloneThird {
+		t.Fatal("shared payload edges do not point to the corresponding sequence clones")
+	}
+	firstNested, ok := cloneFirst.Objects[0].Value.([]any)
+	if !ok || reflect.ValueOf(firstNested).Pointer() != reflect.ValueOf(clonedNested).Pointer() {
+		t.Fatalf("first region nested edge = %#v, want shared nested clone", cloneFirst.Objects[0].Value)
+	}
+	secondShared, ok := cloneSecond.Objects[0].Value.([]any)
+	if !ok || reflect.ValueOf(secondShared).Pointer() != reflect.ValueOf(clonedShared).Pointer() {
+		t.Fatalf("second region shared edge = %#v, want shared payload clone", cloneSecond.Objects[0].Value)
+	}
+	thirdInner, ok := cloneThird.Objects[0].Value.([]any)
+	if !ok || reflect.ValueOf(thirdInner).Pointer() != reflect.ValueOf(clonedInner).Pointer() {
+		t.Fatalf("third region edge = %#v, want shared inner payload clone", cloneThird.Objects[0].Value)
+	}
+	if clonedInner[0] != cloneSecond || clonedInner[1] == nil {
+		t.Fatal("inner payload did not preserve its sequence edge and nested back-reference")
+	}
+	innerBackReference, ok := clonedInner[1].([]any)
+	if !ok || reflect.ValueOf(innerBackReference).Pointer() != reflect.ValueOf(clonedShared).Pointer() {
+		t.Fatal("nested cross-region cycle does not close on the shared cloned payload")
+	}
+
+	first.Tag, second.Tag, third.Tag = 141, 142, 143
+	shared[0], shared[1], shared[2] = nil, nil, nil
+	nested[0], inner[0] = nil, nil
+	if cloneFirst.Tag != 41 || cloneSecond.Tag != 42 || cloneThird.Tag != 43 {
+		t.Fatal("source sequence header mutation leaked into cloned graph")
+	}
+	if clonedShared[0] != cloneFirst || clonedShared[1] != cloneSecond || clonedShared[2] != cloneThird {
+		t.Fatal("source payload mutation leaked into cloned graph")
+	}
+	cloneThird.Tag = 999
+	if clonedInner[0].(*lexer.BinaryObjectSequence).Tag != 42 {
+		t.Fatal("cross-region sequence identity changed after source mutation")
+	}
+}
+
 // TestNewPreservesCrossTypePayloadCycle verifies that a cycle crossing a
 // token payload and a BOS object table closes on the cloned graph.
 func TestNewPreservesCrossTypePayloadCycle(t *testing.T) {
