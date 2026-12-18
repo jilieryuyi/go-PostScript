@@ -901,3 +901,9 @@
 
 - 增加原始 BOS 字节流的共享数组引用与双节点循环引用端到端测试，覆盖 Lexer 解码、Parser 引用展开和有限循环闭合。
 - 测试仍集中于 `parser/parser_test.go`。Go 测试未执行，Lexer/Parser 覆盖率仍未测量。
+## 2026-12-18 — 数字词法范围诊断
+
+- 在 `lexer/lexer_test.go` 增加 `TestLexNumericValuesOutsideImplementationRange`：覆盖 radix uint64 溢出、decimal float64 溢出产生的词法范围错误，以及无效数字近似文本保持 Name 的行为。
+- 代码提交：`cd9f77158ff4e6e7ddf269906feee7b6614b88d3`。
+- 用例尚未执行；未运行 gofmt/go test，未生成 coverprofile。Lexer / Parser 100% 覆盖率仍未验收。
+
