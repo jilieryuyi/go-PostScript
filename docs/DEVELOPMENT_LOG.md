@@ -3854,3 +3854,5 @@
 - Asserted stack preservation and unchanged valid destination bytes.
 - No production changes and no new test file. Plan archive: `docs/plans/2026-12-19-vm-string-copy-malformed-payload-increment-410.md`.
 - gofmt and Go tests remain unverified.
+
+- Increment 410 follow-up: added typed-nil Dictionary source and destination payload cases to the existing Dictionary malformed/mixed test. Go CI run 50389490530 and Runner Diagnostic run 50389490533 were queued at inspection time; both jobs had `steps=null`, so no tests had started. Local gofmt and Go tests remain unverified.
