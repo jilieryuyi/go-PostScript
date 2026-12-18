@@ -6260,6 +6260,100 @@ func TestDictionaryCopyFromNestedCompositeMutationAndReplacementIsolation(t *tes
 
 // TestDictionaryCopyFromNilOperandsAndAccessFailuresPreserveDestinationState
 // checks CopyFrom's early validation paths before any destination mutation.
+
+func TestDictionaryCopyFromReplacementCapacityFailureRetryRetainsSnapshots(t *testing.T) {
+	sharedKey := Object{Kind: LiteralNameKind, Value: "shared"}
+	localKey := Object{Kind: LiteralNameKind, Value: "local"}
+	extraKey := Object{Kind: LiteralNameKind, Value: "extra"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	oldLeaf := ArrayFrom([]Object{value(1)})
+	newLeaf := ArrayFrom([]Object{value(10)})
+
+	destination, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(sharedKey, Object{Kind: ArrayKind, Value: oldLeaf}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(localKey, value(2)); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sharedKey, Object{Kind: ArrayKind, Value: oldLeaf}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("initial CopyFrom: %v", err)
+	}
+	oldSnapshot := destination.Entries()
+	if len(oldSnapshot) != 2 || oldSnapshot[0].Value.Value != oldLeaf {
+		t.Fatalf("initial snapshot = %#v", oldSnapshot)
+	}
+
+	// Source replaces the shared graph and adds a key, so the destination
+	// cannot accept the complete candidate until its local-only key is removed.
+	if err := source.Put(sharedKey, Object{Kind: ArrayKind, Value: newLeaf}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(extraKey, value(3)); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom unexpectedly succeeded beyond destination capacity")
+	}
+	current, found, err := destination.Get(sharedKey)
+	if err != nil || !found || current.Value != oldLeaf {
+		t.Fatalf("failed CopyFrom replaced destination graph: %#v found=%v err=%v", current, found, err)
+	}
+	if got := destination.Entries(); !reflect.DeepEqual(got, oldSnapshot) {
+		t.Fatalf("failed CopyFrom changed entries: got %#v want %#v", got, oldSnapshot)
+	}
+	if got, err := newLeaf.Get(0); err != nil || got.Value != int64(10) {
+		t.Fatalf("new source graph changed during failed copy: %#v err=%v", got, err)
+	}
+	if err := oldLeaf.Put(0, value(11)); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := newLeaf.Get(0); err != nil || got.Value != int64(10) {
+		t.Fatalf("failed copy leaked new graph alias into old destination: %#v err=%v", got, err)
+	}
+
+	deleted, found, err := destination.Delete(localKey)
+	if err != nil || !found || deleted.Value != int64(2) {
+		t.Fatalf("Delete local = %#v found=%v err=%v", deleted, found, err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom retry after freeing capacity: %v", err)
+	}
+	reconciled, found, err := destination.Get(sharedKey)
+	if err != nil || !found || reconciled.Value != newLeaf {
+		t.Fatalf("reconciled graph = %#v found=%v err=%v", reconciled, found, err)
+	}
+	if _, found, err := destination.Get(extraKey); err != nil || !found {
+		t.Fatalf("extra key missing after retry: found=%v err=%v", found, err)
+	}
+	if oldSnapshot[0].Value.Value != oldLeaf {
+		t.Fatal("pre-update snapshot no longer retains old composite identity")
+	}
+	if err := newLeaf.Put(0, value(12)); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := oldLeaf.Get(0); err != nil || got.Value != int64(11) {
+		t.Fatalf("old snapshot graph followed new graph mutation: %#v err=%v", got, err)
+	}
+	if got, err := oldSnapshot[0].Value.Value.(*Array).Get(0); err != nil || got.Value != int64(11) {
+		t.Fatalf("old snapshot payload changed after retry: %#v err=%v", got, err)
+	}
+	if got, err := source.Get(sharedKey); err != nil || got.Value != newLeaf {
+		t.Fatalf("source graph after retry = %#v err=%v", got, err)
+	}
+}
+
+
 func TestDictionaryCopyFromNilOperandsAndAccessFailuresPreserveDestinationState(t *testing.T) {
 	key := Object{Kind: LiteralNameKind, Value: "graph"}
 	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
