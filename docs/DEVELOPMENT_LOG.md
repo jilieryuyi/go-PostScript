@@ -606,3 +606,13 @@
 - Formatting, focused tests, full test suite, and independent coverage remain pending actual execution.
 
 - CI follow-up: Go CI #1667 (run 50299988332, job 155151304968) and Runner Diagnostic #1281 (run 50299988240, job 155151303278) both failed without usable steps or logs_url. Local checkout remains blocked by GitHub DNS. No formatting or test success is claimed.
+
+## 2026-12-18 — Lexer ASCII85 composite delimiter and comment boundaries increment 139
+
+- Added `TestLexASCII85CompositeDelimiterAndCommentBoundaries` to the existing lexer test file.
+- Covered ASCII85 terminators immediately followed by array, procedure, and dictionary delimiters, including exact token offsets and positions.
+- Covered comments after ASCII85 strings terminated by LF, CR, and CRLF, asserting the next integer token position.
+- Compared repeated `Next()` calls with `All()` for an ASCII85/composite-delimiter/comment sequence.
+- No new test file and no production code change. Plan: `docs/plans/2026-12-18-lexer-coverage-increment-139.md`.
+- Test commit: `cced5d4c2e3002fae270ba0cc25bf3b22c3c407d`.
+- Formatting, focused tests, full suite, and independent coverage remain pending actual execution.
