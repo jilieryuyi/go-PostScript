@@ -23,6 +23,6 @@
 
 ## Verification boundary
 
-- GitHub accepted the test-file update and the file will be read back from `main`.
-- Go execution, race, fuzz, vet, and coverage remain unverified until a runner actually executes the commands and publishes results.
+- GitHub accepted the test-file update; the new test and normalized spacing were read back from `main`.
+- Go execution, race, fuzz, vet, and coverage remain unverified. Go CI #1407 and Runner Diagnostic #721 both completed failure with `steps=null` and `logs_url=null`; neither job entered checkout or executed a Go command.
 - Lexer / Parser 100% statement coverage remains unmeasured and is not marked complete.
