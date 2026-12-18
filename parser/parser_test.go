@@ -11286,3 +11286,35 @@ func TestParseSourceBOSOutOfOrderInlineStringOffsets(t *testing.T) {
 		}
 	}
 }
+
+// TestParseSourceBOSSharedInlinePayloadAcrossObjectTypes verifies that distinct
+// BOS object records may share one inline byte range without losing AST semantics.
+func TestParseSourceBOSSharedInlinePayloadAcrossObjectTypes(t *testing.T) {
+	shared := []byte("shared")
+	payload := make([]byte, 16+len(shared))
+	payload[0] = 0x83 // executable Type 3 inline name
+	binary.BigEndian.PutUint16(payload[2:4], uint16(len(shared)))
+	binary.BigEndian.PutUint32(payload[4:8], 16)
+	payload[8] = 5 // literal Type 5 inline string
+	binary.BigEndian.PutUint16(payload[10:12], uint16(len(shared)))
+	binary.BigEndian.PutUint32(payload[12:16], 16)
+	copy(payload[16:], shared)
+	source := []byte{128, 2, 0, 0}
+	binary.BigEndian.PutUint16(source[2:4], uint16(4+len(payload)))
+	source = append(source, payload...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("program = %#v, want two top-level nodes", program)
+	}
+	nameNode, stringNode := program.Nodes[0], program.Nodes[1]
+	if nameNode.Kind != AtomNode || nameNode.Token.Kind != lexer.Name || nameNode.Token.Value != string(shared) || !nameNode.Executable {
+		t.Errorf("shared inline name node = %#v, want executable Name %q", nameNode, shared)
+	}
+	if stringNode.Kind != AtomNode || stringNode.Token.Kind != lexer.String || stringNode.Token.Value != string(shared) || stringNode.Executable {
+		t.Errorf("shared inline string node = %#v, want literal String %q", stringNode, shared)
+	}
+}
