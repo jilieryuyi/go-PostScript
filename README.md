@@ -330,6 +330,18 @@ Composite array, procedure, and dictionary keys are currently rejected because t
 
 由于对象模型尚未定义复合对象的引用身份语义，当前拒绝数组、过程和字典作为键。该容器是基础数据结构，并不等同于 PostScript 运算符实现。
 
+## Runtime arrays and strings
+
+The `object` package also provides reference-backed mutable `Array` and byte-oriented `String` containers. Arrays support indexed reads/writes, bounded slicing, and detached snapshots. Strings support byte-indexed reads/writes and byte snapshots; their length is measured in bytes, matching PostScript string storage rather than Unicode rune count.
+
+Both containers expose monotonic access restrictions: `ReadWrite`, `ReadOnly`, `ExecuteOnly`, and `NoAccess`. Permissions can be restricted but never re-enabled. `CanExecute` reports execute permission; read and write operations enforce the corresponding access mode. These are runtime data containers, not implementations of the PostScript `get`, `put`, `getinterval`, `putinterval`, `readonly`, or `executeonly` operators.
+
+## 运行时数组与字符串
+
+`object` 包还提供引用型可变 `Array` 和按字节寻址的 `String` 容器。数组支持索引读写、边界检查切片和独立快照；字符串支持按字节读写和字节快照，长度按字节计算，而不是按 Unicode 字符数计算。
+
+两种容器均支持单向收紧的访问属性：`ReadWrite`、`ReadOnly`、`ExecuteOnly` 和 `NoAccess`。权限只能收紧，不能重新开放。`CanExecute` 用于查询执行权限，读写方法会检查相应权限。这些是运行时基础容器，并非 PostScript `get`、`put`、`getinterval`、`putinterval`、`readonly` 或 `executeonly` 运算符的实现。
+
 ## License
 
 License: to be determined.
