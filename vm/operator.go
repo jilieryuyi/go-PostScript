@@ -110,6 +110,14 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("anchorsearch", operatorAnchorSearch)
 	_ = registry.Register("eq", operatorEqual)
 	_ = registry.Register("ne", operatorNotEqual)
+	_ = registry.Register("lt", operatorLessThan)
+	_ = registry.Register("le", operatorLessEqual)
+	_ = registry.Register("gt", operatorGreaterThan)
+	_ = registry.Register("ge", operatorGreaterEqual)
+	_ = registry.Register("and", operatorAnd)
+	_ = registry.Register("or", operatorOr)
+	_ = registry.Register("xor", operatorXor)
+	_ = registry.Register("not", operatorNot)
 	_ = registry.Register("type", operatorType)
 	_ = registry.Register("readonly", operatorReadOnly)
 	_ = registry.Register("executeonly", operatorExecuteOnly)
@@ -1284,4 +1292,129 @@ func operatorCvn(c *ExecutionContext) error {
 	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.NameKind, Value: name, Executable: true})
+}
+
+
+// compareNumericOperands compares PostScript integer and real operands without
+// first rounding int64 values through float64.
+func compareNumericOperands(left, right object.Object) (int, error) {
+	if left.Kind == object.IntegerKind && right.Kind == object.IntegerKind {
+		l, lok := left.Value.(int64)
+		r, rok := right.Value.(int64)
+		if !lok || !rok { return 0, fmt.Errorf("vm: malformed integer operand") }
+		switch { case l < r: return -1, nil; case l > r: return 1, nil; default: return 0, nil }
+	}
+	toRat := func(value object.Object) (*big.Rat, error) {
+		switch value.Kind {
+		case object.IntegerKind:
+			n, ok := value.Value.(int64)
+			if !ok { return nil, fmt.Errorf("vm: malformed integer operand") }
+			return new(big.Rat).SetInt64(n), nil
+		case object.RealKind:
+			n, ok := value.Value.(float64)
+			if !ok || math.IsNaN(n) || math.IsInf(n, 0) {
+				return nil, fmt.Errorf("vm: malformed or non-finite real operand")
+			}
+			r := new(big.Rat).SetFloat64(n)
+			if r == nil { return nil, fmt.Errorf("vm: malformed real operand") }
+			return r, nil
+		default:
+			return nil, fmt.Errorf("vm: relational operator requires integer or real operands")
+		}
+	}
+	l, err := toRat(left)
+	if err != nil { return 0, err }
+	r, err := toRat(right)
+	if err != nil { return 0, err }
+	return l.Cmp(r), nil
+}
+
+func relationalOperator(c *ExecutionContext, operator string) error {
+	right, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	left, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	comparison, err := compareNumericOperands(left, right)
+	if err != nil { return err }
+	var result bool
+	switch operator {
+	case "lt": result = comparison < 0
+	case "le": result = comparison <= 0
+	case "gt": result = comparison > 0
+	case "ge": result = comparison >= 0
+	default: return fmt.Errorf("vm: unsupported relational operator %q", operator)
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: result})
+}
+
+func operatorLessThan(c *ExecutionContext) error { return relationalOperator(c, "lt") }
+func operatorLessEqual(c *ExecutionContext) error { return relationalOperator(c, "le") }
+func operatorGreaterThan(c *ExecutionContext) error { return relationalOperator(c, "gt") }
+func operatorGreaterEqual(c *ExecutionContext) error { return relationalOperator(c, "ge") }
+
+func booleanOrIntegerBinary(c *ExecutionContext, operator string) error {
+	right, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	left, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	var result object.Object
+	switch left.Kind {
+	case object.BooleanKind:
+		l, lok := left.Value.(bool)
+		r, rok := right.Value.(bool)
+		if right.Kind != object.BooleanKind || !lok || !rok {
+			return fmt.Errorf("vm: %s requires two booleans or two integers", operator)
+		}
+		var value bool
+		switch operator {
+		case "and": value = l && r
+		case "or": value = l || r
+		case "xor": value = l != r
+		}
+		result = object.Object{Kind: object.BooleanKind, Value: value}
+	case object.IntegerKind:
+		l, lok := left.Value.(int64)
+		r, rok := right.Value.(int64)
+		if right.Kind != object.IntegerKind || !lok || !rok {
+			return fmt.Errorf("vm: %s requires two booleans or two integers", operator)
+		}
+		var value int64
+		switch operator {
+		case "and": value = l & r
+		case "or": value = l | r
+		case "xor": value = l ^ r
+		}
+		result = object.Object{Kind: object.IntegerKind, Value: value}
+	default:
+		return fmt.Errorf("vm: %s requires two booleans or two integers", operator)
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(result)
+}
+
+func operatorAnd(c *ExecutionContext) error { return booleanOrIntegerBinary(c, "and") }
+func operatorOr(c *ExecutionContext) error { return booleanOrIntegerBinary(c, "or") }
+func operatorXor(c *ExecutionContext) error { return booleanOrIntegerBinary(c, "xor") }
+
+func operatorNot(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	var result object.Object
+	switch value.Kind {
+	case object.BooleanKind:
+		boolean, ok := value.Value.(bool)
+		if !ok { return fmt.Errorf("vm: not has malformed boolean operand") }
+		result = object.Object{Kind: object.BooleanKind, Value: !boolean}
+	case object.IntegerKind:
+		integer, ok := value.Value.(int64)
+		if !ok { return fmt.Errorf("vm: not has malformed integer operand") }
+		result = object.Object{Kind: object.IntegerKind, Value: ^integer}
+	default:
+		return fmt.Errorf("vm: not requires a boolean or integer")
+	}
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(result)
 }
