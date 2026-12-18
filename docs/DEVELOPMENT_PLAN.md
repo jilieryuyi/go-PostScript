@@ -1588,3 +1588,15 @@
 - [ ] CI jobs/steps pending inspection.
 
 - [x] CI inspected for test commit `286445a526e1ccd767492682bd8c0deca7275681`: Go CI run 50342699497 and Runner Diagnostic run 50342699539 failed with empty job-step lists. Neither ran tests; local gofmt and Go tests remain unverified.
+
+
+## Increment 270 — mixed control-flow unwinding and repeated failures
+- [x] Added coverage for exit crossing an inner stopped scope and terminating the nearest enclosing loop.
+- [x] Verified pending work inside stopped and the stopped continuation are discarded while code after the loop executes.
+- [x] Added coverage for stop inside loop: stopped returns true while the enclosing loop continuation survives and can exit normally.
+- [x] Added repeated undefined-name failures on one Interpreter; checked execution stack length and backing slots after each failure.
+- [x] Verified the same Interpreter succeeds after repeated failures.
+- [x] Kept tests in vm/vm_test.go; no new test file.
+- [x] Archived plan at docs/plans/2026-12-19-vm-mixed-control-unwinding-increment-270.md.
+- [ ] gofmt, focused VM tests, and go test ./... await actual execution.
+- [ ] CI jobs/steps pending inspection.
