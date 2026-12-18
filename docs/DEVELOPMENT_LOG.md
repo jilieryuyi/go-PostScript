@@ -1649,3 +1649,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 测试集中追加至 vm/vm_test.go，覆盖格式化、负数、int64 最小值、缓冲区不足、只读缓冲区、非法进制、执行字符串和解析失败时保留操作数。
 - 未执行 gofmt / go test / race / vet / fuzz / coverprofile。
 - Increment 86 CI 诊断：Go CI `50275065948` / Runner Diagnostic `50275066077` 均 `runner_id=0`、`steps=0`；本地 Go 1.23.2 可用但 GitHub DNS 解析失败，未执行 gofmt / go test / race / vet / fuzz / coverprofile。
+
+
+## 2026-12-18 — VM relational and boolean operators increment 87
+
+- 在标准 OperatorRegistry 注册并实现 `lt` / `le` / `gt` / `ge`，支持 Integer / Real 组合。混合数值比较通过 `big.Rat` 精确比较，避免大整数经 float64 转换后丢失低位精度。
+- 新增 `and` / `or` / `xor` / `not`：Boolean 使用逻辑语义，Integer 使用按位语义；拒绝混合类型和错误 payload。
+- 测试集中追加至 `vm/vm_test.go`，覆盖正常路径、int64 精度边界、NaN、类型错误、栈效果和失败时操作数保留；没有新增测试文件。
+- 本轮源码与测试已写入，但当前未执行 gofmt / go test / race / vet / fuzz / coverprofile；不能标记测试通过。CI Runner 启动前失败不阻塞后续开发。
