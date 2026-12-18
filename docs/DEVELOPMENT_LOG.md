@@ -4344,3 +4344,12 @@
 - Plan archived at `docs/plans/2026-12-19-object-string-empty-slice-boundaries-increment-456.md`.
 - No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
 - Push workflow lookup returned no runs; CI status unavailable.
+
+
+### Increment 457 — Array snapshots preserve String payload identity
+- Added `TestArraySnapshotsPreserveStringPayloadIdentity` to `object/object_test.go`.
+- Covered pointer identity through ArrayFrom, Values, and ExecutableValues; detached Object-slot snapshots; shared String mutation; and access restriction propagation through the retained pointer.
+- Final test commit: `1d544a23dc103633548ea3617772c59b1379758d` (with preceding implementation and assertion-fix commits).
+- Plan archived at `docs/plans/2026-12-19-object-array-string-payload-identity-increment-457.md`.
+- No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
+- Push workflow lookup returned no runs; CI status unavailable.
