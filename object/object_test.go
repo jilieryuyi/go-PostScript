@@ -12153,7 +12153,7 @@ func TestCompositePutRangeAliasingAndByteBoundaries(t *testing.T) {
 		s := StringFromText("你A")
 		if s.Len() != 4 { t.Fatalf("byte length = %d; want 4", s.Len()) }
 		if err := s.PutRange(1, []byte{0x58}); err != nil { t.Fatal(err) }
-		want := []byte{0xe4, 0x58, 0xbd, 0xa0, 'A'}
+		want := []byte{0xe4, 0x58, 0xa0, 'A'}
 		if !reflect.DeepEqual(s.bytes, want) { t.Fatalf("bytes = % x; want % x", s.bytes, want) }
 	})
 
