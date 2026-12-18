@@ -17,8 +17,8 @@ Close the string-scanner EOF boundary gap for octal escapes that end exactly at 
 - [x] Add `TestLexTruncatedOctalStringEscapesReachStableEOF` to existing `lexer/lexer_test.go`, covering EOF after one, two, and three octal digits.
 - [x] Assert opening-delimiter diagnostic position, full input consumption, EOF byte position, and stable repeated EOF.
 - [x] Update Lexer coverage notes, development plan, status, and log.
-- [ ] Inspect CI diagnostics; CI failure does not block subsequent increments.
-- [ ] Run gofmt, focused tests, full tests, and coverage if execution is available; otherwise mark unverified.
+- [x] Inspect CI: Go CI Run 50324616601 / Job 155236118643 and Runner Diagnostic Run 50324616755 / Job 155236118152 failed; both Jobs API responses had null logs URLs and null steps.
+- [x] Record local validation as unverified: no Go command output was available for gofmt, focused tests, full tests, or coverage.
 
 ## Acceptance
 
