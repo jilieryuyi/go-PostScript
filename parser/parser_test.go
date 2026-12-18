@@ -2214,9 +2214,15 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		if program == nil {
 			t.Fatal("successful parse returned a nil program")
 		}
-		var validate func(Node)
-		validate = func(node Node) {
+		var validate func(Node, int)
+		validate = func(node Node, compositeDepth int) {
 			t.Helper()
+			if node.Kind != AtomNode {
+				compositeDepth++
+				if compositeDepth > limit {
+					t.Fatalf("AST composite depth %d exceeds configured parser limit %d", compositeDepth, limit)
+				}
+			}
 			switch node.Kind {
 			case AtomNode:
 				if len(node.Children) != 0 {
@@ -2247,11 +2253,11 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 				t.Fatalf("unknown AST node kind %d", node.Kind)
 			}
 			for _, child := range node.Children {
-				validate(child)
+				validate(child, compositeDepth)
 			}
 		}
 		for _, node := range program.Nodes {
-			validate(node)
+			validate(node, 0)
 		}
 	})
 }
