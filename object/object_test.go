@@ -1076,3 +1076,70 @@ func TestDictionaryCopyFromAllowsReadOnlySource(t *testing.T) {
 	}
 }
 
+
+
+func TestDictionaryRejectsDistinctNaNRealKeyEncodingsAtomically(t *testing.T) {
+	// Include positive/negative quiet NaNs and signaling NaN payloads. NaN
+	// payload bits must never make a non-reflexive real key acceptable.
+	nanBits := []uint64{
+		0x7ff8000000000001,
+		0x7fffffffffffffff,
+		0xfff8000000000001,
+		0xfff0000000000001,
+		0x7ff0000000000001,
+	}
+	for _, bits := range nanBits {
+		t.Run(fmt.Sprintf("bits_%016x", bits), func(t *testing.T) {
+			key := Object{Kind: RealKind, Value: math.Float64frombits(bits)}
+			dictionary, err := NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(1)}); err == nil {
+				t.Fatal("Put accepted NaN key")
+			}
+			if _, _, err := dictionary.Get(key); err == nil {
+				t.Fatal("Get accepted NaN key")
+			}
+			if _, _, err := dictionary.Delete(key); err == nil {
+				t.Fatal("Delete accepted NaN key")
+			}
+			if dictionary.Len() != 0 {
+				t.Fatalf("rejected operations mutated dictionary: len=%d", dictionary.Len())
+			}
+
+			source, err := NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Model a malformed source supplied through an internal/corrupt
+			// representation; public Put correctly refuses to create it.
+			source.entries = append(source.entries, Entry{
+				Key: key, Value: Object{Kind: IntegerKind, Value: int64(9)},
+			})
+			destination, err := NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			keep := Object{Kind: LiteralNameKind, Value: "keep"}
+			tail := Object{Kind: IntegerKind, Value: int64(2)}
+			if err := destination.Put(keep, Object{Kind: IntegerKind, Value: int64(7)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := destination.Put(tail, Object{Kind: StringKind, Value: "tail"}); err != nil {
+				t.Fatal(err)
+			}
+			before := destination.Entries()
+			if err := destination.CopyFrom(source); err == nil {
+				t.Fatal("CopyFrom accepted malformed NaN source key")
+			}
+			after := destination.Entries()
+			if !reflect.DeepEqual(after, before) {
+				t.Fatalf("CopyFrom mutated destination: got %#v, want %#v", after, before)
+			}
+			if destination.Len() != 2 || destination.Capacity() != 2 {
+				t.Fatalf("destination state after rejection: len=%d capacity=%d", destination.Len(), destination.Capacity())
+			}
+		})
+	}
+}
