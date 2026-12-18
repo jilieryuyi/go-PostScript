@@ -11642,3 +11642,88 @@ func TestArrayNestedEmptyAndAdjacentNonEmptyViewsRemainIsolated(t *testing.T) {
 		}
 	}
 }
+
+
+func TestCompositeArrayStringNestedSliceSemanticsStayAligned(t *testing.T) {
+	t.Run("array nested offsets and empty sibling", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(0)},
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+			{Kind: IntegerKind, Value: int64(4)},
+			{Kind: IntegerKind, Value: int64(5)},
+			{Kind: IntegerKind, Value: int64(6)},
+		})
+		outer, err := root.Slice(1, 6)
+		if err != nil { t.Fatalf("outer Slice: %v", err) }
+		middle, err := outer.Slice(1, 4)
+		if err != nil { t.Fatalf("middle Slice: %v", err) }
+		empty, err := middle.Slice(1, 1)
+		if err != nil { t.Fatalf("empty sibling Slice: %v", err) }
+		leaf, err := middle.Slice(1, 3)
+		if err != nil { t.Fatalf("leaf Slice: %v", err) }
+		if empty.Len() != 0 || leaf.Len() != 2 {
+			t.Fatalf("empty/leaf lengths = %d/%d; want 0/2", empty.Len(), leaf.Len())
+		}
+		if err := leaf.Put(0, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+			t.Fatalf("leaf.Put: %v", err)
+		}
+		if got, err := root.Get(3); err != nil || got.Value != int64(30) {
+			t.Fatalf("root[3] = %#v, %v; want 30", got, err)
+		}
+		if empty.Len() != 0 {
+			t.Fatalf("empty sibling grew after leaf write: Len=%d", empty.Len())
+		}
+		if err := empty.SetAccess(ReadOnly); err != nil { t.Fatalf("empty.SetAccess: %v", err) }
+		nestedEmpty, err := empty.Slice(0, 0)
+		if err != nil { t.Fatalf("nested empty Slice: %v", err) }
+		if err := nestedEmpty.SetAccess(NoAccess); err != nil { t.Fatalf("nestedEmpty.SetAccess: %v", err) }
+		if err := leaf.Put(1, Object{Kind: IntegerKind, Value: int64(40)}); err != nil {
+			t.Fatalf("leaf remains writable: %v", err)
+		}
+		if _, err := empty.Values(); err != nil {
+			t.Fatalf("ReadOnly empty Values: %v", err)
+		}
+		if _, err := nestedEmpty.Values(); err == nil {
+			t.Fatal("NoAccess nested empty Values unexpectedly succeeded")
+		}
+		if got, err := root.Values(); err != nil || got[3].Value != int64(30) || got[4].Value != int64(40) {
+			t.Fatalf("root after nested Array writes = %#v, %v", got, err)
+		}
+	})
+
+	t.Run("string nested offsets and empty sibling", func(t *testing.T) {
+		root := NewString([]byte("0123456"))
+		outer, err := root.Slice(1, 6)
+		if err != nil { t.Fatalf("outer Slice: %v", err) }
+		middle, err := outer.Slice(1, 4)
+		if err != nil { t.Fatalf("middle Slice: %v", err) }
+		empty, err := middle.Slice(1, 1)
+		if err != nil { t.Fatalf("empty sibling Slice: %v", err) }
+		leaf, err := middle.Slice(1, 3)
+		if err != nil { t.Fatalf("leaf Slice: %v", err) }
+		if empty.Len() != 0 || leaf.Len() != 2 {
+			t.Fatalf("empty/leaf lengths = %d/%d; want 0/2", empty.Len(), leaf.Len())
+		}
+		if err := leaf.Put(0, 'A'); err != nil { t.Fatalf("leaf.Put: %v", err) }
+		if got, err := root.Get(3); err != nil || got != 'A' {
+			t.Fatalf("root[3] = %q, %v; want A", got, err)
+		}
+		if empty.Len() != 0 {
+			t.Fatalf("empty sibling grew after leaf write: Len=%d", empty.Len())
+		}
+		if err := empty.SetAccess(ReadOnly); err != nil { t.Fatalf("empty.SetAccess: %v", err) }
+		nestedEmpty, err := empty.Slice(0, 0)
+		if err != nil { t.Fatalf("nested empty Slice: %v", err) }
+		if err := nestedEmpty.SetAccess(NoAccess); err != nil { t.Fatalf("nestedEmpty.SetAccess: %v", err) }
+		if err := leaf.Put(1, 'B'); err != nil { t.Fatalf("leaf remains writable: %v", err) }
+		if _, err := empty.Bytes(); err != nil { t.Fatalf("ReadOnly empty Bytes: %v", err) }
+		if _, err := nestedEmpty.Bytes(); err == nil {
+			t.Fatal("NoAccess nested empty Bytes unexpectedly succeeded")
+		}
+		if got, err := root.Text(); err != nil || got != "012AB56" {
+			t.Fatalf("root text after nested String writes = %q, %v; want 012AB56", got, err)
+		}
+	})
+}

@@ -4573,3 +4573,12 @@
 - Test-only change; no new test files and no production changes.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
 - CI status will be queried after the commit; CI failure does not block continued development.
+
+
+### Increment 480 — Array and String nested Slice semantic alignment
+- Added TestCompositeArrayStringNestedSliceSemanticsStayAligned to object/object_test.go.
+- Compared identical multi-level relative offsets for Array and String, including empty sibling visibility, root backing-store writes, and ReadOnly / NoAccess isolation.
+- Plan archived at docs/plans/2026-12-19-array-string-nested-slice-alignment-increment-480.md.
+- Test-only change; no new test files and no production changes.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
+- CI status will be queried after the commit; CI failure does not block continued development.

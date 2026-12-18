@@ -4456,3 +4456,34 @@ Never report tests passed unless executed. Distinguish local validation from Git
 
 ## Validation policy
 未实际执行不得标记测试通过；本地测试与 GitHub Actions 状态分别记录。
+
+
+# Increment 480 — Array 与 String 多层嵌套 Slice 语义对齐
+
+## Goal
+用同一组相对偏移与权限场景并行验证 Array 和 String：多层 Slice 的索引偏移应一致，空兄弟视图不因重叠的非空叶子写入而扩展，空分支的权限限制不影响非空兄弟。
+
+## Scope
+- 在既有 object/object_test.go 增加一个组合测试，使用子测试分别覆盖 Array 与 String，不新增测试文件。
+- 从根对象创建多层非零偏移 Slice，再从中间视图创建空兄弟与非空叶子视图。
+- 通过非空叶子写入，验证根对象对应绝对位置发生变化，且空兄弟仍为零长度。
+- 将空兄弟限制为 ReadOnly，并将其嵌套空视图限制为 NoAccess；验证非空叶子仍可写、只读空视图可读取空快照、NoAccess 空视图不可读取。
+- 验证 Array 元素索引和 String 字节索引在同样嵌套偏移下映射到相同根位置。
+- 不修改生产代码，除非测试揭示明确缺陷。
+
+## Checklist
+- [x] 检查现有 Array/String 嵌套偏移、空边界和访问权限测试，确认缺少同一场景的并列语义回归覆盖。
+- [x] 检查 Array.Slice 与 String.Slice 的相对范围、底层存储共享和访问状态复制实现。
+- [x] 归档本轮增量计划。
+- [x] 在既有 object/object_test.go 增加 TestCompositeArrayStringNestedSliceSemanticsStayAligned。
+- [x] 通过并列子测试覆盖多层非零偏移、空兄弟/非空叶子重叠边界、根存储写入可见性及访问权限隔离。
+- [x] 测试集中在既有 object/object_test.go；无新增测试文件、无生产代码修改。
+- [ ] 执行 gofmt、go test ./object 与 go test ./...；执行结果待验证。
+- [ ] 查询 Push CI / Runner Diagnostic；CI 失败不阻塞后续开发。
+- [ ] 根据真实验证结果更新 DEVELOPMENT_STATUS.md 与 DEVELOPMENT_LOG.md。
+
+## Test organization
+测试追加到 object/object_test.go 的 composite Slice 一致性区域，Array/String 通过子测试并列维护。
+
+## Validation policy
+未实际执行不得标记测试通过；本地测试与 GitHub Actions 状态分别记录。
