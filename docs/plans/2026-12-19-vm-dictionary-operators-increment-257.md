@@ -22,11 +22,11 @@ Close the PostScript VM's core dictionary operator gaps while preserving stack a
 - [x] Extend `get`/`put` to use dictionary keys and dictionary access enforcement.
 - [x] Implement and register `maxlength`, `known`, and `undef`.
 - [x] Add `TestDictionaryCoreOperatorsAndFailureAtomicity` to existing `vm/vm_test.go`.
-- [ ] Run gofmt and focused/full Go tests; if unavailable, record exact runner limitation.
+- [x] Inspect Go CI run 50337272211 and Runner Diagnostic 50337272251; both failed with zero job steps, so no tests ran. Local gofmt/test execution is unavailable in this environment and is explicitly not reported as passed.
 - [x] Update cumulative development records and finalize this plan.
 
 ## Validation
 Do not claim tests passed unless they ran. CI failures do not block implementation.
 
 ## Status
-Implementation and regression tests are committed. Runtime validation status is pending CI inspection; no passing test claim is made.
+Implementation and regression tests are committed. Go CI run 50337272211 and Runner Diagnostic 50337272251 both failed with zero job steps; no tests ran. Local gofmt/test execution is unavailable; no passing test claim is made.
