@@ -3788,3 +3788,12 @@
 - gofmt and Go tests have not yet been executed; validation remains unverified.
 
 - CI follow-up: Runner Diagnostic run 50386886041 and Go CI run 50386886010 both failed with job `steps=null`; no validation steps ran. Local gofmt and Go tests remain unverified.
+
+
+### Increment 404 — VM Dictionary copy 复合值引用身份
+- Audited existing dictionary-copy tests and avoided duplicating self-copy, permission matrix, nested dictionary identity, alias merge, capacity atomicity, and malformed-operand coverage.
+- Added one focused VM regression test for nested Array, String, and Procedure values stored in dictionaries.
+- Asserted pointer identity for Array/String payloads, shared Procedure Children backing storage, and visibility of post-copy nested Array/String mutations through both source and destination dictionaries.
+- Reviewed `Dictionary.Entries` and `CopyFrom`; shallow Object-value copying already preserves these relationships, so no production change was required.
+- Reused `vm/vm_test.go`; no new test file. Plan archive: `docs/plans/2026-12-19-vm-dictionary-copy-composite-identity-increment-404.md`.
+- gofmt and Go tests have not yet been executed; validation remains unverified.
