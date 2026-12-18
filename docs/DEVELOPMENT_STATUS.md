@@ -1883,3 +1883,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖仅能从一个 BOS 视图容量尾部访问的 sequence，并通过另一个 Token 的多层 []any 路径重复引用。
 - [x] 验证共享底层地址、视图 len/cap、循环回边、重复 sequence 身份和源数据隔离。
 - [ ] gofmt、定向测试、go test ./...：本地未执行，未验证。
+
+
+### Increment 209 — CI 失败诊断
+
+- Go CI Run 50320380632 (#1768), Job 155221373343；Runner Diagnostic Run 50320380602 (#1382), Job 155221372321：均 completed / failure。
+- Jobs API 均返回 steps: null、logs_url: null，无法取得失败步骤或测试输出。
+- 本地 gofmt 和 Go 测试未执行；测试未验证，不宣称通过。CI 失败不阻塞后续开发。
