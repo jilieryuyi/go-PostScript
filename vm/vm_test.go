@@ -234,3 +234,76 @@ func TestNumericSubtractionMultiplicationAndMixedOperands(t *testing.T) {
 		})
 	}
 }
+
+
+func TestInterpreterExecutesProcedureInSourceOrder(t *testing.T) {
+	context, _ := NewExecutionContext(8, 2, 20)
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "add", Executable: true},
+		}},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(5) {
+		t.Fatalf("procedure result = %#v, %v", got, err)
+	}
+	if context.Steps() != 3 { t.Fatalf("steps = %d, want 3", context.Steps()) }
+}
+
+func TestInterpreterResolvesDictionaryNamesAndPreservesLiteralNames(t *testing.T) {
+	context, _ := NewExecutionContext(8, 2, 20)
+	dictionary, _ := object.NewDictionary(2)
+	key := object.Object{Kind: object.LiteralNameKind, Value: "answer"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(42)}
+	if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "answer", Executable: true},
+		{Kind: object.LiteralNameKind, Value: "answer"},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Pop(); got.Kind != object.LiteralNameKind || got.Value != "answer" {
+		t.Fatalf("literal name = %#v", got)
+	}
+	if got, _ := context.OperandStack.Pop(); got.Kind != object.IntegerKind || got.Value != int64(42) {
+		t.Fatalf("resolved name = %#v", got)
+	}
+}
+
+func TestInterpreterReportsUndefinedNamesAndBudgetExhaustion(t *testing.T) {
+	context, _ := NewExecutionContext(4, 1, 4)
+	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 4)
+	err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "missing", Executable: true}}})
+	if !errors.Is(err, ErrUndefinedName) { t.Fatalf("undefined name error = %v", err) }
+
+	context, _ = NewExecutionContext(4, 1, 1)
+	interpreter, _ = NewInterpreter(context, NewStandardOperatorRegistry(), 4)
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}})
+	if !errors.Is(err, ErrExecutionLimit) { t.Fatalf("budget error = %v", err) }
+}
+
+func TestExecutionStackCapacityAndClear(t *testing.T) {
+	stack, err := NewExecutionStack(1)
+	if err != nil { t.Fatal(err) }
+	value := object.Object{Kind: object.IntegerKind, Value: int64(7)}
+	if err := stack.Push(value); err != nil { t.Fatal(err) }
+	if err := stack.Push(value); !errors.Is(err, ErrStackOverflow) { t.Fatalf("Push overflow = %v", err) }
+	if got, err := stack.Pop(); err != nil || got.Value != int64(7) { t.Fatalf("Pop = %#v, %v", got, err) }
+	if _, err := stack.Pop(); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("Pop empty = %v", err) }
+	stack.Clear()
+	if stack.Len() != 0 { t.Fatal("Clear did not empty stack") }
+	if _, err := NewExecutionStack(-1); err == nil { t.Fatal("negative execution limit accepted") }
+	var nilStack *ExecutionStack
+	if nilStack.Len() != 0 { t.Fatal("nil Len unexpected") }
+	if err := nilStack.Push(value); err == nil { t.Fatal("nil Push succeeded") }
+	if _, err := nilStack.Pop(); err == nil { t.Fatal("nil Pop succeeded") }
+}
