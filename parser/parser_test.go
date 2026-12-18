@@ -5823,7 +5823,7 @@ func TestCloneTokenValueMergesTransitiveOverlappingViews(t *testing.T) {
 		backing := []any{"zero", "one", "two", "three", "four", "five", "six", "seven"}
 		first := backing[:2:4]
 		second := backing[2:4:6]
-		third := backing[5:6:3]
+		third := backing[5:6:8]
 
 		cloned := cloneTokenValue([]any{first, second, third}).([]any)
 		firstClone := cloned[0].([]any)
@@ -5852,7 +5852,7 @@ func TestCloneTokenValueMergesTransitiveOverlappingViews(t *testing.T) {
 		backing := []byte("01234567")
 		first := backing[:2:4]
 		second := backing[2:4:6]
-		third := backing[5:6:3]
+		third := backing[5:6:8]
 
 		cloned := cloneTokenValue([]any{first, second, third}).([]any)
 		firstClone := cloned[0].([]byte)
