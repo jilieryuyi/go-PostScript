@@ -32,3 +32,10 @@ The VM represents repeat/loop/stopped control frames using private `executionMar
 
 ## Validation
 The environment has Go 1.23.2 but no checked-out repository, and DNS lookup for github.com returns no address. Formatting and tests have not run. CI status is checked after commits; runner failures do not block development.
+
+
+## CI validation record
+- Test commit: `fa062dbec6457c18871c134582462afdd7d2a3ff`.
+- Go CI run `50341284892` (job `155294229297`) failed with an empty steps list.
+- Runner Diagnostic run `50341284672` (job `155294226901`) failed with an empty steps list.
+- Neither job executed tests. Local gofmt, focused VM tests, and `go test ./...` remain unverified because no checkout is available and github.com DNS resolution fails.
