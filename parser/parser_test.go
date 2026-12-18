@@ -3226,6 +3226,52 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("nested retry child = %#v, want integer siblings 29 and 31", nestedChild)
 	}
 
+
+	// A depth error at the cycle-closing edge occurs before the cycle check.
+	// Both active frames must still restore caller-owned false entries.
+	depthCycleSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		},
+	}
+	depthCyclePath := map[int]bool{0: false, 1: false, 90: true, 91: false}
+	wantDepthCyclePath := map[int]bool{0: false, 1: false, 90: true, 91: false}
+	if _, err := binaryObjectNode(depthCycleSequence, 0, depthCyclePath, 1, position, position, 2); err == nil {
+		t.Fatal("expected cycle-closing array at depth 3 to exceed max depth 2")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+		t.Fatalf("depth error = %#v, want binary object nesting depth exceeded", err)
+	}
+	for index, want := range wantDepthCyclePath {
+		if got, exists := depthCyclePath[index]; !exists || got != want {
+			t.Fatalf("depth failure path[%d] = %v (exists=%v), want %v; full path %#v", index, got, exists, want, depthCyclePath)
+		}
+	}
+	if len(depthCyclePath) != len(wantDepthCyclePath) {
+		t.Fatalf("depth failure changed caller path keys: got %#v, want %#v", depthCyclePath, wantDepthCyclePath)
+	}
+
+	// The same graph and path map must succeed when the depth limit admits
+	// the cycle-closing node; successful unwinding must preserve all marks.
+	depthCycleNode, err := binaryObjectNode(depthCycleSequence, 0, depthCyclePath, 1, position, position, 3)
+	if err != nil {
+		t.Fatalf("retry at max depth 3 failed: %v", err)
+	}
+	for index, want := range wantDepthCyclePath {
+		if got, exists := depthCyclePath[index]; !exists || got != want {
+			t.Fatalf("depth retry path[%d] = %v (exists=%v), want %v; full path %#v", index, got, exists, want, depthCyclePath)
+		}
+	}
+	if len(depthCyclePath) != len(wantDepthCyclePath) {
+		t.Fatalf("depth retry changed caller path keys: got %#v, want %#v", depthCyclePath, wantDepthCyclePath)
+	}
+	if depthCycleNode.Kind != ArrayNode || len(depthCycleNode.Children) != 1 ||
+		depthCycleNode.Children[0].Kind != ArrayNode || len(depthCycleNode.Children[0].Children) != 1 ||
+		depthCycleNode.Children[0].Children[0].Kind != ArrayNode ||
+		len(depthCycleNode.Children[0].Children[0].Children) != 0 {
+		t.Fatalf("depth retry did not close the mutual cycle at depth 3: %#v", depthCycleNode)
+	}
+
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
