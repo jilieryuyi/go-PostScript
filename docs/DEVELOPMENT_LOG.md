@@ -1103,3 +1103,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Extended the existing `TestCloneTokenValueWithoutSliceRegionRegistry` in `parser/parser_test.go` with a binary-sequence graph-clone case.
 - The case checks distinct/shared clone identity, full-capacity object copying, nested byte-slice detachment, and a recursive back-reference in the capacity tail.
 - No production code or additional test file was added. Go execution and coverprofiles remain pending.
+
+### Increment 25 — runner outcome
+
+- Go CI #1410 and Runner Diagnostic #749 failed with no job steps or logs. No Go command or coverage artifact was produced.
+- P25-06 remains pending; no repeated retry was issued for the no-step runner failures.
