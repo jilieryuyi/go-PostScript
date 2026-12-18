@@ -2237,4 +2237,4 @@
 - [x] Verify a later capacity failure after recovery is also atomic.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified.
 - [x] Archive plan at docs/plans/2026-12-19-dictionary-repeated-copy-capacity-recovery-increment-367.md.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] CI Go run 50377527032 and Runner Diagnostic run 50377527003 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
