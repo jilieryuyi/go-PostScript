@@ -10918,3 +10918,58 @@ func TestNumericAndLogicalOperatorTypeFailuresPreserveOperands(t *testing.T) {
 		})
 	}
 }
+
+
+func TestEqualityMixedIntegerRealUsesExactNumericComparison(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		integer int64
+		real float64
+		equal bool
+	}{
+		{name: "exact small integer", integer: 42, real: 42, equal: true},
+		{name: "fractional real", integer: 42, real: 42.5, equal: false},
+		{name: "int64 beyond float precision must not alias", integer: 9007199254740993, real: 9007199254740992, equal: false},
+		{name: "negative int64 beyond float precision must not alias", integer: -9007199254740993, real: -9007199254740992, equal: false},
+		{name: "exact large representable integer", integer: 9007199254740992, real: 9007199254740992, equal: true},
+		{name: "positive int64 boundary is not representable", integer: math.MaxInt64, real: 9223372036854775808, equal: false},
+		{name: "negative int64 boundary", integer: math.MinInt64, real: -9223372036854775808, equal: true},
+		{name: "infinity", integer: 0, real: math.Inf(1), equal: false},
+		{name: "nan", integer: 0, real: math.NaN(), equal: false},
+	}
+	for _, tt := range tests {
+		for _, reverse := range []bool{false, true} {
+			name := tt.name
+			if reverse { name += "/reversed" }
+			t.Run(name, func(t *testing.T) {
+				context, err := NewExecutionContext(4, 1, 10)
+				if err != nil { t.Fatal(err) }
+				integer := object.Object{Kind: object.IntegerKind, Value: tt.integer}
+				real := object.Object{Kind: object.RealKind, Value: tt.real}
+				left, right := integer, real
+				if reverse { left, right = real, integer }
+				_ = context.OperandStack.Push(left)
+				_ = context.OperandStack.Push(right)
+				if err := registry.Execute("eq", context); err != nil { t.Fatal(err) }
+				result, err := context.OperandStack.Peek(0)
+				if err != nil { t.Fatal(err) }
+				got, ok := result.Value.(bool)
+				if !ok || got != tt.equal { t.Fatalf("eq result = %#v, want %v", result.Value, tt.equal) }
+			})
+		}
+	}
+}
+
+func TestNotEqualUsesExactMixedNumericEquality(t *testing.T) {
+	context, err := NewExecutionContext(4, 1, 10)
+	if err != nil { t.Fatal(err) }
+	_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9007199254740993)})
+	_ = context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: float64(9007199254740992)})
+	if err := NewStandardOperatorRegistry().Execute("ne", context); err != nil { t.Fatal(err) }
+	result, err := context.OperandStack.Peek(0)
+	if err != nil { t.Fatal(err) }
+	if result.Kind != object.BooleanKind || result.Value != true {
+		t.Fatalf("ne result = %#v, want true", result)
+	}
+}
