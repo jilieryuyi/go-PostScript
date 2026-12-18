@@ -2343,3 +2343,16 @@
 - [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：c6fcd3c9107275407f1223500ec4594963ed02b3；计划：docs/plans/2026-12-18-parser-coverage-increment-92.md。
+
+
+## 2026-12-18 Parser BOS 兄弟循环引用增量 93
+
+- [x] 审查已有共享 DAG 与自循环数组测试。
+- [x] 在既有测试函数增加同一自循环数组被两个兄弟位置引用的组合场景。
+- [x] 断言两个分支都完整展开，并各自以有限的循环闭合数组结束。
+- [x] 测试集中在 parser/parser_test.go 既有函数，无新增测试文件。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：7aa66db4ae9ded01ad48aeee188eaabd9864397b；计划：docs/plans/2026-12-18-parser-coverage-increment-93.md。
