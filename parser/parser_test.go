@@ -11872,3 +11872,98 @@ func TestParseSharedCyclicBOSRootsAcrossTokens(t *testing.T) {
 		}
 	})
 }
+
+
+// TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot
+// verifies different-depth roots converging on one cycle remain isolated when
+// the deeper traversal fails and the shallower traversal is retried.
+func TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 1, Value: int64(0)},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+		},
+	}
+	start := lexer.Position{Offset: 121, Line: 12, Column: 2}
+	end := lexer.Position{Offset: 139, Line: 12, Column: 20}
+
+	t.Run("both roots succeed at exact deeper boundary", func(t *testing.T) {
+		deep, err := binaryObjectNode(seq, 0, make(map[int]bool), 1, start, end, 5)
+		if err != nil {
+			t.Fatalf("deep root at exact boundary: %v", err)
+		}
+		shallow, err := binaryObjectNode(seq, 1, make(map[int]bool), 1, start, end, 5)
+		if err != nil {
+			t.Fatalf("shallow root at exact boundary: %v", err)
+		}
+		if deep.Kind != ArrayNode || len(deep.Children) != 1 ||
+			len(deep.Children[0].Children) != 1 ||
+			len(deep.Children[0].Children[0].Children) != 1 ||
+			len(deep.Children[0].Children[0].Children[0].Children) != 0 {
+			t.Fatalf("deep root = %#v, want outer -> shared cycle -> finite closure", deep)
+		}
+		if shallow.Kind != ArrayNode || len(shallow.Children) != 1 ||
+			len(shallow.Children[0].Children) != 1 ||
+			len(shallow.Children[0].Children[0].Children) != 0 {
+			t.Fatalf("shallow root = %#v, want direct shared cycle -> finite closure", shallow)
+		}
+	})
+
+	t.Run("deep failure then shallow success preserves caller path mark", func(t *testing.T) {
+		path := map[int]bool{77: true}
+		_, firstErr := binaryObjectNode(seq, 0, path, 1, start, end, 4)
+		syntaxErr, ok := firstErr.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+			t.Fatalf("deep root error = %#v, want nesting-depth SyntaxError", firstErr)
+		}
+		if syntaxErr.Position != start {
+			t.Errorf("deep root error position = %+v, want %+v", syntaxErr.Position, start)
+		}
+		if len(path) != 1 || !path[77] {
+			t.Fatalf("path after deep failure = %#v, want only preserved caller mark 77", path)
+		}
+
+		shallow, err := binaryObjectNode(seq, 1, path, 1, start, end, 4)
+		if err != nil {
+			t.Fatalf("shallow root after deep failure: %v", err)
+		}
+		if shallow.Kind != ArrayNode || len(shallow.Children) != 1 ||
+			len(shallow.Children[0].Children) != 1 ||
+			len(shallow.Children[0].Children[0].Children) != 0 {
+			t.Fatalf("shallow root after failure = %#v, want complete finite cycle", shallow)
+		}
+		if len(path) != 1 || !path[77] {
+			t.Fatalf("path after shallow success = %#v, want only preserved caller mark 77", path)
+		}
+
+		_, retryErr := binaryObjectNode(seq, 0, path, 1, start, end, 4)
+		if retryErr == nil || retryErr.Error() != firstErr.Error() {
+			t.Fatalf("repeated deep error = %#v, want stable error %q", retryErr, firstErr)
+		}
+		if len(path) != 1 || !path[77] {
+			t.Fatalf("path after repeated deep failure = %#v, want only preserved caller mark 77", path)
+		}
+	})
+
+	t.Run("shallow success then deep failure remains isolated", func(t *testing.T) {
+		path := make(map[int]bool)
+		if _, err := binaryObjectNode(seq, 1, path, 1, start, end, 4); err != nil {
+			t.Fatalf("shallow root: %v", err)
+		}
+		if len(path) != 0 {
+			t.Fatalf("path after shallow success = %#v, want empty", path)
+		}
+		_, err := binaryObjectNode(seq, 0, path, 1, start, end, 4)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+			t.Fatalf("deep root after shallow success error = %#v, want nesting-depth SyntaxError", err)
+		}
+		if len(path) != 0 {
+			t.Fatalf("path after deep failure = %#v, want empty", path)
+		}
+	})
+}
