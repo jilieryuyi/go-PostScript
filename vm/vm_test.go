@@ -7335,3 +7335,84 @@ func TestInterpreterUndefRevealsOuterDefinitionAndStoreUpdatesIt(t *testing.T) {
 		}
 	}
 }
+
+func TestInterpreterReadOnlyShadowedStoreFailsWithoutOuterFallback(t *testing.T) {
+	context, err := NewExecutionContext(16, 6, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	key := object.Object{Kind: object.LiteralNameKind, Value: "increment_315_readonly_shadow"}
+	outerValue := object.Object{Kind: object.IntegerKind, Value: int64(10)}
+	innerValue := object.Object{Kind: object.IntegerKind, Value: int64(20)}
+	replacement := object.Object{Kind: object.IntegerKind, Value: int64(30)}
+	if err := context.UserDictionary.Put(key, outerValue); err != nil {
+		t.Fatal(err)
+	}
+	inner, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.Put(key, innerValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.SetAccess(object.ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	baseDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	executable := func(name string) object.Object {
+		return object.Object{Kind: object.NameKind, Value: name, Executable: true}
+	}
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: inner},
+		executable("begin"),
+		executable("increment_315_readonly_shadow"),
+		key,
+		replacement,
+		executable("store"),
+	}}
+	if err := interpreter.Execute(program); err == nil {
+		t.Fatal("store unexpectedly succeeded against ReadOnly shadowing dictionary")
+	}
+
+	if context.DictionaryStack.Len() != len(baseDictionaries) {
+		t.Fatalf("dictionary stack depth after failed store = %d, want %d", context.DictionaryStack.Len(), len(baseDictionaries))
+	}
+	for index, dictionary := range baseDictionaries {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary stack entry %d changed after failed store", index)
+		}
+	}
+	if got, found, err := inner.Get(key); err != nil || !found || got.Value != innerValue.Value {
+		t.Fatalf("inner shadow after failed store = %#v, found=%v err=%v; want %#v", got, found, err, innerValue)
+	}
+	if got, found, err := context.UserDictionary.Get(key); err != nil || !found || got.Value != outerValue.Value {
+		t.Fatalf("outer definition after failed store = %#v, found=%v err=%v; want %#v", got, found, err, outerValue)
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("operand depth after failed store = %d, want 3 (resolved value, key, replacement)", context.OperandStack.Len())
+	}
+	for index, want := range []object.Object{innerValue, key, replacement} {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+			t.Fatalf("operand %d after failed store = %#v, err=%v; want %#v", index, got, err, want)
+		}
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{executable("increment_315_readonly_shadow")}}); err != nil {
+		t.Fatalf("interpreter reuse after failed store: %v", err)
+	}
+	if context.OperandStack.Len() != 4 {
+		t.Fatalf("operand depth after interpreter reuse = %d, want 4", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.At(3)
+	if err != nil || got.Kind != outerValue.Kind || got.Value != outerValue.Value {
+		t.Fatalf("outer lookup after failed inner store = %#v, err=%v; want %#v", got, err, outerValue)
+	}
+}
+
