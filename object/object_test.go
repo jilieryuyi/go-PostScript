@@ -418,7 +418,7 @@ func TestDictionaryCopyFromIsAtomicAndPreservesDestinationEntries(t *testing.T) 
 	if err != nil { t.Fatal(err) }
 	destination, err := NewDictionary(3)
 	if err != nil { t.Fatal(err) }
-	sharedKey := Object{Kind: LiteralNameKind, Value: "shared"}
+	sharedKey := Object{Kind: LiteralNameKind, Value: "get"}
 	sourceOnly := Object{Kind: IntegerKind, Value: int64(2)}
 	destinationOnly := Object{Kind: IntegerKind, Value: int64(3)}
 	if err := source.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
@@ -1931,7 +1931,7 @@ func TestDictionaryCRUDUsesConsistentCanonicalKeyIdentity(t *testing.T) {
 	if dictionary.Len() != 2 { t.Fatalf("integer/real replacement produced %d entries, want 2", dictionary.Len()) }
 	entries := dictionary.Entries()
 	if entries[0].Key.Kind != LiteralNameKind || entries[0].Key.Value != "shared" {
-		t.Fatalf("first canonical key = %#v, want literal name shared", entries[0].Key)
+		t.Fatalf("first canonical key = %#v, want literal name get", entries[0].Key)
 	}
 	if entries[1].Value.Value != int64(2) {
 		t.Fatalf("numeric alias replacement value = %#v, want 2", entries[1].Value)
@@ -1965,7 +1965,7 @@ func TestDictionaryCopyFromUsesSameKeyIdentityAsCRUD(t *testing.T) {
 	source, err := NewDictionary(2)
 	if err != nil { t.Fatal(err) }
 
-	destinationName := Object{Kind: StringKind, Value: "copy_name"}
+	destinationName := Object{Kind: StringKind, Value: "get"}
 	sourceName := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: true}}
 	destinationNumber := Object{Kind: IntegerKind, Value: int64(12)}
 	sourceNumber := Object{Kind: RealKind, Value: float64(12)}
@@ -1980,7 +1980,7 @@ func TestDictionaryCopyFromUsesSameKeyIdentityAsCRUD(t *testing.T) {
 		t.Fatalf("CopyFrom created duplicate aliases: Len=%d, want 2", destination.Len())
 	}
 	for _, tc := range []struct{ key Object; want int64 }{
-		{key: Object{Kind: LiteralNameKind, Value: "copy_name"}, want: 11},
+		{key: Object{Kind: LiteralNameKind, Value: "get"}, want: 11},
 		{key: Object{Kind: IntegerKind, Value: int64(12)}, want: 21},
 		{key: Object{Kind: RealKind, Value: float64(12)}, want: 21},
 	} {
