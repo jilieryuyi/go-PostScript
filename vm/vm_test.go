@@ -12244,3 +12244,143 @@ func assertObjectIntegerValues(t *testing.T, got []object.Object, want []int64) 
 		}
 	}
 }
+
+
+// TestPutIntervalEmptyAndIdentityBoundaries covers valid empty intervals,
+// identical source/destination references, and constrained inline slice capacity.
+func TestPutIntervalEmptyAndIdentityBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("empty managed array source at destination end", func(t *testing.T) {
+		destination := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(4)},
+			{Kind: object.IntegerKind, Value: int64(5)},
+		})
+		source := object.ArrayFrom(nil)
+		context := executePutIntervalSuccessfully(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination}, 2,
+			object.Object{Kind: object.ArrayKind, Value: source})
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		assertArrayIntegerValues(t, destination, []int64{4, 5})
+	})
+
+	t.Run("empty inline array source", func(t *testing.T) {
+		destination := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(7)},
+		}}
+		source := object.Object{Kind: object.ArrayKind, Children: []object.Object{}}
+		context := executePutIntervalSuccessfully(t, registry, destination, 1, source)
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		assertObjectIntegerValues(t, destination.Children, []int64{7})
+	})
+
+	t.Run("empty managed array destination and source", func(t *testing.T) {
+		destination := object.ArrayFrom(nil)
+		source := object.ArrayFrom(nil)
+		context := executePutIntervalSuccessfully(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination}, 0,
+			object.Object{Kind: object.ArrayKind, Value: source})
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		assertArrayIntegerValues(t, destination, []int64{})
+	})
+
+	t.Run("empty string source at destination end", func(t *testing.T) {
+		destination := object.StringFromText("xy")
+		source := object.StringFromText("")
+		context := executePutIntervalSuccessfully(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination}, 2,
+			object.Object{Kind: object.StringKind, Value: source})
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		if got, err := destination.Text(); err != nil || got != "xy" {
+			t.Fatalf("destination = %q, %v; want xy", got, err)
+		}
+	})
+
+	t.Run("empty string destination and source", func(t *testing.T) {
+		destination := object.StringFromText("")
+		source := object.StringFromText("")
+		context := executePutIntervalSuccessfully(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination}, 0,
+			object.Object{Kind: object.StringKind, Value: source})
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		if got, err := destination.Text(); err != nil || got != "" {
+			t.Fatalf("destination = %q, %v; want empty", got, err)
+		}
+	})
+
+	t.Run("same managed array reference", func(t *testing.T) {
+		value := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(8)},
+			{Kind: object.IntegerKind, Value: int64(9)},
+		})
+		operand := object.Object{Kind: object.ArrayKind, Value: value}
+		context := executePutIntervalSuccessfully(t, registry, operand, 0, operand)
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		assertArrayIntegerValues(t, value, []int64{8, 9})
+	})
+
+	t.Run("same string reference", func(t *testing.T) {
+		value := object.StringFromText("same")
+		operand := object.Object{Kind: object.StringKind, Value: value}
+		context := executePutIntervalSuccessfully(t, registry, operand, 0, operand)
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		if got, err := value.Text(); err != nil || got != "same" {
+			t.Fatalf("string = %q, %v; want same", got, err)
+		}
+	})
+
+	t.Run("inline array overlap with constrained capacities", func(t *testing.T) {
+		backing := []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+			{Kind: object.IntegerKind, Value: int64(4)},
+			{Kind: object.IntegerKind, Value: int64(5)},
+			{Kind: object.IntegerKind, Value: int64(6)},
+		}
+		// The destination is capacity-limited to its visible length, while the
+		// source retains the larger backing capacity. Both still overlap.
+		destination := object.Object{Kind: object.ArrayKind, Children: backing[1:5:5]}
+		source := object.Object{Kind: object.ArrayKind, Children: backing[0:3:6]}
+		context := executePutIntervalSuccessfully(t, registry, destination, 1, source)
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		assertObjectIntegerValues(t, backing, []int64{1, 2, 1, 2, 3, 6})
+	})
+}
+
+func executePutIntervalSuccessfully(t *testing.T, registry *OperatorRegistry, destination object.Object, start int64, source object.Object) *ExecutionContext {
+	t.Helper()
+	context, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{
+		destination,
+		{Kind: object.IntegerKind, Value: start},
+		source,
+	} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("putinterval", context); err != nil {
+		t.Fatalf("putinterval: %v", err)
+	}
+	return context
+}
