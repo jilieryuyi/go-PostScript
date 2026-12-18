@@ -1086,3 +1086,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Go CI #1408 and Runner Diagnostic #729 both failed before exposing any job steps or logs. No Go command or coverage artifact was produced.
 - No repeated retry was issued for these no-step jobs. P23-05 remains pending; the code and test change remains committed on `main`.
+
+## 2026-12-18 — Parser nil / empty slice-clone fallback coverage increment 24
+
+- Extended `TestCloneTokenValueWithoutSliceRegionRegistry` in the existing `parser/parser_test.go` with typed-nil sequence/slice and non-nil zero-capacity slice cases.
+- Assertions check dynamic type, nilness, and empty-slice state preservation.
+- No production code or additional test file was added. Go execution and coverprofiles remain pending.
