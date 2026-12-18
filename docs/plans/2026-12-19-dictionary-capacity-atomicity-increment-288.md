@@ -23,7 +23,7 @@ Complete capacity-boundary behavior across dictionary APIs and PostScript operat
 - [x] Add dict/def/store capacity boundary tests.
 - [x] Add VM dictionary-copy success and failure-atomicity tests.
 - [x] Archive status and development log.
-- [ ] Inspect CI and local test availability; report only verified results.
+- [x] Inspect CI; runner failures expose no steps or logs.
 
 ## Validation policy
 Do not claim gofmt or tests pass without actual execution. CI runner failures do not block implementation.
@@ -38,3 +38,9 @@ Do not claim gofmt or tests pass without actual execution. CI runner failures do
 - Implementation commits: `2ebe37786638ab85c0148b26dc847e7083352c12`, `a13bbffaff61a3385d6ee5cbfe84991307e6cccd`.
 - Test commits: `15bbf53fedb8091137b9f4968a1514044b36ee50`, `c1ee88620108fa6330454cce129928d24a150e33`, `0f584e8fdb760ab55f5903de12c113e9eec8ee21`, `f057547ea9b429423112c03acacf816b3fdde91b`, `e5a437991878399dd2808cbbfe405b0620cff9d9`.
 - Formatting and local Go tests have not been run in this environment.
+
+
+## CI inspection record
+- Go CI run `50350136938`, job `155324956733` (`test`): failed; `steps` and `logs_url` are null.
+- Runner Diagnostic run `50350136254`, job `155324953365`: failed; `steps` and `logs_url` are null.
+- Both runs correspond to VM test commit `e5a437991878399dd2808cbbfe405b0620cff9d9`; no evidence of gofmt or Go test execution.
