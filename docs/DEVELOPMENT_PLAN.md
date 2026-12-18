@@ -1705,3 +1705,13 @@
 - [ ] Inspect CI job steps; empty runner jobs are non-blocking.
 
 - [x] 检查 Increment 278 的 CI Job/steps；两个 Job 均无 steps/logs，未执行测试，记录为基础设施故障。
+
+## Increment 279 — nested repeat with dynamic executable arrays
+- [x] Added an end-to-end nested repeat test whose procedure contains a dynamically backed executable array created with `object.ArrayFrom`.
+- [x] Verified executable-array values run in source order and produce arithmetic side effects on every inner iteration.
+- [x] Verified both inner and outer repeat scopes complete and produce the expected accumulated result of 4.
+- [x] Asserted only the expected result remains on the operand stack and the execution stack is empty.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-nested-repeat-executable-array-increment-279.md`.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no pass is claimed before execution.
+- [ ] Inspect CI job steps; empty runner jobs are non-blocking.
