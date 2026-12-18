@@ -5959,3 +5959,39 @@ func TestParseBinaryObjectSequenceRejectsInvalidObjectLengthMetadata(t *testing.
 		})
 	}
 }
+
+
+// TestCloneTokenValuePreservesSelfReferentialEmptySliceViews verifies that
+// an empty interface-slice view can expose a cyclic graph through its
+// capacity tail without losing its zero-length view or backing identity.
+func TestCloneTokenValuePreservesSelfReferentialEmptySliceViews(t *testing.T) {
+	backing := make([]any, 3)
+	backing[0] = "prefix"
+	empty := backing[1:1]
+	backing[1] = empty
+	backing[2] = "tail"
+
+	cloned := cloneTokenValue(empty).([]any)
+	if len(cloned) != 0 || cap(cloned) != 2 {
+		t.Fatalf("clone len/cap = %d/%d, want 0/2", len(cloned), cap(cloned))
+	}
+	fullClone := cloned[:cap(cloned)]
+	self, ok := fullClone[0].([]any)
+	if !ok {
+		t.Fatalf("capacity-tail value type = %T, want []any", fullClone[0])
+	}
+	if len(self) != 0 || cap(self) != 2 {
+		t.Fatalf("self view len/cap = %d/%d, want 0/2", len(self), cap(self))
+	}
+	if &self[:cap(self)][0] != &fullClone[0] {
+		t.Fatal("self-referential empty view does not point into its own cloned backing")
+	}
+
+	fullClone[1] = "clone-only"
+	if backing[2] != "tail" {
+		t.Fatalf("capacity-tail mutation reached source backing: %#v", backing)
+	}
+	if clonedAgain := cloneTokenValue(empty).([]any); len(clonedAgain) != 0 || cap(clonedAgain) != 2 {
+		t.Fatalf("repeated clone len/cap = %d/%d, want 0/2", len(clonedAgain), cap(clonedAgain))
+	}
+}
