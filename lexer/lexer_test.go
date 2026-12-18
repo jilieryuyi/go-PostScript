@@ -5746,6 +5746,58 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 	}
 }
 
+
+func TestLexBOSDecodeErrorsPreservePayloadForRecovery(t *testing.T) {
+	tests := []struct {
+		name      string
+		tokenType byte
+		header    []byte
+	}{
+		{name: "big-endian", tokenType: 128, header: []byte{1, 0, 8}},
+		{name: "little-endian", tokenType: 129, header: []byte{1, 8, 0}},
+		{name: "big-endian-native-real", tokenType: 130, header: []byte{1, 0, 8}},
+		{name: "little-endian-native-real", tokenType: 131, header: []byte{1, 8, 0}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := append([]byte{tt.tokenType}, tt.header...)
+			source = append(source, []byte("tail")...)
+
+			lexer := New(source)
+			_, err := lexer.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("first Next() error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+			}
+
+			token, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() after malformed BOS: %v", err)
+			}
+			if token.Kind != Name || token.Value != "tail" || token.Text != "tail" {
+				t.Fatalf("recovery token = %#v, want Name(\"tail\")", token)
+			}
+			if token.Start != (Position{Offset: 4, Line: 1, Column: 5}) ||
+				token.End != (Position{Offset: 8, Line: 1, Column: 9}) {
+				t.Errorf("recovery token positions = %+v..%+v, want offset 4..8", token.Start, token.End)
+			}
+
+			eof, err := lexer.Next()
+			if err != nil || eof.Kind != EOF {
+				t.Fatalf("Next() after recovery token = %#v, error = %v; want EOF", eof, err)
+			}
+			repeated, err := lexer.Next()
+			if err != nil || repeated.Kind != EOF || repeated.Start != eof.Start || repeated.End != eof.End {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeated, err, eof.Start)
+			}
+		})
+	}
+}
+
 func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 	tests := []struct {
 		name string
