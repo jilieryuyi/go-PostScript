@@ -7662,3 +7662,88 @@ func TestExecuteBeginCapacityOverflowRestoresDictionaryStackAndAllowsReuse(t *te
 	}
 }
 
+func TestInitializeDictionariesCapacityFailureIsAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, capacity := range []int{0, 1} {
+		t.Run(fmt.Sprintf("capacity_%d", capacity), func(t *testing.T) {
+			context, err := NewExecutionContext(4, capacity, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			before := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+			if err := context.InitializeDictionaries(registry); err == nil {
+				t.Fatal("InitializeDictionaries unexpectedly succeeded without room for both permanent dictionaries")
+			}
+			if len(context.DictionaryStack.values) != len(before) {
+				t.Fatalf("failed initialization changed dictionary stack depth to %d, want %d", len(context.DictionaryStack.values), len(before))
+			}
+			for index, dictionary := range before {
+				if context.DictionaryStack.values[index] != dictionary {
+					t.Fatalf("failed initialization changed dictionary stack entry %d", index)
+				}
+			}
+			if context.SystemDictionary != nil || context.UserDictionary != nil {
+				t.Fatal("failed initialization partially assigned permanent dictionary metadata")
+			}
+		})
+	}
+}
+
+func TestBeginEndRepeatedPermanentDictionaryReferencesPreserveBase(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	system, user := context.SystemDictionary, context.UserDictionary
+	pushBegin := func(dictionary *object.Dictionary) {
+		t.Helper()
+		if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("begin", context); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pushBegin(system)
+	pushBegin(user)
+	if context.DictionaryStack.Len() != 4 ||
+		context.DictionaryStack.values[0] != system ||
+		context.DictionaryStack.values[1] != user ||
+		context.DictionaryStack.values[2] != system ||
+		context.DictionaryStack.values[3] != user {
+		t.Fatal("begin did not add repeated references above the permanent dictionary base")
+	}
+	if err := registry.Execute("end", context); err != nil {
+		t.Fatalf("end repeated userdict reference: %v", err)
+	}
+	if current, err := context.DictionaryStack.Current(); err != nil || current != system {
+		t.Fatalf("current after first end = %p, %v; want repeated systemdict %p", current, err, system)
+	}
+	if err := registry.Execute("end", context); err != nil {
+		t.Fatalf("end repeated systemdict reference: %v", err)
+	}
+	if context.DictionaryStack.Len() != 2 ||
+		context.DictionaryStack.values[0] != system ||
+		context.DictionaryStack.values[1] != user {
+		t.Fatal("ending repeated permanent references changed the protected base")
+	}
+	if current, err := context.DictionaryStack.Current(); err != nil || current != user {
+		t.Fatalf("current after repeated scopes = %p, %v; want permanent userdict %p", current, err, user)
+	}
+	if err := registry.Execute("end", context); !errors.Is(err, ErrDictStackUnderflow) {
+		t.Fatalf("end at protected permanent base = %v, want ErrDictStackUnderflow", err)
+	}
+	if context.DictionaryStack.Len() != 2 ||
+		context.DictionaryStack.values[0] != system ||
+		context.DictionaryStack.values[1] != user {
+		t.Fatal("failed end at protected base changed permanent dictionary references")
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth = %d, want 0", context.OperandStack.Len())
+	}
+}
+
