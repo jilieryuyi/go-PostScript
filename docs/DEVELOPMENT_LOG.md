@@ -3423,3 +3423,10 @@
 - Go CI run 50378012008 and Runner Diagnostic run 50378012126 failed with empty job step lists; no test command ran.
 - Classified as runner infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+
+### Increment 370 — Dictionary signed-zero CopyFrom retry lifecycle
+- Added one grouped regression test to object/object_test.go; no new test file or production changes.
+- Covered Integer(0), Real(+0), and Real(-0) aliases through capacity failure, destination-only deletion, exact-capacity retry, last-alias-wins, and repeated CopyFrom rounds while retaining destination key representation/order.
+- Plan: docs/plans/2026-12-19-dictionary-signed-zero-copy-retry-lifecycle-increment-370.md.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
