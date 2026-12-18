@@ -669,3 +669,22 @@ go test -cover ./...
 | P10-10 | 归档计划、状态、日志 | 已完成 |
 
 本轮静态审查未发现可确认的独立语句缺口；没有猜测性生产代码修改或重复测试。Go CI 与备用 Runner 重试均无执行步骤，未产生测试输出或 coverage profile。
+
+
+## 增量计划 2026-12-18-11：源码位置与字节推进交叉边界
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-11.md`
+
+| 编号 | 工作项 | 状态 |
+| --- | --- | --- |
+| P11-01 | 核对 main HEAD / Actions | 已完成 |
+| P11-02 | advance / advanceN / advanceOpaque 状态转换 | 已完成（静态） |
+| P11-03 | Token Text / Start / End 字节区间 | 已完成（静态） |
+| P11-04 | Lexer Token span → Parser AST | 已完成（静态） |
+| P11-05 | 对照交叉边界测试、避免重复 | 已完成 |
+| P11-06 | 重试 Go CI / Runner Diagnostic | 已完成（Go CI 启动前失败；诊断 Runner 排队） |
+| P11-07 | 真实 Go 测试与 coverage profile | 未完成 |
+| P11-08 | 按 profile 验收 Lexer / Parser 100% | 未完成 |
+| P11-09 | 归档计划、状态、日志 | 已完成 |
+
+本轮交叉审查未发现可确认的独立语句缺口；没有猜测性生产代码修改或重复测试。Go CI 无执行步骤，备用诊断 Runner 查询时仍排队。
