@@ -203,3 +203,11 @@
 - [x] Assert `*lexer.LexError`, byte offset 11, line 2, column 1, and the exact message.
 - [x] Reuse `TestParseSourceEndToEnd` in `parser/parser_test.go`; no new test file or top-level test.
 - [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; actual execution remains unavailable because github.com DNS resolution fails.
+
+
+### Increment 116 — ParseSource syntax error contract
+
+- [x] Audit existing `TestParseSourceEndToEnd` syntax-error case.
+- [x] Assert concrete `*SyntaxError`, exact EOF position (`Offset:2, Line:1, Column:3`) and message `unterminated composite; expected ]`.
+- [x] Reuse existing Parser integration test; no new test file or top-level test.
+- [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; execution still blocked by repository-fetch DNS / CI log availability.
