@@ -2454,3 +2454,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 新提交 CI 状态待查询；CI Runner 故障不阻塞后续开发。
 
 - Increment 262 CI：Go CI run `50339625752`（job `155288395878`）与 Runner Diagnostic run `50339625615`（job `155288394010`）均失败，两个 Job 的 steps 均为空；没有 Go 测试实际执行的证据。gofmt、定向测试、`go test ./...` 仍未验证，不标记为通过。CI Runner 故障不阻塞后续开发。
+
+
+### Increment 263 — 执行栈深度查询
+- [x] 新增并注册 `countexecstack`，通过现有 `ExecutionStack.Len()` 返回待执行对象数量。
+- [x] 当上下文没有关联执行栈时明确返回错误，不伪造深度值。
+- [x] 在现有 `vm/vm_test.go` 增加集中测试，覆盖深度结果、执行栈缺失及操作数栈溢出时的状态保留。
+- [x] 未新增测试文件；计划已归档至 `docs/plans/2026-12-19-vm-execution-stack-depth-increment-263.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未执行，不标记为通过。
+- [ ] CI 状态待检查；Runner 故障不阻塞后续开发。
