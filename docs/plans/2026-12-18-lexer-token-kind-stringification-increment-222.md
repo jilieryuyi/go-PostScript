@@ -15,7 +15,7 @@ Close the token-kind diagnostic stringification test gap without expanding the t
 - [x] Inspect `Kind` constants and the complete `Kind.String` switch.
 - [x] Confirm the existing Lexer test file is the correct module-local location.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add a table-driven test for every declared Kind plus an unknown value to `lexer/lexer_test.go`.
+- [x] Add `TestKindStringCoversDeclaredAndUnknownKinds` to the existing `lexer/lexer_test.go`, covering every declared Kind plus an unknown value.
 - [ ] Run gofmt and focused Lexer tests when a Go execution environment is available; record unverified status otherwise.
 - [x] Update Lexer coverage tracking, development plan, status, and log.
 - [x] Inspect CI diagnostics without blocking subsequent increments.
