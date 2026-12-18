@@ -139,6 +139,7 @@ func (s *DictionaryStack) Find(name object.Object) (*object.Dictionary, bool, er
 type ExecutionContext struct {
 	OperandStack    *OperandStack
 	DictionaryStack *DictionaryStack
+	ExecutionStack  *ExecutionStack
 	SystemDictionary *object.Dictionary
 	UserDictionary *object.Dictionary
 	budget          uint64
