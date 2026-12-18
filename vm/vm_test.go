@@ -1596,6 +1596,113 @@ func TestArrayCopyOverlapAndAccessAtomicity(t *testing.T) {
 
 }
 
+
+// TestArrayCopyPreservesStringAndDictionaryReferenceIdentity verifies that
+// array copy preserves pointer-backed composite values without deep-copying them.
+func TestArrayCopyPreservesStringAndDictionaryReferenceIdentity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "nested-copy-value"}
+
+	for _, representation := range []string{"managed", "inline Children"} {
+		t.Run(representation, func(t *testing.T) {
+			nestedString := object.StringFromText("old")
+			nestedDictionary, err := object.NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			initialValue := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+			if err := nestedDictionary.Put(key, initialValue); err != nil {
+				t.Fatal(err)
+			}
+
+			sourceValues := []object.Object{
+				{Kind: object.StringKind, Value: nestedString},
+				{Kind: object.DictionaryKind, Value: nestedDictionary},
+			}
+			destinationValues := []object.Object{
+				{Kind: object.NullKind},
+				{Kind: object.NullKind},
+			}
+			var source, destination object.Object
+			if representation == "managed" {
+				source = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(sourceValues)}
+				destination = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(destinationValues)}
+			} else {
+				source = object.Object{Kind: object.ArrayKind, Children: sourceValues}
+				destination = object.Object{Kind: object.ArrayKind, Children: destinationValues}
+			}
+
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(source); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(destination); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("copy", context); err != nil {
+				t.Fatalf("copy: %v", err)
+			}
+			result, err := context.OperandStack.Pop()
+			if err != nil || result.Kind != object.ArrayKind {
+				t.Fatalf("copy result = %#v, err=%v", result, err)
+			}
+
+			get := func(array object.Object, index int) object.Object {
+				t.Helper()
+				if array.Value != nil {
+					managedArray, ok := array.Value.(*object.Array)
+					if !ok || managedArray == nil {
+						t.Fatalf("array payload = %T", array.Value)
+					}
+					value, getErr := managedArray.Get(index)
+					if getErr != nil {
+						t.Fatal(getErr)
+					}
+					return value
+				}
+				if index < 0 || index >= len(array.Children) {
+					t.Fatalf("inline array index %d out of range", index)
+				}
+				return array.Children[index]
+			}
+
+			for label, array := range map[string]object.Object{"source": source, "destination": result} {
+				stringValue := get(array, 0)
+				dictionaryValue := get(array, 1)
+				if stringValue.Kind != object.StringKind || stringValue.Value != nestedString {
+					t.Fatalf("%s string reference = %#v; want original string", label, stringValue)
+				}
+				if dictionaryValue.Kind != object.DictionaryKind || dictionaryValue.Value != nestedDictionary {
+					t.Fatalf("%s dictionary reference = %#v; want original dictionary", label, dictionaryValue)
+				}
+			}
+
+			if err := nestedString.Put(0, 'N'); err != nil {
+				t.Fatal(err)
+			}
+			updatedValue := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+			if err := nestedDictionary.Put(key, updatedValue); err != nil {
+				t.Fatal(err)
+			}
+			for label, array := range map[string]object.Object{"source": source, "destination": result} {
+				stringValue := get(array, 0)
+				gotText, textErr := stringValue.Value.(*object.String).Text()
+				if textErr != nil || gotText != "Nld" {
+					t.Fatalf("%s did not observe shared string mutation: %q, err=%v", label, gotText, textErr)
+				}
+				dictionaryValue := get(array, 1)
+				got, found, getErr := dictionaryValue.Value.(*object.Dictionary).Get(key)
+				if getErr != nil || !found || got.Value != int64(2) {
+					t.Fatalf("%s did not observe shared dictionary mutation: %#v found=%v err=%v", label, got, found, getErr)
+				}
+			}
+		})
+	}
+}
+
 func TestArrayCopyRejectsShortDestinationWithoutConsumingOperands(t *testing.T) {
 	context,_:=NewExecutionContext(8,2,30)
 	source:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(2)}})
