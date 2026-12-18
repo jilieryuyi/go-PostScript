@@ -2683,3 +2683,13 @@
 - Test commit: `fb84ddd31bb02a693e2e4fe610ca954caeccd7d5`.
 - Validation: gofmt, focused VM test, and `go test ./...` have not been executed in this session; runtime validation remains unverified.
 - CI follow-up: Go CI run `50361485575` and Runner Diagnostic run `50361485580` both failed. Jobs `155364399026` and `155364399472` returned empty `steps: []`; no test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
+
+
+### Increment 316 — Repeated Dictionary references in VM scopes
+- Audited existing begin/end, nested lookup, and Execute rollback coverage.
+- Added `TestInterpreterRepeatedBeginSameDictionaryPopsOneLevelAtATime` and `TestInterpreterRepeatedDictionaryReferencesRestoreExactStackOnError` to existing `vm/vm_test.go`. The tests verify pointer aliasing, one-level-at-a-time end behavior, outer lookup restoration, exact dictionary-stack identity rollback, execution-stack cleanup, and interpreter reuse.
+- No production code or new test file was changed.
+- Plan: `docs/plans/2026-12-19-vm-repeated-dictionary-reference-scopes-increment-316.md`.
+- Test commit: `58b7c1a2f99abd57f2fe573f87238cda3bd1b07d`.
+- Validation: gofmt, focused VM tests, and `go test ./...` have not been executed in this session; runtime validation remains unverified.
+- CI at inspection: checks `Go validation on ubuntu-slim` (`155366010658`) and `test` (`155366010053`) were queued.
