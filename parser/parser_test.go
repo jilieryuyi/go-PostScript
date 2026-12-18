@@ -5759,3 +5759,57 @@ func TestCloneTokenValueDetachesEmptyBytePayloadInZeroLengthObjectTail(t *testin
 		t.Fatalf("mutating cloned hidden byte capacity changed original: %q", backing)
 	}
 }
+
+
+// TestCloneTokenValuePreservesInteriorEmptyViews verifies that zero-length
+// views with positive capacity retain their offset into a shared backing array
+// even when discovered before the wider view that contains them.
+func TestCloneTokenValuePreservesInteriorEmptyViews(t *testing.T) {
+	t.Run("interface slice", func(t *testing.T) {
+		backing := []any{"zero", "one", "two", "three", "four"}
+		empty := backing[2:2]
+		wide := backing[:4]
+		cloned := cloneTokenValue([]any{empty, wide}).([]any)
+		emptyClone := cloned[0].([]any)
+		wideClone := cloned[1].([]any)
+
+		if len(emptyClone) != 0 || cap(emptyClone) != 3 {
+			t.Fatalf("empty clone len/cap = %d/%d, want 0/3", len(emptyClone), cap(emptyClone))
+		}
+		if &emptyClone[:cap(emptyClone)][0] != &wideClone[2] {
+			t.Fatal("interior empty []any view lost its offset into the shared cloned backing")
+		}
+		emptyClone[:cap(emptyClone)][0] = "changed through empty view"
+		if wideClone[2] != "changed through empty view" {
+			t.Fatalf("write through resliced empty view not visible in wider view: %#v", wideClone)
+		}
+		backing[2] = "source mutation"
+		if wideClone[2] != "changed through empty view" {
+			t.Fatalf("interior empty []any clone aliases source: %#v", wideClone)
+		}
+	})
+
+	t.Run("byte slice", func(t *testing.T) {
+		backing := []byte("01234")
+		empty := backing[2:2]
+		wide := backing[:4]
+		cloned := cloneTokenValue([]any{empty, wide}).([]any)
+		emptyClone := cloned[0].([]byte)
+		wideClone := cloned[1].([]byte)
+
+		if len(emptyClone) != 0 || cap(emptyClone) != 3 {
+			t.Fatalf("empty clone len/cap = %d/%d, want 0/3", len(emptyClone), cap(emptyClone))
+		}
+		if &emptyClone[:cap(emptyClone)][0] != &wideClone[2] {
+			t.Fatal("interior empty []byte view lost its offset into the shared cloned backing")
+		}
+		emptyClone[:cap(emptyClone)][0] = 'X'
+		if wideClone[2] != 'X' {
+			t.Fatalf("write through resliced empty view not visible in wider view: %q", wideClone)
+		}
+		backing[2] = 'Y'
+		if wideClone[2] != 'X' {
+			t.Fatalf("interior empty []byte clone aliases source: %q", wideClone)
+		}
+	})
+}
