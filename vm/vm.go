@@ -124,6 +124,17 @@ func (s *DictionaryStack) Lookup(name object.Object) (object.Object, bool, error
 	return object.Object{}, false, nil
 }
 
+// Find returns the nearest dictionary containing name, searching from top to bottom.
+func (s *DictionaryStack) Find(name object.Object) (*object.Dictionary, bool, error) {
+	if s == nil { return nil, false, fmt.Errorf("vm: nil dictionary stack") }
+	for i := len(s.values)-1; i >= 0; i-- {
+		_, found, err := s.values[i].Get(name)
+		if err != nil { return nil, false, err }
+		if found { return s.values[i], true, nil }
+	}
+	return nil, false, nil
+}
+
 // ExecutionContext owns the mutable state of one interpreter execution.
 type ExecutionContext struct {
 	OperandStack    *OperandStack
