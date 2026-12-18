@@ -1533,3 +1533,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：`docs/plans/2026-12-18-consecutive-binary-tokens-crlf-increment-189.md`。
 - [ ] gofmt、定向/全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；尚未验证，不宣称通过。
 - 测试提交：`79769c08f0368c40c33acb26ee68370f2b476e9c`；计划提交：`3fe867b39f3af4651803f2cd274680c66aafc0b0`。
+
+### Increment 189 — CI 验证状态
+
+- Go CI Run `50313016160` (#1736), Job `155195841171`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
+- Runner Diagnostic Run `50313016248` (#1350), Job `155195841592`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
+- 未取得 Go 命令输出；gofmt、定向/全量测试和覆盖率仍未验证。CI 日志问题不阻塞后续开发。
