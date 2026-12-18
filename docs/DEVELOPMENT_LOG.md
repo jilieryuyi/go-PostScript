@@ -1,3 +1,9 @@
+## 2026-12-18 — Increment 84 CI 复核
+
+- Go CI Run 50284087558（#1598）Job 155097459154 failure；Runner Diagnostic Run 50284087507（#1212）Job 155097457898 failure。
+- 两个 Job 的 Jobs API 均返回 `steps=null`、`logs_url=null`，没有可审计的 Go 命令输出或覆盖率 artifact。
+- 本轮测试代码已提交但未执行验证；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。Runner 故障不阻塞开发推进，也不作为测试通过证据。
+
 ## 2026-12-18 — Parser nested ASCII composite execution attributes increment 84
 
 - 扩展既有 TestParseASCIICompositeExecutableAttributes：从顶层 [] / {} 扩展为多层嵌套的 bracket array、procedure、dictionary 结构。
