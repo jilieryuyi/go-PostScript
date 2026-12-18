@@ -2177,3 +2177,5 @@
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-cyclic-reference-increment-341.md`。
 - 测试提交：`65470ae6ddb872f8e9322de5c6b63729bcbc2127`、`8e6c307c870f5780bf6ed60b570303579e4613cc`。
+
+- [x] Increment 341 CI diagnosis: Go CI run `50370693905` and Runner Diagnostic run `50370693776` failed with empty steps/logs; no Go test command ran.
