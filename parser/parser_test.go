@@ -5933,3 +5933,55 @@ func TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens(t *testing
 		t.Fatal("cross-token capacity-tail alias was not preserved")
 	}
 }
+
+
+// TestParseSourceEndToEnd covers the public source-to-program entry point,
+// including empty input and both lexical and structural failure paths.
+func TestParseSourceEndToEnd(t *testing.T) {
+	t.Run("valid nested source", func(t *testing.T) {
+		program, err := ParseSource([]byte("[1 /item { add }]"))
+		if err != nil {
+			t.Fatalf("ParseSource() error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("program = %#v, want one top-level array", program)
+		}
+		array := program.Nodes[0]
+		if array.Kind != ArrayNode || len(array.Children) != 3 {
+			t.Fatalf("array node = %#v, want three children", array)
+		}
+		if array.Children[2].Kind != ProcedureNode {
+			t.Fatalf("third child kind = %v, want ProcedureNode", array.Children[2].Kind)
+		}
+	})
+
+	t.Run("empty source", func(t *testing.T) {
+		program, err := ParseSource(nil)
+		if err != nil {
+			t.Fatalf("ParseSource(nil) error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != 0 {
+			t.Fatalf("empty program = %#v, want non-nil empty Program", program)
+		}
+	})
+
+	t.Run("lexical error is preserved", func(t *testing.T) {
+		program, err := ParseSource([]byte("(unterminated"))
+		if program != nil {
+			t.Fatalf("program = %#v, want nil on lexical error", program)
+		}
+		if _, ok := err.(*lexer.LexError); !ok {
+			t.Fatalf("error type = %T, want *lexer.LexError", err)
+		}
+	})
+
+	t.Run("syntax error is preserved", func(t *testing.T) {
+		program, err := ParseSource([]byte("[1"))
+		if program != nil {
+			t.Fatalf("program = %#v, want nil on syntax error", program)
+		}
+		if _, ok := err.(*SyntaxError); !ok {
+			t.Fatalf("error type = %T, want *SyntaxError", err)
+		}
+	})
+}
