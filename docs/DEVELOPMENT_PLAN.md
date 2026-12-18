@@ -898,3 +898,6 @@ go test -cover ./...
 - 修正增量 31 将 VT 误列为 PostScript whitespace 的问题。合法集合为 NUL、HT、LF、FF、CR、Space；生产 `isWhite` 已正确实现，不修改生产逻辑。
 - 在 `lexer/lexer_test.go` 修正 ASCII85 fuzz whitespace 列表，并增加 VT 必须被拒绝的回归断言；不新增测试文件。
 - Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+- L32-05 执行结果：Go CI #1418（Run `50253933619`）与 Runner Diagnostic #825（Run `50253933625`）均在分配 Runner 前失败，Jobs API 为 `runner_id=0`、`steps=[]`；没有 Go 命令执行证据。该失败不归因于源码，测试和 coverprofile 继续待执行。
