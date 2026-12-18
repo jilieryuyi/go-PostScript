@@ -1697,3 +1697,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 
 - Increment 90 CI diagnostic: Go CI `50276578171` and Runner Diagnostic `50276577993` both failed with `steps=null`; runner did not execute validation steps. Recorded as infrastructure failure, not a source-test failure or pass.
+
+
+## 2026-12-18 — Go CI Run #1570 follow-up
+
+- Parser resolver 集成测试提交 `34bcbb4d47cbd4793aae213c81fe36f7358e73f5` 触发 Go CI Run `50276995768`（#1570）；Job `155073338177` failure，Jobs API 无 steps。
+- Runner Diagnostic Run `50276995719` 的 Job `155073337142` 也 failure 且无 steps。当前无法确认 gofmt、go test 或 coverage 步骤启动。
+- 不把无 steps 的失败记为源码失败或通过。测试仍待执行，覆盖率仍未测量。
