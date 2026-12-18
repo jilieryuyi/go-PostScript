@@ -1917,3 +1917,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 使用三个 BOS sequence、共享 []any、嵌套 payload 和跨区域循环，分别按正序与倒序 Token 根节点构造 Parser。
 - [x] 验证两种顺序下的根节点映射、共享切片身份、BOS 引用、循环闭合及源存储隔离。
 - [ ] gofmt、定向测试、go test ./...：本地未执行，未验证。
+
+
+### Increment 211 — CI 失败诊断
+
+- Go CI Run 50320952010 (#1770), Job 155223386681；Runner Diagnostic Run 50320951991 (#1384), Job 155223385671：均 completed / failure。
+- Jobs API 均返回 steps: null、logs_url: null，未提供失败步骤和测试输出。
+- 本地 gofmt 和 Go 测试未执行；测试未验证，不宣称通过。CI 失败不阻塞后续开发。
