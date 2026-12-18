@@ -43,6 +43,36 @@ func (s *ExecutionStack) Pop() (object.Object, error) {
 	return value, nil
 }
 
+
+func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
+	if stack == nil { return fmt.Errorf("vm: nil execution stack") }
+	if len(values) > stack.limit-stack.Len() { return ErrStackOverflow }
+	for n := len(values)-1; n >= 0; n-- {
+		if err := stack.Push(values[n]); err != nil { return err }
+	}
+	return nil
+}
+
+// scheduleObject schedules an object for execution. Procedures and executable
+// arrays expand onto the execution stack; other objects are dispatched normally.
+func scheduleObject(stack *ExecutionStack, value object.Object) error {
+	switch value.Kind {
+	case object.ProcedureKind:
+		return pushExecutionObjects(stack, value.Children)
+	case object.ArrayKind:
+		if !value.Executable { return stack.Push(value) }
+		if value.Children != nil { return pushExecutionObjects(stack, value.Children) }
+		if array, ok := value.Value.(*object.Array); ok && array != nil {
+			values, err := array.Values()
+			if err != nil { return err }
+			return pushExecutionObjects(stack, values)
+		}
+		return fmt.Errorf("vm: executable array has no valid contents")
+	default:
+		return stack.Push(value)
+	}
+}
+
 // Interpreter combines an execution context with a registry of built-in operators.
 type Interpreter struct {
 	Context *ExecutionContext
@@ -75,6 +105,9 @@ func (i *Interpreter) Execute(program *object.Program) error {
 	if program == nil { return fmt.Errorf("vm: nil object program") }
 	if i.ExecutionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
 	defer i.ExecutionStack.Clear()
+	previousExecutionStack := i.Context.ExecutionStack
+	i.Context.ExecutionStack = i.ExecutionStack
+	defer func() { i.Context.ExecutionStack = previousExecutionStack }()
 	for n := len(program.Objects)-1; n >= 0; n-- {
 		if err := i.ExecutionStack.Push(program.Objects[n]); err != nil { i.ExecutionStack.Clear(); return err }
 	}
@@ -105,7 +138,7 @@ func (i *Interpreter) Execute(program *object.Program) error {
 					continue
 				}
 				if err := i.Context.Tick(); err != nil { return err }
-				if err := i.ExecutionStack.Push(resolved); err != nil { return err }
+				if err := scheduleObject(i.ExecutionStack, resolved); err != nil { return err }
 				continue
 			}
 			if i.Operators.Has(name) {
@@ -115,12 +148,12 @@ func (i *Interpreter) Execute(program *object.Program) error {
 			return fmt.Errorf("%w: %s", ErrUndefinedName, name)
 		}
 		if err := i.Context.Tick(); err != nil { return err }
-		if current.Kind == object.ProcedureKind {
-			for n := len(current.Children)-1; n >= 0; n-- {
-				if err := i.ExecutionStack.Push(current.Children[n]); err != nil { return err }
-			}
+		if current.Kind == object.ArrayKind && current.Executable {
+			if err := scheduleObject(i.ExecutionStack, current); err != nil { return err }
 			continue
 		}
+		// Procedure syntax constructs an executable procedure object; it does
+		// not invoke it. Invocation is explicit via exec or a resolved name.
 		if err := i.Context.OperandStack.Push(current); err != nil { return err }
 	}
 	return nil
