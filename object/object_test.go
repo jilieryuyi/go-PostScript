@@ -729,6 +729,85 @@ func TestArrayFromNestedChildrenViewsAppendAndGrowth(t *testing.T) {
 	}
 }
 
+func TestArrayFromNestedViewsRetainAliasesAcrossAlternatingGrowth(t *testing.T) {
+	// Two nested Objects hold overlapping views into one child backing array.
+	childBacking := make([]Object, 3, 5)
+	childBacking[0] = Object{Kind: IntegerKind, Value: int64(10)}
+	childBacking[1] = Object{Kind: IntegerKind, Value: int64(20)}
+	childBacking[2] = Object{Kind: IntegerKind, Value: int64(30)}
+	leftChildren := childBacking[:1:3]
+	rightChildren := childBacking[1:2:3]
+
+	// The parent has no spare capacity, so appending to the local copy
+	// necessarily detaches its Children slice header from the stored one.
+	parentBacking := make([]Object, 1, 1)
+	parentBacking[0] = Object{Kind: ArrayKind, Children: leftChildren}
+	array := ArrayFrom([]Object{{Kind: ArrayKind, Children: parentBacking}})
+	root, err := array.Get(0)
+	if err != nil { t.Fatal(err) }
+
+	root.Children = append(root.Children, Object{Kind: ProcedureKind})
+	if len(root.Children) != 2 || len(parentBacking) != 1 {
+		t.Fatalf("parent lengths after growth = local:%d stored:%d, want 2/1", len(root.Children), len(parentBacking))
+	}
+
+	// A second nested view is kept independently, while both views still
+	// address the same child backing storage.
+	right := Object{Kind: ProcedureKind, Children: rightChildren}
+	left := root.Children[0]
+	left.Children = append(left.Children, Object{Kind: BooleanKind, Value: true})
+	if got := right.Children[:1][0]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("sibling nested view did not observe append: %#v", got)
+	}
+
+	// Force only the left nested view to reallocate. The right view remains
+	// attached to the original child backing array.
+	left.Children = append(left.Children,
+		Object{Kind: IntegerKind, Value: int64(40)},
+		Object{Kind: IntegerKind, Value: int64(41)},
+	)
+	if len(left.Children) != 4 {
+		t.Fatalf("left nested view length = %d, want 4", len(left.Children))
+	}
+	childBacking[1] = Object{Kind: IntegerKind, Value: int64(21)}
+	if got := right.Children[0]; got.Value != int64(21) {
+		t.Fatalf("right sibling lost original backing alias: %#v", got)
+	}
+	if got := left.Children[1]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("left detached view changed with original backing: %#v", got)
+	}
+
+	// Mutate through the child Object still stored in the detached parent.
+	// Its Children header was copied by value and remains attached to the
+	// original backing storage, not to the local grown left.Children.
+	storedParent, err := array.Get(0)
+	if err != nil { t.Fatal(err) }
+	storedChild := storedParent.Children[0]
+	if len(storedChild.Children) != 1 {
+		t.Fatalf("stored nested Children header length = %d, want 1", len(storedChild.Children))
+	}
+	storedChild.Children[0] = Object{Kind: IntegerKind, Value: int64(99)}
+	if got := childBacking[0]; got.Value != int64(99) {
+		t.Fatalf("stored child mutation did not reach original backing: %#v", got)
+	}
+	if got := left.Children[0]; got.Value != int64(99) {
+		t.Fatalf("detached local child view should retain shared prefix: %#v", got)
+	}
+
+	// Replacing the parent's local first element must not rewrite the
+	// Array's stored parent element, although their nested slice payload
+	// shared storage until the local child view reallocated.
+	root.Children[0] = Object{Kind: StringKind, Value: "replacement"}
+	storedParent, err = array.Get(0)
+	if err != nil { t.Fatal(err) }
+	if got := storedParent.Children[0]; got.Kind != ArrayKind {
+		t.Fatalf("Array stored child replaced through local parent copy: %#v", got)
+	}
+	if got := root.Children[0]; got.Value != "replacement" {
+		t.Fatalf("local parent replacement missing: %#v", got)
+	}
+}
+
 func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)
