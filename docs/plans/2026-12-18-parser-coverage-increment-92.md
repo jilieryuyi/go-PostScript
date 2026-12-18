@@ -29,3 +29,10 @@ The test code is committed but not execution-verified until Go command output is
 ## CI evidence
 
 Pending inspection of the workflow runs associated with the implementation commit. Runner-startup failures are recorded as infrastructure evidence and do not block the next development increment; they are not test-pass evidence.
+
+
+## CI evidence — increment 92
+
+- Go CI Run `50286892316` (#1606), Job `155106984111`: failure; Jobs API returned `steps=null`, `logs_url=null`; a separate steps query returned an empty list.
+- Runner Diagnostic Run `50286892343` (#1220), Job `155106983440`: failure; Jobs API returned `steps=null`, `logs_url=null`; a separate steps query returned an empty list.
+- Neither job exposed a Go command step or test output. The implementation remains execution-unverified; this runner/infrastructure failure does not block subsequent development. No test pass is claimed.
