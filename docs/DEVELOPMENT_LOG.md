@@ -1176,3 +1176,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Go CI #1416 and Runner Diagnostic #809 failed with no job steps or logs. Available metadata provides no evidence that Go tests, fuzzing, or coverage ran.
 - L31-06 remains pending; no repeated retry was issued for these no-step jobs.
+
+
+## 2026-12-18 — ASCII85 PostScript whitespace correction increment 32
+
+- 修正上一轮 ASCII85 fuzz 测试把 Vertical Tab 当作 PostScript 空白字符的问题。PostScript whitespace 为 NUL、HT、LF、FF、CR、Space。
+- Fuzz target 现在只插入标准规定的六种空白字节；同一 ASCII85 测试区域增加 VT 拒绝回归断言。
+- 生产 `isWhite` 本身正确，未作不必要修改；测试继续集中在 `lexer/lexer_test.go`。
+- Go tests / fuzz / coverage 尚未执行；不将 CI runner 启动失败记为源码测试结果。
