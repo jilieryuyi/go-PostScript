@@ -2068,3 +2068,5 @@
 - Kept all VM coverage in the existing `vm/vm_test.go`; no new test file.
 - Plan: `docs/plans/2026-12-19-vm-visible-execstack-semantics-increment-266.md`.
 - Go 1.23.2 is installed, but no repository checkout is present and github.com DNS lookup fails. gofmt and tests were not run; no pass is claimed.
+
+- Increment 266 CI inspection: Go CI run `50341284892` (job `155294229297`) and Runner Diagnostic run `50341284672` (job `155294226901`) both failed with empty step lists. No tests ran; local formatting and tests remain unverified because the checkout is unavailable and github.com DNS resolution fails.
