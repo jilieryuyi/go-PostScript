@@ -254,6 +254,34 @@ Runtime 必须支持 context 取消、指令执行预算、内存限制、文件
 
 The first implementation milestone should establish the lexer/parser test harness, the PostScript object model, and the VM semantic design before broad operator expansion. Maintain a traceable checklist mapping each supported language feature and operator to its specification section, implementation package, and tests.
 
+## Implemented Go front-end API
+
+The current front-end exposes a source-to-structure convenience function:
+
+```go
+program, err := parser.ParseSource([]byte("10 /value [1 2] { add }"))
+if err != nil {
+    return err
+}
+_ = program
+```
+
+`ParseSource` runs the Lexer and structural Parser in sequence. It returns lexical errors unchanged and reports malformed composite syntax as `*parser.SyntaxError`. It does not execute the program; VM/runtime execution is a later roadmap phase.
+
+## 已实现的 Go 语言前端 API
+
+当前可直接将 PostScript 源码解析为结构化 Program：
+
+```go
+program, err := parser.ParseSource([]byte("10 /value [1 2] { add }"))
+if err != nil {
+    return err
+}
+_ = program
+```
+
+`ParseSource` 内部依次执行 Lexer 和结构化 Parser。词法错误原样返回，复合结构语法错误返回 `*parser.SyntaxError`。该 API 只负责解析，不执行 PostScript 程序；VM / Runtime 执行能力仍属于后续开发阶段。
+
 ## License
 
 License: to be determined.
