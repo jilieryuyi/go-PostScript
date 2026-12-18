@@ -2497,7 +2497,7 @@ Cover the cross-representation identity between resolved PLRM EncodedName keys a
 - [x] Verify Get across LiteralName, Name, String, and both EncodedName forms, plus detached historical snapshot stability.
 - [x] Keep production code unchanged and tests consolidated in object/object_test.go.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified in this environment.
-- [ ] Inspect push CI; infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Go CI run 50381886163 and Runner Diagnostic run 50381886317 failed with empty job step lists; no test command executed, classify as runner infrastructure failure and continue.
 
 ## Scope
 Test-only integration coverage for resolved EncodedName identity interacting with ordinary string/name aliases across the complete mutation lifecycle.
