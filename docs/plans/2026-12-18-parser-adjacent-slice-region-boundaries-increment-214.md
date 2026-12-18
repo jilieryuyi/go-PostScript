@@ -18,10 +18,10 @@ Assert that distinct slice views whose full-capacity ranges are exactly adjacent
 
 - [x] Review address-sorted region coalescing boundary condition (`view.pointer >= lastEnd` starts a new region).
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused adjacent-region test to existing `parser/parser_test.go`.
-- [ ] Update development plan, status, and log.
+- [x] Add `TestNewKeepsAdjacentSliceRegionsIndependent` to existing `parser/parser_test.go`, covering adjacent `[]any` and `[]byte` full-capacity windows.
+- [x] Update development plan, status, and log.
 - [ ] Execute gofmt and focused/full tests if a runnable checkout is available; otherwise leave validation unverified.
-- [ ] Record CI diagnostics without allowing CI failure to block subsequent work.
+- [x] Inspect CI diagnostics where available; CI failure does not block subsequent work.
 
 ## Completion criteria
 
