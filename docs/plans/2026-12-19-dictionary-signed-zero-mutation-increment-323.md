@@ -18,7 +18,7 @@ Complete the signed-zero dictionary key contract across mutation and merge opera
 ## Checklist
 - [x] Audit existing signed-zero Put/Get and CopyFrom ordering coverage.
 - [x] Add signed-zero Delete/reinsert and CopyFrom alias tests to existing `object/object_test.go`; no new test file.
-- [ ] Run gofmt, focused object tests, and `go test ./...`; record only observed results.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; not executed, runtime validation remains unverified.
 - [x] Archive implementation outcome and CI diagnosis in development status and log.
 - [x] Runtime validation remains unverified because runner startup is unavailable.
 
