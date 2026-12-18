@@ -1648,3 +1648,4 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 cvs / cvrs，执行缓冲区写入容量与权限检查，返回共享有效前缀；cvrs 支持 2..36 进制整数。
 - 测试集中追加至 vm/vm_test.go，覆盖格式化、负数、int64 最小值、缓冲区不足、只读缓冲区、非法进制、执行字符串和解析失败时保留操作数。
 - 未执行 gofmt / go test / race / vet / fuzz / coverprofile。
+- Increment 86 CI 诊断：Go CI `50275065948` / Runner Diagnostic `50275066077` 均 `runner_id=0`、`steps=0`；本地 Go 1.23.2 可用但 GitHub DNS 解析失败，未执行 gofmt / go test / race / vet / fuzz / coverprofile。
