@@ -2307,8 +2307,9 @@ func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
 			{Type: 5, Executable: false, Value: "literal"},
 			{Type: 3, Executable: true, Value: "executable-name"},
 			{Type: 3, Executable: false, Value: "literal-name"},
+			{Type: 9, Executable: false, Value: lexer.BinaryArrayReference{Offset: 8, Length: 1}},
+			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 8, Length: 1}},
 			{Type: 1, Value: int64(1)},
-			{Type: 1, Value: int64(2)},
 		},
 	}
 	tokens := []lexer.Token{
@@ -2344,6 +2345,23 @@ func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
 	if len(root.Children[0].Children) != 1 || len(root.Children[1].Children) != 1 {
 		t.Fatalf("array object children = %d, %d; want one each",
 			len(root.Children[0].Children), len(root.Children[1].Children))
+	}
+	nestedLiteral := root.Children[0].Children[0]
+	nestedExecutable := root.Children[1].Children[0]
+	if nestedLiteral.Kind != ArrayNode || nestedLiteral.Executable {
+		t.Errorf("nested array under executable parent = %#v, want literal ArrayNode", nestedLiteral)
+	}
+	if nestedExecutable.Kind != ArrayNode || !nestedExecutable.Executable {
+		t.Errorf("nested array under literal parent = %#v, want executable ArrayNode", nestedExecutable)
+	}
+	if len(nestedLiteral.Children) != 1 || len(nestedExecutable.Children) != 1 {
+		t.Fatalf("nested array child counts = %d/%d, want one each",
+			len(nestedLiteral.Children), len(nestedExecutable.Children))
+	}
+	if nestedLiteral.Children[0].Token.Value != int64(1) ||
+		nestedExecutable.Children[0].Token.Value != int64(1) {
+		t.Errorf("nested array scalar values = %#v / %#v, want int64(1)",
+			nestedLiteral.Children[0].Token.Value, nestedExecutable.Children[0].Token.Value)
 	}
 }
 
