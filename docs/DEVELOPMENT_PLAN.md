@@ -1789,3 +1789,15 @@
 - [x] Archive plan at `docs/plans/2026-12-19-standard-registry-construction-atomicity-increment-295.md`.
 - [ ] Run gofmt, focused tests, and `go test ./...`; execution remains unverified.
 - [x] Inspect push workflows: Go CI and Runner Diagnostic both failed; job logs unavailable, so cause is undetermined. CI failure is non-blocking.
+
+
+## Increment 296 — shared registry and interpreter state isolation
+- [x] Audit Interpreter/ExecutionContext ownership and existing lifecycle regressions.
+- [x] Add a regression with two interpreters sharing one OperatorRegistry but using separate ExecutionContexts.
+- [x] Verify interpreter execution stacks and each context's systemdict/userdict are distinct.
+- [x] Define the same name to different values in each context and verify no cross-interpreter dictionary leakage.
+- [x] Execute lookup plus arithmetic independently in both interpreters and verify each result stays in its own operand stack.
+- [x] Keep the test in existing `vm/vm_test.go`; no new test file and no production changes required.
+- [x] Archive plan at `docs/plans/2026-12-19-shared-registry-interpreter-isolation-increment-296.md`.
+- [ ] Run gofmt, focused isolation test, and `go test ./...`; execution remains unverified.
+- [x] Inspect push workflow for the test commit; no workflow run was returned. CI availability is non-blocking.
