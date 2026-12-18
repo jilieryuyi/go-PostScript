@@ -5894,3 +5894,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：faf393e77b433f9f8b1ff9aec8f47d3328031a8f。
 
 - Increment 496 CI 复查：Go CI Run 50410753730、Runner Diagnostic Run 50410752319 均失败；两个 Job 的 steps=null，日志下载均返回 BlobNotFound。根因未知。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
+
+
+## 2026-12-19 — Increment 497: putinterval 重叠复合对象存储
+- [x] 检查 managed Array / String Slice 的共享底层存储语义。
+- [x] 覆盖 managed Array 源/目标重叠视图。
+- [x] 覆盖 inline Array Children 共享底层切片。
+- [x] 覆盖 String 源/目标重叠视图。
+- [x] 验证最终 backing storage 精确内容及成功后操作数消费。
+- [x] 测试集中在既有 vm/vm_test.go，无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-putinterval-overlapping-composites-increment-497.md。
+- 测试提交：f004ae75f931eddb2cb24b479c1e5771dd8833ca。
