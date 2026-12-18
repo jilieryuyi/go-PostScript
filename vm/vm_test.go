@@ -5276,3 +5276,115 @@ func TestClearDictStackRejectsPartialPermanentMetadataAtomically(t *testing.T) {
 		}
 	}
 }
+
+
+func TestDictionaryStackLookupAndFindRejectNilEntries(t *testing.T) {
+	stack, err := NewDictionaryStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := stack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+	stack.values[0] = nil
+	key := object.Object{Kind: object.LiteralNameKind, Value: "missing"}
+	if _, _, err := stack.Lookup(key); err == nil {
+		t.Fatal("Lookup succeeded with a nil dictionary stack entry")
+	}
+	if _, _, err := stack.Find(key); err == nil {
+		t.Fatal("Find succeeded with a nil dictionary stack entry")
+	}
+}
+
+func TestCountDictStackRejectsIncompleteContextAndMalformedEntries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	if err := registry.Execute("countdictstack", nil); err == nil {
+		t.Fatal("countdictstack succeeded with a nil context")
+	}
+	context, err := NewExecutionContext(2, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("countdictstack", context); err == nil {
+		t.Fatal("countdictstack succeeded without a dictionary stack")
+	}
+	context, err = NewExecutionContext(2, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+	context.DictionaryStack.values[0] = nil
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(91)}
+	if err := context.OperandStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("countdictstack", context); err == nil {
+		t.Fatal("countdictstack succeeded with a nil dictionary entry")
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("failed countdictstack changed operand depth to %d", context.OperandStack.Len())
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Value != sentinel.Value {
+		t.Fatalf("failed countdictstack changed operand: %#v, %v", got, err)
+	}
+}
+
+func TestDictStackRejectsIncompleteContextAndMalformedEntriesAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	if err := registry.Execute("dictstack", nil); err == nil {
+		t.Fatal("dictstack succeeded with a nil context")
+	}
+	context, err := NewExecutionContext(2, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("dictstack", context); err == nil {
+		t.Fatal("dictstack succeeded without a dictionary stack")
+	}
+	context, err = NewExecutionContext(2, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+	context.DictionaryStack.values[0] = nil
+	array, err := object.NewArray(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := object.Object{Kind: object.IntegerKind, Value: int64(77)}
+	if err := array.Put(0, original); err != nil {
+		t.Fatal(err)
+	}
+	input := object.Object{Kind: object.ArrayKind, Value: array}
+	if err := context.OperandStack.Push(input); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("dictstack", context); err == nil {
+		t.Fatal("dictstack succeeded with a nil dictionary entry")
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("failed dictstack changed operand depth to %d", context.OperandStack.Len())
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Value != array {
+		t.Fatalf("failed dictstack changed operand: %#v, %v", got, err)
+	}
+	if got, err := array.Get(0); err != nil || got.Kind != original.Kind || got.Value != original.Value {
+		t.Fatalf("failed dictstack changed destination array: %#v, %v", got, err)
+	}
+}
