@@ -1,0 +1,27 @@
+# Increment 450 — Mixed composite cycles and Dictionary access boundaries
+
+## Goal
+Extend cycle coverage across Array and Procedure containers and specify CopyFrom behavior when source or destination access restrictions are active.
+
+## Scope
+- Add one grouped regression test to object/object_test.go beside existing cyclic graph tests.
+- Build a source <-> peer cycle with Array elements and Procedure.Children carrying repeated references to source and peer.
+- Copy source into a destination and verify each container path retains the original pointer identities; mutate peer and observe through both containers.
+- Verify CopyFrom rejects ExecuteOnly/NoAccess sources and non-ReadWrite destinations without partially changing destination entries.
+- Verify self-copy remains a no-op only when access checks permit it, matching current validation order.
+- No production changes unless tests expose a defect; no new test files.
+
+## Checklist
+- [x] Inspect Dictionary CopyFrom access checks and candidate commit point.
+- [x] Inspect existing Array and Procedure reference tests for established object construction APIs.
+- [x] Archive this incremental plan.
+- [ ] Add mixed Array/Procedure cycle and access-boundary tests.
+- [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
+- [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
+- [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
+
+## Test organization
+Append one grouped test to object/object_test.go; keep Dictionary graph coverage in the existing module test file.
+
+## Validation policy
+Do not report tests passed unless executed. Distinguish CI results from local validation.
