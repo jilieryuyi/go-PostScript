@@ -1166,3 +1166,13 @@
 - [x] Archived plan: `docs/plans/2026-12-18-lexer-opaque-advance-boundaries-increment-224.md`.
 - [x] Kept all tests in `lexer/lexer_test.go`; no new test file.
 - [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; results are unverified.
+
+
+### Increment 225 — Binary token truncation matrix
+
+- [x] Audited existing binary truncation cases and identified the missing systematic check of every cut point.
+- [x] Added valid fixture + every proper-prefix rejection tests across 14 binary encodings, including BOS token types 128–131.
+- [x] Asserted truncated inputs report `*LexError` at offset 0, line 1, column 1.
+- [x] Kept tests in `lexer/lexer_test.go`; no additional test file.
+- [x] Archived plan: `docs/plans/2026-12-18-lexer-binary-token-truncation-increment-225.md`.
+- [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; validation is unverified.
