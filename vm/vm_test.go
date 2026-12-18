@@ -5309,6 +5309,7 @@ func TestCountDictStackRejectsIncompleteContextAndMalformedEntries(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
+	context.DictionaryStack = nil
 	if err := registry.Execute("countdictstack", context); err == nil {
 		t.Fatal("countdictstack succeeded without a dictionary stack")
 	}
@@ -5348,6 +5349,7 @@ func TestDictStackRejectsIncompleteContextAndMalformedEntriesAtomically(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
+	context.DictionaryStack = nil
 	if err := registry.Execute("dictstack", context); err == nil {
 		t.Fatal("dictstack succeeded without a dictionary stack")
 	}
