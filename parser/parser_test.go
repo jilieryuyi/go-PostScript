@@ -11022,7 +11022,7 @@ func TestParseSourceNilResolverMatchesDefaultAPI(t *testing.T) {
 	}
 	payload := append(record(3, true, 7), record(3, false, 8)... )
 	payload = append(payload, record(6, true, 9)... )
-	source := append([]byte{128, 3, 0, 30}, payload...)
+	source := append([]byte{128, 3, 0, 28}, payload...)
 
 	defaultProgram, err := ParseSource(source)
 	if err != nil {
