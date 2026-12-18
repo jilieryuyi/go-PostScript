@@ -1720,3 +1720,13 @@
 - [ ] gofmt 与 Go 测试执行并通过。
 - [ ] race / vet / fuzz / coverprofile 验证。
 - [ ] Lexer / Parser 100% 语句覆盖率仍未验收；需真实 coverprofile 证明。
+
+
+## 2026-12-18 — VM bitshift increment 88
+
+- 新增标准运算符 `bitshift`：正位移左移，负位移算术右移；越界位移按 64 位整数规则处理。
+- 位移量使用安全绝对值计算，覆盖 MinInt64；非整数和错误 payload 拒绝且保留操作数。
+- 回归测试集中追加至 `vm/vm_test.go`，未新增测试文件。
+- 代码与测试已写入 main；尚未执行 gofmt / go test / race / vet / fuzz / coverprofile，不宣称通过。
+- Lexer / Parser 100% 语句覆盖率仍未验收，必须由独立真实 coverprofile 证明。
+- 计划归档：`docs/plans/2026-12-18-vm-bitshift-increment-88.md`。
