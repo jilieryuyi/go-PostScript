@@ -3919,3 +3919,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - [x] 计划归档：`docs/plans/2026-12-19-composite-slice-negative-boundaries-increment-357.md`。
 - 测试提交：`d0d4822c37958ce7d226d6e241ef6ea9a48a29b0`。
+
+### Increment 357 — CI Runner 诊断
+- [x] Go CI run `50374714502` 与 Runner Diagnostic run `50374714494` 均失败；Go CI Job `test` 的 `runner_id=0`、`runner_name=""`、`steps=[]`。
+- [x] 未分配 Runner、没有执行步骤与测试输出，按 CI 基础设施故障记录，不视为代码测试结果，不阻塞开发。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 仍未在本环境实际执行，运行验证未确认。
