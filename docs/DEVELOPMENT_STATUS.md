@@ -3696,3 +3696,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤和日志，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，验证未确认。
 - [x] Runner 基础设施故障不阻塞开发，已记录。
+
+
+### Increment 343 — 循环 CopyFrom 与引用替换
+- [x] 覆盖源目标互相引用时 CopyFrom 产生目标自引用。
+- [x] 覆盖循环值复制与目标既有键顺序、目标独有键保留。
+- [x] 覆盖 Delete + 相同键 Put 后新旧 Dictionary 指针身份隔离。
+- [x] 覆盖 Procedure -> Array -> Dictionary 混合循环图。
+- [x] 测试集中在 `object/object_test.go`，未新增文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-dictionary-cyclic-copy-replacement-increment-343.md`。
+- 测试提交：`178d3e8c`。
