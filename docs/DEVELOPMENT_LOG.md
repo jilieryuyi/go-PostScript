@@ -4660,3 +4660,6 @@
 - No production changes and no new test file.
 - Plan: docs/plans/2026-12-19-vm-string-nested-interval-increment-487.md.
 - Local gofmt and Go tests have not been run; CI pending.
+
+- Increment 487 CI: Go CI Run #2221 and Runner Diagnostic #1835 failed; job metadata contains no steps and logs_url is null. Failure cause is unknown; local tests were not run.
+- Increment 486 follow-up CI: Go CI Run #2220 and Runner Diagnostic #1834 failed with the same lack of step/log detail.
