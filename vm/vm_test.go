@@ -730,6 +730,42 @@ func TestConditionalSchedulingOverflowPreservesOperands(t *testing.T) {
 }
 
 
+func TestStoppedSchedulingAndStopOverflowPreserveState(t *testing.T) {
+	context,_:=NewExecutionContext(2,2,10)
+	stack,_:=NewExecutionStack(0)
+	context.ExecutionStack=stack
+	procedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(9)}}}
+	_ = context.OperandStack.Push(procedure)
+	err:=NewStandardOperatorRegistry().Execute("stopped",context)
+	if !errors.Is(err,ErrStackOverflow) { t.Fatalf("stopped scheduling error = %v",err) }
+	if context.OperandStack.Len()!=1 {
+		t.Fatalf("stopped consumed procedure on overflow: depth %d",context.OperandStack.Len())
+	}
+	if got,peekErr:=context.OperandStack.Peek(0);peekErr!=nil||got.Kind!=object.ProcedureKind {
+		t.Fatalf("stopped procedure operand = %#v, %v",got,peekErr)
+	}
+	if stack.Len()!=0 { t.Fatalf("stopped mutated execution stack on overflow: depth %d",stack.Len()) }
+
+	context2,_:=NewExecutionContext(1,2,10)
+	stack2,_:=NewExecutionStack(2)
+	marker:=&executionMarker{kind:markerStopped}
+	if err:=stack2.Push(markerObject(marker));err!=nil { t.Fatal(err) }
+	context2.ExecutionStack=stack2
+	operand:=object.Object{Kind:object.IntegerKind,Value:int64(42)}
+	_ = context2.OperandStack.Push(operand)
+	err=NewStandardOperatorRegistry().Execute("stop",context2)
+	if !errors.Is(err,ErrStackOverflow) { t.Fatalf("stop result overflow = %v",err) }
+	if stack2.Len()!=1 {
+		t.Fatalf("stop removed stopped marker on overflow: depth %d",stack2.Len())
+	}
+	if got,peekErr:=stack2.Pop();peekErr!=nil||got.Value!=marker {
+		t.Fatalf("stopped marker after overflow = %#v, %v",got,peekErr)
+	}
+	if got,peekErr:=context2.OperandStack.Peek(0);peekErr!=nil||got.Value!=int64(42) {
+		t.Fatalf("stop changed existing operand = %#v, %v",got,peekErr)
+	}
+}
+
 func TestArrayLengthGetAndPut(t *testing.T) {
 	context,_:=NewExecutionContext(16,2,100)
 	registry:=NewStandardOperatorRegistry()
