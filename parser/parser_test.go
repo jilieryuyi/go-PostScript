@@ -11253,3 +11253,36 @@ func TestParseSourceBOSInlineUTF8PayloadMetadata(t *testing.T) {
 		t.Errorf("BOS child source starts = %d and %d, want BOS start offset 0", nameNode.Token.Start.Offset, stringNode.Token.Start.Offset)
 	}
 }
+
+// TestParseSourceBOSOutOfOrderInlineStringOffsets verifies BOS inline payload
+// offsets are independent of object-record order and do not reorder AST nodes.
+func TestParseSourceBOSOutOfOrderInlineStringOffsets(t *testing.T) {
+	firstPayload := []byte("first")
+	secondPayload := []byte("second")
+	payload := make([]byte, 16+len(firstPayload)+len(secondPayload))
+	payload[0] = 5
+	binary.BigEndian.PutUint16(payload[2:4], uint16(len(firstPayload)))
+	binary.BigEndian.PutUint32(payload[4:8], 16+uint32(len(secondPayload)))
+	payload[8] = 5
+	binary.BigEndian.PutUint16(payload[10:12], uint16(len(secondPayload)))
+	binary.BigEndian.PutUint32(payload[12:16], 16)
+	copy(payload[16:], secondPayload)
+	copy(payload[16+len(secondPayload):], firstPayload)
+	source := []byte{128, 2, 0, 0}
+	binary.BigEndian.PutUint16(source[2:4], uint16(4+len(payload)))
+	source = append(source, payload...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("program = %#v, want two top-level string nodes", program)
+	}
+	for i, want := range []string{"first", "second"} {
+		node := program.Nodes[i]
+		if node.Kind != AtomNode || node.Token.Kind != lexer.String || node.Token.Value != want || node.Executable {
+			t.Errorf("node %d = %#v, want literal string %q", i, node, want)
+		}
+	}
+}
