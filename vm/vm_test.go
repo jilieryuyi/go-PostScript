@@ -2488,3 +2488,110 @@ func TestNestedLoopExecutionErrorRestoresContextAndAllowsReuse(t *testing.T) {
 		t.Fatalf("interpreter reuse result = %#v, %v", got, peekErr)
 	}
 }
+
+func TestLoopExecutionBudgetExhaustionClearsMarkersAndRestoresContext(t *testing.T) {
+	context, err := NewExecutionContext(12, 2, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previousStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = previousStack
+
+	body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		body,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute() error = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != 3 {
+		t.Fatalf("execution steps = %d, want budget limit 3", got)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("completed loop body side effects = %d, want 2", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after budget exhaustion = %d, want 0", got)
+	}
+	if context.ExecutionStack != previousStack {
+		t.Fatal("execution context did not restore previous execution stack")
+	}
+}
+
+func TestRepeatExecutionBudgetExhaustionClearsIterationMarker(t *testing.T) {
+	context, err := NewExecutionContext(12, 2, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5)},
+		body,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute() error = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != 3 {
+		t.Fatalf("execution steps = %d, want budget limit 3", got)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("completed repeat body side effects = %d, want 2", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after repeat budget exhaustion = %d, want 0", got)
+	}
+}
+
+func TestStoppedExecutionBudgetExhaustionDoesNotReportNormalCompletion(t *testing.T) {
+	context, err := NewExecutionContext(12, 2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(23)},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		body,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+	}}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute() error = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != 1 {
+		t.Fatalf("execution steps = %d, want budget limit 1", got)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after interrupted stopped = %d, want 1 (body result only)", got)
+	}
+	value, peekErr := context.OperandStack.Peek(0)
+	if peekErr != nil || value.Kind != object.IntegerKind || value.Value != int64(23) {
+		t.Fatalf("stopped body side effect = %#v, %v; want integer 23", value, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after stopped budget exhaustion = %d, want 0", got)
+	}
+}
