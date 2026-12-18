@@ -12064,8 +12064,7 @@ func TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries(t *testing.T) {
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 0, Length: 0}},
 			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 1, Length: 0}},
-			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
-			{Type: 1, Value: int64(89)},
+			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 3, Length: 0}},
 		},
 	}
 	start := lexer.Position{Offset: 181, Line: 18, Column: 2}
