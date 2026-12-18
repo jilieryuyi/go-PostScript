@@ -194,3 +194,12 @@
 - [x] Strengthen the existing lexical-error subtest to assert concrete error type, exact opening-delimiter position, and message.
 - [x] Keep the change in `parser/parser_test.go`; no new test file or top-level test.
 - [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; Go toolchain exists locally (1.23.2), but github.com DNS resolution currently prevents retrieving the repository.
+
+
+### Increment 115 — ParseSource CRLF lexical error position
+
+- [x] Audit the existing source-to-AST lexical error integration test.
+- [x] Add a case with a leading comment terminated by CRLF and an unterminated string on the next line.
+- [x] Assert `*lexer.LexError`, byte offset 11, line 2, column 1, and the exact message.
+- [x] Reuse `TestParseSourceEndToEnd` in `parser/parser_test.go`; no new test file or top-level test.
+- [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; actual execution remains unavailable because github.com DNS resolution fails.
