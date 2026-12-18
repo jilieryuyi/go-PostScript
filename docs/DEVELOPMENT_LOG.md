@@ -905,3 +905,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Both jobs failed with empty step arrays. Neither reached shell execution, checkout, setup-go, or Go tests.
 - No test logs or coverage artifacts were produced. Lexer / Parser coverage remains unmeasured.
 - Classified as hosted-runner startup/allocation failure, not a source test failure or pass.
+
+
+## 2026-12-18 — Parser Token-to-AST boundary increment 07
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-07.md`.
+- Reviewed top-level EOF and token-stream boundaries, atom token-to-AST mapping, payload validation, and executable/literal attributes.
+- Cross-checked composite and dictionary cursor commit/rollback behavior, depth restoration, and the BOS / homogeneous-number-array special paths.
+- Existing focused tests cover the reviewed matrices; tests remain consolidated in `parser/parser_test.go`. No scattered test files, duplicate cases, or speculative production changes were added.
+- No evidence-backed independent gap was found by static inspection.
+- GitHub-hosted runner jobs still fail before executing steps; no Go test output or coverage profile exists. Lexer / Parser 100% remains unverified.
