@@ -3068,3 +3068,11 @@
 ### Increment 341 — CI and runtime validation diagnosis
 - Go CI run `50370693905` (job `155396495867`) and Runner Diagnostic run `50370693776` (job `155396494700`) both failed with no steps/logs; no Go test output is available.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified. Runner startup failure is non-blocking.
+
+
+### Increment 342 — Self-cycles and cyclic CopyFrom atomicity
+- Added direct self-reference, three-node indirect-cycle, cyclic-source CopyFrom capacity atomicity, and shared-cycle outer replacement/deletion tests to existing `object/object_test.go`.
+- Tests explicitly break graph edges after assertions; no cycle collector or deep-copy behavior is introduced.
+- Plan: `docs/plans/2026-12-19-dictionary-self-cycles-atomicity-increment-342.md`.
+- Test commit: `45a66087dcd3ae3d16dc5a38fd6ad83fdde5e2d4`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified.
