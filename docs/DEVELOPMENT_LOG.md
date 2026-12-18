@@ -3745,3 +3745,5 @@
 - Reused `vm/vm_test.go`; no new test file and no production-code changes.
 - Plan archive: `docs/plans/2026-12-19-vm-string-copy-byte-alias-increment-399.md`.
 - gofmt, focused VM tests, and `go test ./...` have not been executed; validation remains unverified.
+
+- CI follow-up: Go CI run 50385831902 and Runner Diagnostic run 50385831885 both failed with job `steps=null`; no validation steps ran. This is the recurring CI/Runner infrastructure issue, not a test result. Local formatting and test execution remain unverified.
