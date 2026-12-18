@@ -2682,4 +2682,4 @@
 - Plan: `docs/plans/2026-12-19-vm-readonly-shadowed-store-atomicity-increment-315.md`.
 - Test commit: `fb84ddd31bb02a693e2e4fe610ca954caeccd7d5`.
 - Validation: gofmt, focused VM test, and `go test ./...` have not been executed in this session; runtime validation remains unverified.
-- CI at inspection: checks `Go validation on ubuntu-slim` (`155364399472`) and `test` (`155364399026`) were queued.
+- CI follow-up: Go CI run `50361485575` and Runner Diagnostic run `50361485580` both failed. Jobs `155364399026` and `155364399472` returned empty `steps: []`; no test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
