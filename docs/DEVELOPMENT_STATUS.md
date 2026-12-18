@@ -197,3 +197,15 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Jobs API 返回 `steps=null`、`logs_url=null`；单独查询 Job steps 返回空数组。
 - 未获得 Go 命令或测试日志，因此不能将该 failure 归因为代码测试失败，也不能声明测试通过。
 - gofmt、go test ./parser、go test ./... 和 coverprofile 继续标记为未验证；CI Runner 问题不阻塞后续增量。
+
+
+## 2026-12-18 Parser 共享循环子图兄弟分支隔离增量 106
+
+- [x] 增加两个不同兄弟数组共同引用同一个自循环子图的场景。
+- [x] 两个循环分支完成后，让后续兄弟携带非法整数 payload，验证失败后 path map 无临时标记泄漏。
+- [x] 修复最后一个兄弟为整数 37，使用同一个 map 重试，验证两个兄弟均独立展开并有限闭合，整数 37 正确物化。
+- [x] 复用 `parser/parser_test.go` 既有 `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure`，无新增测试文件或顶层测试函数。
+- [x] 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-106.md`。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
