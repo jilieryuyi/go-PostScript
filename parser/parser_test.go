@@ -9132,3 +9132,56 @@ func TestNewBOSInputSnapshotIsolatedFromCallerMutation(t *testing.T) {
 		t.Errorf("parser mutated caller-owned object type = %d, want unchanged type 4", seq.Objects[1].Type)
 	}
 }
+
+
+// TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently verifies
+// cycle detection is path-local: the same cyclic object referenced twice by
+// one parent must be expanded and closed independently for each sibling.
+func TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},
+			{Type: 1, Value: int64(53)},
+		}
+	}
+	program, err := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want success", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("program = %#v, want one BOS root", program)
+	}
+	root := program.Nodes[0].Children[0]
+	if root.Kind != ArrayNode || len(root.Children) != 2 {
+		t.Fatalf("root = %#v, want two cyclic sibling references", root)
+	}
+
+	for i, sibling := range root.Children {
+		if sibling.Kind != ArrayNode || len(sibling.Children) != 2 {
+			t.Fatalf("sibling %d = %#v, want two children", i, sibling)
+		}
+		cycle, leaf := sibling.Children[0], sibling.Children[1]
+		if cycle.Kind != ArrayNode || len(cycle.Children) != 0 {
+			t.Fatalf("sibling %d cycle closure = %#v, want empty cycle leaf", i, cycle)
+		}
+		if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != int64(53) {
+			t.Fatalf("sibling %d trailing leaf = %#v, want integer 53", i, leaf)
+		}
+	}
+	first, second := root.Children[0], root.Children[1]
+	if &first.Children[0] == &second.Children[0] || &first.Children[1] == &second.Children[1] {
+		t.Fatal("repeated cyclic siblings unexpectedly share AST child storage")
+	}
+
+	first.Children[1].Token.Value = int64(88)
+	if got := second.Children[1].Token.Value; got != int64(53) {
+		t.Fatalf("mutating first cyclic sibling changed second sibling leaf to %#v, want 53", got)
+	}
+}
