@@ -11805,3 +11805,73 @@ func TestCompositeSliceCapacityCannotReachSiblingStorage(t *testing.T) {
 		}
 	})
 }
+
+
+func TestBoundedSliceCapacitySurvivesArrayAndDictionaryCopies(t *testing.T) {
+	t.Run("ArrayFrom preserves bounded nested Children capacity", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(10)},
+			{Kind: IntegerKind, Value: int64(20)},
+			{Kind: IntegerKind, Value: int64(30)},
+			{Kind: IntegerKind, Value: int64(40)},
+		})
+		parent, err := root.Slice(0, 3)
+		if err != nil { t.Fatalf("parent Slice: %v", err) }
+		view, err := parent.Slice(1, 2)
+		if err != nil { t.Fatalf("nested Slice: %v", err) }
+		if cap(view.values) != view.Len() {
+			t.Fatalf("nested view capacity = %d, length = %d", cap(view.values), view.Len())
+		}
+		wrapper := ArrayFrom([]Object{{Kind: ArrayKind, Children: view.values}})
+		wrapped, err := wrapper.Get(0)
+		if err != nil { t.Fatalf("wrapper.Get: %v", err) }
+		if cap(wrapped.Children) != len(wrapped.Children) {
+			t.Fatalf("ArrayFrom widened nested Children capacity: cap=%d len=%d",
+				cap(wrapped.Children), len(wrapped.Children))
+		}
+		extended := append(wrapped.Children, Object{Kind: IntegerKind, Value: int64(99)})
+		if len(extended) != 2 || extended[1].Value != int64(99) {
+			t.Fatalf("append to copied nested Children = %#v", extended)
+		}
+		if got, err := root.Get(2); err != nil || got.Value != int64(30) {
+			t.Fatalf("root sibling after copied Children append = %#v, %v; want 30", got, err)
+		}
+	})
+
+	t.Run("Dictionary CopyFrom preserves bounded nested Children capacity", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+			{Kind: IntegerKind, Value: int64(4)},
+		})
+		view, err := root.Slice(1, 2)
+		if err != nil { t.Fatalf("root Slice: %v", err) }
+		source, err := NewDictionary(1)
+		if err != nil { t.Fatalf("NewDictionary source: %v", err) }
+		destination, err := NewDictionary(1)
+		if err != nil { t.Fatalf("NewDictionary destination: %v", err) }
+		key := Object{Kind: LiteralNameKind, Value: "bounded-view"}
+		if err := source.Put(key, Object{Kind: ArrayKind, Children: view.values}); err != nil {
+			t.Fatalf("source.Put: %v", err)
+		}
+		if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom: %v", err) }
+		copied, found, err := destination.Get(key)
+		if err != nil || !found { t.Fatalf("destination.Get: found=%v err=%v", found, err) }
+		if cap(copied.Children) != len(copied.Children) {
+			t.Fatalf("Dictionary CopyFrom widened nested Children capacity: cap=%d len=%d",
+				cap(copied.Children), len(copied.Children))
+		}
+		extended := append(copied.Children, Object{Kind: IntegerKind, Value: int64(99)})
+		if len(extended) != 2 || extended[1].Value != int64(99) {
+			t.Fatalf("append to copied dictionary payload = %#v", extended)
+		}
+		if got, err := root.Get(2); err != nil || got.Value != int64(3) {
+			t.Fatalf("root sibling after dictionary payload append = %#v, %v; want 3", got, err)
+		}
+		snapshot := destination.Entries()
+		if len(snapshot) != 1 || cap(snapshot[0].Value.Children) != len(snapshot[0].Value.Children) {
+			t.Fatalf("Entries snapshot did not preserve bounded view header: %#v", snapshot)
+		}
+	})
+}
