@@ -1155,6 +1155,80 @@ func TestArrayCopyOverlapAndAccessAtomicity(t *testing.T) {
 		if !reflect.DeepEqual(afterDestination, beforeDestination) { t.Fatal("failed copy mutated ReadOnly destination backing storage") }
 	})
 
+	t.Run("empty source and destination", func(t *testing.T) {
+		sourceBacking := object.ArrayFrom(nil)
+		destinationBacking := object.ArrayFrom(nil)
+		source, err := sourceBacking.Slice(0, 0)
+		if err != nil { t.Fatal(err) }
+		destination, err := destinationBacking.Slice(0, 0)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(3, 2, 10)
+		if err != nil { t.Fatal(err) }
+		sourceObject := object.Object{Kind: object.ArrayKind, Value: source}
+		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
+		_ = context.OperandStack.Push(sourceObject)
+		_ = context.OperandStack.Push(destinationObject)
+		if err := registry.Execute("copy", context); err != nil { t.Fatalf("empty-to-empty copy failed: %v", err) }
+		if context.OperandStack.Len() != 1 { t.Fatalf("empty copy left %d operands; want destination", context.OperandStack.Len()) }
+		result, err := context.OperandStack.Pop()
+		if err != nil || result.Value != destination { t.Fatalf("empty copy result = %#v, err=%v", result, err) }
+		if sourceBacking.Len() != 0 || destinationBacking.Len() != 0 { t.Fatal("empty copy changed array lengths") }
+	})
+
+	t.Run("empty source to non-empty destination", func(t *testing.T) {
+		sourceBacking := object.ArrayFrom(nil)
+		destinationBacking := object.ArrayFrom(makeValues(6, 7, 8))
+		source, err := sourceBacking.Slice(0, 0)
+		if err != nil { t.Fatal(err) }
+		destination, err := destinationBacking.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		before, err := destinationBacking.Values()
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(3, 2, 10)
+		if err != nil { t.Fatal(err) }
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destination})
+		if err := registry.Execute("copy", context); err != nil { t.Fatalf("empty-to-nonempty copy failed: %v", err) }
+		result, err := context.OperandStack.Pop()
+		if err != nil || result.Value != destination { t.Fatalf("empty source result = %#v, err=%v", result, err) }
+		after, err := destinationBacking.Values()
+		if err != nil { t.Fatal(err) }
+		if !reflect.DeepEqual(after, before) { t.Fatal("empty source copy mutated destination") }
+	})
+
+	t.Run("zero-length end-boundary views", func(t *testing.T) {
+		backing := object.ArrayFrom(makeValues(1, 2, 3))
+		source, err := backing.Slice(backing.Len(), backing.Len())
+		if err != nil { t.Fatalf("source end-boundary empty view: %v", err) }
+		destination, err := backing.Slice(backing.Len(), backing.Len())
+		if err != nil { t.Fatalf("destination end-boundary empty view: %v", err) }
+		context, err := NewExecutionContext(3, 2, 10)
+		if err != nil { t.Fatal(err) }
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destination})
+		if err := registry.Execute("copy", context); err != nil { t.Fatalf("end-boundary zero-length copy failed: %v", err) }
+		result, err := context.OperandStack.Pop()
+		if err != nil || result.Value != destination { t.Fatalf("end-boundary result = %#v, err=%v", result, err) }
+		assertValues(t, backing, []int64{1, 2, 3})
+	})
+
+	t.Run("non-empty exact end boundary", func(t *testing.T) {
+		sourceBacking := object.ArrayFrom(makeValues(0, 7, 8))
+		destinationBacking := object.ArrayFrom(makeValues(3, 4, 5, 6))
+		source, err := sourceBacking.Slice(1, sourceBacking.Len())
+		if err != nil { t.Fatal(err) }
+		destination, err := destinationBacking.Slice(2, destinationBacking.Len())
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(3, 2, 10)
+		if err != nil { t.Fatal(err) }
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destination})
+		if err := registry.Execute("copy", context); err != nil { t.Fatalf("exact end-boundary copy failed: %v", err) }
+		result, err := context.OperandStack.Pop()
+		if err != nil || result.Value != destination { t.Fatalf("exact-boundary result = %#v, err=%v", result, err) }
+		assertValues(t, destinationBacking, []int64{3, 4, 7, 8})
+	})
+
 }
 
 func TestArrayCopyRejectsShortDestinationWithoutConsumingOperands(t *testing.T) {
