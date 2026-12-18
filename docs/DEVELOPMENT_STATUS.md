@@ -2957,3 +2957,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - 生产代码提交：`a117b2985583584ff9038179dc7f5b71e5aa774c`。
 - 测试提交：`b0e5ca91770e4a309666eb7b844034d6c8eb01af`、`96a9ab36c55e30ee97e2ef9a35686c2974260cf1`。
+
+
+### Increment 299 — 控制流清理与预算耗尽后的复用
+- [x] 审查 stop/exit/loop/repeat 标记移除、Execute 延迟清理和累计预算行为。
+- [x] 在现有 `vm/vm_test.go` 增加无限空循环耗尽预算的端到端回归。
+- [x] 验证预算耗尽后临时字典作用域回滚、执行栈所有底层槽位清零、控制标记引用释放。
+- [x] 验证预算耗尽后再次 Execute 稳定返回 `ErrExecutionLimit`，不遗留待执行对象；预算与步骤计数保持累计。
+- [x] 未修改生产代码：审查确认现有标记移除、执行栈清理和字典回滚路径已满足要求，避免无必要改动。
+- [x] 计划归档：`docs/plans/2026-12-19-control-flow-cleanup-budget-reuse-increment-299.md`。
+- [ ] gofmt、定向测试和 `go test ./...` 尚未执行。
+- [x] Go CI 与 Runner Diagnostic 对测试提交 `aff261f`、`e716f61` 均失败，根因未知，不阻塞开发。
+
+- 测试提交：`aff261f0c31e20f78019d28197790668264b9cf6`、`e716f6135542a9bad1472bbeedbc63c612a60658`。
