@@ -1140,3 +1140,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Plan: docs/plans/2026-12-18-bos-extreme-offsets-increment-160.md.
 - [ ] Formatting, focused/full tests, race/vet and coverage remain unexecuted; no pass is claimed.
 - Test commit: 53aedbcb899df19074755c79bb2c65fdbcac518e.
+
+
+## 2026-12-18 BOS extreme top-level count boundaries — Increment 161
+
+- [x] Audited BOS header count decoding: short and extended counts originate as uint8/uint16 before conversion to int.
+- [x] Audited parser validation: count < 1 and count > len(Objects) are checked before iteration; no allocation or loop is sized from the untrusted count.
+- [x] Added TestParseBinaryObjectSequenceRejectsExtremeTopLevelCounts for MaxInt, MinInt, and MaxInt with a one-record object table.
+- [x] Asserted SyntaxError type, message, and source position.
+- [x] Kept coverage in parser/parser_test.go.
+- [ ] Formatting, focused/full tests, race/vet and coverage remain unexecuted.
+- Test commit: 5d400ed551f76cc3e796d474d5002f97952d45de.
+- Plan: docs/plans/2026-12-18-bos-top-level-count-increment-161.md.
