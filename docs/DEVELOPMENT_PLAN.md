@@ -1424,3 +1424,13 @@
 - [x] Verified by source inspection that the first `end` removes userdict, the second returns the sentinel, and the stack retains systemdict.
 - [ ] Local `gofmt`, focused/full Go tests, Race, Vet, and coverage were not executed (GitHub DNS/network unavailable in the runtime).
 - CI Go run 50336021008 was cancelled; Runner Diagnostic 50336021038 failed. These are runner/CI diagnostics, not evidence of a source test failure; CI remains non-blocking.
+
+
+## Increment 255 — nested dictionary scope integration
+- [x] Audited existing VM dictionary operator and interpreter tests; individual operator tests existed, but no single interpreter execution asserted nested name shadowing and restoration after `end`.
+- [x] Added `TestInterpreterRestoresOuterDictionaryAfterNestedScope` to the existing `vm/vm_test.go`.
+- [x] The test executes outer `def`, creates and enters a nested dictionary, shadows the same name, resolves the inner value, exits with `end`, and resolves the original outer value.
+- [x] Asserts both resolved values and restoration of the base+user dictionary stack depth.
+- [x] No production change and no new test file; the increment is an integration regression guard, not a claim of new operator behavior.
+- [ ] Local gofmt and Go tests were not run; the current environment cannot reach GitHub. No test-pass claim is made.
+- CI status for the new commit is pending at the time of this record; CI failures remain non-blocking.
