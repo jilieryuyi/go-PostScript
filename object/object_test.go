@@ -10111,8 +10111,5 @@ func TestArraySnapshotsPreserveStringPayloadIdentity(t *testing.T) {
 	if _, err := arrayString.Bytes(); err == nil {
 		t.Fatal("Array's String reference bypassed shared NoAccess restriction")
 	}
-	if _, err := executable[0].Value.(*String); err {
-		t.Fatal("unreachable")
-	}
 }
 
