@@ -1866,3 +1866,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖对象表中的重复 sequence 引用，验证它们都指向唯一克隆节点。
 - [x] 验证重叠对象表元素地址一致、克隆循环闭合、源 sequence header 与对象表修改不会污染快照。
 - [ ] gofmt、定向测试、go test ./...：本环境未执行，未验证。
+
+
+### Increment 208 — CI 失败诊断
+
+- Runner Diagnostic Run 50320076379 (#1381), Job 155220307036；Go CI Run 50320076371 (#1767), Job 155220307647：均 completed / failure。
+- Jobs API 对两个 Job 均返回 steps: null、logs_url: null，没有可用步骤级错误或测试输出。
+- 本地 gofmt 和 Go 测试未执行；测试状态未验证，不宣称通过。CI 失败不阻塞后续开发。
