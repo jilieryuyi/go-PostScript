@@ -5290,3 +5290,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
 - 测试提交：`9c33f44517e73558522e136f3dac2296d271d158`。
+
+
+## 2026-12-19 — Increment 457: Array 快照保留 String 负载引用身份
+
+- [x] 审查 ArrayFrom、Values、ExecutableValues 及现有快照测试。
+- [x] 在 `object/object_test.go` 增加 `TestArraySnapshotsPreserveStringPayloadIdentity`。
+- [x] 验证 ArrayFrom、Values、ExecutableValues 保留 Object 中 String 指针的引用身份。
+- [x] 验证快照的 Object 槽位切片独立，替换快照槽位不会替换 Array 原槽位。
+- [x] 验证通过快照取得的 String 指针修改内容后，Array 中的引用可观察到变更。
+- [x] 验证 String 的 NoAccess 限制通过共享指针生效。
+- [x] 测试集中在既有 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-array-string-payload-identity-increment-457.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询最终测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
+- 测试提交：`1d544a23dc103633548ea3617772c59b1379758d`（最终版本；此前包含测试实现及断言修正提交）。
