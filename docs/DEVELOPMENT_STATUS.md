@@ -821,3 +821,14 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Runner Diagnostic Run 50299405011（#1279），Job 155149316376：completed / failure，未返回 steps；日志下载返回 NOT_FOUND。
 - CI 对应测试提交：86c113760c646f59297d6ff3ca43fe87554c0bd9。
 - 本地仓库源码仍无法通过 GitHub DNS 克隆取得；gofmt、定向测试、go test ./... 和独立覆盖率均未执行。
+
+## 2026-12-18 Lexer ASCII85 terminator and EOF boundaries — Increment 137
+
+- [x] 新增 `TestLexASCII85TerminatorAndEOFBoundaries`：缺失终止符、单独尾随 `~`、`~x` 和额外 `~` 紧邻 `~>`。
+- [x] 通过增量 `Next()` 验证前置 Name token 与后续 ASCII85 错误分离。
+- [x] 所有错误断言 `LexError` 消息及 CRLF 后起始分隔符的精确位置。
+- [x] 复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-coverage-increment-137.md`。
+- [ ] gofmt、定向测试、完整测试及独立覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`e7827c9436f8a2f4128f953fa4b976df9e0884bd`。
