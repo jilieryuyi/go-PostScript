@@ -228,3 +228,12 @@
 - Test execution and coverprofiles remain pending; 100.0% statement coverage remains unmeasured.
 
 - Increment 139 verification: Go CI #1669 and Runner Diagnostic #1283 failed without usable job steps or logs_url. Tests and coverprofiles were not executed; 100.0% statement coverage remains unmeasured.
+
+### Increment 140 — Lexer ASCII85 name, string, whitespace, and EOF boundaries
+
+- Added adjacency cases for ASCII85 followed by LiteralName, ImmediatelyEvaluatedName, ordinary parenthesized String, and hexadecimal String.
+- Asserted token kinds, values, source text, exact Start / End positions, and EOF offset.
+- Added mixed space/TAB/comment cases terminated by LF, CR, and CRLF; asserted following-name positions and stable repeated EOF.
+- Tests: `TestLexASCII85AdjacentNamesAndStringForms` and `TestLexASCII85MixedWhitespaceCommentAndStableEOF` in `lexer/lexer_test.go`.
+- No production code changed. Plan: `docs/plans/2026-12-18-lexer-coverage-increment-140.md`.
+- Test execution and coverprofiles remain pending; 100.0% statement coverage remains unmeasured.
