@@ -3122,3 +3122,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Job 155354758782、155354756802 均返回 `steps: null`；日志下载均返回 HTTP 404 BlobNotFound，无测试输出，根因未知。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI 无有效步骤不阻塞开发。
+
+
+### Increment 309 — Dictionary 删除后的底层槽位清理
+- [x] 审查已有字典 CRUD、删除顺序、容量复用和容量边界测试。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionaryDeleteClearsVacatedBackingSlots`。
+- [x] 验证删除中间项后，移动元素留下的尾部槽位被清零。
+- [x] 验证删除末尾项后，原末尾槽位被清零。
+- [x] 验证两次删除均保持逻辑容量、长度、剩余元素和值顺序正确。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [ ] CI 状态待核查。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`8258ab608f79bd09f42366e95c3c5dfc2a790d80`。
