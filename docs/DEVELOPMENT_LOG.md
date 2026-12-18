@@ -1241,3 +1241,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 直接审计并锁定 parseObject 的原子 payload 失败路径：validateAtomPayload 在 p.pos++ 前运行。
 - 表驱动覆盖十类原子 Token 的错误 payload，并检查 SyntaxError.Position 与 cursor unchanged invariant。
 - 测试集中在 parser/parser_test.go；无生产代码改动或新增测试文件。Go 执行与 coverprofile 待验证。
+
+
+### 增量 37 Runner 结果
+
+- Go CI #1424（Run 50255425926）未分配 Runner，Jobs API 为 runner_id=0、steps=[]；P37-06 继续待执行，当前没有 Go 测试或 coverprofile 结果。
