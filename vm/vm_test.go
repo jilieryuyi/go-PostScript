@@ -1136,7 +1136,11 @@ func TestArrayCopyOverlapAndAccessAtomicity(t *testing.T) {
 	t.Run("read-only destination rejection", func(t *testing.T) {
 		source := object.ArrayFrom(makeValues(8, 9))
 		destination := object.ArrayFrom(makeValues(3, 4, 5))
+		observer, err := destination.Slice(0, destination.Len())
+		if err != nil { t.Fatal(err) }
 		if err := destination.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		beforeDestination, err := observer.Values()
+		if err != nil { t.Fatal(err) }
 		context, err := NewExecutionContext(4, 2, 20)
 		if err != nil { t.Fatal(err) }
 		sourceObject := object.Object{Kind: object.ArrayKind, Value: source}
@@ -1146,8 +1150,9 @@ func TestArrayCopyOverlapAndAccessAtomicity(t *testing.T) {
 		beforeStack := append([]object.Object(nil), context.OperandStack.values...)
 		if err := registry.Execute("copy", context); err == nil { t.Fatal("copy accepted ReadOnly destination") }
 		if !reflect.DeepEqual(context.OperandStack.values, beforeStack) { t.Fatal("failed copy consumed or changed operands") }
-		// ReadOnly arrays cannot be read through Get/Values, so inspect through
-		// a sibling view created before access was restricted.
+		afterDestination, err := observer.Values()
+		if err != nil { t.Fatal(err) }
+		if !reflect.DeepEqual(afterDestination, beforeDestination) { t.Fatal("failed copy mutated ReadOnly destination backing storage") }
 	})
 
 }
