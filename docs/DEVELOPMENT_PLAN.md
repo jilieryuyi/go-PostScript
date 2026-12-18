@@ -4039,3 +4039,15 @@ Exercise ExecuteOnly snapshots on nested composite views while checking range is
 - [x] Archive this incremental plan.
 - [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
 - [ ] Inspect push CI runs and logs: pending.
+
+
+### Increment 445 — Dictionary Entries shallow snapshot contract
+
+- [x] Review Dictionary.Entries implementation and existing scalar snapshot coverage.
+- [x] Add one grouped regression test for detached Entry slots and intentionally shallow composite payloads.
+- [x] Cover runtime Array/String references and structural Object.Children slice aliasing.
+- [x] Verify replacing snapshot Entry fields does not mutate dictionary storage, while mutating shared composite payloads remains visible as documented.
+- [x] Keep the test in object/object_test.go; no new test file.
+- [ ] Run gofmt, focused object tests, and go test ./...; actual execution pending.
+- [ ] Inspect push CI and runner diagnostics; pending.
+- [ ] Update status and development log with observed validation only.
