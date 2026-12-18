@@ -22,10 +22,17 @@ Verify that reordering Token roots does not change the cloned object graph's ali
 
 - [x] Review full-root pre-scan, address-sorted region coalescing, and clone registration order.
 - [x] Archive the increment plan before implementation.
-- [ ] Add forward/reverse Token-root graph topology test.
+- [x] Add forward/reverse Token-root graph topology test.
 - [ ] Update development status and log.
 - [ ] Run gofmt and focused/full Go tests if available; do not claim unexecuted tests passed.
 - [ ] Inspect CI and record available diagnostics.
+
+## Implementation notes
+
+- Added `TestNewTokenRootOrderDoesNotChangeCloneGraph` to the existing parser/parser_test.go.
+- The fixture contains three BOS sequences, a shared `[]any` payload, a nested payload, and cross-region cycle edges. Two Parser snapshots are built from forward and reverse Token-root orders.
+- Both snapshots assert identical graph invariants: root-to-sequence mapping, shared slice identity, BOS-to-payload aliases, cycle closure, and detached sequence/slice storage.
+- No production change was made because the complete-root pre-scan and address-sorted region coalescing already make the reviewed algorithm order-independent by design.
 
 ## Completion criteria
 
