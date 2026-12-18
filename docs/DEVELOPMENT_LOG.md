@@ -2619,3 +2619,9 @@
 - Plan: `docs/plans/2026-12-19-copyfrom-late-validation-atomicity-increment-310.md`.
 - Test commit: `29484883ac8198f268d57b544d9a6c8857735748`.
 - Validation: local gofmt, focused object test, and `go test ./...` have not been executed and remain unverified.
+
+
+### Increment 310 — CI follow-up
+- Go CI run 50359482493 and Runner Diagnostic run 50359482538 both concluded failure.
+- Jobs 155357483333 and 155357482365 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
+- Local gofmt, focused object test, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
