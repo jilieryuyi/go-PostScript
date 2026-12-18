@@ -19,11 +19,11 @@ Centralize permanent dictionary-stack validation so `end` and `cleardictstack` e
 
 ## Checklist
 - [x] Audit existing metadata and duplicated operator checks.
-- [ ] Implement shared permanent-base validation helper.
-- [ ] Refactor `end` and `cleardictstack` to use it.
-- [ ] Add regression tests for partial/corrupted permanent metadata and atomicity.
-- [ ] Archive status and development log.
-- [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual outcomes only.
+- [x] Implement shared permanent-base validation helper.
+- [x] Refactor `end` and `cleardictstack` to use it.
+- [x] Add regression tests for partial/corrupted permanent metadata and atomicity.
+- [x] Archive status and development log.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no local execution output is available.
 - [ ] Inspect CI steps; runner failures remain non-blocking.
 
 ## Validation policy
