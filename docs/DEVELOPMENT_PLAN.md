@@ -350,3 +350,15 @@
 - [x] Archive incremental plan and update status / log.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 130 — Parser BOS depth across nested ASCII composites
+
+- [x] Audit existing depth tests and identify missing non-empty BOS reference graph coverage inside nested ASCII composites.
+- [x] Add one-level ASCII + BOS subsidiary-array boundary cases (limit 2 rejects; limit 3 accepts).
+- [x] Add two-level ASCII + BOS subsidiary-array boundary cases (limit 3 rejects; limit 4 accepts).
+- [x] Assert BOS-position diagnostics on rejection and referenced-array integer materialization on success.
+- [x] Reuse `parser/parser_test.go`; no new test file or production change.
+- [x] Archive incremental plan and update status / log.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
