@@ -406,3 +406,11 @@ Procedure syntax creates an executable procedure object but does not invoke it w
 ## 过程执行与名称绑定
 
 过程语法会构造可执行过程对象，但源代码读取到过程字面量时不会立即执行，而是将过程压入操作数栈。VM 新增 `exec`，支持执行过程和可执行数组；可执行名称解析到过程对象时也会调度其内容。`bind` 递归处理嵌套过程，将当前字典查找可解析为内置运算符对象的可执行名称替换为运算符对象，字面名称及未解析/非运算符名称保持不变。过程调度受执行栈容量限制。
+
+## Control flow operators
+
+The VM supports `if`, `ifelse`, `repeat`, `loop`, `exit`, `stop`, and `stopped`. Conditional branches and loop bodies are scheduled on the bounded execution stack. Private execution markers delimit repeat/loop/stopped scopes; each marker consumes execution budget, including empty loop bodies, so unproductive loops cannot bypass the execution budget. `exit` targets the nearest repeat/loop scope; `stop` unwinds to the nearest `stopped` scope, which reports a boolean result.
+
+## 控制流运算符
+
+VM 新增 `if`、`ifelse`、`repeat`、`loop`、`exit`、`stop` 和 `stopped`。分支与循环过程通过有界执行栈调度；内部控制标记用于界定 repeat / loop / stopped 作用域。每次处理控制标记都会消耗执行预算，因此空循环也无法绕过预算限制。`exit` 退出最近的 repeat / loop；`stop` 展开到最近的 `stopped` 作用域，由 `stopped` 返回布尔结果。
