@@ -941,3 +941,14 @@
 - [x] 测试集中在既有 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
 - [x] 计划归档：`docs/plans/2026-12-18-bos-decode-error-payload-recovery-increment-192.md`。
 - [ ] gofmt、Lexer 定向测试、`go test ./...`、Race / Vet / 覆盖率尚未执行；不得宣称通过。
+
+
+### Increment 193 — BOS late-record decode rollback
+
+- [x] 新增 `TestLexBOSLateRecordDecodeErrorsRollbackPayload`，覆盖 Token 128–131 四种 BOS 编码变体。
+- [x] 构造两个对象记录：第一条为有效 Integer，数据字节中包含 CRLF；第二条为字段非法的 Boolean，确保错误发生在解码器已检查前序完整记录之后。
+- [x] 验证错误定位仍为 BOS 起始位置，且 Lexer offset 保持在 Payload 起点 4、line/column 保持 1:5、pendingCR 未改变。
+- [x] 验证剩余源字节与完整 Payload 完全一致，确认晚期记录校验错误不会部分消费 Payload。
+- [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-late-record-decode-rollback-increment-193.md`。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率未执行；未取得 Go 命令输出，不宣称通过。
