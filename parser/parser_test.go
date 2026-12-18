@@ -455,23 +455,37 @@ func TestParseRejectsUnknownTokenKind(t *testing.T) {
 }
 
 func TestParseAllAtomKinds(t *testing.T) {
-	program := parseSource(t, "12 1.5 executable /literal //early / (text)")
-	if len(program.Nodes) != 7 {
-		t.Fatalf("got %d atoms, want 7", len(program.Nodes))
+	source := `12 1.5 executable /literal //early / (text) /a#20b (a\\nb)`
+	program := parseSource(t, source)
+	if len(program.Nodes) != 9 {
+		t.Fatalf("got %d atoms, want 9", len(program.Nodes))
 	}
 	for i, node := range program.Nodes {
 		if node.Kind != AtomNode {
 			t.Errorf("node %d kind = %v, want AtomNode", i, node.Kind)
 		}
 	}
-	want := []lexer.Kind{lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.LiteralName, lexer.String}
-	wantExecutable := []bool{false, false, true, false, false, false, false}
-	for i, kind := range want {
-		if program.Nodes[i].Token.Kind != kind {
-			t.Errorf("atom %d token kind = %v, want %v", i, program.Nodes[i].Token.Kind, kind)
+	wantKinds := []lexer.Kind{lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.LiteralName, lexer.String, lexer.LiteralName, lexer.String}
+	wantText := []string{"12", "1.5", "executable", "/literal", "//early", "/", "(text)", "/a#20b", `(a\\nb)`}
+	wantValues := []any{int64(12), float64(1.5), "executable", "literal", "early", "", "text", "a b", "a\nb"}
+	wantExecutable := []bool{false, false, true, false, false, false, false, false, false}
+	for i, node := range program.Nodes {
+		if node.Token.Kind != wantKinds[i] {
+			t.Errorf("atom %d token kind = %v, want %v", i, node.Token.Kind, wantKinds[i])
 		}
-		if program.Nodes[i].Executable != wantExecutable[i] {
-			t.Errorf("atom %d executable = %v, want %v", i, program.Nodes[i].Executable, wantExecutable[i])
+		if node.Token.Text != wantText[i] {
+			t.Errorf("atom %d token text = %q, want source spelling %q", i, node.Token.Text, wantText[i])
+		}
+		if node.Token.Value != wantValues[i] {
+			t.Errorf("atom %d token value = %#v, want decoded value %#v", i, node.Token.Value, wantValues[i])
+		}
+		if node.Token.Start.Offset < 0 || node.Token.End.Offset > len(source) || node.Token.Start.Offset > node.Token.End.Offset {
+			t.Errorf("atom %d has invalid source span: %+v..%+v", i, node.Token.Start, node.Token.End)
+		} else if got := source[node.Token.Start.Offset:node.Token.End.Offset]; got != node.Token.Text {
+			t.Errorf("atom %d source slice = %q, token text = %q", i, got, node.Token.Text)
+		}
+		if node.Executable != wantExecutable[i] {
+			t.Errorf("atom %d executable = %v, want %v", i, node.Executable, wantExecutable[i])
 		}
 	}
 }
