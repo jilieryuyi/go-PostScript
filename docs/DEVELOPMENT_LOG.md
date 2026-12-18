@@ -846,3 +846,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Static inspection did not establish a new independent missing statement branch; no duplicate tests or speculative production changes were made.
 - No Go execution environment was available in this turn. `gofmt`, `go test ./...`, Race, Fuzz, Vet, and coverage profile generation were not run. Lexer and Parser statement coverage remain **unmeasured**, not 100%.
 - Latest visible Go CI Run #1358 (`50245115475`) had no observable job steps/log URL, and its head SHA differs from the main HEAD read in this session. It is not evidence of a source test failure or a pass for the current main HEAD.
+
+
+## 2026-12-18 — Parser / Lexer coverage increment 03
+
+- Archived the increment at `docs/plans/2026-12-18-parser-coverage-increment-03.md` and synchronized the rolling plan and status.
+- Inspected Go CI Run #1358 / Job #154966782097: `runner_id=0`, empty runner name and empty steps. The job never entered a workflow step; its log endpoint returned 404 BlobNotFound. This is a runner allocation/startup failure, not evidence of a source or test failure.
+- A local shallow clone was attempted but the environment could not resolve github.com, so no Go commands could be executed.
+- Static review confirmed existing centralized tests for exhaustive valid/unknown Kind.String values, PLRM system-name assigned ranges and gaps, and opaque binary payload CR/LF/CRLF accounting across pendingCR boundaries.
+- No new independent missing statement branch was established. No duplicate tests or speculative production changes were added.
+- Lexer and Parser coverprofiles remain unavailable; statement coverage is unmeasured and 100% is not accepted.
