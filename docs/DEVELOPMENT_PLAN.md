@@ -1483,3 +1483,13 @@
 - [x] Added coverage for all four access modes, operand preservation, dictionary-stack preservation, and readable dictionary acceptance.
 - [x] Added interpreter-level regression coverage proving a failed begin does not leak an inaccessible scope and later name lookup still resolves in the prior scope.
 - [ ] Go formatting/tests remain unverified pending CI Runner execution.
+
+
+## Increment 262 — operand and dictionary stack depth operators
+- [x] Audited the standard operator registry and confirmed `OperandStack.Len()` / `DictionaryStack.Len()` were available while `count` and `countdictstack` were not registered.
+- [x] Implemented and registered `count`, which pushes the operand-stack depth measured before the result is pushed.
+- [x] Implemented and registered `countdictstack`, which pushes the current dictionary-stack depth.
+- [x] Added `TestStackDepthOperatorsAndFailureAtomicity` to existing `vm/vm_test.go`; it covers returned depths and verifies both operators preserve all existing operands when the result push overflows.
+- [x] Archived the increment plan in `docs/plans/2026-12-19-vm-stack-depth-operators-increment-262.md`.
+- [ ] gofmt, focused VM tests, and `go test ./...` remain unexecuted; no test pass is claimed.
+- [ ] CI status for the new commits remains to be checked; CI failures do not block subsequent increments.
