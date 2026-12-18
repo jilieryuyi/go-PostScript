@@ -1180,3 +1180,10 @@
 - P22-04 继续未完成；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
 
 - 对 Go CI #1407 与 Runner Diagnostic #721 执行失败 Job 重试后，两个 Job 再次在无 steps / 无 logs 的状态下失败；没有 Go 命令执行或 coverage artifact。
+
+## 2026-12-18 — Parser slice-clone capacity-tail coverage increment 23
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-23.md`。
+- 在 `parser/parser_test.go` 的既有 `TestCloneTokenValueWithoutSliceRegionRegistry` 中增加两个 capacity-tail 子测试，分别覆盖 `[]any`（含隐藏嵌套 byte slice）与 `[]byte` 的 len/cap 不同场景。
+- 验证容量尾部元素保留、嵌套可变数据复制、原始 backing storage 不被修改。
+- 未修改生产代码，未新增测试文件。Go 测试和 coverage 尚未执行；100% 目标未验收。
