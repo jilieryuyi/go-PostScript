@@ -1140,3 +1140,12 @@ go test -cover ./...
 - P56-01 至 P56-06、P56-08：已完成；补充 BOS Objects len=0/cap=1 的隐藏对象记录中，非 nil、len=0、cap>0 的 []byte payload 克隆语义，验证容量保留、底层存储隔离及双向修改隔离；测试集中在 parser/parser_test.go。
 - P56-07：待执行；需要真实运行 Parser tests 并采集 coverprofile。
 - 本轮仅增加测试与计划文档，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未验收。
+
+
+## 增量计划 2026-12-18-57：Parser interior empty slice views
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-57.md
+
+- P57-01 至 P57-06、P57-08：已完成；补充发现顺序为 interior empty view 在前、wider view 在后的 []any / []byte 重叠切片场景，验证 len=0、cap>0 的偏移、共享克隆底层存储和源数据隔离；测试集中在 parser/parser_test.go。
+- P57-07：待执行；需要真实运行 Parser tests 并采集 coverprofile。
+- 本轮仅增加测试与计划文档，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未验收。
