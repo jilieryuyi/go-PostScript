@@ -1439,6 +1439,9 @@ func restrictObjectAccess(value *object.Object, access object.Access, operator s
 }
 
 func operatorAccess(c *ExecutionContext, access object.Access, operator string) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	value = normalizeRuntimeObject(value)
