@@ -1,5 +1,15 @@
 
 
+## 2026-12-18 — VM self-referential executable-name alias budget test
+
+- 在既有 `vm/vm_test.go` 新增 `TestInterpreterBoundsSelfReferentialExecutableNameAliases`，将 userdict 中 `again` 定义为指向自身的 executable NameKind，验证执行以 `ErrExecutionLimit` 终止、Steps 精确等于 5，并验证错误退出后执行栈清空及 Context.ExecutionStack 恢复。
+- 代码提交：`61b841ef8cc03291a5132ede6c09bfd06c9b8bd3`。未改生产代码、未新增测试文件。
+- Go CI Run `50277887786`（#1572）Job `155076366634` failure 且 `steps=null`；Runner Diagnostic Run `50277887671`（#1186）Job `155076365984` 同样无 steps。测试仍为已编写、待执行。
+- Lexer/Parser coverprofile 仍未取得，100% 目标未验收。
+- 增量计划：`docs/plans/2026-12-18-development-increment-04.md`。
+
+
+
 ## 2026-12-18 — VM executable-name alias test
 
 - 在 `vm/vm_test.go` 增加 `TestInterpreterResolvesExecutableNameAliasesThroughDictionaries`，覆盖字典值为可执行 NameKind 时，VM 通过执行栈重新执行该名称并继续查找 systemdict 操作符的完整路径。断言 `sum -> add` 后 19 + 23 得到 42，且操作数栈无残留。
