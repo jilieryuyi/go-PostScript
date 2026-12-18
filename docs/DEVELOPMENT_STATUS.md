@@ -4514,4 +4514,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 未新增测试文件，未修改生产代码。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-array-copy-overlap-atomicity-increment-396.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
-- [ ] Push CI 结果待检查；CI/Runner 基础设施故障不阻塞开发。
+- [x] Push CI 已检查：Go CI run 50385061492、Runner Diagnostic run 50385061497 均失败且 job `steps=null`，没有实际验证步骤；归类为 CI/Runner 基础设施故障，不阻塞开发。
