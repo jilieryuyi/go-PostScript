@@ -2516,3 +2516,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
 - [x] 计划归档至 `docs/plans/2026-12-19-vm-control-scope-execstack-increment-267.md`。
 - [ ] gofmt 和 Go 测试尚未执行；CI 结果待检查。
+
+- Increment 267 CI：Runner Diagnostic run `50341886699`（job `155296329492`）和 Go CI run `50341886708`（job `155296324429`）均失败且 steps 为空，未执行测试步骤。gofmt、定向 VM 测试、`go test ./...` 尚未验证，不宣称通过。
