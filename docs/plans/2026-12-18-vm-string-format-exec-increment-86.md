@@ -1,0 +1,29 @@
+# VM string formatting and executable strings increment 86
+
+Date: 2026-12-18
+
+## Goal
+
+Implement PostScript string-buffer formatting operators and execute source strings through the existing lexer/parser/object conversion pipeline.
+
+## Tasks
+
+- [x] P86-01: Inspect String access semantics, interpreter scheduling, parser API, and object conversion.
+- [ ] P86-02: Add execute-only-safe string source access and parse executable strings into scheduled VM objects.
+- [ ] P86-03: Implement `cvs` with bounded buffer writes and returned shared substring.
+- [ ] P86-04: Implement `cvrs` with radix validation and bounded buffer writes.
+- [ ] P86-05: Add consolidated tests for string execution, formatting, buffer bounds, access modes, and failure preservation.
+- [ ] P86-06: Run gofmt, go test ./..., race, vet, fuzz, and lexer/parser coverprofiles.
+- [ ] P86-07: Inspect Go CI and Runner Diagnostic; infrastructure failures do not block development.
+
+## Semantics / limits
+
+- String source is parsed using the repository's own lexer, parser, and `object.Convert`; no alternate tokenizer is introduced.
+- `exec` string requires execute permission; execute-only strings can execute without exposing their contents through ordinary read APIs.
+- `cvs` and `cvrs` write from buffer offset zero, preserve bytes after the returned text, and return a shared view of exactly the written prefix.
+- `cvrs` supports integer values and radices 2 through 36. Unsupported composite formatting is rejected rather than approximated.
+- All buffer length and access checks occur before mutation or operand consumption.
+
+## Validation
+
+Never claim tests or coverage passed without execution against the current checkout.
