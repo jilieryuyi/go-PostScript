@@ -4,11 +4,11 @@
 Verify Delete uses the same canonical numeric identity as Put/Get for signed zero and exact Integer/Real aliases, while preserving unrelated entries and their insertion order.
 
 ## Checklist
-- [ ] Add focused cases to existing `object/object_test.go`; do not create a new test file.
-- [ ] Verify Real +0 and Real -0 delete the same entry in either direction.
-- [ ] Verify Integer zero and both Real signed-zero encodings share one key identity for Delete.
-- [ ] Interleave zero aliases with unrelated keys; delete/reinsert aliases and verify remaining entry order and values.
-- [ ] Verify absent zero aliases are no-op deletions and preserve the full entry snapshot.
+- [x] Add focused cases to existing `object/object_test.go`; do not create a new test file.
+- [x] Verify Real +0 and Real -0 delete the same entry in either direction.
+- [x] Verify Integer zero and both Real signed-zero encodings share one key identity for Delete.
+- [x] Interleave zero aliases with unrelated keys; delete/reinsert aliases and verify remaining entry order and values.
+- [x] Verify absent zero aliases are no-op deletions and preserve the full entry snapshot.
 - [ ] Run gofmt, focused tests, and `go test ./...` if a runnable environment is available; otherwise explicitly record unverified status.
 - [ ] Append this increment to development status and log; preserve prior history.
 
