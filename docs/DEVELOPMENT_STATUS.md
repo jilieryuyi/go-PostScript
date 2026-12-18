@@ -4945,3 +4945,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划已归档：docs/plans/2026-12-19-object-executable-snapshot-source-mutation-increment-435.md。
 - [ ] gofmt、定向 object 测试、go test ./...：本环境未执行，验证未确认。
 - [x] Push workflow 查询已执行，但测试提交未返回 workflow runs；无 CI 测试结果，不据此声明通过或失败。CI 缺失不阻塞后续开发。
+
+### Increment 436 — 空执行快照与边界空视图
+- [x] 审查 Array/String 构造、Slice、Put 和 ExecutableValues/ExecutableBytes 实现。
+- [x] 在 object/object_test.go 新增 TestCompositeEmptyExecutableSnapshotsAndViews。
+- [x] 覆盖空 Array/String 根对象的执行快照长度与容量。
+- [x] 验证向返回的空快照 append 不会改变源对象长度。
+- [x] 验证 ExecuteOnly 允许空执行快照，NoAccess 拒绝空执行快照。
+- [x] 覆盖 Array/String 在 [0,0) 与 [Len,Len) 两端创建空视图。
+- [x] 验证空视图拒绝索引 0 写入，且不会改变父对象。
+- [x] 测试集中在 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：docs/plans/2026-12-19-object-empty-executable-snapshots-boundary-views-increment-436.md。
+- [ ] gofmt、定向 object 测试、go test ./...：本环境未执行，验证未确认。
+- [ ] CI：等待提交后的 workflow 查询；缺少 CI 不阻塞开发。
