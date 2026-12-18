@@ -256,3 +256,12 @@
 - 预期位置为偏移 9、第一行第 10 列；无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-117.md`。
 - Go 测试和覆盖率尚未执行，等待真实执行环境与 CI 日志。
+
+
+## CI result — increment 117
+
+- Test commit: `d5b07749278c481ccf80ccc55600153c0b8d2853`.
+- Runner Diagnostic Run `50294328329` (#1258), Job `155132084161`: completed / failure; `steps=null`.
+- Go CI Run `50294328508` (#1644), Job `155132085060`: completed / failure; `steps=null`.
+- No step output was exposed, so the workflow status alone does not establish whether Go tests ran or whether this change passed.
+- Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% is unmeasured.
