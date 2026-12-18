@@ -4902,3 +4902,12 @@
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
 
 - Increment 508 CI: Go CI Run 50413241777 and Runner Diagnostic Run 50413241473 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local gofmt and Go tests remain unexecuted.
+
+### Increment 509 — Dictionary cyclic reference semantics
+- Added TestDictionaryCyclicReferenceSemantics to object/dictionary_test.go.
+- Covered a Dictionary containing itself and verified Put/Get/CopyFrom/Delete preserve the exact pointer edge.
+- Covered two dictionaries referencing each other; Entries snapshots and CopyFrom preserve original graph edges without cloning or retargeting.
+- Verified replacing or deleting one cycle edge does not mutate the other dictionary's independent entries.
+- Reused object/dictionary_test.go; no new test file and no production changes.
+- Plan: docs/plans/2026-12-19-dictionary-cyclic-reference-semantics-increment-509.md.
+- Local gofmt and Go tests have not been executed; no test pass is claimed.
