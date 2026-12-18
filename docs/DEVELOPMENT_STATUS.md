@@ -3219,3 +3219,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 开发计划、状态及日志已更新。
 
 - 测试提交：`6f942b6141a919555382a4fd0c547bde71b5f8c1`。
+
+
+### Increment 315 — VM 嵌套只读字典遮蔽与 store 原子性
+- [x] 审查嵌套作用域查找/store、ReadOnly 权限拒绝及 Execute 错误回滚测试。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestInterpreterReadOnlyShadowedStoreFailsWithoutOuterFallback`，未新增测试文件。
+- [x] 验证 ReadOnly 内层字典仍然遮蔽外层定义；store 失败不回退修改可写 userdict。
+- [x] 验证失败后内外层值不变、字典栈恢复、store 操作数保留，并且解释器可复用且重新查找到外层定义。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未执行，保持未验证。
+- [x] 测试提交 `fb84ddd31bb02a693e2e4fe610ca954caeccd7d5` 的 checks `Go validation on ubuntu-slim`（`155364399472`）和 `test`（`155364399026`）检查时处于 queued。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`fb84ddd31bb02a693e2e4fe610ca954caeccd7d5`。
