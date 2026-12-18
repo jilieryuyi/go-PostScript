@@ -53,3 +53,12 @@
 - 静态复核 Parser 入口、token cursor 边界、复合对象深度恢复、失败回滚、BOS 引用展开及非法 token 分支；对应测试已有集中覆盖。本轮未发现可由源码证实、值得再加测试的独立缺口，因此不堆叠重复用例。
 - 该静态审查不等同于覆盖率测量；没有 Go 执行结果或 coverprofile，P1-04、P1-06、P1-07 仍未完成。
 - 新增审查子项 P1-08（Parser cursor/depth/错误回滚测试静态交叉审计）：已完成。下一轮转向 Lexer 扫描入口、错误恢复和二进制子解析器边界的静态交叉审计，并持续等待可执行验证环境。
+
+
+## Lexer 静态审计增量（2026-12-18）
+
+- 审查 `Lexer.Next/All`、ASCII 字符扫描、名称/字符串/Hex/ASCII85、数字语法、源位置推进和二进制 token 入口。
+- 现有测试已覆盖主要词法边界，包括所有 ASCII 字节语法、PLRM 数字形式、名称转义、字符串八进制转义、ASCII85 元组边界、CRLF 分段位置及二进制记录边界。
+- 新增 `TestLexerAdvanceNBoundaries` 中 nil receiver 的 no-op 断言，覆盖 `advanceN` 对 nil Lexer 的安全边界；测试仍集中在 `lexer/lexer_test.go`。
+- P1-09（Lexer 源码与现有测试静态交叉审计，并补充 nil bounded-advance 边界）：已完成编写；尚未执行。
+- P1-04（Go 全量测试与独立 coverprofile）、P1-06（Lexer/Parser 100.0% 实测验收）、P1-07（Race/Fuzz/Vet）仍未完成。静态审计不构成覆盖率证明。
