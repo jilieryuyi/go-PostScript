@@ -1405,3 +1405,12 @@
 - [x] No production changes and no new test file; tests remain grouped by module.
 - [ ] Runtime gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
 - CI run 50335239334 and Runner Diagnostic run 50335239379 failed immediately; no source-level failure can be inferred. Corrected-fixture run 50335262262 was queued at archival time; CI remains non-blocking.
+
+
+## Increment 253 — Increment 252 empty BOS reference fixture correction
+- [x] Audited the committed Increment 252 test and found it used object index 3 with only three object records; this would panic before checking the intended end offset.
+- [x] Corrected the fixture to four records and explicit mappings: object index 0 -> offset 0, index 1 -> offset 1, and index 3 -> exact end offset 4.
+- [x] Kept negative and past-end offset rejection plus caller traversal-path preservation assertions.
+- [x] No production code change and no new test file; corrected test remains in `parser/parser_test.go`.
+- [ ] Runtime gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
+- [ ] CI status for the correction is pending; CI failure remains non-blocking.
