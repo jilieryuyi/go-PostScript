@@ -3172,3 +3172,10 @@
 ### Increment 350 — CI and runtime validation diagnosis
 - Go CI run `50373098210` (job `155404849700`) and Runner Diagnostic run `50373098156` (job `155404848413`) failed with no execution steps; log downloads returned BlobNotFound and no Go test output.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted; validation is unverified. CI runner/log infrastructure issues do not block development.
+
+### Increment 351 — Dictionary numeric alias delete/reinsert lifecycle
+- Added `TestDictionaryDeleteReinsertNumericAliasLifecycle` to existing `object/object_test.go`; no new test file or production changes.
+- Four cycles alternate Integer/Real representations for the same numeric key. Each cycle checks the current-generation deleted value, absent-alias repeat deletion as a no-op, reinsertion-at-tail order, Integer/Real lookup parity, and isolation of adjacent numeric keys and a name sentinel.
+- Plan: `docs/plans/2026-12-19-dictionary-delete-reinsert-alias-cycles-increment-351.md`.
+- Test commit: `9665b9a868ca528c093b5f9ae6d719562ea70d51`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
