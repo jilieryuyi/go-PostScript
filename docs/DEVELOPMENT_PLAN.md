@@ -2127,3 +2127,15 @@
 - 测试提交：`81247690e73c49eeaa29059c82f636dc80071eb8`。
 
 - [x] Increment 337 CI diagnosis: Go CI run `50369642242` and Runner Diagnostic run `50369642356` failed with empty steps/logs; no test command ran. Runner infrastructure issue is non-blocking.
+
+
+## Increment 338 — Dictionary 复合对象浅拷贝语义
+- [x] 审查 Object.Children、Entries 与 CopyFrom 的复制边界。
+- [x] 明确 Entries 仅隔离外层 Entry 切片，复合 Object payload 保持浅拷贝共享。
+- [x] 测试快照替换 Entry 不影响字典，但修改 Children 内容会反映到原对象。
+- [x] 测试 CopyFrom 后源与目标之间保留复合 payload 共享关系。
+- [x] 测试集中在现有 `object/object_test.go`，未新增测试文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-composite-shallow-copy-increment-338.md`。
+- 生产注释提交：`350c7570cc6703144516f0106b246f5367f2af6a`。
+- 测试提交：`b00d89ebbc0d7fb01e5b792723c98971af6c3f8c`。
