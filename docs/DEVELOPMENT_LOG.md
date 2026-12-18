@@ -2663,3 +2663,13 @@
 - Plan: `docs/plans/2026-12-19-dictionary-zero-capacity-empty-copy-increment-313.md`.
 - Final test commit: `0e0838d20b385ff7a49df82b36b44d366e5a493e`.
 - CI follow-up: Go CI run `50360672375` and Runner Diagnostic run `50360672258` both failed. Jobs `155361598251` and `155361597789` returned empty `steps: []`; no test command ran and no test output exists. Classify as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
+
+
+### Increment 314 — Dictionary CopyFrom ReadOnly source semantics
+- Audited the existing permission matrix; destination restrictions and unreadable ExecuteOnly/NoAccess sources were already covered.
+- Added `TestDictionaryCopyFromAllowsReadOnlySource` to existing `object/object_test.go`. It verifies ReadOnly source acceptance, shared-key replacement, source-only append order, destination-only retention, and unchanged access modes.
+- No production code or new test file was changed.
+- Plan: `docs/plans/2026-12-19-dictionary-readonly-source-copy-increment-314.md`.
+- Test commit: `6f942b6141a919555382a4fd0c547bde71b5f8c1`.
+- Validation: gofmt, focused object tests, and `go test ./...` have not been executed in this session; runtime validation remains unverified.
+- CI at inspection: checks `test` (`155362893866`) and `Go validation on ubuntu-slim` (`155362892959`) were queued.
