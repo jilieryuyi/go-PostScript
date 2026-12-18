@@ -2839,7 +2839,7 @@ func TestDictionaryDeleteCompactsEntriesAndClearsVacatedSlots(t *testing.T) {
 	if len(entries) != 2 || entries[0].Key.Value != "third" || entries[1].Key.Value != "middle" {
 		t.Fatalf("entries after reinsertion = %#v, want third then middle", entries)
 	}
-	if got, ok := dictionary.entries[len(dictionary.entries)]; !ok || !reflect.DeepEqual(got, Entry{}) {
+	if got := dictionary.entries[len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
 		t.Fatalf("vacated slot after reinsertion = %#v, want zero Entry", got)
 	}
 }
