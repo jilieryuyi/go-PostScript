@@ -2960,3 +2960,11 @@
 - Both jobs (155388435330 and 155388435117) returned steps=null and logs_url=null; no execution logs were available.
 - gofmt, focused VM tests, and go test ./... were not executed; validation remains unverified.
 - CI infrastructure failure does not block continued development; plan, status, and log have been archived.
+
+
+### Increment 334 — Dictionary key equality relation
+- Added `TestDictionaryKeyEqualityIsAnEquivalenceRelation` to the existing `object/object_test.go`; no new test file or production changes.
+- The matrix checks reflexivity, symmetry, and transitivity for representative valid scalar keys, including integer/real aliases, signed zero, string/name/encoded-name aliases, and cross-type/case distinctions.
+- Plan: `docs/plans/2026-12-19-dictionary-key-equality-relation-increment-334.md`.
+- Test commit: `4f3026d791633fb5de4ac5a6a12550a4cd31abe3`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified.
