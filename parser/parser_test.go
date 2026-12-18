@@ -12054,3 +12054,56 @@ func TestBinaryObjectNodeEmptyAdjacentRangesAroundSharedCycle(t *testing.T) {
 		}
 	})
 }
+
+
+// TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries verifies zero-length
+// BOS array references are accepted at the start, inside, and end of the object
+// table, while invalid offsets fail without disturbing caller traversal state.
+func TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 0, Length: 0}},
+			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 1, Length: 0}},
+			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
+			{Type: 1, Value: int64(89)},
+		},
+	}
+	start := lexer.Position{Offset: 181, Line: 18, Column: 2}
+	end := lexer.Position{Offset: 194, Line: 18, Column: 15}
+
+	t.Run("valid empty ranges", func(t *testing.T) {
+		path := map[int]bool{77: true}
+		for index, wantOffset := range []int{0, 1, len(seq.Objects)} {
+			node, err := binaryObjectNode(seq, index, path, 1, start, end, 4)
+			if err != nil {
+				t.Fatalf("empty reference at offset %d: %v", wantOffset, err)
+			}
+			want := lexer.BinaryArrayReference{Offset: wantOffset, Length: 0}
+			if node.Kind != ArrayNode || len(node.Children) != 0 || node.Token.Value != want {
+				t.Errorf("node at offset %d = %#v, want empty array carrying %+v", wantOffset, node, want)
+			}
+			if len(path) != 1 || !path[77] {
+				t.Fatalf("path after empty reference at offset %d = %#v, want preserved caller mark 77", wantOffset, path)
+			}
+		}
+	})
+
+	t.Run("invalid empty range offsets", func(t *testing.T) {
+		for _, offset := range []int{-1, len(seq.Objects) + 1} {
+			obj := lexer.BinaryObject{
+				Type: 9, Length: 0,
+				Value: lexer.BinaryArrayReference{Offset: offset, Length: 0},
+			}
+			invalid := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{obj}}
+			path := map[int]bool{91: true}
+			_, err := binaryObjectNode(invalid, 0, path, 1, start, end, 4)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+				t.Errorf("offset %d error = %#v, want out-of-sequence SyntaxError", offset, err)
+			}
+			if len(path) != 1 || !path[91] {
+				t.Errorf("path after invalid offset %d = %#v, want preserved caller mark 91", offset, path)
+			}
+		}
+	})
+}
