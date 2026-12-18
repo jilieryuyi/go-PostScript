@@ -1,0 +1,17 @@
+# Increment 513 — Interpreter nested-scope String-key store/undef integration
+
+## Goal
+Add a single interpreter-level regression workflow that composes nested dictionary lookup, String/LiteralName key equivalence, store's nearest-binding update, explicit-dictionary undef, and fallback to an outer definition.
+
+## Checklist
+- [x] Inspect begin/end/def/load/store/undef and existing nested-scope tests.
+- [ ] Define an outer LiteralName binding and an inner String-key alias.
+- [ ] Execute nested begin, load, store via String alias, undef inner alias, and load fallback through the interpreter.
+- [ ] Verify the inner entry was updated before removal and absent after undef.
+- [ ] Verify the outer binding is visible after inner undef and remains intact after end.
+- [ ] Verify interpreter operand results and dictionary stack restoration.
+- [ ] Reuse vm/vm_test.go; no new test file.
+- [ ] Run gofmt and focused/full Go tests.
+
+## Validation policy
+Tests must assert actual interpreter behavior and state transitions. Do not claim local tests passed unless executed. CI failures do not block further work; record only observed status and logs.
