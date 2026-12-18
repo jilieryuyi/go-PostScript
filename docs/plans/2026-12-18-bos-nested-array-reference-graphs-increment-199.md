@@ -21,9 +21,15 @@ Verify that BOS decoding preserves nested, self-referential, mutually cyclic, an
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
 - [x] Update development plan, status, and log.
-- [ ] Record CI evidence separately; infrastructure failure does not block progress.
+- [x] Record CI evidence separately; infrastructure failure does not block progress.
 - [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
 Nested and cyclic graphs retain their exact flat references for all encodings, and malformed subsidiary references are rejected deterministically without consuming payload after the extended header. No test pass is claimed without actual Go command output.
+
+
+## CI evidence
+
+- Go CI Run `50316626057` (#1750), Job `155208282684`, and Runner Diagnostic Run `50316626278` (#1364), Job `155208283324`, completed as failure with empty step lists.
+- No Go command output is available. Formatting and test execution remain unverified; no pass is claimed.
