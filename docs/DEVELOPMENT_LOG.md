@@ -1625,3 +1625,12 @@
 - Go CI Run 50325137839 / Job 155237944015 and Runner Diagnostic Run 50325137950 / Job 155237944013 completed with failure for test commit 2ac5603f601aec83f97497862a43cc1bf7cc111e.
 - Both Jobs API responses returned `logs_url: null` and `steps: null`; no actionable runner trace was available. This does not establish whether the exhaustive byte-matrix test passes or fails.
 - No local Go execution output is available; formatting, focused tests, full tests, and coverage remain unverified. CI failure does not block subsequent increments.
+
+
+### Increment 222 — Lexer token-kind stringification
+
+- Audited the complete `Kind.String` switch and found no direct contract test.
+- Added `TestKindStringCoversDeclaredAndUnknownKinds` to the existing `lexer/lexer_test.go`, covering all 20 declared token kinds and the unknown-value fallback.
+- No production code changed and no new test file was created; module tests remain consolidated.
+- Plan: `docs/plans/2026-12-18-lexer-token-kind-stringification-increment-222.md`.
+- Local gofmt, focused/full Go tests, Race, Vet, and coverage were not executed; no passing result or coverage percentage is claimed.
