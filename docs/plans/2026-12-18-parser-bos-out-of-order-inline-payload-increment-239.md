@@ -1,15 +1,15 @@
 # Increment 239 — out-of-order BOS inline payload offsets
 
-## Goal
-Verify that BOS string payload offsets may appear in a different order from their object records, while Parser preserves top-level AST order and exact byte content.
+## Completed
+- [x] Reviewed the previous public ParseSource inline UTF-8 test and existing BOS offset validation.
+- [x] Added `TestParseSourceBOSOutOfOrderInlineStringOffsets` to `parser/parser_test.go`.
+- [x] The fixture stores the first object’s payload after the second object’s payload, reversing physical payload order relative to object-record order.
+- [x] Asserted ParseSource preserves top-level AST order, exact string values, String token kinds, and non-executable literal semantics.
+- [x] No production change and no additional test file.
 
-## Planned work
-- [ ] Review current ParseSource inline-payload integration test and lower-level BOS offset validation coverage.
-- [ ] Add a public ParseSource test with two Type 5 records whose payload offsets are deliberately reversed relative to record order.
-- [ ] Assert AST order, exact string values, token kinds, and literal execution attributes.
-- [ ] Keep test in `parser/parser_test.go`; no production changes or extra test file unless a defect is exposed.
-- [ ] Update plan, development plan/status/log, and Parser coverage.
-- [ ] Check CI status and state runtime-validation limitations accurately.
+## Validation
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage were not executed; no pass is claimed.
+- [ ] CI status for the latest documentation commit remains to be checked.
 
 ## Status
-In progress.
+Implementation and documentation complete; runtime validation remains pending.
