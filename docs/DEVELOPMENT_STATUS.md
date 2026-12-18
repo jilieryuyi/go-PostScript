@@ -2865,3 +2865,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - 生产代码提交：`8ef28af44839a520b8f556e3d6e0c1df11ac83c1`。
 - 测试提交：`9f007828a7f1e0d2fcb5e3fbafdf5c838f923b87`。
+
+
+### Increment 293 — systemdict/userdict 运算符依赖安全
+- [x] `systemdict`、`userdict` 检查 nil 执行上下文和缺失操作数栈。
+- [x] 保留未初始化字典的错误语义及原始字典对象身份。
+- [x] 在现有 `vm/vm_test.go` 增加表驱动测试，覆盖 nil context、缺失操作数栈、未初始化字典、操作数栈溢出失败原子性及成功返回对象身份。
+- [x] 测试集中在 VM 模块既有测试文件，没有新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-systemdict-userdict-operator-safety-increment-293.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记通过。
+- [x] 检查测试提交的 push workflow：未返回 workflow run；CI 不可用不阻塞开发。
+
+- 生产代码提交：`d9897a2dfe402f65cd8a836e1188e2f1296a4765`。
+- 测试提交：`ea3e11875ec2f5da3ac8690dcdd9056ff7c3161a`。
