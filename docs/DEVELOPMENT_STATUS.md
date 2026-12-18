@@ -938,3 +938,14 @@
 - 静态复核未确认新的独立语句覆盖缺口；未增加重复用例。
 - 本轮未运行 Go 测试、Race、Gofmt 或 coverprofile。Lexer/Parser 100% 仍未验收。
 
+
+
+## 2026-12-18 — Lexer / Parser 覆盖率增量 02
+
+- 基线 main HEAD：`24e04bce1d44340bd6d82c222ead9b6e2795a2a9`；本轮归档计划：`docs/plans/2026-12-18-parser-coverage-increment-02.md`。
+- 静态复核 Parser 构造、Token payload 图克隆、共享切片区域发现、BOS 对象物化和原子 payload 校验；现有 parser/parser_test.go 已包含对应的 nil/容量/共享/重叠/循环/引用边界/错误回滚/深度用例。
+- Lexer 与 Parser 测试继续分别集中于 `lexer/lexer_test.go`、`parser/parser_test.go`，未新增分散测试文件。
+- 本轮未发现可由静态证据确认的独立缺失语句分支；未增加重复测试，未修改生产解析逻辑。
+- 当前没有可用 Go 命令执行结果或 coverprofile；未运行 gofmt、go test、Race、Fuzz、Vet。Lexer / Parser 语句覆盖率仍为**未测量**，100% 未验收。
+- 最近可见 Go CI Run #1358（`50245115475`）Job 无 steps/logs_url；且其 head SHA 与本轮 main HEAD 不一致。该运行不能作为当前 main 的测试结果，也不能归因于源码。
+- 增量计划 P2-01 至 P2-05 已完成；P2-06/P2-07/P2-09/P2-10 未完成，P2-08 等待真实 coverprofile。
