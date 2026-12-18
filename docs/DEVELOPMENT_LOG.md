@@ -1918,3 +1918,11 @@
 - Assertions cover finite cycle closure from both entry paths, independent expansions across tokens, preserved integer siblings, AST mutation isolation, and parser cursor/depth state.
 - The test checks the exact maximum-depth boundary and verifies failure one level below it rolls back atomically.
 - No production changes; Go runtime validation has not been executed.
+
+
+### Increment 250 — shared cyclic roots with depth and failure isolation
+- Added `TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot` in the existing `parser/parser_test.go`.
+- The shallow and deep roots converge on the same two-node cycle; the deeper path adds one extra array level before entering the shared component.
+- At maxDepth 5 both roots expand to finite cycle closures. At maxDepth 4 the deeper path fails while the shallower path remains valid.
+- Reused the same traversal-path map across deep failure, shallow success, and repeated deep failure. Assertions verify stable error text, cleanup of traversal-owned marks, preservation of a pre-existing caller mark, and isolation in reverse operation order.
+- No production changes; runtime Go validation has not been executed.
