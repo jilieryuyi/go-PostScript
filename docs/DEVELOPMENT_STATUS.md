@@ -3194,3 +3194,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 开发计划、状态及日志已更新。
 
 - 测试提交：`a1bef22097ba9277f2d649eef2ec6aa95f84fca8`。
+
+
+### Increment 313 — Dictionary 零容量与空字典复制语义
+- [x] 审查现有零容量、CopyFrom 容量原子性及删除重插测试，避免重复覆盖。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionaryCopyFromEmptyAndZeroCapacityBoundaries`，未新增测试文件。
+- [x] 验证空源字典复制不会改变已有目标字典的条目、顺序和值。
+- [x] 验证零容量空目标复制空源成功。
+- [x] 验证非空源复制到零容量目标失败，且目标长度、容量和条目不变。
+- [ ] 定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证；导入顺序已手动按 gofmt 规则整理，但未实际运行 gofmt。
+- [x] 最终测试提交 `0e0838d20b385ff7a49df82b36b44d366e5a493e` 的 checks `test`（`155361598251`）和 `Go validation on ubuntu-slim`（`155361597789`）检查时处于 queued，尚无结果。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`0e0838d20b385ff7a49df82b36b44d366e5a493e`。
