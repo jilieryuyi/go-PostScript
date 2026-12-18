@@ -332,3 +332,14 @@
 - Runner Diagnostic Run `50295254492` (#1262), Job `155135254438`: completed / failure; `steps=null`.
 - No step output was exposed; workflow failure does not establish whether Go tests ran or whether the change passed.
 - Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
+
+
+## 2026-12-18 — Parser BOS metadata validation coverage increment 122
+
+- Audited the BOS record metadata-validation branches in `binaryObjectNode`.
+- Added 14 table-driven malformed-record cases for type 0/10 metadata, integer length, real fixed-point scale, type 3/6 name metadata, boolean length, string length, array-reference length, and unsupported types.
+- Each case asserts `*SyntaxError`, exact source position, and exact diagnostic text.
+- Reused `parser/parser_test.go`; no additional test file was created.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-122.md`.
+- Test commit: `400cfab38917b442d0f8d7236d6415e80ba7ba81`.
+- gofmt, focused tests, `go test ./...`, and independent coverage profiles have not been executed in this turn. Lexer / Parser 100.0% remains unmeasured and unaccepted.
