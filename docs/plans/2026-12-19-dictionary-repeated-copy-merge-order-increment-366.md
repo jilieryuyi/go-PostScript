@@ -12,7 +12,8 @@ Verify that successive CopyFrom operations consistently merge into the destinati
 - [x] Verify snapshots captured after earlier rounds remain unchanged after later merges.
 - [x] Verify subsequent scalar updates in each source/destination remain independent.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; runtime validation remains unverified until execution.
-- [ ] Record CI outcome and any runner diagnosis.
+- [x] Record CI outcome and any runner diagnosis.
+- [x] CI Go run 50377190231 and Runner Diagnostic run 50377190179 both failed before executing steps; job step lists are empty. Treat as runner infrastructure failure, not a test result; development is non-blocking.
 
 ## Scope
 Test-only increment. No production behavior change is indicated by the current source audit. CI runner failures remain non-blocking.
