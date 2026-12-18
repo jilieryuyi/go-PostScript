@@ -373,3 +373,13 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Runner Diagnostic Run `50293573079` (#1255), Job `155129547908`: completed / failure.
 - Jobs responses did not expose step summaries or logs; therefore this result does not establish whether Go tests ran or whether the test code passed/failed.
 - Local environment has Go 1.23.2, but repository fetch via git failed because github.com DNS could not be resolved. Repository-wide gofmt, focused tests, full tests and coverage remain unverified.
+
+
+## 2026-12-18 ParseSource CRLF lexical error position — increment 115
+
+- [x] 在既有 `TestParseSourceEndToEnd` 中新增 CRLF 注释后发生未终止字符串的集成用例。
+- [x] 断言错误类型 `*lexer.LexError`、字节偏移 11、行 2、列 1，以及 `unterminated string` 消息。
+- [x] 复用 `parser/parser_test.go`，没有新增测试文件或顶层测试函数。
+- [x] 按输入字节核对预期位置：`% preface` 长 9 字节，CRLF 两字节，字符串起始偏移为 11。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、Lexer / Parser 独立覆盖率：尚未执行；本地 Go 1.23.2 可用，但 github.com DNS 无法解析，CI 无可用步骤日志。
+- [ ] 100.0% 语句覆盖率：仍未测量、未验收。
