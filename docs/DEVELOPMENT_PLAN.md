@@ -1059,3 +1059,12 @@ go test -cover ./...
 - P47-01 至 P47-05、P47-07：已完成。强化 TestParseConcurrentCallsShareCachedResult：并发成功解析后断言游标到达 Token 流末尾；再次顺序调用 Parse，断言返回同一个 Program 指针且游标保持不变。
 - P47-06：待执行；需要实际运行 Parser tests 并生成 coverprofile。
 - 仅扩展 parser/parser_test.go，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-48：Parser Token 快照隔离
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-48.md
+
+- P48-01 至 P48-05、P48-07：已完成。新增 TestNewDetachesTokenSliceAndTokenMetadata，在 New 后修改调用方原始 Token 切片中的 Kind、Text、Value、Start、End，并替换 EOF 条目；验证 Parse 仍基于构造时快照生成原始整数 AST 节点及准确源位置。
+- P48-06：待执行；需要实际运行 Parser tests 并生成 coverprofile。
+- 仅扩展 parser/parser_test.go，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
