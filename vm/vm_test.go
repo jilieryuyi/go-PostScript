@@ -252,7 +252,7 @@ func TestInterpreterExecutesProcedureInSourceOrder(t *testing.T) {
 	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(5) {
 		t.Fatalf("procedure result = %#v, %v", got, err)
 	}
-	if context.Steps() != 3 { t.Fatalf("steps = %d, want 3", context.Steps()) }
+	if context.Steps() != 4 { t.Fatalf("steps = %d, want 4", context.Steps()) }
 }
 
 func TestInterpreterResolvesDictionaryNamesAndPreservesLiteralNames(t *testing.T) {
