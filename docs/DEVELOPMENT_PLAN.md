@@ -606,3 +606,24 @@ go test -cover ./...
 | P7-10 | 归档计划、状态和日志 | 已完成 |
 
 静态交叉审查未发现可确认的独立新缺口。Parser 测试保持集中在 `parser/parser_test.go`。主 CI 和备用 Runner 未启动执行步骤，故无 Go 测试结果或 coverprofile；不得据静态审查宣称覆盖率达标。
+
+
+## 增量计划 2026-12-18-08：Parser SyntaxError 诊断传播
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-08.md`
+
+| 编号 | 工作项 | 状态 |
+| --- | --- | --- |
+| P8-01 | 核对 main HEAD / Actions Job | 已完成 |
+| P8-02 | 枚举全部 SyntaxError 构造点 | 已完成 |
+| P8-03 | 核对顶层 EOF / nil parser 错误 | 已完成（静态） |
+| P8-04 | 核对 Atom payload / Illegal / unknown Kind | 已完成（静态） |
+| P8-05 | 核对 composite / dictionary 结构错误 | 已完成（静态） |
+| P8-06 | 核对 BOS 错误位置传播 | 已完成（静态） |
+| P8-07 | 核对嵌套错误传播与 cursor rollback | 已完成（静态） |
+| P8-08 | 对照既有测试、避免重复测试 | 已完成 |
+| P8-09 | 真实 Go 测试与 coverprofile | 未完成（Runner 未启动） |
+| P8-10 | 根据 profile 补测并验收 Lexer / Parser 100% | 未完成 |
+| P8-11 | 归档文档 | 已完成 |
+
+本轮未发现可确认的独立测试缺口，未修改生产代码或堆叠重复测试。真实测试和 coverage profile 尚未取得，不能宣称覆盖率达标。
