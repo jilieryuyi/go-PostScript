@@ -5747,6 +5747,62 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 }
 
 
+func TestLexBOSLateRecordDecodeErrorsRollbackPayload(t *testing.T) {
+	tests := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Keep the first record valid while embedding CRLF in its integer
+			// value. The second record fails validation, after the decoder has
+			// already inspected a complete earlier record.
+			firstValue := uint32(0x0d0a0000)
+			if tt.little {
+				firstValue = 0x00000a0d
+			}
+			payload := append(
+				bosObject(1, 0, firstValue, tt.little),
+				bosObject(4, 0, 2, tt.little)...,
+			)
+			source := bosNormal(tt.tokenType, 2, payload, tt.little)
+			lexer := New(source)
+
+			_, err := lexer.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("Next() error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+			}
+			if !strings.Contains(lexErr.Message, "invalid boolean fields") {
+				t.Errorf("error message = %q, want late second-record boolean validation error", lexErr.Message)
+			}
+
+			if lexer.off != 4 {
+				t.Errorf("lexer offset after decode error = %d, want payload start offset 4", lexer.off)
+			}
+			if lexer.line != 1 || lexer.col != 5 {
+				t.Errorf("lexer position after decode error = %d:%d, want 1:5", lexer.line, lexer.col)
+			}
+			if lexer.pendingCR {
+				t.Error("pendingCR = true after decode error; payload must remain unconsumed")
+			}
+			if string(lexer.src[lexer.off:]) != string(payload) {
+				t.Errorf("remaining source = %v, want untouched payload %v", lexer.src[lexer.off:], payload)
+			}
+		})
+	}
+}
+
 func TestLexBOSDecodeErrorsPreservePayloadForRecovery(t *testing.T) {
 	tests := []struct {
 		name      string
