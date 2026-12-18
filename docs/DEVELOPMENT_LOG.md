@@ -631,3 +631,12 @@
 - Manually audited byte/column arithmetic and corrected the `//after` token end column to 8 (seven bytes starting at column 1); correction commit: `465e193419cb0434d8126af64e76faba4e30a003`.
 
 - CI follow-up: Go CI #1671 (run 50300763501, job 155153902238) and Runner Diagnostic #1285 (run 50300763576, job 155153902383) failed without usable steps or logs_url. These results do not establish a Go test failure. gofmt, focused tests, full suite, and coverprofiles were not executed.
+
+## 2026-12-18 — Lexer error recovery state and byte-position boundaries increment 141
+
+- Added `TestLexErrorsLeaveDeterministicNextState` for invalid hexadecimal / ASCII85 input followed by a valid integer token.
+- Added `TestLexUnterminatedErrorsReachStableEOF` for unterminated ASCII85, parenthesized strings, and trailing string escapes, including repeated EOF calls.
+- Added `TestLexUTF8PositionsUseByteOffsetsAndColumns` for byte-oriented UTF-8 token offsets, columns, and source spans.
+- Reused `lexer/lexer_test.go`; no new test file and no production code change.
+- Plan: `docs/plans/2026-12-18-lexer-coverage-increment-141.md`; test commit: `ac3155ef9cc4603c70ffa882635ce422bf0fe367`.
+- Formatting, focused tests, full suite, and independent coverage remain pending actual execution.
