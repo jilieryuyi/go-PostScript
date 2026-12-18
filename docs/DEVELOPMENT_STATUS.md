@@ -3538,3 +3538,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job（`155388435330`、`155388435117`）均返回 `steps: null`、`logs_url: null`，无可用执行日志。
 - [ ] gofmt、定向 VM 测试、`go test ./...` 未实际执行，验证未确认。
 - [x] CI 故障不阻塞开发；本增量计划、状态、日志均已归档。
+
+
+### Increment 334 — Dictionary key equality relation
+- [x] 审查 `equalDictionaryKey`、`dictionaryName`、键规范化和非法键校验边界。
+- [x] 在现有 `object/object_test.go` 增加键相等关系测试，覆盖反身性、对称性、传递性。
+- [x] 覆盖正负零、整数/实数别名、String/Name/EncodedName 别名，以及 Boolean/Integer、String/Integer 和名称大小写隔离。
+- [x] 未发现需要修改生产代码的问题；未新增测试文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证状态为未验证。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-key-equality-relation-increment-334.md`。
+- 测试提交：`4f3026d791633fb5de4ac5a6a12550a4cd31abe3`。
