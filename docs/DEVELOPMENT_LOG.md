@@ -1361,3 +1361,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 扩展 TestParseCompositePreconditionErrors 与 TestParseDictionaryPreconditionErrors：对每个非 nil Parser 的拒绝路径断言游标保持 0，depth 保持调用前值。
 - 覆盖空流、无效 composite NodeKind、错误 closing token、错误 opener、字典错误 opener、深度限制等场景。
 - 测试集中在 parser/parser_test.go，无新增文件。Go tests / coverprofile 尚未实际执行。
+
+
+## 2026-12-18 — Parser cursor and end-position boundaries increment 50
+
+- 审查 current() / endPosition() 的边界分支，补充此前没有集中覆盖的负游标、越界游标、nil receiver 和空 Token 流组合。
+- 新增 TestParserCurrentAndEndPositionBoundaries：检查有效游标返回当前 Token；负数及越界游标返回 false；endPosition() 分别使用当前 Token.Start、最后 Token.End 或空位置；确认辅助函数不推进游标。
+- 测试集中在 parser/parser_test.go，无新增文件。Go tests / coverprofile 尚未实际执行。
