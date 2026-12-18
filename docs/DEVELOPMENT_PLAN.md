@@ -724,3 +724,14 @@
 - [x] 复用 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
 - [x] 增量计划归档：`docs/plans/2026-12-18-bos-reserved-object-types-increment-172.md`。
 - [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待真实执行；不宣称通过。
+
+
+### Increment 173 — Exhaustive BOS unsupported object type coverage
+
+- [x] 审计 Parser BOS 类型分派：当前实现类型为 0–6、9、10；其余 byte 值走 unsupported type 错误。
+- [x] 将 TestBinaryObjectNodeRejectsReservedObjectTypes 扩展为穷举矩阵：Type 7、8、11–255，共 247 个未支持类型。
+- [x] 每个类型均使用 opaque payload 和最大 Length 元数据，验证精确类型错误消息。
+- [x] 验证错误源位置和调用方 path map 不变。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划：docs/plans/2026-12-18-bos-exhaustive-unsupported-types-increment-173.md。
+- [ ] gofmt、Parser 定向测试、go test ./...、race/vet 和覆盖率待真实执行；不宣称通过。
