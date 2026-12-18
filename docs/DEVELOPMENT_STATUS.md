@@ -2982,3 +2982,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 1948 失败（job `test`，未取得详细步骤/日志）；Runner Diagnostic run 1562 在最近检查时仍排队。
 
 - 测试提交：`71901ac2543f24d2966a5c8b94831860b96b6da6`。
+
+
+### Increment 301 — Execute 在 end 后失败时恢复调用方字典作用域
+- [x] 审查控制流清理及 begin/end 回滚测试覆盖。
+- [x] 找到尚未覆盖的反向作用域变化：Execute 期间 `end` 弹出调用前已存在的临时字典，随后发生运行时错误。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExecuteErrorAfterEndRestoresCallerDictionaryScope`，验证字典栈深度和指针精确恢复、永久字典元数据不变、执行栈清理及解释器复用。
+- [x] 未修改生产代码：现有延迟字典栈快照回滚已满足该回归场景。
+- [x] 计划归档：`docs/plans/2026-12-19-execute-end-rollback-increment-301.md`。
+- [ ] 本地 gofmt、定向测试及 `go test ./...` 尚未执行。
+- [x] 测试提交 `56b80a9`；最近检查时 Runner Diagnostic run 1563 仍在排队，尚未返回 Go CI run。
+
