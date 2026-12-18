@@ -421,3 +421,8 @@ undefinedundefinedundefined
 - [x] Added public `ParseSource` integration coverage for an executable Type 3 inline UTF-8 name and a literal Type 5 inline UTF-8 string.
 - [x] Verifies inline payload offsets/byte lengths are decoded into exact AST values and preserves token/execution semantics.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+## Increment 239 — out-of-order inline payload offsets
+- [x] Added public `ParseSource` coverage for multiple BOS inline strings whose physical payload order differs from object-record order.
+- [x] Verifies AST ordering, exact string values, token kinds, and literal execution attributes are preserved.
+- [ ] Runtime execution and coverage measurement remain unverified.
