@@ -75,3 +75,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI: pending lookup; failures do not block unrelated work.
 
 - Batch 12 CI: no run for the increment commit is currently visible; latest visible Go CI Run #2217 is for the previous commit and failed. No pass is claimed.
+
+- Batch 12 delivery correction: initial tree commit omitted vm/vm_test.go update; tests were added in follow-up commit 3f6a72e0 and verified present.
+- CI #2218/#2219 and diagnostics #1832/#1833 failed. Follow-up commit CI not yet visible; local tests not run.
