@@ -2368,16 +2368,50 @@ func TestParseEncodedSystemNamePreservesExecutableAttribute(t *testing.T) {
 }
 
 func TestParseASCIICompositeExecutableAttributes(t *testing.T) {
-	program := parseSource(t, "[] {}")
+	program := parseSource(t, "[{} {[]} << /p {} /a [] >>] {[] << /p {} >>}")
 	if len(program.Nodes) != 2 {
 		t.Fatalf("top-level node count = %d, want 2", len(program.Nodes))
 	}
-	if program.Nodes[0].Executable {
-		t.Fatal("bracket array must be literal")
+
+	assertExecutable := func(node Node, want bool, context string) {
+		t.Helper()
+		if node.Executable != want {
+			t.Errorf("%s executable = %t, want %t", context, node.Executable, want)
+		}
 	}
-	if !program.Nodes[1].Executable {
-		t.Fatal("procedure must be executable")
+	assertExecutable(program.Nodes[0], false, "top-level bracket array")
+	assertExecutable(program.Nodes[1], true, "top-level procedure")
+
+	array := program.Nodes[0]
+	if len(array.Children) != 3 {
+		t.Fatalf("top-level array children = %d, want 3", len(array.Children))
 	}
+	assertExecutable(array.Children[0], true, "nested procedure")
+	assertExecutable(array.Children[1], true, "nested procedure containing array")
+	if len(array.Children[1].Children) != 1 || array.Children[1].Children[0].Kind != ArrayNode {
+		t.Fatalf("nested procedure body = %#v, want one bracket array", array.Children[1].Children)
+	}
+	assertExecutable(array.Children[1].Children[0], false, "bracket array inside procedure")
+
+	dictionary := array.Children[2]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 4 {
+		t.Fatalf("nested dictionary = %#v, want four operands", dictionary)
+	}
+	assertExecutable(dictionary, false, "dictionary inside array")
+	assertExecutable(dictionary.Children[1], true, "procedure dictionary value")
+	assertExecutable(dictionary.Children[3], false, "array dictionary value")
+
+	procedure := program.Nodes[1]
+	if len(procedure.Children) != 2 || procedure.Children[0].Kind != ArrayNode ||
+		procedure.Children[1].Kind != DictionaryNode {
+		t.Fatalf("top-level procedure children = %#v, want array and dictionary", procedure.Children)
+	}
+	assertExecutable(procedure.Children[0], false, "bracket array inside top-level procedure")
+	assertExecutable(procedure.Children[1], false, "dictionary inside top-level procedure")
+	if len(procedure.Children[1].Children) != 2 {
+		t.Fatalf("nested procedure dictionary operands = %d, want 2", len(procedure.Children[1].Children))
+	}
+	assertExecutable(procedure.Children[1].Children[1], true, "procedure dictionary value inside procedure")
 }
 
 func TestParseCompositeTokenSpansAcrossCRLF(t *testing.T) {
