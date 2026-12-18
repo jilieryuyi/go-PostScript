@@ -2720,3 +2720,12 @@
 - Test commit: `bbd54dee964e06c9afe5bee2669275d0f6f123be`.
 - Runtime validation: gofmt, focused VM test, and `go test ./...` were not executed in this session; validation remains unverified.
 - CI: Go CI run `50363178509` and Runner Diagnostic run `50363178386` both failed; jobs `155370318076` and `155370317261` returned empty `steps: []`. No test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
+
+
+### Increment 320 — Dictionary stack capacity and nested-scope stress
+- Added `TestDictionaryStackMixedScopesAtCapacityReuseAndClearCycles` to existing `vm/vm_test.go`; no new test file or production changes.
+- Covered a permanent base with mixed/repeated temporary dictionaries filling all six slots, overflow operand preservation, end-based slot reuse, Current/Find/Lookup shadowing, and two clear/refill cycles with backing-slot cleanup.
+- Plan: `docs/plans/2026-12-19-vm-dictionary-stack-capacity-nested-scope-stress-increment-320.md`.
+- Test commit: `875e75d67d1d29b7168b572a95a7d38239148231`.
+- Runtime validation: gofmt, focused VM test, and `go test ./...` were not executed in this session; validation remains unverified.
+- CI: Go CI run `50363607839` and Runner Diagnostic run `50363607900` both failed; jobs `155371816762` and `155371816103` returned empty `steps: []`. No test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
