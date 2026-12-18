@@ -2693,3 +2693,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
 
 - Increment 280 CI：Runner Diagnostic run `50346642337`（job `155312867245`）和 Go CI run `50346642217`（job `155312868638`）均失败，steps/logs_url 为空；没有实际执行测试的证据。gofmt、定向 VM 测试和 `go test ./...` 未验证，不标记为通过。
+
+### Increment 281 — 成功字典作用域持久化与异常回滚身份
+- [x] 新增成功执行 `dict begin` 并在新字典中定义名称的回归测试。
+- [x] 验证成功返回后字典作用域仍保留在字典栈。
+- [x] 验证后续 Execute 能从持久化的字典作用域解析名称。
+- [x] 新增入口字典已存在时执行 `end` 后再触发未定义名称错误的回归测试。
+- [x] 验证异常回滚恢复原始字典栈深度及每个字典指针身份。
+- [x] 验证失败后原字典仍可查询，执行栈清空。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-dictionary-scope-persistence-rollback-increment-281.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
