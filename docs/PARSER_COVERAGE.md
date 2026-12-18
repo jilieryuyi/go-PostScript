@@ -67,3 +67,12 @@
 - Reused `parser/parser_test.go`; no new test file or top-level test function; no production code change.
 - Plan: `docs/plans/2026-12-18-parser-coverage-increment-102.md`.
 - Test execution and Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 103 — explicit false caller-owned path entries
+
+- Fixed recursive path cleanup to preserve both pre-existing key presence and value, including explicit false entries; only newly introduced keys are deleted.
+- Extended the existing Parser path-restoration test with failure and successful retry assertions for a caller-owned false entry.
+- No new test file or top-level test function.
+- Plan: docs/plans/2026-12-18-parser-coverage-increment-103.md.
+- Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
