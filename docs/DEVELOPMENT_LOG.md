@@ -2282,3 +2282,16 @@
 - Validation status: gofmt, focused VM tests, and `go test ./...` have not been executed in this environment; no passing result is claimed.
 
 - Increment 284 CI inspection: Go CI run `50348233946` (job `155318349217`) and Runner Diagnostic run `50348234031` (job `155318349380`) both failed with null `steps` and `logs_url`. They correspond to test commit `0271271e8385d48c57b00ef67464488cb335dc74`; no formatting or Go test execution is evidenced. Validation remains unverified; runner failures are non-blocking.
+
+
+### Increment 285 — defensive dictionary-stack invariants
+- Added a shared internal entry validator to reject nil dictionary pointers before stack inspection or lookup.
+- Hardened `Lookup`, `Find`, `Pop`, and `Current`; failed Pop on a malformed top entry leaves the stack unchanged.
+- Hardened `countdictstack` and `dictstack` against nil/incomplete execution contexts and malformed dictionary stack entries.
+- Confirmed malformed `dictstack` input preserves the operand and destination array.
+- Restored the Go doc comment placement for `InitializeDictionaries`, correcting the accidental association with the permanent-base helper.
+- Added regression tests in existing `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-19-vm-dictionary-stack-defensive-invariants-increment-285.md`.
+- Implementation commits: `03e4bdbac4da041f2cc7a23ae2ccada0c1ae6ad3`, `2a4c8003a29558e49a816d4f7c058d7c0ac6c792`, `66484dd4043b203d73818a74121e04cb03aeaa28`.
+- Test commits: `705b6cab12adc23d395cbaa42fcf4a4429be137b`, `02c2ea613e87840e2d3a14bb4b7756505be71b3a`.
+- Validation: attempted local clone/test, but DNS could not resolve github.com; no gofmt or Go test execution is claimed.
