@@ -2179,3 +2179,14 @@
 - 测试提交：`65470ae6ddb872f8e9322de5c6b63729bcbc2127`、`8e6c307c870f5780bf6ed60b570303579e4613cc`。
 
 - [x] Increment 341 CI diagnosis: Go CI run `50370693905` and Runner Diagnostic run `50370693776` failed with empty steps/logs; no Go test command ran.
+
+
+## Increment 342 — 自引用与循环 CopyFrom 原子性
+- [x] 覆盖 Dictionary 直接自引用及修改可见性。
+- [x] 覆盖三个 Dictionary 构成的间接循环和回到起点的身份保持。
+- [x] 覆盖循环源 Dictionary 的 CopyFrom 容量失败，确认目标和源图状态不变。
+- [x] 覆盖多个外层 Dictionary 共享循环图，替换/删除外层关联后内部图仍可用。
+- [x] 测试结束主动断开循环边；测试集中在 `object/object_test.go`，未新增文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-self-cycles-atomicity-increment-342.md`。
+- 测试提交：`45a66087dcd3ae3d16dc5a38fd6ad83fdde5e2d4`。
