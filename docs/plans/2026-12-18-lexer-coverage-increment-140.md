@@ -1,0 +1,16 @@
+# Lexer ASCII85 name, string, whitespace, and EOF boundaries — increment 140 — 2026-12-18
+
+Branch: main
+
+| ID | Work item | Status | Acceptance |
+| --- | --- | --- | --- |
+| L140-01 | Audit ASCII85, name, string, whitespace, and EOF coverage | Completed | Add non-overlapping adjacency and state-boundary cases |
+| L140-02 | Test ASCII85 adjacent to LiteralName and ImmediatelyEvaluatedName | Planned | Assert kinds, values, source text, Start and End positions |
+| L140-03 | Test ASCII85 adjacent to ordinary and hexadecimal strings | Planned | Distinguish String tokens and preserve exact source spans |
+| L140-04 | Test mixed whitespace/comments and stable repeated EOF after ASCII85 | Planned | Cover CR/LF/CRLF and repeated Next calls after EOF |
+| L140-05 | Reuse lexer/lexer_test.go and archive plan/status/log/coverage | Planned | No new test files |
+| L140-06 | Run gofmt, focused Lexer tests, full suite, and coverage gate | Pending | Record only actual command results |
+
+## Verification boundary
+
+No Go command has been executed for this increment at planning time. CI failures without usable job steps/logs do not establish source-test failures. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
