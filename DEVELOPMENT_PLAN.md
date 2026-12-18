@@ -78,3 +78,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
 - CI observation: no confirmed workflow conclusion for the latest batch commits.
 - Commits: `fd85d55` (clear context guard), `d68ec11` (clear isolation tests).
+
+### 2026-12-19 — Batch 6: numeric and logical operator context safety
+- [x] Review shared numeric, integer division, relational, boolean/integer bitwise, and unary numeric operator paths.
+- [x] Add nil execution-context and missing operand-stack guards to shared operator helpers and `div`/`not`.
+- [x] Add grouped table-driven tests for 16 arithmetic/comparison/logical operator entry points against incomplete contexts.
+- [x] Add invalid-type regression cases proving operands remain unchanged on failure.
+- [x] Keep tests consolidated in `vm/vm_test.go`.
+- [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
+- CI observation: no confirmed workflow conclusion for this batch.
+- Commits: `c094f9e` (shared numeric/logical guards), `a5e17e2` (not guard), `fc80bbd` (regression tests).
