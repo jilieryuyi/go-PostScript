@@ -4401,3 +4401,12 @@
 - Plan archived at `docs/plans/2026-12-19-object-children-staged-growth-alias-boundaries-increment-462.md`.
 - No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
 - Push workflow lookup returned no runs; CI status unavailable.
+
+
+### Increment 463 — Nested Children header growth and outer-slot sharing
+- Added a nested-header growth subtest to `TestDictionaryCopyFromCompositeChildrenAppendBoundaries` in `object/object_test.go`.
+- Covered local nested-slice reallocation without parent writeback, explicit writeback through shared outer Children storage, and subsequent outer-slice reallocation isolation.
+- Test commit: `9ccd6441c13e1585cdaf1bdc330b8c4ec64a134c`.
+- Plan archived at `docs/plans/2026-12-19-object-nested-children-header-growth-increment-463.md`.
+- No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
+- Push workflow lookup returned no runs; CI status unavailable.
