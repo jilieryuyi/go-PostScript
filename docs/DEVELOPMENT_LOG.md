@@ -2693,3 +2693,12 @@
 - Test commit: `58b7c1a2f99abd57f2fe573f87238cda3bd1b07d`.
 - Validation: gofmt, focused VM tests, and `go test ./...` have not been executed in this session; runtime validation remains unverified.
 - CI follow-up: Runner Diagnostic run `50361952395` and Go CI run `50361952280` both failed. Jobs `155366010658` and `155366010053` returned empty `steps: []`; no test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
+
+
+### Increment 317 — Dictionary stack capacity boundaries
+- Added `TestBeginCapacityBoundaryPreservesOperandAndReusesSlotAfterEnd` and `TestExecuteBeginCapacityOverflowRestoresDictionaryStackAndAllowsReuse` to existing `vm/vm_test.go`; no new test file or production changes.
+- Covered final free slot, full-stack begin overflow, preservation of the failed begin operand, capacity reuse after end, exact stack identity rollback, execution-stack cleanup, and interpreter reuse.
+- Plan: `docs/plans/2026-12-19-vm-dictionary-stack-capacity-boundaries-increment-317.md`.
+- Test commit: `1b6d44dc6b5886b4bba7373c4b0343a40a2af874`.
+- Runtime validation: gofmt, focused VM tests, and `go test ./...` were not executed in this session; do not treat tests as locally passed.
+- CI: Go CI run `50362397762` and Runner Diagnostic run `50362397809` both failed; jobs `155367557287` and `155367556482` returned empty `steps: []`. No test command ran and no test output exists. This is a runner/job startup infrastructure failure, not a code-test failure; development is not blocked.
