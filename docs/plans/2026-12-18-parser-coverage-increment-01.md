@@ -72,3 +72,9 @@
 - P1-04（Go 全量测试及 Lexer/Parser 独立 coverprofile）、P1-06（两模块 100.0% 实测验收）、P1-07（Race/Fuzz/Vet）仍未完成。
 
 - CI 复核：binary integer boundary 测试提交触发 Go CI Run #1357（`50244910903`），Job `154966110677` failure；Jobs API 返回 `steps=null`、`logs_url=null`，无 Go 测试执行日志。归类为 Runner/Job 执行环境不可核验，不作为源码测试失败或通过证据。
+
+## 数字词法范围诊断增量（2026-12-18）
+
+- P1-12 已编写：新增 `TestLexNumericValuesOutsideImplementationRange`，通过公开扫描入口覆盖 radix uint64 与 decimal float64 溢出时的 `numeric value exceeds implementation range` 错误分支，并确认语法无效的数字近似字符串仍解析为普通 Name。
+- 测试继续归档在 `lexer/lexer_test.go`；代码提交 `cd9f77158ff4e6e7ddf269906feee7b6614b88d3`。
+- 未执行 Go 测试，未生成 coverprofile；不能据此宣称覆盖率提升或测试通过。P1-04/P1-06/P1-07 继续待执行。
