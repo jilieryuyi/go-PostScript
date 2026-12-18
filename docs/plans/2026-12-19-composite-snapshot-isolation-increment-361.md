@@ -18,3 +18,7 @@ Strengthen the observable copy contract of Array.Values and String.Bytes: each r
 
 ## Scope
 Test-only clarification of Values/Bytes copy semantics. Keep tests in object/object_test.go; no new test file and no production API changes. CI runner infrastructure failures do not block development.
+
+## CI diagnosis
+- Go CI run 50375709105 and Runner Diagnostic run 50375709244 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed tests.
+- Classified as CI runner infrastructure failure, not a code-test result. Runtime validation remains unverified.
