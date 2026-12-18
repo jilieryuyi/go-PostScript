@@ -1382,3 +1382,8 @@
 - P48-01 至 P48-05、P48-07：已完成；新增 Token slice / Token struct 快照隔离测试，验证调用方在 New 后修改 Token 字段和替换 EOF 不会改变解析结果。
 - P48-06：待执行；Parser tests / coverprofile 尚无实际执行结果。
 - 本轮仅扩展 parser/parser_test.go 与开发文档，无生产代码变更、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+- P49-01 至 P49-04、P49-06：已完成；Parser composite / dictionary 前置条件失败路径现在统一验证游标与嵌套深度均不发生变化。
+- P49-05：待执行；尚无 Parser 测试和覆盖率实际执行结果。
+- 本轮仅扩展 parser/parser_test.go 与开发文档，无生产代码变更、无新增测试文件。
