@@ -3967,3 +3967,27 @@ Verify ExecuteOnly behavior on derived Array/String views, including execution s
 - [ ] Update cumulative plan, status, and development log.
 - [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
 - [ ] Inspect push CI runs and logs: pending.
+
+# Increment 442 — Composite access transition matrix
+
+## Goal
+Make the monotonic SetAccess contract explicit for all transitions among ReadWrite, ReadOnly, ExecuteOnly, and NoAccess, for both Array and String.
+
+## Changes
+- Add TestCompositeAccessTransitionMatrix to object/object_test.go.
+- Cover all 16 initial/target mode pairs for Array and String.
+- Allowed transitions: ReadWrite to any defined mode; ReadOnly to ReadOnly or NoAccess; ExecuteOnly to ExecuteOnly or NoAccess; NoAccess to NoAccess only.
+- Verify rejected transitions preserve the original access state.
+- Verify invalid enum values 4 and 255 are rejected without mutating state.
+- No production code changes and no new test files.
+
+## Checklist
+- [x] Inspect existing access transition implementation and prior entry-point tests.
+- [x] Add full Array/String transition matrix.
+- [x] Verify rejected transitions preserve state.
+- [x] Verify invalid enum values preserve state.
+- [x] Keep tests centralized in object/object_test.go.
+- [x] Archive this incremental plan.
+- [ ] Update cumulative plan, status, and development log.
+- [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
+- [ ] Inspect push CI runs and logs: pending.
