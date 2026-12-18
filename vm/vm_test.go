@@ -10762,7 +10762,7 @@ func TestDefAndStorePreserveOperandsWhenDictionaryWriteFails(t *testing.T) {
 			if context.OperandStack.Len() != 2 { t.Fatalf("%s consumed operands after failed write", tt.operator) }
 			gotValue, _ := context.OperandStack.Peek(0)
 			gotKey, _ := context.OperandStack.Peek(1)
-			if gotValue != value || gotKey != key { t.Fatalf("%s changed operands: key=%#v value=%#v", tt.operator, gotKey, gotValue) }
+			if gotValue.Kind != value.Kind || gotValue.Value != value.Value || gotKey.Kind != key.Kind || gotKey.Value != key.Value { t.Fatalf("%s changed operands: key=%#v value=%#v", tt.operator, gotKey, gotValue) }
 			if dictionary.Len() != 0 { t.Fatalf("%s partially mutated dictionary", tt.operator) }
 		})
 	}
@@ -10798,7 +10798,7 @@ func TestWherePreservesKeyWhenResultWouldOverflowOperandStack(t *testing.T) {
 	}
 	if context.OperandStack.Len() != 2 { t.Fatal("where consumed key on result overflow") }
 	got, _ := context.OperandStack.Peek(0)
-	if got != key { t.Fatalf("where top operand = %#v, want original key", got) }
+	if got.Kind != key.Kind || got.Value != key.Value { t.Fatalf("where top operand = %#v, want original key", got) }
 }
 
 func TestLoadPreservesKeyWhenLookupFails(t *testing.T) {
@@ -10812,7 +10812,7 @@ func TestLoadPreservesKeyWhenLookupFails(t *testing.T) {
 	if err := NewStandardOperatorRegistry().Execute("load", context); err == nil { t.Fatal("load read execute-only dictionary") }
 	if context.OperandStack.Len() != 1 { t.Fatal("load consumed key after lookup failure") }
 	got, _ := context.OperandStack.Peek(0)
-	if got != key { t.Fatalf("load changed key: %#v", got) }
+	if got.Kind != key.Kind || got.Value != key.Value { t.Fatalf("load changed key: %#v", got) }
 }
 
 func TestDefRejectsMalformedNameWithoutConsumingOperands(t *testing.T) {
