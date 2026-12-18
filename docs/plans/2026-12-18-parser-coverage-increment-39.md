@@ -23,3 +23,8 @@ A BOS object table can contain records outside the declared top-level range that
 ## Verification boundary
 
 The test source and plan are committed and read back from GitHub. Go test execution and coverprofile remain pending until a runner executes the workflow. No coverage percentage is claimed; Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
+
+
+## Runner outcome
+
+- Go CI #1426 (run 50255934093) failed before runner allocation. Jobs API reports runner_id=0 and steps=[]. No checkout or Go test command executed. P39-06 remains pending; this is an infrastructure allocation failure, not a source test result.
