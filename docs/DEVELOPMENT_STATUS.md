@@ -3850,3 +3850,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - [x] CI Runner/日志基础设施故障不阻塞开发。
+
+### Increment 353 — Dictionary 多别名删除与容量边界
+- [x] 在既有 `object/object_test.go` 新增 `TestDictionaryDeleteMultipleNumericAliasesAndCapacityBoundaries`，未新增测试文件。
+- [x] 固定容量字典中交错放入多个数值键与名称哨兵，连续通过 Real 别名删除两个不同数值键。
+- [x] 通过别名更新存活数值键，验证原有条目位置不变。
+- [x] 按反向顺序重插被删除键，检查精确条目顺序及 Integer/Real 双向查找。
+- [x] 验证容量已满时新增不同键被拒绝且原状态不变；再删除一个键并通过别名重新插入，验证逻辑容量复用。
+- [x] 增量计划：`docs/plans/2026-12-19-dictionary-delete-multiple-aliases-reinsert-capacity-increment-353.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- 测试提交：`0d0ac1616e77150af212194c4655dd983e5ad1af`。
