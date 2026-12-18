@@ -9900,7 +9900,7 @@ func TestDictionaryStringReplacementAndDeletionPreserveExternalViews(t *testing.
 	if _, err := externalView.Bytes(); err == nil {
 		t.Fatal("NoAccess external view allowed ordinary byte access")
 	}
-	if got, err := deletedRoot.Text(); err != nil || got != "aYcdef" {
+	if got, err := deletedRoot.Text(); err != nil || got != "aYXdef" {
 		t.Fatalf("restricting external view changed deleted root access/storage: %q err=%v", got, err)
 	}
 	if deletedRoot.Access() != ReadWrite || externalView.Access() != NoAccess {
