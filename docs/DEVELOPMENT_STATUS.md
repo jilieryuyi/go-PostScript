@@ -728,3 +728,22 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 未取得步骤日志或 Go 命令输出，无法确认测试是否执行及结果。
 - gofmt、定向测试、`go test ./...`、独立覆盖率仍无实际执行记录；100.0% 未测量、未验收。
 - CI 故障不阻塞后续开发。
+
+## 2026-12-18 Parser composite-kind exact depth boundaries — Increment 132
+
+- [x] 审查 Array、Procedure、Dictionary 三种 ASCII 复合节点的深度入口。
+- [x] 增加三种根复合节点在 maxDepth=1 时的独立成功用例。
+- [x] 增加 Array → Procedure → Dictionary、Dictionary → Procedure → Array 两种混合嵌套：深度 2 拒绝、深度 3 接受。
+- [x] 断言第三个 opener 的精确错误位置、失败时游标回滚、成功时消费 EOF，以及所有路径的 depth 恢复。
+- [x] 复用 `parser/parser_test.go`，无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-parser-coverage-increment-132.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...` 和独立 Lexer / Parser 覆盖率尚无实际执行结果。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`1e244b8b7d723a3f98c5f545fc1d0f45c111217c`。
+
+### Increment 132 — CI 查询结果
+
+- Go CI Run `50298040374`（#1659），Job `155144689791`：completed / failure；Jobs API 返回空 steps 数组。
+- Runner Diagnostic Run `50298040220`（#1273）：completed / failure。
+- CI 未提供测试步骤或 Go 命令输出，无法判断 Go 测试是否执行；CI 故障不阻塞后续开发。
+- 本地 `git clone` 尝试因 `github.com` DNS 解析失败而中止；未声称 gofmt 或测试通过。
