@@ -23,9 +23,11 @@ The repository has an established front-end, object model, VM foundation, and a 
 - [ ] Go tests have not yet been executed in this environment; do not interpret test source addition as a passing test run.
 - [ ] Dictionary container behavior has expanded coverage for copy, access, deletion, and numeric keys; it remains incomplete pending executed tests and compatibility review.
 - [x] Hardened VM `known` and `undef` against nil context/operand stack; added tests for lookup/removal, aliases, access control, and operand preservation.
+- [x] Added VM failure-path coverage for `def`, `store`, `load`, and `where`: write permission failures, capacity exhaustion, execute-only lookup, malformed keys, and result-stack overflow.
+- [ ] VM integration tests have been authored but not executed; no passing result is claimed.
 
 ## CI
-- Earlier push workflow `Runner Diagnostic`, run #1804 was queued when checked. The latest VM operator commits have no confirmed CI conclusion yet; current CI outcome is unknown.
+- Earlier push workflow `Runner Diagnostic`, run #1804 was queued when checked. The latest VM operator commits still have no confirmed CI conclusion; current CI outcome is unknown.
 - CI failures are tracked separately and do not block independent implementation work.
 
 ## Quality gates
