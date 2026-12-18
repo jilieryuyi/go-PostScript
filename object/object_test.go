@@ -3866,3 +3866,90 @@ func TestDictionaryDeleteMultipleNumericAliasesAndCapacityBoundaries(t *testing.
 	assertValue("reused key integer alias", key5, "five-v2")
 	assertValue("reused key real alias", real5, "five-v2")
 }
+
+
+func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
+	t.Run("array shared storage", func(t *testing.T) {
+		parent := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+		})
+		view, err := parent.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+
+		if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+			t.Fatalf("write through view: %v", err)
+		}
+		got, err := parent.Get(1)
+		if err != nil || got.Value != int64(20) {
+			t.Fatalf("parent after view write = %#v, %v; want 20", got, err)
+		}
+
+		if err := parent.Put(2, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+			t.Fatalf("write through parent: %v", err)
+		}
+		got, err = view.Get(1)
+		if err != nil || got.Value != int64(30) {
+			t.Fatalf("view after parent write = %#v, %v; want 30", got, err)
+		}
+	})
+
+	t.Run("string shared storage", func(t *testing.T) {
+		parent := NewString([]byte("abcd"))
+		view, err := parent.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+
+		if err := view.Put(0, 'X'); err != nil { t.Fatalf("write through view: %v", err) }
+		if got, err := parent.Text(); err != nil || got != "aXcd" {
+			t.Fatalf("parent after view write = %q, %v; want aXcd", got, err)
+		}
+
+		if err := parent.Put(2, 'Y'); err != nil { t.Fatalf("write through parent: %v", err) }
+		if got, err := view.Text(); err != nil || got != "XY" {
+			t.Fatalf("view after parent write = %q, %v; want XY", got, err)
+		}
+	})
+
+	t.Run("slice restriction is local and monotonic", func(t *testing.T) {
+		parent := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+		view, err := parent.Slice(0, 1)
+		if err != nil { t.Fatal(err) }
+		if err := view.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if parent.Access() != ReadWrite {
+			t.Fatalf("restricting view changed parent access to %v", parent.Access())
+		}
+		if view.Access() != ReadOnly { t.Fatalf("view access = %v, want ReadOnly", view.Access()) }
+		if err := view.SetAccess(ReadWrite); err == nil {
+			t.Fatal("view access restriction was reversible")
+		}
+		if err := parent.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+			t.Fatalf("parent should remain writable: %v", err)
+		}
+		if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(3)}); err == nil {
+			t.Fatal("restricted view unexpectedly remained writable")
+		}
+	})
+
+	t.Run("parent restriction does not rewrite existing view metadata", func(t *testing.T) {
+		parent := NewString([]byte("xy"))
+		view, err := parent.Slice(0, 2)
+		if err != nil { t.Fatal(err) }
+		if err := parent.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if parent.Access() != ReadOnly || view.Access() != ReadWrite {
+			t.Fatalf("access after parent restriction: parent=%v view=%v; want ReadOnly/ReadWrite", parent.Access(), view.Access())
+		}
+		if err := view.Put(1, 'Z'); err != nil {
+			t.Fatalf("existing independently writable view rejected write: %v", err)
+		}
+		if got, err := parent.Text(); err != nil || got != "xZ" {
+			t.Fatalf("parent after existing view write = %q, %v; want xZ", got, err)
+		}
+		if err := view.SetAccess(ExecuteOnly); err != nil {
+			t.Fatalf("view can independently restrict to ExecuteOnly: %v", err)
+		}
+		if view.Access() != ExecuteOnly || parent.Access() != ReadOnly {
+			t.Fatalf("independent access states after view restriction: parent=%v view=%v", parent.Access(), view.Access())
+		}
+	})
+}
