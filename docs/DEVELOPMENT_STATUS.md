@@ -3924,3 +3924,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run `50374714502` 与 Runner Diagnostic run `50374714494` 均失败；Go CI Job `test` 的 `runner_id=0`、`runner_name=""`、`steps=[]`。
 - [x] 未分配 Runner、没有执行步骤与测试输出，按 CI 基础设施故障记录，不视为代码测试结果，不阻塞开发。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 仍未在本环境实际执行，运行验证未确认。
+
+
+### Increment 358 — Composite Slice 共享存储与独立权限元数据
+- [x] 在既有 `object/object_test.go` 增加切片别名语义测试，无新增测试文件。
+- [x] Array 切片与父对象双向写入可见性验证。
+- [x] String 切片与父对象双向写入可见性验证。
+- [x] 验证限制切片权限不会改变父对象权限，且切片自身权限不能重新提升。
+- [x] 验证限制父对象权限不会追溯修改已存在切片的权限元数据；已有切片仍按自身权限工作。
+- [x] 无生产代码改动；测试仅使用公开 API。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-composite-slice-aliasing-access-increment-358.md`。
+- 测试提交：`15202f7ef14df2d3a1887e7b9b538a8ba908592e`。
+- CI Go run `50374951375` 与 Runner Diagnostic run `50374951269` 在记录时均处于 queued，结果待定。
