@@ -322,3 +322,160 @@ func TestDictionaryEntriesReturnsDetachedSlice(t *testing.T) {
 	got, ok, err := d.Get(integerKey(1))
 	if err != nil || !ok || got.Value != int64(10) { t.Fatalf("dictionary changed through Entries snapshot: (%#v, %v, %v)", got, ok, err) }
 }
+
+
+// TestDictionaryPreservesCompositeReferenceAliases verifies that Dictionary
+// operations copy Object headers shallowly and retain managed composite identity.
+func TestDictionaryPreservesCompositeReferenceAliases(t *testing.T) {
+	array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+	stringValue := StringFromText("abc")
+	nested, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := nested.Put(integerKey(7), integerKey(70)); err != nil {
+		t.Fatal(err)
+	}
+
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range []Entry{
+		{Key: integerKey(1), Value: Object{Kind: ArrayKind, Value: array}},
+		{Key: integerKey(2), Value: Object{Kind: StringKind, Value: stringValue}},
+		{Key: integerKey(3), Value: Object{Kind: DictionaryKind, Value: nested}},
+	} {
+		if err := source.Put(entry.Key, entry.Value); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	t.Run("Get preserves pointer identity and mutations", func(t *testing.T) {
+		gotArray, found, err := source.Get(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("Get(array): found=%v err=%v", found, err)
+		}
+		arrayAlias, ok := gotArray.Value.(*Array)
+		if !ok || arrayAlias != array {
+			t.Fatalf("array payload = %T %p, want original %p", gotArray.Value, arrayAlias, array)
+		}
+		if err := arrayAlias.Put(0, integerKey(11)); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := array.Get(0); err != nil || got.Value != int64(11) {
+			t.Fatalf("original Array after alias mutation = %#v, %v; want 11", got, err)
+		}
+
+		gotString, found, err := source.Get(integerKey(2))
+		if err != nil || !found {
+			t.Fatalf("Get(string): found=%v err=%v", found, err)
+		}
+		stringAlias, ok := gotString.Value.(*String)
+		if !ok || stringAlias != stringValue {
+			t.Fatalf("string payload = %T %p, want original %p", gotString.Value, stringAlias, stringValue)
+		}
+		if err := stringAlias.Put(0, 'X'); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := stringValue.Text(); err != nil || got != "Xbc" {
+			t.Fatalf("original String after alias mutation = %q, %v; want Xbc", got, err)
+		}
+
+		gotNested, found, err := source.Get(integerKey(3))
+		if err != nil || !found {
+			t.Fatalf("Get(nested dictionary): found=%v err=%v", found, err)
+		}
+		nestedAlias, ok := gotNested.Value.(*Dictionary)
+		if !ok || nestedAlias != nested {
+			t.Fatalf("dictionary payload = %T %p, want original %p", gotNested.Value, nestedAlias, nested)
+		}
+		if err := nestedAlias.Put(integerKey(8), integerKey(80)); err != nil {
+			t.Fatal(err)
+		}
+		if got, found, err := nested.Get(integerKey(8)); err != nil || !found || got.Value != int64(80) {
+			t.Fatalf("original nested Dictionary after alias mutation = (%#v, %v, %v); want 80", got, found, err)
+		}
+	})
+
+	t.Run("Entries detaches entry slice but retains payload pointers", func(t *testing.T) {
+		entries := source.Entries()
+		if len(entries) != 3 {
+			t.Fatalf("Entries length = %d, want 3", len(entries))
+		}
+		entries[0] = Entry{Key: integerKey(99), Value: integerKey(99)}
+		for _, test := range []struct {
+			key  int64
+			want any
+		}{
+			{key: 1, want: array},
+			{key: 2, want: stringValue},
+			{key: 3, want: nested},
+		} {
+			got, found, err := source.Get(integerKey(test.key))
+			if err != nil || !found || got.Value != test.want {
+				t.Errorf("source.Get(%d) payload = %T %v, found=%v err=%v; want original %T",
+					test.key, got.Value, got.Value, found, err, test.want)
+			}
+		}
+	})
+
+	t.Run("CopyFrom preserves composite pointers", func(t *testing.T) {
+		destination, err := NewDictionary(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom: %v", err)
+		}
+		for _, test := range []struct {
+			key  int64
+			want any
+		}{
+			{key: 1, want: array},
+			{key: 2, want: stringValue},
+			{key: 3, want: nested},
+		} {
+			got, found, err := destination.Get(integerKey(test.key))
+			if err != nil || !found || got.Value != test.want {
+				t.Errorf("destination.Get(%d) payload = %T %v, found=%v err=%v; want original %T",
+					test.key, got.Value, got.Value, found, err, test.want)
+			}
+		}
+		if err := array.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		got, found, err := destination.Get(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("destination.Get(array after restriction): found=%v err=%v", found, err)
+		}
+		alias, ok := got.Value.(*Array)
+		if !ok || alias.Access() != ReadOnly {
+			t.Fatalf("destination array alias access = %v, want ReadOnly", alias.Access())
+		}
+	})
+
+	t.Run("Delete returns original composite pointer", func(t *testing.T) {
+		dictionary, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(integerKey(1), Object{Kind: StringKind, Value: stringValue}); err != nil {
+			t.Fatal(err)
+		}
+		deleted, found, err := dictionary.Delete(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("Delete: found=%v err=%v", found, err)
+		}
+		alias, ok := deleted.Value.(*String)
+		if !ok || alias != stringValue {
+			t.Fatalf("deleted payload = %T %p, want original %p", deleted.Value, alias, stringValue)
+		}
+		if err := alias.Put(1, 'Y'); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := stringValue.Text(); err != nil || got != "XYc" {
+			t.Fatalf("original String after deleted alias mutation = %q, %v; want XYc", got, err)
+		}
+	})
+}
