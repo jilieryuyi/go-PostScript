@@ -1,3 +1,10 @@
+## 2026-12-18 — Binary Lexer signed boundary tests
+
+- 静态审计 `lexer/binary.go`：二进制 primitive token 分派、BOS normal/extended header、对象记录类型及字段、名称/字符串 payload 偏移、数组引用边界、system-name resolver 与 opaque payload CRLF 位置推进。
+- 现有测试已覆盖主要错误分支；本轮未把重复用例作为覆盖率提升。额外增加 `TestLexBinaryIntegerSignedBoundaries`，验证 int8/int16/int32 有符号边界及大/小端解码。
+- 测试集中在 `lexer/lexer_test.go`。提交：`fc59ed7da7ab634f5dec36034e6057f4bcac81f6`。
+- 测试尚未执行，未生成 coverprofile；不能声称该提交通过或覆盖率增加。
+
 ## 2026-12-18 — Go CI Run #1356
 
 - 测试提交 `864ec500668fd966254973cebb57412b020de436` 对应 Go CI Run #1356（`50244677427`），Job `154965339500` 失败。
