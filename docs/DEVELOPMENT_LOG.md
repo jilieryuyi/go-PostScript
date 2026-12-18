@@ -2585,3 +2585,9 @@
 - Plan: `docs/plans/2026-12-19-nested-dictionary-undef-store-visibility-increment-308.md`.
 - Test commit: `c401c432769dda3ac5d52a93b1e3a1fc097ac01b`.
 - Validation: local gofmt, focused VM test, and `go test ./...` have not been executed and remain unverified. Initial push-workflow lookup returned no runs; follow-up inspection pending.
+
+
+### Increment 308 — CI follow-up
+- Go CI run 50358702779 and Runner Diagnostic run 50358702648 both concluded failure.
+- Jobs 155354758782 and 155354756802 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
+- Local gofmt, focused VM test, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
