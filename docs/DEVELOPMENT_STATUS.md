@@ -1683,3 +1683,4 @@
 - 尚未运行 gofmt、go test、race、vet、fuzz 或 coverprofile；不能宣称测试通过。
 - 计划归档：`docs/plans/2026-12-18-vm-strings-increment-84.md`。
 - Increment 84 CI：Go CI `50273493390` 与 Runner Diagnostic `50273493583` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`），不是源码测试结果；容器无法解析 github.com，未执行 gofmt / go test / race / vet / fuzz。
+- Increment 84 最新 CI：Go CI `50273708523` 与 Runner Diagnostic `50273708536` 均 `runner_id=0`、`steps=0`，未启动 Runner；新增 string putinterval 和空 seek search 边界测试，仍未实际执行本地 Go 测试。
