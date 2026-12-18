@@ -6833,3 +6833,70 @@ func TestExecutePreflightPreservesPendingExecutionWork(t *testing.T) {
 		t.Fatal("interpreter execution state was not clean after reuse")
 	}
 }
+
+
+func TestDictionaryScopeRemovalClearsBackingSlots(t *testing.T) {
+	for _, operation := range []string{"end", "cleardictstack"} {
+		t.Run(operation, func(t *testing.T) {
+			registry := NewStandardOperatorRegistry()
+			context, err := NewExecutionContext(4, 8, 30)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.InitializeDictionaries(registry); err != nil {
+				t.Fatal(err)
+			}
+			system, user := context.SystemDictionary, context.UserDictionary
+
+			temporary := make([]*object.Dictionary, 2)
+			for index := range temporary {
+				temporary[index], err = object.NewDictionary(1)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.DictionaryStack.Push(temporary[index]); err != nil {
+					t.Fatal(err)
+				}
+			}
+			backing := context.DictionaryStack.values[:cap(context.DictionaryStack.values)]
+			sentinel := object.Object{Kind: object.IntegerKind, Value: int64(303)}
+			if err := context.OperandStack.Push(sentinel); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := registry.Execute(operation, context); err != nil {
+				t.Fatalf("%s: %v", operation, err)
+			}
+
+			want := []*object.Dictionary{system, user}
+			if operation == "end" {
+				want = append(want, temporary[0])
+			}
+			if context.DictionaryStack.Len() != len(want) {
+				t.Fatalf("%s dictionary depth = %d, want %d", operation, context.DictionaryStack.Len(), len(want))
+			}
+			for index, dictionary := range want {
+				if context.DictionaryStack.values[index] != dictionary {
+					t.Fatalf("%s retained dictionary %d = %p, want %p", operation, index, context.DictionaryStack.values[index], dictionary)
+				}
+				if backing[index] != dictionary {
+					t.Fatalf("%s backing slot %d = %p, want %p", operation, index, backing[index], dictionary)
+				}
+			}
+			for index := len(want); index < len(backing); index++ {
+				if backing[index] != nil {
+					t.Fatalf("%s retained discarded dictionary reference in backing slot %d: %p", operation, index, backing[index])
+				}
+			}
+			if context.SystemDictionary != system || context.UserDictionary != user {
+				t.Fatalf("%s changed permanent dictionary metadata", operation)
+			}
+			if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+				t.Fatalf("%s changed unrelated operand: %#v, %v", operation, got, err)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("%s changed operand stack depth to %d", operation, context.OperandStack.Len())
+			}
+		})
+	}
+}
