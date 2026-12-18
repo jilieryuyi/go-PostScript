@@ -9392,9 +9392,10 @@ func TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts(t *te
 		name string
 		ref  lexer.BinaryArrayReference
 		length uint16
+		want string
 	}{
-		{name: "negative offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 0}},
-		{name: "negative length", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}, length: ^uint16(0)},
+		{name: "negative offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 0}, want: "binary array reference has negative offset or length"},
+		{name: "negative length with unrepresentable BOS length metadata", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}, want: "binary array reference length metadata does not match payload"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -9404,8 +9405,8 @@ func TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts(t *te
 			path := map[int]bool{0: true, 91: true}
 			_, err := binaryObjectNode(seq, 0, path, 99, position, position, 1)
 			syntaxErr, ok := err.(*SyntaxError)
-			if !ok || syntaxErr.Message != "binary array reference has negative offset or length" {
-				t.Fatalf("binaryObjectNode() error = %#v, want negative-reference error before cycle/depth handling", err)
+			if !ok || syntaxErr.Message != tt.want {
+				t.Fatalf("binaryObjectNode() error = %#v, want %q before cycle/depth handling", err, tt.want)
 			}
 			if syntaxErr.Position != position {
 				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
