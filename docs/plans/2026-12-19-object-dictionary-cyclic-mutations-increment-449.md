@@ -14,7 +14,7 @@ Lock down mutation and failure semantics around cyclic Dictionary values: replac
 - [x] Inspect CopyFrom candidate-building and capacity validation: mutation occurs only after the complete candidate fits.
 - [x] Inspect existing cycle test to keep related coverage together.
 - [x] Archive this incremental plan.
-- [ ] Add grouped replace/delete/repeated-copy/atomicity coverage.
+- [x] Add grouped replace/delete/repeated-copy/atomicity coverage.
 - [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
 - [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
 - [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
@@ -24,3 +24,11 @@ Append one focused test to object/object_test.go. Do not create another test fil
 
 ## Validation policy
 Do not report tests passed unless executed. Separate local validation from GitHub Actions outcomes.
+
+
+## Implementation record
+- Added `TestDictionaryCopyFromCyclicMutationAndFailureAtomicity` to `object/object_test.go`.
+- Covered two independent destinations copying the same cyclic source, replacement/deletion of a cyclic edge, repeated CopyFrom without duplicate keys, and insufficient-capacity failure preserving the destination snapshot.
+- Test commits: `7a8a8ce14732384361c5e9a9ee84ea992599f60a`, fixture capacity correction `bf6125a77eb95bc2556e795c6ed8b552378d99be`, and safe field-wise snapshot comparison `114fad2b9bdb043316afa72c80577006c90ce5ab`.
+- No production code changes and no new test files.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
