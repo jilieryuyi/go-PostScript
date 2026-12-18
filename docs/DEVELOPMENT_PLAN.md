@@ -1096,3 +1096,13 @@
 - [x] 覆盖不同起始偏移、部分重叠且后一个视图扩展区域、len/cap 保留、重叠记录共享快照地址、嵌套 []byte 隔离及源 backing array 隔离。
 - [x] 无新增测试文件、无生产代码修改；静态审查未发现可复现实现缺陷。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：无本地 Go 执行环境结果，未验证。
+
+
+### Increment 218 — Parser combined cyclic and overlapping BOS graph
+
+- [x] 审查 sequence seen-map、object-region populated 标记、嵌套切片区域预扫描和克隆顺序。
+- [x] 归档计划：`docs/plans/2026-12-18-parser-combined-cyclic-overlapping-bos-graph-increment-218.md`。
+- [x] 在既有 `parser/parser_test.go` 新增 `TestNewPreservesCombinedCyclicOverlappingBOSGraph`。
+- [x] 组合覆盖 A ↔ B 循环、BOS 对象切片部分重叠、嵌套 `[]any` 自循环、重复 `[]byte` 共享引用、快照与源存储隔离。
+- [x] 无新增测试文件、无生产代码修改；当前实现的 seen / populated 机制可闭合该组合引用图，未发现可复现缺陷。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：无本地 Go 执行结果，未验证。
