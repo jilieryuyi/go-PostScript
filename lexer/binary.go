@@ -18,6 +18,9 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 	if l == nil {
 		return Token{}, &LexError{Position: start, Message: "nil lexer"}
 	}
+	if l.off < 0 || l.off > len(l.src) {
+		return Token{}, &LexError{Position: start, Message: fmt.Sprintf("lexer offset %d is outside input bounds", l.off)}
+	}
 	if l.eof() {
 		return Token{}, &LexError{Position: start, Message: "unexpected end of input while scanning binary token"}
 	}
