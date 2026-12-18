@@ -626,11 +626,7 @@ func TestParseResolvedBOSSystemNamesEndToEnd(t *testing.T) {
 			return "", false
 		}
 	})
-	tokens, err := lexer.NewWithSystemNameResolver(source, resolver).All()
-	if err != nil {
-		t.Fatalf("lex resolved BOS names: %v", err)
-	}
-	program, err := New(tokens).Parse()
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
 	if err != nil {
 		t.Fatalf("parse resolved BOS names: %v", err)
 	}
