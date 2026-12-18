@@ -282,6 +282,42 @@ _ = program
 
 `ParseSource` 内部依次执行 Lexer 和结构化 Parser。词法错误原样返回，复合结构语法错误返回 `*parser.SyntaxError`。对于包含编码系统名称引用的二进制 PostScript 源码，可使用 `parser.ParseSourceWithSystemNameResolver(source, resolver)` 传入 `lexer.SystemNameResolver`。该 API 只负责解析，不执行 PostScript 程序；VM / Runtime 执行能力仍属于后续开发阶段。
 
+## PostScript object model
+
+The `object` package provides a structural object model for interpreter and VM layers. Convert a parsed program with:
+
+```go
+parsed, err := parser.ParseSource(source)
+if err != nil {
+    return err
+}
+objects, err := object.Convert(parsed)
+if err != nil {
+    return err
+}
+_ = objects
+```
+
+Conversion preserves scalar types, literal/executable name distinctions, composite object nesting, source spans, and unresolved encoded system names. Dictionary contents remain an ordered sequence until execution semantics validate and construct key/value pairs. Conversion does not execute PostScript code.
+
+## PostScript 对象模型
+
+`object` 包为后续解释器和虚拟机提供独立的结构化对象模型：
+
+```go
+parsed, err := parser.ParseSource(source)
+if err != nil {
+    return err
+}
+objects, err := object.Convert(parsed)
+if err != nil {
+    return err
+}
+_ = objects
+```
+
+转换过程保留标量类型、名称的字面量/可执行属性、复合对象嵌套关系、源码位置和未解析的编码系统名称。字典内容在执行语义校验并构造键值对之前，仍按原始顺序保存。转换过程不会执行 PostScript 代码。
+
 ## License
 
 License: to be determined.
