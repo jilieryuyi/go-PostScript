@@ -1077,3 +1077,12 @@ go test -cover ./...
 - P49-01 至 P49-04、P49-06：已完成。扩展 TestParseCompositePreconditionErrors 与 TestParseDictionaryPreconditionErrors，对所有非 nil Parser 的前置条件失败统一断言游标保持 0、嵌套深度保持调用前值；覆盖空 token 流、错误节点/分隔符、错误起始 token 和深度限制。
 - P49-05：待执行；需要实际运行 Parser tests 并采集覆盖率。
 - 仅扩展 parser/parser_test.go，无新增测试文件、无生产代码改动。覆盖率仍未测量。
+
+
+## 增量计划 2026-12-18-50：Parser 游标与结束位置辅助函数边界
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-50.md
+
+- P50-01 至 P50-05、P50-07：已完成。新增 TestParserCurrentAndEndPositionBoundaries，覆盖 current() 的 nil receiver、负游标、有效 Token、EOF、末尾和越界游标；覆盖 endPosition() 取当前 Token 起点、回退到最后 Token 终点、空流返回零位置；并验证辅助函数不修改游标。
+- P50-06：待执行；需要实际运行 Parser tests 并采集覆盖率。
+- 仅扩展 parser/parser_test.go，无新增测试文件、无生产代码改动。覆盖率仍未测量。
