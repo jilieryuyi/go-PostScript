@@ -5461,7 +5461,7 @@ func TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure(t *tes
 
 func TestParseRejectsTokensAfterEOFAtEOFPosition(t *testing.T) {
 	eofPosition := lexer.Position{Offset: 12, Line: 2, Column: 4}
-	trailingPosition := lexer.Position{Offset: 12, Line: 2, Column: 4}
+	trailingPosition := lexer.Position{Offset: 13, Line: 2, Column: 5}
 	p := New([]lexer.Token{
 		{Kind: lexer.Integer, Value: int64(7)},
 		{Kind: lexer.EOF, Start: eofPosition, End: eofPosition},
@@ -5480,5 +5480,8 @@ func TestParseRejectsTokensAfterEOFAtEOFPosition(t *testing.T) {
 	}
 	if syntaxErr.Position != eofPosition {
 		t.Errorf("error position = %+v, want EOF position %+v", syntaxErr.Position, eofPosition)
+	}
+	if p.pos != 2 {
+		t.Errorf("parser cursor after trailing-token error = %d, want 2 (immediately after EOF)", p.pos)
 	}
 }
