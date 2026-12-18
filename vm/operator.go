@@ -66,6 +66,8 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("exch", operatorExch)
 	_ = registry.Register("pop", operatorPop)
 	_ = registry.Register("clear", operatorClear)
+	_ = registry.Register("count", operatorCount)
+	_ = registry.Register("countdictstack", operatorCountDictStack)
 	_ = registry.Register("add", operatorAdd)
 	_ = registry.Register("sub", operatorSub)
 	_ = registry.Register("mul", operatorMul)
@@ -172,6 +174,16 @@ func operatorPop(context *ExecutionContext) error {
 func operatorClear(context *ExecutionContext) error {
 	context.OperandStack.Clear()
 	return nil
+}
+
+// operatorCount pushes the operand-stack depth before the result is added.
+func operatorCount(context *ExecutionContext) error {
+	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(context.OperandStack.Len())})
+}
+
+// operatorCountDictStack pushes the current dictionary-stack depth.
+func operatorCountDictStack(context *ExecutionContext) error {
+	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(context.DictionaryStack.Len())})
 }
 
 func numeric(value object.Object) (float64, bool) {
