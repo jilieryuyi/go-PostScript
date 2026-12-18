@@ -966,3 +966,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - CI Go Run #1395 与 Runner Diagnostic #664 均在无 steps 状态下失败；没有 Go 测试输出或 coverage artifact。
 - 本轮未执行 gofmt、go test、Race、Fuzz、Vet；Lexer / Parser 覆盖率仍未测量，100% 未验收。
 - 增量计划归档：`docs/plans/2026-12-18-parser-coverage-increment-12.md`。
+
+
+## 2026-12-18 — CI 文档-only 触发过滤修正
+
+- 复核发现 `.github/workflows/ci.yml` 的 push / pull_request 路径仍包含 `docs/**`，会导致每次计划/状态归档都重复创建无实际价值的 CI Job。
+- 已移除 docs 路径过滤项；Go 源码、模块文件和 workflow 变更仍触发 Go CI。提交：`3570cd89786770e62bee9e82098ad7b88d6bdfec`。
+- 修正不放宽任何测试或覆盖率门禁，也不把 Runner 启动失败当作源码测试失败。
