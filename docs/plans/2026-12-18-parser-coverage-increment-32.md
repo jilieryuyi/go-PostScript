@@ -24,3 +24,9 @@ The fuzz generator now inserts exactly those six bytes. A regression case verifi
 ## Verification boundary
 
 The source edits are recorded and will be read back from GitHub. Go tests, fuzz execution, and coverprofile generation remain pending until a runner actually starts executing steps. A workflow startup failure is not a source test result. Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
+
+
+### Runner result
+
+- Go CI #1418 (Run `50253933619`) and Runner Diagnostic #825 (Run `50253933625`) both completed with failure before allocating a runner; their Jobs API records `runner_id=0` and `steps=[]`.
+- No checkout, Go setup, test, fuzz, or coverage command ran. L32-05 remains pending; this is a runner allocation failure, not a source test failure.
