@@ -8093,8 +8093,8 @@ func TestInterpreterDeepMixedScopesUndefRedefineAndRollback(t *testing.T) {
 		t.Fatalf("Lookup after rollback = %#v, found=%v err=%v; want outer value 1", got, found, err)
 	}
 
-	if got, found, err := a.Get(key); err != nil || found {
-		t.Fatalf("A entry after undef = %#v, found=%v err=%v; want absent", got, found, err)
+	if got, found, err := a.Get(key); err != nil || !found || got.Value != int64(6) {
+		t.Fatalf("A entry after redefinition = %#v, found=%v err=%v; want 6", got, found, err)
 	}
 	if got, found, err := b.Get(key); err != nil || !found || got.Value != int64(3) {
 		t.Fatalf("B entry after nested operations = %#v, found=%v err=%v; want 3", got, found, err)
