@@ -1801,3 +1801,10 @@
 - No production code change or extra test file.
 - Plan: `docs/plans/2026-12-18-parser-nil-system-name-resolver-increment-234.md`.
 - Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+### Increment 235 — mixed BOS system-name resolver outcomes
+- Added an end-to-end mixed-result resolver test: resolved executable Type 3, unresolved literal Type 3, and resolved Type 6.
+- Verified one resolver call per reference in source order, plus resolved token values and unresolved encoded-name metadata.
+- No production code change or extra test file.
+- Plan: `docs/plans/2026-12-18-parser-mixed-system-name-resolution-increment-235.md`.
+- Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
