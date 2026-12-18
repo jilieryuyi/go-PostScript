@@ -20,7 +20,7 @@ Verify that Parser snapshots preserve pointer identity across multi-node cyclic 
 - [x] Add `TestNewPreservesCyclicBOSSequenceIdentity` to existing `parser/parser_test.go`, covering A -> B -> C -> A, repeated A references, detached pointers, and source-record isolation.
 - [x] Update development plan, status, and log.
 - [ ] Run gofmt and focused/full tests if a runnable checkout is available; otherwise leave validation unverified.
-- [ ] Inspect CI diagnostics; CI failure must not block subsequent increments.
+- [x] Inspect CI: Go CI Run 50322760104 / Job 155229626001 and Runner Diagnostic Run 50322759717 / Job 155229622422 both failed; Jobs API returned null logs URLs and null step details.
 
 ## Completion criteria
 
