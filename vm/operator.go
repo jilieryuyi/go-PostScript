@@ -1740,6 +1740,7 @@ func convertExecutable(value object.Object, executable bool) object.Object {
 	return value
 }
 func operatorCvx(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: cvx requires an available execution context and operand stack") }
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	value = normalizeRuntimeObject(value)
@@ -1748,6 +1749,7 @@ func operatorCvx(c *ExecutionContext) error {
 	return nil
 }
 func operatorCvlit(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: cvlit requires an available execution context and operand stack") }
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	value = normalizeRuntimeObject(value)
@@ -1831,6 +1833,9 @@ func operatorCvr(c *ExecutionContext) error {
 		result, err = parseNumericText(value, "cvr"); if err != nil { return err }
 	default:
 		return fmt.Errorf("vm: cvr requires an integer, real, or numeric string")
+	}
+	if math.IsNaN(result) || math.IsInf(result, 0) {
+		return fmt.Errorf("vm: cvr requires a finite real value")
 	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.RealKind, Value: result})
