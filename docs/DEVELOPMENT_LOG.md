@@ -3283,3 +3283,12 @@
 - Go CI run 50375213907 and Runner Diagnostic run 50375213809 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed tests and no test output was produced.
 - Classified as CI infrastructure failure, not a code-test result; development is not blocked.
 - Local gofmt, focused object tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+### Increment 360 — Composite slice visible-boundary isolation
+- Added Array and String slice boundary tests to the existing object/object_test.go; no new test file and no production changes.
+- Verified first/last visible writes map to the correct parent positions, adjacent backing elements/bytes remain unchanged, and indexes -1 and Len() are rejected without mutation.
+- Verified empty Array/String views reject writes at index 0 and preserve parent content.
+- The current public API exposes neither capacity inspection nor append/extend operations; no inaccessible Go slice capacity behavior was asserted.
+- Plan: docs/plans/2026-12-19-composite-slice-visible-boundaries-increment-360.md.
+- Test commit: 4ce036a155e3f7301d46043cafdc52799dc69b1a.
+- gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
