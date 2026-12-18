@@ -711,3 +711,13 @@
 - Plan: docs/plans/2026-12-18-parser-nested-dictionary-rollback-increment-148.md.
 - Test commit: e27825a5faeb9d177d8dcfda160f2139c74b68d4.
 - gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
+
+## 2026-12-18 — Parser mixed composite failure rollback increment 149
+
+- Audited existing mixed-tree order, same-kind nested rollback, and composite depth-boundary tests to avoid duplication.
+- Added TestParseMixedCompositeFailureRollsBackAndCachesError for Array → Procedure → Dictionary → Array nesting with a mismatched ProcedureEnd inside the innermost Array.
+- Asserted exact error position/message, rollback to top-level cursor zero, depth restoration, and cached error identity/state stability on repeated Parse.
+- Reused parser/parser_test.go; no new test files and no production changes.
+- Plan: docs/plans/2026-12-18-parser-mixed-composite-failure-increment-149.md.
+- Test commit: ea38f4eed97b29de162cfa6bea4c677a9827bce7.
+- gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
