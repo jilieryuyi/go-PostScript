@@ -5696,6 +5696,7 @@ func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 			source: []byte{143, '\r', '\n'},
 			wantKind: EOF,
 			wantNext: Position{Offset: 3, Line: 2, Column: 1},
+			wantEnd: Position{Offset: 3, Line: 2, Column: 1},
 		},
 		{
 			name: "short-string-truncated-payload-prefix-remains-unconsumed",
