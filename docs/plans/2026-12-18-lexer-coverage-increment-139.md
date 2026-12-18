@@ -14,3 +14,9 @@ Branch: main
 ## Verification boundary
 
 No Go command has been executed for this increment at planning time. CI failures with missing steps/logs and local GitHub DNS failures are recorded separately; they do not establish source-test failures. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+## Verification update
+
+- Go CI #1669 (run 50300323378, job 155152466086) and Runner Diagnostic #1283 (run 50300323441, job 155152465763) failed without job steps or logs_url; local Go test execution is not established. The CI test head was `cced5d4c2e3002fae270ba0cc25bf3b22c3c407d`.
+
+`gofmt`, focused Lexer tests, `go test ./...`, and independent coverage were not executed. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
