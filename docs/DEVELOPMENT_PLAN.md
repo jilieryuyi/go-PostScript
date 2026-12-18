@@ -623,3 +623,15 @@
 - [x] 增量计划及开发状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+ 
+### Increment 154 — BOS array executable attribute locality
+
+- [x] 审计 BOS Type 9 数组引用与 AST Executable 映射，确认需要补充跨 BOS wrapper / 引用数组 / Atom 的组合断言。
+- [x] 新增 TestParseBOSArrayExecutableAttributesRemainLocal。
+- [x] 覆盖 BOS wrapper Executable=true、根引用数组 Executable=false、嵌套引用数组 Executable=false。
+- [x] 验证嵌套字面名称与同级可执行名称各自保留属性，不受父数组或兄弟节点影响。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划及开发状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
