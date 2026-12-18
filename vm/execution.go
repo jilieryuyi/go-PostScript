@@ -191,34 +191,59 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		return fmt.Errorf("vm: incomplete interpreter")
 	}
 	if program == nil { return fmt.Errorf("vm: nil object program") }
+	context := i.Context
+	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
+	if context.DictionaryStack == nil { return fmt.Errorf("vm: nil dictionary stack") }
+	if err := context.DictionaryStack.validateEntries(); err != nil {
+		return fmt.Errorf("vm: invalid dictionary stack: %w", err)
+	}
+	if _, err := context.permanentDictionaryDepth(); err != nil {
+		return fmt.Errorf("vm: invalid permanent dictionary state: %w", err)
+	}
+	if context.ExecutionStack == i.ExecutionStack {
+		return fmt.Errorf("vm: interpreter execution stack is already attached to context")
+	}
 	if i.ExecutionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
 	defer i.ExecutionStack.Clear()
 
-	// A failed execution must not leak dictionary scopes into a later call.
-	// Preserve exact entries because failure can happen after an end operator
-	// has already popped a dictionary that was present at entry.
-	dictionaryStack := i.Context.DictionaryStack
-	var dictionariesAtEntry []*object.Dictionary
-	if dictionaryStack != nil {
-		dictionariesAtEntry = append(dictionariesAtEntry, dictionaryStack.values...)
-	}
+	// Preserve stack identities across arbitrary registered operator callbacks.
+	// Dictionary entries are additionally rolled back on failure, because an
+	// error may occur after an end operator has popped a caller-owned scope.
+	operandStack := context.OperandStack
+	dictionaryStack := context.DictionaryStack
+	previousExecutionStack := context.ExecutionStack
+	dictionariesAtEntry := append([]*object.Dictionary(nil), dictionaryStack.values...)
 	defer func() {
-		if executeErr == nil || dictionaryStack == nil {
-			return
+		integrityChanged := false
+		if context.OperandStack != operandStack {
+			context.OperandStack = operandStack
+			integrityChanged = true
 		}
-		for n := range dictionaryStack.values {
-			dictionaryStack.values[n] = nil
+		if context.DictionaryStack != dictionaryStack {
+			context.DictionaryStack = dictionaryStack
+			integrityChanged = true
 		}
-		dictionaryStack.values = append(dictionaryStack.values[:0], dictionariesAtEntry...)
+		if context.ExecutionStack != i.ExecutionStack {
+			integrityChanged = true
+		}
+		context.ExecutionStack = previousExecutionStack
+		if executeErr != nil {
+			for n := range dictionaryStack.values { dictionaryStack.values[n] = nil }
+			dictionaryStack.values = append(dictionaryStack.values[:0], dictionariesAtEntry...)
+		}
+		if integrityChanged && executeErr == nil {
+			executeErr = fmt.Errorf("vm: operator replaced an execution context stack")
+		}
 	}()
 
-	previousExecutionStack := i.Context.ExecutionStack
-	i.Context.ExecutionStack = i.ExecutionStack
-	defer func() { i.Context.ExecutionStack = previousExecutionStack }()
+	context.ExecutionStack = i.ExecutionStack
 	for n := len(program.Objects)-1; n >= 0; n-- {
 		if err := i.ExecutionStack.Push(program.Objects[n]); err != nil { i.ExecutionStack.Clear(); return err }
 	}
 	for i.ExecutionStack.Len() > 0 {
+		if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != i.ExecutionStack {
+			return fmt.Errorf("vm: operator replaced an execution context stack")
+		}
 		current, err := i.ExecutionStack.Pop()
 		if err != nil { return err }
 		if current.Kind == object.InvalidKind {
