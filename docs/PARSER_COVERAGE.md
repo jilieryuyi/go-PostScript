@@ -386,3 +386,9 @@
 - Test is colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-top-level-isolation-increment-158.md.
 - Tests and coverage remain pending; no pass percentage is claimed.
 undefinedundefinedundefined
+
+## Increment 233 — resolver-aware source parsing lexical failure
+- [x] Added an end-to-end resolver-aware source parsing test with two BOS system-name references followed by malformed string syntax.
+- [x] Checks resolver invocation order, nil partial Program, and preservation of the original lexical error type / position / message.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no new test file.
+- [ ] Runtime execution and coverage measurement remain unverified.
