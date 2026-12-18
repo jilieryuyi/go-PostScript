@@ -69,6 +69,7 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("count", operatorCount)
 	_ = registry.Register("countdictstack", operatorCountDictStack)
 	_ = registry.Register("countexecstack", operatorCountExecStack)
+	_ = registry.Register("execstack", operatorExecStack)
 	_ = registry.Register("add", operatorAdd)
 	_ = registry.Register("sub", operatorSub)
 	_ = registry.Register("mul", operatorMul)
@@ -193,6 +194,32 @@ func operatorCountExecStack(context *ExecutionContext) error {
 		return fmt.Errorf("vm: execution stack is unavailable")
 	}
 	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(context.ExecutionStack.Len())})
+}
+
+// operatorExecStack copies pending executable work to the operand stack in
+// bottom-to-top order. Private VM control markers are intentionally hidden.
+func operatorExecStack(context *ExecutionContext) error {
+	if context.ExecutionStack == nil {
+		return fmt.Errorf("vm: execstack requires an active interpreter")
+	}
+	pending := make([]object.Object, 0, context.ExecutionStack.Len())
+	for _, value := range context.ExecutionStack.values {
+		if value.Kind == object.InvalidKind {
+			if _, internal := value.Value.(*executionMarker); internal {
+				continue
+			}
+		}
+		pending = append(pending, value)
+	}
+	if context.OperandStack.Len()+len(pending) > context.OperandStack.Limit() {
+		return ErrStackOverflow
+	}
+	for _, value := range pending {
+		if err := context.OperandStack.Push(value); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func numeric(value object.Object) (float64, bool) {
