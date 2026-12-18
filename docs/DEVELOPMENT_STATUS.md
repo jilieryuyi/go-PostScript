@@ -1684,3 +1684,16 @@
 - 计划归档：`docs/plans/2026-12-18-vm-strings-increment-84.md`。
 - Increment 84 CI：Go CI `50273493390` 与 Runner Diagnostic `50273493583` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`），不是源码测试结果；容器无法解析 github.com，未执行 gofmt / go test / race / vet / fuzz。
 - Increment 84 最新 CI：Go CI `50273708523` 与 Runner Diagnostic `50273708536` 均 `runner_id=0`、`steps=0`，未启动 Runner；新增 string putinterval 和空 seek search 边界测试，仍未实际执行本地 Go 测试。
+
+
+## 2026-12-18 — VM object types, access, and conversions increment 85
+
+- 新增 `type`，为标量、名称、数组/过程、字典、运算符和 null 返回 PostScript 类型名。
+- 新增 `readonly`、`executeonly`、`noaccess`，支持运行时数组、字符串和字典；字典访问权限现在由 Dictionary 自身维护，读写 API 执行权限检查。
+- 新增 `Array.ExecutableValues`，确保 execute-only 数组仍可执行，但不能普通读取。
+- 运行时字面量数组在进入操作数栈时物化为共享 `object.Array` 引用，避免 dup 后的别名丢失权限变化。
+- 新增 `cvx` / `cvlit`，支持名称种类和复合对象执行属性转换；新增 `cvi` / `cvr` / `cvn`，支持数值转换、字符串解析和名称转换。
+- 测试集中追加到 `vm/vm_test.go`，覆盖类型名、数组别名权限、字典权限、execute-only 执行、名称/数组转换、数值转换和错误时栈保留。
+- `cvs` / `cvrs` 因字符串缓冲区及返回子串语义需独立确认，明确延期到后续增量，不用近似实现。
+- 尚未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不宣称测试通过。
+- 计划归档：`docs/plans/2026-12-18-vm-object-conversions-increment-85.md`。
