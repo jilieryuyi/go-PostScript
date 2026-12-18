@@ -2524,3 +2524,13 @@
 - Test commit: `9e26e139d72f84769d78aa1e7f7d8b4d785198a8`.
 - Validation: local gofmt, focused VM test, and `go test ./...` have not been executed and remain unverified.
 - CI: Go CI run 50357167451 and Runner Diagnostic run 50357167534 both concluded `failure`; both jobs returned `steps: null`. No test output is available, so the workflow result is not treated as a code-test failure. CI failure is non-blocking.
+
+
+### Increment 305 — Operator failure after context mutation
+- Audited existing coverage first: stack-pointer replacement on successful callbacks, dictionary-stack rollback after errors, and preservation of completed operand effects were already tested separately.
+- Added `TestExecuteOperatorFailureRestoresContextAfterStackMutation` to existing `vm/vm_test.go`. The custom operator pushes onto the original operand and dictionary stacks, replaces all three context stack pointers, and then returns a sentinel error.
+- The regression asserts that Execute preserves the wrapped sentinel error, restores the original operand/dictionary/execution stack identities, rolls dictionary entries back to their entry snapshot, preserves the completed operand value (the operand stack is intentionally not transactional), and permits a subsequent successful Execute using the original stacks.
+- No production change or new test file was needed.
+- Plan: `docs/plans/2026-12-19-operator-failure-context-mutation-increment-305.md`.
+- Test commit: `1e9b737ea43154a91ed6d24260adaa119101e427`.
+- Validation: local gofmt, focused VM test, and `go test ./...` have not been executed and remain unverified. The initial push-workflow lookup returned no runs; follow-up inspection is pending.
