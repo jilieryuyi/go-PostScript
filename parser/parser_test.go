@@ -11356,3 +11356,58 @@ func TestParseSourceBOSNestedArraysWithInlinePayloads(t *testing.T) {
 		t.Errorf("root sibling = %#v, want shared string abc", root.Children[1])
 	}
 }
+
+
+// TestParseSourceWithSystemNameResolverNestedBOSArrays verifies system-name
+// references are resolved in traversal order when they are nested in BOS arrays.
+func TestParseSourceWithSystemNameResolverNestedBOSArrays(t *testing.T) {
+	record := func(objectType byte, executable bool, index uint32) []byte {
+		first := objectType
+		if executable {
+			first |= 0x80
+		}
+		out := make([]byte, 8)
+		out[0] = first
+		binary.BigEndian.PutUint16(out[2:4], 0xffff)
+		binary.BigEndian.PutUint32(out[4:8], index)
+		return out
+	}
+	payload := bosParserObject(9, 1, 8, false) // root -> nested array record
+	payload = append(payload, bosParserObject(9, 3, 16, false)...) // nested -> three name records
+	payload = append(payload, record(3, true, 17)...)
+	payload = append(payload, record(3, false, 18)...)
+	payload = append(payload, record(6, true, 19)...)
+	source := []byte{128, 1, 0, 0}
+	binary.BigEndian.PutUint16(source[2:4], uint16(4+len(payload)))
+	source = append(source, payload...)
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return fmt.Sprintf("nested-%d", index), true
+	})
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{17, 18, 19}) {
+		t.Fatalf("resolver calls = %v, want [17 18 19] in nested traversal order", calls)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("program = %#v, want one root array with one nested array", program)
+	}
+	nested := program.Nodes[0].Children[0]
+	if nested.Kind != ArrayNode || len(nested.Children) != 3 {
+		t.Fatalf("nested node = %#v, want three resolved name children", nested)
+	}
+	children := nested.Children
+	if children[0].Token.Kind != lexer.Name || children[0].Token.Value != "nested-17" || !children[0].Executable {
+		t.Errorf("nested executable Type 3 name = %#v", children[0])
+	}
+	if children[1].Token.Kind != lexer.LiteralName || children[1].Token.Value != "nested-18" || children[1].Executable {
+		t.Errorf("nested literal Type 3 name = %#v", children[1])
+	}
+	if children[2].Token.Kind != lexer.ImmediatelyEvaluatedName || children[2].Token.Value != "nested-19" || children[2].Executable {
+		t.Errorf("nested Type 6 name = %#v", children[2])
+	}
+}
