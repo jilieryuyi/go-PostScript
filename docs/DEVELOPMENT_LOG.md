@@ -1973,3 +1973,11 @@
 - Executeonly/noaccess `load/where` failures must preserve the lookup key on the operand stack.
 - The object-level access enforcement was already present; this increment adds coverage only, without production changes or a new test file.
 - Local gofmt/Go tests were not executed; no passing test claim is made. CI remains non-blocking.
+
+
+### Increment 257 — core dictionary operators
+- Implemented dictionary support for `length`, `get`, and `put`.
+- Implemented and registered `maxlength`, `known`, and `undef` using existing dictionary capacity, lookup, and deletion APIs.
+- Added consolidated VM regression coverage for entry count/capacity, lookup/update/existence/deletion, missing-key behavior, and readonly write/delete failure atomicity.
+- Kept tests in the existing `vm/vm_test.go`; no new test file was created.
+- Runtime validation remains subject to CI runner availability; no unverified pass claim.
