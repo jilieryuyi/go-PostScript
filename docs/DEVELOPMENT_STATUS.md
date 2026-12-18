@@ -2092,3 +2092,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 完整 fixture 先验证可解析；每个截断前缀要求返回起始位置正确的 `*LexError`。
 - [x] 测试仍集中于 `lexer/lexer_test.go`，没有新增测试文件或生产代码改动。
 - [ ] gofmt、定向测试、全量测试、Race / Vet 和覆盖率尚未执行，未验证。
+
+
+### Increment 225 — CI 诊断
+
+- Go CI Run 50326643262 / Job 155243187453、Runner Diagnostic Run 50326643184 / Job 155243185820 均失败，Jobs API 返回空 steps，没有可用步骤日志。
+- CI 结果无法判断新增测试是否通过；本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行。
+- 代码及计划归档已完成，测试验证状态仍为未验证；CI 故障不阻塞后续增量。
