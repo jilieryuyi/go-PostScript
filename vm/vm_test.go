@@ -3831,8 +3831,6 @@ func TestInterpreterExecStackInsideControlScopes(t *testing.T) {
 				{Kind: object.ProcedureKind, Children: []object.Object{
 					{Kind: object.IntegerKind, Value: int64(4)},
 					{Kind: object.OperatorKind, Value: "array"},
-					{Kind: object.IntegerKind, Value: int64(4)},
-					{Kind: object.OperatorKind, Value: "array"},
 					{Kind: object.OperatorKind, Value: "execstack"},
 					{Kind: object.OperatorKind, Value: "countexecstack"},
 				}},
@@ -3845,8 +3843,6 @@ func TestInterpreterExecStackInsideControlScopes(t *testing.T) {
 			name: "loop marker hidden but pending exit visible",
 			program: []object.Object{
 				{Kind: object.ProcedureKind, Children: []object.Object{
-					{Kind: object.IntegerKind, Value: int64(4)},
-					{Kind: object.OperatorKind, Value: "array"},
 					{Kind: object.IntegerKind, Value: int64(4)},
 					{Kind: object.OperatorKind, Value: "array"},
 					{Kind: object.OperatorKind, Value: "execstack"},
@@ -3864,10 +3860,8 @@ func TestInterpreterExecStackInsideControlScopes(t *testing.T) {
 				{Kind: object.ProcedureKind, Children: []object.Object{
 					{Kind: object.IntegerKind, Value: int64(4)},
 					{Kind: object.OperatorKind, Value: "array"},
-					{Kind: object.OperatorKind, Value: "countexecstack"},
-					{Kind: object.IntegerKind, Value: int64(4)},
-					{Kind: object.OperatorKind, Value: "array"},
 					{Kind: object.OperatorKind, Value: "execstack"},
+					{Kind: object.OperatorKind, Value: "countexecstack"},
 				}},
 				{Kind: object.NameKind, Value: "stopped", Executable: true},
 			},
