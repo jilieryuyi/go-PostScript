@@ -389,6 +389,9 @@ func operatorDiv(c *ExecutionContext) error {
 
 // operatorDict creates a dictionary with the requested maximum entry count.
 func operatorDict(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: dict requires an available execution context and operand stack")
+	}
 	size, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	n, ok := size.Value.(int64)
@@ -403,6 +406,12 @@ func operatorDict(c *ExecutionContext) error {
 
 // operatorDef defines a literal name in the current dictionary.
 func operatorDef(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
+		return fmt.Errorf("vm: def requires available execution, operand, and dictionary stacks")
+	}
+	if err := c.DictionaryStack.validateEntries(); err != nil {
+		return err
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	name, err := c.OperandStack.Peek(1)
@@ -507,6 +516,12 @@ func operatorLoad(c *ExecutionContext) error {
 // operatorStore replaces the nearest existing definition, or defines in the
 // current dictionary when the key is not present in the dictionary stack.
 func operatorStore(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
+		return fmt.Errorf("vm: store requires available execution, operand, and dictionary stacks")
+	}
+	if err := c.DictionaryStack.validateEntries(); err != nil {
+		return err
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	key, err := c.OperandStack.Peek(1)
