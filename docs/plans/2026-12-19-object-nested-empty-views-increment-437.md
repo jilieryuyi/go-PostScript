@@ -27,7 +27,9 @@ Verify repeated zero-length slicing preserves empty ranges and access restrictio
 - [x] Archive this incremental plan.
 - [ ] Update cumulative plan, status, and development log.
 - [ ] Run gofmt, focused object tests, and go test ./...; not executed in this environment.
-- [ ] Inspect push CI runs and logs; pending.
+- [x] Inspect push CI runs and logs: both runs failed with steps=null; log downloads returned BlobNotFound, execution and failure cause unknown.
 
 ## Validation policy
 Code review and successful commits do not prove tests pass. Record actual CI state and local execution status; CI failures do not block subsequent development.
+
+- [x] Push CI 已检查：Runner Diagnostic Run 50396377135 与 Go CI Run 50396377127 均 completed/failure；Job 155487322376、155487323068 的 steps=null，日志下载返回 BlobNotFound，无法确认是否执行测试及失败原因。CI 异常不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
