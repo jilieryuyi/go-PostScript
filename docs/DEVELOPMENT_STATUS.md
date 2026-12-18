@@ -1625,3 +1625,13 @@
 - 回归测试追加至 `vm/vm_test.go`，覆盖嵌套字典、缺失键和内置运算符遮蔽。
 - 本轮未执行 Go 命令；gofmt、go test、race、vet、fuzz 和覆盖率仍待可执行环境验证。
 - 计划归档：`docs/plans/2026-12-18-vm-dictionary-increment-79.md`。
+
+
+## 2026-12-18 — VM standard dictionary bootstrap increment 80
+
+- 新增 `object.OperatorKind`，用于表达系统字典中的内置可执行运算符对象。
+- `OperatorRegistry.Names` 提供稳定排序的运算符名称；`ExecutionContext.InitializeDictionaries` 创建并填充 `systemdict`，同时创建 `userdict`，按 systemdict 在下、userdict 在上的顺序压栈。
+- `NewInterpreter` 在字典栈为空且容量至少为 2 时自动初始化；调用方已有非空字典栈不被覆盖。系统字典运算符通过 OperatorRegistry 执行。
+- 新增 `systemdict` / `userdict` 操作符及初始化、运算符条目、算术执行、访问和调用方栈保留测试；测试仍集中于 `vm/vm_test.go`。
+- 计划归档：`docs/plans/2026-12-18-vm-standard-dictionaries-increment-80.md`。
+- 本轮未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不能宣称测试通过。Lexer / Parser 100% 语句覆盖率仍未验收。
