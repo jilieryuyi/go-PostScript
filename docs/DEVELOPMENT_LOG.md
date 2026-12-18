@@ -1,3 +1,13 @@
+
+
+## 2026-12-18 — VM executable-name alias regression
+
+- 审查 `vm/execution.go` 的动态名称解析路径：名称在字典中找到后，非 OperatorKind 值交由 `scheduleObject` 入执行栈；可执行 NameKind 应再次触发字典解析。
+- 在原有 `vm/vm_test.go` 新增 `TestInterpreterResolvesExecutableNameAliasesThroughDictionaries`，通过 `sum` 指向可执行名称 `add` 的别名验证递归名称解析与操作符执行，预期 19 + 23 = 42，栈清空。
+- 代码提交 `0654ddc367e5edcf333e5b675a86a9f45d0aeee7`；未改生产代码，未新增测试文件。
+- CI Run #1571（`50277681225`）Job `155075647341` 与 Runner Diagnostic #1185（`50277680926`）Job `155075645137` 均失败且无 steps。没有实际测试执行证据，测试不标记为通过。
+- 计划已归档至 `docs/plans/2026-12-18-development-increment-03.md`。
+
 ## 2026-12-18 — Parser resolver public-entry integration test
 
 - 审查 `ParseSourceWithSystemNameResolver` 的完整调用链：Parser API → `lexer.NewWithSystemNameResolver` → 二进制系统名称 token → AST atom。
