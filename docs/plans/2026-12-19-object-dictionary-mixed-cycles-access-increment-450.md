@@ -15,7 +15,7 @@ Extend cycle coverage across Array and Procedure containers and specify CopyFrom
 - [x] Inspect Dictionary CopyFrom access checks and candidate commit point.
 - [x] Inspect existing Array and Procedure reference tests for established object construction APIs.
 - [x] Archive this incremental plan.
-- [ ] Add mixed Array/Procedure cycle and access-boundary tests.
+- [x] Add mixed Array/Procedure cycle and access-boundary tests.
 - [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
 - [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
 - [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
@@ -25,3 +25,11 @@ Append one grouped test to object/object_test.go; keep Dictionary graph coverage
 
 ## Validation policy
 Do not report tests passed unless executed. Distinguish CI results from local validation.
+
+
+## Implementation record
+- Added `TestDictionaryCopyFromMixedCompositeCyclesAndAccess` to `object/object_test.go`.
+- Covers repeated Dictionary pointers carried through direct values, Array elements, and Procedure.Children; peer mutation remains visible through each route; the peer back-edge still targets source.
+- Covers rejection of ExecuteOnly source, ReadOnly destination, and ExecuteOnly self-copy; rejection leaves destination membership unchanged.
+- Test commits: `f9c2662741691531a3c4b84316a5b3bc70b4afdf`, followed by destination capacity correction `e4610ca8f2cdf16e5a698145a1514c9b09184cd7`.
+- No production changes and no new test files. Local gofmt and Go tests have not been executed; validation remains unverified.
