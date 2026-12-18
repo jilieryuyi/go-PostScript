@@ -1783,3 +1783,7 @@
 - Avoided redundant tests and additional files; no production change was warranted.
 - Plan: `docs/plans/2026-12-18-lexer-plrm-system-name-domain-increment-232.md`.
 - Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+### Increment 232 — CI diagnostics
+- Go CI Run 50328739937 / Job 155250478324 and Runner Diagnostic Run 50328739755 / Job 155250476526 both failed; the Jobs API returned `logs_url: null` and `steps: null`.
+- No test-level result can be inferred. Local test execution and coverage remain unverified; CI failure does not block the next increment.
