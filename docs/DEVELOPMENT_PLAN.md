@@ -1131,3 +1131,12 @@ go test -cover ./...
 - P55-01 至 P55-05、P55-07：已完成；覆盖 Objects len=0/cap=1 时隐藏容量尾部对象记录及其可变 byte payload 的深拷贝隔离；测试集中在 parser/parser_test.go。
 - P55-06：待执行；需要真实运行 Parser tests 并采集 coverprofile。
 - 本轮仅增加测试与计划文档，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未验收。
+
+
+## 增量计划 2026-12-18-56：Parser empty byte payload in zero-length BOS tail
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-56.md
+
+- P56-01 至 P56-06、P56-08：已完成；补充 BOS Objects len=0/cap=1 的隐藏对象记录中，非 nil、len=0、cap>0 的 []byte payload 克隆语义，验证容量保留、底层存储隔离及双向修改隔离；测试集中在 parser/parser_test.go。
+- P56-07：待执行；需要真实运行 Parser tests 并采集 coverprofile。
+- 本轮仅增加测试与计划文档，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未验收。
