@@ -4537,3 +4537,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-copy-string-overlap-increment-398.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI run 50385545128、Runner Diagnostic run 50385545097 均失败且 job `steps=null`，没有实际验证步骤；归类为 CI/Runner 基础设施故障，不阻塞开发。
+
+
+### Increment 399 — VM String copy 字节语义与别名边界
+- [x] 在既有 `TestCopySupportsOperandStackAndArrayDestinations` 中覆盖 UTF-8 多字节字符串按字节复制。
+- [x] 覆盖 String self-copy，验证返回原对象且内容不变。
+- [x] 覆盖空源到空目标、空源到非空目标，验证目标内容不变且返回目标对象。
+- [x] 覆盖空字符串场景下 NoAccess 源与 ReadOnly 目标仍被拒绝，失败时操作数栈不变。
+- [x] 未新增测试文件，未修改生产代码。
+- [x] 计划归档：`docs/plans/2026-12-19-vm-string-copy-byte-alias-increment-399.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
+- [ ] Push CI 结果待检查；CI/Runner 故障不阻塞开发。
