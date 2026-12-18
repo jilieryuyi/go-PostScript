@@ -260,3 +260,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Jobs API 返回 `steps=null`、`logs_url=null`；单独查询该 Job steps 返回空数组。
 - 最终空白规范化提交未返回新的 workflow run 或 status checks。没有 Go 命令/测试日志，无法归因为代码测试失败，也不能声称测试通过。
 - gofmt、go test ./parser、go test ./... 和 coverprofile 仍待实际执行。
+
+
+## 2026-12-18 Parser 交叉回边强连通循环图增量 109
+
+- [x] 增加三节点强连通对象图 A → B → C → {A, B}，根节点分别从 A、B、C 三个入口进入同一组件。
+- [x] 在三个组件入口之后追加越界数组引用，验证递归遍历完成后触发预期范围 SyntaxError。
+- [x] 失败后逐项验证调用方 path map 的 key 存在性和值保持不变。
+- [x] 将末尾对象修复为整数 43，复用同一对象图和 map 重试；验证三个入口均展开为数组，末尾整数正确。
+- [x] 复用 `parser/parser_test.go` 既有路径恢复测试，无新增测试文件或顶层测试函数。
+- [x] 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-109.md`。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
