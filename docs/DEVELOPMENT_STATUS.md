@@ -5801,3 +5801,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
 - [ ] CI 待查询。
 - 计划归档：docs/plans/2026-12-19-vm-string-putinterval-access-atomicity-increment-489.md。
+
+- Increment 489 CI 复查：Go CI #2223、Runner Diagnostic #1837 均失败（代码提交 09fbdd66）。尚未执行本地 gofmt/Go 测试；记录失败但不臆测根因。
