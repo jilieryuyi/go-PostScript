@@ -1147,3 +1147,11 @@
 - 逐函数映射 Lexer 的 Next / All、Word / Name、String / Hex / ASCII85、数字语法与范围转换；现有集中测试已有对应主要边界矩阵，未确认新的独立缺口。
 - Go CI #1402 的 Job 重试后处于 queued；当前没有可读取的 steps、logs 或 coverage artifact。
 - 本轮未执行 Go tests、Race、Fuzz、Vet；未生成 coverprofile；100% 解析覆盖率未验收。
+
+
+## 2026-12-18 — 二进制 Token 扫描器入口状态防护增量 20
+
+- 新增 `docs/plans/2026-12-18-parser-coverage-increment-20.md`。
+- `scanBinary` 增加 offset 范围检查，避免非法负偏移进入 `peek()`；现有 `TestScanBinaryEntryGuards` 新增负偏移和超长偏移场景，并验证失败时不修改 offset。
+- 生产代码、测试代码均已提交 main 并回读确认。
+- Go tests / Race / Fuzz / Vet 未执行；没有 coverage profile；100% 语句覆盖率未验收。
