@@ -2477,3 +2477,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 新提交 CI 状态待检查；Runner 故障不阻塞后续开发。
 
 - Increment 264 CI：Go CI run `50340313467`（job `155290821880`）和 Runner Diagnostic run `50340313418`（job `155290821379`）均失败，steps 为空，没有实际执行 Go 测试。gofmt、定向测试、`go test ./...` 仍待验证，不标记为通过。CI Runner 故障不阻塞后续开发。
+
+
+### Increment 265 — execstack 标准语义修正与解释器集成
+- [x] 对照 PostScript Language Reference 修正 `execstack`：输入为数组，数组下标 0 写入执行栈底部对象，下标 n-1 写入顶部对象，返回已填充前缀的子数组。
+- [x] 修正上一轮接口偏差：要求可写数组，保留执行栈原状，返回共享前缀子数组。
+- [x] 增加数组过短、只读数组、执行栈缺失、内部标记隔离、操作数保留和数组写入原子性测试。
+- [x] 增加解释器集成测试，验证执行中的待处理程序对象可被快照，同时程序继续正常执行。
+- [x] 测试继续集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-execstack-contract-increment-265.md`。
+- [ ] 本地 gofmt 和 Go 测试尚未执行：当前环境无法解析 github.com，仓库无法检出；不宣称测试通过。
+- [ ] 新提交 CI 状态待检查；Runner 故障不阻塞后续开发。
