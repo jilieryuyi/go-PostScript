@@ -5816,3 +5816,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 计划归档：docs/plans/2026-12-19-vm-array-interval-access-increment-490.md。
 
 - Increment 490 CI 复查：Go CI #2224、Runner Diagnostic #1838 均失败（代码提交 1e923515）。本地 gofmt/Go 测试尚未执行，不标记通过，也不臆测失败根因。
+
+
+## 2026-12-19 — Increment 491: Array putinterval 重叠视图快照语义
+- [x] 在既有 vm/vm_test.go 增加重叠区间测试。
+- [x] 覆盖 managed Array 与 inline Children 两种表示。
+- [x] 分别覆盖前向重叠和后向重叠，验证最终底层数据。
+- [x] 验证成功后操作数栈正确消费。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-array-putinterval-overlap-increment-491.md。
