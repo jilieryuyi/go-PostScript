@@ -206,3 +206,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
 - [ ] Record CI outcome.
 - Plan archive: docs/plans/2026-12-19-vm-array-putinterval-overlap-increment-491.md.
+
+- Batch 17 CI follow-up: Go CI #2225 and Runner Diagnostic #1839 failed for implementation commit ed50c688. Local tests not run; cause not inferred.
