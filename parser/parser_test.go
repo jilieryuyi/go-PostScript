@@ -5249,6 +5249,67 @@ func TestCloneTokenValuePreservesMutuallyRecursiveInterfaceSlices(t *testing.T) 
 	}
 }
 
+// TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens verifies
+// that one snapshot context clones a mutually recursive pair exactly once.
+func TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens(t *testing.T) {
+	first := &lexer.BinaryObjectSequence{
+		TokenType: 128,
+		Tag:       11,
+		Objects:   make([]lexer.BinaryObject, 1),
+	}
+	second := &lexer.BinaryObjectSequence{
+		TokenType: 129,
+		Tag:       22,
+		Objects:   make([]lexer.BinaryObject, 1),
+	}
+	first.Objects[0] = lexer.BinaryObject{Type: 1, Value: second}
+	second.Objects[0] = lexer.BinaryObject{Type: 1, Value: first}
+
+	parser := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first},
+		{Kind: lexer.BinaryObjectSequence, Value: second},
+	})
+
+	clonedFirst, ok := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok || clonedFirst == nil {
+		t.Fatalf("first token payload = %#v, want cloned sequence", parser.tokens[0].Value)
+	}
+	clonedSecond, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	if !ok || clonedSecond == nil {
+		t.Fatalf("second token payload = %#v, want cloned sequence", parser.tokens[1].Value)
+	}
+	if clonedFirst == first || clonedSecond == second {
+		t.Fatal("New retained a caller-owned BinaryObjectSequence pointer")
+	}
+	firstEdge, ok := clonedFirst.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok || firstEdge != clonedSecond {
+		t.Fatalf("first cloned edge = %#v, want second token's cloned sequence", clonedFirst.Objects[0].Value)
+	}
+	secondEdge, ok := clonedSecond.Objects[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok || secondEdge != clonedFirst {
+		t.Fatalf("second cloned edge = %#v, want first token's cloned sequence", clonedSecond.Objects[0].Value)
+	}
+
+	// Mutations to either source header after New must not leak into the
+	// detached graph, and mutations to a clone must be visible through every
+	// edge that refers to that same cloned node.
+	first.Tag = 111
+	second.Tag = 222
+	first.TokenType = 130
+	second.TokenType = 131
+	if clonedFirst.Tag != 11 || clonedFirst.TokenType != 128 ||
+		clonedSecond.Tag != 22 || clonedSecond.TokenType != 129 {
+		t.Fatalf("cloned sequence metadata changed with source: first=%+v second=%+v", clonedFirst, clonedSecond)
+	}
+	clonedSecond.Tag = 33
+	if got := firstEdge.Tag; got != 33 {
+		t.Fatalf("mutated second clone tag through first edge = %d, want 33", got)
+	}
+	if got := secondEdge.Tag; got != 11 {
+		t.Fatalf("second edge does not close on first clone: tag = %d, want 11", got)
+	}
+}
+
 func TestNewPreservesSharedBinarySequenceIdentityAcrossTokens(t *testing.T) {
 	sequence := &lexer.BinaryObjectSequence{
 		TopLevelCount: 1,
