@@ -20,3 +20,9 @@ Exercise control-scope scheduling across nested repeat markers when a procedure 
 
 ## Validation policy
 No test pass is claimed unless the command actually ran. Empty CI runner jobs are infrastructure failures and do not block subsequent development.
+
+
+## CI validation record
+- Test commit: `15ebe885eafc5429440fe675af30e34cdede7754`.
+- Go CI run `50346107240` (job `155311014558`) and Runner Diagnostic run `50346107444` (job `155311020608`) both failed with `steps=null` and no job log URLs.
+- No test command execution is evidenced. gofmt, focused VM tests, and `go test ./...` remain unverified; no pass is claimed.
