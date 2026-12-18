@@ -1039,3 +1039,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - No independently verifiable uncovered branch was found; no speculative production or duplicate test changes were made.
 - Retried Go CI #1402; latest job attempt is queued with no execution steps, logs, or coverage artifact yet.
 - Go tests, Race, Fuzz, Vet, and coverage profiles remain unexecuted/unavailable. Lexer / Parser 100% statement coverage remains unmeasured.
+
+
+## 2026-12-18 — Binary token scanner entry guard increment 20
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-20.md`.
+- Added an explicit offset bounds guard to `scanBinary` before EOF / peek access.
+- Extended the existing `TestScanBinaryEntryGuards` in place for negative and past-end offsets; assertions preserve the original invalid offset.
+- Changes were read back from GitHub. No Go test, race, fuzz, vet, or coverage profile execution is claimed.
