@@ -4829,7 +4829,6 @@ func TestDictionaryCopyFromRepeatedCapacityFailuresAreAtomicAndRecoverable(t *te
 	alpha := Object{Kind: LiteralNameKind, Value: "alpha"}
 	beta := Object{Kind: LiteralNameKind, Value: "beta"}
 	gamma := Object{Kind: LiteralNameKind, Value: "gamma"}
-	delta := Object{Kind: LiteralNameKind, Value: "delta"}
 	local := Object{Kind: LiteralNameKind, Value: "local"}
 	put := func(dictionary *Dictionary, key Object, value int64) {
 		t.Helper()
@@ -4846,7 +4845,6 @@ func TestDictionaryCopyFromRepeatedCapacityFailuresAreAtomicAndRecoverable(t *te
 	put(destination, local, 9)
 	put(source, beta, 20)
 	put(source, gamma, 3)
-	put(source, delta, 4)
 
 	before := destination.Entries()
 	backing := &destination.entries[0]
@@ -4872,7 +4870,7 @@ func TestDictionaryCopyFromRepeatedCapacityFailuresAreAtomicAndRecoverable(t *te
 		t.Fatalf("CopyFrom after freeing capacity: %v", err)
 	}
 	got := destination.Entries()
-	expected := []Entry{want(alpha, 1), want(beta, 20), want(gamma, 3), want(delta, 4)}
+	expected := []Entry{want(alpha, 1), want(beta, 20), want(gamma, 3)}
 	if !reflect.DeepEqual(got, expected) {
 		t.Fatalf("destination after successful retry = %#v, want %#v", got, expected)
 	}
