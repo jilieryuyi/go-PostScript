@@ -815,3 +815,12 @@ go test -cover ./...
 - P23-05：未完成；Go Runner 尚不可用，Parser / 全量测试及独立 coverprofile 待执行。
 - 扩展 `TestCloneTokenValueWithoutSliceRegionRegistry`，新增 `[]any` 与 `[]byte` 的 len 小于 cap 场景，验证隐藏 capacity tail 的内容保留和底层存储隔离。
 - 不修改生产代码，不拆分测试文件。Lexer / Parser 100% 仍未测量、未验收。
+
+## 增量计划 2026-12-18-24：Parser nil / empty slice-clone fallback
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-24.md`
+
+- P24-01 至 P24-04、P24-06：已完成。
+- P24-05：未完成；等待真实 Go Runner 执行全量测试和独立 coverprofile。
+- 扩展既有 `TestCloneTokenValueWithoutSliceRegionRegistry`，覆盖 typed-nil binary sequence / `[]any` / `[]byte`，以及非 nil、零容量的两类 slice。
+- 不修改生产代码，不新增测试文件；Lexer / Parser 100% 仍未测量、未验收。
