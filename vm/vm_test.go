@@ -1940,6 +1940,71 @@ func TestCopyMixedCompositeTypeMatrix(t *testing.T) {
 	}
 }
 
+
+// TestStringCopyMalformedPayloadsPreserveOperandsAndDestination verifies
+// typed-nil and wrong-type String payload rejection on both operand sides.
+func TestStringCopyMalformedPayloadsPreserveOperandsAndDestination(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		source object.Object
+		destination object.Object
+	}{
+		{
+			name: "nil source string payload",
+			source: object.Object{Kind: object.StringKind, Value: (*object.String)(nil)},
+			destination: object.Object{Kind: object.StringKind, Value: object.StringFromText("keep")},
+		},
+		{
+			name: "wrong source string payload",
+			source: object.Object{Kind: object.StringKind, Value: "not a string"},
+			destination: object.Object{Kind: object.StringKind, Value: object.StringFromText("safe")},
+		},
+		{
+			name: "nil destination string payload",
+			source: object.Object{Kind: object.StringKind, Value: object.StringFromText("source")},
+			destination: object.Object{Kind: object.StringKind, Value: (*object.String)(nil)},
+		},
+		{
+			name: "wrong destination string payload",
+			source: object.Object{Kind: object.StringKind, Value: object.StringFromText("source")},
+			destination: object.Object{Kind: object.StringKind, Value: 123},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(tc.source); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
+			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+
+			var destinationObserver *object.String
+			var beforeDestination []byte
+			if destination, ok := tc.destination.Value.(*object.String); ok && destination != nil {
+				destinationObserver = destination
+				beforeDestination, err = destination.Bytes()
+				if err != nil { t.Fatal(err) }
+			}
+
+			if err := registry.Execute("copy", context); err == nil {
+				t.Fatal("copy unexpectedly accepted malformed string payload")
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, beforeStack) {
+				t.Fatalf("failed copy changed operands: got %#v, want %#v", context.OperandStack.values, beforeStack)
+			}
+			if destinationObserver != nil {
+				afterDestination, err := destinationObserver.Bytes()
+				if err != nil { t.Fatal(err) }
+				if !bytes.Equal(afterDestination, beforeDestination) {
+					t.Fatalf("failed copy changed destination: got %q, want %q", afterDestination, beforeDestination)
+				}
+			}
+		})
+	}
+}
+
 func TestArrayCopyMalformedPayloadsPreserveOperandsAndDestination(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
