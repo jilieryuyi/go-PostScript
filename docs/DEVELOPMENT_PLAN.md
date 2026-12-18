@@ -2226,4 +2226,4 @@
 - [x] Verify replacement order, append order, historical snapshot stability, and independent scalar mutations.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; runtime validation remains unverified.
 - [x] Archive plan at docs/plans/2026-12-19-dictionary-repeated-copy-merge-order-increment-366.md.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] CI Go run 50377190231 and Runner Diagnostic run 50377190179 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
