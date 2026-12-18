@@ -2373,3 +2373,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 未新增测试文件，未改动无关模块。
 - [ ] 本地 gofmt、定向/全量测试、Race、Vet、覆盖率未执行（运行环境无法解析 github.com），不宣称通过。
 - 最新 CI Go run 50336034166 失败且 Job steps 为空，Runner Diagnostic 50336034046 也失败；没有测试实际执行的证据，因此不归因于源代码行为，CI 不阻塞后续开发。
+
+
+### Increment 255 — nested dictionary scope integration
+- [x] 检查已有字典操作符和解释器测试，确认缺少一次完整解释执行中“内层遮蔽、退出作用域后恢复外层定义”的集成覆盖。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestInterpreterRestoresOuterDictionaryAfterNestedScope`。
+- [x] 覆盖外层 def、创建并 begin 内层字典、同名定义遮蔽、内层名称解析、end 退出、外层名称恢复解析。
+- [x] 检查最终两个操作数值及字典栈恢复为 systemdict+userdict。
+- [x] 未修改生产代码，未新增测试文件。
+- [ ] 本地 gofmt 和 Go 测试未执行（当前运行环境无法连接 GitHub），不宣称通过。
+- CI 对新提交的状态待观察；CI 不阻塞后续开发。
