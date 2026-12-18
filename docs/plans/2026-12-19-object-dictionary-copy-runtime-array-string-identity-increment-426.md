@@ -23,6 +23,7 @@ Lock down shallow-copy identity semantics for runtime Array and String payload p
 - [x] Keep related tests centralized in object/object_test.go.
 - [x] Update cumulative plan, status, log, and this increment archive.
 - [ ] Run gofmt, focused object tests, and go test ./...; execution unverified.
+- [x] Push CI 已检查：Go CI Run 50394066673 与 Runner Diagnostic Run 50394066521 均 completed/failure；Go CI Job 155479340790、Runner Job 155479344694 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；gofmt、定向 object 测试和 go test ./... 尚未在本地执行，验证状态未确认。
 
 ## Validation targets
 - CopyFrom preserves the exact *Array and *String pointers.
