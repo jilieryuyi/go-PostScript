@@ -2281,3 +2281,14 @@
 - [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
 - [x] Archive plan: docs/plans/2026-12-19-dictionary-shared-nested-composite-copy-retry-increment-371.md.
 - [x] CI Go run 50378530311 and Runner Diagnostic run 50378530250 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
+
+
+## Increment 372 — Shared nested Dictionary across CopyFrom rounds
+- [x] Audit existing nested Dictionary identity, delete/reinsert, and repeated CopyFrom coverage.
+- [x] Add one grouped regression test to object/object_test.go; no new test file.
+- [x] Verify two outer keys share one nested Dictionary after repeated merges, preserving destination order.
+- [x] Delete/reinsert one outer key with a replacement and verify remaining/source aliases retain the original nested object.
+- [x] Verify mutations remain shared with the original object and isolated from the replacement.
+- [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
+- [ ] Record CI outcome and runner diagnosis.
+- [x] Archive plan: docs/plans/2026-12-19-dictionary-shared-nested-dictionary-copy-rounds-increment-372.md.
