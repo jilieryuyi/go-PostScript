@@ -347,6 +347,18 @@ Array and string interval views share their source backing storage, so writes th
 
 数组和字符串的区间视图与源对象共享底层存储，因此通过可写区间进行的修改会反映到原对象。区间视图继承源对象的访问权限，不能借此重新获得写权限。`Values` 和 `Bytes` 快照方法仍返回独立副本。
 
+## VM foundation: stacks and execution context
+
+The `vm` package now provides bounded `OperandStack` and `DictionaryStack` types plus an `ExecutionContext` that owns independent stack state and an instruction-work budget. Operand stack indexing is explicit: `Peek(0)` reads the top item, while `At(0)` reads the bottom item. Dictionary lookup searches from the topmost dictionary downward, so inner dictionaries shadow outer entries.
+
+`ExecutionContext.Tick` accounts for one unit of interpreter work and returns `ErrExecutionLimit` after the configured budget is exhausted. These primitives establish VM state management; operator dispatch, procedure execution, name evaluation, and standard system/user dictionary initialization are not implemented yet.
+
+## VM 基础设施：栈与执行上下文
+
+`vm` 包现提供有界的 `OperandStack`、`DictionaryStack`，以及负责持有独立栈状态和执行预算的 `ExecutionContext`。操作数栈索引语义明确：`Peek(0)` 读取栈顶，`At(0)` 从栈底开始索引。字典查找从栈顶向下进行，内层字典会遮蔽外层同名条目。
+
+`ExecutionContext.Tick` 用于记账一次解释器工作量，预算耗尽后返回 `ErrExecutionLimit`。这些基础设施建立了 VM 状态管理能力，但尚未实现运算符分派、过程执行、名称求值，以及标准系统/用户字典初始化。
+
 ## License
 
 License: to be determined.
