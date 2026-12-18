@@ -9,6 +9,7 @@ const (
 	ReadWrite Access = iota
 	ReadOnly
 	ExecuteOnly
+	NoAccess
 )
 
 // Array is a mutable, reference-backed sequence of PostScript objects.
@@ -37,7 +38,7 @@ func (a *Array) Len() int {
 	return len(a.values)
 }
 
-// Access returns the current access permission.
+// CanExecute reports whether execution is permitted.\nfunc (a *Array) CanExecute() bool {\n\treturn a != nil && (a.access == ReadWrite || a.access == ExecuteOnly)\n}\n\n// Access returns the current access permission.
 func (a *Array) Access() Access {
 	if a == nil { return ReadOnly }
 	return a.access
@@ -110,7 +111,7 @@ func (s *String) Len() int {
 	return len(s.bytes)
 }
 
-// Access returns the current access permission.
+// CanExecute reports whether execution is permitted.\nfunc (s *String) CanExecute() bool {\n\treturn s != nil && (s.access == ReadWrite || s.access == ExecuteOnly)\n}\n\n// Access returns the current access permission.
 func (s *String) Access() Access {
 	if s == nil { return ReadOnly }
 	return s.access
