@@ -4574,6 +4574,9 @@ func TestLexASCII85CompositeDelimiterAndCommentBoundaries(t *testing.T) {
 		}
 		wantKinds := []Kind{String, ArrayStart, ArrayEnd, ProcedureStart, ProcedureEnd, DictionaryStart, DictionaryEnd, EOF}
 		wantOffsets := []int{0, 5, 6, 7, 8, 9, 11, 13}
+		if len(tokens) != len(wantKinds) {
+			t.Fatalf("token count = %d, want %d: %#v", len(tokens), len(wantKinds), tokens)
+		}
 		for i, wantKind := range wantKinds {
 			if tokens[i].Kind != wantKind {
 				t.Errorf("token %d kind = %s, want %s", i, tokens[i].Kind, wantKind)
@@ -4582,9 +4585,6 @@ func TestLexASCII85CompositeDelimiterAndCommentBoundaries(t *testing.T) {
 			if tokens[i].Start != wantPosition {
 				t.Errorf("token %d position = %+v, want %+v", i, tokens[i].Start, wantPosition)
 			}
-		}
-		if len(tokens) != len(wantKinds) {
-			t.Fatalf("token count = %d, want %d: %#v", len(tokens), len(wantKinds), tokens)
 		}
 		if tokens[0].Text != "<~z~>" || tokens[0].Value != "\x00\x00\x00\x00" {
 			t.Errorf("ASCII85 token = %#v", tokens[0])
