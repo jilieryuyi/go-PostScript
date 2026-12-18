@@ -1778,3 +1778,14 @@
 - [x] Archive plan at `docs/plans/2026-12-19-operator-registry-systemdict-consistency-increment-294.md`.
 - [ ] Run gofmt, focused registry/initialization tests, and `go test ./...`; execution remains unverified.
 - [x] Inspect push workflow for the test commit; no workflow run was returned. CI absence is non-blocking.
+
+
+## Increment 295 — standard registry construction and bootstrap atomicity
+- [x] Add `NewStandardOperatorRegistryWithError() (*OperatorRegistry, error)`; check every built-in registration and return the first error.
+- [x] Preserve the existing `NewStandardOperatorRegistry() *OperatorRegistry` API as a wrapper; impossible built-in definition errors are surfaced instead of silently ignored.
+- [x] Add a regression asserting the 88-entry standard registry and key core operators.
+- [x] Verify rejected dictionary bootstrap preconditions (insufficient capacity and non-empty stack) leave stack contents and dictionary metadata unchanged.
+- [x] Keep all tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archive plan at `docs/plans/2026-12-19-standard-registry-construction-atomicity-increment-295.md`.
+- [ ] Run gofmt, focused tests, and `go test ./...`; execution remains unverified.
+- [x] Inspect push workflows: Go CI and Runner Diagnostic both failed; job logs unavailable, so cause is undetermined. CI failure is non-blocking.
