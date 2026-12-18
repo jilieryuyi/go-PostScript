@@ -875,3 +875,15 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Go CI #1669 (run 50300323378, job 155152466086) and Runner Diagnostic #1283 (run 50300323441, job 155152465763) failed without job steps or logs_url; local Go test execution is not established. The CI test head was `cced5d4c2e3002fae270ba0cc25bf3b22c3c407d`.
 
 本轮 gofmt、定向测试、完整测试和独立覆盖率均未执行。
+
+## 2026-12-18 Lexer ASCII85 name, string, whitespace, and EOF boundaries — Increment 140
+
+- [x] 新增 `TestLexASCII85AdjacentNamesAndStringForms`，覆盖 ASCII85 紧邻 LiteralName、ImmediatelyEvaluatedName、普通字符串及十六进制字符串。
+- [x] 断言后续 Token 的类型、值、Start / End 位置及 EOF offset。
+- [x] 新增 `TestLexASCII85MixedWhitespaceCommentAndStableEOF`，覆盖空格、TAB、注释与 LF / CR / CRLF 组合。
+- [x] 验证注释后名称的精确位置，以及 EOF 连续读取的稳定性。
+- [x] 复用 `lexer/lexer_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-coverage-increment-140.md`。
+- [ ] gofmt、定向测试、完整测试和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`804f1ebb6b6d1501845bc89a3385a125086cc837`。
