@@ -8122,3 +8122,162 @@ func TestInterpreterDeepMixedScopesUndefRedefineAndRollback(t *testing.T) {
 	}
 }
 
+
+
+func TestDictionaryOperatorsShareCanonicalNameAndNumericKeyAliases(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	dictionary, err := object.NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(12, 4, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+	push := func(objects ...object.Object) {
+		t.Helper()
+		context.OperandStack.Clear()
+		for _, item := range objects {
+			if err := context.OperandStack.Push(item); err != nil {
+				t.Fatalf("push %s: %v", item.Kind, err)
+			}
+		}
+	}
+	execute := func(operator string) {
+		t.Helper()
+		if err := registry.Execute(operator, context); err != nil {
+			t.Fatalf("%s: %v", operator, err)
+		}
+	}
+
+	// put with a string key must be visible through name forms in get,
+	// known, load, and where.
+	push(dictObject, object.Object{Kind: object.StringKind, Value: "vm_alias"}, value(1))
+	execute("put")
+	if dictionary.Len() != 1 {
+		t.Fatalf("Len after put(string) = %d, want 1", dictionary.Len())
+	}
+	push(dictObject, object.Object{Kind: object.LiteralNameKind, Value: "vm_alias"})
+	execute("get")
+	if got, _ := context.OperandStack.Peek(0); got.Value != int64(1) {
+		t.Fatalf("get(literal name) = %#v, want 1", got)
+	}
+	push(dictObject, object.Object{Kind: object.ImmediateNameKind, Value: "vm_alias"})
+	execute("known")
+	if got, _ := context.OperandStack.Peek(0); got.Kind != object.BooleanKind || got.Value != true {
+		t.Fatalf("known(immediate name) = %#v, want true", got)
+	}
+	push(object.Object{Kind: object.NameKind, Value: "vm_alias", Executable: true})
+	execute("load")
+	if got, _ := context.OperandStack.Peek(0); got.Value != int64(1) {
+		t.Fatalf("load(executable name) = %#v, want 1", got)
+	}
+	push(object.Object{Kind: object.StringKind, Value: "vm_alias"})
+	execute("where")
+	if got, _ := context.OperandStack.Peek(0); got.Kind != object.BooleanKind || got.Value != true {
+		t.Fatalf("where(string alias) result = %#v, want true", got)
+	}
+	if got, _ := context.OperandStack.Peek(1); got.Kind != object.DictionaryKind || got.Value != dictionary {
+		t.Fatalf("where(string alias) dictionary = %#v", got)
+	}
+
+	// store must update the same logical name key, not append a duplicate.
+	push(object.Object{Kind: object.NameKind, Value: "vm_alias", Executable: true}, value(2))
+	execute("store")
+	if dictionary.Len() != 1 {
+		t.Fatalf("Len after store(name alias) = %d, want 1", dictionary.Len())
+	}
+	if got, found, err := dictionary.Get(object.Object{Kind: object.StringKind, Value: "vm_alias"}); err != nil || !found || got.Value != int64(2) {
+		t.Fatalf("Get after store alias = %#v found=%v err=%v", got, found, err)
+	}
+
+	// Numeric aliases also remain unified across VM get/store/undef.
+	push(dictObject, value(7), value(3))
+	execute("put")
+	push(object.Object{Kind: object.RealKind, Value: float64(7)}, value(4))
+	execute("store")
+	if dictionary.Len() != 2 {
+		t.Fatalf("Len after numeric alias store = %d, want 2", dictionary.Len())
+	}
+	push(dictObject, object.Object{Kind: object.RealKind, Value: float64(7)})
+	execute("get")
+	if got, _ := context.OperandStack.Peek(0); got.Value != int64(4) {
+		t.Fatalf("get(real alias) = %#v, want 4", got)
+	}
+
+	push(dictObject, object.Object{Kind: object.ImmediateNameKind, Value: "vm_alias"})
+	execute("undef")
+	if dictionary.Len() != 1 {
+		t.Fatalf("Len after undef(name alias) = %d, want 1", dictionary.Len())
+	}
+	if _, found, err := dictionary.Get(object.Object{Kind: object.StringKind, Value: "vm_alias"}); err != nil || found {
+		t.Fatalf("string alias remained after undef: found=%v err=%v", found, err)
+	}
+	push(dictObject, object.Object{Kind: object.IntegerKind, Value: int64(7)})
+	execute("undef")
+	if dictionary.Len() != 0 {
+		t.Fatalf("Len after undef(integer alias) = %d, want 0", dictionary.Len())
+	}
+}
+
+func TestDictionaryOperatorsRejectNullKeysAtomicallyAcrossVMEntryPoints(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	dictionary, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	existingKey := object.Object{Kind: object.LiteralNameKind, Value: "preserved"}
+	if err := dictionary.Put(existingKey, object.Object{Kind: object.IntegerKind, Value: int64(5)}); err != nil {
+		t.Fatal(err)
+	}
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	nullKey := object.Object{Kind: object.NullKind}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(9)}
+	context, err := NewExecutionContext(8, 2, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name string
+		operator string
+		operands []object.Object
+	}{
+		{name: "put", operator: "put", operands: []object.Object{dictObject, nullKey, value}},
+		{name: "get", operator: "get", operands: []object.Object{dictObject, nullKey}},
+		{name: "known", operator: "known", operands: []object.Object{dictObject, nullKey}},
+		{name: "undef", operator: "undef", operands: []object.Object{dictObject, nullKey}},
+		{name: "load", operator: "load", operands: []object.Object{nullKey}},
+		{name: "store", operator: "store", operands: []object.Object{nullKey, value}},
+		{name: "where", operator: "where", operands: []object.Object{nullKey}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context.OperandStack.Clear()
+			for _, operand := range test.operands {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			beforeEntries := dictionary.Entries()
+			if err := registry.Execute(test.operator, context); err == nil {
+				t.Fatalf("%s accepted null dictionary key", test.operator)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, beforeStack) {
+				t.Fatalf("%s changed operands on null-key failure", test.operator)
+			}
+			if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) {
+				t.Fatalf("%s mutated dictionary on null-key failure", test.operator)
+			}
+		})
+	}
+}
