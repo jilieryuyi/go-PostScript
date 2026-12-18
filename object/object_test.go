@@ -7329,18 +7329,24 @@ func TestDictionaryCopyFromPreservesRuntimeObjectAccess(t *testing.T) {
 				t.Fatalf("destination Get Array: found=%v err=%v", found, err)
 			}
 			copiedArray, ok := arrayObject.Value.(*Array)
-			if !ok || copiedArray != array || copiedArray.Access() != mode.access {
-				t.Fatalf("copied Array = %p (%T), access=%v; want %p access=%v",
-					copiedArray, arrayObject.Value, copiedArray.Access(), array, mode.access)
+			if !ok {
+				t.Fatalf("copied Array payload has type %T, want *Array", arrayObject.Value)
+			}
+			if copiedArray != array || copiedArray.Access() != mode.access {
+				t.Fatalf("copied Array = %p, access=%v; want %p access=%v",
+					copiedArray, copiedArray.Access(), array, mode.access)
 			}
 			stringObject, found, err := destination.Get(stringKey)
 			if err != nil || !found {
 				t.Fatalf("destination Get String: found=%v err=%v", found, err)
 			}
 			copiedString, ok := stringObject.Value.(*String)
-			if !ok || copiedString != stringValue || copiedString.Access() != mode.access {
-				t.Fatalf("copied String = %p (%T), access=%v; want %p access=%v",
-					copiedString, stringObject.Value, copiedString.Access(), stringValue, mode.access)
+			if !ok {
+				t.Fatalf("copied String payload has type %T, want *String", stringObject.Value)
+			}
+			if copiedString != stringValue || copiedString.Access() != mode.access {
+				t.Fatalf("copied String = %p, access=%v; want %p access=%v",
+					copiedString, copiedString.Access(), stringValue, mode.access)
 			}
 
 			_, arrayReadErr := copiedArray.Get(0)
