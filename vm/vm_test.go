@@ -11458,3 +11458,109 @@ func TestStringPutIntervalAccessFailuresPreserveOperandsAndBackingBytes(t *testi
 		})
 	}
 }
+
+
+// TestArrayIntervalNestedViewsAndPutIntervalAccessAtomicity verifies nested
+// managed-array views share storage while retaining independent access modes,
+// and that putinterval rejects inaccessible operands without partial writes.
+func TestArrayIntervalNestedViewsAndPutIntervalAccessAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	makeValues := func(values ...int64) []object.Object {
+		result := make([]object.Object, len(values))
+		for i, value := range values {
+			result[i] = object.Object{Kind: object.IntegerKind, Value: value}
+		}
+		return result
+	}
+
+	t.Run("nested views share storage with independent access snapshots", func(t *testing.T) {
+		backing := object.ArrayFrom(makeValues(1, 2, 3, 4, 5, 6))
+		outer, err := backing.Slice(1, 5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		nested, err := outer.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := outer.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if nested.Access() != object.ReadWrite {
+			t.Fatalf("nested access = %v; want ReadWrite snapshot", nested.Access())
+		}
+		if err := nested.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(30)}); err != nil {
+			t.Fatalf("write through nested view: %v", err)
+		}
+		got, err := backing.Get(2)
+		if err != nil || got.Value != int64(30) {
+			t.Fatalf("backing[2] = %#v, %v; want 30", got, err)
+		}
+		got, err = outer.Get(1)
+		if err != nil || got.Value != int64(30) {
+			t.Fatalf("outer[1] = %#v, %v; want 30", got, err)
+		}
+	})
+
+	t.Run("inaccessible source and destination preserve stack and backing", func(t *testing.T) {
+		tests := []struct {
+			name              string
+			sourceAccess      object.Access
+			destinationAccess object.Access
+		}{
+			{name: "execute-only source", sourceAccess: object.ExecuteOnly, destinationAccess: object.ReadWrite},
+			{name: "no-access source", sourceAccess: object.NoAccess, destinationAccess: object.ReadWrite},
+			{name: "execute-only destination", sourceAccess: object.ReadWrite, destinationAccess: object.ExecuteOnly},
+			{name: "no-access destination", sourceAccess: object.ReadWrite, destinationAccess: object.NoAccess},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				destination := object.ArrayFrom(makeValues(10, 20, 30, 40))
+				observer, err := destination.Slice(0, destination.Len())
+				if err != nil {
+					t.Fatal(err)
+				}
+				source := object.ArrayFrom(makeValues(7, 8))
+				if err := source.SetAccess(tc.sourceAccess); err != nil {
+					t.Fatal(err)
+				}
+				if err := destination.SetAccess(tc.destinationAccess); err != nil {
+					t.Fatal(err)
+				}
+
+				context, err := NewExecutionContext(4, 2, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				operands := []object.Object{
+					{Kind: object.ArrayKind, Value: destination},
+					{Kind: object.IntegerKind, Value: int64(1)},
+					{Kind: object.ArrayKind, Value: source},
+				}
+				for _, operand := range operands {
+					if err := context.OperandStack.Push(operand); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := registry.Execute("putinterval", context); err == nil {
+					t.Fatal("putinterval unexpectedly succeeded with inaccessible array")
+				}
+				if context.OperandStack.Len() != len(operands) {
+					t.Fatalf("failed putinterval left %d operands; want %d", context.OperandStack.Len(), len(operands))
+				}
+				for i, want := range []object.Object{operands[2], operands[1], operands[0]} {
+					got, peekErr := context.OperandStack.Peek(i)
+					if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
+						t.Fatalf("operand %d = %#v, %v; want %#v", i, got, peekErr, want)
+					}
+				}
+				for i, want := range []int64{10, 20, 30, 40} {
+					got, getErr := observer.Get(i)
+					if getErr != nil || got.Value != want {
+						t.Fatalf("destination backing[%d] = %#v, %v; want %d", i, got, getErr, want)
+					}
+				}
+			})
+		}
+	})
+}
