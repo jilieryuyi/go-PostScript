@@ -5721,9 +5721,16 @@ func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 			if next.Kind != tt.wantKind || next.Start != tt.wantNext || next.End != tt.wantNext || (tt.wantText != "" && next.Text != tt.wantText) {
 				t.Errorf("recovery token = %#v, want %s %q at %+v", next, tt.wantKind, tt.wantText, tt.wantNext)
 			}
+			eof := next
+			if next.Kind != EOF {
+				eof, err = lexer.Next()
+				if err != nil || eof.Kind != EOF {
+					t.Fatalf("Next() after recovery token = %#v, error = %v; want EOF", eof, err)
+				}
+			}
 			repeated, err := lexer.Next()
-			if err != nil || repeated.Kind != EOF || repeated.Start != next.Start || repeated.End != next.End {
-				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeated, err, next.Start)
+			if err != nil || repeated.Kind != EOF || repeated.Start != eof.Start || repeated.End != eof.End {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeated, err, eof.Start)
 			}
 		})
 	}
