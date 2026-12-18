@@ -1162,3 +1162,13 @@
 - Go CI Run `50314577000` (#1744), Job `155201225165`, and Runner Diagnostic Run `50314576656` (#1358), Job `155201222046`, completed as failure.
 - Both Jobs API responses contain empty step lists. No Go command output is available, so test success/failure cannot be inferred.
 - gofmt, focused/full tests, and coverage remain unverified; runner failures do not block continued development.
+
+
+### Increment 194 — BOS extended-header CRLF split-boundary recovery
+
+- Added `TestLexBOSExtendedHeaderCRLFSplitBoundaryRecovery` to the existing `lexer/lexer_test.go` BOS recovery tests.
+- Covers token types 128–131. CR is the last byte of the initial three-byte header and LF is the first byte of the four-byte extended length field, exercising the staged-read boundary.
+- An oversized extended length triggers an error after the complete header is consumed. The test checks the BOS error position, then verifies Name(`tail`) starts at offset 8 / line 2 column 4 and ends at offset 12 / line 2 column 8, followed by stable EOF.
+- No production-code change and no new test file. Plan: `docs/plans/2026-12-18-bos-extended-header-crlf-split-increment-194.md`.
+- Test commit: `0b14d8d89b533f04d1b5ef6121cf66096ee001e8`; plan commit: `788b84bf9e0b923445f51d64d9cf73d99e221b71`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage have not been executed in this session; no pass is claimed.
