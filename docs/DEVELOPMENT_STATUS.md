@@ -1,3 +1,11 @@
+## 2026-12-18 14:57 +08:00 — 增量计划 P1-01 归档与 CI 执行状态
+
+- 当前 main HEAD：`f1f8a300fc8488e9e7f54cb88a2fbfeafbc738e1`；最新提交为 Parser BOS 数组引用图端到端回归，改动测试仍位于 `parser/parser_test.go`。
+- 最新 Go CI Run `50244063487`（#1354）Job `154963318004` failure，Jobs API 返回 `steps=null`、`logs_url=null`。这不是 Go 测试失败的证据，CI 当前仍未提供可执行验证。
+- 本轮完成基线、文件布局、CI Job 状态核查及增量计划归档；未运行 gofmt、go test、Race、Fuzz、Vet，未生成覆盖率报告。
+- Lexer/Parser 语句覆盖率仍为**未测量**；100% 目标未验收。测试文件继续集中在 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
+- 本轮增量计划：`docs/plans/2026-12-18-parser-coverage-increment-01.md`。P1-01 至 P1-03 已完成；P1-04 至 P1-07 未完成/待执行，详见计划验收条件。
+
 ## 2026-12-18 — CI 触发收敛与最新 Runner 复核
 
 - 为避免同一代码变更重复消耗 Runner，统一由 `.github/workflows/ci.yml` 承担 push / pull_request 的全量测试与 Lexer、Parser 各自 100.0% 语句覆盖率门禁；覆盖率专用工作流改为手动触发，保留按需诊断能力。
