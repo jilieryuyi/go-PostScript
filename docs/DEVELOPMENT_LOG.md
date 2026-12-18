@@ -1396,3 +1396,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审计 `cloneTokenValueWithSeen` 对 `BinaryObjectSequence.Objects` 的 nil / non-nil 分支。
 - 新增 TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable，锁定“已分配但为空”的对象表克隆后仍保留非 nil 语义，并验证序列本身已脱离原对象。
 - 测试集中在 parser/parser_test.go；没有生产代码改动或新增测试文件。测试执行和覆盖率采集待可用 Go runner。
+
+
+## 2026-12-18 — Parser zero-length BOS capacity-tail increment 55
+
+- 审计 cloneTokenValueWithSeen 对 BinaryObjectSequence.Objects 的容量尾部遍历：即使 len=0，只要 cap>0，Objects[:cap] 中的对象和值也需要被克隆，避免后续扩容可见的数据仍与原对象共享可变存储。
+- 新增 TestCloneTokenValueDetachesZeroLengthBinaryObjectCapacityTail，覆盖记录存储分离、嵌套 byte slice 分离及修改隔离。
+- 测试集中在 parser/parser_test.go；没有生产代码改动或新增测试文件。Go 测试和 coverage 待可用 runner 执行。
