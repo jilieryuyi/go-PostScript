@@ -4565,3 +4565,138 @@ func FuzzDecodeNameEscapesMatchesReference(f *testing.F) {
 		}
 	})
 }
+
+ 
+// FuzzPostScriptNumericGrammarClassification checks numericSyntax against an
+// independent byte-level grammar and verifies parseNumber never accepts a
+// token that the grammar classifies as a name.
+func FuzzPostScriptNumericGrammarClassification(f *testing.F) {
+	for _, seed := range []string{
+		"0", "-0", "+17", "1.25", ".5", "5.", "-.25e+2",
+		"2#101", "8#377", "16#ff", "36#z", "2#2", "1#0",
+		"", "+", "-", ".", "e2", "1e", "1e+", "1..0",
+		"NaN", "Inf", "0x1p2", "1_000", "01#1", "37#z",
+		"2#101#1", "1e9999", "999999999999999999999999999999999999999",
+		"１２３", "1\x00", "1a", "#20",
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, source string) {
+		want := referencePostScriptNumericSyntax(source)
+		got := numericSyntax(source)
+		if got != want {
+			t.Fatalf("numericSyntax(%q) = %v, reference grammar = %v", source, got, want)
+		}
+		value, parsed := parseNumber(source)
+		if parsed && !want {
+			t.Fatalf("parseNumber(%q) accepted a token outside PostScript numeric grammar: %#v", source, value)
+		}
+		if !parsed {
+			return // Valid numeric spellings may exceed the implementation's range.
+		}
+		switch number := value.(type) {
+		case int64:
+		case float64:
+			if math.IsNaN(number) || math.IsInf(number, 0) {
+				t.Fatalf("parseNumber(%q) returned non-finite real %v", source, number)
+			}
+		default:
+			t.Fatalf("parseNumber(%q) returned unsupported numeric type %T", source, value)
+		}
+	})
+}
+
+// referencePostScriptNumericSyntax deliberately avoids the production grammar
+// helpers so fuzzing can detect disagreements in their character handling.
+func referencePostScriptNumericSyntax(s string) bool {
+	if strings.Contains(s, "#") {
+		if strings.Count(s, "#") != 1 {
+			return false
+		}
+		parts := strings.SplitN(s, "#", 2)
+		if parts[0] == "" || parts[1] == "" {
+			return false
+		}
+		base := 0
+		for i := 0; i < len(parts[0]); i++ {
+			if parts[0][i] < '0' || parts[0][i] > '9' {
+				return false
+			}
+			base = base*10 + int(parts[0][i]-'0')
+			if base > 36 {
+				return false
+			}
+		}
+		if base < 2 {
+			return false
+		}
+		for i := 0; i < len(parts[1]); i++ {
+			b := parts[1][i]
+			digit := -1
+			switch {
+			case b >= '0' && b <= '9':
+				digit = int(b - '0')
+			case b >= 'a' && b <= 'z':
+				digit = int(b-'a') + 10
+			case b >= 'A' && b <= 'Z':
+				digit = int(b-'A') + 10
+			}
+			if digit < 0 || digit >= base {
+				return false
+			}
+		}
+		return true
+	}
+	i := 0
+	if i < len(s) && (s[i] == '+' || s[i] == '-') {
+		i++
+	}
+	before := i
+	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+		i++
+	}
+	hasDigits := i > before
+	isReal := false
+	if i < len(s) && s[i] == '.' {
+		isReal = true
+		i++
+		after := i
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			i++
+		}
+		hasDigits = hasDigits || i > after
+	}
+	if i < len(s) && (s[i] == 'e' || s[i] == 'E') {
+		isReal = true
+		i++
+		if i < len(s) && (s[i] == '+' || s[i] == '-') {
+			i++
+		}
+		exponentStart := i
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			i++
+		}
+		if i == exponentStart {
+			return false
+		}
+	}
+	return hasDigits && i == len(s) && (isReal || signedReferenceDecimal(s))
+}
+
+func signedReferenceDecimal(s string) bool {
+	if s == "" {
+		return false
+	}
+	if s[0] == '+' || s[0] == '-' {
+		s = s[1:]
+	}
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
