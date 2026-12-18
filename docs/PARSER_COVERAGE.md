@@ -1,3 +1,9 @@
+### Increment 84 — exact CI evidence
+
+- Go CI Run `50284087558` (#1598), Job `155097459154`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Runner Diagnostic Run `50284087507` (#1212), Job `155097457898`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go test output or coverage profile is available. Test code remains execution-unverified; Parser/Lexer 100% statement coverage remains unmeasured and unaccepted.
+
 ## 2026-12-18 — Parser nested ASCII composite execution attributes increment 84
 
 - Expanded the existing `TestParseASCIICompositeExecutableAttributes` to inspect nested bracket arrays, procedures, and dictionaries, including nested composite values inside procedures and dictionaries.
