@@ -1220,3 +1220,5 @@
 - 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-27.md`。
 - 在既有 `lexer/lexer_test.go` 增加 `FuzzDecodeBinaryObjectSequenceRejectsMalformedPayloadsSafely`，直接覆盖 decoder 的 token type、top count、header size、payload 与 byte-order 输入组合。
 - 成功结果检查元数据、非 nil 对象和数组引用边界。Go fuzz / tests / coverprofile 尚待实际执行；100% 未验收。
+
+- 增量 27 的 Go CI #1412 / Runner Diagnostic #769 均无 job steps、无 logs；没有 Go tests / fuzz / coverage 执行证据，B27-06 仍待执行。
