@@ -787,3 +787,13 @@ go test -cover ./...
 - P20-05：未完成；尚无可用 Go 测试 / CI coverage 证据。
 - 修复 `scanBinary` 在读取 introducer 前未检查非法负偏移的问题；将负偏移与超出输入长度用例并入现有 `TestScanBinaryEntryGuards`，保持测试文件按模块集中。
 - 本轮仅完成 GitHub 文件回读验证，未声称 Go 测试通过；Lexer / Parser 100% coverage 仍未验收。
+
+
+## 增量计划 2026-12-18-21：BOS 对象记录与引用范围审计
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-21.md`
+
+- P21-01 至 P21-06、P21-08：已完成（静态逐分支映射；未发现新的独立漏测分支）。
+- P21-07：未完成；CI #1405 job 没有 steps / logs，artifacts 为空。
+- 已核对 header 长度、对象记录对齐与部分记录、name/string 偏移、共享数据、数组引用范围、对象字段约束及 system-name uint32 索引。
+- 本轮未新增测试或生产代码；coverage profile 未生成，Lexer / Parser 100% 未验收。
