@@ -123,6 +123,7 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tokens := []lexer.Token{
+				{Kind: lexer.Integer, Value: int64(5), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
 				{Kind: tt.kind, Value: tt.value, Start: position},
 				{Kind: lexer.EOF, Start: position},
 			}
@@ -141,15 +142,15 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 			if syntaxErr.Message != tt.wantMessage {
 				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantMessage)
 			}
-			if p.pos != 0 {
-				t.Errorf("parser cursor after malformed atom = %d, want failing token index 0", p.pos)
+			if p.pos != 1 {
+				t.Errorf("parser cursor after malformed atom = %d, want failing token index 1", p.pos)
 			}
 			_, repeatedErr := p.Parse()
 			if repeatedErr != err {
 				t.Errorf("repeated Parse error = %v (%p), want cached error %v (%p)", repeatedErr, repeatedErr, err, err)
 			}
-			if p.pos != 0 {
-				t.Errorf("parser cursor after cached malformed-atom error = %d, want 0", p.pos)
+			if p.pos != 1 {
+				t.Errorf("parser cursor after cached malformed-atom error = %d, want 1", p.pos)
 			}
 		})
 	}
