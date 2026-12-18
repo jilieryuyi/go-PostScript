@@ -912,3 +912,9 @@
 - Go CI Run #1358（`50245115475`）Job `154966782097` 失败；Jobs API 未返回 steps 或 logs URL（均为 null），无可核验的 Go 测试执行证据。
 - 不将其解释为源码测试失败或通过；Go test 与 coverage 仍待真实执行环境。
 
+## 2026-12-18 — 字符串与编码词法静态复核
+
+- 完成 Lexer 字符串、Hex String、ASCII85、名称解码及 Hex helper 的源码/测试交叉审计。现有 `lexer/lexer_test.go` 已覆盖主要有效输入、错误输入、边界组和源位置分支。
+- 未发现可确认的新增独立语句覆盖缺口，因此没有添加重复用例或拆分测试文件。
+- 本轮仅完成静态审计；未运行 Go 测试、gofmt 或 coverage。Lexer/Parser 100% 仍未验收。
+
