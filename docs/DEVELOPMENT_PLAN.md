@@ -713,3 +713,14 @@
 - [x] 覆盖 MaxInt、MinInt，以及 MaxInt 配一个对象表的场景；断言错误类型、消息和位置。
 - [x] 测试仍集中在 parser/parser_test.go。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
+
+
+### Increment 172 — BOS reserved object type diagnostics
+
+- [x] 审计现有 unsupported BOS type 覆盖：既有矩阵仅显式覆盖 Type 7。
+- [x] 新增 `TestBinaryObjectNodeRejectsReservedObjectTypes`，覆盖 Type 7、8、11、255。
+- [x] 使用不透明 payload 和最大 Length 元数据，验证错误稳定归类为 unsupported type。
+- [x] 断言精确错误消息、源位置，以及调用方 path map 不被修改。
+- [x] 复用 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-18-bos-reserved-object-types-increment-172.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待真实执行；不宣称通过。
