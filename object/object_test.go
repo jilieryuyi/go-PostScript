@@ -8665,3 +8665,73 @@ func TestCompositeAccessTransitionMatrix(t *testing.T) {
 		}
 	})
 }
+
+// TestCompositeEmptyViewAccessMatrix verifies that zero-length Array and
+// String views enforce the same read/write/execute/slice permissions as
+// non-empty values, without allowing boundary operations to escape the view.
+func TestCompositeEmptyViewAccessMatrix(t *testing.T) {
+	modes := []struct {
+		name string
+		access Access
+		readable, executable, sliceable bool
+	}{
+		{name: "read-write", access: ReadWrite, readable: true, executable: true, sliceable: true},
+		{name: "read-only", access: ReadOnly, readable: true, sliceable: true},
+		{name: "execute-only", access: ExecuteOnly, executable: true},
+		{name: "no-access", access: NoAccess},
+	}
+
+	for _, mode := range modes {
+		t.Run("array/"+mode.name, func(t *testing.T) {
+			root := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
+			view, err := root.Slice(1, 1)
+			if err != nil { t.Fatal(err) }
+			if err := view.SetAccess(mode.access); err != nil { t.Fatal(err) }
+			if view.Len() != 0 { t.Fatalf("Len = %d, want 0", view.Len()) }
+			_, valuesErr := view.Values()
+			_, executableErr := view.ExecutableValues()
+			_, getErr := view.Get(0)
+			putErr := view.Put(0, Object{Kind: IntegerKind, Value: int64(9)})
+			_, sliceErr := view.Slice(0, 0)
+			if (valuesErr == nil) != mode.readable { t.Errorf("Values allowed=%v, want %v (err=%v)", valuesErr == nil, mode.readable, valuesErr) }
+			if (executableErr == nil) != mode.executable { t.Errorf("ExecutableValues allowed=%v, want %v (err=%v)", executableErr == nil, mode.executable, executableErr) }
+			if getErr == nil { t.Error("Get(0) succeeded on empty view") }
+			if putErr == nil { t.Error("Put(0) succeeded on empty view") }
+			if (sliceErr == nil) != mode.sliceable { t.Errorf("Slice(0,0) allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr) }
+			if sliceErr == nil {
+				child, err := view.Slice(0, 0)
+				if err != nil { t.Fatal(err) }
+				if child.Len() != 0 || child.Access() != mode.access { t.Errorf("child Len/Access = %d/%v, want 0/%v", child.Len(), child.Access(), mode.access) }
+			}
+			if got, err := root.Values(); err != nil || len(got) != 2 || got[0].Value != int64(1) || got[1].Value != int64(2) {
+				t.Errorf("root changed through empty view: %#v, %v", got, err)
+			}
+		})
+
+		t.Run("string/"+mode.name, func(t *testing.T) {
+			root := NewString([]byte("ab"))
+			view, err := root.Slice(1, 1)
+			if err != nil { t.Fatal(err) }
+			if err := view.SetAccess(mode.access); err != nil { t.Fatal(err) }
+			if view.Len() != 0 { t.Fatalf("Len = %d, want 0", view.Len()) }
+			_, bytesErr := view.Bytes()
+			_, executableErr := view.ExecutableBytes()
+			_, getErr := view.Get(0)
+			putErr := view.Put(0, 'x')
+			_, sliceErr := view.Slice(0, 0)
+			if (bytesErr == nil) != mode.readable { t.Errorf("Bytes allowed=%v, want %v (err=%v)", bytesErr == nil, mode.readable, bytesErr) }
+			if (executableErr == nil) != mode.executable { t.Errorf("ExecutableBytes allowed=%v, want %v (err=%v)", executableErr == nil, mode.executable, executableErr) }
+			if getErr == nil { t.Error("Get(0) succeeded on empty view") }
+			if putErr == nil { t.Error("Put(0) succeeded on empty view") }
+			if (sliceErr == nil) != mode.sliceable { t.Errorf("Slice(0,0) allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr) }
+			if sliceErr == nil {
+				child, err := view.Slice(0, 0)
+				if err != nil { t.Fatal(err) }
+				if child.Len() != 0 || child.Access() != mode.access { t.Errorf("child Len/Access = %d/%v, want 0/%v", child.Len(), child.Access(), mode.access) }
+			}
+			if got, err := root.Text(); err != nil || got != "ab" {
+				t.Errorf("root changed through empty view: %q, %v", got, err)
+			}
+		})
+	}
+}
