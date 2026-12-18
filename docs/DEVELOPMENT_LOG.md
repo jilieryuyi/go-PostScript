@@ -1403,3 +1403,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审计 cloneTokenValueWithSeen 对 BinaryObjectSequence.Objects 的容量尾部遍历：即使 len=0，只要 cap>0，Objects[:cap] 中的对象和值也需要被克隆，避免后续扩容可见的数据仍与原对象共享可变存储。
 - 新增 TestCloneTokenValueDetachesZeroLengthBinaryObjectCapacityTail，覆盖记录存储分离、嵌套 byte slice 分离及修改隔离。
 - 测试集中在 parser/parser_test.go；没有生产代码改动或新增测试文件。Go 测试和 coverage 待可用 runner 执行。
+
+
+## 2026-12-18 — Parser empty byte payload increment 56
+
+- 对已有 byte-slice capacity 与 BOS capacity-tail 测试进行差异审计，补充此前未单独锁定的组合边界：Objects 的可见长度为 0、容量为 1，隐藏记录中保存非 nil、len=0、cap>0 的 []byte。
+- 新增 TestCloneTokenValueDetachesEmptyBytePayloadInZeroLengthObjectTail，检查 payload 容量保留、底层存储隔离，以及源/克隆两侧通过 reslice 写入互不影响。
+- 测试集中在 parser/parser_test.go；没有生产代码改动或新增测试文件。Go 测试和 coverage 待可用 runner 执行。
