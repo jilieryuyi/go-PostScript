@@ -731,3 +731,13 @@
 - Plan: docs/plans/2026-12-18-parser-mixed-composite-eof-increment-150.md.
 - Test commit: ed15295a07688a462bba0647f1f210591d300059.
 - gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
+
+## 2026-12-18 — Parser illegal token before EOF increment 151
+
+- Added TestParseMixedCompositeIllegalTokenBeforeEOFUnwindsAndCachesError for mixed Array → Procedure → Dictionary → Array nesting with an Illegal token followed by EOF.
+- Asserted the earlier Illegal token owns the error (exact Illegal.Start position and "illegal token" message), not the trailing EOF.
+- Verified full cursor/depth rollback and cached error identity/state stability on repeated Parse.
+- Reused parser/parser_test.go; no new test files and no production changes.
+- Plan: docs/plans/2026-12-18-parser-illegal-token-before-eof-increment-151.md.
+- Test commit: 309d7f23c6926a9e40b9ba85cc4e851cd06ccd13.
+- gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
