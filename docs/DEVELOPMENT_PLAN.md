@@ -116,3 +116,16 @@
 - [x] Archive plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 108 — multi-level shared-cycle wrappers and repeated failure recovery
+
+- [x] Inspect range validation, depth guard and path cleanup order.
+- [x] Add two wrapper chains of different depths converging on the same self-cycle, followed by an out-of-range reference.
+- [x] At maxDepth 5, verify the deeper chain fails at cycle closure and caller-owned path entries are preserved.
+- [x] Retry at maxDepth 8; verify the later out-of-range reference fails and caller-owned entries remain unchanged.
+- [x] Repair the final sibling to integer 41 and retry the same graph/map; verify both finite cycle expansions and the final atom.
+- [x] Reuse existing Parser path-restoration test; no new test file or top-level test.
+- [x] Archive plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
