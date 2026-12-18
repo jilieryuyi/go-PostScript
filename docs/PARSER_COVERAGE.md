@@ -1,3 +1,9 @@
+### Increment 85 — exact CI evidence
+
+- Go CI Run `50284294811` (#1599), Job `155098165810`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Runner Diagnostic Run `50284295096` (#1213), Job `155098166002`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go test output or coverage profile is available. Test code remains execution-unverified; Parser/Lexer 100% statement coverage remains unmeasured and unaccepted.
+
 ## 2026-12-18 — Parser nested BOS array execution attributes increment 85
 
 - Extended `TestParseBinaryObjectSequencePreservesExecutableAttributes` with nested Type 9 references: executable parent / literal child and literal parent / executable child.
