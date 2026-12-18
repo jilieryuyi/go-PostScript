@@ -1326,3 +1326,13 @@ go test -cover ./...
 - P75-07：待执行。Go CI `50268679458`、Runner Diagnostic `50268679350` 已触发，归档时仍在排队；需继续检查 job steps 和最终结果。
 - P75-08：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
 - 尚未实现运算符分派、过程执行、名称求值、标准系统/用户字典初始化，以及解释循环中的预算记账接入。
+
+
+## 增量计划 2026-12-18-76：核心运算符注册表
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-76.md`
+
+- P76-01 至 P76-07：已完成。新增 `vm/operator.go`，提供 OperatorFunc / OperatorRegistry、注册校验、重复注册保护和执行入口；标准注册表实现 dup / exch / pop / clear / add / sub / mul / div。已知运算符执行前扣减一次执行预算；整数加减乘使用精确大整数中间值，超出 int64 才提升为 Real；除法返回 Real。错误输入在验证完成前不修改操作数栈。测试追加到既有 `vm/vm_test.go`，README 已同步。
+- P76-08：待执行。Go CI `50269113932` 与 Runner Diagnostic `50269113824` 均失败且 job `steps: null`；本地 clone 因无法解析 github.com 失败，尚无 gofmt / go test / race / vet / fuzz 结果。
+- P76-09：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
+- 可执行名称求值、过程执行、字典运算符及完整 PostScript 数值语义尚未实现。
