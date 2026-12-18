@@ -287,7 +287,14 @@ func operatorBegin(c *ExecutionContext) error {
 }
 
 func operatorEnd(c *ExecutionContext) error {
-	if c.DictionaryStack.Len() == 0 { return ErrEmptyDictStack }
+	if c.DictionaryStack.Len() == 0 {
+		return ErrEmptyDictStack
+	}
+	// systemdict is the interpreter's permanent base dictionary. Once the
+	// user dictionary has been removed, another end must not remove it.
+	if c.SystemDictionary != nil && c.DictionaryStack.Len() == 1 {
+		return ErrDictStackUnderflow
+	}
 	_, err := c.DictionaryStack.Pop()
 	return err
 }
