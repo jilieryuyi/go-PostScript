@@ -1829,3 +1829,10 @@
 - Reused existing Lexer and direct Parser coverage; no production changes or new test files.
 - Plan: `docs/plans/2026-12-18-parser-bos-inline-payload-metadata-increment-238.md`.
 - Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+### Increment 239 — out-of-order BOS inline payload offsets
+- Added ParseSource integration coverage where two Type 5 records reference inline string payloads in reverse physical order.
+- Asserted AST order and exact values remain tied to object-record order, with String token and non-executable semantics.
+- No production changes or new test files; test added to `parser/parser_test.go`.
+- Plan: `docs/plans/2026-12-18-parser-bos-out-of-order-inline-payload-increment-239.md`.
+- Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
