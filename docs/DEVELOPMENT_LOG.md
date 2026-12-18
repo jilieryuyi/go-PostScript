@@ -973,3 +973,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 复核发现 `.github/workflows/ci.yml` 的 push / pull_request 路径仍包含 `docs/**`，会导致每次计划/状态归档都重复创建无实际价值的 CI Job。
 - 已移除 docs 路径过滤项；Go 源码、模块文件和 workflow 变更仍触发 Go CI。提交：`3570cd89786770e62bee9e82098ad7b88d6bdfec`。
 - 修正不放宽任何测试或覆盖率门禁，也不把 Runner 启动失败当作源码测试失败。
+
+
+## 2026-12-18 — Lexer binary scanner / BOS boundary audit
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-13.md`.
+- Cross-reviewed standalone binary token representations, byte order, truncation paths, BOS normal/extended headers, record and string/name regions, array references, system-name resolution and opaque CRLF accounting.
+- Existing coverage-focused cases are consolidated in `lexer/lexer_test.go`; no evidence-backed independent gap was found, so no duplicate test or speculative production change was made.
+- Go 1.23.2 is installed in the container, but repository checkout failed because github.com DNS resolution is unavailable. No project tests or coverage profile were produced.
+- Lexer / Parser 100% remains unmeasured and unverified.
