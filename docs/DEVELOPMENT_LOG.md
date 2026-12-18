@@ -4762,3 +4762,11 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 496 CI: Go CI Run 50410753730 and Runner Diagnostic Run 50410752319 failed for test commit faf393e7. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
+
+
+### Increment 497 — putinterval overlapping composite storage
+- Added overlap tests for managed Array views, inline Array Children slices sharing one backing slice, and String views.
+- Each test checks the exact final backing contents and confirms successful putinterval consumes its operands.
+- Reused vm/vm_test.go; no additional test file.
+- Plan: docs/plans/2026-12-19-vm-putinterval-overlapping-composites-increment-497.md.
+- Local gofmt and Go tests have not been executed; CI pending.
