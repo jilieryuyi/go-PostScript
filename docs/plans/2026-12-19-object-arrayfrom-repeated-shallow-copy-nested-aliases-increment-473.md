@@ -19,7 +19,7 @@ Specify the alias boundary across multiple ArrayFrom copies: outer Object slots 
 - [x] Archive this incremental plan.
 - [ ] Run gofmt and `go test ./object`.
 - [ ] Run `go test ./...` and record actual outcome.
-- [ ] Query Actions for the test commit; CI failure/unavailability does not block progress.
+- [x] Query Actions for the test commit; no workflow run was returned, CI status unavailable and does not block progress.
 - [ ] Update development status and log with exact validation results.
 
 ## Validation
@@ -27,3 +27,7 @@ Local formatting and Go tests have not been executed; do not mark them as passin
 
 ## Implementation record
 Test-only change; no new test files and no production code changes.
+
+- Test commit: `d07e6dd33d0aabe8efe2776ff6d7136f42ca316b`.
+- Push workflow lookup for this exact commit returned no runs; CI status unavailable, not passing.
+- Local gofmt and Go tests were not executed; validation remains unverified.
