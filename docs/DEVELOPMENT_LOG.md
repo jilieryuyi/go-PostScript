@@ -3626,3 +3626,10 @@
 - Covered `known` membership through literal/executable EncodedName aliases and ordinary canonical names, `where` nearest-scope resolution for PLRM index 42, independent outer-scope resolution for index 75, and negative lookup for missing/unknown encoded identities.
 - Plan: `docs/plans/2026-12-19-vm-known-where-encoded-name-aliases-increment-386.md`.
 - gofmt, focused VM tests, and `go test ./...` have not been executed in this environment; validation remains unverified.
+
+
+### Increment 387 — VM Dictionary 操作符 EncodedName 生命周期集成
+- Added `TestDictionaryOperatorsShareEncodedNameIdentityAcrossLifecycle` to existing `vm/vm_test.go`; no new test file and no production-code changes.
+- Covered get through encoded literal/executable and canonical names, put alias update without duplicate entries, known before/after deletion, undef through the alternate encoded form, and capacity-one reinsertion with all aliases resolving to the replacement value.
+- Plan: `docs/plans/2026-12-19-vm-dictionary-encoded-name-lifecycle-increment-387.md`.
+- gofmt, focused VM tests, and `go test ./...` have not been executed; validation remains unverified.
