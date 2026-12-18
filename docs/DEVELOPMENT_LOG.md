@@ -3532,3 +3532,11 @@
 - Go CI run 50380468415 and Runner Diagnostic run 50380468165 both failed with empty job step lists; no test command ran.
 - Classified as CI/runner infrastructure failure, not a code test failure; development remains non-blocking.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
+
+
+### Increment 379 — Dictionary CopyFrom validation failure matrix
+- Added TestDictionaryCopyFromNilOperandsAndAccessFailuresPreserveDestinationState to object/object_test.go; no new test file or production-code changes.
+- Covered nil destination/source, ExecuteOnly and NoAccess sources, ReadOnly destination, and atomic preservation of destination entries, backing storage, nested Dictionary identity, and nested state.
+- Reviewed existing capacity, malformed-key, self-copy, and access tests to keep this increment focused on early validation exits.
+- Plan: docs/plans/2026-12-19-dictionary-copyfrom-validation-failure-matrix-increment-379.md.
+- gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; validation remains unverified.
