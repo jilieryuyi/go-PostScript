@@ -24,3 +24,10 @@ Lock down nested loop/repeat/stopped unwinding and prove that Execute cleanup re
 
 ## Validation
 Do not claim tests passed unless they are executed. Previous CI runs have failed before creating job steps; such runner failures are non-blocking for continued development.
+
+
+## CI validation record
+- Test commit: `2bdfc733a5987c891446a9862ea7b144738cc3cf`.
+- Go CI run `50342298449` (job `155297781579`) failed with an empty steps list.
+- Runner Diagnostic run `50342298527` (job `155297781628`) failed with an empty steps list.
+- Neither job executed test steps. gofmt, focused VM tests, and `go test ./...` remain unverified; no pass is claimed.
