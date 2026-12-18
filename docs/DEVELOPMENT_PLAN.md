@@ -1909,5 +1909,5 @@
 - [x] Verify a failing custom operator mutates the original operand and dictionary stacks, replaces all context stack pointers, and returns a sentinel error.
 - [x] Verify Execute preserves the wrapped sentinel error, restores original stack identities, rolls dictionary entries back to the entry snapshot, preserves completed operand effects, and allows interpreter reuse.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unverified.
-- [ ] Inspect GitHub Actions; push-workflow lookup for test commit `1e9b737` returned no runs at the initial check.
+- [x] Inspect GitHub Actions: Go CI run 50357533326 and Runner Diagnostic run 50357533278 failed; both jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
