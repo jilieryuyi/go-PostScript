@@ -610,3 +610,16 @@
 - [x] 增量计划及开发状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+ 
+### Increment 153 — Parser composite executable attribute locality
+
+- [x] 审计已有顶层复合对象测试及 Atom Executable 测试，识别缺少“父子属性不继承”组合断言。
+- [x] 新增 TestParseCompositeExecutableAttributesAreLocal，覆盖 Procedure、Array、Dictionary 混合嵌套及其 Atom 子节点。
+- [x] 断言 Procedure 始终可执行，Array / Dictionary 始终为字面对象。
+- [x] 断言 Name 与 LiteralName 的可执行属性按各自 Token Kind 决定，不受父级复合对象影响。
+- [x] 断言复合对象嵌套时保持子节点顺序、Kind 和独立 Executable 属性。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划及开发状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
