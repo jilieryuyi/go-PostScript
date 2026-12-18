@@ -1389,3 +1389,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审计 parser/parser.go 的 prepareTokenSliceClones：补齐 nil / cap=0 的 any 与 byte 切片、nil BOS 指针、BOS Objects=nil、seenSequences 自引用短路、空 values 输入的显式回归用例。
 - 在既有 parser/parser_test.go 新增 TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles；不创建新测试文件。
 - 仅增加测试与归档文档，无生产代码改动。Go 测试和 coverage 尚未运行，未宣称覆盖率提升或 100% 达标。
+
+
+## 2026-12-18 — Parser empty BOS object-table increment 54
+
+- 审计 `cloneTokenValueWithSeen` 对 `BinaryObjectSequence.Objects` 的 nil / non-nil 分支。
+- 新增 TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable，锁定“已分配但为空”的对象表克隆后仍保留非 nil 语义，并验证序列本身已脱离原对象。
+- 测试集中在 parser/parser_test.go；没有生产代码改动或新增测试文件。测试执行和覆盖率采集待可用 Go runner。
