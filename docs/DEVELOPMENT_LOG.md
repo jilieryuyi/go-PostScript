@@ -3540,3 +3540,9 @@
 - Reviewed existing capacity, malformed-key, self-copy, and access tests to keep this increment focused on early validation exits.
 - Plan: docs/plans/2026-12-19-dictionary-copyfrom-validation-failure-matrix-increment-379.md.
 - gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; validation remains unverified.
+
+
+### Increment 379 — CI follow-up
+- Go CI run 50380755641 and Runner Diagnostic run 50380755772 both failed with empty job step lists; no test command ran.
+- Classified as CI/runner infrastructure failure, not a code test failure; development remains non-blocking.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
