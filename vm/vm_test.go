@@ -6900,3 +6900,75 @@ func TestDictionaryScopeRemovalClearsBackingSlots(t *testing.T) {
 		})
 	}
 }
+
+
+func TestInterpreterRejectsReentrantExecuteWithoutDisturbingOuterWork(t *testing.T) {
+	var interpreter *Interpreter
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-304-attempt-reentrant-execute", func(context *ExecutionContext) error {
+		outerStack := interpreter.ExecutionStack
+		if context.ExecutionStack != outerStack {
+			t.Fatal("outer execution stack is not attached while custom operator runs")
+		}
+		if outerStack.Len() != 1 {
+			t.Fatalf("outer pending execution depth before nested Execute = %d, want 1", outerStack.Len())
+		}
+		pending := outerStack.values[0]
+		if pending.Kind != object.IntegerKind || pending.Value != int64(2) {
+			t.Fatalf("outer pending object before nested Execute = %#v, want integer 2", pending)
+		}
+
+		err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(99)},
+		}})
+		if err == nil || err.Error() != "vm: interpreter execution stack is already attached to context" {
+			return fmt.Errorf("nested Execute error = %v, want active execution-stack rejection", err)
+		}
+		if context.ExecutionStack != outerStack {
+			return fmt.Errorf("nested Execute changed the outer context execution-stack pointer")
+		}
+		if outerStack.Len() != 1 || outerStack.values[0].Kind != pending.Kind || outerStack.values[0].Value != pending.Value {
+			return fmt.Errorf("nested Execute changed pending outer work: %#v", outerStack.values)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(8, 4, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err = NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.OperatorKind, Value: "increment-304-attempt-reentrant-execute"},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("outer Execute after rejected nested call: %v", err)
+	}
+
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("outer operand depth = %d, want 2", context.OperandStack.Len())
+	}
+	for index, want := range []int64{1, 2} {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("outer operand %d = %#v, %v; want integer %d", index, got, err, want)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("outer execution stack after completion = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+	if context.ExecutionStack != nil {
+		t.Fatal("context retained the outer execution stack after completion")
+	}
+	if context.Steps() != 4 {
+		t.Fatalf("execution steps = %d, want 4 (three outer objects and one attempted nested call is rejected before ticking)", context.Steps())
+	}
+}
