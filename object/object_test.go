@@ -5126,7 +5126,7 @@ func TestDictionaryCopyFromSignedZeroAliasesFailureDeleteRetryLifecycle(t *testi
 	// Free the destination-only slot; retry now fits exactly, and source alias
 	// deduplication still picks the last value.
 	if err := destination.CopyFrom(source); err != nil {
-		t.Fatalf("CopyFrom after freeing zero slot: %v", err)
+		t.Fatalf("CopyFrom after freeing destination-only slot: %v", err)
 	}
 	assertEntries("after successful retry",
 		destination, entry(negativeZero, 12), entry(anchor, 3), entry(incoming, 20))
@@ -5140,8 +5140,8 @@ func TestDictionaryCopyFromSignedZeroAliasesFailureDeleteRetryLifecycle(t *testi
 		}
 	}
 
-	// A later source round begins with negative zero; destination's retained
-	// Integer(0) key representation and position must remain unchanged.
+	// A later source round begins with negative zero; the destination's retained
+	// Real(-0) key representation and position must remain unchanged.
 	source.entries = []Entry{
 		entry(negativeZero, 30),
 		entry(integerZero, 31),
