@@ -22,11 +22,11 @@ Adobe PostScript Language Reference, Third Edition, operator details for `dictst
 
 ## Checklist
 - [x] Audit existing dictionary/array APIs and compare the PLRM operator contract.
-- [ ] Add and register `dictstack`.
-- [ ] Add success coverage for order, prefix length, shared storage, and non-mutation.
-- [ ] Add type, access, insufficient-capacity, and operand-stack atomicity coverage.
-- [ ] Archive implementation status and development log.
-- [ ] Run gofmt, focused VM tests, and `go test ./...`; record only actual results.
+- [x] Add and register `dictstack`.
+- [x] Add success coverage for order, prefix length, shared storage, and non-mutation.
+- [x] Add type, access, insufficient-capacity, and operand-stack atomicity coverage.
+- [x] Archive implementation status and development log.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; actual execution output is not available in this environment.
 - [ ] Inspect CI job steps; runner failures remain non-blocking.
 
 ## Validation policy
