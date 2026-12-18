@@ -2843,3 +2843,87 @@ func TestDictionaryDeleteCompactsEntriesAndClearsVacatedSlots(t *testing.T) {
 		t.Fatalf("vacated slot after reinsertion = %#v, want zero Entry", got)
 	}
 }
+
+
+func TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic(t *testing.T) {
+	dictionary, err := NewDictionary(4)
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
+	keys := []Object{
+		{Kind: LiteralNameKind, Value: "first"},
+		{Kind: IntegerKind, Value: int64(2)},
+	}
+	for index, key := range keys {
+		if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(index + 10)}); err != nil {
+			t.Fatalf("Put key %d: %v", index, err)
+		}
+	}
+
+	assertUnchanged := func(label string, before []Entry, beforeLen, beforeCap int) {
+		t.Helper()
+		if !reflect.DeepEqual(dictionary.Entries(), before) {
+			t.Errorf("%s changed entries: got %#v want %#v", label, dictionary.Entries(), before)
+		}
+		if len(dictionary.entries) != beforeLen || cap(dictionary.entries) != beforeCap {
+			t.Errorf("%s changed len/cap: got %d/%d want %d/%d", label, len(dictionary.entries), cap(dictionary.entries), beforeLen, beforeCap)
+		}
+		if !reflect.DeepEqual(dictionary.entries[:cap(dictionary.entries)], before[:cap(before)]) {
+			t.Errorf("%s changed backing storage: got %#v want %#v", label, dictionary.entries[:cap(dictionary.entries)], before[:cap(before)])
+		}
+	}
+
+	before := append([]Entry(nil), dictionary.entries[:cap(dictionary.entries)]...)
+	beforeLen, beforeCap := len(dictionary.entries), cap(dictionary.entries)
+	missing, found, err := dictionary.Delete(Object{Kind: LiteralNameKind, Value: "missing"})
+	if err != nil || found || !reflect.DeepEqual(missing, Object{}) {
+		t.Fatalf("Delete missing = %#v, found=%v, err=%v; want zero Object, false, nil", missing, found, err)
+	}
+	assertUnchanged("missing-key Delete", before, beforeLen, beforeCap)
+
+	invalidKeys := []struct {
+		name string
+		key  Object
+	}{
+		{name: "malformed-integer", key: Object{Kind: IntegerKind, Value: int(2)}},
+		{name: "nan", key: Object{Kind: RealKind, Value: math.NaN()}},
+		{name: "null", key: Object{Kind: NullKind}},
+	}
+	for _, test := range invalidKeys {
+		t.Run(test.name, func(t *testing.T) {
+			before = append(before[:0], dictionary.entries[:cap(dictionary.entries)]...)
+			beforeLen, beforeCap = len(dictionary.entries), cap(dictionary.entries)
+			if _, found, err := dictionary.Delete(test.key); err == nil || found {
+				t.Fatalf("Delete invalid key found=%v err=%v; want error and found=false", found, err)
+			}
+			assertUnchanged("invalid-key Delete", before, beforeLen, beforeCap)
+		})
+	}
+
+	for _, mode := range []Access{ReadOnly, ExecuteOnly, NoAccess} {
+		t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
+			if err := dictionary.SetAccess(ReadWrite); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.SetAccess(mode); err != nil {
+				t.Fatal(err)
+			}
+			before = append(before[:0], dictionary.entries[:cap(dictionary.entries)]...)
+			beforeLen, beforeCap = len(dictionary.entries), cap(dictionary.entries)
+			if _, found, err := dictionary.Delete(keys[0]); err == nil || found {
+				t.Fatalf("Delete in access mode %d found=%v err=%v; want error and found=false", mode, found, err)
+			}
+			assertUnchanged("access-denied Delete", before, beforeLen, beforeCap)
+			// Each access mode is monotonic; use a fresh dictionary for the next case.
+			dictionary, err = NewDictionary(4)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for index, key := range keys {
+				if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(index + 10)}); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+}
