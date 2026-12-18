@@ -390,3 +390,14 @@
 - Runner Diagnostic Run `50295976283` (#1265), Job `155137700020`: completed / failure; Jobs API returned `steps=null`.
 - No step logs or Go command output were available; whether tests executed or passed is unknown.
 - No local gofmt, focused test, full-suite, or coverage command output is available. CI diagnostics do not block the next increment.
+
+
+## 2026-12-18 — Parser executable-attribute AST assertions increment 125
+
+- Audited AST executable-attribute assertions and found missing explicit coverage for ASCII atoms and Procedure / Array composite semantics.
+- Extended existing `TestParseAllAtomKinds` with the expected executable-flag vector for seven atom kinds.
+- Extended `TestParseTopLevelAndComposites` to assert Procedure executable and bracket Array / Dictionary literal.
+- Reused `parser/parser_test.go`; no new test file or production-code change.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-125.md`.
+- Test commit: `5173231561cd808bb92a5662f0704f4916259e06`.
+- gofmt, focused tests, full suite, and independent coverage profiles have not been executed; 100.0% remains unmeasured.
