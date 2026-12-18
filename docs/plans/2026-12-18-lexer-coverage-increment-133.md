@@ -13,4 +13,4 @@ Branch: main
 
 ## Verification boundary
 
-The test and documentation changes are committed on main. No Go command has been executed in this environment: prior local clone attempts failed on GitHub DNS, and previous CI runs did not expose actionable Go step output. gofmt, focused Lexer tests, `go test ./...`, and independent coverage profiles remain unexecuted. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+The test and documentation changes are committed on main. The container has Go 1.23.2 and the module declares Go 1.22, but the repository source is not present locally. A fresh clone attempt failed because github.com DNS resolution failed. Go CI Run `50298334114` (#1661) completed with failure; Job `155145684632` returned an empty steps array, and downloading its logs returned NOT_FOUND. Runner Diagnostic Run `50298334246` (#1275) also failed. Thus gofmt, focused Lexer tests, `go test ./...`, and independent coverage profiles remain unexecuted. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
