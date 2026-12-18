@@ -681,3 +681,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 未取得步骤日志或 Go 命令输出，无法确认测试是否执行及结果。
 - gofmt、定向测试、`go test ./...`、独立覆盖率仍无实际执行记录；100.0% 未测量、未验收。
 - CI 故障不阻塞后续开发。
+
+
+## 2026-12-18 Parser 嵌套 ASCII / BOS 深度边界增量 130
+
+- [x] 审查既有深度测试，确认缺少非空 BOS 引用数组图嵌套于多层 ASCII 复合节点的组合边界。
+- [x] 增加一层 ASCII + BOS 子数组边界：limit 2 拒绝，limit 3 接受。
+- [x] 增加两层 ASCII + BOS 子数组边界：limit 3 拒绝，limit 4 接受。
+- [x] 拒绝用例断言错误位置为 BOS 起始位置；成功用例断言引用数组物化出整数 37。
+- [x] 复用 `parser/parser_test.go`，无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-parser-coverage-increment-130.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、独立 Lexer / Parser 覆盖率尚无实际执行结果。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`2ed4885e169408300811af5c8e3064a1b1be9cd4`。
