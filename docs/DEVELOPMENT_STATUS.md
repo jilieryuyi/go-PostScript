@@ -445,3 +445,11 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Go CI Run `50294549202` (#1645), Job `155132844352`: completed / failure; `steps=null`.
 - No step output was exposed; these failures do not establish whether Go tests ran or whether this change passed.
 - Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
+
+
+## 2026-12-18 malformed atom Parser integration — increment 119
+
+- [x] 审查确认 `TestValidateAtomPayload` 已覆盖各 payload 家族的有效 / 无效值；本轮不重复堆叠 helper 测试。
+- [x] 新增 `TestParseRejectsMalformedAtomPayloads`，通过真实 `New(...).Parse()` 调用路径覆盖 Integer、Real、Name、String、Boolean、EncodedName、Null、Mark 八类错误 payload。
+- [x] 每个用例断言 Program 为 nil、`*SyntaxError`、Token 起始位置和精确错误消息；复用 `parser/parser_test.go`。
+- [ ] gofmt、Parser 定向测试、`go test ./...` 和覆盖率尚未执行；100% 覆盖率未验收。
