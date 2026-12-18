@@ -11727,3 +11727,81 @@ func TestCompositeArrayStringNestedSliceSemanticsStayAligned(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCompositeSliceCapacityCannotReachSiblingStorage(t *testing.T) {
+	t.Run("array slice append cannot overwrite sibling", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(10)},
+			{Kind: IntegerKind, Value: int64(20)},
+			{Kind: IntegerKind, Value: int64(30)},
+			{Kind: IntegerKind, Value: int64(40)},
+		})
+		left, err := root.Slice(0, 1)
+		if err != nil { t.Fatalf("left Slice: %v", err) }
+		right, err := root.Slice(1, 3)
+		if err != nil { t.Fatalf("right Slice: %v", err) }
+		if cap(left.values) != left.Len() || cap(right.values) != right.Len() {
+			t.Fatalf("slice capacities left/right = %d/%d; lengths = %d/%d",
+				cap(left.values), cap(right.values), left.Len(), right.Len())
+		}
+		extended := append(left.values, Object{Kind: IntegerKind, Value: int64(99)})
+		if len(extended) != 2 || extended[1].Value != int64(99) {
+			t.Fatalf("appended left view = %#v", extended)
+		}
+		if got, err := root.Get(1); err != nil || got.Value != int64(20) {
+			t.Fatalf("root sibling element after append = %#v, %v; want 20", got, err)
+		}
+		if got, err := right.Get(0); err != nil || got.Value != int64(20) {
+			t.Fatalf("right sibling after append = %#v, %v; want 20", got, err)
+		}
+		if left.Len() != 1 || right.Len() != 2 {
+			t.Fatalf("stored view lengths changed: %d/%d", left.Len(), right.Len())
+		}
+	})
+
+	t.Run("string slice append cannot overwrite sibling", func(t *testing.T) {
+		root := NewString([]byte("abcd"))
+		left, err := root.Slice(0, 1)
+		if err != nil { t.Fatalf("left Slice: %v", err) }
+		right, err := root.Slice(1, 3)
+		if err != nil { t.Fatalf("right Slice: %v", err) }
+		if cap(left.bytes) != left.Len() || cap(right.bytes) != right.Len() {
+			t.Fatalf("slice capacities left/right = %d/%d; lengths = %d/%d",
+				cap(left.bytes), cap(right.bytes), left.Len(), right.Len())
+		}
+		extended := append(left.bytes, 'Z')
+		if len(extended) != 2 || extended[1] != 'Z' {
+			t.Fatalf("appended left view = %q", extended)
+		}
+		if got, err := root.Get(1); err != nil || got != 'b' {
+			t.Fatalf("root sibling byte after append = %q, %v; want b", got, err)
+		}
+		if got, err := right.Get(0); err != nil || got != 'b' {
+			t.Fatalf("right sibling after append = %q, %v; want b", got, err)
+		}
+		if left.Len() != 1 || right.Len() != 2 {
+			t.Fatalf("stored view lengths changed: %d/%d", left.Len(), right.Len())
+		}
+	})
+
+	t.Run("nested empty views have zero capacity", func(t *testing.T) {
+		arrayRoot := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
+		arrayView, err := arrayRoot.Slice(1, 1)
+		if err != nil { t.Fatalf("array empty Slice: %v", err) }
+		arrayNested, err := arrayView.Slice(0, 0)
+		if err != nil { t.Fatalf("array nested empty Slice: %v", err) }
+		if cap(arrayView.values) != 0 || cap(arrayNested.values) != 0 {
+			t.Fatalf("Array empty capacities = %d/%d; want 0/0", cap(arrayView.values), cap(arrayNested.values))
+		}
+
+		stringRoot := NewString([]byte("xy"))
+		stringView, err := stringRoot.Slice(1, 1)
+		if err != nil { t.Fatalf("string empty Slice: %v", err) }
+		stringNested, err := stringView.Slice(0, 0)
+		if err != nil { t.Fatalf("string nested empty Slice: %v", err) }
+		if cap(stringView.bytes) != 0 || cap(stringNested.bytes) != 0 {
+			t.Fatalf("String empty capacities = %d/%d; want 0/0", cap(stringView.bytes), cap(stringNested.bytes))
+		}
+	})
+}

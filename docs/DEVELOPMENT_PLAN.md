@@ -4487,3 +4487,34 @@ Never report tests passed unless executed. Distinguish local validation from Git
 
 ## Validation policy
 未实际执行不得标记测试通过；本地测试与 GitHub Actions 状态分别记录。
+
+
+# Increment 481 — 限制 Array/String Slice 的底层容量边界
+
+## Goal
+Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量越过 end 边界，使包内后续 append 意外覆盖相邻视图的共享存储。
+
+## Scope
+- 将 Array.Slice 和 String.Slice 改为三索引切片表达式，使返回视图容量等于其可见长度。
+- 在既有 object/object_test.go 增加一个组合测试，分别验证 Array 和 String。
+- 验证从短视图追加数据不会覆盖根对象中相邻兄弟视图的数据。
+- 验证嵌套空视图容量始终为零。
+- 不新增测试文件；测试与生产代码改动集中在现有模块文件。
+
+## Checklist
+- [x] 检查 Array/String Slice 的现有容量语义及相关 append/共享存储测试。
+- [x] 确认普通二索引切片保留父切片剩余容量，可能使 append 越过视图 end。
+- [x] 归档本轮增量计划。
+- [x] Array.Slice 使用 a.values[start:end:end] 限制容量。
+- [x] String.Slice 使用 s.bytes[start:end:end] 限制容量。
+- [x] 在 object/object_test.go 增加 TestCompositeSliceCapacityCannotReachSiblingStorage。
+- [x] 覆盖 Array/String 追加隔离、兄弟视图稳定及嵌套空视图零容量。
+- [ ] 执行 gofmt、go test ./object 与 go test ./...；执行结果待验证。
+- [ ] 查询 Push CI / Runner Diagnostic；CI 失败不阻塞后续开发。
+- [ ] 根据真实验证结果更新 DEVELOPMENT_STATUS.md 与 DEVELOPMENT_LOG.md。
+
+## Test organization
+测试追加到 object/object_test.go 的 Composite Slice 边界测试区域；不新增测试文件。
+
+## Validation policy
+未实际执行不得标记测试通过；本地验证与 CI 状态分别记录。

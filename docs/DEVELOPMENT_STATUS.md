@@ -5672,3 +5672,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
 - [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
 - 实现状态：测试代码已提交；本地验证状态：未执行；CI 状态：待查询。
+
+
+## 2026-12-19 — Increment 481: 限制 Array/String Slice 的底层容量边界
+
+- [x] 检查 Array/String Slice 容量语义及 append/共享存储测试。
+- [x] 确认普通二索引切片保留父切片剩余容量，可能允许 append 越过视图 end。
+- [x] 增量计划归档：docs/plans/2026-12-19-composite-slice-capacity-boundaries-increment-481.md。
+- [x] Array.Slice 改用三索引切片，返回视图 Cap 等于 Len。
+- [x] String.Slice 改用三索引切片，返回视图 Cap 等于 Len。
+- [x] 增加 TestCompositeSliceCapacityCannotReachSiblingStorage，覆盖追加隔离及空视图零容量。
+- [x] 生产代码与测试集中在现有 object/composite.go、object/object_test.go；无新增测试文件。
+- [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
+- 实现状态：代码与回归测试已提交；本地验证状态：未执行；CI 状态：待查询。
