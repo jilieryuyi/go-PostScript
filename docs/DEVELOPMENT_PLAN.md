@@ -184,4 +184,5 @@
 - [x] Add root coverage.sh with no external dependencies.
 - [x] Run go test ./... before independent package coverage runs.
 - [x] Generate temporary Lexer and Parser coverprofiles and enforce 100.0% per package.
-- [ ] Execute script and record real coverage totals; execution is pending a functioning Go runner.
+- [x] Validate shell syntax with sh -n coverage.sh.
+- [ ] Run sh coverage.sh and record real Go test / coverage totals; execution is pending a functioning Go runner.
