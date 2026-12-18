@@ -1206,3 +1206,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`dcaf1f67c62a720180c41d16cebcec4b51bae73f`；计划归档提交：`084de9a05686476f90206b2fa92e238c5ea58a4c`。
 
+
+
+## 2026-12-18 repeated cyclic BOS depth boundary — Increment 166
+
+- [x] 审查已有循环闭合与深度边界测试，补齐重复循环兄弟引用组合场景。
+- [x] 新增 `TestParseBOSRepeatedCyclicSiblingsShareDepthBoundary`。
+- [x] 验证 maxDepth=4 时循环闭合节点达到深度 5，解析必须失败并恢复 cursor/depth。
+- [x] 验证 maxDepth=5 时两个兄弟分支均成功独立展开并闭合循环，解析结束 depth 为 0。
+- [x] 测试集中在 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-repeated-cycle-depth-increment-166.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和 Lexer / Parser 覆盖率待真实执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`f0d3fe8938a19cb6926c57fdbf462b4b33288dea`；计划归档提交：`5204728c4d6296aa39ad0f852679380c028c3f85`。
+
