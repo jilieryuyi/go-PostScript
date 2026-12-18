@@ -1,3 +1,16 @@
+## 2026-12-18 Parser array token 深度回滚增量 86
+
+- [x] 审计 Parser 复合对象、字典、BOS 物化及嵌套错误回滚测试。
+- [x] 增加有效 BOS 序列在 maxDepth 边界被拒绝的用例。
+- [x] 增加有效 HomogeneousNumberArray 在 maxDepth 边界被拒绝的用例。
+- [x] 两个场景均断言 cursor 和 depth 不变。
+- [x] 测试集中在 parser/parser_test.go，无新增测试函数、测试文件或生产代码修改。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：d83fd657a7f911a6bf333eaa6d64b4def2652127；计划：docs/plans/2026-12-18-parser-coverage-increment-86.md。
+
 ### Increment 85 — CI 原始记录
 
 - Go CI Run `50284294811`（#1599），Job `155098165810`：failure，`steps=null`、`logs_url=null`。
