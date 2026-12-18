@@ -9,7 +9,8 @@
 - [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：`cbae5b2680037122cdeaeee13ee9ef6b2168bb7e`；计划：`docs/plans/2026-12-18-development-increment-19.md`。
-- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+- Go CI Run `50281495044`（#1590）Job `155088657663` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50281494990`（#1204）Job `155088657209` 同样无 steps/logs。
+- 未修改生产代码，未新增测试文件；Runner 未提供实际命令证据，测试为已编写、待执行，不标记通过。
 
 ## 2026-12-18 增量 18：执行预算耗尽与控制 marker 清理
 
