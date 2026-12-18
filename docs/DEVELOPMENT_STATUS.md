@@ -1500,3 +1500,9 @@
 - 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-64.md`。
 - 删除 Increment 63 新增的重复测试；扩展既有 TestBinaryObjectNodeRejectsInvalidLengthMetadata，精确断言九种元数据错误消息。
 - 测试修改已提交；真实 Go 测试与 coverprofile 待验证。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+## 2026-12-18 — Parser branch audit increment 65
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-65.md`。
+- 静态复核 Parser 主要分支组：token/EOF/atom/homogeneous-array、复合结构与深度回滚、BOS 对象和引用图、payload 图克隆、Parse 缓存及并发调用。已有集中测试与这些路径对应，本轮未添加重复用例。
+- 当前 Go CI Runner 仍在 Job Steps 前失败，真实 go test 与 coverprofile 未取得。100% 语句覆盖率仍未测量、未验收。
