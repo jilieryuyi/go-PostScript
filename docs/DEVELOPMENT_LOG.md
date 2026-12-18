@@ -1264,3 +1264,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - 新增 TestParseBinaryObjectSequenceValidatesOnlyMaterializedRecords，成对验证未引用 Type 7 尾记录不参与顶层物化、被数组引用的 Type 7 尾记录必须报错。
 - 错误路径同时断言不返回部分 Program；仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 待实际执行。
+
+
+### 增量 39 Runner 结果
+
+- Go CI #1426（Run 50255934093）未分配 Runner，Jobs API 为 runner_id=0、steps=[]；P39-06 继续待执行，当前没有 Go 测试或 coverprofile 结果。
