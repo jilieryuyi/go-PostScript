@@ -8627,6 +8627,7 @@ func TestDictionaryCopyOperatorSelfCopyPermissionMatrix(t *testing.T) {
 			if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 			before := append([]object.Object(nil), context.OperandStack.values...)
 			beforeEntries := dictionary.Entries()
+			beforeLength, beforeCapacity := dictionary.Len(), dictionary.Capacity()
 			err = registry.Execute("copy", context)
 			if mode == object.ReadWrite {
 				if err != nil { t.Fatalf("ReadWrite self-copy failed: %v", err) }
@@ -8638,6 +8639,10 @@ func TestDictionaryCopyOperatorSelfCopyPermissionMatrix(t *testing.T) {
 				if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatal("failed self-copy changed operands") }
 			}
 			if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) { t.Fatal("self-copy changed dictionary entries") }
+			if dictionary.Len() != beforeLength || dictionary.Capacity() != beforeCapacity {
+				t.Fatalf("self-copy changed len/capacity: got %d/%d want %d/%d",
+					dictionary.Len(), dictionary.Capacity(), beforeLength, beforeCapacity)
+			}
 			if dictionary.Access() != mode { t.Fatal("self-copy changed dictionary access") }
 		})
 	}
@@ -9400,62 +9405,6 @@ func TestDictionaryCopyPermissionMatrixAndIntrospection(t *testing.T) {
 			}
 			if dictionary.Len() != 1 || dictionary.Capacity() != 5 {
 				t.Fatalf("metadata reads mutated dictionary: len=%d capacity=%d", dictionary.Len(), dictionary.Capacity())
-			}
-		})
-	}
-}
-
-
-// TestDictionaryCopySelfAliasRespectsAccessModes verifies that copying a
-// dictionary onto itself is a no-op only when the destination is writable.
-func TestDictionaryCopySelfAliasRespectsAccessModes(t *testing.T) {
-	registry := NewStandardOperatorRegistry()
-	modes := []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess}
-	keyA := object.Object{Kind: object.LiteralNameKind, Value: "self-copy-a"}
-	keyB := object.Object{Kind: object.IntegerKind, Value: int64(2)}
-	valueA := object.Object{Kind: object.IntegerKind, Value: int64(61)}
-	valueB := object.Object{Kind: object.BooleanKind, Value: true}
-
-	for _, mode := range modes {
-		t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
-			context, err := NewExecutionContext(4, 2, 10)
-			if err != nil { t.Fatal(err) }
-			dictionary, err := object.NewDictionary(3)
-			if err != nil { t.Fatal(err) }
-			if err := dictionary.Put(keyA, valueA); err != nil { t.Fatal(err) }
-			if err := dictionary.Put(keyB, valueB); err != nil { t.Fatal(err) }
-			if err := dictionary.SetAccess(mode); err != nil { t.Fatal(err) }
-
-			dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
-			if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
-			if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
-			beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
-			beforeEntries := dictionary.Entries()
-			beforeLength, beforeCapacity := dictionary.Len(), dictionary.Capacity()
-
-			err = registry.Execute("copy", context)
-			if mode == object.ReadWrite {
-				if err != nil { t.Fatalf("writable self-copy failed: %v", err) }
-				if context.OperandStack.Len() != 1 {
-					t.Fatalf("successful self-copy left %d operands; want destination", context.OperandStack.Len())
-				}
-				result, popErr := context.OperandStack.Pop()
-				if popErr != nil || result.Kind != object.DictionaryKind || result.Value != dictionary {
-					t.Fatalf("self-copy result = %#v, err=%v; want original dictionary", result, popErr)
-				}
-			} else {
-				if err == nil { t.Fatalf("self-copy unexpectedly succeeded with access mode %d", mode) }
-				if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
-					t.Fatalf("rejected self-copy changed operands for access mode %d", mode)
-				}
-			}
-
-			if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) {
-				t.Fatalf("self-copy changed entries for access mode %d", mode)
-			}
-			if dictionary.Len() != beforeLength || dictionary.Capacity() != beforeCapacity {
-				t.Fatalf("self-copy changed len/capacity for access mode %d: got %d/%d want %d/%d",
-					mode, dictionary.Len(), dictionary.Capacity(), beforeLength, beforeCapacity)
 			}
 		})
 	}
