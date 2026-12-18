@@ -13,3 +13,11 @@
 - Go CI Run `50288478771` (#1612), Job `155112342884`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
 - Runner Diagnostic Run `50288478629` (#1226), Job `155112341685`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
 - No Go test output or coverage artifact is available. The regression remains execution-unverified; Parser/Lexer 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 99 — mixed empty and self-cyclic BOS graph
+
+- Added a graph combining an object-table-end zero-length array sibling with a self-referential array sibling.
+- Verified max depth 2 rejects cycle closure at depth 3, while max depth 3 accepts a finite cycle leaf; the empty sibling remains empty.
+- Test commit: `0d9d351e3ac26a24df6e0e31f034f4426ba1d899`; plan: `docs/plans/2026-12-18-parser-coverage-increment-99.md`.
+- Test execution and Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
