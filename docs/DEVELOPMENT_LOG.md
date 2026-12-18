@@ -4826,3 +4826,13 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 502 CI: Go CI Run 50411991022 and Runner Diagnostic Run 50411991214 failed. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
+
+
+### Increment 503 — putinterval atomic range writes
+- Added Array.PutRange and String.PutRange, each validating write access and the complete range before a single copy.
+- Updated VM managed Array/String putinterval paths to use bulk writes. Source values/bytes remain detached snapshots, preserving overlapping-view behavior.
+- Added direct object-layer tests for valid, empty, invalid, and restricted-access writes; invalid writes assert storage remains unchanged.
+- Inline Array continues to use a single copy after source snapshot and range validation.
+- Tests remain grouped in object/object_test.go and vm/vm_test.go; no new test file.
+- Plan: docs/plans/2026-12-19-vm-putinterval-range-write-atomicity-increment-503.md.
+- Local formatting and Go tests have not been executed; CI pending.
