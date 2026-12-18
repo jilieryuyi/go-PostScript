@@ -7,7 +7,7 @@ Exhaustively verify the byte-oriented whitespace and delimiter predicates over t
 ## Audit
 
 - `isWhite` defines the six PostScript scanner whitespace bytes: NUL, HT, LF, FF, CR, and SPACE.
-- `isDelimiterOrSpace` extends whitespace with the eight PostScript delimiter bytes: parentheses, angle brackets, square brackets, braces, slash, and percent.
+- `isDelimiterOrSpace` extends whitespace with the ten PostScript delimiter bytes: parentheses, angle brackets, square brackets, braces, slash, and percent.
 - Existing tests exercise these predicates indirectly through tokenization, but do not assert the complete byte domain.
 - These predicates are central to both executable and literal name termination; a false positive can split names, while a false negative can merge syntax.
 
