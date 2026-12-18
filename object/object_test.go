@@ -306,7 +306,8 @@ func TestArrayMutationAccessAndSlices(t *testing.T) {
 	if err := array.SetAccess(ExecuteOnly); err == nil { t.Fatal("array permission escalation succeeded") }
 	writeOnlyArray := ArrayFrom(nil)
 	if err := writeOnlyArray.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
-	if _, err := writeOnlyArray.Get(0); err == nil { t.Fatal("read from write-only array succeeded") }
+	if _, err := writeOnlyArray.Get(0); err == nil { t.Fatal("read from execute-only array succeeded") }
+	if err := writeOnlyArray.Put(0, Object{}); err == nil { t.Fatal("write to execute-only array succeeded") }
 	if _, err := NewArray(-1); err == nil { t.Fatal("NewArray(-1) succeeded") }
 	if _, err := array.Slice(-1, 1); err == nil { t.Fatal("invalid slice succeeded") }
 	if err := array.SetAccess(Access(255)); err == nil { t.Fatal("invalid access mode accepted") }
@@ -346,8 +347,9 @@ func TestStringByteMutationAndAccess(t *testing.T) {
 	if err := value.SetAccess(ExecuteOnly); err == nil { t.Fatal("string permission escalation succeeded") }
 	writeOnlyString := NewString([]byte("x"))
 	if err := writeOnlyString.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
-	if _, err := writeOnlyString.Get(0); err == nil { t.Fatal("read from write-only string succeeded") }
-	if _, err := writeOnlyString.Bytes(); err == nil { t.Fatal("Bytes on write-only string succeeded") }
+	if _, err := writeOnlyString.Get(0); err == nil { t.Fatal("read from execute-only string succeeded") }
+	if _, err := writeOnlyString.Bytes(); err == nil { t.Fatal("Bytes on execute-only string succeeded") }
+	if err := writeOnlyString.Put(0, 'y'); err == nil { t.Fatal("write to execute-only string succeeded") }
 	if err := value.SetAccess(Access(255)); err == nil { t.Fatal("invalid access mode accepted") }
 }
 
