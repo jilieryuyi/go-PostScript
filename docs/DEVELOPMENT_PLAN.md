@@ -3047,7 +3047,7 @@ Strengthen existing malformed/mixed Dictionary copy coverage so failures prove t
 - [x] Reuse `vm/vm_test.go`; no new test file.
 - [x] Update cumulative plan, status, log, and standalone increment archive.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; execution not yet verified.
-- [ ] Inspect push CI; CI/Runner failures remain non-blocking.
+- [x] Push CI 检查：Go CI run 50389779486、Runner Diagnostic run 50389779391 检查时均 queued，job `steps=null`，测试尚未启动；本地 gofmt 和 Go 测试未执行，运行验证未确认。
 
 ## Validation targets
 - Every malformed/mixed case returns an error.
