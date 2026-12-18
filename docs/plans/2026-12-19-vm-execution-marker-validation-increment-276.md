@@ -22,3 +22,9 @@ Validate control-marker metadata at the point where it enters the execution stac
 
 ## Validation policy
 Do not claim tests passed unless commands actually ran. CI runner failures with empty job-step lists are infrastructure failures and do not block subsequent increments.
+
+
+## CI validation record
+- Test commit: `77ffe710c779b35cab90762483d73e13ab5beaa9`.
+- Runner Diagnostic run `50345150269` (job `155307672958`) and Go CI run `50345150038` (job `155307745911`) both failed with `steps=null` and no job log URLs.
+- Neither job exposed executed steps; gofmt, focused VM tests, and `go test ./...` remain unverified. No pass is claimed.
