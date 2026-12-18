@@ -6016,3 +6016,57 @@ func TestParseSourceWithSystemNameResolverPreservesNameAttributes(t *testing.T) 
 		t.Errorf("executable system name = %#v, want executable currentfile", executable)
 	}
 }
+
+// TestParseDictionaryFailuresRestoreCursorAndDepth verifies that dictionary
+// parsing is transactional even when a nested object parser has already moved
+// the cursor before failing.
+func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
+	tests := []struct {
+		name   string
+		tokens []lexer.Token
+	}{
+		{
+			name: "mismatched closer",
+			tokens: []lexer.Token{
+				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
+				{Kind: lexer.ArrayEnd, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+			},
+		},
+		{
+			name: "nested unterminated array",
+			tokens: []lexer.Token{
+				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
+				{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+				{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
+			},
+		},
+		{
+			name: "missing EOF inside dictionary",
+			tokens: []lexer.Token{
+				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
+				{Kind: lexer.Integer, Value: int64(9), Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			p.depth = 2
+			startPosition := p.pos
+			startDepth := p.depth
+
+			_, err := p.parseDictionary()
+			if _, ok := err.(*SyntaxError); !ok {
+				t.Fatalf("parseDictionary() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if p.pos != startPosition {
+				t.Fatalf("parser cursor after failure = %d, want entry cursor %d", p.pos, startPosition)
+			}
+			if p.depth != startDepth {
+				t.Fatalf("parser depth after failure = %d, want entry depth %d", p.depth, startDepth)
+			}
+		})
+	}
+}
