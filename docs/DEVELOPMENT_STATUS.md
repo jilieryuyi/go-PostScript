@@ -4357,3 +4357,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50381886163 与 Runner Diagnostic run 50381886317 均失败，两个 Job 的 steps 均为空，未执行测试命令。
 - [x] 归类为 CI/Runner 基础设施故障，不作为代码测试失败，不阻塞开发。
 - [ ] 本地 gofmt、Dictionary 定向测试及 go test ./... 仍未执行，运行验证未确认。
+
+
+### Increment 384 — 多个 EncodedName 系统名称独立性与容量重试
+- [x] 在 object/object_test.go 新增多系统名称组合回归测试，不新增测试文件。
+- [x] 使用 PLRM 索引 42（currentshared）和 75（get），验证不同索引不发生键碰撞。
+- [x] 验证同一索引 Literal/Executable 编码归并，最后值优先。
+- [x] 删除其中一个 EncodedName 后，验证另一个系统名称及普通键仍可访问。
+- [x] 通过普通 Name 重插删除项，验证顺序移动到尾部。
+- [x] 满容量 CopyFrom 新增键失败时验证 destination 原子性。
+- [x] 释放容量后重试，验证两个编码名称独立更新、顺序和最终 Get 结果一致。
+- [x] 生产代码未修改，测试继续集中在 object/object_test.go。
+- [ ] gofmt、Dictionary 定向测试及 go test ./... 尚未实际执行，运行验证未确认。
+- [ ] push CI 结果待检查；基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-multiple-encoded-name-identities-increment-384.md。
