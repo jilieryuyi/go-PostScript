@@ -2000,3 +2000,10 @@
 - Verified delete/reinsert capacity reuse, stable insertion order after deletion, and deletion of an absent key.
 - Added VM-level key contract coverage across get/put/known/undef for string, integer, boolean, and real keys, plus failure atomicity for composite keys and mixed dictionary/array copy operands.
 - Tests remain unexecuted: local Go 1.23.2 is available but this environment has no repository checkout; GitHub Go CI run 50338398057 and Runner Diagnostic 50338398077 both fail with zero steps.
+
+
+### Increment 260 — dictionary-stack operator semantics
+- Removed the unnecessary literal-name-only restriction from VM `load`. It now delegates key validation and access control to DictionaryStack.Lookup, matching the dictionary scalar-key contract used by related lookup operators.
+- Added coverage for scalar-key load, undefined and composite keys, nested ExecuteOnly/NoAccess lookup propagation, store/where failure atomicity, where operand-stack overflow, zero-capacity dictionaries, dynamic length versus fixed maxlength, and begin dictionary-stack overflow.
+- All VM tests remain consolidated in `vm/vm_test.go`; no test file was added.
+- Runtime test/format validation remains pending CI runner availability.
