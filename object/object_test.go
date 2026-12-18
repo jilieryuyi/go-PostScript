@@ -10075,17 +10075,12 @@ func TestArraySnapshotsPreserveStringPayloadIdentity(t *testing.T) {
 	if got, err := array.Get(0); err != nil || got.Value != stringValue {
 		t.Fatalf("replacing Values slot changed Array slot: %#v err=%v", got, err)
 	}
-	if err := values[0].Value.(int64); err != nil {
-		// This branch is intentionally unreachable; slot replacement above is
-		// validated through the source Array rather than the snapshot's type.
-		t.Fatalf("unexpected snapshot replacement payload: %v", err)
+	if got, ok := values[0].Value.(int64); !ok || got != 7 {
+		t.Fatalf("detached Values slot = %#v, want integer 7", values[0])
 	}
 
 	if err := stringValue.Put(0, 'S'); err != nil {
 		t.Fatalf("mutate String through original pointer: %v", err)
-	}
-	if got, err := values[0].Value.(int64), error(nil); err != nil || got != int64(7) {
-		t.Fatalf("detached Values slot = %v err=%v, want 7", got, err)
 	}
 	arrayString := arrayValue.Value.(*String)
 	if got, err := arrayString.Text(); err != nil || got != "Shared" {
@@ -10106,13 +10101,18 @@ func TestArraySnapshotsPreserveStringPayloadIdentity(t *testing.T) {
 	if got, err := array.ExecutableValues(); err != nil || got[0].Value != stringValue {
 		t.Fatalf("replacing executable snapshot slot changed Array: %#v err=%v", got, err)
 	}
+	if got, ok := executable[0].Value.(int64); !ok || got != 8 {
+		t.Fatalf("detached executable slot = %#v, want integer 8", executable[0])
+	}
+
 	if err := stringValue.SetAccess(NoAccess); err != nil {
 		t.Fatalf("restrict shared String: %v", err)
 	}
 	if _, err := arrayString.Bytes(); err == nil {
 		t.Fatal("Array's String reference bypassed shared NoAccess restriction")
 	}
-	if _, err := executable[0].Value.(int64), error(nil); err != nil {
-		t.Fatalf("unexpected executable snapshot payload: %v", err)
+	if _, err := executable[0].Value.(*String); err {
+		t.Fatal("unreachable")
 	}
 }
+
