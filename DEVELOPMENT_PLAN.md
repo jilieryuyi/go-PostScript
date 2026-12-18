@@ -1,0 +1,38 @@
+# Development Plan
+
+> Branch: `main`  
+> Updated: 2026-12-19  
+> Policy: append an incremental record for every development batch; keep related tests grouped by module; CI failures are recorded but do not stop independent implementation work.
+
+## Current roadmap
+
+| ID | Workstream | Status | Completion criteria |
+|---|---|---|---|
+| PS-001 | Lexer and structural parser | In progress / baseline implemented | Syntax and diagnostic tests cover valid and invalid inputs |
+| PS-002 | PostScript object model | In progress / baseline implemented | Scalar and composite objects preserve required semantics and source data |
+| PS-003 | Dictionary data semantics | In progress | Key equivalence, floating-point edge cases, ordering, capacity, access, copy and delete behavior are tested |
+| PS-004 | VM stacks and execution budget | In progress / baseline implemented | Stack limits, lookup order, cancellation/budget and execution scheduling are tested |
+| PS-005 | Core operator semantics | In progress | Operator behavior, operand validation, stack atomicity and errors are tested by domain |
+| PS-006 | File/resource operators and sandbox | Not started | File semantics and restricted host access are tested |
+| PS-007 | LanguageLevel 1 graphics | Not started | Graphics state, CTM, paths, painting and clipping have deterministic tests |
+| PS-008 | LanguageLevel 2/3 graphics and imaging | Not started | Level-specific features are implemented and tested |
+| PS-009 | Fonts, output devices and compatibility | Not started | Font/device corpus and compatibility report exist |
+| PS-010 | Fuzzing, performance and release hardening | Not started | Fuzz, benchmark, safety and release gates are reproducible |
+
+## Incremental development log
+
+### 2026-12-19 — Batch 1: dictionary numeric-key conformance
+- [x] Inspect current `object.Dictionary` implementation and public API.
+- [x] Confirm existing key rules: integer/real numeric equivalence, NaN rejection, signed-zero equivalence, and safe int64/float64 comparison are implemented.
+- [ ] Add consolidated tests in the `object` module for floating-point key equality and boundary behavior.
+- [ ] Run targeted and full Go tests where execution is available; record results without blocking subsequent work on CI.
+- [ ] Update status and this plan with verified outcomes.
+
+## Test organization rules
+- Keep tests beside the package they exercise.
+- Prefer one cohesive test file per module/domain (for example, `object/dictionary_test.go`) with table-driven subtests.
+- Add a new test file only when it represents a genuinely separate module or materially reduces an unwieldy file.
+- Do not create one-file-per-case test fragmentation.
+
+## Completion policy
+A roadmap item is complete only when implementation, focused tests, relevant integration tests, and documentation/support-matrix updates are present. A registered operator or a passing compile alone is insufficient.
