@@ -629,3 +629,183 @@ func TestDictionaryCyclicReferenceSemantics(t *testing.T) {
 		}
 	})
 }
+
+
+// TestDictionaryCopyFromAliasAndCapacitySemantics covers shared composite
+// payloads, self-copy, capacity boundaries, and failure atomicity.
+func TestDictionaryCopyFromAliasAndCapacitySemantics(t *testing.T) {
+	t.Run("shared composite payload remains aliased", func(t *testing.T) {
+		shared := ArrayFrom([]Object{integerKey(1)})
+		source, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := source.Put(integerKey(1), Object{Kind: ArrayKind, Value: shared}); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.Put(integerKey(2), Object{Kind: ArrayKind, Value: shared}); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom with shared payload: %v", err)
+		}
+		for _, key := range []int64{1, 2} {
+			got, found, err := destination.Get(integerKey(key))
+			if err != nil || !found {
+				t.Fatalf("Get(%d): found=%v err=%v", key, found, err)
+			}
+			alias, ok := got.Value.(*Array)
+			if !ok || alias != shared {
+				t.Fatalf("Get(%d) payload = %T %p, want shared array %p", key, got.Value, alias, shared)
+			}
+		}
+		if err := shared.Put(0, integerKey(42)); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := shared.Get(0); err != nil || got.Value != int64(42) {
+			t.Fatalf("shared array after mutation = (%#v, %v), want 42", got, err)
+		}
+	})
+
+	t.Run("self copy is a no-op including self-reference", func(t *testing.T) {
+		dictionary, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(integerKey(1), Object{Kind: DictionaryKind, Value: dictionary}); err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(integerKey(2), integerKey(20)); err != nil {
+			t.Fatal(err)
+		}
+		before := dictionary.Entries()
+		if err := dictionary.CopyFrom(dictionary); err != nil {
+			t.Fatalf("CopyFrom(self): %v", err)
+		}
+		after := dictionary.Entries()
+		if len(after) != len(before) {
+			t.Fatalf("entry count after self-copy = %d, want %d", len(after), len(before))
+		}
+		for i := range before {
+			if !equalDictionaryKey(before[i].Key, after[i].Key) || before[i].Value.Kind != after[i].Value.Kind || before[i].Value.Value != after[i].Value.Value {
+				t.Fatalf("entry %d changed after self-copy: before=%#v after=%#v", i, before[i], after[i])
+			}
+		}
+	})
+
+	t.Run("full capacity replacement succeeds without changing order", func(t *testing.T) {
+		destination, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = destination.Put(integerKey(1), integerKey(10))
+		_ = destination.Put(integerKey(2), integerKey(20))
+		_ = source.Put(integerKey(2), integerKey(200))
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom replacement at capacity: %v", err)
+		}
+		entries := destination.Entries()
+		if len(entries) != 2 || entries[0].Key.Value != int64(1) || entries[1].Key.Value != int64(2) {
+			t.Fatalf("entry order after replacement = %#v, want keys [1 2]", entries)
+		}
+		if entries[1].Value.Value != int64(200) {
+			t.Fatalf("replacement value = %#v, want 200", entries[1].Value)
+		}
+	})
+
+	t.Run("capacity failure leaves destination untouched", func(t *testing.T) {
+		destination, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = destination.Put(integerKey(1), integerKey(10))
+		_ = destination.Put(integerKey(2), integerKey(20))
+		_ = source.Put(integerKey(2), integerKey(200))
+		_ = source.Put(integerKey(3), integerKey(300))
+		before := destination.Entries()
+		if err := destination.CopyFrom(source); err == nil {
+			t.Fatal("CopyFrom beyond capacity succeeded, want error")
+		}
+		after := destination.Entries()
+		if len(after) != len(before) {
+			t.Fatalf("destination entry count after failed CopyFrom = %d, want %d", len(after), len(before))
+		}
+		for i := range before {
+			if before[i].Key.Value != after[i].Key.Value || before[i].Value.Value != after[i].Value.Value {
+				t.Fatalf("destination entry %d changed after failed CopyFrom: before=%#v after=%#v", i, before[i], after[i])
+			}
+		}
+	})
+
+	t.Run("zero capacity accepts only empty copies", func(t *testing.T) {
+		zero, err := NewDictionary(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		empty, err := NewDictionary(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := zero.CopyFrom(empty); err != nil {
+			t.Fatalf("CopyFrom(empty): %v", err)
+		}
+		if err := zero.Put(integerKey(1), integerKey(1)); err == nil {
+			t.Fatal("Put into zero-capacity dictionary succeeded, want error")
+		}
+		nonEmpty, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = nonEmpty.Put(integerKey(1), integerKey(1))
+		if err := zero.CopyFrom(nonEmpty); err == nil {
+			t.Fatal("CopyFrom(non-empty) into zero-capacity dictionary succeeded, want error")
+		}
+		if zero.Len() != 0 {
+			t.Fatalf("zero-capacity dictionary Len() after failed copy = %d, want 0", zero.Len())
+		}
+	})
+
+	t.Run("deleted entry remains available through detached snapshot", func(t *testing.T) {
+		payload := ArrayFrom([]Object{integerKey(5)})
+		dictionary, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(integerKey(1), Object{Kind: ArrayKind, Value: payload}); err != nil {
+			t.Fatal(err)
+		}
+		snapshot := dictionary.Entries()
+		deleted, found, err := dictionary.Delete(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("Delete: found=%v err=%v", found, err)
+		}
+		for label, value := range map[string]Object{"Delete result": deleted, "Entries snapshot": snapshot[0].Value} {
+			alias, ok := value.Value.(*Array)
+			if !ok || alias != payload {
+				t.Errorf("%s payload = %T %p, want original array %p", label, value.Value, alias, payload)
+				continue
+			}
+			if err := alias.Put(0, integerKey(55)); err != nil {
+				t.Errorf("%s alias mutation: %v", label, err)
+			}
+		}
+		if got, err := payload.Get(0); err != nil || got.Value != int64(55) {
+			t.Fatalf("payload after retained alias mutation = (%#v, %v), want 55", got, err)
+		}
+		if dictionary.Len() != 0 {
+			t.Fatalf("dictionary Len() after Delete = %d, want 0", dictionary.Len())
+		}
+	})
+}
