@@ -5940,6 +5940,76 @@ func TestDictionaryCopyFromCompositeChildrenAppendBoundaries(t *testing.T) {
 		}
 	})
 
+
+	t.Run("nested header growth follows parent slot sharing boundary", func(t *testing.T) {
+		inner := make([]Object, 1, 1)
+		inner[0] = Object{Kind: IntegerKind, Value: int64(11)}
+		outer := make([]Object, 1, 2)
+		outer[0] = Object{Kind: ProcedureKind, Children: inner}
+		source, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key := Object{Kind: LiteralNameKind, Value: "nested"}
+		if err := source.Put(key, Object{Kind: ArrayKind, Children: outer}); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatal(err)
+		}
+		sourceValue, found, err := source.Get(key)
+		if err != nil || !found {
+			t.Fatalf("Get source: found=%v err=%v", found, err)
+		}
+		destinationValue, found, err := destination.Get(key)
+		if err != nil || !found {
+			t.Fatalf("Get destination: found=%v err=%v", found, err)
+		}
+
+		// Growing a local copy of the nested slice header reallocates that
+		// nested slice but does not implicitly write the new header to its parent.
+		grownProcedure := sourceValue.Children[0]
+		oldNestedBacking := &grownProcedure.Children[0]
+		grownProcedure.Children = append(grownProcedure.Children, Object{Kind: IntegerKind, Value: int64(12)})
+		if &grownProcedure.Children[0] == oldNestedBacking {
+			t.Fatal("nested append beyond capacity did not allocate new storage")
+		}
+		if len(sourceValue.Children[0].Children) != 1 || len(destinationValue.Children[0].Children) != 1 {
+			t.Fatal("local nested slice-header growth unexpectedly rewrote parent slot")
+		}
+
+		// Writing the updated Object into the still-shared outer Children slot
+		// makes the new nested header visible through both dictionary values.
+		sourceValue.Children[0] = grownProcedure
+		if len(destinationValue.Children[0].Children) != 2 ||
+			destinationValue.Children[0].Children[1].Value != int64(12) {
+			t.Fatalf("parent-slot writeback was not visible through destination: %#v", destinationValue.Children[0])
+		}
+		grownProcedure.Children[0].Value = int64(21)
+		if got := destinationValue.Children[0].Children[0].Value; got != int64(21) {
+			t.Fatalf("nested payload mutation not shared after parent-slot writeback: %#v", got)
+		}
+
+		// Reallocate the outer Children slice. Its new slots are no longer
+		// shared with the destination's original outer backing array.
+		oldOuterBacking := &destinationValue.Children[0]
+		sourceValue.Children = append(sourceValue.Children, Object{Kind: IntegerKind, Value: int64(13)})
+		if len(sourceValue.Children) != 2 || len(destinationValue.Children) != 1 {
+			t.Fatalf("outer growth lengths source=%d destination=%d", len(sourceValue.Children), len(destinationValue.Children))
+		}
+		if &sourceValue.Children[0] == oldOuterBacking {
+			t.Fatal("outer append beyond capacity did not detach source storage")
+		}
+		sourceValue.Children[0] = Object{Kind: ProcedureKind, Children: []Object{{Kind: IntegerKind, Value: int64(99)}}}
+		if got := destinationValue.Children[0].Children[0].Value; got != int64(21) {
+			t.Fatalf("outer slot replacement after detach leaked to destination: %#v", got)
+		}
+	})
+
 }
 
 
