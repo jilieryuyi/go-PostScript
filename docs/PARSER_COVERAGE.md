@@ -942,3 +942,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Added TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries for zero-byte Type 3 / Type 6 names and 0xffff system-name sentinel handling, including executable attributes.
 - Go tests and coverprofile remain pending; Lexer / Parser 100% statement coverage is not measured or accepted.
+
+
+### Increment 40 — validation and review
+
+- Go CI #1427 failed before runner allocation (runner_id=0, steps=[]); no Go tests or coverprofile were produced. P40-06 remains pending.
+- Clarified the Type 3 default non-executable empty-name test label; no behavior changed. 100% statement coverage remains unmeasured and unaccepted.
