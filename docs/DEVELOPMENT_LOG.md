@@ -447,3 +447,13 @@
 - Runner Diagnostic Run `50296663963` (#1268), Job `155140008202`: completed / failure; Jobs API returned `steps=null`.
 - No step logs or Go command output were exposed; test execution and outcome are unknown.
 - Formatting, focused tests, full suite, and independent coverage remain without actual execution output; CI failure does not block continued implementation.
+
+
+## 2026-12-18 — Parser nested BOS failure rollback increment 128
+
+- Extended `TestNestedCompositeFailureRollsBackEveryEnclosingCursor` with malformed BOS children nested inside an ASCII array and an ASCII dictionary.
+- Both cases assert parse failure restores the outer opening-token cursor and composite depth.
+- Reused `parser/parser_test.go`; no production change and no new test file.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-128.md`.
+- Test commit: `2cf19d7b5b112f1f0ed2c7d5bdc5ce35c80e0a38`.
+- gofmt, focused tests, full suite, and independent coverage profiles have not been executed; 100.0% remains unmeasured.
