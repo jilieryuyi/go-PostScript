@@ -492,3 +492,11 @@ undefinedundefinedundefined
 - [x] Verifies cycle closure is finite and independently materialized, sibling leaf values remain intact, and AST mutations do not cross token boundaries.
 - [x] Verifies exact max-depth acceptance and one-level-below atomic failure.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+## Increment 250 — shared cyclic roots with depth and failure isolation
+- [x] Covers shallow and deep roots converging on the same mutual-cycle object records.
+- [x] Covers exact max-depth acceptance for both entry paths and one-level-below rejection for the deeper path.
+- [x] Covers shared traversal-path map reuse across failure, success, and retry.
+- [x] Verifies traversal cleanup preserves caller-owned marks and does not contaminate the other root.
+- [ ] Runtime execution and coverage measurement remain unverified.
