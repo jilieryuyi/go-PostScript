@@ -130,3 +130,12 @@
 - Reused the existing Parser test file/function; no production changes or new test files.
 - Plan: docs/plans/2026-12-18-parser-coverage-increment-109.md.
 - Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 110 — connected strongly connected components and staged retry
+
+- Extended the existing path-restoration test with two connected cyclic components: A ↔ B reaches D ↔ E, F points to E, and the root also enters D directly.
+- Verified nested-component depth rejection at maxDepth 5, trailing reference-range rejection on retry at maxDepth 8, exact caller path-map preservation after both failures, and successful finite expansion after repairing the final object to integer 47.
+- Reused the existing Parser test file/function; no production changes or new test files.
+- Plan: docs/plans/2026-12-18-parser-coverage-increment-110.md.
+- Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
