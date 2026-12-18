@@ -1609,3 +1609,12 @@
 - Go CI Run 50324616601 / Job 155236118643 and Runner Diagnostic Run 50324616755 / Job 155236118152 completed with failure for test commit 4932d61783e74be1786ffa87d3b5a67a368310ba.
 - Jobs API returned `logs_url: null` and `steps: null` for both jobs; no actionable runner trace was available. This does not establish whether the added test passes or fails.
 - No local Go execution output is available; formatting, focused tests, full tests, and coverage remain unverified. CI failure does not block subsequent increments.
+
+
+### Increment 221 — Lexer all-byte string escapes
+
+- Audited `scanString` and found the unrecognized escaped-byte path was sampled with a single ordinary character, rather than exercised across the complete byte domain.
+- Added `TestLexStringEscapesEveryFollowingByte` to the existing `lexer/lexer_test.go`, iterating all 256 possible escaped bytes and asserting decoded bytes, exact source spelling, and source positions.
+- The matrix distinguishes named control escapes, CR/LF continuations, single-digit octal escapes, and literal pass-through bytes. No production change or new test file was required.
+- Plan: `docs/plans/2026-12-18-lexer-all-byte-string-escapes-increment-221.md`.
+- Local gofmt, focused/full Go tests, Race, Vet, and coverage were not executed; no passing result is claimed.
