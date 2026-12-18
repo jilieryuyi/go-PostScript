@@ -4360,7 +4360,7 @@ func TestStopOutsideStoppedScopeTakesPrecedenceOverOperandOverflow(t *testing.T)
 	if got := context.OperandStack.Len(); got != 1 {
 		t.Fatalf("operand depth after invalid stop = %d, want 1", got)
 	}
-	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got != sentinel {
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("operand after invalid stop = %#v, %v; want sentinel %#v", got, peekErr, sentinel)
 	}
 	if got := execution.Len(); got != 0 {
