@@ -55,6 +55,12 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("sub", operatorSub)
 	_ = registry.Register("mul", operatorMul)
 	_ = registry.Register("div", operatorDiv)
+	_ = registry.Register("dict", operatorDict)
+	_ = registry.Register("def", operatorDef)
+	_ = registry.Register("begin", operatorBegin)
+	_ = registry.Register("end", operatorEnd)
+	_ = registry.Register("currentdict", operatorCurrentDict)
+	_ = registry.Register("load", operatorLoad)
 	return registry
 }
 
@@ -153,4 +159,72 @@ func operatorDiv(c *ExecutionContext) error {
 	if !ok { return fmt.Errorf("vm: div requires integer or real operands") }
 	if r == 0 { return fmt.Errorf("vm: division by zero") }
 	return binaryNumeric(c, "div", false)
+}
+
+
+// operatorDict creates a dictionary with the requested maximum entry count.
+func operatorDict(c *ExecutionContext) error {
+	size, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	n, ok := size.Value.(int64)
+	if size.Kind != object.IntegerKind || !ok || n < 0 || n > int64(^uint(0)>>1) {
+		return fmt.Errorf("vm: dict requires a non-negative integer capacity")
+	}
+	dictionary, err := object.NewDictionary(int(n))
+	if err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+}
+
+// operatorDef defines a literal name in the current dictionary.
+func operatorDef(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	name, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	if name.Kind != object.LiteralNameKind {
+		return fmt.Errorf("vm: def requires a literal name key")
+	}
+	if _, ok := name.Value.(string); !ok { return fmt.Errorf("vm: def name has malformed payload %T", name.Value) }
+	dictionary, err := c.DictionaryStack.Current()
+	if err != nil { return err }
+	if err := dictionary.Put(name, value); err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return nil
+}
+
+// operatorBegin pushes a dictionary object onto the dictionary stack.
+func operatorBegin(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	if value.Kind != object.DictionaryKind { return fmt.Errorf("vm: begin requires a dictionary") }
+	dictionary, ok := value.Value.(*object.Dictionary)
+	if !ok || dictionary == nil { return fmt.Errorf("vm: begin received malformed dictionary object") }
+	if err := c.DictionaryStack.Push(dictionary); err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	return nil
+}
+
+func operatorEnd(c *ExecutionContext) error {
+	if c.DictionaryStack.Len() == 0 { return ErrEmptyDictStack }
+	_, err := c.DictionaryStack.Pop()
+	return err
+}
+
+func operatorCurrentDict(c *ExecutionContext) error {
+	dictionary, err := c.DictionaryStack.Current()
+	if err != nil { return err }
+	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+}
+
+func operatorLoad(c *ExecutionContext) error {
+	name, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	if name.Kind != object.LiteralNameKind { return fmt.Errorf("vm: load requires a literal name") }
+	value, found, err := c.DictionaryStack.Lookup(name)
+	if err != nil { return err }
+	if !found { return fmt.Errorf("%w: %v", ErrUndefinedName, name.Value) }
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(value)
 }
