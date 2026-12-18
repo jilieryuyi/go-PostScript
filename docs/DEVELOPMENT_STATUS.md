@@ -2115,3 +2115,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run 50327001342 / Job 155244466172、Runner Diagnostic Run 50327001385 / Job 155244465242 均失败；Jobs API 返回空 steps，没有可用步骤级日志。
 - 无法据此判断新增测试是否通过。本地 gofmt、定向/全量测试、Race / Vet 和覆盖率仍未执行。
 - Increment 226 代码和计划归档完成，验证状态未验证；CI 故障不阻塞后续开发。
+
+
+## 2026-12-18 BOS array-reference range matrix — Increment 227
+
+- [x] 已归档增量计划。
+- [x] 新增五条记录区域的数组引用起点/长度穷举矩阵，覆盖 0–7 的所有组合。
+- [x] 四种 BOS 编码共验证 256 个组合，检查半开区间边界、空数组语义和错误位置。
+- [x] 测试集中在 `lexer/lexer_test.go`，未新增测试文件。
+- [ ] 本地 gofmt、测试执行及覆盖率尚未验证。
