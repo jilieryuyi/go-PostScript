@@ -2260,3 +2260,13 @@
 - [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
 - [x] Archive plan: docs/plans/2026-12-19-dictionary-numeric-extreme-copy-boundaries-increment-369.md.
 - [x] CI Go run 50378012008 and Runner Diagnostic run 50378012126 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
+
+
+## Increment 370 — Dictionary signed-zero CopyFrom retry lifecycle
+- [x] Audit existing signed-zero alias coverage and avoid repeating simple lookup/delete cases.
+- [x] Add one grouped lifecycle regression test to object/object_test.go; no new test file.
+- [x] Cover legacy source snapshots containing Integer(0), Real(+0), and Real(-0).
+- [x] Verify over-capacity failure atomicity, destination-only deletion, exact-capacity retry, last-alias-wins, and repeated alias-order changes.
+- [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
+- [x] Archive plan: docs/plans/2026-12-19-dictionary-signed-zero-copy-retry-lifecycle-increment-370.md.
+- [ ] Record CI outcome and runner diagnosis.
