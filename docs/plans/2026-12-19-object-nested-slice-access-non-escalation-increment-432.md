@@ -27,3 +27,5 @@ Make the non-escalation contract explicit and symmetric for nested Array and Str
 - ReadOnly root produces ReadOnly child and grandchild views.
 - Neither nested view can elevate its access to ReadWrite.
 - Rejected writes do not mutate the shared root storage.
+
+- [x] Push CI 已检查：Go CI Run 50395271046 与 Runner Diagnostic Run 50395271023 均 completed/failure；对应 Job 155483504582、155483504411 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；本地 gofmt、定向 object 测试和 go test ./... 尚未执行，验证状态未确认。
