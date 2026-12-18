@@ -6752,3 +6752,51 @@ func TestDecodeBinaryObjectSequenceFixedPointScaleMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexUnexpectedClosingDelimiterRecovery(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{name: "single-greater-than", source: ">tail"},
+		{name: "single-right-parenthesis", source: ")tail"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New([]byte(tt.source))
+			_, err := lexer.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("first Next() error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want offending delimiter at 0:1:1", lexErr.Position)
+			}
+			if lexer.off != 1 {
+				t.Fatalf("offset after delimiter error = %d, want 1 (delimiter consumed)", lexer.off)
+			}
+
+			next, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() after delimiter error: %v", err)
+			}
+			if next.Kind != Name || next.Value != "tail" || next.Text != "tail" {
+				t.Fatalf("recovery token = %#v, want Name(tail)", next)
+			}
+			if next.Start != (Position{Offset: 1, Line: 1, Column: 2}) ||
+				next.End != (Position{Offset: 5, Line: 1, Column: 6}) {
+				t.Errorf("recovery token positions = %+v..%+v, want 1:1:2..5:1:6", next.Start, next.End)
+			}
+
+			eof, err := lexer.Next()
+			if err != nil || eof.Kind != EOF {
+				t.Fatalf("Next() after recovered token = %#v, error = %v; want EOF", eof, err)
+			}
+			repeated, err := lexer.Next()
+			if err != nil || repeated.Kind != EOF || repeated.Start != eof.Start || repeated.End != eof.End {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeated, err, eof.Start)
+			}
+		})
+	}
+}
