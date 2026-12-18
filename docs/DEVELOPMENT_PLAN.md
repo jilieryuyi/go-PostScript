@@ -1316,3 +1316,13 @@ go test -cover ./...
 - P74-08：待执行。Go CI `50268305120` 与 Runner Diagnostic `50268305187` 均失败且 steps 为 null，未执行 gofmt / go test / race / vet / fuzz。
 - P74-09：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
 - 运行时容器尚未接入 PostScript 运算符分派或 VM 操作数栈；完整 PLRM 访问属性及运算符符合性仍待实现。
+
+
+## 增量计划 2026-12-18-75：VM 栈与执行上下文基础设施
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-75.md`
+
+- P75-01 至 P75-06：已完成。新增独立 `vm` 包，提供有界 OperandStack（Push / Pop / Peek / At / Clear）、DictionaryStack（Push / Pop / Current / Lookup，按栈顶向下查找并支持内层遮蔽）和 ExecutionContext（独立栈状态、工作预算与 Tick）。新增栈上下溢、空字典栈、预算耗尽错误。测试集中在 `vm/vm_test.go`，README 中英文同步说明当前边界。
+- P75-07：待执行。Go CI `50268679458`、Runner Diagnostic `50268679350` 已触发，归档时仍在排队；需继续检查 job steps 和最终结果。
+- P75-08：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
+- 尚未实现运算符分派、过程执行、名称求值、标准系统/用户字典初始化，以及解释循环中的预算记账接入。
