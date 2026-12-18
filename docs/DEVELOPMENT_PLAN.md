@@ -894,3 +894,15 @@
 - [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
 - [x] 计划：`docs/plans/2026-12-18-binary-length-header-crlf-boundary-increment-188.md`。
 - [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
+
+
+### Increment 189 — Consecutive Binary Tokens after payload CRLF
+
+- [x] 审计已有 Payload CR/LF 边界测试，确认缺少 Payload 末尾 CR、Payload 外 LF、第二个 Binary Token、普通 Name 的完整连续扫描场景。
+- [x] 新增 `TestLexConsecutiveBinaryTokensAfterPayloadCRLFBoundary`，覆盖短 Binary String 的 CR 结束符与外部 LF 分隔符。
+- [x] 验证第一个 String 结束于 offset 3 / 2:1；外部 LF 不重复推进物理行。
+- [x] 验证后续 Type 136 Binary Integer 起始于 offset 4 / 2:1，结束于 offset 6 / 2:3。
+- [x] 验证 Name(`x`) 位于 offset 6 / 2:3，EOF 位于 offset 7 / 2:4。
+- [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-consecutive-binary-tokens-crlf-increment-189.md`。
+- [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
