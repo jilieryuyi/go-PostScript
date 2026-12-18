@@ -2383,3 +2383,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 未修改生产代码，未新增测试文件。
 - [ ] 本地 gofmt 和 Go 测试未执行（当前运行环境无法连接 GitHub），不宣称通过。
 - 新提交 Go CI run 50336492964 与 Runner Diagnostic 50336492922 均失败且 Job steps=0，说明没有测试步骤实际运行；不据此判断代码测试失败，CI 不阻塞后续开发。
+
+
+### Increment 256 — dictionary access operator atomicity
+- [x] 檢查字典底层 Get/Put 访问控制及 VM 操作符路径；现有生产逻辑已有访问模式限制，本轮补齐操作符层回归覆盖。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestDictionaryAccessFailuresPreserveOperatorOperands`。
+- [x] 覆盖 readonly 字典上的 `def/store` 失败、操作数保留及原字典值不变。
+- [x] 覆盖 executeonly/noaccess 字典上的 `load/where` 失败、名称操作数保留。
+- [x] 未修改生产代码，未新增测试文件。
+- [ ] 本地 gofmt 和 Go 测试未执行，不宣称通过。
+- CI 不阻塞后续开发。
