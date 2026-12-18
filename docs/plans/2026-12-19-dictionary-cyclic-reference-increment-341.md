@@ -14,3 +14,7 @@ Document the current object graph semantics when Dictionary values reference oth
 
 ## Design boundary
 These tests document ordinary Go pointer reachability and shallow Object copies. They do not imply cycle collection, reference counting, deep-copy semantics, or a new object-reference abstraction.
+
+## CI follow-up
+- [x] CI diagnosis: Go CI run `50370693905` (job `155396495867`) and Runner Diagnostic run `50370693776` (job `155396494700`) failed with `steps: null` and `logs_url: null`; no Go test output was produced.
+- [ ] gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. Runner startup failure is non-blocking.
