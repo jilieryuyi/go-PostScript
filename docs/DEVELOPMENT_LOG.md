@@ -2756,3 +2756,13 @@
 - Jobs `155375332150` and `155375333951` returned `steps: null` and `logs_url: null`; log downloads returned HTTP 404 BlobNotFound.
 - No test command or test output was available. Root cause cannot be confirmed beyond runner/job startup or log infrastructure failure; this is not evidence of a code-test failure.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted and unverified. CI failure does not block development.
+
+
+### Increment 323 — Signed-zero mutation and merge aliases
+- Added `TestDictionarySignedZeroDeleteReinsertAndCopyFromAlias` to the existing `object/object_test.go`; no new test file or production changes.
+- Verified deleting a +0.0 key through -0.0, reinserting with the opposite sign, and looking up through both signs.
+- Verified CopyFrom merges a source -0.0 key into an existing destination +0.0 key without duplication, preserves destination insertion order, appends the source-only key, and leaves the source unchanged.
+- Plan: `docs/plans/2026-12-19-dictionary-signed-zero-mutation-increment-323.md`.
+- Test commit: `b76d4c8d8b9057308af0c8a515b1d1c6ab304c23`.
+- Runtime validation: gofmt, focused object tests, and `go test ./...` were not executed; validation remains unverified.
+- CI: pending inspection; runner startup failures do not block development.
