@@ -1,3 +1,16 @@
+## 2026-12-18 增量 15：exit / stop 无匹配作用域时的失败原子性
+
+- [x] 静态审查 `operatorExit`：未找到 loop/repeat marker 时返回错误，不修改执行栈。
+- [x] 静态审查 `operatorStop`：未找到 stopped marker 时返回错误，不修改执行栈；容量检查先于 marker 移除。
+- [x] 在既有 `vm/vm_test.go` 新增 `TestExitAndStopWithoutMatchingScopePreserveState`。
+- [x] 覆盖活动执行栈存在但无匹配 marker 的 exit 与 stop。
+- [x] 断言两个操作符错误返回后 execution stack 仍为空，operand stack 中整数 17、布尔 true 的深度、顺序和值不变。
+- [ ] gofmt、`go test ./...`：待实际执行，未取得 Go Runner 命令输出。
+- [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：`6c7c20ed50b759be3825447c19de8f94ece6136a`；计划：`docs/plans/2026-12-18-development-increment-15.md`。
+- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+
 ## 2026-12-18 增量 14：控制流操作符缺少执行栈时的失败原子性
 
 - [x] 静态审查 if / ifelse / repeat / loop / stopped 均要求活动 ExecutionStack。
