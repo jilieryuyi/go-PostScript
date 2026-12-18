@@ -2640,3 +2640,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
 
 - Increment 276 CI：Runner Diagnostic run `50345150269`（job `155307672958`）和 Go CI run `50345150038`（job `155307745911`）均失败，steps/logs_url 为空；没有实际执行测试的证据。gofmt、定向 VM 测试和 `go test ./...` 未验证，不标记为通过。CI Runner 故障不阻塞后续开发。
+
+### Increment 277 — repeat/stopped 容量失败原子性
+- [x] 补齐 repeat 与 stopped 的执行栈容量不足回归测试，覆盖比所需容量少一个槽位的场景。
+- [x] 验证两个操作均返回 `ErrStackOverflow`。
+- [x] 验证容量预检失败时操作数及其顺序完整保留。
+- [x] 验证执行栈没有残留部分 marker 或 procedure scope。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-repeat-stopped-overflow-atomicity-increment-277.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
