@@ -14,9 +14,9 @@ Close the string-scanner EOF boundary gap for octal escapes that end exactly at 
 
 - [x] Inspect current Lexer scanner, numeric and encoded-string test coverage, and existing recovery matrix.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused cases to existing `lexer/lexer_test.go` for EOF after one, two, and three octal digits.
-- [ ] Assert opening-delimiter diagnostic position, consumed input boundary, and stable repeated EOF.
-- [ ] Update Lexer coverage notes, development plan, status, and log.
+- [x] Add `TestLexTruncatedOctalStringEscapesReachStableEOF` to existing `lexer/lexer_test.go`, covering EOF after one, two, and three octal digits.
+- [x] Assert opening-delimiter diagnostic position, full input consumption, EOF byte position, and stable repeated EOF.
+- [x] Update Lexer coverage notes, development plan, status, and log.
 - [ ] Inspect CI diagnostics; CI failure does not block subsequent increments.
 - [ ] Run gofmt, focused tests, full tests, and coverage if execution is available; otherwise mark unverified.
 
