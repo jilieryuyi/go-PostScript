@@ -3304,6 +3304,47 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 			t.Fatalf("self-cycle sibling was not finitely closed: %#v", cycle)
 		}
 	})
+
+	t.Run("empty end-boundary sibling preserves mutual-cycle path and depth", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 0}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			}
+		}
+		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+		if _, err := NewWithMaxDepth(tokens, 3).Parse(); err == nil {
+			t.Fatal("mutual-cycle closing edge at depth 4 must exceed max depth 3")
+		}
+		program, err := NewWithMaxDepth(tokens, 4).Parse()
+		if err != nil {
+			t.Fatalf("parse empty sibling and mutual cycle at max depth 4: %v", err)
+		}
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 3 {
+			t.Fatalf("mixed graph root shape = %#v", program.Nodes)
+		}
+		empty, first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1], program.Nodes[0].Children[2]
+		if empty.Kind != ArrayNode || len(empty.Children) != 0 {
+			t.Fatalf("empty end-boundary sibling = %#v, want empty array", empty)
+		}
+		if first.Kind != ArrayNode || len(first.Children) != 1 ||
+			second.Kind != ArrayNode || len(second.Children) != 1 {
+			t.Fatalf("mutual-cycle branches have unexpected shape: first=%#v second=%#v", first, second)
+		}
+		if first.Children[0].Kind != ArrayNode || len(first.Children[0].Children) != 1 ||
+			first.Children[0].Children[0].Kind != ArrayNode ||
+			len(first.Children[0].Children[0].Children) != 0 {
+			t.Fatalf("mutual cycle did not close as a finite leaf: %#v", first)
+		}
+		if second.Children[0].Kind != ArrayNode || len(second.Children[0].Children) != 1 ||
+			second.Children[0].Children[0].Kind != ArrayNode ||
+			len(second.Children[0].Children[0].Children) != 0 {
+			t.Fatalf("reverse mutual cycle did not close as a finite leaf: %#v", second)
+		}
+	})
 }
 
 
