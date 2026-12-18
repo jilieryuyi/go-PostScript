@@ -189,16 +189,35 @@ func operatorCountDictStack(context *ExecutionContext) error {
 }
 
 // operatorCountExecStack pushes the number of objects pending on the execution stack.
+// visibleExecutionStackSnapshot returns language-visible execution objects
+// in bottom-to-top order. Private interpreter control markers are excluded;
+// both countexecstack and execstack use this single definition of depth.
+func visibleExecutionStackSnapshot(stack *ExecutionStack) []object.Object {
+	if stack == nil {
+		return nil
+	}
+	visible := make([]object.Object, 0, stack.Len())
+	for _, value := range stack.values {
+		if value.Kind == object.InvalidKind {
+			if _, internal := value.Value.(*executionMarker); internal {
+				continue
+			}
+		}
+		visible = append(visible, value)
+	}
+	return visible
+}
+
 func operatorCountExecStack(context *ExecutionContext) error {
 	if context.ExecutionStack == nil {
 		return fmt.Errorf("vm: execution stack is unavailable")
 	}
-	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(context.ExecutionStack.Len())})
+	depth := len(visibleExecutionStackSnapshot(context.ExecutionStack))
+	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(depth)})
 }
 
 // operatorExecStack copies pending execution objects into the supplied array.
-// Array element zero receives the topmost visible execution object. Private VM
-// control markers are implementation details and are not exposed.
+// Element zero receives the bottommost visible object and element n-1 the top.
 func operatorExecStack(context *ExecutionContext) error {
 	if context.ExecutionStack == nil {
 		return fmt.Errorf("vm: execstack requires an active interpreter")
@@ -218,24 +237,13 @@ func operatorExecStack(context *ExecutionContext) error {
 		return fmt.Errorf("vm: execstack requires a writable array")
 	}
 
-	pending := make([]object.Object, 0, context.ExecutionStack.Len())
-	for index := len(context.ExecutionStack.values) - 1; index >= 0; index-- {
-		value := context.ExecutionStack.values[index]
-		if value.Kind == object.InvalidKind {
-			if _, internal := value.Value.(*executionMarker); internal {
-				continue
-			}
-		}
-		pending = append(pending, value)
-	}
+	pending := visibleExecutionStackSnapshot(context.ExecutionStack)
 	if array.Len() < len(pending) {
 		return fmt.Errorf("vm: execstack array length %d is smaller than execution depth %d", array.Len(), len(pending))
 	}
-	// Element zero is the bottommost object; the topmost object occupies
-	// element n-1. Slice returns the initial n-element view required by
-	// PostScript's array execstack subarray result.
-	for index := range pending {
-		if err := array.Put(index, pending[len(pending)-1-index]); err != nil {
+	// Write only after validating the complete destination range.
+	for index, value := range pending {
+		if err := array.Put(index, value); err != nil {
 			return err
 		}
 	}
