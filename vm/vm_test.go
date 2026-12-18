@@ -3008,3 +3008,92 @@ func TestInterpreterRestoresOuterDictionaryAfterNestedScope(t *testing.T) {
 		t.Fatalf("outer-scope lookup after end = %#v, %v; want 11", outerValue, err)
 	}
 }
+
+
+func TestDictionaryAccessFailuresPreserveOperatorOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "protected"}
+
+	t.Run("readonly def and store", func(t *testing.T) {
+		dictionary, err := object.NewDictionary(4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(8, 2, 30)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.DictionaryStack.Push(dictionary); err != nil {
+			t.Fatal(err)
+		}
+
+		for _, operation := range []string{"def", "store"} {
+			t.Run(operation, func(t *testing.T) {
+				context.OperandStack.Clear()
+				if err := context.OperandStack.Push(key); err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil {
+					t.Fatal(err)
+				}
+				if err := registry.Execute(operation, context); err == nil {
+					t.Fatalf("%s succeeded against readonly dictionary", operation)
+				}
+				if context.OperandStack.Len() != 2 {
+					t.Fatalf("%s consumed operands after access failure; depth=%d", operation, context.OperandStack.Len())
+				}
+				value, found, err := dictionary.Get(key)
+				if err != nil || !found || value.Value != int64(1) {
+					t.Fatalf("dictionary value after rejected %s = %#v, found=%v, err=%v; want original 1", operation, value, found, err)
+				}
+			})
+		}
+	})
+
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		access := access
+		t.Run(fmt.Sprintf("lookup access %d", access), func(t *testing.T) {
+			dictionary, err := object.NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(9)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.DictionaryStack.Push(dictionary); err != nil {
+				t.Fatal(err)
+			}
+			for _, operation := range []string{"load", "where"} {
+				t.Run(operation, func(t *testing.T) {
+					context.OperandStack.Clear()
+					if err := context.OperandStack.Push(key); err != nil {
+						t.Fatal(err)
+					}
+					if err := registry.Execute(operation, context); err == nil {
+						t.Fatalf("%s succeeded against access mode %d", operation, access)
+					}
+					if context.OperandStack.Len() != 1 {
+						t.Fatalf("%s consumed key after access failure; depth=%d", operation, context.OperandStack.Len())
+					}
+					got, err := context.OperandStack.Peek(0)
+					if err != nil || got.Kind != object.LiteralNameKind || got.Value != key.Value {
+						t.Fatalf("%s operand after access failure = %#v, %v; want original key", operation, got, err)
+					}
+				})
+			}
+		})
+	}
+}
