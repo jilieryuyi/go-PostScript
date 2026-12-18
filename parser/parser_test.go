@@ -490,6 +490,64 @@ func TestParseAllAtomKinds(t *testing.T) {
 	}
 }
 
+func TestParsePreservesAtomSourcePositions(t *testing.T) {
+	start := lexer.Position{Offset: 31, Line: 4, Column: 8}
+	end := lexer.Position{Offset: 37, Line: 4, Column: 14}
+	tokens := []lexer.Token{
+		{Kind: lexer.Name, Text: "sample", Value: "sample", Start: start, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("node count = %d, want 1", len(program.Nodes))
+	}
+	got := program.Nodes[0].Token
+	if got.Start != start {
+		t.Errorf("token Start = %+v, want %+v", got.Start, start)
+	}
+	if got.End != end {
+		t.Errorf("token End = %+v, want %+v", got.End, end)
+	}
+	if got.Text != "sample" || got.Value != "sample" {
+		t.Errorf("token source/value = (%q, %#v), want (sample, sample)", got.Text, got.Value)
+	}
+}
+
+func TestParseAtomPositionErrorUsesStartAndKeepsCursor(t *testing.T) {
+	start := lexer.Position{Offset: 19, Line: 3, Column: 5}
+	end := lexer.Position{Offset: 25, Line: 3, Column: 11}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Text: "1", Value: int64(1)},
+		{Kind: lexer.Real, Text: "bad", Value: "not-real", Start: start, End: end},
+		{Kind: lexer.EOF},
+	}
+	p := New(tokens)
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("program = %#v, want nil", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("error type = %T (%v), want *SyntaxError", err, err)
+	}
+	if syntaxErr.Position != start {
+		t.Errorf("error position = %+v, want token Start %+v (not End %+v)", syntaxErr.Position, start, end)
+	}
+	if p.pos != 1 {
+		t.Errorf("parser cursor = %d, want failing atom index 1", p.pos)
+	}
+	_, repeatedErr := p.Parse()
+	if repeatedErr != err {
+		t.Errorf("repeated Parse error = %v, want cached error %v", repeatedErr, err)
+	}
+	if p.pos != 1 {
+		t.Errorf("cursor after cached error = %d, want 1", p.pos)
+	}
+}
+
 func TestParserCopiesInputTokens(t *testing.T) {
 	tokens, err := lexer.New([]byte("42")).All()
 	if err != nil {
