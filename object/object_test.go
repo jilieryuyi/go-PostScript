@@ -3506,3 +3506,93 @@ func TestDictionaryDeleteReinsertNumericAliasLifecycle(t *testing.T) {
 		}
 	}
 }
+
+
+func TestDictionaryDeleteInterleavedNumericAliasesPreservesGlobalOrder(t *testing.T) {
+	dictionary, err := NewDictionary(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key10 := Object{Kind: IntegerKind, Value: int64(10)}
+	real10 := Object{Kind: RealKind, Value: float64(10)}
+	key20 := Object{Kind: IntegerKind, Value: int64(20)}
+	real20 := Object{Kind: RealKind, Value: float64(20)}
+	key30 := Object{Kind: IntegerKind, Value: int64(30)}
+	real30 := Object{Kind: RealKind, Value: float64(30)}
+	nameA := Object{Kind: LiteralNameKind, Value: "a"}
+	nameB := Object{Kind: LiteralNameKind, Value: "b"}
+
+	entry := func(key Object, value string) Entry {
+		return Entry{Key: key, Value: Object{Kind: StringKind, Value: value}}
+	}
+	put := func(key Object, value string) {
+		t.Helper()
+		if err := dictionary.Put(key, Object{Kind: StringKind, Value: value}); err != nil {
+			t.Fatalf("Put(%#v): %v", key, err)
+		}
+	}
+	assertState := func(label string, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+		if dictionary.Len() != len(want) || dictionary.Capacity() != 5 {
+			t.Fatalf("%s Len/Capacity = %d/%d, want %d/5", label, dictionary.Len(), dictionary.Capacity(), len(want))
+		}
+	}
+	assertValue := func(label string, key Object, want string) {
+		t.Helper()
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != want {
+			t.Fatalf("%s Get(%#v) = %#v found=%v err=%v, want %q", label, key, got, found, err, want)
+		}
+	}
+
+	put(key10, "ten-v1")
+	put(nameA, "a")
+	put(key20, "twenty-v1")
+	put(nameB, "b")
+	put(key30, "thirty-v1")
+	assertState("initial", entry(key10, "ten-v1"), entry(nameA, "a"), entry(key20, "twenty-v1"), entry(nameB, "b"), entry(key30, "thirty-v1"))
+
+	deleted, found, err := dictionary.Delete(real20)
+	if err != nil || !found || deleted.Value != "twenty-v1" {
+		t.Fatalf("Delete(Real 20) = %#v found=%v err=%v", deleted, found, err)
+	}
+	assertState("after deleting 20", entry(key10, "ten-v1"), entry(nameA, "a"), entry(nameB, "b"), entry(key30, "thirty-v1"))
+
+	deleted, found, err = dictionary.Delete(real10)
+	if err != nil || !found || deleted.Value != "ten-v1" {
+		t.Fatalf("Delete(Real 10) = %#v found=%v err=%v", deleted, found, err)
+	}
+	assertState("after deleting 10", entry(nameA, "a"), entry(nameB, "b"), entry(key30, "thirty-v1"))
+
+	put(real20, "twenty-v2")
+	assertState("after reinserting 20", entry(nameA, "a"), entry(nameB, "b"), entry(key30, "thirty-v1"), entry(real20, "twenty-v2"))
+	put(real10, "ten-v2")
+	assertState("after reinserting 10", entry(nameA, "a"), entry(nameB, "b"), entry(key30, "thirty-v1"), entry(real20, "twenty-v2"), entry(real10, "ten-v2"))
+
+	// Replacing through an alias updates the existing entry in place.
+	put(key20, "twenty-v3")
+	assertState("after alias replacement", entry(nameA, "a"), entry(nameB, "b"), entry(key30, "thirty-v1"), entry(real20, "twenty-v3"), entry(real10, "ten-v2"))
+
+	deleted, found, err = dictionary.Delete(key30)
+	if err != nil || !found || deleted.Value != "thirty-v1" {
+		t.Fatalf("Delete(Integer 30) = %#v found=%v err=%v", deleted, found, err)
+	}
+	assertState("after deleting 30", entry(nameA, "a"), entry(nameB, "b"), entry(real20, "twenty-v3"), entry(real10, "ten-v2"))
+	put(real30, "thirty-v2")
+	assertState("after reinserting 30", entry(nameA, "a"), entry(nameB, "b"), entry(real20, "twenty-v3"), entry(real10, "ten-v2"), entry(real30, "thirty-v2"))
+
+	for _, check := range []struct {
+		key  Object
+		want string
+	}{
+		{key10, "ten-v2"}, {real10, "ten-v2"},
+		{key20, "twenty-v3"}, {real20, "twenty-v3"},
+		{key30, "thirty-v2"}, {real30, "thirty-v2"},
+		{nameA, "a"}, {nameB, "b"},
+	} {
+		assertValue("final state", check.key, check.want)
+	}
+}
