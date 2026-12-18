@@ -841,3 +841,14 @@
 - [x] 增量计划：`docs/plans/2026-12-18-lexer-numeric-overflow-recovery-increment-183.md`。
 - [ ] gofmt、Lexer 定向测试、`go test ./...`、独立覆盖率待真实执行；不得宣称通过。
 - [ ] Race / Fuzz / Vet 待执行。
+
+
+
+### Increment 184 — Lexer string escape boundaries
+
+- [x] 审计括号字符串转义分支；既有测试覆盖常见转义及简单八进制形式，但缺少三位截断、字节溢出和 CRLF 续行边界。
+- [x] 新增 `TestLexStringOctalAndLineContinuationBoundaries`：验证 `\\777` 截断为字节 `0xff`，`\\1234` 仅消费前三位，及一/二/三位八进制转义。
+- [x] 验证反斜杠 + CRLF 作为续行被移除；CRLF 后额外的 LF 仍作为字符串换行保留，并检查 Token 结束位置。
+- [x] 测试放在 `lexer/lexer_test.go` 既有字符串测试区域；未新增测试文件，未修改生产代码。
+- [x] 计划：`docs/plans/2026-12-18-lexer-string-escape-boundaries-increment-184.md`。
+- [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；未宣称通过。
