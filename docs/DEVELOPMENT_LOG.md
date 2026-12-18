@@ -2896,3 +2896,16 @@
 - Initial test commit `0b0fd070a7eca83f13dbc4ea095fbd5858c42d1a` triggered Go CI run `50367082151` and Runner Diagnostic run `50367081935`; both failed with no job steps or logs.
 - Reviewing the direct operator test setup revealed it needed explicit dictionary initialization. Added `context.InitializeDictionaries(registry)` so def/store assertions execute against an initialized userdict. Fix commit: `6e15bbe25d7ead934ebc16c3b0373f9fdb1cd12b`.
 - The fix commit currently has no associated workflow runs. gofmt, focused VM tests, and go test ./... have not been executed; validation remains unverified.
+
+
+### Increment 331 — Dictionary access permissions with canonical key aliases
+- Audited Dictionary.Get/Put/Delete/CopyFrom access enforcement and the existing VM permission tests.
+- Added object-layer tests in the existing object/object_test.go for string/name and integer/real aliases across ReadOnly, ExecuteOnly, and NoAccess. Denied writes/deletes must leave entries unchanged.
+- Added CopyFrom permission-matrix coverage: ReadWrite/ReadOnly sources are accepted; ExecuteOnly/NoAccess sources are rejected; restricted destinations are rejected atomically.
+- Added VM tests in the existing vm/vm_test.go for aliased get/known/put/undef failures preserving operands and dictionary entries.
+- Added a nested-scope regression proving an ExecuteOnly inner dictionary blocks load/where instead of silently falling through to an outer alias.
+- No production-code change was needed; this increment strengthens regression coverage.
+- Plan: docs/plans/2026-12-19-dictionary-access-key-alias-increment-331.md.
+- Object test commit: d183c12d5e7c62f85ef8f5cb69bcfd3388be8137. VM test commit: 2af698fc4eb12aeeb2d02a07d72f81b0fb11ffbb.
+- gofmt, focused tests, and go test ./... have not been executed; validation remains unverified.
+- CI inspection pending.
