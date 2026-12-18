@@ -1592,3 +1592,5 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增可执行数组调度、`exec` 和递归 `bind`；bind 只将解析为 OperatorKind 的可执行名称固化为运算符对象。
 - 新增测试覆盖过程字面量、显式 exec、字典过程调用、可执行数组、嵌套绑定、绑定后遮蔽稳定性和失败路径；仍集中在 vm/vm_test.go。
 - 计划已归档。尚未执行 gofmt、Go 测试、race、vet、fuzz 或 coverprofile，不宣称通过。
+
+- Increment 81 验证诊断：Go CI `50271127223` 与 Runner Diagnostic `50271127206` 均 `runner_id=0`、`steps=0`；工作容器存在 Go 1.23.2，但无法连接 GitHub 克隆源码，因此尚未执行 gofmt / go test / race / vet / fuzz / coverprofile。
