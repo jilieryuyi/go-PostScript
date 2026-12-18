@@ -12803,3 +12803,147 @@ func TestPutIntervalAccessErrorPrecedence(t *testing.T) {
 		})
 	}
 }
+
+
+// TestDictionaryOperatorsComposeAcrossAliasedKeyLifecycle exercises the
+// dictionary operators as one workflow rather than as isolated primitives.
+func TestDictionaryOperatorsComposeAcrossAliasedKeyLifecycle(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 2, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// dict consumes the requested capacity and returns a dictionary.
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("dict", context); err != nil {
+		t.Fatalf("dict: %v", err)
+	}
+	dictionaryObject, err := context.OperandStack.Pop()
+	if err != nil || dictionaryObject.Kind != object.DictionaryKind {
+		t.Fatalf("dict result = %#v, err=%v", dictionaryObject, err)
+	}
+	dictionary, ok := dictionaryObject.Value.(*object.Dictionary)
+	if !ok || dictionary == nil || dictionary.Capacity() != 1 {
+		t.Fatalf("dict payload = %T, capacity mismatch", dictionaryObject.Value)
+	}
+
+	// maxlength reports the declared capacity without changing the dictionary.
+	if err := context.OperandStack.Push(dictionaryObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("maxlength", context); err != nil {
+		t.Fatalf("maxlength: %v", err)
+	}
+	maxLength, err := context.OperandStack.Pop()
+	if err != nil || maxLength.Kind != object.IntegerKind || maxLength.Value != int64(1) {
+		t.Fatalf("maxlength result = %#v, err=%v; want 1", maxLength, err)
+	}
+	if dictionary.Len() != 0 {
+		t.Fatalf("maxlength changed dictionary length to %d", dictionary.Len())
+	}
+
+	stringKey := object.Object{Kind: object.StringKind, Value: "shared"}
+	literalNameKey := object.Object{Kind: object.LiteralNameKind, Value: "shared"}
+	dictOperand := func() {
+		t.Helper()
+		if err := context.OperandStack.Push(dictionaryObject); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Insert using a string key, then replace through its literal-name alias
+	// while the dictionary is already at capacity.
+	dictOperand()
+	_ = context.OperandStack.Push(stringKey)
+	_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(10)})
+	if err := registry.Execute("put", context); err != nil {
+		t.Fatalf("put string key: %v", err)
+	}
+	dictOperand()
+	_ = context.OperandStack.Push(literalNameKey)
+	_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(20)})
+	if err := registry.Execute("put", context); err != nil {
+		t.Fatalf("put literal-name alias at full capacity: %v", err)
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("dictionary length after alias replacement = %d, want 1", dictionary.Len())
+	}
+
+	// get and known must resolve the alternate key representation.
+	dictOperand()
+	_ = context.OperandStack.Push(stringKey)
+	if err := registry.Execute("get", context); err != nil {
+		t.Fatalf("get through string alias: %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(20) {
+		t.Fatalf("get through string alias = %#v, err=%v; want 20", got, err)
+	}
+	dictOperand()
+	_ = context.OperandStack.Push(literalNameKey)
+	if err := registry.Execute("known", context); err != nil {
+		t.Fatalf("known through literal-name alias: %v", err)
+	}
+	known, err := context.OperandStack.Pop()
+	if err != nil || known.Kind != object.BooleanKind || known.Value != true {
+		t.Fatalf("known existing alias = %#v, err=%v; want true", known, err)
+	}
+
+	// A missing get is an error and must leave both operands intact.
+	missingKey := object.Object{Kind: object.LiteralNameKind, Value: "missing"}
+	dictOperand()
+	_ = context.OperandStack.Push(missingKey)
+	beforeMissingGet := append([]object.Object(nil), context.OperandStack.values...)
+	if err := registry.Execute("get", context); err == nil {
+		t.Fatal("get of missing key succeeded")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, beforeMissingGet) {
+		t.Fatal("failed get consumed or changed its operands")
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("failed get changed dictionary length to %d", dictionary.Len())
+	}
+	context.OperandStack.Clear()
+
+	// undef through an alias removes the sole entry; repeated undef is harmless.
+	dictOperand()
+	_ = context.OperandStack.Push(stringKey)
+	if err := registry.Execute("undef", context); err != nil {
+		t.Fatalf("undef through string alias: %v", err)
+	}
+	if dictionary.Len() != 0 {
+		t.Fatalf("dictionary length after undef = %d, want 0", dictionary.Len())
+	}
+	dictOperand()
+	_ = context.OperandStack.Push(missingKey)
+	if err := registry.Execute("known", context); err != nil {
+		t.Fatalf("known missing key: %v", err)
+	}
+	known, err = context.OperandStack.Pop()
+	if err != nil || known.Kind != object.BooleanKind || known.Value != false {
+		t.Fatalf("known missing = %#v, err=%v; want false", known, err)
+	}
+	dictOperand()
+	_ = context.OperandStack.Push(missingKey)
+	if err := registry.Execute("undef", context); err != nil {
+		t.Fatalf("undef missing key: %v", err)
+	}
+
+	// Deletion frees the one available slot for a different key.
+	replacementKey := object.Object{Kind: object.LiteralNameKind, Value: "replacement"}
+	dictOperand()
+	_ = context.OperandStack.Push(replacementKey)
+	_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(30)})
+	if err := registry.Execute("put", context); err != nil {
+		t.Fatalf("put after undef: %v", err)
+	}
+	if context.OperandStack.Len() != 0 || dictionary.Len() != 1 {
+		t.Fatalf("final state: stack=%d dictionary length=%d, want 0/1", context.OperandStack.Len(), dictionary.Len())
+	}
+	if value, found, err := dictionary.Get(replacementKey); err != nil || !found || value.Value != int64(30) {
+		t.Fatalf("final replacement lookup = %#v found=%v err=%v", value, found, err)
+	}
+}
