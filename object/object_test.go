@@ -5989,3 +5989,130 @@ func TestDictionaryCopyFromMultiHopCompositeReferenceConsistency(t *testing.T) {
 			originalState, found, err)
 	}
 }
+
+
+// TestDictionaryCopyFromNestedCompositeMutationAndReplacementIsolation covers
+// mixed Array → Procedure → Dictionary graphs copied through Dictionary values.
+func TestDictionaryCopyFromNestedCompositeMutationAndReplacementIsolation(t *testing.T) {
+	source, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nested, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+	rootKey := Object{Kind: LiteralNameKind, Value: "graph"}
+	if err := nested.Put(stateKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+
+	leaf := Object{Kind: DictionaryKind, Value: nested}
+	procedure := Object{Kind: ProcedureKind, Children: []Object{leaf}}
+	root := Object{Kind: ArrayKind, Children: []Object{procedure}}
+	if err := source.Put(rootKey, root); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("destination.CopyFrom(source): %v", err)
+	}
+
+	getGraph := func(t *testing.T, owner *Dictionary, label string) Object {
+		t.Helper()
+		value, found, err := owner.Get(rootKey)
+		if err != nil || !found {
+			t.Fatalf("%s Get graph: found=%v err=%v", label, found, err)
+		}
+		if value.Kind != ArrayKind || len(value.Children) != 1 {
+			t.Fatalf("%s root = %#v, want one-child Array", label, value)
+		}
+		proc := value.Children[0]
+		if proc.Kind != ProcedureKind || len(proc.Children) != 1 {
+			t.Fatalf("%s procedure = %#v, want one-child Procedure", label, proc)
+		}
+		dictObject := proc.Children[0]
+		if dictObject.Kind != DictionaryKind {
+			t.Fatalf("%s leaf kind = %v, want Dictionary", label, dictObject.Kind)
+		}
+		dict, ok := dictObject.Value.(*Dictionary)
+		if !ok || dict == nil {
+			t.Fatalf("%s leaf payload = %T, want non-nil *Dictionary", label, dictObject.Value)
+		}
+		return value
+	}
+	sourceGraph := getGraph(t, source, "source")
+	destinationGraph := getGraph(t, destination, "destination")
+	sourceLeaf := sourceGraph.Children[0].Children[0].Value.(*Dictionary)
+	destinationLeaf := destinationGraph.Children[0].Children[0].Value.(*Dictionary)
+	if sourceLeaf != nested || destinationLeaf != nested || sourceLeaf != destinationLeaf {
+		t.Fatalf("nested dictionary identity differs: source=%p destination=%p nested=%p",
+			sourceLeaf, destinationLeaf, nested)
+	}
+	if &sourceGraph.Children[0] != &destinationGraph.Children[0] {
+		t.Fatal("root Array children backing storage was not shared")
+	}
+
+	// Mutate at each composite layer: the nested slice storage and Dictionary
+	// pointer are shared, so both root snapshots observe the changes.
+	sourceGraph.Children[0].Children[0].Executable = true
+	if !destinationGraph.Children[0].Children[0].Executable {
+		t.Fatal("Procedure child metadata mutation was not visible in destination")
+	}
+	if err := destinationLeaf.Put(stateKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatalf("mutate nested dictionary through destination: %v", err)
+	}
+	state, found, err := sourceLeaf.Get(stateKey)
+	if err != nil || !found || state.Value != int64(2) {
+		t.Fatalf("nested state through source = %#v found=%v err=%v", state, found, err)
+	}
+
+	// Replace the source root entry with a different graph. The destination's
+	// copied root header still points to the old graph and nested dictionary.
+	replacementDictionary, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := replacementDictionary.Put(stateKey, Object{Kind: IntegerKind, Value: int64(9)}); err != nil {
+		t.Fatal(err)
+	}
+	replacement := Object{Kind: ArrayKind, Children: []Object{{
+		Kind: ProcedureKind,
+		Children: []Object{{Kind: DictionaryKind, Value: replacementDictionary}},
+	}}}
+	if err := source.Put(rootKey, replacement); err != nil {
+		t.Fatalf("replace source graph: %v", err)
+	}
+	destinationAfterReplacement := getGraph(t, destination, "destination after source replacement")
+	if got := destinationAfterReplacement.Children[0].Children[0].Value.(*Dictionary); got != nested {
+		t.Fatalf("destination graph adopted source replacement unexpectedly: got %p want %p", got, nested)
+	}
+	if got := destinationAfterReplacement.Children[0].Children[0].Executable; !got {
+		t.Fatal("destination lost prior shared Procedure metadata mutation")
+	}
+
+	// Mutating the replacement graph remains isolated until another CopyFrom.
+	sourceReplacement := getGraph(t, source, "source replacement")
+	if got := sourceReplacement.Children[0].Children[0].Value.(*Dictionary); got != replacementDictionary {
+		t.Fatalf("source replacement dictionary = %p want %p", got, replacementDictionary)
+	}
+	if err := replacementDictionary.Put(stateKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
+	oldState, found, err := destinationAfterReplacement.Children[0].Children[0].Value.(*Dictionary).Get(stateKey)
+	if err != nil || !found || oldState.Value != int64(2) {
+		t.Fatalf("destination old nested state changed = %#v found=%v err=%v", oldState, found, err)
+	}
+
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("destination.CopyFrom(source) reconciliation: %v", err)
+	}
+	reconciled := getGraph(t, destination, "destination after reconciliation")
+	if got := reconciled.Children[0].Children[0].Value.(*Dictionary); got != replacementDictionary {
+		t.Fatalf("destination did not adopt replacement graph: got %p want %p", got, replacementDictionary)
+	}
+}
