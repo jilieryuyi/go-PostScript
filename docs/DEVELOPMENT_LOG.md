@@ -4563,3 +4563,13 @@
 - Test-only change; no new test files and no production changes.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
 - CI status will be queried after the commit; CI failure does not block continued development.
+
+
+### Increment 479 — Array nested empty and adjacent non-empty view isolation
+- Added TestArrayNestedEmptyAndAdjacentNonEmptyViewsRemainIsolated to object/object_test.go.
+- Covered zero-length visibility for nested empty branches while adjacent non-empty siblings mutate elements on both sides of the boundary.
+- Covered local ReadOnly / NoAccess restrictions and preservation of root contents after rejected empty-range slicing.
+- Plan archived at docs/plans/2026-12-19-array-nested-empty-adjacent-sibling-views-increment-479.md.
+- Test-only change; no new test files and no production changes.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
+- CI status will be queried after the commit; CI failure does not block continued development.

@@ -11540,3 +11540,105 @@ func TestArrayEmptySiblingViewsKeepIndependentAccessAndZeroLengthSource(t *testi
 		t.Fatalf("zero-length source changed after slicing: Len=%d", emptyRoot.Len())
 	}
 }
+
+
+func TestArrayNestedEmptyAndAdjacentNonEmptyViewsRemainIsolated(t *testing.T) {
+	root := ArrayFrom([]Object{
+		{Kind: IntegerKind, Value: int64(0)},
+		{Kind: IntegerKind, Value: int64(1)},
+		{Kind: IntegerKind, Value: int64(2)},
+		{Kind: IntegerKind, Value: int64(3)},
+		{Kind: IntegerKind, Value: int64(4)},
+		{Kind: IntegerKind, Value: int64(5)},
+	})
+	parent, err := root.Slice(1, 5) // root indexes 1..4
+	if err != nil {
+		t.Fatalf("parent Slice: %v", err)
+	}
+	empty, err := parent.Slice(2, 2) // zero-width boundary at root index 3
+	if err != nil {
+		t.Fatalf("empty child Slice: %v", err)
+	}
+	adjacent, err := parent.Slice(1, 4) // root indexes 2..4
+	if err != nil {
+		t.Fatalf("adjacent child Slice: %v", err)
+	}
+	nestedEmpty, err := empty.Slice(0, 0)
+	if err != nil {
+		t.Fatalf("nested empty Slice: %v", err)
+	}
+	if empty.Len() != 0 || nestedEmpty.Len() != 0 || adjacent.Len() != 3 {
+		t.Fatalf("initial lengths empty/nested/adjacent = %d/%d/%d; want 0/0/3",
+			empty.Len(), nestedEmpty.Len(), adjacent.Len())
+	}
+
+	// Writes on both sides of the empty boundary through a non-empty
+	// descendant must remain visible in the adjacent view and root, while
+	// neither the empty view nor its nested child may acquire elements.
+	if err := adjacent.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatalf("adjacent.Put before boundary: %v", err)
+	}
+	if err := adjacent.Put(1, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+		t.Fatalf("adjacent.Put at boundary's right element: %v", err)
+	}
+	for label, view := range map[string]*Array{"empty": empty, "nested empty": nestedEmpty} {
+		if view.Len() != 0 {
+			t.Errorf("%s view grew after adjacent writes: Len=%d", label, view.Len())
+		}
+		values, err := view.Values()
+		if err != nil || len(values) != 0 {
+			t.Errorf("%s Values = %#v, err=%v; want empty", label, values, err)
+		}
+	}
+	if got, err := adjacent.Values(); err != nil || len(got) != 3 ||
+		got[0].Value != int64(20) || got[1].Value != int64(30) || got[2].Value != int64(4) {
+		t.Fatalf("adjacent Values = %#v, err=%v", got, err)
+	}
+	if got, err := root.Values(); err != nil || len(got) != 6 ||
+		got[2].Value != int64(20) || got[3].Value != int64(30) {
+		t.Fatalf("root Values after adjacent writes = %#v, err=%v", got, err)
+	}
+
+	// Restricting the empty branch is local and cannot restrict its parent
+	// or the adjacent non-empty branch that shares the backing array.
+	if err := empty.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("empty.SetAccess(ReadOnly): %v", err)
+	}
+	if err := nestedEmpty.SetAccess(NoAccess); err != nil {
+		t.Fatalf("nestedEmpty.SetAccess(NoAccess): %v", err)
+	}
+	if parent.Access() != ReadWrite || adjacent.Access() != ReadWrite || empty.Access() != ReadOnly || nestedEmpty.Access() != NoAccess {
+		t.Fatalf("access states parent/adjacent/empty/nested = %v/%v/%v/%v",
+			parent.Access(), adjacent.Access(), empty.Access(), nestedEmpty.Access())
+	}
+	if err := adjacent.Put(2, Object{Kind: IntegerKind, Value: int64(40)}); err != nil {
+		t.Fatalf("adjacent remains writable after empty branch restriction: %v", err)
+	}
+	if got, err := empty.Values(); err != nil || len(got) != 0 {
+		t.Fatalf("ReadOnly empty view after sibling write = %#v, err=%v", got, err)
+	}
+	if _, err := nestedEmpty.Values(); err == nil {
+		t.Fatal("NoAccess nested empty view unexpectedly allowed Values")
+	}
+
+	// Rejected relative ranges on the empty branch do not affect the
+	// parent, adjacent view, or the root's shared contents.
+	before, err := root.Values()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, bounds := range [][2]int{{0, 1}, {1, 1}, {-1, 0}, {0, -1}} {
+		if _, err := empty.Slice(bounds[0], bounds[1]); err == nil {
+			t.Errorf("empty.Slice(%d,%d) unexpectedly succeeded", bounds[0], bounds[1])
+		}
+	}
+	after, err := root.Values()
+	if err != nil || len(after) != len(before) {
+		t.Fatalf("root snapshot after rejected nested slices = %#v, err=%v", after, err)
+	}
+	for i := range before {
+		if after[i] != before[i] {
+			t.Errorf("rejected nested slice changed root[%d]: got %#v want %#v", i, after[i], before[i])
+		}
+	}
+}

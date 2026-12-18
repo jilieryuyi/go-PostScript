@@ -4427,3 +4427,32 @@ Never report tests passed unless executed. Distinguish local validation from Git
 
 ## Validation policy
 未实际执行不得标记测试通过；本地测试与 GitHub Actions 状态分别记录。
+
+
+# Increment 479 — Array 嵌套空视图与相邻非空视图隔离
+
+## Goal
+验证嵌套 Array 视图中，零宽空分支与同一父视图内相邻的非空分支共享底层存储时，空分支的可见范围仍严格为零；非空分支的写入、访问权限变化及空分支非法边界操作互不越权。
+
+## Scope
+- 在既有 object/object_test.go 增加一个聚焦回归测试，不新增测试文件。
+- 从非零偏移父 Slice 创建一个嵌套空视图和一个跨越该空边界的非空兄弟视图，并继续创建空视图的嵌套子视图。
+- 通过非空兄弟视图修改空边界两侧的元素，验证非空视图和根 Array 可见更新，而空视图及其嵌套视图始终为零长度。
+- 分别限制空分支及其嵌套分支权限，验证父视图和非空兄弟分支仍可写。
+- 对空分支执行非法相对范围切片，验证根 Array 的快照不变。
+- 不修改生产代码，除非测试揭示明确缺陷。
+
+## Checklist
+- [x] 检查既有 Array/String 嵌套 Slice、空边界、兄弟重叠和权限隔离测试，确认非零偏移父视图下空分支与跨边界非空兄弟分支的组合场景尚未直接覆盖。
+- [x] 检查 Array.Slice 的相对索引范围校验、底层切片共享和访问权限复制。
+- [x] 归档本轮增量计划。
+- [x] 在既有 object/object_test.go 增加 TestArrayNestedEmptyAndAdjacentNonEmptyViewsRemainIsolated。
+- [ ] 执行 gofmt、go test ./object 与 go test ./...；执行结果待验证。
+- [ ] 查询 Push CI / Runner Diagnostic；CI 失败不阻塞后续开发。
+- [ ] 根据真实验证结果更新 DEVELOPMENT_STATUS.md 与 DEVELOPMENT_LOG.md。
+
+## Test organization
+测试追加到 object/object_test.go 的 Array Slice / composite view 测试区域，不创建新测试文件。
+
+## Validation policy
+未实际执行不得标记测试通过；本地测试与 GitHub Actions 状态分别记录。
