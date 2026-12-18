@@ -1328,3 +1328,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 与既有 TestParseMissingEOFReportsEndPosition 形成 EOF 存在性/终止性边界配对。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件；计划归档 docs/plans/2026-12-18-parser-coverage-increment-45.md。
 - Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser EOF cursor and cached-failure increment 46
+
+- 强化 TestParseRejectsTokensAfterEOFAtEOFPosition：EOF 和尾随整数分别设置不同位置，证明诊断精确指向 EOF。
+- 新增游标断言：遇到 EOF 后发现尾随 Token，p.pos 应为 2（紧接 EOF），不得消费尾随 Token。
+- 重复调用 Parse，断言返回同一个缓存错误对象，且游标仍保持 2，覆盖该失败路径的缓存稳定性。
+- 继续复用 parser/parser_test.go，无新增测试文件；归档 docs/plans/2026-12-18-parser-coverage-increment-46.md。
+- Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
