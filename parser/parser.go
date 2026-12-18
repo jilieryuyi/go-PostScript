@@ -246,7 +246,39 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 		byteRegions[i].clone = make([]byte, byteRegions[i].capacity)
 		copy(byteRegions[i].clone, byteRegions[i].source)
 	}
-	return anyRegions, byteRegions
+
+	objectSize := reflect.TypeOf(lexer.BinaryObject{}).Size()
+	sort.Slice(objectViews, func(i, j int) bool {
+		return objectViews[i].pointer < objectViews[j].pointer
+	})
+	var objectRegions []binaryObjectSliceCloneRegion
+	for _, view := range objectViews {
+		end := view.pointer + uintptr(view.capacity)*objectSize
+		if len(objectRegions) == 0 {
+			objectRegions = append(objectRegions, view)
+			continue
+		}
+		last := &objectRegions[len(objectRegions)-1]
+		lastEnd := last.pointer + uintptr(last.capacity)*objectSize
+		if view.pointer >= lastEnd {
+			objectRegions = append(objectRegions, view)
+			continue
+		}
+		if end > lastEnd {
+			newCapacity := int((end - last.pointer) / objectSize)
+			expanded := make([]lexer.BinaryObject, newCapacity)
+			copy(expanded, last.source)
+			last.source = expanded
+			last.capacity = newCapacity
+		}
+		offset := int((view.pointer - last.pointer) / objectSize)
+		copy(last.source[offset:offset+view.capacity], view.source)
+	}
+	for i := range objectRegions {
+		objectRegions[i].clone = make([]lexer.BinaryObject, objectRegions[i].capacity)
+		copy(objectRegions[i].clone, objectRegions[i].source)
+	}
+	return anyRegions, byteRegions, objectRegions
 }
 
 // cloneTokenValueWithSeen preserves graph identity while detaching mutable
@@ -268,12 +300,36 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		if v.Objects == nil {
 			clone.Objects = nil
 		} else {
-			clone.Objects = make([]lexer.BinaryObject, len(v.Objects), cap(v.Objects))
-			fullSource := v.Objects[:cap(v.Objects)]
-			fullClone := clone.Objects[:cap(clone.Objects)]
-			copy(fullClone, fullSource)
-			for i := range fullClone {
-				fullClone[i].Value = cloneTokenValueWithSeen(fullClone[i].Value, sequences, slices, byteSlices)
+			pointer := reflect.ValueOf(v.Objects).Pointer()
+			matched := false
+			if pointer != 0 && objectSlices != nil {
+				objectSize := reflect.TypeOf(lexer.BinaryObject{}).Size()
+				for i := range *objectSlices {
+					region := &(*objectSlices)[i]
+					if pointer >= region.pointer && (pointer-region.pointer)%objectSize == 0 {
+						offset := int((pointer - region.pointer) / objectSize)
+						if offset <= region.capacity && cap(v.Objects) <= region.capacity-offset {
+							if !region.populated {
+								region.populated = true
+								for j := range region.source {
+									region.clone[j].Value = cloneTokenValueWithSeen(region.source[j].Value, sequences, slices, byteSlices, objectSlices)
+								}
+							}
+							clone.Objects = region.clone[offset : offset+len(v.Objects) : offset+cap(v.Objects)]
+							matched = true
+							break
+						}
+					}
+				}
+			}
+			if !matched {
+				clone.Objects = make([]lexer.BinaryObject, len(v.Objects), cap(v.Objects))
+				fullSource := v.Objects[:cap(v.Objects)]
+				fullClone := clone.Objects[:cap(clone.Objects)]
+				copy(fullClone, fullSource)
+				for i := range fullClone {
+					fullClone[i].Value = cloneTokenValueWithSeen(fullClone[i].Value, sequences, slices, byteSlices, objectSlices)
+				}
 			}
 		}
 		return clone
@@ -292,7 +348,7 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 						if !region.populated {
 							region.populated = true
 							for j, item := range region.source {
-								region.clone[j] = cloneTokenValueWithSeen(item, sequences, slices, byteSlices)
+								region.clone[j] = cloneTokenValueWithSeen(item, sequences, slices, byteSlices, objectSlices)
 							}
 						}
 						return region.clone[offset : offset+len(v) : offset+cap(v)]
@@ -310,7 +366,7 @@ func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequenc
 		}
 		fullClone := clone[:cap(clone)]
 		for i := range fullSource {
-			fullClone[i] = cloneTokenValueWithSeen(fullSource[i], sequences, slices, byteSlices)
+			fullClone[i] = cloneTokenValueWithSeen(fullSource[i], sequences, slices, byteSlices, objectSlices)
 		}
 		return clone
 	case []byte:
