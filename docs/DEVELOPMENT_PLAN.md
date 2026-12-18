@@ -1756,3 +1756,13 @@
 - [x] Archive the increment plan at `docs/plans/2026-12-19-dictionary-lookup-dependency-safety-increment-292.md`.
 - [ ] Run gofmt, focused lookup tests, and `go test ./...`; execution remains unavailable/unverified.
 - [x] Inspect workflow runs for the implementation commit; no push-triggered workflow run was returned. CI absence is non-blocking.
+
+
+## Increment 293 — systemdict/userdict operator dependency safety
+- [x] Add nil execution-context and missing operand-stack checks to `systemdict` and `userdict`.
+- [x] Preserve existing uninitialized-dictionary errors and returned dictionary identity.
+- [x] Add table-driven regressions for nil context, missing operand stack, uninitialized dictionary, stack overflow atomicity, and successful identity.
+- [x] Keep tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archive plan at `docs/plans/2026-12-19-systemdict-userdict-operator-safety-increment-293.md`.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; execution remains unverified.
+- [x] Inspect push workflow for the test commit; no workflow run was returned. CI absence is non-blocking.
