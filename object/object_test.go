@@ -816,3 +816,104 @@ func TestDictionaryCopyFromLateMalformedKeyIsAtomic(t *testing.T) {
 		t.Fatalf("source-only key after validation failure found=%v err=%v; want absent", found, err)
 	}
 }
+
+
+func TestDictionaryEntriesReturnsDetachedSnapshot(t *testing.T) {
+	dictionary, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstKey := Object{Kind: LiteralNameKind, Value: "first"}
+	secondKey := Object{Kind: LiteralNameKind, Value: "second"}
+	firstValue := Object{Kind: IntegerKind, Value: int64(1)}
+	secondValue := Object{Kind: IntegerKind, Value: int64(2)}
+	if err := dictionary.Put(firstKey, firstValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(secondKey, secondValue); err != nil {
+		t.Fatal(err)
+	}
+
+	snapshot := dictionary.Entries()
+	snapshot[0] = Entry{
+		Key:   Object{Kind: LiteralNameKind, Value: "mutated"},
+		Value: Object{Kind: IntegerKind, Value: int64(99)},
+	}
+	snapshot[1], snapshot[0] = snapshot[0], snapshot[1]
+	snapshot = append(snapshot, Entry{
+		Key:   Object{Kind: LiteralNameKind, Value: "snapshot-only"},
+		Value: Object{Kind: BooleanKind, Value: true},
+	})
+
+	if got := dictionary.Entries(); len(got) != 2 ||
+		got[0].Key.Value != "first" || got[0].Value.Value != int64(1) ||
+		got[1].Key.Value != "second" || got[1].Value.Value != int64(2) {
+		t.Fatalf("dictionary changed after snapshot mutation: %#v", got)
+	}
+
+	if err := dictionary.Put(firstKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, found, err := dictionary.Delete(secondKey); err != nil || !found {
+		t.Fatalf("Delete second: found=%v err=%v", found, err)
+	}
+	if len(snapshot) != 3 || snapshot[0].Key.Value != "second" ||
+		snapshot[1].Key.Value != "mutated" || snapshot[1].Value.Value != int64(99) {
+		t.Fatalf("snapshot changed after dictionary mutation: %#v", snapshot)
+	}
+}
+
+func TestDictionaryCopyFromKeepsSourceAndDestinationStorageIndependent(t *testing.T) {
+	source, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sharedKey := Object{Kind: LiteralNameKind, Value: "shared"}
+	sourceOnlyKey := Object{Kind: LiteralNameKind, Value: "source-only"}
+	destinationOnlyKey := Object{Kind: LiteralNameKind, Value: "destination-only"}
+	if err := source.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sourceOnlyKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := source.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, found, err := source.Delete(sourceOnlyKey); err != nil || !found {
+		t.Fatalf("source Delete: found=%v err=%v", found, err)
+	}
+	if got, found, err := destination.Get(sharedKey); err != nil || !found || got.Value != int64(1) {
+		t.Fatalf("destination shared value after source mutation = %#v, found=%v, err=%v", got, found, err)
+	}
+	if got, found, err := destination.Get(sourceOnlyKey); err != nil || !found || got.Value != int64(2) {
+		t.Fatalf("destination source-only value after source deletion = %#v, found=%v, err=%v", got, found, err)
+	}
+
+	if err := destination.Put(destinationOnlyKey, Object{Kind: IntegerKind, Value: int64(3)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+		t.Fatal(err)
+	}
+	if got, found, err := source.Get(sharedKey); err != nil || !found || got.Value != int64(10) {
+		t.Fatalf("source shared value after destination mutation = %#v, found=%v, err=%v", got, found, err)
+	}
+	if _, found, err := source.Get(destinationOnlyKey); err != nil || found {
+		t.Fatalf("destination-only key leaked into source: found=%v err=%v", found, err)
+	}
+	if got := destination.Entries(); len(got) != 3 ||
+		got[0].Key.Value != "shared" || got[0].Value.Value != int64(30) ||
+		got[1].Key.Value != "source-only" || got[1].Value.Value != int64(2) ||
+		got[2].Key.Value != "destination-only" || got[2].Value.Value != int64(3) {
+		t.Fatalf("destination entries after independent mutations = %#v", got)
+	}
+}
