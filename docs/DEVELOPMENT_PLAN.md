@@ -597,3 +597,16 @@
 - [x] 独立增量计划及四份追踪文档已归档。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+ 
+### Increment 152 — Parser unknown token kind rollback
+
+- [x] 审计 Parser 默认分支的未知 Token Kind 错误路径及既有 Illegal Token 测试。
+- [x] 新增 TestParseMixedCompositeUnknownTokenKindUnwindsAndCachesError，覆盖 Array → Procedure → Dictionary → Array 内出现未知 Token Kind。
+- [x] 断言未知类型错误消息与 Token.Start 位置准确。
+- [x] 验证所有嵌套解析帧回滚，游标和 depth 恢复为 0。
+- [x] 验证重复 Parse 返回同一缓存错误且状态稳定。
+- [x] 复用 parser/parser_test.go；不新增测试文件、不修改生产代码。
+- [x] 增量计划及开发状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
