@@ -23,3 +23,9 @@ This adds a semantic postcondition to the existing fuzz target rather than addin
 ## Verification boundary
 
 Code and documentation are committed, but no Go execution is claimed. Parser unit tests, fuzz execution, and Lexer / Parser coverprofiles remain pending. The 100% statement-coverage target remains unmeasured and unaccepted.
+
+### Increment 28 runner check
+
+- Go CI #1413 (Run `50252686320`) and Runner Diagnostic #779 (Run `50252686401`) both failed with `steps=null` and `logs_url=null`.
+- No Go checkout, setup, test, fuzz, or coverage command is evidenced. This is a runner startup failure, not a source test result.
+- No retry was issued for the no-step jobs. P28-04 remains pending.
