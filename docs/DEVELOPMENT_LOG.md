@@ -2016,3 +2016,5 @@
 - Added VM tests for all access modes and stack atomicity, plus interpreter regression coverage for failed-begin scope leakage and subsequent outer-scope lookup.
 - Tests remain consolidated in `vm/vm_test.go`; no new test file was created.
 - Go formatting/test execution remains pending CI runner availability.
+
+- Increment 261 validation: Go CI run 50339456143 and Runner Diagnostic 50339456072 both failed with zero job steps. No tests ran. Local container has Go 1.23.2 but no repository checkout, so gofmt/go test could not be executed. No pass is claimed.
