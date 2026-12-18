@@ -4565,6 +4565,123 @@ func TestLexASCII85TerminatorAndEOFBoundaries(t *testing.T) {
 	}
 }
 
+func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		wantError  string
+		wantNext   Kind
+		wantText   string
+		wantStart  Position
+	}{
+		{
+			name: "invalid-hex-then-integer",
+			source: "<4G42",
+			wantError: "invalid byte in hexadecimal string",
+			wantNext: Integer,
+			wantText: "42",
+			wantStart: Position{Offset: 3, Line: 1, Column: 4},
+		},
+		{
+			name: "invalid-ascii85-then-integer",
+			source: "<~!!~~>42",
+			wantError: "invalid ASCII85 string:",
+			wantNext: Integer,
+			wantText: "42",
+			wantStart: Position{Offset: 7, Line: 1, Column: 8},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New([]byte(tt.source))
+			_, err := lexer.Next()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("first Next() error = %T %v, want *LexError", err, err)
+			}
+			if !strings.HasPrefix(lexErr.Message, tt.wantError) {
+				t.Errorf("error message = %q, want prefix %q", lexErr.Message, tt.wantError)
+			}
+			next, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() after lexical error: %v", err)
+			}
+			if next.Kind != tt.wantNext || next.Text != tt.wantText || next.Start != tt.wantStart {
+				t.Errorf("Next() after error = %#v, want kind %s text %q at %+v", next, tt.wantNext, tt.wantText, tt.wantStart)
+			}
+			eof, err := lexer.Next()
+			if err != nil || eof.Kind != EOF {
+				t.Errorf("Next() after recovered token = %#v, error = %v; want EOF", eof, err)
+			}
+		})
+	}
+}
+
+func TestLexUnterminatedErrorsReachStableEOF(t *testing.T) {
+	for _, source := range []string{"<~unterminated", "(unterminated", "(trailing escape\\"} {
+		t.Run(source, func(t *testing.T) {
+			lexer := New([]byte(source))
+			_, err := lexer.Next()
+			if _, ok := err.(*LexError); !ok {
+				t.Fatalf("first Next() error = %T %v, want *LexError", err, err)
+			}
+			firstEOF, err := lexer.Next()
+			if err != nil || firstEOF.Kind != EOF {
+				t.Fatalf("Next() after unterminated input = %#v, error = %v; want EOF", firstEOF, err)
+			}
+			secondEOF, err := lexer.Next()
+			if err != nil || secondEOF.Kind != EOF || secondEOF.Start != firstEOF.Start || secondEOF.End != firstEOF.End {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", secondEOF, err, firstEOF.Start)
+			}
+		})
+	}
+}
+
+func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
+	tests := []struct {
+		name      string
+		source    string
+		wantKind  Kind
+		wantText  string
+		wantStart Position
+		wantEnd   Position
+	}{
+		{
+			name: "literal-name",
+			source: "/é 1",
+			wantKind: LiteralName,
+			wantText: "/é",
+			wantStart: Position{Offset: 0, Line: 1, Column: 1},
+			wantEnd: Position{Offset: 3, Line: 1, Column: 4},
+		},
+		{
+			name: "parenthesized-string",
+			source: "(é)42",
+			wantKind: String,
+			wantText: "(é)",
+			wantStart: Position{Offset: 0, Line: 1, Column: 1},
+			wantEnd: Position{Offset: 4, Line: 1, Column: 5},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("Lex(%q): %v", tt.source, err)
+			}
+			if tokens[0].Kind != tt.wantKind || tokens[0].Text != tt.wantText {
+				t.Errorf("first token = %#v, want %s text %q", tokens[0], tt.wantKind, tt.wantText)
+			}
+			if tokens[0].Start != tt.wantStart || tokens[0].End != tt.wantEnd {
+				t.Errorf("first token span = %+v..%+v, want %+v..%+v", tokens[0].Start, tokens[0].End, tt.wantStart, tt.wantEnd)
+			}
+			if tokens[1].Kind != Integer || tokens[1].Start.Offset != tt.wantEnd.Offset {
+				t.Errorf("following integer = %#v, want start offset %d", tokens[1], tt.wantEnd.Offset)
+			}
+		})
+	}
+}
+
 func TestLexASCII85AdjacentNamesAndStringForms(t *testing.T) {
 	tests := []struct {
 		name       string
