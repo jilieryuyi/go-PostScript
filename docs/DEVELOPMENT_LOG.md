@@ -531,3 +531,15 @@
 - Test commit: `1e244b8b7d723a3f98c5f545fc1d0f45c111217c`.
 - Go CI Run 50298040374 (#1659) failed with an empty job steps array; Runner Diagnostic Run 50298040220 (#1273) also failed without actionable test output.
 - Local clone failed because github.com DNS resolution was unavailable. gofmt, focused tests, full suite, and independent coverage profiles remain unexecuted; 100.0% coverage remains unmeasured.
+
+## 2026-12-18 — Lexer hexadecimal primitive boundaries increment 133
+
+- Expanded the existing `TestHexDecode` in `lexer/lexer_test.go`.
+- Covered `isHex` digit / upper / lower acceptance and invalid ASCII / high-byte boundaries.
+- Covered all 16 `hexValue` mappings in lowercase and uppercase forms.
+- Covered `lower` conversion for A–Z and identity behavior for lowercase, digits, whitespace, and high bytes.
+- Covered empty decode input, invalid high and low nibbles, and short / excess input lengths.
+- No production code changed; no new test file created.
+- Plan: `docs/plans/2026-12-18-lexer-coverage-increment-133.md`.
+- Test commits: `fb62514909e36e2035d5ebb5a759064343371b5d`, `ee1dd36dfc28a86687caaec7cd37c34f1b3fc728`.
+- Formatting, focused tests, full suite, and independent coverage remain pending; 100.0% Lexer / Parser coverage remains unmeasured.
