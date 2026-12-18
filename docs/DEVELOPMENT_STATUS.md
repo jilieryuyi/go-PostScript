@@ -4377,3 +4377,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50382164413 与 Runner Diagnostic run 50382164403 均失败，两个 Job 的 steps 均为空，未执行测试命令。
 - [x] 归类为 CI/Runner 基础设施故障，不作为代码测试失败，不阻塞开发。
 - [ ] 本地 gofmt、Dictionary 定向测试及 go test ./... 仍未执行，运行验证未确认。
+
+
+### Increment 385 — VM Dictionary copy 与 EncodedName 身份集成
+- [x] 在现有 vm/vm_test.go 增加 VM 层集成测试，不新增测试文件。
+- [x] 通过 PLRM 索引 42（currentshared）与 75（get）覆盖 EncodedName literal/executable 别名归并及跨索引独立性。
+- [x] 验证 source 四次 Put 归并为两个键，且同索引最后写入值生效。
+- [x] 验证 VM copy 将 encoded source 键更新到普通 LiteralName destination 键，destination 容量与条目数保持正确。
+- [x] 验证普通名称和两种 EncodedName 表示均可读取最终值。
+- [x] 验证成功 copy 后 operand stack 仅保留原 destination Dictionary。
+- [x] 生产代码未修改，测试集中在 vm/vm_test.go。
+- [ ] gofmt、VM 定向测试及 go test ./... 尚未执行，运行验证未确认。
+- [ ] push CI 结果待检查；CI/Runner 基础设施故障不阻塞后续开发。
+- [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-encoded-name-integration-increment-385.md。

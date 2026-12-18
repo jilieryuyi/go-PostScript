@@ -3612,3 +3612,10 @@
 - Go CI run 50382164413 and Runner Diagnostic run 50382164403 both failed with empty job step lists; no test command ran.
 - Classified as CI/runner infrastructure failure, not a code test failure; development remains non-blocking.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
+
+
+### Increment 385 — VM dictionary copy 与 EncodedName 身份集成
+- Added `TestDictionaryCopyOperatorEncodedNameIdentityIntegration` to the existing `vm/vm_test.go`; no new test file and no production-code changes.
+- Covered EncodedName literal/executable deduplication for PLRM indices 42 (`currentshared`) and 75 (`get`), independence between the two resolved identities, copying into ordinary LiteralName destination entries, alias lookup after the operation, and preservation of the original destination as the sole operand.
+- Plan: `docs/plans/2026-12-19-vm-dictionary-copy-encoded-name-integration-increment-385.md`.
+- gofmt, focused VM tests, and `go test ./...` have not been executed in this environment; validation remains unverified.
