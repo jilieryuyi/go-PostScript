@@ -1604,3 +1604,40 @@ func TestIntegerDivisionErrorsPreserveOperands(t *testing.T) {
 		})
 	}
 }
+
+
+func TestInterpreterResolvesExecutableNameAliasesThroughDictionaries(t *testing.T) {
+	context, err := NewExecutionContext(12, 3, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Store the executable name "add" as a dictionary value. Looking up
+	// "sum" must schedule that name for a second dictionary lookup, which
+	// eventually resolves the systemdict operator.
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.LiteralNameKind, Value: "sum"},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.NameKind, Value: "def", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(19)},
+		{Kind: object.IntegerKind, Value: int64(23)},
+		{Kind: object.NameKind, Value: "sum", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute() error = %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil {
+		t.Fatalf("OperandStack.Pop() error = %v", err)
+	}
+	if got.Kind != object.IntegerKind || got.Value != int64(42) {
+		t.Fatalf("aliased add result = %#v, want integer 42", got)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack length = %d, want 0", context.OperandStack.Len())
+	}
+}
