@@ -3069,3 +3069,128 @@ func TestDictionaryDeleteNegativeNumericBoundariesRemainDistinct(t *testing.T) {
 		}
 	})
 }
+
+
+func TestDictionaryDeleteUsesCanonicalSignedZeroAliases(t *testing.T) {
+	tests := []struct {
+		name       string
+		insertKey  Object
+		deleteKey  Object
+	}{
+		{
+			name:      "positive real zero deleted by negative real zero",
+			insertKey: Object{Kind: RealKind, Value: float64(0)},
+			deleteKey: Object{Kind: RealKind, Value: math.Copysign(0, -1)},
+		},
+		{
+			name:      "negative real zero deleted by positive real zero",
+			insertKey: Object{Kind: RealKind, Value: math.Copysign(0, -1)},
+			deleteKey: Object{Kind: RealKind, Value: float64(0)},
+		},
+		{
+			name:      "integer zero deleted by negative real zero",
+			insertKey: Object{Kind: IntegerKind, Value: int64(0)},
+			deleteKey: Object{Kind: RealKind, Value: math.Copysign(0, -1)},
+		},
+		{
+			name:      "negative real zero deleted by integer zero",
+			insertKey: Object{Kind: RealKind, Value: math.Copysign(0, -1)},
+			deleteKey: Object{Kind: IntegerKind, Value: int64(0)},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			dictionary, err := NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(test.insertKey, Object{Kind: StringKind, Value: "zero"}); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(test.deleteKey, Object{Kind: StringKind, Value: "replacement"}); err != nil {
+				t.Fatalf("Put numeric zero alias: %v", err)
+			}
+			if dictionary.Len() != 1 {
+				t.Fatalf("Len after alias replacement = %d, want 1", dictionary.Len())
+			}
+			deleted, found, err := dictionary.Delete(test.deleteKey)
+			if err != nil || !found || deleted.Value != "replacement" || dictionary.Len() != 0 {
+				t.Fatalf("Delete(alias) = %#v found=%v err=%v len=%d", deleted, found, err, dictionary.Len())
+			}
+		})
+	}
+
+	t.Run("interleaved entries preserve order across delete and reinsert", func(t *testing.T) {
+		dictionary, err := NewDictionary(4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		beforeKey := Object{Kind: LiteralNameKind, Value: "before"}
+		integerZero := Object{Kind: IntegerKind, Value: int64(0)}
+		middleKey := Object{Kind: LiteralNameKind, Value: "middle"}
+		negativeZero := Object{Kind: RealKind, Value: math.Copysign(0, -1)}
+		afterKey := Object{Kind: LiteralNameKind, Value: "after"}
+		for _, entry := range []Entry{
+			{Key: beforeKey, Value: Object{Kind: StringKind, Value: "before-value"}},
+			{Key: integerZero, Value: Object{Kind: StringKind, Value: "old-zero"}},
+			{Key: middleKey, Value: Object{Kind: StringKind, Value: "middle-value"}},
+			{Key: afterKey, Value: Object{Kind: StringKind, Value: "after-value"}},
+		} {
+			if err := dictionary.Put(entry.Key, entry.Value); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := dictionary.Put(negativeZero, Object{Kind: StringKind, Value: "new-zero"}); err != nil {
+			t.Fatalf("replace zero through signed alias: %v", err)
+		}
+		deleted, found, err := dictionary.Delete(Object{Kind: RealKind, Value: float64(0)})
+		if err != nil || !found || deleted.Value != "new-zero" {
+			t.Fatalf("Delete(positive real zero) = %#v found=%v err=%v", deleted, found, err)
+		}
+		wantAfterDelete := []Entry{
+			{Key: beforeKey, Value: Object{Kind: StringKind, Value: "before-value"}},
+			{Key: middleKey, Value: Object{Kind: StringKind, Value: "middle-value"}},
+			{Key: afterKey, Value: Object{Kind: StringKind, Value: "after-value"}},
+		}
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, wantAfterDelete) {
+			t.Fatalf("Entries after zero deletion = %#v, want %#v", got, wantAfterDelete)
+		}
+
+		if err := dictionary.Put(Object{Kind: RealKind, Value: float64(0)}, Object{Kind: StringKind, Value: "reinserted-zero"}); err != nil {
+			t.Fatalf("reinsert positive real zero: %v", err)
+		}
+		deleted, found, err = dictionary.Delete(negativeZero)
+		if err != nil || !found || deleted.Value != "reinserted-zero" {
+			t.Fatalf("Delete(negative real zero) after reinsertion = %#v found=%v err=%v", deleted, found, err)
+		}
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, wantAfterDelete) {
+			t.Fatalf("Entries after second zero deletion = %#v, want %#v", got, wantAfterDelete)
+		}
+	})
+
+	t.Run("missing signed zero aliases preserve snapshot", func(t *testing.T) {
+		dictionary, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key := Object{Kind: LiteralNameKind, Value: "kept"}
+		value := Object{Kind: StringKind, Value: "value"}
+		if err := dictionary.Put(key, value); err != nil {
+			t.Fatal(err)
+		}
+		before := dictionary.Entries()
+		for _, missingKey := range []Object{
+			{Kind: IntegerKind, Value: int64(0)},
+			{Kind: RealKind, Value: float64(0)},
+			{Kind: RealKind, Value: math.Copysign(0, -1)},
+		} {
+			deleted, found, err := dictionary.Delete(missingKey)
+			if err != nil || found || !reflect.DeepEqual(deleted, Object{}) {
+				t.Fatalf("Delete(absent zero alias) = %#v found=%v err=%v", deleted, found, err)
+			}
+			if got := dictionary.Entries(); !reflect.DeepEqual(got, before) {
+				t.Fatalf("absent zero deletion changed entries: got %#v want %#v", got, before)
+			}
+		}
+	})
+}
