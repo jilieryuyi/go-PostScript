@@ -448,3 +448,9 @@ go test -cover ./...
 - P1-10：对照 `lexer/binary.go` 与集中测试，审计二进制 primitive token、BOS 头部/对象记录/名称与字符串引用/数组引用及不透明 payload 位置推进；现有测试已覆盖主要错误分支，未发现能明确确认的新增语句覆盖缺口。
 - P1-11：在 `lexer/lexer_test.go` 增加 `TestLexBinaryIntegerSignedBoundaries`，验证 int8/int16/int32 的最小值、最大值及 BE/LE 编码。
 - P1-04/P1-06/P1-07 仍待可执行环境进行 gofmt、全量测试、独立 coverprofile、Race/Fuzz/Vet；未将静态审计或新增断言视为覆盖率验收。
+
+## 2026-12-18 数字词法范围诊断增量
+
+- P1-12：在现有 `lexer/lexer_test.go` 新增 `TestLexNumericValuesOutsideImplementationRange`，从 Next() 入口覆盖合法数字拼写但超出实现范围时的 LexError 分支，并验证格式相似但语法无效的输入仍作为 Name。
+- 覆盖样例包括 radix uint64 溢出、decimal float64 溢出，以及 `1e+`、`1.2.3`、`16#GG`。未新增测试文件。
+- 本轮用例已编写但尚未执行；独立 coverprofile 未取得，Lexer/Parser 100% 仍未验收。
