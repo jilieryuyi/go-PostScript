@@ -2292,3 +2292,13 @@
 - [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
 - [x] Go CI run 50378741523 and Runner Diagnostic run 50378741501 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
 - [x] Archive plan: docs/plans/2026-12-19-dictionary-shared-nested-dictionary-copy-rounds-increment-372.md.
+
+
+## Increment 373 — Mixed composite cycle CopyFrom retry
+- [x] Audit existing three-node cycles, mixed Array/Procedure cycles, and cyclic CopyFrom capacity tests.
+- [x] Add one grouped regression test to object/object_test.go; no new test file.
+- [x] Cover root -> Procedure -> Array -> nested Dictionary -> nested Dictionary -> root.
+- [x] Verify over-capacity atomicity, delete-and-retry at exact capacity, reference identity, shared mutation visibility, and independent edge removal.
+- [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
+- [ ] Record CI outcome and runner diagnosis.
+- [x] Archive plan: docs/plans/2026-12-19-dictionary-mixed-composite-cycle-copy-retry-increment-373.md.
