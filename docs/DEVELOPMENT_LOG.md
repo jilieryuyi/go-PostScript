@@ -1196,3 +1196,13 @@
 - Go CI Run `50315291037` (#1746), Job `155203664051`, and Runner Diagnostic Run `50315291222` (#1360), Job `155203663659`, completed as failure.
 - Both Jobs API responses contain empty step lists; no Go command output is available, so test success/failure cannot be inferred.
 - gofmt, focused/full tests, Race, Vet, and coverage were not executed. Runner failures do not block continued implementation.
+
+
+### Increment 196 — BOS extended total-length and payload boundaries
+
+- Added `TestLexBOSExtendedTotalLengthPayloadBoundaries` to the existing `lexer/lexer_test.go`, covering BOS token types 128–131.
+- Covers total size 8 (exact extended header, but no object-record bytes for a nonzero top-level count), 16 (exact complete input: 8-byte header plus one 8-byte Integer record), and 17 (one byte beyond available input).
+- Verifies the header-only and truncated-payload errors preserve the following Name(`tail`) at offsets 8..12 / line 1 columns 9..13. The exact-size case decodes Integer(42), ends the BOS token exactly at offset 16, and returns EOF at the same position.
+- No production-code change and no new test file. Plan: `docs/plans/2026-12-18-bos-extended-total-length-payload-boundaries-increment-196.md`.
+- Test commit: `0f0b285a6c0d30cc2829c0f4fe35027e05d5eff4`; plan commit: `20fdf6043b98083dc58b38d9118dbcac44390900`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage have not been executed in this session; no pass is claimed.
