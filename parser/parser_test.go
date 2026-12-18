@@ -9793,11 +9793,11 @@ func TestParseBOSIdenticalContainedAndReverseCharacterRangesEndToEnd(t *testing.
 	}
 	for _, encoding := range encodings {
 		t.Run(encoding.name, func(t *testing.T) {
-			payload := bosParserObject(5, 4, 48, encoding.little)
-			payload = append(payload, bosParserObject(5, 4, 48, encoding.little)...)
-			payload = append(payload, bosParserObject(3, 2, 49, encoding.little)...)
-			payload = append(payload, bosParserObject(6, 2, 44, encoding.little)...)
-			payload = append(payload, bosParserObject(0x85, 2, 46, encoding.little)...)
+			payload := bosParserObject(5, 4, 44, encoding.little)
+			payload = append(payload, bosParserObject(5, 4, 44, encoding.little)...)
+			payload = append(payload, bosParserObject(3, 2, 45, encoding.little)...)
+			payload = append(payload, bosParserObject(6, 2, 46, encoding.little)...)
+			payload = append(payload, bosParserObject(0x85, 2, 48, encoding.little)...)
 			payload = append(payload, 'a', 'b', 'c', 'd', 'e', 'f')
 			source := append([]byte{encoding.tokenType, 5, 0, 50}, payload...)
 
@@ -9817,11 +9817,11 @@ func TestParseBOSIdenticalContainedAndReverseCharacterRangesEndToEnd(t *testing.
 				value string
 				executable bool
 			}{
+				{kind: lexer.String, value: "abcd", executable: false},
 				{kind: lexer.String, value: "efgh", executable: false},
-				{kind: lexer.String, value: "efgh", executable: false},
-				{kind: lexer.LiteralName, value: "fg", executable: false},
-				{kind: lexer.ImmediatelyEvaluatedName, value: "ab", executable: false},
-				{kind: lexer.String, value: "cd", executable: true},
+				{kind: lexer.LiteralName, value: "bc", executable: false},
+				{kind: lexer.ImmediatelyEvaluatedName, value: "cd", executable: false},
+				{kind: lexer.String, value: "ef", executable: true},
 			}
 			for i, want := range wants {
 				child := children[i]
