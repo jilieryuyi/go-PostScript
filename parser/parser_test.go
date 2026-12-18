@@ -4109,6 +4109,7 @@ func TestBinaryObjectNodeRejectsInvalidLengthMetadata(t *testing.T) {
 		{name: "name length", object: lexer.BinaryObject{Type: 3, Length: 2, Value: "x"}, want: "binary name object type 3 has inconsistent length metadata"},
 		{name: "immediately evaluated name length", object: lexer.BinaryObject{Type: 6, Length: 2, Value: "x"}, want: "binary name object type 6 has inconsistent length metadata"},
 		{name: "encoded name sentinel", object: lexer.BinaryObject{Type: 3, Length: 1, Value: lexer.EncodedSystemName{Index: 7}}, want: "binary name object type 3 has invalid system-name metadata"},
+		{name: "immediately evaluated encoded name sentinel", object: lexer.BinaryObject{Type: 6, Length: 1, Value: lexer.EncodedSystemName{Index: 8}}, want: "binary name object type 6 has invalid system-name metadata"},
 		{name: "boolean", object: lexer.BinaryObject{Type: 4, Length: 1, Value: true}, want: "binary boolean object has invalid length metadata"},
 		{name: "string", object: lexer.BinaryObject{Type: 5, Length: 2, Value: "x"}, want: "binary string object has inconsistent length metadata"},
 		{name: "mark", object: lexer.BinaryObject{Type: 10, Length: 1}, want: "binary object type 10 has invalid length metadata"},
@@ -6090,37 +6091,3 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 	}
 }
 
-
-// TestBinaryObjectNodeRejectsInvalidMetadata validates the BOS record metadata
-// contract independently of the lexer decoder. Keep these cases together with
-// the parser's existing binary-object materialization tests.
-func TestBinaryObjectNodeRejectsInvalidMetadata(t *testing.T) {
-	position := lexer.Position{Offset: 23, Line: 4, Column: 6}
-	tests := []struct {
-		name   string
-		object lexer.BinaryObject
-	}{
-		{name: "null nonzero length", object: lexer.BinaryObject{Type: 0, Length: 1}},
-		{name: "mark nonzero length", object: lexer.BinaryObject{Type: 10, Length: 1}},
-		{name: "integer nonzero length", object: lexer.BinaryObject{Type: 1, Length: 1, Value: int64(7)}},
-		{name: "real scale above 31", object: lexer.BinaryObject{Type: 2, Length: 32, Value: float64(1.5)}},
-		{name: "ordinary name inconsistent length", object: lexer.BinaryObject{Type: 3, Length: 2, Value: "x"}},
-		{name: "encoded name missing sentinel", object: lexer.BinaryObject{Type: 3, Length: 1, Value: lexer.EncodedSystemName{Index: 7}}},
-		{name: "immediately evaluated encoded name missing sentinel", object: lexer.BinaryObject{Type: 6, Length: 1, Value: lexer.EncodedSystemName{Index: 8}}},
-		{name: "boolean nonzero length", object: lexer.BinaryObject{Type: 4, Length: 1, Value: true}},
-		{name: "string inconsistent length", object: lexer.BinaryObject{Type: 5, Length: 2, Value: "x"}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}}
-			_, err := binaryObjectNode(seq, 0, nil, 1, position, lexer.Position{}, 8)
-			syntaxErr, ok := err.(*SyntaxError)
-			if !ok {
-				t.Fatalf("error = %#v, want *SyntaxError", err)
-			}
-			if syntaxErr.Position != position {
-				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
-			}
-		})
-	}
-}
