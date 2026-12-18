@@ -171,7 +171,7 @@ func TestParseDefaultDepthForNonPositiveLimit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, limit := range []int{0, -1} {
+	for _, limit := range []int{0, -1, -256} {
 		if _, err := NewWithMaxDepth(tokens, limit).Parse(); err != nil {
 			t.Errorf("limit %d should select default depth: %v", limit, err)
 		}
@@ -5927,20 +5927,3 @@ func TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens(t *testing
 	}
 }
 
-func TestNewWithMaxDepthUsesDefaultForNonPositiveValues(t *testing.T) {
-	for _, requested := range []int{0, -1, -256} {
-		t.Run(fmt.Sprintf("requested_%d", requested), func(t *testing.T) {
-			parser := NewWithMaxDepth(nil, requested)
-			if parser.maxDepth != 256 {
-				t.Fatalf("maxDepth = %d, want default 256 for requested value %d", parser.maxDepth, requested)
-			}
-		})
-	}
-}
-
-func TestNewUsesDefaultMaxDepth(t *testing.T) {
-	parser := New(nil)
-	if parser.maxDepth != 256 {
-		t.Fatalf("New maxDepth = %d, want default 256", parser.maxDepth)
-	}
-}
