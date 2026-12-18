@@ -5983,7 +5983,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 失败时检查三个操作数仍保留。
 - [x] 测试集中在既有 vm/vm_test.go。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
-- [ ] CI 待查询。
+- [x] CI 已复查；Go CI 与 Runner Diagnostic 均失败，steps=null、日志 BlobNotFound，根因未知；不阻塞后续增量。
 - 计划归档：docs/plans/2026-12-19-vm-putinterval-access-precedence-increment-502.md。
 - 实现提交：b7c48162e63fd53b40601168ab58e2d7f2c6e204。
 - 测试提交：3416028552dd4cabd9c7b90396ed1bd1040cb5d7。
+
+- Increment 502 CI 复查：Go CI Run 50411991022、Runner Diagnostic Run 50411991214 均失败；Job steps=null，日志下载返回 BlobNotFound。根因未知。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
