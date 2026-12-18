@@ -4014,3 +4014,28 @@ Verify zero-length Array and String views enforce the same access policy as non-
 - [x] Archive this incremental plan.
 - [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
 - [ ] Inspect push CI runs and logs: pending.
+
+# Increment 444 — Nested ExecuteOnly snapshots and sibling isolation
+
+## Goal
+Exercise ExecuteOnly snapshots on nested composite views while checking range isolation, detached snapshots, and independent parent/sibling permissions.
+
+## Changes
+- Added TestCompositeNestedExecuteOnlySnapshotsAndSiblingIsolation to object/object_test.go.
+- Covered Array and String root, parent, nested child, pre-existing grandchild, and overlapping sibling views.
+- Restricted child and grandchild independently to ExecuteOnly; verified executable snapshots are view-scoped.
+- Verified Get, Values/Bytes, Put, and further Slice are denied for ExecuteOnly views.
+- Verified returned snapshots are detached and remain stable after root/sibling writes, while fresh snapshots observe shared backing-store updates.
+- Verified root, parent, and sibling permissions remain ReadWrite.
+- No production code changes and no new test files.
+- Archive: docs/plans/2026-12-19-object-nested-execute-only-snapshots-increment-444.md.
+
+## Checklist
+- [x] Inspect existing snapshot and view-isolation coverage.
+- [x] Add nested Array/String ExecuteOnly snapshot tests.
+- [x] Verify permission denial and range isolation.
+- [x] Verify detached snapshot stability and live fresh snapshots.
+- [x] Keep tests centralized in object/object_test.go.
+- [x] Archive this incremental plan.
+- [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
+- [ ] Inspect push CI runs and logs: pending.
