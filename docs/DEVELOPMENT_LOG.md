@@ -1353,3 +1353,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 TestNewDetachesTokenSliceAndTokenMetadata：New 后修改原始 Token 的 Kind、Text、Value、Start、End，并替换 EOF 条目；断言 Parse 仍成功，AST 保留原整数 Token 的值、文本和源位置。
 - 测试集中在 parser/parser_test.go，无新增测试文件；计划归档 docs/plans/2026-12-18-parser-coverage-increment-48.md。
 - Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser precondition state invariants increment 49
+
+- 审查 parseComposite / parseDictionary 的防御性前置条件测试。原测试已覆盖错误类别，但仅深度限制场景检查状态未变化。
+- 扩展 TestParseCompositePreconditionErrors 与 TestParseDictionaryPreconditionErrors：对每个非 nil Parser 的拒绝路径断言游标保持 0，depth 保持调用前值。
+- 覆盖空流、无效 composite NodeKind、错误 closing token、错误 opener、字典错误 opener、深度限制等场景。
+- 测试集中在 parser/parser_test.go，无新增文件。Go tests / coverprofile 尚未实际执行。
