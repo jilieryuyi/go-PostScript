@@ -28,3 +28,8 @@ The VM currently represents PostScript integers as signed int64. This increment 
 
 ## CI note
 Runner startup failures with no executed steps are infrastructure diagnostics, not evidence that source tests passed or failed. Continue implementation independently.
+
+
+## CI observation
+- Go CI run `50275975296` and Runner Diagnostic run `50275974181` both concluded failure before runner startup (`runner_id=0`, `steps=[]`).
+- This is an infrastructure failure; no Go test step ran. The increment remains implementation-complete but runtime validation-pending.
