@@ -396,6 +396,70 @@ func TestParseCompositeDepthBoundary(t *testing.T) {
 	}
 }
 
+func TestParseMixedCompositeEOFUnwindsAndCachesError(t *testing.T) {
+	source := "[{<< /key [1"
+	tokensWithEOF, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lex source: %v", err)
+	}
+	if len(tokensWithEOF) < 2 || tokensWithEOF[len(tokensWithEOF)-1].Kind != lexer.EOF {
+		t.Fatal("lexer output does not end with EOF")
+	}
+
+	tests := []struct {
+		name   string
+		tokens []lexer.Token
+		want   lexer.Position
+	}{
+		{
+			name:   "explicit EOF token",
+			tokens: tokensWithEOF,
+			want:   tokensWithEOF[len(tokensWithEOF)-1].Start,
+		},
+		{
+			name:   "token stream ends without EOF",
+			tokens: tokensWithEOF[:len(tokensWithEOF)-1],
+			want:   tokensWithEOF[len(tokensWithEOF)-2].End,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := NewWithMaxDepth(tt.tokens, 8)
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("program = %#v, want nil", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error type = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Position != tt.want {
+				t.Errorf("error position = %+v, want stream end %+v", syntaxErr.Position, tt.want)
+			}
+			if syntaxErr.Message != "unterminated composite; expected ArrayEnd" {
+				t.Errorf("error message = %q", syntaxErr.Message)
+			}
+			if p.pos != 0 {
+				t.Errorf("cursor after mixed EOF failure = %d, want top-level start 0", p.pos)
+			}
+			if p.depth != 0 {
+				t.Errorf("depth after mixed EOF failure = %d, want 0", p.depth)
+			}
+
+			secondProgram, secondErr := p.Parse()
+			if secondProgram != nil {
+				t.Errorf("repeated Parse program = %#v, want nil", secondProgram)
+			}
+			if secondErr != firstErr {
+				t.Errorf("repeated Parse error = %v, want cached error %v", secondErr, firstErr)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("state after cached EOF failure: cursor=%d depth=%d, want 0/0", p.pos, p.depth)
+			}
+		})
+	}
+}
+
 func TestParseMixedCompositeFailureRollsBackAndCachesError(t *testing.T) {
 	source := "[{<< /key [1 } >> }]"
 	tokens, err := lexer.New([]byte(source)).All()
