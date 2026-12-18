@@ -5675,3 +5675,45 @@ func TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable(t *testing.T) {
 		t.Fatalf("cloned Objects len/cap = %d/%d, want 0/0", len(cloned.Objects), cap(cloned.Objects))
 	}
 }
+
+
+// TestCloneTokenValueDetachesZeroLengthBinaryObjectCapacityTail verifies that
+// hidden capacity-tail records are cloned even when the visible Objects slice
+// has length zero, including mutable payloads reachable only through that tail.
+func TestCloneTokenValueDetachesZeroLengthBinaryObjectCapacityTail(t *testing.T) {
+	payload := []byte("capacity-tail")
+	objects := make([]lexer.BinaryObject, 0, 1)
+	objects[:cap(objects)][0] = lexer.BinaryObject{Type: 5, Length: uint16(len(payload)), Value: payload}
+	original := &lexer.BinaryObjectSequence{Objects: objects}
+
+	clonedValue := cloneTokenValue(original)
+	cloned, ok := clonedValue.(*lexer.BinaryObjectSequence)
+	if !ok || cloned == nil {
+		t.Fatalf("cloneTokenValue() = %#v, want non-nil BinaryObjectSequence", clonedValue)
+	}
+	if cloned.Objects == nil || len(cloned.Objects) != 0 || cap(cloned.Objects) != 1 {
+		t.Fatalf("cloned Objects nil/len/cap = %t/%d/%d, want false/0/1",
+			cloned.Objects == nil, len(cloned.Objects), cap(cloned.Objects))
+	}
+
+	originalTail := original.Objects[:cap(original.Objects)]
+	clonedTail := cloned.Objects[:cap(cloned.Objects)]
+	if &originalTail[0] == &clonedTail[0] {
+		t.Fatal("cloned capacity-tail record shares storage with original")
+	}
+	originalPayload, ok := originalTail[0].Value.([]byte)
+	if !ok {
+		t.Fatalf("original capacity-tail payload = %T, want []byte", originalTail[0].Value)
+	}
+	clonedPayload, ok := clonedTail[0].Value.([]byte)
+	if !ok {
+		t.Fatalf("cloned capacity-tail payload = %T, want []byte", clonedTail[0].Value)
+	}
+	if &originalPayload[0] == &clonedPayload[0] {
+		t.Fatal("cloned capacity-tail byte payload shares storage with original")
+	}
+	clonedPayload[0] = 'C'
+	if originalPayload[0] != 'c' {
+		t.Fatalf("mutating cloned tail payload changed original: %q", originalPayload)
+	}
+}
