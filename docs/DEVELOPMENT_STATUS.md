@@ -1433,3 +1433,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：`docs/plans/2026-12-18-lexer-numeric-overflow-recovery-increment-183.md`。
 - [ ] gofmt、定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；本增量尚未验证，不宣称通过。
 - 测试提交：`64fd4f740714cffe3a94b07444b7859193a3a408`；计划提交：`2318463b0b2799c70ba268773e195eaf0401bf22`。
+
+## CI result — Increment 183
+
+- Go CI Run `50311199410` (#1727), Job `155189622303`: failure; Jobs API reported `steps=null`, separate steps query was empty, and log download returned `BlobNotFound`.
+- Runner Diagnostic Run `50311199553` (#1341), Job `155189622166`: failure; Jobs API reported `steps=null`, separate steps query was empty, and log download returned `BlobNotFound`.
+- No Go command output was available. This is not evidence of test failure or success; focused/full tests and coverage remain unverified. CI runner failure does not block the next increment.
