@@ -1,3 +1,11 @@
+## 2026-12-18 — stopped error cleanup and interpreter reuse
+
+- 在 `vm/vm_test.go` 新增 `TestStoppedExecutionErrorClearsScopeAndRestoresPreviousExecutionStack`。
+- 覆盖 stopped 过程体遇到未定义名称后的错误返回；验证执行栈清空、调用前 execution stack 引用恢复、已发生 operand side effect 保留，并验证同一 Interpreter 可再次执行。
+- 未修改生产代码、未新增测试文件。提交：`420d92ebd4339f4de7b684c3003bac2c6f48695e`。
+- Go CI Run `50278908683` 与 Runner Diagnostic Run `50278908678` 初查 queued。
+- 测试待实际执行；Lexer/Parser 覆盖率未测量，100% 目标未验收。计划：`docs/plans/2026-12-18-development-increment-09.md`。
+
 ## 2026-12-18 — stopped/stop overflow state preservation
 
 - 在 `vm/vm_test.go` 新增 `TestStoppedSchedulingAndStopOverflowPreserveState`。
