@@ -4620,4 +4620,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 未新增测试文件；未修改生产代码。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-array-copy-malformed-payload-atomicity-increment-406.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
-- [ ] Push CI 待提交后检查；CI/Runner 故障不阻塞开发推进。
+- [x] Push CI 已检查：Go CI run 50388450031 与 Runner Diagnostic run 50388450044 均已触发，检查时仍为 queued，job `steps=null`，尚未运行测试步骤；继续跟踪但不阻塞开发。

@@ -3821,3 +3821,6 @@
 - No production changes and no new test file.
 - Plan archive: `docs/plans/2026-12-19-vm-array-copy-malformed-payload-atomicity-increment-406.md`.
 - gofmt, focused VM tests, and `go test ./...` have not yet been executed; validation remains unverified.
+
+
+- CI follow-up for Increment 407: Go CI run 50388450031 and Runner Diagnostic run 50388450044 were both queued at inspection time; their jobs had `steps=null`, so no test steps had started. CI remains under observation and does not block development; local test execution is still unverified.
