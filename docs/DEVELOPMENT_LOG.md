@@ -465,3 +465,13 @@
 - Runner Diagnostic Run `50296999220` (#1269), Job `155141140300`: completed / failure; Jobs API returned `steps=null`.
 - No step logs or Go command output were exposed; test execution and outcome are unknown.
 - Formatting, focused tests, full suite, and independent coverage remain without actual execution output; CI failure does not block continued implementation.
+
+
+## 2026-12-18 — Parser successful nested BOS cursor commit increment 129
+
+- Added `TestCompositeParsersCommitCursorAfterNestedBOS` for an ASCII array with a BOS child followed by a sibling atom, and an ASCII dictionary with a BOS value.
+- Asserted expected BOS AST materialization, enclosing cursor commit, EOF position, and depth restoration.
+- Reused `parser/parser_test.go`; no production change and no new test file.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-129.md`.
+- Test commit: `8be96ab95ab5055f16d9f3f8df38d82f24e7a8a3`.
+- gofmt, focused tests, full suite, and independent coverage profiles have not been executed; 100.0% remains unmeasured.
