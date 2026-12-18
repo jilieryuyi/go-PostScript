@@ -3590,6 +3590,78 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("repaired multi-component sibling = %#v, want integer 47", lastMultiComponent)
 	}
 
+
+	// Empty arrays and multiple root entries into a shared two-node SCC are
+	// followed by one invalid reference. Exercise two distinct validation
+	// failures (negative offset, then out-of-range offset) before repairing
+	// the same object to an atom and retrying with the same path map.
+	mixedEmptyCycleSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 4}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 6, Length: 0}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: -1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 5, Length: 0}},
+		},
+	}
+	mixedEmptyCyclePath := map[int]bool{50: true, 51: false, 52: true}
+	wantMixedEmptyCyclePath := map[int]bool{50: true, 51: false, 52: true}
+	assertMixedEmptyCyclePath := func(stage string) {
+		t.Helper()
+		if len(mixedEmptyCyclePath) != len(wantMixedEmptyCyclePath) {
+			t.Fatalf("%s changed caller path keys: got %#v, want %#v", stage, mixedEmptyCyclePath, wantMixedEmptyCyclePath)
+		}
+		for index, want := range wantMixedEmptyCyclePath {
+			if got, exists := mixedEmptyCyclePath[index]; !exists || got != want {
+				t.Fatalf("%s path[%d] = %v (exists=%v), want %v; full path %#v", stage, index, got, exists, want, mixedEmptyCyclePath)
+			}
+		}
+	}
+	if _, err := binaryObjectNode(mixedEmptyCycleSequence, 0, mixedEmptyCyclePath, 1, position, position, 10); err == nil {
+		t.Fatal("expected negative array reference offset error")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "binary array reference has negative offset or length" {
+		t.Fatalf("negative array reference error = %#v, want negative-offset SyntaxError", err)
+	}
+	assertMixedEmptyCyclePath("negative-offset failure")
+
+	mixedEmptyCycleSequence.Objects[4] = lexer.BinaryObject{Type: 9, Value: lexer.BinaryArrayReference{Offset: 999, Length: 1}}
+	if _, err := binaryObjectNode(mixedEmptyCycleSequence, 0, mixedEmptyCyclePath, 1, position, position, 10); err == nil {
+		t.Fatal("expected out-of-range array reference error after negative-offset repair")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+		t.Fatalf("out-of-range array reference error = %#v, want range SyntaxError", err)
+	}
+	assertMixedEmptyCyclePath("range failure")
+
+	mixedEmptyCycleSequence.Objects[4] = lexer.BinaryObject{Type: 1, Value: int64(53)}
+	mixedEmptyCycleNode, err := binaryObjectNode(mixedEmptyCycleSequence, 0, mixedEmptyCyclePath, 1, position, position, 10)
+	if err != nil {
+		t.Fatalf("empty/shared-cycle retry after repairing reference failed: %v", err)
+	}
+	assertMixedEmptyCyclePath("successful retry")
+	if mixedEmptyCycleNode.Kind != ArrayNode || len(mixedEmptyCycleNode.Children) != 4 {
+		t.Fatalf("empty/shared-cycle root = %#v, want four children", mixedEmptyCycleNode)
+	}
+	if empty := mixedEmptyCycleNode.Children[0]; empty.Kind != ArrayNode || len(empty.Children) != 0 {
+		t.Errorf("empty-array sibling = %#v, want empty ArrayNode", empty)
+	}
+	assertFiniteCycleEntry := func(label string, entry Node) {
+		t.Helper()
+		if entry.Kind != ArrayNode || len(entry.Children) != 1 ||
+			entry.Children[0].Kind != ArrayNode || len(entry.Children[0].Children) != 2 ||
+			entry.Children[0].Children[0].Kind != ArrayNode || len(entry.Children[0].Children[0].Children) != 0 ||
+			entry.Children[0].Children[1].Kind != ArrayNode || len(entry.Children[0].Children[1].Children) != 0 {
+			t.Errorf("%s = %#v, want finite expansion of shared two-node SCC", label, entry)
+		}
+	}
+	assertFiniteCycleEntry("first shared-cycle entry", mixedEmptyCycleNode.Children[1])
+	assertFiniteCycleEntry("second shared-cycle entry", mixedEmptyCycleNode.Children[2])
+	repairedMixedSibling := mixedEmptyCycleNode.Children[3]
+	if repairedMixedSibling.Kind != AtomNode || repairedMixedSibling.Token.Kind != lexer.Integer ||
+		repairedMixedSibling.Token.Value != int64(53) {
+		t.Fatalf("repaired mixed sibling = %#v, want integer 53", repairedMixedSibling)
+	}
+
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
