@@ -238,3 +238,12 @@
 - 测试仍集中在 `parser/parser_test.go` 的 `TestParseSourceEndToEnd` 内，无新增测试文件。
 - 通过源码核对 `parseComposite` 在 EOF 时调用 `endPosition` 返回 EOF token 起点；没有运行 Go 测试，不报告通过。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-116.md`。
+
+
+## CI result — increment 116
+
+- Test commit: `ca25c3b6935c526c9c065df20b9abf8ba93cd0e4`.
+- Runner Diagnostic Run `50294088977` (#1257), Job `155131281885`: completed / failure; `steps=null`.
+- Go CI Run `50294089082` (#1643), Job `155131283141`: completed / failure; `steps=null`.
+- No step output was exposed. These statuses do not establish whether the Go test command ran or whether the change passed.
+- Repository-wide gofmt, focused Parser test, `go test ./...`, and independent Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
