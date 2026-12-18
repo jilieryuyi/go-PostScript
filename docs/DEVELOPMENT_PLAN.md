@@ -2290,5 +2290,5 @@
 - [x] Delete/reinsert one outer key with a replacement and verify remaining/source aliases retain the original nested object.
 - [x] Verify mutations remain shared with the original object and isolated from the replacement.
 - [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] Go CI run 50378741523 and Runner Diagnostic run 50378741501 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
 - [x] Archive plan: docs/plans/2026-12-19-dictionary-shared-nested-dictionary-copy-rounds-increment-372.md.
