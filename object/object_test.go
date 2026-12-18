@@ -2769,3 +2769,77 @@ func TestDictionaryMixedArrayProcedureCycleRetainsNestedIdentity(t *testing.T) {
 	if _, found, err := root.Delete(rootKey); err != nil || !found { t.Fatalf("remove procedure edge: found=%v err=%v", found, err) }
 	if _, found, err := peer.Delete(peerKey); err != nil || !found { t.Fatalf("break mixed cycle edge: found=%v err=%v", found, err) }
 }
+
+
+func TestDictionaryDeleteCompactsEntriesAndClearsVacatedSlots(t *testing.T) {
+	dictionary, err := NewDictionary(4)
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
+
+	firstKey := Object{Kind: LiteralNameKind, Value: "first"}
+	middleKey := Object{Kind: LiteralNameKind, Value: "middle"}
+	thirdKey := Object{Kind: LiteralNameKind, Value: "third"}
+	lastKey := Object{Kind: LiteralNameKind, Value: "last"}
+
+	nested, err := NewDictionary(1)
+	if err != nil {
+		t.Fatalf("NewDictionary nested: %v", err)
+	}
+	if err := nested.Put(Object{Kind: LiteralNameKind, Value: "payload"}, Object{Kind: IntegerKind, Value: int64(9)}); err != nil {
+		t.Fatal(err)
+	}
+	middleValue := Object{Kind: DictionaryKind, Value: nested}
+	values := []Entry{
+		{Key: firstKey, Value: Object{Kind: IntegerKind, Value: int64(1)}},
+		{Key: middleKey, Value: middleValue},
+		{Key: thirdKey, Value: Object{Kind: StringKind, Value: "third"}},
+		{Key: lastKey, Value: Object{Kind: BooleanKind, Value: true}},
+	}
+	for _, entry := range values {
+		if err := dictionary.Put(entry.Key, entry.Value); err != nil {
+			t.Fatalf("Put %v: %v", entry.Key.Value, err)
+		}
+	}
+
+	removed, found, err := dictionary.Delete(middleKey)
+	if err != nil || !found {
+		t.Fatalf("Delete middle: found=%v err=%v", found, err)
+	}
+	removedDictionary, ok := removed.Value.(*Dictionary)
+	if !ok || removedDictionary != nested {
+		t.Fatalf("removed composite identity = %p (%T), want %p", removedDictionary, removed.Value, nested)
+	}
+	entries := dictionary.Entries()
+	if len(entries) != 3 || entries[0].Key.Value != "first" || entries[1].Key.Value != "third" || entries[2].Key.Value != "last" {
+		t.Fatalf("entries after middle delete = %#v", entries)
+	}
+	if got := dictionary.entries[len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
+		t.Fatalf("vacated middle-delete slot = %#v, want zero Entry", got)
+	}
+
+	if _, found, err := dictionary.Delete(firstKey); err != nil || !found {
+		t.Fatalf("Delete first: found=%v err=%v", found, err)
+	}
+	if got := dictionary.entries[len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
+		t.Fatalf("vacated first-delete slot = %#v, want zero Entry", got)
+	}
+	if _, found, err := dictionary.Delete(lastKey); err != nil || !found {
+		t.Fatalf("Delete last: found=%v err=%v", found, err)
+	}
+	if got := dictionary.entries[len(dictionary.entries)]; !reflect.DeepEqual(got, Entry{}) {
+		t.Fatalf("vacated last-delete slot = %#v, want zero Entry", got)
+	}
+
+	replacement := Object{Kind: DictionaryKind, Value: nested}
+	if err := dictionary.Put(middleKey, replacement); err != nil {
+		t.Fatalf("reinsert deleted key: %v", err)
+	}
+	entries = dictionary.Entries()
+	if len(entries) != 2 || entries[0].Key.Value != "third" || entries[1].Key.Value != "middle" {
+		t.Fatalf("entries after reinsertion = %#v, want third then middle", entries)
+	}
+	if got, ok := dictionary.entries[len(dictionary.entries)]; !ok || !reflect.DeepEqual(got, Entry{}) {
+		t.Fatalf("vacated slot after reinsertion = %#v, want zero Entry", got)
+	}
+}
