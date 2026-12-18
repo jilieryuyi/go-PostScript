@@ -27,3 +27,9 @@
 
 - The test change is committed to `main`; no Go execution is implied.
 - Parser / Lexer tests, Race, Fuzz, Vet, and coverprofiles remain pending until a runner executes them. 100% statement coverage remains unmeasured and unaccepted.
+
+### Increment 24 runner check
+
+- Go CI #1409 (Run `50251578985`) and Runner Diagnostic #739 (Run `50251579163`) both completed with failure; the Jobs API returned `steps=null` and `logs_url=null` for both jobs.
+- No checkout, Go setup, test command, or coverage artifact is evidenced. This is not a Go test result.
+- No repeated retry was issued for the same no-step runner failure. P24-05 remains pending.
