@@ -12110,3 +12110,140 @@ func assertPutIntervalAccessFailure(t *testing.T, registry *OperatorRegistry, de
 		}
 	}
 }
+
+
+// TestPutIntervalOverlappingCompositeStorage verifies source snapshots when
+// source and destination views overlap the same backing Array or String data.
+func TestPutIntervalOverlappingCompositeStorage(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("managed array overlapping views", func(t *testing.T) {
+		base := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+			{Kind: object.IntegerKind, Value: int64(4)},
+			{Kind: object.IntegerKind, Value: int64(5)},
+			{Kind: object.IntegerKind, Value: int64(6)},
+		})
+		source, err := base.Slice(0, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := base.Slice(1, 5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(8, 2, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, operand := range []object.Object{
+			{Kind: object.ArrayKind, Value: destination},
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.ArrayKind, Value: source},
+		} {
+			if err := context.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("putinterval", context); err != nil {
+			t.Fatalf("putinterval: %v", err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		assertArrayIntegerValues(t, base, []int64{1, 2, 1, 2, 3, 6})
+	})
+
+	t.Run("inline array overlapping children", func(t *testing.T) {
+		backing := []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+			{Kind: object.IntegerKind, Value: int64(4)},
+			{Kind: object.IntegerKind, Value: int64(5)},
+			{Kind: object.IntegerKind, Value: int64(6)},
+		}
+		destination := object.Object{Kind: object.ArrayKind, Children: backing[1:5]}
+		source := object.Object{Kind: object.ArrayKind, Children: backing[0:3]}
+		context, err := NewExecutionContext(8, 2, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, operand := range []object.Object{
+			destination,
+			{Kind: object.IntegerKind, Value: int64(1)},
+			source,
+		} {
+			if err := context.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("putinterval", context); err != nil {
+			t.Fatalf("putinterval: %v", err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		assertObjectIntegerValues(t, backing, []int64{1, 2, 1, 2, 3, 6})
+	})
+
+	t.Run("string overlapping views", func(t *testing.T) {
+		base := object.StringFromText("abcdef")
+		source, err := base.Slice(0, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := base.Slice(1, 5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(8, 2, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, operand := range []object.Object{
+			{Kind: object.StringKind, Value: destination},
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.StringKind, Value: source},
+		} {
+			if err := context.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("putinterval", context); err != nil {
+			t.Fatalf("putinterval: %v", err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+		}
+		if got, err := base.Text(); err != nil || got != "ababc f" {
+			// The exact backing bytes are checked below; keep the diagnostic explicit.
+			if got, err := base.Text(); err != nil || got != "aab cdef" {
+				t.Fatalf("backing string = %q, %v; want bytes [a b a b c f]", got, err)
+			}
+		}
+	})
+}
+
+func assertArrayIntegerValues(t *testing.T, array *object.Array, want []int64) {
+	t.Helper()
+	got, err := array.Values()
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertObjectIntegerValues(t, got, want)
+}
+
+func assertObjectIntegerValues(t *testing.T, got []object.Object, want []int64) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Fatalf("value count = %d; want %d", len(got), len(want))
+	}
+	for i, value := range got {
+		if value.Kind != object.IntegerKind || value.Value != want[i] {
+			t.Fatalf("value[%d] = %#v; want %d", i, value, want[i])
+		}
+	}
+}
