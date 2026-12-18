@@ -33,3 +33,9 @@
 - repeat 容量不足及输入保留由既有 `TestControlOperatorSchedulingOverflowPreservesOperands` 覆盖，本轮不重复添加。
 - 新增测试集中于 `vm/vm_test.go`，未新增测试文件，未修改生产代码。
 - 测试提交：`338a8c716e32365379e41b0c27624792f23c5ce8`。
+
+## CI 记录
+
+- Go CI Run `50281795633`（#1591）Job `155089675210` failure，`steps=null`、`logs_url=null`。
+- Runner Diagnostic Run `50281795474`（#1205）Job `155089674193` failure，`steps=null`、`logs_url=null`。
+- 没有实际 Go 命令执行证据；测试仍为已编写、待执行，不能将 runner failure 等同于源码测试失败。
