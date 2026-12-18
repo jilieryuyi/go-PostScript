@@ -2613,3 +2613,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
 
 - Increment 274 CI：Go CI run `50344491005`（job `155305403629`）和 Runner Diagnostic run `50344490912`（job `155305397530`）均失败，steps/logs_url 为空；没有实际执行测试的证据。gofmt、定向 VM 测试和 `go test ./...` 未验证，不标记为通过。CI Runner 故障不阻塞后续开发。
+
+### Increment 275 — 畸形控制标记安全处理
+- [x] 控制标记查询忽略 InvalidKind 对象中携带的 typed-nil 标记指针。
+- [x] 最近标记删除忽略 typed-nil 指针，且不修改执行栈。
+- [x] `pushProcedureScope` 对 nil marker 返回明确错误，避免解引用 panic。
+- [x] `Interpreter.Execute` 在执行预算计数前识别 nil marker，并返回 `vm: nil execution marker`。
+- [x] 增加直接执行栈测试，覆盖 nil marker 查询/删除及 nil scope 调度。
+- [x] 增加解释器测试，验证错误返回、执行栈底层槽位清理和 Context 原执行栈指针恢复。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-malformed-control-marker-increment-275.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
