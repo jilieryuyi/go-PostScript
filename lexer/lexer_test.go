@@ -5675,6 +5675,77 @@ func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 // TestLexBinaryTokenErrorsLeaveDeterministicNextState verifies that a rejected
 // binary token consumes only the bytes required to identify the error. A
 // subsequent Next call must begin at the first byte after that consumed prefix.
+func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		wantKinds []Kind
+		wantTexts []string
+		wantStarts []Position
+		wantEnds []Position
+	}{
+		{
+			name: "normal-header-short",
+			source: []byte{128, '1', 't'},
+			wantKinds: []Kind{Integer, Name, EOF},
+			wantTexts: []string{"1", "t", ""},
+			wantStarts: []Position{{Offset: 1, Line: 1, Column: 2}, {Offset: 2, Line: 1, Column: 3}, {Offset: 3, Line: 1, Column: 4}},
+			wantEnds: []Position{{Offset: 2, Line: 1, Column: 3}, {Offset: 3, Line: 1, Column: 4}, {Offset: 3, Line: 1, Column: 4}},
+		},
+		{
+			name: "extended-header-short",
+			source: []byte{128, 0, 0, 't', 'a'},
+			wantKinds: []Kind{Name, EOF},
+			wantTexts: []string{"a", ""},
+			wantStarts: []Position{{Offset: 4, Line: 1, Column: 5}, {Offset: 5, Line: 1, Column: 6}},
+			wantEnds: []Position{{Offset: 5, Line: 1, Column: 6}, {Offset: 5, Line: 1, Column: 6}},
+		},
+		{
+			name: "normal-payload-short-with-crlf",
+			source: []byte{128, 1, 0, 12, '\r', '\n', 'x'},
+			wantKinds: []Kind{Name, EOF},
+			wantTexts: []string{"x", ""},
+			wantStarts: []Position{{Offset: 6, Line: 2, Column: 1}, {Offset: 7, Line: 2, Column: 2}},
+			wantEnds: []Position{{Offset: 7, Line: 2, Column: 2}, {Offset: 7, Line: 2, Column: 2}},
+		},
+		{
+			name: "extended-payload-short-with-crlf",
+			source: []byte{128, 0, 0, 1, 0, 0, 0, 16, '\r', '\n', 'x'},
+			wantKinds: []Kind{Name, EOF},
+			wantTexts: []string{"x", ""},
+			wantStarts: []Position{{Offset: 10, Line: 2, Column: 1}, {Offset: 11, Line: 2, Column: 2}},
+			wantEnds: []Position{{Offset: 11, Line: 2, Column: 2}, {Offset: 11, Line: 2, Column: 2}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New(tt.source)
+			_, err := lexer.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("first Next() error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+			}
+			for i, wantKind := range tt.wantKinds {
+				token, nextErr := lexer.Next()
+				if nextErr != nil {
+					t.Fatalf("Next() recovery step %d: %v", i, nextErr)
+				}
+				if token.Kind != wantKind || token.Text != tt.wantTexts[i] || token.Start != tt.wantStarts[i] || token.End != tt.wantEnds[i] {
+					t.Errorf("recovery token %d = %#v, want %s %q at %+v..%+v", i, token, wantKind, tt.wantTexts[i], tt.wantStarts[i], tt.wantEnds[i])
+				}
+			}
+			repeated, nextErr := lexer.Next()
+			last := tt.wantStarts[len(tt.wantStarts)-1]
+			if nextErr != nil || repeated.Kind != EOF || repeated.Start != last || repeated.End != last {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeated, nextErr, last)
+			}
+		})
+	}
+}
+
 func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 	tests := []struct {
 		name string
