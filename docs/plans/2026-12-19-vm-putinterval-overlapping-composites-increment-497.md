@@ -12,7 +12,7 @@ Lock down snapshot semantics when source and destination Array/String objects sh
 
 ## Checklist
 - [x] Inspect Array/String Slice sharing behavior and putinterval source snapshot logic.
-- [ ] Add overlap tests for managed Array, inline Array, and String.
+- [x] Add overlap tests for managed Array, inline Array, and String.
 - [ ] Run gofmt and focused go test ./vm.
 - [ ] Run go test ./....
 - [ ] Inspect CI and record observed outcome.
