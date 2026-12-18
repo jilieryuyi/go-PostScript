@@ -4662,6 +4662,30 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 			wantText: "tail",
 			wantStart: Position{Offset: 21, Line: 1, Column: 22},
 		},
+		{
+			name: "invalid-executable-name-escape-then-name",
+			source: "bad#G0 tail",
+			wantError: "invalid hexadecimal escape in name",
+			wantNext: Name,
+			wantText: "tail",
+			wantStart: Position{Offset: 6, Line: 1, Column: 7},
+		},
+		{
+			name: "incomplete-literal-name-escape-then-name",
+			source: "/bad#0 tail",
+			wantError: "invalid hexadecimal escape in name",
+			wantNext: Name,
+			wantText: "tail",
+			wantStart: Position{Offset: 7, Line: 1, Column: 8},
+		},
+		{
+			name: "invalid-immediately-evaluated-name-escape-then-name",
+			source: "//bad#GG tail",
+			wantError: "invalid hexadecimal escape in name",
+			wantNext: Name,
+			wantText: "tail",
+			wantStart: Position{Offset: 9, Line: 1, Column: 10},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
