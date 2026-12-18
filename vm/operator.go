@@ -1507,8 +1507,14 @@ func operatorPutInterval(c *ExecutionContext) error {
 	if err != nil { return err }
 	start, err := integerOperand(startValue, "putinterval")
 	if err != nil { return err }
+
 	switch destination.Kind {
 	case object.ArrayKind:
+		// Check write permission before reading the destination or validating
+		// its interval, so access errors take precedence consistently.
+		if dst, ok := destination.Value.(*object.Array); ok && dst != nil && dst.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: putinterval destination array is not writable")
+		}
 		dst, dstValues, err := runtimeArray(destination)
 		if err != nil { return err }
 		_, srcValues, err := runtimeArray(source)
@@ -1517,27 +1523,35 @@ func operatorPutInterval(c *ExecutionContext) error {
 			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, start+int64(len(srcValues)), len(dstValues))
 		}
 		if dst != nil {
-			if dst.Access()!=object.ReadWrite { return fmt.Errorf("vm: putinterval destination array is not writable") }
-			for i,item:=range srcValues { if err:=dst.Put(int(start)+i,item);err!=nil{return err} }
+			// All validation is complete before mutation; Put cannot fail after
+			// the access and range checks above.
+			for i, item := range srcValues {
+				if err := dst.Put(int(start)+i, item); err != nil { return err }
+			}
 		} else {
-			copy(destination.Children[int(start):int(start)+len(srcValues)],srcValues)
-			c.OperandStack.values[c.OperandStack.Len()-3]=destination
+			copy(destination.Children[int(start):int(start)+len(srcValues)], srcValues)
+			c.OperandStack.values[c.OperandStack.Len()-3] = destination
 		}
 	case object.StringKind:
-		dst, err := runtimeString(destination,"putinterval")
+		dst, err := runtimeString(destination, "putinterval")
 		if err != nil { return err }
-		src, err := runtimeString(source,"putinterval")
-		if err != nil { return fmt.Errorf("vm: putinterval string source: %w",err) }
-		sourceBytes,err:=src.Bytes()
-		if err!=nil{return err}
-		if start<0 || uint64(start)>uint64(dst.Len()) || uint64(len(sourceBytes))>uint64(dst.Len())-uint64(start) {
-			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d",start,start+int64(len(sourceBytes)),dst.Len())
+		if dst.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: putinterval destination string is not writable")
 		}
-		for i,b:=range sourceBytes { if err:=dst.Put(int(start)+i,b);err!=nil{return err} }
+		src, err := runtimeString(source, "putinterval")
+		if err != nil { return fmt.Errorf("vm: putinterval string source: %w", err) }
+		sourceBytes, err := src.Bytes()
+		if err != nil { return err }
+		if start < 0 || uint64(start) > uint64(dst.Len()) || uint64(len(sourceBytes)) > uint64(dst.Len())-uint64(start) {
+			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, start+int64(len(sourceBytes)), dst.Len())
+		}
+		for i, b := range sourceBytes {
+			if err := dst.Put(int(start)+i, b); err != nil { return err }
+		}
 	default:
 		return fmt.Errorf("vm: putinterval destination must be an array or string")
 	}
-	for i:=0;i<3;i++ { _,_ = c.OperandStack.Pop() }
+	for i := 0; i < 3; i++ { _, _ = c.OperandStack.Pop() }
 	return nil
 }
 
