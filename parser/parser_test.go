@@ -10601,3 +10601,58 @@ func TestNewPreservesNilAndEmptySliceSemantics(t *testing.T) {
 		t.Errorf("caller-owned empty []byte changed: %#v", got)
 	}
 }
+
+
+// TestNewKeepsAdjacentSliceRegionsIndependent verifies that slice views whose
+// full-capacity ranges only touch at a boundary do not become aliases.
+func TestNewKeepsAdjacentSliceRegionsIndependent(t *testing.T) {
+	anyBacking := []any{"left", "middle", "edge", "right", "tail"}
+	anyLeft := anyBacking[0:1:3]
+	anyRight := anyBacking[3:4:5]
+
+	byteBacking := []byte("abcde")
+	byteLeft := byteBacking[0:1:3]
+	byteRight := byteBacking[3:4:5]
+
+	root := []any{anyLeft, anyRight, byteLeft, byteRight}
+	parser := New([]lexer.Token{
+		{Kind: lexer.Null, Value: root},
+		{Kind: lexer.EOF},
+	})
+	snapshot, ok := parser.tokens[0].Value.([]any)
+	if !ok || len(snapshot) != 4 {
+		t.Fatalf("snapshot root = %#v, want four-element []any", parser.tokens[0].Value)
+	}
+
+	snapshotAnyLeft := snapshot[0].([]any)
+	snapshotAnyRight := snapshot[1].([]any)
+	if len(snapshotAnyLeft) != 1 || cap(snapshotAnyLeft) != 3 {
+		t.Fatalf("left []any view len/cap = %d/%d, want 1/3", len(snapshotAnyLeft), cap(snapshotAnyLeft))
+	}
+	if len(snapshotAnyRight) != 1 || cap(snapshotAnyRight) != 2 {
+		t.Fatalf("right []any view len/cap = %d/%d, want 1/2", len(snapshotAnyRight), cap(snapshotAnyRight))
+	}
+	snapshotAnyLeft[:3][2] = "left-boundary-write"
+	if snapshotAnyRight[0] != "right" {
+		t.Errorf("adjacent []any region changed to %#v, want right", snapshotAnyRight[0])
+	}
+	if anyBacking[2] != "edge" || anyBacking[3] != "right" {
+		t.Errorf("source []any storage changed: %#v", anyBacking)
+	}
+
+	snapshotByteLeft := snapshot[2].([]byte)
+	snapshotByteRight := snapshot[3].([]byte)
+	if len(snapshotByteLeft) != 1 || cap(snapshotByteLeft) != 3 {
+		t.Fatalf("left []byte view len/cap = %d/%d, want 1/3", len(snapshotByteLeft), cap(snapshotByteLeft))
+	}
+	if len(snapshotByteRight) != 1 || cap(snapshotByteRight) != 2 {
+		t.Fatalf("right []byte view len/cap = %d/%d, want 1/2", len(snapshotByteRight), cap(snapshotByteRight))
+	}
+	snapshotByteLeft[:3][2] = 'X'
+	if snapshotByteRight[0] != 'd' {
+		t.Errorf("adjacent []byte region changed to %q, want d", snapshotByteRight[0])
+	}
+	if string(byteBacking) != "abcde" {
+		t.Errorf("source []byte storage changed to %q, want abcde", byteBacking)
+	}
+}
