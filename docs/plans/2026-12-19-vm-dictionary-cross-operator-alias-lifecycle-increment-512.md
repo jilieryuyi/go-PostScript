@@ -5,13 +5,13 @@ Validate the dictionary lifecycle across the standard VM operators as one connec
 
 ## Checklist
 - [x] Inspect current dict/maxlength/get/put/known/undef implementations and existing operator tests.
-- [ ] Exercise dict -> maxlength -> put -> get -> known -> undef through the standard registry.
-- [ ] Verify String and LiteralName aliases address the same single dictionary entry across operators.
-- [ ] Verify alias replacement at full capacity preserves entry count and insertion identity.
-- [ ] Verify missing get fails without consuming operands or mutating the dictionary.
-- [ ] Verify missing known returns false and missing undef is idempotent.
-- [ ] Verify undef frees capacity for a subsequent put through operators.
-- [ ] Reuse vm/vm_test.go; no new test file.
+- [x] Exercise dict -> maxlength -> put -> get -> known -> undef through the standard registry.
+- [x] Verify String and LiteralName aliases address the same single dictionary entry across operators.
+- [x] Verify alias replacement at full capacity preserves entry count and insertion identity.
+- [x] Verify missing get fails without consuming operands or mutating the dictionary.
+- [x] Verify missing known returns false and missing undef is idempotent.
+- [x] Verify undef frees capacity for a subsequent put through operators.
+- [x] Reuse vm/vm_test.go; no new test file.
 - [ ] Run gofmt and focused/full Go tests.
 
 ## Expected semantics
@@ -19,3 +19,7 @@ The standard registry's dictionary operators should compose consistently: dict c
 
 ## Validation policy
 Do not claim tests passed unless commands execute. CI failures do not block development; record observed metadata without inferring causes from missing logs.
+
+## Progress
+- Added TestDictionaryOperatorsComposeAcrossAliasedKeyLifecycle to vm/vm_test.go.
+- No production changes were required; this increment adds a cross-operator regression path.
