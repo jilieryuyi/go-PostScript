@@ -892,3 +892,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 新增 BOS 数组引用 Offset=len(Objects)、Length=0 的合法边界测试，并扩展 Parser arbitrary-token Fuzz 种子以覆盖普通引用、自引用和尾部空区间。
 - 该增量增加边界断言与 fuzz corpus reachability；未取得 Go 执行或 coverprofile 前，不推断覆盖率提升。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+### Increment 35 — validation outcome
+
+- Go CI #1422 failed before runner allocation (runner_id=0, steps=[]). No Parser test/fuzz execution or coverprofile was produced. Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
