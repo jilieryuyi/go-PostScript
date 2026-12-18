@@ -3278,4 +3278,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖永久字典基座 + 混合/重复临时字典填满容量、溢出时操作数保留、end 释放槽位后重用。
 - [x] 覆盖 Current、Find、Lookup 的遮蔽关系，以及两轮 cleardictstack / 重新填满循环和 backing slot 清理。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未执行，保持未验证。
-- [ ] 检查 CI 最终状态并补充日志。
+- [x] Go CI run `50363607839`、Runner Diagnostic run `50363607900` 均失败；Job `155371816762`、`155371816103` 均为空 `steps: []`，未执行测试命令。判定为 Runner/Job 启动基础设施故障，不作为代码测试失败；已补充日志。
