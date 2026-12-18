@@ -2625,3 +2625,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档至 `docs/plans/2026-12-19-vm-malformed-control-marker-increment-275.md`。
 - [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
 - [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
+
+- Increment 275 CI：Runner Diagnostic run `50344829576`（job `155306561278`）和 Go CI run `50344829117`（job `155306564631`）均失败，steps/logs_url 为空；没有实际执行测试的证据。gofmt、定向 VM 测试和 `go test ./...` 未验证，不标记为通过。CI Runner 故障不阻塞后续开发。
