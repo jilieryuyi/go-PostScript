@@ -31,8 +31,17 @@ func TestParseTopLevelAndComposites(t *testing.T) {
 	if program.Nodes[3].Kind != ProcedureNode {
 		t.Fatalf("fourth node kind = %v", program.Nodes[3].Kind)
 	}
+	if !program.Nodes[3].Executable {
+		t.Error("procedure node must be executable")
+	}
+	if program.Nodes[2].Executable {
+		t.Error("bracket array node must be literal")
+	}
 	if program.Nodes[4].Kind != DictionaryNode {
 		t.Fatalf("fifth node kind = %v", program.Nodes[4].Kind)
+	}
+	if program.Nodes[4].Executable {
+		t.Error("dictionary node must be literal")
 	}
 	if len(program.Nodes[4].Children) != 4 {
 		t.Fatalf("dictionary children = %d", len(program.Nodes[4].Children))
@@ -400,9 +409,13 @@ func TestParseAllAtomKinds(t *testing.T) {
 		}
 	}
 	want := []lexer.Kind{lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.LiteralName, lexer.String}
+	wantExecutable := []bool{false, false, true, false, false, false, false}
 	for i, kind := range want {
 		if program.Nodes[i].Token.Kind != kind {
 			t.Errorf("atom %d token kind = %v, want %v", i, program.Nodes[i].Token.Kind, kind)
+		}
+		if program.Nodes[i].Executable != wantExecutable[i] {
+			t.Errorf("atom %d executable = %v, want %v", i, program.Nodes[i].Executable, wantExecutable[i])
 		}
 	}
 }
