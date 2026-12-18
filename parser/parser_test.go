@@ -5553,6 +5553,18 @@ func TestCompositeParsersRollbackCursorOnFailure(t *testing.T) {
 		parse  func(*Parser) (Node, error)
 	}{
 		{
+			name: "procedure illegal child",
+			tokens: []lexer.Token{
+				{Kind: lexer.ProcedureStart},
+				{Kind: lexer.Integer, Value: int64(1)},
+				{Kind: lexer.Illegal},
+				{Kind: lexer.ProcedureEnd},
+			},
+			parse: func(p *Parser) (Node, error) {
+				return p.parseComposite(ProcedureNode, lexer.ProcedureEnd)
+			},
+		},
+		{
 			name: "array illegal child",
 			tokens: []lexer.Token{
 				{Kind: lexer.ArrayStart},
@@ -5624,6 +5636,18 @@ func TestCompositeParsersCommitCursorOnSuccess(t *testing.T) {
 			wantPos: 3,
 		},
 		{
+			name: "procedure",
+			tokens: []lexer.Token{
+				{Kind: lexer.ProcedureStart},
+				{Kind: lexer.Integer, Value: int64(1)},
+				{Kind: lexer.ProcedureEnd},
+			},
+			parse: func(p *Parser) (Node, error) {
+				return p.parseComposite(ProcedureNode, lexer.ProcedureEnd)
+			},
+			wantPos: 3,
+		},
+		{
 			name:    "dictionary",
 			tokens:  []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.Integer, Value: int64(1)}, {Kind: lexer.DictionaryEnd}},
 			parse:   func(p *Parser) (Node, error) { return p.parseDictionary() },
@@ -5650,6 +5674,20 @@ func TestNestedCompositeFailureRollsBackEveryEnclosingCursor(t *testing.T) {
 		tokens []lexer.Token
 		parse  func(*Parser) (Node, error)
 	}{
+		{
+			name: "nested procedure in procedure",
+			tokens: []lexer.Token{
+				{Kind: lexer.ProcedureStart},
+				{Kind: lexer.Integer, Value: int64(1)},
+				{Kind: lexer.ProcedureStart},
+				{Kind: lexer.Illegal},
+				{Kind: lexer.ProcedureEnd},
+				{Kind: lexer.ProcedureEnd},
+			},
+			parse: func(p *Parser) (Node, error) {
+				return p.parseComposite(ProcedureNode, lexer.ProcedureEnd)
+			},
+		},
 		{
 			name: "nested array in array",
 			tokens: []lexer.Token{
