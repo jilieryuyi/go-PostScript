@@ -22,7 +22,7 @@ Lock down Execute cleanup when a custom operator both mutates caller-owned stack
 - [x] Add `TestExecuteOperatorFailureRestoresContextAfterStackMutation` to existing `vm/vm_test.go`.
 - [ ] Run gofmt and focused VM test if execution is available; otherwise mark unverified.
 - [ ] Run `go test ./...` if execution is available; do not claim success without actual output.
-- [ ] Inspect GitHub Actions; initial push-workflow lookup for test commit `1e9b737ea43154a91ed6d24260adaa119101e427` returned no runs; follow-up inspection pending.
+- [x] Inspect GitHub Actions: Go CI run 50357533326 and Runner Diagnostic run 50357533278 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
