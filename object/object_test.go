@@ -5505,3 +5505,164 @@ func TestDictionaryCopyFromMixedCompositeCycleCapacityRetryAndEdgeRemoval(t *tes
 		t.Fatalf("remove root metadata edge: found=%v err=%v", found, err)
 	}
 }
+
+
+func TestDictionaryCopyFromSharedCycleAliasesDeleteReinsertAndReconcile(t *testing.T) {
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	leftKey := Object{Kind: LiteralNameKind, Value: "left"}
+	rightKey := Object{Kind: LiteralNameKind, Value: "right"}
+	ownerKey := Object{Kind: LiteralNameKind, Value: "owner"}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+	localKey := Object{Kind: LiteralNameKind, Value: "local"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+
+	sharedValue := Object{Kind: DictionaryKind, Value: shared}
+	if err := source.Put(leftKey, sharedValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(rightKey, sharedValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := shared.Put(ownerKey, Object{Kind: DictionaryKind, Value: source}); err != nil {
+		t.Fatal(err)
+	}
+	if err := shared.Put(stateKey, value(1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(localKey, value(9)); err != nil {
+		t.Fatal(err)
+	}
+
+	before := destination.Entries()
+	backing := &destination.entries[0]
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom unexpectedly succeeded beyond destination capacity")
+	}
+	if !reflect.DeepEqual(destination.Entries(), before) {
+		t.Fatalf("failed CopyFrom changed destination entries: got %#v, want %#v", destination.Entries(), before)
+	}
+	if &destination.entries[0] != backing {
+		t.Fatal("failed CopyFrom replaced destination backing storage")
+	}
+	owner, found, err := shared.Get(ownerKey)
+	if err != nil || !found {
+		t.Fatalf("Get shared owner after failure: found=%v err=%v", found, err)
+	}
+	ownerSource, ok := owner.Value.(*Dictionary)
+	if !ok || ownerSource != source {
+		t.Fatalf("failed CopyFrom changed cycle owner: %p (%T), want source %p", ownerSource, owner.Value, source)
+	}
+
+	if _, found, err := destination.Delete(localKey); err != nil || !found {
+		t.Fatalf("Delete(local): found=%v err=%v", found, err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom after freeing capacity: %v", err)
+	}
+	entries := destination.Entries()
+	if len(entries) != 2 || entries[0].Key.Value != "left" || entries[1].Key.Value != "right" {
+		t.Fatalf("destination order after retry: %#v", entries)
+	}
+	left, found, err := destination.Get(leftKey)
+	if err != nil || !found {
+		t.Fatalf("Get left: found=%v err=%v", found, err)
+	}
+	right, found, err := destination.Get(rightKey)
+	if err != nil || !found {
+		t.Fatalf("Get right: found=%v err=%v", found, err)
+	}
+	leftShared, leftOK := left.Value.(*Dictionary)
+	rightShared, rightOK := right.Value.(*Dictionary)
+	if !leftOK || !rightOK || leftShared != shared || rightShared != shared || leftShared != rightShared {
+		t.Fatalf("destination aliases lost shared identity: left=%p right=%p expected=%p", leftShared, rightShared, shared)
+	}
+
+	if _, found, err := destination.Delete(leftKey); err != nil || !found {
+		t.Fatalf("Delete(left): found=%v err=%v", found, err)
+	}
+	right, found, err = destination.Get(rightKey)
+	if err != nil || !found {
+		t.Fatalf("remaining right alias after delete: found=%v err=%v", found, err)
+	}
+	rightShared, ok := right.Value.(*Dictionary)
+	if !ok || rightShared != shared {
+		t.Fatalf("remaining alias changed identity: %p (%T), want %p", rightShared, right.Value, shared)
+	}
+	if err := rightShared.Put(stateKey, value(42)); err != nil {
+		t.Fatal(err)
+	}
+	state, found, err := shared.Get(stateKey)
+	if err != nil || !found || state.Value != int64(42) {
+		t.Fatalf("shared node mutation missing: %#v found=%v err=%v", state, found, err)
+	}
+	owner, found, err = rightShared.Get(ownerKey)
+	if err != nil || !found {
+		t.Fatalf("Get owner after deleting one destination alias: found=%v err=%v", found, err)
+	}
+	ownerSource, ok = owner.Value.(*Dictionary)
+	if !ok || ownerSource != source {
+		t.Fatalf("remaining cycle edge changed owner: %p (%T), want source %p", ownerSource, owner.Value, source)
+	}
+
+	replacement, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := replacement.Put(stateKey, value(7)); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(leftKey, Object{Kind: DictionaryKind, Value: replacement}); err != nil {
+		t.Fatalf("reinsert left replacement: %v", err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("reconcile destination from source: %v", err)
+	}
+	entries = destination.Entries()
+	if len(entries) != 2 || entries[0].Key.Value != "right" || entries[1].Key.Value != "left" {
+		t.Fatalf("reconciled destination order: %#v", entries)
+	}
+	left, found, err = destination.Get(leftKey)
+	if err != nil || !found {
+		t.Fatalf("Get left after reconciliation: found=%v err=%v", found, err)
+	}
+	right, found, err = destination.Get(rightKey)
+	if err != nil || !found {
+		t.Fatalf("Get right after reconciliation: found=%v err=%v", found, err)
+	}
+	leftShared, leftOK = left.Value.(*Dictionary)
+	rightShared, rightOK = right.Value.(*Dictionary)
+	if !leftOK || !rightOK || leftShared != shared || rightShared != shared || leftShared != rightShared {
+		t.Fatalf("reconciliation did not restore source alias graph: left=%p right=%p expected=%p", leftShared, rightShared, shared)
+	}
+	if replacement == shared {
+		t.Fatal("replacement unexpectedly aliases original shared node")
+	}
+	state, found, err = replacement.Get(stateKey)
+	if err != nil || !found || state.Value != int64(7) {
+		t.Fatalf("reconciliation mutated detached replacement: %#v found=%v err=%v", state, found, err)
+	}
+
+	// Break the cycle after all assertions so the test leaves no live cycle
+	// reachable through the local fixture.
+	if _, found, err := shared.Delete(ownerKey); err != nil || !found {
+		t.Fatalf("break shared -> source cycle edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := source.Delete(leftKey); err != nil || !found {
+		t.Fatalf("remove source left edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := source.Delete(rightKey); err != nil || !found {
+		t.Fatalf("remove source right edge: found=%v err=%v", found, err)
+	}
+}
