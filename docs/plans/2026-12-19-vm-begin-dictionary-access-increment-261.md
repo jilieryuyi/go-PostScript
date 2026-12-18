@@ -19,11 +19,11 @@ Enforce dictionary readability at the point a dictionary enters the dictionary s
 
 ## Checklist
 - [x] Inspect begin, dictionary access modes, and dictionary-stack lookup behavior.
-- [ ] Enforce readability before pushing the dictionary.
-- [ ] Add begin access-mode and failure-atomicity tests.
-- [ ] Add interpreter scope-integrity coverage.
+- [x] Enforce readability before pushing the dictionary.
+- [x] Add begin access-mode and failure-atomicity tests.
+- [x] Add interpreter scope-integrity coverage.
 - [ ] Inspect CI jobs and record whether tests actually ran.
-- [ ] Update cumulative plan, log, status, and this plan.
+- [x] Update cumulative plan, log, status, and this plan.
 
 ## Validation
 CI runners have repeatedly failed with zero executed steps. Do not mark tests as passed unless they actually run.
