@@ -990,3 +990,14 @@
 - 主 Runner `ubuntu-24.04` 与备用 `ubuntu-slim` 均未成功启动，属于 GitHub-hosted Runner 启动/分配故障，不是 Go 源码测试失败。
 - 本地环境仍无法解析 github.com，故没有本地 Go 测试结果。未生成 coverprofile，Lexer / Parser 覆盖率仍未测量，100% 未验收。
 - 下一步继续静态审计尚未复核的 Lexer/Parser 区域；Runner 恢复后优先读取本工作流 artifact 并按真实未覆盖语句补测。
+
+
+## 2026-12-18 — Lexer 数字语法与名称回退增量 06
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-06.md`。
+- 静态复核 `parseNumber`、`numericSyntax`、`radixDigits`、`decimalDigits`、`signedDecimalDigits`、`realSyntax`，对照十进制/基数/实数语法、整数与浮点范围、非法 Go 专有写法及数字 lookalike 名称测试。
+- 复核 `Next` / `scanWord` / `scanName` 的 delimiter、binary introducer、空名称和错误分派边界。
+- Lexer 测试仍集中于 `lexer/lexer_test.go`；Parser 测试仍集中于 `parser/parser_test.go`。未新增测试文件，未堆叠重复用例。
+- 未发现可由静态证据确认的独立新语句缺口；本轮未修改生产代码。
+- Go 测试和 coverprofile 仍未取得；主 Runner 与备用 `ubuntu-slim` 均无执行 steps。本地环境无法解析 github.com。
+- Lexer / Parser 覆盖率仍未测量，100% 仍未验收。后续定向补测等待真实 coverprofile。
