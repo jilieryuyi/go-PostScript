@@ -2001,3 +2001,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无新增测试文件、无生产代码修改；静态审查未发现可复现缺陷。
 - [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：未执行，测试未验证。
 - [x] CI 已检查：Go CI Run 50323592284 / Job 155232541770 与 Runner Diagnostic Run 50323592312 / Job 155232541148 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Lexer unexpected closing delimiter recovery — Increment 219
+
+- [x] 发现并修复独立 `>` / `)` 的 scanner-stall 问题：错误返回前推进一个字节，避免下一次调用重复命中相同字符。
+- [x] 新增 `TestLexUnexpectedClosingDelimiterRecovery` 于现有 `lexer/lexer_test.go`，覆盖两种字符、恢复 token 位置和稳定 EOF。
+- [x] 保留 `>>` 字典结束符路径，不新增测试文件。
+- [ ] 本地 gofmt、Lexer 定向测试、全量测试和覆盖率：没有实际执行结果，未验证。
+- [ ] CI 诊断待检查。
