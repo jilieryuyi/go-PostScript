@@ -825,3 +825,11 @@
 - Added assertion that range validation precedes cycle/depth short-circuits and preserves caller-owned path state.
 - Tests are colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-end-boundary-increment-159.md.
 - Tests and coverage remain pending; no pass percentage is claimed.
+
+
+### Increment 160 — BOS extreme integer offset safety
+
+- Audited range arithmetic for overflow safety and Type 9 length metadata conversion.
+- Added extreme machine-int offset coverage for empty and non-empty ranges, including error location and path-map preservation.
+- Tests remain colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-extreme-offsets-increment-160.md.
+- Go tests and coverage remain pending; no pass percentage is claimed.
