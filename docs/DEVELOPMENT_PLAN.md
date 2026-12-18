@@ -1479,3 +1479,14 @@ go test -cover ./...
 - P88-05：待检查最新 CI。Runner 启动前失败不阻塞开发，也不作为测试通过证据。
 
 语义边界：当前 VM 整数模型为 signed int64，本增量的 bitshift 按 64 位二进制补码实现；未来若对象模型引入 PLRM 整数宽度配置，再单独处理兼容模式。
+
+
+## 2026-12-18 — Increment 89: VM unary numeric operators
+
+- [x] 归档增量计划 `docs/plans/2026-12-18-vm-unary-numeric-increment-89.md`。
+- [x] 在标准 OperatorRegistry 注册并实现 `neg` / `abs` / `ceiling` / `floor` / `round` / `truncate` / `sqrt` / `ln` / `log` / `sin` / `cos`。
+- [x] 将正常值、MinInt64 溢出、舍入边界、数学定义域、非有限值和失败栈保留测试追加到 `vm/vm_test.go`。
+- [ ] gofmt 与 `go test ./...` 实际执行并通过。
+- [ ] race / vet / fuzz 验证。
+- [ ] 独立 Lexer / Parser coverprofile 均达到 100.0% 语句覆盖率；仍为未验收。
+- [ ] CI / Runner Diagnostic 对本轮提交完成检查。
