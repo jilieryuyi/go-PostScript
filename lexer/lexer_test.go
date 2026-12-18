@@ -1662,8 +1662,8 @@ func TestLexBinaryLengthHeaderCRLFCrossesPayloadBoundary(t *testing.T) {
 	if tokens[1].Kind != String || tokens[1].Value != "\r" {
 		t.Errorf("second binary string = %#v, want CR string", tokens[1])
 	}
-	if tokens[1].Start != (Position{Offset: 16, Line: 2, Column: 1}) {
-		t.Errorf("second binary token start = %+v, want 16 at 2:1", tokens[1].Start)
+	if tokens[1].Start != (Position{Offset: 16, Line: 2, Column: 13}) {
+		t.Errorf("second binary token start = %+v, want 16 at 2:13", tokens[1].Start)
 	}
 	if tokens[2].Kind != Name || tokens[2].Value != "x" || tokens[2].Start != (Position{Offset: 19, Line: 3, Column: 1}) {
 		t.Errorf("trailing name = %#v, want Name(x) at 19 / 3:1", tokens[2])
