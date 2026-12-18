@@ -6048,7 +6048,7 @@ func TestInterpreterDictionaryLookupLoadWhereStoreShareNestedScope(t *testing.T)
 		key,
 		{Kind: object.IntegerKind, Value: int64(20)},
 		executable("def"),
-		{NameKind: object.NameKind, Value: "scope_value", Executable: true},
+		{Kind: object.NameKind, Value: "scope_value", Executable: true},
 		key,
 		executable("load"),
 		key,
