@@ -24,7 +24,7 @@ Make Array copy access semantics explicit and consistent with Dictionary copy: s
 - [x] Reuse `vm/vm_test.go`; no new test file.
 - [x] Update cumulative plan, status, log, and increment archive.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; execution not yet verified.
-- [x] Push CI 已检查：Go CI run 50388450031 与 Runner Diagnostic run 50388450044 均已触发，检查时仍为 queued，job `steps=null`，尚未运行测试步骤；继续跟踪但不阻塞开发。
+- [x] Push CI 已完成检查：Go CI run 50388450031、Runner Diagnostic run 50388450044 均失败，job `steps=null`，未执行任何测试步骤；归类为 CI/Runner 基础设施故障，不阻塞开发。
 
 ## Validation targets
 - Exactly two source access modes (ReadWrite, ReadOnly) permit reading.
