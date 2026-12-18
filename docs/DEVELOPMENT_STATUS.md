@@ -4762,4 +4762,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无生产代码修改、无新增测试文件。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-overlapping-storage-increment-420.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
-- [ ] Push CI 待检查；CI 失败不阻塞后续开发。
+- [x] Push CI 已检查：Runner Diagnostic Run 50392538469 与 Go CI Run 50392538405 均 completed/failure；Runner Job 155474006328、Go CI Job 155474006846 均 steps=null，combined status 无 checks。未取得 Go 测试日志，无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
