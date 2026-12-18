@@ -1,3 +1,16 @@
+## 2026-12-18 增量 10：嵌套 stopped marker 边界
+
+- [x] 审查 `removeThroughMarker` 的逆序查找及移除范围。
+- [x] 新增 `TestNestedStoppedScopesCatchStopAtInnermostBoundary`。
+- [x] 验证内层 stop 只被内层 stopped 捕获、内层剩余过程体被丢弃。
+- [x] 验证外层 stopped 正常结束返回 false，内层返回 true，operand 结果为 1/true/false。
+- [x] 验证正常结束后 execution stack 无残留 marker。
+- [ ] gofmt、go test ./...：待执行；CI 初查 queued。
+- [ ] Lexer/Parser coverprofile 及各自 100%：未测量、未验收。
+- [ ] Race/Fuzz/Vet：未执行。
+- 代码提交：`fb7c4a5`；计划：`docs/plans/2026-12-18-development-increment-10.md`。
+- Go CI Run `50279123433` / Runner Diagnostic Run `50279123402` 初查 queued。
+
 ## 2026-12-18 增量 09：stopped 错误退出清理与解释器复用
 
 - [x] 审查 `Interpreter.Execute` 的 defer 清理与执行栈引用恢复。
