@@ -3386,6 +3386,80 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	assertClosedSharedCycle("first wrapper", mixedSharedNode.Children[1], true)
 	assertClosedSharedCycle("second wrapper", mixedSharedNode.Children[2], true)
 
+
+	// Two multi-level wrappers converge on the same self-cycle. The first
+	// sibling completes, while the deeper second sibling exceeds the depth
+	// limit at the cycle-closing node. Retrying with a larger limit reaches
+	// a malformed final reference; repairing that reference then permits a
+	// final retry with the same caller-owned path map.
+	multiWrapperSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 999, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}},
+		},
+	}
+	multiWrapperPath := map[int]bool{90: true, 91: false}
+	wantMultiWrapperPath := map[int]bool{90: true, 91: false}
+	assertMultiWrapperPath := func(stage string) {
+		t.Helper()
+		if len(multiWrapperPath) != len(wantMultiWrapperPath) {
+			t.Fatalf("%s changed caller path keys: got %#v, want %#v", stage, multiWrapperPath, wantMultiWrapperPath)
+		}
+		for index, want := range wantMultiWrapperPath {
+			if got, exists := multiWrapperPath[index]; !exists || got != want {
+				t.Fatalf("%s path[%d] = %v (exists=%v), want %v; full path %#v", stage, index, got, exists, want, multiWrapperPath)
+			}
+		}
+	}
+	if _, err := binaryObjectNode(multiWrapperSequence, 0, multiWrapperPath, 1, position, position, 5); err == nil {
+		t.Fatal("expected deeper shared-cycle sibling to exceed max depth 5")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+		t.Fatalf("multi-wrapper depth error = %#v, want nesting-depth SyntaxError", err)
+	}
+	assertMultiWrapperPath("depth failure")
+
+	if _, err := binaryObjectNode(multiWrapperSequence, 0, multiWrapperPath, 1, position, position, 8); err == nil {
+		t.Fatal("expected malformed final array reference after shared-cycle siblings")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+		t.Fatalf("multi-wrapper range error = %#v, want out-of-sequence SyntaxError", err)
+	}
+	assertMultiWrapperPath("range failure")
+
+	multiWrapperSequence.Objects[3] = lexer.BinaryObject{Type: 1, Value: int64(41)}
+	multiWrapperNode, err := binaryObjectNode(multiWrapperSequence, 0, multiWrapperPath, 1, position, position, 8)
+	if err != nil {
+		t.Fatalf("multi-wrapper retry after repairing range failed: %v", err)
+	}
+	assertMultiWrapperPath("successful retry")
+	if multiWrapperNode.Kind != ArrayNode || len(multiWrapperNode.Children) != 3 {
+		t.Fatalf("multi-wrapper root = %#v, want three children", multiWrapperNode)
+	}
+	assertCycleLeaf := func(label string, node Node) {
+		t.Helper()
+		if node.Kind != ArrayNode || len(node.Children) != 1 ||
+			node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 1 ||
+			node.Children[0].Children[0].Kind != ArrayNode ||
+			len(node.Children[0].Children[0].Children) != 0 {
+			t.Errorf("%s = %#v, want two wrappers ending in a finite cycle leaf", label, node)
+		}
+	}
+	assertCycleLeaf("first multi-wrapper sibling", multiWrapperNode.Children[0])
+	secondWrapper := multiWrapperNode.Children[1]
+	if secondWrapper.Kind != ArrayNode || len(secondWrapper.Children) != 1 {
+		t.Fatalf("second multi-wrapper sibling = %#v, want one nested wrapper", secondWrapper)
+	}
+	assertCycleLeaf("second multi-wrapper nested branch", secondWrapper.Children[0])
+	lastMultiWrapperSibling := multiWrapperNode.Children[2]
+	if lastMultiWrapperSibling.Kind != AtomNode || lastMultiWrapperSibling.Token.Kind != lexer.Integer ||
+		lastMultiWrapperSibling.Token.Value != int64(41) {
+		t.Fatalf("repaired multi-wrapper sibling = %#v, want integer 41", lastMultiWrapperSibling)
+	}
+
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
