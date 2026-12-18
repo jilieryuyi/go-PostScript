@@ -11153,3 +11153,66 @@ func TestParseSourceWithSystemNameResolverRepeatedIndexIsPerOccurrence(t *testin
 		t.Errorf("second resolved Type 6 name = %#v, want non-executable immediately evaluated name", second)
 	}
 }
+
+// TestParseSourceWithSystemNameResolverBOSByteOrderEquivalence verifies
+// equivalent BOS name records produce identical ASTs across all normal
+// byte-order/header variants.
+func TestParseSourceWithSystemNameResolverBOSByteOrderEquivalence(t *testing.T) {
+	encodings := []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	var baseline *Program
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			put16 := func(dst []byte, value uint16) {
+				if encoding.little { binary.LittleEndian.PutUint16(dst, value) } else { binary.BigEndian.PutUint16(dst, value) }
+			}
+			put32 := func(dst []byte, value uint32) {
+				if encoding.little { binary.LittleEndian.PutUint32(dst, value) } else { binary.BigEndian.PutUint32(dst, value) }
+			}
+			record := func(objectType byte, flags byte, index uint32) []byte {
+				out := make([]byte, 8)
+				out[0] = objectType | flags
+				put16(out[2:4], 0xffff)
+				put32(out[4:8], index)
+				return out
+			}
+			payload := append(record(3, 0x80, 17), record(3, 0, 18)...)
+			payload = append(payload, record(6, 0, 19)... )
+			source := []byte{encoding.tokenType, 3, 0, 0}
+			put16(source[2:4], uint16(4+len(payload)))
+			source = append(source, payload...)
+			var calls []uint32
+			resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+				calls = append(calls, index)
+				return fmt.Sprintf("name-%d", index), true
+			})
+			program, err := ParseSourceWithSystemNameResolver(source, resolver)
+			if err != nil { t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err) }
+			if !reflect.DeepEqual(calls, []uint32{17, 18, 19}) { t.Fatalf("resolver calls = %v, want [17 18 19]", calls) }
+			if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 3 {
+				t.Fatalf("program = %#v, want one BOS node with three children", program)
+			}
+			children := program.Nodes[0].Children
+			if children[0].Token.Kind != lexer.Name || !children[0].Executable || children[0].Token.Value != "name-17" {
+				t.Errorf("Type 3 executable child = %#v", children[0])
+			}
+			if children[1].Token.Kind != lexer.LiteralName || children[1].Executable || children[1].Token.Value != "name-18" {
+				t.Errorf("Type 3 literal child = %#v", children[1])
+			}
+			if children[2].Token.Kind != lexer.ImmediatelyEvaluatedName || children[2].Executable || children[2].Token.Value != "name-19" {
+				t.Errorf("Type 6 child = %#v", children[2])
+			}
+			if baseline == nil { baseline = program } else if !reflect.DeepEqual(program, baseline) {
+				t.Errorf("AST differs from %s encoding", encodings[0].name)
+			}
+		})
+	}
+}
