@@ -1,3 +1,10 @@
+## 2026-12-18 — BOS 空引用偏移边界增量 89
+
+- 审查已有 BOS 引用边界测试，补充原有 TestParseBinaryArrayReferenceAtEndWithZeroLength 的 table-driven cases，覆盖零长度引用从对象表 offset 0、内部 offset 1、精确末尾 offset 2 开始。
+- 每个 case 验证 Parse 成功、AST 为无子节点 ArrayNode，且 BinaryArrayReference 的 Offset / Length 原样保留。
+- 测试提交：45f5e54e321c44bbf2a22ec57d9badff9a4f9cbe；计划：docs/plans/2026-12-18-parser-coverage-increment-89.md。
+- 无生产代码修改、无新增测试函数或文件。gofmt、go test ./parser、go test ./...、race / fuzz / vet 和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+
 ## 2026-12-18 — Increment 88 CI 复核
 
 - Runner Diagnostic Run 50285373447（#1216）Job 155101832182 failure；Go CI Run 50285373612（#1602）Job 155101833615 failure。
