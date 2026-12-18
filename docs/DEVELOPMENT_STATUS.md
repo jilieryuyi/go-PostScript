@@ -428,3 +428,11 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Go CI Run `50294328508` (#1644), Job `155132085060`: completed / failure; `steps=null`.
 - No step output was exposed, so the workflow status alone does not establish whether Go tests ran or whether this change passed.
 - Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% is unmeasured.
+
+
+## 2026-12-18 ParseSource unterminated procedure — increment 118
+
+- [x] 在现有 `TestParseSourceEndToEnd` 中增加 Procedure 未闭合的真实源码端到端测试。
+- [x] 输入 `{ 1`，断言 Program 为 nil、错误类型 `*SyntaxError`、EOF 位置 `Offset:3, Line:1, Column:4`，以及消息 `unterminated composite; expected ProcedureEnd`。
+- [x] 复用 `parser/parser_test.go`，未增加测试文件或顶层测试函数。
+- [ ] gofmt、Parser 定向测试、`go test ./...` 和 Lexer / Parser 覆盖率尚未执行；100% 覆盖率尚未验收。
