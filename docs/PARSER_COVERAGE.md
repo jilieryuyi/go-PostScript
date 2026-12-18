@@ -353,3 +353,11 @@
 - Covers nested array, literal name, and executable name mapping without parent/child attribute leakage.
 - Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-array-executable-locality-increment-154.md.
 - Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+ 
+### Increment 155 — BOS cycle-closing array attribute preservation
+
+- Added a regression test for executable-attribute preservation on a cycle-closing Type 9 array.
+- Covers finite cycle closure and reference-path cleanup.
+- Test is colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-cycle-closing-array-attributes-increment-155.md.
+- Tests and coverage remain pending; no pass percentage is claimed.
