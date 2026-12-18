@@ -1155,3 +1155,11 @@
 - `scanBinary` 增加 offset 范围检查，避免非法负偏移进入 `peek()`；现有 `TestScanBinaryEntryGuards` 新增负偏移和超长偏移场景，并验证失败时不修改 offset。
 - 生产代码、测试代码均已提交 main 并回读确认。
 - Go tests / Race / Fuzz / Vet 未执行；没有 coverage profile；100% 语句覆盖率未验收。
+
+
+## 2026-12-18 — BOS 对象记录与引用范围审计增量 21
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-21.md`。
+- 静态映射 BOS header、object record region、name/string data offsets、array references、object field validation 和 system-name index tests；未确认新的独立缺口。
+- Go CI #1405 job completed failure，但 steps/logs 为空，artifact 列表为空；不能据此判断测试通过或失败。
+- 本轮未修改生产代码或测试；Go tests / Race / Fuzz / Vet 无实际执行证据，100% coverage 未验收。
