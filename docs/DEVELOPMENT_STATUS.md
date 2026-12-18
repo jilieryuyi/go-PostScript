@@ -3802,3 +3802,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Runner Diagnostic run `50372842412`（Job `155403974277`）检查时仍处于 queued；当前无执行步骤，日志下载返回 BlobNotFound，尚无可用诊断结果。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
 - [x] CI Runner/日志基础设施问题不阻塞开发推进。
+
+### Increment 350 — Dictionary 数值别名删除与容量复用
+- [x] 在既有 `object/object_test.go` 增加 `TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage`，未新增测试文件。
+- [x] 使用固定容量字典，分别通过 Real 别名删除首项、中间项和末项 Integer 数值键。
+- [x] 每次删除后验证条目压缩顺序、剩余值、字典容量及底层 backing array 身份。
+- [x] 每次删除后通过另一种数值类型重新插入，验证容量复用、追加顺序及 Integer/Real 双向 Get。
+- [x] 验证连续删除已不存在的数值别名返回零值/false/nil，且条目、长度、容量和 backing array 均不变。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-numeric-alias-capacity-increment-350.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- 测试提交：`7dd505a1019172c150d9a3a2508787788ae225e2`。
