@@ -3392,3 +3392,19 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 尝试在本地克隆仓库以运行测试，但当前执行环境无法解析 github.com，克隆未成功；没有声称测试通过。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI/网络故障不阻塞开发；Increment 326 代码与计划归档完成。
+
+
+### Increment 327 — 字典字符串/名称键等价与 null 键拒绝
+- [x] 对照 Adobe PLRM 第三版 §3.3.8、§3.3.9 与 §8.2：名称比较忽略 literal/executable 属性；字符串用作字典键时先转换为名称；null 不允许作为键。
+- [x] 审查 EncodedSystemName 的 Index/Literal 结构，并通过 Appendix F 系统名称表解析规范名称。
+- [x] 在现有 `object/object_test.go` 增加名称/字符串/编码名称等价、大小写敏感、CopyFrom 别名合并、null 全操作拒绝与原子性、未定义编码名称拒绝测试。
+- [x] 将 StringKind、NameKind、LiteralNameKind、ImmediateNameKind、EncodedNameKind 统一映射为名称字符序列；插入时规范化为 LiteralNameKind。
+- [x] null key 无论 payload 是否为空均拒绝；CopyFrom 在修改目标前完成源键验证。
+- [x] 更新旧测试：名称 literal/executable 不再视为不同键；null 不再作为合法标量键。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-name-key-equivalence-increment-327.md`。
+- [ ] 本轮 CI 尚待查询；CI 启动故障不阻塞开发。
+
+- 计划提交：`296f2fc2483bf58fca0a90f26b52aa64852bec38`。
+- 生产实现提交：`da1a45711ce52c1e050d02103e36eabae2eeaff8`。
+- 测试提交：`f0488ffa7c553378ab1cd7c31facabb8ecc8e8d1`；编码名称索引修正：`f48d0a0c02777dc282ed8c3bf444af915a1680b2`。
