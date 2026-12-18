@@ -84,6 +84,18 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("exit", operatorExit)
 	_ = registry.Register("stop", operatorStop)
 	_ = registry.Register("stopped", operatorStopped)
+	_ = registry.Register("array", operatorArray)
+	_ = registry.Register("length", operatorLength)
+	_ = registry.Register("get", operatorGet)
+	_ = registry.Register("put", operatorPut)
+	_ = registry.Register("aload", operatorAload)
+	_ = registry.Register("astore", operatorAstore)
+	_ = registry.Register("copy", operatorCopy)
+	_ = registry.Register("index", operatorIndex)
+	_ = registry.Register("roll", operatorRoll)
+	_ = registry.Register("mark", operatorMark)
+	_ = registry.Register("cleartomark", operatorClearToMark)
+	_ = registry.Register("counttomark", operatorCountToMark)
 	return registry
 }
 
@@ -481,4 +493,263 @@ func operatorStopped(c *ExecutionContext) error {
 	if len(procedure.Children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
 	_, _ = c.OperandStack.Pop()
 	return stack.pushProcedureScope(&executionMarker{kind: markerStopped, procedure: procedure})
+}
+
+
+// runtimeArray returns an array's current contents and its backing representation.
+func runtimeArray(value object.Object) (*object.Array, []object.Object, error) {
+	if value.Kind != object.ArrayKind { return nil, nil, fmt.Errorf("vm: expected array, got %s", value.Kind) }
+	if array, ok := value.Value.(*object.Array); ok {
+		if array == nil { return nil, nil, fmt.Errorf("vm: nil array payload") }
+		values, err := array.Values()
+		return array, values, err
+	}
+	if value.Children != nil || value.Value == nil {
+		return nil, append([]object.Object(nil), value.Children...), nil
+	}
+	return nil, nil, fmt.Errorf("vm: array has malformed payload %T", value.Value)
+}
+
+func integerOperand(value object.Object, operator string) (int64, error) {
+	if value.Kind != object.IntegerKind { return 0, fmt.Errorf("vm: %s requires an integer", operator) }
+	n, ok := value.Value.(int64)
+	if !ok { return 0, fmt.Errorf("vm: %s has malformed integer payload %T", operator, value.Value) }
+	return n, nil
+}
+
+func arrayLength(value object.Object) (int, error) {
+	switch value.Kind {
+	case object.ArrayKind:
+		_, values, err := runtimeArray(value)
+		return len(values), err
+	case object.ProcedureKind:
+		return len(value.Children), nil
+	case object.StringKind:
+		str, ok := value.Value.(*object.String)
+		if !ok || str == nil { return 0, fmt.Errorf("vm: string has malformed payload %T", value.Value) }
+		return str.Len(), nil
+	default:
+		return 0, fmt.Errorf("vm: length is not defined for %s", value.Kind)
+	}
+}
+
+func operatorArray(c *ExecutionContext) error {
+	top, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	n, err := integerOperand(top, "array")
+	if err != nil { return err }
+	if n < 0 || uint64(n) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: array length %d is invalid", n) }
+	array, err := object.NewArray(int(n))
+	if err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+}
+
+func operatorLength(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	n, err := arrayLength(value)
+	if err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(n)})
+}
+
+func operatorGet(c *ExecutionContext) error {
+	key, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	container, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	index, err := integerOperand(key, "get")
+	if err != nil { return err }
+	if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: get index %d out of range", index) }
+	var result object.Object
+	switch container.Kind {
+	case object.ArrayKind:
+		array, values, err := runtimeArray(container)
+		if err != nil { return err }
+		if int(index) >= len(values) { return fmt.Errorf("vm: get index %d out of range [0,%d)", index, len(values)) }
+		if array != nil { result, err = array.Get(int(index)); if err != nil { return err } } else { result = values[int(index)] }
+	case object.StringKind:
+		str, ok := container.Value.(*object.String)
+		if !ok || str == nil { return fmt.Errorf("vm: get has malformed string payload %T", container.Value) }
+		ch, err := str.Get(int(index))
+		if err != nil { return err }
+		result = object.Object{Kind: object.IntegerKind, Value: int64(ch)}
+	default:
+		return fmt.Errorf("vm: get requires an array or string")
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(result)
+}
+
+func operatorPut(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	key, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	container, err := c.OperandStack.Peek(2)
+	if err != nil { return err }
+	index, err := integerOperand(key, "put")
+	if err != nil { return err }
+	if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: put index %d out of range", index) }
+	switch container.Kind {
+	case object.ArrayKind:
+		array, values, err := runtimeArray(container)
+		if err != nil { return err }
+		if int(index) >= len(values) { return fmt.Errorf("vm: put index %d out of range [0,%d)", index, len(values)) }
+		if array != nil {
+			if err := array.Put(int(index), value); err != nil { return err }
+		} else {
+			container.Children[int(index)] = value
+			c.OperandStack.values[c.OperandStack.Len()-3] = container
+		}
+	case object.StringKind:
+		str, ok := container.Value.(*object.String)
+		if !ok || str == nil { return fmt.Errorf("vm: put has malformed string payload %T", container.Value) }
+		ch, err := integerOperand(value, "string put")
+		if err != nil { return err }
+		if ch < 0 || ch > 255 { return fmt.Errorf("vm: string put byte %d is outside [0,255]", ch) }
+		if err := str.Put(int(index), byte(ch)); err != nil { return err }
+	default:
+		return fmt.Errorf("vm: put requires an array or string")
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return nil
+}
+
+func operatorAload(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	array, values, err := runtimeArray(value)
+	if err != nil { return err }
+	if array != nil {
+		values, err = array.Values()
+		if err != nil { return err }
+	}
+	if len(values) > c.OperandStack.Limit()-c.OperandStack.Len() { return ErrStackOverflow }
+	_, _ = c.OperandStack.Pop()
+	for _, item := range values { if err := c.OperandStack.Push(item); err != nil { return err } }
+	return c.OperandStack.Push(value)
+}
+
+func operatorAstore(c *ExecutionContext) error {
+	arrayValue, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	array, values, err := runtimeArray(arrayValue)
+	if err != nil { return err }
+	n := len(values)
+	if c.OperandStack.Len() < n+1 { return ErrStackUnderflow }
+	items := make([]object.Object, n)
+	for i := 0; i < n; i++ {
+		items[n-1-i], _ = c.OperandStack.Peek(i+1)
+	}
+	if array != nil {
+		if array.Access() != object.ReadWrite { return fmt.Errorf("vm: astore destination array is not writable") }
+		for i, item := range items { if err := array.Put(i, item); err != nil { return err } }
+	} else {
+		copy(arrayValue.Children, items)
+		c.OperandStack.values[c.OperandStack.Len()-1] = arrayValue
+	}
+	for i := 0; i < n+1; i++ { _, _ = c.OperandStack.Pop() }
+	return c.OperandStack.Push(arrayValue)
+}
+
+func operatorCopy(c *ExecutionContext) error {
+	top, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	if top.Kind == object.IntegerKind {
+		n, err := integerOperand(top, "copy")
+		if err != nil { return err }
+		if n < 0 || uint64(n) > uint64(c.OperandStack.Len()-1) { return fmt.Errorf("vm: copy count %d exceeds available operands", n) }
+		if n > int64(c.OperandStack.Limit()-c.OperandStack.Len()) { return ErrStackOverflow }
+		start := c.OperandStack.Len()-1-int(n)
+		items := append([]object.Object(nil), c.OperandStack.values[start:start+int(n)]...)
+		_, _ = c.OperandStack.Pop()
+		for _, item := range items { if err := c.OperandStack.Push(item); err != nil { return err } }
+		return nil
+	}
+	destination, err := runtimeArray(top)
+	if err != nil { return fmt.Errorf("vm: copy destination must be an array or integer count: %w", err) }
+	sourceValue, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	_, source, err := runtimeArray(sourceValue)
+	if err != nil { return err }
+	if len(source) > len(destinationValues(destination, top)) { return fmt.Errorf("vm: copy source length %d exceeds destination length %d", len(source), len(destinationValues(destination, top))) }
+	if destination != nil {
+		if destination.Access() != object.ReadWrite { return fmt.Errorf("vm: copy destination array is not writable") }
+		for i, item := range source { if err := destination.Put(i, item); err != nil { return err } }
+	} else {
+		copy(top.Children, source)
+		c.OperandStack.values[c.OperandStack.Len()-1] = top
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(top)
+}
+
+func destinationValues(array *object.Array, value object.Object) []object.Object {
+	if array != nil { values, _ := array.Values(); return values }
+	return value.Children
+}
+
+func operatorIndex(c *ExecutionContext) error {
+	top, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	n, err := integerOperand(top, "index")
+	if err != nil { return err }
+	if n < 0 || n >= int64(c.OperandStack.Len()-1) { return fmt.Errorf("vm: index %d exceeds available operands", n) }
+	value, _ := c.OperandStack.Peek(int(n)+1)
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(value)
+}
+
+func operatorRoll(c *ExecutionContext) error {
+	jValue, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	nValue, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	j, err := integerOperand(jValue, "roll")
+	if err != nil { return err }
+	n, err := integerOperand(nValue, "roll")
+	if err != nil { return err }
+	if n < 0 || n > int64(c.OperandStack.Len()-2) { return fmt.Errorf("vm: roll count %d exceeds available operands", n) }
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	if n <= 1 { return nil }
+	shift := j % n
+	if shift < 0 { shift += n }
+	start := c.OperandStack.Len()-int(n)
+	values := append([]object.Object(nil), c.OperandStack.values[start:]...)
+	for i := int64(0); i < n; i++ {
+		c.OperandStack.values[start+int((i+shift)%n)] = values[int(i)]
+	}
+	return nil
+}
+
+func operatorMark(c *ExecutionContext) error {
+	return c.OperandStack.Push(object.Object{Kind: object.MarkKind})
+}
+
+func nearestMarkIndex(s *OperandStack) int {
+	if s == nil { return -1 }
+	for i := len(s.values)-1; i >= 0; i-- { if s.values[i].Kind == object.MarkKind { return i } }
+	return -1
+}
+
+func operatorClearToMark(c *ExecutionContext) error {
+	index := nearestMarkIndex(c.OperandStack)
+	if index < 0 { return fmt.Errorf("vm: cleartomark has no matching mark") }
+	for i := index; i < len(c.OperandStack.values); i++ { c.OperandStack.values[i] = object.Object{} }
+	c.OperandStack.values = c.OperandStack.values[:index]
+	return nil
+}
+
+func operatorCountToMark(c *ExecutionContext) error {
+	index := nearestMarkIndex(c.OperandStack)
+	if index < 0 { return fmt.Errorf("vm: counttomark has no matching mark") }
+	if c.OperandStack.Len() >= c.OperandStack.Limit() { return ErrStackOverflow }
+	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(c.OperandStack.Len()-index-1)})
 }
