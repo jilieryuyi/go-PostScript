@@ -1002,3 +1002,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - No production code or new test files were added.
 - Commit: `560abbd34403ab7d82c97a41e0047205027ed288`.
 - Go CI #1401 and Runner Diagnostic #682 failed before steps/logs; no project test or coverage result is available. Lexer / Parser 100% remains unmeasured and unverified.
+
+
+## 2026-12-18 — Parser AST and token-stream boundary audit
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-16.md`.
+- Reviewed AST node classes, token-kind dispatch, EOF and trailing-token handling, executable attributes, BOS/homogeneous-array payloads, composite cursor rollback, and depth restoration.
+- Existing focused tests cover the reviewed branches; no independently verifiable new gap was found, so no speculative code/test changes were made.
+- Retried Go CI #1401: job still failed before steps/logs. Runner Diagnostic #682 retry was queued at the time of archival; no Go test result is available.
+- Lexer / Parser 100% coverage remains unmeasured and unverified.
