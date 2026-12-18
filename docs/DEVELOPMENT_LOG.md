@@ -1337,3 +1337,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 重复调用 Parse，断言返回同一个缓存错误对象，且游标仍保持 2，覆盖该失败路径的缓存稳定性。
 - 继续复用 parser/parser_test.go，无新增测试文件；归档 docs/plans/2026-12-18-parser-coverage-increment-46.md。
 - Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser cached-success cursor increment 47
+
+- 审查成功 Parse 的缓存测试：已有并发调用共享 Program 指针的断言，但未明确检查解析游标是否已到达 EOF 后、缓存成功是否保持游标稳定。
+- 强化 TestParseConcurrentCallsShareCachedResult：并发调用结束后断言 p.pos == len(tokens)；再执行一次顺序 Parse，断言无错误、Program 指针与首次结果相同，且游标不变。
+- 复用 parser/parser_test.go，无新增测试文件；归档 docs/plans/2026-12-18-parser-coverage-increment-47.md。
+- Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
