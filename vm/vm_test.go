@@ -5688,3 +5688,148 @@ func TestAccessOperatorsRejectNilExecutionContext(t *testing.T) {
 		}
 	}
 }
+
+
+func TestDictOperatorCapacityBoundariesAndAtomicFailure(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, capacity := range []int64{0, 2} {
+		context, err := NewExecutionContext(4, 4, 30)
+		if err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: capacity}); err != nil { t.Fatal(err) }
+		if err := registry.Execute("dict", context); err != nil { t.Fatalf("dict %d: %v", capacity, err) }
+		result, err := context.OperandStack.Peek(0)
+		if err != nil { t.Fatal(err) }
+		dictionary, ok := result.Value.(*object.Dictionary)
+		if result.Kind != object.DictionaryKind || !ok || dictionary == nil || dictionary.Capacity() != int(capacity) {
+			t.Fatalf("dict %d returned malformed dictionary: %#v", capacity, result)
+		}
+	}
+	for _, capacity := range []int64{-1, 1 << 62} {
+		context, err := NewExecutionContext(4, 4, 30)
+		if err != nil { t.Fatal(err) }
+		input := object.Object{Kind: object.IntegerKind, Value: capacity}
+		if err := context.OperandStack.Push(input); err != nil { t.Fatal(err) }
+		if err := registry.Execute("dict", context); err == nil {
+			t.Fatalf("dict accepted invalid capacity %d", capacity)
+		}
+		if got, err := context.OperandStack.Peek(0); err != nil || got.Value != capacity {
+			t.Fatalf("dict failure consumed capacity operand %d: %#v, %v", capacity, got, err)
+		}
+	}
+}
+
+func TestDefAndStoreCapacityFailuresPreserveOperandsAndDictionary(t *testing.T) {
+	for _, operator := range []string{"def", "store"} {
+		t.Run(operator, func(t *testing.T) {
+			registry := NewStandardOperatorRegistry()
+			context, err := NewExecutionContext(6, 6, 40)
+			if err != nil { t.Fatal(err) }
+			if err := context.InitializeDictionaries(registry); err != nil { t.Fatal(err) }
+			dictionary, err := object.NewDictionary(1)
+			if err != nil { t.Fatal(err) }
+			existingKey := object.Object{Kind: object.LiteralNameKind, Value: "occupied"}
+			if err := dictionary.Put(existingKey, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+			if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+			key := object.Object{Kind: object.LiteralNameKind, Value: "new-key"}
+			if operator == "store" {
+				if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+			} else {
+				if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+			}
+			value := object.Object{Kind: object.IntegerKind, Value: int64(99)}
+			if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := registry.Execute(operator, context); err == nil {
+				t.Fatalf("%s unexpectedly exceeded dictionary capacity", operator)
+			}
+			if len(context.OperandStack.values) != len(before) {
+				t.Fatalf("%s failure changed operand depth", operator)
+			}
+			for i := range before {
+				if before[i].Kind != context.OperandStack.values[i].Kind || before[i].Value != context.OperandStack.values[i].Value {
+					t.Fatalf("%s failure changed operand %d", operator, i)
+				}
+			}
+			if dictionary.Len() != 1 {
+				t.Fatalf("%s failure changed dictionary length to %d", operator, dictionary.Len())
+			}
+			if _, found, err := dictionary.Get(existingKey); err != nil || !found {
+				t.Fatalf("%s failure lost existing dictionary entry: found=%v err=%v", operator, found, err)
+			}
+			if _, found, err := dictionary.Get(key); err != nil || found {
+				t.Fatalf("%s failure inserted new key: found=%v err=%v", operator, found, err)
+			}
+		})
+	}
+}
+
+func TestDictionaryCopyOperatorCapacityFailureIsAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 4, 40)
+	if err != nil { t.Fatal(err) }
+	source, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	destination, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	shared := object.Object{Kind: object.LiteralNameKind, Value: "shared"}
+	extra := object.Object{Kind: object.LiteralNameKind, Value: "extra"}
+	if err := source.Put(shared, object.Object{Kind: object.IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
+	if err := source.Put(extra, object.Object{Kind: object.IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(shared, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+	destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(sourceObject); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(destinationObject); err != nil { t.Fatal(err) }
+	if err := registry.Execute("copy", context); err == nil {
+		t.Fatal("dictionary copy succeeded beyond destination capacity")
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("failed copy operand depth = %d, want 2", context.OperandStack.Len())
+	}
+	if got, found, err := destination.Get(shared); err != nil || !found || got.Value != int64(1) {
+		t.Fatalf("destination changed after failed copy: %#v found=%v err=%v", got, found, err)
+	}
+	if _, found, err := destination.Get(extra); err != nil || found {
+		t.Fatalf("failed copy inserted extra key: found=%v err=%v", found, err)
+	}
+}
+
+func TestDictionaryCopyOperatorReplacesAndReturnsDestination(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 4, 40)
+	if err != nil { t.Fatal(err) }
+	source, _ := object.NewDictionary(1)
+	destination, _ := object.NewDictionary(1)
+	key := object.Object{Kind: object.LiteralNameKind, Value: "same"}
+	if err := source.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("copy", context); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 1 { t.Fatalf("copy result stack depth = %d", context.OperandStack.Len()) }
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Value != destination { t.Fatalf("copy result = %#v, err=%v", result, err) }
+	if got, found, err := destination.Get(key); err != nil || !found || got.Value != int64(2) {
+		t.Fatalf("destination replacement = %#v found=%v err=%v", got, found, err)
+	}
+}
+
+func TestDictionaryCreationAndDefinitionOperatorsRejectMissingDependencies(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, operator := range []string{"dict", "def", "store"} {
+		if err := registry.Execute(operator, nil); err == nil {
+			t.Fatalf("%s succeeded with nil execution context", operator)
+		}
+	}
+	context, err := NewExecutionContext(3, 3, 30)
+	if err != nil { t.Fatal(err) }
+	context.DictionaryStack = nil
+	if err := context.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "x"}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	for _, operator := range []string{"def", "store"} {
+		if err := registry.Execute(operator, context); err == nil {
+			t.Fatalf("%s succeeded without dictionary stack", operator)
+		}
+	}
+	if context.OperandStack.Len() != 2 { t.Fatal("missing dictionary stack failure consumed operands") }
+}
