@@ -16,12 +16,12 @@ Verify that the extended 32-bit total-size field is interpreted consistently aga
 
 ## Checklist
 
-- [ ] Add focused boundary consistency test to `lexer/lexer_test.go`.
+- [x] Add focused boundary consistency test to `lexer/lexer_test.go`.
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
-- [ ] Update development plan, status, and log.
+- [x] Update development plan, status, and log.
 - [ ] Record CI evidence separately; infrastructure failures do not block progress.
-- [ ] Commit all increment artifacts on `main`.
+- [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
