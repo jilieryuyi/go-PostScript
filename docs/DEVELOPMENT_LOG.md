@@ -1743,3 +1743,14 @@
 - Go CI Run 50327744504 / Job 155246996578 and Runner Diagnostic Run 50327744459 / Job 155246995944 failed on test commit 50a43bfedbceec22a46945d5b76d6770ef009d9e.
 - Jobs API returned empty step arrays; no actionable step-level failure details or test outcome were available.
 - Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+
+### Increment 229 — BOS maximum String/Name lengths
+
+- Added `TestLexBOSExtremeStringAndNameLengthBoundaries`.
+- Covers maximum uint16 String length (65535) and maximum positive signed int16 Name length (32767).
+- Both types are tested at exact payload fit and one-byte truncation across token types 128–131 (16 encoded cases).
+- Verifies exact decoded length/content, BOS/EOF boundary, and BOS-positioned `*LexError` on truncation.
+- No production code changes or new test files.
+- Plan: `docs/plans/2026-12-18-lexer-bos-string-name-length-boundaries-increment-229.md`.
+- Local gofmt, focused/full tests, Race, Vet, and coverage have not been run.
