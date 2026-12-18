@@ -4371,3 +4371,13 @@
 - Plan archived at `docs/plans/2026-12-19-object-dictionary-array-multihop-children-sharing-increment-459.md`.
 - No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
 - Push workflow lookup returned no runs; CI status unavailable.
+
+
+### Increment 460 — CopyFrom composite capacity-failure isolation
+- Added `TestDictionaryCopyFromCompositeCapacityFailureDoesNotLeakAliases` to `object/object_test.go`.
+- Covered atomic rejection of a merge that would replace an existing Array and add a source-only Array beyond capacity.
+- Verified original destination identity/content, absence of partial source-only membership, independent post-failure mutations, and successful copy into a fresh sufficient-capacity destination.
+- Test commit: `ca46740a84ae8b34e9a8f37b881cd2bc81854371`.
+- Plan archived at `docs/plans/2026-12-19-object-copyfrom-composite-capacity-failure-isolation-increment-460.md`.
+- No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
+- Push workflow lookup returned no runs; CI status unavailable.
