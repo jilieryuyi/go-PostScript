@@ -2226,3 +2226,13 @@
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
 
 - Increment 280 CI inspection: Runner Diagnostic run `50346642337` (job `155312867245`) and Go CI run `50346642217` (job `155312868638`) both failed with no steps or job log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
+
+### Increment 281 — successful dictionary persistence and rollback identity
+- Extended dictionary-stack regression coverage to protect both successful and failing Execute semantics.
+- Verified a successful `dict begin` plus `def` persists the dictionary and allows a later Execute call to resolve its name.
+- Verified an error after `end` pops a dictionary that existed at Execute entry restores the exact original dictionary pointers, not just the prior depth.
+- Verified the restored dictionary remains searchable and the execution stack is empty.
+- Tests remain in `vm/vm_test.go`; no new test file.
+- Test commit: `c2c308c0cefa5a6d965a4b00db5ac7e4b3adaa9e`.
+- Plan: `docs/plans/2026-12-19-vm-dictionary-scope-persistence-rollback-increment-281.md`.
+- gofmt and Go tests have not yet been executed; no passing result is claimed.
