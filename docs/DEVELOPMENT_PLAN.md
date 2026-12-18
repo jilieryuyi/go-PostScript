@@ -1369,3 +1369,14 @@ go test -cover ./...
 - P79-08：待检查 CI / Runner Diagnostic；基础设施故障不阻塞开发。
 - P79-09：待真实 Lexer / Parser coverprofile，目标分别为 100.0% 语句覆盖率。
 - systemdict / userdict 自动初始化、bind、访问权限检查和完整 PLRM 语义仍待实现。
+
+
+## 增量计划 2026-12-18-80：VM 标准字典初始化
+
+归档：`docs/plans/2026-12-18-vm-standard-dictionaries-increment-80.md`
+
+- P80-01 至 P80-07：已完成。新增 `OperatorKind`、稳定运算符名称枚举、systemdict / userdict 初始化、系统字典运算符对象、解释器自动初始化及两个字典访问操作符；测试追加到 `vm/vm_test.go`。
+- P80-08：待执行 gofmt、`go test ./...`、race、vet 与 fuzz；当前没有可用 Go 命令执行结果。
+- P80-09：待检查 Go CI / Runner Diagnostic；Runner 基础设施故障不阻塞开发。
+- P80-10：待生成 Lexer / Parser 独立 coverprofile，分别达到 100.0% 语句覆盖率后才能验收。
+- userdict 当前容量固定为 1024；`bind`、访问属性、save/restore 与 systemdict 栈保护仍待实现。
