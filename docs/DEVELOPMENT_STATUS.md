@@ -1694,3 +1694,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证非顶层数组记录中的越界引用被拒绝，错误后游标保持 offset 8。
 - [x] 测试验证扁平引用结构，不引入递归展开假设；测试集中于 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
 - [ ] gofmt、定向/全量测试、Race / Vet / 覆盖率未执行；没有实际 Go 命令输出，不标记通过。
+
+
+### Increment 199 — CI 验证状态
+
+- Go CI Run `50316626057` (#1750), Job `155208282684`：completed / failure；Jobs API 返回空 steps。
+- Runner Diagnostic Run `50316626278` (#1364), Job `155208283324`：completed / failure；Jobs API 返回空 steps。
+- 未取得 Go 命令输出，不能推断测试失败或通过；本轮 gofmt、定向/全量测试、Race / Vet / 覆盖率均未实际执行。CI Runner 故障不阻塞后续开发。
