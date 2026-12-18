@@ -93,3 +93,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added empty/full/invalid interval regression coverage to vm/vm_test.go.
 - [x] No new test file or production change.
 - [ ] Local formatting and tests not executed; CI pending.
+
+- Batch 14 CI #2222 and diagnostic #1836 failed without job steps/log URLs; root cause unknown. Local tests not executed; no pass claimed.
