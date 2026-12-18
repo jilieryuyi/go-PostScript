@@ -2487,3 +2487,12 @@
 - Plan: `docs/plans/2026-12-19-execute-end-rollback-increment-301.md`.
 - Test commit: `56b80a91f786bd8e2f38cdbe979827c0cfb289d7`.
 - Validation: diff inspected; local gofmt and Go tests not executed. Runner Diagnostic run 1563 was queued at the latest check; no Go CI run had been returned for this commit at that time.
+
+
+### Increment 302 — Preserve pending execution work on Execute preflight rejection
+- Audited `Interpreter.Execute` preflight ordering. A non-empty interpreter execution stack is rejected before deferred execution cleanup is installed; this is intentional because the pending objects may belong to the caller.
+- Added `TestExecutePreflightPreservesPendingExecutionWork` to existing `vm/vm_test.go`. The test seeds a pending object, verifies rejection preserves that object and the execution-stack depth, verifies the context execution-stack pointer and operand stack remain unchanged, then has the caller clear the pending item and confirms the same interpreter can execute a fresh program.
+- No production change was necessary: the current preflight path already preserves caller-owned pending work. No new test file was created.
+- Plan: `docs/plans/2026-12-19-execute-preflight-pending-work-increment-302.md`.
+- Test commit: `6bd1841dd9478e8296bdc4d137944274cfdb3940`.
+- Validation: source/test diff was authored and recorded; gofmt, focused VM tests, and `go test ./...` have not been executed in this environment and remain unverified. The push-workflow lookup returned no run for the test commit at inspection time; CI absence/failure is non-blocking.
