@@ -545,3 +545,14 @@
 - Formatting, focused tests, full suite, and independent coverage remain pending; 100.0% Lexer / Parser coverage remains unmeasured.
 
 - Follow-up verification: Go 1.23.2 is installed (module declares Go 1.22), but local source checkout remains unavailable because github.com DNS resolution fails. Go CI #1661 (run 50298334114, job 155145684632) failed with no steps; job-log retrieval returned NOT_FOUND. Runner Diagnostic #1275 (run 50298334246) also failed. No test or formatting success is claimed.
+
+## 2026-12-18 — Lexer whitespace and comment terminator matrix increment 134
+
+- Expanded existing `TestLexAllWhitespaceAndCommentLineEndings` in `lexer/lexer_test.go`.
+- Independently verified all six PostScript whitespace bytes (NUL, TAB, LF, FF, CR, SPACE) as separators with exact token positions.
+- Verified vertical tab, DEL, and 0xA0 are not silently treated as whitespace and remain in a name token.
+- Verified comment termination and following-token positions for LF, CR, CRLF, and Form Feed, plus a comment ending at EOF.
+- No production code changed and no test file was added.
+- Plan: `docs/plans/2026-12-18-lexer-coverage-increment-134.md`.
+- Test commit: `6dbc9a88ce31e168ca4ba3d46af0dfa164e39827`.
+- CI runs 1662 / 1276 were queued at initial inspection; gofmt, focused tests, full suite, and independent coverage remain unverified until their results are available.
