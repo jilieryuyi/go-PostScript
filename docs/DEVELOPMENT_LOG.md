@@ -2692,4 +2692,4 @@
 - Plan: `docs/plans/2026-12-19-vm-repeated-dictionary-reference-scopes-increment-316.md`.
 - Test commit: `58b7c1a2f99abd57f2fe573f87238cda3bd1b07d`.
 - Validation: gofmt, focused VM tests, and `go test ./...` have not been executed in this session; runtime validation remains unverified.
-- CI at inspection: checks `Go validation on ubuntu-slim` (`155366010658`) and `test` (`155366010053`) were queued.
+- CI follow-up: Runner Diagnostic run `50361952395` and Go CI run `50361952280` both failed. Jobs `155366010658` and `155366010053` returned empty `steps: []`; no test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
