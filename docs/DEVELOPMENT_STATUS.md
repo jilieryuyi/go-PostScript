@@ -1268,3 +1268,10 @@
 
 - Go CI #1418 与 Runner Diagnostic #825 均在无 Runner / 无 steps 状态下失败；没有 checkout、Go setup、测试、Fuzz 或 coverage 执行证据。
 - L32-05 继续待执行；不把 Runner 分配失败记为源码测试失败或通过。
+
+
+## 2026-12-18 — Parser homogeneous-array depth matrix increment 33
+
+- 扩展 `TestParseHomogeneousArrayHonorsEnclosingCompositeDepth`，用表驱动方式覆盖 Homogeneous Number Array 分别嵌套在 ASCII array、procedure、dictionary 中的深度预算。
+- 三种父节点统一验证 maxDepth=1 拒绝、maxDepth=2 接受；覆盖 `parseComposite` 的数组/过程路径与 `parseDictionary` 路径。
+- 仅修改 `parser/parser_test.go`，不改生产代码、不新增测试文件。Go 执行与 Parser coverprofile 待 Runner 可用后验证；100% 未验收。
