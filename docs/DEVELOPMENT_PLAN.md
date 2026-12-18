@@ -735,3 +735,14 @@
 - [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
 - [x] 增量计划：docs/plans/2026-12-18-bos-exhaustive-unsupported-types-increment-173.md。
 - [ ] gofmt、Parser 定向测试、go test ./...、race/vet 和覆盖率待真实执行；不宣称通过。
+
+
+### Increment 174 — BOS fixed-point scale matrix
+
+- [x] 审计既有 BOS real 测试：此前覆盖选定有符号边界及 IEEE 字节序，但未穷举非零 scale 与有符号尾数矩阵。
+- [x] 在 lexer/lexer_test.go 新增 TestDecodeBinaryObjectSequenceFixedPointScaleMatrix。
+- [x] 覆盖 scale 1–31、MinInt32/-1/0/1/MaxInt32，以及 128/129/130/131 四种 BOS token 变体，共 620 个子测试。
+- [x] 校验 float64 精确结果、对象数量/类型及 Length scale 元数据。
+- [x] 复用 bosObject helper；无新增测试文件、无生产代码修改。
+- [x] 增量计划：docs/plans/2026-12-18-bos-fixed-point-scale-matrix-increment-174.md。
+- [ ] gofmt、Lexer 定向测试、go test ./...、race/vet 和覆盖率待实际执行；不宣称通过。
