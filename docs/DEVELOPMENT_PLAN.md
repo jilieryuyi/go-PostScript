@@ -1267,3 +1267,13 @@ go test -cover ./...
 - P69-07：待 Runner 实际执行后收集全量测试、race、vet、fuzz 和覆盖率。
 - P69-08：待依据真实未覆盖语句分别完成 Lexer / Parser 100.0% 覆盖验收。
 - 本轮没有 Go 测试结果或 coverprofile；不宣称测试通过或覆盖率达标。
+
+
+## 增量计划 2026-12-18-70：PostScript 源码端到端解析入口
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-70.md`
+
+- P70-01 至 P70-06：已完成；新增 `parser.ParseSource([]byte) (*Program, error)`，串联 Lexer 与结构化 Parser；在现有 `parser/parser_test.go` 增加端到端测试，覆盖有效嵌套源码、nil/空输入、词法错误原样返回、语法错误类型；README 中英文文档补充 API 用法与“仅解析、不执行”边界。没有新增测试文件或外部依赖。
+- P70-07：待执行；本地 git clone 因无法解析 github.com 失败；Go CI run `50266600998` 与 Runner Diagnostic `50266601011` 均失败且没有 job steps，故 gofmt / tests / race / vet / fuzz 均未执行。
+- P70-08：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
+- API、测试与文档已提交；不得把 CI Runner 失败说成代码测试失败，也不得宣称测试通过。
