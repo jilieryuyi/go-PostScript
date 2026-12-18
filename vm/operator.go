@@ -1523,11 +1523,7 @@ func operatorPutInterval(c *ExecutionContext) error {
 			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, start+int64(len(srcValues)), len(dstValues))
 		}
 		if dst != nil {
-			// All validation is complete before mutation; Put cannot fail after
-			// the access and range checks above.
-			for i, item := range srcValues {
-				if err := dst.Put(int(start)+i, item); err != nil { return err }
-			}
+			if err := dst.PutRange(int(start), srcValues); err != nil { return err }
 		} else {
 			copy(destination.Children[int(start):int(start)+len(srcValues)], srcValues)
 			c.OperandStack.values[c.OperandStack.Len()-3] = destination
@@ -1545,9 +1541,7 @@ func operatorPutInterval(c *ExecutionContext) error {
 		if start < 0 || uint64(start) > uint64(dst.Len()) || uint64(len(sourceBytes)) > uint64(dst.Len())-uint64(start) {
 			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, start+int64(len(sourceBytes)), dst.Len())
 		}
-		for i, b := range sourceBytes {
-			if err := dst.Put(int(start)+i, b); err != nil { return err }
-		}
+		if err := dst.PutRange(int(start), sourceBytes); err != nil { return err }
 	default:
 		return fmt.Errorf("vm: putinterval destination must be an array or string")
 	}
