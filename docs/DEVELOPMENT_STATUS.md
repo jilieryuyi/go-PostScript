@@ -1,3 +1,15 @@
+## 2026-12-18 增量 14：控制流操作符缺少执行栈时的失败原子性
+
+- [x] 静态审查 if / ifelse / repeat / loop / stopped 均要求活动 ExecutionStack。
+- [x] 在既有 `vm/vm_test.go` 新增 `TestControlOperatorsRequireExecutionStackWithoutConsumingOperands`。
+- [x] 覆盖五个操作符在操作数合法但缺少执行栈时返回错误。
+- [x] 断言失败后操作数深度、顺序及 Kind/Value/Executable 不变。
+- [ ] gofmt、`go test ./...`：待实际执行，未取得 Go Runner 命令输出。
+- [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：`8aec143130f55e0231539e518493f138c2503c6a`；计划：`docs/plans/2026-12-18-development-increment-14.md`。
+- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+
 ## 2026-12-18 增量 13：exit 选择最近 repeat/loop marker
 
 - [x] 静态审查 `operatorExit`：从执行栈顶部逆序查找最近的 loop/repeat marker。
