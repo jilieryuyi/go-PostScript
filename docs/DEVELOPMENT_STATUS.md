@@ -5136,3 +5136,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI Job `155496455669`、Runner Job `155496455297` 均返回 `steps=null`、`logs_url=null`，失败原因不可见，无法判断测试是否执行。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - CI 失败不阻塞后续增量开发。
+
+
+### Increment 448 — Dictionary 自引用与循环引用
+- [x] 审查 CopyFrom：顶层 Entry 集合重新构建，Object 复合 payload 浅拷贝，不递归遍历引用图。
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryCopyFromPreservesSelfAndMutualCycles`。
+- [x] 覆盖源 Dictionary 直接自引用及 source/peer 双向循环引用。
+- [x] 验证 CopyFrom 后 self 边仍指向原 source，而不是 destination；peer 与 back-edge 指针身份保持。
+- [x] 验证通过 peer 路径的修改仍可由 source 路径观察。
+- [x] 验证 destination 顶层成员增删不改变 source 的成员和自引用。
+- [x] 测试集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-dictionary-cycles-increment-448.md`。
+- [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：待查询。
+- 测试提交：`ea906330f2dee9cc7747dbc8aa94355088884b68`。
