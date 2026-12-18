@@ -1284,3 +1284,9 @@
 - [x] Verifies payload offsets, byte lengths, resulting AST token kinds/values, and execution semantics through the public `ParseSource` API.
 - [x] Parser test remains in `parser/parser_test.go`; no production change or extra test file. Plan: `docs/plans/2026-12-18-parser-bos-inline-payload-metadata-increment-238.md`.
 - [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
+
+### Increment 239 — out-of-order BOS inline payload offsets
+- [x] Added `TestParseSourceBOSOutOfOrderInlineStringOffsets` for two Type 5 records whose physical payload order is reversed relative to record order.
+- [x] Verified `ParseSource` preserves AST order, exact string values, token kinds, and literal execution semantics.
+- [x] Test remains in `parser/parser_test.go`; no production change or extra test file. Plan: `docs/plans/2026-12-18-parser-bos-out-of-order-inline-payload-increment-239.md`.
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
