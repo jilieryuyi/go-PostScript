@@ -4667,31 +4667,53 @@ func TestCompositeSnapshotsRemainDetachedAcrossRepeatedMutations(t *testing.T) {
 
 func TestDictionaryEntriesSnapshotsRemainStableAcrossCopyDeleteAndReinsert(t *testing.T) {
 	target, err := NewDictionary(4)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	alpha := Object{Kind: LiteralNameKind, Value: "alpha"}
 	beta := Object{Kind: LiteralNameKind, Value: "beta"}
 	gamma := Object{Kind: LiteralNameKind, Value: "gamma"}
 	putInteger := func(dictionary *Dictionary, key Object, value int64) {
 		t.Helper()
-		if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: value}); err != nil { t.Fatalf("Put(%v, %d): %v", key.Value, value, err) }
+		if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: value}); err != nil {
+			t.Fatalf("Put(%v, %d): %v", key.Value, value, err)
+		}
 	}
 	putInteger(target, alpha, 1)
 	putInteger(target, beta, 2)
 	initial := target.Entries()
+
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	putInteger(source, alpha, 10)
 	putInteger(source, gamma, 3)
-	if err := target.CopyFrom(source); err != nil { t.Fatalf("CopyFrom: %v", err) }
+	if err := target.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom: %v", err)
+	}
 	afterCopy := target.Entries()
-	if deleted, found, err := target.Delete(beta); err != nil || !found || deleted.Value != int64(2) { t.Fatalf("Delete beta = %#v found=%v err=%v", deleted, found, err) }
+
+	if deleted, found, err := target.Delete(beta); err != nil || !found || deleted.Value != int64(2) {
+		t.Fatalf("Delete beta = %#v found=%v err=%v", deleted, found, err)
+	}
 	putInteger(target, beta, 20)
 	afterReinsert := target.Entries()
-	entry := func(key Object, value int64) Entry { return Entry{Key: key, Value: Object{Kind: IntegerKind, Value: value}} }
-	assertEntries := func(label string, got []Entry, want ...Entry) { t.Helper(); if !reflect.DeepEqual(got, want) { t.Fatalf("%s snapshot = %#v, want %#v", label, got, want) } }
+
+	entry := func(key Object, value int64) Entry {
+		return Entry{Key: key, Value: Object{Kind: IntegerKind, Value: value}}
+	}
+	assertEntries := func(label string, got []Entry, want ...Entry) {
+		t.Helper()
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s snapshot = %#v, want %#v", label, got, want)
+		}
+	}
 	assertEntries("initial", initial, entry(alpha, 1), entry(beta, 2))
 	assertEntries("after CopyFrom", afterCopy, entry(alpha, 10), entry(beta, 2), entry(gamma, 3))
 	assertEntries("after delete/reinsert", afterReinsert, entry(alpha, 10), entry(gamma, 3), entry(beta, 20))
+
+	// Mutating an older snapshot must not affect other snapshots or the live dictionary.
 	initial[0].Value.Value = int64(99)
 	initial = append(initial, entry(gamma, 99))
 	assertEntries("initial after caller mutation", initial, entry(alpha, 99), entry(beta, 2), entry(gamma, 99))
@@ -4699,3 +4721,4 @@ func TestDictionaryEntriesSnapshotsRemainStableAcrossCopyDeleteAndReinsert(t *te
 	assertEntries("after reinsert remains stable", afterReinsert, entry(alpha, 10), entry(gamma, 3), entry(beta, 20))
 	assertEntries("dictionary current state", target.Entries(), entry(alpha, 10), entry(gamma, 3), entry(beta, 20))
 }
+
