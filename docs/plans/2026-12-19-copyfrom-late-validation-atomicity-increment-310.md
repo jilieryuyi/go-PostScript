@@ -20,8 +20,14 @@ Verify that Dictionary.CopyFrom validates the complete source before applying an
 - [x] Archive this incremental plan before implementation.
 - [x] Add `TestDictionaryCopyFromLateMalformedKeyIsAtomic` to existing `object/object_test.go`.
 - [ ] Run gofmt, focused object test, and `go test ./...` if execution is available; otherwise retain unverified status.
-- [ ] Inspect GitHub Actions; CI failure does not block development.
+- [x] Inspect GitHub Actions: Go CI run 50359482493 and Runner Diagnostic run 50359482538 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 The test fails if CopyFrom applies any earlier valid replacement or append before discovering a later malformed source key.
+
+
+## CI follow-up
+- Go CI run 50359482493 and Runner Diagnostic run 50359482538 both concluded `failure`.
+- Jobs 155357483333 and 155357482365 returned `steps: null`; log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
+- Local gofmt, focused object test, and `go test ./...` remain unexecuted/unverified.
