@@ -1590,13 +1590,21 @@ func sameChildren(left,right []object.Object) bool {
 	return &left[0]==&right[0]
 }
 
+func equalIntegerAndReal(integer int64, real float64) bool {
+	if math.IsNaN(real) || math.IsInf(real, 0) || math.Trunc(real) != real {
+		return false
+	}
+	integerValue, accuracy := new(big.Float).SetFloat64(real).Int(nil)
+	return accuracy == big.Exact && integerValue.IsInt64() && integerValue.Int64() == integer
+}
+
 func equalObjects(left,right object.Object) bool {
-	if left.Kind!=right.Kind { 
+	if left.Kind!=right.Kind {
 		if left.Kind==object.IntegerKind && right.Kind==object.RealKind {
-			l,lok:=left.Value.(int64);r,rok:=right.Value.(float64);return lok&&rok&&float64(l)==r
+			l,lok:=left.Value.(int64);r,rok:=right.Value.(float64);return lok&&rok&&equalIntegerAndReal(l,r)
 		}
 		if left.Kind==object.RealKind && right.Kind==object.IntegerKind {
-			l,lok:=left.Value.(float64);r,rok:=right.Value.(int64);return lok&&rok&&l==float64(r)
+			l,lok:=left.Value.(float64);r,rok:=right.Value.(int64);return lok&&rok&&equalIntegerAndReal(r,l)
 		}
 		return false
 	}
