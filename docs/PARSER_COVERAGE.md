@@ -996,3 +996,10 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 新增 TestCloneTokenValuePreservesInteriorEmptyViews，覆盖 interior offset 的空 []any / []byte 视图先于 wider view 被发现时，偏移与共享克隆 backing 的保留行为。
 - 无生产代码改动，无新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser transitive overlapping slice views increment 58
+
+- 在 `parser/parser_test.go` 增加 `TestCloneTokenValueMergesTransitiveOverlappingViews`，覆盖 []any / []byte 的三段传递重叠视图，专门命中 region 被连续扩展两次的路径。
+- 测试断言克隆容量、视图偏移关系、克隆内部别名一致性和源 backing 隔离。
+- 当前只有源码级测试增量，没有 Go 执行或 coverprofile 证据；不得据此声称覆盖率已经提升。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
