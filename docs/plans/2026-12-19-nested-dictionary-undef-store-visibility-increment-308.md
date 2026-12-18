@@ -25,3 +25,9 @@ Exercise the interaction of dictionary scope lookup and explicit dictionary muta
 
 ## Validation
 The test covers the complete visibility transition from inner shadow to outer fallback and confirms that subsequent `store` targets the nearest remaining definition.
+
+
+## CI follow-up
+- Go CI run 50358702779 and Runner Diagnostic run 50358702648 both concluded `failure`.
+- Jobs 155354758782 and 155354756802 returned `steps: null`; log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
+- Local gofmt, focused VM test, and `go test ./...` remain unexecuted/unverified.
