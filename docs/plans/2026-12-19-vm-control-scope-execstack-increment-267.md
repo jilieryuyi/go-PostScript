@@ -16,3 +16,10 @@ Exercise execution-stack inspection from real interpreter execution, not only ha
 
 ## Validation caveat
 The previous increments' environment could not resolve github.com and CI jobs repeatedly failed with empty step lists. Do not claim formatting or tests passed unless a runner actually executes them.
+
+
+## CI validation record
+- Test commit: `dc763240eff186ba8a9bd302b5af7ce44725a960`.
+- Runner Diagnostic run `50341886699` (job `155296329492`) failed with an empty steps list.
+- Go CI run `50341886708` (job `155296324429`) failed with an empty steps list.
+- Neither job executed test steps. gofmt, focused VM tests, and `go test ./...` remain unverified; no pass is claimed.
