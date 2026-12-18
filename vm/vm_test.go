@@ -3673,3 +3673,73 @@ func TestCountExecStackAndFailureAtomicity(t *testing.T) {
 		t.Fatal("countexecstack without an execution stack changed operands")
 	}
 }
+
+
+func TestExecStackSnapshotAndFailureAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(6, 2, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	execution, err := NewExecutionStack(6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = execution
+	for _, value := range []int64{10, 20, 30} {
+		if err := execution.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := execution.Push(markerObject(&executionMarker{kind: markerLoop})); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(99)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("execstack", context); err != nil {
+		t.Fatalf("execstack: %v", err)
+	}
+	want := []int64{99, 10, 20, 30}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand depth = %d, want %d", context.OperandStack.Len(), len(want))
+	}
+	for index, expected := range want {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
+			t.Fatalf("operand[%d] = %#v, %v; want integer %d", index, got, err, expected)
+		}
+	}
+	if execution.Len() != 4 {
+		t.Fatalf("execstack mutated execution stack depth to %d", execution.Len())
+	}
+
+	fullContext, err := NewExecutionContext(3, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fullContext.ExecutionStack = execution
+	if err := fullContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("execstack", fullContext); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("execstack overflow = %v, want stack overflow", err)
+	}
+	if fullContext.OperandStack.Len() != 1 {
+		t.Fatalf("execstack overflow changed operand depth to %d", fullContext.OperandStack.Len())
+	}
+	if got, err := fullContext.OperandStack.Peek(0); err != nil || got.Value != int64(7) {
+		t.Fatalf("execstack overflow changed existing operand: %#v, %v", got, err)
+	}
+
+	unavailable, err := NewExecutionContext(2, 1, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("execstack", unavailable); err == nil {
+		t.Fatal("execstack succeeded without an execution stack")
+	}
+	if unavailable.OperandStack.Len() != 0 {
+		t.Fatal("execstack without execution stack changed operands")
+	}
+}
