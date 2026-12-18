@@ -108,6 +108,62 @@ func (d *Dictionary) Put(key, value Object) error {
 	return nil
 }
 
+// CopyFrom copies source entries into d, replacing matching keys and retaining
+// destination-only entries. All access and capacity checks happen before mutation.
+func (d *Dictionary) CopyFrom(source *Dictionary) error {
+	if d == nil {
+		return fmt.Errorf("object: nil destination dictionary")
+	}
+	if source == nil {
+		return fmt.Errorf("object: nil source dictionary")
+	}
+	if d.access != ReadWrite {
+		return fmt.Errorf("object: destination dictionary is not writable")
+	}
+	if source.access == ExecuteOnly || source.access == NoAccess {
+		return fmt.Errorf("object: source dictionary is not readable")
+	}
+	if d == source {
+		return nil
+	}
+
+	entries := source.Entries()
+	additional := 0
+	for _, entry := range entries {
+		if err := validateDictionaryKey(entry.Key); err != nil {
+			return err
+		}
+		found := false
+		for _, existing := range d.entries {
+			if equalDictionaryKey(existing.Key, entry.Key) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			additional++
+		}
+	}
+	if additional > d.capacity-len(d.entries) {
+		return fmt.Errorf("object: dictionary copy requires %d additional entries but only %d slots remain", additional, d.capacity-len(d.entries))
+	}
+
+	for _, entry := range entries {
+		replaced := false
+		for i := range d.entries {
+			if equalDictionaryKey(d.entries[i].Key, entry.Key) {
+				d.entries[i].Value = entry.Value
+				replaced = true
+				break
+			}
+		}
+		if !replaced {
+			d.entries = append(d.entries, entry)
+		}
+	}
+	return nil
+}
+
 // Delete removes a key and returns its previous value, if present.
 func (d *Dictionary) Delete(key Object) (Object, bool, error) {
 	if d == nil {
