@@ -9965,3 +9965,86 @@ func TestStringRoundTripsArbitraryByteSequences(t *testing.T) {
 		t.Fatalf("detached view snapshot changed after mutation: %v", viewSnapshot)
 	}
 }
+
+
+func TestStringEmptySliceBoundariesAndNestedViews(t *testing.T) {
+	value := NewString([]byte("abcd"))
+	validRanges := []struct {
+		name       string
+		start, end int
+	}{
+		{name: "beginning", start: 0, end: 0},
+		{name: "interior", start: 2, end: 2},
+		{name: "end", start: 4, end: 4},
+	}
+	for _, tc := range validRanges {
+		t.Run(tc.name, func(t *testing.T) {
+			view, err := value.Slice(tc.start, tc.end)
+			if err != nil {
+				t.Fatalf("Slice(%d,%d): %v", tc.start, tc.end, err)
+			}
+			if view == nil || view.Len() != 0 {
+				t.Fatalf("empty view = %#v, Len = %d", view, view.Len())
+			}
+			if _, err := view.Get(0); err == nil {
+				t.Fatal("Get on empty view succeeded")
+			}
+			if err := view.Put(0, 'x'); err == nil {
+				t.Fatal("Put on empty view succeeded")
+			}
+			nested, err := view.Slice(0, 0)
+			if err != nil {
+				t.Fatalf("nested empty Slice: %v", err)
+			}
+			if nested == nil || nested.Len() != 0 {
+				t.Fatalf("nested empty view = %#v", nested)
+			}
+			if _, err := nested.Slice(0, 1); err == nil {
+				t.Fatal("nested view expanded beyond its visible range")
+			}
+		})
+	}
+
+	emptySource := NewString(nil)
+	emptyView, err := emptySource.Slice(0, 0)
+	if err != nil {
+		t.Fatalf("empty source Slice(0,0): %v", err)
+	}
+	if emptyView == nil || emptyView.Len() != 0 {
+		t.Fatalf("empty source view = %#v", emptyView)
+	}
+
+	readOnly := NewString([]byte("xy"))
+	if err := readOnly.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	restricted, err := readOnly.Slice(1, 1)
+	if err != nil {
+		t.Fatalf("ReadOnly empty Slice: %v", err)
+	}
+	if restricted.Access() != ReadOnly {
+		t.Fatalf("empty view access = %v, want ReadOnly", restricted.Access())
+	}
+	if err := restricted.SetAccess(NoAccess); err != nil {
+		t.Fatalf("restrict empty view: %v", err)
+	}
+	if _, err := restricted.Slice(0, 0); err == nil {
+		t.Fatal("nested Slice from NoAccess empty view succeeded")
+	}
+	if readOnly.Access() != ReadOnly {
+		t.Fatalf("restricting empty view changed source access to %v", readOnly.Access())
+	}
+
+	for _, bounds := range [][2]int{{-1, -1}, {-1, 0}, {2, 1}, {0, 5}, {5, 5}} {
+		if _, err := value.Slice(bounds[0], bounds[1]); err == nil {
+			t.Errorf("Slice(%d,%d) unexpectedly succeeded", bounds[0], bounds[1])
+		}
+	}
+	got, err := value.Text()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != "abcd" {
+		t.Fatalf("invalid/empty slicing changed source = %q, want %q", got, "abcd")
+	}
+}
