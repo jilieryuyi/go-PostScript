@@ -5719,7 +5719,7 @@ func TestDictOperatorCapacityBoundariesAndAtomicFailure(t *testing.T) {
 
 	largeContext, err := NewExecutionContext(4, 4, 30)
 	if err != nil { t.Fatal(err) }
-	largeCapacity := int64(1 << 62)
+	largeCapacity := int64(^uint(0) >> 1)
 	if err := largeContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: largeCapacity}); err != nil { t.Fatal(err) }
 	if err := registry.Execute("dict", largeContext); err != nil { t.Fatalf("dict with large logical capacity: %v", err) }
 	largeResult, err := largeContext.OperandStack.Peek(0)
