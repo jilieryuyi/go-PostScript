@@ -2909,3 +2909,11 @@
 - Object test commit: d183c12d5e7c62f85ef8f5cb69bcfd3388be8137. VM test commit: 2af698fc4eb12aeeb2d02a07d72f81b0fb11ffbb.
 - gofmt, focused tests, and go test ./... have not been executed; validation remains unverified.
 - CI inspection pending.
+
+
+### Increment 331 — CI and runtime validation diagnosis
+- Object test commit `d183c12d5e7c62f85ef8f5cb69bcfd3388be8137` triggered Go CI run `50367507569` and Runner Diagnostic run `50367507792`; both failed.
+- VM test commit `2af698fc4eb12aeeb2d02a07d72f81b0fb11ffbb` triggered Go CI run `50367550862` and Runner Diagnostic run `50367550815`; both failed.
+- All four jobs (`155385397539`, `155385398364`, `155385549810`, `155385549603`) returned `steps: null` and `logs_url: null`; no test logs were available.
+- gofmt, focused object/VM tests, and go test ./... were not executed. Validation remains unverified; runner infrastructure failures are not treated as code-test failures.
+- CI infrastructure failure does not block continued development.
