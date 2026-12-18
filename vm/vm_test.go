@@ -1641,3 +1641,37 @@ func TestInterpreterResolvesExecutableNameAliasesThroughDictionaries(t *testing.
 		t.Fatalf("operand stack length = %d, want 0", context.OperandStack.Len())
 	}
 }
+
+
+func TestInterpreterBoundsSelfReferentialExecutableNameAliases(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	key := object.Object{Kind: object.LiteralNameKind, Value: "again"}
+	value := object.Object{Kind: object.NameKind, Value: "again", Executable: true}
+	if err := context.UserDictionary.Put(key, value); err != nil {
+		t.Fatalf("UserDictionary.Put() error = %v", err)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "again", Executable: true},
+	}})
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute() error = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != 5 {
+		t.Fatalf("execution steps = %d, want budget limit 5", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack length after failure = %d, want 0", got)
+	}
+	if context.ExecutionStack != nil {
+		t.Fatal("context execution stack was not restored after failure")
+	}
+}
