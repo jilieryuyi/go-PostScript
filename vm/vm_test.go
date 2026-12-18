@@ -3814,3 +3814,157 @@ func TestInterpreterExecStackCapturesRemainingProgram(t *testing.T) {
 		t.Fatalf("snapshot values = %#v, want [add 7 42]", values)
 	}
 }
+
+
+func TestInterpreterExecStackInsideControlScopes(t *testing.T) {
+	cases := []struct {
+		name string
+		program []object.Object
+		wantSnapshot []object.Object
+		wantBoolean *bool
+	}{
+		{
+			name: "repeat marker is hidden",
+			program: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(4)},
+					{Kind: object.OperatorKind, Value: "array"},
+					{Kind: object.OperatorKind, Value: "countexecstack"},
+					{Kind: object.IntegerKind, Value: int64(4)},
+					{Kind: object.OperatorKind, Value: "array"},
+					{Kind: object.OperatorKind, Value: "execstack"},
+				}},
+				{Kind: object.NameKind, Value: "repeat", Executable: true},
+			},
+			wantSnapshot: nil,
+		},
+		{
+			name: "loop marker hidden but pending exit visible",
+			program: []object.Object{
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(4)},
+					{Kind: object.OperatorKind, Value: "array"},
+					{Kind: object.OperatorKind, Value: "countexecstack"},
+					{Kind: object.IntegerKind, Value: int64(4)},
+					{Kind: object.OperatorKind, Value: "array"},
+					{Kind: object.OperatorKind, Value: "execstack"},
+					{Kind: object.NameKind, Value: "exit", Executable: true},
+				}},
+				{Kind: object.NameKind, Value: "loop", Executable: true},
+			},
+			wantSnapshot: []object.Object{{Kind: object.OperatorKind, Value: "exit"}},
+		},
+		{
+			name: "stopped marker is hidden",
+			program: []object.Object{
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(4)},
+					{Kind: object.OperatorKind, Value: "array"},
+					{Kind: object.OperatorKind, Value: "countexecstack"},
+					{Kind: object.IntegerKind, Value: int64(4)},
+					{Kind: object.OperatorKind, Value: "array"},
+					{Kind: object.OperatorKind, Value: "execstack"},
+				}},
+				{Kind: object.NameKind, Value: "stopped", Executable: true},
+			},
+			wantSnapshot: nil,
+			wantBoolean: func() *bool { value := false; return &value }(),
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(16, 4, 200)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(&object.Program{Objects: test.program}); err != nil {
+				t.Fatalf("Execute: %v", err)
+			}
+			wantDepth := 2
+			if test.wantBoolean != nil { wantDepth = 3 }
+			if got := context.OperandStack.Len(); got != wantDepth {
+				t.Fatalf("operand depth = %d, want %d", got, wantDepth)
+			}
+			var snapshot object.Object
+			var count object.Object
+			if test.wantBoolean != nil {
+				boolean, err := context.OperandStack.Peek(0)
+				if err != nil || boolean.Kind != object.BooleanKind || boolean.Value != *test.wantBoolean {
+					t.Fatalf("stopped result = %#v, %v; want %v", boolean, err, *test.wantBoolean)
+				}
+				snapshot, err = context.OperandStack.Peek(1)
+				if err != nil { t.Fatal(err) }
+				count, err = context.OperandStack.Peek(2)
+				if err != nil { t.Fatal(err) }
+			} else {
+				snapshot, err = context.OperandStack.Peek(0)
+				if err != nil { t.Fatal(err) }
+				count, err = context.OperandStack.Peek(1)
+				if err != nil { t.Fatal(err) }
+			}
+			if count.Kind != object.IntegerKind || count.Value != int64(len(test.wantSnapshot)) {
+				t.Fatalf("countexecstack = %#v; want %d", count, len(test.wantSnapshot))
+			}
+			if snapshot.Kind != object.ArrayKind { t.Fatalf("execstack result = %#v, want array", snapshot) }
+			array, ok := snapshot.Value.(*object.Array)
+			if !ok || array == nil { t.Fatalf("execstack payload = %T", snapshot.Value) }
+			values, err := array.Values()
+			if err != nil { t.Fatal(err) }
+			if len(values) != len(test.wantSnapshot) {
+				t.Fatalf("snapshot length = %d, want %d", len(values), len(test.wantSnapshot))
+			}
+			for index, want := range test.wantSnapshot {
+				if values[index].Kind != want.Kind || values[index].Value != want.Value {
+					t.Fatalf("snapshot[%d] = %#v, want %#v", index, values[index], want)
+				}
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack after scope completion = %d, want 0", got)
+			}
+		})
+	}
+}
+
+func TestInterpreterExecStackInsideNestedProcedure(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 200)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	inner := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.OperatorKind, Value: "array"},
+		{Kind: object.OperatorKind, Value: "countexecstack"},
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.OperatorKind, Value: "array"},
+		{Kind: object.OperatorKind, Value: "execstack"},
+	}}
+	outer := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		inner,
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(91)},
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		outer,
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+	}}); err != nil { t.Fatalf("Execute: %v", err) }
+	if got := context.OperandStack.Len(); got != 3 { t.Fatalf("operand depth = %d, want 3", got) }
+	last, err := context.OperandStack.Peek(0)
+	if err != nil || last.Kind != object.IntegerKind || last.Value != int64(91) {
+		t.Fatalf("outer continuation = %#v, %v; want 91", last, err)
+	}
+	snapshot, err := context.OperandStack.Peek(1)
+	if err != nil || snapshot.Kind != object.ArrayKind { t.Fatalf("snapshot = %#v, %v", snapshot, err) }
+	array, ok := snapshot.Value.(*object.Array)
+	if !ok || array == nil { t.Fatalf("snapshot payload = %T", snapshot.Value) }
+	values, err := array.Values()
+	if err != nil { t.Fatal(err) }
+	if len(values) != 1 || values[0].Kind != object.IntegerKind || values[0].Value != int64(91) {
+		t.Fatalf("nested procedure snapshot = %#v, want [91]", values)
+	}
+	count, err := context.OperandStack.Peek(2)
+	if err != nil || count.Kind != object.IntegerKind || count.Value != int64(1) {
+		t.Fatalf("nested countexecstack = %#v, %v; want 1", count, err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack after nested procedure = %d, want 0", got) }
+}
