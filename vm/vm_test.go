@@ -6086,3 +6086,73 @@ func TestInterpreterDictionaryLookupLoadWhereStoreShareNestedScope(t *testing.T)
 	}
 	if context.DictionaryStack.Len() != 2 { t.Fatalf("dictionary stack depth after end = %d, want 2", context.DictionaryStack.Len()) }
 }
+
+
+func TestDictionaryLookupOperatorsRejectIncompleteContextsAtomically(t *testing.T) {
+	key := object.Object{Kind: object.LiteralNameKind, Value: "lookup_key"}
+	operators := []struct {
+		name string
+		call func(*ExecutionContext) error
+	}{
+		{"load", operatorLoad},
+		{"where", operatorWhere},
+	}
+	cases := []struct {
+		name string
+		build func(*testing.T) *ExecutionContext
+		wantOperand bool
+	}{
+		{
+			name: "nil execution context",
+			build: func(*testing.T) *ExecutionContext { return nil },
+		},
+		{
+			name: "missing operand stack",
+			build: func(t *testing.T) *ExecutionContext {
+				dictionaries, err := NewDictionaryStack(2)
+				if err != nil { t.Fatal(err) }
+				return &ExecutionContext{DictionaryStack: dictionaries}
+			},
+		},
+		{
+			name: "missing dictionary stack",
+			wantOperand: true,
+			build: func(t *testing.T) *ExecutionContext {
+				operands, err := NewOperandStack(2)
+				if err != nil { t.Fatal(err) }
+				if err := operands.Push(key); err != nil { t.Fatal(err) }
+				return &ExecutionContext{OperandStack: operands}
+			},
+		},
+		{
+			name: "malformed dictionary stack",
+			wantOperand: true,
+			build: func(t *testing.T) *ExecutionContext {
+				context, err := NewExecutionContext(2, 2, 10)
+				if err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+				context.DictionaryStack.values = append(context.DictionaryStack.values, nil)
+				return context
+			},
+		},
+	}
+	for _, operator := range operators {
+		for _, test := range cases {
+			t.Run(operator.name+"/"+test.name, func(t *testing.T) {
+				context := test.build(t)
+				if err := operator.call(context); err == nil {
+					t.Fatal("lookup operator accepted an incomplete execution context")
+				}
+				if test.wantOperand {
+					if got := context.OperandStack.Len(); got != 1 {
+						t.Fatalf("operand stack length = %d, want 1 after failure", got)
+					}
+					got, err := context.OperandStack.Peek(0)
+					if err != nil || !reflect.DeepEqual(got, key) {
+						t.Fatalf("operand after failure = %#v, err=%v; want original key %#v", got, err, key)
+					}
+				}
+			})
+		}
+	}
+}
