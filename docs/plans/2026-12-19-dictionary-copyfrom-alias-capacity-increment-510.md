@@ -5,13 +5,13 @@ Exercise CopyFrom when source and destination share composite references, when t
 
 ## Checklist
 - [x] Inspect CopyFrom snapshot, normalization, candidate-building, and capacity-check order.
-- [ ] Cover source/destination sharing the same composite payload.
-- [ ] Cover CopyFrom called with the same dictionary and verify no state changes.
-- [ ] Cover replacement at full capacity and insertion beyond capacity.
-- [ ] Cover capacity failure leaves destination entries and order unchanged.
-- [ ] Cover empty and zero-capacity dictionaries.
-- [ ] Cover Delete and retained external snapshots/aliases.
-- [ ] Reuse object/dictionary_test.go; no new test file.
+- [x] Cover source/destination sharing the same composite payload.
+- [x] Cover CopyFrom called with the same dictionary and verify no state changes.
+- [x] Cover replacement at full capacity and insertion beyond capacity.
+- [x] Cover capacity failure leaves destination entries and order unchanged.
+- [x] Cover empty and zero-capacity dictionaries.
+- [x] Cover Delete and retained external snapshots/aliases.
+- [x] Reuse object/dictionary_test.go; no new test file.
 - [ ] Run gofmt and focused/full Go tests.
 
 ## Expected semantics
@@ -23,3 +23,8 @@ Do not claim tests passed unless commands execute. CI failures do not block deve
 ## Current verification
 - Source inspection shows CopyFrom builds normalized snapshots and a candidate slice before assigning d.entries, so capacity errors should be atomic.
 - No production change is planned unless tests reveal a concrete defect.
+
+## Progress
+- Added TestDictionaryCopyFromAliasAndCapacitySemantics.
+- Covered shared Array payload identity, self-copy with a self-reference, replacement at full capacity, capacity-failure atomicity, zero-capacity behavior, and retained aliases after Delete.
+- No production change was required based on the inspected behavior.
