@@ -4872,3 +4872,36 @@ func TestParseNilReceiverReturnsSyntaxError(t *testing.T) {
 		t.Fatalf("Parse() error position = %+v, want zero position", syntaxErr.Position)
 	}
 }
+
+func TestNewWithMaxDepthNonPositiveUsesDefaultLimit(t *testing.T) {
+	// A non-positive explicit limit selects the documented default (256),
+	// rather than disabling the nesting guard or rejecting all composites.
+	makeNestedTokens := func(depth int) []lexer.Token {
+		tokens := make([]lexer.Token, 0, depth*2+2)
+		for i := 0; i < depth; i++ {
+			tokens = append(tokens, lexer.Token{Kind: lexer.ArrayStart})
+		}
+		tokens = append(tokens, lexer.Token{Kind: lexer.Integer, Value: int64(1)})
+		for i := 0; i < depth; i++ {
+			tokens = append(tokens, lexer.Token{Kind: lexer.ArrayEnd})
+		}
+		return append(tokens, lexer.Token{Kind: lexer.EOF})
+	}
+
+	for _, limit := range []int{0, -1} {
+		t.Run(fmt.Sprintf("limit_%d", limit), func(t *testing.T) {
+			if _, err := NewWithMaxDepth(makeNestedTokens(256), limit).Parse(); err != nil {
+				t.Fatalf("256-level nesting should fit the default limit: %v", err)
+			}
+			_, err := NewWithMaxDepth(makeNestedTokens(257), limit).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("257-level nesting error = %T %v, want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != "maximum composite nesting depth exceeded" {
+				t.Fatalf("error message = %q, want maximum composite nesting depth exceeded", syntaxErr.Message)
+			}
+		})
+	}
+}
+
