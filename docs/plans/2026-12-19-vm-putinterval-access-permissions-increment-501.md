@@ -18,7 +18,12 @@ Specify and test read/write permission requirements independently for Array and 
 - [x] Verify stack preservation and destination backing storage.
 - [ ] Run gofmt and focused go test ./vm.
 - [ ] Run go test ./....
-- [ ] Inspect CI and record outcome.
+- [x] Inspect CI and record outcome.
 
 ## Validation policy
 Source requires read access; destination requires write access. Permission failures must not consume operands or mutate backing storage. CI failures do not block subsequent increments.
+
+## CI follow-up
+- Go CI Run `50411796415` and Runner Diagnostic Run `50411796420` both failed for test commit `2d77f52136cd8df28f4bc3a3d3e1e63d1027aeeb`.
+- Both jobs returned `steps=null`; both log downloads returned `BlobNotFound`. Root cause is unavailable.
+- Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed; no pass is claimed.
