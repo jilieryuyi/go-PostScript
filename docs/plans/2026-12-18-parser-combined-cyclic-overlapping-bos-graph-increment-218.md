@@ -17,8 +17,8 @@ Exercise the interaction between BOS sequence cycles, partially overlapping obje
 
 - [x] Review clone preparation traversal and clone-time seen/populated ordering for sequence, object, and nested slice regions.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add combined graph regression test to existing `parser/parser_test.go`.
-- [ ] Update development plan, status, and log.
+- [x] Add `TestNewPreservesCombinedCyclicOverlappingBOSGraph` to existing `parser/parser_test.go`; covers A ↔ B sequence cycle, overlapping object-table offsets, nested self-referential `[]any`, shared nested `[]byte`, and source isolation.
+- [x] Update development plan, status, and log.
 - [ ] Run gofmt and Go tests if a runnable checkout is available; otherwise mark unverified.
 - [ ] Inspect CI diagnostics; CI failure must not block later increments.
 
