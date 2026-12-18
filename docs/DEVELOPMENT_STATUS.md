@@ -944,3 +944,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：c1e8313fd3fd648cc64bde48bafaf3c3a2a93534；格式整理提交：dcc4a5607b6f57dd71cd6fef71457ebbf11bfaab。
+
+## 2026-12-18 Parser atom payload validation matrix — Increment 145
+
+- [x] 扩展 TestParseRejectsMalformedAtomPayloads，增加 nil Integer / Real 和错误 LiteralName / ImmediatelyEvaluatedName payload。
+- [x] 所有非法 payload 用例前置合法 Integer，检查游标停在失败 Atom；错误位置与消息精确匹配。
+- [x] 重复 Parse 返回同一缓存错误对象，游标不变。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-atom-payload-matrix-increment-145.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：e3e278b259b1cd3d0a45c8008a4c50abd0510ac3；游标断言补充：c1b5dc7c5e6a01c698f5adfc722fdea2ca3036b9。
