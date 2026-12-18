@@ -1,3 +1,10 @@
+## 2026-12-18 — BOS empty-reference offset boundaries increment 89
+
+- Extended `TestParseBinaryArrayReferenceAtEndWithZeroLength` with zero-length reference offsets 0, interior offset 1, and exact-end offset 2.
+- Each case asserts successful parsing, an empty ArrayNode, and unchanged BinaryArrayReference offset/length metadata.
+- No production changes, no new test function or file. Test commit: `45f5e54e321c44bbf2a22ec57d9badff9a4f9cbe`; plan: `docs/plans/2026-12-18-parser-coverage-increment-89.md`.
+- Go tests and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
 ### Increment 88 — exact CI evidence
 
 - Runner Diagnostic Run `50285373447` (#1216), Job `155101832182`: failure; Jobs API returned `steps=null`, `logs_url=null`.
