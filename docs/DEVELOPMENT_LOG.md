@@ -1554,3 +1554,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 测试追加到 vm/vm_test.go；README、开发计划、状态与本增量归档同步更新。
 - Go CI `50269113932` 与 Runner Diagnostic `50269113824` 的 steps 均为 null；本地 clone 因 DNS 失败，未取得真实 Go 测试或格式化结果。
 - 归档：`docs/plans/2026-12-18-parser-coverage-increment-76.md`。
+
+
+## 2026-12-18 — VM execution loop increment 77
+
+- 新增 vm/execution.go：ExecutionStack、Interpreter 与对象程序执行循环；过程按源码顺序展开，可执行名称分派运算符或通过字典栈解析。
+- 在既有 vm/vm_test.go 增加过程顺序、字典名称解析、字面名称、未定义名称、预算耗尽和执行栈边界测试。
+- 新增增量计划归档。未执行 Go 测试、gofmt、race、vet、fuzz 或 coverprofile；CI 故障继续按要求不阻塞源码推进。
