@@ -3723,3 +3723,5 @@
 - Reused the existing test function and file; no production changes or additional test files.
 - Plan archive: `docs/plans/2026-12-19-vm-array-copy-empty-boundaries-increment-397.md`.
 - gofmt, focused VM tests, and `go test ./...` have not been executed through the GitHub editing workflow; validation remains unverified.
+
+- CI follow-up: Go CI run 50385270906 and Runner Diagnostic run 50385270967 both failed with job `steps=null`; no validation steps ran. This is the recurring CI/Runner infrastructure failure, not a code-test result; development remains non-blocking.
