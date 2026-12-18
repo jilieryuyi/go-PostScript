@@ -3207,7 +3207,7 @@ Make Dictionary Copy robust when the destination contains legacy/internal snapsh
 - [x] Keep tests in object/object_test.go; no new test file.
 - [x] Update cumulative plan, status, log, and this increment archive.
 - [ ] Run gofmt, focused object tests, and go test ./...; execution unverified.
-- [ ] Inspect push CI; CI failures do not block subsequent work.
+- [x] Push CI 已检查：Go CI Run 50391530148 与 Runner Diagnostic Run 50391529967 均 completed/failure；两者 Job steps=null，下载日志返回 BlobNotFound，未取得 Go 测试输出。不能据此归因为代码测试失败或通过；gofmt/测试仍未获得可验证结果，CI 不阻塞后续开发。
 
 ## Validation targets
 - Successful Copy collapses duplicate logical keys in a legacy destination before source merge.
