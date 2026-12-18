@@ -69,6 +69,7 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("count", operatorCount)
 	_ = registry.Register("countdictstack", operatorCountDictStack)
 	_ = registry.Register("dictstack", operatorDictStack)
+	_ = registry.Register("cleardictstack", operatorClearDictStack)
 	_ = registry.Register("countexecstack", operatorCountExecStack)
 	_ = registry.Register("execstack", operatorExecStack)
 	_ = registry.Register("add", operatorAdd)
@@ -425,16 +426,46 @@ func operatorBegin(c *ExecutionContext) error {
 }
 
 func operatorEnd(c *ExecutionContext) error {
-	if c.DictionaryStack.Len() == 0 {
+	if c.DictionaryStack == nil || c.DictionaryStack.Len() == 0 {
 		return ErrEmptyDictStack
 	}
-	// systemdict is the interpreter's permanent base dictionary. Once the
-	// user dictionary has been removed, another end must not remove it.
-	if c.SystemDictionary != nil && c.DictionaryStack.Len() == 1 {
+	// The initialized systemdict/userdict pair is permanent. Protect the
+	// complete base rather than allowing end to remove userdict.
+	permanentDepth := 0
+	if c.SystemDictionary != nil {
+		permanentDepth = 1
+		if c.UserDictionary != nil {
+			permanentDepth = 2
+		}
+	}
+	if c.DictionaryStack.Len() <= permanentDepth {
 		return ErrDictStackUnderflow
 	}
 	_, err := c.DictionaryStack.Pop()
 	return err
+}
+
+// operatorClearDictStack removes all temporary dictionaries while preserving
+// the permanent dictionaries installed by InitializeDictionaries.
+func operatorClearDictStack(c *ExecutionContext) error {
+	if c == nil || c.DictionaryStack == nil {
+		return fmt.Errorf("vm: cleardictstack requires an available dictionary stack")
+	}
+	permanentDepth := 0
+	if c.SystemDictionary != nil && c.DictionaryStack.Len() > 0 &&
+		c.DictionaryStack.values[0] == c.SystemDictionary {
+		permanentDepth = 1
+		if c.UserDictionary != nil && c.DictionaryStack.Len() > 1 &&
+			c.DictionaryStack.values[1] == c.UserDictionary {
+			permanentDepth = 2
+		}
+	}
+	for c.DictionaryStack.Len() > permanentDepth {
+		if _, err := c.DictionaryStack.Pop(); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func operatorCurrentDict(c *ExecutionContext) error {
