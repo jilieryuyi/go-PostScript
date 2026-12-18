@@ -1249,3 +1249,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试扩展提交：`9b5bb9c3f9ba7920296e32c81a653dfe45c8635a`；计划提交：`ca5dfd4130d6943d54141ac6eb6c885b58787660`。
 
+
+
+## 2026-12-18 BOS reference-path rollback on nested failure — Increment 169
+
+- [x] 检查既有递归引用路径与失败回滚测试，新增调用方预置标记的恢复场景。
+- [x] 构造两层 BOS 数组引用，并在深层以非法整数 payload 触发错误。
+- [x] 验证本轮递归新增的 path 标记在错误返回后被清理。
+- [x] 验证调用方预先提供的 `path[0]=false` 和 `path[77]=true` 原样保留。
+- [x] 验证失败后 path map 恰好保留两个调用方条目。
+- [x] 测试集中在 `parser/parser_test.go`，没有新增测试文件或生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-reference-path-rollback-increment-169.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 与覆盖率待真实执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`0007a66c69a0981ef20707f8c389e5e05d865ad7`；计划提交：`edca4d0a34c9fa64c80ab4636bb26d192e77860c`。
+
