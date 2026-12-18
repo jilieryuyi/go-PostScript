@@ -12,7 +12,7 @@ Lock down the dictionary `copy` operator when source and destination are the sam
 
 ## Checklist
 - [x] Inspect the latest `main` implementation of `operatorCopy` and `Dictionary.CopyFrom`.
-- [ ] Add self-copy access-mode matrix to existing VM tests.
+- [x] Extend the existing self-copy access-mode matrix with length/capacity invariants.
 - [x] Assert successful result identity and exact no-op dictionary state.
 - [x] Assert rejected self-copy preserves operands and dictionary state.
 - [x] Update cumulative status and development log.
