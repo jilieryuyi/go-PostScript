@@ -396,6 +396,54 @@ func TestParseCompositeDepthBoundary(t *testing.T) {
 	}
 }
 
+func TestParseMixedCompositeIllegalTokenBeforeEOFUnwindsAndCachesError(t *testing.T) {
+	position := func(offset int) lexer.Position {
+		return lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.ArrayStart, Start: position(0), End: position(1)},
+		{Kind: lexer.ProcedureStart, Start: position(1), End: position(2)},
+		{Kind: lexer.DictionaryStart, Start: position(2), End: position(4)},
+		{Kind: lexer.LiteralName, Text: "/k", Value: "k", Start: position(5), End: position(7)},
+		{Kind: lexer.ArrayStart, Start: position(8), End: position(9)},
+		{Kind: lexer.Integer, Text: "1", Value: int64(1), Start: position(9), End: position(10)},
+		{Kind: lexer.Illegal, Text: "@", Start: position(11), End: position(12)},
+		{Kind: lexer.EOF, Start: position(12), End: position(12)},
+	}
+	p := NewWithMaxDepth(tokens, 8)
+	program, firstErr := p.Parse()
+	if program != nil {
+		t.Fatalf("program = %#v, want nil", program)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("error type = %T (%v), want *SyntaxError", firstErr, firstErr)
+	}
+	if syntaxErr.Message != "illegal token" {
+		t.Errorf("error message = %q, want illegal token", syntaxErr.Message)
+	}
+	if syntaxErr.Position != tokens[6].Start {
+		t.Errorf("error position = %+v, want illegal token start %+v", syntaxErr.Position, tokens[6].Start)
+	}
+	if p.pos != 0 {
+		t.Errorf("cursor after nested illegal token = %d, want outer Array start 0", p.pos)
+	}
+	if p.depth != 0 {
+		t.Errorf("depth after nested illegal token = %d, want 0", p.depth)
+	}
+
+	secondProgram, secondErr := p.Parse()
+	if secondProgram != nil {
+		t.Errorf("repeated Parse program = %#v, want nil", secondProgram)
+	}
+	if secondErr != firstErr {
+		t.Errorf("repeated Parse error = %v, want cached error %v", secondErr, firstErr)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("state after cached illegal-token failure: cursor=%d depth=%d, want 0/0", p.pos, p.depth)
+	}
+}
+
 func TestParseMixedCompositeEOFUnwindsAndCachesError(t *testing.T) {
 	source := "[{<< /key [1"
 	tokensWithEOF, err := lexer.New([]byte(source)).All()
