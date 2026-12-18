@@ -2048,3 +2048,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run 50325570393 / Job 155239434203 与 Runner Diagnostic Run 50325570239 / Job 155239426320 均 completed / failure；Jobs API 返回空 steps 数组，没有可用步骤级日志。
 - 该 CI 结果不能证明测试通过或失败；本地 gofmt、定向测试、全量测试和覆盖率仍未执行，状态为未验证。
 - 增量 222 的计划、测试代码及文档归档已完成；CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Lexer byte-classifier domain — Increment 223
+
+- [x] 已归档计划：`docs/plans/2026-12-18-lexer-byte-classifier-domain-increment-223.md`。
+- [x] 在既有 `lexer/lexer_test.go` 新增 `TestLexerByteClassifiersCoverEveryByte`，完整遍历 0..255。
+- [x] 分别验证六种 PostScript 空白字节和十种语法分隔符；高位字节不得误判为空白或分隔符。
+- [x] 无生产代码修改、无新增测试文件。
+- [ ] gofmt、定向测试、全量测试、Race / Vet 和覆盖率尚未执行，未验证；Lexer / Parser 100% 覆盖率目标仍未验收。
