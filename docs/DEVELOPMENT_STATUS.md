@@ -472,3 +472,12 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - [x] 在 `TestNestedCompositeFailureRollsBackEveryEnclosingCursor` 增加嵌套 Procedure 失败场景，验证外层游标与 depth 恢复。
 - [x] 全部复用 `parser/parser_test.go`，未新增测试文件。
 - [ ] gofmt、Parser 定向测试、`go test ./...` 和覆盖率尚未执行；100% 覆盖率未验收。
+
+
+## CI result — increment 120
+
+- Test commit: `5980cb3f6a14188f6471b10abc896877f50c2b07`.
+- Go CI Run `50295026034` (#1647), Job `155134505253`: completed / failure; `steps=null`.
+- Runner Diagnostic Run `50295025915` (#1261), Job `155134479112`: completed / failure; `steps=null`.
+- No step output was exposed; workflow failure does not establish whether Go tests ran or whether the change passed.
+- Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
