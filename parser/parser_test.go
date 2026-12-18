@@ -7546,3 +7546,99 @@ func TestParseHomogeneousNumberArrayEmptyAndDepthBoundary(t *testing.T) {
 		t.Errorf("depth-limit position = %+v, want %+v", syntaxErr.Position, position)
 	}
 }
+
+
+// TestParseObjectBinaryPayloadFailuresPreserveCursor verifies that malformed
+// binary-backed tokens never consume the token before returning an error.
+func TestParseObjectBinaryPayloadFailuresPreserveCursor(t *testing.T) {
+	position := lexer.Position{Offset: 29, Line: 5, Column: 7}
+	tests := []struct {
+		name  string
+		token lexer.Token
+	}{
+		{
+			name:  "nil binary sequence",
+			token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: (*lexer.BinaryObjectSequence)(nil), Start: position},
+		},
+		{
+			name: "invalid referenced BOS object",
+			token: lexer.Token{
+				Kind: lexer.BinaryObjectSequence,
+				Value: &lexer.BinaryObjectSequence{
+					TopLevelCount: 1,
+					Objects:       []lexer.BinaryObject{{Type: 7}},
+				},
+				Start: position,
+			},
+		},
+		{
+			name:  "invalid homogeneous payload",
+			token: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []int64{1}, Start: position},
+		},
+		{
+			name:  "invalid homogeneous element",
+			token: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(1), "bad"}, Start: position},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New([]lexer.Token{tt.token, {Kind: lexer.EOF}})
+			_, firstErr := p.parseObject()
+			if firstErr == nil {
+				t.Fatal("parseObject() error = nil, want malformed binary payload error")
+			}
+			if p.pos != 0 {
+				t.Fatalf("cursor after failed parseObject = %d, want 0", p.pos)
+			}
+			_, secondErr := p.parseObject()
+			if secondErr == nil || secondErr.Error() != firstErr.Error() {
+				t.Fatalf("repeated parseObject error = %v, want stable error %v", secondErr, firstErr)
+			}
+			if p.pos != 0 {
+				t.Errorf("cursor after repeated failure = %d, want 0", p.pos)
+			}
+		})
+	}
+}
+
+// TestParseObjectBinaryPayloadSuccessConsumesExactlyOneToken protects the
+// successful cursor contract for the two binary-backed array token kinds.
+func TestParseObjectBinaryPayloadSuccessConsumesExactlyOneToken(t *testing.T) {
+	tests := []struct {
+		name  string
+		token lexer.Token
+	}{
+		{
+			name: "binary object sequence",
+			token: lexer.Token{
+				Kind: lexer.BinaryObjectSequence,
+				Value: &lexer.BinaryObjectSequence{
+					TopLevelCount: 1,
+					Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+				},
+			},
+		},
+		{
+			name:  "homogeneous number array",
+			token: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(7), float64(1.5)}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New([]lexer.Token{tt.token, {Kind: lexer.EOF}})
+			node, err := p.parseObject()
+			if err != nil {
+				t.Fatalf("parseObject() error = %v", err)
+			}
+			if node.Kind != ArrayNode {
+				t.Errorf("node kind = %v, want ArrayNode", node.Kind)
+			}
+			if p.pos != 1 {
+				t.Fatalf("cursor after successful parseObject = %d, want 1", p.pos)
+			}
+			if tok, ok := p.current(); !ok || tok.Kind != lexer.EOF {
+				t.Errorf("current token after parse = %#v, ok=%v; want EOF", tok, ok)
+			}
+		})
+	}
+}
