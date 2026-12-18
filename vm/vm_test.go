@@ -8281,3 +8281,121 @@ func TestDictionaryOperatorsRejectNullKeysAtomicallyAcrossVMEntryPoints(t *testi
 		})
 	}
 }
+
+
+func TestInterpreterNestedScopesResolveCanonicalNameAliases(t *testing.T) {
+	context, err := NewExecutionContext(20, 6, 120)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	interpreter, err := NewInterpreter(context, registry, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyString := object.Object{Kind: object.StringKind, Value: "increment_330_scope_alias"}
+	keyName := object.Object{Kind: object.NameKind, Value: "increment_330_scope_alias", Executable: true}
+	keyLiteral := object.Object{Kind: object.LiteralNameKind, Value: "increment_330_scope_alias"}
+	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+	executable := func(name string) object.Object {
+		return object.Object{Kind: object.NameKind, Value: name, Executable: true}
+	}
+	inner, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerObject := object.Object{Kind: object.DictionaryKind, Value: inner}
+	if err := context.UserDictionary.Put(keyString, value(10)); err != nil {
+		t.Fatal(err)
+	}
+	// The inner key deliberately uses a different object kind from userdict.
+	if err := inner.Put(keyName, value(20)); err != nil {
+		t.Fatal(err)
+	}
+
+	program := &object.Program{Objects: []object.Object{
+		innerObject, executable("begin"),
+		keyName, // executable lookup resolves the nearest alias in inner
+		keyString, executable("where"),
+		innerObject, keyLiteral, executable("undef"),
+		keyName, // deleting inner reveals outer StringKind definition
+		keyString, value(30), executable("store"),
+		executable("end"),
+		keyName, // final lookup sees the updated outer definition
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute nested alias transitions: %v", err)
+	}
+
+	if inner.Len() != 0 {
+		t.Fatalf("inner dictionary length after undef = %d, want 0", inner.Len())
+	}
+	if got, found, err := context.UserDictionary.Get(keyLiteral); err != nil || !found || got.Value != int64(30) {
+		t.Fatalf("outer alias after store = %#v found=%v err=%v, want 30", got, found, err)
+	}
+	if context.DictionaryStack.Len() != 2 {
+		t.Fatalf("dictionary stack depth = %d, want permanent depth 2", context.DictionaryStack.Len())
+	}
+
+	// Stack order (bottom to top): inner lookup, where dictionary, where bool,
+	// outer lookup after undef, final lookup after store.
+	if context.OperandStack.Len() != 5 {
+		t.Fatalf("operand stack length = %d, want 5", context.OperandStack.Len())
+	}
+	for index, want := range []int64{20, 10, 30} {
+		var got object.Object
+		switch index {
+		case 0:
+			got, err = context.OperandStack.At(4)
+		case 1:
+			got, err = context.OperandStack.At(1)
+		case 2:
+			got, err = context.OperandStack.At(0)
+		}
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("lookup result %d = %#v err=%v, want %d", index, got, err, want)
+		}
+	}
+	whereFound, _ := context.OperandStack.At(2)
+	whereDictionary, _ := context.OperandStack.At(3)
+	if whereFound.Kind != object.BooleanKind || whereFound.Value != true ||
+		whereDictionary.Kind != object.DictionaryKind || whereDictionary.Value != inner {
+		t.Fatalf("where for inner alias = %#v, %#v; want inner and true", whereDictionary, whereFound)
+	}
+}
+
+func TestDefRequiresLiteralNameWhileStoreAcceptsStringAlias(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyString := object.Object{Kind: object.StringKind, Value: "increment_330_def_form"}
+	keyLiteral := object.Object{Kind: object.LiteralNameKind, Value: "increment_330_def_form"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(41)}
+
+	if err := context.OperandStack.Push(keyString); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(value); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	if err := registry.Execute("def", context); err == nil {
+		t.Fatal("def accepted StringKind key; want literal-name syntax enforcement")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatal("def consumed operands after rejecting non-literal name")
+	}
+	if _, found, err := context.UserDictionary.Get(keyLiteral); err != nil || found {
+		t.Fatalf("def rejection mutated userdict: found=%v err=%v", found, err)
+	}
+
+	// store is a general scalar-key operation and shares canonical name identity.
+	if err := registry.Execute("store", context); err != nil {
+		t.Fatalf("store rejected scalar string key: %v", err)
+	}
+	if got, found, err := context.UserDictionary.Get(keyLiteral); err != nil || !found || got.Value != int64(41) {
+		t.Fatalf("store(string alias) = %#v found=%v err=%v, want 41", got, found, err)
+	}
+}
