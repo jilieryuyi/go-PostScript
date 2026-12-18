@@ -1,21 +1,23 @@
 name: Runner Diagnostic
 
-# Run this smoke test on demand; the canonical Go CI already validates pushes.
+# Probe the lightweight hosted-runner pool independently from the standard image.
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/runner-diagnostic.yml'
   workflow_dispatch:
 
 permissions: {}
 
-# Keep this diagnostic to one inexpensive Linux job. The previous four-platform
-# fan-out obscured whether a single GitHub-hosted runner could be allocated.
 jobs:
-  ubuntu-runner-smoke-test:
-    runs-on: ubuntu-24.04
+  ubuntu-slim-runner-smoke-test:
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
-      - name: Confirm Ubuntu runner started
+      - name: Confirm lightweight hosted runner started
         run: |
-          echo "GitHub Actions Ubuntu runner started"
+          echo "GitHub Actions ubuntu-slim runner started"
           echo "Runner OS: $RUNNER_OS"
           echo "Runner architecture: $RUNNER_ARCH"
           date -u
