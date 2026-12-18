@@ -3055,3 +3055,11 @@
 ### Increment 340 — CI and runtime validation diagnosis
 - Go CI run `50370420649` (job `155395540185`) and Runner Diagnostic run `50370420801` (job `155395540608`) both failed with no steps/logs; no Go test output is available.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified. Runner startup failure is non-blocking.
+
+
+### Increment 341 — Cyclic references and cross-kind nesting
+- Added mutual Dictionary cycle identity/mutation coverage, CopyFrom cyclic graph pointer preservation, and Array/Procedure nested Dictionary identity coverage in existing `object/object_test.go`.
+- Tests explicitly remove the cycle edges after assertions and do not claim reference counting or garbage-collection behavior.
+- Plan: `docs/plans/2026-12-19-dictionary-cyclic-reference-increment-341.md`.
+- Test commits: `65470ae6ddb872f8e9322de5c6b63729bcbc2127`, `8e6c307c870f5780bf6ed60b570303579e4613cc`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified.
