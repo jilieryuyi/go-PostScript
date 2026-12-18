@@ -20,7 +20,9 @@ Close gaps left by the sampled unsupported-type checks in Increment 172 by exhau
 - Each case supplies opaque payload and maximal length metadata, then checks exact unsupported-type diagnostic, source position, and unchanged caller-owned path map.
 - The implemented type codes 0–6, 9, and 10 are deliberately excluded from the unsupported matrix.
 - Reused `parser/parser_test.go`; no production code changes and no additional test file.
-- Test commit: `8e5b640457cb5350b10f6ce12839c08aad4310f2`.
+- Test implementation commit: `8e5b640457cb5350b10f6ce12839c08aad4310f2`.
+- Post-write review found escaped newline text in the test block; corrected in `5850ed0ef3d7828eeba4a084b7fdb68fbcc45ca1` and `ebc79c19bdbf0195bffbdc0c7c5fa8ff953e37a3`. A subsequent repository read confirms normal source line breaks.
+- Plan/status/log archive commits: `84d3118b9511f0c555ed7881fbfbd688e1320220`, `774d29c8ae0233287e87292a13cf812da35ee7e7`, `beba479df9812493c6dde67d57b9e49a7229fcaa`, and `feb44e4862bf738745c81ff2c92f4d6fc776cce7`.
 
 ## Verification
 Go execution is not available through the GitHub file-editing connector in this session. Formatting, focused/full tests, race/vet, and coverage remain unverified; no passing result is claimed.
