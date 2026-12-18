@@ -93,3 +93,13 @@ Increment 100 CI IDs: Runner Diagnostic Run `50288962512` (#1228), Job `15511397
 - [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：bc54696e20d471746c53070c73be972cf975b847；计划：docs/plans/2026-12-18-parser-coverage-increment-101.md。
+
+
+### Increment 101 — CI 验证状态
+
+- [x] 复核 Go CI #1615 / Runner Diagnostic #1229。
+- [x] 确认两个 Job 均无 steps 和日志 URL。
+- [ ] gofmt / go test ./parser / go test ./...：未取得真实执行结果。
+- [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：bc54696e20d471746c53070c73be972cf975b847；计划：docs/plans/2026-12-18-parser-coverage-increment-101.md。
