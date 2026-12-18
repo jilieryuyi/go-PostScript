@@ -1097,3 +1097,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Go CI #1409 and Runner Diagnostic #739 failed without job steps or logs. No Go test or coverage command ran.
 - P24-05 remains pending; no repeated retry was issued for the no-step runner failure.
+
+## 2026-12-18 — Parser binary-sequence fallback graph-clone coverage increment 25
+
+- Extended the existing `TestCloneTokenValueWithoutSliceRegionRegistry` in `parser/parser_test.go` with a binary-sequence graph-clone case.
+- The case checks distinct/shared clone identity, full-capacity object copying, nested byte-slice detachment, and a recursive back-reference in the capacity tail.
+- No production code or additional test file was added. Go execution and coverprofiles remain pending.
