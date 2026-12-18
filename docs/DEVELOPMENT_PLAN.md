@@ -1104,3 +1104,12 @@ go test -cover ./...
 - L52-01 至 L52-05、L52-07：已完成；审计 advanceOpaque / advance 的 pendingCR 状态，增加非 LF 延续路径回归，覆盖普通 advance 与 opaque advance，并验证随后 LF 正常开始下一行；测试集中在 lexer/lexer_test.go。
 - L52-06：待执行；需要真实运行 Lexer tests 并采集 coverprofile。
 - 本轮仅修改 Lexer 测试与开发文档，无生产代码改动、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-53：Parser payload graph discovery guards
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-53.md
+
+- P53-01 至 P53-06、P53-08：已完成；覆盖 prepareTokenSliceClones 对 nil / 零容量切片、nil BOS、nil Objects、BOS 自引用及空根输入的发现保护；测试集中在 parser/parser_test.go。
+- P53-07：待执行；需要真实运行 Parser tests 并采集 coverprofile。
+- 本轮仅增加 Parser 测试与计划文档，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未测量、未验收。
