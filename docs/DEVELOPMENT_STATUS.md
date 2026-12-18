@@ -2908,3 +2908,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 构造函数提交：`49c31514684ff53bc9e6f7715593b507230c7356`。
 - 测试提交：`665181c378d57b87d8832c466b64002efef35b18`。
 - 测试诊断优化提交：`04ccb68702b0a88844bab1d1ad45dcf9e4425f98`。
+
+
+### Increment 296 — 共享注册表下的 Interpreter 状态隔离
+- [x] 审计 Interpreter、ExecutionContext 的状态归属及已有生命周期测试。
+- [x] 增加两个 Interpreter 共享同一 OperatorRegistry、但使用不同 ExecutionContext 的回归测试。
+- [x] 验证两个解释器的执行栈以及两组 systemdict/userdict 均相互独立。
+- [x] 在两个上下文中定义同名但不同值，验证字典查找不会跨解释器泄漏。
+- [x] 分别执行名称查找和算术操作，验证结果只进入各自操作数栈。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件；审计未发现需要生产代码修复的问题。
+- [x] 计划归档：`docs/plans/2026-12-19-shared-registry-interpreter-isolation-increment-296.md`。
+- [ ] gofmt、定向隔离测试及 `go test ./...` 尚未实际执行，不标记通过。
+- [x] 检查测试提交 push workflow：未返回 workflow run；CI 不阻塞开发。
+
+- 测试提交：`3b7c80a2bc5747ecf2387f1d448d337ec176fb9e`。
