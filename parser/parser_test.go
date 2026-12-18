@@ -3054,6 +3054,51 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 			t.Errorf("re-expanded branch %d = %#v, want one integer %d", i, child, want)
 		}
 	}
+
+	// A completed two-node cycle in the first sibling must also be cleaned
+	// when a later sibling fails. Retrying with the same path map must expand
+	// both branches afresh rather than mistaking the cycle root for a back-edge.
+	cyclicSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 1, Value: "invalid integer payload"},
+		},
+	}
+	cyclicPath := make(map[int]bool)
+	if _, err := binaryObjectNode(cyclicSequence, 0, cyclicPath, 1, position, position, 8); err == nil {
+		t.Fatal("expected later malformed sibling to fail after first sibling cycle completed")
+	}
+	if len(cyclicPath) != 0 {
+		t.Fatalf("reference path leaked after cyclic sibling followed by failure: %#v", cyclicPath)
+	}
+
+	cyclicSequence.Objects[4] = lexer.BinaryObject{Type: 1, Value: int64(11)}
+	cyclicNode, err := binaryObjectNode(cyclicSequence, 0, cyclicPath, 1, position, position, 8)
+	if err != nil {
+		t.Fatalf("retry after repairing sibling following cycle: %v", err)
+	}
+	if len(cyclicPath) != 0 {
+		t.Fatalf("reference path leaked after cyclic retry: %#v", cyclicPath)
+	}
+	if cyclicNode.Kind != ArrayNode || len(cyclicNode.Children) != 2 {
+		t.Fatalf("cyclic retry root = %#v, want two siblings", cyclicNode)
+	}
+	cycleBranch, scalarBranch := cyclicNode.Children[0], cyclicNode.Children[1]
+	if cycleBranch.Kind != ArrayNode || len(cycleBranch.Children) != 1 ||
+		cycleBranch.Children[0].Kind != ArrayNode || len(cycleBranch.Children[0].Children) != 1 ||
+		cycleBranch.Children[0].Children[0].Kind != ArrayNode ||
+		len(cycleBranch.Children[0].Children[0].Children) != 0 {
+		t.Fatalf("cycle sibling did not independently re-expand and close: %#v", cycleBranch)
+	}
+	if scalarBranch.Kind != ArrayNode || len(scalarBranch.Children) != 1 ||
+		scalarBranch.Children[0].Kind != AtomNode ||
+		scalarBranch.Children[0].Token.Kind != lexer.Integer ||
+		scalarBranch.Children[0].Token.Value != int64(11) {
+		t.Fatalf("repaired sibling = %#v, want nested integer 11", scalarBranch)
+	}
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
