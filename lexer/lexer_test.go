@@ -5747,6 +5747,85 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 }
 
 
+func TestLexBOSObjectRecordAndStringDataBoundaries(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			extendedHeader := func(totalSize uint32) []byte {
+				header := []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
+				binary.BigEndian.PutUint16(header[1:3], 1)
+				if encoding.little {
+					binary.LittleEndian.PutUint16(header[1:3], 1)
+					binary.LittleEndian.PutUint32(header[4:8], totalSize)
+				} else {
+					binary.BigEndian.PutUint32(header[4:8], totalSize)
+				}
+				return header
+			}
+			decodeError := func(t *testing.T, payload []byte, totalSize uint32, wantMessage string) {
+				t.Helper()
+				source := append(extendedHeader(totalSize), payload...)
+				lexer := New(source)
+				_, err := lexer.Next()
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, wantMessage) {
+					t.Fatalf("Next() error = %v, want %q", err, wantMessage)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+				}
+				if lexer.off != 8 || lexer.position() != (Position{Offset: 8, Line: 1, Column: 9}) {
+					t.Errorf("lexer position after decode error = %+v (offset %d), want offset 8 / 1:9", lexer.position(), lexer.off)
+				}
+			}
+
+			t.Run("string-starts-at-record-boundary", func(t *testing.T) {
+				record := bosObject(5, 1, 8, encoding.little)
+				payload := append(record, 'x')
+				tokens, err := New(append(extendedHeader(17), payload...)).All()
+				if err != nil {
+					t.Fatalf("decode string at exact record boundary: %v", err)
+				}
+				if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+					t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+				}
+				seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+				if !ok || len(seq.Objects) != 1 || seq.Objects[0].Value != "x" {
+					t.Errorf("decoded sequence = %#v, want one String(\"x\")", tokens[0].Value)
+				}
+				if tokens[0].End != (Position{Offset: 17, Line: 1, Column: 18}) || tokens[1].Start != tokens[0].End {
+					t.Errorf("BOS/EOF boundary = %+v / %+v, want offset 17", tokens[0].End, tokens[1].Start)
+				}
+			})
+
+			t.Run("string-overlaps-partial-record-region", func(t *testing.T) {
+				record := bosObject(5, 1, 4, encoding.little)
+				decodeError(t, record, 16, "object-record region ends in a partial record")
+			})
+
+			t.Run("string-offset-at-payload-end", func(t *testing.T) {
+				record := bosObject(5, 1, 8, encoding.little)
+				decodeError(t, record, 16, "string offset is outside sequence bounds")
+			})
+
+			t.Run("string-offset-beyond-payload", func(t *testing.T) {
+				record := bosObject(5, 1, 9, encoding.little)
+				decodeError(t, record, 16, "string offset is outside sequence bounds")
+			})
+		})
+	}
+}
+
 func TestLexBOSExtendedTotalLengthPayloadBoundaries(t *testing.T) {
 	encodings := []struct {
 		name      string
