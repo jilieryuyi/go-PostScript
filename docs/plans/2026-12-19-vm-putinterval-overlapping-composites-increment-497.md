@@ -15,7 +15,12 @@ Lock down snapshot semantics when source and destination Array/String objects sh
 - [x] Add overlap tests for managed Array, inline Array, and String.
 - [ ] Run gofmt and focused go test ./vm.
 - [ ] Run go test ./....
-- [ ] Inspect CI and record observed outcome.
+- [x] Inspect CI and record observed outcome.
+
+## CI follow-up
+- Go CI Run `50411023776` and Runner Diagnostic Run `50411023860` both failed for test commit `f004ae75`.
+- Both jobs returned `steps=null`; both log downloads returned `BlobNotFound`. The actual failure cause is unavailable.
+- Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed; no test pass is claimed.
 
 ## Validation policy
 The operator currently snapshots source values/bytes before destination writes. Tests should prove that overlapping writes behave as if the source were copied before mutation. Do not claim local tests passed unless actually run.
