@@ -2149,6 +2149,9 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		{byte(lexer.BinaryObjectSequence), 8},
 		{byte(lexer.BinaryObjectSequence), 41},
 		{byte(lexer.BinaryObjectSequence), 117}, // valid top-level array reference to an integer
+		{byte(lexer.BinaryObjectSequence), 161}, // valid top-level array reference to the following integer
+		{byte(lexer.BinaryObjectSequence), 172}, // self-referential top-level array with a valid second root
+		{byte(lexer.BinaryObjectSequence), 62},  // empty array reference exactly at the sequence end
 		{byte(lexer.HomogeneousNumberArray), 0x7f},
 		{byte(lexer.EOF), byte(lexer.Integer)},
 		{byte(lexer.Kind(255))},
@@ -3960,6 +3963,26 @@ func TestBinaryObjectNodeRejectsInvalidLengthMetadata(t *testing.T) {
 				t.Fatal("expected inconsistent length metadata to be rejected")
 			}
 		})
+	}
+}
+
+func TestBinaryObjectNodeAcceptsEmptyArrayReferenceAtSequenceEnd(t *testing.T) {
+	position := lexer.Position{Offset: 23, Line: 4, Column: 6}
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: int64(9)},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
+		},
+	}
+	node, err := binaryObjectNode(seq, 1, nil, 1, position, position, 8)
+	if err != nil {
+		t.Fatalf("empty array reference at sequence end rejected: %v", err)
+	}
+	if node.Kind != ArrayNode || node.Token.Kind != lexer.ArrayStart || len(node.Children) != 0 {
+		t.Fatalf("node = %#v, want empty array node", node)
+	}
+	if node.Token.Value != (lexer.BinaryArrayReference{Offset: 2, Length: 0}) {
+		t.Fatalf("array reference payload = %#v, want end-exclusive empty range", node.Token.Value)
 	}
 }
 
