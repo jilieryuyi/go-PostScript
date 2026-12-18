@@ -693,6 +693,46 @@ func TestNestedStoppedScopesCatchStopAtInnermostBoundary(t *testing.T) {
 	}
 }
 
+func TestStopInsideStoppedPreservesEnclosingRepeatScope(t *testing.T) {
+	context,err:=NewExecutionContext(16,2,120)
+	if err!=nil { t.Fatal(err) }
+	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),40)
+	if err!=nil { t.Fatal(err) }
+	stoppedBody:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{
+		{Kind:object.NameKind,Value:"stop",Executable:true},
+	}}
+	repeatBody:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{
+		stoppedBody,
+		{Kind:object.NameKind,Value:"stopped",Executable:true},
+		{Kind:object.IntegerKind,Value:int64(1)},
+		{Kind:object.NameKind,Value:"add",Executable:true},
+	}}
+	program:=&object.Program{Objects:[]object.Object{
+		{Kind:object.IntegerKind,Value:int64(0)},
+		{Kind:object.IntegerKind,Value:int64(2)},
+		repeatBody,
+		{Kind:object.NameKind,Value:"repeat",Executable:true},
+	}}
+	if err:=interpreter.Execute(program);err!=nil { t.Fatal(err) }
+	want:=[]object.Object{
+		{Kind:object.BooleanKind,Value:true},
+		{Kind:object.BooleanKind,Value:true},
+		{Kind:object.IntegerKind,Value:int64(2)},
+	}
+	if context.OperandStack.Len()!=len(want) {
+		t.Fatalf("operand depth after stopped repeat = %d, want %d",context.OperandStack.Len(),len(want))
+	}
+	for depth:=0;depth<len(want);depth++ {
+		got,peekErr:=context.OperandStack.Peek(len(want)-1-depth)
+		if peekErr!=nil||got.Kind!=want[depth].Kind||got.Value!=want[depth].Value {
+			t.Fatalf("stopped repeat result %d = %#v, %v; want %#v",depth,got,peekErr,want[depth])
+		}
+	}
+	if interpreter.ExecutionStack.Len()!=0 {
+		t.Fatalf("stopped repeat left execution entries: %d",interpreter.ExecutionStack.Len())
+	}
+}
+
 func TestStoppedExecutionErrorClearsScopeAndRestoresPreviousExecutionStack(t *testing.T) {
 	context,_:=NewExecutionContext(8,2,30)
 	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),12)
