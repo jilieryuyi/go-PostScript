@@ -24,9 +24,9 @@ Align dictionary key handling with PostScript Language Reference third-edition s
 - [x] Add regression tests for string/name/encoded-name aliases, case sensitivity, null rejection, unresolved encoded names, and CopyFrom atomicity in existing object/object_test.go.
 - [x] Implement canonical name-key conversion, ignore name literal/executable attributes, resolve encoded names, and reject null keys in object/dictionary.go.
 - [x] Update existing tests that incorrectly treated name attributes as distinct or null as a valid key; retain all tests in the existing object test file.
-- [ ] Run gofmt, focused object tests, and go test ./...; record only observed results.
+- [ ] Run gofmt, focused object tests, and go test ./...; not executed. CI jobs exposed no steps/logs and a local git clone failed because github.com DNS resolution is unavailable; runtime validation remains unverified.
 - [x] Archive implementation outcome and CI diagnosis in development status and log.
-- [ ] If CI runner startup fails, document missing execution evidence and continue development.
+- [x] Record CI runner startup failure and local network limitation; development continues.
 
 ## Validation
 - A string key and a name with identical characters must address the same entry.
