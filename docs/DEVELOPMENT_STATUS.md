@@ -2177,3 +2177,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Go CI Run 50328430501 / Job 155249382813、Runner Diagnostic Run 50328430477 / Job 155249381639 均失败；Jobs API 返回空 steps，没有步骤级日志可用于定位。
 - 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率仍未执行；运行验证状态未确认。
+
+
+## 2026-12-18 BOS 重复系统名称解析 — Increment 231
+
+- [x] 新增相同系统名称索引的 Type 3 / Type 6 双对象测试。
+- [x] 验证 Resolver 对每个对象分别调用一次，并将各次返回值写入对应对象。
+- [x] 覆盖四种 BOS 编码，检查 BOS 后续普通 Name Token 的准确偏移及 EOF。
+- [x] 测试集中在 `lexer/lexer_test.go`，未新增测试文件。
+- [ ] 本地 gofmt、测试执行和覆盖率尚未验证。
