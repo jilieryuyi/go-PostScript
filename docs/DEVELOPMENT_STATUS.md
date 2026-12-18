@@ -1,3 +1,16 @@
+## 2026-12-18 Parser nested BOS array 属性增量 85
+
+- [x] 审计现有 BOS Type 9 属性测试，确认嵌套数组层级未覆盖。
+- [x] 增加 executable 外层数组 -> literal 内层数组场景。
+- [x] 增加 literal 外层数组 -> executable 内层数组场景。
+- [x] 断言嵌套 ArrayNode 属性及共享整数对象物化结果。
+- [x] 测试集中在 parser/parser_test.go，无新增测试函数、测试文件或生产代码修改。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：ffddfee715a8626ce5356ac5e3de1551a6cd44a4；计划：docs/plans/2026-12-18-parser-coverage-increment-85.md。
+
 ### Increment 84 — CI 验证状态
 
 - [x] 复核 Go CI #1598 / Runner Diagnostic #1212。
