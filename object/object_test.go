@@ -2500,7 +2500,9 @@ func TestArrayAndProcedureCanRetainNestedDictionaryIdentity(t *testing.T) {
 	gotNested, ok := gotProcedure.Children[0].Children[0].Value.(*Dictionary)
 	if !ok || gotNested != nested { t.Fatalf("nested dictionary identity = %p (%T), want %p", gotNested, gotProcedure.Children[0].Children[0].Value, nested) }
 
-	gotProcedure.Children[0].Children[0].Value.(*Dictionary).Put(stateKey, Object{Kind: IntegerKind, Value: int64(6)})
+	if err := gotNested.Put(stateKey, Object{Kind: IntegerKind, Value: int64(6)}); err != nil {
+		t.Fatalf("mutate nested dictionary through Procedure -> Array: %v", err)
+	}
 	state, found, err := nested.Get(stateKey)
 	if err != nil || !found || state.Value != int64(6) {
 		t.Fatalf("mutation through Procedure -> Array -> Dictionary not shared: %#v found=%v err=%v", state, found, err)
