@@ -1037,3 +1037,9 @@
 - Plan: `docs/plans/2026-12-18-lexer-nonascii-name-positions-increment-186.md`.
 - Test commit: `7047553bc851075be20191cbdd9ee7110632a953`; plan commit: `8bac47e01b54ccf1eab2e5a1c604ab46a11019af`.
 - gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
+
+### Increment 186 — CI verification
+
+- Runner Diagnostic Run `50312099955` (#1346) and Go CI Run `50312099975` (#1732) completed as failure.
+- Both jobs exposed no steps and log downloads returned `BlobNotFound`; no Go command output is available.
+- Tests and coverage remain unverified; infrastructure/log failure does not block the next increment.
