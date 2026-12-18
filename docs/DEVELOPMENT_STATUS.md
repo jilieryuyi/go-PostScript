@@ -1346,3 +1346,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-composite-decode-ast-integration-increment-176.md。
 - [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - 测试提交：cf527b21c37f8cb9f57db3f63f80233ff9da28a8；计划提交：40e01cc568ff31d12de457f3e489e21f0f3171ee。
+
+
+## 2026-12-18 BOS empty character objects and data-boundary integration — Increment 177
+
+- [x] 新增真实 BOS 字节流端到端测试，验证两个零长度 String 不消费字符数据区，并且后续 LiteralName 仍正确解码为 `z`。
+- [x] 四种 token 变体 128–131 均执行相同场景；空字符串记录的 value 字段故意设为 UINT32_MAX，以验证零长度时忽略该字段。
+- [x] 审计确认零长度 Name 是保留编码并由 Lexer 拒绝，因此测试不构造非法空名称。
+- [x] 测试集中于 parser/parser_test.go，复用 bosParserObject；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-empty-character-data-boundary-increment-177.md。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- 测试提交：4b05f2d6273933c5693eab7c9a7a14d6bf755559、4e33929e460b64e3cbe5587474687497fd4e4519；计划提交：086ba880ad9f6c7ad349a56ff38fa94e0dd48442。
