@@ -19,9 +19,9 @@ Verify that a combined end/cleardictstack sequence followed by an execution erro
 ## Checklist
 - [x] Audit existing backing-slot cleanup and Execute rollback tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused integration test to existing `vm/vm_test.go`.
-- [ ] Run gofmt, focused VM test, and `go test ./...`; if unavailable, record runtime validation as unverified.
-- [ ] Inspect CI and diagnose infrastructure failures without blocking development.
+- [x] Add `TestExecuteDictionaryStackRollbackKeepsCurrentFindLookupConsistent` to existing `vm/vm_test.go`; no new test file.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; not executed in this session, so runtime validation remains unverified.
+- [x] Inspect CI for test commit `bbd54dee964e06c9afe5bee2669275d0f6f123be`: Go validation and test checks were queued at initial inspection.
 - [ ] Update development plan, status, and log.
 
 ## Validation
