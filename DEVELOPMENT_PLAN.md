@@ -152,3 +152,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: docs/plans/2026-12-19-vm-string-putinterval-overlap-increment-486.md.
 
 - Batch 12 CI follow-up: no workflow run for commit cb3a0e666d387fe50ef643012cd1c5f96964febe is visible yet; latest visible Go CI is previous Run #2217 (failure). Batch 12 CI remains unavailable.
+
+- Batch 12 delivery correction: inspection found the initial tree commit had not updated vm/vm_test.go; the planned tests were added in follow-up commit 3f6a72e0ce12305b7d1f972680869a9f9f5a6f96 and verified present.
+- CI: Go CI #2218 and #2219 failed; diagnostics #1832 and #1833 failed. No CI for the test follow-up commit is visible yet. Local tests remain unexecuted.
