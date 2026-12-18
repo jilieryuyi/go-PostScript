@@ -3138,3 +3138,10 @@
 ### Increment 347 — CI and runtime validation diagnosis
 - Go CI run `50372334428` (job `155402224259`) and Runner Diagnostic run `50372334362` (job `155402223035`) failed with no steps; log downloads returned BlobNotFound and no Go test output.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted; validation is unverified. Runner/log infrastructure failure is non-blocking.
+
+### Increment 348 — Dictionary Delete across numeric zero aliases
+- Added `TestDictionaryDeleteUsesCanonicalSignedZeroAliases` to the existing `object/object_test.go`; no new test file or production change.
+- Covers positive/negative Real zero aliases, Integer zero versus both Real zero encodings, alias replacement and deletion, reinsertion, stable order/value of interleaved entries, and absent-key no-op behavior.
+- Plan: `docs/plans/2026-12-19-dictionary-delete-cross-type-zero-aliases-increment-348.md`.
+- Test commit: `8e21596da1c52c076a3fc36bc1c0bcaccd0e6158`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
