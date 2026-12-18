@@ -5,11 +5,11 @@ Baseline: 758de18ed0b891f7e679233b5a2763129557ced6
 
 | ID | Work item | Status | Acceptance |
 | --- | --- | --- | --- |
-| C113-01 | Add one reproducible coverage entry point | Completed | Root coverage.sh uses only Go toolchain and POSIX shell; no third-party dependency |
+| C113-01 | Add one reproducible coverage entry point | Completed | Root coverage.sh uses only Go toolchain and POSIX shell; sh -n syntax check passed |
 | C113-02 | Run full repository tests before package coverage | Implemented, execution pending | Script invokes go test ./... first |
 | C113-03 | Generate independent Lexer and Parser coverage profiles | Implemented, execution pending | Profiles generated in a temporary directory and cleaned on exit |
 | C113-04 | Enforce 100.0% statement coverage independently | Implemented, execution pending | Script exits nonzero if either package total is below 100.0% |
-| C113-05 | Execute the script and record actual totals | Pending | Requires a functioning Go execution environment; never infer success from CI status alone |
+| C113-05 | Run sh coverage.sh and record actual totals | Pending | Requires a functioning Go execution environment; never infer success from CI status alone |
 
 ## Design notes
 
