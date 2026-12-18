@@ -1930,7 +1930,7 @@ func TestDictionaryCRUDUsesConsistentCanonicalKeyIdentity(t *testing.T) {
 	if err := dictionary.Put(Object{Kind: RealKind, Value: float64(9)}, second); err != nil { t.Fatal(err) }
 	if dictionary.Len() != 2 { t.Fatalf("integer/real replacement produced %d entries, want 2", dictionary.Len()) }
 	entries := dictionary.Entries()
-	if entries[0].Key.Kind != LiteralNameKind || entries[0].Key.Value != "shared" {
+	if entries[0].Key.Kind != LiteralNameKind || entries[0].Key.Value != "get" {
 		t.Fatalf("first canonical key = %#v, want literal name get", entries[0].Key)
 	}
 	if entries[1].Value.Value != int64(2) {
