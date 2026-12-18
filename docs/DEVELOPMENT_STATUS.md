@@ -42,3 +42,13 @@
 - [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：0d9d351e3ac26a24df6e0e31f034f4426ba1d899；计划：docs/plans/2026-12-18-parser-coverage-increment-99.md。
+
+
+### Increment 99 — CI 验证状态
+
+- [x] 复核 Go CI #1613 / Runner Diagnostic #1227。
+- [x] 确认两个 Job 均无 steps 和日志 URL。
+- [ ] gofmt / go test ./parser / go test ./...：未取得真实执行结果。
+- [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：0d9d351e3ac26a24df6e0e31f034f4426ba1d899；计划：docs/plans/2026-12-18-parser-coverage-increment-99.md。
