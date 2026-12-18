@@ -1521,3 +1521,10 @@
 - No production-code change and no new test file. No reproducible defect found in the current adjacency split.
 - Plan: docs/plans/2026-12-18-parser-bos-object-slice-capacity-boundaries-increment-215.md.
 - Local gofmt, focused tests, go test ./..., Race, Vet, and coverage remain unexecuted; no passing result is claimed.
+
+
+### Increment 215 — CI diagnostics
+
+- Go CI Run 50322391558, Job 155228358252, and Runner Diagnostic Run 50322391560, Job 155228357450, completed with failure for the test commit.
+- The Jobs API returned null logs URLs and null step details for both jobs, so no actionable failure trace was available.
+- This CI result does not establish whether the new test passes or fails. Local Go validation remains unexecuted; CI failure does not block the next increment.
