@@ -428,3 +428,14 @@
 - Runner Diagnostic Run `50296427999` (#1267), Job `155139214643`: completed / failure; Jobs API returned `steps=null`.
 - No step logs or Go command output were exposed; test execution and outcome are unknown.
 - Formatting, focused tests, full suite, and independent coverage have no actual execution output; CI failure does not block continued implementation.
+
+
+## 2026-12-18 — Parser BOS construction-time snapshot isolation increment 127
+
+- Added a mutation-after-New regression for a BOS object graph with a top-level array reference to a later integer record.
+- Mutated the caller-owned BOS header and both object-table records before Parse; asserted the parser still materializes the original nested integer 17.
+- Asserted the AST root token retains a detached BOS pointer and construction-time header / object records.
+- Reused `parser/parser_test.go`; no production change and no additional test file.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-127.md`.
+- Test commit: `cbd3bb828426522ca27069e7ee927b6365c28e7c`.
+- gofmt, focused tests, full suite, and independent coverage profiles have not been executed; 100.0% remains unmeasured.
