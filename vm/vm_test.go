@@ -7079,3 +7079,64 @@ func TestExecuteOperatorFailureRestoresContextAfterStackMutation(t *testing.T) {
 		t.Fatal("context stack identities changed during interpreter reuse")
 	}
 }
+
+
+func TestExecuteFailurePreservesCompletedPermanentDictionaryDefinition(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	baseEntries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	systemDictionary, userDictionary := context.SystemDictionary, context.UserDictionary
+	name := "increment_306_persisted_definition"
+	key := object.Object{Kind: object.LiteralNameKind, Value: name}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(306)}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		key,
+		value,
+		{Kind: object.NameKind, Value: "def", Executable: true},
+		{Kind: object.NameKind, Value: "increment_306_missing_name", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute error = %v, want ErrUndefinedName", err)
+	}
+	if context.DictionaryStack.Len() != len(baseEntries) {
+		t.Fatalf("dictionary depth after failure = %d, want %d", context.DictionaryStack.Len(), len(baseEntries))
+	}
+	for index, dictionary := range baseEntries {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary entry %d changed after failure", index)
+		}
+	}
+	if context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
+		t.Fatal("permanent dictionary metadata changed after failure")
+	}
+	if got, found, err := userDictionary.Get(key); err != nil || !found || got.Kind != value.Kind || got.Value != value.Value {
+		t.Fatalf("completed userdict definition = %#v, found %v, err %v; want %#v", got, found, err, value)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack retained %d values after def and failed lookup, want 0", context.OperandStack.Len())
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("execution state was not cleaned up after failed lookup")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: name, Executable: true},
+	}}); err != nil {
+		t.Fatalf("resolve completed definition after failed Execute: %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != value.Kind || got.Value != value.Value {
+		t.Fatalf("resolved value after failure = %#v, %v; want %#v", got, err, value)
+	}
+	if context.DictionaryStack.Len() != len(baseEntries) {
+		t.Fatalf("dictionary depth after reuse = %d, want %d", context.DictionaryStack.Len(), len(baseEntries))
+	}
+}
