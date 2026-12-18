@@ -1822,3 +1822,10 @@
 - Existing Lexer byte-order coverage was reused; no production change or extra test file.
 - Plan: `docs/plans/2026-12-18-parser-bos-byte-order-equivalence-increment-237.md`.
 - Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+### Increment 238 — BOS inline payload metadata through ParseSource
+- Added end-to-end source parsing coverage for inline Type 3 UTF-8 names and Type 5 UTF-8 strings with explicit offsets and byte lengths.
+- Asserted AST token kinds, exact payload values, and executable/literal semantics.
+- Reused existing Lexer and direct Parser coverage; no production changes or new test files.
+- Plan: `docs/plans/2026-12-18-parser-bos-inline-payload-metadata-increment-238.md`.
+- Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
