@@ -979,3 +979,14 @@
 - 本轮拟将 `docs/**` 加入两类事件的 paths；不改变任何测试命令或质量门禁。
 - 本轮触发是否成功、Runner 是否启动、是否产生覆盖率 artifact 尚待提交 workflow 修改后验证。
 - 在真实 Go 执行结果产生前，Lexer / Parser 覆盖率仍未测量，100% 未验收。
+
+
+## 2026-12-18 — 双 Runner Go 验证通道结果
+
+- `.github/workflows/ci.yml` 的 push / pull_request paths 已加入 `docs/**`，纯文档增量现在也会触发主 Go CI。
+- 新增独立 `ubuntu-slim` Go 验证通道：执行 `go test ./...`、Lexer / Parser 独立覆盖率生成和 100.0% 门禁；上传覆盖率 profiles。
+- 主 CI Run #1359（`50246778219`）验证文档触发有效，但 Job 无执行 steps，日志 404，无 artifact。
+- 主 CI Run #1360（`50246862343`）和备用 Runner Diagnostic（`50246862288`）均已触发；两个 Job 的 steps 都为空，均未进入 checkout、setup-go 或 Go 测试步骤。
+- 主 Runner `ubuntu-24.04` 与备用 `ubuntu-slim` 均未成功启动，属于 GitHub-hosted Runner 启动/分配故障，不是 Go 源码测试失败。
+- 本地环境仍无法解析 github.com，故没有本地 Go 测试结果。未生成 coverprofile，Lexer / Parser 覆盖率仍未测量，100% 未验收。
+- 下一步继续静态审计尚未复核的 Lexer/Parser 区域；Runner 恢复后优先读取本工作流 artifact 并按真实未覆盖语句补测。
