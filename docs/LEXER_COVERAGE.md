@@ -203,3 +203,7 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 - [x] Confirmed `TestPLRMSystemNameTableIndices` checks `cvs` at both indices 48 and 49.
 - [x] No duplicate test was added; test files remain consolidated in `lexer/lexer_test.go`.
 - [ ] Runtime test execution and coverage measurement remain unverified.
+
+### Increment 232 — CI diagnostics
+- Go CI Run 50328739937 / Job 155250478324 and Runner Diagnostic Run 50328739755 / Job 155250476526 failed with `logs_url: null` and `steps: null`.
+- This is not evidence of a test assertion failure. Local execution and coverage remain unverified; CI failure does not block further development.
