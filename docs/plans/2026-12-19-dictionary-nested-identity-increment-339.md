@@ -20,3 +20,7 @@ Specify how Dictionary values behave when they contain another Dictionary pointe
 
 ## Design boundary
 This increment tests the behavior of explicitly stored `*Dictionary` payloads. It does not add a constructor, validate arbitrary DictionaryKind payload types, or introduce deep-copy/reference-counting semantics.
+
+## CI follow-up
+- [x] CI diagnosis: Go CI run `50370160724` (job `155394664512`) and Runner Diagnostic run `50370160762` (job `155394663285`) failed with `steps: null` and `logs_url: null`; no Go test output was produced.
+- [ ] gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. Runner startup failure is non-blocking.
