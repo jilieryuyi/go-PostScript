@@ -14,14 +14,17 @@ Validate maximum representable positive lengths for String and Name records and 
 
 - [x] Inspect BOS decoding and existing length/offset tests.
 - [x] Archive this plan before implementation.
-- [ ] Add valid exact-fit String length 65535 and Name length 32767 cases.
-- [ ] Add one-byte-truncated payload cases for both maximum lengths.
-- [ ] Exercise all four BOS encodings and verify decoded value lengths/content and BOS boundaries.
-- [ ] Keep tests in `lexer/lexer_test.go`; no new test file.
-- [ ] Update coverage and development records.
-- [ ] Inspect CI diagnostics; CI failures do not block development.
-- [ ] Report local validation honestly.
+- [x] Add valid exact-fit String length 65535 and Name length 32767 cases.
+- [x] Add one-byte-truncated payload cases for both maximum lengths.
+- [x] Exercise all four BOS encodings and verify decoded value lengths/content and BOS boundaries.
+- [x] Keep tests in `lexer/lexer_test.go`; no new test file.
+- [x] Update coverage and development records.
+- [x] Inspect CI diagnostics; CI failures do not block development.
+- [x] Report local validation honestly.
 
 ## Acceptance
 
 Both maximum positive lengths decode when their ranges end exactly at payload end; reducing available payload by one byte returns a BOS-positioned `*LexError`. All four token types behave consistently.
+
+- Go CI Run 50328100394 / Job 155248239426 and Runner Diagnostic Run 50328100452 / Job 155248239894 failed. Jobs API returned empty step arrays; no actionable step-level logs were available.
+- Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted; runtime validation is unverified.
