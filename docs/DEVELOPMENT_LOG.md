@@ -3454,3 +3454,8 @@
 - Covered repeated merges of two aliases to one nested Dictionary, insertion order, delete/reinsert with an independent replacement, and continued source/destination reference sharing.
 - Plan: docs/plans/2026-12-19-dictionary-shared-nested-dictionary-copy-rounds-increment-372.md.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+### Increment 372 — CI runner diagnosis
+- Go CI run 50378741523 and Runner Diagnostic run 50378741501 failed with empty job step lists; no test command ran.
+- Classified as runner infrastructure failure, not a code-test result; development continues.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
