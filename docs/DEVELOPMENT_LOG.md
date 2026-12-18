@@ -2861,3 +2861,15 @@
 - Jobs `155381286094` and `155381286816` returned `steps: null` and `logs_url: null`; no test execution steps or logs were available.
 - gofmt, focused object tests, and `go test ./...` were not executed. Validation remains unverified; runner startup failures are not treated as code-test failures.
 - CI failure does not block incremental development. Plan, implementation, tests, status, and log have been committed.
+
+
+### Increment 329 — VM dictionary operator key alias integration
+- Audited put/get/known/undef/load/store/where. These operators delegate key semantics to Dictionary.Get/Put/Delete or DictionaryStack.Lookup/Find; def retains its PostScript literal-name syntax requirement.
+- Added tests in the existing vm/vm_test.go for put(string) followed by get, known, load, where, store, and undef through literal, immediate, and executable name aliases.
+- Added integer/real alias coverage through VM put/store/get/undef and verified store updates one logical key rather than appending a duplicate.
+- Added NullKind rejection and operand/dictionary atomicity coverage for put/get/known/undef/load/store/where.
+- No VM production-code change was needed; this increment strengthens regression coverage around the existing delegation boundary.
+- Plan: docs/plans/2026-12-19-vm-dictionary-key-alias-operators-increment-329.md.
+- Test commit: a633ac034242f261ec751e216c3c5d479a9e003e.
+- gofmt, focused VM tests, and go test ./... have not been executed; validation remains unverified.
+- CI inspection pending; runner failures do not block development.
