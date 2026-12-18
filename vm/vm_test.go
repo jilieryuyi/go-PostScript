@@ -772,7 +772,7 @@ func TestArrayLoadAndStorePreservePostScriptStackOrder(t *testing.T) {
 		if err!=nil||got.Value!=want { t.Fatalf("astore element %d = %#v, %v",i,got,err) }
 	}
 	if err:=registry.Execute("aload",context);err!=nil { t.Fatal(err) }
-	if context.OperandStack.Len()!=5 { t.Fatalf("aload stack depth = %d",context.OperandStack.Len()) }
+	if context.OperandStack.Len()!=4 { t.Fatalf("aload stack depth = %d",context.OperandStack.Len()) }
 	if got,_:=context.OperandStack.Pop();got.Kind!=object.ArrayKind { t.Fatalf("aload top is not original array: %#v",got) }
 	for want:=int64(3);want>=1;want-- {
 		if got,_:=context.OperandStack.Pop();got.Kind!=object.IntegerKind||got.Value!=want { t.Fatalf("aload element = %#v, want %d",got,want) }
