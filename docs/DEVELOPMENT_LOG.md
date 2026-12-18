@@ -947,3 +947,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Existing focused tests cover the reviewed matrices; tests remain consolidated in `parser/parser_test.go`. No evidence-backed independent statement gap was found; no speculative production change or duplicate test was added.
 - Retried Go CI #`50247879581` and Runner Diagnostic #`50247879611`; both jobs failed with steps=null. No Go command ran and no coverage profile was produced.
 - Lexer / Parser 100% remains unmeasured and unverified.
+
+
+## 2026-12-18 — Source span and byte-advance boundary increment 11
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-11.md`.
+- Cross-reviewed `advance` / `advanceN` / `advanceOpaque` transitions for CR, LF, CRLF and pendingCR; Token raw Text and Start / End byte spans; Lexer-to-Parser AST source-span propagation.
+- Existing focused tests cover the reviewed matrix; tests remain consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`. No evidence-backed independent gap was found; no speculative production change or duplicate test was added.
+- Go CI #`50248054593` rerun remained failure with steps=null; Runner Diagnostic #`50248054530` was queued at inspection. No Go command or coverage profile was produced.
+- Lexer / Parser 100% remains unmeasured and unverified.
