@@ -2852,3 +2852,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt 与 Go 测试尚未取得实际执行结果。
 
 - Increment 291 CI：Go CI run `50351793198`（job `155330715038`）与 Runner Diagnostic run `50351793152`（job `155330713696`）均失败，steps/logs_url 为空，无实际 gofmt 或测试执行证据。
+
+
+### Increment 292 — 字典查找运算符依赖安全
+- [x] `load`、`where` 在读取操作数前检查执行上下文、操作数栈和字典栈。
+- [x] 查找前校验完整字典栈，遇到 nil 条目时返回错误，不消费查找键。
+- [x] 在现有 `vm/vm_test.go` 增加表驱动测试，覆盖 nil context、缺失操作数栈、缺失字典栈、malformed dictionary stack 及失败原子性。
+- [x] 测试仍集中在 VM 模块现有测试文件，没有新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-lookup-dependency-safety-increment-292.md`。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，不标记通过。
+- [x] 检查实现提交的 push workflow：未返回对应 workflow run；CI 未提供可执行验证结果，不阻塞后续开发。
+
+- 生产代码提交：`8ef28af44839a520b8f556e3d6e0c1df11ac83c1`。
+- 测试提交：`9f007828a7f1e0d2fcb5e3fbafdf5c838f923b87`。
