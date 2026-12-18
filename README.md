@@ -359,6 +359,18 @@ The `vm` package now provides bounded `OperandStack` and `DictionaryStack` types
 
 `ExecutionContext.Tick` 用于记账一次解释器工作量，预算耗尽后返回 `ErrExecutionLimit`。这些基础设施建立了 VM 状态管理能力，但尚未实现运算符分派、过程执行、名称求值，以及标准系统/用户字典初始化。
 
+## Core operator registry
+
+The `vm` package now includes an extensible `OperatorRegistry`. The standard registry currently provides `dup`, `exch`, `pop`, `clear`, `add`, `sub`, `mul`, and `div`. Each registered operator consumes one unit from the execution context budget before it runs. Integer addition, subtraction, and multiplication preserve exact int64 results and promote out-of-range results to real values; division returns a real value. Invalid operand types and division by zero leave the operand stack unchanged.
+
+This is the first operator-dispatch layer, not yet a complete PostScript evaluator. Executable-name lookup, procedure execution, dictionary operators, operand type conformance, and full PostScript numeric semantics remain future work.
+
+## 核心运算符注册表
+
+`vm` 包现包含可扩展的 `OperatorRegistry`。标准注册表目前提供 `dup`、`exch`、`pop`、`clear`、`add`、`sub`、`mul` 和 `div`。每次执行已注册运算符前，都会从执行上下文预算中扣除一个单位。整数加、减、乘在结果仍处于 int64 范围时保持整数精度，超出范围则提升为实数；除法返回实数。操作数类型错误或除零不会改变操作数栈。
+
+这是第一层运算符分派机制，还不是完整的 PostScript 求值器。可执行名称查找、过程执行、字典运算符、完整操作数类型约束及 PostScript 数值语义仍待实现。
+
 ## License
 
 License: to be determined.
