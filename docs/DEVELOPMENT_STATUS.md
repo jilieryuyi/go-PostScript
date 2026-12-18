@@ -2021,3 +2021,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI 诊断待检查。
 
 - [x] CI 已检查：Go CI Run 50324616601 / Job 155236118643 与 Runner Diagnostic Run 50324616755 / Job 155236118152 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Lexer all-byte string escapes — Increment 221
+
+- [x] 在既有 `lexer/lexer_test.go` 增加 `TestLexStringEscapesEveryFollowingByte`，对反斜杠后的全部 256 个字节执行子测试。
+- [x] 验证 `n/r/t/b/f` 控制转义、CR/LF 续行、八进制数字以及其他字节透传，并核对 token 原文和源位置。
+- [x] 无生产代码修改、无新增测试文件；当前逻辑静态审查符合预期。
+- [ ] 本地格式化、定向测试、全量测试和覆盖率没有执行结果，未验证。
+- [ ] CI 诊断待检查。
