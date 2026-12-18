@@ -28,6 +28,7 @@ const (
 	ArrayKind
 	ProcedureKind
 	DictionaryKind
+	OperatorKind
 )
 
 func (k Kind) String() string {
@@ -58,6 +59,8 @@ func (k Kind) String() string {
 		return "procedure"
 	case DictionaryKind:
 		return "dictionary"
+	case OperatorKind:
+		return "operator"
 	default:
 		return "invalid"
 	}
