@@ -906,3 +906,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`ac3155ef9cc4603c70ffa882635ce422bf0fe367`。
+
+### Increment 141 — CI / 本地验证补充
+
+Go CI Run 50301064573 (#1672), Job 155154912324, and Runner Diagnostic Run 50301064576 (#1286), Job 155154911663, both completed with failure but returned no steps and no logs_url. Both workflows target test commit `ac3155ef9cc4603c70ffa882635ce422bf0fe367`. This does not establish a Go test failure. gofmt, focused Lexer tests, `go test ./...`, and coverprofiles were not executed in the available environment.
+
+Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
