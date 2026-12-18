@@ -2556,3 +2556,15 @@
 - Go CI run 50357972877 and Runner Diagnostic run 50357973073 both concluded failure.
 - Jobs 155352234655 and 155352235101 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available, and the cause remains unknown.
 - Local gofmt, focused VM test, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
+
+
+### Increment 307 — Store and undef side effects across Execute failure
+- Audited existing store/undef operator behavior and failure coverage.
+- Added `TestExecuteFailurePreservesCompletedStoreAndUndefEffects` to the existing `vm/vm_test.go` with subtests for both operations.
+- The store case confirms a completed replacement in userdict remains committed after a later undefined-name error and is resolvable in a subsequent Execute.
+- The undef case confirms a completed deletion remains committed after a later undefined-name error and subsequent lookup remains undefined.
+- Both cases verify dictionary-stack identities, permanent dictionary metadata, operand/execution cleanup, and interpreter reuse.
+- No production code or additional test file was changed.
+- Plan: `docs/plans/2026-12-19-store-undef-failure-side-effects-increment-307.md`.
+- Test commit: `f65d937b38786d9c5526f859f2cb5bba86b4cfde`.
+- Validation: local gofmt, focused VM test, and `go test ./...` have not been executed and remain unverified. Initial push-workflow lookup returned no runs; follow-up inspection pending.
