@@ -121,3 +121,12 @@
 - Reused the existing Parser test file/function; no production changes or new test files.
 - Plan: docs/plans/2026-12-18-parser-coverage-increment-108.md.
 - Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 109 — cross-linked cyclic component traversal and recovery
+
+- Extended the existing path-restoration test with a three-node strongly connected component A → B → C → {A, B}, entered independently from each node, followed by an out-of-range reference.
+- Verified the range SyntaxError after recursive expansion, exact caller-owned path-map preservation, and successful retry after repairing the final object to integer 43.
+- Reused the existing Parser test file/function; no production changes or new test files.
+- Plan: docs/plans/2026-12-18-parser-coverage-increment-109.md.
+- Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
