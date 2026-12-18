@@ -45,3 +45,11 @@
 - 测试提交 `b6e9bb2794b660142077ddfb08ed624ef313b253` 触发 Go CI Run `50244298353`（#1355）；Job `154964116286` failure，Jobs API 仍返回 `steps=null`、`logs_url=null`。
 - CI 仍未启动可观察步骤。新增测试的执行状态保持“未运行”，Lexer/Parser 覆盖率仍“未测量”。
 - 本轮文档归档后的 main HEAD：`d1a623e55c342dc5cbdcdb9efb80ab7d06215f78`。
+
+
+## 继续执行审查（2026-12-18）
+
+- 复核现有 Parser 测试后确认，仓库原有 `TestParseDefaultDepthForNonPositiveLimit` 仅验证浅层输入能够解析；本增量新增测试并非重复断言，而是补上默认限制的真实边界：256 层成功、257 层失败，并分别验证 0 与 -1。
+- 静态复核 Parser 入口、token cursor 边界、复合对象深度恢复、失败回滚、BOS 引用展开及非法 token 分支；对应测试已有集中覆盖。本轮未发现可由源码证实、值得再加测试的独立缺口，因此不堆叠重复用例。
+- 该静态审查不等同于覆盖率测量；没有 Go 执行结果或 coverprofile，P1-04、P1-06、P1-07 仍未完成。
+- 新增审查子项 P1-08（Parser cursor/depth/错误回滚测试静态交叉审计）：已完成。下一轮转向 Lexer 扫描入口、错误恢复和二进制子解析器边界的静态交叉审计，并持续等待可执行验证环境。
