@@ -18,14 +18,16 @@ Enforce the PostScript dictionary-stack invariant that the interpreter's base `s
 ## Checklist
 - [x] Inspect current VM dictionary-stack bootstrap and `end` implementation.
 - [x] Confirm current tests cover popping an uninitialized standalone stack but not protection of initialized `systemdict`.
-- [ ] Implement base-dictionary underflow guard and dedicated error.
-- [ ] Add tests for userdict removal, systemdict protection, and unchanged stack state after failure.
-- [ ] Update cumulative development records and archive plan.
-- [ ] Inspect commit and CI status.
+- [x] Add `ErrDictStackUnderflow` as a dedicated sentinel.
+- [x] Make `end` reject removal of the base `systemdict` in initialized interpreters.
+- [x] Add `TestEndProtectsInitializedSystemDictionary` in the existing `vm/vm_test.go`.
+- [x] Verify successful removal of `userdict`, rejection of the next `end`, and unchanged base stack state on failure.
+- [x] Update cumulative development records and archive plan.
+- [x] Inspect commits and CI status.
 
 ## Validation
 - Run formatting/tests only if an execution environment is available; do not claim unexecuted tests passed.
 - CI failures are diagnostic and do not block subsequent increments.
 
 ## Status
-Plan archived before implementation; implementation pending.
+Implementation and documentation are committed. Runtime Go test execution remains unavailable in this environment; CI runs were cancelled or failed at runner setup, so no passing test claim is made.
