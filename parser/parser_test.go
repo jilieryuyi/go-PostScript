@@ -4246,6 +4246,15 @@ func TestCompositeDepthIsRestoredAfterEveryExit(t *testing.T) {
 			wantErr: true,
 		},
 		{
+			name: "array nested child error rolls back outer cursor",
+			p: New([]lexer.Token{
+				{Kind: lexer.ArrayStart}, {Kind: lexer.ArrayStart},
+				{Kind: lexer.Illegal}, {Kind: lexer.ArrayEnd}, {Kind: lexer.ArrayEnd},
+			}),
+			parse: func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
+			wantErr: true,
+		},
+		{
 			name:    "array unterminated",
 			p:       New([]lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.EOF}}),
 			parse:   func(p *Parser) (Node, error) { return p.parseComposite(ArrayNode, lexer.ArrayEnd) },
@@ -4260,6 +4269,15 @@ func TestCompositeDepthIsRestoredAfterEveryExit(t *testing.T) {
 			name:    "dictionary child error",
 			p:       New([]lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.ArrayEnd}}),
 			parse:   func(p *Parser) (Node, error) { return p.parseDictionary() },
+			wantErr: true,
+		},
+		{
+			name: "dictionary nested child error rolls back outer cursor",
+			p: New([]lexer.Token{
+				{Kind: lexer.DictionaryStart}, {Kind: lexer.ArrayStart},
+				{Kind: lexer.Illegal}, {Kind: lexer.ArrayEnd}, {Kind: lexer.DictionaryEnd},
+			}),
+			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
 			wantErr: true,
 		},
 		{
@@ -4279,6 +4297,13 @@ func TestCompositeDepthIsRestoredAfterEveryExit(t *testing.T) {
 			}
 			if tt.p.depth != 2 {
 				t.Errorf("depth after parse = %d, want restored depth 2", tt.p.depth)
+			}
+			wantPos := len(tt.p.tokens)
+			if tt.wantErr {
+				wantPos = 0
+			}
+			if tt.p.pos != wantPos {
+				t.Errorf("cursor after parse = %d, want %d (error rollback / full success)", tt.p.pos, wantPos)
 			}
 		})
 	}
