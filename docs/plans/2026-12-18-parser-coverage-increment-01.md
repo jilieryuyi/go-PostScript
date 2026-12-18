@@ -90,3 +90,12 @@
   - `decodeName`：#xx 解码、所有字节值及不完整/非十六进制转义。
 - 对照现有 `lexer/lexer_test.go` 后未发现明确遗漏的独立分支；本轮不堆叠重复测试。没有 coverprofile，不能将静态审计视为 100% 覆盖率证据。
 - P1-04/P1-06/P1-07 仍待实际 Go 执行环境恢复。
+
+## Parser token dispatch 与 BOS AST materialization audit（2026-12-18）
+
+- P1-14 已完成静态交叉审计：
+  - parseObject：复核所有已知 token kinds、非法/未知 kind、EOF、unexpected closers、原子值类型校验与执行属性。
+  - Homogeneous Number Array：复核 payload 类型、int64/float64 元素分派、非法元素和嵌套深度。
+  - BOS：复核支持的对象类型、Length 元数据、系统名哨兵、数组引用负值/越界/精确末尾/空引用、共享引用、循环引用、路径清理和深度边界。
+  - 诊断：复核错误位置、missing EOF、嵌套 EOF 与 token cursor 回滚。
+- 与既有集中测试逐项对照，未发现可确认的缺失独立分支；不添加重复用例。无 Go 执行证据或 coverprofile，不能推断 100% 覆盖。
