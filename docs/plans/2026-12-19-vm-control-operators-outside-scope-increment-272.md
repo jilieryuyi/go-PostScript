@@ -20,3 +20,9 @@ Verify that `exit` and `stop` reject execution when their matching control scope
 
 ## Validation policy
 Do not claim tests passed unless they actually ran. CI runner failures with empty job-step lists are infrastructure failures and do not block subsequent increments.
+
+## CI validation record
+- Test commit: `184f62e9bc2896c8c3e4ef6e0a85226657723d98`.
+- Runner Diagnostic run `50343780747` (job `155302931836`) failed with `steps=null` and no log URL.
+- Go CI run `50343780795` (job `155302932703`) failed with `steps=null` and no log URL.
+- Neither job exposed executed steps; gofmt, focused VM tests, and `go test ./...` remain unverified. No pass is claimed.
