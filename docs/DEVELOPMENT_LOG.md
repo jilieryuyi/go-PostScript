@@ -3951,3 +3951,12 @@
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
 
 - [x] Push CI 已检查：Runner Diagnostic Run 50392538469 与 Go CI Run 50392538405 均 completed/failure；Runner Job 155474006328、Go CI Job 155474006846 均 steps=null，combined status 无 checks。未取得 Go 测试日志，无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
+
+
+### Increment 421 — Dictionary CopyFrom true partial-overlap regression
+- Tightened TestDictionaryCopyFromOverlappingEntryStorageIsolated: Increment 420's source and destination slices shared an allocation but had adjacent live index ranges.
+- The test now uses destination.entries = sharedBacking[:2] and source.entries = sharedBacking[1:3], so both live slices overlap at index 1.
+- Retained ordered-result, backing-array detachment, and original-storage mutation checks.
+- Change is limited to object/object_test.go; no production code change and no new test file.
+- Archive: docs/plans/2026-12-19-object-dictionary-copy-true-partial-overlap-increment-421.md.
+- gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
