@@ -1,6 +1,7 @@
 package vm
 
-import (\n\t"reflect"
+import (
+	"reflect"
 	"errors"
 	"fmt"
 	"math"
