@@ -8890,7 +8890,9 @@ func TestDictionaryEntriesShallowCompositeSnapshotContract(t *testing.T) {
 
 	// Object payloads are intentionally shallow: runtime composite references
 	// remain shared between the dictionary and the returned entry snapshot.
-	stringSnapshot.Value.(*String).Put(0, 'X')
+	if err := stringSnapshot.Value.(*String).Put(0, 'X'); err != nil {
+		t.Fatalf("mutate shared String payload: %v", err)
+	}
 	storedString, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "string"})
 	if err != nil || !found {
 		t.Fatalf("Get string entry: found=%v err=%v", found, err)
