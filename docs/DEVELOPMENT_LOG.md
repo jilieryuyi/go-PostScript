@@ -3519,3 +3519,10 @@
 - Go CI run 50380244514 and Runner Diagnostic run 50380244531 both failed with empty job step lists; no test command ran.
 - Classified as CI/runner infrastructure failure, not a code test failure; development remains non-blocking.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
+
+
+### Increment 378 — Nested composite mutation and replacement isolation
+- Added TestDictionaryCopyFromNestedCompositeMutationAndReplacementIsolation to object/object_test.go; no new test file and no production-code changes.
+- Covered a mixed Array → Procedure → Dictionary graph, nested Children backing-storage aliasing, nested Dictionary pointer identity, shared mutations, source top-level replacement isolation, and explicit destination reconciliation.
+- Plan: docs/plans/2026-12-19-dictionary-nested-composite-mutation-isolation-increment-378.md.
+- gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; validation remains unverified.
