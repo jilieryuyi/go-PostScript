@@ -2176,6 +2176,12 @@ func TestEqualityComparesNumbersScalarsAndCompositeIdentity(t *testing.T) {
 	}
 	array:=object.ArrayFrom(nil)
 	tests=append(tests,struct{name string;left,right object.Object;want bool}{name:"array identity",left:object.Object{Kind:object.ArrayKind,Value:array},right:object.Object{Kind:object.ArrayKind,Value:array},want:true})
+	procedureIdentity:=&object.Identity{}
+	tests=append(tests,
+		struct{name string;left,right object.Object;want bool}{name:"same empty procedure identity",left:object.Object{Kind:object.ProcedureKind,Identity:procedureIdentity},right:object.Object{Kind:object.ProcedureKind,Identity:procedureIdentity},want:true},
+		struct{name string;left,right object.Object;want bool}{name:"distinct empty procedure identities",left:object.Object{Kind:object.ProcedureKind,Identity:&object.Identity{}},right:object.Object{Kind:object.ProcedureKind,Identity:&object.Identity{}},want:false},
+		struct{name string;left,right object.Object;want bool}{name:"empty procedures without identity",left:object.Object{Kind:object.ProcedureKind},right:object.Object{Kind:object.ProcedureKind},want:false},
+	)
 	for _,test:=range tests {
 		t.Run(test.name,func(t *testing.T){
 			context,_:=NewExecutionContext(4,2,100)
@@ -11044,6 +11050,25 @@ func TestCVRRejectsNonFiniteRealAndPreservesOperand(t *testing.T) {
 			got,err:=context.OperandStack.Peek(0);if err!=nil{t.Fatal(err)}
 			gotValue,ok:=got.Value.(float64)
 			if got.Kind!=input.Kind||!ok||(!math.IsNaN(value)&&gotValue!=value)||(math.IsNaN(value)&&!math.IsNaN(gotValue)){t.Fatalf("operand changed: %#v",got)}
+		})
+	}
+}
+
+
+func TestExecutableConversionsPreserveProcedureIdentity(t *testing.T) {
+	identity:=&object.Identity{}
+	procedure:=object.Object{Kind:object.ProcedureKind,Identity:identity,Executable:true}
+	for _,test:=range []struct{name,operator string;wantKind object.Kind;wantExecutable bool}{
+		{name:"cvx procedure",operator:"cvx",wantKind:object.ProcedureKind,wantExecutable:true},
+		{name:"cvlit procedure",operator:"cvlit",wantKind:object.ArrayKind,wantExecutable:false},
+	} {
+		t.Run(test.name,func(t *testing.T){
+			context,err:=NewExecutionContext(4,1,10);if err!=nil{t.Fatal(err)}
+			if err:=context.OperandStack.Push(procedure);err!=nil{t.Fatal(err)}
+			if err:=NewStandardOperatorRegistry().Execute(test.operator,context);err!=nil{t.Fatal(err)}
+			got,err:=context.OperandStack.Peek(0);if err!=nil{t.Fatal(err)}
+			if got.Kind!=test.wantKind||got.Executable!=test.wantExecutable{t.Fatalf("converted procedure = %#v",got)}
+			if got.Identity!=identity{t.Fatal("procedure identity token was not preserved")}
 		})
 	}
 }
