@@ -1808,3 +1808,10 @@
 - No production code change or extra test file.
 - Plan: `docs/plans/2026-12-18-parser-mixed-system-name-resolution-increment-235.md`.
 - Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+### Increment 236 — repeated BOS system-name references at Parser boundary
+- Added an end-to-end Parser test proving repeated references to index 42 invoke the resolver independently.
+- The resolver returns an empty string with success for the first Type 3 occurrence and a distinct name for the Type 6 occurrence; both AST semantics are asserted.
+- Reused existing Lexer tests for callback-per-object and empty-success behavior; no new Lexer test file or production change.
+- Plan: `docs/plans/2026-12-18-parser-repeated-system-name-resolution-increment-236.md`.
+- Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
