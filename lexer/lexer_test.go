@@ -7418,3 +7418,72 @@ func TestLexBOSSystemNameResolverEmptySuccessAndFailureMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBOSRepeatedSystemNameResolutionIsPerObject(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			const index = uint32(0xfedcba98)
+			first := bosObject(3, 0xffff, index, encoding.little)
+			second := bosObject(6, 0xffff, index, encoding.little)
+			payload := append(first, second...)
+			bos := bosNormal(encoding.tokenType, 2, payload, encoding.little)
+			source := append(append([]byte(nil), bos...), []byte("/after")...)
+
+			calls := 0
+			resolver := SystemNameResolverFunc(func(got uint32) (string, bool) {
+				calls++
+				if got != index {
+					t.Errorf("resolver call %d index = %#08x, want %#08x", calls, got, index)
+				}
+				return fmt.Sprintf("resolved-%d", calls), true
+			})
+			lexer := NewWithSystemNameResolver(source, resolver)
+			bosToken, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("decode BOS: %v", err)
+			}
+			if bosToken.Kind != BinaryObjectSequence {
+				t.Fatalf("first token kind = %s, want BinaryObjectSequence", bosToken.Kind)
+			}
+			if calls != 2 {
+				t.Fatalf("resolver calls = %d, want one call per system-name object", calls)
+			}
+			seq, ok := bosToken.Value.(*BinaryObjectSequence)
+			if !ok || len(seq.Objects) != 2 {
+				t.Fatalf("BOS value = %#v, want two objects", bosToken.Value)
+			}
+			if seq.Objects[0].Value != "resolved-1" || seq.Objects[1].Value != "resolved-2" {
+				t.Errorf("resolved object values = %#v, %#v; want per-occurrence results", seq.Objects[0].Value, seq.Objects[1].Value)
+			}
+			if bosToken.End.Offset != len(bos) {
+				t.Fatalf("BOS end offset = %d, want %d", bosToken.End.Offset, len(bos))
+			}
+
+			next, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("scan token after BOS: %v", err)
+			}
+			if next.Kind != Name || next.Value != "after" {
+				t.Fatalf("token after BOS = (%s, %#v), want Name after", next.Kind, next.Value)
+			}
+			if next.Start.Offset != len(bos) || next.End.Offset != len(source) {
+				t.Errorf("following token offsets = [%d,%d), want [%d,%d)", next.Start.Offset, next.End.Offset, len(bos), len(source))
+			}
+			eof, err := lexer.Next()
+			if err != nil || eof.Kind != EOF || eof.Start.Offset != len(source) {
+				t.Errorf("EOF = %#v, error = %v; want EOF at %d", eof, err, len(source))
+			}
+		})
+	}
+}
