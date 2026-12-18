@@ -26,9 +26,9 @@ Exercise graph identity when mutable payloads are shared across tokens and form 
 - [x] Recheck the nested-payload identity assertion; reflect is already imported and the assertion is valid, so no repair was needed.
 - [x] Add cross-token shared payload identity coverage.
 - [x] Add a cross-type cyclic graph snapshot test.
-- [ ] Update development status and log.
+- [x] Update development status and log.
 - [ ] Run gofmt and focused/full Go tests if the environment permits; do not claim unexecuted tests passed.
-- [ ] Inspect CI and record available diagnostics.
+- [x] Inspect CI and record available diagnostics.
 
 ## Verification status
 
@@ -36,6 +36,12 @@ Exercise graph identity when mutable payloads are shared across tokens and form 
 - Added a cross-type cycle spanning `[]any` and `BinaryObjectSequence.Objects`; both directions are asserted to point to the cloned nodes.
 - No production code changes were justified by the reviewed behavior.
 - Local formatting and Go test commands remain unexecuted; results are unverified.
+
+## CI diagnostics
+
+- Go CI Run `50319711137` (#1766), Job `155219029245`, and Runner Diagnostic Run `50319711050` (#1380), Job `155219027934`, completed with failure.
+- Jobs API returned `steps: null`; the step-summary endpoint returned empty arrays and both job `logs_url` values were null. The failing stage and test output are unavailable.
+- Local `gofmt` and Go tests were not run. Test status remains unverified; no pass is claimed.
 
 ## Completion criteria
 
