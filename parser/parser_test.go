@@ -107,14 +107,18 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 		value       any
 		wantMessage string
 	}{
-		{name: "integer", kind: lexer.Integer, value: "7", wantMessage: "invalid integer token payload: string"},
-		{name: "real", kind: lexer.Real, value: int64(7), wantMessage: "invalid real token payload: int64"},
-		{name: "name", kind: lexer.Name, value: int64(7), wantMessage: "invalid Name token payload: int64"},
-		{name: "string", kind: lexer.String, value: []byte("text"), wantMessage: "invalid String token payload: []uint8"},
-		{name: "boolean", kind: lexer.Boolean, value: "true", wantMessage: "invalid boolean token payload: string"},
-		{name: "encoded system name", kind: lexer.EncodedName, value: "name", wantMessage: "invalid encoded system-name payload: string"},
-		{name: "null", kind: lexer.Null, value: false, wantMessage: "invalid Null token payload: bool"},
-		{name: "mark", kind: lexer.Mark, value: int64(1), wantMessage: "invalid Mark token payload: int64"},
+		{name: "integer wrong type", kind: lexer.Integer, value: "7", wantMessage: "invalid integer token payload: string"},
+		{name: "integer nil", kind: lexer.Integer, value: nil, wantMessage: "invalid integer token payload: <nil>"},
+		{name: "real wrong type", kind: lexer.Real, value: int64(7), wantMessage: "invalid real token payload: int64"},
+		{name: "real nil", kind: lexer.Real, value: nil, wantMessage: "invalid real token payload: <nil>"},
+		{name: "name wrong type", kind: lexer.Name, value: int64(7), wantMessage: "invalid Name token payload: int64"},
+		{name: "literal name wrong type", kind: lexer.LiteralName, value: int64(7), wantMessage: "invalid LiteralName token payload: int64"},
+		{name: "immediately evaluated name wrong type", kind: lexer.ImmediatelyEvaluatedName, value: int64(7), wantMessage: "invalid ImmediatelyEvaluatedName token payload: int64"},
+		{name: "string wrong type", kind: lexer.String, value: []byte("text"), wantMessage: "invalid String token payload: []uint8"},
+		{name: "boolean wrong type", kind: lexer.Boolean, value: "true", wantMessage: "invalid boolean token payload: string"},
+		{name: "encoded system name wrong type", kind: lexer.EncodedName, value: "name", wantMessage: "invalid encoded system-name payload: string"},
+		{name: "null non-nil", kind: lexer.Null, value: false, wantMessage: "invalid Null token payload: bool"},
+		{name: "mark non-nil", kind: lexer.Mark, value: int64(1), wantMessage: "invalid Mark token payload: int64"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -122,7 +126,8 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 				{Kind: tt.kind, Value: tt.value, Start: position},
 				{Kind: lexer.EOF, Start: position},
 			}
-			program, err := New(tokens).Parse()
+			p := New(tokens)
+			program, err := p.Parse()
 			if program != nil {
 				t.Fatalf("program = %#v, want nil for malformed atom", program)
 			}
@@ -135,6 +140,16 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 			}
 			if syntaxErr.Message != tt.wantMessage {
 				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if p.pos != 0 {
+				t.Errorf("parser cursor after malformed atom = %d, want failing token index 0", p.pos)
+			}
+			_, repeatedErr := p.Parse()
+			if repeatedErr != err {
+				t.Errorf("repeated Parse error = %v (%p), want cached error %v (%p)", repeatedErr, repeatedErr, err, err)
+			}
+			if p.pos != 0 {
+				t.Errorf("parser cursor after cached malformed-atom error = %d, want 0", p.pos)
 			}
 		})
 	}
