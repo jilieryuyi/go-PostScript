@@ -112,3 +112,12 @@
 - Reused the existing Parser test file/function; no production changes or new test files.
 - Plan: docs/plans/2026-12-18-parser-coverage-increment-107.md.
 - Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 108 — multi-level shared-cycle wrappers and repeated failure recovery
+
+- Extended the existing path-restoration test with two differently deep wrapper chains converging on one self-cycle and a trailing out-of-range reference.
+- Verified depth rejection at maxDepth 5, range rejection on retry at maxDepth 8, and exact caller-owned path-map preservation after both failures. After repairing the final object to integer 41, retrying the same graph/map independently closes both cycle chains and materializes the integer.
+- Reused the existing Parser test file/function; no production changes or new test files.
+- Plan: docs/plans/2026-12-18-parser-coverage-increment-108.md.
+- Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
