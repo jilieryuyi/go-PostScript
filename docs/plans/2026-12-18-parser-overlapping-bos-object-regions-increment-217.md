@@ -18,7 +18,7 @@ Protect snapshot behavior when distinct BinaryObjectSequence.Objects slice heade
 - [x] Add `TestNewPreservesOverlappingBOSObjectSliceRegions` to existing `parser/parser_test.go`; covers offset views with partial overlap, len/cap, shared clone addresses, nested `[]byte` isolation, and source-storage isolation.
 - [x] Update development plan, status, and log.
 - [ ] Run gofmt and Go tests if an executable checkout is available; otherwise mark unverified.
-- [ ] Inspect CI diagnostics without allowing CI failure to block the next increment.
+- [x] Inspect CI: Go CI Run 50323091200 / Job 155230800793 and Runner Diagnostic Run 50323091058 / Job 155230799076 completed with failure; Jobs API returned null logs URLs and null step details.
 
 ## Completion criteria
 
