@@ -703,3 +703,63 @@ func TestDictionaryDeleteReinsertReusesCapacity(t *testing.T) {
 	if err := dictionary.Put(second, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatalf("reinsert after delete: %v", err) }
 	if dictionary.Len() != 1 { t.Fatalf("length = %d, want 1", dictionary.Len()) }
 }
+
+
+func TestDictionaryDeleteClearsVacatedBackingSlots(t *testing.T) {
+	dictionary, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys := []Object{
+		{Kind: LiteralNameKind, Value: "first"},
+		{Kind: LiteralNameKind, Value: "middle"},
+		{Kind: LiteralNameKind, Value: "last"},
+	}
+	values := []Object{
+		{Kind: StringKind, Value: "first-value"},
+		{Kind: StringKind, Value: "middle-value"},
+		{Kind: StringKind, Value: "last-value"},
+	}
+	for index := range keys {
+		if err := dictionary.Put(keys[index], values[index]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	capacity := dictionary.Capacity()
+	backing := dictionary.entries
+
+	if _, found, err := dictionary.Delete(keys[1]); err != nil || !found {
+		t.Fatalf("Delete middle: found=%v err=%v", found, err)
+	}
+	if dictionary.Capacity() != capacity {
+		t.Fatalf("capacity after middle delete = %d, want %d", dictionary.Capacity(), capacity)
+	}
+	if dictionary.Len() != 2 {
+		t.Fatalf("length after middle delete = %d, want 2", dictionary.Len())
+	}
+	if backing[2] != (Entry{}) {
+		t.Fatalf("vacated tail slot after middle delete = %#v, want zero Entry", backing[2])
+	}
+	if got := dictionary.Entries(); len(got) != 2 ||
+		got[0].Key.Value != "first" || got[0].Value.Value != "first-value" ||
+		got[1].Key.Value != "last" || got[1].Value.Value != "last-value" {
+		t.Fatalf("entries after middle delete = %#v", got)
+	}
+
+	if _, found, err := dictionary.Delete(keys[2]); err != nil || !found {
+		t.Fatalf("Delete tail: found=%v err=%v", found, err)
+	}
+	if dictionary.Capacity() != capacity {
+		t.Fatalf("capacity after tail delete = %d, want %d", dictionary.Capacity(), capacity)
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("length after tail delete = %d, want 1", dictionary.Len())
+	}
+	if backing[1] != (Entry{}) {
+		t.Fatalf("vacated tail slot after tail delete = %#v, want zero Entry", backing[1])
+	}
+	if got := dictionary.Entries(); len(got) != 1 ||
+		got[0].Key.Value != "first" || got[0].Value.Value != "first-value" {
+		t.Fatalf("entries after tail delete = %#v", got)
+	}
+}
