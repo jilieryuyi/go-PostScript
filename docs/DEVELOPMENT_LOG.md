@@ -1,5 +1,15 @@
 
 
+## 2026-12-18 — VM self-referential name alias budget regression
+
+- 根据 `vm/execution.go` 名称动态解析与 `vm/operator.go` Tick 预算路径，新增自引用名称回归测试，确保 userdict 的 `again -> executable again` 不会无限执行，而会以 `ErrExecutionLimit` 终止。
+- 同时断言 Steps=5、解释器执行栈在错误退出后清空、Context.ExecutionStack 恢复原值。
+- 测试位于既有 `vm/vm_test.go`，提交 `61b841ef8cc03291a5132ede6c09bfd06c9b8bd3`；未改生产代码或新增文件。
+- Go CI Run #1572（`50277887786`）Job `155076366634` 和 Runner Diagnostic #1186（`50277887671`）Job `155076365984` 均 failure 且无 steps，未见实际测试执行输出。
+- 增量计划归档于 `docs/plans/2026-12-18-development-increment-04.md`。覆盖率仍未测量，不能宣称 Lexer/Parser 达到 100%。
+
+
+
 ## 2026-12-18 — VM executable-name alias regression
 
 - 审查 `vm/execution.go` 的动态名称解析路径：名称在字典中找到后，非 OperatorKind 值交由 `scheduleObject` 入执行栈；可执行 NameKind 应再次触发字典解析。
