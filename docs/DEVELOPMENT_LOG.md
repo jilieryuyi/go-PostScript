@@ -1850,3 +1850,11 @@
 - No production changes or new test files; test added to `parser/parser_test.go`.
 - Plan: `docs/plans/2026-12-18-parser-bos-nested-array-inline-payload-increment-241.md`.
 - Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+
+### Increment 242 — nested BOS system-name resolution
+- Audited existing Parser integration tests to avoid duplicating the flat resolver and nested-array cases.
+- Added one public-API test proving nested Type 9 traversal resolves Type 3 executable/literal and Type 6 names in source traversal order.
+- Kept the test in `parser/parser_test.go`; production code and test-file layout remain unchanged.
+- Archived the increment plan and updated cumulative status/coverage records.
+- Local Go execution is unavailable in this task; formatting, tests, Race / Vet, and coverage remain unverified.
