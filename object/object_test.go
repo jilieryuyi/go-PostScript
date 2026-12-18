@@ -9832,3 +9832,81 @@ func TestDictionaryCopyFromPreservesStringAliasesAcrossCompositePaths(t *testing
 		t.Fatalf("root String access/storage changed unexpectedly: %q err=%v", got, err)
 	}
 }
+
+
+func TestDictionaryStringReplacementAndDeletionPreserveExternalViews(t *testing.T) {
+	root := NewString([]byte("abcdef"))
+	view, err := root.Slice(1, 4)
+	if err != nil {
+		t.Fatalf("String.Slice: %v", err)
+	}
+	dictionary, err := NewDictionary(2)
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
+	rootKey := Object{Kind: LiteralNameKind, Value: "root"}
+	viewKey := Object{Kind: LiteralNameKind, Value: "view"}
+	if err := dictionary.Put(rootKey, Object{Kind: StringKind, Value: root}); err != nil {
+		t.Fatalf("Put root String: %v", err)
+	}
+	if err := dictionary.Put(viewKey, Object{Kind: StringKind, Value: view}); err != nil {
+		t.Fatalf("Put String view: %v", err)
+	}
+
+	externalEntries := dictionary.Entries()
+	externalView, ok := externalEntries[1].Value.Value.(*String)
+	if !ok || externalView != view {
+		t.Fatalf("external view pointer = %p (%T), want %p", externalView, externalEntries[1].Value.Value, view)
+	}
+	replacement := NewString([]byte("replacement"))
+	if err := dictionary.Put(viewKey, Object{Kind: StringKind, Value: replacement}); err != nil {
+		t.Fatalf("replace String view entry: %v", err)
+	}
+	current, found, err := dictionary.Get(viewKey)
+	if err != nil || !found || current.Value != replacement {
+		t.Fatalf("replacement entry = %#v found=%v err=%v", current, found, err)
+	}
+	if got, err := externalView.Bytes(); err != nil || string(got) != "bcd" {
+		t.Fatalf("replaced external view became unusable: %q err=%v", got, err)
+	}
+
+	if err := root.Put(2, 'X'); err != nil {
+		t.Fatalf("mutate root after replacement: %v", err)
+	}
+	if got, err := externalView.Bytes(); err != nil || string(got) != "bXd" {
+		t.Fatalf("external view lost shared storage after replacement: %q err=%v", got, err)
+	}
+	deleted, found, err := dictionary.Delete(rootKey)
+	if err != nil || !found || deleted.Kind != StringKind || deleted.Value != root {
+		t.Fatalf("Delete root String = %#v found=%v err=%v; want original pointer %p", deleted, found, err, root)
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("Dictionary.Len after deleting root = %d, want 1", dictionary.Len())
+	}
+	deletedRoot, ok := deleted.Value.(*String)
+	if !ok || deletedRoot != root {
+		t.Fatalf("deleted String pointer = %p (%T), want %p", deletedRoot, deleted.Value, root)
+	}
+	if err := deletedRoot.Put(1, 'Y'); err != nil {
+		t.Fatalf("mutate deleted external String: %v", err)
+	}
+	if got, err := externalView.Bytes(); err != nil || string(got) != "bYd" {
+		t.Fatalf("external view did not observe deleted String mutation: %q err=%v", got, err)
+	}
+
+	if err := externalView.SetAccess(NoAccess); err != nil {
+		t.Fatalf("restrict detached external view: %v", err)
+	}
+	if _, err := externalView.Bytes(); err == nil {
+		t.Fatal("NoAccess external view allowed ordinary byte access")
+	}
+	if got, err := deletedRoot.Text(); err != nil || got != "aYcdef" {
+		t.Fatalf("restricting external view changed deleted root access/storage: %q err=%v", got, err)
+	}
+	if deletedRoot.Access() != ReadWrite || externalView.Access() != NoAccess {
+		t.Fatalf("root/view access states coupled: root=%v view=%v", deletedRoot.Access(), externalView.Access())
+	}
+	if got, found, err := dictionary.Get(viewKey); err != nil || !found || got.Value != replacement {
+		t.Fatalf("view replacement changed after external view restriction: %#v found=%v err=%v", got, found, err)
+	}
+}
