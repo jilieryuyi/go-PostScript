@@ -2707,3 +2707,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
 
 - Increment 281 CI：Runner Diagnostic run `50346977393`（job `155314025423`）和 Go CI run `50346977199`（job `155314026409`）均失败，steps/logs_url 为空；没有实际执行测试的证据。gofmt、定向 VM 测试和 `go test ./...` 未验证，不标记为通过。
+
+
+### Increment 282 — dictstack 字典栈检查运算符
+- [x] 在标准 VM 运算符注册表中注册 `dictstack`。
+- [x] 实现从字典栈底部到顶部复制字典对象到目标数组的前缀区域。
+- [x] 返回共享底层存储的前缀子数组，保持 PostScript 的数组区间语义。
+- [x] 校验目标数组类型、有效负载、可写权限和容量；校验失败不消费操作数、不改写目标数组。
+- [x] 增加顺序、前缀长度、共享存储、字典栈不变性及失败原子性测试。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-dictstack-operator-increment-282.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未取得实际执行结果，不宣称通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
