@@ -931,3 +931,10 @@
 - 现有 parser/parser_test.go 已包含对应边界测试；未发现可确认的新增独立分支缺口，故未堆叠重复测试。
 - 未运行 go test、race、gofmt 或 coverprofile。Lexer/Parser 100% 仍未验收。
 
+## 2026-12-18 — Lexer / Parser 集成边界静态审计
+
+- 检查 `lexer/lexer.go`、`lexer/binary.go`、`parser/parser.go` 与集中测试：Token 原文/偏移、CRLF 行列、opaque 二进制负载、BOS 元数据、Parser 复合节点源跨度、LexError/SyntaxError 位置。
+- `advanceOpaque` 对负载边界的 CRLF 通过 `pendingCR` 延续记账；现有测试包含二进制负载精确偏移、跨 Token CRLF、CR 边界后 LF、Parser 复合跨度和词法错误不返回部分结果。
+- 静态复核未确认新的独立语句覆盖缺口；未增加重复用例。
+- 本轮未运行 Go 测试、Race、Gofmt 或 coverprofile。Lexer/Parser 100% 仍未验收。
+
