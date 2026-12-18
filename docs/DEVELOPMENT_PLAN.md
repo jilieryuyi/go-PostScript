@@ -1050,3 +1050,12 @@ go test -cover ./...
 - P46-01 至 P46-06、P46-08：已完成。强化 TestParseRejectsTokensAfterEOFAtEOFPosition：EOF 与尾随 Token 使用不同源位置；断言错误定位 EOF、游标停在 EOF 之后（index 2）；再次调用 Parse 返回同一个缓存错误对象，且游标不再变化。
 - P46-07：待执行；需要实际运行 Parser tests 并生成 coverprofile。
 - 仅扩展 parser/parser_test.go，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-47：成功 Parse 缓存游标不变量
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-47.md
+
+- P47-01 至 P47-05、P47-07：已完成。强化 TestParseConcurrentCallsShareCachedResult：并发成功解析后断言游标到达 Token 流末尾；再次顺序调用 Parse，断言返回同一个 Program 指针且游标保持不变。
+- P47-06：待执行；需要实际运行 Parser tests 并生成 coverprofile。
+- 仅扩展 parser/parser_test.go，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
