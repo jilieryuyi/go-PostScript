@@ -8830,7 +8830,7 @@ func TestDictionaryKnownAndWhereResolveEncodedSystemNameAliases(t *testing.T) {
 		}
 	}
 
-	push(encoded(99, false))
+	push(encoded(230, false))
 	execute("where")
 	if got, _ := context.OperandStack.Pop(); got.Kind != object.BooleanKind || got.Value != false {
 		t.Fatalf("where for unknown encoded index = %#v; want false", got)
