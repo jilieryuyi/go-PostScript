@@ -629,3 +629,5 @@
 - Formatting, focused tests, full suite, and independent coverage remain pending actual execution.
 
 - Manually audited byte/column arithmetic and corrected the `//after` token end column to 8 (seven bytes starting at column 1); correction commit: `465e193419cb0434d8126af64e76faba4e30a003`.
+
+- CI follow-up: Go CI #1671 (run 50300763501, job 155153902238) and Runner Diagnostic #1285 (run 50300763576, job 155153902383) failed without usable steps or logs_url. These results do not establish a Go test failure. gofmt, focused tests, full suite, and coverprofiles were not executed.
