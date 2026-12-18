@@ -933,3 +933,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：be9d0322973ea31cfb6e83cfa11899c047c573e4。
+
+## 2026-12-18 Parser top-level cursor invariants — Increment 144
+
+- [x] 扩展 TestParseTokenStreamBoundaries，断言空流、缺失 EOF、EOF 后多余 Token、未闭合 Array / Procedure / Dictionary 的游标结果。
+- [x] 新增 TestParseTopLevelFailureKeepsCursorAndCachedErrorStable：合法整数后遇到 Illegal Token，断言 nil Program、*SyntaxError 精确位置、游标停留在失败 Token。
+- [x] 重复 Parse 返回相同缓存错误对象，游标保持不变。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-top-level-cursor-invariants-increment-144.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：c1e8313fd3fd648cc64bde48bafaf3c3a2a93534；格式整理提交：dcc4a5607b6f57dd71cd6fef71457ebbf11bfaab。
