@@ -361,7 +361,7 @@ The `vm` package now provides bounded `OperandStack` and `DictionaryStack` types
 
 ## Core operator registry
 
-The `vm` package now includes an extensible `OperatorRegistry`. The standard registry provides stack and numeric operators (`dup`, `exch`, `pop`, `clear`, `add`, `sub`, `mul`, `div`) plus initial dictionary operators (`dict`, `def`, `begin`, `end`, `currentdict`, and `load`). Each registered operator consumes one unit from the execution context budget before it runs. Integer addition, subtraction, and multiplication preserve exact int64 results and promote out-of-range results to real values; division returns a real value. Invalid operand types and division by zero leave the operand stack unchanged.
+The `vm` package now includes an extensible `OperatorRegistry`. The standard registry provides stack and numeric operators (`dup`, `exch`, `pop`, `clear`, `add`, `sub`, `mul`, `div`) plus dictionary operators (`dict`, `def`, `begin`, `end`, `currentdict`, `load`, `store`, and `where`). Executable names are resolved through the dictionary stack before falling back to built-ins, allowing user definitions to shadow built-in operators. Each registered operator consumes one unit from the execution context budget before it runs. Integer addition, subtraction, and multiplication preserve exact int64 results and promote out-of-range results to real values; division returns a real value. Invalid operand types and division by zero leave the operand stack unchanged.
 
 This is the first operator-dispatch layer, not yet a complete PostScript evaluator. Control-flow operators, full operand type conformance, and complete PostScript numeric semantics remain future work.
 
@@ -385,8 +385,8 @@ The initial `Interpreter` executes converted object programs in source order. Pr
 
 ## Dictionary operators
 
-The standard registry now includes initial implementations of `dict`, `def`, `begin`, `end`, `currentdict`, and `load`. `dict` creates a bounded dictionary; `def` writes a literal-name key into the current dictionary; `begin` and `end` manage dictionary-stack scope; `currentdict` returns the active dictionary; and `load` resolves a literal name through the dictionary stack. System/user dictionary bootstrap, `store`, `where`, access checks, and complete PLRM semantics are not implemented yet.
+The standard registry now includes initial implementations of `dict`, `def`, `begin`, `end`, `currentdict`, and `load`. `dict` creates a bounded dictionary; `def` writes a literal-name key into the current dictionary; `begin` and `end` manage dictionary-stack scope; `currentdict` returns the active dictionary; and `load` resolves a literal name through the dictionary stack. System/user dictionary bootstrap, `bind`, access checks, and complete PLRM semantics are not implemented yet.
 
 ## 字典运算符
 
-标准注册表现已初步支持 `dict`、`def`、`begin`、`end`、`currentdict` 和 `load`。`dict` 创建有容量上限的字典；`def` 将字面名称键写入当前字典；`begin` / `end` 管理字典栈作用域；`currentdict` 返回当前字典；`load` 沿字典栈查找字面名称。系统/用户字典自动初始化、`store`、`where`、访问权限检查及完整 PLRM 语义尚未实现。
+标准注册表现已初步支持 `dict`、`def`、`begin`、`end`、`currentdict` 和 `load`。`dict` 创建有容量上限的字典；`def` 将字面名称键写入当前字典；`begin` / `end` 管理字典栈作用域；`currentdict` 返回当前字典；`load` 沿字典栈查找字面名称。新增支持 `store`（更新最近的已有定义，否则写入当前字典）和 `where`（返回最近匹配字典及布尔值）。可执行名称先沿字典栈查找，再回退到内置运算符，因此用户定义可以遮蔽内置运算符。系统/用户字典自动初始化、`bind`、访问权限检查及完整 PLRM 语义尚未实现。
