@@ -1286,3 +1286,54 @@ func TestDictionaryCopyFromSignedZeroAliasPreservesKeySignAtCapacity(t *testing.
 		})
 	}
 }
+
+
+func TestDictionarySignedZeroDeleteMiddleEntryCompactsAndReusesCapacity(t *testing.T) {
+	dictionary, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := Object{Kind: LiteralNameKind, Value: "first"}
+	zero := Object{Kind: RealKind, Value: float64(0)}
+	last := Object{Kind: LiteralNameKind, Value: "last"}
+	reused := Object{Kind: LiteralNameKind, Value: "reused"}
+	put := func(key Object, value int64) {
+		t.Helper()
+		if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: value}); err != nil {
+			t.Fatalf("Put(%#v): %v", key, err)
+		}
+	}
+	put(first, 1)
+	put(zero, 2)
+	put(last, 3)
+	if dictionary.Len() != dictionary.Capacity() {
+		t.Fatalf("precondition: len=%d capacity=%d", dictionary.Len(), dictionary.Capacity())
+	}
+
+	deleted, found, err := dictionary.Delete(Object{Kind: RealKind, Value: math.Copysign(0, -1)})
+	if err != nil || !found || deleted.Value != int64(2) {
+		t.Fatalf("Delete(-0) = %#v found=%v err=%v", deleted, found, err)
+	}
+	entries := dictionary.Entries()
+	if len(entries) != 2 || entries[0].Key.Value != "first" || entries[1].Key.Value != "last" {
+		t.Fatalf("entries after middle deletion = %#v", entries)
+	}
+	if entries[0].Value.Value != int64(1) || entries[1].Value.Value != int64(3) {
+		t.Fatalf("survivor values after deletion = %#v", entries)
+	}
+	if dictionary.Len() != 2 || dictionary.Capacity() != 3 {
+		t.Fatalf("state after deletion: len=%d capacity=%d", dictionary.Len(), dictionary.Capacity())
+	}
+
+	put(reused, 4)
+	entries = dictionary.Entries()
+	if len(entries) != 3 ||
+		entries[0].Key.Value != "first" ||
+		entries[1].Key.Value != "last" ||
+		entries[2].Key.Value != "reused" {
+		t.Fatalf("entries after capacity reuse = %#v", entries)
+	}
+	if entries[0].Value.Value != int64(1) || entries[1].Value.Value != int64(3) || entries[2].Value.Value != int64(4) {
+		t.Fatalf("values after capacity reuse = %#v", entries)
+	}
+}
