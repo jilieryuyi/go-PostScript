@@ -1,3 +1,15 @@
+## 2026-12-18 Parser BOS Type 6 encoded-name 属性边界增量 83
+
+- [x] 审计 Type 3 / Type 6 编码系统名称的执行属性矩阵。
+- [x] 补充 Type 6 携带 EncodedSystemName.Literal=true、外层 Executable=false 的边界用例。
+- [x] 断言 Type 6 仍解析为 ImmediatelyEvaluatedName 且 Node.Executable=false。
+- [x] 合并到既有 TestBinaryObjectNodeExecutableAttributeMatrix；无新增测试函数、无新增测试文件、无生产代码修改。
+- [x] 增量计划、开发日志、状态和覆盖率记录已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：5aee1a160c78745e606790c7f5180c513cc335d1；计划：docs/plans/2026-12-18-parser-coverage-increment-83.md。
+
 ### Increment 82 — CI 验证状态
 
 - [x] 复核 Go CI #1596 与 Runner Diagnostic #1210。
