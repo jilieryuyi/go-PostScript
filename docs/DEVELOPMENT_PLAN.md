@@ -1375,3 +1375,13 @@
 - [x] Verify finite cycle closures, integer siblings, independent AST storage, token-specific spans, and exact max-depth boundary.
 - [x] Archive plan: `docs/plans/2026-12-19-parser-shared-cyclic-bos-roots-increment-249.md`.
 - [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
+
+
+## Increment 250 — shared cyclic roots with depth and failure isolation
+- [x] Audit existing root-path isolation and BOS depth-boundary coverage.
+- [x] Add `TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot` to the existing Parser test file.
+- [x] Cover shallow and deep roots converging on the same mutual-cycle component.
+- [x] Verify both roots succeed at the exact deeper boundary, while the deep root fails one level below it.
+- [x] Reuse a reference-path map across failure/success/retry and verify only caller-owned marks remain.
+- [x] Archive plan: `docs/plans/2026-12-19-parser-shared-cyclic-depth-failure-isolation-increment-250.md`.
+- [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
