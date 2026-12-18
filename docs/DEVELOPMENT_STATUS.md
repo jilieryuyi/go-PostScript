@@ -5998,8 +5998,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 新增 object/object_test.go 测试：成功写入、空区间、负索引、越界、只读权限及失败后内容不变。
 - [x] inline Array 路径仍在完整验证和源快照之后一次 copy。
 - [ ] gofmt、go test ./object、go test ./vm、go test ./... 尚未执行。
-- [ ] CI 待查询。
+- [x] CI 已复查；Go CI 与 Runner Diagnostic 均失败，steps=null、日志 BlobNotFound，根因未知；不阻塞后续增量。
 - 计划归档：docs/plans/2026-12-19-vm-putinterval-range-write-atomicity-increment-503.md。
 - 实现提交：f7db987bc4324bfa7cf86f13a2e1b060267eb7f4。
 - VM 提交：b1981953820244f542fe82998c5b0a5ddc78e545。
 - 测试提交：a7c21575641986894b2003f713df9d17d37f4a44。
+
+- Increment 503 CI：Go CI Run 50412247118、Runner Diagnostic Run 50412246652 均失败，steps=null，日志下载 BlobNotFound，根因未知。尝试本地 clone 时 DNS 无法解析 github.com，故 gofmt / go test 未运行，不标记通过。
