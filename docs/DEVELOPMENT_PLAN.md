@@ -1543,3 +1543,5 @@
 - [x] Archived plan at `docs/plans/2026-12-19-vm-visible-execstack-semantics-increment-266.md`.
 - [ ] gofmt, focused VM tests, and `go test ./...` remain unexecuted; Go is installed but no checkout is available and github.com DNS lookup fails. No passing test claim is made.
 - [ ] CI result to be recorded after workflow inspection; runner failures remain non-blocking.
+
+- [x] CI checked for test commit `fa062dbec6457c18871c134582462afdd7d2a3ff`: Go CI run 50341284892 and Runner Diagnostic run 50341284672 failed with empty job-step lists. Neither ran tests; local formatting/tests remain unverified.
