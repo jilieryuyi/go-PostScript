@@ -594,3 +594,13 @@
 - Formatting, focused tests, full test suite, and independent coverage remain pending actual execution.
 
 - CI follow-up: Go CI #1666 (run 50299693874, job 155150292908) and Runner Diagnostic #1280 (run 50299693853, job 155150291929) both failed without usable steps; both log retrieval attempts returned NOT_FOUND. Local checkout remains blocked by GitHub DNS. No formatting or test success is claimed.
+
+## 2026-12-18 — Lexer ASCII85 adjacent-token and line-position matrix increment 138
+
+- Added `TestLexASCII85EmptyAndFollowingTokenPositions` to the existing lexer test file.
+- Covered empty ASCII85 strings before integers, empty and non-empty ASCII85 strings directly adjacent, and exact following-token positions after CR, LF, and CRLF.
+- Also covered CR, LF, and CRLF within encoded ASCII85 data before `~>`; asserted decoded value, raw token text, following Integer position, and EOF offset.
+- No new test file and no production code change.
+- Plan: `docs/plans/2026-12-18-lexer-coverage-increment-138.md`.
+- Test commit: `2a3f34802494e38fea1d90edf0d19d21efc95061`.
+- Formatting, focused tests, full test suite, and independent coverage remain pending actual execution.
