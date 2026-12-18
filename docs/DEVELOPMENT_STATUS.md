@@ -4351,3 +4351,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、Dictionary 定向测试及 go test ./... 尚未实际执行，运行验证未确认。
 - [ ] push CI 结果待检查；基础设施故障不阻塞开发。
 - [x] 计划归档：docs/plans/2026-12-19-dictionary-encoded-name-alias-lifecycle-increment-383.md。
+
+
+### Increment 383 — CI 结果补充
+- [x] Go CI run 50381886163 与 Runner Diagnostic run 50381886317 均失败，两个 Job 的 steps 均为空，未执行测试命令。
+- [x] 归类为 CI/Runner 基础设施故障，不作为代码测试失败，不阻塞开发。
+- [ ] 本地 gofmt、Dictionary 定向测试及 go test ./... 仍未执行，运行验证未确认。
