@@ -3190,3 +3190,7 @@
 - Plan: `docs/plans/2026-12-19-dictionary-delete-interleaved-multi-alias-order-increment-352.md`.
 - Test commit: `e03724a2e75a0b3b27acbde05f25172260ca92a1`.
 - gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
+
+### Increment 352 — CI and runtime validation diagnosis
+- Go CI run `50373551703` (job `155406449866`) and Runner Diagnostic run `50373551569` (job `155406446265`) failed with no execution steps; log downloads returned BlobNotFound and no Go test output.
+- gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. CI infrastructure failure does not block progress.
