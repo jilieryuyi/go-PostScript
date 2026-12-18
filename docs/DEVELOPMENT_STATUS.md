@@ -5767,3 +5767,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Increment 486 交付核查修正：提交后检查发现初始多文件 tree 提交未实际更新 vm/vm_test.go。随后通过提交 3f6a72e0ce12305b7d1f972680869a9f9f5a6f96 将两个测试直接追加到既有测试文件，并重新读取确认测试符号已存在。
 - CI 复查：Go CI #2218（cb3a0e6）和 #2219（文档提交 c6a1381）失败；Runner Diagnostic #1832、#1833 也失败。尚未看到测试补交提交 3f6a72e0 的 CI。未执行本地测试。
+
+
+## 2026-12-19 — Increment 487: 嵌套 String interval 视图
+- [x] 在既有 vm/vm_test.go 增加嵌套 getinterval 测试。
+- [x] 覆盖偏移组合、共享底层字节，以及外层权限收紧后内层视图权限快照。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询；不虚报通过。
+- 计划归档：docs/plans/2026-12-19-vm-string-nested-interval-increment-487.md。

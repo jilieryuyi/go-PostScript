@@ -78,3 +78,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - Batch 12 delivery correction: initial tree commit omitted vm/vm_test.go update; tests were added in follow-up commit 3f6a72e0 and verified present.
 - CI #2218/#2219 and diagnostics #1832/#1833 failed. Follow-up commit CI not yet visible; local tests not run.
+
+
+## Batch 13 — Nested VM String interval views
+- [x] Added nested getinterval/shared-storage/access-snapshot regression test in vm/vm_test.go.
+- [x] No new test file and no production changes.
+- [ ] Local formatting and tests not executed.
+- CI pending; no pass claimed.

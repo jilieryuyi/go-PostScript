@@ -155,3 +155,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 - Batch 12 delivery correction: inspection found the initial tree commit had not updated vm/vm_test.go; the planned tests were added in follow-up commit 3f6a72e0ce12305b7d1f972680869a9f9f5a6f96 and verified present.
 - CI: Go CI #2218 and #2219 failed; diagnostics #1832 and #1833 failed. No CI for the test follow-up commit is visible yet. Local tests remain unexecuted.
+
+
+### 2026-12-19 — Batch 13: Nested VM String interval views
+- [x] Add nested getinterval regression coverage for shared backing storage and independent access snapshots in vm/vm_test.go.
+- [x] Keep tests grouped; no production changes.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not yet executed.
+- [ ] Record CI outcome after commit.
+- Plan archive: docs/plans/2026-12-19-vm-string-nested-interval-increment-487.md.
