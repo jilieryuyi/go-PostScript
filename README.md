@@ -318,6 +318,18 @@ _ = objects
 
 转换过程保留标量类型、名称的字面量/可执行属性、复合对象嵌套关系、源码位置和未解析的编码系统名称。字典内容在执行语义校验并构造键值对之前，仍按原始顺序保存。转换过程不会执行 PostScript 代码。
 
+## Runtime dictionary container
+
+The `object.Dictionary` container provides insertion-ordered scalar-key storage with a fixed maximum entry count. Its API includes `NewDictionary`, `Get`, `Put`, `Delete`, `Len`, `Capacity`, and `Entries`. Updating an existing key preserves its insertion position; `Entries` returns a detached slice snapshot.
+
+Composite array, procedure, and dictionary keys are currently rejected because the object model does not yet define reference-identity semantics for them. This container is a data structure, not a PostScript operator implementation.
+
+## 运行时字典容器
+
+`object.Dictionary` 提供按插入顺序保存条目的标量键字典，容量为创建时指定的最大条目数。支持 `NewDictionary`、`Get`、`Put`、`Delete`、`Len`、`Capacity` 和 `Entries`。覆盖已有键不会改变其插入位置；`Entries` 返回独立的切片快照。
+
+由于对象模型尚未定义复合对象的引用身份语义，当前拒绝数组、过程和字典作为键。该容器是基础数据结构，并不等同于 PostScript 运算符实现。
+
 ## License
 
 License: to be determined.
