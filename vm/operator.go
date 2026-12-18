@@ -921,7 +921,7 @@ func operatorAnchorSearch(c *ExecutionContext) error { return stringSearch(c,tru
 
 func sameChildren(left,right []object.Object) bool {
 	if len(left)!=len(right) { return false }
-	if len(left)==0 { return left==nil && right==nil }
+	if len(left)==0 { return false }
 	return &left[0]==&right[0]
 }
 
@@ -950,6 +950,7 @@ func equalObjects(left,right object.Object) bool {
 		leftString,leftIsString:=left.Value.(*object.String)
 		rightString,rightIsString:=right.Value.(*object.String)
 		if leftIsString && rightIsString && leftString!=nil && rightString!=nil {
+			if leftString==rightString { return true }
 			leftBytes,leftErr:=leftString.Bytes()
 			rightBytes,rightErr:=rightString.Bytes()
 			return leftErr==nil && rightErr==nil && bytes.Equal(leftBytes,rightBytes)
