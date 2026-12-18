@@ -86,3 +86,13 @@
 - 测试仍集中于 parser/parser_test.go，无新增测试文件或顶层测试函数。
 - 计划：docs/plans/2026-12-18-parser-coverage-increment-103.md。
 - Go 测试、gofmt 和独立 coverprofile 尚未执行；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+
+## 2026-12-18 — Parser restore multiple nested caller-owned path marks increment 104
+
+- 扩展既有路径恢复测试，覆盖 root index 0 与嵌套数组 index 1 两个递归帧分别预置 false 标记的场景。
+- 调用方另预置 index 77=true、index 78=false；深层后续兄弟非法 payload 导致错误返回后，逐项验证 map 的 key 存在性和值均完全恢复。
+- 修复深层兄弟为整数 31，使用同一个 path map 重试，验证成功返回后调用方标记仍完全不变，AST 中整数 29、31 正确。
+- 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-104.md`。
+- gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
