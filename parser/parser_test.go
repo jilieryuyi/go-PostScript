@@ -3516,6 +3516,81 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("repaired cross-linked sibling = %#v, want integer 43", lastCrossLinked)
 	}
 
+
+	// Two strongly connected components are connected by a one-way edge.
+	// The first component (A <-> B) reaches the second (D <-> E, with F
+	// pointing back to E); the root also enters the second component directly.
+	// A depth failure in the nested component is followed by a range failure
+	// on a retry, then a successful retry with the same caller-owned path map.
+	multiComponentSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 5, Length: 2}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 999, Length: 1}},
+		},
+	}
+	multiComponentPath := map[int]bool{60: true, 61: false, 62: true}
+	wantMultiComponentPath := map[int]bool{60: true, 61: false, 62: true}
+	assertMultiComponentPath := func(stage string) {
+		t.Helper()
+		if len(multiComponentPath) != len(wantMultiComponentPath) {
+			t.Fatalf("%s changed caller path keys: got %#v, want %#v", stage, multiComponentPath, wantMultiComponentPath)
+		}
+		for index, want := range wantMultiComponentPath {
+			if got, exists := multiComponentPath[index]; !exists || got != want {
+				t.Fatalf("%s path[%d] = %v (exists=%v), want %v; full path %#v", stage, index, got, exists, want, multiComponentPath)
+			}
+		}
+	}
+	if _, err := binaryObjectNode(multiComponentSequence, 0, multiComponentPath, 1, position, position, 5); err == nil {
+		t.Fatal("expected nested second component to exceed max depth 5")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+		t.Fatalf("multi-component depth error = %#v, want nesting-depth SyntaxError", err)
+	}
+	assertMultiComponentPath("multi-component depth failure")
+
+	if _, err := binaryObjectNode(multiComponentSequence, 0, multiComponentPath, 1, position, position, 8); err == nil {
+		t.Fatal("expected trailing invalid reference after both cyclic components")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+		t.Fatalf("multi-component range error = %#v, want out-of-sequence SyntaxError", err)
+	}
+	assertMultiComponentPath("multi-component range failure")
+
+	multiComponentSequence.Objects[7] = lexer.BinaryObject{Type: 1, Value: int64(47)}
+	multiComponentNode, err := binaryObjectNode(multiComponentSequence, 0, multiComponentPath, 1, position, position, 8)
+	if err != nil {
+		t.Fatalf("multi-component retry after repairing range failed: %v", err)
+	}
+	assertMultiComponentPath("multi-component successful retry")
+	if multiComponentNode.Kind != ArrayNode || len(multiComponentNode.Children) != 3 {
+		t.Fatalf("multi-component root = %#v, want three children", multiComponentNode)
+	}
+	firstComponentEntry := multiComponentNode.Children[0]
+	if firstComponentEntry.Kind != ArrayNode || len(firstComponentEntry.Children) != 2 ||
+		firstComponentEntry.Children[0].Kind != ArrayNode || len(firstComponentEntry.Children[0].Children) != 1 ||
+		firstComponentEntry.Children[0].Children[0].Kind != ArrayNode ||
+		len(firstComponentEntry.Children[0].Children[0].Children) != 0 {
+		t.Errorf("first component expansion = %#v, want A/B cycle with finite closure", firstComponentEntry)
+	}
+	nestedSecondComponent := firstComponentEntry.Children[1]
+	if nestedSecondComponent.Kind != ArrayNode || len(nestedSecondComponent.Children) != 2 {
+		t.Errorf("nested second component = %#v, want D with E/F children", nestedSecondComponent)
+	}
+	directSecondComponent := multiComponentNode.Children[1]
+	if directSecondComponent.Kind != ArrayNode || len(directSecondComponent.Children) != 2 {
+		t.Errorf("direct second component = %#v, want D with E/F children", directSecondComponent)
+	}
+	lastMultiComponent := multiComponentNode.Children[2]
+	if lastMultiComponent.Kind != AtomNode || lastMultiComponent.Token.Kind != lexer.Integer ||
+		lastMultiComponent.Token.Value != int64(47) {
+		t.Fatalf("repaired multi-component sibling = %#v, want integer 47", lastMultiComponent)
+	}
+
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
