@@ -1,16 +1,16 @@
 # Increment 237 — Parser AST equivalence across BOS byte-order variants
 
-## Goal
-Verify the public ParseSource resolver API produces equivalent ASTs for equivalent BOS name records encoded with all four normal BOS byte-order/header variants.
+## Completed
+- [x] Reviewed existing Lexer coverage for all four normal BOS variants (128–131); kept low-level byte-order testing there.
+- [x] Added `TestParseSourceWithSystemNameResolverBOSByteOrderEquivalence` to `parser/parser_test.go`.
+- [x] Constructed equivalent Type 3 executable, Type 3 literal, and Type 6 name records in big-endian, little-endian, big-endian native-real, and little-endian native-real variants.
+- [x] Asserted resolver order/count and each name token's kind, value, and execution semantics.
+- [x] Compared complete ASTs across all four encodings.
+- [x] No production changes and no additional test files.
 
-## Planned work
-- [ ] Inspect existing Lexer byte-order coverage and reuse its documented record layout without duplicating low-level Lexer tests.
-- [ ] Add a Parser end-to-end table test for token type codes 128, 129, 130, and 131.
-- [ ] Include Type 3 executable/literal and Type 6 records, with a deterministic resolver.
-- [ ] Compare complete ASTs across variants and assert resolver indices / call count.
-- [ ] Keep test in `parser/parser_test.go`; no extra test file or production change unless a defect is found.
-- [ ] Update plan, development plan/status/log, and Parser coverage.
-- [ ] Report test execution and CI status accurately.
+## Validation
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage were not executed; no pass is claimed.
+- [ ] CI status for the latest commit remains to be checked.
 
 ## Status
-In progress.
+Implementation and documentation complete; runtime validation remains pending.
