@@ -24,3 +24,6 @@ Keep all VM String operator coverage in the existing `vm/vm_test.go` module test
 
 ## Validation policy
 Never mark tests passed without an actual execution result. CI failures are recorded but do not block unrelated development.
+
+## Delivery correction
+The initial documentation commit did not include the large vm/vm_test.go blob as intended. This was detected by fetching the committed file and checking for the test symbols. The tests were then applied directly to the existing file in follow-up commit 3f6a72e0ce12305b7d1f972680869a9f9f5a6f96. The test additions are now present on main.
