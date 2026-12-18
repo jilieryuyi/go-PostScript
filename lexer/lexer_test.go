@@ -3638,7 +3638,7 @@ func TestLexASCII85AcceptsEveryPostScriptWhitespaceByte(t *testing.T) {
 
 
 func TestLexASCII85RejectsVerticalTabAsWhitespace(t *testing.T) {
-	source := []byte("<~!\\v!~>")
+	source := []byte("<~!\v!~>")
 	if _, err := New(source).All(); err == nil {
 		t.Fatal("vertical tab must not be treated as PostScript whitespace in ASCII85 data")
 	}
