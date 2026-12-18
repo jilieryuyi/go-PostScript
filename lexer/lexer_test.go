@@ -4590,6 +4590,22 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 			wantText: "42",
 			wantStart: Position{Offset: 7, Line: 1, Column: 8},
 		},
+		{
+			name: "out-of-range-real-then-name",
+			source: "1e9999 tail",
+			wantError: "numeric value exceeds implementation range",
+			wantNext: Name,
+			wantText: "tail",
+			wantStart: Position{Offset: 7, Line: 1, Column: 8},
+		},
+		{
+			name: "out-of-range-radix-integer-then-name",
+			source: "16#10000000000000000 tail",
+			wantError: "numeric value exceeds implementation range",
+			wantNext: Name,
+			wantText: "tail",
+			wantStart: Position{Offset: 21, Line: 1, Column: 22},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
