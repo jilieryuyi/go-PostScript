@@ -1541,8 +1541,14 @@ func TestUnaryNumericOperatorErrorsPreserveOperand(t *testing.T) {
 			if err := registry.Execute(test.operator, context); err == nil { t.Fatal("invalid operand succeeded") }
 			if context.OperandStack.Len() != 1 { t.Fatalf("failure consumed operand: depth=%d", context.OperandStack.Len()) }
 			got, err := context.OperandStack.Peek(0)
-			if err != nil || got.Kind != test.input.Kind || got.Value != test.input.Value {
+			if err != nil || got.Kind != test.input.Kind {
 				t.Fatalf("operand changed on failure: %#v, %v", got, err)
+			}
+			if input, ok := test.input.Value.(float64); ok && math.IsNaN(input) {
+				actual, valid := got.Value.(float64)
+				if !valid || !math.IsNaN(actual) { t.Fatalf("NaN operand changed on failure: %#v", got) }
+			} else if got.Value != test.input.Value {
+				t.Fatalf("operand changed on failure: %#v, want %#v", got, test.input)
 			}
 		})
 	}
