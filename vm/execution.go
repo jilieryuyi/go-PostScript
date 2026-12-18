@@ -85,14 +85,6 @@ func (s *ExecutionStack) removeThroughMarker(kind executionMarkerKind) bool {
 	return false
 }
 
-func (s *ExecutionStack) nextMarker() (*executionMarker, bool) {
-	value, err := s.Pop()
-	if err != nil { return nil, false }
-	marker, ok := value.Value.(*executionMarker)
-	if value.Kind != object.InvalidKind || !ok { return nil, false }
-	return marker, true
-}
-
 func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
 	if stack == nil { return fmt.Errorf("vm: nil execution stack") }
 	if len(values) > stack.limit-stack.Len() { return ErrStackOverflow }
@@ -165,6 +157,7 @@ func (i *Interpreter) Execute(program *object.Program) error {
 		if err != nil { return err }
 		if current.Kind == object.InvalidKind {
 			if marker, ok := current.Value.(*executionMarker); ok {
+				if err := i.Context.Tick(); err != nil { return err }
 				switch marker.kind {
 				case markerRepeat:
 					if marker.remaining > 1 {
@@ -172,7 +165,6 @@ func (i *Interpreter) Execute(program *object.Program) error {
 						if err := i.ExecutionStack.pushProcedureScope(marker); err != nil { return err }
 					}
 				case markerLoop:
-					if err := i.Context.Tick(); err != nil { return err }
 					if err := i.ExecutionStack.pushProcedureScope(marker); err != nil { return err }
 				case markerStopped:
 					if err := i.Context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false}); err != nil { return err }
