@@ -1,3 +1,10 @@
+## 2026-12-18 — Lexer 扫描边界审计
+
+- 复核 Lexer.Next/All、scanWord/scanName、字符串与转义、Hex/ASCII85、数字语法、advanceN/advance、源位置和二进制 token 入口。
+- 现有 Lexer 测试已对主要字符语法和多类边界进行集中验证；本轮在 `TestLexerAdvanceNBoundaries` 增加 nil Lexer 调用 `advanceN(1)` 的 no-op 断言，针对源码中的 nil receiver 保护分支。
+- 测试文件仍集中于 `lexer/lexer_test.go`，无新增测试文件。
+- 提交：`864ec500668fd966254973cebb57412b020de436`。
+- 未执行 gofmt/go test，也未生成 coverprofile；不得将静态审计表述为测试通过或覆盖率提升。
 ## 2026-12-18 — Parser cursor/depth/错误回滚静态审计
 
 - 对照 Parser 实现与现有集中测试，复核 token cursor 越界、复合对象深度恢复、失败时 cursor 回滚、BOS 数组引用展开、非法 token 和 EOF 处理。
