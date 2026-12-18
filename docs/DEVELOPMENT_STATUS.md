@@ -4094,3 +4094,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50377527032 与 Runner Diagnostic run 50377527003 均失败；两个 Job 的 steps 均为空，没有执行测试命令。
 - [x] 归类为 Runner/CI 基础设施故障，不作为代码测试失败，不阻塞后续开发。
 - [ ] gofmt、定向 Dictionary 测试及 go test ./... 尚未在本环境实际执行，运行验证未确认。
+
+
+### Increment 368 — Dictionary 多轮数值等价键 CopyFrom 规范化
+- [x] 在 object/object_test.go 增加一个分组测试，不新增测试文件。
+- [x] 使用内部旧式条目模拟 Integer/Real 等价键重复的源快照。
+- [x] 验证源中最后一个等价键值胜出，同时目标原有键类型和插入位置保持不变。
+- [x] 第二轮反转别名顺序，验证多轮合并结果稳定。
+- [x] 验证新增不同数值键超过容量时失败原子，底层存储及历史快照不变。
+- [ ] gofmt、定向 Dictionary 测试及 go test ./... 尚未实际执行，运行验证未确认。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-repeated-numeric-alias-copy-increment-368.md。
+- [ ] CI 结果及 Runner 诊断待记录。
