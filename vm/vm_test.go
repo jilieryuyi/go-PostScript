@@ -685,3 +685,28 @@ func TestLoopStopsAtExecutionBudgetAndExitOutsideLoopFails(t *testing.T) {
 	registry:=NewStandardOperatorRegistry()
 	if err:=registry.Execute("exit",context2);err==nil { t.Fatal("exit outside loop succeeded") }
 }
+
+
+func TestRepeatEmptyProcedureIsBoundedByExecutionBudget(t *testing.T) {
+	context,_:=NewExecutionContext(4,2,9)
+	interpreter,_:=NewInterpreter(context,NewStandardOperatorRegistry(),8)
+	program:=&object.Program{Objects:[]object.Object{
+		{Kind:object.IntegerKind,Value:int64(1000000)},
+		{Kind:object.ProcedureKind},
+		{Kind:object.NameKind,Value:"repeat",Executable:true},
+	}}
+	err:=interpreter.Execute(program)
+	if !errors.Is(err,ErrExecutionLimit) { t.Fatalf("empty repeat budget error = %v",err) }
+}
+
+func TestConditionalSchedulingOverflowPreservesOperands(t *testing.T) {
+	context,_:=NewExecutionContext(4,2,10)
+	stack,_:=NewExecutionStack(0)
+	context.ExecutionStack=stack
+	procedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)}}}
+	_ = context.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:true})
+	_ = context.OperandStack.Push(procedure)
+	err:=NewStandardOperatorRegistry().Execute("if",context)
+	if !errors.Is(err,ErrStackOverflow) { t.Fatalf("if scheduling error = %v",err) }
+	if context.OperandStack.Len()!=2 { t.Fatalf("if consumed operands on overflow: depth %d",context.OperandStack.Len()) }
+}
