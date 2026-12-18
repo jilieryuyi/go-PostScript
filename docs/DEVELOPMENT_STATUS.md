@@ -1325,3 +1325,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-fixed-point-scale-matrix-increment-174.md。
 - [ ] gofmt、Lexer 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - 测试提交：b2d2cd66fe2b76652b34948d1d63168fec34fcb0、57f3f3ab780dc21d095b6be2d1b1c327b18f7144；计划提交：a76342b170bc519914663887fe1877a45bbace85。
+
+
+## 2026-12-18 BOS primitive decode-to-AST integration — Increment 175
+
+- [x] 新增真实二进制输入端到端测试，贯通 BOS Lexer 解码、对象序列和 Parser AST。
+- [x] 覆盖 null、整数 -7、固定点实数 1.5、boolean true、mark 五种对象。
+- [x] 验证对象表长度、AST 根数组、子节点类型及精确值。
+- [x] 测试集中于 parser/parser_test.go，无新增测试文件及生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-primitive-decode-ast-integration-increment-175.md。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- 测试提交：ed746ea40707668e5f3996d7d53c05da93e1ee7b；计划提交：083ebf59d03d073676e61a573beb2e2b87f644ee。
