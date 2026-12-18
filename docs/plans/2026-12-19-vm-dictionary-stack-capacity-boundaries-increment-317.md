@@ -17,9 +17,9 @@ Exercise begin/end at the dictionary-stack capacity boundary, including operand 
 ## Checklist
 - [x] Audit existing capacity and begin/end rollback tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused tests to existing `vm/vm_test.go`.
-- [ ] Run gofmt, focused VM tests, and `go test ./...`; if unavailable, record runtime validation as unverified.
-- [ ] Inspect CI and diagnose empty-step runner failures without blocking development.
+- [x] Add `TestBeginCapacityBoundaryPreservesOperandAndReusesSlotAfterEnd` and `TestExecuteBeginCapacityOverflowRestoresDictionaryStackAndAllowsReuse` to existing `vm/vm_test.go`; no new test file.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; not executed in this session, so runtime validation remains unverified.
+- [x] Inspect CI for test commit `1b6d44dc`: pending final result at initial inspection.
 - [ ] Update development plan, status, and log.
 
 ## Validation
