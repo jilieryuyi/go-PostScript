@@ -3014,3 +3014,13 @@
 ### Increment 337 — CI and runtime validation diagnosis
 - Go CI run `50369642242` (job `155392857443`) and Runner Diagnostic run `50369642356` (job `155392856617`) both failed with no steps/logs; no Go test output is available.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified. Runner startup failure is non-blocking.
+
+
+### Increment 338 — Dictionary composite shallow-copy semantics
+- Clarified `Entries()` documentation: the outer Entry slice is detached, while nested composite Object payloads remain shallowly shared.
+- Added `TestDictionaryEntriesSnapshotPreservesCompositePayloadSharing` and `TestDictionaryCopyFromPreservesCompositePayloadSharing` in existing `object/object_test.go`.
+- Tests distinguish replacing an Entry in the snapshot (isolated) from mutating nested Children (shared), and verify CopyFrom retains shared composite payload storage.
+- Deep cloning is intentionally not introduced before explicit PostScript composite reference semantics are defined.
+- Plan: `docs/plans/2026-12-19-dictionary-composite-shallow-copy-increment-338.md`.
+- Production comment commit: `350c7570cc6703144516f0106b246f5367f2af6a`; test commit: `b00d89ebbc0d7fb01e5b792723c98971af6c3f8c`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified.
