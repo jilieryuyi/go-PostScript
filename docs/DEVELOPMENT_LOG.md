@@ -2157,3 +2157,13 @@
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
 
 - Increment 274 CI inspection: Go CI run `50344491005` (job `155305403629`) and Runner Diagnostic run `50344490912` (job `155305397530`) both failed with no steps or log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
+
+### Increment 275 — malformed control-marker safety
+- Audited nil/malformed execution-marker paths and found typed-nil pointer dereferences in marker lookup/removal and interpreter marker dispatch, plus missing validation in `pushProcedureScope`.
+- Hardened all four paths: lookup/removal safely ignore typed-nil marker payloads, nil scope scheduling returns a clear error, and interpreter dispatch returns `vm: nil execution marker` before ticking the execution budget.
+- Added stack-level tests for safe lookup/removal and nil scheduling, plus interpreter coverage for error propagation, execution backing-slot clearing, and restoration of the prior context stack pointer.
+- Tests remain in `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-19-vm-malformed-control-marker-increment-275.md`.
+- Production commit: `8b089ec95ec9e1753c985f1f1f85d32d0e95074e`.
+- Test commit: `e933c6736a859235fb24a8cce73e3b27664653da`.
+- gofmt and Go tests have not yet been executed; no passing result is claimed.
