@@ -235,3 +235,13 @@
 - [x] Add `TestParseRejectsMalformedAtomPayloads` with eight malformed payload families, checking nil Program, `*SyntaxError`, exact token position, and diagnostic.
 - [x] Reuse `parser/parser_test.go`; no new test file.
 - [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; record actual results.
+
+
+### Increment 120 — Procedure parser transaction tests
+
+- [x] Audit found arrays and dictionaries in the dedicated cursor rollback / commit tables, but no Procedure cases.
+- [x] Add Procedure child-failure rollback case.
+- [x] Add Procedure success cursor-commit case.
+- [x] Add nested Procedure failure to the enclosing-composite rollback matrix.
+- [x] Reuse existing tests in `parser/parser_test.go`; no new test file.
+- [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; record actual results.
