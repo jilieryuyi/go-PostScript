@@ -9417,3 +9417,34 @@ func TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts(t *te
 		})
 	}
 }
+
+
+// TestBinaryObjectNodeRejectsReservedObjectTypes verifies that every currently
+// unsupported BOS object type is rejected consistently, independent of its
+// otherwise-invalid metadata or payload, without mutating traversal state.
+func TestBinaryObjectNodeRejectsReservedObjectTypes(t *testing.T) {
+	position := lexer.Position{Offset: 547, Line: 39, Column: 8}
+	for _, objectType := range []byte{7, 8, 11, 255} {
+		t.Run(fmt.Sprintf("type-%d", objectType), func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{
+				Type: objectType, Length: ^uint16(0), Value: struct{ Marker string }{Marker: "opaque"},
+			}}}
+			path := map[int]bool{0: true, 77: false}
+			_, err := binaryObjectNode(seq, 0, path, 0, position, position, 8)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("binaryObjectNode() error = %#v, want *SyntaxError", err)
+			}
+			want := fmt.Sprintf("unsupported binary object type %d", objectType)
+			if syntaxErr.Message != want {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, want)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if len(path) != 2 || !path[0] || path[77] {
+				t.Errorf("path changed on unsupported type: %#v", path)
+			}
+		})
+	}
+}
