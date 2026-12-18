@@ -929,3 +929,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Cross-checked error type, message, source position, EOF / mismatched delimiters, BOS reference/depth failures, nested error propagation, and cursor rollback against existing tests.
 - No evidence-backed independent gap was found. No speculative production change or duplicate test was added.
 - Go CI Run #`50247477872` and Runner Diagnostic Run #`50247477863` failed with no job steps; no Go tests or coverage profiles were produced. Lexer / Parser 100% remains unverified.
+
+
+## 2026-12-18 — Lexer error recovery and input-boundary increment 09
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-09.md`.
+- Reviewed Next / All error behavior, word/name and binary-introducer boundaries, string escapes and line endings, Hex / ASCII85 errors, binary token payload truncation, and BOS header / record / reference bounds.
+- Existing focused tests cover the reviewed matrices; tests remain consolidated in `lexer/lexer_test.go`. No evidence-backed independent gap was found, and no speculative production change or duplicate test was added.
+- Re-ran Go CI #`50247640987` (attempt 2) and Runner Diagnostic #`50247640932` (attempt 2). Both failed with no job steps; no Go command or coverage artifact was produced.
+- Lexer / Parser 100% remains unmeasured and unverified.
