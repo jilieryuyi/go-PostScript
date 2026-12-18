@@ -3869,3 +3869,25 @@ Verify repeated zero-length slicing preserves empty ranges and access restrictio
 - [ ] Update cumulative plan, status, and development log.
 - [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
 - [ ] Inspect push CI runs and logs: pending.
+
+# Increment 438 — Nested Slice offsets and empty-range validation
+
+## Goal
+Verify Array/String nested Slice indices remain relative to each immediate parent view while writes map to the original shared backing storage; reject invalid attempts to expand an empty view.
+
+## Changes
+- Add TestCompositeNestedSliceOffsetsAndEmptyRangeValidation to object/object_test.go.
+- Cover cumulative Array/String view offsets, nested write-through to root storage, and invalid slicing of empty views.
+- Verify only [0,0) is accepted on an empty view and invalid ranges do not mutate root data.
+- No production code changes and no new test files.
+
+## Checklist
+- [x] Inspect Array/String Slice range checks and shared-storage semantics.
+- [x] Add nested Array and String offset/write-through coverage.
+- [x] Add empty-view nested range validation for both types.
+- [x] Verify invalid ranges leave root contents unchanged.
+- [x] Keep tests centralized in object/object_test.go.
+- [x] Archive this incremental plan.
+- [ ] Update cumulative plan, status, and development log.
+- [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
+- [ ] Inspect push CI runs and logs: pending.
