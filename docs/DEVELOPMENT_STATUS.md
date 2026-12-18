@@ -4975,3 +4975,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 检查 Push CI 工作流及日志：待查询。
 
 - [x] Push CI 已检查：Runner Diagnostic Run 50396377135 与 Go CI Run 50396377127 均 completed/failure；Job 155487322376、155487323068 的 steps=null，日志下载返回 BlobNotFound，无法确认是否执行测试及失败原因。CI 异常不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
+
+### Increment 438 — 嵌套 Slice 偏移与空范围校验
+- [x] 审查 Array/String Slice 的相对范围和共享底层存储语义。
+- [x] 在 object/object_test.go 新增 TestCompositeNestedSliceOffsetsAndEmptyRangeValidation。
+- [x] 覆盖 Array 多层非零偏移视图，验证嵌套视图写入映射到正确 root 索引。
+- [x] 覆盖 String 多层非零偏移视图，验证嵌套写入正确反映到 root 文本。
+- [x] 覆盖从非空视图创建空视图，再对空视图 Slice 的边界校验。
+- [x] 验证空视图仅接受 [0,0)，拒绝非空、逆序、负数和越界范围。
+- [x] 验证非法 Slice 不改变 root 数据。
+- [x] 测试集中在 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：docs/plans/2026-12-19-object-nested-slice-offsets-empty-range-validation-increment-438.md。
+- [ ] gofmt、定向 object 测试、go test ./...：未执行，验证未确认。
+- [ ] 检查 Push CI 工作流及日志：待查询。
