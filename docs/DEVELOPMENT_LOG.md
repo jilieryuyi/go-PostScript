@@ -1055,3 +1055,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Audited header lengths, record-region alignment/partial records, name/string offsets and overlap, array-reference bounds, object field validation, and full-width system-name indices against the existing centralized tests.
 - No independently verifiable coverage gap or correctness defect was identified; no speculative code/test changes were made.
 - Go CI #1405 completed without steps/logs and produced no artifacts. Test execution and coverage remain unverified.
+
+## 2026-12-18 — Parser slice-clone fallback coverage increment 22
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-22.md`.
+- Added `TestCloneTokenValueWithoutSliceRegionRegistry` to the existing `parser/parser_test.go`; it exercises nil slice-region registry fallback paths for `[]any`, nested `[]byte`, and direct `[]byte` cloning, including source-storage detachment checks.
+- No production parser code or additional test files were added.
+- GitHub file-write confirmation is not a test result. Go tests, race, fuzz, vet, and coverage profiles remain unverified; Lexer / Parser 100% remains unmeasured.
