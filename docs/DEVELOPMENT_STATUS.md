@@ -1512,3 +1512,11 @@
 - 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-66.md`。
 - 从 Runner Diagnostic 的 push / pull_request paths 移除 `docs/**`，避免文档归档触发无 Go 验证价值的 hosted runner；保留 Go 源码、go.mod、go.sum、workflow 和 workflow_dispatch。
 - Go CI 仍需由代码变更触发并取得实际 steps。当前 Runner allocation failure 未解决；Go tests / coverage 仍无结果，100% 未验收。
+
+
+## 2026-12-18 — Parser/Lexer coverage evidence audit increment 67
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-67.md`。
+- 复核 Parser / Lexer 实现与现有测试清单，确认测试继续分别集中在 `parser/parser_test.go` 和 `lexer/lexer_test.go`；没有新增测试文件。
+- 避免在没有真实 coverprofile 的情况下重复添加测试或宣称覆盖率提升。下一步以真实未覆盖语句为驱动补测。
+- Go tests、race、vet、fuzz 和两个包的 coverprofile 仍待可用 Runner 执行；100.0% 语句覆盖率未验收。
