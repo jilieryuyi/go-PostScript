@@ -862,3 +862,5 @@
 - Plan: docs/plans/2026-12-18-bos-exhaustive-unsupported-types-increment-173.md.
 - Test commit: 8e5b640457cb5350b10f6ce12839c08aad4310f2; plan commit: 84d3118b9511f0c555ed7881fbfbd688e1320220.
 - Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
+
+- Post-write source review caught escaped newline text in the generated test block; corrected in commits 5850ed0ef3d7828eeba4a084b7fdb68fbcc45ca1 and ebc79c19bdbf0195bffbdc0c7c5fa8ff953e37a3. Re-fetched source confirms normal Go line breaks; compile/test execution remains pending.
