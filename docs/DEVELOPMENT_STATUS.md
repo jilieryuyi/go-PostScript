@@ -1,3 +1,9 @@
+## 2026-12-18 — Parser cursor/depth 静态交叉审计
+
+- 复核现有 `TestParseDefaultDepthForNonPositiveLimit` 后确认其只验证浅层成功；新增 `TestNewWithMaxDepthNonPositiveUsesDefaultLimit` 补齐 256/257 层边界，避免把原有浅层用例误判为完整边界覆盖。
+- 静态交叉审计 Parser token cursor、复合对象深度恢复、错误回滚、BOS 引用展开和非法 token 分支，相关测试均已集中在 `parser/parser_test.go`；未发现明确的新缺口，不增加重复测试。
+- 静态审查不能替代 go test 或 coverprofile。Lexer/Parser 覆盖率仍未测量，100% 目标未验收。增量计划 P1-08 已完成；P1-04、P1-06、P1-07 仍待执行。
+
 ## 2026-12-18 — Parser 覆盖率增量 CI 跟进
 
 - Parser 默认深度回退测试提交 `b6e9bb2794b660142077ddfb08ed624ef313b253` 触发 Go CI Run `50244298353`（#1355）；Job `154964116286` failure 且 `steps=null`、`logs_url=null`。
