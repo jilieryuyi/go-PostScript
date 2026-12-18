@@ -164,8 +164,10 @@ func (l *Lexer) Next() (Token, error) {
 		if l.hasPrefix(">>") {
 			l.advanceN(2); return l.token(DictionaryEnd, start, nil), nil
 		}
+		l.advance()
 		return Token{}, &LexError{Position: start, Message: "unexpected '>'"}
 	case ')':
+		l.advance()
 		return Token{}, &LexError{Position: start, Message: "unexpected ')'"}
 	default:
 		return l.scanWord(start)
