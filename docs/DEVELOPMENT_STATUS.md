@@ -774,3 +774,11 @@
 - `.github/workflows/ci.yml` 已配置全量测试、Lexer/Parser 独立 100.0% 语句覆盖率门禁、race、fuzz、vet；本次无 runner 执行记录，所有这些质量项仍未验证。
 - 测试布局保持：`lexer/lexer_test.go`、`parser/parser_test.go`。覆盖率仍为**未测量**，100% 目标未验收；本轮不提交未经编译和执行验证的解析器改动。
 - 需要先解决 Actions job/runner 分配问题，并检查仓库 Settings → Actions、账户使用限制及 GitHub Actions 服务状态；恢复后再运行测试并依据真实 coverprofile 补齐。
+
+
+## 2026-12-18 — Binary sequence length-width fix
+
+- `main` 新增 BOS 长度比较修复：避免把 64 位宿主输入长度截断为 `uint32` 后再比较。
+- 回归测试追加到现有 `lexer/lexer_test.go`，模块测试文件布局保持不变。
+- Go CI Run `50242009664` 的 Job 无 steps、无 artifacts，未执行测试。当前无本地 Go 源码执行通道；本次变更尚未得到编译/测试验证。
+- Lexer / Parser 覆盖率仍为**未测量**，100% 未验收。Runner 故障不阻塞后续开发；后续继续修复和补测，执行通道恢复后立即跑全量测试与独立覆盖率。

@@ -662,3 +662,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 已复核 `.github/workflows/ci.yml` 的测试与覆盖率门禁配置；配置存在不代表执行成功。Lexer/Parser 语句覆盖率仍未测量，100% 未验收。
 - 本轮不进行无效的重复重试，不更改解析语义或添加未经运行验证的测试。测试文件仍按模块集中在 `lexer/lexer_test.go`、`parser/parser_test.go`。
 - 后续先解决 GitHub Actions Runner 分配/可用性问题，再运行全量测试及两个独立 coverprofile，依据真实未覆盖语句在现有测试文件中补测。
+
+
+## 2026-12-18 — Binary Object Sequence length-width boundary
+
+- 继续直接在 `main` 开发。修复 `lexer/binary.go` 扩展 BOS 头长度检查：原逻辑将宿主输入长度转换为 `uint32` 后比较，在 64 位环境中输入长度超过 4 GiB 时可能发生截断；现在以 `uint64` 比较磁盘长度与输入长度。
+- 在既有 `lexer/lexer_test.go` 中新增边界测试，覆盖相等、输入更长、输入更短，以及输入长度超过 `uint32` 上限的情况；没有新增测试文件。
+- 最新 Go CI Run `50242009664`（#1346）失败，Job `154956590427` 的 Jobs API 返回 `steps=null`，无 artifacts，仍未进入任何测试步骤。不能据此判断代码测试失败或通过。
+- 本轮没有可用 Go 执行环境，未运行 `gofmt`、`go test` 或 coverprofile。Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。CI Runner 问题不作为后续源码开发的停止条件；继续按静态缺陷审查和可验证的语言规范边界推进，取得执行环境后补跑完整验证。
