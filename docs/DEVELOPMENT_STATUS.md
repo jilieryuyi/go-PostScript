@@ -2372,4 +2372,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 在现有 `vm/vm_test.go` 添加 `TestEndProtectsInitializedSystemDictionary`，覆盖正常移除 userdict、再次 end 报错、失败后栈状态不变。
 - [x] 未新增测试文件，未改动无关模块。
 - [ ] 本地 gofmt、定向/全量测试、Race、Vet、覆盖率未执行（运行环境无法解析 github.com），不宣称通过。
-- CI Go run 50336021008 被取消，Runner Diagnostic 50336021038 失败；没有证据表明源代码测试执行失败，CI 不阻塞后续开发。
+- 最新 CI Go run 50336034166 失败且 Job steps 为空，Runner Diagnostic 50336034046 也失败；没有测试实际执行的证据，因此不归因于源代码行为，CI 不阻塞后续开发。
