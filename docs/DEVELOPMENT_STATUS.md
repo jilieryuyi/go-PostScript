@@ -1,3 +1,9 @@
+## 增量 12 CI 复核
+
+- Go CI Run `50279591615`（#1581）与 Runner Diagnostic Run `50279591653`（#1195）均失败；对应 Job `155082188787` / `155082187591` 返回 `steps=null`、`logs_url=null`。
+- 没有实际 Go 测试执行证据；不将 Runner 启动失败归因于代码，也不将测试标记为通过。
+- 按要求继续推进后续开发，不因 CI Runner 问题停滞。
+
 ## 2026-12-18 增量 12：exit 保留外层 stopped scope
 
 - [x] 静态审查 `operatorExit`：只删除最近 loop/repeat marker 及其上方执行项。
