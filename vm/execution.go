@@ -57,6 +57,9 @@ func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, exec
 	if operators == nil { return nil, fmt.Errorf("vm: nil operator registry") }
 	stack, err := NewExecutionStack(executionLimit)
 	if err != nil { return nil, err }
+	if context.DictionaryStack.Len() == 0 && context.DictionaryStack.limit >= 2 {
+		if err := context.InitializeDictionaries(operators); err != nil { return nil, err }
+	}
 	return &Interpreter{Context: context, Operators: operators, ExecutionStack: stack}, nil
 }
 
@@ -77,6 +80,12 @@ func (i *Interpreter) Execute(program *object.Program) error {
 	for i.ExecutionStack.Len() > 0 {
 		current, err := i.ExecutionStack.Pop()
 		if err != nil { return err }
+		if current.Kind == object.OperatorKind {
+			name, ok := current.Value.(string)
+			if !ok { return fmt.Errorf("vm: operator object has malformed payload %T", current.Value) }
+			if err := i.Operators.Execute(name, i.Context); err != nil { return fmt.Errorf("vm: operator %s: %w", name, err) }
+			continue
+		}
 		if current.Kind == object.NameKind && current.Executable {
 			name, ok := current.Value.(string)
 			if !ok { return fmt.Errorf("vm: executable name has malformed payload %T", current.Value) }
