@@ -4815,3 +4815,79 @@ func TestDictionaryCopyFromRepeatedMergesPreserveOrderAndSnapshots(t *testing.T)
 	assertEntries("third source after destination mutation", thirdSource,
 		entry(alpha, 10), entry(delta, 41), entry(epsilon, 5))
 }
+
+
+func TestDictionaryCopyFromRepeatedCapacityFailuresAreAtomicAndRecoverable(t *testing.T) {
+	destination, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	alpha := Object{Kind: LiteralNameKind, Value: "alpha"}
+	beta := Object{Kind: LiteralNameKind, Value: "beta"}
+	gamma := Object{Kind: LiteralNameKind, Value: "gamma"}
+	delta := Object{Kind: LiteralNameKind, Value: "delta"}
+	local := Object{Kind: LiteralNameKind, Value: "local"}
+	put := func(dictionary *Dictionary, key Object, value int64) {
+		t.Helper()
+		if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: value}); err != nil {
+			t.Fatalf("Put(%v, %d): %v", key.Value, value, err)
+		}
+	}
+	want := func(key Object, value int64) Entry {
+		return Entry{Key: key, Value: Object{Kind: IntegerKind, Value: value}}
+	}
+
+	put(destination, alpha, 1)
+	put(destination, beta, 2)
+	put(destination, local, 9)
+	put(source, beta, 20)
+	put(source, gamma, 3)
+	put(source, delta, 4)
+
+	before := destination.Entries()
+	backing := &destination.entries[0]
+	length, capacity := len(destination.entries), cap(destination.entries)
+	for attempt := 1; attempt <= 2; attempt++ {
+		if err := destination.CopyFrom(source); err == nil {
+			t.Fatalf("CopyFrom attempt %d unexpectedly succeeded beyond capacity", attempt)
+		}
+		if got := destination.Entries(); !reflect.DeepEqual(got, before) {
+			t.Fatalf("destination changed after failed attempt %d: got %#v, want %#v", attempt, got, before)
+		}
+		if len(destination.entries) != length || cap(destination.entries) != capacity || &destination.entries[0] != backing {
+			t.Fatalf("destination storage changed after failed attempt %d: len=%d cap=%d", attempt, len(destination.entries), cap(destination.entries))
+		}
+	}
+
+	// Free one destination-only slot, then retry the same merge. The failed
+	// attempts must not have partially applied beta's replacement or gamma.
+	if deleted, found, err := destination.Delete(local); err != nil || !found || deleted.Value != int64(9) {
+		t.Fatalf("Delete local after failed copies: value=%#v found=%v err=%v", deleted, found, err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom after freeing capacity: %v", err)
+	}
+	got := destination.Entries()
+	expected := []Entry{want(alpha, 1), want(beta, 20), want(gamma, 3), want(delta, 4)}
+	if !reflect.DeepEqual(got, expected) {
+		t.Fatalf("destination after successful retry = %#v, want %#v", got, expected)
+	}
+	if destination.Len() != destination.Capacity() {
+		t.Fatalf("destination length/capacity = %d/%d, want full capacity", destination.Len(), destination.Capacity())
+	}
+
+	// A later over-capacity merge must again be atomic after a successful retry.
+	epsilon := Object{Kind: LiteralNameKind, Value: "epsilon"}
+	put(source, epsilon, 5)
+	before = destination.Entries()
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom unexpectedly succeeded after source grew beyond capacity")
+	}
+	if got := destination.Entries(); !reflect.DeepEqual(got, before) {
+		t.Fatalf("destination changed after post-recovery capacity failure: got %#v, want %#v", got, before)
+	}
+}
