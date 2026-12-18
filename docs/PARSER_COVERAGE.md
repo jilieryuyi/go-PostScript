@@ -1219,3 +1219,11 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Runner Diagnostic 已移除文档目录 `docs/**` 的 push / pull_request 触发条件，保留 Go 源码、go.mod、go.sum、workflow 及手动诊断触发。
 - 仅为 CI 触发治理；未运行 Go 测试，未生成覆盖率报告，100% 目标未验收。
+
+
+## 2026-12-18 — Shared BOS token AST independence increment 92
+
+- Extended the existing `TestNewPreservesSharedBinarySequenceIdentityAcrossTokens`: two tokens retain one shared, detached BinaryObjectSequence snapshot and are then parsed independently.
+- Both materialized roots are checked for the expected array containing integer 7. Mutating the first AST leaf must leave the second AST leaf unchanged.
+- No production changes, no new test function or file. Test commit: `c6fcd3c9107275407f1223500ec4594963ed02b3`; plan: `docs/plans/2026-12-18-parser-coverage-increment-92.md`.
+- Go tests and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
