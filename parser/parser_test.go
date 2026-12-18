@@ -3994,7 +3994,7 @@ func TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries(t *testing.T) {
 		wantExec bool
 	}{
 		{
-			name: "empty ordinary executable name",
+			name: "empty ordinary literal name",
 			object: lexer.BinaryObject{Type: 3, Value: ""},
 			wantKind: lexer.LiteralName,
 		},
