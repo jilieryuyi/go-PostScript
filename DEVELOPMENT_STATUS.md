@@ -43,3 +43,7 @@ The repository has an established front-end, object model, VM foundation, and a 
 
 ## Roadmap
 See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and batch log.
+
+- [x] Corrected PostScript string `eq` semantics to compare runtime string references rather than contents; added same-reference, distinct-equal-content, nil, and malformed-payload tests.
+- [x] Improved `cvi` for decimal integer strings: exact `int64` boundary values are parsed without lossy float64 round-tripping; out-of-range values remain errors with operands preserved.
+- [ ] Batch 8 tests authored but not executed in this environment; CI has no confirmed run.
