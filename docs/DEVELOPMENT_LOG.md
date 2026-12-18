@@ -3344,3 +3344,15 @@
 - Go CI run 50376197824 and Runner Diagnostic run 50376206446 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed tests and no test output was produced.
 - Classified as runner infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused object tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+### Increment 364 — Composite snapshot isolation across repeated mutations
+- Added grouped tests to existing object/object_test.go only; no new test files or production changes.
+- Array Values/ExecutableValues snapshots captured at separate mutation epochs retain their respective values after subsequent root writes.
+- Array slice-view snapshots remain detached after alternating root/view writes, while the root and view continue to share backing storage.
+- String Bytes/ExecutableBytes snapshots captured at separate mutation epochs retain their respective byte sequences after subsequent writes.
+- String slice-view snapshots remain detached after alternating root/view writes.
+- Previously returned snapshots remain independently mutable after access restrictions; subsequent source snapshot requests respect current permissions.
+- Assertions cover top-level Object slots and byte buffers only; no recursive deep-clone guarantee is implied.
+- Plan: docs/plans/2026-12-19-composite-snapshot-mutation-isolation-increment-364.md.
+- Test commit: 9437e755101f2ba9e1afdde5f711e11f8506ff16.
+- gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
