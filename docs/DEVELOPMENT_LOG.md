@@ -1,3 +1,11 @@
+## 2026-12-18 — Nested BOS reference-path unwind increment 87
+
+- 扩展 TestBinaryObjectNodeRestoresReferencePathAfterChildFailure：根 Type 9 数组包含两个嵌套数组分支；第一分支成功，第二分支在叶子整数载荷处失败。
+- 断言失败后调用方 path map 完全清空；修复第二分支叶子后复用同一 map 重试，要求两分支均正确物化。
+- 测试仍集中于 parser/parser_test.go，无生产代码修改、无新增测试函数或测试文件。
+- 测试提交：e842650b1abbe7dd65b9ff5ed900e7f9df8918bc；计划：docs/plans/2026-12-18-parser-coverage-increment-87.md。
+- gofmt、go test ./parser、go test ./...、race / fuzz / vet 和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+
 ## 2026-12-18 — Increment 86 CI 复核
 
 - Go CI Run 50284659037（#1600）Job 155099403301 failure；Runner Diagnostic Run 50284659511（#1214）Job 155099401371 failure。
