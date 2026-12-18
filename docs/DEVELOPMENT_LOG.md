@@ -2370,3 +2370,15 @@
 - Local gofmt and Go test execution remain unverified.
 
 - Increment 291 CI inspection: Go CI run `50351793198` (job `155330715038`) and Runner Diagnostic run `50351793152` (job `155330713696`) failed with null steps/log URLs; no evidence of actual gofmt or Go test execution.
+
+
+### Increment 292 — dictionary lookup operator dependency safety
+- Audited `operatorLoad` and `operatorWhere`; both dereferenced execution-context dependencies without explicit nil checks.
+- Added deterministic dependency validation for the execution context, operand stack, and dictionary stack before reading or consuming operands.
+- Added complete dictionary-stack validation before lookup so malformed nil entries fail without consuming the lookup key.
+- Added `TestDictionaryLookupOperatorsRejectIncompleteContextsAtomically` in the existing `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-19-dictionary-lookup-dependency-safety-increment-292.md`.
+- Production commit: `8ef28af44839a520b8f556e3d6e0c1df11ac83c1`.
+- Test commit: `9f007828a7f1e0d2fcb5e3fbafdf5c838f923b87`.
+- Validation: gofmt, focused VM tests, and `go test ./...` remain unexecuted/unverified. No push-triggered workflow run was returned for the test commit; no passing result is claimed.
+- CI availability is non-blocking; continue with the next planned increment.
