@@ -1994,5 +1994,5 @@
 - [x] Verify empty-source copy preserves a populated destination and succeeds for zero-capacity empty dictionaries.
 - [x] Verify copying a non-empty source into a zero-capacity destination fails without changing destination length, capacity, or entries.
 - [ ] Run focused object tests and `go test ./...`; runtime validation remains unverified in this session. Import order was manually aligned; gofmt itself was not run.
-- [x] Inspect Actions for final test commit `0e0838d2`: checks `test` (`155361598251`) and `Go validation on ubuntu-slim` (`155361597789`) were queued at inspection time.
+- [x] CI follow-up for test commit `0e0838d2`: Go CI run `50360672375` and Runner Diagnostic run `50360672258` failed with empty job steps (`155361598251`, `155361597789`); no tests ran. Infrastructure failure is non-blocking.
 - [x] Update development status and log.
