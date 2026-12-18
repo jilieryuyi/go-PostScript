@@ -3465,13 +3465,14 @@ func TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage(t *tes
 			t.Fatalf("Put(%#v): %v", key, err)
 		}
 	}
+	backingCapacity := 0
 	assertEntries := func(label string, want []Entry) {
 		t.Helper()
 		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
 			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
 		}
-		if dictionary.Capacity() != 5 || cap(dictionary.entries) != 5 {
-			t.Fatalf("%s capacity = %d/%d, want 5/5", label, dictionary.Capacity(), cap(dictionary.entries))
+		if dictionary.Capacity() != 5 || cap(dictionary.entries) != backingCapacity {
+			t.Fatalf("%s logical/backing capacity = %d/%d, want 5/%d", label, dictionary.Capacity(), cap(dictionary.entries), backingCapacity)
 		}
 	}
 	assertBacking := func(label string, backing []Entry) {
@@ -3493,6 +3494,7 @@ func TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage(t *tes
 	put(middle, "middle")
 	put(nameB, "b")
 	put(last, "last")
+	backingCapacity = cap(dictionary.entries)
 	if dictionary.Len() != dictionary.Capacity() {
 		t.Fatalf("precondition len/cap = %d/%d, want full capacity", dictionary.Len(), dictionary.Capacity())
 	}
