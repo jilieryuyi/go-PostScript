@@ -1872,3 +1872,11 @@
 - A stateful resolver returns a distinct value on each invocation; the test checks repeated index calls and independent AST occurrence values.
 - Kept the test in `parser/parser_test.go`; no production changes or additional test files.
 - Archived the increment plan and updated cumulative records. Runtime Go validation remains pending.
+
+
+### Increment 244 — source-level BOS dictionary value and sibling continuation
+- Reviewed existing dictionary operand-order tests and token-level nested-BOS cursor tests.
+- Added a real source-byte integration case placing a BOS array as a dictionary value, followed by another dictionary key/value pair.
+- The test checks dictionary ordering, nested array materialization and integer payload, and preservation of the trailing sibling operands.
+- Kept the test in `parser/parser_test.go`; no production code or test-file layout changes.
+- Archived this increment and updated the cumulative development records. Runtime Go validation remains pending.
