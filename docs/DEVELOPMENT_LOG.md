@@ -175,3 +175,11 @@
 - 没有新增测试文件；Lexer 测试仍按模块集中。
 - 增量计划：`docs/plans/2026-12-18-lexer-coverage-increment-112.md`。
 - 尚未获得 gofmt、focused Lexer test、`go test ./...` 或独立 coverprofile 的真实执行结果；100.0% 语句覆盖率未测量、未验收。
+
+
+### Increment 112 — CI 查询结果
+
+- 测试提交：`5d52ff8f9a3daac6e6708162ce3b61150cae7236`。
+- Go CI Run `50292773097`（#1639）与 Runner Diagnostic Run `50292772996`（#1253）均 completed / failure；Jobs API 均返回 `steps=null`、`logs_url=null`。
+- 两个 Job 的日志下载均返回 BlobNotFound；没有 Go 命令步骤或测试输出。该 CI failure 不能归因为测试失败，也不能证明测试通过。
+- gofmt、focused Lexer test、`go test ./...` 和独立 coverprofile 仍未获得真实执行结果；CI Runner 故障不阻塞下一增量。
