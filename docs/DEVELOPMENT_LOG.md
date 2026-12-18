@@ -833,3 +833,11 @@
 - Added extreme machine-int offset coverage for empty and non-empty ranges, including error location and path-map preservation.
 - Tests remain colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-extreme-offsets-increment-160.md.
 - Go tests and coverage remain pending; no pass percentage is claimed.
+
+
+### Increment 161 — BOS top-level count extreme boundaries
+
+- Audited header count decoding and parser count validation.
+- Added MaxInt/MinInt regression coverage, including a one-record object table, and asserted stable error details.
+- Tests remain colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-top-level-count-increment-161.md.
+- Go tests and coverage remain pending; no pass percentage is claimed.
