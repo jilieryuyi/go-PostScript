@@ -4195,3 +4195,31 @@ Append one grouped test to object/object_test.go; keep Dictionary graph coverage
 
 ## Validation policy
 Do not report tests passed unless executed. Distinguish CI results from local validation.
+
+
+# Increment 451 — Array access views and nested Dictionary boundaries
+
+## Goal
+Specify how Array access restrictions interact with shallowly referenced Dictionary objects and slices that share backing storage.
+
+## Scope
+- Add one grouped test to object/object_test.go.
+- Verify ReadOnly Array permits reads but rejects writes, while the referenced Dictionary retains its independent ReadWrite access.
+- Verify ExecuteOnly Array rejects ordinary reads but permits ExecutableValues; nested Dictionary access remains unchanged.
+- Verify NoAccess Array rejects both ordinary reads and executable snapshots.
+- Verify Slice inherits the source access mode at creation, shares backing storage, and can be restricted independently without changing the original Array's access.
+- No production changes unless a concrete behavior defect is demonstrated; no new test files.
+
+## Checklist
+- [x] Inspect Array access methods, Slice backing-storage semantics, and Dictionary reference behavior.
+- [x] Archive this incremental plan.
+- [ ] Add grouped Array access/reference-boundary coverage.
+- [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
+- [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
+- [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
+
+## Test organization
+Append one focused test to object/object_test.go; keep Array/Dictionary access tests in the existing object module test file.
+
+## Validation policy
+Do not report tests passed unless executed. Distinguish local validation from CI outcomes.
