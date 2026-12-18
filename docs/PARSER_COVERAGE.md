@@ -768,3 +768,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 对 nil slice-region registry 的直接 fallback 调用补充 typed-nil 与非 nil 零容量 payload 边界。
 - 覆盖 typed-nil `*BinaryObjectSequence`、`[]any`、`[]byte`，并检查非 nil 空 slice 的 nilness / len / cap。
 - 用例仍待实际 Go 执行确认；没有 coverprofile，不据此推断语句覆盖率或宣称 100% 达标。
+
+### 增量 24 Runner 结果
+
+- Go CI #1409 与 Runner Diagnostic #739 均在无 steps / 无 logs 状态下失败；没有 Go 测试或 coverage 执行证据。
+- Parser / Lexer 语句覆盖率仍未测量，100% 未验收；不重复重试无步骤 Job。
