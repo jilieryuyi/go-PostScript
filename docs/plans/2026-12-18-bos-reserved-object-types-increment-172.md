@@ -12,7 +12,7 @@ Strengthen parser regression coverage for unsupported Binary Object Sequence (BO
 | P172-02 | Add unsupported type matrix | Completed (written) | Types 7, 8, 11, and 255 all produce their exact unsupported-type diagnostic |
 | P172-03 | Assert error provenance and traversal isolation | Completed (written) | Exact source position retained; caller-owned path map unchanged |
 | P172-04 | Keep tests colocated | Completed | Reuse parser/parser_test.go; no new test file |
-| P172-05 | Archive plan, status, and log | In progress | Commit the four tracking records |
+| P172-05 | Archive plan, status, and log | Completed | Plan, roadmap, status, and development log committed |
 | P172-06 | Run gofmt, focused Parser tests, full tests, race/vet, and coverage | Pending | Record only actual execution; CI runner failures do not block the next increment |
 
 ## Implementation record
