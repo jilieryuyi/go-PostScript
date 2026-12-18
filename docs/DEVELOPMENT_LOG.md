@@ -4554,3 +4554,12 @@
 - Test-only change; no new test files and no production changes.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
 - CI status will be queried after the commit; CI failure does not block continued development.
+
+
+### Increment 478 — Array empty sibling views and zero-length source boundaries
+- Added TestArrayEmptySiblingViewsKeepIndependentAccessAndZeroLengthSource to object/object_test.go.
+- Covered independent ReadOnly / NoAccess states for empty sibling views at the same boundary, stable zero length after adjacent root writes, and nested empty slicing from a zero-length source.
+- Plan archived at docs/plans/2026-12-19-array-empty-sibling-views-zero-length-source-increment-478.md.
+- Test-only change; no new test files and no production changes.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
+- CI status will be queried after the commit; CI failure does not block continued development.

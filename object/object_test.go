@@ -11452,3 +11452,91 @@ func TestArraySiblingSlicesShareOverlappingStorageAndIndependentAccess(t *testin
 		t.Fatalf("root after right sibling write = %#v err=%v", got, err)
 	}
 }
+
+
+func TestArrayEmptySiblingViewsKeepIndependentAccessAndZeroLengthSource(t *testing.T) {
+	root := ArrayFrom([]Object{
+		{Kind: IntegerKind, Value: int64(1)},
+		{Kind: IntegerKind, Value: int64(2)},
+	})
+	first, err := root.Slice(1, 1)
+	if err != nil {
+		t.Fatalf("first empty Slice: %v", err)
+	}
+	second, err := root.Slice(1, 1)
+	if err != nil {
+		t.Fatalf("second empty Slice: %v", err)
+	}
+	if first == second {
+		t.Fatal("independent Slice calls returned the same view")
+	}
+	if first.Len() != 0 || second.Len() != 0 {
+		t.Fatalf("empty sibling lengths = %d, %d; want 0, 0", first.Len(), second.Len())
+	}
+
+	// Empty sibling views have independent access state even though they
+	// originate from the same backing Array and the same boundary.
+	if err := first.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("first.SetAccess(ReadOnly): %v", err)
+	}
+	if err := second.SetAccess(NoAccess); err != nil {
+		t.Fatalf("second.SetAccess(NoAccess): %v", err)
+	}
+	if first.Access() != ReadOnly || second.Access() != NoAccess || root.Access() != ReadWrite {
+		t.Fatalf("access states after restricting siblings: first=%v second=%v root=%v",
+			first.Access(), second.Access(), root.Access())
+	}
+	if _, err := first.Values(); err != nil {
+		t.Fatalf("ReadOnly empty sibling Values: %v", err)
+	}
+	if _, err := second.Values(); err == nil {
+		t.Fatal("NoAccess empty sibling unexpectedly allowed Values")
+	}
+	if err := first.SetAccess(ReadWrite); err == nil {
+		t.Fatal("ReadOnly empty sibling unexpectedly elevated access")
+	}
+	if _, err := first.Slice(0, 0); err != nil {
+		t.Fatalf("ReadOnly empty sibling nested Slice: %v", err)
+	}
+	if _, err := second.Slice(0, 0); err == nil {
+		t.Fatal("NoAccess empty sibling unexpectedly allowed nested Slice")
+	}
+
+	// Mutating either side of the zero-width boundary cannot make an empty
+	// view expose elements or alter its captured range.
+	if err := root.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatalf("root.Put before empty boundary: %v", err)
+	}
+	if err := root.Put(1, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatalf("root.Put after empty boundary: %v", err)
+	}
+	for name, view := range map[string]*Array{"first": first, "second": second} {
+		if view.Len() != 0 {
+			t.Errorf("%s empty sibling grew after adjacent root writes: Len=%d", name, view.Len())
+		}
+		if values, err := view.Values(); name == "first" && (err != nil || len(values) != 0) {
+			t.Errorf("%s Values = %#v, err=%v; want empty snapshot", name, values, err)
+		}
+	}
+
+	// A genuinely zero-length source still supports an empty view and nested
+	// empty views, without manufacturing capacity visible as elements.
+	emptyRoot := ArrayFrom(nil)
+	empty, err := emptyRoot.Slice(0, 0)
+	if err != nil {
+		t.Fatalf("zero-length source Slice(0,0): %v", err)
+	}
+	nested, err := empty.Slice(0, 0)
+	if err != nil {
+		t.Fatalf("zero-length nested Slice(0,0): %v", err)
+	}
+	if empty.Len() != 0 || nested.Len() != 0 {
+		t.Fatalf("zero-length source/view lengths = %d/%d, want 0/0", empty.Len(), nested.Len())
+	}
+	if _, err := nested.Slice(0, 1); err == nil {
+		t.Fatal("nested empty view expanded beyond its visible range")
+	}
+	if emptyRoot.Len() != 0 {
+		t.Fatalf("zero-length source changed after slicing: Len=%d", emptyRoot.Len())
+	}
+}

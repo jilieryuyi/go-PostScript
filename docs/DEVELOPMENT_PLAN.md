@@ -4398,3 +4398,32 @@ Never report tests passed unless executed. Distinguish local validation from Git
 
 ## Validation policy
 未实际执行不得标记测试通过；本地测试与 GitHub Actions 状态分别记录。
+
+
+# Increment 478 — Array 空兄弟视图权限独立性与零长度源边界
+
+## Goal
+补足 Array 空 Slice 的两个边界语义：同一位置创建的空兄弟视图拥有独立访问权限；零长度源 Array 仍可创建空视图和嵌套空视图，但视图不能扩展其可见范围。
+
+## Scope
+- 在既有 object/object_test.go 增加一个聚焦测试，不新增测试文件。
+- 从同一根 Array 的同一边界创建两个独立空 Slice，分别设置 ReadOnly 与 NoAccess，验证彼此及根 Array 的权限状态不互相传播。
+- 验证 ReadOnly 空视图仍可读取空快照、不可提升权限且允许继续创建空子视图；NoAccess 空视图不可读取或继续切片。
+- 修改空边界前后的根 Array 元素，确认两个空视图始终保持零长度。
+- 从零长度源 Array 创建空视图及嵌套空视图，验证长度和非法扩展边界。
+- 不修改生产代码，除非测试揭示明确缺陷。
+
+## Checklist
+- [x] 检查现有空 Slice 边界、嵌套视图和权限矩阵测试，确认同位置空兄弟视图独立权限与零长度 Array 源场景未被同一测试覆盖。
+- [x] 检查 Array.Slice 的范围校验、切片构造和权限复制行为。
+- [x] 归档本轮增量计划。
+- [x] 在既有 object/object_test.go 增加 TestArrayEmptySiblingViewsKeepIndependentAccessAndZeroLengthSource。
+- [ ] 执行 gofmt、go test ./object 与 go test ./...；执行结果待验证。
+- [ ] 查询 Push CI / Runner Diagnostic；CI 失败不阻塞后续开发。
+- [ ] 根据真实验证结果更新 DEVELOPMENT_STATUS.md 与 DEVELOPMENT_LOG.md。
+
+## Test organization
+测试追加到 object/object_test.go 的 Composite Slice / empty-view 测试区域，不创建新测试文件。
+
+## Validation policy
+未实际执行不得标记测试通过；本地测试与 GitHub Actions 状态分别记录。
