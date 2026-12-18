@@ -84,13 +84,15 @@ type Program struct {
 
 // Convert builds an object-model program from a parser program. The conversion
 // is structural and does not execute names, procedures, or dictionary pairs.
+const maxConversionDepth = 256
+
 func Convert(source *parser.Program) (*Program, error) {
 	if source == nil {
 		return nil, fmt.Errorf("object: nil parser program")
 	}
 	result := &Program{Objects: make([]Object, 0, len(source.Nodes))}
 	for i, node := range source.Nodes {
-		converted, err := convertNode(node)
+		converted, err := convertNode(node, 0)
 		if err != nil {
 			return nil, fmt.Errorf("object: top-level node %d: %w", i, err)
 		}
@@ -99,7 +101,10 @@ func Convert(source *parser.Program) (*Program, error) {
 	return result, nil
 }
 
-func convertNode(node parser.Node) (Object, error) {
+func convertNode(node parser.Node, depth int) (Object, error) {
+	if depth > maxConversionDepth {
+		return Object{}, fmt.Errorf("maximum object conversion depth %d exceeded", maxConversionDepth)
+	}
 	result := Object{
 		Executable: node.Executable,
 		Start:      node.Token.Start,
@@ -126,7 +131,7 @@ func convertNode(node parser.Node) (Object, error) {
 
 	result.Children = make([]Object, 0, len(node.Children))
 	for i, child := range node.Children {
-		converted, err := convertNode(child)
+		converted, err := convertNode(child, depth+1)
 		if err != nil {
 			return Object{}, fmt.Errorf("%s child %d: %w", result.Kind, i, err)
 		}
