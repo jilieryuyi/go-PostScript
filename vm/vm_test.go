@@ -534,3 +534,31 @@ func TestExecPreservesProcedureWhenExecutionStackCapacityIsInsufficient(t *testi
 		t.Fatalf("procedure operand was consumed on failure: %#v, %v", got, peekErr)
 	}
 }
+
+
+func TestInterpreterExecutesExecutableArrayAndLeavesLiteralArrayAsOperand(t *testing.T) {
+	context, _ := NewExecutionContext(8, 2, 30)
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil { t.Fatal(err) }
+	executable := object.Object{Kind: object.ArrayKind, Executable: true, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(8)},
+		{Kind: object.IntegerKind, Value: int64(9)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{executable}}); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Pop(); got.Kind != object.IntegerKind || got.Value != int64(17) { t.Fatalf("executable array result = %#v", got) }
+	literal := object.Object{Kind: object.ArrayKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{literal}}); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Pop(); got.Kind != object.ArrayKind || got.Executable { t.Fatalf("literal array result = %#v", got) }
+}
+
+func TestBindRejectsNonProcedureWithoutConsumingOperand(t *testing.T) {
+	context, _ := NewExecutionContext(4, 2, 10)
+	registry := NewStandardOperatorRegistry()
+	value := object.Object{Kind: object.IntegerKind, Value: int64(12)}
+	if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	if err := registry.Execute("bind", context); err == nil { t.Fatal("bind accepted a non-procedure") }
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != value.Kind || got.Value != value.Value {
+		t.Fatalf("bind changed operand on failure: %#v, %v", got, err)
+	}
+}
