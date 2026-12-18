@@ -4048,3 +4048,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run `50376454638` 与 Runner Diagnostic run `50376454787` 均失败；Go CI Job `test` 显示 `runner_id=0`、`runner_name=""`、`steps=[]`。
 - [x] 无 Runner 分配、无执行步骤和测试输出，归类为 CI 基础设施故障，不作为代码测试结果，不阻塞开发。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+
+
+### Increment 365 — Dictionary 快照跨结构变更周期隔离
+- [x] 审查既有 Entries 快照、CopyFrom、Delete 与重新插入测试，确认新增场景不重复已有断言。
+- [x] 在现有 object/object_test.go 增加一个分组测试，不新增测试文件。
+- [x] 覆盖 CopyFrom 前、CopyFrom 后、Delete/重新插入后三个时间点的 Entries 快照。
+- [x] 验证后续替换、删除、重新插入及顺序变化不影响早期快照。
+- [x] 验证调用方修改旧快照和 append 不污染其他快照及字典当前状态。
+- [ ] gofmt、定向 Dictionary 测试及 go test ./... 尚未实际执行，运行验证未确认。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-snapshot-mutation-epochs-increment-365.md。
+- [ ] 测试提交及 CI 结果待记录。
