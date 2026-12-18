@@ -1,3 +1,16 @@
+## 2026-12-18 增量 19：控制作用域调度容量边界
+
+- [x] 静态审查 repeat/loop/stopped 容量预检和 stopped marker 完成路径。
+- [x] 新增 `TestLoopScopeSchedulingAtExactCapacityAndOneBelow`：验证 loop 容量恰好满足及少一个槽位时的失败原子性。
+- [x] 新增 `TestRepeatAndStoppedScopesScheduleAtExactCapacity`：验证 repeat/stopped 在精确容量下的调度和结果。
+- [x] 新增 `TestStoppedNormalCompletionOperandOverflowClearsMarker`：验证 stopped 完成时 OperandStack 满导致的错误与清理。
+- [x] 复用既有 `TestStoppedSchedulingAndStopOverflowPreserveState` 覆盖 stop 在 OperandStack 满时不移除 marker。
+- [ ] gofmt、`go test ./...`：待实际执行，未取得 Go Runner 命令输出。
+- [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：`cbae5b2680037122cdeaeee13ee9ef6b2168bb7e`；计划：`docs/plans/2026-12-18-development-increment-19.md`。
+- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+
 ## 2026-12-18 增量 18：执行预算耗尽与控制 marker 清理
 
 - [x] 静态审查 Tick 在普通对象、marker 与控制操作符执行路径上的调用位置。
