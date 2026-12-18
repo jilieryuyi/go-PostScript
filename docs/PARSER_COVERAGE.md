@@ -1010,3 +1010,10 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 新增 TestCloneTokenValuePreservesAnySliceIdentityAcrossBinarySequence，补齐 []any 在顶层 token payload 与 BinaryObjectSequence.Objects 嵌套 payload 之间的共享 backing identity 覆盖。
 - 验证相同 len/cap 与底层地址、克隆内部跨容器修改可见、容量尾部仍共享，以及源 backing 与克隆隔离。
 - 测试集中在 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 尚未执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser cross-token []any/BOS identity increment 60
+
+- 新增 TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens，覆盖 NewWithMaxDepth 全 Token 克隆上下文中，顶层 Token []any payload 与另一个 Token 的 BinaryObjectSequence.Objects payload 共享 backing 的场景。
+- 验证跨 Token 底层地址身份、len/cap、双向修改可见、容量尾部共享及源数据隔离。
+- 测试集中在 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 尚未执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
