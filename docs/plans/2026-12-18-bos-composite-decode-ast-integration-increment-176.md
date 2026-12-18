@@ -13,7 +13,7 @@ Verify shared/overlapping character-data offsets and array-record references thr
 | P176-03 | Exercise four BOS token variants | Completed (written) | Types 128–131 with corresponding byte order |
 | P176-04 | Assert AST semantics | Completed (written) | String "abcd", literal name "cd", and referenced array [42] |
 | P176-05 | Keep tests colocated | Completed | Reuse parser/parser_test.go; no additional test file |
-| P176-06 | Archive plan and update roadmap/status/log | In progress | All tracking files committed |
+| P176-06 | Archive plan and update roadmap/status/log | Completed | Plan, roadmap, status, and development log committed |
 | P176-07 | Run formatting and Go verification | Pending | Record only actual execution; no unverified pass claims |
 
 ## Implementation
