@@ -1027,3 +1027,4 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 清理重复构造器测试，将 -256 纳入已有行为边界矩阵；实际解析测试验证默认深度 256 的接受与超限拒绝。
 - 无生产代码改动、无新增测试文件。Go tests / coverprofile 未执行；Lexer / Parser 100%语句覆盖率仍未测量、未验收。
+- Increment 62 复核补充：TestParseDefaultDepthForNonPositiveLimit 也覆盖 -256；与 NewWithMaxDepth 深度边界行为测试共同验证默认值回退。尚无实际测试执行证据。
