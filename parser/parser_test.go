@@ -5635,7 +5635,8 @@ func TestBinaryObjectNodeRejectsInvalidArrayReferenceRanges(t *testing.T) {
 	}{
 		{name: "negative offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 0}, want: "negative offset or length"},
 		{name: "negative length", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}, want: "negative offset or length"},
-		{name: "offset beyond sequence", ref: lexer.BinaryArrayReference{Offset: 2, Length: 0}, want: "outside sequence"},
+		{name: "offset beyond sequence", ref: lexer.BinaryArrayReference{Offset: 3, Length: 0}, want: "outside sequence"},
+		{name: "non-empty range beginning at sequence end", ref: lexer.BinaryArrayReference{Offset: 2, Length: 1}, want: "outside sequence"},
 		{name: "length beyond sequence", ref: lexer.BinaryArrayReference{Offset: 1, Length: 2}, want: "outside sequence"},
 	}
 	for _, tt := range tests {
@@ -8844,6 +8845,54 @@ func TestParseBOSIsolatesTopLevelExpansionAndFailure(t *testing.T) {
 		}
 		if p.pos != 1 || p.depth != 0 {
 			t.Errorf("parser state after cached failure = pos %d depth %d, want 1/0", p.pos, p.depth)
+		}
+	})
+}
+
+
+// TestBinaryObjectNodeValidatesEndBoundaryBeforeCycleAndDepthShortcuts
+// verifies empty end-exclusive ranges are valid, while malformed ranges are
+// rejected even when the referenced object is already on the active path.
+func TestBinaryObjectNodeValidatesEndBoundaryBeforeCycleAndDepthShortcuts(t *testing.T) {
+	position := lexer.Position{Offset: 41, Line: 5, Column: 2}
+	t.Run("empty range at exact end is valid", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			{Type: 1, Value: int64(8)},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
+		}}
+		node, err := binaryObjectNode(seq, 1, nil, 1, position, position, 1)
+		if err != nil {
+			t.Fatalf("empty end-boundary reference: %v", err)
+		}
+		if node.Kind != ArrayNode || len(node.Children) != 0 {
+			t.Fatalf("node = %#v, want empty ArrayNode", node)
+		}
+	})
+	t.Run("non-empty range at exact end is invalid", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		}}
+		path := map[int]bool{0: true}
+		_, err := binaryObjectNode(seq, 0, path, 99, position, position, 1)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+			t.Fatalf("error = %#v, want out-of-sequence error before depth/cycle handling", err)
+		}
+		if syntaxErr.Position != position {
+			t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+		}
+		if len(path) != 1 || !path[0] {
+			t.Errorf("caller path changed on range validation failure: %#v", path)
+		}
+	})
+	t.Run("offset beyond end remains invalid for empty range", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 0}},
+		}}
+		_, err := binaryObjectNode(seq, 0, nil, 0, position, position, 4)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+			t.Fatalf("error = %#v, want out-of-sequence error", err)
 		}
 	})
 }
