@@ -4211,3 +4211,12 @@
 - gofmt, focused object tests, and go test ./... were not executed; validation remains unverified.
 
 - [x] Push CI 已检查：Runner Diagnostic Run 50397827924 与 Go CI Run 50397827937 均 completed/failure；Job 155492264605、155492265275 的 steps=null，日志下载返回 BlobNotFound，无法确认测试是否执行及失败原因。CI 异常不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
+
+### Increment 444 — Nested ExecuteOnly snapshots and sibling isolation
+- Added TestCompositeNestedExecuteOnlySnapshotsAndSiblingIsolation to object/object_test.go.
+- Covered nested Array/String ExecuteOnly views, overlapping siblings, scoped executable snapshots, and denied read/write/slice entry points.
+- Verified captured snapshots remain detached while fresh snapshots observe writes through independently writable root/sibling views.
+- No production code changes and no new test files.
+- Archive: docs/plans/2026-12-19-object-nested-execute-only-snapshots-increment-444.md.
+- Test commit: 8d527d95dba6ae9258fe271aae912c0b7a91a5c4; archive commit: 4e5632b2b8b7c2c563da7985e43adbb15b9a82bb.
+- gofmt, focused object tests, and go test ./... were not executed; validation remains unverified.
