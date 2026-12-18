@@ -671,13 +671,13 @@ func operatorCopy(c *ExecutionContext) error {
 		for _, item := range items { if err := c.OperandStack.Push(item); err != nil { return err } }
 		return nil
 	}
-	destination, err := runtimeArray(top)
+	destination, destinationContents, err := runtimeArray(top)
 	if err != nil { return fmt.Errorf("vm: copy destination must be an array or integer count: %w", err) }
 	sourceValue, err := c.OperandStack.Peek(1)
 	if err != nil { return err }
 	_, source, err := runtimeArray(sourceValue)
 	if err != nil { return err }
-	if len(source) > len(destinationValues(destination, top)) { return fmt.Errorf("vm: copy source length %d exceeds destination length %d", len(source), len(destinationValues(destination, top))) }
+	if len(source) > len(destinationContents) { return fmt.Errorf("vm: copy source length %d exceeds destination length %d", len(source), len(destinationContents)) }
 	if destination != nil {
 		if destination.Access() != object.ReadWrite { return fmt.Errorf("vm: copy destination array is not writable") }
 		for i, item := range source { if err := destination.Put(i, item); err != nil { return err } }
@@ -688,11 +688,6 @@ func operatorCopy(c *ExecutionContext) error {
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(top)
-}
-
-func destinationValues(array *object.Array, value object.Object) []object.Object {
-	if array != nil { values, _ := array.Values(); return values }
-	return value.Children
 }
 
 func operatorIndex(c *ExecutionContext) error {
