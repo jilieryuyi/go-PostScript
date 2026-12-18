@@ -1227,3 +1227,10 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - Both materialized roots are checked for the expected array containing integer 7. Mutating the first AST leaf must leave the second AST leaf unchanged.
 - No production changes, no new test function or file. Test commit: `c6fcd3c9107275407f1223500ec4594963ed02b3`; plan: `docs/plans/2026-12-18-parser-coverage-increment-92.md`.
 - Go tests and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 92 — exact CI evidence
+
+- Go CI Run `50286892316` (#1606), Job `155106984111`: failure; Jobs API returned `steps=null`, `logs_url=null`; a separate steps query returned an empty list.
+- Runner Diagnostic Run `50286892343` (#1220), Job `155106983440`: failure; Jobs API returned `steps=null`, `logs_url=null`; a separate steps query returned an empty list.
+- No Go test output or coverage artifact is available. The test remains execution-unverified; Parser/Lexer 100.0% statement coverage remains unmeasured and unaccepted.
