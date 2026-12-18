@@ -18,9 +18,9 @@ Lock down the representation and capacity invariants when CopyFrom merges numeri
 ## Checklist
 - [x] Audit signed-zero CopyFrom coverage and identify missing sign-bit/capacity assertions.
 - [x] Add `TestDictionaryCopyFromSignedZeroAliasPreservesKeySignAtCapacity` to existing `object/object_test.go`; no new test file.
-- [ ] Run gofmt, focused object tests, and `go test ./...`; record only observed results.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; not executed, runtime validation remains unverified.
 - [x] Archive implementation outcome and CI diagnosis in development status and log.
-- [x] Runtime validation remains unverified pending execution; prior CI runner startup failures do not block development.
+- [x] Record current CI runner startup failure; runtime validation remains unverified and development continues.
 
 ## Validation
 CopyFrom must recognize +0.0 and -0.0 as one logical key, replace the value without consuming capacity, preserve destination insertion order, and retain the destination's original IEEE-754 zero sign representation.
