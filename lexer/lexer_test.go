@@ -664,6 +664,42 @@ func TestParseNumberIntegerRangeAndOverflow(t *testing.T) {
 	}
 }
 
+// TestLexNumericValuesOutsideImplementationRange distinguishes valid
+// PostScript numeric spellings that overflow the implementation from ordinary
+// names that merely resemble malformed numbers.
+func TestLexNumericValuesOutsideImplementationRange(t *testing.T) {
+	for _, source := range []string{
+		"16#10000000000000000",
+		"1.7976931348623159e308",
+	} {
+		t.Run(source, func(t *testing.T) {
+			_, err := New([]byte(source)).Next()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("Next() error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Message != "numeric value exceeds implementation range" {
+				t.Fatalf("error message = %q, want numeric range diagnostic", lexErr.Message)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want token start", lexErr.Position)
+			}
+		})
+	}
+
+	for _, source := range []string{"1e+", "1.2.3", "16#GG"} {
+		t.Run("non-numeric-"+source, func(t *testing.T) {
+			token, err := New([]byte(source)).Next()
+			if err != nil {
+				t.Fatalf("Next() error = %v, want ordinary name", err)
+			}
+			if token.Kind != Name || token.Value != source {
+				t.Fatalf("token = (%s, %#v), want Name %q", token.Kind, token.Value, source)
+			}
+		})
+	}
+}
+
 func TestParseNumberLargeDecimalIntegerBecomesReal(t *testing.T) {
 	value, ok := parseNumber("9223372036854775808")
 	if !ok {
