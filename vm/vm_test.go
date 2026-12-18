@@ -1704,12 +1704,9 @@ func TestInterpreterExecutesReferenceBackedExecuteOnlyArray(t *testing.T) {
 		t.Fatalf("execution result = %#v, %v; want integer 13", got, err)
 	}
 
-	inaccessible, err := object.ArrayFrom([]object.Object{
+	inaccessible := object.ArrayFrom([]object.Object{
 		{Kind: object.IntegerKind, Value: int64(1)},
-	}), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	})
 	if err := inaccessible.SetAccess(object.NoAccess); err != nil {
 		t.Fatal(err)
 	}
