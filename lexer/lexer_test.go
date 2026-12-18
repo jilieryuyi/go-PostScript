@@ -4479,18 +4479,56 @@ func TestLexHexStringsAcceptEveryPostScriptWhitespaceByte(t *testing.T) {
 }
 
 func TestLexHexErrorPositionAfterCRLF(t *testing.T) {
-	_, err := New([]byte("<A\\r\\nG>")).All()
-	lexErr, ok := err.(*LexError)
-	if !ok {
-		t.Fatalf("error = %#v, want *LexError", err)
+	// The invalid byte's position must remain exact after each PostScript
+	// whitespace byte, including CRLF's single-line-break accounting.
+	tests := []struct {
+		name      string
+		separator string
+		want      Position
+	}{
+		{name: "NUL", separator: "\x00", want: Position{Offset: 3, Line: 1, Column: 4}},
+		{name: "TAB", separator: "\t", want: Position{Offset: 3, Line: 1, Column: 4}},
+		{name: "LF", separator: "\n", want: Position{Offset: 3, Line: 2, Column: 1}},
+		{name: "FF", separator: "\f", want: Position{Offset: 3, Line: 1, Column: 4}},
+		{name: "CR", separator: "\r", want: Position{Offset: 3, Line: 2, Column: 1}},
+		{name: "CRLF", separator: "\r\n", want: Position{Offset: 4, Line: 2, Column: 1}},
+		{name: "SPACE", separator: " ", want: Position{Offset: 3, Line: 1, Column: 4}},
 	}
-	want := Position{Offset: 4, Line: 2, Column: 1}
-	if lexErr.Position != want {
-		t.Fatalf("error position = %+v, want %+v", lexErr.Position, want)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := New([]byte("<4" + tt.separator + "G>")).All()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error = %#v, want *LexError", err)
+			}
+			if lexErr.Message != "invalid byte in hexadecimal string" {
+				t.Errorf("error message = %q, want invalid hexadecimal byte", lexErr.Message)
+			}
+			if lexErr.Position != tt.want {
+				t.Errorf("error position = %+v, want %+v", lexErr.Position, tt.want)
+			}
+		})
+	}
+
+	// Unterminated input is anchored at the opening delimiter, whether EOF
+	// follows a nibble directly or a CRLF sequence.
+	for _, source := range []string{"<4", "<4\r\n"} {
+		t.Run("unterminated/"+source, func(t *testing.T) {
+			_, err := New([]byte(source)).All()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error = %#v, want *LexError", err)
+			}
+			if lexErr.Message != "unterminated hexadecimal string" {
+				t.Errorf("error message = %q, want unterminated hexadecimal string", lexErr.Message)
+			}
+			want := Position{Offset: 0, Line: 1, Column: 1}
+			if lexErr.Position != want {
+				t.Errorf("error position = %+v, want %+v", lexErr.Position, want)
+			}
+		})
 	}
 }
-
-
 func TestLexASCII85AdjacentTokensPreserveBoundaries(t *testing.T) {
 	source := []byte("<~!!~><~!!!~>\\r\\n42 /next")
 	tokens, err := New(source).All()
