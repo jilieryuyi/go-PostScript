@@ -2314,3 +2314,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verifies snapshot backing identity, detachment from caller data, first AST integrity, second-token source position, and stable rollback cursor.
 - [x] No production changes and no new test files.
 - [ ] Runtime validation remains pending.
+
+
+### Increment 248 — shared nested BOS records from distinct token roots
+- [x] Added cross-token parsing coverage where one BOS token enters through an outer array and another enters directly through the shared nested array record.
+- [x] Verifies shared snapshot record identity, independent AST materialization, token-specific source spans, and mutation isolation.
+- [x] No production changes and no new test files.
+- [ ] Runtime validation remains pending.
