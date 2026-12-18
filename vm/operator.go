@@ -231,14 +231,22 @@ func operatorExecStack(context *ExecutionContext) error {
 	if array.Len() < len(pending) {
 		return fmt.Errorf("vm: execstack array length %d is smaller than execution depth %d", array.Len(), len(pending))
 	}
-	// All possible write failures were checked above: the array is writable and
-	// every destination index is within bounds. Keep the input array operand.
-	for index, value := range pending {
-		if err := array.Put(index, value); err != nil {
+	// Element zero is the bottommost object; the topmost object occupies
+	// element n-1. Slice returns the initial n-element view required by
+	// PostScript's array execstack subarray result.
+	for index := range pending {
+		if err := array.Put(index, pending[len(pending)-1-index]); err != nil {
 			return err
 		}
 	}
-	return nil
+	subarray, err := array.Slice(0, len(pending))
+	if err != nil {
+		return err
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
+		return err
+	}
+	return context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: subarray})
 }
 
 func numeric(value object.Object) (float64, bool) {
