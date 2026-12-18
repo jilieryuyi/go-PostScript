@@ -403,3 +403,52 @@ func TestStringSliceSharesStorageAndPreservesAccess(t *testing.T) {
 	if err := view.Put(0, 'z'); err == nil { t.Fatal("write through read-only interval succeeded") }
 	if _, err := value.Slice(-1, 1); err == nil { t.Fatal("invalid string interval succeeded") }
 }
+
+
+func TestDictionaryCopyFromIsAtomicAndPreservesDestinationEntries(t *testing.T) {
+	source, err := NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	destination, err := NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	sharedKey := Object{Kind: LiteralNameKind, Value: "shared"}
+	sourceOnly := Object{Kind: IntegerKind, Value: int64(2)}
+	destinationOnly := Object{Kind: IntegerKind, Value: int64(3)}
+	if err := source.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
+	if err := source.Put(sourceOnly, Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+	if err := destination.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(destinationOnly, Object{Kind: IntegerKind, Value: int64(30)}); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err != nil { t.Fatal(err) }
+	if got, found, err := destination.Get(sharedKey); err != nil || !found || got.Value != int64(10) {
+		t.Fatalf("copied shared value = %#v, found=%v, err=%v", got, found, err)
+	}
+	if got, found, err := destination.Get(sourceOnly); err != nil || !found || got.Value != true {
+		t.Fatalf("copied source-only value = %#v, found=%v, err=%v", got, found, err)
+	}
+	if got, found, err := destination.Get(destinationOnly); err != nil || !found || got.Value != int64(30) {
+		t.Fatalf("destination-only value = %#v, found=%v, err=%v", got, found, err)
+	}
+	if destination.Len() != 3 { t.Fatalf("destination length = %d, want 3", destination.Len()) }
+}
+
+func TestDictionaryCopyFromRejectsCapacityAndAccessBeforeMutation(t *testing.T) {
+	keyA := Object{Kind: LiteralNameKind, Value: "a"}
+	keyB := Object{Kind: LiteralNameKind, Value: "b"}
+	source, _ := NewDictionary(2)
+	_ = source.Put(keyA, Object{Kind: IntegerKind, Value: int64(10)})
+	_ = source.Put(keyB, Object{Kind: IntegerKind, Value: int64(20)})
+	destination, _ := NewDictionary(1)
+	_ = destination.Put(keyA, Object{Kind: IntegerKind, Value: int64(1)})
+	if err := destination.CopyFrom(source); err == nil { t.Fatal("copy succeeded beyond destination capacity") }
+	if got, found, err := destination.Get(keyA); err != nil || !found || got.Value != int64(1) {
+		t.Fatalf("destination changed after capacity failure: %#v, %v, %v", got, found, err)
+	}
+	if destination.Len() != 1 { t.Fatalf("destination length after capacity failure = %d", destination.Len()) }
+
+	if err := source.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err == nil { t.Fatal("copy accepted execute-only source") }
+	if got, found, err := destination.Get(keyA); err != nil || !found || got.Value != int64(1) {
+		t.Fatalf("destination changed after source access failure: %#v, %v, %v", got, found, err)
+	}
+	if err := destination.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(destination); err == nil { t.Fatal("readonly self-copy unexpectedly succeeded") }
+}
