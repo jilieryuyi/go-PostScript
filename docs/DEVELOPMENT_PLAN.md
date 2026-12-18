@@ -567,3 +567,22 @@ go test -cover ./...
 - 新增备用 `ubuntu-slim` Go 验证工作流，包含全量测试与双包 100.0% 覆盖率门禁；主 CI 与备用工作流均已触发。
 - P5-06：已完成，主 Runner（`ubuntu-24.04`）和备用 Runner（`ubuntu-slim`）对应 Job 均无执行 steps，均未进入 Go 命令阶段。
 - P5-05：等待实际 coverprofile；Lexer / Parser 100% 仍未验收。
+
+
+## 增量计划 2026-12-18-06：Lexer 数字语法与名称回退
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-06.md`
+
+| 编号 | 工作项 | 状态 |
+| --- | --- | --- |
+| P6-01 | 核对 main HEAD 与 CI 最新运行 | 已完成 |
+| P6-02 | 审计 parseNumber / numericSyntax / realSyntax | 已完成（静态） |
+| P6-03 | 审计数字样式回退为 Name 的规则 | 已完成（静态） |
+| P6-04 | 审计 Next / scanWord / scanName 词法分派边界 | 已完成（静态） |
+| P6-05 | 核对 Lexer / Parser 集中测试布局 | 已完成 |
+| P6-06 | 取得真实 Go 测试和 coverprofile | 未完成（Runner 未启动） |
+| P6-07 | 根据真实未覆盖语句补测 | 等待 P6-06 |
+| P6-08 | Lexer / Parser 分别达到 100.0% | 未完成、未验收 |
+| P6-09 | 归档并同步滚动计划/状态/日志 | 已完成 |
+
+静态交叉核对了数字语法、数值溢出、数字 lookalike 名称、名称转义和词法 delimiter/binary introducer 边界；未发现可确认的独立新缺口，因此未添加重复用例。静态审计不等于覆盖率。当前仍未取得 Go 测试输出和 coverprofile。
