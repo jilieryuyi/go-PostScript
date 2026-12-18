@@ -309,10 +309,11 @@ func operatorCurrentDict(c *ExecutionContext) error {
 }
 
 func operatorLoad(c *ExecutionContext) error {
-	name, err := c.OperandStack.Peek(0)
+	key, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
-	if name.Kind != object.LiteralNameKind { return fmt.Errorf("vm: load requires a literal name") }
-	value, found, err := c.DictionaryStack.Lookup(name)
+	// Dictionary keys are scalar objects, not names only. Let Lookup delegate
+	// key validation and access checks to Dictionary.Get just like where/store.
+	value, found, err := c.DictionaryStack.Lookup(key)
 	if err != nil { return err }
 	if !found { return fmt.Errorf("%w: %v", ErrUndefinedName, name.Value) }
 	_, _ = c.OperandStack.Pop()
