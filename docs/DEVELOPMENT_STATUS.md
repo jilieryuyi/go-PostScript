@@ -4460,3 +4460,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 VM 测试和 go test ./... 尚未执行，运行验证未确认。
 - [ ] push CI 结果待检查；CI/Runner 故障不阻塞开发。
 - [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-undef-missing-key-idempotence-increment-391.md。
+
+
+### Increment 392 — 非法键失败后的字典操作恢复
+- [x] 在现有 vm/vm_test.go 增加非法 null 键的 known/get/undef 失败原子性测试。
+- [x] 每种失败均检查操作数栈、字典条目、长度和容量不变。
+- [x] 每次失败后立即验证合法 known/get 仍正常工作。
+- [x] 三种失败全部完成后，验证合法 undef 仍可删除原条目。
+- [x] 未新增测试文件，未修改生产代码。
+- [ ] gofmt、定向 VM 测试和 go test ./... 尚未执行，运行验证未确认。
+- [ ] Push CI 结果待检查；CI/Runner 故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-invalid-key-recovery-increment-392.md。
