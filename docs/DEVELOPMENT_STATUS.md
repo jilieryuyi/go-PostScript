@@ -2338,3 +2338,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verifies reverse order (shallow success followed by deep failure) is also isolated.
 - [x] No production changes and no new test files.
 - [ ] Runtime validation remains pending.
+
+
+### Increment 251 — empty and adjacent ranges around shared BOS cycles
+- [x] Added a combined BOS object-table regression for zero-length references, adjacent non-empty ranges, and a shared two-node cycle.
+- [x] Verifies the outer root preserves empty/shared/primitive sibling order, the empty root remains empty, and the direct shared root independently expands the same cycle.
+- [x] Verifies cycle closures are finite, adjacent primitive values remain intact, and traversal path state is empty after each root.
+- [x] No production changes and no new test files.
+- [ ] Runtime validation remains pending.
