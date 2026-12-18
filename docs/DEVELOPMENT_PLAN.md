@@ -1156,7 +1156,7 @@ go test -cover ./...
 归档：`docs/plans/2026-12-18-parser-coverage-increment-58.md`
 
 - P58-01：已完成；审计 `prepareTokenSliceClones` 对排序后重叠视图的区域扩展与复制逻辑。
-- P58-02：已完成；在既有 `parser/parser_test.go` 增加 `TestCloneTokenValueMergesTransitiveOverlappingViews`，覆盖 []any / []byte 三段视图首尾传递重叠、后续视图扩展 region 的场景。
+- P58-02：已完成；强化既有 `parser/parser_test.go` 中 `TestCloneTokenValueMergesTransitiveOverlappingSliceRegions`，覆盖 []any / []byte 三段视图传递重叠及连续扩展 region。
 - P58-03：已完成；断言克隆容量、跨视图偏移别名关系、克隆内部写入可见性及源数据隔离。
 - P58-04：待执行；需要运行 Parser 测试并生成真实 coverprofile。
 - P58-05：待执行；取得实际覆盖率后更新未覆盖语句清单；100% 目标未验收。
