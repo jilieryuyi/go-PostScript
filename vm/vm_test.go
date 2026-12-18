@@ -1366,6 +1366,87 @@ func TestArrayCopyOverlapAndAccessAtomicity(t *testing.T) {
 		if !reflect.DeepEqual(backing,beforeBacking) { t.Fatal("failed inline copy partially modified shared backing storage") }
 	})
 
+	t.Run("managed array shallow copy preserves nested identity and destination tail",func(t *testing.T) {
+		nested:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(71)}})
+		procedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(72)}}}
+		source:=object.ArrayFrom([]object.Object{
+			{Kind:object.ArrayKind,Value:nested},
+			procedure,
+		})
+		destination:=object.ArrayFrom([]object.Object{
+			{Kind:object.NullKind},
+			{Kind:object.NullKind},
+			{Kind:object.IntegerKind,Value:int64(99)},
+		})
+		ctx,err:=NewExecutionContext(4,2,20)
+		if err!=nil { t.Fatal(err) }
+		sourceObject:=object.Object{Kind:object.ArrayKind,Value:source}
+		destinationObject:=object.Object{Kind:object.ArrayKind,Value:destination}
+		_ = ctx.OperandStack.Push(sourceObject)
+		_ = ctx.OperandStack.Push(destinationObject)
+		if err:=registry.Execute("copy",ctx);err!=nil { t.Fatal(err) }
+		result,err:=ctx.OperandStack.Pop()
+		if err!=nil||result.Value!=destination { t.Fatalf("copy result=%#v, err=%v; want original destination",result,err) }
+		first,err:=destination.Get(0)
+		if err!=nil||first.Value!=nested { t.Fatalf("nested array identity not preserved: %#v, %v",first,err) }
+		second,err:=destination.Get(1)
+		if err!=nil||second.Kind!=object.ProcedureKind||len(second.Children)!=1 { t.Fatalf("nested procedure=%#v, %v",second,err) }
+		if &second.Children[0]!=&procedure.Children[0] { t.Fatal("nested procedure Children were deep-copied") }
+		tail,err:=destination.Get(2)
+		if err!=nil||tail.Value!=int64(99) { t.Fatalf("destination tail=%#v, %v; want original 99",tail,err) }
+	})
+
+	t.Run("inline Children shallow copy preserves nested identity and destination tail",func(t *testing.T) {
+		nested:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(81)}})
+		procedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(82)}}}
+		source:=object.Object{Kind:object.ArrayKind,Children:[]object.Object{
+			{Kind:object.ArrayKind,Value:nested},
+			procedure,
+		}}
+		destination:=object.Object{Kind:object.ArrayKind,Children:[]object.Object{
+			{Kind:object.NullKind},
+			{Kind:object.NullKind},
+			{Kind:object.IntegerKind,Value:int64(199)},
+		}}
+		ctx,err:=NewExecutionContext(4,2,20)
+		if err!=nil { t.Fatal(err) }
+		_ = ctx.OperandStack.Push(source)
+		_ = ctx.OperandStack.Push(destination)
+		if err:=registry.Execute("copy",ctx);err!=nil { t.Fatal(err) }
+		result,err:=ctx.OperandStack.Pop()
+		if err!=nil||result.Kind!=object.ArrayKind { t.Fatalf("copy result=%#v, err=%v",result,err) }
+		if result.Children[0].Value!=nested { t.Fatal("inline copy did not preserve nested array identity") }
+		if &result.Children[1].Children[0]!=&procedure.Children[0] { t.Fatal("inline copy deep-copied nested procedure Children") }
+		if got:=result.Children[2].Value;got!=int64(199) { t.Fatalf("inline destination tail=%v; want 199",got) }
+	})
+
+	t.Run("managed and inline array self-copy preserve destination identity",func(t *testing.T) {
+		t.Run("managed",func(t *testing.T) {
+			array:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(5)},{Kind:object.IntegerKind,Value:int64(6)}})
+			value:=object.Object{Kind:object.ArrayKind,Value:array}
+			ctx,_:=NewExecutionContext(4,2,20)
+			_ = ctx.OperandStack.Push(value)
+			_ = ctx.OperandStack.Push(value)
+			if err:=registry.Execute("copy",ctx);err!=nil { t.Fatal(err) }
+			result,err:=ctx.OperandStack.Pop()
+			if err!=nil||result.Value!=array { t.Fatalf("managed self-copy result=%#v, err=%v",result,err) }
+			got,err:=array.Values()
+			if err!=nil||got[0].Value!=int64(5)||got[1].Value!=int64(6) { t.Fatalf("managed self-copy values=%#v, err=%v",got,err) }
+		})
+		t.Run("inline",func(t *testing.T) {
+			children:=[]object.Object{{Kind:object.IntegerKind,Value:int64(15)},{Kind:object.IntegerKind,Value:int64(16)}}
+			value:=object.Object{Kind:object.ArrayKind,Children:children}
+			ctx,_:=NewExecutionContext(4,2,20)
+			_ = ctx.OperandStack.Push(value)
+			_ = ctx.OperandStack.Push(value)
+			if err:=registry.Execute("copy",ctx);err!=nil { t.Fatal(err) }
+			result,err:=ctx.OperandStack.Pop()
+			if err!=nil||result.Kind!=object.ArrayKind { t.Fatalf("inline self-copy result=%#v, err=%v",result,err) }
+			if result.Children[0].Value!=int64(15)||result.Children[1].Value!=int64(16) { t.Fatalf("inline self-copy values=%#v",result.Children) }
+			if &result.Children[0]!=&children[0] { t.Fatal("inline self-copy replaced the destination Children backing storage") }
+		})
+	})
+
 	for _, test := range []struct {
 		name       string
 		sourceFrom int
