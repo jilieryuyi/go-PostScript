@@ -2433,3 +2433,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Go 格式与测试尚待 CI Runner 实际执行验证。
 
 - Increment 260 验证：Go CI run 50339007848、Runner Diagnostic 50339007822 均失败且 steps=0，未执行测试；本地虽安装 Go 1.23.2，但没有仓库检出目录，无法运行 gofmt/go test。
+
+
+### Increment 261 — begin 字典访问权限
+- [x] `begin` 在压入字典栈之前检查可读性；拒绝 ExecuteOnly、NoAccess，允许 ReadWrite、ReadOnly。
+- [x] 覆盖四种权限、失败时操作数栈与字典栈不变。
+- [x] 增加解释器回归测试，确认 begin 失败不会泄漏不可读作用域，后续名称查找仍可访问外层字典。
+- [ ] Go 格式与测试尚待 CI Runner 实际执行验证。
