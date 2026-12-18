@@ -16,13 +16,23 @@ Verify that a Dictionary Entries snapshot retains the original structural Object
 - [x] Inspect existing Delete/reinsert, external-reference, Entries snapshot, and CopyFrom lifecycle tests.
 - [x] Identify missing direct coverage for structural Children snapshots surviving Delete plus same-key reinsertion.
 - [x] Archive incremental plan.
-- [ ] Add grouped regression test to `object/object_test.go`.
+- [x] Add `TestDictionaryStructuralSnapshotSurvivesDeleteAndReinsert` to `object/object_test.go`.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; record actual outcomes.
-- [ ] Inspect push CI; CI failure does not block progress.
-- [ ] Update `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
+- [x] Inspect push workflow lookup for the test commit; no workflow runs were returned.
+- [x] Update `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
 
 ## Test organization
 Keep the test with existing Dictionary snapshot and Delete/reinsert tests in `object/object_test.go`.
 
 ## Validation policy
 Do not report tests as passing unless actually executed. Distinguish unavailable CI from a passing workflow.
+
+## Implementation record
+- Added `TestDictionaryStructuralSnapshotSurvivesDeleteAndReinsert` to `object/object_test.go`.
+- Verified the Entries snapshot and Delete result retain the original structural Children backing storage after the key is removed.
+- Reinserted the same key with a distinct graph and verified mutations through the old snapshot remain visible through the deleted value but do not leak into the live replacement.
+- Verified replacing the detached Entry slot does not replace the deleted graph or live Dictionary value; new graph mutations remain independent.
+- Test commit: `d61b23141ad99ac9eb5ee915baf22ad939ab9864`.
+- No production changes and no new test files.
+- Local gofmt, `go test ./object`, and `go test ./...` were not executed; validation remains unverified.
+- Push workflow lookup returned no workflow runs; CI status is unavailable, not passed.
