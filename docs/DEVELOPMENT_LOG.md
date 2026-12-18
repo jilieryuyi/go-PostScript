@@ -1836,3 +1836,10 @@
 - No production changes or new test files; test added to `parser/parser_test.go`.
 - Plan: `docs/plans/2026-12-18-parser-bos-out-of-order-inline-payload-increment-239.md`.
 - Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+### Increment 240 — shared BOS inline payload references
+- Added ParseSource integration coverage where an executable Type 3 name and literal Type 5 string share the same inline payload range.
+- Asserted both AST nodes retain record order, exact value, token kind, and execution semantics.
+- No production changes or new test files; test added to `parser/parser_test.go`.
+- Plan: `docs/plans/2026-12-18-parser-bos-shared-inline-payload-increment-240.md`.
+- Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
