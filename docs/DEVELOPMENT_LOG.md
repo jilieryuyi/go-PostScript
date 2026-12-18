@@ -670,3 +670,13 @@
 - Plan: docs/plans/2026-12-18-parser-top-level-cursor-invariants-increment-144.md.
 - Test commit: c1e8313fd3fd648cc64bde48bafaf3c3a2a93534; formatting follow-up: dcc4a5607b6f57dd71cd6fef71457ebbf11bfaab.
 - gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
+
+## 2026-12-18 — Parser atom payload validation matrix increment 145
+
+- Audited validateAtomPayload and reused the existing production validation implementation.
+- Extended TestParseRejectsMalformedAtomPayloads with nil Integer / Real payloads and wrong LiteralName / ImmediatelyEvaluatedName payload types.
+- Put a valid Integer prefix before each malformed atom; asserted exact SyntaxError position/message, cursor remains at the failing token, and repeated Parse returns the same cached error without moving the cursor.
+- Reused parser/parser_test.go; no new test file and no production code changes.
+- Plan: docs/plans/2026-12-18-parser-atom-payload-matrix-increment-145.md.
+- Test commits: e3e278b259b1cd3d0a45c8008a4c50abd0510ac3 and c1b5dc7c5e6a01c698f5adfc722fdea2ca3036b9.
+- gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
