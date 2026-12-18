@@ -9026,3 +9026,134 @@ func TestDictionaryCopyFromPreservesCompositePayloadAliases(t *testing.T) {
 		t.Fatalf("destination deletion changed source membership: found=%v err=%v", found, err)
 	}
 }
+
+
+func TestDictionaryCopyFromPreservesNestedDictionaryReferenceGraph(t *testing.T) {
+	leaf, err := NewDictionary(4)
+	if err != nil {
+		t.Fatalf("NewDictionary leaf: %v", err)
+	}
+	middle, err := NewDictionary(4)
+	if err != nil {
+		t.Fatalf("NewDictionary middle: %v", err)
+	}
+	source, err := NewDictionary(4)
+	if err != nil {
+		t.Fatalf("NewDictionary source: %v", err)
+	}
+	destination, err := NewDictionary(4)
+	if err != nil {
+		t.Fatalf("NewDictionary destination: %v", err)
+	}
+
+	leafKey := Object{Kind: LiteralNameKind, Value: "leaf"}
+	leafAliasKey := Object{Kind: LiteralNameKind, Value: "leaf-alias"}
+	middleKey := Object{Kind: LiteralNameKind, Value: "middle"}
+	directKey := Object{Kind: LiteralNameKind, Value: "direct"}
+	arrayKey := Object{Kind: LiteralNameKind, Value: "through-array"}
+	procedureKey := Object{Kind: LiteralNameKind, Value: "through-procedure"}
+	sourceOnlyKey := Object{Kind: LiteralNameKind, Value: "source-only"}
+	destinationOnlyKey := Object{Kind: LiteralNameKind, Value: "destination-only"}
+
+	if err := leaf.Put(leafKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	leafObject := Object{Kind: DictionaryKind, Value: leaf}
+	if err := middle.Put(middleKey, leafObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := middle.Put(leafAliasKey, leafObject); err != nil {
+		t.Fatal(err)
+	}
+	array := ArrayFrom([]Object{{Kind: DictionaryKind, Value: middle}})
+	procedure := Object{Kind: ProcedureKind, Children: []Object{
+		{Kind: DictionaryKind, Value: middle},
+		{Kind: DictionaryKind, Value: leaf},
+	}}
+	if err := source.Put(directKey, Object{Kind: DictionaryKind, Value: middle}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(arrayKey, Object{Kind: ArrayKind, Value: array}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(procedureKey, procedure); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sourceOnlyKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(destinationOnlyKey, Object{Kind: BooleanKind, Value: false}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom: %v", err)
+	}
+
+	copiedMiddle, found, err := destination.Get(directKey)
+	if err != nil || !found || copiedMiddle.Value != middle {
+		t.Fatalf("direct nested Dictionary = %#v found=%v err=%v", copiedMiddle, found, err)
+	}
+	copiedArrayObject, found, err := destination.Get(arrayKey)
+	if err != nil || !found {
+		t.Fatalf("Get Array wrapper: found=%v err=%v", found, err)
+	}
+	arrayElement, err := copiedArrayObject.Value.(*Array).Get(0)
+	if err != nil || arrayElement.Value != middle {
+		t.Fatalf("Array nested Dictionary = %#v err=%v; want shared middle pointer", arrayElement, err)
+	}
+	copiedProcedure, found, err := destination.Get(procedureKey)
+	if err != nil || !found || len(copiedProcedure.Children) != 2 {
+		t.Fatalf("Get Procedure wrapper: %#v found=%v err=%v", copiedProcedure, found, err)
+	}
+	if copiedProcedure.Children[0].Value != middle || copiedProcedure.Children[1].Value != leaf {
+		t.Fatalf("Procedure nested references = %#v; want middle and leaf pointers", copiedProcedure.Children)
+	}
+
+	// The same nested Dictionary is reachable through direct, Array, and
+	// Procedure paths. Its child Dictionary is itself referenced by two keys.
+	for _, key := range []Object{middleKey, leafAliasKey} {
+		nestedLeaf, found, err := middle.Get(key)
+		if err != nil || !found || nestedLeaf.Value != leaf {
+			t.Fatalf("middle alias %v = %#v found=%v err=%v", key.Value, nestedLeaf, found, err)
+		}
+	}
+
+	// Mutations through one route must be visible through all other aliases.
+	if err := leaf.Put(Object{Kind: LiteralNameKind, Value: "added"}, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	leafViaMiddle, found, err := middle.Get(middleKey)
+	if err != nil || !found {
+		t.Fatalf("Get leaf through middle: found=%v err=%v", found, err)
+	}
+	if got, found, err := leafViaMiddle.Value.(*Dictionary).Get(Object{Kind: LiteralNameKind, Value: "added"}); err != nil || !found || got.Value != int64(2) {
+		t.Fatalf("nested mutation not visible through middle: %#v found=%v err=%v", got, found, err)
+	}
+	leafViaProcedure := copiedProcedure.Children[1].Value.(*Dictionary)
+	if _, found, err := leafViaProcedure.Delete(Object{Kind: LiteralNameKind, Value: "added"}); err != nil || !found {
+		t.Fatalf("Delete through Procedure alias: found=%v err=%v", found, err)
+	}
+	if _, found, err := leaf.Get(Object{Kind: LiteralNameKind, Value: "added"}); err != nil || found {
+		t.Fatalf("leaf deletion did not propagate to shared Dictionary: found=%v err=%v", found, err)
+	}
+
+	// CopyFrom duplicates the outer entry collection, not the nested graph.
+	if _, found, err := source.Get(destinationOnlyKey); err != nil || found {
+		t.Fatalf("destination-only key leaked into source: found=%v err=%v", found, err)
+	}
+	if _, found, err := destination.Get(sourceOnlyKey); err != nil || !found {
+		t.Fatalf("source-only key missing from destination: found=%v err=%v", found, err)
+	}
+	if _, found, err := source.Delete(sourceOnlyKey); err != nil || !found {
+		t.Fatalf("Delete source-only key: found=%v err=%v", found, err)
+	}
+	if _, found, err := destination.Get(sourceOnlyKey); err != nil || !found {
+		t.Fatalf("source membership mutation changed destination: found=%v err=%v", found, err)
+	}
+	if _, found, err := destination.Delete(destinationOnlyKey); err != nil || !found {
+		t.Fatalf("Delete destination-only key: found=%v err=%v", found, err)
+	}
+	if _, found, err := source.Get(destinationOnlyKey); err != nil || found {
+		t.Fatalf("destination membership mutation changed source: found=%v err=%v", found, err)
+	}
+}
