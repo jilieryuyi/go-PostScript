@@ -1775,3 +1775,11 @@
 - No production changes or new test files.
 - Plan: `docs/plans/2026-12-18-lexer-bos-repeated-system-name-resolution-increment-231.md`.
 - Local gofmt, focused/full tests, Race, Vet, and coverage have not been run.
+
+### Increment 232 — PLRM system-name table domain audit
+- Audited the system-name table and existing tests before changing code.
+- Confirmed the exhaustive test already validates all assigned and reserved indices from 0 through 480, non-empty resolved names, and out-of-range values 481 and MaxUint32.
+- Confirmed representative index tests explicitly preserve the duplicate `cvs` entries at 48 and 49.
+- Avoided redundant tests and additional files; no production change was warranted.
+- Plan: `docs/plans/2026-12-18-lexer-plrm-system-name-domain-increment-232.md`.
+- Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
