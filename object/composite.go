@@ -158,6 +158,20 @@ func (s *String) Put(index int, value byte) error {
 	return nil
 }
 
+// Slice returns a byte-string view over [start,end), sharing backing storage.
+func (s *String) Slice(start, end int) (*String, error) {
+	if s == nil {
+		return nil, fmt.Errorf("object: nil string")
+	}
+	if s.access == ExecuteOnly || s.access == NoAccess {
+		return nil, fmt.Errorf("object: string is not readable")
+	}
+	if start < 0 || end < start || end > len(s.bytes) {
+		return nil, fmt.Errorf("object: invalid string slice [%d,%d) for length %d", start, end, len(s.bytes))
+	}
+	return &String{bytes: s.bytes[start:end], access: ReadWrite}, nil
+}
+
 func (s *String) Bytes() ([]byte, error) {
 	if s == nil { return nil, fmt.Errorf("object: nil string") }
 	if s.access == ExecuteOnly || s.access == NoAccess {
