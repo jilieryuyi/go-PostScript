@@ -23,3 +23,8 @@ BOS character data lengths are byte counts, not Unicode code-point counts. `bina
 ## Verification boundary
 
 The test source and plan are committed and read back from GitHub. Go test execution and coverprofile remain pending until a runner executes the workflow. No coverage percentage is claimed; Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
+
+
+## Runner outcome
+
+- Go CI #1425 (run 50255686736) failed before runner allocation. Jobs API reports runner_id=0 and steps=[]. No checkout or Go test command executed. P38-06 remains pending; this is an infrastructure allocation failure, not a source test result.
