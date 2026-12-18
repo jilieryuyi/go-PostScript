@@ -191,3 +191,9 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 - [x] Runs across token types 128–131 and checks the following PostScript name token's exact byte offsets plus EOF.
 - [x] Tests remain in `lexer/lexer_test.go`; no new test file.
 - [ ] Local gofmt, tests, and coverage remain unverified.
+
+
+### Increment 231 — CI diagnostics
+
+- Go CI Run 50328739937 / Job 155250478324 and Runner Diagnostic Run 50328739755 / Job 155250476526 failed with empty step arrays and no actionable logs.
+- Local execution and coverage remain unverified; no passing test result or coverage percentage is claimed.
