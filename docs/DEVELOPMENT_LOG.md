@@ -4101,3 +4101,5 @@
 - Verified ExecuteOnly views reject writes. No production changes or new test files.
 - Archive: docs/plans/2026-12-19-object-executable-snapshot-detachment-increment-434.md.
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
+
+- [x] Push CI 检查：Go CI Run 50395682642、Runner Diagnostic Run 50395682658 均 completed/failure；Job 155484928628、155484927429 的 steps=null 且无日志，无法确认失败原因或测试是否执行。CI 失败不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行。
