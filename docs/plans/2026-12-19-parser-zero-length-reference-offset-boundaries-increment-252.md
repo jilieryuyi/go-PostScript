@@ -24,4 +24,4 @@ Verify the Parser's handling of externally supplied zero-length Type 9 array ref
 - CI failures are diagnostic and do not block the next increment.
 
 ## Status
-Implementation and documentation archived. Runtime validation remains pending; GitHub Actions failed immediately without usable step-level diagnostics, and the follow-up run for the fixture correction (50335262262) also failed immediately; its job exposes no steps, so the failure cannot be attributed to the test.
+Implementation and documentation archived. A later audit found the test indexed object 3 in a three-object fixture; Increment 253 corrects this fixture to four records and explicit index/offset pairs. Runtime validation remains pending.
