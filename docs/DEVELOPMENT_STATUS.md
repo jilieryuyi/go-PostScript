@@ -392,3 +392,13 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Runner Diagnostic Run `50293860269` (#1256), Job `155130523737`: completed / failure; `steps=null`.
 - No step output was available. The CI state does not establish whether tests executed or whether this change passed.
 - Focused Parser test, repository-wide gofmt, `go test ./...`, and Lexer / Parser coverprofiles remain unexecuted. The 100.0% target remains unmeasured and unaccepted.
+
+
+## 2026-12-18 ParseSource syntax error contract — increment 116
+
+- [x] 在既有 `TestParseSourceEndToEnd` 中强化未闭合数组语法错误断言。
+- [x] 断言 `*SyntaxError`、EOF 位置 `Offset:2, Line:1, Column:3`，以及完整消息 `unterminated composite; expected ]`。
+- [x] 复用 `parser/parser_test.go`，无新增测试文件或顶层测试函数。
+- [x] 根据 `parseComposite` 与 `endPosition` 实现核对期望位置和诊断文本。
+- [ ] gofmt、定向测试、`go test ./...` 和 Lexer / Parser 独立覆盖率尚未执行；Go 1.23.2 可用，但 github.com DNS / CI 日志问题仍在。
+- [ ] 100.0% 语句覆盖率尚未测量、未验收。
