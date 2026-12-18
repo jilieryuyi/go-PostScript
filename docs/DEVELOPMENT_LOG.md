@@ -640,3 +640,5 @@
 - Reused `lexer/lexer_test.go`; no new test file and no production code change.
 - Plan: `docs/plans/2026-12-18-lexer-coverage-increment-141.md`; test commit: `ac3155ef9cc4603c70ffa882635ce422bf0fe367`.
 - Formatting, focused tests, full suite, and independent coverage remain pending actual execution.
+
+- CI follow-up: Go CI #1672 (run 50301064573, job 155154912324) and Runner Diagnostic #1286 (run 50301064576, job 155154911663) failed without usable steps or logs_url. No Go test success or failure is inferred; formatting, tests, and coverprofiles were not executed.
