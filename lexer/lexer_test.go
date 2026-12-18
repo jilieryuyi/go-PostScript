@@ -256,17 +256,97 @@ func TestLexNumericRangeAndRadixBoundaries(t *testing.T) {
 }
 
 func TestLexAllWhitespaceAndCommentLineEndings(t *testing.T) {
-	source := []byte{0, '\t', '\n', '\f', '\r', ' ', '%', 'c', '1', '\r', '2', '%', 'c', '2', '\n', '3'}
-	tokens, err := New(source).All()
-	if err != nil {
-		t.Fatal(err)
+	// Each PostScript whitespace byte independently separates adjacent tokens.
+	for _, tt := range []struct {
+		name       string
+		separator  byte
+		wantLine   int
+		wantColumn int
+	}{
+		{name: "NUL", separator: 0, wantLine: 1, wantColumn: 3},
+		{name: "TAB", separator: '\t', wantLine: 1, wantColumn: 3},
+		{name: "LF", separator: '\n', wantLine: 2, wantColumn: 1},
+		{name: "FF", separator: '\f', wantLine: 2, wantColumn: 1},
+		{name: "CR", separator: '\r', wantLine: 2, wantColumn: 1},
+		{name: "SPACE", separator: ' ', wantLine: 1, wantColumn: 3},
+	} {
+		t.Run("whitespace/"+tt.name, func(t *testing.T) {
+			source := []byte{'1', tt.separator, '2'}
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("All() error = %v", err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != Integer || tokens[0].Value != int64(1) ||
+				tokens[1].Kind != Integer || tokens[1].Value != int64(2) || tokens[2].Kind != EOF {
+				t.Fatalf("tokens = %#v, want integers 1, 2 and EOF", tokens)
+			}
+			if got, want := tokens[1].Start, (Position{Offset: 2, Line: tt.wantLine, Column: tt.wantColumn}); got != want {
+				t.Errorf("second token start = %+v, want %+v", got, want)
+			}
+			if got, want := tokens[1].End.Offset, 3; got != want {
+				t.Errorf("second token end offset = %d, want %d", got, want)
+			}
+		})
 	}
-	if len(tokens) != 4 || tokens[0].Value != int64(1) || tokens[1].Value != int64(2) || tokens[2].Value != int64(3) {
-		t.Fatalf("unexpected tokens: %#v", tokens)
+
+	// Bytes adjacent to the PostScript whitespace set are not whitespace.
+	for _, tt := range []struct {
+		name string
+		byte byte
+	}{
+		{name: "vertical tab", byte: '\v'},
+		{name: "DEL", byte: 0x7f},
+		{name: "high byte", byte: 0xa0},
+	} {
+		t.Run("not-whitespace/"+tt.name, func(t *testing.T) {
+			source := []byte{'1', tt.byte, '2'}
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("All() error = %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Text != string(source) || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want one name containing all source bytes and EOF", tokens)
+			}
+		})
 	}
-	if tokens[1].Start.Line != 2 || tokens[2].Start.Line != 3 {
-		t.Fatalf("unexpected line positions: %+v %+v", tokens[1].Start, tokens[2].Start)
+
+	// Comment termination remains consistent for all four PostScript line
+	// endings, and a comment at EOF does not manufacture an extra token.
+	for _, tt := range []struct {
+		name string
+		end  string
+		line int
+	}{
+		{name: "LF", end: "\n", line: 2},
+		{name: "CR", end: "\r", line: 2},
+		{name: "CRLF", end: "\r\n", line: 2},
+		{name: "Form Feed", end: "\f", line: 2},
+	} {
+		t.Run("comment/"+tt.name, func(t *testing.T) {
+			source := []byte("% ignored" + tt.end + "42")
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("All() error = %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Integer || tokens[0].Value != int64(42) || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want integer 42 and EOF", tokens)
+			}
+			wantOffset := len("% ignored" + tt.end)
+			if got, want := tokens[0].Start, (Position{Offset: wantOffset, Line: tt.line, Column: 1}); got != want {
+				t.Errorf("post-comment token start = %+v, want %+v", got, want)
+			}
+		})
 	}
+
+	t.Run("comment at EOF", func(t *testing.T) {
+		tokens, err := New([]byte("1% trailing comment")).All()
+		if err != nil {
+			t.Fatalf("All() error = %v", err)
+		}
+		if len(tokens) != 2 || tokens[0].Value != int64(1) || tokens[1].Kind != EOF {
+			t.Fatalf("tokens = %#v, want integer 1 and EOF", tokens)
+		}
+	})
 }
 
 func TestLexEveryStringEscape(t *testing.T) {
