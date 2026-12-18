@@ -3518,3 +3518,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 尝试本地浅克隆 main 以运行 gofmt/测试，但 GitHub DNS 解析失败（`Could not resolve host: github.com`），未能建立本地工作副本。
 - [ ] gofmt、定向测试、`go test ./...` 未实际执行；验证仍为未确认。
 - [x] CI runner 故障不阻塞开发，增量计划与状态已归档。
+
+
+### Increment 333 — VM Dictionary copy operator alias and failure matrix
+- [x] 审查 `operatorCopy` 与 `Dictionary.CopyFrom` 的委托关系及已有测试。
+- [x] 在现有 `vm/vm_test.go` 增加字符串/名称、整数/实数别名替换；ReadOnly source 成功，目标字典保持原身份并作为唯一结果返回。
+- [x] 增加 self-copy 权限矩阵：仅 ReadWrite 成功，其他权限失败且操作数和字典不变。
+- [x] 增加满容量下别名覆盖成功、真实新增键导致容量溢出失败的原子性测试。
+- [x] 增加非法字典 payload、字典/非字典混合操作数失败测试，确保操作数不被消费。
+- [x] 未发现需要修改生产代码的问题，本增量只增加 VM 回归测试。
+- [ ] gofmt、定向测试及 `go test ./...` 尚未实际执行，验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-vm-dictionary-copy-operator-increment-333.md`。
+- [ ] CI 待检查。
+- VM 测试提交：`a17944fe7b131cf4da7d4d6fbdd591d8ae19767c`。
