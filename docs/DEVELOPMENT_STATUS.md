@@ -5444,3 +5444,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
 
 - Increment 466 测试提交：`ea1615f6d5a293cd4f7d3c8be466721321e9f47f`。
+
+
+## 2026-12-19 — Increment 467: ArrayFrom 重叠 Children 切片视图
+
+- [x] 检查 ArrayFrom 相关测试，识别不同起点、部分重叠的 Children 视图缺少直接覆盖。
+- [x] 在既有 `object/object_test.go` 增加 `TestArrayFromPreservesOverlappingChildrenViews`。
+- [x] 验证重叠区通过任一视图修改后，另一视图可观察到变化。
+- [x] 验证两个视图的非重叠端点保持独立。
+- [x] 验证局部替换返回 Object 的 Children slice header 不会改变 Array 中已存储的视图。
+- [x] 测试集中在既有文件；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-overlapping-children-views-increment-467.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：待执行，验证未确认。
+- [ ] 查询本次提交 Push CI；CI 失败或不可用不阻塞后续开发。
+- 实现状态：已完成；本地验证状态：待执行。

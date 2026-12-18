@@ -413,6 +413,58 @@ func TestArrayFromPreservesSharedChildrenAcrossSiblingObjects(t *testing.T) {
 	}
 }
 
+func TestArrayFromPreservesOverlappingChildrenViews(t *testing.T) {
+	backing := []Object{
+		{Kind: IntegerKind, Value: int64(1)},
+		{Kind: IntegerKind, Value: int64(2)},
+		{Kind: IntegerKind, Value: int64(3)},
+		{Kind: IntegerKind, Value: int64(4)},
+	}
+	input := []Object{
+		{Kind: ArrayKind, Children: backing[:3]},
+		{Kind: ProcedureKind, Children: backing[1:]},
+	}
+	array := ArrayFrom(input)
+
+	left, err := array.Get(0)
+	if err != nil { t.Fatal(err) }
+	right, err := array.Get(1)
+	if err != nil { t.Fatal(err) }
+	if len(left.Children) != 3 || len(right.Children) != 3 {
+		t.Fatalf("overlapping Children lengths = %d/%d, want 3/3", len(left.Children), len(right.Children))
+	}
+
+	// The views begin at different offsets; only their intersecting slots alias.
+	left.Children[1].Value = int64(20)
+	if got := right.Children[0].Value; got != int64(20) {
+		t.Fatalf("overlap mutation through left view = %#v, want 20", got)
+	}
+	right.Children[1] = Object{Kind: BooleanKind, Value: true}
+	if got := left.Children[2]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("overlap slot mutation through right view = %#v, want true Boolean", got)
+	}
+
+	// Non-overlapping endpoints remain distinct.
+	left.Children[0].Value = int64(10)
+	right.Children[2].Value = int64(40)
+	if got := right.Children[0].Value; got != int64(20) {
+		t.Fatalf("left endpoint write changed overlap unexpectedly: %#v", got)
+	}
+	if got := left.Children[2]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("right endpoint write changed left view unexpectedly: %#v", got)
+	}
+
+	// Slice headers are copied into the outer Array slots. Re-slicing one
+	// returned Object does not retarget the sibling's stored view.
+	left.Children = left.Children[:1]
+	if got, err := array.Get(0); err != nil || len(got.Children) != 3 {
+		t.Fatalf("local Children header replacement changed stored view: %#v, err=%v", got, err)
+	}
+	if got, err := array.Get(1); err != nil || len(got.Children) != 3 {
+		t.Fatalf("local Children header replacement changed sibling view: %#v, err=%v", got, err)
+	}
+}
+
 func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)
