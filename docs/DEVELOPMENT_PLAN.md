@@ -1652,3 +1652,15 @@
 - [ ] Inspect CI job steps; empty runner jobs are non-blocking.
 
 - [x] 检查 Increment 274 的 CI Job/steps；两个 Job 均无 steps/logs，未执行测试，记录为基础设施故障。
+
+## Increment 275 — malformed control-marker safety
+- [x] Made marker lookup ignore typed-nil marker pointers carried by InvalidKind objects.
+- [x] Made nearest-marker removal ignore typed-nil pointers without mutating the execution stack.
+- [x] Added a deterministic nil-marker error to `pushProcedureScope`.
+- [x] Made `Interpreter.Execute` reject a nil marker before consuming execution budget.
+- [x] Added stack tests for nil marker lookup/removal and nil scope scheduling.
+- [x] Added interpreter coverage for the error, backing-slot cleanup, and restoration of the previous context execution-stack pointer.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-malformed-control-marker-increment-275.md`.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no pass is claimed before execution.
+- [ ] Inspect CI job steps; empty runner jobs are non-blocking.
