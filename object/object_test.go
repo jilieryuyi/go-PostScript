@@ -4273,3 +4273,121 @@ func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
+	t.Run("array readable and executable snapshots", func(t *testing.T) {
+		for _, access := range []Access{ReadWrite, ReadOnly} {
+			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(7)}})
+			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			snapshot, err := array.Values()
+			if err != nil { t.Fatalf("Values with %v: %v", access, err) }
+			if len(snapshot) != 1 || snapshot[0].Value != int64(7) {
+				t.Fatalf("Values with %v = %#v", access, snapshot)
+			}
+			if err := array.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+			snapshot[0] = Object{Kind: IntegerKind, Value: int64(70)}
+			if snapshot[0].Value != int64(70) {
+				t.Fatalf("previous snapshot was not independently mutable: %#v", snapshot)
+			}
+			if _, err := array.Values(); err == nil {
+				t.Fatal("Values succeeded after NoAccess restriction")
+			}
+			if _, err := array.ExecutableValues(); err == nil {
+				t.Fatal("ExecutableValues succeeded after NoAccess restriction")
+			}
+			if array.Len() != 1 || array.Access() != NoAccess {
+				t.Fatalf("array state after denied requests: Len=%d Access=%v", array.Len(), array.Access())
+			}
+		}
+
+		for _, access := range []Access{ReadWrite, ExecuteOnly} {
+			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(8)}})
+			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			snapshot, err := array.ExecutableValues()
+			if err != nil { t.Fatalf("ExecutableValues with %v: %v", access, err) }
+			if len(snapshot) != 1 || snapshot[0].Value != int64(8) {
+				t.Fatalf("ExecutableValues with %v = %#v", access, snapshot)
+			}
+			if err := array.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+			snapshot[0] = Object{Kind: IntegerKind, Value: int64(80)}
+			if _, err := array.ExecutableValues(); err == nil {
+				t.Fatal("ExecutableValues succeeded after NoAccess restriction")
+			}
+			if array.Len() != 1 || array.Access() != NoAccess {
+				t.Fatalf("array state after denied executable request: Len=%d Access=%v", array.Len(), array.Access())
+			}
+		}
+
+		for _, access := range []Access{ExecuteOnly, NoAccess} {
+			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(9)}})
+			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			if _, err := array.Values(); err == nil {
+				t.Errorf("Values unexpectedly succeeded with %v", access)
+			}
+		}
+		for _, access := range []Access{ReadOnly, NoAccess} {
+			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(9)}})
+			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			if _, err := array.ExecutableValues(); err == nil {
+				t.Errorf("ExecutableValues unexpectedly succeeded with %v", access)
+			}
+		}
+	})
+
+	t.Run("string readable and executable snapshots", func(t *testing.T) {
+		for _, access := range []Access{ReadWrite, ReadOnly} {
+			value := NewString([]byte("read"))
+			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			snapshot, err := value.Bytes()
+			if err != nil { t.Fatalf("Bytes with %v: %v", access, err) }
+			if string(snapshot) != "read" { t.Fatalf("Bytes with %v = %q", access, snapshot) }
+			if err := value.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+			snapshot[0] = 'R'
+			if string(snapshot) != "Read" { t.Fatalf("previous byte snapshot changed unexpectedly: %q", snapshot) }
+			if _, err := value.Bytes(); err == nil { t.Fatal("Bytes succeeded after NoAccess restriction") }
+			if _, err := value.ExecutableBytes(); err == nil { t.Fatal("ExecutableBytes succeeded after NoAccess restriction") }
+			if value.Len() != 4 || value.Access() != NoAccess {
+				t.Fatalf("string state after denied requests: Len=%d Access=%v", value.Len(), value.Access())
+			}
+		}
+
+		for _, access := range []Access{ReadWrite, ExecuteOnly} {
+			value := NewString([]byte("exec"))
+			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			snapshot, err := value.ExecutableBytes()
+			if err != nil { t.Fatalf("ExecutableBytes with %v: %v", access, err) }
+			if string(snapshot) != "exec" { t.Fatalf("ExecutableBytes with %v = %q", access, snapshot) }
+			if err := value.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+			snapshot[0] = 'E'
+			if _, err := value.ExecutableBytes(); err == nil {
+				t.Fatal("ExecutableBytes succeeded after NoAccess restriction")
+			}
+			if value.Len() != 4 || value.Access() != NoAccess {
+				t.Fatalf("string state after denied executable request: Len=%d Access=%v", value.Len(), value.Access())
+			}
+		}
+
+		for _, access := range []Access{ExecuteOnly, NoAccess} {
+			value := NewString([]byte("read"))
+			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			if _, err := value.Bytes(); err == nil { t.Errorf("Bytes unexpectedly succeeded with %v", access) }
+		}
+		for _, access := range []Access{ReadOnly, NoAccess} {
+			value := NewString([]byte("exec"))
+			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			if _, err := value.ExecutableBytes(); err == nil {
+				t.Errorf("ExecutableBytes unexpectedly succeeded with %v", access)
+			}
+		}
+	})
+
+	t.Run("nil receivers reject all snapshot APIs", func(t *testing.T) {
+		var array *Array
+		if _, err := array.Values(); err == nil { t.Error("nil Array.Values succeeded") }
+		if _, err := array.ExecutableValues(); err == nil { t.Error("nil Array.ExecutableValues succeeded") }
+		var value *String
+		if _, err := value.Bytes(); err == nil { t.Error("nil String.Bytes succeeded") }
+		if _, err := value.ExecutableBytes(); err == nil { t.Error("nil String.ExecutableBytes succeeded") }
+	})
+}
