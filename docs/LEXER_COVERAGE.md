@@ -181,3 +181,13 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 
 - Go CI Run 50328430501 / Job 155249382813 and Runner Diagnostic Run 50328430477 / Job 155249381639 failed with empty step arrays and no actionable logs.
 - Local execution and coverage remain unverified; no passing test result or coverage percentage is claimed.
+
+
+## Increment 231 — repeated BOS system-name resolution
+
+- [x] Added `TestLexBOSRepeatedSystemNameResolutionIsPerObject`.
+- [x] Two BOS records (Type 3 and Type 6) reference the same unsigned system-name index.
+- [x] Confirms the resolver is called once per object occurrence and each returned value is assigned to its corresponding object.
+- [x] Runs across token types 128–131 and checks the following PostScript name token's exact byte offsets plus EOF.
+- [x] Tests remain in `lexer/lexer_test.go`; no new test file.
+- [ ] Local gofmt, tests, and coverage remain unverified.
