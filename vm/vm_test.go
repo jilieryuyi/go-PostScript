@@ -7533,3 +7533,131 @@ func TestInterpreterRepeatedDictionaryReferencesRestoreExactStackOnError(t *test
 	}
 }
 
+func TestBeginCapacityBoundaryPreservesOperandAndReusesSlotAfterEnd(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 2, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(base); err != nil {
+		t.Fatal(err)
+	}
+	firstObject := object.Object{Kind: object.DictionaryKind, Value: first}
+	secondObject := object.Object{Kind: object.DictionaryKind, Value: second}
+	if err := context.OperandStack.Push(firstObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("begin", context); err != nil {
+		t.Fatalf("begin at final available slot: %v", err)
+	}
+	if context.DictionaryStack.Len() != 2 || context.DictionaryStack.values[0] != base || context.DictionaryStack.values[1] != first {
+		t.Fatal("begin did not fill final dictionary-stack slot with the original dictionary")
+	}
+	if err := context.OperandStack.Push(secondObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("begin", context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("begin at full capacity = %v, want ErrStackOverflow", err)
+	}
+	if context.DictionaryStack.Len() != 2 || context.DictionaryStack.values[0] != base || context.DictionaryStack.values[1] != first {
+		t.Fatal("failed begin changed dictionary-stack depth or identities")
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.DictionaryKind || got.Value != second {
+		t.Fatalf("failed begin operand = %#v, err=%v; want second dictionary", got, err)
+	}
+	if err := registry.Execute("end", context); err != nil {
+		t.Fatalf("end should release one dictionary-stack slot: %v", err)
+	}
+	if context.DictionaryStack.Len() != 1 || context.DictionaryStack.values[0] != base {
+		t.Fatal("end did not restore the base dictionary stack")
+	}
+	if err := registry.Execute("begin", context); err != nil {
+		t.Fatalf("begin after end released capacity: %v", err)
+	}
+	if context.DictionaryStack.Len() != 2 || context.DictionaryStack.values[1] != second {
+		t.Fatal("reused dictionary-stack slot does not contain the second dictionary")
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack after successful retry = %d, want 0", context.OperandStack.Len())
+	}
+	if err := registry.Execute("end", context); err != nil {
+		t.Fatal(err)
+	}
+	if context.DictionaryStack.Len() != 1 || context.DictionaryStack.values[0] != base {
+		t.Fatal("final end did not preserve the original base dictionary")
+	}
+}
+
+func TestExecuteBeginCapacityOverflowRestoresDictionaryStackAndAllowsReuse(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	temporary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(base); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	temporaryObject := object.Object{Kind: object.DictionaryKind, Value: temporary}
+	begin := object.Object{Kind: object.NameKind, Value: "begin", Executable: true}
+	program := &object.Program{Objects: []object.Object{
+		temporaryObject,
+		begin,
+		temporaryObject,
+		begin,
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("Execute with begin capacity overflow = %v, want ErrStackOverflow", err)
+	}
+	if context.DictionaryStack.Len() != len(before) {
+		t.Fatalf("dictionary stack depth after overflow = %d, want %d", context.DictionaryStack.Len(), len(before))
+	}
+	for index, dictionary := range before {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary stack entry %d identity changed after overflow", index)
+		}
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack after overflow = %d, want 1 (failed begin operand retained)", context.OperandStack.Len())
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.DictionaryKind || got.Value != temporary {
+		t.Fatalf("retained begin operand = %#v, err=%v", got, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after overflow = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		temporaryObject,
+		begin,
+		beginObjectEnd(),
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after begin overflow: %v", err)
+	}
+	if context.DictionaryStack.Len() != len(before) {
+		t.Fatalf("dictionary stack depth after reuse = %d, want %d", context.DictionaryStack.Len(), len(before))
+	}
+}
+
