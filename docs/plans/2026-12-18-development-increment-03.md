@@ -36,3 +36,10 @@
 3. 有真实 Go 执行环境时，先 gofmt，再 go test ./...，再分别生成 lexer/parser coverprofile。
 4. 以 coverprofile 为依据补齐未覆盖语句；不以测试数量或猜测代替覆盖率证据。
 5. 持续更新开发计划、状态和日志，保留每项完成/未完成标记。
+
+
+## CI 复核结果（2026-12-18）
+
+- Go CI Run `50277681225`（#1571）Job `155075647341` completed/failure，Jobs API 返回 `steps=null`。
+- Runner Diagnostic Run `50277680926`（#1185）Job `155075645137` completed/failure，同样 `steps=null`。
+- 未发现实际启动的 checkout、Go setup、gofmt 或 go test 步骤。P3-02 状态维持“已编写，待执行”；CI 不阻断开发推进。
