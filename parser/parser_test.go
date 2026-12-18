@@ -5604,3 +5604,49 @@ func TestParserCurrentAndEndPositionBoundaries(t *testing.T) {
 		t.Errorf("empty parser endPosition() = %+v, want zero position", got)
 	}
 }
+
+
+// TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles
+// exercises the graph-discovery guards before any mutable slice region exists.
+func TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles(t *testing.T) {
+	var nilAny []any
+	emptyAny := make([]any, 0)
+	var nilBytes []byte
+	emptyBytes := make([]byte, 0)
+	var nilSequence *lexer.BinaryObjectSequence
+	sequenceWithoutObjects := &lexer.BinaryObjectSequence{}
+	cyclicSequence := &lexer.BinaryObjectSequence{}
+	cyclicSequence.Objects = []lexer.BinaryObject{{Value: cyclicSequence}}
+
+	tests := []struct {
+		name   string
+		values []any
+	}{
+		{
+			name: "nil and zero-capacity payloads",
+			values: []any{
+				nilAny, emptyAny, nilBytes, emptyBytes, nilSequence,
+				sequenceWithoutObjects,
+			},
+		},
+		{
+			name:   "self-referential binary sequence",
+			values: []any{cyclicSequence},
+		},
+		{
+			name:   "empty root values",
+			values: nil,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			anyRegions, byteRegions := prepareTokenSliceClones(tt.values)
+			if len(anyRegions) != 0 {
+				t.Errorf("any slice regions = %d, want 0", len(anyRegions))
+			}
+			if len(byteRegions) != 0 {
+				t.Errorf("byte slice regions = %d, want 0", len(byteRegions))
+			}
+		})
+	}
+}
