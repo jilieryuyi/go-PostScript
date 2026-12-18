@@ -3812,3 +3812,12 @@
 
 
 - CI follow-up for Increment 405: Go CI run 50387719368 and Runner Diagnostic run 50387719028 both failed with job `steps=null`; no test steps ran. Job-log download returned 404, so no runner diagnostics were available. Classified as recurring CI/Runner infrastructure failure, not a code-test result; development remains non-blocking.
+
+
+### Increment 406 — VM Array copy malformed payload atomicity
+- Audited `runtimeArray` and `operatorCopy`: malformed ArrayKind payloads are rejected before destination writes.
+- Added one focused test in existing `vm/vm_test.go` for typed-nil and unexpected payload types on both source and destination.
+- Asserted operand-stack preservation for every failure and destination-content preservation for valid destinations.
+- No production changes and no new test file.
+- Plan archive: `docs/plans/2026-12-19-vm-array-copy-malformed-payload-atomicity-increment-406.md`.
+- gofmt, focused VM tests, and `go test ./...` have not yet been executed; validation remains unverified.

@@ -4610,3 +4610,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-array-copy-string-dictionary-identity-increment-405.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI run 50387719368、Runner Diagnostic run 50387719028 均失败且对应 job `steps=null`，没有执行任何测试步骤；日志下载返回 404（无可用日志），归类为 CI/Runner 基础设施故障，不阻塞开发。
+
+
+### Increment 406 — VM Array copy 异常载荷校验与失败原子性
+- [x] 审查 `runtimeArray` 与 `operatorCopy`，确认数组载荷校验发生在目标写入前。
+- [x] 在既有 `vm/vm_test.go` 增加单个测试，覆盖源/目标数组 typed-nil 与错误 payload 类型。
+- [x] 验证所有失败场景保持完整操作数栈不变。
+- [x] 对有效目标数组配合异常源载荷，验证目标内容不变。
+- [x] 未新增测试文件；未修改生产代码。
+- [x] 计划归档：`docs/plans/2026-12-19-vm-array-copy-malformed-payload-atomicity-increment-406.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
+- [ ] Push CI 待提交后检查；CI/Runner 故障不阻塞开发推进。

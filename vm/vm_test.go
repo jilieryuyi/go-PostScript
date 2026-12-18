@@ -1703,6 +1703,53 @@ func TestArrayCopyPreservesStringAndDictionaryReferenceIdentity(t *testing.T) {
 	}
 }
 
+
+// TestArrayCopyMalformedPayloadsPreserveOperandsAndDestination verifies that
+// malformed source or destination array payloads fail before mutating VM state.
+func TestArrayCopyMalformedPayloadsPreserveOperandsAndDestination(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name        string
+		source      object.Object
+		destination object.Object
+	}{
+		{name: "nil source array payload", source: object.Object{Kind: object.ArrayKind, Value: (*object.Array)(nil)}, destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(91)}})}},
+		{name: "wrong source array payload type", source: object.Object{Kind: object.ArrayKind, Value: "not an array"}, destination: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(92)}})}},
+		{name: "nil destination array payload", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}, destination: object.Object{Kind: object.ArrayKind, Value: (*object.Array)(nil)}},
+		{name: "wrong destination array payload type", source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(2)}})}, destination: object.Object{Kind: object.ArrayKind, Value: 123}},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(tc.source); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
+
+			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			var destinationBacking []object.Object
+			if destination, ok := tc.destination.Value.(*object.Array); ok && destination != nil {
+				destinationBacking, err = destination.Values()
+				if err != nil { t.Fatal(err) }
+			}
+
+			if err := registry.Execute("copy", context); err == nil {
+				t.Fatal("copy unexpectedly accepted malformed array payload")
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, beforeStack) {
+				t.Fatalf("failed copy changed operands: got %#v, want %#v", context.OperandStack.values, beforeStack)
+			}
+			if destination, ok := tc.destination.Value.(*object.Array); ok && destination != nil {
+				after, valuesErr := destination.Values()
+				if valuesErr != nil { t.Fatal(valuesErr) }
+				if !reflect.DeepEqual(after, destinationBacking) {
+					t.Fatalf("failed copy changed destination: got %#v, want %#v", after, destinationBacking)
+				}
+			}
+		})
+	}
+}
+
 func TestArrayCopyRejectsShortDestinationWithoutConsumingOperands(t *testing.T) {
 	context,_:=NewExecutionContext(8,2,30)
 	source:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(2)}})
