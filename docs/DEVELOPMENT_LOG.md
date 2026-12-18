@@ -3380,3 +3380,8 @@
 - Verified earlier snapshots remain unchanged and later scalar mutations in source/destination dictionaries are independent.
 - Plan: docs/plans/2026-12-19-dictionary-repeated-copy-merge-order-increment-366.md.
 - gofmt, focused Dictionary tests, and go test ./... have not yet been executed; runtime validation remains unverified.
+
+### Increment 366 — CI runner diagnosis
+- Go CI run 50377190231 and Runner Diagnostic run 50377190179 both failed with empty job step lists; no test command ran.
+- Classified as CI runner infrastructure failure, not a code-test result; development continues.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
