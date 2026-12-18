@@ -1,3 +1,16 @@
+## 2026-12-18 — Parser 未解析 BOS system-name resolver fallback 增量 82
+
+- [x] 审查现有 ParseSourceWithSystemNameResolver / BOS system-name 端到端测试，确认成功解析和不提供 resolver 已覆盖，resolver 明确拒绝 index 的 public API 路径缺少直接断言。
+- [x] 在既有 parser/parser_test.go 新增 TestParseSourceWithSystemNameResolverPreservesUnresolvedBOSNames：同一 BOS 中覆盖 Type 3 executable name 与 Type 6 immediately-evaluated name，resolver 对全部索引返回 `("", false)`。
+- [x] 断言未解析 EncodedSystemName index 7/8 不丢失；Type 3 保留 EncodedName + executable 属性，Type 6 保留 ImmediatelyEvaluatedName + non-executable 语义。
+- [x] 无生产代码修改、无新增测试文件；测试集中于 parser/parser_test.go。
+- [x] 建立增量计划：docs/plans/2026-12-18-parser-coverage-increment-82.md。
+- [ ] gofmt、go test ./parser、go test ./...：待真实 Go Runner 输出。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0% 语句覆盖率：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：fdd2cbecee4a48beda739936ac4bace0b84fa230；计划归档提交：5ec293147080ccb3bdcc0e702d0b74b1f4304b18。
+- 本增量仅补充现有解析入口的 resolver-miss 回归测试；CI 启动失败不阻塞后续增量，但不得将未执行测试标记为通过。
+
 
 
 ### Increment 81 — CI 复核
