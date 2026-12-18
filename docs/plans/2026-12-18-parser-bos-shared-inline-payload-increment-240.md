@@ -1,11 +1,14 @@
 # Increment 240 — shared BOS inline payload references
 
-## Planned work
-- [ ] Add a public ParseSource integration test where an inline Type 3 name and a Type 5 string reference the same byte range.
-- [ ] Assert each record independently retains its token kind, value, execution semantics, and AST order.
-- [ ] Keep the test in `parser/parser_test.go`; make no production change unless this reveals a decoder defect.
-- [ ] Update development plan, status, log, and parser coverage.
-- [ ] Check Actions and clearly report unexecuted local validation.
+## Completed
+- [x] Added `TestParseSourceBOSSharedInlinePayloadAcrossObjectTypes` to `parser/parser_test.go`.
+- [x] The fixture makes an executable Type 3 inline name and a literal Type 5 string reference the exact same payload byte range.
+- [x] Asserted ParseSource preserves both AST positions, exact values, token kinds, and execution semantics.
+- [x] No production change and no additional test file.
+
+## Validation
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage were not executed; no pass is claimed.
+- [ ] Latest GitHub Actions push workflow status remains to be checked.
 
 ## Status
-In progress.
+Implementation and documentation complete; runtime validation remains pending.
