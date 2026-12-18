@@ -804,3 +804,13 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Runner Diagnostic Run 50299054552（#1278），Job 155148121812：completed / failure，未返回 steps；日志下载返回 NOT_FOUND。
 - CI 对应测试提交：0c6ad27cc69cc10a03e5979dd07bf0b481d78aea。
 - 本地仓库源码仍无法通过 GitHub DNS 克隆取得；gofmt、定向测试、go test ./... 和独立覆盖率均未执行。
+
+## 2026-12-18 Lexer hexadecimal-string position and EOF matrix — Increment 136
+
+- [x] 对 NUL、TAB、LF、FF、CR、CRLF、SPACE 后的非法十六进制字节，逐项断言错误消息及 Offset / Line / Column。
+- [x] 对直接 EOF、CRLF 后 EOF 两种未闭合十六进制字符串，断言错误消息和起始分隔符位置。
+- [x] 复用 lexer/lexer_test.go 既有 TestLexHexErrorPositionAfterCRLF；未新增测试文件或修改生产代码。
+- [x] 计划：docs/plans/2026-12-18-lexer-coverage-increment-136.md。
+- [ ] gofmt、定向测试、完整测试及独立覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：86c113760c646f59297d6ff3ca43fe87554c0bd9。
