@@ -13,14 +13,17 @@ Close the remaining resolver-contract gap for BOS system-name records: distingui
 
 - [x] Inspect BOS decoder and resolver tests.
 - [x] Archive plan before implementation.
-- [ ] Add valid-empty and unresolved resolver outcomes for Type 3 and Type 6.
-- [ ] Cross the cases with executable attribute on/off and BOS token types 128–131.
-- [ ] Assert resolver receives the full unsigned index and exact decoded metadata/value.
-- [ ] Keep tests in `lexer/lexer_test.go`; no new test file.
-- [ ] Update coverage and development records.
-- [ ] Inspect CI diagnostics; CI failures do not block development.
-- [ ] Report local validation honestly.
+- [x] Add valid-empty and unresolved resolver outcomes for Type 3 and Type 6.
+- [x] Cross the cases with executable attribute on/off and BOS token types 128–131.
+- [x] Assert resolver receives the full unsigned index and exact decoded metadata/value.
+- [x] Keep tests in `lexer/lexer_test.go`; no new test file.
+- [x] Update coverage and development records.
+- [x] Inspect CI diagnostics; CI failures do not block development.
+- [x] Report local validation honestly.
 
 ## Acceptance
 
 A resolver result of empty string with `ok=true` succeeds and stores an empty string. Any `ok=false` result fails even if the callback also returns a non-empty string. Type 3 preserves its executable bit; Type 6 preserves its defined immediate-name behavior. Errors are positioned at the BOS introducer.
+
+- Go CI Run 50328430501 / Job 155249382813 and Runner Diagnostic Run 50328430477 / Job 155249381639 failed. Jobs API returned empty step arrays; no actionable step-level logs were available.
+- Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted; runtime validation is unverified.
