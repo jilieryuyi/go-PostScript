@@ -1086,3 +1086,12 @@ go test -cover ./...
 - P50-01 至 P50-05、P50-07：已完成。新增 TestParserCurrentAndEndPositionBoundaries，覆盖 current() 的 nil receiver、负游标、有效 Token、EOF、末尾和越界游标；覆盖 endPosition() 取当前 Token 起点、回退到最后 Token 终点、空流返回零位置；并验证辅助函数不修改游标。
 - P50-06：待执行；需要实际运行 Parser tests 并采集覆盖率。
 - 仅扩展 parser/parser_test.go，无新增测试文件、无生产代码改动。覆盖率仍未测量。
+
+
+## 增量计划 2026-12-18-51：Lexer 纯空白/注释输入 EOF 位置
+
+归档：docs/plans/2026-12-18-lexer-coverage-increment-51.md
+
+- L51-01 至 L51-05、L51-07：已完成。新增 TestLexAllTriviaReturnsSingleEOFAtFinalPosition，覆盖空输入、仅空白、注释直到 EOF、CRLF 注释结束、Form Feed 注释结束；逐项验证 All() 仅返回一个 EOF，且 Start / End 均精确等于最终位置。
+- L51-06：待执行；需要实际运行 Lexer tests 并采集覆盖率。
+- 仅扩展 lexer/lexer_test.go，无新增测试文件、无生产代码改动。覆盖率仍未测量。
