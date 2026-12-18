@@ -2361,3 +2361,10 @@
 - Increment 290 CI inspection: Go CI run `50351109883` (job `155328307758`) and Runner Diagnostic run `50351109683` (job `155328305099`) failed with null steps/log URLs; no evidence of actual gofmt or Go test execution.
 
 - Final Increment 290 CI check after test-import correction: Go CI run `50351315901` (job `155329034831`) and Runner Diagnostic run `50351315822` (job `155329034677`) failed with null steps/log URLs; no evidence of actual tests or gofmt execution.
+
+
+### Increment 291 — interpreter dictionary lookup integration
+- Added one end-to-end VM regression covering executable-name lookup, load, where, store, nested dictionary shadowing, and end restoration.
+- Confirmed the test belongs in the existing vm/vm_test.go; no production code change was required by this increment.
+- Plan: docs/plans/2026-12-19-interpreter-dictionary-lookup-integration-increment-291.md.
+- Local gofmt and Go test execution remain unverified.
