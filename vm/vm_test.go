@@ -9320,3 +9320,87 @@ func TestDictionaryOperatorPermissionMatrix(t *testing.T) {
 		}
 	}
 }
+
+
+// TestDictionaryCopyPermissionMatrixAndIntrospection verifies source and
+// destination permissions for dictionary copy, plus metadata reads at every
+// access level.
+func TestDictionaryCopyPermissionMatrixAndIntrospection(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "copy-permission"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(51)}
+	modes := []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess}
+
+	for _, sourceMode := range modes {
+		for _, destinationMode := range modes {
+			name := fmt.Sprintf("source-%d/destination-%d", sourceMode, destinationMode)
+			t.Run(name, func(t *testing.T) {
+				context, err := NewExecutionContext(6, 4, 40)
+				if err != nil { t.Fatal(err) }
+				source, err := object.NewDictionary(2)
+				if err != nil { t.Fatal(err) }
+				destination, err := object.NewDictionary(2)
+				if err != nil { t.Fatal(err) }
+				if err := source.Put(key, value); err != nil { t.Fatal(err) }
+				if err := destination.Put(object.Object{Kind: object.LiteralNameKind, Value: "keep"}, object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+				if err := source.SetAccess(sourceMode); err != nil { t.Fatal(err) }
+				if err := destination.SetAccess(destinationMode); err != nil { t.Fatal(err) }
+				sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+				destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+				if err := context.OperandStack.Push(sourceObject); err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(destinationObject); err != nil { t.Fatal(err) }
+				beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+				beforeEntries := destination.Entries()
+				wantSuccess := (sourceMode == object.ReadWrite || sourceMode == object.ReadOnly) && destinationMode == object.ReadWrite
+				err = registry.Execute("copy", context)
+				if wantSuccess {
+					if err != nil { t.Fatalf("copy rejected readable source/writable destination: %v", err) }
+					if context.OperandStack.Len() != 1 { t.Fatalf("successful copy left %d stack items; want destination result", context.OperandStack.Len()) }
+					result, popErr := context.OperandStack.Pop()
+					if popErr != nil || result.Value != destination { t.Fatalf("copy result = %#v, err=%v; want destination", result, popErr) }
+					got, found, getErr := destination.Get(key)
+					if getErr != nil || !found || got.Value != int64(51) {
+						t.Fatalf("copied entry = %#v found=%v err=%v; want 51", got, found, getErr)
+					}
+					if destination.Len() != 2 { t.Fatalf("successful copy destination length = %d; want 2", destination.Len()) }
+					return
+				}
+				if err == nil { t.Fatalf("copy unexpectedly succeeded for source=%d destination=%d", sourceMode, destinationMode) }
+				if !reflect.DeepEqual(context.OperandStack.values, beforeStack) {
+					t.Fatalf("failed copy changed operands for source=%d destination=%d", sourceMode, destinationMode)
+				}
+				if !reflect.DeepEqual(destination.Entries(), beforeEntries) {
+					t.Fatalf("failed copy changed destination for source=%d destination=%d", sourceMode, destinationMode)
+				}
+			})
+		}
+	}
+
+	for _, mode := range modes {
+		t.Run(fmt.Sprintf("metadata-access-%d", mode), func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil { t.Fatal(err) }
+			dictionary, err := object.NewDictionary(5)
+			if err != nil { t.Fatal(err) }
+			if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(mode); err != nil { t.Fatal(err) }
+			dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+
+			for _, operator := range []struct{name string; want int64}{{"length", 1}, {"maxlength", 5}} {
+				context.OperandStack.Clear()
+				if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+				if err := registry.Execute(operator.name, context); err != nil {
+					t.Fatalf("%s rejected access mode %d: %v", operator.name, mode, err)
+				}
+				got, popErr := context.OperandStack.Pop()
+				if popErr != nil || got.Kind != object.IntegerKind || got.Value != operator.want {
+					t.Fatalf("%s result = %#v, err=%v; want %d", operator.name, got, popErr, operator.want)
+				}
+				if context.OperandStack.Len() != 0 { t.Fatalf("%s left operands", operator.name) }
+			}
+			if dictionary.Len() != 1 || dictionary.Capacity() != 5 {
+				t.Fatalf("metadata reads mutated dictionary: len=%d capacity=%d", dictionary.Len(), dictionary.Capacity())
+			}
+		})
+	}
+}

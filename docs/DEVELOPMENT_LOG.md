@@ -3683,3 +3683,12 @@
 - No production changes or new test files.
 - Plan archive: `docs/plans/2026-12-19-vm-dictionary-operator-access-matrix-increment-393.md`.
 - gofmt, focused VM tests, and `go test ./...` not executed; validation unverified.
+
+
+### Increment 394 — 字典 copy 权限矩阵与元数据读取
+- Added `TestDictionaryCopyPermissionMatrixAndIntrospection` to existing `vm/vm_test.go`.
+- Covers all 16 source/destination permission combinations for copy, including successful result/content checks and failure atomicity.
+- Covers length and maxlength reads for all four dictionary access modes without mutation.
+- No production changes or new test files.
+- Plan archive: `docs/plans/2026-12-19-vm-dictionary-copy-permission-metadata-increment-394.md`.
+- gofmt, focused VM tests, and `go test ./...` not executed; validation unverified.
