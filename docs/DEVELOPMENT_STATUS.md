@@ -5194,3 +5194,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI Job `155499202799`、Runner Job `155499204002` 均返回 `steps=null`、`logs_url=null`，无法判断测试是否执行及失败原因。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - CI 失败不阻塞后续增量开发。
+
+
+### Increment 451 — Array 访问限制与嵌套 Dictionary 边界
+- [x] 在 `object/object_test.go` 增加 `TestArrayAccessRestrictionsPreserveNestedDictionaryBoundaries`。
+- [x] 验证 ReadOnly Array 可读不可写，嵌套 Dictionary 自身权限保持独立。
+- [x] 验证 Slice 继承创建时的访问级别，切片权限可独立收紧，且切片与源 Array 共享底层存储。
+- [x] 验证 ExecuteOnly Array 拒绝普通读取但允许 `ExecutableValues`；NoAccess 拒绝普通读取和执行快照。
+- [x] 测试集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-array-access-reference-boundaries-increment-451.md`。
+- [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：待查询。
+- 测试提交：`e21cf6cb63361c941e63c1161755e31ed8866edc`。
