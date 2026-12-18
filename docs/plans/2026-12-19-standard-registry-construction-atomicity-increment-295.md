@@ -17,11 +17,27 @@ Make standard operator registration failures observable without breaking the exi
 ## Checklist
 - [x] Inspect current constructor and dictionary initialization behavior.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add checked standard registry constructor and compatibility wrapper.
-- [ ] Add standard registry completeness and bootstrap atomicity regressions.
+- [x] Add `NewStandardOperatorRegistryWithError` and retain the existing constructor as a compatibility wrapper that surfaces impossible built-in-definition errors.
+- [x] Add standard registry completeness and bootstrap prerequisite atomicity regressions in existing `vm/vm_test.go`.
 - [ ] Run gofmt, focused tests, and `go test ./...` when an executable Go runner is available.
-- [ ] Inspect CI workflow outcomes.
-- [ ] Update development plan, status, and log.
+- [x] Inspect CI workflow outcomes; both Go CI and Runner Diagnostic failed, but job logs/steps were unavailable, so the cause is not inferred.
+- [x] Update development plan, status, and log.
 
 ## Validation policy
 Never mark formatting or tests passed without execution evidence. CI/runner failures do not block subsequent development increments.
+
+
+## Implementation record
+- Added `NewStandardOperatorRegistryWithError() (*OperatorRegistry, error)`. All 88 fixed built-in registrations are checked and the first failure is returned with context.
+- Preserved `NewStandardOperatorRegistry() *OperatorRegistry` for existing callers. It delegates to the checked constructor and panics only if the fixed built-in definition is invalid, rather than silently dropping registration errors.
+- Added `TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections` in existing `vm/vm_test.go`: checks the 88-entry standard set and required core names, plus verifies too-small and non-empty dictionary-stack bootstrap rejections leave stack contents and dictionary metadata unchanged.
+- No new test file and no change to the dictionary initialization algorithm.
+- Constructor commit: `49c31514684ff53bc9e6f7715593b507230c7356`.
+- Constructor comment commit: `61cf505b048c0f229dcdfe7b65007e73db648e8c`.
+- Test commit: `665181c378d57b87d8832c466b64002efef35b18`.
+- Test diagnostic cleanup: `04ccb68702b0a88844bab1d1ad45dcf9e4425f98`.
+
+## Validation record
+- gofmt, focused tests, and `go test ./...` have not been executed; no passing result is claimed.
+- Push workflows were returned for the test commit: Go CI and Runner Diagnostic both concluded failure. Their job log download returned 404 and step summaries were empty, so the underlying failure cause could not be established from available evidence.
+- CI failure does not block the next development increment.
