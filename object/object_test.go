@@ -3596,3 +3596,127 @@ func TestDictionaryDeleteInterleavedNumericAliasesPreservesGlobalOrder(t *testin
 		assertValue("final state", check.key, check.want)
 	}
 }
+
+
+func TestDictionaryDeleteMultipleNumericAliasesAndCapacityBoundaries(t *testing.T) {
+	dictionary, err := NewDictionary(6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key5 := Object{Kind: IntegerKind, Value: int64(5)}
+	real5 := Object{Kind: RealKind, Value: float64(5)}
+	key6 := Object{Kind: IntegerKind, Value: int64(6)}
+	real6 := Object{Kind: RealKind, Value: float64(6)}
+	key7 := Object{Kind: IntegerKind, Value: int64(7)}
+	real7 := Object{Kind: RealKind, Value: float64(7)}
+	key8 := Object{Kind: IntegerKind, Value: int64(8)}
+	real8 := Object{Kind: RealKind, Value: float64(8)}
+	key9 := Object{Kind: IntegerKind, Value: int64(9)}
+	nameA := Object{Kind: LiteralNameKind, Value: "a"}
+	nameB := Object{Kind: LiteralNameKind, Value: "b"}
+
+	entry := func(key Object, value string) Entry {
+		return Entry{Key: key, Value: Object{Kind: StringKind, Value: value}}
+	}
+	put := func(key Object, value string) error {
+		t.Helper()
+		return dictionary.Put(key, Object{Kind: StringKind, Value: value})
+	}
+	assertState := func(label string, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+		if dictionary.Len() != len(want) || dictionary.Capacity() != 6 {
+			t.Fatalf("%s Len/Capacity = %d/%d, want %d/6", label, dictionary.Len(), dictionary.Capacity(), len(want))
+		}
+	}
+	assertValue := func(label string, key Object, expected string) {
+		t.Helper()
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != expected {
+			t.Fatalf("%s Get(%#v) = %#v found=%v err=%v, want %q", label, key, got, found, err, expected)
+		}
+	}
+
+	for _, item := range []struct {
+		key   Object
+		value string
+	}{
+		{key5, "five-v1"}, {nameA, "a"}, {key6, "six-v1"},
+		{key7, "seven-v1"}, {nameB, "b"}, {key8, "eight-v1"},
+	} {
+		if err := put(item.key, item.value); err != nil {
+			t.Fatalf("initial Put(%#v): %v", item.key, err)
+		}
+	}
+	assertState("initial full dictionary",
+		entry(key5, "five-v1"), entry(nameA, "a"), entry(key6, "six-v1"),
+		entry(key7, "seven-v1"), entry(nameB, "b"), entry(key8, "eight-v1"))
+
+	for _, item := range []struct {
+		key   Object
+		value string
+	}{
+		{real6, "six-v1"}, {real8, "eight-v1"},
+	} {
+		deleted, found, err := dictionary.Delete(item.key)
+		if err != nil || !found || deleted.Value != item.value {
+			t.Fatalf("Delete(%#v) = %#v found=%v err=%v, want %q", item.key, deleted, found, err, item.value)
+		}
+	}
+	assertState("after deleting two aliases",
+		entry(key5, "five-v1"), entry(nameA, "a"), entry(key7, "seven-v1"), entry(nameB, "b"))
+
+	// Replacing the surviving key through its Real alias must not move it.
+	if err := put(real7, "seven-v2"); err != nil {
+		t.Fatal(err)
+	}
+	assertState("after updating surviving alias",
+		entry(key5, "five-v1"), entry(nameA, "a"), entry(key7, "seven-v2"), entry(nameB, "b"))
+
+	// Reinsert in reverse deletion order; each identity is appended once.
+	if err := put(key8, "eight-v2"); err != nil {
+		t.Fatal(err)
+	}
+	if err := put(real6, "six-v2"); err != nil {
+		t.Fatal(err)
+	}
+	assertState("after reverse reinsertion",
+		entry(key5, "five-v1"), entry(nameA, "a"), entry(key7, "seven-v2"),
+		entry(nameB, "b"), entry(key8, "eight-v2"), entry(real6, "six-v2"))
+	for _, item := range []struct {
+		key   Object
+		value string
+	}{
+		{key5, "five-v1"}, {real5, "five-v1"},
+		{key6, "six-v2"}, {real6, "six-v2"},
+		{key7, "seven-v2"}, {real7, "seven-v2"},
+		{key8, "eight-v2"}, {real8, "eight-v2"},
+		{nameA, "a"}, {nameB, "b"},
+	} {
+		assertValue("full dictionary", item.key, item.value)
+	}
+
+	before := dictionary.Entries()
+	if err := put(key9, "nine"); err == nil {
+		t.Fatal("Put at full capacity unexpectedly succeeded")
+	}
+	assertState("after rejected overflow", before...)
+	if !reflect.DeepEqual(dictionary.Entries(), before) {
+		t.Fatal("rejected overflow mutated dictionary entries")
+	}
+
+	deleted, found, err := dictionary.Delete(real5)
+	if err != nil || !found || deleted.Value != "five-v1" {
+		t.Fatalf("Delete(Real 5) = %#v found=%v err=%v", deleted, found, err)
+	}
+	if err := put(real5, "five-v2"); err != nil {
+		t.Fatalf("Put after deletion did not reuse released capacity: %v", err)
+	}
+	assertState("after capacity reuse",
+		entry(nameA, "a"), entry(key7, "seven-v2"), entry(nameB, "b"),
+		entry(key8, "eight-v2"), entry(real6, "six-v2"), entry(real5, "five-v2"))
+	assertValue("reused key integer alias", key5, "five-v2")
+	assertValue("reused key real alias", real5, "five-v2")
+}
