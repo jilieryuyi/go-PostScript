@@ -5225,3 +5225,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI Job `155500900040`、Runner Job `155500900472` 均未返回 steps/logs，无法判断失败原因及测试是否执行。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - CI 失败不阻塞后续开发。
+
+
+
+### Increment 453 — String 跨复合容器引用与权限边界
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryCopyFromPreservesStringAliasesAcrossCompositePaths`。
+- [x] 验证 Dictionary.CopyFrom 后，直接值、Array 元素、Procedure.Children 保留同一 String 与 String 切片指针。
+- [x] 验证父 String 修改可经共享切片观察，ExecutableBytes 快照保持独立。
+- [x] 验证 ExecuteOnly、NoAccess 权限经不同别名路径均不能绕过，且源 String / sibling 权限独立。
+- [x] 测试集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-string-composite-references-increment-453.md`。
+- [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：待查询。
+- 测试提交：`10158420d49c92af345864030b5216ad7b6482a2`（修正共享存储断言）；`5980f94fb7f7131381eee7cdddb3f6f66a720a94`（初始测试）。
