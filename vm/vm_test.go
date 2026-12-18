@@ -6972,3 +6972,110 @@ func TestInterpreterRejectsReentrantExecuteWithoutDisturbingOuterWork(t *testing
 		t.Fatalf("execution steps = %d, want 3 (the three outer objects; nested preflight rejection does not tick)", context.Steps())
 	}
 }
+
+
+func TestExecuteOperatorFailureRestoresContextAfterStackMutation(t *testing.T) {
+	operatorFailure := errors.New("increment 305 operator failure")
+	var originalOperands *OperandStack
+	var originalDictionaries *DictionaryStack
+	var originalExecution *ExecutionStack
+	var temporary *object.Dictionary
+
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-305-mutate-then-fail", func(context *ExecutionContext) error {
+		if err := originalOperands.Push(object.Object{Kind: object.IntegerKind, Value: int64(707)}); err != nil {
+			return err
+		}
+		if err := originalDictionaries.Push(temporary); err != nil {
+			return err
+		}
+
+		replacementOperands, err := NewOperandStack(8)
+		if err != nil {
+			return err
+		}
+		replacementDictionaries, err := NewDictionaryStack(8)
+		if err != nil {
+			return err
+		}
+		replacementExecution, err := NewExecutionStack(8)
+		if err != nil {
+			return err
+		}
+		context.OperandStack = replacementOperands
+		context.DictionaryStack = replacementDictionaries
+		context.ExecutionStack = replacementExecution
+		return operatorFailure
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(8, 5, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalOperands = context.OperandStack
+	originalDictionaries = context.DictionaryStack
+	originalExecution = context.ExecutionStack
+	originalEntries := append([]*object.Dictionary(nil), originalDictionaries.values...)
+	systemDictionary, userDictionary := context.SystemDictionary, context.UserDictionary
+	temporary, err = object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-305-mutate-then-fail"},
+	}})
+	if !errors.Is(err, operatorFailure) {
+		t.Fatalf("Execute error = %v, want wrapped operator failure", err)
+	}
+	if context.OperandStack != originalOperands {
+		t.Fatal("original operand-stack pointer was not restored")
+	}
+	if context.DictionaryStack != originalDictionaries {
+		t.Fatal("original dictionary-stack pointer was not restored")
+	}
+	if context.ExecutionStack != originalExecution {
+		t.Fatal("previous execution-stack pointer was not restored")
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("interpreter execution stack after failure = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+
+	if !reflect.DeepEqual(originalDictionaries.values, originalEntries) {
+		t.Fatalf("dictionary entries after failure = %#v, want entry snapshot %#v", originalDictionaries.values, originalEntries)
+	}
+	if context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
+		t.Fatal("permanent dictionary metadata changed after operator failure")
+	}
+
+	if originalOperands.Len() != 1 {
+		t.Fatalf("original operand depth after failure = %d, want 1 (completed operator effects are preserved)", originalOperands.Len())
+	}
+	if got, err := originalOperands.Peek(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(707) {
+		t.Fatalf("preserved completed operand = %#v, %v; want integer 707", got, err)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(808)},
+	}}); err != nil {
+		t.Fatalf("reuse interpreter after failing operator: %v", err)
+	}
+	if originalOperands.Len() != 2 {
+		t.Fatalf("original operand depth after reuse = %d, want 2", originalOperands.Len())
+	}
+	for index, want := range []int64{707, 808} {
+		got, err := originalOperands.At(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("original operand %d = %#v, %v; want integer %d", index, got, err, want)
+		}
+	}
+	if context.OperandStack != originalOperands || context.DictionaryStack != originalDictionaries || context.ExecutionStack != originalExecution {
+		t.Fatal("context stack identities changed during interpreter reuse")
+	}
+}
