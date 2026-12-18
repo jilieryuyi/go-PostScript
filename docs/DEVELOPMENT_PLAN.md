@@ -2046,3 +2046,13 @@
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; runtime validation remains unverified in this session.
 - [x] CI follow-up: Go CI run `50362775720` and Runner Diagnostic run `50362775691` both failed; jobs `155368916134` and `155368900122` returned empty `steps: []`. No test command ran; runner/job startup infrastructure failure, not a code-test failure.
 - [x] Update development status and log.
+
+
+## Increment 319 — Dictionary stack rollback consistency
+- [x] Audit existing backing-slot cleanup, successful end/cleardictstack, and Execute rollback coverage.
+- [x] Archive plan at `docs/plans/2026-12-19-vm-dictionary-stack-rollback-consistency-increment-319.md`.
+- [x] Add `TestExecuteDictionaryStackRollbackKeepsCurrentFindLookupConsistent` to existing `vm/vm_test.go`; no new test file.
+- [x] Cover repeated temporary dictionary references, combined end + cleardictstack followed by execution failure, exact in-place stack identity restoration, nil discarded backing slots, and Current/Find/Lookup consistency.
+- [x] Cover successful end + cleardictstack after rollback, confirming only systemdict/userdict remain and outer lookup becomes visible.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; runtime validation remains unverified in this session.
+- [ ] Inspect final CI result and update status/log.
