@@ -53,3 +53,8 @@
 - 部分支持必须注明缺失语义，不得标记 conformant。
 - Level 2/3 需区分操作符是否引入于该级别，以及设备是否具备对应能力。
 - 每次更新需记录清单版本和核对依据。
+
+
+## Increment 89 implementation note (2026-12-18)
+
+The arithmetic domain has an initial implementation slice in `vm/operator.go`: `neg`, `abs`, `ceiling`, `floor`, `round`, `truncate`, `sqrt`, `ln`, `log`, `sin`, and `cos` are registered in the standard VM registry. Regression cases are appended to `vm/vm_test.go`. The domain row above remains a baseline inventory, not a claim that all listed arithmetic operators are implemented or conformant. This increment is `implemented` pending actual execution; it is not `tested` or `conformant` yet.
