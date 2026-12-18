@@ -7,6 +7,8 @@ import (
 	"math/big"
 	"reflect"
 	"sort"
+	"strconv"
+	"strings"
 
 	"github.com/jilieryuyi/go-PostScript/object"
 )
@@ -105,6 +107,15 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("anchorsearch", operatorAnchorSearch)
 	_ = registry.Register("eq", operatorEqual)
 	_ = registry.Register("ne", operatorNotEqual)
+	_ = registry.Register("type", operatorType)
+	_ = registry.Register("readonly", operatorReadOnly)
+	_ = registry.Register("executeonly", operatorExecuteOnly)
+	_ = registry.Register("noaccess", operatorNoAccess)
+	_ = registry.Register("cvx", operatorCvx)
+	_ = registry.Register("cvlit", operatorCvlit)
+	_ = registry.Register("cvi", operatorCvi)
+	_ = registry.Register("cvr", operatorCvr)
+	_ = registry.Register("cvn", operatorCvn)
 	return registry
 }
 
@@ -990,4 +1001,201 @@ func operatorNotEqual(c *ExecutionContext) error {
 	value,err:=c.OperandStack.Pop();if err!=nil{return err}
 	equal,_:=value.Value.(bool)
 	return c.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:!equal})
+}
+
+
+// normalizeRuntimeObject materializes literal composite objects as shared
+// runtime references before they are exposed on the operand stack.
+func normalizeRuntimeObject(value object.Object) object.Object {
+	if value.Kind == object.StringKind {
+		if text, ok := value.Value.(string); ok {
+			value.Value = object.StringFromText(text)
+		}
+	}
+	if value.Kind == object.ArrayKind && value.Value == nil {
+		value.Value = object.ArrayFrom(value.Children)
+		value.Children = nil
+	}
+	return value
+}
+
+func postScriptTypeName(value object.Object) (string, error) {
+	switch value.Kind {
+	case object.NullKind: return "nulltype", nil
+	case object.IntegerKind: return "integertype", nil
+	case object.RealKind: return "realtype", nil
+	case object.BooleanKind: return "booleantype", nil
+	case object.StringKind: return "stringtype", nil
+	case object.NameKind, object.LiteralNameKind, object.ImmediateNameKind, object.EncodedNameKind: return "nametype", nil
+	case object.MarkKind: return "marktype", nil
+	case object.ArrayKind, object.ProcedureKind: return "arraytype", nil
+	case object.DictionaryKind: return "dicttype", nil
+	case object.OperatorKind: return "operatortype", nil
+	default: return "", fmt.Errorf("vm: type is undefined for object kind %s", value.Kind)
+	}
+}
+
+func operatorType(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	name, err := postScriptTypeName(value)
+	if err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: name})
+}
+
+func restrictObjectAccess(value *object.Object, access object.Access, operator string) error {
+	switch value.Kind {
+	case object.ArrayKind:
+		array, ok := value.Value.(*object.Array)
+		if !ok || array == nil { return fmt.Errorf("vm: %s requires a runtime array reference", operator) }
+		return array.SetAccess(access)
+	case object.StringKind:
+		str, ok := value.Value.(*object.String)
+		if !ok || str == nil { return fmt.Errorf("vm: %s requires a runtime string reference", operator) }
+		return str.SetAccess(access)
+	case object.DictionaryKind:
+		dict, ok := value.Value.(*object.Dictionary)
+		if !ok || dict == nil { return fmt.Errorf("vm: %s requires a runtime dictionary reference", operator) }
+		return dict.SetAccess(access)
+	default:
+		return fmt.Errorf("vm: %s requires an array, string, or dictionary", operator)
+	}
+}
+
+func operatorAccess(c *ExecutionContext, access object.Access, operator string) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	if err := restrictObjectAccess(&value, access, operator); err != nil { return err }
+	c.OperandStack.values[c.OperandStack.Len()-1] = value
+	return nil
+}
+func operatorReadOnly(c *ExecutionContext) error { return operatorAccess(c, object.ReadOnly, "readonly") }
+func operatorExecuteOnly(c *ExecutionContext) error { return operatorAccess(c, object.ExecuteOnly, "executeonly") }
+func operatorNoAccess(c *ExecutionContext) error { return operatorAccess(c, object.NoAccess, "noaccess") }
+
+func convertExecutable(value object.Object, executable bool) object.Object {
+	switch value.Kind {
+	case object.NameKind, object.LiteralNameKind:
+		if executable { value.Kind = object.NameKind } else { value.Kind = object.LiteralNameKind }
+	}
+	value.Executable = executable
+	return value
+}
+func operatorCvx(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	value = convertExecutable(value, true)
+	c.OperandStack.values[c.OperandStack.Len()-1] = value
+	return nil
+}
+func operatorCvlit(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	value = convertExecutable(value, false)
+	c.OperandStack.values[c.OperandStack.Len()-1] = value
+	return nil
+}
+
+func stringOperand(value object.Object, operator string) (string, error) {
+	if value.Kind != object.StringKind { return "", fmt.Errorf("vm: %s requires a string", operator) }
+	switch str := value.Value.(type) {
+	case string:
+		return str, nil
+	case *object.String:
+		if str == nil { return "", fmt.Errorf("vm: %s has nil string payload", operator) }
+		return str.Text()
+	default:
+		return "", fmt.Errorf("vm: %s has malformed string payload %T", operator, value.Value)
+	}
+}
+
+func numberText(value object.Object, operator string) (string, error) {
+	switch value.Kind {
+	case object.IntegerKind:
+		n, ok := value.Value.(int64); if !ok { return "", fmt.Errorf("vm: %s has malformed integer payload %T", operator, value.Value) }
+		return strconv.FormatInt(n, 10), nil
+	case object.RealKind:
+		n, ok := value.Value.(float64); if !ok { return "", fmt.Errorf("vm: %s has malformed real payload %T", operator, value.Value) }
+		return strconv.FormatFloat(n, 'g', -1, 64), nil
+	default:
+		return "", fmt.Errorf("vm: %s requires an integer, real, or numeric string", operator)
+	}
+}
+
+func parseNumericText(value object.Object, operator string) (float64, error) {
+	text, err := stringOperand(value, operator)
+	if err != nil { return 0, err }
+	parsed, err := strconv.ParseFloat(strings.TrimSpace(text), 64)
+	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) {
+		return 0, fmt.Errorf("vm: %s cannot convert string %q to a finite number", operator, text)
+	}
+	return parsed, nil
+}
+
+func operatorCvi(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	var result int64
+	switch value.Kind {
+	case object.IntegerKind:
+		result, err = integerOperand(value, "cvi")
+	case object.RealKind:
+		var n float64
+		n, ok := value.Value.(float64)
+		if !ok { return fmt.Errorf("vm: cvi has malformed real payload %T", value.Value) }
+		n = math.Trunc(n)
+		if math.IsNaN(n) || math.IsInf(n, 0) || n < -9223372036854775808.0 || n >= 9223372036854775808.0 {
+			return fmt.Errorf("vm: cvi real value is outside int64 range")
+		}
+		result = int64(n)
+	case object.StringKind:
+		n, parseErr := parseNumericText(value, "cvi")
+		if parseErr != nil { return parseErr }
+		n = math.Trunc(n)
+		if n < -9223372036854775808.0 || n >= 9223372036854775808.0 { return fmt.Errorf("vm: cvi string value is outside int64 range") }
+		result = int64(n)
+	default:
+		return fmt.Errorf("vm: cvi requires an integer, real, or numeric string")
+	}
+	if err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: result})
+}
+
+func operatorCvr(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	var result float64
+	switch value.Kind {
+	case object.IntegerKind:
+		n, err := integerOperand(value, "cvr"); if err != nil { return err }; result = float64(n)
+	case object.RealKind:
+		n, ok := value.Value.(float64); if !ok { return fmt.Errorf("vm: cvr has malformed real payload %T", value.Value) }; result = n
+	case object.StringKind:
+		result, err = parseNumericText(value, "cvr"); if err != nil { return err }
+	default:
+		return fmt.Errorf("vm: cvr requires an integer, real, or numeric string")
+	}
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.RealKind, Value: result})
+}
+
+func operatorCvn(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	var name string
+	switch value.Kind {
+	case object.StringKind:
+		name, err = stringOperand(value, "cvn")
+		if err != nil { return err }
+	case object.NameKind, object.LiteralNameKind:
+		var ok bool
+		name, ok = value.Value.(string)
+		if !ok { return fmt.Errorf("vm: cvn has malformed name payload %T", value.Value) }
+	default:
+		return fmt.Errorf("vm: cvn requires a string or name")
+	}
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.NameKind, Value: name, Executable: true})
 }
