@@ -519,3 +519,15 @@
 - Runner Diagnostic Run `50297714659` (#1272), Job `155143583134`: completed / failure; Jobs API returned `steps=null`.
 - No step logs or Go command output were exposed; test execution and outcome are unknown.
 - Formatting, focused tests, full suite, and independent coverage remain without actual execution output; CI failure does not block continued implementation.
+
+## 2026-12-18 — Composite-kind exact depth boundaries increment 132
+
+- Added `TestParseCompositeKindsHonorExactDepthBoundaries` to the existing `parser/parser_test.go`.
+- Covered Array, Procedure, and Dictionary as independent root composites at depth 1.
+- Covered both Array → Procedure → Dictionary and Dictionary → Procedure → Array nesting; each rejects at maxDepth 2 and accepts at maxDepth 3.
+- Asserted the exact third-opener diagnostic position, parser cursor rollback on failure, EOF consumption on success, and depth restoration.
+- No production code changed and no new test file was created.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-132.md`.
+- Test commit: `1e244b8b7d723a3f98c5f545fc1d0f45c111217c`.
+- Go CI Run 50298040374 (#1659) failed with an empty job steps array; Runner Diagnostic Run 50298040220 (#1273) also failed without actionable test output.
+- Local clone failed because github.com DNS resolution was unavailable. gofmt, focused tests, full suite, and independent coverage profiles remain unexecuted; 100.0% coverage remains unmeasured.
