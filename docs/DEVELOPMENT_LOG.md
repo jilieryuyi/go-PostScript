@@ -2425,7 +2425,7 @@
 - No production change was needed; the current ownership model passed source-level inspection. No new test file was created.
 - Plan: `docs/plans/2026-12-19-shared-registry-interpreter-isolation-increment-296.md`.
 - Test commit: `3b7c80a2bc5747ecf2387f1d448d337ec176fb9e`.
-- Validation: gofmt, focused isolation test, and `go test ./...` remain unexecuted/unverified. No push-triggered workflow run was returned for the test commit.
+- Validation: gofmt, focused isolation test, and `go test ./...` remain unexecuted/unverified. A follow-up lookup found Go CI and Runner Diagnostic push workflows both failed; job log downloads returned 404, so the cause remains unknown.
 - Continue development; CI availability is non-blocking.
 
 
