@@ -456,3 +456,10 @@ undefinedundefinedundefined
 - [x] Verifies nested array materialization and its integer leaf.
 - [x] Verifies dictionary operand order and following sibling key/value preservation.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+## Increment 245 — nested composite BOS rollback
+- [x] Covers malformed BOS under Dictionary -> Array nesting with a valid preceding operand.
+- [x] Covers rollback to a non-zero entry cursor and non-zero entry depth.
+- [x] Covers stable BOS error message/source position and retry without token consumption.
+- [ ] Runtime execution and coverage measurement remain unverified.
