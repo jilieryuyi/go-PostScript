@@ -4453,9 +4453,11 @@ func TestParseObjectPreservesCursorOnInvalidAtomicPayloads(t *testing.T) {
 
 func TestParseObjectPreservesCursorOnInvalidArrayPayloads(t *testing.T) {
 	tests := []struct {
-		name  string
-		kind  lexer.Kind
-		value any
+		name     string
+		kind     lexer.Kind
+		value    any
+		depth    int
+		maxDepth int
 	}{
 		{
 			name:  "binary sequence wrong payload type",
@@ -4471,6 +4473,12 @@ func TestParseObjectPreservesCursorOnInvalidArrayPayloads(t *testing.T) {
 			},
 		},
 		{
+			name:  "binary sequence at depth limit",
+			kind:  lexer.BinaryObjectSequence,
+			value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}}},
+			depth: 1, maxDepth: 1,
+		},
+		{
 			name:  "homogeneous array wrong payload type",
 			kind:  lexer.HomogeneousNumberArray,
 			value: "not an array",
@@ -4480,15 +4488,29 @@ func TestParseObjectPreservesCursorOnInvalidArrayPayloads(t *testing.T) {
 			kind:  lexer.HomogeneousNumberArray,
 			value: []any{int64(1), "not a number"},
 		},
+		{
+			name:  "homogeneous array at depth limit",
+			kind:  lexer.HomogeneousNumberArray,
+			value: []any{int64(1)},
+			depth: 1, maxDepth: 1,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			p := New([]lexer.Token{{Kind: tt.kind, Value: tt.value}})
+			p.depth = tt.depth
+			if tt.maxDepth > 0 {
+				p.maxDepth = tt.maxDepth
+			}
+			startDepth := p.depth
 			if _, err := p.parseObject(); err == nil {
-				t.Fatal("parseObject() error = nil, want malformed array payload error")
+				t.Fatal("parseObject() error = nil, want malformed array payload or depth-limit error")
 			}
 			if p.pos != 0 {
 				t.Errorf("parser cursor after failure = %d, want unchanged cursor 0", p.pos)
+			}
+			if p.depth != startDepth {
+				t.Errorf("parser depth after failure = %d, want unchanged depth %d", p.depth, startDepth)
 			}
 		})
 	}
