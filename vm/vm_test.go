@@ -8836,3 +8836,87 @@ func TestDictionaryKnownAndWhereResolveEncodedSystemNameAliases(t *testing.T) {
 		t.Fatalf("where for unknown encoded index = %#v; want false", got)
 	}
 }
+
+
+// TestDictionaryOperatorsShareEncodedNameIdentityAcrossLifecycle verifies
+// get/put/known/undef all use one resolved identity for EncodedName aliases.
+func TestDictionaryOperatorsShareEncodedNameIdentityAcrossLifecycle(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 6, 80)
+	if err != nil { t.Fatal(err) }
+	dictionary, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	encoded := func(literal bool) object.Object {
+		return object.Object{Kind: object.EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: literal}}
+	}
+	literal := object.Object{Kind: object.LiteralNameKind, Value: "currentshared"}
+	first := object.Object{Kind: object.IntegerKind, Value: int64(10)}
+	second := object.Object{Kind: object.IntegerKind, Value: int64(20)}
+	third := object.Object{Kind: object.IntegerKind, Value: int64(30)}
+	push := func(items ...object.Object) {
+		t.Helper()
+		context.OperandStack.Clear()
+		for _, item := range items {
+			if err := context.OperandStack.Push(item); err != nil { t.Fatalf("push %s: %v", item.Kind, err) }
+		}
+	}
+	execute := func(name string) {
+		t.Helper()
+		if err := registry.Execute(name, context); err != nil { t.Fatalf("%s: %v", name, err) }
+	}
+	assertKnown := func(key object.Object, want bool) {
+		t.Helper()
+		push(dictObject, key)
+		execute("known")
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.BooleanKind || got.Value != want {
+			t.Fatalf("known(%s) = %#v, err=%v; want %v", key.Kind, got, err, want)
+		}
+		if context.OperandStack.Len() != 0 { t.Fatal("known left unexpected operands") }
+	}
+
+	// Seed using encoded literal form; executable and canonical names must read it.
+	if err := dictionary.Put(encoded(true), first); err != nil { t.Fatal(err) }
+	for _, key := range []object.Object{encoded(true), encoded(false), literal} {
+		push(dictObject, key)
+		execute("get")
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(10) {
+			t.Fatalf("get(%s) = %#v, err=%v; want 10", key.Kind, got, err)
+		}
+	}
+	assertKnown(encoded(false), true)
+	assertKnown(literal, true)
+
+	// Update the same key through its canonical spelling without growing the dictionary.
+	push(dictObject, literal, second)
+	execute("put")
+	if dictionary.Len() != 1 { t.Fatalf("put alias grew dictionary to %d entries", dictionary.Len()) }
+	push(dictObject, encoded(false))
+	execute("get")
+	if got, _ := context.OperandStack.Pop(); got.Value != int64(20) {
+		t.Fatalf("get after aliased put = %#v; want 20", got)
+	}
+
+	// Delete through the other encoded representation; every alias must disappear.
+	push(dictObject, encoded(true))
+	execute("undef")
+	if dictionary.Len() != 0 { t.Fatalf("undef left %d entries", dictionary.Len()) }
+	assertKnown(encoded(false), false)
+	assertKnown(literal, false)
+
+	// A deleted slot is reusable through put, and the new value remains visible to all aliases.
+	push(dictObject, encoded(false), third)
+	execute("put")
+	if dictionary.Len() != 1 { t.Fatalf("put after undef left %d entries; want 1", dictionary.Len()) }
+	for _, key := range []object.Object{encoded(true), encoded(false), literal} {
+		push(dictObject, key)
+		execute("get")
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(30) {
+			t.Fatalf("get after reinsertion (%s) = %#v, err=%v; want 30", key.Kind, got, err)
+		}
+	}
+	assertKnown(literal, true)
+}

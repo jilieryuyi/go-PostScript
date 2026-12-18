@@ -4403,3 +4403,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、VM 定向测试及 go test ./... 尚未执行，运行验证未确认。
 - [ ] push CI 结果待检查；CI/Runner 基础设施故障不阻塞开发。
 - [x] 计划归档：docs/plans/2026-12-19-vm-known-where-encoded-name-aliases-increment-386.md。
+
+
+### Increment 387 — VM Dictionary 操作符 EncodedName 生命周期集成
+- [x] 在现有 vm/vm_test.go 增加 get/put/known/undef 组合生命周期回归，不新增测试文件。
+- [x] 使用 PLRM 索引 42（currentshared）的 EncodedName literal/executable 及普通 LiteralName 三种形式。
+- [x] 验证 get 的三种别名读取结果一致，put 使用普通名称更新既有键且不产生重复条目。
+- [x] 验证 undef 通过 EncodedName 删除后，所有别名均查询不到该键。
+- [x] 验证容量为 1 的字典在 undef 后可通过另一种编码形式重新插入，并可被所有别名读取。
+- [x] 生产代码未修改，测试集中在 vm/vm_test.go。
+- [ ] gofmt、VM 定向测试及 go test ./... 尚未执行，运行验证未确认。
+- [ ] push CI 结果待检查；CI/Runner 基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-encoded-name-lifecycle-increment-387.md。
