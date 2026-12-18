@@ -1,3 +1,10 @@
+## 2026-12-18 — Shared nested BOS subtree increment 88
+
+- Strengthened `TestBinaryObjectNodeSharedAndCyclicReferences`: two independent roots now share a Type 9 nested-array record, and each must materialize the full nested array -> integer 42 subtree.
+- Retained the self-cycle bounded-termination case in the same test.
+- No production changes, no new test function or test file. Test commit: `b440d2621fa3704ec02b91de6f7ac536feecf8a6`; plan: `docs/plans/2026-12-18-parser-coverage-increment-88.md`.
+- Go tests and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
 ### Increment 87 — exact CI evidence
 
 - Go CI Run `50285042737` (#1601), Job `155100704065`: failure; Jobs API returned `steps=null`, `logs_url=null`.
