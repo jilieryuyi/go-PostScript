@@ -2773,3 +2773,13 @@
 - Jobs `155375874061` and `155375873083` returned `steps: null` and `logs_url: null`; no test steps or logs were available.
 - No test command execution evidence exists. Treat this as runner/job startup or log infrastructure failure, not a code-test failure.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted and unverified; development continues.
+
+
+### Increment 324 — Signed-zero key representation at full capacity
+- Added `TestDictionaryCopyFromSignedZeroAliasPreservesKeySignAtCapacity` to existing `object/object_test.go`; no new test file or production changes.
+- Covered both directions: destination +0.0 with source -0.0, and destination -0.0 with source +0.0.
+- Filled destination to capacity before CopyFrom; verified alias replacement succeeds without an extra slot, preserves the destination key's IEEE-754 sign bit, retains insertion order, and replaces only the value.
+- Plan: `docs/plans/2026-12-19-dictionary-signed-zero-full-capacity-increment-324.md`.
+- Test commit: `768716c9a997aceee694bd5f32797c8df885c337`.
+- Runtime validation: gofmt, focused object tests, and `go test ./...` were not executed; validation remains unverified.
+- CI: pending inspection; prior runner startup failures do not block development.
