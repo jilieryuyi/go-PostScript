@@ -106,3 +106,13 @@
 - 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-105.md`。
 - gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+
+## 2026-12-18 — Parser isolate repeated shared-cycle sibling expansion increment 106
+
+- 扩展既有路径恢复测试：root 的两个不同兄弟分别到达同一个自循环子图，验证同一循环后代在不同兄弟分支中独立展开。
+- 在两个循环分支完成后追加非法整数兄弟，验证失败展开后 path map 不残留临时标记。
+- 将最后一个兄弟修复为整数 37，使用同一 path map 重试，验证两个循环分支均有限闭合、整数 37 正确物化、路径 map 仍为空。
+- 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-106.md`。
+- gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
