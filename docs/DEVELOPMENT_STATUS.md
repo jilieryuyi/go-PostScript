@@ -3252,3 +3252,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖解释器执行中 begin 溢出后的字典栈身份回滚、执行栈清理及解释器复用。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未执行，保持未验证。
 - [x] Go CI run `50362397762`、Runner Diagnostic run `50362397809` 均失败；Job `155367557287`、`155367556482` 均为空 `steps: []`，未执行测试命令。判定为 Runner/Job 启动基础设施故障，而非代码测试失败；计划、状态及日志已补充。
+
+
+### Increment 318 — 永久字典保护与初始化原子性
+- [x] 审查 end 永久字典保护、元数据损坏、初始化容量及 Execute 回滚现有覆盖。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestInitializeDictionariesCapacityFailureIsAtomic` 和 `TestBeginEndRepeatedPermanentDictionaryReferencesPreserveBase`，未新增测试文件。
+- [x] 覆盖容量 0/1 时直接初始化失败且字典栈及永久字典元数据不发生部分变更。
+- [x] 覆盖重复 begin/end systemdict、userdict 后永久字典顺序和指针身份不变。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未执行，保持未验证。
+- [x] CI Go CI run `50362775720`、Runner Diagnostic run `50362775691` 均失败；Job `155368916134`、`155368900122` 均为空 `steps: []`，未执行测试命令。判定为 Runner/Job 启动基础设施故障，而非代码测试失败。
+- [x] 开发计划、状态及日志已更新。
