@@ -2321,3 +2321,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verifies shared snapshot record identity, independent AST materialization, token-specific source spans, and mutation isolation.
 - [x] No production changes and no new test files.
 - [ ] Runtime validation remains pending.
+
+
+### Increment 249 — shared cyclic BOS roots across tokens
+- [x] Added a parse-level regression with two declared roots: one enters the shared cyclic component through an outer array; the other enters it directly.
+- [x] Repeats the same sequence in two BOS tokens and verifies independent cycle expansion, token spans, AST mutation isolation, and successful final cursor/depth state.
+- [x] Added max-depth boundary coverage: exact boundary succeeds; one level below fails atomically with the expected error position.
+- [x] No production changes and no new test files.
+- [ ] Runtime validation remains pending.
