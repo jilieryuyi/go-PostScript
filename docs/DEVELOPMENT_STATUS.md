@@ -2678,3 +2678,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
 
 - Increment 279 CI：Go CI run `50346107240`（job `155311014558`）和 Runner Diagnostic run `50346107444`（job `155311020608`）均失败，steps/logs_url 为空；没有实际执行测试的证据。gofmt、定向 VM 测试和 `go test ./...` 未验证，不标记为通过。
+
+### Increment 280 — 控制流错误后的字典作用域恢复
+- [x] `Interpreter.Execute` 在执行入口快照字典栈中的完整字典指针序列。
+- [x] 执行返回错误时清理当前字典栈槽位并恢复入口快照，避免 begin 打开的局部字典泄漏。
+- [x] 恢复完整指针序列，而非仅截断到原深度，以覆盖错误前已经执行 end 弹出入口字典的情况。
+- [x] 成功执行路径不回滚字典栈，保留原有成功语义。
+- [x] 增加 repeat/loop 过程在 dict begin 后触发未定义名称错误的回归测试。
+- [x] 验证失败后字典栈深度及每个原始字典指针均恢复。
+- [x] 验证执行栈清理及解释器再次执行成功。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-dictionary-scope-error-rollback-increment-280.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
