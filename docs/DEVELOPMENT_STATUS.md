@@ -767,3 +767,15 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Go CI Run `50298334114`（#1661），Job `155145684632`：completed / failure，steps 为空；日志下载返回 NOT_FOUND。
 - Runner Diagnostic Run `50298334246`（#1275）：completed / failure。
 - 因此 gofmt、Lexer 定向测试、`go test ./...` 和独立覆盖率仍未执行；未将其标记为通过。
+
+## 2026-12-18 Lexer whitespace and comment terminator matrix — Increment 134
+
+- [x] 对 NUL、TAB、LF、FF、CR、SPACE 六种 PostScript whitespace 逐项验证 token 分隔及 token 位置。
+- [x] 验证 VT、DEL、0xA0 不属于 whitespace，保留在名称 token 中。
+- [x] 对 LF、CR、CRLF、FF 四种注释终止方式验证后续 token 的 offset / line / column。
+- [x] 验证 EOF 前注释不会额外生成 token。
+- [x] 复用 `lexer/lexer_test.go` 的既有测试函数；没有新增测试文件或生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-coverage-increment-134.md`。
+- [ ] gofmt、定向测试、完整测试及独立覆盖率尚待本轮 CI / 可执行环境验证。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`6dbc9a88ce31e168ca4ba3d46af0dfa164e39827`。
