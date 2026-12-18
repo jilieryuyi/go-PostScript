@@ -1382,3 +1382,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审计 lexer/binary.go 的 advanceOpaque 与 lexer/lexer.go 的 advance：opaque payload 末尾 CR 会设置 pendingCR；后续字节为 LF 时与 CR 合并，非 LF 时应清除 pendingCR 并按普通字节计数。
 - 在现有 lexer/lexer_test.go 新增 TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes，覆盖普通 advance / opaque advance 两条非 LF 延续路径及其后的 LF 行号变化。
 - 仅增加测试和计划记录，无生产逻辑改动、无新增测试文件。Go 测试与 coverage 尚未运行，未宣称覆盖率提升或 100% 达标。
+
+
+## 2026-12-18 — Parser payload graph discovery increment 53
+
+- 审计 parser/parser.go 的 prepareTokenSliceClones：补齐 nil / cap=0 的 any 与 byte 切片、nil BOS 指针、BOS Objects=nil、seenSequences 自引用短路、空 values 输入的显式回归用例。
+- 在既有 parser/parser_test.go 新增 TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles；不创建新测试文件。
+- 仅增加测试与归档文档，无生产代码改动。Go 测试和 coverage 尚未运行，未宣称覆盖率提升或 100% 达标。
