@@ -217,3 +217,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Push workflow runs：未返回 workflow run。
 - Combined commit status：无 status checks。
 - 未获得 Go 测试日志；gofmt、go test ./parser、go test ./... 和 coverprofile 仍待实际执行。
+
+
+## 2026-12-18 Parser 空数组与共享循环引用深度重试增量 107
+
+- [x] 增加空数组兄弟、两个指向同一自循环数组的嵌套 wrapper，以及一个直接循环引用。
+- [x] maxDepth 3 时验证 wrapper 路径上的循环闭合节点触发预期 nesting-depth SyntaxError。
+- [x] 深度错误后逐项验证调用方预置 true/false path entries 的 key 存在性和值均未改变。
+- [x] 仅提高 maxDepth 至 4，复用同一对象图和 map 重试；验证空数组保持为空，直接及嵌套引用均有限闭合。
+- [x] 复用 `parser/parser_test.go` 既有路径恢复测试，无新增测试文件或顶层测试函数。
+- [x] 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-107.md`。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
