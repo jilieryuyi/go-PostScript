@@ -9702,3 +9702,133 @@ func TestProcedureNestedObjectsEnforceIndependentAccess(t *testing.T) {
 		t.Fatal("nested permission changes unexpectedly rewrote Procedure structural references")
 	}
 }
+
+
+func TestDictionaryCopyFromPreservesStringAliasesAcrossCompositePaths(t *testing.T) {
+	root := NewString([]byte("abcdef"))
+	view, err := root.Slice(1, 4)
+	if err != nil {
+		t.Fatalf("String.Slice view: %v", err)
+	}
+	sibling, err := root.Slice(2, 5)
+	if err != nil {
+		t.Fatalf("String.Slice sibling: %v", err)
+	}
+	array := ArrayFrom([]Object{
+		{Kind: StringKind, Value: root},
+		{Kind: StringKind, Value: view},
+	})
+	procedure := Object{Kind: ProcedureKind, Children: []Object{
+		{Kind: StringKind, Value: view},
+		{Kind: ArrayKind, Value: array},
+	}}
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatalf("NewDictionary source: %v", err)
+	}
+	destination, err := NewDictionary(3)
+	if err != nil {
+		t.Fatalf("NewDictionary destination: %v", err)
+	}
+	rootKey := Object{Kind: LiteralNameKind, Value: "root"}
+	arrayKey := Object{Kind: LiteralNameKind, Value: "array"}
+	procedureKey := Object{Kind: LiteralNameKind, Value: "procedure"}
+	for _, entry := range []struct {
+		key   Object
+		value Object
+	}{
+		{rootKey, Object{Kind: StringKind, Value: root}},
+		{arrayKey, Object{Kind: ArrayKind, Value: array}},
+		{procedureKey, procedure},
+	} {
+		if err := source.Put(entry.key, entry.value); err != nil {
+			t.Fatalf("source.Put(%v): %v", entry.key.Value, err)
+		}
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("Dictionary.CopyFrom: %v", err)
+	}
+
+	copiedRoot, found, err := destination.Get(rootKey)
+	if err != nil || !found || copiedRoot.Value != root {
+		t.Fatalf("copied direct String = %#v found=%v err=%v; want %p", copiedRoot, found, err, root)
+	}
+	copiedArrayObject, found, err := destination.Get(arrayKey)
+	if err != nil || !found || copiedArrayObject.Kind != ArrayKind {
+		t.Fatalf("copied Array = %#v found=%v err=%v", copiedArrayObject, found, err)
+	}
+	copiedArray := copiedArrayObject.Value.(*Array)
+	arrayRoot, err := copiedArray.Get(0)
+	if err != nil || arrayRoot.Value != root {
+		t.Fatalf("Array root String = %#v err=%v; want %p", arrayRoot, err, root)
+	}
+	arrayView, err := copiedArray.Get(1)
+	if err != nil || arrayView.Value != view {
+		t.Fatalf("Array view String = %#v err=%v; want %p", arrayView, err, view)
+	}
+	copiedProcedure, found, err := destination.Get(procedureKey)
+	if err != nil || !found || copiedProcedure.Kind != ProcedureKind || len(copiedProcedure.Children) != 2 {
+		t.Fatalf("copied Procedure = %#v found=%v err=%v", copiedProcedure, found, err)
+	}
+	if copiedProcedure.Children[0].Value != view || copiedProcedure.Children[1].Value != array {
+		t.Fatal("Procedure did not retain shared String/Array references")
+	}
+
+	snapshot, err := view.ExecutableBytes()
+	if err != nil || string(snapshot) != "bcd" {
+		t.Fatalf("initial view snapshot = %q err=%v", snapshot, err)
+	}
+	if err := root.Put(2, 'X'); err != nil {
+		t.Fatalf("mutate root String: %v", err)
+	}
+	if string(snapshot) != "bcd" {
+		t.Fatalf("detached snapshot changed after source mutation: %q", snapshot)
+	}
+	if got, err := view.Bytes(); err != nil || string(got) != "bXd" {
+		t.Fatalf("view did not observe root mutation: %q err=%v", got, err)
+	}
+	if got, err := sibling.Bytes(); err != nil || string(got) != "Xde" {
+		t.Fatalf("sibling did not observe root mutation: %q err=%v", got, err)
+	}
+
+	if err := view.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("restrict String view: %v", err)
+	}
+	aliases := []*String{
+		arrayView.Value.(*String),
+		copiedProcedure.Children[0].Value.(*String),
+	}
+	for i, alias := range aliases {
+		if alias != view {
+			t.Fatalf("alias %d = %p, want shared view %p", i, alias, view)
+		}
+		if _, err := alias.Bytes(); err == nil {
+			t.Errorf("alias %d bypassed ExecuteOnly String read restriction", i)
+		}
+		if got, err := alias.ExecutableBytes(); err != nil || string(got) != "bXd" {
+			t.Errorf("alias %d ExecutableBytes = %q err=%v", i, got, err)
+		}
+	}
+	if root.Access() != ReadWrite || sibling.Access() != ReadWrite {
+		t.Fatalf("restricting view changed source/sibling access: %v/%v", root.Access(), sibling.Access())
+	}
+	if err := root.Put(1, 'Y'); err != nil {
+		t.Fatalf("mutate root after view restriction: %v", err)
+	}
+	if got, err := view.ExecutableBytes(); err != nil || string(got) != "bYd" {
+		t.Fatalf("restricted view did not observe shared mutation: %q err=%v", got, err)
+	}
+
+	if err := view.SetAccess(NoAccess); err != nil {
+		t.Fatalf("further restrict String view: %v", err)
+	}
+	if _, err := arrayView.Value.(*String).ExecutableBytes(); err == nil {
+		t.Fatal("Array alias bypassed NoAccess String execution restriction")
+	}
+	if _, err := copiedProcedure.Children[0].Value.(*String).ExecutableBytes(); err == nil {
+		t.Fatal("Procedure alias bypassed NoAccess String execution restriction")
+	}
+	if got, err := root.Text(); err != nil || got != "aYcdef" {
+		t.Fatalf("root String access/storage changed unexpectedly: %q err=%v", got, err)
+	}
+}
