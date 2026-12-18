@@ -3484,3 +3484,72 @@ func TestBeginPreservesDictionaryOperandWhenDictionaryStackIsFull(t *testing.T) 
 	if context.OperandStack.Len() != 1 { t.Fatal("begin consumed dictionary operand on stack overflow") }
 	if context.DictionaryStack.Len() != 1 { t.Fatal("begin changed full dictionary stack") }
 }
+
+
+func TestBeginRequiresReadableDictionaryAndPreservesStacks(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, access := range []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+		access := access
+		t.Run(fmt.Sprintf("access-%d", access), func(t *testing.T) {
+			dictionary, err := object.NewDictionary(1)
+			if err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(access); err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil { t.Fatal(err) }
+			base, err := object.NewDictionary(1)
+			if err != nil { t.Fatal(err) }
+			if err := context.DictionaryStack.Push(base); err != nil { t.Fatal(err) }
+			dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+			if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+			err = registry.Execute("begin", context)
+			if access == object.ReadWrite || access == object.ReadOnly {
+				if err != nil { t.Fatalf("begin rejected readable access %d: %v", access, err) }
+				if context.DictionaryStack.Len() != 2 { t.Fatalf("dictionary stack depth = %d, want 2", context.DictionaryStack.Len()) }
+				if context.OperandStack.Len() != 0 { t.Fatalf("begin left %d operands", context.OperandStack.Len()) }
+				current, currentErr := context.DictionaryStack.Current()
+				if currentErr != nil || current != dictionary { t.Fatalf("current dictionary = %p, %v; want %p", current, currentErr, dictionary) }
+				return
+			}
+			if err == nil { t.Fatalf("begin accepted unreadable access %d", access) }
+			if context.OperandStack.Len() != 1 { t.Fatalf("begin consumed rejected dictionary operand; depth=%d", context.OperandStack.Len()) }
+			got, peekErr := context.OperandStack.Peek(0)
+			if peekErr != nil || got.Value != dictionary { t.Fatalf("operand after rejected begin = %#v, %v", got, peekErr) }
+			if context.DictionaryStack.Len() != 1 { t.Fatalf("begin changed dictionary stack depth to %d", context.DictionaryStack.Len()) }
+			current, currentErr := context.DictionaryStack.Current()
+			if currentErr != nil || current != base { t.Fatalf("base dictionary after rejected begin = %p, %v", current, currentErr) }
+		})
+	}
+}
+
+func TestInterpreterRejectedBeginDoesNotLeakUnreadableScope(t *testing.T) {
+	base, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	key := object.Object{Kind: object.LiteralNameKind, Value: "survives-begin"}
+	expected := object.Object{Kind: object.IntegerKind, Value: int64(73)}
+	if err := base.Put(key, expected); err != nil { t.Fatal(err) }
+	unreadable, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	if err := unreadable.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+
+	context, err := NewExecutionContext(8, 3, 40)
+	if err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(base); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 12)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: unreadable},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err == nil { t.Fatal("interpreter begin accepted noaccess dictionary") }
+	if context.DictionaryStack.Len() != 1 { t.Fatalf("failed begin leaked a dictionary scope; depth=%d", context.DictionaryStack.Len()) }
+	if current, err := context.DictionaryStack.Current(); err != nil || current != base {
+		t.Fatalf("current dictionary after failed begin = %p, %v; want base %p", current, err, base)
+	}
+
+	loadProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "survives-begin", Executable: true}}}
+	if err := interpreter.Execute(loadProgram); err != nil { t.Fatalf("outer-scope lookup after failed begin: %v", err) }
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(73) {
+		t.Fatalf("outer-scope value after failed begin = %#v, %v", got, err)
+	}
+}
