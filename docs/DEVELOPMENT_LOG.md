@@ -3559,3 +3559,10 @@
 - Go CI run 50381028462 and Runner Diagnostic run 50381028549 both failed with empty job step lists; no test command ran.
 - Classified as CI/runner infrastructure failure, not a code test failure; development remains non-blocking.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
+
+
+### Increment 381 — Mixed dictionary key-alias lifecycle and order
+- Added TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder to object/object_test.go; no new test file and no production-code changes.
+- Covered String/Name/LiteralName/ImmediateName and Integer/Real key families together through CopyFrom, alias-based deletion, reinsertion, full-capacity lookup, canonical key representation, global insertion order, and detached Entries snapshots.
+- Plan: docs/plans/2026-12-19-dictionary-mixed-alias-lifecycle-increment-381.md.
+- gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; validation remains unverified.
