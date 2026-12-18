@@ -2890,3 +2890,9 @@
 - Test commit: `0b0fd070a7eca83f13dbc4ea095fbd5858c42d1a`.
 - gofmt, focused VM tests, and go test ./... have not been executed; validation remains unverified.
 - CI inspection pending; infrastructure failure does not block development.
+
+
+### Increment 330 — Validation follow-up
+- Initial test commit `0b0fd070a7eca83f13dbc4ea095fbd5858c42d1a` triggered Go CI run `50367082151` and Runner Diagnostic run `50367081935`; both failed with no job steps or logs.
+- Reviewing the direct operator test setup revealed it needed explicit dictionary initialization. Added `context.InitializeDictionaries(registry)` so def/store assertions execute against an initialized userdict. Fix commit: `6e15bbe25d7ead934ebc16c3b0373f9fdb1cd12b`.
+- The fix commit currently has no associated workflow runs. gofmt, focused VM tests, and go test ./... have not been executed; validation remains unverified.
