@@ -209,21 +209,22 @@ func TestNumericSubtractionMultiplicationAndMixedOperands(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	for _, test := range []struct {
 		name string
+		operator string
 		left object.Object
 		right object.Object
 		want float64
 		wantKind object.Kind
 	}{
-		{"sub", object.Object{Kind: object.IntegerKind, Value: int64(9)}, object.Object{Kind: object.IntegerKind, Value: int64(4)}, 5, object.IntegerKind},
-		{"mul", object.Object{Kind: object.IntegerKind, Value: int64(6)}, object.Object{Kind: object.IntegerKind, Value: int64(7)}, 42, object.IntegerKind},
-		{"mixed-add", object.Object{Kind: object.IntegerKind, Value: int64(2)}, object.Object{Kind: object.RealKind, Value: float64(0.5)}, 2.5, object.RealKind},
+		{"sub", "sub", object.Object{Kind: object.IntegerKind, Value: int64(9)}, object.Object{Kind: object.IntegerKind, Value: int64(4)}, 5, object.IntegerKind},
+		{"mul", "mul", object.Object{Kind: object.IntegerKind, Value: int64(6)}, object.Object{Kind: object.IntegerKind, Value: int64(7)}, 42, object.IntegerKind},
+		{"mixed-add", "add", object.Object{Kind: object.IntegerKind, Value: int64(2)}, object.Object{Kind: object.RealKind, Value: float64(0.5)}, 2.5, object.RealKind},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			context, err := NewExecutionContext(2, 1, 2)
 			if err != nil { t.Fatal(err) }
 			if err := context.OperandStack.Push(test.left); err != nil { t.Fatal(err) }
 			if err := context.OperandStack.Push(test.right); err != nil { t.Fatal(err) }
-			if err := registry.Execute(test.name, context); err != nil { t.Fatal(err) }
+			if err := registry.Execute(test.operator, context); err != nil { t.Fatal(err) }
 			got, err := context.OperandStack.Peek(0)
 			if err != nil { t.Fatal(err) }
 			if got.Kind != test.wantKind { t.Fatalf("result kind = %v, want %v", got.Kind, test.wantKind) }
