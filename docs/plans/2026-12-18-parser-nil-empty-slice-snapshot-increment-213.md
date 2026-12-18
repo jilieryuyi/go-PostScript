@@ -22,10 +22,10 @@ Verify that Parser snapshot cloning preserves the semantic distinction between n
 
 - [x] Review nil and non-nil zero-capacity clone branches for `[]any` and `[]byte`.
 - [x] Archive this increment plan before implementation.
-- [ ] Add focused nil-versus-empty snapshot test to the existing parser test file.
-- [ ] Update development plan, status, and log.
+- [x] Add `TestNewPreservesNilAndEmptySliceSemantics` to the existing `parser/parser_test.go`; cover nil and non-nil empty `[]any` / `[]byte` payloads.
+- [x] Update development plan, status, and log.
 - [ ] Run gofmt and focused/full Go tests if an executable checkout is available; otherwise explicitly leave validation unverified.
-- [ ] Inspect CI diagnostics where available; CI failure must not block subsequent development.
+- [x] Inspect CI availability after the test commit; record diagnostics without blocking subsequent development.
 
 ## Completion criteria
 
