@@ -119,3 +119,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting/tests not executed; CI pending.
 
 - Batch 17 CI #2225 and diagnostic #1839 failed. Local formatting/tests not run; no pass claimed and no unsupported root-cause attribution.
+
+
+## Batch 18 — Empty Array interval boundaries
+- [x] Added grouped managed/inline empty-boundary tests in vm/vm_test.go.
+- [x] No production changes or new test file.
+- [ ] Local formatting/tests not executed; CI pending.
