@@ -303,3 +303,15 @@
 - [x] Archive incremental plan and update status / log.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 126 — Parser binary-token cursor invariants
+
+- [x] Audit BOS / HomogeneousNumberArray cursor assertions and identify missing failure / success invariants.
+- [x] Add malformed BOS and homogeneous-array cases; assert failures preserve parser cursor at index zero.
+- [x] Assert repeated malformed parseObject calls preserve the same diagnostic and cursor.
+- [x] Assert successful BOS and homogeneous-array parsing consumes exactly one token and leaves EOF current.
+- [x] Reuse `parser/parser_test.go`; no new test file or production-code change.
+- [x] Archive incremental plan and update status / log.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
