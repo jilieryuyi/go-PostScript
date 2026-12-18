@@ -3194,3 +3194,10 @@
 ### Increment 352 — CI and runtime validation diagnosis
 - Go CI run `50373551703` (job `155406449866`) and Runner Diagnostic run `50373551569` (job `155406446265`) failed with no execution steps; log downloads returned BlobNotFound and no Go test output.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. CI infrastructure failure does not block progress.
+
+### Increment 353 — Dictionary multiple numeric aliases and capacity boundaries
+- Added `TestDictionaryDeleteMultipleNumericAliasesAndCapacityBoundaries` to existing `object/object_test.go`; no new test file or production code changes.
+- Exercises multiple distinct numeric aliases deleted before reinsertion, alias update of a surviving key without moving its position, reverse-order reinsertion, exact entry order, both numeric lookup forms, atomic capacity-overflow rejection, and released-capacity reuse after another alias deletion.
+- Plan: `docs/plans/2026-12-19-dictionary-delete-multiple-aliases-reinsert-capacity-increment-353.md`.
+- Test commit: `0d0ac1616e77150af212194c4655dd983e5ad1af`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
