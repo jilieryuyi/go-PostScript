@@ -11545,3 +11545,68 @@ func TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState(t *testing.T) 
 		}
 	}
 }
+
+
+// TestParseRepeatedBOSTokensResetCycleExpansionState verifies separate BOS
+// tokens that share one cyclic object sequence expand independently and keep
+// the source span belonging to each token occurrence.
+func TestParseRepeatedBOSTokensResetCycleExpansionState(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		},
+	}
+	firstStart := lexer.Position{Offset: 10, Line: 2, Column: 3}
+	firstEnd := lexer.Position{Offset: 18, Line: 2, Column: 11}
+	secondStart := lexer.Position{Offset: 40, Line: 4, Column: 5}
+	secondEnd := lexer.Position{Offset: 48, Line: 4, Column: 13}
+	p := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: firstStart, End: firstEnd},
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: secondStart, End: secondEnd},
+		{Kind: lexer.EOF},
+	})
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want success", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("program = %#v, want two independent BOS token nodes", program)
+	}
+
+	firstWrapper, secondWrapper := program.Nodes[0], program.Nodes[1]
+	for i, wrapper := range []Node{firstWrapper, secondWrapper} {
+		if wrapper.Kind != ArrayNode || len(wrapper.Children) != 1 {
+			t.Fatalf("wrapper %d = %#v, want one root array", i, wrapper)
+		}
+		root := wrapper.Children[0]
+		if root.Kind != ArrayNode || len(root.Children) != 1 {
+			t.Fatalf("wrapper %d root = %#v, want one cycle-closing child", i, root)
+		}
+		cycle := root.Children[0]
+		if cycle.Kind != ArrayNode || len(cycle.Children) != 0 {
+			t.Fatalf("wrapper %d cycle closure = %#v, want finite empty array leaf", i, cycle)
+		}
+	}
+
+	if firstWrapper.Token.Start != firstStart || firstWrapper.Token.End != firstEnd {
+		t.Errorf("first wrapper span = %+v..%+v, want %+v..%+v", firstWrapper.Token.Start, firstWrapper.Token.End, firstStart, firstEnd)
+	}
+	if secondWrapper.Token.Start != secondStart || secondWrapper.Token.End != secondEnd {
+		t.Errorf("second wrapper span = %+v..%+v, want %+v..%+v", secondWrapper.Token.Start, secondWrapper.Token.End, secondStart, secondEnd)
+	}
+
+	firstCycle := firstWrapper.Children[0].Children[0]
+	secondCycle := secondWrapper.Children[0].Children[0]
+	if &firstCycle == &secondCycle {
+		t.Fatal("separate BOS tokens unexpectedly share materialized cycle nodes")
+	}
+	firstCycle.Token.Text = "mutated-first-token"
+	if secondCycle.Token.Text == "mutated-first-token" {
+		t.Fatal("mutating first BOS expansion changed the second expansion")
+	}
+	if p.pos != 2 || p.depth != 0 {
+		t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
+	}
+}
