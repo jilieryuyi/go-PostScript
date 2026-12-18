@@ -3899,3 +3899,12 @@
 - gofmt、VM 定向测试和 go test ./... 尚未执行；运行验证未确认。
 
 - [x] Push CI 检查：测试提交 21d591d1f539a75d53c53774892b2624cfbe0b06 及本轮归档提交 22d3e43160593e5428780308f79aa9c275952f4b 均未返回关联 workflow runs 或 commit status；没有可用的 CI 测试结果。不得据此认定测试通过/失败，运行验证仍未确认；CI 状态不阻塞后续开发。
+
+
+### Increment 416 — Dictionary Copy destination snapshot normalization
+- Extracted normalizeDictionaryEntries and applied it to both destination and source snapshots before merge.
+- Legacy destination aliases now collapse deterministically: first occurrence retains key position/canonical form, last occurrence supplies the value; source entries then overwrite matching values.
+- Malformed destination keys are rejected before mutation with a destination-specific error.
+- Added both regression scenarios to object/object_test.go; no new test files.
+- Archive: docs/plans/2026-12-19-object-dictionary-copy-destination-normalization-increment-416.md.
+- gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
