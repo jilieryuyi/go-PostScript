@@ -1113,3 +1113,12 @@ go test -cover ./...
 - P53-01 至 P53-06、P53-08：已完成；覆盖 prepareTokenSliceClones 对 nil / 零容量切片、nil BOS、nil Objects、BOS 自引用及空根输入的发现保护；测试集中在 parser/parser_test.go。
 - P53-07：待执行；需要真实运行 Parser tests 并采集 coverprofile。
 - 本轮仅增加 Parser 测试与计划文档，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-54：Parser empty BOS object-table semantics
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-54.md
+
+- P54-01 至 P54-03、P54-05：已完成；明确区分 nil `BinaryObjectSequence.Objects` 与已分配但为空的对象表，验证克隆后保持非 nil 且 len/cap 为 0；测试集中在 parser/parser_test.go。
+- P54-04：待执行；需要真实运行 Parser tests 并采集 coverprofile。
+- 本轮仅增加测试与计划文档，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未验收。
