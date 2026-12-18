@@ -25,7 +25,7 @@ Make dictionary-stack APIs and inspection operators return deterministic errors 
 - [x] Add regression tests for nil entries and incomplete contexts.
 - [x] Archive status and development log.
 - [ ] Run gofmt, focused VM tests, and go test ./...; blocked because this execution environment cannot resolve github.com to obtain the repository.
-- [ ] Inspect CI job steps; infrastructure failure remains non-blocking.
+- [x] Inspect CI jobs; both runs failed before exposing steps.
 
 ## Validation policy
 No passing tests are claimed without actual execution output. Tests stay grouped in vm/vm_test.go.
@@ -34,3 +34,9 @@ No passing tests are claimed without actual execution output. Tests stay grouped
 ## Execution and CI record
 - Attempted local clone and focused test execution, but network DNS failed: `Could not resolve host: github.com`. No local source checkout was obtained, so gofmt and Go tests were not run.
 - GitHub Actions was not used as a substitute for local validation in this increment; prior runs have been failing with absent job steps. Test status remains unverified.
+
+
+## CI inspection record
+- Go CI run `50348767227`, job `155320203125` (`test`): failed; `steps` and `logs_url` are null.
+- Runner Diagnostic run `50348767105`, job `155320202563`: failed; `steps` and `logs_url` are null.
+- Both runs were triggered for test commit `a15b7de3af5af624adbe7b636ee485ece30e94e0`. They provide no evidence that gofmt or Go tests ran.
