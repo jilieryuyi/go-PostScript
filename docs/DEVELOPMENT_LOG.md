@@ -1515,3 +1515,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 复用并调整 parser/parser_test.go 中的 BOS system-name end-to-end 测试，验证解析器 API 能处理 resolved Type 3 / Type 6 名称；README 增补说明。
 - Go CI `50266905188` 和 Runner Diagnostic `50266904926` 均失败且没有 job steps。未运行测试、静态检查或覆盖率采集；不宣称测试通过。
 - 新增 Increment 71 计划归档。Lexer / Parser 100% 语句覆盖率仍待真实 profile 验收。
+
+
+## 2026-12-18 — PostScript object model increment 72
+
+- 创建 object/object.go：定义 PostScript 对象种类、结构、程序容器及 Parser Program 转换入口；转换不执行代码。
+- 创建 object/object_test.go，集中验证 scalar / composite / name attribute / source span / encoded system name / empty program / malformed payload / null / mark / recursion guard。
+- 对外文档 README 中英文已更新。Go CI `50267259545` 与 Runner Diagnostic `50267259472` 无 steps，测试与覆盖率没有真实执行结果，不宣称通过。
+- 增量计划已归档；Lexer / Parser 100% 语句覆盖率仍待真实 profile。
