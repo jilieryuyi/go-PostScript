@@ -7198,3 +7198,80 @@ func TestDictionaryCopyFromSelfCopyPreservesEntryStorage(t *testing.T) {
 		t.Fatal("self CopyFrom replaced the original Entry backing storage")
 	}
 }
+
+
+// TestDictionaryCopyFromPreservesArrayAndStringObjectIdentity verifies that
+// runtime Array and String payload pointers remain shared across a shallow copy.
+func TestDictionaryCopyFromPreservesArrayAndStringObjectIdentity(t *testing.T) {
+	source, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	array, err := NewArray(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := array.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
+	stringValue := NewString([]byte("before"))
+	arrayKey := Object{Kind: LiteralNameKind, Value: "array"}
+	stringKey := Object{Kind: LiteralNameKind, Value: "string"}
+	if err := source.Put(arrayKey, Object{Kind: ArrayKind, Value: array}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(stringKey, Object{Kind: StringKind, Value: stringValue}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom runtime composite payloads: %v", err)
+	}
+
+	copiedArrayObject, found, err := destination.Get(arrayKey)
+	if err != nil || !found {
+		t.Fatalf("Get copied array: found=%v err=%v", found, err)
+	}
+	copiedArray, ok := copiedArrayObject.Value.(*Array)
+	if !ok || copiedArray != array {
+		t.Fatalf("copied Array identity = %p (%T), want original %p", copiedArray, copiedArrayObject.Value, array)
+	}
+	copiedStringObject, found, err := destination.Get(stringKey)
+	if err != nil || !found {
+		t.Fatalf("Get copied string: found=%v err=%v", found, err)
+	}
+	copiedString, ok := copiedStringObject.Value.(*String)
+	if !ok || copiedString != stringValue {
+		t.Fatalf("copied String identity = %p (%T), want original %p", copiedString, copiedStringObject.Value, stringValue)
+	}
+
+	if err := copiedArray.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatalf("mutate copied Array: %v", err)
+	}
+	sourceArrayObject, found, err := source.Get(arrayKey)
+	if err != nil || !found {
+		t.Fatalf("Get source array after destination mutation: found=%v err=%v", found, err)
+	}
+	sourceArray := sourceArrayObject.Value.(*Array)
+	arrayElement, err := sourceArray.Get(0)
+	if err != nil || arrayElement.Value != int64(20) {
+		t.Fatalf("source Array element after destination mutation = %#v, err=%v; want 20", arrayElement, err)
+	}
+
+	if err := copiedString.Put(0, 'a'); err != nil {
+		t.Fatalf("mutate copied String: %v", err)
+	}
+	sourceStringObject, found, err := source.Get(stringKey)
+	if err != nil || !found {
+		t.Fatalf("Get source string after destination mutation: found=%v err=%v", found, err)
+	}
+	sourceString := sourceStringObject.Value.(*String)
+	firstByte, err := sourceString.Get(0)
+	if err != nil || firstByte != 'a' {
+		t.Fatalf("source String first byte after destination mutation = %q, err=%v; want 'a'", firstByte, err)
+	}
+}
