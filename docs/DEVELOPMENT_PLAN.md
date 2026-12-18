@@ -829,3 +829,15 @@
 - [x] 增量计划归档：`docs/plans/2026-12-18-lexer-binary-error-recovery-increment-182.md`。
 - [ ] gofmt、Lexer 定向测试、`go test ./...` 和独立覆盖率门禁待真实执行；不得宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收；Race / Fuzz / Vet 未执行。
+
+
+
+### Increment 183 — Lexer numeric overflow recovery
+
+- [x] 审计 PostScript 数字语法有效但数值超出实现范围的分支；既有测试验证错误，却未验证错误后的扫描恢复。
+- [x] 扩展 `TestLexErrorsLeaveDeterministicNextState`，增加指数实数溢出 `1e9999 tail`，断言后续 Name 从 offset 7 开始。
+- [x] 增加 radix 整数溢出 `16#10000000000000000 tail`，断言后续 Name 从 offset 21 开始。
+- [x] 测试继续集中在 `lexer/lexer_test.go`，无新增测试文件或顶层测试函数，无生产代码修改。
+- [x] 增量计划：`docs/plans/2026-12-18-lexer-numeric-overflow-recovery-increment-183.md`。
+- [ ] gofmt、Lexer 定向测试、`go test ./...`、独立覆盖率待真实执行；不得宣称通过。
+- [ ] Race / Fuzz / Vet 待执行。
