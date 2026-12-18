@@ -9,14 +9,22 @@ The repository has an established front-end, object model, VM foundation, and a 
 ## Current focus
 **Dictionary numeric-key semantics**, particularly floating-point keys and integer/real equivalence.
 
-## Verified from source inspection
+## Source inspection
 - [x] Dictionary supports insertion-ordered scalar-key storage.
 - [x] Integer keys compare with real keys when the real is an exact representable integer equal to the int64 value.
 - [x] Integer/real comparison avoids lossy conversion of large int64 values to float64.
 - [x] NaN dictionary keys are rejected.
 - [x] IEEE-754 positive and negative zero compare as equal under Go float equality.
 - [x] Dictionary copy normalizes aliases and validates capacity before mutating the destination.
-- [ ] Consolidated tests for these floating-point edge cases — pending in this batch.
+
+## This batch
+- [x] Added `object/dictionary_test.go` with grouped table-driven tests for floating-point keys, signed zero, exact integer/real aliases, precision boundaries, infinities, and NaN rejection across Put/Get/Delete.
+- [x] Added `DEVELOPMENT_PLAN.md` and this status file.
+- [ ] Go tests have not yet been executed in this environment; do not interpret test source addition as a passing test run.
+
+## CI
+- Push workflow `Runner Diagnostic`, run #1804: **queued** at last inspection; no conclusion available.
+- CI failures are tracked separately and do not block independent implementation work.
 
 ## Quality gates
 - Tests must be colocated with the package/module they cover.
