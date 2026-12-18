@@ -1022,3 +1022,14 @@
 - [x] 验证最大 uint16 数组长度和对齐的最大近 uint32 偏移均被范围检查拒绝；最大 uint32 偏移因未对齐而拒绝。
 - [x] 错误用例验证 BOS 起始错误位置与 offset 8 游标保留；复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
+
+
+### Increment 201 — BOS shared string payload and empty-string offset semantics
+
+- [x] 新增 `TestLexBOSSharedStringPayloadAndEmptyStringOffsets`，覆盖 Token 128–131 四种编码。
+- [x] 验证两个 String 对象共享同一合法 Payload 区间，并解码为相同字符串。
+- [x] 验证空 String 忽略最大 uint32 偏移，且相邻非空 String 正常解码。
+- [x] 验证共享字符串 Payload 位于完整对象记录区之后，BOS 结束位置与声明长度一致。
+- [x] 验证空 String 旁边的非空 String 偏移越界时仍被拒绝，错误位置及 offset 8 游标保留正确。
+- [x] 测试复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改；未对未明确规定的部分重叠字符串行为作假设。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
