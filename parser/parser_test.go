@@ -3655,7 +3655,16 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		}
 	}
 	assertFiniteCycleEntry("first shared-cycle entry", mixedEmptyCycleNode.Children[1])
-	assertFiniteCycleEntry("second shared-cycle entry", mixedEmptyCycleNode.Children[2])
+	secondSharedCycleEntry := mixedEmptyCycleNode.Children[2]
+	if secondSharedCycleEntry.Kind != ArrayNode || len(secondSharedCycleEntry.Children) != 2 {
+		t.Errorf("second shared-cycle entry = %#v, want B with two cycle-closing children", secondSharedCycleEntry)
+	} else {
+		for i, child := range secondSharedCycleEntry.Children {
+			if child.Kind != ArrayNode || len(child.Children) != 0 {
+				t.Errorf("second shared-cycle entry child %d = %#v, want finite cycle leaf", i, child)
+			}
+		}
+	}
 	repairedMixedSibling := mixedEmptyCycleNode.Children[3]
 	if repairedMixedSibling.Kind != AtomNode || repairedMixedSibling.Token.Kind != lexer.Integer ||
 		repairedMixedSibling.Token.Value != int64(53) {
