@@ -6091,3 +6091,48 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 	}
 }
 
+
+
+// TestParseSourceWithSystemNameResolverPreservesUnresolvedBOSNames verifies
+// that a resolver miss keeps the original BOS system-name reference instead
+// of replacing it with an empty or partially resolved name.
+func TestParseSourceWithSystemNameResolverPreservesUnresolvedBOSNames(t *testing.T) {
+	record := func(objectType byte, executable bool, index byte) []byte {
+		first := objectType
+		if executable {
+			first |= 0x80
+		}
+		return []byte{first, 0, 0xff, 0xff, 0, 0, 0, index}
+	}
+	payload := append(record(3, true, 7), record(6, true, 8)...)
+	source := append([]byte{128, 2, 0, 20}, payload...)
+	resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+		return "", false
+	})
+
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("program = %#v, want one BOS array with two unresolved names", program)
+	}
+
+	ordinary := program.Nodes[0].Children[0]
+	encoded, ok := ordinary.Token.Value.(lexer.EncodedSystemName)
+	if !ok {
+		t.Fatalf("ordinary name payload = %#v (%T), want EncodedSystemName", ordinary.Token.Value, ordinary.Token.Value)
+	}
+	if ordinary.Token.Kind != lexer.EncodedName || encoded.Index != 7 || encoded.Literal || !ordinary.Executable {
+		t.Errorf("unresolved ordinary name = %#v, encoded=%#v; want executable encoded index 7", ordinary, encoded)
+	}
+
+	immediate := program.Nodes[0].Children[1]
+	immediateEncoded, ok := immediate.Token.Value.(lexer.EncodedSystemName)
+	if !ok {
+		t.Fatalf("immediately evaluated name payload = %#v (%T), want EncodedSystemName", immediate.Token.Value, immediate.Token.Value)
+	}
+	if immediate.Token.Kind != lexer.ImmediatelyEvaluatedName || immediateEncoded.Index != 8 || immediate.Executable {
+		t.Errorf("unresolved immediately evaluated name = %#v, encoded=%#v; want non-executable immediate name index 8", immediate, immediateEncoded)
+	}
+}
