@@ -211,3 +211,12 @@
 - Runner Diagnostic Run `50293573079` (#1255), Job `155129547908`: completed / failure.
 - Jobs responses did not expose step summaries or logs; therefore this result does not establish whether Go tests ran or whether the test code passed/failed.
 - Local environment has Go 1.23.2, but repository fetch via git failed because github.com DNS could not be resolved. Repository-wide gofmt, focused tests, full tests and coverage remain unverified.
+
+
+## 2026-12-18 — ParseSource CRLF lexical error position increment 115
+
+- 在现有 `TestParseSourceEndToEnd` 中新增 CRLF 位置集成用例：输入为 `% preface\\r\\n(unterminated`。
+- 验证目标是确保 `ParseSource` 原样传递 Lexer 错误的位置元数据：偏移 11、第二行第一列，且错误消息不变。
+- 复用现有 Parser 测试文件，没有增加碎片化测试文件。
+- 按输入字节长度核算预期位置；尚未执行 Go 测试或覆盖率命令，不能据此宣称用例通过。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-115.md`。
