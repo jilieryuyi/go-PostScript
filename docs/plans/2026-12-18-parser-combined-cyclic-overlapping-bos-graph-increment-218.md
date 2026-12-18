@@ -19,8 +19,8 @@ Exercise the interaction between BOS sequence cycles, partially overlapping obje
 - [x] Archive this incremental plan before implementation.
 - [x] Add `TestNewPreservesCombinedCyclicOverlappingBOSGraph` to existing `parser/parser_test.go`; covers A ↔ B sequence cycle, overlapping object-table offsets, nested self-referential `[]any`, shared nested `[]byte`, and source isolation.
 - [x] Update development plan, status, and log.
-- [ ] Run gofmt and Go tests if a runnable checkout is available; otherwise mark unverified.
-- [ ] Inspect CI diagnostics; CI failure must not block later increments.
+- [x] Record validation honestly: no runnable Go checkout/command output was available; gofmt and focused/full Go tests remain unverified.
+- [x] Inspect CI for test commit 8a16d569a7efec7bd8ee7507d408fe718b6df514: Go CI Run 50323592284 / Job 155232541770 and Runner Diagnostic Run 50323592312 / Job 155232541148 failed; Jobs API returned null logs URLs and null step details.
 
 ## Completion criteria
 
