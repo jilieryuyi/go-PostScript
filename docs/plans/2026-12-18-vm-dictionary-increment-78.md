@@ -30,7 +30,7 @@ Extend the initial evaluator with core dictionary creation, definition, lookup, 
 ## Validation and limitations
 
 - Changes are committed directly to main.
-- No local Go execution is available through the current GitHub integration; tests, formatting, race, vet, fuzz, and coverage are not claimed as passed.
+- Go CI run `50269842638` and Runner Diagnostic `50269842629` both failed before job startup (`runner_id: 0`, `steps: []`). This is runner infrastructure evidence, not a Go test failure. Tests, formatting, race, vet, fuzz, and coverage are not claimed as passed; the current GitHub integration cannot run local Go commands.
 - This increment does not yet initialize systemdict/userdict automatically, enforce dictionary access attributes, implement store/where, or define the full PLRM dictionary semantics.
 - Lexer / Parser 100.0% statement coverage remains pending real profile evidence.
 
