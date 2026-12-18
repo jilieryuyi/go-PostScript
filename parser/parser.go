@@ -123,18 +123,28 @@ type byteSliceCloneRegion struct {
 	source   []byte
 }
 
+type binaryObjectSliceCloneRegion struct {
+	pointer uintptr
+	capacity int
+	clone []lexer.BinaryObject
+	source []lexer.BinaryObject
+	populated bool
+}
+
 func cloneTokenValue(value any) any {
-	slices, byteSlices := prepareTokenSliceClones([]any{value})
-	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), &slices, &byteSlices)
+	slices, byteSlices, objectSlices := prepareTokenSliceClones([]any{value})
+	return cloneTokenValueWithSeen(value, make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence), &slices, &byteSlices, &objectSlices)
 }
 
 // prepareTokenSliceClones discovers reachable slice views before cloning so
 // overlapping views share storage regardless of traversal order.
-func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCloneRegion) {
+func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCloneRegion, []binaryObjectSliceCloneRegion) {
 	var anyViews []anySliceCloneRegion
 	var byteViews []byteSliceCloneRegion
+	var objectViews []binaryObjectSliceCloneRegion
 	seenAny := make(map[[2]uintptr]bool)
 	seenBytes := make(map[[2]uintptr]bool)
+	seenObjects := make(map[[2]uintptr]bool)
 	seenSequences := make(map[*lexer.BinaryObjectSequence]bool)
 
 	var visit func(any)
@@ -174,7 +184,13 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 				return
 			}
 			seenSequences[v] = true
-			if v.Objects != nil {
+			if v.Objects != nil && cap(v.Objects) > 0 {
+				pointer := reflect.ValueOf(v.Objects).Pointer()
+				key := [2]uintptr{pointer, uintptr(cap(v.Objects))}
+				if !seenObjects[key] {
+					seenObjects[key] = true
+					objectViews = append(objectViews, binaryObjectSliceCloneRegion{pointer: pointer, capacity: cap(v.Objects), source: v.Objects[:cap(v.Objects)]})
+				}
 				for _, object := range v.Objects[:cap(v.Objects)] {
 					visit(object.Value)
 				}
@@ -285,7 +301,7 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 // payloads. Token payloads may contain cyclic slices or sequence references.
 // Slice regions let overlapping views with different starting offsets share the
 // same detached backing array.
-func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices *[]anySliceCloneRegion, byteSlices *[]byteSliceCloneRegion) any {
+func cloneTokenValueWithSeen(value any, sequences map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence, slices *[]anySliceCloneRegion, byteSlices *[]byteSliceCloneRegion, objectSlices *[]binaryObjectSliceCloneRegion) any {
 	switch v := value.(type) {
 	case *lexer.BinaryObjectSequence:
 		if v == nil {
