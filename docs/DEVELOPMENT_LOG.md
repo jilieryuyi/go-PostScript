@@ -3579,3 +3579,9 @@
 - Covered a full-capacity CopyFrom failure with duplicate String/Name and Integer/Real aliases, destination/snapshot atomicity, deletion and exact-source retry, last-value-wins normalization, alias reinsertion, and a second CopyFrom reconciliation preserving insertion order.
 - Plan: docs/plans/2026-12-19-dictionary-mixed-alias-copyfrom-retry-increment-382.md.
 - gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; validation remains unverified.
+
+
+### Increment 382 — CI follow-up
+- Go CI run 50381581091 and Runner Diagnostic run 50381581210 both failed with empty job step lists; no test command ran.
+- Classified as CI/runner infrastructure failure, not a code test failure; development remains non-blocking.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
