@@ -325,3 +325,15 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 初始测试提交触发 Go CI Run `50292106986`（#1636），Job `155124570964` completed / failure；Jobs API 返回 `steps=null`、`logs_url=null`，没有可用测试步骤或日志。
 - 最终测试提交未返回新的 workflow run 或 status checks。该 CI 结果不能证明测试代码失败或通过。
 - gofmt、go test ./parser、go test ./... 和 coverprofile 均未取得真实执行结果，仍待实际执行。
+
+
+## 2026-12-18 Lexer nil system-name resolver adapter increment 112
+
+- [x] 检查 `SystemNameResolverFunc.ResolveSystemName` 的 nil receiver 防护分支。
+- [x] 在 `lexer/lexer_test.go` 增加 `TestNilSystemNameResolverFunctionReturnsUnresolved`，验证 nil 函数适配器返回空名称和 false。
+- [x] 测试按模块归档在既有 Lexer 测试文件，无新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-18-lexer-coverage-increment-112.md`。
+- [ ] gofmt、Lexer focused test、go test ./...：尚未取得真实命令输出。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：`5d52ff8f9a3daac6e6708162ce3b61150cae7236`；不声明测试通过。
