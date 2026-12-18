@@ -13,11 +13,11 @@ Complete PostScript `copy` support for strings and make array/string cross-type 
 
 ## Checklist
 - [x] Inspect current `operatorCopy` and String access/slice/snapshot APIs.
-- [ ] Add string-to-string copy implementation with source snapshot.
-- [ ] Add tests for ordinary string copy, overlapping views in both directions, and ReadOnly source.
-- [ ] Add tests for ExecuteOnly source, ReadOnly destination, undersized destination, and mixed array/string operands.
-- [ ] Assert failure preserves operands and destination bytes.
-- [ ] Update this plan, cumulative status, and development log.
+- [x] Add string-to-string copy implementation with source snapshot.
+- [x] Add tests for ordinary string copy, overlapping views in both directions, and ReadOnly source.
+- [x] Add tests for ExecuteOnly/NoAccess source, ReadOnly destination, undersized destination, and mixed array/string operands.
+- [x] Assert failure preserves operands and destination bytes.
+- [x] Update this plan, cumulative status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution status.
 - [ ] Inspect push CI; infrastructure failures remain non-blocking.
 
