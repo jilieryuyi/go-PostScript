@@ -1313,3 +1313,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-exhaustive-unsupported-types-increment-173.md。
 - [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待真实执行；不宣称通过。
 - 测试提交：8e5b640457cb5350b10f6ce12839c08aad4310f2；计划提交：84d3118b9511f0c555ed7881fbfbd688e1320220。
+
+- 测试代码提交后复核发现生成的换行转义问题，已在提交 5850ed0e、ebc79c19 修正；再次读取仓库确认测试函数中的源码换行正常。Go 编译和测试仍未执行。
