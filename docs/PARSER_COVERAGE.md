@@ -6,3 +6,10 @@
 - Asserted both nodes materialize empty, the following sibling integer 73 is preserved, and mutating one node's child slice does not affect the other.
 - Test commit: `9e3fb9eedc52f4919502642fbfbcd863da186aee`; plan: `docs/plans/2026-12-18-parser-coverage-increment-98.md`.
 - Test execution and Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 98 — exact CI evidence
+
+- Go CI Run `50288478771` (#1612), Job `155112342884`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Runner Diagnostic Run `50288478629` (#1226), Job `155112341685`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- No Go test output or coverage artifact is available. The regression remains execution-unverified; Parser/Lexer 100.0% statement coverage remains unmeasured and unaccepted.
