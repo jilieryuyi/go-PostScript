@@ -10,7 +10,7 @@ Exercise repeated over-capacity CopyFrom attempts, prove failure atomicity acros
 - [x] Free a destination-only slot and retry the merge successfully at exact capacity.
 - [x] Grow the source again and verify a post-recovery capacity failure is also atomic.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] Go CI run 50377527032 and Runner Diagnostic run 50377527003 failed before executing steps; both job step lists are empty. Classified as runner infrastructure failure, non-blocking.
 
 ## Scope
 Test-only increment. No production implementation change unless test execution exposes a real defect. CI runner infrastructure failures remain non-blocking.
