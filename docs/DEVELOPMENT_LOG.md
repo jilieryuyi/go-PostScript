@@ -1528,3 +1528,12 @@
 - Go CI Run 50322391558, Job 155228358252, and Runner Diagnostic Run 50322391560, Job 155228357450, completed with failure for the test commit.
 - The Jobs API returned null logs URLs and null step details for both jobs, so no actionable failure trace was available.
 - This CI result does not establish whether the new test passes or fails. Local Go validation remains unexecuted; CI failure does not block the next increment.
+
+
+### Increment 216 — Parser cyclic BOS sequence snapshot identity
+
+- Reviewed cloneTokenValueWithSeen: sequence clone pointers are inserted into the seen map before recursively cloning object values, and object-region population is marked before descending, allowing pointer cycles to close without unbounded recursion.
+- Added TestNewPreservesCyclicBOSSequenceIdentity to the existing parser/parser_test.go. The test builds A -> B -> C -> A, repeats A in the root payload, checks all edges target cloned pointers, and verifies mutation of cloned object records does not affect caller-owned records.
+- No production-code change and no new test file. Static inspection found no reproducible defect in the cycle handling path.
+- Plan: docs/plans/2026-12-18-parser-cyclic-bos-sequence-snapshot-increment-216.md.
+- Local gofmt, focused tests, go test ./..., Race, Vet, and coverage were not executed; no passing result is claimed.
