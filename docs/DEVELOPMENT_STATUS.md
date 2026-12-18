@@ -2442,3 +2442,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Go 格式与测试尚待 CI Runner 实际执行验证。
 
 - Increment 261 验证：Go CI run 50339456143、Runner Diagnostic 50339456072 均失败且 steps=0，未执行测试；本地无仓库检出目录，无法运行 gofmt/go test。
+
+
+### Increment 262 — 操作数栈与字典栈深度查询
+- [x] 标准操作符注册表新增 `count`，返回压入结果前的操作数栈深度。
+- [x] 标准操作符注册表新增 `countdictstack`，返回当前字典栈深度。
+- [x] 在现有 `vm/vm_test.go` 增加集中测试，覆盖返回值及操作数栈已满时的失败原子性。
+- [x] 无新增测试文件；测试继续按 VM 模块集中管理。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-vm-stack-depth-operators-increment-262.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未执行，不宣称通过。
+- [ ] 新提交 CI 状态待查询；CI Runner 故障不阻塞后续开发。
