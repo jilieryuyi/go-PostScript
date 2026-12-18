@@ -4027,3 +4027,12 @@
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
 
 - [x] Increment 427 Push CI 已检查：Go CI Run 50394259746 与 Runner Diagnostic Run 50394259898 均 completed/failure；Go CI Job 155480021603、Runner Job 155480021737 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；本地 gofmt、定向 object 测试和 go test ./... 尚未执行，验证状态未确认。
+
+
+### Increment 428 — Dictionary CopyFrom nested runtime access graph
+- Added TestDictionaryCopyFromPreservesNestedRuntimeObjectAccessGraph.
+- Covered a Dictionary -> *Array -> *Array -> (*String, *Dictionary) graph and asserted pointer identity at each runtime layer.
+- Restricted nested String and Dictionary permissions through destination references and verified source references observe the same restrictions and API behavior.
+- Change is limited to object/object_test.go; no production code change and no new test file.
+- Archive: docs/plans/2026-12-19-object-dictionary-copy-nested-runtime-access-graph-increment-428.md.
+- gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
