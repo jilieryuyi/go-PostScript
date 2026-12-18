@@ -8535,3 +8535,67 @@ func TestParseCompositeExecutableAttributesAreLocal(t *testing.T) {
 		t.Errorf("third top-level dictionary = %#v, want literal dictionary containing executable procedure", thirdDictionary)
 	}
 }
+
+
+// TestParseBOSArrayExecutableAttributesRemainLocal verifies that executable
+// attributes on the BOS sequence wrapper and referenced array records remain
+// independent, including when an executable name is nested below a literal
+// subsidiary array.
+func TestParseBOSArrayExecutableAttributesRemainLocal(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Executable:    true,
+		Objects: []lexer.BinaryObject{
+			{
+				Type:       9,
+				Executable: false,
+				Length:     2,
+				Value:      lexer.BinaryArrayReference{Offset: 1, Length: 2},
+			},
+			{
+				Type:       9,
+				Executable: false,
+				Length:     1,
+				Value:      lexer.BinaryArrayReference{Offset: 3, Length: 1},
+			},
+			{Type: 3, Executable: true, Value: "run", Length: 3},
+			{Type: 3, Executable: false, Value: "literal", Length: 7},
+		},
+	}
+	program, err := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq},
+		{Kind: lexer.EOF},
+	}).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("top-level nodes = %d, want 1", len(program.Nodes))
+	}
+	wrapper := program.Nodes[0]
+	if wrapper.Kind != ArrayNode || !wrapper.Executable || len(wrapper.Children) != 1 {
+		t.Fatalf("BOS wrapper = %#v, want executable wrapper with one top-level object", wrapper)
+	}
+
+	rootArray := wrapper.Children[0]
+	if rootArray.Kind != ArrayNode || rootArray.Executable || len(rootArray.Children) != 2 {
+		t.Fatalf("root referenced array = %#v, want literal array with two children", rootArray)
+	}
+	nestedArray := rootArray.Children[0]
+	if nestedArray.Kind != ArrayNode || nestedArray.Executable || len(nestedArray.Children) != 1 {
+		t.Fatalf("nested referenced array = %#v, want literal one-element array", nestedArray)
+	}
+	literal := nestedArray.Children[0]
+	if literal.Kind != AtomNode || literal.Token.Kind != lexer.LiteralName || literal.Token.Value != "literal" || literal.Executable {
+		t.Errorf("nested literal name = %#v, want non-executable literal name", literal)
+	}
+
+	executable := rootArray.Children[1]
+	if executable.Kind != AtomNode || executable.Token.Kind != lexer.Name || executable.Token.Value != "run" || !executable.Executable {
+		t.Errorf("sibling executable name = %#v, want executable name run", executable)
+	}
+	if !wrapper.Executable || rootArray.Executable || nestedArray.Executable || !executable.Executable {
+		t.Errorf("execution attributes leaked across BOS nodes: wrapper=%t root=%t nested=%t name=%t",
+			wrapper.Executable, rootArray.Executable, nestedArray.Executable, executable.Executable)
+	}
+}
