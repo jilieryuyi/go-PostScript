@@ -6958,3 +6958,87 @@ func TestLexerByteClassifiersCoverEveryByte(t *testing.T) {
 		}
 	}
 }
+
+
+func TestAdvanceOpaqueMatchesEverySegmentation(t *testing.T) {
+	var check func([]byte)
+	check = func(source []byte) {
+		want := Position{Offset: len(source), Line: 1, Column: 1}
+		for i := 0; i < len(source); {
+			switch source[i] {
+			case '\r':
+				want.Line++
+				want.Column = 1
+				i++
+				if i < len(source) && source[i] == '\n' {
+					i++
+				}
+			case '\n':
+				want.Line++
+				want.Column = 1
+				i++
+			default:
+				want.Column++
+				i++
+			}
+		}
+
+		whole := New(source)
+		whole.advanceOpaque(len(source))
+		if got := whole.position(); got != want {
+			t.Fatalf("whole advance for %q = %+v, want %+v", source, got, want)
+		}
+
+		// Exercise every possible partition of the same byte sequence.
+		partitions := 1
+		if len(source) > 1 {
+			partitions = 1 << (len(source) - 1)
+		}
+		for mask := 0; mask < partitions; mask++ {
+			l := New(source)
+			start := 0
+			for i := 1; i < len(source); i++ {
+				if mask&(1<<(i-1)) != 0 {
+					l.advanceOpaque(i - start)
+					start = i
+				}
+			}
+			l.advanceOpaque(len(source) - start)
+			if got := l.position(); got != want {
+				t.Errorf("partition %0*b for %q = %+v, want %+v", max(1, len(source)-1), mask, source, got, want)
+			}
+		}
+	}
+
+	var generate func([]byte, int)
+	generate = func(prefix []byte, remaining int) {
+		check(prefix)
+		if remaining == 0 {
+			return
+		}
+		for _, b := range []byte{'x', '\r', '\n'} {
+			next := append(append([]byte(nil), prefix...), b)
+			generate(next, remaining-1)
+		}
+	}
+	generate(nil, 5)
+}
+
+func TestAdvanceOpaqueBoundsAndNoOpCases(t *testing.T) {
+	l := New([]byte("a\r\nb"))
+	l.advanceOpaque(0)
+	l.advanceOpaque(-3)
+	if got, want := l.position(), (Position{Offset: 0, Line: 1, Column: 1}); got != want {
+		t.Fatalf("position after no-op advances = %+v, want %+v", got, want)
+	}
+	l.advanceOpaque(math.MaxInt)
+	if got, want := l.position(), (Position{Offset: 4, Line: 2, Column: 2}); got != want {
+		t.Fatalf("position after oversized advance = %+v, want %+v", got, want)
+	}
+	l.advanceOpaque(1)
+	if got, want := l.position(), (Position{Offset: 4, Line: 2, Column: 2}); got != want {
+		t.Fatalf("position after EOF advance = %+v, want %+v", got, want)
+	}
+	var nilLexer *Lexer
+	nilLexer.advanceOpaque(math.MaxInt)
+}
