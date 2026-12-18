@@ -699,8 +699,15 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		if path[index] {
 			return node, nil
 		}
+		previousMark, hadPreviousMark := path[index]
 		path[index] = true
-		defer delete(path, index)
+		defer func() {
+			if hadPreviousMark {
+				path[index] = previousMark
+			} else {
+				delete(path, index)
+			}
+		}()
 		for i := 0; i < ref.Length; i++ {
 			child, err := binaryObjectNode(seq, ref.Offset+i, path, depth+1, start, end, maxDepth)
 			if err != nil {
