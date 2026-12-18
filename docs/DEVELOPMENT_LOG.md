@@ -3546,3 +3546,10 @@
 - Go CI run 50380755641 and Runner Diagnostic run 50380755772 both failed with empty job step lists; no test command ran.
 - Classified as CI/runner infrastructure failure, not a code test failure; development remains non-blocking.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
+
+
+### Increment 380 — Numeric alias delete and CopyFrom lifecycle
+- Added TestDictionaryDeleteNumericAliasThenCopyFromDeduplicatesAndReinsertsAtTail to object/object_test.go; no new test file and no production-code changes.
+- Covered deletion through a numeric alias, order compaction/backing-array reuse, normalization of legacy Integer/Real duplicate source keys, deterministic last-value-wins semantics, reinsertion order, alias lookup/replacement at full logical capacity, and detached Entries snapshots.
+- Plan: docs/plans/2026-12-19-dictionary-numeric-alias-delete-copyfrom-lifecycle-increment-380.md.
+- gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; validation remains unverified.
