@@ -2939,7 +2939,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证构造拒绝时字典栈内容、永久字典元数据和原有 Context.ExecutionStack 指针不变。
 - [x] 计划归档：`docs/plans/2026-12-19-interpreter-construction-preflight-increment-297.md`。
 - [ ] gofmt、定向构造测试和 `go test ./...` 尚未执行。
-- [ ] Go CI 与 Runner Diagnostic 最终状态待 workflow 完成后记录。
+- [x] Go CI 与 Runner Diagnostic 均已完成但失败；Job steps 列表为空，无法确认根因，不将失败归因于代码或基础设施。
 
 - 生产代码提交：`9ea216c7e3d55dd5a070a38c02734bf9c04a7f5d`。
 - 测试提交：`55c34613bb624c9132eeb19d0b1bd6082416776e`。
