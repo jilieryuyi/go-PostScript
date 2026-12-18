@@ -17,7 +17,7 @@ Exercise the region-expansion path in `prepareTokenSliceClones` when multiple sl
 ## Completion
 
 - [x] Source and existing overlap tests reviewed.
-- [x] Regression test added to the module's existing test file.
+- [x] Existing regression test strengthened in the module's existing test file.
 - [x] Clone aliasing and source-isolation assertions included.
 - [ ] Run Parser tests and collect a real coverprofile.
 - [ ] Confirm impact on statement coverage and update the uncovered-branch inventory.
