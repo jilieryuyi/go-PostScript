@@ -9668,6 +9668,25 @@ func TestDictionaryCopyOperatorCapacityAliasMergeAndOverflowAreAtomic(t *testing
 		if err := registry.Execute("copy", context); err == nil { t.Fatal("copy unexpectedly exceeded destination capacity") }
 		if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) { t.Fatal("overflow failure changed operands") }
 		if !reflect.DeepEqual(destination.Entries(), beforeEntries) { t.Fatal("overflow failure changed destination") }
+
+		// Repair the destination without rebuilding the operand stack, then
+		// retry the same copy. A failed attempt must not poison later execution.
+		if _, found, err := destination.Delete(object.Object{Kind: object.LiteralNameKind, Value: "kept"}); err != nil || !found {
+			t.Fatalf("remove destination-only entry before retry: found=%v err=%v", found, err)
+		}
+		if err := registry.Execute("copy", context); err != nil {
+			t.Fatalf("copy retry after freeing capacity failed: %v", err)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("successful retry operand depth=%d; want 1", context.OperandStack.Len())
+		}
+		result, err := context.OperandStack.Peek(0)
+		if err != nil || result.Kind != object.DictionaryKind || result.Value != destination {
+			t.Fatalf("successful retry result=%#v err=%v; want destination", result, err)
+		}
+		if got, found, err := destination.Get(object.Object{Kind: object.LiteralNameKind, Value: "new"}); err != nil || !found || got.Value != int64(8) {
+			t.Fatalf("retried copy source entry=%#v found=%v err=%v; want 8", got, found, err)
+		}
 	})
 }
 
