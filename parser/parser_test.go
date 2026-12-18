@@ -7005,8 +7005,16 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		if program != nil {
 			t.Fatalf("program = %#v, want nil on lexical error", program)
 		}
-		if _, ok := err.(*lexer.LexError); !ok {
-			t.Fatalf("error type = %T, want *lexer.LexError", err)
+		lexErr, ok := err.(*lexer.LexError)
+		if !ok {
+			t.Fatalf("error type = %T (%v), want *lexer.LexError", err, err)
+		}
+		wantPosition := (lexer.Position{Offset: 0, Line: 1, Column: 1})
+		if lexErr.Position != wantPosition {
+			t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+		}
+		if lexErr.Message != "unterminated string" {
+			t.Errorf("lexical error message = %q, want %q", lexErr.Message, "unterminated string")
 		}
 	})
 
