@@ -3468,3 +3468,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-vm-nested-scope-key-alias-increment-330.md`。
 - [ ] CI 待检查；runner 故障不阻塞开发。
 - 测试提交：`0b0fd070a7eca83f13dbc4ea095fbd5858c42d1a`。
+
+
+### Increment 330 — CI 与验证结果补充
+- [x] 初始测试提交 `0b0fd070a7eca83f13dbc4ea095fbd5858c42d1a` 的 Go CI run `50367082151`、Runner Diagnostic run `50367081935` 均失败；Job `155383917237`、`155383915777` 均无 steps/logs。
+- [x] 复核测试初始化路径后，补充 `InitializeDictionaries(registry)`，确保 def/store 回归测试实际运行在已初始化的 userdict 上；修正提交 `6e15bbe25d7ead934ebc16c3b0373f9fdb1cd12b`。
+- [ ] 修正提交当前未返回关联 workflow runs；gofmt、定向 VM 测试及 `go test ./...` 均未实际执行，验证仍未确认。
