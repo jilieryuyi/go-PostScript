@@ -3777,3 +3777,12 @@
 - gofmt and Go tests have not yet been executed; validation remains unverified.
 
 - CI follow-up: Runner Diagnostic run 50386633086 and Go CI run 50386633072 both failed with job `steps=null`; no validation steps ran. Local gofmt and test execution remain unverified.
+
+
+### Increment 403 — VM Array copy 浅拷贝与对象身份
+- Added managed-array and inline-Children tests asserting shallow element-copy semantics: nested array payload pointers and procedure Children backing storage retain identity.
+- Asserted that a longer destination keeps its tail elements unchanged, and that both managed and inline array self-copy preserve content and destination identity.
+- Audited source snapshots and destination writes; the existing Object value-copy behavior satisfies these semantics, so no production change was needed.
+- Reused the existing VM test file; no new test file.
+- Plan archive: `docs/plans/2026-12-19-vm-array-copy-object-identity-increment-403.md`.
+- gofmt and Go tests have not yet been executed; validation remains unverified.
