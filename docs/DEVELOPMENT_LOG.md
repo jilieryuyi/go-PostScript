@@ -2468,3 +2468,13 @@
 - Plan: `docs/plans/2026-12-19-control-flow-cleanup-budget-reuse-increment-299.md`.
 - Test commits: `aff261f0c31e20f78019d28197790668264b9cf6`, `e716f6135542a9bad1472bbeedbc63c612a60658`.
 - Validation: test diff inspected; gofmt and Go tests not executed. Go CI and Runner Diagnostic failed for both test commits; root cause unknown. CI failure is non-blocking.
+
+
+### Increment 300 — Nested control unwind and dictionary-scope recovery
+- Audited nested stopped/loop behavior and deferred dictionary-stack rollback.
+- Added `TestStoppedUnwindsActiveLoopAndResumesOutsideScope`: verifies stop inside a loop removes pending loop work up to the nearest stopped marker, returns true, and resumes execution after the stopped expression.
+- Added `TestExecuteErrorAfterBeginRestoresDictionaryScopeButKeepsCompletedOperands`: verifies a runtime error after begin restores the dictionary stack and clears pending execution work while preserving already-completed operand effects; the same interpreter then executes successfully again.
+- No production change was necessary. Operand-stack effects before an error remain intentionally non-transactional.
+- Plan: `docs/plans/2026-12-19-nested-control-unwind-dictionary-recovery-increment-300.md`.
+- Test commit: `71901ac2543f24d2966a5c8b94831860b96b6da6`.
+- Validation: test diff inspected; local gofmt and Go tests not executed. Go CI run 1948 failed with no detailed job output; Runner Diagnostic run 1562 was queued at last check.
