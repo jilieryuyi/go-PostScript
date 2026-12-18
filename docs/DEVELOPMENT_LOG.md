@@ -4233,3 +4233,11 @@
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation is unverified.
 
 - [x] Push CI 已检查：Go CI Run `50398526622` 与 Runner Diagnostic Run `50398526518` 均 completed/failure；Job `155494627262`、`155494626027` 的 `steps=null`、`logs_url=null`，无法确认测试是否执行及失败原因。CI 异常不阻塞后续开发；本地 gofmt、定向 object 测试及 `go test ./...` 未执行，验证未确认。
+
+
+### Increment 446 — Dictionary.CopyFrom composite payload aliases
+- Added `TestDictionaryCopyFromPreservesCompositePayloadAliases` to `object/object_test.go`.
+- Verified replacement/append order, shallow Array/String runtime references, structural Children backing alias, and independent source/destination dictionary membership.
+- Test commit: `b031db32abdeddea2650770e2b985cfee2b129ae`; plan archived at `docs/plans/2026-12-19-object-dictionary-copyfrom-composite-aliases-increment-446.md`.
+- No production changes and no new test file.
+- Local gofmt, focused object tests, and `go test ./...` not executed; validation unverified.
