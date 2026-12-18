@@ -11762,3 +11762,113 @@ func TestParseSharedNestedBOSRecordsFromDistinctTokenRoots(t *testing.T) {
 		t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
+
+
+// TestParseSharedCyclicBOSRootsAcrossTokens verifies that independent BOS
+// tokens expand different declared roots into the same cyclic object graph
+// without sharing cycle state or materialized AST nodes.
+func TestParseSharedCyclicBOSRootsAcrossTokens(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 1, Value: int64(53)},
+		},
+	}
+	firstStart := lexer.Position{Offset: 51, Line: 5, Column: 2}
+	firstEnd := lexer.Position{Offset: 59, Line: 5, Column: 10}
+	secondStart := lexer.Position{Offset: 91, Line: 9, Column: 2}
+	secondEnd := lexer.Position{Offset: 99, Line: 9, Column: 10}
+	makeTokens := func() []lexer.Token {
+		return []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: firstStart, End: firstEnd},
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: secondStart, End: secondEnd},
+			{Kind: lexer.EOF},
+		}
+	}
+
+	t.Run("both roots close their own cycle at exact depth boundary", func(t *testing.T) {
+		p := NewWithMaxDepth(makeTokens(), 5)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() at exact cycle depth boundary: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("program = %#v, want two BOS token nodes", program)
+		}
+		for tokenIndex, wrapper := range program.Nodes {
+			if wrapper.Kind != ArrayNode || len(wrapper.Children) != 2 {
+				t.Fatalf("token %d wrapper = %#v, want two declared roots", tokenIndex, wrapper)
+			}
+			outer, direct := wrapper.Children[0], wrapper.Children[1]
+			if outer.Kind != ArrayNode || len(outer.Children) != 1 {
+				t.Fatalf("token %d outer root = %#v, want one shared-graph child", tokenIndex, outer)
+			}
+			sharedFromOuter := outer.Children[0]
+			if sharedFromOuter.Kind != ArrayNode || len(sharedFromOuter.Children) != 2 {
+				t.Fatalf("token %d shared outer entry = %#v, want cycle and integer siblings", tokenIndex, sharedFromOuter)
+			}
+			cycleFromOuter := sharedFromOuter.Children[0]
+			if cycleFromOuter.Kind != ArrayNode || len(cycleFromOuter.Children) != 1 ||
+				cycleFromOuter.Children[0].Kind != ArrayNode || len(cycleFromOuter.Children[0].Children) != 0 {
+				t.Fatalf("token %d outer-entry cycle = %#v, want finite B -> C -> B closure", tokenIndex, cycleFromOuter)
+			}
+			leafFromOuter := sharedFromOuter.Children[1]
+			if leafFromOuter.Kind != AtomNode || leafFromOuter.Token.Kind != lexer.Integer || leafFromOuter.Token.Value != int64(53) {
+				t.Fatalf("token %d outer-entry sibling = %#v, want integer 53", tokenIndex, leafFromOuter)
+			}
+			if direct.Kind != ArrayNode || len(direct.Children) != 2 {
+				t.Fatalf("token %d direct root = %#v, want cycle and integer siblings", tokenIndex, direct)
+			}
+			cycleFromDirect := direct.Children[0]
+			if cycleFromDirect.Kind != ArrayNode || len(cycleFromDirect.Children) != 1 ||
+				cycleFromDirect.Children[0].Kind != ArrayNode || len(cycleFromDirect.Children[0].Children) != 0 {
+				t.Fatalf("token %d direct-entry cycle = %#v, want finite C -> B -> C closure", tokenIndex, cycleFromDirect)
+			}
+			leafFromDirect := direct.Children[1]
+			if leafFromDirect.Kind != AtomNode || leafFromDirect.Token.Kind != lexer.Integer || leafFromDirect.Token.Value != int64(53) {
+				t.Fatalf("token %d direct-entry sibling = %#v, want integer 53", tokenIndex, leafFromDirect)
+			}
+			wantStart, wantEnd := firstStart, firstEnd
+			if tokenIndex == 1 {
+				wantStart, wantEnd = secondStart, secondEnd
+			}
+			if wrapper.Token.Start != wantStart || wrapper.Token.End != wantEnd {
+				t.Errorf("token %d span = %+v..%+v, want %+v..%+v", tokenIndex, wrapper.Token.Start, wrapper.Token.End, wantStart, wantEnd)
+			}
+		}
+
+		firstCycle := &program.Nodes[0].Children[0].Children[0].Children[0]
+		secondCycle := &program.Nodes[1].Children[0].Children[0].Children[0]
+		if firstCycle == secondCycle {
+			t.Fatal("independent BOS tokens unexpectedly share a cycle-closure AST node")
+		}
+		firstCycle.Token.Text = "mutated-first-cycle"
+		if secondCycle.Token.Text == "mutated-first-cycle" {
+			t.Fatal("mutating first token's cycle node changed second token's AST")
+		}
+		if p.pos != 2 || p.depth != 0 {
+			t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
+		}
+	})
+
+	t.Run("one below the deepest cycle closure fails atomically", func(t *testing.T) {
+		p := NewWithMaxDepth(makeTokens(), 4)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() program = %#v, want nil on depth failure", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+			t.Fatalf("Parse() error = %#v, want binary-object depth SyntaxError", err)
+		}
+		if syntaxErr.Position != firstStart {
+			t.Errorf("depth error position = %+v, want first token position %+v", syntaxErr.Position, firstStart)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Errorf("parser state after depth failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
+}
