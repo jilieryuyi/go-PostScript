@@ -3,7 +3,6 @@ package object
 import (
 	"fmt"
 	"math"
-	"reflect"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
 )
@@ -129,41 +128,49 @@ func (d *Dictionary) CopyFrom(source *Dictionary) error {
 		return nil
 	}
 
-	entries := source.Entries()
-	additional := 0
-	for _, entry := range entries {
+	// Normalize and deduplicate the source before calculating capacity. This
+	// also makes CopyFrom deterministic for snapshots produced by older
+	// implementations or assembled internally with equivalent key aliases.
+	sourceEntries := source.Entries()
+	normalizedSource := make([]Entry, 0, len(sourceEntries))
+	for _, entry := range sourceEntries {
 		if err := validateDictionaryKey(entry.Key); err != nil {
 			return err
 		}
+		entry.Key = canonicalDictionaryKey(entry.Key)
 		found := false
-		for _, existing := range d.entries {
-			if equalDictionaryKey(existing.Key, entry.Key) {
+		for i := range normalizedSource {
+			if equalDictionaryKey(normalizedSource[i].Key, entry.Key) {
+				normalizedSource[i].Value = entry.Value
 				found = true
 				break
 			}
 		}
 		if !found {
-			additional++
+			normalizedSource = append(normalizedSource, entry)
 		}
 	}
-	if additional > d.capacity-len(d.entries) {
-		return fmt.Errorf("object: dictionary copy requires %d additional entries but only %d slots remain", additional, d.capacity-len(d.entries))
-	}
 
-	for _, entry := range entries {
+	// Build the complete result off to the side. A failed capacity check or
+	// invalid source key must leave the destination untouched.
+	candidate := d.Entries()
+	for _, entry := range normalizedSource {
 		replaced := false
-		for i := range d.entries {
-			if equalDictionaryKey(d.entries[i].Key, entry.Key) {
-				d.entries[i].Value = entry.Value
+		for i := range candidate {
+			if equalDictionaryKey(candidate[i].Key, entry.Key) {
+				candidate[i].Value = entry.Value
 				replaced = true
 				break
 			}
 		}
 		if !replaced {
-			entry.Key = canonicalDictionaryKey(entry.Key)
-			d.entries = append(d.entries, entry)
+			candidate = append(candidate, entry)
 		}
 	}
+	if len(candidate) > d.capacity {
+		return fmt.Errorf("object: dictionary copy requires %d entries but capacity is %d", len(candidate), d.capacity)
+	}
+	d.entries = candidate
 	return nil
 }
 
@@ -288,7 +295,7 @@ func equalDictionaryKey(left, right Object) bool {
 	}
 	switch left.Kind {
 	case NullKind:
-		return true
+		return false
 	case IntegerKind:
 		l, lok := left.Value.(int64)
 		r, rok := right.Value.(int64)
@@ -306,7 +313,9 @@ func equalDictionaryKey(left, right Object) bool {
 		r, rok := right.Value.(string)
 		return lok && rok && l == r
 	case EncodedNameKind:
-		return reflect.DeepEqual(left.Value, right.Value)
+		// Valid encoded names are resolved by dictionaryName above. An
+		// unresolved or malformed payload has no comparable dictionary identity.
+		return false
 	default:
 		return false
 	}
