@@ -4054,3 +4054,53 @@ func TestInterpreterErrorClearsExecutionReferencesAndCanBeReused(t *testing.T) {
 	if context.ExecutionStack != previous { t.Fatal("context execution stack was not restored after reuse") }
 	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack after reuse = %d, want 0", got) }
 }
+
+
+func TestInterpreterExecutionBudgetExhaustionClearsNestedControlMarkers(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 1)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.ProcedureKind, Children: []object.Object{}},
+			{Kind: object.NameKind, Value: "stopped", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute error = %v, want ErrExecutionLimit", err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack after budget exhaustion = %d, want 0", got) }
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if value.Kind != object.InvalidKind || value.Value != nil || value.Executable || value.Children != nil {
+			t.Fatalf("execution backing slot %d retained marker/object: %#v", index, value)
+		}
+	}
+	if got := context.DictionaryStack.Len(); got != 2 { t.Fatalf("dictionary stack depth = %d, want initial 2", got) }
+}
+
+func TestInterpreterLoopCapacityFailurePreservesProcedureOperand(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 2)
+	if err != nil { t.Fatal(err) }
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		procedure,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("Execute error = %v, want ErrStackOverflow", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 { t.Fatalf("operand depth = %d, want preserved procedure", got) }
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.ProcedureKind || len(got.Children) != 2 {
+		t.Fatalf("procedure operand after capacity failure = %#v, %v", got, err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack after capacity failure = %d, want 0", got) }
+	if got := context.DictionaryStack.Len(); got != 2 { t.Fatalf("dictionary stack depth = %d, want initial 2", got) }
+}
