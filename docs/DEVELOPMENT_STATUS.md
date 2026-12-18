@@ -1697,3 +1697,4 @@
 - `cvs` / `cvrs` 因字符串缓冲区及返回子串语义需独立确认，明确延期到后续增量，不用近似实现。
 - 尚未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不宣称测试通过。
 - 计划归档：`docs/plans/2026-12-18-vm-object-conversions-increment-85.md`。
+- Increment 85 CI：Go CI `50274324296` 与 Runner Diagnostic `50274324400` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`）；本地 Go 1.23.2 可用，但 `git ls-remote` 因无法解析 github.com 失败，未执行 Go 测试。
