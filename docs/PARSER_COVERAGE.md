@@ -85,3 +85,12 @@
 - Reused the existing Parser test file and test function; no production changes or new test files.
 - Plan: `docs/plans/2026-12-18-parser-coverage-increment-104.md`.
 - Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 105 — path restoration after cycle depth rejection
+
+- Extended the existing path-restoration test with a two-array mutual cycle and caller-owned false marks on both active recursion frames, plus unrelated true/false entries.
+- Verified maxDepth 2 rejects the cycle-closing node at depth 3 with the expected SyntaxError and restores the exact caller map; retrying the same graph/map at maxDepth 3 closes the cycle finitely and preserves all marks.
+- Reused the existing Parser test file/function; no production changes or new test files.
+- Plan: docs/plans/2026-12-18-parser-coverage-increment-105.md.
+- Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
