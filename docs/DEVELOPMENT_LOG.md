@@ -864,3 +864,14 @@
 - Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
 
 - Post-write source review caught escaped newline text in the generated test block; corrected in commits 5850ed0ef3d7828eeba4a084b7fdb68fbcc45ca1 and ebc79c19bdbf0195bffbdc0c7c5fa8ff953e37a3. Re-fetched source confirms normal Go line breaks; compile/test execution remains pending.
+
+
+### Increment 174 — BOS fixed-point scale matrix
+
+- Added TestDecodeBinaryObjectSequenceFixedPointScaleMatrix in lexer/lexer_test.go.
+- Covers all 31 non-zero fixed-point scales, five signed mantissas (MinInt32, -1, 0, 1, MaxInt32), and four BOS token variants (128–131): 620 subtests.
+- Asserts exact float64 decoding via math.Ldexp, object count/type, and retained scale metadata.
+- Reuses the existing bosObject helper; no production changes or additional test files.
+- Plan: docs/plans/2026-12-18-bos-fixed-point-scale-matrix-increment-174.md.
+- Test commits: b2d2cd66fe2b76652b34948d1d63168fec34fcb0 and 57f3f3ab780dc21d095b6be2d1b1c327b18f7144; plan commit: a76342b170bc519914663887fe1877a45bbace85.
+- Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
