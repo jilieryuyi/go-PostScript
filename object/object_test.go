@@ -8922,3 +8922,107 @@ func TestDictionaryEntriesShallowCompositeSnapshotContract(t *testing.T) {
 		t.Fatalf("shared structural Children = %#v found=%v err=%v; want child 11", storedStructural.Children, found, err)
 	}
 }
+
+
+func TestDictionaryCopyFromPreservesCompositePayloadAliases(t *testing.T) {
+	source, err := NewDictionary(4)
+	if err != nil {
+		t.Fatalf("NewDictionary source: %v", err)
+	}
+	destination, err := NewDictionary(4)
+	if err != nil {
+		t.Fatalf("NewDictionary destination: %v", err)
+	}
+
+	sharedArrayKey := Object{Kind: LiteralNameKind, Value: "shared-array"}
+	sourceStringKey := Object{Kind: LiteralNameKind, Value: "source-string"}
+	structuralKey := Object{Kind: LiteralNameKind, Value: "structural"}
+	destinationOnlyKey := Object{Kind: LiteralNameKind, Value: "destination-only"}
+
+	sharedArray := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+	sourceString := NewString([]byte("source"))
+	structural := Object{Kind: ProcedureKind, Children: []Object{
+		{Kind: IntegerKind, Value: int64(7)},
+		{Kind: LiteralNameKind, Value: "nested"},
+	}}
+	if err := source.Put(sharedArrayKey, Object{Kind: ArrayKind, Value: sharedArray}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sourceStringKey, Object{Kind: StringKind, Value: sourceString}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(structuralKey, structural); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(destinationOnlyKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(sharedArrayKey, Object{Kind: ArrayKind, Value: ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(99)}})}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom: %v", err)
+	}
+
+	entries := destination.Entries()
+	wantOrder := []string{"destination-only", "shared-array", "source-string", "structural"}
+	if len(entries) != len(wantOrder) {
+		t.Fatalf("destination entry count = %d, want %d", len(entries), len(wantOrder))
+	}
+	for i, want := range wantOrder {
+		if entries[i].Key.Value != want {
+			t.Errorf("destination entry %d key = %v, want %q", i, entries[i].Key.Value, want)
+		}
+	}
+
+	// CopyFrom replaces the matching value and appends source-only keys, but
+	// the copied Object payloads deliberately retain shallow composite aliases.
+	if err := sharedArray.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatalf("mutate source Array: %v", err)
+	}
+	copiedArray, found, err := destination.Get(sharedArrayKey)
+	if err != nil || !found {
+		t.Fatalf("Get copied Array: found=%v err=%v", found, err)
+	}
+	arrayElement, err := copiedArray.Value.(*Array).Get(0)
+	if err != nil || arrayElement.Value != int64(2) {
+		t.Fatalf("copied Array payload = %#v, %v; want shared value 2", arrayElement, err)
+	}
+
+	copiedString, found, err := destination.Get(sourceStringKey)
+	if err != nil || !found {
+		t.Fatalf("Get copied String: found=%v err=%v", found, err)
+	}
+	if err := copiedString.Value.(*String).Put(0, 'S'); err != nil {
+		t.Fatalf("mutate copied String: %v", err)
+	}
+	sourceText, err := sourceString.Text()
+	if err != nil || sourceText != "Source" {
+		t.Fatalf("source String after destination mutation = %q, %v; want Source", sourceText, err)
+	}
+
+	structural.Children[1].Value = "changed"
+	copiedStructural, found, err := destination.Get(structuralKey)
+	if err != nil || !found || copiedStructural.Children[1].Value != "changed" {
+		t.Fatalf("copied structural Children = %#v found=%v err=%v; want shared child", copiedStructural.Children, found, err)
+	}
+
+	// Dictionary membership is copied into independent entry slices even
+	// though composite payloads are shared.
+	if _, found, err := source.Get(destinationOnlyKey); err != nil || found {
+		t.Fatalf("destination-only key leaked into source: found=%v err=%v", found, err)
+	}
+	if _, found, err := source.Delete(sourceStringKey); err != nil || !found {
+		t.Fatalf("Delete source-only entry: found=%v err=%v", found, err)
+	}
+	if _, found, err := destination.Get(sourceStringKey); err != nil || !found {
+		t.Fatalf("source deletion changed destination membership: found=%v err=%v", found, err)
+	}
+	if _, found, err := destination.Delete(destinationOnlyKey); err != nil || !found {
+		t.Fatalf("Delete destination-only entry: found=%v err=%v", found, err)
+	}
+	if _, found, err := source.Get(destinationOnlyKey); err != nil || found {
+		t.Fatalf("destination deletion changed source membership: found=%v err=%v", found, err)
+	}
+}
