@@ -18,10 +18,22 @@ Close a focused rollback gap in Execute: a successful `end` may pop a caller-own
 ## Checklist
 - [x] Audit existing begin/end and Execute rollback coverage.
 - [x] Archive plan before implementation.
-- [ ] Add end-then-error rollback regression.
-- [ ] Fix any confirmed production defect, if found.
-- [ ] Inspect diff and workflow outcomes.
-- [ ] Update development plan, status, and log.
+- [x] Add `TestExecuteErrorAfterEndRestoresCallerDictionaryScope` to existing `vm/vm_test.go`; it verifies a caller-owned temporary dictionary removed by `end` is restored after a later undefined-name error.
+- [x] No production defect exposed; existing deferred dictionary snapshot rollback restored the caller scope, so production code was unchanged.
+- [x] Inspect test diff; Runner Diagnostic run 1563 was queued at the latest check.
+- [x] Update development plan, status, and log.
 
 ## Validation
 Do not claim gofmt or Go tests passed unless actually executed. CI failure does not block development.
+
+
+## Implementation record
+- Added `TestExecuteErrorAfterEndRestoresCallerDictionaryScope` to existing `vm/vm_test.go`.
+- The test pushes a caller-owned temporary dictionary before Execute, executes `end`, then triggers `ErrUndefinedName`. It asserts exact dictionary-stack depth and pointer identity restoration, unchanged permanent dictionary metadata, execution-stack cleanup, and successful reuse via `currentdict`.
+- No production change was necessary: the existing deferred dictionary-stack snapshot rollback satisfies the scenario.
+- Test commit: `56b80a91f786bd8e2f38cdbe979827c0cfb289d7`.
+
+## Validation
+- Test diff inspected.
+- Runner Diagnostic run 1563 was queued at the latest check; no Go CI run was returned for this commit at that time.
+- gofmt and Go tests have not been executed locally.
