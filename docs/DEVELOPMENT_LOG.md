@@ -4188,3 +4188,13 @@
 - gofmt, focused object tests, and go test ./... were not executed; validation remains unverified.
 
 - [x] Push CI 已检查：Go CI Run 50397346400 与 Runner Diagnostic Run 50397346445 均 completed/failure；Job 155490620476、155490619583 的 steps=null，日志下载返回 BlobNotFound，无法确认测试是否执行及失败原因。CI 异常不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
+
+### Increment 442 — Composite access transition matrix
+- Added TestCompositeAccessTransitionMatrix to object/object_test.go.
+- Covered all 16 permission transitions for Array and String.
+- Confirmed the monotonic transition contract and that rejected transitions preserve the original mode.
+- Confirmed invalid enum values 4 and 255 are rejected without state mutation.
+- No production code changes and no new test files.
+- Archive: docs/plans/2026-12-19-object-access-transition-matrix-increment-442.md.
+- Test commit: f993a9fe89a55c8316dc7c4bfe90bf4752cc8205; archive commit: 350a525a0d10b52f2df5678379d661072f6bdeb0.
+- gofmt, focused object tests, and go test ./... were not executed; validation remains unverified.
