@@ -282,3 +282,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Jobs API 返回 `steps=null`、`logs_url=null`；没有可用的测试步骤或日志。
 - 最终空白规范化提交未返回新的 workflow run 或 status checks。不能归因为 Go 测试代码失败，也不能声称测试通过。
 - gofmt、go test ./parser、go test ./... 和 coverprofile 仍待实际执行。
+
+
+## 2026-12-18 Parser 多个相连强连通循环分量与分阶段重试增量 110
+
+- [x] 增加两个相连强连通分量：A ↔ B 经另一条边到达 D ↔ E，F 同时指向 E；根节点另有直接进入 D 的分支。
+- [x] maxDepth 5 时验证嵌套的第二个循环分量触发深度 SyntaxError，调用方 path map 完整保留。
+- [x] 提高 maxDepth 至 8 重试，验证遍历循环分量后由末尾越界引用触发范围 SyntaxError，path map 仍完整保留。
+- [x] 修复末尾对象为整数 47，使用同一对象图和 map 再次重试，验证两个循环分量以及第二分量的嵌套/直接入口。
+- [x] 复用 `parser/parser_test.go` 既有路径恢复测试，无新增测试文件或顶层测试函数。
+- [x] 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-110.md`。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
