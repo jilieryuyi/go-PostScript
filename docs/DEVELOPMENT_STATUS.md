@@ -3780,3 +3780,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-cross-type-zero-aliases-increment-348.md`。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - 测试提交：`8e21596da1c52c076a3fc36bc1c0bcaccd0e6158`。
+
+### Increment 348 — CI 与运行验证诊断
+- [x] Go CI run `50372568376`（Job `155403033527`）与 Runner Diagnostic run `50372568297`（Job `155403032258`）均失败。
+- [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
+- [x] CI Runner/日志基础设施故障不阻塞开发。
