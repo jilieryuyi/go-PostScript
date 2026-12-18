@@ -6727,3 +6727,56 @@ func TestExecuteErrorAfterBeginRestoresDictionaryScopeButKeepsCompletedOperands(
 		t.Fatalf("reused interpreter result = %#v, %v; want integer 9", got, err)
 	}
 }
+
+
+func TestExecuteErrorAfterEndRestoresCallerDictionaryScope(t *testing.T) {
+	context, err := NewExecutionContext(12, 5, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+	if err != nil { t.Fatal(err) }
+
+	callerScope, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(callerScope); err != nil { t.Fatal(err) }
+	entriesAtEntry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	systemDictionary, userDictionary := context.SystemDictionary, context.UserDictionary
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "end", Executable: true},
+		{Kind: object.NameKind, Value: "increment-301-undefined-name", Executable: true},
+	}}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute error = %v, want ErrUndefinedName", err)
+	}
+	if context.DictionaryStack.Len() != len(entriesAtEntry) {
+		t.Fatalf("dictionary depth after failed end = %d, want %d", context.DictionaryStack.Len(), len(entriesAtEntry))
+	}
+	for index, dictionary := range entriesAtEntry {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary entry %d not restored after failed end", index)
+		}
+	}
+	if context.DictionaryStack.values[len(entriesAtEntry)-1] != callerScope {
+		t.Fatal("caller-owned temporary dictionary was not restored")
+	}
+	if context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
+		t.Fatal("permanent dictionary metadata changed after failed end")
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("execution stack was not cleaned up after failed end")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "currentdict", Executable: true},
+	}}); err != nil {
+		t.Fatalf("reuse interpreter after failed end: %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.DictionaryKind || got.Value != callerScope {
+		t.Fatalf("currentdict after rollback = %#v, %v; want caller scope", got, err)
+	}
+	if context.DictionaryStack.Len() != len(entriesAtEntry) {
+		t.Fatalf("dictionary depth after interpreter reuse = %d, want %d", context.DictionaryStack.Len(), len(entriesAtEntry))
+	}
+}
