@@ -1143,3 +1143,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Go CI #1413 and Runner Diagnostic #779 failed with no job steps or logs. Available metadata provides no evidence that Go tests, fuzzing, or coverage ran.
 - P28-04 remains pending; no repeated retry was issued for these no-step jobs.
+
+## 2026-12-18 — PostScript name escape decoder fuzz increment 29
+
+- Added `FuzzDecodeNameEscapesMatchesReference` to the existing `lexer/lexer_test.go`.
+- The fuzz oracle compares `decodeName` against an independent byte-level implementation of the PostScript `#xx` escape grammar, including malformed/truncated escape rejection.
+- No production code or additional test file was added. Go execution and coverage remain pending.
