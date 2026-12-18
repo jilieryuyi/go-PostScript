@@ -1392,3 +1392,13 @@ go test -cover ./...
 - P81-09：待真实 Lexer / Parser coverprofile，目标分别为 100.0% 语句覆盖率。
 
 - P81-08：已检查 Go CI / Runner Diagnostic（`50271127223` / `50271127206`），均为 Runner 启动前失败；已记录基础设施原因，不阻塞后续开发。
+
+
+## 增量计划 2026-12-18-82：VM 控制流
+
+归档：`docs/plans/2026-12-18-vm-control-flow-increment-82.md`
+
+- P82-01 至 P82-06：已完成。新增 if / ifelse / repeat / loop / exit / stop / stopped，内部控制标记由有界执行栈调度；测试覆盖分支、重复次数、循环退出、嵌套退出、stopped、无效操作数、空循环预算和栈容量不足。
+- P82-07：待执行 gofmt、`go test ./...`、race、vet 与 fuzz；尚无本地 Go 测试证据。
+- P82-08：待检查最新 Go CI / Runner Diagnostic。
+- P82-09：待生成 Lexer / Parser 独立 coverprofile，目标分别达到 100.0% 语句覆盖率。
