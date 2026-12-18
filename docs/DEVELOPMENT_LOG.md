@@ -642,3 +642,13 @@
 - Formatting, focused tests, full suite, and independent coverage remain pending actual execution.
 
 - CI follow-up: Go CI #1672 (run 50301064573, job 155154912324) and Runner Diagnostic #1286 (run 50301064576, job 155154911663) failed without usable steps or logs_url. No Go test success or failure is inferred; formatting, tests, and coverprofiles were not executed.
+
+## 2026-12-18 — Lexer binary-token error recovery boundaries increment 142
+
+- Added TestLexBinaryTokenErrorsLeaveDeterministicNextState in lexer/lexer_test.go.
+- Covered invalid binary Boolean payload, unresolved encoded system name, invalid fixed-point representation header, and unsupported encoded user-name token.
+- Each case checks the LexError origin and verifies that the next Next() resumes at the precise byte offset actually consumed by the failing scanner.
+- Reused the existing lexer test file; no new test file and no production code changes.
+- Plan: docs/plans/2026-12-18-lexer-binary-error-recovery-increment-142.md.
+- Test commit: 464fa8ef525646d016608bed1fb82e0ed3d289ac.
+- gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
