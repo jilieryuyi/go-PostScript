@@ -1435,6 +1435,50 @@ func TestBinaryObjectNodeCleansReferencePathAfterFailure(t *testing.T) {
 	if len(path) != 1 || !path[99] {
 		t.Fatalf("reference path after failed expansion = %#v, want only pre-existing entry 99", path)
 	}
+
+	// Successful expansion must also remove only entries introduced by the
+	// current call, leaving caller-owned path state untouched.
+	successSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 1, Value: int64(42)},
+		},
+	}
+	successPath := map[int]bool{99: true}
+	successNode, err := binaryObjectNode(successSequence, 0, successPath, 1, lexer.Position{}, lexer.Position{}, 8)
+	if err != nil {
+		t.Fatalf("successful nested expansion: %v", err)
+	}
+	if successNode.Kind != ArrayNode || len(successNode.Children) != 1 ||
+		successNode.Children[0].Token.Kind != lexer.Integer || successNode.Children[0].Token.Value != int64(42) {
+		t.Fatalf("successful nested expansion = %#v", successNode)
+	}
+	if len(successPath) != 1 || !successPath[99] {
+		t.Fatalf("reference path after successful expansion = %#v, want only pre-existing entry 99", successPath)
+	}
+
+	// The same cleanup contract applies when recursion terminates normally
+	// by recognizing a back-edge rather than by reaching a scalar leaf.
+	cycleSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		},
+	}
+	cyclePath := map[int]bool{99: true}
+	cycleNode, err := binaryObjectNode(cycleSequence, 0, cyclePath, 1, lexer.Position{}, lexer.Position{}, 8)
+	if err != nil {
+		t.Fatalf("successful cycle-closing expansion: %v", err)
+	}
+	if cycleNode.Kind != ArrayNode || len(cycleNode.Children) != 1 ||
+		cycleNode.Children[0].Kind != ArrayNode || len(cycleNode.Children[0].Children) != 1 ||
+		cycleNode.Children[0].Children[0].Kind != ArrayNode ||
+		len(cycleNode.Children[0].Children[0].Children) != 0 {
+		t.Fatalf("cycle-closing expansion = %#v", cycleNode)
+	}
+	if len(cyclePath) != 1 || !cyclePath[99] {
+		t.Fatalf("reference path after cycle-closing expansion = %#v, want only pre-existing entry 99", cyclePath)
+	}
 }
 
 func TestBinaryObjectNodeDepthBoundary(t *testing.T) {
