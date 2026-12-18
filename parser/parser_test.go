@@ -9343,3 +9343,42 @@ func TestBinaryObjectNodeFailureRestoresPreexistingReferencePathMarks(t *testing
 		t.Errorf("path after failure = %#v, want exactly the two preexisting entries", path)
 	}
 }
+
+
+// TestBinaryObjectNodeSharedMalformedLeafProducesStableErrors verifies two
+// distinct parent paths reaching one malformed shared record report the same
+// error and independently unwind their recursion marks.
+func TestBinaryObjectNodeSharedMalformedLeafProducesStableErrors(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: "malformed"},
+		},
+	}
+	start := lexer.Position{Offset: 401, Line: 31, Column: 2}
+	end := lexer.Position{Offset: 419, Line: 31, Column: 20}
+
+	paths := []map[int]bool{
+		{},
+		{},
+	}
+	var firstError string
+	for i, rootIndex := range []int{0, 1} {
+		_, err := binaryObjectNode(seq, rootIndex, paths[i], 1, start, end, 8)
+		if err == nil {
+			t.Fatalf("traversal %d error = nil, want malformed shared leaf error", i)
+		}
+		if !strings.Contains(err.Error(), "binary integer object has invalid payload") {
+			t.Fatalf("traversal %d error = %v, want malformed integer payload", i, err)
+		}
+		if i == 0 {
+			firstError = err.Error()
+		} else if err.Error() != firstError {
+			t.Errorf("shared leaf errors differ: first %q, second %q", firstError, err.Error())
+		}
+		if len(paths[i]) != 0 {
+			t.Errorf("traversal %d path after failure = %#v, want empty map", i, paths[i])
+		}
+	}
+}
