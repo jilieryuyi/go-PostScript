@@ -1296,3 +1296,9 @@
 - [x] Verified `ParseSource` preserves AST order, values, token kinds, and executable/literal semantics.
 - [x] Test remains in `parser/parser_test.go`; no production changes or extra test file. Plan: `docs/plans/2026-12-18-parser-bos-shared-inline-payload-increment-240.md`.
 - [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
+
+### Increment 241 — nested BOS arrays with inline payloads
+- [x] Added `TestParseSourceBOSNestedArraysWithInlinePayloads` covering root/nested Type 9 references plus inline Type 5 string and Type 3 literal name records.
+- [x] Verified nested AST shape, payload values/token kinds, literal semantics, and a shared string record reached through separate reference paths.
+- [x] Test remains in `parser/parser_test.go`; no production changes or extra test file. Plan: `docs/plans/2026-12-18-parser-bos-nested-array-inline-payload-increment-241.md`.
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
