@@ -514,3 +514,58 @@ func TestDictionaryDeletePreservesOrderAndReusesCapacity(t *testing.T) {
 		t.Fatalf("Delete absent key found=%v, err=%v", found, err)
 	}
 }
+
+
+func TestDictionaryAccessPermissionMatrixAndMonotonicity(t *testing.T) {
+	key := Object{Kind: LiteralNameKind, Value: "permission-key"}
+	value := Object{Kind: IntegerKind, Value: int64(41)}
+	for index, mode := range []Access{ReadWrite, ReadOnly, ExecuteOnly, NoAccess} {
+		name := []string{"readwrite", "readonly", "executeonly", "noaccess"}[index]
+		t.Run(name, func(t *testing.T) {
+			dictionary, err := NewDictionary(2)
+			if err != nil { t.Fatal(err) }
+			if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(mode); err != nil { t.Fatal(err) }
+			_, found, getErr := dictionary.Get(key)
+			readAllowed := mode == ReadWrite || mode == ReadOnly
+			if readAllowed && (getErr != nil || !found) { t.Fatalf("Get denied: found=%v err=%v", found, getErr) }
+			if !readAllowed && getErr == nil { t.Fatalf("Get allowed in mode %d", mode) }
+			putErr := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(42)})
+			writeAllowed := mode == ReadWrite
+			if writeAllowed && putErr != nil { t.Fatalf("Put denied: %v", putErr) }
+			if !writeAllowed && putErr == nil { t.Fatalf("Put allowed in mode %d", mode) }
+			_, _, deleteErr := dictionary.Delete(key)
+			if writeAllowed && deleteErr != nil { t.Fatalf("Delete denied: %v", deleteErr) }
+			if !writeAllowed && deleteErr == nil { t.Fatalf("Delete allowed in mode %d", mode) }
+			if !writeAllowed && dictionary.Len() != 1 { t.Fatalf("denied mutation changed length to %d", dictionary.Len()) }
+		})
+	}
+
+	for _, transition := range []struct {
+		name string
+		from Access
+		to Access
+		ok bool
+	}{
+		{"readwrite-to-readonly", ReadWrite, ReadOnly, true},
+		{"readwrite-to-executeonly", ReadWrite, ExecuteOnly, true},
+		{"readwrite-to-noaccess", ReadWrite, NoAccess, true},
+		{"readonly-to-noaccess", ReadOnly, NoAccess, true},
+		{"executeonly-to-noaccess", ExecuteOnly, NoAccess, true},
+		{"readonly-to-executeonly", ReadOnly, ExecuteOnly, false},
+		{"executeonly-to-readonly", ExecuteOnly, ReadOnly, false},
+		{"noaccess-to-readwrite", NoAccess, ReadWrite, false},
+	} {
+		t.Run(transition.name, func(t *testing.T) {
+			dictionary, err := NewDictionary(0)
+			if err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(transition.from); err != nil { t.Fatal(err) }
+			err = dictionary.SetAccess(transition.to)
+			if transition.ok && err != nil { t.Fatalf("valid restriction rejected: %v", err) }
+			if !transition.ok && err == nil { t.Fatal("permission escalation accepted") }
+			want := transition.from
+			if transition.ok { want = transition.to }
+			if dictionary.Access() != want { t.Fatalf("access = %d, want %d", dictionary.Access(), want) }
+		})
+	}
+}
