@@ -1245,3 +1245,14 @@ go test -cover ./...
 - P67-06：待执行全量 Go tests、race、vet、fuzz 与 Lexer / Parser coverprofile。
 - P67-07：待依据真实 coverprofile 补齐未覆盖语句，直至两个包均达到 100.0%。
 - 本增量仅完成状态与测试清单审计，不宣称测试通过或覆盖率提升；测试仍集中在 `lexer/lexer_test.go`、`parser/parser_test.go`。
+
+
+## 增量计划 2026-12-18-68：CI Runner 故障隔离
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-68.md`
+
+- P68-01 至 P68-05：已完成；检查 main 与 CI 配置，读取最新 Go CI / ubuntu-slim 诊断任务。两者均失败且 GitHub 返回 `steps: null`，说明失败发生在步骤执行前；不能归类为 Go 测试失败。复核测试仍集中于两个模块文件，不凭静态清单猜测覆盖率缺口。
+- P68-06：待后续源码变更触发重试；Runner 故障不阻塞开发。
+- P68-07：待 Runner 实际执行后跑全量测试、race、vet、fuzz 与覆盖率。
+- P68-08：待基于真实 coverprofile 补齐 Lexer / Parser 未覆盖语句，分别达到 100.0%。
+- 本轮不改 Go 源码、不新增测试文件；不宣称测试通过或覆盖率提升。
