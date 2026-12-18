@@ -2753,3 +2753,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - Increment 284 CI：Go CI run `50348233946`（job `155318349217`，`test`）和 Runner Diagnostic run `50348234031`（job `155318349380`）均失败；Job 的 `steps` 与 `logs_url` 均为空/null，没有 gofmt 或 Go 测试实际执行的证据。对应测试提交 `0271271e8385d48c57b00ef67464488cb335dc74`。验证状态保持未验证，不阻塞后续开发。
+
+
+### Increment 285 — 字典栈异常状态防护
+- [x] 新增字典栈条目完整性校验，拒绝内部 nil 字典条目。
+- [x] `Lookup` 与 `Find` 在解引用前校验所有字典条目。
+- [x] `Pop` 与 `Current` 拒绝 nil 栈顶，并保证失败时不修改栈。
+- [x] `countdictstack` 与 `dictstack` 增加执行上下文、操作数栈及字典栈校验。
+- [x] `dictstack` 遇到非法字典栈时不消费操作数、不改写目标数组。
+- [x] 修复 Increment 284 中 `InitializeDictionaries` 的 Go 文档注释位置。
+- [x] 增加 nil 条目、空/不完整上下文、Pop/Current 失败原子性测试。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-dictionary-stack-defensive-invariants-increment-285.md`。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 未执行，不标记通过；本地尝试克隆仓库时 DNS 无法解析 github.com。
+- [ ] CI 仍待基础设施恢复后验证；不因 Runner 故障阻塞后续开发。
