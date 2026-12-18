@@ -560,3 +560,15 @@
 - [x] 独立增量计划及状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和独立覆盖率门禁待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 149 — Parser mixed composite failure rollback
+
+- [x] 审计已有混合结构、同类嵌套回滚和深度边界测试，避免重复覆盖。
+- [x] 新增 TestParseMixedCompositeFailureRollsBackAndCachesError，覆盖 Array → Procedure → Dictionary → Array 混合嵌套。
+- [x] 在最内层 Array 未闭合时遇到 ProcedureEnd，断言错误位置与消息精确。
+- [x] 验证错误穿透所有外层复合解析器后，顶层游标回滚至 0、depth 恢复为 0。
+- [x] 验证重复 Parse 返回同一缓存错误且解析器状态不变。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 独立增量计划及四份追踪文档已归档。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
