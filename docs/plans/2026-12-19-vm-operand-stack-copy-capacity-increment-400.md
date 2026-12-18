@@ -18,4 +18,4 @@ The current preflight checks `n > limit-len`, but `copy` consumes the count oper
 - [x] Add exact-capacity success and overflow atomicity tests in the existing VM copy test.
 - [x] Update plan, status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution.
-- [ ] Inspect push CI; infrastructure failures do not block development.
+- [x] Inspect push CI: Go CI run 50386139778 and Runner Diagnostic run 50386139704 failed with `steps=null`; no validation steps ran. Classified as recurring CI/Runner infrastructure failure.
