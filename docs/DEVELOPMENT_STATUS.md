@@ -76,3 +76,6 @@
 - [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：d1b97e918d2c219f85b2677d8535c517f97b4daa；计划：docs/plans/2026-12-18-parser-coverage-increment-100.md。
+
+
+Increment 100 CI IDs: Runner Diagnostic Run `50288962512` (#1228), Job `155113971978`; Go CI Run `50288962617` (#1614), Job `155113972337`. Both Jobs returned `steps=null`, `logs_url=null`, and empty separate steps queries. No Go test output is available.
