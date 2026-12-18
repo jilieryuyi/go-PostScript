@@ -1,21 +1,19 @@
 # Increment 233 — resolver-aware source parsing failure contract
 
 ## Goal
-Cover the end-to-end failure boundary when source contains a valid binary system-name reference followed by malformed PostScript text.
+Cover the end-to-end failure boundary when source contains valid binary system-name references followed by malformed PostScript text.
 
-## Scope
-- [ ] Inspect lexer resolver timing and existing ParseSource tests.
-- [ ] Add one focused test in existing `parser/parser_test.go`.
-- [ ] Assert the resolver is invoked for the valid BOS name before the later lexical failure.
-- [ ] Assert ParseSourceWithSystemNameResolver returns a nil Program and preserves the exact `*lexer.LexError` position/message; no partial AST escapes.
-- [ ] Keep tests consolidated; no new test file and no production change unless the test exposes a defect.
-- [ ] Update plan, status, log, and parser coverage records.
-- [ ] Record actual validation availability; never claim unexecuted tests passed.
+## Completed
+- [x] Inspected resolver-aware source parsing and existing ParseSource coverage.
+- [x] Added `TestParseSourceWithSystemNameResolverPreservesLexicalFailure` to the existing `parser/parser_test.go`.
+- [x] Used a complete ASCII BOS payload with two executable system-name records and verified resolver calls occur for indices 7 and 8.
+- [x] Appended an unterminated string and asserted the API returns a nil Program rather than a partial AST.
+- [x] Asserted the original `*lexer.LexError` type, exact byte position, and `unterminated string` message are preserved.
+- [x] Kept all tests in `parser/parser_test.go`; no new test file and no production code change.
 
-## Acceptance
-- The test exercises the resolver-aware source API and its lexical-error propagation boundary.
-- Existing tests remain in `parser/parser_test.go`.
-- CI failure without diagnostic steps does not block further work.
+## Validation
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, Race / Vet, and coverage were not executed locally; no pass is claimed.
+- [x] Checked GitHub Actions for the latest commit; no push workflow run was returned at the time of inspection.
 
 ## Status
-In progress.
+Implementation and documentation complete; runtime validation remains pending.
