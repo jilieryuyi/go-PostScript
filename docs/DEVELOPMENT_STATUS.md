@@ -1,3 +1,14 @@
+## 2026-12-18 增量 07：ifelse 调度溢出操作数原子性
+
+- [x] 审查 `operatorIf` / `operatorIfElse` 容量预检及弹栈顺序。
+- [x] 在既有条件调度溢出测试中覆盖 `ifelse`。
+- [x] 断言溢出时 condition、true procedure、false procedure 全部保留且顺序不变。
+- [ ] gofmt、go test ./...：待执行；Go CI job steps=null。
+- [ ] Lexer/Parser coverprofile 及各自 100%：未测量、未验收。
+- [ ] Race/Fuzz/Vet：未执行。
+- 代码提交：`949ce65`；计划：`docs/plans/2026-12-18-development-increment-07.md`。
+- Go CI #1577 Run `50278518368` Job `155078529073` failure，steps=null；Runner Diagnostic #1191 Run `50278518376` Job `155078528811` 待复核。
+
 ## 2026-12-18 增量 06：exec 操作符的引用型数组权限与原子性
 
 - [x] 审查 `operatorExec`：数组调度成功后才弹出操作数。
