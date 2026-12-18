@@ -396,6 +396,57 @@ func TestParseCompositeDepthBoundary(t *testing.T) {
 	}
 }
 
+func TestParseMixedCompositeFailureRollsBackAndCachesError(t *testing.T) {
+	source := "[{<< /key [1 } >> }]"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lex source: %v", err)
+	}
+	var failure lexer.Token
+	for _, tok := range tokens {
+		if tok.Kind == lexer.ProcedureEnd {
+			failure = tok
+			break
+		}
+	}
+	if failure.Kind != lexer.ProcedureEnd {
+		t.Fatal("fixture has no mismatched procedure end")
+	}
+
+	p := NewWithMaxDepth(tokens, 4)
+	program, firstErr := p.Parse()
+	if program != nil {
+		t.Fatalf("program = %#v, want nil", program)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("error type = %T (%v), want *SyntaxError", firstErr, firstErr)
+	}
+	if syntaxErr.Position != failure.Start {
+		t.Errorf("error position = %+v, want mismatched delimiter %+v", syntaxErr.Position, failure.Start)
+	}
+	if syntaxErr.Message != "mismatched closing delimiter ProcedureEnd" {
+		t.Errorf("error message = %q", syntaxErr.Message)
+	}
+	if p.pos != 0 {
+		t.Errorf("cursor after mixed composite failure = %d, want top-level array start 0", p.pos)
+	}
+	if p.depth != 0 {
+		t.Errorf("depth after mixed composite failure = %d, want 0", p.depth)
+	}
+
+	secondProgram, secondErr := p.Parse()
+	if secondProgram != nil {
+		t.Errorf("repeated Parse program = %#v, want nil", secondProgram)
+	}
+	if secondErr != firstErr {
+		t.Errorf("repeated Parse error = %v, want cached error %v", secondErr, firstErr)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("state after cached failure: cursor=%d depth=%d, want 0/0", p.pos, p.depth)
+	}
+}
+
 func TestParseNestedDictionaryFailureRollsBackAndCachesError(t *testing.T) {
 	source := "<< /outer << /inner 1 ] >> >>"
 	tokens, err := lexer.New([]byte(source)).All()
