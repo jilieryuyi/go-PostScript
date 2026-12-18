@@ -1065,6 +1065,79 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 		}) }
 	})
 
+
+	t.Run("string copy uses byte lengths for UTF-8",func(t *testing.T) {
+		source:=object.StringFromText("你好")
+		destination:=object.StringFromText("......")
+		ctx,_:=NewExecutionContext(4,2,20)
+		destinationObject:=object.Object{Kind:object.StringKind,Value:destination}
+		_ = ctx.OperandStack.Push(object.Object{Kind:object.StringKind,Value:source})
+		_ = ctx.OperandStack.Push(destinationObject)
+		if err:=registry.Execute("copy",ctx);err!=nil { t.Fatal(err) }
+		result,err:=ctx.OperandStack.Pop()
+		if err!=nil||result.Value!=destination { t.Fatalf("UTF-8 copy result=%#v, err=%v",result,err) }
+		got,err:=destination.Bytes()
+		if err!=nil { t.Fatal(err) }
+		if !bytes.Equal(got,[]byte("你好")) { t.Fatalf("UTF-8 bytes=%v; want %v",got,[]byte("你好")) }
+	})
+
+	t.Run("string self-copy preserves bytes and returns same object",func(t *testing.T) {
+		value:=object.StringFromText("alias")
+		before,err:=value.Bytes()
+		if err!=nil { t.Fatal(err) }
+		ctx,_:=NewExecutionContext(4,2,20)
+		objectValue:=object.Object{Kind:object.StringKind,Value:value}
+		_ = ctx.OperandStack.Push(objectValue)
+		_ = ctx.OperandStack.Push(objectValue)
+		if err:=registry.Execute("copy",ctx);err!=nil { t.Fatal(err) }
+		result,err:=ctx.OperandStack.Pop()
+		if err!=nil||result.Value!=value { t.Fatalf("self-copy result=%#v, err=%v",result,err) }
+		after,err:=value.Bytes()
+		if err!=nil { t.Fatal(err) }
+		if !bytes.Equal(after,before) { t.Fatalf("self-copy changed bytes: %v -> %v",before,after) }
+	})
+
+	t.Run("empty string copy boundaries",func(t *testing.T) {
+		for _,tc:=range []struct{name string; destinationText string}{
+			{name:"empty to empty",destinationText:""},
+			{name:"empty to nonempty",destinationText:"keep"},
+		} { t.Run(tc.name,func(t *testing.T) {
+			source:=object.StringFromText("")
+			_ = source.SetAccess(object.ReadOnly)
+			destination:=object.StringFromText(tc.destinationText)
+			before,_:=destination.Bytes()
+			ctx,_:=NewExecutionContext(4,2,20)
+			destinationObject:=object.Object{Kind:object.StringKind,Value:destination}
+			_ = ctx.OperandStack.Push(object.Object{Kind:object.StringKind,Value:source})
+			_ = ctx.OperandStack.Push(destinationObject)
+			if err:=registry.Execute("copy",ctx);err!=nil { t.Fatal(err) }
+			result,err:=ctx.OperandStack.Pop()
+			if err!=nil||result.Value!=destination { t.Fatalf("empty copy result=%#v, err=%v",result,err) }
+			after,_:=destination.Bytes()
+			if !bytes.Equal(after,before) { t.Fatalf("empty copy changed destination: %q -> %q",before,after) }
+		}) }
+	})
+
+	t.Run("empty string copy still enforces access",func(t *testing.T) {
+		for _,tc:=range []struct{name string; sourceAccess,destinationAccess object.Access}{
+			{name:"unreadable empty source",sourceAccess:object.NoAccess,destinationAccess:object.ReadWrite},
+			{name:"read-only empty destination",sourceAccess:object.ReadOnly,destinationAccess:object.ReadOnly},
+		} { t.Run(tc.name,func(t *testing.T) {
+			source:=object.StringFromText("")
+			destination:=object.StringFromText("")
+			if err:=source.SetAccess(tc.sourceAccess);err!=nil { t.Fatal(err) }
+			if err:=destination.SetAccess(tc.destinationAccess);err!=nil { t.Fatal(err) }
+			ctx,_:=NewExecutionContext(4,2,20)
+			sourceObject:=object.Object{Kind:object.StringKind,Value:source}
+			destinationObject:=object.Object{Kind:object.StringKind,Value:destination}
+			_ = ctx.OperandStack.Push(sourceObject)
+			_ = ctx.OperandStack.Push(destinationObject)
+			before:=append([]object.Object(nil),ctx.OperandStack.values...)
+			if err:=registry.Execute("copy",ctx);err==nil { t.Fatal("empty copy bypassed access validation") }
+			if !reflect.DeepEqual(ctx.OperandStack.values,before) { t.Fatal("empty copy failure changed operands") }
+		}) }
+	})
+
 }
 
 func TestIndexAndRollOperateOnOperandStack(t *testing.T) {
