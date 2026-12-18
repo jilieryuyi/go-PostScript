@@ -5776,3 +5776,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
 - [ ] CI 待查询；不虚报通过。
 - 计划归档：docs/plans/2026-12-19-vm-string-nested-interval-increment-487.md。
+
+- Increment 487 CI 复查：Go CI #2221、Runner Diagnostic #1835 均失败；job 没有 steps，logs_url 为空，无法确认失败根因。未执行本地测试，不将 CI 失败直接归因于代码。
+- Increment 486 测试补交提交对应 Go CI #2220、Runner Diagnostic #1834 也失败，缺少可诊断日志。
