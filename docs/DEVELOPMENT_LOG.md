@@ -1043,3 +1043,14 @@
 - Runner Diagnostic Run `50312099955` (#1346) and Go CI Run `50312099975` (#1732) completed as failure.
 - Both jobs exposed no steps and log downloads returned `BlobNotFound`; no Go command output is available.
 - Tests and coverage remain unverified; infrastructure/log failure does not block the next increment.
+
+
+### Increment 187 — Lexer name boundaries around opaque binary payloads
+
+- Added `TestLexNameBoundariesAroundOpaqueBinaryPayload` to the existing Lexer test file.
+- Covers executable, literal, and immediately evaluated names adjacent to a short binary string.
+- Confirms payload bytes `0x80`, `/`, and `0x9F` remain opaque data, and checks raw spelling, values, offsets, following-token position, and EOF.
+- No production code change and no new test file.
+- Plan: `docs/plans/2026-12-18-lexer-binary-name-boundaries-increment-187.md`.
+- Test commit: `76d9d9a24846ed827aacdf5f44db7516204d49e5`; plan commit: `3721cacef867bea649e2f777b5f5a93f42a8a0fe`.
+- gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
