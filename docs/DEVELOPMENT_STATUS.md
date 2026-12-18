@@ -4798,3 +4798,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-overlap-capacity-retry-increment-423.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI Run 50393294547 与 Runner Diagnostic Run 50393294551 均 completed/failure；Go CI Job 155476626683、Runner Job 155476626039 均 steps=null，未取得 Go 测试日志。无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
+
+
+### Increment 424 — Dictionary CopyFrom 重叠存储名称别名规范化
+- [x] 审查名称别名规范化与重叠存储测试，确认组合边界尚未覆盖。
+- [x] 在 object/object_test.go 新增 TestDictionaryCopyFromOverlappingStorageNormalizesNameAliasesAtCapacity。
+- [x] 构造真实部分重叠切片，源视图包含 String/Name 等价键。
+- [x] 验证规范化去重后恰好满足目标容量，合并成功。
+- [x] 验证保留首次键位置、采用最后一次源值，并且共享输入存储不变。
+- [x] 无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-overlap-name-alias-increment-424.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
+- [ ] Push CI 待检查；CI 失败不阻塞后续开发。
