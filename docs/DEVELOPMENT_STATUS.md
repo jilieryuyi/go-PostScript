@@ -5188,3 +5188,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
 - [ ] Push CI / Runner Diagnostic：待查询。
 - 测试提交：`e4610ca8f2cdf16e5a698145a1514c9b09184cd7`（容量修正）；`f9c2662741691531a3c4b84316a5b3bc70b4afdf`（测试实现）。
+
+### Increment 450 — CI 检查结果
+- [x] Push workflow：Go CI Run `50399855414`、Runner Diagnostic Run `50399856040` 均 completed/failure。
+- [x] Go CI Job `155499202799`、Runner Job `155499204002` 均返回 `steps=null`、`logs_url=null`，无法判断测试是否执行及失败原因。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- CI 失败不阻塞后续增量开发。
