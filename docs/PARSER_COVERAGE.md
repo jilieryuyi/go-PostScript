@@ -959,3 +959,10 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 ### Increment 41 — validation outcome
 
 - Go CI #1430 failed before runner allocation (runner_id=0, steps=[]). No tests, fuzzing, or coverprofile were produced. P41-06 remains pending; 100% Lexer / Parser statement coverage is not measured or accepted.
+
+
+## 2026-12-18 — Lexer opaque-CR continuation coverage increment 52
+
+- 在既有 lexer/lexer_test.go 增加 TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes，覆盖 opaque payload 以 CR 结束后，后续非 LF 字节分别经 advance / advanceOpaque 消费的 pendingCR 清理分支。
+- 验证非 LF 字节只推进列号，紧随其后的 LF 再推进行号；不改变生产代码，不新增测试文件。
+- Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
