@@ -456,3 +456,9 @@ go test -cover ./...
 - 本轮用例已编写但尚未执行；独立 coverprofile 未取得，Lexer/Parser 100% 仍未验收。
 
 - CI 复核：代码提交触发 Go CI Run #1358（`50245115475`），Job `154966782097` failure；Jobs API 返回 `steps=null`、`logs_url=null`，无可核验测试输出。该结果不作为源码测试失败或通过证据。
+
+## 2026-12-18 字符串与编码词法专项静态复核
+
+- P1-13：复核 `scanString`、`scanHexString`、`scanASCII85`、`decodeName` 与 `hexDecode`，并逐项对照现有集中测试中的转义、嵌套、CR/LF/CRLF、八进制转义、奇数 Hex 半字节、全部 PostScript 空白、ASCII85 z/部分组/非法数字/溢出组/尾随数据、名称 #xx 解码与错误位置用例。
+- 审计未发现可确认的缺失语句分支；不重复增加已有用例。该结论仅为静态交叉检查，不代表覆盖率。
+- Lexer/Parser 独立 coverprofile 与 100% 实测验收仍待执行环境恢复。
