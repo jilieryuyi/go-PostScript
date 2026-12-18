@@ -931,3 +931,13 @@
 - [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
 - [x] 计划：`docs/plans/2026-12-18-bos-truncation-recovery-increment-191.md`。
 - [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
+
+
+### Increment 192 — BOS decode-error payload recovery
+
+- [x] 新增 `TestLexBOSDecodeErrorsPreservePayloadForRecovery`，覆盖 BOS Token 128–131 的大端、小端及 native-real 变体。
+- [x] 构造头部有效、声明长度为 8 字节但仅提供 4 字节 Payload 的 BOS；通过 top-level record count 超出 Payload 边界触发解码错误。
+- [x] 验证解码错误后 Payload 未被消费，下一次 `Next()` 从 offset 4 读取 Name(`tail`)，并检查 token 结束位置与重复 EOF 稳定性。
+- [x] 测试集中在既有 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-bos-decode-error-payload-recovery-increment-192.md`。
+- [ ] gofmt、Lexer 定向测试、`go test ./...`、Race / Vet / 覆盖率尚未执行；不得宣称通过。
