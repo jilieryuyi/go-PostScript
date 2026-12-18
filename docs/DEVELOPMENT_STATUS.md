@@ -2826,3 +2826,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt 和 Go 测试尚未取得实际执行结果。
 
 - Increment 289 CI：Go CI run `50350596170`（job `155326535076`）与 Runner Diagnostic run `50350596281`（job `155326535507`）均失败，steps/logs_url 为 null，无实际测试或格式化执行证据。
+
+
+### Increment 290 — 字典运算符访问权限与失败原子性
+- [x] 覆盖 get/put/undef 的权限拒绝、容量耗尽和非法键失败路径。
+- [x] 验证失败时操作数栈与字典条目保持不变。
+- [x] 验证 undef 删除后 put 可复用容量。
+- [x] 覆盖 CopyFrom 源/目标权限矩阵。
+- [x] 验证字典复制替换不改变既有插入顺序，新键追加到末尾，自复制不改变内容。
+- [x] 测试集中在 object/object_test.go 与 vm/vm_test.go。
+- [x] 计划归档至 docs/plans/2026-12-19-dictionary-operator-atomicity-increment-290.md。
+- [ ] gofmt 和 Go 测试尚未取得实际执行结果。
