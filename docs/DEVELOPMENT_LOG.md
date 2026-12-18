@@ -2322,3 +2322,5 @@
 - Plan: `docs/plans/2026-12-19-dictionary-access-permissions-increment-287.md`.
 - Implementation commit: `9619ffa1606964301d74dcc9a66b67bedefe3590`; object test commit: `fab9bbedd96524c9a0d7a07a25686b249cc013ce`; VM test commit: `cd5394469400506c5f1f6642dc65cf5691be69e2`.
 - gofmt and Go test results remain unverified.
+
+- Increment 287 CI inspection: Go CI run `50349608811` (job `155323136292`) and Runner Diagnostic run `50349608731` (job `155323135255`) failed with null steps/log URLs; there is no evidence of actual test or formatting execution.
