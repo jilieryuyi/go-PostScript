@@ -1,3 +1,10 @@
+## 2026-12-18 — Increment 83 CI 复核
+
+- Go CI Run 50283700759（#1597）Job 155096133639 completed/failure，Jobs API 返回 `steps=null`、`logs_url=null`；尝试获取 Job 日志返回 HTTP 404 BlobNotFound。
+- Runner Diagnostic Run 50283700880（#1211）Job 155096133408 同样 failure，`steps=null`、`logs_url=null`。
+- 没有可核验 Go 命令输出或 coverage artifact。新增测试实现完成但未执行验证；Parser / Lexer 100.0% 语句覆盖率仍未测量、未验收。
+- Runner 基础设施失败不作为源码失败或测试通过证据；继续按计划开发。
+
 ## 2026-12-18 — Parser BOS Type 6 encoded-name attribute increment 83
 
 - 静态审计 Type 3 / Type 6 encoded system-name 执行属性矩阵，发现 Type 6 忽略 EncodedSystemName.Literal=true 的直接边界场景未单独覆盖。
