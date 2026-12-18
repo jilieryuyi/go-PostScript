@@ -7700,3 +7700,64 @@ func TestCompositeAccessEntryPointMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+// TestCompositeExecutableSnapshotsAreDetachedAndViewScoped verifies that
+// executable snapshots copy the selected composite storage rather than
+// exposing its backing slice, for both roots and nested views.
+func TestCompositeExecutableSnapshotsAreDetachedAndViewScoped(t *testing.T) {
+	t.Run("array root and view", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+		})
+		if err := root.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		rootSnapshot, err := root.ExecutableValues()
+		if err != nil { t.Fatal(err) }
+		rootSnapshot[0] = Object{Kind: IntegerKind, Value: int64(90)}
+		current, err := root.ExecutableValues()
+		if err != nil { t.Fatal(err) }
+		if current[0].Value != int64(1) { t.Fatalf("root changed through snapshot: %#v", current[0]) }
+
+		if err := root.SetAccess(ReadWrite); err == nil { t.Fatal("ExecuteOnly root access unexpectedly elevated") }
+		// Create a view while the root is executable, then independently
+		// restrict the view and verify the snapshot contains only its range.
+		view, err := root.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		viewSnapshot, err := view.ExecutableValues()
+		if err != nil { t.Fatal(err) }
+		if len(viewSnapshot) != 2 || viewSnapshot[0].Value != int64(2) || viewSnapshot[1].Value != int64(3) {
+			t.Fatalf("view snapshot = %#v, want [2 3]", viewSnapshot)
+		}
+		viewSnapshot[0] = Object{Kind: IntegerKind, Value: int64(80)}
+		again, err := view.ExecutableValues()
+		if err != nil { t.Fatal(err) }
+		if again[0].Value != int64(2) { t.Fatalf("view changed through snapshot: %#v", again[0]) }
+		if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err == nil {
+			t.Fatal("ExecuteOnly view unexpectedly allowed mutation")
+		}
+	})
+
+	t.Run("string root and view", func(t *testing.T) {
+		root := NewString([]byte("abcd"))
+		if err := root.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		rootSnapshot, err := root.ExecutableBytes()
+		if err != nil { t.Fatal(err) }
+		rootSnapshot[0] = 'X'
+		current, err := root.ExecutableBytes()
+		if err != nil { t.Fatal(err) }
+		if string(current) != "abcd" { t.Fatalf("root changed through snapshot: %q", current) }
+
+		view, err := root.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		viewSnapshot, err := view.ExecutableBytes()
+		if err != nil { t.Fatal(err) }
+		if string(viewSnapshot) != "bc" { t.Fatalf("view snapshot = %q, want bc", viewSnapshot) }
+		viewSnapshot[0] = 'Y'
+		again, err := view.ExecutableBytes()
+		if err != nil { t.Fatal(err) }
+		if string(again) != "bc" { t.Fatalf("view changed through snapshot: %q", again) }
+		if err := view.Put(0, 'Z'); err == nil { t.Fatal("ExecuteOnly view unexpectedly allowed mutation") }
+	})
+}
