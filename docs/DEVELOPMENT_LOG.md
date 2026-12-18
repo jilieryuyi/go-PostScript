@@ -4442,3 +4442,11 @@
 - Test commit: `ea1615f6d5a293cd4f7d3c8be466721321e9f47f`.
 - Push workflow lookup for this exact commit returned no runs; CI status unavailable, not passing.
 - Local gofmt and Go tests were not executed; validation remains unverified.
+
+
+### Increment 467 — ArrayFrom partially overlapping Children slice views
+- Added `TestArrayFromPreservesOverlappingChildrenViews` to `object/object_test.go`.
+- Covered different-offset overlapping Children views, bidirectional mutations in the overlap, independent non-overlapping endpoints, and local slice-header replacement isolation.
+- Plan archived at `docs/plans/2026-12-19-object-arrayfrom-overlapping-children-views-increment-467.md`.
+- No production changes and no new test files.
+- Local gofmt and Go tests pending; validation is not claimed.
