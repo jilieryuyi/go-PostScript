@@ -1054,3 +1054,13 @@
 - 现有测试已覆盖本轮审查矩阵，测试继续集中于 `parser/parser_test.go`；未发现可确认的独立缺口，未修改生产代码或增加重复测试。
 - 重试 Go CI Run #`50247879581` 与 Runner Diagnostic Run #`50247879611` 后，Job 均 failure 且 steps=null；未执行 Go 命令，无 coverage artifact。
 - Lexer / Parser 100% 仍未实测、未验收。
+
+
+## 2026-12-18 — 源码位置与字节推进交叉边界增量 11
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-11.md`。
+- 静态交叉审查 `advance` / `advanceN` / `advanceOpaque` 的 CR、LF、CRLF 与 pendingCR 状态转换。
+- 复核 Token 原始 Text、Start / End 字节区间，以及 Lexer Token span 到 Parser AST 的传递。
+- 现有测试覆盖本轮审查矩阵，测试继续集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`；未发现可确认的独立缺口，未修改生产代码或增加重复测试。
+- Go CI Run #`50248054593` 重试后仍 failure、steps=null；Runner Diagnostic Run #`50248054530` 查询时 queued。无 Go 测试输出或 coverage profile。
+- Lexer / Parser 100% 仍未实测、未验收。
