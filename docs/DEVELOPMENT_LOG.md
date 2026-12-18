@@ -1880,3 +1880,11 @@
 - The test checks dictionary ordering, nested array materialization and integer payload, and preservation of the trailing sibling operands.
 - Kept the test in `parser/parser_test.go`; no production code or test-file layout changes.
 - Archived this increment and updated the cumulative development records. Runtime Go validation remains pending.
+
+
+### Increment 245 — nested Dictionary/Array BOS failure rollback
+- Audited existing tests and found coverage for malformed BOS in a Dictionary and rollback from zero entry state, but not a deeper nested failure entered from non-zero parser state.
+- Added `TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState`: a malformed BOS integer payload is reached after a valid Dictionary operand within an Array.
+- The test enters with cursor 1 and depth 1, asserts the original BOS error and source location, and repeats the direct parse to verify cursor/depth remain unchanged.
+- Kept the regression in the existing Parser test file; no production implementation changes.
+- Plan and cumulative records archived. Runtime Go validation remains pending.
