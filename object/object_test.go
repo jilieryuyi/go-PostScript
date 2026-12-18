@@ -5806,8 +5806,11 @@ func TestDictionaryCopyFromCompositeChildrenAppendBoundaries(t *testing.T) {
 			t.Fatalf("shared backing slot after source append = %#v, want 3", got)
 		}
 
+		// Extend the destination header to include the slot already written
+		// through the source header, then append into the next shared slot.
+		destinationValue.Children = destinationValue.Children[:3]
 		destinationValue.Children = append(destinationValue.Children, Object{Kind: IntegerKind, Value: int64(4)})
-		if len(destinationValue.Children) != 3 || len(sourceValue.Children) != 3 {
+		if len(destinationValue.Children) != 4 || len(sourceValue.Children) != 3 {
 			t.Fatalf("destination append changed slice lengths: source=%d destination=%d",
 				len(sourceValue.Children), len(destinationValue.Children))
 		}
