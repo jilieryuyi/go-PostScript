@@ -4381,3 +4381,13 @@
 - Plan archived at `docs/plans/2026-12-19-object-copyfrom-composite-capacity-failure-isolation-increment-460.md`.
 - No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
 - Push workflow lookup returned no runs; CI status unavailable.
+
+
+### Increment 461 — Dictionary structural snapshot lifecycle across Delete/reinsert
+- Added `TestDictionaryStructuralSnapshotSurvivesDeleteAndReinsert` to `object/object_test.go`.
+- Verified old Entries snapshots and Delete results retain original structural Children storage after deletion, while reinserting the same key with a distinct graph remains isolated.
+- Verified outer Entry slot replacement is detached and old/new graph mutations remain independent.
+- Test commit: `d61b23141ad99ac9eb5ee915baf22ad939ab9864`.
+- Plan archived at `docs/plans/2026-12-19-object-dictionary-structural-snapshot-delete-reinsert-increment-461.md`.
+- No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
+- Push workflow lookup returned no runs; CI status unavailable.
