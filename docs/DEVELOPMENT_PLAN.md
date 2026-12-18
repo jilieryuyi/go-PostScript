@@ -1086,3 +1086,13 @@
 - [x] 覆盖 A → B → C → A 三节点循环、根对象重复引用、快照指针身份、源/快照分离和源对象记录不变。
 - [x] 无新增测试文件、无生产代码修改；代码路径已显示先登记 clone 指针、再递归克隆对象值，可闭合循环。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：未取得 Go 命令执行结果，测试未验证。
+
+
+### Increment 217 — Parser overlapping BOS object regions
+
+- [x] 审查对象切片发现、按地址排序、重叠区域合并和快照切片重建逻辑。
+- [x] 归档计划：`docs/plans/2026-12-18-parser-overlapping-bos-object-regions-increment-217.md`。
+- [x] 在既有 `parser/parser_test.go` 新增 `TestNewPreservesOverlappingBOSObjectSliceRegions`。
+- [x] 覆盖不同起始偏移、部分重叠且后一个视图扩展区域、len/cap 保留、重叠记录共享快照地址、嵌套 []byte 隔离及源 backing array 隔离。
+- [x] 无新增测试文件、无生产代码修改；静态审查未发现可复现实现缺陷。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：无本地 Go 执行环境结果，未验证。
