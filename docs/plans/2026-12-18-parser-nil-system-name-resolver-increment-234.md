@@ -3,19 +3,17 @@
 ## Goal
 Lock down the public API contract that `ParseSource` and `ParseSourceWithSystemNameResolver(source, nil)` preserve unresolved BOS system-name references identically.
 
-## Scope
-- [ ] Confirm documented nil-resolver behavior and existing BOS unresolved-name fixtures.
-- [ ] Add one focused equivalence test to `parser/parser_test.go`.
-- [ ] Verify both APIs produce deeply equal ASTs, including encoded payload index, literal/executable metadata, node kind, and execution attributes.
-- [ ] Verify the nil-resolver result retains unresolved `EncodedSystemName` payloads for ordinary and immediately evaluated name objects.
-- [ ] Keep tests in the existing Parser module test file; no new test file and no production change unless a defect appears.
-- [ ] Update development plan, status, log, and Parser coverage notes.
-- [ ] Record test execution as pending if no executable checkout is available.
+## Completed
+- [x] Confirmed `ParseSource` delegates to `ParseSourceWithSystemNameResolver(source, nil)` and the API documents unresolved-reference preservation.
+- [x] Added `TestParseSourceNilResolverMatchesDefaultAPI` to the existing `parser/parser_test.go`.
+- [x] Fixture covers executable and literal Type 3 references plus a Type 6 immediately evaluated name reference.
+- [x] Asserted deep AST equality between both public APIs.
+- [x] Asserted each unresolved `EncodedSystemName` index, literal bit, token kind, and resulting execution attribute.
+- [x] Kept tests in the existing Parser test file; no new test file and no production change.
 
-## Acceptance
-- Both public APIs return equivalent programs for a BOS stream containing Type 3 and Type 6 system-name references.
-- The references remain unresolved encoded values and preserve their distinct semantics.
-- No test-file proliferation.
+## Validation
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, Race / Vet, and coverage were not executed locally; no pass is claimed.
+- [x] Checked GitHub Actions for the latest code commit; no push workflow run was returned.
 
 ## Status
-In progress.
+Implementation and documentation complete; runtime validation remains pending.
