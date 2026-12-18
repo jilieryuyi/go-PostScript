@@ -278,3 +278,17 @@
 - [ ] Execute gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
 - [ ] Race / Fuzz / Vet remain unexecuted.
+
+
+### Increment 124 — Parser homogeneous-number-array validation
+
+- [x] Audit the homogeneous-array dispatch and existing valid element / depth tests.
+- [x] Add malformed payload cases: nil and wrong concrete slice type.
+- [x] Add malformed element cases: string, boolean, and nil.
+- [x] Assert nil Program, concrete `*SyntaxError`, exact source position, and exact diagnostics.
+- [x] Cover valid empty homogeneous array materialization and the depth-limit guard.
+- [x] Reuse `parser/parser_test.go`; no new test file.
+- [x] Archive incremental plan and update development status / log.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+- [ ] Race / Fuzz / Vet remain unexecuted.
