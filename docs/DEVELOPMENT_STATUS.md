@@ -2192,3 +2192,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Go CI Run 50328739937 / Job 155250478324、Runner Diagnostic Run 50328739755 / Job 155250476526 均失败；Jobs API 返回空 steps，没有可用步骤级日志。
 - 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行；不能确认运行测试结果。
+
+## 2026-12-18 PLRM system-name table domain audit — Increment 232
+- [x] 审查 `lexer/system_names.go` 与现有 Lexer 测试。
+- [x] 确认 `TestPLRMSystemNameTableExhaustiveAssignedRanges` 已覆盖 0..480 全部索引、226..255 保留空档、非空解析结果，以及 481 / MaxUint32 越界索引。
+- [x] 确认 `TestPLRMSystemNameTableIndices` 已明确验证索引 48、49 的重复 `cvs` 项。
+- [x] 不重复增加测试，不新增测试文件；本增量无需生产代码修改。
+- [ ] 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行，未验证。
