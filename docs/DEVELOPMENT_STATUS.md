@@ -168,3 +168,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Push workflow runs：未返回 workflow run。
 - Combined commit status：无 status checks。
 - 未获得 Go 测试日志；gofmt、go test ./parser、go test ./... 和 coverprofile 仍待实际执行。
+
+
+## 2026-12-18 Parser 循环深度错误后的路径状态恢复增量 105
+
+- [x] 覆盖双数组互循环 0→1→0，调用方预置两个递归帧的 false 标记及额外 true/false 标记。
+- [x] maxDepth 2 时在深度 3 的循环闭合节点触发深度错误，并断言错误类型及消息。
+- [x] 错误展开后逐项验证调用方 map 的 key 存在性和值完全恢复。
+- [x] 使用同一对象图和同一 map，以 maxDepth 3 重试，验证循环有限闭合且所有调用方标记不变。
+- [x] 复用 `parser/parser_test.go` 既有路径恢复测试，无新增测试文件或顶层测试函数。
+- [x] 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-105.md`。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
