@@ -2275,3 +2275,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run 50332074404 / Job 155262076868 and Runner Diagnostic Run 50332074463 / Job 155262077565 failed immediately; both Jobs API responses expose empty step lists.
 - No step-level failure evidence is available. The CI result cannot confirm whether the new test passed or failed.
 - CI infrastructure failure is recorded but does not block continued development; local runtime validation remains pending.
+
+
+### Increment 243 — shared nested BOS name resolver occurrences
+- [x] Added `TestParseSourceWithSystemNameResolverSharedNestedBOSReference` in the existing Parser test module.
+- [x] Covers two nested Type 9 arrays referencing one shared Type 3 system-name record.
+- [x] Verifies resolver calls `[77, 77]` and occurrence-specific resolved names in each AST path.
+- [x] Verifies executable Name token semantics for both materialized occurrences.
+- [x] No production changes or additional test files; plan archived.
+- [ ] Runtime validation (gofmt, focused/full tests, Race / Vet, coverage) remains pending; no pass is claimed.
