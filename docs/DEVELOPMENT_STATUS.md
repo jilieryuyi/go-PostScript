@@ -3679,3 +3679,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤和日志，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，验证未确认。
 - [x] Runner 基础设施故障不阻塞开发，已记录。
+
+
+### Increment 342 — 自引用与循环 CopyFrom 原子性
+- [x] 覆盖 Dictionary 直接自引用及三节点间接循环。
+- [x] 覆盖循环源 CopyFrom 容量失败的状态原子性。
+- [x] 覆盖多个外层容器共享循环对象图以及外层替换/删除后的可用性。
+- [x] 测试集中在 `object/object_test.go`，未新增文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-dictionary-self-cycles-atomicity-increment-342.md`。
+- 测试提交：`45a66087`。
