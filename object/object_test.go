@@ -8207,3 +8207,141 @@ func TestCompositeNestedSliceOffsetsAndEmptyRangeValidation(t *testing.T) {
 		}
 	})
 }
+
+// TestCompositeSiblingViewBoundariesAndOverlap verifies first, last, and
+// single-element slices from an intermediate view, plus shared writes across
+// overlapping sibling views without affecting disjoint elements.
+func TestCompositeSiblingViewBoundariesAndOverlap(t *testing.T) {
+	t.Run("array boundaries and overlapping siblings", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(0)},
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+			{Kind: IntegerKind, Value: int64(4)},
+			{Kind: IntegerKind, Value: int64(5)},
+		})
+		middle, err := root.Slice(1, 5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cases := []struct {
+			name string
+			start, end int
+			want []int64
+		}{
+			{"first element", 0, 1, []int64{1}},
+			{"last element", 3, 4, []int64{4}},
+			{"middle element", 1, 2, []int64{2}},
+			{"whole parent", 0, 4, []int64{1, 2, 3, 4}},
+			{"empty start", 0, 0, nil},
+			{"empty end", 4, 4, nil},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				view, err := middle.Slice(tc.start, tc.end)
+				if err != nil {
+					t.Fatalf("Slice(%d,%d): %v", tc.start, tc.end, err)
+				}
+				got, err := view.Values()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(got) != len(tc.want) {
+					t.Fatalf("view length = %d, want %d", len(got), len(tc.want))
+				}
+				for i, want := range tc.want {
+					if got[i].Value != want {
+						t.Errorf("view[%d] = %v, want %d", i, got[i].Value, want)
+					}
+				}
+			})
+		}
+		left, err := root.Slice(1, 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		right, err := root.Slice(3, 6)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := left.Put(2, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := right.Get(0); err != nil || got.Value != int64(30) {
+			t.Fatalf("overlap visible through right sibling = %#v, %v; want 30", got, err)
+		}
+		if err := right.Put(1, Object{Kind: IntegerKind, Value: int64(40)}); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := left.Get(2); err != nil || got.Value != int64(30) {
+			t.Fatalf("left overlap after right disjoint write = %#v, %v; want 30", got, err)
+		}
+		values, err := root.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		wantRoot := []int64{0, 1, 2, 30, 40, 5}
+		for i, want := range wantRoot {
+			if values[i].Value != want {
+				t.Errorf("root[%d] = %v, want %d", i, values[i].Value, want)
+			}
+		}
+	})
+
+	t.Run("string boundaries and overlapping siblings", func(t *testing.T) {
+		root := NewString([]byte("abcdef"))
+		middle, err := root.Slice(1, 5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cases := []struct {
+			name string
+			start, end int
+			want string
+		}{
+			{"first byte", 0, 1, "b"},
+			{"last byte", 3, 4, "e"},
+			{"middle byte", 1, 2, "c"},
+			{"whole parent", 0, 4, "bcde"},
+			{"empty start", 0, 0, ""},
+			{"empty end", 4, 4, ""},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				view, err := middle.Slice(tc.start, tc.end)
+				if err != nil {
+					t.Fatalf("Slice(%d,%d): %v", tc.start, tc.end, err)
+				}
+				got, err := view.Text()
+				if err != nil || got != tc.want {
+					t.Fatalf("view text = %q, %v; want %q", got, err, tc.want)
+				}
+			})
+		}
+		left, err := root.Slice(1, 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		right, err := root.Slice(3, 6)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := left.Put(2, 'D'); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := right.Get(0); err != nil || got != 'D' {
+			t.Fatalf("overlap visible through right sibling = %q, %v; want D", got, err)
+		}
+		if err := right.Put(1, 'E'); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := left.Get(2); err != nil || got != 'D' {
+			t.Fatalf("left overlap after right disjoint write = %q, %v; want D", got, err)
+		}
+		text, err := root.Text()
+		if err != nil || text != "abcDEf" {
+			t.Fatalf("root text = %q, %v; want abcDEf", text, err)
+		}
+	})
+}
