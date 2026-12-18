@@ -8589,3 +8589,79 @@ func TestCompositeExecuteOnlyViewTransitionsAndIsolation(t *testing.T) {
 		}
 	})
 }
+
+// TestCompositeAccessTransitionMatrix verifies every old/new permission pair
+// and confirms rejected or invalid transitions leave the current mode intact.
+func TestCompositeAccessTransitionMatrix(t *testing.T) {
+	modes := []Access{ReadWrite, ReadOnly, ExecuteOnly, NoAccess}
+	allowed := map[Access]map[Access]bool{
+		ReadWrite:   {ReadWrite: true, ReadOnly: true, ExecuteOnly: true, NoAccess: true},
+		ReadOnly:    {ReadOnly: true, NoAccess: true},
+		ExecuteOnly: {ExecuteOnly: true, NoAccess: true},
+		NoAccess:    {NoAccess: true},
+	}
+
+	for _, initial := range modes {
+		for _, next := range modes {
+			wantAllowed := allowed[initial][next]
+			t.Run(fmt.Sprintf("array/%d-to-%d", initial, next), func(t *testing.T) {
+				value := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+				if err := value.SetAccess(initial); err != nil {
+					t.Fatalf("set initial access %v: %v", initial, err)
+				}
+				err := value.SetAccess(next)
+				if (err == nil) != wantAllowed {
+					t.Fatalf("SetAccess(%v -> %v) error = %v, allowed = %v", initial, next, err, wantAllowed)
+				}
+				want := initial
+				if wantAllowed {
+					want = next
+				}
+				if got := value.Access(); got != want {
+					t.Fatalf("access after transition = %v, want %v", got, want)
+				}
+			})
+
+			t.Run(fmt.Sprintf("string/%d-to-%d", initial, next), func(t *testing.T) {
+				value := NewString([]byte("x"))
+				if err := value.SetAccess(initial); err != nil {
+					t.Fatalf("set initial access %v: %v", initial, err)
+				}
+				err := value.SetAccess(next)
+				if (err == nil) != wantAllowed {
+					t.Fatalf("SetAccess(%v -> %v) error = %v, allowed = %v", initial, next, err, wantAllowed)
+				}
+				want := initial
+				if wantAllowed {
+					want = next
+				}
+				if got := value.Access(); got != want {
+					t.Fatalf("access after transition = %v, want %v", got, want)
+				}
+			})
+		}
+	}
+
+	t.Run("invalid mode preserves array access", func(t *testing.T) {
+		value := ArrayFrom([]Object{{Kind: NullKind}})
+		for _, invalid := range []Access{4, 255} {
+			if err := value.SetAccess(invalid); err == nil {
+				t.Errorf("SetAccess(%d) unexpectedly succeeded", invalid)
+			}
+			if got := value.Access(); got != ReadWrite {
+				t.Errorf("access after invalid mode %d = %v, want ReadWrite", invalid, got)
+			}
+		}
+	})
+	t.Run("invalid mode preserves string access", func(t *testing.T) {
+		value := NewString([]byte("x"))
+		for _, invalid := range []Access{4, 255} {
+			if err := value.SetAccess(invalid); err == nil {
+				t.Errorf("SetAccess(%d) unexpectedly succeeded", invalid)
+			}
+			if got := value.Access(); got != ReadWrite {
+				t.Errorf("access after invalid mode %d = %v, want ReadWrite", invalid, got)
+			}
+		}
+	})
+}
