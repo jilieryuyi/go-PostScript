@@ -4592,3 +4592,13 @@
 - Production and test changes only in existing module files; no new test files.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
 - CI status will be queried after the commit; CI failure does not block continued development.
+
+
+### Increment 482 — Preserve bounded Slice capacity across copies
+- Added TestBoundedSliceCapacitySurvivesArrayAndDictionaryCopies to object/object_test.go.
+- Verified ArrayFrom retains bounded nested Object.Children slice headers and append cannot overwrite adjacent root elements.
+- Verified Dictionary Put / CopyFrom / Get / Entries preserve bounded Children capacity and append isolation.
+- Plan archived at docs/plans/2026-12-19-bounded-slice-capacity-copy-preservation-increment-482.md.
+- Test-only change; no production code changes and no new test files.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
+- CI status will be queried after the commit; CI failure does not block continued development.

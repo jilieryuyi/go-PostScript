@@ -5686,3 +5686,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
 - [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
 - 实现状态：代码与回归测试已提交；本地验证状态：未执行；CI 状态：待查询。
+
+
+## 2026-12-19 — Increment 482: ArrayFrom 与 Dictionary 复制保留 Slice 容量边界
+
+- [x] 检查 ArrayFrom 对 Object slot 的浅复制及 Dictionary CopyFrom / Entries 快照语义。
+- [x] 检查既有 Slice 容量测试，确认 ArrayFrom 和 Dictionary 复制路径缺少直接回归覆盖。
+- [x] 增量计划归档：docs/plans/2026-12-19-bounded-slice-capacity-copy-preservation-increment-482.md。
+- [x] 增加 TestBoundedSliceCapacitySurvivesArrayAndDictionaryCopies。
+- [x] 覆盖 ArrayFrom 嵌套 Children 的 Len/Cap 保留及 append 隔离。
+- [x] 覆盖 Dictionary Put / CopyFrom / Get / Entries 对受限 Children 切片头的保留及 append 隔离。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
+- 实现状态：回归测试已提交；本地验证状态：未执行；CI 状态：待查询。

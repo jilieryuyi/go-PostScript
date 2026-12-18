@@ -4518,3 +4518,34 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ## Validation policy
 未实际执行不得标记测试通过；本地验证与 CI 状态分别记录。
+
+
+# Increment 482 — ArrayFrom 与 Dictionary 复制保留 Slice 容量边界
+
+## Goal
+验证 Increment 481 的三索引 Slice 容量约束在 Object.Children 嵌套视图经 ArrayFrom 包装、Dictionary.Put / CopyFrom / Entries 浅快照流转后仍然保留，不会因复制切片头而重新暴露相邻底层存储。
+
+## Scope
+- 在既有 object/object_test.go 增加一个组合测试，不新增测试文件。
+- 使用多层 Array.Slice 创建受限容量视图，将其作为 Object.Children 传入 ArrayFrom，检查 Len/Cap 约束。
+- 将受限 Children 视图写入源 Dictionary，再通过 CopyFrom 复制到目标 Dictionary，检查复制值和 Entries 快照仍保留受限容量。
+- 对复制后的 Children 执行 append，验证根 Array 中相邻元素不被覆盖。
+- 仅在测试揭示容量边界丢失时修改生产代码；不重复实现已有 Slice 容量修复。
+
+## Checklist
+- [x] 检查 ArrayFrom 对 Object slot 的浅复制行为及 Dictionary CopyFrom / Entries 的快照语义。
+- [x] 检查既有 Array/String Slice 容量回归测试，确认复制路径容量保持尚未被直接覆盖。
+- [x] 归档本轮增量计划。
+- [x] 增加 TestBoundedSliceCapacitySurvivesArrayAndDictionaryCopies。
+- [x] 覆盖 ArrayFrom 嵌套 Children 视图容量保留与追加隔离。
+- [x] 覆盖 Dictionary Put / CopyFrom / Get / Entries 视图容量保留与追加隔离。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] 执行 gofmt、go test ./object 与 go test ./...；执行结果待验证。
+- [ ] 查询 Push CI / Runner Diagnostic；CI 失败不阻塞后续开发。
+- [ ] 根据真实验证结果更新 DEVELOPMENT_STATUS.md 与 DEVELOPMENT_LOG.md。
+
+## Test organization
+测试追加到 object/object_test.go 的 ArrayFrom / Dictionary composite payload 测试区域，不新增文件。
+
+## Validation policy
+未实际执行不得标记测试通过；本地测试与 CI 状态分别记录。
