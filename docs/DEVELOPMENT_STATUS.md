@@ -2413,3 +2413,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] VM `copy` 支持字典到字典复制，成功后返回目标字典；失败时保留操作数。
 - [x] 在已有 `object/object_test.go` 和 `vm/vm_test.go` 补充测试，没有新建测试文件。
 - [ ] 格式和 Go 测试执行情况待 CI 检查后记录。
+
+- Increment 258 CI：Go CI run 50337901756、Runner Diagnostic 50337901826 均失败且 steps=0，未实际运行测试；当前环境无法本地执行 gofmt/Go 测试，不宣称验证通过。
