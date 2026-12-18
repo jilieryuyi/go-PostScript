@@ -2300,5 +2300,5 @@
 - [x] Cover root -> Procedure -> Array -> nested Dictionary -> nested Dictionary -> root.
 - [x] Verify over-capacity atomicity, delete-and-retry at exact capacity, reference identity, shared mutation visibility, and independent edge removal.
 - [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] Go CI run 50379019415 and Runner Diagnostic run 50379019522 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
 - [x] Archive plan: docs/plans/2026-12-19-dictionary-mixed-composite-cycle-copy-retry-increment-373.md.
