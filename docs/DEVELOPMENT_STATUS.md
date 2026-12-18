@@ -79,3 +79,17 @@
 
 
 Increment 100 CI IDs: Runner Diagnostic Run `50288962512` (#1228), Job `155113971978`; Go CI Run `50288962617` (#1614), Job `155113972337`. Both Jobs returned `steps=null`, `logs_url=null`, and empty separate steps queries. No Go test output is available.
+
+
+## 2026-12-18 Parser 循环兄弟分支失败清理增量 101
+
+- [x] 审查既有路径清理、循环兄弟和失败重试测试。
+- [x] 新增第一个兄弟为双节点互循环、后续兄弟为非法整数的组合。
+- [x] 验证后续分支失败后 path map 不残留任何访问标记。
+- [x] 修复非法整数后使用同一 path map 重试，验证循环重新展开且后续兄弟正常物化。
+- [x] 复用既有测试函数，无新增测试文件。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：bc54696e20d471746c53070c73be972cf975b847；计划：docs/plans/2026-12-18-parser-coverage-increment-101.md。
