@@ -808,6 +808,93 @@ func TestArrayFromNestedViewsRetainAliasesAcrossAlternatingGrowth(t *testing.T) 
 	}
 }
 
+func TestArrayFromRepeatedShallowCopiesPreserveNestedAliases(t *testing.T) {
+	sharedChildren := make([]Object, 2, 4)
+	sharedChildren[0] = Object{Kind: IntegerKind, Value: int64(10)}
+	sharedChildren[1] = Object{Kind: IntegerKind, Value: int64(20)}
+
+	original := []Object{
+		{Kind: ArrayKind, Children: sharedChildren[:1]},
+		{Kind: ProcedureKind, Children: sharedChildren[1:2]},
+	}
+	firstCopy := ArrayFrom(original)
+	secondCopy := ArrayFrom(original)
+
+	// Replacing outer slots in either copy must remain local because
+	// ArrayFrom copies the outer Object slots.
+	if err := firstCopy.Put(0, Object{Kind: StringKind, Value: "first"}); err != nil {
+		t.Fatalf("replace first copy slot: %v", err)
+	}
+	if err := secondCopy.Put(1, Object{Kind: StringKind, Value: "second"}); err != nil {
+		t.Fatalf("replace second copy slot: %v", err)
+	}
+	if got := original[0].Kind; got != ArrayKind {
+		t.Fatalf("original first slot kind = %v, want ArrayKind", got)
+	}
+	if got, _ := secondCopy.Get(0); got.Kind != ArrayKind {
+		t.Fatalf("second copy first slot changed with first copy: %#v", got)
+	}
+	if got, _ := firstCopy.Get(1); got.Kind != ProcedureKind {
+		t.Fatalf("first copy second slot changed with second copy: %#v", got)
+	}
+
+	// Recover the nested payloads from the independent copies. Their
+	// Children slices still refer to the original shared backing array.
+	firstNested, err := secondCopy.Get(0)
+	if err != nil { t.Fatal(err) }
+	secondNested, err := firstCopy.Get(1)
+	if err != nil { t.Fatal(err) }
+	firstNested.Children[0] = Object{Kind: IntegerKind, Value: int64(11)}
+	if got := secondNested.Children[0]; got.Value != int64(11) {
+		t.Fatalf("second nested view did not observe first nested write: %#v", got)
+	}
+
+	// Append through one nested slice within its spare capacity. The other
+	// overlapping view must observe the written backing-array slot.
+	firstNested.Children = append(firstNested.Children, Object{Kind: BooleanKind, Value: true})
+	if got := secondNested.Children[:2][1]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("overlapping nested view missed append: %#v", got)
+	}
+
+	// Force only the first nested view to reallocate. The second remains
+	// attached to the original backing array and can still mutate it.
+	firstNested.Children = append(firstNested.Children,
+		Object{Kind: IntegerKind, Value: int64(30)},
+		Object{Kind: IntegerKind, Value: int64(31)},
+	)
+	sharedChildren[0] = Object{Kind: IntegerKind, Value: int64(12)}
+	if got := secondNested.Children[0]; got.Value != int64(12) {
+		t.Fatalf("second nested view lost original backing alias: %#v", got)
+	}
+	if got := firstNested.Children[0]; got.Value != int64(11) {
+		t.Fatalf("detached first nested view unexpectedly changed: %#v", got)
+	}
+
+	// A fresh ArrayFrom from the original values creates another independent
+	// outer-slot copy but retains the nested payload's current backing alias.
+	thirdCopy := ArrayFrom(original)
+	thirdNested, err := thirdCopy.Get(0)
+	if err != nil { t.Fatal(err) }
+	if got := thirdNested.Children[0]; got.Value != int64(12) {
+		t.Fatalf("third copy nested payload = %#v, want shared value 12", got)
+	}
+	thirdNested.Children[0] = Object{Kind: IntegerKind, Value: int64(13)}
+	if got := secondNested.Children[0]; got.Value != int64(13) {
+		t.Fatalf("third copy nested write did not reach shared payload: %#v", got)
+	}
+
+	// Slice headers stored in the original and copies remain unchanged:
+	// local append only changes the local Object's header.
+	if len(original[0].Children) != 1 || len(original[1].Children) != 1 {
+		t.Fatalf("original nested header lengths = %d/%d, want 1/1", len(original[0].Children), len(original[1].Children))
+	}
+	storedFirst, _ := secondCopy.Get(0)
+	storedSecond, _ := firstCopy.Get(1)
+	if len(storedFirst.Children) != 1 || len(storedSecond.Children) != 1 {
+		t.Fatalf("stored nested header lengths = %d/%d, want 1/1", len(storedFirst.Children), len(storedSecond.Children))
+	}
+}
+
 func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)
