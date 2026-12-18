@@ -23,7 +23,7 @@ Verify malformed source and destination array payloads are rejected atomically b
 - [x] Reuse `vm/vm_test.go`; no new test file.
 - [x] Update cumulative plan, status, log, and standalone increment archive.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; execution not yet verified.
-- [ ] Inspect push CI; CI/Runner failures remain non-blocking.
+- [x] Push CI 已检查：Go CI run 50388113228 失败且 job `steps=null`，没有执行测试步骤；Runner Diagnostic run 50388113246 仍处于 queued，尚无结果。归类为 CI/Runner 基础设施问题，不阻塞开发；本地测试尚未执行。
 
 ## Validation targets
 - Malformed source payloads fail without consuming operands or changing the valid destination.
