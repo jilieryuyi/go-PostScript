@@ -1058,3 +1058,29 @@ func TestSearchPreflightsResultStackCapacity(t *testing.T) {
 	if err:=NewStandardOperatorRegistry().Execute("search",context);!errors.Is(err,ErrStackOverflow) { t.Fatalf("search overflow error = %v",err) }
 	if context.OperandStack.Len()!=2 { t.Fatalf("search consumed operands on overflow: depth %d",context.OperandStack.Len()) }
 }
+
+
+func TestStringPutIntervalAndEmptySearch(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	context,_:=NewExecutionContext(12,2,100)
+	destination:=object.StringFromText("abcdef")
+	replacement:=object.StringFromText("XY")
+	_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:destination})
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(2)})
+	_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:replacement})
+	if err:=registry.Execute("putinterval",context);err!=nil { t.Fatal(err) }
+	if got,err:=destination.Text();err!=nil||got!="abXYef" { t.Fatalf("string putinterval = %q, %v",got,err) }
+	context.OperandStack.Clear()
+	source:=object.StringFromText("abc")
+	_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:source})
+	_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:object.StringFromText("")})
+	if err:=registry.Execute("search",context);err!=nil { t.Fatal(err) }
+	if got,_:=context.OperandStack.Pop();got.Kind!=object.BooleanKind||got.Value!=true { t.Fatalf("empty search flag = %#v",got) }
+	pre,_:=context.OperandStack.Pop()
+	match,_:=context.OperandStack.Pop()
+	post,_:=context.OperandStack.Pop()
+	preText,_:=pre.Value.(*object.String).Text()
+	matchText,_:=match.Value.(*object.String).Text()
+	postText,_:=post.Value.(*object.String).Text()
+	if preText!=""||matchText!=""||postText!="abc" { t.Fatalf("empty search slices = %q / %q / %q",preText,matchText,postText) }
+}
