@@ -2347,7 +2347,7 @@ Specify the slice-header boundary of the existing shallow-copy contract: CopyFro
 - [x] Verify append beyond capacity reallocates and subsequent element mutation is isolated.
 - [x] Keep production code unchanged; no new test file.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution is not available/confirmed in this turn.
-- [ ] Inspect push CI result; do not block subsequent development on infrastructure failure.
+- [x] Inspect push CI: Go CI run 50379966251 and Runner Diagnostic run 50379966247 both failed with empty step lists; no test command ran, classify as CI/runner infrastructure failure and continue.
 
 ## Semantics
 This is intentionally a shallow-copy contract, not deep-copy behavior. Appending does not synchronize slice headers between copied Object values. The test uses local Object values returned by Get to make the header and backing-array behavior explicit.
