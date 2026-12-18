@@ -2600,3 +2600,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
 
 - Increment 273 CI：Runner Diagnostic run `50344158627`（job `155304272900`）和 Go CI run `50344158456`（job `155304272525`）均失败，steps/logs_url 为空；没有实际执行测试的证据。gofmt、定向 VM 测试和 `go test ./...` 未验证，不标记为通过。CI Runner 故障不阻塞后续开发。
+
+### Increment 274 — 统一最近控制标记清理
+- [x] 新增 `removeNearestMarker(kinds ...executionMarkerKind)`，返回实际匹配标记类型及是否成功移除。
+- [x] 统一在截断执行栈前清空所有被丢弃的底层槽位。
+- [x] `removeThroughMarker` 委托给共享实现。
+- [x] `operatorExit` 使用共享实现查找并移除最近的 loop/repeat 标记。
+- [x] 增加测试覆盖最近匹配作用域、外层作用域保留、底层槽位清零及未找到标记时不修改栈。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-nearest-control-marker-unwinding-increment-274.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
