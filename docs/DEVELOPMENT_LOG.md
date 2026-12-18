@@ -729,3 +729,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 扩展 `binaryObjectNode` 对外部构造 BOS 记录的结构校验：无长度字段的 Null/Integer/Boolean/Mark 必须为零；Real 固定点 scale 不得超过 31；普通 Name/ImmediatelyEvaluatedName 和 String 的 UTF-8 原始字节长度必须与记录 Length 一致；系统名引用必须使用 0xffff 哨兵；数组引用长度与引用载荷长度必须一致。
 - 在既有 `parser/parser_test.go` 中增加表驱动异常元数据回归测试，没有新增测试文件。
 - 本次提交尚未运行 Go 测试；覆盖率未测量。
+
+
+## 2026-12-18 — 修复 BOS 已解析系统名称被误拒
+
+- 发现 Lexer 配置 `SystemNameResolver` 时，BOS Type 3/6 系统名称会把 0xffff 系统名索引哨兵替换为解析后的字符串，同时保留 Length=0xffff。Parser 之前把该值当普通名称长度校验，导致合法的已解析系统名被拒绝。
+- Parser 现将 0xffff 作为系统名哨兵处理；普通内联名称仍严格校验字节长度。新增测试覆盖可执行名、字面名和立即求值名，复用现有 `parser/parser_test.go`。
+- Go 测试尚未执行，覆盖率未测量。

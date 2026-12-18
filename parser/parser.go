@@ -593,7 +593,10 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	case 3, 6:
 		switch value := obj.Value.(type) {
 		case string:
-			if uint64(len(value)) != uint64(obj.Length) {
+			// A 0xffff length is the BOS system-name-table sentinel. When
+			// the lexer has a resolver, it replaces the encoded reference
+			// with its canonical name while preserving that sentinel.
+			if obj.Length != ^uint16(0) && uint64(len(value)) != uint64(obj.Length) {
 				return Node{}, syntaxError(fmt.Sprintf("binary name object type %d has inconsistent length metadata", obj.Type))
 			}
 		case lexer.EncodedSystemName:
