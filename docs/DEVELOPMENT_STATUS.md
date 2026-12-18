@@ -3161,3 +3161,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Job 155357483333、155357482365 均返回 `steps: null`；日志下载均返回 HTTP 404 BlobNotFound，无测试输出，根因未知。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI 无有效步骤不阻塞开发。
+
+
+### Increment 311 — Dictionary snapshot 与 CopyFrom 存储隔离
+- [x] 审查现有 Entries、CopyFrom 和字典存储测试。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionaryEntriesReturnsDetachedSnapshot`。
+- [x] 增加 `TestDictionaryCopyFromKeepsSourceAndDestinationStorageIndependent`。
+- [x] 验证修改 Entries 快照不会影响字典，后续字典修改也不会反向改变旧快照。
+- [x] 验证 CopyFrom 后源字典和目标字典的替换、删除、追加互不影响。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [ ] CI 状态待核查。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`9b600aa651e1873b04a833b0a20432a5f5ee6ba2`。
