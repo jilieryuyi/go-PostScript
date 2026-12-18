@@ -25,7 +25,7 @@
 - [x] Inspect current `object.Dictionary` implementation and public API.
 - [x] Confirm existing key rules: integer/real numeric equivalence, NaN rejection, signed-zero equivalence, and safe int64/float64 comparison are implemented.
 - [x] Add consolidated tests in `object/dictionary_test.go` for floating-point key equality and boundary behavior.
-- [ ] Execute focused and full Go test suites; the available push workflow is currently queued.
+- [ ] Execute focused and full Go test suites; no runnable test environment/result is available through the current GitHub connection.
 - [x] Create and initialize the development plan and status archive.
 - CI observation: push workflow `Runner Diagnostic` run #1804 is queued; no pass/fail result is available yet.
 - Commit: `d7cd60291160f1d426ecae430860360f4fd6c00b` (dictionary floating-point tests).
@@ -38,3 +38,14 @@
 
 ## Completion policy
 A roadmap item is complete only when implementation, focused tests, relevant integration tests, and documentation/support-matrix updates are present. A registered operator or a passing compile alone is insufficient.
+
+### 2026-12-19 — Batch 2: dictionary copy, access, and deletion semantics
+- [x] Extend the existing `object/dictionary_test.go`; no extra test file created.
+- [x] Cover CopyFrom overwrite/merge ordering and capacity-failure atomicity.
+- [x] Cover read-only source copying and execute-only source rejection.
+- [x] Cover Delete result, missing-key behavior, and stable order after removal.
+- [x] Cover all four access modes and irreversible permission restrictions.
+- [x] Cover detached Entries slice behavior.
+- [ ] Execute `go test ./object` and `go test ./...`; execution remains unverified.
+- CI observation: no workflow run was returned for commit `ecf835ce79816e499c0cdae808cbdca59dd4fb0f`.
+- Commits: `256f0cc` (test additions), `ecf835c` (safe snapshot assertion).
