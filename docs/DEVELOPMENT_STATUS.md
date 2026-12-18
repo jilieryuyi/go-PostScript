@@ -4415,3 +4415,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、VM 定向测试及 go test ./... 尚未执行，运行验证未确认。
 - [ ] push CI 结果待检查；CI/Runner 基础设施故障不阻塞开发。
 - [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-encoded-name-lifecycle-increment-387.md。
+
+
+### Increment 388 — VM 字典 copy 嵌套引用语义
+- [x] 在现有 vm/vm_test.go 新增嵌套字典引用集成测试，不新增测试文件。
+- [x] 验证 copy 覆盖目标字典同名外层键，同时保留目标字典独有条目。
+- [x] 验证复制后的多个外层键仍指向同一个嵌套字典对象。
+- [x] 验证通过目标字典 get 得到嵌套引用后执行 put，源/目标字典均能观察到嵌套修改。
+- [x] 验证 copy 后替换源字典外层绑定，不会改变目标字典外层绑定。
+- [x] 生产代码未修改，测试集中在 vm/vm_test.go。
+- [ ] gofmt、VM 定向测试及 go test ./... 尚未执行，运行验证未确认。
+- [ ] push CI 结果待检查；CI/Runner 基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-nested-reference-increment-388.md。

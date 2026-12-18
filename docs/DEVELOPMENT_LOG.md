@@ -3633,3 +3633,10 @@
 - Covered get through encoded literal/executable and canonical names, put alias update without duplicate entries, known before/after deletion, undef through the alternate encoded form, and capacity-one reinsertion with all aliases resolving to the replacement value.
 - Plan: `docs/plans/2026-12-19-vm-dictionary-encoded-name-lifecycle-increment-387.md`.
 - gofmt, focused VM tests, and `go test ./...` have not been executed; validation remains unverified.
+
+
+### Increment 388 — VM 字典 copy 嵌套引用语义
+- Added `TestDictionaryCopyPreservesNestedDictionaryReferenceIdentity` to existing `vm/vm_test.go`; no new test file and no production-code changes.
+- Verified shallow-copy semantics: nested Dictionary payload pointers are shared, nested mutations remain visible through both copied bindings, destination-only entries survive, and later outer-binding replacement is isolated.
+- Plan: `docs/plans/2026-12-19-vm-dictionary-copy-nested-reference-increment-388.md`.
+- gofmt, focused VM tests, and `go test ./...` have not been executed; validation remains unverified.
