@@ -570,3 +570,13 @@
 - Formatting, focused tests, full test suite, and independent coverage remain pending actual execution.
 
 - CI follow-up: Go CI #1664 (run 50299054462, job 155148121444) and Runner Diagnostic #1278 (run 50299054552, job 155148121812) both failed without usable steps; both log retrieval attempts returned NOT_FOUND. Local checkout remains blocked by GitHub DNS. No formatting or test success is claimed.
+
+## 2026-12-18 — Lexer hexadecimal-string position and EOF matrix increment 136
+
+- Expanded existing TestLexHexErrorPositionAfterCRLF into a seven-case matrix covering invalid hex bytes after NUL, TAB, LF, FF, CR, CRLF, and SPACE.
+- Each case asserts the LexError message and exact byte offset / line / column.
+- Added unterminated hex-string checks for EOF directly after a nibble and EOF after CRLF; both assert the opening-delimiter position.
+- Reused lexer/lexer_test.go; no new test file and no production code changes.
+- Plan: docs/plans/2026-12-18-lexer-coverage-increment-136.md.
+- Test commit: 86c113760c646f59297d6ff3ca43fe87554c0bd9.
+- Formatting, focused tests, full test suite, and independent coverage remain pending actual execution.
