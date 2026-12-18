@@ -1579,3 +1579,13 @@
 - 测试追加至既有 `object/object_test.go`，README 与增量计划同步更新。
 - Go CI `50268305120` 与 Runner Diagnostic `50268305187` 均失败且 steps 为 null，未执行测试、格式化或覆盖率采集。Lexer / Parser 100% 语句覆盖率未验收。
 - 归档：`docs/plans/2026-12-18-parser-coverage-increment-74.md`。
+
+
+## 2026-12-18 — VM stacks and execution context increment 75
+
+- 新增独立 `vm` 包：有界 OperandStack、DictionaryStack 和 ExecutionContext。
+- OperandStack 提供 Push / Pop / Peek / At / Clear；DictionaryStack 提供 Push / Pop / Current / Lookup，查找从栈顶向下并支持内层字典遮蔽。
+- ExecutionContext 管理独立栈状态与执行预算；Tick 在预算耗尽后返回 ErrExecutionLimit。
+- 测试集中在 `vm/vm_test.go`；README 中英文说明已更新。没有增加散落的模块测试文件。
+- Go CI `50268679458`、Runner Diagnostic `50268679350` 已触发，归档时仍排队；Go 测试、gofmt、race、vet、fuzz 和 coverprofile 尚未验证。Lexer / Parser 100% 语句覆盖率未验收。
+- 归档：`docs/plans/2026-12-18-parser-coverage-increment-75.md`。
