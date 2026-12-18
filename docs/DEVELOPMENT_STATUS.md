@@ -4665,3 +4665,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-dictionary-copy-failure-atomicity-increment-411.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行。
 - [x] Push CI 检查：Go CI run 50389779486、Runner Diagnostic run 50389779391 检查时均 queued，job `steps=null`，测试尚未启动；本地 gofmt 和 Go 测试未执行，运行验证未确认。
+
+
+### Increment 412 — Dictionary Copy 容量失败恢复
+- [x] 审查嵌套复合对象引用身份、键别名合并、精确容量及溢出原子性已有覆盖，避免重复添加。
+- [x] 扩展既有 `TestDictionaryCopyOperatorCapacityAliasMergeAndOverflowAreAtomic`：首次容量溢出后验证操作数栈和目标 Entries 不变。
+- [x] 在不重建操作数栈的情况下删除目标独有键释放容量，再次执行同一 Copy。
+- [x] 验证重试成功、结果仍为目标字典，且源独有键已复制。
+- [x] 无生产代码修改、无新增测试文件。
+- [x] 计划归档：`docs/plans/2026-12-19-vm-dictionary-copy-capacity-recovery-increment-412.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行。
+- [ ] Push CI 待提交后检查。
