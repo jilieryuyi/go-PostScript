@@ -4362,3 +4362,12 @@
 - Plan archived at `docs/plans/2026-12-19-object-array-structural-children-snapshot-increment-458.md`.
 - No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
 - Push workflow lookup returned no runs; CI status unavailable.
+
+
+### Increment 459 — Dictionary → Array multi-hop Children sharing
+- Added `TestDictionaryArraySnapshotsPreserveMultiHopChildrenSharing` to `object/object_test.go`.
+- Covered the composed Dictionary.Entries → ArrayFrom → Array.Values shallow-copy path, shared nested Children leaf mutation, and detached outer-slot replacement at each layer.
+- Test commit: `28df7b6d321dbef5fe59a5ace83d9a2b5ec750be`.
+- Plan archived at `docs/plans/2026-12-19-object-dictionary-array-multihop-children-sharing-increment-459.md`.
+- No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
+- Push workflow lookup returned no runs; CI status unavailable.
