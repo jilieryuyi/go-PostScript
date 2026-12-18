@@ -2561,3 +2561,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI job/steps 待检查。
 
 - Increment 270 CI：Runner Diagnostic run `50343046697`（job `155300365284`）和 Go CI run `50343046788`（job `155300366524`）均失败且 steps 为空，未实际执行测试。gofmt、定向 VM 测试和 `go test ./...` 未验证，不宣称通过。
+
+
+### Increment 271 — 嵌套 repeat 退出与初始调度清理
+- [x] 增加 repeat 嵌套在 loop 中、stopped 内执行 exit 的测试，验证 exit 只退出最近 repeat，外层 loop 继续执行，内层待执行对象被清除。
+- [x] 增加 repeat 内 stopped 执行 stop 的测试，验证两轮 repeat 均继续执行，且每次 stopped 均返回 true。
+- [x] 增加程序初始入栈发生部分成功后容量溢出的测试。
+- [x] 验证 defer 清理执行栈及底层槽位，并恢复 Context 原有 ExecutionStack 指针。
+- [x] 测试集中在现有 vm/vm_test.go，没有新增测试文件。
+- [x] 计划归档至 docs/plans/2026-12-19-vm-nested-repeat-unwind-increment-271.md。
+- [ ] gofmt、定向 VM 测试和 go test ./... 等待实际执行。
+- [ ] CI job/steps 待检查。
