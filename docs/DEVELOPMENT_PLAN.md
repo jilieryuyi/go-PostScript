@@ -1358,3 +1358,14 @@ go test -cover ./...
 - P78-08：待检查 Go CI / Runner Diagnostic；Runner 基础设施失败不阻塞开发。
 - P78-09：待真实 Lexer / Parser coverprofile，目标均为 100.0% 语句覆盖率。
 - 自动初始化 systemdict / userdict、store / where、访问权限检查和完整 PLRM 字典语义仍待实现。
+
+
+## 增量计划 2026-12-18-79：VM 字典查找与修改
+
+归档：`docs/plans/2026-12-18-vm-dictionary-increment-79.md`
+
+- P79-01 至 P79-06：已完成。可执行名称先查字典栈再回退内置运算符；新增最近定义查询 `DictionaryStack.Find`、`store`、`where`；测试覆盖外层字典更新、缺失键写入当前字典、最近字典返回及用户定义遮蔽内置运算符。
+- P79-07：待执行 gofmt、`go test ./...`、race、vet 与 fuzz；当前 GitHub 集成无法执行本地 Go 命令。
+- P79-08：待检查 CI / Runner Diagnostic；基础设施故障不阻塞开发。
+- P79-09：待真实 Lexer / Parser coverprofile，目标分别为 100.0% 语句覆盖率。
+- systemdict / userdict 自动初始化、bind、访问权限检查和完整 PLRM 语义仍待实现。
