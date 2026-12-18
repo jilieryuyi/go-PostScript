@@ -20,3 +20,5 @@ Tests must assert actual interpreter behavior and state transitions. Do not clai
 - Added TestInterpreterNestedScopeStringKeyStoreUndefRestoresOuterBinding to vm/vm_test.go.
 - The test composes interpreter begin/load/store/undef/end and verifies alias-based nearest-scope updates, outer-binding restoration, operand results, and dictionary-stack identity.
 - No production changes were needed.
+
+- CI for test commit 8fb894eda09379df930d6e2028ef58349f861007: Go CI Run 50414036347 and Runner Diagnostic Run 50414036155 both failed. Their job records expose steps=null and logs_url=null; root cause is unknown.
