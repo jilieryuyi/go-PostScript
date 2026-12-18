@@ -1106,3 +1106,13 @@
 - [x] 组合覆盖 A ↔ B 循环、BOS 对象切片部分重叠、嵌套 `[]any` 自循环、重复 `[]byte` 共享引用、快照与源存储隔离。
 - [x] 无新增测试文件、无生产代码修改；当前实现的 seen / populated 机制可闭合该组合引用图，未发现可复现缺陷。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：无本地 Go 执行结果，未验证。
+
+
+### Increment 219 — Lexer unexpected closing delimiter recovery
+
+- [x] 审查 Lexer 错误恢复路径，发现单独 `>` 与 `)` 报错后不推进 offset，后续 `Next` 会重复报告同一错误。
+- [x] 先归档计划：`docs/plans/2026-12-18-lexer-unexpected-closing-delimiter-recovery-increment-219.md`。
+- [x] 在 `lexer/lexer_test.go` 新增 `TestLexUnexpectedClosingDelimiterRecovery`，断言错误位置、只消费一个字节、后续 `tail` 名称位置、稳定 EOF。
+- [x] 修复 `lexer/lexer.go` 两个错误分支，单独关闭符号消费一个字节；`>>` 仍按字典结束符处理。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：未执行，测试未验证。
+- [ ] CI 结果待检查。
