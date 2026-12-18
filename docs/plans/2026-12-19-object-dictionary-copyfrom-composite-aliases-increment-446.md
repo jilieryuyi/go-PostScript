@@ -32,3 +32,5 @@ Do not mark tests passed unless executed. Keep CI result and local test result s
 - Test commit: `b031db32abdeddea2650770e2b985cfee2b129ae`.
 - No production code change and no new test file.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
+
+- [x] Push CI 已检查：Runner Diagnostic Run `50398806039` 与 Go CI Run `50398806035` 均 completed/failure；Job `155495601679`、`155495602846` 的 `steps=null` 且 `logs_url=null`，无法确认测试是否启动及失败原因。CI 失败不阻塞开发；本地测试未执行。
