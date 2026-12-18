@@ -1339,3 +1339,12 @@
 - [x] Verify the BOS error message/source position and repeat the parse without consuming input.
 - [x] Archive plan: `docs/plans/2026-12-18-parser-nested-dictionary-array-bos-rollback-increment-245.md`.
 - [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
+
+
+## Increment 246 — repeated BOS sequence across independent tokens
+- [x] Audit existing cycle expansion, top-level root isolation, AST mutation isolation, and cross-token snapshot tests.
+- [x] Add `TestParseRepeatedBOSTokensResetCycleExpansionState` using the same self-referential sequence in two BOS token occurrences.
+- [x] Verify both tokens independently expand and terminate the cycle.
+- [x] Verify each wrapper preserves its own source span and materialized AST nodes do not alias.
+- [x] Archive plan: `docs/plans/2026-12-19-parser-repeated-bos-token-expansion-isolation-increment-246.md`.
+- [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
