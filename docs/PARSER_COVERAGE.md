@@ -1,3 +1,10 @@
+## 2026-12-18 — Parser nested ASCII composite execution attributes increment 84
+
+- Expanded the existing `TestParseASCIICompositeExecutableAttributes` to inspect nested bracket arrays, procedures, and dictionaries, including nested composite values inside procedures and dictionaries.
+- Assertions verify literal arrays/dictionaries and executable procedures throughout the AST.
+- No production changes, no new test function or test file. Test commit: `6ee2e1e264cfc90d6e4be6b1f0891b9667272800`; plan: `docs/plans/2026-12-18-parser-coverage-increment-84.md`.
+- Go tests and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
 ### Increment 83 — exact CI evidence
 
 - Go CI Run `50283700759` (#1597), Job `155096133639`: failure; `steps=null`, `logs_url=null`; log fetch returned 404 BlobNotFound.
