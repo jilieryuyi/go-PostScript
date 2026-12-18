@@ -2312,3 +2312,13 @@
 - Validation remains unverified: the environment previously failed to resolve github.com for a local checkout, and no Go test execution output is available.
 
 - Increment 286 CI inspection: Go CI run `50349126214` (job `155321443908`) and Runner Diagnostic run `50349126200` (job `155321442221`) failed with null `steps` and `logs_url`; no actual formatting or test execution is evidenced.
+
+
+### Increment 287 — dictionary access permissions
+- Added an object-level permission matrix for all four dictionary access modes and monotonic restriction transitions.
+- Added VM regression coverage for load/store/where/known/get/undef/put permission failures, checking operand and dictionary-state atomicity.
+- Access operators now reject nil execution contexts instead of panicking.
+- Tests are consolidated in the existing object and VM test files.
+- Plan: `docs/plans/2026-12-19-dictionary-access-permissions-increment-287.md`.
+- Implementation commit: `9619ffa1606964301d74dcc9a66b67bedefe3590`; object test commit: `fab9bbedd96524c9a0d7a07a25686b249cc013ce`; VM test commit: `cd5394469400506c5f1f6642dc65cf5691be69e2`.
+- gofmt and Go test results remain unverified.
