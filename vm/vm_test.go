@@ -4041,7 +4041,7 @@ func TestInterpreterErrorClearsExecutionReferencesAndCanBeReused(t *testing.T) {
 	if context.ExecutionStack != previous { t.Fatal("context execution stack was not restored after error") }
 	if got := context.ExecutionStack.Len(); got != 1 { t.Fatalf("previous execution stack depth = %d, want 1", got) }
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
-		if value != (object.Object{}) { t.Fatalf("execution backing slot %d retained reference: %#v", index, value) }
+		if value.Kind != object.InvalidKind || value.Value != nil || value.Executable || value.Children != nil { t.Fatalf("execution backing slot %d retained reference: %#v", index, value) }
 	}
 
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
