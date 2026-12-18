@@ -1475,6 +1475,44 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 	}
 }
 
+func TestLexNamesPreserveNonASCIIBytesAndBytePositions(t *testing.T) {
+	tests := []struct {
+		name   string
+		prefix []byte
+		kind   Kind
+	}{
+		{name: "executable", prefix: nil, kind: Name},
+		{name: "literal", prefix: []byte{'/'}, kind: LiteralName},
+		{name: "immediately-evaluated", prefix: []byte{'/', '/'}, kind: ImmediatelyEvaluatedName},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			nameBytes := []byte{0xA0, 0xC3, 0xFF}
+			source := append(append(append([]byte{}, tt.prefix...), nameBytes...), ' ', 'x')
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("Lex(% x): %v", source, err)
+			}
+			if len(tokens) != 3 {
+				t.Fatalf("tokens = %#v, want name, x, EOF", tokens)
+			}
+			if tokens[0].Kind != tt.kind || tokens[0].Value != string(nameBytes) {
+				t.Errorf("first token = %#v, want %s with bytes % x", tokens[0], tt.kind, nameBytes)
+			}
+			if tokens[0].Text != string(source[:len(tt.prefix)+len(nameBytes)]) {
+				t.Errorf("raw name text = % x, want % x", []byte(tokens[0].Text), source[:len(tt.prefix)+len(nameBytes)])
+			}
+			wantEnd := Position{Offset: len(tt.prefix) + len(nameBytes), Line: 1, Column: len(tt.prefix) + len(nameBytes) + 1}
+			if tokens[0].End != wantEnd {
+				t.Errorf("name end = %+v, want %+v", tokens[0].End, wantEnd)
+			}
+			if tokens[1].Kind != Name || tokens[1].Value != "x" || tokens[1].Start.Offset != wantEnd.Offset+1 {
+				t.Errorf("following token = %#v, want Name(x) after one-byte separator", tokens[1])
+			}
+		})
+	}
+}
+
 func TestLexNameDelimiterBoundaries(t *testing.T) {
 	tests := []struct { source string; kinds []Kind; values []any }{
 		{ "/[", []Kind{LiteralName, ArrayStart, EOF}, []any{"", nil, nil} },
