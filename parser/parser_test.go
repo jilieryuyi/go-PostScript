@@ -7370,3 +7370,46 @@ func TestParseSourceWithSystemNameResolverPreservesUnresolvedBOSNames(t *testing
 		t.Errorf("unresolved immediately evaluated name = %#v, encoded=%#v; want non-executable immediate name index 8", immediate, immediateEncoded)
 	}
 }
+
+
+// TestBinaryObjectNodeRejectsInvalidMetadata keeps each BOS record's
+// length/scale validation branch covered in the Parser module test file.
+func TestBinaryObjectNodeRejectsInvalidMetadata(t *testing.T) {
+	position := lexer.Position{Offset: 12, Line: 3, Column: 5}
+	tests := []struct {
+		name string
+		object lexer.BinaryObject
+		want string
+	}{
+		{"null length", lexer.BinaryObject{Type: 0, Length: 1}, "binary object type 0 has invalid length metadata"},
+		{"null payload", lexer.BinaryObject{Type: 0, Value: int64(1)}, "binary object type 0 has invalid payload"},
+		{"mark length", lexer.BinaryObject{Type: 10, Length: 1}, "binary object type 10 has invalid length metadata"},
+		{"mark payload", lexer.BinaryObject{Type: 10, Value: int64(1)}, "binary object type 10 has invalid payload"},
+		{"integer length", lexer.BinaryObject{Type: 1, Length: 1, Value: int64(1)}, "binary integer object has invalid length metadata"},
+		{"real scale", lexer.BinaryObject{Type: 2, Length: 32, Value: float64(1)}, "binary real object has invalid fixed-point scale metadata"},
+		{"name string length", lexer.BinaryObject{Type: 3, Length: 2, Value: "x"}, "binary name object type 3 has inconsistent length metadata"},
+		{"name encoded sentinel", lexer.BinaryObject{Type: 3, Length: 1, Value: lexer.EncodedSystemName{Index: 1}}, "binary name object type 3 has invalid system-name metadata"},
+		{"immediate name string length", lexer.BinaryObject{Type: 6, Length: 2, Value: "x"}, "binary name object type 6 has inconsistent length metadata"},
+		{"immediate name encoded sentinel", lexer.BinaryObject{Type: 6, Length: 1, Value: lexer.EncodedSystemName{Index: 1}}, "binary name object type 6 has invalid system-name metadata"},
+		{"boolean length", lexer.BinaryObject{Type: 4, Length: 1, Value: true}, "binary boolean object has invalid length metadata"},
+		{"string length", lexer.BinaryObject{Type: 5, Length: 2, Value: "x"}, "binary string object has inconsistent length metadata"},
+		{"array reference length", lexer.BinaryObject{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}}, "binary array reference length metadata does not match payload"},
+		{"unsupported type", lexer.BinaryObject{Type: 7}, "unsupported binary object type 7"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.object}}
+			_, err := binaryObjectNode(seq, 0, nil, 1, position, position, 8)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if syntaxErr.Message != tt.want {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.want)
+			}
+		})
+	}
+}
