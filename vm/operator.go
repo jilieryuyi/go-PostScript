@@ -1312,6 +1312,30 @@ func operatorCopy(c *ExecutionContext) error {
 		_, _ = c.OperandStack.Pop()
 		return c.OperandStack.Push(top)
 	}
+	if top.Kind == object.StringKind || sourceValue.Kind == object.StringKind {
+		if top.Kind != object.StringKind || sourceValue.Kind != object.StringKind {
+			return fmt.Errorf("vm: string copy requires string source and destination")
+		}
+		destinationString, err := runtimeString(top, "copy destination")
+		if err != nil { return err }
+		sourceString, err := runtimeString(sourceValue, "copy source")
+		if err != nil { return err }
+		sourceBytes, err := sourceString.Bytes()
+		if err != nil { return err }
+		if len(sourceBytes) > destinationString.Len() {
+			return fmt.Errorf("vm: copy source string length %d exceeds destination length %d", len(sourceBytes), destinationString.Len())
+		}
+		if destinationString.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: copy destination string is not writable")
+		}
+		// Bytes returns a detached snapshot, making overlapping string views safe.
+		for i, value := range sourceBytes {
+			if err := destinationString.Put(i, value); err != nil { return err }
+		}
+		_, _ = c.OperandStack.Pop()
+		_, _ = c.OperandStack.Pop()
+		return c.OperandStack.Push(top)
+	}
 	destination, destinationContents, err := runtimeArray(top)
 	if err != nil { return fmt.Errorf("vm: copy destination must be an array, dictionary, or integer count: %w", err) }
 	_, source, err := runtimeArray(sourceValue)
