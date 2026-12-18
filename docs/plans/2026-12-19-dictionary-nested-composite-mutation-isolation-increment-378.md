@@ -13,7 +13,7 @@ Exercise a mixed Array → Procedure → Dictionary graph stored as a Dictionary
 - [x] Verify the replacement graph remains isolated until destination.CopyFrom(source) reconciles it.
 - [x] Keep production code unchanged and tests grouped in object/object_test.go.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified in this environment.
-- [ ] Inspect push CI; infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Go CI run 50380468415 and Runner Diagnostic run 50380468165 failed with empty job step lists; no test command executed, classify as runner infrastructure failure and continue.
 
 ## Scope
 Test-only coverage of nested composite mutation propagation and top-level graph replacement isolation.
