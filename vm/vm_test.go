@@ -5388,3 +5388,28 @@ func TestDictStackRejectsIncompleteContextAndMalformedEntriesAtomically(t *testi
 		t.Fatalf("failed dictstack changed destination array: %#v, %v", got, err)
 	}
 }
+
+
+func TestDictionaryStackPopAndCurrentRejectNilTopEntryAtomically(t *testing.T) {
+	stack, err := NewDictionaryStack(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := stack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+	stack.values[0] = nil
+	if _, err := stack.Current(); err == nil {
+		t.Fatal("Current succeeded with a nil top entry")
+	}
+	if _, err := stack.Pop(); err == nil {
+		t.Fatal("Pop succeeded with a nil top entry")
+	}
+	if stack.Len() != 1 || stack.values[0] != nil {
+		t.Fatal("failed Pop mutated the malformed dictionary stack")
+	}
+}
