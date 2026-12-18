@@ -1950,3 +1950,12 @@
 - Corrected the fixture to four records and made the index-to-offset pairs explicit: (0, 0), (1, 1), and (3, 4).
 - Preserved negative/past-end offset rejection and traversal-path state assertions. No production changes or new test files.
 - Runtime Go validation has not been executed; no pass is claimed. CI for the correction is pending and remains non-blocking.
+
+
+### Increment 254 — protect base systemdict from end
+- Found and fixed a PostScript VM dictionary-stack invariant: `end` must not remove the interpreter's permanent base `systemdict` after `userdict` has been removed.
+- Added `ErrDictStackUnderflow`; `operatorEnd` now rejects the operation when an initialized interpreter has only systemdict remaining. Standalone contexts without initialized systemdict retain their prior behavior.
+- Added `TestEndProtectsInitializedSystemDictionary` to `vm/vm_test.go`, covering userdict removal, second-end rejection, and state preservation.
+- No new test file; no unrelated production changes.
+- Runtime Go formatting/tests/Race/Vet/coverage were not executed because the container could not resolve github.com. No passing test claim is made.
+- CI Go run 50336021008 was cancelled and Runner Diagnostic 50336021038 failed during runner setup; this does not block development.
