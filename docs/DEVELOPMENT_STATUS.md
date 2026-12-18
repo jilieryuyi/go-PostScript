@@ -1682,3 +1682,4 @@
 - 测试集中追加到 `vm/vm_test.go`，覆盖共享区间、搜索顺序、anchor 匹配、字符串修改、相等比较、边界、访问权限、栈容量和失败时操作数保留。
 - 尚未运行 gofmt、go test、race、vet、fuzz 或 coverprofile；不能宣称测试通过。
 - 计划归档：`docs/plans/2026-12-18-vm-strings-increment-84.md`。
+- Increment 84 CI：Go CI `50273493390` 与 Runner Diagnostic `50273493583` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`），不是源码测试结果；容器无法解析 github.com，未执行 gofmt / go test / race / vet / fuzz。
