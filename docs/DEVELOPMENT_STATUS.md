@@ -5320,3 +5320,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
 - 测试提交：`d82cb56075ee83f46b55adc25ff84c993b6dc4ad`。
+
+
+## 2026-12-19 — Increment 459: Dictionary → Array 多跳 Children 共享
+
+- [x] 审查 Dictionary.Entries、ArrayFrom、Array.Values 的浅快照实现及现有覆盖。
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryArraySnapshotsPreserveMultiHopChildrenSharing`。
+- [x] 验证 Dictionary → Entries → Array → Values 多跳路径中的嵌套 Children 修改可回溯至原 Dictionary。
+- [x] 验证 Entry、Array、Values 各自外层槽位替换相互隔离，不会覆盖上游容器槽位。
+- [x] 验证重新获取快照仍能观察共享叶节点修改，但不受已分离槽位替换影响。
+- [x] 测试集中在既有 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-dictionary-array-multihop-children-sharing-increment-459.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
+- 测试提交：`28df7b6d321dbef5fe59a5ace83d9a2b5ec750be`。
