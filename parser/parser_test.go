@@ -7413,3 +7413,55 @@ func TestBinaryObjectNodeRejectsInvalidMetadata(t *testing.T) {
 		})
 	}
 }
+
+
+// TestBinaryObjectNodeAcceptsBoundaryMetadata covers valid edge metadata that
+// must not be confused with malformed BOS records: maximum real scale and the
+// system-name sentinel on both name object encodings.
+func TestBinaryObjectNodeAcceptsBoundaryMetadata(t *testing.T) {
+	position := lexer.Position{Offset: 23, Line: 4, Column: 6}
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 2, Length: 31, Value: float64(1.5)},
+			{Type: 3, Length: ^uint16(0), Executable: true, Value: "resolvedName"},
+			{Type: 6, Length: ^uint16(0), Executable: true, Value: "resolvedImmediateName"},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7, Literal: true}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 8}},
+			{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 9}},
+		},
+	}
+	wantKinds := []lexer.Kind{
+		lexer.Real,
+		lexer.Name,
+		lexer.ImmediatelyEvaluatedName,
+		lexer.EncodedName,
+		lexer.EncodedName,
+		lexer.EncodedName,
+	}
+	for i, wantKind := range wantKinds {
+		t.Run(fmt.Sprintf("record-%d", i), func(t *testing.T) {
+			node, err := binaryObjectNode(seq, i, nil, 1, position, position, 8)
+			if err != nil {
+				t.Fatalf("valid boundary metadata rejected: %v", err)
+			}
+			if node.Token.Kind != wantKind {
+				t.Errorf("token kind = %s, want %s", node.Token.Kind, wantKind)
+			}
+			if node.Token.Start != position || node.Token.End != position {
+				t.Errorf("token positions = (%+v, %+v), want (%+v, %+v)", node.Token.Start, node.Token.End, position, position)
+			}
+			if i == 1 && !node.Executable {
+				t.Error("resolved executable name lost executable attribute")
+			}
+			if i >= 3 && i <= 4 {
+				encoded := node.Token.Value.(lexer.EncodedSystemName)
+				if node.Executable == encoded.Literal {
+					t.Errorf("encoded name executable = %v for literal=%v", node.Executable, encoded.Literal)
+				}
+			}
+			if i == 5 && node.Executable {
+				t.Error("immediately evaluated encoded name must ignore executable attribute")
+			}
+		})
+	}
+}
