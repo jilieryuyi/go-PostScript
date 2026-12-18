@@ -2203,3 +2203,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 ### Increment 232 — CI 诊断
 - Go CI Run 50328739937 / Job 155250478324 与 Runner Diagnostic Run 50328739755 / Job 155250476526 均 failure；Jobs API 返回 `logs_url: null`、`steps: null`，无步骤日志。
 - 该结果不能证明测试通过或失败；本地测试和覆盖率仍未执行。CI 故障不阻塞后续开发。
+
+## 2026-12-18 Parser resolver-aware lexical failure — Increment 233
+- [x] 新增 `TestParseSourceWithSystemNameResolverPreservesLexicalFailure`，覆盖完整 BOS 数据后出现未终止字符串的端到端场景。
+- [x] 验证两个系统名称索引 7、8 均触发 Resolver；词法失败时返回 nil Program，不泄漏部分 AST。
+- [x] 验证原始 `*lexer.LexError` 类型、字节位置和错误消息完整保留。
+- [x] 测试集中在 `parser/parser_test.go`，未新增测试文件，未修改生产代码。
+- [ ] 本地 gofmt、Parser/全量测试、Race / Vet 和覆盖率尚未执行。
