@@ -1366,3 +1366,12 @@
 - [x] Verify both roots materialize expected independent AST trees, token-specific spans, and mutation isolation.
 - [x] Archive plan: `docs/plans/2026-12-19-parser-shared-nested-bos-distinct-roots-increment-248.md`.
 - [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
+
+
+## Increment 249 — shared cyclic BOS roots across tokens
+- [x] Audit existing shared-cycle, repeated-root, cross-token expansion, and depth-boundary coverage.
+- [x] Add `TestParseSharedCyclicBOSRootsAcrossTokens` to the existing `parser/parser_test.go`.
+- [x] Verify two declared roots enter one shared cyclic graph through different records, across two BOS tokens.
+- [x] Verify finite cycle closures, integer siblings, independent AST storage, token-specific spans, and exact max-depth boundary.
+- [x] Archive plan: `docs/plans/2026-12-19-parser-shared-cyclic-bos-roots-increment-249.md`.
+- [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
