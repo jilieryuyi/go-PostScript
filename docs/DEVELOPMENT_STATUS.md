@@ -5275,3 +5275,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
 - 测试提交：`d291d0d9635e06fede5de7f05abe8973153ad3ed`。
+
+
+## 2026-12-19 — Increment 456: String 空切片边界与嵌套视图
+
+- [x] 审查 String.Slice 及现有 Composite 空视图测试。
+- [x] 在 `object/object_test.go` 增加 `TestStringEmptySliceBoundariesAndNestedViews`。
+- [x] 覆盖起始、中间、末尾空区间及零长度源字符串。
+- [x] 验证空视图和嵌套视图的长度、Get/Put 拒绝及可见范围限制。
+- [x] 验证 ReadOnly / NoAccess 权限继承与视图权限隔离。
+- [x] 验证负数、反向、越界区间拒绝且源内容不变。
+- [x] 测试集中在既有 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-string-empty-slice-boundaries-increment-456.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
+- 测试提交：`9c33f44517e73558522e136f3dac2296d271d158`。
