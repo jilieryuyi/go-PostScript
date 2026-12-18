@@ -5410,6 +5410,85 @@ func TestNewPreservesNestedPayloadIdentityAcrossBinaryObjects(t *testing.T) {
 	}
 }
 
+// TestNewPreservesSharedPayloadIdentityAcrossTokens verifies that one
+// mutable payload referenced by multiple tokens is detached only once.
+func TestNewPreservesSharedPayloadIdentityAcrossTokens(t *testing.T) {
+	payload := []any{[]byte("shared across tokens")}
+	parser := New([]lexer.Token{
+		{Kind: lexer.Array, Value: payload},
+		{Kind: lexer.Array, Value: payload},
+	})
+	first, ok := parser.tokens[0].Value.([]any)
+	if !ok {
+		t.Fatalf("first token payload type = %T, want []any", parser.tokens[0].Value)
+	}
+	second, ok := parser.tokens[1].Value.([]any)
+	if !ok {
+		t.Fatalf("second token payload type = %T, want []any", parser.tokens[1].Value)
+	}
+	if reflect.ValueOf(first).Pointer() != reflect.ValueOf(second).Pointer() {
+		t.Fatal("tokens sharing one source payload received different cloned slices")
+	}
+	firstBytes := first[0].([]byte)
+	secondBytes := second[0].([]byte)
+	firstBytes[0] = 'S'
+	if secondBytes[0] != 'S' {
+		t.Fatal("nested payload mutation is not visible through the second token")
+	}
+	payloadBytes := payload[0].([]byte)
+	payloadBytes[0] = 'X'
+	if secondBytes[0] != 'S' {
+		t.Fatal("token payload clone still aliases caller-owned storage")
+	}
+}
+
+// TestNewPreservesCrossTypePayloadCycle verifies that a cycle crossing a
+// token payload and a BOS object table closes on the cloned graph.
+func TestNewPreservesCrossTypePayloadCycle(t *testing.T) {
+	payload := make([]any, 1)
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       make([]lexer.BinaryObject, 1),
+	}
+	payload[0] = sequence
+	sequence.Objects[0] = lexer.BinaryObject{Type: 4, Value: payload}
+
+	parser := New([]lexer.Token{
+		{Kind: lexer.Array, Value: payload},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+	})
+	clonedPayload, ok := parser.tokens[0].Value.([]any)
+	if !ok {
+		t.Fatalf("array token payload type = %T, want []any", parser.tokens[0].Value)
+	}
+	clonedSequence, ok := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	if !ok {
+		t.Fatalf("BOS token payload type = %T, want *lexer.BinaryObjectSequence", parser.tokens[1].Value)
+	}
+	if clonedSequence == sequence || reflect.ValueOf(clonedPayload).Pointer() == reflect.ValueOf(payload).Pointer() {
+		t.Fatal("cross-type cyclic graph retained caller-owned nodes")
+	}
+	payloadEdge, ok := clonedPayload[0].(*lexer.BinaryObjectSequence)
+	if !ok || payloadEdge != clonedSequence {
+		t.Fatalf("cloned []any edge = %#v, want cloned BOS sequence", clonedPayload[0])
+	}
+	objectEdge, ok := clonedSequence.Objects[0].Value.([]any)
+	if !ok || reflect.ValueOf(objectEdge).Pointer() != reflect.ValueOf(clonedPayload).Pointer() {
+		t.Fatalf("cloned BOS edge = %#v, want the token's cloned []any payload", clonedSequence.Objects[0].Value)
+	}
+
+	sequence.Tag = 999
+	payload[0] = nil
+	if clonedSequence.Tag == 999 || clonedPayload[0] != clonedSequence ||
+		reflect.ValueOf(clonedSequence.Objects[0].Value.([]any)).Pointer() != reflect.ValueOf(clonedPayload).Pointer() {
+		t.Fatal("source mutation changed the detached cyclic snapshot")
+	}
+	clonedSequence.Tag = 77
+	if payloadEdge.Tag != 77 {
+		t.Fatal("mutating the cloned sequence was not visible through the cloned cycle")
+	}
+}
+
 // TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens verifies
 // that one snapshot context clones a mutually recursive pair exactly once.
 func TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens(t *testing.T) {
