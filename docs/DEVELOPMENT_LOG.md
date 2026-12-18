@@ -2917,3 +2917,17 @@
 - All four jobs (`155385397539`, `155385398364`, `155385549810`, `155385549603`) returned `steps: null` and `logs_url: null`; no test logs were available.
 - gofmt, focused object/VM tests, and go test ./... were not executed. Validation remains unverified; runner infrastructure failures are not treated as code-test failures.
 - CI infrastructure failure does not block continued development.
+
+
+### Increment 332 — Dictionary copy self-identity and mixed-scope failure semantics
+- Audited CopyFrom self-copy permission order, DictionaryStack.Lookup/Find, operatorStore, and existing nested-scope/capacity coverage.
+- Added object tests in existing object/object_test.go: self-copy succeeds only under ReadWrite; ReadOnly/ExecuteOnly/NoAccess reject the write-like operation atomically.
+- Added monotonic ReadWrite -> ReadOnly -> NoAccess tightening coverage, ensuring denied Get/Put/Delete operations preserve stored entries and cannot restore access.
+- Added CopyFrom preflight coverage where a would-overflow source entry precedes a malformed Null key; key validation is expected before capacity rejection and destination remains unchanged.
+- Added VM tests in existing vm/vm_test.go: ReadOnly inner scopes supply load/where results, but store cannot fall through and mutate an outer writable alias. Missing-key store remains bound to the current ReadOnly scope and fails atomically.
+- Added store failure tests for full-capacity dictionaries and Null keys, checking operand and dictionary preservation.
+- No production change was required.
+- Plan: docs/plans/2026-12-19-dictionary-copy-self-and-mixed-scope-increment-332.md.
+- Object test commit: d1d8ba40d5868fa709222eb6ff279128fd88f2d1. VM test commit: 298324cbce4daf0dfe30ff616c1f18376aebdd01.
+- gofmt, focused tests, and go test ./... have not been executed; validation remains unverified.
+- CI inspection pending.
