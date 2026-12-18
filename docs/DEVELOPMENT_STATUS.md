@@ -2738,3 +2738,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - Increment 283 CI：最新可见 Go CI run `50347864154`（job `test`）与 Runner Diagnostic run `50347864126`（job `Go validation on ubuntu-slim`）均失败，steps 为空；没有测试命令执行证据。它们对应提交 `7cce51a028d377b31d7b4ee25e9c041159b5baab`。最终测试补充提交 `88f584456d63d8f38e715344cfad3d9cee81d66e` 暂无可见 workflow run。gofmt、定向 VM 测试及 `go test ./...` 均未验证，不标记通过。
+
+
+### Increment 284 — 统一永久字典栈不变量
+- [x] 在 `ExecutionContext` 中增加统一的永久字典基座校验方法。
+- [x] 将 systemdict/userdict 元数据视为完整二元组，拒绝部分初始化状态。
+- [x] 校验字典栈前两个条目与永久字典指针身份一致。
+- [x] `end` 与 `cleardictstack` 共用同一校验逻辑，避免两处保护规则漂移。
+- [x] 增加 systemdict/userdict 指针错配、部分元数据、清理/弹出失败原子性测试。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-permanent-dictionary-invariant-increment-284.md`。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未取得实际执行结果，不标记通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
