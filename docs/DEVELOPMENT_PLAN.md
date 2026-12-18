@@ -1031,3 +1031,13 @@ go test -cover ./...
 - P44-08：待执行；需实际运行 Parser tests 并生成 coverprofile。
 - 扩展 TestCompositeDepthIsRestoredAfterEveryExit，增加嵌套数组与嵌套字典子节点失败用例，并对成功/失败路径统一断言游标位置。
 - 仅修改 parser/parser_test.go 与开发文档，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-45：Parser EOF 后禁止尾随 Token
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-45.md
+
+- P45-01 至 P45-05、P45-07：已完成（审计 parse() EOF 处理；确认缺失 EOF 已有测试；新增 EOF 后尾随 Token 回归；断言错误消息、EOF 源位置与 nil Program；测试集中并归档）。
+- P45-06：待执行；需实际运行 Parser tests 并生成 coverprofile。
+- 新增 TestParseRejectsTokensAfterEOFAtEOFPosition：输入包含有效整数、EOF、额外整数，要求解析失败，错误定位 EOF token，而非尾随 token。
+- 仅修改 parser/parser_test.go 与开发文档，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
