@@ -481,3 +481,12 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Runner Diagnostic Run `50295025915` (#1261), Job `155134479112`: completed / failure; `steps=null`.
 - No step output was exposed; workflow failure does not establish whether Go tests ran or whether the change passed.
 - Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
+
+
+## 2026-12-18 mixed composite delimiter integration — increment 121
+
+- [x] 审查确认已有手工 Token 的 mismatched delimiter 测试，但缺少 Lexer + ParseSource 的端到端矩阵。
+- [x] 在 `TestParseSourceEndToEnd` 增加 Array 被 `>>` 关闭、Procedure 被 `]` 关闭、Dictionary 被 `}` 关闭三个真实源码用例。
+- [x] 每个用例断言 Program 为 nil、`*SyntaxError`、闭合符号精确位置及错误消息。
+- [x] 复用 `parser/parser_test.go`，未新增测试文件或顶层测试函数。
+- [ ] gofmt、Parser 定向测试、`go test ./...` 和覆盖率尚未执行；100% 覆盖率未验收。
