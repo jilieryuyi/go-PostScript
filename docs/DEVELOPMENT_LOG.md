@@ -856,3 +856,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Static review confirmed existing centralized tests for exhaustive valid/unknown Kind.String values, PLRM system-name assigned ranges and gaps, and opaque binary payload CR/LF/CRLF accounting across pendingCR boundaries.
 - No new independent missing statement branch was established. No duplicate tests or speculative production changes were added.
 - Lexer and Parser coverprofiles remain unavailable; statement coverage is unmeasured and 100% is not accepted.
+
+
+## 2026-12-18 — Parser structural audit increment 04
+
+- Archived the plan at `docs/plans/2026-12-18-parser-coverage-increment-04.md` and synchronized the rolling plan and status.
+- Reviewed top-level token stream / EOF handling, composite parser entry and cursor rollback, BOS AST object materialization and reference graphs, and atom payload type validation.
+- Existing centralized `parser/parser_test.go` contains focused positive and negative cases for these branches, including depth, malformed metadata, shared/cyclic references, and payload types. No evidence-backed independent gap was identified, so no duplicate tests were added.
+- No production code was changed.
+- The execution environment still cannot resolve github.com; the CI job did not start any step. No Go formatting, tests, race, fuzz, vet, or coverage profile was run.
+- Lexer and Parser statement coverage remains unmeasured; neither 100% target is accepted. Static test-to-code review is not a coverage measurement.
