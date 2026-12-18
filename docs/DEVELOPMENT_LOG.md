@@ -1507,3 +1507,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 在 parser/parser_test.go 增加 TestParseSourceEndToEnd，覆盖有效嵌套结构、nil 输入、LexError 和 SyntaxError；README 补充中英文 API 示例及仅解析不执行的说明。
 - 源码提交触发 Go CI `50266600998` 和 Runner Diagnostic `50266601011`，均在步骤执行前失败、无 steps。尝试本地 clone 因 github.com DNS 不可解析失败；没有测试执行或覆盖率报告。
 - 新增增量归档；不宣称测试通过或 100% 覆盖率达标。
+
+
+## 2026-12-18 — Resolver-aware ParseSource increment 71
+
+- parser 增加 `ParseSourceWithSystemNameResolver`，串联带 SystemNameResolver 的 Lexer 与 Parser；`ParseSource` 保持原行为并委托新入口。
+- 复用并调整 parser/parser_test.go 中的 BOS system-name end-to-end 测试，验证解析器 API 能处理 resolved Type 3 / Type 6 名称；README 增补说明。
+- Go CI `50266905188` 和 Runner Diagnostic `50266904926` 均失败且没有 job steps。未运行测试、静态检查或覆盖率采集；不宣称测试通过。
+- 新增 Increment 71 计划归档。Lexer / Parser 100% 语句覆盖率仍待真实 profile 验收。
