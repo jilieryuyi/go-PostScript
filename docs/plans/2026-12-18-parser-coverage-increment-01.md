@@ -38,3 +38,10 @@
 - 已在现有 `parser/parser_test.go` 增加 `TestNewWithMaxDepthNonPositiveUsesDefaultLimit`：分别覆盖 0 和 -1，验证 256 层嵌套可解析、257 层触发默认深度限制。
 - 测试代码已提交至 main：`b6e9bb2794b660142077ddfb08ed624ef313b253`。**尚未执行**，不能标记为测试通过，也不能据此宣称覆盖率增加。
 - P1-05 状态调整为：已补充一项有明确代码分支依据的回归测试，等待实际执行验证；P1-04、P1-06、P1-07 仍未完成。
+
+
+## CI 跟进（2026-12-18 15:00 +08:00）
+
+- 测试提交 `b6e9bb2794b660142077ddfb08ed624ef313b253` 触发 Go CI Run `50244298353`（#1355）；Job `154964116286` failure，Jobs API 仍返回 `steps=null`、`logs_url=null`。
+- CI 仍未启动可观察步骤。新增测试的执行状态保持“未运行”，Lexer/Parser 覆盖率仍“未测量”。
+- 本轮文档归档后的 main HEAD：`d1a623e55c342dc5cbdcdb9efb80ab7d06215f78`。
