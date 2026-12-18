@@ -274,3 +274,11 @@
 - Tests: TestParseTokenStreamBoundaries and TestParseTopLevelFailureKeepsCursorAndCachedErrorStable in parser/parser_test.go. No production code changed.
 - Plan: docs/plans/2026-12-18-parser-top-level-cursor-invariants-increment-144.md.
 - Test execution and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+### Increment 145 — Parser atom payload validation matrix
+
+- Extended malformed atom payload cases for nil Integer / Real and invalid LiteralName / ImmediatelyEvaluatedName values.
+- Every malformed atom follows a valid Integer prefix; assertions cover nil Program, concrete SyntaxError, exact position/message, cursor retention at the malformed token, and cached error identity on repeated Parse.
+- Test: TestParseRejectsMalformedAtomPayloads in parser/parser_test.go. No production code changed.
+- Plan: docs/plans/2026-12-18-parser-atom-payload-matrix-increment-145.md.
+- Test execution and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
