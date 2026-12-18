@@ -6977,3 +6977,58 @@ func TestDictionaryCopyFromDetachesEntryStorageAfterMerge(t *testing.T) {
 		t.Fatalf("destination unexpectedly observed source backing append: found=%v err=%v", found, err)
 	}
 }
+
+
+func TestDictionaryCopyFromOverlappingEntryStorageIsolated(t *testing.T) {
+	destination, err := NewDictionary(3)
+	if err != nil {
+		t.Fatalf("NewDictionary destination: %v", err)
+	}
+	source, err := NewDictionary(2)
+	if err != nil {
+		t.Fatalf("NewDictionary source: %v", err)
+	}
+
+	key := func(name string) Object { return Object{Kind: LiteralNameKind, Value: name} }
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(name string, n int64) Entry { return Entry{Key: key(name), Value: value(n)} }
+
+	// Distinct Dictionary objects can still be wired to overlapping slices by
+	// package-internal construction, so their snapshots must be independent.
+	sharedBacking := make([]Entry, 3, 6)
+	sharedBacking[0] = entry("destination", 1)
+	sharedBacking[1] = entry("source-a", 2)
+	sharedBacking[2] = entry("source-b", 3)
+	destination.entries = sharedBacking[:1]
+	source.entries = sharedBacking[1:3]
+
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom overlapping slices: %v", err)
+	}
+	want := []Entry{
+		entry("destination", 1),
+		entry("source-a", 2),
+		entry("source-b", 3),
+	}
+	if got := destination.Entries(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("destination after overlapping CopyFrom = %#v, want %#v", got, want)
+	}
+	if len(destination.entries) == 0 || &destination.entries[0] == &sharedBacking[0] {
+		t.Fatal("CopyFrom retained overlapping source/destination backing storage")
+	}
+
+	// Mutating every region of the shared input array must not mutate the
+	// committed result, even though source and destination were overlapping.
+	sharedBacking[0] = entry("overwritten-destination", 10)
+	sharedBacking[1] = entry("overwritten-source-a", 20)
+	sharedBacking[2] = entry("overwritten-source-b", 30)
+	if got := destination.Entries(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("destination changed after shared backing mutation: got %#v want %#v", got, want)
+	}
+	for _, expected := range want {
+		got, found, err := destination.Get(expected.Key)
+		if err != nil || !found || !reflect.DeepEqual(got, expected.Value) {
+			t.Fatalf("Get(%v) = %#v found=%v err=%v, want %#v", expected.Key.Value, got, found, err, expected.Value)
+		}
+	}
+}
