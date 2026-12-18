@@ -3323,6 +3323,29 @@ func TestParseEmptyHomogeneousNumberArray(t *testing.T) {
 // TestValidateAtomPayload exercises the parser's atomic-token contract directly.
 // Keep these cases in the parser's single module test file so validation
 // coverage does not create a collection of one-off test files.
+func TestValidateAtomPayloadIgnoresNonAtomicTokenKinds(t *testing.T) {
+	kinds := []lexer.Kind{
+		lexer.EOF,
+		lexer.Illegal,
+		lexer.ArrayStart,
+		lexer.ArrayEnd,
+		lexer.ProcedureStart,
+		lexer.ProcedureEnd,
+		lexer.DictionaryStart,
+		lexer.DictionaryEnd,
+		lexer.BinaryObjectSequence,
+		lexer.HomogeneousNumberArray,
+		lexer.Kind(255),
+	}
+	for _, kind := range kinds {
+		t.Run(kind.String(), func(t *testing.T) {
+			if err := validateAtomPayload(lexer.Token{Kind: kind, Value: struct{} {}}); err != nil {
+				t.Fatalf("validateAtomPayload(%s) = %v, want nil for non-atomic token", kind, err)
+			}
+		})
+	}
+}
+
 func TestValidateAtomPayload(t *testing.T) {
 	tests := []struct {
 		name    string
