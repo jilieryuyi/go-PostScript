@@ -3891,3 +3891,26 @@ Verify Array/String nested Slice indices remain relative to each immediate paren
 - [ ] Update cumulative plan, status, and development log.
 - [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
 - [ ] Inspect push CI runs and logs: pending.
+
+# Increment 439 — Sibling view boundaries and overlap
+
+## Goal
+Exercise boundary slices from intermediate Array/String views and verify overlapping sibling views share backing storage while writes outside the overlap remain isolated.
+
+## Changes
+- Add TestCompositeSiblingViewBoundariesAndOverlap to object/object_test.go.
+- Cover first, last, middle single-element, whole-parent, and empty boundary slices from non-zero-offset parent views.
+- Verify overlapping sibling writes are visible across views and non-overlapping positions remain independent.
+- Verify final Array/String root contents.
+- No production code changes and no new test files.
+
+## Checklist
+- [x] Review Slice semantics and backing-storage sharing.
+- [x] Add Array and String intermediate-view boundary matrices.
+- [x] Verify overlapping sibling write-through and disjoint-position isolation.
+- [x] Verify final root contents.
+- [x] Keep tests centralized in object/object_test.go.
+- [x] Archive this incremental plan.
+- [ ] Update cumulative plan, status, and development log.
+- [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
+- [ ] Inspect push CI runs and logs: pending.
