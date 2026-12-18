@@ -5779,3 +5779,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Increment 487 CI 复查：Go CI #2221、Runner Diagnostic #1835 均失败；job 没有 steps，logs_url 为空，无法确认失败根因。未执行本地测试，不将 CI 失败直接归因于代码。
 - Increment 486 测试补交提交对应 Go CI #2220、Runner Diagnostic #1834 也失败，缺少可诊断日志。
+
+
+## 2026-12-19 — Increment 488: String getinterval 边界与空区间
+- [x] 在既有 vm/vm_test.go 增加表驱动边界测试。
+- [x] 覆盖起始/中间/末尾空区间、完整区间、负数参数、越界起点和跨界区间。
+- [x] 非法区间验证操作数栈和源字符串不变。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-string-getinterval-boundaries-increment-488.md。

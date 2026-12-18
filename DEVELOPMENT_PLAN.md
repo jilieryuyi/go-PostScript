@@ -166,3 +166,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 - Batch 13 CI follow-up: Go CI #2221 and Runner Diagnostic #1835 failed; no job steps or logs_url were exposed. Cause unknown; local tests remain unexecuted.
 - Batch 12 test follow-up CI: Go CI #2220 and Runner Diagnostic #1834 also failed without diagnostic step/log details.
+
+
+### 2026-12-19 — Batch 14: VM String getinterval boundaries
+- [x] Add grouped tests for empty, full, and invalid String interval boundaries in vm/vm_test.go.
+- [x] Assert failure atomicity for stack operands and source data.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
+- [ ] Record CI outcome.
+- Plan archive: docs/plans/2026-12-19-vm-string-getinterval-boundaries-increment-488.md.

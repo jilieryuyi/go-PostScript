@@ -4663,3 +4663,12 @@
 
 - Increment 487 CI: Go CI Run #2221 and Runner Diagnostic #1835 failed; job metadata contains no steps and logs_url is null. Failure cause is unknown; local tests were not run.
 - Increment 486 follow-up CI: Go CI Run #2220 and Runner Diagnostic #1834 failed with the same lack of step/log detail.
+
+
+### Increment 488 — VM String getinterval boundary ranges
+- Added TestStringGetIntervalEmptyAndBoundaryRanges to existing vm/vm_test.go.
+- Covers empty intervals at start/middle/end, full interval, negative bounds, start beyond end, and range crossing end.
+- Invalid intervals assert operand-stack preservation and unchanged source content.
+- No production changes and no new test file.
+- Plan: docs/plans/2026-12-19-vm-string-getinterval-boundaries-increment-488.md.
+- Local gofmt and Go tests not executed; CI pending.

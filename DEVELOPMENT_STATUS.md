@@ -87,3 +87,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI pending; no pass claimed.
 
 - Batch 13 CI #2221 and diagnostic #1835 failed without exposed steps or logs; cause unknown. Local tests not executed; no pass claimed.
+
+
+## Batch 14 — String getinterval boundaries
+- [x] Added empty/full/invalid interval regression coverage to vm/vm_test.go.
+- [x] No new test file or production change.
+- [ ] Local formatting and tests not executed; CI pending.
