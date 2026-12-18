@@ -484,3 +484,11 @@ undefinedundefinedundefined
 - [x] Verifies shared nested graph records expand into independent AST trees.
 - [x] Verifies token-specific spans, AST mutation isolation, caller-input isolation, and successful parser completion.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+## Increment 249 — shared cyclic BOS roots across tokens
+- [x] Covers two declared BOS roots entering a shared mutual-cycle graph at different nodes.
+- [x] Covers repeated use of that graph by two tokens with distinct source spans.
+- [x] Verifies cycle closure is finite and independently materialized, sibling leaf values remain intact, and AST mutations do not cross token boundaries.
+- [x] Verifies exact max-depth acceptance and one-level-below atomic failure.
+- [ ] Runtime execution and coverage measurement remain unverified.
