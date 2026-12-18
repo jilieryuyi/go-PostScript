@@ -23,3 +23,8 @@ The radix parsing paths convert the base prefix with strconv.Atoi. Existing test
 ## Verification boundary
 
 Test source and documentation are committed and read back from GitHub. Go tests and coverprofile remain pending until an allocated runner or local Go environment executes them. No coverage percentage is claimed.
+
+
+## Runner outcome
+
+- Go CI #1430 (run 50256546758) failed before runner allocation; Jobs API reports runner_id=0 and steps=[]. No checkout, go test, fuzzing, or coverprofile command ran. P41-06 remains pending; this is an infrastructure failure, not a source test result.
