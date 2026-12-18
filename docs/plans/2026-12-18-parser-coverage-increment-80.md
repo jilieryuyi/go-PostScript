@@ -28,3 +28,9 @@ The existing CI workflow has independent Lexer/Parser coverage collection and a 
 - Test commit: `b1d5c9dbcfdd353ea92533e77f074c1fe928dba5`.
 - No production code changes and no new test files.
 - Execution and coverage remain pending until an actual Go runner provides command output and coverprofiles.
+
+## CI evidence
+
+- Go CI Run `50282506915` (#1593), Job `155092055340`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Runner Diagnostic Run `50282506879` (#1207), Job `155092054233`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Neither job exposes a Go command, test output, or coverage artifact. The failure is not evidence that the newly added tests failed.
