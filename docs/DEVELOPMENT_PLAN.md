@@ -1390,3 +1390,5 @@ go test -cover ./...
 - P81-07：待执行 gofmt、`go test ./...`、race、vet 与 fuzz；当前无本地 Go 命令执行结果。
 - P81-08：待检查 CI / Runner Diagnostic；基础设施故障不阻塞开发。
 - P81-09：待真实 Lexer / Parser coverprofile，目标分别为 100.0% 语句覆盖率。
+
+- P81-08：已检查 Go CI / Runner Diagnostic（`50271127223` / `50271127206`），均为 Runner 启动前失败；已记录基础设施原因，不阻塞后续开发。
