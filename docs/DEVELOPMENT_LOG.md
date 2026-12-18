@@ -3566,3 +3566,9 @@
 - Covered String/Name/LiteralName/ImmediateName and Integer/Real key families together through CopyFrom, alias-based deletion, reinsertion, full-capacity lookup, canonical key representation, global insertion order, and detached Entries snapshots.
 - Plan: docs/plans/2026-12-19-dictionary-mixed-alias-lifecycle-increment-381.md.
 - gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; validation remains unverified.
+
+
+### Increment 381 — CI follow-up
+- Runner Diagnostic run 50381314054 and Go CI run 50381314117 both failed with empty job step lists; no test command ran.
+- Classified as CI/runner infrastructure failure, not a code test failure; development remains non-blocking.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
