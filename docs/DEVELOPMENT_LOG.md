@@ -1,3 +1,9 @@
+## 2026-12-18 — Increment 88 CI 复核
+
+- Runner Diagnostic Run 50285373447（#1216）Job 155101832182 failure；Go CI Run 50285373612（#1602）Job 155101833615 failure。
+- 两个 Job 的 Jobs API 均返回 `steps=null`、`logs_url=null`，没有可审计 Go 命令输出或 coverage artifact。
+- 本轮测试实现完成但未执行验证；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。Runner 故障不阻塞后续开发，也不作为测试通过证据。
+
 ## 2026-12-18 — Shared nested BOS subtree increment 88
 
 - 审查已有共享引用测试后，确认其主要共享目标是标量对象；本轮将 TestBinaryObjectNodeSharedAndCyclicReferences 的共享目标改为 Type 9 嵌套数组，两个独立根均引用同一嵌套数组记录。
