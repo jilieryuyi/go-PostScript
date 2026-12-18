@@ -10719,14 +10719,17 @@ func TestKnownAndUndefRespectDictionaryAccess(t *testing.T) {
 	_ = dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)})
 	if err := dictionary.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 
-	for _, name := range []string{"known", "undef"} {
-		context, _ := NewExecutionContext(4, 1, 10)
-		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
-		_ = context.OperandStack.Push(key)
-		if err := registry.Execute(name, context); err != nil { t.Fatalf("%s on read-only dictionary: %v", name, err) }
-		if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.BooleanKind || got.Value != true {
-			t.Fatalf("%s result = %#v, %v; want true", name, got, err)
-		}
+	context, _ := NewExecutionContext(4, 1, 10)
+	_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+	_ = context.OperandStack.Push(key)
+	if err := registry.Execute("known", context); err != nil { t.Fatalf("known on read-only dictionary: %v", err) }
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.BooleanKind || got.Value != true {
+		t.Fatalf("known result = %#v, %v; want true", got, err)
 	}
+
+	_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+	_ = context.OperandStack.Push(key)
+	if err := registry.Execute("undef", context); err == nil { t.Fatal("undef modified read-only dictionary") }
+	if context.OperandStack.Len() != 2 { t.Fatal("undef consumed operands after read-only rejection") }
 	if _, found, err := dictionary.Get(key); err != nil || !found { t.Fatalf("read-only dictionary key was removed: found=%v err=%v", found, err) }
 }
