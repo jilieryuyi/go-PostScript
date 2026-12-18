@@ -18,14 +18,14 @@ Implement PostScript dictionary-to-dictionary `copy` and guarantee that capacity
 ## Checklist
 - [x] Inspect current copy operator, dictionary access API, and existing tests.
 - [x] Confirm dictionary-to-dictionary copy is missing.
-- [ ] Implement atomic dictionary bulk copy.
-- [ ] Extend VM copy operator for dictionary operands.
-- [ ] Add regression tests without creating a new test file.
+- [x] Add `(*Dictionary).CopyFrom` with source-readability, destination-writability, and capacity preflight checks before mutation.
+- [x] Extend VM `copy` to accept dictionary source/destination and return the destination dictionary.
+- [x] Add object-level tests in existing `object/object_test.go` and VM operator tests in existing `vm/vm_test.go`; no new test files.
 - [ ] Inspect Go formatting/test and CI execution availability; report accurately.
-- [ ] Update cumulative development records and finalize this plan.
+- [x] Update cumulative development records and finalize this plan.
 
 ## Validation
 No test success claims without execution. CI runner failures do not block implementation.
 
 ## Status
-Plan committed before implementation.
+Implementation and regression tests committed; runtime validation is pending CI inspection.
