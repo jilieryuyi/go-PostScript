@@ -31,3 +31,9 @@ Exercise the boundary between all three name token forms and binary token payloa
 - Test changes committed as `76d9d9a24846ed827aacdf5f44db7516204d49e5`.
 - gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet have not been executed in this environment. Do not claim success.
 - CI failures without Go command logs do not block the next increment.
+
+## CI evidence
+
+- Runner Diagnostic Run `50312389760` (#1347) and Go CI Run `50312389870` (#1733) failed.
+- Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
+- Test execution remains unverified. CI infrastructure/log failures do not block continued development.
