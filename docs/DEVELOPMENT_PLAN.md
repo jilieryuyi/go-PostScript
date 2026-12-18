@@ -572,3 +572,16 @@
 - [x] 独立增量计划及四份追踪文档已归档。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 150 — Parser mixed composite EOF rollback
+
+- [x] 审计已有 EOF 定位与复合结构回滚覆盖，避免重复。
+- [x] 新增 TestParseMixedCompositeEOFUnwindsAndCachesError，覆盖 Array → Procedure → Dictionary → Array 混合嵌套后遇到 EOF。
+- [x] 同时覆盖显式 EOF Token 与缺少 EOF Token 的 token stream。
+- [x] 验证错误消息为 unterminated composite，expected ArrayEnd。
+- [x] 验证错误位置分别为 EOF.Start 与最后 Token.End。
+- [x] 验证所有外层解析帧回滚，游标/depth 均恢复为 0，重复 Parse 返回同一缓存错误。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 独立增量计划及四份追踪文档已归档。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
