@@ -6353,7 +6353,7 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 					t.Fatal("InitializeDictionaries unexpectedly succeeded")
 				}
 				if !reflect.DeepEqual(context.DictionaryStack.values, before) {
-					t.Fatalf("dictionary stack changed on rejected initialization: got %p, want %p", context.DictionaryStack.values, before)
+					t.Fatalf("dictionary stack changed on rejected initialization: got %#v, want %#v", context.DictionaryStack.values, before)
 				}
 				if context.SystemDictionary != nil || context.UserDictionary != nil {
 					t.Fatal("dictionary metadata changed on rejected initialization")
