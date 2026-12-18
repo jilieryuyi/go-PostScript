@@ -1,3 +1,9 @@
+### Increment 88 — exact CI evidence
+
+- Runner Diagnostic Run `50285373447` (#1216), Job `155101832182`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Go CI Run `50285373612` (#1602), Job `155101833615`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go test output or coverage profile is available. Test code remains execution-unverified; Parser/Lexer 100% statement coverage remains unmeasured and unaccepted.
+
 ## 2026-12-18 — Shared nested BOS subtree increment 88
 
 - Strengthened `TestBinaryObjectNodeSharedAndCyclicReferences`: two independent roots now share a Type 9 nested-array record, and each must materialize the full nested array -> integer 42 subtree.
