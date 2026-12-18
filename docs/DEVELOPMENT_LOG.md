@@ -4649,3 +4649,6 @@
 - CI will be queried after commit; CI failures do not block independent work.
 
 - Increment 486 CI follow-up: latest Actions listing contains no run for commit cb3a0e666d387fe50ef643012cd1c5f96964febe. Latest visible Go CI remains Run #2217 for the previous commit and failed; no result is claimed for Increment 486.
+
+- Increment 486 delivery correction: post-commit inspection found that the initial multi-file tree commit had not updated vm/vm_test.go. Added both planned tests directly to the existing file in follow-up commit 3f6a72e0ce12305b7d1f972680869a9f9f5a6f96 and verified the file now contains the test symbols.
+- CI follow-up: Go CI #2218 (commit cb3a0e6) and #2219 (documentation commit c6a1381) failed; diagnostic #1832 and #1833 also failed. No workflow run for test follow-up commit 3f6a72e0 is visible yet. Local tests remain unexecuted.
