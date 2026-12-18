@@ -1948,3 +1948,50 @@ func TestExitInsideStoppedLoopPreservesEnclosingStoppedScope(t *testing.T) {
 		t.Fatalf("execution stack after exit inside stopped loop = %d, want 0", got)
 	}
 }
+
+// TestExitTargetsNearestRepeatBeforeEnclosingLoop verifies that exit first
+// removes a repeat nested inside a loop, then a later exit can still terminate
+// the enclosing loop.
+func TestExitTargetsNearestRepeatBeforeEnclosingLoop(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(99)}, // Must be discarded by the repeat exit.
+	}}
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(3)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+		{Kind: object.NameKind, Value: "exit", Executable: true}, // Must still find the outer loop.
+		{Kind: object.IntegerKind, Value: int64(88)}, // Must be discarded by the loop exit.
+	}}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute() error = %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand depth after nested repeat/loop exits = %d, want 1", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
+		t.Fatalf("nested repeat/loop exit result = %#v, %v; want integer 1", got, err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after nested repeat/loop exits = %d, want 0", got)
+	}
+}
