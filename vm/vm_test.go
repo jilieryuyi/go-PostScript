@@ -6499,3 +6499,74 @@ func TestNewInterpreterRejectsMalformedExecutionContextAtomically(t *testing.T) 
 		})
 	}
 }
+
+
+func TestExecutePreflightAndCoreStackPointerIntegrity(t *testing.T) {
+	t.Run("reject malformed context before attaching execution stack", func(t *testing.T) {
+		registry := NewStandardOperatorRegistry()
+		context, err := NewExecutionContext(8, 4, 20)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		previous, err := NewExecutionStack(2)
+		if err != nil { t.Fatal(err) }
+		context.ExecutionStack = previous
+		operands := context.OperandStack
+		context.OperandStack = nil
+
+		err = interpreter.Execute(&object.Program{})
+		if err == nil { t.Fatal("Execute unexpectedly accepted a nil operand stack") }
+		if context.OperandStack != nil { t.Fatal("preflight unexpectedly replaced the nil operand stack") }
+		if context.ExecutionStack != previous { t.Fatal("preflight changed the pre-existing execution-stack pointer") }
+		if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack changed during preflight: %d", interpreter.ExecutionStack.Len()) }
+		context.OperandStack = operands
+	})
+
+	t.Run("restore replaced stack pointers and allow subsequent execution", func(t *testing.T) {
+		registry := NewOperatorRegistry()
+		if err := registry.Register("replace-context-stacks", func(context *ExecutionContext) error {
+			operands, err := NewOperandStack(8)
+			if err != nil { return err }
+			dictionaries, err := NewDictionaryStack(8)
+			if err != nil { return err }
+			execution, err := NewExecutionStack(8)
+			if err != nil { return err }
+			context.OperandStack = operands
+			context.DictionaryStack = dictionaries
+			context.ExecutionStack = execution
+			return nil
+		}); err != nil { t.Fatal(err) }
+
+		context, err := NewExecutionContext(8, 4, 30)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		originalOperands := context.OperandStack
+		originalDictionaries := context.DictionaryStack
+		originalSystem, originalUser := context.SystemDictionary, context.UserDictionary
+
+		err = interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "replace-context-stacks"},
+		}})
+		if err == nil || !strings.Contains(err.Error(), "replaced an execution context stack") {
+			t.Fatalf("Execute error = %v, want context-stack integrity error", err)
+		}
+		if context.OperandStack != originalOperands { t.Fatal("operand-stack pointer was not restored") }
+		if context.DictionaryStack != originalDictionaries { t.Fatal("dictionary-stack pointer was not restored") }
+		if context.ExecutionStack != nil { t.Fatal("execution-stack pointer was not restored to its previous value") }
+		if context.SystemDictionary != originalSystem || context.UserDictionary != originalUser {
+			t.Fatal("permanent dictionary metadata changed during rejected pointer replacement")
+		}
+		if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack was not cleared: %d", interpreter.ExecutionStack.Len()) }
+
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(42)},
+		}}); err != nil {
+			t.Fatalf("reuse interpreter after pointer-integrity failure: %v", err)
+		}
+		got, err := originalOperands.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(42) {
+			t.Fatalf("subsequent execution result = %#v, %v; want integer 42", got, err)
+		}
+	})
+}
