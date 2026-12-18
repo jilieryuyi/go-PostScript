@@ -440,3 +440,14 @@
 - [x] 增量计划及开发状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待本轮 CI / 可执行环境验证。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 138 — Lexer ASCII85 adjacent-token and line-position matrix
+
+- [x] 审计现有 ASCII85 相邻 Token、空白和错误位置测试，避免重复既有非空字符串覆盖。
+- [x] 增加空 ASCII85 字符串紧邻整数，以及空字符串与非空 ASCII85 字符串直接相邻的断言。
+- [x] 验证终止符后 CR、LF、CRLF 的后续整数 Token 精确 offset / line / column。
+- [x] 验证 ASCII85 编码内容内部 CR、LF、CRLF 后终止符的后续 Token 位置。
+- [x] 复用 lexer/lexer_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划及开发状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待本轮 CI / 可执行环境验证。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
