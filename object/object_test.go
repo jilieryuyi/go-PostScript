@@ -386,3 +386,20 @@ func TestCompositeAccessCannotBeReenabled(t *testing.T) {
 	if err := value.SetAccess(NoAccess); err != nil { t.Fatal(err) }
 	if value.CanExecute() { t.Fatal("no-access string unexpectedly executable") }
 }
+
+func TestStringSliceSharesStorageAndPreservesAccess(t *testing.T) {
+	value := NewString([]byte("abcd"))
+	part, err := value.Slice(1, 3)
+	if err != nil { t.Fatal(err) }
+	if err := part.Put(0, 'X'); err != nil { t.Fatal(err) }
+	text, err := value.Text()
+	if err != nil || text != "aXcd" { t.Fatalf("parent string after interval write = %q, %v", text, err) }
+
+	readOnly := NewString([]byte("xy"))
+	if err := readOnly.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+	view, err := readOnly.Slice(0, 1)
+	if err != nil { t.Fatal(err) }
+	if view.Access() != ReadOnly { t.Fatalf("slice access = %v, want ReadOnly", view.Access()) }
+	if err := view.Put(0, 'z'); err == nil { t.Fatal("write through read-only interval succeeded") }
+	if _, err := value.Slice(-1, 1); err == nil { t.Fatal("invalid string interval succeeded") }
+}
