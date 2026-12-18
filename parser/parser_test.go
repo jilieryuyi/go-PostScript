@@ -9288,6 +9288,10 @@ func TestBinaryObjectNodeMultiNodeCyclePreservesPerNodeMetadata(t *testing.T) {
 		if !ok || gotReference != wantReference {
 			t.Errorf("node %d token payload = %#v, want %#v", i, node.Token.Value, wantReference)
 		}
+		wantText := fmt.Sprint(wantReference)
+		if node.Token.Text != wantText {
+			t.Errorf("node %d token text = %q, want %q", i, node.Token.Text, wantText)
+		}
 		if i == len(wantExecutable)-1 {
 			if len(node.Children) != 0 {
 				t.Errorf("cycle-closing node children = %#v, want none", node.Children)
