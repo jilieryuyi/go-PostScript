@@ -590,3 +590,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 未获得步骤日志或 Go 命令输出，不能判断测试是否执行或通过。
 - gofmt、定向测试、`go test ./...`、独立覆盖率尚无真实执行记录；100.0% 未测量、未验收。
 - CI 故障不阻塞下一轮开发。
+
+
+## 2026-12-18 Parser 二进制 Token 游标不变量增量 126
+
+- [x] 审查 BOS / HomogeneousNumberArray 游标断言，确认失败和成功路径缺少明确游标不变量。
+- [x] 增加非法 BOS、非法 HomogeneousNumberArray 输入，断言失败时 Parser 游标保持 0。
+- [x] 断言重复调用 parseObject 返回稳定诊断且不推进游标。
+- [x] 断言 BOS 和 HomogeneousNumberArray 成功解析只消费一个 Token，EOF 仍为当前 Token。
+- [x] 复用 `parser/parser_test.go`，无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-parser-coverage-increment-126.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、独立 Lexer / Parser 覆盖率尚未执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`0cc4cc91945d3d9a70459c8b3fbb21d5accabe87`。
