@@ -1676,3 +1676,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 
 - Increment 89 CI diagnostic: Go CI `50276387967` and Runner Diagnostic `50276388090` both concluded failure with `steps=null`; no validation steps executed. Recorded as runner/infrastructure failure; development continues and no test pass is claimed.
+
+
+## 2026-12-18 — VM integer division and remainder increment 90
+
+- 注册并实现 `idiv` 与 `mod`；两者均只接受整数，`idiv` 商向零截断，`mod` 余数符号与被除数一致。
+- 对除零、非整数、错误 payload 和 `MinInt64 / -1` 的不可表示商进行防护；失败路径不消费操作数。
+- 回归测试追加至既有 `vm/vm_test.go`，没有创建额外测试文件。
+- 计划与状态已归档；尚未执行 gofmt / go test / race / vet / fuzz / coverprofile，不宣称通过。
