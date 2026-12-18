@@ -4960,3 +4960,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI：等待提交后的 workflow 查询；缺少 CI 不阻塞开发。
 
 - [x] Push CI 已检查：Go CI Run 50396148344 与 Runner Diagnostic Run 50396148233 均 completed/failure；对应 Job 155486530945、155486530152 的 steps=null，下载日志返回 BlobNotFound，无法确认测试是否执行或失败原因。CI 不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
+
+### Increment 437 — 嵌套空复合对象视图
+- [x] 审查空视图再次 Slice 的范围合法性及权限继承行为。
+- [x] 在 object/object_test.go 新增 TestCompositeNestedEmptyViewsPreserveRangeAndAccess。
+- [x] 覆盖 Array/String 在起始和末尾边界创建空 child view。
+- [x] 对 child 收紧为 ReadOnly，并连续创建 grandchild、great-grandchild。
+- [x] 验证所有层级长度保持为 0，权限均继承 ReadOnly。
+- [x] 验证各层级拒绝提升权限、索引 0 写入及执行快照。
+- [x] 验证父对象修改不会使嵌套空视图变为非空。
+- [x] 测试集中在 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：docs/plans/2026-12-19-object-nested-empty-views-increment-437.md。
+- [ ] gofmt、定向 object 测试、go test ./...：未执行，验证未确认。
+- [ ] 检查 Push CI 工作流及日志：待查询。
