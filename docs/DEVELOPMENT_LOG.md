@@ -3797,3 +3797,5 @@
 - Reviewed `Dictionary.Entries` and `CopyFrom`; shallow Object-value copying already preserves these relationships, so no production change was required.
 - Reused `vm/vm_test.go`; no new test file. Plan archive: `docs/plans/2026-12-19-vm-dictionary-copy-composite-identity-increment-404.md`.
 - gofmt and Go tests have not yet been executed; validation remains unverified.
+
+- CI follow-up: Go CI run 50387203557 and Runner Diagnostic run 50387203512 both failed with job `steps=null`; no validation steps ran. Local gofmt and Go tests remain unverified.
