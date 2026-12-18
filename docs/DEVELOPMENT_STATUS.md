@@ -522,3 +522,15 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Combined commit status 未返回 status checks；无 Go 命令输出或测试日志，不能据此认定测试失败或通过。
 - gofmt、Parser 定向测试、`go test ./...` 和 Lexer / Parser 独立 coverprofile 仍未取得真实执行结果；100.0% 未测量、未验收。
 - CI runner 无可用步骤日志，不阻塞后续开发增量。
+
+
+## 2026-12-18 Parser BOS 边界元数据合法值增量 123
+
+- [x] 审查增量 122 的非法元数据测试及既有合法 BOS 测试，识别合法边界值保护缺口。
+- [x] 增加 6 组合法边界用例：Real 最大 scale（31）、Type 3 / Type 6 的 0xffff 系统名称表 sentinel（已解析字符串及编码引用）。
+- [x] 断言物化后的 Token Kind、源码位置、Type 3 编码名称 literal/executable 语义，以及 Type 6 忽略 executable 属性的规则。
+- [x] 复用 `parser/parser_test.go`，没有新增测试文件。
+- [x] 计划已归档：`docs/plans/2026-12-18-parser-coverage-increment-123.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...` 和 Lexer / Parser 独立覆盖率门禁尚未执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收；Race / Fuzz / Vet 未执行。
+- 测试提交：`7cab233927b522a8376ca461753568faf70f722c`。
