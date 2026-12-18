@@ -1,11 +1,11 @@
 
 
-### Increment 97 — nested empty BOS boundary reference
+### Increment 98 — repeated empty BOS end-boundary references
 
-- [x] Review exact-end empty-reference and graph traversal tests.
-- [x] Add nested zero-length reference at object-table end.
-- [x] Assert empty child and preservation of following sibling integer 73.
-- [x] Keep regression in existing Parser test function/file.
+- [x] Review prior nested empty-boundary coverage.
+- [x] Add two distinct records referencing the same empty end boundary.
+- [x] Assert independent empty materialization and preservation of sibling integer 73.
+- [x] Assert AST child-slice ownership isolation by mutating one materialized node.
 - [x] Archive incremental plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
