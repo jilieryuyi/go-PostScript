@@ -21,8 +21,13 @@ Pin the Execute preflight contract when the interpreter execution stack is alrea
 - [x] Add `TestExecutePreflightPreservesPendingExecutionWork` to existing `vm/vm_test.go`.
 - [ ] Run gofmt and focused VM test if execution is available; otherwise report as unverified.
 - [ ] Run `go test ./...` if execution is available; do not claim success without actual output.
-- [x] Inspect GitHub Actions; no push run was returned for the test commit at inspection time. CI absence/failure does not block continued development.
+- [x] Inspect GitHub Actions: Go CI run `50356295844` and Runner Diagnostic run `50356295858` both failed before exposing any job steps; job summaries returned `steps: null`, and job-log retrieval returned HTTP 404. Root cause is unknown; CI failure does not block continued development.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 The regression must verify object identity/value preservation, stack depth, unchanged context execution-stack pointer, and successful subsequent execution after explicit caller cleanup. Do not conflate a preflight rejection with a started execution, whose deferred cleanup is intentionally different.
+
+
+## CI follow-up
+- The test commit triggered both Go CI and Runner Diagnostic. Both runs concluded `failure`, but their job responses contained no step details (`steps: null`); downloading job logs returned HTTP 404. This confirms no usable test output was produced, not that the test itself failed.
+- Local gofmt, focused VM tests, and `go test ./...` remain unexecuted/unverified.
