@@ -468,3 +468,9 @@ go test -cover ./...
 - P1-14：复核 parseObject 的 token-kind 分派、原子 payload 校验、Homogeneous Number Array 元素类型、BOS 类型/长度元数据/引用范围/循环路径/嵌套深度，以及 binaryObjectNode 的错误位置。
 - 与现有 parser/parser_test.go 中 unknown/Illegal/EOF、全部 atom kind、损坏 payload、homogeneous array、BOS 各对象类型、共享/循环引用、负/越界引用、depth boundary 和 source position 用例逐项对照；未发现可确认的新独立语句缺口。
 - 本项为静态审计，不等同于覆盖率测量；P1-04/P1-06/P1-07 仍待 Go 执行环境。
+
+## 2026-12-18 Parser Token 快照与共享存储复核
+
+- P1-15：复核 NewWithMaxDepth / cloneTokenValueWithSeen / prepareTokenSliceClones 对 []any、[]byte、BinaryObjectSequence 的快照隔离、容量保留、共享身份、重叠/相邻/不相交视图合并、循环图和对象表容量尾部遍历。
+- 与 parser/parser_test.go 的 nil/zero-capacity、共享/互递归切片、反向重叠、同起点不同容量、传递重叠、相邻/分离区域、跨 Token 共享、BOS 容量尾部与输入隔离用例逐项核对；未发现可确认的新增独立语句缺口。
+- 本轮仅静态审计，未运行 Go 测试、竞态检测或覆盖率测量；不能据此宣称 100%。
