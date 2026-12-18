@@ -3882,3 +3882,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均为 `runner_id=0`、`runner_name=""`、`steps=[]`，未分配 Runner，未提供测试步骤或 Go 测试输出。
 - [ ] 因此不能据 CI 状态判断本次测试是否通过；本地 gofmt、定向 object 测试及 `go test ./...` 也尚未执行，验证仍未确认。
 - [x] CI Runner 基础设施故障不阻塞后续开发。
+
+
+### Increment 355 — Execute-only composite snapshots
+- [x] 在既有 `object/object_test.go` 增加 Array.ExecutableValues 与 String.ExecutableBytes 覆盖，无新增测试文件。
+- [x] 验证 ReadWrite / ExecuteOnly 两种权限可取得执行快照。
+- [x] 验证快照切片/字节修改不会反向污染源对象。
+- [x] 验证 ReadOnly / NoAccess 均被拒绝。
+- [x] 验证 nil Array / nil String 调用快照 API 返回错误。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行；运行验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-object-executable-composite-snapshots-increment-355.md`。
+- 测试提交：`a10a53c82dbc6be5ce5f110b36884c2fea89acd6`。
