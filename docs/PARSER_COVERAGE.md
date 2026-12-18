@@ -751,3 +751,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 新增 fallback 用例已写入并回读确认，但没有本地或 CI 执行结果。
 - Go CI #1407 与 Runner Diagnostic #721 均在 steps 为空、logs_url 为空的状态下失败；未执行任何 Go 命令。
 - 不将 Runner 启动失败记为源码测试失败或通过。Lexer / Parser coverprofile 仍缺失，100% 语句覆盖率继续标记为未测量。
+
+## 2026-12-18 — Parser slice-clone capacity-tail coverage increment 23
+
+- 继续补充 nil slice-region registry fallback 的 capacity-tail 边界：slice 的 len 小于 cap 时，clone 必须复制完整容量范围，而不只是可见长度。
+- 现有集中测试新增 `[]any` hidden tail（包含嵌套 `[]byte`）和 `[]byte` hidden tail 场景，并检查克隆数据与源 backing storage 隔离。
+- 新用例仍只是覆盖候选；没有 Go 执行或 coverprofile 证据，不能据此声称覆盖率提升或 100% 达标。
