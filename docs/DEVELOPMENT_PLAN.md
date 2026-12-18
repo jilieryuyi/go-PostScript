@@ -1330,3 +1330,12 @@
 - [x] Keep the test in `parser/parser_test.go`; no new test file or production change.
 - [x] Archive plan: `docs/plans/2026-12-18-parser-source-bos-dictionary-integration-increment-244.md`.
 - [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
+
+
+## Increment 245 — nested Dictionary/Array BOS failure rollback
+- [x] Audit existing malformed-BOS, Dictionary rollback, and enclosing-composite rollback coverage.
+- [x] Add `TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState` for a malformed BOS under Dictionary -> Array nesting.
+- [x] Start parsing at non-zero cursor/depth and verify both are restored after failure.
+- [x] Verify the BOS error message/source position and repeat the parse without consuming input.
+- [x] Archive plan: `docs/plans/2026-12-18-parser-nested-dictionary-array-bos-rollback-increment-245.md`.
+- [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
