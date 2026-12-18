@@ -568,3 +568,15 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 未取得步骤日志或 Go 命令输出，不能判断测试是否实际执行、是否通过。
 - gofmt、定向测试、`go test ./...` 和独立覆盖率仍无真实执行记录；100.0% 未测量、未验收。
 - CI 日志不可用不阻塞下一轮开发。
+
+
+## 2026-12-18 Parser AST Executable 属性断言增量 125
+
+- [x] 审查现有 Executable 属性断言，确认 ASCII Atom 及 Procedure / Array / Dictionary 的组合断言不足。
+- [x] 扩展 `TestParseAllAtomKinds`，断言 Integer、Real、Name、LiteralName、ImmediatelyEvaluatedName、String 的 Executable 属性。
+- [x] 扩展 `TestParseTopLevelAndComposites`：Procedure 可执行，方括号 Array 和 Dictionary 为 literal。
+- [x] 复用 `parser/parser_test.go` 既有测试，无新增测试文件，无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-parser-coverage-increment-125.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、独立 Lexer / Parser 覆盖率尚未执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`5173231561cd808bb92a5662f0704f4916259e06`。
