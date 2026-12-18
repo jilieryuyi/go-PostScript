@@ -1553,3 +1553,54 @@ func TestUnaryNumericOperatorErrorsPreserveOperand(t *testing.T) {
 		})
 	}
 }
+
+
+func TestIntegerDivisionAndModuloOperators(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct { name, operator string; left, right, want int64 }{
+		{"idiv positive", "idiv", 7, 3, 2},
+		{"idiv negative numerator", "idiv", -7, 3, -2},
+		{"idiv negative denominator", "idiv", 7, -3, -2},
+		{"idiv exact", "idiv", -21, 7, -3},
+		{"mod positive", "mod", 7, 3, 1},
+		{"mod negative numerator", "mod", -7, 3, -1},
+		{"mod negative denominator", "mod", 7, -3, 1},
+		{"mod signed minimum", "mod", math.MinInt64, -1, 0},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(4, 2, 100)
+			_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: test.left})
+			_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: test.right})
+			if err := registry.Execute(test.operator, context); err != nil { t.Fatal(err) }
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != test.want {
+				t.Fatalf("%s result = %#v, %v; want %d", test.operator, got, err, test.want)
+			}
+			if context.OperandStack.Len() != 0 { t.Fatalf("stack depth = %d, want 0", context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestIntegerDivisionErrorsPreserveOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct { name, operator string; left, right object.Object }{
+		{"idiv zero", "idiv", object.Object{Kind: object.IntegerKind, Value: int64(4)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}},
+		{"mod zero", "mod", object.Object{Kind: object.IntegerKind, Value: int64(4)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}},
+		{"idiv overflow", "idiv", object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}},
+		{"idiv wrong type", "idiv", object.Object{Kind: object.RealKind, Value: 4.0}, object.Object{Kind: object.IntegerKind, Value: int64(2)}},
+		{"mod malformed", "mod", object.Object{Kind: object.IntegerKind, Value: "bad"}, object.Object{Kind: object.IntegerKind, Value: int64(2)}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(4, 2, 100)
+			_ = context.OperandStack.Push(test.left)
+			_ = context.OperandStack.Push(test.right)
+			if err := registry.Execute(test.operator, context); err == nil { t.Fatal("invalid operands succeeded") }
+			if context.OperandStack.Len() != 2 { t.Fatalf("failure consumed operands: depth=%d", context.OperandStack.Len()) }
+			left, _ := context.OperandStack.Peek(1)
+			right, _ := context.OperandStack.Peek(0)
+			if left.Kind != test.left.Kind || right.Kind != test.right.Kind { t.Fatalf("operand kinds changed: %#v %#v", left, right) }
+		})
+	}
+}
