@@ -1997,3 +1997,94 @@ func TestDictionaryCopyFromUsesSameKeyIdentityAsCRUD(t *testing.T) {
 		t.Errorf("CopyFrom changed destination numeric-key position/representation: %#v", entries[1].Key)
 	}
 }
+
+
+func TestDictionaryCapacityBoundariesAndReplacement(t *testing.T) {
+	zero, err := NewDictionary(0)
+	if err != nil { t.Fatal(err) }
+	zeroBefore := zero.Entries()
+	if err := zero.Put(Object{Kind: LiteralNameKind, Value: "zero"}, Object{Kind: IntegerKind, Value: int64(0)}); err == nil {
+		t.Fatal("Put succeeded with zero capacity")
+	}
+	if !reflect.DeepEqual(zero.Entries(), zeroBefore) || zero.Len() != 0 || zero.Capacity() != 0 {
+		t.Fatalf("zero-capacity failure changed dictionary: entries=%#v len=%d cap=%d", zero.Entries(), zero.Len(), zero.Capacity())
+	}
+
+	dictionary, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	firstKey := Object{Kind: StringKind, Value: "first"}
+	secondKey := Object{Kind: IntegerKind, Value: int64(2)}
+	thirdKey := Object{Kind: LiteralNameKind, Value: "third"}
+	firstValue := Object{Kind: IntegerKind, Value: int64(10)}
+	replacement := Object{Kind: IntegerKind, Value: int64(11)}
+	secondValue := Object{Kind: IntegerKind, Value: int64(20)}
+
+	if err := dictionary.Put(firstKey, firstValue); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(secondKey, secondValue); err != nil { t.Fatal(err) }
+	if dictionary.Len() != dictionary.Capacity() {
+		t.Fatalf("full dictionary len/capacity = %d/%d, want equal", dictionary.Len(), dictionary.Capacity())
+	}
+
+	// Replacing an equivalent key in a full dictionary must not consume capacity.
+	if err := dictionary.Put(Object{Kind: LiteralNameKind, Value: "first"}, replacement); err != nil {
+		t.Fatalf("replacement at capacity failed: %v", err)
+	}
+	if dictionary.Len() != 2 { t.Fatalf("replacement changed Len to %d, want 2", dictionary.Len()) }
+	got, found, err := dictionary.Get(firstKey)
+	if err != nil || !found || got.Value != int64(11) {
+		t.Fatalf("Get replaced key = %#v found=%v err=%v, want value 11", got, found, err)
+	}
+
+	before := dictionary.Entries()
+	if err := dictionary.Put(thirdKey, Object{Kind: IntegerKind, Value: int64(30)}); err == nil {
+		t.Fatal("Put of a new key succeeded beyond capacity")
+	}
+	if !reflect.DeepEqual(dictionary.Entries(), before) {
+		t.Fatalf("overflow Put changed dictionary: got %#v want %#v", dictionary.Entries(), before)
+	}
+
+	// Deleting an entry releases one slot, which can be reused.
+	if deleted, found, err := dictionary.Delete(secondKey); err != nil || !found || deleted.Value != int64(20) {
+		t.Fatalf("Delete at capacity = %#v found=%v err=%v, want value 20", deleted, found, err)
+	}
+	if err := dictionary.Put(thirdKey, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+		t.Fatalf("Put after Delete did not reuse capacity: %v", err)
+	}
+	if dictionary.Len() != 2 { t.Fatalf("Len after capacity reuse = %d, want 2", dictionary.Len()) }
+}
+
+func TestDictionaryCopyFromCapacityFailureIsAtomic(t *testing.T) {
+	destination, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+
+	stableKey := Object{Kind: StringKind, Value: "stable"}
+	destinationOnlyKey := Object{Kind: IntegerKind, Value: int64(2)}
+	sourceNewKey := Object{Kind: LiteralNameKind, Value: "new"}
+	originalStable := Object{Kind: IntegerKind, Value: int64(1)}
+	replacementStable := Object{Kind: IntegerKind, Value: int64(10)}
+
+	if err := destination.Put(stableKey, originalStable); err != nil { t.Fatal(err) }
+	if err := destination.Put(destinationOnlyKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if err := source.Put(Object{Kind: LiteralNameKind, Value: "stable"}, replacementStable); err != nil { t.Fatal(err) }
+	if err := source.Put(sourceNewKey, Object{Kind: IntegerKind, Value: int64(3)}); err != nil { t.Fatal(err) }
+
+	before := destination.Entries()
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom succeeded although merged result exceeds destination capacity")
+	}
+	if !reflect.DeepEqual(destination.Entries(), before) {
+		t.Fatalf("failed CopyFrom was not atomic: got %#v want %#v", destination.Entries(), before)
+	}
+	if destination.Len() != 2 || destination.Capacity() != 2 {
+		t.Fatalf("destination len/capacity after failed CopyFrom = %d/%d, want 2/2", destination.Len(), destination.Capacity())
+	}
+	got, found, err := destination.Get(stableKey)
+	if err != nil || !found || got.Value != int64(1) {
+		t.Fatalf("failed CopyFrom partially replaced existing value: got %#v found=%v err=%v", got, found, err)
+	}
+	if _, found, err := destination.Get(sourceNewKey); err != nil || found {
+		t.Fatalf("failed CopyFrom partially inserted new key: found=%v err=%v", found, err)
+	}
+}
