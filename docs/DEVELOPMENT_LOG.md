@@ -1,3 +1,13 @@
+## 2026-12-18 — Increment 18: execution budget exhaustion and marker cleanup
+
+- 静态审查 Tick 调用：普通执行对象和控制 marker 会消耗预算；预算耗尽由 Execute 返回 `ErrExecutionLimit`，defer 清空执行栈并恢复调用方 execution stack。
+- 新增 loop 多轮预算耗尽测试，检查 steps 精确达到预算、已完成的过程体副作用保留、执行栈清空及 context 恢复。
+- 新增 repeat 迭代 marker 预算耗尽测试，检查未完成迭代不会伪装为成功。
+- 新增 stopped 过程体预算耗尽测试，确认不会错误产生正常完成的 false 结果。
+- 所有测试集中在 `vm/vm_test.go`；未新增测试文件，未修改生产代码。测试提交：`2043a7e430d364b9ba42ec22d02a2940f5064b79`。
+- 增量计划：`docs/plans/2026-12-18-development-increment-18.md`。
+- 测试为已编写、待执行；未声称 gofmt、`go test ./...`、Race、Fuzz 或 Vet 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+
 ## 2026-12-18 — Increment 17: nested loop/repeat/stopped marker boundaries
 
 - 静态复核 ExecutionStack marker 处理：exit 寻找最近 loop/repeat；stop 清理到最近 stopped。
