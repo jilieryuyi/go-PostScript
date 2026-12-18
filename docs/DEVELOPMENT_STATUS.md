@@ -2799,3 +2799,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt 和 Go 测试尚未取得实际执行结果，不标记通过。
 
 - Increment 287 CI：Go CI run `50349608811`（job `155323136292`）和 Runner Diagnostic run `50349608731`（job `155323135255`）均失败，steps/logs_url 均为 null，未能证明测试或格式化实际执行。
+
+
+### Increment 288 — 字典容量与修改原子性
+- [x] 字典容量改为逻辑上限，创建时不预分配全部 entry 内存，按需增长。
+- [x] `dict`、`def`、`store` 增加执行上下文和依赖栈检查。
+- [x] 覆盖 dict 零容量、负容量、最大 int 逻辑容量。
+- [x] 覆盖 def/store 容量耗尽时操作数和字典内容不变。
+- [x] 覆盖字典 copy 合并、替换和容量失败原子性。
+- [x] 对象测试位于 `object/object_test.go`，VM 测试位于 `vm/vm_test.go`。
+- [x] 计划归档至 `docs/plans/2026-12-19-dictionary-capacity-atomicity-increment-288.md`。
+- [ ] gofmt 和 Go 测试尚未取得实际执行结果。
