@@ -1522,3 +1522,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run `50312716669` (#1735), Job `155194815881`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
 - Runner Diagnostic Run `50312716890` (#1349), Job `155194815182`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
 - 未取得 Go 命令输出；gofmt、定向/全量测试、覆盖率仍未验证。CI 日志基础设施问题不阻塞后续开发。
+
+
+## 2026-12-18 Consecutive Binary Tokens after payload CRLF — Increment 189
+
+- [x] 新增 Payload 末尾 CR + Payload 外 LF + 第二个 Binary Token + 普通 Name 的连续扫描测试。
+- [x] 验证 CRLF 只计一次换行，第二个 Binary Token 起始于 offset 4 / line 2 column 1。
+- [x] 验证第二个 Binary Token、后续 Name、EOF 的精确 offset / line / column。
+- [x] 测试集中于 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-consecutive-binary-tokens-crlf-increment-189.md`。
+- [ ] gofmt、定向/全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；尚未验证，不宣称通过。
+- 测试提交：`79769c08f0368c40c33acb26ee68370f2b476e9c`；计划提交：`3fe867b39f3af4651803f2cd274680c66aafc0b0`。
