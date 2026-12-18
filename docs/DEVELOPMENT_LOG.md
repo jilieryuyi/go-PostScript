@@ -1,3 +1,12 @@
+## 2026-12-18 — Parser BOS Type 6 encoded-name attribute increment 83
+
+- 静态审计 Type 3 / Type 6 encoded system-name 执行属性矩阵，发现 Type 6 忽略 EncodedSystemName.Literal=true 的直接边界场景未单独覆盖。
+- 在既有 TestBinaryObjectNodeExecutableAttributeMatrix 表格增加 Type 6 + Literal=true + outer Executable=false 用例，期望仍为 ImmediatelyEvaluatedName 且 Node.Executable=false。
+- 测试仍集中于 parser/parser_test.go，无生产代码修改、无新增测试函数或测试文件。
+- 测试提交：5aee1a160c78745e606790c7f5180c513cc335d1；计划：docs/plans/2026-12-18-parser-coverage-increment-83.md。
+- gofmt、go test ./parser、go test ./...、race / fuzz / vet 和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+- CI Runner 启动失败不阻塞后续开发，但不能作为测试通过证据。
+
 ## 2026-12-18 — Increment 82 CI Runner 复核
 
 - Go CI Run 50283295634（#1596）Job 155094739207 completed/failure，Jobs API 返回 `steps=null`、`logs_url=null`。
