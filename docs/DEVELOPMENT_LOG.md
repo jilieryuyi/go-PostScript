@@ -1628,3 +1628,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 未执行本地 gofmt / go test / race / vet / fuzz / coverprofile；CI 诊断后续补录。
 - Increment 84 CI 诊断：Go CI `50273493390` / Runner Diagnostic `50273493583` 均 `runner_id=0`、`steps=0`；容器无法解析 github.com，未执行 gofmt / go test / race / vet / fuzz / coverprofile。
 - Increment 84 最新 CI：Go CI `50273708523` / Runner Diagnostic `50273708536` 均未启动 Runner（`runner_id=0`、`steps=0`）；新增 string putinterval 和空搜索边界测试；本地 gofmt / go test / race / vet / fuzz / coverprofile 未执行。
+
+
+## 2026-12-18 — VM object types, access control, and conversions increment 85
+
+- 注册 type / readonly / executeonly / noaccess / cvx / cvlit / cvi / cvr / cvn。
+- Dictionary 增加单向访问权限，Get / Put / Delete 遵循权限；Array 增加可执行内容快照接口，executeonly 数组保持可执行。
+- 运行时字面量数组物化为引用式数组，dup 别名共享访问权限；字符串规范化逻辑保留。
+- 新增对象类型映射、名称/复合对象执行属性转换、整数/实数/数值字符串转换及 string-to-name。
+- 测试追加至 vm/vm_test.go；未执行 gofmt / go test / race / vet / fuzz / coverprofile。
+- cvs / cvrs 暂缓，等待明确字符串缓冲区写入和结果子串的 PostScript 语义。
