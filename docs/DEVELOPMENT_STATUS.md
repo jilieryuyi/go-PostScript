@@ -797,3 +797,10 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - [ ] gofmt、定向测试、完整测试及独立覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：0c6ad27cc69cc10a03e5979dd07bf0b481d78aea。
+
+### Increment 135 — CI / 本地验证补充
+
+- Go CI Run 50299054462（#1664），Job 155148121444：completed / failure，未返回 steps；日志下载返回 NOT_FOUND。
+- Runner Diagnostic Run 50299054552（#1278），Job 155148121812：completed / failure，未返回 steps；日志下载返回 NOT_FOUND。
+- CI 对应测试提交：0c6ad27cc69cc10a03e5979dd07bf0b481d78aea。
+- 本地仓库源码仍无法通过 GitHub DNS 克隆取得；gofmt、定向测试、go test ./... 和独立覆盖率均未执行。
