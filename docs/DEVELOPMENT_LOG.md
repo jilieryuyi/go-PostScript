@@ -3658,3 +3658,11 @@
 - gofmt, focused VM tests, and `go test ./...` not executed; validation remains unverified.
 
 - Follow-up review corrected the test helper to distinguish consuming operators (put/undef) from value-producing operators (get/known), so result operands are popped and asserted rather than treated as leftovers.
+
+
+### Increment 391 — undef 缺失键幂等行为
+- Added `TestDictionaryUndefMissingKeyIsIdempotent` to existing `vm/vm_test.go`.
+- Repeatedly undefines an absent key and asserts success, operand consumption, unchanged entries/length/capacity, known(false), and continued readability of an unrelated key.
+- No production code changes or new test files.
+- Plan archive: `docs/plans/2026-12-19-vm-dictionary-undef-missing-key-idempotence-increment-391.md`.
+- gofmt, focused VM tests, and `go test ./...` not executed; validation unverified.
