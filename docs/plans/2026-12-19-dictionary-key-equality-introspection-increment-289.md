@@ -20,11 +20,23 @@ Make scalar dictionary key equality reliable and verify that dictionary introspe
 
 ## Checklist
 - [x] Audit dictionary key comparison and introspection operators.
-- [ ] Reject non-reflexive NaN real keys consistently.
-- [ ] Add scalar-key equality and encoded-name tests.
-- [ ] Add VM introspection contract tests.
-- [ ] Archive status and development log.
+- [x] Reject non-reflexive NaN real keys consistently.
+- [x] Add scalar-key equality and encoded-name tests.
+- [x] Add VM introspection contract tests.
+- [x] Archive status and development log.
 - [ ] Inspect CI and report validation evidence accurately.
 
 ## Validation policy
 Do not claim formatting or tests pass without execution evidence. CI failures without steps/logs do not block implementation.
+
+
+## Implementation record
+- `validateDictionaryKey` now rejects NaN real keys. This prevents successful insertion of a key that cannot match itself during lookup, replacement, deletion, or copying.
+- Signed zero remains equivalent under numeric equality; tests verify replacement and lookup through both +0 and -0.
+- Added encoded system-name equality tests using equal index/literal pairs.
+- Added malformed-source CopyFrom atomicity coverage for a NaN key injected into the internal source entries.
+- Added VM tests confirming dictionary length, maxlength, known, and where report consistent values; access-denied lookup paths preserve operands.
+- Tests remain grouped in `object/object_test.go` and `vm/vm_test.go`.
+- Implementation commit: `6aca8a109b41fea66bf9f20d82ec9b0e80029604`.
+- Test commits: `85e9c2b49d5f972481dc5e3b3d9aa9d696ecba24`, `63d68714b28c4b83b3520b0801a6cc11305d1783`.
+- gofmt and local Go tests have not been run in this environment.
