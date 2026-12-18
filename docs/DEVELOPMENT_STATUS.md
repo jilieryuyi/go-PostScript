@@ -1,3 +1,18 @@
+### Increment 87 — CI 原始记录
+
+- Go CI Run `50285042737`（#1601），Job `155100704065`：failure，`steps=null`、`logs_url=null`。
+- Runner Diagnostic Run `50285042522`（#1215），Job `155100702066`：failure，`steps=null`、`logs_url=null`。
+- 无 Go 命令输出或 coverage artifact；测试执行和覆盖率验收仍待办。
+
+### Increment 87 — CI 验证状态
+
+- [x] 复核 Go CI #1601 / Runner Diagnostic #1215。
+- [x] 确认两个 Job 均无 steps 和日志 URL。
+- [ ] gofmt / go test ./parser / go test ./...：未取得真实执行结果。
+- [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：e842650b1abbe7dd65b9ff5ed900e7f9df8918bc；计划：docs/plans/2026-12-18-parser-coverage-increment-87.md。
+
 ## 2026-12-18 Parser 嵌套 BOS 引用路径回滚增量 87
 
 - [x] 审计 BOS 递归引用、cycle/depth 与路径清理测试。
