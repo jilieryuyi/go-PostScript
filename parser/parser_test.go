@@ -3590,7 +3590,6 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("repaired multi-component sibling = %#v, want integer 47", lastMultiComponent)
 	}
 
-
 	// Empty arrays and multiple root entries into a shared two-node SCC are
 	// followed by one invalid reference. Exercise two distinct validation
 	// failures (negative offset, then out-of-range offset) before repairing
