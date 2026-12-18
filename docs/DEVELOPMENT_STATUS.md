@@ -4169,3 +4169,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50378741523 与 Runner Diagnostic run 50378741501 均失败；Job steps 均为空，没有执行测试命令。
 - [x] 归类为 Runner/CI 基础设施故障，不作为代码测试失败，不阻塞开发。
 - [ ] gofmt、定向 Dictionary 测试及 go test ./... 尚未在本环境实际执行，运行验证未确认。
+
+
+### Increment 373 — 混合复合对象循环的 CopyFrom 重试
+- [x] 在 object/object_test.go 增加一个分组测试，不新增测试文件。
+- [x] 覆盖 Dictionary → Procedure → Array → 嵌套 Dictionary → 嵌套 Dictionary → 根 Dictionary 的循环。
+- [x] 验证容量失败原子性、删除目标独有键后重试成功、引用身份、共享修改可见性及边独立删除。
+- [ ] gofmt、定向测试和 go test ./... 尚未执行，运行验证未确认。
+- [ ] CI 结果待记录。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-mixed-composite-cycle-copy-retry-increment-373.md。
