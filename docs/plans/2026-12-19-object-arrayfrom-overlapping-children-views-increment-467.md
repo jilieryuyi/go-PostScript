@@ -17,7 +17,7 @@ Verify that ArrayFrom preserves partially overlapping nested Children slices who
 - [x] Add `TestArrayFromPreservesOverlappingChildrenViews` to `object/object_test.go`.
 - [ ] Run gofmt and `go test ./object`.
 - [ ] Run `go test ./...` and record actual outcome.
-- [ ] Inspect CI for the test commit; unavailable or failing CI does not block development.
+- [x] Inspect CI for the test commit; no workflow run was returned, so CI status is unavailable and does not block development.
 - [ ] Update status and log with final validation and commit identifiers.
 
 ## Organization
@@ -30,3 +30,7 @@ Only report commands actually executed as completed. Keep local test results dis
 - Added coverage for partially overlapping Children slice views with different offsets.
 - No production changes and no new test files.
 - Local formatting and tests pending.
+
+- Test commit: `cf61995075251fd69a84e97ee7d7be19cb50973b`.
+- Push workflow lookup for this exact commit returned no runs; CI status unavailable, not passing.
+- Local gofmt and Go tests were not executed; validation remains unverified.
