@@ -3796,3 +3796,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-numeric-alias-sequence-increment-349.md`。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - 测试提交：`d43f29f85866cd48c3acd880bef3922ea7613ec2`、`4de420d2a27715150c0d6c62b36dbf58254154cc`。
+
+### Increment 349 — CI 与运行验证诊断
+- [x] Go CI run `50372842443`（Job `155403974780`）已失败；Job 无执行步骤，日志下载返回 BlobNotFound，没有 Go 测试输出。
+- [x] Runner Diagnostic run `50372842412`（Job `155403974277`）检查时仍处于 queued；当前无执行步骤，日志下载返回 BlobNotFound，尚无可用诊断结果。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
+- [x] CI Runner/日志基础设施问题不阻塞开发推进。
