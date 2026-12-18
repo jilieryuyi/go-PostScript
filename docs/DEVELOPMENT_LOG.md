@@ -1560,3 +1560,13 @@
 - Go CI Run 50323091200, Job 155230800793, and Runner Diagnostic Run 50323091058, Job 155230799076, completed with failure for the test commit.
 - Jobs API returned null logs URLs and null step details for both jobs; no actionable trace was available.
 - CI outcome does not establish whether the test passes or fails. Local Go validation remains unexecuted; CI failure does not block the next increment.
+
+
+### Increment 218 — Parser combined cyclic and overlapping BOS graph
+
+- Reviewed the combined traversal and clone order across sequence pointer identity, object-region `populated` guards, and nested slice regions.
+- Added TestNewPreservesCombinedCyclicOverlappingBOSGraph to the existing parser/parser_test.go. It combines A ↔ B sequence references stored in partially overlapping BOS object views, a self-referential nested []any payload, and a []byte payload referenced through overlapping object records.
+- Assertions cover cloned cycle closure, repeated sequence identity, overlapping record addresses, nested slice self-identity, shared cloned bytes, and caller-owned storage isolation.
+- No production-code change and no new test file; static review did not reveal a reproducible defect in this combined graph.
+- Plan: docs/plans/2026-12-18-parser-combined-cyclic-overlapping-bos-graph-increment-218.md.
+- Local gofmt, focused tests, go test ./..., Race, Vet, and coverage were not executed; no passing result is claimed.
