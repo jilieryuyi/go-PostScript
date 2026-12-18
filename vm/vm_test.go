@@ -992,6 +992,36 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 			if !reflect.DeepEqual(ctx.OperandStack.values,before) { t.Fatal("overflow changed operands") }
 		})
 	})
+
+	t.Run("operand stack copy count domain boundaries",func(t *testing.T) {
+		t.Run("zero count consumes only count on full stack",func(t *testing.T) {
+			ctx,_:=NewExecutionContext(2,2,20)
+			value:=object.Object{Kind:object.IntegerKind,Value:int64(73)}
+			_ = ctx.OperandStack.Push(value)
+			_ = ctx.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(0)})
+			if err:=registry.Execute("copy",ctx);err!=nil { t.Fatalf("zero-count copy failed: %v",err) }
+			if ctx.OperandStack.Len()!=1 { t.Fatalf("stack depth=%d; want 1",ctx.OperandStack.Len()) }
+			got,err:=ctx.OperandStack.Peek(0)
+			if err!=nil||got.Value!=int64(73) { t.Fatalf("remaining operand=%#v, err=%v; want 73",got,err) }
+		})
+		for _,tc:=range []struct {
+			name string
+			values []object.Object
+		}{
+			{name:"negative count",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(-1)}}},
+			{name:"count exceeds available operands",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(2)}}},
+			{name:"malformed integer payload",values:[]object.Object{{Kind:object.IntegerKind,Value:"1"}}},
+		} {
+			t.Run(tc.name,func(t *testing.T) {
+				ctx,_:=NewExecutionContext(4,2,20)
+				_ = ctx.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(91)})
+				for _,value:=range tc.values { _ = ctx.OperandStack.Push(value) }
+				before:=append([]object.Object(nil),ctx.OperandStack.values...)
+				if err:=registry.Execute("copy",ctx);err==nil { t.Fatal("invalid copy count unexpectedly succeeded") }
+				if !reflect.DeepEqual(ctx.OperandStack.values,before) { t.Fatalf("invalid count %q changed operand stack",tc.name) }
+			})
+		}
+	})
 	context.OperandStack.Clear()
 	source:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(7)},{Kind:object.IntegerKind,Value:int64(8)}})
 	destination:=object.ArrayFrom([]object.Object{{Kind:object.NullKind},{Kind:object.NullKind},{Kind:object.NullKind}})
