@@ -1,24 +1,24 @@
-# Nil system-name resolver function behavior — increment 112 — 2026-12-18
+# Audit correction — increment 112 — 2026-12-18
 
 Branch: main
 Baseline: 4cfe096ce3e99c836f0e782baa3d9ee89fd4e9e0
-Scope: Close a small, explicit Lexer API edge case in SystemNameResolverFunc; keep the test in lexer/lexer_test.go.
+Scope: Audit the attempted nil-resolver test addition and remove it after discovering the behavior was already covered by an existing test.
 
 | ID | Work item | Status | Acceptance |
 | --- | --- | --- | --- |
 | L112-01 | Inspect resolver adapter and existing Lexer resolver tests | Completed | Confirm nil function adapter has a dedicated defensive branch |
-| L112-02 | Add nil-adapter test to existing Lexer test file | Completed | Calling ResolveSystemName on a nil SystemNameResolverFunc returns empty name and false |
-| L112-03 | Keep test organization module-local | Completed | No new test file; test remains in lexer/lexer_test.go |
+| L112-02 | Check whether the behavior already has coverage | Completed | Existing TestSystemNameResolverFuncNilAndCallback already asserts nil returns empty name and false |
+| L112-03 | Remove redundant duplicate test | Completed | Redundant appended test removed; existing test retained in its original module section |
 | L112-04 | Run gofmt, focused Lexer test and full Go suite | Pending | Mark complete only with actual Go command output |
 | L112-05 | Measure independent Lexer/Parser statement coverage | Pending | Record actual percentages; 100.0% remains unaccepted until measured |
 
 ## Rationale
 
-The adapter method explicitly checks a nil function receiver before invoking it. This is a public defensive behavior and deserves a direct regression test. The test is intentionally small and stays with the existing Lexer tests rather than creating another file.
+The nil receiver behavior was already covered by TestSystemNameResolverFuncNilAndCallback at lexer/lexer_test.go. The attempted second test was redundant and was removed in commit 203185c5e8dd620d7c0888b7cf029b49bb63de64. No lasting test addition remains from increment 112.
 
 ## Verification boundary
 
-Implementation is committed. The Go CI and Runner Diagnostic jobs both failed before exposing any steps or logs; this is an infrastructure/observability failure, not evidence that the test passed or failed. Do not claim formatting, tests, or coverage passed without command output. CI Runner failures must not block the next planned increment.
+The redundant test was removed. A local clone/test attempt could not reach github.com because DNS/network resolution was unavailable. The CI jobs again failed without exposing steps or logs. No formatting, test, or coverage success is claimed.
 
 
 
