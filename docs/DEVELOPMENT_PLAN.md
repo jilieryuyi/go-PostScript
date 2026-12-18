@@ -649,3 +649,23 @@ go test -cover ./...
 | P9-12 | 归档计划、状态、日志 | 已完成 |
 
 本轮静态审查未发现可确认的独立缺口；没有猜测性生产代码修改或重复测试。Go CI 与备用 Runner 的重试仍在步骤启动前失败，无 Go 测试输出或 coverage profile。
+
+
+## 增量计划 2026-12-18-10：Parser Token 契约与混合嵌套边界
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-10.md`
+
+| 编号 | 工作项 | 状态 |
+| --- | --- | --- |
+| P10-01 | 核对 main HEAD / Actions | 已完成 |
+| P10-02 | Token Kind / payload 类型契约 | 已完成（静态） |
+| P10-03 | 普通复合对象与 BOS / Homogeneous Array 混合嵌套 | 已完成（静态） |
+| P10-04 | cursor / depth 错误恢复 | 已完成（静态） |
+| P10-05 | EOF / trailing Token 边界 | 已完成（静态） |
+| P10-06 | 对照集中测试、避免重复用例 | 已完成 |
+| P10-07 | 重试 Go CI / 备用 Runner | 已完成（重试仍在启动前失败） |
+| P10-08 | 真实 Go 测试与 coverage profile | 未完成 |
+| P10-09 | 按 profile 验收 Lexer / Parser 100% | 未完成 |
+| P10-10 | 归档计划、状态、日志 | 已完成 |
+
+本轮静态审查未发现可确认的独立语句缺口；没有猜测性生产代码修改或重复测试。Go CI 与备用 Runner 重试均无执行步骤，未产生测试输出或 coverage profile。
