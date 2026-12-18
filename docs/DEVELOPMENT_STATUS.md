@@ -2878,3 +2878,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - 生产代码提交：`d9897a2dfe402f65cd8a836e1188e2f1296a4765`。
 - 测试提交：`ea3e11875ec2f5da3ac8690dcdd9056ff7c3161a`。
+
+
+### Increment 294 — 运算符注册表与 systemdict 一致性
+- [x] `OperatorRegistry.Register` 在首次注册时惰性初始化 map，支持零值注册表。
+- [x] 保留重复名称、空名称、nil 实现和 nil receiver 的错误检查。
+- [x] 增加零值注册表注册、执行及重复注册测试。
+- [x] 验证注册表所有名称均完整映射到 systemdict，值为名称匹配的 `OperatorKind` 对象。
+- [x] 验证 systemdict 是初始化时快照：注册表后续增加的运算符不会修改已初始化上下文，但会进入新上下文。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档：`docs/plans/2026-12-19-operator-registry-systemdict-consistency-increment-294.md`。
+- [ ] gofmt、定向注册表/初始化测试及 `go test ./...` 尚未实际执行，不标记通过。
+- [x] 检查测试提交 push workflow：未返回 workflow run；CI 不可用不阻塞开发。
+
+- 生产代码提交：`2c6bd6ec000e16bd7c5ad100343861038dd46136`。
+- 测试提交：`ffd98f9613e451f89eace33518214d33699ebb07`。
