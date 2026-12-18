@@ -1252,3 +1252,5 @@
 - 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-31.md`。
 - 在既有 `lexer/lexer_test.go` 增加 `FuzzASCII85RoundTripWithPostScriptWhitespace`，对任意二进制负载编码后穿插 PostScript 空白，再验证 Lexer 解码结果、原始 Token 文本和 EOF 偏移。
 - 未新增测试文件或修改生产代码。Go 执行与 coverprofile 待验证；100% 未验收。
+
+- 增量 31 的 Go CI #1416 / Runner Diagnostic #809 均无 job steps、无 logs；未执行 Go tests / fuzz / coverage，L31-06 仍待执行。
