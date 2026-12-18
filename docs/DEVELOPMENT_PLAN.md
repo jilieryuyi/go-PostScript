@@ -429,3 +429,14 @@
 - [x] 增量计划及开发状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待本轮 CI / 可执行环境验证。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 137 — Lexer ASCII85 terminator and EOF boundaries
+
+- [x] 审计 ASCII85 终止符、相邻 Token、元组边界及错误位置测试，避免重复已有覆盖。
+- [x] 增加缺少终止符、单独尾随波浪号、波浪号后接非终止字节等 EOF 边界。
+- [x] 覆盖额外波浪号紧邻 `~>` 的非法编码情形。
+- [x] 使用增量 `Next()` 验证前置 Name token 可先返回，随后错误精确定位到 CRLF 后 ASCII85 起始分隔符。
+- [x] 复用 lexer/lexer_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划及开发状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待本轮 CI / 可执行环境验证。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
