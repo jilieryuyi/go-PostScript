@@ -2518,3 +2518,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt 和 Go 测试尚未执行；CI 结果待检查。
 
 - Increment 267 CI：Runner Diagnostic run `50341886699`（job `155296329492`）和 Go CI run `50341886708`（job `155296324429`）均失败且 steps 为空，未执行测试步骤。gofmt、定向 VM 测试、`go test ./...` 尚未验证，不宣称通过。
+
+
+### Increment 268 — 嵌套控制退出与解释器错误恢复
+- [x] 审查最近标记清理逻辑：exit 退出最近 repeat/loop，stop 只终止最近 stopped 作用域。
+- [x] 增加 repeat 嵌套在 loop 中的测试，验证内层 exit 不会误删外层 loop，外层 exit 随后正常结束。
+- [x] 增加嵌套 stopped 测试，验证 stop 只中断最近的 stopped，外层作用域继续执行。
+- [x] 增加执行错误后的清理测试，场景包含待执行 procedure 对象和控制标记。
+- [x] 验证执行栈底层数组中的活动槽位被清零，释放待执行对象引用。
+- [x] 验证错误及后续成功执行后，Context 原有 ExecutionStack 指针均恢复。
+- [x] 同一个 Interpreter 在 undefined-name 错误后再次执行成功。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件；本轮审查无需修改生产代码。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-nested-control-recovery-increment-268.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 等待实际执行。
+- [ ] CI 状态待检查；Runner 故障不阻塞后续开发。
