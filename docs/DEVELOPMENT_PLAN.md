@@ -155,3 +155,16 @@
 - [x] Archive plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 111 — empty arrays, shared cycle entries and staged reference validation
+
+- [x] Inspect Type 9 negative/range validation and path cleanup order.
+- [x] Add an empty-array sibling and two independent root entries into one shared two-node cyclic component.
+- [x] Verify negative-offset rejection and exact caller-owned map preservation.
+- [x] Change the same reference to an out-of-range offset; verify range rejection and exact map preservation.
+- [x] Repair the same object to integer 53 and retry the same graph/map; verify empty array, both finite cycle expansions and final atom.
+- [x] Reuse existing Parser path-restoration test; no new test file or top-level test.
+- [x] Archive plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
