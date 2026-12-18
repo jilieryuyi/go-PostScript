@@ -483,3 +483,13 @@
 - Runner Diagnostic Run `50297245782` (#1270), Job `155141980033`: completed / failure; Jobs API returned `steps=null`.
 - No step logs or Go command output were exposed; test execution and outcome are unknown.
 - Formatting, focused tests, full suite, and independent coverage remain without actual execution output; CI failure does not block continued implementation.
+
+
+## 2026-12-18 — Parser BOS depth across nested ASCII composites increment 130
+
+- Added `TestParseBinaryObjectSequenceDepthAcrossNestedASCIIComposites` using a BOS root array that references a subsidiary array containing integer 37.
+- Covered one and two enclosing ASCII array levels at exact reject/accept depth limits; checked BOS diagnostic positions and successful AST materialization.
+- Reused `parser/parser_test.go`; no production change and no new test file.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-130.md`.
+- Test commit: `2ed4885e169408300811af5c8e3064a1b1be9cd4`.
+- gofmt, focused tests, full suite, and independent coverage profiles have not been executed; 100.0% remains unmeasured.
