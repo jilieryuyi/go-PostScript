@@ -5587,6 +5587,14 @@ func TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure(t *tes
 			},
 			count: 2,
 		},
+		{
+			name: "array reference length metadata mismatches payload",
+			objects: []lexer.BinaryObject{
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: 1, Value: int64(23)},
+			},
+			count: 1,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
