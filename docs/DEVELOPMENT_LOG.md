@@ -2405,3 +2405,15 @@
 - Test commit: `ffd98f9613e451f89eace33518214d33699ebb07`.
 - Validation: gofmt, focused registry/initialization tests, and `go test ./...` remain unexecuted/unverified. No push-triggered workflow run was returned for the test commit; no passing result is claimed.
 - CI availability is non-blocking; continue with the next increment.
+
+
+### Increment 295 — standard registry construction and bootstrap atomicity
+- Found that the standard registry constructor ignored all `Register` errors. Added `NewStandardOperatorRegistryWithError`, which checks each of the 88 built-in registrations and returns the first error with context.
+- Preserved the existing `NewStandardOperatorRegistry` signature as a compatibility wrapper. It now surfaces an invalid fixed built-in definition by panicking rather than silently returning a partial registry.
+- Added `TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections` to existing `vm/vm_test.go`. It checks the built-in count/core names and verifies rejected initialization preconditions do not mutate dictionary-stack contents or dictionary metadata.
+- No new test file; dictionary bootstrap implementation itself was not changed.
+- Plan: `docs/plans/2026-12-19-standard-registry-construction-atomicity-increment-295.md`.
+- Constructor commit: `49c31514684ff53bc9e6f7715593b507230c7356`; comment correction: `61cf505b048c0f229dcdfe7b65007e73db648e8c`.
+- Test commit: `665181c378d57b87d8832c466b64002efef35b18`; diagnostic cleanup: `04ccb68702b0a88844bab1d1ad45dcf9e4425f98`.
+- Validation: gofmt, focused tests, and `go test ./...` remain unexecuted/unverified.
+- CI: Go CI and Runner Diagnostic push workflows both failed. Job log download returned 404 and step summaries were empty; failure cause remains undetermined. This does not block continued development.
