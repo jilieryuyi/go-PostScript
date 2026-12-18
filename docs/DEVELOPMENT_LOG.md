@@ -4772,3 +4772,13 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 497 CI: Go CI Run 50411023776 and Runner Diagnostic Run 50411023860 failed for test commit f004ae75. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
+
+
+### Increment 498 — putinterval empty, identity, and capacity boundaries
+- Added empty source/destination cases for managed and inline Arrays and Strings.
+- Added same-reference managed Array and String no-op cases at offset zero.
+- Added overlapping inline Array slices with distinct, constrained capacities.
+- Each success case verifies operand consumption and the resulting backing contents.
+- Reused vm/vm_test.go; no new test file.
+- Plan: docs/plans/2026-12-19-vm-putinterval-empty-self-reference-capacity-increment-498.md.
+- Local gofmt and Go tests have not been executed; CI pending.
