@@ -18,10 +18,10 @@ Verify that canonical string/name and integer/real key identity does not bypass 
 
 ## Checklist
 - [x] Audit Dictionary access checks and existing VM permission tests.
-- [ ] Add object-level alias permission and CopyFrom access matrix tests.
-- [ ] Add VM alias access and denied-inner-scope regression tests.
+- [x] Add object-level alias permission and CopyFrom source/destination access matrix tests in existing object/object_test.go.
+- [x] Add VM alias access and denied-inner-scope regression tests in existing vm/vm_test.go.
 - [ ] Run gofmt, focused tests, and go test ./...; record actual results only.
-- [ ] Update plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
+- [x] Update plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
 - [ ] Inspect CI runs; infrastructure failures do not block development.
 
 ## Validation
