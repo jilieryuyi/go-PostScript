@@ -24,9 +24,9 @@ Verify that Parser snapshot preparation discovers and preserves object-table bac
 - [x] Archive the increment plan before implementation.
 - [x] Add cross-token overlapping BOS object-table cycle test.
 - [x] Add repeated sequence edge identity test.
-- [ ] Update development status and log.
+- [x] Update development status and log.
 - [ ] Run gofmt and focused/full Go tests if the environment permits; do not claim unexecuted tests passed.
-- [ ] Inspect CI and record available diagnostics.
+- [x] Inspect CI and record available diagnostics.
 
 ## Verification status
 
@@ -34,6 +34,12 @@ Verify that Parser snapshot preparation discovers and preserves object-table bac
 - The test checks shared element address identity, exact cloned sequence edges, repeated-reference identity, and source-data isolation.
 - Production code was not changed because the reviewed pre-scan and early-population guard already implement the required behavior; the new test locks it down.
 - Local formatting and Go tests have not been executed; no pass is claimed.
+
+## CI diagnostics
+
+- Runner Diagnostic Run `50320076379` (#1381), Job `155220307036`, and Go CI Run `50320076371` (#1767), Job `155220307647`, completed with failure.
+- The Jobs API returned `steps: null` and `logs_url: null` for both jobs. No actionable step-level failure or test output was available.
+- Local `gofmt` and Go tests were not executed; test status remains unverified.
 
 ## Completion criteria
 
