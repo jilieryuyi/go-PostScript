@@ -101,3 +101,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added ExecuteOnly/NoAccess source and destination failure coverage in vm/vm_test.go.
 - [x] No new test file or production change.
 - [ ] Local formatting and tests not executed; CI pending.
+
+- Batch 15 CI #2223 and diagnostic #1837 failed. Local gofmt/tests not run; no passing result claimed and no unsupported root-cause attribution.
