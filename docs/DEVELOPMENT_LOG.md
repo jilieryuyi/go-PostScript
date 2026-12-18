@@ -1,3 +1,14 @@
+## 2026-12-18 — Increment 20: execution budget lifecycle and nested error recovery
+
+- 确认 ExecutionContext 的 steps/budget 是 context 级累计状态，Execute 不重置预算。
+- 新增同一 Interpreter 连续 Execute 测试，第二次执行在预算耗尽时返回 `ErrExecutionLimit`，既有 operand 结果保持不变。
+- 新增预算耗尽后的 previous ExecutionStack 恢复测试，验证 interpreter 内部执行栈清空、调用方 sentinel 保留。
+- 新增 repeat 内嵌 loop 的运行时错误测试，验证异常传播、marker 清理、context 恢复及 interpreter 后续复用。
+- 新增 ifelse 选中分支调度溢出测试，确认全部输入操作数和已有 execution stack 内容不变；repeat 溢出复用既有覆盖。
+- 所有新增测试集中在 `vm/vm_test.go`；未新增测试文件，未修改生产代码。测试提交：`338a8c716e32365379e41b0c27624792f23c5ce8`。
+- 增量计划：`docs/plans/2026-12-18-development-increment-20.md`。
+- 测试为已编写、待执行；未声称 gofmt、`go test ./...`、Race、Fuzz 或 Vet 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+
 ## 2026-12-18 — Increment 19: control scope scheduling capacity boundaries
 
 - 静态审查 loop/repeat/stopped 的 marker 与过程体容量预检；stop 先检查结果压栈容量再移除 marker。
