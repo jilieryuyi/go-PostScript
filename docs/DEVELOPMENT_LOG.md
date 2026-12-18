@@ -1145,3 +1145,13 @@
 - Go CI Run `50314213434` (#1743), Job `155200010690`, and Runner Diagnostic Run `50314213243` (#1357), Job `155199979558`, completed as failure.
 - Both jobs exposed empty step lists; log downloads returned `BlobNotFound`. No Go command output is available, so test success/failure cannot be inferred.
 - Focused/full tests and coverage remain unverified. CI runner/log failures do not block continued implementation.
+
+
+### Increment 193 — BOS late-record decode rollback
+
+- Added `TestLexBOSLateRecordDecodeErrorsRollbackPayload` to the existing BOS tests in `lexer/lexer_test.go`.
+- Covers BOS token types 128–131. The first object record is valid and contains CRLF bytes in its integer value; the second record is an invalid Boolean, forcing a late validation error.
+- Verifies the LexError points to the BOS introducer and that the lexer remains at offset 4 / line 1 column 5 with pendingCR unchanged; the entire payload remains byte-for-byte untouched.
+- No production-code change and no new test file. Plan: `docs/plans/2026-12-18-bos-late-record-decode-rollback-increment-193.md`.
+- Test commit: `6c149936c7383b5269d021ad99ad3e5e51f0fd05`; plan commit: `4d0041421c962e55975c48eb6f2cc00d6b5a56c8`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage were not executed in this session; no pass is claimed.
