@@ -2131,3 +2131,5 @@
 - Plan: `docs/plans/2026-12-19-vm-control-operators-outside-scope-increment-272.md`.
 - Test commit: `184f62e9bc2896c8c3e4ef6e0a85226657723d98`.
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
+
+- Increment 272 CI inspection: Runner Diagnostic run `50343780747` (job `155302931836`) and Go CI run `50343780795` (job `155302932703`) both failed with no steps or log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
