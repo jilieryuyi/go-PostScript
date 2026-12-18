@@ -3799,3 +3799,13 @@
 - gofmt and Go tests have not yet been executed; validation remains unverified.
 
 - CI follow-up: Go CI run 50387203557 and Runner Diagnostic run 50387203512 both failed with job `steps=null`; no validation steps ran. Local gofmt and Go tests remain unverified.
+
+
+### Increment 405 — VM Array copy String/Dictionary reference identity
+- Audited Increment 403/404 coverage and identified the remaining array-copy identity gap: pointer-backed String and Dictionary values.
+- Added one focused test in the existing `vm/vm_test.go`, exercising both managed arrays and inline `Object.Children` arrays.
+- Asserted exact nested String/Dictionary pointer identity after copy and verified mutations remain visible through both source and destination arrays.
+- No production changes and no new test file.
+- Plan archive: `docs/plans/2026-12-19-vm-array-copy-string-dictionary-identity-increment-405.md`.
+- gofmt, focused VM tests, and `go test ./...` have not yet been executed; validation remains unverified.
+- Push CI will be inspected after the commit; runner infrastructure failures remain non-blocking.
