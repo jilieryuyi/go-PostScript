@@ -1573,3 +1573,5 @@
 - [x] Archived plan at `docs/plans/2026-12-19-vm-nested-control-recovery-increment-268.md`.
 - [ ] gofmt, focused VM tests, and `go test ./...` await actual execution.
 - [ ] CI result pending inspection; runner failures do not block further development.
+
+- [x] CI inspected for test commit `2bdfc733a5987c891446a9862ea7b144738cc3cf`: Go CI run 50342298449 and Runner Diagnostic run 50342298527 failed with empty job-step lists. Neither ran tests; local gofmt and Go tests remain unverified.
