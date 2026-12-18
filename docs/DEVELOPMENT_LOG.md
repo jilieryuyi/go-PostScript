@@ -1926,3 +1926,11 @@
 - At maxDepth 5 both roots expand to finite cycle closures. At maxDepth 4 the deeper path fails while the shallower path remains valid.
 - Reused the same traversal-path map across deep failure, shallow success, and repeated deep failure. Assertions verify stable error text, cleanup of traversal-owned marks, preservation of a pre-existing caller mark, and isolation in reverse operation order.
 - No production changes; runtime Go validation has not been executed.
+
+
+### Increment 251 — empty and adjacent ranges around shared BOS cycles
+- Added `TestBinaryObjectNodeEmptyAdjacentRangesAroundSharedCycle` in the existing Parser test file.
+- The object table combines an outer range containing an empty array, a shared cyclic array, and an adjacent integer; the shared cycle also references an adjacent integer record.
+- A second root is a zero-length range exactly at the sequence end, and a third root enters the shared cycle directly.
+- Assertions cover end-exclusive empty-range semantics, adjacent sibling ordering, finite cycle closure from both entry paths, integer payloads, depth acceptance, and cleanup of traversal-path marks after every root.
+- No production changes; runtime Go validation has not been executed.
