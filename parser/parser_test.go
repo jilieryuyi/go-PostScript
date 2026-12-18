@@ -2,6 +2,7 @@ package parser
 
 import (
 	"encoding/binary"
+	"reflect"
 	"fmt"
 	"strings"
 	"sync"
