@@ -5373,3 +5373,62 @@ func TestParseBinaryObjectSequencePreservesSourceSpanAcrossMaterializedGraph(t *
 		}
 	}
 }
+
+
+func TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure(t *testing.T) {
+	position := lexer.Position{Offset: 23, Line: 4, Column: 8}
+	tests := []struct {
+		name    string
+		objects []lexer.BinaryObject
+		count   int
+	}{
+		{
+			name: "later top-level record is invalid",
+			objects: []lexer.BinaryObject{
+				{Type: 1, Value: int64(11)},
+				{Type: 1, Value: "malformed"},
+			},
+			count: 2,
+		},
+		{
+			name: "nested referenced record is invalid",
+			objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+				{Type: 1, Value: int64(17)},
+				{Type: 4, Value: "not a boolean"},
+			},
+			count: 1,
+		},
+		{
+			name: "later top-level array reference is invalid",
+			objects: []lexer.BinaryObject{
+				{Type: 1, Value: int64(19)},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			},
+			count: 2,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{TopLevelCount: tt.count, Objects: tt.objects}
+			p := New([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position},
+				{Kind: lexer.EOF},
+			})
+			node, err := p.parseObject()
+			if err == nil {
+				t.Fatalf("parseObject() node = %#v, want materialization error", node)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("parseObject() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want BOS start %+v", syntaxErr.Position, position)
+			}
+			if p.pos != 0 {
+				t.Errorf("parser cursor after failed BOS materialization = %d, want unchanged 0", p.pos)
+			}
+		})
+	}
+}
