@@ -3141,6 +3141,45 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("repaired sibling = %#v, want integer 17", repairedSibling)
 	}
 
+
+	// A caller may own an explicit false entry. Temporarily marking the
+	// current index must restore that entry rather than deleting its key.
+	falseMarkSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+			{Type: 1, Value: "invalid integer payload"},
+		},
+	}
+	falseMarkPath := map[int]bool{0: false}
+	if _, err := binaryObjectNode(falseMarkSequence, 0, falseMarkPath, 1, position, position, 8); err == nil {
+		t.Fatal("expected malformed sibling to fail with a caller-owned false path mark")
+	}
+	if len(falseMarkPath) != 1 {
+		t.Fatalf("failure cleanup changed caller-owned false path map: %#v", falseMarkPath)
+	}
+	if value, exists := falseMarkPath[0]; !exists || value {
+		t.Fatalf("failure cleanup did not restore caller-owned false mark: %#v", falseMarkPath)
+	}
+
+	// A successful retry must restore the same explicit false entry too.
+	falseMarkSequence.Objects[2] = lexer.BinaryObject{Type: 1, Value: int64(23)}
+	falseMarkNode, err := binaryObjectNode(falseMarkSequence, 0, falseMarkPath, 1, position, position, 8)
+	if err != nil {
+		t.Fatalf("retry with caller-owned false mark failed: %v", err)
+	}
+	if len(falseMarkPath) != 1 {
+		t.Fatalf("successful expansion changed caller-owned false path map: %#v", falseMarkPath)
+	}
+	if value, exists := falseMarkPath[0]; !exists || value {
+		t.Fatalf("successful expansion did not restore caller-owned false mark: %#v", falseMarkPath)
+	}
+	if falseMarkNode.Kind != ArrayNode || len(falseMarkNode.Children) != 2 ||
+		falseMarkNode.Children[0].Kind != ArrayNode || len(falseMarkNode.Children[0].Children) != 0 ||
+		falseMarkNode.Children[1].Token.Value != int64(23) {
+		t.Fatalf("false-mark retry produced unexpected AST: %#v", falseMarkNode)
+	}
+
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
