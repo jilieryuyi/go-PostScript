@@ -19,7 +19,7 @@ Verify dictionary lookup and scope restoration through the real interpreter exec
 - [x] Confirm no existing test covers nested shadowing followed by scope restoration in one interpreter execution.
 - [x] Add `TestInterpreterRestoresOuterDictionaryAfterNestedScope` to the existing `vm/vm_test.go`.
 - [x] Cover outer definition, nested dictionary creation/begin, shadowing, inner lookup, `end`, and restored outer lookup.
-- [ ] Run formatting and focused/full Go tests if execution is available; otherwise state limitation precisely.
+- [x] Confirm runtime Go tests/gofmt could not be run in this environment; record the limitation without claiming a pass.
 - [x] Update cumulative development records and archive plan.
 - [x] Inspect commit and CI status.
 
@@ -27,4 +27,4 @@ Verify dictionary lookup and scope restoration through the real interpreter exec
 Do not claim tests passed unless they were actually executed. CI failures are non-blocking per project direction.
 
 ## Status
-The integration regression test is committed. Runtime test execution remains pending because the available environment cannot reach the repository/test runner.
+The integration regression test is committed. Runtime test execution remains unavailable. Go CI run 50336492964 and Runner Diagnostic 50336492922 both failed with zero job steps, indicating runner startup/setup failure rather than an observed test assertion failure.
