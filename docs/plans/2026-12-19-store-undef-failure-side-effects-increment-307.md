@@ -18,10 +18,10 @@ Extend the dictionary-content failure contract beyond `def`: verify that complet
 ## Checklist
 - [x] Audit existing store, undef, and Execute failure coverage.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add the store/undef failure-persistence regression to existing `vm/vm_test.go`.
+- [x] Add `TestExecuteFailurePreservesCompletedStoreAndUndefEffects` to existing `vm/vm_test.go`.
 - [ ] Run gofmt, focused VM test, and `go test ./...` if execution is available; otherwise keep validation explicitly unverified.
 - [ ] Inspect GitHub Actions; CI failure does not block development.
-- [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 The regression distinguishes dictionary-stack rollback from dictionary-content rollback for replacement and deletion operations, not only new definitions.
