@@ -5,6 +5,7 @@ import (
 	"math"
 	"reflect"
 	"strings"
+	"strconv"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
@@ -3419,5 +3420,89 @@ func TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage(t *tes
 			t.Fatalf("repeated absent alias deletion mutated dictionary: entries=%#v", dictionary.Entries())
 		}
 		assertBacking("repeated absent delete", backing)
+	}
+}
+
+
+func TestDictionaryDeleteReinsertNumericAliasLifecycle(t *testing.T) {
+	dictionary, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	integerAlias := Object{Kind: IntegerKind, Value: int64(42)}
+	realAlias := Object{Kind: RealKind, Value: float64(42)}
+	lower := Object{Kind: IntegerKind, Value: int64(41)}
+	upper := Object{Kind: RealKind, Value: float64(43)}
+	sentinel := Object{Kind: LiteralNameKind, Value: "sentinel"}
+	put := func(key Object, value string) {
+		t.Helper()
+		if err := dictionary.Put(key, Object{Kind: StringKind, Value: value}); err != nil {
+			t.Fatalf("Put(%#v): %v", key, err)
+		}
+	}
+	want := func(entries ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, entries) {
+			t.Fatalf("Entries = %#v, want %#v", got, entries)
+		}
+		if dictionary.Len() != len(entries) || dictionary.Capacity() != 4 {
+			t.Fatalf("Len/Capacity = %d/%d, want %d/4", dictionary.Len(), dictionary.Capacity(), len(entries))
+		}
+	}
+	entry := func(key Object, value string) Entry {
+		return Entry{Key: key, Value: Object{Kind: StringKind, Value: value}}
+	}
+	assertAliasValue := func(label, expected string) {
+		t.Helper()
+		for _, key := range []Object{integerAlias, realAlias} {
+			got, found, err := dictionary.Get(key)
+			if err != nil || !found || got.Value != expected {
+				t.Fatalf("%s Get(%#v) = %#v found=%v err=%v, want %q", label, key, got, found, err, expected)
+			}
+		}
+	}
+
+	put(integerAlias, "generation-0")
+	put(lower, "lower")
+	put(sentinel, "sentinel")
+	put(upper, "upper")
+	want(entry(integerAlias, "generation-0"), entry(lower, "lower"), entry(sentinel, "sentinel"), entry(upper, "upper"))
+
+	for cycle := 1; cycle <= 4; cycle++ {
+		deleteKey := realAlias
+		insertKey := integerAlias
+		if cycle%2 == 0 {
+			deleteKey, insertKey = integerAlias, realAlias
+		}
+		deleted, found, err := dictionary.Delete(deleteKey)
+		if err != nil || !found || deleted.Value != "generation-"+strconv.Itoa(cycle-1) {
+			t.Fatalf("cycle %d Delete(%#v) = %#v found=%v err=%v", cycle, deleteKey, deleted, found, err)
+		}
+		want(entry(lower, "lower"), entry(sentinel, "sentinel"), entry(upper, "upper"))
+
+		before := dictionary.Entries()
+		deleted, found, err = dictionary.Delete(insertKey)
+		if err != nil || found || !reflect.DeepEqual(deleted, Object{}) {
+			t.Fatalf("cycle %d repeated Delete(%#v) = %#v found=%v err=%v", cycle, insertKey, deleted, found, err)
+		}
+		if !reflect.DeepEqual(dictionary.Entries(), before) || dictionary.Len() != 3 || dictionary.Capacity() != 4 {
+			t.Fatalf("cycle %d absent alias deletion mutated state: %#v", cycle, dictionary.Entries())
+		}
+
+		generation := "generation-" + strconv.Itoa(cycle)
+		put(insertKey, generation)
+		want(entry(lower, "lower"), entry(sentinel, "sentinel"), entry(upper, "upper"), entry(insertKey, generation))
+		assertAliasValue("cycle "+strconv.Itoa(cycle), generation)
+
+		// The neighboring numeric identities must retain their independent values.
+		for _, neighbor := range []struct {
+			key   Object
+			value string
+		}{{lower, "lower"}, {upper, "upper"}} {
+			got, found, err := dictionary.Get(neighbor.key)
+			if err != nil || !found || got.Value != neighbor.value {
+				t.Fatalf("cycle %d neighbor Get(%#v) = %#v found=%v err=%v", cycle, neighbor.key, got, found, err)
+			}
+		}
 	}
 }
