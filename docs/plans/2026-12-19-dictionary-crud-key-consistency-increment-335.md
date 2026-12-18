@@ -19,3 +19,6 @@ Verify that Put, Get, Delete, and CopyFrom apply the same canonical dictionary-k
 
 ## Validation
 Source changes are committed. Runtime validation remains unverified until Go commands complete successfully.
+
+- [x] Fixture audit correction: encoded system-name index 75 resolves to `get`; align string/name aliases and canonical-key expectations to the resolved spelling. Follow-up test commits: `3d409d9`, `f4dc6cc`, `f6ea63c`.
+- [x] CI diagnosis for the initial test commit: Go CI run `50369109059` (job `155391001600`) and Runner Diagnostic run `50369109019` (job `155390997310`) both failed with `steps: null` and `logs_url: null`; no Go test output is available. Treat as runner startup/infrastructure failure; do not block next increment.
