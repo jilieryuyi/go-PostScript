@@ -213,6 +213,12 @@ type BinaryObjectSequence struct {
 	Objects      []BinaryObject
 }
 
+// binarySequenceLengthFits compares the 32-bit on-disk length without
+// truncating a potentially wider host input length.
+func binarySequenceLengthFits(totalSize uint32, inputLength uint64) bool {
+	return uint64(totalSize) <= inputLength
+}
+
 func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error) {
 	fail := func(message string) (Token, error) {
 		return Token{}, &LexError{Position: start, Message: "binary object sequence: " + message}
@@ -256,7 +262,7 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 			return fail("top-level object count must be non-zero")
 		}
 		totalSize32 := u32(extended)
-		if totalSize32 > uint32(len(l.src)) { return fail("extended sequence length exceeds input size") }
+		if !binarySequenceLengthFits(totalSize32, uint64(len(l.src))) { return fail("extended sequence length exceeds input size") }
 		totalSize = int(totalSize32)
 		headerSize = 8
 	}
