@@ -11135,3 +11135,97 @@ func TestStringCopyOverlappingViewsUsesSourceSnapshot(t *testing.T) {
 		})
 	}
 }
+
+
+// TestStringPutIntervalOverlappingViewsUsesSourceSnapshot verifies that
+// putinterval reads the complete source view before mutating an overlapping
+// destination view backed by the same String storage.
+func TestStringPutIntervalOverlappingViewsUsesSourceSnapshot(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name        string
+		sourceStart int
+		start       int64
+		wantRoot    string
+	}{
+		{name: "forward overlap", sourceStart: 0, start: 1, wantRoot: "aabcdf"},
+		{name: "backward overlap", sourceStart: 1, start: 0, wantRoot: "bcdeef"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			backing := object.StringFromText("abcdef")
+			source, err := backing.Slice(tc.sourceStart, tc.sourceStart+4)
+			if err != nil {
+				t.Fatalf("source Slice: %v", err)
+			}
+			if err := source.SetAccess(object.ReadOnly); err != nil {
+				t.Fatalf("set source ReadOnly: %v", err)
+			}
+
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			destinationObject := object.Object{Kind: object.StringKind, Value: backing}
+			startObject := object.Object{Kind: object.IntegerKind, Value: tc.start}
+			sourceObject := object.Object{Kind: object.StringKind, Value: source}
+			for _, operand := range []object.Object{destinationObject, startObject, sourceObject} {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			if err := registry.Execute("putinterval", context); err != nil {
+				t.Fatalf("overlapping string putinterval: %v", err)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("successful putinterval left %d operands; want empty stack", context.OperandStack.Len())
+			}
+			if got, err := backing.Text(); err != nil || got != tc.wantRoot {
+				t.Fatalf("backing string = %q, %v; want %q", got, err, tc.wantRoot)
+			}
+		})
+	}
+}
+
+// TestStringPutIntervalReadOnlyDestinationIsAtomic verifies that a failed
+// putinterval does not consume operands or modify the destination.
+func TestStringPutIntervalReadOnlyDestinationIsAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	destination := object.StringFromText("abcdef")
+	if err := destination.SetAccess(object.ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	source := object.StringFromText("XY")
+	context, err := NewExecutionContext(4, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	operands := []object.Object{
+		{Kind: object.StringKind, Value: destination},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.StringKind, Value: source},
+	}
+	for _, operand := range operands {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if err := registry.Execute("putinterval", context); err == nil {
+		t.Fatal("putinterval unexpectedly succeeded with a ReadOnly destination")
+	}
+	if context.OperandStack.Len() != len(operands) {
+		t.Fatalf("failed putinterval left %d operands; want %d", context.OperandStack.Len(), len(operands))
+	}
+	for i, want := range []object.Object{operands[2], operands[1], operands[0]} {
+		got, err := context.OperandStack.Peek(i)
+		if err != nil || got.Value != want.Value || got.Kind != want.Kind {
+			t.Fatalf("operand %d = %#v, %v; want %#v", i, got, err, want)
+		}
+	}
+	if got, err := destination.Text(); err != nil || got != "abcdef" {
+		t.Fatalf("ReadOnly destination changed to %q, %v", got, err)
+	}
+}

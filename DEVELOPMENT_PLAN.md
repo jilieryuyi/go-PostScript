@@ -141,3 +141,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: docs/plans/2026-12-19-vm-string-copy-overlapping-views-increment-485.md.
 
 - Batch 11 CI follow-up: Go CI Run #2217 and Runner Diagnostic #1831 failed with no exposed job steps or logs; root cause remains unknown.
+
+
+### 2026-12-19 — Batch 12: VM String putinterval overlap and failure atomicity
+- [x] Inspect operatorPutInterval String handling and existing tests.
+- [x] Confirm source snapshot and pre-write range validation behavior.
+- [x] Add grouped forward/backward overlap tests and ReadOnly-destination failure atomicity test to existing vm/vm_test.go.
+- [ ] Execute gofmt, go test ./vm, and go test ./...; execution remains unverified.
+- CI observation: pending for this increment; failures do not block independent development.
+- Plan archive: docs/plans/2026-12-19-vm-string-putinterval-overlap-increment-486.md.

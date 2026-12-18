@@ -66,3 +66,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI: previous Run #2214 failed before job steps were reported; logs unavailable. Continue independent work.
 
 - Batch 11 CI: Run #2217 and Runner Diagnostic #1831 failed before reporting steps; logs unavailable, cause unknown. Do not block unrelated work.
+
+
+## Batch 12 — VM String putinterval
+- [x] Added grouped overlap-view and ReadOnly-destination failure atomicity regression coverage in vm/vm_test.go.
+- [x] No production code or new test file added.
+- [ ] Tests have not been executed; no passing result is claimed.
+- CI: pending lookup; failures do not block unrelated work.
