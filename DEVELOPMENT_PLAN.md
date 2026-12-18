@@ -109,3 +109,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
 - CI observation: no confirmed workflow conclusion for this batch.
 - Commits: `2e57258` (string identity semantics), `5594e02` (identity tests), `7d1d6cb` (exact cvi integer parsing), `eb551ed` (boundary tests).
+
+### 2026-12-19 — Batch 9: executable conversion safety and finite real conversion
+- [x] Review `cvx` and `cvlit` runtime conversion paths.
+- [x] Guard `cvx` and `cvlit` against nil execution contexts and missing operand stacks.
+- [x] Review `cvr` handling of direct Real objects and align it with finite numeric-string parsing.
+- [x] Reject NaN and positive/negative infinity in `cvr` without consuming or changing the operand.
+- [x] Add grouped regression tests in `vm/vm_test.go`.
+- [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
+- CI observation: pending lookup for the final documentation commit.
+- Commits: `1f2e5ff` (conversion guards and finite cvr), `4e45f53` (tests), `af45942` (test assertion correction).
