@@ -2395,3 +2395,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - CI 不阻塞后续开发。
 
 - Increment 256 CI：Go CI run 50336834401、Runner Diagnostic 50336834412 均失败且 Job steps=0，测试未实际执行；不将其归因于代码测试失败。
+
+
+### Increment 257 — core dictionary operators
+- [x] `length` 支持返回字典条目数量。
+- [x] `get/put` 支持字典键值访问，并沿用字典对象层的权限与键校验。
+- [x] 新增并注册 `maxlength/known/undef`。
+- [x] 在现有 `vm/vm_test.go` 增加集中回归测试，覆盖成功路径、缺失键错误、readonly 修改/删除失败时操作数保留。
+- [ ] 本地 gofmt 和 Go 测试执行情况待 CI 检查后如实记录。
