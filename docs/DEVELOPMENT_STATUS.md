@@ -2850,3 +2850,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证 end 后恢复外层名称解析。
 - [x] 测试集中在 vm/vm_test.go；本轮无需生产代码改动。
 - [ ] gofmt 与 Go 测试尚未取得实际执行结果。
+
+- Increment 291 CI：Go CI run `50351793198`（job `155330715038`）与 Runner Diagnostic run `50351793152`（job `155330713696`）均失败，steps/logs_url 为空，无实际 gofmt 或测试执行证据。
