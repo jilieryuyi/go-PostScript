@@ -27,7 +27,12 @@ Adobe PostScript Language Reference, Third Edition, operator details for `dictst
 - [x] Add type, access, insufficient-capacity, and operand-stack atomicity coverage.
 - [x] Archive implementation status and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; actual execution output is not available in this environment.
-- [ ] Inspect CI job steps; runner failures remain non-blocking.
+- [x] Inspect CI job steps; both workflows failed with empty step lists, so no test command is evidenced.
+
+## CI inspection record
+- Go CI run `50347460047` (job `test`) failed with an empty `steps` list.
+- Runner Diagnostic run `50347459854` (job `Go validation on ubuntu-slim`) failed with an empty `steps` list.
+- Neither job exposed an executed validation step. gofmt, focused VM tests, and `go test ./...` remain unverified; runner failures do not block subsequent increments.
 
 ## Validation policy
 Do not claim test success without actual command output. GitHub Actions runner failures with missing/empty steps are infrastructure failures and do not block the next development increment.
