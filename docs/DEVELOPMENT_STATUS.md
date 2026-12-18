@@ -1,3 +1,15 @@
+## 2026-12-18 Parser nested ASCII composite 属性增量 84
+
+- [x] 审计原 ASCII composite 属性测试，确认原断言仅检查顶层 [] 和 {}。
+- [x] 扩展既有 TestParseASCIICompositeExecutableAttributes，覆盖嵌套数组、过程、字典。
+- [x] 断言嵌套数组和字典为 literal，过程为 executable，并检查字典中的过程/数组值。
+- [x] 测试集中在 parser/parser_test.go，无新增测试函数、测试文件或生产代码修改。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：6ee2e1e264cfc90d6e4be6b1f0891b9667272800；计划：docs/plans/2026-12-18-parser-coverage-increment-84.md。
+
 ### Increment 83 — CI 原始证据
 
 - Go CI Run `50283700759`（#1597），Job `155096133639`：failure，`steps=null`、`logs_url=null`；日志接口返回 404 BlobNotFound。
