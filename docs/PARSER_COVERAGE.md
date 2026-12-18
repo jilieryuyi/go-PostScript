@@ -226,3 +226,5 @@
 - Test: `TestLexASCII85CompositeDelimiterAndCommentBoundaries` in `lexer/lexer_test.go`; no production code changed.
 - Plan: `docs/plans/2026-12-18-lexer-coverage-increment-139.md`.
 - Test execution and coverprofiles remain pending; 100.0% statement coverage remains unmeasured.
+
+- Increment 139 verification: Go CI #1669 and Runner Diagnostic #1283 failed without usable job steps or logs_url. Tests and coverprofiles were not executed; 100.0% statement coverage remains unmeasured.
