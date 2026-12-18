@@ -1254,3 +1254,11 @@
 - 未新增测试文件或修改生产代码。Go 执行与 coverprofile 待验证；100% 未验收。
 
 - 增量 31 的 Go CI #1416 / Runner Diagnostic #809 均无 job steps、无 logs；未执行 Go tests / fuzz / coverage，L31-06 仍待执行。
+
+
+## 2026-12-18 — ASCII85 PostScript whitespace correction increment 32
+
+- 发现增量 31 的 ASCII85 fuzz target 将 VT（0x0B）错误地视为 PostScript whitespace；标准集合为 NUL、HT、LF、FF、CR、Space。
+- 修正 `FuzzASCII85RoundTripWithPostScriptWhitespace` 的插入集合，并在现有 ASCII85 测试区域增加 VT 必须拒绝的回归断言。
+- 生产 `isWhite` 已符合六字符集合，未修改生产代码。
+- 测试仍集中于 `lexer/lexer_test.go`。Go 执行与 coverprofile 待 Runner 恢复后验证；100% coverage 未验收。
