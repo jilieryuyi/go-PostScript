@@ -751,3 +751,14 @@
 - Plan: docs/plans/2026-12-18-parser-unknown-token-kind-rollback-increment-152.md.
 - Test commit: 58c043d6780757b0bf120e5a87740a6c1b01b8fe.
 - gofmt, Go tests, race/vet and coverprofiles have not been executed in this environment; Lexer / Parser 100.0% coverage remains unmeasured.
+
+ 
+### Increment 153 — Parser composite executable attribute locality
+
+- Added TestParseCompositeExecutableAttributesAreLocal for mixed nested Procedure, Array, and Dictionary objects.
+- Verifies Procedure is executable while bracket Arrays and Dictionaries are literal; child Name/LiteralName execution flags remain local and are not inherited from parents.
+- Asserts nested node kinds, operand order, and independent executable attributes.
+- Reused parser/parser_test.go; no new test file or production code changes.
+- Plan: docs/plans/2026-12-18-parser-composite-executable-locality-increment-153.md.
+- Test commit: 0459096757dad080cb373262f1e438e7a71ae46f.
+- gofmt, focused/full tests, race/vet and coverage have not been executed; no pass or coverage percentage is claimed.
