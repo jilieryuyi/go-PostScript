@@ -282,3 +282,10 @@
 - Go CI Run `50294549202` (#1645), Job `155132844352`: completed / failure; `steps=null`.
 - No step output was exposed; these failures do not establish whether Go tests ran or whether this change passed.
 - Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
+
+
+## 2026-12-18 — malformed atom Parser integration increment 119
+
+- `validateAtomPayload` 的直接测试已经覆盖所有 payload 家族，因此本轮转向测试其调用方 `parseAtom` 的错误转换契约。
+- 新增八个 table cases，覆盖八类 malformed atom payload，并验证错误类型、位置和消息。
+- 无新增测试文件；Go 测试尚未执行。计划：`docs/plans/2026-12-18-parser-coverage-increment-119.md`。
