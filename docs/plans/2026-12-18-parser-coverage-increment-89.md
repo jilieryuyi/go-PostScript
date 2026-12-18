@@ -14,7 +14,7 @@
 | P89-06 | Run gofmt and focused Parser tests | Pending | Requires actual Go command output |
 | P89-07 | Run full suite and independent Lexer / Parser coverage | Pending | Requires actual test output and coverprofiles |
 | P89-08 | Verify 100.0% Lexer and Parser statement coverage | Pending | Both profiles report 100.0% |
-| P89-09 | Archive plan, development log, status and coverage evidence | In progress | All files committed on main |
+| P89-09 | Archive plan, development log, status and coverage evidence | Completed | All files committed on main |
 
 ## Implementation record
 
@@ -25,3 +25,10 @@ No production code changes. No new test function or test file.
 ## Verification boundary
 
 Implementation is committed but not execution-verified until Go command output is available. Lexer / Parser coverprofiles have not been generated for this increment; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+## CI evidence — increment 89
+
+- Runner Diagnostic Run `50285698974` (#1217), Job `155102959612`: completed/failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Go CI Run `50285698609` (#1603), Job `155102961588`: completed/failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go command output or coverage artifact was exposed. Test implementation is not execution-verified; Parser/Lexer 100.0% statement coverage remains unmeasured and unaccepted.
