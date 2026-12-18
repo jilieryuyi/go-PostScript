@@ -2224,3 +2224,5 @@
 - Test commit: `975f318fc311048917fec6ba87db23a9a5a6c0a1`.
 - Plan: `docs/plans/2026-12-19-vm-dictionary-scope-error-rollback-increment-280.md`.
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
+
+- Increment 280 CI inspection: Runner Diagnostic run `50346642337` (job `155312867245`) and Go CI run `50346642217` (job `155312868638`) both failed with no steps or job log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
