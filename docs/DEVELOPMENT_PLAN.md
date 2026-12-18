@@ -701,3 +701,5 @@ go test -cover ./...
 - P12-09：已完成；状态、日志与本增量计划同步归档。
 
 本轮确认现有 Parser 集中测试已覆盖 Parse 成功/失败缓存、并发调用和输入快照隔离；没有可证实的新缺口，不堆叠重复测试。测试仍集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
+
+- P12-10 | 清理 CI 文档路径触发，避免仅归档计划时反复创建无效 Job | 已完成 | push / pull_request 的 paths 不再包含 `docs/**`；Go 源码、模块和 workflow 变更仍触发 CI。
