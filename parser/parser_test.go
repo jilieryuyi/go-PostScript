@@ -9428,7 +9428,8 @@ func TestBinaryObjectNodeRejectsReservedObjectTypes(t *testing.T) {
 	unsupportedTypes = append(unsupportedTypes, 7, 8)
 	for objectType := 11; objectType <= 255; objectType++ {
 		unsupportedTypes = append(unsupportedTypes, byte(objectType))
-	}\n\tfor _, objectType := range unsupportedTypes {
+	}
+	for _, objectType := range unsupportedTypes {
 		t.Run(fmt.Sprintf("type-%d", objectType), func(t *testing.T) {
 			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{
 				Type: objectType, Length: ^uint16(0), Value: struct{ Marker string }{Marker: "opaque"},
