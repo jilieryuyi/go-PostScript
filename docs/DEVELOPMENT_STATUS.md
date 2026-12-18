@@ -1487,3 +1487,10 @@
 - P62-01 至 P62-03 已完成；P62-04 / P62-05 待真实 Go 测试与 coverprofile。
 - 无生产代码改动、无新增测试文件；Lexer / Parser 100% 语句覆盖率未测量、未验收。
 - Increment 62 复核补充：除深度边界行为矩阵外，也将 -256 加入 TestParseDefaultDepthForNonPositiveLimit；修正提交：`b4836d297c97851c6c12366b1449e3504d3805eb`。
+
+## 2026-12-18 — Parser BOS length metadata increment 63
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-63.md`。
+- 新增 TestParseBinaryObjectSequenceRejectsInvalidObjectLengthMetadata，覆盖 null/mark、integer、real scale、name、encoded-name sentinel、boolean、string 等对象长度元数据拒绝分支。
+- P63-01 至 P63-03 已完成；P63-04 / P63-05 待真实 Go 测试与 coverprofile。
+- 无生产代码改动、无新增测试文件；Lexer / Parser 100% 语句覆盖率未测量、未验收。
