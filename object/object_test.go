@@ -6116,3 +6116,102 @@ func TestDictionaryCopyFromNestedCompositeMutationAndReplacementIsolation(t *tes
 		t.Fatalf("destination did not adopt replacement graph: got %p want %p", got, replacementDictionary)
 	}
 }
+
+
+// TestDictionaryCopyFromNilOperandsAndAccessFailuresPreserveDestinationState
+// checks CopyFrom's early validation paths before any destination mutation.
+func TestDictionaryCopyFromNilOperandsAndAccessFailuresPreserveDestinationState(t *testing.T) {
+	key := Object{Kind: LiteralNameKind, Value: "graph"}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+
+	t.Run("nil destination", func(t *testing.T) {
+		source, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var destination *Dictionary
+		if err := destination.CopyFrom(source); err == nil || !strings.Contains(err.Error(), "nil destination") {
+			t.Fatalf("CopyFrom with nil destination error = %v", err)
+		}
+	})
+
+	t.Run("nil source", func(t *testing.T) {
+		destination, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.Put(key, Object{Kind: IntegerKind, Value: int64(7)}); err != nil {
+			t.Fatal(err)
+		}
+		before := destination.Entries()
+		backing := &destination.entries[0]
+		var source *Dictionary
+		if err := destination.CopyFrom(source); err == nil || !strings.Contains(err.Error(), "nil source") {
+			t.Fatalf("CopyFrom with nil source error = %v", err)
+		}
+		if !reflect.DeepEqual(destination.Entries(), before) || &destination.entries[0] != backing {
+			t.Fatal("nil-source failure changed destination entries or backing storage")
+		}
+	})
+
+	for _, test := range []struct {
+		name            string
+		sourceAccess    Access
+		destinationAccess Access
+	}{
+		{name: "execute-only source", sourceAccess: ExecuteOnly, destinationAccess: ReadWrite},
+		{name: "no-access source", sourceAccess: NoAccess, destinationAccess: ReadWrite},
+		{name: "read-only destination", sourceAccess: ReadWrite, destinationAccess: ReadOnly},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			destination, err := NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source, err := NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			nested, err := NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := nested.Put(stateKey, Object{Kind: IntegerKind, Value: int64(11)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := destination.Put(key, Object{Kind: DictionaryKind, Value: nested}); err != nil {
+				t.Fatal(err)
+			}
+			if err := source.Put(key, Object{Kind: IntegerKind, Value: int64(99)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := source.SetAccess(test.sourceAccess); err != nil {
+				t.Fatal(err)
+			}
+			if err := destination.SetAccess(test.destinationAccess); err != nil {
+				t.Fatal(err)
+			}
+
+			before := destination.Entries()
+			backing := &destination.entries[0]
+			length, capacity := len(destination.entries), cap(destination.entries)
+			if err := destination.CopyFrom(source); err == nil {
+				t.Fatal("CopyFrom unexpectedly succeeded despite access restriction")
+			}
+			if !reflect.DeepEqual(destination.Entries(), before) {
+				t.Fatalf("destination entries changed: got %#v want %#v", destination.Entries(), before)
+			}
+			if len(destination.entries) != length || cap(destination.entries) != capacity || &destination.entries[0] != backing {
+				t.Fatalf("destination storage changed: len=%d cap=%d", len(destination.entries), cap(destination.entries))
+			}
+			gotNested, ok := destination.entries[0].Value.Value.(*Dictionary)
+			if !ok || gotNested != nested {
+				t.Fatalf("destination nested reference changed: got %p (%T), want %p", gotNested, destination.entries[0].Value.Value, nested)
+			}
+			state, found, err := nested.Get(stateKey)
+			if err != nil || !found || state.Value != int64(11) {
+				t.Fatalf("nested state after failed CopyFrom = %#v found=%v err=%v", state, found, err)
+			}
+		})
+	}
+}
