@@ -87,7 +87,7 @@ func (a *Array) PutRange(start int, values []Object) error {
 	if a == nil { return fmt.Errorf("object: nil array") }
 	if a.access != ReadWrite { return fmt.Errorf("object: array is not writable") }
 	if start < 0 || start > len(a.values) || len(values) > len(a.values)-start {
-		return fmt.Errorf("object: array range [%d,%d) out of range for length %d", start, start+len(values), len(a.values))
+		return fmt.Errorf("object: array range starting at %d with length %d out of range for length %d", start, len(values), len(a.values))
 	}
 	copy(a.values[start:start+len(values)], values)
 	return nil
@@ -187,7 +187,7 @@ func (s *String) PutRange(start int, data []byte) error {
 	if s == nil { return fmt.Errorf("object: nil string") }
 	if s.access != ReadWrite { return fmt.Errorf("object: string is not writable") }
 	if start < 0 || start > len(s.bytes) || len(data) > len(s.bytes)-start {
-		return fmt.Errorf("object: string range [%d,%d) out of range for length %d", start, start+len(data), len(s.bytes))
+		return fmt.Errorf("object: string range starting at %d with length %d out of range for length %d", start, len(data), len(s.bytes))
 	}
 	copy(s.bytes[start:start+len(data)], data)
 	return nil
