@@ -1288,3 +1288,8 @@
 - 在现有 parser/parser_test.go 新增 TestBinaryObjectNodeAcceptsMaximumRealScale，验证 Type 2 的 Length=31 边界元数据被接受并物化为 Real atom。
 - 扩展 TestParseBinaryObjectSequenceRejectsInvalidObjectPayloads，分别覆盖保留/不支持对象类型 7 与 8。
 - 仅修改 Parser 模块测试文件，无生产代码改动、无新增测试文件。Go tests 与 coverprofile 待 Runner 实际执行；100% 未验收。
+
+
+### 增量 34 Runner 结果
+
+- Go CI #1421（Run 50254562537）无 Runner / 无执行步骤（runner_id=0、steps=[]），P34-06 继续待执行；不能据此判断源码测试通过或失败。
