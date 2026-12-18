@@ -3500,3 +3500,9 @@
 - Documented that CopyFrom copies the slice header by value and does not synchronize lengths between Object copies.
 - Plan: docs/plans/2026-12-19-dictionary-copy-children-append-boundaries-increment-376.md.
 - gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; test status remains unverified.
+
+
+### Increment 376 — CI follow-up
+- Push workflows Go CI run 50379966251 and Runner Diagnostic run 50379966247 both failed with empty job step lists; no test command executed.
+- Classified as CI/runner infrastructure failure, not a code test failure. Development remains non-blocking.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
