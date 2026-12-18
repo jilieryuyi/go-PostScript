@@ -1278,3 +1278,9 @@
 - [x] Reused Lexer byte-order coverage; Parser test remains in `parser/parser_test.go`, with no production change or new test file.
 - [x] Plan: `docs/plans/2026-12-18-parser-bos-byte-order-equivalence-increment-237.md`.
 - [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
+
+### Increment 238 — BOS inline payload metadata through ParseSource
+- [x] Added `TestParseSourceBOSInlineUTF8PayloadMetadata` for an executable Type 3 inline UTF-8 name and literal Type 5 inline UTF-8 string.
+- [x] Verifies payload offsets, byte lengths, resulting AST token kinds/values, and execution semantics through the public `ParseSource` API.
+- [x] Parser test remains in `parser/parser_test.go`; no production change or extra test file. Plan: `docs/plans/2026-12-18-parser-bos-inline-payload-metadata-increment-238.md`.
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
