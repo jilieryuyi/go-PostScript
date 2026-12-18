@@ -15,7 +15,7 @@ Cover String identity, shared slice storage, and access enforcement when String 
 - [x] Inspect existing String slice, snapshot, access, and composite-reference tests to avoid duplication.
 - [x] Confirm String is reference-backed and Dictionary/Procedure/Array preserve Object.Value references.
 - [x] Archive this incremental plan.
-- [ ] Add cross-container String reference regression coverage.
+- [x] Add cross-container String reference regression coverage.
 - [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
 - [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
 - [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
@@ -25,3 +25,11 @@ Append one grouped test to object/object_test.go alongside composite reference/a
 
 ## Validation policy
 Do not report tests passed unless executed. Distinguish local validation from CI outcomes.
+
+## Implementation record
+- Added `TestDictionaryCopyFromPreservesStringAliasesAcrossCompositePaths` to `object/object_test.go`.
+- Verified direct Dictionary, Array element, and Procedure.Children paths retain the same String and String-slice pointers after Dictionary.CopyFrom.
+- Verified parent mutations are visible through overlapping String views while ExecutableBytes snapshots remain detached.
+- Verified ExecuteOnly and NoAccess restrictions remain enforced through aliases, without changing source/sibling permissions.
+- Test commits: `5980f94fb7f7131381eee7cdddb3f6f66a720a94`, refined by `10158420d49c92af345864030b5216ad7b6482a2` to correct the final shared-storage expectation.
+- No production changes and no new test files. Local gofmt and Go tests have not been executed; validation remains unverified.
