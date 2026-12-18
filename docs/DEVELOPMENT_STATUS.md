@@ -704,3 +704,17 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 未取得步骤日志或 Go 命令输出，无法确认测试是否执行及结果。
 - gofmt、定向测试、`go test ./...`、独立覆盖率仍无实际执行记录；100.0% 未测量、未验收。
 - CI 故障不阻塞后续开发。
+
+
+## 2026-12-18 Parser HomogeneousNumberArray 深度边界与混合兄弟节点增量 131
+
+- [x] 对照 ASCII 复合节点核对 HomogeneousNumberArray 深度守卫。
+- [x] 增加一层 ASCII 边界：limit 1 拒绝、limit 2 接受。
+- [x] 增加两层 ASCII 边界：limit 2 拒绝、limit 3 接受。
+- [x] 验证整数 / 实数 AST、超限错误位置及 depth 恢复。
+- [x] 增加 HNA / BOS / HNA 混合兄弟节点用例，验证顺序、游标提交和 depth 恢复。
+- [x] 复用 `parser/parser_test.go`，无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-parser-coverage-increment-131.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、独立 Lexer / Parser 覆盖率尚无实际执行结果。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`bd0800a3989627e9faa5784a17ff6b0df8276ab2`。
