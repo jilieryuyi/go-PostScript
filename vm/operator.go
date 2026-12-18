@@ -68,6 +68,7 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("clear", operatorClear)
 	_ = registry.Register("count", operatorCount)
 	_ = registry.Register("countdictstack", operatorCountDictStack)
+	_ = registry.Register("countexecstack", operatorCountExecStack)
 	_ = registry.Register("add", operatorAdd)
 	_ = registry.Register("sub", operatorSub)
 	_ = registry.Register("mul", operatorMul)
@@ -184,6 +185,14 @@ func operatorCount(context *ExecutionContext) error {
 // operatorCountDictStack pushes the current dictionary-stack depth.
 func operatorCountDictStack(context *ExecutionContext) error {
 	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(context.DictionaryStack.Len())})
+}
+
+// operatorCountExecStack pushes the number of objects pending on the execution stack.
+func operatorCountExecStack(context *ExecutionContext) error {
+	if context.ExecutionStack == nil {
+		return fmt.Errorf("vm: execution stack is unavailable")
+	}
+	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(context.ExecutionStack.Len())})
 }
 
 func numeric(value object.Object) (float64, bool) {
