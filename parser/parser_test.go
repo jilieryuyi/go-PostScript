@@ -5831,3 +5831,50 @@ func TestCloneTokenValuePreservesInteriorEmptyViews(t *testing.T) {
 // TestCloneTokenValueMergesTransitiveOverlappingViews verifies that a chain of
 // overlapping slice views is represented by one detached backing region even
 // when each later view extends the region discovered by the previous view.
+
+func TestCloneTokenValuePreservesAnySliceIdentityAcrossBinarySequence(t *testing.T) {
+	backing := []any{int64(17), int64(29), int64(31)}
+	shared := backing[:2]
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       []lexer.BinaryObject{{Type: 1, Value: shared}},
+	}
+	payload := []any{shared, sequence}
+
+	cloned := cloneTokenValue(payload).([]any)
+	clonedTop, ok := cloned[0].([]any)
+	if !ok {
+		t.Fatalf("top-level cloned value type = %T, want []any", cloned[0])
+	}
+	clonedSequence, ok := cloned[1].(*lexer.BinaryObjectSequence)
+	if !ok {
+		t.Fatalf("cloned sequence type = %T, want *BinaryObjectSequence", cloned[1])
+	}
+	clonedNested, ok := clonedSequence.Objects[0].Value.([]any)
+	if !ok {
+		t.Fatalf("nested cloned value type = %T, want []any", clonedSequence.Objects[0].Value)
+	}
+	if len(clonedTop) != 2 || cap(clonedTop) != 3 ||
+		len(clonedNested) != 2 || cap(clonedNested) != 3 {
+		t.Fatalf("top/nested len-cap = %d/%d and %d/%d, want 2/3 for both",
+			len(clonedTop), cap(clonedTop), len(clonedNested), cap(clonedNested))
+	}
+	if &clonedTop[0] != &clonedNested[0] {
+		t.Fatal("[]any slice identity was not preserved across top-level and binary sequence payloads")
+	}
+
+	backing[0] = int64(99)
+	if clonedTop[0] != int64(17) || clonedNested[0] != int64(17) {
+		t.Fatalf("cloned payload aliases original backing: top=%#v nested=%#v", clonedTop, clonedNested)
+	}
+	clonedNested[1] = int64(88)
+	if clonedTop[1] != int64(88) {
+		t.Fatalf("cross-container cloned aliases diverged: top=%#v nested=%#v", clonedTop, clonedNested)
+	}
+	clonedTopFull := clonedTop[:cap(clonedTop)]
+	clonedNestedFull := clonedNested[:cap(clonedNested)]
+	clonedTopFull[2] = int64(55)
+	if clonedNestedFull[2] != int64(55) {
+		t.Fatalf("cross-container capacity-tail aliases diverged: top=%#v nested=%#v", clonedTopFull, clonedNestedFull)
+	}
+}
