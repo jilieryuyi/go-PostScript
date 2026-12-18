@@ -1245,3 +1245,92 @@ func TestCvlitConvertsProcedureIntoLiteralArray(t *testing.T) {
 	array,ok:=got.Value.(*object.Array)
 	if !ok||array.Len()!=1 { t.Fatalf("cvlit procedure backing array = %#v",got.Value) }
 }
+
+
+func TestCVSWritesBoundedBufferAndReturnsPrefixView(t *testing.T) {
+	context,_:=NewExecutionContext(8,2,100)
+	buffer:=object.StringFromText("..............")
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(-12345)})
+	_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:buffer})
+	if err:=NewStandardOperatorRegistry().Execute("cvs",context);err!=nil { t.Fatal(err) }
+	result,err:=context.OperandStack.Pop()
+	if err!=nil||result.Kind!=object.StringKind { t.Fatalf("cvs result = %#v, %v",result,err) }
+	view:=result.Value.(*object.String)
+	if view.Len()!=6 { t.Fatalf("cvs result length = %d",view.Len()) }
+	if got,_:=view.Text();got!="-12345" { t.Fatalf("cvs result text = %q",got) }
+	if got,_:=buffer.Text();got!="-12345........" { t.Fatalf("cvs buffer = %q",got) }
+}
+
+func TestCVRSFormatsRadicesAndSignedMinimum(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	tests:=[]struct{name string;number int64;radix int64;want string}{
+		{name:"binary",number:42,radix:2,want:"101010"},
+		{name:"hex",number:255,radix:16,want:"ff"},
+		{name:"base36",number:35,radix:36,want:"z"},
+		{name:"negative",number:-31,radix:16,want:"-1f"},
+		{name:"minimum int64",number:math.MinInt64,radix:16,want:"-8000000000000000"},
+	}
+	for _,test:=range tests { t.Run(test.name,func(t *testing.T){
+		context,_:=NewExecutionContext(8,2,100)
+		buffer:=object.StringFromText("................................")
+		_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:test.number})
+		_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:test.radix})
+		_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:buffer})
+		if err:=registry.Execute("cvrs",context);err!=nil { t.Fatal(err) }
+		result,_:=context.OperandStack.Pop()
+		got,err:=result.Value.(*object.String).Text()
+		if err!=nil||got!=test.want { t.Fatalf("cvrs = %q, %v; want %q",got,err,test.want) }
+	})}
+}
+
+func TestCVSAndCVRSFailuresPreserveOperandsAndBuffer(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	tests:=[]struct{name,operator string;values []object.Object}{
+		{name:"cvs too small",operator:"cvs",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(12345)},{Kind:object.StringKind,Value:object.StringFromText("..")}}},
+		{name:"cvs readonly",operator:"cvs",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.StringKind,Value:func()*object.String{s:=object.StringFromText("...");_ = s.SetAccess(object.ReadOnly);return s}()}}},
+		{name:"cvrs invalid radix",operator:"cvrs",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(10)},{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.StringKind,Value:object.StringFromText("....")}}},
+		{name:"cvrs wrong number",operator:"cvrs",values:[]object.Object{{Kind:object.RealKind,Value:1.5},{Kind:object.IntegerKind,Value:int64(10)},{Kind:object.StringKind,Value:object.StringFromText("....")}}},
+		{name:"cvrs too small",operator:"cvrs",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(65535)},{Kind:object.IntegerKind,Value:int64(16)},{Kind:object.StringKind,Value:object.StringFromText("..")}}},
+	}
+	for _,test:=range tests { t.Run(test.name,func(t *testing.T){
+		context,_:=NewExecutionContext(8,2,100)
+		for _,value:=range test.values { _=context.OperandStack.Push(value) }
+		before:=context.OperandStack.Len()
+		buffer:=test.values[len(test.values)-1].Value.(*object.String)
+		beforeBytes,_:=buffer.Bytes()
+		if err:=registry.Execute(test.operator,context);err==nil { t.Fatal("invalid conversion succeeded") }
+		if context.OperandStack.Len()!=before { t.Fatalf("failure consumed operands: %d != %d",context.OperandStack.Len(),before) }
+		afterBytes,_:=buffer.Bytes()
+		if string(afterBytes)!=string(beforeBytes) { t.Fatalf("failure mutated buffer: %q -> %q",beforeBytes,afterBytes) }
+	})}
+}
+
+func TestExecRunsParsedStringAndExecuteOnlyString(t *testing.T) {
+	context,_:=NewExecutionContext(16,2,100)
+	source:=object.StringFromText("2 3 add")
+	if err:=source.SetAccess(object.ExecuteOnly);err!=nil { t.Fatal(err) }
+	if _,err:=source.Bytes();err==nil { t.Fatal("execute-only source was readable") }
+	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),32)
+	if err!=nil { t.Fatal(err) }
+	program:=&object.Program{Objects:[]object.Object{
+		{Kind:object.StringKind,Value:source},
+		{Kind:object.NameKind,Value:"exec",Executable:true},
+	}}
+	if err:=interpreter.Execute(program);err!=nil { t.Fatal(err) }
+	result,err:=context.OperandStack.Pop()
+	if err!=nil||result.Kind!=object.IntegerKind||result.Value!=int64(5) { t.Fatalf("exec string result = %#v, %v",result,err) }
+}
+
+func TestExecStringParseFailurePreservesOperand(t *testing.T) {
+	context,_:=NewExecutionContext(8,2,100)
+	source:=object.StringFromText("[1 2")
+	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),16)
+	if err!=nil { t.Fatal(err) }
+	program:=&object.Program{Objects:[]object.Object{
+		{Kind:object.StringKind,Value:source},
+		{Kind:object.NameKind,Value:"exec",Executable:true},
+	}}
+	if err:=interpreter.Execute(program);err==nil { t.Fatal("malformed executable string parsed successfully") }
+	if context.OperandStack.Len()!=1 { t.Fatalf("exec parse failure consumed source: depth=%d",context.OperandStack.Len()) }
+	if context.ExecutionStack!=nil&&context.ExecutionStack.Len()!=0 { t.Fatalf("execution stack retained failed parse work: %d",context.ExecutionStack.Len()) }
+}
