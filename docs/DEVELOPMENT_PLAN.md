@@ -2073,4 +2073,4 @@
 - [x] Add `TestInterpreterDeepMixedScopesUndefRedefineAndRollback` to existing `vm/vm_test.go`; no new test file.
 - [x] Cover three distinct nested dictionaries, undef revealing outer definitions, redefinition, end-based restoration, re-entry, and execution-error rollback.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; runtime validation remains unverified in this session.
-- [ ] Inspect final CI result and update status/log.
+- [x] CI follow-up: Runner Diagnostic run `50364139249` and Go CI run `50364139147` both failed; jobs `155373667260` and `155373667518` returned empty `steps: []`. No test command ran; runner/job startup infrastructure failure, not a code-test failure. Status/log updated.
