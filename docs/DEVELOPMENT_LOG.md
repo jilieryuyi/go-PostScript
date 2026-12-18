@@ -4283,3 +4283,11 @@
 - No production changes and no new test file. Local gofmt and Go tests not executed; validation unverified.
 
 - [x] Push CI 检查：Go CI Run `50399855414`、Runner Diagnostic Run `50399856040` 均 completed/failure；Job `155499202799`、`155499204002` 返回 `steps=null`、`logs_url=null`，无法确认测试是否执行及失败原因。CI 不阻塞开发；本地 gofmt、定向测试和 `go test ./...` 未执行，验证未确认。
+
+
+### Increment 451 — Array access and nested Dictionary boundaries
+- Added `TestArrayAccessRestrictionsPreserveNestedDictionaryBoundaries` to `object/object_test.go`.
+- Covered ReadOnly, ExecuteOnly, and NoAccess behavior; nested Dictionary permission independence; and slice permission inheritance with shared backing storage.
+- Test commit: `e21cf6cb63361c941e63c1161755e31ed8866edc`.
+- Plan archived at `docs/plans/2026-12-19-object-array-access-reference-boundaries-increment-451.md`.
+- No production changes and no new test file. Local gofmt and Go tests not executed; validation unverified.
