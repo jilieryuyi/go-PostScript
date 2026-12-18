@@ -700,3 +700,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 在既有 `TestLexHomogeneousNumberArray` 中将 177 测试夹具变量和子测试名称改为 `nativeLowOrder` / `native-real-low-order-header`，并补充注释：表示码 177 的低位优先规则用于 header/count 以及适用的多字节整数/定点数据；Native Real 负载仍采用宿主机原生实数格式。
 - 该测试原本已使用 `binary.NativeEndian` 构造 177 负载；本次仅澄清测试意图，避免未来将 native real 错误改成 IEEE little-endian。测试仍集中于 `lexer/lexer_test.go`。
 - 未执行 Go 测试；Lexer / Parser 覆盖率仍为**未测量**。
+
+
+## 2026-12-18 — 清理 Native Real 字节序文档冲突
+
+- `docs/SYNTAX_SUPPORT.md` 原先同时保留“177 必须 little-endian”和后续撤销说明，读者可能误读。现将两段合并为单一正确规范描述：49/177 的 Native Real 负载均使用宿主机原生格式；177 的低位优先不应用于 Native Real。
+- 同步确认 Lexer 源码仍使用 `binary.NativeEndian` 处理 49/177，测试夹具仍以 NativeEndian 构造负载；不改变生产解析逻辑。
+- 文档静态核对已完成；Go 测试未执行，覆盖率仍未测量。

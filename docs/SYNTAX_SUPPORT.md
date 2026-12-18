@@ -302,11 +302,6 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - 本次只纠正文档范围与状态，不改变解析实现；GitHub Actions 重试仍未启动 runner，因此不报告测试通过或覆盖率数据。
 
 
-### 2026-12-18 — Homogeneous Number Array 字节序核验
+### 2026-12-18 — Homogeneous Number Array Native Real 字节序
 
-PLRM 第三版 §3.14.1 表 3.26 定义表示码 49 为 32-bit native real，表示码 177 为对应的低位字节优先表示（49 + 128）。实现应只对 49 使用宿主机字节序，177 必须使用 little-endian。回归用例使用固定 little-endian 字节序构造 177 数据，不能用 NativeEndian 生成测试负载。
-
-
-### 更正：Homogeneous Number Array 表示码 177
-
-PLRM 第三版 §3.14.1 表 3.26 将 177 映射为 49（32-bit Native Real）；§3.14.4 进一步说明 Native real 使用宿主机原生格式，字节序选择与该格式无关。因此 49 和 177 均按宿主机 native real 格式解码。不得将 177 当作固定 IEEE little-endian。先前关于 177 必须 little-endian 的说明已撤销。
+PLRM 第三版 §3.14.1 表 3.26 将表示码 177 映射为 49（32-bit Native Real）；§3.14.4 规定 Native Real 使用宿主机原生实数格式，字节序选择与该格式无关。因此表示码 49 和 177 的实数负载均按 `binary.NativeEndian` 解码。表示码 177 的低位优先规则用于相应的 header/count 及适用的整数/定点负载，不能套用到 Native Real 负载。集中回归用例在 `lexer/lexer_test.go` 的 `TestLexHomogeneousNumberArray` 中构造 177 header，并以 NativeEndian 编码其实数负载。
