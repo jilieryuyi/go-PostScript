@@ -27,3 +27,5 @@ Do not claim tests passed unless commands execute. CI failures do not block deve
 ## Current verification
 - Source inspection confirms Get, Entries, CopyFrom, and Delete use shallow Object copies; composite payload pointers therefore remain shared.
 - Existing dictionary tests cover scalar keys/values but do not explicitly lock down managed composite alias behavior.
+
+- CI for test commit 8ad1803dce319f1e05675b3b7bf327f47a3162c5: Go CI Run 50413241777 and Runner Diagnostic Run 50413241473 both failed. Job records expose steps=null and logs_url=null; root cause is unknown.
