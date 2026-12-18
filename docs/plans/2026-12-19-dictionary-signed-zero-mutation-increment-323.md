@@ -17,10 +17,10 @@ Complete the signed-zero dictionary key contract across mutation and merge opera
 
 ## Checklist
 - [x] Audit existing signed-zero Put/Get and CopyFrom ordering coverage.
-- [ ] Add signed-zero Delete/reinsert and CopyFrom alias tests to existing object module test file.
+- [x] Add signed-zero Delete/reinsert and CopyFrom alias tests to existing `object/object_test.go`; no new test file.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; record only observed results.
-- [ ] Archive implementation outcome and CI diagnosis in development status and log.
-- [ ] Keep runtime validation unverified if runner startup remains unavailable.
+- [x] Archive implementation outcome and CI diagnosis in development status and log.
+- [x] Runtime validation remains unverified because runner startup is unavailable.
 
 ## Validation
 Opposite-sign zero must address one logical key across Put/Get/Delete/CopyFrom. CopyFrom must not append a duplicate and must preserve destination insertion order and source contents.
