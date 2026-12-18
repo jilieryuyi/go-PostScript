@@ -1,3 +1,10 @@
+## 2026-12-18 — Parser cursor/depth/错误回滚静态审计
+
+- 对照 Parser 实现与现有集中测试，复核 token cursor 越界、复合对象深度恢复、失败时 cursor 回滚、BOS 数组引用展开、非法 token 和 EOF 处理。
+- 原有 `TestParseDefaultDepthForNonPositiveLimit` 只覆盖浅层成功；新增的 `TestNewWithMaxDepthNonPositiveUsesDefaultLimit` 扩展为 0/-1 两种输入限制下 256 层成功、257 层拒绝，补齐真正的默认上限边界断言。
+- 未发现其他能由当前源码和规范明确证明的独立测试缺口，不新增重复测试文件/用例。
+- 本轮仅为静态交叉审计，没有运行 Go 测试或生成 coverprofile；不能据此声称覆盖率提升。测试仍集中在 `parser/parser_test.go`。
+
 ## 2026-12-18 — Parser 默认深度回归测试 CI 跟进
 
 - 测试提交 `b6e9bb2794b660142077ddfb08ed624ef313b253` 对应 Go CI Run `50244298353`（#1355），Job `154964116286` failure；Jobs API 返回 `steps=null`、`logs_url=null`。
