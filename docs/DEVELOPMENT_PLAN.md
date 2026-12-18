@@ -703,3 +703,14 @@ go test -cover ./...
 本轮确认现有 Parser 集中测试已覆盖 Parse 成功/失败缓存、并发调用和输入快照隔离；没有可证实的新缺口，不堆叠重复测试。测试仍集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
 
 - P12-10 | 清理 CI 文档路径触发，避免仅归档计划时反复创建无效 Job | 已完成 | push / pull_request 的 paths 不再包含 `docs/**`；Go 源码、模块和 workflow 变更仍触发 CI。
+
+
+## 增量计划 2026-12-18-13：Lexer 二进制扫描与对象序列解码
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-13.md`
+
+- P13-01 至 P13-06：已完成（源码与集中测试静态交叉审查）。
+- P13-07：未完成；容器 Go 1.23.2 可用，但 GitHub checkout 因 DNS 失败，当前环境无项目源码。
+- P13-08：未完成；Lexer coverprofile 尚未生成，不能宣称 100%。
+- P13-09：已完成。
+- 本轮审查 standalone binary token、BOS header/record/string/name/array reference、系统名称 resolver 和 opaque CRLF 边界；现有 `lexer/lexer_test.go` 已覆盖对应矩阵，未发现可证实的独立缺口，不新增重复测试文件。
