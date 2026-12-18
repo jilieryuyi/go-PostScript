@@ -20,8 +20,8 @@ Assert that distinct slice views whose full-capacity ranges are exactly adjacent
 - [x] Archive this incremental plan before implementation.
 - [x] Add `TestNewKeepsAdjacentSliceRegionsIndependent` to existing `parser/parser_test.go`, covering adjacent `[]any` and `[]byte` full-capacity windows.
 - [x] Update development plan, status, and log.
-- [ ] Execute gofmt and focused/full tests if a runnable checkout is available; otherwise leave validation unverified.
-- [x] Inspect CI diagnostics where available; CI failure does not block subsequent work.
+- [ ] Execute gofmt and focused/full tests: no local Go command output is available; validation remains unverified.
+- [x] Inspect CI: Go CI Run 50322021668 / Job 155227069703 and Runner Diagnostic Run 50322021748 / Job 155227071695 both failed; Jobs API returned null logs URLs and no step details.
 
 ## Completion criteria
 
