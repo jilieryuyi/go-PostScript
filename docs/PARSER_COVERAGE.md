@@ -426,3 +426,8 @@ undefinedundefinedundefined
 - [x] Added public `ParseSource` coverage for multiple BOS inline strings whose physical payload order differs from object-record order.
 - [x] Verifies AST ordering, exact string values, token kinds, and literal execution attributes are preserved.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+## Increment 240 — shared inline payload references
+- [x] Added public `ParseSource` coverage where a Type 3 inline name and Type 5 inline string reference the same byte range.
+- [x] Verifies independent AST token kinds, values, order, and executable/literal semantics.
+- [ ] Runtime execution and coverage measurement remain unverified.
