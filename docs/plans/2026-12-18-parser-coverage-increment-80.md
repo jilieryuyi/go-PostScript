@@ -8,13 +8,23 @@
 | ID | Work item | Status | Acceptance |
 | --- | --- | --- | --- |
 | P80-01 | Review parser error propagation from BOS and homogeneous-array materialization into dictionary parsing | Completed (static review) | Child errors propagate to dictionary rollback defer |
-| P80-02 | Add malformed BOS child nested in dictionary | Planned | SyntaxError; cursor/depth restored |
-| P80-03 | Add malformed homogeneous-array element nested in dictionary | Planned | SyntaxError; cursor/depth restored |
+| P80-02 | Add malformed BOS child nested in dictionary | Implemented, pending execution | SyntaxError; cursor/depth restored |
+| P80-03 | Add malformed homogeneous-array element nested in dictionary | Implemented, pending execution | SyntaxError; cursor/depth restored |
 | P80-04 | Keep parser tests consolidated | Completed | No new test file |
 | P80-05 | Run gofmt, parser tests, full tests | Pending | Actual Go runner output required |
 | P80-06 | Generate parser coverprofile and verify 100.0% | Pending | Actual `go tool cover -func` output required |
-| P80-07 | Update status, log and coverage evidence | Pending | Separate increment archived |
+| P80-07 | Update status, log and coverage evidence | Completed | Separate increment archived |
 
 ## Verification boundary
 
 The existing CI workflow has independent Lexer/Parser coverage collection and a 100% gate. Previous jobs failed without observable steps or logs. This increment will not infer test success or coverage from static review.
+
+## Implementation record
+
+- Extended the existing `TestParseDictionaryFailuresRestoreCursorAndDepth` table with two nested payload failures:
+  - BOS object table whose child claims to be an integer but carries a string payload.
+  - Homogeneous number array containing a non-numeric element.
+- Both cases exercise error propagation from `parseObject` into `parseDictionary` and assert exact restoration of cursor and depth.
+- Test commit: `b1d5c9dbcfdd353ea92533e77f074c1fe928dba5`.
+- No production code changes and no new test files.
+- Execution and coverage remain pending until an actual Go runner provides command output and coverprofiles.
