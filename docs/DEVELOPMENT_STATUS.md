@@ -2574,3 +2574,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI job/steps 待检查。
 
 - Increment 271 CI：Runner Diagnostic run `50343404938`（job `155301622694`）和 Go CI run `50343405164`（job `155301624202`）均失败且 steps 为空，没有实际执行测试。gofmt、定向 VM 测试和 `go test ./...` 未验证，不宣称通过。
+
+
+### Increment 272 — 控制流操作符作用域外错误语义
+- [x] 增加 `exit` 不在 loop/repeat 作用域内执行的解释器测试，验证返回错误且操作数栈不被修改。
+- [x] 增加 `stop` 不在 stopped 作用域内执行的解释器测试，验证返回错误并保留此前已产生的操作数。
+- [x] 验证两种错误路径均清空执行栈，并恢复 Context 原有 ExecutionStack 指针。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-control-operators-outside-scope-increment-272.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
+
+- Increment 272 测试提交：`184f62e9bc2896c8c3e4ef6e0a85226657723d98`。测试执行状态待本轮验证；未取得实际运行结果前不宣称通过。
