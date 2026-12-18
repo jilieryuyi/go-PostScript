@@ -3306,7 +3306,7 @@ Verify a successful CopyFrom commits an independently owned Entry slice rather t
 - [x] Keep test centralized in object/object_test.go; no new test file.
 - [x] Update cumulative plan, status, log, and this increment archive.
 - [ ] Run gofmt, focused object tests, and go test ./...; execution unverified.
-- [ ] Inspect push CI; CI failures do not block subsequent development.
+- [x] Push CI 已检查：Runner Diagnostic Run 50392297503 与 Go CI Run 50392297584 均 completed/failure；Runner Job 155473210263、Go CI Job 155473211375 均 steps=null，combined status 无 checks。未取得 Go 测试日志，无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
 
 ## Validation targets
 - Successful CopyFrom does not reuse destination's previous Entry backing array.
