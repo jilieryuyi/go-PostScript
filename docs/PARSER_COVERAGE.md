@@ -392,3 +392,9 @@ undefinedundefinedundefined
 - [x] Checks resolver invocation order, nil partial Program, and preservation of the original lexical error type / position / message.
 - [x] Tests remain consolidated in `parser/parser_test.go`; no new test file.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+## Increment 234 — nil system-name resolver API equivalence
+- [x] Added end-to-end API equivalence coverage for nil resolver behavior with executable/literal Type 3 and Type 6 BOS names.
+- [x] Verifies deep AST equality, encoded indices/literal bits, token kinds, and AST execution attributes.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no new test file.
+- [ ] Runtime execution and coverage measurement remain unverified.
