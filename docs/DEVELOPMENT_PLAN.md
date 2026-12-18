@@ -2087,3 +2087,13 @@
 - Test commit: `4f3026d791633fb5de4ac5a6a12550a4cd31abe3`.
 
 - [x] Inspect CI for test commit `4f3026d791633fb5de4ac5a6a12550a4cd31abe3`; Go CI run `50368836989` and Runner Diagnostic run `50368837004` failed with `steps: null` and no logs. No tests ran; runner infrastructure failure is non-blocking.
+
+
+## Increment 335 — Dictionary CRUD key consistency
+- [x] Audit Put/Get/Delete/CopyFrom canonical key identity and insertion-order behavior.
+- [x] Add CRUD alias consistency tests for String/Name/EncodedName and Integer/Real keys in existing `object/object_test.go`.
+- [x] Add CopyFrom merge tests proving equivalent source keys replace destination values without duplicate entries or changing destination key positions.
+- [x] Keep all object tests consolidated; no new test file.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; runtime validation remains unverified.
+- [x] Archive plan at `docs/plans/2026-12-19-dictionary-crud-key-consistency-increment-335.md`.
+- Test commit: `283b1cc71d2efed663a6d2eda07d18d7a408c060`.
