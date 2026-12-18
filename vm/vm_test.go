@@ -2121,3 +2121,188 @@ func TestExitAndStopWithoutMatchingScopePreserveState(t *testing.T) {
 		})
 	}
 }
+
+func TestConditionalOperatorsExecuteOnlySelectedProcedures(t *testing.T) {
+	cases := []struct {
+		name    string
+		objects []object.Object
+		want    []object.Object
+	}{
+		{
+			name: "if_true",
+			objects: []object.Object{
+				{Kind: object.BooleanKind, Value: true},
+				{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(31)}}},
+				{Kind: object.NameKind, Value: "if", Executable: true},
+			},
+			want: []object.Object{{Kind: object.IntegerKind, Value: int64(31)}},
+		},
+		{
+			name: "if_false",
+			objects: []object.Object{
+				{Kind: object.BooleanKind, Value: false},
+				{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(31)}}},
+				{Kind: object.NameKind, Value: "if", Executable: true},
+			},
+		},
+		{
+			name: "ifelse_true",
+			objects: []object.Object{
+				{Kind: object.BooleanKind, Value: true},
+				{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(41)}}},
+				{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(42)}}},
+				{Kind: object.NameKind, Value: "ifelse", Executable: true},
+			},
+			want: []object.Object{{Kind: object.IntegerKind, Value: int64(41)}},
+		},
+		{
+			name: "ifelse_false",
+			objects: []object.Object{
+				{Kind: object.BooleanKind, Value: false},
+				{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(41)}}},
+				{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(42)}}},
+				{Kind: object.NameKind, Value: "ifelse", Executable: true},
+			},
+			want: []object.Object{{Kind: object.IntegerKind, Value: int64(42)}},
+		},
+	}
+
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(&object.Program{Objects: test.objects}); err != nil {
+				t.Fatalf("Execute() error = %v", err)
+			}
+			if got, want := context.OperandStack.Len(), len(test.want); got != want {
+				t.Fatalf("operand depth = %d, want %d", got, want)
+			}
+			for depth, want := range test.want {
+				got, peekErr := context.OperandStack.Peek(len(test.want) - 1 - depth)
+				if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("result %d = %#v, %v; want %#v", depth, got, peekErr, want)
+				}
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack after %s = %d, want 0", test.name, got)
+			}
+		})
+	}
+}
+
+func TestRepeatExecutesProcedureExactNumberOfTimes(t *testing.T) {
+	cases := []struct {
+		count int64
+		want  int64
+	}{
+		{count: 0, want: 0},
+		{count: 1, want: 1},
+		{count: 4, want: 4},
+	}
+
+	for _, test := range cases {
+		t.Run(fmt.Sprintf("count_%d", test.count), func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.NameKind, Value: "add", Executable: true},
+			}}
+			program := &object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(0)},
+				{Kind: object.IntegerKind, Value: test.count},
+				procedure,
+				{Kind: object.NameKind, Value: "repeat", Executable: true},
+			}}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("Execute() error = %v", err)
+			}
+			if got := context.OperandStack.Len(); got != 1 {
+				t.Fatalf("operand depth = %d, want 1", got)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.IntegerKind || got.Value != test.want {
+				t.Fatalf("repeat(%d) result = %#v, %v; want integer %d", test.count, got, err, test.want)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack after repeat(%d) = %d, want 0", test.count, got)
+			}
+		})
+	}
+}
+
+func TestControlOperatorSchedulingOverflowPreservesOperands(t *testing.T) {
+	largeProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.IntegerKind, Value: int64(4)},
+		{Kind: object.IntegerKind, Value: int64(5)},
+	}}
+	emptyProcedure := object.Object{Kind: object.ProcedureKind}
+	cases := []struct {
+		name    string
+		objects []object.Object
+		want    int
+	}{
+		{
+			name: "if",
+			objects: []object.Object{
+				{Kind: object.BooleanKind, Value: true}, largeProcedure,
+				{Kind: object.NameKind, Value: "if", Executable: true},
+			},
+			want: 2,
+		},
+		{
+			name: "ifelse",
+			objects: []object.Object{
+				{Kind: object.BooleanKind, Value: true}, largeProcedure, emptyProcedure,
+				{Kind: object.NameKind, Value: "ifelse", Executable: true},
+			},
+			want: 3,
+		},
+		{
+			name: "repeat",
+			objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(2)}, largeProcedure,
+				{Kind: object.NameKind, Value: "repeat", Executable: true},
+			},
+			want: 2,
+		},
+	}
+
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 4)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = interpreter.Execute(&object.Program{Objects: test.objects})
+			if !errors.Is(err, ErrStackOverflow) {
+				t.Fatalf("Execute() error = %v, want ErrStackOverflow", err)
+			}
+			if got, want := context.OperandStack.Len(), test.want; got != want {
+				t.Fatalf("operand depth after scheduling overflow = %d, want %d", got, want)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack after scheduling overflow = %d, want 0", got)
+			}
+		})
+	}
+}
