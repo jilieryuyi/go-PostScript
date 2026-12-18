@@ -77,6 +77,13 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("userdict", operatorUserDict)
 	_ = registry.Register("exec", operatorExec)
 	_ = registry.Register("bind", operatorBind)
+	_ = registry.Register("if", operatorIf)
+	_ = registry.Register("ifelse", operatorIfElse)
+	_ = registry.Register("repeat", operatorRepeat)
+	_ = registry.Register("loop", operatorLoop)
+	_ = registry.Register("exit", operatorExit)
+	_ = registry.Register("stop", operatorStop)
+	_ = registry.Register("stopped", operatorStopped)
 	return registry
 }
 
@@ -352,4 +359,126 @@ func operatorBind(c *ExecutionContext) error {
 	procedure.Children = bound
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(procedure)
+}
+
+
+// requireProcedure validates a procedure operand without consuming it.
+func requireProcedure(value object.Object, operator string) error {
+	if value.Kind != object.ProcedureKind { return fmt.Errorf("vm: %s requires a procedure", operator) }
+	return nil
+}
+
+func activeExecutionStack(c *ExecutionContext, operator string) (*ExecutionStack, error) {
+	if c.ExecutionStack == nil { return nil, fmt.Errorf("vm: %s requires an active interpreter", operator) }
+	return c.ExecutionStack, nil
+}
+
+// operatorIf executes its procedure when the boolean operand is true.
+func operatorIf(c *ExecutionContext) error {
+	procedure, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	condition, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	if err := requireProcedure(procedure, "if"); err != nil { return err }
+	if condition.Kind != object.BooleanKind { return fmt.Errorf("vm: if requires a boolean condition") }
+	value, ok := condition.Value.(bool)
+	if !ok { return fmt.Errorf("vm: if condition has malformed payload %T", condition.Value) }
+	stack, err := activeExecutionStack(c, "if")
+	if err != nil { return err }
+	if value && len(procedure.Children) > stack.limit-stack.Len() { return ErrStackOverflow }
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	if value { return pushExecutionObjects(stack, procedure.Children) }
+	return nil
+}
+
+// operatorIfElse executes one of two procedures based on a boolean operand.
+func operatorIfElse(c *ExecutionContext) error {
+	falseProcedure, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	trueProcedure, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	condition, err := c.OperandStack.Peek(2)
+	if err != nil { return err }
+	if err := requireProcedure(falseProcedure, "ifelse"); err != nil { return err }
+	if err := requireProcedure(trueProcedure, "ifelse"); err != nil { return err }
+	if condition.Kind != object.BooleanKind { return fmt.Errorf("vm: ifelse requires a boolean condition") }
+	value, ok := condition.Value.(bool)
+	if !ok { return fmt.Errorf("vm: ifelse condition has malformed payload %T", condition.Value) }
+	stack, err := activeExecutionStack(c, "ifelse")
+	if err != nil { return err }
+	selected := falseProcedure
+	if value { selected = trueProcedure }
+	if len(selected.Children) > stack.limit-stack.Len() { return ErrStackOverflow }
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return pushExecutionObjects(stack, selected.Children)
+}
+
+// operatorRepeat schedules a procedure a fixed number of times.
+func operatorRepeat(c *ExecutionContext) error {
+	procedure, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	count, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	if err := requireProcedure(procedure, "repeat"); err != nil { return err }
+	n, ok := count.Value.(int64)
+	if count.Kind != object.IntegerKind || !ok || n < 0 { return fmt.Errorf("vm: repeat requires a non-negative integer count") }
+	stack, err := activeExecutionStack(c, "repeat")
+	if err != nil { return err }
+	if n > 0 && len(procedure.Children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	if n == 0 { return nil }
+	return stack.pushProcedureScope(&executionMarker{kind: markerRepeat, procedure: procedure, remaining: n})
+}
+
+// operatorLoop schedules a procedure until exit or the execution budget is exhausted.
+func operatorLoop(c *ExecutionContext) error {
+	procedure, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	if err := requireProcedure(procedure, "loop"); err != nil { return err }
+	stack, err := activeExecutionStack(c, "loop")
+	if err != nil { return err }
+	if len(procedure.Children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
+	_, _ = c.OperandStack.Pop()
+	return stack.pushProcedureScope(&executionMarker{kind: markerLoop, procedure: procedure})
+}
+
+// operatorExit discards pending work through the nearest repeat/loop scope.
+func operatorExit(c *ExecutionContext) error {
+	stack, err := activeExecutionStack(c, "exit")
+	if err != nil { return err }
+	for n := stack.Len()-1; n >= 0; n-- {
+		value := stack.values[n]
+		marker, ok := value.Value.(*executionMarker)
+		if value.Kind == object.InvalidKind && ok && (marker.kind == markerLoop || marker.kind == markerRepeat) {
+			for j := n; j < len(stack.values); j++ { stack.values[j] = object.Object{} }
+			stack.values = stack.values[:n]
+			return nil
+		}
+	}
+	return fmt.Errorf("vm: exit is not inside a loop")
+}
+
+// operatorStop exits the nearest stopped scope.
+func operatorStop(c *ExecutionContext) error {
+	stack, err := activeExecutionStack(c, "stop")
+	if err != nil { return err }
+	if c.OperandStack.Len() >= c.OperandStack.Limit() { return ErrStackOverflow }
+	if !stack.removeThroughMarker(markerStopped) { return fmt.Errorf("vm: stop is not inside stopped") }
+	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+}
+
+// operatorStopped executes a procedure and reports whether stop interrupted it.
+func operatorStopped(c *ExecutionContext) error {
+	procedure, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	if err := requireProcedure(procedure, "stopped"); err != nil { return err }
+	stack, err := activeExecutionStack(c, "stopped")
+	if err != nil { return err }
+	if len(procedure.Children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
+	_, _ = c.OperandStack.Pop()
+	return stack.pushProcedureScope(&executionMarker{kind: markerStopped, procedure: procedure})
 }
