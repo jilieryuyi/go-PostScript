@@ -2006,3 +2006,13 @@
 - [ ] Run gofmt, focused object tests, and `go test ./...`; runtime validation remains unverified in this session.
 - [x] CI follow-up for test commit `6f942b61`: Go CI run `50361041240` and Runner Diagnostic run `50361041102` failed; jobs `155362893866` and `155362892959` had empty `steps: []`, so no tests executed. Infrastructure failure is non-blocking.
 - [x] Update development status and log.
+
+
+## Increment 315 — ReadOnly nested dictionary store failure isolation
+- [x] Audit nested-scope lookup/store, ReadOnly access rejection, and Execute rollback coverage.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-vm-readonly-shadowed-store-atomicity-increment-315.md`.
+- [x] Add `TestInterpreterReadOnlyShadowedStoreFailsWithoutOuterFallback` to existing `vm/vm_test.go`; no new test file.
+- [x] Cover ReadOnly inner shadowing, failed store atomicity, unchanged outer/inner values, dictionary-stack rollback, retained store operands, and interpreter reuse resolving the outer definition.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; runtime validation remains unverified in this session.
+- [x] Inspect CI for test commit `fb84ddd3`: checks `Go validation on ubuntu-slim` (`155364399472`) and `test` (`155364399026`) were queued at inspection.
+- [x] Update development status and log.
