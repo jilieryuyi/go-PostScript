@@ -428,6 +428,9 @@ func TestDictionaryCopyFromIsAtomicAndPreservesDestinationEntries(t *testing.T) 
 		t.Fatalf("destination-only value = %#v, found=%v, err=%v", got, found, err)
 	}
 	if destination.Len() != 3 { t.Fatalf("destination length = %d, want 3", destination.Len()) }
+	if err := destination.CopyFrom(destination); err != nil {
+		t.Fatalf("writable dictionary self-copy: %v", err)
+	}
 }
 
 func TestDictionaryCopyFromRejectsCapacityAndAccessBeforeMutation(t *testing.T) {
@@ -449,6 +452,8 @@ func TestDictionaryCopyFromRejectsCapacityAndAccessBeforeMutation(t *testing.T) 
 	if got, found, err := destination.Get(keyA); err != nil || !found || got.Value != int64(1) {
 		t.Fatalf("destination changed after source access failure: %#v, %v, %v", got, found, err)
 	}
+	if err := source.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err == nil { t.Fatal("copy accepted noaccess source") }
 	if err := destination.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
 	if err := destination.CopyFrom(destination); err == nil { t.Fatal("readonly self-copy unexpectedly succeeded") }
 }
