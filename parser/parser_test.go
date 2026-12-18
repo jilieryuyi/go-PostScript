@@ -4196,6 +4196,42 @@ func TestParserInternalBoundaryHelpersRejectNegativeCursor(t *testing.T) {
 }
 
 
+func TestParseObjectPreservesCursorOnInvalidAtomicPayloads(t *testing.T) {
+	position := lexer.Position{Offset: 19, Line: 3, Column: 7}
+	tests := []struct {
+		name  string
+		kind  lexer.Kind
+		value any
+	}{
+		{name: "integer", kind: lexer.Integer, value: "1"},
+		{name: "real", kind: lexer.Real, value: int64(1)},
+		{name: "name", kind: lexer.Name, value: []byte("name")},
+		{name: "literal name", kind: lexer.LiteralName, value: nil},
+		{name: "immediately evaluated name", kind: lexer.ImmediatelyEvaluatedName, value: false},
+		{name: "string", kind: lexer.String, value: []byte("text")},
+		{name: "boolean", kind: lexer.Boolean, value: "true"},
+		{name: "encoded name", kind: lexer.EncodedName, value: uint32(7)},
+		{name: "null", kind: lexer.Null, value: false},
+		{name: "mark", kind: lexer.Mark, value: int64(0)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New([]lexer.Token{{Kind: tt.kind, Value: tt.value, Start: position}})
+			_, err := p.parseObject()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("parseObject() error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if p.pos != 0 {
+				t.Errorf("parser cursor after malformed %s = %d, want unchanged cursor 0", tt.kind, p.pos)
+			}
+		})
+	}
+}
+
 func TestParseObjectPreservesCursorOnInvalidArrayPayloads(t *testing.T) {
 	tests := []struct {
 		name  string
