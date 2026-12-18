@@ -414,3 +414,11 @@ The VM supports `if`, `ifelse`, `repeat`, `loop`, `exit`, `stop`, and `stopped`.
 ## 控制流运算符
 
 VM 新增 `if`、`ifelse`、`repeat`、`loop`、`exit`、`stop` 和 `stopped`。分支与循环过程通过有界执行栈调度；内部控制标记用于界定 repeat / loop / stopped 作用域。每次处理控制标记都会消耗执行预算，因此空循环也无法绕过预算限制。`exit` 退出最近的 repeat / loop；`stop` 展开到最近的 `stopped` 作用域，由 `stopped` 返回布尔结果。
+
+## Array and operand-stack operators
+
+The VM now registers the initial array and operand-stack operator set: `array`, `length`, `get`, `put`, `aload`, `astore`, `copy`, `index`, `roll`, `mark`, `cleartomark`, and `counttomark`. Arrays use the reference-backed `object.Array` representation when created at runtime; parser-converted child arrays remain supported. New arrays are initialized with PostScript null objects. Array/string access and bounds are delegated to the object APIs where applicable.
+
+## 数组与操作数栈运算符
+
+VM 新增 `array`、`length`、`get`、`put`、`aload`、`astore`、`copy`、`index`、`roll`、`mark`、`cleartomark` 和 `counttomark`。运行时创建的数组使用引用式 `object.Array`；解析转换得到的 Children 数组也保留兼容。新数组元素初始化为 PostScript null。数组/字符串访问权限和边界由对象 API 执行检查。
