@@ -1043,3 +1043,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：58c043d6780757b0bf120e5a87740a6c1b01b8fe。
+
+ 
+## 2026-12-18 Parser composite executable attribute locality — Increment 153
+
+- [x] 新增 TestParseCompositeExecutableAttributesAreLocal，覆盖 Procedure / Array / Dictionary 混合嵌套。
+- [x] 验证 Procedure 可执行，Array / Dictionary 为字面对象。
+- [x] 验证 Name 与 LiteralName 的 Executable 属性由各自 Token Kind 决定，不从父复合节点继承。
+- [x] 验证嵌套复合节点的 Kind、子节点顺序及独立执行属性。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-composite-executable-locality-increment-153.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：0459096757dad080cb373262f1e438e7a71ae46f。
