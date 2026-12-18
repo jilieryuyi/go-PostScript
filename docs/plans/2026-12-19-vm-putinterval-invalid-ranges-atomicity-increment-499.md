@@ -13,8 +13,8 @@ Lock down invalid-index behavior and verify rejected operations preserve both de
 
 ## Checklist
 - [x] Inspect putinterval range validation and existing failure helpers.
-- [ ] Add Array and String invalid-range matrix.
-- [ ] Add shared failure assertion helper if useful.
+- [x] Add Array and String invalid-range matrix.
+- [x] Add shared failure assertion helper.
 - [ ] Run gofmt and focused go test ./vm.
 - [ ] Run go test ./....
 - [ ] Inspect CI and record observed outcome.
