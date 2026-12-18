@@ -2653,3 +2653,13 @@
 - Test commit: `a1bef22097ba9277f2d649eef2ec6aa95f84fca8`.
 - Validation: gofmt, focused object tests, and `go test ./...` have not been executed in this session and remain unverified.
 - CI follow-up: Go CI run `50360296639` and Runner Diagnostic run `50360296691` target test commit `a1bef220`. Jobs `155360301822` and `155360301232` both failed with empty `steps: []`; no test output is available. Treat as runner/job startup infrastructure failure, not a code-test failure, and continue development.
+
+
+### Increment 313 — Dictionary zero-capacity and empty-copy semantics
+- Audited existing zero-capacity insertion rejection, CopyFrom capacity atomicity, and delete/reinsert tests to avoid duplication.
+- Added `TestDictionaryCopyFromEmptyAndZeroCapacityBoundaries` to existing `object/object_test.go`. It checks that an empty source leaves a populated destination unchanged, empty-to-empty copy succeeds at zero capacity, and a non-empty source cannot partially mutate a zero-capacity destination.
+- No production code or additional test file was changed.
+- Import ordering was manually aligned with gofmt conventions; gofmt and runtime tests were not executed in this session.
+- Plan: `docs/plans/2026-12-19-dictionary-zero-capacity-empty-copy-increment-313.md`.
+- Final test commit: `0e0838d20b385ff7a49df82b36b44d366e5a493e`.
+- CI at inspection: checks `test` (`155361598251`) and `Go validation on ubuntu-slim` (`155361597789`) were queued; no outcome was available yet.
