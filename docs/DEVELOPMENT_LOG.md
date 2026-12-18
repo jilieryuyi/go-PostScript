@@ -1030,3 +1030,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Workflow change commit: `3825b4a78475c1dacc1d45e71022a54f5bb30a48`; file content was fetched and verified.
 - No usable workflow job steps or coverage artifact are available yet. Go tests, Race, Fuzz, Vet, and coverage profiles were not executed in this environment.
 - Lexer / Parser 100% statement coverage remains unmeasured and unverified.
+
+
+## 2026-12-18 — Lexer main scanning path audit increment 19
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-19.md`.
+- Mapped Lexer Next / All, word/name scanning, string escapes and line endings, hex and ASCII85 decoding, numeric grammar and range conversion to the existing centralized lexer tests.
+- No independently verifiable uncovered branch was found; no speculative production or duplicate test changes were made.
+- Retried Go CI #1402; latest job attempt is queued with no execution steps, logs, or coverage artifact yet.
+- Go tests, Race, Fuzz, Vet, and coverage profiles remain unexecuted/unavailable. Lexer / Parser 100% statement coverage remains unmeasured.
