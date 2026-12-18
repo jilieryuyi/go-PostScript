@@ -790,3 +790,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 新增 Lexer fuzz target，针对任意字节输入检查 token source span 的单调性与边界、Token.Text 与原始输入切片一致、EOF 重复调用稳定，以及扫描步骤有界。
 - 固定 seeds 覆盖文本、注释、复合对象、字符串、十六进制 / ASCII85、二进制 token introducer 和混合控制字节。
 - Fuzz target 尚未执行；没有 coverprofile，不据此推断覆盖率提升或宣称 100% 达标。
+
+### 增量 26 Runner 结果
+
+- Go CI #1411 / Runner Diagnostic #759 均无 job steps、无 logs、无 coverage artifacts；没有 Go tests 或 fuzz 实际执行证据。
+- Lexer / Parser 语句覆盖率仍未测量，100% 未验收；不重复重试无步骤 Job。
