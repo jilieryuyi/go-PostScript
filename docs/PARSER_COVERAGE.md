@@ -282,3 +282,11 @@
 - Test: TestParseRejectsMalformedAtomPayloads in parser/parser_test.go. No production code changed.
 - Plan: docs/plans/2026-12-18-parser-atom-payload-matrix-increment-145.md.
 - Test execution and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+### Increment 146 — Parser atom source/value consistency
+
+- Extended TestParseAllAtomKinds to validate source spelling and semantic value as distinct Token fields across numbers, name forms, escaped names, and escaped strings.
+- For every AST atom, checks Token.Text equals `source[Start.Offset:End.Offset]`, span bounds are valid, and Token.Kind / Value / Executable are correct.
+- Test: TestParseAllAtomKinds in parser/parser_test.go. No production code changed.
+- Plan: docs/plans/2026-12-18-parser-atom-source-value-consistency-increment-146.md.
+- Test execution and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
