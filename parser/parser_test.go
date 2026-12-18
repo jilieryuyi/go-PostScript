@@ -90,6 +90,47 @@ func TestParseEmptyProgram(t *testing.T) {
 	}
 }
 
+func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
+	position := lexer.Position{Offset: 12, Line: 2, Column: 4}
+	tests := []struct {
+		name        string
+		kind        lexer.Kind
+		value       any
+		wantMessage string
+	}{
+		{name: "integer", kind: lexer.Integer, value: "7", wantMessage: "invalid integer token payload: string"},
+		{name: "real", kind: lexer.Real, value: int64(7), wantMessage: "invalid real token payload: int64"},
+		{name: "name", kind: lexer.Name, value: int64(7), wantMessage: "invalid Name token payload: int64"},
+		{name: "string", kind: lexer.String, value: []byte("text"), wantMessage: "invalid String token payload: []uint8"},
+		{name: "boolean", kind: lexer.Boolean, value: "true", wantMessage: "invalid boolean token payload: string"},
+		{name: "encoded system name", kind: lexer.EncodedName, value: "name", wantMessage: "invalid encoded system-name payload: string"},
+		{name: "null", kind: lexer.Null, value: false, wantMessage: "invalid Null token payload: bool"},
+		{name: "mark", kind: lexer.Mark, value: int64(1), wantMessage: "invalid Mark token payload: int64"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: tt.kind, Value: tt.value, Start: position},
+				{Kind: lexer.EOF, Start: position},
+			}
+			program, err := New(tokens).Parse()
+			if program != nil {
+				t.Fatalf("program = %#v, want nil for malformed atom", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error type = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+		})
+	}
+}
+
 func TestParseRejectsIllegalToken(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.Illegal, Start: lexer.Position{Line: 1, Column: 1}},
