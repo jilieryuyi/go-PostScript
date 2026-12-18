@@ -219,3 +219,11 @@
 - [x] Add an end-to-end `<< /key 1` case asserting nil Program, `*SyntaxError`, EOF position (`Offset:9, Line:1, Column:10`) and exact dictionary EOF message.
 - [x] Reuse `TestParseSourceEndToEnd` in `parser/parser_test.go`; no new test file or top-level test.
 - [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; actual results must be recorded before claiming validation.
+
+
+### Increment 118 — ParseSource unterminated procedure
+
+- [x] Audit existing procedure EOF coverage; synthetic-token Parser coverage existed, but the source-to-AST integration path was missing.
+- [x] Add `{ 1` end-to-end case asserting nil Program, `*SyntaxError`, EOF position (`Offset:3, Line:1, Column:4`) and exact diagnostic.
+- [x] Reuse `TestParseSourceEndToEnd` in `parser/parser_test.go`; no new test file or top-level test.
+- [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; record only actual results.
