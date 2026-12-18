@@ -2249,3 +2249,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证公开 `ParseSource` 保留 AST 节点顺序、字符串内容、Token 类型及字面执行属性。
 - [x] 测试集中在 `parser/parser_test.go`，未修改生产代码或新增测试文件。
 - [ ] 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行。
+
+## 2026-12-18 Parser BOS shared inline payload references — Increment 240
+- [x] 新增 `TestParseSourceBOSSharedInlinePayloadAcrossObjectTypes`，Type 3 内联名称和 Type 5 内联字符串引用同一字节区间。
+- [x] 验证公开 `ParseSource` 保留 AST 顺序、值、Token 类型，以及名称可执行/字符串字面量语义。
+- [x] 测试集中在 `parser/parser_test.go`，未修改生产代码或新增测试文件。
+- [ ] 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行。
