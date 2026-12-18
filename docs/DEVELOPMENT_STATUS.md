@@ -2346,3 +2346,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verifies cycle closures are finite, adjacent primitive values remain intact, and traversal path state is empty after each root.
 - [x] No production changes and no new test files.
 - [ ] Runtime validation remains pending.
+
+
+## 2026-12-19 Parser zero-length BOS reference offset boundaries — Increment 252
+- [x] 新增 `TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries`，测试集中在现有 `parser/parser_test.go`。
+- [x] 覆盖零长度数组引用位于对象表起点、内部位置和末尾 `len(Objects)` 的合法边界。
+- [x] 覆盖负偏移和超过对象表末尾的非法边界，并验证错误不会污染调用方已有 traversal path 标记。
+- [x] 未修改生产代码，未新增测试文件；同模块测试继续集中管理。
+- [ ] 本地 gofmt、定向/全量测试、Race、Vet 和覆盖率尚未执行，不宣称通过。
+- CI run 50335239334 / Runner Diagnostic 50335239379 立即失败，缺少可归因到测试代码的步骤证据；修正测试夹具后的 run 50335262262 当时仍在排队。按要求 CI 不阻塞后续开发。
