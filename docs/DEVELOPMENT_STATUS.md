@@ -1662,3 +1662,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证偏移 4 导致记录区不完整；偏移 8 长度 1 和偏移 9 均因字符串数据超出 Payload 而报错。
 - [x] 错误后 Lexer 游标保持在扩展头之后 offset 8 / 1:9；测试集中于 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
 - [ ] gofmt、定向/全量测试、Race / Vet / 覆盖率未执行；没有实际 Go 命令输出，不标记通过。
+
+
+### Increment 197 — CI 验证状态
+
+- Go CI Run `50315961178` (#1748), Job `155206000570`：completed / failure；Jobs API 返回空 steps。
+- Runner Diagnostic Run `50315961252` (#1362), Job `155205997907`：completed / failure；Jobs API 返回空 steps。
+- 未取得 Go 命令输出，不能推断测试失败或通过；本轮 gofmt、定向/全量测试、Race / Vet / 覆盖率均未实际执行。CI Runner 故障不阻塞后续开发。
