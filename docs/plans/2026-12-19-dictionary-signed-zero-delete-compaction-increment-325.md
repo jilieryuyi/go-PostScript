@@ -18,9 +18,9 @@ Verify that deleting a real zero key through its opposite sign compacts insertio
 ## Checklist
 - [x] Audit signed-zero Delete/reinsert and ordinary deletion/order tests.
 - [x] Add `TestDictionarySignedZeroDeleteMiddleEntryCompactsAndReusesCapacity` to existing `object/object_test.go`; no new test file.
-- [ ] Run gofmt, focused object tests, and `go test ./...`; record only observed results.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; not executed, runtime validation remains unverified.
 - [x] Archive implementation outcome and CI diagnosis in development status and log.
-- [x] Runtime validation remains unverified pending actual execution; CI startup failures do not block development.
+- [x] Record current CI startup failure; runtime validation remains unverified and development continues.
 
 ## Validation
 Opposite-sign deletion must remove exactly one logical entry, preserve the relative order and values of survivors, release one slot, and allow a new key to append at the end.
