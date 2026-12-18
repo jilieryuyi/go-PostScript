@@ -6,7 +6,8 @@
 - 新增 stopped 过程体预算耗尽测试，确认不会错误产生正常完成的 false 结果。
 - 所有测试集中在 `vm/vm_test.go`；未新增测试文件，未修改生产代码。测试提交：`2043a7e430d364b9ba42ec22d02a2940f5064b79`。
 - 增量计划：`docs/plans/2026-12-18-development-increment-18.md`。
-- 测试为已编写、待执行；未声称 gofmt、`go test ./...`、Race、Fuzz 或 Vet 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+- Go CI Run `50281200205`（#1589）Job `155087709018` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50281200156`（#1203）Job `155087707595` 同样无 steps/logs。
+- 无真实 Go 命令执行证据；未声称 gofmt、`go test ./...`、Race、Fuzz 或 Vet 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
 
 ## 2026-12-18 — Increment 17: nested loop/repeat/stopped marker boundaries
 
