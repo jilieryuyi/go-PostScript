@@ -3099,6 +3099,48 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		scalarBranch.Children[0].Token.Value != int64(11) {
 		t.Fatalf("repaired sibling = %#v, want nested integer 11", scalarBranch)
 	}
+
+	// Preserve path marks owned by an enclosing traversal. The child closes
+	// against caller-owned index 0, then a later malformed sibling unwinds.
+	callerPathSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+			{Type: 1, Value: "invalid integer payload"},
+		},
+	}
+	callerPath := map[int]bool{0: true}
+	if _, err := binaryObjectNode(callerPathSequence, 1, callerPath, 1, position, position, 8); err == nil {
+		t.Fatal("expected malformed later sibling to fail with a caller-owned ancestor mark")
+	}
+	if len(callerPath) != 1 || !callerPath[0] {
+		t.Fatalf("failure cleanup changed caller-owned path marks: %#v, want only index 0", callerPath)
+	}
+
+	// Retry with the same map: transient marks must be cleaned while the
+	// caller-owned ancestor remains available to close the cycle.
+	callerPathSequence.Objects[3] = lexer.BinaryObject{Type: 1, Value: int64(17)}
+	callerPathNode, err := binaryObjectNode(callerPathSequence, 1, callerPath, 1, position, position, 8)
+	if err != nil {
+		t.Fatalf("retry with caller-owned ancestor mark failed: %v", err)
+	}
+	if len(callerPath) != 1 || !callerPath[0] {
+		t.Fatalf("successful expansion changed caller-owned path marks: %#v, want only index 0", callerPath)
+	}
+	if callerPathNode.Kind != ArrayNode || len(callerPathNode.Children) != 2 {
+		t.Fatalf("caller-path retry root = %#v, want two children", callerPathNode)
+	}
+	closedAncestor, repairedSibling := callerPathNode.Children[0], callerPathNode.Children[1]
+	if closedAncestor.Kind != ArrayNode || len(closedAncestor.Children) != 1 ||
+		closedAncestor.Children[0].Kind != ArrayNode || len(closedAncestor.Children[0].Children) != 0 {
+		t.Fatalf("caller-owned ancestor cycle did not close as a finite leaf: %#v", closedAncestor)
+	}
+	if repairedSibling.Kind != AtomNode || repairedSibling.Token.Kind != lexer.Integer ||
+		repairedSibling.Token.Value != int64(17) {
+		t.Fatalf("repaired sibling = %#v, want integer 17", repairedSibling)
+	}
+
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
