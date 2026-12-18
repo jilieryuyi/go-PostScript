@@ -1872,3 +1872,10 @@
 - [x] No production change: existing preflight ordering already preserves caller-owned pending work; the missing contract was regression coverage.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; no local Go execution is available in this workflow, so results remain unverified.
 - [x] Check push workflows for test commit `6bd1841`; no workflow run was returned at the time of inspection. CI absence/failure is non-blocking.
+
+
+### Increment 302 — CI 结果补充核实
+- [x] 测试提交 6bd1841dd9478e8296bdc4d137944274cfdb3940 实际触发 Go CI run 50356295844 与 Runner Diagnostic run 50356295858，两者均失败。
+- [x] 两个 Job 均未返回步骤详情（steps: null），下载 Job 日志返回 HTTP 404；没有可用测试输出，失败根因未知。
+- [ ] gofmt、定向 VM 测试及 go test ./... 仍未实际执行；不得标记通过。
+- [x] CI 失败不阻塞后续开发；不将无步骤的 workflow 失败归因于代码测试失败。
