@@ -4227,3 +4227,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50379966251 与 Runner Diagnostic run 50379966247 均失败，但两个 Job 的 steps 均为空，未执行测试命令。
 - [x] 归类为 CI/Runner 基础设施故障，不作为代码测试失败；继续开发。
 - [ ] 本地 gofmt、Dictionary 定向测试和 go test ./... 仍未执行，运行验证未确认。
+
+
+### Increment 377 — 多轮 CopyFrom 复合引用一致性
+- [x] 在 object/object_test.go 增加一个多跳引用回归测试，不新增测试文件。
+- [x] 验证 source → middle → destination 多轮 CopyFrom 保留嵌套 Dictionary 指针身份。
+- [x] 验证通过任一复制链路修改共享嵌套字典，其他链路均可观察。
+- [x] 验证替换中间字典的顶层复合值不会追溯修改旧副本。
+- [x] 验证再次 CopyFrom 后目标显式采用新引用，同时源字典保留旧引用。
+- [ ] gofmt、Dictionary 定向测试和 go test ./... 尚未实际执行，运行验证未确认。
+- [ ] push CI 结果待检查；基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-multi-hop-copy-reference-consistency-increment-377.md。
