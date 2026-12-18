@@ -1,3 +1,12 @@
+### Increment 84 — CI 验证状态
+
+- [x] 复核 Go CI #1598 / Runner Diagnostic #1212。
+- [x] 确认两个 Job 均无 steps 和日志 URL。
+- [ ] gofmt / go test ./parser / go test ./...：未取得真实执行结果。
+- [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：6ee2e1e264cfc90d6e4be6b1f0891b9667272800；计划：docs/plans/2026-12-18-parser-coverage-increment-84.md。
+
 ## 2026-12-18 Parser nested ASCII composite 属性增量 84
 
 - [x] 审计原 ASCII composite 属性测试，确认原断言仅检查顶层 [] 和 {}。
