@@ -1996,3 +1996,13 @@
 - [ ] Run focused object tests and `go test ./...`; runtime validation remains unverified in this session. Import order was manually aligned; gofmt itself was not run.
 - [x] CI follow-up for test commit `0e0838d2`: Go CI run `50360672375` and Runner Diagnostic run `50360672258` failed with empty job steps (`155361598251`, `155361597789`); no tests ran. Infrastructure failure is non-blocking.
 - [x] Update development status and log.
+
+
+## Increment 314 — Dictionary CopyFrom ReadOnly source semantics
+- [x] Audit existing access matrix: destination permission failures and ExecuteOnly/NoAccess source failures were already covered.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-dictionary-readonly-source-copy-increment-314.md`.
+- [x] Add `TestDictionaryCopyFromAllowsReadOnlySource` to existing `object/object_test.go`; no new test file.
+- [x] Verify source ReadOnly is accepted; matching values are replaced, source-only entries append in order, destination-only entries remain, and both access modes stay unchanged.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; runtime validation remains unverified in this session.
+- [x] Inspect CI for test commit `6f942b61`: checks `test` (`155362893866`) and `Go validation on ubuntu-slim` (`155362892959`) were queued at inspection.
+- [x] Update development status and log.
