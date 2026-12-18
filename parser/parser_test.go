@@ -4931,52 +4931,65 @@ func TestCloneTokenValueKeepsAdjacentSliceRegionsSeparate(t *testing.T) {
 }
 
 func TestCloneTokenValueMergesTransitiveOverlappingSliceRegions(t *testing.T) {
-	t.Run("any slices", func(t *testing.T) {
-		backing := []any{int64(0), int64(1), int64(2), int64(3), int64(4), int64(5)}
-		first, second, third := backing[:1:2], backing[1:2:3], backing[3:4:3]
+	t.Run("interface slices", func(t *testing.T) {
+		backing := []any{"zero", "one", "two", "three", "four", "five", "six", "seven"}
+		first := backing[:2:4]
+		second := backing[2:4:6]
+		third := backing[5:6:8]
+
 		cloned := cloneTokenValue([]any{first, second, third}).([]any)
-		clonedFirst := cloned[0].([]any)
-		clonedSecond := cloned[1].([]any)
-		clonedThird := cloned[2].([]any)
-		clonedFirstFull := clonedFirst[:cap(clonedFirst)]
-		clonedSecondFull := clonedSecond[:cap(clonedSecond)]
-		clonedFirstFull[1] = int64(11)
-		if clonedSecond[0] != int64(11) {
-			t.Fatalf("first and second any views lost overlap: %#v %#v", clonedFirst, clonedSecond)
+		firstClone := cloned[0].([]any)
+		secondClone := cloned[1].([]any)
+		thirdClone := cloned[2].([]any)
+		if cap(firstClone) != 4 || cap(secondClone) != 4 || cap(thirdClone) != 3 {
+			t.Fatalf("clone capacities = %d/%d/%d, want 4/4/3", cap(firstClone), cap(secondClone), cap(thirdClone))
 		}
-		clonedSecondFull[2] = int64(33)
-		if clonedThird[0] != int64(33) {
-			t.Fatalf("second and third any views lost overlap: %#v %#v", clonedSecond, clonedThird)
+		firstFull := firstClone[:cap(firstClone)]
+		secondFull := secondClone[:cap(secondClone)]
+		thirdFull := thirdClone[:cap(thirdClone)]
+		if &firstFull[2] != &secondFull[0] || &secondFull[3] != &thirdFull[0] {
+			t.Fatal("transitively overlapping []any views do not share the expected cloned offsets")
 		}
-		backing[3] = int64(99)
-		if clonedThird[0] != int64(33) {
-			t.Fatal("transitively merged any views still alias caller storage")
+		secondFull[3] = "clone-only"
+		if thirdFull[0] != "clone-only" {
+			t.Fatal("write through second []any view is not visible through third view")
+		}
+		backing[5] = "source-only"
+		if thirdFull[0] != "clone-only" {
+			t.Fatal("transitive []any clone still aliases source backing")
 		}
 	})
 
 	t.Run("byte slices", func(t *testing.T) {
-		backing := []byte{0, 1, 2, 3, 4, 5}
-		first, second, third := backing[:1:2], backing[1:2:3], backing[3:4:3]
+		backing := []byte("01234567")
+		first := backing[:2:4]
+		second := backing[2:4:6]
+		third := backing[5:6:8]
+
 		cloned := cloneTokenValue([]any{first, second, third}).([]any)
-		clonedFirst := cloned[0].([]byte)
-		clonedSecond := cloned[1].([]byte)
-		clonedThird := cloned[2].([]byte)
-		clonedFirstFull := clonedFirst[:cap(clonedFirst)]
-		clonedSecondFull := clonedSecond[:cap(clonedSecond)]
-		clonedFirstFull[1] = 11
-		if clonedSecond[0] != 11 {
-			t.Fatalf("first and second byte views lost overlap: %v %v", clonedFirst, clonedSecond)
+		firstClone := cloned[0].([]byte)
+		secondClone := cloned[1].([]byte)
+		thirdClone := cloned[2].([]byte)
+		if cap(firstClone) != 4 || cap(secondClone) != 4 || cap(thirdClone) != 3 {
+			t.Fatalf("clone capacities = %d/%d/%d, want 4/4/3", cap(firstClone), cap(secondClone), cap(thirdClone))
 		}
-		clonedSecondFull[2] = 33
-		if clonedThird[0] != 33 {
-			t.Fatalf("second and third byte views lost overlap: %v %v", clonedSecond, clonedThird)
+		firstFull := firstClone[:cap(firstClone)]
+		secondFull := secondClone[:cap(secondClone)]
+		thirdFull := thirdClone[:cap(thirdClone)]
+		if &firstFull[2] != &secondFull[0] || &secondFull[3] != &thirdFull[0] {
+			t.Fatal("transitively overlapping []byte views do not share the expected cloned offsets")
 		}
-		backing[3] = 99
-		if clonedThird[0] != 33 {
-			t.Fatal("transitively merged byte views still alias caller storage")
+		secondFull[3] = 'X'
+		if thirdFull[0] != 'X' {
+			t.Fatal("write through second []byte view is not visible through third view")
+		}
+		backing[5] = 'Y'
+		if thirdFull[0] != 'X' {
+			t.Fatal("transitive []byte clone still aliases source backing")
 		}
 	})
 }
+
 
 func TestCloneTokenValueDiscoversPayloadsInBinaryObjectCapacityTail(t *testing.T) {
 	backing := []byte{7, 8, 9, 10}
@@ -5818,62 +5831,3 @@ func TestCloneTokenValuePreservesInteriorEmptyViews(t *testing.T) {
 // TestCloneTokenValueMergesTransitiveOverlappingViews verifies that a chain of
 // overlapping slice views is represented by one detached backing region even
 // when each later view extends the region discovered by the previous view.
-func TestCloneTokenValueMergesTransitiveOverlappingViews(t *testing.T) {
-	t.Run("interface slices", func(t *testing.T) {
-		backing := []any{"zero", "one", "two", "three", "four", "five", "six", "seven"}
-		first := backing[:2:4]
-		second := backing[2:4:6]
-		third := backing[5:6:8]
-
-		cloned := cloneTokenValue([]any{first, second, third}).([]any)
-		firstClone := cloned[0].([]any)
-		secondClone := cloned[1].([]any)
-		thirdClone := cloned[2].([]any)
-		if cap(firstClone) != 4 || cap(secondClone) != 4 || cap(thirdClone) != 3 {
-			t.Fatalf("clone capacities = %d/%d/%d, want 4/4/3", cap(firstClone), cap(secondClone), cap(thirdClone))
-		}
-		firstFull := firstClone[:cap(firstClone)]
-		secondFull := secondClone[:cap(secondClone)]
-		thirdFull := thirdClone[:cap(thirdClone)]
-		if &firstFull[2] != &secondFull[0] || &secondFull[3] != &thirdFull[0] {
-			t.Fatal("transitively overlapping []any views do not share the expected cloned offsets")
-		}
-		secondFull[3] = "clone-only"
-		if thirdFull[0] != "clone-only" {
-			t.Fatal("write through second []any view is not visible through third view")
-		}
-		backing[5] = "source-only"
-		if thirdFull[0] != "clone-only" {
-			t.Fatal("transitive []any clone still aliases source backing")
-		}
-	})
-
-	t.Run("byte slices", func(t *testing.T) {
-		backing := []byte("01234567")
-		first := backing[:2:4]
-		second := backing[2:4:6]
-		third := backing[5:6:8]
-
-		cloned := cloneTokenValue([]any{first, second, third}).([]any)
-		firstClone := cloned[0].([]byte)
-		secondClone := cloned[1].([]byte)
-		thirdClone := cloned[2].([]byte)
-		if cap(firstClone) != 4 || cap(secondClone) != 4 || cap(thirdClone) != 3 {
-			t.Fatalf("clone capacities = %d/%d/%d, want 4/4/3", cap(firstClone), cap(secondClone), cap(thirdClone))
-		}
-		firstFull := firstClone[:cap(firstClone)]
-		secondFull := secondClone[:cap(secondClone)]
-		thirdFull := thirdClone[:cap(thirdClone)]
-		if &firstFull[2] != &secondFull[0] || &secondFull[3] != &thirdFull[0] {
-			t.Fatal("transitively overlapping []byte views do not share the expected cloned offsets")
-		}
-		secondFull[3] = 'X'
-		if thirdFull[0] != 'X' {
-			t.Fatal("write through second []byte view is not visible through third view")
-		}
-		backing[5] = 'Y'
-		if thirdFull[0] != 'X' {
-			t.Fatal("transitive []byte clone still aliases source backing")
-		}
-	})
-}
