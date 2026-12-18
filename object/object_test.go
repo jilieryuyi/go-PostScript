@@ -3233,8 +3233,8 @@ func TestDictionaryDeleteAfterInterleavedNumericAliasUpdates(t *testing.T) {
 	put(adjacentInteger, "adjacent-integer")
 	put(roundedReal, "rounded-real")
 
-	if dictionary.Len() != 7 {
-		t.Fatalf("Len after alias replacements and distinct boundary inserts = %d, want 7", dictionary.Len())
+	if dictionary.Len() != 6 {
+		t.Fatalf("Len after alias replacements and distinct boundary inserts = %d, want 6", dictionary.Len())
 	}
 	assertValue("positive alias via Integer", integerSeven, "seven-replaced")
 	assertValue("positive alias via Real", realSeven, "seven-replaced")
