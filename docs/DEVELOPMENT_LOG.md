@@ -3735,3 +3735,5 @@
 - No additional test file.
 - Plan archive: `docs/plans/2026-12-19-vm-copy-string-overlap-increment-398.md`.
 - gofmt, focused VM tests, and `go test ./...` have not yet been executed; validation remains unverified.
+
+- CI follow-up: Go CI run 50385545128 and Runner Diagnostic run 50385545097 both failed with job `steps=null`; no validation steps ran. This is the recurring CI/Runner infrastructure failure, not a code-test result; development remains non-blocking.
