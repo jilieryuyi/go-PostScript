@@ -6570,3 +6570,64 @@ func TestExecutePreflightAndCoreStackPointerIntegrity(t *testing.T) {
 		}
 	})
 }
+
+
+func TestExecuteBudgetExhaustionClearsControlScopesAndRestoresDictionaryStack(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	scope, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	if err := registry.Register("increment-299-push-scope", func(context *ExecutionContext) error {
+		return context.DictionaryStack.Push(scope)
+	}); err != nil { t.Fatal(err) }
+
+	context, err := NewExecutionContext(8, 5, 6)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil { t.Fatal(err) }
+	baseEntries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-299-push-scope"},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.ProcedureKind},
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("loop execution error = %v, want ErrExecutionLimit", err)
+	}
+	if context.Steps() != 6 || context.RemainingBudget() != 0 {
+		t.Fatalf("budget state = steps %d, remaining %d; want 6, 0", context.Steps(), context.RemainingBudget())
+	}
+	if context.DictionaryStack.Len() != len(baseEntries) {
+		t.Fatalf("dictionary stack depth after budget exhaustion = %d, want %d", context.DictionaryStack.Len(), len(baseEntries))
+	}
+	for index, dictionary := range baseEntries {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary stack entry %d was not restored", index)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after budget exhaustion = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if value != (object.Object{}) {
+			t.Fatalf("execution backing slot %d retained an object after budget exhaustion: %#v", index, value)
+		}
+	}
+
+	// The execution budget is cumulative, not reset by Execute. A later call
+	// must fail deterministically before leaving any pending execution objects.
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}})
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute after exhausted budget = %v, want ErrExecutionLimit", err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after exhausted-budget reuse = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+	if context.DictionaryStack.Len() != len(baseEntries) {
+		t.Fatalf("dictionary stack after exhausted-budget reuse = %d, want %d", context.DictionaryStack.Len(), len(baseEntries))
+	}
+}
