@@ -25,3 +25,11 @@ Add the standard PostScript stack-inspection operators `count` and `countdictsta
 
 ## Validation
 The latest push workflow runs for Increment 261 (Go CI run 50339456143 and Runner Diagnostic run 50339456072) both failed. No claim is made that Go test steps executed successfully. CI runner failures remain non-blocking; validation status must remain pending until real test output is available.
+
+
+## CI validation record
+- Test commit: `1a675b95cd26ba1c5ae66dfe4ec5ed9185647be1`.
+- Go CI run `50339625752` (job `155288395878`) failed with an empty steps list.
+- Runner Diagnostic run `50339625615` (job `155288394010`) failed with an empty steps list.
+- Combined commit status returned no status checks.
+- No Go test command ran in either job. Therefore gofmt, focused VM tests, and `go test ./...` remain unverified; no pass is claimed. Runner failures are non-blocking.
