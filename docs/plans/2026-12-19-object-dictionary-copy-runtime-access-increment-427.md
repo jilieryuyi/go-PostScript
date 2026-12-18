@@ -24,6 +24,7 @@ Verify that shallow CopyFrom preserves the identity and access restrictions of m
 - [x] Keep related tests centralized in object/object_test.go.
 - [x] Update cumulative plan, status, log, and this increment archive.
 - [ ] Run gofmt, focused object tests, and go test ./...; execution unverified.
+- [x] Push CI 已检查：Go CI Run 50394259746 与 Runner Diagnostic Run 50394259898 均 completed/failure；Go CI Job 155480021603、Runner Job 155480021737 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；本地 gofmt、定向 object 测试和 go test ./... 尚未执行，验证状态未确认。
 
 ## Validation targets
 - CopyFrom does not clone or relax runtime object permissions.
