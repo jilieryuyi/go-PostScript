@@ -4108,3 +4108,33 @@ Append the test beside the existing CopyFrom composite alias test in object/obje
 
 ## Validation policy
 Do not mark tests passed unless executed. Distinguish CI failure from local test results.
+
+
+# Increment 448 — Dictionary self-reference and cyclic graph semantics
+
+## Goal
+Specify the shallow CopyFrom contract for cyclic object graphs. CopyFrom must copy top-level entries without recursively traversing or cloning nested Dictionary pointers; self and mutual references remain pointers to the original graph.
+
+## Scope
+- Add one grouped regression test in object/object_test.go beside existing CopyFrom graph tests.
+- Create a source Dictionary with a direct self-reference.
+- Create a peer Dictionary that points back to the source, forming a mutual cycle.
+- Copy the source into a distinct destination and verify the destination's self-reference payload still points to source, not destination.
+- Verify the peer reference and its back-edge retain identity and can be traversed/mutated without recursive copying.
+- Verify top-level destination membership remains independent from source membership.
+- No production changes unless a concrete defect is demonstrated; no new test files.
+
+## Checklist
+- [x] Inspect CopyFrom implementation: candidate entries are built from shallow Object values, with no graph traversal.
+- [x] Inspect existing nested-reference test to avoid duplicating direct/Array/Procedure alias coverage.
+- [x] Archive this incremental plan.
+- [ ] Add self-reference and mutual-cycle regression coverage.
+- [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
+- [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
+- [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
+
+## Test organization
+Append one focused test to object/object_test.go. Keep related Dictionary CopyFrom graph tests together.
+
+## Validation policy
+Never report tests passed unless actually executed. Separate local validation from GitHub Actions outcomes.
