@@ -2214,4 +2214,5 @@
 - [x] Verify caller mutation/append of an older snapshot does not affect later snapshots or the live dictionary.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; runtime validation remains unverified.
 - [x] Archive plan at docs/plans/2026-12-19-dictionary-snapshot-mutation-epochs-increment-365.md.
-- [ ] Test commit and CI diagnostics pending.
+- [x] Test commit: 97461a0de9915064222f0598d9d5c9d3ed9e8581 (format-only follow-up: 1efc2b9300d00c9fe27d7a2d17bea2783cfb157d).
+- [x] CI Go run 50376851441 and Runner Diagnostic run 50376850749 failed before execution (runner_id=0, steps=[]); infrastructure failure, non-blocking.
