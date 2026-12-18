@@ -1155,3 +1155,10 @@
 - No production-code change and no new test file. Plan: `docs/plans/2026-12-18-bos-late-record-decode-rollback-increment-193.md`.
 - Test commit: `6c149936c7383b5269d021ad99ad3e5e51f0fd05`; plan commit: `4d0041421c962e55975c48eb6f2cc00d6b5a56c8`.
 - gofmt, focused/full Go tests, Race, Vet, and coverage were not executed in this session; no pass is claimed.
+
+
+### Increment 193 — CI verification
+
+- Go CI Run `50314577000` (#1744), Job `155201225165`, and Runner Diagnostic Run `50314576656` (#1358), Job `155201222046`, completed as failure.
+- Both Jobs API responses contain empty step lists. No Go command output is available, so test success/failure cannot be inferred.
+- gofmt, focused/full tests, and coverage remain unverified; runner failures do not block continued development.
