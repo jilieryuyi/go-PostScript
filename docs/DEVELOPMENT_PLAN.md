@@ -2112,3 +2112,5 @@
 - [ ] Run gofmt, focused object tests, and `go test ./...`; runtime validation remains unverified.
 - [x] Archive plan at `docs/plans/2026-12-19-dictionary-capacity-atomicity-increment-336.md`.
 - Test commit: `69f7f71344d3f247a790e4d71bf2e666f8a02c99`.
+
+- [x] Increment 336 CI diagnosis: Go CI run `50369404420` (job `155392026806`) and Runner Diagnostic run `50369404456` (job `155392026128`) failed with empty steps/logs; no test command ran. Runner infrastructure issue is non-blocking.
