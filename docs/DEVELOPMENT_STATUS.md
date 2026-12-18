@@ -1152,3 +1152,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused/full tests, race/vet and coverage remain unexecuted.
 - Test commit: 5d400ed551f76cc3e796d474d5002f97952d45de.
 - Plan: docs/plans/2026-12-18-bos-top-level-count-increment-161.md.
+
+
+## 2026-12-18 BOS declared top-level root materialization — Increment 162
+
+- [x] 明确 TopLevelCount 表示需要物化的顶层根记录数量；对象表尾部未被声明为根的记录可以保持不可达。
+- [x] 新增 `TestParseBOSUsesOnlyDeclaredTopLevelRoots`：声明 1 个根时，后续不可达且 payload 非法的记录不应影响解析成功。
+- [x] 覆盖 TopLevelCount 等于对象表长度的情况，验证全部根按顺序物化。
+- [x] 复用 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-declared-roots-increment-162.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和 Lexer / Parser 覆盖率待真实执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`0c5cae7a8846231213beb1c2a26e91025526dd50`；计划归档提交：`4e99d9f665e02e3a0e3363dc81c3171bac85337e`。
+
