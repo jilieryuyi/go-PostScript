@@ -3442,3 +3442,8 @@
 - Covered array/procedure values sharing a nested array payload across capacity failure, delete-and-retry, and bidirectional source/destination mutation visibility.
 - Plan: docs/plans/2026-12-19-dictionary-shared-nested-composite-copy-retry-increment-371.md.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+### Increment 371 — CI runner diagnosis
+- Go CI run 50378530311 and Runner Diagnostic run 50378530250 failed with empty job step lists; no test command ran.
+- Classified as runner infrastructure failure, not a code-test result; development continues.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
