@@ -3054,3 +3054,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 完成开发计划、状态及日志更新。
 
 - 测试提交：`1e9b737ea43154a91ed6d24260adaa119101e427`。
+
+
+### Increment 305 — CI 结果补充
+- [x] Go CI run 50357533326 与 Runner Diagnostic run 50357533278 均失败。
+- [x] Job 155350710639、155350710090 均返回 `steps: null`；日志下载均返回 HTTP 404 BlobNotFound，无测试输出，根因未知。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] CI 无步骤失败不阻塞开发。
+
