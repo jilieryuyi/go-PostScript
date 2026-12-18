@@ -2839,3 +2839,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt 和 Go 测试尚未取得实际执行结果。
 
 - Increment 290 CI：Go CI run `50351109883`（job `155328307758`）和 Runner Diagnostic run `50351109683`（job `155328305099`）均失败，steps/logs_url 为空，没有实际测试执行证据。
+
+- Increment 290 最终 CI 检查（导入格式修正后）：Go CI run `50351315901`（job `155329034831`）及 Runner Diagnostic run `50351315822`（job `155329034677`）均失败，steps/logs_url 为空，无测试或格式化执行证据。
