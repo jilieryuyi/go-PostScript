@@ -2227,3 +2227,14 @@
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; runtime validation remains unverified.
 - [x] Archive plan at docs/plans/2026-12-19-dictionary-repeated-copy-merge-order-increment-366.md.
 - [x] CI Go run 50377190231 and Runner Diagnostic run 50377190179 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
+
+
+## Increment 367 — Dictionary repeated CopyFrom capacity failure and recovery
+- [x] Audit existing capacity-atomicity and repeated-merge coverage.
+- [x] Add one grouped regression test to object/object_test.go; no new test file.
+- [x] Verify repeated capacity failures preserve entries, length, capacity, and backing-array identity.
+- [x] Free one destination-only slot and verify the same merge succeeds at exact capacity.
+- [x] Verify a later capacity failure after recovery is also atomic.
+- [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified.
+- [x] Archive plan at docs/plans/2026-12-19-dictionary-repeated-copy-capacity-recovery-increment-367.md.
+- [ ] Record CI outcome and runner diagnosis.
