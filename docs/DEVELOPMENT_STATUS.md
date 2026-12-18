@@ -9,7 +9,8 @@
 - [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：`6c7c20ed50b759be3825447c19de8f94ece6136a`；计划：`docs/plans/2026-12-18-development-increment-15.md`。
-- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+- Go CI Run `50280354308`（#1584）Job `155084788058` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50280354288`（#1198）Job `155084787636` 同样无 steps/logs。
+- 未修改生产代码，未新增测试文件；Runner 未提供实际命令证据，测试为已编写、待执行，不标记通过。
 
 ## 2026-12-18 增量 14：控制流操作符缺少执行栈时的失败原子性
 
