@@ -5746,3 +5746,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、go test ./vm、go test ./...：未执行，验证未确认。
 - [ ] 新提交 CI：待查询；既有 Run #2214 在未暴露任何 job steps 前失败，日志接口返回 BlobNotFound，失败不阻塞后续开发。
 - 实现状态：回归测试代码已提交；本地验证状态：未执行；CI 状态：新提交待查询。
+
+- Increment 485 CI 复查：Go CI Run #2217、Runner Diagnostic #1831 均失败；GitHub job 记录没有 steps，logs_url 为空，无法判断失败根因，不能据此归因于本次测试断言。继续推进独立开发。

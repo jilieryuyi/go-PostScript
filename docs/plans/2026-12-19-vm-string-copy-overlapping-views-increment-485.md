@@ -16,7 +16,8 @@ Lock down PostScript string `copy` behavior when source and destination are over
 - [x] Archive this incremental plan.
 - [x] Add grouped forward/backward overlap regression cases to `vm/vm_test.go`.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; execution remains unverified through the current GitHub connection.
-- [ ] Inspect CI for the new commit and record its actual conclusion.
+- [x] Inspect CI for the new commit and record its actual conclusion.
+- CI Run #2217 and Runner Diagnostic #1831 both completed with failure; the job API exposes no steps or logs, so the failure cause cannot be attributed to the new test.
 
 ## Test organization
 Keep string-copy coverage in the existing VM module test file alongside array and dictionary copy operator tests.
