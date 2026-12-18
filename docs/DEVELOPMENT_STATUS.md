@@ -4832,3 +4832,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 
 - [x] Increment 426 Push CI 已检查：Go CI Run 50394066673 与 Runner Diagnostic Run 50394066521 均 completed/failure；Go CI Job 155479340790、Runner Job 155479344694 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；gofmt、定向 object 测试和 go test ./... 尚未在本地执行，验证状态未确认。
+
+
+### Increment 427 — Dictionary CopyFrom 运行时对象访问权限保持
+- [x] 检查 Array/String 四种访问模式及 Increment 426 的引用身份测试，确认缺少 CopyFrom 后权限矩阵覆盖。
+- [x] 在 object/object_test.go 新增 TestDictionaryCopyFromPreservesRuntimeObjectAccess。
+- [x] 对 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 四种模式分别测试 Array 和 String。
+- [x] 验证 CopyFrom 后指针身份和 Access 值保持不变。
+- [x] 验证 Get/Put 与 ExecutableValues/ExecutableBytes 仍严格遵循原访问权限。
+- [x] 测试集中在 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-runtime-access-increment-427.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
