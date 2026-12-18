@@ -1,3 +1,17 @@
+## 2026-12-18 增量 20：执行预算生命周期与嵌套错误恢复
+
+- [x] 静态审查 ExecutionContext budget/steps 生命周期：预算随 context 累计，不随 Execute 重置。
+- [x] 新增 `TestExecutionBudgetAccumulatesAcrossInterpreterExecuteCalls`：验证连续执行共享累计预算。
+- [x] 新增 `TestExecutionBudgetExhaustionOnReuseRestoresPreviousExecutionStack`：验证预算耗尽后的栈清理与调用方栈恢复。
+- [x] 新增 `TestNestedRepeatLoopErrorRestoresContextAndAllowsInterpreterReuse`：验证嵌套控制结构异常传播、清理和复用。
+- [x] 新增 `TestIfElseSchedulingOverflowPreservesAllOperandsAndExecutionStack`：验证 ifelse 调度溢出失败原子性。
+- [x] repeat 调度溢出沿用既有测试覆盖，避免重复用例。
+- [ ] gofmt、`go test ./...`：待实际执行，未取得 Go Runner 命令输出。
+- [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：`338a8c716e32365379e41b0c27624792f23c5ce8`；计划：`docs/plans/2026-12-18-development-increment-20.md`。
+- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+
 ## 2026-12-18 增量 19：控制作用域调度容量边界
 
 - [x] 静态审查 repeat/loop/stopped 容量预检和 stopped marker 完成路径。
