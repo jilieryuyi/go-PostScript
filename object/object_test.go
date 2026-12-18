@@ -663,6 +663,72 @@ func TestArrayFromSiblingChildrenViewsAppendIndependently(t *testing.T) {
 	}
 }
 
+func TestArrayFromNestedChildrenViewsAppendAndGrowth(t *testing.T) {
+	innerBacking := make([]Object, 1, 3)
+	innerBacking[0] = Object{Kind: IntegerKind, Value: int64(10)}
+	outerBacking := make([]Object, 1, 3)
+	outerBacking[0] = Object{Kind: ArrayKind, Children: innerBacking[:1]}
+	array := ArrayFrom([]Object{
+		{Kind: ArrayKind, Children: outerBacking[:1]},
+	})
+
+	root, err := array.Get(0)
+	if err != nil { t.Fatal(err) }
+	child := root.Children[0]
+
+	// Grow the nested child view within its spare capacity. The original
+	// nested backing array receives the appended slot.
+	child.Children = append(child.Children, Object{Kind: BooleanKind, Value: true})
+	if got := innerBacking[:2][1]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("nested append did not use its original spare capacity: %#v", got)
+	}
+
+	// Grow the ancestor's Children view independently. This must not alter
+	// the nested child's own backing array or slice header.
+	root.Children = append(root.Children, Object{Kind: ProcedureKind})
+	if len(root.Children) != 2 || root.Children[1].Kind != ProcedureKind {
+		t.Fatalf("ancestor Children after append = %#v", root.Children)
+	}
+	if got := child.Children[1]; got.Kind != BooleanKind || got.Value != true {
+		t.Fatalf("ancestor append changed nested child storage: %#v", got)
+	}
+
+	// Force the nested child view to reallocate, then force the ancestor
+	// view to reallocate. Each local header grows independently.
+	child.Children = append(child.Children,
+		Object{Kind: IntegerKind, Value: int64(11)},
+		Object{Kind: IntegerKind, Value: int64(12)},
+	)
+	root.Children = append(root.Children,
+		Object{Kind: StringKind, Value: "outer-2"},
+		Object{Kind: StringKind, Value: "outer-3"},
+	)
+	if len(child.Children) != 4 || child.Children[2].Value != int64(11) || child.Children[3].Value != int64(12) {
+		t.Fatalf("nested child after reallocation = %#v", child.Children)
+	}
+	if len(root.Children) != 4 || root.Children[2].Value != "outer-2" || root.Children[3].Value != "outer-3" {
+		t.Fatalf("ancestor after reallocation = %#v", root.Children)
+	}
+
+	// Reallocation at either level must not mutate the other level's
+	// original backing array or the Array's stored root slice header.
+	if len(outerBacking) != 1 || outerBacking[0].Kind != ArrayKind {
+		t.Fatalf("original ancestor backing changed unexpectedly: %#v", outerBacking)
+	}
+	if len(innerBacking) != 1 || innerBacking[0].Value != int64(10) {
+		t.Fatalf("original nested backing changed unexpectedly: %#v", innerBacking)
+	}
+	storedRoot, err := array.Get(0)
+	if err != nil { t.Fatal(err) }
+	if len(storedRoot.Children) != 1 {
+		t.Fatalf("Array stored ancestor slice header length = %d, want 1", len(storedRoot.Children))
+	}
+	storedChild := storedRoot.Children[0]
+	if len(storedChild.Children) != 1 {
+		t.Fatalf("Array stored nested slice header length = %d, want 1", len(storedChild.Children))
+	}
+}
+
 func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)
