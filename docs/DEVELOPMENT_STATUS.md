@@ -2415,3 +2415,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 格式和 Go 测试执行情况待 CI 检查后记录。
 
 - Increment 258 CI：Go CI run 50337901756、Runner Diagnostic 50337901826 均失败且 steps=0，未实际运行测试；当前环境无法本地执行 gofmt/Go 测试，不宣称验证通过。
+
+
+### Increment 259 — 字典键语义与容量复用
+- [x] 覆盖 Dictionary 当前支持的全部标量键类型：null、integer、real、boolean、string、name、literal-name、immediate-name、encoded-name。
+- [x] 覆盖删除后容量复用、删除后的插入顺序、删除不存在的键。
+- [x] 覆盖 VM 的 get/put/known/undef 对多种键类型的统一处理，以及复合键拒绝时操作数不被消费。
+- [x] 覆盖字典与数组混合参数执行 copy 时的错误和操作数保留。
+- [ ] 测试尚未实际运行：本地有 Go 1.23.2，但没有项目检出目录；GitHub CI 与 Runner Diagnostic 均在 steps=0 时失败。
