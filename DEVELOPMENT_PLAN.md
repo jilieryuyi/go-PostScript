@@ -88,3 +88,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
 - CI observation: no confirmed workflow conclusion for this batch.
 - Commits: `c094f9e` (shared numeric/logical guards), `a5e17e2` (not guard), `fc80bbd` (regression tests).
+
+### 2026-12-19 — Batch 7: exact mixed numeric equality and conversion guards
+- [x] Inspect `eq`/`ne`, `type`, `cvi`, and `cvr` implementation and existing tests.
+- [x] Fix mixed integer/real equality to compare the exact integral value represented by float64 instead of rounding int64 through float64.
+- [x] Cover precision boundaries around 2^53, int64 min/max, fractional values, infinities, NaN, and reversed operand order.
+- [x] Verify `ne` uses the corrected equality semantics.
+- [x] Add nil-context/missing-stack guards to equality and conversion/type operators; cover with colocated tests.
+- [x] Keep all new tests in `vm/vm_test.go`.
+- [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
+- CI observation: no confirmed workflow conclusion for this batch.
+- Commits: `f31db76` (exact mixed numeric comparison), `7ec6fb7` (precision-boundary tests), `e70b271` (operator guards), `ff11c74` (guard tests).
