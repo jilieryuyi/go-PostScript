@@ -298,3 +298,11 @@
 - Source-relative offset/span validity is intentionally not enforced by Parser because Parser has no original source bytes; it remains a Lexer/source-producer contract.
 - Tests are in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-token-position-metadata-increment-147.md.
 - Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+### Increment 148 — Parser nested Dictionary rollback
+
+- Added TestParseNestedDictionaryFailureRollsBackAndCachesError for nested dictionary mismatched-delimiter handling.
+- Covers precise error anchor/message, outermost parser cursor rollback, and cached error identity across repeated Parse.
+- Retains existing Dictionary contract: ordered operands are preserved without parser-level key/value pairing or key-type validation.
+- Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-nested-dictionary-rollback-increment-148.md.
+- Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
