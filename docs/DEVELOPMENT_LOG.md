@@ -1074,3 +1074,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Re-ran failed jobs for Go CI #1407 and Runner Diagnostic #721. Both attempts again ended without steps or logs.
 - No Go command or coverage artifact was produced; P22-04 remains pending.
+
+## 2026-12-18 — Parser slice-clone capacity-tail coverage increment 23
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-23.md`.
+- Extended the existing `TestCloneTokenValueWithoutSliceRegionRegistry` in `parser/parser_test.go` with capacity-tail cases for `[]any` and `[]byte`; the interface-slice case also checks a nested byte slice beyond the visible length.
+- Assertions cover len/cap preservation, hidden-tail contents, and backing-storage detachment.
+- No production code or additional test files were added. Go execution and coverprofiles remain pending; 100% Lexer / Parser coverage is not verified.
