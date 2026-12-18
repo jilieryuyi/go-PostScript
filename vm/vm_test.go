@@ -10973,3 +10973,16 @@ func TestNotEqualUsesExactMixedNumericEquality(t *testing.T) {
 		t.Fatalf("ne result = %#v, want true", result)
 	}
 }
+
+
+func TestEqualityTypeAndNumericConversionRejectIncompleteContexts(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, name := range []string{"eq", "ne", "type", "cvi", "cvr"} {
+		t.Run(name+"/nil-context", func(t *testing.T) {
+			if err := registry.Execute(name, nil); err == nil { t.Fatalf("%s accepted nil context", name) }
+		})
+		t.Run(name+"/missing-stack", func(t *testing.T) {
+			if err := registry.Execute(name, &ExecutionContext{}); err == nil { t.Fatalf("%s accepted missing operand stack", name) }
+		})
+	}
+}
