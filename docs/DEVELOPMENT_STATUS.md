@@ -1946,3 +1946,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无新增测试文件、无生产代码修改；未发现需要修复的实现缺陷。
 - [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：本轮未能执行 Go 命令，测试状态未验证。
 - [x] CI 已检查：Go CI Run 50321652138 / Job 155225797014 与 Runner Diagnostic Run 50321652231 / Job 155225798074 均 completed / failure；Jobs API 返回 steps: []、logs_url: null，无步骤日志可供诊断。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Parser adjacent slice-region boundaries — Increment 214
+
+- [x] 审查 any/byte slice region 地址排序及相邻边界判断。
+- [x] 归档增量计划：docs/plans/2026-12-18-parser-adjacent-slice-region-boundaries-increment-214.md。
+- [x] 在既有 parser/parser_test.go 新增 TestNewKeepsAdjacentSliceRegionsIndependent。
+- [x] 覆盖 []any / []byte 相邻 full-capacity 窗口、len/cap、边界写入不串扰及源存储隔离。
+- [x] 无新增测试文件、无生产代码修改；未发现区域合并边界缺陷。
+- [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：未执行，测试状态未验证。
+- [ ] 对应 CI 结果待检查；CI 失败不阻塞后续开发。
