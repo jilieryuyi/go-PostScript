@@ -1165,3 +1165,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`0c5cae7a8846231213beb1c2a26e91025526dd50`；计划归档提交：`4e99d9f665e02e3a0e3363dc81c3171bac85337e`。
 
+
+
+## 2026-12-18 BOS repeated-root AST independence — Increment 163
+
+- [x] 审查多个顶层 Type 9 根重复引用同一对象表范围的展开行为。
+- [x] 新增 `TestParseBOSRepeatedRootReferencesMaterializeIndependentTrees`，验证两个根均独立物化为数组及整数叶节点。
+- [x] 修改第一个根的叶节点 Token.Value 后，断言第二个根的值和文本保持不变，防止 AST 可变节点跨根污染。
+- [x] 复用 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-repeated-root-independence-increment-163.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和 Lexer / Parser 覆盖率待真实执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`265f8888c19e0dd0db05790cde04cd567975a486`；计划归档提交：`0fb1c91c990ab404c22451a5915c0c9e88e51b94`。
+
