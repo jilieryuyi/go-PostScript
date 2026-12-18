@@ -3834,3 +3834,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
 - [x] CI Runner/日志基础设施故障不阻塞开发推进。
+
+### Increment 352 — Dictionary 多数值键交错删除与顺序
+- [x] 在既有 `object/object_test.go` 新增 `TestDictionaryDeleteInterleavedNumericAliasesPreservesGlobalOrder`，未新增测试文件。
+- [x] 固定容量字典中交错放置三个独立数值键与两个名称哨兵。
+- [x] 通过 Integer/Real 交替表示删除不同数值键，并按不同顺序重插。
+- [x] 每次状态转换后核对完整条目顺序、Len 和 Capacity。
+- [x] 验证别名替换更新原条目值但不改变其位置；最终通过两种数值表示和名称键检查全部值。
+- [x] 增量计划：`docs/plans/2026-12-19-dictionary-delete-interleaved-multi-alias-order-increment-352.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- 测试提交：`e03724a2e75a0b3b27acbde05f25172260ca92a1`。
