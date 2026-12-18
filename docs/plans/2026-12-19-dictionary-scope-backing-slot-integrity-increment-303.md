@@ -20,7 +20,7 @@ Strengthen VM dictionary-stack lifecycle regressions: removing temporary diction
 ## Checklist
 - [x] Audit dictionary-stack Pop, end, cleardictstack, and existing lifecycle tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add `TestDictionaryScopeRemovalClearsBackingSlots` to existing `vm/vm_test.go`.
+- [x] Add `TestDictionaryScopeRemovalClearsBackingSlots` to existing `vm/vm_test.go`.
 - [ ] Run gofmt and focused VM test if execution is available; otherwise report as unverified.
 - [ ] Run `go test ./...` if execution is available; do not claim success without actual output.
 - [ ] Inspect GitHub Actions; CI failure or runner allocation failure does not block continued development.
