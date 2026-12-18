@@ -21,9 +21,15 @@ Strengthen array-reference boundary regression coverage across all four BOS enco
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
 - [x] Update development plan, status, and log.
-- [ ] Record CI evidence separately; infrastructure failure does not block progress.
+- [x] Record CI evidence separately; infrastructure failure does not block progress.
 - [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
 Exact-end and shared-target references decode consistently for all encodings; unaligned and beyond-region references fail deterministically without consuming payload after the extended header. No test pass is claimed without actual Go command output.
+
+
+## CI evidence
+
+- Go CI Run `50316284698` (#1749), Job `155207104875`, and Runner Diagnostic Run `50316284790` (#1363), Job `155207106459`, completed as failure with empty step lists.
+- No Go command output is available. Formatting and test execution remain unverified; no pass is claimed.
