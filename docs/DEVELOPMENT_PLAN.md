@@ -1460,3 +1460,11 @@
 - [x] Extended VM `copy` for dictionary source/destination pairs; returns the destination dictionary and preserves operands on failure.
 - [x] Added tests to existing `object/object_test.go` and `vm/vm_test.go` for copy success, overwrite/merge semantics, capacity failure atomicity, access rejection, and VM stack preservation.
 - [x] CI Go run 50337901756 and Runner Diagnostic 50337901826 both failed with zero job steps; no tests ran. Local gofmt/Go test execution is unavailable; no passing test claim is made.
+
+
+## Increment 259 — dictionary key contract and capacity reuse
+- [x] Added round-trip CRUD coverage for every scalar key kind accepted by Dictionary: null, integer, real, boolean, string, executable name, literal name, immediate name, and encoded system name.
+- [x] Added deletion/reinsertion capacity reuse, insertion-order preservation, and absent-key deletion checks.
+- [x] Added VM get/put/known/undef coverage for string, integer, boolean, and real keys; composite keys are rejected without consuming operands.
+- [x] Added VM mixed dictionary/array copy rejection tests with operand preservation.
+- [ ] Runtime tests remain unverified: Go is installed locally but repository files are not checked out; latest CI jobs failed with zero steps.
