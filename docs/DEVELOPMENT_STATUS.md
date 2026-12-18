@@ -1,3 +1,10 @@
+## 2026-12-18 — 二进制词法解析专项
+
+- 完成 `lexer/binary.go` 与集中测试静态交叉审计：primitive token、BOS 头部和对象记录、system-name resolver、名称/字符串偏移、数组引用范围、不透明 payload 行号推进。
+- 在 `lexer/lexer_test.go` 新增 `TestLexBinaryIntegerSignedBoundaries`，覆盖 int8/int16/int32 有符号边界及大小端编码；未新增测试文件。
+- 代码提交：`fc59ed7da7ab634f5dec36034e6057f4bcac81f6`。
+- 本轮未执行 Go 测试或生成 coverprofile。Lexer/Parser 100% 目标仍未验收；P1-04、P1-06、P1-07 待执行。
+
 ## 2026-12-18 — CI 环境复核
 
 - Lexer 测试提交触发 Go CI Run #1356（`50244677427`），Job `154965339500` 失败；Jobs API 返回 `steps=null`、`logs_url=null`，没有可核验的 Go 测试输出。
