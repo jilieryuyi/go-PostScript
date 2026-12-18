@@ -4124,3 +4124,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50378012008 与 Runner Diagnostic run 50378012126 均失败；Job steps 均为空，没有执行测试命令。
 - [x] 归类为 Runner/CI 基础设施故障，不作为代码测试失败，不阻塞后续开发。
 - [ ] gofmt、定向 Dictionary 测试和 go test ./... 尚未在本环境实际执行，运行验证未确认。
+
+
+### Increment 370 — Dictionary 正负零 CopyFrom 重试生命周期
+- [x] 在 object/object_test.go 增加一个分组生命周期测试，不新增测试文件。
+- [x] 覆盖 Integer(0)、Real(+0)、Real(-0) 三种等价键及旧式重复源快照。
+- [x] 验证超容量失败原子性、删除目标独有键后精确容量重试、最后别名值胜出，以及多轮复制保留目标原始键表示和顺序。
+- [ ] gofmt、定向测试和 go test ./... 尚未执行，运行验证未确认。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-signed-zero-copy-retry-lifecycle-increment-370.md。
+- [ ] CI 结果待记录。
