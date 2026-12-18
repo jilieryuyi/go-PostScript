@@ -12,7 +12,7 @@ Verify that Integer(0), Real(+0), and Real(-0) remain one dictionary identity ac
 - [x] Verify last equivalent source value wins and all three zero representations resolve to it.
 - [x] Repeat CopyFrom with a different alias order and verify the destination's original Real(-0) key representation and position remain stable.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] Go CI run 50378248523 and Runner Diagnostic run 50378248199 failed before executing steps; both job step lists are empty. Classified as runner infrastructure failure, non-blocking.
 
 ## Scope
 Test-only increment. No production implementation changes unless validation reveals a defect. Runner infrastructure failures are non-blocking.
