@@ -1249,3 +1249,14 @@
 - Go CI Run `50316284698` (#1749), Job `155207104875`, and Runner Diagnostic Run `50316284790` (#1363), Job `155207106459`, completed as failure.
 - Both Jobs API responses contain empty step lists; no Go command output is available, so test success/failure cannot be inferred.
 - gofmt, focused/full tests, Race, Vet, and coverage were not executed. Runner failures do not block continued implementation.
+
+
+### Increment 199 — BOS nested and cyclic array-reference graph integrity
+
+- Added `TestLexBOSNestedAndCyclicArrayReferenceGraphs` to the existing `lexer/lexer_test.go`, covering extended-header token types 128–131.
+- Valid graph cases verify a three-level nested reference chain ending in Integer(123), a self-reference, and a mutual cycle between two array records.
+- An invalid graph case verifies that an out-of-range reference in a subsidiary (non-top-level) array record is rejected, with the error anchored at the BOS introducer and the lexer cursor retained at offset 8.
+- Tests inspect the flat `BinaryArrayReference` representation and do not assume eager recursive expansion or cycle traversal. No production-code change and no new test file.
+- Plan: `docs/plans/2026-12-18-bos-nested-array-reference-graphs-increment-199.md`.
+- Test commits: `d7b36c44564f70a8f37065e8de66c2d0a532276f`, `633128725821aa7ef46265f803587a9753521917`; plan commit: `2296d8663c36aad9f2f9d28147f29fcb0a8a664b`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage have not been executed in this session; no pass is claimed.
