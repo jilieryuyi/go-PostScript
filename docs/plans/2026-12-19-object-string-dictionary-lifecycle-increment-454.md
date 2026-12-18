@@ -33,3 +33,5 @@ Do not report tests passed unless executed. Distinguish local validation from CI
 - Verified restricting the external view to NoAccess does not change the deleted root String's ReadWrite permission or the replacement entry.
 - Test commits: `b8c6d4219f87f5c272c4e87ca23024cac8ae9134`, refined by `98d613105fc4146f498313b788abaffefcbb52b8` to correct the final shared-storage expectation.
 - No production changes and no new test files. Local gofmt and Go tests have not been executed; validation remains unverified.
+
+- [x] Push CI 已检查：Go CI Run `50400915806` 与 Runner Diagnostic Run `50400915868` 均 completed/failure；Job `155502839339`、`155502838612` 未提供 steps/logs，失败原因不可确认。CI 失败不阻塞开发；本地测试未执行。
