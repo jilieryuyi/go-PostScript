@@ -1967,4 +1967,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖相邻 Objects full-capacity 区域、len/cap、快照边界写入隔离和调用方 backing storage 不变。
 - [x] 无新增测试文件、无生产代码修改；未发现可复现实现缺陷。
 - [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：尚未执行，测试状态未验证。
-- [ ] 对应 CI 结果待检查；CI 失败不阻塞后续开发。
+- [x] CI 已检查：Go CI Run 50322391558 / Job 155228358252 与 Runner Diagnostic Run 50322391560 / Job 155228357450 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
