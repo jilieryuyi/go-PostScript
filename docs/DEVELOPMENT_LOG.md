@@ -1222,3 +1222,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审计 BinaryArrayReference 半开区间边界，补齐 Offset 恰等于对象数量且 Length=0 的合法接受用例；既有负向测试继续覆盖 offset 超出末尾的拒绝行为。
 - 为现有 Parser fuzz target 添加 selector 161（普通子数组引用）、172（自引用）、62（尾部空区间）种子，且对应 top-level count 有效。
 - 测试仍集中在 parser/parser_test.go，无生产代码改动或新增测试文件。Go 执行与 coverprofile 待 Runner 恢复。
+
+
+### Increment 35 — runner outcome
+
+- Go CI #1422 (run 50254909268) failed before runner allocation; Jobs API reports runner_id=0 and steps=[]. No checkout, Go test, fuzz seed, or coverage command ran. P35-07 remains pending; this is an infrastructure failure, not a source test result.
