@@ -747,3 +747,15 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Runner Diagnostic Run `50298040220`（#1273）：completed / failure。
 - CI 未提供测试步骤或 Go 命令输出，无法判断 Go 测试是否执行；CI 故障不阻塞后续开发。
 - 本地 `git clone` 尝试因 `github.com` DNS 解析失败而中止；未声称 gofmt 或测试通过。
+
+## 2026-12-18 Lexer hexadecimal primitive boundaries — Increment 133
+
+- [x] 扩展现有 `TestHexDecode`，未增加测试文件。
+- [x] 覆盖 `isHex` 的数字、大写、小写及无效边界字节。
+- [x] 覆盖 `hexValue` 全部 16 个 nibble 映射，包含大小写字母。
+- [x] 覆盖 `lower` 的 A–Z 转换及小写、数字、空白、高位字节原样保留。
+- [x] 覆盖空输入、无效高/低 nibble、长度不足和超长输入。
+- [x] 无生产代码修改；计划归档：`docs/plans/2026-12-18-lexer-coverage-increment-133.md`。
+- [ ] gofmt、Lexer 定向测试、`go test ./...` 和独立覆盖率尚无实际执行结果。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`ee1dd36dfc28a86687caaec7cd37c34f1b3fc728`。
