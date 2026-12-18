@@ -19,11 +19,11 @@ Lock down Execute cleanup when a custom operator both mutates caller-owned stack
 ## Checklist
 - [x] Audit existing stack replacement and error rollback tests to avoid duplication.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add the combined operator-failure regression to existing `vm/vm_test.go`.
+- [x] Add `TestExecuteOperatorFailureRestoresContextAfterStackMutation` to existing `vm/vm_test.go`.
 - [ ] Run gofmt and focused VM test if execution is available; otherwise mark unverified.
 - [ ] Run `go test ./...` if execution is available; do not claim success without actual output.
-- [ ] Inspect GitHub Actions; CI failure does not block continued development.
-- [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [ ] Inspect GitHub Actions; initial push-workflow lookup for test commit `1e9b737ea43154a91ed6d24260adaa119101e427` returned no runs; follow-up inspection pending.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 The test must distinguish stack identity restoration from transactional data rollback: context pointers and dictionary-stack entries are restored, while already completed operand-stack effects remain visible on the original stack.
