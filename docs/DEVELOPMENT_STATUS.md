@@ -1413,4 +1413,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中于 `lexer/lexer_test.go`，没有新增测试文件或顶层测试函数；无生产代码修改。
 - [x] 计划：`docs/plans/2026-12-18-lexer-binary-error-recovery-increment-182.md`。
 - [ ] gofmt、Lexer 定向测试、`go test ./...`、独立覆盖率、Race / Fuzz / Vet：待真实执行；本增量尚未验证，不宣称通过。
-- 测试提交：`f5850b293ad4d8bfb186892df8ffb6fbc47a964a`；计划提交：待记录。
+- 测试提交：`f5850b293ad4d8bfb186892df8ffb6fbc47a964a`；计划提交：`e250aa2523816166f748390bc6f5e6865e37b264`。
