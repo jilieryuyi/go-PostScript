@@ -1467,3 +1467,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - 复核 Increment 63 后发现其测试矩阵与既有 TestBinaryObjectNodeRejectsInvalidLengthMetadata 完全重复，已删除重复函数，避免无意义扩大测试文件。
 - 将九种非法元数据的具体 SyntaxError 消息断言合并进原测试。无生产代码改动、无新增测试文件；Go tests / coverprofile 未实际执行。
+
+## 2026-12-18 — Parser branch audit increment 65
+
+- 重新审计 parser/parser.go 与 parser/parser_test.go。主要分支组已有对应测试主题，包括 token dispatch、composite rollback/depth、BOS object/reference graph、payload cloning、Parse cache/concurrency。
+- 为避免重复堆积测试，本轮不添加测试或生产代码；将静态审计结果及覆盖率证据边界归档。静态对应不能证明语句已执行，仍需真实 coverprofile。
