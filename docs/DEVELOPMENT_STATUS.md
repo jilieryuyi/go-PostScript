@@ -1,3 +1,18 @@
+### Increment 88 — CI 原始记录
+
+- Runner Diagnostic Run `50285373447`（#1216），Job `155101832182`：failure，`steps=null`、`logs_url=null`。
+- Go CI Run `50285373612`（#1602），Job `155101833615`：failure，`steps=null`、`logs_url=null`。
+- 无 Go 命令输出或 coverage artifact；测试执行和覆盖率验收仍待办。
+
+### Increment 88 — CI 验证状态
+
+- [x] 复核 Runner Diagnostic #1216 / Go CI #1602。
+- [x] 确认两个 Job 均无 steps 和日志 URL。
+- [ ] gofmt / go test ./parser / go test ./...：未取得真实执行结果。
+- [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：b440d2621fa3704ec02b91de6f7ac536feecf8a6；计划：docs/plans/2026-12-18-parser-coverage-increment-88.md。
+
 ## 2026-12-18 Parser 共享嵌套 BOS 子树增量 88
 
 - [x] 审计已有共享引用与 cycle 测试，确认已有共享标量目标覆盖。
