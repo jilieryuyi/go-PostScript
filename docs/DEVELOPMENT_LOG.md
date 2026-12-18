@@ -1627,3 +1627,4 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 测试集中于 vm/vm_test.go，新增共享存储、搜索、anchorsearch、eq/ne、错误栈保留和搜索容量测试。
 - 未执行本地 gofmt / go test / race / vet / fuzz / coverprofile；CI 诊断后续补录。
 - Increment 84 CI 诊断：Go CI `50273493390` / Runner Diagnostic `50273493583` 均 `runner_id=0`、`steps=0`；容器无法解析 github.com，未执行 gofmt / go test / race / vet / fuzz / coverprofile。
+- Increment 84 最新 CI：Go CI `50273708523` / Runner Diagnostic `50273708536` 均未启动 Runner（`runner_id=0`、`steps=0`）；新增 string putinterval 和空搜索边界测试；本地 gofmt / go test / race / vet / fuzz / coverprofile 未执行。
