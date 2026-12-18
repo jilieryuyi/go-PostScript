@@ -18,14 +18,19 @@ Make dictionary-stack APIs and inspection operators return deterministic errors 
 
 ## Checklist
 - [x] Audit dictionary stack and operator nil/malformed-state handling.
-- [ ] Implement dictionary-stack entry validation.
-- [ ] Harden Lookup and Find against nil entries.
-- [ ] Harden countdictstack and dictstack preconditions.
-- [ ] Restore InitializeDictionaries documentation placement.
-- [ ] Add regression tests for nil entries and incomplete contexts.
-- [ ] Archive status and development log.
-- [ ] Run gofmt, focused VM tests, and go test ./... if execution environment permits; report only actual results.
+- [x] Implement dictionary-stack entry validation.
+- [x] Harden Lookup and Find against nil entries.
+- [x] Harden countdictstack and dictstack preconditions.
+- [x] Restore InitializeDictionaries documentation placement.
+- [x] Add regression tests for nil entries and incomplete contexts.
+- [x] Archive status and development log.
+- [ ] Run gofmt, focused VM tests, and go test ./...; blocked because this execution environment cannot resolve github.com to obtain the repository.
 - [ ] Inspect CI job steps; infrastructure failure remains non-blocking.
 
 ## Validation policy
 No passing tests are claimed without actual execution output. Tests stay grouped in vm/vm_test.go.
+
+
+## Execution and CI record
+- Attempted local clone and focused test execution, but network DNS failed: `Could not resolve host: github.com`. No local source checkout was obtained, so gofmt and Go tests were not run.
+- GitHub Actions was not used as a substitute for local validation in this increment; prior runs have been failing with absent job steps. Test status remains unverified.
