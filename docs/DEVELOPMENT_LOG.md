@@ -909,3 +909,14 @@
 - Plan: docs/plans/2026-12-18-bos-empty-character-data-boundary-increment-177.md.
 - Test commits: 4b05f2d6273933c5693eab7c9a7a14d6bf755559 and 4e33929e460b64e3cbe5587474687497fd4e4519; plan commit: 086ba880ad9f6c7ad349a56ff38fa94e0dd48442.
 - Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
+
+
+### Increment 178 — BOS shared character storage end-to-end
+
+- Added TestParseBOSSharedCharacterStorageEndToEnd in parser/parser_test.go.
+- Two String records share the same character-data range [24,28); a LiteralName references the overlapping suffix [26,28).
+- Runs token variants 128–131 and asserts AST values `abcd`, `abcd`, and `cd`.
+- Character data ends exactly at the declared BOS sequence boundary. Reuses bosParserObject; no production code changes or new test files.
+- Plan: docs/plans/2026-12-18-bos-shared-character-storage-increment-178.md.
+- Test commit: 8b3b663228dbf016c668f37c687b77aed05360e0; plan commit: 97998f42de5b311be55d027701a4d384075387aa.
+- Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
