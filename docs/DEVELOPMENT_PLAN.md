@@ -66,3 +66,15 @@
 - [x] Archive incremental plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 104 — restore multiple nested caller-owned path marks
+
+- [x] Review increment 103 single-frame false-mark coverage and identify missing multi-frame restoration case.
+- [x] Seed caller-owned false marks for root and nested array frames, plus unrelated true/false entries.
+- [x] Trigger a malformed deepest-level sibling and assert exact key/value restoration after unwind.
+- [x] Repair the deepest sibling and retry with the same map; assert exact restoration and AST values 29/31.
+- [x] Extend existing `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure` in `parser/parser_test.go`; no new test file.
+- [x] Archive plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
