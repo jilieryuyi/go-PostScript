@@ -1645,3 +1645,5 @@
 - 测试集中追加到 `vm/vm_test.go`，覆盖过程字面量、显式 exec、字典过程调用、可执行数组、绑定稳定性、嵌套绑定和容量/类型错误。
 - 计划归档：`docs/plans/2026-12-18-vm-exec-bind-increment-81.md`。
 - 尚未运行 gofmt、go test、race、vet、fuzz 或 coverprofile；不能宣称测试通过。Lexer / Parser 100% 语句覆盖率仍待实测验收。
+
+- Increment 81 CI：Go CI `50271127223` / Runner Diagnostic `50271127206` 均在 job 启动前失败（`runner_id=0`、`steps=0`）。当前容器有 Go 1.23.2，但无法解析/连接 github.com，无法获取仓库进行本地 gofmt 和测试；不将其记作源码测试失败或通过。
