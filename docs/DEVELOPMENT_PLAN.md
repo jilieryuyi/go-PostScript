@@ -1348,3 +1348,12 @@
 - [x] Verify each wrapper preserves its own source span and materialized AST nodes do not alias.
 - [x] Archive plan: `docs/plans/2026-12-19-parser-repeated-bos-token-expansion-isolation-increment-246.md`.
 - [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
+
+
+## Increment 247 — overlapping BOS token success/failure isolation
+- [x] Audit existing overlapping object-table snapshot and BOS failure rollback coverage.
+- [x] Add `TestParseOverlappingBOSTokensIsolatesSuccessFromLaterFailure` to the existing Parser test file.
+- [x] Verify two token sequences retain overlapping snapshot backing while remaining detached from caller-owned storage.
+- [x] Verify first-token AST success survives a malformed second token; second-token error position and cursor remain stable.
+- [x] Archive plan: `docs/plans/2026-12-19-parser-overlapping-bos-success-failure-isolation-increment-247.md`.
+- [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
