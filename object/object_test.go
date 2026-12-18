@@ -4975,3 +4975,88 @@ func TestDictionaryCopyFromRepeatedNumericAliasesNormalizeAtCapacityBoundaries(t
 		t.Fatalf("second snapshot changed after failed merge: %#v", secondSnapshot)
 	}
 }
+
+
+func TestDictionaryCopyFromNumericExtremeBoundariesAndInvalidNaNAreAtomic(t *testing.T) {
+	destination, err := NewDictionary(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	minInteger := Object{Kind: IntegerKind, Value: int64(math.MinInt64)}
+	maxInteger := Object{Kind: IntegerKind, Value: int64(math.MaxInt64)}
+	adjacentInteger := Object{Kind: IntegerKind, Value: int64((1 << 53) + 1)}
+	roundedReal := Object{Kind: RealKind, Value: float64(1 << 53)}
+	minReal := Object{Kind: RealKind, Value: -0x1p63}
+	upperReal := Object{Kind: RealKind, Value: 0x1p63}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(key Object, n int64) Entry { return Entry{Key: key, Value: value(n)} }
+	assertEntries := func(label string, dictionary *Dictionary, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+	}
+
+	for _, item := range []Entry{
+		entry(minInteger, 1),
+		entry(maxInteger, 2),
+		entry(adjacentInteger, 3),
+		entry(roundedReal, 4),
+	} {
+		if err := destination.Put(item.Key, item.Value); err != nil {
+			t.Fatalf("destination Put(%#v): %v", item.Key, err)
+		}
+	}
+
+	// MinInt64 and -2^63 are the same key; 2^53 and 2^53+1 are
+	// different; +2^63 must not alias MaxInt64.
+	source.entries = []Entry{
+		entry(minReal, 10),
+		entry(Object{Kind: RealKind, Value: float64(1 << 53)}, 20),
+		entry(upperReal, 30),
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom numeric extremes: %v", err)
+	}
+	assertEntries("merged numeric extremes", destination,
+		entry(minInteger, 10),
+		entry(maxInteger, 2),
+		entry(adjacentInteger, 3),
+		entry(roundedReal, 20),
+		entry(upperReal, 30))
+	if destination.Len() != destination.Capacity() {
+		t.Fatalf("Len/Capacity = %d/%d, want exact capacity", destination.Len(), destination.Capacity())
+	}
+	for _, item := range []struct {
+		key  Object
+		want int64
+	}{
+		{minInteger, 10}, {minReal, 10},
+		{maxInteger, 2}, {upperReal, 30},
+		{adjacentInteger, 3}, {roundedReal, 20},
+	} {
+		got, found, err := destination.Get(item.key)
+		if err != nil || !found || got.Value != item.want {
+			t.Fatalf("Get(%#v) = %#v found=%v err=%v, want %d", item.key, got, found, err, item.want)
+		}
+	}
+
+	before := destination.Entries()
+	backing := &destination.entries[0]
+	length, capacity := len(destination.entries), cap(destination.entries)
+	source.entries = []Entry{
+		entry(minInteger, 100),
+		{Key: Object{Kind: RealKind, Value: math.NaN()}, Value: value(200)},
+	}
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom accepted NaN in an internally assembled source snapshot")
+	}
+	assertEntries("after rejected NaN source", destination, before...)
+	if len(destination.entries) != length || cap(destination.entries) != capacity || &destination.entries[0] != backing {
+		t.Fatalf("destination storage changed after NaN rejection: len=%d cap=%d", len(destination.entries), cap(destination.entries))
+	}
+}
