@@ -886,8 +886,7 @@ func TestArrayOperatorsSupportConvertedChildArrays(t *testing.T) {
 	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(0)})
 	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(6)})
 	if err:=registry.Execute("put",context);err!=nil { t.Fatal(err) }
-	updated,err:=context.OperandStack.At(0)
-	if err!=nil||updated.Children[0].Value!=int64(6) { t.Fatalf("child-array put = %#v, %v",updated,err) }
+	if value.Children[0].Value!=int64(6) { t.Fatalf("child-array put = %#v",value.Children[0]) }
 }
 
 func TestArrayCopyRejectsShortDestinationWithoutConsumingOperands(t *testing.T) {
