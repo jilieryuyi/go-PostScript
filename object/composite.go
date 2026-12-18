@@ -23,7 +23,9 @@ func NewArray(length int) (*Array, error) {
 	if length < 0 {
 		return nil, fmt.Errorf("object: negative array length %d", length)
 	}
-	return &Array{values: make([]Object, length), access: ReadWrite}, nil
+	values := make([]Object, length)
+	for i := range values { values[i] = Object{Kind: NullKind} }
+	return &Array{values: values, access: ReadWrite}, nil
 }
 
 // ArrayFrom creates an array initialized from a copy of values.
