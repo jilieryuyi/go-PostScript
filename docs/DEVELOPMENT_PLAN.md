@@ -1137,3 +1137,12 @@
 - [x] 无新增测试文件、无生产代码修改；本轮属于覆盖扩展，未发现可复现生产缺陷。
 - [ ] gofmt、`go test ./lexer`、`go test ./...`、Race / Vet / 覆盖率：未执行，测试未验证。
 - [ ] CI 结果待检查。
+
+
+### Increment 222 — Lexer token-kind stringification
+
+- [x] Audited the `Kind.String` switch and confirmed no direct test existed.
+- [x] Added `TestKindStringCoversDeclaredAndUnknownKinds` to the existing `lexer/lexer_test.go`, covering all declared kinds and the unknown-value fallback.
+- [x] No production code changed; no new test file created.
+- [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Incremental plan archived at `docs/plans/2026-12-18-lexer-token-kind-stringification-increment-222.md`.
