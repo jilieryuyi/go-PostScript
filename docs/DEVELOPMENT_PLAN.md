@@ -1286,3 +1286,13 @@ go test -cover ./...
 - P71-01 至 P71-06：已完成。新增 `parser.ParseSourceWithSystemNameResolver(source, resolver)`，让二进制 PostScript 的编码系统名称解析也可通过统一源码 API 完成；原 `ParseSource` 委托新 API 并使用 nil resolver，保持未解析名称的既有表示。将既有 `TestParseResolvedBOSSystemNamesEndToEnd` 改为调用公开 API，验证 Type 3 可执行名称与 Type 6 立即求值名称；README 中英文同步更新。无新增测试文件、无外部依赖。
 - P71-07：待执行；Go CI `50266905188` 与 Runner Diagnostic `50266904926` 均失败且 job 无 steps，Go 测试、gofmt、race、vet、fuzz 未运行。
 - P71-08：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
+
+
+## 增量计划 2026-12-18-72：PostScript 对象模型转换层
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-72.md`
+
+- P72-01 至 P72-06：已完成。新增独立 `object` 包，提供 Kind / Object / Program 与 `object.Convert(*parser.Program)`。转换保留标量类型、名称字面量/可执行属性、复合对象层级、字典原始操作数顺序、源码位置和编码系统名称；校验 token payload / composite token，并限制递归深度，避免异常 AST 图导致无限递归。测试集中于新模块 `object/object_test.go`，覆盖标量和复合类型、属性、源码位置、编码名称、空程序、错误 payload、错误 composite token、null/mark 和循环 AST 防护。README 中英文说明对象模型及不执行语义。
+- P72-07：待执行。Go CI `50267259545` 与 Runner Diagnostic `50267259472` 失败且 job 无 steps；本地 Go 测试、race、vet、fuzz、gofmt 及覆盖率未执行。
+- P72-08：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
+- 对象模型只建立结构转换边界；字典键值配对、名称查找、过程执行与 VM 语义仍待开发。
