@@ -5926,3 +5926,21 @@ func TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens(t *testing
 		t.Fatal("cross-token capacity-tail alias was not preserved")
 	}
 }
+
+func TestNewWithMaxDepthUsesDefaultForNonPositiveValues(t *testing.T) {
+	for _, requested := range []int{0, -1, -256} {
+		t.Run(fmt.Sprintf("requested_%d", requested), func(t *testing.T) {
+			parser := NewWithMaxDepth(nil, requested)
+			if parser.maxDepth != 256 {
+				t.Fatalf("maxDepth = %d, want default 256 for requested value %d", parser.maxDepth, requested)
+			}
+		})
+	}
+}
+
+func TestNewUsesDefaultMaxDepth(t *testing.T) {
+	parser := New(nil)
+	if parser.maxDepth != 256 {
+		t.Fatalf("New maxDepth = %d, want default 256", parser.maxDepth)
+	}
+}
