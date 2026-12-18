@@ -3459,6 +3459,64 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("repaired multi-wrapper sibling = %#v, want integer 41", lastMultiWrapperSibling)
 	}
 
+
+	// A three-node strongly connected component has overlapping back-edges:
+	// A -> B -> C -> {A, B}. Each root sibling enters the same component at
+	// a different node. A malformed sibling after all three expansions
+	// exercises deferred path cleanup across nested and cross-linked cycles.
+	crossLinkedSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 4}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 999, Length: 1}},
+		},
+	}
+	crossLinkedPath := map[int]bool{70: true, 71: false}
+	wantCrossLinkedPath := map[int]bool{70: true, 71: false}
+	assertCrossLinkedPath := func(stage string) {
+		t.Helper()
+		if len(crossLinkedPath) != len(wantCrossLinkedPath) {
+			t.Fatalf("%s changed caller path keys: got %#v, want %#v", stage, crossLinkedPath, wantCrossLinkedPath)
+		}
+		for index, want := range wantCrossLinkedPath {
+			if got, exists := crossLinkedPath[index]; !exists || got != want {
+				t.Fatalf("%s path[%d] = %v (exists=%v), want %v; full path %#v", stage, index, got, exists, want, crossLinkedPath)
+			}
+		}
+	}
+	if _, err := binaryObjectNode(crossLinkedSequence, 0, crossLinkedPath, 1, position, position, 12); err == nil {
+		t.Fatal("expected trailing invalid reference after expanding cross-linked cycle component")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+		t.Fatalf("cross-linked cycle error = %#v, want out-of-sequence SyntaxError", err)
+	}
+	assertCrossLinkedPath("cross-linked range failure")
+
+	crossLinkedSequence.Objects[4] = lexer.BinaryObject{Type: 1, Value: int64(43)}
+	crossLinkedNode, err := binaryObjectNode(crossLinkedSequence, 0, crossLinkedPath, 1, position, position, 12)
+	if err != nil {
+		t.Fatalf("cross-linked cycle retry failed: %v", err)
+	}
+	assertCrossLinkedPath("cross-linked successful retry")
+	if crossLinkedNode.Kind != ArrayNode || len(crossLinkedNode.Children) != 4 {
+		t.Fatalf("cross-linked root = %#v, want three SCC entries and one atom", crossLinkedNode)
+	}
+	assertCrossLinkedEntry := func(label string, entry Node) {
+		t.Helper()
+		if entry.Kind != ArrayNode || len(entry.Children) == 0 {
+			t.Errorf("%s = %#v, want expanded array entry", label, entry)
+		}
+	}
+	assertCrossLinkedEntry("entry A", crossLinkedNode.Children[0])
+	assertCrossLinkedEntry("entry B", crossLinkedNode.Children[1])
+	assertCrossLinkedEntry("entry C", crossLinkedNode.Children[2])
+	lastCrossLinked := crossLinkedNode.Children[3]
+	if lastCrossLinked.Kind != AtomNode || lastCrossLinked.Token.Kind != lexer.Integer ||
+		lastCrossLinked.Token.Value != int64(43) {
+		t.Fatalf("repaired cross-linked sibling = %#v, want integer 43", lastCrossLinked)
+	}
+
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
