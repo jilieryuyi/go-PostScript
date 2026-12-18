@@ -165,3 +165,5 @@
 - Reused `lexer/lexer_test.go`; no production changes or new test files.
 - Plan: docs/plans/2026-12-18-lexer-coverage-increment-133.md.
 - Test execution and independent Lexer / Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+- Verification update: Go 1.23.2 is present, but source checkout failed on GitHub DNS. Go CI #1661 returned a failed job with no steps and its log endpoint returned NOT_FOUND; Runner Diagnostic #1275 failed. No test execution or coverage percentage is established.
