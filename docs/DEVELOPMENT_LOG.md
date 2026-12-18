@@ -2636,3 +2636,9 @@
 - Plan: `docs/plans/2026-12-19-dictionary-snapshot-copy-isolation-increment-311.md`.
 - Test commit: `9b600aa651e1873b04a833b0a20432a5f5ee6ba2`.
 - Validation: local gofmt, focused object tests, and `go test ./...` have not been executed and remain unverified.
+
+
+### Increment 311 — CI follow-up
+- Go CI run 50359870770 and Runner Diagnostic run 50359870726 both concluded failure.
+- Jobs 155358839317 and 155358837556 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
+- Local gofmt, focused object tests, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
