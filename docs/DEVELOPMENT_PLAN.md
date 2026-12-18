@@ -1434,3 +1434,13 @@
 - [x] No production change and no new test file; the increment is an integration regression guard, not a claim of new operator behavior.
 - [ ] Local gofmt and Go tests were not run; the current environment cannot reach GitHub. No test-pass claim is made.
 - CI status for the new commit is pending at the time of this record; CI failures remain non-blocking.
+
+
+## Increment 256 — dictionary access operator atomicity
+- [x] Audited dictionary access enforcement and VM operator paths. Core dictionary Get/Put already enforces access modes; the gap was missing operator-level state-preservation regression coverage.
+- [x] Added `TestDictionaryAccessFailuresPreserveOperatorOperands` to existing `vm/vm_test.go`.
+- [x] Covers `def` and `store` rejection on readonly dictionaries, preservation of both operands, and preservation of the pre-existing dictionary value.
+- [x] Covers `load` and `where` rejection on executeonly/noaccess dictionaries, preserving the literal-name operand.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt and focused/full Go tests were not executed in this environment; no passing test claim is made.
+- CI status is checked after the test commit; runner failures remain non-blocking.
