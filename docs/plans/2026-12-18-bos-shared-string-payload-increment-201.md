@@ -15,10 +15,10 @@ Lock down string payload sharing and empty-string handling without assuming undo
 
 ## Checklist
 
-- [ ] Add focused shared/empty string tests for four encodings.
+- [x] Add focused shared/empty string tests for four encodings.
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
-- [ ] Update development plan, status, and log.
+- [x] Update development plan, status, and log.
 - [ ] Record CI evidence; infrastructure failure does not block progress.
 - [ ] Commit all increment artifacts on `main`.
 
