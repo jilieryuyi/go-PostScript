@@ -1029,3 +1029,32 @@ func TestEqualityComparesNumbersScalarsAndCompositeIdentity(t *testing.T) {
 	if err:=registry.Execute("ne",context);err!=nil { t.Fatal(err) }
 	if got,_:=context.OperandStack.Pop();got.Kind!=object.BooleanKind||got.Value!=true { t.Fatalf("ne result = %#v",got) }
 }
+
+
+func TestInterpreterNormalizesSourceStringLiteralsForRuntimeMutation(t *testing.T) {
+	context,_:=NewExecutionContext(16,2,100)
+	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),16)
+	if err!=nil { t.Fatal(err) }
+	program:=&object.Program{Objects:[]object.Object{
+		{Kind:object.StringKind,Value:"abc"},
+		{Kind:object.NameKind,Value:"dup",Executable:true},
+		{Kind:object.IntegerKind,Value:int64(1)},
+		{Kind:object.IntegerKind,Value:int64('Z')},
+		{Kind:object.NameKind,Value:"put",Executable:true},
+	}}
+	if err:=interpreter.Execute(program);err!=nil { t.Fatal(err) }
+	value,err:=context.OperandStack.Pop()
+	if err!=nil { t.Fatal(err) }
+	str,ok:=value.Value.(*object.String)
+	if value.Kind!=object.StringKind||!ok { t.Fatalf("runtime string literal was not normalized: %#v",value) }
+	if got,err:=str.Text();err!=nil||got!="aZc" { t.Fatalf("mutated source literal = %q, %v",got,err) }
+}
+
+func TestSearchPreflightsResultStackCapacity(t *testing.T) {
+	context,_:=NewExecutionContext(3,2,20)
+	source:=object.StringFromText("abc")
+	_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:source})
+	_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:object.StringFromText("b")})
+	if err:=NewStandardOperatorRegistry().Execute("search",context);!errors.Is(err,ErrStackOverflow) { t.Fatalf("search overflow error = %v",err) }
+	if context.OperandStack.Len()!=2 { t.Fatalf("search consumed operands on overflow: depth %d",context.OperandStack.Len()) }
+}
