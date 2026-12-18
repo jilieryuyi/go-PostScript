@@ -4211,3 +4211,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 Dictionary 测试及 go test ./... 尚未实际执行，运行验证未确认。
 - [x] 计划归档：docs/plans/2026-12-19-dictionary-copy-composite-slice-sharing-increment-375.md。
 - [ ] CI push 运行结果待检查；不因 CI 故障阻塞后续开发。
+
+
+### Increment 376 — Dictionary CopyFrom Children 追加边界
+- [x] 在 object/object_test.go 现有模块测试文件中增加分组子测试，不新增测试文件。
+- [x] 覆盖共享容量内 append：追加只改变当前 slice header 的长度，另一侧可通过 reslice 观察共享底层数组写入。
+- [x] 覆盖超过容量 append：触发重新分配后，后续元素修改与旧底层数组隔离。
+- [x] 未修改生产代码，明确该行为属于浅拷贝，不同步不同 Object 的 slice header。
+- [ ] gofmt、Dictionary 定向测试和 go test ./... 尚未实际执行，运行验证未确认。
+- [ ] push CI 结果待检查；CI 基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-copy-children-append-boundaries-increment-376.md。
