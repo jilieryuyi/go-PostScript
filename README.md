@@ -398,3 +398,11 @@ The VM now bootstraps `systemdict` and `userdict` when an interpreter is created
 ## 标准字典初始化
 
 创建解释器时，如果字典栈为空且容量足以容纳两个标准字典，VM 会自动初始化 `systemdict` 和 `userdict`。`systemdict` 保存可执行运算符对象，`userdict` 位于其上方，因此用户定义优先于内置运算符。`systemdict` / `userdict` 运算符可将对应字典压入操作数栈。调用方预先建立的非空字典栈不会被替换。
+
+## Procedure execution and binding
+
+Procedure syntax creates an executable procedure object but does not invoke it when encountered in source. The VM now keeps procedure literals on the operand stack, supports `exec` for procedures and executable arrays, and invokes procedures resolved through executable names. The `bind` operator recursively replaces executable names in nested procedures when dictionary lookup resolves them to built-in operator objects. Literal names and unresolved/non-operator names remain unchanged. Execution scheduling is bounded by the configured execution-stack limit.
+
+## 过程执行与名称绑定
+
+过程语法会构造可执行过程对象，但源代码读取到过程字面量时不会立即执行，而是将过程压入操作数栈。VM 新增 `exec`，支持执行过程和可执行数组；可执行名称解析到过程对象时也会调度其内容。`bind` 递归处理嵌套过程，将当前字典查找可解析为内置运算符对象的可执行名称替换为运算符对象，字面名称及未解析/非运算符名称保持不变。过程调度受执行栈容量限制。
