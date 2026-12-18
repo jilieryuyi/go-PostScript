@@ -13,7 +13,7 @@ Exercise exact duplicate references, contained subranges, reverse/non-monotonic 
 | P181-03 | Add contained and reverse-order references | Completed (written) | LiteralName `[45,47)`, ImmediatelyEvaluatedName `[46,48)`, followed by executable Name `[48,50)` |
 | P181-04 | Assert AST values and execution attributes | Completed (written) | `abcd`, `abcd`, `bc`, `cd`, `ef`; executable Name remains executable |
 | P181-05 | Exercise all four BOS encodings | Completed (written) | Token variants 128–131 |
-| P181-06 | Archive plan and update tracking docs | In progress | Roadmap, status and log must be committed |
+| P181-06 | Archive plan and update tracking docs | Completed | Plan, roadmap, status, and log committed |
 | P181-07 | Execute formatting and Go tests | Pending | Must be run in a Go environment; no unsupported pass claims |
 
 ## Implementation
