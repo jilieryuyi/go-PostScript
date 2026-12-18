@@ -86,7 +86,7 @@ func (a *Array) Slice(start, end int) (*Array, error) {
 	if start < 0 || end < start || end > len(a.values) {
 		return nil, fmt.Errorf("object: invalid array slice [%d,%d) for length %d", start, end, len(a.values))
 	}
-	return &Array{values: a.values[start:end], access: ReadWrite}, nil
+	return &Array{values: a.values[start:end], access: a.access}, nil
 }
 
 func (a *Array) Values() ([]Object, error) {
@@ -169,7 +169,7 @@ func (s *String) Slice(start, end int) (*String, error) {
 	if start < 0 || end < start || end > len(s.bytes) {
 		return nil, fmt.Errorf("object: invalid string slice [%d,%d) for length %d", start, end, len(s.bytes))
 	}
-	return &String{bytes: s.bytes[start:end], access: ReadWrite}, nil
+	return &String{bytes: s.bytes[start:end], access: s.access}, nil
 }
 
 func (s *String) Bytes() ([]byte, error) {
