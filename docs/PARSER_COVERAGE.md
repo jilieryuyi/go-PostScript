@@ -215,3 +215,5 @@
 - Checked decoded value, raw token text, EOF offset, and token boundaries in `TestLexASCII85EmptyAndFollowingTokenPositions` in `lexer/lexer_test.go`.
 - No production code changed. Plan: `docs/plans/2026-12-18-lexer-coverage-increment-138.md`.
 - Test execution and coverprofiles are pending; 100.0% statement coverage remains unmeasured.
+
+- Verification update for Increment 138: Go CI #1667 and Runner Diagnostic #1281 failed without job steps or logs_url. Local checkout remains blocked by GitHub DNS. No tests or coverprofiles are established; 100.0% statement coverage remains unmeasured.
