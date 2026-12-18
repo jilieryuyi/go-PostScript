@@ -73,3 +73,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production code or new test file added.
 - [ ] Tests have not been executed; no passing result is claimed.
 - CI: pending lookup; failures do not block unrelated work.
+
+- Batch 12 CI: no run for the increment commit is currently visible; latest visible Go CI Run #2217 is for the previous commit and failed. No pass is claimed.

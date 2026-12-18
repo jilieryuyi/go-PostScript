@@ -16,7 +16,8 @@ Verify PostScript string `putinterval` semantics for overlapping shared-storage 
 - [x] Archive this incremental plan.
 - [x] Add grouped overlap and ReadOnly-destination atomicity tests to `vm/vm_test.go`.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; execution remains unverified through the current GitHub connection.
-- [ ] Inspect CI for this increment and record its actual conclusion.
+- [x] Inspect CI for this increment and record its actual conclusion.
+- No workflow run for commit cb3a0e666d387fe50ef643012cd1c5f96964febe is visible in the latest Actions listing; the latest visible Go CI remains Run #2217 for the previous commit and failed. New-increment CI status is therefore unavailable, not passed.
 
 ## Test organization
 Keep all VM String operator coverage in the existing `vm/vm_test.go` module test file.
