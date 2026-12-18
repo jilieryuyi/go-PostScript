@@ -96,3 +96,13 @@
 - 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-104.md`。
 - gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+
+## 2026-12-18 — Parser restore caller path state after cycle depth rejection increment 105
+
+- 扩展既有路径恢复测试，构造双数组互循环 0→1→0；调用方预置 index 0、1 的 false 标记，并额外预置 index 90=true、91=false。
+- maxDepth 2 时循环闭合节点在深度 3 触发深度错误；断言 SyntaxError 消息，并检查错误展开后所有 key 的存在性和值完全保留。
+- 使用同一对象图、同一 path map 将 maxDepth 提高至 3 重试，验证互循环有限闭合且调用方状态不变。
+- 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-105.md`。
+- gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
