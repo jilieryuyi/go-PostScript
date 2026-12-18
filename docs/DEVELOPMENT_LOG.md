@@ -1,3 +1,11 @@
+## 2026-12-18 — exec operator and reference-backed array atomicity
+
+- 审查 `operatorExec`：`scheduleObject` 成功后才弹出操作数；访问失败时应保留原对象。
+- 将引用型数组 ExecuteOnly/NoAccess 测试改为通过 `exec` 操作符执行。ExecuteOnly 数组计算 6+7=13；NoAccess 数组拒绝执行且原数组仍留在操作数栈顶，同时执行栈清空。
+- 测试集中在 `vm/vm_test.go`，无生产代码改动、无新增测试文件。提交 `3a5d7bf46833c4a197c4290687483f190482ef0d`。
+- Go CI #1575 Run `50278319289` Job `155077850213` failure 且 steps=null，无实际测试执行证据；Runner Diagnostic #1189 待复核。
+- Lexer/Parser 覆盖率未测量，100% 目标未验收。计划：`docs/plans/2026-12-18-development-increment-06.md`。
+
 ## 2026-12-18 — Reference-backed executable array access tests
 
 - 审查 `scheduleObject` 中 Array.Value 引用型数组路径及 `object.Array.ExecutableValues` 权限规则。
