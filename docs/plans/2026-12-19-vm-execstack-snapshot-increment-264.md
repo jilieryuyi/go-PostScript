@@ -26,3 +26,10 @@ Expose a stable snapshot of pending execution work through the standard VM opera
 
 ## Validation
 The previous increment's Go CI and Runner Diagnostic jobs failed with empty step lists. This increment's formatting and tests remain unverified until actual command output is available. CI runner failures remain non-blocking.
+
+
+## CI validation record
+- Test commit: `7d5b3d112173290df4c76002253685f07a717183`.
+- Go CI run `50340313467` (job `155290821880`) failed with an empty steps list.
+- Runner Diagnostic run `50340313418` (job `155290821379`) failed with an empty steps list.
+- Neither job executed a Go test command. gofmt, focused VM tests, and `go test ./...` remain unverified; no pass is claimed. Runner failures are non-blocking.
