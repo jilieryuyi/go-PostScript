@@ -6320,6 +6320,7 @@ func TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder(t *te
 	literalAlpha := Object{Kind: LiteralNameKind, Value: "alpha"}
 	executableAlpha := Object{Kind: NameKind, Value: "alpha"}
 	stringBeta := Object{Kind: StringKind, Value: "beta"}
+	literalBeta := Object{Kind: LiteralNameKind, Value: "beta"}
 	immediateAlpha := Object{Kind: ImmediateNameKind, Value: "alpha"}
 	integerKey := Object{Kind: IntegerKind, Value: int64(4)}
 	realKey := Object{Kind: RealKind, Value: float64(4)}
@@ -6362,11 +6363,11 @@ func TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder(t *te
 		entry(literalAlpha, value(10)),
 		entry(integerKey, value(20)),
 		entry(markerKey, value(3)),
-		entry(literalAlphaForBeta(), value(30)),
+		entry(literalBeta, value(30)),
 	)
 
 	// Delete each existing key through a different equivalent representation.
-	if deleted, found, err := dictionary.Delete(stringAlphaKey()); err != nil || !found || deleted.Value != int64(10) {
+	if deleted, found, err := dictionary.Delete(Object{Kind: StringKind, Value: "alpha"}); err != nil || !found || deleted.Value != int64(10) {
 		t.Fatalf("Delete(string alpha) = %#v found=%v err=%v", deleted, found, err)
 	}
 	if deleted, found, err := dictionary.Delete(realKey); err != nil || !found || deleted.Value != int64(20) {
@@ -6398,13 +6399,13 @@ func TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder(t *te
 	for _, key := range []Object{literalAlpha, executableAlpha, immediateAlpha, Object{Kind: StringKind, Value: "alpha"}} {
 		got, found, err := dictionary.Get(key)
 		if err != nil || !found || got.Value != int64(11) {
-			t.Fatalf("Get(%s alias) = %#v found=%v err=%v, want 11", key.Kind, got, found, err)
+			t.Fatalf("Get(%v alias) = %#v found=%v err=%v, want 11", key.Kind, got, found, err)
 		}
 	}
 	for _, key := range []Object{integerKey, realKey} {
 		got, found, err := dictionary.Get(key)
 		if err != nil || !found || got.Value != int64(21) {
-			t.Fatalf("Get(%s numeric alias) = %#v found=%v err=%v, want 21", key.Kind, got, found, err)
+			t.Fatalf("Get(%v numeric alias) = %#v found=%v err=%v, want 21", key.Kind, got, found, err)
 		}
 	}
 	if !reflect.DeepEqual(initialSnapshot, []Entry{
@@ -6416,10 +6417,3 @@ func TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder(t *te
 	}
 }
 
-func literalAlphaForBeta() Object {
-	return Object{Kind: LiteralNameKind, Value: "beta"}
-}
-
-func stringAlphaKey() Object {
-	return Object{Kind: StringKind, Value: "alpha"}
-}
