@@ -1589,3 +1589,13 @@
 - 测试集中在 `vm/vm_test.go`；README 中英文说明已更新。没有增加散落的模块测试文件。
 - Go CI `50268679458`、Runner Diagnostic `50268679350` 已触发，归档时仍排队；Go 测试、gofmt、race、vet、fuzz 和 coverprofile 尚未验证。Lexer / Parser 100% 语句覆盖率未验收。
 - 归档：`docs/plans/2026-12-18-parser-coverage-increment-75.md`。
+
+
+## 2026-12-18 — Core operator registry increment 76
+
+- 新增 `vm/operator.go`：可扩展 OperatorRegistry，标准运算符包括 dup / exch / pop / clear / add / sub / mul / div。
+- 每次执行已注册运算符前扣减一次预算；未知运算符不消耗预算。栈与数值运算在校验失败时保持操作数栈不变。
+- 整数加减乘采用精确大整数中间结果，结果在 int64 范围内保留整数类型，溢出时提升为 Real；除法返回 Real。
+- 测试集中追加到 `vm/vm_test.go`，README 与增量计划同步更新。
+- Go CI `50269113932`、Runner Diagnostic `50269113824` 均失败且 job `steps: null`；本地 clone 也因 github.com DNS 解析失败。未执行 gofmt / go test / race / vet / fuzz / coverprofile。Lexer / Parser 100% 语句覆盖率未验收。
+- 归档：`docs/plans/2026-12-18-parser-coverage-increment-76.md`。
