@@ -1251,3 +1251,10 @@
 - [x] Kept the test in `parser/parser_test.go`; no new test file or production change.
 - [x] Archived plan: `docs/plans/2026-12-18-parser-resolver-source-error-increment-233.md`.
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, Race / Vet, and coverage remain unexecuted.
+
+### Increment 234 — nil system-name resolver API equivalence
+- [x] Added `TestParseSourceNilResolverMatchesDefaultAPI` in `parser/parser_test.go`.
+- [x] Verified `ParseSource` and `ParseSourceWithSystemNameResolver(source, nil)` produce deeply equal ASTs for unresolved Type 3 executable/literal names and a Type 6 immediately evaluated name.
+- [x] Verified encoded indices, literal bits, token kinds, and AST execution attributes.
+- [x] No production change and no additional test file; plan archived at `docs/plans/2026-12-18-parser-nil-system-name-resolver-increment-234.md`.
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
