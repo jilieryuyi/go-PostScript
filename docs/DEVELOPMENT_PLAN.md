@@ -91,3 +91,15 @@
 - [x] Archive incremental plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 106 — isolate repeated shared-cycle sibling expansion
+
+- [x] Review prior cycle/sibling regressions and identify missing repeated shared-descendant case.
+- [x] Add two sibling arrays that both traverse the same self-cyclic descendant.
+- [x] Follow both completed cycle expansions with a malformed final sibling; assert failure leaves no transient path marks.
+- [x] Repair the final sibling and retry with the same map; assert both cycle branches independently close and integer 37 is materialized.
+- [x] Reuse existing `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure`; no new test file.
+- [x] Archive plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
