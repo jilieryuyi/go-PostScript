@@ -1,3 +1,8 @@
+### Increment 82 — runner outcome
+
+- Go CI #1596 Job `155094739207` and Runner Diagnostic #1210 Job `155094738443` both failed with `steps=null` and `logs_url=null`.
+- No Go test output or coverage profile was produced. Resolver fallback test remains execution-unverified; Parser/Lexer 100% statement coverage remains unmeasured and unaccepted.
+
 ## 2026-12-18 — Parser unresolved BOS resolver fallback increment 82
 
 - Added an end-to-end regression test for `ParseSourceWithSystemNameResolver` when the resolver declines all system-name indexes.
