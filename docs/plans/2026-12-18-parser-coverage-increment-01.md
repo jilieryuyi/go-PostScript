@@ -62,3 +62,5 @@
 - 新增 `TestLexerAdvanceNBoundaries` 中 nil receiver 的 no-op 断言，覆盖 `advanceN` 对 nil Lexer 的安全边界；测试仍集中在 `lexer/lexer_test.go`。
 - P1-09（Lexer 源码与现有测试静态交叉审计，并补充 nil bounded-advance 边界）：已完成编写；尚未执行。
 - P1-04（Go 全量测试与独立 coverprofile）、P1-06（Lexer/Parser 100.0% 实测验收）、P1-07（Race/Fuzz/Vet）仍未完成。静态审计不构成覆盖率证明。
+
+- CI 复核：Lexer 测试提交触发 Go CI Run #1356（`50244677427`），Job `154965339500` 失败；Jobs API 返回 `steps=null`、`logs_url=null`，无测试执行输出。该结果继续归类为 Runner/Job 启动或执行环境故障，不能认定为代码测试失败，也不能认定测试通过。
