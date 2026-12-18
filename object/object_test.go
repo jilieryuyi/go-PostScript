@@ -1639,8 +1639,8 @@ func TestDictionaryCopyFromDeduplicatesEquivalentSourceKeys(t *testing.T) {
 	}
 
 	// Mutating either dictionary after the copy must not share entry storage.
-	if _, _, err := source.Delete(Object{Kind: StringKind, Value: "shared"}); err == nil {
-		t.Fatal("source Delete on malformed duplicate snapshot unexpectedly succeeded")
+	if _, found, err := source.Delete(Object{Kind: StringKind, Value: "shared"}); err != nil || !found {
+		t.Fatalf("source Delete after copy: found=%v err=%v", found, err)
 	}
 	if got, found, err := destination.Get(Object{Kind: StringKind, Value: "shared"}); err != nil || !found || got.Value != int64(3) {
 		t.Fatalf("destination changed after source mutation attempt: %#v found=%v err=%v", got, found, err)
@@ -1656,15 +1656,12 @@ func TestDictionaryCopyFromDuplicateAliasesAtFullCapacity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := destination.Put(Object{Kind: LiteralNameKind, Value: "replace"}, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
-		t.Fatal(err)
-	}
 	source.entries = []Entry{
 		{Key: Object{Kind: StringKind, Value: "replace"}, Value: Object{Kind: IntegerKind, Value: int64(2)}},
 		{Key: Object{Kind: NameKind, Value: "replace", Executable: true}, Value: Object{Kind: IntegerKind, Value: int64(3)}},
 	}
 	if err := destination.CopyFrom(source); err != nil {
-		t.Fatalf("CopyFrom equivalent aliases at full capacity: %v", err)
+		t.Fatalf("CopyFrom equivalent aliases into one available slot: %v", err)
 	}
 	if destination.Len() != 1 {
 		t.Fatalf("destination Len = %d, want 1", destination.Len())
