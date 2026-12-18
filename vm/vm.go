@@ -12,6 +12,7 @@ var (
 	ErrStackOverflow  = errors.New("vm: stack overflow")
 	ErrExecutionLimit = errors.New("vm: execution budget exhausted")
 	ErrEmptyDictStack = errors.New("vm: dictionary stack is empty")
+	ErrDictStackUnderflow = errors.New("vm: dictionary stack underflow")
 )
 
 // OperandStack stores operands in bottom-to-top order.
