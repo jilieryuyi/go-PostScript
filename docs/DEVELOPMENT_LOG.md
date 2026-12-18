@@ -1011,3 +1011,13 @@
 - Runner Diagnostic Run `50311545505` (#1344) and Go CI Run `50311545525` (#1730) completed as failure.
 - Both jobs exposed no steps and log downloads returned `BlobNotFound`; no Go command output is available.
 - Focused/full tests and coverage remain unverified. CI runner/log failures do not block continued implementation.
+
+
+### Increment 185 — Lexer malformed-name recovery
+
+- Extended `TestLexErrorsLeaveDeterministicNextState` with invalid executable-name, incomplete literal-name, and invalid immediately-evaluated-name hexadecimal escapes.
+- Each case verifies the lexical error, exact next-token position for `tail`, and stable EOF after recovery.
+- Tests remain grouped in `lexer/lexer_test.go`; no new test file or production-code change.
+- Plan: `docs/plans/2026-12-18-lexer-malformed-name-recovery-increment-185.md`.
+- Test commit: `c512f51da1ce0eafa932f6312f28bab7baf1a971`; plan commit: `801e3f4e139cd7f291bfecb7e6c587cd735ddfb5`.
+- gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
