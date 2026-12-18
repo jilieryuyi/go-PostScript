@@ -9554,6 +9554,84 @@ func TestDictionaryCopyPreservesNestedDictionaryReferenceIdentity(t *testing.T) 
 }
 
 
+// TestDictionaryCopyPreservesCompositeValueReferenceIdentity verifies that
+// dictionary copy keeps references to nested arrays, strings, and procedures.
+func TestDictionaryCopyPreservesCompositeValueReferenceIdentity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(10, 6, 100)
+	if err != nil { t.Fatal(err) }
+
+	source, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	destination, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+
+	nestedArray := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(11)}})
+	nestedString := object.StringFromText("before")
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(33)}}}
+	arrayKey := object.Object{Kind: object.LiteralNameKind, Value: "array"}
+	stringKey := object.Object{Kind: object.LiteralNameKind, Value: "string"}
+	procedureKey := object.Object{Kind: object.LiteralNameKind, Value: "procedure"}
+
+	if err := source.Put(arrayKey, object.Object{Kind: object.ArrayKind, Value: nestedArray}); err != nil { t.Fatal(err) }
+	if err := source.Put(stringKey, object.Object{Kind: object.StringKind, Value: nestedString}); err != nil { t.Fatal(err) }
+	if err := source.Put(procedureKey, procedure); err != nil { t.Fatal(err) }
+
+	sourceOperand := object.Object{Kind: object.DictionaryKind, Value: source}
+	destinationOperand := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(sourceOperand); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(destinationOperand); err != nil { t.Fatal(err) }
+	if err := registry.Execute("copy", context); err != nil { t.Fatalf("copy: %v", err) }
+
+	for _, check := range []struct {
+		key object.Object
+		want any
+	}{
+		{arrayKey, nestedArray},
+		{stringKey, nestedString},
+	} {
+		sourceValue, sourceFound, sourceErr := source.Get(check.key)
+		destinationValue, destinationFound, destinationErr := destination.Get(check.key)
+		if sourceErr != nil || destinationErr != nil || !sourceFound || !destinationFound {
+			t.Fatalf("lookup %v: source found=%v err=%v; destination found=%v err=%v",
+				check.key.Value, sourceFound, sourceErr, destinationFound, destinationErr)
+		}
+		if sourceValue.Value != check.want || destinationValue.Value != check.want {
+			t.Fatalf("lookup %v lost composite identity: source=%p destination=%p want=%p",
+				check.key.Value, sourceValue.Value, destinationValue.Value, check.want)
+		}
+	}
+
+	sourceProcedure, sourceFound, sourceErr := source.Get(procedureKey)
+	destinationProcedure, destinationFound, destinationErr := destination.Get(procedureKey)
+	if sourceErr != nil || destinationErr != nil || !sourceFound || !destinationFound {
+		t.Fatalf("procedure lookup: source found=%v err=%v; destination found=%v err=%v",
+			sourceFound, sourceErr, destinationFound, destinationErr)
+	}
+	if sourceProcedure.Kind != object.ProcedureKind || destinationProcedure.Kind != object.ProcedureKind ||
+		len(sourceProcedure.Children) != 1 || len(destinationProcedure.Children) != 1 ||
+		&sourceProcedure.Children[0] != &procedure.Children[0] ||
+		&destinationProcedure.Children[0] != &procedure.Children[0] {
+		t.Fatal("procedure Children backing storage was not preserved through dictionary copy")
+	}
+
+	if err := nestedArray.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(22)}); err != nil { t.Fatal(err) }
+	if err := nestedString.Put(0, 'a'); err != nil { t.Fatal(err) }
+	for label, dictionary := range map[string]*object.Dictionary{"source": source, "destination": destination} {
+		arrayValue, _, _ := dictionary.Get(arrayKey)
+		arrayContents, err := arrayValue.Value.(*object.Array).Values()
+		if err != nil || arrayContents[0].Value != int64(22) {
+			t.Fatalf("%s did not observe shared nested array mutation: %#v err=%v", label, arrayContents, err)
+		}
+		stringValue, _, _ := dictionary.Get(stringKey)
+		text, err := stringValue.Value.(*object.String).Text()
+		if err != nil || text != "aefore" {
+			t.Fatalf("%s did not observe shared nested string mutation: %q err=%v", label, text, err)
+		}
+	}
+}
+
+
 // TestDictionaryCopyCapacityFailurePreservesDestinationAndOperands verifies
 // that a failed dictionary copy is atomic at the VM operator boundary.
 func TestDictionaryCopyCapacityFailurePreservesDestinationAndOperands(t *testing.T) {
