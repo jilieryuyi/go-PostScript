@@ -13,14 +13,21 @@ Make the existing shallow-copy contract of Dictionary.Entries explicit and regre
 ## Checklist
 - [x] Inspect Entries implementation and existing scalar snapshot assertions.
 - [x] Record the incremental plan in docs/DEVELOPMENT_PLAN.md.
-- [ ] Add grouped regression coverage in object/object_test.go.
+- [x] Add grouped regression coverage in object/object_test.go.
 - [ ] Run gofmt and focused object tests.
 - [ ] Run go test ./...; record actual output only.
 - [ ] Inspect push CI / runner diagnostics; CI failures do not block follow-up development.
-- [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
+- [x] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
 
 ## Test organization
 Keep all cases in object/object_test.go alongside the existing Dictionary tests. Do not create a separate test file for this focused contract.
 
 ## Validation policy
 Do not claim test success without execution evidence. Distinguish code/test commits from validation status.
+
+
+## Implementation record
+- Test-only change: object/object_test.go.
+- Test commit: cafbdb09db698a708566dd834cf66e9161b5b807.
+- No production code change; no additional test file.
+- gofmt, focused tests, and go test ./... have not been executed; validation remains unverified.
