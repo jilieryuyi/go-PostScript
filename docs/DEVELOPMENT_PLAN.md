@@ -585,3 +585,15 @@
 - [x] 独立增量计划及四份追踪文档已归档。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 151 — Parser illegal token before EOF
+
+- [x] 审计已有顶层 Illegal Token 与混合嵌套 EOF 测试，确认需要覆盖二者组合场景。
+- [x] 新增 TestParseMixedCompositeIllegalTokenBeforeEOFUnwindsAndCachesError，覆盖 Array → Procedure → Dictionary → Array 内出现 Illegal Token，后接 EOF。
+- [x] 断言错误归属 Illegal Token，而非后续 EOF；位置精确为 Illegal.Start，消息为 illegal token。
+- [x] 验证所有复合层级回滚，游标和 depth 均恢复为 0。
+- [x] 验证重复 Parse 返回同一缓存错误，状态保持稳定。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 独立增量计划及四份追踪文档已归档。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
