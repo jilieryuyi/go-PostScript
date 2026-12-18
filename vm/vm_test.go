@@ -4883,3 +4883,166 @@ func TestInterpreterPreservesSuccessfulDictionaryScopesAndRestoresPoppedEntryOnE
 		t.Fatalf("lookup after rollback = %#v, %v; want integer 88", value, err)
 	}
 }
+
+
+func TestDictStackCopiesBottomToTopAndReturnsSharedPrefix(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	if !registry.Has("dictstack") {
+		t.Fatal("standard dictstack operator is not registered")
+	}
+	context, err := NewExecutionContext(2, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(second); err != nil {
+		t.Fatal(err)
+	}
+	array, err := object.NewArray(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("dictstack", context); err != nil {
+		t.Fatalf("dictstack: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand depth = %d, want 1", context.OperandStack.Len())
+	}
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Kind != object.ArrayKind {
+		t.Fatalf("dictstack result = %#v, %v", result, err)
+	}
+	prefix, ok := result.Value.(*object.Array)
+	if !ok || prefix == nil {
+		t.Fatalf("dictstack payload = %T, want array", result.Value)
+	}
+	if prefix == array || prefix.Len() != 2 {
+		t.Fatalf("dictstack prefix = %p length %d; want shared prefix view length 2", prefix, prefix.Len())
+	}
+	values, err := prefix.Values()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if values[0].Kind != object.DictionaryKind || values[0].Value != first {
+		t.Fatalf("dictstack bottom entry = %#v, want first dictionary", values[0])
+	}
+	if values[1].Kind != object.DictionaryKind || values[1].Value != second {
+		t.Fatalf("dictstack top entry = %#v, want second dictionary", values[1])
+	}
+	replacement, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := prefix.Put(0, object.Object{Kind: object.DictionaryKind, Value: replacement}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := array.Get(0); err != nil || got.Value != replacement {
+		t.Fatalf("prefix does not share destination backing storage: %#v, %v", got, err)
+	}
+	if context.DictionaryStack.Len() != 2 {
+		t.Fatalf("dictstack changed dictionary depth to %d", context.DictionaryStack.Len())
+	}
+	if got, err := context.DictionaryStack.Current(); err != nil || got != second {
+		t.Fatalf("dictstack changed current dictionary: %p, %v", got, err)
+	}
+}
+
+func TestDictStackValidationFailuresPreserveOperandsAndArray(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, test := range []struct {
+		name  string
+		input object.Object
+		check func(*testing.T)
+	}{
+		{
+			name:  "wrong operand type",
+			input: object.Object{Kind: object.IntegerKind, Value: int64(7)},
+		},
+		{
+			name:  "malformed array payload",
+			input: object.Object{Kind: object.ArrayKind, Value: "not-an-array"},
+		},
+		{
+			name: "insufficient array capacity",
+			input: func() object.Object {
+				array, _ := object.NewArray(0)
+				return object.Object{Kind: object.ArrayKind, Value: array}
+			}(),
+			check: func(t *testing.T) {},
+		},
+		{
+			name: "read-only array",
+			input: func() object.Object {
+				array, _ := object.NewArray(1)
+				_ = array.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(42)})
+				_ = array.SetAccess(object.ReadOnly)
+				return object.Object{Kind: object.ArrayKind, Value: array}
+			}(),
+			check: func(t *testing.T) {},
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(1, 2, 10)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dictionary, err := object.NewDictionary(0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.DictionaryStack.Push(dictionary); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.input); err != nil {
+				t.Fatal(err)
+			}
+			var before []object.Object
+			if array, ok := test.input.Value.(*object.Array); ok && array != nil && array.Access() != object.NoAccess {
+				before, err = array.Values()
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := registry.Execute("dictstack", context); err == nil {
+				t.Fatal("dictstack unexpectedly succeeded")
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("failed dictstack changed operand depth to %d", context.OperandStack.Len())
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != test.input.Kind || got.Value != test.input.Value {
+				t.Fatalf("failed dictstack changed operand: %#v, %v", got, err)
+			}
+			if array, ok := test.input.Value.(*object.Array); ok && array != nil && before != nil {
+				after, err := array.Values()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(after) != len(before) {
+					t.Fatalf("failed dictstack changed array length from %d to %d", len(before), len(after))
+				}
+				for index := range before {
+					if after[index] != before[index] {
+						t.Fatalf("failed dictstack changed array element %d: %#v, want %#v", index, after[index], before[index])
+					}
+				}
+			}
+			if context.DictionaryStack.Len() != 1 {
+				t.Fatalf("failed dictstack changed dictionary depth to %d", context.DictionaryStack.Len())
+			}
+		})
+	}
+}
