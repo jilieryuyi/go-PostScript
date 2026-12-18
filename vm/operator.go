@@ -426,22 +426,17 @@ func operatorBegin(c *ExecutionContext) error {
 }
 
 func operatorEnd(c *ExecutionContext) error {
-	if c.DictionaryStack == nil || c.DictionaryStack.Len() == 0 {
+	if c == nil || c.DictionaryStack == nil || c.DictionaryStack.Len() == 0 {
 		return ErrEmptyDictStack
 	}
-	// The initialized systemdict/userdict pair is permanent. Protect the
-	// complete base rather than allowing end to remove userdict.
-	permanentDepth := 0
-	if c.SystemDictionary != nil {
-		permanentDepth = 1
-		if c.UserDictionary != nil {
-			permanentDepth = 2
-		}
+	permanentDepth, err := c.permanentDictionaryDepth()
+	if err != nil {
+		return err
 	}
 	if c.DictionaryStack.Len() <= permanentDepth {
 		return ErrDictStackUnderflow
 	}
-	_, err := c.DictionaryStack.Pop()
+	_, err = c.DictionaryStack.Pop()
 	return err
 }
 
@@ -451,18 +446,9 @@ func operatorClearDictStack(c *ExecutionContext) error {
 	if c == nil || c.DictionaryStack == nil {
 		return fmt.Errorf("vm: cleardictstack requires an available dictionary stack")
 	}
-	permanentDepth := 0
-	if c.SystemDictionary != nil {
-		if c.DictionaryStack.Len() < 1 || c.DictionaryStack.values[0] != c.SystemDictionary {
-			return fmt.Errorf("vm: cleardictstack found an inconsistent permanent systemdict entry")
-		}
-		permanentDepth = 1
-		if c.UserDictionary != nil {
-			if c.DictionaryStack.Len() < 2 || c.DictionaryStack.values[1] != c.UserDictionary {
-				return fmt.Errorf("vm: cleardictstack found an inconsistent permanent userdict entry")
-			}
-			permanentDepth = 2
-		}
+	permanentDepth, err := c.permanentDictionaryDepth()
+	if err != nil {
+		return err
 	}
 	for c.DictionaryStack.Len() > permanentDepth {
 		if _, err := c.DictionaryStack.Pop(); err != nil {
