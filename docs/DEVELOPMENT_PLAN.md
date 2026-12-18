@@ -2064,4 +2064,4 @@
 - [x] Add `TestDictionaryStackMixedScopesAtCapacityReuseAndClearCycles` to existing `vm/vm_test.go`; no new test file.
 - [x] Cover permanent base + mixed/repeated temporary dictionaries at exact capacity, overflow operand preservation, end-based slot reuse, Current/Find/Lookup shadowing, and two clear/refill cycles with backing-slot cleanup.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; runtime validation remains unverified in this session.
-- [ ] Inspect final CI result and update status/log.
+- [x] CI follow-up: Go CI run `50363607839` and Runner Diagnostic run `50363607900` both failed; jobs `155371816762` and `155371816103` returned empty `steps: []`. No test command ran; runner/job startup infrastructure failure, not a code-test failure. Status/log updated.
