@@ -322,11 +322,18 @@ func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Objec
 			resolved, found, err := c.DictionaryStack.Lookup(key)
 			if err != nil { return nil, err }
 			if found && resolved.Kind == object.OperatorKind { bound[n] = resolved }
-		case object.ProcedureKind, object.ArrayKind:
+		case object.ProcedureKind:
 			nested, err := bindChildren(c, child.Children)
 			if err != nil { return nil, err }
 			child.Children = nested
 			bound[n] = child
+		case object.ArrayKind:
+			if child.Executable {
+				nested, err := bindChildren(c, child.Children)
+				if err != nil { return nil, err }
+				child.Children = nested
+				bound[n] = child
+			}
 		}
 	}
 	return bound, nil
