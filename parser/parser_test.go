@@ -1890,6 +1890,19 @@ func TestParseConcurrentCallsShareCachedResult(t *testing.T) {
 		if first == nil { first = program } else if first != program { t.Fatal("concurrent Parse calls returned different Program pointers") }
 	}
 	for parseErr := range errors { if parseErr != nil { t.Fatalf("concurrent Parse error: %v", parseErr) } }
+	if p.pos != len(tokens) {
+		t.Errorf("parser cursor after concurrent successful Parse calls = %d, want end of stream %d", p.pos, len(tokens))
+	}
+	repeated, repeatedErr := p.Parse()
+	if repeatedErr != nil {
+		t.Fatalf("repeated Parse() error = %v, want cached success", repeatedErr)
+	}
+	if repeated != first {
+		t.Errorf("repeated Parse() program = %p, want cached program %p", repeated, first)
+	}
+	if p.pos != len(tokens) {
+		t.Errorf("parser cursor after cached successful Parse = %d, want unchanged end of stream %d", p.pos, len(tokens))
+	}
 }
 
 
