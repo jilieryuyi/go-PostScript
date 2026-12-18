@@ -342,6 +342,11 @@ Both containers expose monotonic access restrictions: `ReadWrite`, `ReadOnly`, `
 
 两种容器均支持单向收紧的访问属性：`ReadWrite`、`ReadOnly`、`ExecuteOnly` 和 `NoAccess`。权限只能收紧，不能重新开放。`CanExecute` 用于查询执行权限，读写方法会检查相应权限。这些是运行时基础容器，并非 PostScript `get`、`put`、`getinterval`、`putinterval`、`readonly` 或 `executeonly` 运算符的实现。
 
+
+Array and string interval views share their source backing storage, so writes through a writable interval are visible through the original composite object. Interval views inherit the source object's access permissions; they cannot be used to regain write access. Snapshot methods (`Values` and `Bytes`) remain detached copies.
+
+数组和字符串的区间视图与源对象共享底层存储，因此通过可写区间进行的修改会反映到原对象。区间视图继承源对象的访问权限，不能借此重新获得写权限。`Values` 和 `Bytes` 快照方法仍返回独立副本。
+
 ## License
 
 License: to be determined.
