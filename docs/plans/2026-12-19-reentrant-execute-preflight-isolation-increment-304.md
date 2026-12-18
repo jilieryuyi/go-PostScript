@@ -18,7 +18,7 @@ Protect an active interpreter execution from a custom operator attempting to cal
 ## Checklist
 - [x] Audit Execute reentrancy guard and existing preflight tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused reentrancy regression to existing `vm/vm_test.go`.
+- [x] Add `TestInterpreterRejectsReentrantExecuteWithoutDisturbingOuterWork` to existing `vm/vm_test.go`; it verifies the nested preflight rejection, unchanged outer stack pointer/pending object, source-order completion, and cumulative step count.
 - [ ] Run gofmt and focused VM test if execution is available; otherwise report as unverified.
 - [ ] Run `go test ./...` if execution is available; do not claim success without actual output.
 - [ ] Inspect GitHub Actions; CI failure or runner allocation failure does not block continued development.
