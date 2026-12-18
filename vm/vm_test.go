@@ -12520,3 +12520,97 @@ func executePutIntervalExpectFailure(t *testing.T, registry *OperatorRegistry, d
 		}
 	}
 }
+
+
+// TestPutIntervalTypeErrorsPreserveOperands verifies source/destination type
+// mismatches and invalid index types are rejected without consuming operands.
+func TestPutIntervalTypeErrorsPreserveOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("array destination rejects non-array sources", func(t *testing.T) {
+		for _, source := range []object.Object{
+			{Kind: object.StringKind, Value: object.StringFromText("x")},
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.BooleanKind, Value: true},
+		} {
+			destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(4)}})
+			executePutIntervalOperandsExpectFailure(t, registry,
+				object.Object{Kind: object.ArrayKind, Value: destination},
+				object.Object{Kind: object.IntegerKind, Value: int64(0)}, source)
+			assertArrayIntegerValues(t, destination, []int64{4})
+		}
+	})
+
+	t.Run("string destination rejects non-string sources", func(t *testing.T) {
+		for _, source := range []object.Object{
+			{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}})},
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.BooleanKind, Value: true},
+		} {
+			destination := object.StringFromText("keep")
+			executePutIntervalOperandsExpectFailure(t, registry,
+				object.Object{Kind: object.StringKind, Value: destination},
+				object.Object{Kind: object.IntegerKind, Value: int64(0)}, source)
+			if got, err := destination.Text(); err != nil || got != "keep" {
+				t.Fatalf("destination = %q, %v; want keep", got, err)
+			}
+		}
+	})
+
+	t.Run("unsupported destination kind", func(t *testing.T) {
+		for _, source := range []object.Object{
+			{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)},
+			{Kind: object.StringKind, Value: object.StringFromText("")},
+		} {
+			destination := object.Object{Kind: object.IntegerKind, Value: int64(12)}
+			executePutIntervalOperandsExpectFailure(t, registry, destination,
+				object.Object{Kind: object.IntegerKind, Value: int64(0)}, source)
+		}
+	})
+
+	t.Run("array destination rejects non-integer start", func(t *testing.T) {
+		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(2)}})
+		source := object.ArrayFrom(nil)
+		executePutIntervalOperandsExpectFailure(t, registry,
+			object.Object{Kind: object.ArrayKind, Value: destination},
+			object.Object{Kind: object.RealKind, Value: float64(0)}, object.Object{Kind: object.ArrayKind, Value: source})
+		assertArrayIntegerValues(t, destination, []int64{2})
+	})
+
+	t.Run("string destination rejects non-integer start", func(t *testing.T) {
+		destination := object.StringFromText("safe")
+		source := object.StringFromText("")
+		executePutIntervalOperandsExpectFailure(t, registry,
+			object.Object{Kind: object.StringKind, Value: destination},
+			object.Object{Kind: object.BooleanKind, Value: true}, object.Object{Kind: object.StringKind, Value: source})
+		if got, err := destination.Text(); err != nil || got != "safe" {
+			t.Fatalf("destination = %q, %v; want safe", got, err)
+		}
+	})
+}
+
+func executePutIntervalOperandsExpectFailure(t *testing.T, registry *OperatorRegistry, destination, start, source object.Object) {
+	t.Helper()
+	context, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{destination, start, source} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("putinterval", context); err == nil {
+		t.Fatal("putinterval unexpectedly succeeded for invalid operand types")
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("operand stack length = %d; want 3", context.OperandStack.Len())
+	}
+	for i, want := range []object.Object{source, start, destination} {
+		got, peekErr := context.OperandStack.Peek(i)
+		if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value ||
+			got.Identity != want.Identity || len(got.Children) != len(want.Children) {
+			t.Fatalf("operand %d = %#v, %v; want %#v", i, got, peekErr, want)
+		}
+	}
+}
