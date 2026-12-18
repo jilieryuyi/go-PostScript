@@ -1995,3 +1995,75 @@ func TestExitTargetsNearestRepeatBeforeEnclosingLoop(t *testing.T) {
 		t.Fatalf("execution stack after nested repeat/loop exits = %d, want 0", got)
 	}
 }
+
+func TestControlOperatorsRequireExecutionStackWithoutConsumingOperands(t *testing.T) {
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(7)},
+	}}
+	cases := []struct {
+		name     string
+		operator string
+		operands []object.Object
+	}{
+		{
+			name:     "if",
+			operator: "if",
+			operands: []object.Object{{Kind: object.BooleanKind, Value: true}, procedure},
+		},
+		{
+			name:     "ifelse",
+			operator: "ifelse",
+			operands: []object.Object{
+				{Kind: object.BooleanKind, Value: false},
+				procedure,
+				{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(8)}}},
+			},
+		},
+		{
+			name:     "repeat",
+			operator: "repeat",
+			operands: []object.Object{{Kind: object.IntegerKind, Value: int64(2)}, procedure},
+		},
+		{
+			name:     "loop",
+			operator: "loop",
+			operands: []object.Object{procedure},
+		},
+		{
+			name:     "stopped",
+			operator: "stopped",
+			operands: []object.Object{procedure},
+		},
+	}
+
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, operand := range test.operands {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			registry := NewStandardOperatorRegistry()
+			if err := registry.Execute(test.operator, context); err == nil {
+				t.Fatalf("%s succeeded without an active execution stack", test.operator)
+			}
+			if got, want := context.OperandStack.Len(), len(test.operands); got != want {
+				t.Fatalf("%s changed operand depth to %d, want %d", test.operator, got, want)
+			}
+			for depth, want := range test.operands {
+				got, peekErr := context.OperandStack.Peek(len(test.operands) - 1 - depth)
+				if peekErr != nil {
+					t.Fatalf("%s operand %d: %v", test.operator, depth, peekErr)
+				}
+				if got.Kind != want.Kind || got.Value != want.Value || got.Executable != want.Executable {
+					t.Fatalf("%s changed operand %d: got %#v, want %#v", test.operator, depth, got, want)
+				}
+			}
+		})
+	}
+}
