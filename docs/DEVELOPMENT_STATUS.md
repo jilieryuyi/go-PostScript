@@ -295,3 +295,11 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - [ ] gofmt、go test ./parser、go test ./...：待真实执行。
 - [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
+
+
+### Increment 110 — CI 查询结果
+
+- 初始测试提交：`1bc95366c5c8a11df5d33bc130ea9df73fb831a1`；后续修正对象图根引用范围及嵌套节点断言，最终测试提交：`403e8ac9b6c61117eaa6bbf8694ad7bd7963f2ff`。
+- 初始提交触发 Go CI Run `50291743322`（#1632），Job `155123330316`：completed / failure。
+- Jobs API 返回 `steps=null`、`logs_url=null`，无可用测试步骤或日志；最终修订提交未返回新的 workflow run 或 status checks。
+- 无真实 Go 命令输出，不能判断测试代码通过或失败；gofmt、go test ./parser、go test ./... 和 coverprofile 仍待实际执行。
