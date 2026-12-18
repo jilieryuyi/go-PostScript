@@ -5477,3 +5477,19 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
 
 - Increment 468 测试提交：`d6a6d786a25acb40903335d60c949c40ad401600`。
+
+
+## 2026-12-19 — Increment 469: ArrayFrom Children 空切片与连续 append 扩容
+
+- [x] 检查当前 main 分支和 Increment 468 的 append 测试。
+- [x] 在既有 `object/object_test.go` 增加 `TestArrayFromChildrenEmptyAndRepeatedAppendGrowth`。
+- [x] 覆盖零容量空 Children 视图 append 时立即重新分配，且不修改兄弟对象原底层存储。
+- [x] 覆盖先消耗剩余容量、再跨越容量边界触发重新分配的连续 append。
+- [x] 验证原始兄弟视图和 Array 已存储 slice header 不被局部 append 改写。
+- [x] 测试集中在既有文件；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-children-empty-repeated-append-increment-469.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询本次提交 Push CI：未返回 workflow runs，CI 状态不可用，不能记为通过；不阻塞后续开发。
+- 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
+
+- Increment 469 测试提交：`2336cd5e53ba16662020ceca24366918a2dd5126`。
