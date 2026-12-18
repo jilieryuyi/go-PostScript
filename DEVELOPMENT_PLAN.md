@@ -186,3 +186,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: docs/plans/2026-12-19-vm-string-putinterval-access-atomicity-increment-489.md.
 
 - Batch 15 CI follow-up: Go CI #2223 and Runner Diagnostic #1837 failed for implementation commit 09fbdd66. Local tests were not run; cause not inferred.
+
+
+### 2026-12-19 — Batch 16: VM Array interval and access atomicity
+- [x] Cover nested managed Array views and independent access snapshots.
+- [x] Cover ExecuteOnly/NoAccess source and destination failures in putinterval.
+- [x] Assert failed operations preserve stack and backing storage.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
+- [ ] Record CI outcome.
+- Plan archive: docs/plans/2026-12-19-vm-array-interval-access-increment-490.md.
