@@ -3921,3 +3921,11 @@
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
 
 - [x] Push CI 已检查：Go CI Run 50391790287 与 Runner Diagnostic Run 50391790319 均 completed/failure；Go CI Job 155471406459、Runner Job 155471406058 均 steps=null，combined status 无 checks。未获得 Go 测试日志，不能据此认定代码测试失败或通过；gofmt/测试执行仍未验证。CI 故障不阻塞后续开发。
+
+
+### Increment 418 — Dictionary backing-capacity invariant test correction
+- Corrected TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage: Dictionary.Capacity() is the logical entry limit, while cap(entries) is controlled by Go slice growth and need not equal that limit.
+- The test now captures the actual backing capacity after filling the dictionary, then verifies Delete/Put retain that capacity and the same backing array.
+- Change is limited to object/object_test.go; no production code change and no new test file.
+- Archive: docs/plans/2026-12-19-object-dictionary-backing-capacity-invariant-increment-418.md.
+- gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
