@@ -1439,3 +1439,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run `50311199410` (#1727), Job `155189622303`: failure; Jobs API reported `steps=null`, separate steps query was empty, and log download returned `BlobNotFound`.
 - Runner Diagnostic Run `50311199553` (#1341), Job `155189622166`: failure; Jobs API reported `steps=null`, separate steps query was empty, and log download returned `BlobNotFound`.
 - No Go command output was available. This is not evidence of test failure or success; focused/full tests and coverage remain unverified. CI runner failure does not block the next increment.
+
+
+
+## 2026-12-18 Lexer string escape boundaries — Increment 184
+
+- [x] 新增括号字符串八进制与 CRLF 续行边界测试，覆盖三位八进制截断为 byte、最多消费三位及 1/2/3 位形式。
+- [x] 覆盖反斜杠 CRLF 续行移除，以及其后独立 LF 保留为字符串换行。
+- [x] 断言字符串值、Token 结束 offset 和行号。
+- [x] 测试集中于 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-string-escape-boundaries-increment-184.md`。
+- [ ] gofmt、定向/全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；本增量尚未验证，不宣称通过。
+- 测试提交：`cae6dbf5c9664140865cad8cdcfaff7a604979d6`；计划提交：`4b3559cf3ffbe77e88919a95dee547118edfb8cc`。
