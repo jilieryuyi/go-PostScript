@@ -202,3 +202,12 @@
 - 已对修改片段进行 gofmt 格式核对；尚未对整个仓库运行 gofmt 或 Go 测试。
 - 本地 Go 版本为 1.23.2；尝试 `git ls-remote` 时 github.com DNS 解析失败，无法拉取完整仓库执行测试。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-114.md`。
+
+
+## CI result — increment 114
+
+- Test commit: `c4e31fc90873218d79dd426f8fe2ba34b60b7a5a`.
+- Go CI Run `50293572178` (#1641), Job `155129544070`: completed / failure.
+- Runner Diagnostic Run `50293573079` (#1255), Job `155129547908`: completed / failure.
+- Jobs responses did not expose step summaries or logs; therefore this result does not establish whether Go tests ran or whether the test code passed/failed.
+- Local environment has Go 1.23.2, but repository fetch via git failed because github.com DNS could not be resolved. Repository-wide gofmt, focused tests, full tests and coverage remain unverified.
