@@ -385,8 +385,16 @@ The initial `Interpreter` executes converted object programs in source order. Pr
 
 ## Dictionary operators
 
-The standard registry now includes initial implementations of `dict`, `def`, `begin`, `end`, `currentdict`, and `load`. `dict` creates a bounded dictionary; `def` writes a literal-name key into the current dictionary; `begin` and `end` manage dictionary-stack scope; `currentdict` returns the active dictionary; and `load` resolves a literal name through the dictionary stack. System/user dictionary bootstrap, `bind`, access checks, and complete PLRM semantics are not implemented yet.
+The standard registry now includes initial implementations of `dict`, `def`, `begin`, `end`, `currentdict`, and `load`. `dict` creates a bounded dictionary; `def` writes a literal-name key into the current dictionary; `begin` and `end` manage dictionary-stack scope; `currentdict` returns the active dictionary; and `load` resolves a literal name through the dictionary stack. `systemdict` and `userdict` are now bootstrapped for interpreter contexts with an empty dictionary stack and capacity for both dictionaries. `bind`, access checks, and complete PLRM semantics are not implemented yet.
 
 ## 字典运算符
 
-标准注册表现已初步支持 `dict`、`def`、`begin`、`end`、`currentdict` 和 `load`。`dict` 创建有容量上限的字典；`def` 将字面名称键写入当前字典；`begin` / `end` 管理字典栈作用域；`currentdict` 返回当前字典；`load` 沿字典栈查找字面名称。新增支持 `store`（更新最近的已有定义，否则写入当前字典）和 `where`（返回最近匹配字典及布尔值）。可执行名称先沿字典栈查找，再回退到内置运算符，因此用户定义可以遮蔽内置运算符。系统/用户字典自动初始化、`bind`、访问权限检查及完整 PLRM 语义尚未实现。
+标准注册表现已初步支持 `dict`、`def`、`begin`、`end`、`currentdict` 和 `load`。`dict` 创建有容量上限的字典；`def` 将字面名称键写入当前字典；`begin` / `end` 管理字典栈作用域；`currentdict` 返回当前字典；`load` 沿字典栈查找字面名称。新增支持 `store`（更新最近的已有定义，否则写入当前字典）和 `where`（返回最近匹配字典及布尔值）。可执行名称先沿字典栈查找，再回退到内置运算符，因此用户定义可以遮蔽内置运算符。解释器在字典栈为空且容量至少为 2 时自动初始化 `systemdict` / `userdict`，系统字典保存可执行内置运算符对象；`bind`、访问权限检查及完整 PLRM 语义尚未实现。
+
+## Standard dictionaries
+
+The VM now bootstraps `systemdict` and `userdict` when an interpreter is created with an empty dictionary stack that can hold both. `systemdict` stores executable operator objects; `userdict` is placed above it so user definitions shadow built-ins. The `systemdict` and `userdict` operators push the corresponding dictionary objects. Caller-provided non-empty dictionary stacks are preserved.
+
+## 标准字典初始化
+
+创建解释器时，如果字典栈为空且容量足以容纳两个标准字典，VM 会自动初始化 `systemdict` 和 `userdict`。`systemdict` 保存可执行运算符对象，`userdict` 位于其上方，因此用户定义优先于内置运算符。`systemdict` / `userdict` 运算符可将对应字典压入操作数栈。调用方预先建立的非空字典栈不会被替换。
