@@ -26,3 +26,10 @@ Extended existing `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure`. 
 ## Verification boundary
 
 Committed but not execution-verified. No local Go command output, gofmt result, test result or coverage profile is available. Lexer / Parser 100.0% statement coverage is not measured or accepted.
+
+
+## CI evidence — increment 101
+
+- Go CI Run `50289268852` (#1615), Job `155115007489`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Runner Diagnostic Run `50289268794` (#1229), Job `155115006601`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Neither job exposed a Go command step or test output. Regression remains execution-unverified; runner/infrastructure failure does not block further development. No test pass is claimed.
