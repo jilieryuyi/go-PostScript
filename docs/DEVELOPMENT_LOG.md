@@ -968,3 +968,10 @@
 - Plan: `docs/plans/2026-12-18-lexer-binary-error-recovery-increment-182.md`.
 - Test commit: `f5850b293ad4d8bfb186892df8ffb6fbc47a964a`; plan commit: `e250aa2523816166f748390bc6f5e6865e37b264`.
 - gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
+
+
+### Increment 182 — CI verification
+
+- Go CI Run `50310799112` (#1726), Job `155188241864`: failure; `steps=null`, separate steps query empty, log download returned `BlobNotFound`.
+- Runner Diagnostic Run `50310799118` (#1340), Job `155188241272`: failure; `steps=null`, separate steps query empty, log download returned `BlobNotFound`.
+- No Go command output is available. The workflow failures cannot be classified as code-test failures or passes; focused/full tests and coverage remain unverified. CI Runner failure does not block the next increment.
