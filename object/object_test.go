@@ -7124,3 +7124,41 @@ func TestDictionaryCopyFromOverlappingStorageCapacityFailureIsAtomicAndRetryable
 		t.Fatal("successful retry retained overlapping input backing storage")
 	}
 }
+
+
+func TestDictionaryCopyFromOverlappingStorageNormalizesNameAliasesAtCapacity(t *testing.T) {
+	destination, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	stringAlias := Object{Kind: StringKind, Value: "shared"}
+	nameAlias := Object{Kind: NameKind, Value: "shared"}
+	literalAlias := Object{Kind: LiteralNameKind, Value: "shared"}
+	destinationOnly := Object{Kind: LiteralNameKind, Value: "destination-only"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(key, value Object) Entry { return Entry{Key: key, Value: value} }
+	sharedBacking := make([]Entry, 3, 5)
+	sharedBacking[0] = entry(destinationOnly, value(1))
+	sharedBacking[1] = entry(stringAlias, value(2))
+	sharedBacking[2] = entry(nameAlias, value(3))
+	destination.entries = sharedBacking[:2]
+	source.entries = sharedBacking[1:3]
+	beforeBacking := append([]Entry(nil), sharedBacking...)
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom overlapping name aliases at exact capacity: %v", err)
+	}
+	want := []Entry{entry(destinationOnly, value(1)), entry(literalAlias, value(3))}
+	if got := destination.Entries(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("destination after alias-normalized overlap merge = %#v, want %#v", got, want)
+	}
+	if !reflect.DeepEqual(sharedBacking, beforeBacking) {
+		t.Fatalf("CopyFrom mutated overlapping alias input storage: got %#v want %#v", sharedBacking, beforeBacking)
+	}
+	if &destination.entries[0] == &sharedBacking[0] {
+		t.Fatal("CopyFrom retained overlapping input storage after alias normalization")
+	}
+	got, found, err := destination.Get(stringAlias)
+	if err != nil || !found || got.Value != int64(3) {
+		t.Fatalf("Get string alias = %#v found=%v err=%v, want last source value 3", got, found, err)
+	}
+}
