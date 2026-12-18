@@ -1363,6 +1363,29 @@ func TestBinaryObjectNodeSharedAndCyclicReferences(t *testing.T) {
 		cyclic.Children[0].Kind != ArrayNode || len(cyclic.Children[0].Children) != 0 {
 		t.Fatalf("cyclic reference expansion = %#v", cyclic)
 	}
+
+	// The same self-cyclic array is referenced by two sibling positions.
+	// The first branch must not leave its path marker behind and cause the
+	// second branch to be mistaken for a cycle at its root.
+	siblingCycleSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		},
+	}
+	siblings, err := binaryObjectNode(siblingCycleSequence, 0, make(map[int]bool), 1, position, end, 8)
+	if err != nil {
+		t.Fatalf("expand sibling references to cyclic array: %v", err)
+	}
+	if siblings.Kind != ArrayNode || len(siblings.Children) != 2 {
+		t.Fatalf("sibling cycle root = %#v, want two array children", siblings)
+	}
+	for i, sibling := range siblings.Children {
+		if sibling.Kind != ArrayNode || len(sibling.Children) != 1 ||
+			sibling.Children[0].Kind != ArrayNode || len(sibling.Children[0].Children) != 0 {
+			t.Errorf("sibling %d cycle expansion = %#v, want one finite cycle-closing child", i, sibling)
+		}
+	}
 }
 
 func TestBinaryObjectNodeCleansReferencePathAfterFailure(t *testing.T) {
