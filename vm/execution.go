@@ -71,6 +71,19 @@ func (s *ExecutionStack) pushProcedureScope(marker *executionMarker) error {
 	return pushExecutionObjects(s, marker.procedure.Children)
 }
 
+// hasMarker reports whether a control scope of kind is active without
+// changing pending execution work.
+func (s *ExecutionStack) hasMarker(kind executionMarkerKind) bool {
+	if s == nil { return false }
+	for n := len(s.values)-1; n >= 0; n-- {
+		marker, ok := s.values[n].Value.(*executionMarker)
+		if s.values[n].Kind == object.InvalidKind && ok && marker.kind == kind {
+			return true
+		}
+	}
+	return false
+}
+
 // removeThroughMarker discards pending work through the nearest marker of kind.
 func (s *ExecutionStack) removeThroughMarker(kind executionMarkerKind) bool {
 	if s == nil { return false }
