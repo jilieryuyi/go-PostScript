@@ -9523,3 +9523,102 @@ func TestDictionaryCopyFromMixedCompositeCyclesAndAccess(t *testing.T) {
 		t.Fatal("self CopyFrom on ExecuteOnly dictionary succeeded; want access error")
 	}
 }
+
+
+func TestArrayAccessRestrictionsPreserveNestedDictionaryBoundaries(t *testing.T) {
+	nested, err := NewDictionary(2)
+	if err != nil {
+		t.Fatalf("NewDictionary nested: %v", err)
+	}
+	key := Object{Kind: LiteralNameKind, Value: "value"}
+	if err := nested.Put(key, Object{Kind: IntegerKind, Value: int64(451)}); err != nil {
+		t.Fatalf("seed nested Dictionary: %v", err)
+	}
+
+	array := ArrayFrom([]Object{{Kind: DictionaryKind, Value: nested}})
+	if err := array.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("restrict Array to ReadOnly: %v", err)
+	}
+	readValue, err := array.Get(0)
+	if err != nil || readValue.Kind != DictionaryKind || readValue.Value != nested {
+		t.Fatalf("ReadOnly Array.Get = %#v err=%v", readValue, err)
+	}
+	if err := array.Put(0, Object{Kind: NullKind}); err == nil {
+		t.Fatal("ReadOnly Array.Put succeeded; want access error")
+	}
+	if nested.Access() != ReadWrite {
+		t.Fatalf("restricting Array changed nested Dictionary access to %v", nested.Access())
+	}
+	if got, found, err := nested.Get(key); err != nil || !found || got.Value != int64(451) {
+		t.Fatalf("nested Dictionary became unreadable through independent access: %#v found=%v err=%v", got, found, err)
+	}
+
+	// A slice inherits the current access mode but has its own permission
+	// state while sharing the original Array's backing storage.
+	slice, err := array.Slice(0, 1)
+	if err != nil {
+		t.Fatalf("Slice ReadOnly Array: %v", err)
+	}
+	if slice.Access() != ReadOnly {
+		t.Fatalf("slice access = %v; want ReadOnly", slice.Access())
+	}
+	if err := slice.SetAccess(NoAccess); err != nil {
+		t.Fatalf("restrict slice to NoAccess: %v", err)
+	}
+	if array.Access() != ReadOnly {
+		t.Fatalf("restricting slice changed source Array access to %v", array.Access())
+	}
+	replacement := Object{Kind: DictionaryKind, Value: nested}
+	if err := array.SetAccess(ReadWrite); err == nil {
+		t.Fatal("Array access was increased from ReadOnly; want monotonic restriction error")
+	}
+	// The original Array remains ReadOnly, so use a fresh writable view to
+	// demonstrate that the slice shares storage without weakening its own ACL.
+	writable := ArrayFrom([]Object{{Kind: DictionaryKind, Value: nested}})
+	writableSlice, err := writable.Slice(0, 1)
+	if err != nil {
+		t.Fatalf("Slice writable Array: %v", err)
+	}
+	if err := writableSlice.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("restrict writable slice: %v", err)
+	}
+	if err := writable.Put(0, replacement); err != nil {
+		t.Fatalf("mutate source Array backing storage: %v", err)
+	}
+	if _, err := writableSlice.Get(0); err != nil {
+		t.Fatalf("read through restricted shared slice: %v", err)
+	}
+	if err := writableSlice.Put(0, Object{Kind: NullKind}); err == nil {
+		t.Fatal("ReadOnly slice accepted Put; want access error")
+	}
+	if writable.Access() != ReadWrite || writableSlice.Access() != ReadOnly {
+		t.Fatalf("slice/source access states coupled unexpectedly: source=%v slice=%v", writable.Access(), writableSlice.Access())
+	}
+
+	executable := ArrayFrom([]Object{{Kind: DictionaryKind, Value: nested}})
+	if err := executable.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("restrict Array to ExecuteOnly: %v", err)
+	}
+	if _, err := executable.Get(0); err == nil {
+		t.Fatal("ExecuteOnly Array.Get succeeded; want read error")
+	}
+	values, err := executable.ExecutableValues()
+	if err != nil || len(values) != 1 || values[0].Value != nested {
+		t.Fatalf("ExecuteOnly Array.ExecutableValues = %#v err=%v", values, err)
+	}
+	if nested.Access() != ReadWrite {
+		t.Fatalf("ExecuteOnly Array changed nested Dictionary access to %v", nested.Access())
+	}
+	if err := executable.SetAccess(NoAccess); err != nil {
+		t.Fatalf("restrict ExecuteOnly Array to NoAccess: %v", err)
+	}
+	if _, err := executable.ExecutableValues(); err == nil {
+		t.Fatal("NoAccess Array.ExecutableValues succeeded; want access error")
+	}
+	if _, err := executable.Values(); err == nil {
+		t.Fatal("NoAccess Array.Values succeeded; want read error")
+	}
+	if nested.Access() != ReadWrite {
+		t.Fatalf("NoAccess Array changed nested Dictionary access to %v", nested.Access())
+	}
+}
