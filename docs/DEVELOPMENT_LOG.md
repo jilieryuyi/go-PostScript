@@ -2058,3 +2058,5 @@
 - Added an interpreter integration test that snapshots remaining source objects and verifies normal program completion.
 - Tests remain in existing `vm/vm_test.go`; no test file was added. Plan: `docs/plans/2026-12-19-vm-execstack-contract-increment-265.md`.
 - Local checkout failed because github.com could not be resolved; gofmt and Go tests were not run. No pass is claimed.
+
+- Increment 265 CI inspection: Go CI run `50340834943` (job `155292646045`) and Runner Diagnostic run `50340834915` (job `155292643919`) both failed with empty step lists. No tests ran; local gofmt and Go tests also remain unexecuted because github.com DNS resolution failed. No pass is claimed.
