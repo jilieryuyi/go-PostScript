@@ -1990,3 +1990,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无新增测试文件、无生产代码修改；静态审查未发现可复现缺陷。
 - [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：未执行，测试未验证。
 - [x] CI 已检查：Go CI Run 50323091200 / Job 155230800793 与 Runner Diagnostic Run 50323091058 / Job 155230799076 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Parser combined cyclic and overlapping BOS graph — Increment 218
+
+- [x] 审查 sequence seen-map、object-region populated 防重入、嵌套切片预扫描和克隆顺序。
+- [x] 归档计划：docs/plans/2026-12-18-parser-combined-cyclic-overlapping-bos-graph-increment-218.md。
+- [x] 新增 TestNewPreservesCombinedCyclicOverlappingBOSGraph，覆盖 A ↔ B、部分重叠对象区域、嵌套 []any 自循环及共享 []byte。
+- [x] 验证目标包括快照引用身份、重叠地址关系、嵌套字节隔离和源图不受修改。
+- [x] 无新增测试文件、无生产代码修改；静态审查未发现可复现缺陷。
+- [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：未执行，测试未验证。
+- [ ] CI 结果待检查。
