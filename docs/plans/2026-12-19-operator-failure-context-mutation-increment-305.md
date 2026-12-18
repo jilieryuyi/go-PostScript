@@ -27,3 +27,10 @@ Lock down Execute cleanup when a custom operator both mutates caller-owned stack
 
 ## Validation
 The test must distinguish stack identity restoration from transactional data rollback: context pointers and dictionary-stack entries are restored, while already completed operand-stack effects remain visible on the original stack.
+
+
+## CI follow-up
+- Go CI run 50357533326 and Runner Diagnostic run 50357533278 both concluded `failure`.
+- Jobs 155350710639 and 155350710090 both returned `steps: null`; downloading either log returned HTTP 404 BlobNotFound.
+- No test output is available and the failure cause remains unknown. CI failure does not block continued development.
+- Local gofmt, focused VM test, and `go test ./...` remain unexecuted/unverified.
