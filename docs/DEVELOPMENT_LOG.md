@@ -1132,3 +1132,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Go CI #1412 and Runner Diagnostic #769 failed with no job steps or logs. No Go test, fuzz, or coverage command was executed according to the available job metadata.
 - B27-06 remains pending; no repeated retry was issued for the no-step jobs.
+
+## 2026-12-18 — Parser AST composite-depth fuzz invariant increment 28
+
+- Strengthened the existing arbitrary-token-stream Parser fuzz oracle to validate successful AST composite nesting against the configured maxDepth.
+- Composite nodes increase depth; atom children do not. Existing AST-kind and child-shape assertions are retained.
+- Change stays in `parser/parser_test.go`; no new test file or production code added. Execution and coverage remain pending.
