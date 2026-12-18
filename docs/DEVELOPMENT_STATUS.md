@@ -5156,3 +5156,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Runner Job `155497260198`、Go CI Job `155497262465` 均返回 `steps=null`、`logs_url=null`，无法判断测试是否执行及失败原因。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - CI 失败不阻塞后续增量开发。
+
+
+### Increment 449 — 循环引用的替换、删除、重复复制与失败原子性
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryCopyFromCyclicMutationAndFailureAtomicity`。
+- [x] 验证两个独立目标复制同一循环引用源时，顶层成员独立、嵌套 Dictionary 指针仍指向原引用图。
+- [x] 验证目标字典替换、删除自引用边不会修改 source 的自引用及 peer 回边。
+- [x] 验证重复 CopyFrom 恢复源成员且不重复追加键，引用仍指向原 source/peer。
+- [x] 验证容量不足时 CopyFrom 返回错误，目标原有 Entry 顺序和值保持不变，且没有部分安装循环引用条目。
+- [x] 测试集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-dictionary-cyclic-mutations-increment-449.md`。
+- [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：待查询。
+- 测试提交：`114fad2b9bdb043316afa72c80577006c90ce5ab`（比较修正）；`bf6125a77eb95bc2556e795c6ed8b552378d99be`（容量修正）；`7a8a8ce14732384361c5e9a9ee84ea992599f60a`（初始测试）。
