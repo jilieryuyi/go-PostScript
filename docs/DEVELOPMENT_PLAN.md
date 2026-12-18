@@ -1717,3 +1717,16 @@
 - [ ] Inspect CI job steps; empty runner jobs are non-blocking.
 
 - [x] 检查 Increment 279 的 CI Job/steps；两个 Job 均无 steps/logs，未执行测试，记录为基础设施故障。
+
+## Increment 280 — dictionary-scope rollback after control-flow errors
+- [x] Snapshot the complete dictionary pointer sequence at `Interpreter.Execute` entry.
+- [x] On execution errors, clear the current dictionary-stack slots and restore the entry snapshot to prevent leaked `begin` scopes.
+- [x] Restore the exact pointer sequence rather than truncating to the original depth, covering errors after an `end` has popped an entry dictionary.
+- [x] Preserve existing successful-execution semantics; successful calls do not roll back dictionary-stack changes.
+- [x] Added repeat/loop regression cases that fail with an undefined name after `dict begin`.
+- [x] Asserted original dictionary depth and pointer identity are restored.
+- [x] Asserted execution-stack cleanup and successful interpreter reuse after each failure.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-dictionary-scope-error-rollback-increment-280.md`.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no pass is claimed before execution.
+- [ ] Inspect CI job steps; empty runner jobs are non-blocking.
