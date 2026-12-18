@@ -13,8 +13,8 @@ Verify source/destination type validation for putinterval and ensure type errors
 
 ## Checklist
 - [x] Inspect runtimeArray/runtimeString dispatch and existing failure assertions.
-- [ ] Add source/destination mismatch matrix.
-- [ ] Add invalid start-type matrix.
+- [x] Add source/destination mismatch matrix.
+- [x] Add invalid start-type matrix.
 - [ ] Run gofmt and focused go test ./vm.
 - [ ] Run go test ./....
 - [ ] Inspect CI and record outcome.
