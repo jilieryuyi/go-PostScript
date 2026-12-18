@@ -1770,3 +1770,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Push workflow runs 查询未返回 workflow run；Combined commit status 返回空 status checks。
 - 未获得 Go 命令输出；gofmt、定向/全量测试、Race / Vet / 覆盖率均未标记通过。
 - CI 未提供执行结果不阻塞后续开发。
+
+
+### Increment 203 — CI 失败诊断补充
+
+- Runner Diagnostic Run `50317965742` (#1369), Job `155212953185`：completed / failure。
+- Go CI Run `50317965759` (#1755), Job `155212953931`：completed / failure。
+- 两个 Job 的 Steps 字段均为空；尝试下载 Job Logs 返回 GitHub 404 BlobNotFound，未能取得具体失败步骤或 Go 命令输出。
+- 因此不把 CI failure 推断为代码测试失败，也不声称测试通过；本轮 Go 测试仍为未验证。CI 诊断不阻塞后续开发。
