@@ -1523,3 +1523,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 创建 object/object_test.go，集中验证 scalar / composite / name attribute / source span / encoded system name / empty program / malformed payload / null / mark / recursion guard。
 - 对外文档 README 中英文已更新。Go CI `50267259545` 与 Runner Diagnostic `50267259472` 无 steps，测试与覆盖率没有真实执行结果，不宣称通过。
 - 增量计划已归档；Lexer / Parser 100% 语句覆盖率仍待真实 profile。
+
+
+## 2026-12-18 — Runtime dictionary increment 73
+
+- 新增 object/dictionary.go，提供有序、固定容量的 Dictionary 与 Entry，支持 Get / Put / Delete / Len / Capacity / Entries。
+- 对 scalar key 做类型和 payload 校验，明确拒绝尚无引用身份语义的复合键；测试统一追加至 object/object_test.go。
+- README 与增量计划已更新。Go CI `50267673292` 和 Runner Diagnostic `50267673343` 的 job steps 均为 null，未执行测试或覆盖率采集。
