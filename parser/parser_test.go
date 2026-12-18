@@ -9659,3 +9659,62 @@ func TestParseBOSSharedCharacterStorageEndToEnd(t *testing.T) {
 		})
 	}
 }
+
+
+
+// TestParseBOSMixedCharacterRangesAndSourceSpansEndToEnd exercises
+// non-monotonic offsets, overlapping suffixes, and an independent range.
+func TestParseBOSMixedCharacterRangesAndSourceSpansEndToEnd(t *testing.T) {
+	encodings := []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			// Record order deliberately differs from character-data order:
+			// "wxyz", "xy", "yz" overlap; "ab" is an independent range.
+			payload := bosParserObject(5, 4, 38, encoding.little)
+			payload = append(payload, bosParserObject(5, 2, 39, encoding.little)...)
+			payload = append(payload, bosParserObject(3, 2, 40, encoding.little)...)
+			payload = append(payload, bosParserObject(5, 2, 36, encoding.little)...)
+			payload = append(payload, 'a', 'b', 'w', 'x', 'y', 'z')
+			source := append([]byte{encoding.tokenType, 4, 0, 42}, payload...)
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+				t.Fatalf("program root = %#v, want one array node", program.Nodes)
+			}
+			root := program.Nodes[0]
+			if len(root.Children) != 4 {
+				t.Fatalf("root child count = %d, want 4", len(root.Children))
+			}
+			wants := []struct {
+				kind lexer.Kind
+				value string
+			}{
+				{kind: lexer.String, value: "wxyz"},
+				{kind: lexer.String, value: "xy"},
+				{kind: lexer.LiteralName, value: "yz"},
+				{kind: lexer.String, value: "ab"},
+			}
+			for i, want := range wants {
+				child := root.Children[i]
+				if child.Kind != AtomNode || child.Token.Kind != want.kind || child.Token.Value != want.value || child.Token.Text != want.value {
+					t.Errorf("child %d = node %v token %v value %#v text %q, want %v/%q", i, child.Kind, child.Token.Kind, child.Token.Value, child.Token.Text, want.kind, want.value)
+				}
+				if child.Token.Start != root.Token.Start || child.Token.End != root.Token.End {
+					t.Errorf("child %d source span = %+v..%+v, want BOS span %+v..%+v", i, child.Token.Start, child.Token.End, root.Token.Start, root.Token.End)
+				}
+			}
+		})
+	}
+}
