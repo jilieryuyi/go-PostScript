@@ -3042,3 +3042,11 @@
 ### Increment 339 — CI and runtime validation diagnosis
 - Go CI run `50370160724` (job `155394664512`) and Runner Diagnostic run `50370160762` (job `155394663285`) both failed with no steps/logs; no Go test output is available.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified. Runner startup failure is non-blocking.
+
+
+### Increment 340 — Composite sharing and replacement lifetime
+- Added `TestDictionaryMultipleEntriesShareCompositeArrayPayload`, `TestDictionaryNestedProcedureArraySharingAcrossMultipleLevels`, and `TestDictionaryReplacingAndDeletingCompositeValuesKeepsExternalReferences` to existing `object/object_test.go`.
+- Coverage documents shared Array backing storage across entries, multi-level Procedure -> Array sharing, and external composite value lifetime after replacement/deletion.
+- Plan: `docs/plans/2026-12-19-dictionary-composite-sharing-lifetime-increment-340.md`.
+- Test commit: `91435b8ac2351d64da23402111867a9c8cf3efd6`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified.
