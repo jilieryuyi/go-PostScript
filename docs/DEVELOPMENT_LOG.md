@@ -5,7 +5,8 @@
 - 测试断言五个操作符均返回错误，operand stack 深度、顺序及 Kind/Value/Executable 保持不变。
 - 未修改生产代码，未新增测试文件。测试提交：`8aec143130f55e0231539e518493f138c2503c6a`。
 - 增量计划：`docs/plans/2026-12-18-development-increment-14.md`。
-- 尚无真实 Go Runner 命令输出；未声称 gofmt 或 go test 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+- Go CI Run `50280130289`（#1583）Job `155084031354` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50280130295`（#1197）Job `155084030720` 同样无 steps/logs。无可核验的 Go 命令执行证据，故测试仍待执行，不判定源码失败或通过。
+- 未声称 gofmt 或 go test 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
 
 ## 2026-12-18 — Increment 13: nearest repeat/loop exit scope
 
