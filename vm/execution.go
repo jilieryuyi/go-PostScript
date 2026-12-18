@@ -80,17 +80,21 @@ func (i *Interpreter) Execute(program *object.Program) error {
 		if current.Kind == object.NameKind && current.Executable {
 			name, ok := current.Value.(string)
 			if !ok { return fmt.Errorf("vm: executable name has malformed payload %T", current.Value) }
+			key := object.Object{Kind: object.LiteralNameKind, Value: name}
+			resolved, found, err := i.Context.DictionaryStack.Lookup(key)
+			if err != nil { return err }
+			// Dictionary definitions take precedence over built-ins, matching
+			// PostScript's dictionary-based dynamic name lookup.
+			if found {
+				if err := i.Context.Tick(); err != nil { return err }
+				if err := i.ExecutionStack.Push(resolved); err != nil { return err }
+				continue
+			}
 			if i.Operators.Has(name) {
 				if err := i.Operators.Execute(name, i.Context); err != nil { return fmt.Errorf("vm: operator %s: %w", name, err) }
 				continue
 			}
-			key := object.Object{Kind: object.LiteralNameKind, Value: name}
-			resolved, found, err := i.Context.DictionaryStack.Lookup(key)
-			if err != nil { return err }
-			if !found { return fmt.Errorf("%w: %s", ErrUndefinedName, name) }
-			if err := i.Context.Tick(); err != nil { return err }
-			if err := i.ExecutionStack.Push(resolved); err != nil { return err }
-			continue
+			return fmt.Errorf("%w: %s", ErrUndefinedName, name)
 		}
 		if err := i.Context.Tick(); err != nil { return err }
 		if current.Kind == object.ProcedureKind {
