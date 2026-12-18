@@ -5642,3 +5642,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
 - [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
 - 实现状态：测试代码已提交；本地验证状态：未执行；CI 状态：待查询。
+
+
+## 2026-12-19 — Increment 479: Array 嵌套空视图与相邻非空视图隔离
+
+- [x] 检查既有 Array/String 嵌套 Slice、空边界、兄弟重叠和权限隔离测试，识别非零偏移父视图下空分支与跨边界非空兄弟分支组合的覆盖空隙。
+- [x] 检查 Array.Slice 相对索引校验、底层切片共享和访问权限复制。
+- [x] 增量计划归档：docs/plans/2026-12-19-array-nested-empty-adjacent-sibling-views-increment-479.md。
+- [x] 在既有 object/object_test.go 增加 TestArrayNestedEmptyAndAdjacentNonEmptyViewsRemainIsolated。
+- [x] 覆盖相邻非空视图修改空边界两侧元素时，空分支及其嵌套分支始终保持零长度。
+- [x] 覆盖空分支 ReadOnly / NoAccess 权限限制不传播到父视图和非空兄弟分支。
+- [x] 覆盖空分支非法相对切片不改变根 Array 快照。
+- [x] 测试集中在既有 object/object_test.go；无新增测试文件、无生产代码修改。
+- [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
+- 实现状态：测试代码已完成；本地验证状态：未执行；CI 状态：待查询。
