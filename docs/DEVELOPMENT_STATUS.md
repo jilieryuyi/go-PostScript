@@ -4498,10 +4498,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 ### Increment 395 — VM Dictionary copy 自身别名与权限边界
-- [x] 在现有 `vm/vm_test.go` 增加 Dictionary copy self-alias 权限矩阵，覆盖 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 四种模式。
-- [x] 验证 ReadWrite self-copy 返回原字典对象，且条目、长度、容量保持不变。
-- [x] 验证其余三种访问模式拒绝 self-copy，失败时操作数栈与字典状态保持不变。
-- [x] 未新增测试文件，未修改生产代码。
+- [x] 扩展现有 `TestDictionaryCopyOperatorSelfCopyPermissionMatrix`，覆盖 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 四种模式。
+- [x] 验证 self-copy 前后条目、长度、容量和访问模式均保持不变；ReadWrite 返回原字典，其余模式失败时操作数栈不变。
+- [x] 复用既有测试函数，未新增测试函数或测试文件，未修改生产代码。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-dictionary-self-copy-access-increment-395.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI run 50384614317、Runner Diagnostic run 50384614308 均失败且 job `steps=null`，没有实际验证步骤；归类为 CI/Runner 基础设施故障，不阻塞开发。
