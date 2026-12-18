@@ -1417,3 +1417,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审计既有空切片容量与偏移重叠视图测试，发现此前空视图覆盖的是 backing 起点，未明确覆盖 interior offset 的零长度视图先于 wider view 被发现这一组合。
 - 新增 TestCloneTokenValuePreservesInteriorEmptyViews，覆盖 []any 和 []byte，验证 len=0/cap=3、reslice 后共享正确偏移、克隆内写入可见以及源数据隔离。
 - 测试集中在 parser/parser_test.go；没有生产代码改动或新增测试文件。Go 测试和 coverage 待可用 runner 执行。
+
+
+## 2026-12-18 — Parser transitive overlapping slice views increment 58
+
+- 在既有 `parser/parser_test.go` 增加 `TestCloneTokenValueMergesTransitiveOverlappingViews`，针对 []any / []byte 分别构造三段传递重叠视图：第二段扩展首个 region，第三段再次扩展合并后的 region。
+- 验证容量保留、跨视图偏移别名、克隆内部写入可见性，以及原始 backing storage 与克隆隔离。
+- 未修改生产代码，未新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+- P58-04 / P58-05 保持 Pending；CI Runner 基础设施故障不阻塞后续开发。
