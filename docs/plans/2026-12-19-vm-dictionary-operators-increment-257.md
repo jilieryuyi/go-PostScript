@@ -18,14 +18,15 @@ Close the PostScript VM's core dictionary operator gaps while preserving stack a
 ## Checklist
 - [x] Inspect dictionary object API, VM operator registry, and existing tests.
 - [x] Confirm missing dictionary operator coverage and implementation.
-- [ ] Implement dictionary support in length/get/put.
-- [ ] Implement and register maxlength/known/undef.
-- [ ] Add success and failure-atomicity regression tests in existing VM test file.
-- [ ] Validate formatting/tests if available; record runner limitations precisely.
-- [ ] Update cumulative development records and finalize this plan.
+- [x] Extend `length` to report dictionary entry count.
+- [x] Extend `get`/`put` to use dictionary keys and dictionary access enforcement.
+- [x] Implement and register `maxlength`, `known`, and `undef`.
+- [x] Add `TestDictionaryCoreOperatorsAndFailureAtomicity` to existing `vm/vm_test.go`.
+- [ ] Run gofmt and focused/full Go tests; if unavailable, record exact runner limitation.
+- [x] Update cumulative development records and finalize this plan.
 
 ## Validation
 Do not claim tests passed unless they ran. CI failures do not block implementation.
 
 ## Status
-Plan committed before implementation; code changes pending.
+Implementation and regression tests are committed. Runtime validation status is pending CI inspection; no passing test claim is made.
