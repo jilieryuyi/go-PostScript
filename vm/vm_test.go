@@ -6892,6 +6892,66 @@ func TestDictionaryCopyOperatorReplacesAndReturnsDestination(t *testing.T) {
 			}
 		}
 	})
+
+	t.Run("zero-capacity empty dictionaries", func(t *testing.T) {
+		source, err := object.NewDictionary(0)
+		if err != nil { t.Fatal(err) }
+		destination, err := object.NewDictionary(0)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+		destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+		if err := context.OperandStack.Push(destinationObject); err != nil { t.Fatal(err) }
+
+		if err := registry.Execute("copy", context); err != nil {
+			t.Fatalf("copy empty zero-capacity source: %v", err)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("result stack depth=%d; want 1", context.OperandStack.Len())
+		}
+		result, err := context.OperandStack.Peek(0)
+		if err != nil || result.Kind != object.DictionaryKind || result.Value != destination {
+			t.Fatalf("copy result=%#v err=%v; want original zero-capacity destination", result, err)
+		}
+		if source.Len() != 0 || source.Capacity() != 0 ||
+			destination.Len() != 0 || destination.Capacity() != 0 {
+			t.Fatalf("zero-capacity dictionaries changed: source=%d/%d destination=%d/%d",
+				source.Len(), source.Capacity(), destination.Len(), destination.Capacity())
+		}
+	})
+
+	t.Run("zero-capacity destination rejects non-empty source atomically", func(t *testing.T) {
+		source, err := object.NewDictionary(1)
+		if err != nil { t.Fatal(err) }
+		destination, err := object.NewDictionary(0)
+		if err != nil { t.Fatal(err) }
+		key := object.Object{Kind: object.LiteralNameKind, Value: "first"}
+		value := object.Object{Kind: object.IntegerKind, Value: int64(17)}
+		if err := source.Put(key, value); err != nil { t.Fatal(err) }
+
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination}); err != nil { t.Fatal(err) }
+		beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+		beforeSource := source.Entries()
+		beforeDestination := destination.Entries()
+
+		if err := registry.Execute("copy", context); err == nil {
+			t.Fatal("copy unexpectedly succeeded with zero-capacity destination")
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+			t.Fatal("zero-capacity overflow changed operand stack")
+		}
+		if !reflect.DeepEqual(source.Entries(), beforeSource) {
+			t.Fatal("zero-capacity overflow changed source dictionary")
+		}
+		if !reflect.DeepEqual(destination.Entries(), beforeDestination) ||
+			destination.Len() != 0 || destination.Capacity() != 0 {
+			t.Fatal("zero-capacity overflow changed destination dictionary")
+		}
+	})
 }
 
 func TestDictionaryCreationAndDefinitionOperatorsRejectMissingDependencies(t *testing.T) {
