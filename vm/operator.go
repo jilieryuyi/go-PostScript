@@ -70,6 +70,8 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("sub", operatorSub)
 	_ = registry.Register("mul", operatorMul)
 	_ = registry.Register("div", operatorDiv)
+	_ = registry.Register("idiv", operatorIDiv)
+	_ = registry.Register("mod", operatorMod)
 	_ = registry.Register("dict", operatorDict)
 	_ = registry.Register("def", operatorDef)
 	_ = registry.Register("begin", operatorBegin)
@@ -1534,3 +1536,36 @@ func operatorLn(c *ExecutionContext) error { return unaryNumericOperator(c, "ln"
 func operatorLog(c *ExecutionContext) error { return unaryNumericOperator(c, "log") }
 func operatorSin(c *ExecutionContext) error { return unaryNumericOperator(c, "sin") }
 func operatorCos(c *ExecutionContext) error { return unaryNumericOperator(c, "cos") }
+
+
+// integerDivisionOperator implements PostScript integer quotient and remainder.
+// Operands are inspected and validated before either is consumed.
+func integerDivisionOperator(c *ExecutionContext, operator string) error {
+	rightObject, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	leftObject, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	if leftObject.Kind != object.IntegerKind || rightObject.Kind != object.IntegerKind {
+		return fmt.Errorf("vm: %s requires two integers", operator)
+	}
+	left, err := integerOperand(leftObject, operator)
+	if err != nil { return err }
+	right, err := integerOperand(rightObject, operator)
+	if err != nil { return err }
+	if right == 0 { return fmt.Errorf("vm: %s division by zero", operator) }
+	var result int64
+	if operator == "idiv" {
+		if left == math.MinInt64 && right == -1 {
+			return fmt.Errorf("vm: idiv integer overflow")
+		}
+		result = left / right
+	} else {
+		result = left % right
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: result})
+}
+
+func operatorIDiv(c *ExecutionContext) error { return integerDivisionOperator(c, "idiv") }
+func operatorMod(c *ExecutionContext) error { return integerDivisionOperator(c, "mod") }
