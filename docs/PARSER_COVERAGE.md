@@ -377,3 +377,11 @@
 - Covers 255-level acceptance and 256-level rejection at the default limit of 256, plus AST and failure-state assertions.
 - Test is colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-default-depth-chain-increment-157.md.
 - Tests and coverage remain pending; no pass percentage is claimed.
+
+
+### Increment 158 — BOS top-level isolation and failure atomicity
+
+- Added cross-top-level cycle-isolation coverage and Parse-level partial-result suppression for malformed later BOS roots.
+- Verifies parser error location, cursor/depth state, and cached error identity.
+- Test is colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-top-level-isolation-increment-158.md.
+- Tests and coverage remain pending; no pass percentage is claimed.
