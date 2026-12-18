@@ -3683,7 +3683,7 @@ func TestExecStackAndCountExecStackShareVisibleDepth(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(4, 2, 30)
 	if err != nil { t.Fatal(err) }
-	execution, err := NewExecutionStack(5)
+	execution, err := NewExecutionStack(6)
 	if err != nil { t.Fatal(err) }
 	context.ExecutionStack = execution
 	for _, value := range []int64{1, 2, 3} {
