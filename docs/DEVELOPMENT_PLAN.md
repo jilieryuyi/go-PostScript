@@ -688,3 +688,16 @@ go test -cover ./...
 | P11-09 | 归档计划、状态、日志 | 已完成 |
 
 本轮交叉审查未发现可确认的独立语句缺口；没有猜测性生产代码修改或重复测试。Go CI 无执行步骤，备用诊断 Runner 查询时仍排队。
+
+
+## 增量计划 2026-12-18-12：Parser Parse 生命周期与输入快照
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-12.md`
+
+- P12-01 至 P12-05：已完成（静态审计与现有测试对照）。
+- P12-06：未完成，等待可执行 Go Runner；必须取得 gofmt、`go test ./...` 与 Race 的真实输出。
+- P12-07：未完成；Lexer / Parser 独立 coverprofile 尚未生成。
+- P12-08：未完成；按真实 profile 定向补测，两个模块分别达到 100.0% 才验收。
+- P12-09：已完成；状态、日志与本增量计划同步归档。
+
+本轮确认现有 Parser 集中测试已覆盖 Parse 成功/失败缓存、并发调用和输入快照隔离；没有可证实的新缺口，不堆叠重复测试。测试仍集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
