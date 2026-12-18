@@ -5153,3 +5153,106 @@ func TestDictionaryCopyFromSignedZeroAliasesFailureDeleteRetryLifecycle(t *testi
 	assertEntries("after repeated zero-alias replacement",
 		destination, entry(negativeZero, 32), entry(anchor, 3), entry(incoming, 20))
 }
+
+
+func TestDictionaryCopyFromPreservesSharedNestedCompositePayloadsAcrossRetry(t *testing.T) {
+	destination, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sharedKey := Object{Kind: LiteralNameKind, Value: "shared"}
+	localKey := Object{Kind: LiteralNameKind, Value: "local"}
+	procedureKey := Object{Kind: LiteralNameKind, Value: "procedure"}
+	arrayKey := Object{Kind: LiteralNameKind, Value: "array"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+
+	leafChildren := []Object{value(1)}
+	nestedArray := Object{Kind: ArrayKind, Children: leafChildren}
+	arrayRoot := Object{Kind: ArrayKind, Children: []Object{nestedArray}}
+	procedureRoot := Object{Kind: ProcedureKind, Children: []Object{nestedArray}}
+
+	if err := destination.Put(sharedKey, value(10)); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(localKey, value(20)); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sharedKey, arrayRoot); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(procedureKey, procedureRoot); err != nil {
+		t.Fatal(err)
+	}
+
+	before := destination.Entries()
+	backing := &destination.entries[0]
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom unexpectedly succeeded beyond destination capacity")
+	}
+	if got := destination.Entries(); !reflect.DeepEqual(got, before) {
+		t.Fatalf("failed CopyFrom changed destination entries: got %#v, want %#v", got, before)
+	}
+	if &destination.entries[0] != backing {
+		t.Fatal("failed CopyFrom replaced destination backing storage")
+	}
+	unchanged, found, err := source.Get(sharedKey)
+	if err != nil || !found || unchanged.Kind != ArrayKind || unchanged.Children[0].Children[0].Value != int64(1) {
+		t.Fatalf("failed CopyFrom changed source composite graph: %#v found=%v err=%v", unchanged, found, err)
+	}
+
+	deleted, found, err := destination.Delete(localKey)
+	if err != nil || !found || deleted.Value != int64(20) {
+		t.Fatalf("Delete(local) = %#v found=%v err=%v", deleted, found, err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom after freeing destination slot: %v", err)
+	}
+	entries := destination.Entries()
+	if len(entries) != 2 || entries[0].Key.Value != "shared" || entries[1].Key.Value != "procedure" {
+		t.Fatalf("entry order after retry = %#v", entries)
+	}
+
+	copiedArray, found, err := destination.Get(sharedKey)
+	if err != nil || !found || copiedArray.Kind != ArrayKind {
+		t.Fatalf("Get copied array: %#v found=%v err=%v", copiedArray, found, err)
+	}
+	copiedProcedure, found, err := destination.Get(procedureKey)
+	if err != nil || !found || copiedProcedure.Kind != ProcedureKind {
+		t.Fatalf("Get copied procedure: %#v found=%v err=%v", copiedProcedure, found, err)
+	}
+	if &copiedArray.Children[0].Children[0] != &copiedProcedure.Children[0].Children[0] {
+		t.Fatal("copied array and procedure no longer share the nested leaf slot")
+	}
+
+	// Mutations through the destination's array path must be visible through
+	// its procedure path and through the source's original composite objects.
+	copiedArray.Children[0].Children[0].Value = int64(42)
+	sourceArray, found, err := source.Get(arrayKey)
+	_ = sourceArray
+	_ = found
+	_ = err
+	sourceShared, found, err := source.Get(sharedKey)
+	if err != nil || !found || sourceShared.Children[0].Children[0].Value != int64(42) {
+		t.Fatalf("source did not observe nested destination mutation: %#v found=%v err=%v", sourceShared, found, err)
+	}
+	destinationProcedure, found, err := destination.Get(procedureKey)
+	if err != nil || !found || destinationProcedure.Children[0].Children[0].Value != int64(42) {
+		t.Fatalf("procedure path did not observe shared nested mutation: %#v found=%v err=%v", destinationProcedure, found, err)
+	}
+
+	// A mutation through the source's procedure path must flow back through
+	// the destination's array path as well.
+	sourceProcedure, found, err := source.Get(procedureKey)
+	if err != nil || !found {
+		t.Fatalf("Get source procedure: found=%v err=%v", found, err)
+	}
+	sourceProcedure.Children[0].Children[0].Value = int64(99)
+	destinationArray, found, err := destination.Get(sharedKey)
+	if err != nil || !found || destinationArray.Children[0].Children[0].Value != int64(99) {
+		t.Fatalf("destination did not observe source nested mutation: %#v found=%v err=%v", destinationArray, found, err)
+	}
+}
