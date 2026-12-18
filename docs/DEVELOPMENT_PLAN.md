@@ -1545,3 +1545,15 @@
 - [ ] CI result to be recorded after workflow inspection; runner failures remain non-blocking.
 
 - [x] CI checked for test commit `fa062dbec6457c18871c134582462afdd7d2a3ff`: Go CI run 50341284892 and Runner Diagnostic run 50341284672 failed with empty job-step lists. Neither ran tests; local formatting/tests remain unverified.
+
+
+## Increment 267 — execstack in control scopes and nested procedures
+- [x] Added interpreter-level `repeat` coverage: pending continuation visible, private repeat marker hidden.
+- [x] Added interpreter-level `loop` coverage: pending `countexecstack` and `exit` visible, private loop marker hidden.
+- [x] Added interpreter-level `stopped` coverage: private stopped marker hidden and normal completion returns false.
+- [x] Checked `countexecstack` at the exact point after `execstack`, with expected depth based on the remaining continuation at that point.
+- [x] Added nested-procedure coverage proving an inner snapshot captures the outer continuation in bottom-to-top order.
+- [x] Asserted execution stack cleanup after normal scope completion.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-control-scope-execstack-increment-267.md`.
+- [ ] gofmt and Go tests have not yet run; CI result pending.
