@@ -6611,7 +6611,7 @@ func TestExecuteBudgetExhaustionClearsControlScopesAndRestoresDictionaryStack(t 
 		t.Fatalf("execution stack after budget exhaustion = %d, want 0", interpreter.ExecutionStack.Len())
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
-		if value != (object.Object{}) {
+		if !reflect.DeepEqual(value, object.Object{}) {
 			t.Fatalf("execution backing slot %d retained an object after budget exhaustion: %#v", index, value)
 		}
 	}
