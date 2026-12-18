@@ -28,4 +28,5 @@
 - 在既有 `vm/vm_test.go` 新增 `TestExitAndStopWithoutMatchingScopePreserveState`，分别覆盖活动执行栈中没有 loop/repeat marker 时的 `exit`，以及没有 stopped marker 时的 `stop`。
 - 两个子测试均预置整数 17、布尔 true；断言操作符返回错误、执行栈保持为空、操作数深度/顺序/Kind/Value 完全不变。
 - 测试提交：`6c7c20ed50b759be3825447c19de8f94ece6136a`。未修改生产代码，未新增测试文件。
-- 测试尚未在可执行 Go 环境运行，状态为已编写、待执行。
+- Go CI Run `50280354308`（#1584）Job `155084788058` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50280354288`（#1198）Job `155084787636` 同样无 steps/logs。
+- 没有可核验的 Go 命令执行证据，不能据此判定测试源码失败或通过；状态仍为已编写、待执行。
