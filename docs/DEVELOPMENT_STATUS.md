@@ -2812,3 +2812,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt 和 Go 测试尚未取得实际执行结果。
 
 - Increment 288 CI：Go CI run `50350136938`（job `155324956733`）和 Runner Diagnostic run `50350136254`（job `155324953365`）均失败，steps/logs_url 为 null，没有实际测试或格式化执行证据。
+
+
+### Increment 289 — 字典键相等性与查询运算符一致性
+- [x] 拒绝 NaN 实数作为字典键，避免非自反键无法查找/替换/删除。
+- [x] 保留 +0/-0 数值键相等语义并验证替换与查询。
+- [x] 覆盖 EncodedSystemName 键按字段值比较。
+- [x] 覆盖 CopyFrom 遇到非法 NaN 源键时失败原子性。
+- [x] 覆盖 length/maxlength/known/where 的长度、容量和存在性一致性。
+- [x] 覆盖查询权限失败时操作数栈不变。
+- [x] 测试集中在 object/object_test.go 与 vm/vm_test.go。
+- [x] 计划归档至 docs/plans/2026-12-19-dictionary-key-equality-introspection-increment-289.md。
+- [ ] gofmt 和 Go 测试尚未取得实际执行结果。
