@@ -382,3 +382,11 @@
 - Plan: `docs/plans/2026-12-18-parser-coverage-increment-124.md`.
 - Test commit: `f9c1c9331ad66eec1295df93f0f8c2583b9c450b`.
 - gofmt, focused tests, full suite, and independent coverage profiles have not been executed; 100.0% remains unmeasured.
+
+
+### Increment 124 — CI diagnostics
+
+- Go CI Run `50295976368` (#1651), Job `155137701243`: completed / failure; Jobs API returned `steps=null`.
+- Runner Diagnostic Run `50295976283` (#1265), Job `155137700020`: completed / failure; Jobs API returned `steps=null`.
+- No step logs or Go command output were available; whether tests executed or passed is unknown.
+- No local gofmt, focused test, full-suite, or coverage command output is available. CI diagnostics do not block the next increment.
