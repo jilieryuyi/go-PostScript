@@ -2357,3 +2357,5 @@
 - Tests remain grouped in object/object_test.go and vm/vm_test.go.
 - Plan: docs/plans/2026-12-19-dictionary-operator-atomicity-increment-290.md.
 - Formatting and local Go test execution remain unverified.
+
+- Increment 290 CI inspection: Go CI run `50351109883` (job `155328307758`) and Runner Diagnostic run `50351109683` (job `155328305099`) failed with null steps/log URLs; no evidence of actual gofmt or Go test execution.
