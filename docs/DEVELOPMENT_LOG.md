@@ -1,3 +1,11 @@
+## 2026-12-18 — ifelse scheduling overflow atomicity
+
+- 审查 `operatorIfElse` 的执行栈容量预检和弹栈顺序。
+- 扩展 `vm/vm_test.go` 的 `TestConditionalSchedulingOverflowPreservesOperands`，验证 ifelse 在选中 procedure 无法调度时返回 `ErrStackOverflow`，三个操作数全部保留且栈序不变。
+- 无生产代码改动、无新增测试文件。提交：`949ce65a74be128cf121b5bc44768bfdc3fdf605`。
+- Go CI #1577 Run `50278518368` Job `155078529073` failure 且 steps=null；Runner Diagnostic #1191 Run `50278518376` Job `155078528811` 初查 queued。
+- 测试尚无实际执行结果；Lexer/Parser 覆盖率未测量，100% 目标未验收。计划：`docs/plans/2026-12-18-development-increment-07.md`。
+
 ## 2026-12-18 — exec operator and reference-backed array atomicity
 
 - 审查 `operatorExec`：`scheduleObject` 成功后才弹出操作数；访问失败时应保留原对象。
