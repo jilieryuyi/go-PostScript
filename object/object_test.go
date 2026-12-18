@@ -11382,3 +11382,73 @@ func TestDictionaryArrayPayloadSurvivesReplaceAndDelete(t *testing.T) {
 		t.Fatalf("deleted Array after rejected write = %#v err=%v", got, err)
 	}
 }
+
+
+func TestArraySiblingSlicesShareOverlappingStorageAndIndependentAccess(t *testing.T) {
+	root := ArrayFrom([]Object{
+		{Kind: IntegerKind, Value: int64(0)},
+		{Kind: IntegerKind, Value: int64(1)},
+		{Kind: IntegerKind, Value: int64(2)},
+		{Kind: IntegerKind, Value: int64(3)},
+		{Kind: IntegerKind, Value: int64(4)},
+		{Kind: IntegerKind, Value: int64(5)},
+	})
+	left, err := root.Slice(1, 4) // root indexes 1, 2, 3
+	if err != nil {
+		t.Fatalf("left Slice: %v", err)
+	}
+	right, err := root.Slice(3, 6) // root indexes 3, 4, 5
+	if err != nil {
+		t.Fatalf("right Slice: %v", err)
+	}
+
+	// Sibling views overlap only at root index 3 (left[2], right[0]).
+	// A write through that shared slot is visible through both views.
+	if err := right.Put(0, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+		t.Fatalf("right.Put overlapping slot: %v", err)
+	}
+	if got, err := left.Get(2); err != nil || got.Value != int64(30) {
+		t.Fatalf("left overlapping slot = %#v err=%v, want 30", got, err)
+	}
+	if got, err := root.Get(3); err != nil || got.Value != int64(30) {
+		t.Fatalf("root overlapping slot = %#v err=%v, want 30", got, err)
+	}
+
+	// Writes outside the intersection must not appear in the sibling view.
+	if err := right.Put(1, Object{Kind: IntegerKind, Value: int64(40)}); err != nil {
+		t.Fatalf("right.Put non-overlapping slot: %v", err)
+	}
+	if got, err := left.Get(2); err != nil || got.Value != int64(30) {
+		t.Fatalf("right non-overlap write leaked into left: %#v err=%v", got, err)
+	}
+	if err := root.Put(1, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatalf("root.Put left-only slot: %v", err)
+	}
+	if got, err := left.Get(0); err != nil || got.Value != int64(10) {
+		t.Fatalf("left-only root write missing from left: %#v err=%v", got, err)
+	}
+	if got, err := right.Get(0); err != nil || got.Value != int64(30) {
+		t.Fatalf("left-only root write leaked into right: %#v err=%v", got, err)
+	}
+
+	// Restricting one sibling is local to that view. The other sibling and
+	// the root remain writable, and their writes remain observable by readers.
+	if err := left.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("left.SetAccess(ReadOnly): %v", err)
+	}
+	if err := left.Put(2, Object{Kind: IntegerKind, Value: int64(99)}); err == nil {
+		t.Fatal("ReadOnly left sibling accepted a write")
+	}
+	if right.Access() != ReadWrite || root.Access() != ReadWrite {
+		t.Fatalf("left restriction propagated: root=%v right=%v", root.Access(), right.Access())
+	}
+	if err := right.Put(0, Object{Kind: IntegerKind, Value: int64(31)}); err != nil {
+		t.Fatalf("right sibling should remain writable: %v", err)
+	}
+	if got, err := left.Get(2); err != nil || got.Value != int64(31) {
+		t.Fatalf("ReadOnly left sibling did not observe right write: %#v err=%v", got, err)
+	}
+	if got, err := root.Get(3); err != nil || got.Value != int64(31) {
+		t.Fatalf("root after right sibling write = %#v err=%v", got, err)
+	}
+}

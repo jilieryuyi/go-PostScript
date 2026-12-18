@@ -5612,3 +5612,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
 - [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
 - 实现状态：测试代码已完成；本地验证状态：未执行；CI 状态：待查询。
+
+
+## 2026-12-19 — Increment 477: Array Slice 兄弟视图的重叠共享与权限隔离
+
+- [x] 检查现有 Slice 父子别名、嵌套视图、边界与权限测试，确认兄弟视图交集场景尚无专门覆盖。
+- [x] 检查 Array.Slice 的底层子切片共享方式与访问权限初始化方式。
+- [x] 增量计划归档：docs/plans/2026-12-19-array-sibling-slices-overlap-access-increment-477.md。
+- [x] 在既有 object/object_test.go 增加 TestArraySiblingSlicesShareOverlappingStorageAndIndependentAccess。
+- [x] 覆盖兄弟视图交集写入的双向可见性及根 Array 可见性。
+- [x] 覆盖左右非重叠区间的写入隔离。
+- [x] 覆盖单个兄弟视图 ReadOnly 限制的局部性，以及另一兄弟视图写入后 ReadOnly 视图仍可读取共享更新。
+- [x] 测试集中在既有 object/object_test.go；无新增测试文件、无生产代码修改。
+- [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
+- 实现状态：测试代码已提交；本地验证状态：未执行；CI 状态：待查询。
