@@ -504,3 +504,14 @@
 - [x] 增量计划、状态、日志及覆盖率记录已归档。
 - [ ] gofmt、定向 Parser 测试、go test ./... 和独立覆盖率门禁；等待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 144 — Parser top-level cursor invariants
+
+- [x] 审计 Parse 顶层遍历、Token stream 边界测试和失败缓存测试。
+- [x] 扩展 Token stream 边界矩阵，断言缺失 EOF、EOF 后多余 Token、失败复合对象的精确游标位置。
+- [x] 增加合法顶层对象后遇到 Illegal Token 的失败用例，断言 nil Program、错误位置及失败 Token 游标。
+- [x] 验证重复 Parse 返回同一缓存错误且不改变游标。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划、状态、日志及覆盖率记录已归档。
+- [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁；等待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
