@@ -137,8 +137,9 @@ func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, exec
 
 // Execute runs a sequence of already-converted objects. Procedure literals are
 // pushed as operands; executable names resolve through the dictionary stack, and
-// invoked procedures/executable arrays are scheduled in source order. This initial interpreter has no control-flow,
-// file, or graphics operators yet.
+// invoked procedures/executable arrays are scheduled in source order. Control
+// markers implement bounded loops and stopped scopes; file and graphics
+// operators are intentionally outside this VM increment.
 func (i *Interpreter) Execute(program *object.Program) error {
 	if i == nil || i.Context == nil || i.Operators == nil || i.ExecutionStack == nil {
 		return fmt.Errorf("vm: incomplete interpreter")
