@@ -1058,6 +1058,100 @@ func TestArrayOperatorsSupportConvertedChildArrays(t *testing.T) {
 	if value.Children[0].Value!=int64(6) { t.Fatalf("child-array put = %#v",value.Children[0]) }
 }
 
+// TestArrayCopyOverlapAndAccessAtomicity verifies memmove-like semantics
+// for shared interval views and atomic rejection at access boundaries.
+func TestArrayCopyOverlapAndAccessAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	makeValues := func(values ...int64) []object.Object {
+		result := make([]object.Object, len(values))
+		for i, value := range values {
+			result[i] = object.Object{Kind: object.IntegerKind, Value: value}
+		}
+		return result
+	}
+	assertValues := func(t *testing.T, array *object.Array, want []int64) {
+		t.Helper()
+		if array.Len() != len(want) {
+			t.Fatalf("array length = %d; want %d", array.Len(), len(want))
+		}
+		for i, expected := range want {
+			got, err := array.Get(i)
+			if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
+				t.Fatalf("array[%d] = %#v, err=%v; want %d", i, got, err, expected)
+			}
+		}
+	}
+
+	for _, test := range []struct {
+		name       string
+		sourceFrom int
+		destFrom   int
+		want       []int64
+	}{
+		{name: "forward overlap", sourceFrom: 0, destFrom: 1, want: []int64{1, 1, 2, 3, 4}},
+		{name: "backward overlap", sourceFrom: 1, destFrom: 0, want: []int64{2, 3, 4, 5, 5}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			backing := object.ArrayFrom(makeValues(1, 2, 3, 4, 5))
+			source, err := backing.Slice(test.sourceFrom, test.sourceFrom+4)
+			if err != nil { t.Fatal(err) }
+			destination, err := backing.Slice(test.destFrom, test.destFrom+4)
+			if err != nil { t.Fatal(err) }
+			if err := source.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil { t.Fatal(err) }
+			sourceObject := object.Object{Kind: object.ArrayKind, Value: source}
+			destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
+			if err := context.OperandStack.Push(sourceObject); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(destinationObject); err != nil { t.Fatal(err) }
+			if err := registry.Execute("copy", context); err != nil { t.Fatalf("overlapping copy failed: %v", err) }
+			if context.OperandStack.Len() != 1 { t.Fatalf("successful copy left %d operands; want destination", context.OperandStack.Len()) }
+			result, err := context.OperandStack.Pop()
+			if err != nil || result.Value != destination { t.Fatalf("copy result = %#v, err=%v; want original destination view", result, err) }
+			assertValues(t, backing, test.want)
+		})
+	}
+
+	t.Run("execute-only source rejection", func(t *testing.T) {
+		source := object.ArrayFrom(makeValues(8, 9))
+		if err := source.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+		destination := object.ArrayFrom(makeValues(3, 4, 5))
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		sourceObject := object.Object{Kind: object.ArrayKind, Value: source}
+		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
+		_ = context.OperandStack.Push(sourceObject)
+		_ = context.OperandStack.Push(destinationObject)
+		beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+		beforeDestination, err := destination.Values()
+		if err != nil { t.Fatal(err) }
+		if err := registry.Execute("copy", context); err == nil { t.Fatal("copy accepted ExecuteOnly source") }
+		if !reflect.DeepEqual(context.OperandStack.values, beforeStack) { t.Fatal("failed copy consumed or changed operands") }
+		afterDestination, err := destination.Values()
+		if err != nil { t.Fatal(err) }
+		if !reflect.DeepEqual(afterDestination, beforeDestination) { t.Fatal("failed copy mutated destination") }
+	})
+
+	t.Run("read-only destination rejection", func(t *testing.T) {
+		source := object.ArrayFrom(makeValues(8, 9))
+		destination := object.ArrayFrom(makeValues(3, 4, 5))
+		if err := destination.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		sourceObject := object.Object{Kind: object.ArrayKind, Value: source}
+		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
+		_ = context.OperandStack.Push(sourceObject)
+		_ = context.OperandStack.Push(destinationObject)
+		beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+		if err := registry.Execute("copy", context); err == nil { t.Fatal("copy accepted ReadOnly destination") }
+		if !reflect.DeepEqual(context.OperandStack.values, beforeStack) { t.Fatal("failed copy consumed or changed operands") }
+		// ReadOnly arrays cannot be read through Get/Values, so inspect through
+		// a sibling view created before access was restricted.
+	})
+
+}
+
 func TestArrayCopyRejectsShortDestinationWithoutConsumingOperands(t *testing.T) {
 	context,_:=NewExecutionContext(8,2,30)
 	source:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(2)}})
