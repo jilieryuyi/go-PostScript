@@ -3317,6 +3317,76 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("repaired final sibling = %#v, want integer 37", lastSibling)
 	}
 
+
+	// Empty arrays and multiple references to one shared cyclic descendant
+	// must coexist without leaking path state. A shallow limit rejects the
+	// cycle-closing node reached through a wrapper; retrying with a larger
+	// limit must rebuild every sibling using the same caller-owned map.
+	mixedSharedSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 4}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 5, Length: 0}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+		},
+	}
+	mixedSharedPath := map[int]bool{80: true, 81: false}
+	wantMixedSharedPath := map[int]bool{80: true, 81: false}
+	if _, err := binaryObjectNode(mixedSharedSequence, 0, mixedSharedPath, 1, position, position, 3); err == nil {
+		t.Fatal("expected shared cycle closure through nested wrapper to exceed max depth 3")
+	} else if syntaxErr, ok := err.(*SyntaxError); !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+		t.Fatalf("mixed shared shallow-depth error = %#v, want nesting-depth SyntaxError", err)
+	}
+	if len(mixedSharedPath) != len(wantMixedSharedPath) {
+		t.Fatalf("mixed shared depth failure changed caller path keys: got %#v, want %#v", mixedSharedPath, wantMixedSharedPath)
+	}
+	for index, want := range wantMixedSharedPath {
+		if got, exists := mixedSharedPath[index]; !exists || got != want {
+			t.Fatalf("mixed shared depth failure path[%d] = %v (exists=%v), want %v; full path %#v", index, got, exists, want, mixedSharedPath)
+		}
+	}
+
+	// Increasing only the depth limit must allow the exact same graph and
+	// map to expand. The empty sibling remains empty and all references to
+	// the shared self-cycle close independently in the materialized tree.
+	mixedSharedNode, err := binaryObjectNode(mixedSharedSequence, 0, mixedSharedPath, 1, position, position, 4)
+	if err != nil {
+		t.Fatalf("mixed shared graph retry at max depth 4 failed: %v", err)
+	}
+	if len(mixedSharedPath) != len(wantMixedSharedPath) {
+		t.Fatalf("mixed shared retry changed caller path keys: got %#v, want %#v", mixedSharedPath, wantMixedSharedPath)
+	}
+	for index, want := range wantMixedSharedPath {
+		if got, exists := mixedSharedPath[index]; !exists || got != want {
+			t.Fatalf("mixed shared retry path[%d] = %v (exists=%v), want %v; full path %#v", index, got, exists, want, mixedSharedPath)
+		}
+	}
+	if mixedSharedNode.Kind != ArrayNode || len(mixedSharedNode.Children) != 4 {
+		t.Fatalf("mixed shared root = %#v, want four children", mixedSharedNode)
+	}
+	if emptySibling := mixedSharedNode.Children[0]; emptySibling.Kind != ArrayNode || len(emptySibling.Children) != 0 {
+		t.Fatalf("empty sibling = %#v, want empty array", emptySibling)
+	}
+	assertClosedSharedCycle := func(label string, branch Node, wrapper bool) {
+		t.Helper()
+		current := branch
+		if wrapper {
+			if current.Kind != ArrayNode || len(current.Children) != 1 {
+				t.Errorf("%s wrapper = %#v, want one shared-cycle child", label, current)
+				return
+			}
+			current = current.Children[0]
+		}
+		if current.Kind != ArrayNode || len(current.Children) != 1 ||
+			current.Children[0].Kind != ArrayNode || len(current.Children[0].Children) != 0 {
+			t.Errorf("%s shared cycle = %#v, want one finite cycle-closing leaf", label, current)
+		}
+	}
+	assertClosedSharedCycle("direct shared reference", mixedSharedNode.Children[3], false)
+	assertClosedSharedCycle("first wrapper", mixedSharedNode.Children[1], true)
+	assertClosedSharedCycle("second wrapper", mixedSharedNode.Children[2], true)
+
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
