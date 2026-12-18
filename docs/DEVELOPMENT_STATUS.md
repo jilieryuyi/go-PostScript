@@ -3231,3 +3231,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 开发计划、状态及日志已更新。
 
 - 测试提交：`fb84ddd31bb02a693e2e4fe610ca954caeccd7d5`。
+
+
+### Increment 316 — VM 重复 Dictionary 引用与作用域
+- [x] 审查现有 begin/end、嵌套查找及 Execute 回滚覆盖。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestInterpreterRepeatedBeginSameDictionaryPopsOneLevelAtATime`、`TestInterpreterRepeatedDictionaryReferencesRestoreExactStackOnError`，未新增测试文件。
+- [x] 验证重复入栈引用指向同一个字典对象；每次 end 只弹出一层；最后退出后恢复外层查找。
+- [x] 验证执行错误后字典栈长度及各层指针身份恢复，执行栈清空，解释器可再次执行。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未执行，保持未验证。
+- [x] 测试提交 `58b7c1a2f99abd57f2fe573f87238cda3bd1b07d` 的 checks `Go validation on ubuntu-slim`（`155366010658`）和 `test`（`155366010053`）检查时处于 queued。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`58b7c1a2f99abd57f2fe573f87238cda3bd1b07d`。
