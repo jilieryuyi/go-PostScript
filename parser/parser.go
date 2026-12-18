@@ -58,6 +58,18 @@ type Parser struct {
 	err      error
 }
 
+
+// ParseSource tokenizes and parses a complete PostScript source byte slice.
+// Lexical errors are returned unchanged; structural errors are reported as
+// SyntaxError values by the parser.
+func ParseSource(source []byte) (*Program, error) {
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		return nil, err
+	}
+	return New(tokens).Parse()
+}
+
 // New creates a parser from lexer tokens. The token slice is copied so callers
 // may safely reuse or modify their original slice after construction.
 func New(tokens []lexer.Token) *Parser {
