@@ -2608,3 +2608,14 @@
 - Go CI run 50359090076 and Runner Diagnostic run 50359089995 both concluded failure.
 - Jobs 155356121825 and 155356120767 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
 - Local gofmt, focused object test, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
+
+
+### Increment 310 — CopyFrom late validation failure atomicity
+- Audited existing CopyFrom success, capacity overflow, malformed-key, and access-control coverage.
+- Added `TestDictionaryCopyFromLateMalformedKeyIsAtomic` to existing `object/object_test.go`.
+- The source contains a valid replacement candidate and a valid append candidate before a malformed NaN key is injected.
+- The test verifies the failed CopyFrom leaves destination entries, insertion order, length, logical capacity, and existing values unchanged; no source-only key is partially appended.
+- No production code or additional test file was changed.
+- Plan: `docs/plans/2026-12-19-copyfrom-late-validation-atomicity-increment-310.md`.
+- Test commit: `29484883ac8198f268d57b544d9a6c8857735748`.
+- Validation: local gofmt, focused object test, and `go test ./...` have not been executed and remain unverified.
