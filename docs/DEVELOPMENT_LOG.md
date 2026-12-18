@@ -993,3 +993,15 @@
 - Go CI Run `50311199410` (#1727), Job `155189622303`: failure; no exposed steps and log download returned `BlobNotFound`.
 - Runner Diagnostic Run `50311199553` (#1341), Job `155189622166`: failure; no exposed steps and log download returned `BlobNotFound`.
 - No Go command output is available. Tests and coverage remain unverified; CI runner failure does not block continued work.
+
+
+
+### Increment 184 — Lexer string escape boundaries
+
+- Added `TestLexStringOctalAndLineContinuationBoundaries` to the existing `lexer/lexer_test.go` string test group.
+- Covers three-digit octal byte truncation (`\\777` -> 0xff), maximum three-digit consumption (`\\1234` -> `S4`), one/two/three-digit octal escapes, escaped CRLF continuation, and an additional independent LF after CRLF.
+- Asserts decoded values and token end offsets/line accounting.
+- No production code changes and no new test file.
+- Plan: `docs/plans/2026-12-18-lexer-string-escape-boundaries-increment-184.md`.
+- Test commit: `cae6dbf5c9664140865cad8cdcfaff7a604979d6`; plan commit: `4b3559cf3ffbe77e88919a95dee547118edfb8cc`.
+- gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
