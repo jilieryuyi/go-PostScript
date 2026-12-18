@@ -1012,3 +1012,13 @@
 - [x] 验证非顶层数组记录中的越界引用同样被拒绝，错误定位在 BOS introducer，游标保持扩展头之后 offset 8。
 - [x] 测试只检查扁平 `BinaryArrayReference` 引用结构，不假设解码器递归展开或遍历循环；复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
+
+
+### Increment 200 — BOS array-reference integer and empty-range boundaries
+
+- [x] 新增 `TestLexBOSArrayReferenceIntegerAndEmptyRangeBoundaries`，覆盖 Token 128–131 四种扩展头编码。
+- [x] 验证空数组忽略最大 uint32 value 字段，并统一解码为零值 `BinaryArrayReference`。
+- [x] 验证空数组与非空数组共存时，非空引用仍准确指向 Integer(77)。
+- [x] 验证最大 uint16 数组长度和对齐的最大近 uint32 偏移均被范围检查拒绝；最大 uint32 偏移因未对齐而拒绝。
+- [x] 错误用例验证 BOS 起始错误位置与 offset 8 游标保留；复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
