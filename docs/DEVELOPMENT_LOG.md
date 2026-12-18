@@ -693,3 +693,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 对前一条关于表示码 177 的修复记录作规范更正。重新核对 PLRM 第三版 §3.14.1 表 3.26 与 §3.14.4 后确认：177 映射到 49（Native Real），而 §3.14.4 明确规定 Native real 使用解释器宿主机原生格式，字节序选择与该实数格式无关。因此，177 也必须按 `binary.NativeEndian` 解码，不能强制使用 little-endian。
 - 已撤回上一提交引入的错误分支变化，并恢复测试夹具使用 `binary.NativeEndian.PutUint32`。此前“177 在大端机器上应按 little-endian 解码”的结论作废。
 - 此次更正是规范复核后的纠错；本轮没有新增解析语义变更。Go 测试仍未执行，Lexer / Parser 覆盖率仍为**未测量**。
+
+
+## 2026-12-18 — 明确 149/177 Native Real 回归用例意图
+
+- 在既有 `TestLexHomogeneousNumberArray` 中将 177 测试夹具变量和子测试名称改为 `nativeLowOrder` / `native-real-low-order-header`，并补充注释：表示码 177 的低位优先规则用于 header/count 以及适用的多字节整数/定点数据；Native Real 负载仍采用宿主机原生实数格式。
+- 该测试原本已使用 `binary.NativeEndian` 构造 177 负载；本次仅澄清测试意图，避免未来将 native real 错误改成 IEEE little-endian。测试仍集中于 `lexer/lexer_test.go`。
+- 未执行 Go 测试；Lexer / Parser 覆盖率仍为**未测量**。
