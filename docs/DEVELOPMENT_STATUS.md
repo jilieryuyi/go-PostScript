@@ -2255,3 +2255,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证公开 `ParseSource` 保留 AST 顺序、值、Token 类型，以及名称可执行/字符串字面量语义。
 - [x] 测试集中在 `parser/parser_test.go`，未修改生产代码或新增测试文件。
 - [ ] 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行。
+
+## 2026-12-18 Parser nested BOS arrays with inline payloads — Increment 241
+- [x] 新增 `TestParseSourceBOSNestedArraysWithInlinePayloads`，覆盖根数组、嵌套数组引用、内联字符串和内联字面名称。
+- [x] 验证嵌套 AST 结构、payload 值与 Token 类型、字面量语义，以及同一字符串记录经不同引用路径访问。
+- [x] 测试集中在 `parser/parser_test.go`，未修改生产代码或新增测试文件。
+- [ ] 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行。
