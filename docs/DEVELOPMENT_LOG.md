@@ -1505,3 +1505,10 @@
 - No production-code change and no new test file. The region boundary condition appears correct; executable validation remains outstanding.
 - Plan: docs/plans/2026-12-18-parser-adjacent-slice-region-boundaries-increment-214.md.
 - Local gofmt, focused tests, go test ./..., Race, Vet, and coverage were not executed; no passing result is claimed.
+
+
+### Increment 214 — CI diagnostics
+
+- Go CI Run 50322021668, Job 155227069703, and Runner Diagnostic Run 50322021748, Job 155227071695, completed with failure for the test commit.
+- The Jobs API returned null logs URLs and null step details for both jobs; no actionable diagnostic output was available.
+- The CI result does not establish whether the test passes or fails. Local Go validation remains unexecuted; CI failure does not block the next increment.
