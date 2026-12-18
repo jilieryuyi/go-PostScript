@@ -1034,3 +1034,13 @@
 - 既有测试已覆盖本轮审查矩阵，未发现可确认的独立缺口；未修改生产代码，未新增重复测试。
 - 最新 Go CI Run #`50247477872` 和 Runner Diagnostic Run #`50247477863` 均失败，Job steps=null；未执行 Go 测试或生成 coverprofile。
 - Lexer / Parser 100% 仍未实测、未验收。
+
+
+## 2026-12-18 — Lexer 错误恢复与输入边界增量 09
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-09.md`。
+- 静态审查 Next / All 错误返回、Word / Name / binary introducer 边界、字符串转义与换行、Hex / ASCII85 非法输入和终止符。
+- 复核二进制 Token 各类型读取 / 截断、BOS normal / extended header、对象记录区、字符串 offset、数组引用及长度边界。
+- 现有测试已覆盖本轮审查矩阵，测试继续集中于 `lexer/lexer_test.go`；未发现可确认的独立缺口，未修改生产代码或增加重复测试。
+- 重试 Go CI Run #`50247640987`（attempt 2）和 Runner Diagnostic Run #`50247640932`（attempt 2）均 failure、steps=null；未执行 Go 命令、未产生 coverage artifact。
+- Lexer / Parser 100% 仍未实测、未验收。
