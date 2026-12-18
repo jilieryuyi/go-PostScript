@@ -1,3 +1,11 @@
+## 2026-12-18 — Shared nested BOS subtree increment 88
+
+- 审查已有共享引用测试后，确认其主要共享目标是标量对象；本轮将 TestBinaryObjectNodeSharedAndCyclicReferences 的共享目标改为 Type 9 嵌套数组，两个独立根均引用同一嵌套数组记录。
+- 新断言要求两个根分别完整物化为 nested array -> integer 42，避免只验证共享标量或全局 visited 状态污染。
+- 同一测试保留自引用 cycle 有界终止场景。
+- 测试提交：b440d2621fa3704ec02b91de6f7ac536feecf8a6；计划：docs/plans/2026-12-18-parser-coverage-increment-88.md。
+- 无生产代码修改、无新增测试函数或测试文件。gofmt、go test ./parser、go test ./...、race / fuzz / vet 和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+
 ## 2026-12-18 — Increment 87 CI 复核
 
 - Go CI Run 50285042737（#1601）Job 155100704065 failure；Runner Diagnostic Run 50285042522（#1215）Job 155100702066 failure。
