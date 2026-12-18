@@ -5732,3 +5732,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 实现状态：回归测试已提交；本地验证状态：未执行；CI 状态：待查询。
 
 - Increment 484 follow-up review: corrected expected byte strings in the new lifecycle test against the exact byte offsets mutated; this is an expectation-only correction, not a production change.
+
+
+## 2026-12-19 — Increment 485: VM String copy 重叠视图快照语义
+
+- [x] 检查 operatorCopy 的 String 分支及既有 VM copy 测试。
+- [x] 确认实现先获取源 String 的独立字节快照，再写入目标视图。
+- [x] 增量计划归档：docs/plans/2026-12-19-vm-string-copy-overlapping-views-increment-485.md。
+- [x] 在既有 vm/vm_test.go 增加 TestStringCopyOverlappingViewsUsesSourceSnapshot。
+- [x] 覆盖前向重叠、后向重叠两种方向，以及 ReadOnly 源视图。
+- [x] 验证底层共享字节结果、目标视图内容和成功后操作数栈仅保留目标对象。
+- [x] 无新增测试文件、无生产代码改动。
+- [ ] 本地 gofmt、go test ./vm、go test ./...：未执行，验证未确认。
+- [ ] 新提交 CI：待查询；既有 Run #2214 在未暴露任何 job steps 前失败，日志接口返回 BlobNotFound，失败不阻塞后续开发。
+- 实现状态：回归测试代码已提交；本地验证状态：未执行；CI 状态：新提交待查询。

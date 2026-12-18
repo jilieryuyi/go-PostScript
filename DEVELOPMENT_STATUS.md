@@ -57,3 +57,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Updated `eq` to compare procedure identity tokens when present; distinct empty procedures no longer collapse into one identity merely because both have empty child slices.
 - [x] Added tests for shared identity, distinct identity, missing identity, and preservation through `cvx`/`cvlit`.
 - [ ] Batch 10 tests authored but not executed; no passing result is claimed.
+
+
+## Batch 11 — VM String copy overlapping views
+- [x] Added grouped forward/backward overlapping String-view copy regression coverage in the existing vm/vm_test.go.
+- [x] Covered ReadOnly source views and source-snapshot behavior.
+- [ ] Tests have not been executed in this environment; no passing result is claimed.
+- CI: previous Run #2214 failed before job steps were reported; logs unavailable. Continue independent work.
