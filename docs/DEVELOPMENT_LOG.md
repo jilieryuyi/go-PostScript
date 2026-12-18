@@ -2038,3 +2038,12 @@
 - gofmt and Go tests have not been executed; no passing test claim is made.
 
 - Increment 263 CI inspection: Go CI run `50339966705` (job `155289590980`) and Runner Diagnostic run `50339967057` (job `155289590614`) both failed with empty step lists. No Go test command ran; formatting and test results remain unverified. CI runner failures are non-blocking.
+
+
+### Increment 264 — execution stack snapshot operator
+- Added and registered `execstack`. It copies visible pending execution objects to the operand stack in bottom-to-top order and leaves the execution stack unchanged.
+- Private repeat/loop/stopped control markers are filtered out so VM implementation details are not exposed as PostScript values.
+- Operand capacity is preflighted before the copy, preventing partial operand-stack mutation on overflow.
+- Added `TestExecStackSnapshotAndFailureAtomicity` to the existing `vm/vm_test.go`; no new test file was created.
+- Plan archived at `docs/plans/2026-12-19-vm-execstack-snapshot-increment-264.md`.
+- gofmt and Go tests have not been executed; no passing test claim is made.
