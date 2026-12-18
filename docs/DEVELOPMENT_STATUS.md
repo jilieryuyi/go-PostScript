@@ -2893,3 +2893,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - 生产代码提交：`2c6bd6ec000e16bd7c5ad100343861038dd46136`。
 - 测试提交：`ffd98f9613e451f89eace33518214d33699ebb07`。
+
+
+### Increment 295 — 标准运算符注册与初始化失败原子性
+- [x] 新增 `NewStandardOperatorRegistryWithError`，88 个内置运算符逐一检查注册错误。
+- [x] 保留原有 `NewStandardOperatorRegistry()` API；固定内置定义异常时显式 panic，不再静默忽略错误。
+- [x] 增加标准注册表数量及核心运算符完整性测试。
+- [x] 增加字典栈容量不足、已有内容时初始化被拒绝且状态保持不变的回归测试。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档：`docs/plans/2026-12-19-standard-registry-construction-atomicity-increment-295.md`。
+- [ ] gofmt、定向测试及 `go test ./...` 尚未实际执行，不标记通过。
+- [x] CI 检查：Go CI 与 Runner Diagnostic 均失败；日志下载 404、步骤摘要为空，无法确认失败原因，不作基础设施故障推断。CI 不阻塞开发。
+
+- 构造函数提交：`49c31514684ff53bc9e6f7715593b507230c7356`。
+- 测试提交：`665181c378d57b87d8832c466b64002efef35b18`。
+- 测试诊断优化提交：`04ccb68702b0a88844bab1d1ad45dcf9e4425f98`。
