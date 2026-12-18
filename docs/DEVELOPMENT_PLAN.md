@@ -2192,3 +2192,14 @@
 - 测试提交：`45a66087dcd3ae3d16dc5a38fd6ad83fdde5e2d4`。
 
 - [x] Increment 342 CI diagnosis: Go CI run `50370950263` and Runner Diagnostic run `50370950377` failed with empty steps/logs; no Go test command ran.
+
+
+## Increment 343 — 循环 CopyFrom 与引用替换
+- [x] 覆盖源指向目标、目标反向指向源时执行 CopyFrom；验证复制后目标值指向目标自身。
+- [x] 覆盖循环源 CopyFrom 到含匹配键及目标独有键的目标，验证替换和插入顺序。
+- [x] 覆盖 Delete 后用相同键 Put 新 Dictionary，验证新旧复合对象身份隔离。
+- [x] 覆盖 Procedure -> Array -> Dictionary 并回指根 Dictionary 的混合循环。
+- [x] 测试结束主动断开循环边，测试集中在 `object/object_test.go`，未新增文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-cyclic-copy-replacement-increment-343.md`。
+- 测试提交：`178d3e8c4b241321e9e4d6952549c6f045baa415`。
