@@ -4934,3 +4934,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 
 - [x] Push CI 检查：Go CI Run 50395682642、Runner Diagnostic Run 50395682658 均 completed/failure；Job 155484928628、155484927429 的 steps=null 且无日志，无法确认失败原因或测试是否执行。CI 失败不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行。
+
+### Increment 435 — Executable snapshot stability after source mutation
+- [x] 审查 Increment 434，确认缺少“捕获快照后修改源对象”的反向时间边界验证。
+- [x] 在 object/object_test.go 增加 TestCompositeExecutableSnapshotsRemainStableAfterSourceMutation。
+- [x] 覆盖 Array 根快照、Slice 快照在父 Array 修改后的稳定性。
+- [x] 覆盖 String 根快照、Slice 快照在父 String 修改后的稳定性。
+- [x] 验证旧快照保持捕获值，新建视图快照读取共享 backing storage 的最新值。
+- [x] 测试集中在 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量计划已归档：docs/plans/2026-12-19-object-executable-snapshot-source-mutation-increment-435.md。
+- [ ] gofmt、定向 object 测试、go test ./...：本环境未执行，验证未确认。
+- [x] Push workflow 查询已执行，但测试提交未返回 workflow runs；无 CI 测试结果，不据此声明通过或失败。CI 缺失不阻塞后续开发。
