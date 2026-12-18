@@ -959,3 +959,13 @@
 - 静态复核 Lexer Kind.String 有效/未知值、PLRM system-name table 分配区间及 opaque binary payload 的 CR/LF/CRLF 位置推进；现有集中测试已覆盖对应穷举与边界场景。
 - 未确认新的独立缺失语句分支，因此没有重复添加测试或猜测性修改生产代码。
 - Lexer / Parser coverprofile 仍未取得，覆盖率仍为**未测量**，100% 未验收。定向补测等待真实报告。
+
+
+## 2026-12-18 — Parser 结构解析静态审计增量 04
+
+- 归档计划：`docs/plans/2026-12-18-parser-coverage-increment-04.md`。
+- 静态复核顶层 token stream / EOF 处理、数组/过程/字典入口与 cursor 回滚、BOS AST 对象物化与数组引用图、原子 token payload 类型校验。
+- 现有 `parser/parser_test.go` 已包含针对上述边界的正反例、深度、回滚、循环/共享引用及 payload 类型专项测试；本轮未发现有足够证据支持增加独立用例，未添加重复测试。
+- 本轮未修改 Parser / Lexer 生产代码。
+- 执行环境仍无法解析 github.com；CI Job 未启动任何 step。未执行 gofmt、go test、Race、Fuzz、Vet，未取得 Lexer / Parser coverprofile。
+- 语句覆盖率仍为未测量，Lexer 与 Parser 的 100% 目标均未验收。静态测试对应关系不作为覆盖率证明。
