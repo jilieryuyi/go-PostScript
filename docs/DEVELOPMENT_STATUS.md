@@ -28,3 +28,17 @@
 - [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：9e3fb9eedc52f4919502642fbfbcd863da186aee；计划：docs/plans/2026-12-18-parser-coverage-increment-98.md。
+
+
+## 2026-12-18 Parser 混合空引用与自循环增量 99
+
+- [x] 审查既有空边界、自循环和深度限制测试，避免重复。
+- [x] 新增末尾空数组与自循环数组并列的混合对象图。
+- [x] 验证 max depth 2 拒绝、max depth 3 接受并有限闭合循环。
+- [x] 验证空数组兄弟分支仍正确物化。
+- [x] 复用既有测试函数，无新增测试文件。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：0d9d351e3ac26a24df6e0e31f034f4426ba1d899；计划：docs/plans/2026-12-18-parser-coverage-increment-99.md。
