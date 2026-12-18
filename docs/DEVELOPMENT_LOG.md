@@ -1675,3 +1675,13 @@
 - Go CI Run 50326254908 / Job 155241813318 and Runner Diagnostic Run 50326254770 / Job 155241811508 completed with failure for test commit 33674bfe081872621c365f79b0d9fe7fc0ac38fe.
 - Jobs API returned empty step arrays and no actionable step-level logs. The CI result is inconclusive and does not establish a test pass or failure.
 - Local gofmt, focused/full Go tests, Race, Vet, and coverage remain unexecuted. The production helper restoration is committed; validation remains pending.
+
+
+### Increment 225 — Exhaustive binary-token truncation prefixes
+
+- Added `TestLexBinaryTokensRejectEveryProperPrefix` to check complete valid fixtures and every non-empty proper prefix across 14 binary token encodings.
+- Coverage includes integer, real, fixed-point, boolean, short/long string, encoded system name, homogeneous array, and normal BOS variants 128–131.
+- Every truncated prefix must return a `*LexError` anchored at offset 0, line 1, column 1.
+- Kept tests in the existing `lexer/lexer_test.go`; no new test file and no production source changes.
+- Plan: `docs/plans/2026-12-18-lexer-binary-token-truncation-increment-225.md`.
+- Local formatting, focused/full tests, Race, Vet, and coverage have not been run; no pass is claimed.
