@@ -20,4 +20,4 @@ Lock down PostScript array `copy` element semantics: copy element references/val
 - [x] Add managed and inline array self-copy tests; assert destination identity and contents remain intact.
 - [x] Update plan, status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution.
-- [ ] Inspect push CI; infrastructure failures do not block development.
+- [x] Inspect push CI: Runner Diagnostic run 50386886041 and Go CI run 50386886010 failed with `steps=null`; no validation steps ran. Classified as recurring CI/Runner infrastructure failure.
