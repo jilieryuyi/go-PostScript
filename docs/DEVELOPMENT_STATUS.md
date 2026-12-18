@@ -2627,3 +2627,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
 
 - Increment 275 CI：Runner Diagnostic run `50344829576`（job `155306561278`）和 Go CI run `50344829117`（job `155306564631`）均失败，steps/logs_url 为空；没有实际执行测试的证据。gofmt、定向 VM 测试和 `go test ./...` 未验证，不标记为通过。CI Runner 故障不阻塞后续开发。
+
+### Increment 276 — 执行标记元数据校验
+- [x] 新增 `validateExecutionMarker`，校验 marker 类型、procedure 对象类型及 repeat 剩余次数必须为正数。
+- [x] `pushProcedureScope` 在压入执行栈前验证 marker 元数据。
+- [x] `Interpreter.Execute` 在消耗执行预算和调度 marker 前验证元数据。
+- [x] 增加表驱动测试，覆盖未知 marker 类型、错误 procedure 类型、repeat 次数为零和负数。
+- [x] 增加解释器回归测试，验证未知 marker 的错误返回、执行栈底层槽位清理和 Context 原执行栈指针恢复。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-execution-marker-validation-increment-276.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
