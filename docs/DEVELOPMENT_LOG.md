@@ -2252,3 +2252,17 @@
 - Test execution status: gofmt, focused VM tests, and `go test ./...` have not been executed in this environment; no passing result is claimed.
 
 - Increment 282 CI inspection: Go CI run `50347460047` (job `test`) and Runner Diagnostic run `50347459854` (job `Go validation on ubuntu-slim`) both failed with empty `steps` arrays. No formatting or Go test command execution is evidenced; validation remains unverified. Runner failure is non-blocking.
+
+
+### Increment 283 — cleardictstack and permanent dictionary protection
+- Audited the Adobe PLRM rule that `cleardictstack` removes temporary dictionaries while preserving permanent dictionary-stack entries.
+- The current runtime initializes systemdict and userdict only; implemented preservation of this existing two-entry base without inventing globaldict or a LanguageLevel selector.
+- Registered `cleardictstack`; it clears temporary scopes and validates permanent dictionary positions and pointer identity before mutation.
+- Corrected `end` so neither initialized systemdict nor userdict can be popped.
+- Fixed the stale `check` field in the Increment 282 test table, which otherwise caused a compile-time error.
+- Added tests for nested temporary scopes, permanent dictionary identity/order, operand-stack non-interference, uninitialized contexts, idempotency, and end-at-base protection.
+- Tests remain in `vm/vm_test.go`; no new test file was created.
+- Plan: `docs/plans/2026-12-19-vm-cleardictstack-operator-increment-283.md`.
+- Production commits: `ea66ec8a5fb80ec468aa2733e234328500de5260`, `7cce51a028d377b31d7b4ee25e9c041159b5baab`.
+- Test commit: `88d1d95efd6296dc2ae41e1bb2bfba46b870ba32`.
+- Test execution status: gofmt, focused VM tests, and `go test ./...` have not been executed in this environment; no passing result is claimed.
