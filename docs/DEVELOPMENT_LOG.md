@@ -4,6 +4,7 @@
 - 新增 `TestParseDictionaryFailuresRestoreCursorAndDepth`，覆盖错误闭合符、嵌套数组未终止、字典内部 token stream 缺失 EOF；均验证 SyntaxError 和 cursor/depth 精确恢复。
 - 测试集中于既有 `parser/parser_test.go`；未新增测试文件，未修改生产代码。测试提交：`eb757ad3c620249725ac1f6753aaace1bfe93395`。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-77.md`。
+- Go CI Run `50282129628`（#1592）Job `155090803398` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50282129663`（#1206）Job `155090803354` 同样无 steps/logs。没有实际 Go 命令执行证据。
 - 测试已编写、待执行；未生成 parser.cover / lexer.cover，不宣称覆盖率或测试通过。
 
 ## 2026-12-18 — Increment 20: execution budget lifecycle and nested error recovery
