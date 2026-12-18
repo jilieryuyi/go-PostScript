@@ -170,9 +170,10 @@
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
 
 
-### Increment 112 — nil system-name resolver function
+### Increment 112 — nil system-name resolver coverage audit (corrected)
 
-- [x] Inspect SystemNameResolverFunc.ResolveSystemName and confirm the nil-receiver guard.
-- [x] Add a focused regression test to lexer/lexer_test.go; no new test file.
+- [x] Confirm existing TestSystemNameResolverFuncNilAndCallback already covers the nil adapter behavior.
+- [x] Remove the redundant duplicate test; no lasting test addition or extra test file.
+- [x] Keep the existing resolver test in the Lexer module test file.
 - [ ] Run focused Lexer tests and the full Go suite; record only observed results.
 - [ ] Generate independent Lexer / Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
