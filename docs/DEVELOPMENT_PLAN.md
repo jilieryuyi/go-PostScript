@@ -557,3 +557,13 @@ go test -cover ./...
 | P5-07 | 同步归档、状态、日志 | 进行中 |
 
 现有 CI 已具备全量 Go 测试、双包 100.0% 覆盖率门禁、Race、Fuzz、Vet 和 artifact 上传，但此前 docs-only 归档不会触发它。本轮只增加 docs/** 路径触发，不改变质量门禁。
+
+
+### P5 执行结果补充
+
+- P5-02：已完成，`.github/workflows/ci.yml` 的 push / pull_request 增加 `docs/**`。
+- P5-03：已完成，主 CI Run #1359（`50246778219`）被本轮提交触发。
+- P5-04：未完成，Run #1359 无执行 steps、日志 404、无覆盖率 Artifact。
+- 新增备用 `ubuntu-slim` Go 验证工作流，包含全量测试与双包 100.0% 覆盖率门禁；主 CI 与备用工作流均已触发。
+- P5-06：已完成，主 Runner（`ubuntu-24.04`）和备用 Runner（`ubuntu-slim`）对应 Job 均无执行 steps，均未进入 Go 命令阶段。
+- P5-05：等待实际 coverprofile；Lexer / Parser 100% 仍未验收。
