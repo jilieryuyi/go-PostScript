@@ -36,3 +36,10 @@
 - Verified cycle closure at depth 4 rejects with max depth 3 and succeeds with max depth 4; the empty sibling and both traversal directions close to the expected finite AST shape.
 - Test commit: `d1b97e918d2c219f85b2677d8535c517f97b4daa`; plan: `docs/plans/2026-12-18-parser-coverage-increment-100.md`.
 - Test execution and Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 100 — exact CI evidence
+
+- Runner Diagnostic Run `50288962512` (#1228), Job `155113971978`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Go CI Run `50288962617` (#1614), Job `155113972337`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- No Go test output or coverage artifact is available. The regression remains execution-unverified; Parser/Lexer 100.0% statement coverage remains unmeasured and unaccepted.
