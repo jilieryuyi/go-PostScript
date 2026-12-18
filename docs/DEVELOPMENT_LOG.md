@@ -1406,3 +1406,12 @@
 - Go CI Run 50319711137 (#1766), Job 155219029245, and Runner Diagnostic Run 50319711050 (#1380), Job 155219027934, completed with failure.
 - Jobs API returned steps: null; the step-summary endpoint returned empty arrays, and both job logs_url fields were null. The failing stage and Go test output are unavailable.
 - Local gofmt and Go tests were not executed. Test status remains unverified; no pass is claimed. CI failure does not block further development.
+
+
+### Increment 208 — Cross-token BOS alias cycles
+
+- Reviewed NewWithMaxDepth's unified pre-scan across all token roots and the object-region population guard that is set before recursive traversal.
+- Added a focused regression test to the existing parser/parser_test.go: two distinct BOS sequence roots use overlapping object-table views, form a mutual cycle through the shared table, and repeat one sequence reference in another slot.
+- Assertions cover shared element-address identity, exact cloned cycle edges, unique sequence clone identity, and detachment from source header/table mutations.
+- No production code change and no new test file. Plan: docs/plans/2026-12-18-parser-cross-token-bos-alias-cycles-increment-208.md.
+- Local gofmt and Go tests have not been executed; no passing result is claimed.
