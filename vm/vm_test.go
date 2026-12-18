@@ -2925,3 +2925,38 @@ func TestIfElseSchedulingOverflowPreservesAllOperandsAndExecutionStack(t *testin
 		t.Fatalf("execution stack sentinel after ifelse overflow = %#v, %v", got, popErr)
 	}
 }
+
+
+func TestEndProtectsInitializedSystemDictionary(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if context.DictionaryStack.Len() != 2 {
+		t.Fatalf("initialized dictionary depth = %d, want systemdict and userdict", context.DictionaryStack.Len())
+	}
+	if err := interpreter.Operators.Execute("end", context); err != nil {
+		t.Fatalf("end should remove userdict: %v", err)
+	}
+	if context.DictionaryStack.Len() != 1 {
+		t.Fatalf("dictionary depth after first end = %d, want 1", context.DictionaryStack.Len())
+	}
+	current, err := context.DictionaryStack.Current()
+	if err != nil || current != context.SystemDictionary {
+		t.Fatalf("remaining dictionary = %p, %v; want base systemdict %p", current, err, context.SystemDictionary)
+	}
+	if err := interpreter.Operators.Execute("end", context); !errors.Is(err, ErrDictStackUnderflow) {
+		t.Fatalf("end with only systemdict = %v, want ErrDictStackUnderflow", err)
+	}
+	if context.DictionaryStack.Len() != 1 {
+		t.Fatalf("failed end changed dictionary depth to %d, want 1", context.DictionaryStack.Len())
+	}
+	current, err = context.DictionaryStack.Current()
+	if err != nil || current != context.SystemDictionary {
+		t.Fatalf("failed end removed systemdict: current=%p err=%v", current, err)
+	}
+}
