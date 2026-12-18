@@ -5019,3 +5019,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划归档：docs/plans/2026-12-19-object-sibling-descendant-access-isolation-increment-440.md。
 - [ ] gofmt、定向 object 测试、go test ./...：未执行，验证未确认。
 - [ ] 检查 Push CI 工作流及日志：待查询。
+
+- [x] Push CI 已检查：Go CI Run 50397096803 与 Runner Diagnostic Run 50397096930 均 completed/failure；Job 155489791573、155489792441 的 steps=null，日志下载返回 BlobNotFound，无法确认测试是否执行及失败原因。CI 异常不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
