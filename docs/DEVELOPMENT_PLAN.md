@@ -1746,3 +1746,13 @@
 - [ ] Inspect CI job steps; empty runner jobs are non-blocking.
 
 - [x] 检查 Increment 281 的 CI Job/steps；两个 Job 均无 steps/logs，未执行测试，记录为基础设施故障。
+
+
+## Increment 292 — dictionary lookup operator dependency safety
+- [x] Harden `load` and `where` against nil execution contexts and missing operand/dictionary stacks.
+- [x] Validate dictionary-stack entries before lookup, preserving operands on malformed-stack failures.
+- [x] Add table-driven regressions for nil context, missing operand stack, missing dictionary stack, malformed dictionary stack, and operand preservation.
+- [x] Keep tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archive the increment plan at `docs/plans/2026-12-19-dictionary-lookup-dependency-safety-increment-292.md`.
+- [ ] Run gofmt, focused lookup tests, and `go test ./...`; execution remains unavailable/unverified.
+- [x] Inspect workflow runs for the implementation commit; no push-triggered workflow run was returned. CI absence is non-blocking.
