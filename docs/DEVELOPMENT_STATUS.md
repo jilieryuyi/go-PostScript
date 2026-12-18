@@ -1075,3 +1075,11 @@
 - Go CI Run #1395（`50248265743`）Job `154977091617` 与 Runner Diagnostic #664（`50248265684`）Job `154977090726` 均 failure 且 `steps=null`；无 Go 命令执行证据。
 - gofmt、`go test ./...`、Race、Fuzz、Vet 均未获得实际执行结果；Lexer / Parser coverprofile 未生成，语句覆盖率仍为**未测量**，100% 未验收。
 - 本轮增量计划：`docs/plans/2026-12-18-parser-coverage-increment-12.md`。P12-01 至 P12-05、P12-09 已完成；P12-06 至 P12-08 未完成。
+
+
+## 2026-12-18 — 增量 12 后 CI 触发治理修正
+
+- 文档归档提交触发 Go CI Run #1399（`50248500386`）与 Runner Diagnostic #668（`50248500360`）；两个 Job 分别为 `154977881914`、`154977881264`，均 failure 且 `steps=null`，没有 Go 命令执行证据。
+- 核对发现 `.github/workflows/ci.yml` 的 push / pull_request paths 仍包含 `docs/**`，与“文档-only 不触发 Go 构建”的既有治理目标不一致。
+- 已移除两个事件过滤器中的 `docs/**`；Go 源码、go.mod/go.sum 和 workflow 变更仍会触发 CI。提交：`3570cd89786770e62bee9e82098ad7b88d6bdfec`。
+- 该修改只收敛文档归档噪声，不更改测试命令或覆盖率门禁。Lexer / Parser 真实覆盖率仍未测量，100% 未验收。
