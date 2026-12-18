@@ -7642,3 +7642,74 @@ func TestParseObjectBinaryPayloadSuccessConsumesExactlyOneToken(t *testing.T) {
 		})
 	}
 }
+
+
+// TestNewDetachesBinarySequenceObjectGraphBeforeParse verifies that New takes
+// a deep snapshot of BOS metadata, object-table storage, and array references.
+func TestNewDetachesBinarySequenceObjectGraphBeforeParse(t *testing.T) {
+	objects := []lexer.BinaryObject{
+		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		{Type: 1, Value: int64(17)},
+	}
+	sequence := &lexer.BinaryObjectSequence{
+		TokenType:     129,
+		Tag:           7,
+		TopLevelCount: 1,
+		Executable:    true,
+		TotalSize:     24,
+		Objects:       objects,
+	}
+	p := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	})
+
+	// Mutate both the sequence header and the original object-table backing
+	// storage after construction. Parsing must continue from the snapshot.
+	sequence.TokenType = 0
+	sequence.Tag = 0
+	sequence.TopLevelCount = 0
+	sequence.Executable = false
+	sequence.TotalSize = 0
+	objects[0] = lexer.BinaryObject{Type: 7}
+	objects[1] = lexer.BinaryObject{Type: 4, Value: false}
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() after caller mutation = %v, want successful snapshot parse", err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+	}
+	root := program.Nodes[0]
+	if root.Kind != ArrayNode || len(root.Children) != 1 {
+		t.Fatalf("root = %#v, want one top-level array child", root)
+	}
+	nested := root.Children[0]
+	if nested.Kind != ArrayNode || len(nested.Children) != 1 {
+		t.Fatalf("nested reference = %#v, want one-element array", nested)
+	}
+	leaf := nested.Children[0]
+	if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != int64(17) {
+		t.Fatalf("nested referenced leaf = %#v, want integer 17 from construction-time snapshot", leaf)
+	}
+
+	clonedSequence, ok := root.Token.Value.(*lexer.BinaryObjectSequence)
+	if !ok || clonedSequence == nil {
+		t.Fatalf("root token payload = %#v, want cloned BOS pointer", root.Token.Value)
+	}
+	if clonedSequence == sequence {
+		t.Fatal("AST root token retained caller-owned BOS pointer")
+	}
+	if clonedSequence.TokenType != 129 || clonedSequence.Tag != 7 ||
+		clonedSequence.TopLevelCount != 1 || !clonedSequence.Executable ||
+		clonedSequence.TotalSize != 24 {
+		t.Fatalf("AST root BOS metadata = %+v, want construction-time metadata", clonedSequence)
+	}
+	if clonedSequence.Objects[0].Type != 9 ||
+		clonedSequence.Objects[0].Value != (lexer.BinaryArrayReference{Offset: 1, Length: 1}) ||
+		clonedSequence.Objects[1].Type != 1 ||
+		clonedSequence.Objects[1].Value != int64(17) {
+		t.Fatalf("AST root BOS object table = %#v, want original object graph", clonedSequence.Objects)
+	}
+}
