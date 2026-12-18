@@ -9041,7 +9041,7 @@ func TestDictionaryCopyFromPreservesNestedDictionaryReferenceGraph(t *testing.T)
 	if err != nil {
 		t.Fatalf("NewDictionary source: %v", err)
 	}
-	destination, err := NewDictionary(4)
+	destination, err := NewDictionary(5)
 	if err != nil {
 		t.Fatalf("NewDictionary destination: %v", err)
 	}
