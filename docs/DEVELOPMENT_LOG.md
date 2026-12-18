@@ -1,3 +1,12 @@
+## 2026-12-18 — Increment 13: nearest repeat/loop exit scope
+
+- 静态审查 `vm/operator.go` 的 `operatorExit`：按执行栈逆序查找最近的 `markerLoop` 或 `markerRepeat`，删除该 marker 及其上方待执行对象。
+- 在既有 `vm/vm_test.go` 新增 `TestExitTargetsNearestRepeatBeforeEnclosingLoop`，覆盖 loop 内嵌套 repeat：repeat body 的第一次 exit 仅退出 repeat，外层 loop body 后续的第二次 exit 仍可退出 loop。
+- 断言 repeat 哨兵 99 和 loop 哨兵 88 均被丢弃，最终 operand stack 仅有整数 1，execution stack 清空。
+- 未修改生产代码，未新增测试文件。测试提交：`33cd013a160568cf4dfb6986b9a7e1b6c58fed40`。
+- 增量计划已归档：`docs/plans/2026-12-18-development-increment-13.md`。
+- 尚未取得可执行 Go Runner 输出，未运行 gofmt、`go test ./...`、Race、Fuzz、Vet，也未生成 Lexer/Parser coverprofile。测试待执行；Lexer/Parser 覆盖率仍未测量，100% 目标未验收。
+
 ## 2026-12-18 — Increment 12 CI runner review
 
 - Go CI Run `50279591615`（#1581）和 Runner Diagnostic Run `50279591653`（#1195）均失败；Job API 返回 `steps=null`、`logs_url=null`。
