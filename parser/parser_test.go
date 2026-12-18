@@ -9511,3 +9511,53 @@ func TestParseBOSDecodedPrimitiveObjectsEndToEnd(t *testing.T) {
 		}
 	}
 }
+
+
+// TestParseBOSCompositeCharacterDataAndArrayReferencesEndToEnd verifies that
+// character-data offsets and array-record references survive the complete
+// BOS byte stream -> Lexer -> Parser AST pipeline for all four token variants.
+func TestParseBOSCompositeCharacterDataAndArrayReferencesEndToEnd(t *testing.T) {
+	encodings := []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := bosParserObject(5, 4, 32, encoding.little) // string "abcd"
+			payload = append(payload, bosParserObject(3, 2, 34, encoding.little)... ) // name "cd"
+			payload = append(payload, bosParserObject(9, 1, 24, encoding.little)... ) // array -> record 3
+			payload = append(payload, bosParserObject(1, 0, 42, encoding.little)... ) // integer 42
+			payload = append(payload, 'a', 'b', 'c', 'd')
+			source := append([]byte{encoding.tokenType, 3, 0, 40}, payload...)
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+				t.Fatalf("program root = %#v, want one array node", program.Nodes)
+			}
+			children := program.Nodes[0].Children
+			if len(children) != 3 {
+				t.Fatalf("root child count = %d, want 3", len(children))
+			}
+			if children[0].Token.Kind != lexer.String || children[0].Token.Value != "abcd" {
+				t.Errorf("string node = %#v, want string abcd", children[0])
+			}
+			if children[1].Token.Kind != lexer.LiteralName || children[1].Token.Value != "cd" {
+				t.Errorf("name node = %#v, want literal name cd", children[1])
+			}
+			array := children[2]
+			if array.Kind != ArrayNode || len(array.Children) != 1 ||
+				array.Children[0].Token.Kind != lexer.Integer || array.Children[0].Token.Value != int64(42) {
+				t.Errorf("referenced array = %#v, want [42]", array)
+			}
+		})
+	}
+}
