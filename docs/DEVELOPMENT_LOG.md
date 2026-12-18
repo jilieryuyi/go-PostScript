@@ -1111,3 +1111,14 @@
 - Go CI Run `50313520487` (#1741) and Runner Diagnostic Run `50313520566` (#1355) failed.
 - Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
 - Test execution remains unverified; CI infrastructure/log failures do not block continued development.
+
+
+### Increment 191 — BOS truncation recovery positions
+
+- Added `TestLexBOSTruncationErrorsPreserveNextPosition` to the existing Lexer test file.
+- Covers truncated normal BOS header, truncated extended header, normal-header payload truncation, and extended-header payload truncation.
+- Verifies LexError origin, unread-byte preservation, CRLF handling, exact recovery token positions, EOF, and repeated EOF stability.
+- No production code change and no new test file.
+- Plan: `docs/plans/2026-12-18-bos-truncation-recovery-increment-191.md`.
+- Test commit: `4c6b294f523d74614d5110edda9b7b931b7fdc19`.
+- gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
