@@ -24,3 +24,11 @@ Added an end-to-end subtest to `parser/parser_test.go` for `ParseSource([]byte(\
 ## Verification boundary
 
 Do not claim tests or coverage passed without actual Go command output. CI jobs have recently failed without exposing step logs; repository retrieval has also encountered DNS failures.
+
+## CI result — increment 117
+
+- Test commit: `d5b07749278c481ccf80ccc55600153c0b8d2853`.
+- Runner Diagnostic Run `50294328329` (#1258), Job `155132084161`: completed / failure; `steps=null`.
+- Go CI Run `50294328508` (#1644), Job `155132085060`: completed / failure; `steps=null`.
+- No step output was exposed, so the workflow status alone does not establish whether Go tests ran or whether this change passed.
+- Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% is unmeasured.
