@@ -1,3 +1,14 @@
+## 2026-12-18 增量 08：stopped/stop 状态原子性
+
+- [x] 审查 `operatorStopped` 的 procedure scope 容量预检。
+- [x] 审查 `operatorStop` 在清理 marker 前对 operand stack 容量的预检。
+- [x] 新增 `TestStoppedSchedulingAndStopOverflowPreserveState`，覆盖 stopped 调度溢出及 stop 结果压栈溢出。
+- [ ] gofmt、go test ./...：待执行；CI 初查 queued。
+- [ ] Lexer/Parser coverprofile 及各自 100%：未测量、未验收。
+- [ ] Race/Fuzz/Vet：未执行。
+- 代码提交：`478acfc`；计划：`docs/plans/2026-12-18-development-increment-08.md`。
+- Go CI Run `50278701037` / Runner Diagnostic Run `50278701086` 初查 queued。
+
 ## 2026-12-18 增量 07：ifelse 调度溢出操作数原子性
 
 - [x] 审查 `operatorIf` / `operatorIfElse` 容量预检及弹栈顺序。
