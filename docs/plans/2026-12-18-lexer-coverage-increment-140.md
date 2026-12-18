@@ -14,3 +14,8 @@ Branch: main
 ## Verification boundary
 
 No Go command has been executed for this increment at planning time. CI failures without usable job steps/logs do not establish source-test failures. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+## Review note
+
+A manual source-span audit corrected the expected end column for the seven-byte `//after` name from 7 to 8. Correction commit: `465e193419cb0434d8126af64e76faba4e30a003`.
+
