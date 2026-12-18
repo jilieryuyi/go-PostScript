@@ -2786,3 +2786,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt 和 Go 测试尚未取得实际执行结果，不标记通过。
 
 - Increment 286 CI：Go CI run `50349126214`（job `155321443908`）和 Runner Diagnostic run `50349126200`（job `155321442221`）均失败，`steps` 与 `logs_url` 为空/null，无实际 gofmt 或 Go 测试执行证据。验证保持未验证。
+
+
+### Increment 287 — 字典访问权限一致性
+- [x] 覆盖 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 四种字典权限矩阵。
+- [x] 覆盖权限单调收紧，拒绝权限升级。
+- [x] 覆盖 load/store/where/known/get/undef/put 的权限拒绝路径。
+- [x] 验证权限拒绝时操作数栈和字典内容保持不变。
+- [x] readonly/executeonly/noaccess 增加 nil 执行上下文检查。
+- [x] 对象测试位于 `object/object_test.go`，VM 测试位于 `vm/vm_test.go`。
+- [x] 计划归档至 `docs/plans/2026-12-19-dictionary-access-permissions-increment-287.md`。
+- [ ] gofmt 和 Go 测试尚未取得实际执行结果，不标记通过。
