@@ -1303,3 +1303,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：`docs/plans/2026-12-18-bos-reserved-object-types-increment-172.md`。
 - [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行。
 - 测试提交：`7c9ac17de8cd5dd0d65a776f9fac807b2eca01e9`；计划提交：`0343b66e2475012c4bf5ef7888729a13c9d0815f`。
+
+
+## 2026-12-18 exhaustive BOS unsupported object type coverage — Increment 173
+
+- [x] 将 unsupported BOS 类型覆盖从抽样扩展为完整 byte 范围：7、8、11–255，共 247 个类型码。
+- [x] 每个类型验证精确 unsupported-type 错误、源位置及调用方递归 path map 不变。
+- [x] 测试仍集中在 parser/parser_test.go，无新增测试文件或生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-exhaustive-unsupported-types-increment-173.md。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待真实执行；不宣称通过。
+- 测试提交：8e5b640457cb5350b10f6ce12839c08aad4310f2；计划提交：84d3118b9511f0c555ed7881fbfbd688e1320220。
