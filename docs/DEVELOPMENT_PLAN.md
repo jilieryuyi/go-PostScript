@@ -1666,3 +1666,14 @@
 - [ ] Inspect CI job steps; empty runner jobs are non-blocking.
 
 - [x] 检查 Increment 275 的 CI Job/steps；两个 Job 均无 steps/logs，未执行测试，记录为基础设施故障。
+
+## Increment 276 — execution-marker metadata validation
+- [x] Added `validateExecutionMarker` to validate marker kind, procedure object kind, and positive repeat remaining count.
+- [x] Validate marker metadata before pushing a procedure scope.
+- [x] Validate marker metadata before consuming execution budget and dispatching a marker.
+- [x] Added table-driven tests for unknown marker kind, invalid procedure kind, zero repeat count, and negative repeat count.
+- [x] Added interpreter regression coverage for unknown marker errors, execution backing-slot cleanup, and restoration of the prior context stack pointer.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-execution-marker-validation-increment-276.md`.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no pass is claimed before execution.
+- [ ] Inspect CI job steps; empty runner jobs are non-blocking.
