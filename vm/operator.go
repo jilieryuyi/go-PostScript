@@ -30,6 +30,9 @@ func (r *OperatorRegistry) Register(name string, operator OperatorFunc) error {
 	if r == nil { return fmt.Errorf("vm: nil operator registry") }
 	if name == "" { return fmt.Errorf("vm: empty operator name") }
 	if operator == nil { return fmt.Errorf("vm: nil operator implementation for %q", name) }
+	if r.operators == nil {
+		r.operators = make(map[string]OperatorFunc)
+	}
 	if _, exists := r.operators[name]; exists { return fmt.Errorf("vm: operator %q already registered", name) }
 	r.operators[name] = operator
 	return nil
