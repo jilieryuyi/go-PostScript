@@ -7763,3 +7763,87 @@ func TestCompositeExecutableSnapshotsAreDetachedAndViewScoped(t *testing.T) {
 		if err := view.Put(0, 'Z'); err == nil { t.Fatal("ExecuteOnly view unexpectedly allowed mutation") }
 	})
 }
+
+// TestCompositeExecutableSnapshotsRemainStableAfterSourceMutation verifies
+// executable snapshots retain their captured values when the source composite
+// or a parent of a view changes after the snapshot was taken.
+func TestCompositeExecutableSnapshotsRemainStableAfterSourceMutation(t *testing.T) {
+	t.Run("array root and view", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+			{Kind: IntegerKind, Value: int64(4)},
+		})
+		view, err := root.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rootSnapshot, err := root.ExecutableValues()
+		if err != nil {
+			t.Fatal(err)
+		}
+		viewSnapshot, err := view.ExecutableValues()
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if err := root.Put(1, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+			t.Fatalf("mutate root index 1: %v", err)
+		}
+		if err := root.Put(2, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+			t.Fatalf("mutate root index 2: %v", err)
+		}
+		if rootSnapshot[1].Value != int64(2) || rootSnapshot[2].Value != int64(3) {
+			t.Fatalf("root snapshot changed after source mutation: %#v", rootSnapshot)
+		}
+		if len(viewSnapshot) != 2 || viewSnapshot[0].Value != int64(2) || viewSnapshot[1].Value != int64(3) {
+			t.Fatalf("view snapshot changed after parent mutation: %#v", viewSnapshot)
+		}
+
+		currentView, err := view.ExecutableValues()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(currentView) != 2 || currentView[0].Value != int64(20) || currentView[1].Value != int64(30) {
+			t.Fatalf("fresh view snapshot = %#v, want [20 30]", currentView)
+		}
+	})
+
+	t.Run("string root and view", func(t *testing.T) {
+		root := NewString([]byte("abcd"))
+		view, err := root.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rootSnapshot, err := root.ExecutableBytes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		viewSnapshot, err := view.ExecutableBytes()
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if err := root.Put(1, 'X'); err != nil {
+			t.Fatalf("mutate root index 1: %v", err)
+		}
+		if err := root.Put(2, 'Y'); err != nil {
+			t.Fatalf("mutate root index 2: %v", err)
+		}
+		if string(rootSnapshot) != "abcd" {
+			t.Fatalf("root snapshot changed after source mutation: %q", rootSnapshot)
+		}
+		if string(viewSnapshot) != "bc" {
+			t.Fatalf("view snapshot changed after parent mutation: %q", viewSnapshot)
+		}
+
+		currentView, err := view.ExecutableBytes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(currentView) != "XY" {
+			t.Fatalf("fresh view snapshot = %q, want XY", currentView)
+		}
+	})
+}
