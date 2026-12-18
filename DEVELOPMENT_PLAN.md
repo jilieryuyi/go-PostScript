@@ -69,3 +69,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
 - CI observation: no confirmed workflow result for latest VM test commits.
 - Commits: `db37bfa` (failure-path tests), `a04e5a9` (safe Object assertions).
+
+### 2026-12-19 — Batch 5: clear operator safety and stack isolation
+- [x] Inspect existing dictionary-scope, permanent-base, begin/end, and clear tests before adding coverage.
+- [x] Guard `clear` against nil execution contexts and missing operand stacks; return an error instead of panicking.
+- [x] Add colocated tests for incomplete contexts and verify `clear` empties only the operand stack.
+- [x] Add an interpreter-level regression check that temporary dictionary scopes and the current dictionary survive execution of `clear`.
+- [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
+- CI observation: no confirmed workflow conclusion for the latest batch commits.
+- Commits: `fd85d55` (clear context guard), `d68ec11` (clear isolation tests).
