@@ -5681,6 +5681,85 @@ func TestCompositeParsersCommitCursorOnSuccess(t *testing.T) {
 }
 
 
+// TestCompositeParsersCommitCursorAfterNestedBOS verifies successful BOS
+// materialization commits through enclosing ASCII arrays and dictionaries.
+func TestCompositeParsersCommitCursorAfterNestedBOS(t *testing.T) {
+	bos := func() lexer.Token {
+		return lexer.Token{
+			Kind: lexer.BinaryObjectSequence,
+			Value: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+			},
+		}
+	}
+	tests := []struct {
+		name    string
+		tokens  []lexer.Token
+		parse   func(*Parser) (Node, error)
+		wantPos int
+	}{
+		{
+			name: "array with BOS followed by sibling",
+			tokens: []lexer.Token{
+				{Kind: lexer.ArrayStart},
+				bos(),
+				{Kind: lexer.Integer, Value: int64(9)},
+				{Kind: lexer.ArrayEnd},
+				{Kind: lexer.EOF},
+			},
+			parse: func(p *Parser) (Node, error) {
+				return p.parseComposite(ArrayNode, lexer.ArrayEnd)
+			},
+			wantPos: 4,
+		},
+		{
+			name: "dictionary with BOS value",
+			tokens: []lexer.Token{
+				{Kind: lexer.DictionaryStart},
+				{Kind: lexer.LiteralName, Value: "key"},
+				bos(),
+				{Kind: lexer.DictionaryEnd},
+				{Kind: lexer.EOF},
+			},
+			parse: func(p *Parser) (Node, error) { return p.parseDictionary() },
+			wantPos: 4,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			node, err := tt.parse(p)
+			if err != nil {
+				t.Fatalf("parse() error = %v", err)
+			}
+			if p.pos != tt.wantPos {
+				t.Fatalf("cursor after successful nested BOS parse = %d, want %d", p.pos, tt.wantPos)
+			}
+			if p.depth != 0 {
+				t.Errorf("depth after successful parse = %d, want 0", p.depth)
+			}
+			if len(node.Children) == 0 {
+				t.Fatal("composite has no children, want nested BOS node")
+			}
+			bosNode := node.Children[len(node.Children)-1]
+			if tt.name == "array with BOS followed by sibling" {
+				bosNode = node.Children[0]
+			}
+			if bosNode.Kind != ArrayNode || len(bosNode.Children) != 1 {
+				t.Fatalf("nested BOS node = %#v, want one-element ArrayNode", bosNode)
+			}
+			leaf := bosNode.Children[0]
+			if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != int64(7) {
+				t.Errorf("nested BOS leaf = %#v, want integer 7", leaf)
+			}
+			if tok, ok := p.current(); !ok || tok.Kind != lexer.EOF {
+				t.Errorf("current token after composite parse = %#v, ok=%v; want EOF", tok, ok)
+			}
+		})
+	}
+}
+
 func TestNestedCompositeFailureRollsBackEveryEnclosingCursor(t *testing.T) {
 	tests := []struct {
 		name   string
