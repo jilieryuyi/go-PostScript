@@ -3161,3 +3161,10 @@
 - Go CI run `50372842443` (job `155403974780`) failed with no execution steps; log download returned BlobNotFound and no Go test output.
 - Runner Diagnostic run `50372842412` (job `155403974277`) was still queued at inspection; it had no execution steps and log download returned BlobNotFound, so no diagnostic result was available yet.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted; validation is unverified. CI runner/log infrastructure issues do not block development.
+
+### Increment 350 — Dictionary Delete numeric aliases and capacity reuse
+- Added `TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage` to existing `object/object_test.go`; no new test file or production change.
+- Covers opposite-type alias deletion at first/middle/last positions, stable compaction and survivor values, unchanged capacity and backing-array identity, reinsertion into freed capacity, Integer/Real lookup parity, and repeated absent-alias deletion as a no-op.
+- Plan: `docs/plans/2026-12-19-dictionary-delete-numeric-alias-capacity-increment-350.md`.
+- Test commit: `7dd505a1019172c150d9a3a2508787788ae225e2`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
