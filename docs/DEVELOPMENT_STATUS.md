@@ -4515,3 +4515,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-array-copy-overlap-atomicity-increment-396.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI run 50385061492、Runner Diagnostic run 50385061497 均失败且 job `steps=null`，没有实际验证步骤；归类为 CI/Runner 基础设施故障，不阻塞开发。
+
+
+### Increment 397 — VM Array copy 空数组与零长度区间边界
+- [x] 在既有 `TestArrayCopyOverlapAndAccessAtomicity` 中追加空源/空目标、空源到非空目标、末尾零长度视图及精确末尾边界复制场景。
+- [x] 验证空复制成功并返回原目标视图，且不修改目标内容。
+- [x] 验证源/目标切片 end 恰好等于底层数组长度时复制成功，结果仅覆盖预期范围。
+- [x] 复用既有测试函数和 `vm/vm_test.go`，未新增测试文件，未修改生产代码。
+- [x] 计划归档：`docs/plans/2026-12-19-vm-array-copy-empty-boundaries-increment-397.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
+- [ ] Push CI 结果待检查；CI/Runner 基础设施故障不阻塞开发。
