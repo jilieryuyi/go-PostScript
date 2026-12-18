@@ -2190,3 +2190,61 @@ func TestDictionaryEntriesSnapshotDoesNotMutateDictionary(t *testing.T) {
 		t.Fatalf("appending to snapshot inserted key: found=%v err=%v", found, err)
 	}
 }
+
+
+func TestDictionaryEntriesSnapshotPreservesCompositePayloadSharing(t *testing.T) {
+	dictionary, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	key := Object{Kind: LiteralNameKind, Value: "array"}
+	array := Object{Kind: ArrayKind, Children: []Object{
+		{Kind: IntegerKind, Value: int64(1)},
+	}}
+	if err := dictionary.Put(key, array); err != nil { t.Fatal(err) }
+
+	snapshot := dictionary.Entries()
+	// The Entry slice is detached, but a composite Object's Children backing
+	// storage remains shared. This is intentional shallow-copy behavior.
+	snapshot[0].Children[0].Value = int64(2)
+	got, found, err := dictionary.Get(key)
+	if err != nil || !found { t.Fatalf("Get composite value: found=%v err=%v", found, err) }
+	if got.Children[0].Value != int64(2) {
+		t.Fatalf("composite child mutation through snapshot was not shared: %#v", got.Children)
+	}
+
+	// Replacing the Object in the snapshot itself must not replace the entry.
+	snapshot[0] = Entry{
+		Key: Object{Kind: LiteralNameKind, Value: "other"},
+		Value: Object{Kind: IntegerKind, Value: int64(99)},
+	}
+	got, found, err = dictionary.Get(key)
+	if err != nil || !found || got.Kind != ArrayKind {
+		t.Fatalf("replacing snapshot entry changed dictionary entry: %#v found=%v err=%v", got, found, err)
+	}
+}
+
+func TestDictionaryCopyFromPreservesCompositePayloadSharing(t *testing.T) {
+	source, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	destination, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	key := Object{Kind: LiteralNameKind, Value: "procedure"}
+	procedure := Object{Kind: ProcedureKind, Children: []Object{
+		{Kind: IntegerKind, Value: int64(10)},
+	}}
+	if err := source.Put(key, procedure); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom composite value: %v", err) }
+
+	// CopyFrom copies Object values shallowly; it does not clone the nested
+	// composite payload. Mutations remain visible through either dictionary.
+	source.entries[0].Value.Children[0].Value = int64(20)
+	fromDestination, found, err := destination.Get(key)
+	if err != nil || !found || fromDestination.Children[0].Value != int64(20) {
+		t.Fatalf("source composite mutation not visible in destination: %#v found=%v err=%v", fromDestination, found, err)
+	}
+
+	fromDestination.Children[0].Value = int64(30)
+	fromSource, found, err := source.Get(key)
+	if err != nil || !found || fromSource.Children[0].Value != int64(30) {
+		t.Fatalf("destination composite mutation not visible in source: %#v found=%v err=%v", fromSource, found, err)
+	}
+}
