@@ -2345,6 +2345,8 @@ func TestNumericAndNameConversionOperators(t *testing.T) {
 		{name:"cvi integer",op:"cvi",input:object.Object{Kind:object.RealKind,Value:3.9},wantKind:object.IntegerKind,want:int64(3)},
 		{name:"cvi negative",op:"cvi",input:object.Object{Kind:object.RealKind,Value:-3.9},wantKind:object.IntegerKind,want:int64(-3)},
 		{name:"cvi string",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"42.8"},wantKind:object.IntegerKind,want:int64(42)},
+		{name:"cvi string int64 max exact",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"9223372036854775807"},wantKind:object.IntegerKind,want:int64(math.MaxInt64)},
+		{name:"cvi string int64 min exact",op:"cvi",input:object.Object{Kind:object.StringKind,Value:"-9223372036854775808"},wantKind:object.IntegerKind,want:int64(math.MinInt64)},
 		{name:"cvr integer",op:"cvr",input:object.Object{Kind:object.IntegerKind,Value:int64(7)},wantKind:object.RealKind,want:float64(7)},
 		{name:"cvr string",op:"cvr",input:object.Object{Kind:object.StringKind,Value:"2.25"},wantKind:object.RealKind,want:float64(2.25)},
 		{name:"cvn string",op:"cvn",input:object.Object{Kind:object.StringKind,Value:"token"},wantKind:object.NameKind,want:"token"},
@@ -11004,4 +11006,16 @@ func TestStringEqualityRejectsMalformedAndNilReferences(t *testing.T) {
 		result,err:=context.OperandStack.Pop();if err!=nil{t.Fatal(err)}
 		if result.Kind!=object.BooleanKind||result.Value!=false{t.Fatalf("eq = %#v, want false",result)}
 	})}
+}
+
+
+func TestCVINumericStringOutsideInt64RangePreservesOperand(t *testing.T) {
+	for _,value:=range []string{"9223372036854775808","-9223372036854775809"} {
+		t.Run(value,func(t *testing.T){
+			context,err:=NewExecutionContext(4,1,10);if err!=nil{t.Fatal(err)}
+			_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:value})
+			if err:=NewStandardOperatorRegistry().Execute("cvi",context);err==nil{t.Fatal("out-of-range integer string accepted")}
+			if context.OperandStack.Len()!=1{t.Fatalf("failed conversion changed stack depth: %d",context.OperandStack.Len())}
+		})
+	}
 }
