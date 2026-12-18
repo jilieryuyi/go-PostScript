@@ -19,12 +19,12 @@ Verify that Parser snapshots preserve backing-storage aliases and capacity seman
 
 ## Checklist
 
-- [ ] Archive this plan before implementation.
+- [x] Archive this plan before implementation.
 - [ ] Add the zero-length view alias test to the existing Parser test file.
 - [ ] Run gofmt, focused test, and `go test ./...` when execution is available.
-- [ ] Update development plan, status, and log with exact verification state.
-- [ ] Record CI diagnostics separately; CI failures do not block progress.
-- [ ] Commit the increment directly to `main`.
+- [x] Update development plan, status, and log with exact verification state.
+- [x] Record current CI / execution limitations separately; CI failures do not block progress.
+- [x] Commit the increment directly to `main`.
 
 ## Completion criteria
 
