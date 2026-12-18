@@ -992,3 +992,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Existing tests cover the reviewed matrices; no evidence-backed independent gap was found. No speculative production change or duplicate test was added.
 - Container Go 1.23.2 is available, but GitHub DNS prevents repository checkout. Runner Diagnostic #677 failed before steps/logs; no project tests or coverage profile were produced.
 - Lexer / Parser 100% remains unmeasured and unverified.
+
+
+## 2026-12-18 — Parser BOS encoded-name fixture correction
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-15.md`.
+- Corrected three `EncodedSystemName` cases in the existing `parser/parser_test.go` executable-attribute matrix by setting the BOS system-name sentinel `Length: ^uint16(0)`.
+- The production validator requires the sentinel for encoded Type 3 / Type 6 names; the previous fixtures contradicted that input contract.
+- No production code or new test files were added.
+- Commit: `560abbd34403ab7d82c97a41e0047205027ed288`.
+- Go CI #1401 and Runner Diagnostic #682 failed before steps/logs; no project test or coverage result is available. Lexer / Parser 100% remains unmeasured and unverified.
