@@ -2302,3 +2302,14 @@
 - [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
 - [x] Go CI run 50379019415 and Runner Diagnostic run 50379019522 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
 - [x] Archive plan: docs/plans/2026-12-19-dictionary-mixed-composite-cycle-copy-retry-increment-373.md.
+
+
+## Increment 374 — Shared cycle alias reconciliation
+- [x] Audit shared composite payload, cyclic CopyFrom, and delete/reinsert coverage.
+- [x] Add one grouped regression test to object/object_test.go; no new test file.
+- [x] Cover two aliases to one nested Dictionary with a back-edge to the source.
+- [x] Verify capacity-failure atomicity, exact-capacity retry, deletion of one alias, independent replacement insertion, and later CopyFrom reconciliation.
+- [x] Verify shared identity, insertion order, replacement isolation, and explicit cycle teardown.
+- [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
+- [ ] Record CI outcome and runner diagnosis.
+- [x] Archive plan: docs/plans/2026-12-19-dictionary-shared-cycle-alias-reconciliation-increment-374.md.
