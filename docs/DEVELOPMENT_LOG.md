@@ -1472,3 +1472,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - 重新审计 parser/parser.go 与 parser/parser_test.go。主要分支组已有对应测试主题，包括 token dispatch、composite rollback/depth、BOS object/reference graph、payload cloning、Parse cache/concurrency。
 - 为避免重复堆积测试，本轮不添加测试或生产代码；将静态审计结果及覆盖率证据边界归档。静态对应不能证明语句已执行，仍需真实 coverprofile。
+
+## 2026-12-18 — CI trigger cleanup increment 66
+
+- 审计发现 Runner Diagnostic 对 `docs/**` 的路径过滤会令纯文档归档也消耗 runner，而 Go CI 本身已排除文档路径。
+- 已移除 Runner Diagnostic push / pull_request 的 `docs/**` 触发；保留 Go 源码、模块文件、workflow 变更和手动触发。未改 Go 源码或测试。
+- 此项只减少 CI 触发噪声，不代表 hosted runner allocation 故障已修复。
