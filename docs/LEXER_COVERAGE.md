@@ -26,3 +26,11 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 - [x] 修复 `Lexer.Next`：单独的 `>` 和 `)` 产生错误前消费当前字节，避免连续调用 `Next` 永久停留在同一错误字符。
 - [x] `>>` 字典结束符保持原有优先识别与行为。
 - [ ] 本地 gofmt、`go test ./lexer`、全量测试及 Lexer 覆盖率：尚未执行，未验证。
+
+
+## Increment 220 — Truncated octal string escape EOF
+
+- [x] 新增 `TestLexTruncatedOctalStringEscapesReachStableEOF`，覆盖字符串在一个、两个、三个八进制数字后直接到达 EOF。
+- [x] 检查未终止字符串错误定位到开括号、输入完整消费、EOF 字节位置及重复 EOF 稳定性。
+- [x] 未修改生产代码；现有 `scanString` 路径满足该 EOF 行为。
+- [ ] 本地 gofmt、`go test ./lexer`、全量测试和覆盖率：尚未执行，未验证。
