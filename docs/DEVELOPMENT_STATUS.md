@@ -1630,3 +1630,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证错误后 Name(`tail`) 精确从 offset 8 / 1:9 恢复，结束于 offset 12 / 1:13，重复 EOF 稳定。
 - [x] 测试集中于 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改；计划已归档。
 - [ ] gofmt、定向/全量测试、Race / Vet / 覆盖率未执行；没有实际 Go 命令输出，不标记通过。
+
+
+### Increment 195 — CI 验证状态
+
+- Go CI Run `50315291037` (#1746), Job `155203664051`：completed / failure；Jobs API 返回空 steps。
+- Runner Diagnostic Run `50315291222` (#1360), Job `155203663659`：completed / failure；Jobs API 返回空 steps。
+- 无 Go 命令输出，不能推断测试失败或通过；本轮 gofmt、定向/全量测试、Race / Vet / 覆盖率均未实际执行。CI Runner 故障不阻塞后续开发。
