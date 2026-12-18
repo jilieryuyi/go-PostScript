@@ -13,13 +13,13 @@ Verify PostScript array `copy` behaves correctly for overlapping interval views 
 
 ## Checklist
 - [x] Inspect `operatorCopy`, `runtimeArray`, and `object.Array.Slice/Values/Put`.
-- [ ] Add overlap and permission failure cases to `vm/vm_test.go`.
-- [ ] Assert exact backing-array contents for both overlap directions.
-- [ ] Assert copy returns the original destination view on success.
-- [ ] Assert rejected copies preserve operands and destination contents.
-- [ ] Update cumulative status, development log, and this increment archive.
+- [x] Add overlap and permission failure cases to `vm/vm_test.go`.
+- [x] Assert exact backing-array contents for both overlap directions.
+- [x] Assert copy returns the original destination view on success.
+- [x] Assert rejected copies preserve operands and destination contents.
+- [x] Update cumulative status, development log, and this increment archive.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution status.
-- [ ] Inspect push CI; CI/Runner infrastructure failures remain non-blocking.
+- [ ] Inspect push CI; pending latest run inspection, CI/Runner infrastructure failures remain non-blocking.
 
 ## Validation targets
 - Forward overlap: [1,2,3,4,5] copied from [0:4] to [1:5] becomes [1,1,2,3,4].
