@@ -7843,3 +7843,159 @@ func TestExecuteDictionaryStackRollbackKeepsCurrentFindLookupConsistent(t *testi
 	}
 }
 
+func TestDictionaryStackMixedScopesAtCapacityReuseAndClearCycles(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(16, 6, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	stack := context.DictionaryStack
+	system, user := context.SystemDictionary, context.UserDictionary
+	backing := stack.values[:cap(stack.values)]
+	if cap(stack.values) != 6 {
+		t.Fatalf("dictionary stack backing capacity = %d, want 6", cap(stack.values))
+	}
+
+	key := object.Object{Kind: object.LiteralNameKind, Value: "increment_320_shadow"}
+	outerValue := object.Object{Kind: object.IntegerKind, Value: int64(320)}
+	if err := user.Put(key, outerValue); err != nil {
+		t.Fatal(err)
+	}
+	makeDictionary := func(value int64) *object.Dictionary {
+		dictionary, err := object.NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: value}); err != nil {
+			t.Fatal(err)
+		}
+		return dictionary
+	}
+	a, b, c, d, e := makeDictionary(321), makeDictionary(322), makeDictionary(323), makeDictionary(324), makeDictionary(325)
+	begin := func(dictionary *object.Dictionary) error {
+		if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil {
+			return err
+		}
+		return registry.Execute("begin", context)
+	}
+	checkTop := func(label string, wantCurrent, wantFound *object.Dictionary, wantValue object.Object) {
+		t.Helper()
+		if current, err := stack.Current(); err != nil || current != wantCurrent {
+			t.Fatalf("%s Current = %p, %v; want %p", label, current, err, wantCurrent)
+		}
+		if found, ok, err := stack.Find(key); err != nil || !ok || found != wantFound {
+			t.Fatalf("%s Find = %p, found=%v err=%v; want %p", label, found, ok, err, wantFound)
+		}
+		if value, ok, err := stack.Lookup(key); err != nil || !ok || value.Kind != wantValue.Kind || value.Value != wantValue.Value {
+			t.Fatalf("%s Lookup = %#v, found=%v err=%v; want %#v", label, value, ok, err, wantValue)
+		}
+	}
+
+	// Fill all six slots with a mixed sequence, including the same dictionary
+	// pointer twice: systemdict, userdict, A, B, A, C.
+	for _, dictionary := range []*object.Dictionary{a, b, a, c} {
+		if err := begin(dictionary); err != nil {
+			t.Fatalf("begin mixed scope at capacity: %v", err)
+		}
+	}
+	want := []*object.Dictionary{system, user, a, b, a, c}
+	if stack.Len() != len(want) {
+		t.Fatalf("full dictionary depth = %d, want %d", stack.Len(), len(want))
+	}
+	for index, dictionary := range want {
+		if stack.values[index] != dictionary {
+			t.Fatalf("full stack entry %d = %p, want %p", index, stack.values[index], dictionary)
+		}
+	}
+	checkTop("full mixed stack", c, c, object.Object{Kind: object.IntegerKind, Value: int64(323)})
+
+	// Overflow must preserve the operand and all dictionary-stack entries.
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: e}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("begin", context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("begin beyond capacity = %v, want ErrStackOverflow", err)
+	}
+	if stack.Len() != len(want) {
+		t.Fatalf("overflow changed dictionary depth to %d", stack.Len())
+	}
+	for index, dictionary := range want {
+		if stack.values[index] != dictionary {
+			t.Fatalf("overflow changed stack entry %d", index)
+		}
+	}
+	if value, err := context.OperandStack.Peek(0); err != nil || value.Kind != object.DictionaryKind || value.Value != e {
+		t.Fatalf("overflow operand = %#v, %v; want dictionary E", value, err)
+	}
+
+	// Pop C, then reuse its slot with E without losing the retained operand.
+	if err := registry.Execute("end", context); err != nil {
+		t.Fatalf("end at full capacity: %v", err)
+	}
+	checkTop("after end", a, a, object.Object{Kind: object.IntegerKind, Value: int64(321)})
+	if err := registry.Execute("begin", context); err != nil {
+		t.Fatalf("begin after end released capacity: %v", err)
+	}
+	want = []*object.Dictionary{system, user, a, b, a, e}
+	if stack.Len() != len(want) {
+		t.Fatalf("reused dictionary depth = %d, want %d", stack.Len(), len(want))
+	}
+	for index, dictionary := range want {
+		if stack.values[index] != dictionary {
+			t.Fatalf("reused stack entry %d = %p, want %p", index, stack.values[index], dictionary)
+		}
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack after successful retry = %d, want 0", context.OperandStack.Len())
+	}
+	checkTop("after slot reuse", e, e, object.Object{Kind: object.IntegerKind, Value: int64(325)})
+
+	// Clear all temporary scopes and ensure both lookup and backing storage
+	// return to the permanent dictionary base.
+	if err := registry.Execute("cleardictstack", context); err != nil {
+		t.Fatalf("cleardictstack first cycle: %v", err)
+	}
+	if stack.Len() != 2 || stack.values[0] != system || stack.values[1] != user {
+		t.Fatal("first clear did not restore exactly systemdict/userdict")
+	}
+	for index := 2; index < len(backing); index++ {
+		if backing[index] != nil {
+			t.Fatalf("first clear retained dictionary in backing slot %d", index)
+		}
+	}
+	checkTop("after first clear", user, user, outerValue)
+
+	// Refill to exact capacity using a different mixed sequence and clear
+	// again, proving the same backing storage can be safely reused.
+	for _, dictionary := range []*object.Dictionary{b, c, d, b} {
+		if err := begin(dictionary); err != nil {
+			t.Fatalf("begin second scope cycle: %v", err)
+		}
+	}
+	want = []*object.Dictionary{system, user, b, c, d, b}
+	if stack.Len() != len(want) {
+		t.Fatalf("second full dictionary depth = %d, want %d", stack.Len(), len(want))
+	}
+	for index, dictionary := range want {
+		if stack.values[index] != dictionary {
+			t.Fatalf("second cycle stack entry %d = %p, want %p", index, stack.values[index], dictionary)
+		}
+	}
+	checkTop("second full cycle", b, b, object.Object{Kind: object.IntegerKind, Value: int64(322)})
+	if err := registry.Execute("cleardictstack", context); err != nil {
+		t.Fatalf("cleardictstack second cycle: %v", err)
+	}
+	if stack.Len() != 2 || stack.values[0] != system || stack.values[1] != user {
+		t.Fatal("second clear did not restore exactly systemdict/userdict")
+	}
+	for index := 2; index < len(backing); index++ {
+		if backing[index] != nil {
+			t.Fatalf("second clear retained dictionary in backing slot %d", index)
+		}
+	}
+	checkTop("after second clear", user, user, outerValue)
+}
+
