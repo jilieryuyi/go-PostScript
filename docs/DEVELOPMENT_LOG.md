@@ -741,3 +741,13 @@
 - Plan: docs/plans/2026-12-18-parser-illegal-token-before-eof-increment-151.md.
 - Test commit: 309d7f23c6926a9e40b9ba85cc4e851cd06ccd13.
 - gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
+
+ 
+### Increment 152 — Parser unknown token kind rollback
+
+- Added TestParseMixedCompositeUnknownTokenKindUnwindsAndCachesError for an unknown token kind nested inside Array → Procedure → Dictionary → Array.
+- Asserts the exact SyntaxError message and token start position, full cursor/depth rollback, and cached error identity on repeated Parse.
+- Reused parser/parser_test.go; no new test file or production change.
+- Plan: docs/plans/2026-12-18-parser-unknown-token-kind-rollback-increment-152.md.
+- Test commit: 58c043d6780757b0bf120e5a87740a6c1b01b8fe.
+- gofmt, Go tests, race/vet and coverprofiles have not been executed in this environment; Lexer / Parser 100.0% coverage remains unmeasured.
