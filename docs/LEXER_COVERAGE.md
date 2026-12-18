@@ -42,3 +42,11 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 - [x] 覆盖命名控制转义、CR/LF 续行、八进制单数字转义及其他字节原样透传。
 - [x] 检查解码字节、原始 token 文本、起始位置和结束位置。
 - [ ] 本地 gofmt、定向测试、全量测试和 `go tool cover`：尚未执行，未验证。
+
+
+## Increment 222 — Token-kind stringification
+
+- [x] Added `TestKindStringCoversDeclaredAndUnknownKinds` to the existing `lexer/lexer_test.go`.
+- [x] Covers all 20 declared token kinds and an unknown `Kind(255)` fallback.
+- [x] No production-code change and no new test file.
+- [ ] gofmt, focused tests, full tests, and `go tool cover`: not executed; coverage remains unmeasured.
