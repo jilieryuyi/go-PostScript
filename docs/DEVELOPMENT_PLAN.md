@@ -1425,3 +1425,13 @@ go test -cover ./...
 - P84-08：待检查最新 Go CI / Runner Diagnostic。
 - P84-08：已检查 Go CI `50273493390` 与 Runner Diagnostic `50273493583`，均为 Runner 启动前失败；P84-07 仍待真实测试和 Lexer/Parser 覆盖率验收。
 - P84-08 最新检查：Go CI `50273708523` / Runner Diagnostic `50273708536` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`）；P84-07 继续待真实执行。
+
+
+## 增量计划 2026-12-18-85：对象类型、访问权限与转换
+
+归档：`docs/plans/2026-12-18-vm-object-conversions-increment-85.md`
+
+- P85-01 至 P85-06：实现已完成。新增 type、readonly、executeonly、noaccess、cvx、cvlit、cvi、cvr、cvn；字典/数组/字符串访问权限单向收紧；执行只读数组能力已保留；测试集中于 vm/vm_test.go。
+- P85-07：待执行 gofmt、`go test ./...`、race、vet、fuzz 和 Lexer/Parser coverprofile。
+- P85-08：待检查最新 Go CI / Runner Diagnostic。
+- 延期：cvs / cvrs，待明确目标字符串缓冲区及返回区间语义。
