@@ -875,3 +875,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Normalized the dictionary delimiter literal in `parser/parser_test.go` for gofmt consistency.
 - Runner Diagnostic #837 failed before runner allocation (`runner_id=0`, `steps=[]`). Go CI #1420 remained queued at the latest check; Parser coverprofile is not available and 100% remains unaccepted.
+
+
+## 2026-12-18 — Parser BOS metadata boundary matrix increment 34
+
+- 新增最大合法 fixed-point real scale（31）接受断言，扩展不支持 BOS object type 7/8 的拒绝矩阵。
+- 这些是解析器验证边界的回归覆盖候选；未取得 Go 执行或 coverprofile 前，不推断覆盖率提升。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
