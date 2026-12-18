@@ -11,11 +11,11 @@ Expand the core PostScript numeric operator set with the unary arithmetic and re
 
 | ID | Work | Acceptance | Status |
 |---|---|---|---|
-| P89-01 | Register `neg`, `abs`, `ceiling`, `floor`, `round`, `truncate`, `sqrt`, `ln`, `log`, `sin`, `cos` | Names resolve through standard registry and systemdict | Planned |
-| P89-02 | Implement integer-preserving unary arithmetic and real rounding | Correct signed boundaries; reject integer overflow without consuming operand | Planned |
-| P89-03 | Implement real math functions | Finite inputs/results; domain errors are explicit; trig inputs use degrees | Planned |
-| P89-04 | Add regression tests in existing `vm/vm_test.go` | Normal values, boundaries, domain errors, malformed payloads and stack preservation | Planned |
-| P89-05 | Update capability matrix, plan, status and development log | Code-written and test-executed states remain distinct | Planned |
+| P89-01 | Register `neg`, `abs`, `ceiling`, `floor`, `round`, `truncate`, `sqrt`, `ln`, `log`, `sin`, `cos` | Names resolve through standard registry and systemdict | Complete (code written) |
+| P89-02 | Implement integer-preserving unary arithmetic and real rounding | Correct signed boundaries; reject integer overflow without consuming operand | Complete (code written) |
+| P89-03 | Implement real math functions | Finite inputs/results; domain errors are explicit; trig inputs use degrees | Complete (code written) |
+| P89-04 | Add regression tests in existing `vm/vm_test.go` | Normal values, boundaries, domain errors, malformed payloads and stack preservation | Complete (written; execution pending) |
+| P89-05 | Update capability matrix, plan, status and development log | Code-written and test-executed states remain distinct | Complete |
 | P89-06 | Run gofmt, `go test ./...`, race, vet and fuzz where execution is available | Record actual command output; no inferred pass | Pending |
 | P89-07 | Check CI and Runner Diagnostic | Runner-start failures are recorded as infrastructure failures and do not block next increment | Pending |
 | P89-08 | Generate independent lexer/parser coverprofiles | Both reach 100.0% statement coverage before acceptance | Pending |
@@ -30,3 +30,10 @@ Expand the core PostScript numeric operator set with the unary arithmetic and re
 
 ## Test and CI policy
 No Go test, race, vet, fuzz, or coverage result is considered passing until an actual execution result is available. A workflow that fails before any runner/job steps is infrastructure evidence only. Parser and lexer 100% coverage remains unaccepted until independently measured from real coverprofiles.
+
+
+## Implementation record
+- `vm/operator.go`: registered and implemented the eleven unary numeric operators.
+- `vm/vm_test.go`: appended normal, boundary, domain, malformed-payload, and stack-preservation tests to the existing VM test file.
+- Code and test commits: `c47f60a` and `ff1b011` (followed by the NaN assertion correction in `ff1b011`).
+- Runtime validation remains pending. No test is marked passed until Go execution evidence exists.
