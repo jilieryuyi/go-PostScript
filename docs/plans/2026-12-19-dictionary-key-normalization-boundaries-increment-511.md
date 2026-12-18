@@ -23,3 +23,5 @@ Do not claim tests passed unless commands execute. CI failures do not block deve
 ## Progress
 - Added TestDictionaryKeyNormalizationBoundaries.
 - EncodedName construction was not added because its concrete payload declaration was not located in the inspected lexer source files; this case remains open rather than being guessed.
+
+- CI for test commit e5ae88763a8f0486e5d04914827ae696b1b16d16: Go CI Run 50413678353 and Runner Diagnostic Run 50413678267 both failed. Job records expose steps=null and logs_url=null; root cause is unknown.
