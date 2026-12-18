@@ -10827,3 +10827,40 @@ func TestDefRejectsMalformedNameWithoutConsumingOperands(t *testing.T) {
 	if err := NewStandardOperatorRegistry().Execute("def", context); err == nil { t.Fatal("def accepted malformed literal name payload") }
 	if context.OperandStack.Len() != 2 || dictionary.Len() != 0 { t.Fatal("def changed state after malformed key") }
 }
+
+
+func TestClearRejectsIncompleteContextWithoutPanicking(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	if err := registry.Execute("clear", nil); err == nil {
+		t.Fatal("clear accepted nil execution context")
+	}
+	context := &ExecutionContext{}
+	if err := registry.Execute("clear", context); err == nil {
+		t.Fatal("clear accepted missing operand stack")
+	}
+}
+
+func TestClearOnlyAffectsOperandStackAndPreservesDictionaryScopes(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 20)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil { t.Fatal(err) }
+	outer, _ := object.NewDictionary(2)
+	inner, _ := object.NewDictionary(2)
+	if err := context.DictionaryStack.Push(outer); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(inner); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "clear", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("operand stack depth after clear = %d", context.OperandStack.Len()) }
+	if context.DictionaryStack.Len() != 4 {
+		t.Fatalf("dictionary stack depth after clear = %d, want permanent base plus two temporary scopes (4)", context.DictionaryStack.Len())
+	}
+	if current, err := context.DictionaryStack.Current(); err != nil || current != inner {
+		t.Fatalf("current dictionary after clear = %p, err %v; want inner scope %p", current, err, inner)
+	}
+}
