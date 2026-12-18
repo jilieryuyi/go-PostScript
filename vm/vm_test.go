@@ -655,6 +655,44 @@ func TestStoppedCatchesStopAndReturnsFalseOnNormalCompletion(t *testing.T) {
 	}
 }
 
+func TestNestedStoppedScopesCatchStopAtInnermostBoundary(t *testing.T) {
+	context,err:=NewExecutionContext(12,2,100)
+	if err!=nil { t.Fatal(err) }
+	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),32)
+	if err!=nil { t.Fatal(err) }
+	inner:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{
+		{Kind:object.IntegerKind,Value:int64(1)},
+		{Kind:object.NameKind,Value:"stop",Executable:true},
+		{Kind:object.IntegerKind,Value:int64(2)},
+	}}
+	outer:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{
+		inner,
+		{Kind:object.NameKind,Value:"stopped",Executable:true},
+	}}
+	program:=&object.Program{Objects:[]object.Object{
+		outer,
+		{Kind:object.NameKind,Value:"stopped",Executable:true},
+	}}
+	if err:=interpreter.Execute(program);err!=nil { t.Fatal(err) }
+	want:=[]object.Object{
+		{Kind:object.IntegerKind,Value:int64(1)},
+		{Kind:object.BooleanKind,Value:true},
+		{Kind:object.BooleanKind,Value:false},
+	}
+	if context.OperandStack.Len()!=len(want) {
+		t.Fatalf("nested stopped operand depth = %d, want %d",context.OperandStack.Len(),len(want))
+	}
+	for depth:=0;depth<len(want);depth++ {
+		got,peekErr:=context.OperandStack.Peek(len(want)-1-depth)
+		if peekErr!=nil||got.Kind!=want[depth].Kind||got.Value!=want[depth].Value {
+			t.Fatalf("nested stopped result %d = %#v, %v; want %#v",depth,got,peekErr,want[depth])
+		}
+	}
+	if interpreter.ExecutionStack.Len()!=0 {
+		t.Fatalf("nested stopped left execution entries: %d",interpreter.ExecutionStack.Len())
+	}
+}
+
 func TestStoppedExecutionErrorClearsScopeAndRestoresPreviousExecutionStack(t *testing.T) {
 	context,_:=NewExecutionContext(8,2,30)
 	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),12)
