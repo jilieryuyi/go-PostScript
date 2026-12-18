@@ -1,3 +1,11 @@
+## 2026-12-18 14:57 +08:00 — Parser 覆盖率增量计划归档与 CI Job 核验
+
+- 审计 `main` 最新 HEAD `f1f8a300fc8488e9e7f54cb88a2fbfeafbc738e1`；与父提交比较确认最近增量只修改 `parser/parser_test.go` 及开发日志/状态文档，新增 BOS 数组引用图端到端测试。
+- 最新 push Go CI Run `50244063487`（#1354）已结束为 failure；Job `154963318004` 返回 `steps=null`、`logs_url=null`。没有可观察的 checkout、Go setup、测试或覆盖率步骤，不能归因于源码，也不能视为测试通过。
+- 测试文件布局保持 Lexer `lexer/lexer_test.go`、Parser `parser/parser_test.go`，未增加零散测试文件。
+- 已归档增量计划 `docs/plans/2026-12-18-parser-coverage-increment-01.md`，明确 P1-01 至 P1-03 完成、P1-04 至 P1-07 未完成及验收标准。
+- 本轮没有可用 Go 执行环境，未运行 gofmt、`go test ./...`、Race、Fuzz、Vet，未生成独立 coverprofile。Lexer/Parser 覆盖率仍为**未测量**，100% 目标未验收；后续以真实 coverprofile 定向补测，不以静态测试数量代替覆盖率。
+
 ## 2026-12-18 — CI Job Steps / Artifacts 交叉核验
 
 - 针对 Go CI Run `50125911742` 的最新重试 Job `154564626116`，额外调用 Job Steps 接口，返回 `steps=[]`；Run Artifacts 接口返回 `artifacts=[]`。日志下载端点返回 `BlobNotFound`。
