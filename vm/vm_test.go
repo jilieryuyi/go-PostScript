@@ -9252,3 +9252,71 @@ func TestDictionaryInvalidKeyFailuresDoNotPoisonSubsequentOperations(t *testing.
 		t.Fatalf("valid undef after failures left stack=%d dictionary length=%d", context.OperandStack.Len(), dictionary.Len())
 	}
 }
+
+
+// TestDictionaryOperatorPermissionMatrix locks down the distinction between
+// readable and writable dictionary access modes at the operator boundary.
+func TestDictionaryOperatorPermissionMatrix(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "permission_matrix"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(41)}
+	replacement := object.Object{Kind: object.IntegerKind, Value: int64(42)}
+
+	for _, mode := range []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+		for _, operator := range []string{"known", "get", "put", "undef"} {
+			name := fmt.Sprintf("access-%d/%s", mode, operator)
+			t.Run(name, func(t *testing.T) {
+				context, err := NewExecutionContext(8, 4, 40)
+				if err != nil { t.Fatal(err) }
+				dictionary, err := object.NewDictionary(2)
+				if err != nil { t.Fatal(err) }
+				if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+				if err := dictionary.SetAccess(mode); err != nil { t.Fatal(err) }
+				dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+				operands := []object.Object{dictObject, key}
+				if operator == "put" { operands = append(operands, replacement) }
+				for _, operand := range operands {
+					if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+				}
+				beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+				beforeEntries := dictionary.Entries()
+				wantSuccess := mode == object.ReadWrite ||
+					(mode == object.ReadOnly && (operator == "known" || operator == "get"))
+				err = registry.Execute(operator, context)
+				if wantSuccess {
+					if err != nil { t.Fatalf("%s rejected access mode %d: %v", operator, mode, err) }
+					switch operator {
+					case "known":
+						got, popErr := context.OperandStack.Pop()
+						if popErr != nil || got.Kind != object.BooleanKind || got.Value != true {
+							t.Fatalf("known result = %#v, err=%v; want true", got, popErr)
+						}
+					case "get":
+						got, popErr := context.OperandStack.Pop()
+						if popErr != nil || got.Kind != object.IntegerKind || got.Value != int64(41) {
+							t.Fatalf("get result = %#v, err=%v; want 41", got, popErr)
+						}
+					case "put":
+						if context.OperandStack.Len() != 0 { t.Fatalf("put left %d operands", context.OperandStack.Len()) }
+						got, found, getErr := dictionary.Get(key)
+						if getErr != nil || !found || got.Value != int64(42) {
+							t.Fatalf("put result = %#v found=%v err=%v", got, found, getErr)
+						}
+					case "undef":
+						if context.OperandStack.Len() != 0 || dictionary.Len() != 0 {
+							t.Fatalf("undef left stack=%d dictionary length=%d", context.OperandStack.Len(), dictionary.Len())
+						}
+					}
+					return
+				}
+				if err == nil { t.Fatalf("%s unexpectedly succeeded with access mode %d", operator, mode) }
+				if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+					t.Fatalf("%s failure changed operands for access mode %d", operator, mode)
+				}
+				if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) {
+					t.Fatalf("%s failure changed entries for access mode %d", operator, mode)
+				}
+			})
+		}
+	}
+}
