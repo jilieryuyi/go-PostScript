@@ -1679,3 +1679,13 @@
 - [ ] Inspect CI job steps; empty runner jobs are non-blocking.
 
 - [x] 检查 Increment 276 的 CI Job/steps；两个 Job 均无 steps/logs，未执行测试，记录为基础设施故障。
+
+## Increment 277 — repeat/stopped scheduling overflow atomicity
+- [x] Added regression coverage for repeat and stopped when the execution stack is one slot below the required scope capacity.
+- [x] Asserted both operators return `ErrStackOverflow`.
+- [x] Asserted all operands and their order remain unchanged after preflight failure.
+- [x] Asserted no partial marker or procedure scope remains on the execution stack.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-repeat-stopped-overflow-atomicity-increment-277.md`.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no pass is claimed before execution.
+- [ ] Inspect CI job steps; empty runner jobs are non-blocking.
