@@ -1513,3 +1513,14 @@ go test -cover ./...
 - [x] Archive the incremental plan, development log, status, and coverage note.
 - [ ] Execute gofmt, focused Parser tests, and the full Go suite when a runner is available.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage is not yet measured or accepted.
+
+
+## 2026-12-18 — Increment 93: Parser BOS sibling-cycle expansion
+
+- [x] Review existing shared-reference and cycle tests.
+- [x] Add a combined fixture: one parent references the same self-cyclic array from two sibling positions.
+- [x] Assert both siblings independently materialize and terminate at a finite cycle-closing leaf.
+- [x] Keep the regression in the existing Parser test function and file.
+- [x] Archive incremental plan, development log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite when a runner is available.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage is not yet measured or accepted.
