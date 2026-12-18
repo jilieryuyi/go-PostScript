@@ -135,3 +135,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting/tests not executed; CI pending.
 
 - Batch 19 CI #2227 and diagnostic #1841 failed. Local formatting/tests not run; no pass claimed and no unsupported root-cause attribution.
+
+
+## Batch 20 — Array putinterval type errors
+- [x] Fixed unused local binding and added grouped type-error atomicity tests.
+- [ ] Local formatting/tests not executed; CI pending.
