@@ -3183,3 +3183,10 @@
 ### Increment 351 — CI and runtime validation diagnosis
 - Go CI run `50373324227` (job `155405649790`) and Runner Diagnostic run `50373324196` (job `155405649089`) failed with no execution steps; log downloads returned BlobNotFound and contained no Go test output.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. Runner/log infrastructure failure does not block development.
+
+### Increment 352 — Dictionary interleaved multi-key numeric alias deletion
+- Added `TestDictionaryDeleteInterleavedNumericAliasesPreservesGlobalOrder` to existing `object/object_test.go`; no new test file or production changes.
+- Exercises three distinct numeric identities interleaved with two name sentinels; deletes via alternate Integer/Real representations, reinserts in a different order, verifies exact global entry order and fixed capacity after every transition, confirms alias replacement is in-place, and checks all final values through both numeric representations.
+- Plan: `docs/plans/2026-12-19-dictionary-delete-interleaved-multi-alias-order-increment-352.md`.
+- Test commit: `e03724a2e75a0b3b27acbde05f25172260ca92a1`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
