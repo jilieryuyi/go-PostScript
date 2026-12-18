@@ -1066,6 +1066,7 @@ func restrictObjectAccess(value *object.Object, access object.Access, operator s
 func operatorAccess(c *ExecutionContext, access object.Access, operator string) error {
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
+	value = normalizeRuntimeObject(value)
 	if err := restrictObjectAccess(&value, access, operator); err != nil { return err }
 	c.OperandStack.values[c.OperandStack.Len()-1] = value
 	return nil
@@ -1085,6 +1086,7 @@ func convertExecutable(value object.Object, executable bool) object.Object {
 func operatorCvx(c *ExecutionContext) error {
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
+	value = normalizeRuntimeObject(value)
 	value = convertExecutable(value, true)
 	c.OperandStack.values[c.OperandStack.Len()-1] = value
 	return nil
@@ -1092,6 +1094,7 @@ func operatorCvx(c *ExecutionContext) error {
 func operatorCvlit(c *ExecutionContext) error {
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
+	value = normalizeRuntimeObject(value)
 	value = convertExecutable(value, false)
 	c.OperandStack.values[c.OperandStack.Len()-1] = value
 	return nil
@@ -1107,19 +1110,6 @@ func stringOperand(value object.Object, operator string) (string, error) {
 		return str.Text()
 	default:
 		return "", fmt.Errorf("vm: %s has malformed string payload %T", operator, value.Value)
-	}
-}
-
-func numberText(value object.Object, operator string) (string, error) {
-	switch value.Kind {
-	case object.IntegerKind:
-		n, ok := value.Value.(int64); if !ok { return "", fmt.Errorf("vm: %s has malformed integer payload %T", operator, value.Value) }
-		return strconv.FormatInt(n, 10), nil
-	case object.RealKind:
-		n, ok := value.Value.(float64); if !ok { return "", fmt.Errorf("vm: %s has malformed real payload %T", operator, value.Value) }
-		return strconv.FormatFloat(n, 'g', -1, 64), nil
-	default:
-		return "", fmt.Errorf("vm: %s requires an integer, real, or numeric string", operator)
 	}
 }
 
