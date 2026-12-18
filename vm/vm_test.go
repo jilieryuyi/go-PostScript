@@ -8766,7 +8766,7 @@ func TestDictionaryKnownAndWhereResolveEncodedSystemNameAliases(t *testing.T) {
 	inner, err := object.NewDictionary(3)
 	if err != nil { t.Fatal(err) }
 
-	encoded := func(index uint16, literal bool) object.Object {
+	encoded := func(index uint32, literal bool) object.Object {
 		return object.Object{Kind: object.EncodedNameKind, Value: lexer.EncodedSystemName{Index: index, Literal: literal}}
 	}
 	literal := func(name string) object.Object { return object.Object{Kind: object.LiteralNameKind, Value: name} }
