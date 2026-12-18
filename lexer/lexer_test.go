@@ -863,6 +863,41 @@ func TestLexBinaryTokenPrimitives(t *testing.T) {
 	}
 }
 
+// TestLexBinaryIntegerSignedBoundaries verifies signed interpretation at the
+// exact minimum and maximum of every binary integer width and byte order.
+func TestLexBinaryIntegerSignedBoundaries(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		want int64
+	}{
+		{name: "int32-big-endian-min", source: []byte{132, 0x80, 0, 0, 0}, want: -1 << 31},
+		{name: "int32-big-endian-max", source: []byte{132, 0x7f, 0xff, 0xff, 0xff}, want: 1<<31 - 1},
+		{name: "int32-little-endian-min", source: []byte{133, 0, 0, 0, 0x80}, want: -1 << 31},
+		{name: "int32-little-endian-max", source: []byte{133, 0xff, 0xff, 0xff, 0x7f}, want: 1<<31 - 1},
+		{name: "int16-big-endian-min", source: []byte{134, 0x80, 0}, want: -1 << 15},
+		{name: "int16-big-endian-max", source: []byte{134, 0x7f, 0xff}, want: 1<<15 - 1},
+		{name: "int16-little-endian-min", source: []byte{135, 0, 0x80}, want: -1 << 15},
+		{name: "int16-little-endian-max", source: []byte{135, 0xff, 0x7f}, want: 1<<15 - 1},
+		{name: "int8-min", source: []byte{136, 0x80}, want: -1 << 7},
+		{name: "int8-max", source: []byte{136, 0x7f}, want: 1<<7 - 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			token, err := New(tt.source).Next()
+			if err != nil {
+				t.Fatalf("Next() error = %v", err)
+			}
+			if token.Kind != Integer || token.Value != tt.want {
+				t.Fatalf("token = (%s, %#v), want (Integer, %d)", token.Kind, token.Value, tt.want)
+			}
+			if token.End.Offset != len(tt.source) {
+				t.Errorf("token end offset = %d, want %d", token.End.Offset, len(tt.source))
+			}
+		})
+	}
+}
+
 func TestLexMixedASCIIAndBinaryToken(t *testing.T) {
 	source := append([]byte("add"), 132, 0, 0, 0, 7, '1', '2', '3', 133, 8, 0, 0, 0)
 	tokens, err := New(source).All()
