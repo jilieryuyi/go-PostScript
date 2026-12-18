@@ -396,6 +396,27 @@ func TestParseCompositeDepthBoundary(t *testing.T) {
 	}
 }
 
+func TestParseNestedDictionaryFailureRollsBackAndCachesError(t *testing.T) {
+	source := "<< /outer << /inner 1 ] >> >>"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil { t.Fatalf("lex source: %v", err) }
+	var failure lexer.Token
+	for _, tok := range tokens { if tok.Kind == lexer.ArrayEnd { failure = tok; break } }
+	if failure.Kind != lexer.ArrayEnd { t.Fatal("fixture has no mismatched array end") }
+	p := New(tokens)
+	program, firstErr := p.Parse()
+	if program != nil { t.Fatalf("program = %#v, want nil", program) }
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok { t.Fatalf("error type = %T (%v), want *SyntaxError", firstErr, firstErr) }
+	if syntaxErr.Position != failure.Start { t.Errorf("error position = %+v, want mismatched delimiter %+v", syntaxErr.Position, failure.Start) }
+	if syntaxErr.Message != "mismatched closing delimiter ArrayEnd" { t.Errorf("error message = %q", syntaxErr.Message) }
+	if p.pos != 0 { t.Errorf("cursor after nested dictionary failure = %d, want outer dictionary start 0", p.pos) }
+	secondProgram, secondErr := p.Parse()
+	if secondProgram != nil { t.Errorf("repeated Parse program = %#v, want nil", secondProgram) }
+	if secondErr != firstErr { t.Errorf("repeated Parse error = %v, want cached error %v", secondErr, firstErr) }
+	if p.pos != 0 { t.Errorf("cursor after cached failure = %d, want 0", p.pos) }
+}
+
 func TestParseDictionaryPreservesOperandSequence(t *testing.T) {
 	tests := []struct {
 		name string
