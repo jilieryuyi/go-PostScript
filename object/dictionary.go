@@ -1,10 +1,15 @@
 package object
 
-import "fmt"
+import (
+	"fmt"
+	"reflect"
+
+	"github.com/jilieryuyi/go-PostScript/lexer"
+)
 
 // Entry is one key/value pair stored in a Dictionary.
 type Entry struct {
-	Key Object
+	Key   Object
 	Value Object
 }
 
@@ -14,7 +19,7 @@ type Entry struct {
 // object model has explicit reference-identity semantics.
 type Dictionary struct {
 	capacity int
-	entries []Entry
+	entries  []Entry
 }
 
 // NewDictionary creates an empty dictionary with the requested maximum size.
@@ -27,36 +32,52 @@ func NewDictionary(capacity int) (*Dictionary, error) {
 
 // Len returns the number of key/value pairs.
 func (d *Dictionary) Len() int {
-	if d == nil { return 0 }
+	if d == nil {
+		return 0
+	}
 	return len(d.entries)
 }
 
 // Capacity returns the dictionary's maximum number of entries.
 func (d *Dictionary) Capacity() int {
-	if d == nil { return 0 }
+	if d == nil {
+		return 0
+	}
 	return d.capacity
 }
 
 // Entries returns a detached snapshot of the insertion-ordered pairs.
 func (d *Dictionary) Entries() []Entry {
-	if d == nil { return nil }
+	if d == nil {
+		return nil
+	}
 	return append([]Entry(nil), d.entries...)
 }
 
 // Get retrieves a value by scalar key.
 func (d *Dictionary) Get(key Object) (Object, bool, error) {
-	if d == nil { return Object{}, false, fmt.Errorf("object: nil dictionary") }
-	if err := validateDictionaryKey(key); err != nil { return Object{}, false, err }
+	if d == nil {
+		return Object{}, false, fmt.Errorf("object: nil dictionary")
+	}
+	if err := validateDictionaryKey(key); err != nil {
+		return Object{}, false, err
+	}
 	for _, entry := range d.entries {
-		if equalDictionaryKey(entry.Key, key) { return entry.Value, true, nil }
+		if equalDictionaryKey(entry.Key, key) {
+			return entry.Value, true, nil
+		}
 	}
 	return Object{}, false, nil
 }
 
 // Put inserts or replaces a key/value pair while preserving insertion order.
 func (d *Dictionary) Put(key, value Object) error {
-	if d == nil { return fmt.Errorf("object: nil dictionary") }
-	if err := validateDictionaryKey(key); err != nil { return err }
+	if d == nil {
+		return fmt.Errorf("object: nil dictionary")
+	}
+	if err := validateDictionaryKey(key); err != nil {
+		return err
+	}
 	for i := range d.entries {
 		if equalDictionaryKey(d.entries[i].Key, key) {
 			d.entries[i].Value = value
@@ -72,8 +93,12 @@ func (d *Dictionary) Put(key, value Object) error {
 
 // Delete removes a key and returns its previous value, if present.
 func (d *Dictionary) Delete(key Object) (Object, bool, error) {
-	if d == nil { return Object{}, false, fmt.Errorf("object: nil dictionary") }
-	if err := validateDictionaryKey(key); err != nil { return Object{}, false, err }
+	if d == nil {
+		return Object{}, false, fmt.Errorf("object: nil dictionary")
+	}
+	if err := validateDictionaryKey(key); err != nil {
+		return Object{}, false, err
+	}
 	for i := range d.entries {
 		if equalDictionaryKey(d.entries[i].Key, key) {
 			value := d.entries[i].Value
@@ -88,28 +113,61 @@ func (d *Dictionary) Delete(key Object) (Object, bool, error) {
 
 func validateDictionaryKey(key Object) error {
 	switch key.Kind {
-	case NullKind, IntegerKind, RealKind, BooleanKind, StringKind, NameKind, LiteralNameKind, ImmediateNameKind, EncodedNameKind:
-		return nil
+	case NullKind:
+		if key.Value != nil {
+			return fmt.Errorf("object: null dictionary key has payload %T", key.Value)
+		}
+	case IntegerKind:
+		if _, ok := key.Value.(int64); !ok {
+			return fmt.Errorf("object: integer dictionary key has payload %T", key.Value)
+		}
+	case RealKind:
+		if _, ok := key.Value.(float64); !ok {
+			return fmt.Errorf("object: real dictionary key has payload %T", key.Value)
+		}
+	case BooleanKind:
+		if _, ok := key.Value.(bool); !ok {
+			return fmt.Errorf("object: boolean dictionary key has payload %T", key.Value)
+		}
+	case StringKind, NameKind, LiteralNameKind, ImmediateNameKind:
+		if _, ok := key.Value.(string); !ok {
+			return fmt.Errorf("object: %s dictionary key has payload %T", key.Kind, key.Value)
+		}
+	case EncodedNameKind:
+		if _, ok := key.Value.(lexer.EncodedSystemName); !ok {
+			return fmt.Errorf("object: encoded-name dictionary key has payload %T", key.Value)
+		}
 	default:
 		return fmt.Errorf("object: dictionary key kind %s is not supported as a scalar key", key.Kind)
 	}
+	return nil
 }
 
 func equalDictionaryKey(left, right Object) bool {
-	if left.Kind != right.Kind { return false }
+	if left.Kind != right.Kind {
+		return false
+	}
 	switch left.Kind {
 	case NullKind:
 		return true
 	case IntegerKind:
-		l, lok := left.Value.(int64); r, rok := right.Value.(int64); return lok && rok && l == r
+		l, lok := left.Value.(int64)
+		r, rok := right.Value.(int64)
+		return lok && rok && l == r
 	case RealKind:
-		l, lok := left.Value.(float64); r, rok := right.Value.(float64); return lok && rok && l == r
+		l, lok := left.Value.(float64)
+		r, rok := right.Value.(float64)
+		return lok && rok && l == r
 	case BooleanKind:
-		l, lok := left.Value.(bool); r, rok := right.Value.(bool); return lok && rok && l == r
+		l, lok := left.Value.(bool)
+		r, rok := right.Value.(bool)
+		return lok && rok && l == r
 	case StringKind, NameKind, LiteralNameKind, ImmediateNameKind:
-		l, lok := left.Value.(string); r, rok := right.Value.(string); return lok && rok && l == r
+		l, lok := left.Value.(string)
+		r, rok := right.Value.(string)
+		return lok && rok && l == r
 	case EncodedNameKind:
-		l, lok := left.Value.(interface{ }); r, rok := right.Value.(interface{ }); return lok && rok && fmt.Sprint(l) == fmt.Sprint(r)
+		return reflect.DeepEqual(left.Value, right.Value)
 	default:
 		return false
 	}
