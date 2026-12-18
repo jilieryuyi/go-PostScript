@@ -8627,3 +8627,78 @@ func TestBinaryObjectNodeCycleClosurePreservesArrayExecutableAttribute(t *testin
 		t.Fatalf("reference path after successful cycle closure = %#v, want empty path", path)
 	}
 }
+
+
+// TestParseBOSDepthBudgetAcrossAllASCIICompositeKinds ensures arrays,
+// procedures, and dictionaries contribute equally to the depth budget when
+// they enclose a BOS sequence with a referenced subsidiary array.
+func TestParseBOSDepthBudgetAcrossAllASCIICompositeKinds(t *testing.T) {
+	position := lexer.Position{Offset: 23, Line: 2, Column: 7}
+	makeBOS := func() lexer.Token {
+		return lexer.Token{
+			Kind:  lexer.BinaryObjectSequence,
+			Start: position,
+			Value: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+					{Type: 1, Value: int64(73)},
+				},
+			},
+		}
+	}
+	tests := []struct {
+		name    string
+		open    lexer.Kind
+		close   lexer.Kind
+	}{
+		{name: "array", open: lexer.ArrayStart, close: lexer.ArrayEnd},
+		{name: "procedure", open: lexer.ProcedureStart, close: lexer.ProcedureEnd},
+		{name: "dictionary", open: lexer.DictionaryStart, close: lexer.DictionaryEnd},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name+" rejects one below boundary and rolls back", func(t *testing.T) {
+			tokens := []lexer.Token{{Kind: tt.open}, makeBOS(), {Kind: tt.close}, {Kind: lexer.EOF}}
+			p := NewWithMaxDepth(tokens, 2)
+			_, err := p.Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+				t.Fatalf("Parse() error = %#v, want BOS nesting-depth SyntaxError", err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want BOS position %+v", syntaxErr.Position, position)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state after failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+			firstErr := err
+			_, cachedErr := p.Parse()
+			if cachedErr != firstErr {
+				t.Errorf("cached error = %#v, want same error instance %#v", cachedErr, firstErr)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+		t.Run(tt.name+" accepts exact boundary", func(t *testing.T) {
+			tokens := []lexer.Token{{Kind: tt.open}, makeBOS(), {Kind: tt.close}, {Kind: lexer.EOF}}
+			p := NewWithMaxDepth(tokens, 3)
+			program, err := p.Parse()
+			if err != nil {
+				t.Fatalf("Parse() at exact depth boundary: %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+				t.Fatalf("program = %#v, want one enclosing composite with one BOS child", program)
+			}
+			bos := program.Nodes[0].Children[0]
+			if bos.Kind != ArrayNode || len(bos.Children) != 1 ||
+				bos.Children[0].Kind != ArrayNode || len(bos.Children[0].Children) != 1 ||
+				bos.Children[0].Children[0].Token.Value != int64(73) {
+				t.Fatalf("BOS AST = %#v, want subsidiary array containing 73", bos)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state after success = pos %d depth %d, want reset 0/0", p.pos, p.depth)
+			}
+		})
+	}
+}
