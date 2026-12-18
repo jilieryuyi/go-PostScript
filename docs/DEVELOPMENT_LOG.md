@@ -1021,3 +1021,9 @@
 - Plan: `docs/plans/2026-12-18-lexer-malformed-name-recovery-increment-185.md`.
 - Test commit: `c512f51da1ce0eafa932f6312f28bab7baf1a971`; plan commit: `801e3f4e139cd7f291bfecb7e6c587cd735ddfb5`.
 - gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
+
+### Increment 185 — CI verification
+
+- Runner Diagnostic Run `50311830628` (#1345) and Go CI Run `50311830466` (#1731) completed as failure.
+- Both jobs exposed no steps and log downloads returned `BlobNotFound`; no Go command output is available.
+- Tests and coverage remain unverified; this infrastructure/log failure does not block the next increment.
