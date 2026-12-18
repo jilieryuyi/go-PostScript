@@ -8044,3 +8044,70 @@ func TestNewDetachesBinarySequenceObjectGraphBeforeParse(t *testing.T) {
 		t.Fatalf("AST root BOS object table = %#v, want original object graph", clonedSequence.Objects)
 	}
 }
+
+// TestParseCompositeKindsHonorExactDepthBoundaries keeps the three ASCII
+// composite entry paths aligned on the same depth budget. Binary composite
+// kinds are covered separately because their sequence wrapper has distinct
+// depth accounting.
+func TestParseCompositeKindsHonorExactDepthBoundaries(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		maxDepth   int
+		wantRoot   NodeKind
+		wantError  bool
+		errorToken int
+	}{
+		{name: "array at depth one", source: "[1]", maxDepth: 1, wantRoot: ArrayNode},
+		{name: "procedure at depth one", source: "{1}", maxDepth: 1, wantRoot: ProcedureNode},
+		{name: "dictionary at depth one", source: "<< 1 >>", maxDepth: 1, wantRoot: DictionaryNode},
+		{name: "array procedure dictionary rejects depth two", source: "[{<< 1 >>}]", maxDepth: 2, wantRoot: ArrayNode, wantError: true, errorToken: 2},
+		{name: "array procedure dictionary accepts depth three", source: "[{<< 1 >>}]", maxDepth: 3, wantRoot: ArrayNode},
+		{name: "dictionary procedure array rejects depth two", source: "<< { [1] } >>", maxDepth: 2, wantRoot: DictionaryNode, wantError: true, errorToken: 2},
+		{name: "dictionary procedure array accepts depth three", source: "<< { [1] } >>", maxDepth: 3, wantRoot: DictionaryNode},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			p := NewWithMaxDepth(tokens, tt.maxDepth)
+			program, err := p.Parse()
+			if tt.wantError {
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok {
+					t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+				}
+				if program != nil {
+					t.Fatalf("program = %#v, want nil", program)
+				}
+				if syntaxErr.Message != "maximum composite nesting depth exceeded" {
+					t.Errorf("error message = %q, want maximum composite nesting depth exceeded", syntaxErr.Message)
+				}
+				if syntaxErr.Position != tokens[tt.errorToken].Start {
+					t.Errorf("error position = %+v, want third composite opener %+v", syntaxErr.Position, tokens[tt.errorToken].Start)
+				}
+				if p.pos != 0 {
+					t.Errorf("cursor after failed parse = %d, want rollback to 0", p.pos)
+				}
+			} else {
+				if err != nil {
+					t.Fatalf("Parse() error = %v", err)
+				}
+				if program == nil || len(program.Nodes) != 1 {
+					t.Fatalf("program = %#v, want one root node", program)
+				}
+				if program.Nodes[0].Kind != tt.wantRoot {
+					t.Errorf("root kind = %v, want %v", program.Nodes[0].Kind, tt.wantRoot)
+				}
+				if p.pos != len(tokens) {
+					t.Errorf("cursor after successful parse = %d, want %d", p.pos, len(tokens))
+				}
+			}
+			if p.depth != 0 {
+				t.Errorf("parser depth after Parse() = %d, want 0", p.depth)
+			}
+		})
+	}
+}
