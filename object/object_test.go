@@ -620,7 +620,10 @@ func TestArrayFromSiblingChildrenViewsAppendIndependently(t *testing.T) {
 
 	// Force each local view to grow beyond its own capacity. The two
 	// reallocated views now own independent backing arrays.
-	left.Children = append(left.Children, Object{Kind: IntegerKind, Value: int64(40)})
+	left.Children = append(left.Children,
+		Object{Kind: IntegerKind, Value: int64(40)},
+		Object{Kind: IntegerKind, Value: int64(41)},
+	)
 	right.Children = append(right.Children, Object{Kind: IntegerKind, Value: int64(50)})
 	if len(left.Children) != 4 || len(right.Children) != 3 {
 		t.Fatalf("grown view lengths = %d/%d, want 4/3", len(left.Children), len(right.Children))
