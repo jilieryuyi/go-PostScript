@@ -1176,3 +1176,13 @@
 - [x] Kept tests in `lexer/lexer_test.go`; no additional test file.
 - [x] Archived plan: `docs/plans/2026-12-18-lexer-binary-token-truncation-increment-225.md`.
 - [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; validation is unverified.
+
+
+### Increment 226 — BOS extended top-level count boundaries
+
+- [x] Audited existing BOS boundaries: normal count 255, normal size 65535, and extended size 65536 were already covered.
+- [x] Added direct extended-header count tests for 256 and 65535, covering the transition and uint16 maximum.
+- [x] Asserted count/record/size metadata, boundary values, token end, and EOF offsets.
+- [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-extended-count-increment-226.md`.
+- [x] Kept tests in `lexer/lexer_test.go`; no additional test file.
+- [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; validation is unverified.
