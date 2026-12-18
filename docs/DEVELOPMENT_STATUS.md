@@ -3735,3 +3735,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-rejection-atomicity-increment-345.md`。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - 测试提交：`4b3843c298e3239159e9828ef83a8d88454163c2`（包含前序测试提交 `de15c5e0`）。
+
+### Increment 345 — CI 诊断
+- [x] Go CI run `50371803022`（Job `155400414588`）与 Runner Diagnostic run `50371803031`（Job `155400414271`）均失败。
+- [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
+- [x] CI Runner/日志基础设施问题不阻塞后续开发。
