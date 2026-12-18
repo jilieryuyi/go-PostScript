@@ -4438,3 +4438,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 VM 测试和 go test ./... 尚未执行，运行验证未确认。
 - [ ] push CI 结果待检查；CI/Runner 故障不阻塞开发。
 - [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-capacity-atomicity-increment-389.md。
+
+
+### Increment 390 — 字典别名 put/undef 连续生命周期
+- [x] 在现有 vm/vm_test.go 新增别名键连续 put 覆盖及 undef/重插测试。
+- [x] 交替使用 EncodedName literal、EncodedName executable 和 canonical LiteralName。
+- [x] 每次覆盖后验证三种别名均读取最新值，容量为 1 时条目数始终为 1。
+- [x] 覆盖两轮 undef/重插，验证删除后所有别名均不可见，重插后重新可见。
+- [x] 未新增测试文件，未修改生产代码。
+- [ ] gofmt、定向 VM 测试和 go test ./... 尚未执行，运行验证未确认。
+- [ ] push CI 结果待检查；CI/Runner 故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-alias-put-undef-sequence-increment-390.md。

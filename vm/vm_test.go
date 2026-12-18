@@ -9059,3 +9059,75 @@ func TestDictionaryCopyCapacityFailurePreservesDestinationAndOperands(t *testing
 		t.Fatalf("source-only key appeared after failed copy: found=%v err=%v", found, err)
 	}
 }
+
+
+// TestDictionaryAliasPutOverwriteUndefReinsertSequence verifies repeated
+// alias-based updates and delete/reinsert cycles against a capacity-one dictionary.
+func TestDictionaryAliasPutOverwriteUndefReinsertSequence(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 6, 80)
+	if err != nil { t.Fatal(err) }
+	dictionary, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	encoded := func(literal bool) object.Object {
+		return object.Object{Kind: object.EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: literal}}
+	}
+	canonical := object.Object{Kind: object.LiteralNameKind, Value: "currentshared"}
+	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+	run := func(operator string, operands ...object.Object) {
+		t.Helper()
+		context.OperandStack.Clear()
+		for _, operand := range operands {
+			if err := context.OperandStack.Push(operand); err != nil { t.Fatalf("push %s: %v", operand.Kind, err) }
+		}
+		if err := registry.Execute(operator, context); err != nil { t.Fatalf("%s: %v", operator, err) }
+		if context.OperandStack.Len() != 0 { t.Fatalf("%s left %d operands", operator, context.OperandStack.Len()) }
+	}
+	assertValue := func(want int64) {
+		t.Helper()
+		for _, key := range []object.Object{encoded(true), encoded(false), canonical} {
+			run("get", dictObject, key)
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+				t.Fatalf("get(%s) = %#v, err=%v; want %d", key.Kind, got, err, want)
+			}
+		}
+		if dictionary.Len() != 1 || dictionary.Capacity() != 1 {
+			t.Fatalf("dictionary len/capacity = %d/%d; want 1/1", dictionary.Len(), dictionary.Capacity())
+		}
+	}
+
+	// Alternate all equivalent key representations; every put must replace
+	// the existing entry rather than consume another capacity slot.
+	for _, step := range []struct{ key object.Object; want int64 }{
+		{encoded(true), 10},
+		{canonical, 20},
+		{encoded(false), 30},
+		{canonical, 40},
+	} {
+		run("put", dictObject, step.key, value(step.want))
+		assertValue(step.want)
+	}
+
+	// Delete using the executable encoded representation, then prove that a
+	// different alias can reinsert into the same single available slot.
+	run("undef", dictObject, encoded(false))
+	if dictionary.Len() != 0 { t.Fatalf("undef left %d entries; want 0", dictionary.Len()) }
+	for _, key := range []object.Object{encoded(true), canonical} {
+		run("known", dictObject, key)
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.BooleanKind || got.Value != false {
+			t.Fatalf("known after undef (%s) = %#v, err=%v; want false", key.Kind, got, err)
+		}
+	}
+	run("put", dictObject, encoded(true), value(50))
+	assertValue(50)
+
+	// A second deletion/reinsertion cycle must continue to preserve the
+	// capacity invariant and the single logical key identity.
+	run("undef", dictObject, canonical)
+	if dictionary.Len() != 0 { t.Fatalf("second undef left %d entries; want 0", dictionary.Len()) }
+	run("put", dictObject, canonical, value(60))
+	assertValue(60)
+}
