@@ -22,11 +22,18 @@ Verify that Parser snapshot preparation discovers and preserves object-table bac
 
 - [x] Review cross-token pre-scan and object-region population order.
 - [x] Archive the increment plan before implementation.
-- [ ] Add cross-token overlapping BOS object-table cycle test.
-- [ ] Add repeated sequence edge identity test.
+- [x] Add cross-token overlapping BOS object-table cycle test.
+- [x] Add repeated sequence edge identity test.
 - [ ] Update development status and log.
 - [ ] Run gofmt and focused/full Go tests if the environment permits; do not claim unexecuted tests passed.
 - [ ] Inspect CI and record available diagnostics.
+
+## Verification status
+
+- Added one regression test combining distinct BOS sequence roots, overlapping object-table views, a mutual cycle, and repeated references to the same sequence.
+- The test checks shared element address identity, exact cloned sequence edges, repeated-reference identity, and source-data isolation.
+- Production code was not changed because the reviewed pre-scan and early-population guard already implement the required behavior; the new test locks it down.
+- Local formatting and Go tests have not been executed; no pass is claimed.
 
 ## Completion criteria
 
