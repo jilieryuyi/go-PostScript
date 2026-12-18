@@ -1002,3 +1002,13 @@
 - [x] 验证非 8 字节对齐偏移被拒绝，以及对齐但越过记录区末尾的引用被拒绝。
 - [x] 错误用例验证错误位置在 BOS introducer，Lexer 游标保持扩展头之后 offset 8；测试复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
+
+
+### Increment 199 — BOS nested and cyclic array-reference graph integrity
+
+- [x] 新增 `TestLexBOSNestedAndCyclicArrayReferenceGraphs`，覆盖 Token 128–131 四种扩展头编码。
+- [x] 验证三层嵌套数组引用的偏移链 1 → 2 → 3，以及终端 Integer(123)。
+- [x] 验证自引用数组（记录 0 指向自身）和双数组互相引用形成的循环图。
+- [x] 验证非顶层数组记录中的越界引用同样被拒绝，错误定位在 BOS introducer，游标保持扩展头之后 offset 8。
+- [x] 测试只检查扁平 `BinaryArrayReference` 引用结构，不假设解码器递归展开或遍历循环；复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
