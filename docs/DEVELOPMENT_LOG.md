@@ -1108,3 +1108,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Go CI #1410 and Runner Diagnostic #749 failed with no job steps or logs. No Go command or coverage artifact was produced.
 - P25-06 remains pending; no repeated retry was issued for the no-step runner failures.
+
+## 2026-12-18 — Lexer token-span fuzz coverage increment 26
+
+- Added `FuzzLexerTokenSpansAreMonotonicAndLossless` to the existing `lexer/lexer_test.go`.
+- Seeded mixed PostScript text, comments, composite/string syntax, hex/ASCII85, binary introducers, and arbitrary control/high bytes.
+- The target checks monotonic in-bounds token spans, exact source-text preservation, stable EOF, and bounded scanner progress.
+- No production code or additional test file was added. Go execution and coverprofiles remain pending.
