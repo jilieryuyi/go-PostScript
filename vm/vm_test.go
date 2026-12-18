@@ -11229,3 +11229,81 @@ func TestStringPutIntervalReadOnlyDestinationIsAtomic(t *testing.T) {
 		t.Fatalf("ReadOnly destination changed to %q, %v", got, err)
 	}
 }
+
+
+// TestStringGetIntervalNestedViewsShareStorageAndKeepIndependentAccess verifies
+// nested getinterval views retain the correct byte offset and their own access
+// mode while still observing writes through the shared backing storage.
+func TestStringGetIntervalNestedViewsShareStorageAndKeepIndependentAccess(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	backing := object.StringFromText("abcdefgh")
+	context, err := NewExecutionContext(6, 2, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// First view: backing[2:7] == "cdefg".
+	for _, operand := range []object.Object{
+		{Kind: object.StringKind, Value: backing},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(5)},
+	} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("getinterval", context); err != nil {
+		t.Fatalf("outer getinterval: %v", err)
+	}
+	outer, err := context.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	outerView, ok := outer.Value.(*object.String)
+	if !ok {
+		t.Fatalf("outer view payload = %T; want *object.String", outer.Value)
+	}
+
+	// Nested view: outer[1:4] == "def".
+	for _, operand := range []object.Object{
+		{Kind: object.StringKind, Value: outerView},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+	} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("getinterval", context); err != nil {
+		t.Fatalf("nested getinterval: %v", err)
+	}
+	nested, err := context.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	nestedView, ok := nested.Value.(*object.String)
+	if !ok {
+		t.Fatalf("nested view payload = %T; want *object.String", nested.Value)
+	}
+	if got, err := nestedView.Text(); err != nil || got != "def" {
+		t.Fatalf("nested view = %q, %v; want def", got, err)
+	}
+
+	// Restricting the outer view does not retroactively alter the nested
+	// composite object's access mode; both views still share the same bytes.
+	if err := outerView.SetAccess(object.ReadOnly); err != nil {
+		t.Fatalf("restrict outer view: %v", err)
+	}
+	if nestedView.Access() != object.ReadWrite {
+		t.Fatalf("nested access = %v; want ReadWrite snapshot", nestedView.Access())
+	}
+	if err := nestedView.Put(0, 'X'); err != nil {
+		t.Fatalf("write through nested view: %v", err)
+	}
+	if got, err := backing.Text(); err != nil || got != "abcXefgh" {
+		t.Fatalf("backing after nested write = %q, %v; want abcXefgh", got, err)
+	}
+	if got, err := outerView.Text(); err != nil || got != "cXefg" {
+		t.Fatalf("outer view after nested write = %q, %v; want cXefg", got, err)
+	}
+}
