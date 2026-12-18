@@ -653,3 +653,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 本轮再次尝试从 GitHub 克隆 main 到本地执行，失败于当前执行环境无法解析 `github.com`（DNS）；没有本地源码工作树。未执行 `go test`、`go tool cover`、Race、Fuzz 或 Vet，也没有取得新的 coverage artifact。
 - Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。测试声明数量和 CI YAML 中存在门禁均不能替代真实执行结果。
 - 按“覆盖率证据优先”原则，本轮不对解析器实现做猜测性修改，也不堆叠无法验证的测试。恢复 Runner 或本地 GitHub 网络后，第一步执行全量测试及两个包独立 coverprofile；随后依据 `go tool cover -func` 的真实未覆盖语句，在现有两个模块测试文件中集中补齐。
+
+
+## 2026-12-18 — Go CI #1341 attempt 7 Runner 阻塞复核
+
+- `main` 当前 HEAD 为 `4cb8f0d150e0983c611cc871dee56266bff85ffe`。最新 Go CI Run `50187775092`（attempt 7，workflow head SHA `0d90d936791149c1600bfce8bfd3a9bd5ee48a6e`）失败；Job `154818338942` 的 REST 结果为 `runner_id=0`、`runner_name=""`、`steps=[]`。
+- Job log 下载返回 `BlobNotFound`，Run artifacts 为 `[]`。未观察到 checkout、Go setup、gofmt、go test 或 coverage 步骤执行。
+- 已复核 `.github/workflows/ci.yml` 的测试与覆盖率门禁配置；配置存在不代表执行成功。Lexer/Parser 语句覆盖率仍未测量，100% 未验收。
+- 本轮不进行无效的重复重试，不更改解析语义或添加未经运行验证的测试。测试文件仍按模块集中在 `lexer/lexer_test.go`、`parser/parser_test.go`。
+- 后续先解决 GitHub Actions Runner 分配/可用性问题，再运行全量测试及两个独立 coverprofile，依据真实未覆盖语句在现有测试文件中补测。
