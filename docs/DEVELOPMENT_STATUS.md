@@ -2943,3 +2943,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - 生产代码提交：`9ea216c7e3d55dd5a070a38c02734bf9c04a7f5d`。
 - 测试提交：`55c34613bb624c9132eeb19d0b1bd6082416776e`。
+
+
+### Increment 298 — Execute 上下文状态完整性
+- [x] Execute 开始前校验 OperandStack、DictionaryStack、字典项及永久字典元数据。
+- [x] Execute 退出时恢复 OperandStack、DictionaryStack、ExecutionStack 三个核心栈指针。
+- [x] 检测自定义运算符替换核心栈指针；即使替换发生在最后一个执行对象，也会返回完整性错误。
+- [x] 保留执行失败时字典栈条目回滚；不擅自重置操作数内容或执行预算/步骤计数。
+- [x] 在现有 `vm/vm_test.go` 增加上下文前置校验、指针替换、恢复和解释器复用测试，无新增测试文件。
+- [x] 计划归档：`docs/plans/2026-12-19-execute-context-integrity-increment-298.md`。
+- [ ] gofmt、定向 Execute 测试及 `go test ./...` 尚未执行。
+- [x] Go CI 与 Runner Diagnostic 对测试提交 `b0e5ca9`、`96a9ab3` 均失败；Job 摘要为空，根因未知，不阻塞开发。
+
+- 生产代码提交：`a117b2985583584ff9038179dc7f5b71e5aa774c`。
+- 测试提交：`b0e5ca91770e4a309666eb7b844034d6c8eb01af`、`96a9ab36c55e30ee97e2ef9a35686c2974260cf1`。
