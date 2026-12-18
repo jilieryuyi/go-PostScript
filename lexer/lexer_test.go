@@ -7129,3 +7129,64 @@ func TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountBoundaries(t *testing
 		})
 	}
 }
+
+
+func TestLexBOSArrayReferenceExhaustiveSmallRangeMatrix(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+
+	const recordCount = 5
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for start := 0; start <= recordCount+2; start++ {
+				for length := 0; length <= recordCount+2; length++ {
+					name := fmt.Sprintf("start-%d-length-%d", start, length)
+					t.Run(name, func(t *testing.T) {
+						payload := bosObject(9, uint16(length), uint32(start*8), encoding.little)
+						for i := 1; i < recordCount; i++ {
+							payload = append(payload, bosObject(1, 0, uint32(i), encoding.little)...)
+						}
+
+						tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+						valid := length == 0 || (start <= recordCount && start+length <= recordCount)
+						if !valid {
+							var lexErr *LexError
+							if !errors.As(err, &lexErr) {
+								t.Fatalf("decode out-of-range [%d,%d): error = %v, want *LexError", start, start+length, err)
+							}
+							if !strings.Contains(lexErr.Message, "array range is outside sequence bounds") {
+								t.Fatalf("error = %q, want array range bounds error", lexErr.Message)
+							}
+							if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+								t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+							}
+							return
+						}
+						if err != nil {
+							t.Fatalf("decode valid range [%d,%d): %v", start, start+length, err)
+						}
+						if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+							t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+						}
+						seq := tokens[0].Value.(*BinaryObjectSequence)
+						want := BinaryArrayReference{}
+						if length != 0 {
+							want = BinaryArrayReference{Offset: start, Length: length}
+						}
+						if len(seq.Objects) != recordCount || seq.Objects[0].Value != want {
+							t.Fatalf("decoded objects = %#v; first reference want %+v", seq.Objects, want)
+						}
+					})
+				}
+			}
+		})
+	}
+}
