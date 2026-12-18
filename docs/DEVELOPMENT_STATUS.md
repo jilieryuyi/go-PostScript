@@ -3271,3 +3271,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖回滚后的 Current、Find、Lookup 一致性，以及成功清理后仅保留 systemdict/userdict 并恢复外层查找。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未执行，保持未验证。
 - [x] Go CI run `50363178509`、Runner Diagnostic run `50363178386` 均失败；Job `155370318076`、`155370317261` 均为空 `steps: []`，未执行测试命令。判定为 Runner/Job 启动基础设施故障，不作为代码测试失败；已补充日志。
+
+
+### Increment 320 — Dictionary 栈容量与混合作用域压力测试
+- [x] 在现有 `vm/vm_test.go` 新增 `TestDictionaryStackMixedScopesAtCapacityReuseAndClearCycles`，未新增测试文件。
+- [x] 覆盖永久字典基座 + 混合/重复临时字典填满容量、溢出时操作数保留、end 释放槽位后重用。
+- [x] 覆盖 Current、Find、Lookup 的遮蔽关系，以及两轮 cleardictstack / 重新填满循环和 backing slot 清理。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未执行，保持未验证。
+- [ ] 检查 CI 最终状态并补充日志。
