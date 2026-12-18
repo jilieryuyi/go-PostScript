@@ -4471,3 +4471,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 VM 测试和 go test ./... 尚未执行，运行验证未确认。
 - [ ] Push CI 结果待检查；CI/Runner 故障不阻塞开发。
 - [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-invalid-key-recovery-increment-392.md。
+
+
+### Increment 393 — 字典操作符访问权限矩阵
+- [x] 在现有 vm/vm_test.go 增加四种访问模式与 known/get/put/undef 的 16 组组合测试。
+- [x] ReadWrite 允许全部操作；ReadOnly 允许读取、拒绝写入。
+- [x] ExecuteOnly 与 NoAccess 拒绝读取和写入。
+- [x] 成功路径检查返回值、操作数消费和目标字典变化。
+- [x] 拒绝路径检查操作数栈与字典条目保持不变。
+- [x] 未新增测试文件，未修改生产代码。
+- [ ] gofmt、定向 VM 测试和 go test ./... 尚未执行，运行验证未确认。
+- [ ] Push CI 结果待检查；CI/Runner 故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-operator-access-matrix-increment-393.md。

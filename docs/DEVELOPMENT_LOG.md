@@ -3674,3 +3674,12 @@
 - No production changes or new test files.
 - Plan archive: `docs/plans/2026-12-19-vm-dictionary-invalid-key-recovery-increment-392.md`.
 - gofmt, focused VM tests, and `go test ./...` not executed; validation unverified.
+
+
+### Increment 393 — 字典操作符访问权限矩阵
+- Added `TestDictionaryOperatorPermissionMatrix` to existing `vm/vm_test.go`.
+- Covers 16 combinations of ReadWrite/ReadOnly/ExecuteOnly/NoAccess with known/get/put/undef.
+- Asserts allowed read/write outcomes and atomic rejection behavior.
+- No production changes or new test files.
+- Plan archive: `docs/plans/2026-12-19-vm-dictionary-operator-access-matrix-increment-393.md`.
+- gofmt, focused VM tests, and `go test ./...` not executed; validation unverified.
