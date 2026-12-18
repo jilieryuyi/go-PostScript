@@ -1338,3 +1338,6 @@
 - Runner Diagnostic Run `50317965742` (#1369), Job `155212953185`, and Go CI Run `50317965759` (#1755), Job `155212953931`, completed with failure.
 - Both job responses contained empty step lists. Downloading job logs returned GitHub 404 `BlobNotFound`; no failing step or Go command output could be inspected.
 - The CI failure is not treated as proof of a code/test failure, and no test pass is claimed. Go test execution remains unverified; development proceeds as requested.
+
+
+- A local verification attempt tried to shallow-clone `main` and run the focused Parser test plus `go test ./...`. The environment could not resolve `github.com` (DNS/network unavailable), so cloning failed before any Go test command ran.
