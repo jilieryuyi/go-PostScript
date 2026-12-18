@@ -6819,3 +6819,95 @@ func TestDictionaryCopyFromNormalizesDestinationSnapshotAtomically(t *testing.T)
 		}
 	})
 }
+
+
+func TestDictionaryCopyFromNormalizedCapacityBoundariesAndRetry(t *testing.T) {
+	newDictionary := func(capacity int) *Dictionary {
+		t.Helper()
+		dictionary, err := NewDictionary(capacity)
+		if err != nil { t.Fatal(err) }
+		return dictionary
+	}
+	key := func(kind Kind, value any) Object { return Object{Kind: kind, Value: value} }
+	entry := func(k Object, value int64) Entry {
+		return Entry{Key: k, Value: Object{Kind: IntegerKind, Value: value}}
+	}
+
+	t.Run("normalized destination plus source exactly fills capacity", func(t *testing.T) {
+		destination := newDictionary(3)
+		source := newDictionary(1)
+		sharedString := key(StringKind, "shared")
+		sharedName := key(LiteralNameKind, "shared")
+		flag := key(BooleanKind, true)
+		newKey := key(LiteralNameKind, "new")
+		// The raw legacy snapshot occupies all three slots, but two entries
+		// represent the same logical key and normalize to a single slot.
+		destination.entries = []Entry{
+			entry(sharedString, 1),
+			entry(sharedName, 2),
+			entry(flag, 3),
+		}
+		if err := source.Put(newKey, Object{Kind: IntegerKind, Value: int64(4)}); err != nil { t.Fatal(err) }
+
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom normalized result at exact capacity: %v", err)
+		}
+		want := []Entry{entry(sharedName, 2), entry(flag, 3), entry(newKey, 4)}
+		if got := destination.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("exact-capacity normalized entries = %#v, want %#v", got, want)
+		}
+		if destination.Len() != 3 || destination.Capacity() != 3 {
+			t.Fatalf("exact-capacity len/capacity = %d/%d, want 3/3", destination.Len(), destination.Capacity())
+		}
+	})
+
+	t.Run("overflow after normalization is atomic and succeeds after deletion", func(t *testing.T) {
+		destination := newDictionary(3)
+		source := newDictionary(2)
+		sharedString := key(StringKind, "shared")
+		sharedName := key(LiteralNameKind, "shared")
+		removeKey := key(BooleanKind, true)
+		beta := key(LiteralNameKind, "beta")
+		gamma := key(LiteralNameKind, "gamma")
+		destination.entries = []Entry{
+			entry(sharedString, 1),
+			entry(sharedName, 2),
+			entry(removeKey, 3),
+		}
+		if err := source.Put(beta, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
+		if err := source.Put(gamma, Object{Kind: IntegerKind, Value: int64(30)}); err != nil { t.Fatal(err) }
+
+		beforeDestination := destination.Entries()
+		beforeSource := source.Entries()
+		if err := destination.CopyFrom(source); err == nil || !strings.Contains(err.Error(), "requires 4 entries") {
+			t.Fatalf("CopyFrom normalized overflow error = %v, want four-entry capacity error", err)
+		}
+		if got := destination.Entries(); !reflect.DeepEqual(got, beforeDestination) {
+			t.Fatalf("destination changed after normalized overflow: got %#v want %#v", got, beforeDestination)
+		}
+		if got := source.Entries(); !reflect.DeepEqual(got, beforeSource) {
+			t.Fatalf("source changed after normalized overflow: got %#v want %#v", got, beforeSource)
+		}
+		if destination.Len() != 3 || destination.Capacity() != 3 {
+			t.Fatalf("destination after failed copy len/capacity = %d/%d, want 3/3", destination.Len(), destination.Capacity())
+		}
+
+		if deleted, found, err := destination.Delete(removeKey); err != nil || !found || deleted.Value != int64(3) {
+			t.Fatalf("Delete capacity-releasing entry = %#v found=%v err=%v", deleted, found, err)
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom after deleting destination-only entry: %v", err)
+		}
+		want := []Entry{
+			entry(sharedName, 2),
+			entry(beta, 20),
+			entry(gamma, 30),
+		}
+		if got := destination.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("destination after delete/retry = %#v, want %#v", got, want)
+		}
+		if destination.Len() != 3 || destination.Capacity() != 3 {
+			t.Fatalf("destination after retry len/capacity = %d/%d, want 3/3", destination.Len(), destination.Capacity())
+		}
+	})
+}
