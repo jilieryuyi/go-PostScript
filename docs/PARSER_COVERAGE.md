@@ -1,3 +1,9 @@
+## 2026-12-18 — CI evidence for increment 80
+
+- Go CI Run `50282506915` (#1593), Job `155092055340`: failure; `steps=null`, `logs_url=null`.
+- Runner Diagnostic Run `50282506879` (#1207), Job `155092054233`: failure; `steps=null`, `logs_url=null`.
+- No observable Go execution or coverage artifact. Parser/Lexer coverage remains unmeasured; 100% gate is not verified.
+
 ## 2026-12-18 — Parser coverage increment 80: nested binary payload rollback
 
 - Extended TestParseDictionaryFailuresRestoreCursorAndDepth with malformed BOS child payload and malformed homogeneous-number-array element nested in a dictionary.
