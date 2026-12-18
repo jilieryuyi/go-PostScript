@@ -23,8 +23,14 @@ Strengthen VM dictionary-stack lifecycle regressions: removing temporary diction
 - [x] Add `TestDictionaryScopeRemovalClearsBackingSlots` to existing `vm/vm_test.go`.
 - [ ] Run gofmt and focused VM test if execution is available; otherwise report as unverified.
 - [ ] Run `go test ./...` if execution is available; do not claim success without actual output.
-- [ ] Inspect GitHub Actions; CI failure or runner allocation failure does not block continued development.
-- [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [x] Inspect GitHub Actions: Go CI run 50356784998 and Runner Diagnostic run 50356785111 failed; both jobs returned `steps: null`, and log downloads returned HTTP 404. Root cause is unknown; CI failure does not block continued development.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 The regression must verify exact dictionary pointer identity and stack order after each operation, nil values in every discarded backing slot, preserved systemdict/userdict metadata, and unchanged operand stack contents.
+
+
+## CI follow-up
+- The test commit triggered Go CI run 50356784998 and Runner Diagnostic run 50356785111. Both concluded `failure`.
+- Both job responses contained `steps: null`; downloading either job log returned HTTP 404. No test output or failure root cause is available.
+- Local gofmt, focused VM test, and `go test ./...` remain unexecuted/unverified.
