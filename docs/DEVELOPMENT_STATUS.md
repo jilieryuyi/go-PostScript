@@ -1337,3 +1337,7 @@
 
 
 - P40-06：待执行；新增 TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries，覆盖 Type 3/6 空名称及系统名称哨兵元数据。Go tests 与 coverprofile 尚未执行。
+
+
+- P40-06 验证结果：Go CI #1427（Run 50256220436）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；没有执行 Go tests 或 coverage。P40-06 保持 Pending。
+- 复核修正测试用例名称：将默认 Executable=false 的 Type 3 用例明确命名为“empty ordinary literal name”，仅修正描述，不改变测试行为。
