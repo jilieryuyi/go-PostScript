@@ -1854,6 +1854,92 @@ func TestArrayCopyManagedAndInlineRepresentations(t *testing.T) {
 	}
 }
 
+
+// TestCopyMixedCompositeTypeMatrix verifies that every cross-type combination
+// of arrays, strings, and dictionaries is rejected without consuming operands
+// or mutating the destination composite.
+func TestCopyMixedCompositeTypeMatrix(t *testing.T) {
+	type composite struct {
+		name string
+		make func() object.Object
+		snapshot func(object.Object) (any, error)
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "copy-matrix"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(17)}
+	composites := []composite{
+		{
+			name: "array",
+			make: func() object.Object {
+				return object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+					{Kind: object.IntegerKind, Value: int64(71)},
+					{Kind: object.IntegerKind, Value: int64(72)},
+				})}
+			},
+			snapshot: func(value object.Object) (any, error) {
+				array, ok := value.Value.(*object.Array)
+				if !ok || array == nil { return nil, fmt.Errorf("invalid array fixture payload %T", value.Value) }
+				return array.Values()
+			},
+		},
+		{
+			name: "string",
+			make: func() object.Object {
+				return object.Object{Kind: object.StringKind, Value: object.StringFromText("destination")}
+			},
+			snapshot: func(value object.Object) (any, error) {
+				str, ok := value.Value.(*object.String)
+				if !ok || str == nil { return nil, fmt.Errorf("invalid string fixture payload %T", value.Value) }
+				return str.Bytes()
+			},
+		},
+		{
+			name: "dictionary",
+			make: func() object.Object {
+				dictionary, err := object.NewDictionary(2)
+				if err != nil { t.Fatal(err) }
+				if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+				return object.Object{Kind: object.DictionaryKind, Value: dictionary}
+			},
+			snapshot: func(value object.Object) (any, error) {
+				dictionary, ok := value.Value.(*object.Dictionary)
+				if !ok || dictionary == nil { return nil, fmt.Errorf("invalid dictionary fixture payload %T", value.Value) }
+				return dictionary.Entries(), nil
+			},
+		},
+	}
+
+	registry := NewStandardOperatorRegistry()
+	for _, sourceType := range composites {
+		for _, destinationType := range composites {
+			if sourceType.name == destinationType.name { continue }
+			t.Run(sourceType.name+"-to-"+destinationType.name, func(t *testing.T) {
+				source := sourceType.make()
+				destination := destinationType.make()
+				beforeDestination, err := destinationType.snapshot(destination)
+				if err != nil { t.Fatal(err) }
+
+				context, err := NewExecutionContext(4, 2, 20)
+				if err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(source); err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(destination); err != nil { t.Fatal(err) }
+				beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+
+				if err := registry.Execute("copy", context); err == nil {
+					t.Fatalf("copy unexpectedly accepted %s source and %s destination", sourceType.name, destinationType.name)
+				}
+				if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+					t.Fatalf("failed mixed copy changed operands: got %#v, want %#v", context.OperandStack.values, beforeOperands)
+				}
+				afterDestination, err := destinationType.snapshot(destination)
+				if err != nil { t.Fatal(err) }
+				if !reflect.DeepEqual(afterDestination, beforeDestination) {
+					t.Fatalf("failed mixed copy mutated %s destination: before %#v, after %#v", destinationType.name, beforeDestination, afterDestination)
+				}
+			})
+		}
+	}
+}
+
 func TestArrayCopyMalformedPayloadsPreserveOperandsAndDestination(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {

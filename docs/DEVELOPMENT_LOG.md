@@ -3838,3 +3838,10 @@
 
 
 - CI follow-up for Increment 408: Go CI run 50388864580 and Runner Diagnostic run 50388864761 were queued at inspection time; their jobs had `steps=null`, so no test steps had started. CI/Runner issue is non-blocking; local gofmt and Go test execution remain unverified.
+
+
+### Increment 409 — VM copy mixed composite type matrix
+- Added six directed cross-type Array/String/Dictionary cases to existing `vm/vm_test.go`.
+- Each case asserts error atomicity for the operand stack and destination composite contents.
+- No production changes and no new test file. Plan archive: `docs/plans/2026-12-19-vm-copy-mixed-composite-type-matrix-increment-409.md`.
+- gofmt and Go test execution remain unverified.
