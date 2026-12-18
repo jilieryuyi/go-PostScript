@@ -4884,3 +4884,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 
 - [x] Increment 430 Push CI 已检查：Runner Diagnostic Run 50394841995 与 Go CI Run 50394842016 均 completed/failure；对应 Job 155482022693、155482023591 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；本地 gofmt、定向 object 测试和 go test ./... 尚未执行，验证状态未确认。
+
+
+### Increment 431 — Nested Array Slice 权限快照
+- [x] 审查 Array/String 嵌套 Slice 权限覆盖，确认 String 已覆盖多级祖先依次收紧、Array 缺少等价场景。
+- [x] 新增 TestNestedArraySliceAccessSnapshotsAcrossAncestorRestrictions。
+- [x] 验证 root ReadOnly、child ExecuteOnly 后，grandchild 保留创建时 ReadWrite 权限。
+- [x] 验证 grandchild 写入仍反映到底层 root，且 ExecuteOnly child 只允许执行快照、不允许读取。
+- [x] 验证进一步收紧 grandchild 不影响祖先，权限不可恢复。
+- [x] 测试集中在 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-nested-array-slice-access-increment-431.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
