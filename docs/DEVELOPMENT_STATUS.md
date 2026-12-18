@@ -5863,3 +5863,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
 - [ ] CI 待查询。
 - 计划归档：docs/plans/2026-12-19-vm-array-putinterval-type-errors-increment-494.md。
+
+- Increment 494 CI 复查：Go CI #2229、Runner Diagnostic #1843 均失败（测试提交 782ea4cd）。Go CI 作业日志接口返回 BlobNotFound，无法确认具体失败原因；本地格式化和测试尚未执行。
