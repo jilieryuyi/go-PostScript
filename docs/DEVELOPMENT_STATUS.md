@@ -1505,3 +1505,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Runner Diagnostic Run `50312389760` (#1347), Job `155193702781`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
 - Go CI Run `50312389870` (#1733), Job `155193703521`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
 - 未获得 Go 命令输出；gofmt、Lexer 定向测试、全量测试和覆盖率仍未验证。CI 日志基础设施问题不阻塞后续开发。
+
+
+## 2026-12-18 Binary length-header CRLF boundary — Increment 188
+
+- [x] 新增 16 位 Binary String 长度头 / Payload 之间的 CRLF 跨读取边界测试。
+- [x] 验证长度头末字节 CR 与 Payload 首字节 LF 合并为一次物理换行，Payload 数据保持原样。
+- [x] 验证连续 Binary Token 与后续 Name 的精确 offset、line、column 及 EOF 位置。
+- [x] 测试集中于 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-binary-length-header-crlf-boundary-increment-188.md`。
+- [ ] gofmt、定向/全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；尚未验证，不宣称通过。
+- 测试提交：`ec16915c0794fe727eb3e55e1a50c985e46651c5`，断言修正：`e5a9d43122ae0d0943630b356f85b7f91381a13e`；计划提交：`c62079996c59ab1f15c30d19a35da91aaa3ca3bd`。
