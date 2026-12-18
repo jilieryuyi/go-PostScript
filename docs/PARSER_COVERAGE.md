@@ -239,3 +239,12 @@
 - Test execution and coverprofiles remain pending; 100.0% statement coverage remains unmeasured.
 
 - Increment 140 verification: Go CI #1671 and Runner Diagnostic #1285 failed without usable job steps or logs_url. Local Go commands and coverprofiles were not executed; 100.0% statement coverage remains unmeasured and unaccepted.
+
+### Increment 141 — Lexer error recovery state and byte-position boundaries
+
+- Added deterministic post-error `Next()` state coverage for malformed hexadecimal and ASCII85 strings, asserting the next valid integer token and its position.
+- Added EOF stability after unterminated ASCII85 / parenthesized strings / trailing escapes.
+- Added UTF-8 byte-offset and byte-column assertions for literal names and parenthesized strings, including token source spans.
+- Tests: `TestLexErrorsLeaveDeterministicNextState`, `TestLexUnterminatedErrorsReachStableEOF`, and `TestLexUTF8PositionsUseByteOffsetsAndColumns` in `lexer/lexer_test.go`.
+- No production code changed. Plan: `docs/plans/2026-12-18-lexer-coverage-increment-141.md`.
+- Test execution and coverprofiles remain pending; 100.0% statement coverage remains unmeasured.
