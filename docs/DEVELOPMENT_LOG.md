@@ -3835,3 +3835,6 @@
 - Asserted copied prefixes, preserved destination tails, one-result stack behavior, original destination identity, and inline backing-storage retention.
 - No production changes and no new test file. Plan archive: `docs/plans/2026-12-19-vm-array-copy-cross-representation-increment-408.md`.
 - gofmt and Go tests have not yet been executed; validation remains unverified.
+
+
+- CI follow-up for Increment 408: Go CI run 50388864580 and Runner Diagnostic run 50388864761 were queued at inspection time; their jobs had `steps=null`, so no test steps had started. CI/Runner issue is non-blocking; local gofmt and Go test execution remain unverified.
