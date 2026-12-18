@@ -707,6 +707,10 @@ func operatorExit(c *ExecutionContext) error {
 func operatorStop(c *ExecutionContext) error {
 	stack, err := activeExecutionStack(c, "stop")
 	if err != nil { return err }
+	// Validate the control scope before checking result capacity. Outside a
+	// stopped scope, stop is an invalid control transfer regardless of whether
+	// the operand stack could accept its normal boolean result.
+	if !stack.hasMarker(markerStopped) { return fmt.Errorf("vm: stop is not inside stopped") }
 	if c.OperandStack.Len() >= c.OperandStack.Limit() { return ErrStackOverflow }
 	if !stack.removeThroughMarker(markerStopped) { return fmt.Errorf("vm: stop is not inside stopped") }
 	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
