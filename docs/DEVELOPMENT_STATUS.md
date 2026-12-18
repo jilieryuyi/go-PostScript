@@ -5715,3 +5715,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
 - [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
 - 实现状态：回归测试已提交；本地验证状态：未执行；CI 状态：待查询。
+
+
+## 2026-12-19 — Increment 484: Dictionary String 视图替换、删除与重插的容量边界
+
+- [x] 检查 Dictionary Put / Delete / Entries 实现及既有 String 生命周期测试。
+- [x] 确认已有外部视图生命周期覆盖，但缺少历史快照与删除返回值的容量边界集中验证。
+- [x] 增量计划归档：docs/plans/2026-12-19-dictionary-string-view-lifecycle-capacity-increment-484.md。
+- [x] 增加 TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert。
+- [x] 覆盖同键替换、旧 Entries 快照稳定及当前值指针身份。
+- [x] 覆盖 Delete 返回视图仍可访问、重新插入旧视图。
+- [x] 覆盖根对象别名隔离与旧快照/删除值 append 边界。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
+- 实现状态：回归测试已提交；本地验证状态：未执行；CI 状态：待查询。

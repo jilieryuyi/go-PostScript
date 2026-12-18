@@ -11961,3 +11961,100 @@ func TestBoundedStringSliceIdentitySurvivesCompositeObjectCopies(t *testing.T) {
 		t.Fatalf("copied String view capacity changed: cap=%d len=%d", cap(copiedView.bytes), copiedView.Len())
 	}
 }
+
+
+func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
+	oldRoot := NewString([]byte("abcdef"))
+	oldView, err := oldRoot.Slice(1, 3)
+	if err != nil { t.Fatalf("oldRoot.Slice: %v", err) }
+	newRoot := NewString([]byte("uvwxyz"))
+	newView, err := newRoot.Slice(2, 4)
+	if err != nil { t.Fatalf("newRoot.Slice: %v", err) }
+	if cap(oldView.bytes) != oldView.Len() || cap(newView.bytes) != newView.Len() {
+		t.Fatalf("initial view capacities old/new = %d/%d; lengths = %d/%d",
+			cap(oldView.bytes), cap(newView.bytes), oldView.Len(), newView.Len())
+	}
+
+	dictionary, err := NewDictionary(1)
+	if err != nil { t.Fatalf("NewDictionary: %v", err) }
+	key := Object{Kind: LiteralNameKind, Value: "payload"}
+	if err := dictionary.Put(key, Object{Kind: StringKind, Value: oldView}); err != nil {
+		t.Fatalf("Put old view: %v", err)
+	}
+	oldSnapshot := dictionary.Entries()
+	if len(oldSnapshot) != 1 || oldSnapshot[0].Value.Value != oldView {
+		t.Fatalf("initial Entries snapshot = %#v; want old view %p", oldSnapshot, oldView)
+	}
+
+	if err := dictionary.Put(key, Object{Kind: StringKind, Value: newView}); err != nil {
+		t.Fatalf("replace with new view: %v", err)
+	}
+	current, found, err := dictionary.Get(key)
+	if err != nil || !found || current.Value != newView {
+		t.Fatalf("Get replacement = %#v found=%v err=%v; want new view %p", current, found, err, newView)
+	}
+	if oldSnapshot[0].Value.Value != oldView {
+		t.Fatalf("replacement mutated prior snapshot payload: %#v", oldSnapshot[0].Value)
+	}
+	if cap(oldSnapshot[0].Value.Value.(*String).bytes) != oldView.Len() {
+		t.Fatalf("old snapshot view capacity widened: cap=%d len=%d",
+			cap(oldView.bytes), oldView.Len())
+	}
+	if cap(current.Value.(*String).bytes) != newView.Len() {
+		t.Fatalf("replacement view capacity widened: cap=%d len=%d",
+			cap(newView.bytes), newView.Len())
+	}
+
+	if err := oldRoot.Put(1, 'A'); err != nil { t.Fatalf("mutate oldRoot: %v", err) }
+	if got, err := oldView.Text(); err != nil || got != "Ac" {
+		t.Fatalf("old snapshot view after replacement = %q, %v; want Ac", got, err)
+	}
+	if err := newRoot.Put(2, 'X'); err != nil { t.Fatalf("mutate newRoot: %v", err) }
+	if got, err := newView.Text(); err != nil || got != "Xw" {
+		t.Fatalf("current replacement view = %q, %v; want Xw", got, err)
+	}
+	if got := oldSnapshot[0].Value.Value.(*String); got != oldView {
+		t.Fatalf("old snapshot identity changed = %p; want %p", got, oldView)
+	}
+
+	deleted, found, err := dictionary.Delete(key)
+	if err != nil || !found || deleted.Value != newView {
+		t.Fatalf("Delete replacement = %#v found=%v err=%v; want new view %p", deleted, found, err, newView)
+	}
+	if dictionary.Len() != 0 { t.Fatalf("Len after Delete = %d; want 0", dictionary.Len()) }
+	if got, err := newView.Text(); err != nil || got != "Xw" {
+		t.Fatalf("deleted external view = %q, %v; want Xw", got, err)
+	}
+	if cap(deleted.Value.(*String).bytes) != newView.Len() {
+		t.Fatalf("deleted view capacity = %d; want %d", cap(newView.bytes), newView.Len())
+	}
+
+	if err := dictionary.Put(key, Object{Kind: StringKind, Value: oldView}); err != nil {
+		t.Fatalf("reinsert old view: %v", err)
+	}
+	reinserted, found, err := dictionary.Get(key)
+	if err != nil || !found || reinserted.Value != oldView {
+		t.Fatalf("Get reinserted old view = %#v found=%v err=%v; want %p", reinserted, found, err, oldView)
+	}
+	if cap(reinserted.Value.(*String).bytes) != oldView.Len() {
+		t.Fatalf("reinserted view capacity = %d; want %d", cap(oldView.bytes), oldView.Len())
+	}
+
+	extendedOld := append(oldSnapshot[0].Value.(*String).bytes, '!')
+	extendedNew := append(deleted.Value.(*String).bytes, '?')
+	if len(extendedOld) != oldView.Len()+1 || extendedOld[len(extendedOld)-1] != '!' {
+		t.Fatalf("append to old snapshot view = %q", extendedOld)
+	}
+	if len(extendedNew) != newView.Len()+1 || extendedNew[len(extendedNew)-1] != '?' {
+		t.Fatalf("append to deleted view = %q", extendedNew)
+	}
+	if got, err := oldRoot.Text(); err != nil || got != "aAbcdef" {
+		t.Fatalf("old root after append to detached views = %q, %v; want aAbcdef", got, err)
+	}
+	if got, err := newRoot.Text(); err != nil || got != "uvXwxyz" {
+		t.Fatalf("new root after append to detached views = %q, %v; want uvXwxyz", got, err)
+	}
+	if got, err := reinserted.Value.(*String).Text(); err != nil || got != "Ac" {
+		t.Fatalf("reinserted old view after detached append = %q, %v; want Ac", got, err)
+	}
+}

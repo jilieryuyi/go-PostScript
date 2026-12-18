@@ -4582,3 +4582,36 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ## Validation policy
 未实际执行不得标记测试通过；本地测试与 CI 状态分别记录。
+
+
+# Increment 484 — Dictionary String 视图替换、删除与重插的容量边界
+
+## Goal
+验证 Dictionary 同键替换、删除和重新插入期间，历史 Entries 快照、删除返回值和当前条目分别保留正确 String 指针、共享存储关系与 Slice 容量边界。
+
+## Scope
+- 在既有 object/object_test.go 增加一个集中生命周期测试，不新增测试文件。
+- 使用两个独立 String 根对象及其受限 Slice 视图，按同一键执行 Put、Entries、替换、Get、Delete、重新插入。
+- 验证替换不改写先前 Entries 快照；删除返回当前视图且外部引用仍有效。
+- 验证旧视图与新视图各自只与自己的根对象共享存储。
+- 对历史快照和删除返回的受限视图执行 append，确认不会覆盖根 String 字节，并且容量上限持续保留。
+- 不修改生产代码，除非测试揭示明确缺陷。
+
+## Checklist
+- [x] 检查 Dictionary Put / Delete / Entries 实现及既有 String 生命周期测试。
+- [x] 确认既有测试已覆盖外部视图存活，但未集中覆盖历史快照与删除值的受限容量边界。
+- [x] 归档本轮增量计划。
+- [x] 增加 TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert。
+- [x] 覆盖同键替换前后的 String 指针身份和 Entries 快照稳定性。
+- [x] 覆盖删除返回值、外部视图继续有效及重新插入旧视图。
+- [x] 覆盖不同根对象别名隔离和 append 容量边界。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] 执行 gofmt、go test ./object 与 go test ./...；执行结果待验证。
+- [ ] 查询 Push CI / Runner Diagnostic；CI 失败不阻塞后续开发。
+- [ ] 根据真实验证结果更新 DEVELOPMENT_STATUS.md 与 DEVELOPMENT_LOG.md。
+
+## Test organization
+测试追加到 object/object_test.go 的 Dictionary String 替换/删除生命周期区域，不新增文件。
+
+## Validation policy
+未实际执行不得标记测试通过；本地测试与 CI 状态分别记录。

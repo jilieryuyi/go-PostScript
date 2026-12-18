@@ -4612,3 +4612,13 @@
 - Test-only change; no production changes and no new test files.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
 - CI status will be queried after the commit; CI failure does not block continued development.
+
+
+### Increment 484 — Dictionary String view replacement/delete/reinsert capacity lifecycle
+- Added TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert to object/object_test.go.
+- Covered same-key replacement, stable pre-replacement Entries snapshot, Delete return-value identity, and reinsertion of the old String view.
+- Verified each view remains aliased only to its own root String and append on historical/deleted bounded views cannot overwrite root storage.
+- Plan archived at docs/plans/2026-12-19-dictionary-string-view-lifecycle-capacity-increment-484.md.
+- Test-only change; no production changes and no new test files.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
+- CI status will be queried after the commit; CI failure does not block continued development.
