@@ -1423,3 +1423,4 @@ go test -cover ./...
 - P84-01 至 P84-06：实现已完成。新增 string / getinterval / putinterval / search / anchorsearch / eq / ne；支持数组与字符串共享区间、搜索结果顺序和引用身份比较；运行时字符串字面量规范化；测试集中于 vm/vm_test.go。
 - P84-07：待执行 gofmt、`go test ./...`、race、vet、fuzz 和 Lexer/Parser coverprofile；当前无本地实测结果。
 - P84-08：待检查最新 Go CI / Runner Diagnostic。
+- P84-08：已检查 Go CI `50273493390` 与 Runner Diagnostic `50273493583`，均为 Runner 启动前失败；P84-07 仍待真实测试和 Lexer/Parser 覆盖率验收。
