@@ -3548,3 +3548,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证状态为未验证。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-key-equality-relation-increment-334.md`。
 - 测试提交：`4f3026d791633fb5de4ac5a6a12550a4cd31abe3`。
+
+
+### Increment 334 — CI 与运行验证结果
+- [x] 测试提交 `4f3026d791633fb5de4ac5a6a12550a4cd31abe3` 触发 Go CI run `50368836989` 和 Runner Diagnostic run `50368837004`，均失败。
+- [x] Go CI Job `155390035903`、Runner Diagnostic Job `155390033834` 均返回 `steps: null`、`logs_url: null`，没有测试步骤或日志。
+- [ ] gofmt、定向 object 测试和 `go test ./...` 未实际执行，验证仍为未验证；不能将 Runner 启动故障认定为代码测试失败。
+- [x] CI 故障不阻塞开发，计划、状态、日志已增量归档。
