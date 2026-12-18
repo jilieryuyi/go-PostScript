@@ -1312,3 +1312,10 @@
 - 新增 TestValidateAtomPayloadIgnoresNonAtomicTokenKinds，以表驱动方式覆盖 EOF、Illegal、数组/过程/字典分隔符、BOS、Homogeneous Number Array 和未知 Kind(255)。
 - 对所有非原子 Token 注入 struct{} payload，验证 validateAtomPayload 的 fallback 不误判；parseObject 仍负责未知 Token 拒绝。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 待 Runner 实际执行；100% 未验收。
+
+
+## 2026-12-18 — Parser malformed atomic payload cursor invariant increment 37
+
+- 新增 TestParseObjectPreservesCursorOnInvalidAtomicPayloads，覆盖十类原子 Token 的错误 payload 类型。
+- 每个用例都断言返回 *SyntaxError、错误位置保持 token.Start，且解析游标仍为 0，确保校验失败不会消费输入。
+- 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 待 Runner 实际执行；100% 未验收。
