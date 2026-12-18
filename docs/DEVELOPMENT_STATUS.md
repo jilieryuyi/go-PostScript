@@ -1536,3 +1536,11 @@
 - 本轮没有 Go test / race / vet / fuzz 执行结果，也没有 Lexer / Parser coverprofile。100% 语句覆盖率目标仍未验收。
 - 测试仍集中在 `lexer/lexer_test.go`、`parser/parser_test.go`；未添加猜测性用例或额外测试文件。
 - 归档：`docs/plans/2026-12-18-parser-coverage-increment-69.md`。
+
+
+## 2026-12-18 — ParseSource API increment 70
+
+- 新增公开 API：`parser.ParseSource([]byte) (*Program, error)`，把 Lexer 与结构化 Parser 串联；词法错误原样返回，结构错误由 SyntaxError 表示。
+- 在既有 `parser/parser_test.go` 增加端到端用例：嵌套有效源码、nil 输入、词法错误、语法错误。README 中英文说明该 API 只解析、不执行。
+- CI：Go CI `50266600998` 与 ubuntu-slim 诊断 `50266601011` 均失败，job 无 steps；本地 clone 也因 DNS 无法解析 github.com。没有 Go 测试、race、vet、fuzz 或覆盖率结果。
+- 归档：`docs/plans/2026-12-18-parser-coverage-increment-70.md`。100% Lexer / Parser 语句覆盖率仍未验收。
