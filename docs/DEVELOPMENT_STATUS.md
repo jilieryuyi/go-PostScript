@@ -636,3 +636,15 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 没有可用步骤日志或 Go 命令输出，无法判断测试是否执行或通过。
 - gofmt、定向测试、`go test ./...`、独立覆盖率仍无真实执行记录；100.0% 未测量、未验收。
 - CI 故障不阻塞下一轮开发。
+
+
+## 2026-12-18 Parser 嵌套 BOS 失败回滚增量 128
+
+- [x] 审查嵌套复合节点回滚测试与 BOS 物化失败路径的组合覆盖。
+- [x] 增加数组内部包含非法 BOS 子节点的用例，验证外层游标和 depth 回滚。
+- [x] 增加字典内部包含非法 BOS 子节点的用例，验证外层游标和 depth 回滚。
+- [x] 扩展既有 `TestNestedCompositeFailureRollsBackEveryEnclosingCursor`，复用 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-parser-coverage-increment-128.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、独立 Lexer / Parser 覆盖率尚无实际执行结果。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`2cf19d7b5b112f1f0ed2c7d5bdc5ce35c80e0a38`。
