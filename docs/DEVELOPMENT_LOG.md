@@ -3929,3 +3929,5 @@
 - Change is limited to object/object_test.go; no production code change and no new test file.
 - Archive: docs/plans/2026-12-19-object-dictionary-backing-capacity-invariant-increment-418.md.
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
+
+- [x] Push CI 已检查：Go CI Run 50392034043 与 Runner Diagnostic Run 50392034029 均 completed/failure；Go CI Job 155472275586、Runner Job 155472274641 均 steps=null，combined status 无 checks。未取得 Go 测试日志，无法判定测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
