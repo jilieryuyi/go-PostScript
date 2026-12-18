@@ -23,7 +23,7 @@ Exercise canonical dictionary key identity across nested dictionary scopes, incl
 - [x] Add def-vs-store key-form regression test in existing vm/vm_test.go.
 - [ ] Run gofmt, focused tests, and go test ./...; not executed. Validation remains unverified.
 - [x] Update this plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
-- [ ] Inspect CI runs; infrastructure failure does not block development.
+- [x] Inspect CI runs; initial test commit failed with no job logs, and corrected commit currently has no associated workflow runs.
 
 ## Validation
 - Alias-equivalent keys in inner and outer dictionaries shadow according to dictionary stack order.
