@@ -4336,3 +4336,34 @@ func TestInterpreterExitAndStopOutsideControlScopePreserveOperands(t *testing.T)
 		})
 	}
 }
+
+
+func TestStopOutsideStoppedScopeTakesPrecedenceOverOperandOverflow(t *testing.T) {
+	context, err := NewExecutionContext(1, 2, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	execution, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = execution
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(913)}
+	if err := context.OperandStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+
+	err = NewStandardOperatorRegistry().Execute("stop", context)
+	if err == nil || err.Error() != "vm: stop is not inside stopped" {
+		t.Fatalf("stop without stopped scope error = %v, want scope error", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after invalid stop = %d, want 1", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got != sentinel {
+		t.Fatalf("operand after invalid stop = %#v, %v; want sentinel %#v", got, peekErr, sentinel)
+	}
+	if got := execution.Len(); got != 0 {
+		t.Fatalf("execution stack after invalid stop = %d, want 0", got)
+	}
+}
