@@ -419,3 +419,13 @@
 - [x] 增量计划及开发状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待本轮 CI / 可执行环境验证。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 136 — Lexer hexadecimal-string position and EOF matrix
+
+- [x] 审计十六进制字符串解码、空白和错误位置测试。
+- [x] 将 TestLexHexErrorPositionAfterCRLF 扩展为矩阵，覆盖 NUL、TAB、LF、FF、CR、CRLF、SPACE 后非法字节的精确位置。
+- [x] 验证普通 EOF 与 CRLF 后 EOF 的未终止十六进制字符串错误消息和起始位置。
+- [x] 复用 lexer/lexer_test.go 既有测试函数；无新增测试文件、无生产代码修改。
+- [x] 增量计划及开发状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待本轮 CI / 可执行环境验证。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
