@@ -1778,3 +1778,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run `50317965759` (#1755), Job `155212953931`：completed / failure。
 - 两个 Job 的 Steps 字段均为空；尝试下载 Job Logs 返回 GitHub 404 BlobNotFound，未能取得具体失败步骤或 Go 命令输出。
 - 因此不把 CI failure 推断为代码测试失败，也不声称测试通过；本轮 Go 测试仍为未验证。CI 诊断不阻塞后续开发。
+
+
+- 本地执行补充：尝试浅克隆 `main` 后运行定向与全量 Go 测试，但当前执行环境无法解析 `github.com`（DNS/network unavailable），克隆未完成，因此 Go 测试命令未执行。
