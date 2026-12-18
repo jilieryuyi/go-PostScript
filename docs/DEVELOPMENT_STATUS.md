@@ -4031,3 +4031,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run `50376197824` 与 Runner Diagnostic run `50376206446` 均失败；Go CI Job `test` 显示 `runner_id=0`、`runner_name=""`、`steps=[]`。
 - [x] 无 Runner 分配、无执行步骤和测试输出，归类为 CI 基础设施故障，不作为代码测试结果，不阻塞开发。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+
+### Increment 364 — Composite Snapshot 多轮写入隔离
+- [x] 在既有 `object/object_test.go` 增加分组测试，无新增测试文件、无生产代码改动。
+- [x] Array 在多轮根对象写入后，不同时间点取得的 Values/ExecutableValues 快照各自保持获取时的数据。
+- [x] Array 切片视图快照在根对象和视图交替写入后保持不变；根对象与视图仍共享底层存储。
+- [x] String 在多轮字节写入后，不同时间点取得的 Bytes/ExecutableBytes 快照各自保持获取时的数据。
+- [x] String 切片视图快照在根对象和视图交替写入后保持不变；根对象与视图仍共享底层存储。
+- [x] 权限收紧后旧快照仍可独立修改，新的快照请求按当前权限拒绝。
+- [x] 断言范围仅限 Object 顶层槽位和字节缓冲区，不宣称递归深拷贝。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-composite-snapshot-mutation-isolation-increment-364.md`。
+- 测试提交：`9437e755101f2ba9e1afdde5f711e11f8506ff16`。
