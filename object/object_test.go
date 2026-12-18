@@ -8468,3 +8468,124 @@ func TestCompositeSiblingAndDescendantAccessRestrictions(t *testing.T) {
 		}
 	})
 }
+
+// TestCompositeExecuteOnlyViewTransitionsAndIsolation covers the ExecuteOnly
+// transition path on nested views and confirms it cannot be used to derive a
+// readable or writable child view.
+func TestCompositeExecuteOnlyViewTransitionsAndIsolation(t *testing.T) {
+	t.Run("array", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(4)},
+			{Kind: IntegerKind, Value: int64(5)},
+			{Kind: IntegerKind, Value: int64(6)},
+		})
+		executable, err := root.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sibling, err := root.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := executable.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if !executable.CanExecute() {
+			t.Fatal("ExecuteOnly array view cannot execute")
+		}
+		if _, err := executable.ExecutableValues(); err != nil {
+			t.Fatalf("ExecuteOnly snapshot: %v", err)
+		}
+		if _, err := executable.Get(0); err == nil {
+			t.Fatal("ExecuteOnly view unexpectedly readable")
+		}
+		if _, err := executable.Values(); err == nil {
+			t.Fatal("ExecuteOnly Values unexpectedly succeeded")
+		}
+		if err := executable.Put(0, Object{Kind: IntegerKind, Value: int64(40)}); err == nil {
+			t.Fatal("ExecuteOnly view unexpectedly writable")
+		}
+		if _, err := executable.Slice(0, 1); err == nil {
+			t.Fatal("ExecuteOnly view unexpectedly allowed a derived slice")
+		}
+		for _, access := range []Access{ReadWrite, ReadOnly} {
+			if err := executable.SetAccess(access); err == nil {
+				t.Errorf("ExecuteOnly view unexpectedly elevated/changed to access %v", access)
+			}
+		}
+		if err := executable.SetAccess(NoAccess); err != nil {
+			t.Fatalf("ExecuteOnly to NoAccess: %v", err)
+		}
+		if executable.CanExecute() {
+			t.Fatal("NoAccess view still reports executable")
+		}
+		if _, err := executable.ExecutableValues(); err == nil {
+			t.Fatal("NoAccess executable snapshot unexpectedly succeeded")
+		}
+		if got, err := root.Get(0); err != nil || got.Value != int64(4) {
+			t.Fatalf("root after rejected view operations = %#v, %v", got, err)
+		}
+		if err := sibling.Put(0, Object{Kind: IntegerKind, Value: int64(60)}); err != nil {
+			t.Fatalf("sibling should remain writable: %v", err)
+		}
+		if got, err := root.Get(1); err != nil || got.Value != int64(60) {
+			t.Fatalf("root after sibling write = %#v, %v; want 60", got, err)
+		}
+	})
+
+	t.Run("string", func(t *testing.T) {
+		root := NewString([]byte("abc"))
+		executable, err := root.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sibling, err := root.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := executable.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if !executable.CanExecute() {
+			t.Fatal("ExecuteOnly string view cannot execute")
+		}
+		if _, err := executable.ExecutableBytes(); err != nil {
+			t.Fatalf("ExecuteOnly snapshot: %v", err)
+		}
+		if _, err := executable.Get(0); err == nil {
+			t.Fatal("ExecuteOnly view unexpectedly readable")
+		}
+		if _, err := executable.Bytes(); err == nil {
+			t.Fatal("ExecuteOnly Bytes unexpectedly succeeded")
+		}
+		if err := executable.Put(0, 'X'); err == nil {
+			t.Fatal("ExecuteOnly view unexpectedly writable")
+		}
+		if _, err := executable.Slice(0, 1); err == nil {
+			t.Fatal("ExecuteOnly view unexpectedly allowed a derived slice")
+		}
+		for _, access := range []Access{ReadWrite, ReadOnly} {
+			if err := executable.SetAccess(access); err == nil {
+				t.Errorf("ExecuteOnly view unexpectedly elevated/changed to access %v", access)
+			}
+		}
+		if err := executable.SetAccess(NoAccess); err != nil {
+			t.Fatalf("ExecuteOnly to NoAccess: %v", err)
+		}
+		if executable.CanExecute() {
+			t.Fatal("NoAccess view still reports executable")
+		}
+		if _, err := executable.ExecutableBytes(); err == nil {
+			t.Fatal("NoAccess executable snapshot unexpectedly succeeded")
+		}
+		if got, err := root.Text(); err != nil || got != "abc" {
+			t.Fatalf("root after rejected view operations = %q, %v", got, err)
+		}
+		if err := sibling.Put(0, 'C'); err != nil {
+			t.Fatalf("sibling should remain writable: %v", err)
+		}
+		if got, err := root.Text(); err != nil || got != "aCc" {
+			t.Fatalf("root after sibling write = %q, %v; want aCc", got, err)
+		}
+	})
+}
