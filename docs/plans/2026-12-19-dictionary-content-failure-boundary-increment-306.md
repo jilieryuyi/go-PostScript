@@ -18,11 +18,11 @@ Specify whether dictionary mutations completed before a later runtime error are 
 ## Checklist
 - [x] Audit existing Execute failure rollback semantics and dictionary definition operators.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add the dictionary-content persistence regression to existing `vm/vm_test.go`.
+- [x] Add `TestExecuteFailurePreservesCompletedPermanentDictionaryDefinition` to existing `vm/vm_test.go`.
 - [ ] Run gofmt and focused VM test if execution is available; otherwise mark unverified.
 - [ ] Run `go test ./...` if execution is available; do not claim success without actual output.
 - [ ] Inspect GitHub Actions; CI failure does not block continued development.
-- [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 The test distinguishes dictionary-stack rollback from dictionary-content rollback: scope membership and stack pointers are restored, but an already completed `def` remains visible and usable after the failed Execute.
