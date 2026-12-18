@@ -17,3 +17,7 @@ Exercise snapshot stability across multiple source writes, snapshots captured at
 
 ## Scope
 Test-only contract coverage in object/object_test.go. No new test files or production API changes. CI runner infrastructure failures do not block development.
+
+## CI diagnosis
+- Go CI run 50376454638 and Runner Diagnostic run 50376454787 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed tests.
+- Classified as CI runner infrastructure failure, not a code-test result. Runtime validation remains unverified.
