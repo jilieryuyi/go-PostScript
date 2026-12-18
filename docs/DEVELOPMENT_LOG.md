@@ -4582,3 +4582,13 @@
 - Test-only change; no new test files and no production changes.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
 - CI status will be queried after the commit; CI failure does not block continued development.
+
+
+### Increment 481 — Bound Array and String Slice capacity
+- Changed Array.Slice and String.Slice to use full slice expressions, constraining capacity to the visible end boundary.
+- Added TestCompositeSliceCapacityCannotReachSiblingStorage in object/object_test.go.
+- Covered append isolation for Array/String sibling views and zero capacity for nested empty views.
+- Plan archived at docs/plans/2026-12-19-composite-slice-capacity-boundaries-increment-481.md.
+- Production and test changes only in existing module files; no new test files.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
+- CI status will be queried after the commit; CI failure does not block continued development.
