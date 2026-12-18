@@ -1582,3 +1582,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证重复 EOF 的位置稳定；测试复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
 - [x] Increment 192 实现与断言已完成；计划已归档。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率未执行；当前会话没有可用的 Go 命令执行环境，不标记为通过。
+
+
+### Increment 192 — CI 验证状态
+
+- Go CI Run `50314213434` (#1743), Job `155200010690`：completed / failure；Jobs API 返回空 steps，日志下载返回 `BlobNotFound`。
+- Runner Diagnostic Run `50314213243` (#1357), Job `155199979558`：completed / failure；Jobs API 返回空 steps，日志下载返回 `BlobNotFound`。
+- 两个 workflow 均未提供 Go 命令输出；不能据此判断代码测试失败或通过。定向测试、全量测试和覆盖率仍未验证。CI runner / 日志故障不阻塞下一增量。
