@@ -524,6 +524,42 @@ func (l *Lexer) position() Position { return Position{Offset:l.off, Line:l.line,
 func (l *Lexer) eof() bool { return l.off >= len(l.src) }
 func (l *Lexer) peek() byte { return l.src[l.off] }
 func (l *Lexer) hasPrefix(s string) bool { return bytes.HasPrefix(l.src[l.off:], []byte(s)) }
+// advanceOpaque consumes up to n source bytes while updating source positions.
+// Unlike advance, it never reads beyond the requested segment: binary payload
+// boundaries may split a CRLF pair, so pendingCR carries that state forward.
+func (l *Lexer) advanceOpaque(n int) {
+	if l == nil || n <= 0 || l.eof() {
+		return
+	}
+	remaining := len(l.src) - l.off
+	if n > remaining {
+		n = remaining
+	}
+	end := l.off + n
+	for l.off < end {
+		b := l.src[l.off]
+		if l.pendingCR {
+			l.pendingCR = false
+			if b == '\\n' {
+				l.off++
+				continue
+			}
+		}
+		l.off++
+		switch b {
+		case '\\r':
+			l.line++
+			l.col = 1
+			l.pendingCR = l.off < len(l.src) && l.src[l.off] == '\\n'
+		case '\\n':
+			l.line++
+			l.col = 1
+		default:
+			l.col++
+		}
+	}
+}
+
 // advanceN consumes exactly n source bytes. It preserves CRLF accounting even
 // when the requested byte boundary falls between the CR and LF.
 func (l *Lexer) advanceN(n int) {
