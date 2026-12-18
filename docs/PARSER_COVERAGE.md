@@ -954,3 +954,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Extended Lexer tests for a decimal radix-base prefix that overflows host int: numericSyntax rejects it, parseNumber rejects it, and Next falls back to Name.
 - Go tests and coverprofile remain pending; Lexer / Parser 100% statement coverage is not measured or accepted.
+
+
+### Increment 41 — validation outcome
+
+- Go CI #1430 failed before runner allocation (runner_id=0, steps=[]). No tests, fuzzing, or coverprofile were produced. P41-06 remains pending; 100% Lexer / Parser statement coverage is not measured or accepted.
