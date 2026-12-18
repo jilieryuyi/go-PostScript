@@ -7162,3 +7162,39 @@ func TestDictionaryCopyFromOverlappingStorageNormalizesNameAliasesAtCapacity(t *
 		t.Fatalf("Get string alias = %#v found=%v err=%v, want last source value 3", got, found, err)
 	}
 }
+
+
+// TestDictionaryCopyFromSelfCopyPreservesEntryStorage verifies the self-copy
+// fast path is a true no-op for both logical contents and backing storage.
+func TestDictionaryCopyFromSelfCopyPreservesEntryStorage(t *testing.T) {
+	dictionary, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary.entries = make([]Entry, 2, 8)
+	dictionary.entries[0] = Entry{
+		Key:   Object{Kind: LiteralNameKind, Value: "first"},
+		Value: Object{Kind: IntegerKind, Value: int64(11)},
+	}
+	dictionary.entries[1] = Entry{
+		Key:   Object{Kind: BooleanKind, Value: true},
+		Value: Object{Kind: IntegerKind, Value: int64(22)},
+	}
+
+	before := dictionary.Entries()
+	beforeLen, beforeCap := len(dictionary.entries), cap(dictionary.entries)
+	beforeBacking := &dictionary.entries[0]
+	if err := dictionary.CopyFrom(dictionary); err != nil {
+		t.Fatalf("self CopyFrom: %v", err)
+	}
+	if got := dictionary.Entries(); !reflect.DeepEqual(got, before) {
+		t.Fatalf("self CopyFrom changed entries: got %#v, want %#v", got, before)
+	}
+	if len(dictionary.entries) != beforeLen || cap(dictionary.entries) != beforeCap {
+		t.Fatalf("self CopyFrom changed slice dimensions: len/cap=%d/%d, want %d/%d",
+			len(dictionary.entries), cap(dictionary.entries), beforeLen, beforeCap)
+	}
+	if &dictionary.entries[0] != beforeBacking {
+		t.Fatal("self CopyFrom replaced the original Entry backing storage")
+	}
+}
