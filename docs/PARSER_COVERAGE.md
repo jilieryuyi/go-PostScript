@@ -369,3 +369,11 @@
 - Verifies failure rollback/cache stability and exact-boundary AST acceptance.
 - Test is colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-depth-across-ascii-composites-increment-156.md.
 - Tests and coverage remain pending; no pass percentage is claimed.
+
+
+### Increment 157 — BOS default depth limit for referenced array chains
+
+- Added a default-depth boundary regression for deeply nested Type 9 array references.
+- Covers 255-level acceptance and 256-level rejection at the default limit of 256, plus AST and failure-state assertions.
+- Test is colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-default-depth-chain-increment-157.md.
+- Tests and coverage remain pending; no pass percentage is claimed.
