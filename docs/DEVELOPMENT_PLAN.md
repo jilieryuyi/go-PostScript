@@ -972,3 +972,13 @@
 - [x] 验证所有错误定位于 BOS introducer，完整扩展头之后的 Name(`tail`) 从 offset 8 / 1:9 开始，到 offset 12 / 1:13 结束，重复 EOF 稳定。
 - [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改；计划已归档。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
+
+
+### Increment 196 — BOS extended total-length and payload boundaries
+
+- [x] 新增 `TestLexBOSExtendedTotalLengthPayloadBoundaries`，覆盖 Token 128–131 四种编码变体。
+- [x] 覆盖扩展总长度 8（恰好等于头部）、16（恰好等于 8 字节头部 + 8 字节 Integer 记录的完整输入）、17（比实际输入多 1 字节）。
+- [x] 验证长度 8 因非零顶层对象数但无记录区而报解码错误，长度 17 报 Payload 截断；两种错误后均保留 Name(`tail`) 从 offset 8 / 1:9 到 offset 12 / 1:13。
+- [x] 验证长度 16 成功解码 Integer(42)，BOS Token 精确结束于 offset 16 / 1:17，EOF 与 Token 终点一致。
+- [x] 测试集中于 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改；计划已归档。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
