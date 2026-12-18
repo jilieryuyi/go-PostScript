@@ -1,3 +1,13 @@
+## 2026-12-18 — Parser resolver public-entry integration increment
+
+- 本轮基线：`e6418c3793ce0fed348153e0b5dc157c7db55002`；增量代码提交：`34bcbb4d47cbd4793aae213c81fe36f7358e73f5`。
+- 在既有 `parser/parser_test.go` 增加 `TestParseSourceWithSystemNameResolverPreservesNameAttributes`，覆盖公开入口将自定义 resolver 传递至 Lexer，并验证二进制 literal/executable system-name 最终映射到正确 Token.Kind、Value 与 Node.Executable。
+- 未新增测试文件，未修改生产解析逻辑。该测试已写入 main，但尚未实际执行。
+- 基线 CI Run `50276578171`（#1569）Job `155071941338` failure 且 `steps=null`；Runner Diagnostic Run `50276577993` 同样无 steps。该结果不作为源码测试失败或通过证据。
+- 本轮尚未执行 gofmt、`go test ./...`、Race、Fuzz、Vet，未生成 coverprofile。Lexer/Parser 语句覆盖率仍为**未测量**，100% 目标未验收。
+- 增量计划已归档：`docs/plans/2026-12-18-development-increment-02.md`。P2-01 已完成；P2-02 已编写待执行；P2-03 至 P2-06 未完成。
+- 测试布局继续保持：Lexer `lexer/lexer_test.go`；Parser `parser/parser_test.go`。
+
 ## 2026-12-18 — Binary Lexer CI 环境复核
 
 - Go CI Run #1357（`50244910903`）的 Job `154966110677` 失败；Jobs API 返回 `steps=null`、`logs_url=null`，无可核验的 Go 测试执行输出。
