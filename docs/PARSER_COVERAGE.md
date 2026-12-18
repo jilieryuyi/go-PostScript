@@ -779,3 +779,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 补充 `cloneTokenValueWithSeen` 对 `*BinaryObjectSequence` 的 fallback 图克隆用例。
 - 覆盖对象 slice 容量尾部、共享 clone identity、嵌套可变 byte payload 隔离，以及 capacity-tail 中递归回指到 clone 的场景。
 - 该用例尚未通过 Go 命令执行；未取得 coverprofile，不据此宣称覆盖率提升或 100% 达标。
+
+### 增量 25 Runner 结果
+
+- Go CI #1410 / Runner Diagnostic #749 均未产生 job steps、logs 或 coverage artifacts；没有 Go 测试实际执行证据。
+- Parser / Lexer 语句覆盖率仍未测量，100% 未验收；不重复重试无步骤 Job。
