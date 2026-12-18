@@ -20,3 +20,8 @@ Exercise invalid integer indices and destination-range overflow boundaries for b
 
 ## Validation policy
 CI failures do not block subsequent work. Never claim tests passed without execution evidence.
+
+## CI follow-up
+- Go CI Run #2227 for implementation commit 214ba237 failed.
+- Runner Diagnostic #1841 also failed.
+- Local gofmt and Go test commands were not executed. No test pass is claimed and no failure cause is inferred.
