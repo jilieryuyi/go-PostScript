@@ -1196,3 +1196,5 @@
 - 在原有 Parser 测试函数中增加 typed-nil sequence / slice 与非 nil 零容量 slice 的 fallback 用例。
 - 验证动态类型、nilness，以及非 nil 空 slice 的状态保留。
 - 未修改生产逻辑；Go 测试和 coverage 仍待执行，100% 未验收。
+
+- 增量 24 的 Go CI #1409 / Runner Diagnostic #739 均无 job steps、无 logs；未执行 Go 命令，P24-05 继续待执行。
