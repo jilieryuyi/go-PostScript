@@ -4548,3 +4548,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-string-copy-byte-alias-increment-399.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [ ] Push CI 结果待检查；CI/Runner 故障不阻塞开发。
+
+
+### Increment 400 — VM operand-stack copy 容量边界修复
+- [x] 修复 `n copy` 容量预检 off-by-one：计数操作数会先被弹出，实际最终深度为 `len-1+n`，因此仅当 `n-1 > limit-len` 时才溢出。
+- [x] 在既有 `TestCopySupportsOperandStackAndArrayDestinations` 中覆盖满栈单元素复制、仅剩一个空位的双元素复制及真实溢出。
+- [x] 验证真实溢出返回 `ErrStackOverflow` 且操作数栈完全不变。
+- [x] 未新增测试文件；计划归档：`docs/plans/2026-12-19-vm-operand-stack-copy-capacity-increment-400.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
+- [ ] Push CI 结果待检查。
