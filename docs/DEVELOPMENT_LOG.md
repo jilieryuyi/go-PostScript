@@ -2192,3 +2192,12 @@
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
 
 - Increment 277 CI inspection: Go CI run `50345469813` (job `155308772555`) and Runner Diagnostic run `50345469924` (job `155308771842`) both failed with no steps or job log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
+
+### Increment 278 — control-scope execution-budget boundaries
+- Audited control-marker budget coverage and found no direct exact-budget versus one-step-below comparison.
+- Added table-driven boundary coverage for repeat with two empty iterations, repeat with zero iterations, and normal completion of an empty stopped procedure.
+- Verified exact-budget completion, deterministic `ErrExecutionLimit` one step below, exact step accounting, execution-stack cleanup, and absence of a false normal-completion result when stopped's marker cannot run.
+- Tests remain in `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-19-vm-control-scope-budget-boundaries-increment-278.md`.
+- Test commit: `b9f92d192885289b5a8db51dd55934aec67cdf58`.
+- gofmt and Go tests have not yet been executed; no passing result is claimed.
