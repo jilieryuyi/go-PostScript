@@ -1196,3 +1196,13 @@
 - [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-array-range-matrix-increment-227.md`.
 - [x] Kept all tests in `lexer/lexer_test.go`.
 - [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
+
+
+### Increment 228 — BOS string/name payload range layouts
+
+- [x] Audited existing shared-string and record/string boundary tests.
+- [x] Added five payload-layout cases: partial overlap, adjacency, reverse offsets, internal gap, and mixed name/string data.
+- [x] Exercised each case across all four BOS encodings and checked decoded values and token boundaries.
+- [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-string-range-layout-increment-228.md`.
+- [x] Kept tests in `lexer/lexer_test.go`; no new test file.
+- [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
