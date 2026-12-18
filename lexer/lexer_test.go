@@ -168,6 +168,34 @@ func TestLexErrors(t *testing.T) {
 			t.Errorf("expected error for %q", src)
 		}
 	}
+
+	for _, tt := range []struct {
+		name    string
+		source  string
+		message string
+	}{
+		{name: "unterminated nested string", source: "prefix\\n  (outer(inner)", message: "unterminated string"},
+		{name: "EOF after string escape", source: "prefix\\n  (outer\\\\", message: "unterminated escape in string"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New([]byte(tt.source))
+			if token, err := lexer.Next(); err != nil || token.Kind != Name || token.Text != "prefix" {
+				t.Fatalf("first token = %#v, error = %v; want Name(prefix)", token, err)
+			}
+			_, err := lexer.Next()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("second Next() error = %T %v, want *LexError", err, err)
+			}
+			if lexErr.Message != tt.message {
+				t.Errorf("error message = %q, want %q", lexErr.Message, tt.message)
+			}
+			want := Position{Offset: 9, Line: 2, Column: 3}
+			if lexErr.Position != want {
+				t.Errorf("error position = %+v, want %+v", lexErr.Position, want)
+			}
+		})
+	}
 }
 
 func TestLexNestedStringAndLineContinuation(t *testing.T) {
@@ -179,6 +207,26 @@ func TestLexNestedStringAndLineContinuation(t *testing.T) {
 		if got[0].Value != "outer(inner)continued" {
 			t.Errorf("%q decoded as %q", source, got[0].Value)
 		}
+	}
+
+	// Escaped parentheses are data, not nesting delimiters; unescaped nested
+	// groups still contribute to the nesting depth.
+	source := `(outer \\(literal\\) (inner (deep)) tail\\) done) next`
+	tokens, err := New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lex escaped and nested delimiters: %v", err)
+	}
+	if len(tokens) != 3 || tokens[0].Kind != String || tokens[1].Kind != Name || tokens[1].Text != "next" || tokens[2].Kind != EOF {
+		t.Fatalf("tokens = %#v, want String, Name(next), EOF", tokens)
+	}
+	if got, want := tokens[0].Value, "outer (literal) (inner (deep)) tail) done"; got != want {
+		t.Errorf("decoded string = %q, want %q", got, want)
+	}
+	if got, want := tokens[0].Text, source[:strings.LastIndex(source, ") next")+1]; got != want {
+		t.Errorf("string source text = %q, want %q", got, want)
+	}
+	if got, want := tokens[1].Start.Offset, len(tokens[0].Text)+1; got != want {
+		t.Errorf("following name offset = %d, want %d", got, want)
 	}
 }
 
