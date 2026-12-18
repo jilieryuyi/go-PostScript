@@ -2181,3 +2181,12 @@
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
 
 - Increment 276 CI inspection: Runner Diagnostic run `50345150269` (job `155307672958`) and Go CI run `50345150038` (job `155307745911`) both failed with no steps or job log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
+
+### Increment 277 — repeat/stopped scheduling overflow atomicity
+- Audited capacity-boundary coverage: repeat and stopped had exact-capacity coverage, while the one-below-capacity regression existed only for loop.
+- Added a table-driven direct-operator test for repeat and stopped with a procedure requiring three execution slots and a two-slot execution stack.
+- Verified overflow is reported before operand consumption, operand order is preserved, and no partial execution scope is left behind.
+- Tests remain in `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-19-vm-repeat-stopped-overflow-atomicity-increment-277.md`.
+- Test commit: `d43cba664088d77e450a9ff8bcb3fe19ed7a0391`.
+- gofmt and Go tests have not yet been executed; no passing result is claimed.
