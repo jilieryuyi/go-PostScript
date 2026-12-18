@@ -3648,3 +3648,11 @@
 - No production code changes and no new test file.
 - Plan archive: `docs/plans/2026-12-19-vm-dictionary-copy-capacity-atomicity-increment-389.md`.
 - gofmt, focused VM tests, and `go test ./...` not executed; validation unverified.
+
+
+### Increment 390 — 字典别名 put/undef 连续生命周期
+- Added `TestDictionaryAliasPutOverwriteUndefReinsertSequence` to existing `vm/vm_test.go`.
+- Repeatedly alternates EncodedName literal/executable and canonical LiteralName puts, verifies a capacity-one dictionary keeps one logical entry, and exercises two undef/reinsert cycles.
+- No new test file or production changes.
+- Plan archive: `docs/plans/2026-12-19-vm-dictionary-alias-put-undef-sequence-increment-390.md`.
+- gofmt, focused VM tests, and `go test ./...` not executed; validation remains unverified.
