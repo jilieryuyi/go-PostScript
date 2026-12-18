@@ -4489,3 +4489,38 @@ func FuzzLexerTokenSpansAreMonotonicAndLossless(f *testing.F) {
 		t.Fatalf("lexer did not terminate within source-length bound (len=%d, offset=%d)", len(source), l.off)
 	})
 }
+
+// FuzzDecodeBinaryObjectSequenceRejectsMalformedPayloadsSafely exercises the
+// binary object decoder directly, including header metadata and endian pairs.
+func FuzzDecodeBinaryObjectSequenceRejectsMalformedPayloadsSafely(f *testing.F) {
+	f.Add(byte(128), byte(1), byte(4), []byte{0, 7, 0, 0, 0, 0, 0, 0}, false)
+	f.Add(byte(129), byte(1), byte(4), []byte{1, 0, 0, 0, 42, 0, 0, 0}, true)
+	f.Add(byte(130), byte(1), byte(4), []byte{2, 0, 0, 0, 0, 0, 0, 0}, false)
+	f.Add(byte(131), byte(1), byte(8), []byte{4, 0, 0, 0, 1, 0, 0, 0}, true)
+	f.Add(byte(127), byte(0), byte(0), []byte{}, false)
+	f.Add(byte(132), byte(255), byte(12), []byte{9, 0, 1, 0, 0, 0, 0, 0}, true)
+	f.Fuzz(func(t *testing.T, typ, topCount, headerSize byte, payload []byte, little bool) {
+		totalSize := len(payload) + int(headerSize)
+		seq, err := decodeBinaryObjectSequence(typ, int(topCount), totalSize, payload, little, nil)
+		if err != nil {
+			return
+		}
+		if seq == nil {
+			t.Fatal("decoder returned a nil sequence without an error")
+		}
+		if seq.TokenType != typ || seq.TopLevelCount != int(topCount) || seq.TotalSize != totalSize {
+			t.Fatalf("sequence metadata = %+v, want type=%d topCount=%d totalSize=%d", seq, typ, topCount, totalSize)
+		}
+		if len(seq.Objects) < seq.TopLevelCount {
+			t.Fatalf("decoded object count %d is smaller than top-level count %d", len(seq.Objects), seq.TopLevelCount)
+		}
+		for i, object := range seq.Objects {
+			if ref, ok := object.Value.(BinaryArrayReference); ok {
+				if ref.Offset < 0 || ref.Length < 0 || ref.Offset > len(seq.Objects) ||
+					ref.Length > len(seq.Objects)-ref.Offset {
+					t.Fatalf("object %d has out-of-range decoded array reference %+v for %d objects", i, ref, len(seq.Objects))
+				}
+			}
+		}
+	})
+}
