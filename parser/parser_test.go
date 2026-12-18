@@ -11690,3 +11690,75 @@ func TestParseOverlappingBOSTokensIsolatesSuccessFromLaterFailure(t *testing.T) 
 		t.Errorf("parser mutated caller-owned second object to %#v", got)
 	}
 }
+
+
+// TestParseSharedNestedBOSRecordsFromDistinctTokenRoots verifies that two
+// BOS tokens entering a shared nested object graph at different roots produce
+// independent AST expansions and retain their own source locations.
+func TestParseSharedNestedBOSRecordsFromDistinctTokenRoots(t *testing.T) {
+	backing := []lexer.BinaryObject{
+		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		{Type: 1, Value: int64(99)},
+	}
+	outerRoot := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:3:3]}
+	sharedRoot := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[1:3:3]}
+	firstStart := lexer.Position{Offset: 8, Line: 1, Column: 9}
+	firstEnd := lexer.Position{Offset: 16, Line: 1, Column: 17}
+	secondStart := lexer.Position{Offset: 29, Line: 3, Column: 4}
+	secondEnd := lexer.Position{Offset: 37, Line: 3, Column: 12}
+	p := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: outerRoot, Start: firstStart, End: firstEnd},
+		{Kind: lexer.BinaryObjectSequence, Value: sharedRoot, Start: secondStart, End: secondEnd},
+		{Kind: lexer.EOF},
+	})
+
+	firstSnapshot := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	secondSnapshot := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	if &firstSnapshot.Objects[1] != &secondSnapshot.Objects[0] ||
+		&firstSnapshot.Objects[2] != &secondSnapshot.Objects[1] {
+		t.Fatal("overlapping BOS views did not preserve shared nested records")
+	}
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want success", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("program = %#v, want two BOS token nodes", program)
+	}
+	first, second := program.Nodes[0], program.Nodes[1]
+	if first.Kind != ArrayNode || len(first.Children) != 1 ||
+		first.Children[0].Kind != ArrayNode || len(first.Children[0].Children) != 1 {
+		t.Fatalf("first token AST = %#v, want outer -> shared -> integer", first)
+	}
+	if second.Kind != ArrayNode || len(second.Children) != 1 ||
+		second.Children[0].Kind != ArrayNode || len(second.Children[0].Children) != 1 {
+		t.Fatalf("second token AST = %#v, want shared -> integer", second)
+	}
+	firstLeaf := &first.Children[0].Children[0]
+	secondLeaf := &second.Children[0].Children[0]
+	if firstLeaf.Token.Kind != lexer.Integer || firstLeaf.Token.Value != int64(99) ||
+		secondLeaf.Token.Kind != lexer.Integer || secondLeaf.Token.Value != int64(99) {
+		t.Fatalf("shared leaves = %#v and %#v, want independent integer 99 nodes", firstLeaf, secondLeaf)
+	}
+	if first.Token.Start != firstStart || first.Token.End != firstEnd {
+		t.Errorf("first token span = %+v..%+v, want %+v..%+v", first.Token.Start, first.Token.End, firstStart, firstEnd)
+	}
+	if second.Token.Start != secondStart || second.Token.End != secondEnd {
+		t.Errorf("second token span = %+v..%+v, want %+v..%+v", second.Token.Start, second.Token.End, secondStart, secondEnd)
+	}
+	if firstLeaf == secondLeaf {
+		t.Fatal("different BOS roots unexpectedly share a materialized AST leaf")
+	}
+	firstLeaf.Token.Value = int64(100)
+	if secondLeaf.Token.Value != int64(99) {
+		t.Errorf("mutating first AST leaf changed second token value to %#v", secondLeaf.Token.Value)
+	}
+	if backing[2].Value != int64(99) {
+		t.Errorf("AST mutation changed caller-owned object record to %#v", backing[2].Value)
+	}
+	if p.pos != 2 || p.depth != 0 {
+		t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
+	}
+}
