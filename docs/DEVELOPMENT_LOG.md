@@ -4874,3 +4874,5 @@
 - Plan: docs/plans/2026-12-19-object-composite-slice-alias-capacity-increment-506.md.
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
 - Initial workflow lookup for test commit 8bb47c9d3c0c235a8a83013241017f59df4b2e5e returned no runs; CI status will be recorded after follow-up lookup.
+
+- Increment 506 CI: Go CI Run 50412920209 and Runner Diagnostic Run 50412920130 both failed. Both jobs reported steps=null and logs_url=null; no actionable failure details are available. Local gofmt and Go tests remain unexecuted.
