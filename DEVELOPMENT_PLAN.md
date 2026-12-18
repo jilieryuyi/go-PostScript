@@ -176,3 +176,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: docs/plans/2026-12-19-vm-string-getinterval-boundaries-increment-488.md.
 
 - Batch 14 CI follow-up: Go CI #2222 and Runner Diagnostic #1836 failed without exposed steps/logs; cause unknown. Local tests not executed.
+
+
+### 2026-12-19 — Batch 15: VM String putinterval access atomicity
+- [x] Add grouped tests for ExecuteOnly/NoAccess sources and destinations.
+- [x] Assert failed operations preserve operands and shared destination bytes.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
+- [ ] Record CI outcome.
+- Plan archive: docs/plans/2026-12-19-vm-string-putinterval-access-atomicity-increment-489.md.
