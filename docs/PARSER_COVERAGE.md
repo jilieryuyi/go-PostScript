@@ -436,3 +436,9 @@ undefinedundefinedundefined
 - [x] Added public `ParseSource` coverage combining nested Type 9 array references with inline Type 5 string and Type 3 literal name records.
 - [x] Verifies nested AST shape, exact values/token kinds, literal semantics, and shared referenced records across paths.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+## Increment 242 — nested BOS system-name resolution
+- [x] Added public `ParseSourceWithSystemNameResolver` coverage for system-name records nested beneath a Type 9 array reference.
+- [x] Verifies resolver traversal order and distinct Type 3 executable, Type 3 literal, and Type 6 AST semantics.
+- [ ] Runtime execution and coverage measurement remain unverified.
