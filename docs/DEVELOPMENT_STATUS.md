@@ -1128,3 +1128,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Plan: docs/plans/2026-12-18-bos-end-boundary-increment-159.md.
 - [ ] Go formatting, focused/full tests, race/vet and coverage have not been executed; no pass is claimed.
 - Test commit: ac9e403c5e15d41d329046d40ba69895928c898c.
+
+
+## 2026-12-18 BOS extreme integer offset safety — Increment 160
+
+- [x] Audited the array-reference range check: it compares Offset to the object count, then checks Length against len(Objects)-Offset, avoiding Offset+Length overflow.
+- [x] Audited Type 9 length metadata: the encoded object length is uint16, so conversion to int is safe on supported Go architectures.
+- [x] Added TestBinaryObjectNodeRejectsExtremeArrayReferenceRangesWithoutOverflow for maximum machine-int offsets with both empty and one-element lengths.
+- [x] Asserted the exact out-of-sequence error, source position, and unchanged caller-owned path map.
+- [x] Reused parser/parser_test.go; no production changes or new test files.
+- [x] Plan: docs/plans/2026-12-18-bos-extreme-offsets-increment-160.md.
+- [ ] Formatting, focused/full tests, race/vet and coverage remain unexecuted; no pass is claimed.
+- Test commit: 53aedbcb899df19074755c79bb2c65fdbcac518e.
