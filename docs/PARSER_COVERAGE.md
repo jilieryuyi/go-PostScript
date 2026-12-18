@@ -1,3 +1,10 @@
+## 2026-12-18 — Parser BOS Type 6 encoded-name attribute increment 83
+
+- Extended the existing `TestBinaryObjectNodeExecutableAttributeMatrix` with a Type 6 `EncodedSystemName{Literal:true}` case and outer `Executable:false`.
+- Expected semantics remain `ImmediatelyEvaluatedName` and non-executable, proving Type 6 ignores the encoded Literal attribute.
+- No production code, no new test function or test file. Test commit: `5aee1a160c78745e606790c7f5180c513cc335d1`; plan: `docs/plans/2026-12-18-parser-coverage-increment-83.md`.
+- Go tests and coverprofiles remain unexecuted. Lexer/Parser 100% statement coverage remains unmeasured and unaccepted.
+
 ### Increment 82 — runner outcome
 
 - Go CI #1596 Job `155094739207` and Runner Diagnostic #1210 Job `155094738443` both failed with `steps=null` and `logs_url=null`.
