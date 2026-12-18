@@ -1146,3 +1146,12 @@
 - [x] No production code changed; no new test file created.
 - [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Incremental plan archived at `docs/plans/2026-12-18-lexer-token-kind-stringification-increment-222.md`.
+
+
+### Increment 223 — Lexer byte-classifier complete domain
+
+- [x] Audited `isWhite` and `isDelimiterOrSpace`; confirmed the documented sets are six whitespace bytes plus ten syntax delimiters.
+- [x] Archived plan: `docs/plans/2026-12-18-lexer-byte-classifier-domain-increment-223.md`.
+- [x] Added `TestLexerByteClassifiersCoverEveryByte` to the existing `lexer/lexer_test.go`, checking all 256 byte values against independent expected sets.
+- [x] No production code changed; no additional test file created.
+- [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage are not executed; results remain unverified.
