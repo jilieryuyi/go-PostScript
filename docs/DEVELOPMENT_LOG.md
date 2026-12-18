@@ -1,3 +1,10 @@
+## 2026-12-18 — Increment 82 CI Runner 复核
+
+- Go CI Run 50283295634（#1596）Job 155094739207 completed/failure，Jobs API 返回 `steps=null`、`logs_url=null`。
+- Runner Diagnostic Run 50283295629（#1210）Job 155094738443 同样 completed/failure，`steps=null`、`logs_url=null`。
+- 没有 Go 命令、测试输出或 coverage artifact。resolver-miss 测试实现完成但未执行验证；Parser/Lexer 100.0% 语句覆盖率仍未测量、未验收。
+- 不将 Runner 基础设施失败归类为源码测试失败，也不将其当作测试通过。
+
 ## 2026-12-18 — Parser 未解析 BOS system-name resolver fallback 增量 82
 
 - [x] 审查现有 ParseSourceWithSystemNameResolver / BOS system-name 端到端测试，确认成功解析和不提供 resolver 已覆盖，resolver 明确拒绝 index 的 public API 路径缺少直接断言。
