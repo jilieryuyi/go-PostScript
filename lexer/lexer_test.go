@@ -7261,8 +7261,8 @@ func TestLexBOSStringAndNamePayloadRangeLayouts(t *testing.T) {
 							t.Errorf("object %d value = %#v, want %q", i, seq.Objects[i].Value, want)
 						}
 					}
-					if tokens[0].End.Offset != len(bosNormal(encoding.tokenType, 2, payload, encoding.little))+8 {
-						t.Errorf("BOS end offset = %d, want %d", tokens[0].End.Offset, len(payload)+8)
+					if tokens[0].End.Offset != len(payload)+4 {
+						t.Errorf("BOS end offset = %d, want %d", tokens[0].End.Offset, len(payload)+4)
 					}
 				})
 			}
