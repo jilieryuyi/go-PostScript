@@ -826,3 +826,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 审查 parseObject token dispatch、atom payload validation、homogeneous number array conversion、BOS record validation and AST materialization、array-reference bounds/cycles/depth and source-position diagnostics。
 - Compared each path with the existing centralized parser/parser_test.go cases for illegal/unknown tokens, EOF, atom payloads, BOS object types and metadata, reference boundaries, shared/cyclic graphs, depth limits, cursor rollback and error positions.
 - No independently missing branch could be confirmed from static inspection; no duplicate tests were added. This is not runtime coverage evidence. Go tests and coverprofiles remain unexecuted/unmeasured.
+## 2026-12-18 — Parser token snapshot and shared backing-store audit
+
+- Reviewed NewWithMaxDepth, cloneTokenValueWithSeen and prepareTokenSliceClones against tests for nil/zero-capacity slices, capacity preservation, shared identity, overlapping/contained/transitive views, adjacent/disjoint regions, reverse discovery order, cyclic graphs, shared sequences across tokens and BinaryObjectSequence capacity-tail payloads.
+- Existing centralized parser tests cover the inspected cases; no independently missing statement branch could be confirmed statically. No duplicate tests were added.
+- No Go tests, race checks, formatting or coverage profile were executed. 100% Lexer/Parser statement coverage remains unverified.
