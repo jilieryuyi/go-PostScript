@@ -1204,3 +1204,5 @@
 - 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-25.md`。
 - 扩展原有 fallback 测试，验证 BinaryObjectSequence 的 distinct clone、重复引用共享 clone、对象 slice capacity tail、嵌套 byte 数据隔离及递归回指。
 - 未修改生产代码或新增测试文件。Go 测试与 coverprofile 仍待真实执行；100% 未验收。
+
+- 增量 25 的 Go CI #1410 / Runner Diagnostic #749 均无 job steps、无 logs；未执行 Go 命令，P25-06 仍待执行。
