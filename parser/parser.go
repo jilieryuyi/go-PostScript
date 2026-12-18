@@ -94,11 +94,11 @@ func NewWithMaxDepth(tokens []lexer.Token, maxDepth int) *Parser {
 	for i := range copied {
 		values[i] = copied[i].Value
 	}
-	slices, byteSlices := prepareTokenSliceClones(values)
+	slices, byteSlices, objectSlices := prepareTokenSliceClones(values)
 	sequences := make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence)
 	for i := range copied {
-		copied[i].Value = cloneTokenValueWithSeen(copied[i].Value, sequences, &slices, &byteSlices)
-	}
+		copied[i].Value = cloneTokenValueWithSeen(copied[i].Value, sequences, &slices, &byteSlices, &objectSlices)
+}
 	if maxDepth < 1 {
 		maxDepth = 256
 	}
