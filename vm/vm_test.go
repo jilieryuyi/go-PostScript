@@ -709,6 +709,24 @@ func TestConditionalSchedulingOverflowPreservesOperands(t *testing.T) {
 	err:=NewStandardOperatorRegistry().Execute("if",context)
 	if !errors.Is(err,ErrStackOverflow) { t.Fatalf("if scheduling error = %v",err) }
 	if context.OperandStack.Len()!=2 { t.Fatalf("if consumed operands on overflow: depth %d",context.OperandStack.Len()) }
+
+	context2,_:=NewExecutionContext(4,2,10)
+	stack2,_:=NewExecutionStack(0)
+	context2.ExecutionStack=stack2
+	falseProcedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(2)}}}
+	trueProcedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)}}}
+	_ = context2.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:true})
+	_ = context2.OperandStack.Push(trueProcedure)
+	_ = context2.OperandStack.Push(falseProcedure)
+	err=NewStandardOperatorRegistry().Execute("ifelse",context2)
+	if !errors.Is(err,ErrStackOverflow) { t.Fatalf("ifelse scheduling error = %v",err) }
+	if context2.OperandStack.Len()!=3 { t.Fatalf("ifelse consumed operands on overflow: depth %d",context2.OperandStack.Len()) }
+	for depth,want:=range []object.Object{falseProcedure,trueProcedure,{Kind:object.BooleanKind,Value:true}} {
+		got,peekErr:=context2.OperandStack.Peek(depth)
+		if peekErr!=nil || got.Kind!=want.Kind || got.Value!=want.Value {
+			t.Fatalf("ifelse operand at depth %d = %#v, %v; want %#v",depth,got,peekErr,want)
+		}
+	}
 }
 
 
