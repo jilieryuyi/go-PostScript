@@ -22,3 +22,8 @@ Cover zero-length Array intervals at the exact end boundary for both managed Arr
 
 ## Validation policy
 CI failures do not block independent development. Do not claim tests passed without execution evidence.
+
+## CI follow-up
+- Go CI Run #2226 for implementation commit 6eaeba8c failed.
+- Runner Diagnostic #1840 also failed.
+- Local gofmt and Go test commands were not executed. No test pass is claimed and no failure cause is inferred.
