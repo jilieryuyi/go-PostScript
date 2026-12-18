@@ -1310,3 +1310,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 每组断言返回 *SyntaxError、错误位置指向 BOS token 起点，且 Parser.pos 保持 0；保护 parseObject 在整个 BOS 物化成功后才提交游标的事务边界。
 - 未修改生产代码、未新增测试文件；计划归档至 docs/plans/2026-12-18-parser-coverage-increment-43.md。
 - Go tests 与 Parser coverprofile 尚未实际执行；100% Lexer / Parser 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser nested composite cursor rollback increment 44
+
+- 扩展 TestCompositeDepthIsRestoredAfterEveryExit：成功的数组/字典解析必须消费全部输入 token；所有失败路径必须将游标恢复至起始位置 0。
+- 新增嵌套数组子节点错误、嵌套字典内数组子节点错误两种情况，验证内层解析失败后外层也回滚整个复合对象，而不是停留在内层 opening token 之后。
+- 保留每个场景 depth 从 2 进入并恢复为 2 的断言，联合保护 Parser 游标与深度两类状态。
+- 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件；计划归档 docs/plans/2026-12-18-parser-coverage-increment-44.md。
+- Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
