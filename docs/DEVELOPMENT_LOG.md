@@ -1410,3 +1410,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 对已有 byte-slice capacity 与 BOS capacity-tail 测试进行差异审计，补充此前未单独锁定的组合边界：Objects 的可见长度为 0、容量为 1，隐藏记录中保存非 nil、len=0、cap>0 的 []byte。
 - 新增 TestCloneTokenValueDetachesEmptyBytePayloadInZeroLengthObjectTail，检查 payload 容量保留、底层存储隔离，以及源/克隆两侧通过 reslice 写入互不影响。
 - 测试集中在 parser/parser_test.go；没有生产代码改动或新增测试文件。Go 测试和 coverage 待可用 runner 执行。
+
+
+## 2026-12-18 — Parser interior empty slice views increment 57
+
+- 审计既有空切片容量与偏移重叠视图测试，发现此前空视图覆盖的是 backing 起点，未明确覆盖 interior offset 的零长度视图先于 wider view 被发现这一组合。
+- 新增 TestCloneTokenValuePreservesInteriorEmptyViews，覆盖 []any 和 []byte，验证 len=0/cap=3、reslice 后共享正确偏移、克隆内写入可见以及源数据隔离。
+- 测试集中在 parser/parser_test.go；没有生产代码改动或新增测试文件。Go 测试和 coverage 待可用 runner 执行。
