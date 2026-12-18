@@ -3081,3 +3081,11 @@
 ### Increment 342 — CI and runtime validation diagnosis
 - Go CI run `50370950263` (job `155397392411`) and Runner Diagnostic run `50370950377` (job `155397392734`) both failed with no steps/logs; no Go test output is available.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified. Runner startup failure is non-blocking.
+
+
+### Increment 343 — Cyclic CopyFrom and reference replacement
+- Added tests for mutually referencing source/destination CopyFrom, cyclic source replacement/insertion ordering, Delete+Put identity separation, and mixed Procedure -> Array -> Dictionary cycles.
+- Tests remain in existing `object/object_test.go`; no production behavior change.
+- Plan: `docs/plans/2026-12-19-dictionary-cyclic-copy-replacement-increment-343.md`.
+- Test commit: `178d3e8c4b241321e9e4d6952549c6f045baa415`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified.
