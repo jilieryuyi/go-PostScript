@@ -1907,3 +1907,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Runner Diagnostic Run 50320662031 (#1383), Job 155222354612；Go CI Run 50320661973 (#1769), Job 155222354991：均 completed / failure。
 - Jobs API 均返回 steps: null、logs_url: null，无法取得失败步骤或 Go 测试输出。
 - 本地 gofmt 和 Go 测试未执行；测试未验证，不宣称通过。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Parser Token-root order invariance — Increment 211
+
+- [x] 审查全 Token 根节点预扫描、按地址排序的区域合并和递归克隆注册顺序。
+- [x] 归档增量计划：docs/plans/2026-12-18-parser-token-root-order-invariance-increment-211.md。
+- [x] 在现有 parser/parser_test.go 新增 TestNewTokenRootOrderDoesNotChangeCloneGraph。
+- [x] 使用三个 BOS sequence、共享 []any、嵌套 payload 和跨区域循环，分别按正序与倒序 Token 根节点构造 Parser。
+- [x] 验证两种顺序下的根节点映射、共享切片身份、BOS 引用、循环闭合及源存储隔离。
+- [ ] gofmt、定向测试、go test ./...：本地未执行，未验证。
