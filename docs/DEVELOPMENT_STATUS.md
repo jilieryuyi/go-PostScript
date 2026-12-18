@@ -869,3 +869,9 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - [ ] gofmt、定向测试、完整测试和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`cced5d4c2e3002fae270ba0cc25bf3b22c3c407d`。
+
+### Increment 139 — CI / 本地验证补充
+
+- Go CI #1669 (run 50300323378, job 155152466086) and Runner Diagnostic #1283 (run 50300323441, job 155152465763) failed without job steps or logs_url; local Go test execution is not established. The CI test head was `cced5d4c2e3002fae270ba0cc25bf3b22c3c407d`.
+
+本轮 gofmt、定向测试、完整测试和独立覆盖率均未执行。
