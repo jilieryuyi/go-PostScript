@@ -2034,4 +2034,4 @@
 - [x] Add `TestBeginCapacityBoundaryPreservesOperandAndReusesSlotAfterEnd` and `TestExecuteBeginCapacityOverflowRestoresDictionaryStackAndAllowsReuse` to existing `vm/vm_test.go`; no new test file.
 - [x] Cover final available slot, full-capacity begin failure, operand preservation, end slot release/reuse, exact stack identity rollback, execution-stack cleanup, and interpreter reuse.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; runtime validation remains unverified in this session.
-- [ ] Inspect final CI result and update the archived plan/status/log.
+- [x] CI follow-up: Go CI run `50362397762` and Runner Diagnostic run `50362397809` both failed; jobs `155367557287` and `155367556482` returned empty `steps: []`. No test command ran; runner/job startup infrastructure failure, not a code-test failure. Plan/status/log updated.
