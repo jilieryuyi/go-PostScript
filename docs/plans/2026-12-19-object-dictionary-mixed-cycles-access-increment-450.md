@@ -33,3 +33,5 @@ Do not report tests passed unless executed. Distinguish CI results from local va
 - Covers rejection of ExecuteOnly source, ReadOnly destination, and ExecuteOnly self-copy; rejection leaves destination membership unchanged.
 - Test commits: `f9c2662741691531a3c4b84316a5b3bc70b4afdf`, followed by destination capacity correction `e4610ca8f2cdf16e5a698145a1514c9b09184cd7`.
 - No production changes and no new test files. Local gofmt and Go tests have not been executed; validation remains unverified.
+
+- [x] Push CI 已检查：Go CI Run `50399855414` 与 Runner Diagnostic Run `50399856040` 均 completed/failure；Job `155499202799`、`155499204002` 的 `steps=null` 且 `logs_url=null`，无法确认失败原因。CI 失败不阻塞开发；本地测试未执行。
