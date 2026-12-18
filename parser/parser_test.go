@@ -4904,7 +4904,7 @@ func TestNewWithMaxDepthNonPositiveUsesDefaultLimit(t *testing.T) {
 		})
 	}
 }
- 
+
 // TestCloneTokenValueWithoutSliceRegionRegistry exercises the defensive clone
 // paths used when slice-region registries are not supplied by an internal
 // caller. The cloned slices must still detach from caller-owned storage.
