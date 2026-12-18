@@ -3619,3 +3619,10 @@
 - Covered EncodedName literal/executable deduplication for PLRM indices 42 (`currentshared`) and 75 (`get`), independence between the two resolved identities, copying into ordinary LiteralName destination entries, alias lookup after the operation, and preservation of the original destination as the sole operand.
 - Plan: `docs/plans/2026-12-19-vm-dictionary-copy-encoded-name-integration-increment-385.md`.
 - gofmt, focused VM tests, and `go test ./...` have not been executed in this environment; validation remains unverified.
+
+
+### Increment 386 — VM known/where 与 EncodedName 别名集成
+- Added `TestDictionaryKnownAndWhereResolveEncodedSystemNameAliases` to the existing `vm/vm_test.go`; no new test file and no production-code changes.
+- Covered `known` membership through literal/executable EncodedName aliases and ordinary canonical names, `where` nearest-scope resolution for PLRM index 42, independent outer-scope resolution for index 75, and negative lookup for missing/unknown encoded identities.
+- Plan: `docs/plans/2026-12-19-vm-known-where-encoded-name-aliases-increment-386.md`.
+- gofmt, focused VM tests, and `go test ./...` have not been executed in this environment; validation remains unverified.
