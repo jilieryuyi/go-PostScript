@@ -9259,11 +9259,11 @@ func TestDictionaryCopyFromCyclicMutationAndFailureAtomicity(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewDictionary peer: %v", err)
 	}
-	first, err := NewDictionary(3)
+	first, err := NewDictionary(4)
 	if err != nil {
 		t.Fatalf("NewDictionary first destination: %v", err)
 	}
-	second, err := NewDictionary(2)
+	second, err := NewDictionary(3)
 	if err != nil {
 		t.Fatalf("NewDictionary second destination: %v", err)
 	}
