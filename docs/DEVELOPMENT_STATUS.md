@@ -1325,3 +1325,6 @@
 
 
 - P38-06：待执行；新增 TestBinaryObjectNodeUsesByteLengthForUTF8PayloadMetadata，覆盖 BOS Name / ImmediatelyEvaluatedName / String 的多字节 UTF-8 字节长度边界。Go tests 与 coverprofile 尚未执行。
+
+
+- P38-06 验证结果：Go CI #1425（Run 50255686736）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；未执行 checkout、Go tests 或 coverage。保持 Pending，不归因于源码。
