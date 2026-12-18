@@ -2089,3 +2089,5 @@
 - Confirmed the existing production cleanup implementation already clears pending object slots and restores the prior stack pointer; this increment adds regression coverage without unnecessary production changes.
 - Tests remain in existing vm/vm_test.go. Plan: docs/plans/2026-12-19-vm-nested-control-recovery-increment-268.md.
 - Formatting and tests remain pending actual execution; no pass is claimed.
+
+- Increment 268 CI inspection: Go CI run `50342298449` (job `155297781579`) and Runner Diagnostic run `50342298527` (job `155297781628`) both failed with empty step lists. No test steps ran; gofmt and Go tests remain unverified.
