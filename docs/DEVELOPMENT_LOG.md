@@ -1736,3 +1736,10 @@
 - Tests remain in `lexer/lexer_test.go`; no additional test file.
 - Plan: `docs/plans/2026-12-18-lexer-bos-string-range-layout-increment-228.md`.
 - Local gofmt, focused/full tests, Race, Vet, and coverage have not been run; no passing result is claimed.
+
+
+### Increment 228 — CI diagnostics
+
+- Go CI Run 50327744504 / Job 155246996578 and Runner Diagnostic Run 50327744459 / Job 155246995944 failed on test commit 50a43bfedbceec22a46945d5b76d6770ef009d9e.
+- Jobs API returned empty step arrays; no actionable step-level failure details or test outcome were available.
+- Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
