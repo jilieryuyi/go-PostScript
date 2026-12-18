@@ -179,13 +179,32 @@ func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, exec
 // invoked procedures/executable arrays are scheduled in source order. Control
 // markers implement bounded loops and stopped scopes; file and graphics
 // operators are intentionally outside this VM increment.
-func (i *Interpreter) Execute(program *object.Program) error {
+func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	if i == nil || i.Context == nil || i.Operators == nil || i.ExecutionStack == nil {
 		return fmt.Errorf("vm: incomplete interpreter")
 	}
 	if program == nil { return fmt.Errorf("vm: nil object program") }
 	if i.ExecutionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
 	defer i.ExecutionStack.Clear()
+
+	// A failed execution must not leak dictionary scopes into a later call.
+	// Preserve exact entries because failure can happen after an end operator
+	// has already popped a dictionary that was present at entry.
+	dictionaryStack := i.Context.DictionaryStack
+	var dictionariesAtEntry []*object.Dictionary
+	if dictionaryStack != nil {
+		dictionariesAtEntry = append(dictionariesAtEntry, dictionaryStack.values...)
+	}
+	defer func() {
+		if executeErr == nil || dictionaryStack == nil {
+			return
+		}
+		for n := range dictionaryStack.values {
+			dictionaryStack.values[n] = nil
+		}
+		dictionaryStack.values = append(dictionaryStack.values[:0], dictionariesAtEntry...)
+	}()
+
 	previousExecutionStack := i.Context.ExecutionStack
 	i.Context.ExecutionStack = i.ExecutionStack
 	defer func() { i.Context.ExecutionStack = previousExecutionStack }()
