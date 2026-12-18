@@ -3573,3 +3573,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run `50369109059`（Job `155391001600`）与 Runner Diagnostic run `50369109019`（Job `155390997310`）均失败，steps/logs 均为空，无 Go 测试输出。
 - [ ] gofmt、定向 object 测试和 `go test ./...` 尚未实际执行，验证未确认。
 - [x] 已将失败归类为 Runner/Job 启动基础设施问题，不阻塞后续开发。
+
+
+### Increment 336 — Dictionary 容量与失败原子性
+- [x] 审查 NewDictionary、Put、Delete、CopyFrom 的容量边界。
+- [x] 增加零容量、容量恰好用满、满容量替换及超容量新增测试。
+- [x] 验证 Put 超容量失败不改变 entries、Len 和 Capacity。
+- [x] 验证 Delete 后可重新使用释放的容量。
+- [x] 验证 CopyFrom 超容量失败时，既不部分替换已有值，也不插入新键。
+- [x] 测试集中在现有 `object/object_test.go`，未新增测试文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-capacity-atomicity-increment-336.md`。
+- 测试提交：`69f7f71344d3f247a790e4d71bf2e666f8a02c99`。
