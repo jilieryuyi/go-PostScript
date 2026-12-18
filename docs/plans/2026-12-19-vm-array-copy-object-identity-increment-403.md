@@ -16,8 +16,8 @@ Lock down PostScript array `copy` element semantics: copy element references/val
 
 ## Checklist
 - [x] Inspect current Array copy snapshot and assignment semantics.
-- [ ] Add shallow-copy identity and destination-tail tests.
-- [ ] Add self-copy tests for managed and inline arrays.
-- [ ] Update plan, status, and development log.
+- [x] Add managed-array and inline-Children tests for nested composite identity and destination-tail retention.
+- [x] Add managed and inline array self-copy tests; assert destination identity and contents remain intact.
+- [x] Update plan, status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution.
 - [ ] Inspect push CI; infrastructure failures do not block development.
