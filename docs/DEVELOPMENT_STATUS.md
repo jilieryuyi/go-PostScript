@@ -512,3 +512,13 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - [ ] Lexer / Parser 100.0% 语句覆盖率：未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试代码提交：`400cfab38917b442d0f8d7236d6415e80ba7ba81`；不得据此宣称测试通过。
+
+
+### Increment 122 — CI 查询结果
+
+- 测试提交：`400cfab38917b442d0f8d7236d6415e80ba7ba81`。
+- Go CI Run `50295495643`（#1649），Job `155136089658`：completed / failure；Jobs API 的 steps 为 null，单独查询步骤返回空数组。
+- Runner Diagnostic Run `50295495009`（#1263），Job `155136086220`：completed / failure；Jobs API 的 steps 为 null，单独查询步骤返回空数组。
+- Combined commit status 未返回 status checks；无 Go 命令输出或测试日志，不能据此认定测试失败或通过。
+- gofmt、Parser 定向测试、`go test ./...` 和 Lexer / Parser 独立 coverprofile 仍未取得真实执行结果；100.0% 未测量、未验收。
+- CI runner 无可用步骤日志，不阻塞后续开发增量。
