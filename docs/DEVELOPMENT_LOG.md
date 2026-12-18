@@ -4760,3 +4760,5 @@
 - Added a small shared assertion helper in the same existing test file; no new test file.
 - Plan: docs/plans/2026-12-19-vm-putinterval-executeonly-noaccess-increment-496.md.
 - Local gofmt and Go tests have not been executed; CI pending.
+
+- Increment 496 CI: Go CI Run 50410753730 and Runner Diagnostic Run 50410752319 failed for test commit faf393e7. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
