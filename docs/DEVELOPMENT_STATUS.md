@@ -1473,3 +1473,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Runner Diagnostic Run `50311830628` (#1345), Job `155191795142`：failure；Jobs API `steps=null`，单独 steps 查询为空，日志下载返回 `BlobNotFound`。
 - Go CI Run `50311830466` (#1731), Job `155191793574`：failure；Jobs API `steps=null`，单独 steps 查询为空，日志下载返回 `BlobNotFound`。
 - 没有 Go 命令输出；定向测试、全量测试和覆盖率仍未验证。CI 基础设施/日志故障不阻塞后续开发。
+
+
+## 2026-12-18 Lexer non-ASCII name bytes and positions — Increment 186
+
+- [x] 新增三类名称的原始非 ASCII 字节保留测试，字节序列为 `A0 C3 FF`。
+- [x] 验证 Value 与原始 Text，检查结束 offset/column 以及空格后的下一个 Name 起始 offset。
+- [x] 测试集中于 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-nonascii-name-positions-increment-186.md`。
+- [ ] gofmt、定向/全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；尚未验证，不宣称通过。
+- 测试提交：`7047553bc851075be20191cbdd9ee7110632a953`；计划提交：`8bac47e01b54ccf1eab2e5a1c604ab46a11019af`。
