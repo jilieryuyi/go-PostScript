@@ -8402,3 +8402,74 @@ func TestDefRequiresLiteralNameWhileStoreAcceptsStringAlias(t *testing.T) {
 		t.Fatalf("store(string alias) = %#v found=%v err=%v, want 41", got, found, err)
 	}
 }
+
+
+func TestDictionaryOperatorsEnforceAccessThroughCanonicalKeyAliases(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	stringKey := object.Object{Kind: object.StringKind, Value: "vm_access_alias"}
+	nameKey := object.Object{Kind: object.ImmediateNameKind, Value: "vm_access_alias"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(31)}
+
+	for _, tc := range []struct {
+		name string
+		op string
+		mode object.Access
+		operands []object.Object
+	}{
+		{"get-executeonly", "get", object.ExecuteOnly, []object.Object{{Kind: object.DictionaryKind}, nameKey}},
+		{"known-noaccess", "known", object.NoAccess, []object.Object{{Kind: object.DictionaryKind}, nameKey}},
+		{"put-readonly", "put", object.ReadOnly, []object.Object{{Kind: object.DictionaryKind}, nameKey, value}},
+		{"undef-readonly", "undef", object.ReadOnly, []object.Object{{Kind: object.DictionaryKind}, nameKey}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 40)
+			if err != nil { t.Fatal(err) }
+			dictionary, err := object.NewDictionary(2)
+			if err != nil { t.Fatal(err) }
+			if err := dictionary.Put(stringKey, value); err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(tc.mode); err != nil { t.Fatal(err) }
+			tc.operands[0].Value = dictionary
+			for _, operand := range tc.operands {
+				if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+			beforeEntries := dictionary.Entries()
+			if err := registry.Execute(tc.op, context); err == nil {
+				t.Fatalf("%s succeeded despite dictionary access %d", tc.op, tc.mode)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+				t.Fatalf("%s failure changed operands", tc.op)
+			}
+			if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) {
+				t.Fatalf("%s failure changed dictionary entries", tc.op)
+			}
+		})
+	}
+
+	// A denied read in the top scope must not silently expose an outer alias.
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil { t.Fatal(err) }
+	outer, _ := object.NewDictionary(1)
+	inner, _ := object.NewDictionary(1)
+	if err := outer.Put(stringKey, value); err != nil { t.Fatal(err) }
+	if err := inner.Put(object.Object{Kind: object.LiteralNameKind, Value: "vm_access_alias"}, object.Object{Kind: object.IntegerKind, Value: int64(99)}); err != nil { t.Fatal(err) }
+	if err := inner.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(outer); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(inner); err != nil { t.Fatal(err) }
+
+	for _, op := range []string{"load", "where"} {
+		t.Run("blocked-inner-"+op, func(t *testing.T) {
+			context.OperandStack.Clear()
+			lookup := object.Object{Kind: object.NameKind, Value: "vm_access_alias", Executable: true}
+			if op == "where" { lookup = object.Object{Kind: object.StringKind, Value: "vm_access_alias"} }
+			if err := context.OperandStack.Push(lookup); err != nil { t.Fatal(err) }
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := registry.Execute(op, context); err == nil {
+				t.Fatalf("%s fell through ExecuteOnly inner dictionary to outer alias", op)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("%s failure changed operands", op)
+			}
+		})
+	}
+}
