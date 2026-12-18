@@ -5666,3 +5666,90 @@ func TestDictionaryCopyFromSharedCycleAliasesDeleteReinsertAndReconcile(t *testi
 		t.Fatalf("remove source right edge: found=%v err=%v", found, err)
 	}
 }
+
+
+// TestDictionaryCopyFromPreservesCompositeSliceSharingAndObjectMetadata verifies
+// CopyFrom keeps Object metadata and the documented shallow Children-slice
+// sharing while detaching the dictionary's top-level entry storage.
+func TestDictionaryCopyFromPreservesCompositeSliceSharingAndObjectMetadata(t *testing.T) {
+	source, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	key := Object{Kind: LiteralNameKind, Value: "composite"}
+	start := lexer.Position{Offset: 12, Line: 2, Column: 4}
+	end := lexer.Position{Offset: 29, Line: 2, Column: 21}
+	children := []Object{
+		{Kind: IntegerKind, Value: int64(11)},
+		{Kind: StringKind, Value: "shared"},
+	}
+	composite := Object{
+		Kind:       ArrayKind,
+		Executable: true,
+		Start:      start,
+		End:        end,
+		Children:   children,
+	}
+	if err := source.Put(key, composite); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom composite: %v", err)
+	}
+
+	copied, found, err := destination.Get(key)
+	if err != nil || !found {
+		t.Fatalf("Get copied composite: found=%v err=%v", found, err)
+	}
+	if copied.Kind != composite.Kind || copied.Executable != composite.Executable ||
+		copied.Start != start || copied.End != end {
+		t.Fatalf("copied composite metadata = %#v, want kind/executable/positions preserved", copied)
+	}
+	if len(copied.Children) != 2 || &copied.Children[0] != &children[0] {
+		t.Fatalf("copied Children storage = %#v, want shared two-element slice", copied.Children)
+	}
+
+	// Mutations through either Object slice remain visible through the other.
+	children[0].Value = int64(22)
+	if copied.Children[0].Value != int64(22) {
+		t.Fatalf("source child mutation not visible in destination: %#v", copied.Children[0])
+	}
+	copied.Children[1].Value = "updated"
+	if children[1].Value != "updated" {
+		t.Fatalf("destination child mutation not visible in source: %#v", children[1])
+	}
+
+	// Replacing the source's top-level value changes its entry, not the
+	// already-copied Object header or the shared child storage.
+	replacement := Object{Kind: ArrayKind, Children: []Object{{Kind: BooleanKind, Value: true}}}
+	if err := source.Put(key, replacement); err != nil {
+		t.Fatalf("replace source composite: %v", err)
+	}
+	afterReplacement, found, err := destination.Get(key)
+	if err != nil || !found {
+		t.Fatalf("Get destination after source replacement: found=%v err=%v", found, err)
+	}
+	if afterReplacement.Executable != composite.Executable ||
+		afterReplacement.Start != start || afterReplacement.End != end ||
+		len(afterReplacement.Children) != 2 || afterReplacement.Children[0].Value != int64(22) {
+		t.Fatalf("source top-level replacement leaked into destination: %#v", afterReplacement)
+	}
+
+	// The entry slice itself is detached: changing a returned snapshot's
+	// Object header cannot replace the dictionary's stored value.
+	snapshot := destination.Entries()
+	snapshot[0].Value = replacement
+	stored, found, err := destination.Get(key)
+	if err != nil || !found {
+		t.Fatalf("Get destination after snapshot edit: found=%v err=%v", found, err)
+	}
+	if stored.Kind != ArrayKind || stored.Executable != composite.Executable ||
+		len(stored.Children) != 2 || stored.Children[1].Value != "updated" {
+		t.Fatalf("detached entry snapshot changed stored composite: %#v", stored)
+	}
+}
