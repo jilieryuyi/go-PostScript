@@ -4178,3 +4178,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试和 go test ./... 尚未执行，运行验证未确认。
 - [ ] CI 结果待记录。
 - [x] 计划归档：docs/plans/2026-12-19-dictionary-mixed-composite-cycle-copy-retry-increment-373.md。
+
+
+### Increment 373 — CI Runner 诊断
+- [x] Go CI run 50379019415 与 Runner Diagnostic run 50379019522 均失败；Job steps 均为空，没有执行测试命令。
+- [x] 归类为 Runner/CI 基础设施故障，不作为代码测试失败，不阻塞开发。
+- [ ] gofmt、定向 Dictionary 测试及 go test ./... 尚未在本环境实际执行，运行验证未确认。
