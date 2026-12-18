@@ -4454,3 +4454,11 @@
 - Test commit: `cf61995075251fd69a84e97ee7d7be19cb50973b`.
 - Push workflow lookup for this exact commit returned no runs; CI status unavailable, not passing.
 - Local gofmt and Go tests were not executed; validation remains unverified.
+
+
+### Increment 468 — ArrayFrom Children append capacity and reallocation
+- Added `TestArrayFromChildrenAppendCapacityAndReallocation` to `object/object_test.go`.
+- Covered append within spare capacity (shared backing-array write visible through sibling view), append forcing reallocation (sibling storage remains unchanged), and isolation of stored slice-header lengths.
+- Plan archived at `docs/plans/2026-12-19-object-arrayfrom-children-append-capacity-increment-468.md`.
+- No production changes and no new test files.
+- Local gofmt and Go tests pending; validation is not claimed.

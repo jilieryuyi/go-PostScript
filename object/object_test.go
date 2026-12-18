@@ -465,6 +465,69 @@ func TestArrayFromPreservesOverlappingChildrenViews(t *testing.T) {
 	}
 }
 
+func TestArrayFromChildrenAppendCapacityAndReallocation(t *testing.T) {
+	t.Run("append within shared capacity", func(t *testing.T) {
+		backing := make([]Object, 3, 6)
+		backing[0] = Object{Kind: IntegerKind, Value: int64(1)}
+		backing[1] = Object{Kind: IntegerKind, Value: int64(2)}
+		backing[2] = Object{Kind: IntegerKind, Value: int64(3)}
+		array := ArrayFrom([]Object{
+			{Kind: ArrayKind, Children: backing[:2]},
+			{Kind: ProcedureKind, Children: backing[1:3]},
+		})
+
+		left, err := array.Get(0)
+		if err != nil { t.Fatal(err) }
+		right, err := array.Get(1)
+		if err != nil { t.Fatal(err) }
+		left.Children = append(left.Children, Object{Kind: BooleanKind, Value: true})
+		if len(left.Children) != 3 || left.Children[2].Kind != BooleanKind {
+			t.Fatalf("appended local left view = %#v", left.Children)
+		}
+		if got := right.Children[1]; got.Kind != BooleanKind || got.Value != true {
+			t.Fatalf("append within shared capacity was not visible in overlapping sibling: %#v", got)
+		}
+		storedLeft, err := array.Get(0)
+		if err != nil { t.Fatal(err) }
+		if len(storedLeft.Children) != 2 {
+			t.Fatalf("append changed stored slice header length = %d, want 2", len(storedLeft.Children))
+		}
+	})
+
+	t.Run("append reallocates and detaches", func(t *testing.T) {
+		backing := []Object{
+			{Kind: IntegerKind, Value: int64(10)},
+			{Kind: IntegerKind, Value: int64(20)},
+		}
+		leftView := backing[:1:1]
+		rightView := backing[:2:2]
+		array := ArrayFrom([]Object{
+			{Kind: ArrayKind, Children: leftView},
+			{Kind: ProcedureKind, Children: rightView},
+		})
+
+		left, err := array.Get(0)
+		if err != nil { t.Fatal(err) }
+		right, err := array.Get(1)
+		if err != nil { t.Fatal(err) }
+		left.Children = append(left.Children, Object{Kind: BooleanKind, Value: true})
+		if len(left.Children) != 2 || left.Children[1].Kind != BooleanKind {
+			t.Fatalf("reallocated local left view = %#v", left.Children)
+		}
+		if got := right.Children[0]; got.Kind != IntegerKind || got.Value != int64(10) {
+			t.Fatalf("reallocated append changed shared sibling backing storage: %#v", got)
+		}
+		if len(right.Children) != 2 || right.Children[1].Value != int64(20) {
+			t.Fatalf("sibling view changed after reallocated append: %#v", right.Children)
+		}
+		storedLeft, err := array.Get(0)
+		if err != nil { t.Fatal(err) }
+		if len(storedLeft.Children) != 1 {
+			t.Fatalf("reallocated append changed stored slice header length = %d, want 1", len(storedLeft.Children))
+		}
+	})
+}
+
 func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)

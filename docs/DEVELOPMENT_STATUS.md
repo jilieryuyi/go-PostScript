@@ -5460,3 +5460,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
 
 - Increment 467 测试提交：`cf61995075251fd69a84e97ee7d7be19cb50973b`。
+
+
+## 2026-12-19 — Increment 468: ArrayFrom Children append 容量与重新分配
+
+- [x] 检查 ArrayFrom、Array.Get 和已有重叠 Children 测试。
+- [x] 确认 append 在剩余容量内写入共享底层数组，以及容量耗尽后重新分配的行为需要明确覆盖。
+- [x] 在既有 `object/object_test.go` 增加 `TestArrayFromChildrenAppendCapacityAndReallocation`。
+- [x] 覆盖 append 未触发扩容时，兄弟重叠视图可观察到新写入的槽位。
+- [x] 覆盖 append 触发重新分配时，兄弟视图原底层存储不变。
+- [x] 验证两种情况下 Array 中保存的根对象 Children 长度不因 Get 返回值的局部 append 而改变。
+- [x] 测试集中在既有文件；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-children-append-capacity-increment-468.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：待执行，验证未确认。
+- [ ] 查询本次提交 Push CI；CI 失败或不可用不阻塞后续开发。
+- 实现状态：已完成；本地验证状态：待执行。
