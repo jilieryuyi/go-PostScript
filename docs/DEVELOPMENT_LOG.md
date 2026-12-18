@@ -3094,3 +3094,13 @@
 ### Increment 343 — CI and runtime validation diagnosis
 - Go CI run `50371212127` (job `155398319795`) and Runner Diagnostic run `50371211926` (job `155398317746`) both failed with no steps/logs; no Go test output is available.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified. Runner startup failure is non-blocking.
+
+
+### Increment 344 — Dictionary Delete compaction and reference cleanup
+- Added `TestDictionaryDeleteCompactsEntriesAndClearsVacatedSlots` to the existing `object/object_test.go`.
+- The test checks middle/first/last deletion compaction, insertion order, returned nested Dictionary pointer identity, zeroing of vacated backing-slice slots, and reinsertion ordering.
+- No production code changes and no new test files.
+- Plan: `docs/plans/2026-12-19-dictionary-delete-compaction-cleanup-increment-344.md`.
+- Test commit: `2a8ee59e6653fba0cb99d0f2a0abdbbdffacf9ee`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
+- Push workflow runs and combined commit status returned no records; CI has not supplied test evidence and does not block the next increment.
