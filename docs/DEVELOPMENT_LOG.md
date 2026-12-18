@@ -2268,3 +2268,15 @@
 - Test execution status: gofmt, focused VM tests, and `go test ./...` have not been executed in this environment; no passing result is claimed.
 
 - Increment 283 CI inspection: latest visible Go CI run `50347864154` (job `test`) and Runner Diagnostic run `50347864126` (job `Go validation on ubuntu-slim`) both failed with empty `steps` arrays. These runs correspond to `7cce51a028d377b31d7b4ee25e9c041159b5baab`; no workflow run is visible yet for final test-only commit `88f584456d63d8f38e715344cfad3d9cee81d66e`. No validation command execution is evidenced; test status remains unverified.
+
+
+### Increment 284 — unified permanent dictionary-stack invariants
+- Added `ExecutionContext.permanentDictionaryDepth` as the single source of truth for the permanent base.
+- The helper accepts an uninitialized context with neither permanent dictionary, rejects partial metadata, verifies that both permanent dictionaries are present at stack positions 0 and 1, and returns the protected depth.
+- Refactored `end` and `cleardictstack` to use the shared validation before mutating the stack.
+- Added tests for mismatched systemdict/userdict metadata, partial metadata, and failure atomicity for both operators.
+- Tests remain consolidated in `vm/vm_test.go`; no additional test files were created.
+- Plan: `docs/plans/2026-12-19-vm-permanent-dictionary-invariant-increment-284.md`.
+- Implementation commits: `b34a9b70e69b5d202e3f53c2ae91f386d3473873`, `5607e8989b98d7e8bb849953ae10ce0b6b016c5d`.
+- Test commit: `0271271e8385d48c57b00ef67464488cb335dc74`.
+- Validation status: gofmt, focused VM tests, and `go test ./...` have not been executed in this environment; no passing result is claimed.
