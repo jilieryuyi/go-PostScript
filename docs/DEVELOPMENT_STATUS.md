@@ -1206,3 +1206,9 @@
 - 未修改生产代码或新增测试文件。Go 测试与 coverprofile 仍待真实执行；100% 未验收。
 
 - 增量 25 的 Go CI #1410 / Runner Diagnostic #749 均无 job steps、无 logs；未执行 Go 命令，P25-06 仍待执行。
+
+## 2026-12-18 — Lexer token-span fuzz coverage increment 26
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-26.md`。
+- 在既有 `lexer/lexer_test.go` 增加 `FuzzLexerTokenSpansAreMonotonicAndLossless`，检查扫描进度、source span 边界、Token.Text 原样映射、稳定 EOF 与有限步数终止。
+- 未新增测试文件或修改生产代码。Go fuzz / tests / coverprofile 尚待实际执行；100% 未验收。
