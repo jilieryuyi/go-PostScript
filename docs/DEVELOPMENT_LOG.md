@@ -1,3 +1,8 @@
+## 2026-12-18 — Go CI Run #1356
+
+- 测试提交 `864ec500668fd966254973cebb57412b020de436` 对应 Go CI Run #1356（`50244677427`），Job `154965339500` 失败。
+- Jobs API 未返回 steps 或 logs URL（`steps=null`、`logs_url=null`），无证据表明 Go 测试已启动；因此不将该状态记作测试失败或测试通过。
+
 ## 2026-12-18 — Lexer 扫描边界审计
 
 - 复核 Lexer.Next/All、scanWord/scanName、字符串与转义、Hex/ASCII85、数字语法、advanceN/advance、源位置和二进制 token 入口。
