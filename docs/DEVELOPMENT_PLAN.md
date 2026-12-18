@@ -1842,3 +1842,13 @@
 - [x] Archive plan at `docs/plans/2026-12-19-control-flow-cleanup-budget-reuse-increment-299.md`.
 - [ ] Run gofmt, focused regression, and `go test ./...`; not executed.
 - [x] Go CI and Runner Diagnostic failed for test commits `aff261f` and `e716f61`; root cause remains unknown, CI failure does not block development.
+
+
+## Increment 300 — Nested control unwind and dictionary-scope recovery
+- [x] Audit existing nested stopped/loop tests and Execute dictionary rollback semantics.
+- [x] Add `TestStoppedUnwindsActiveLoopAndResumesOutsideScope` to existing `vm/vm_test.go`: stop inside loop removes pending loop work, returns true from stopped, and resumes after the stopped expression.
+- [x] Add `TestExecuteErrorAfterBeginRestoresDictionaryScopeButKeepsCompletedOperands`: a runtime error after begin restores the dictionary stack, clears execution work, preserves already-completed operand effects, and permits interpreter reuse.
+- [x] No production change: current marker unwind and deferred dictionary rollback satisfy both regressions; operand effects remain intentionally non-transactional.
+- [x] Archive plan at `docs/plans/2026-12-19-nested-control-unwind-dictionary-recovery-increment-300.md`.
+- [ ] Run gofmt, focused regressions, and `go test ./...`; not executed locally.
+- [x] Go CI run 1948 failed (job `test`, no detailed step/log output available); Runner Diagnostic run 1562 was queued at last check.
