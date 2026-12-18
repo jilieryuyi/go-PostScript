@@ -878,3 +878,12 @@ go test -cover ./...
 - L30-06：待执行 Lexer / Parser 测试、numeric grammar fuzz campaign 并生成 coverprofile。
 - 在既有 `lexer/lexer_test.go` 增加独立数字语法 oracle，核对 radix integer、signed decimal integer、decimal real 的词法分类与转换一致性。
 - 不新增测试文件、不修改生产代码。100% 语句覆盖率仍未测量、未验收。
+
+## 增量计划 2026-12-18-31：ASCII85 任意负载往返 Fuzz
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-31.md`
+
+- L31-01 至 L31-05、L31-07：已完成。
+- L31-06：待执行 Lexer / Parser 测试、ASCII85 fuzz campaign 并生成 coverprofile。
+- 在既有 `lexer/lexer_test.go` 增加任意二进制负载往返测试，并穿插 PostScript 全部空白字节，核对解码内容、Token.Text 和 EOF 边界。
+- 不新增测试文件、不修改生产代码。100% 语句覆盖率仍未测量、未验收。
