@@ -766,3 +766,13 @@
 - [x] 测试集中于 `parser/parser_test.go`，复用 `bosParserObject`；无新增测试文件、无生产代码修改。
 - [x] 增量计划归档：`docs/plans/2026-12-18-bos-composite-decode-ast-integration-increment-176.md`。
 - [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
+
+
+### Increment 177 — BOS empty character objects and data-boundary integration
+
+- [x] 审计空字符对象规则，确认 BOS Name 长度为 0 属于保留编码且应拒绝；本轮只构造合法的空 String 记录。
+- [x] 新增 `TestParseBOSEmptyCharacterObjectsAtDataBoundaryEndToEnd`：两个零长度 String 记录使用 `0xffffffff` 无效偏移字段，后接字符区偏移 24 的单字节 LiteralName。
+- [x] 覆盖 128、129、130、131 四种 BOS token 变体，验证 AST 保留两个空字符串及后续名称 `z`。
+- [x] 测试集中于 `parser/parser_test.go`，复用 `bosParserObject`；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-18-bos-empty-character-data-boundary-increment-177.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
