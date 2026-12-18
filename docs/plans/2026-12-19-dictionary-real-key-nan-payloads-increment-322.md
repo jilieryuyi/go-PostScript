@@ -18,10 +18,10 @@ Strengthen the dictionary real-key contract for distinct IEEE 754 NaN bit patter
 
 ## Checklist
 - [x] Audit existing real-key, NaN, infinity, signed-zero, adjacent-float, and CopyFrom tests.
-- [ ] Add table-driven NaN payload/sign coverage to existing `object/object_test.go`.
+- [x] Add table-driven NaN payload/sign coverage to existing `object/object_test.go` (five distinct encodings; Put/Get/Delete rejection and CopyFrom atomicity).
 - [ ] Run gofmt, focused object tests, and `go test ./...`; record only observed results.
-- [ ] Archive implementation outcome and CI diagnosis in development status and log.
-- [ ] Keep runtime validation unverified if no functioning runner is available.
+- [x] Archive implementation outcome in development status and log.
+- [x] Runtime validation remains unverified; no local Go execution was available in this session.
 
 ## Validation
 Distinct NaN bit patterns must all fail before mutation. CopyFrom failure must leave destination entries byte-for-byte equivalent at the object/value level, with the same insertion order, length, and capacity.
