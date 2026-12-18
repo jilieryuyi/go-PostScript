@@ -22,3 +22,9 @@ Make execution-budget accounting around control-scope markers explicit and regre
 
 ## Validation policy
 Do not claim tests passed unless commands actually ran. CI runner failures with empty job-step lists are infrastructure failures and do not block subsequent increments.
+
+
+## CI validation record
+- Test commit: `b9f92d192885289b5a8db51dd55934aec67cdf58`.
+- Go CI run `50345764908` (job `155309803685`) and Runner Diagnostic run `50345765130` (job `155309802957`) both failed with `steps=null` and no job log URLs.
+- Neither job exposed executed steps; gofmt, focused VM tests, and `go test ./...` remain unverified. No pass is claimed.
