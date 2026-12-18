@@ -1,3 +1,9 @@
+### Increment 90 — exact CI evidence
+
+- Go CI Run `50286012588` (#1604), Job `155104058175`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Runner Diagnostic Run `50286012664` (#1218), Job `155104056788`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go test output or coverage profile is available. Test code remains execution-unverified; Parser/Lexer 100% statement coverage remains unmeasured and unaccepted.
+
 ## 2026-12-18 — BOS reference metadata rollback increment 90
 
 - Extended `TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure` with a Type 9 object whose valid reference range has `BinaryObject.Length=2` but `BinaryArrayReference.Length=1`.
