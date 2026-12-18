@@ -1595,3 +1595,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Increment 81 验证诊断：Go CI `50271127223` 与 Runner Diagnostic `50271127206` 均 `runner_id=0`、`steps=0`；工作容器存在 Go 1.23.2，但无法连接 GitHub 克隆源码，因此尚未执行 gofmt / go test / race / vet / fuzz / coverprofile。
 - 最新 Increment 81 代码提交 `e9e4441` 的 Go CI `50271310574` / Runner Diagnostic `50271310632` 仍在 Runner 启动前失败（`runner_id=0`、`steps=0`）。
+
+
+## 2026-12-18 — VM control flow increment 82
+
+- 实现条件分支 `if` / `ifelse`、计数循环 `repeat`、无限循环 `loop`、`exit`、`stop` / `stopped`。
+- 控制流不递归调用 Interpreter.Execute；内部 marker 与过程体在 bounded ExecutionStack 上调度。marker 也计入执行预算，覆盖空循环的预算终止。
+- `exit` 仅移除最近 repeat / loop 作用域；`stop` 展开最近 stopped 作用域并返回 true；stopped 正常完成返回 false。
+- 新增测试集中在 vm/vm_test.go：条件分支、repeat 0/1/4 次、循环与嵌套退出、stopped 两种路径、类型错误不消费操作数、预算与容量边界。
+- 计划已归档；尚未执行 gofmt、Go 测试、race、vet、fuzz 或 coverprofile，不宣称通过。
