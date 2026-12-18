@@ -12,7 +12,7 @@ Exhaustively validate the lexer-to-BOS-object decoding contract for every assign
 | P174-02 | Add exhaustive scale/mantissa matrix | Completed (written) | Scales 1–31 × five mantissas × four token variants |
 | P174-03 | Verify decoder output contract | Completed (written) | Exact float64 result, object count/type, and retained scale metadata |
 | P174-04 | Keep tests colocated | Completed | Reuse lexer/lexer_test.go; no new test file |
-| P174-05 | Archive plan, roadmap, status, and log | In progress | All tracking files committed |
+| P174-05 | Archive plan, roadmap, status, and log | Completed | Plan, roadmap, status, and development log committed |
 | P174-06 | Run formatting and Go verification | Pending | Record actual execution only; CI runner failures do not block next increment |
 
 ## Implementation record
