@@ -797,3 +797,12 @@ go test -cover ./...
 - P21-07：未完成；CI #1405 job 没有 steps / logs，artifacts 为空。
 - 已核对 header 长度、对象记录对齐与部分记录、name/string 偏移、共享数据、数组引用范围、对象字段约束及 system-name uint32 索引。
 - 本轮未新增测试或生产代码；coverage profile 未生成，Lexer / Parser 100% 未验收。
+
+## 增量计划 2026-12-18-22：Parser slice-clone fallback 路径
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-22.md`
+
+- P22-01 至 P22-03、P22-05：已完成。
+- P22-04：未完成；必须由真实 Go Runner 执行 Parser / 全量测试并产出独立 coverprofile。
+- 在 `parser/parser_test.go` 增加 `TestCloneTokenValueWithoutSliceRegionRegistry`，覆盖 `cloneTokenValueWithSeen` 在 nil slice-region registry 下的 `[]any`、嵌套 `[]byte` 和直接 `[]byte` 复制路径。
+- 未修改生产解析逻辑；测试仍集中在原模块文件。Lexer / Parser 100% 仍未测量、未验收。
