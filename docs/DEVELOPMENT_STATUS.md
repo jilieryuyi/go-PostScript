@@ -3329,3 +3329,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无测试命令执行证据，不能判定代码测试失败；归类为 Runner/Job 启动或日志基础设施故障，不阻塞开发。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] Increment 323 实现及计划归档完成。
+
+
+### Increment 324 — 正负零键表示与满容量 CopyFrom
+- [x] 审查 Increment 323 正负零 CopyFrom 测试，确认尚未断言保留键的 IEEE 754 符号位，也未覆盖满容量别名替换。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionaryCopyFromSignedZeroAliasPreservesKeySignAtCapacity`，未新增测试文件或生产代码。
+- [x] 双向覆盖目标 +0.0 / 源 -0.0，以及目标 -0.0 / 源 +0.0。
+- [x] 目标字典预先填满，验证别名替换不消耗额外容量且 CopyFrom 成功。
+- [x] 验证目标键原始符号位、替换值、无关条目及插入顺序保持正确。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-signed-zero-full-capacity-increment-324.md`。
+- [ ] 本轮 CI 尚待查询；CI 启动失败不阻塞开发。
+
+- 测试提交：`768716c9a997aceee694bd5f32797c8df885c337`。
