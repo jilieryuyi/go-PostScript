@@ -2854,14 +2854,15 @@ func TestScanBinaryEntryGuards(t *testing.T) {
 		name string
 		lexer *Lexer
 		wantMessage string
+		wantOffset int
 	}{
 		{name: "nil lexer", lexer: nil, wantMessage: "nil lexer"},
 		{name: "eof", lexer: New(nil), wantMessage: "unexpected end of input"},
 		{name: "ascii byte", lexer: New([]byte("x")), wantMessage: "invalid binary token introducer"},
 		{name: "low control byte", lexer: New([]byte{127}), wantMessage: "invalid binary token introducer"},
 		{name: "high byte outside binary range", lexer: New([]byte{160}), wantMessage: "invalid binary token introducer"},
-		{name: "negative offset", lexer: &Lexer{src: []byte{128}, off: -1}, wantMessage: "outside input bounds"},
-		{name: "offset past input", lexer: &Lexer{src: []byte{128}, off: 2}, wantMessage: "outside input bounds"},
+		{name: "negative offset", lexer: &Lexer{src: []byte{128}, off: -1}, wantMessage: "outside input bounds", wantOffset: -1},
+		{name: "offset past input", lexer: &Lexer{src: []byte{128}, off: 2}, wantMessage: "outside input bounds", wantOffset: 2},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -2879,8 +2880,8 @@ func TestScanBinaryEntryGuards(t *testing.T) {
 			if !strings.Contains(lexErr.Message, tt.wantMessage) {
 				t.Errorf("error message = %q, want substring %q", lexErr.Message, tt.wantMessage)
 			}
-			if tt.lexer != nil && tt.lexer.off != 0 {
-				t.Errorf("lexer offset = %d, want unchanged offset 0", tt.lexer.off)
+			if tt.lexer != nil && tt.lexer.off != tt.wantOffset {
+				t.Errorf("lexer offset = %d, want unchanged offset %d", tt.lexer.off, tt.wantOffset)
 			}
 		})
 	}
