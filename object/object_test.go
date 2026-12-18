@@ -2634,3 +2634,138 @@ func TestMultipleDictionariesShareCycleAfterOuterReplacementAndDelete(t *testing
 	if _, found, err := root.Delete(rootPeerKey); err != nil || !found { t.Fatalf("break root -> peer edge: found=%v err=%v", found, err) }
 	if _, found, err := peer.Delete(peerRootKey); err != nil || !found { t.Fatalf("break peer -> root edge: found=%v err=%v", found, err) }
 }
+
+
+func TestDictionaryCopyFromMutuallyReferencingSourceAndDestination(t *testing.T) {
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	destination, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	sourceToDestinationKey := Object{Kind: LiteralNameKind, Value: "destination"}
+	destinationToSourceKey := Object{Kind: LiteralNameKind, Value: "source"}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+
+	if err := source.Put(sourceToDestinationKey, Object{Kind: DictionaryKind, Value: destination}); err != nil { t.Fatal(err) }
+	if err := destination.Put(destinationToSourceKey, Object{Kind: DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom mutually referencing dictionaries: %v", err) }
+
+	copied, found, err := destination.Get(sourceToDestinationKey)
+	if err != nil || !found { t.Fatalf("Get copied destination edge: found=%v err=%v", found, err) }
+	self, ok := copied.Value.(*Dictionary)
+	if !ok || self != destination { t.Fatalf("copied edge should point to destination itself: %p (%T), want %p", self, copied.Value, destination) }
+
+	if err := self.Put(stateKey, Object{Kind: IntegerKind, Value: int64(17)}); err != nil { t.Fatal(err) }
+	state, found, err := destination.Get(stateKey)
+	if err != nil || !found || state.Value != int64(17) {
+		t.Fatalf("self-reference created by CopyFrom did not retain identity: %#v found=%v err=%v", state, found, err)
+	}
+	if _, found, err := destination.Delete(sourceToDestinationKey); err != nil || !found {
+		t.Fatalf("remove copied self-reference: found=%v err=%v", found, err)
+	}
+	if _, found, err := destination.Delete(destinationToSourceKey); err != nil || !found {
+		t.Fatalf("remove original reverse reference: found=%v err=%v", found, err)
+	}
+	if _, found, err := source.Delete(sourceToDestinationKey); err != nil || !found {
+		t.Fatalf("remove source -> destination reference: found=%v err=%v", found, err)
+	}
+}
+
+func TestDictionaryCopyFromPreservesDestinationOrderWithCyclicValues(t *testing.T) {
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	sourcePeer, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	sourceKey := Object{Kind: LiteralNameKind, Value: "shared"}
+	sourcePeerKey := Object{Kind: LiteralNameKind, Value: "owner"}
+	if err := source.Put(sourceKey, Object{Kind: DictionaryKind, Value: sourcePeer}); err != nil { t.Fatal(err) }
+	if err := sourcePeer.Put(sourcePeerKey, Object{Kind: DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+
+	destination, err := NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	destinationOnlyKey := Object{Kind: LiteralNameKind, Value: "local"}
+	if err := destination.Put(sourceKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(destinationOnlyKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom cyclic source: %v", err) }
+
+	entries := destination.Entries()
+	if len(entries) != 2 || entries[0].Key.Value != "shared" || entries[1].Key.Value != "local" {
+		t.Fatalf("CopyFrom changed destination insertion order: %#v", entries)
+	}
+	shared, found, err := destination.Get(sourceKey)
+	if err != nil || !found { t.Fatalf("Get shared cyclic value: found=%v err=%v", found, err) }
+	gotPeer, ok := shared.Value.(*Dictionary)
+	if !ok || gotPeer != sourcePeer { t.Fatalf("copied cyclic payload identity = %p (%T), want %p", gotPeer, shared.Value, sourcePeer) }
+	back, found, err := gotPeer.Get(sourcePeerKey)
+	if err != nil || !found { t.Fatalf("Get peer back edge: found=%v err=%v", found, err) }
+	backSource, ok := back.Value.(*Dictionary)
+	if !ok || backSource != source { t.Fatalf("peer back edge should retain source identity: %p (%T), want %p", backSource, back.Value, source) }
+
+	if _, found, err := source.Delete(sourceKey); err != nil || !found { t.Fatalf("break source -> peer edge: found=%v err=%v", found, err) }
+	if _, found, err := sourcePeer.Delete(sourcePeerKey); err != nil || !found { t.Fatalf("break peer -> source edge: found=%v err=%v", found, err) }
+}
+
+func TestDictionaryDeleteAndReinsertSameKeySeparatesOldAndNewReferences(t *testing.T) {
+	dictionary, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	key := Object{Kind: LiteralNameKind, Value: "node"}
+	oldNested, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	newNested, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	oldStateKey := Object{Kind: LiteralNameKind, Value: "old"}
+	newStateKey := Object{Kind: LiteralNameKind, Value: "new"}
+	if err := oldNested.Put(oldStateKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := newNested.Put(newStateKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(key, Object{Kind: DictionaryKind, Value: oldNested}); err != nil { t.Fatal(err) }
+
+	removed, found, err := dictionary.Delete(key)
+	if err != nil || !found { t.Fatalf("Delete old nested value: found=%v err=%v", found, err) }
+	if err := dictionary.Put(key, Object{Kind: DictionaryKind, Value: newNested}); err != nil { t.Fatalf("reinsert same key: %v", err) }
+
+	current, found, err := dictionary.Get(key)
+	if err != nil || !found { t.Fatalf("Get reinserted value: found=%v err=%v", found, err) }
+	currentNested, ok := current.Value.(*Dictionary)
+	if !ok || currentNested != newNested { t.Fatalf("reinserted identity = %p (%T), want new nested %p", currentNested, current.Value, newNested) }
+	oldReference, ok := removed.Value.(*Dictionary)
+	if !ok || oldReference != oldNested { t.Fatalf("deleted value identity = %p (%T), want old nested %p", oldReference, removed.Value, oldNested) }
+
+	if err := oldReference.Put(oldStateKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
+	if err := currentNested.Put(newStateKey, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
+	oldState, found, err := oldNested.Get(oldStateKey)
+	if err != nil || !found || oldState.Value != int64(10) { t.Fatalf("old reference mutation missing: %#v found=%v err=%v", oldState, found, err) }
+	newState, found, err := currentNested.Get(newStateKey)
+	if err != nil || !found || newState.Value != int64(20) { t.Fatalf("new reference mutation missing: %#v found=%v err=%v", newState, found, err) }
+	if oldNested == newNested { t.Fatal("old and new nested dictionaries unexpectedly alias") }
+}
+
+func TestDictionaryMixedArrayProcedureCycleRetainsNestedIdentity(t *testing.T) {
+	root, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	peer, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	rootKey := Object{Kind: LiteralNameKind, Value: "program"}
+	peerKey := Object{Kind: LiteralNameKind, Value: "root"}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+
+	array := Object{Kind: ArrayKind, Children: []Object{
+		{Kind: DictionaryKind, Value: peer},
+	}}
+	procedure := Object{Kind: ProcedureKind, Children: []Object{array}}
+	if err := root.Put(rootKey, procedure); err != nil { t.Fatal(err) }
+	if err := peer.Put(peerKey, Object{Kind: DictionaryKind, Value: root}); err != nil { t.Fatal(err) }
+
+	gotProcedure, found, err := root.Get(rootKey)
+	if err != nil || !found { t.Fatalf("Get procedure: found=%v err=%v", found, err) }
+	gotPeer, ok := gotProcedure.Children[0].Children[0].Value.(*Dictionary)
+	if !ok || gotPeer != peer { t.Fatalf("Procedure -> Array -> Dictionary identity = %p (%T), want %p", gotPeer, gotProcedure.Children[0].Children[0].Value, peer) }
+	back, found, err := gotPeer.Get(peerKey)
+	if err != nil || !found { t.Fatalf("Get peer -> root: found=%v err=%v", found, err) }
+	backRoot, ok := back.Value.(*Dictionary)
+	if !ok || backRoot != root { t.Fatalf("peer back-reference identity = %p (%T), want %p", backRoot, back.Value, root) }
+	if err := backRoot.Put(stateKey, Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+	state, found, err := root.Get(stateKey)
+	if err != nil || !found || state.Value != true { t.Fatalf("mixed cycle mutation not visible: %#v found=%v err=%v", state, found, err) }
+
+	if _, found, err := root.Delete(rootKey); err != nil || !found { t.Fatalf("remove procedure edge: found=%v err=%v", found, err) }
+	if _, found, err := peer.Delete(peerKey); err != nil || !found { t.Fatalf("break mixed cycle edge: found=%v err=%v", found, err) }
+}
