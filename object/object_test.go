@@ -9623,3 +9623,82 @@ func TestArrayAccessRestrictionsPreserveNestedDictionaryBoundaries(t *testing.T)
 		t.Fatalf("NoAccess Array changed nested Dictionary access to %v", nested.Access())
 	}
 }
+
+
+func TestProcedureNestedObjectsEnforceIndependentAccess(t *testing.T) {
+	nested, err := NewDictionary(1)
+	if err != nil {
+		t.Fatalf("NewDictionary nested: %v", err)
+	}
+	key := Object{Kind: LiteralNameKind, Value: "payload"}
+	if err := nested.Put(key, Object{Kind: IntegerKind, Value: int64(452)}); err != nil {
+		t.Fatalf("seed nested Dictionary: %v", err)
+	}
+	array := ArrayFrom([]Object{{Kind: DictionaryKind, Value: nested}})
+	procedure := Object{Kind: ProcedureKind, Children: []Object{
+		{Kind: ArrayKind, Value: array},
+		{Kind: DictionaryKind, Value: nested},
+	}}
+
+	source, err := NewDictionary(1)
+	if err != nil {
+		t.Fatalf("NewDictionary source: %v", err)
+	}
+	destination, err := NewDictionary(1)
+	if err != nil {
+		t.Fatalf("NewDictionary destination: %v", err)
+	}
+	procedureKey := Object{Kind: LiteralNameKind, Value: "procedure"}
+	if err := source.Put(procedureKey, procedure); err != nil {
+		t.Fatalf("store Procedure: %v", err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom Procedure wrapper: %v", err)
+	}
+
+	copied, found, err := destination.Get(procedureKey)
+	if err != nil || !found || copied.Kind != ProcedureKind || len(copied.Children) != 2 {
+		t.Fatalf("Get copied Procedure: %#v found=%v err=%v", copied, found, err)
+	}
+	copiedArray, ok := copied.Children[0].Value.(*Array)
+	if copied.Children[0].Kind != ArrayKind || !ok || copiedArray != array {
+		t.Fatalf("Procedure Array reference = %#v; want original Array %p", copied.Children[0], array)
+	}
+	copiedDictionary, ok := copied.Children[1].Value.(*Dictionary)
+	if copied.Children[1].Kind != DictionaryKind || !ok || copiedDictionary != nested {
+		t.Fatalf("Procedure Dictionary reference = %#v; want original Dictionary %p", copied.Children[1], nested)
+	}
+
+	// Procedure.Children exposes structural Object values, but the referenced
+	// mutable objects must still enforce their own independent permissions.
+	if err := array.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("restrict nested Array: %v", err)
+	}
+	if _, err := copiedArray.Get(0); err == nil {
+		t.Fatal("Procedure path bypassed ExecuteOnly Array read restriction")
+	}
+	values, err := copiedArray.ExecutableValues()
+	if err != nil || len(values) != 1 || values[0].Kind != DictionaryKind || values[0].Value != nested {
+		t.Fatalf("Procedure Array executable snapshot = %#v err=%v", values, err)
+	}
+
+	if err := nested.SetAccess(NoAccess); err != nil {
+		t.Fatalf("restrict nested Dictionary: %v", err)
+	}
+	if _, _, err := copiedDictionary.Get(key); err == nil {
+		t.Fatal("Procedure path bypassed NoAccess Dictionary restriction")
+	}
+	if _, _, err := values[0].Value.(*Dictionary).Get(key); err == nil {
+		t.Fatal("Array executable snapshot bypassed nested NoAccess Dictionary restriction")
+	}
+
+	if err := array.SetAccess(NoAccess); err != nil {
+		t.Fatalf("further restrict nested Array: %v", err)
+	}
+	if _, err := copiedArray.ExecutableValues(); err == nil {
+		t.Fatal("Procedure path bypassed NoAccess Array execution restriction")
+	}
+	if copied.Kind != ProcedureKind || copied.Children[0].Value != array || copied.Children[1].Value != nested {
+		t.Fatal("nested permission changes unexpectedly rewrote Procedure structural references")
+	}
+}
