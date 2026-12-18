@@ -1236,3 +1236,11 @@
 - [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-repeated-system-name-resolution-increment-231.md`.
 - [x] Kept tests in `lexer/lexer_test.go`; no new test file.
 - [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
+
+### Increment 232 — PLRM system-name table domain audit
+- [x] Audited `lexer/system_names.go` and the existing Lexer tests before adding coverage.
+- [x] Confirmed `TestPLRMSystemNameTableExhaustiveAssignedRanges` already covers all indices 0..480, the reserved 226..255 gap, non-empty resolved names, and out-of-domain 481 / MaxUint32.
+- [x] Confirmed `TestPLRMSystemNameTableIndices` explicitly checks the duplicate `cvs` entries at indices 48 and 49.
+- [x] Avoided duplicate tests and extra test files; no production change was warranted.
+- [x] Archived this audit in `docs/plans/2026-12-18-lexer-plrm-system-name-domain-increment-232.md`.
+- [ ] Local formatting, tests, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
