@@ -776,3 +776,13 @@
 - [x] 测试集中于 `parser/parser_test.go`，复用 `bosParserObject`；无新增测试文件、无生产代码修改。
 - [x] 增量计划归档：`docs/plans/2026-12-18-bos-empty-character-data-boundary-increment-177.md`。
 - [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
+
+
+### Increment 178 — BOS shared character storage end-to-end
+
+- [x] 审计共享字符区及序列末尾边界测试，补足实际 BOS 输入贯通 Parser 的覆盖。
+- [x] 新增 `TestParseBOSSharedCharacterStorageEndToEnd`：两个 String 引用相同 `[24,28)` 字符区，LiteralName 引用重叠后缀 `[26,28)`。
+- [x] 覆盖 BOS Token 128–131，断言 AST 为 `abcd`、`abcd`、`cd`。
+- [x] 字符数据恰好位于声明的 BOS 序列末尾；复用 `parser/parser_test.go` 中的 `bosParserObject`，无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-bos-shared-character-storage-increment-178.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
