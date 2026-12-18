@@ -2711,3 +2711,12 @@
 - Test commit: `0cbf43c65940510d24c0ad556a6b0ef02b8de5d2`.
 - Runtime validation: gofmt, focused VM tests, and `go test ./...` were not executed in this session; validation remains unverified.
 - CI: Go CI run `50362775720` and Runner Diagnostic run `50362775691` both failed; jobs `155368916134` and `155368900122` returned empty `steps: []`. No test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
+
+
+### Increment 319 — Dictionary stack rollback consistency
+- Added `TestExecuteDictionaryStackRollbackKeepsCurrentFindLookupConsistent` to existing `vm/vm_test.go`; no new test file or production changes.
+- The test combines repeated temporary references, `end`, `cleardictstack`, and an undefined-name failure; it asserts exact stack restoration, cleared unused backing slots, and consistent `Current`, `Find`, and `Lookup`. It then verifies successful cleanup restores the permanent base and outer lookup.
+- Plan: `docs/plans/2026-12-19-vm-dictionary-stack-rollback-consistency-increment-319.md`.
+- Test commit: `bbd54dee964e06c9afe5bee2669275d0f6f123be`.
+- Runtime validation: gofmt, focused VM test, and `go test ./...` were not executed in this session; validation remains unverified.
+- CI: Go CI run `50363178509` and Runner Diagnostic run `50363178386` both failed; jobs `155370318076` and `155370317261` returned empty `steps: []`. No test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
