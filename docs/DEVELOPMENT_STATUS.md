@@ -5839,3 +5839,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
 - [ ] CI 待查询。
 - 计划归档：docs/plans/2026-12-19-vm-array-empty-interval-increment-492.md。
+
+- Increment 492 CI 复查：Go CI #2226、Runner Diagnostic #1840 均失败（代码提交 6eaeba8c）。本地格式化和 Go 测试尚未执行，不标记通过，也不推断失败根因。
