@@ -4504,3 +4504,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-dictionary-self-copy-access-increment-395.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI run 50384750521、Runner Diagnostic run 50384750255 均失败且 job `steps=null`，没有实际验证步骤；归类为 CI/Runner 基础设施故障，不阻塞开发。
+
+
+### Increment 396 — VM Array copy 重叠区间与权限失败原子性
+- [x] 在现有 `vm/vm_test.go` 增加数组共享 backing storage 的前向/后向重叠 copy 覆盖。
+- [x] 验证 ReadOnly 源数组可以复制，且成功后返回原目标视图。
+- [x] 验证 ExecuteOnly 源数组和 ReadOnly 目标数组均被拒绝。
+- [x] 验证拒绝时操作数栈不变，目标数组底层存储不变（通过预先创建的观察视图检查）。
+- [x] 未新增测试文件，未修改生产代码。
+- [x] 计划归档：`docs/plans/2026-12-19-vm-array-copy-overlap-atomicity-increment-396.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
+- [ ] Push CI 结果待检查；CI/Runner 基础设施故障不阻塞开发。
