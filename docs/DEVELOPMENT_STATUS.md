@@ -5973,3 +5973,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：2d77f52136cd8df28f4bc3a3d3e1e63d1027aeeb。
 
 - Increment 501 CI 复查：Go CI Run 50411796415、Runner Diagnostic Run 50411796420 均失败；两个 Job 的 steps=null，日志下载均返回 BlobNotFound。根因未知。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
+
+
+## 2026-12-19 — Increment 502: putinterval 权限错误优先级
+- [x] managed Array 目标在读取目标内容、检查区间前检查写权限。
+- [x] String 目标在读取源内容、检查区间前检查写权限。
+- [x] 增加 Array/String 权限错误优先级测试：目标不可写同时区间越界。
+- [x] 增加 Array/String 权限错误优先级测试：目标不可写同时源不可读。
+- [x] 失败时检查三个操作数仍保留。
+- [x] 测试集中在既有 vm/vm_test.go。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-putinterval-access-precedence-increment-502.md。
+- 实现提交：b7c48162e63fd53b40601168ab58e2d7f2c6e204。
+- 测试提交：3416028552dd4cabd9c7b90396ed1bd1040cb5d7。
