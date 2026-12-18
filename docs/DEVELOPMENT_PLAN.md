@@ -462,3 +462,14 @@
 - [x] 增量计划及开发状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 140 — Lexer ASCII85 name, string, whitespace, and EOF boundaries
+
+- [x] 审计 ASCII85、名称、字符串、空白和 EOF 相关既有覆盖，选择未覆盖的相邻组合。
+- [x] 增加 ASCII85 紧邻 LiteralName 与 ImmediatelyEvaluatedName 的测试，断言值、原始文本和 Start / End 位置。
+- [x] 增加 ASCII85 紧邻普通字符串与十六进制字符串的测试，检查类型和值及精确跨度。
+- [x] 增加混合空白、注释和 LF / CR / CRLF 组合，验证后续名称位置及重复 EOF 稳定性。
+- [x] 复用 lexer/lexer_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划及开发状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
