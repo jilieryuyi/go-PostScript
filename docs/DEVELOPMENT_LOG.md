@@ -1447,3 +1447,10 @@
 - Assertions cover unique sequence clones, nested slice identity, cross-region edges, cycle closure, and source detachment.
 - No production-code change and no new test file. Plan: docs/plans/2026-12-18-parser-bos-multi-region-cross-graph-increment-210.md.
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
+
+
+### Increment 210 — CI failure diagnostics
+
+- Runner Diagnostic Run 50320662031 (#1383), Job 155222354612, and Go CI Run 50320661973 (#1769), Job 155222354991, completed with failure.
+- The Jobs API returned steps: null and logs_url: null for both jobs; no step-level failure or Go test output was available.
+- Local gofmt and Go tests were not executed; test status remains unverified. CI failure does not block further development.
