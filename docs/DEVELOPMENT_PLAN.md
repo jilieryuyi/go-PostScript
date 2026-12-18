@@ -454,3 +454,5 @@ go test -cover ./...
 - P1-12：在现有 `lexer/lexer_test.go` 新增 `TestLexNumericValuesOutsideImplementationRange`，从 Next() 入口覆盖合法数字拼写但超出实现范围时的 LexError 分支，并验证格式相似但语法无效的输入仍作为 Name。
 - 覆盖样例包括 radix uint64 溢出、decimal float64 溢出，以及 `1e+`、`1.2.3`、`16#GG`。未新增测试文件。
 - 本轮用例已编写但尚未执行；独立 coverprofile 未取得，Lexer/Parser 100% 仍未验收。
+
+- CI 复核：代码提交触发 Go CI Run #1358（`50245115475`），Job `154966782097` failure；Jobs API 返回 `steps=null`、`logs_url=null`，无可核验测试输出。该结果不作为源码测试失败或通过证据。
