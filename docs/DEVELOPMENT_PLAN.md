@@ -2056,3 +2056,12 @@
 - [x] Cover successful end + cleardictstack after rollback, confirming only systemdict/userdict remain and outer lookup becomes visible.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; runtime validation remains unverified in this session.
 - [x] CI follow-up: Go CI run `50363178509` and Runner Diagnostic run `50363178386` both failed; jobs `155370318076` and `155370317261` returned empty `steps: []`. No test command ran; runner/job startup infrastructure failure, not a code-test failure. Status/log updated.
+
+
+## Increment 320 — Dictionary stack capacity and nested-scope stress
+- [x] Audit existing capacity, repeated-reference, clear, and rollback coverage.
+- [x] Archive plan at `docs/plans/2026-12-19-vm-dictionary-stack-capacity-nested-scope-stress-increment-320.md`.
+- [x] Add `TestDictionaryStackMixedScopesAtCapacityReuseAndClearCycles` to existing `vm/vm_test.go`; no new test file.
+- [x] Cover permanent base + mixed/repeated temporary dictionaries at exact capacity, overflow operand preservation, end-based slot reuse, Current/Find/Lookup shadowing, and two clear/refill cycles with backing-slot cleanup.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; runtime validation remains unverified in this session.
+- [ ] Inspect final CI result and update status/log.
