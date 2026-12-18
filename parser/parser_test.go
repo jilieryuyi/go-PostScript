@@ -1304,7 +1304,7 @@ func TestParseHomogeneousArrayHonorsEnclosingCompositeDepth(t *testing.T) {
 	}{
 		{name: "array", prefix: []byte{'['}, suffix: []byte{']'}},
 		{name: "procedure", prefix: []byte{'{'}, suffix: []byte{'}'}},
-		{name: "dictionary", prefix: []byte{'<', '<'}, suffix: []byte{'>' , '>'}},
+		{name: "dictionary", prefix: []byte{'<', '<'}, suffix: []byte{'>', '>'}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
