@@ -11840,8 +11840,8 @@ func TestParseSharedCyclicBOSRootsAcrossTokens(t *testing.T) {
 			}
 		}
 
-		firstCycle := &program.Nodes[0].Children[0].Children[0].Children[0]
-		secondCycle := &program.Nodes[1].Children[0].Children[0].Children[0]
+		firstCycle := &program.Nodes[0].Children[0].Children[0].Children[0].Children[0]
+		secondCycle := &program.Nodes[1].Children[0].Children[0].Children[0].Children[0]
 		if firstCycle == secondCycle {
 			t.Fatal("independent BOS tokens unexpectedly share a cycle-closure AST node")
 		}
