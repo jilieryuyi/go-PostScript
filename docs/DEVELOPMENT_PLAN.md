@@ -1216,3 +1216,13 @@
 - [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-string-name-length-boundaries-increment-229.md`.
 - [x] Kept tests in `lexer/lexer_test.go`; no new test file.
 - [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
+
+
+### Increment 230 — BOS system-name resolver outcome matrix
+
+- [x] Audited resolver behavior and existing Type 3/6, executable-bit, unsigned-index, and unknown-index tests.
+- [x] Added a matrix distinguishing valid empty resolution from a false resolution carrying a non-empty string.
+- [x] Crossed both name object types, executable bit on/off, and all four BOS encodings; verified index, metadata, values, and error positions.
+- [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-system-name-resolver-contract-increment-230.md`.
+- [x] Kept tests in `lexer/lexer_test.go`; no new test file.
+- [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
