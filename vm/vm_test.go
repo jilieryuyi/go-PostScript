@@ -1218,3 +1218,18 @@ func TestConversionsAndAccessFailuresPreserveOperands(t *testing.T) {
 		})
 	}
 }
+
+
+func TestExecuteOnlyArrayRemainsExecutableButNotReadable(t *testing.T) {
+	array:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(73)}})
+	if err:=array.SetAccess(object.ExecuteOnly);err!=nil { t.Fatal(err) }
+	if _,err:=array.Values();err==nil { t.Fatal("execute-only array exposed readable values") }
+	if !array.CanExecute() { t.Fatal("execute-only array lost execute permission") }
+	context,_:=NewExecutionContext(8,2,100)
+	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),16)
+	if err!=nil { t.Fatal(err) }
+	program:=&object.Program{Objects:[]object.Object{{Kind:object.ArrayKind,Value:array,Executable:true}}}
+	if err:=interpreter.Execute(program);err!=nil { t.Fatalf("execute-only array failed to execute: %v",err) }
+	got,err:=context.OperandStack.Pop()
+	if err!=nil||got.Kind!=object.IntegerKind||got.Value!=int64(73) { t.Fatalf("execute-only array result = %#v, %v",got,err) }
+}
