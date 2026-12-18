@@ -20,7 +20,7 @@ Lock down the dictionary storage invariant that deleting an entry clears the vac
 - [x] Archive this incremental plan before implementation.
 - [x] Add `TestDictionaryDeleteClearsVacatedBackingSlots` to existing `object/object_test.go`.
 - [ ] Run gofmt, focused object test, and `go test ./...` if execution is available; otherwise retain unverified status.
-- [ ] Inspect GitHub Actions; CI failure does not block development.
+- [x] Inspect GitHub Actions: Go CI run 50359090076 and Runner Diagnostic run 50359089995 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
