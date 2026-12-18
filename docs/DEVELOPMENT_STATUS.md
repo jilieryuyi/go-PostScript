@@ -1083,3 +1083,13 @@
 - 核对发现 `.github/workflows/ci.yml` 的 push / pull_request paths 仍包含 `docs/**`，与“文档-only 不触发 Go 构建”的既有治理目标不一致。
 - 已移除两个事件过滤器中的 `docs/**`；Go 源码、go.mod/go.sum 和 workflow 变更仍会触发 CI。提交：`3570cd89786770e62bee9e82098ad7b88d6bdfec`。
 - 该修改只收敛文档归档噪声，不更改测试命令或覆盖率门禁。Lexer / Parser 真实覆盖率仍未测量，100% 未验收。
+
+
+## 2026-12-18 — Lexer 二进制扫描与对象序列解码增量 13
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-13.md`。
+- 静态复核 `lexer/binary.go`：standalone binary token 的整数、fixed-point、real、boolean、string、system name、homogeneous array；BOS normal/extended header、长度、记录、字符串/名称区和数组引用边界。
+- 静态复核系统名称 resolver、完整 uint32 索引、opaque payload 的 CR/LF/CRLF 跨 segment 行列状态。
+- 对照现有 `lexer/lexer_test.go` 专项测试，未发现可确认的独立缺口；不增加重复测试，不创建新测试文件。
+- 容器 Go 1.23.2 可用，但 GitHub checkout 因 DNS 无法解析 github.com 失败；未执行项目测试、Race 或 coverage。
+- Lexer / Parser 100% 语句覆盖率仍未测量、未验收。P13-01 至 P13-06、P13-09 已完成；P13-07、P13-08 未完成。
