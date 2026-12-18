@@ -5747,6 +5747,62 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 }
 
 
+func TestLexBOSExtendedHeaderCRLFSplitBoundaryRecovery(t *testing.T) {
+	tests := []struct {
+		name      string
+		tokenType byte
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// The initial three-byte header ends in CR. The first byte of
+			// the extended four-byte length is LF, so the CRLF pair crosses
+			// the two staged header reads. The length is oversized in both
+			// byte orders and fails after all seven header bytes are read.
+			source := []byte{tt.tokenType, 0, 0, '\r', '\n', 0, 0, 1, 't', 'a', 'i', 'l'}
+			lexer := New(source)
+
+			_, err := lexer.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) {
+				t.Fatalf("first Next() error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+			}
+			if !strings.Contains(lexErr.Message, "extended sequence length exceeds input size") {
+				t.Errorf("error message = %q, want extended-length bounds error", lexErr.Message)
+			}
+
+			token, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() after extended-header error: %v", err)
+			}
+			if token.Kind != Name || token.Text != "tail" || token.Value != "tail" {
+				t.Fatalf("recovery token = %#v, want Name(\"tail\")", token)
+			}
+			if token.Start != (Position{Offset: 8, Line: 2, Column: 4}) ||
+				token.End != (Position{Offset: 12, Line: 2, Column: 8}) {
+				t.Errorf("recovery token positions = %+v..%+v, want offset 8..12 at 2:4..2:8", token.Start, token.End)
+			}
+
+			eof, err := lexer.Next()
+			if err != nil || eof.Kind != EOF {
+				t.Fatalf("Next() after recovery token = %#v, error = %v; want EOF", eof, err)
+			}
+			repeated, err := lexer.Next()
+			if err != nil || repeated.Kind != EOF || repeated.Start != eof.Start || repeated.End != eof.End {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeated, err, eof.Start)
+			}
+		})
+	}
+}
+
 func TestLexBOSLateRecordDecodeErrorsRollbackPayload(t *testing.T) {
 	tests := []struct {
 		name      string
