@@ -1584,3 +1584,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 systemdict / userdict 操作符；系统字典内的 OperatorKind 直接分派到注册表，避免名称解析重复计费。
 - 在 vm/vm_test.go 增加初始化、内置运算符、访问操作符和自定义字典栈保留测试；未新增测试文件。
 - 增量计划已归档。未执行 Go 测试、gofmt、race、vet、fuzz 或 coverprofile，不宣称通过。
+
+
+## 2026-12-18 — VM exec and bind semantics increment 81
+
+- 更正过程对象执行模型：ProcedureKind 字面量保留在 operand stack，`exec` 或 executable name 调用才展开过程体；执行栈批量调度预检容量，避免容量不足时部分压入。
+- 新增可执行数组调度、`exec` 和递归 `bind`；bind 只将解析为 OperatorKind 的可执行名称固化为运算符对象。
+- 新增测试覆盖过程字面量、显式 exec、字典过程调用、可执行数组、嵌套绑定、绑定后遮蔽稳定性和失败路径；仍集中在 vm/vm_test.go。
+- 计划已归档。尚未执行 gofmt、Go 测试、race、vet、fuzz 或 coverprofile，不宣称通过。
