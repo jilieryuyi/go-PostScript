@@ -2984,7 +2984,7 @@ Lock down rejection behavior for all directed cross-type combinations among Arra
 - [x] Reuse `vm/vm_test.go`; no new test file.
 - [x] Update cumulative plan, status, log, and standalone increment archive.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; execution not yet verified.
-- [ ] Inspect push CI; CI/Runner failures remain non-blocking.
+- [x] Push CI 已检查：Go CI run 50389192300 与 Runner Diagnostic run 50389192266 均已触发，检查时仍为 queued，job `steps=null`，尚未执行测试步骤；CI/Runner 故障不阻塞开发。
 
 ## Validation targets
 - All six mismatched type pairs are rejected.
