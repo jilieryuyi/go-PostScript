@@ -5829,3 +5829,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 计划归档：docs/plans/2026-12-19-vm-array-putinterval-overlap-increment-491.md。
 
 - Increment 491 CI 复查：Go CI #2225、Runner Diagnostic #1839 均失败（代码提交 ed50c688）。本地格式化和 Go 测试尚未执行，不标记通过，也不推断失败根因。
+
+
+## 2026-12-19 — Increment 492: Array 空区间边界
+- [x] 在既有 vm/vm_test.go 覆盖 managed/inline 数组的 getinterval(len, 0)。
+- [x] 覆盖 managed 空视图的二次 Slice。
+- [x] 覆盖末尾位置的空源 putinterval，验证操作数消费和原数组不变。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-array-empty-interval-increment-492.md。
