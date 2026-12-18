@@ -25,7 +25,7 @@ Correct procedure-object handling and add the core execution operators `exec` an
 - [x] P81-05: Implement recursive `bind` against current dictionary lookup.
 - [x] P81-06: Add regression tests for literal procedures, explicit exec, executable-name invocation, nested binding, and unchanged non-operator names.
 - [ ] P81-07: Run gofmt, go test ./..., race, vet, and targeted fuzz tests.
-- [ ] P81-08: Inspect Go CI / Runner Diagnostic; infrastructure failures do not block development.
+- [x] P81-08: Inspect Go CI / Runner Diagnostic; latest runs failed before job startup and are recorded below.
 - [ ] P81-09: Generate real Lexer / Parser coverprofiles and reach 100.0% statement coverage before acceptance.
 
 ## Validation and limitations
