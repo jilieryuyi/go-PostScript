@@ -4353,3 +4353,12 @@
 - Plan archived at `docs/plans/2026-12-19-object-array-string-payload-identity-increment-457.md`.
 - No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
 - Push workflow lookup returned no runs; CI status unavailable.
+
+
+### Increment 458 — Array snapshots preserve structural Children sharing
+- Added `TestArraySnapshotsPreserveStructuralChildrenSharing` to `object/object_test.go`.
+- Covered detached top-level Object slots, shared structural Children backing storage, child mutation/replacement visibility, and Values/ExecutableValues access boundaries.
+- Test commit: `d82cb56075ee83f46b55adc25ff84c993b6dc4ad`.
+- Plan archived at `docs/plans/2026-12-19-object-array-structural-children-snapshot-increment-458.md`.
+- No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
+- Push workflow lookup returned no runs; CI status unavailable.
