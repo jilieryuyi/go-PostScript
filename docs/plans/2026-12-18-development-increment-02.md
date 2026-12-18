@@ -36,3 +36,10 @@
 3. 一旦获得执行环境，先运行 gofmt 与 go test ./...，再分别生成 Lexer/Parser coverprofile。
 4. 根据真实未覆盖语句集中补测，随后执行 Race、Fuzz、Vet。
 5. 每轮继续增量归档计划、状态和开发日志。任何未运行项目都保留“待执行/未测量”状态。
+
+
+## 提交后 CI 复核（2026-12-18）
+
+- Parser 集成测试提交 `34bcbb4d47cbd4793aae213c81fe36f7358e73f5` 对应 Go CI Run `50276995768`（#1570），Job `155073338177` completed/failure，Jobs API 返回 `steps=null`。
+- 同提交 Runner Diagnostic Run `50276995719` 的 Job `155073337142` 同样 failure 且 `steps=null`。
+- 没有可观察的 checkout、Go setup、gofmt、go test 或 coverprofile 步骤；测试状态仍为“已编写、未执行”。CI 故障不阻断后续静态开发。
