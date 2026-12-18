@@ -3757,3 +3757,11 @@
 - gofmt and Go tests have not yet been executed; validation remains unverified.
 
 - CI follow-up: Go CI run 50386139778 and Runner Diagnostic run 50386139704 both failed with job `steps=null`; no validation steps ran. CI failure is infrastructure-related, not evidence of a test failure. Local gofmt and test execution remain unverified.
+
+
+### Increment 401 — VM `n copy` 计数边界与失败原子性
+- Audited integer-count validation: malformed payloads are rejected before mutation; count bounds are checked before int conversion; zero count consumes only the count operand.
+- Added regression coverage for zero count at full stack capacity, negative count, count exceeding available operands, and malformed IntegerKind payload. Every invalid case asserts the operand stack remains unchanged.
+- Reused the existing VM copy test; no new test file or production change.
+- Plan archive: `docs/plans/2026-12-19-vm-copy-count-boundaries-increment-401.md`.
+- gofmt and Go tests have not yet been executed; validation remains unverified.
