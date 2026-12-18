@@ -25,3 +25,9 @@ Lock down the dictionary storage invariant that deleting an entry clears the vac
 
 ## Validation
 The test directly verifies the vacated `Entry` is the zero value after both middle and tail deletion, while logical dictionary contents and capacity remain consistent.
+
+
+## CI follow-up
+- Go CI run 50359090076 and Runner Diagnostic run 50359089995 both concluded `failure`.
+- Jobs 155356121825 and 155356120767 returned `steps: null`; log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
+- Local gofmt, focused object test, and `go test ./...` remain unexecuted/unverified.
