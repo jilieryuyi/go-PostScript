@@ -13,7 +13,7 @@ Verify that nested Dictionary references survive multiple shallow CopyFrom hops,
 - [x] Verify mutations to the replacement remain isolated from the original nested Dictionary.
 - [x] Keep production code unchanged and tests grouped in object/object_test.go.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified in this environment.
-- [ ] Inspect push CI; infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Go CI run 50380244514 and Runner Diagnostic run 50380244531 failed with empty job step lists; no test command executed, classify as runner infrastructure failure and continue.
 
 ## Scope
 Test-only increment documenting shallow reference identity across multiple CopyFrom operations and explicit reconciliation after top-level replacement.
