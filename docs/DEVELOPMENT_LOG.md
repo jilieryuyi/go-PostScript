@@ -783,3 +783,14 @@
 - Plan: docs/plans/2026-12-18-bos-cycle-closing-array-attributes-increment-155.md.
 - Test commit: ab84f62bcdfd78f433ec861c47cc1f5557d95b64.
 - Go commands and coverage remain unexecuted in this environment.
+
+
+### Increment 156 — BOS depth budget across ASCII composite kinds
+
+- Added TestParseBOSDepthBudgetAcrossAllASCIICompositeKinds.
+- Exercises BOS subsidiary-array depth under enclosing ASCII Array, Procedure, and Dictionary.
+- Each case checks below-boundary failure, source position, parser rollback, cached error identity, and exact-boundary success with AST structure.
+- Reused parser/parser_test.go; no production changes or additional test files.
+- Plan: docs/plans/2026-12-18-bos-depth-across-ascii-composites-increment-156.md.
+- Test commit: f53a012081abde7407fdb9c2b3184c80706c010e.
+- Formatting, Go tests, race/vet and coverage remain unexecuted in this environment.
