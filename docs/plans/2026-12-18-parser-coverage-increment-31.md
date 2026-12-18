@@ -25,3 +25,9 @@ The fuzz input is bounded to 4096 bytes per case. No production code or addition
 ## Verification boundary
 
 Fuzz target code is committed, but no Go execution is implied. Lexer / Parser tests, fuzz campaigns, Race, Vet, and coverprofiles remain pending. The 100% Lexer / Parser statement-coverage target remains unmeasured and unaccepted.
+
+### Increment 31 runner check
+
+- Go CI #1416 (Run `50253480490`) and Runner Diagnostic #809 (Run `50253480294`) both failed with `steps=null` and `logs_url=null`.
+- No Go checkout, setup, unit test, fuzz, or coverage command is evidenced. This is a runner startup failure, not a source test result.
+- No retry was issued for these no-step jobs. L31-06 remains pending.
