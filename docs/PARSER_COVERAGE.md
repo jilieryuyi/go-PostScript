@@ -1,3 +1,9 @@
+### Increment 91 — exact CI evidence
+
+- Go CI Run `50286450124` (#1605), Job `155105505945`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Runner Diagnostic Run `50286450116` (#1219), Job `155105504853`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go test output or coverage profile is available. Test code remains execution-unverified; Parser/Lexer 100% statement coverage remains unmeasured and unaccepted.
+
 ## 2026-12-18 — Overlapping BOS nested-reference independence increment 91
 
 - Strengthened `TestParseBinaryObjectSequenceOverlappingArrayRanges`: overlapping top-level array ranges now share a nested Type 9 array record, itself referencing integer 11.
