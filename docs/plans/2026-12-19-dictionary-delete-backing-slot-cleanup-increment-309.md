@@ -18,10 +18,10 @@ Lock down the dictionary storage invariant that deleting an entry clears the vac
 ## Checklist
 - [x] Audit existing dictionary storage, deletion, capacity, and insertion-order tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused backing-slot cleanup regression to `object/object_test.go`.
+- [x] Add `TestDictionaryDeleteClearsVacatedBackingSlots` to existing `object/object_test.go`.
 - [ ] Run gofmt, focused object test, and `go test ./...` if execution is available; otherwise retain unverified status.
 - [ ] Inspect GitHub Actions; CI failure does not block development.
-- [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 The test directly verifies the vacated `Entry` is the zero value after both middle and tail deletion, while logical dictionary contents and capacity remain consistent.
