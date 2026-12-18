@@ -10,10 +10,14 @@ Harden the new Array/String PutRange APIs at integer boundaries and prove overla
 - [x] Add UTF-8 byte-range test proving byte offsets and unchanged surrounding bytes.
 - [x] Add empty-range-at-end and maximal-index rejection tests.
 - [ ] Run gofmt, go test ./object, go test ./vm, and go test ./....
-- [ ] Inspect CI and record outcome.
+- [x] Inspect CI and record outcome.
 
 ## Semantics
 PutRange is byte-indexed for String and element-indexed for Array. Invalid requests must not mutate storage. Overlapping source/destination slices must retain Go copy's overlap-safe semantics.
 
 ## Validation
 Do not mark tests passed unless executed. CI failures do not block subsequent increments.
+
+## CI and local validation
+- Go CI Run `50412499338` and Runner Diagnostic Run `50412498986` both failed. Both jobs returned `steps=null`; log downloads returned `BlobNotFound`. Root cause is unavailable.
+- Local `gofmt`, `go test ./object`, `go test ./vm`, and `go test ./...` were not executed. No test pass is claimed.
