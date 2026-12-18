@@ -11610,3 +11610,83 @@ func TestParseRepeatedBOSTokensResetCycleExpansionState(t *testing.T) {
 		t.Errorf("parser state after success = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
+
+
+// TestParseOverlappingBOSTokensIsolatesSuccessFromLaterFailure verifies that
+// sequential BOS tokens backed by overlapping object-table views do not let a
+// later malformed record corrupt an earlier successful AST or cursor state.
+func TestParseOverlappingBOSTokensIsolatesSuccessFromLaterFailure(t *testing.T) {
+	backing := []lexer.BinaryObject{
+		{Type: 1, Value: int64(73)},
+		{Type: 1, Value: "malformed second-token integer"},
+	}
+	firstSequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       backing[0:1:2],
+	}
+	secondSequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       backing[1:2:2],
+	}
+	firstStart := lexer.Position{Offset: 12, Line: 2, Column: 4}
+	firstEnd := lexer.Position{Offset: 20, Line: 2, Column: 12}
+	secondStart := lexer.Position{Offset: 35, Line: 4, Column: 6}
+	secondEnd := lexer.Position{Offset: 43, Line: 4, Column: 14}
+	p := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: firstSequence, Start: firstStart, End: firstEnd},
+		{Kind: lexer.BinaryObjectSequence, Value: secondSequence, Start: secondStart, End: secondEnd},
+		{Kind: lexer.EOF},
+	})
+
+	firstSnapshot := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	secondSnapshot := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	firstFull := firstSnapshot.Objects[:cap(firstSnapshot.Objects)]
+	secondFull := secondSnapshot.Objects[:cap(secondSnapshot.Objects)]
+	if &firstFull[1] != &secondFull[0] {
+		t.Fatal("overlapping BOS token views lost their shared snapshot backing")
+	}
+	if &firstFull[0] == &backing[0] || &secondFull[0] == &backing[1] {
+		t.Fatal("BOS snapshot still aliases caller-owned object storage")
+	}
+
+	firstNode, firstErr := p.parseObject()
+	if firstErr != nil {
+		t.Fatalf("first parseObject() error = %v, want success", firstErr)
+	}
+	if p.pos != 1 || firstNode.Kind != ArrayNode || len(firstNode.Children) != 1 {
+		t.Fatalf("first parse result/state = %#v, pos %d; want one-node array and cursor 1", firstNode, p.pos)
+	}
+	firstLeaf := firstNode.Children[0]
+	if firstLeaf.Kind != AtomNode || firstLeaf.Token.Kind != lexer.Integer || firstLeaf.Token.Value != int64(73) {
+		t.Fatalf("first BOS leaf = %#v, want integer 73", firstLeaf)
+	}
+	if firstNode.Token.Start != firstStart || firstNode.Token.End != firstEnd {
+		t.Errorf("first BOS span = %+v..%+v, want %+v..%+v", firstNode.Token.Start, firstNode.Token.End, firstStart, firstEnd)
+	}
+
+	_, secondErr := p.parseObject()
+	syntaxErr, ok := secondErr.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary integer object has invalid payload" {
+		t.Fatalf("second parseObject() error = %#v, want malformed integer SyntaxError", secondErr)
+	}
+	if syntaxErr.Position != secondStart {
+		t.Errorf("second error position = %+v, want second BOS start %+v", syntaxErr.Position, secondStart)
+	}
+	if p.pos != 1 {
+		t.Errorf("cursor after second-token failure = %d, want 1", p.pos)
+	}
+
+	_, repeatedErr := p.parseObject()
+	if repeatedErr == nil || repeatedErr.Error() != secondErr.Error() {
+		t.Errorf("repeated second parseObject() error = %v, want stable error %v", repeatedErr, secondErr)
+	}
+	if p.pos != 1 {
+		t.Errorf("cursor after repeated second-token failure = %d, want 1", p.pos)
+	}
+	if got := firstNode.Children[0].Token.Value; got != int64(73) {
+		t.Errorf("later BOS failure changed first AST leaf to %#v, want int64(73)", got)
+	}
+	if got := backing[1].Value; got != "malformed second-token integer" {
+		t.Errorf("parser mutated caller-owned second object to %#v", got)
+	}
+}
