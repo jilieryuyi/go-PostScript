@@ -8473,3 +8473,107 @@ func TestDictionaryOperatorsEnforceAccessThroughCanonicalKeyAliases(t *testing.T
 		})
 	}
 }
+
+
+func TestDictionaryOperatorsRespectReadOnlyInnerScopeForLoadWhereAndStore(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(12, 6, 100)
+	if err != nil { t.Fatal(err) }
+	outer, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	inner, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	key := object.Object{Kind: object.StringKind, Value: "scope_permission"}
+	alias := object.Object{Kind: object.LiteralNameKind, Value: "scope_permission"}
+	outerValue := object.Object{Kind: object.IntegerKind, Value: int64(10)}
+	innerValue := object.Object{Kind: object.IntegerKind, Value: int64(20)}
+	if err := outer.Put(key, outerValue); err != nil { t.Fatal(err) }
+	if err := inner.Put(alias, innerValue); err != nil { t.Fatal(err) }
+	if err := inner.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(outer); err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(inner); err != nil { t.Fatal(err) }
+
+	// A readable inner binding shadows the outer binding for load and where.
+	if err := context.OperandStack.Push(object.Object{Kind: object.NameKind, Value: "scope_permission", Executable: true}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("load", context); err != nil { t.Fatalf("load from ReadOnly inner scope: %v", err) }
+	loaded, err := context.OperandStack.Pop()
+	if err != nil || loaded.Value != int64(20) { t.Fatalf("load result = %#v err=%v", loaded, err) }
+
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	if err := registry.Execute("where", context); err != nil { t.Fatalf("where in ReadOnly inner scope: %v", err) }
+	found, _ := context.OperandStack.Pop()
+	foundDictionary, _ := context.OperandStack.Pop()
+	if found.Kind != object.BooleanKind || found.Value != true || foundDictionary.Value != inner {
+		t.Fatalf("where result = dictionary %#v, found %#v; want inner dictionary", foundDictionary, found)
+	}
+
+	// Store must fail on the nearest ReadOnly binding, not mutate the outer one.
+	replacement := object.Object{Kind: object.IntegerKind, Value: int64(30)}
+	if err := context.OperandStack.Push(alias); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(replacement); err != nil { t.Fatal(err) }
+	beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+	beforeInner, beforeOuter := inner.Entries(), outer.Entries()
+	if err := registry.Execute("store", context); err == nil {
+		t.Fatal("store unexpectedly modified a ReadOnly inner binding")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+		t.Fatal("failed store changed operand stack")
+	}
+	if !reflect.DeepEqual(inner.Entries(), beforeInner) || !reflect.DeepEqual(outer.Entries(), beforeOuter) {
+		t.Fatal("failed store changed inner or outer dictionary")
+	}
+
+	// A missing key is still defined in the current (inner) scope, where the
+	// ReadOnly permission rejects the write without falling back to outer.
+	missing := object.Object{Kind: object.LiteralNameKind, Value: "new_inner_key"}
+	if err := context.OperandStack.Push(missing); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(replacement); err != nil { t.Fatal(err) }
+	beforeOperands = append([]object.Object(nil), context.OperandStack.values...)
+	if err := registry.Execute("store", context); err == nil {
+		t.Fatal("store unexpectedly defined a missing key in ReadOnly inner scope")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+		t.Fatal("failed missing-key store changed operand stack")
+	}
+	if _, found, err := outer.Get(missing); err != nil || found {
+		t.Fatalf("missing key leaked into outer scope: found=%v err=%v", found, err)
+	}
+}
+
+func TestDictionaryStoreCapacityAndInvalidKeyFailuresAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name string
+		key object.Object
+	}{
+		{"capacity", object.Object{Kind: object.LiteralNameKind, Value: "not_present"}},
+		{"invalid-null-key", object.Object{Kind: object.NullKind}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 40)
+			if err != nil { t.Fatal(err) }
+			dictionary, err := object.NewDictionary(1)
+			if err != nil { t.Fatal(err) }
+			existing := object.Object{Kind: object.LiteralNameKind, Value: "already_full"}
+			if err := dictionary.Put(existing, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+			if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+			value := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+			if err := context.OperandStack.Push(tc.key); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+			beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+			beforeEntries := dictionary.Entries()
+			if err := registry.Execute("store", context); err == nil {
+				t.Fatalf("store unexpectedly succeeded for %s", tc.name)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+				t.Fatalf("%s failure changed operands", tc.name)
+			}
+			if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) {
+				t.Fatalf("%s failure changed dictionary", tc.name)
+			}
+			if dictionary.Len() != dictionary.Capacity() {
+				t.Fatalf("%s failure changed dictionary length/capacity: %d/%d", tc.name, dictionary.Len(), dictionary.Capacity())
+			}
+		})
+	}
+}
