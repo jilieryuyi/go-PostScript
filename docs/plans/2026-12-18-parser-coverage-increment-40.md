@@ -19,3 +19,9 @@
 ## Verification boundary
 
 The test source and documentation are committed and read back from GitHub. Go tests and coverprofile have not run. Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
+
+
+## Runner outcome and review correction
+
+- Go CI #1427 (run 50256220436) failed before runner allocation; Jobs API reports runner_id=0 and steps=[]. No Go test or coverprofile command ran. P40-06 remains pending.
+- Review correction: the zero-length ordinary Type 3 case is explicitly named "empty ordinary literal name" to match its default Executable=false metadata. This is a test-label clarification only.
