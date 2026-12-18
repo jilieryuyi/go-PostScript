@@ -1102,3 +1102,13 @@
 - 交叉核对 Parser atom payload 类型与执行属性矩阵；现有集中测试已有对应正反例，本轮未发现可确认的独立缺口。
 - Runner Diagnostic Run #677（`50248898843`）Job `154979171281` failure，steps/logs 均为空；本地 Go 1.23.2 环境 checkout 因 github.com DNS 失败。
 - 未运行项目测试、Race、Fuzz、Vet，未生成 Lexer / Parser coverprofile；语句覆盖率仍未测量，100% 未验收。
+
+
+## 2026-12-18 — Parser BOS 编码名称属性夹具修复增量 15
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-15.md`。
+- 静态复核 Parser BOS 对象类型、payload/Length metadata、执行属性、引用图、循环深度及失败路径清理。
+- 发现 `TestBinaryObjectNodeExecutableAttributeMatrix` 三条 EncodedSystemName 夹具缺少 BOS 要求的 `Length: ^uint16(0)`；已在现有 `parser/parser_test.go` 修正，未增加测试文件、未修改生产逻辑。
+- 修复提交：`560abbd34403ab7d82c97a41e0047205027ed288`。
+- Go CI #1401 / Runner Diagnostic #682 Job 均在步骤启动前失败（steps/logs 为空）；修复尚无实际测试执行证据。
+- Lexer / Parser coverage 未测量，100% 未验收。
