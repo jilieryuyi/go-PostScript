@@ -967,3 +967,58 @@ func TestDictionaryRealKeysHandleInfinityAndAdjacentFloats(t *testing.T) {
 	}
 }
 
+func TestDictionaryCopyFromEmptyAndZeroCapacityBoundaries(t *testing.T) {
+	emptySource, err := NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := Object{Kind: LiteralNameKind, Value: "first"}
+	second := Object{Kind: LiteralNameKind, Value: "second"}
+	if err := destination.Put(first, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(second, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+
+	before := destination.Entries()
+	if err := destination.CopyFrom(emptySource); err != nil {
+		t.Fatalf("copy empty source into populated destination: %v", err)
+	}
+	after := destination.Entries()
+	if !reflect.DeepEqual(after, before) {
+		t.Fatalf("empty-source copy changed destination: got %#v, want %#v", after, before)
+	}
+
+	emptyDestination, err := NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := emptyDestination.CopyFrom(emptySource); err != nil {
+		t.Fatalf("copy empty source into zero-capacity destination: %v", err)
+	}
+	if emptyDestination.Len() != 0 || emptyDestination.Capacity() != 0 || len(emptyDestination.Entries()) != 0 {
+		t.Fatalf("zero-capacity empty copy changed destination: len=%d cap=%d entries=%#v",
+			emptyDestination.Len(), emptyDestination.Capacity(), emptyDestination.Entries())
+	}
+
+	nonEmptySource, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := nonEmptySource.Put(first, Object{Kind: IntegerKind, Value: int64(99)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := emptyDestination.CopyFrom(nonEmptySource); err == nil {
+		t.Fatal("copy non-empty source into zero-capacity destination succeeded")
+	}
+	if emptyDestination.Len() != 0 || emptyDestination.Capacity() != 0 || len(emptyDestination.Entries()) != 0 {
+		t.Fatalf("failed zero-capacity copy mutated destination: len=%d cap=%d entries=%#v",
+			emptyDestination.Len(), emptyDestination.Capacity(), emptyDestination.Entries())
+	}
+}
+
