@@ -117,3 +117,14 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 
 - Go CI Run 50327001342 / Job 155244466172 and Runner Diagnostic Run 50327001385 / Job 155244465242 failed with empty step arrays and no actionable logs.
 - Local execution and coverage remain unverified; no passing test result or coverage percentage is claimed.
+
+
+## Increment 227 — BOS exhaustive array-reference range matrix
+
+- [x] Added `TestLexBOSArrayReferenceExhaustiveSmallRangeMatrix`.
+- [x] Enumerates start and length values from 0 through 7 against a five-record region (256 combinations across four BOS encodings).
+- [x] Confirms non-empty half-open ranges are accepted exactly when they remain within the record region.
+- [x] Confirms empty arrays retain their specified ignored-offset behavior.
+- [x] Confirms out-of-range cases return a BOS-positioned `*LexError`.
+- [x] Tests remain in `lexer/lexer_test.go`; no new test file.
+- [ ] Local gofmt, test execution, and coverage remain unverified.
