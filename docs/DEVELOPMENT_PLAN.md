@@ -2154,3 +2154,13 @@
 - 测试提交：`4b3e3806c91a501e919228732107f77832d0d662`。
 
 - [x] Increment 339 CI diagnosis: Go CI run `50370160724` and Runner Diagnostic run `50370160762` failed with empty steps/logs; no Go test command ran.
+
+
+## Increment 340 — 复合对象共享关系与替换生命周期
+- [x] 测试两个 Entry 共享同一 Array Children 底层存储时的可见性。
+- [x] 测试 Procedure -> Array 多层嵌套通过 Entries 快照修改后的共享效果。
+- [x] 测试 Put 替换和 Delete 后，外部持有的旧复合对象仍然有效，且不污染新关联值。
+- [x] 测试继续集中在 `object/object_test.go`，未新增测试文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-composite-sharing-lifetime-increment-340.md`。
+- 测试提交：`91435b8ac2351d64da23402111867a9c8cf3efd6`。
