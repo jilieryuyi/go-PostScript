@@ -773,3 +773,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Go CI #1409 与 Runner Diagnostic #739 均在无 steps / 无 logs 状态下失败；没有 Go 测试或 coverage 执行证据。
 - Parser / Lexer 语句覆盖率仍未测量，100% 未验收；不重复重试无步骤 Job。
+
+## 2026-12-18 — Parser binary-sequence fallback graph-clone coverage increment 25
+
+- 补充 `cloneTokenValueWithSeen` 对 `*BinaryObjectSequence` 的 fallback 图克隆用例。
+- 覆盖对象 slice 容量尾部、共享 clone identity、嵌套可变 byte payload 隔离，以及 capacity-tail 中递归回指到 clone 的场景。
+- 该用例尚未通过 Go 命令执行；未取得 coverprofile，不据此宣称覆盖率提升或 100% 达标。
