@@ -1,3 +1,10 @@
+## 2026-12-18 — Lexer 静态交叉审计
+
+- 审查 Lexer.Next/All、名称/字符串/Hex/ASCII85、数字语法、源位置推进、二进制 token 入口及相关测试。
+- 现有 `lexer/lexer_test.go` 已集中覆盖主要词法边界。本轮补充 `advanceN` nil receiver no-op 断言，没有新增测试文件。
+- 代码测试提交：`864ec500668fd966254973cebb57412b020de436`。
+- 本轮尚未运行 Go 测试，未生成覆盖率报告。Lexer/Parser 100% 目标仍未验收；P1-04、P1-06、P1-07 保持待执行。
+
 ## 2026-12-18 — Parser cursor/depth 静态交叉审计
 
 - 复核现有 `TestParseDefaultDepthForNonPositiveLimit` 后确认其只验证浅层成功；新增 `TestNewWithMaxDepthNonPositiveUsesDefaultLimit` 补齐 256/257 层边界，避免把原有浅层用例误判为完整边界覆盖。
