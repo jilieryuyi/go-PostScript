@@ -5909,3 +5909,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：f004ae75f931eddb2cb24b479c1e5771dd8833ca。
 
 - Increment 497 CI 复查：Go CI Run 50411023776、Runner Diagnostic Run 50411023860 均失败；两个 Job 的 steps=null，日志下载均返回 BlobNotFound。无法确认失败根因。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
+
+
+## 2026-12-19 — Increment 498: putinterval 空区间、自引用与容量边界
+- [x] 覆盖 managed / inline Array 空源区间。
+- [x] 覆盖空 Array 目标与空源组合。
+- [x] 覆盖 String 空源及空目标组合。
+- [x] 覆盖同一 managed Array 引用作为源和目标。
+- [x] 覆盖同一 String 引用作为源和目标。
+- [x] 覆盖容量受限且容量不同的 inline Array 重叠切片。
+- [x] 所有成功用例检查操作数消费及底层内容。
+- [x] 测试集中在既有 vm/vm_test.go，无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-putinterval-empty-self-reference-capacity-increment-498.md。
+- 测试提交：be10f355f39371ba183977745ea8b6905c3051dd。
