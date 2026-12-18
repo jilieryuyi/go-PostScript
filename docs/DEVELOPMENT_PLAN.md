@@ -2259,4 +2259,4 @@
 - [x] Verify exact-capacity merge and atomic rejection of NaN source keys, including backing storage stability.
 - [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
 - [x] Archive plan: docs/plans/2026-12-19-dictionary-numeric-extreme-copy-boundaries-increment-369.md.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] CI Go run 50378012008 and Runner Diagnostic run 50378012126 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
