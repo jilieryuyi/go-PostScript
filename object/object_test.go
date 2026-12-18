@@ -6215,3 +6215,91 @@ func TestDictionaryCopyFromNilOperandsAndAccessFailuresPreserveDestinationState(
 		})
 	}
 }
+
+
+// TestDictionaryDeleteNumericAliasThenCopyFromDeduplicatesAndReinsertsAtTail
+// exercises the combined delete/reinsert and legacy-alias merge lifecycle.
+func TestDictionaryDeleteNumericAliasThenCopyFromDeduplicatesAndReinsertsAtTail(t *testing.T) {
+	dictionary, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	integerKey := Object{Kind: IntegerKind, Value: int64(7)}
+	realKey := Object{Kind: RealKind, Value: float64(7)}
+	markerKey := Object{Kind: LiteralNameKind, Value: "marker"}
+	tailKey := Object{Kind: LiteralNameKind, Value: "tail"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(key, v Object) Entry { return Entry{Key: key, Value: v} }
+	assertEntries := func(label string, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+	}
+
+	if err := dictionary.Put(integerKey, value(1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(markerKey, value(2)); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(tailKey, value(3)); err != nil {
+		t.Fatal(err)
+	}
+	beforeDeleteSnapshot := dictionary.Entries()
+	backing := dictionary.entries
+	if deleted, found, err := dictionary.Delete(realKey); err != nil || !found || deleted.Value != int64(1) {
+		t.Fatalf("Delete(real alias) = %#v found=%v err=%v", deleted, found, err)
+	}
+	if len(backing) == 0 || &backing[0] != &dictionary.entries[:cap(dictionary.entries)][0] {
+		t.Fatal("Delete(real alias) unexpectedly replaced the backing array")
+	}
+	assertEntries("after alias delete", entry(markerKey, value(2)), entry(tailKey, value(3)))
+
+	// Model a legacy source snapshot containing both numeric representations.
+	// The last equivalent key supplies the value, while the first source key
+	// determines the representation of the newly appended canonical entry.
+	source.entries = []Entry{
+		entry(realKey, value(70)),
+		entry(integerKey, value(71)),
+	}
+	if err := dictionary.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom after deleting numeric alias: %v", err)
+	}
+	assertEntries("after alias merge",
+		entry(markerKey, value(2)),
+		entry(tailKey, value(3)),
+		entry(realKey, value(71)),
+	)
+	if dictionary.Len() != dictionary.Capacity() {
+		t.Fatalf("Len/Capacity after merge = %d/%d, want full", dictionary.Len(), dictionary.Capacity())
+	}
+	if got, found, err := dictionary.Get(integerKey); err != nil || !found || got.Value != int64(71) {
+		t.Fatalf("Get(integer alias) = %#v found=%v err=%v, want 71", got, found, err)
+	}
+	if got, found, err := dictionary.Get(realKey); err != nil || !found || got.Value != int64(71) {
+		t.Fatalf("Get(real alias) = %#v found=%v err=%v, want 71", got, found, err)
+	}
+
+	// Put through the other numeric representation must replace the appended
+	// entry in place instead of consuming capacity or moving its position.
+	if err := dictionary.Put(integerKey, value(72)); err != nil {
+		t.Fatalf("Put(integer alias) at full capacity: %v", err)
+	}
+	assertEntries("after alias replacement",
+		entry(markerKey, value(2)),
+		entry(tailKey, value(3)),
+		entry(realKey, value(72)),
+	)
+
+	// Snapshots taken before deletion are detached from later compaction,
+	// CopyFrom replacement, and alias-based Put operations.
+	wantSnapshot := []Entry{entry(integerKey, value(1)), entry(markerKey, value(2)), entry(tailKey, value(3))}
+	if !reflect.DeepEqual(beforeDeleteSnapshot, wantSnapshot) {
+		t.Fatalf("pre-delete snapshot changed: got %#v want %#v", beforeDeleteSnapshot, wantSnapshot)
+	}
+}
