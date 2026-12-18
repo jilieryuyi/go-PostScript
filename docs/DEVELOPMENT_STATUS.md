@@ -1093,3 +1093,12 @@
 - 对照现有 `lexer/lexer_test.go` 专项测试，未发现可确认的独立缺口；不增加重复测试，不创建新测试文件。
 - 容器 Go 1.23.2 可用，但 GitHub checkout 因 DNS 无法解析 github.com 失败；未执行项目测试、Race 或 coverage。
 - Lexer / Parser 100% 语句覆盖率仍未测量、未验收。P13-01 至 P13-06、P13-09 已完成；P13-07、P13-08 未完成。
+
+
+## 2026-12-18 — Lexer 文本语法与 Token 边界增量 14
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-14.md`。
+- 静态审查 Next delimiter/comment、Name 与 #xx 解码、String 嵌套/转义/八进制/CRLF、Hex odd nibble 与 whitespace、ASCII85 tuple/overflow/trailing data、PLRM numeric/radix/range。
+- 交叉核对 Parser atom payload 类型与执行属性矩阵；现有集中测试已有对应正反例，本轮未发现可确认的独立缺口。
+- Runner Diagnostic Run #677（`50248898843`）Job `154979171281` failure，steps/logs 均为空；本地 Go 1.23.2 环境 checkout 因 github.com DNS 失败。
+- 未运行项目测试、Race、Fuzz、Vet，未生成 Lexer / Parser coverprofile；语句覆盖率仍未测量，100% 未验收。
