@@ -3179,3 +3179,7 @@
 - Plan: `docs/plans/2026-12-19-dictionary-delete-reinsert-alias-cycles-increment-351.md`.
 - Test commit: `9665b9a868ca528c093b5f9ae6d719562ea70d51`.
 - gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
+
+### Increment 351 — CI and runtime validation diagnosis
+- Go CI run `50373324227` (job `155405649790`) and Runner Diagnostic run `50373324196` (job `155405649089`) failed with no execution steps; log downloads returned BlobNotFound and contained no Go test output.
+- gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. Runner/log infrastructure failure does not block development.
