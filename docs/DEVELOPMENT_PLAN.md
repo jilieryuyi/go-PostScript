@@ -767,3 +767,13 @@ go test -cover ./...
 - 修正 coverage gate 失败会默认跳过后续 Race / Fuzz / Vet 的问题：为 checkout、setup-go 增加 ID，五项独立质量检查使用 `always()`，并要求 checkout / setup-go 成功。
 - 不降低 100% coverage gate；本轮未执行 Go 测试，Lexer / Parser coverprofile 未生成。
 - Workflow 修改提交：`3825b4a78475c1dacc1d45e71022a54f5bb30a48`。
+
+
+## 增量计划 2026-12-18-19：Lexer 主扫描路径与词法边界复核
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-19.md`
+
+- P19-01 至 P19-05、P19-07：已完成（Lexer 主扫描器与集中测试逐函数静态映射及归档）。
+- P19-06：进行中；Go CI #1402 Job 重试后已排队，尚无 steps / logs / artifact。
+- 核对 Next / All、Word / Name、String / Hex / ASCII85 与数字语法范围；现有 lexer/lexer_test.go 已有主要正反边界用例，未发现可证实的新漏测分支。
+- 未新增重复测试或生产代码改动；Lexer / Parser coverage profile 未生成，100% 未验收。
