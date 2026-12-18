@@ -3205,3 +3205,12 @@
 ### Increment 353 — CI and runtime validation diagnosis
 - Go CI run `50373781335` (job `155407261162`) and Runner Diagnostic run `50373781337` (job `155407260460`) failed with no execution steps; log downloads returned BlobNotFound and no Go test output.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. CI runner/log infrastructure failure does not block development.
+
+
+### Increment 354 — Nil composite receiver access contract
+- Corrected the existing nil Array and nil String accessor expectations from ReadOnly to NoAccess, matching the production accessors.
+- Extended the existing nil Dictionary receiver test to assert Access() == NoAccess.
+- Kept all tests in object/object_test.go; no new test file and no production code changes.
+- Plan: docs/plans/2026-12-19-object-nil-receiver-access-contract-increment-354.md.
+- Test commit: 32df7a0b5b18f6ba4256d55ff3c5ba91e7325a5d.
+- gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
