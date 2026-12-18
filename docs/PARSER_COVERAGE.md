@@ -1,3 +1,11 @@
+## 2026-12-18 — Parser coverage increment 77: dictionary failure rollback
+
+- Added `TestParseDictionaryFailuresRestoreCursorAndDepth` in the consolidated `parser/parser_test.go`.
+- Covers mismatched dictionary closer, nested unterminated array, and missing EOF; verifies `SyntaxError` plus restoration of parser cursor and nesting depth.
+- Test commit: `eb757ad3c620249725ac1f6753aaace1bfe93395`.
+- Go CI Run `50282129628` (#1592) Job `155090803398` and Runner Diagnostic Run `50282129663` (#1206) both failed before observable steps; `steps=null`, `logs_url=null`.
+- No test command or coverage profile was produced. Parser and Lexer statement coverage remain unmeasured; 100% is not accepted.
+
 ## 2026-12-18 — CI Job Steps / Artifacts 交叉核验
 
 - 针对 Go CI Run `50125911742` 的最新重试 Job `154564626116`，额外调用 Job Steps 接口，返回 `steps=[]`；Run Artifacts 接口返回 `artifacts=[]`。日志下载端点返回 `BlobNotFound`。
