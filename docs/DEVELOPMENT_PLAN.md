@@ -786,3 +786,13 @@
 - [x] 字符数据恰好位于声明的 BOS 序列末尾；复用 `parser/parser_test.go` 中的 `bosParserObject`，无新增测试文件、无生产代码修改。
 - [x] 计划归档：`docs/plans/2026-12-18-bos-shared-character-storage-increment-178.md`。
 - [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
+
+
+### Increment 179 — BOS mixed character ranges and source spans
+
+- [x] 审计已有 Lexer 共享区覆盖，补足 Parser 对非单调对象偏移、重叠后缀及独立字符区的组合验证。
+- [x] 新增 `TestParseBOSMixedCharacterRangesAndSourceSpansEndToEnd`：记录顺序依次引用 `[38,42)`、`[39,41)`、`[40,42)`、`[36,38)`，字符区为 `abwxyz`。
+- [x] 验证 AST 顺序为 String `wxyz`、String `xy`、LiteralName `yz`、String `ab`，同时检查 Token Text 与 BOS 源位置。
+- [x] 覆盖 Token 128–131；测试集中于 `parser/parser_test.go`，无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-bos-mixed-character-ranges-increment-179.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
