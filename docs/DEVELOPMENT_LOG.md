@@ -1077,3 +1077,14 @@
 - Go CI Run `50312716669` (#1735) and Runner Diagnostic Run `50312716890` (#1349) failed.
 - Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
 - Test execution and coverage remain unverified; CI infrastructure/log failures do not block continued development.
+
+
+### Increment 189 — Consecutive Binary Tokens after payload CRLF
+
+- Added `TestLexConsecutiveBinaryTokensAfterPayloadCRLFBoundary` to the existing Lexer test file.
+- Covers CR at the end of an opaque short-string payload, LF outside the payload, a following binary integer token, and a trailing text Name.
+- Verifies CRLF advances one physical line and asserts exact token start/end offsets, line/columns, and EOF.
+- No production code change and no new test file.
+- Plan: `docs/plans/2026-12-18-consecutive-binary-tokens-crlf-increment-189.md`.
+- Test commit: `79769c08f0368c40c33acb26ee68370f2b476e9c`; plan commit: `3fe867b39f3af4651803f2cd274680c66aafc0b0`.
+- gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
