@@ -19,11 +19,21 @@ Verify and harden dictionary access behavior across VM get/put/undef/copy operat
 
 ## Checklist
 - [x] Audit dictionary access and operator mutation ordering.
-- [ ] Add VM get/put/undef failure-atomicity tests.
-- [ ] Add delete/reinsert capacity reuse operator test.
-- [ ] Add CopyFrom access matrix and order/self-copy tests.
-- [ ] Archive status and development log.
+- [x] Add VM get/put/undef failure-atomicity tests.
+- [x] Add delete/reinsert capacity reuse operator test.
+- [x] Add CopyFrom access matrix and order/self-copy tests.
+- [x] Archive status and development log.
 - [ ] Inspect CI and record validation evidence.
 
 ## Validation policy
 Do not claim gofmt or tests pass without execution evidence. CI failures without logs do not block implementation.
+
+
+## Implementation record
+- Added VM failure-atomicity coverage for dictionary get/put/undef: permission errors, capacity exhaustion, and unsupported key kinds preserve both operands and dictionary entries.
+- Added an operator-level undef-then-put test proving deleted capacity can be reused.
+- Added dictionary copy permission matrix coverage for unreadable sources and non-writable destinations, asserting destination and operand stack remain unchanged.
+- Added object-level CopyFrom tests for source/destination permission modes, replacement-in-place ordering, append ordering, and self-copy stability.
+- Tests remain grouped in `object/object_test.go` and `vm/vm_test.go`.
+- Test commits: `d95ab7a49d5bbda7b1f551de47eb8b96c10a9af7`, `af8b452caca88f4b35e8ca8a626644f6f73dbc20`, `7ba1f3c103374a30a4e67e678a94ba54f6f63ee1`, `f18e462f0b4a935a98a0536ab5e4b0715e23fceb`.
+- gofmt and local Go tests have not been run in this environment.
