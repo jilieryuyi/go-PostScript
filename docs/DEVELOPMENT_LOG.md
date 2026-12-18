@@ -4876,3 +4876,15 @@
 - Initial workflow lookup for test commit 8bb47c9d3c0c235a8a83013241017f59df4b2e5e returned no runs; CI status will be recorded after follow-up lookup.
 
 - Increment 506 CI: Go CI Run 50412920209 and Runner Diagnostic Run 50412920130 both failed. Both jobs reported steps=null and logs_url=null; no actionable failure details are available. Local gofmt and Go tests remain unexecuted.
+
+
+### Increment 507 — composite Slice access snapshot independence
+- Added paired Array/String regression coverage for per-view access snapshots.
+- Verified a parent restriction does not retroactively change an existing child or grandchild.
+- Verified a new view inherits the access mode of its immediate source view and cannot elevate that mode.
+- Verified restricting one child does not rewrite its parent or pre-existing descendants.
+- Verified existing views retain their independent capabilities while sharing the same backing data.
+- Reused object/object_test.go; no new test file and no production changes.
+- Plan: docs/plans/2026-12-19-object-slice-access-snapshot-independence-increment-507.md.
+- Local gofmt and Go tests have not been executed; no test pass is claimed.
+- CI lookup for final test commit f0522b23a2ad0e0eac0cc3fc0c5ab70bc2c3c7cc returned no workflow runs at the time of logging; CI remains pending/unobserved.
