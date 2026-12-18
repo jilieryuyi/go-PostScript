@@ -5249,8 +5249,6 @@ func TestCloneTokenValuePreservesMutuallyRecursiveInterfaceSlices(t *testing.T) 
 	}
 }
 
-// TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens verifies
-// that one snapshot context clones a mutually recursive pair exactly once.
 // TestNewPreservesOverlappingBinaryObjectTableBackingAcrossSequences verifies
 // distinct BOS sequence pointers retain overlapping Objects storage in the
 // parser snapshot, including the capacity tail shared by both views.
@@ -5296,6 +5294,123 @@ func TestNewPreservesOverlappingBinaryObjectTableBackingAcrossSequences(t *testi
 	}
 }
 
+// TestNewPreservesTransitiveOverlappingBinaryObjectTables verifies three
+// distinct sequence views whose object-table ranges overlap transitively.
+func TestNewPreservesTransitiveOverlappingBinaryObjectTables(t *testing.T) {
+	backing := make([]lexer.BinaryObject, 8)
+	for i := range backing {
+		backing[i] = lexer.BinaryObject{Type: 1, Value: int64(i)}
+	}
+	first := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[:2:4]}
+	second := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[2:4:6]}
+	third := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[5:6:8]}
+
+	parser := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first},
+		{Kind: lexer.BinaryObjectSequence, Value: second},
+		{Kind: lexer.BinaryObjectSequence, Value: third},
+	})
+	firstClone := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	secondClone := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+	thirdClone := parser.tokens[2].Value.(*lexer.BinaryObjectSequence)
+	if cap(firstClone.Objects) != 4 || cap(secondClone.Objects) != 4 || cap(thirdClone.Objects) != 3 {
+		t.Fatalf("cloned capacities = %d/%d/%d, want 4/4/3",
+			cap(firstClone.Objects), cap(secondClone.Objects), cap(thirdClone.Objects))
+	}
+	firstFull := firstClone.Objects[:cap(firstClone.Objects)]
+	secondFull := secondClone.Objects[:cap(secondClone.Objects)]
+	if &firstFull[2] != &secondFull[0] || &secondFull[3] != &thirdClone.Objects[:cap(thirdClone.Objects)][0] {
+		t.Fatal("transitively overlapping BOS object-table views lost their shared offsets")
+	}
+	secondFull[3].Value = int64(55)
+	if thirdClone.Objects[:cap(thirdClone.Objects)][0].Value != int64(55) {
+		t.Fatal("write through middle object-table view is not visible through third view")
+	}
+	backing[5].Value = int64(99)
+	if thirdClone.Objects[0].Value != int64(55) {
+		t.Fatal("transitive object-table clone still aliases source backing")
+	}
+}
+
+// TestNewKeepsAdjacentAndDisjointBinaryObjectTablesSeparate ensures that
+// object-table regions are merged only when their capacity ranges overlap.
+func TestNewKeepsAdjacentAndDisjointBinaryObjectTablesSeparate(t *testing.T) {
+	tests := []struct {
+		name string
+		firstStart, firstEnd int
+		secondStart, secondEnd int
+	}{
+		{name: "adjacent", firstStart: 0, firstEnd: 2, secondStart: 2, secondEnd: 4},
+		{name: "disjoint", firstStart: 0, firstEnd: 1, secondStart: 3, secondEnd: 4},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			backing := make([]lexer.BinaryObject, 4)
+			for i := range backing {
+				backing[i] = lexer.BinaryObject{Type: 1, Value: int64(i + 1)}
+			}
+			first := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[tt.firstStart:tt.firstEnd:tt.firstEnd]}
+			second := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[tt.secondStart:tt.secondEnd:tt.secondEnd]}
+			parser := New([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: first},
+				{Kind: lexer.BinaryObjectSequence, Value: second},
+			})
+			firstClone := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
+			secondClone := parser.tokens[1].Value.(*lexer.BinaryObjectSequence)
+			if &firstClone.Objects[:cap(firstClone.Objects)][0] == &secondClone.Objects[:cap(secondClone.Objects)][0] {
+				t.Fatal("non-overlapping BOS object-table regions unexpectedly share cloned storage")
+			}
+			firstClone.Objects[0].Value = int64(88)
+			if secondClone.Objects[0].Value != int64(tt.secondStart+1) {
+				t.Fatalf("mutating first clone changed second region: got %#v", secondClone.Objects[0].Value)
+			}
+			backing[tt.secondStart].Value = int64(99)
+			if secondClone.Objects[0].Value != int64(tt.secondStart+1) {
+				t.Fatal("second cloned object table still aliases source storage")
+			}
+		})
+	}
+}
+
+// TestNewPreservesNestedPayloadIdentityAcrossBinaryObjects verifies that
+// repeated references to a mutable nested payload remain shared in the clone.
+func TestNewPreservesNestedPayloadIdentityAcrossBinaryObjects(t *testing.T) {
+	payload := []any{[]byte("shared")}
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 4, Value: payload},
+			{Type: 4, Value: payload},
+		},
+	}
+	parser := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: sequence}})
+	clone := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
+	first, ok := clone.Objects[0].Value.([]any)
+	if !ok {
+		t.Fatalf("first object payload type = %T, want []any", clone.Objects[0].Value)
+	}
+	second, ok := clone.Objects[1].Value.([]any)
+	if !ok {
+		t.Fatalf("second object payload type = %T, want []any", clone.Objects[1].Value)
+	}
+	if reflect.ValueOf(first).Pointer() != reflect.ValueOf(second).Pointer() {
+		t.Fatal("shared nested payload was cloned more than once")
+	}
+	firstBytes := first[0].([]byte)
+	secondBytes := second[0].([]byte)
+	firstBytes[0] = 'S'
+	if secondBytes[0] != 'S' {
+		t.Fatal("nested byte payload mutation is not visible through the second object")
+	}
+	payloadBytes := payload[0].([]byte)
+	payloadBytes[0] = 'X'
+	if secondBytes[0] != 'S' {
+		t.Fatal("cloned nested payload still aliases caller storage")
+	}
+}
+
+// TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens verifies
+// that one snapshot context clones a mutually recursive pair exactly once.
 func TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens(t *testing.T) {
 	first := &lexer.BinaryObjectSequence{
 		TokenType: 128,
