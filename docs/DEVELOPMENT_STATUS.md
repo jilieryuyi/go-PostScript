@@ -1421,3 +1421,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run `50310799112` (#1726), Job `155188241864`: completed / failure; Jobs API returned `steps=null`, separate steps query returned an empty array, and log download returned `BlobNotFound`.
 - Runner Diagnostic Run `50310799118` (#1340), Job `155188241272`: completed / failure; Jobs API returned `steps=null`, separate steps query returned an empty array, and log download returned `BlobNotFound`.
 - Neither workflow exposed a Go command or test output. This does not establish test failure or success. The increment remains execution-unverified; CI runner failure does not block the next development increment.
+
+
+
+## 2026-12-18 Lexer numeric overflow recovery — Increment 183
+
+- [x] 扩展既有词法错误恢复矩阵，覆盖指数实数溢出和 radix 整数溢出。
+- [x] 分别验证 `1e9999 tail` 的后续 Name 起点为 offset 7，`16#10000000000000000 tail` 的起点为 offset 21。
+- [x] 错误信息均要求为 `numeric value exceeds implementation range`，并验证后续 Name 值为 `tail`。
+- [x] 测试集中于 `lexer/lexer_test.go`，无新增文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-numeric-overflow-recovery-increment-183.md`。
+- [ ] gofmt、定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；本增量尚未验证，不宣称通过。
+- 测试提交：`64fd4f740714cffe3a94b07444b7859193a3a408`；计划提交：`2318463b0b2799c70ba268773e195eaf0401bf22`。
