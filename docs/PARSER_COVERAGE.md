@@ -463,3 +463,10 @@ undefinedundefinedundefined
 - [x] Covers rollback to a non-zero entry cursor and non-zero entry depth.
 - [x] Covers stable BOS error message/source position and retry without token consumption.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+## Increment 246 — repeated BOS token expansion isolation
+- [x] Covers two BOS token occurrences sharing one self-referential sequence.
+- [x] Verifies independent cycle-path state and finite AST expansion per token.
+- [x] Verifies token-specific source spans and no aliasing between materialized AST nodes.
+- [ ] Runtime execution and coverage measurement remain unverified.
