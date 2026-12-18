@@ -6362,3 +6362,79 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 		}
 	})
 }
+
+
+func TestInterpretersSharingRegistryKeepExecutionStateIsolated(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	firstContext, err := NewExecutionContext(16, 4, 100)
+	if err != nil { t.Fatal(err) }
+	secondContext, err := NewExecutionContext(16, 4, 100)
+	if err != nil { t.Fatal(err) }
+
+	first, err := NewInterpreter(firstContext, registry, 16)
+	if err != nil { t.Fatalf("create first interpreter: %v", err) }
+	second, err := NewInterpreter(secondContext, registry, 16)
+	if err != nil { t.Fatalf("create second interpreter: %v", err) }
+
+	if first.Operators != second.Operators || first.Operators != registry {
+		t.Fatal("interpreters did not retain the shared operator registry")
+	}
+	if first.ExecutionStack == second.ExecutionStack {
+		t.Fatal("interpreters unexpectedly share an execution stack")
+	}
+	if firstContext.SystemDictionary == secondContext.SystemDictionary ||
+		firstContext.UserDictionary == secondContext.UserDictionary {
+		t.Fatal("execution contexts unexpectedly share permanent dictionaries")
+	}
+
+	define := func(interpreter *Interpreter, value int64) {
+		t.Helper()
+		err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.LiteralNameKind, Value: "interpreter_local_value"},
+			{Kind: object.IntegerKind, Value: value},
+			{Kind: object.NameKind, Value: "def", Executable: true},
+		}})
+		if err != nil { t.Fatalf("define interpreter-local value %d: %v", value, err) }
+	}
+	define(first, 11)
+
+	if err := second.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "interpreter_local_value", Executable: true},
+	}}); !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("second interpreter resolved first interpreter's definition: %v", err)
+	}
+	if secondContext.OperandStack.Len() != 0 {
+		t.Fatalf("second operand stack changed after isolated lookup failure: %d", secondContext.OperandStack.Len())
+	}
+
+	define(second, 22)
+	for _, test := range []struct {
+		name string
+		interpreter *Interpreter
+		context *ExecutionContext
+		want int64
+	}{
+		{name: "first", interpreter: first, context: firstContext, want: 11},
+		{name: "second", interpreter: second, context: secondContext, want: 22},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if err := test.interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.NameKind, Value: "interpreter_local_value", Executable: true},
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.NameKind, Value: "add", Executable: true},
+			}}); err != nil {
+				t.Fatalf("execute local lookup and arithmetic: %v", err)
+			}
+			got, err := test.context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != test.want+1 {
+				t.Fatalf("local result = %#v, %v; want %d", got, err, test.want+1)
+			}
+			if test.interpreter.ExecutionStack.Len() != 0 {
+				t.Fatalf("execution stack not cleared: %d", test.interpreter.ExecutionStack.Len())
+			}
+			if test.context.ExecutionStack != nil {
+				t.Fatal("context retained interpreter execution stack after Execute")
+			}
+		})
+	}
+}
