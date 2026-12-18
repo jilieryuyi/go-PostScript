@@ -3179,6 +3179,54 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("false-mark retry produced unexpected AST: %#v", falseMarkNode)
 	}
 
+
+	// Multiple nested arrays may each temporarily overwrite a caller-owned
+	// false mark. A failure several levels down must restore every frame's
+	// original entry and leave unrelated caller-owned entries untouched.
+	nestedFalseSequence := &lexer.BinaryObjectSequence{
+			Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 1, Value: int64(29)},
+			{Type: 1, Value: "invalid nested integer payload"},
+		},
+	}
+	nestedFalsePath := map[int]bool{0: false, 1: false, 77: true, 78: false}
+	if _, err := binaryObjectNode(nestedFalseSequence, 0, nestedFalsePath, 1, position, position, 8); err == nil {
+		t.Fatal("expected nested malformed sibling to fail")
+	}
+	wantCallerPath := map[int]bool{0: false, 1: false, 77: true, 78: false}
+	if len(nestedFalsePath) != len(wantCallerPath) {
+		t.Fatalf("nested failure changed caller path size: got %#v, want %#v", nestedFalsePath, wantCallerPath)
+	}
+	for index, want := range wantCallerPath {
+		if got, exists := nestedFalsePath[index]; !exists || got != want {
+			t.Fatalf("nested failure path[%d] = %v (exists=%v), want %v; full path %#v", index, got, exists, want, nestedFalsePath)
+		}
+	}
+
+	// Repair the deepest sibling and retry with exactly the same path map.
+	// Both recursive frames must restore their false entries after success.
+	nestedFalseSequence.Objects[3] = lexer.BinaryObject{Type: 1, Value: int64(31)}
+	nestedFalseNode, err := binaryObjectNode(nestedFalseSequence, 0, nestedFalsePath, 1, position, position, 8)
+	if err != nil {
+		t.Fatalf("nested retry with caller-owned marks failed: %v", err)
+	}
+	for index, want := range wantCallerPath {
+		if got, exists := nestedFalsePath[index]; !exists || got != want {
+			t.Fatalf("nested success path[%d] = %v (exists=%v), want %v; full path %#v", index, got, exists, want, nestedFalsePath)
+		}
+	}
+	if nestedFalseNode.Kind != ArrayNode || len(nestedFalseNode.Children) != 1 {
+		t.Fatalf("nested retry root = %#v, want one child array", nestedFalseNode)
+	}
+	nestedChild := nestedFalseNode.Children[0]
+	if nestedChild.Kind != ArrayNode || len(nestedChild.Children) != 2 ||
+		nestedChild.Children[0].Token.Value != int64(29) ||
+		nestedChild.Children[1].Token.Value != int64(31) {
+		t.Fatalf("nested retry child = %#v, want integer siblings 29 and 31", nestedChild)
+	}
+
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
