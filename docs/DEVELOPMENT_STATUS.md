@@ -1945,4 +1945,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证目标覆盖 nil slice 保持 nil、非 nil 空 slice 保持非 nil，且 len/cap 均为 0；检查调用方根图不变。
 - [x] 无新增测试文件、无生产代码修改；未发现需要修复的实现缺陷。
 - [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：本轮未能执行 Go 命令，测试状态未验证。
-- [ ] 对应 CI 运行结果尚未取得；CI 失败不阻塞后续开发。
+- [x] CI 已检查：Go CI Run 50321652138 / Job 155225797014 与 Runner Diagnostic Run 50321652231 / Job 155225798074 均 completed / failure；Jobs API 返回 steps: []、logs_url: null，无步骤日志可供诊断。CI 失败不阻塞后续开发。
