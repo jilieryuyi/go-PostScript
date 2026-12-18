@@ -410,3 +410,9 @@ undefinedundefinedundefined
 - [x] Covers successful empty-string Type 3 literal name followed by a distinct Type 6 immediate name; checks callback order/count and AST semantics.
 - [x] Existing Lexer tests already cover repeated-index resolution and empty-success semantics; no duplicate Lexer coverage added.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+## Increment 237 — BOS byte-order AST equivalence
+- [x] Added source-to-AST equivalence coverage for normal BOS variants 128, 129, 130, and 131.
+- [x] Covers Type 3 executable/literal and Type 6 name records; verifies resolver invocation order/count, token kinds/values, and execution attributes.
+- [x] Compares complete ASTs across equivalent byte-order encodings.
+- [ ] Runtime execution and coverage measurement remain unverified.
