@@ -18,11 +18,22 @@ Verify that dictionary read/write permissions are enforced consistently through 
 
 ## Checklist
 - [x] Audit dictionary access API and operator delegation.
-- [ ] Add object-level permission matrix and monotonicity tests.
-- [ ] Add VM permission-denial and failure-atomicity tests.
-- [ ] Fix any implementation inconsistency revealed by tests.
-- [ ] Archive status and development log.
+- [x] Add object-level permission matrix and monotonicity tests.
+- [x] Add VM permission-denial and failure-atomicity tests.
+- [x] Fix access operators to reject nil execution contexts.
+- [x] Archive status and development log.
 - [ ] Inspect CI and attempt local tests when repository checkout is available.
 
 ## Validation policy
 Do not report tests as passing without actual execution output. CI runner failures do not block implementation.
+
+
+## Implementation record
+- Added dictionary permission matrix coverage for ReadWrite, ReadOnly, ExecuteOnly and NoAccess, including denied read/write/delete behavior and monotonic permission transitions.
+- Added VM operator coverage for load/store/where/known/get/undef/put; rejected operations must preserve operand stack and dictionary entries.
+- Hardened readonly/executeonly/noaccess against nil execution contexts.
+- Object tests remain in `object/object_test.go`; VM tests remain in `vm/vm_test.go`.
+- Access operator implementation commit: `9619ffa1606964301d74dcc9a66b67bedefe3590`.
+- Object test commit: `fab9bbedd96524c9a0d7a07a25686b249cc013ce`.
+- VM test commit: `cd5394469400506c5f1f6642dc65cf5691be69e2`.
+- Test execution and gofmt are not yet verified.
