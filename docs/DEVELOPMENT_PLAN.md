@@ -1414,3 +1414,12 @@ go test -cover ./...
 - P83-08：待检查最新 Go CI / Runner Diagnostic。
 - P83-08：已检查 Go CI `50272637624` 与 Runner Diagnostic `50272637485`，均为 Runner 启动前失败；不阻塞后续开发。P83-07 仍待真实测试和覆盖率证据。
 - P83-08 最新检查：Go CI `50272774113` / Runner Diagnostic `50272774106` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`）；开发继续，测试待可执行环境验证。
+
+
+## 增量计划 2026-12-18-84：字符串、区间、搜索与相等比较
+
+归档：`docs/plans/2026-12-18-vm-strings-increment-84.md`
+
+- P84-01 至 P84-06：实现已完成。新增 string / getinterval / putinterval / search / anchorsearch / eq / ne；支持数组与字符串共享区间、搜索结果顺序和引用身份比较；运行时字符串字面量规范化；测试集中于 vm/vm_test.go。
+- P84-07：待执行 gofmt、`go test ./...`、race、vet、fuzz 和 Lexer/Parser coverprofile；当前无本地实测结果。
+- P84-08：待检查最新 Go CI / Runner Diagnostic。
