@@ -21,7 +21,7 @@ Exercise canonical dictionary key identity across nested dictionary scopes, incl
 - [x] Inspect existing nested-scope tests and operator semantics.
 - [x] Add cross-scope name alias regression test in existing vm/vm_test.go.
 - [x] Add def-vs-store key-form regression test in existing vm/vm_test.go.
-- [ ] Run gofmt, focused tests, and go test ./...; record only actual results.
+- [ ] Run gofmt, focused tests, and go test ./...; not executed. Validation remains unverified.
 - [x] Update this plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
 - [ ] Inspect CI runs; infrastructure failure does not block development.
 
