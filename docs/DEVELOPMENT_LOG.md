@@ -4496,3 +4496,13 @@
 - Test commit: `cd17bcf506d5049431b0098b5f0f81e24b8fd4c9`.
 - Push workflow lookup for this exact commit returned 1 run(s); CI status not assumed successful.
 - Local gofmt and Go tests were not executed; validation remains unverified.
+
+
+### Increment 472 — Nested view aliases across alternating growth
+- Added `TestArrayFromNestedViewsRetainAliasesAcrossAlternatingGrowth` to `object/object_test.go`.
+- Covered parent Children reallocation, overlapping nested sibling views, independent nested-view reallocation, retained shared-prefix mutations, and local parent-slot replacement isolation.
+- Plan archived at `docs/plans/2026-12-19-object-arrayfrom-nested-alias-alternating-growth-increment-472.md`.
+- Test-only change; no new test files and no production changes.
+- Test commit: `973c23ae8c8eebea7a21cea50d353dda81b896ab`.
+- Push workflow lookup for this exact commit returned 2 run(s); CI status not assumed successful.
+- Local gofmt and Go tests were not executed; validation remains unverified.
