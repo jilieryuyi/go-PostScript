@@ -168,3 +168,154 @@ func TestEqualIntegerAndRealDoesNotRoundInt64(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionaryCopyFromSemantics(t *testing.T) {
+	t.Run("overwrites source keys and retains destination-only keys", func(t *testing.T) {
+		destination, _ := NewDictionary(4)
+		source, _ := NewDictionary(2)
+		if err := destination.Put(integerKey(1), Object{Kind: BooleanKind, Value: false}); err != nil { t.Fatal(err) }
+		if err := destination.Put(integerKey(2), Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+		if err := source.Put(integerKey(1), Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+		if err := source.Put(integerKey(3), Object{Kind: BooleanKind, Value: false}); err != nil { t.Fatal(err) }
+
+		if err := destination.CopyFrom(source); err != nil { t.Fatal(err) }
+		entries := destination.Entries()
+		if len(entries) != 3 { t.Fatalf("entry count = %d, want 3", len(entries)) }
+		wantKeys := []int64{1, 2, 3}
+		for i, want := range wantKeys {
+			if got := entries[i].Key.Value; got != want { t.Fatalf("entry %d key = %v, want %d", i, got, want) }
+		}
+		got, ok, err := destination.Get(integerKey(1))
+		if err != nil || !ok || got.Value != true { t.Fatalf("overwritten key = (%#v, %v, %v), want true", got, ok, err) }
+	})
+
+	t.Run("capacity failure leaves destination unchanged", func(t *testing.T) {
+		destination, _ := NewDictionary(2)
+		source, _ := NewDictionary(2)
+		_ = destination.Put(integerKey(1), integerKey(10))
+		_ = destination.Put(integerKey(2), integerKey(20))
+		_ = source.Put(integerKey(1), integerKey(11))
+		_ = source.Put(integerKey(3), integerKey(30))
+		before := destination.Entries()
+
+		if err := destination.CopyFrom(source); err == nil {
+			t.Fatal("CopyFrom succeeded despite insufficient capacity")
+		}
+		after := destination.Entries()
+		if len(after) != len(before) { t.Fatalf("entry count changed from %d to %d", len(before), len(after)) }
+		for i := range before {
+			if before[i] != after[i] { t.Fatalf("destination entry %d changed after failed copy: before=%#v after=%#v", i, before[i], after[i]) }
+		}
+	})
+
+	t.Run("read-only source can be copied", func(t *testing.T) {
+		source, _ := NewDictionary(1)
+		destination, _ := NewDictionary(1)
+		_ = source.Put(integerKey(1), integerKey(9))
+		if err := source.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom(read-only source): %v", err) }
+		got, ok, err := destination.Get(integerKey(1))
+		if err != nil || !ok || got.Value != int64(9) { t.Fatalf("copied value = (%#v, %v, %v), want 9", got, ok, err) }
+	})
+
+	t.Run("execute-only source is not readable", func(t *testing.T) {
+		source, _ := NewDictionary(1)
+		destination, _ := NewDictionary(1)
+		_ = source.Put(integerKey(1), integerKey(9))
+		_ = source.SetAccess(ExecuteOnly)
+		before := destination.Entries()
+		if err := destination.CopyFrom(source); err == nil { t.Fatal("CopyFrom(execute-only source) succeeded") }
+		if len(destination.Entries()) != len(before) { t.Fatal("destination mutated after rejected source") }
+	})
+
+	t.Run("self copy is harmless while writable", func(t *testing.T) {
+		d, _ := NewDictionary(1)
+		_ = d.Put(integerKey(1), integerKey(2))
+		if err := d.CopyFrom(d); err != nil { t.Fatalf("CopyFrom(self): %v", err) }
+		if d.Len() != 1 { t.Fatalf("Len() = %d, want 1", d.Len()) }
+	})
+}
+
+func TestDictionaryDeleteSemantics(t *testing.T) {
+	d, _ := NewDictionary(3)
+	for i := int64(1); i <= 3; i++ {
+		if err := d.Put(integerKey(i), integerKey(i*10)); err != nil { t.Fatal(err) }
+	}
+	value, found, err := d.Delete(integerKey(2))
+	if err != nil || !found || value.Value != int64(20) {
+		t.Fatalf("Delete(2) = (%#v, %v, %v), want 20, true, nil", value, found, err)
+	}
+	entries := d.Entries()
+	if len(entries) != 2 || entries[0].Key.Value != int64(1) || entries[1].Key.Value != int64(3) {
+		t.Fatalf("entries after middle deletion = %#v, want keys [1, 3]", entries)
+	}
+	if _, found, err := d.Delete(integerKey(99)); err != nil || found {
+		t.Fatalf("Delete(missing) = (found=%v, err=%v), want false, nil", found, err)
+	}
+	if d.Len() != 2 { t.Fatalf("Len() after missing deletion = %d, want 2", d.Len()) }
+}
+
+func TestDictionaryAccessRestrictions(t *testing.T) {
+	tests := []struct {
+		name string
+		access Access
+		wantGetError bool
+		wantPutError bool
+		wantDeleteError bool
+	}{
+		{name: "read write", access: ReadWrite},
+		{name: "read only", access: ReadOnly, wantPutError: true, wantDeleteError: true},
+		{name: "execute only", access: ExecuteOnly, wantGetError: true, wantPutError: true, wantDeleteError: true},
+		{name: "no access", access: NoAccess, wantGetError: true, wantPutError: true, wantDeleteError: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			d, _ := NewDictionary(2)
+			if err := d.Put(integerKey(1), integerKey(10)); err != nil { t.Fatal(err) }
+			if err := d.SetAccess(tt.access); err != nil { t.Fatal(err) }
+			_, _, getErr := d.Get(integerKey(1))
+			if (getErr != nil) != tt.wantGetError { t.Fatalf("Get error = %v, wantError=%v", getErr, tt.wantGetError) }
+			putErr := d.Put(integerKey(2), integerKey(20))
+			if (putErr != nil) != tt.wantPutError { t.Fatalf("Put error = %v, wantError=%v", putErr, tt.wantPutError) }
+			_, _, deleteErr := d.Delete(integerKey(1))
+			if (deleteErr != nil) != tt.wantDeleteError { t.Fatalf("Delete error = %v, wantError=%v", deleteErr, tt.wantDeleteError) }
+		})
+	}
+}
+
+func TestDictionaryAccessCannotBeIncreased(t *testing.T) {
+	tests := []struct {
+		name string
+		initial Access
+		next Access
+		wantError bool
+	}{
+		{name: "read write to read only", initial: ReadWrite, next: ReadOnly},
+		{name: "read write to execute only", initial: ReadWrite, next: ExecuteOnly},
+		{name: "read write to no access", initial: ReadWrite, next: NoAccess},
+		{name: "read only to no access", initial: ReadOnly, next: NoAccess},
+		{name: "execute only to no access", initial: ExecuteOnly, next: NoAccess},
+		{name: "read only cannot regain write", initial: ReadOnly, next: ReadWrite, wantError: true},
+		{name: "execute only cannot regain read", initial: ExecuteOnly, next: ReadWrite, wantError: true},
+		{name: "no access is irreversible", initial: NoAccess, next: ReadOnly, wantError: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			d, _ := NewDictionary(1)
+			if err := d.SetAccess(tt.initial); err != nil { t.Fatal(err) }
+			err := d.SetAccess(tt.next)
+			if (err != nil) != tt.wantError { t.Fatalf("SetAccess(%v) error = %v, wantError=%v", tt.next, err, tt.wantError) }
+			if tt.wantError && d.Access() != tt.initial { t.Fatalf("access changed after rejected transition: got %v, want %v", d.Access(), tt.initial) }
+		})
+	}
+}
+
+func TestDictionaryEntriesReturnsDetachedSlice(t *testing.T) {
+	d, _ := NewDictionary(1)
+	_ = d.Put(integerKey(1), integerKey(10))
+	snapshot := d.Entries()
+	snapshot[0] = Entry{Key: integerKey(99), Value: integerKey(99)}
+	got, ok, err := d.Get(integerKey(1))
+	if err != nil || !ok || got.Value != int64(10) { t.Fatalf("dictionary changed through Entries snapshot: (%#v, %v, %v)", got, ok, err) }
+}
