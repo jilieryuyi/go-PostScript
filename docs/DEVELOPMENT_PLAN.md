@@ -1819,3 +1819,15 @@
 - [x] Archive plan at `docs/plans/2026-12-19-interpreter-construction-preflight-increment-297.md`.
 - [ ] Run gofmt, focused constructor test, and `go test ./...`; not executed.
 - [x] Go CI and Runner Diagnostic both completed with failure; job step lists were empty, so the root cause remains unknown. CI failure does not block development.
+
+
+## Increment 298 — Execute context integrity
+- [x] Audit Execute preflight and deferred cleanup behavior.
+- [x] Validate OperandStack, DictionaryStack, dictionary entries, and permanent dictionary metadata before execution begins.
+- [x] Preserve OperandStack, DictionaryStack, and ExecutionStack pointer identities across every Execute exit.
+- [x] Detect core stack pointer replacement by a registered operator, including when it is the final scheduled object.
+- [x] Retain dictionary-entry rollback on execution errors; do not reset operand contents or execution budget/steps.
+- [x] Add malformed-context and stack-pointer replacement/reuse regressions to existing `vm/vm_test.go`; no new test file.
+- [x] Archive plan at `docs/plans/2026-12-19-execute-context-integrity-increment-298.md`.
+- [ ] Run gofmt, focused Execute regression, and `go test ./...`; not executed.
+- [x] Inspect CI: Go CI and Runner Diagnostic failed for test commits `b0e5ca9` and `96a9ab3`; job summaries were empty and root cause remains unknown.
