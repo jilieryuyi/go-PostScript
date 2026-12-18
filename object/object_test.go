@@ -8345,3 +8345,126 @@ func TestCompositeSiblingViewBoundariesAndOverlap(t *testing.T) {
 		}
 	})
 }
+
+// TestCompositeSiblingAndDescendantAccessRestrictions verifies access changes
+// are local snapshots: restricting one view does not rewrite its parent,
+// siblings, or descendants that were created earlier.
+func TestCompositeSiblingAndDescendantAccessRestrictions(t *testing.T) {
+	t.Run("array local restrictions", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(10)},
+			{Kind: IntegerKind, Value: int64(20)},
+			{Kind: IntegerKind, Value: int64(30)},
+		})
+		restricted, err := root.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sibling, err := root.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		existingDescendant, err := restricted.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := restricted.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		inheritedDescendant, err := restricted.Slice(1, 2)
+		if err != nil {
+			t.Fatalf("slice from ReadOnly view: %v", err)
+		}
+		if inheritedDescendant.Access() != ReadOnly {
+			t.Fatalf("new descendant access = %v, want ReadOnly", inheritedDescendant.Access())
+		}
+		if err := restricted.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := restricted.Slice(0, 1); err == nil {
+			t.Fatal("NoAccess view unexpectedly allowed Slice")
+		}
+		if root.Access() != ReadWrite || sibling.Access() != ReadWrite || existingDescendant.Access() != ReadWrite || inheritedDescendant.Access() != ReadOnly {
+			t.Fatalf("access states root/restricted/sibling/existing/new = %v/%v/%v/%v/%v",
+				root.Access(), restricted.Access(), sibling.Access(), existingDescendant.Access(), inheritedDescendant.Access())
+		}
+		if err := root.Put(0, Object{Kind: IntegerKind, Value: int64(11)}); err != nil {
+			t.Fatalf("root write after local restrictions: %v", err)
+		}
+		if got, err := existingDescendant.Get(0); err != nil || got.Value != int64(11) {
+			t.Fatalf("existing descendant after root write = %#v, %v; want 11", got, err)
+		}
+		if err := sibling.Put(0, Object{Kind: IntegerKind, Value: int64(31)}); err != nil {
+			t.Fatalf("sibling write after local restrictions: %v", err)
+		}
+		if got, err := existingDescendant.Get(1); err != nil || got.Value != int64(31) {
+			t.Fatalf("existing descendant after sibling write = %#v, %v; want 31", got, err)
+		}
+		if err := inheritedDescendant.Put(0, Object{Kind: IntegerKind, Value: int64(99)}); err == nil {
+			t.Fatal("ReadOnly descendant unexpectedly allowed write")
+		}
+		if err := existingDescendant.SetAccess(ReadWrite); err != nil {
+			t.Fatalf("existing descendant should retain independent ReadWrite access: %v", err)
+		}
+		if err := inheritedDescendant.SetAccess(ReadWrite); err == nil {
+			t.Fatal("ReadOnly descendant unexpectedly elevated access")
+		}
+	})
+
+	t.Run("string local restrictions", func(t *testing.T) {
+		root := NewString([]byte("abc"))
+		restricted, err := root.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sibling, err := root.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		existingDescendant, err := restricted.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := restricted.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		inheritedDescendant, err := restricted.Slice(1, 2)
+		if err != nil {
+			t.Fatalf("slice from ReadOnly view: %v", err)
+		}
+		if inheritedDescendant.Access() != ReadOnly {
+			t.Fatalf("new descendant access = %v, want ReadOnly", inheritedDescendant.Access())
+		}
+		if err := restricted.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := restricted.Slice(0, 1); err == nil {
+			t.Fatal("NoAccess view unexpectedly allowed Slice")
+		}
+		if root.Access() != ReadWrite || sibling.Access() != ReadWrite || existingDescendant.Access() != ReadWrite || inheritedDescendant.Access() != ReadOnly {
+			t.Fatalf("access states root/restricted/sibling/existing/new = %v/%v/%v/%v/%v",
+				root.Access(), restricted.Access(), sibling.Access(), existingDescendant.Access(), inheritedDescendant.Access())
+		}
+		if err := root.Put(0, 'A'); err != nil {
+			t.Fatalf("root write after local restrictions: %v", err)
+		}
+		if got, err := existingDescendant.Text(); err != nil || got != "Ab" {
+			t.Fatalf("existing descendant after root write = %q, %v; want Ab", got, err)
+		}
+		if err := sibling.Put(0, 'C'); err != nil {
+			t.Fatalf("sibling write after local restrictions: %v", err)
+		}
+		if got, err := existingDescendant.Get(1); err != nil || got != 'C' {
+			t.Fatalf("existing descendant after sibling write = %q, %v; want C", got, err)
+		}
+		if err := inheritedDescendant.Put(0, 'X'); err == nil {
+			t.Fatal("ReadOnly descendant unexpectedly allowed write")
+		}
+		if err := existingDescendant.SetAccess(ReadWrite); err != nil {
+			t.Fatalf("existing descendant should retain independent ReadWrite access: %v", err)
+		}
+		if err := inheritedDescendant.SetAccess(ReadWrite); err == nil {
+			t.Fatal("ReadOnly descendant unexpectedly elevated access")
+		}
+	})
+}
