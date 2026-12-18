@@ -1138,3 +1138,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Strengthened the existing arbitrary-token-stream Parser fuzz oracle to validate successful AST composite nesting against the configured maxDepth.
 - Composite nodes increase depth; atom children do not. Existing AST-kind and child-shape assertions are retained.
 - Change stays in `parser/parser_test.go`; no new test file or production code added. Execution and coverage remain pending.
+
+### Increment 28 — runner outcome
+
+- Go CI #1413 and Runner Diagnostic #779 failed with no job steps or logs. Available metadata provides no evidence that Go tests, fuzzing, or coverage ran.
+- P28-04 remains pending; no repeated retry was issued for these no-step jobs.
