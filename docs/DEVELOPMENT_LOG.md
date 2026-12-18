@@ -1303,3 +1303,13 @@
 - Go CI Run `50317319328` (#1752), Job `155210692657`, and Runner Diagnostic Run `50317319521` (#1366), Job `155210692975`, completed as failure.
 - Both Jobs API responses contain empty step lists; no Go command output is available, so test success/failure cannot be inferred.
 - gofmt, focused/full tests, Race, Vet, and coverage were not executed. Runner failures do not block continued implementation.
+
+
+### Increment 202 — BOS cross-type shared name/string payload
+
+- Added `TestLexBinaryObjectSequenceCrossTypeSharedPayload` to the existing `lexer/lexer_test.go` for BOS token types 128–131.
+- The literal Name and String records both reference offset 16 / length 3 and decode the shared bytes as `foo`.
+- Verified object types/values, top-level count, declared total size, BOS end offset, and EOF offset.
+- No production-code change and no new test file. Plan: `docs/plans/2026-12-18-bos-cross-type-shared-payload-increment-202.md`.
+- Test commit: `7adcaed7bfc52ad4cfbbecc62671c623a71b2f7d`; plan commit: `d8207e3815d47fc6f0616cce05cdaf2ff389df4f`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage have not been executed in this session; no pass is claimed.
