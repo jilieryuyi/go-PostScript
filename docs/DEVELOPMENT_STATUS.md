@@ -4153,3 +4153,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50378530311 与 Runner Diagnostic run 50378530250 均失败；Job steps 均为空，没有执行测试命令。
 - [x] 归类为 Runner/CI 基础设施故障，不作为代码测试失败，不阻塞开发。
 - [ ] gofmt、定向 Dictionary 测试及 go test ./... 尚未在本环境实际执行，运行验证未确认。
+
+
+### Increment 372 — 多键共享嵌套 Dictionary 的多轮复制
+- [x] 在 object/object_test.go 增加一个分组测试，不新增测试文件。
+- [x] 验证多个外层键在多轮 CopyFrom 后仍共享同一个嵌套 Dictionary，并保持目标插入顺序。
+- [x] 删除并重新插入其中一个外层键，替换其嵌套字典，确认其余目标键和源键仍指向原对象。
+- [x] 验证原对象的共享修改可见，替换对象保持独立。
+- [ ] gofmt、定向测试和 go test ./... 尚未执行，运行验证未确认。
+- [ ] CI 结果待记录。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-shared-nested-dictionary-copy-rounds-increment-372.md。
