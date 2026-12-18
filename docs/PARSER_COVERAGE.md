@@ -398,3 +398,9 @@ undefinedundefinedundefined
 - [x] Verifies deep AST equality, encoded indices/literal bits, token kinds, and AST execution attributes.
 - [x] Tests remain consolidated in `parser/parser_test.go`; no new test file.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+## Increment 235 — mixed BOS system-name resolver outcomes
+- [x] Added end-to-end mixed resolver outcome coverage in one BOS sequence: resolved executable Type 3, unresolved literal Type 3, and resolved Type 6.
+- [x] Verifies resolver invocation order/count, resolved token values, unresolved encoded metadata, and AST execution attributes.
+- [x] Tests remain consolidated in `parser/parser_test.go`; no new test file.
+- [ ] Runtime execution and coverage measurement remain unverified.
