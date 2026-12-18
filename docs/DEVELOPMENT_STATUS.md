@@ -5953,6 +5953,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 检查可变目标内容未被修改。
 - [x] 测试集中在既有 vm/vm_test.go，无新增测试文件。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
-- [ ] CI 待查询。
+- [x] CI 已复查；Go CI 与 Runner Diagnostic 均失败，steps=null、日志 BlobNotFound，根因未知；不阻塞后续增量。
 - 计划归档：docs/plans/2026-12-19-vm-putinterval-type-errors-stack-preservation-increment-500.md。
 - 测试提交：b48fc82e55be144359927e344c88adafdcc6eff7。
+
+- Increment 500 CI 复查：Go CI Run 50411581525、Runner Diagnostic Run 50411581561 均失败；两个 Job 的 steps=null，日志下载均返回 BlobNotFound。根因未知。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
