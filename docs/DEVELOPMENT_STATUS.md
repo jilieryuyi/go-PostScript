@@ -1,3 +1,11 @@
+### Increment 82 — CI 验证状态
+
+- [x] 复核 Go CI #1596 与 Runner Diagnostic #1210。
+- [x] 确认两个 Job 均未暴露 steps/logs；无可审计 Go 执行结果。
+- [ ] gofmt / go test ./parser / go test ./...：未执行验证。
+- [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
+- resolver-miss 回归测试已写入，执行验收待恢复 Runner。
+
 ## 2026-12-18 Parser 未解析 BOS resolver fallback 增量 82
 
 - [x] 静态审计 resolver 成功解析、nil resolver 与 BOS 端到端测试。
