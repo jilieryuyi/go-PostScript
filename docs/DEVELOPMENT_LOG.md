@@ -2843,3 +2843,14 @@
 - Jobs `155379888915` and `155379886551` returned `steps: null` and `logs_url: null`; no test steps or logs were available.
 - Attempted to clone main locally for test execution; git failed with `Could not resolve host: github.com`. The repository could not be downloaded into the execution environment.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted and unverified. CI/DNS failures are not treated as code-test failures; development continues.
+
+
+### Increment 328 — Dictionary CopyFrom source alias deduplication
+- Found that the old CopyFrom capacity preflight compared each source key only with the original destination. Equivalent keys repeated within the source snapshot were counted multiple times and could cause false capacity errors.
+- Added regression tests in the existing object/object_test.go for duplicate string/name aliases and integer/real aliases, preserving first-key position and last-value-wins behavior.
+- CopyFrom now validates and canonicalizes a detached source snapshot, deduplicates it using PostScript key equality, merges into a detached destination candidate, checks final capacity, and commits the candidate only after all checks pass.
+- Removed reflect.DeepEqual as a fallback for encoded-name key identity; unresolved/malformed encoded names do not compare equal, and NullKind is not treated as a valid equal key.
+- Plan: docs/plans/2026-12-19-dictionary-copyfrom-source-alias-dedup-increment-328.md.
+- Plan commit: f0b3393ad2dc137c92ea5a78f57103c0f946a5f2; test commits: a12ca76962e7c17b492f986df33284d3eb171005 and 5ac49e2e46bcb830c82fc4231ceb485e8a25849c; implementation commit: e9a47aba93900c07548cde6b396d189aaac67c6d.
+- gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
+- CI run inspection pending; runner failures do not block continued development.
