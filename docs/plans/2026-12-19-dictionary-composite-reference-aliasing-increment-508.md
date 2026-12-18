@@ -6,13 +6,17 @@ Lock down shallow-reference semantics for composite payloads stored in Dictionar
 ## Checklist
 - [x] Inspect Dictionary storage, Entries, CopyFrom, Get, and Delete implementations.
 - [x] Confirm Object.Value is intentionally shallow-copied and may hold managed composite pointers.
-- [ ] Add grouped tests for Array, String, and nested Dictionary reference identity through Put/Get.
-- [ ] Verify Entries detaches its Entry slice while preserving payload identity.
-- [ ] Verify CopyFrom preserves references rather than deep-copying composites.
-- [ ] Verify Delete returns the original composite reference.
-- [ ] Verify mutations and access restrictions remain visible through aliases.
-- [ ] Reuse object/dictionary_test.go; no new test file.
+- [x] Add grouped tests for Array, String, and nested Dictionary reference identity through Put/Get.
+- [x] Verify Entries detaches its Entry slice while preserving payload identity.
+- [x] Verify CopyFrom preserves references rather than deep-copying composites.
+- [x] Verify Delete returns the original composite reference.
+- [x] Verify mutations and access restrictions remain visible through aliases.
+- [x] Reuse object/dictionary_test.go; no new test file.
 - [ ] Run gofmt and focused/full Go tests.
+
+## Progress
+- Added TestDictionaryPreservesCompositeReferenceAliases to object/dictionary_test.go.
+- No production changes were needed; the tests document the existing shallow-reference behavior.
 
 ## Expected semantics
 Dictionary copies Object values shallowly. Composite pointers are shared aliases, not deep copies. Dictionary access controls access to the dictionary container; it does not recursively rewrite permissions on stored values. A detached Entries slice is a detached list of entries, not a deep object graph clone.
