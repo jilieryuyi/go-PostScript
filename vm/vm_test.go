@@ -1322,6 +1322,50 @@ func TestArrayCopyOverlapAndAccessAtomicity(t *testing.T) {
 		}
 	}
 
+	t.Run("inline Children overlapping views use source snapshot",func(t *testing.T) {
+		for _,tc:=range []struct {
+			name string
+			sourceStart,destinationStart int
+			want []int64
+		}{
+			{name:"forward overlap",sourceStart:0,destinationStart:1,want:[]int64{1,1,2,3,4}},
+			{name:"backward overlap",sourceStart:1,destinationStart:0,want:[]int64{2,3,4,5,5}},
+		} {
+			t.Run(tc.name,func(t *testing.T) {
+				backing:=makeValues(1,2,3,4,5)
+				source:=object.Object{Kind:object.ArrayKind,Children:backing[tc.sourceStart:tc.sourceStart+4]}
+				destination:=object.Object{Kind:object.ArrayKind,Children:backing[tc.destinationStart:tc.destinationStart+4]}
+				ctx,err:=NewExecutionContext(4,2,20)
+				if err!=nil { t.Fatal(err) }
+				if err:=ctx.OperandStack.Push(source);err!=nil { t.Fatal(err) }
+				if err:=ctx.OperandStack.Push(destination);err!=nil { t.Fatal(err) }
+				if err:=registry.Execute("copy",ctx);err!=nil { t.Fatalf("inline overlapping copy failed: %v",err) }
+				if ctx.OperandStack.Len()!=1 { t.Fatalf("stack depth=%d; want 1",ctx.OperandStack.Len()) }
+				result,err:=ctx.OperandStack.Pop()
+				if err!=nil||result.Kind!=object.ArrayKind { t.Fatalf("result=%#v, err=%v",result,err) }
+				for i,expected:=range tc.want {
+					if got:=backing[i].Value;got!=expected { t.Fatalf("backing[%d]=%v; want %d",i,got,expected) }
+				}
+				if len(result.Children)!=4 { t.Fatalf("returned destination length=%d; want 4",len(result.Children)) }
+			})
+		}
+	})
+
+	t.Run("inline Children short destination failure is atomic",func(t *testing.T) {
+		backing:=makeValues(10,20,30,40)
+		source:=object.Object{Kind:object.ArrayKind,Children:backing[:3]}
+		destination:=object.Object{Kind:object.ArrayKind,Children:backing[2:4]}
+		ctx,err:=NewExecutionContext(4,2,20)
+		if err!=nil { t.Fatal(err) }
+		_ = ctx.OperandStack.Push(source)
+		_ = ctx.OperandStack.Push(destination)
+		beforeStack:=append([]object.Object(nil),ctx.OperandStack.values...)
+		beforeBacking:=append([]object.Object(nil),backing...)
+		if err:=registry.Execute("copy",ctx);err==nil { t.Fatal("inline copy accepted undersized destination") }
+		if !reflect.DeepEqual(ctx.OperandStack.values,beforeStack) { t.Fatal("failed inline copy changed operand stack") }
+		if !reflect.DeepEqual(backing,beforeBacking) { t.Fatal("failed inline copy partially modified shared backing storage") }
+	})
+
 	for _, test := range []struct {
 		name       string
 		sourceFrom int
