@@ -1,3 +1,11 @@
+## 2026-12-18 — Parser BOS metadata consolidation increment 81
+
+- Reviewed the existing consolidated `TestBinaryObjectNodeRejectsInvalidLengthMetadata` matrix and removed a redundant standalone test instead of increasing parser test-file fragmentation.
+- Added the missing Type 6 (`ImmediatelyEvaluatedName`) encoded-system-name case whose length metadata does not use the required `0xffff` sentinel.
+- Test remains in `parser/parser_test.go`; no production code or new test file.
+- Consolidation commit: `262858b2cb23561f3c5fd7ba193e088943f50ca4`.
+- Go tests and coverprofiles remain unexecuted/unavailable. Lexer/Parser statement coverage remains unmeasured; 100% is not accepted.
+
 ## 2026-12-18 — CI evidence for increment 80
 
 - Go CI Run `50282506915` (#1593), Job `155092055340`: failure; `steps=null`, `logs_url=null`.
