@@ -1001,3 +1001,11 @@
 - 未发现可由静态证据确认的独立新语句缺口；本轮未修改生产代码。
 - Go 测试和 coverprofile 仍未取得；主 Runner 与备用 `ubuntu-slim` 均无执行 steps。本地环境无法解析 github.com。
 - Lexer / Parser 覆盖率仍未测量，100% 仍未验收。后续定向补测等待真实 coverprofile。
+
+
+### 增量 06 验证结果补充
+
+- 本轮归档提交触发主 Go CI Run #`50247189262` 和备用 Runner Diagnostic Run #`50247189264`。
+- 两个 Job 均失败且步骤列表为空；未执行 shell、checkout、setup-go 或 Go 测试命令。
+- 无测试日志和覆盖率 artifact；Lexer / Parser 覆盖率仍未测量。
+- 该结果归类为 Runner 启动/分配故障，不作为源码测试失败或通过的证据。
