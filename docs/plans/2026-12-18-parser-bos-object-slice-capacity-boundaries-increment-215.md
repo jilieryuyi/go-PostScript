@@ -17,8 +17,8 @@ Verify that Parser snapshots preserve BinaryObjectSequence.Objects slice windows
 
 - [x] Review `prepareTokenSliceClones` object-record region sorting, adjacency split, and capacity-window reconstruction.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused test to existing `parser/parser_test.go`.
-- [ ] Update development plan, status, and log.
+- [x] Add `TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent` to existing `parser/parser_test.go`, covering adjacent `BinaryObjectSequence.Objects` capacity windows.
+- [x] Update development plan, status, and log.
 - [ ] Run gofmt and focused/full tests if a runnable checkout is available; otherwise explicitly leave validation unverified.
 - [ ] Inspect CI diagnostics; CI failure must not block subsequent increments.
 
