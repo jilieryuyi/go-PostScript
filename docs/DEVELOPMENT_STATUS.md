@@ -1163,3 +1163,10 @@
 - 静态映射 BOS header、object record region、name/string data offsets、array references、object field validation 和 system-name index tests；未确认新的独立缺口。
 - Go CI #1405 job completed failure，但 steps/logs 为空，artifact 列表为空；不能据此判断测试通过或失败。
 - 本轮未修改生产代码或测试；Go tests / Race / Fuzz / Vet 无实际执行证据，100% coverage 未验收。
+
+## 2026-12-18 — Parser slice-clone fallback coverage increment 22
+
+- 归档计划：`docs/plans/2026-12-18-parser-coverage-increment-22.md`。
+- 在现有 `parser/parser_test.go` 增加 `TestCloneTokenValueWithoutSliceRegionRegistry`，覆盖 nil slice-region registry 下 `[]any`、嵌套 `[]byte` 与直接 `[]byte` 的 fallback clone 路径，并验证数据隔离。
+- 未新增测试文件，未修改生产解析逻辑。
+- 当前仅有 GitHub 文件提交与回读证据；Go 测试、Race、Fuzz、Vet 和 coverprofile 均未执行/取得。Lexer / Parser 100% 仍未测量、未验收。
