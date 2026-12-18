@@ -15,7 +15,7 @@ Verify two distinct resolved PLRM system-name indices remain independent through
 - [x] Free one slot, retry the exact source, and verify both encoded identities reconcile independently and preserve order.
 - [x] Keep production code unchanged and tests consolidated in object/object_test.go.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified in this environment.
-- [ ] Inspect push CI; infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Go CI run 50382164413 and Runner Diagnostic run 50382164403 failed with empty job step lists; no test command executed, classify as runner infrastructure failure and continue.
 
 ## Scope
 Test-only coverage of multiple encoded PLRM system-name identities across alias deduplication, deletion isolation, reinsertion, and capacity recovery.
