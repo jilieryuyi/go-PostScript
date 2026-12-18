@@ -168,13 +168,12 @@
 - gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
-## 2026-12-18 — Lexer nil system-name resolver adapter increment 112
+## 2026-12-18 — Lexer nil system-name resolver coverage audit increment 112 — corrected
 
-- 检查 `SystemNameResolverFunc.ResolveSystemName`：nil 函数接收者应返回空名称和 false，而不触发 panic。
-- 在既有 `lexer/lexer_test.go` 追加 `TestNilSystemNameResolverFunctionReturnsUnresolved`，只覆盖该公开适配器的 nil 防护分支。
-- 没有新增测试文件；Lexer 测试仍按模块集中。
-- 增量计划：`docs/plans/2026-12-18-lexer-coverage-increment-112.md`。
-- 尚未获得 gofmt、focused Lexer test、`go test ./...` 或独立 coverprofile 的真实执行结果；100.0% 语句覆盖率未测量、未验收。
+- 复核发现 `TestSystemNameResolverFuncNilAndCallback` 已覆盖 nil 函数适配器的行为；此前新增测试属于重复覆盖。
+- 删除冗余测试，保留原有测试，不再增加测试文件或重复测试函数。
+- 删除提交：`203185c5e8dd620d7c0888b7cf029b49bb63de64`。
+- gofmt、focused Lexer test、`go test ./...` 与独立 coverprofile 仍无真实执行结果；100.0% 语句覆盖率未测量、未验收。
 
 
 ### Increment 112 — CI 查询结果
