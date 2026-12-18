@@ -19,7 +19,7 @@ Lock down no-op copy permission semantics, monotonic access tightening, and the 
 - [x] Add object CopyFrom self-copy/access tightening and capacity-preflight tests in existing object/object_test.go.
 - [x] Add VM mixed-scope and store failure atomicity tests in existing vm/vm_test.go.
 - [ ] Run gofmt, focused tests, and go test ./...; not executed because the local clone failed DNS resolution.
-- [ ] Update plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
+- [x] Update plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
 - [x] Inspect CI runs; both test commits triggered Go CI and Runner Diagnostic failures with no job steps/logs.
 
 ## Validation targets
