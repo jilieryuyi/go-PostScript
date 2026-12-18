@@ -84,18 +84,27 @@ func (s *ExecutionStack) hasMarker(kind executionMarkerKind) bool {
 	return false
 }
 
-// removeThroughMarker discards pending work through the nearest marker of kind.
-func (s *ExecutionStack) removeThroughMarker(kind executionMarkerKind) bool {
-	if s == nil { return false }
+// removeNearestMarker discards pending work through the nearest marker whose
+// kind is in kinds. The removed backing slots are cleared before truncation.
+func (s *ExecutionStack) removeNearestMarker(kinds ...executionMarkerKind) (executionMarkerKind, bool) {
+	if s == nil { return 0, false }
 	for n := len(s.values)-1; n >= 0; n-- {
 		marker, ok := s.values[n].Value.(*executionMarker)
-		if s.values[n].Kind == object.InvalidKind && ok && marker.kind == kind {
+		if s.values[n].Kind != object.InvalidKind || !ok { continue }
+		for _, kind := range kinds {
+			if marker.kind != kind { continue }
 			for j := n; j < len(s.values); j++ { s.values[j] = object.Object{} }
 			s.values = s.values[:n]
-			return true
+			return kind, true
 		}
 	}
-	return false
+	return 0, false
+}
+
+// removeThroughMarker discards pending work through the nearest marker of kind.
+func (s *ExecutionStack) removeThroughMarker(kind executionMarkerKind) bool {
+	_, removed := s.removeNearestMarker(kind)
+	return removed
 }
 
 func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
