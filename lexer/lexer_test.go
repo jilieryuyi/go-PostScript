@@ -4565,6 +4565,72 @@ func TestLexASCII85TerminatorAndEOFBoundaries(t *testing.T) {
 	}
 }
 
+func TestLexASCII85EmptyAndFollowingTokenPositions(t *testing.T) {
+	tests := []struct {
+		name      string
+		source    string
+		wantValue string
+		wantStart Position
+	}{
+		{name: "empty-before-integer", source: "<~~>42", wantValue: "", wantStart: Position{Offset: 4, Line: 1, Column: 5}},
+		{name: "empty-before-CR-integer", source: "<~~>\r42", wantValue: "", wantStart: Position{Offset: 5, Line: 2, Column: 1}},
+		{name: "empty-before-LF-integer", source: "<~~>\n42", wantValue: "", wantStart: Position{Offset: 5, Line: 2, Column: 1}},
+		{name: "empty-before-CRLF-integer", source: "<~~>\r\n42", wantValue: "", wantStart: Position{Offset: 6, Line: 2, Column: 1}},
+		{name: "CR-inside-payload", source: "<~z\r~>42", wantValue: "\x00\x00\x00\x00", wantStart: Position{Offset: 6, Line: 2, Column: 3}},
+		{name: "LF-inside-payload", source: "<~z\n~>42", wantValue: "\x00\x00\x00\x00", wantStart: Position{Offset: 6, Line: 2, Column: 3}},
+		{name: "CRLF-inside-payload", source: "<~z\r\n~>42", wantValue: "\x00\x00\x00\x00", wantStart: Position{Offset: 7, Line: 2, Column: 3}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("Lex(%q): %v", tt.source, err)
+			}
+			if len(tokens) != 3 {
+				t.Fatalf("token count = %d, want 3: %#v", len(tokens), tokens)
+			}
+			if tokens[0].Kind != String || tokens[0].Value != tt.wantValue {
+				t.Errorf("ASCII85 token = %#v, want String value %q", tokens[0], tt.wantValue)
+			}
+			if tokens[0].Text != tt.source[:strings.Index(tt.source, "42")] {
+				t.Errorf("ASCII85 text = %q, want source through terminator", tokens[0].Text)
+			}
+			if tokens[1].Kind != Integer || tokens[1].Value != int64(42) {
+				t.Errorf("following token = %#v, want Integer(42)", tokens[1])
+			}
+			if tokens[1].Start != tt.wantStart {
+				t.Errorf("following token position = %+v, want %+v", tokens[1].Start, tt.wantStart)
+			}
+			if tokens[2].Kind != EOF || tokens[2].Start.Offset != len(tt.source) {
+				t.Errorf("EOF token = %#v, want offset %d", tokens[2], len(tt.source))
+			}
+		})
+	}
+
+	// Empty and non-empty ASCII85 strings may be directly adjacent; neither
+	// terminator may be consumed as part of the neighboring token.
+	source := "<~~><~z~>42"
+	tokens, err := New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lex adjacent empty and non-empty ASCII85 strings: %v", err)
+	}
+	if len(tokens) != 4 {
+		t.Fatalf("adjacent token count = %d, want 4: %#v", len(tokens), tokens)
+	}
+	if tokens[0].Kind != String || tokens[0].Value != "" || tokens[0].Text != "<~~>" {
+		t.Errorf("empty ASCII85 token = %#v", tokens[0])
+	}
+	if tokens[1].Kind != String || tokens[1].Value != "\x00\x00\x00\x00" || tokens[1].Text != "<~z~>" {
+		t.Errorf("non-empty ASCII85 token = %#v", tokens[1])
+	}
+	if tokens[2].Kind != Integer || tokens[2].Value != int64(42) || tokens[2].Start != (Position{Offset: 9, Line: 1, Column: 10}) {
+		t.Errorf("integer after adjacent ASCII85 strings = %#v", tokens[2])
+	}
+	if tokens[3].Kind != EOF || tokens[3].Start.Offset != len(source) {
+		t.Errorf("EOF token = %#v", tokens[3])
+	}
+}
+
 func TestLexASCII85AdjacentTokensPreserveBoundaries(t *testing.T) {
 	source := []byte("<~!!~><~!!!~>\\r\\n42 /next")
 	tokens, err := New(source).All()
