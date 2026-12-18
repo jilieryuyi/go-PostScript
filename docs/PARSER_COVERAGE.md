@@ -731,3 +731,11 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 已重新核对 `.github/workflows/ci.yml`：全量测试、Lexer/Parser 独立 coverprofile、100.0% 门禁、race、fuzz、vet 均在工作流中配置，但这些步骤尚未被 runner 执行验证。
 - 本轮不重复重试同一类无 steps 的 Job，也不对解析器/词法器作无依据改动。Lexer/Parser 语句覆盖率仍为**未测量**，100% 未验收。测试继续集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`。
 - 下一步应先由仓库所有者检查 GitHub Actions/runner 可用性与失败 annotation，再在 runner 恢复后执行 `go test ./...` 和两个独立 coverprofile，按真实未覆盖语句补测。
+
+
+## 2026-12-18 — PLRM §3.14.2–§3.14.3 二进制对象语义交叉审计
+
+- 依据 Adobe PLRM 第三版 §3.14.2、§3.14.3、§3.14.4 复核 binary object sequence 的四种 token type、normal/extended header、八字节对象记录、literal/executable 属性、type 3 name 与 type 6 immediately evaluated name、系统名称索引和数组引用语义。
+- 核对 `lexer/binary.go` 与 `parser/parser.go`：BOS 根节点保留 executable-array 属性；type 6 忽略记录自身的 literal/executable 位；type 3 的属性由记录位决定；type 9 数组保留自身属性并通过对象表引用展开；共享/递归数组在语法树物化阶段保持有限展开。现有集中测试已覆盖上述关键语义，包括 `TestLexBinaryObjectSequenceImmediatelyEvaluatedSystemNameIgnoresAttribute`、`TestParseBinaryObjectSequencePreservesNameExecutionAttributes`、`TestParseBinaryObjectSequenceCycleHonorsMaxDepth`。
+- 本次交叉审计未发现足以证明需要改变解析语义的缺陷，因此不做推测性生产代码修改，也不重复添加已有测试。该结论仅是规范与源码静态核对，不是运行时验证或覆盖率结果。
+- 当前 Lexer / Parser 语句覆盖率仍为**未测量**；必须取得独立 coverprofile 才能确认 100%。CI Runner 未启动步骤不阻止继续审计与后续实现。
