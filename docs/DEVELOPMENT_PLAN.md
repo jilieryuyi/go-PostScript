@@ -725,3 +725,14 @@ go test -cover ./...
 - P14-10：未完成；Lexer / Parser 独立 coverprofile 未生成，100% 未验收。
 - P14-11：已完成。
 - 本轮核对 Lexer delimiter/comment、Name 解码、String 转义、Hex、ASCII85、numeric grammar，并交叉核对 Parser atom payload / execution 属性测试。未发现可确认的独立缺口，不做重复测试或猜测性生产代码修改。
+
+
+## 增量计划 2026-12-18-15：Parser BOS 编码名称属性测试夹具修复
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-15.md`
+
+- P15-01 至 P15-05：已完成（静态审查及测试夹具修复）。
+- P15-06：未完成；Go CI #1401 和 Runner Diagnostic #682 均在 steps 启动前失败，steps/logs 均为空。
+- P15-07：未完成；Parser / Lexer coverprofile 未生成，100% 未验收。
+- P15-08：已完成。
+- 修复 `parser/parser_test.go` 中三条 EncodedSystemName 测试夹具，补齐 BOS sentinel `Length: ^uint16(0)`。生产代码未修改；没有实际测试通过证据。
