@@ -831,3 +831,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Reviewed NewWithMaxDepth, cloneTokenValueWithSeen and prepareTokenSliceClones against tests for nil/zero-capacity slices, capacity preservation, shared identity, overlapping/contained/transitive views, adjacent/disjoint regions, reverse discovery order, cyclic graphs, shared sequences across tokens and BinaryObjectSequence capacity-tail payloads.
 - Existing centralized parser tests cover the inspected cases; no independently missing statement branch could be confirmed statically. No duplicate tests were added.
 - No Go tests, race checks, formatting or coverage profile were executed. 100% Lexer/Parser statement coverage remains unverified.
+## 2026-12-18 — Lexer / Parser integration-boundary audit
+
+- Audited lexer token source spans and raw text, parser composite opener-token preservation, ASCII/binary mixed streams, BOS and primitive opaque payload advancement, CR/LF/CRLF accounting and `pendingCR` handoff at payload boundaries.
+- Existing tests cover exact token offsets, CRLF positions, binary payload line accounting, CRLF across binary-token boundaries, parser composite spans, lexical error propagation and `All` discarding partial tokens on error.
+- No independently missing statement branch was confirmed statically; no duplicate tests were added. No Go tests, race checks, formatting or coverage profile were executed. 100% remains unverified.
