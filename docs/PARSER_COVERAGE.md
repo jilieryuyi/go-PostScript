@@ -470,3 +470,10 @@ undefinedundefinedundefined
 - [x] Verifies independent cycle-path state and finite AST expansion per token.
 - [x] Verifies token-specific source spans and no aliasing between materialized AST nodes.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+## Increment 247 — overlapping BOS success/failure isolation
+- [x] Covers two BOS token object-table views sharing overlapping backing storage.
+- [x] Covers first-token successful AST materialization followed by second-token malformed payload failure.
+- [x] Verifies source-position accuracy, cursor rollback/stability, and isolation of the earlier AST.
+- [ ] Runtime execution and coverage measurement remain unverified.
