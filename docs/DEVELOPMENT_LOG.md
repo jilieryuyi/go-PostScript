@@ -2049,3 +2049,12 @@
 - gofmt and Go tests have not been executed; no passing test claim is made.
 
 - Increment 264 CI inspection: Go CI run `50340313467` (job `155290821880`) and Runner Diagnostic run `50340313418` (job `155290821379`) both failed with empty step lists. No Go test command ran; formatting and tests remain unverified. CI runner failures are non-blocking.
+
+
+### Increment 265 — execstack contract correction and interpreter integration
+- Corrected the previous increment's `execstack` signature after checking the PostScript Language Reference. It now accepts a writable array, stores bottom-to-top execution objects at ascending indexes, and returns the populated prefix subarray.
+- The execution stack remains unchanged. Private VM markers are excluded from the language-visible snapshot.
+- Added tests for subarray result shape/order, marker filtering, undersized and readonly arrays, missing execution stack, and failure atomicity.
+- Added an interpreter integration test that snapshots remaining source objects and verifies normal program completion.
+- Tests remain in existing `vm/vm_test.go`; no test file was added. Plan: `docs/plans/2026-12-19-vm-execstack-contract-increment-265.md`.
+- Local checkout failed because github.com could not be resolved; gofmt and Go tests were not run. No pass is claimed.
