@@ -852,3 +852,13 @@
 - Plan: `docs/plans/2026-12-18-bos-reserved-object-types-increment-172.md`.
 - Test commit: `7c9ac17de8cd5dd0d65a776f9fac807b2eca01e9`; plan commit: `0343b66e2475012c4bf5ef7888729a13c9d0815f`.
 - gofmt, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
+
+
+### Increment 173 — Exhaustive BOS unsupported object type coverage
+
+- Expanded TestBinaryObjectNodeRejectsReservedObjectTypes from a sample to all unsupported byte-valued BOS types: 7, 8, and 11–255 (247 cases).
+- Each case asserts the exact type-specific diagnostic, source position, and preservation of caller-owned traversal state.
+- Reused parser/parser_test.go; no production changes and no additional test file.
+- Plan: docs/plans/2026-12-18-bos-exhaustive-unsupported-types-increment-173.md.
+- Test commit: 8e5b640457cb5350b10f6ce12839c08aad4310f2; plan commit: 84d3118b9511f0c555ed7881fbfbd688e1320220.
+- Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
