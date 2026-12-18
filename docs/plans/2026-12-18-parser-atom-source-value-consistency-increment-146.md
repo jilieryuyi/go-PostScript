@@ -22,3 +22,7 @@ Test-only change; no production parser or lexer code modified.
 ## Verification boundary
 
 gofmt and Go test commands have not been executed in this environment. CI failures without usable step/log data do not establish source-test failure. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+## Fixture correction
+
+The escaped-string fixture was corrected to use one PostScript backslash before `n`, so the source spelling is `(a\\nb)` and the decoded value contains an actual newline. Follow-up commit: 075c054773fc96923c868830f41a8b6102184dcb.
