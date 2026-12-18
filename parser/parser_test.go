@@ -7302,6 +7302,25 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		}
 	})
 
+	t.Run("lexical error after valid top-level objects does not return a partial program", func(t *testing.T) {
+		source := []byte("17 /name (unterminated")
+		program, err := ParseSource(source)
+		if program != nil {
+			t.Fatalf("program = %#v, want nil when lexing fails after valid objects", program)
+		}
+		lexErr, ok := err.(*lexer.LexError)
+		if !ok {
+			t.Fatalf("error type = %T (%v), want *lexer.LexError", err, err)
+		}
+		wantPosition := (lexer.Position{Offset: 9, Line: 1, Column: 10})
+		if lexErr.Position != wantPosition {
+			t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+		}
+		if lexErr.Message != "unterminated string" {
+			t.Errorf("lexical error message = %q, want %q", lexErr.Message, "unterminated string")
+		}
+	})
+
 	t.Run("lexical error is preserved", func(t *testing.T) {
 		program, err := ParseSource([]byte("(unterminated"))
 		if program != nil {
