@@ -4685,3 +4685,12 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 489 CI: Go CI #2223 and Runner Diagnostic #1837 failed for implementation commit 09fbdd66. No local gofmt or Go test execution; CI failure is recorded without attributing a cause.
+
+
+### Increment 490 — VM Array interval views and putinterval access atomicity
+- Added TestArrayIntervalNestedViewsAndPutIntervalAccessAtomicity to existing vm/vm_test.go.
+- Covers nested managed Array views sharing storage with independent access snapshots.
+- Covers ExecuteOnly and NoAccess source/destination arrays for putinterval, asserting operand identity/order and backing values remain unchanged on failure.
+- No production changes and no new test file.
+- Plan: docs/plans/2026-12-19-vm-array-interval-access-increment-490.md.
+- Local gofmt and Go tests have not been executed; CI pending.
