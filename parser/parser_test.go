@@ -9424,7 +9424,11 @@ func TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts(t *te
 // otherwise-invalid metadata or payload, without mutating traversal state.
 func TestBinaryObjectNodeRejectsReservedObjectTypes(t *testing.T) {
 	position := lexer.Position{Offset: 547, Line: 39, Column: 8}
-	unsupportedTypes := make([]byte, 0, 247)\n\tunsupportedTypes = append(unsupportedTypes, 7, 8)\n\tfor objectType := 11; objectType <= 255; objectType++ {\n\t\tunsupportedTypes = append(unsupportedTypes, byte(objectType))\n\t}\n\tfor _, objectType := range unsupportedTypes {
+	unsupportedTypes := make([]byte, 0, 247)
+	unsupportedTypes = append(unsupportedTypes, 7, 8)
+	for objectType := 11; objectType <= 255; objectType++ {
+		unsupportedTypes = append(unsupportedTypes, byte(objectType))
+	}\n\tfor _, objectType := range unsupportedTypes {
 		t.Run(fmt.Sprintf("type-%d", objectType), func(t *testing.T) {
 			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{
 				Type: objectType, Length: ^uint16(0), Value: struct{ Marker string }{Marker: "opaque"},
