@@ -422,3 +422,11 @@ The VM now registers the initial array and operand-stack operator set: `array`, 
 ## 数组与操作数栈运算符
 
 VM 新增 `array`、`length`、`get`、`put`、`aload`、`astore`、`copy`、`index`、`roll`、`mark`、`cleartomark` 和 `counttomark`。运行时创建的数组使用引用式 `object.Array`；解析转换得到的 Children 数组也保留兼容。新数组元素初始化为 PostScript null。数组/字符串访问权限和边界由对象 API 执行检查。
+
+## String intervals, search, and equality
+
+The VM registers `string`, `getinterval`, `putinterval`, `search`, `anchorsearch`, `eq`, and `ne`. Strings are byte-oriented; interval objects share their source backing storage. `search` returns `post match pre true`, while a failed search returns the original source string and `false`. `anchorsearch` restricts matching to the beginning. Runtime execution normalizes parsed string literals into mutable reference-backed string objects. Numeric equality supports integer/real comparison; arrays and dictionaries use reference identity, while strings compare byte content.
+
+## 字符串区间、搜索与比较
+
+VM 新增 `string`、`getinterval`、`putinterval`、`search`、`anchorsearch`、`eq` 和 `ne`。字符串按字节处理，区间对象与源对象共享底层存储。`search` 成功时按 `post match pre true` 返回，失败时返回原字符串和 `false`；`anchorsearch` 仅匹配字符串开头。解释执行时会将解析得到的字符串字面量规范化为可变的引用式字符串对象。数值比较支持整数/实数混合比较，数组和字典按引用身份比较，字符串按字节内容比较。
