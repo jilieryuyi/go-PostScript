@@ -1264,3 +1264,10 @@
 - [x] Verified resolver calls occur exactly once in source order for indices 7, 8, and 9; checked resolved/unresolved token and AST metadata.
 - [x] Kept tests in `parser/parser_test.go`; no production change or extra test file. Plan: `docs/plans/2026-12-18-parser-mixed-system-name-resolution-increment-235.md`.
 - [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
+
+### Increment 236 — repeated BOS system-name references at Parser boundary
+- [x] Added `TestParseSourceWithSystemNameResolverRepeatedIndexIsPerOccurrence` to verify two references to index 42 are resolved independently.
+- [x] Covered successful empty-string resolution followed by a distinct name; verified Type 3 literal-name and Type 6 immediate-name semantics.
+- [x] Existing Lexer tests already cover repeated-index callback behavior and empty-success semantics; no duplicate Lexer test was added.
+- [x] Tests remain in `parser/parser_test.go`; no production change or extra test file. Plan: `docs/plans/2026-12-18-parser-repeated-system-name-resolution-increment-236.md`.
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
