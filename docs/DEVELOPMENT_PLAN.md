@@ -484,3 +484,13 @@
 - [x] 增量计划及开发状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 142 — Lexer binary-token error recovery boundaries
+
+- [x] 审计二进制 Token 扫描器在 introducer、header、payload 校验失败时的实际游标消费边界。
+- [x] 增加非法 Boolean payload 后继续 Next() 的恢复位置断言。
+- [x] 增加未定义 system-name、非法 fixed-point header、未支持 encoded user-name 错误后的恢复位置断言。
+- [x] 复用 lexer/lexer_test.go；不新增测试文件，不修改生产代码。
+- [x] 增量计划、状态、日志及覆盖率记录已归档。
+- [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
