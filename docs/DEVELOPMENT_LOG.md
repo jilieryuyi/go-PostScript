@@ -2988,3 +2988,11 @@
 - Reviewed encoded-name fixtures: system-name index 75 resolves to `get`; aligned CRUD aliases and canonical-key expectations in follow-up test commits `3d409d9`, `f4dc6cc`, and `f6ea63c`.
 - Go CI run `50369109059` (job `155391001600`) and Runner Diagnostic run `50369109019` (job `155390997310`) both failed with no steps or logs; no Go test output is available.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified. Runner infrastructure failure is non-blocking.
+
+
+### Increment 336 — Dictionary capacity and failure atomicity
+- Added `TestDictionaryCapacityBoundariesAndReplacement` and `TestDictionaryCopyFromCapacityFailureIsAtomic` to existing `object/object_test.go`.
+- Coverage includes zero capacity, exact capacity, replacement at capacity, overflow Put rollback, Delete slot reuse, and CopyFrom overflow rollback across both replacement and insertion.
+- Plan: `docs/plans/2026-12-19-dictionary-capacity-atomicity-increment-336.md`.
+- Test commit: `69f7f71344d3f247a790e4d71bf2e666f8a02c99`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified.
