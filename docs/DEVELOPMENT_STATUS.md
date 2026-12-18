@@ -759,3 +759,11 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - [ ] gofmt、Lexer 定向测试、`go test ./...` 和独立覆盖率尚无实际执行结果。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`ee1dd36dfc28a86687caaec7cd37c34f1b3fc728`。
+
+### Increment 133 — CI / 本地验证补充
+
+- 容器存在 Go 1.23.2，仓库 go.mod 声明 Go 1.22；但仓库源码未能克隆到本地。
+- 本地 `git clone` 再次因 `github.com` DNS 解析失败中止。
+- Go CI Run `50298334114`（#1661），Job `155145684632`：completed / failure，steps 为空；日志下载返回 NOT_FOUND。
+- Runner Diagnostic Run `50298334246`（#1275）：completed / failure。
+- 因此 gofmt、Lexer 定向测试、`go test ./...` 和独立覆盖率仍未执行；未将其标记为通过。
