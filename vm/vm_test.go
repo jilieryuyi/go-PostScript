@@ -3748,6 +3748,10 @@ func TestExecStackSnapshotAndFailureAtomicity(t *testing.T) {
 			t.Fatalf("subarray[%d] = %#v, want integer %d", index, values[index], expected)
 		}
 	}
+	if err := array.Put(1, object.Object{Kind: object.IntegerKind, Value: int64(77)}); err != nil { t.Fatal(err) }
+	if got, err := subarray.Get(1); err != nil || got.Kind != object.IntegerKind || got.Value != int64(77) {
+		t.Fatalf("returned subarray does not share backing storage: %#v, %v", got, err)
+	}
 	if execution.Len() != 4 { t.Fatalf("execstack mutated execution stack depth to %d", execution.Len()) }
 
 	// An undersized array must not be partially modified or consumed.
