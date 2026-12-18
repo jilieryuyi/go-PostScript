@@ -323,3 +323,12 @@
 - 覆盖 Array / Procedure / Dictionary 三种复合对象与错误闭合符组合。
 - 所有用例复用 `TestParseSourceEndToEnd`，无新增测试文件。Go 测试尚未执行。
 - 计划：`docs/plans/2026-12-18-parser-coverage-increment-121.md`。
+
+
+## CI result — increment 121
+
+- Test commit: `ea9b5b7064094c6a1aa15b660fe987114aeda6cf`.
+- Go CI Run `50295254662` (#1648), Job `155135255574`: completed / failure; `steps=null`.
+- Runner Diagnostic Run `50295254492` (#1262), Job `155135254438`: completed / failure; `steps=null`.
+- No step output was exposed; workflow failure does not establish whether Go tests ran or whether the change passed.
+- Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
