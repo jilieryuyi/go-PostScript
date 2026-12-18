@@ -173,9 +173,8 @@ func (c *ExecutionContext) Tick() error {
 
 
 // InitializeDictionaries creates the standard systemdict/userdict pair and
-// places them on the dictionary stack in lookup order. It is idempotent only
-// after successful initialization; a non-empty stack is rejected to avoid
-// silently changing caller-defined scopes.
+// places them on the dictionary stack in lookup order. Repeated initialization
+// and non-empty caller-provided stacks are rejected to preserve existing scopes.
 func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) error {
 	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
 		return fmt.Errorf("vm: incomplete execution context")
