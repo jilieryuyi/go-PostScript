@@ -1017,3 +1017,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 新增 TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens，覆盖 NewWithMaxDepth 全 Token 克隆上下文中，顶层 Token []any payload 与另一个 Token 的 BinaryObjectSequence.Objects payload 共享 backing 的场景。
 - 验证跨 Token 底层地址身份、len/cap、双向修改可见、容量尾部共享及源数据隔离。
 - 测试集中在 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 尚未执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+## 2026-12-18 — Parser default max depth increment 61
+
+- 新增构造器默认深度覆盖：NewWithMaxDepth 接收 0、-1、-256 时均回退到 256；New 默认 maxDepth 为 256。
+- 测试集中在 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 尚未执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
