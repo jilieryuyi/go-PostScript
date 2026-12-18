@@ -1321,3 +1321,13 @@
 - Combined commit status returned an empty status-check list.
 - No Go command output is available. gofmt, focused/full tests, Race, Vet, and coverage remain unverified; no pass is claimed.
 - Missing CI execution does not block the next increment.
+
+
+### Increment 203 — BOS Parser end-to-end cross-type shared payload
+
+- Added `TestParseBOSCrossTypeSharedPayloadEndToEnd` to the existing `parser/parser_test.go` for BOS token types 128–131.
+- Exercised the public `ParseSource` path with a literal Name and String record both referencing offset 16 / length 3.
+- Verified the AST preserves distinct token kinds while both values/text decode to `foo`, the root executable attribute remains true, and BOS metadata is retained.
+- No production-code change and no new test file. Plan: `docs/plans/2026-12-18-bos-parser-cross-type-shared-payload-increment-203.md`.
+- Test commit: `3994fdaf68e1c1d489f990e1a06ebad5725260fe`; plan commit: `d6eee8d124a296fdde811c1c7a113fb8bb3130de`.
+- Push workflow lookup returned no runs and combined commit status returned no checks. No Go command output is available; gofmt, focused/full tests, Race, Vet, and coverage remain unverified.
