@@ -11,10 +11,14 @@ Replace per-element managed composite writes with validated bulk range operation
 - [x] Add regression tests for range writes, invalid ranges, and restricted access.
 - [x] Verify inline Array remains a single copy after validation.
 - [ ] Run gofmt, go test ./object, go test ./vm, and go test ./....
-- [ ] Inspect CI and record outcome.
+- [x] Inspect CI and record outcome.
 
 ## Semantics
 The bulk methods validate the complete range and access mode before modifying storage. The VM snapshots the source before invoking the destination range write, preserving overlapping-view behavior. This is operation-level validation atomicity; the object model does not claim concurrent goroutine safety.
 
 ## Validation
 Only executed test commands may be marked passed. CI failures do not block subsequent increments.
+
+## CI and local validation
+- Go CI Run `50412247118` failed; Runner Diagnostic Run `50412246652` also failed. Both jobs returned `steps=null`, and log downloads returned `BlobNotFound`; root cause remains unknown.
+- A local clone could not be obtained because the environment could not resolve `github.com`. Therefore gofmt and Go test commands were not run; no test pass is claimed.
