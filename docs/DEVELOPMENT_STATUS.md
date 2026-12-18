@@ -1710,3 +1710,4 @@
 - 测试集中追加到 `vm/vm_test.go`，覆盖 cvs/cvrs 格式、缓冲区边界、权限、失败原子性、可执行字符串和 execute-only 源字符串。
 - 尚未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不宣称测试通过。
 - 计划归档：`docs/plans/2026-12-18-vm-string-format-exec-increment-86.md`。
+- Increment 86 CI：Go CI `50275065948` 与 Runner Diagnostic `50275066077` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`）；容器无法解析 github.com，Go 测试及覆盖率未执行。
