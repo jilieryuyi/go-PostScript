@@ -1,3 +1,9 @@
+### Increment 89 — exact CI evidence
+
+- Runner Diagnostic Run `50285698974` (#1217), Job `155102959612`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Go CI Run `50285698609` (#1603), Job `155102961588`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go test output or coverage profile is available. Test code remains execution-unverified; Parser/Lexer 100% statement coverage remains unmeasured and unaccepted.
+
 ## 2026-12-18 — BOS empty-reference offset boundaries increment 89
 
 - Extended `TestParseBinaryArrayReferenceAtEndWithZeroLength` with zero-length reference offsets 0, interior offset 1, and exact-end offset 2.
