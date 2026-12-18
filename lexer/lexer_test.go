@@ -446,7 +446,7 @@ func TestLexStringOctalAndLineContinuationBoundaries(t *testing.T) {
 			if tt.name == "escaped-crlf-then-independent-lf" {
 				wantLine = 3
 			}
-			if bytes.Contains(tt.source, []byte{'\\r', '\\n'}) && token.End.Line != wantLine {
+			if bytes.Contains(tt.source, []byte{'\r', '\n'}) && token.End.Line != wantLine {
 				t.Errorf("token end line = %d, want %d", token.End.Line, wantLine)
 			}
 		})
