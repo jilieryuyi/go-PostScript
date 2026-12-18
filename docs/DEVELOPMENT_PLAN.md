@@ -919,3 +919,15 @@
 - [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
 - [x] 计划：`docs/plans/2026-12-18-binary-truncation-recovery-increment-190.md`。
 - [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
+
+
+### Increment 191 — BOS truncation recovery positions
+
+- [x] 审计 BOS 扫描器普通头（3 字节）、扩展头（4 字节）和 Payload 的读取边界。
+- [x] 新增 `TestLexBOSTruncationErrorsPreserveNextPosition`，覆盖普通头截断、扩展头截断、普通头后 Payload 截断、扩展头后 Payload 截断。
+- [x] 验证头部截断时未读取的字节保留给后续 Next()。
+- [x] 验证 Payload 截断时不消费部分 Payload，后续 CRLF 与 Name 的 offset / line / column 精确。
+- [x] 验证 EOF 和重复 EOF 稳定。
+- [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-truncation-recovery-increment-191.md`。
+- [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
