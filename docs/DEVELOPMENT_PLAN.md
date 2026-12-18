@@ -103,3 +103,16 @@
 - [x] Archive plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 107 — mixed empty/shared-cycle references and depth retry
+
+- [x] Inspect array range validation, depth guard and cycle closure order; identify mixed sibling gap.
+- [x] Add an empty-array sibling, two wrappers to one shared self-cycle, and a direct reference to that cycle.
+- [x] Assert maxDepth 3 rejects the wrapped cycle closure with the expected SyntaxError.
+- [x] Assert caller-owned true/false path entries are exactly restored after depth failure.
+- [x] Retry the same graph/map at maxDepth 4; verify empty array and all three finite cycle expansions.
+- [x] Reuse existing Parser path-restoration test; no new test file or top-level test.
+- [x] Archive plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
