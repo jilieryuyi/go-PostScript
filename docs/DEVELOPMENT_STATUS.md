@@ -4632,3 +4632,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-array-copy-cross-representation-increment-408.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI run 50388864580 与 Runner Diagnostic run 50388864761 均已触发，检查时仍为 queued，job `steps=null`，尚未执行测试步骤；CI/Runner 故障不阻塞开发。
+
+
+### Increment 409 — VM copy 混合复合类型矩阵
+- [x] 审查现有 Array/String/Dictionary 混合类型及 malformed payload 测试。
+- [x] 在既有 `vm/vm_test.go` 增加六种有方向的跨类型组合测试。
+- [x] 对每种失败验证操作数栈完整保留。
+- [x] 对 Array、String、Dictionary 目标分别快照并验证失败后内容不变。
+- [x] 无生产代码修改、无新增测试文件。
+- [x] 计划归档：`docs/plans/2026-12-19-vm-copy-mixed-composite-type-matrix-increment-409.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
+- [ ] Push CI 待提交后检查；CI/Runner 故障不阻塞开发推进。
