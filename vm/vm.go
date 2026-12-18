@@ -115,8 +115,22 @@ func (s *DictionaryStack) Current() (*object.Dictionary, error) {
 	return s.values[len(s.values)-1], nil
 }
 
+// validateEntries rejects malformed internal stack entries before lookup or
+// inspection operations dereference dictionary pointers.
+func (s *DictionaryStack) validateEntries() error {
+	if s == nil {
+		return fmt.Errorf("vm: nil dictionary stack")
+	}
+	for index, dictionary := range s.values {
+		if dictionary == nil {
+			return fmt.Errorf("vm: dictionary stack contains nil dictionary at index %d", index)
+		}
+	}
+	return nil
+}
+
 func (s *DictionaryStack) Lookup(name object.Object) (object.Object, bool, error) {
-	if s == nil { return object.Object{}, false, fmt.Errorf("vm: nil dictionary stack") }
+	if err := s.validateEntries(); err != nil { return object.Object{}, false, err }
 	for i := len(s.values)-1; i >= 0; i-- {
 		value, found, err := s.values[i].Get(name)
 		if err != nil { return object.Object{}, false, err }
@@ -127,7 +141,7 @@ func (s *DictionaryStack) Lookup(name object.Object) (object.Object, bool, error
 
 // Find returns the nearest dictionary containing name, searching from top to bottom.
 func (s *DictionaryStack) Find(name object.Object) (*object.Dictionary, bool, error) {
-	if s == nil { return nil, false, fmt.Errorf("vm: nil dictionary stack") }
+	if err := s.validateEntries(); err != nil { return nil, false, err }
 	for i := len(s.values)-1; i >= 0; i-- {
 		_, found, err := s.values[i].Get(name)
 		if err != nil { return nil, false, err }
@@ -174,9 +188,6 @@ func (c *ExecutionContext) Tick() error {
 }
 
 
-// InitializeDictionaries creates the standard systemdict/userdict pair and
-// places them on the dictionary stack in lookup order. Repeated initialization
-// and non-empty caller-provided stacks are rejected to preserve existing scopes.
 // permanentDictionaryDepth validates the interpreter's permanent dictionary
 // metadata and returns the number of protected base entries. An uninitialized
 // context has no permanent entries; a partially initialized or corrupted base
@@ -203,6 +214,9 @@ func (c *ExecutionContext) permanentDictionaryDepth() (int, error) {
 	return 2, nil
 }
 
+// InitializeDictionaries creates the standard systemdict/userdict pair and
+// places them on the dictionary stack in lookup order. Repeated initialization
+// and non-empty caller-provided stacks are rejected to preserve existing scopes.
 func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) error {
 	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
 		return fmt.Errorf("vm: incomplete execution context")
