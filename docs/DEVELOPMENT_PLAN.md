@@ -1234,3 +1234,14 @@ go test -cover ./...
 - P66-04：待后续代码变更验证 Runner 能否启动并返回步骤。
 - P66-05：待真实 go test 与 Lexer/Parser coverprofile。
 - 本轮为 CI 触发噪声治理，不表示 Runner 分配问题已解决。
+
+
+## 增量计划 2026-12-18-67：Lexer / Parser 覆盖率证据优先审计
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-67.md`
+
+- P67-01 至 P67-04：已完成；核对 main HEAD、模块测试文件布局，并对照 Parser / Lexer 实现与现有测试清单审计已有覆盖主题；避免重复堆积测试或无执行证据的生产逻辑改动。
+- P67-05：待下一次代码变更确认 hosted Runner 是否实际分配并返回 steps；Runner 故障不阻塞源码推进。
+- P67-06：待执行全量 Go tests、race、vet、fuzz 与 Lexer / Parser coverprofile。
+- P67-07：待依据真实 coverprofile 补齐未覆盖语句，直至两个包均达到 100.0%。
+- 本增量仅完成状态与测试清单审计，不宣称测试通过或覆盖率提升；测试仍集中在 `lexer/lexer_test.go`、`parser/parser_test.go`。
