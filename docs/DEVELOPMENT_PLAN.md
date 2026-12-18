@@ -1931,5 +1931,5 @@
 - [x] Cover persistent replacement via `store` and persistent deletion via `undef` after a later undefined-name error.
 - [x] Verify dictionary-stack identities, permanent metadata, operand/execution cleanup, and subsequent lookup behavior.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unavailable/unverified.
-- [ ] Inspect GitHub Actions; initial push-workflow lookup for test commit `f65d937` returned no runs; follow-up inspection pending.
+- [x] Inspect GitHub Actions: Go CI run 50358329655 and Runner Diagnostic run 50358329817 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
