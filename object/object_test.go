@@ -6303,3 +6303,123 @@ func TestDictionaryDeleteNumericAliasThenCopyFromDeduplicatesAndReinsertsAtTail(
 		t.Fatalf("pre-delete snapshot changed: got %#v want %#v", beforeDeleteSnapshot, wantSnapshot)
 	}
 }
+
+
+// TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder
+// combines string/name and integer/real aliases in one mutation lifecycle.
+func TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder(t *testing.T) {
+	dictionary, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	literalAlpha := Object{Kind: LiteralNameKind, Value: "alpha"}
+	executableAlpha := Object{Kind: NameKind, Value: "alpha"}
+	stringBeta := Object{Kind: StringKind, Value: "beta"}
+	immediateAlpha := Object{Kind: ImmediateNameKind, Value: "alpha"}
+	integerKey := Object{Kind: IntegerKind, Value: int64(4)}
+	realKey := Object{Kind: RealKind, Value: float64(4)}
+	markerKey := Object{Kind: LiteralNameKind, Value: "marker"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(key, v Object) Entry { return Entry{Key: key, Value: v} }
+	assertEntries := func(label string, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+	}
+
+	if err := dictionary.Put(literalAlpha, value(1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(integerKey, value(2)); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(markerKey, value(3)); err != nil {
+		t.Fatal(err)
+	}
+	initialSnapshot := dictionary.Entries()
+
+	// Existing aliases replace values in place and retain destination key
+	// representations; the new string key is canonicalized and appended.
+	if err := source.Put(executableAlpha, value(10)); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(realKey, value(20)); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(stringBeta, value(30)); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom mixed aliases: %v", err)
+	}
+	assertEntries("after mixed CopyFrom",
+		entry(literalAlpha, value(10)),
+		entry(integerKey, value(20)),
+		entry(markerKey, value(3)),
+		entry(literalAlphaForBeta(), value(30)),
+	)
+
+	// Delete each existing key through a different equivalent representation.
+	if deleted, found, err := dictionary.Delete(stringAlphaKey()); err != nil || !found || deleted.Value != int64(10) {
+		t.Fatalf("Delete(string alpha) = %#v found=%v err=%v", deleted, found, err)
+	}
+	if deleted, found, err := dictionary.Delete(realKey); err != nil || !found || deleted.Value != int64(20) {
+		t.Fatalf("Delete(real numeric alias) = %#v found=%v err=%v", deleted, found, err)
+	}
+	assertEntries("after mixed alias deletes",
+		entry(markerKey, value(3)),
+		entry(literalAlphaForBeta(), value(30)),
+	)
+
+	// Reinsert through yet other name/numeric representations. Reinserted
+	// entries move to the tail, while canonical name storage is preserved.
+	if err := dictionary.Put(immediateAlpha, value(11)); err != nil {
+		t.Fatalf("reinsert alpha through immediate-name alias: %v", err)
+	}
+	if err := dictionary.Put(integerKey, value(21)); err != nil {
+		t.Fatalf("reinsert numeric key: %v", err)
+	}
+	assertEntries("after mixed alias reinsertion",
+		entry(markerKey, value(3)),
+		entry(literalAlphaForBeta(), value(30)),
+		entry(literalAlpha, value(11)),
+		entry(integerKey, value(21)),
+	)
+	if dictionary.Len() != dictionary.Capacity() {
+		t.Fatalf("Len/Capacity = %d/%d, want full", dictionary.Len(), dictionary.Capacity())
+	}
+
+	for _, key := range []Object{literalAlpha, executableAlpha, immediateAlpha, Object{Kind: StringKind, Value: "alpha"}} {
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != int64(11) {
+			t.Fatalf("Get(%s alias) = %#v found=%v err=%v, want 11", key.Kind, got, found, err)
+		}
+	}
+	for _, key := range []Object{integerKey, realKey} {
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != int64(21) {
+			t.Fatalf("Get(%s numeric alias) = %#v found=%v err=%v, want 21", key.Kind, got, found, err)
+		}
+	}
+	if !reflect.DeepEqual(initialSnapshot, []Entry{
+		entry(literalAlpha, value(1)),
+		entry(integerKey, value(2)),
+		entry(markerKey, value(3)),
+	}) {
+		t.Fatalf("initial Entries snapshot changed: %#v", initialSnapshot)
+	}
+}
+
+func literalAlphaForBeta() Object {
+	return Object{Kind: LiteralNameKind, Value: "beta"}
+}
+
+func stringAlphaKey() Object {
+	return Object{Kind: StringKind, Value: "alpha"}
+}
