@@ -4103,3 +4103,14 @@
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
 
 - [x] Push CI 检查：Go CI Run 50395682642、Runner Diagnostic Run 50395682658 均 completed/failure；Job 155484928628、155484927429 的 steps=null 且无日志，无法确认失败原因或测试是否执行。CI 失败不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行。
+
+### Increment 435 — Executable snapshot stability after source mutation
+- Added TestCompositeExecutableSnapshotsRemainStableAfterSourceMutation to object/object_test.go.
+- Verified Array root and view snapshots retain captured values after writes through the parent Array.
+- Verified String root and view snapshots retain captured bytes after writes through the parent String.
+- Verified fresh view snapshots observe the updated backing storage, distinguishing snapshot copies from live views.
+- No production code changes and no new test files.
+- Archive: docs/plans/2026-12-19-object-executable-snapshot-source-mutation-increment-435.md.
+- Test commit: 50ed26497da07a7b3102e48c4977cd424f90fef1; plan commit: 0407147db1191f333e6bcc431a0de8bda000de84.
+- gofmt, focused object tests, and go test ./... were not executed in this environment; validation is unverified.
+- Push workflow lookup for the test commit returned no workflow runs. No CI test result is available; this does not block subsequent development.
