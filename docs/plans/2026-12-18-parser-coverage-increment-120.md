@@ -22,3 +22,11 @@ Extended the existing `TestCompositeParsersRollbackCursorOnFailure` table with a
 ## Verification boundary
 
 Do not claim Go tests or coverage passed without actual execution output.
+
+## CI result — increment 120
+
+- Test commit: `5980cb3f6a14188f6471b10abc896877f50c2b07`.
+- Go CI Run `50295026034` (#1647), Job `155134505253`: completed / failure; `steps=null`.
+- Runner Diagnostic Run `50295025915` (#1261), Job `155134479112`: completed / failure; `steps=null`.
+- No step output was exposed; workflow failure does not establish whether Go tests ran or whether the change passed.
+- Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
