@@ -3457,3 +3457,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Job `155382603759`、`155382603375` 均返回 `steps: null`、`logs_url: null`，没有测试步骤或日志。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 未实际执行，验证状态为未验证；不能据 runner failure 推断代码测试失败。
 - [x] CI 故障不阻塞增量开发，计划、测试、状态和日志已提交。
+
+
+### Increment 330 — Nested-scope canonical dictionary key aliases
+- [x] 审查已有嵌套字典测试，确认此前覆盖相同 LiteralName 键的遮蔽/undef/store，但缺少跨对象种类别名的跨作用域验证。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestInterpreterNestedScopesResolveCanonicalNameAliases`：外层以 StringKind 写入，内层以可执行 NameKind 写入；验证名称查找、where 命中内层、通过 LiteralName undef 后回退外层、store 再更新外层。
+- [x] 增加 `TestDefRequiresLiteralNameWhileStoreAcceptsStringAlias`：def 拒绝 StringKind 且保持操作数与字典不变；store 接受该标量键并通过名称别名读取。
+- [x] 未发现生产代码缺陷，本增量仅增加回归测试。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，验证状态未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-vm-nested-scope-key-alias-increment-330.md`。
+- [ ] CI 待检查；runner 故障不阻塞开发。
+- 测试提交：`0b0fd070a7eca83f13dbc4ea095fbd5858c42d1a`。
