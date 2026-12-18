@@ -1901,3 +1901,99 @@ func TestDictionaryKeyEqualityIsAnEquivalenceRelation(t *testing.T) {
 		t.Error("name equality must remain case-sensitive")
 	}
 }
+
+
+func TestDictionaryCRUDUsesConsistentCanonicalKeyIdentity(t *testing.T) {
+	stringKey := Object{Kind: StringKind, Value: "shared"}
+	literalName := Object{Kind: LiteralNameKind, Value: "shared"}
+	executableName := Object{Kind: NameKind, Value: "shared", Executable: true}
+	encodedName := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: false}}
+
+	dictionary, err := NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	first := Object{Kind: IntegerKind, Value: int64(1)}
+	second := Object{Kind: IntegerKind, Value: int64(2)}
+	third := Object{Kind: IntegerKind, Value: int64(3)}
+
+	if err := dictionary.Put(stringKey, first); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(executableName, second); err != nil { t.Fatal(err) }
+	if dictionary.Len() != 1 { t.Fatalf("equivalent name Put created %d entries, want 1", dictionary.Len()) }
+	for _, alias := range []Object{stringKey, literalName, executableName, encodedName} {
+		got, found, err := dictionary.Get(alias)
+		if err != nil || !found || got.Value != int64(2) {
+			t.Errorf("Get(%#v) = %#v, found=%v, err=%v; want replacement value 2", alias, got, found, err)
+		}
+	}
+
+	// Numeric aliases must replace the same entry and preserve its position.
+	if err := dictionary.Put(Object{Kind: IntegerKind, Value: int64(9)}, first); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(Object{Kind: RealKind, Value: float64(9)}, second); err != nil { t.Fatal(err) }
+	if dictionary.Len() != 2 { t.Fatalf("integer/real replacement produced %d entries, want 2", dictionary.Len()) }
+	entries := dictionary.Entries()
+	if entries[0].Key.Kind != LiteralNameKind || entries[0].Key.Value != "shared" {
+		t.Fatalf("first canonical key = %#v, want literal name shared", entries[0].Key)
+	}
+	if entries[1].Value.Value != int64(2) {
+		t.Fatalf("numeric alias replacement value = %#v, want 2", entries[1].Value)
+	}
+
+	deleted, found, err := dictionary.Delete(encodedName)
+	if err != nil || !found || deleted.Value != int64(2) {
+		t.Fatalf("Delete(encoded alias) = %#v, found=%v, err=%v; want value 2", deleted, found, err)
+	}
+	if dictionary.Len() != 1 { t.Fatalf("Len after name alias Delete = %d, want 1", dictionary.Len()) }
+	if _, found, err := dictionary.Get(literalName); err != nil || found {
+		t.Fatalf("Get after alias Delete found=%v err=%v, want absent", found, err)
+	}
+	deleted, found, err = dictionary.Delete(Object{Kind: RealKind, Value: float64(9)})
+	if err != nil || !found || deleted.Value != int64(2) {
+		t.Fatalf("Delete(real alias) = %#v, found=%v, err=%v; want value 2", deleted, found, err)
+	}
+	if dictionary.Len() != 0 { t.Fatalf("Len after numeric alias Delete = %d, want 0", dictionary.Len()) }
+
+	// A fresh insertion after deletion must work and must not retain stale values.
+	if err := dictionary.Put(literalName, third); err != nil { t.Fatal(err) }
+	got, found, err := dictionary.Get(stringKey)
+	if err != nil || !found || got.Value != int64(3) {
+		t.Fatalf("Get after reinsert = %#v, found=%v, err=%v; want value 3", got, found, err)
+	}
+}
+
+func TestDictionaryCopyFromUsesSameKeyIdentityAsCRUD(t *testing.T) {
+	destination, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+
+	destinationName := Object{Kind: StringKind, Value: "copy_name"}
+	sourceName := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: true}}
+	destinationNumber := Object{Kind: IntegerKind, Value: int64(12)}
+	sourceNumber := Object{Kind: RealKind, Value: float64(12)}
+
+	if err := destination.Put(destinationName, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(destinationNumber, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
+	if err := source.Put(sourceName, Object{Kind: IntegerKind, Value: int64(11)}); err != nil { t.Fatal(err) }
+	if err := source.Put(sourceNumber, Object{Kind: IntegerKind, Value: int64(21)}); err != nil { t.Fatal(err) }
+
+	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom equivalent aliases: %v", err) }
+	if destination.Len() != 2 {
+		t.Fatalf("CopyFrom created duplicate aliases: Len=%d, want 2", destination.Len())
+	}
+	for _, tc := range []struct{ key Object; want int64 }{
+		{key: Object{Kind: LiteralNameKind, Value: "copy_name"}, want: 11},
+		{key: Object{Kind: IntegerKind, Value: int64(12)}, want: 21},
+		{key: Object{Kind: RealKind, Value: float64(12)}, want: 21},
+	} {
+		got, found, err := destination.Get(tc.key)
+		if err != nil || !found || got.Value != tc.want {
+			t.Errorf("Get(%#v) = %#v, found=%v, err=%v; want %d", tc.key, got, found, err, tc.want)
+		}
+	}
+	entries := destination.Entries()
+	if entries[0].Key.Kind != LiteralNameKind || entries[0].Key.Value != "copy_name" {
+		t.Errorf("CopyFrom changed destination name-key position/canonical form: %#v", entries[0].Key)
+	}
+	if entries[1].Key.Kind != IntegerKind || entries[1].Key.Value != int64(12) {
+		t.Errorf("CopyFrom changed destination numeric-key position/representation: %#v", entries[1].Key)
+	}
+}
