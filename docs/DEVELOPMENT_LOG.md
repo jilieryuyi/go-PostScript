@@ -813,3 +813,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 数字词法范围测试提交触发 Go CI Run #1358（`50245115475`），Job `154966782097` completed/failure。
 - Jobs API 返回 `steps=null`、`logs_url=null`，未提供可核验测试步骤或日志。未将该 CI 结果归类为源码测试失败或通过。
 
+## 2026-12-18 — String / Hex / ASCII85 / Name scanner audit
+
+- 静态交叉检查 `scanString`、`scanHexString`、`scanASCII85`、`decodeName`、`hexDecode` 与集中测试。
+- 核对括号嵌套和转义、八进制转义长度、行续接与 CRLF、Hex 奇数半字节和非法输入、ASCII85 空组/z/部分尾组/空白/非法数字/溢出/尾随数据、名称十六进制转义及错误位置。
+- 现有测试已覆盖本次识别的边界；没有可确认的新独立语句缺口，故不添加重复用例。该审计不是运行时覆盖率测量。
+- Go 测试与独立 coverprofile 仍未执行；Lexer/Parser 100% 目标仍未验收。
+
