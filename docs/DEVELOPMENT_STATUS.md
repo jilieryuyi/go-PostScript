@@ -4338,3 +4338,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50381581091 与 Runner Diagnostic run 50381581210 均失败，两个 Job 的 steps 均为空，未执行测试命令。
 - [x] 归类为 CI/Runner 基础设施故障，不作为代码测试失败，不阻塞开发。
 - [ ] 本地 gofmt、Dictionary 定向测试及 go test ./... 仍未执行，运行验证未确认。
+
+
+### Increment 383 — EncodedName 与普通名称别名生命周期
+- [x] 在 object/object_test.go 新增 EncodedName 跨表示组合回归测试，不新增测试文件。
+- [x] 使用 PLRM 系统名称索引 42（currentshared），覆盖 EncodedName literal/executable 两种形式。
+- [x] 验证 CopyFrom 中重复 EncodedName 别名归并，最后值生效，destination 原键表示和位置保留。
+- [x] 验证通过 EncodedName 删除后经普通 Name 重插，规范化键移动到末尾。
+- [x] 验证后续 String/EncodedName 混合 CopyFrom 更新重插位置，不改变全局顺序。
+- [x] 验证 LiteralName、Name、String、EncodedName 两种形式的 Get 结果一致，历史快照独立。
+- [x] 生产代码未修改，测试继续集中在 object/object_test.go。
+- [ ] gofmt、Dictionary 定向测试及 go test ./... 尚未实际执行，运行验证未确认。
+- [ ] push CI 结果待检查；基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-encoded-name-alias-lifecycle-increment-383.md。
