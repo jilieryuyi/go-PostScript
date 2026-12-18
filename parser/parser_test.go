@@ -10555,3 +10555,46 @@ func TestNewPreservesZeroLengthSliceViewAliases(t *testing.T) {
 		t.Errorf("source []byte storage changed to %q, want head", byteBacking)
 	}
 }
+
+
+// TestNewPreservesNilAndEmptySliceSemantics verifies that zero-capacity slices
+// retain nilness when detached into a Parser snapshot.
+func TestNewPreservesNilAndEmptySliceSemantics(t *testing.T) {
+	var nilAny []any
+	emptyAny := make([]any, 0)
+	var nilBytes []byte
+	emptyBytes := make([]byte, 0)
+
+	root := []any{nilAny, emptyAny, nilBytes, emptyBytes}
+	parser := New([]lexer.Token{
+		{Kind: lexer.Null, Value: root},
+		{Kind: lexer.EOF},
+	})
+	snapshot, ok := parser.tokens[0].Value.([]any)
+	if !ok || len(snapshot) != len(root) {
+		t.Fatalf("snapshot root = %#v, want four-element []any", parser.tokens[0].Value)
+	}
+
+	if got, ok := snapshot[0].([]any); !ok || got != nil {
+		t.Errorf("nil []any snapshot = %#v (%T), want nil []any", snapshot[0], snapshot[0])
+	}
+	if got, ok := snapshot[1].([]any); !ok || got == nil || len(got) != 0 || cap(got) != 0 {
+		t.Errorf("empty []any snapshot = %#v (%T), want non-nil len/cap 0/0", snapshot[1], snapshot[1])
+	}
+	if got, ok := snapshot[2].([]byte); !ok || got != nil {
+		t.Errorf("nil []byte snapshot = %#v (%T), want nil []byte", snapshot[2], snapshot[2])
+	}
+	if got, ok := snapshot[3].([]byte); !ok || got == nil || len(got) != 0 || cap(got) != 0 {
+		t.Errorf("empty []byte snapshot = %#v (%T), want non-nil len/cap 0/0", snapshot[3], snapshot[3])
+	}
+
+	if root[0] != nil || root[2] != nil {
+		t.Errorf("caller-owned nil slice entries changed: %#v", root)
+	}
+	if got := root[1].([]any); got == nil || len(got) != 0 || cap(got) != 0 {
+		t.Errorf("caller-owned empty []any changed: %#v", got)
+	}
+	if got := root[3].([]byte); got == nil || len(got) != 0 || cap(got) != 0 {
+		t.Errorf("caller-owned empty []byte changed: %#v", got)
+	}
+}
