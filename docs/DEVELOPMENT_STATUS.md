@@ -4262,3 +4262,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50380468415 与 Runner Diagnostic run 50380468165 均失败，两个 Job 的 steps 均为空，未执行测试命令。
 - [x] 归类为 CI/Runner 基础设施故障，不作为代码测试失败，不阻塞开发。
 - [ ] 本地 gofmt、Dictionary 定向测试及 go test ./... 仍未执行，运行验证未确认。
+
+
+### Increment 379 — CopyFrom 参数与访问权限失败矩阵
+- [x] 在 object/object_test.go 增加分组回归测试，不新增测试文件。
+- [x] 覆盖 nil destination 与 nil source，确认返回错误而非 panic。
+- [x] 覆盖 ExecuteOnly、NoAccess source 以及 ReadOnly destination 的拒绝路径。
+- [x] 验证失败后 destination Entries、底层存储地址、嵌套 Dictionary 指针和嵌套状态均保持不变。
+- [x] 检查已有容量失败、畸形键、自复制及访问权限测试，避免重复覆盖。
+- [ ] gofmt、Dictionary 定向测试及 go test ./... 尚未实际执行，运行验证未确认。
+- [ ] push CI 结果待检查；基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-copyfrom-validation-failure-matrix-increment-379.md。
