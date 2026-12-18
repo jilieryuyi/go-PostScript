@@ -21,3 +21,10 @@ Make `stop` report an invalid control transfer when no enclosing `stopped` scope
 
 ## Validation policy
 Do not claim tests passed unless commands actually ran. CI runner failures with empty job-step lists are infrastructure failures and do not block the next increment.
+
+
+## CI validation record
+- Test commit: `8c737165da3ee464d371914e7a16f3b60754e551`.
+- Runner Diagnostic run `50344158627` (job `155304272900`) failed with `steps=null` and no log URL.
+- Go CI run `50344158456` (job `155304272525`) failed with `steps=null` and no log URL.
+- Neither job exposed executed steps; gofmt, focused VM tests, and `go test ./...` remain unverified. No pass is claimed.
