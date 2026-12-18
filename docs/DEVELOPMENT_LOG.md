@@ -2652,4 +2652,4 @@
 - Plan: `docs/plans/2026-12-19-dictionary-floating-key-boundaries-increment-312.md`.
 - Test commit: `a1bef22097ba9277f2d649eef2ec6aa95f84fca8`.
 - Validation: gofmt, focused object tests, and `go test ./...` have not been executed in this session and remain unverified.
-- CI: latest visible Go CI and Runner Diagnostic runs still target prior commit `9b600aa`; no run for this increment's test commit was visible at inspection time. No CI result is inferred.
+- CI follow-up: Go CI run `50360296639` and Runner Diagnostic run `50360296691` target test commit `a1bef220`. Jobs `155360301822` and `155360301232` both failed with empty `steps: []`; no test output is available. Treat as runner/job startup infrastructure failure, not a code-test failure, and continue development.
