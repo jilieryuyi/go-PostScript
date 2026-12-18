@@ -4529,6 +4529,42 @@ func TestLexHexErrorPositionAfterCRLF(t *testing.T) {
 		})
 	}
 }
+func TestLexASCII85TerminatorAndEOFBoundaries(t *testing.T) {
+	tests := []struct {
+		name    string
+		payload string
+		message string
+	}{
+		{name: "missing-terminator", payload: "<~!!", message: "unterminated ASCII85 string"},
+		{name: "single-trailing-tilde", payload: "<~!!~", message: "unterminated ASCII85 string"},
+		{name: "tilde-followed-by-other-byte", payload: "<~!!~x", message: "unterminated ASCII85 string"},
+		{name: "extra-tilde-before-terminator", payload: "<~!!~~>", message: "invalid ASCII85 string:"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := "prefix\r\n" + tt.payload
+			lexer := New([]byte(source))
+			first, err := lexer.Next()
+			if err != nil || first.Kind != Name || first.Text != "prefix" {
+				t.Fatalf("first Next() = %#v, error = %v; want Name(prefix)", first, err)
+			}
+
+			_, err = lexer.Next()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("second Next() error = %T %v, want *LexError", err, err)
+			}
+			if !strings.HasPrefix(lexErr.Message, tt.message) {
+				t.Errorf("error message = %q, want prefix %q", lexErr.Message, tt.message)
+			}
+			want := Position{Offset: len("prefix\r\n"), Line: 2, Column: 1}
+			if lexErr.Position != want {
+				t.Errorf("error position = %+v, want ASCII85 opening delimiter %+v", lexErr.Position, want)
+			}
+		})
+	}
+}
+
 func TestLexASCII85AdjacentTokensPreserveBoundaries(t *testing.T) {
 	source := []byte("<~!!~><~!!!~>\\r\\n42 /next")
 	tokens, err := New(source).All()
