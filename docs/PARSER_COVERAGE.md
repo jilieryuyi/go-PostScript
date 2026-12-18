@@ -1,3 +1,9 @@
+### Increment 83 — exact CI evidence
+
+- Go CI Run `50283700759` (#1597), Job `155096133639`: failure; `steps=null`, `logs_url=null`; log fetch returned 404 BlobNotFound.
+- Runner Diagnostic Run `50283700880` (#1211), Job `155096133408`: failure; `steps=null`, `logs_url=null`.
+- No auditable Go test output or coverage profile; execution and coverage acceptance remain pending.
+
 ### Increment 83 — runner outcome
 
 - Go CI #1597 Job `155096133639` and Runner Diagnostic #1211 Job `155096133408` both failed with `steps=null` and `logs_url=null`.
