@@ -4829,3 +4829,15 @@ func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 		})
 	}
 }
+
+
+// TestNilSystemNameResolverFunctionReturnsUnresolved verifies that a nil
+// function adapter behaves like an unresolved system-name lookup instead of
+// panicking when invoked through the SystemNameResolver interface.
+func TestNilSystemNameResolverFunctionReturnsUnresolved(t *testing.T) {
+	var resolver SystemNameResolverFunc
+	name, ok := resolver.ResolveSystemName(42)
+	if name != "" || ok {
+		t.Fatalf("ResolveSystemName(42) = (%q, %t), want (empty, false)", name, ok)
+	}
+}
