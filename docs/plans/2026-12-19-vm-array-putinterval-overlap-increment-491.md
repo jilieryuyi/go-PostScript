@@ -20,3 +20,8 @@ Ensure putinterval behaves consistently for overlapping source and destination A
 
 ## Validation policy
 CI failures do not block independent development. Do not claim test success without execution evidence.
+
+## CI follow-up
+- Go CI Run #2225 for implementation commit ed50c688 failed.
+- Runner Diagnostic #1839 also failed.
+- Local gofmt and Go test commands were not executed. No test pass is claimed and no failure cause is inferred.
