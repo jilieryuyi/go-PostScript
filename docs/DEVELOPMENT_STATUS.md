@@ -5544,3 +5544,21 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
 
 - Increment 472 测试提交：`973c23ae8c8eebea7a21cea50d353dda81b896ab`。
+
+
+## 2026-12-19 — Increment 473: 多次 ArrayFrom 浅拷贝的嵌套别名
+
+- [x] 检查 main 分支及已有 ArrayFrom 别名/扩容测试。
+- [x] 在既有 `object/object_test.go` 增加 `TestArrayFromRepeatedShallowCopiesPreserveNestedAliases`。
+- [x] 覆盖同一源对象多次 ArrayFrom 后，外层 Object 槽位替换互相隔离。
+- [x] 覆盖多个副本之间嵌套 Children 的写入与共享容量内 append 可见性。
+- [x] 覆盖单个嵌套视图扩容后，其余视图仍关联原始 backing array。
+- [x] 覆盖再次 ArrayFrom 后，新副本继续共享源对象嵌套 payload。
+- [x] 验证局部 append 不会改变源对象及 Array 存储对象的 slice header 长度。
+- [x] 测试集中在既有文件；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-repeated-shallow-copy-nested-aliases-increment-473.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询本次测试提交 Push CI：未返回 workflow runs，CI 状态不可用，不能记为通过；不阻塞后续开发。
+- 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
+
+- Increment 473 测试提交：`d07e6dd33d0aabe8efe2776ff6d7136f42ca316b`。
