@@ -1943,3 +1943,10 @@
 - No production-code change and no additional test file.
 - Runtime Go validation (gofmt, focused/full tests, Race, Vet, coverage) was not executed in this environment; no pass is claimed.
 - Go CI run 50335239334 and Runner Diagnostic run 50335239379 failed immediately. Their failure is recorded without blocking development; the corrected-fixture run 50335262262 was queued when this record was written.
+
+
+### Increment 253 — Increment 252 empty BOS reference fixture correction
+- Post-commit audit found the Increment 252 test used three object records but iterated object index 3, which is out of range. The test would panic before asserting the exact end-offset behavior.
+- Corrected the fixture to four records and made the index-to-offset pairs explicit: (0, 0), (1, 1), and (3, 4).
+- Preserved negative/past-end offset rejection and traversal-path state assertions. No production changes or new test files.
+- Runtime Go validation has not been executed; no pass is claimed. CI for the correction is pending and remains non-blocking.
