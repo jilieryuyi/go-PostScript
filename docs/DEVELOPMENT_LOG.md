@@ -1,3 +1,10 @@
+## 2026-12-18 — exit preserves enclosing stopped scope
+
+- 在既有 `vm/vm_test.go` 新增 `TestExitInsideStoppedLoopPreservesEnclosingStoppedScope`，覆盖 stopped 包裹 loop 时，loop 内 exit 只移除 loop marker 与其待执行内容，外层 stopped marker 保留。
+- 断言 loop 后整数 42 仍执行、stopped 返回 false、哨兵 99 未压栈、execution stack 清空。
+- 未修改生产代码、未新增测试文件。代码提交：`5f0bb42d3231ff1881c9f6da91961d9e2aa4884e`。
+- 测试待实际执行；Lexer/Parser 覆盖率未测量。计划：`docs/plans/2026-12-18-development-increment-12.md`。
+
 ## 2026-12-18 — stop preserves enclosing repeat scope
 
 - 在 `vm/vm_test.go` 新增 `TestStopInsideStoppedPreservesEnclosingRepeatScope`，覆盖 repeat 中嵌套 stopped 的两轮执行，确保 stop 仅清除最近 stopped scope，保留外层 repeat marker。
