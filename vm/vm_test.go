@@ -862,3 +862,41 @@ func TestArrayAndStackOperatorsRejectInvalidCountsWithoutMutation(t *testing.T) 
 		})
 	}
 }
+
+
+func TestArrayConstructionInitializesNullAndLengthIgnoresReadAccess(t *testing.T) {
+	array,err:=object.NewArray(2)
+	if err!=nil { t.Fatal(err) }
+	for i:=0;i<array.Len();i++ {
+		value,err:=array.Get(i)
+		if err!=nil||value.Kind!=object.NullKind { t.Fatalf("new array element %d = %#v, %v",i,value,err) }
+	}
+	if err:=array.SetAccess(object.ExecuteOnly);err!=nil { t.Fatal(err) }
+	context,_:=NewExecutionContext(4,2,20)
+	_ = context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:array})
+	if err:=NewStandardOperatorRegistry().Execute("length",context);err!=nil { t.Fatalf("length on execute-only array: %v",err) }
+	if got,_:=context.OperandStack.Pop();got.Value!=int64(2) { t.Fatalf("restricted array length = %#v",got) }
+}
+
+func TestArrayOperatorsSupportConvertedChildArrays(t *testing.T) {
+	context,_:=NewExecutionContext(8,2,30)
+	registry:=NewStandardOperatorRegistry()
+	value:=object.Object{Kind:object.ArrayKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)}}}
+	_ = context.OperandStack.Push(value)
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(0)})
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(6)})
+	if err:=registry.Execute("put",context);err!=nil { t.Fatal(err) }
+	updated,err:=context.OperandStack.At(0)
+	if err!=nil||updated.Children[0].Value!=int64(6) { t.Fatalf("child-array put = %#v, %v",updated,err) }
+}
+
+func TestArrayCopyRejectsShortDestinationWithoutConsumingOperands(t *testing.T) {
+	context,_:=NewExecutionContext(8,2,30)
+	source:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(2)}})
+	destination:=object.ArrayFrom([]object.Object{{Kind:object.NullKind}})
+	_ = context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:source})
+	_ = context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:destination})
+	before:=context.OperandStack.Len()
+	if err:=NewStandardOperatorRegistry().Execute("copy",context);err==nil { t.Fatal("copy accepted undersized destination") }
+	if context.OperandStack.Len()!=before { t.Fatalf("copy consumed operands on failure: %d -> %d",before,context.OperandStack.Len()) }
+}
