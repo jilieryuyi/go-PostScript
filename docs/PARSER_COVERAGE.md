@@ -385,4 +385,4 @@
 - Verifies parser error location, cursor/depth state, and cached error identity.
 - Test is colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-top-level-isolation-increment-158.md.
 - Tests and coverage remain pending; no pass percentage is claimed.
-undefinedundefined
+undefinedundefinedundefined
