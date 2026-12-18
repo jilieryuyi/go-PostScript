@@ -763,3 +763,56 @@ func TestDictionaryDeleteClearsVacatedBackingSlots(t *testing.T) {
 		t.Fatalf("entries after tail delete = %#v", got)
 	}
 }
+
+
+func TestDictionaryCopyFromLateMalformedKeyIsAtomic(t *testing.T) {
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sharedKey := Object{Kind: LiteralNameKind, Value: "shared"}
+	sourceOnlyKey := Object{Kind: LiteralNameKind, Value: "source-only"}
+	destinationOnlyKey := Object{Kind: LiteralNameKind, Value: "destination-only"}
+	if err := source.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(100)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sourceOnlyKey, Object{Kind: IntegerKind, Value: int64(200)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(destinationOnlyKey, Object{Kind: IntegerKind, Value: int64(3)}); err != nil {
+		t.Fatal(err)
+	}
+	source.entries = append(source.entries, Entry{
+		Key:   Object{Kind: RealKind, Value: math.NaN()},
+		Value: Object{Kind: IntegerKind, Value: int64(999)},
+	})
+
+	beforeEntries := destination.Entries()
+	beforeLength := destination.Len()
+	beforeCapacity := destination.Capacity()
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom accepted a malformed key after valid replacement and append entries")
+	}
+	if got := destination.Entries(); !reflect.DeepEqual(got, beforeEntries) {
+		t.Fatalf("destination entries changed after late validation failure: got %#v, want %#v", got, beforeEntries)
+	}
+	if destination.Len() != beforeLength {
+		t.Fatalf("destination length after validation failure = %d, want %d", destination.Len(), beforeLength)
+	}
+	if destination.Capacity() != beforeCapacity {
+		t.Fatalf("destination capacity after validation failure = %d, want %d", destination.Capacity(), beforeCapacity)
+	}
+	if got, found, err := destination.Get(sharedKey); err != nil || !found || got.Value != int64(1) {
+		t.Fatalf("shared value after validation failure = %#v, found=%v, err=%v; want 1", got, found, err)
+	}
+	if _, found, err := destination.Get(sourceOnlyKey); err != nil || found {
+		t.Fatalf("source-only key after validation failure found=%v err=%v; want absent", found, err)
+	}
+}
