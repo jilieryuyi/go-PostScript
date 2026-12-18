@@ -29,3 +29,9 @@ No production code changed and no additional test file was created.
 ## Verification boundary
 
 The test code is committed to `main`, but no Go execution is implied. Parser / Lexer tests, Race, Fuzz, Vet, and coverage reports remain pending. 100% statement coverage remains unmeasured and unaccepted.
+
+### Increment 25 runner check
+
+- Go CI #1410 (Run `50251858609`) and Runner Diagnostic #749 (Run `50251858559`) both failed with no job steps and no job logs (`steps=null`, `logs_url=null`).
+- There is no evidence checkout, Go setup, tests, or coverage commands ran. This is a runner startup failure, not a source test result.
+- No retry was issued for these no-step jobs. P25-06 remains pending.
