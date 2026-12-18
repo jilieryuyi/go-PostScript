@@ -9080,3 +9080,55 @@ func TestParseBOSRepeatedRootReferencesMaterializeIndependentTrees(t *testing.T)
 		t.Fatalf("second root leaf text = %q, want unchanged text 37", got)
 	}
 }
+
+
+// TestNewBOSInputSnapshotIsolatedFromCallerMutation verifies New detaches the
+// complete BOS object graph so caller mutations after construction cannot
+// change the parser's eventual AST.
+func TestNewBOSInputSnapshotIsolatedFromCallerMutation(t *testing.T) {
+	position := lexer.Position{Offset: 128, Line: 11, Column: 7}
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 1, Value: int64(41)},
+		},
+	}
+	p := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+		{Kind: lexer.EOF},
+	})
+
+	// Change both the nested record and the referenced object after New has
+	// captured its snapshot. The parser must continue to observe the old graph.
+	seq.Objects[0].Value = lexer.BinaryArrayReference{Offset: 2, Length: 0}
+	seq.Objects[1].Value = int64(99)
+	seq.Objects[1].Type = 4
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want success from detached snapshot", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("program = %#v, want one BOS wrapper", program)
+	}
+	wrapper := program.Nodes[0]
+	if wrapper.Kind != ArrayNode || len(wrapper.Children) != 1 {
+		t.Fatalf("BOS wrapper = %#v, want one root", wrapper)
+	}
+	root := wrapper.Children[0]
+	if root.Kind != ArrayNode || len(root.Children) != 1 {
+		t.Fatalf("root = %#v, want one-child array from original reference", root)
+	}
+	leaf := root.Children[0]
+	if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != int64(41) {
+		t.Fatalf("leaf = %#v, want original integer 41", leaf)
+	}
+
+	if got := seq.Objects[1].Value; got != int64(99) {
+		t.Errorf("parser mutated caller-owned object graph: leaf value = %#v, want 99", got)
+	}
+	if seq.Objects[1].Type != 4 {
+		t.Errorf("parser mutated caller-owned object type = %d, want unchanged type 4", seq.Objects[1].Type)
+	}
+}
