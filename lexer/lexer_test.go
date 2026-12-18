@@ -7190,3 +7190,82 @@ func TestLexBOSArrayReferenceExhaustiveSmallRangeMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBOSStringAndNamePayloadRangeLayouts(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	cases := []struct {
+		name    string
+		first   []byte
+		second  []byte
+		data    string
+		want    [2]string
+	}{
+		{
+			name: "partially-overlapping-ranges",
+			first: bosObject(5, 4, 16, false), second: bosObject(5, 3, 18, false),
+			data: "abcde", want: [2]string{"abcd", "cde"},
+		},
+		{
+			name: "adjacent-ranges",
+			first: bosObject(5, 2, 16, false), second: bosObject(5, 3, 18, false),
+			data: "abcde", want: [2]string{"ab", "cde"},
+		},
+		{
+			name: "reverse-offset-order",
+			first: bosObject(5, 2, 19, false), second: bosObject(5, 3, 16, false),
+			data: "abcde", want: [2]string{"de", "abc"},
+		},
+		{
+			name: "gap-between-ranges",
+			first: bosObject(5, 1, 16, false), second: bosObject(5, 1, 20, false),
+			data: "aXYZb", want: [2]string{"a", "b"},
+		},
+		{
+			name: "mixed-name-and-string-ranges",
+			first: bosObject(3, 3, 16, false), second: bosObject(5, 2, 19, false),
+			data: "foo!!", want: [2]string{"foo", "!!"},
+		},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, tc := range cases {
+				t.Run(tc.name, func(t *testing.T) {
+					first := bosObject(tc.first[0]&0x7f, binary.BigEndian.Uint16(tc.first[2:4]), binary.BigEndian.Uint32(tc.first[4:8]), encoding.little)
+					second := bosObject(tc.second[0]&0x7f, binary.BigEndian.Uint16(tc.second[2:4]), binary.BigEndian.Uint32(tc.second[4:8]), encoding.little)
+					payload := append(first, second...)
+					payload = append(payload, []byte(tc.data)...)
+					tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+					if err != nil {
+						t.Fatalf("decode payload layout: %v", err)
+					}
+					if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+						t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+					}
+					seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+					if !ok || len(seq.Objects) != 2 {
+						t.Fatalf("decoded sequence = %#v, want two records", tokens[0].Value)
+					}
+					for i, want := range tc.want {
+						if got, ok := seq.Objects[i].Value.(string); !ok || got != want {
+							t.Errorf("object %d value = %#v, want %q", i, seq.Objects[i].Value, want)
+						}
+					}
+					if tokens[0].End.Offset != len(bosNormal(encoding.tokenType, 2, payload, encoding.little))+8 {
+						t.Errorf("BOS end offset = %d, want %d", tokens[0].End.Offset, len(payload)+8)
+					}
+				})
+			}
+		})
+	}
+}
