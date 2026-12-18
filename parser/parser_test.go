@@ -11111,3 +11111,45 @@ func TestParseSourceWithSystemNameResolverMixedOutcomes(t *testing.T) {
 		t.Errorf("resolved Type 6 name = %#v, want non-executable immediately evaluated name", children[2])
 	}
 }
+
+// TestParseSourceWithSystemNameResolverRepeatedIndexIsPerOccurrence verifies
+// repeated BOS references are resolved independently during source parsing,
+// including a successful empty-string result.
+func TestParseSourceWithSystemNameResolverRepeatedIndexIsPerOccurrence(t *testing.T) {
+	const index = byte(42)
+	record := func(objectType byte) []byte {
+		return []byte{objectType, 0, 0xff, 0xff, 0, 0, 0, index}
+	}
+	payload := append(record(3), record(6)... )
+	source := append([]byte{128, 2, 0, 20}, payload...)
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		calls = append(calls, got)
+		switch len(calls) {
+		case 1:
+			return "", true
+		case 2:
+			return "second", true
+		default:
+			return "unexpected", true
+		}
+	})
+
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{42, 42}) {
+		t.Fatalf("resolver calls = %v, want two independent calls for index 42", calls)
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("program = %#v, want one BOS array with two children", program)
+	}
+	first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+	if first.Kind != AtomNode || first.Token.Kind != lexer.LiteralName || first.Token.Value != "" || first.Executable {
+		t.Errorf("first resolved empty name = %#v, want literal empty name", first)
+	}
+	if second.Kind != AtomNode || second.Token.Kind != lexer.ImmediatelyEvaluatedName || second.Token.Value != "second" || second.Executable {
+		t.Errorf("second resolved Type 6 name = %#v, want non-executable immediately evaluated name", second)
+	}
+}
