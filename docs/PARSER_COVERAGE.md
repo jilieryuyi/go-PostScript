@@ -329,3 +329,11 @@
 - Covers error precedence and exact position, full parser cursor/depth unwind, and cached error stability.
 - Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-illegal-token-before-eof-increment-151.md.
 - Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+ 
+### Increment 152 — Parser unknown token kind
+
+- Added TestParseMixedCompositeUnknownTokenKindUnwindsAndCachesError for the default unknown-token-kind branch under mixed nested composites.
+- Covers exact error message / position, full cursor and depth rollback, and cached error stability.
+- Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-unknown-token-kind-rollback-increment-152.md.
+- Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
