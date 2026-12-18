@@ -722,3 +722,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 修复 `binaryObjectNode` 对外部构造 BinaryObject 的校验缺口：Type 9 的记录 `Length` 必须与 `BinaryArrayReference.Length` 一致。此前 AST 展开仅使用 Value 中的引用长度，忽略记录元数据，可能接受内部字段互相矛盾的对象。
 - 在既有 `TestBinaryObjectNodeRejectsInvalidPayloadShapes` 表驱动测试中加入不一致用例；未新增测试文件。
 - 已提交源码与回归测试；当前执行环境未运行 Go 测试，不能宣称测试通过，覆盖率仍未测量。
+
+
+## 2026-12-18 — Parser BOS 对象 Length 元数据审计
+
+- 扩展 `binaryObjectNode` 对外部构造 BOS 记录的结构校验：无长度字段的 Null/Integer/Boolean/Mark 必须为零；Real 固定点 scale 不得超过 31；普通 Name/ImmediatelyEvaluatedName 和 String 的 UTF-8 原始字节长度必须与记录 Length 一致；系统名引用必须使用 0xffff 哨兵；数组引用长度与引用载荷长度必须一致。
+- 在既有 `parser/parser_test.go` 中增加表驱动异常元数据回归测试，没有新增测试文件。
+- 本次提交尚未运行 Go 测试；覆盖率未测量。
