@@ -1244,3 +1244,5 @@
 - 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-30.md`。
 - 在既有 `lexer/lexer_test.go` 增加 `FuzzPostScriptNumericGrammarClassification`，使用独立参考语法校验数字分类，并检查解析结果类型与有限实数约束。
 - 未新增测试文件或修改生产代码。Go 执行与 coverprofile 待验证；100% 未验收。
+
+- 增量 30 的 Go CI #1415 / Runner Diagnostic #799 均无 job steps、无 logs；未执行 Go tests / fuzz / coverage，L30-06 仍待执行。
