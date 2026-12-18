@@ -3860,3 +3860,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划：`docs/plans/2026-12-19-dictionary-delete-multiple-aliases-reinsert-capacity-increment-353.md`。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - 测试提交：`0d0ac1616e77150af212194c4655dd983e5ad1af`。
+
+### Increment 353 — CI 与运行验证诊断
+- [x] Go CI run `50373781335`（Job `155407261162`）与 Runner Diagnostic run `50373781337`（Job `155407260460`）均失败。
+- [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [x] CI Runner/日志基础设施故障不阻塞开发推进。
