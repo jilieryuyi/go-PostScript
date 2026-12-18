@@ -1983,5 +1983,5 @@
 - [x] Verify positive/negative infinity remain distinct, lookup and replacement are stable, and adjacent finite values do not collide or delete one another.
 - [x] No production change: the existing float64 equality implementation satisfies these cases by inspection; tests now lock down the contract.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; execution remains unavailable/unverified in this session.
-- [x] Inspect Actions: latest visible Go CI and Runner Diagnostic runs still target prior test commit `9b600aa`; no run for increment 312 was visible at inspection time. Do not mark CI as passed or failed.
+- [x] Inspect Actions for test commit `a1bef220`: Go CI run `50360296639` and Runner Diagnostic run `50360296691` failed before steps; both jobs returned `steps: []`, with no test output. Infrastructure failure is non-blocking and is not counted as a test failure.
 - [x] Update development status and log.
