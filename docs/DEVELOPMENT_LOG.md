@@ -1544,3 +1544,12 @@
 - Go CI Run 50322760104, Job 155229626001, and Runner Diagnostic Run 50322759717, Job 155229622422, completed with failure for the test commit.
 - The Jobs API returned null logs URLs and null step details for both jobs; no actionable diagnostic trace was available.
 - The CI outcome does not establish whether the test passes or fails. Local Go validation remains unexecuted; CI failure does not block the next increment.
+
+
+### Increment 217 — Parser overlapping BOS object regions
+
+- Reviewed BOS object-region discovery, address sorting, overlap coalescing, and reconstruction of offset/capacity-preserving cloned slices.
+- Added TestNewPreservesOverlappingBOSObjectSliceRegions to the existing parser/parser_test.go. The two views begin at different offsets; the second extends past the first while sharing two records. The test checks preserved len/cap, shared addresses for overlapping clone records, detached nested []byte payloads, and caller backing-array isolation.
+- No production-code change and no new test file. Static inspection found no reproducible defect in the region merge path.
+- Plan: docs/plans/2026-12-18-parser-overlapping-bos-object-regions-increment-217.md.
+- Local gofmt, focused tests, go test ./..., Race, Vet, and coverage were not executed; no passing result is claimed.
