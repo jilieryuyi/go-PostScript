@@ -24,7 +24,12 @@ Centralize permanent dictionary-stack validation so `end` and `cleardictstack` e
 - [x] Add regression tests for partial/corrupted permanent metadata and atomicity.
 - [x] Archive status and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; no local execution output is available.
-- [ ] Inspect CI steps; runner failures remain non-blocking.
+- [x] Inspect CI jobs; both latest runs failed before exposing any steps.
+
+## CI inspection record
+- Go CI run `50348233946`, job `155318349217` (`test`): failed; job `steps` is null and `logs_url` is null.
+- Runner Diagnostic run `50348234031`, job `155318349380` (`Go validation on ubuntu-slim`): failed; job `steps` is null and `logs_url` is null.
+- Both runs correspond to test commit `0271271e8385d48c57b00ef67464488cb335dc74`. They provide no evidence that gofmt or Go tests ran. Validation remains unverified and does not block the next increment.
 
 ## Validation policy
 Do not claim test success without actual execution output. Empty GitHub Actions job steps are infrastructure failures, not test results.
