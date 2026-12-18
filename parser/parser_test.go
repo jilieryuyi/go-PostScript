@@ -10717,3 +10717,70 @@ func TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent(t *testing.T) {
 		t.Errorf("caller-owned object backing storage changed: %#v", backing)
 	}
 }
+
+
+// TestNewPreservesCyclicBOSSequenceIdentity verifies that cyclic BOS sequence
+// pointers are cloned as one detached graph with their reference identity intact.
+func TestNewPreservesCyclicBOSSequenceIdentity(t *testing.T) {
+	a := &lexer.BinaryObjectSequence{TopLevelCount: 1}
+	b := &lexer.BinaryObjectSequence{TopLevelCount: 1}
+	c := &lexer.BinaryObjectSequence{TopLevelCount: 1}
+	a.Objects = []lexer.BinaryObject{{Type: 1, Value: b}}
+	b.Objects = []lexer.BinaryObject{{Type: 1, Value: c}}
+	c.Objects = []lexer.BinaryObject{{Type: 1, Value: a}}
+
+	root := []any{a, b, c, a}
+	parser := New([]lexer.Token{
+		{Kind: lexer.Null, Value: root},
+		{Kind: lexer.EOF},
+	})
+	snapshot, ok := parser.tokens[0].Value.([]any)
+	if !ok || len(snapshot) != 4 {
+		t.Fatalf("snapshot root = %#v, want four-element []any", parser.tokens[0].Value)
+	}
+
+	cloneA, ok := snapshot[0].(*lexer.BinaryObjectSequence)
+	if !ok || cloneA == nil {
+		t.Fatalf("snapshot A = %#v, want non-nil BOS sequence", snapshot[0])
+	}
+	cloneB, ok := snapshot[1].(*lexer.BinaryObjectSequence)
+	if !ok || cloneB == nil {
+		t.Fatalf("snapshot B = %#v, want non-nil BOS sequence", snapshot[1])
+	}
+	cloneC, ok := snapshot[2].(*lexer.BinaryObjectSequence)
+	if !ok || cloneC == nil {
+		t.Fatalf("snapshot C = %#v, want non-nil BOS sequence", snapshot[2])
+	}
+	cloneAAgain, ok := snapshot[3].(*lexer.BinaryObjectSequence)
+	if !ok || cloneAAgain != cloneA {
+		t.Fatalf("repeated snapshot A = %#v, want same pointer %p", snapshot[3], cloneA)
+	}
+	if cloneA == a || cloneB == b || cloneC == c {
+		t.Fatal("snapshot reused a caller-owned BOS sequence pointer")
+	}
+	if len(cloneA.Objects) != 1 || len(cloneB.Objects) != 1 || len(cloneC.Objects) != 1 {
+		t.Fatalf("snapshot object lengths = %d/%d/%d, want 1/1/1",
+			len(cloneA.Objects), len(cloneB.Objects), len(cloneC.Objects))
+	}
+
+	if got, ok := cloneA.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != cloneB {
+		t.Fatalf("A -> B edge = %#v, want cloned B %p", cloneA.Objects[0].Value, cloneB)
+	}
+	if got, ok := cloneB.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != cloneC {
+		t.Fatalf("B -> C edge = %#v, want cloned C %p", cloneB.Objects[0].Value, cloneC)
+	}
+	if got, ok := cloneC.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != cloneA {
+		t.Fatalf("C -> A cycle edge = %#v, want cloned A %p", cloneC.Objects[0].Value, cloneA)
+	}
+
+	cloneB.Objects[0].Value = int64(99)
+	if got, ok := b.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != c {
+		t.Errorf("mutating cloned B changed source B -> C edge: %#v", b.Objects[0].Value)
+	}
+	if got, ok := a.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != b {
+		t.Errorf("source A -> B edge changed: %#v", a.Objects[0].Value)
+	}
+	if got, ok := c.Objects[0].Value.(*lexer.BinaryObjectSequence); !ok || got != a {
+		t.Errorf("source C -> A cycle edge changed: %#v", c.Objects[0].Value)
+	}
+}
