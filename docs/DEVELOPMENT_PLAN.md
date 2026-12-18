@@ -2166,3 +2166,14 @@
 - 测试提交：`91435b8ac2351d64da23402111867a9c8cf3efd6`。
 
 - [x] Increment 340 CI diagnosis: Go CI run `50370420649` and Runner Diagnostic run `50370420801` failed with empty steps/logs; no Go test command ran.
+
+
+## Increment 341 — 循环引用与跨类型嵌套身份
+- [x] 覆盖两个 Dictionary 通过 DictionaryKind 相互引用及环路上的修改可见性。
+- [x] 覆盖 CopyFrom 保留循环引用图中的嵌套指针身份。
+- [x] 覆盖 Array -> Dictionary、Procedure -> Array -> Dictionary 的嵌套身份。
+- [x] 测试结束时主动断开显式循环边；不对 GC 或引用计数作额外假设。
+- [x] 测试集中在 `object/object_test.go`，未新增文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-cyclic-reference-increment-341.md`。
+- 测试提交：`65470ae6ddb872f8e9322de5c6b63729bcbc2127`、`8e6c307c870f5780bf6ed60b570303579e4613cc`。
