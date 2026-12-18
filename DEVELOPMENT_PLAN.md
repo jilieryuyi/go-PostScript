@@ -99,3 +99,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
 - CI observation: no confirmed workflow conclusion for this batch.
 - Commits: `f31db76` (exact mixed numeric comparison), `7ec6fb7` (precision-boundary tests), `e70b271` (operator guards), `ff11c74` (guard tests).
+
+### 2026-12-19 — Batch 8: composite equality and exact string-to-integer conversion
+- [x] Review PostScript `eq` behavior for composite string objects.
+- [x] Change runtime string equality to reference identity; equal text in distinct string objects is no longer sufficient.
+- [x] Add tests for shared string identity, distinct equal-content strings, nil references, and malformed raw payloads.
+- [x] Preserve exact decimal int64 values in `cvi` string conversion by attempting base-10 int64 parsing before float conversion.
+- [x] Add positive/negative int64 boundary and out-of-range string tests.
+- [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
+- CI observation: no confirmed workflow conclusion for this batch.
+- Commits: `2e57258` (string identity semantics), `5594e02` (identity tests), `7d1d6cb` (exact cvi integer parsing), `eb551ed` (boundary tests).
