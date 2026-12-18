@@ -1577,3 +1577,12 @@
 - Go CI Run 50323592284, Job 155232541770, and Runner Diagnostic Run 50323592312, Job 155232541148, completed with failure for test commit 8a16d569a7efec7bd8ee7507d408fe718b6df514.
 - Jobs API returned null logs URLs and null step details for both jobs; no actionable trace was available. This result does not establish the test's pass/fail behavior.
 - Local Go validation remains unexecuted; CI failure does not block subsequent development.
+
+
+### Increment 219 — Lexer unexpected closing delimiter recovery
+
+- Static audit found that a standalone `>` or `)` returned a lexical error without advancing the input offset, so every subsequent `Next` call repeated the same error.
+- Added `TestLexUnexpectedClosingDelimiterRecovery` to the existing lexer/lexer_test.go, checking the error position, one-byte consumption, recovery token offsets, and stable EOF for both delimiters.
+- Updated lexer/lexer.go to consume the offending byte before returning the error. The `>>` dictionary terminator branch is unchanged.
+- No new test file was created. Local formatting, focused/full Go tests, Race, Vet, and coverage were not executed; no passing result is claimed.
+- Plan: docs/plans/2026-12-18-lexer-unexpected-closing-delimiter-recovery-increment-219.md.
