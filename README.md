@@ -361,15 +361,15 @@ The `vm` package now provides bounded `OperandStack` and `DictionaryStack` types
 
 ## Core operator registry
 
-The `vm` package now includes an extensible `OperatorRegistry`. The standard registry currently provides `dup`, `exch`, `pop`, `clear`, `add`, `sub`, `mul`, and `div`. Each registered operator consumes one unit from the execution context budget before it runs. Integer addition, subtraction, and multiplication preserve exact int64 results and promote out-of-range results to real values; division returns a real value. Invalid operand types and division by zero leave the operand stack unchanged.
+The `vm` package now includes an extensible `OperatorRegistry`. The standard registry provides stack and numeric operators (`dup`, `exch`, `pop`, `clear`, `add`, `sub`, `mul`, `div`) plus initial dictionary operators (`dict`, `def`, `begin`, `end`, `currentdict`, and `load`). Each registered operator consumes one unit from the execution context budget before it runs. Integer addition, subtraction, and multiplication preserve exact int64 results and promote out-of-range results to real values; division returns a real value. Invalid operand types and division by zero leave the operand stack unchanged.
 
-This is the first operator-dispatch layer, not yet a complete PostScript evaluator. Executable-name lookup, procedure execution, dictionary operators, operand type conformance, and full PostScript numeric semantics remain future work.
+This is the first operator-dispatch layer, not yet a complete PostScript evaluator. Control-flow operators, full operand type conformance, and complete PostScript numeric semantics remain future work.
 
 ## 核心运算符注册表
 
 `vm` 包现包含可扩展的 `OperatorRegistry`。标准注册表目前提供 `dup`、`exch`、`pop`、`clear`、`add`、`sub`、`mul` 和 `div`。每次执行已注册运算符前，都会从执行上下文预算中扣除一个单位。整数加、减、乘在结果仍处于 int64 范围时保持整数精度，超出范围则提升为实数；除法返回实数。操作数类型错误或除零不会改变操作数栈。
 
-这是第一层运算符分派机制，还不是完整的 PostScript 求值器。当前已支持初步的可执行名称查找与过程执行；控制流、字典运算符、完整操作数类型约束及 PostScript 数值语义仍待实现。
+这是第一层运算符分派机制，还不是完整的 PostScript 求值器。当前已支持初步的可执行名称查找与过程执行；控制流、完整操作数类型约束及 PostScript 数值语义仍待实现。
 
 ## License
 
@@ -382,3 +382,11 @@ The initial `Interpreter` executes converted object programs in source order. Pr
 ## VM 执行循环
 
 初步的 `Interpreter` 已能够按源码顺序执行转换后的对象程序。过程对象会展开到有界执行栈；可执行名称优先分派已注册运算符，否则通过字典栈查找。字面名称保持为字面操作数，未定义的可执行名称返回 `ErrUndefinedName`。执行上下文预算覆盖对象执行、名称查找和运算符调用。这只是初步的顺序求值器，尚不包含控制流、字典修改运算符、系统字典初始化、文件及图形能力。
+
+## Dictionary operators
+
+The standard registry now includes initial implementations of `dict`, `def`, `begin`, `end`, `currentdict`, and `load`. `dict` creates a bounded dictionary; `def` writes a literal-name key into the current dictionary; `begin` and `end` manage dictionary-stack scope; `currentdict` returns the active dictionary; and `load` resolves a literal name through the dictionary stack. System/user dictionary bootstrap, `store`, `where`, access checks, and complete PLRM semantics are not implemented yet.
+
+## 字典运算符
+
+标准注册表现已初步支持 `dict`、`def`、`begin`、`end`、`currentdict` 和 `load`。`dict` 创建有容量上限的字典；`def` 将字面名称键写入当前字典；`begin` / `end` 管理字典栈作用域；`currentdict` 返回当前字典；`load` 沿字典栈查找字面名称。系统/用户字典自动初始化、`store`、`where`、访问权限检查及完整 PLRM 语义尚未实现。
