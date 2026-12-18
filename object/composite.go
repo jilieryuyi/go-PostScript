@@ -80,6 +80,19 @@ func (a *Array) Put(index int, value Object) error {
 	return nil
 }
 
+// PutRange replaces a complete array range after validating access and bounds.
+ // The input is copied, so callers may safely pass a snapshot derived from an
+ // overlapping view of the same backing array.
+func (a *Array) PutRange(start int, values []Object) error {
+	if a == nil { return fmt.Errorf("object: nil array") }
+	if a.access != ReadWrite { return fmt.Errorf("object: array is not writable") }
+	if start < 0 || start > len(a.values) || len(values) > len(a.values)-start {
+		return fmt.Errorf("object: array range [%d,%d) out of range for length %d", start, start+len(values), len(a.values))
+	}
+	copy(a.values[start:start+len(values)], values)
+	return nil
+}
+
 func (a *Array) Slice(start, end int) (*Array, error) {
 	if a == nil { return nil, fmt.Errorf("object: nil array") }
 	if a.access == ExecuteOnly || a.access == NoAccess {
@@ -165,6 +178,18 @@ func (s *String) Put(index int, value byte) error {
 		return fmt.Errorf("object: string index %d out of range [0,%d)", index, len(s.bytes))
 	}
 	s.bytes[index] = value
+	return nil
+}
+
+// PutRange replaces a complete byte range after validating access and bounds.
+ // The input is copied, preserving correctness for overlapping source views.
+func (s *String) PutRange(start int, data []byte) error {
+	if s == nil { return fmt.Errorf("object: nil string") }
+	if s.access != ReadWrite { return fmt.Errorf("object: string is not writable") }
+	if start < 0 || start > len(s.bytes) || len(data) > len(s.bytes)-start {
+		return fmt.Errorf("object: string range [%d,%d) out of range for length %d", start, start+len(data), len(s.bytes))
+	}
+	copy(s.bytes[start:start+len(data)], data)
 	return nil
 }
 
