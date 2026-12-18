@@ -1879,3 +1879,13 @@
 - [x] 两个 Job 均未返回步骤详情（steps: null），下载 Job 日志返回 HTTP 404；没有可用测试输出，失败根因未知。
 - [ ] gofmt、定向 VM 测试及 go test ./... 仍未实际执行；不得标记通过。
 - [x] CI 失败不阻塞后续开发；不将无步骤的 workflow 失败归因于代码测试失败。
+
+
+## Increment 303 — Dictionary scope release and backing-slot integrity
+- [x] Audit DictionaryStack.Pop, end, cleardictstack, and existing lifecycle regressions.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-dictionary-scope-backing-slot-integrity-increment-303.md`.
+- [x] Add `TestDictionaryScopeRemovalClearsBackingSlots` to existing `vm/vm_test.go`, covering both end and cleardictstack.
+- [x] Verify retained dictionary pointer identity/order, nil discarded backing slots, unchanged permanent dictionary metadata, and preserved operand-stack values.
+- [x] No production change: the regression directly verifies existing Pop cleanup behavior.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unavailable/unverified.
+- [x] Inspect push workflows: Go CI run 50356784998 and Runner Diagnostic run 50356785111 both failed; job steps were null and log downloads returned HTTP 404. Root cause unknown; CI failure is non-blocking.
