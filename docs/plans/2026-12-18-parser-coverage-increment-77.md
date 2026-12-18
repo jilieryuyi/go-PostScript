@@ -27,3 +27,9 @@ This increment targets a concrete parser state invariant, not a claimed uncovere
 - No production parser code changed and no new test file was created.
 - Test commit: `eb757ad3c620249725ac1f6753aaace1bfe93395`.
 - Test state: written, pending actual execution; no coverage percentage is inferred.
+
+## CI evidence
+
+- Go CI Run `50282129628` (#1592), Job `155090803398`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Runner Diagnostic Run `50282129663` (#1206), Job `155090803354`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go command execution evidence is available. The new tests remain written/pending execution; the runner failure is not evidence of a source test failure.
