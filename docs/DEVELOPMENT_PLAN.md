@@ -2216,3 +2216,14 @@
 - [x] Archive plan at docs/plans/2026-12-19-dictionary-snapshot-mutation-epochs-increment-365.md.
 - [x] Test commit: 97461a0de9915064222f0598d9d5c9d3ed9e8581 (format-only follow-up: 1efc2b9300d00c9fe27d7a2d17bea2783cfb157d).
 - [x] CI Go run 50376851441 and Runner Diagnostic run 50376850749 failed before execution (runner_id=0, steps=[]); infrastructure failure, non-blocking.
+
+
+## Increment 366 — Dictionary repeated CopyFrom merge order and snapshot stability
+- [x] Audit existing CopyFrom order, source/destination independence, and snapshot coverage.
+- [x] Add one grouped regression test to existing object/object_test.go; no new test file.
+- [x] Cover three successive merge rounds with overlapping keys and new source keys.
+- [x] Verify source deletion does not remove destination-only entries.
+- [x] Verify replacement order, append order, historical snapshot stability, and independent scalar mutations.
+- [ ] Run gofmt, focused Dictionary tests, and go test ./...; runtime validation remains unverified.
+- [x] Archive plan at docs/plans/2026-12-19-dictionary-repeated-copy-merge-order-increment-366.md.
+- [ ] Record CI outcome and runner diagnosis.
