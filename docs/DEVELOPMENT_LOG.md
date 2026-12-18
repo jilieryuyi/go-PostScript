@@ -987,3 +987,9 @@
 - Plan: `docs/plans/2026-12-18-lexer-numeric-overflow-recovery-increment-183.md`.
 - Test commit: `64fd4f740714cffe3a94b07444b7859193a3a408`; plan commit: `2318463b0b2799c70ba268773e195eaf0401bf22`.
 - gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
+
+### Increment 183 — CI verification
+
+- Go CI Run `50311199410` (#1727), Job `155189622303`: failure; no exposed steps and log download returned `BlobNotFound`.
+- Runner Diagnostic Run `50311199553` (#1341), Job `155189622166`: failure; no exposed steps and log download returned `BlobNotFound`.
+- No Go command output is available. Tests and coverage remain unverified; CI runner failure does not block continued work.
