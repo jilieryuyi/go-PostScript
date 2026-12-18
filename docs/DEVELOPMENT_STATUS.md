@@ -1635,3 +1635,13 @@
 - 新增 `systemdict` / `userdict` 操作符及初始化、运算符条目、算术执行、访问和调用方栈保留测试；测试仍集中于 `vm/vm_test.go`。
 - 计划归档：`docs/plans/2026-12-18-vm-standard-dictionaries-increment-80.md`。
 - 本轮未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不能宣称测试通过。Lexer / Parser 100% 语句覆盖率仍未验收。
+
+
+## 2026-12-18 — VM exec and bind semantics increment 81
+
+- 修正过程语义：源代码中的 ProcedureKind 作为过程对象压入操作数栈，不再被解释器遇到即展开执行。
+- 新增有界过程/可执行数组调度；`exec` 可执行过程、可执行数组及普通对象；可执行名称解析到过程时调度过程体。
+- 新增递归 `bind`：仅绑定字典查找到 OperatorKind 的可执行名称，保留字面名称、未定义名称及非运算符值；绑定嵌套过程。
+- 测试集中追加到 `vm/vm_test.go`，覆盖过程字面量、显式 exec、字典过程调用、可执行数组、绑定稳定性、嵌套绑定和容量/类型错误。
+- 计划归档：`docs/plans/2026-12-18-vm-exec-bind-increment-81.md`。
+- 尚未运行 gofmt、go test、race、vet、fuzz 或 coverprofile；不能宣称测试通过。Lexer / Parser 100% 语句覆盖率仍待实测验收。
