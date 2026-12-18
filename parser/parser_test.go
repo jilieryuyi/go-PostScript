@@ -11059,3 +11059,55 @@ func TestParseSourceNilResolverMatchesDefaultAPI(t *testing.T) {
 		}
 	}
 }
+
+// TestParseSourceWithSystemNameResolverMixedOutcomes verifies resolved and
+// unresolved BOS name references coexist in one source-level parse.
+func TestParseSourceWithSystemNameResolverMixedOutcomes(t *testing.T) {
+	record := func(objectType byte, executable bool, index byte) []byte {
+		first := objectType
+		if executable {
+			first |= 0x80
+		}
+		return []byte{first, 0, 0xff, 0xff, 0, 0, 0, index}
+	}
+	payload := append(record(3, true, 7), record(3, false, 8)...)
+	payload = append(payload, record(6, true, 9)... )
+	source := append([]byte{128, 3, 0, 28}, payload...)
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		switch index {
+		case 7:
+			return "known", true
+		case 9:
+			return "immediate", true
+		default:
+			return "", false
+		}
+	})
+
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{7, 8, 9}) {
+		t.Fatalf("resolver calls = %v, want [7 8 9] in source order", calls)
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 3 {
+		t.Fatalf("program = %#v, want one BOS array with three children", program)
+	}
+	children := program.Nodes[0].Children
+	if children[0].Token.Kind != lexer.Name || children[0].Token.Value != "known" || !children[0].Executable {
+		t.Errorf("resolved Type 3 name = %#v, want executable /known", children[0])
+	}
+	encoded, ok := children[1].Token.Value.(lexer.EncodedSystemName)
+	if !ok {
+		t.Fatalf("unresolved Type 3 payload = %#v (%T), want EncodedSystemName", children[1].Token.Value, children[1].Token.Value)
+	}
+	if children[1].Token.Kind != lexer.EncodedName || encoded.Index != 8 || !encoded.Literal || children[1].Executable {
+		t.Errorf("unresolved Type 3 name = %#v, encoded=%#v; want literal unresolved index 8", children[1], encoded)
+	}
+	if children[2].Token.Kind != lexer.ImmediatelyEvaluatedName || children[2].Token.Value != "immediate" || children[2].Executable {
+		t.Errorf("resolved Type 6 name = %#v, want non-executable immediately evaluated name", children[2])
+	}
+}
