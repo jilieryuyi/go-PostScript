@@ -956,3 +956,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Existing focused tests cover the reviewed matrix; tests remain consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`. No evidence-backed independent gap was found; no speculative production change or duplicate test was added.
 - Go CI #`50248054593` rerun remained failure with steps=null; Runner Diagnostic #`50248054530` was queued at inspection. No Go command or coverage profile was produced.
 - Lexer / Parser 100% remains unmeasured and unverified.
+
+
+## 2026-12-18 — Parser Parse 生命周期、并发缓存与输入快照
+
+- 对照 `parser/parser.go` 与 `parser/parser_test.go`，静态复核 `Parse` 的 nil receiver、`sync.Once` 一次性执行、成功结果缓存、失败错误缓存及并发调用。
+- 核对 `NewWithMaxDepth` 的 Token slice 复制和可变 payload 图克隆；现有集中测试覆盖 caller 修改隔离、并发成功/失败、共享/重叠/循环 payload。
+- 未发现可确认的独立测试缺口；不增加重复测试，不猜测性改动生产解析逻辑。测试文件仍集中在 Lexer / Parser 各自模块文件。
+- CI Go Run #1395 与 Runner Diagnostic #664 均在无 steps 状态下失败；没有 Go 测试输出或 coverage artifact。
+- 本轮未执行 gofmt、go test、Race、Fuzz、Vet；Lexer / Parser 覆盖率仍未测量，100% 未验收。
+- 增量计划归档：`docs/plans/2026-12-18-parser-coverage-increment-12.md`。
