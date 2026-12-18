@@ -1462,3 +1462,8 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 对照 binaryObjectNode 的对象类型元数据校验分支与已有测试，补充非法长度值测试，避免只覆盖 payload 类型错误而遗漏 length / scale metadata 守卫。
 - 新增 TestParseBinaryObjectSequenceRejectsInvalidObjectLengthMetadata，覆盖 null、mark、integer、real fixed-point scale、name、encoded system-name sentinel、boolean、string 和 immediately evaluated name 的元数据错误。
 - 测试集中在 parser/parser_test.go；无生产代码改动、无新增测试文件。Go tests / coverprofile 未实际执行。
+
+## 2026-12-18 — Parser test consolidation increment 64
+
+- 复核 Increment 63 后发现其测试矩阵与既有 TestBinaryObjectNodeRejectsInvalidLengthMetadata 完全重复，已删除重复函数，避免无意义扩大测试文件。
+- 将九种非法元数据的具体 SyntaxError 消息断言合并进原测试。无生产代码改动、无新增测试文件；Go tests / coverprofile 未实际执行。
