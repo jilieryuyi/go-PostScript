@@ -127,3 +127,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 针对该提交查询 push workflow runs：未返回 workflow run。
 - Combined commit status：无 status checks。
 - 因未获得 CI Go 命令日志，本轮 `gofmt`、`go test ./parser`、`go test ./...` 仍标记为未执行/未验证；不据此推断测试失败或通过，继续后续增量开发。
+
+
+## 2026-12-18 Parser 显式 false 路径标记恢复增量 103
+
+- [x] 发现 map[int]bool 中调用方预置的 index:false 会被递归临时覆盖后错误删除。
+- [x] 递归标记前保存原值及 key 是否存在；退出时恢复原值，只有原本不存在的 key 才删除。
+- [x] 在既有路径恢复测试中覆盖失败路径和成功重试，均要求精确保留调用方 false key。
+- [x] 复用 parser/parser_test.go，无新增测试文件或顶层测试函数。
+- [x] 增量计划：docs/plans/2026-12-18-parser-coverage-increment-103.md。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 生产代码与测试提交：待完成；不得声明测试通过。
