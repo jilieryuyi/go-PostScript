@@ -8920,3 +8920,92 @@ func TestDictionaryOperatorsShareEncodedNameIdentityAcrossLifecycle(t *testing.T
 	}
 	assertKnown(literal, true)
 }
+
+
+// TestDictionaryCopyPreservesNestedDictionaryReferenceIdentity verifies that
+// dictionary copy is shallow: nested dictionary objects remain shared references.
+func TestDictionaryCopyPreservesNestedDictionaryReferenceIdentity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(10, 6, 100)
+	if err != nil { t.Fatal(err) }
+
+	source, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	destination, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	nested, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	replacedNested, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+
+	nestedKey := object.Object{Kind: object.LiteralNameKind, Value: "nested"}
+	sharedKey := object.Object{Kind: object.LiteralNameKind, Value: "shared"}
+	destinationOnlyKey := object.Object{Kind: object.LiteralNameKind, Value: "destination-only"}
+	childKey := object.Object{Kind: object.LiteralNameKind, Value: "child-value"}
+	childValue := object.Object{Kind: object.IntegerKind, Value: int64(41)}
+	replacedValue := object.Object{Kind: object.IntegerKind, Value: int64(99)}
+
+	if err := nested.Put(childKey, childValue); err != nil { t.Fatal(err) }
+	if err := replacedNested.Put(childKey, replacedValue); err != nil { t.Fatal(err) }
+	nestedObject := object.Object{Kind: object.DictionaryKind, Value: nested}
+	replacedObject := object.Object{Kind: object.DictionaryKind, Value: replacedNested}
+	if err := source.Put(nestedKey, nestedObject); err != nil { t.Fatal(err) }
+	if err := source.Put(sharedKey, nestedObject); err != nil { t.Fatal(err) }
+	if err := destination.Put(nestedKey, replacedObject); err != nil { t.Fatal(err) }
+	if err := destination.Put(destinationOnlyKey, object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+
+	sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+	destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(sourceObject); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(destinationObject); err != nil { t.Fatal(err) }
+	if err := registry.Execute("copy", context); err != nil { t.Fatalf("copy: %v", err) }
+
+	if context.OperandStack.Len() != 1 { t.Fatalf("copy operand stack length = %d, want 1", context.OperandStack.Len()) }
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Kind != object.DictionaryKind || result.Value != destination {
+		t.Fatalf("copy result = %#v, err=%v; want destination", result, err)
+	}
+	if destination.Len() != 3 { t.Fatalf("destination length = %d, want 3 including destination-only key", destination.Len()) }
+	for _, key := range []object.Object{nestedKey, sharedKey} {
+		got, found, err := destination.Get(key)
+		if err != nil || !found || got.Kind != object.DictionaryKind || got.Value != nested {
+			t.Fatalf("destination.Get(%v) = %#v found=%v err=%v; want shared nested reference", key.Value, got, found, err)
+		}
+	}
+	if got, found, err := destination.Get(destinationOnlyKey); err != nil || !found || got.Value != int64(7) {
+		t.Fatalf("destination-only entry = %#v found=%v err=%v", got, found, err)
+	}
+
+	// Mutating the nested dictionary through the copied destination reference
+	// must be observable through the original source reference as well.
+	newKey := object.Object{Kind: object.LiteralNameKind, Value: "added-after-copy"}
+	newValue := object.Object{Kind: object.IntegerKind, Value: int64(52)}
+	if err := context.OperandStack.Push(destinationObject); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(nestedKey); err != nil { t.Fatal(err) }
+	if err := registry.Execute("get", context); err != nil { t.Fatalf("get nested destination: %v", err) }
+	if err := context.OperandStack.Push(newKey); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(newValue); err != nil { t.Fatal(err) }
+	if err := registry.Execute("put", context); err != nil { t.Fatalf("put nested destination: %v", err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("nested put left %d operands", context.OperandStack.Len()) }
+
+	for label, dictionary := range map[string]*object.Dictionary{"source": source, "destination": destination} {
+		gotObject, found, err := dictionary.Get(nestedKey)
+		if err != nil || !found || gotObject.Value != nested { t.Fatalf("%s lost nested reference: %#v found=%v err=%v", label, gotObject, found, err) }
+		got, found, err := nested.Get(newKey)
+		if err != nil || !found || got.Value != int64(52) {
+			t.Fatalf("%s nested mutation = %#v found=%v err=%v; want 52", label, got, found, err)
+		}
+	}
+
+	// Replacing the source's outer binding after copy must not rewrite the
+	// destination's outer binding, even though both previously referenced
+	// the same nested object.
+	otherNested, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	if err := source.Put(nestedKey, object.Object{Kind: object.DictionaryKind, Value: otherNested}); err != nil { t.Fatal(err) }
+	sourceBinding, _, _ := source.Get(nestedKey)
+	destinationBinding, _, _ := destination.Get(nestedKey)
+	if sourceBinding.Value != otherNested || destinationBinding.Value != nested {
+		t.Fatalf("outer binding replacement leaked across dictionaries: source=%p destination=%p", sourceBinding.Value, destinationBinding.Value)
+	}
+}
