@@ -1794,3 +1794,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：无实际 Go 命令输出，未验证。
 - 测试提交：`7e30668021c1c8e24b5b3318b29d90b59a7b15e3`；计划提交：`84f7b47fdc20e47fdb62394c8b0c50589fbfe42d`。
 - Push workflow runs：`2` 条；Combined status checks：`0` 条。CI 结果不替代本地 Go 命令输出。
+
+
+### Increment 204 — CI 失败诊断
+
+- Go CI Run `50318327684` (#1756), Job `155214210531`：completed / failure。
+- Runner Diagnostic Run `50318327647` (#1370), Job `155214209819`：completed / failure。
+- Jobs API 未返回 Steps；两个 Job 的日志下载均返回 GitHub 404 `BlobNotFound`，无法确认失败步骤或 Go 命令结果。
+- 本轮不将基础设施失败推断为代码失败，也不将其标记为通过；本地 Go 测试仍未执行/未验证。CI 故障不阻塞后续开发。
