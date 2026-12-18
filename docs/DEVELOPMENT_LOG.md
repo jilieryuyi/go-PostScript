@@ -190,5 +190,5 @@
 - 首先执行 `go test ./...`；随后分别执行 Lexer、Parser 包测试并生成独立 coverprofile。
 - 使用 `go tool cover -func` 读取 total 语句覆盖率，两个包均需达到 100.0%；任一未达标即非零退出。
 - 覆盖率文件存放在临时目录并在退出时清理；脚本仅依赖 Go 工具链和 POSIX shell 常用工具。
-- 尚未执行脚本；当前容器访问 github.com DNS 失败，GitHub Actions runner jobs 也未提供有效步骤日志。不得将 100.0% 标记为已达成。
+- 已在容器中通过 `sh -n` Shell 语法检查；尚未执行脚本中的 Go 测试与覆盖率命令。当前容器访问 github.com DNS 失败，GitHub Actions runner jobs 也未提供有效步骤日志。不得将 100.0% 标记为已达成。
 - 增量计划：`docs/plans/2026-12-18-coverage-gate-increment-113.md`。
