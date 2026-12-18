@@ -3230,3 +3230,45 @@ func TestDictionaryCoreOperatorsAndFailureAtomicity(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCopySupportsDictionariesAndPreservesOperandsOnFailure(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "key"}
+	source, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	destination, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := source.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(8, 2, 30)
+	if err != nil { t.Fatal(err) }
+	sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+	destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(sourceObject); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(destinationObject); err != nil { t.Fatal(err) }
+	if err := registry.Execute("copy", context); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 1 { t.Fatalf("dictionary copy stack depth = %d, want 1", context.OperandStack.Len()) }
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Value != destination { t.Fatalf("dictionary copy result = %#v, %v; want destination", result, err) }
+	if got, found, err := destination.Get(key); err != nil || !found || got.Value != int64(7) {
+		t.Fatalf("copied dictionary value = %#v, found=%v, err=%v", got, found, err)
+	}
+
+	tooSmall, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	if err := tooSmall.Put(object.Object{Kind: object.LiteralNameKind, Value: "existing"}, object.Object{Kind: object.IntegerKind, Value: int64(99)}); err != nil { t.Fatal(err) }
+	multiSource, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := multiSource.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(8)}); err != nil { t.Fatal(err) }
+	if err := multiSource.Put(object.Object{Kind: object.LiteralNameKind, Value: "new"}, object.Object{Kind: object.IntegerKind, Value: int64(9)}); err != nil { t.Fatal(err) }
+	context.OperandStack.Clear()
+	_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: multiSource})
+	_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: tooSmall})
+	if err := registry.Execute("copy", context); err == nil { t.Fatal("dictionary copy succeeded with insufficient capacity") }
+	if context.OperandStack.Len() != 2 { t.Fatalf("failed dictionary copy consumed operands; depth=%d", context.OperandStack.Len()) }
+	if got, found, err := tooSmall.Get(object.Object{Kind: object.LiteralNameKind, Value: "existing"}); err != nil || !found || got.Value != int64(99) {
+		t.Fatalf("destination mutated on failed dictionary copy: %#v, %v, %v", got, found, err)
+	}
+	if tooSmall.Len() != 1 { t.Fatalf("destination length after failed copy = %d, want 1", tooSmall.Len()) }
+}
