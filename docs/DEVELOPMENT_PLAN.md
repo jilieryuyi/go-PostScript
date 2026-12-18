@@ -1627,3 +1627,13 @@
 - [ ] Inspect CI job steps; empty runner jobs are non-blocking.
 
 - [x] 检查 Increment 272 的 CI Job/steps；两个 Job 均无 steps/logs，未执行测试，记录为基础设施故障。
+
+## Increment 273 — stop scope validation precedence
+- [x] Added a non-mutating execution-stack marker query.
+- [x] Changed `stop` validation order to check for an enclosing `stopped` scope before checking operand result capacity.
+- [x] Preserved valid-scope overflow atomicity: the stopped marker and operands remain intact when the boolean result cannot be pushed.
+- [x] Added regression coverage for `stop` outside `stopped` with a full operand stack; the scope error takes precedence and both stacks remain unchanged.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-stop-scope-validation-increment-273.md`.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no pass is claimed before execution.
+- [ ] Inspect CI job steps; empty runner jobs are non-blocking.
