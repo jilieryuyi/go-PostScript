@@ -18,8 +18,8 @@ Verify name shadowing and restoration across several distinct nested dictionarie
 ## Checklist
 - [x] Audit existing nested shadowing, undef/reinsert, and execution rollback tests.
 - [x] Add focused integration test to existing `vm/vm_test.go`; no new test file.
-- [ ] Run gofmt, focused VM test, and `go test ./...`; if unavailable, mark validation unverified.
-- [ ] Inspect CI results; do not block development on runner infrastructure failures.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; not executed in this session, so runtime validation remains unverified.
+- [x] Inspect initial CI checks for test commit `eea51dd6acc2829dcc121821f40377abd4933f1f`; both test and Go validation checks entered queued state.
 - [ ] Update development plan, status, and log.
 
 ## Validation
