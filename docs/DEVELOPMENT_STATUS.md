@@ -1957,3 +1957,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无新增测试文件、无生产代码修改；未发现区域合并边界缺陷。
 - [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：未执行，测试状态未验证。
 - [x] CI 已检查：Go CI Run 50322021668 / Job 155227069703 与 Runner Diagnostic Run 50322021748 / Job 155227071695 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Parser BOS object-slice capacity boundaries — Increment 215
+
+- [x] 审查 BinaryObjectSequence.Objects 区域排序、相邻边界拆分及容量窗口重建。
+- [x] 归档增量计划：docs/plans/2026-12-18-parser-bos-object-slice-capacity-boundaries-increment-215.md。
+- [x] 在既有 parser/parser_test.go 新增 TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent。
+- [x] 覆盖相邻 Objects full-capacity 区域、len/cap、快照边界写入隔离和调用方 backing storage 不变。
+- [x] 无新增测试文件、无生产代码修改；未发现可复现实现缺陷。
+- [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：尚未执行，测试状态未验证。
+- [ ] 对应 CI 结果待检查；CI 失败不阻塞后续开发。
