@@ -2988,3 +2988,84 @@ func TestDictionaryDeleteKeepsAdjacentIntegerAndRealKeysDistinct(t *testing.T) {
 		t.Fatalf("Len after deleting adjacent integer = %d, want 1", dictionary.Len())
 	}
 }
+
+
+func TestDictionaryDeleteNegativeNumericBoundariesRemainDistinct(t *testing.T) {
+	tests := []struct {
+		name       string
+		integerKey int64
+		realKey    float64
+	}{
+		{name: "adjacent negative integer below mantissa boundary", integerKey: -((1 << 53) + 1), realKey: -float64(1 << 53)},
+		{name: "negative fractional real", integerKey: -1, realKey: -1.5},
+		{name: "positive infinity", integerKey: 0, realKey: math.Inf(1)},
+		{name: "negative infinity", integerKey: 0, realKey: math.Inf(-1)},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			integerKey := Object{Kind: IntegerKind, Value: test.integerKey}
+			realKey := Object{Kind: RealKind, Value: test.realKey}
+			integerValue := Object{Kind: StringKind, Value: "integer"}
+			realValue := Object{Kind: StringKind, Value: "real"}
+			dictionary, err := NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(integerKey, integerValue); err != nil {
+				t.Fatalf("Put integer key: %v", err)
+			}
+			if err := dictionary.Put(realKey, realValue); err != nil {
+				t.Fatalf("Put real key: %v", err)
+			}
+			if dictionary.Len() != 2 {
+				t.Fatalf("Len = %d, want 2 distinct keys", dictionary.Len())
+			}
+
+			deleted, found, err := dictionary.Delete(realKey)
+			if err != nil || !found || deleted.Value != "real" {
+				t.Fatalf("Delete(real) = %#v found=%v err=%v", deleted, found, err)
+			}
+			got, found, err := dictionary.Get(integerKey)
+			if err != nil || !found || got.Value != "integer" {
+				t.Fatalf("integer after Delete(real) = %#v found=%v err=%v", got, found, err)
+			}
+
+			if err := dictionary.Put(realKey, realValue); err != nil {
+				t.Fatalf("reinsert real key: %v", err)
+			}
+			deleted, found, err = dictionary.Delete(integerKey)
+			if err != nil || !found || deleted.Value != "integer" {
+				t.Fatalf("Delete(integer) = %#v found=%v err=%v", deleted, found, err)
+			}
+			got, found, err = dictionary.Get(realKey)
+			if err != nil || !found || got.Value != "real" {
+				t.Fatalf("real after Delete(integer) = %#v found=%v err=%v", got, found, err)
+			}
+			if dictionary.Len() != 1 {
+				t.Fatalf("Len after deleting integer = %d, want 1", dictionary.Len())
+			}
+		})
+	}
+
+	t.Run("minimum int64 and negative 2^63 are aliases", func(t *testing.T) {
+		integerKey := Object{Kind: IntegerKind, Value: int64(math.MinInt64)}
+		realKey := Object{Kind: RealKind, Value: -0x1p63}
+		dictionary, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(integerKey, Object{Kind: StringKind, Value: "integer"}); err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(realKey, Object{Kind: StringKind, Value: "real"}); err != nil {
+			t.Fatal(err)
+		}
+		if dictionary.Len() != 1 {
+			t.Fatalf("Len after exact MinInt64 alias replacement = %d, want 1", dictionary.Len())
+		}
+		deleted, found, err := dictionary.Delete(realKey)
+		if err != nil || !found || deleted.Value != "real" || dictionary.Len() != 0 {
+			t.Fatalf("Delete(-2^63) = %#v found=%v err=%v len=%d", deleted, found, err, dictionary.Len())
+		}
+	})
+}
