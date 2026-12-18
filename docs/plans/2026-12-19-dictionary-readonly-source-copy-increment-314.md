@@ -18,9 +18,9 @@ Close the missing CopyFrom source-permission case while avoiding duplication of 
 ## Checklist
 - [x] Audit existing permission matrix and CopyFrom tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused ReadOnly-source success test to `object/object_test.go`.
-- [ ] Run gofmt, focused object tests, and `go test ./...` if execution is available; otherwise retain unverified status.
-- [ ] Inspect CI and report actual job steps/results; runner startup failures are non-blocking.
+- [x] Add `TestDictionaryCopyFromAllowsReadOnlySource` to existing `object/object_test.go`; no new test file. to `object/object_test.go`.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; not executed in this session, so runtime validation remains unverified.
+- [x] Inspect CI for test commit `6f942b61`: checks `test` (`155362893866`) and `Go validation on ubuntu-slim` (`155362892959`) were queued at inspection; no result yet.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
