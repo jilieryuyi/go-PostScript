@@ -897,3 +897,15 @@
 - Plan: docs/plans/2026-12-18-bos-composite-decode-ast-integration-increment-176.md.
 - Test commit: cf527b21c37f8cb9f57db3f63f80233ff9da28a8; plan commit: 40e01cc568ff31d12de457f3e489e21f0f3171ee.
 - Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
+
+
+### Increment 177 — BOS empty character objects and data-boundary integration
+
+- Added TestParseBOSEmptyCharacterObjectsAtDataBoundaryEndToEnd in parser/parser_test.go.
+- Exercises two zero-length String records with UINT32_MAX unused value fields followed by a one-byte LiteralName at the character-data boundary.
+- Runs BOS token variants 128–131 and asserts AST values: empty string, empty string, name `z`.
+- Confirmed zero-length BOS Name records are reserved and rejected; no invalid empty-name fixture was introduced.
+- Reuses bosParserObject in parser/parser_test.go; no production code changes or new test files.
+- Plan: docs/plans/2026-12-18-bos-empty-character-data-boundary-increment-177.md.
+- Test commits: 4b05f2d6273933c5693eab7c9a7a14d6bf755559 and 4e33929e460b64e3cbe5587474687497fd4e4519; plan commit: 086ba880ad9f6c7ad349a56ff38fa94e0dd48442.
+- Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
