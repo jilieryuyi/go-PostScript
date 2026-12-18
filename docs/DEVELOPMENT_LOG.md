@@ -1726,3 +1726,13 @@
 - Go CI Run 50327359087 / Job 155245671953 and Runner Diagnostic Run 50327359225 / Job 155245671447 failed on test commit 885c210d749ea63a9071cbfe541f60eb484db999.
 - Jobs API returned empty step arrays, so no actionable step-level failure details or test outcome were available.
 - Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+
+### Increment 228 — BOS string/name payload range layouts
+
+- Added `TestLexBOSStringAndNamePayloadRangeLayouts`.
+- Covered partial overlap, adjacent ranges, reverse object-order offsets, internal payload gaps, and mixed name/string data.
+- All five layouts run across token types 128–131 (20 encoded cases), checking exact decoded slices, object count, and BOS token end offset.
+- Tests remain in `lexer/lexer_test.go`; no additional test file.
+- Plan: `docs/plans/2026-12-18-lexer-bos-string-range-layout-increment-228.md`.
+- Local gofmt, focused/full tests, Race, Vet, and coverage have not been run; no passing result is claimed.
