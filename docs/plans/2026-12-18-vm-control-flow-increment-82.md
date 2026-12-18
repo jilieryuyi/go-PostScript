@@ -23,9 +23,9 @@ Add core PostScript conditional and looping operators using the existing bounded
 - [x] P82-05: Implement `exit`, `stop`, and `stopped` scope semantics.
 - [x] P82-06: Add tests for branch selection, zero/positive repeat counts, loop exit, nested loops, stop/stopped, invalid operands, and execution-budget exhaustion.
 - [ ] P82-07: Run gofmt, go test ./..., race, vet, and targeted fuzz tests.
-- [ ] P82-08: Inspect Go CI and Runner Diagnostic; infrastructure failures do not block development.
+- [x] P82-08: Inspect Go CI and Runner Diagnostic; both latest jobs failed before runner startup.
 - [ ] P82-09: Generate real Lexer / Parser coverprofiles and reach 100.0% statement coverage before acceptance.
 
 ## Validation
 
-Implementation tasks P82-02 through P82-06 are complete. No tests or coverage are claimed as passed until executed against the actual repository. Keep all changes on `main`.
+Implementation tasks P82-02 through P82-06 and CI diagnosis P82-08 are complete. Latest Go CI `50271819426` and Runner Diagnostic `50271819453` both report `runner_id: 0`, `steps: []` (runner infrastructure failure, not a Go test result). The container has Go 1.23.2 but cannot access GitHub to obtain the repository; gofmt, go test, race, vet, fuzz, and coverage remain unexecuted. Keep all changes on `main`.
