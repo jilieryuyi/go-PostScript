@@ -3876,3 +3876,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-object-nil-receiver-access-contract-increment-354.md`。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
 - 测试提交：`32df7a0b5b18f6ba4256d55ff3c5ba91e7325a5d`。
+
+### Increment 354 — CI 与运行验证诊断
+- [x] Go CI run `50374128476`（Job `155408900`）与 Runner Diagnostic run `50374128588` 均 completed / failure。
+- [x] 两个 Job 均为 `runner_id=0`、`runner_name=""`、`steps=[]`，未分配 Runner，未提供测试步骤或 Go 测试输出。
+- [ ] 因此不能据 CI 状态判断本次测试是否通过；本地 gofmt、定向 object 测试及 `go test ./...` 也尚未执行，验证仍未确认。
+- [x] CI Runner 基础设施故障不阻塞后续开发。
