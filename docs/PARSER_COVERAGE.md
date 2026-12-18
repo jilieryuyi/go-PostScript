@@ -322,3 +322,10 @@
 - Covers explicit EOF and absent EOF token streams, exact end-position semantics, full cursor/depth unwind, and cached error stability.
 - Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-mixed-composite-eof-increment-150.md.
 - Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+### Increment 151 — Parser illegal token before EOF
+
+- Added TestParseMixedCompositeIllegalTokenBeforeEOFUnwindsAndCachesError for an Illegal token inside a mixed composite tree, followed by EOF.
+- Covers error precedence and exact position, full parser cursor/depth unwind, and cached error stability.
+- Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-illegal-token-before-eof-increment-151.md.
+- Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
