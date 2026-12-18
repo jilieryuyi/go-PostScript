@@ -112,10 +112,19 @@ func convertNode(node parser.Node, depth int) (Object, error) {
 	}
 	switch node.Kind {
 	case parser.ArrayNode:
+		if node.Token.Kind != lexer.ArrayStart && node.Token.Kind != lexer.BinaryObjectSequence && node.Token.Kind != lexer.HomogeneousNumberArray {
+			return Object{}, fmt.Errorf("array node has incompatible token kind %s", node.Token.Kind)
+		}
 		result.Kind = ArrayKind
 	case parser.ProcedureNode:
+		if node.Token.Kind != lexer.ProcedureStart {
+			return Object{}, fmt.Errorf("procedure node has incompatible token kind %s", node.Token.Kind)
+		}
 		result.Kind = ProcedureKind
 	case parser.DictionaryNode:
+		if node.Token.Kind != lexer.DictionaryStart {
+			return Object{}, fmt.Errorf("dictionary node has incompatible token kind %s", node.Token.Kind)
+		}
 		result.Kind = DictionaryKind
 	case parser.AtomNode:
 		kind, err := atomKind(node.Token)
