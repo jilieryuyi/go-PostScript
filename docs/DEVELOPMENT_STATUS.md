@@ -2284,3 +2284,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verifies executable Name token semantics for both materialized occurrences.
 - [x] No production changes or additional test files; plan archived.
 - [ ] Runtime validation (gofmt, focused/full tests, Race / Vet, coverage) remains pending; no pass is claimed.
+
+
+### Increment 244 — source-level BOS dictionary value and sibling continuation
+- [x] Added `TestParseSourceBOSInsideDictionaryPreservesFollowingOperands` to the existing Parser test module.
+- [x] Exercises Lexer-to-Parser source integration with a binary object sequence as a dictionary value.
+- [x] Verifies the BOS array contains integer 7 and the following `/tail 9` operands remain in order.
+- [x] No production changes or new test files; plan archived.
+- [ ] Runtime validation (gofmt, focused/full tests, Race / Vet, coverage) remains pending; no pass is claimed.
