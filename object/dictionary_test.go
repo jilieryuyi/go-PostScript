@@ -479,3 +479,153 @@ func TestDictionaryPreservesCompositeReferenceAliases(t *testing.T) {
 		}
 	})
 }
+
+
+// TestDictionaryCyclicReferenceSemantics verifies that ordinary dictionary
+// operations preserve cyclic composite references without traversing the graph.
+func TestDictionaryCyclicReferenceSemantics(t *testing.T) {
+	t.Run("self reference survives Put Get CopyFrom and Delete", func(t *testing.T) {
+		source, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := source.Put(integerKey(1), Object{Kind: DictionaryKind, Value: source}); err != nil {
+			t.Fatalf("Put(self): %v", err)
+		}
+		got, found, err := source.Get(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("Get(self): found=%v err=%v", found, err)
+		}
+		self, ok := got.Value.(*Dictionary)
+		if !ok || self != source {
+			t.Fatalf("self-reference = %T %p, want source %p", got.Value, self, source)
+		}
+
+		destination, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom(self-referential source): %v", err)
+		}
+		copied, found, err := destination.Get(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("destination.Get(self edge): found=%v err=%v", found, err)
+		}
+		copiedTarget, ok := copied.Value.(*Dictionary)
+		if !ok || copiedTarget != source {
+			t.Fatalf("copied edge = %T %p, want original source %p (CopyFrom must not graph-clone)", copied.Value, copiedTarget, source)
+		}
+		if copiedTarget == destination {
+			t.Fatal("CopyFrom unexpectedly retargeted source self-reference to destination")
+		}
+
+		deleted, found, err := source.Delete(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("Delete(self edge): found=%v err=%v", found, err)
+		}
+		deletedTarget, ok := deleted.Value.(*Dictionary)
+		if !ok || deletedTarget != source {
+			t.Fatalf("deleted edge = %T %p, want original source %p", deleted.Value, deletedTarget, source)
+		}
+		if source.Len() != 0 {
+			t.Fatalf("source Len() after deleting self edge = %d, want 0", source.Len())
+		}
+	})
+
+	t.Run("mutual references survive snapshots and copy", func(t *testing.T) {
+		left, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		right, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := left.Put(integerKey(1), Object{Kind: DictionaryKind, Value: right}); err != nil {
+			t.Fatalf("left -> right: %v", err)
+		}
+		if err := right.Put(integerKey(1), Object{Kind: DictionaryKind, Value: left}); err != nil {
+			t.Fatalf("right -> left: %v", err)
+		}
+
+		leftSnapshot := left.Entries()
+		rightSnapshot := right.Entries()
+		leftTarget, ok := leftSnapshot[0].Value.Value.(*Dictionary)
+		if !ok || leftTarget != right {
+			t.Fatalf("left snapshot edge = %T %p, want right %p", leftSnapshot[0].Value.Value, leftTarget, right)
+		}
+		rightTarget, ok := rightSnapshot[0].Value.Value.(*Dictionary)
+		if !ok || rightTarget != left {
+			t.Fatalf("right snapshot edge = %T %p, want left %p", rightSnapshot[0].Value.Value, rightTarget, left)
+		}
+
+		copyOfLeft, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := copyOfLeft.CopyFrom(left); err != nil {
+			t.Fatalf("CopyFrom(mutual-reference source): %v", err)
+		}
+		copiedEdge, found, err := copyOfLeft.Get(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("copyOfLeft.Get(edge): found=%v err=%v", found, err)
+		}
+		copiedTarget, ok := copiedEdge.Value.(*Dictionary)
+		if !ok || copiedTarget != right {
+			t.Fatalf("copied edge = %T %p, want original right dictionary %p", copiedEdge.Value, copiedTarget, right)
+		}
+		backEdge, found, err := copiedTarget.Get(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("right.Get(back edge): found=%v err=%v", found, err)
+		}
+		backTarget, ok := backEdge.Value.(*Dictionary)
+		if !ok || backTarget != left {
+			t.Fatalf("back edge = %T %p, want original left dictionary %p", backEdge.Value, backTarget, left)
+		}
+	})
+
+	t.Run("replacing and deleting cycle edges is local", func(t *testing.T) {
+		first, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		second, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := first.Put(integerKey(1), Object{Kind: DictionaryKind, Value: second}); err != nil {
+			t.Fatal(err)
+		}
+		if err := second.Put(integerKey(1), Object{Kind: DictionaryKind, Value: first}); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := first.Put(integerKey(1), integerKey(99)); err != nil {
+			t.Fatalf("replace cycle edge: %v", err)
+		}
+		if got, found, err := first.Get(integerKey(1)); err != nil || !found || got.Value != int64(99) {
+			t.Fatalf("first replacement = (%#v, %v, %v), want 99", got, found, err)
+		}
+		back, found, err := second.Get(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("second back edge after replacement: found=%v err=%v", found, err)
+		}
+		backTarget, ok := back.Value.(*Dictionary)
+		if !ok || backTarget != first {
+			t.Fatalf("second back edge = %T %p, want first %p", back.Value, backTarget, first)
+		}
+
+		deleted, found, err := second.Delete(integerKey(1))
+		if err != nil || !found {
+			t.Fatalf("Delete(back edge): found=%v err=%v", found, err)
+		}
+		deletedTarget, ok := deleted.Value.(*Dictionary)
+		if !ok || deletedTarget != first {
+			t.Fatalf("deleted back edge = %T %p, want first %p", deleted.Value, deletedTarget, first)
+		}
+		if first.Len() != 1 {
+			t.Fatalf("first Len() = %d, want 1; deleting second's edge must not mutate first", first.Len())
+		}
+	})
+}
