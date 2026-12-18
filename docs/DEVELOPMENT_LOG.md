@@ -1934,3 +1934,12 @@
 - A second root is a zero-length range exactly at the sequence end, and a third root enters the shared cycle directly.
 - Assertions cover end-exclusive empty-range semantics, adjacent sibling ordering, finite cycle closure from both entry paths, integer payloads, depth acceptance, and cleanup of traversal-path marks after every root.
 - No production changes; runtime Go validation has not been executed.
+
+
+### Increment 252 — zero-length BOS reference offset boundaries
+- Planned and archived a Parser-focused boundary increment before implementation.
+- Added `TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries` to the existing Parser test module. Valid offsets cover the object-table start, an interior position, and the exact end; invalid negative and past-end offsets must fail.
+- The test also verifies that empty references do not add/remove caller-owned traversal-path marks.
+- No production-code change and no additional test file.
+- Runtime Go validation (gofmt, focused/full tests, Race, Vet, coverage) was not executed in this environment; no pass is claimed.
+- Go CI run 50335239334 and Runner Diagnostic run 50335239379 failed immediately. Their failure is recorded without blocking development; the corrected-fixture run 50335262262 was queued when this record was written.
