@@ -1696,8 +1696,13 @@ func TestInterpreterExecutesReferenceBackedExecuteOnlyArray(t *testing.T) {
 		t.Fatal(err)
 	}
 	executable := object.Object{Kind: object.ArrayKind, Executable: true, Value: backing}
-	if err := interpreter.Execute(&object.Program{Objects: []object.Object{executable}}); err != nil {
-		t.Fatalf("Execute() execute-only array error = %v", err)
+	if err := context.OperandStack.Push(executable); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+	}}); err != nil {
+		t.Fatalf("exec execute-only array error = %v", err)
 	}
 	got, err := context.OperandStack.Pop()
 	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(13) {
@@ -1710,11 +1715,18 @@ func TestInterpreterExecutesReferenceBackedExecuteOnlyArray(t *testing.T) {
 	if err := inaccessible.SetAccess(object.NoAccess); err != nil {
 		t.Fatal(err)
 	}
+	inaccessibleObject := object.Object{Kind: object.ArrayKind, Executable: true, Value: inaccessible}
+	if err := context.OperandStack.Push(inaccessibleObject); err != nil {
+		t.Fatal(err)
+	}
 	err = interpreter.Execute(&object.Program{Objects: []object.Object{
-		{Kind: object.ArrayKind, Executable: true, Value: inaccessible},
+		{Kind: object.NameKind, Value: "exec", Executable: true},
 	}})
 	if err == nil {
-		t.Fatal("Execute() with no-access executable array succeeded, want access error")
+		t.Fatal("exec with no-access executable array succeeded, want access error")
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Value != inaccessible {
+		t.Fatalf("no-access array operand was consumed: %#v, %v", got, peekErr)
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
 		t.Fatalf("execution stack after access error = %d, want 0", got)
