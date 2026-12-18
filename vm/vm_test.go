@@ -5845,3 +5845,84 @@ func TestDictionaryCreationAndDefinitionOperatorsRejectMissingDependencies(t *te
 	}
 	if context.OperandStack.Len() != 2 { t.Fatal("missing dictionary stack failure consumed operands") }
 }
+
+
+func TestDictionaryIntrospectionOperatorsAgreeOnLengthCapacityAndPresence(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 8, 40)
+	if err != nil { t.Fatal(err) }
+	dictionary, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	key := object.Object{Kind: object.LiteralNameKind, Value: "present"}
+	missing := object.Object{Kind: object.LiteralNameKind, Value: "missing"}
+	if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(11)}); err != nil { t.Fatal(err) }
+	dictionaryObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+
+	if err := context.OperandStack.Push(dictionaryObject); err != nil { t.Fatal(err) }
+	if err := registry.Execute("length", context); err != nil { t.Fatal(err) }
+	length, err := context.OperandStack.Peek(0)
+	if err != nil || length.Value != int64(1) { t.Fatalf("length = %#v, err=%v", length, err) }
+	_, _ = context.OperandStack.Pop()
+
+	if err := context.OperandStack.Push(dictionaryObject); err != nil { t.Fatal(err) }
+	if err := registry.Execute("maxlength", context); err != nil { t.Fatal(err) }
+	maxLength, err := context.OperandStack.Peek(0)
+	if err != nil || maxLength.Value != int64(3) { t.Fatalf("maxlength = %#v, err=%v", maxLength, err) }
+	_, _ = context.OperandStack.Pop()
+
+	for _, test := range []struct { name string; key object.Object; want bool }{
+		{"present", key, true},
+		{"missing", missing, false},
+	} {
+		t.Run("known-"+test.name, func(t *testing.T) {
+			if err := context.OperandStack.Push(dictionaryObject); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(test.key); err != nil { t.Fatal(err) }
+			if err := registry.Execute("known", context); err != nil { t.Fatal(err) }
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Value != test.want { t.Fatalf("known result = %#v, err=%v; want %v", got, err, test.want) }
+			_, _ = context.OperandStack.Pop()
+		})
+	}
+
+	if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+	for _, test := range []struct { name string; key object.Object; want bool }{
+		{"present", key, true},
+		{"missing", missing, false},
+	} {
+		t.Run("where-"+test.name, func(t *testing.T) {
+			if err := context.OperandStack.Push(test.key); err != nil { t.Fatal(err) }
+			if err := registry.Execute("where", context); err != nil { t.Fatal(err) }
+			found, err := context.OperandStack.Peek(0)
+			if err != nil || found.Value != test.want { t.Fatalf("where found = %#v, err=%v", found, err) }
+			_, _ = context.OperandStack.Pop()
+			if test.want {
+				dictResult, err := context.OperandStack.Peek(0)
+				if err != nil || dictResult.Value != dictionary { t.Fatalf("where dictionary = %#v, err=%v", dictResult, err) }
+				_, _ = context.OperandStack.Pop()
+			}
+		})
+	}
+}
+
+func TestDictionaryIntrospectionPreservesOperandsOnAccessFailure(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 4, 40)
+	if err != nil { t.Fatal(err) }
+	dictionary, _ := object.NewDictionary(1)
+	key := object.Object{Kind: object.LiteralNameKind, Value: "key"}
+	_ = dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	if err := dictionary.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+	dictionaryObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	for _, operator := range []string{"known"} {
+		if err := context.OperandStack.Push(dictionaryObject); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+		if err := registry.Execute(operator, context); err == nil { t.Fatalf("%s accepted execute-only dictionary", operator) }
+		if context.OperandStack.Len() != 2 { t.Fatalf("%s access failure consumed operands", operator) }
+		_, _ = context.OperandStack.Pop()
+		_, _ = context.OperandStack.Pop()
+	}
+	if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	if err := registry.Execute("where", context); err == nil { t.Fatal("where accepted execute-only dictionary") }
+	if context.OperandStack.Len() != 1 { t.Fatal("where access failure consumed key") }
+}
