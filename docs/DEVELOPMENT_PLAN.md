@@ -4368,3 +4368,33 @@ Never report tests passed unless executed. Distinguish local validation from Git
 
 ## Validation policy
 未实际执行不得标记测试通过；本地测试与 GitHub Actions 状态分别记录。
+
+
+# Increment 477 — Array Slice 兄弟视图的重叠共享与权限隔离
+
+## Goal
+明确同一 Array 创建的两个兄弟 Slice 仅在底层区间交集处共享元素存储；非重叠区域保持独立可见性，同时每个视图的访问权限独立维护。
+
+## Scope
+- 在既有 object/object_test.go 增加一个聚焦回归测试，不新增测试文件。
+- 创建具有部分重叠区间的左右兄弟 Slice。
+- 验证交集位置经任一视图写入后可从另一视图及根 Array 读取。
+- 验证左侧独占区和右侧独占区的写入不会泄漏到另一兄弟视图。
+- 将一个兄弟视图限制为 ReadOnly，验证限制不传播到根 Array 或另一个兄弟视图。
+- 验证仍可写的兄弟视图修改交集后，ReadOnly 视图仍能读取最新共享值，但不能自行写入。
+- 不修改生产代码，除非测试揭示明确缺陷。
+
+## Checklist
+- [x] 检查现有 Array Slice 父子别名、嵌套视图、边界与权限测试，确认兄弟视图交集场景尚无专门覆盖。
+- [x] 检查 Array.Slice 使用底层 values 子切片，并在新视图上复制创建时的 access 状态。
+- [x] 归档本轮增量计划。
+- [x] 在既有 object/object_test.go 增加兄弟 Slice 共享/隔离测试。
+- [ ] 执行 gofmt、go test ./object 与 go test ./...；执行结果待验证。
+- [ ] 查询 Push CI / Runner Diagnostic；CI 失败不阻塞后续开发。
+- [ ] 根据真实验证结果更新 DEVELOPMENT_STATUS.md 与 DEVELOPMENT_LOG.md。
+
+## Test organization
+测试追加到 object/object_test.go 的 Composite Slice 测试区域，不创建新测试文件。
+
+## Validation policy
+未实际执行不得标记测试通过；本地测试与 GitHub Actions 状态分别记录。

@@ -4545,3 +4545,12 @@
 - Test-only change; no new test files and no production changes.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
 - CI status will be queried after the commit; CI failure does not block continued development.
+
+
+### Increment 477 — Array sibling Slice overlap and independent access
+- Added TestArraySiblingSlicesShareOverlappingStorageAndIndependentAccess to object/object_test.go.
+- Covered shared writes in the intersection, isolation of non-overlapping regions, and local ReadOnly restriction while a writable sibling continues to update shared storage.
+- Plan archived at docs/plans/2026-12-19-array-sibling-slices-overlap-access-increment-477.md.
+- Test-only change; no new test files and no production changes.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
+- CI status will be queried after the commit; CI failure does not block continued development.
