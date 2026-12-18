@@ -895,3 +895,14 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 Go CI Run 50300763501 (#1671), Job 155153902238, and Runner Diagnostic Run 50300763576 (#1285), Job 155153902383, both completed with failure but returned no steps and no logs_url. Both workflows target test commit `465e193419cb0434d8126af64e76faba4e30a003`. This does not establish a Go test failure. Local checkout / Go command execution is unavailable in this session; gofmt, focused tests, `go test ./...`, and coverprofiles were not executed.
 
 Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+## 2026-12-18 Lexer error recovery state and byte-position boundaries — Increment 141
+
+- [x] 新增 `TestLexErrorsLeaveDeterministicNextState`，覆盖非法 Hex / ASCII85 输入后继续 `Next()`，检查恢复位置和后续整数 Token。
+- [x] 新增 `TestLexUnterminatedErrorsReachStableEOF`，覆盖未闭合 ASCII85、普通字符串和字符串尾部转义错误后的 EOF 与重复 EOF。
+- [x] 新增 `TestLexUTF8PositionsUseByteOffsetsAndColumns`，覆盖 UTF-8 LiteralName / String 的字节偏移、列号和 Token span。
+- [x] 复用 `lexer/lexer_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-coverage-increment-141.md`。
+- [ ] gofmt、定向测试、完整测试和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`ac3155ef9cc4603c70ffa882635ce422bf0fe367`。
