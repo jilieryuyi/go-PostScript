@@ -174,8 +174,8 @@ func TestLexErrors(t *testing.T) {
 		source  string
 		message string
 	}{
-		{name: "unterminated nested string", source: "prefix\\n  (outer(inner)", message: "unterminated string"},
-		{name: "EOF after string escape", source: "prefix\\n  (outer\\\\", message: "unterminated escape in string"},
+		{name: "unterminated nested string", source: "prefix\n  (outer(inner)", message: "unterminated string"},
+		{name: "EOF after string escape", source: "prefix\n  (outer\\", message: "unterminated escape in string"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			lexer := New([]byte(tt.source))
@@ -211,7 +211,7 @@ func TestLexNestedStringAndLineContinuation(t *testing.T) {
 
 	// Escaped parentheses are data, not nesting delimiters; unescaped nested
 	// groups still contribute to the nesting depth.
-	source := `(outer \\(literal\\) (inner (deep)) tail\\) done) next`
+	source := `(outer \(literal\) (inner (deep)) tail\) done) next`
 	tokens, err := New([]byte(source)).All()
 	if err != nil {
 		t.Fatalf("lex escaped and nested delimiters: %v", err)
