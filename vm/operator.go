@@ -315,7 +315,7 @@ func operatorLoad(c *ExecutionContext) error {
 	// key validation and access checks to Dictionary.Get just like where/store.
 	value, found, err := c.DictionaryStack.Lookup(key)
 	if err != nil { return err }
-	if !found { return fmt.Errorf("%w: %v", ErrUndefinedName, name.Value) }
+	if !found { return fmt.Errorf("%w: %v", ErrUndefinedName, key.Value) }
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(normalizeRuntimeObject(value))
 }
