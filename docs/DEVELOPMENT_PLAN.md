@@ -398,3 +398,14 @@
 - [x] Archive increment plan and update status / log / coverage note.
 - [ ] Run gofmt, focused Lexer tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+### Increment 134 — Lexer whitespace and comment terminator matrix
+
+- [x] 审计现有 trivia 测试，确认缺少逐字节断言。
+- [x] 对 NUL、TAB、LF、FF、CR、SPACE 分别验证 token 分隔及准确位置。
+- [x] 验证 VT、DEL、0xA0 不属于 PostScript whitespace，不能被静默跳过。
+- [x] 对 LF、CR、CRLF、FF 注释终止符及 EOF 注释进行独立验证。
+- [x] 扩展现有 `lexer/lexer_test.go` 的 `TestLexAllWhitespaceAndCommentLineEndings`，未新增测试文件、未修改生产代码。
+- [x] 归档增量计划及开发状态 / 日志 / 覆盖率记录。
+- [ ] gofmt、定向 Lexer 测试、`go test ./...` 和独立 Lexer / Parser 覆盖率门禁；等待本轮 CI 实际结果。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
