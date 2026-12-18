@@ -52,3 +52,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Made `cvr` reject NaN and infinities for direct Real operands, preserving the original operand on error; numeric strings already reject non-finite values.
 - [x] Added colocated tests for conversion guards and non-finite real failure atomicity.
 - [ ] Batch 9 tests authored but not executed; no passing test result is claimed.
+
+- [x] Added opaque `object.Identity` tokens to parsed procedure objects so empty procedures can retain identity across object copies.
+- [x] Updated `eq` to compare procedure identity tokens when present; distinct empty procedures no longer collapse into one identity merely because both have empty child slices.
+- [x] Added tests for shared identity, distinct identity, missing identity, and preservation through `cvx`/`cvlit`.
+- [ ] Batch 10 tests authored but not executed; no passing result is claimed.
