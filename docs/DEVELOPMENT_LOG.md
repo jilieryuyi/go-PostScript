@@ -2729,3 +2729,13 @@
 - Test commit: `875e75d67d1d29b7168b572a95a7d38239148231`.
 - Runtime validation: gofmt, focused VM test, and `go test ./...` were not executed in this session; validation remains unverified.
 - CI: Go CI run `50363607839` and Runner Diagnostic run `50363607900` both failed; jobs `155371816762` and `155371816103` returned empty `steps: []`. No test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
+
+
+### Increment 321 — Deep mixed dictionary scope mutations
+- Added `TestInterpreterDeepMixedScopesUndefRedefineAndRollback` to existing `vm/vm_test.go`; no new test file or production changes.
+- Covered userdict plus three distinct nested dictionaries, undef revealing outer definitions, redefining a removed key, end-based shadow restoration, re-entering a prior dictionary, and a later undefined-name error.
+- Asserted dictionary-stack identity rollback, permanent base integrity, Current/Find/Lookup consistency, persistence of completed dictionary mutations, retained completed lookup operands, and execution-stack cleanup.
+- Plan: `docs/plans/2026-12-19-vm-deep-mixed-dictionary-scope-mutations-increment-321.md`.
+- Test commit: `eea51dd6acc2829dcc121821f40377abd4933f1f`.
+- Runtime validation: gofmt, focused VM test, and `go test ./...` were not executed in this session; validation remains unverified.
+- CI: Runner Diagnostic run `50364139249` and Go CI run `50364139147` both failed; jobs `155373667260` and `155373667518` returned empty `steps: []`. No test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
