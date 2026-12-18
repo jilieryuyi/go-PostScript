@@ -1423,3 +1423,11 @@
 - 在 parser/parser_test.go 新增 TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable，验证空但非 nil 的 BOS Objects 表经 cloneTokenValue 后仍保持非 nil、len=0、cap=0，且序列对象已分离。
 - 未新增测试文件或修改生产代码。Go tests 与 coverprofile 尚未执行；100% 目标未验收。
 - P54-04 保持 Pending；CI Runner 故障不阻塞后续开发。
+
+
+## 2026-12-18 — Parser zero-length BOS capacity-tail increment 55
+
+- 新增归档：docs/plans/2026-12-18-parser-coverage-increment-55.md。
+- 在 parser/parser_test.go 新增 TestCloneTokenValueDetachesZeroLengthBinaryObjectCapacityTail：验证 Objects len=0/cap=1 时，容量尾部对象记录仍被克隆，记录底层存储与嵌套 []byte payload 均与原对象分离，修改克隆 payload 不影响原始数据。
+- 未新增测试文件或修改生产代码。Go tests 与 coverprofile 尚未执行；100% 目标未验收。
+- P55-06 保持 Pending；Runner 故障不阻塞后续开发。
