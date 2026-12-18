@@ -3134,3 +3134,7 @@
 - Plan: `docs/plans/2026-12-19-dictionary-delete-negative-numeric-boundaries-increment-347.md`.
 - Test commit: `11adb76083ad72ac510b0765df6b100bb10c8055`.
 - gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
+
+### Increment 347 — CI and runtime validation diagnosis
+- Go CI run `50372334428` (job `155402224259`) and Runner Diagnostic run `50372334362` (job `155402223035`) failed with no steps; log downloads returned BlobNotFound and no Go test output.
+- gofmt, focused object tests, and `go test ./...` remain unexecuted; validation is unverified. Runner/log infrastructure failure is non-blocking.
