@@ -27,3 +27,9 @@
 
 - The test update is committed to `main`; this is source-control evidence only.
 - Go execution, race, fuzz, vet, and coverprofiles remain unverified. Do not mark the 100% Lexer / Parser coverage goal complete without actual reports.
+
+### 增量 23 执行通道复核
+
+- 代码提交触发 Go CI #1408（Run `50251256174`）与 Runner Diagnostic #729（Run `50251256211`）；两个 Job 均 completed/failure，但 Jobs API 返回 `steps=null`、`logs_url=null`。
+- 没有 checkout、setup-go、测试命令或 coverage artifact 证据；该失败属于 Runner 启动前故障，不能归类为源码测试失败或通过。
+- 本轮不重复重试相同的无步骤 Job；P23-05 保持未完成，等待可执行 Runner / 本地网络恢复。
