@@ -4858,3 +4858,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 
 - [x] Increment 428 Push CI 已检查：Go CI Run 50394458785 与 Runner Diagnostic Run 50394458845 均 completed/failure；Go CI Job 155480714048、Runner Job 155480714101 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；本地 gofmt、定向 object 测试和 go test ./... 尚未执行，验证状态未确认。
+
+
+### Increment 429 — Dictionary CopyFrom 父子对象权限隔离
+- [x] 审查 Array.SetAccess 实现，确认权限仅作用于接收者，不递归传播到元素引用对象。
+- [x] 新增 TestDictionaryCopyFromKeepsParentAndAliasedChildAccessIndependent。
+- [x] 验证父 Array 收紧为 ExecuteOnly/NoAccess 不会改变子 Array 的 ReadWrite 权限。
+- [x] 验证多个槽位引用同一子 Array 时，共享对象的权限状态保持一致。
+- [x] 验证替换一个引用槽位不会影响另一个槽位保留的原对象及其权限。
+- [x] 测试集中在 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-parent-child-access-increment-429.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
