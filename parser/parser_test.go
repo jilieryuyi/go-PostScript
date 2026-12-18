@@ -5484,4 +5484,11 @@ func TestParseRejectsTokensAfterEOFAtEOFPosition(t *testing.T) {
 	if p.pos != 2 {
 		t.Errorf("parser cursor after trailing-token error = %d, want 2 (immediately after EOF)", p.pos)
 	}
+	_, repeatedErr := p.Parse()
+	if repeatedErr != err {
+		t.Errorf("repeated Parse() error = %p, want cached error %p", repeatedErr, err)
+	}
+	if p.pos != 2 {
+		t.Errorf("parser cursor after cached error = %d, want unchanged 2", p.pos)
+	}
 }
