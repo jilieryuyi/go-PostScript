@@ -23,3 +23,8 @@ A slice creates a distinct String composite object sharing the backing byte regi
 
 ## Validation policy
 Do not claim test success without execution evidence. CI failures do not block independent development.
+
+## CI follow-up
+- Go CI Run #2221 for commit a8d7d6f0 failed; its job record exposes no steps and logs_url is null, so the cause cannot be diagnosed from available metadata.
+- Runner Diagnostic #1835 also failed with no steps/log URL.
+- No local test execution is available. Do not infer that the code caused the runner failure or claim tests passed.
