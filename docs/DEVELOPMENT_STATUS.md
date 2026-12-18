@@ -3181,3 +3181,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Job 155358839317、155358837556 均返回 `steps: null`；日志下载均返回 HTTP 404 BlobNotFound，无测试输出，根因未知。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI 无有效步骤不阻塞开发。
+
+
+### Increment 312 — Dictionary 浮点键边界语义
+- [x] 审查现有 NaN 拒绝、正负零等价测试及 real-key 比较实现。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionaryRealKeysHandleInfinityAndAdjacentFloats`，不新增测试文件。
+- [x] 验证正无穷与负无穷可独立插入、查询、替换；相邻可表示有限浮点数不会错误合并。
+- [x] 验证删除其中一个相邻浮点键不会影响另一个键。
+- [x] 未修改生产代码：现有 float64 相等性逻辑满足本轮边界场景。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，保持未验证。
+- [x] Actions 检查时最新可见 Go CI / Runner Diagnostic 仍对应前一测试提交 `9b600aa`；本轮测试提交尚无可见运行记录，不判定通过或失败。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`a1bef22097ba9277f2d649eef2ec6aa95f84fca8`。
