@@ -1,3 +1,15 @@
+## 2026-12-18 增量 16：条件分支与 repeat 次数边界
+
+- [x] 静态审查 if / ifelse / repeat 的操作数顺序、过程体调度与 marker 规则。
+- [x] 在既有 `vm/vm_test.go` 新增 `TestConditionalOperatorsExecuteOnlySelectedProcedures`，覆盖 if true/false 与 ifelse true/false。
+- [x] 新增 `TestRepeatExecutesProcedureExactNumberOfTimes`，覆盖 repeat 0、1、4 次，检查计算结果和执行栈清理。
+- [x] 新增 `TestControlOperatorSchedulingOverflowPreservesOperands`，覆盖 if / ifelse / repeat 调度容量不足及操作数失败原子性。
+- [ ] gofmt、`go test ./...`：待实际执行，未取得 Go Runner 命令输出。
+- [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：`f5e6b06392b5d47545b1530785ce09dc80c6ae3a`、`a4b71f84ce78fbae033c22c68bd628e91f6122cd`、`a78290b378ac72fee9bbcd7376cda0cf8decfe23`；计划：`docs/plans/2026-12-18-development-increment-16.md`。
+- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+
 ## 2026-12-18 增量 15：exit / stop 无匹配作用域时的失败原子性
 
 - [x] 静态审查 `operatorExit`：未找到 loop/repeat marker 时返回错误，不修改执行栈。
