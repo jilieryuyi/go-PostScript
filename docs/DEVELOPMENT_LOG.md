@@ -2790,3 +2790,13 @@
 - Jobs `155376642322` and `155376642184` returned `steps: null` and `logs_url: null`; no test steps or logs were available.
 - No test command execution evidence exists. Treat this as runner/job startup or log infrastructure failure, not a code-test failure.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted and unverified; CI failure does not block development.
+
+
+### Increment 325 — Signed-zero middle deletion and capacity reuse
+- Added `TestDictionarySignedZeroDeleteMiddleEntryCompactsAndReusesCapacity` to existing `object/object_test.go`; no new test file or production changes.
+- Filled the dictionary, deleted its middle +0.0 entry using -0.0, and verified returned value, survivor order/values, length, and unchanged capacity.
+- Inserted a new key into the released slot and verified it appended after the surviving entries.
+- Plan: `docs/plans/2026-12-19-dictionary-signed-zero-delete-compaction-increment-325.md`.
+- Test commit: `432861bd90ff404f6e9a35b05e97a9295004f056`.
+- Runtime validation: gofmt, focused object tests, and `go test ./...` were not executed; validation remains unverified.
+- CI: pending inspection; runner startup failures do not block development.
