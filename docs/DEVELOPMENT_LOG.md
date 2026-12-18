@@ -4486,3 +4486,13 @@
 - Final test commit: `40a086e772d8bd4b6c638553eaa7b2edc740a4a2`.
 - Push workflow lookup for this exact commit returned 2 run(s); CI status not assumed successful.
 - Local gofmt and Go tests were not executed; validation remains unverified.
+
+
+### Increment 471 — Nested Children append and growth lifecycle
+- Added `TestArrayFromNestedChildrenViewsAppendAndGrowth` to `object/object_test.go`.
+- Covered nested-level append within capacity, independent ancestor append, independent reallocation at both levels, and preservation of ArrayFrom's stored slice-header lengths.
+- Plan archived at `docs/plans/2026-12-19-object-arrayfrom-nested-children-append-growth-increment-471.md`.
+- No production changes and no new test files.
+- Test commit: `cd17bcf506d5049431b0098b5f0f81e24b8fd4c9`.
+- Push workflow lookup for this exact commit returned 1 run(s); CI status not assumed successful.
+- Local gofmt and Go tests were not executed; validation remains unverified.
