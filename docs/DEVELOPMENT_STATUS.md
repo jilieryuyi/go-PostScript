@@ -1116,3 +1116,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-top-level-isolation-increment-158.md。
 - [ ] Go 格式化、定向/全量测试、race/vet、覆盖率尚未执行；不宣称通过。
 - 测试提交：7962aaa665bd4f9a01ede05393c112c599045f8b。
+
+
+## 2026-12-18 BOS end-boundary validation — Increment 159
+
+- [x] Corrected an inconsistent range test: Offset == len(Objects), Length == 0 is a valid empty half-open range; the invalid offset case now uses Offset > len.
+- [x] Added explicit coverage for an empty range exactly at the object-table end.
+- [x] Added rejection coverage for a non-empty range starting exactly at the end and for an empty range starting beyond the end.
+- [x] Added validation-order coverage: an out-of-range reference is rejected before cycle/depth shortcuts, and caller-owned path state remains unchanged.
+- [x] Tests remain colocated in parser/parser_test.go; no production changes or new test files.
+- [x] Plan: docs/plans/2026-12-18-bos-end-boundary-increment-159.md.
+- [ ] Go formatting, focused/full tests, race/vet and coverage have not been executed; no pass is claimed.
+- Test commit: ac9e403c5e15d41d329046d40ba69895928c898c.
