@@ -978,3 +978,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 新增 TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable，针对 BinaryObjectSequence.Objects 的非 nil 空切片分支验证克隆后的 nilness 与 len/cap。
 - 无生产代码改动，无新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser zero-length BOS capacity-tail increment 55
+
+- 新增 TestCloneTokenValueDetachesZeroLengthBinaryObjectCapacityTail，覆盖 BinaryObjectSequence.Objects len=0/cap=1 的隐藏容量尾部对象与嵌套可变 byte payload 的克隆隔离。
+- 无生产代码改动，无新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
