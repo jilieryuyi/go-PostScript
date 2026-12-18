@@ -635,3 +635,14 @@
 - [x] 增量计划及开发状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+ 
+### Increment 155 — BOS cycle-closing array attribute preservation
+
+- [x] 审计 Type 9 引用图的循环闭合分支及已有共享/重叠/循环引用测试。
+- [x] 新增 TestBinaryObjectNodeCycleClosurePreservesArrayExecutableAttribute。
+- [x] 验证循环闭合记录仍为 ArrayNode，并保留其自身 Executable=true 属性。
+- [x] 验证闭合节点为有限叶节点，递归路径标记正确清理。
+- [x] 测试复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划及状态、日志、覆盖率记录归档。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
