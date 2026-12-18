@@ -362,3 +362,16 @@
 - [x] Archive incremental plan and update status / log.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 131 — Homogeneous-array depth and mixed binary siblings
+
+- [x] Compare homogeneous-array depth guard with nested ASCII composite depth.
+- [x] Add one-level boundary matrix: limit 1 rejects, limit 2 accepts.
+- [x] Add two-level boundary matrix: limit 2 rejects, limit 3 accepts.
+- [x] Assert homogeneous integer / real AST values, error position, and depth restoration.
+- [x] Add interleaved HNA / BOS / HNA sibling parsing and cursor-commit assertions.
+- [x] Reuse `parser/parser_test.go`; no new test file or production change.
+- [x] Archive incremental plan and update status / log.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
