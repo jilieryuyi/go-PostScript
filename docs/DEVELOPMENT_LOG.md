@@ -4803,3 +4803,5 @@
 - Reused vm/vm_test.go; no new test file.
 - Plan: docs/plans/2026-12-19-vm-putinterval-type-errors-stack-preservation-increment-500.md.
 - Local gofmt and Go tests have not been executed; CI pending.
+
+- Increment 500 CI: Go CI Run 50411581525 and Runner Diagnostic Run 50411581561 failed for test commit b48fc82e. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
