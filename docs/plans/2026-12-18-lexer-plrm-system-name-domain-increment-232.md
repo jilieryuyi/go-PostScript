@@ -1,22 +1,20 @@
 # Increment 232 — PLRM system-name table domain and reserved-gap contract
 
 ## Goal
-Strengthen the public PLRMSystemNameTable contract with exhaustive index-domain tests, without adding files to the Lexer test module.
+Audit the PLRM system-name resolver's complete published index domain and avoid duplicating coverage already present in the Lexer module.
 
-## Scope
-- [ ] Inspect the existing system-name table and current tests.
-- [ ] Add one table-driven test in the existing `lexer/lexer_test.go`.
-- [ ] Verify every assigned index in 0..480 resolves to a non-empty canonical name, indices 226..255 remain unassigned, and indices outside the published domain remain unresolved.
-- [ ] Verify the documented duplicate `cvs` entries at indices 48 and 49 remain preserved.
-- [ ] Update development plan, status, log, and Lexer coverage notes.
-- [ ] Run formatting and tests if an executable checkout is available; otherwise record validation as unexecuted and do not claim a pass.
+## Completed
+- [x] Inspected `lexer/system_names.go` and existing tests in `lexer/lexer_test.go`.
+- [x] Confirmed `TestPLRMSystemNameTableExhaustiveAssignedRanges` checks every index 0..480, requires assignments for 0..225 and 256..480, and rejects empty resolved names.
+- [x] Confirmed the same test checks out-of-domain indices 481 and MaxUint32.
+- [x] Confirmed `TestPLRMSystemNameTableIndices` explicitly preserves the duplicate `cvs` entries at indices 48 and 49 and representative Appendix F boundary names.
+- [x] No duplicate test or extra test file added; existing Lexer tests already cover the proposed acceptance criteria.
+- [x] Kept this audit in the existing Lexer test module; no production code change was warranted.
 
-## Acceptance
-- All 451 assigned Appendix F indices resolve.
-- Exactly the reserved 226..255 gap is unresolved within 0..480.
-- Boundary values 481 and MaxUint32 are unresolved.
-- All tests stay in `lexer/lexer_test.go`; no extra test file is created.
-- CI failures without runner steps do not block the next increment.
+## Validation
+- [ ] Local gofmt and Go tests were not executed in this environment; no pass is claimed.
+- [ ] Coverage percentage remains unmeasured.
+- [ ] CI result is not used as a substitute for local test evidence.
 
 ## Status
-In progress.
+Completed — existing coverage satisfies this increment; follow-up work should target a distinct uncovered behavior.
