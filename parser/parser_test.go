@@ -1328,13 +1328,14 @@ func TestBinaryObjectNodeSharedAndCyclicReferences(t *testing.T) {
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
-			{Type: 1, Value: int64(42)},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 1, Value: int64(42)},
 		},
 	}
 
-	// Two independent roots may share the same child record. The child must
-	// be expanded under both roots; a global visited set would lose one copy.
+	// Two independent roots share a nested array record, not merely an atom.
+	// Each root must receive a complete independent expansion of that subtree.
 	first, err := binaryObjectNode(seq, 0, make(map[int]bool), 1, position, end, 8)
 	if err != nil {
 		t.Fatal(err)
@@ -1345,8 +1346,10 @@ func TestBinaryObjectNodeSharedAndCyclicReferences(t *testing.T) {
 	}
 	for name, node := range map[string]Node{"first": first, "second": second} {
 		if node.Kind != ArrayNode || len(node.Children) != 1 ||
-			node.Children[0].Token.Kind != lexer.Integer || node.Children[0].Token.Value != int64(42) {
-			t.Errorf("%s shared-reference expansion = %#v", name, node)
+			node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 1 ||
+			node.Children[0].Children[0].Token.Kind != lexer.Integer ||
+			node.Children[0].Children[0].Token.Value != int64(42) {
+			t.Errorf("%s shared nested-reference expansion = %#v", name, node)
 		}
 	}
 
