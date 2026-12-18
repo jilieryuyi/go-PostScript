@@ -304,3 +304,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Jobs API 返回 `steps=null`、`logs_url=null`，无可用测试步骤或日志；最终修订提交未返回新的 workflow run 或 status checks。
 - 最终测试提交 `403e8ac9b6c61117eaa6bbf8694ad7bd7963f2ff` 也触发 Go CI Run `50291843966`（#1635），Job `155123672815` completed / failure，同样没有 steps 或 logs。该结果不能证明 Go 测试代码失败，也不能证明通过。
 - 无真实 Go 命令输出；gofmt、go test ./parser、go test ./... 和 coverprofile 仍待实际执行。
+
+
+## 2026-12-18 Parser 空数组、共享循环入口与分阶段引用校验增量 111
+
+- [x] 增加空数组兄弟节点，以及从根节点两个不同入口访问同一个双节点强连通循环分量。
+- [x] 首次以负 offset 引用触发专用 SyntaxError，验证调用方 path map 完整保留。
+- [x] 将同一引用修正为越界 offset，再次触发范围 SyntaxError，验证 path map 仍完整保留。
+- [x] 将同一对象修复为整数 53，复用同一对象图和 map 重试；验证空数组、两个有限循环展开和最终整数。
+- [x] 复用 `parser/parser_test.go` 既有路径恢复测试，无新增测试文件或顶层测试函数。
+- [x] 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-111.md`。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
