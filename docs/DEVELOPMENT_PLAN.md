@@ -714,3 +714,14 @@ go test -cover ./...
 - P13-08：未完成；Lexer coverprofile 尚未生成，不能宣称 100%。
 - P13-09：已完成。
 - 本轮审查 standalone binary token、BOS header/record/string/name/array reference、系统名称 resolver 和 opaque CRLF 边界；现有 `lexer/lexer_test.go` 已覆盖对应矩阵，未发现可证实的独立缺口，不新增重复测试文件。
+
+
+## 增量计划 2026-12-18-14：Lexer 文本语法、转义与 Token 边界
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-14.md`
+
+- P14-01 至 P14-08：已完成（源码与集中测试静态交叉审查）。
+- P14-09：未完成；容器 Go 1.23.2 可用，但 GitHub DNS 无法解析，仓库 checkout 失败。
+- P14-10：未完成；Lexer / Parser 独立 coverprofile 未生成，100% 未验收。
+- P14-11：已完成。
+- 本轮核对 Lexer delimiter/comment、Name 解码、String 转义、Hex、ASCII85、numeric grammar，并交叉核对 Parser atom payload / execution 属性测试。未发现可确认的独立缺口，不做重复测试或猜测性生产代码修改。
