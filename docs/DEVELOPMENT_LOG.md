@@ -886,3 +886,14 @@
 - Plan: docs/plans/2026-12-18-bos-primitive-decode-ast-integration-increment-175.md.
 - Test commit: ed746ea40707668e5f3996d7d53c05da93e1ee7b; plan commit: 083ebf59d03d073676e61a573beb2e2b87f644ee.
 - Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
+
+
+### Increment 176 — BOS composite decode-to-AST integration
+
+- Added TestParseBOSCompositeCharacterDataAndArrayReferencesEndToEnd in parser/parser_test.go.
+- Exercises String, LiteralName, Array Reference, and Integer records in a real BOS byte stream across token variants 128–131.
+- Verifies overlapping character-data offsets yield string `abcd` and name `cd`, and the referenced record materializes as nested array `[42]`.
+- Reuses bosParserObject in parser/parser_test.go; no production code changes or new test files.
+- Plan: docs/plans/2026-12-18-bos-composite-decode-ast-integration-increment-176.md.
+- Test commit: cf527b21c37f8cb9f57db3f63f80233ff9da28a8; plan commit: 40e01cc568ff31d12de457f3e489e21f0f3171ee.
+- Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
