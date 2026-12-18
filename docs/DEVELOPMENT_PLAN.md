@@ -1961,5 +1961,5 @@
 - [x] Add `TestDictionaryCopyFromLateMalformedKeyIsAtomic` to existing `object/object_test.go`.
 - [x] Verify a malformed source key after valid replacement/append candidates leaves destination entries, order, length, capacity, and values unchanged.
 - [ ] Run gofmt, focused object test, and `go test ./...`; local execution remains unverified.
-- [ ] Inspect GitHub Actions; follow-up pending.
+- [x] Inspect GitHub Actions: Go CI run 50359482493 and Runner Diagnostic run 50359482538 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
