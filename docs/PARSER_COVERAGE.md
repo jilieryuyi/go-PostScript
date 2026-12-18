@@ -361,3 +361,11 @@
 - Covers finite cycle closure and reference-path cleanup.
 - Test is colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-cycle-closing-array-attributes-increment-155.md.
 - Tests and coverage remain pending; no pass percentage is claimed.
+
+
+### Increment 156 — BOS depth budget across ASCII composite kinds
+
+- Added cross-container BOS depth-boundary coverage for ASCII Array, Procedure, and Dictionary.
+- Verifies failure rollback/cache stability and exact-boundary AST acceptance.
+- Test is colocated in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-depth-across-ascii-composites-increment-156.md.
+- Tests and coverage remain pending; no pass percentage is claimed.
