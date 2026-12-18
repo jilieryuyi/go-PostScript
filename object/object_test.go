@@ -5251,3 +5251,123 @@ func TestDictionaryCopyFromPreservesSharedNestedCompositePayloadsAcrossRetry(t *
 		t.Fatalf("destination did not observe source nested mutation: %#v found=%v err=%v", destinationArray, found, err)
 	}
 }
+
+
+func TestDictionaryCopyFromSharedNestedDictionaryDeleteReinsertAcrossRounds(t *testing.T) {
+	shared, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	leftKey := Object{Kind: LiteralNameKind, Value: "left"}
+	rightKey := Object{Kind: LiteralNameKind, Value: "right"}
+	localKey := Object{Kind: LiteralNameKind, Value: "local"}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+
+	if err := shared.Put(stateKey, value(1)); err != nil {
+		t.Fatal(err)
+	}
+	sharedValue := Object{Kind: DictionaryKind, Value: shared}
+	if err := source.Put(leftKey, sharedValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(rightKey, sharedValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(leftKey, value(10)); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(localKey, value(20)); err != nil {
+		t.Fatal(err)
+	}
+
+	// First merge updates the existing key in place and appends the second
+	// alias to the same nested dictionary without cloning its identity.
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("first CopyFrom: %v", err)
+	}
+	entries := destination.Entries()
+	if len(entries) != 3 || entries[0].Key.Value != "left" || entries[1].Key.Value != "local" || entries[2].Key.Value != "right" {
+		t.Fatalf("first merge order = %#v", entries)
+	}
+	left, found, err := destination.Get(leftKey)
+	if err != nil || !found {
+		t.Fatalf("Get left after first merge: found=%v err=%v", found, err)
+	}
+	right, found, err := destination.Get(rightKey)
+	if err != nil || !found {
+		t.Fatalf("Get right after first merge: found=%v err=%v", found, err)
+	}
+	leftNested, leftOK := left.Value.(*Dictionary)
+	rightNested, rightOK := right.Value.(*Dictionary)
+	if !leftOK || !rightOK || leftNested != shared || rightNested != shared || leftNested != rightNested {
+		t.Fatalf("first merge split shared nested identity: left=%p right=%p original=%p", leftNested, rightNested, shared)
+	}
+
+	// A second merge must retain destination order and the shared object.
+	if err := shared.Put(stateKey, value(2)); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("second CopyFrom: %v", err)
+	}
+	left, _, _ = destination.Get(leftKey)
+	right, _, _ = destination.Get(rightKey)
+	leftNested, _ = left.Value.(*Dictionary)
+	rightNested, _ = right.Value.(*Dictionary)
+	if leftNested != rightNested || leftNested != shared {
+		t.Fatal("second merge changed shared nested dictionary identity")
+	}
+
+	// Removing and reinserting one outer key must not retarget the remaining
+	// outer key, the source aliases, or the original nested dictionary.
+	if _, found, err := destination.Delete(leftKey); err != nil || !found {
+		t.Fatalf("Delete(left): found=%v err=%v", found, err)
+	}
+	replacement, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := replacement.Put(stateKey, value(7)); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(leftKey, Object{Kind: DictionaryKind, Value: replacement}); err != nil {
+		t.Fatalf("reinsert left with replacement: %v", err)
+	}
+
+	right, found, err = destination.Get(rightKey)
+	if err != nil || !found {
+		t.Fatalf("Get right after reinsert: found=%v err=%v", found, err)
+	}
+	rightNested, ok := right.Value.(*Dictionary)
+	if !ok || rightNested != shared || rightNested == replacement {
+		t.Fatalf("right reference changed after left reinsert: %p (%T), want shared %p", rightNested, right.Value, shared)
+	}
+	if err := rightNested.Put(stateKey, value(99)); err != nil {
+		t.Fatal(err)
+	}
+	sourceLeft, found, err := source.Get(leftKey)
+	if err != nil || !found {
+		t.Fatalf("Get source left: found=%v err=%v", found, err)
+	}
+	sourceNested, ok := sourceLeft.Value.(*Dictionary)
+	if !ok || sourceNested != shared {
+		t.Fatalf("source alias lost shared identity: %p (%T), want %p", sourceNested, sourceLeft.Value, shared)
+	}
+	updated, found, err := sourceNested.Get(stateKey)
+	if err != nil || !found || updated.Value != int64(99) {
+		t.Fatalf("source alias did not observe mutation through destination right: %#v found=%v err=%v", updated, found, err)
+	}
+	replacementValue, found, err := replacement.Get(stateKey)
+	if err != nil || !found || replacementValue.Value != int64(7) {
+		t.Fatalf("replacement dictionary was unexpectedly mutated: %#v found=%v err=%v", replacementValue, found, err)
+	}
+}
