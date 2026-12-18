@@ -2210,3 +2210,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证原始 `*lexer.LexError` 类型、字节位置和错误消息完整保留。
 - [x] 测试集中在 `parser/parser_test.go`，未新增测试文件，未修改生产代码。
 - [ ] 本地 gofmt、Parser/全量测试、Race / Vet 和覆盖率尚未执行。
+
+## 2026-12-18 Parser nil system-name resolver equivalence — Increment 234
+- [x] 新增 `TestParseSourceNilResolverMatchesDefaultAPI`，覆盖 Type 3 可执行名称、字面名称和 Type 6 立即求值名称。
+- [x] 验证 `ParseSource` 与 `ParseSourceWithSystemNameResolver(source, nil)` 返回深度相等的 AST。
+- [x] 验证未解析名称索引、Literal 标记、Token 类型及 AST 执行属性。
+- [x] 测试集中在 `parser/parser_test.go`，未新增测试文件，未修改生产代码。
+- [ ] 本地 gofmt、Parser/全量测试、Race / Vet 和覆盖率尚未执行。
