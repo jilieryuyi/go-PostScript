@@ -13,7 +13,7 @@ Verify exact shared character-data ranges and overlapping suffix ranges across t
 | P178-03 | Exercise all BOS encodings | Completed (written) | Token types 128–131 |
 | P178-04 | Assert Parser AST values | Completed (written) | String `abcd`, String `abcd`, LiteralName `cd` |
 | P178-05 | Cover exact sequence end | Completed (written) | Shared string data ends exactly at declared sequence size 28 |
-| P178-06 | Archive plan and update roadmap/status/log | In progress | Commit all tracking documents |
+| P178-06 | Archive plan and update roadmap/status/log | Completed | Plan, roadmap, status, and log committed |
 | P178-07 | Run gofmt and Go tests | Pending | Actual Go execution required; no unverified pass claims |
 
 ## Implementation
