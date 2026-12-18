@@ -3973,9 +3973,9 @@ func TestBinaryObjectNodeExecutableAttributeMatrix(t *testing.T) {
 		{name: "literal string", object: lexer.BinaryObject{Type: 5, Value: "text"}, wantKind: lexer.String},
 		{name: "immediately evaluated name ignores executable bit", object: lexer.BinaryObject{Type: 6, Value: "add", Executable: true}, wantKind: lexer.ImmediatelyEvaluatedName},
 		{name: "mark ignores executable bit", object: lexer.BinaryObject{Type: 10, Executable: true}, wantKind: lexer.Mark},
-		{name: "encoded ordinary name literal", object: lexer.BinaryObject{Type: 3, Value: lexer.EncodedSystemName{Name: "add", Literal: true}, Executable: true}, wantKind: lexer.EncodedName},
-		{name: "encoded ordinary name executable", object: lexer.BinaryObject{Type: 3, Value: lexer.EncodedSystemName{Name: "add"}, Executable: false}, wantKind: lexer.EncodedName, wantExec: true},
-		{name: "encoded immediately evaluated name ignores encoded bit", object: lexer.BinaryObject{Type: 6, Value: lexer.EncodedSystemName{Name: "add"}, Executable: true}, wantKind: lexer.ImmediatelyEvaluatedName},
+		{name: "encoded ordinary name literal", object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add", Literal: true}, Executable: true}, wantKind: lexer.EncodedName},
+		{name: "encoded ordinary name executable", object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add"}, Executable: false}, wantKind: lexer.EncodedName, wantExec: true},
+		{name: "encoded immediately evaluated name ignores encoded bit", object: lexer.BinaryObject{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add"}, Executable: true}, wantKind: lexer.ImmediatelyEvaluatedName},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
