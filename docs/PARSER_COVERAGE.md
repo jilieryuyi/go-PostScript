@@ -812,3 +812,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 扩展既有 arbitrary-token-stream fuzz 成功路径的 AST 结构校验，要求复合节点嵌套深度不超过配置的 maxDepth。
 - 统计数组、过程、字典和 BOS 物化数组的复合深度；Atom 不增加深度。
 - Fuzz 尚未执行；没有 coverprofile，不据此推断覆盖率提升或宣称 100% 达标。
+
+### 增量 28 Runner 结果
+
+- Go CI #1413 / Runner Diagnostic #779 均无 job steps、无 logs、无 coverage artifacts；没有 Go tests 或 fuzz 实际执行证据。
+- Lexer / Parser 语句覆盖率仍未测量，100% 未验收；不重复重试无步骤 Job。
