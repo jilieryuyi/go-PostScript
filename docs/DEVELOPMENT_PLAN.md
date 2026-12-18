@@ -2065,3 +2065,12 @@
 - [x] Cover permanent base + mixed/repeated temporary dictionaries at exact capacity, overflow operand preservation, end-based slot reuse, Current/Find/Lookup shadowing, and two clear/refill cycles with backing-slot cleanup.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; runtime validation remains unverified in this session.
 - [x] CI follow-up: Go CI run `50363607839` and Runner Diagnostic run `50363607900` both failed; jobs `155371816762` and `155371816103` returned empty `steps: []`. No test command ran; runner/job startup infrastructure failure, not a code-test failure. Status/log updated.
+
+
+## Increment 321 — Deep mixed dictionary scope mutations
+- [x] Audit existing nested shadowing, nearest-scope lookup/store, undef/reinsert, and rollback coverage.
+- [x] Archive plan at `docs/plans/2026-12-19-vm-deep-mixed-dictionary-scope-mutations-increment-321.md`.
+- [x] Add `TestInterpreterDeepMixedScopesUndefRedefineAndRollback` to existing `vm/vm_test.go`; no new test file.
+- [x] Cover three distinct nested dictionaries, undef revealing outer definitions, redefinition, end-based restoration, re-entry, and execution-error rollback.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; runtime validation remains unverified in this session.
+- [ ] Inspect final CI result and update status/log.
