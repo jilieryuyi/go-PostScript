@@ -1506,3 +1506,13 @@
 - [ ] CI status for the implementation/test commits remains to be checked; CI runner failures do not block the next increment.
 
 - [x] Inspected CI for test commit `9c0e6efeaf3ce920b839e61a264724141c5f23bd`: Go CI run 50339966705 and Runner Diagnostic run 50339967057 failed with empty job-step lists. No Go tests ran; formatting and test results remain unverified.
+
+
+## Increment 264 — execution stack snapshot operator
+- [x] Audited execution-stack bottom-to-top storage and identified private loop/repeat/stopped marker objects that must not leak through inspection.
+- [x] Registered `execstack`; it copies visible pending objects to the operand stack in bottom-to-top order without mutating the execution stack.
+- [x] Filters private VM control markers and preflights operand-stack capacity before copying, preserving atomicity on overflow.
+- [x] Added `TestExecStackSnapshotAndFailureAtomicity` to existing `vm/vm_test.go`; covers order, marker isolation, source-stack immutability, unavailable stack, and overflow.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-execstack-snapshot-increment-264.md`.
+- [ ] gofmt, focused VM tests, and `go test ./...` remain unexecuted; no passing test claim is made.
+- [ ] CI status for the implementation/test commits remains to be checked; runner failures do not block further development.
