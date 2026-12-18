@@ -12947,3 +12947,90 @@ func TestDictionaryOperatorsComposeAcrossAliasedKeyLifecycle(t *testing.T) {
 		t.Fatalf("final replacement lookup = %#v found=%v err=%v", value, found, err)
 	}
 }
+
+
+// TestInterpreterNestedScopeStringKeyStoreUndefRestoresOuterBinding composes
+// String/LiteralName key aliases with nearest-scope store and explicit undef.
+func TestInterpreterNestedScopeStringKeyStoreUndefRestoresOuterBinding(t *testing.T) {
+	context, err := NewExecutionContext(16, 6, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	name := "increment_513_scope_alias"
+	literalKey := object.Object{Kind: object.LiteralNameKind, Value: name}
+	stringKey := object.Object{Kind: object.StringKind, Value: name}
+	outerValue := object.Object{Kind: object.IntegerKind, Value: int64(11)}
+	innerValue := object.Object{Kind: object.IntegerKind, Value: int64(22)}
+	replacement := object.Object{Kind: object.IntegerKind, Value: int64(33)}
+	if err := context.UserDictionary.Put(literalKey, outerValue); err != nil {
+		t.Fatal(err)
+	}
+
+	inner, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.Put(stringKey, innerValue); err != nil {
+		t.Fatal(err)
+	}
+	innerObject := object.Object{Kind: object.DictionaryKind, Value: inner}
+	baseStack := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	executable := func(operator string) object.Object {
+		return object.Object{Kind: object.NameKind, Value: operator, Executable: true}
+	}
+
+	program := &object.Program{Objects: []object.Object{
+		innerObject,
+		executable("begin"),
+		stringKey,
+		executable("load"), // resolves the inner String-key binding
+		stringKey,
+		replacement,
+		executable("store"), // updates the nearest binding through its alias
+		innerObject,
+		literalKey,
+		executable("undef"), // removes the inner entry through the other alias
+		stringKey,
+		executable("load"), // now resolves the outer LiteralName binding
+		executable("end"),
+		object.Object{Kind: object.NameKind, Value: name, Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute nested String-key lifecycle: %v", err)
+	}
+
+	if inner.Len() != 0 {
+		t.Fatalf("inner dictionary length after undef = %d, want 0", inner.Len())
+	}
+	if got, found, err := inner.Get(stringKey); err != nil || found {
+		t.Fatalf("inner alias after undef = %#v found=%v err=%v; want absent", got, found, err)
+	}
+	if got, found, err := context.UserDictionary.Get(literalKey); err != nil || !found ||
+		got.Kind != outerValue.Kind || got.Value != outerValue.Value {
+		t.Fatalf("outer binding after inner undef/store = %#v found=%v err=%v; want %#v", got, found, err, outerValue)
+	}
+
+	if context.DictionaryStack.Len() != len(baseStack) {
+		t.Fatalf("dictionary stack depth = %d, want %d", context.DictionaryStack.Len(), len(baseStack))
+	}
+	for index, dictionary := range baseStack {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary stack entry %d changed after end", index)
+		}
+	}
+
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("operand stack length = %d, want 3", context.OperandStack.Len())
+	}
+	for index, want := range []object.Object{innerValue, outerValue, outerValue} {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+			t.Fatalf("operand %d = %#v err=%v; want %#v", index, got, err, want)
+		}
+	}
+}
