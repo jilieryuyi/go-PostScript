@@ -1,0 +1,35 @@
+# Increment 207 — cross-token cyclic payload identity
+
+## Goal
+
+Exercise graph identity when mutable payloads are shared across tokens and form cycles that cross between []any and BinaryObjectSequence object tables.
+
+## Findings
+
+- NewWithMaxDepth creates one clone registry for every token, which should preserve shared payload identity across token boundaries.
+- Existing tests cover mutual BOS sequence references and nested payload sharing inside one sequence, but do not directly prove a cross-token []any ↔ BOS cycle closes on the cloned nodes.
+- Increment 206's nested payload identity assertion uses reflect.ValueOf(slice).Pointer(), while the test file's import list does not include reflect. Repair this compile-time issue in the existing test file as part of this increment; prefer direct element-address identity assertions where possible.
+
+## Scope
+
+- Add tests only to parser/parser_test.go; do not create another test file.
+- Verify two tokens sharing one []any payload receive the same detached clone.
+- Verify a cycle traversing []any → BinaryObjectSequence → Objects → []any closes on the cloned graph.
+- Verify source mutations do not leak into the parser snapshot and clone mutations remain visible through every shared edge.
+- Fix the Increment 206 test assertion so it compiles without an unnecessary reflect import.
+- Change production code only if a failing regression test demonstrates a real defect.
+
+## Checklist
+
+- [x] Inspect token clone context and existing graph-identity coverage.
+- [x] Archive this increment plan before implementation.
+- [ ] Repair the nested-payload identity assertion.
+- [ ] Add cross-token shared payload identity coverage.
+- [ ] Add a cross-type cyclic graph snapshot test.
+- [ ] Update development status and log.
+- [ ] Run gofmt and focused/full Go tests if the environment permits; do not claim unexecuted tests passed.
+- [ ] Inspect CI and record available diagnostics.
+
+## Completion criteria
+
+The tests demonstrate one detached clone per shared mutable node across tokens and a correctly closed cyclic graph, with no source-storage aliasing.
