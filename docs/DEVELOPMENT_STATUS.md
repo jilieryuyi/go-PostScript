@@ -1,3 +1,15 @@
+## 2026-12-18 增量 11：stop 保留外层 repeat scope
+
+- [x] 审查 `operatorStop` 与 `operatorRepeat` 的 marker 清理边界。
+- [x] 新增 `TestStopInsideStoppedPreservesEnclosingRepeatScope`。
+- [x] 验证两轮 repeat 均执行内层 stopped，产生两个 true。
+- [x] 验证 repeat marker 保留并完成累计结果 2。
+- [x] 验证 execution stack 最终清空。
+- [ ] gofmt、go test ./...：待实际执行。
+- [ ] Lexer/Parser coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race/Fuzz/Vet：未执行。
+- 代码提交：`7eabd87`；计划：`docs/plans/2026-12-18-development-increment-11.md`。
+
 ## 2026-12-18 增量 10：嵌套 stopped marker 边界
 
 - [x] 审查 `removeThroughMarker` 的逆序查找及移除范围。
