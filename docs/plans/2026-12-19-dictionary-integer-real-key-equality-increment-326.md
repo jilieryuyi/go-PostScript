@@ -20,9 +20,9 @@ Align dictionary numeric-key identity with PostScript numeric equality: an integ
 - [x] Audit numeric key equality and consult the PostScript language reference.
 - [x] Add `TestDictionaryIntegerAndRealKeysShareExactNumericIdentity` and `TestDictionaryCopyFromMergesIntegerAndRealNumericAliases` to existing `object/object_test.go`; no new test file.
 - [x] Implement exact integer/real key equality in `object/dictionary.go`, with finite/integral/range checks before conversion.
-- [ ] Run gofmt, focused object tests, and `go test ./...`; record only observed results.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; not executed. A local clone attempt was blocked by unavailable DNS/network, and CI exposed no test steps; runtime validation remains unverified.
 - [x] Archive implementation outcome and CI diagnosis in development status and log.
-- [ ] If CI runner startup fails, document missing execution evidence and continue development.
+- [x] CI runner startup failure and missing execution evidence recorded; development continues.
 
 ## Validation
 Integer `i` and real `f` compare equal only when `f` is finite, integral, within the int64 range, and converting `f` to int64 yields exactly `i`. In particular, do not let float64 rounding merge distinct int64 values.
