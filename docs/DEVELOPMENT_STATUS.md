@@ -5244,3 +5244,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI Job `155501846344`、Runner Job `155501846608` 均未返回 steps/logs，无法判断失败原因及测试是否执行。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - CI 失败不阻塞后续开发。
+
+
+### Increment 454 — Dictionary String 替换/删除生命周期
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryStringReplacementAndDeletionPreserveExternalViews`。
+- [x] 验证替换 String 切片条目后，已取得的旧视图仍有效并继续观察源 String 的修改。
+- [x] 验证删除源 String 条目会返回原始指针，外部引用仍可修改，且共享切片继续观察变更。
+- [x] 验证旧视图设置 NoAccess 不影响已删除的源 String（ReadWrite）及替换后的 Dictionary 条目。
+- [x] 测试集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-string-dictionary-lifecycle-increment-454.md`。
+- [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：待查询。
+- 测试提交：`98d613105fc4146f498313b788abaffefcbb52b8`（修正共享存储断言）；`b8c6d4219f87f5c272c4e87ca23024cac8ae9134`（初始测试）。
