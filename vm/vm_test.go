@@ -1764,6 +1764,96 @@ func TestArrayCopyPermissionMatrix(t *testing.T) {
 	}
 }
 
+
+// TestArrayCopyManagedAndInlineRepresentations verifies that managed arrays
+// and inline Children arrays can be copied in either direction without
+// changing destination identity or overwriting the unused destination tail.
+func TestArrayCopyManagedAndInlineRepresentations(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	makeValues := func(values ...int64) []object.Object {
+		items := make([]object.Object, len(values))
+		for i, value := range values {
+			items[i] = object.Object{Kind: object.IntegerKind, Value: value}
+		}
+		return items
+	}
+	tests := []struct {
+		name string
+		managedSource bool
+		managedDestination bool
+	}{
+		{name: "managed to managed", managedSource: true, managedDestination: true},
+		{name: "managed to inline", managedSource: true, managedDestination: false},
+		{name: "inline to managed", managedSource: false, managedDestination: true},
+		{name: "inline to inline", managedSource: false, managedDestination: false},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			sourceValues := makeValues(31, 32)
+			destinationValues := makeValues(-1, -1, 99)
+			var source, destination object.Object
+			var managedDestination *object.Array
+
+			if tc.managedSource {
+				source = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(sourceValues)}
+			} else {
+				source = object.Object{Kind: object.ArrayKind, Children: sourceValues}
+			}
+			if tc.managedDestination {
+				managedDestination = object.ArrayFrom(destinationValues)
+				destination = object.Object{Kind: object.ArrayKind, Value: managedDestination}
+			} else {
+				destination = object.Object{Kind: object.ArrayKind, Children: destinationValues}
+			}
+
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(source); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(destination); err != nil { t.Fatal(err) }
+
+			if err := registry.Execute("copy", context); err != nil {
+				t.Fatalf("cross-representation copy failed: %v", err)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("successful copy left %d operands; want one destination", context.OperandStack.Len())
+			}
+			result, err := context.OperandStack.Pop()
+			if err != nil { t.Fatal(err) }
+			if tc.managedDestination {
+				if result.Value != managedDestination {
+					t.Fatalf("copy returned %T; want original managed destination", result.Value)
+				}
+				got, err := managedDestination.Values()
+				if err != nil { t.Fatal(err) }
+				want := []object.Object{
+					{Kind: object.IntegerKind, Value: int64(31)},
+					{Kind: object.IntegerKind, Value: int64(32)},
+					{Kind: object.IntegerKind, Value: int64(99)},
+				}
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("managed destination = %#v; want %#v", got, want)
+				}
+			} else {
+				if result.Kind != object.ArrayKind || len(result.Children) != 3 {
+					t.Fatalf("copy result = %#v; want original inline destination shape", result)
+				}
+				want := []object.Object{
+					{Kind: object.IntegerKind, Value: int64(31)},
+					{Kind: object.IntegerKind, Value: int64(32)},
+					{Kind: object.IntegerKind, Value: int64(99)},
+				}
+				if !reflect.DeepEqual(result.Children, want) {
+					t.Fatalf("inline destination = %#v; want %#v", result.Children, want)
+				}
+				if &result.Children[0] != &destinationValues[0] {
+					t.Fatal("copy replaced inline destination Children backing storage")
+				}
+			}
+		})
+	}
+}
+
 func TestArrayCopyMalformedPayloadsPreserveOperandsAndDestination(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
