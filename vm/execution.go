@@ -94,6 +94,16 @@ func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
 	return nil
 }
 
+
+func normalizeRuntimeObject(value object.Object) object.Object {
+	if value.Kind == object.StringKind {
+		if text, ok := value.Value.(string); ok {
+			value.Value = object.StringFromText(text)
+		}
+	}
+	return value
+}
+
 // scheduleObject schedules an object for execution. Procedures and executable
 // arrays expand onto the execution stack; other objects are dispatched normally.
 func scheduleObject(stack *ExecutionStack, value object.Object) error {
@@ -110,7 +120,7 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 		}
 		return fmt.Errorf("vm: executable array has no valid contents")
 	default:
-		return stack.Push(value)
+		return stack.Push(normalizeRuntimeObject(value))
 	}
 }
 
@@ -215,7 +225,7 @@ func (i *Interpreter) Execute(program *object.Program) error {
 		}
 		// Procedure syntax constructs an executable procedure object; it does
 		// not invoke it. Invocation is explicit via exec or a resolved name.
-		if err := i.Context.OperandStack.Push(current); err != nil { return err }
+		if err := i.Context.OperandStack.Push(normalizeRuntimeObject(current)); err != nil { return err }
 	}
 	return nil
 }
