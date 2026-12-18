@@ -29,3 +29,9 @@
 - 断言操作数栈为 `42, false`，且 execution stack 清空。
 - 未修改生产代码，未新增测试文件。代码提交：`5f0bb42d3231ff1881c9f6da91961d9e2aa4884e`。
 - 代码测试仍待真实执行；Lexer/Parser coverprofile 未生成，100% 目标未验收。
+
+## CI 复核
+
+- 代码提交触发 Go CI Run `50279591615`（#1581）与 Runner Diagnostic Run `50279591653`（#1195）。
+- 两个 Job 均 failure，但 Jobs API 返回 `steps=null`、`logs_url=null`，没有实际步骤或测试日志。
+- 因此本轮测试仍为“已编写、待执行”，不能归类为源码测试失败，也不能归类为通过。
