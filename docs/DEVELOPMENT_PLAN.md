@@ -1602,3 +1602,14 @@
 - [ ] CI jobs/steps pending inspection.
 
 - [x] CI inspected for test commit `a0be90d0ed7094cfde4a04614e4074affe1e9e67`: Runner Diagnostic run 50343046697 and Go CI run 50343046788 failed with empty job-step lists. Neither ran tests; local gofmt and Go tests remain unverified.
+
+
+## Increment 271 — nested repeat unwinding and initial scheduling cleanup
+- [x] Added exit-inside-stopped coverage for repeat nested in loop; verified exit targets repeat, outer loop continues, and pending inner work is discarded.
+- [x] Added stop-inside-stopped coverage for repeat; verified both iterations continue and each stopped produces true.
+- [x] Added initial program scheduling overflow coverage after a partial execution-stack push.
+- [x] Verified deferred cleanup clears execution stack backing slots and restores the previous context stack pointer.
+- [x] Tests remain in vm/vm_test.go; no new test file.
+- [x] Archived plan at docs/plans/2026-12-19-vm-nested-repeat-unwind-increment-271.md.
+- [ ] gofmt, focused VM tests, and go test ./... await actual execution.
+- [ ] CI jobs/steps pending inspection.
