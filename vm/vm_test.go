@@ -5415,3 +5415,197 @@ func TestDictionaryStackPopAndCurrentRejectNilTopEntryAtomically(t *testing.T) {
 		t.Fatal("failed Pop mutated the malformed dictionary stack")
 	}
 }
+
+
+func TestBeginEndNestedScopesPreserveShadowing(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "scope-value"}
+	outer, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := outer.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: outer}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("begin", context); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := context.DictionaryStack.Current(); err != nil || got != outer {
+		t.Fatalf("outer current dictionary = %p, %v", got, err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: inner}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("begin", context); err != nil {
+		t.Fatal(err)
+	}
+	if got, found, err := context.DictionaryStack.Lookup(key); err != nil || !found || got.Value != int64(20) {
+		t.Fatalf("inner shadow lookup = %#v, %v, %v", got, found, err)
+	}
+	if err := registry.Execute("end", context); err != nil {
+		t.Fatal(err)
+	}
+	if got, found, err := context.DictionaryStack.Lookup(key); err != nil || !found || got.Value != int64(10) {
+		t.Fatalf("outer lookup after end = %#v, %v, %v", got, found, err)
+	}
+	if err := registry.Execute("end", context); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := context.DictionaryStack.Current(); err != nil || got != context.UserDictionary {
+		t.Fatalf("base current dictionary after nested end = %p, %v", got, err)
+	}
+}
+
+func TestBeginFailurePreservesOperandAndDictionaryStacks(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 2, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	if err := context.OperandStack.Push(input); err != nil {
+		t.Fatal(err)
+	}
+	beforeDepth := context.DictionaryStack.Len()
+	if err := registry.Execute("begin", context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("begin overflow = %v", err)
+	}
+	if context.DictionaryStack.Len() != beforeDepth {
+		t.Fatal("failed begin changed dictionary stack")
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Value != dictionary {
+		t.Fatalf("failed begin consumed operand: %#v, %v", got, err)
+	}
+}
+
+func TestBeginRejectsMalformedExistingDictionaryStackAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 3, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+	context.DictionaryStack.values[0] = nil
+	inputDictionary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := object.Object{Kind: object.DictionaryKind, Value: inputDictionary}
+	if err := context.OperandStack.Push(input); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("begin", context); err == nil {
+		t.Fatal("begin succeeded with malformed existing dictionary stack")
+	}
+	if context.DictionaryStack.Len() != 1 || context.DictionaryStack.values[0] != nil {
+		t.Fatal("failed begin mutated malformed dictionary stack")
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Value != inputDictionary {
+		t.Fatalf("failed begin consumed operand: %#v, %v", got, err)
+	}
+}
+
+func TestEndAndClearDictStackRejectMalformedLowerEntryAtomically(t *testing.T) {
+	for _, operator := range []string{"end", "cleardictstack"} {
+		t.Run(operator, func(t *testing.T) {
+			registry := NewStandardOperatorRegistry()
+			context, err := NewExecutionContext(2, 5, 30)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.InitializeDictionaries(registry); err != nil {
+				t.Fatal(err)
+			}
+			first, err := object.NewDictionary(0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			second, err := object.NewDictionary(0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.DictionaryStack.Push(first); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.DictionaryStack.Push(second); err != nil {
+				t.Fatal(err)
+			}
+			context.DictionaryStack.values[2] = nil
+			before := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+			if err := registry.Execute(operator, context); err == nil {
+				t.Fatalf("%s succeeded with malformed lower dictionary entry", operator)
+			}
+			if len(context.DictionaryStack.values) != len(before) {
+				t.Fatalf("%s changed stack depth after failure", operator)
+			}
+			for index := range before {
+				if context.DictionaryStack.values[index] != before[index] {
+					t.Fatalf("%s changed dictionary stack entry %d after failure", operator, index)
+				}
+			}
+		})
+	}
+}
+
+func TestCurrentDictRejectsMissingAndMalformedStacks(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	if err := registry.Execute("currentdict", nil); err == nil {
+		t.Fatal("currentdict succeeded with nil context")
+	}
+	context, err := NewExecutionContext(3, 3, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.DictionaryStack = nil
+	if err := registry.Execute("currentdict", context); err == nil {
+		t.Fatal("currentdict succeeded without dictionary stack")
+	}
+	context, err = NewExecutionContext(3, 3, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(dictionary); err != nil {
+		t.Fatal(err)
+	}
+	context.DictionaryStack.values[0] = nil
+	if err := registry.Execute("currentdict", context); err == nil {
+		t.Fatal("currentdict succeeded with nil dictionary entry")
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatal("failed currentdict changed operand stack")
+	}
+}
