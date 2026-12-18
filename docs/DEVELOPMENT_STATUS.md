@@ -4786,3 +4786,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-overlap-atomicity-increment-422.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI Run 50393035355 与 Runner Diagnostic Run 50393035371 均 completed/failure；Go CI Job 155475727278、Runner Job 155475726586 均 steps=null，未取得 Go 测试日志。无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
+
+
+### Increment 423 — Dictionary CopyFrom 重叠存储容量失败与重试
+- [x] 审查重叠切片成功路径、非法键失败原子性和常规容量失败重试用例。
+- [x] 确认缺少重叠源/目标存储下的容量失败原子性组合覆盖。
+- [x] 在 object/object_test.go 新增 TestDictionaryCopyFromOverlappingStorageCapacityFailureIsAtomicAndRetryable。
+- [x] 使用真实部分重叠的 entries 切片，验证容量不足时源/目标快照及共享 backing array 均不变。
+- [x] 提高目标容量后重试，验证合并顺序正确且提交结果脱离原共享 backing array。
+- [x] 无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-overlap-capacity-retry-increment-423.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
+- [ ] Push CI 待检查；CI 失败不阻塞后续开发。
