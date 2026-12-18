@@ -5581,6 +5581,77 @@ func TestNewPreservesSharedPayloadIdentityAcrossTokens(t *testing.T) {
 	}
 }
 
+// TestNewTokenRootOrderDoesNotChangeCloneGraph verifies that the same
+// cyclic payload graph has identical alias topology when Token roots are
+// supplied in forward or reverse order.
+func TestNewTokenRootOrderDoesNotChangeCloneGraph(t *testing.T) {
+	first := &lexer.BinaryObjectSequence{TokenType: 128, Tag: 51, Objects: make([]lexer.BinaryObject, 1)}
+	second := &lexer.BinaryObjectSequence{TokenType: 129, Tag: 52, Objects: make([]lexer.BinaryObject, 1)}
+	third := &lexer.BinaryObjectSequence{TokenType: 130, Tag: 53, Objects: make([]lexer.BinaryObject, 1)}
+	shared := []any{first, second}
+	nested := []any{shared, third}
+	thirdPayload := []any{first, nested}
+	first.Objects[0] = lexer.BinaryObject{Type: 1, Value: nested}
+	second.Objects[0] = lexer.BinaryObject{Type: 1, Value: shared}
+	third.Objects[0] = lexer.BinaryObject{Type: 1, Value: thirdPayload}
+
+	forward := []lexer.Token{{Value: shared}, {Value: first}, {Value: second}, {Value: third}, {Value: nested}}
+	reverse := []lexer.Token{{Value: nested}, {Value: third}, {Value: second}, {Value: first}, {Value: shared}}
+	forwardParser := New(forward)
+	reverseParser := New(reverse)
+
+	assertGraph := func(t *testing.T, tokens []lexer.Token, sharedIndex, firstIndex, secondIndex, thirdIndex, nestedIndex int) {
+		t.Helper()
+		clonedShared := tokens[sharedIndex].Value.([]any)
+		cloneFirst := tokens[firstIndex].Value.(*lexer.BinaryObjectSequence)
+		cloneSecond := tokens[secondIndex].Value.(*lexer.BinaryObjectSequence)
+		cloneThird := tokens[thirdIndex].Value.(*lexer.BinaryObjectSequence)
+		clonedNested := tokens[nestedIndex].Value.([]any)
+		if clonedShared[0] != cloneFirst || clonedShared[1] != cloneSecond {
+			t.Fatal("shared payload does not point to the token-root sequence clones")
+		}
+		if reflect.ValueOf(clonedNested[0]).Pointer() != reflect.ValueOf(clonedShared).Pointer() || clonedNested[1] != cloneThird {
+			t.Fatal("nested payload lost its shared slice or third sequence alias")
+		}
+		firstNested, ok := cloneFirst.Objects[0].Value.([]any)
+		if !ok || reflect.ValueOf(firstNested).Pointer() != reflect.ValueOf(clonedNested).Pointer() {
+			t.Fatal("first BOS region does not point to the shared nested payload")
+		}
+		secondShared, ok := cloneSecond.Objects[0].Value.([]any)
+		if !ok || reflect.ValueOf(secondShared).Pointer() != reflect.ValueOf(clonedShared).Pointer() {
+			t.Fatal("second BOS region does not point to the shared payload")
+		}
+		thirdPayload, ok := cloneThird.Objects[0].Value.([]any)
+		if !ok || thirdPayload[0] != cloneFirst || reflect.ValueOf(thirdPayload[1]).Pointer() != reflect.ValueOf(clonedNested).Pointer() {
+			t.Fatal("third BOS region does not preserve cross-region cycle edges")
+		}
+		if cloneFirst == first || cloneSecond == second || cloneThird == third {
+			t.Fatal("snapshot retained a caller-owned sequence pointer")
+		}
+		if reflect.ValueOf(clonedShared).Pointer() == reflect.ValueOf(shared).Pointer() ||
+			reflect.ValueOf(clonedNested).Pointer() == reflect.ValueOf(nested).Pointer() {
+			t.Fatal("snapshot retained caller-owned slice storage")
+		}
+	}
+
+	t.Run("forward", func(t *testing.T) {
+		assertGraph(t, forwardParser.tokens, 0, 1, 2, 3, 4)
+	})
+	t.Run("reverse", func(t *testing.T) {
+		assertGraph(t, reverseParser.tokens, 4, 3, 2, 1, 0)
+	})
+
+	forwardParser.tokens[0].Value.([]any)[0] = nil
+	reverseParser.tokens[4].Value.([]any)[0] = nil
+	if forwardParser.tokens[1].Value.(*lexer.BinaryObjectSequence).Tag != 51 ||
+		reverseParser.tokens[3].Value.(*lexer.BinaryObjectSequence).Tag != 51 {
+		t.Fatal("mutating one snapshot's shared payload affected its sequence clone")
+	}
+	if shared[0] != first || shared[1] != second {
+		t.Fatal("snapshot mutation leaked into caller-owned payload")
+	}
+}
+
 // TestNewPreservesMultiRegionBOSCrossGraphIdentity verifies that distinct
 // BOS object-table regions connected through shared nested payloads form one
 // coherent detached clone graph across multiple token roots.
