@@ -4967,6 +4967,39 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 	})
 
 
+	t.Run("binary sequence identity and capacity tail", func(t *testing.T) {
+		backing := make([]lexer.BinaryObject, 1, 2)
+		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing}
+		tailBytes := []byte{21, 22}
+		backing[0] = lexer.BinaryObject{Type: 5, Value: tailBytes, Length: 2}
+		fullBacking := backing[:cap(backing)]
+		fullBacking[1] = lexer.BinaryObject{Type: 3, Value: []any{sequence}}
+
+		cloned, ok := cloneTokenValueWithSeen(sequence, sequences, nil, nil).(*lexer.BinaryObjectSequence)
+		if !ok || cloned == nil || cloned == sequence {
+			t.Fatalf("sequence clone = %#v, want a distinct non-nil sequence", cloned)
+		}
+		if clonedAgain := cloneTokenValueWithSeen(sequence, sequences, nil, nil); clonedAgain != cloned {
+			t.Fatalf("repeated sequence clone = %#v, want shared clone %#v", clonedAgain, cloned)
+		}
+		if len(cloned.Objects) != 1 || cap(cloned.Objects) != 2 {
+			t.Fatalf("cloned object slice len/cap = %d/%d, want 1/2", len(cloned.Objects), cap(cloned.Objects))
+		}
+		clonedObjects := cloned.Objects[:cap(cloned.Objects)]
+		clonedTailBytes, ok := clonedObjects[0].Value.([]byte)
+		if !ok {
+			t.Fatalf("cloned object payload type = %T, want []byte", clonedObjects[0].Value)
+		}
+		clonedTailBytes[0] = 99
+		if tailBytes[0] != 21 {
+			t.Fatalf("cloned binary object payload aliases source: source=%v clone=%v", tailBytes, clonedTailBytes)
+		}
+		tailGraph, ok := clonedObjects[1].Value.([]any)
+		if !ok || len(tailGraph) != 1 || tailGraph[0] != cloned {
+			t.Fatalf("capacity-tail recursive sequence graph = %#v, want a back-reference to cloned sequence", clonedObjects[1].Value)
+		}
+	})
+
 	t.Run("nil and zero-capacity payloads", func(t *testing.T) {
 		var nilSequence *lexer.BinaryObjectSequence
 		clonedSequence, ok := cloneTokenValueWithSeen(nilSequence, sequences, nil, nil).(*lexer.BinaryObjectSequence)
