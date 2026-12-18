@@ -9453,3 +9453,61 @@ func TestBinaryObjectNodeRejectsReservedObjectTypes(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseBOSDecodedPrimitiveObjectsEndToEnd verifies the complete binary
+// source -> lexer object table -> parser AST path for the primitive payload
+// representations shared by the BOS decoder and materializer.
+func TestParseBOSDecodedPrimitiveObjectsEndToEnd(t *testing.T) {
+	payload := []byte{
+		0, 0, 0, 0, 0, 0, 0, 0, // null
+		1, 0, 0, 0, 0xff, 0xff, 0xff, 0xf9, // integer -7
+		2, 0, 0, 2, 0, 0, 0, 6, // fixed-point real 6 / 2^2 = 1.5
+		4, 0, 0, 0, 0, 0, 0, 1, // boolean true
+		10, 0, 0, 0, 0, 0, 0, 0, // mark
+	}
+	source := append([]byte{128, 5, 0, 44}, payload...)
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatalf("lexer.All() error = %v", err)
+	}
+	if len(tokens) != 2 || tokens[0].Kind != lexer.BinaryObjectSequence {
+		t.Fatalf("lexer tokens = %#v, want one BOS token and EOF", tokens)
+	}
+	seq, ok := tokens[0].Value.(*lexer.BinaryObjectSequence)
+	if !ok || len(seq.Objects) != 5 {
+		t.Fatalf("decoded BOS sequence = %#v, want five objects", tokens[0].Value)
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+		t.Fatalf("program nodes = %#v, want one array root", program.Nodes)
+	}
+	children := program.Nodes[0].Children
+	if len(children) != 5 {
+		t.Fatalf("root child count = %d, want 5", len(children))
+	}
+	checks := []struct {
+		index int
+		kind  lexer.Kind
+		value any
+	}{
+		{index: 0, kind: lexer.Null, value: nil},
+		{index: 1, kind: lexer.Integer, value: int64(-7)},
+		{index: 2, kind: lexer.Real, value: float64(1.5)},
+		{index: 3, kind: lexer.Boolean, value: true},
+		{index: 4, kind: lexer.Mark, value: nil},
+	}
+	for _, check := range checks {
+		node := children[check.index]
+		if node.Kind != AtomNode || node.Token.Kind != check.kind {
+			t.Errorf("child %d kind = %v/%v, want %v/%v", check.index, node.Kind, node.Token.Kind, AtomNode, check.kind)
+		}
+		if node.Token.Value != check.value {
+			t.Errorf("child %d value = %#v, want %#v", check.index, node.Token.Value, check.value)
+		}
+	}
+}
