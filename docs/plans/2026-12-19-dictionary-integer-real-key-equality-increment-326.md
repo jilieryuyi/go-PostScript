@@ -18,10 +18,10 @@ Align dictionary numeric-key identity with PostScript numeric equality: an integ
 
 ## Checklist
 - [x] Audit numeric key equality and consult the PostScript language reference.
-- [ ] Add regression tests to existing `object/object_test.go`.
-- [ ] Implement exact integer/real key equality in `object/dictionary.go`.
+- [x] Add `TestDictionaryIntegerAndRealKeysShareExactNumericIdentity` and `TestDictionaryCopyFromMergesIntegerAndRealNumericAliases` to existing `object/object_test.go`; no new test file.
+- [x] Implement exact integer/real key equality in `object/dictionary.go`, with finite/integral/range checks before conversion.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; record only observed results.
-- [ ] Archive implementation outcome and CI diagnosis in development status and log.
+- [x] Archive implementation outcome and CI diagnosis in development status and log.
 - [ ] If CI runner startup fails, document missing execution evidence and continue development.
 
 ## Validation
