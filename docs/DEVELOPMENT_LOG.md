@@ -701,3 +701,13 @@
 - Plan: docs/plans/2026-12-18-parser-token-position-metadata-increment-147.md.
 - Test commit: b086d8541e7d4ced50690c9dcdfb501503ded15f.
 - gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
+
+## 2026-12-18 — Parser nested Dictionary rollback increment 148
+
+- Audited Dictionary semantics: parser preserves ordered operands; odd operand counts and non-name keys are validated by execution, not structural parsing.
+- Added TestParseNestedDictionaryFailureRollsBackAndCachesError for a mismatched closing delimiter inside a nested dictionary.
+- Asserted exact error position/message, rollback to the outer dictionary start, and cached error identity/cursor stability on repeated Parse.
+- Reused parser/parser_test.go; no new test files and no production changes.
+- Plan: docs/plans/2026-12-18-parser-nested-dictionary-rollback-increment-148.md.
+- Test commit: e27825a5faeb9d177d8dcfda160f2139c74b68d4.
+- gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
