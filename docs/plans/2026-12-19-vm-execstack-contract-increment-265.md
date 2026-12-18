@@ -26,3 +26,10 @@ Adobe PostScript Language Reference, operator details for `execstack`: the opera
 
 ## Validation
 A local checkout attempt failed because the environment could not resolve github.com. Go formatting and tests therefore did not run locally. CI status is checked after the test commit; runner failures remain non-blocking and are not represented as passing tests.
+
+
+## CI validation record
+- Test commit: `83c50a72922e72bad80d24a7bfbc760264dfe195`.
+- Go CI run `50340834943` (job `155292646045`) failed with an empty steps list.
+- Runner Diagnostic run `50340834915` (job `155292643919`) failed with an empty steps list.
+- Neither job executed tests. Local checkout also failed due to DNS resolution failure for github.com; gofmt, focused VM tests, and `go test ./...` remain unverified.
