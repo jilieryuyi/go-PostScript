@@ -9778,6 +9778,64 @@ func TestParseBOSMixedEmptyAndNonEmptyCharacterObjectsEndToEnd(t *testing.T) {
 
 
 
+// TestParseBOSCrossTypeSharedPayloadEndToEnd verifies that a literal Name
+// and String can alias the same BOS payload through the public ParseSource API.
+func TestParseBOSCrossTypeSharedPayloadEndToEnd(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := bosParserObject(3, 3, 16, encoding.little)
+			payload = append(payload, bosParserObject(5, 3, 16, encoding.little)...)
+			payload = append(payload, 'f', 'o', 'o')
+			source := append([]byte{encoding.tokenType, 2, 0, 23}, payload...)
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
+				!program.Nodes[0].Executable || len(program.Nodes[0].Children) != 2 {
+				t.Fatalf("program root = %#v, want executable BOS array with two children", program.Nodes)
+			}
+
+			wants := []struct {
+				kind       lexer.Kind
+				value      string
+				executable bool
+			}{
+				{kind: lexer.LiteralName, value: "foo"},
+				{kind: lexer.String, value: "foo"},
+			}
+			for i, want := range wants {
+				node := program.Nodes[0].Children[i]
+				if node.Kind != AtomNode || node.Token.Kind != want.kind ||
+					node.Token.Value != want.value || node.Token.Text != want.value ||
+					node.Executable != want.executable {
+					t.Errorf("child %d = %#v, want atom %v value/text %q executable %v",
+						i, node, want.kind, want.value, want.executable)
+				}
+			}
+
+			seq, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequence)
+			if !ok {
+				t.Fatalf("BOS root token payload = %T, want *BinaryObjectSequence", program.Nodes[0].Token.Value)
+			}
+			if seq.TokenType != encoding.tokenType || seq.TopLevelCount != 2 ||
+				seq.TotalSize != len(source) || len(seq.Objects) != 2 {
+				t.Errorf("retained BOS metadata = %#v", seq)
+			}
+		})
+	}
+}
+
 // TestParseBOSIdenticalContainedAndReverseCharacterRangesEndToEnd exercises
 // exact aliases, contained views, and non-monotonic record offsets together.
 func TestParseBOSIdenticalContainedAndReverseCharacterRangesEndToEnd(t *testing.T) {
