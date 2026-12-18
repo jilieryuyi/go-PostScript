@@ -18,10 +18,10 @@ Exercise the interaction of dictionary scope lookup and explicit dictionary muta
 ## Checklist
 - [x] Audit existing nested-scope, store, undef, where, and load tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add the nested shadowing integration regression to existing `vm/vm_test.go`.
+- [x] Add `TestInterpreterUndefRevealsOuterDefinitionAndStoreUpdatesIt` to existing `vm/vm_test.go`.
 - [ ] Run gofmt, focused VM test, and `go test ./...` if execution is available; otherwise retain unverified status.
 - [ ] Inspect GitHub Actions; CI failure does not block development.
-- [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 The test covers the complete visibility transition from inner shadow to outer fallback and confirms that subsequent `store` targets the nearest remaining definition.
