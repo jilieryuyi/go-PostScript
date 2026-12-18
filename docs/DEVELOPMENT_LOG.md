@@ -1512,3 +1512,12 @@
 - Go CI Run 50322021668, Job 155227069703, and Runner Diagnostic Run 50322021748, Job 155227071695, completed with failure for the test commit.
 - The Jobs API returned null logs URLs and null step details for both jobs; no actionable diagnostic output was available.
 - The CI result does not establish whether the test passes or fails. Local Go validation remains unexecuted; CI failure does not block the next increment.
+
+
+### Increment 215 — Parser BOS object-slice capacity boundaries
+
+- Reviewed BinaryObjectSequence.Objects slice-region discovery, address sorting, adjacency splitting, and len/cap window reconstruction.
+- Added TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent to the existing parser/parser_test.go. Two sequences reference adjacent full-capacity windows of one caller-owned BinaryObject array; the test checks len/cap, distinct boundary element addresses, isolation after writing the left view's final capacity slot, and source-storage immutability.
+- No production-code change and no new test file. No reproducible defect found in the current adjacency split.
+- Plan: docs/plans/2026-12-18-parser-bos-object-slice-capacity-boundaries-increment-215.md.
+- Local gofmt, focused tests, go test ./..., Race, Vet, and coverage remain unexecuted; no passing result is claimed.
