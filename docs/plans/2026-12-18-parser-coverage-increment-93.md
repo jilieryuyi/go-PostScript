@@ -24,3 +24,10 @@ The combined fixture is deliberately different from a simple shared DAG and a si
 ## Verification boundary
 
 The regression is committed but not execution-verified until Go command output is available. No coverage profile is claimed for this increment. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+## CI evidence — increment 93
+
+- Go CI Run `50287185913` (#1607), Job `155107962973`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Runner Diagnostic Run `50287185862` (#1221), Job `155107961978`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Neither job exposed a Go command step or test output. Regression remains execution-unverified; runner/infrastructure failure does not block the next increment. No test pass is claimed.
