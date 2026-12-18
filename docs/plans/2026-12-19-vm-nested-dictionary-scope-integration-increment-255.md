@@ -17,13 +17,14 @@ Verify dictionary lookup and scope restoration through the real interpreter exec
 ## Checklist
 - [x] Inspect existing dictionary operator and interpreter name-resolution tests.
 - [x] Confirm no existing test covers nested shadowing followed by scope restoration in one interpreter execution.
-- [ ] Add nested-scope integration regression test.
+- [x] Add `TestInterpreterRestoresOuterDictionaryAfterNestedScope` to the existing `vm/vm_test.go`.
+- [x] Cover outer definition, nested dictionary creation/begin, shadowing, inner lookup, `end`, and restored outer lookup.
 - [ ] Run formatting and focused/full Go tests if execution is available; otherwise state limitation precisely.
-- [ ] Update cumulative development records and archive plan.
-- [ ] Inspect commit and CI status.
+- [x] Update cumulative development records and archive plan.
+- [x] Inspect commit and CI status.
 
 ## Validation
 Do not claim tests passed unless they were actually executed. CI failures are non-blocking per project direction.
 
 ## Status
-Plan committed before implementation; test implementation pending.
+The integration regression test is committed. Runtime test execution remains pending because the available environment cannot reach the repository/test runner.
