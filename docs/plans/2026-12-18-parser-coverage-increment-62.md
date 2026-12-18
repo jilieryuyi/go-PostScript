@@ -9,6 +9,7 @@ Keep default-depth coverage behavior-focused and avoid duplicate constructor-onl
 ## Changes
 
 - Extended the existing TestNewWithMaxDepthNonPositiveUsesDefaultLimit matrix to include -256 alongside 0 and -1. The test verifies both the accepted 256-level boundary and rejection beyond the default limit.
+- Also extended TestParseDefaultDepthForNonPositiveLimit to exercise -256 in its end-to-end constructor fallback check.
 - Removed the two redundant tests added in increment 61; the existing behavioral test already exercises the fallback through actual parsing.
 - No production code changes and no new test files.
 
