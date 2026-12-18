@@ -1,11 +1,11 @@
 
 
-## 2026-12-18 — Increment 96: BOS recursion path successful-exit cleanup
+### Increment 97 — nested empty BOS boundary reference
 
-- [x] Review existing failure cleanup and cycle-closure tests.
-- [x] Add successful nested expansion cleanup assertion preserving caller-owned path state.
-- [x] Add successful two-node cycle-closure cleanup assertion.
-- [x] Keep all cases in the existing cleanup test and file.
+- [x] Review exact-end empty-reference and graph traversal tests.
+- [x] Add nested zero-length reference at object-table end.
+- [x] Assert empty child and preservation of following sibling integer 73.
+- [x] Keep regression in existing Parser test function/file.
 - [x] Archive incremental plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
