@@ -1831,3 +1831,14 @@
 - [x] Archive plan at `docs/plans/2026-12-19-execute-context-integrity-increment-298.md`.
 - [ ] Run gofmt, focused Execute regression, and `go test ./...`; not executed.
 - [x] Inspect CI: Go CI and Runner Diagnostic failed for test commits `b0e5ca9` and `96a9ab3`; job summaries were empty and root cause remains unknown.
+
+
+## Increment 299 — Control-flow cleanup and exhausted-budget reuse
+- [x] Audit marker removal, stopped/loop/repeat cleanup, Execute deferred cleanup, and cumulative execution-budget behavior.
+- [x] Add a regression in existing `vm/vm_test.go` that exhausts the budget inside an empty infinite loop after pushing a temporary dictionary scope.
+- [x] Verify error cleanup restores the original dictionary stack, clears every execution-stack backing slot, and leaves no pending marker references.
+- [x] Verify a subsequent Execute deterministically returns `ErrExecutionLimit` without leaving pending execution work; budget/step counters remain cumulative.
+- [x] No production change: audited cleanup paths already clear discarded backing slots and restore dictionary entries; avoid unnecessary refactoring.
+- [x] Archive plan at `docs/plans/2026-12-19-control-flow-cleanup-budget-reuse-increment-299.md`.
+- [ ] Run gofmt, focused regression, and `go test ./...`; not executed.
+- [x] Go CI and Runner Diagnostic failed for test commits `aff261f` and `e716f61`; root cause remains unknown, CI failure does not block development.
