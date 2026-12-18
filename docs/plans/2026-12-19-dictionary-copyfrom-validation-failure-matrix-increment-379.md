@@ -12,7 +12,7 @@ Close the remaining focused gap around CopyFrom's early validation exits: nil op
 - [x] Verify destination entries, backing storage, and nested Dictionary reference/state remain unchanged after access failures.
 - [x] Keep production code unchanged.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified in this environment.
-- [ ] Inspect push CI; infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Go CI run 50380755641 and Runner Diagnostic run 50380755772 failed with empty job step lists; no test command executed, classify as runner infrastructure failure and continue.
 
 ## Scope
 Test-only coverage of CopyFrom early validation failures and destination atomicity.
