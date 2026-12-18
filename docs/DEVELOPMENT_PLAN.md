@@ -1953,3 +1953,13 @@
 - [ ] Run gofmt, focused object test, and `go test ./...`; local execution remains unavailable/unverified.
 - [x] Inspect GitHub Actions: Go CI run 50359090076 and Runner Diagnostic run 50359089995 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+
+
+## Increment 310 — CopyFrom late validation failure atomicity
+- [x] Audit existing CopyFrom success, capacity failure, malformed-key, and access tests.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-copyfrom-late-validation-atomicity-increment-310.md`.
+- [x] Add `TestDictionaryCopyFromLateMalformedKeyIsAtomic` to existing `object/object_test.go`.
+- [x] Verify a malformed source key after valid replacement/append candidates leaves destination entries, order, length, capacity, and values unchanged.
+- [ ] Run gofmt, focused object test, and `go test ./...`; local execution remains unverified.
+- [ ] Inspect GitHub Actions; follow-up pending.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
