@@ -7648,3 +7648,55 @@ func TestCompositeSliceAccessCannotBeElevatedAcrossNestedViews(t *testing.T) {
 		}
 	})
 }
+
+
+// TestCompositeAccessEntryPointMatrix keeps Array and String permission
+// behavior aligned across ordinary, executable, mutation, and Slice APIs.
+func TestCompositeAccessEntryPointMatrix(t *testing.T) {
+	modes := []struct {
+		name string
+		access Access
+		readable, writable, executable, sliceable bool
+	}{
+		{name: "read-write", access: ReadWrite, readable: true, writable: true, executable: true, sliceable: true},
+		{name: "read-only", access: ReadOnly, readable: true, sliceable: true},
+		{name: "execute-only", access: ExecuteOnly, executable: true},
+		{name: "no-access", access: NoAccess},
+	}
+
+	for _, mode := range modes {
+		t.Run("array/"+mode.name, func(t *testing.T) {
+			value := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(7)}})
+			if err := value.SetAccess(mode.access); err != nil { t.Fatal(err) }
+			_, getErr := value.Get(0)
+			_, valuesErr := value.Values()
+			_, execErr := value.ExecutableValues()
+			putErr := value.Put(0, Object{Kind: IntegerKind, Value: int64(8)})
+			_, sliceErr := value.Slice(0, 1)
+			if (getErr == nil) != mode.readable { t.Errorf("Get allowed=%v, want %v (err=%v)", getErr == nil, mode.readable, getErr) }
+			if (valuesErr == nil) != mode.readable { t.Errorf("Values allowed=%v, want %v (err=%v)", valuesErr == nil, mode.readable, valuesErr) }
+			if (execErr == nil) != mode.executable { t.Errorf("ExecutableValues allowed=%v, want %v (err=%v)", execErr == nil, mode.executable, execErr) }
+			if (putErr == nil) != mode.writable { t.Errorf("Put allowed=%v, want %v (err=%v)", putErr == nil, mode.writable, putErr) }
+			if (sliceErr == nil) != mode.sliceable { t.Errorf("Slice allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr) }
+			if got := value.Len(); got != 1 { t.Errorf("Len = %d, want 1", got) }
+			if value.Access() != mode.access { t.Errorf("Access = %v, want %v", value.Access(), mode.access) }
+		})
+
+		t.Run("string/"+mode.name, func(t *testing.T) {
+			value := NewString([]byte("x"))
+			if err := value.SetAccess(mode.access); err != nil { t.Fatal(err) }
+			_, getErr := value.Get(0)
+			_, bytesErr := value.Bytes()
+			_, execErr := value.ExecutableBytes()
+			putErr := value.Put(0, 'y')
+			_, sliceErr := value.Slice(0, 1)
+			if (getErr == nil) != mode.readable { t.Errorf("Get allowed=%v, want %v (err=%v)", getErr == nil, mode.readable, getErr) }
+			if (bytesErr == nil) != mode.readable { t.Errorf("Bytes allowed=%v, want %v (err=%v)", bytesErr == nil, mode.readable, bytesErr) }
+			if (execErr == nil) != mode.executable { t.Errorf("ExecutableBytes allowed=%v, want %v (err=%v)", execErr == nil, mode.executable, execErr) }
+			if (putErr == nil) != mode.writable { t.Errorf("Put allowed=%v, want %v (err=%v)", putErr == nil, mode.writable, putErr) }
+			if (sliceErr == nil) != mode.sliceable { t.Errorf("Slice allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr) }
+			if got := value.Len(); got != 1 { t.Errorf("Len = %d, want 1", got) }
+			if value.Access() != mode.access { t.Errorf("Access = %v, want %v", value.Access(), mode.access) }
+		})
+	}
+}
