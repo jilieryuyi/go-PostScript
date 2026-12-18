@@ -386,3 +386,15 @@
 - [x] Archive increment plan, development log, status, and Parser coverage note.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; no executable Go environment is currently available because GitHub DNS resolution fails.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+### Increment 133 — Lexer hexadecimal primitive boundaries
+
+- [x] Audit existing hexadecimal helper coverage in `TestHexDecode`.
+- [x] Cover `isHex` decimal / uppercase / lowercase digits and invalid boundary bytes.
+- [x] Cover all 16 `hexValue` nibble mappings in both letter cases.
+- [x] Cover `lower` for A–Z and unchanged lowercase, digits, whitespace, and high bytes.
+- [x] Cover empty `hexDecode`, invalid high and low nibbles, and short / excess input.
+- [x] Reuse `lexer/lexer_test.go`; no new test file or production change.
+- [x] Archive increment plan and update status / log / coverage note.
+- [ ] Run gofmt, focused Lexer tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
