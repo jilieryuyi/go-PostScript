@@ -2169,3 +2169,13 @@
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
 
 - Increment 275 CI inspection: Runner Diagnostic run `50344829576` (job `155306561278`) and Go CI run `50344829117` (job `155306564631`) both failed with no steps or log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
+
+### Increment 276 — execution-marker metadata validation
+- Audited marker dispatch and scope scheduling; non-nil malformed marker metadata could bypass nil guards, unknown marker kinds were rejected only during dispatch, and invalid repeat counts could silently look completed.
+- Added shared `validateExecutionMarker` to enforce supported marker kinds, a ProcedureKind procedure payload, and positive repeat remaining counts. Applied validation before scope scheduling and before interpreter budget consumption/dispatch.
+- Added table-driven malformed-metadata tests and an interpreter regression test for unknown-marker error handling, execution backing-slot cleanup, and context stack pointer restoration.
+- Tests remain in `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-19-vm-execution-marker-validation-increment-276.md`.
+- Production commit: `f5d78db4cd3d0c4a89145b5ca37d055d33ea4d95`.
+- Test commit: `77ffe710c779b35cab90762483d73e13ab5beaa9`.
+- gofmt and Go tests have not yet been executed; no passing result is claimed.
