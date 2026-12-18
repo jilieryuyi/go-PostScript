@@ -2205,3 +2205,13 @@
 - 测试提交：`178d3e8c4b241321e9e4d6952549c6f045baa415`。
 
 - [x] Increment 343 CI diagnosis: Go CI run `50371212127` and Runner Diagnostic run `50371211926` failed with empty steps/logs; no Go test command ran.
+
+
+## Increment 365 — Dictionary snapshot stability across copy and key lifecycle
+- [x] Audit existing Entries snapshot, CopyFrom, Delete, and reinsertion coverage.
+- [x] Add one grouped regression test to existing object/object_test.go; no new test file.
+- [x] Verify snapshots captured before CopyFrom, after CopyFrom, and after Delete/reinsert retain their own contents and insertion order.
+- [x] Verify caller mutation/append of an older snapshot does not affect later snapshots or the live dictionary.
+- [ ] Run gofmt, focused Dictionary tests, and go test ./...; runtime validation remains unverified.
+- [x] Archive plan at docs/plans/2026-12-19-dictionary-snapshot-mutation-epochs-increment-365.md.
+- [ ] Test commit and CI diagnostics pending.
