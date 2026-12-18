@@ -2534,3 +2534,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI 状态待检查；Runner 故障不阻塞后续开发。
 
 - Increment 268 CI：Go CI run `50342298449`（job `155297781579`）和 Runner Diagnostic run `50342298527`（job `155297781628`）均失败且 steps 为空，没有执行测试步骤。gofmt、定向 VM 测试和 `go test ./...` 仍未验证，不宣称通过。
+
+
+### Increment 269 — 执行预算与调度容量边界
+- [x] 增加嵌套 loop/stopped 场景下执行预算耗尽的回归测试。
+- [x] 验证返回 ErrExecutionLimit、执行栈底层活动槽位清零、字典栈深度保持初始值。
+- [x] 增加 loop 调度容量不足的回归测试。
+- [x] 验证 ErrStackOverflow 在消费 procedure 操作数之前返回；执行栈清空，字典作用域不变。
+- [x] 测试集中在现有 vm/vm_test.go，没有新增测试文件；审查路径无需修改生产代码。
+- [x] 计划归档至 docs/plans/2026-12-19-vm-budget-capacity-boundaries-increment-269.md。
+- [ ] gofmt、定向 VM 测试和 go test ./... 等待实际执行。
+- [ ] CI job/steps 状态待检查。
