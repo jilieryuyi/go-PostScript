@@ -5505,3 +5505,37 @@ func TestParseRejectsTokensAfterEOFAtEOFPosition(t *testing.T) {
 		t.Errorf("parser cursor after cached error = %d, want unchanged 2", p.pos)
 	}
 }
+
+
+func TestNewDetachesTokenSliceAndTokenMetadata(t *testing.T) {
+	valuePosition := lexer.Position{Offset: 3, Line: 1, Column: 4}
+	eofPosition := lexer.Position{Offset: 4, Line: 1, Column: 5}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Text: "7", Value: int64(7), Start: valuePosition, End: eofPosition},
+		{Kind: lexer.EOF, Start: eofPosition, End: eofPosition},
+	}
+	p := New(tokens)
+
+	// Mutate the caller-owned token slice and the token structs themselves.
+	tokens[0].Kind = lexer.Illegal
+	tokens[0].Text = "corrupted"
+	tokens[0].Value = "not an integer"
+	tokens[0].Start = lexer.Position{Offset: 99, Line: 9, Column: 9}
+	tokens[1] = lexer.Token{Kind: lexer.Integer, Value: int64(99)}
+	tokens[0] = lexer.Token{Kind: lexer.Illegal}
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() after caller token mutation = %v, want success from detached snapshot", err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("node count = %d, want 1", len(program.Nodes))
+	}
+	node := program.Nodes[0]
+	if node.Kind != AtomNode || node.Token.Kind != lexer.Integer || node.Token.Value != int64(7) {
+		t.Fatalf("parsed node = %#v, want original integer token with value 7", node)
+	}
+	if node.Token.Text != "7" || node.Token.Start != valuePosition || node.Token.End != eofPosition {
+		t.Errorf("parsed token metadata = text %q, start %+v, end %+v; want original metadata", node.Token.Text, node.Token.Start, node.Token.End)
+	}
+}
