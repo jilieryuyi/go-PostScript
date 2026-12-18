@@ -10113,3 +10113,77 @@ func TestArraySnapshotsPreserveStringPayloadIdentity(t *testing.T) {
 	}
 }
 
+
+
+func TestArraySnapshotsPreserveStructuralChildrenSharing(t *testing.T) {
+	array := ArrayFrom([]Object{
+		{
+			Kind: ArrayKind,
+			Children: []Object{
+				{Kind: IntegerKind, Value: int64(1)},
+				{Kind: IntegerKind, Value: int64(2)},
+			},
+		},
+	})
+	values, err := array.Values()
+	if err != nil {
+		t.Fatalf("Array.Values: %v", err)
+	}
+	if len(values) != 1 || len(values[0].Children) != 2 {
+		t.Fatalf("Values snapshot = %#v", values)
+	}
+
+	// The outer Object slot is detached, but its structural Children remain
+	// shallow-shared with the Array's stored Object.
+	values[0] = Object{Kind: IntegerKind, Value: int64(99)}
+	stored, err := array.Get(0)
+	if err != nil || stored.Kind != ArrayKind || len(stored.Children) != 2 {
+		t.Fatalf("replacing snapshot slot changed Array: %#v err=%v", stored, err)
+	}
+	values[0] = stored
+	values[0].Children[0].Value = int64(10)
+	if got, err := array.Get(0); err != nil || got.Children[0].Value != int64(10) {
+		t.Fatalf("child mutation through Values not shared: %#v err=%v", got, err)
+	}
+	values[0].Children[1] = Object{Kind: BooleanKind, Value: true}
+	if got, err := array.Get(0); err != nil || got.Children[1].Kind != BooleanKind || got.Children[1].Value != true {
+		t.Fatalf("child slot replacement through Values not shared: %#v err=%v", got, err)
+	}
+
+	if err := array.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("Array.SetAccess(ExecuteOnly): %v", err)
+	}
+	if _, err := array.Values(); err == nil {
+		t.Fatal("Values succeeded for ExecuteOnly Array")
+	}
+	executable, err := array.ExecutableValues()
+	if err != nil {
+		t.Fatalf("Array.ExecutableValues: %v", err)
+	}
+	if len(executable) != 1 || executable[0].Kind != ArrayKind || len(executable[0].Children) != 2 {
+		t.Fatalf("ExecutableValues snapshot = %#v", executable)
+	}
+	executable[0].Children[0].Value = int64(20)
+	if got, err := array.ExecutableValues(); err != nil || got[0].Children[0].Value != int64(20) {
+		t.Fatalf("ExecutableValues child mutation not shared: %#v err=%v", got, err)
+	}
+	executable[0] = Object{Kind: NullKind}
+	if got, err := array.ExecutableValues(); err != nil || got[0].Kind != ArrayKind {
+		t.Fatalf("replacing executable snapshot slot changed Array: %#v err=%v", got, err)
+	}
+
+	if err := array.SetAccess(NoAccess); err != nil {
+		t.Fatalf("Array.SetAccess(NoAccess): %v", err)
+	}
+	if _, err := array.Values(); err == nil {
+		t.Fatal("Values succeeded for NoAccess Array")
+	}
+	if _, err := array.ExecutableValues(); err == nil {
+		t.Fatal("ExecutableValues succeeded for NoAccess Array")
+	}
+	// Structural child storage has no independent runtime ACL; restricting
+	// the Array blocks snapshot access without rewriting the child objects.
+	if executable[0].Kind != NullKind || executable[0].Value != nil {
+		t.Fatalf("detached executable slot changed unexpectedly: %#v", executable[0])
+	}
+}
