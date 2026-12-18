@@ -3194,3 +3194,106 @@ func TestDictionaryDeleteUsesCanonicalSignedZeroAliases(t *testing.T) {
 		}
 	})
 }
+
+
+func TestDictionaryDeleteAfterInterleavedNumericAliasUpdates(t *testing.T) {
+	dictionary, err := NewDictionary(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	integerSeven := Object{Kind: IntegerKind, Value: int64(7)}
+	realSeven := Object{Kind: RealKind, Value: float64(7)}
+	integerMinusNine := Object{Kind: IntegerKind, Value: int64(-9)}
+	realMinusNine := Object{Kind: RealKind, Value: float64(-9)}
+	adjacentInteger := Object{Kind: IntegerKind, Value: int64((1 << 53) + 1)}
+	roundedReal := Object{Kind: RealKind, Value: float64(1 << 53)}
+	nameA := Object{Kind: LiteralNameKind, Value: "a"}
+	nameB := Object{Kind: LiteralNameKind, Value: "b"}
+
+	put := func(key Object, value string) {
+		t.Helper()
+		if err := dictionary.Put(key, Object{Kind: StringKind, Value: value}); err != nil {
+			t.Fatalf("Put(%#v): %v", key, err)
+		}
+	}
+	assertValue := func(label string, key Object, want string) {
+		t.Helper()
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != want {
+			t.Fatalf("%s Get(%#v) = %#v found=%v err=%v, want %q", label, key, got, found, err, want)
+		}
+	}
+
+	put(integerSeven, "seven-first")
+	put(nameA, "a-value")
+	put(realSeven, "seven-replaced")
+	put(integerMinusNine, "minus-nine-first")
+	put(nameB, "b-value")
+	put(realMinusNine, "minus-nine-replaced")
+	put(adjacentInteger, "adjacent-integer")
+	put(roundedReal, "rounded-real")
+
+	if dictionary.Len() != 7 {
+		t.Fatalf("Len after alias replacements and distinct boundary inserts = %d, want 7", dictionary.Len())
+	}
+	assertValue("positive alias via Integer", integerSeven, "seven-replaced")
+	assertValue("positive alias via Real", realSeven, "seven-replaced")
+	assertValue("negative alias via Integer", integerMinusNine, "minus-nine-replaced")
+	assertValue("negative alias via Real", realMinusNine, "minus-nine-replaced")
+
+	wantInitial := []Entry{
+		{Key: integerSeven, Value: Object{Kind: StringKind, Value: "seven-replaced"}},
+		{Key: nameA, Value: Object{Kind: StringKind, Value: "a-value"}},
+		{Key: integerMinusNine, Value: Object{Kind: StringKind, Value: "minus-nine-replaced"}},
+		{Key: nameB, Value: Object{Kind: StringKind, Value: "b-value"}},
+		{Key: adjacentInteger, Value: Object{Kind: StringKind, Value: "adjacent-integer"}},
+		{Key: roundedReal, Value: Object{Kind: StringKind, Value: "rounded-real"}},
+	}
+	if got := dictionary.Entries(); !reflect.DeepEqual(got, wantInitial) {
+		t.Fatalf("Entries after alias replacements = %#v, want %#v", got, wantInitial)
+	}
+
+	deleted, found, err := dictionary.Delete(realSeven)
+	if err != nil || !found || deleted.Value != "seven-replaced" {
+		t.Fatalf("Delete(Real 7) = %#v found=%v err=%v", deleted, found, err)
+	}
+	deleted, found, err = dictionary.Delete(integerMinusNine)
+	if err != nil || !found || deleted.Value != "minus-nine-replaced" {
+		t.Fatalf("Delete(Integer -9) = %#v found=%v err=%v", deleted, found, err)
+	}
+	wantSurvivors := []Entry{
+		{Key: nameA, Value: Object{Kind: StringKind, Value: "a-value"}},
+		{Key: nameB, Value: Object{Kind: StringKind, Value: "b-value"}},
+		{Key: adjacentInteger, Value: Object{Kind: StringKind, Value: "adjacent-integer"}},
+		{Key: roundedReal, Value: Object{Kind: StringKind, Value: "rounded-real"}},
+	}
+	if got := dictionary.Entries(); !reflect.DeepEqual(got, wantSurvivors) {
+		t.Fatalf("Entries after deleting aliases = %#v, want %#v", got, wantSurvivors)
+	}
+	assertValue("adjacent Integer survives alias deletes", adjacentInteger, "adjacent-integer")
+	assertValue("rounded Real survives alias deletes", roundedReal, "rounded-real")
+
+	put(realSeven, "seven-reinserted")
+	assertValue("reinserted alias via Integer", integerSeven, "seven-reinserted")
+	assertValue("reinserted alias via Real", realSeven, "seven-reinserted")
+	wantReinserted := append(append([]Entry(nil), wantSurvivors...),
+		Entry{Key: realSeven, Value: Object{Kind: StringKind, Value: "seven-reinserted"}},
+	)
+	if got := dictionary.Entries(); !reflect.DeepEqual(got, wantReinserted) {
+		t.Fatalf("Entries after alias reinsertion = %#v, want %#v", got, wantReinserted)
+	}
+
+	deleted, found, err = dictionary.Delete(roundedReal)
+	if err != nil || !found || deleted.Value != "rounded-real" {
+		t.Fatalf("Delete(rounded Real) = %#v found=%v err=%v", deleted, found, err)
+	}
+	assertValue("adjacent Integer after rounded Real deletion", adjacentInteger, "adjacent-integer")
+	if got := dictionary.Entries(); !reflect.DeepEqual(got, []Entry{
+		{Key: nameA, Value: Object{Kind: StringKind, Value: "a-value"}},
+		{Key: nameB, Value: Object{Kind: StringKind, Value: "b-value"}},
+		{Key: adjacentInteger, Value: Object{Kind: StringKind, Value: "adjacent-integer"}},
+		{Key: realSeven, Value: Object{Kind: StringKind, Value: "seven-reinserted"}},
+	}) {
+		t.Fatalf("Entries after deleting rounded Real = %#v", got)
+	}
+}
