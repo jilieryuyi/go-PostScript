@@ -4729,4 +4729,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 复用 object/object_test.go，无新增测试文件、无生产代码修改。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-normalized-capacity-increment-417.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
-- [ ] Push CI 待检查；CI 失败不阻塞后续开发。
+- [x] Push CI 已检查：Go CI Run 50391790287 与 Runner Diagnostic Run 50391790319 均 completed/failure；Go CI Job 155471406459、Runner Job 155471406058 均 steps=null，combined status 无 checks。未获得 Go 测试日志，不能据此认定代码测试失败或通过；gofmt/测试执行仍未验证。CI 故障不阻塞后续开发。
