@@ -1531,3 +1531,15 @@
 - [ ] CI status for the test commit remains to be checked; runner failures do not block further work.
 
 - [x] CI checked for test commit `83c50a72922e72bad80d24a7bfbc760264dfe195`: Go CI run 50340834943 and Runner Diagnostic run 50340834915 failed with empty job-step lists. No Go tests ran; local formatting/tests remain unverified.
+
+
+## Increment 266 — consistent visible execution-stack semantics
+- [x] Audited Adobe's operator definitions: `countexecstack` counts execution objects; `execstack` returns a prefix subarray with bottommost at index 0 and topmost at index n-1.
+- [x] Added `visibleExecutionStackSnapshot` to filter private repeat/loop/stopped bookkeeping markers.
+- [x] Updated both `countexecstack` and `execstack` to use the same visible-object sequence, ensuring the reported count equals the returned subarray length.
+- [x] Added coverage for all three private marker kinds, count/subarray agreement, ordering, and execution-stack immutability.
+- [x] Added coverage proving the returned prefix subarray shares backing storage with the caller-provided array.
+- [x] Kept tests in existing `vm/vm_test.go`; no additional test file.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-visible-execstack-semantics-increment-266.md`.
+- [ ] gofmt, focused VM tests, and `go test ./...` remain unexecuted; Go is installed but no checkout is available and github.com DNS lookup fails. No passing test claim is made.
+- [ ] CI result to be recorded after workflow inspection; runner failures remain non-blocking.
