@@ -189,3 +189,11 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Push workflow runs：[{"id":50290540970,"status":"queued","conclusion":null}]。
 - Combined commit status：无 status checks。
 - 未获得 Go 测试日志；gofmt、go test ./parser、go test ./... 和 coverprofile 仍待实际执行。
+
+
+### Increment 105 — CI Job 复核
+
+- Go CI Run `50290540970`（#1623），Job `155119308419`：failure。
+- Jobs API 返回 `steps=null`、`logs_url=null`；单独查询 Job steps 返回空数组。
+- 未获得 Go 命令或测试日志，因此不能将该 failure 归因为代码测试失败，也不能声明测试通过。
+- gofmt、go test ./parser、go test ./... 和 coverprofile 继续标记为未验证；CI Runner 问题不阻塞后续增量。
