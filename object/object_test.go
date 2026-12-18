@@ -7504,3 +7504,64 @@ func TestDictionaryCopyFromKeepsParentAndAliasedChildAccessIndependent(t *testin
 		t.Fatalf("replacement changed access isolation: old=%v new=%v", child.Access(), replacement.Access())
 	}
 }
+
+
+// TestDictionaryCopyFromPreservesArrayAndStringSliceViews verifies CopyFrom
+// retains runtime slice-view identity, shared backing storage, and independent
+// access state for each view and its original composite.
+func TestDictionaryCopyFromPreservesArrayAndStringSliceViews(t *testing.T) {
+	array := ArrayFrom([]Object{
+		{Kind: IntegerKind, Value: int64(1)},
+		{Kind: IntegerKind, Value: int64(2)},
+		{Kind: IntegerKind, Value: int64(3)},
+	})
+	arrayView, err := array.Slice(1, 3)
+	if err != nil { t.Fatalf("Array.Slice: %v", err) }
+	stringValue := NewString([]byte("abcd"))
+	stringView, err := stringValue.Slice(1, 3)
+	if err != nil { t.Fatalf("String.Slice: %v", err) }
+
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	destination, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	arrayKey := Object{Kind: LiteralNameKind, Value: "array-view"}
+	stringKey := Object{Kind: LiteralNameKind, Value: "string-view"}
+	if err := source.Put(arrayKey, Object{Kind: ArrayKind, Value: arrayView}); err != nil { t.Fatal(err) }
+	if err := source.Put(stringKey, Object{Kind: StringKind, Value: stringView}); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom: %v", err) }
+
+	arrayObject, found, err := destination.Get(arrayKey)
+	if err != nil || !found { t.Fatalf("Get Array view: found=%v err=%v", found, err) }
+	copiedArrayView, ok := arrayObject.Value.(*Array)
+	if !ok || copiedArrayView != arrayView { t.Fatalf("Array view identity = %p (%T), want %p", copiedArrayView, arrayObject.Value, arrayView) }
+	stringObject, found, err := destination.Get(stringKey)
+	if err != nil || !found { t.Fatalf("Get String view: found=%v err=%v", found, err) }
+	copiedStringView, ok := stringObject.Value.(*String)
+	if !ok || copiedStringView != stringView { t.Fatalf("String view identity = %p (%T), want %p", copiedStringView, stringObject.Value, stringView) }
+
+	// Mutate through copied views and observe the shared backing storage.
+	if err := copiedArrayView.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatalf("write Array view: %v", err) }
+	arrayValue, err := array.Get(1)
+	if err != nil || arrayValue.Value != int64(20) { t.Fatalf("original Array after view write = %#v, err=%v; want 20", arrayValue, err) }
+	if err := copiedStringView.Put(0, 'X'); err != nil { t.Fatalf("write String view: %v", err) }
+	stringByte, err := stringValue.Get(1)
+	if err != nil || stringByte != 'X' { t.Fatalf("original String after view write = %q, err=%v; want X", stringByte, err) }
+
+	// Restricting the view is local: the original composite retains its
+	// independent access mode, while both references to the view see its mode.
+	if err := copiedArrayView.SetAccess(ReadOnly); err != nil { t.Fatalf("restrict Array view: %v", err) }
+	if err := copiedStringView.SetAccess(ExecuteOnly); err != nil { t.Fatalf("restrict String view: %v", err) }
+	if arrayView.Access() != ReadOnly || array.Access() != ReadWrite {
+		t.Fatalf("Array view/original access = %v/%v, want ReadOnly/ReadWrite", arrayView.Access(), array.Access())
+	}
+	if stringView.Access() != ExecuteOnly || stringValue.Access() != ReadWrite {
+		t.Fatalf("String view/original access = %v/%v, want ExecuteOnly/ReadWrite", stringView.Access(), stringValue.Access())
+	}
+	if _, err := copiedArrayView.Get(0); err != nil { t.Fatalf("ReadOnly Array view should remain readable: %v", err) }
+	if err := copiedArrayView.Put(0, Object{Kind: IntegerKind, Value: int64(21)}); err == nil { t.Fatal("ReadOnly Array view allowed write") }
+	if _, err := copiedStringView.Get(0); err == nil { t.Fatal("ExecuteOnly String view allowed read") }
+	if _, err := copiedStringView.ExecutableBytes(); err != nil { t.Fatalf("ExecuteOnly String view should remain executable: %v", err) }
+	if err := array.Put(1, Object{Kind: IntegerKind, Value: int64(22)}); err != nil { t.Fatalf("original Array access was changed by view restriction: %v", err) }
+	if err := stringValue.Put(1, 'Y'); err != nil { t.Fatalf("original String access was changed by view restriction: %v", err) }
+}
