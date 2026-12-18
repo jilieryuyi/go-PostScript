@@ -63,96 +63,284 @@ func (r *OperatorRegistry) Execute(name string, context *ExecutionContext) error
 }
 
 // NewStandardOperatorRegistry creates the initial core operator set.
-func NewStandardOperatorRegistry() *OperatorRegistry {
+func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	registry := NewOperatorRegistry()
-	_ = registry.Register("dup", operatorDup)
-	_ = registry.Register("exch", operatorExch)
-	_ = registry.Register("pop", operatorPop)
-	_ = registry.Register("clear", operatorClear)
-	_ = registry.Register("count", operatorCount)
-	_ = registry.Register("countdictstack", operatorCountDictStack)
-	_ = registry.Register("dictstack", operatorDictStack)
-	_ = registry.Register("cleardictstack", operatorClearDictStack)
-	_ = registry.Register("countexecstack", operatorCountExecStack)
-	_ = registry.Register("execstack", operatorExecStack)
-	_ = registry.Register("add", operatorAdd)
-	_ = registry.Register("sub", operatorSub)
-	_ = registry.Register("mul", operatorMul)
-	_ = registry.Register("div", operatorDiv)
-	_ = registry.Register("idiv", operatorIDiv)
-	_ = registry.Register("mod", operatorMod)
-	_ = registry.Register("dict", operatorDict)
-	_ = registry.Register("def", operatorDef)
-	_ = registry.Register("begin", operatorBegin)
-	_ = registry.Register("end", operatorEnd)
-	_ = registry.Register("currentdict", operatorCurrentDict)
-	_ = registry.Register("load", operatorLoad)
-	_ = registry.Register("store", operatorStore)
-	_ = registry.Register("where", operatorWhere)
-	_ = registry.Register("systemdict", operatorSystemDict)
-	_ = registry.Register("userdict", operatorUserDict)
-	_ = registry.Register("exec", operatorExec)
-	_ = registry.Register("cvs", operatorCVS)
-	_ = registry.Register("cvrs", operatorCVRS)
-	_ = registry.Register("bind", operatorBind)
-	_ = registry.Register("if", operatorIf)
-	_ = registry.Register("ifelse", operatorIfElse)
-	_ = registry.Register("repeat", operatorRepeat)
-	_ = registry.Register("loop", operatorLoop)
-	_ = registry.Register("exit", operatorExit)
-	_ = registry.Register("stop", operatorStop)
-	_ = registry.Register("stopped", operatorStopped)
-	_ = registry.Register("array", operatorArray)
-	_ = registry.Register("length", operatorLength)
-	_ = registry.Register("maxlength", operatorMaxLength)
-	_ = registry.Register("known", operatorKnown)
-	_ = registry.Register("undef", operatorUndef)
-	_ = registry.Register("get", operatorGet)
-	_ = registry.Register("put", operatorPut)
-	_ = registry.Register("aload", operatorAload)
-	_ = registry.Register("astore", operatorAstore)
-	_ = registry.Register("copy", operatorCopy)
-	_ = registry.Register("index", operatorIndex)
-	_ = registry.Register("roll", operatorRoll)
-	_ = registry.Register("mark", operatorMark)
-	_ = registry.Register("cleartomark", operatorClearToMark)
-	_ = registry.Register("counttomark", operatorCountToMark)
-	_ = registry.Register("string", operatorString)
-	_ = registry.Register("getinterval", operatorGetInterval)
-	_ = registry.Register("putinterval", operatorPutInterval)
-	_ = registry.Register("search", operatorSearch)
-	_ = registry.Register("anchorsearch", operatorAnchorSearch)
-	_ = registry.Register("eq", operatorEqual)
-	_ = registry.Register("ne", operatorNotEqual)
-	_ = registry.Register("lt", operatorLessThan)
-	_ = registry.Register("le", operatorLessEqual)
-	_ = registry.Register("gt", operatorGreaterThan)
-	_ = registry.Register("ge", operatorGreaterEqual)
-	_ = registry.Register("and", operatorAnd)
-	_ = registry.Register("or", operatorOr)
-	_ = registry.Register("xor", operatorXor)
-	_ = registry.Register("not", operatorNot)
-	_ = registry.Register("bitshift", operatorBitshift)
-	_ = registry.Register("neg", operatorNeg)
-	_ = registry.Register("abs", operatorAbs)
-	_ = registry.Register("ceiling", operatorCeiling)
-	_ = registry.Register("floor", operatorFloor)
-	_ = registry.Register("round", operatorRound)
-	_ = registry.Register("truncate", operatorTruncate)
-	_ = registry.Register("sqrt", operatorSqrt)
-	_ = registry.Register("ln", operatorLn)
-	_ = registry.Register("log", operatorLog)
-	_ = registry.Register("sin", operatorSin)
-	_ = registry.Register("cos", operatorCos)
-	_ = registry.Register("type", operatorType)
-	_ = registry.Register("readonly", operatorReadOnly)
-	_ = registry.Register("executeonly", operatorExecuteOnly)
-	_ = registry.Register("noaccess", operatorNoAccess)
-	_ = registry.Register("cvx", operatorCvx)
-	_ = registry.Register("cvlit", operatorCvlit)
-	_ = registry.Register("cvi", operatorCvi)
-	_ = registry.Register("cvr", operatorCvr)
-	_ = registry.Register("cvn", operatorCvn)
+	if err := registry.Register("dup", operatorDup); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("exch", operatorExch); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("pop", operatorPop); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("clear", operatorClear); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("count", operatorCount); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("countdictstack", operatorCountDictStack); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("dictstack", operatorDictStack); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("cleardictstack", operatorClearDictStack); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("countexecstack", operatorCountExecStack); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("execstack", operatorExecStack); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("add", operatorAdd); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("sub", operatorSub); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("mul", operatorMul); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("div", operatorDiv); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("idiv", operatorIDiv); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("mod", operatorMod); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("dict", operatorDict); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("def", operatorDef); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("begin", operatorBegin); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("end", operatorEnd); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("currentdict", operatorCurrentDict); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("load", operatorLoad); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("store", operatorStore); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("where", operatorWhere); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("systemdict", operatorSystemDict); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("userdict", operatorUserDict); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("exec", operatorExec); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("cvs", operatorCVS); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("cvrs", operatorCVRS); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("bind", operatorBind); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("if", operatorIf); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("ifelse", operatorIfElse); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("repeat", operatorRepeat); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("loop", operatorLoop); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("exit", operatorExit); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("stop", operatorStop); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("stopped", operatorStopped); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("array", operatorArray); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("length", operatorLength); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("maxlength", operatorMaxLength); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("known", operatorKnown); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("undef", operatorUndef); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("get", operatorGet); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("put", operatorPut); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("aload", operatorAload); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("astore", operatorAstore); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("copy", operatorCopy); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("index", operatorIndex); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("roll", operatorRoll); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("mark", operatorMark); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("cleartomark", operatorClearToMark); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("counttomark", operatorCountToMark); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("string", operatorString); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("getinterval", operatorGetInterval); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("putinterval", operatorPutInterval); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("search", operatorSearch); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("anchorsearch", operatorAnchorSearch); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("eq", operatorEqual); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("ne", operatorNotEqual); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("lt", operatorLessThan); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("le", operatorLessEqual); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("gt", operatorGreaterThan); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("ge", operatorGreaterEqual); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("and", operatorAnd); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("or", operatorOr); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("xor", operatorXor); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("not", operatorNot); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("bitshift", operatorBitshift); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("neg", operatorNeg); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("abs", operatorAbs); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("ceiling", operatorCeiling); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("floor", operatorFloor); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("round", operatorRound); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("truncate", operatorTruncate); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("sqrt", operatorSqrt); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("ln", operatorLn); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("log", operatorLog); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("sin", operatorSin); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("cos", operatorCos); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("type", operatorType); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("readonly", operatorReadOnly); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("executeonly", operatorExecuteOnly); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("noaccess", operatorNoAccess); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("cvx", operatorCvx); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("cvlit", operatorCvlit); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("cvi", operatorCvi); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("cvr", operatorCvr); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("cvn", operatorCvn); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	return registry, nil
+}
+
+
+// NewStandardOperatorRegistry creates the core operator set. The checked
+// constructor is used internally so invalid built-in definitions cannot be
+// silently ignored. A failure indicates a programming error in this fixed set.
+func NewStandardOperatorRegistry() *OperatorRegistry {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		panic(err)
+	}
 	return registry
 }
 
