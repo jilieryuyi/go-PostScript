@@ -1056,3 +1056,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：0459096757dad080cb373262f1e438e7a71ae46f。
+
+ 
+## 2026-12-18 BOS array executable attribute locality — Increment 154
+
+- [x] 新增 TestParseBOSArrayExecutableAttributesRemainLocal，覆盖 BOS wrapper、Type 9 根数组、嵌套 Type 9 数组及 Atom 子节点。
+- [x] 验证 BOS wrapper 可执行属性不会传递给引用数组。
+- [x] 验证数组自身属性不会污染嵌套数组、字面名称或同级可执行名称。
+- [x] 验证 literal / executable Name 映射及 AST 结构。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-array-executable-locality-increment-154.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：3d5152e410f1d55fcc4a01e4daa687a54ac7ea1a。
