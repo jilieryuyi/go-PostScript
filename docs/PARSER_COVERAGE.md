@@ -345,3 +345,11 @@
 - Covers executable vs literal semantics and confirms child execution flags are not inherited from composite parents.
 - Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-composite-executable-locality-increment-153.md.
 - Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+ 
+### Increment 154 — BOS array executable attribute locality
+
+- Added TestParseBOSArrayExecutableAttributesRemainLocal for BOS wrapper and nested Type 9 array executable-attribute locality.
+- Covers nested array, literal name, and executable name mapping without parent/child attribute leakage.
+- Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-bos-array-executable-locality-increment-154.md.
+- Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
