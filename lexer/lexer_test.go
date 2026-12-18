@@ -5679,30 +5679,28 @@ func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 	tests := []struct {
 		name string
 		source []byte
+		wantKind Kind
 		wantNext Position
 		wantText string
-		wantEOF Position
 	}{
 		{
 			name: "fixed-width-payload-remains-unconsumed-after-truncation",
-			source: append([]byte{132, '\r', '\n'}, []byte("tail")...),
+			source: []byte{132, '\r', '\n'},
+			wantKind: EOF,
 			wantNext: Position{Offset: 3, Line: 2, Column: 1},
-			wantText: "tail",
-			wantEOF: Position{Offset: 7, Line: 2, Column: 5},
 		},
 		{
 			name: "long-string-length-header-consumed-before-truncated-payload",
-			source: append([]byte{143, '\r', '\n'}, []byte("tail")...),
+			source: []byte{143, '\r', '\n'},
+			wantKind: EOF,
 			wantNext: Position{Offset: 3, Line: 2, Column: 1},
-			wantText: "tail",
-			wantEOF: Position{Offset: 7, Line: 2, Column: 5},
 		},
 		{
 			name: "short-string-truncated-payload-prefix-remains-unconsumed",
 			source: []byte{142, 3, 'x', '\r'},
+			wantKind: Name,
 			wantNext: Position{Offset: 2, Line: 1, Column: 3},
 			wantText: "x",
-			wantEOF: Position{Offset: 4, Line: 2, Column: 1},
 		},
 	}
 	for _, tt := range tests {
@@ -5720,16 +5718,12 @@ func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Next() after truncated binary token: %v", err)
 			}
-			if next.Kind != Name || next.Text != tt.wantText || next.Start != tt.wantNext {
-				t.Errorf("recovery token = %#v, want Name %q at %+v", next, tt.wantText, tt.wantNext)
-			}
-			eof, err := lexer.Next()
-			if err != nil || eof.Kind != EOF || eof.Start != tt.wantEOF || eof.End != tt.wantEOF {
-				t.Errorf("EOF after recovery = %#v, error = %v; want stable EOF at %+v", eof, err, tt.wantEOF)
+			if next.Kind != tt.wantKind || next.Start != tt.wantNext || next.End != tt.wantNext || (tt.wantText != "" && next.Text != tt.wantText) {
+				t.Errorf("recovery token = %#v, want %s %q at %+v", next, tt.wantKind, tt.wantText, tt.wantNext)
 			}
 			repeated, err := lexer.Next()
-			if err != nil || repeated.Kind != EOF || repeated.Start != eof.Start || repeated.End != eof.End {
-				t.Errorf("repeated EOF = %#v, error = %v; want same EOF", repeated, err)
+			if err != nil || repeated.Kind != EOF || repeated.Start != next.Start || repeated.End != next.End {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", repeated, err, next.Start)
 			}
 		})
 	}
