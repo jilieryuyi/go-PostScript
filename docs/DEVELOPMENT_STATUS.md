@@ -4014,3 +4014,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run `50375954740` 与 Runner Diagnostic run `50375955034` 均失败；Go CI Job `test` 显示 `runner_id=0`、`runner_name=""`、`steps=[]`。
 - [x] 无 Runner 分配、无执行步骤和测试输出，归类为 CI 基础设施故障，不作为代码测试结果，不阻塞开发。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+
+### Increment 363 — Empty Composite Snapshot 语义
+- [x] 在既有 `object/object_test.go` 增加零长度快照测试，无新增测试文件、无生产代码改动。
+- [x] Array.Values 在 ReadWrite/ReadOnly 下对空数组及零长度视图成功，ExecuteOnly/NoAccess 下拒绝。
+- [x] Array.ExecutableValues 在 ReadWrite/ExecuteOnly 下对空数组成功，ReadOnly/NoAccess 下拒绝。
+- [x] String.Bytes 在 ReadWrite/ReadOnly 下对空字符串及零长度视图成功，ExecuteOnly/NoAccess 下拒绝。
+- [x] String.ExecutableBytes 在 ReadWrite/ExecuteOnly 下对空字符串成功，ReadOnly/NoAccess 下拒绝。
+- [x] 固化当前实现行为：成功的零长度快照返回 nil slice 且 error 为 nil；nil receiver 返回 nil slice 和非 nil error。
+- [x] 验证权限拒绝不改变对象长度和访问权限。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-empty-composite-snapshot-semantics-increment-363.md`。
+- 测试提交：`c48e4143f9e3a5f5c31201d7dd9068e66db2db6e`。
