@@ -2295,3 +2295,6 @@
 - Implementation commits: `03e4bdbac4da041f2cc7a23ae2ccada0c1ae6ad3`, `2a4c8003a29558e49a816d4f7c058d7c0ac6c792`, `66484dd4043b203d73818a74121e04cb03aeaa28`.
 - Test commits: `705b6cab12adc23d395cbaa42fcf4a4429be137b`, `02c2ea613e87840e2d3a14bb4b7756505be71b3a`.
 - Validation: attempted local clone/test, but DNS could not resolve github.com; no gofmt or Go test execution is claimed.
+
+- Follow-up test correction: explicitly set `DictionaryStack = nil` in missing-stack precondition cases so those tests exercise the intended branch. Commit: `a15b7de3af5af624adbe7b636ee485ece30e94e0`.
+- CI runs triggered for that commit: Go CI `50348767227` and Runner Diagnostic `50348767105`; both were queued at inspection time, with no result yet.
