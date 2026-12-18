@@ -2249,4 +2249,4 @@
 - [x] Verify a distinct key beyond capacity fails atomically and historical snapshots remain stable.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified.
 - [x] Archive plan at docs/plans/2026-12-19-dictionary-repeated-numeric-alias-copy-increment-368.md.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] CI Go run 50377772537 and Runner Diagnostic run 50377772441 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
