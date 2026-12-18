@@ -661,3 +661,12 @@
 - Plan: docs/plans/2026-12-18-parser-source-lexical-atomicity-increment-143.md.
 - Test commit: be9d0322973ea31cfb6e83cfa11899c047c573e4.
 - gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
+
+## 2026-12-18 — Parser top-level cursor invariants increment 144
+
+- Extended TestParseTokenStreamBoundaries with cursor assertions for empty/missing-EOF streams, tokens after EOF, and failed composite rollback.
+- Added TestParseTopLevelFailureKeepsCursorAndCachedErrorStable: valid top-level integer followed by Illegal token; asserts nil Program, exact SyntaxError origin, cursor remains at failing token, and repeated Parse returns the same cached error without cursor movement.
+- Reused parser/parser_test.go; no new test file and no production code changes.
+- Plan: docs/plans/2026-12-18-parser-top-level-cursor-invariants-increment-144.md.
+- Test commit: c1e8313fd3fd648cc64bde48bafaf3c3a2a93534; formatting follow-up: dcc4a5607b6f57dd71cd6fef71457ebbf11bfaab.
+- gofmt, focused tests, full suite, race/vet, and independent coverage remain pending actual execution.
