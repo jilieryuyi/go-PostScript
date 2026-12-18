@@ -5334,3 +5334,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
 - 测试提交：`28df7b6d321dbef5fe59a5ace83d9a2b5ec750be`。
+
+
+## 2026-12-19 — Increment 460: CopyFrom 复合对象容量失败隔离
+
+- [x] 审查 CopyFrom 容量失败、循环引用、复合负载共享及原子性测试。
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryCopyFromCompositeCapacityFailureDoesNotLeakAliases`。
+- [x] 验证容量失败后目标字典保留原有 Array 指针身份及内容。
+- [x] 验证源字典新增复合键未被部分安装，源字典成员关系保持不变。
+- [x] 验证失败候选中的源 Array 不会泄漏到目标；源、目标 Array 后续修改相互隔离。
+- [x] 验证新建足够容量的目标可成功复制源 Array 的原始引用身份。
+- [x] 测试集中在既有 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-copyfrom-composite-capacity-failure-isolation-increment-460.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
+- 测试提交：`ca46740a84ae8b34e9a8f37b881cd2bc81854371`。
