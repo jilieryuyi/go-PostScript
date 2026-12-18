@@ -21,11 +21,11 @@ Align dictionary key handling with PostScript Language Reference third-edition s
 
 ## Checklist
 - [x] Audit current dictionary key validation/equality and inspect EncodedSystemName representation.
-- [ ] Add regression tests for all name-like key pairings, case sensitivity, null rejection, and CopyFrom atomicity.
-- [ ] Implement canonical name-key conversion and null rejection in object/dictionary.go.
-- [ ] Update existing tests that incorrectly treat name attributes as distinct or null as a valid key.
+- [x] Add regression tests for string/name/encoded-name aliases, case sensitivity, null rejection, unresolved encoded names, and CopyFrom atomicity in existing object/object_test.go.
+- [x] Implement canonical name-key conversion, ignore name literal/executable attributes, resolve encoded names, and reject null keys in object/dictionary.go.
+- [x] Update existing tests that incorrectly treated name attributes as distinct or null as a valid key; retain all tests in the existing object test file.
 - [ ] Run gofmt, focused object tests, and go test ./...; record only observed results.
-- [ ] Archive implementation outcome and CI diagnosis in development status and log.
+- [x] Archive implementation outcome and CI diagnosis in development status and log.
 - [ ] If CI runner startup fails, document missing execution evidence and continue development.
 
 ## Validation
