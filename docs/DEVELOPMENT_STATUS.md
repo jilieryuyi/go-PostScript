@@ -4922,3 +4922,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 
 - [x] Push CI 已检查：Go CI Run 50395453560 与 Runner Diagnostic Run 50395453648 均 completed/failure；对应 Job 155484131686、155484131651 均 steps=null 且无可用日志，无法确认测试是否执行或失败原因。CI 失败不阻塞开发；本地 gofmt、定向 object 测试和 go test ./... 尚未执行，验证状态未确认。
+
+
+### Increment 434 — 执行快照隔离与视图范围
+- [x] 审查 ExecutableValues / ExecutableBytes，确认返回 backing slice 的副本。
+- [x] 新增 TestCompositeExecutableSnapshotsAreDetachedAndViewScoped。
+- [x] 覆盖 Array/String 根快照、视图快照、快照修改隔离及视图范围。
+- [x] 验证 ExecuteOnly 视图拒绝写入。
+- [x] 测试集中在 object/object_test.go；无生产代码变更、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-executable-snapshot-detachment-increment-434.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
