@@ -1434,3 +1434,49 @@ func TestBooleanAndBitwiseOperatorsRejectMixedTypesWithoutMutation(t *testing.T)
 	if err := registry.Execute("not", context); err == nil { t.Fatal("not accepted string operand") }
 	if context.OperandStack.Len() != 1 { t.Fatal("not consumed invalid operand") }
 }
+
+
+func TestBitshiftOperator(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct { name string; value, shift, want int64 }{
+		{name: "left", value: 3, shift: 2, want: 12},
+		{name: "right", value: 12, shift: -2, want: 3},
+		{name: "negative arithmetic right", value: -8, shift: -2, want: -2},
+		{name: "left beyond word", value: 7, shift: 64, want: 0},
+		{name: "positive right beyond word", value: 7, shift: -64, want: 0},
+		{name: "negative right beyond word", value: -7, shift: -64, want: -1},
+		{name: "minimum shift count", value: -7, shift: math.MinInt64, want: -1},
+		{name: "zero", value: math.MinInt64, shift: 0, want: math.MinInt64},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(2, 1, 100)
+			_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: test.value})
+			_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: test.shift})
+			if err := registry.Execute("bitshift", context); err != nil { t.Fatal(err) }
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != test.want {
+				t.Fatalf("bitshift = %#v, %v; want %d", got, err, test.want)
+			}
+		})
+	}
+}
+
+func TestBitshiftRejectsInvalidOperandsWithoutMutation(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct { name string; value, shift object.Object }{
+		{name: "real value", value: object.Object{Kind: object.RealKind, Value: 1.5}, shift: object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{name: "real shift", value: object.Object{Kind: object.IntegerKind, Value: int64(1)}, shift: object.Object{Kind: object.RealKind, Value: 1.0}},
+		{name: "malformed value", value: object.Object{Kind: object.IntegerKind, Value: "1"}, shift: object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{name: "malformed shift", value: object.Object{Kind: object.IntegerKind, Value: int64(1)}, shift: object.Object{Kind: object.IntegerKind, Value: "1"}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(2, 1, 100)
+			_ = context.OperandStack.Push(test.value)
+			_ = context.OperandStack.Push(test.shift)
+			if err := registry.Execute("bitshift", context); err == nil { t.Fatal("bitshift accepted invalid operands") }
+			if context.OperandStack.Len() != 2 { t.Fatal("bitshift consumed operands on failure") }
+		})
+	}
+}
