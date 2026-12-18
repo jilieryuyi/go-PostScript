@@ -826,3 +826,9 @@
 
 - Parser 现在拒绝 Type 9 BinaryObject 中记录 Length 与 BinaryArrayReference.Length 不一致的外部输入。
 - 回归用例并入既有 parser 测试文件。Go 测试未执行，覆盖率未测量。
+
+
+## 2026-12-18 — BOS Length 元数据约束
+
+- Parser 对外部构造 BOS 记录增加 Length 元数据一致性校验，覆盖标量、实数、名称、字符串和数组引用。
+- 回归测试并入现有 Parser 测试文件。Go 测试和覆盖率尚未执行/测量。

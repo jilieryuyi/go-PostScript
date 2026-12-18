@@ -3765,6 +3765,31 @@ func TestParseDictionaryPreconditionErrors(t *testing.T) {
 }
 
 
+func TestBinaryObjectNodeRejectsInvalidLengthMetadata(t *testing.T) {
+	tests := []struct {
+		name string
+		object lexer.BinaryObject
+	}{
+		{name: "null", object: lexer.BinaryObject{Type: 0, Length: 1}},
+		{name: "integer", object: lexer.BinaryObject{Type: 1, Length: 1, Value: int64(1)}},
+		{name: "real scale", object: lexer.BinaryObject{Type: 2, Length: 32, Value: float64(1)}},
+		{name: "name length", object: lexer.BinaryObject{Type: 3, Length: 2, Value: "x"}},
+		{name: "immediately evaluated name length", object: lexer.BinaryObject{Type: 6, Length: 2, Value: "x"}},
+		{name: "encoded name sentinel", object: lexer.BinaryObject{Type: 3, Length: 1, Value: lexer.EncodedSystemName{Index: 7}}},
+		{name: "boolean", object: lexer.BinaryObject{Type: 4, Length: 1, Value: true}},
+		{name: "string", object: lexer.BinaryObject{Type: 5, Length: 2, Value: "x"}},
+		{name: "mark", object: lexer.BinaryObject{Type: 10, Length: 1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}}
+			if _, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8); err == nil {
+				t.Fatal("expected inconsistent length metadata to be rejected")
+			}
+		})
+	}
+}
+
 func TestBinaryObjectNodeRejectsInvalidArrayReferenceRanges(t *testing.T) {
 	position := lexer.Position{Offset: 13, Line: 3, Column: 2}
 	tests := []struct {

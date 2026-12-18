@@ -570,30 +570,53 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 	var arrayReference lexer.BinaryArrayReference
 	switch obj.Type {
 	case 0, 10:
+		if obj.Length != 0 {
+			return Node{}, syntaxError(fmt.Sprintf("binary object type %d has invalid length metadata", obj.Type))
+		}
 		if obj.Value != nil {
 			return Node{}, syntaxError(fmt.Sprintf("binary object type %d has invalid payload", obj.Type))
 		}
 	case 1:
+		if obj.Length != 0 {
+			return Node{}, syntaxError("binary integer object has invalid length metadata")
+		}
 		if _, ok := obj.Value.(int64); !ok {
 			return Node{}, syntaxError("binary integer object has invalid payload")
 		}
 	case 2:
+		if obj.Length > 31 {
+			return Node{}, syntaxError("binary real object has invalid fixed-point scale metadata")
+		}
 		if _, ok := obj.Value.(float64); !ok {
 			return Node{}, syntaxError("binary real object has invalid payload")
 		}
 	case 3, 6:
-		switch obj.Value.(type) {
-		case string, lexer.EncodedSystemName:
+		switch value := obj.Value.(type) {
+		case string:
+			if uint64(len(value)) != uint64(obj.Length) {
+				return Node{}, syntaxError(fmt.Sprintf("binary name object type %d has inconsistent length metadata", obj.Type))
+			}
+		case lexer.EncodedSystemName:
+			if obj.Length != ^uint16(0) {
+				return Node{}, syntaxError(fmt.Sprintf("binary name object type %d has invalid system-name metadata", obj.Type))
+			}
 		default:
 			return Node{}, syntaxError(fmt.Sprintf("binary name object type %d has invalid payload", obj.Type))
 		}
 	case 4:
+		if obj.Length != 0 {
+			return Node{}, syntaxError("binary boolean object has invalid length metadata")
+		}
 		if _, ok := obj.Value.(bool); !ok {
 			return Node{}, syntaxError("binary boolean object has invalid payload")
 		}
 	case 5:
-		if _, ok := obj.Value.(string); !ok {
+		value, ok := obj.Value.(string)
+		if !ok {
 			return Node{}, syntaxError("binary string object has invalid payload")
+		}
+		if uint64(len(value)) != uint64(obj.Length) {
+			return Node{}, syntaxError("binary string object has inconsistent length metadata")
 		}
 	case 9:
 		ref, ok := obj.Value.(lexer.BinaryArrayReference)
