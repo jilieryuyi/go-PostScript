@@ -936,3 +936,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 ### Increment 39 — validation outcome
 
 - Go CI #1426 failed before runner allocation (runner_id=0, steps=[]). No Parser test or coverprofile was produced. Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 40 — BOS empty-name payload boundaries
+
+- Added TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries for zero-byte Type 3 / Type 6 names and 0xffff system-name sentinel handling, including executable attributes.
+- Go tests and coverprofile remain pending; Lexer / Parser 100% statement coverage is not measured or accepted.
