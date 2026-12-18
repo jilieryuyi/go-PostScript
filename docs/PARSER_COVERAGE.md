@@ -139,3 +139,12 @@
 - Reused the existing Parser test file/function; no production changes or new test files.
 - Plan: docs/plans/2026-12-18-parser-coverage-increment-110.md.
 - Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 111 — empty arrays, shared cycle entries and staged reference validation
+
+- Extended the existing path-restoration test with an empty-array sibling, two independent entries into one shared two-node SCC, and a final reference repaired through negative-offset, out-of-range and integer states.
+- Verified both validation errors, exact caller-owned path-map preservation after each failure, and successful retry with an empty array, two finite cycle expansions and integer 53.
+- Reused the existing Parser test file/function; no production changes or new test files.
+- Plan: docs/plans/2026-12-18-parser-coverage-increment-111.md.
+- Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
