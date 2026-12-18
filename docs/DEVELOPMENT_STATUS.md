@@ -2502,3 +2502,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档至 `docs/plans/2026-12-19-vm-visible-execstack-semantics-increment-266.md`。
 - [ ] gofmt、定向 VM 测试、`go test ./...` 尚未执行；环境有 Go 1.23.2，但没有仓库检出目录，且 github.com DNS 解析失败，不宣称通过。
 - [ ] CI 状态待检查；Runner 故障不阻塞后续开发。
+
+- Increment 266 CI：Go CI run `50341284892`（job `155294229297`）和 Runner Diagnostic run `50341284672`（job `155294226901`）均失败且 steps 为空，没有执行测试。由于本地无仓库检出且 github.com DNS 解析失败，gofmt、定向测试和 `go test ./...` 仍未验证，不标记为通过。
