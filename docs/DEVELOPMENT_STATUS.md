@@ -1856,3 +1856,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run 50319711137 (#1766), Job 155219029245；Runner Diagnostic Run 50319711050 (#1380), Job 155219027934：均 completed / failure。
 - Jobs API 返回 steps: null；步骤摘要接口返回空数组，两个 Job 的 logs_url 均为 null。无法取得失败步骤或 Go 测试输出。
 - 本地未执行 gofmt 和 Go 测试，测试状态仍为未验证；不宣称通过。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Parser cross-token BOS alias cycles — Increment 208
+
+- [x] 审查 NewWithMaxDepth 对全部 Token 根节点的统一预扫描，以及对象表 region 在递归填充前设置 populated 的循环终止逻辑。
+- [x] 归档增量计划：docs/plans/2026-12-18-parser-cross-token-bos-alias-cycles-increment-208.md。
+- [x] 在既有 parser/parser_test.go 新增跨 Token 的 BOS 对象表重叠循环测试：两个不同 sequence 根节点共享对象表槽位，并形成双向循环。
+- [x] 覆盖对象表中的重复 sequence 引用，验证它们都指向唯一克隆节点。
+- [x] 验证重叠对象表元素地址一致、克隆循环闭合、源 sequence header 与对象表修改不会污染快照。
+- [ ] gofmt、定向测试、go test ./...：本环境未执行，未验证。
