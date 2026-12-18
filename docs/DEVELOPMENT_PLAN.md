@@ -796,3 +796,14 @@
 - [x] 覆盖 Token 128–131；测试集中于 `parser/parser_test.go`，无新增测试文件、无生产代码修改。
 - [x] 计划归档：`docs/plans/2026-12-18-bos-mixed-character-ranges-increment-179.md`。
 - [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
+
+
+### Increment 180 — BOS mixed empty and non-empty character objects
+
+- [x] 审计空字符串偏移忽略规则及 Name/ImmediatelyEvaluatedName 执行属性，补足混合 BOS Parser 场景。
+- [x] 新增 `TestParseBOSMixedEmptyAndNonEmptyCharacterObjectsEndToEnd`：首尾零长度 String 分别携带 `UINT32_MAX` 和 0 偏移，中间三个非空对象引用相邻字符区。
+- [x] 验证 AST 顺序为 `""`、`"cd"`、可执行 Name `"ab"`、ImmediatelyEvaluatedName `"ef"`、`""`。
+- [x] 覆盖 Token 128–131；字符区 `abcdef` 恰好填满声明序列末尾六字节。
+- [x] 测试集中于 `parser/parser_test.go`，复用 `bosParserObject`；无新增测试文件、无生产代码修改。
+- [x] 计划归档：`docs/plans/2026-12-18-bos-mixed-empty-character-objects-increment-180.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
