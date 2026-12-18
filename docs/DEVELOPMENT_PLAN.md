@@ -1586,3 +1586,5 @@
 - [x] Archived plan at docs/plans/2026-12-19-vm-budget-capacity-boundaries-increment-269.md.
 - [ ] gofmt, focused VM tests, and go test ./... await actual execution.
 - [ ] CI jobs/steps pending inspection.
+
+- [x] CI inspected for test commit `286445a526e1ccd767492682bd8c0deca7275681`: Go CI run 50342699497 and Runner Diagnostic run 50342699539 failed with empty job-step lists. Neither ran tests; local gofmt and Go tests remain unverified.
