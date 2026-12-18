@@ -17,8 +17,8 @@ Verify that Parser snapshots preserve pointer identity across multi-node cyclic 
 
 - [x] Review the sequence clone's seen-map registration order and object-region population guard.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused cyclic sequence snapshot test to existing `parser/parser_test.go`.
-- [ ] Update development plan, status, and log.
+- [x] Add `TestNewPreservesCyclicBOSSequenceIdentity` to existing `parser/parser_test.go`, covering A -> B -> C -> A, repeated A references, detached pointers, and source-record isolation.
+- [x] Update development plan, status, and log.
 - [ ] Run gofmt and focused/full tests if a runnable checkout is available; otherwise leave validation unverified.
 - [ ] Inspect CI diagnostics; CI failure must not block subsequent increments.
 
