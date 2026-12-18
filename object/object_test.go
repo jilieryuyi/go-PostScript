@@ -9381,3 +9381,145 @@ func TestDictionaryCopyFromCyclicMutationAndFailureAtomicity(t *testing.T) {
 		t.Fatalf("failed CopyFrom partially installed cyclic source entry: found=%v err=%v", found, err)
 	}
 }
+
+
+func TestDictionaryCopyFromMixedCompositeCyclesAndAccess(t *testing.T) {
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatalf("NewDictionary source: %v", err)
+	}
+	peer, err := NewDictionary(2)
+	if err != nil {
+		t.Fatalf("NewDictionary peer: %v", err)
+	}
+	destination, err := NewDictionary(3)
+	if err != nil {
+		t.Fatalf("NewDictionary destination: %v", err)
+	}
+
+	directKey := Object{Kind: LiteralNameKind, Value: "direct"}
+	arrayKey := Object{Kind: LiteralNameKind, Value: "array"}
+	procedureKey := Object{Kind: LiteralNameKind, Value: "procedure"}
+	backKey := Object{Kind: LiteralNameKind, Value: "back"}
+	markerKey := Object{Kind: LiteralNameKind, Value: "marker"}
+	localKey := Object{Kind: LiteralNameKind, Value: "local"}
+
+	if err := source.Put(directKey, Object{Kind: DictionaryKind, Value: peer}); err != nil {
+		t.Fatalf("source direct peer edge: %v", err)
+	}
+	array := ArrayFrom([]Object{
+		{Kind: DictionaryKind, Value: source},
+		{Kind: DictionaryKind, Value: peer},
+		{Kind: DictionaryKind, Value: peer},
+	})
+	if err := source.Put(arrayKey, Object{Kind: ArrayKind, Value: array}); err != nil {
+		t.Fatalf("source Array wrapper: %v", err)
+	}
+	procedure := Object{Kind: ProcedureKind, Children: []Object{
+		{Kind: DictionaryKind, Value: peer},
+		{Kind: DictionaryKind, Value: source},
+		{Kind: DictionaryKind, Value: peer},
+	}}
+	if err := source.Put(procedureKey, procedure); err != nil {
+		t.Fatalf("source Procedure wrapper: %v", err)
+	}
+	if err := peer.Put(backKey, Object{Kind: DictionaryKind, Value: source}); err != nil {
+		t.Fatalf("peer back-edge: %v", err)
+	}
+	if err := destination.Put(localKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatalf("destination local entry: %v", err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom mixed cyclic graph: %v", err)
+	}
+
+	copiedDirect, found, err := destination.Get(directKey)
+	if err != nil || !found || copiedDirect.Value != peer {
+		t.Fatalf("direct peer reference = %#v found=%v err=%v", copiedDirect, found, err)
+	}
+	copiedArray, found, err := destination.Get(arrayKey)
+	if err != nil || !found {
+		t.Fatalf("Get copied Array: found=%v err=%v", found, err)
+	}
+	for i, want := range []*Dictionary{source, peer, peer} {
+		got, err := copiedArray.Value.(*Array).Get(i)
+		if err != nil || got.Kind != DictionaryKind || got.Value != want {
+			t.Fatalf("Array element %d = %#v err=%v; want pointer %p", i, got, err, want)
+		}
+	}
+	copiedProcedure, found, err := destination.Get(procedureKey)
+	if err != nil || !found || len(copiedProcedure.Children) != 3 {
+		t.Fatalf("Get copied Procedure: %#v found=%v err=%v", copiedProcedure, found, err)
+	}
+	for i, want := range []*Dictionary{peer, source, peer} {
+		got := copiedProcedure.Children[i]
+		if got.Kind != DictionaryKind || got.Value != want {
+			t.Fatalf("Procedure child %d = %#v; want pointer %p", i, got, want)
+		}
+	}
+
+	// The same peer is reachable by direct, Array, and Procedure edges.
+	if err := peer.Put(markerKey, Object{Kind: IntegerKind, Value: int64(450)}); err != nil {
+		t.Fatalf("mutate peer: %v", err)
+	}
+	peerRoutes := map[string]*Dictionary{
+		"direct": copiedDirect.Value.(*Dictionary),
+		"array": copiedArray.Value.(*Array),
+		"procedure": copiedProcedure.Children[0].Value.(*Dictionary),
+	}
+	for label, reference := range peerRoutes {
+		got, found, err := reference.Get(markerKey)
+		if err != nil || !found || got.Value != int64(450) {
+			t.Errorf("%s route did not observe shared peer mutation: %#v found=%v err=%v", label, got, found, err)
+		}
+	}
+	back, found, err := peer.Get(backKey)
+	if err != nil || !found || back.Value != source {
+		t.Fatalf("peer back-edge changed: %#v found=%v err=%v", back, found, err)
+	}
+
+	restrictedSource, err := NewDictionary(1)
+	if err != nil {
+		t.Fatalf("NewDictionary restricted source: %v", err)
+	}
+	if err := restrictedSource.Put(directKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatalf("seed restricted source: %v", err)
+	}
+	if err := restrictedSource.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("restrict source access: %v", err)
+	}
+	before := destination.Entries()
+	if err := destination.CopyFrom(restrictedSource); err == nil {
+		t.Fatal("CopyFrom ExecuteOnly source succeeded; want access error")
+	}
+	after := destination.Entries()
+	if len(after) != len(before) {
+		t.Fatalf("rejected source CopyFrom changed destination length: got %d want %d", len(after), len(before))
+	}
+	for i := range before {
+		if after[i].Key.Kind != before[i].Key.Kind || after[i].Key.Value != before[i].Key.Value ||
+			after[i].Value.Kind != before[i].Value.Kind || after[i].Value.Value != before[i].Value.Value {
+			t.Fatalf("rejected source CopyFrom changed destination entry %d", i)
+		}
+	}
+
+	readOnlyDestination, err := NewDictionary(1)
+	if err != nil {
+		t.Fatalf("NewDictionary read-only destination: %v", err)
+	}
+	if err := readOnlyDestination.Put(localKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatalf("seed read-only destination: %v", err)
+	}
+	if err := readOnlyDestination.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("restrict destination access: %v", err)
+	}
+	if err := readOnlyDestination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom into ReadOnly destination succeeded; want access error")
+	}
+	if readOnlyDestination.Len() != 1 || readOnlyDestination.Access() != ReadOnly {
+		t.Fatalf("rejected destination CopyFrom changed state: len=%d access=%v", readOnlyDestination.Len(), readOnlyDestination.Access())
+	}
+	if err := restrictedSource.CopyFrom(restrictedSource); err == nil {
+		t.Fatal("self CopyFrom on ExecuteOnly dictionary succeeded; want access error")
+	}
+}
