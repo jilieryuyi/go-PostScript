@@ -5968,6 +5968,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 失败用例检查操作数保留及目标底层存储未改变（受限目标通过独立可写别名检查）。
 - [x] 测试集中在既有 vm/vm_test.go，无新增测试文件。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
-- [ ] CI 待查询。
+- [x] CI 已复查；Go CI 与 Runner Diagnostic 均失败，steps=null、日志 BlobNotFound，根因未知；不阻塞后续增量。
 - 计划归档：docs/plans/2026-12-19-vm-putinterval-access-permissions-increment-501.md。
 - 测试提交：2d77f52136cd8df28f4bc3a3d3e1e63d1027aeeb。
+
+- Increment 501 CI 复查：Go CI Run 50411796415、Runner Diagnostic Run 50411796420 均失败；两个 Job 的 steps=null，日志下载均返回 BlobNotFound。根因未知。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
