@@ -3227,7 +3227,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证 ReadOnly 内层字典仍然遮蔽外层定义；store 失败不回退修改可写 userdict。
 - [x] 验证失败后内外层值不变、字典栈恢复、store 操作数保留，并且解释器可复用且重新查找到外层定义。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未执行，保持未验证。
-- [x] 测试提交 `fb84ddd31bb02a693e2e4fe610ca954caeccd7d5` 的 checks `Go validation on ubuntu-slim`（`155364399472`）和 `test`（`155364399026`）检查时处于 queued。
+- [x] 测试提交 `fb84ddd31bb02a693e2e4fe610ca954caeccd7d5` 的 Go CI run `50361485575`、Runner Diagnostic run `50361485580` 均失败；Job `155364399026`、`155364399472` 均为空 `steps: []`，未执行测试命令。属于 Runner/Job 启动基础设施问题，不作为代码测试失败。
 - [x] 开发计划、状态及日志已更新。
 
 - 测试提交：`fb84ddd31bb02a693e2e4fe610ca954caeccd7d5`。
