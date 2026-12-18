@@ -1537,3 +1537,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 object/composite.go：运行时 Array / String 容器和单向收紧的访问属性；数组/字符串 interval 共享底层存储，继承权限，快照独立复制。
 - 测试统一追加 object/object_test.go；README 和增量计划已更新。
 - Go CI `50268305120`、Runner Diagnostic `50268305187` 的 steps 均为 null，未获得实际 Go 测试或覆盖率结果。
+
+
+## 2026-12-18 — VM stacks and execution context increment 75
+
+- 新增 vm/vm.go：有界 OperandStack、支持顶层优先查找和遮蔽的 DictionaryStack，以及管理独立栈状态与执行预算的 ExecutionContext。
+- 新增 vm/vm_test.go，集中验证栈顺序、边界、nil、字典遮蔽、键错误、零容量和预算耗尽；README 中英文同步更新。
+- Go CI `50268679458`、Runner Diagnostic `50268679350` 已触发，归档时仍排队。未执行本地 Go 测试或覆盖率采集，不宣称通过。
+- 归档：`docs/plans/2026-12-18-parser-coverage-increment-75.md`。
