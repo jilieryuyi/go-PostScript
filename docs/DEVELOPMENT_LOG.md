@@ -1,3 +1,12 @@
+## 2026-12-18 — Increment 15: exit/stop without matching scope
+
+- 静态审查 `operatorExit` 与 `operatorStop`：没有对应 loop/repeat 或 stopped marker 时均返回错误，且不会移除执行栈内容。
+- 在既有 `vm/vm_test.go` 新增 `TestExitAndStopWithoutMatchingScopePreserveState`，覆盖活动 execution stack 为空 marker 时的 exit 和 stop。
+- 断言错误后 execution stack 仍为空，operand stack 中整数 17、布尔 true 的深度、顺序、Kind 和 Value 不变。
+- 未修改生产代码，未新增测试文件。测试提交：`6c7c20ed50b759be3825447c19de8f94ece6136a`。
+- 增量计划：`docs/plans/2026-12-18-development-increment-15.md`。
+- 尚未取得真实 Go Runner 命令输出；未声称 gofmt、`go test ./...` 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+
 ## 2026-12-18 — Increment 14: control operators require active execution stack
 
 - 静态审查 `operatorIf`、`operatorIfElse`、`operatorRepeat`、`operatorLoop`、`operatorStopped`：均通过 `activeExecutionStack` 要求活动执行栈。
