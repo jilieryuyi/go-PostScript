@@ -4949,3 +4949,5 @@
 - Reused vm/vm_test.go; no new test file and no production changes.
 - Plan: docs/plans/2026-12-19-vm-dictionary-cross-operator-alias-lifecycle-increment-512.md.
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
+
+- Increment 512 CI: Go CI Run 50413872311 and Runner Diagnostic Run 50413872305 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local gofmt and Go tests remain unexecuted.
