@@ -906,3 +906,16 @@
 - [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
 - [x] 计划：`docs/plans/2026-12-18-consecutive-binary-tokens-crlf-increment-189.md`。
 - [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
+
+
+### Increment 190 — Binary truncation recovery positions
+
+- [x] 审计现有 Binary Token 截断测试，确认原有用例只断言 LexError，未继续调用 Next() 检查恢复位置。
+- [x] 新增 `TestLexBinaryTruncationErrorsPreserveNextPosition`，覆盖固定宽度 int32 Payload 截断、16 位字符串长度头 CRLF 后 Payload 截断、短字符串部分 Payload 截断。
+- [x] 验证固定宽度 Payload 未被部分消费，后续 CRLF 仍按一个物理换行处理。
+- [x] 验证 16 位长度头已消费 CRLF、Payload 缺失时，后续 Next() 返回精确位置 EOF。
+- [x] 验证短字符串 Payload 截断时未消费部分数据，后续 Name 与 EOF 位置稳定。
+- [x] 验证重复 EOF 的 Start / End 一致。
+- [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-binary-truncation-recovery-increment-190.md`。
+- [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
