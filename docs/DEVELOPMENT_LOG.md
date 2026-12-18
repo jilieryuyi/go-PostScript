@@ -4816,3 +4816,11 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 501 CI: Go CI Run 50411796415 and Runner Diagnostic Run 50411796420 failed for test commit 2d77f521. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
+
+
+### Increment 502 — putinterval access error precedence
+- Updated managed Array and String destination permission checks to run before source extraction and interval validation.
+- Added tests for access-vs-out-of-range and access-vs-unreadable-source precedence for both composite kinds; failures also assert operands remain.
+- Reused vm/vm_test.go; no additional test file.
+- Plan: docs/plans/2026-12-19-vm-putinterval-access-precedence-increment-502.md.
+- Local gofmt and Go tests have not been executed; CI pending.
