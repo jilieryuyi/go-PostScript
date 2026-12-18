@@ -23,3 +23,8 @@ The parser validates Type 2 fixed-point scale metadata with an upper bound of 31
 ## Verification boundary
 
 The source/test change and documentation are committed and read back from GitHub. Go tests and coverprofile remain pending while Actions jobs fail before runner allocation. No coverage percentage is claimed; Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
+
+
+### Runner result
+
+- Go CI #1421 (run 50254562537) completed as failure before runner allocation: Jobs API reports runner_id=0 and steps=[]. No checkout, Go test, or coverage command ran. P34-06 remains pending; this is an infrastructure allocation failure, not a source test failure.
