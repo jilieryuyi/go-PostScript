@@ -166,3 +166,12 @@
 - 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-111.md`。
 - gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+
+## 2026-12-18 — Lexer nil system-name resolver adapter increment 112
+
+- 检查 `SystemNameResolverFunc.ResolveSystemName`：nil 函数接收者应返回空名称和 false，而不触发 panic。
+- 在既有 `lexer/lexer_test.go` 追加 `TestNilSystemNameResolverFunctionReturnsUnresolved`，只覆盖该公开适配器的 nil 防护分支。
+- 没有新增测试文件；Lexer 测试仍按模块集中。
+- 增量计划：`docs/plans/2026-12-18-lexer-coverage-increment-112.md`。
+- 尚未获得 gofmt、focused Lexer test、`go test ./...` 或独立 coverprofile 的真实执行结果；100.0% 语句覆盖率未测量、未验收。
