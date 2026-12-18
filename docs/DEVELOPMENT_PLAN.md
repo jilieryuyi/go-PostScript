@@ -42,3 +42,15 @@
 - [x] Archive incremental plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 102 — preserve caller-owned binary reference path marks
+
+- [x] Review existing path cleanup and identify missing caller-prepopulated path-map coverage.
+- [x] Seed a caller-owned ancestor mark and expand a child cycle against it.
+- [x] Verify later sibling failure removes transient marks but preserves the caller-owned mark.
+- [x] Repair the sibling and retry with the same map; verify finite cycle closure and sibling value 17.
+- [x] Reuse `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure` in `parser/parser_test.go`; no new test file.
+- [x] Archive incremental plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
