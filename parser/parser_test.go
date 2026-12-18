@@ -2,8 +2,8 @@ package parser
 
 import (
 	"encoding/binary"
-	"reflect"
 	"fmt"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -10958,7 +10958,7 @@ func TestNewPreservesCombinedCyclicOverlappingBOSGraph(t *testing.T) {
 	if string(nestedBytes) != "payload" {
 		t.Errorf("mutating nested snapshot bytes changed source to %q", nestedBytes)
 	}
-	if got := bFull[1].Value.([]byte)[0]; got != 'P' {
+	if got := bFull[2].Value.([]byte)[0]; got != 'P' {
 		t.Errorf("overlapping view does not share nested cloned bytes: %q", got)
 	}
 	aFull[3] = lexer.BinaryObject{Type: 2, Value: float64(123)}
