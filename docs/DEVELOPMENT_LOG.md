@@ -315,3 +315,11 @@
 - Runner Diagnostic Run `50295025915` (#1261), Job `155134479112`: completed / failure; `steps=null`.
 - No step output was exposed; workflow failure does not establish whether Go tests ran or whether the change passed.
 - Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
+
+
+## 2026-12-18 — mixed composite delimiter integration increment 121
+
+- Parser 内部已有基于手工 Token 的错配闭合符测试；本轮补齐真实源码经 Lexer 后的诊断位置契约。
+- 覆盖 Array / Procedure / Dictionary 三种复合对象与错误闭合符组合。
+- 所有用例复用 `TestParseSourceEndToEnd`，无新增测试文件。Go 测试尚未执行。
+- 计划：`docs/plans/2026-12-18-parser-coverage-increment-121.md`。
