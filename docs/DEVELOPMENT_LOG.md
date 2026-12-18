@@ -3700,3 +3700,5 @@
 - No new test file and no production-code changes.
 - Plan archive: `docs/plans/2026-12-19-vm-dictionary-self-copy-access-increment-395.md`.
 - gofmt, focused VM tests, and `go test ./...` were not executed through the GitHub editing workflow; validation remains unverified.
+
+- CI follow-up: Go CI run 50384614317 and Runner Diagnostic run 50384614308 both failed with job `steps=null`; no validation steps ran. Classified as CI/Runner infrastructure failure, not a code-test failure; development remains non-blocking.
