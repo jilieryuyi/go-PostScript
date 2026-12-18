@@ -1,3 +1,16 @@
+## 2026-12-18 增量 13：exit 选择最近 repeat/loop marker
+
+- [x] 静态审查 `operatorExit`：从执行栈顶部逆序查找最近的 loop/repeat marker。
+- [x] 设计 loop 包裹 repeat 的混合嵌套场景：第一次 exit 结束 repeat，第二次 exit 仍可结束外层 loop。
+- [x] 在既有 `vm/vm_test.go` 新增 `TestExitTargetsNearestRepeatBeforeEnclosingLoop`。
+- [x] 写入断言：repeat 哨兵 99、loop 哨兵 88 均不执行，计数结果为整数 1。
+- [x] 写入断言：Execute 成功后 execution stack 清空。
+- [ ] gofmt、`go test ./...`：待实际执行；未取得可执行 Runner 输出。
+- [ ] Lexer/Parser 独立 coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race/Fuzz/Vet：未执行。
+- 测试提交：`33cd013a160568cf4dfb6986b9a7e1b6c58fed40`；计划：`docs/plans/2026-12-18-development-increment-13.md`。
+- CI 启动失败不阻塞后续增量，但本测试当前状态为“已编写、待执行”，不是通过。
+
 ## 增量 12 CI 复核
 
 - Go CI Run `50279591615`（#1581）与 Runner Diagnostic Run `50279591653`（#1195）均失败；对应 Job `155082188787` / `155082187591` 返回 `steps=null`、`logs_url=null`。
