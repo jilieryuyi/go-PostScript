@@ -2588,3 +2588,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Increment 272 测试提交：`184f62e9bc2896c8c3e4ef6e0a85226657723d98`。测试执行状态待本轮验证；未取得实际运行结果前不宣称通过。
 
 - Increment 272 CI：Runner Diagnostic run `50343780747`（job `155302931836`）和 Go CI run `50343780795`（job `155302932703`）均失败，steps/logs_url 均为空；没有实际执行测试的证据。gofmt、定向 VM 测试和 `go test ./...` 未验证，不标记为通过。CI Runner 故障不阻塞后续开发。
+
+### Increment 273 — stop 作用域校验优先级
+- [x] 增加执行栈非修改型标记查询 `hasMarker`。
+- [x] 调整 `stop` 校验顺序：先确认存在 `stopped` 作用域，再检查布尔结果的操作数栈容量。
+- [x] 保留有效 stopped 作用域内结果栈溢出的既有语义：溢出时不移除 stopped 标记，也不修改操作数。
+- [x] 新增满操作数栈且不存在 stopped 标记的回归测试，验证优先返回作用域错误且两栈不变。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-stop-scope-validation-increment-273.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
+- [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
