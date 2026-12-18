@@ -1732,3 +1732,14 @@
 - 计划归档：`docs/plans/2026-12-18-vm-bitshift-increment-88.md`。
 
 - Increment 88 CI 诊断：Go CI `50275975296` 与 Runner Diagnostic `50275974181` 均失败于 Runner 启动前（`runner_id=0`、`steps=[]`）；未运行任何 Go 测试步骤，故不作为源码测试失败或通过证据。
+
+
+## Increment 89 — VM unary numeric operators (2026-12-18)
+
+- Branch: `main`。
+- Implementation: `vm/operator.go` 已注册并实现 11 个一元数值操作符；整数 `neg` / `abs` 对 MinInt64 溢出返回错误，real 数值函数检查非有限输入/输出和数学定义域，三角函数使用角度制。
+- Tests: 已追加至既有 `vm/vm_test.go`，未创建新测试文件；包含正常路径、舍入半值、边界、定义域错误、NaN、错误 payload 与失败时栈保留。
+- Plan: `docs/plans/2026-12-18-vm-unary-numeric-increment-89.md`。
+- Status: 实现和测试代码已写；gofmt、`go test ./...`、race、vet、fuzz 尚未实际执行，不能标记为通过。
+- Parser / Lexer: 100% 语句覆盖率仍未验收，必须由独立真实 coverprofile 证明。
+- CI: 本轮代码提交后的 Go CI / Runner Diagnostic 待检查；Runner 启动前失败不阻塞后续开发，也不作为测试通过证据。
