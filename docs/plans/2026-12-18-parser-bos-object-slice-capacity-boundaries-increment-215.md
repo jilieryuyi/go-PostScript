@@ -1,0 +1,27 @@
+# Increment 215 — Parser BOS object-slice capacity boundaries
+
+## Goal
+
+Verify that Parser snapshots preserve BinaryObjectSequence.Objects slice windows and keep adjacent full-capacity object regions independent.
+
+## Scope
+
+- Add a focused regression test to the existing `parser/parser_test.go`.
+- Construct multiple `BinaryObjectSequence` values whose `Objects` slices share one backing array but occupy exactly adjacent full-capacity ranges.
+- Verify each cloned sequence retains its original len/cap and record values.
+- Mutate the final capacity slot of one cloned view and prove the adjacent cloned view is unchanged.
+- Verify caller-owned object records remain unchanged.
+- Inspect the existing overlap-region coalescing and recursive population logic; change production code only if a reproducible defect is found.
+
+## Checklist
+
+- [x] Review `prepareTokenSliceClones` object-record region sorting, adjacency split, and capacity-window reconstruction.
+- [x] Archive this incremental plan before implementation.
+- [ ] Add focused test to existing `parser/parser_test.go`.
+- [ ] Update development plan, status, and log.
+- [ ] Run gofmt and focused/full tests if a runnable checkout is available; otherwise explicitly leave validation unverified.
+- [ ] Inspect CI diagnostics; CI failure must not block subsequent increments.
+
+## Completion criteria
+
+Adjacent `BinaryObjectSequence.Objects` capacity ranges remain independent in the Parser snapshot, with slice windows and caller-owned storage preserved.
