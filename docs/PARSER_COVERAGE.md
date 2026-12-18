@@ -157,3 +157,11 @@
 - Reused `parser/parser_test.go`; no new test file and no production change.
 - Plan: docs/plans/2026-12-18-parser-coverage-increment-132.md.
 - Test execution and independent Lexer / Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+### Increment 133 — Lexer hexadecimal primitive boundaries
+
+- Extended the existing `TestHexDecode` with `isHex` accepted/rejected boundaries, all 16 `hexValue` mappings in both cases, and `lower` conversion / identity boundaries.
+- Added empty-input success and independent invalid-high / invalid-low nibble checks to `hexDecode`; retained short and excess input checks.
+- Reused `lexer/lexer_test.go`; no production changes or new test files.
+- Plan: docs/plans/2026-12-18-lexer-coverage-increment-133.md.
+- Test execution and independent Lexer / Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
