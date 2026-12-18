@@ -7240,3 +7240,98 @@ func TestExecuteFailurePreservesCompletedStoreAndUndefEffects(t *testing.T) {
 		})
 	}
 }
+
+
+func TestInterpreterUndefRevealsOuterDefinitionAndStoreUpdatesIt(t *testing.T) {
+	context, err := NewExecutionContext(16, 6, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	key := object.Object{Kind: object.LiteralNameKind, Value: "increment_308_shadowed"}
+	outerValue := object.Object{Kind: object.IntegerKind, Value: int64(10)}
+	innerValue := object.Object{Kind: object.IntegerKind, Value: int64(20)}
+	updatedValue := object.Object{Kind: object.IntegerKind, Value: int64(30)}
+	if err := context.UserDictionary.Put(key, outerValue); err != nil {
+		t.Fatal(err)
+	}
+	inner, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.Put(key, innerValue); err != nil {
+		t.Fatal(err)
+	}
+	innerObject := object.Object{Kind: object.DictionaryKind, Value: inner}
+	baseEntries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	executable := func(name string) object.Object {
+		return object.Object{Kind: object.NameKind, Value: name, Executable: true}
+	}
+
+	program := &object.Program{Objects: []object.Object{
+		innerObject,
+		executable("begin"),
+		key,
+		executable("where"),
+		innerObject,
+		key,
+		executable("undef"),
+		key,
+		executable("where"),
+		{Kind: object.NameKind, Value: "increment_308_shadowed", Executable: true},
+		key,
+		updatedValue,
+		executable("store"),
+		executable("end"),
+		{Kind: object.NameKind, Value: "increment_308_shadowed", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute nested dictionary transition: %v", err)
+	}
+
+	if context.DictionaryStack.Len() != len(baseEntries) {
+		t.Fatalf("dictionary depth after end = %d, want %d", context.DictionaryStack.Len(), len(baseEntries))
+	}
+	for index, dictionary := range baseEntries {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary stack entry %d changed after nested scope", index)
+		}
+	}
+	if got, found, err := inner.Get(key); err != nil || found {
+		t.Fatalf("inner definition after undef = %#v, found %v, err %v; want absent", got, found, err)
+	}
+	if got, found, err := context.UserDictionary.Get(key); err != nil || !found || got.Kind != updatedValue.Kind || got.Value != updatedValue.Value {
+		t.Fatalf("outer definition after store = %#v, found %v, err %v; want %#v", got, found, err, updatedValue)
+	}
+
+	if context.OperandStack.Len() != 6 {
+		t.Fatalf("operand stack length = %d, want 6", context.OperandStack.Len())
+	}
+	firstWhereDictionary, _ := context.OperandStack.At(0)
+	firstWhereFound, _ := context.OperandStack.At(1)
+	secondWhereDictionary, _ := context.OperandStack.At(2)
+	secondWhereFound, _ := context.OperandStack.At(3)
+	outerLookup, _ := context.OperandStack.At(4)
+	finalLookup, _ := context.OperandStack.At(5)
+	if firstWhereDictionary.Kind != object.DictionaryKind || firstWhereDictionary.Value != inner ||
+		firstWhereFound.Kind != object.BooleanKind || firstWhereFound.Value != true {
+		t.Fatalf("where before undef = %#v, %#v; want inner dictionary and true", firstWhereDictionary, firstWhereFound)
+	}
+	if secondWhereDictionary.Kind != object.DictionaryKind || secondWhereDictionary.Value != context.UserDictionary ||
+		secondWhereFound.Kind != object.BooleanKind || secondWhereFound.Value != true {
+		t.Fatalf("where after undef = %#v, %#v; want userdict and true", secondWhereDictionary, secondWhereFound)
+	}
+	for label, got := range map[string]object.Object{"lookup after undef": outerLookup, "lookup after store and end": finalLookup} {
+		if got.Kind != updatedValue.Kind || got.Value != updatedValue.Value {
+			want := outerValue
+			if label == "lookup after store and end" {
+				want = updatedValue
+			}
+			t.Fatalf("%s = %#v, want %#v", label, got, want)
+		}
+	}
+}
