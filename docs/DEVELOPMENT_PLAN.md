@@ -736,3 +736,13 @@ go test -cover ./...
 - P15-07：未完成；Parser / Lexer coverprofile 未生成，100% 未验收。
 - P15-08：已完成。
 - 修复 `parser/parser_test.go` 中三条 EncodedSystemName 测试夹具，补齐 BOS sentinel `Length: ^uint16(0)`。生产代码未修改；没有实际测试通过证据。
+
+
+## 增量计划 2026-12-18-16：Parser AST 与 Token Stream 边界复核
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-16.md`
+
+- P16-01 至 P16-06、P16-08：已完成（静态审查及 CI 重试）。
+- P16-07：未完成；Go CI 重试仍在步骤启动前失败，Diagnostic 重试尚未取得步骤结果。
+- 本轮核对 AST 分类、执行属性、EOF / trailing tokens、复合节点回滚、深度恢复及 BOS / homogeneous array payload；未发现可证明的新缺口，未新增重复测试或生产代码变更。
+- Lexer / Parser coverage 未测量，100% 未验收。
