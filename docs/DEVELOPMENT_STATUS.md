@@ -1,3 +1,16 @@
+## 2026-12-18 Parser 嵌套 BOS 引用路径回滚增量 87
+
+- [x] 审计 BOS 递归引用、cycle/depth 与路径清理测试。
+- [x] 扩展既有路径恢复测试：首个嵌套兄弟分支成功，第二个分支失败。
+- [x] 断言递归失败后调用方引用路径 map 完全清空。
+- [x] 修复失败叶子后复用同一 map 重试，断言两个分支均正确物化。
+- [x] 测试集中在 parser/parser_test.go，无新增测试函数、测试文件或生产代码修改。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：e842650b1abbe7dd65b9ff5ed900e7f9df8918bc；计划：docs/plans/2026-12-18-parser-coverage-increment-87.md。
+
 ### Increment 86 — CI 原始记录
 
 - Go CI Run `50284659037`（#1600），Job `155099403301`：failure，`steps=null`、`logs_url=null`。
