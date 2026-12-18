@@ -13,7 +13,7 @@ Exercise mixed shared/overlapping and independent character-data ranges in one r
 | P179-03 | Verify AST token kinds, values and text | Completed (written) | String, String, LiteralName, String in record order |
 | P179-04 | Verify source spans | Completed (written) | All materialized children preserve BOS token start/end positions |
 | P179-05 | Exercise four BOS encodings | Completed (written) | Token types 128–131 |
-| P179-06 | Archive plan and update roadmap/status/log | In progress | Commit all tracking documents |
+| P179-06 | Archive plan and update roadmap/status/log | Completed | Plan, roadmap, status, and log committed |
 | P179-07 | Run gofmt and Go tests | Pending | Actual Go execution required; no unverified pass claims |
 
 ## Implementation
