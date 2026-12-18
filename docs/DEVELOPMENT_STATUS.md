@@ -1222,3 +1222,9 @@
 - 成功结果检查元数据、非 nil 对象和数组引用边界。Go fuzz / tests / coverprofile 尚待实际执行；100% 未验收。
 
 - 增量 27 的 Go CI #1412 / Runner Diagnostic #769 均无 job steps、无 logs；没有 Go tests / fuzz / coverage 执行证据，B27-06 仍待执行。
+
+## 2026-12-18 — Parser AST composite-depth fuzz invariant increment 28
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-28.md`。
+- 强化既有 `FuzzParserArbitraryTokenStreams` 的成功 AST 后置条件：校验数组、过程、字典及 BOS 物化数组的组合嵌套深度不超过 fuzz 配置的 maxDepth。
+- 未增加测试文件。Go 执行与 coverprofile 待 Runner 可用后验证；100% 未验收。
