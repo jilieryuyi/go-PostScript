@@ -9530,9 +9530,9 @@ func TestParseBOSCompositeCharacterDataAndArrayReferencesEndToEnd(t *testing.T) 
 	for _, encoding := range encodings {
 		t.Run(encoding.name, func(t *testing.T) {
 			payload := bosParserObject(5, 4, 32, encoding.little) // string "abcd"
-			payload = append(payload, bosParserObject(3, 2, 34, encoding.little)... ) // name "cd"
-			payload = append(payload, bosParserObject(9, 1, 24, encoding.little)... ) // array -> record 3
-			payload = append(payload, bosParserObject(1, 0, 42, encoding.little)... ) // integer 42
+			payload = append(payload, bosParserObject(3, 2, 34, encoding.little)...) // name "cd"
+			payload = append(payload, bosParserObject(9, 1, 24, encoding.little)...) // array -> record 3
+			payload = append(payload, bosParserObject(1, 0, 42, encoding.little)...) // integer 42
 			payload = append(payload, 'a', 'b', 'c', 'd')
 			source := append([]byte{encoding.tokenType, 3, 0, 40}, payload...)
 
