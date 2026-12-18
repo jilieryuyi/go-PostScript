@@ -239,3 +239,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
 - [ ] Record CI outcome.
 - Plan archive: docs/plans/2026-12-19-vm-array-putinterval-type-errors-increment-494.md.
+
+- Batch 20 CI follow-up: Go CI #2229 and Runner Diagnostic #1843 failed. The job log was unavailable (BlobNotFound); root cause unknown. Local tests not run.
