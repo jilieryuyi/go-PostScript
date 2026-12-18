@@ -5791,3 +5791,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 计划归档：docs/plans/2026-12-19-vm-string-getinterval-boundaries-increment-488.md。
 
 - Increment 488 CI 复查：Go CI #2222、Runner Diagnostic #1836 均失败；job 无 steps 且 logs_url 为空，无法判断根因。未执行本地测试，不标记通过。
+
+
+## 2026-12-19 — Increment 489: putinterval 权限失败原子性
+- [x] 在既有 vm/vm_test.go 增加权限矩阵测试。
+- [x] 覆盖 ExecuteOnly、NoAccess 源字符串与目标字符串。
+- [x] 验证失败后操作数顺序/身份不变，目标共享底层字节不变。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-string-putinterval-access-atomicity-increment-489.md。
