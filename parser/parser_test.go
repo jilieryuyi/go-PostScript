@@ -4904,4 +4904,39 @@ func TestNewWithMaxDepthNonPositiveUsesDefaultLimit(t *testing.T) {
 		})
 	}
 }
+ 
+// TestCloneTokenValueWithoutSliceRegionRegistry exercises the defensive clone
+// paths used when slice-region registries are not supplied by an internal
+// caller. The cloned slices must still detach from caller-owned storage.
+func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
+	sequences := make(map[*lexer.BinaryObjectSequence]*lexer.BinaryObjectSequence)
 
+	t.Run("interface slice", func(t *testing.T) {
+		sourceBytes := []byte{1, 2, 3}
+		source := []any{int64(7), sourceBytes}
+		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil).([]any)
+		if len(cloned) != len(source) || cloned[0] != int64(7) {
+			t.Fatalf("cloned interface slice = %#v, want [7 byte-slice]", cloned)
+		}
+		clonedBytes, ok := cloned[1].([]byte)
+		if !ok {
+			t.Fatalf("nested clone type = %T, want []byte", cloned[1])
+		}
+		clonedBytes[0] = 9
+		if sourceBytes[0] != 1 {
+			t.Fatalf("nested byte clone aliases source: source=%v clone=%v", sourceBytes, clonedBytes)
+		}
+	})
+
+	t.Run("byte slice", func(t *testing.T) {
+		source := []byte{4, 5, 6}
+		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil).([]byte)
+		if len(cloned) != len(source) || cap(cloned) != cap(source) {
+			t.Fatalf("cloned byte slice len/cap = %d/%d, want %d/%d", len(cloned), cap(cloned), len(source), cap(source))
+		}
+		cloned[0] = 8
+		if source[0] != 4 {
+			t.Fatalf("byte clone aliases source: source=%v clone=%v", source, cloned)
+		}
+	})
+}
