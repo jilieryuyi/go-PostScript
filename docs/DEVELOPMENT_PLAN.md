@@ -2430,7 +2430,7 @@ Add an integration regression for the interaction between numeric key aliases, d
 - [x] Verify a pre-delete Entries snapshot remains detached from later operations.
 - [x] Keep production code unchanged.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified in this environment.
-- [ ] Inspect push CI; infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Go CI run 50381028462 and Runner Diagnostic run 50381028549 failed with empty job step lists; no test command executed, classify as runner infrastructure failure and continue.
 
 ## Scope
 Test-only integration coverage for the combined numeric alias deletion, CopyFrom normalization, and reinsertion lifecycle.
