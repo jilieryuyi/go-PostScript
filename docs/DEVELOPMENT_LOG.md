@@ -2060,3 +2060,11 @@
 - Local checkout failed because github.com could not be resolved; gofmt and Go tests were not run. No pass is claimed.
 
 - Increment 265 CI inspection: Go CI run `50340834943` (job `155292646045`) and Runner Diagnostic run `50340834915` (job `155292643919`) both failed with empty step lists. No tests ran; local gofmt and Go tests also remain unexecuted because github.com DNS resolution failed. No pass is claimed.
+
+
+### Increment 266 — consistent visible execution-stack semantics
+- Added a shared `visibleExecutionStackSnapshot` helper and made both `countexecstack` and `execstack` use it. Private repeat/loop/stopped marker records are excluded consistently, so the count equals the returned prefix-subarray length.
+- Added tests for all marker kinds, ordering, non-mutating inspection, count/subarray consistency, and shared backing storage of the returned subarray.
+- Kept all VM coverage in the existing `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-19-vm-visible-execstack-semantics-increment-266.md`.
+- Go 1.23.2 is installed, but no repository checkout is present and github.com DNS lookup fails. gofmt and tests were not run; no pass is claimed.
