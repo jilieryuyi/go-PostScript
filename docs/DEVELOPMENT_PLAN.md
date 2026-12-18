@@ -703,3 +703,13 @@
 - [x] 验证错误位置和调用方 path map 不变。
 - [x] 测试集中于 parser/parser_test.go，无生产代码修改、无新增测试文件。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
+
+
+### Increment 161 — BOS 顶层对象计数极端边界
+
+- [x] 审计 lexer 对象序列头部计数读取：短格式计数为 uint8，扩展格式为 uint16，进入解析器前已转换为 int。
+- [x] 审计 parser 顶层计数校验：先检查 count < 1，再检查 count > len(Objects)，不会按攻击者给出的计数预分配或循环。
+- [x] 新增 TestParseBinaryObjectSequenceRejectsExtremeTopLevelCounts。
+- [x] 覆盖 MaxInt、MinInt，以及 MaxInt 配一个对象表的场景；断言错误类型、消息和位置。
+- [x] 测试仍集中在 parser/parser_test.go。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
