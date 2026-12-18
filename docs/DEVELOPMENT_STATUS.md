@@ -2082,3 +2082,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run 50326254908 / Job 155241813318、Runner Diagnostic Run 50326254770 / Job 155241811508 均失败；Jobs API 返回空 steps，无可用步骤级日志。
 - CI 结果无法判断测试正确性；本地 gofmt、定向测试、全量测试、Race / Vet 和覆盖率仍未执行。
 - `advanceOpaque` 缺失实现已恢复并提交；Increment 224 的代码与计划归档已完成，验证状态仍为待执行。CI 故障不阻塞后续开发。
+
+
+## 2026-12-18 Binary token truncation matrix — Increment 225
+
+- [x] 已归档 Increment 225 开发计划。
+- [x] 新增 `TestLexBinaryTokensRejectEveryProperPrefix`，覆盖 14 种有效二进制编码的所有非空截断前缀。
+- [x] 覆盖基础整数、实数、定点数、布尔值、短/长字符串、系统名称、同构数组及 BOS 128–131。
+- [x] 完整 fixture 先验证可解析；每个截断前缀要求返回起始位置正确的 `*LexError`。
+- [x] 测试仍集中于 `lexer/lexer_test.go`，没有新增测试文件或生产代码改动。
+- [ ] gofmt、定向测试、全量测试、Race / Vet 和覆盖率尚未执行，未验证。
