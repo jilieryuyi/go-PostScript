@@ -1,3 +1,17 @@
+## 2026-12-18 Parser BOS 空引用偏移增量 89
+
+- [x] 审查 BOS 引用区间现有边界测试。
+- [x] 补充 offset 0 的零长度引用。
+- [x] 补充对象表内部 offset 1 的零长度引用。
+- [x] 保留对象表末尾 offset 2 的零长度引用。
+- [x] 断言 AST 空数组形态及引用元数据不变。
+- [x] 测试归入现有 parser/parser_test.go 函数，无新增测试函数或文件。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：45f5e54e321c44bbf2a22ec57d9badff9a4f9cbe；计划：docs/plans/2026-12-18-parser-coverage-increment-89.md。
+
 ### Increment 88 — CI 原始记录
 
 - Runner Diagnostic Run `50285373447`（#1216），Job `155101832182`：failure，`steps=null`、`logs_url=null`。
