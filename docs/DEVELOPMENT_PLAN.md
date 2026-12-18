@@ -991,3 +991,13 @@ go test -cover ./...
 - P40-06：待执行；需实际运行 Parser tests 并生成 coverprofile。
 - 新增 TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries，覆盖 Type 3、Type 6 的零字节名称以及 0xffff 系统名称长度哨兵路径。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-41：Lexer 超大 Radix Base 边界
+
+归档：docs/plans/2026-12-18-lexer-coverage-increment-41.md
+
+- P41-01 至 P41-05、P41-07：已完成（审计 radix grammar 既有边界，覆盖 base 前缀超出 host int 的 Atoi 错误分支、parseNumber 拒绝、Next 回退 Name，测试集中并归档计划）。
+- P41-06：待执行；需实际运行 Lexer tests 并生成 coverprofile。
+- 扩展 lexer/lexer_test.go 中 TestNumericSyntaxHelpers、TestParseNumberRadixAndDecimalConversionBoundaries、TestLexNumericValuesOutsideImplementationRange 的 fallback 用例；无新增测试文件、无生产代码改动。
+- Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
