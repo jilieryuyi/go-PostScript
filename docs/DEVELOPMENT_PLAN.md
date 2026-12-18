@@ -3940,3 +3940,30 @@ Lock down local, creation-time access semantics for Array/String views: restrict
 - [ ] Update cumulative plan, status, and development log.
 - [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
 - [ ] Inspect push CI runs and logs: pending.
+
+# Increment 441 — ExecuteOnly view transitions and isolation
+
+## Goal
+Verify ExecuteOnly behavior on derived Array/String views, including execution snapshots, denied read/write/slicing entry points, monotonic permission transitions, and sibling isolation.
+
+## Changes
+- Add TestCompositeExecuteOnlyViewTransitionsAndIsolation to object/object_test.go.
+- Create overlapping executable and writable sibling views for both Array and String.
+- Restrict one view to ExecuteOnly; verify CanExecute and executable snapshot APIs.
+- Verify ordinary reads, writes, and further Slice are rejected.
+- Verify ExecuteOnly cannot be elevated or changed to ReadOnly, but may be further restricted to NoAccess.
+- Verify NoAccess disables executable snapshots and sibling/root permissions remain independent.
+- No production code changes and no new test files.
+
+## Checklist
+- [x] Review existing access matrix and nested view coverage.
+- [x] Add symmetric Array/String ExecuteOnly transition tests.
+- [x] Verify executable snapshots remain available in ExecuteOnly.
+- [x] Verify read, write, and Slice entry points are rejected.
+- [x] Verify ExecuteOnly only transitions further to NoAccess.
+- [x] Verify sibling writes remain visible through shared backing storage.
+- [x] Keep tests centralized in object/object_test.go.
+- [x] Archive this incremental plan.
+- [ ] Update cumulative plan, status, and development log.
+- [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
+- [ ] Inspect push CI runs and logs: pending.
