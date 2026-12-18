@@ -5235,7 +5235,7 @@ func TestNewWithMaxDepthNonPositiveUsesDefaultLimit(t *testing.T) {
 		return append(tokens, lexer.Token{Kind: lexer.EOF})
 	}
 
-	for _, limit := range []int{0, -1} {
+	for _, limit := range []int{0, -1, -256} {
 		t.Run(fmt.Sprintf("limit_%d", limit), func(t *testing.T) {
 			if _, err := NewWithMaxDepth(makeNestedTokens(256), limit).Parse(); err != nil {
 				t.Fatalf("256-level nesting should fit the default limit: %v", err)
