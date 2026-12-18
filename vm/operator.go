@@ -1628,6 +1628,9 @@ func equalObjects(left,right object.Object) bool {
 		l,lok:=left.Value.(*object.Dictionary);r,rok:=right.Value.(*object.Dictionary)
 		return lok&&rok&&l!=nil&&l==r
 	case object.ProcedureKind:
+		if left.Identity != nil || right.Identity != nil {
+			return left.Identity != nil && left.Identity == right.Identity
+		}
 		return sameChildren(left.Children,right.Children)
 	default:
 		return reflect.DeepEqual(left.Value,right.Value)
