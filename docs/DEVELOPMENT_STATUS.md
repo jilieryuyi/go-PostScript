@@ -2773,3 +2773,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Increment 285 当前 Go CI run `50348767227` 与 Runner Diagnostic run `50348767105` 已触发，当前状态 queued；尚无测试结果。
 
 - Increment 285 CI 最终结果：Go CI run `50348767227`（job `155320203125`，`test`）和 Runner Diagnostic run `50348767105`（job `155320202563`）均失败；`steps` 与 `logs_url` 均为 null，没有 gofmt 或 Go 测试实际执行证据。验证仍未完成，不标记通过。
+
+
+### Increment 286 — 字典作用域运算符一致性
+- [x] `begin` 检查执行上下文、操作数栈、字典栈，并在修改前验证已有栈条目。
+- [x] `currentdict` 检查上下文和依赖栈，拒绝 malformed dictionary stack。
+- [x] `end`、`cleardictstack` 在弹出前验证完整字典栈，避免下层异常条目导致部分清理。
+- [x] 增加嵌套作用域、名称遮蔽、begin 容量溢出、异常栈失败原子性测试。
+- [x] 增加 currentdict nil/缺失栈依赖测试。
+- [x] 测试继续集中在 `vm/vm_test.go`。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-scope-operator-consistency-increment-286.md`。
+- [ ] gofmt 和 Go 测试尚未取得实际执行结果，不标记通过。
