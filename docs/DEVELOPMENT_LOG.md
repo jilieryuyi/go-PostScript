@@ -1616,3 +1616,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 未运行本地 Go 测试，测试状态不标记为通过。
 - Increment 83 CI 诊断：最新 Go CI `50272637624` / Runner Diagnostic `50272637485` 均 `runner_id=0`、`steps=0`；Go 1.23.2 可用但 GitHub 网络不可达，未执行 gofmt / go test / race / vet / fuzz / coverprofile。
 - Increment 83 最新 CI：Go CI `50272774113` / Runner Diagnostic `50272774106` 均未启动 Runner（`runner_id=0`、`steps=0`），未产生任何测试步骤结果。
+
+
+## 2026-12-18 — VM strings, intervals, search, and equality increment 84
+
+- 注册并实现 string、getinterval、putinterval、search、anchorsearch、eq、ne。
+- 字符串和数组区间共享底层存储；字符串按 byte 访问。search 返回顺序遵循 PostScript 栈约定，并预检成功结果的额外栈空间。
+- 运行时将源字符串字面量规范化为 `object.String`，同时规范化从字典/数组加载的字符串，保证可变字符串操作可用。
+- equality 支持 integer-real 比较、字符串内容比较、数组/字典引用身份比较和标量比较。
+- 测试集中于 vm/vm_test.go，新增共享存储、搜索、anchorsearch、eq/ne、错误栈保留和搜索容量测试。
+- 未执行本地 gofmt / go test / race / vet / fuzz / coverprofile；CI 诊断后续补录。
