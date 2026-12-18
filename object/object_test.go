@@ -2088,3 +2088,105 @@ func TestDictionaryCopyFromCapacityFailureIsAtomic(t *testing.T) {
 		t.Fatalf("failed CopyFrom partially inserted new key: found=%v err=%v", found, err)
 	}
 }
+
+
+func TestDictionaryCopyFromDeduplicatesEquivalentSourceEntriesDeterministically(t *testing.T) {
+	destination, err := NewDictionary(4)
+	if err != nil { t.Fatal(err) }
+	if err := destination.Put(Object{Kind: StringKind, Value: "destination"}, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+
+	source, err := NewDictionary(4)
+	if err != nil { t.Fatal(err) }
+	// Simulate legacy/internal snapshots containing aliases that public Put
+	// would already have coalesced. First occurrence owns the position and
+	// canonical key; the last occurrence supplies the final value.
+	source.entries = []Entry{
+		{Key: Object{Kind: StringKind, Value: "get"}, Value: Object{Kind: IntegerKind, Value: int64(10)}},
+		{Key: Object{Kind: IntegerKind, Value: int64(7)}, Value: Object{Kind: IntegerKind, Value: int64(70)}},
+		{Key: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: true}}, Value: Object{Kind: IntegerKind, Value: int64(11)}},
+		{Key: Object{Kind: RealKind, Value: float64(7)}, Value: Object{Kind: IntegerKind, Value: int64(71)}},
+	}
+
+	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom legacy duplicate source: %v", err) }
+	if destination.Len() != 3 { t.Fatalf("Len after deduplication = %d, want 3", destination.Len()) }
+	entries := destination.Entries()
+	if entries[0].Key.Value != "destination" || entries[1].Key.Kind != LiteralNameKind || entries[1].Key.Value != "get" || entries[2].Key.Kind != IntegerKind || entries[2].Key.Value != int64(7) {
+		t.Fatalf("unexpected deterministic insertion order/canonical keys: %#v", entries)
+	}
+	if entries[1].Value.Value != int64(11) || entries[2].Value.Value != int64(71) {
+		t.Fatalf("last equivalent source value did not win: %#v", entries)
+	}
+}
+
+func TestDictionaryCopyFromEmptySourceAndEmptyDestination(t *testing.T) {
+	emptyDestination, err := NewDictionary(0)
+	if err != nil { t.Fatal(err) }
+	emptySource, err := NewDictionary(0)
+	if err != nil { t.Fatal(err) }
+	if err := emptyDestination.CopyFrom(emptySource); err != nil {
+		t.Fatalf("copy empty source to zero-capacity destination: %v", err)
+	}
+	if emptyDestination.Len() != 0 || len(emptyDestination.Entries()) != 0 {
+		t.Fatalf("empty copy created entries: %#v", emptyDestination.Entries())
+	}
+
+	destination, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := destination.Put(Object{Kind: LiteralNameKind, Value: "keep"}, Object{Kind: IntegerKind, Value: int64(5)}); err != nil { t.Fatal(err) }
+	before := destination.Entries()
+	if err := destination.CopyFrom(emptySource); err != nil { t.Fatalf("copy empty source: %v", err) }
+	if !reflect.DeepEqual(destination.Entries(), before) {
+		t.Fatalf("copying empty source changed destination: got %#v want %#v", destination.Entries(), before)
+	}
+
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := source.Put(Object{Kind: StringKind, Value: "from_source"}, Object{Kind: IntegerKind, Value: int64(8)}); err != nil { t.Fatal(err) }
+	if err := emptyDestination.CopyFrom(source); err == nil {
+		t.Fatal("copy non-empty source into zero-capacity destination succeeded")
+	}
+	if emptyDestination.Len() != 0 {
+		t.Fatalf("failed copy into empty destination partially inserted entries: %#v", emptyDestination.Entries())
+	}
+
+	freshDestination, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := freshDestination.CopyFrom(source); err != nil { t.Fatalf("copy into empty destination: %v", err) }
+	if freshDestination.Len() != 1 {
+		t.Fatalf("fresh destination Len = %d, want 1", freshDestination.Len())
+	}
+	got, found, err := freshDestination.Get(Object{Kind: LiteralNameKind, Value: "from_source"})
+	if err != nil || !found || got.Value != int64(8) {
+		t.Fatalf("copied value = %#v found=%v err=%v, want 8", got, found, err)
+	}
+}
+
+func TestDictionaryEntriesSnapshotDoesNotMutateDictionary(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	key := Object{Kind: StringKind, Value: "snapshot"}
+	value := Object{Kind: IntegerKind, Value: int64(42)}
+	if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+
+	snapshot := dictionary.Entries()
+	snapshot[0].Key = Object{Kind: LiteralNameKind, Value: "changed"}
+	snapshot[0].Value = Object{Kind: IntegerKind, Value: int64(99)}
+	snapshot = append(snapshot, Entry{
+		Key: Object{Kind: LiteralNameKind, Value: "injected"},
+		Value: Object{Kind: IntegerKind, Value: int64(100)},
+	})
+
+	if dictionary.Len() != 1 {
+		t.Fatalf("mutating snapshot changed dictionary Len to %d", dictionary.Len())
+	}
+	got, found, err := dictionary.Get(key)
+	if err != nil || !found || got.Value != int64(42) {
+		t.Fatalf("mutating snapshot changed stored value: got %#v found=%v err=%v", got, found, err)
+	}
+	if _, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "changed"}); err != nil || found {
+		t.Fatalf("mutating snapshot changed stored key: found=%v err=%v", found, err)
+	}
+	if _, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "injected"}); err != nil || found {
+		t.Fatalf("appending to snapshot inserted key: found=%v err=%v", found, err)
+	}
+}
