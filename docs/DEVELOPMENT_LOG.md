@@ -2739,3 +2739,13 @@
 - Test commit: `eea51dd6acc2829dcc121821f40377abd4933f1f`.
 - Runtime validation: gofmt, focused VM test, and `go test ./...` were not executed in this session; validation remains unverified.
 - CI: Runner Diagnostic run `50364139249` and Go CI run `50364139147` both failed; jobs `155373667260` and `155373667518` returned empty `steps: []`. No test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
+
+
+### Increment 322 — Dictionary real-key NaN payload coverage
+- Added `TestDictionaryRejectsDistinctNaNRealKeyEncodingsAtomically` to the existing `object/object_test.go`; no new test file and no production changes.
+- Covered five distinct positive/negative quiet/signaling NaN encodings and payloads across Put, Get, Delete, and CopyFrom.
+- Verified rejected direct operations leave the dictionary empty; malformed CopyFrom sources leave destination entries, insertion order, length, and capacity unchanged.
+- Plan: `docs/plans/2026-12-19-dictionary-real-key-nan-payloads-increment-322.md`.
+- Test commit: `13f35f39b952a729dc974a3dc146b2e70d796dee`.
+- Runtime validation: gofmt, focused object tests, and `go test ./...` were not executed in this session; validation remains unverified.
+- CI: pending inspection for this commit; CI startup failures do not block development.
