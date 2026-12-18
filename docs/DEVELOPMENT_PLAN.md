@@ -3811,3 +3811,38 @@ Prove executable Array/String snapshots are detached copies and that view snapsh
 - [x] Test ExecuteOnly view mutation is rejected.
 - [x] Update cumulative plan, status, log, and this archive.
 - [ ] Run gofmt, focused object tests, and go test ./...; execution unverified.
+
+# Increment 435 — Executable snapshot stability after source mutation
+
+## Goal
+Verify captured Array/String executable snapshots remain stable when the source object or a parent view changes later.
+
+## Changes
+- Add TestCompositeExecutableSnapshotsRemainStableAfterSourceMutation in object/object_test.go.
+- Cover Array and String root/view snapshots and fresh-view visibility after parent writes.
+- No production changes or new test files.
+
+## Checklist
+- [x] Regression coverage added and archived.
+- [x] Development log and status recorded.
+- [ ] gofmt, focused tests, and go test ./...: unverified; not executed.
+
+# Increment 436 — Empty executable snapshots and boundary views
+
+## Goal
+Specify zero-length Array/String snapshot behavior for empty roots and empty Slice views at both valid boundaries.
+
+## Changes
+- Add TestCompositeEmptyExecutableSnapshotsAndViews in object/object_test.go.
+- Cover empty roots, zero-length executable snapshots, snapshot append isolation, ExecuteOnly/NoAccess behavior, and empty views at [0,0) and [Len,Len).
+- Verify index-zero writes fail and parent values remain unchanged.
+- No production code changes and no new test files.
+
+## Checklist
+- [x] Inspect Array/String constructors, Slice, Put, and executable snapshot implementations.
+- [x] Add empty Array and String root snapshot/access coverage.
+- [x] Add Array and String empty boundary-view coverage.
+- [x] Keep tests centralized in object/object_test.go.
+- [x] Archive increment plan.
+- [ ] Update cumulative plan, status, and log.
+- [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
