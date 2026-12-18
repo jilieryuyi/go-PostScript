@@ -824,3 +824,12 @@ go test -cover ./...
 - P24-05：未完成；等待真实 Go Runner 执行全量测试和独立 coverprofile。
 - 扩展既有 `TestCloneTokenValueWithoutSliceRegionRegistry`，覆盖 typed-nil binary sequence / `[]any` / `[]byte`，以及非 nil、零容量的两类 slice。
 - 不修改生产代码，不新增测试文件；Lexer / Parser 100% 仍未测量、未验收。
+
+## 增量计划 2026-12-18-25：Parser binary-sequence fallback graph clone
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-25.md`
+
+- P25-01 至 P25-05、P25-07：已完成。
+- P25-06：未完成；需真实 Go Runner 执行 Parser / 全量测试并生成 coverprofile。
+- 在既有 `TestCloneTokenValueWithoutSliceRegionRegistry` 中增加 BinaryObjectSequence fallback 图克隆场景：覆盖共享 clone identity、Objects 容量尾部记录、嵌套 byte payload 隔离及递归回指。
+- 不改生产代码、不新增测试文件。Lexer / Parser 100% 仍未测量、未验收。
