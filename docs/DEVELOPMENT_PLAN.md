@@ -2141,3 +2141,14 @@
 - 测试提交：`b00d89ebbc0d7fb01e5b792723c98971af6c3f8c`。
 
 - [x] Increment 338 CI diagnosis: Go CI run `50369911430` and Runner Diagnostic run `50369911434` failed with empty steps/logs; no Go test command ran.
+
+
+## Increment 339 — 嵌套 Dictionary 身份与生命周期
+- [x] 审查 Object.Value 中存储 `*Dictionary` 的语义。
+- [x] 测试 Get 返回原始嵌套 Dictionary 指针及修改共享状态。
+- [x] 测试 CopyFrom 保留嵌套 Dictionary 指针身份和共享修改。
+- [x] 测试 Delete 移除外层关联后，返回值及外部持有的嵌套引用仍可使用。
+- [x] 测试集中在现有 `object/object_test.go`，未新增测试文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-nested-identity-increment-339.md`。
+- 测试提交：`4b3e3806c91a501e919228732107f77832d0d662`。
