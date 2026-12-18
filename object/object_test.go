@@ -1337,3 +1337,120 @@ func TestDictionarySignedZeroDeleteMiddleEntryCompactsAndReusesCapacity(t *testi
 		t.Fatalf("values after capacity reuse = %#v", entries)
 	}
 }
+
+
+func TestDictionaryIntegerAndRealKeysShareExactNumericIdentity(t *testing.T) {
+	tests := []struct {
+		name      string
+		integer   int64
+		real      float64
+		equal     bool
+	}{
+		{name: "positive integer", integer: 1, real: 1},
+		{name: "negative integer", integer: -2, real: -2},
+		{name: "signed zero", integer: 0, real: math.Copysign(0, -1)},
+		{name: "exact integer above float mantissa boundary", integer: 1 << 53, real: float64(1 << 53)},
+		{name: "minimum int64", integer: math.MinInt64, real: -0x1p63},
+		{name: "fractional real", integer: 1, real: 1.5, equal: false},
+		{name: "negative fractional real", integer: -1, real: -1.5, equal: false},
+		{name: "adjacent int64 values collapse to same float", integer: (1 << 53) + 1, real: float64(1 << 53), equal: false},
+		{name: "positive int64 upper boundary is exclusive", integer: math.MaxInt64, real: 0x1p63, equal: false},
+		{name: "positive infinity", integer: 0, real: math.Inf(1), equal: false},
+		{name: "negative infinity", integer: 0, real: math.Inf(-1), equal: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			integerKey := Object{Kind: IntegerKind, Value: test.integer}
+			realKey := Object{Kind: RealKind, Value: test.real}
+			dictionary, err := NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(integerKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(realKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+				t.Fatal(err)
+			}
+
+			wantLength := 2
+			if test.equal {
+				wantLength = 1
+			}
+			if dictionary.Len() != wantLength {
+				t.Fatalf("Len after integer/real Put = %d, want %d", dictionary.Len(), wantLength)
+			}
+			for label, key := range map[string]Object{"integer": integerKey, "real": realKey} {
+				got, found, err := dictionary.Get(key)
+				if err != nil || !found {
+					t.Fatalf("%s lookup found=%v err=%v", label, found, err)
+				}
+				wantValue := int64(1)
+				if test.equal {
+					wantValue = 2
+				} else if label == "real" {
+					wantValue = 2
+				}
+				if got.Value != wantValue {
+					t.Fatalf("%s lookup value = %#v, want %d", label, got.Value, wantValue)
+				}
+			}
+			if test.equal {
+				deleted, found, err := dictionary.Delete(integerKey)
+				if err != nil || !found || deleted.Value != int64(2) {
+					t.Fatalf("Delete(integer alias) = %#v found=%v err=%v", deleted, found, err)
+				}
+				if dictionary.Len() != 0 {
+					t.Fatalf("Len after alias Delete = %d, want 0", dictionary.Len())
+				}
+			}
+		})
+	}
+}
+
+func TestDictionaryCopyFromMergesIntegerAndRealNumericAliases(t *testing.T) {
+	tests := []struct {
+		name          string
+		destinationKey Object
+		sourceKey      Object
+	}{
+		{
+			name: "integer destination real source",
+			destinationKey: Object{Kind: IntegerKind, Value: int64(7)},
+			sourceKey: Object{Kind: RealKind, Value: float64(7)},
+		},
+		{
+			name: "real destination integer source",
+			destinationKey: Object{Kind: RealKind, Value: float64(-9)},
+			sourceKey: Object{Kind: IntegerKind, Value: int64(-9)},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			destination, err := NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source, err := NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := destination.Put(test.destinationKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := source.Put(test.sourceKey, Object{Kind: IntegerKind, Value: int64(99)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := destination.CopyFrom(source); err != nil {
+				t.Fatalf("CopyFrom numeric alias at full capacity: %v", err)
+			}
+			if destination.Len() != 1 {
+				t.Fatalf("destination Len = %d, want one numeric key", destination.Len())
+			}
+			got, found, err := destination.Get(test.destinationKey)
+			if err != nil || !found || got.Value != int64(99) {
+				t.Fatalf("destination lookup = %#v found=%v err=%v", got, found, err)
+			}
+		})
+	}
+}
