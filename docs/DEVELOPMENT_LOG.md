@@ -2091,3 +2091,11 @@
 - Formatting and tests remain pending actual execution; no pass is claimed.
 
 - Increment 268 CI inspection: Go CI run `50342298449` (job `155297781579`) and Runner Diagnostic run `50342298527` (job `155297781628`) both failed with empty step lists. No test steps ran; gofmt and Go tests remain unverified.
+
+
+### Increment 269 — execution budget and scheduling capacity boundaries
+- Added nested loop/stopped execution-budget exhaustion coverage, including marker/backing-slot cleanup and dictionary-stack invariance.
+- Added loop scheduling-capacity failure coverage proving the procedure operand is preserved when scheduling is rejected.
+- Kept both tests in existing vm/vm_test.go; no new test file and no production change was needed by the audited paths.
+- Plan: docs/plans/2026-12-19-vm-budget-capacity-boundaries-increment-269.md.
+- gofmt and Go tests remain unexecuted; no pass is claimed.
