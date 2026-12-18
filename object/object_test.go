@@ -8845,3 +8845,73 @@ func TestCompositeNestedExecuteOnlySnapshotsAndSiblingIsolation(t *testing.T) {
 		}
 	})
 }
+
+
+func TestDictionaryEntriesShallowCompositeSnapshotContract(t *testing.T) {
+	dictionary, err := NewDictionary(3)
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
+
+	array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+	stringValue := NewString([]byte("abc"))
+	structural := Object{Kind: ArrayKind, Children: []Object{{Kind: IntegerKind, Value: int64(7)}}}
+	entries := []Entry{
+		{Key: Object{Kind: LiteralNameKind, Value: "array"}, Value: Object{Kind: ArrayKind, Value: array}},
+		{Key: Object{Kind: LiteralNameKind, Value: "string"}, Value: Object{Kind: StringKind, Value: stringValue}},
+		{Key: Object{Kind: LiteralNameKind, Value: "structural"}, Value: structural},
+	}
+	for _, entry := range entries {
+		if err := dictionary.Put(entry.Key, entry.Value); err != nil {
+			t.Fatalf("Put %v: %v", entry.Key.Value, err)
+		}
+	}
+
+	snapshot := dictionary.Entries()
+	if len(snapshot) != 3 {
+		t.Fatalf("Entries length = %d, want 3", len(snapshot))
+	}
+
+	// The Entry slice and its slots are detached from dictionary storage.
+	snapshot[0].Key.Value = "changed-key"
+	snapshot[0].Value = Object{Kind: BooleanKind, Value: false}
+	got, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "array"})
+	if err != nil || !found || got.Kind != ArrayKind || got.Value != array {
+		t.Fatalf("dictionary entry changed after replacing snapshot slot: %#v found=%v err=%v", got, found, err)
+	}
+	if _, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "changed-key"}); err != nil || found {
+		t.Fatalf("snapshot key mutation leaked into dictionary: found=%v err=%v", found, err)
+	}
+
+	// Object payloads are intentionally shallow: runtime composite references
+	// remain shared between the dictionary and the returned entry snapshot.
+	snapshot[1].Value.Value.(*String).Put(0, 'X')
+	storedString, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "string"})
+	if err != nil || !found {
+		t.Fatalf("Get string entry: found=%v err=%v", found, err)
+	}
+	text, err := storedString.Value.(*String).Text()
+	if err != nil || text != "Xbc" {
+		t.Fatalf("shared String payload = %q, %v; want Xbc", text, err)
+	}
+
+	if err := snapshot[0].Value.Value.(*Array).Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err != nil {
+		t.Fatalf("mutate shared Array payload: %v", err)
+	}
+	storedArray, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "array"})
+	if err != nil || !found {
+		t.Fatalf("Get array entry: found=%v err=%v", found, err)
+	}
+	arrayValue, err := storedArray.Value.(*Array).Get(0)
+	if err != nil || arrayValue.Value != int64(9) {
+		t.Fatalf("shared Array payload = %#v, %v; want 9", arrayValue, err)
+	}
+
+	// Parsed/structural composites preserve their Children backing relationship
+	// under the same shallow Object copy contract.
+	snapshot[2].Value.Children[0].Value = int64(11)
+	storedStructural, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "structural"})
+	if err != nil || !found || storedStructural.Children[0].Value != int64(11) {
+		t.Fatalf("shared structural Children = %#v found=%v err=%v; want child 11", storedStructural.Children, found, err)
+	}
+}
