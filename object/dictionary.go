@@ -2,6 +2,7 @@ package object
 
 import (
 	"fmt"
+	"math"
 	"reflect"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
@@ -196,8 +197,12 @@ func validateDictionaryKey(key Object) error {
 			return fmt.Errorf("object: integer dictionary key has payload %T", key.Value)
 		}
 	case RealKind:
-		if _, ok := key.Value.(float64); !ok {
+		value, ok := key.Value.(float64)
+		if !ok {
 			return fmt.Errorf("object: real dictionary key has payload %T", key.Value)
+		}
+		if math.IsNaN(value) {
+			return fmt.Errorf("object: NaN is not a valid dictionary key")
 		}
 	case BooleanKind:
 		if _, ok := key.Value.(bool); !ok {
