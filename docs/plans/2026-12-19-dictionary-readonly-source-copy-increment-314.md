@@ -20,7 +20,7 @@ Close the missing CopyFrom source-permission case while avoiding duplication of 
 - [x] Archive this incremental plan before implementation.
 - [x] Add `TestDictionaryCopyFromAllowsReadOnlySource` to existing `object/object_test.go`; no new test file. to `object/object_test.go`.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; not executed in this session, so runtime validation remains unverified.
-- [x] Inspect CI for test commit `6f942b61`: checks `test` (`155362893866`) and `Go validation on ubuntu-slim` (`155362892959`) were queued at inspection; no result yet.
+- [x] CI follow-up for test commit `6f942b61`: Go CI run `50361041240` and Runner Diagnostic run `50361041102` both failed; jobs `155362893866` and `155362892959` returned empty `steps: []`. No test command ran and no test output exists; classify as runner/job startup infrastructure failure, not a code-test failure.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
