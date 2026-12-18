@@ -626,3 +626,13 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - [ ] gofmt、Parser 定向测试、`go test ./...`、独立 Lexer / Parser 覆盖率尚未取得实际执行结果。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`cbd3bb828426522ca27069e7ee927b6365c28e7c`。
+
+
+### Increment 127 — CI 查询结果
+
+- 测试提交：`cbd3bb828426522ca27069e7ee927b6365c28e7c`。
+- Go CI Run `50296664013`（#1654），Job `155140009267`：completed / failure；Jobs API 返回 `steps=null`。
+- Runner Diagnostic Run `50296663963`（#1268），Job `155140008202`：completed / failure；Jobs API 返回 `steps=null`。
+- 没有可用步骤日志或 Go 命令输出，无法判断测试是否执行或通过。
+- gofmt、定向测试、`go test ./...`、独立覆盖率仍无真实执行记录；100.0% 未测量、未验收。
+- CI 故障不阻塞下一轮开发。
