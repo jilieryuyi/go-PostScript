@@ -526,3 +526,14 @@
 - [x] 增量计划、状态、日志及覆盖率记录已归档。
 - [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁；等待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 146 — Parser atom source/value consistency
+
+- [x] 审计 Token.Text / Token.Value 契约：Text 为原始源码拼写，Value 为解析后的类型化或解码值。
+- [x] 扩展 TestParseAllAtomKinds，覆盖数值、可执行名称、LiteralName、ImmediatelyEvaluatedName、空 LiteralName、转义名称和转义字符串。
+- [x] 断言每个 Atom 的 Text 等于源码切片 `source[Start.Offset:End.Offset]`，并检查 span 边界。
+- [x] 断言 Value、Token Kind 和 Executable 分类符合预期。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划、状态、日志及覆盖率记录已归档。
+- [ ] gofmt、定向 Parser 测试、go test ./...、race/vet 和独立覆盖率门禁；等待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
