@@ -7,7 +7,8 @@
 - 新增嵌套 loop 执行错误恢复测试：确认 execution stack 清空、旧 context stack 恢复、interpreter 可复用。
 - 所有测试集中在 `vm/vm_test.go`；未新增测试文件，未修改生产代码。测试提交：`80cd804a5e69c258ba28470e3342c4ece30df994`。
 - 增量计划：`docs/plans/2026-12-18-development-increment-17.md`。
-- 测试尚未取得真实 Go Runner 命令输出；未声称 gofmt、`go test ./...` 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+- Go CI Run `50280947885`（#1588）Job `155086830786` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50280947967`（#1202）Job `155086830330` 同样无 steps/logs。
+- 没有真实 Go 命令执行输出；未声称 gofmt、`go test ./...` 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
 
 ## 2026-12-18 — Increment 16: conditional branches and repeat boundaries
 
