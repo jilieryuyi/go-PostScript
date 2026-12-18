@@ -99,6 +99,14 @@ func (a *Array) Values() ([]Object, error) {
 	return append([]Object(nil), a.values...), nil
 }
 
+// ExecutableValues returns a detached snapshot when execute access is allowed.
+// Unlike Values, it intentionally permits ExecuteOnly arrays.
+func (a *Array) ExecutableValues() ([]Object, error) {
+	if a == nil { return nil, fmt.Errorf("object: nil array") }
+	if !a.CanExecute() { return nil, fmt.Errorf("object: array is not executable") }
+	return append([]Object(nil), a.values...), nil
+}
+
 // String is a mutable byte string; Len reports bytes rather than Unicode runes.
 type String struct {
 	bytes []byte
