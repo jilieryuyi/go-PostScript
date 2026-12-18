@@ -20,9 +20,15 @@ Verify that the extended 32-bit total-size field is interpreted consistently aga
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
 - [x] Update development plan, status, and log.
-- [ ] Record CI evidence separately; infrastructure failures do not block progress.
+- [x] Record CI evidence separately; infrastructure failures do not block progress.
 - [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
 All four BOS variants agree on extended total-size semantics. Exact-input valid sequences consume precisely their declared bytes; invalid header-only and overlong declarations preserve subsequent source data and deterministic recovery positions. No test pass is claimed without actual Go command output.
+
+
+## CI evidence
+
+- Go CI Run `50315607803` (#1747), Job `155204777302`, and Runner Diagnostic Run `50315607859` (#1361), Job `155204774605`, completed as failure with empty step lists.
+- No Go command output is available. Formatting and test execution remain unverified; no pass is claimed.
