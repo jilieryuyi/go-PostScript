@@ -1494,3 +1494,9 @@
 - 新增 TestParseBinaryObjectSequenceRejectsInvalidObjectLengthMetadata，覆盖 null/mark、integer、real scale、name、encoded-name sentinel、boolean、string 等对象长度元数据拒绝分支。
 - P63-01 至 P63-03 已完成；P63-04 / P63-05 待真实 Go 测试与 coverprofile。
 - 无生产代码改动、无新增测试文件；Lexer / Parser 100% 语句覆盖率未测量、未验收。
+
+## 2026-12-18 — Parser test consolidation increment 64
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-64.md`。
+- 删除 Increment 63 新增的重复测试；扩展既有 TestBinaryObjectNodeRejectsInvalidLengthMetadata，精确断言九种元数据错误消息。
+- 测试修改已提交；真实 Go 测试与 coverprofile 待验证。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
