@@ -11903,12 +11903,12 @@ func TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot(t *t
 		if deep.Kind != ArrayNode || len(deep.Children) != 1 ||
 			len(deep.Children[0].Children) != 1 ||
 			len(deep.Children[0].Children[0].Children) != 1 ||
-			len(deep.Children[0].Children[0].Children[0].Children) != 0 {
+			len(deep.Children[0].Children[0].Children[0].Children[0].Children) != 0 {
 			t.Fatalf("deep root = %#v, want outer -> shared cycle -> finite closure", deep)
 		}
 		if shallow.Kind != ArrayNode || len(shallow.Children) != 1 ||
 			len(shallow.Children[0].Children) != 1 ||
-			len(shallow.Children[0].Children[0].Children) != 0 {
+			len(shallow.Children[0].Children[0].Children[0].Children) != 0 {
 			t.Fatalf("shallow root = %#v, want direct shared cycle -> finite closure", shallow)
 		}
 	})
@@ -11933,7 +11933,7 @@ func TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot(t *t
 		}
 		if shallow.Kind != ArrayNode || len(shallow.Children) != 1 ||
 			len(shallow.Children[0].Children) != 1 ||
-			len(shallow.Children[0].Children[0].Children) != 0 {
+			len(shallow.Children[0].Children[0].Children[0].Children) != 0 {
 			t.Fatalf("shallow root after failure = %#v, want complete finite cycle", shallow)
 		}
 		if len(path) != 1 || !path[77] {
