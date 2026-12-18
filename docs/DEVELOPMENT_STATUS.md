@@ -1403,3 +1403,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：docs/plans/2026-12-18-bos-identical-contained-reverse-ranges-increment-181.md。
 - [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - 测试提交：b5bed477c88a68a4e822003478363ff8931872eb；计划提交：690cac34c5189c7779d42cba8b8d45f0087dcb7f。
+
+
+
+## 2026-12-18 Lexer binary-token error recovery — Increment 182
+
+- [x] 扩展既有二进制 Token 错误恢复测试，增加 homogeneous-number-array reserved representation 分支。
+- [x] 断言 Type 149 + representation 50 的错误后，游标停在完整 3 字节 header 之后；下一次 Next 正确读取 offset 4 的 Name `tail`。
+- [x] 测试集中于 `lexer/lexer_test.go`，没有新增测试文件或顶层测试函数；无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-binary-error-recovery-increment-182.md`。
+- [ ] gofmt、Lexer 定向测试、`go test ./...`、独立覆盖率、Race / Fuzz / Vet：待真实执行；本增量尚未验证，不宣称通过。
+- 测试提交：`f5850b293ad4d8bfb186892df8ffb6fbc47a964a`；计划提交：待记录。
