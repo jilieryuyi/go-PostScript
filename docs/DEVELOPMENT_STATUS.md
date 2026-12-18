@@ -1701,3 +1701,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run `50316626057` (#1750), Job `155208282684`：completed / failure；Jobs API 返回空 steps。
 - Runner Diagnostic Run `50316626278` (#1364), Job `155208283324`：completed / failure；Jobs API 返回空 steps。
 - 未取得 Go 命令输出，不能推断测试失败或通过；本轮 gofmt、定向/全量测试、Race / Vet / 覆盖率均未实际执行。CI Runner 故障不阻塞后续开发。
+
+
+## 2026-12-18 BOS array-reference integer and empty-range boundaries — Increment 200
+
+- [x] 新增 `TestLexBOSArrayReferenceIntegerAndEmptyRangeBoundaries`，覆盖 Token 128–131。
+- [x] 验证空数组忽略最大 uint32 值字段，以及空/非空数组引用混合时的目标记录。
+- [x] 验证最大 uint16 长度、对齐的最大近 uint32 偏移、未对齐的最大 uint32 偏移均被拒绝。
+- [x] 错误后游标保持 offset 8；测试集中于 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
+- [ ] gofmt、定向/全量测试、Race / Vet / 覆盖率未执行；没有实际 Go 命令输出，不标记通过。
