@@ -150,3 +150,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, go test ./vm, and go test ./...; execution remains unverified.
 - CI observation: pending for this increment; failures do not block independent development.
 - Plan archive: docs/plans/2026-12-19-vm-string-putinterval-overlap-increment-486.md.
+
+- Batch 12 CI follow-up: no workflow run for commit cb3a0e666d387fe50ef643012cd1c5f96964febe is visible yet; latest visible Go CI is previous Run #2217 (failure). Batch 12 CI remains unavailable.
