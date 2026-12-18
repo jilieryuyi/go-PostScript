@@ -2070,3 +2070,12 @@
 - Go 1.23.2 is installed, but no repository checkout is present and github.com DNS lookup fails. gofmt and tests were not run; no pass is claimed.
 
 - Increment 266 CI inspection: Go CI run `50341284892` (job `155294229297`) and Runner Diagnostic run `50341284672` (job `155294226901`) both failed with empty step lists. No tests ran; local formatting and tests remain unverified because the checkout is unavailable and github.com DNS resolution fails.
+
+
+### Increment 267 — execstack in control scopes and nested procedures
+- Added interpreter-level regression cases for repeat, loop, and stopped. They verify pending language objects remain visible, private control markers remain hidden, and stopped normal completion still returns false.
+- Added nested-procedure coverage: an inner procedure's snapshot captures the outer procedure's remaining continuation in bottom-to-top order.
+- Checked `countexecstack` after `execstack` at the exact same runtime progression point; assertions account for the currently pending continuation.
+- Asserted normal control-scope completion clears the execution stack. Tests remain in existing `vm/vm_test.go`.
+- Plan: `docs/plans/2026-12-19-vm-control-scope-execstack-increment-267.md`.
+- Formatting and tests are pending actual execution; no passing result is claimed.
