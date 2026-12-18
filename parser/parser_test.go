@@ -2886,29 +2886,41 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	position := lexer.Position{Offset: 2, Line: 1, Column: 3}
 	seq := &lexer.BinaryObjectSequence{
 		Objects: []lexer.BinaryObject{
-			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 1, Value: int64(7)},
 			{Type: 1, Value: "invalid integer payload"},
 		},
 	}
 	path := make(map[int]bool)
 	if _, err := binaryObjectNode(seq, 0, path, 1, position, position, 8); err == nil {
-		t.Fatal("expected malformed child record to fail expansion")
+		t.Fatal("expected malformed second nested branch to fail expansion")
 	}
 	if len(path) != 0 {
-		t.Fatalf("reference path leaked after failed expansion: %#v", path)
+		t.Fatalf("reference path leaked after nested branch failure: %#v", path)
 	}
 
-	seq.Objects[1] = lexer.BinaryObject{Type: 1, Value: int64(7)}
+	// Repair the failing leaf and retry with the same path map. The first
+	// branch succeeded before the second branch failed, so this also proves
+	// that no ancestor or completed-sibling index remains marked.
+	seq.Objects[4] = lexer.BinaryObject{Type: 1, Value: int64(9)}
 	node, err := binaryObjectNode(seq, 0, path, 1, position, position, 8)
 	if err != nil {
-		t.Fatalf("retry after repairing child record failed: %v", err)
+		t.Fatalf("retry after repairing second branch failed: %v", err)
 	}
 	if len(path) != 0 {
 		t.Fatalf("reference path leaked after successful expansion: %#v", path)
 	}
-	if node.Kind != ArrayNode || len(node.Children) != 1 ||
-		node.Children[0].Token.Kind != lexer.Integer || node.Children[0].Token.Value != int64(7) {
-		t.Fatalf("re-expanded node = %#v", node)
+	if node.Kind != ArrayNode || len(node.Children) != 2 {
+		t.Fatalf("re-expanded root = %#v, want two nested array branches", node)
+	}
+	for i, want := range []int64{7, 9} {
+		child := node.Children[i]
+		if child.Kind != ArrayNode || len(child.Children) != 1 ||
+			child.Children[0].Token.Kind != lexer.Integer || child.Children[0].Token.Value != want {
+			t.Errorf("re-expanded branch %d = %#v, want one integer %d", i, child, want)
+		}
 	}
 }
 
