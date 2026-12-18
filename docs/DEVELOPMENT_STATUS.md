@@ -5627,3 +5627,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
 - [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
 - 实现状态：测试代码已提交；本地验证状态：未执行；CI 状态：待查询。
+
+
+## 2026-12-19 — Increment 478: Array 空兄弟视图权限独立性与零长度源边界
+
+- [x] 检查现有空 Slice 边界、嵌套视图和权限矩阵测试，识别同位置空兄弟视图权限独立性与零长度源 Array 场景的覆盖空隙。
+- [x] 检查 Array.Slice 范围校验、底层切片与访问权限复制行为。
+- [x] 增量计划归档：docs/plans/2026-12-19-array-empty-sibling-views-zero-length-source-increment-478.md。
+- [x] 在既有 object/object_test.go 增加 TestArrayEmptySiblingViewsKeepIndependentAccessAndZeroLengthSource。
+- [x] 覆盖同一边界空兄弟视图的独立 ReadOnly / NoAccess 状态。
+- [x] 覆盖空视图相邻根元素变化后仍保持零长度。
+- [x] 覆盖零长度源 Array 的空视图、嵌套空视图及越界扩展拒绝。
+- [x] 测试集中在既有 object/object_test.go；无新增测试文件、无生产代码修改。
+- [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
+- 实现状态：测试代码已提交；本地验证状态：未执行；CI 状态：待查询。
