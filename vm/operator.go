@@ -1511,7 +1511,7 @@ func operatorPutInterval(c *ExecutionContext) error {
 	case object.ArrayKind:
 		dst, dstValues, err := runtimeArray(destination)
 		if err != nil { return err }
-		src, srcValues, err := runtimeArray(source)
+		_, srcValues, err := runtimeArray(source)
 		if err != nil { return fmt.Errorf("vm: putinterval array source: %w", err) }
 		if start < 0 || uint64(start) > uint64(len(dstValues)) || uint64(len(srcValues)) > uint64(len(dstValues))-uint64(start) {
 			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, start+int64(len(srcValues)), len(dstValues))
