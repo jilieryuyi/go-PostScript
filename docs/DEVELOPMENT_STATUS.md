@@ -1802,3 +1802,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Runner Diagnostic Run `50318327647` (#1370), Job `155214209819`：completed / failure。
 - Jobs API 未返回 Steps；两个 Job 的日志下载均返回 GitHub 404 `BlobNotFound`，无法确认失败步骤或 Go 命令结果。
 - 本轮不将基础设施失败推断为代码失败，也不将其标记为通过；本地 Go 测试仍未执行/未验证。CI 故障不阻塞后续开发。
+
+
+## 2026-12-18 Parser shared BOS object-table backing — Increment 205
+
+- [x] 检查 Parser 快照克隆器，确认不同 BOS sequence 的 Objects slice 各自分配新数组，会丢失源对象表重叠视图的共享底层存储关系。
+- [x] 归档增量计划：docs/plans/2026-12-18-parser-shared-bos-object-table-backing-increment-205.md。
+- [x] 在 parser/parser.go 增加 binaryObjectSliceCloneRegion，预扫描并合并重叠对象表区域，在统一图上下文中延迟填充克隆对象值，保留循环引用和跨 sequence 共享存储。
+- [x] 在既有 parser/parser_test.go 增加 TestNewPreservesOverlappingBinaryObjectTableBackingAcrossSequences，验证重叠视图、源数据隔离、克隆写入可见性及容量尾部共享。
+- [x] 扩展空 payload / 自引用 BOS 的区域发现测试；未新增测试文件。
+- [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：当前环境无实际 Go 命令输出，未验证。
+- 生产实现提交：7e69692e0f255b4b19e91ac6d3db3df0a481c934、472eaf3268db52bccbc051bff14a68b1f6d7386d、75928441c05bf56222ad1b2eeedcc965e3aea61b；测试提交：51992ac40d92c103133a3858afc022fd1af770b7、e1d0cc4b33d9946db5c2b5136de35bb1d53b2d50、8a7d8bb8de7e6befa4202e59a35a10688bd87ca2。
