@@ -1281,3 +1281,10 @@
 
 - 已规范化字典结束符测试字面量格式，避免 gofmt 检查噪声。
 - Runner Diagnostic #837 无 Runner / 无 steps；Go CI #1420 最近一次状态为 queued。P33-06 仍待实际执行 Parser tests 与 coverprofile。
+
+
+## 2026-12-18 — Parser BOS metadata boundary matrix increment 34
+
+- 在现有 parser/parser_test.go 新增 TestBinaryObjectNodeAcceptsMaximumRealScale，验证 Type 2 的 Length=31 边界元数据被接受并物化为 Real atom。
+- 扩展 TestParseBinaryObjectSequenceRejectsInvalidObjectPayloads，分别覆盖保留/不支持对象类型 7 与 8。
+- 仅修改 Parser 模块测试文件，无生产代码改动、无新增测试文件。Go tests 与 coverprofile 待 Runner 实际执行；100% 未验收。
