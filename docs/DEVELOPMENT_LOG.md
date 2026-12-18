@@ -247,3 +247,12 @@
 - Go CI Run `50294089082` (#1643), Job `155131283141`: completed / failure; `steps=null`.
 - No step output was exposed. These statuses do not establish whether the Go test command ran or whether the change passed.
 - Repository-wide gofmt, focused Parser test, `go test ./...`, and independent Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
+
+
+## 2026-12-18 — ParseSource unterminated dictionary increment 117
+
+- 审查发现直接 Parser 测试已有字典 EOF 合成 token 用例，但 `ParseSource` 真实源码端到端用例缺少该分支。
+- 在现有 `TestParseSourceEndToEnd` 中增加 `<< /key 1`，检查 nil Program、`*SyntaxError`、EOF 位置及精确诊断消息。
+- 预期位置为偏移 9、第一行第 10 列；无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-117.md`。
+- Go 测试和覆盖率尚未执行，等待真实执行环境与 CI 日志。
