@@ -925,6 +925,11 @@
 - 与现有 parser/parser_test.go 的非法/未知 token、EOF、原子类型、BOS 类型矩阵、元数据错误、引用边界、共享/循环图和深度边界测试交叉核对；未发现可确认的独立语句覆盖缺口。
 - 本轮不增加重复测试，不拆分模块测试文件。未运行 Go 测试或 coverprofile；100% 仍未验收。
 
+
+### 增量 07 CI 结果
+
+- 主 Go CI Run #`50247410444` 与备用 Runner Diagnostic Run #`50247410357` 均失败，Job 没有执行步骤。
+- 未执行 Go 测试、未生成 coverage profile；Lexer / Parser 覆盖率仍未测量。
 ## 2026-12-18 — Parser Token 快照与共享存储静态复核
 
 - 完成 NewWithMaxDepth、cloneTokenValueWithSeen、prepareTokenSliceClones 的源码/测试交叉审计，覆盖切片容量、重叠视图、共享身份、循环对象图、跨 Token 共享及 BinaryObjectSequence 对象表容量尾部。
