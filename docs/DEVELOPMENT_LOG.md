@@ -876,3 +876,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Prepared a minimal workflow trigger change to include `docs/**`; no test command or quality gate is weakened.
 - Whether the new trigger reaches a hosted runner and produces test logs / coverage artifacts remains pending validation.
 - Coverage remains unmeasured until real Go execution results are available.
+
+
+## 2026-12-18 — Dual-runner Go validation attempt
+
+- Added `docs/**` to push and pull_request path filters in the primary Go CI so documentation-only increments trigger validation.
+- Added a separate `ubuntu-slim` Go validation path with full tests, independent Lexer / Parser coverage profiles, 100.0% gates, and artifact upload.
+- Primary CI Run #1359 was triggered by the docs-path change but produced no job steps, no logs (404 BlobNotFound), and no artifacts.
+- Both primary CI Run #1360 (`ubuntu-24.04`) and the fallback Runner Diagnostic (`ubuntu-slim`) were triggered. Both jobs completed as failures with empty step arrays; neither reached checkout, setup-go, or any Go command.
+- This confirms a hosted-runner startup/allocation issue across both configured runner labels, not a Go source/test failure. Local execution remains unavailable because the environment cannot resolve github.com.
+- No coverage profile was produced. Lexer / Parser statement coverage remains unmeasured and the 100% target is not accepted.
