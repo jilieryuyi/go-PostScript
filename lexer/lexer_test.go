@@ -4335,3 +4335,25 @@ func TestAdvanceOpaqueRejectsInvalidAdvanceState(t *testing.T) {
 	var nilLexer *Lexer
 	nilLexer.advanceOpaque(1)
 }
+
+
+func TestBinarySequenceLengthFitsUsesFullInputWidth(t *testing.T) {
+	tests := []struct {
+		name       string
+		totalSize  uint32
+		inputLength uint64
+		want       bool
+	}{
+		{name: "equal length", totalSize: 128, inputLength: 128, want: true},
+		{name: "input is longer", totalSize: 128, inputLength: 129, want: true},
+		{name: "input is shorter", totalSize: 129, inputLength: 128, want: false},
+		{name: "input exceeds uint32 range", totalSize: ^uint32(0), inputLength: uint64(1) << 32, want: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := binarySequenceLengthFits(tt.totalSize, tt.inputLength); got != tt.want {
+				t.Fatalf("binarySequenceLengthFits(%d, %d) = %v, want %v", tt.totalSize, tt.inputLength, got, tt.want)
+			}
+		})
+	}
+}
