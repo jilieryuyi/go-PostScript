@@ -3487,3 +3487,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-access-key-alias-increment-331.md`。
 - [ ] CI 待检查。
 - 对象测试提交：`d183c12d5e7c62f85ef8f5cb69bcfd3388be8137`；VM 测试提交：`2af698fc4eb12aeeb2d02a07d72f81b0fb11ffbb`。
+
+
+### Increment 331 — CI 与运行验证结果
+- [x] 对象测试提交 `d183c12d5e7c62f85ef8f5cb69bcfd3388be8137` 触发 Go CI run `50367507569`、Runner Diagnostic run `50367507792`，均失败。
+- [x] VM 测试提交 `2af698fc4eb12aeeb2d02a07d72f81b0fb11ffbb` 触发 Go CI run `50367550862`、Runner Diagnostic run `50367550815`，均失败。
+- [x] 四个 Job（`155385397539`、`155385398364`、`155385549810`、`155385549603`）均返回 `steps: null`、`logs_url: null`，没有可用测试日志。
+- [ ] gofmt、定向对象/VM 测试及 `go test ./...` 未实际执行，验证状态仍为未验证；不将 runner 故障误判为代码测试失败。
+- [x] CI 故障不阻塞开发，计划和进度已归档。
