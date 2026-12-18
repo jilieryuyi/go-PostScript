@@ -66,3 +66,13 @@
 - Go CI Run `50289268852`（#1615），Job `155115007489`：failure，Jobs API 返回 `steps=null`、`logs_url=null`；单独查询 steps 为空数组。
 - Runner Diagnostic Run `50289268794`（#1229），Job `155115006601`：failure，Jobs API 返回 `steps=null`、`logs_url=null`；单独查询 steps 为空数组。
 - 两个 Job 均未暴露 Go 命令步骤或测试输出，不能据此认定测试失败或通过；本轮测试执行状态为未验证，CI Runner 故障不阻塞后续开发。
+
+
+## 2026-12-18 — Parser preserve caller-owned binary reference path marks increment 102
+
+- 扩展既有 `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure`，覆盖调用方预先标记祖先索引的场景。
+- 第一个子分支引用调用方标记的祖先形成循环，后续兄弟使用非法整数触发失败；断言递归清理仅移除本次新增的索引，保留调用方的 index 0。
+- 修复后复用同一 path map 重试，验证循环仍有限闭合、后续兄弟正确得到整数 17，且调用方标记仍保留。
+- 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-102.md`。
+- Go 测试、gofmt 和独立 coverprofile 尚无真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
