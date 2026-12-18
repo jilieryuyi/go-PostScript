@@ -1,3 +1,9 @@
+## 2026-12-18 — Increment 90 CI 复核
+
+- Go CI Run 50286012588（#1604）Job 155104058175 failure；Runner Diagnostic Run 50286012664（#1218）Job 155104056788 failure。
+- 两个 Job 的 Jobs API 均返回 `steps=null`、`logs_url=null`，没有可审计 Go 命令输出或 coverage artifact。
+- 本轮测试实现完成但未执行验证；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。CI 失败不阻塞后续开发，也不作为测试通过证据。
+
 ## 2026-12-18 — BOS 引用元数据回滚增量 90
 
 - 审查 Type 9 payload / Length 元数据验证，扩展 TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure。
