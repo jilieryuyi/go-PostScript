@@ -133,3 +133,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added managed/inline invalid-boundary tests in vm/vm_test.go.
 - [x] Failure cases assert operand and storage atomicity.
 - [ ] Local formatting/tests not executed; CI pending.
+
+- Batch 19 CI #2227 and diagnostic #1841 failed. Local formatting/tests not run; no pass claimed and no unsupported root-cause attribution.
