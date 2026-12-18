@@ -119,3 +119,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
 - CI observation: pending lookup for the final documentation commit.
 - Commits: `1f2e5ff` (conversion guards and finite cvr), `4e45f53` (tests), `af45942` (test assertion correction).
+
+### 2026-12-19 — Batch 10: stable identity for empty procedures
+- [x] Inspect procedure equality and executable/literal conversion.
+- [x] Add an opaque identity token to object-model procedures during parser-to-object conversion; copies retain the token.
+- [x] Compare procedures by identity token when available, including empty procedures; do not treat two unrelated empty procedures as equal.
+- [x] Preserve the identity token when `cvx`/`cvlit` changes procedure execution attributes or converts a procedure to an array representation.
+- [x] Add grouped tests for shared/distinct/missing empty-procedure identity and conversion preservation.
+- [ ] Execute `go test ./object ./vm` and `go test ./...`; execution remains unverified.
+- CI observation: pending lookup for final documentation commit.
+- Commits: `caf7994` (object identity token), `8610e07` (procedure identity equality), `10bebd2` (regression tests).
