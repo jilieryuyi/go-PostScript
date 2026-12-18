@@ -839,3 +839,14 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Runner Diagnostic Run 50299693853（#1280），Job 155150291929：completed / failure，未返回 steps；日志下载返回 NOT_FOUND。
 - 两个 workflow 均针对测试提交：e7827c9436f8a2f4128f953fa4b976df9e0884bd。
 - 本地仓库仍受 GitHub DNS 影响无法克隆；gofmt、定向测试、go test ./... 和独立覆盖率均未执行。
+
+## 2026-12-18 Lexer ASCII85 adjacent-token and line-position matrix — Increment 138
+
+- [x] 新增 `TestLexASCII85EmptyAndFollowingTokenPositions`，验证空 ASCII85 字符串、相邻空 / 非空 ASCII85 字符串及后续整数 Token。
+- [x] 覆盖 ASCII85 终止符后 CR、LF、CRLF，以及编码内容内部 CR、LF、CRLF 的后续 Token 精确位置。
+- [x] 断言 String 原始文本、解码值、Token 类型、EOF offset 和后续整数的 offset / line / column。
+- [x] 复用 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-coverage-increment-138.md`。
+- [ ] gofmt、定向测试、完整测试及独立覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`2a3f34802494e38fea1d90edf0d19d21efc95061`。
