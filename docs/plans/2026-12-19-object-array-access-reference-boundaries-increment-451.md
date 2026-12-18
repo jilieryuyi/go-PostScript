@@ -14,7 +14,7 @@ Specify how Array access restrictions interact with shallowly referenced Diction
 ## Checklist
 - [x] Inspect Array access methods, Slice backing-storage semantics, and Dictionary reference behavior.
 - [x] Archive this incremental plan.
-- [ ] Add grouped Array access/reference-boundary coverage.
+- [x] Add grouped Array access/reference-boundary coverage.
 - [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
 - [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
 - [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
@@ -24,3 +24,10 @@ Append one focused test to object/object_test.go; keep Array/Dictionary access t
 
 ## Validation policy
 Do not report tests passed unless executed. Distinguish local validation from CI outcomes.
+
+
+## Implementation record
+- Added `TestArrayAccessRestrictionsPreserveNestedDictionaryBoundaries` to `object/object_test.go`.
+- Covered ReadOnly reads/writes, independent nested Dictionary permissions, slice-inherited access and shared backing storage, ExecuteOnly executable snapshots, and NoAccess rejection.
+- Test commit: `e21cf6cb63361c941e63c1161755e31ed8866edc`.
+- No production changes and no new test files. Local gofmt and Go tests have not been executed; validation remains unverified.
