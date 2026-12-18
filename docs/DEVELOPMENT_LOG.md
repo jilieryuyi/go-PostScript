@@ -762,3 +762,13 @@
 - Plan: docs/plans/2026-12-18-parser-composite-executable-locality-increment-153.md.
 - Test commit: 0459096757dad080cb373262f1e438e7a71ae46f.
 - gofmt, focused/full tests, race/vet and coverage have not been executed; no pass or coverage percentage is claimed.
+
+ 
+### Increment 154 — BOS array executable attribute locality
+
+- Added TestParseBOSArrayExecutableAttributesRemainLocal to exercise executable attributes across the BOS wrapper, referenced Type 9 arrays, nested arrays, and atom children.
+- Verifies wrapper execution state does not leak to referenced arrays, and array state does not affect nested arrays or sibling literal/executable names.
+- Reused parser/parser_test.go; no new test file or production code changes.
+- Plan: docs/plans/2026-12-18-bos-array-executable-locality-increment-154.md.
+- Test commit: 3d5152e410f1d55fcc4a01e4daa687a54ac7ea1a.
+- gofmt, focused/full tests, race/vet and coverage have not been executed; no pass or coverage percentage is claimed.
