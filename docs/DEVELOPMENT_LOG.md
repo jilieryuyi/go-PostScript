@@ -2099,3 +2099,5 @@
 - Kept both tests in existing vm/vm_test.go; no new test file and no production change was needed by the audited paths.
 - Plan: docs/plans/2026-12-19-vm-budget-capacity-boundaries-increment-269.md.
 - gofmt and Go tests remain unexecuted; no pass is claimed.
+
+- Increment 269 CI inspection: Go CI run `50342699497` (job `155299161855`) and Runner Diagnostic run `50342699539` (job `155299162306`) both failed with empty step lists. No tests ran; gofmt and Go tests remain unverified.
