@@ -5506,7 +5506,7 @@ func TestDecodeBinaryObjectSequenceFixedPointScaleMatrix(t *testing.T) {
 		{name: "big-endian-native-real", tokenType: 130},
 		{name: "little-endian-native-real", tokenType: 131, little: true},
 	}
-	mantissas := []int32{math.MinInt32, -1, 0, 1, math.MaxInt32}
+	mantissas := []int32{int32(-1 << 31), -1, 0, 1, int32(1<<31 - 1)}
 	for _, format := range formats {
 		t.Run(format.name, func(t *testing.T) {
 			for scale := uint16(1); scale <= 31; scale++ {
