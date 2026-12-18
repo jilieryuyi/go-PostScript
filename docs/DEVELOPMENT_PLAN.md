@@ -409,3 +409,13 @@
 - [x] 归档增量计划及开发状态 / 日志 / 覆盖率记录。
 - [ ] gofmt、定向 Lexer 测试、`go test ./...` 和独立 Lexer / Parser 覆盖率门禁；等待本轮 CI 实际结果。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 135 — Lexer nested string and malformed-string boundaries
+
+- [x] 审计现有字符串、八进制转义、续行和错误测试，复用已有全面八进制及 CR/LF 覆盖。
+- [x] 扩展嵌套字符串测试：转义括号作为数据，不改变嵌套深度；未转义括号正确配对。
+- [x] 扩展错误测试：嵌套字符串未终止、反斜杠后 EOF，断言错误类型、消息和精确位置。
+- [x] 复用 lexer/lexer_test.go 既有 TestLexNestedStringAndLineContinuation 与 TestLexErrors；无新增测试文件、无生产代码修改。
+- [x] 增量计划及开发状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待本轮 CI / 可执行环境验证。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
