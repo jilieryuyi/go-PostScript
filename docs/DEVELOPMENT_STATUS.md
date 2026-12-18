@@ -7,7 +7,8 @@
 - [ ] Parser 独立 coverprofile 与 100.0%：未生成、未验收；Lexer 100.0% 同样未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：`eb757ad3c620249725ac1f6753aaace1bfe93395`；计划：`docs/plans/2026-12-18-parser-coverage-increment-77.md`。
-- 测试状态为已编写、待执行，不标记通过。
+- Go CI Run `50282129628`（#1592）Job `155090803398` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50282129663`（#1206）Job `155090803354` 同样无 steps/logs。
+- Runner 未提供实际 Go 命令执行证据；测试状态为已编写、待执行，不标记通过。
 
 ## 2026-12-18 增量 20：执行预算生命周期与嵌套错误恢复
 
