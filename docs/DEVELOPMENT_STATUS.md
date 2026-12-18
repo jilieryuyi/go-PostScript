@@ -1550,3 +1550,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划：`docs/plans/2026-12-18-binary-truncation-recovery-increment-190.md`。
 - [ ] gofmt、定向/全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；尚未验证，不宣称通过。
 - 测试提交：`0834095cfa9907f58931a3f6e693420a1173a4e3`、`38e5c7cb9b00f729cab152c3d7f362c98c837500`、`964842ae0f037faf34aaf5d81175f920ea021f8f`、`09ddcc7cc8f68471de9a37ed91f19fec792ab272`、`b87567a00902ba11d739c456049101501dc3e6e5`；计划提交：`b0d7b69244e4786b627fba0e1fe56814630f322d`。
+
+### Increment 190 — CI 验证状态
+
+- Go CI Run `50313520487` (#1741), Job `155197580568`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
+- Runner Diagnostic Run `50313520566` (#1355), Job `155197579438`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
+- 未取得 Go 命令输出；gofmt、定向/全量测试、覆盖率仍未验证。CI 日志问题不阻塞后续开发。
