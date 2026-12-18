@@ -2101,3 +2101,11 @@
 - gofmt and Go tests remain unexecuted; no pass is claimed.
 
 - Increment 269 CI inspection: Go CI run `50342699497` (job `155299161855`) and Runner Diagnostic run `50342699539` (job `155299162306`) both failed with empty step lists. No tests ran; gofmt and Go tests remain unverified.
+
+
+### Increment 270 — mixed control-flow unwinding and repeated failures
+- Added interpreter-level coverage for exit crossing a stopped scope and terminating the nearest loop, with post-loop execution preserved.
+- Added stop-inside-loop coverage proving the stopped result is true and the enclosing loop continuation remains active.
+- Added repeated undefined-name failures on the same Interpreter, verified execution backing slots are cleared after each failure, and verified a later successful execution.
+- Tests remain in vm/vm_test.go; no new test file. Plan: docs/plans/2026-12-19-vm-mixed-control-unwinding-increment-270.md.
+- Formatting and Go tests await actual execution; no pass is claimed.
