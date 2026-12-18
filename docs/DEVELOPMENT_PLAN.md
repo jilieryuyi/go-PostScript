@@ -1972,5 +1972,5 @@
 - [x] Add `TestDictionaryCopyFromKeepsSourceAndDestinationStorageIndependent` to the same test file.
 - [x] Verify snapshot mutation and later dictionary mutation remain isolated; verify source and destination updates/deletes do not leak across CopyFrom.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; local execution remains unverified.
-- [ ] Inspect GitHub Actions; follow-up pending.
+- [x] Inspect GitHub Actions: Go CI run 50359870770 and Runner Diagnostic run 50359870726 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
