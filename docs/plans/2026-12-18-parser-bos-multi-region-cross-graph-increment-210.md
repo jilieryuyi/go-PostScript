@@ -25,7 +25,7 @@ Verify that multiple independent BOS object-table regions connected indirectly t
 - [x] Add multi-region nested cross-graph cycle test.
 - [ ] Update development status and log.
 - [ ] Run gofmt and focused/full Go tests if available; do not claim unexecuted tests passed.
-- [ ] Inspect CI and record available diagnostics.
+- [x] Inspect CI and record available diagnostics.
 
 ## Implementation notes
 
@@ -33,6 +33,12 @@ Verify that multiple independent BOS object-table regions connected indirectly t
 - The test creates three BOS sequences with distinct object-table allocations, connected through shared and nested `[]any` payloads. Multiple Token roots reach the same sequence and payload nodes, and the object-table edges close cycles across all three regions.
 - Assertions cover unique sequence clones, shared nested-slice identity, cross-region edges, cycle closure, and detachment from source sequence headers and payload slots.
 - No production change was indicated by the inspected traversal and clone registration logic.
+
+## CI diagnostics
+
+- Runner Diagnostic Run `50320662031` (#1383), Job `155222354612`, and Go CI Run `50320661973` (#1769), Job `155222354991`, completed with failure.
+- The Jobs API returned `steps: null` and `logs_url: null` for both jobs; no step-level failure or Go test output was available.
+- Local `gofmt` and Go tests were not executed; test status remains unverified.
 
 ## Completion criteria
 
