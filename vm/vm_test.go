@@ -11902,3 +11902,93 @@ func TestArrayPutIntervalTypeErrorsPreserveOperandsAndStorage(t *testing.T) {
 		})
 	}
 }
+
+
+// TestPutIntervalReadOnlyDestinationsAreAtomic verifies that access failures do
+// not consume operands or mutate managed composite destinations.
+func TestPutIntervalReadOnlyDestinationsAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	array := object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(20)},
+		{Kind: object.IntegerKind, Value: int64(30)},
+	})
+	if err := array.SetAccess(object.ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+
+	str := object.StringFromText("hello")
+	if err := str.SetAccess(object.ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name        string
+		destination object.Object
+		source      object.Object
+		check       func(t *testing.T)
+	}{
+		{
+			name:        "read-only array",
+			destination: object.Object{Kind: object.ArrayKind, Value: array},
+			source: object.Object{Kind: object.ArrayKind, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(99)},
+			}},
+			check: func(t *testing.T) {
+				got, err := array.Values()
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := []int64{10, 20, 30}
+				if len(got) != len(want) {
+					t.Fatalf("array length = %d; want %d", len(got), len(want))
+				}
+				for i, value := range got {
+					if value.Kind != object.IntegerKind || value.Value != want[i] {
+						t.Fatalf("array[%d] = %#v; want %d", i, value, want[i])
+					}
+				}
+			},
+		},
+		{
+			name:        "read-only string",
+			destination: object.Object{Kind: object.StringKind, Value: str},
+			source:      object.Object{Kind: object.StringKind, Value: object.StringFromText("XY")},
+			check: func(t *testing.T) {
+				if got, err := str.Text(); err != nil || got != "hello" {
+					t.Fatalf("string = %q, %v; want hello", got, err)
+				}
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			start := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+			for _, operand := range []object.Object{tc.destination, start, tc.source} {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			if err := registry.Execute("putinterval", context); err == nil {
+				t.Fatal("putinterval unexpectedly succeeded for read-only destination")
+			}
+			if context.OperandStack.Len() != 3 {
+				t.Fatalf("operand stack length = %d; want 3", context.OperandStack.Len())
+			}
+			for i, want := range []object.Object{tc.source, start, tc.destination} {
+				got, peekErr := context.OperandStack.Peek(i)
+				if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("operand %d = %#v, %v; want %#v", i, got, peekErr, want)
+				}
+			}
+			tc.check(t)
+		})
+	}
+}
