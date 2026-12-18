@@ -5384,7 +5384,7 @@ func TestNewPreservesNestedPayloadIdentityAcrossBinaryObjects(t *testing.T) {
 			{Type: 4, Value: payload},
 		},
 	}
-	parser := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: sequence}})
+	parser := New([]lexer.Token{{Value: sequence}})
 	clone := parser.tokens[0].Value.(*lexer.BinaryObjectSequence)
 	first, ok := clone.Objects[0].Value.([]any)
 	if !ok {
@@ -5415,7 +5415,7 @@ func TestNewPreservesNestedPayloadIdentityAcrossBinaryObjects(t *testing.T) {
 func TestNewPreservesSharedPayloadIdentityAcrossTokens(t *testing.T) {
 	payload := []any{[]byte("shared across tokens")}
 	parser := New([]lexer.Token{
-		{Kind: lexer.Array, Value: payload},
+		{Value: payload},
 		{Kind: lexer.Array, Value: payload},
 	})
 	first, ok := parser.tokens[0].Value.([]any)
