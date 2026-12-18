@@ -1556,3 +1556,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run `50313520487` (#1741), Job `155197580568`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
 - Runner Diagnostic Run `50313520566` (#1355), Job `155197579438`：failure；无可用 steps，日志下载返回 `BlobNotFound`。
 - 未取得 Go 命令输出；gofmt、定向/全量测试、覆盖率仍未验证。CI 日志问题不阻塞后续开发。
+
+
+## 2026-12-18 BOS truncation recovery positions — Increment 191
+
+- [x] 新增 BOS 普通头 / 扩展头 / Payload 截断后的 Next() 恢复位置测试。
+- [x] 覆盖普通头截断、扩展头截断、普通头后 Payload 截断、扩展头后 Payload 截断。
+- [x] 验证未读取字节保留、Payload 不被部分消费、CRLF 行列推进、后续 Token 和重复 EOF 稳定性。
+- [x] 测试集中于 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-truncation-recovery-increment-191.md`。
+- [ ] gofmt、定向/全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行；尚未验证，不宣称通过。
+- 测试提交：`4c6b294f523d74614d5110edda9b7b931b7fdc19`；计划提交：`f2c7b9ef3622ce6283e4c3bc2b8908397500b861`。
