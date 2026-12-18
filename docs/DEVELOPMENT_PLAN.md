@@ -494,3 +494,13 @@
 - [x] 增量计划、状态、日志及覆盖率记录已归档。
 - [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待实际执行。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 143 — ParseSource lexical failure atomicity
+
+- [x] 审计 ParseSource 的 Lexer.All() → Parser 构造边界及现有集成测试。
+- [x] 增加“有效顶层对象之后出现未闭合字符串”的端到端回归用例。
+- [x] 断言 ParseSource 返回 nil Program，原始 *lexer.LexError、精确 byte offset / line / column 和错误消息。
+- [x] 复用 TestParseSourceEndToEnd 与 parser/parser_test.go；不新增测试文件及顶层测试。
+- [x] 增量计划、状态、日志及覆盖率记录已归档。
+- [ ] gofmt、定向 Parser 测试、go test ./... 和独立覆盖率门禁；等待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
