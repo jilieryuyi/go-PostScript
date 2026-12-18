@@ -1179,3 +1179,13 @@
 - Go CI Run `50314944953` (#1745), Job `155202479016`, and Runner Diagnostic Run `50314944915` (#1359), Job `155202478368`, completed as failure.
 - Both Jobs API responses contain empty step lists; no Go command output is available, so test success/failure cannot be inferred.
 - gofmt, focused/full tests, Race, Vet, and coverage were not executed. Runner failures do not block continued implementation.
+
+
+### Increment 195 — BOS extended-length integer boundaries
+
+- Added `TestLexBOSExtendedLengthIntegerBoundariesRecover` to the existing `lexer/lexer_test.go` BOS tests.
+- Covers token types 128–131 and big/little endian extended lengths 0, 7, 0x80000000, and 0xffffffff. Checks rejection below the 8-byte extended-header size and rejection when the unsigned 32-bit length exceeds available input.
+- Verifies each error is anchored at the BOS introducer; the following Name(`tail`) remains available at offset 8 / line 1 column 9 through offset 12 / line 1 column 13, followed by stable EOF.
+- No production-code change and no new test file. Plan: `docs/plans/2026-12-18-bos-extended-length-integer-boundaries-increment-195.md`.
+- Test commit: `ae38799497f6139b3462a50e225557295057d69c`; plan commit: `8b9eb28b9be15ca9eee5360d28f684f4a47acc32`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage have not been executed in this session; no pass is claimed.
