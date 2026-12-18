@@ -8931,3 +8931,35 @@ func TestBinaryObjectNodeRejectsExtremeArrayReferenceRangesWithoutOverflow(t *te
 		})
 	}
 }
+
+
+func TestParseBinaryObjectSequenceRejectsExtremeTopLevelCounts(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	minInt := -maxInt - 1
+	position := lexer.Position{Offset: 91, Line: 8, Column: 3}
+	tests := []struct {
+		name string
+		count int
+		objects []lexer.BinaryObject
+	}{
+		{name: "maximum count with empty object table", count: maxInt},
+		{name: "minimum count with empty object table", count: minInt},
+		{name: "maximum count with one object", count: maxInt, objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{TopLevelCount: tt.count, Objects: tt.objects}, Start: position, End: position},
+				{Kind: lexer.EOF},
+			}
+			_, err := New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "invalid binary object sequence payload" {
+				t.Fatalf("Parse() error = %#v, want invalid payload SyntaxError", err)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+		})
+	}
+}
