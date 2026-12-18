@@ -1561,3 +1561,12 @@
 - 新模块测试集中于 `object/object_test.go`，覆盖转换、错误输入、null/mark 和循环 AST 防护；README 中英文更新。
 - Go CI `50267259545` 与 Runner Diagnostic `50267259472` 均失败且 job 无 steps。未执行 gofmt / go test / race / vet / fuzz / coverprofile；100% Lexer / Parser 语句覆盖率未验收。
 - 归档：`docs/plans/2026-12-18-parser-coverage-increment-72.md`。
+
+
+## 2026-12-18 — Runtime dictionary increment 73
+
+- 新增 `object.Dictionary` / `object.Entry`：固定容量、有序插入、查找、覆盖、删除、长度/容量查询和独立条目快照。
+- 标量键按类型校验 payload；复合键明确拒绝，待对象模型定义引用身份后再扩展。测试追加至既有 `object/object_test.go`，未增加测试文件。
+- README 中英文说明容器 API 与当前语义边界。
+- Go CI `50267673292` 和 Runner Diagnostic `50267673343` 均失败且 steps 为 null；没有 gofmt / go test / race / vet / fuzz / coverprofile 结果。Lexer / Parser 100% 语句覆盖率未验收。
+- 归档：`docs/plans/2026-12-18-parser-coverage-increment-73.md`。
