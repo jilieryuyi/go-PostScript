@@ -337,3 +337,11 @@
 - Covers exact error message / position, full cursor and depth rollback, and cached error stability.
 - Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-unknown-token-kind-rollback-increment-152.md.
 - Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+ 
+### Increment 153 — Parser composite executable attribute locality
+
+- Added TestParseCompositeExecutableAttributesAreLocal for mixed nested Procedure / Array / Dictionary AST shape.
+- Covers executable vs literal semantics and confirms child execution flags are not inherited from composite parents.
+- Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-composite-executable-locality-increment-153.md.
+- Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
