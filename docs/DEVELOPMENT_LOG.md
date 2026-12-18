@@ -1,3 +1,11 @@
+## 2026-12-18 — Parser coverage increment 77: dictionary failure rollback
+
+- 静态审查 `parseDictionary`：错误 defer 应恢复入口 cursor，depth defer 应恢复调用前嵌套深度；子 composite 解析失败需与父 dictionary rollback 正确组合。
+- 新增 `TestParseDictionaryFailuresRestoreCursorAndDepth`，覆盖错误闭合符、嵌套数组未终止、字典内部 token stream 缺失 EOF；均验证 SyntaxError 和 cursor/depth 精确恢复。
+- 测试集中于既有 `parser/parser_test.go`；未新增测试文件，未修改生产代码。测试提交：`eb757ad3c620249725ac1f6753aaace1bfe93395`。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-77.md`。
+- 测试已编写、待执行；未生成 parser.cover / lexer.cover，不宣称覆盖率或测试通过。
+
 ## 2026-12-18 — Increment 20: execution budget lifecycle and nested error recovery
 
 - 确认 ExecutionContext 的 steps/budget 是 context 级累计状态，Execute 不重置预算。
