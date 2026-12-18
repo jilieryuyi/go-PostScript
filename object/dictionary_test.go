@@ -809,3 +809,160 @@ func TestDictionaryCopyFromAliasAndCapacitySemantics(t *testing.T) {
 		}
 	})
 }
+
+
+// TestDictionaryKeyNormalizationBoundaries locks down scalar key aliases,
+// duplicate normalization order, and CopyFrom validation atomicity.
+func TestDictionaryKeyNormalizationBoundaries(t *testing.T) {
+	t.Run("string and name forms share one canonical key", func(t *testing.T) {
+		forms := []Object{
+			{Kind: StringKind, Value: "alpha"},
+			{Kind: NameKind, Value: "alpha"},
+			{Kind: LiteralNameKind, Value: "alpha"},
+			{Kind: ImmediateNameKind, Value: "alpha"},
+		}
+		dictionary, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, key := range forms {
+			if err := dictionary.Put(key, integerKey(int64(i+1))); err != nil {
+				t.Fatalf("Put form %d: %v", i, err)
+			}
+		}
+		if dictionary.Len() != 1 {
+			t.Fatalf("Len() = %d, want 1 for equivalent name forms", dictionary.Len())
+		}
+		entries := dictionary.Entries()
+		if entries[0].Key.Kind != LiteralNameKind || entries[0].Key.Value != "alpha" {
+			t.Fatalf("canonical stored key = %#v, want literal name alpha", entries[0].Key)
+		}
+		for _, key := range forms {
+			got, found, err := dictionary.Get(key)
+			if err != nil || !found || got.Value != int64(4) {
+				t.Errorf("Get(%#v) = (%#v, %v, %v), want final value 4", key, got, found, err)
+			}
+		}
+	})
+
+	t.Run("normalization keeps first position and last equivalent value", func(t *testing.T) {
+		entries, err := normalizeDictionaryEntries([]Entry{
+			{Key: integerKey(1), Value: integerKey(10)},
+			{Key: Object{Kind: StringKind, Value: "x"}, Value: integerKey(20)},
+			{Key: Object{Kind: LiteralNameKind, Value: "x"}, Value: integerKey(30)},
+			{Key: integerKey(2), Value: integerKey(40)},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(entries) != 3 {
+			t.Fatalf("normalized length = %d, want 3", len(entries))
+		}
+		if entries[0].Key.Value != int64(1) || entries[1].Key.Kind != LiteralNameKind ||
+			entries[1].Key.Value != "x" || entries[2].Key.Value != int64(2) {
+			t.Fatalf("normalized key order = %#v, want [1 /x 2]", entries)
+		}
+		if entries[1].Value.Value != int64(30) {
+			t.Fatalf("normalized duplicate value = %#v, want last value 30", entries[1].Value)
+		}
+	})
+
+	t.Run("integer real aliases collapse at exact boundaries", func(t *testing.T) {
+		tests := []struct {
+			name string
+			integer int64
+			real float64
+			equal bool
+		}{
+			{name: "minimum int64", integer: math.MinInt64, real: -0x1p63, equal: true},
+			{name: "exact 2^53", integer: 1 << 53, real: 0x1p53, equal: true},
+			{name: "integer not representable by float64", integer: 1<<53 + 1, real: 0x1p53, equal: false},
+			{name: "maximum int64 boundary", integer: math.MaxInt64, real: 0x1p63, equal: false},
+			{name: "fractional", integer: 7, real: 7.5, equal: false},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				if got := equalDictionaryKey(integerKey(tt.integer), realKey(tt.real)); got != tt.equal {
+					t.Fatalf("equalDictionaryKey(%d, %.17g) = %v, want %v", tt.integer, tt.real, got, tt.equal)
+				}
+			})
+		}
+	})
+
+	t.Run("malformed source key leaves destination untouched", func(t *testing.T) {
+		destination, err := NewDictionary(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.Put(integerKey(1), integerKey(10)); err != nil {
+			t.Fatal(err)
+		}
+		before := destination.Entries()
+		source, err := NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source.entries = []Entry{
+			{Key: integerKey(2), Value: integerKey(20)},
+			{Key: Object{Kind: ArrayKind, Value: ArrayFrom(nil)}, Value: integerKey(30)},
+		}
+		if err := destination.CopyFrom(source); err == nil {
+			t.Fatal("CopyFrom accepted malformed composite key, want error")
+		}
+		after := destination.Entries()
+		if len(after) != len(before) || after[0].Key.Value != before[0].Key.Value || after[0].Value.Value != before[0].Value.Value {
+			t.Fatalf("destination changed after invalid source: before=%#v after=%#v", before, after)
+		}
+	})
+
+	t.Run("malformed destination key leaves destination untouched", func(t *testing.T) {
+		destination, err := NewDictionary(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination.entries = []Entry{
+			{Key: Object{Kind: ArrayKind, Value: ArrayFrom(nil)}, Value: integerKey(1)},
+		}
+		before := destination.Entries()
+		source, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := source.Put(integerKey(2), integerKey(20)); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.CopyFrom(source); err == nil {
+			t.Fatal("CopyFrom accepted malformed destination snapshot, want error")
+		}
+		after := destination.Entries()
+		if len(after) != len(before) || after[0].Key.Kind != before[0].Key.Kind || after[0].Key.Value != before[0].Key.Value {
+			t.Fatalf("destination changed after invalid destination snapshot: before=%#v after=%#v", before, after)
+		}
+	})
+
+	t.Run("capacity is checked after equivalent source keys collapse", func(t *testing.T) {
+		destination, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source, err := NewDictionary(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source.entries = []Entry{
+			{Key: Object{Kind: StringKind, Value: "beta"}, Value: integerKey(1)},
+			{Key: Object{Kind: NameKind, Value: "beta"}, Value: integerKey(2)},
+			{Key: Object{Kind: ImmediateNameKind, Value: "beta"}, Value: integerKey(3)},
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom duplicate aliases into capacity 1: %v", err)
+		}
+		if destination.Len() != 1 {
+			t.Fatalf("destination Len() = %d, want 1", destination.Len())
+		}
+		got, found, err := destination.Get(Object{Kind: LiteralNameKind, Value: "beta"})
+		if err != nil || !found || got.Value != int64(3) {
+			t.Fatalf("Get(/beta) = (%#v, %v, %v), want last value 3", got, found, err)
+		}
+	})
+}
