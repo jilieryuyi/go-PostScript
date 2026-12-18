@@ -2313,3 +2313,17 @@
 - 测试提交 `34bcbb4d47cbd4793aae213c81fe36f7358e73f5` 对应 Go CI Run `50276995768`（#1570），Job `155073338177` failure，Jobs API 返回 `steps=null`。
 - Runner Diagnostic Run `50276995719` 的 Job `155073337142` 同样 failure 且无 steps。没有可核验的测试执行输出或 coverage artifact。
 - 新增 resolver 集成测试继续标记为“已编写、未执行”；Lexer/Parser 覆盖率仍未测量，100% 目标未验收。开发不因 CI 启动故障停止。
+
+
+## 2026-12-18 Parser 共享 BOS Token 的 AST 独立物化增量 92
+
+- [x] 审查跨 Token 共享 BinaryObjectSequence 快照身份的既有测试。
+- [x] 使用同一 Parser 分别解析两个引用同一序列的 Token。
+- [x] 断言两个 AST 根节点均完整包含预期数组与 integer 7。
+- [x] 修改第一棵 AST 叶节点，确认第二棵 AST 不受影响。
+- [x] 测试集中扩展 parser/parser_test.go 既有函数，无新增测试文件。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：c6fcd3c9107275407f1223500ec4594963ed02b3；计划：docs/plans/2026-12-18-parser-coverage-increment-92.md。
