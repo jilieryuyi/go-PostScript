@@ -14,12 +14,12 @@ Verify that a structurally malformed Binary Object Sequence (BOS) reports a lexi
 
 ## Checklist
 
-- [ ] Add focused BOS recovery test in `lexer/lexer_test.go`; no new test file.
-- [ ] Run gofmt on the touched Go file.
-- [ ] Run focused BOS test and `go test ./...` if an execution environment is available.
+- [x] Add focused BOS recovery test in `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt on the touched Go file; not executed in this environment.
+- [ ] Run focused BOS test and `go test ./...`; no Go execution environment is available in this session.
 - [ ] Run race/vet/coverage when practical; record unavailable commands honestly.
-- [ ] Append the result to `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
-- [ ] Mark implementation complete only after the assertions are in place; keep test execution status separate.
+- [x] Append the result to `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
+- [x] Implementation and assertions are complete; test execution status remains separate.
 - [ ] Commit all increment artifacts on `main`.
 
 ## Completion criteria
