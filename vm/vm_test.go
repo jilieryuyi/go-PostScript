@@ -9679,6 +9679,8 @@ func TestDictionaryCopyOperatorMalformedAndMixedOperandsAreAtomic(t *testing.T) 
 		destination object.Object
 	}{
 		{"malformed source payload", object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}, object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}},
+		{"nil source dictionary payload", object.Object{Kind: object.DictionaryKind, Value: (*object.Dictionary)(nil)}, object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}},
+		{"nil destination dictionary payload", object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}, object.Object{Kind: object.DictionaryKind, Value: (*object.Dictionary)(nil)}},
 		{"malformed destination payload", object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}, object.Object{Kind: object.DictionaryKind, Value: "not a dictionary"}},
 		{"dictionary source with array destination", object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}, object.Object{Kind: object.ArrayKind}},
 		{"array source with dictionary destination", object.Object{Kind: object.ArrayKind}, object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}},
