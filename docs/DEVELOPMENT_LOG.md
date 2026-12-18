@@ -3888,3 +3888,12 @@
 - No production changes or new test files. Archive: docs/plans/2026-12-19-vm-dictionary-copy-delete-reinsert-increment-414.md.
 - Local gofmt and Go test execution remain unverified.
 - Push CI inspection for Increment 414: Go CI run 50390702882 and Runner Diagnostic run 50390702985 were queued; job steps were null, so test execution had not begun. Local gofmt and Go tests remain unverified.
+
+
+### Increment 415 — VM Dictionary Copy 零容量边界
+- 扩展既有 TestDictionaryCopyOperatorReplacesAndReturnsDestination，新增零容量空源复制到零容量目标的成功场景。
+- 验证成功返回原目标字典，源/目标长度与容量保持 0。
+- 新增单条目源复制到零容量目标的失败场景；断言操作数栈、源字典条目和目标字典条目全部保持不变。
+- 测试继续集中在 vm/vm_test.go；无生产代码修改、无新增测试文件。
+- 增量计划：docs/plans/2026-12-19-vm-dictionary-copy-zero-capacity-increment-415.md。
+- gofmt、VM 定向测试和 go test ./... 尚未执行；运行验证未确认。
