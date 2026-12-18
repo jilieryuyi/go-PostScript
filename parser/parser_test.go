@@ -4960,6 +4960,57 @@ func TestParseBinaryObjectSequenceUsesDeclaredTopLevelCount(t *testing.T) {
 }
 
 
+func TestParseBinaryObjectSequenceValidatesOnlyMaterializedRecords(t *testing.T) {
+	tests := []struct {
+		name    string
+		objects []lexer.BinaryObject
+		wantErr bool
+	}{
+		{
+			name: "unreferenced unsupported tail record is ignored",
+			objects: []lexer.BinaryObject{
+				{Type: 1, Value: int64(5)},
+				{Type: 7},
+			},
+		},
+		{
+			name: "referenced unsupported tail record is rejected",
+			objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: 7},
+			},
+			wantErr: true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: tt.objects}
+			program, err := New([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: seq},
+				{Kind: lexer.EOF},
+			}).Parse()
+			if tt.wantErr {
+				if err == nil {
+					t.Fatal("Parse() error = nil, want unsupported referenced object error")
+				}
+				if program != nil {
+					t.Fatalf("Parse() program = %#v, want nil on referenced invalid record", program)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Parse() rejected unreferenced object-table tail: %v", err)
+			}
+			if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+				t.Fatalf("program shape = %#v, want one materialized top-level atom", program)
+			}
+			if got := program.Nodes[0].Children[0].Token.Value; got != int64(5) {
+				t.Fatalf("top-level value = %#v, want 5", got)
+			}
+		})
+	}
+}
+
 func TestParseBinaryObjectSequenceTopLevelArrayCanReferenceTailRecords(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
 		TopLevelCount: 1,
