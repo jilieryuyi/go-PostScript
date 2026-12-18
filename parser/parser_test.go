@@ -8769,3 +8769,81 @@ func TestParseBOSDefaultDepthLimitCoversReferencedArrayChains(t *testing.T) {
 		}
 	})
 }
+
+
+// TestParseBOSIsolatesTopLevelExpansionAndFailure verifies that each declared
+// BOS root gets a fresh reference path and that a later root failure never
+// leaks an earlier partial Program through Parse.
+func TestParseBOSIsolatesTopLevelExpansionAndFailure(t *testing.T) {
+	t.Run("cycle in earlier root does not contaminate later root", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+			},
+		}
+		program, err := New([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: seq},
+			{Kind: lexer.EOF},
+		}).Parse()
+		if err != nil {
+			t.Fatalf("Parse() = %v, want success", err)
+		}
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+			t.Fatalf("BOS program = %#v, want two declared roots", program)
+		}
+		first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+		if first.Kind != ArrayNode || len(first.Children) != 1 ||
+			first.Children[0].Kind != ArrayNode || len(first.Children[0].Children) != 0 {
+			t.Fatalf("first root cycle = %#v, want finite two-node expansion", first)
+		}
+		if second.Kind != ArrayNode || len(second.Children) != 1 ||
+			second.Children[0].Kind != ArrayNode || len(second.Children[0].Children) != 1 ||
+			second.Children[0].Children[0].Kind != ArrayNode ||
+			len(second.Children[0].Children[0].Children) != 1 ||
+			second.Children[0].Children[0].Children[0].Kind != ArrayNode ||
+			len(second.Children[0].Children[0].Children[0].Children) != 0 {
+			t.Fatalf("second root expansion = %#v, want independent expansion ending at a cycle leaf", second)
+		}
+	})
+
+	t.Run("later invalid root returns no partial program and caches failure", func(t *testing.T) {
+		position := lexer.Position{Offset: 31, Line: 3, Column: 9}
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 1, Value: int64(17)},
+				{Type: 1, Value: "invalid second root"},
+			},
+		}
+		p := New([]lexer.Token{
+			{Kind: lexer.Integer, Value: int64(5)},
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position},
+			{Kind: lexer.EOF},
+		})
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() program = %#v, want nil rather than partial prefix", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary integer object has invalid payload" {
+			t.Fatalf("Parse() error = %#v, want malformed second BOS root SyntaxError", err)
+		}
+		if syntaxErr.Position != position {
+			t.Errorf("error position = %+v, want BOS position %+v", syntaxErr.Position, position)
+		}
+		if p.pos != 1 || p.depth != 0 {
+			t.Errorf("parser state after later-root failure = pos %d depth %d, want 1/0", p.pos, p.depth)
+		}
+		firstErr := err
+		cachedProgram, cachedErr := p.Parse()
+		if cachedProgram != nil || cachedErr != firstErr {
+			t.Errorf("cached Parse() = (%#v, %#v), want (nil, same error %#v)", cachedProgram, cachedErr, firstErr)
+		}
+		if p.pos != 1 || p.depth != 0 {
+			t.Errorf("parser state after cached failure = pos %d depth %d, want 1/0", p.pos, p.depth)
+		}
+	})
+}
