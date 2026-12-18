@@ -3210,6 +3210,34 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 			t.Fatalf("mutating left materialization changed right branch: %#v", right)
 		}
 	})
+
+	t.Run("nested empty reference at object-table end preserves following sibling", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 0}},
+				{Type: 1, Value: int64(73)},
+			},
+		}
+		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("parse nested empty end-boundary reference: %v", err)
+		}
+		if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
+			len(program.Nodes[0].Children) != 2 {
+			t.Fatalf("parent array shape = %#v", program.Nodes)
+		}
+		empty, sibling := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+		if empty.Kind != ArrayNode || len(empty.Children) != 0 {
+			t.Fatalf("nested end-boundary reference = %#v, want empty array", empty)
+		}
+		if sibling.Kind != AtomNode || sibling.Token.Kind != lexer.Integer ||
+			sibling.Token.Value != int64(73) {
+			t.Fatalf("sibling after empty reference = %#v, want integer 73", sibling)
+		}
+	})
 }
 
 
