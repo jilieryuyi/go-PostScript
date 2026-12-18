@@ -18,11 +18,11 @@ CopyFrom currently counts every source key that does not match the original dest
 
 ## Checklist
 - [x] Inspect CopyFrom preflight and mutation phases; identify source-local duplicate undercounting.
-- [ ] Add tests for source-local name and numeric aliases, insertion order, last-write-wins, and atomic failure.
-- [ ] Normalize/deduplicate a detached source snapshot before capacity calculation.
-- [ ] Merge into a detached destination candidate and assign only after successful validation.
+- [x] Add tests for source-local name and numeric aliases, insertion order, last-write-wins, and full-capacity alias merge in existing object/object_test.go.
+- [x] Normalize/deduplicate a detached source snapshot before capacity calculation.
+- [x] Merge into a detached destination candidate and assign only after successful validation.
 - [ ] Run gofmt, focused object tests, and go test ./...; record observed results only.
-- [ ] Update plan, development status, and development log with commit and CI diagnosis.
+- [x] Update plan, development status, and development log with implementation outcome and CI diagnosis.
 
 ## Validation
 - Equivalent source keys consume one slot, not one slot per representation.
