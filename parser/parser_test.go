@@ -7395,8 +7395,9 @@ func TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles(t 
 	cyclicSequence.Objects = []lexer.BinaryObject{{Value: cyclicSequence}}
 
 	tests := []struct {
-		name   string
-		values []any
+		name               string
+		values             []any
+		wantObjectRegions int
 	}{
 		{
 			name: "nil and zero-capacity payloads",
@@ -7406,8 +7407,9 @@ func TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles(t 
 			},
 		},
 		{
-			name:   "self-referential binary sequence",
-			values: []any{cyclicSequence},
+			name:               "self-referential binary sequence",
+			values:             []any{cyclicSequence},
+			wantObjectRegions: 1,
 		},
 		{
 			name:   "empty root values",
@@ -7422,6 +7424,9 @@ func TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles(t 
 			}
 			if len(byteRegions) != 0 {
 				t.Errorf("byte slice regions = %d, want 0", len(byteRegions))
+			}
+			if len(objectRegions) != tt.wantObjectRegions {
+				t.Errorf("binary object slice regions = %d, want %d", len(objectRegions), tt.wantObjectRegions)
 			}
 		})
 	}
