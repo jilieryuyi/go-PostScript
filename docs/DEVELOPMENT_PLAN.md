@@ -442,3 +442,9 @@ go test -cover ./...
 - P1-04：运行 `gofmt`、`go test ./...` 并生成 Lexer/Parser 独立 coverprofile，待可执行环境。
 - P1-06：以真实 coverprofile 达到 Lexer、Parser 各 100.0% 语句覆盖率，未验收。
 - P1-07：Race、Fuzz、Vet，待执行。
+
+## 2026-12-18 二进制词法解析专项增量
+
+- P1-10：对照 `lexer/binary.go` 与集中测试，审计二进制 primitive token、BOS 头部/对象记录/名称与字符串引用/数组引用及不透明 payload 位置推进；现有测试已覆盖主要错误分支，未发现能明确确认的新增语句覆盖缺口。
+- P1-11：在 `lexer/lexer_test.go` 增加 `TestLexBinaryIntegerSignedBoundaries`，验证 int8/int16/int32 的最小值、最大值及 BE/LE 编码。
+- P1-04/P1-06/P1-07 仍待可执行环境进行 gofmt、全量测试、独立 coverprofile、Race/Fuzz/Vet；未将静态审计或新增断言视为覆盖率验收。
