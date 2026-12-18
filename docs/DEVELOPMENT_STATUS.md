@@ -1849,3 +1849,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 在既有 parser/parser_test.go 增加跨 Token 共享 []any / []byte payload 身份测试。
 - [x] 增加 []any → BinaryObjectSequence → Objects → []any 跨类型循环图快照测试，验证循环闭合和源数据隔离。
 - [ ] gofmt、定向测试、go test ./...：当前无实际 Go 命令输出，未验证。
+
+
+### Increment 207 — CI 失败诊断
+
+- Go CI Run 50319711137 (#1766), Job 155219029245；Runner Diagnostic Run 50319711050 (#1380), Job 155219027934：均 completed / failure。
+- Jobs API 返回 steps: null；步骤摘要接口返回空数组，两个 Job 的 logs_url 均为 null。无法取得失败步骤或 Go 测试输出。
+- 本地未执行 gofmt 和 Go 测试，测试状态仍为未验证；不宣称通过。CI 失败不阻塞后续开发。
