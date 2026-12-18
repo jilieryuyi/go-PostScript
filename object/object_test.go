@@ -2873,7 +2873,8 @@ func TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic(t *testing.T) {
 		}
 	}
 
-	before := append([]Entry(nil), dictionary.entries[:cap(dictionary.entries)]...)
+	before := make([]Entry, cap(dictionary.entries))
+	copy(before, dictionary.entries[:cap(dictionary.entries)])
 	beforeLen, beforeCap := len(dictionary.entries), cap(dictionary.entries)
 	missing, found, err := dictionary.Delete(Object{Kind: LiteralNameKind, Value: "missing"})
 	if err != nil || found || !reflect.DeepEqual(missing, Object{}) {
@@ -2891,7 +2892,8 @@ func TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic(t *testing.T) {
 	}
 	for _, test := range invalidKeys {
 		t.Run(test.name, func(t *testing.T) {
-			before = append(before[:0], dictionary.entries[:cap(dictionary.entries)]...)
+			before = make([]Entry, cap(dictionary.entries))
+			copy(before, dictionary.entries[:cap(dictionary.entries)])
 			beforeLen, beforeCap = len(dictionary.entries), cap(dictionary.entries)
 			if _, found, err := dictionary.Delete(test.key); err == nil || found {
 				t.Fatalf("Delete invalid key found=%v err=%v; want error and found=false", found, err)
