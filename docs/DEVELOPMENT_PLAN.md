@@ -746,3 +746,13 @@ go test -cover ./...
 - P16-07：未完成；Go CI 重试仍在步骤启动前失败，Diagnostic 重试尚未取得步骤结果。
 - 本轮核对 AST 分类、执行属性、EOF / trailing tokens、复合节点回滚、深度恢复及 BOS / homogeneous array payload；未发现可证明的新缺口，未新增重复测试或生产代码变更。
 - Lexer / Parser coverage 未测量，100% 未验收。
+
+
+## 增量计划 2026-12-18-17：Parser 分支实现与错误恢复复核
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-17.md`
+
+- P17-01 至 P17-06、P17-08：已完成（源码/测试逐分支静态映射及归档）。
+- P17-07：未完成；无可用 checkout / runner steps / logs，Parser 与 Lexer coverprofile 未生成。
+- 本轮核对 Parse 主循环、Atom dispatch、Composite/Dictionary 入口与 defer 回滚、BOS 对象物化和 atom payload 验证；现有集中测试已有对应边界矩阵，未发现可证明的新缺口。
+- 未改动生产代码或测试文件；100% coverage 未测量、未验收。
