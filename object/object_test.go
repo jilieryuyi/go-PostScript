@@ -10267,3 +10267,53 @@ func TestDictionaryArraySnapshotsPreserveMultiHopChildrenSharing(t *testing.T) {
 		t.Fatalf("fresh multi-hop snapshot leaf = %#v, want 42", got)
 	}
 }
+
+
+func TestDictionaryCopyFromCompositeCapacityFailureDoesNotLeakAliases(t *testing.T) {
+	sharedKey := Object{Kind: LiteralNameKind, Value: "shared"}
+	sourceOnlyKey := Object{Kind: LiteralNameKind, Value: "source-only"}
+	destinationArray := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+	sourceArray := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(10)}})
+	sourceOnlyArray := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(20)}})
+
+	destination, err := NewDictionary(1)
+	if err != nil { t.Fatalf("NewDictionary destination: %v", err) }
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatalf("NewDictionary source: %v", err) }
+	if err := destination.Put(sharedKey, Object{Kind: ArrayKind, Value: destinationArray}); err != nil { t.Fatal(err) }
+	if err := source.Put(sharedKey, Object{Kind: ArrayKind, Value: sourceArray}); err != nil { t.Fatal(err) }
+	if err := source.Put(sourceOnlyKey, Object{Kind: ArrayKind, Value: sourceOnlyArray}); err != nil { t.Fatal(err) }
+
+	before := destination.Entries()
+	if err := destination.CopyFrom(source); err == nil { t.Fatal("CopyFrom over capacity succeeded") }
+	if after := destination.Entries(); !reflect.DeepEqual(after, before) {
+		t.Fatalf("failed CopyFrom changed destination: before=%#v after=%#v", before, after)
+	}
+	retained, found, err := destination.Get(sharedKey)
+	if err != nil || !found || retained.Value != destinationArray {
+		t.Fatalf("destination composite after failure = %#v found=%v err=%v", retained, found, err)
+	}
+	if _, found, err := destination.Get(sourceOnlyKey); err != nil || found {
+		t.Fatalf("failed CopyFrom installed source-only entry: found=%v err=%v", found, err)
+	}
+
+	if err := sourceArray.Put(0, Object{Kind: IntegerKind, Value: int64(11)}); err != nil { t.Fatal(err) }
+	if got, err := destinationArray.Get(0); err != nil || got.Value != int64(1) {
+		t.Fatalf("destination observed rejected source alias: %#v err=%v", got, err)
+	}
+	if err := destinationArray.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if got, err := sourceArray.Get(0); err != nil || got.Value != int64(11) {
+		t.Fatalf("source observed destination mutation: %#v err=%v", got, err)
+	}
+	if source.Len() != 2 { t.Fatalf("failed CopyFrom changed source length = %d", source.Len()) }
+
+	rebuilt, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := rebuilt.CopyFrom(source); err != nil { t.Fatalf("CopyFrom retry: %v", err) }
+	if got, found, err := rebuilt.Get(sharedKey); err != nil || !found || got.Value != sourceArray {
+		t.Fatalf("retry shared Array = %#v found=%v err=%v", got, found, err)
+	}
+	if got, found, err := rebuilt.Get(sourceOnlyKey); err != nil || !found || got.Value != sourceOnlyArray {
+		t.Fatalf("retry source-only Array = %#v found=%v err=%v", got, found, err)
+	}
+}
