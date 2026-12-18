@@ -19,13 +19,21 @@ Harden begin/end/currentdict/cleardictstack around malformed stack state, and ve
 
 ## Checklist
 - [x] Audit scope operators and shared validation.
-- [ ] Harden begin/currentdict preconditions.
-- [ ] Validate complete dictionary stack before end/cleardictstack.
-- [ ] Add nested-scope and shadowing tests.
-- [ ] Add failure-atomicity and nil-dependency tests.
-- [ ] Archive status and development log.
-- [ ] Execute gofmt and Go tests if source can be obtained; report actual outcomes only.
+- [x] Harden begin/currentdict preconditions.
+- [x] Validate complete dictionary stack before end/cleardictstack.
+- [x] Add nested-scope and shadowing tests.
+- [x] Add failure-atomicity and nil-dependency tests.
+- [x] Archive status and development log.
+- [ ] Execute gofmt and Go tests; local repository clone is currently blocked by github.com DNS resolution.
 - [ ] Inspect CI status; infrastructure failures do not block next increments.
 
 ## Validation policy
 Do not mark tests passing without actual command output. Keep same-module tests consolidated in vm/vm_test.go.
+
+
+## Implementation record
+- Hardened `begin` and `currentdict` against nil context/operand/dictionary stacks and malformed existing dictionary entries.
+- `end` and `cleardictstack` now validate the complete dictionary stack before any pop, preventing partial mutation when a lower temporary entry is malformed.
+- Added nested begin/end shadowing, overflow preservation, malformed-stack atomicity, and currentdict dependency tests in `vm/vm_test.go`.
+- Implementation commit: `77d788142953e1b70286efe4288bf1756aae1d30`.
+- Test commit: `03fa5765286da72af214cf16c9be79d737f100fa`.
