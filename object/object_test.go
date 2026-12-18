@@ -7565,3 +7565,47 @@ func TestDictionaryCopyFromPreservesArrayAndStringSliceViews(t *testing.T) {
 	if err := array.Put(1, Object{Kind: IntegerKind, Value: int64(22)}); err != nil { t.Fatalf("original Array access was changed by view restriction: %v", err) }
 	if err := stringValue.Put(1, 'Y'); err != nil { t.Fatalf("original String access was changed by view restriction: %v", err) }
 }
+
+
+// TestNestedArraySliceAccessSnapshotsAcrossAncestorRestrictions verifies
+// Array views capture their own access mode at creation, even when ancestors
+// are restricted later, matching the corresponding String view semantics.
+func TestNestedArraySliceAccessSnapshotsAcrossAncestorRestrictions(t *testing.T) {
+	root := ArrayFrom([]Object{
+		{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+	})
+	child, err := root.Slice(0, 3)
+	if err != nil { t.Fatalf("root Slice: %v", err) }
+	grandchild, err := child.Slice(1, 3)
+	if err != nil { t.Fatalf("child Slice: %v", err) }
+
+	if err := root.SetAccess(ReadOnly); err != nil { t.Fatalf("restrict root: %v", err) }
+	if err := child.SetAccess(ExecuteOnly); err != nil { t.Fatalf("restrict child: %v", err) }
+	if root.Access() != ReadOnly || child.Access() != ExecuteOnly || grandchild.Access() != ReadWrite {
+		t.Fatalf("access after ancestor restrictions: root=%v child=%v grandchild=%v; want ReadOnly/ExecuteOnly/ReadWrite", root.Access(), child.Access(), grandchild.Access())
+	}
+
+	// The grandchild retains its creation-time ReadWrite permission and still
+	// aliases the root's backing array despite both ancestors being restricted.
+	if err := grandchild.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatalf("grandchild should retain ReadWrite access: %v", err)
+	}
+	if got, err := root.Get(1); err != nil || got.Value != int64(20) {
+		t.Fatalf("root after grandchild write = %#v, %v; want 20", got, err)
+	}
+	if _, err := child.Get(0); err == nil {
+		t.Fatal("ExecuteOnly child unexpectedly allowed read")
+	}
+	if _, err := child.ExecutableValues(); err != nil {
+		t.Fatalf("ExecuteOnly child should remain executable: %v", err)
+	}
+	if err := grandchild.SetAccess(NoAccess); err != nil { t.Fatalf("restrict grandchild: %v", err) }
+	if root.Access() != ReadOnly || child.Access() != ExecuteOnly || grandchild.Access() != NoAccess {
+		t.Fatalf("restricting grandchild changed another view: root=%v child=%v grandchild=%v", root.Access(), child.Access(), grandchild.Access())
+	}
+	if err := grandchild.SetAccess(ReadOnly); err == nil {
+		t.Fatal("grandchild access restriction was reversible")
+	}
+}
