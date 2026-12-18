@@ -21,7 +21,7 @@ CopyFrom currently counts every source key that does not match the original dest
 - [x] Add tests for source-local name and numeric aliases, insertion order, last-write-wins, and full-capacity alias merge in existing object/object_test.go.
 - [x] Normalize/deduplicate a detached source snapshot before capacity calculation.
 - [x] Merge into a detached destination candidate and assign only after successful validation.
-- [ ] Run gofmt, focused object tests, and go test ./...; record observed results only.
+- [ ] Run gofmt, focused object tests, and go test ./...; not executed. CI jobs exposed no steps/logs and local repository retrieval remains unavailable; runtime validation is unverified.
 - [x] Update plan, development status, and development log with implementation outcome and CI diagnosis.
 
 ## Validation
