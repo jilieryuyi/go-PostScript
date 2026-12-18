@@ -1589,3 +1589,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run `50314213434` (#1743), Job `155200010690`：completed / failure；Jobs API 返回空 steps，日志下载返回 `BlobNotFound`。
 - Runner Diagnostic Run `50314213243` (#1357), Job `155199979558`：completed / failure；Jobs API 返回空 steps，日志下载返回 `BlobNotFound`。
 - 两个 workflow 均未提供 Go 命令输出；不能据此判断代码测试失败或通过。定向测试、全量测试和覆盖率仍未验证。CI runner / 日志故障不阻塞下一增量。
+
+
+## 2026-12-18 BOS late-record decode rollback — Increment 193
+
+- [x] 新增 `TestLexBOSLateRecordDecodeErrorsRollbackPayload`，覆盖 Token 128–131。
+- [x] 第二条 BOS object record 的 Boolean 字段触发晚期解码错误；第一条有效 Integer 的 value bytes 包含 CRLF。
+- [x] 验证 Lexer 游标仍停留在 header 后 offset 4 / line 1 column 5，pendingCR 不变，完整 Payload 保持原样。
+- [x] 测试集中于既有 `lexer/lexer_test.go`，无新测试文件、无生产代码修改；增量计划已归档。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；当前会话没有可用 Go 命令输出，不标记为通过。
