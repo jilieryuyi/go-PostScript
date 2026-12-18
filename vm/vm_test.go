@@ -11992,3 +11992,121 @@ func TestPutIntervalReadOnlyDestinationsAreAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+// TestPutIntervalRestrictedAccessModesPreserveOperands covers ExecuteOnly and
+// NoAccess source and destination composites for both supported operand types.
+func TestPutIntervalRestrictedAccessModesPreserveOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	modes := []struct {
+		name   string
+		access object.Access
+	}{
+		{name: "execute-only", access: object.ExecuteOnly},
+		{name: "no-access", access: object.NoAccess},
+	}
+
+	for _, mode := range modes {
+		t.Run(mode.name, func(t *testing.T) {
+			t.Run("array source", func(t *testing.T) {
+				source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(90)}})
+				if err := source.SetAccess(mode.access); err != nil {
+					t.Fatal(err)
+				}
+				destination := object.ArrayFrom([]object.Object{
+					{Kind: object.IntegerKind, Value: int64(1)},
+					{Kind: object.IntegerKind, Value: int64(2)},
+				})
+				assertPutIntervalAccessFailure(t, registry, object.Object{Kind: object.ArrayKind, Value: destination},
+					object.Object{Kind: object.ArrayKind, Value: source})
+				got, err := destination.Values()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got[0].Value != int64(1) || got[1].Value != int64(2) {
+					t.Fatalf("destination after rejected source = %#v; want [1 2]", got)
+				}
+			})
+
+			t.Run("string source", func(t *testing.T) {
+				source := object.StringFromText("Z")
+				if err := source.SetAccess(mode.access); err != nil {
+					t.Fatal(err)
+				}
+				destination := object.StringFromText("ab")
+				assertPutIntervalAccessFailure(t, registry, object.Object{Kind: object.StringKind, Value: destination},
+					object.Object{Kind: object.StringKind, Value: source})
+				if got, err := destination.Text(); err != nil || got != "ab" {
+					t.Fatalf("destination after rejected source = %q, %v; want ab", got, err)
+				}
+			})
+
+			t.Run("array destination", func(t *testing.T) {
+				destination := object.ArrayFrom([]object.Object{
+					{Kind: object.IntegerKind, Value: int64(1)},
+					{Kind: object.IntegerKind, Value: int64(2)},
+				})
+				if err := destination.SetAccess(mode.access); err != nil {
+					t.Fatal(err)
+				}
+				source := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(90)},
+				}}
+				assertPutIntervalAccessFailure(t, registry, object.Object{Kind: object.ArrayKind, Value: destination}, source)
+				if mode.access == object.ExecuteOnly {
+					got, err := destination.ExecutableValues()
+					if err != nil {
+						t.Fatal(err)
+					}
+					if got[0].Value != int64(1) || got[1].Value != int64(2) {
+						t.Fatalf("destination after rejected write = %#v; want [1 2]", got)
+					}
+				}
+			})
+
+			t.Run("string destination", func(t *testing.T) {
+				destination := object.StringFromText("ab")
+				if err := destination.SetAccess(mode.access); err != nil {
+					t.Fatal(err)
+				}
+				source := object.Object{Kind: object.StringKind, Value: object.StringFromText("Z")}
+				assertPutIntervalAccessFailure(t, registry, object.Object{Kind: object.StringKind, Value: destination}, source)
+				if mode.access == object.ExecuteOnly {
+					got, err := destination.ExecutableBytes()
+					if err != nil {
+						t.Fatal(err)
+					}
+					if string(got) != "ab" {
+						t.Fatalf("destination after rejected write = %q; want ab", got)
+					}
+				}
+			})
+		})
+	}
+}
+
+func assertPutIntervalAccessFailure(t *testing.T, registry *OperatorRegistry, destination, source object.Object) {
+	t.Helper()
+	context, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := object.Object{Kind: object.IntegerKind, Value: int64(0)}
+	for _, operand := range []object.Object{destination, start, source} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("putinterval", context); err == nil {
+		t.Fatal("putinterval unexpectedly succeeded with restricted access")
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("operand stack length = %d; want 3", context.OperandStack.Len())
+	}
+	for i, want := range []object.Object{source, start, destination} {
+		got, peekErr := context.OperandStack.Peek(i)
+		if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
+			t.Fatalf("operand %d = %#v, %v; want %#v", i, got, peekErr, want)
+		}
+	}
+}
