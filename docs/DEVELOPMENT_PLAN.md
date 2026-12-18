@@ -177,3 +177,11 @@
 - [x] Keep the existing resolver test in the Lexer module test file.
 - [ ] Run focused Lexer tests and the full Go suite; record only observed results.
 - [ ] Generate independent Lexer / Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 113 — independent Lexer / Parser coverage gate
+
+- [x] Add root coverage.sh with no external dependencies.
+- [x] Run go test ./... before independent package coverage runs.
+- [x] Generate temporary Lexer and Parser coverprofiles and enforce 100.0% per package.
+- [ ] Execute script and record real coverage totals; execution is pending a functioning Go runner.
