@@ -2825,3 +2825,14 @@
 - Jobs `155378544870` and `155378544841` returned `steps: null` and `logs_url: null`; no test steps or logs were available.
 - A local clone was attempted to run tests, but the execution environment could not resolve github.com; no local test execution occurred.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted and unverified. Do not interpret runner/network failures as code-test failures; development continues.
+
+
+### Increment 327 — Dictionary string/name key equivalence and null rejection
+- Based on Adobe PLRM third edition §§3.3.8, 3.3.9, and 8.2: name equality ignores literal/executable attributes; string keys are converted to names; null is not a legal dictionary key.
+- Canonicalized StringKind, NameKind, LiteralNameKind, ImmediateNameKind, and resolvable EncodedNameKind to the same name-character identity. Newly inserted aliases are stored as LiteralNameKind.
+- Added regression coverage in existing object/object_test.go for string/name/encoded-name aliases, case-sensitive matching, CopyFrom alias merge, null rejection across Get/Put/Delete, CopyFrom atomicity, and unresolved encoded-name rejection.
+- Updated conflicting tests: literal/executable names are no longer distinct dictionary keys, and null is no longer included among supported scalar keys.
+- Plan: docs/plans/2026-12-19-dictionary-name-key-equivalence-increment-327.md.
+- Plan commit: 296f2fc2483bf58fca0a90f26b52aa64852bec38; implementation commit: da1a45711ce52c1e050d02103e36eabae2eeaff8; test commits: f0488ffa7c553378ab1cd7c31facabb8ecc8e8d1 and f48d0a0c02777dc282ed8c3bf444af915a1680b2.
+- Runtime validation: gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
+- CI: pending inspection; runner startup failures do not block development.
