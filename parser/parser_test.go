@@ -3177,7 +3177,8 @@ func TestParseBinaryObjectSequenceRejectsInvalidObjectPayloads(t *testing.T) {
 		{name: "boolean payload", object: lexer.BinaryObject{Type: 4, Value: int64(1)}},
 		{name: "string payload", object: lexer.BinaryObject{Type: 5, Value: []byte("text")}},
 		{name: "array reference payload", object: lexer.BinaryObject{Type: 9, Value: "not a reference"}},
-		{name: "unsupported object type", object: lexer.BinaryObject{Type: 7}},
+		{name: "unsupported object type 7", object: lexer.BinaryObject{Type: 7}},
+		{name: "unsupported object type 8", object: lexer.BinaryObject{Type: 8}},
 		{name: "mark payload", object: lexer.BinaryObject{Type: 10, Value: false}},
 	}
 	for _, tt := range tests {
@@ -3919,6 +3920,21 @@ func TestBinaryObjectNodeAcceptsResolvedSystemNames(t *testing.T) {
 				t.Fatalf("node kind/executable = %v/%v, want %v/%v", node.Token.Kind, node.Executable, tt.want, tt.exec)
 			}
 		})
+	}
+}
+
+func TestBinaryObjectNodeAcceptsMaximumRealScale(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 2, Length: 31, Value: float64(1.25)},
+		},
+	}
+	node, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8)
+	if err != nil {
+		t.Fatalf("maximum valid real scale metadata was rejected: %v", err)
+	}
+	if node.Kind != AtomNode || node.Token.Kind != lexer.Real || node.Token.Value != float64(1.25) {
+		t.Fatalf("node = %#v, want real atom with value 1.25", node)
 	}
 }
 
