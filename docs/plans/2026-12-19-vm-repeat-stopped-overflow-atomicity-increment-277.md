@@ -20,3 +20,9 @@ Close the remaining capacity-boundary test gap for control operators. When a rep
 
 ## Validation policy
 Do not claim tests passed unless commands actually ran. CI runner failures with empty job-step lists are infrastructure failures and do not block subsequent increments.
+
+
+## CI validation record
+- Test commit: `d43cba664088d77e450a9ff8bcb3fe19ed7a0391`.
+- Go CI run `50345469813` (job `155308772555`) and Runner Diagnostic run `50345469924` (job `155308771842`) both failed with `steps=null` and no job log URLs.
+- Neither job exposed executed steps; gofmt, focused VM tests, and `go test ./...` remain unverified. No pass is claimed.
