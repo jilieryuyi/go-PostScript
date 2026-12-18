@@ -10,7 +10,8 @@
 - [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
 - [ ] Race / Fuzz / Vet：未执行。
 - 测试提交：`338a8c716e32365379e41b0c27624792f23c5ce8`；计划：`docs/plans/2026-12-18-development-increment-20.md`。
-- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+- Go CI Run `50281795633`（#1591）Job `155089675210` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50281795474`（#1205）Job `155089674193` 同样无 steps/logs。
+- 未修改生产代码，未新增测试文件；Runner 未提供实际命令证据，测试为已编写、待执行，不标记通过。
 
 ## 2026-12-18 增量 19：控制作用域调度容量边界
 
