@@ -888,7 +888,7 @@ func TestLexHomogeneousNumberArray(t *testing.T) {
 	binary.NativeEndian.PutUint32(native[4:], math.Float32bits(1.5))
 	nativeLittle := make([]byte, 8)
 	nativeLittle[0], nativeLittle[1], nativeLittle[2], nativeLittle[3] = 149, 177, 1, 0
-	binary.NativeEndian.PutUint32(nativeLittle[4:], math.Float32bits(1.5))
+	binary.LittleEndian.PutUint32(nativeLittle[4:], math.Float32bits(1.5))
 	tests := []struct {
 		name string
 		source []byte

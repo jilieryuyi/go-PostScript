@@ -300,3 +300,8 @@ PLRM 第三版明确规定 PostScript 有三种语言编码：ASCII、Binary Tok
 - 修正混合编码矩阵中“Appendix F 内置名称表仍待完成”的描述：`PLRMSystemNameTable` 已存在，但通过 `NewWithSystemNameResolver` 显式注入，默认 Lexer 不自动启用。
 - Binary Token 147/148 属于 Display PostScript 扩展，仍明确列为标准 PostScript 第三版范围之外；混合编码真实 PS/EPS 样本与完整规范复核仍未完成。
 - 本次只纠正文档范围与状态，不改变解析实现；GitHub Actions 重试仍未启动 runner，因此不报告测试通过或覆盖率数据。
+
+
+### 2026-12-18 — Homogeneous Number Array 字节序核验
+
+PLRM 第三版 §3.14.1 表 3.26 定义表示码 49 为 32-bit native real，表示码 177 为对应的低位字节优先表示（49 + 128）。实现应只对 49 使用宿主机字节序，177 必须使用 little-endian。回归用例使用固定 little-endian 字节序构造 177 数据，不能用 NativeEndian 生成测试负载。

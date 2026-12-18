@@ -678,3 +678,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 核对 `lexer/binary.go` 与 `parser/parser.go`：BOS 根节点保留 executable-array 属性；type 6 忽略记录自身的 literal/executable 位；type 3 的属性由记录位决定；type 9 数组保留自身属性并通过对象表引用展开；共享/递归数组在语法树物化阶段保持有限展开。现有集中测试已覆盖上述关键语义，包括 `TestLexBinaryObjectSequenceImmediatelyEvaluatedSystemNameIgnoresAttribute`、`TestParseBinaryObjectSequencePreservesNameExecutionAttributes`、`TestParseBinaryObjectSequenceCycleHonorsMaxDepth`。
 - 本次交叉审计未发现足以证明需要改变解析语义的缺陷，因此不做推测性生产代码修改，也不重复添加已有测试。该结论仅是规范与源码静态核对，不是运行时验证或覆盖率结果。
 - 当前 Lexer / Parser 语句覆盖率仍为**未测量**；必须取得独立 coverprofile 才能确认 100%。CI Runner 未启动步骤不阻止继续审计与后续实现。
+
+
+## 2026-12-18 — 修正 Homogeneous Number Array 表示码 177 的字节序
+
+- 对照 Adobe PLRM 第三版 §3.14.1 表 3.26，确认表示码 49 是 32-bit native real；表示码 177 是其低位字节优先形式（即 49 + 128），必须按 little-endian 读取，而不是再次使用宿主机字节序。
+- 修正 `lexer/binary.go`：只有表示码 49 使用 `binary.NativeEndian`；表示码 177 走既有 little-endian 解码分支。
+- 修正 `lexer/lexer_test.go` 的 177 测试输入，显式使用 `binary.LittleEndian.PutUint32`，避免测试数据随运行主机字节序变化。沿用原有 Lexer 测试文件，不新增测试文件。
+- 本修复由规范表格与源码分支直接对应得出；当前环境未能运行 Go 测试，故不能宣称回归测试通过或覆盖率提升。Lexer / Parser 语句覆盖率仍为**未测量**。
