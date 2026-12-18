@@ -4791,3 +4791,41 @@ func TestLexAllTriviaReturnsSingleEOFAtFinalPosition(t *testing.T) {
 		})
 	}
 }
+
+
+// TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes locks down the pending-CR
+// state when an opaque payload ends immediately after CR. A following LF is
+// part of the same line ending; any other byte clears the pending state and is
+// counted normally by both advancement paths.
+func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
+	tests := []struct {
+		name string
+		advanceFollowing func(*Lexer)
+	}{
+		{name: "ordinary advance with non-LF", advanceFollowing: func(l *Lexer) { l.advance() }},
+		{name: "opaque advance with non-LF", advanceFollowing: func(l *Lexer) { l.advanceOpaque(1) }},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			l := New([]byte("\rX\n"))
+			l.advanceOpaque(1)
+			if !l.pendingCR {
+				t.Fatal("pendingCR = false after boundary CR, want true")
+			}
+			if got, want := l.position(), (Position{Offset: 1, Line: 2, Column: 1}); got != want {
+				t.Fatalf("position after boundary CR = %+v, want %+v", got, want)
+			}
+			tt.advanceFollowing(l)
+			if l.pendingCR {
+				t.Fatal("pendingCR remained set after consuming a non-LF byte")
+			}
+			if got, want := l.position(), (Position{Offset: 2, Line: 2, Column: 2}); got != want {
+				t.Fatalf("position after non-LF continuation = %+v, want %+v", got, want)
+			}
+			l.advance()
+			if got, want := l.position(), (Position{Offset: 3, Line: 3, Column: 1}); got != want {
+				t.Fatalf("position after subsequent LF = %+v, want %+v", got, want)
+			}
+		})
+	}
+}
