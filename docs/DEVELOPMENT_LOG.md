@@ -3471,3 +3471,11 @@
 - Go CI run 50379019415 and Runner Diagnostic run 50379019522 failed with empty job step lists; no test command ran.
 - Classified as runner infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+
+### Increment 374 — Shared cycle alias reconciliation
+- Added one grouped test to object/object_test.go; no new test file or production changes.
+- Covered two aliases to one nested Dictionary with a source back-edge, capacity failure/retry, alias deletion, independent replacement, and a later CopyFrom restoring the shared graph.
+- Verified insertion order, object identity/isolation, and explicit cycle teardown.
+- Plan: docs/plans/2026-12-19-dictionary-shared-cycle-alias-reconciliation-increment-374.md.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
