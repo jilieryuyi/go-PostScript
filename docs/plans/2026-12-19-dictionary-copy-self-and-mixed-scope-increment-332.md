@@ -18,9 +18,9 @@ Lock down no-op copy permission semantics, monotonic access tightening, and the 
 - [x] Audit CopyFrom, DictionaryStack.Lookup/Find, operatorStore, and existing capacity/shadowing tests.
 - [x] Add object CopyFrom self-copy/access tightening and capacity-preflight tests in existing object/object_test.go.
 - [x] Add VM mixed-scope and store failure atomicity tests in existing vm/vm_test.go.
-- [ ] Run gofmt, focused tests, and go test ./...; record only actual results.
+- [ ] Run gofmt, focused tests, and go test ./...; not executed because the local clone failed DNS resolution.
 - [ ] Update plan, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
-- [ ] Inspect CI runs; infrastructure failures do not block development.
+- [x] Inspect CI runs; both test commits triggered Go CI and Runner Diagnostic failures with no job steps/logs.
 
 ## Validation targets
 - Self-copy remains a no-op only when destination write and source read permissions both permit it; denied calls preserve state.
