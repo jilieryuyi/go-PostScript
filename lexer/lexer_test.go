@@ -1159,6 +1159,63 @@ func TestLexBinaryIntegerSignedBoundaries(t *testing.T) {
 	}
 }
 
+func TestLexNameBoundariesAroundOpaqueBinaryPayload(t *testing.T) {
+	tests := []struct {
+		name   string
+		prefix []byte
+		kind   Kind
+	}{
+		{name: "executable", kind: Name},
+		{name: "literal", prefix: []byte{'/'}, kind: LiteralName},
+		{name: "immediately-evaluated", prefix: []byte{'/', '/'}, kind: ImmediatelyEvaluatedName},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			name := []byte("head")
+			payload := []byte{128, '/', 159}
+			source := append([]byte{}, tt.prefix...)
+			source = append(source, name...)
+			source = append(source, 142, byte(len(payload)))
+			source = append(source, payload...)
+			source = append(source, 't', 'a', 'i', 'l')
+
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("Lex(% x): %v", source, err)
+			}
+			if len(tokens) != 4 {
+				t.Fatalf("tokens = %#v, want name, binary string, tail, EOF", tokens)
+			}
+			if tokens[0].Kind != tt.kind || tokens[0].Value != "head" {
+				t.Errorf("leading token = %#v, want %s(head)", tokens[0], tt.kind)
+			}
+			wantNameText := append(append([]byte{}, tt.prefix...), name...)
+			if tokens[0].Text != string(wantNameText) {
+				t.Errorf("leading token text = % x, want % x", []byte(tokens[0].Text), wantNameText)
+			}
+			if tokens[1].Kind != String || tokens[1].Value != string(payload) {
+				t.Errorf("binary payload token = %#v, want String(% x)", tokens[1], payload)
+			}
+			if got, want := tokens[1].Text, string([]byte{142, byte(len(payload)), 128, '/', 159}); got != want {
+				t.Errorf("binary token raw text = % x, want % x", []byte(got), []byte(want))
+			}
+			if tokens[2].Kind != Name || tokens[2].Value != "tail" || tokens[2].Text != "tail" {
+				t.Errorf("trailing token = %#v, want Name(tail)", tokens[2])
+			}
+			wantTailOffset := len(tt.prefix) + len(name) + 2 + len(payload)
+			if tokens[1].Start.Offset != len(tt.prefix)+len(name) || tokens[2].Start.Offset != wantTailOffset {
+				t.Errorf("binary/tail offsets = %d/%d, want %d/%d", tokens[1].Start.Offset, tokens[2].Start.Offset, len(tt.prefix)+len(name), wantTailOffset)
+			}
+			if tokens[2].Start.Line != 1 || tokens[2].Start.Column != wantTailOffset+1 {
+				t.Errorf("tail position = %+v, want line 1 column %d", tokens[2].Start, wantTailOffset+1)
+			}
+			if tokens[3].Kind != EOF {
+				t.Errorf("terminator = %#v, want EOF", tokens[3])
+			}
+		})
+	}
+}
+
 func TestLexMixedASCIIAndBinaryToken(t *testing.T) {
 	source := append([]byte("add"), 132, 0, 0, 0, 7, '1', '2', '3', 133, 8, 0, 0, 0)
 	tokens, err := New(source).All()
