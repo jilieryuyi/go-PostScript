@@ -1,3 +1,10 @@
+## 2026-12-18 — Parser 非正数最大深度默认值回归测试
+
+- 静态路径审查定位到 `NewWithMaxDepth` 的 `maxDepth < 1` 默认值回退分支，补充既有 `parser/parser_test.go` 测试 `TestNewWithMaxDepthNonPositiveUsesDefaultLimit`。
+- 测试覆盖显式传入 0 与 -1 时均采用默认 256 层限制：256 层嵌套应成功，257 层应返回最大复合嵌套深度错误。
+- 提交：`b6e9bb2794b660142077ddfb08ed624ef313b253`。测试尚未运行；未生成 coverprofile，不能宣称语句覆盖率提升或测试通过。
+- 测试仍集中于 `parser/parser_test.go`，未增加零散文件。
+
 ## 2026-12-18 14:57 +08:00 — Parser 覆盖率增量计划归档与 CI Job 核验
 
 - 审计 `main` 最新 HEAD `f1f8a300fc8488e9e7f54cb88a2fbfeafbc738e1`；与父提交比较确认最近增量只修改 `parser/parser_test.go` 及开发日志/状态文档，新增 BOS 数组引用图端到端测试。
