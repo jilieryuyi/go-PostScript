@@ -10494,3 +10494,64 @@ func TestParseBOSIdenticalContainedAndReverseCharacterRangesEndToEnd(t *testing.
 		})
 	}
 }
+
+
+// TestNewPreservesZeroLengthSliceViewAliases verifies that zero-length views
+// with positive capacity retain their overlapping backing storage in snapshots.
+func TestNewPreservesZeroLengthSliceViewAliases(t *testing.T) {
+	anyBacking := []any{"head", "zero", "tail", "end"}
+	anyEmpty := anyBacking[1:1:4]
+	anyTail := anyBacking[2:4]
+
+	byteBacking := []byte("head")
+	byteEmpty := byteBacking[1:1:4]
+	byteTail := byteBacking[2:4]
+
+	root := []any{anyEmpty, anyTail, byteEmpty, byteTail}
+	parser := New([]lexer.Token{
+		{Kind: lexer.Null, Value: root},
+		{Kind: lexer.EOF},
+	})
+	snapshot, ok := parser.tokens[0].Value.([]any)
+	if !ok || len(snapshot) != 4 {
+		t.Fatalf("snapshot root = %#v, want four-element []any", parser.tokens[0].Value)
+	}
+
+	snapshotAnyEmpty := snapshot[0].([]any)
+	snapshotAnyTail := snapshot[1].([]any)
+	if len(snapshotAnyEmpty) != 0 || cap(snapshotAnyEmpty) != 3 {
+		t.Fatalf("zero-length []any view len/cap = %d/%d, want 0/3", len(snapshotAnyEmpty), cap(snapshotAnyEmpty))
+	}
+	if len(snapshotAnyTail) != 2 || cap(snapshotAnyTail) != 2 {
+		t.Fatalf("overlapping []any view len/cap = %d/%d, want 2/2", len(snapshotAnyTail), cap(snapshotAnyTail))
+	}
+	anyExtended := append(snapshotAnyEmpty, "x", "y", "z")
+	if len(anyExtended) != 3 || anyExtended[0] != "x" || anyExtended[2] != "z" {
+		t.Fatalf("appended []any view = %#v, want [x y z]", anyExtended)
+	}
+	if snapshotAnyTail[0] != "y" {
+		t.Errorf("overlapping []any view first value = %#v, want append-visible y", snapshotAnyTail[0])
+	}
+	if anyBacking[2] != "tail" {
+		t.Errorf("source []any storage changed to %#v, want tail", anyBacking[2])
+	}
+
+	snapshotByteEmpty := snapshot[2].([]byte)
+	snapshotByteTail := snapshot[3].([]byte)
+	if len(snapshotByteEmpty) != 0 || cap(snapshotByteEmpty) != 3 {
+		t.Fatalf("zero-length []byte view len/cap = %d/%d, want 0/3", len(snapshotByteEmpty), cap(snapshotByteEmpty))
+	}
+	if len(snapshotByteTail) != 2 || cap(snapshotByteTail) != 2 {
+		t.Fatalf("overlapping []byte view len/cap = %d/%d, want 2/2", len(snapshotByteTail), cap(snapshotByteTail))
+	}
+	byteExtended := append(snapshotByteEmpty, 'x', 'y', 'z')
+	if string(byteExtended) != "xyz" {
+		t.Fatalf("appended []byte view = %q, want xyz", byteExtended)
+	}
+	if snapshotByteTail[0] != 'y' {
+		t.Errorf("overlapping []byte view first byte = %q, want append-visible y", snapshotByteTail[0])
+	}
+	if string(byteBacking) != "head" {
+		t.Errorf("source []byte storage changed to %q, want head", byteBacking)
+	}
+}
