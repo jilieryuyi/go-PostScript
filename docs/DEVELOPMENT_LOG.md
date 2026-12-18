@@ -1027,3 +1027,13 @@
 - Runner Diagnostic Run `50311830628` (#1345) and Go CI Run `50311830466` (#1731) completed as failure.
 - Both jobs exposed no steps and log downloads returned `BlobNotFound`; no Go command output is available.
 - Tests and coverage remain unverified; this infrastructure/log failure does not block the next increment.
+
+
+### Increment 186 — Lexer non-ASCII name bytes and positions
+
+- Added `TestLexNamesPreserveNonASCIIBytesAndBytePositions` to the existing Lexer test file.
+- Covers raw bytes `A0 C3 FF` in executable, literal, and immediately evaluated names; asserts decoded values, raw spelling, byte-based end positions, and the following token offset.
+- No production code change and no new test file.
+- Plan: `docs/plans/2026-12-18-lexer-nonascii-name-positions-increment-186.md`.
+- Test commit: `7047553bc851075be20191cbdd9ee7110632a953`; plan commit: `8bac47e01b54ccf1eab2e5a1c604ab46a11019af`.
+- gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
