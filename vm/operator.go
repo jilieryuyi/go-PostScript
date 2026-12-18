@@ -119,6 +119,17 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("xor", operatorXor)
 	_ = registry.Register("not", operatorNot)
 	_ = registry.Register("bitshift", operatorBitshift)
+	_ = registry.Register("neg", operatorNeg)
+	_ = registry.Register("abs", operatorAbs)
+	_ = registry.Register("ceiling", operatorCeiling)
+	_ = registry.Register("floor", operatorFloor)
+	_ = registry.Register("round", operatorRound)
+	_ = registry.Register("truncate", operatorTruncate)
+	_ = registry.Register("sqrt", operatorSqrt)
+	_ = registry.Register("ln", operatorLn)
+	_ = registry.Register("log", operatorLog)
+	_ = registry.Register("sin", operatorSin)
+	_ = registry.Register("cos", operatorCos)
 	_ = registry.Register("type", operatorType)
 	_ = registry.Register("readonly", operatorReadOnly)
 	_ = registry.Register("executeonly", operatorExecuteOnly)
@@ -1454,3 +1465,72 @@ func operatorBitshift(c *ExecutionContext) error {
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: result})
 }
+
+
+// unaryNumericOperator implements the core unary arithmetic and real math
+// operators. It validates the complete result before consuming the operand.
+func unaryNumericOperator(c *ExecutionContext, operator string) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	if value.Kind == object.IntegerKind {
+		n, ok := value.Value.(int64)
+		if !ok { return fmt.Errorf("vm: %s has malformed integer operand", operator) }
+		switch operator {
+		case "neg":
+			if n == math.MinInt64 { return fmt.Errorf("vm: neg integer overflow") }
+			_, _ = c.OperandStack.Pop()
+			return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: -n})
+		case "abs":
+			if n == math.MinInt64 { return fmt.Errorf("vm: abs integer overflow") }
+			if n < 0 { n = -n }
+			_, _ = c.OperandStack.Pop()
+			return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: n})
+		case "ceiling", "floor", "round", "truncate":
+			return nil
+		}
+	}
+	if value.Kind != object.IntegerKind && value.Kind != object.RealKind {
+		return fmt.Errorf("vm: %s requires an integer or real operand", operator)
+	}
+	n, ok := numeric(value)
+	if !ok || math.IsNaN(n) || math.IsInf(n, 0) {
+		return fmt.Errorf("vm: %s requires a finite numeric operand", operator)
+	}
+	var result float64
+	switch operator {
+	case "neg": result = -n
+	case "abs": result = math.Abs(n)
+	case "ceiling": result = math.Ceil(n)
+	case "floor": result = math.Floor(n)
+	case "round": result = math.Round(n)
+	case "truncate": result = math.Trunc(n)
+	case "sqrt":
+		if n < 0 { return fmt.Errorf("vm: sqrt domain error") }
+		result = math.Sqrt(n)
+	case "ln":
+		if n <= 0 { return fmt.Errorf("vm: ln domain error") }
+		result = math.Log(n)
+	case "log":
+		if n <= 0 { return fmt.Errorf("vm: log domain error") }
+		result = math.Log10(n)
+	case "sin": result = math.Sin(n * math.Pi / 180)
+	case "cos": result = math.Cos(n * math.Pi / 180)
+	default: return fmt.Errorf("vm: unsupported unary numeric operator %q", operator)
+	}
+	if math.IsNaN(result) || math.IsInf(result, 0) {
+		return fmt.Errorf("vm: %s produced a non-finite result", operator)
+	}
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.RealKind, Value: result})
+}
+func operatorNeg(c *ExecutionContext) error { return unaryNumericOperator(c, "neg") }
+func operatorAbs(c *ExecutionContext) error { return unaryNumericOperator(c, "abs") }
+func operatorCeiling(c *ExecutionContext) error { return unaryNumericOperator(c, "ceiling") }
+func operatorFloor(c *ExecutionContext) error { return unaryNumericOperator(c, "floor") }
+func operatorRound(c *ExecutionContext) error { return unaryNumericOperator(c, "round") }
+func operatorTruncate(c *ExecutionContext) error { return unaryNumericOperator(c, "truncate") }
+func operatorSqrt(c *ExecutionContext) error { return unaryNumericOperator(c, "sqrt") }
+func operatorLn(c *ExecutionContext) error { return unaryNumericOperator(c, "ln") }
+func operatorLog(c *ExecutionContext) error { return unaryNumericOperator(c, "log") }
+func operatorSin(c *ExecutionContext) error { return unaryNumericOperator(c, "sin") }
+func operatorCos(c *ExecutionContext) error { return unaryNumericOperator(c, "cos") }
