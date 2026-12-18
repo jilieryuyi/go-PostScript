@@ -22,7 +22,7 @@ Verify the object-layer dictionary key rules introduced in Increment 327/328 are
 - [x] Audit VM operator implementations and existing key-contract tests.
 - [x] Add cross-operator string/name and integer/real alias integration coverage in existing vm/vm_test.go.
 - [x] Add null-key failure and operand/dictionary preservation coverage for put/get/known/undef/load/store/where.
-- [ ] Run gofmt, focused VM tests, and go test ./...; record observed results only.
+- [ ] Run gofmt, focused VM tests, and go test ./...; not executed. CI jobs exposed no steps/logs; runtime validation remains unverified.
 - [x] Update plan, status, and development log with test-only implementation outcome and CI diagnosis.
 
 ## Validation
