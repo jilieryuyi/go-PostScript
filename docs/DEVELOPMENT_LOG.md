@@ -1843,3 +1843,10 @@
 - No production changes or new test files; test added to `parser/parser_test.go`.
 - Plan: `docs/plans/2026-12-18-parser-bos-shared-inline-payload-increment-240.md`.
 - Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
+
+### Increment 241 — nested BOS arrays with inline payloads
+- Added ParseSource integration coverage for nested Type 9 references containing inline Type 5 strings and Type 3 literal names.
+- The same string object is reachable via nested and root sibling references; assertions cover AST shape, values, token kinds, and literal semantics.
+- No production changes or new test files; test added to `parser/parser_test.go`.
+- Plan: `docs/plans/2026-12-18-parser-bos-nested-array-inline-payload-increment-241.md`.
+- Local formatting, focused/full tests, Race, Vet, and coverage remain unexecuted.
