@@ -3386,7 +3386,6 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	assertClosedSharedCycle("first wrapper", mixedSharedNode.Children[1], true)
 	assertClosedSharedCycle("second wrapper", mixedSharedNode.Children[2], true)
 
-
 	// Two multi-level wrappers converge on the same self-cycle. The first
 	// sibling completes, while the deeper second sibling exceeds the depth
 	// limit at the cycle-closing node. Retrying with a larger limit reaches
