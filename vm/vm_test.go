@@ -4741,3 +4741,79 @@ func TestNestedRepeatExecutesDynamicExecutableArraysInOrder(t *testing.T) {
 		t.Fatalf("execution stack after nested repeat = %d, want 0", got)
 	}
 }
+
+
+func TestControlScopeErrorsRestoreDictionaryStackForInterpreterReuse(t *testing.T) {
+	tests := []struct {
+		name string
+		program *object.Program
+	}{
+		{
+			name: "repeat",
+			program: &object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(4)},
+					{Kind: object.NameKind, Value: "dict", Executable: true},
+					{Kind: object.NameKind, Value: "begin", Executable: true},
+					{Kind: object.NameKind, Value: "missing_inside_repeat_dictionary_scope", Executable: true},
+				}},
+				{Kind: object.NameKind, Value: "repeat", Executable: true},
+			}},
+		},
+		{
+			name: "loop",
+			program: &object.Program{Objects: []object.Object{
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(4)},
+					{Kind: object.NameKind, Value: "dict", Executable: true},
+					{Kind: object.NameKind, Value: "begin", Executable: true},
+					{Kind: object.NameKind, Value: "missing_inside_loop_dictionary_scope", Executable: true},
+				}},
+				{Kind: object.NameKind, Value: "loop", Executable: true},
+			}},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			if got := context.DictionaryStack.Len(); got != 2 {
+				t.Fatalf("initial dictionary depth = %d, want systemdict and userdict", got)
+			}
+			entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+			err = interpreter.Execute(tt.program)
+			if !errors.Is(err, ErrUndefinedName) {
+				t.Fatalf("Execute() error = %v, want ErrUndefinedName", err)
+			}
+			if got := context.DictionaryStack.Len(); got != len(entry) {
+				t.Fatalf("dictionary depth after failed %s = %d, want %d", tt.name, got, len(entry))
+			}
+			for index, dictionary := range entry {
+				if context.DictionaryStack.values[index] != dictionary {
+					t.Fatalf("dictionary stack entry %d was not restored after failed %s", index, tt.name)
+				}
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack after failed %s = %d, want 0", tt.name, got)
+			}
+
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(279)},
+			}}); err != nil {
+				t.Fatalf("interpreter reuse after failed %s: %v", tt.name, err)
+			}
+			if got := context.DictionaryStack.Len(); got != len(entry) {
+				t.Fatalf("dictionary depth after reuse = %d, want %d", got, len(entry))
+			}
+			value, err := context.OperandStack.Peek(0)
+			if err != nil || value.Kind != object.IntegerKind || value.Value != int64(279) {
+				t.Fatalf("reuse result = %#v, %v; want 279", value, err)
+			}
+		})
+	}
+}
