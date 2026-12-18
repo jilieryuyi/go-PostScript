@@ -1357,3 +1357,12 @@
 - [x] Verify first-token AST success survives a malformed second token; second-token error position and cursor remain stable.
 - [x] Archive plan: `docs/plans/2026-12-19-parser-overlapping-bos-success-failure-isolation-increment-247.md`.
 - [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
+
+
+## Increment 248 — shared nested BOS records from distinct token roots
+- [x] Audit cross-token overlapping graph snapshots and per-token cycle expansion coverage.
+- [x] Add `TestParseSharedNestedBOSRecordsFromDistinctTokenRoots` in the existing Parser test file.
+- [x] Verify distinct token roots share the nested object-table records in the parser snapshot.
+- [x] Verify both roots materialize expected independent AST trees, token-specific spans, and mutation isolation.
+- [x] Archive plan: `docs/plans/2026-12-19-parser-shared-nested-bos-distinct-roots-increment-248.md`.
+- [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
