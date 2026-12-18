@@ -2256,7 +2256,7 @@ func TestControlOperatorSchedulingOverflowPreservesOperands(t *testing.T) {
 	cases := []struct {
 		name    string
 		objects []object.Object
-		want    int
+		wantOperands []object.Object
 	}{
 		{
 			name: "if",
@@ -2264,7 +2264,7 @@ func TestControlOperatorSchedulingOverflowPreservesOperands(t *testing.T) {
 				{Kind: object.BooleanKind, Value: true}, largeProcedure,
 				{Kind: object.NameKind, Value: "if", Executable: true},
 			},
-			want: 2,
+			wantOperands: []object.Object{{Kind: object.BooleanKind, Value: true}, largeProcedure},
 		},
 		{
 			name: "ifelse",
@@ -2272,7 +2272,7 @@ func TestControlOperatorSchedulingOverflowPreservesOperands(t *testing.T) {
 				{Kind: object.BooleanKind, Value: true}, largeProcedure, emptyProcedure,
 				{Kind: object.NameKind, Value: "ifelse", Executable: true},
 			},
-			want: 3,
+			wantOperands: []object.Object{{Kind: object.BooleanKind, Value: true}, largeProcedure, emptyProcedure},
 		},
 		{
 			name: "repeat",
@@ -2280,7 +2280,7 @@ func TestControlOperatorSchedulingOverflowPreservesOperands(t *testing.T) {
 				{Kind: object.IntegerKind, Value: int64(2)}, largeProcedure,
 				{Kind: object.NameKind, Value: "repeat", Executable: true},
 			},
-			want: 2,
+			wantOperands: []object.Object{{Kind: object.IntegerKind, Value: int64(2)}, largeProcedure},
 		},
 	}
 
@@ -2298,8 +2298,14 @@ func TestControlOperatorSchedulingOverflowPreservesOperands(t *testing.T) {
 			if !errors.Is(err, ErrStackOverflow) {
 				t.Fatalf("Execute() error = %v, want ErrStackOverflow", err)
 			}
-			if got, want := context.OperandStack.Len(), test.want; got != want {
+			if got, want := context.OperandStack.Len(), len(test.wantOperands); got != want {
 				t.Fatalf("operand depth after scheduling overflow = %d, want %d", got, want)
+			}
+			for depth, want := range test.wantOperands {
+				got, peekErr := context.OperandStack.Peek(len(test.wantOperands) - 1 - depth)
+				if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value || got.Executable != want.Executable || len(got.Children) != len(want.Children) {
+					t.Fatalf("operand %d after scheduling overflow = %#v, %v; want %#v", depth, got, peekErr, want)
+				}
 			}
 			if got := interpreter.ExecutionStack.Len(); got != 0 {
 				t.Fatalf("execution stack after scheduling overflow = %d, want 0", got)
