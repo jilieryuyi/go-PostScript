@@ -5871,3 +5871,121 @@ func TestDictionaryCopyFromCompositeChildrenAppendBoundaries(t *testing.T) {
 		}
 	})
 }
+
+
+// TestDictionaryCopyFromMultiHopCompositeReferenceConsistency verifies that
+// successive shallow CopyFrom operations preserve nested Dictionary identity,
+// while later top-level replacements remain isolated until explicitly copied.
+func TestDictionaryCopyFromMultiHopCompositeReferenceConsistency(t *testing.T) {
+	source, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	middle, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+	linkKey := Object{Kind: LiteralNameKind, Value: "link"}
+	if err := shared.Put(stateKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(linkKey, Object{Kind: DictionaryKind, Value: shared}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := middle.CopyFrom(source); err != nil {
+		t.Fatalf("middle.CopyFrom(source): %v", err)
+	}
+	if err := destination.CopyFrom(middle); err != nil {
+		t.Fatalf("destination.CopyFrom(middle): %v", err)
+	}
+
+	getNested := func(t *testing.T, owner *Dictionary, label string) *Dictionary {
+		t.Helper()
+		value, found, err := owner.Get(linkKey)
+		if err != nil || !found {
+			t.Fatalf("%s Get link: found=%v err=%v", label, found, err)
+		}
+		nested, ok := value.Value.(*Dictionary)
+		if !ok || nested == nil {
+			t.Fatalf("%s link payload = %T, want non-nil *Dictionary", label, value.Value)
+		}
+		return nested
+	}
+	sourceNested := getNested(t, source, "source")
+	middleNested := getNested(t, middle, "middle")
+	destinationNested := getNested(t, destination, "destination")
+	if sourceNested != shared || middleNested != shared || destinationNested != shared {
+		t.Fatalf("multi-hop CopyFrom changed nested identity: source=%p middle=%p destination=%p shared=%p",
+			sourceNested, middleNested, destinationNested, shared)
+	}
+
+	// Mutations through the deepest shared node are visible through every
+	// copied root because each composite Object retains the same pointer.
+	if err := destinationNested.Put(stateKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatalf("mutate shared nested dictionary: %v", err)
+	}
+	for label, nested := range map[string]*Dictionary{
+		"source": sourceNested, "middle": middleNested, "destination": destinationNested,
+	} {
+		state, found, err := nested.Get(stateKey)
+		if err != nil || !found || state.Value != int64(2) {
+			t.Fatalf("%s shared state = %#v found=%v err=%v", label, state, found, err)
+		}
+	}
+
+	// Replacing the middle root's entry does not rewrite either earlier copy.
+	replacement, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := replacement.Put(stateKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := middle.Put(linkKey, Object{Kind: DictionaryKind, Value: replacement}); err != nil {
+		t.Fatalf("replace middle link: %v", err)
+	}
+	if got := getNested(t, source, "source after replacement"); got != shared {
+		t.Fatalf("source link changed after middle replacement: %p", got)
+	}
+	if got := getNested(t, destination, "destination before reconciliation"); got != shared {
+		t.Fatalf("destination link changed before reconciliation: %p", got)
+	}
+	if got := getNested(t, middle, "middle after replacement"); got != replacement {
+		t.Fatalf("middle replacement identity = %p, want %p", got, replacement)
+	}
+
+	// A later copy reconciles the destination to the replacement without
+	// changing the source's earlier snapshot.
+	if err := destination.CopyFrom(middle); err != nil {
+		t.Fatalf("destination.CopyFrom(middle) after replacement: %v", err)
+	}
+	if got := getNested(t, destination, "destination after reconciliation"); got != replacement {
+		t.Fatalf("destination did not adopt replacement identity: %p, want %p", got, replacement)
+	}
+	if got := getNested(t, source, "source remains detached"); got != shared {
+		t.Fatalf("source unexpectedly adopted replacement: %p, want %p", got, shared)
+	}
+
+	if err := replacement.Put(stateKey, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatal(err)
+	}
+	reconciledState, found, err := getNested(t, destination, "destination final").Get(stateKey)
+	if err != nil || !found || reconciledState.Value != int64(20) {
+		t.Fatalf("destination replacement state = %#v found=%v err=%v", reconciledState, found, err)
+	}
+	originalState, found, err := shared.Get(stateKey)
+	if err != nil || !found || originalState.Value != int64(2) {
+		t.Fatalf("original shared state changed after replacement mutation = %#v found=%v err=%v",
+			originalState, found, err)
+	}
+}
