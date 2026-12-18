@@ -8000,8 +8000,10 @@ func TestCompositeNestedEmptyViewsPreserveRangeAndAccess(t *testing.T) {
 						t.Errorf("%s unexpectedly accepted index-zero write", name)
 					}
 				}
-				if err := root.Put(boundary, Object{Kind: IntegerKind, Value: int64(7)}); boundary < root.Len() && err != nil {
-					t.Fatalf("mutate parent at boundary %d: %v", boundary, err)
+				if boundary < root.Len() {
+					if err := root.Put(boundary, Object{Kind: IntegerKind, Value: int64(7)}); err != nil {
+						t.Fatalf("mutate parent at boundary %d: %v", boundary, err)
+					}
 				}
 				for name, view := range map[string]*Array{
 					"child": child, "grandchild": grandchild, "great-grandchild": greatGrandchild,
