@@ -1422,3 +1422,12 @@
 - Runner Diagnostic Run 50320076379 (#1381), Job 155220307036, and Go CI Run 50320076371 (#1767), Job 155220307647, completed with failure.
 - The Jobs API returned steps: null and logs_url: null for both jobs. No actionable step-level failure or Go test output was available.
 - Local gofmt and Go tests were not executed; test status remains unverified. CI failure does not block further development.
+
+
+### Increment 209 — BOS cross-token capacity-tail identity
+
+- Reviewed full-capacity BOS table discovery, overlap coalescing, and reconstruction of each view's original len/cap window.
+- Added `TestNewPreservesCrossTokenBOSCapacityTailIdentity` to the existing parser/parser_test.go. Two token-rooted BOS sequences use overlapping views with different offsets and capacities; one reaches a sequence only through its capacity tail, while a separate token reaches the same sequence through repeated nested []any paths.
+- Assertions cover exact len/cap windows, shared backing identity, repeated sequence identity, cycle closure, and source detachment.
+- No production-code change and no new test file. Plan: docs/plans/2026-12-18-parser-bos-cross-token-capacity-tail-identity-increment-209.md.
+- Local gofmt and Go tests have not been executed; no passing result is claimed.
