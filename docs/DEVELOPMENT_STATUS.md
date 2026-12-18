@@ -1821,3 +1821,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Runner Diagnostic Run 50318906589 (#1376), Job 155216211877：completed / failure。
 - Jobs API 未返回 Steps，Combined status checks 为空；日志 URL 不可用（Job logs_url 为 null），未取得 Go 测试输出或具体失败步骤。
 - 因此不推断失败源于代码，也不宣称测试通过。CI 故障不阻塞后续开发。
+
+
+## 2026-12-18 Parser BOS object-table overlap boundaries — Increment 206
+
+- [x] 复核 Increment 205 的对象表区域发现、合并和填充逻辑；未发现足以证明生产代码存在缺陷的新证据。
+- [x] 归档增量计划：docs/plans/2026-12-18-parser-bos-object-table-overlap-boundaries-increment-206.md。
+- [x] 在既有 parser/parser_test.go 增加三视图传递重叠测试，验证跨区偏移和共享写入。
+- [x] 增加相邻 / 不相交对象表隔离测试，验证不会误合并。
+- [x] 增加两个 BinaryObject 共用嵌套 []any / []byte payload 的身份与源数据隔离测试。
+- [x] 修正 Increment 205 中错位的测试注释；未新增测试文件，未修改生产代码。
+- [ ] gofmt、定向测试、go test ./...：当前没有可用 Go 执行结果，未验证。
