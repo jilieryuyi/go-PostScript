@@ -1900,3 +1900,14 @@
 - [x] No production change: existing reentrancy preflight guard already enforces the intended contract.
 - [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unavailable/unverified.
 - [x] Inspect push workflows: Go CI run 50357167451 and Runner Diagnostic run 50357167534 both failed; jobs returned `steps: null`. No test output is available; CI failure is non-blocking.
+
+
+## Increment 305 — Operator failure after context mutation
+- [x] Audit existing stack-pointer replacement, dictionary rollback, and completed-operand-effect tests.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-operator-failure-context-mutation-increment-305.md`.
+- [x] Add `TestExecuteOperatorFailureRestoresContextAfterStackMutation` to existing `vm/vm_test.go`.
+- [x] Verify a failing custom operator mutates the original operand and dictionary stacks, replaces all context stack pointers, and returns a sentinel error.
+- [x] Verify Execute preserves the wrapped sentinel error, restores original stack identities, rolls dictionary entries back to the entry snapshot, preserves completed operand effects, and allows interpreter reuse.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; local execution remains unverified.
+- [ ] Inspect GitHub Actions; push-workflow lookup for test commit `1e9b737` returned no runs at the initial check.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
