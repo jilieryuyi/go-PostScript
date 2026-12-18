@@ -851,3 +851,12 @@ go test -cover ./...
 - B27-06：未完成；需执行 Lexer / Parser 测试、decoder fuzz campaign 并生成 coverprofile。
 - 在既有 `lexer/lexer_test.go` 中直接 fuzz `decodeBinaryObjectSequence`，检查输入元数据 / endian 组合以及成功结果中的对象数量和数组引用范围。
 - 不新增测试文件、不修改生产代码。100% 语句覆盖率仍未测量、未验收。
+
+## 增量计划 2026-12-18-28：Parser AST composite-depth fuzz invariant
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-28.md`
+
+- P28-01 至 P28-03、P28-05：已完成。
+- P28-04：待执行 Parser tests / fuzz 与 Lexer、Parser coverprofile。
+- 强化现有 `FuzzParserArbitraryTokenStreams`：成功解析后校验 AST composite nesting 不超过本次 fuzz 配置的 maxDepth；Atom 节点不增加 composite depth。
+- 继续复用 `parser/parser_test.go`，不新增测试文件。100% 语句覆盖率仍未测量、未验收。
