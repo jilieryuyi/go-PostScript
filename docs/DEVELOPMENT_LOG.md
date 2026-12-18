@@ -2280,3 +2280,5 @@
 - Implementation commits: `b34a9b70e69b5d202e3f53c2ae91f386d3473873`, `5607e8989b98d7e8bb849953ae10ce0b6b016c5d`.
 - Test commit: `0271271e8385d48c57b00ef67464488cb335dc74`.
 - Validation status: gofmt, focused VM tests, and `go test ./...` have not been executed in this environment; no passing result is claimed.
+
+- Increment 284 CI inspection: Go CI run `50348233946` (job `155318349217`) and Runner Diagnostic run `50348234031` (job `155318349380`) both failed with null `steps` and `logs_url`. They correspond to test commit `0271271e8385d48c57b00ef67464488cb335dc74`; no formatting or Go test execution is evidenced. Validation remains unverified; runner failures are non-blocking.
