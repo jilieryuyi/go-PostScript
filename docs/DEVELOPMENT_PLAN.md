@@ -692,3 +692,14 @@
 - [x] 检查失败时调用方 path map 不被修改。
 - [x] 复用 parser/parser_test.go；无生产代码修改、无新增测试文件。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
+
+
+### Increment 160 — BOS 极端整数偏移安全性
+
+- [x] 审计引用区间校验，确认采用先比较 Offset 再用 len-Offset 检查 Length，避免 Offset+Length 加法溢出。
+- [x] 审计 Type 9 长度元数据比较，确认对象表长度元数据为 uint16，转换到 int 不会溢出。
+- [x] 新增 TestBinaryObjectNodeRejectsExtremeArrayReferenceRangesWithoutOverflow。
+- [x] 覆盖最大机器 int 偏移的空区间和单元素区间，确保错误为明确的越界错误。
+- [x] 验证错误位置和调用方 path map 不变。
+- [x] 测试集中于 parser/parser_test.go，无生产代码修改、无新增测试文件。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
