@@ -5747,6 +5747,106 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 }
 
 
+func TestLexBOSNestedAndCyclicArrayReferenceGraphs(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			header := func(topCount uint16, payloadSize int) []byte {
+				out := []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(out[1:3], topCount)
+					binary.LittleEndian.PutUint32(out[4:8], uint32(8+payloadSize))
+				} else {
+					binary.BigEndian.PutUint16(out[1:3], topCount)
+					binary.BigEndian.PutUint32(out[4:8], uint32(8+payloadSize))
+				}
+				return out
+			}
+			decode := func(t *testing.T, topCount uint16, payload []byte) *BinaryObjectSequence {
+				t.Helper()
+				tokens, err := New(append(header(topCount, len(payload)), payload...)).All()
+				if err != nil {
+					t.Fatalf("decode reference graph: %v", err)
+				}
+				if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+					t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+				}
+				return tokens[0].Value.(*BinaryObjectSequence)
+			}
+			assertBadSubsidiaryReference := func(t *testing.T, payload []byte) {
+				t.Helper()
+				lexer := New(append(header(1, len(payload)), payload...))
+				_, err := lexer.Next()
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "array range is outside sequence bounds") {
+					t.Fatalf("Next() error = %v, want out-of-bounds subsidiary array reference", err)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+				}
+				if lexer.off != 8 || lexer.position() != (Position{Offset: 8, Line: 1, Column: 9}) {
+					t.Errorf("lexer position after error = %+v (offset %d), want offset 8 / 1:9", lexer.position(), lexer.off)
+				}
+			}
+
+			t.Run("three-level-nesting", func(t *testing.T) {
+				payload := bosObject(9, 1, 8, encoding.little)
+				payload = append(payload, bosObject(9, 1, 16, encoding.little)...)
+				payload = append(payload, bosObject(9, 1, 24, encoding.little)...)
+				payload = append(payload, bosObject(1, 0, 123, encoding.little)...)
+				seq := decode(t, 1, payload)
+				wantRefs := []BinaryArrayReference{{Offset: 1, Length: 1}, {Offset: 2, Length: 1}, {Offset: 3, Length: 1}}
+				if len(seq.Objects) != 4 {
+					t.Fatalf("object count = %d, want 4", len(seq.Objects))
+				}
+				for i, want := range wantRefs {
+					if got := seq.Objects[i].Value; got != want {
+						t.Errorf("object %d reference = %#v, want %+v", i, got, want)
+					}
+				}
+				if seq.Objects[3].Value != int64(123) {
+					t.Errorf("terminal object = %#v, want integer 123", seq.Objects[3].Value)
+				}
+			})
+
+			t.Run("self-reference", func(t *testing.T) {
+				payload := bosObject(9, 1, 0, encoding.little)
+				seq := decode(t, 1, payload)
+				if len(seq.Objects) != 1 || seq.Objects[0].Value != (BinaryArrayReference{Offset: 0, Length: 1}) {
+					t.Fatalf("self-reference graph = %#v", seq.Objects)
+				}
+			})
+
+			t.Run("mutual-cycle", func(t *testing.T) {
+				payload := bosObject(9, 1, 8, encoding.little)
+				payload = append(payload, bosObject(9, 1, 0, encoding.little)...)
+				seq := decode(t, 1, payload)
+				if len(seq.Objects) != 2 || seq.Objects[0].Value != (BinaryArrayReference{Offset: 1, Length: 1}) ||
+					seq.Objects[1].Value != (BinaryArrayReference{Offset: 0, Length: 1}) {
+					t.Fatalf("mutual-cycle graph = %#v", seq.Objects)
+				}
+			})
+
+			t.Run("invalid-subsidiary-reference", func(t *testing.T) {
+				payload := bosObject(1, 0, 7, encoding.little)
+				payload = append(payload, bosObject(9, 1, 24, encoding.little)...)
+				payload = append(payload, bosObject(1, 0, 9, encoding.little)...)
+				assertBadSubsidiaryReference(t, payload)
+			})
+		})
+	}
+}
+
 func TestLexBOSArrayReferenceBoundariesAcrossEncodings(t *testing.T) {
 	encodings := []struct {
 		name      string
