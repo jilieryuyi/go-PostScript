@@ -1,3 +1,15 @@
+## 2026-12-18 增量 18：执行预算耗尽与控制 marker 清理
+
+- [x] 静态审查 Tick 在普通对象、marker 与控制操作符执行路径上的调用位置。
+- [x] 新增 `TestLoopExecutionBudgetExhaustionClearsMarkersAndRestoresContext`：验证 loop 预算耗尽、执行栈清理、调用方 execution stack 恢复及已完成副作用保留。
+- [x] 新增 `TestRepeatExecutionBudgetExhaustionClearsIterationMarker`：验证 repeat 迭代 marker 处预算耗尽。
+- [x] 新增 `TestStoppedExecutionBudgetExhaustionDoesNotReportNormalCompletion`：验证 stopped 被预算中断时返回错误而非 false。
+- [ ] gofmt、`go test ./...`：待实际执行，未取得 Go Runner 命令输出。
+- [ ] Lexer / Parser 独立 coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：`2043a7e430d364b9ba42ec22d02a2940f5064b79`；计划：`docs/plans/2026-12-18-development-increment-18.md`。
+- 未修改生产代码，未新增测试文件；测试为已编写、待执行，不标记通过。
+
 ## 2026-12-18 增量 17：嵌套 loop/repeat/stopped marker 边界
 
 - [x] 静态审查 execution marker 的压栈、重入和移除语义。
