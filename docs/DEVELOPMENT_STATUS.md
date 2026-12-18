@@ -1717,3 +1717,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Runner Diagnostic Run `50316984980` (#1365), Job `155209518210`：completed / failure；Jobs API 返回空 steps。
 - Go CI Run `50316985219` (#1751), Job `155209519956`：completed / failure；Jobs API 返回空 steps。
 - 未取得 Go 命令输出，不能推断测试失败或通过；本轮 gofmt、定向/全量测试、Race / Vet / 覆盖率均未实际执行。CI Runner 故障不阻塞后续开发。
+
+
+## 2026-12-18 BOS shared string payload and empty-string offsets — Increment 201
+
+- [x] 新增 `TestLexBOSSharedStringPayloadAndEmptyStringOffsets`，覆盖 Token 128–131。
+- [x] 验证两个字符串共享相同 Payload 区间；验证空字符串忽略最大 uint32 偏移。
+- [x] 验证共享数据区起点、BOS 结束位置，以及空字符串旁边的非空越界偏移错误。
+- [x] 错误后游标保持 offset 8；测试集中于 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
+- [ ] gofmt、定向/全量测试、Race / Vet / 覆盖率未执行；没有实际 Go 命令输出，不标记通过。
