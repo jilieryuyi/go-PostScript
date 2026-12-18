@@ -1646,21 +1646,38 @@ func TestParseBinaryArrayReferenceBounds(t *testing.T) {
 }
 
 func TestParseBinaryArrayReferenceAtEndWithZeroLength(t *testing.T) {
-	seq := &lexer.BinaryObjectSequence{
-		TopLevelCount: 1,
-		Objects: []lexer.BinaryObject{
-			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 0}},
-			{Type: 1, Value: int64(42)},
-		},
+	tests := []struct {
+		name   string
+		offset int
+	}{
+		{name: "object table start", offset: 0},
+		{name: "inside object table", offset: 1},
+		{name: "exact object table end", offset: 2},
 	}
-	tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
-	program, err := New(tokens).Parse()
-	if err != nil {
-		t.Fatalf("empty reference at end of object table should be valid: %v", err)
-	}
-	array := program.Nodes[0].Children[0]
-	if array.Kind != ArrayNode || len(array.Children) != 0 {
-		t.Fatalf("empty array node = %#v", array)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 9, Value: lexer.BinaryArrayReference{Offset: tt.offset, Length: 0}},
+					{Type: 1, Value: int64(42)},
+				},
+			}
+			tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("empty reference at offset %d should be valid: %v", tt.offset, err)
+			}
+			if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+				t.Fatalf("program shape = %#v", program.Nodes)
+			}
+			array := program.Nodes[0].Children[0]
+			ref, ok := array.Token.Value.(lexer.BinaryArrayReference)
+			if array.Kind != ArrayNode || len(array.Children) != 0 || !ok ||
+				ref.Offset != tt.offset || ref.Length != 0 {
+				t.Fatalf("empty array node = %#v; want offset %d length 0", array, tt.offset)
+			}
+		})
 	}
 }
 
