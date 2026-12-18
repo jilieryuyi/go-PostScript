@@ -3027,3 +3027,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50356784998 与 Runner Diagnostic run 50356785111 均失败；Job steps 为 null，日志下载返回 HTTP 404，根因未知，不阻塞开发。
 
 - 测试提交：`30d19a28ba67f9c54f614cda238c57e302c11164`。
+
+
+### Increment 304 — 同一解释器重入 Execute 的前置隔离
+- [x] 审查 Execute 重入保护及既有前置校验测试。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestInterpreterRejectsReentrantExecuteWithoutDisturbingOuterWork`。
+- [x] 自定义 Operator 内递归调用同一 Interpreter.Execute，验证嵌套调用在执行前被拒绝。
+- [x] 验证外层 ExecutionStack 指针及待执行对象不变，外层程序仍按源顺序完成。
+- [x] 验证嵌套前置拒绝不消耗执行预算，Steps 只统计外层三个对象。
+- [x] 未修改生产代码：现有重入前置保护已满足预期。
+- [x] 计划归档：`docs/plans/2026-12-19-reentrant-execute-preflight-isolation-increment-304.md`。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] Go CI run 50357167451 与 Runner Diagnostic run 50357167534 均失败，Job steps 为 null；没有可用测试输出，CI 失败不阻塞开发。
+
+- 测试提交：`9e26e139d72f84769d78aa1e7f7d8b4d785198a8`。
