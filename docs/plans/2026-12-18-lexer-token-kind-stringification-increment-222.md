@@ -17,9 +17,12 @@ Close the token-kind diagnostic stringification test gap without expanding the t
 - [x] Archive this incremental plan before implementation.
 - [ ] Add a table-driven test for every declared Kind plus an unknown value to `lexer/lexer_test.go`.
 - [ ] Run gofmt and focused Lexer tests when a Go execution environment is available; record unverified status otherwise.
-- [ ] Update Lexer coverage tracking, development plan, status, and log.
-- [ ] Inspect CI diagnostics without blocking subsequent increments.
+- [x] Update Lexer coverage tracking, development plan, status, and log.
+- [x] Inspect CI diagnostics without blocking subsequent increments.
 
 ## Acceptance
 
 Every declared Kind returns its documented spelling, an unknown Kind returns `Illegal`, and no new test file or production-code change is introduced.
+
+- CI Go Run 50325570393 / Job 155239434203 and Runner Diagnostic Run 50325570239 / Job 155239426320 both completed with failure; Jobs API returned empty step arrays and no actionable step logs. This does not establish a test failure or pass.
+- Local Go execution and coverage remain unavailable/unverified; CI failure does not block the next increment.
