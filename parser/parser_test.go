@@ -3577,7 +3577,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		len(firstComponentEntry.Children[0].Children[0].Children) != 0 {
 		t.Errorf("first component expansion = %#v, want A/B cycle with finite closure", firstComponentEntry)
 	}
-	nestedSecondComponent := firstComponentEntry.Children[1]
+	nestedSecondComponent := firstComponentEntry.Children[1].Children[0]
 	if nestedSecondComponent.Kind != ArrayNode || len(nestedSecondComponent.Children) != 2 {
 		t.Errorf("nested second component = %#v, want D with E/F children", nestedSecondComponent)
 	}
