@@ -469,6 +469,7 @@ func TestDictionarySupportedScalarKeyKindsRoundTrip(t *testing.T) {
 		{Kind: NameKind, Value: "scalar"},
 		{Kind: LiteralNameKind, Value: "scalar"},
 		{Kind: ImmediateNameKind, Value: "scalar"},
+		{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 23, Literal: true}},
 	}
 	dictionary, err := NewDictionary(len(keys))
 	if err != nil { t.Fatal(err) }
