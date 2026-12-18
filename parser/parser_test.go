@@ -7037,6 +7037,24 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		}
 	})
 
+	t.Run("unterminated dictionary reports EOF position", func(t *testing.T) {
+		program, err := ParseSource([]byte("<< /key 1"))
+		if program != nil {
+			t.Fatalf("program = %#v, want nil on syntax error", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("error type = %T (%v), want *SyntaxError", err, err)
+		}
+		wantPosition := (lexer.Position{Offset: 9, Line: 1, Column: 10})
+		if syntaxErr.Position != wantPosition {
+			t.Errorf("syntax error position = %+v, want %+v", syntaxErr.Position, wantPosition)
+		}
+		if syntaxErr.Message != "unterminated dictionary; expected >>" {
+			t.Errorf("syntax error message = %q, want %q", syntaxErr.Message, "unterminated dictionary; expected >>")
+		}
+	})
+
 	t.Run("syntax error is preserved", func(t *testing.T) {
 		program, err := ParseSource([]byte("[1"))
 		if program != nil {
