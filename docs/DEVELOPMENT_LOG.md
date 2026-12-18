@@ -3411,3 +3411,10 @@
 - Go CI run 50377772537 and Runner Diagnostic run 50377772441 failed with empty job step lists; no test command ran.
 - Classified as runner infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+
+### Increment 369 — Dictionary numeric extreme CopyFrom boundaries
+- Added one grouped test to object/object_test.go; no new test file or production changes.
+- Covered MinInt64/-2^63 aliasing, the 2^53 precision boundary, MaxInt64/+2^63 distinction, exact-capacity merge, and atomic NaN-source rejection.
+- Plan: docs/plans/2026-12-19-dictionary-numeric-extreme-copy-boundaries-increment-369.md.
+- Local formatting and test execution remain unverified pending a working runner.
