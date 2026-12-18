@@ -1591,3 +1591,85 @@ func TestDictionaryRejectsUnresolvedEncodedNameKey(t *testing.T) {
 		t.Fatalf("Put(unresolved encoded name) error = %v", err)
 	}
 }
+
+
+func TestDictionaryCopyFromDeduplicatesEquivalentSourceKeys(t *testing.T) {
+	destination, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destinationOnly := Object{Kind: BooleanKind, Value: true}
+	if err := destination.Put(destinationOnly, Object{Kind: StringKind, Value: "keep"}); err != nil {
+		t.Fatal(err)
+	}
+
+	// Model a legacy or internally assembled source snapshot containing
+	// multiple representations of the same logical PostScript keys.
+	source.entries = []Entry{
+		{Key: Object{Kind: StringKind, Value: "shared"}, Value: Object{Kind: IntegerKind, Value: int64(1)}},
+		{Key: Object{Kind: IntegerKind, Value: int64(7)}, Value: Object{Kind: IntegerKind, Value: int64(2)}},
+		{Key: Object{Kind: LiteralNameKind, Value: "shared"}, Value: Object{Kind: IntegerKind, Value: int64(3)}},
+		{Key: Object{Kind: RealKind, Value: float64(7)}, Value: Object{Kind: IntegerKind, Value: int64(4)}},
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom duplicate aliases: %v", err)
+	}
+	entries := destination.Entries()
+	if len(entries) != 3 {
+		t.Fatalf("destination entries = %d, want 3", len(entries))
+	}
+	if entries[0].Key.Kind != BooleanKind || entries[0].Key.Value != true {
+		t.Fatalf("destination-only entry moved: %#v", entries[0])
+	}
+	if entries[1].Key.Kind != LiteralNameKind || entries[1].Key.Value != "shared" || entries[1].Value.Value != int64(3) {
+		t.Fatalf("name alias result = %#v, want first key position and last value", entries[1])
+	}
+	if entries[2].Key.Kind != IntegerKind || entries[2].Key.Value != int64(7) || entries[2].Value.Value != int64(4) {
+		t.Fatalf("numeric alias result = %#v, want first key position and last value", entries[2])
+	}
+	if got, found, err := destination.Get(Object{Kind: StringKind, Value: "shared"}); err != nil || !found || got.Value != int64(3) {
+		t.Fatalf("Get(name alias) = %#v found=%v err=%v", got, found, err)
+	}
+	if got, found, err := destination.Get(Object{Kind: RealKind, Value: float64(7)}); err != nil || !found || got.Value != int64(4) {
+		t.Fatalf("Get(numeric alias) = %#v found=%v err=%v", got, found, err)
+	}
+
+	// Mutating either dictionary after the copy must not share entry storage.
+	if _, _, err := source.Delete(Object{Kind: StringKind, Value: "shared"}); err == nil {
+		t.Fatal("source Delete on malformed duplicate snapshot unexpectedly succeeded")
+	}
+	if got, found, err := destination.Get(Object{Kind: StringKind, Value: "shared"}); err != nil || !found || got.Value != int64(3) {
+		t.Fatalf("destination changed after source mutation attempt: %#v found=%v err=%v", got, found, err)
+	}
+}
+
+func TestDictionaryCopyFromDuplicateAliasesAtFullCapacity(t *testing.T) {
+	destination, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(Object{Kind: LiteralNameKind, Value: "replace"}, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	source.entries = []Entry{
+		{Key: Object{Kind: StringKind, Value: "replace"}, Value: Object{Kind: IntegerKind, Value: int64(2)}},
+		{Key: Object{Kind: NameKind, Value: "replace", Executable: true}, Value: Object{Kind: IntegerKind, Value: int64(3)}},
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom equivalent aliases at full capacity: %v", err)
+	}
+	if destination.Len() != 1 {
+		t.Fatalf("destination Len = %d, want 1", destination.Len())
+	}
+	if got, found, err := destination.Get(Object{Kind: StringKind, Value: "replace"}); err != nil || !found || got.Value != int64(3) {
+		t.Fatalf("Get replaced alias = %#v found=%v err=%v", got, found, err)
+	}
+}
