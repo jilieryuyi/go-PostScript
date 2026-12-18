@@ -739,3 +739,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 核对 `lexer/binary.go` 与 `parser/parser.go`：BOS 根节点保留 executable-array 属性；type 6 忽略记录自身的 literal/executable 位；type 3 的属性由记录位决定；type 9 数组保留自身属性并通过对象表引用展开；共享/递归数组在语法树物化阶段保持有限展开。现有集中测试已覆盖上述关键语义，包括 `TestLexBinaryObjectSequenceImmediatelyEvaluatedSystemNameIgnoresAttribute`、`TestParseBinaryObjectSequencePreservesNameExecutionAttributes`、`TestParseBinaryObjectSequenceCycleHonorsMaxDepth`。
 - 本次交叉审计未发现足以证明需要改变解析语义的缺陷，因此不做推测性生产代码修改，也不重复添加已有测试。该结论仅是规范与源码静态核对，不是运行时验证或覆盖率结果。
 - 当前 Lexer / Parser 语句覆盖率仍为**未测量**；必须取得独立 coverprofile 才能确认 100%。CI Runner 未启动步骤不阻止继续审计与后续实现。
+
+## 2026-12-18 — Parser slice-clone fallback coverage increment 22
+
+- 静态检查 `cloneTokenValueWithSeen` 中 `[]any` / `[]byte` 在 slice-region registry 缺失时的独立复制分支；正常 `cloneTokenValue` 会预先建立 registry，因此新增直接 helper 调用用例验证防御性 fallback。
+- `parser/parser_test.go` 新增 `TestCloneTokenValueWithoutSliceRegionRegistry`，覆盖 interface slice、嵌套 byte slice、直接 byte slice 的值保留与底层存储隔离。
+- 这是新增语句覆盖候选，不代表已取得 coverprofile；需待 Go Runner 可执行后以报告确认覆盖率变化。
