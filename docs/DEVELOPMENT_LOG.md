@@ -1,3 +1,12 @@
+## 2026-12-18 — Parser nested BOS array execution attributes increment 85
+
+- 扩展既有 TestParseBinaryObjectSequencePreservesExecutableAttributes，在 BOS Type 9 对象表中增加两层嵌套数组引用。
+- 覆盖 executable 外层数组包含 literal 内层数组，以及 literal 外层数组包含 executable 内层数组；两个内层引用共享同一个整数对象。
+- 断言每层 ArrayNode 的 Executable 属性独立保留，并验证内层数组的标量对象正确物化。
+- 测试仍集中于 parser/parser_test.go，无生产代码修改、无新增测试函数或测试文件。
+- 测试提交：ffddfee715a8626ce5356ac5e3de1551a6cd44a4；计划：docs/plans/2026-12-18-parser-coverage-increment-85.md。
+- gofmt、go test ./parser、go test ./...、race / fuzz / vet 和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+
 ## 2026-12-18 — Increment 84 CI 复核
 
 - Go CI Run 50284087558（#1598）Job 155097459154 failure；Runner Diagnostic Run 50284087507（#1212）Job 155097457898 failure。
