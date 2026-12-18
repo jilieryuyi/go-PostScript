@@ -2996,3 +2996,8 @@
 - Plan: `docs/plans/2026-12-19-dictionary-capacity-atomicity-increment-336.md`.
 - Test commit: `69f7f71344d3f247a790e4d71bf2e666f8a02c99`.
 - gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified.
+
+
+### Increment 336 — CI and runtime validation diagnosis
+- Go CI run `50369404420` (job `155392026806`) and Runner Diagnostic run `50369404456` (job `155392026128`) both failed with `steps: null` and `logs_url: null`; no Go test output is available.
+- gofmt, focused object tests, and `go test ./...` have not been executed; validation remains unverified. Runner infrastructure failure is non-blocking.
