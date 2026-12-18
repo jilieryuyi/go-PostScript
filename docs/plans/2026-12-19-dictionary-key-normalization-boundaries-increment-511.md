@@ -5,13 +5,13 @@ Lock down scalar-key equivalence, canonicalization, duplicate normalization orde
 
 ## Checklist
 - [x] Inspect key validation, canonicalization, equality, and normalization implementations.
-- [ ] Cover String/Name/LiteralName/ImmediateName/EncodedName equivalence.
-- [ ] Cover Integer/Real exact boundary and adjacent non-equivalent values.
-- [ ] Cover normalization duplicate order: first key position, last value.
-- [ ] Cover CopyFrom rejecting malformed source keys without destination mutation.
-- [ ] Cover CopyFrom rejecting malformed destination snapshots without mutation.
-- [ ] Cover capacity after normalization collapses duplicate aliases.
-- [ ] Reuse object/dictionary_test.go; no new test file.
+- [x] Cover String/Name/LiteralName/ImmediateName equivalence. EncodedName equivalence remains untested in this increment.
+- [x] Cover Integer/Real exact boundary and adjacent non-equivalent values.
+- [x] Cover normalization duplicate order: first key position, last value.
+- [x] Cover CopyFrom rejecting malformed source keys without destination mutation.
+- [x] Cover CopyFrom rejecting malformed destination snapshots without mutation.
+- [x] Cover capacity after normalization collapses duplicate aliases.
+- [x] Reuse object/dictionary_test.go; no new test file.
 - [ ] Run gofmt and focused/full Go tests.
 
 ## Expected semantics
@@ -19,3 +19,7 @@ String and name representations with the same character sequence identify one di
 
 ## Validation policy
 Do not claim tests passed unless commands execute. CI failures do not block development; record observed metadata without inferring causes from missing logs.
+
+## Progress
+- Added TestDictionaryKeyNormalizationBoundaries.
+- EncodedName construction was not added because its concrete payload declaration was not located in the inspected lexer source files; this case remains open rather than being guessed.
