@@ -524,6 +524,9 @@ func numeric(value object.Object) (float64, bool) {
 }
 
 func binaryNumeric(context *ExecutionContext, operation string, integerResult bool) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operation)
+	}
 	right, err := context.OperandStack.Peek(0)
 	if err != nil { return err }
 	left, err := context.OperandStack.Peek(1)
@@ -572,6 +575,9 @@ func operatorAdd(c *ExecutionContext) error { return binaryNumeric(c, "add", tru
 func operatorSub(c *ExecutionContext) error { return binaryNumeric(c, "sub", true) }
 func operatorMul(c *ExecutionContext) error { return binaryNumeric(c, "mul", true) }
 func operatorDiv(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: div requires an available execution context and operand stack")
+	}
 	right, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	r, ok := numeric(right)
@@ -1883,6 +1889,9 @@ func compareNumericOperands(left, right object.Object) (int, error) {
 }
 
 func relationalOperator(c *ExecutionContext, operator string) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
+	}
 	right, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	left, err := c.OperandStack.Peek(1)
@@ -1908,6 +1917,9 @@ func operatorGreaterThan(c *ExecutionContext) error { return relationalOperator(
 func operatorGreaterEqual(c *ExecutionContext) error { return relationalOperator(c, "ge") }
 
 func booleanOrIntegerBinary(c *ExecutionContext, operator string) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
+	}
 	right, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	left, err := c.OperandStack.Peek(1)
@@ -2011,6 +2023,9 @@ func operatorBitshift(c *ExecutionContext) error {
 // unaryNumericOperator implements the core unary arithmetic and real math
 // operators. It validates the complete result before consuming the operand.
 func unaryNumericOperator(c *ExecutionContext, operator string) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	if value.Kind == object.IntegerKind {
@@ -2080,6 +2095,9 @@ func operatorCos(c *ExecutionContext) error { return unaryNumericOperator(c, "co
 // integerDivisionOperator implements PostScript integer quotient and remainder.
 // Operands are inspected and validated before either is consumed.
 func integerDivisionOperator(c *ExecutionContext, operator string) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
+	}
 	rightObject, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	leftObject, err := c.OperandStack.Peek(1)
