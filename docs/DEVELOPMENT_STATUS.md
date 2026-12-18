@@ -3585,3 +3585,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，运行验证未确认。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-capacity-atomicity-increment-336.md`。
 - 测试提交：`69f7f71344d3f247a790e4d71bf2e666f8a02c99`。
+
+
+### Increment 336 — CI 与运行验证结果
+- [x] Go CI run `50369404420`（Job `155392026806`）与 Runner Diagnostic run `50369404456`（Job `155392026128`）均失败。
+- [x] 两个 Job 均返回 `steps: null`、`logs_url: null`，没有 Go 测试输出，属于 Runner/Job 执行基础设施问题。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证状态仍为未确认。
+- [x] CI 故障不阻塞开发，已记录并继续推进。
