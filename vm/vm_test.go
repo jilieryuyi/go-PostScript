@@ -11392,3 +11392,69 @@ func TestStringGetIntervalEmptyAndBoundaryRanges(t *testing.T) {
 		})
 	}
 }
+
+
+// TestStringPutIntervalAccessFailuresPreserveOperandsAndBackingBytes checks
+// that inaccessible sources and non-writable destinations fail before any
+// operand or shared backing storage is changed.
+func TestStringPutIntervalAccessFailuresPreserveOperandsAndBackingBytes(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name            string
+		sourceAccess    object.Access
+		destinationAccess object.Access
+	}{
+		{name: "execute-only source", sourceAccess: object.ExecuteOnly, destinationAccess: object.ReadWrite},
+		{name: "no-access source", sourceAccess: object.NoAccess, destinationAccess: object.ReadWrite},
+		{name: "execute-only destination", sourceAccess: object.ReadWrite, destinationAccess: object.ExecuteOnly},
+		{name: "no-access destination", sourceAccess: object.ReadWrite, destinationAccess: object.NoAccess},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			destination := object.StringFromText("abcdef")
+			destinationObserver, err := destination.Slice(0, destination.Len())
+			if err != nil {
+				t.Fatal(err)
+			}
+			source := object.StringFromText("XY")
+			if err := source.SetAccess(tc.sourceAccess); err != nil {
+				t.Fatalf("set source access: %v", err)
+			}
+			if err := destination.SetAccess(tc.destinationAccess); err != nil {
+				t.Fatalf("set destination access: %v", err)
+			}
+
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			operands := []object.Object{
+				{Kind: object.StringKind, Value: destination},
+				{Kind: object.IntegerKind, Value: int64(2)},
+				{Kind: object.StringKind, Value: source},
+			}
+			for _, operand := range operands {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			if err := registry.Execute("putinterval", context); err == nil {
+				t.Fatal("putinterval unexpectedly succeeded with inaccessible source or destination")
+			}
+			if context.OperandStack.Len() != len(operands) {
+				t.Fatalf("failed putinterval left %d operands; want %d", context.OperandStack.Len(), len(operands))
+			}
+			for i, want := range []object.Object{operands[2], operands[1], operands[0]} {
+				got, peekErr := context.OperandStack.Peek(i)
+				if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("operand %d = %#v, %v; want %#v", i, got, peekErr, want)
+				}
+			}
+			if got, textErr := destinationObserver.Text(); textErr != nil || got != "abcdef" {
+				t.Fatalf("destination backing bytes = %q, %v; want abcdef", got, textErr)
+			}
+		})
+	}
+}
