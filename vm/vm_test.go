@@ -2,6 +2,7 @@ package vm
 
 import (
 	"errors"
+	"math"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/object"
@@ -120,4 +121,86 @@ func TestZeroCapacityStacksRejectPush(t *testing.T) {
 	if err := dictionaries.Push(dictionary); !errors.Is(err, ErrStackOverflow) {
 		t.Fatalf("zero-capacity dictionary Push = %v", err)
 	}
+}
+
+
+func TestOperatorRegistryAndStackOperators(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 20)
+	if err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	for _, name := range []string{"dup", "exch", "pop", "clear", "add", "sub", "mul", "div"} {
+		if !registry.Has(name) { t.Fatalf("standard operator %q missing", name) }
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("dup", context); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 2 { t.Fatalf("dup stack length = %d", context.OperandStack.Len()) }
+	if err := registry.Execute("exch", context); err != nil { t.Fatal(err) }
+	if err := registry.Execute("pop", context); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 1 { t.Fatalf("stack length after pop = %d", context.OperandStack.Len()) }
+	if err := registry.Execute("clear", context); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("clear stack length = %d", context.OperandStack.Len()) }
+	if context.Steps() != 4 { t.Fatalf("operator steps = %d, want 4", context.Steps()) }
+}
+
+func TestOperatorRegistryValidationAndExecutionBudget(t *testing.T) {
+	if err := (*OperatorRegistry)(nil).Register("x", func(*ExecutionContext) error { return nil }); err == nil { t.Fatal("nil registry Register succeeded") }
+	registry := NewOperatorRegistry()
+	if err := registry.Register("", func(*ExecutionContext) error { return nil }); err == nil { t.Fatal("empty name accepted") }
+	if err := registry.Register("x", nil); err == nil { t.Fatal("nil operator accepted") }
+	if err := registry.Register("x", func(*ExecutionContext) error { return nil }); err != nil { t.Fatal(err) }
+	if err := registry.Register("x", func(*ExecutionContext) error { return nil }); err == nil { t.Fatal("duplicate operator accepted") }
+	context, _ := NewExecutionContext(1, 1, 1)
+	if err := registry.Execute("missing", context); err == nil { t.Fatal("unknown operator accepted") }
+	if context.Steps() != 0 { t.Fatal("unknown operator consumed execution budget") }
+	if err := registry.Execute("x", context); err != nil { t.Fatal(err) }
+	if err := registry.Execute("x", context); !errors.Is(err, ErrExecutionLimit) { t.Fatalf("budget exhausted Execute = %v", err) }
+	if err := registry.Execute("x", nil); err == nil { t.Fatal("nil context accepted") }
+	if err := (*OperatorRegistry)(nil).Execute("x", context); err == nil { t.Fatal("nil registry Execute succeeded") }
+}
+
+func TestNumericOperatorsPreserveIntegerAndPromoteOverflow(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, _ := NewExecutionContext(4, 1, 10)
+	push := func(value object.Object) { t.Helper(); if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+	push(object.Object{Kind: object.IntegerKind, Value: int64(7)})
+	push(object.Object{Kind: object.IntegerKind, Value: int64(5)})
+	if err := registry.Execute("add", context); err != nil { t.Fatal(err) }
+	got, _ := context.OperandStack.Peek(0)
+	if got.Kind != object.IntegerKind || got.Value != int64(12) { t.Fatalf("7 + 5 = %#v", got) }
+
+	context.OperandStack.Clear()
+	push(object.Object{Kind: object.IntegerKind, Value: int64(math.MaxInt64)})
+	push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	if err := registry.Execute("add", context); err != nil { t.Fatal(err) }
+	got, _ = context.OperandStack.Peek(0)
+	if got.Kind != object.RealKind { t.Fatalf("overflow result kind = %v", got.Kind) }
+
+	context.OperandStack.Clear()
+	push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
+	push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+	if err := registry.Execute("div", context); err != nil { t.Fatal(err) }
+	got, _ = context.OperandStack.Peek(0)
+	if got.Kind != object.RealKind || got.Value != float64(4.5) { t.Fatalf("9 / 2 = %#v", got) }
+
+	context.OperandStack.Clear()
+	push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
+	push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+	if err := registry.Execute("div", context); err == nil { t.Fatal("division by zero succeeded") }
+	if context.OperandStack.Len() != 2 { t.Fatal("division error mutated operand stack") }
+}
+
+func TestNumericOperatorsRejectInvalidOperandsWithoutMutation(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, _ := NewExecutionContext(3, 1, 5)
+	_ = context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+	_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	if err := registry.Execute("add", context); err == nil { t.Fatal("add accepted boolean operand") }
+	if context.OperandStack.Len() != 2 { t.Fatal("type error mutated operand stack") }
+	if err := registry.Execute("sub", context); err == nil { t.Fatal("sub accepted boolean operand") }
+	if err := registry.Execute("mul", context); err == nil { t.Fatal("mul accepted boolean operand") }
+	if err := registry.Execute("div", context); err == nil { t.Fatal("div accepted boolean operand") }
+	context.OperandStack.Clear()
+	if err := registry.Execute("dup", context); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("dup empty = %v", err) }
+	if err := registry.Execute("exch", context); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("exch empty = %v", err) }
+	if err := registry.Execute("pop", context); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("pop empty = %v", err) }
 }
