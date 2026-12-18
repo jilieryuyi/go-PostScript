@@ -1120,3 +1120,12 @@
 - 静态复核 AST 四类节点、Lexer Kind dispatch、EOF 边界、执行属性、BOS/homogeneous array payload、游标回滚和深度恢复；当前测试已有对应覆盖，未发现可证明的新缺口。
 - 重试 Go CI #1401 后仍在步骤启动前失败（steps/logs 为空）；Runner Diagnostic #682 重试曾 queued，尚无实际测试结果。
 - 未修改生产代码或测试文件；Lexer / Parser 100% coverage 仍未测量、未验收。
+
+
+## 2026-12-18 — Parser 分支实现与错误恢复复核增量 17
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-17.md`。
+- 逐函数核对 Parser 主循环、Token Kind dispatch、Composite/Dictionary 前置条件与回滚、BOS 对象物化和 atom payload 校验；已有集中测试覆盖所审查边界，未发现可证明的新缺口。
+- 本轮未修改生产代码或测试文件，避免添加重复或猜测性测试。
+- 实际 Go 测试、Race、Fuzz、Vet 和 coverprofile 均未执行；Runner 无 steps/logs，容器无法通过 GitHub DNS checkout。
+- Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
