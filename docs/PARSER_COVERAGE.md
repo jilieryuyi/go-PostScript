@@ -886,3 +886,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 ### Increment 34 — validation outcome
 
 - Go CI #1421 failed before runner allocation (runner_id=0, steps=[]). No Parser test execution or coverprofile was produced. The 100% statement-coverage target remains unmeasured and unaccepted.
+
+
+## 2026-12-18 — Parser BOS empty-reference boundary increment 35
+
+- 新增 BOS 数组引用 Offset=len(Objects)、Length=0 的合法边界测试，并扩展 Parser arbitrary-token Fuzz 种子以覆盖普通引用、自引用和尾部空区间。
+- 该增量增加边界断言与 fuzz corpus reachability；未取得 Go 执行或 coverprofile 前，不推断覆盖率提升。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
