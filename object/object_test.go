@@ -3953,3 +3953,129 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 		}
 	})
 }
+
+
+func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
+	t.Run("nested array views", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(0)},
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+			{Kind: IntegerKind, Value: int64(4)},
+		})
+		outer, err := root.Slice(1, 4)
+		if err != nil { t.Fatal(err) }
+		inner, err := outer.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		if inner.Len() != 2 { t.Fatalf("nested array Len = %d, want 2", inner.Len()) }
+
+		if err := inner.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+			t.Fatalf("write through nested array: %v", err)
+		}
+		got, err := root.Get(2)
+		if err != nil || got.Value != int64(20) {
+			t.Fatalf("root after nested write = %#v, %v; want 20", got, err)
+		}
+		if err := root.Put(3, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+			t.Fatalf("write through root array: %v", err)
+		}
+		got, err = inner.Get(1)
+		if err != nil || got.Value != int64(30) {
+			t.Fatalf("nested view after root write = %#v, %v; want 30", got, err)
+		}
+		deep, err := inner.Slice(1, 2)
+		if err != nil { t.Fatal(err) }
+		if err := deep.Put(0, Object{Kind: IntegerKind, Value: int64(31)}); err != nil {
+			t.Fatalf("write through third-level array view: %v", err)
+		}
+		got, err = root.Get(3)
+		if err != nil || got.Value != int64(31) {
+			t.Fatalf("root after third-level write = %#v, %v; want 31", got, err)
+		}
+	})
+
+	t.Run("nested string views", func(t *testing.T) {
+		root := NewString([]byte("abcdef"))
+		outer, err := root.Slice(1, 5)
+		if err != nil { t.Fatal(err) }
+		inner, err := outer.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		if inner.Len() != 2 { t.Fatalf("nested string Len = %d, want 2", inner.Len()) }
+
+		if err := inner.Put(0, 'X'); err != nil { t.Fatalf("write through nested string: %v", err) }
+		if got, err := root.Text(); err != nil || got != "abXdef" {
+			t.Fatalf("root after nested write = %q, %v; want abXdef", got, err)
+		}
+		if err := root.Put(3, 'Y'); err != nil { t.Fatalf("write through root string: %v", err) }
+		if got, err := inner.Text(); err != nil || got != "XY" {
+			t.Fatalf("nested view after root write = %q, %v; want XY", got, err)
+		}
+		deep, err := inner.Slice(1, 2)
+		if err != nil { t.Fatal(err) }
+		if err := deep.Put(0, 'Z'); err != nil { t.Fatalf("write through third-level string view: %v", err) }
+		if got, err := root.Text(); err != nil || got != "abXZef" {
+			t.Fatalf("root after third-level write = %q, %v; want abXZef", got, err)
+		}
+	})
+
+	t.Run("empty nested views", func(t *testing.T) {
+		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
+		for _, boundary := range []int{0, 1, array.Len()} {
+			outer, err := array.Slice(boundary, boundary)
+			if err != nil { t.Fatalf("Array.Slice empty at %d: %v", boundary, err) }
+			inner, err := outer.Slice(0, 0)
+			if err != nil { t.Fatalf("nested empty Array.Slice at %d: %v", boundary, err) }
+			if inner.Len() != 0 {
+				t.Errorf("nested empty array Len at %d = %d, want 0", boundary, inner.Len())
+			}
+		}
+
+		value := NewString([]byte("ab"))
+		for _, boundary := range []int{0, 1, value.Len()} {
+			outer, err := value.Slice(boundary, boundary)
+			if err != nil { t.Fatalf("String.Slice empty at %d: %v", boundary, err) }
+			inner, err := outer.Slice(0, 0)
+			if err != nil { t.Fatalf("nested empty String.Slice at %d: %v", boundary, err) }
+			if inner.Len() != 0 {
+				t.Errorf("nested empty string Len at %d = %d, want 0", boundary, inner.Len())
+			}
+		}
+	})
+
+	t.Run("nested access snapshots and monotonicity", func(t *testing.T) {
+		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+		if err := array.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		child, err := array.Slice(0, 1)
+		if err != nil { t.Fatal(err) }
+		grandchild, err := child.Slice(0, 1)
+		if err != nil { t.Fatal(err) }
+		if child.Access() != ReadOnly || grandchild.Access() != ReadOnly {
+			t.Fatalf("nested access = child:%v grandchild:%v; want ReadOnly/ReadOnly", child.Access(), grandchild.Access())
+		}
+		if err := grandchild.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+		if child.Access() != ReadOnly || array.Access() != ReadOnly {
+			t.Fatalf("restricting grandchild changed ancestors: root=%v child=%v", array.Access(), child.Access())
+		}
+		if err := grandchild.SetAccess(ReadOnly); err == nil {
+			t.Fatal("grandchild access restriction was reversible")
+		}
+
+		value := NewString([]byte("xy"))
+		childString, err := value.Slice(0, 2)
+		if err != nil { t.Fatal(err) }
+		grandchildString, err := childString.Slice(0, 2)
+		if err != nil { t.Fatal(err) }
+		if err := value.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := childString.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		if value.Access() != ReadOnly || childString.Access() != ExecuteOnly || grandchildString.Access() != ReadWrite {
+			t.Fatalf("access states after ancestor restrictions: root=%v child=%v grandchild=%v", value.Access(), childString.Access(), grandchildString.Access())
+		}
+		if err := grandchildString.Put(0, 'Z'); err != nil {
+			t.Fatalf("grandchild should retain its creation-time ReadWrite access: %v", err)
+		}
+		if got, err := value.Text(); err != nil || got != "Zy" {
+			t.Fatalf("root after grandchild write = %q, %v; want Zy", got, err)
+		}
+	})
+}
