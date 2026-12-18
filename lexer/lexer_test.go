@@ -4631,7 +4631,7 @@ func TestLexASCII85MixedWhitespaceCommentAndStableEOF(t *testing.T) {
 				t.Fatalf("second Next(): %v", err)
 			}
 			wantStart := Position{Offset: len(prefix), Line: 2, Column: 1}
-			wantEnd := Position{Offset: len(source), Line: 2, Column: 7}
+			wantEnd := Position{Offset: len(source), Line: 2, Column: 8}
 			if second.Kind != ImmediatelyEvaluatedName || second.Value != "after" || second.Start != wantStart || second.End != wantEnd {
 				t.Errorf("name after mixed whitespace/comment = %#v, want span %+v..%+v", second, wantStart, wantEnd)
 			}
