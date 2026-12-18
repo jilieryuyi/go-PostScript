@@ -1459,4 +1459,4 @@
 - [x] Copy replaces matching destination keys, adds source-only keys, and retains destination-only entries.
 - [x] Extended VM `copy` for dictionary source/destination pairs; returns the destination dictionary and preserves operands on failure.
 - [x] Added tests to existing `object/object_test.go` and `vm/vm_test.go` for copy success, overwrite/merge semantics, capacity failure atomicity, access rejection, and VM stack preservation.
-- [ ] Formatting and Go test execution status pending CI inspection; no unverified pass claim.
+- [x] CI Go run 50337901756 and Runner Diagnostic 50337901826 both failed with zero job steps; no tests ran. Local gofmt/Go test execution is unavailable; no passing test claim is made.
