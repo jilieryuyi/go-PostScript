@@ -1650,3 +1650,5 @@
 - [x] Archived plan at `docs/plans/2026-12-19-vm-nearest-control-marker-unwinding-increment-274.md`.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; no pass is claimed before execution.
 - [ ] Inspect CI job steps; empty runner jobs are non-blocking.
+
+- [x] 检查 Increment 274 的 CI Job/steps；两个 Job 均无 steps/logs，未执行测试，记录为基础设施故障。
