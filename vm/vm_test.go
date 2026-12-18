@@ -7416,3 +7416,120 @@ func TestInterpreterReadOnlyShadowedStoreFailsWithoutOuterFallback(t *testing.T)
 	}
 }
 
+func TestInterpreterRepeatedBeginSameDictionaryPopsOneLevelAtATime(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	key := object.Object{Kind: object.LiteralNameKind, Value: "increment_316_repeated_scope"}
+	outerValue := object.Object{Kind: object.IntegerKind, Value: int64(10)}
+	innerValue := object.Object{Kind: object.IntegerKind, Value: int64(20)}
+	updatedValue := object.Object{Kind: object.IntegerKind, Value: int64(30)}
+	if err := context.UserDictionary.Put(key, outerValue); err != nil {
+		t.Fatal(err)
+	}
+	shared, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sharedObject := object.Object{Kind: object.DictionaryKind, Value: shared}
+	executable := func(name string) object.Object {
+		return object.Object{Kind: object.NameKind, Value: name, Executable: true}
+	}
+	baseDepth := context.DictionaryStack.Len()
+
+	program := &object.Program{Objects: []object.Object{
+		sharedObject,
+		executable("begin"),
+		sharedObject,
+		executable("begin"),
+		key,
+		innerValue,
+		executable("def"),
+		executable("end"),
+		executable("increment_316_repeated_scope"),
+		key,
+		updatedValue,
+		executable("store"),
+		executable("end"),
+		executable("increment_316_repeated_scope"),
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute repeated dictionary scopes: %v", err)
+	}
+
+	if context.DictionaryStack.Len() != baseDepth {
+		t.Fatalf("dictionary stack depth = %d, want %d", context.DictionaryStack.Len(), baseDepth)
+	}
+	if got, found, err := shared.Get(key); err != nil || !found || got.Value != updatedValue.Value {
+		t.Fatalf("shared dictionary value = %#v, found=%v err=%v; want %#v", got, found, err, updatedValue)
+	}
+	if got, found, err := context.UserDictionary.Get(key); err != nil || !found || got.Value != outerValue.Value {
+		t.Fatalf("outer userdict value = %#v, found=%v err=%v; want %#v", got, found, err, outerValue)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack depth = %d, want 2", context.OperandStack.Len())
+	}
+	for index, want := range []object.Object{innerValue, outerValue} {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+			t.Fatalf("lookup result %d = %#v, err=%v; want %#v", index, got, err, want)
+		}
+	}
+}
+
+func TestInterpreterRepeatedDictionaryReferencesRestoreExactStackOnError(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sharedObject := object.Object{Kind: object.DictionaryKind, Value: shared}
+	executable := func(name string) object.Object {
+		return object.Object{Kind: object.NameKind, Value: name, Executable: true}
+	}
+	base := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	program := &object.Program{Objects: []object.Object{
+		sharedObject,
+		executable("begin"),
+		sharedObject,
+		executable("begin"),
+		executable("end"),
+		executable("increment_316_missing_name"),
+	}}
+	if err := interpreter.Execute(program); err == nil {
+		t.Fatal("Execute unexpectedly succeeded with undefined name")
+	}
+
+	if context.DictionaryStack.Len() != len(base) {
+		t.Fatalf("dictionary stack depth after error = %d, want %d", context.DictionaryStack.Len(), len(base))
+	}
+	for index, dictionary := range base {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary stack entry %d identity changed after error", index)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after error = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{sharedObject, executable("begin"), executable("end")}}); err != nil {
+		t.Fatalf("interpreter reuse after repeated-reference rollback: %v", err)
+	}
+	if context.DictionaryStack.Len() != len(base) {
+		t.Fatalf("dictionary stack depth after reuse = %d, want %d", context.DictionaryStack.Len(), len(base))
+	}
+}
+
