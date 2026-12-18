@@ -167,7 +167,7 @@ func TestParseTokenStreamBoundaries(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			p := New(tt.tokens)
-		_, err := p.Parse()
+			_, err := p.Parse()
 			syntaxErr, ok := err.(*SyntaxError)
 			if !ok {
 				t.Fatalf("error = %#v, want *SyntaxError", err)
