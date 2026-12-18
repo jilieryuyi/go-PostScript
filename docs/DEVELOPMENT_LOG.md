@@ -3116,3 +3116,10 @@
 ### Increment 345 — CI and runtime validation diagnosis
 - Go CI run `50371803022` (job `155400414588`) and Runner Diagnostic run `50371803031` (job `155400414271`) failed with no steps; log downloads returned BlobNotFound and no Go test output.
 - gofmt, focused object tests, and `go test ./...` remain unexecuted; validation is unverified. Runner/log infrastructure failure is non-blocking.
+
+### Increment 346 — Dictionary Delete at adjacent integer/real identity boundary
+- Added `TestDictionaryDeleteKeepsAdjacentIntegerAndRealKeysDistinct` to `object/object_test.go`; no new test file or production change.
+- Covers int64(`2^53+1`) versus float64(`2^53`), deletion in both directions, preservation of the adjacent key/value, and atomic missing cross-type deletion.
+- Plan: `docs/plans/2026-12-19-dictionary-delete-adjacent-integer-real-identity-increment-346.md`.
+- Test commit: `276c50320c4bf8cdc824bc71891804d9d2e76d66`.
+- gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
