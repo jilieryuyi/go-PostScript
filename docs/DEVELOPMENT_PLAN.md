@@ -434,3 +434,11 @@ go test -cover ./...
 2. 不等待 CI，继续做 Parser 代码路径与现有测试的静态对照；只提交能由源码/规范明确证明必要的测试，不凭测试声明数推断覆盖率。
 3. 一旦获得 Go 执行环境，优先跑全量测试和两个独立 coverprofile，按报告补测。
 4. 每次增量继续更新本计划、状态和开发日志；测试仍集中在现有模块测试文件。
+
+## 2026-12-18 词法/语法覆盖率专项增量
+
+- P1-08：Parser cursor、深度恢复、错误回滚静态交叉审计，已完成。
+- P1-09：Lexer 扫描入口、ASCII 词法、名称/字符串/数字/ASCII85/二进制 token 边界静态交叉审计，已完成；在 `lexer/lexer_test.go` 增加 nil receiver 调用 `advanceN` 的安全边界断言。
+- P1-04：运行 `gofmt`、`go test ./...` 并生成 Lexer/Parser 独立 coverprofile，待可执行环境。
+- P1-06：以真实 coverprofile 达到 Lexer、Parser 各 100.0% 语句覆盖率，未验收。
+- P1-07：Race、Fuzz、Vet，待执行。
