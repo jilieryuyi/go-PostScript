@@ -2070,3 +2070,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 测试集中在既有 `parser/parser_test.go` 函数，无生产代码改动、无新增测试函数或测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-92.md`。
 - Go 测试和 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Increment 92 CI 复核
+
+- Go CI Run `50286892316`（#1606），Job `155106984111`：failure，Jobs API 返回 `steps=null`、`logs_url=null`；单独查询 steps 为空数组。
+- Runner Diagnostic Run `50286892343`（#1220），Job `155106983440`：failure，Jobs API 返回 `steps=null`、`logs_url=null`；单独查询 steps 为空数组。
+- 两个 Job 均未暴露 Go 命令步骤或测试输出，不能据此认定测试失败或通过；本轮测试执行状态继续标记为未验证，CI Runner 故障不阻塞后续开发。
