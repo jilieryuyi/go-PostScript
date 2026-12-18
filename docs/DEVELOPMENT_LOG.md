@@ -3459,3 +3459,10 @@
 - Go CI run 50378741523 and Runner Diagnostic run 50378741501 failed with empty job step lists; no test command ran.
 - Classified as runner infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+
+### Increment 373 — Mixed composite cycle CopyFrom retry
+- Added one grouped test to object/object_test.go; no new test file or production changes.
+- Covered a Dictionary/Procedure/Array/multi-Dictionary cycle, capacity failure atomicity, delete-and-retry, identity preservation, shared mutation visibility, and independent edge removal.
+- Plan: docs/plans/2026-12-19-dictionary-mixed-composite-cycle-copy-retry-increment-373.md.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
