@@ -1,3 +1,14 @@
+## 2026-12-18 Parser 覆盖率增量 77：Dictionary 失败回滚
+
+- [x] 静态审查 `parseDictionary` 对 cursor/depth 的 defer 回滚，以及嵌套 `parseObject` 错误传播。
+- [x] 新增 `TestParseDictionaryFailuresRestoreCursorAndDepth`，覆盖 mismatched closer、嵌套数组未终止、缺失 EOF 三种失败路径。
+- [x] 测试集中在既有 `parser/parser_test.go`；未新增测试文件，未修改生产代码。
+- [ ] gofmt、`go test ./parser`、`go test ./...`：待真实执行。
+- [ ] Parser 独立 coverprofile 与 100.0%：未生成、未验收；Lexer 100.0% 同样未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：`eb757ad3c620249725ac1f6753aaace1bfe93395`；计划：`docs/plans/2026-12-18-parser-coverage-increment-77.md`。
+- 测试状态为已编写、待执行，不标记通过。
+
 ## 2026-12-18 增量 20：执行预算生命周期与嵌套错误恢复
 
 - [x] 静态审查 ExecutionContext budget/steps 生命周期：预算随 context 累计，不随 Execute 重置。
