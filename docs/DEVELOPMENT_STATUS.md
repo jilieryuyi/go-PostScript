@@ -3062,3 +3062,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI 无步骤失败不阻塞开发。
 
+
+
+### Increment 306 — Execute 失败后的永久字典内容副作用边界
+- [x] 审查 Execute 失败回滚机制及 def 定义操作符。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExecuteFailurePreservesCompletedPermanentDictionaryDefinition`。
+- [x] 验证先执行成功的 `def` 在后续 undefined-name 错误后仍保留于 userdict。
+- [x] 验证字典栈成员关系、永久字典元数据不变，且操作数栈无意外残留。
+- [x] 验证执行栈清理，并在后续 Execute 中成功解析已完成的定义。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [ ] 测试提交 `66b430ec95e759549525b18846c72cd8b752d6a2` 初次查询未返回 push workflow，后续核查中。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`66b430ec95e759549525b18846c72cd8b752d6a2`。
