@@ -7758,6 +7758,127 @@ func TestParseHomogeneousNumberArrayEmptyAndDepthBoundary(t *testing.T) {
 }
 
 
+// TestParseHomogeneousNumberArrayDepthAcrossNestedASCIIComposites verifies
+// that homogeneous arrays consume one composite level at every ASCII depth.
+func TestParseHomogeneousNumberArrayDepthAcrossNestedASCIIComposites(t *testing.T) {
+	position := lexer.Position{Offset: 11, Line: 2, Column: 4}
+	makeHomogeneous := func() lexer.Token {
+		return lexer.Token{
+			Kind:  lexer.HomogeneousNumberArray,
+			Value: []any{int64(23), float64(2.5)},
+			Start: position,
+			End:   position,
+		}
+	}
+	tests := []struct {
+		name      string
+		asciiDepth int
+		limit     int
+		wantError bool
+	}{
+		{name: "one ASCII level below boundary", asciiDepth: 1, limit: 1, wantError: true},
+		{name: "one ASCII level at boundary", asciiDepth: 1, limit: 2},
+		{name: "two ASCII levels below boundary", asciiDepth: 2, limit: 2, wantError: true},
+		{name: "two ASCII levels at boundary", asciiDepth: 2, limit: 3},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := make([]lexer.Token, 0, tt.asciiDepth*2+2)
+			for i := 0; i < tt.asciiDepth; i++ {
+				tokens = append(tokens, lexer.Token{Kind: lexer.ArrayStart})
+			}
+			tokens = append(tokens, makeHomogeneous())
+			for i := 0; i < tt.asciiDepth; i++ {
+				tokens = append(tokens, lexer.Token{Kind: lexer.ArrayEnd})
+			}
+			tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
+			p := NewWithMaxDepth(tokens, tt.limit)
+			program, err := p.Parse()
+			if (err != nil) != tt.wantError {
+				t.Fatalf("Parse() error = %v, wantError %v", err, tt.wantError)
+			}
+			if tt.wantError {
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok {
+					t.Fatalf("error = %T (%v), want *SyntaxError", err, err)
+				}
+				if syntaxErr.Position != position {
+					t.Errorf("depth error position = %+v, want homogeneous-array start %+v", syntaxErr.Position, position)
+				}
+				if p.depth != 0 {
+					t.Errorf("depth after failed Parse() = %d, want 0", p.depth)
+				}
+				return
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("program = %#v, want one top-level composite", program)
+			}
+			node := program.Nodes[0]
+			for i := 0; i < tt.asciiDepth; i++ {
+				if node.Kind != ArrayNode || len(node.Children) != 1 {
+					t.Fatalf("ASCII level %d = %#v, want one child", i, node)
+				}
+				node = node.Children[0]
+			}
+			if node.Kind != ArrayNode || len(node.Children) != 2 {
+				t.Fatalf("homogeneous array = %#v, want two numeric children", node)
+			}
+			if node.Children[0].Token.Kind != lexer.Integer || node.Children[0].Token.Value != int64(23) ||
+				node.Children[1].Token.Kind != lexer.Real || node.Children[1].Token.Value != float64(2.5) {
+				t.Errorf("homogeneous children = %#v, want integer 23 and real 2.5", node.Children)
+			}
+			if p.depth != 0 {
+				t.Errorf("depth after successful Parse() = %d, want 0", p.depth)
+			}
+		})
+	}
+}
+
+// TestParseMixedBinaryArraySiblingsCommitCursor verifies that homogeneous
+// arrays and BOS sequences can be interleaved as siblings in one ASCII array.
+func TestParseMixedBinaryArraySiblingsCommitCursor(t *testing.T) {
+	position := lexer.Position{Offset: 19, Line: 3, Column: 2}
+	bos := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(31)}},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.ArrayStart},
+		{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(11)}, Start: position, End: position},
+		{Kind: lexer.BinaryObjectSequence, Value: bos, Start: position, End: position},
+		{Kind: lexer.HomogeneousNumberArray, Value: []any{float64(4.5)}, Start: position, End: position},
+		{Kind: lexer.ArrayEnd},
+		{Kind: lexer.EOF},
+	}
+	p := NewWithMaxDepth(tokens, 4)
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() mixed binary siblings: %v", err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 3 {
+		t.Fatalf("mixed sibling AST = %#v, want three children", program.Nodes)
+	}
+	children := program.Nodes[0].Children
+	if children[0].Kind != ArrayNode || len(children[0].Children) != 1 ||
+		children[0].Children[0].Token.Value != int64(11) {
+		t.Errorf("first homogeneous child = %#v", children[0])
+	}
+	if children[1].Kind != ArrayNode || len(children[1].Children) != 1 ||
+		children[1].Children[0].Token.Value != int64(31) {
+		t.Errorf("middle BOS child = %#v", children[1])
+	}
+	if children[2].Kind != ArrayNode || len(children[2].Children) != 1 ||
+		children[2].Children[0].Token.Value != float64(4.5) {
+		t.Errorf("last homogeneous child = %#v", children[2])
+	}
+	if p.pos != len(tokens) {
+		t.Errorf("cursor after Parse() = %d, want %d", p.pos, len(tokens))
+	}
+	if p.depth != 0 {
+		t.Errorf("depth after Parse() = %d, want 0", p.depth)
+	}
+}
+
 // TestParseObjectBinaryPayloadFailuresPreserveCursor verifies that malformed
 // binary-backed tokens never consume the token before returning an error.
 func TestParseObjectBinaryPayloadFailuresPreserveCursor(t *testing.T) {
