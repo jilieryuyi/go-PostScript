@@ -4686,4 +4686,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无生产代码修改、无新增测试文件。
 - [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-empty-source-overlap-order-increment-413.md。
 - [ ] gofmt、VM 定向测试和 go test ./... 尚未执行。
-- [ ] Push CI 待提交后检查。
+- [x] Push CI 检查：Go CI run 50390421223、Runner Diagnostic run 50390421154 检查时均 queued，job `steps=null`，测试尚未启动；本地 gofmt 和 Go 测试未执行，运行验证未确认。
