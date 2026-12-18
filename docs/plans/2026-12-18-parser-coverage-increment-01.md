@@ -64,3 +64,9 @@
 - P1-04（Go 全量测试与独立 coverprofile）、P1-06（Lexer/Parser 100.0% 实测验收）、P1-07（Race/Fuzz/Vet）仍未完成。静态审计不构成覆盖率证明。
 
 - CI 复核：Lexer 测试提交触发 Go CI Run #1356（`50244677427`），Job `154965339500` 失败；Jobs API 返回 `steps=null`、`logs_url=null`，无测试执行输出。该结果继续归类为 Runner/Job 启动或执行环境故障，不能认定为代码测试失败，也不能认定测试通过。
+
+## 二进制词法解析专项增量（2026-12-18）
+
+- P1-10（`lexer/binary.go` 与现有测试交叉审计）：已完成静态审查。覆盖二进制 primitive token、BOS normal/extended header、对象类型与字段校验、system-name resolver、字符串/名称存储边界、数组引用范围及 opaque payload 的 CRLF 位置维护。现有测试已覆盖主要防御分支；本轮没有发现可明确确认的新增语句缺口。
+- P1-11（binary integer signed boundary）：已完成编写。在原有 `lexer/lexer_test.go` 增加 `TestLexBinaryIntegerSignedBoundaries`，覆盖 int8/int16/int32 的有符号最小值和最大值，以及 int16/int32 大小端编码。尚未执行。
+- P1-04（Go 全量测试及 Lexer/Parser 独立 coverprofile）、P1-06（两模块 100.0% 实测验收）、P1-07（Race/Fuzz/Vet）仍未完成。
