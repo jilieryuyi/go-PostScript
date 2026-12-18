@@ -1,3 +1,9 @@
+### Increment 86 — exact CI evidence
+
+- Go CI Run `50284659037` (#1600), Job `155099403301`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Runner Diagnostic Run `50284659511` (#1214), Job `155099401371`: failure; Jobs API returned `steps=null`, `logs_url=null`.
+- No Go test output or coverage profile is available. Test code remains execution-unverified; Parser/Lexer 100% statement coverage remains unmeasured and unaccepted.
+
 ## 2026-12-18 — Parser array token depth-limit rollback increment 86
 
 - Extended `TestParseObjectPreservesCursorOnInvalidArrayPayloads` with valid BOS and homogeneous-number-array payloads rejected at `depth == maxDepth`.
