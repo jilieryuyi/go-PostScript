@@ -9689,7 +9689,7 @@ func TestDictionaryCopyOperatorMalformedAndMixedOperandsAreAtomic(t *testing.T) 
 			context, err := NewExecutionContext(4, 4, 40)
 			if err != nil { t.Fatal(err) }
 			var destinationDictionary *object.Dictionary
-			var beforeEntries []object.DictionaryEntry
+			var beforeEntries []object.Entry
 			if dictionary, ok := tc.destination.Value.(*object.Dictionary); ok && dictionary != nil {
 				destinationDictionary = dictionary
 				keepKey := object.Object{Kind: object.LiteralNameKind, Value: "keep"}
