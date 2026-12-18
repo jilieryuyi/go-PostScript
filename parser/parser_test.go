@@ -155,20 +155,25 @@ func TestParseTokenStreamBoundaries(t *testing.T) {
 		name        string
 		tokens      []lexer.Token
 		wantMessage string
+		wantPos     int
 	}{
 		{name: "empty stream", wantMessage: "token stream is missing EOF"},
-		{name: "missing EOF", tokens: []lexer.Token{{Kind: lexer.Integer}}, wantMessage: "token stream is missing EOF"},
-		{name: "tokens after EOF", tokens: []lexer.Token{{Kind: lexer.EOF}, {Kind: lexer.Integer}}, wantMessage: "tokens found after EOF"},
+		{name: "missing EOF", tokens: []lexer.Token{{Kind: lexer.Integer}}, wantMessage: "token stream is missing EOF", wantPos: 1},
+		{name: "tokens after EOF", tokens: []lexer.Token{{Kind: lexer.EOF}, {Kind: lexer.Integer}}, wantMessage: "tokens found after EOF", wantPos: 1},
 		{name: "array without EOF", tokens: []lexer.Token{{Kind: lexer.ArrayStart}}, wantMessage: "unterminated composite; expected ArrayEnd"},
 		{name: "procedure without EOF", tokens: []lexer.Token{{Kind: lexer.ProcedureStart}}, wantMessage: "unterminated composite; expected ProcedureEnd"},
 		{name: "dictionary without EOF", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}}, wantMessage: "unterminated dictionary; expected >>"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := New(tt.tokens).Parse()
+			p := New(tt.tokens)
+		_, err := p.Parse()
 			syntaxErr, ok := err.(*SyntaxError)
 			if !ok {
 				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if p.pos != tt.wantPos {
+				t.Errorf("parser cursor = %d, want %d", p.pos, tt.wantPos)
 			}
 			if syntaxErr.Message != tt.wantMessage {
 				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.wantMessage)
@@ -177,6 +182,41 @@ func TestParseTokenStreamBoundaries(t *testing.T) {
 				t.Errorf("position = %+v, want zero position", syntaxErr.Position)
 			}
 		})
+	}
+}
+
+
+func TestParseTopLevelFailureKeepsCursorAndCachedErrorStable(t *testing.T) {
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(17), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
+		{Kind: lexer.Illegal, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
+	}
+	p := New(tokens)
+	firstProgram, firstErr := p.Parse()
+	if firstProgram != nil {
+		t.Fatalf("first Parse() program = %#v, want nil on top-level failure", firstProgram)
+	}
+	firstSyntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("first Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+	}
+	if firstSyntaxErr.Message != "illegal token" || firstSyntaxErr.Position != tokens[1].Start {
+		t.Errorf("first error = %+v, want illegal token at %+v", firstSyntaxErr, tokens[1].Start)
+	}
+	if p.pos != 1 {
+		t.Fatalf("cursor after top-level failure = %d, want 1 (the failing token)", p.pos)
+	}
+
+	secondProgram, secondErr := p.Parse()
+	if secondProgram != nil {
+		t.Fatalf("second Parse() program = %#v, want cached nil result", secondProgram)
+	}
+	if secondErr != firstErr {
+		t.Fatalf("second Parse() error = %v (%p), want cached error %v (%p)", secondErr, secondErr, firstErr, firstErr)
+	}
+	if p.pos != 1 {
+		t.Errorf("cursor after cached failure = %d, want unchanged 1", p.pos)
 	}
 }
 
