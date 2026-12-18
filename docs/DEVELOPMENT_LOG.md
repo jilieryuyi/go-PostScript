@@ -1685,3 +1685,10 @@
 - Kept tests in the existing `lexer/lexer_test.go`; no new test file and no production source changes.
 - Plan: `docs/plans/2026-12-18-lexer-binary-token-truncation-increment-225.md`.
 - Local formatting, focused/full tests, Race, Vet, and coverage have not been run; no pass is claimed.
+
+
+### Increment 225 — CI diagnostics
+
+- Go CI Run 50326643262 / Job 155243187453 and Runner Diagnostic Run 50326643184 / Job 155243185820 failed on test commit a72434ff38e5fbedbbc796366c5d57390a7722bf.
+- Jobs API returned empty step arrays with no actionable logs. This does not establish whether the new test matrix passed or failed.
+- Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
