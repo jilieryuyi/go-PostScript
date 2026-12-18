@@ -20,3 +20,8 @@ Close a concrete compile-time defect in the Array putinterval path and strengthe
 
 ## Validation policy
 CI failures do not block development. Do not claim tests passed without execution evidence.
+
+## CI follow-up
+- Go CI #2229 and Runner Diagnostic #1843 failed for test commit 782ea4cd.
+- The Go CI job summary reports the test job failed; the hosted job log endpoint returned BlobNotFound, so detailed failure output could not be retrieved.
+- Local gofmt and Go test commands were not executed. No test pass is claimed and the CI root cause remains unknown.
