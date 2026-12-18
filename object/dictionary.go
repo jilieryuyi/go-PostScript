@@ -130,32 +130,21 @@ func (d *Dictionary) CopyFrom(source *Dictionary) error {
 		return nil
 	}
 
-	// Normalize and deduplicate the source before calculating capacity. This
-	// also makes CopyFrom deterministic for snapshots produced by older
-	// implementations or assembled internally with equivalent key aliases.
-	sourceEntries := source.Entries()
-	normalizedSource := make([]Entry, 0, len(sourceEntries))
-	for _, entry := range sourceEntries {
-		if err := validateDictionaryKey(entry.Key); err != nil {
-			return err
-		}
-		entry.Key = canonicalDictionaryKey(entry.Key)
-		found := false
-		for i := range normalizedSource {
-			if equalDictionaryKey(normalizedSource[i].Key, entry.Key) {
-				normalizedSource[i].Value = entry.Value
-				found = true
-				break
-			}
-		}
-		if !found {
-			normalizedSource = append(normalizedSource, entry)
-		}
+	// Normalize both snapshots before calculating capacity. This keeps CopyFrom
+	// deterministic for legacy/internal snapshots containing equivalent aliases,
+	// and rejects malformed entries without partially repairing either dictionary.
+	normalizedDestination, err := normalizeDictionaryEntries(d.Entries())
+	if err != nil {
+		return fmt.Errorf("object: invalid destination dictionary entry: %w", err)
+	}
+	normalizedSource, err := normalizeDictionaryEntries(source.Entries())
+	if err != nil {
+		return fmt.Errorf("object: invalid source dictionary entry: %w", err)
 	}
 
 	// Build the complete result off to the side. A failed capacity check or
-	// invalid source key must leave the destination untouched.
-	candidate := d.Entries()
+	// invalid key must leave the destination untouched.
+	candidate := normalizedDestination
 	for _, entry := range normalizedSource {
 		replaced := false
 		for i := range candidate {
@@ -174,6 +163,32 @@ func (d *Dictionary) CopyFrom(source *Dictionary) error {
 	}
 	d.entries = candidate
 	return nil
+}
+
+
+// normalizeDictionaryEntries validates keys, canonicalizes aliases, and
+// deduplicates equivalent entries. The first occurrence determines insertion
+// position and canonical key; the last occurrence supplies the stored value.
+func normalizeDictionaryEntries(entries []Entry) ([]Entry, error) {
+	normalized := make([]Entry, 0, len(entries))
+	for _, entry := range entries {
+		if err := validateDictionaryKey(entry.Key); err != nil {
+			return nil, err
+		}
+		entry.Key = canonicalDictionaryKey(entry.Key)
+		found := false
+		for i := range normalized {
+			if equalDictionaryKey(normalized[i].Key, entry.Key) {
+				normalized[i].Value = entry.Value
+				found = true
+				break
+			}
+		}
+		if !found {
+			normalized = append(normalized, entry)
+		}
+	}
+	return normalized, nil
 }
 
 // Delete removes a key and returns its previous value, if present.
