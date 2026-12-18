@@ -850,7 +850,7 @@ func TestArrayAndStackOperatorsRejectInvalidCountsWithoutMutation(t *testing.T) 
 	for _,test:=range []struct{name string; op string; values []object.Object}{
 		{name:"negative array",op:"array",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(-1)}}},
 		{name:"negative index",op:"index",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(-1)}}},
-		{name:"negative roll",op:"roll",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(-1)}}},
+		{name:"negative roll count",op:"roll",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(-1)},{Kind:object.IntegerKind,Value:int64(0)}}},
 		{name:"missing mark",op:"cleartomark",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)}}},
 	}{
 		t.Run(test.name,func(t *testing.T){
