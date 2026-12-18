@@ -1334,3 +1334,103 @@ func TestExecStringParseFailurePreservesOperand(t *testing.T) {
 	if context.OperandStack.Len()!=1 { t.Fatalf("exec parse failure consumed source: depth=%d",context.OperandStack.Len()) }
 	if context.ExecutionStack!=nil&&context.ExecutionStack.Len()!=0 { t.Fatalf("execution stack retained failed parse work: %d",context.ExecutionStack.Len()) }
 }
+
+
+func TestRelationalOperatorsCompareIntegersAndRealsExactly(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name, operator string
+		left, right object.Object
+		want bool
+	}{
+		{"lt integers", "lt", object.Object{Kind: object.IntegerKind, Value: int64(2)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, true},
+		{"le equal", "le", object.Object{Kind: object.RealKind, Value: 2.5}, object.Object{Kind: object.RealKind, Value: 2.5}, true},
+		{"gt mixed", "gt", object.Object{Kind: object.IntegerKind, Value: int64(4)}, object.Object{Kind: object.RealKind, Value: 3.5}, true},
+		{"ge mixed equal", "ge", object.Object{Kind: object.IntegerKind, Value: int64(4)}, object.Object{Kind: object.RealKind, Value: 4.0}, true},
+		{"lt false", "lt", object.Object{Kind: object.IntegerKind, Value: int64(5)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, false},
+		{"int64 precision", "gt", object.Object{Kind: object.IntegerKind, Value: int64(9007199254740993)}, object.Object{Kind: object.RealKind, Value: float64(9007199254740992)}, true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(4, 2, 100)
+			_ = context.OperandStack.Push(test.left)
+			_ = context.OperandStack.Push(test.right)
+			if err := registry.Execute(test.operator, context); err != nil { t.Fatal(err) }
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.BooleanKind || got.Value != test.want {
+				t.Fatalf("%s = %#v, %v; want %v", test.operator, got, err, test.want)
+			}
+			if context.OperandStack.Len() != 0 { t.Fatalf("stack length = %d, want 0", context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestRelationalOperatorsRejectInvalidOperandsWithoutMutation(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct { operator string; left, right object.Object }{
+		{"lt", object.Object{Kind: object.BooleanKind, Value: true}, object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{"le", object.Object{Kind: object.IntegerKind, Value: "bad"}, object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{"gt", object.Object{Kind: object.RealKind, Value: math.NaN()}, object.Object{Kind: object.RealKind, Value: 1.0}},
+		{"ge", object.Object{Kind: object.IntegerKind, Value: int64(1)}, object.Object{Kind: object.StringKind, Value: object.StringFromText("x")}},
+	}
+	for _, test := range tests {
+		context, _ := NewExecutionContext(4, 2, 100)
+		_ = context.OperandStack.Push(test.left)
+		_ = context.OperandStack.Push(test.right)
+		if err := registry.Execute(test.operator, context); err == nil { t.Errorf("%s accepted invalid operands", test.operator) }
+		if context.OperandStack.Len() != 2 { t.Errorf("%s consumed operands on failure", test.operator) }
+	}
+}
+
+func TestBooleanAndBitwiseOperators(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct { name, operator string; left, right object.Object; want object.Object }{
+		{"boolean and", "and", object.Object{Kind: object.BooleanKind, Value: true}, object.Object{Kind: object.BooleanKind, Value: false}, object.Object{Kind: object.BooleanKind, Value: false}},
+		{"boolean or", "or", object.Object{Kind: object.BooleanKind, Value: true}, object.Object{Kind: object.BooleanKind, Value: false}, object.Object{Kind: object.BooleanKind, Value: true}},
+		{"boolean xor", "xor", object.Object{Kind: object.BooleanKind, Value: true}, object.Object{Kind: object.BooleanKind, Value: true}, object.Object{Kind: object.BooleanKind, Value: false}},
+		{"integer and", "and", object.Object{Kind: object.IntegerKind, Value: int64(6)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, object.Object{Kind: object.IntegerKind, Value: int64(2)}},
+		{"integer or", "or", object.Object{Kind: object.IntegerKind, Value: int64(6)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, object.Object{Kind: object.IntegerKind, Value: int64(7)}},
+		{"integer xor", "xor", object.Object{Kind: object.IntegerKind, Value: int64(6)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, object.Object{Kind: object.IntegerKind, Value: int64(5)}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(4, 2, 100)
+			_ = context.OperandStack.Push(test.left)
+			_ = context.OperandStack.Push(test.right)
+			if err := registry.Execute(test.operator, context); err != nil { t.Fatal(err) }
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != test.want.Kind || got.Value != test.want.Value { t.Fatalf("%s = %#v, %v; want %#v", test.operator, got, err, test.want) }
+		})
+	}
+}
+
+func TestNotSupportsBooleanAndIntegerOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct { input, want object.Object }{
+		{object.Object{Kind: object.BooleanKind, Value: true}, object.Object{Kind: object.BooleanKind, Value: false}},
+		{object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}},
+		{object.Object{Kind: object.IntegerKind, Value: int64(0x0f)}, object.Object{Kind: object.IntegerKind, Value: int64(-16)}},
+	}
+	for _, test := range tests {
+		context, _ := NewExecutionContext(2, 1, 100)
+		_ = context.OperandStack.Push(test.input)
+		if err := registry.Execute("not", context); err != nil { t.Fatal(err) }
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != test.want.Kind || got.Value != test.want.Value { t.Fatalf("not = %#v, %v; want %#v", got, err, test.want) }
+	}
+}
+
+func TestBooleanAndBitwiseOperatorsRejectMixedTypesWithoutMutation(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, operator := range []string{"and", "or", "xor"} {
+		context, _ := NewExecutionContext(4, 2, 100)
+		_ = context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := registry.Execute(operator, context); err == nil { t.Errorf("%s accepted mixed operand types", operator) }
+		if context.OperandStack.Len() != 2 { t.Errorf("%s consumed operands on failure", operator) }
+	}
+	context, _ := NewExecutionContext(2, 1, 100)
+	_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: "invalid"})
+	if err := registry.Execute("not", context); err == nil { t.Fatal("not accepted string operand") }
+	if context.OperandStack.Len() != 1 { t.Fatal("not consumed invalid operand") }
+}
