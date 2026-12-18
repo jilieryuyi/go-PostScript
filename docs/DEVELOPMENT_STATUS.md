@@ -1292,3 +1292,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 最终测试内容提交：`04a59de0763f1917b3ae40e0a24d1e101ceaada9`；计划提交：`860471fcadc5928ee773d4e8a44f292c010589cb`。
 
+
+
+## 2026-12-18 BOS reserved object type diagnostics — Increment 172
+
+- [x] 扩展 unsupported BOS object type 测试矩阵：Type 7、8、11、255。
+- [x] 使用 opaque payload / maximal Length 验证未知类型诊断不被无关元数据掩盖。
+- [x] 验证精确 SyntaxError message / source position，且 caller-owned path map 不变。
+- [x] 测试集中在 `parser/parser_test.go`；无新增测试文件及生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-reserved-object-types-increment-172.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和覆盖率待实际执行。
+- 测试提交：`7c9ac17de8cd5dd0d65a776f9fac807b2eca01e9`；计划提交：`0343b66e2475012c4bf5ef7888729a13c9d0815f`。
