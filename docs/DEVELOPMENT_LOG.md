@@ -3369,3 +3369,6 @@
 - Mutating and extending the oldest returned snapshot is verified not to affect later snapshots or the live dictionary.
 - Plan: docs/plans/2026-12-19-dictionary-snapshot-mutation-epochs-increment-365.md.
 - gofmt, focused Dictionary tests, and go test ./... have not been executed in this environment; runtime validation remains unverified.
+
+- Test commit: 97461a0de9915064222f0598d9d5c9d3ed9e8581; formatting follow-up commit: 1efc2b9300d00c9fe27d7a2d17bea2783cfb157d.
+- CI Go run 50376851441 and Runner Diagnostic run 50376850749 both failed before executing steps (runner_id=0, empty runner_name, steps=[]). This is a runner infrastructure failure, not a test result. Local Go test execution remains unavailable; validation is unverified.
