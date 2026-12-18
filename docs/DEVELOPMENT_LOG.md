@@ -4782,3 +4782,5 @@
 - Reused vm/vm_test.go; no new test file.
 - Plan: docs/plans/2026-12-19-vm-putinterval-empty-self-reference-capacity-increment-498.md.
 - Local gofmt and Go tests have not been executed; CI pending.
+
+- Increment 498 CI: Go CI Run 50411215547 and Runner Diagnostic Run 50411215587 failed for test commit be10f355. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
