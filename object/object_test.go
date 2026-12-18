@@ -9910,3 +9910,58 @@ func TestDictionaryStringReplacementAndDeletionPreserveExternalViews(t *testing.
 		t.Fatalf("view replacement changed after external view restriction: %#v found=%v err=%v", got, found, err)
 	}
 }
+
+
+func TestStringRoundTripsArbitraryByteSequences(t *testing.T) {
+	input := []byte{0x00, 0x09, 0x7f, 0x80, 0xff, 0xc3, 0x28}
+	value := NewString(input)
+	textValue := StringFromText(string(input))
+
+	// Construction must preserve every byte, including NUL and invalid UTF-8.
+	for label, current := range map[string]*String{
+		"NewString": value,
+		"StringFromText": textValue,
+	} {
+		got, err := current.Bytes()
+		if err != nil {
+			t.Fatalf("%s.Bytes: %v", label, err)
+		}
+		if !bytes.Equal(got, input) {
+			t.Errorf("%s bytes = %v, want %v", label, got, input)
+		}
+		gotText, err := current.Text()
+		if err != nil {
+			t.Fatalf("%s.Text: %v", label, err)
+		}
+		if !bytes.Equal([]byte(gotText), input) {
+			t.Errorf("%s.Text round-trip bytes = %v, want %v", label, []byte(gotText), input)
+		}
+	}
+
+	view, err := value.Slice(2, 6)
+	if err != nil {
+		t.Fatalf("Slice byte range [2,6): %v", err)
+	}
+	viewSnapshot, err := view.Bytes()
+	if err != nil {
+		t.Fatalf("view.Bytes: %v", err)
+	}
+	if !bytes.Equal(viewSnapshot, input[2:6]) {
+		t.Fatalf("slice bytes = %v, want %v", viewSnapshot, input[2:6])
+	}
+
+	if err := view.Put(1, 0xfe); err != nil {
+		t.Fatalf("mutate byte view: %v", err)
+	}
+	want := []byte{0x00, 0x09, 0x7f, 0xfe, 0xff, 0xc3, 0x28}
+	got, err := value.Bytes()
+	if err != nil {
+		t.Fatalf("value.Bytes after slice mutation: %v", err)
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatalf("parent bytes after slice mutation = %v, want %v", got, want)
+	}
+	if !bytes.Equal(viewSnapshot, input[2:6]) {
+		t.Fatalf("detached view snapshot changed after mutation: %v", viewSnapshot)
+	}
+}
