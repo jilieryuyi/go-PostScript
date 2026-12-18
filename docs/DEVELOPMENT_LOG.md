@@ -4925,3 +4925,15 @@
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
 
 - Increment 510 CI: Go CI Run 50413515254 and Runner Diagnostic Run 50413515201 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local gofmt and Go tests remain unexecuted.
+
+### Increment 511 — Dictionary key equivalence and normalization boundaries
+- Added TestDictionaryKeyNormalizationBoundaries in object/dictionary_test.go.
+- Covered String/Name/LiteralName/ImmediateName aliases and canonical LiteralName storage.
+- Covered exact Integer/Real equality at MinInt64 and 2^53, plus non-equivalent rounded, overflow-boundary, and fractional values.
+- Covered normalization preserving the first key position while taking the last equivalent value.
+- Covered malformed source and destination entries rejected by CopyFrom without mutating the destination.
+- Covered capacity checks after duplicate aliases collapse during normalization.
+- EncodedName equivalence remains open; the concrete EncodedSystemName payload declaration was not found in inspected lexer source files, so no guessed fixture was introduced.
+- Reused object/dictionary_test.go; no new test file and no production changes.
+- Plan: docs/plans/2026-12-19-dictionary-key-normalization-boundaries-increment-511.md.
+- Local gofmt and Go tests have not been executed; no test pass is claimed.
