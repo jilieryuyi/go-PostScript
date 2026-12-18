@@ -14,7 +14,7 @@ Specify and regression-test how Dictionary.CopyFrom copies Object values: dictio
 ## Checklist
 - [x] Inspect Dictionary.CopyFrom implementation and existing atomicity/access/capacity tests.
 - [x] Record this incremental plan in docs/DEVELOPMENT_PLAN.md.
-- [ ] Add grouped regression coverage in object/object_test.go.
+- [x] Add grouped regression coverage in object/object_test.go.
 - [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
 - [ ] Inspect push Go CI and Runner Diagnostic results; CI failure does not block development.
 - [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
@@ -24,3 +24,11 @@ Append the focused test beside existing Dictionary.CopyFrom tests in object/obje
 
 ## Validation policy
 Do not mark tests passed unless executed. Keep CI result and local test result separate.
+
+
+## Implementation record
+- Added `TestDictionaryCopyFromPreservesCompositePayloadAliases` to `object/object_test.go`.
+- Covers replacement and append ordering, shared Array/String runtime payloads, structural Children aliasing, and independent dictionary membership after CopyFrom.
+- Test commit: `b031db32abdeddea2650770e2b985cfee2b129ae`.
+- No production code change and no new test file.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
