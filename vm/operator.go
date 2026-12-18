@@ -1079,6 +1079,12 @@ func convertExecutable(value object.Object, executable bool) object.Object {
 	switch value.Kind {
 	case object.NameKind, object.LiteralNameKind:
 		if executable { value.Kind = object.NameKind } else { value.Kind = object.LiteralNameKind }
+	case object.ProcedureKind:
+		if !executable {
+			value.Kind = object.ArrayKind
+			value.Value = object.ArrayFrom(value.Children)
+			value.Children = nil
+		}
 	}
 	value.Executable = executable
 	return value
