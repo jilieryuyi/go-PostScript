@@ -18,10 +18,22 @@ Verify that multiple interpreters may reuse one operator registry while keeping 
 ## Checklist
 - [x] Inspect Interpreter, Execute, ExecutionContext, and existing lifecycle tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add shared-registry/two-context isolation regression to existing `vm/vm_test.go`.
+- [x] Add shared-registry/two-context isolation regression to existing `vm/vm_test.go`.
 - [ ] Run gofmt, focused test, and `go test ./...` when an executable Go runner is available.
-- [ ] Inspect CI workflow outcomes.
-- [ ] Update development plan, status, and log.
+- [x] Inspect CI workflow outcomes; no push-triggered workflow run was returned for the test commit.
+- [x] Update development plan, status, and log.
 
 ## Validation policy
 Tests must not be described as passing unless executed. A missing or failed CI runner does not block subsequent development.
+
+
+## Implementation record
+- Added `TestInterpretersSharingRegistryKeepExecutionStateIsolated` to existing `vm/vm_test.go`.
+- The regression constructs two interpreters over one shared registry and distinct execution contexts, verifies separate execution stacks and separate systemdict/userdict identities, then defines the same name to different values and proves each interpreter resolves only its own definition.
+- Both interpreters subsequently execute local lookup plus arithmetic; each result is checked against its own operand stack, and execution-stack/context attachment cleanup is verified.
+- No production changes were needed; the audited ownership model already isolates mutable dictionaries and stacks by ExecutionContext/Interpreter.
+- Test commit: `3b7c80a2bc5747ecf2387f1d448d337ec176fb9e`.
+
+## Validation record
+- gofmt, focused test, and `go test ./...` have not been executed; no passing result is claimed.
+- No push-triggered workflow run was returned for the test commit.
