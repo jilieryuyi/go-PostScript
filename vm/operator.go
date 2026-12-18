@@ -62,7 +62,7 @@ func (r *OperatorRegistry) Execute(name string, context *ExecutionContext) error
 	return operator(context)
 }
 
-// NewStandardOperatorRegistry creates the initial core operator set.
+// NewStandardOperatorRegistryWithError creates the core operator set and reports invalid built-in registrations.
 func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	registry := NewOperatorRegistry()
 	if err := registry.Register("dup", operatorDup); err != nil {
