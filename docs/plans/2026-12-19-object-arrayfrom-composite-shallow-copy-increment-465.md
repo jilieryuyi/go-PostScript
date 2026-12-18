@@ -18,7 +18,7 @@ Specify the shallow-copy boundary of ArrayFrom when its input contains composite
 - [x] Add `TestArrayFromCopiesOuterSlotsAndSharesCompositeChildren` to `object/object_test.go`.
 - [ ] Run gofmt and `go test ./object`.
 - [ ] Run `go test ./...`; record actual outcome.
-- [ ] Inspect push CI; CI failure or unavailable workflow does not block the next increment.
+- [x] Inspect push CI; Go CI failed and Runner Diagnostic was queued; neither blocks the next increment.
 - [ ] Update development status and log with commit and validation outcomes.
 
 ## Test organization
@@ -31,3 +31,6 @@ Do not report tests as passing unless actually executed. Distinguish local test 
 - Added a grouped test covering outer-slot detachment, nested Children sharing, caller slice-header replacement isolation, and shared nested-slot mutation.
 - No production code changes and no new test files.
 - Validation remains pending until tests are actually executed.
+
+- Push Go CI run `50403313717` completed with failure; its job `155511063359` returned no step details, so the failure cause is unknown.
+- Runner Diagnostic run `50403313718` was queued at inspection time; no diagnostic result is claimed.
