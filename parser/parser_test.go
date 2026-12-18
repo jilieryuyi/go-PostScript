@@ -11411,3 +11411,50 @@ func TestParseSourceWithSystemNameResolverNestedBOSArrays(t *testing.T) {
 		t.Errorf("nested Type 6 name = %#v", children[2])
 	}
 }
+
+
+// TestParseSourceWithSystemNameResolverSharedNestedBOSReference verifies a
+// shared BOS name record is resolved independently through each nested array path.
+func TestParseSourceWithSystemNameResolverSharedNestedBOSReference(t *testing.T) {
+	payload := bosParserObject(9, 2, 8, false)  // root -> records 1 and 2
+	payload = append(payload, bosParserObject(9, 1, 24, false)...) // record 1 -> record 3
+	payload = append(payload, bosParserObject(9, 1, 24, false)...) // record 2 -> record 3
+	name := bosParserObject(3, 0xffff, 77, false)
+	payload = append(payload, name...)
+	source := []byte{128, 1, 0, 0}
+	binary.BigEndian.PutUint16(source[2:4], uint16(4+len(payload)))
+	source = append(source, payload...)
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		if len(calls) == 1 {
+			return "first-occurrence", true
+		}
+		return "second-occurrence", true
+	})
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{77, 77}) {
+		t.Fatalf("resolver calls = %v, want shared object index 77 resolved twice", calls)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("program = %#v, want root array with two nested paths", program)
+	}
+	first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+	if first.Kind != ArrayNode || len(first.Children) != 1 {
+		t.Fatalf("first nested path = %#v, want one child", first)
+	}
+	if second.Kind != ArrayNode || len(second.Children) != 1 {
+		t.Fatalf("second nested path = %#v, want one child", second)
+	}
+	firstName, secondName := first.Children[0], second.Children[0]
+	if firstName.Token.Kind != lexer.Name || firstName.Token.Value != "first-occurrence" || !firstName.Executable {
+		t.Errorf("first shared-name occurrence = %#v, want executable first-occurrence", firstName)
+	}
+	if secondName.Token.Kind != lexer.Name || secondName.Token.Value != "second-occurrence" || !secondName.Executable {
+		t.Errorf("second shared-name occurrence = %#v, want executable second-occurrence", secondName)
+	}
+}
