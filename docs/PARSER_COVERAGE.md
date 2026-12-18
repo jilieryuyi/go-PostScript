@@ -1,3 +1,11 @@
+## 2026-12-18 — Parser unresolved BOS resolver fallback increment 82
+
+- Added an end-to-end regression test for `ParseSourceWithSystemNameResolver` when the resolver declines all system-name indexes.
+- The fixture covers Type 3 executable and Type 6 immediately-evaluated names; it asserts unresolved indexes remain 7/8 and token/executable semantics are preserved.
+- Test remains in `parser/parser_test.go`; no production change or new test file.
+- Test commit: `fdd2cbecee4a48beda739936ac4bace0b84fa230`; plan: `docs/plans/2026-12-18-parser-coverage-increment-82.md`.
+- Tests/coverprofiles have not been executed. Lexer/Parser statement coverage remains unmeasured; 100% is not accepted.
+
 
 
 ### Increment 81 — runner outcome
