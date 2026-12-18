@@ -5394,3 +5394,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
 - 测试提交：`9ccd6441c13e1585cdaf1bdc330b8c4ec64a134c`。
+
+
+## 2026-12-19 — Increment 464: CopyFrom 替换、容量失败与快照保留
+
+- [x] 复查现有 CopyFrom 容量失败、嵌套身份与替换测试。
+- [x] 确认“源替换复合值并增加新键 → 目标容量失败 → 释放容量后重试 → 旧快照保留旧图”组合边界尚未覆盖。
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryCopyFromReplacementCapacityFailureRetryRetainsSnapshots`。
+- [x] 验证失败时目标 entries 与旧复合对象身份保持不变，源新图别名不会泄漏。
+- [x] 验证释放目标容量后重试成功，目标采用新图，旧 Entries 快照仍保留旧图。
+- [x] 验证新旧复合图在重试后仍相互隔离。
+- [x] 测试集中在既有文件；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-copyfrom-replacement-capacity-retry-snapshot-increment-464.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
+- 测试提交：`75d75f407ced1f43b297f29d0b1ec2590f7cb2d5`。
