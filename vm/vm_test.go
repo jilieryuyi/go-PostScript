@@ -5609,3 +5609,82 @@ func TestCurrentDictRejectsMissingAndMalformedStacks(t *testing.T) {
 		t.Fatal("failed currentdict changed operand stack")
 	}
 }
+
+
+func TestDictionaryOperatorsEnforceAccessAndPreserveOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "guarded"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(17)}
+	tests := []struct {
+		name string
+		op string
+		mode object.Access
+		stackLookup bool
+		operands []object.Object
+	}{
+		{"load-executeonly", "load", object.ExecuteOnly, true, []object.Object{key}},
+		{"load-noaccess", "load", object.NoAccess, true, []object.Object{key}},
+		{"store-readonly", "store", object.ReadOnly, true, []object.Object{key, value}},
+		{"store-executeonly", "store", object.ExecuteOnly, true, []object.Object{key, value}},
+		{"where-noaccess", "where", object.NoAccess, true, []object.Object{key}},
+		{"known-executeonly", "known", object.ExecuteOnly, false, []object.Object{{Kind: object.DictionaryKind}, key}},
+		{"get-noaccess", "get", object.NoAccess, false, []object.Object{{Kind: object.DictionaryKind}, key}},
+		{"undef-readonly", "undef", object.ReadOnly, false, []object.Object{{Kind: object.DictionaryKind}, key}},
+		{"undef-noaccess", "undef", object.NoAccess, false, []object.Object{{Kind: object.DictionaryKind}, key}},
+		{"put-readonly", "put", object.ReadOnly, false, []object.Object{{Kind: object.DictionaryKind}, key, value}},
+		{"put-noaccess", "put", object.NoAccess, false, []object.Object{{Kind: object.DictionaryKind}, key, value}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(12, 8, 100)
+			if err != nil { t.Fatal(err) }
+			dictionary, err := object.NewDictionary(4)
+			if err != nil { t.Fatal(err) }
+			if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(tc.mode); err != nil { t.Fatal(err) }
+			if tc.stackLookup {
+				if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+			} else {
+				tc.operands[0].Value = dictionary
+			}
+			for _, operand := range tc.operands {
+				if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+			beforeEntries := dictionary.Entries()
+			if err := registry.Execute(tc.op, context); err == nil {
+				t.Fatalf("%s unexpectedly succeeded with access mode %d", tc.op, tc.mode)
+			}
+			if len(context.OperandStack.values) != len(beforeOperands) {
+				t.Fatalf("%s failure changed operand depth", tc.op)
+			}
+			for index, before := range beforeOperands {
+				after := context.OperandStack.values[index]
+				if before.Kind != after.Kind || before.Value != after.Value {
+					t.Fatalf("%s failure changed operand %d: before=%#v after=%#v", tc.op, index, before, after)
+				}
+			}
+			afterEntries := dictionary.Entries()
+			if len(afterEntries) != len(beforeEntries) {
+				t.Fatalf("%s failure changed dictionary entry count", tc.op)
+			}
+			for index := range beforeEntries {
+				if beforeEntries[index].Key.Kind != afterEntries[index].Key.Kind ||
+					beforeEntries[index].Key.Value != afterEntries[index].Key.Value ||
+					beforeEntries[index].Value.Kind != afterEntries[index].Value.Kind ||
+					beforeEntries[index].Value.Value != afterEntries[index].Value.Value {
+					t.Fatalf("%s failure changed dictionary entry %d", tc.op, index)
+				}
+			}
+		})
+	}
+}
+
+func TestAccessOperatorsRejectNilExecutionContext(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, operator := range []string{"readonly", "executeonly", "noaccess"} {
+		if err := registry.Execute(operator, nil); err == nil {
+			t.Fatalf("%s succeeded with nil execution context", operator)
+		}
+	}
+}
