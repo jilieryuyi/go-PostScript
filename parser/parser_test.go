@@ -10656,3 +10656,64 @@ func TestNewKeepsAdjacentSliceRegionsIndependent(t *testing.T) {
 		t.Errorf("source []byte storage changed to %q, want abcde", byteBacking)
 	}
 }
+
+
+// TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent verifies that
+// BinaryObjectSequence object slices with adjacent capacity ranges stay
+// independent in the Parser snapshot.
+func TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent(t *testing.T) {
+	backing := []lexer.BinaryObject{
+		{Type: 1, Value: int64(10)},
+		{Type: 1, Value: int64(20)},
+		{Type: 1, Value: int64(30)},
+		{Type: 1, Value: int64(40)},
+		{Type: 1, Value: int64(50)},
+	}
+	left := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       backing[0:1:3],
+	}
+	right := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects:       backing[3:4:5],
+	}
+	root := []any{left, right}
+
+	parser := New([]lexer.Token{
+		{Kind: lexer.Null, Value: root},
+		{Kind: lexer.EOF},
+	})
+	snapshot, ok := parser.tokens[0].Value.([]any)
+	if !ok || len(snapshot) != 2 {
+		t.Fatalf("snapshot root = %#v, want two-element []any", parser.tokens[0].Value)
+	}
+	snapshotLeft, ok := snapshot[0].(*lexer.BinaryObjectSequence)
+	if !ok || snapshotLeft == nil {
+		t.Fatalf("left snapshot sequence = %#v, want non-nil sequence", snapshot[0])
+	}
+	snapshotRight, ok := snapshot[1].(*lexer.BinaryObjectSequence)
+	if !ok || snapshotRight == nil {
+		t.Fatalf("right snapshot sequence = %#v, want non-nil sequence", snapshot[1])
+	}
+
+	if len(snapshotLeft.Objects) != 1 || cap(snapshotLeft.Objects) != 3 {
+		t.Fatalf("left Objects len/cap = %d/%d, want 1/3", len(snapshotLeft.Objects), cap(snapshotLeft.Objects))
+	}
+	if len(snapshotRight.Objects) != 1 || cap(snapshotRight.Objects) != 2 {
+		t.Fatalf("right Objects len/cap = %d/%d, want 1/2", len(snapshotRight.Objects), cap(snapshotRight.Objects))
+	}
+	leftFull := snapshotLeft.Objects[:cap(snapshotLeft.Objects)]
+	rightFull := snapshotRight.Objects[:cap(snapshotRight.Objects)]
+	if &leftFull[2] == &rightFull[0] {
+		t.Fatal("adjacent snapshot object regions unexpectedly share an element address")
+	}
+
+	leftFull[2] = lexer.BinaryObject{Type: 2, Value: float64(99)}
+	if rightFull[0].Type != 1 || rightFull[0].Value != int64(40) {
+		t.Errorf("right adjacent snapshot record changed to %#v, want original integer 40", rightFull[0])
+	}
+	if backing[2].Type != 1 || backing[2].Value != int64(30) ||
+		backing[3].Type != 1 || backing[3].Value != int64(40) {
+		t.Errorf("caller-owned object backing storage changed: %#v", backing)
+	}
+}
