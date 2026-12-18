@@ -4759,3 +4759,35 @@ func FuzzASCII85RoundTripWithPostScriptWhitespace(f *testing.F) {
 		}
 	})
 }
+
+
+func TestLexAllTriviaReturnsSingleEOFAtFinalPosition(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want Position
+	}{
+		{name: "empty input", source: "", want: Position{Offset: 0, Line: 1, Column: 1}},
+		{name: "whitespace only", source: " \t\n", want: Position{Offset: 3, Line: 2, Column: 1}},
+		{name: "comment to EOF", source: "% comment", want: Position{Offset: 9, Line: 1, Column: 10}},
+		{name: "comment with CRLF", source: "%x\r\n", want: Position{Offset: 4, Line: 2, Column: 1}},
+		{name: "comment with form feed", source: "%x\f", want: Position{Offset: 3, Line: 2, Column: 1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("All() error = %v", err)
+			}
+			if len(tokens) != 1 {
+				t.Fatalf("All() returned %d tokens, want only EOF: %#v", len(tokens), tokens)
+			}
+			if tokens[0].Kind != EOF {
+				t.Fatalf("only token = %s, want EOF", tokens[0].Kind)
+			}
+			if tokens[0].Start != tt.want || tokens[0].End != tt.want {
+				t.Fatalf("EOF span = %+v..%+v, want %+v", tokens[0].Start, tokens[0].End, tt.want)
+			}
+		})
+	}
+}
