@@ -1615,3 +1615,13 @@
 - `def` 在当前字典写入字面名称键；`begin` / `end` 操作字典栈；`load` 执行字典栈查找；无效参数校验失败时保留操作数。
 - 测试集中追加到既有 `vm/vm_test.go`，未增加测试文件；计划归档 `docs/plans/2026-12-18-vm-dictionary-increment-78.md`。
 - 未执行本地 gofmt / go test / race / vet / fuzz / coverprofile；不宣称测试通过。Lexer / Parser 100% 语句覆盖率仍待真实 profile。
+
+
+## 2026-12-18 — VM dictionary lookup increment 79
+
+- `Interpreter.Execute` 改为先查字典栈，未命中才回退内置运算符；用户定义可以遮蔽同名内置操作符。
+- `DictionaryStack.Find` 返回最近包含键的字典；新增 `store` 与 `where` 标准运算符。
+- `store` 更新最近已有定义，未找到时写入当前字典；`where` 返回最近匹配字典和 true，未找到返回 false。
+- 回归测试追加至 `vm/vm_test.go`，覆盖嵌套字典、缺失键和内置运算符遮蔽。
+- 本轮未执行 Go 命令；gofmt、go test、race、vet、fuzz 和覆盖率仍待可执行环境验证。
+- 计划归档：`docs/plans/2026-12-18-vm-dictionary-increment-79.md`。
