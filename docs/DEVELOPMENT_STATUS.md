@@ -1009,3 +1009,13 @@
 - 两个 Job 均失败且步骤列表为空；未执行 shell、checkout、setup-go 或 Go 测试命令。
 - 无测试日志和覆盖率 artifact；Lexer / Parser 覆盖率仍未测量。
 - 该结果归类为 Runner 启动/分配故障，不作为源码测试失败或通过的证据。
+
+
+## 2026-12-18 — Parser Token → AST 边界增量 07
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-07.md`。
+- 静态复核 `parse()` 顶层 EOF / Token 流边界、`parseObject()` 原子 Token → AST 映射、payload 类型校验及 Executable 属性。
+- 复核复合结构 / 字典的 cursor 成功提交、失败回滚、depth 恢复，以及 BOS / Homogeneous Number Array 特殊入口。
+- 现有专项用例已覆盖这些边界矩阵；Parser 测试继续集中于 `parser/parser_test.go`，本轮未新增零散测试文件或重复用例。
+- 未发现可确认的独立新缺口，未做猜测性生产代码修改。
+- 最新主 CI / 备用 Runner 仍在执行步骤前失败；未执行 Go 测试、未生成 coverprofile。Lexer / Parser 100% 仍未验收。
