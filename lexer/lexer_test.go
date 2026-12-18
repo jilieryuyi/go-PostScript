@@ -4438,3 +4438,54 @@ func TestBinarySequenceLengthFitsUsesFullInputWidth(t *testing.T) {
 		})
 	}
 }
+
+// FuzzLexerTokenSpansAreMonotonicAndLossless checks scanner progress and
+// source-span fidelity across arbitrary mixtures of PostScript text and bytes.
+func FuzzLexerTokenSpansAreMonotonicAndLossless(f *testing.F) {
+	for _, seed := range [][]byte{
+		[]byte("123 /name //system (nested (string))"),
+		[]byte("% comment\r\n[1 2 {3}]"),
+		[]byte("<4142> <~!!~>"),
+		[]byte{128, 1, 0, 0, 0, 0, 0, 0, 0},
+		[]byte{132, 0, 0, 0, 42, 149, 0, 0, 0},
+		[]byte{0, 9, 10, 12, 13, 32, 127, 128, 159, 160, 255},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, source []byte) {
+		l := New(source)
+		previousEnd := 0
+		for steps := 0; steps <= len(source)+1; steps++ {
+			token, err := l.Next()
+			if err != nil {
+				if _, ok := err.(*LexError); !ok {
+					t.Fatalf("Next() error type = %T, want *LexError", err)
+				}
+				return
+			}
+			if token.Start.Offset < previousEnd || token.End.Offset < token.Start.Offset ||
+				token.End.Offset > len(source) {
+				t.Fatalf("non-monotonic or out-of-range token span: previous end %d, token %#v, source length %d",
+					previousEnd, token, len(source))
+			}
+			if token.Kind == EOF {
+				if token.Start.Offset != len(source) || token.End.Offset != len(source) {
+					t.Fatalf("EOF span = %+v..%+v, want source end %d", token.Start, token.End, len(source))
+				}
+				again, err := l.Next()
+				if err != nil || again.Kind != EOF || again.Start != token.Start || again.End != token.End {
+					t.Fatalf("repeated EOF = (%#v, %v), want stable EOF %#v", again, err, token)
+				}
+				return
+			}
+			if token.End.Offset <= token.Start.Offset {
+				t.Fatalf("non-EOF token made no source progress: %#v", token)
+			}
+			if got, want := token.Text, string(source[token.Start.Offset:token.End.Offset]); got != want {
+				t.Fatalf("token text = %q, want exact source span %q", got, want)
+			}
+			previousEnd = token.End.Offset
+		}
+		t.Fatalf("lexer did not terminate within source-length bound (len=%d, offset=%d)", len(source), l.off)
+	})
+}
