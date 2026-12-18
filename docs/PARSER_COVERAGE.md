@@ -1022,3 +1022,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 新增构造器默认深度覆盖：NewWithMaxDepth 接收 0、-1、-256 时均回退到 256；New 默认 maxDepth 为 256。
 - 测试集中在 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 尚未执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+## 2026-12-18 — Parser default-depth test consolidation increment 62
+
+- 清理重复构造器测试，将 -256 纳入已有行为边界矩阵；实际解析测试验证默认深度 256 的接受与超限拒绝。
+- 无生产代码改动、无新增测试文件。Go tests / coverprofile 未执行；Lexer / Parser 100%语句覆盖率仍未测量、未验收。
