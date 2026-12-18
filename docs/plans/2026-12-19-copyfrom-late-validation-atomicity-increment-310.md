@@ -18,10 +18,10 @@ Verify that Dictionary.CopyFrom validates the complete source before applying an
 ## Checklist
 - [x] Audit existing CopyFrom success, capacity failure, malformed-key, and access tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add late-malformed-key atomicity regression to existing `object/object_test.go`.
+- [x] Add `TestDictionaryCopyFromLateMalformedKeyIsAtomic` to existing `object/object_test.go`.
 - [ ] Run gofmt, focused object test, and `go test ./...` if execution is available; otherwise retain unverified status.
 - [ ] Inspect GitHub Actions; CI failure does not block development.
-- [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
 The test fails if CopyFrom applies any earlier valid replacement or append before discovering a later malformed source key.
