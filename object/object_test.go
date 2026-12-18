@@ -5753,3 +5753,118 @@ func TestDictionaryCopyFromPreservesCompositeSliceSharingAndObjectMetadata(t *te
 		t.Fatalf("detached entry snapshot changed stored composite: %#v", stored)
 	}
 }
+
+
+// TestDictionaryCopyFromCompositeChildrenAppendBoundaries documents that
+// CopyFrom copies the Children slice header by value: lengths and capacities
+// can diverge, while elements remain shared only as long as backing storage is.
+func TestDictionaryCopyFromCompositeChildrenAppendBoundaries(t *testing.T) {
+	t.Run("append within shared capacity", func(t *testing.T) {
+		children := make([]Object, 2, 4)
+		children[0] = Object{Kind: IntegerKind, Value: int64(1)}
+		children[1] = Object{Kind: IntegerKind, Value: int64(2)}
+		source, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key := Object{Kind: LiteralNameKind, Value: "items"}
+		if err := source.Put(key, Object{Kind: ArrayKind, Children: children}); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatal(err)
+		}
+
+		sourceValue, found, err := source.Get(key)
+		if err != nil || !found {
+			t.Fatalf("Get source: found=%v err=%v", found, err)
+		}
+		destinationValue, found, err := destination.Get(key)
+		if err != nil || !found {
+			t.Fatalf("Get destination: found=%v err=%v", found, err)
+		}
+		if len(sourceValue.Children) != 2 || len(destinationValue.Children) != 2 ||
+			cap(sourceValue.Children) != 4 || cap(destinationValue.Children) != 4 {
+			t.Fatalf("initial slice headers source len/cap=%d/%d destination=%d/%d",
+				len(sourceValue.Children), cap(sourceValue.Children),
+				len(destinationValue.Children), cap(destinationValue.Children))
+		}
+
+		sourceValue.Children = append(sourceValue.Children, Object{Kind: IntegerKind, Value: int64(3)})
+		if len(sourceValue.Children) != 3 || len(destinationValue.Children) != 2 {
+			t.Fatalf("append changed copied slice lengths: source=%d destination=%d",
+				len(sourceValue.Children), len(destinationValue.Children))
+		}
+		// The destination retains its original length, but its spare capacity
+		// still points at the same backing array and therefore sees the element.
+		destinationExtended := destinationValue.Children[:3]
+		if got := destinationExtended[2].Value; got != int64(3) {
+			t.Fatalf("shared backing slot after source append = %#v, want 3", got)
+		}
+
+		destinationValue.Children = append(destinationValue.Children, Object{Kind: IntegerKind, Value: int64(4)})
+		if len(destinationValue.Children) != 3 || len(sourceValue.Children) != 3 {
+			t.Fatalf("destination append changed slice lengths: source=%d destination=%d",
+				len(sourceValue.Children), len(destinationValue.Children))
+		}
+		sourceExtended := sourceValue.Children[:4]
+		if got := sourceExtended[3].Value; got != int64(4) {
+			t.Fatalf("shared backing slot after destination append = %#v, want 4", got)
+		}
+	})
+
+	t.Run("append beyond capacity detaches backing storage", func(t *testing.T) {
+		children := make([]Object, 2, 2)
+		children[0] = Object{Kind: IntegerKind, Value: int64(10)}
+		children[1] = Object{Kind: IntegerKind, Value: int64(20)}
+		source, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key := Object{Kind: LiteralNameKind, Value: "fixed"}
+		if err := source.Put(key, Object{Kind: ProcedureKind, Children: children}); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatal(err)
+		}
+
+		sourceValue, found, err := source.Get(key)
+		if err != nil || !found {
+			t.Fatalf("Get source: found=%v err=%v", found, err)
+		}
+		destinationValue, found, err := destination.Get(key)
+		if err != nil || !found {
+			t.Fatalf("Get destination: found=%v err=%v", found, err)
+		}
+		if cap(sourceValue.Children) != 2 || cap(destinationValue.Children) != 2 {
+			t.Fatalf("initial capacities source=%d destination=%d",
+				cap(sourceValue.Children), cap(destinationValue.Children))
+		}
+
+		oldDestinationBacking := &destinationValue.Children[0]
+		sourceValue.Children = append(sourceValue.Children, Object{Kind: IntegerKind, Value: int64(30)})
+		if len(sourceValue.Children) != 3 || len(destinationValue.Children) != 2 {
+			t.Fatalf("append lengths source=%d destination=%d",
+				len(sourceValue.Children), len(destinationValue.Children))
+		}
+		if &destinationValue.Children[0] != oldDestinationBacking {
+			t.Fatal("destination unexpectedly changed its backing storage")
+		}
+		if got := destinationValue.Children[1].Value; got != int64(20) {
+			t.Fatalf("destination existing element changed after source reallocation: %#v", got)
+		}
+		sourceValue.Children[0].Value = int64(99)
+		if got := destinationValue.Children[0].Value; got != int64(10) {
+			t.Fatalf("destination observed mutation after source reallocation: %#v", got)
+		}
+	})
+}
