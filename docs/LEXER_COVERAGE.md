@@ -159,3 +159,9 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 - [x] Covers BOS token types 128–131 and verifies decoded byte lengths, content, token boundary, and BOS-positioned errors.
 - [x] Tests remain in `lexer/lexer_test.go`; no new test file.
 - [ ] Local gofmt, tests, and coverage remain unverified.
+
+
+### Increment 229 — CI diagnostics
+
+- Go CI Run 50328100394 / Job 155248239426 and Runner Diagnostic Run 50328100452 / Job 155248239894 failed with empty step arrays and no actionable logs.
+- Local execution and coverage remain unverified; no passing test result or coverage percentage is claimed.
