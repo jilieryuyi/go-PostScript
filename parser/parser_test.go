@@ -10973,3 +10973,36 @@ func TestNewPreservesCombinedCyclicOverlappingBOSGraph(t *testing.T) {
 		t.Error("caller-owned cyclic sequence/slice graph was modified")
 	}
 }
+
+// TestParseSourceWithSystemNameResolverPreservesLexicalFailure verifies that
+// resolver-aware source parsing does not leak a partial AST when a later
+// lexical error follows a successfully decoded binary system-name reference.
+func TestParseSourceWithSystemNameResolverPreservesLexicalFailure(t *testing.T) {
+	record := []byte{0x83, 0, 0xff, 0xff, 0, 0, 0, 7}
+	source := append([]byte{128, 2, 0, 20}, record...)
+	source = append(source, '(')
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return "resolved", true
+	})
+
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if program != nil {
+		t.Fatalf("program = %#v, want nil when lexing fails after a BOS reference", program)
+	}
+	lexErr, ok := err.(*lexer.LexError)
+	if !ok {
+		t.Fatalf("error = %#v (%T), want *lexer.LexError", err, err)
+	}
+	wantPosition := (lexer.Position{Offset: len(source) - 1, Line: 1, Column: len(source)})
+	if lexErr.Position != wantPosition {
+		t.Errorf("lexical error position = %+v, want %+v", lexErr.Position, wantPosition)
+	}
+	if lexErr.Message != "unterminated string" {
+		t.Errorf("lexical error message = %q, want %q", lexErr.Message, "unterminated string")
+	}
+	if len(calls) != 1 || calls[0] != 7 {
+		t.Errorf("resolver calls = %v, want exactly [7]", calls)
+	}
+}
