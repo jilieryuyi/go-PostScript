@@ -43,3 +43,5 @@ Do not claim gofmt or tests pass without execution evidence. CI failures without
 - Go CI run `50351109883`, job `155328307758` (`test`): failed; `steps` and `logs_url` are null.
 - Runner Diagnostic run `50351109683`, job `155328305099`: failed; `steps` and `logs_url` are null.
 - No evidence that gofmt or Go tests were actually executed.
+
+- Follow-up source hygiene: corrected import-block newline formatting in the two touched test files; commits `1154f0a8f6f3ead8a64efae238e256126061e8dc` and `db95f57cc965b19aa286447a748976f2a829da4e`.
