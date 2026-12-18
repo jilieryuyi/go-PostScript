@@ -1,3 +1,16 @@
+## 2026-12-18 Parser 未解析 BOS resolver fallback 增量 82
+
+- [x] 静态审计 resolver 成功解析、nil resolver 与 BOS 端到端测试。
+- [x] 补充 resolver 返回 false 时保留 Type 3 / Type 6 EncodedSystemName 的端到端测试。
+- [x] 校验索引、Token.Kind、Type 3 executable 与 Type 6 immediate-name 语义。
+- [x] 测试仍集中在 parser/parser_test.go，无新测试文件、无生产代码改动。
+- [x] 增量计划及开发日志、覆盖率记录已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待实际执行。
+- [ ] Parser / Lexer 独立 coverprofile 与 100.0%：未生成、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：fdd2cbecee4a48beda739936ac4bace0b84fa230；计划：docs/plans/2026-12-18-parser-coverage-increment-82.md。
+- 状态说明：测试实现完成，测试执行与覆盖率验收待可用 Go Runner；CI 失败不阻塞开发推进。
+
 
 
 ### Increment 81 — CI 复核
