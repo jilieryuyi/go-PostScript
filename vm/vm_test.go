@@ -6968,7 +6968,7 @@ func TestInterpreterRejectsReentrantExecuteWithoutDisturbingOuterWork(t *testing
 	if context.ExecutionStack != nil {
 		t.Fatal("context retained the outer execution stack after completion")
 	}
-	if context.Steps() != 4 {
-		t.Fatalf("execution steps = %d, want 4 (three outer objects and one attempted nested call is rejected before ticking)", context.Steps())
+	if context.Steps() != 3 {
+		t.Fatalf("execution steps = %d, want 3 (the three outer objects; nested preflight rejection does not tick)", context.Steps())
 	}
 }
