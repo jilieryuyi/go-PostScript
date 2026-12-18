@@ -7032,7 +7032,7 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 
 	t.Run("byte slice", func(t *testing.T) {
 		source := []byte{4, 5, 6}
-		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil).([]byte)
+		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil, nil).([]byte)
 		if len(cloned) != len(source) || cap(cloned) != cap(source) {
 			t.Fatalf("cloned byte slice len/cap = %d/%d, want %d/%d", len(cloned), cap(cloned), len(source), cap(source))
 		}
@@ -7049,7 +7049,7 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 		backing[1] = tailBytes
 		backing[2] = int64(13)
 		source := backing[:1:3]
-		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil).([]any)
+		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil, nil).([]any)
 		if len(cloned) != 1 || cap(cloned) != 3 {
 			t.Fatalf("cloned interface slice len/cap = %d/%d, want 1/3", len(cloned), cap(cloned))
 		}
@@ -7081,7 +7081,7 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 		if !ok || cloned == nil || cloned == sequence {
 			t.Fatalf("sequence clone = %#v, want a distinct non-nil sequence", cloned)
 		}
-		if clonedAgain := cloneTokenValueWithSeen(sequence, sequences, nil, nil); clonedAgain != cloned {
+		if clonedAgain := cloneTokenValueWithSeen(sequence, sequences, nil, nil, nil); clonedAgain != cloned {
 			t.Fatalf("repeated sequence clone = %#v, want shared clone %#v", clonedAgain, cloned)
 		}
 		if len(cloned.Objects) != 1 || cap(cloned.Objects) != 2 {
@@ -7135,7 +7135,7 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 	t.Run("byte slice capacity tail", func(t *testing.T) {
 		backing := []byte{4, 5, 6, 7}
 		source := backing[:2:4]
-		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil).([]byte)
+		cloned := cloneTokenValueWithSeen(source, sequences, nil, nil, nil).([]byte)
 		if len(cloned) != 2 || cap(cloned) != 4 {
 			t.Fatalf("cloned byte slice len/cap = %d/%d, want 2/4", len(cloned), cap(cloned))
 		}
