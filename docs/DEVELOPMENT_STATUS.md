@@ -1472,3 +1472,10 @@
 - 在 parser/parser_test.go 新增 TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens，验证两个 Token 之间，顶层 []any 与 BOS 对象 payload 共享同一克隆 backing，且容量尾部和源隔离语义正确。
 - P60-01 至 P60-03 已完成；P60-04 / P60-05 待实际 Go 测试与 coverprofile。
 - 无生产代码改动、无新增测试文件；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+## 2026-12-18 — Parser default max depth increment 61
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-61.md`。
+- 新增测试覆盖 NewWithMaxDepth 的非正 maxDepth 回退分支（0、-1、-256）及 New 默认值 256。
+- P61-01 至 P61-03 已完成；P61-04 / P61-05 待实际 Go 测试与 coverprofile。
+- 无生产代码改动、无新增测试文件；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
