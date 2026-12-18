@@ -1765,3 +1765,13 @@
 - No production code changes or new test files.
 - Plan: `docs/plans/2026-12-18-lexer-bos-system-name-resolver-contract-increment-230.md`.
 - Local gofmt, focused/full tests, Race, Vet, and coverage have not been run.
+
+
+### Increment 231 — repeated BOS system-name resolution
+
+- Added `TestLexBOSRepeatedSystemNameResolutionIsPerObject`.
+- Two objects (Type 3 and Type 6) reference the same uint32 index. The resolver returns a call-specific value; the test asserts exactly two invocations and correct per-object assignment.
+- Covers BOS token types 128–131 and verifies the subsequent `/after` name token begins at the exact BOS end offset, ends at source EOF, and is followed by stable EOF.
+- No production changes or new test files.
+- Plan: `docs/plans/2026-12-18-lexer-bos-repeated-system-name-resolution-increment-231.md`.
+- Local gofmt, focused/full tests, Race, Vet, and coverage have not been run.
