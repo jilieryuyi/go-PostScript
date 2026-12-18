@@ -30,3 +30,9 @@ Verify that a CR at the end of an opaque binary payload and an LF outside that p
 - Test commit: `79769c08f0368c40c33acb26ee68370f2b476e9c`.
 - gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet have not been executed in this environment. Do not claim success.
 - CI failures without Go command logs do not block the next increment.
+
+## CI evidence
+
+- Go CI Run `50313016160` (#1736) and Runner Diagnostic Run `50313016248` (#1350) failed.
+- Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
+- Test execution remains unverified. CI infrastructure/log failures do not block continued development.
