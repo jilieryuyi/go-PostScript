@@ -4774,3 +4774,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-true-partial-overlap-increment-421.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Runner Diagnostic Run 50392783237 与 Go CI Run 50392782882 均 completed/failure；Runner Job 155474860902、Go CI Job 155474859264 均 steps=null，未取得 Go 测试日志。无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
+
+
+### Increment 422 — Dictionary CopyFrom 重叠存储失败原子性
+- [x] 复核成功路径重叠切片覆盖与既有非法键原子性测试，确认二者组合场景尚未覆盖。
+- [x] 在 object/object_test.go 新增 TestDictionaryCopyFromOverlappingStorageMalformedSourceIsAtomic。
+- [x] 构造 destination.entries = sharedBacking[:2]、source.entries = sharedBacking[1:3] 的真实部分重叠。
+- [x] 在源切片独有区域放置非法键，验证 CopyFrom 拒绝该输入。
+- [x] 验证失败后源/目标快照、共享 backing array、切片长度及底层存储身份均保持不变。
+- [x] 无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-overlap-atomicity-increment-422.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
+- [ ] Push CI 待检查；CI 失败不阻塞后续开发。
