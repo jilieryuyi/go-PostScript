@@ -2460,3 +2460,11 @@
 - Plan: `docs/plans/2026-12-19-execute-context-integrity-increment-298.md`.
 - Production commit: `a117b2985583584ff9038179dc7f5b71e5aa774c`; test commits: `b0e5ca91770e4a309666eb7b844034d6c8eb01af`, `96a9ab36c55e30ee97e2ef9a35686c2974260cf1`.
 - Validation: source diffs inspected; gofmt and Go tests not executed. Go CI and Runner Diagnostic failed for both test commits; job summaries were empty and the cause remains unknown. CI failure is non-blocking.
+
+
+### Increment 299 — Control-flow cleanup and exhausted-budget reuse
+- Audited control-marker removal and Execute's deferred cleanup. Existing `removeNearestMarker`, `removeThroughMarker`, `ExecutionStack.Clear`, and dictionary rollback already clear discarded references and restore dictionary-stack entries after errors; no production fix was justified.
+- Added `TestExecuteBudgetExhaustionClearsControlScopesAndRestoresDictionaryStack` to existing `vm/vm_test.go`. It pushes a temporary dictionary scope, exhausts a cumulative budget inside an empty infinite loop, checks original dictionary entries and all execution-stack backing slots are restored/cleared, then verifies a later Execute deterministically returns `ErrExecutionLimit`.
+- Plan: `docs/plans/2026-12-19-control-flow-cleanup-budget-reuse-increment-299.md`.
+- Test commits: `aff261f0c31e20f78019d28197790668264b9cf6`, `e716f6135542a9bad1472bbeedbc63c612a60658`.
+- Validation: test diff inspected; gofmt and Go tests not executed. Go CI and Runner Diagnostic failed for both test commits; root cause unknown. CI failure is non-blocking.
