@@ -6,8 +6,8 @@ Baseline: increment 116 documentation commit `4324e38361aca33f9c62ce7df53c5ab022
 | ID | Work item | Status | Acceptance |
 | --- | --- | --- | --- |
 | P117-01 | Audit source-level dictionary EOF coverage | Completed | Existing direct parser tests cover dictionary EOF, but ParseSource integration case is absent |
-| P117-02 | Add unterminated dictionary ParseSource subtest | Planned | Assert nil Program, *SyntaxError, exact EOF position and message |
-| P117-03 | Reuse TestParseSourceEndToEnd | Planned | No new test file or top-level test |
+| P117-02 | Add unterminated dictionary ParseSource subtest | Completed | Assert nil Program, *SyntaxError, exact EOF position and message |
+| P117-03 | Reuse TestParseSourceEndToEnd | Completed | No new test file or top-level test |
 | P117-04 | Verify formatting and focused Parser test | Pending | Requires actual Go command output |
 | P117-05 | Run full suite and independent coverage gate | Pending | Record actual results only; no assumed coverage percentage |
 
@@ -16,6 +16,10 @@ Baseline: increment 116 documentation commit `4324e38361aca33f9c62ce7df53c5ab022
 The existing Parser unit tests exercise dictionary EOF handling with synthetic token streams. The public ParseSource end-to-end test does not exercise that branch using real PostScript source. Add one integration case for `<< /key 1` to verify dictionary EOF diagnostics and position through the lexer-to-parser boundary.
 
 Expected EOF position: byte offset 9, line 1, column 10. Expected message: `unterminated dictionary; expected >>`.
+
+## Implementation
+
+Added an end-to-end subtest to `parser/parser_test.go` for `ParseSource([]byte(\"<< /key 1\"))`. It asserts nil Program, `*SyntaxError`, `Offset:9, Line:1, Column:10`, and the exact unterminated-dictionary message. No new test file or top-level test was introduced.
 
 ## Verification boundary
 
