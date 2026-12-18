@@ -1604,3 +1604,4 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - `exit` 仅移除最近 repeat / loop 作用域；`stop` 展开最近 stopped 作用域并返回 true；stopped 正常完成返回 false。
 - 新增测试集中在 vm/vm_test.go：条件分支、repeat 0/1/4 次、循环与嵌套退出、stopped 两种路径、类型错误不消费操作数、预算与容量边界。
 - 计划已归档；尚未执行 gofmt、Go 测试、race、vet、fuzz 或 coverprofile，不宣称通过。
+- Increment 82 CI 诊断：最新 Go CI `50271819426` / Runner Diagnostic `50271819453` 均 `runner_id=0`、`steps=0`；Go 1.23.2 可用但 GitHub 网络不可达，未执行 gofmt / go test / race / vet / fuzz / coverprofile。
