@@ -3845,3 +3845,5 @@
 - Each case asserts error atomicity for the operand stack and destination composite contents.
 - No production changes and no new test file. Plan archive: `docs/plans/2026-12-19-vm-copy-mixed-composite-type-matrix-increment-409.md`.
 - gofmt and Go test execution remain unverified.
+
+- CI follow-up for Increment 409: Go CI run 50389192300 and Runner Diagnostic run 50389192266 were queued at inspection time; their jobs had `steps=null`, so no test steps had started. Local gofmt and Go tests remain unverified; infrastructure delay does not block subsequent development.
