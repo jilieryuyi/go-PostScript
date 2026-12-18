@@ -3637,6 +3637,9 @@ func TestCountExecStackAndFailureAtomicity(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if err := execution.Push(markerObject(&executionMarker{kind: markerLoop})); err != nil {
+		t.Fatal(err)
+	}
 	if err := registry.Execute("countexecstack", context); err != nil {
 		t.Fatalf("countexecstack: %v", err)
 	}
@@ -3674,6 +3677,46 @@ func TestCountExecStackAndFailureAtomicity(t *testing.T) {
 	}
 }
 
+
+
+func TestExecStackAndCountExecStackShareVisibleDepth(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 2, 30)
+	if err != nil { t.Fatal(err) }
+	execution, err := NewExecutionStack(5)
+	if err != nil { t.Fatal(err) }
+	context.ExecutionStack = execution
+	for _, value := range []int64{1, 2, 3} {
+		if err := execution.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) }
+	}
+	for _, kind := range []executionMarkerKind{markerRepeat, markerLoop, markerStopped} {
+		if err := execution.Push(markerObject(&executionMarker{kind: kind})); err != nil { t.Fatal(err) }
+	}
+	if err := registry.Execute("countexecstack", context); err != nil { t.Fatal(err) }
+	count, err := context.OperandStack.Pop()
+	if err != nil || count.Kind != object.IntegerKind || count.Value != int64(3) {
+		t.Fatalf("countexecstack = %#v, %v; want visible depth 3", count, err)
+	}
+	array, err := object.NewArray(3)
+	if err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("execstack", context); err != nil { t.Fatal(err) }
+	result, err := context.OperandStack.Peek(0)
+	if err != nil || result.Kind != object.ArrayKind { t.Fatalf("execstack result = %#v, %v", result, err) }
+	subarray, ok := result.Value.(*object.Array)
+	if !ok || subarray == nil { t.Fatalf("execstack payload = %T", result.Value) }
+	if subarray.Len() != int(count.Value.(int64)) {
+		t.Fatalf("execstack subarray length = %d, countexecstack = %v", subarray.Len(), count.Value)
+	}
+	values, err := subarray.Values()
+	if err != nil { t.Fatal(err) }
+	for index, expected := range []int64{1, 2, 3} {
+		if values[index].Kind != object.IntegerKind || values[index].Value != expected {
+			t.Fatalf("execstack value[%d] = %#v, want %d", index, values[index], expected)
+		}
+	}
+	if execution.Len() != 6 { t.Fatalf("inspection changed raw execution stack depth to %d", execution.Len()) }
+}
 
 func TestExecStackSnapshotAndFailureAtomicity(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
