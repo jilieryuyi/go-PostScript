@@ -1640,3 +1640,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - cvs / cvrs 暂缓，等待明确字符串缓冲区写入和结果子串的 PostScript 语义。
 - Increment 85 CI 诊断：Go CI `50274324296` / Runner Diagnostic `50274324400` 均 `runner_id=0`、`steps=0`；容器 Go 1.23.2 存在，但 GitHub DNS 解析失败，未执行 gofmt / go test / race / vet / fuzz / coverprofile。
 - Increment 85 补充 `cvlit` procedure-to-literal-array 转换及测试；最新 Go CI `50274615341` / Runner Diagnostic `50274615382` 均 `runner_id=0`、`steps=0`。
+
+
+## 2026-12-18 — VM string formatting and executable strings increment 86
+
+- 增加 execute-only-safe String.ExecutableBytes；扩展 exec，使可执行字符串通过项目 lexer/parser/object.Convert 路径解析并按源顺序执行。
+- 新增 cvs / cvrs，执行缓冲区写入容量与权限检查，返回共享有效前缀；cvrs 支持 2..36 进制整数。
+- 测试集中追加至 vm/vm_test.go，覆盖格式化、负数、int64 最小值、缓冲区不足、只读缓冲区、非法进制、执行字符串和解析失败时保留操作数。
+- 未执行 gofmt / go test / race / vet / fuzz / coverprofile。
