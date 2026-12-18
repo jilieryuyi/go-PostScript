@@ -982,3 +982,13 @@
 - [x] 验证长度 16 成功解码 Integer(42)，BOS Token 精确结束于 offset 16 / 1:17，EOF 与 Token 终点一致。
 - [x] 测试集中于 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改；计划已归档。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
+
+
+### Increment 197 — BOS object-record and string-data boundaries
+
+- [x] 新增 `TestLexBOSObjectRecordAndStringDataBoundaries`，覆盖 Token 128–131 四种编码变体。
+- [x] 有效用例验证 String 数据从对象记录区边界 offset 8 开始，成功解码 `"x"`，BOS 精确结束于 offset 17。
+- [x] 错误用例覆盖字符串偏移 4（与记录重叠，形成不完整记录区）、偏移 8 且长度 1（恰好越过 Payload 末尾）、偏移 9（越过 Payload 末尾）。
+- [x] 所有解码错误均验证错误定位于 BOS 起始处，且 Lexer 游标保持在已消费扩展头后的 offset 8 / 1:9，未提前消费 Payload。
+- [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改；计划已归档。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率待实际执行；无 Go 命令输出，不宣称通过。
