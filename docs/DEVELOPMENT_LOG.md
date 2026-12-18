@@ -1568,3 +1568,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 扩展 vm/operator.go，新增 dict / def / begin / end / currentdict / load；实现字典创建、当前字典定义、字典栈作用域、当前字典读取和字典查找。
 - 在既有 vm/vm_test.go 增加正常路径、容量、类型错误、栈下溢和失败时操作数保持测试；没有增加测试文件。
 - 新增 Increment 78 计划归档。当前未执行 Go 测试、格式化、race、vet、fuzz 或覆盖率采集，不宣称通过。
+
+
+## 2026-12-18 — VM dictionary lookup increment 79
+
+- 调整解释器名称分派顺序：字典查找优先，内置 OperatorRegistry 仅作为未命中回退，使用户定义可覆盖内置操作符。
+- 新增 DictionaryStack.Find、store、where，覆盖最近定义更新、当前字典回退和 where 布尔结果。
+- 所有 VM 测试继续集中于 vm/vm_test.go；计划已归档。
+- 未执行 Go 测试、gofmt、race、vet、fuzz 或 coverprofile，不宣称通过。
