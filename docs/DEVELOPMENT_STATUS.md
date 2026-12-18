@@ -2586,3 +2586,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI Job/steps 待检查；Runner 故障不阻塞后续开发。
 
 - Increment 272 测试提交：`184f62e9bc2896c8c3e4ef6e0a85226657723d98`。测试执行状态待本轮验证；未取得实际运行结果前不宣称通过。
+
+- Increment 272 CI：Runner Diagnostic run `50343780747`（job `155302931836`）和 Go CI run `50343780795`（job `155302932703`）均失败，steps/logs_url 均为空；没有实际执行测试的证据。gofmt、定向 VM 测试和 `go test ./...` 未验证，不标记为通过。CI Runner 故障不阻塞后续开发。
