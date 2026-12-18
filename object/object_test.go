@@ -6417,3 +6417,128 @@ func TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder(t *te
 	}
 }
 
+
+
+// TestDictionaryCopyFromMixedAliasesCapacityFailureDeleteRetryAndReconcile
+// verifies that mixed key-family normalization remains atomic across retries.
+func TestDictionaryCopyFromMixedAliasesCapacityFailureDeleteRetryAndReconcile(t *testing.T) {
+	dictionary, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	alpha := Object{Kind: LiteralNameKind, Value: "alpha"}
+	alphaName := Object{Kind: NameKind, Value: "alpha"}
+	alphaString := Object{Kind: StringKind, Value: "alpha"}
+	alphaImmediate := Object{Kind: ImmediateNameKind, Value: "alpha"}
+	number := Object{Kind: IntegerKind, Value: int64(9)}
+	numberReal := Object{Kind: RealKind, Value: float64(9)}
+	marker := Object{Kind: LiteralNameKind, Value: "marker"}
+	tail := Object{Kind: LiteralNameKind, Value: "tail"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(key, v Object) Entry { return Entry{Key: key, Value: v} }
+	assertEntries := func(label string, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+	}
+
+	for _, item := range []Entry{
+		entry(alpha, value(1)),
+		entry(number, value(2)),
+		entry(marker, value(3)),
+	} {
+		if err := dictionary.Put(item.Key, item.Value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	beforeFailure := dictionary.Entries()
+
+	// Simulate a legacy source snapshot containing duplicate aliases in both
+	// key families, followed by a genuinely new key.
+	source.entries = []Entry{
+		entry(alphaName, value(10)),
+		entry(alphaString, value(11)),
+		entry(numberReal, value(20)),
+		entry(number, value(21)),
+		entry(Object{Kind: StringKind, Value: "tail"}, value(30)),
+	}
+	if err := dictionary.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom at full capacity with one new normalized key succeeded, want capacity error")
+	}
+	if got := dictionary.Entries(); !reflect.DeepEqual(got, beforeFailure) {
+		t.Fatalf("destination changed after failed mixed-alias CopyFrom: got %#v want %#v", got, beforeFailure)
+	}
+
+	// Free one slot, then retry the identical source. Duplicate aliases must
+	// collapse before capacity is calculated, and their last values must win.
+	if deleted, found, err := dictionary.Delete(marker); err != nil || !found || deleted.Value != int64(3) {
+		t.Fatalf("Delete(marker) = %#v found=%v err=%v", deleted, found, err)
+	}
+	if err := dictionary.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom retry after freeing capacity: %v", err)
+	}
+	assertEntries("after successful retry",
+		entry(alpha, value(11)),
+		entry(number, value(21)),
+		entry(tail, value(30)),
+	)
+	if dictionary.Len() != dictionary.Capacity() {
+		t.Fatalf("Len/Capacity after retry = %d/%d, want full", dictionary.Len(), dictionary.Capacity())
+	}
+
+	// Remove alpha through a String alias and reinsert through ImmediateName.
+	// A subsequent CopyFrom must update that new position rather than moving it.
+	if deleted, found, err := dictionary.Delete(alphaString); err != nil || !found || deleted.Value != int64(11) {
+		t.Fatalf("Delete(alpha string alias) = %#v found=%v err=%v", deleted, found, err)
+	}
+	if err := dictionary.Put(alphaImmediate, value(40)); err != nil {
+		t.Fatalf("reinsert alpha through ImmediateName: %v", err)
+	}
+	assertEntries("after alpha reinsertion",
+		entry(number, value(21)),
+		entry(tail, value(30)),
+		entry(alpha, value(40)),
+	)
+
+	source.entries = []Entry{
+		entry(alphaString, value(41)),
+		entry(numberReal, value(42)),
+	}
+	if err := dictionary.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom reconciliation after reinsertion: %v", err)
+	}
+	assertEntries("after reconciliation",
+		entry(number, value(42)),
+		entry(tail, value(30)),
+		entry(alpha, value(41)),
+	)
+
+	for _, check := range []struct {
+		keys []Object
+		want int64
+	}{
+		{[]Object{alpha, alphaName, alphaString, alphaImmediate}, 41},
+		{[]Object{number, numberReal}, 42},
+		{[]Object{tail}, 30},
+	} {
+		for _, key := range check.keys {
+			got, found, err := dictionary.Get(key)
+			if err != nil || !found || got.Value != check.want {
+				t.Fatalf("Get(%v) = %#v found=%v err=%v, want %d", key.Kind, got, found, err, check.want)
+			}
+		}
+	}
+	if !reflect.DeepEqual(beforeFailure, []Entry{
+		entry(alpha, value(1)),
+		entry(number, value(2)),
+		entry(marker, value(3)),
+	}) {
+		t.Fatalf("pre-failure snapshot changed after retry and reconciliation: %#v", beforeFailure)
+	}
+}
