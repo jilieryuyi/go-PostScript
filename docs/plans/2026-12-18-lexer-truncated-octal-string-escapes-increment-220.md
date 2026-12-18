@@ -1,0 +1,25 @@
+# Lexer truncated octal string escapes — Increment 220
+
+## Goal
+
+Close the string-scanner EOF boundary gap for octal escapes that end exactly at input EOF, after one, two, or three octal digits.
+
+## Audit
+
+- Existing octal tests exhaustively cover all three-digit values and verify one-, two-, and three-digit consumption when a following string byte is present.
+- Existing unterminated-string recovery tests cover a terminal backslash, but do not isolate EOF immediately after an octal escape's first, second, or third digit.
+- The scanner should decode the octal byte, then report the enclosing string as unterminated at the opening parenthesis; the next call should return stable EOF.
+
+## Checklist
+
+- [x] Inspect current Lexer scanner, numeric and encoded-string test coverage, and existing recovery matrix.
+- [x] Archive this incremental plan before implementation.
+- [ ] Add focused cases to existing `lexer/lexer_test.go` for EOF after one, two, and three octal digits.
+- [ ] Assert opening-delimiter diagnostic position, consumed input boundary, and stable repeated EOF.
+- [ ] Update Lexer coverage notes, development plan, status, and log.
+- [ ] Inspect CI diagnostics; CI failure does not block subsequent increments.
+- [ ] Run gofmt, focused tests, full tests, and coverage if execution is available; otherwise mark unverified.
+
+## Acceptance
+
+All truncated octal forms return an unterminated-string `LexError` anchored at the opening parenthesis, consume the entire available input, and leave the lexer at stable EOF. Existing valid octal decoding behavior remains unchanged.
