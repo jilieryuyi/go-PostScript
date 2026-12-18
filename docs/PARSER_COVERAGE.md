@@ -500,3 +500,11 @@ undefinedundefinedundefined
 - [x] Covers shared traversal-path map reuse across failure, success, and retry.
 - [x] Verifies traversal cleanup preserves caller-owned marks and does not contaminate the other root.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+## Increment 251 — empty and adjacent ranges around shared BOS cycles
+- [x] Covers zero-length array reference at the exact sequence end alongside non-empty adjacent ranges.
+- [x] Covers an outer root combining empty, cyclic, and primitive siblings.
+- [x] Covers direct entry into the same shared cycle from another root.
+- [x] Verifies finite cycle closure, preserved sibling order and leaf values, and traversal-path cleanup.
+- [ ] Runtime execution and coverage measurement remain unverified.
