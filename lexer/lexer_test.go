@@ -7088,3 +7088,44 @@ func TestLexBinaryTokensRejectEveryProperPrefix(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountBoundaries(t *testing.T) {
+	for _, count := range []int{256, 65535} {
+		t.Run(fmt.Sprintf("count-%d", count), func(t *testing.T) {
+			const headerSize = 8
+			payload := make([]byte, count*8)
+			for i := 0; i < count; i++ {
+				copy(payload[i*8:], bosObject(1, 0, uint32(i), false))
+			}
+			totalSize := headerSize + len(payload)
+			source := []byte{128, byte(count >> 8), byte(count), 0, 0, 0, 0, 0}
+			binary.BigEndian.PutUint32(source[4:8], uint32(totalSize))
+			source = append(source, payload...)
+
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("decode extended BOS count %d: %v", count, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want BOS sequence and EOF", tokens)
+			}
+			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			if !ok {
+				t.Fatalf("token value = %T, want *BinaryObjectSequence", tokens[0].Value)
+			}
+			if seq.TopLevelCount != count || len(seq.Objects) != count || seq.TotalSize != totalSize {
+				t.Fatalf("metadata: top=%d objects=%d total=%d, want %d/%d/%d",
+					seq.TopLevelCount, len(seq.Objects), seq.TotalSize, count, count, totalSize)
+			}
+			if seq.Objects[0].Value != int64(0) || seq.Objects[count-1].Value != int64(count-1) {
+				t.Fatalf("boundary object values = first %#v, last %#v; want 0 and %d",
+					seq.Objects[0].Value, seq.Objects[count-1].Value, count-1)
+			}
+			if tokens[0].End.Offset != totalSize || tokens[1].Start.Offset != totalSize {
+				t.Fatalf("token end / EOF offset = %d / %d, want %d",
+					tokens[0].End.Offset, tokens[1].Start.Offset, totalSize)
+			}
+		})
+	}
+}
