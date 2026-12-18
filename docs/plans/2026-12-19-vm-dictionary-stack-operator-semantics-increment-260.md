@@ -20,11 +20,11 @@ Align dictionary-stack lookup operators around the dictionary's scalar-key model
 ## Checklist
 - [x] Inspect dictionary-stack and operator implementations.
 - [x] Identify the load-only key-kind restriction as inconsistent with dictionary scalar-key lookup.
-- [ ] Align load with DictionaryStack.Lookup key validation.
-- [ ] Add scalar-key load and failure-atomicity tests.
-- [ ] Add dictionary-stack access and capacity boundary tests.
+- [x] Align load with DictionaryStack.Lookup key validation.
+- [x] Add scalar-key load and failure-atomicity tests.
+- [x] Add dictionary-stack access and capacity boundary tests.
 - [ ] Inspect CI execution status; do not claim tests passed without execution.
-- [ ] Update cumulative plan, log, status, and this plan.
+- [x] Update cumulative plan, log, status, and this plan.
 
 ## Validation
 The GitHub CI runners have repeatedly failed before executing any steps. This increment records actual execution status and does not block progress on infrastructure failures.
