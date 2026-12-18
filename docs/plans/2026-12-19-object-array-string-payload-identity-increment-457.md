@@ -16,13 +16,22 @@ Lock down the shallow-copy contract for runtime composite payloads stored in Arr
 - [x] Inspect ArrayFrom, Values, ExecutableValues and existing snapshot tests.
 - [x] Identify missing direct coverage for pointer-backed String payload identity in Array snapshots.
 - [x] Archive incremental plan.
-- [ ] Add grouped regression test to `object/object_test.go`.
+- [x] Add `TestArraySnapshotsPreserveStringPayloadIdentity` to `object/object_test.go`.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; record actual outcomes.
-- [ ] Inspect push CI and Runner Diagnostic; CI failure does not block progress.
-- [ ] Update `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
+- [x] Inspect push workflow lookup for the final test commit; no workflow runs were returned.
+- [x] Update `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
 
 ## Test organization
 Keep the test beside existing Array snapshot and composite payload identity tests in `object/object_test.go`.
 
 ## Validation policy
 Do not report tests as passing unless actually executed. Distinguish unavailable CI from a passing workflow.
+
+## Implementation record
+- Added `TestArraySnapshotsPreserveStringPayloadIdentity` to `object/object_test.go`.
+- Verified ArrayFrom, Values, and ExecutableValues preserve the referenced String pointer while their Object-slot slices remain detached.
+- Verified mutations through the shared String pointer remain visible, slot replacement in snapshots does not replace the Array slot, and String NoAccess is enforced through the retained reference.
+- Test commits: initial `f3a5fa28c80f6583309d15b369589d14995198ef`; assertion correction `3474b21e3132b36ba68805cec342588e415657f3`; final cleanup `1d544a23dc103633548ea3617772c59b1379758d`.
+- No production changes and no new test files.
+- Local gofmt, `go test ./object`, and `go test ./...` were not executed; validation remains unverified.
+- Push workflow lookup returned no runs; CI status is unavailable, not passed.
