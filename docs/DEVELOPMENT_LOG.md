@@ -920,3 +920,15 @@
 - Plan: docs/plans/2026-12-18-bos-shared-character-storage-increment-178.md.
 - Test commit: 8b3b663228dbf016c668f37c687b77aed05360e0; plan commit: 97998f42de5b311be55d027701a4d384075387aa.
 - Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
+
+
+### Increment 179 — BOS mixed character ranges and source spans
+
+- Added `TestParseBOSMixedCharacterRangesAndSourceSpansEndToEnd` to `parser/parser_test.go`.
+- Four BOS records are stored in this order: String `[38,42)`, String `[39,41)`, LiteralName `[40,42)`, String `[36,38)`; character bytes are `abwxyz`.
+- Runs token variants 128–131 and asserts AST values `wxyz`, `xy`, `yz`, `ab` with the expected token kinds and text.
+- Verifies each materialized child retains the enclosing BOS token's source start/end positions.
+- Reuses `bosParserObject`; no production code changes or new test files.
+- Plan: `docs/plans/2026-12-18-bos-mixed-character-ranges-increment-179.md`.
+- Test commit: `0bfa3ff78ec982a556a14b082bea5c22f37c3001`; plan commit: `05691bdb2561b191062b6bc6decd660bca6d93f1`.
+- Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
