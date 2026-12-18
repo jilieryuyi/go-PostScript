@@ -63,9 +63,24 @@ func markerObject(marker *executionMarker) object.Object {
 	return object.Object{Kind: object.InvalidKind, Value: marker}
 }
 
+func validateExecutionMarker(marker *executionMarker) error {
+	if marker == nil { return fmt.Errorf("vm: nil execution marker") }
+	switch marker.kind {
+	case markerRepeat:
+		if marker.remaining <= 0 { return fmt.Errorf("vm: repeat marker has invalid remaining count %d", marker.remaining) }
+	case markerLoop, markerStopped:
+	default:
+		return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
+	}
+	if marker.procedure.Kind != object.ProcedureKind {
+		return fmt.Errorf("vm: execution marker procedure has kind %s, want procedure", marker.procedure.Kind)
+	}
+	return nil
+}
+
 func (s *ExecutionStack) pushProcedureScope(marker *executionMarker) error {
 	if s == nil { return fmt.Errorf("vm: nil execution stack") }
-	if marker == nil { return fmt.Errorf("vm: nil execution marker") }
+	if err := validateExecutionMarker(marker); err != nil { return err }
 	required := len(marker.procedure.Children) + 1
 	if required > s.limit-s.Len() { return ErrStackOverflow }
 	if err := s.Push(markerObject(marker)); err != nil { return err }
@@ -182,7 +197,7 @@ func (i *Interpreter) Execute(program *object.Program) error {
 		if err != nil { return err }
 		if current.Kind == object.InvalidKind {
 			if marker, ok := current.Value.(*executionMarker); ok {
-				if marker == nil { return fmt.Errorf("vm: nil execution marker") }
+				if err := validateExecutionMarker(marker); err != nil { return err }
 				if err := i.Context.Tick(); err != nil { return err }
 				switch marker.kind {
 				case markerRepeat:
