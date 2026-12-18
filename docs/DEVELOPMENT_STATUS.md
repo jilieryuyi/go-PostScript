@@ -1658,3 +1658,4 @@
 - 所有控制标记消耗执行预算，防止空 repeat / loop 无界运行；测试继续集中于 `vm/vm_test.go`。
 - 计划归档：`docs/plans/2026-12-18-vm-control-flow-increment-82.md`。
 - 尚未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不宣称测试通过。
+- Increment 82 CI：Go CI `50271819426` 与 Runner Diagnostic `50271819453` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`），不是源码测试失败证据；当前容器虽有 Go 1.23.2，但无法连接 GitHub 获取仓库，尚无 gofmt / go test / race / vet / fuzz 结果。
