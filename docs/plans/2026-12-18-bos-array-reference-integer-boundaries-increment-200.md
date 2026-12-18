@@ -18,12 +18,12 @@ Exercise BOS array-reference arithmetic at the wire-format integer limits and ve
 
 ## Checklist
 
-- [ ] Add focused four-encoding arithmetic/empty-range test.
+- [x] Add focused four-encoding arithmetic/empty-range test.
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
-- [ ] Update development plan, status, and log.
+- [x] Update development plan, status, and log.
 - [ ] Record CI evidence separately; infrastructure failure does not block progress.
-- [ ] Commit all increment artifacts on `main`.
+- [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
