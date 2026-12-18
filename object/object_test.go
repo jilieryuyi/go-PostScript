@@ -4722,3 +4722,96 @@ func TestDictionaryEntriesSnapshotsRemainStableAcrossCopyDeleteAndReinsert(t *te
 	assertEntries("dictionary current state", target.Entries(), entry(alpha, 10), entry(gamma, 3), entry(beta, 20))
 }
 
+
+
+func TestDictionaryCopyFromRepeatedMergesPreserveOrderAndSnapshots(t *testing.T) {
+	destination, err := NewDictionary(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	alpha := Object{Kind: LiteralNameKind, Value: "alpha"}
+	beta := Object{Kind: LiteralNameKind, Value: "beta"}
+	gamma := Object{Kind: LiteralNameKind, Value: "gamma"}
+	delta := Object{Kind: LiteralNameKind, Value: "delta"}
+	epsilon := Object{Kind: LiteralNameKind, Value: "epsilon"}
+
+	put := func(dictionary *Dictionary, key Object, value int64) {
+		t.Helper()
+		if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: value}); err != nil {
+			t.Fatalf("Put(%v, %d): %v", key.Value, value, err)
+		}
+	}
+	entry := func(key Object, value int64) Entry {
+		return Entry{Key: key, Value: Object{Kind: IntegerKind, Value: value}}
+	}
+	assertEntries := func(label string, dictionary *Dictionary, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+	}
+
+	put(destination, alpha, 1)
+	put(destination, beta, 2)
+	put(source, beta, 20)
+	put(source, gamma, 3)
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("first CopyFrom: %v", err)
+	}
+	firstSnapshot := destination.Entries()
+	assertEntries("after first copy", destination, entry(alpha, 1), entry(beta, 20), entry(gamma, 3))
+
+	// Updating a source key and deleting another source key must not mutate
+	// the destination until the next explicit CopyFrom operation.
+	put(source, beta, 200)
+	if _, found, err := source.Delete(gamma); err != nil || !found {
+		t.Fatalf("source Delete gamma: found=%v err=%v", found, err)
+	}
+	put(source, delta, 4)
+	assertEntries("destination before second copy", destination, entry(alpha, 1), entry(beta, 20), entry(gamma, 3))
+
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("second CopyFrom: %v", err)
+	}
+	secondSnapshot := destination.Entries()
+	assertEntries("after second copy", destination,
+		entry(alpha, 1), entry(beta, 200), entry(gamma, 3), entry(delta, 4))
+
+	// A third source update replaces keys in place and appends only the new key.
+	thirdSource, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	put(thirdSource, alpha, 10)
+	put(thirdSource, delta, 40)
+	put(thirdSource, epsilon, 5)
+	if err := destination.CopyFrom(thirdSource); err != nil {
+		t.Fatalf("third CopyFrom: %v", err)
+	}
+	assertEntries("after third copy", destination,
+		entry(alpha, 10), entry(beta, 200), entry(gamma, 3), entry(delta, 40), entry(epsilon, 5))
+
+	// Historical snapshots preserve both values and insertion order.
+	if !reflect.DeepEqual(firstSnapshot, []Entry{entry(alpha, 1), entry(beta, 20), entry(gamma, 3)}) {
+		t.Fatalf("first snapshot changed: %#v", firstSnapshot)
+	}
+	if !reflect.DeepEqual(secondSnapshot, []Entry{
+		entry(alpha, 1), entry(beta, 200), entry(gamma, 3), entry(delta, 4),
+	}) {
+		t.Fatalf("second snapshot changed: %#v", secondSnapshot)
+	}
+
+	// Source and destination remain independently mutable after all merges.
+	put(source, beta, 201)
+	put(thirdSource, delta, 41)
+	assertEntries("destination after source mutations", destination,
+		entry(alpha, 10), entry(beta, 200), entry(gamma, 3), entry(delta, 40), entry(epsilon, 5))
+	put(destination, beta, 202)
+	assertEntries("source after destination mutation", source, entry(beta, 201), entry(delta, 4))
+	assertEntries("third source after destination mutation", thirdSource,
+		entry(alpha, 10), entry(delta, 41), entry(epsilon, 5))
+}
