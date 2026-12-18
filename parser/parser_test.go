@@ -5650,3 +5650,28 @@ func TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles(t 
 		})
 	}
 }
+
+
+// TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable verifies that an
+// allocated but empty BOS object table remains distinct from a nil table.
+func TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable(t *testing.T) {
+	original := &lexer.BinaryObjectSequence{
+		TopLevelCount: 0,
+		Objects:       make([]lexer.BinaryObject, 0),
+	}
+
+	clonedValue := cloneTokenValue(original)
+	cloned, ok := clonedValue.(*lexer.BinaryObjectSequence)
+	if !ok || cloned == nil {
+		t.Fatalf("cloneTokenValue() = %#v, want non-nil BinaryObjectSequence", clonedValue)
+	}
+	if cloned == original {
+		t.Fatal("cloneTokenValue() returned the original sequence")
+	}
+	if cloned.Objects == nil {
+		t.Fatal("cloned Objects is nil, want non-nil empty object table")
+	}
+	if len(cloned.Objects) != 0 || cap(cloned.Objects) != 0 {
+		t.Fatalf("cloned Objects len/cap = %d/%d, want 0/0", len(cloned.Objects), cap(cloned.Objects))
+	}
+}
