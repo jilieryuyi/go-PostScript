@@ -5079,3 +5079,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 检查 Push CI 工作流及日志：待查询。
 
 - [x] Push CI 已检查：Go CI Run 50398075748 与 Runner Diagnostic Run 50398075677 均 completed/failure；Job 155493106745、155493105855 的 steps=null，日志下载返回 BlobNotFound，无法确认测试是否执行及失败原因。CI 异常不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行，验证未确认。
+
+
+## 2026-12-19 Object Dictionary Entries 浅快照契约增量 445
+
+- [x] 审查 `Dictionary.Entries` 实现及既有标量快照测试。
+- [x] 在 `object/object_test.go` 增加单个分组测试，验证 Entry 切片/槽位独立，以及 Object 复合 payload 浅拷贝语义。
+- [x] 覆盖运行时 Array、String 引用共享及结构化 Children 底层切片共享。
+- [x] 无生产代码变更、无新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-object-dictionary-entry-shallow-snapshots-increment-445.md`。
+- [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，不声明通过。
+- [ ] Push CI / Runner Diagnostic：待查询。
+- 测试提交：`cafbdb09db698a708566dd834cf66e9161b5b807`。
