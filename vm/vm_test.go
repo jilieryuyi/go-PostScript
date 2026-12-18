@@ -6631,3 +6631,99 @@ func TestExecuteBudgetExhaustionClearsControlScopesAndRestoresDictionaryStack(t 
 		t.Fatalf("dictionary stack after exhausted-budget reuse = %d, want %d", context.DictionaryStack.Len(), len(baseEntries))
 	}
 }
+
+
+func TestStoppedUnwindsActiveLoopAndResumesOutsideScope(t *testing.T) {
+	context, err := NewExecutionContext(12, 4, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.NameKind, Value: "stop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}}
+	stoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(3)},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		stoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+
+	want := []object.Object{
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand depth after stop unwound loop = %d, want %d", context.OperandStack.Len(), len(want))
+	}
+	for index, expected := range want {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d = %#v, %v; want %#v", index, got, err, expected)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack retained nested control markers: %d", interpreter.ExecutionStack.Len())
+	}
+}
+
+func TestExecuteErrorAfterBeginRestoresDictionaryScopeButKeepsCompletedOperands(t *testing.T) {
+	context, err := NewExecutionContext(12, 4, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+	if err != nil { t.Fatal(err) }
+	baseEntries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	temporary, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(77)},
+		{Kind: object.DictionaryKind, Value: temporary},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.NameKind, Value: "increment-300-undefined-name", Executable: true},
+	}}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute error = %v, want ErrUndefinedName", err)
+	}
+	if context.DictionaryStack.Len() != len(baseEntries) {
+		t.Fatalf("dictionary depth after error = %d, want %d", context.DictionaryStack.Len(), len(baseEntries))
+	}
+	for index, dictionary := range baseEntries {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary entry %d not restored after error", index)
+		}
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand depth after error = %d, want 1 (completed effects are not transactional)", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(77) {
+		t.Fatalf("preserved operand = %#v, %v; want integer 77", got, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after runtime error = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+	if context.ExecutionStack != nil {
+		t.Fatal("context retained interpreter execution stack after runtime error")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(9)},
+	}}); err != nil {
+		t.Fatalf("reuse interpreter after dictionary rollback: %v", err)
+	}
+	if context.DictionaryStack.Len() != len(baseEntries) {
+		t.Fatalf("dictionary depth after reuse = %d, want %d", context.DictionaryStack.Len(), len(baseEntries))
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(9) {
+		t.Fatalf("reused interpreter result = %#v, %v; want integer 9", got, err)
+	}
+}
