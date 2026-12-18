@@ -18,3 +18,12 @@ Increments 114–115 strengthened the public ParseSource lexical-error contract.
 ## Verification boundary
 
 The input `[1` ends at byte offset 2, line 1, column 3; the expected diagnostic is `unterminated composite; expected ]`. This expectation was checked against `parseComposite` and `endPosition` source behavior. Local Go toolchain is available (1.23.2), but repository retrieval failed because github.com DNS could not be resolved. CI jobs have not exposed usable step logs. Do not claim Go tests or coverage passed without actual command output.
+
+
+## CI result — increment 116
+
+- Test commit: `ca25c3b6935c526c9c065df20b9abf8ba93cd0e4`.
+- Runner Diagnostic Run `50294088977` (#1257), Job `155131281885`: completed / failure; `steps=null`.
+- Go CI Run `50294089082` (#1643), Job `155131283141`: completed / failure; `steps=null`.
+- No step output was exposed. These statuses do not establish whether the Go test command ran or whether the change passed.
+- Repository-wide gofmt, focused Parser test, `go test ./...`, and independent Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
