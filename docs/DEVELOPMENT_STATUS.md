@@ -5379,3 +5379,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
 - 测试提交：`5f7fa661726145c2f1ba1ebaf9107289be1c5897`。
+
+
+## 2026-12-19 — Increment 463: 嵌套 Children header 扩容与父槽位共享边界
+
+- [x] 复查远程 main 与现有多层结构共享测试。
+- [x] 确认嵌套 slice header 单独扩容、父槽位显式回写、外层扩容分离这一组合边界未被覆盖。
+- [x] 在既有 `TestDictionaryCopyFromCompositeChildrenAppendBoundaries` 中增加嵌套增长子测试。
+- [x] 验证局部嵌套 slice header 扩容不会自动改写父 Object 槽位。
+- [x] 验证通过仍共享的外层 Children 槽位回写后，双方可观察到新的嵌套 header 与内容。
+- [x] 验证外层 Children 超容量扩容后发生分离，后续槽位替换不会泄漏到另一侧。
+- [x] 测试仍集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-nested-children-header-growth-increment-463.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
+- 测试提交：`9ccd6441c13e1585cdaf1bdc330b8c4ec64a134c`。
