@@ -1022,3 +1022,57 @@ func TestDictionaryCopyFromEmptyAndZeroCapacityBoundaries(t *testing.T) {
 	}
 }
 
+func TestDictionaryCopyFromAllowsReadOnlySource(t *testing.T) {
+	source, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared := Object{Kind: LiteralNameKind, Value: "shared"}
+	sourceOnly := Object{Kind: LiteralNameKind, Value: "source-only"}
+	destinationOnly := Object{Kind: LiteralNameKind, Value: "destination-only"}
+	if err := source.Put(shared, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sourceOnly, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(shared, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(destinationOnly, Object{Kind: IntegerKind, Value: int64(40)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom read-only source: %v", err)
+	}
+	entries := destination.Entries()
+	if len(entries) != 3 ||
+		entries[0].Key.Value != "shared" ||
+		entries[1].Key.Value != "destination-only" ||
+		entries[2].Key.Value != "source-only" {
+		t.Fatalf("destination entries/order = %#v", entries)
+	}
+	if entries[0].Value.Value != int64(20) ||
+		entries[1].Value.Value != int64(40) ||
+		entries[2].Value.Value != int64(30) {
+		t.Fatalf("destination values after copy = %#v", entries)
+	}
+	if source.Access() != ReadOnly {
+		t.Fatalf("source access changed to %v", source.Access())
+	}
+	if destination.Access() != ReadWrite {
+		t.Fatalf("destination access changed to %v", destination.Access())
+	}
+	if got, found, err := source.Get(shared); err != nil || !found || got.Value != int64(20) {
+		t.Fatalf("read-only source changed: value=%#v found=%v err=%v", got, found, err)
+	}
+}
+
