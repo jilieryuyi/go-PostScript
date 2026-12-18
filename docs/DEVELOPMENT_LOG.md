@@ -1122,3 +1122,9 @@
 - Plan: `docs/plans/2026-12-18-bos-truncation-recovery-increment-191.md`.
 - Test commit: `4c6b294f523d74614d5110edda9b7b931b7fdc19`.
 - gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
+
+### Increment 191 — CI verification
+
+- Runner Diagnostic Run `50313870711` (#1356) and Go CI Run `50313870619` (#1742) failed.
+- Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
+- Test execution remains unverified; CI infrastructure/log failures do not block continued development.
