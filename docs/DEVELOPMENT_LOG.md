@@ -3775,3 +3775,5 @@
 - Audited `runtimeArray`: both inline Children and managed arrays produce detached source snapshots; destination length and access checks precede writes. No production fix was needed.
 - No new test file. Plan archive: `docs/plans/2026-12-19-vm-inline-array-copy-alias-increment-402.md`.
 - gofmt and Go tests have not yet been executed; validation remains unverified.
+
+- CI follow-up: Runner Diagnostic run 50386633086 and Go CI run 50386633072 both failed with job `steps=null`; no validation steps ran. Local gofmt and test execution remain unverified.
