@@ -1,3 +1,9 @@
+## 2026-12-18 — Parser 覆盖率增量 CI 跟进
+
+- Parser 默认深度回退测试提交 `b6e9bb2794b660142077ddfb08ed624ef313b253` 触发 Go CI Run `50244298353`（#1355）；Job `154964116286` failure 且 `steps=null`、`logs_url=null`。
+- 该结果仍是 Runner/Job 启动前失败，不能认定新增测试失败或通过。覆盖率仍未测量；100% 未验收。
+- 本轮最终 main HEAD：`d1a623e55c342dc5cbdcdb9efb80ab7d06215f78`。增量计划和详细工作项见 `docs/plans/2026-12-18-parser-coverage-increment-01.md`。
+
 ## 2026-12-18 — Parser 默认嵌套深度回退分支回归测试
 
 - 静态审查确认 `NewWithMaxDepth` 的非正数限制回退到默认 256 层分支缺少明确的边界断言。
