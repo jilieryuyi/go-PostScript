@@ -9157,3 +9157,94 @@ func TestDictionaryCopyFromPreservesNestedDictionaryReferenceGraph(t *testing.T)
 		t.Fatalf("destination membership mutation changed source: found=%v err=%v", found, err)
 	}
 }
+
+
+func TestDictionaryCopyFromPreservesSelfAndMutualCycles(t *testing.T) {
+	source, err := NewDictionary(4)
+	if err != nil {
+		t.Fatalf("NewDictionary source: %v", err)
+	}
+	peer, err := NewDictionary(3)
+	if err != nil {
+		t.Fatalf("NewDictionary peer: %v", err)
+	}
+	destination, err := NewDictionary(4)
+	if err != nil {
+		t.Fatalf("NewDictionary destination: %v", err)
+	}
+
+	selfKey := Object{Kind: LiteralNameKind, Value: "self"}
+	peerKey := Object{Kind: LiteralNameKind, Value: "peer"}
+	backKey := Object{Kind: LiteralNameKind, Value: "back"}
+	destinationOnlyKey := Object{Kind: LiteralNameKind, Value: "destination-only"}
+	peerMarkerKey := Object{Kind: LiteralNameKind, Value: "peer-marker"}
+
+	// Build both a direct self-cycle and a mutual source <-> peer cycle.
+	if err := source.Put(selfKey, Object{Kind: DictionaryKind, Value: source}); err != nil {
+		t.Fatalf("source self-reference: %v", err)
+	}
+	if err := source.Put(peerKey, Object{Kind: DictionaryKind, Value: peer}); err != nil {
+		t.Fatalf("source peer reference: %v", err)
+	}
+	if err := peer.Put(backKey, Object{Kind: DictionaryKind, Value: source}); err != nil {
+		t.Fatalf("peer back-reference: %v", err)
+	}
+	if err := destination.Put(destinationOnlyKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatalf("destination-only entry: %v", err)
+	}
+
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom cyclic source: %v", err)
+	}
+
+	copiedSelf, found, err := destination.Get(selfKey)
+	if err != nil || !found {
+		t.Fatalf("Get copied self-reference: found=%v err=%v", found, err)
+	}
+	if copiedSelf.Kind != DictionaryKind || copiedSelf.Value != source || copiedSelf.Value == destination {
+		t.Fatalf("copied self-reference target = %p; want original source %p, not destination %p", copiedSelf.Value, source, destination)
+	}
+
+	copiedPeer, found, err := destination.Get(peerKey)
+	if err != nil || !found {
+		t.Fatalf("Get copied peer-reference: found=%v err=%v", found, err)
+	}
+	if copiedPeer.Kind != DictionaryKind || copiedPeer.Value != peer {
+		t.Fatalf("copied peer target = %p; want original peer %p", copiedPeer.Value, peer)
+	}
+	backReference, found, err := peer.Get(backKey)
+	if err != nil || !found {
+		t.Fatalf("Get peer back-reference: found=%v err=%v", found, err)
+	}
+	if backReference.Value != source {
+		t.Fatalf("peer back-reference target = %p; want original source %p", backReference.Value, source)
+	}
+
+	// Mutating the peer through the copied edge remains visible through the
+	// original source edge, proving that the cycle was preserved, not cloned.
+	if err := peer.Put(peerMarkerKey, Object{Kind: IntegerKind, Value: int64(448)}); err != nil {
+		t.Fatalf("mutate peer Dictionary: %v", err)
+	}
+	peerViaSource, found, err := source.Get(peerKey)
+	if err != nil || !found {
+		t.Fatalf("Get peer through source: found=%v err=%v", found, err)
+	}
+	if got, found, err := peerViaSource.Value.(*Dictionary).Get(peerMarkerKey); err != nil || !found || got.Value != int64(448) {
+		t.Fatalf("peer mutation not visible through source edge: %#v found=%v err=%v", got, found, err)
+	}
+
+	// The destination's own entry collection remains independent even though
+	// its copied values still point into the original cyclic graph.
+	if err := destination.Put(Object{Kind: LiteralNameKind, Value: "destination-added"}, Object{Kind: BooleanKind, Value: false}); err != nil {
+		t.Fatalf("add destination-only key: %v", err)
+	}
+	if _, found, err := source.Get(Object{Kind: LiteralNameKind, Value: "destination-added"}); err != nil || found {
+		t.Fatalf("destination membership leaked into source: found=%v err=%v", found, err)
+	}
+	if _, found, err := destination.Delete(selfKey); err != nil || !found {
+		t.Fatalf("Delete copied self entry from destination: found=%v err=%v", found, err)
+	}
+	if got, found, err := source.Get(selfKey); err != nil || !found || got.Value != source {
+		t.Fatalf("destination deletion changed source self-cycle: %#v found=%v err=%v", got, found, err)
+	}
+}
