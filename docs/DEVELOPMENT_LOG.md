@@ -4890,3 +4890,13 @@
 - CI lookup for final test commit f0522b23a2ad0e0eac0cc3fc0c5ab70bc2c3c7cc returned no workflow runs at the time of logging; CI remains pending/unobserved.
 
 - Increment 507 CI: Go CI Run 50413099316 and Runner Diagnostic Run 50413099386 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local formatting and Go tests remain unexecuted.
+
+### Increment 508 — Dictionary composite reference aliasing
+- Added TestDictionaryPreservesCompositeReferenceAliases covering managed Array, String, and nested Dictionary payloads.
+- Verified Get preserves pointer identity and mutations through retrieved aliases reach the original composite objects.
+- Verified Entries returns a detached entry slice while retaining composite payload pointers.
+- Verified CopyFrom preserves the original composite pointers, including subsequent access restrictions.
+- Verified Delete returns the original composite reference.
+- Reused object/dictionary_test.go; no new test file and no production changes.
+- Plan: docs/plans/2026-12-19-dictionary-composite-reference-aliasing-increment-508.md.
+- Local gofmt and Go tests have not been executed; no test pass is claimed.
