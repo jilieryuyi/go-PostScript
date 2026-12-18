@@ -5457,3 +5457,28 @@ func TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure(t *tes
 		})
 	}
 }
+
+
+func TestParseRejectsTokensAfterEOFAtEOFPosition(t *testing.T) {
+	eofPosition := lexer.Position{Offset: 12, Line: 2, Column: 4}
+	trailingPosition := lexer.Position{Offset: 12, Line: 2, Column: 4}
+	p := New([]lexer.Token{
+		{Kind: lexer.Integer, Value: int64(7)},
+		{Kind: lexer.EOF, Start: eofPosition, End: eofPosition},
+		{Kind: lexer.Integer, Value: int64(9), Start: trailingPosition, End: trailingPosition},
+	})
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil when tokens follow EOF", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+	}
+	if syntaxErr.Message != "tokens found after EOF" {
+		t.Errorf("error message = %q, want %q", syntaxErr.Message, "tokens found after EOF")
+	}
+	if syntaxErr.Position != eofPosition {
+		t.Errorf("error position = %+v, want EOF position %+v", syntaxErr.Position, eofPosition)
+	}
+}
