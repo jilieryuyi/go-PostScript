@@ -270,7 +270,7 @@ func operatorLoad(c *ExecutionContext) error {
 	if err != nil { return err }
 	if !found { return fmt.Errorf("%w: %v", ErrUndefinedName, name.Value) }
 	_, _ = c.OperandStack.Pop()
-	return c.OperandStack.Push(value)
+	return c.OperandStack.Push(normalizeRuntimeObject(value))
 }
 
 
@@ -593,7 +593,7 @@ func operatorGet(c *ExecutionContext) error {
 	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
-	return c.OperandStack.Push(result)
+	return c.OperandStack.Push(normalizeRuntimeObject(result))
 }
 
 func operatorPut(c *ExecutionContext) error {
@@ -644,7 +644,7 @@ func operatorAload(c *ExecutionContext) error {
 	}
 	if len(values) > c.OperandStack.Limit()-c.OperandStack.Len() { return ErrStackOverflow }
 	_, _ = c.OperandStack.Pop()
-	for _, item := range values { if err := c.OperandStack.Push(item); err != nil { return err } }
+	for _, item := range values { if err := c.OperandStack.Push(normalizeRuntimeObject(item)); err != nil { return err } }
 	return c.OperandStack.Push(value)
 }
 
@@ -681,7 +681,7 @@ func operatorCopy(c *ExecutionContext) error {
 		start := c.OperandStack.Len()-1-int(n)
 		items := append([]object.Object(nil), c.OperandStack.values[start:start+int(n)]...)
 		_, _ = c.OperandStack.Pop()
-		for _, item := range items { if err := c.OperandStack.Push(item); err != nil { return err } }
+		for _, item := range items { if err := c.OperandStack.Push(normalizeRuntimeObject(item)); err != nil { return err } }
 		return nil
 	}
 	destination, destinationContents, err := runtimeArray(top)
@@ -711,7 +711,7 @@ func operatorIndex(c *ExecutionContext) error {
 	if n < 0 || n >= int64(c.OperandStack.Len()-1) { return fmt.Errorf("vm: index %d exceeds available operands", n) }
 	value, _ := c.OperandStack.Peek(int(n)+1)
 	_, _ = c.OperandStack.Pop()
-	return c.OperandStack.Push(value)
+	return c.OperandStack.Push(normalizeRuntimeObject(value))
 }
 
 func operatorRoll(c *ExecutionContext) error {
@@ -944,9 +944,14 @@ func equalObjects(left,right object.Object) bool {
 	case object.BooleanKind:
 		l,lok:=left.Value.(bool);r,rok:=right.Value.(bool);return lok&&rok&&l==r
 	case object.StringKind:
+		if l,lok:=left.Value.(string);lok {
+			if r,rok:=right.Value.(string);rok{return l==r}
+		}
 		l,lok:=left.Value.(*object.String);r,rok:=right.Value.(*object.String)
-		if !lok||!rok||l==nil||r==nil{return false}
-		lb,le:=l.Bytes();rb,re:=r.Bytes();return le==nil&&re==nil&&bytes.Equal(lb,rb)
+		if lok&&rok&&l!=nil&&r!=nil { lb,le:=l.Bytes();rb,re:=r.Bytes();return le==nil&&re==nil&&bytes.Equal(lb,rb) }
+		if lok&&r,rok:=right.Value.(string);rok&&l!=nil { lb,err:=l.Bytes();return err==nil&&string(lb)==r }
+		if l,lok:=left.Value.(string);lok&&rok { rb,err:=r.Bytes();return err==nil&&l==string(rb) }
+		return false
 	case object.ArrayKind:
 		l,lok:=left.Value.(*object.Array);r,rok:=right.Value.(*object.Array)
 		if lok||rok { return lok&&rok&&l!=nil&&l==r }
