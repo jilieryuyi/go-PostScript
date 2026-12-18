@@ -3986,6 +3986,75 @@ func TestBinaryObjectNodeUsesByteLengthForUTF8PayloadMetadata(t *testing.T) {
 	}
 }
 
+func TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries(t *testing.T) {
+	tests := []struct {
+		name     string
+		object   lexer.BinaryObject
+		wantKind lexer.Kind
+		wantExec bool
+	}{
+		{
+			name: "empty ordinary executable name",
+			object: lexer.BinaryObject{Type: 3, Value: ""},
+			wantKind: lexer.LiteralName,
+		},
+		{
+			name: "empty ordinary immediately evaluated name",
+			object: lexer.BinaryObject{Type: 6, Value: ""},
+			wantKind: lexer.ImmediatelyEvaluatedName,
+		},
+		{
+			name: "empty resolved executable system name",
+			object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Executable: true, Value: ""},
+			wantKind: lexer.Name,
+			wantExec: true,
+		},
+		{
+			name: "empty resolved literal system name",
+			object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: ""},
+			wantKind: lexer.LiteralName,
+		},
+		{
+			name: "empty resolved immediately evaluated system name",
+			object: lexer.BinaryObject{Type: 6, Length: ^uint16(0), Executable: true, Value: ""},
+			wantKind: lexer.ImmediatelyEvaluatedName,
+		},
+		{
+			name: "empty unresolved encoded system name",
+			object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{}},
+			wantKind: lexer.EncodedName,
+			wantExec: true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}}
+			node, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8)
+			if err != nil {
+				t.Fatalf("binaryObjectNode() rejected empty name payload: %v", err)
+			}
+			if node.Kind != AtomNode || node.Token.Kind != tt.wantKind {
+				t.Fatalf("node = %#v, want AtomNode with token kind %v", node, tt.wantKind)
+			}
+			if node.Executable != tt.wantExec {
+				t.Errorf("Executable = %t, want %t", node.Executable, tt.wantExec)
+			}
+			switch value := node.Token.Value.(type) {
+			case string:
+				if value != "" {
+					t.Errorf("resolved name payload = %q, want empty string", value)
+				}
+			case lexer.EncodedSystemName:
+				if value.Name != "" || value.Literal {
+					t.Errorf("encoded name payload = %#v, want empty executable system name", value)
+				}
+			default:
+				t.Errorf("name payload type = %T, want string or EncodedSystemName", node.Token.Value)
+			}
+		})
+	}
+}
+
 func TestBinaryObjectNodeAcceptsMaximumRealScale(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
 		Objects: []lexer.BinaryObject{
