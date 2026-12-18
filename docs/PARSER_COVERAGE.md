@@ -175,3 +175,5 @@
 - Reused `lexer/lexer_test.go`; no new test file or production change.
 - Plan: docs/plans/2026-12-18-lexer-coverage-increment-134.md.
 - Actual Go test and coverprofile results remain pending; 100.0% statement coverage is not measured or accepted.
+
+- Verification update: Go CI #1662 and Runner Diagnostic #1276 both failed without job steps; log retrieval returned NOT_FOUND for both. Local checkout remains blocked by GitHub DNS. No tests / coverprofiles are established; 100.0% statement coverage remains unmeasured.
