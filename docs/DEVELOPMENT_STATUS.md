@@ -1726,3 +1726,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证共享数据区起点、BOS 结束位置，以及空字符串旁边的非空越界偏移错误。
 - [x] 错误后游标保持 offset 8；测试集中于 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改。
 - [ ] gofmt、定向/全量测试、Race / Vet / 覆盖率未执行；没有实际 Go 命令输出，不标记通过。
+
+
+### Increment 201 — CI 验证状态
+
+- Go CI Run `50317319328` (#1752), Job `155210692657`：completed / failure；Jobs API 返回空 steps。
+- Runner Diagnostic Run `50317319521` (#1366), Job `155210692975`：completed / failure；Jobs API 返回空 steps。
+- 未取得 Go 命令输出，不能推断测试失败或通过；本轮 gofmt、定向/全量测试、Race / Vet / 覆盖率均未实际执行。CI Runner 故障不阻塞后续开发。
