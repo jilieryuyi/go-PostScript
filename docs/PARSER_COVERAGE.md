@@ -834,3 +834,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - 新增数字词法分类 fuzz target，使用独立参考算法检查 radix integer、signed decimal integer、decimal real 的语法分类。
 - 对 `parseNumber` 额外验证：不接受语法无效 token，成功转换的实数必须有限。
 - Fuzz 尚未执行；没有 coverprofile，不据此推断覆盖率提升或宣称 100% 达标。
+
+### 增量 30 Runner 结果
+
+- Go CI #1415 / Runner Diagnostic #799 均无 job steps、无 logs、无 coverage artifacts；没有 Go tests 或 fuzz 实际执行证据。
+- Lexer / Parser 语句覆盖率仍未测量，100% 未验收；不重复重试无步骤 Job。
