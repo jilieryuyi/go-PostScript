@@ -13,7 +13,7 @@ Cover restricted source and destination access modes for Array and String putint
 
 ## Checklist
 - [x] Inspect runtimeArray, runtimeString, Array.Values, String.Bytes and mutation access checks.
-- [ ] Add table-driven access-mode tests for Array and String.
+- [x] Add table-driven access-mode tests for Array and String.
 - [ ] Run gofmt and focused go test ./vm.
 - [ ] Run go test ./....
 - [ ] Inspect CI and record the observed outcome.
