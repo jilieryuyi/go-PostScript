@@ -3313,3 +3313,14 @@
 - Go CI run 50375709105 and Runner Diagnostic run 50375709244 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed tests and no test output was produced.
 - Classified as CI infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused object tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+### Increment 362 — Composite snapshot access lifecycle
+- Added access/snapshot lifecycle coverage to existing object/object_test.go; no new test file or production changes.
+- Array.Values and String.Bytes accept ReadWrite/ReadOnly and reject ExecuteOnly/NoAccess.
+- Array.ExecutableValues and String.ExecutableBytes accept ReadWrite/ExecuteOnly and reject ReadOnly/NoAccess.
+- Snapshots obtained before permission restriction remain independently usable; new snapshot requests are checked against current permissions.
+- Denied requests preserve object access state and length; contents remain inaccessible under denied modes.
+- All four snapshot APIs reject nil receivers without panic. Assertions cover returned buffers only, not recursive cloning of nested Object values.
+- Plan: docs/plans/2026-12-19-composite-snapshot-access-increment-362.md.
+- Test commit: 2a5b962b06de0d3ce144ccba99be59bd45c8ab30.
+- gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
