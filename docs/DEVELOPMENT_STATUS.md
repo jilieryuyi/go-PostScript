@@ -1,3 +1,11 @@
+### Increment 83 — CI 验证状态
+
+- [x] 复核 Go CI #1597 与 Runner Diagnostic #1211。
+- [x] 确认 Go CI Job 日志不可取（404 BlobNotFound），两个 Job 均无 steps/logs。
+- [ ] gofmt / go test ./parser / go test ./...：未取得真实执行结果。
+- [ ] Parser / Lexer coverprofile 与 100.0%：未生成、未测量、未验收。
+- Type 6 encoded Literal 属性边界测试已写入，执行验收待恢复 Runner。
+
 ## 2026-12-18 Parser BOS Type 6 encoded-name 属性边界增量 83
 
 - [x] 审计 Type 3 / Type 6 编码系统名称的执行属性矩阵。
