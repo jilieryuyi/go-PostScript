@@ -5204,5 +5204,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
 - [x] 增量计划归档：`docs/plans/2026-12-19-object-array-access-reference-boundaries-increment-451.md`。
 - [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
-- [ ] Push CI / Runner Diagnostic：待查询。
-- 测试提交：`e21cf6cb63361c941e63c1161755e31ed8866edc`。
+- [x] 查询最终测试提交 `82ef904412c8c8dfef98ed3d4140fb296344279e` 的 Push CI / Runner Diagnostic：未返回 workflow runs，CI 状态不可用。
+- 测试提交：`82ef904412c8c8dfef98ed3d4140fb296344279e`（补强切片共享存储断言）；`e21cf6cb63361c941e63c1161755e31ed8866edc`（初始测试）。
