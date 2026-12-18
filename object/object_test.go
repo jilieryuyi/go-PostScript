@@ -1670,3 +1670,92 @@ func TestDictionaryCopyFromDuplicateAliasesAtFullCapacity(t *testing.T) {
 		t.Fatalf("Get replaced alias = %#v found=%v err=%v", got, found, err)
 	}
 }
+
+
+func TestDictionaryAccessPermissionsApplyToCanonicalKeyAliases(t *testing.T) {
+	stringKey := Object{Kind: StringKind, Value: "access_alias"}
+	nameKey := Object{Kind: ImmediateNameKind, Value: "access_alias"}
+	integerKey := Object{Kind: IntegerKind, Value: int64(7)}
+	realKey := Object{Kind: RealKind, Value: float64(7)}
+	value := Object{Kind: IntegerKind, Value: int64(11)}
+
+	for _, mode := range []Access{ReadOnly, ExecuteOnly, NoAccess} {
+		t.Run(fmt.Sprintf("mode-%d", mode), func(t *testing.T) {
+			dictionary, err := NewDictionary(3)
+			if err != nil { t.Fatal(err) }
+			if err := dictionary.Put(stringKey, value); err != nil { t.Fatal(err) }
+			if err := dictionary.Put(integerKey, value); err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(mode); err != nil { t.Fatal(err) }
+
+			_, found, getErr := dictionary.Get(nameKey)
+			readAllowed := mode == ReadOnly
+			if readAllowed && (getErr != nil || !found) {
+				t.Fatalf("Get(name alias): found=%v err=%v", found, getErr)
+			}
+			if !readAllowed && (getErr == nil || found) {
+				t.Fatalf("Get(name alias) allowed in access mode %d", mode)
+			}
+			if _, found, getErr := dictionary.Get(realKey); readAllowed && (getErr != nil || !found) {
+				t.Fatalf("Get(real alias): found=%v err=%v", found, getErr)
+			} else if !readAllowed && getErr == nil {
+				t.Fatalf("Get(real alias) allowed in access mode %d", mode)
+			}
+
+			before := dictionary.Entries()
+			if err := dictionary.Put(nameKey, Object{Kind: IntegerKind, Value: int64(12)}); err == nil {
+				t.Fatalf("Put(name alias) allowed in access mode %d", mode)
+			}
+			if _, found, err := dictionary.Delete(realKey); err == nil || found {
+				t.Fatalf("Delete(real alias) allowed in access mode %d: found=%v err=%v", mode, found, err)
+			}
+			if !reflect.DeepEqual(dictionary.Entries(), before) {
+				t.Fatalf("denied alias mutation changed entries: got %#v want %#v", dictionary.Entries(), before)
+			}
+		})
+	}
+}
+
+func TestDictionaryCopyFromAccessPermissionsWithCanonicalAliases(t *testing.T) {
+	key := Object{Kind: StringKind, Value: "copy_access_alias"}
+	alias := Object{Kind: LiteralNameKind, Value: "copy_access_alias"}
+	value := Object{Kind: IntegerKind, Value: int64(23)}
+
+	for _, sourceMode := range []Access{ReadWrite, ReadOnly, ExecuteOnly, NoAccess} {
+		t.Run(fmt.Sprintf("source-%d", sourceMode), func(t *testing.T) {
+			source, err := NewDictionary(1)
+			if err != nil { t.Fatal(err) }
+			if err := source.Put(key, value); err != nil { t.Fatal(err) }
+			if err := source.SetAccess(sourceMode); err != nil { t.Fatal(err) }
+			destination, err := NewDictionary(1)
+			if err != nil { t.Fatal(err) }
+			before := destination.Entries()
+			err = destination.CopyFrom(source)
+			readAllowed := sourceMode == ReadWrite || sourceMode == ReadOnly
+			if readAllowed && err != nil { t.Fatalf("CopyFrom readable source: %v", err) }
+			if !readAllowed && err == nil { t.Fatalf("CopyFrom accepted source access %d", sourceMode) }
+			if readAllowed {
+				if got, found, getErr := destination.Get(alias); getErr != nil || !found || got.Value != int64(23) {
+					t.Fatalf("destination alias = %#v found=%v err=%v", got, found, getErr)
+				}
+			} else if !reflect.DeepEqual(destination.Entries(), before) {
+				t.Fatalf("failed CopyFrom changed destination: %#v", destination.Entries())
+			}
+		})
+	}
+
+	for _, destinationMode := range []Access{ReadOnly, ExecuteOnly, NoAccess} {
+		t.Run(fmt.Sprintf("destination-%d", destinationMode), func(t *testing.T) {
+			source, _ := NewDictionary(1)
+			destination, _ := NewDictionary(1)
+			if err := source.Put(key, value); err != nil { t.Fatal(err) }
+			if err := destination.SetAccess(destinationMode); err != nil { t.Fatal(err) }
+			before := destination.Entries()
+			if err := destination.CopyFrom(source); err == nil {
+				t.Fatalf("CopyFrom accepted destination access %d", destinationMode)
+			}
+			if !reflect.DeepEqual(destination.Entries(), before) {
+				t.Fatalf("failed CopyFrom mutated restricted destination: %#v", destination.Entries())
+			}
+		})
+	}
+}
