@@ -2010,3 +2010,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 保留 `>>` 字典结束符路径，不新增测试文件。
 - [ ] 本地 gofmt、Lexer 定向测试、全量测试和覆盖率：没有实际执行结果，未验证。
 - [x] CI 已检查：Go CI Run 50324065974 / Job 155234197497 与 Runner Diagnostic Run 50324065333 / Job 155234194683 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Lexer truncated octal string escapes — Increment 220
+
+- [x] 补齐字符串扫描器在 EOF 紧跟八进制转义一位、两位、三位数字时的测试覆盖。
+- [x] 新增 TestLexTruncatedOctalStringEscapesReachStableEOF 于既有 lexer/lexer_test.go，验证错误位置、输入消费、EOF 位置和重复 EOF。
+- [x] 静态审查确认现有生产逻辑符合预期；无生产代码改动，无新增测试文件。
+- [ ] 本地 gofmt、Lexer 定向测试、全量测试和覆盖率：没有实际执行结果，未验证。
+- [ ] CI 诊断待检查。
