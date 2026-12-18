@@ -24,9 +24,11 @@
 ### 2026-12-19 — Batch 1: dictionary numeric-key conformance
 - [x] Inspect current `object.Dictionary` implementation and public API.
 - [x] Confirm existing key rules: integer/real numeric equivalence, NaN rejection, signed-zero equivalence, and safe int64/float64 comparison are implemented.
-- [ ] Add consolidated tests in the `object` module for floating-point key equality and boundary behavior.
-- [ ] Run targeted and full Go tests where execution is available; record results without blocking subsequent work on CI.
-- [ ] Update status and this plan with verified outcomes.
+- [x] Add consolidated tests in `object/dictionary_test.go` for floating-point key equality and boundary behavior.
+- [ ] Execute focused and full Go test suites; the available push workflow is currently queued.
+- [x] Create and initialize the development plan and status archive.
+- CI observation: push workflow `Runner Diagnostic` run #1804 is queued; no pass/fail result is available yet.
+- Commit: `d7cd60291160f1d426ecae430860360f4fd6c00b` (dictionary floating-point tests).
 
 ## Test organization rules
 - Keep tests beside the package they exercise.
