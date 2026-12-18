@@ -3371,3 +3371,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 没有测试命令执行证据，归类为 Runner/Job 启动或日志基础设施故障，不作为代码测试失败。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI 故障不阻塞开发，Increment 325 实现及归档完成。
+
+
+### Increment 326 — 整数与实数的字典键数值相等性
+- [x] 对照 PostScript Language Reference 第三版 `eq` 语义：整数与实数可以比较，表示同一数学数值时相等。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionaryIntegerAndRealKeysShareExactNumericIdentity`，覆盖正负整数、正负零、2^53 边界、int64 最小值、非整数、相邻大整数、int64 上界及正负无穷。
+- [x] 增加 `TestDictionaryCopyFromMergesIntegerAndRealNumericAliases`，双向验证满容量目标字典的跨类型数值键替换。
+- [x] 在 `object/dictionary.go` 增加精确 int64/float64 比较：要求实数有限、无小数部分且落在 int64 可表示区间，再转换比较；避免先把任意 int64 转成 float64 导致 2^53 以上不同整数误合并。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-integer-real-key-equality-increment-326.md`。
+- [ ] 本轮 CI 尚待查询；CI 启动故障不阻塞开发。
+
+- 测试提交：`b62374213ca85a80544fb17edc545ca9b95f64a5`。
+- 实现提交：`ef49f8987f822562423df79f507e5cb62a6d2564`。
