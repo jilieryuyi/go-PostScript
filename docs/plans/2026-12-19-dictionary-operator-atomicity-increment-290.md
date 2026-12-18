@@ -45,3 +45,5 @@ Do not claim gofmt or tests pass without execution evidence. CI failures without
 - No evidence that gofmt or Go tests were actually executed.
 
 - Follow-up source hygiene: corrected import-block newline formatting in the two touched test files; commits `1154f0a8f6f3ead8a64efae238e256126061e8dc` and `db95f57cc965b19aa286447a748976f2a829da4e`.
+
+- Final CI check after import correction: Go CI run `50351315901`, job `155329034831`, and Runner Diagnostic run `50351315822`, job `155329034677`, both failed with null steps/log URLs; no test or formatting execution evidence.
