@@ -229,3 +229,12 @@
 - Runner Diagnostic Run `50293860269` (#1256), Job `155130523737`: completed / failure; `steps=null`.
 - No step output was available. The CI state does not establish whether tests executed or whether this change passed.
 - Focused Parser test, repository-wide gofmt, `go test ./...`, and Lexer / Parser coverprofiles remain unexecuted. The 100.0% target remains unmeasured and unaccepted.
+
+
+## 2026-12-18 — ParseSource syntax error contract increment 116
+
+- 检查现有 ParseSource 语法错误集成用例，确认其原先只断言错误类型。
+- 扩展该用例，断言未闭合数组 `[1` 的错误位置为偏移 2、第一行第三列，消息为 `unterminated composite; expected ]`。
+- 测试仍集中在 `parser/parser_test.go` 的 `TestParseSourceEndToEnd` 内，无新增测试文件。
+- 通过源码核对 `parseComposite` 在 EOF 时调用 `endPosition` 返回 EOF token 起点；没有运行 Go 测试，不报告通过。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-116.md`。
