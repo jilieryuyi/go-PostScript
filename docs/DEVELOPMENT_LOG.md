@@ -1561,3 +1561,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 vm/execution.go：ExecutionStack、Interpreter 与对象程序执行循环；过程按源码顺序展开，可执行名称分派运算符或通过字典栈解析。
 - 在既有 vm/vm_test.go 增加过程顺序、字典名称解析、字面名称、未定义名称、预算耗尽和执行栈边界测试。
 - 新增增量计划归档。未执行 Go 测试、gofmt、race、vet、fuzz 或 coverprofile；CI 故障继续按要求不阻塞源码推进。
+
+
+## 2026-12-18 — VM dictionary operators increment 78
+
+- 扩展 vm/operator.go，新增 dict / def / begin / end / currentdict / load；实现字典创建、当前字典定义、字典栈作用域、当前字典读取和字典查找。
+- 在既有 vm/vm_test.go 增加正常路径、容量、类型错误、栈下溢和失败时操作数保持测试；没有增加测试文件。
+- 新增 Increment 78 计划归档。当前未执行 Go 测试、格式化、race、vet、fuzz 或覆盖率采集，不宣称通过。
