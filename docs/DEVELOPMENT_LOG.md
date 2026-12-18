@@ -4913,3 +4913,13 @@
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
 
 - Increment 509 CI: Go CI Run 50413384084 and Runner Diagnostic Run 50413384105 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local gofmt and Go tests remain unexecuted.
+
+### Increment 510 — Dictionary CopyFrom alias and capacity invariants
+- Added TestDictionaryCopyFromAliasAndCapacitySemantics in object/dictionary_test.go.
+- Covered source/destination sharing an Array payload and verified both keys retain the same pointer after CopyFrom.
+- Covered CopyFrom(dictionary) as a no-op, including a self-reference.
+- Covered replacement at full capacity, over-capacity merge rejection with unchanged destination contents/order, and zero-capacity copy/insert behavior.
+- Covered Delete with retained Entries snapshots and returned aliases; external references remain usable after removal.
+- Reused object/dictionary_test.go; no new test file and no production changes.
+- Plan: docs/plans/2026-12-19-dictionary-copyfrom-alias-capacity-increment-510.md.
+- Local gofmt and Go tests have not been executed; no test pass is claimed.
