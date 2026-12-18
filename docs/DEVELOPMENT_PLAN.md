@@ -1244,3 +1244,10 @@
 - [x] Avoided duplicate tests and extra test files; no production change was warranted.
 - [x] Archived this audit in `docs/plans/2026-12-18-lexer-plrm-system-name-domain-increment-232.md`.
 - [ ] Local formatting, tests, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
+
+### Increment 233 — resolver-aware source parsing lexical failure
+- [x] Added an end-to-end Parser test for a complete BOS payload followed by an unterminated string.
+- [x] Verified resolver calls for both BOS system-name references (indices 7 and 8), nil Program on failure, and exact `*lexer.LexError` type / position / message preservation.
+- [x] Kept the test in `parser/parser_test.go`; no new test file or production change.
+- [x] Archived plan: `docs/plans/2026-12-18-parser-resolver-source-error-increment-233.md`.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, Race / Vet, and coverage remain unexecuted.
