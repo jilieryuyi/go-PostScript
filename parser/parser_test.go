@@ -7042,8 +7042,16 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		if program != nil {
 			t.Fatalf("program = %#v, want nil on syntax error", program)
 		}
-		if _, ok := err.(*SyntaxError); !ok {
-			t.Fatalf("error type = %T, want *SyntaxError", err)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("error type = %T (%v), want *SyntaxError", err, err)
+		}
+		wantPosition := (lexer.Position{Offset: 2, Line: 1, Column: 3})
+		if syntaxErr.Position != wantPosition {
+			t.Errorf("syntax error position = %+v, want %+v", syntaxErr.Position, wantPosition)
+		}
+		if syntaxErr.Message != "unterminated composite; expected ]" {
+			t.Errorf("syntax error message = %q, want %q", syntaxErr.Message, "unterminated composite; expected ]")
 		}
 	})
 }
