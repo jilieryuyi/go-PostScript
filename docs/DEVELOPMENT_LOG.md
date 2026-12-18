@@ -644,3 +644,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Runner Diagnostic 改为手动触发；Go CI 加入 Go 源码 / 模块 / workflow 路径过滤和同 ref 并发取消，减少文档提交及重复工作流产生的无效 Job。
 - workflow commits：`98be569`、`8d1376d`、`0d90d93`。最新自动 Go CI Run `50187775092` 的 Job `154776902780` 仍在 steps 为空时失败，故这轮仍没有实际 Go 测试或覆盖率数据。
 - 没有修改 Lexer/Parser 实现或测试用例；覆盖率保持未测量，不能宣称达到 100%。待 Runner 恢复后仍按真实 coverprofile 定向补齐。
+
+
+## 2026-12-18 — main HEAD de1d212：本轮解析覆盖率执行通道复核
+
+- 本轮基线为 `main` HEAD `de1d212996d8e635062d6711abb3062ecd207966`；仓库默认分支为 `main`，连接权限具备 push/admin。工作树结构中 Lexer 与 Parser 的测试仍分别集中在 `lexer/lexer_test.go`、`parser/parser_test.go`，未新增分散测试文件。
+- 复核当前实现、测试布局及 CI：Go CI 配置了 `go test ./...`、Lexer/Parser 独立 coverprofile、100.0% 语句覆盖率门禁、Race、Fuzz、Vet。最近的 CI 失败记录仍发生在 runner 分配/步骤启动前；当前 HEAD 的最近提交为文档变更，按 CI paths 过滤规则不会触发代码验证工作流，因此不能把“没有新 run”解释为测试通过。
+- 本轮再次尝试从 GitHub 克隆 main 到本地执行，失败于当前执行环境无法解析 `github.com`（DNS）；没有本地源码工作树。未执行 `go test`、`go tool cover`、Race、Fuzz 或 Vet，也没有取得新的 coverage artifact。
+- Lexer / Parser 语句覆盖率仍为**未测量**，100% 目标未验收。测试声明数量和 CI YAML 中存在门禁均不能替代真实执行结果。
+- 按“覆盖率证据优先”原则，本轮不对解析器实现做猜测性修改，也不堆叠无法验证的测试。恢复 Runner 或本地 GitHub 网络后，第一步执行全量测试及两个包独立 coverprofile；随后依据 `go tool cover -func` 的真实未覆盖语句，在现有两个模块测试文件中集中补齐。
