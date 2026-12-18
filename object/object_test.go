@@ -5060,3 +5060,96 @@ func TestDictionaryCopyFromNumericExtremeBoundariesAndInvalidNaNAreAtomic(t *tes
 		t.Fatalf("destination storage changed after NaN rejection: len=%d cap=%d", len(destination.entries), cap(destination.entries))
 	}
 }
+
+
+func TestDictionaryCopyFromSignedZeroAliasesFailureDeleteRetryLifecycle(t *testing.T) {
+	destination, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	positiveZero := Object{Kind: RealKind, Value: float64(0)}
+	negativeZero := Object{Kind: RealKind, Value: math.Copysign(0, -1)}
+	integerZero := Object{Kind: IntegerKind, Value: int64(0)}
+	local := Object{Kind: LiteralNameKind, Value: "local"}
+	anchor := Object{Kind: LiteralNameKind, Value: "anchor"}
+	incoming := Object{Kind: LiteralNameKind, Value: "incoming"}
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(key Object, n int64) Entry { return Entry{Key: key, Value: value(n)} }
+	assertEntries := func(label string, dictionary *Dictionary, want ...Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+	}
+
+	if err := destination.Put(negativeZero, value(1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(local, value(2)); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(anchor, value(3)); err != nil {
+		t.Fatal(err)
+	}
+	// A legacy source snapshot may contain all three representations of zero.
+	// The first key retains the source's canonical position; the last value wins.
+	source.entries = []Entry{
+		entry(integerZero, 10),
+		entry(incoming, 20),
+		entry(positiveZero, 11),
+		entry(negativeZero, 12),
+	}
+	before := destination.Entries()
+	backing := &destination.entries[0]
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom with one new key beyond capacity unexpectedly succeeded")
+	}
+	assertEntries("after capacity failure", destination, before...)
+	if &destination.entries[0] != backing || destination.Len() != 3 || destination.Capacity() != 3 {
+		t.Fatalf("destination storage/size changed after failure: len=%d cap=%d", destination.Len(), cap(destination.entries))
+	}
+	for label, key := range map[string]Object{"integer zero": integerZero, "positive zero": positiveZero, "negative zero": negativeZero} {
+		got, found, err := destination.Get(key)
+		if err != nil || !found || got.Value != int64(1) {
+			t.Fatalf("%s after failed copy = %#v found=%v err=%v, want original value", label, got, found, err)
+		}
+	}
+
+	deleted, found, err := destination.Delete(positiveZero)
+	if err != nil || !found || deleted.Value != int64(1) {
+		t.Fatalf("Delete(+0) = %#v found=%v err=%v", deleted, found, err)
+	}
+	// Delete through any zero alias removes the one stored identity; retry now
+	// fits exactly, and source alias deduplication still picks the last value.
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom after freeing zero slot: %v", err)
+	}
+	assertEntries("after successful retry",
+		destination, entry(local, 2), entry(anchor, 3), entry(integerZero, 12), entry(incoming, 20))
+	if destination.Len() != destination.Capacity() {
+		t.Fatalf("Len/Capacity after retry = %d/%d, want exact capacity", destination.Len(), destination.Capacity())
+	}
+	for label, key := range map[string]Object{"integer zero": integerZero, "positive zero": positiveZero, "negative zero": negativeZero} {
+		got, found, err := destination.Get(key)
+		if err != nil || !found || got.Value != int64(12) {
+			t.Fatalf("%s after retry = %#v found=%v err=%v, want 12", label, got, found, err)
+		}
+	}
+
+	// A later source round begins with negative zero; destination's retained
+	// Integer(0) key representation and position must remain unchanged.
+	source.entries = []Entry{
+		entry(negativeZero, 30),
+		entry(integerZero, 31),
+		entry(positiveZero, 32),
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("repeated zero-alias replacement: %v", err)
+	}
+	assertEntries("after repeated zero-alias replacement",
+		destination, entry(local, 2), entry(anchor, 3), entry(integerZero, 32), entry(incoming, 20))
+}
