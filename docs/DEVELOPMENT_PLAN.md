@@ -2250,3 +2250,13 @@
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified.
 - [x] Archive plan at docs/plans/2026-12-19-dictionary-repeated-numeric-alias-copy-increment-368.md.
 - [x] CI Go run 50377772537 and Runner Diagnostic run 50377772441 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
+
+
+## Increment 369 — Dictionary numeric extreme CopyFrom boundaries
+- [x] Audit existing Integer/Real equality, CopyFrom aliases, and NaN validation coverage.
+- [x] Add grouped regression test to object/object_test.go (no new test file).
+- [x] Cover MinInt64/-2^63 aliasing, 2^53 versus 2^53+1 distinction, and MaxInt64 versus +2^63 distinction through CopyFrom.
+- [x] Verify exact-capacity merge and atomic rejection of NaN source keys, including backing storage stability.
+- [ ] gofmt, focused Dictionary tests, and go test ./... remain unexecuted/unverified.
+- [x] Archive plan: docs/plans/2026-12-19-dictionary-numeric-extreme-copy-boundaries-increment-369.md.
+- [ ] Record CI outcome and runner diagnosis.
