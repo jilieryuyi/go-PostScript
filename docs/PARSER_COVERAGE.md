@@ -103,3 +103,12 @@
 - Reused the existing Parser test file/function; no production changes or new test files.
 - Plan: docs/plans/2026-12-18-parser-coverage-increment-106.md.
 - Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 107 — mixed empty/shared-cycle references and depth retry
+
+- Extended the existing path-restoration test with an empty-array sibling, two nested wrappers to one shared self-cycle, and a direct reference to that cycle.
+- Verified maxDepth 3 rejects a wrapped cycle-closing node and restores caller-owned true/false path entries exactly; retrying the same graph/map at maxDepth 4 preserves the empty array and finitely closes all three cycle paths.
+- Reused the existing Parser test file/function; no production changes or new test files.
+- Plan: docs/plans/2026-12-18-parser-coverage-increment-107.md.
+- Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
