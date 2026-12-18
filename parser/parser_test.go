@@ -11216,3 +11216,40 @@ func TestParseSourceWithSystemNameResolverBOSByteOrderEquivalence(t *testing.T) 
 		})
 	}
 }
+
+// TestParseSourceBOSInlineUTF8PayloadMetadata verifies inline name and string
+// offsets/byte lengths survive binary decoding and AST construction.
+func TestParseSourceBOSInlineUTF8PayloadMetadata(t *testing.T) {
+	name := []byte("é")
+	value := []byte("🙂")
+	payload := make([]byte, 16)
+	payload[0] = 0x83 // executable Type 3 name
+	binary.BigEndian.PutUint16(payload[2:4], uint16(len(name)))
+	binary.BigEndian.PutUint32(payload[4:8], 16)
+	payload[8] = 5 // literal Type 5 string
+	binary.BigEndian.PutUint16(payload[10:12], uint16(len(value)))
+	binary.BigEndian.PutUint32(payload[12:16], 18)
+	payload = append(payload, name...)
+	payload = append(payload, value...)
+	source := []byte{128, 2, 0, 0}
+	binary.BigEndian.PutUint16(source[2:4], uint16(4+len(payload)))
+	source = append(source, payload...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("program = %#v, want two top-level nodes", program)
+	}
+	nameNode, stringNode := program.Nodes[0], program.Nodes[1]
+	if nameNode.Kind != AtomNode || nameNode.Token.Kind != lexer.Name || nameNode.Token.Value != string(name) || !nameNode.Executable {
+		t.Errorf("inline UTF-8 name node = %#v, want executable Name %q", nameNode, string(name))
+	}
+	if stringNode.Kind != AtomNode || stringNode.Token.Kind != lexer.String || stringNode.Token.Value != string(value) || stringNode.Executable {
+		t.Errorf("inline UTF-8 string node = %#v, want literal String %q", stringNode, string(value))
+	}
+	if nameNode.Token.Start.Offset != 0 || stringNode.Token.Start.Offset != 0 {
+		t.Errorf("BOS child source starts = %d and %d, want BOS start offset 0", nameNode.Token.Start.Offset, stringNode.Token.Start.Offset)
+	}
+}
