@@ -2449,3 +2449,14 @@
 - The Go CI and Runner Diagnostic workflows for test commit `55c34613bb624c9132eeb19d0b1bd6082416776e` both completed with failure.
 - Each workflow job returned an empty step list. The available evidence does not establish a root cause; no attribution to source code or runner infrastructure is made.
 - gofmt, the focused constructor regression, and `go test ./...` remain unexecuted/unverified. CI failure does not block continued development.
+
+
+### Increment 298 — Execute context integrity
+- Audited `Interpreter.Execute`: malformed operand/dictionary stack state was not rejected before execution; registered operator callbacks could replace core stack pointers and leave the ExecutionContext pointing at unrelated stack objects.
+- Added preflight validation for OperandStack, DictionaryStack entries, and permanent dictionary metadata.
+- Captured core stack identities and restore them on all exits. Replacing a core stack pointer is now an execution integrity error, detected before subsequent work and by deferred cleanup if the replacing operator is the final object.
+- Retained dictionary-entry rollback on execution errors. Operand contents and execution budget/step counters are intentionally not reset.
+- Added `TestExecutePreflightAndCoreStackPointerIntegrity` to existing `vm/vm_test.go`, covering malformed context rejection, malicious/custom operator stack replacement, pointer restoration, execution-stack cleanup, and interpreter reuse. No new test file.
+- Plan: `docs/plans/2026-12-19-execute-context-integrity-increment-298.md`.
+- Production commit: `a117b2985583584ff9038179dc7f5b71e5aa774c`; test commits: `b0e5ca91770e4a309666eb7b844034d6c8eb01af`, `96a9ab36c55e30ee97e2ef9a35686c2974260cf1`.
+- Validation: source diffs inspected; gofmt and Go tests not executed. Go CI and Runner Diagnostic failed for both test commits; job summaries were empty and the cause remains unknown. CI failure is non-blocking.
