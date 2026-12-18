@@ -4810,3 +4810,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-overlap-name-alias-increment-424.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI Run 50393550782 与 Runner Diagnostic Run 50393550810 均 completed/failure；Go CI Job 155477524106、Runner Job 155477522699 均 steps=null，未取得 Go 测试日志。无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
+
+
+### Increment 425 — Dictionary CopyFrom 自复制存储稳定性
+- [x] 审查现有自复制测试及 CopyFrom 的同对象提前返回逻辑，确认仅验证条目内容，未直接验证底层存储身份和切片容量。
+- [x] 在 object/object_test.go 新增 TestDictionaryCopyFromSelfCopyPreservesEntryStorage。
+- [x] 验证自复制后条目快照、切片长度、容量和底层数组地址均保持不变。
+- [x] 测试集中在既有 object/object_test.go；无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-self-storage-increment-425.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
