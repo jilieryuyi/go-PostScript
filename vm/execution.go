@@ -95,15 +95,6 @@ func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
 }
 
 
-func normalizeRuntimeObject(value object.Object) object.Object {
-	if value.Kind == object.StringKind {
-		if text, ok := value.Value.(string); ok {
-			value.Value = object.StringFromText(text)
-		}
-	}
-	return value
-}
-
 // scheduleObject schedules an object for execution. Procedures and executable
 // arrays expand onto the execution stack; other objects are dispatched normally.
 func scheduleObject(stack *ExecutionStack, value object.Object) error {
@@ -111,7 +102,7 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 	case object.ProcedureKind:
 		return pushExecutionObjects(stack, value.Children)
 	case object.ArrayKind:
-		if !value.Executable { return stack.Push(value) }
+		if !value.Executable { return stack.Push(normalizeRuntimeObject(value)) }
 		if value.Children != nil || value.Value == nil { return pushExecutionObjects(stack, value.Children) }
 		if array, ok := value.Value.(*object.Array); ok && array != nil {
 			values, err := array.Values()
