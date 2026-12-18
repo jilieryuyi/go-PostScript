@@ -1,3 +1,8 @@
+## 2026-12-18 — Go CI Run #1357
+
+- 测试提交 `fc59ed7da7ab634f5dec36034e6057f4bcac81f6` 对应 Go CI Run #1357（`50244910903`），Job `154966110677` failure。
+- Jobs API 未提供 steps 和 logs URL（`steps=null`、`logs_url=null`），因此无法证明测试启动；不将其计作源码测试失败或测试通过。
+
 ## 2026-12-18 — Binary Lexer signed boundary tests
 
 - 静态审计 `lexer/binary.go`：二进制 primitive token 分派、BOS normal/extended header、对象记录类型及字段、名称/字符串 payload 偏移、数组引用边界、system-name resolver 与 opaque payload CRLF 位置推进。
