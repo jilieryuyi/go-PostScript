@@ -1,15 +1,15 @@
 # Increment 238 — BOS inline payload metadata through ParseSource
 
-## Goal
-Add an end-to-end regression test that proves BOS inline name/string offsets and byte lengths survive binary decoding and AST construction, including multibyte UTF-8 payloads.
+## Completed
+- [x] Reviewed existing direct Parser UTF-8 byte-length tests and Lexer BOS inline payload decoding; this increment adds the missing public source-to-AST integration case.
+- [x] Added `TestParseSourceBOSInlineUTF8PayloadMetadata` to `parser/parser_test.go`.
+- [x] Fixture includes an executable Type 3 inline UTF-8 name (`é`, 2 bytes) and a literal Type 5 inline UTF-8 string (`🙂`, 4 bytes), with explicit payload offsets and byte lengths.
+- [x] Asserted resulting AST node/token kinds, exact UTF-8 values, and executable/literal semantics.
+- [x] No production changes and no additional test files.
 
-## Planned work
-- [ ] Review current direct Parser metadata tests and Lexer record decoding to avoid duplicating unit-level coverage.
-- [ ] Build one normal BOS source with a Type 3 inline UTF-8 name and a Type 5 inline UTF-8 string, using explicit payload offsets and byte lengths.
-- [ ] Parse through `ParseSource`; assert both AST token kinds, exact values, and source positions / execution attributes.
-- [ ] Keep test in `parser/parser_test.go`; no production change or additional test file unless a real defect is exposed.
-- [ ] Update plan, development plan/status/log, and Parser coverage.
-- [ ] Check available CI status and report validation accurately.
+## Validation
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage were not executed; no pass is claimed.
+- [ ] CI status for the latest documentation commit remains to be checked.
 
 ## Status
-In progress.
+Implementation and documentation complete; runtime validation remains pending.
