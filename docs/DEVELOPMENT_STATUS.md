@@ -1044,3 +1044,13 @@
 - 现有测试已覆盖本轮审查矩阵，测试继续集中于 `lexer/lexer_test.go`；未发现可确认的独立缺口，未修改生产代码或增加重复测试。
 - 重试 Go CI Run #`50247640987`（attempt 2）和 Runner Diagnostic Run #`50247640932`（attempt 2）均 failure、steps=null；未执行 Go 命令、未产生 coverage artifact。
 - Lexer / Parser 100% 仍未实测、未验收。
+
+
+## 2026-12-18 — Parser Token 契约与混合嵌套边界增量 10
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-10.md`。
+- 静态审查 Parser Token Kind / payload 类型契约、普通复合对象与 BOS / Homogeneous Array 混合嵌套、节点顺序和执行属性。
+- 复核复合结构 cursor rollback / commit、depth 恢复、EOF / trailing Token / missing EOF 和错误位置。
+- 现有测试已覆盖本轮审查矩阵，测试继续集中于 `parser/parser_test.go`；未发现可确认的独立缺口，未修改生产代码或增加重复测试。
+- 重试 Go CI Run #`50247879581` 与 Runner Diagnostic Run #`50247879611` 后，Job 均 failure 且 steps=null；未执行 Go 命令，无 coverage artifact。
+- Lexer / Parser 100% 仍未实测、未验收。
