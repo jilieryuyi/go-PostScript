@@ -3662,3 +3662,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤和日志，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，验证未确认。
 - [x] Runner 基础设施故障不阻塞开发，已记录。
+
+
+### Increment 341 — 循环引用与跨类型嵌套身份
+- [x] 覆盖 Dictionary 双向循环引用和共享修改。
+- [x] 覆盖 CopyFrom 保留循环图的嵌套引用身份。
+- [x] 覆盖 Array / Procedure Children 中嵌套 Dictionary 指针身份。
+- [x] 测试集中在 `object/object_test.go`，未新增文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-dictionary-cyclic-reference-increment-341.md`。
+- 测试提交：`8e6c307c`（含前序测试提交 `65470ae6`）。
