@@ -8599,3 +8599,31 @@ func TestParseBOSArrayExecutableAttributesRemainLocal(t *testing.T) {
 			wrapper.Executable, rootArray.Executable, nestedArray.Executable, executable.Executable)
 	}
 }
+
+
+// TestBinaryObjectNodeCycleClosurePreservesArrayExecutableAttribute ensures
+// cycle detection truncates expansion without replacing the closing record's
+// own array kind or executable attribute.
+func TestBinaryObjectNodeCycleClosurePreservesArrayExecutableAttribute(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Executable: false, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		},
+	}
+	path := make(map[int]bool)
+	root, err := binaryObjectNode(seq, 0, path, 1, lexer.Position{}, lexer.Position{}, 4)
+	if err != nil {
+		t.Fatalf("binaryObjectNode() error = %v", err)
+	}
+	if root.Kind != ArrayNode || root.Executable || len(root.Children) != 1 {
+		t.Fatalf("root array = %#v, want literal array with one child", root)
+	}
+	closing := root.Children[0]
+	if closing.Kind != ArrayNode || !closing.Executable || len(closing.Children) != 0 {
+		t.Fatalf("cycle-closing array = %#v, want executable finite leaf array", closing)
+	}
+	if len(path) != 0 {
+		t.Fatalf("reference path after successful cycle closure = %#v, want empty path", path)
+	}
+}
