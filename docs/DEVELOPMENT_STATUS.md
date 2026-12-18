@@ -5175,3 +5175,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI Job `155498183333`、Runner Job `155498183303` 均返回 `steps=null`、`logs_url=null`，无法判断测试是否执行及失败原因。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - CI 失败不阻塞后续增量开发。
+
+
+### Increment 450 — 混合复合循环引用与访问权限边界
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryCopyFromMixedCompositeCyclesAndAccess`。
+- [x] 覆盖直接 Dictionary 值、Array 元素、Procedure.Children 中重复指向同一 peer/source 的引用关系。
+- [x] 验证 CopyFrom 后 direct/Array/Procedure 路径保持原始指针身份，peer 修改可通过各路径观察，peer 回边仍指向 source。
+- [x] 验证 ExecuteOnly 源、ReadOnly 目标和 ExecuteOnly 自复制均被拒绝。
+- [x] 验证访问拒绝时目标成员未发生部分修改。
+- [x] 测试集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-dictionary-mixed-cycles-access-increment-450.md`。
+- [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：待查询。
+- 测试提交：`e4610ca8f2cdf16e5a698145a1514c9b09184cd7`（容量修正）；`f9c2662741691531a3c4b84316a5b3bc70b4afdf`（测试实现）。
