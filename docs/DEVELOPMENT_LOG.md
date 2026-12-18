@@ -1480,3 +1480,12 @@
 - Appending within each zero-length view's capacity must be visible through the overlapping cloned view while leaving the caller-owned backing array unchanged.
 - No production-code change and no new test file. Plan: docs/plans/2026-12-18-parser-zero-length-slice-view-aliasing-increment-212.md.
 - Local gofmt and Go tests were not executed: the environment could not resolve github.com to clone the repository. Test status remains unverified; no pass is claimed. CI availability does not block the next increment.
+
+
+### Increment 213 — Parser nil and empty slice snapshot semantics
+
+- Reviewed the nil and non-nil zero-capacity branches for []any and []byte in cloneTokenValueWithSeen. Zero-capacity slices are not registered as backing-storage regions, but the explicit nil branches and make-based non-nil branches should preserve nilness.
+- Added TestNewPreservesNilAndEmptySliceSemantics to the existing parser/parser_test.go. It verifies nil and non-nil empty []any and []byte values, their zero len/cap, and that the caller-owned root graph remains unchanged.
+- No production-code change and no new test file. The implementation branches appear consistent with the asserted contract; executable validation is still required.
+- Plan: docs/plans/2026-12-18-parser-nil-empty-slice-snapshot-increment-213.md.
+- Local gofmt, focused tests, go test ./..., Race, Vet, and coverage were not executed in this turn; test status remains unverified and no pass is claimed.
