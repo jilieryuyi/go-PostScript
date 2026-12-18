@@ -2423,3 +2423,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖 VM 的 get/put/known/undef 对多种键类型的统一处理，以及复合键拒绝时操作数不被消费。
 - [x] 覆盖字典与数组混合参数执行 copy 时的错误和操作数保留。
 - [ ] 测试尚未实际运行：本地有 Go 1.23.2，但没有项目检出目录；GitHub Go CI run 50338398057、Runner Diagnostic run 50338398077 均在 steps=0 时失败。
+
+
+### Increment 260 — 字典栈操作符语义
+- [x] `load` 不再额外限制为 LiteralName，改由 DictionaryStack.Lookup/Dictionary.Get 统一验证标量键并执行访问权限检查。
+- [x] 增加 string、integer、boolean 键的 load 测试，以及未定义键、复合键错误和操作数保留测试。
+- [x] 增加嵌套 ExecuteOnly/NoAccess 字典对 load/where/store 查找的阻断测试。
+- [x] 增加 where 操作数栈溢出原子性、零容量 dict、length/maxlength 动态值、undef 后长度、begin 字典栈溢出测试。
+- [ ] Go 格式与测试尚待 CI Runner 实际执行验证。
