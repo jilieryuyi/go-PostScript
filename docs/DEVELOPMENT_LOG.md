@@ -42,3 +42,10 @@
 - 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-100.md`。
 - 尚无本地 Go 测试、gofmt 或 coverage profile 实际执行结果；100.0% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Increment 100 CI 复核
+
+- Runner Diagnostic Run `50288962512`（#1228），Job `155113971978`：failure，Jobs API 返回 `steps=null`、`logs_url=null`；单独查询 steps 为空数组。
+- Go CI Run `50288962617`（#1614），Job `155113972337`：failure，Jobs API 返回 `steps=null`、`logs_url=null`；单独查询 steps 为空数组。
+- 两个 Job 均未暴露 Go 命令步骤或测试输出，不能据此认定测试失败或通过；本轮测试执行状态为未验证，CI Runner 故障不阻塞后续开发。
