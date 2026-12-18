@@ -5427,3 +5427,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 实现状态：已完成；本地验证状态：未执行；CI 状态：Go CI 失败（原因不可确认），Runner Diagnostic 排队中。
 
 - Increment 465 提交：`2646a670196c40c1417e6306c8c283c11215274b`。
+
+
+## 2026-12-19 — Increment 466: ArrayFrom 兄弟复合对象 Children 共享关系
+
+- [x] 检查 ArrayFrom 实现及 Increment 465 覆盖。
+- [x] 确认多个顶层复合对象共享同一 Children 底层存储的关系缺少直接测试。
+- [x] 在 `object/object_test.go` 增加 `TestArrayFromPreservesSharedChildrenAcrossSiblingObjects`。
+- [x] 验证通过 Array 根对象修改 Children 后 Procedure 兄弟对象可见。
+- [x] 验证反向通过 Procedure 修改 Children 后 Array 根对象可见。
+- [x] 验证替换调用方外层输入槽位不影响 ArrayFrom 已复制的根对象。
+- [x] 测试集中在既有文件；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-sibling-children-alias-increment-466.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：待执行，验证未确认。
+- [ ] 查询本次提交 Push CI；CI 失败不阻塞后续开发。
+- 实现状态：已完成；验证状态：待执行。

@@ -375,6 +375,44 @@ func TestArrayFromCopiesOuterSlotsAndSharesCompositeChildren(t *testing.T) {
 	}
 }
 
+func TestArrayFromPreservesSharedChildrenAcrossSiblingObjects(t *testing.T) {
+	shared := []Object{
+		{Kind: IntegerKind, Value: int64(1)},
+		{Kind: IntegerKind, Value: int64(2)},
+	}
+	input := []Object{
+		{Kind: ArrayKind, Children: shared},
+		{Kind: ProcedureKind, Children: shared},
+	}
+	array := ArrayFrom(input)
+
+	// ArrayFrom copies the outer slots but must preserve the alias graph
+	// between nested Children slices belonging to different root objects.
+	left, err := array.Get(0)
+	if err != nil { t.Fatal(err) }
+	right, err := array.Get(1)
+	if err != nil { t.Fatal(err) }
+	left.Children[0].Value = int64(10)
+	if got, err := array.Get(1); err != nil || got.Children[0].Value != int64(10) {
+		t.Fatalf("sibling Children did not retain shared backing storage: %#v, err=%v", got, err)
+	}
+
+	right.Children[1] = Object{Kind: BooleanKind, Value: true}
+	if got, err := array.Get(0); err != nil || got.Children[1].Kind != BooleanKind || got.Children[1].Value != true {
+		t.Fatalf("reverse sibling Children mutation was not shared: %#v, err=%v", got, err)
+	}
+
+	// Replacing caller-owned outer slots must not replace either copied root.
+	input[0] = Object{Kind: NullKind}
+	input[1] = Object{Kind: NullKind}
+	for index, wantKind := range []Kind{ArrayKind, ProcedureKind} {
+		got, err := array.Get(index)
+		if err != nil || got.Kind != wantKind {
+			t.Fatalf("Array.Get(%d) after input replacement = %#v, err=%v; want kind %v", index, got, err, wantKind)
+		}
+	}
+}
+
 func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)
