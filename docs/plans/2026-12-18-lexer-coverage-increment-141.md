@@ -14,3 +14,10 @@ Branch: main
 ## Verification boundary
 
 No Go command has been executed for this increment at planning time. CI failures without usable job steps/logs do not establish source-test failures. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+## Verification update
+
+Go CI Run 50301064573 (#1672), Job 155154912324, and Runner Diagnostic Run 50301064576 (#1286), Job 155154911663, both completed with failure but returned no steps and no logs_url. Both workflows target test commit `ac3155ef9cc4603c70ffa882635ce422bf0fe367`. This does not establish a Go test failure. gofmt, focused Lexer tests, `go test ./...`, and coverprofiles were not executed in the available environment.
+
+Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
