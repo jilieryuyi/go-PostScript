@@ -61,7 +61,9 @@ func (d *Dictionary) Capacity() int {
 	return d.capacity
 }
 
-// Entries returns a detached snapshot of the insertion-ordered pairs.
+// Entries returns a detached snapshot of the insertion-ordered entry slice.
+// Object values are copied shallowly: composite payloads such as Children slices
+// retain their backing storage so shared composite-object relationships are preserved.
 func (d *Dictionary) Entries() []Entry {
 	if d == nil {
 		return nil
