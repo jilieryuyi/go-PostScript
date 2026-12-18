@@ -1315,3 +1315,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：8e5b640457cb5350b10f6ce12839c08aad4310f2；计划提交：84d3118b9511f0c555ed7881fbfbd688e1320220。
 
 - 测试代码提交后复核发现生成的换行转义问题，已在提交 5850ed0e、ebc79c19 修正；再次读取仓库确认测试函数中的源码换行正常。Go 编译和测试仍未执行。
+
+
+## 2026-12-18 BOS fixed-point scale matrix — Increment 174
+
+- [x] 新增 BOS 固定点实数全矩阵测试：scale 1–31 × 五个有符号尾数边界 × 四种 token / 字节序变体，共 620 个子测试。
+- [x] 校验解码结果等于 math.Ldexp、输出为 float64、对象数量正确且保留 scale 元数据。
+- [x] 测试集中在 lexer/lexer_test.go，复用 bosObject；无新增测试文件及生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-fixed-point-scale-matrix-increment-174.md。
+- [ ] gofmt、Lexer 定向测试、全量测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- 测试提交：b2d2cd66fe2b76652b34948d1d63168fec34fcb0、57f3f3ab780dc21d095b6be2d1b1c327b18f7144；计划提交：a76342b170bc519914663887fe1877a45bbace85。
