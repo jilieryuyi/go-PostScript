@@ -95,6 +95,9 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("stopped", operatorStopped)
 	_ = registry.Register("array", operatorArray)
 	_ = registry.Register("length", operatorLength)
+	_ = registry.Register("maxlength", operatorMaxLength)
+	_ = registry.Register("known", operatorKnown)
+	_ = registry.Register("undef", operatorUndef)
 	_ = registry.Register("get", operatorGet)
 	_ = registry.Register("put", operatorPut)
 	_ = registry.Register("aload", operatorAload)
@@ -658,6 +661,10 @@ func integerOperand(value object.Object, operator string) (int64, error) {
 
 func arrayLength(value object.Object) (int, error) {
 	switch value.Kind {
+	case object.DictionaryKind:
+		dictionary, ok := value.Value.(*object.Dictionary)
+		if !ok || dictionary == nil { return 0, fmt.Errorf("vm: dictionary has malformed payload %T", value.Value) }
+		return dictionary.Len(), nil
 	case object.ArrayKind:
 		if array, ok := value.Value.(*object.Array); ok {
 			if array == nil { return 0, fmt.Errorf("vm: nil array payload") }
@@ -697,29 +704,77 @@ func operatorLength(c *ExecutionContext) error {
 	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(n)})
 }
 
+func operatorMaxLength(c *ExecutionContext) error {
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	if value.Kind != object.DictionaryKind { return fmt.Errorf("vm: maxlength requires a dictionary") }
+	dictionary, ok := value.Value.(*object.Dictionary)
+	if !ok || dictionary == nil { return fmt.Errorf("vm: maxlength has malformed dictionary payload %T", value.Value) }
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(dictionary.Capacity())})
+}
+
+func operatorKnown(c *ExecutionContext) error {
+	key, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	container, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	if container.Kind != object.DictionaryKind { return fmt.Errorf("vm: known requires a dictionary") }
+	dictionary, ok := container.Value.(*object.Dictionary)
+	if !ok || dictionary == nil { return fmt.Errorf("vm: known has malformed dictionary payload %T", container.Value) }
+	_, found, err := dictionary.Get(key)
+	if err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: found})
+}
+
+func operatorUndef(c *ExecutionContext) error {
+	key, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	container, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	if container.Kind != object.DictionaryKind { return fmt.Errorf("vm: undef requires a dictionary") }
+	dictionary, ok := container.Value.(*object.Dictionary)
+	if !ok || dictionary == nil { return fmt.Errorf("vm: undef has malformed dictionary payload %T", container.Value) }
+	if _, _, err := dictionary.Delete(key); err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return nil
+}
+
 func operatorGet(c *ExecutionContext) error {
 	key, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	container, err := c.OperandStack.Peek(1)
 	if err != nil { return err }
-	index, err := integerOperand(key, "get")
-	if err != nil { return err }
-	if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: get index %d out of range", index) }
 	var result object.Object
 	switch container.Kind {
-	case object.ArrayKind:
-		array, values, err := runtimeArray(container)
+	case object.DictionaryKind:
+		dictionary, ok := container.Value.(*object.Dictionary)
+		if !ok || dictionary == nil { return fmt.Errorf("vm: get has malformed dictionary payload %T", container.Value) }
+		var found bool
+		result, found, err = dictionary.Get(key)
 		if err != nil { return err }
-		if int(index) >= len(values) { return fmt.Errorf("vm: get index %d out of range [0,%d)", index, len(values)) }
-		if array != nil { result, err = array.Get(int(index)); if err != nil { return err } } else { result = values[int(index)] }
-	case object.StringKind:
-		str, ok := container.Value.(*object.String)
-		if !ok || str == nil { return fmt.Errorf("vm: get has malformed string payload %T", container.Value) }
-		ch, err := str.Get(int(index))
-		if err != nil { return err }
-		result = object.Object{Kind: object.IntegerKind, Value: int64(ch)}
+		if !found { return fmt.Errorf("vm: get key not found: %v", key.Value) }
+	case object.ArrayKind, object.StringKind:
+		index, indexErr := integerOperand(key, "get")
+		if indexErr != nil { return indexErr }
+		if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: get index %d out of range", index) }
+		if container.Kind == object.ArrayKind {
+			array, values, arrayErr := runtimeArray(container)
+			if arrayErr != nil { return arrayErr }
+			if int(index) >= len(values) { return fmt.Errorf("vm: get index %d out of range [0,%d)", index, len(values)) }
+			if array != nil { result, err = array.Get(int(index)); if err != nil { return err } } else { result = values[int(index)] }
+		} else {
+			str, ok := container.Value.(*object.String)
+			if !ok || str == nil { return fmt.Errorf("vm: get has malformed string payload %T", container.Value) }
+			ch, stringErr := str.Get(int(index))
+			if stringErr != nil { return stringErr }
+			result = object.Object{Kind: object.IntegerKind, Value: int64(ch)}
+		}
 	default:
-		return fmt.Errorf("vm: get requires an array or string")
+		return fmt.Errorf("vm: get requires an array, string, or dictionary")
 	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
@@ -733,29 +788,35 @@ func operatorPut(c *ExecutionContext) error {
 	if err != nil { return err }
 	container, err := c.OperandStack.Peek(2)
 	if err != nil { return err }
-	index, err := integerOperand(key, "put")
-	if err != nil { return err }
-	if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: put index %d out of range", index) }
 	switch container.Kind {
-	case object.ArrayKind:
-		array, values, err := runtimeArray(container)
-		if err != nil { return err }
-		if int(index) >= len(values) { return fmt.Errorf("vm: put index %d out of range [0,%d)", index, len(values)) }
-		if array != nil {
-			if err := array.Put(int(index), value); err != nil { return err }
+	case object.DictionaryKind:
+		dictionary, ok := container.Value.(*object.Dictionary)
+		if !ok || dictionary == nil { return fmt.Errorf("vm: put has malformed dictionary payload %T", container.Value) }
+		if err := dictionary.Put(key, value); err != nil { return err }
+	case object.ArrayKind, object.StringKind:
+		index, indexErr := integerOperand(key, "put")
+		if indexErr != nil { return indexErr }
+		if index < 0 || uint64(index) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: put index %d out of range", index) }
+		if container.Kind == object.ArrayKind {
+			array, values, arrayErr := runtimeArray(container)
+			if arrayErr != nil { return arrayErr }
+			if int(index) >= len(values) { return fmt.Errorf("vm: put index %d out of range [0,%d)", index, len(values)) }
+			if array != nil {
+				if err := array.Put(int(index), value); err != nil { return err }
+			} else {
+				container.Children[int(index)] = value
+				c.OperandStack.values[c.OperandStack.Len()-3] = container
+			}
 		} else {
-			container.Children[int(index)] = value
-			c.OperandStack.values[c.OperandStack.Len()-3] = container
+			str, ok := container.Value.(*object.String)
+			if !ok || str == nil { return fmt.Errorf("vm: put has malformed string payload %T", container.Value) }
+			ch, err := integerOperand(value, "string put")
+			if err != nil { return err }
+			if ch < 0 || ch > 255 { return fmt.Errorf("vm: put string byte %d is outside [0,255]", ch) }
+			if err := str.Put(int(index), byte(ch)); err != nil { return err }
 		}
-	case object.StringKind:
-		str, ok := container.Value.(*object.String)
-		if !ok || str == nil { return fmt.Errorf("vm: put has malformed string payload %T", container.Value) }
-		ch, err := integerOperand(value, "string put")
-		if err != nil { return err }
-		if ch < 0 || ch > 255 { return fmt.Errorf("vm: string put byte %d is outside [0,255]", ch) }
-		if err := str.Put(int(index), byte(ch)); err != nil { return err }
 	default:
-		return fmt.Errorf("vm: put requires an array or string")
+		return fmt.Errorf("vm: put requires an array, string, or dictionary")
 	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
