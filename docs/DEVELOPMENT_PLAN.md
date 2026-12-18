@@ -245,3 +245,12 @@
 - [x] Add nested Procedure failure to the enclosing-composite rollback matrix.
 - [x] Reuse existing tests in `parser/parser_test.go`; no new test file.
 - [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; record actual results.
+
+
+### Increment 121 — mixed composite delimiter source diagnostics
+
+- [x] Audit found synthetic-token mismatch tests but no corresponding ParseSource matrix.
+- [x] Add real-source mismatched closer cases for Array (`[1 >>`), Procedure (`{ 1 ]`) and Dictionary (`<< /key 1 }`).
+- [x] Assert nil Program, `*SyntaxError`, exact source position and delimiter diagnostic.
+- [x] Reuse `TestParseSourceEndToEnd` in `parser/parser_test.go`; no new test file or top-level test.
+- [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; record actual results.
