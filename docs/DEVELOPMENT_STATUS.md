@@ -2032,3 +2032,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI 诊断待检查。
 
 - [x] Increment 221 CI 已检查：Go CI Run 50325137839 / Job 155237944015 与 Runner Diagnostic Run 50325137950 / Job 155237944013 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
+
+
+## 2026-12-18 Lexer token-kind stringification — Increment 222
+
+- [x] 归档增量计划：`docs/plans/2026-12-18-lexer-token-kind-stringification-increment-222.md`。
+- [x] 在既有 `lexer/lexer_test.go` 新增 `TestKindStringCoversDeclaredAndUnknownKinds`，覆盖全部 20 种已声明 Kind 和未知 `Kind(255)` 的默认回退。
+- [x] 无生产代码修改、无新增测试文件；测试仍集中在 Lexer 模块现有测试文件。
+- [ ] gofmt、`go test ./lexer`、`go test ./...`、Race / Vet 和覆盖率尚未执行；不宣称通过，100% Lexer / Parser 覆盖率仍未实测。
+- [ ] CI 诊断待检查；CI 失败不阻塞后续开发。
