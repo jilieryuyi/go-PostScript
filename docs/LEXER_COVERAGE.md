@@ -34,3 +34,11 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 - [x] 检查未终止字符串错误定位到开括号、输入完整消费、EOF 字节位置及重复 EOF 稳定性。
 - [x] 未修改生产代码；现有 `scanString` 路径满足该 EOF 行为。
 - [ ] 本地 gofmt、`go test ./lexer`、全量测试和覆盖率：尚未执行，未验证。
+
+
+## Increment 221 — All-byte string escapes
+
+- [x] 新增 `TestLexStringEscapesEveryFollowingByte`，遍历反斜杠后所有 256 种字节。
+- [x] 覆盖命名控制转义、CR/LF 续行、八进制单数字转义及其他字节原样透传。
+- [x] 检查解码字节、原始 token 文本、起始位置和结束位置。
+- [ ] 本地 gofmt、定向测试、全量测试和 `go tool cover`：尚未执行，未验证。
