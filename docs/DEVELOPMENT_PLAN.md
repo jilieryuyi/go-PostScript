@@ -1056,3 +1056,13 @@
 - [x] 覆盖 nil 与非 nil、len=0/cap=0 的 `[]any` 和 `[]byte`，验证快照保留 nilness、len/cap，并检查调用方根图未改变。
 - [x] 无新增测试文件、无生产代码修改；当前实现的 nil / non-nil 分支符合预期。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：尚未取得可执行 Go checkout，未验证，不宣称通过。
+
+
+### Increment 214 — Parser adjacent slice-region boundaries
+
+- [x] 审查 `prepareTokenSliceClones` 的地址排序与区域合并边界：`view.pointer >= lastEnd` 应将恰好相邻的容量区间分开。
+- [x] 归档计划：`docs/plans/2026-12-18-parser-adjacent-slice-region-boundaries-increment-214.md`。
+- [x] 在既有 `parser/parser_test.go` 新增 `TestNewKeepsAdjacentSliceRegionsIndependent`。
+- [x] 覆盖 `[]any` / `[]byte` 的相邻 full-capacity 窗口，验证 len/cap、边界元素隔离、快照内写入隔离及源 backing storage 不变。
+- [x] 无新增测试文件、无生产代码修改；当前区域合并边界符合预期。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：本轮未取得 Go 命令执行结果，测试未验证。
