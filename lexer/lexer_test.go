@@ -3636,6 +3636,14 @@ func TestLexASCII85AcceptsEveryPostScriptWhitespaceByte(t *testing.T) {
 }
 
 
+
+func TestLexASCII85RejectsVerticalTabAsWhitespace(t *testing.T) {
+	source := []byte("<~!\\v!~>")
+	if _, err := New(source).All(); err == nil {
+		t.Fatal("vertical tab must not be treated as PostScript whitespace in ASCII85 data")
+	}
+}
+
 func TestLexBinaryTokenIntroducersTerminateASCIIWordsAndNames(t *testing.T) {
 	// Binary token type bytes 128–159 terminate the preceding ASCII token.
 	// Their payload bytes are then consumed opaquely by the binary scanner.
@@ -4705,7 +4713,7 @@ func signedReferenceDecimal(s string) bool {
  
 // FuzzASCII85RoundTripWithPostScriptWhitespace verifies successful ASCII85
 // decoding for arbitrary payload bytes while exercising every PostScript
-// whitespace byte inside the encoded representation.
+// whitespace byte inside the encoded representation (excluding vertical tab).
 func FuzzASCII85RoundTripWithPostScriptWhitespace(f *testing.F) {
 	for _, seed := range [][]byte{
 		{}, {0}, {0, 1, 2, 3}, []byte("PostScript ASCII85"),
@@ -4721,7 +4729,7 @@ func FuzzASCII85RoundTripWithPostScriptWhitespace(f *testing.F) {
 		encoded := make([]byte, ascii85.MaxEncodedLen(len(payload)))
 		n := ascii85.Encode(encoded, payload)
 		encoded = encoded[:n]
-		whitespace := []byte{' ', '\t', '\n', '\r', '\f', '\v'}
+		whitespace := []byte{0, '\t', '\n', '\f', '\r', ' '}
 		withWhitespace := make([]byte, 0, len(encoded)*2)
 		for i, b := range encoded {
 			withWhitespace = append(withWhitespace, b)
