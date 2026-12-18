@@ -1,0 +1,23 @@
+# 开发增量计划 2026-12-18-12
+
+> 分支：`main`
+> 基线：`f1ee427754499f86f45f58bde6b40591cf9ec374`
+> 目标：验证 `exit` 退出内层 loop 时，不会误清除位于 loop 外层的 stopped scope；保持同模块测试集中管理。
+
+| 编号 | 工作项 | 状态 | 验收标准 |
+| --- | --- | --- | --- |
+| P12-01 | 审查 `operatorExit` 对 loop/repeat marker 的查找与清理范围 | 已完成（静态审查） | 只清理由最近 loop/repeat marker 起的执行项 |
+| P12-02 | 在既有 `vm/vm_test.go` 增加 stopped 包裹 loop + exit 回归测试 | 计划中 | loop 内 exit 丢弃循环剩余项，外层 stopped marker 保留 |
+| P12-03 | 验证 loop 后续 stopped 过程体继续执行 | 待实现 | 操作数栈包含后续整数结果及 stopped=false |
+| P12-04 | 验证执行栈 marker 完全清理 | 待实现 | Execute 成功后 execution stack 长度为 0 |
+| P12-05 | gofmt 与 `go test ./...` | 待执行 | 取得真实命令输出；失败记录具体包与原因 |
+| P12-06 | Lexer / Parser 独立 coverprofile，分别达到 100% | 未完成 | `go tool cover -func` 总覆盖率分别为 100.0% |
+| P12-07 | Race / Fuzz / Vet | 待执行 | 取得实际执行结果 |
+| P12-08 | 更新开发状态、日志并归档本轮计划 | 待执行 | 文件均提交到 main，完成项与未完成项区分明确 |
+
+## 实施边界
+
+- 不修改生产代码，除非回归测试暴露明确且可复现的语义缺陷。
+- 不新增测试文件；VM 控制流测试继续集中在 `vm/vm_test.go`。
+- CI Runner/Job 启动失败不阻塞后续开发，但不得将无 steps/logs 的 CI 标记为测试通过。
+- Parser 100% 语句覆盖率是持续质量目标；没有真实 coverprofile 时保持“未测量/未验收”。
