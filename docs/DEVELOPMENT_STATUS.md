@@ -1570,3 +1570,12 @@
 - README 中英文说明容器 API 与当前语义边界。
 - Go CI `50267673292` 和 Runner Diagnostic `50267673343` 均失败且 steps 为 null；没有 gofmt / go test / race / vet / fuzz / coverprofile 结果。Lexer / Parser 100% 语句覆盖率未验收。
 - 归档：`docs/plans/2026-12-18-parser-coverage-increment-73.md`。
+
+
+## 2026-12-18 — Runtime arrays and strings increment 74
+
+- 新增 `object.Array`、`object.String` 与 `object.Access`，支持索引读写、区间视图、长度、快照及执行权限查询。
+- Access 包括 ReadWrite / ReadOnly / ExecuteOnly / NoAccess，权限只可收紧；区间视图共享源存储并继承访问属性，Values / Bytes 返回独立副本。
+- 测试追加至既有 `object/object_test.go`，README 与增量计划同步更新。
+- Go CI `50268305120` 与 Runner Diagnostic `50268305187` 均失败且 steps 为 null，未执行测试、格式化或覆盖率采集。Lexer / Parser 100% 语句覆盖率未验收。
+- 归档：`docs/plans/2026-12-18-parser-coverage-increment-74.md`。
