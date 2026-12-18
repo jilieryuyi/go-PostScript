@@ -1456,3 +1456,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 保留实际解析行为验证：非正深度限制使用默认 256，允许 256 层并拒绝 257 层。
 - 变更仅涉及 parser/parser_test.go 和归档文档；无生产代码改动、无新增测试文件。Go tests / coverprofile 未执行。
 - Increment 62 补充：将 -256 同时加入 TestParseDefaultDepthForNonPositiveLimit，确保一般解析入口也覆盖该非正深度回退值。具体修正提交 `b4836d297c97851c6c12366b1449e3504d3805eb`。
+
+## 2026-12-18 — Parser BOS length metadata increment 63
+
+- 对照 binaryObjectNode 的对象类型元数据校验分支与已有测试，补充非法长度值测试，避免只覆盖 payload 类型错误而遗漏 length / scale metadata 守卫。
+- 新增 TestParseBinaryObjectSequenceRejectsInvalidObjectLengthMetadata，覆盖 null、mark、integer、real fixed-point scale、name、encoded system-name sentinel、boolean、string 和 immediately evaluated name 的元数据错误。
+- 测试集中在 parser/parser_test.go；无生产代码改动、无新增测试文件。Go tests / coverprofile 未实际执行。
