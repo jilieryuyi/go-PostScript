@@ -1,0 +1,110 @@
+package vm
+
+import (
+	"fmt"
+
+	"github.com/jilieryuyi/go-PostScript/object"
+)
+
+var ErrUndefinedName = fmt.Errorf("vm: undefined name")
+
+// ExecutionStack is a bounded LIFO stack of objects awaiting execution.
+type ExecutionStack struct {
+	values []object.Object
+	limit int
+}
+
+// NewExecutionStack creates an execution stack with a fixed capacity.
+func NewExecutionStack(limit int) (*ExecutionStack, error) {
+	if limit < 0 { return nil, fmt.Errorf("vm: negative execution stack limit %d", limit) }
+	return &ExecutionStack{values: make([]object.Object, 0, limit), limit: limit}, nil
+}
+
+func (s *ExecutionStack) Len() int {
+	if s == nil { return 0 }
+	return len(s.values)
+}
+
+func (s *ExecutionStack) Push(value object.Object) error {
+	if s == nil { return fmt.Errorf("vm: nil execution stack") }
+	if len(s.values) >= s.limit { return ErrStackOverflow }
+	s.values = append(s.values, value)
+	return nil
+}
+
+func (s *ExecutionStack) Pop() (object.Object, error) {
+	if s == nil { return object.Object{}, fmt.Errorf("vm: nil execution stack") }
+	if len(s.values) == 0 { return object.Object{}, ErrStackUnderflow }
+	i := len(s.values)-1
+	value := s.values[i]
+	s.values[i] = object.Object{}
+	s.values = s.values[:i]
+	return value, nil
+}
+
+// Interpreter combines an execution context with a registry of built-in operators.
+type Interpreter struct {
+	Context *ExecutionContext
+	Operators *OperatorRegistry
+	ExecutionStack *ExecutionStack
+}
+
+// NewInterpreter constructs an interpreter with bounded operand, dictionary,
+// and execution stacks. The supplied operator registry is used as-is.
+func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, executionLimit int) (*Interpreter, error) {
+	if context == nil { return nil, fmt.Errorf("vm: nil execution context") }
+	if operators == nil { return nil, fmt.Errorf("vm: nil operator registry") }
+	stack, err := NewExecutionStack(executionLimit)
+	if err != nil { return nil, err }
+	return &Interpreter{Context: context, Operators: operators, ExecutionStack: stack}, nil
+}
+
+// Execute runs a sequence of already-converted objects. Procedures are expanded
+// in source order; executable names resolve through the dictionary stack before
+// operator dispatch. This initial interpreter deliberately has no control-flow,
+// file, or graphics operators yet.
+func (i *Interpreter) Execute(program *object.Program) error {
+	if i == nil || i.Context == nil || i.Operators == nil || i.ExecutionStack == nil {
+		return fmt.Errorf("vm: incomplete interpreter")
+	}
+	if program == nil { return fmt.Errorf("vm: nil object program") }
+	if i.ExecutionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
+	for n := len(program.Objects)-1; n >= 0; n-- {
+		if err := i.ExecutionStack.Push(program.Objects[n]); err != nil { i.ExecutionStack.Clear(); return err }
+	}
+	for i.ExecutionStack.Len() > 0 {
+		current, err := i.ExecutionStack.Pop()
+		if err != nil { return err }
+		if current.Kind == object.NameKind && current.Executable {
+			name, ok := current.Value.(string)
+			if !ok { return fmt.Errorf("vm: executable name has malformed payload %T", current.Value) }
+			if i.Operators.Has(name) {
+				if err := i.Operators.Execute(name, i.Context); err != nil { return fmt.Errorf("vm: operator %s: %w", name, err) }
+				continue
+			}
+			key := object.Object{Kind: object.LiteralNameKind, Value: name}
+			resolved, found, err := i.Context.DictionaryStack.Lookup(key)
+			if err != nil { return err }
+			if !found { return fmt.Errorf("%w: %s", ErrUndefinedName, name) }
+			if err := i.Context.Tick(); err != nil { return err }
+			if err := i.ExecutionStack.Push(resolved); err != nil { return err }
+			continue
+		}
+		if err := i.Context.Tick(); err != nil { return err }
+		if current.Kind == object.ProcedureKind {
+			for n := len(current.Children)-1; n >= 0; n-- {
+				if err := i.ExecutionStack.Push(current.Children[n]); err != nil { return err }
+			}
+			continue
+		}
+		if err := i.Context.OperandStack.Push(current); err != nil { return err }
+	}
+	return nil
+}
+
+// Clear discards all pending execution objects and releases their references.
+func (s *ExecutionStack) Clear() {
+	if s == nil { return }
+	for n := range s.values { s.values[n] = object.Object{} }
+	s.values = s.values[:0]
+}
