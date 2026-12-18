@@ -25,7 +25,7 @@ Verify that reordering Token roots does not change the cloned object graph's ali
 - [x] Add forward/reverse Token-root graph topology test.
 - [ ] Update development status and log.
 - [ ] Run gofmt and focused/full Go tests if available; do not claim unexecuted tests passed.
-- [ ] Inspect CI and record available diagnostics.
+- [x] Inspect CI and record available diagnostics.
 
 ## Implementation notes
 
@@ -33,6 +33,12 @@ Verify that reordering Token roots does not change the cloned object graph's ali
 - The fixture contains three BOS sequences, a shared `[]any` payload, a nested payload, and cross-region cycle edges. Two Parser snapshots are built from forward and reverse Token-root orders.
 - Both snapshots assert identical graph invariants: root-to-sequence mapping, shared slice identity, BOS-to-payload aliases, cycle closure, and detached sequence/slice storage.
 - No production change was made because the complete-root pre-scan and address-sorted region coalescing already make the reviewed algorithm order-independent by design.
+
+## CI diagnostics
+
+- Go CI Run `50320952010` (#1770), Job `155223386681`, and Runner Diagnostic Run `50320951991` (#1384), Job `155223385671`, completed with failure.
+- The Jobs API returned `steps: null` and `logs_url: null` for both jobs; no step-level failure or test output was available.
+- Local `gofmt` and Go tests were not executed; test status remains unverified.
 
 ## Completion criteria
 
