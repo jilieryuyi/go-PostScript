@@ -2109,3 +2109,5 @@
 - Added repeated undefined-name failures on the same Interpreter, verified execution backing slots are cleared after each failure, and verified a later successful execution.
 - Tests remain in vm/vm_test.go; no new test file. Plan: docs/plans/2026-12-19-vm-mixed-control-unwinding-increment-270.md.
 - Formatting and Go tests await actual execution; no pass is claimed.
+
+- Increment 270 CI inspection: Runner Diagnostic run `50343046697` (job `155300365284`) and Go CI run `50343046788` (job `155300366524`) both failed with empty step lists. No tests ran; gofmt and Go tests remain unverified.
