@@ -3168,3 +3168,7 @@
 - Plan: `docs/plans/2026-12-19-dictionary-delete-numeric-alias-capacity-increment-350.md`.
 - Test commit: `7dd505a1019172c150d9a3a2508787788ae225e2`.
 - gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
+
+### Increment 350 — CI and runtime validation diagnosis
+- Go CI run `50373098210` (job `155404849700`) and Runner Diagnostic run `50373098156` (job `155404848413`) failed with no execution steps; log downloads returned BlobNotFound and no Go test output.
+- gofmt, focused object tests, and `go test ./...` remain unexecuted; validation is unverified. CI runner/log infrastructure issues do not block development.
