@@ -32,4 +32,5 @@
 - 新增 `TestNestedLoopExecutionErrorRestoresContextAndAllowsReuse`：嵌套 loop 中出现未定义名称后，execution stack 清空、context 恢复先前 execution stack，interpreter 可再次执行。
 - 所有测试集中在 `vm/vm_test.go`，未新增测试文件，未修改生产代码。
 - 测试提交：`80cd804a5e69c258ba28470e3342c4ece30df994`。
-- 当前测试状态：已编写，待实际执行；未宣称通过。
+- Go CI Run `50280947885`（#1588）Job `155086830786` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50280947967`（#1202）Job `155086830330` 同样无 steps/logs。
+- 无可核验的 Go 命令执行证据；测试状态仍为已编写、待执行，未宣称通过。
