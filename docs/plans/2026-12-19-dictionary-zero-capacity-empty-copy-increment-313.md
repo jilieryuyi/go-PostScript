@@ -18,9 +18,9 @@ Complete dictionary edge-case coverage around zero capacity and empty CopyFrom w
 ## Checklist
 - [x] Audit existing zero-capacity, CopyFrom, capacity atomicity, and delete/reinsert tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused empty/zero-capacity CopyFrom regression to existing `object/object_test.go`.
-- [ ] Run gofmt, focused object tests, and `go test ./...` if execution is available; otherwise retain unverified status.
-- [ ] Inspect CI for the test commit and distinguish runner startup failures from test failures.
+- [x] Add focused empty/zero-capacity CopyFrom regression to existing `object/object_test.go`.
+- [ ] Run focused object tests and `go test ./...`; not executed in this session, so runtime validation remains unverified. Import order was manually aligned with gofmt; gofmt itself was not run.
+- [x] Inspect CI for final test commit `0e0838d2`: checks `test` (`155361598251`) and `Go validation on ubuntu-slim` (`155361597789`) were queued at inspection time; no result yet.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
