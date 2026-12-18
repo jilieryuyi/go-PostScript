@@ -2026,3 +2026,12 @@
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; runtime validation remains unverified in this session.
 - [x] CI follow-up for test commit `58b7c1a2`: Runner Diagnostic run `50361952395` and Go CI run `50361952280` both failed; jobs `155366010658` and `155366010053` returned empty `steps: []`. No test command ran and no test output exists; classify as runner/job startup infrastructure failure, not a code-test failure.
 - [x] Update development status and log.
+
+
+## Increment 317 — Dictionary stack capacity boundaries
+- [x] Audit existing begin overflow, direct stack capacity, and execution rollback tests.
+- [x] Archive plan at `docs/plans/2026-12-19-vm-dictionary-stack-capacity-boundaries-increment-317.md`.
+- [x] Add `TestBeginCapacityBoundaryPreservesOperandAndReusesSlotAfterEnd` and `TestExecuteBeginCapacityOverflowRestoresDictionaryStackAndAllowsReuse` to existing `vm/vm_test.go`; no new test file.
+- [x] Cover final available slot, full-capacity begin failure, operand preservation, end slot release/reuse, exact stack identity rollback, execution-stack cleanup, and interpreter reuse.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; runtime validation remains unverified in this session.
+- [ ] Inspect final CI result and update the archived plan/status/log.
