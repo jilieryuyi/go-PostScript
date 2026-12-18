@@ -3765,6 +3765,31 @@ func TestParseDictionaryPreconditionErrors(t *testing.T) {
 }
 
 
+func TestBinaryObjectNodeAcceptsResolvedSystemNames(t *testing.T) {
+	tests := []struct {
+		name string
+		obj  lexer.BinaryObject
+		want lexer.Kind
+		exec bool
+	}{
+		{name: "executable name", obj: lexer.BinaryObject{Type: 3, Executable: true, Length: 0xffff, Value: "add"}, want: lexer.Name, exec: true},
+		{name: "literal name", obj: lexer.BinaryObject{Type: 3, Executable: false, Length: 0xffff, Value: "add"}, want: lexer.LiteralName},
+		{name: "immediately evaluated name", obj: lexer.BinaryObject{Type: 6, Executable: true, Length: 0xffff, Value: "add"}, want: lexer.ImmediatelyEvaluatedName},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.obj}}
+			node, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8)
+			if err != nil {
+				t.Fatalf("binaryObjectNode() error = %v", err)
+			}
+			if node.Token.Kind != tt.want || node.Executable != tt.exec {
+				t.Fatalf("node kind/executable = %v/%v, want %v/%v", node.Token.Kind, node.Executable, tt.want, tt.exec)
+			}
+		})
+	}
+}
+
 func TestBinaryObjectNodeRejectsInvalidLengthMetadata(t *testing.T) {
 	tests := []struct {
 		name string
