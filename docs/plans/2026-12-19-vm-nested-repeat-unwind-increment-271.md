@@ -20,3 +20,10 @@ Extend mixed-control coverage to repeat scopes and verify Execute cleanup when i
 
 ## Validation policy
 Do not report tests as passing unless they actually ran. Empty CI job-step lists are infrastructure failures and do not block development.
+
+
+## CI validation record
+- Test commit: d01416f7172bbe5aecc2a2031a97d435efc06d98.
+- Runner Diagnostic run 50343404938 (job 155301622694) failed with an empty steps list.
+- Go CI run 50343405164 (job 155301624202) failed with an empty steps list.
+- Neither job executed test steps. gofmt, focused VM tests, and go test ./... remain unverified; no pass is claimed.
