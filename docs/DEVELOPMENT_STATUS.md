@@ -2329,3 +2329,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added max-depth boundary coverage: exact boundary succeeds; one level below fails atomically with the expected error position.
 - [x] No production changes and no new test files.
 - [ ] Runtime validation remains pending.
+
+
+### Increment 250 — shared cyclic roots with depth and failure isolation
+- [x] Added a regression for two roots entering the same mutual-cycle records at different depths.
+- [x] Verifies exact-boundary success for both roots and depth failure for the deeper root one level below that boundary.
+- [x] Verifies deep failure followed by shallow success and repeated deep failure leaves no traversal marks behind, while preserving a pre-existing caller path mark.
+- [x] Verifies reverse order (shallow success followed by deep failure) is also isolated.
+- [x] No production changes and no new test files.
+- [ ] Runtime validation remains pending.
