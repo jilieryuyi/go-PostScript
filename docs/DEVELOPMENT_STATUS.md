@@ -4588,3 +4588,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 未新增测试文件；计划归档：`docs/plans/2026-12-19-vm-array-copy-object-identity-increment-403.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Runner Diagnostic run 50386886041、Go CI run 50386886010 均失败且 job `steps=null`，没有实际验证步骤；归类为 CI/Runner 基础设施故障，不阻塞开发。
+
+
+### Increment 404 — VM Dictionary copy 复合值引用身份
+- [x] 复核既有字典复制覆盖：自复制权限矩阵、嵌套字典引用、目标独有键、别名合并、容量失败原子性、异常操作数及访问权限矩阵均已覆盖，本轮不重复添加。
+- [x] 在既有 `vm/vm_test.go` 增加单个聚焦测试，覆盖字典值中的嵌套 Array、String 和 Procedure。
+- [x] 验证 Array/String payload 指针保持一致，Procedure.Children 底层存储保持一致。
+- [x] 复制后修改嵌套 Array 和 String，验证源字典与目标字典的引用均观察到修改。
+- [x] 审查 `Dictionary.Entries` 与 `CopyFrom` 的浅复制实现，无需生产代码修改。
+- [x] 未新增测试文件；计划归档：`docs/plans/2026-12-19-vm-dictionary-copy-composite-identity-increment-404.md`。
+- [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行；运行验证未确认。
+- [ ] Push CI 结果待检查。
