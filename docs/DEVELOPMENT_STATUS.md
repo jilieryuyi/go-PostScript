@@ -1637,3 +1637,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run `50315291037` (#1746), Job `155203664051`：completed / failure；Jobs API 返回空 steps。
 - Runner Diagnostic Run `50315291222` (#1360), Job `155203663659`：completed / failure；Jobs API 返回空 steps。
 - 无 Go 命令输出，不能推断测试失败或通过；本轮 gofmt、定向/全量测试、Race / Vet / 覆盖率均未实际执行。CI Runner 故障不阻塞后续开发。
+
+
+## 2026-12-18 BOS extended total-length and payload boundaries — Increment 196
+
+- [x] 新增 `TestLexBOSExtendedTotalLengthPayloadBoundaries`，覆盖 BOS Token 128–131。
+- [x] 验证总长度 8 的无记录区错误、总长度 16 的完整有效输入，以及总长度 17 的 Payload 多声明 1 字节错误。
+- [x] 验证两种错误后 Name(`tail`) 从 offset 8 / 1:9 恢复至 offset 12 / 1:13；有效 BOS 解码 Integer(42)，并在 offset 16 精确结束。
+- [x] 测试集中于 `lexer/lexer_test.go`，无新增测试文件、无生产代码修改；计划已归档。
+- [ ] gofmt、定向/全量测试、Race / Vet / 覆盖率未执行；没有实际 Go 命令输出，不标记通过。
