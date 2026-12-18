@@ -4516,3 +4516,14 @@
 - Test commit: `d07e6dd33d0aabe8efe2776ff6d7136f42ca316b`.
 - Push workflow lookup for this exact commit returned 2 run(s); CI status not assumed successful.
 - Local gofmt and Go tests were not executed; validation remains unverified.
+
+
+### Increment 474 — Shared nested composite objects across ArrayFrom copies
+- Added `TestArrayFromSharedNestedCompositeObjectsAcrossCopies` to `object/object_test.go`.
+- Covered shared parent Children backing storage, nested leaf mutation visibility across copies, shared child-slot replacement, nested append and local reallocation boundaries, and isolation of Array.Put outer slots.
+- Corrected the fixture so both parent objects deliberately share the same parent Children backing slice.
+- Plan archived at `docs/plans/2026-12-19-object-arrayfrom-shared-nested-composite-copies-increment-474.md`.
+- Test-only change; no new test files and no production changes.
+- Initial test commit: `b9a9250f03f2b8514cba9061d418570411ce86c2`; final test commit: `6f37ee631e9f981a64130f8be30fdd774cb7df3b`.
+- Push workflow lookup for the final test commit returned 2 run(s); CI status not assumed successful.
+- Local gofmt and Go tests were not executed; validation remains unverified.
