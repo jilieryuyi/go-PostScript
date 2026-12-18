@@ -5489,3 +5489,51 @@ func TestLexBinaryTokenErrorsLeaveDeterministicNextState(t *testing.T) {
 		})
 	}
 }
+
+
+// TestDecodeBinaryObjectSequenceFixedPointScaleMatrix covers every assigned
+// non-zero BOS fixed-point scale, both byte orders, and all real-format token
+// variants. Signed boundary mantissas ensure sign extension is preserved
+// before applying the binary scale.
+func TestDecodeBinaryObjectSequenceFixedPointScaleMatrix(t *testing.T) {
+	formats := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	mantissas := []int32{math.MinInt32, -1, 0, 1, math.MaxInt32}
+	for _, format := range formats {
+		t.Run(format.name, func(t *testing.T) {
+			for scale := uint16(1); scale <= 31; scale++ {
+				for _, mantissa := range mantissas {
+					t.Run(fmt.Sprintf("scale-%d/mantissa-%d", scale, mantissa), func(t *testing.T) {
+						payload := bosObject(2, scale, uint32(mantissa), format.little)
+						seq, err := decodeBinaryObjectSequence(format.tokenType, 1, 12, payload, format.little, nil)
+						if err != nil {
+							t.Fatalf("decodeBinaryObjectSequence() error = %v", err)
+						}
+						if len(seq.Objects) != 1 {
+							t.Fatalf("object count = %d, want 1", len(seq.Objects))
+						}
+						got, ok := seq.Objects[0].Value.(float64)
+						if !ok {
+							t.Fatalf("decoded value type = %T, want float64", seq.Objects[0].Value)
+						}
+						want := math.Ldexp(float64(mantissa), -int(scale))
+						if got != want {
+							t.Errorf("decoded fixed-point value = %.17g, want %.17g", got, want)
+						}
+						if seq.Objects[0].Length != scale {
+							t.Errorf("retained scale metadata = %d, want %d", seq.Objects[0].Length, scale)
+						}
+					})
+				}
+			}
+		})
+	}
+}
