@@ -30,4 +30,4 @@ Enforce the PostScript dictionary-stack invariant that the interpreter's base `s
 - CI failures are diagnostic and do not block subsequent increments.
 
 ## Status
-Implementation and documentation are committed. Runtime Go test execution remains unavailable in this environment; CI runs were cancelled or failed at runner setup, so no passing test claim is made.
+Implementation and documentation are committed. Runtime Go test execution remains unavailable in this environment; CI Go run 50336034166 failed with an empty job-step list and Runner Diagnostic 50336034046 failed; no test execution evidence is available, so no passing test claim is made.
