@@ -901,3 +901,13 @@ go test -cover ./...
 
 
 - L32-05 执行结果：Go CI #1418（Run `50253933619`）与 Runner Diagnostic #825（Run `50253933625`）均在分配 Runner 前失败，Jobs API 为 `runner_id=0`、`steps=[]`；没有 Go 命令执行证据。该失败不归因于源码，测试和 coverprofile 继续待执行。
+
+
+## 增量计划 2026-12-18-33：Parser 复合对象深度预算矩阵
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-33.md`
+
+- P33-01 至 P33-05、P33-07：已完成（静态核对、数组/过程/字典三类父节点回归用例、测试集中和计划归档）。
+- P33-06：待执行；需 Go Runner 执行 Parser tests 并生成独立 coverprofile。
+- 扩展 `TestParseHomogeneousArrayHonorsEnclosingCompositeDepth`，统一验证 Homogeneous Number Array 嵌入数组、过程和字典时均消耗一层复合深度预算：maxDepth=1 拒绝，maxDepth=2 接受。
+- 不修改生产代码、不新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
