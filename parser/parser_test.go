@@ -8963,3 +8963,69 @@ func TestParseBinaryObjectSequenceRejectsExtremeTopLevelCounts(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseBOSUsesOnlyDeclaredTopLevelRoots verifies that the BOS root count
+// controls materialization without requiring every object-table record to be
+// reachable from a declared root.
+func TestParseBOSUsesOnlyDeclaredTopLevelRoots(t *testing.T) {
+	position := lexer.Position{Offset: 104, Line: 9, Column: 6}
+
+	t.Run("ignores malformed records beyond declared root count", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 1, Value: int64(23)},
+				{Type: 1, Value: "unreachable malformed record"},
+			},
+		}
+		program, err := New([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+			{Kind: lexer.EOF},
+		}).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want success for one declared root", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("program = %#v, want one BOS wrapper", program)
+		}
+		wrapper := program.Nodes[0]
+		if wrapper.Kind != ArrayNode || len(wrapper.Children) != 1 {
+			t.Fatalf("BOS wrapper = %#v, want exactly one declared root", wrapper)
+		}
+		root := wrapper.Children[0]
+		if root.Kind != AtomNode || root.Token.Kind != lexer.Integer || root.Token.Value != int64(23) {
+			t.Fatalf("declared root = %#v, want integer 23", root)
+		}
+	})
+
+	t.Run("accepts every record when count equals object table length", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 1, Value: int64(29)},
+				{Type: 1, Value: int64(31)},
+			},
+		}
+		program, err := New([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+			{Kind: lexer.EOF},
+		}).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want success", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("program = %#v, want one BOS wrapper", program)
+		}
+		wrapper := program.Nodes[0]
+		if wrapper.Kind != ArrayNode || len(wrapper.Children) != 2 {
+			t.Fatalf("BOS wrapper = %#v, want two declared roots", wrapper)
+		}
+		for i, want := range []int64{29, 31} {
+			root := wrapper.Children[i]
+			if root.Kind != AtomNode || root.Token.Kind != lexer.Integer || root.Token.Value != want {
+				t.Errorf("root %d = %#v, want integer %d", i, root, want)
+			}
+		}
+	})
+}
