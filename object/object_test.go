@@ -2508,3 +2508,129 @@ func TestArrayAndProcedureCanRetainNestedDictionaryIdentity(t *testing.T) {
 		t.Fatalf("mutation through Procedure -> Array -> Dictionary not shared: %#v found=%v err=%v", state, found, err)
 	}
 }
+
+
+func TestDictionaryDirectSelfReferencePreservesIdentity(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	selfKey := Object{Kind: LiteralNameKind, Value: "self"}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+	if err := dictionary.Put(selfKey, Object{Kind: DictionaryKind, Value: dictionary}); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(stateKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+
+	selfValue, found, err := dictionary.Get(selfKey)
+	if err != nil || !found { t.Fatalf("Get self reference: found=%v err=%v", found, err) }
+	self, ok := selfValue.Value.(*Dictionary)
+	if !ok || self != dictionary { t.Fatalf("self reference = %p (%T), want %p", self, selfValue.Value, dictionary) }
+	if err := self.Put(stateKey, Object{Kind: IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+	state, found, err := dictionary.Get(stateKey)
+	if err != nil || !found || state.Value != int64(7) {
+		t.Fatalf("self-reference mutation not visible: %#v found=%v err=%v", state, found, err)
+	}
+	if _, found, err := dictionary.Delete(selfKey); err != nil || !found {
+		t.Fatalf("remove self-reference edge: found=%v err=%v", found, err)
+	}
+}
+
+func TestDictionaryIndirectCycleAcrossThreeNodes(t *testing.T) {
+	first, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	second, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	third, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	firstToSecond := Object{Kind: LiteralNameKind, Value: "next"}
+	secondToThird := Object{Kind: LiteralNameKind, Value: "next"}
+	thirdToFirst := Object{Kind: LiteralNameKind, Value: "next"}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+	if err := first.Put(firstToSecond, Object{Kind: DictionaryKind, Value: second}); err != nil { t.Fatal(err) }
+	if err := second.Put(secondToThird, Object{Kind: DictionaryKind, Value: third}); err != nil { t.Fatal(err) }
+	if err := third.Put(thirdToFirst, Object{Kind: DictionaryKind, Value: first}); err != nil { t.Fatal(err) }
+	if err := third.Put(stateKey, Object{Kind: BooleanKind, Value: false}); err != nil { t.Fatal(err) }
+
+	next, found, err := first.Get(firstToSecond)
+	if err != nil || !found { t.Fatalf("first -> second: found=%v err=%v", found, err) }
+	secondRef, ok := next.Value.(*Dictionary)
+	if !ok || secondRef != second { t.Fatalf("first -> second identity mismatch: %p (%T)", secondRef, next.Value) }
+	next, found, err = secondRef.Get(secondToThird)
+	if err != nil || !found { t.Fatalf("second -> third: found=%v err=%v", found, err) }
+	thirdRef, ok := next.Value.(*Dictionary)
+	if !ok || thirdRef != third { t.Fatalf("second -> third identity mismatch: %p (%T)", thirdRef, next.Value) }
+	next, found, err = thirdRef.Get(thirdToFirst)
+	if err != nil || !found { t.Fatalf("third -> first: found=%v err=%v", found, err) }
+	firstRef, ok := next.Value.(*Dictionary)
+	if !ok || firstRef != first { t.Fatalf("third -> first identity mismatch: %p (%T)", firstRef, next.Value) }
+
+	if err := firstRef.Put(stateKey, Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+	state, found, err := third.Get(stateKey)
+	if err != nil || !found || state.Value != true {
+		t.Fatalf("three-node cycle mutation not visible: %#v found=%v err=%v", state, found, err)
+	}
+	if _, found, err := first.Delete(firstToSecond); err != nil || !found { t.Fatalf("break first cycle edge: found=%v err=%v", found, err) }
+	if _, found, err := second.Delete(secondToThird); err != nil || !found { t.Fatalf("break second cycle edge: found=%v err=%v", found, err) }
+	if _, found, err := third.Delete(thirdToFirst); err != nil || !found { t.Fatalf("break third cycle edge: found=%v err=%v", found, err) }
+}
+
+func TestDictionaryCopyFromCyclicSourceCapacityFailureIsAtomic(t *testing.T) {
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	peer, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	sourceCycleKey := Object{Kind: LiteralNameKind, Value: "peer"}
+	peerCycleKey := Object{Kind: LiteralNameKind, Value: "source"}
+	if err := source.Put(sourceCycleKey, Object{Kind: DictionaryKind, Value: peer}); err != nil { t.Fatal(err) }
+	if err := peer.Put(peerCycleKey, Object{Kind: DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+
+	destination, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	keptKey := Object{Kind: LiteralNameKind, Value: "kept"}
+	if err := destination.Put(keptKey, Object{Kind: IntegerKind, Value: int64(11)}); err != nil { t.Fatal(err) }
+	before := destination.Entries()
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom unexpectedly succeeded beyond destination capacity")
+	}
+	after := destination.Entries()
+	if len(after) != len(before) || after[0].Key.Value != before[0].Key.Value || after[0].Value.Value != before[0].Value.Value {
+		t.Fatalf("failed cyclic CopyFrom mutated destination: before=%#v after=%#v", before, after)
+	}
+	if source.Len() != 1 || peer.Len() != 1 {
+		t.Fatalf("failed CopyFrom changed source cycle: source=%d peer=%d", source.Len(), peer.Len())
+	}
+	if _, found, err := source.Delete(sourceCycleKey); err != nil || !found { t.Fatalf("break source cycle edge: found=%v err=%v", found, err) }
+	if _, found, err := peer.Delete(peerCycleKey); err != nil || !found { t.Fatalf("break peer cycle edge: found=%v err=%v", found, err) }
+}
+
+func TestMultipleDictionariesShareCycleAfterOuterReplacementAndDelete(t *testing.T) {
+	root, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	peer, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	rootPeerKey := Object{Kind: LiteralNameKind, Value: "peer"}
+	peerRootKey := Object{Kind: LiteralNameKind, Value: "root"}
+	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
+	if err := root.Put(rootPeerKey, Object{Kind: DictionaryKind, Value: peer}); err != nil { t.Fatal(err) }
+	if err := peer.Put(peerRootKey, Object{Kind: DictionaryKind, Value: root}); err != nil { t.Fatal(err) }
+
+	firstOuter, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	secondOuter, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	firstKey := Object{Kind: LiteralNameKind, Value: "graph"}
+	secondKey := Object{Kind: LiteralNameKind, Value: "graph"}
+	if err := firstOuter.Put(firstKey, Object{Kind: DictionaryKind, Value: root}); err != nil { t.Fatal(err) }
+	if err := secondOuter.Put(secondKey, Object{Kind: DictionaryKind, Value: root}); err != nil { t.Fatal(err) }
+
+	if err := firstOuter.Put(firstKey, Object{Kind: IntegerKind, Value: int64(99)}); err != nil { t.Fatal(err) }
+	if _, found, err := secondOuter.Delete(secondKey); err != nil || !found { t.Fatalf("delete second outer reference: found=%v err=%v", found, err) }
+	if err := root.Put(stateKey, Object{Kind: IntegerKind, Value: int64(123)}); err != nil { t.Fatal(err) }
+	back, found, err := peer.Get(peerRootKey)
+	if err != nil || !found { t.Fatalf("Get peer -> root after outer changes: found=%v err=%v", found, err) }
+	backRoot, ok := back.Value.(*Dictionary)
+	if !ok || backRoot != root { t.Fatalf("cycle root identity changed: %p (%T), want %p", backRoot, back.Value, root) }
+	state, found, err := backRoot.Get(stateKey)
+	if err != nil || !found || state.Value != int64(123) {
+		t.Fatalf("shared cycle became unusable after outer changes: %#v found=%v err=%v", state, found, err)
+	}
+	if _, found, err := root.Delete(rootPeerKey); err != nil || !found { t.Fatalf("break root -> peer edge: found=%v err=%v", found, err) }
+	if _, found, err := peer.Delete(peerRootKey); err != nil || !found { t.Fatalf("break peer -> root edge: found=%v err=%v", found, err) }
+}
