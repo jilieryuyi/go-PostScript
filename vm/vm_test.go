@@ -6438,3 +6438,64 @@ func TestInterpretersSharingRegistryKeepExecutionStateIsolated(t *testing.T) {
 		})
 	}
 }
+
+
+func TestNewInterpreterRejectsMalformedExecutionContextAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		prepare func(*testing.T, *ExecutionContext)
+	}{
+		{
+			name: "nil operand stack with custom dictionary",
+			prepare: func(t *testing.T, context *ExecutionContext) {
+				dictionary, err := object.NewDictionary(1)
+				if err != nil { t.Fatal(err) }
+				if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+				context.OperandStack = nil
+			},
+		},
+		{
+			name: "nil dictionary entry",
+			prepare: func(t *testing.T, context *ExecutionContext) {
+				dictionary, err := object.NewDictionary(1)
+				if err != nil { t.Fatal(err) }
+				if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+				context.DictionaryStack.values[0] = nil
+			},
+		},
+		{
+			name: "incomplete permanent dictionary metadata",
+			prepare: func(t *testing.T, context *ExecutionContext) {
+				if err := context.InitializeDictionaries(registry); err != nil { t.Fatal(err) }
+				context.SystemDictionary = nil
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 30)
+			if err != nil { t.Fatal(err) }
+			previous, err := NewExecutionStack(2)
+			if err != nil { t.Fatal(err) }
+			context.ExecutionStack = previous
+			test.prepare(t, context)
+
+			entriesBefore := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+			systemBefore, userBefore := context.SystemDictionary, context.UserDictionary
+			if interpreter, err := NewInterpreter(context, registry, 8); err == nil {
+				t.Fatalf("NewInterpreter unexpectedly succeeded: %#v", interpreter)
+			}
+			if !reflect.DeepEqual(context.DictionaryStack.values, entriesBefore) {
+				t.Fatalf("dictionary entries changed after rejected construction: got %#v, want %#v", context.DictionaryStack.values, entriesBefore)
+			}
+			if context.SystemDictionary != systemBefore || context.UserDictionary != userBefore {
+				t.Fatal("permanent dictionary metadata changed after rejected construction")
+			}
+			if context.ExecutionStack != previous {
+				t.Fatal("context execution-stack pointer changed after rejected construction")
+			}
+		})
+	}
+}
