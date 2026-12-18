@@ -4243,3 +4243,11 @@
 - Local gofmt, focused object tests, and `go test ./...` not executed; validation unverified.
 
 - [x] Push CI 检查：Runner Diagnostic Run `50398806039`、Go CI Run `50398806035` 均 completed/failure；Job `155495601679`、`155495602846` 返回 `steps=null`、`logs_url=null`，失败原因不可见。CI 不阻塞开发；本地 gofmt、定向测试及 `go test ./...` 未执行，验证未确认。
+
+
+### Increment 447 — Nested Dictionary reference graph
+- Added `TestDictionaryCopyFromPreservesNestedDictionaryReferenceGraph` to `object/object_test.go`.
+- Covered repeated references to the same nested Dictionary through direct entries, Array elements, and Procedure children; verified nested Put/Delete propagation and independent outer membership.
+- Test commits: `bbc5782d8830587922db22628a1be8c861170e25`, capacity correction `837ba533310656485af7ea3b0e2f77e2a3a15df8`.
+- Plan archived at `docs/plans/2026-12-19-object-nested-dictionary-reference-graph-increment-447.md`.
+- No production code changes and no new test file. Local gofmt and Go tests not executed; validation unverified.
