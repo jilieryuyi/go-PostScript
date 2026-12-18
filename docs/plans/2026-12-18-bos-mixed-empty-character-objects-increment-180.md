@@ -13,7 +13,7 @@ Verify zero-length String records with arbitrary ignored offsets can coexist wit
 | P180-03 | Verify decoded AST values and kinds | Completed (written) | Empty String, String `cd`, executable Name `ab`, ImmediatelyEvaluatedName `ef`, empty String |
 | P180-04 | Verify execution attributes | Completed (written) | Ordinary Name remains executable; ImmediatelyEvaluatedName does not inherit record executable bit |
 | P180-05 | Exercise four BOS encodings | Completed (written) | Token types 128–131 |
-| P180-06 | Archive plan and update roadmap/status/log | In progress | Commit all tracking documents |
+| P180-06 | Archive plan and update roadmap/status/log | Completed | Plan, roadmap, status, and log committed |
 | P180-07 | Run gofmt and Go tests | Pending | Actual Go execution required; no unverified pass claims |
 
 ## Implementation
