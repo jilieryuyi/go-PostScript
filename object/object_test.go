@@ -7032,3 +7032,52 @@ func TestDictionaryCopyFromOverlappingEntryStorageIsolated(t *testing.T) {
 		}
 	}
 }
+
+
+func TestDictionaryCopyFromOverlappingStorageMalformedSourceIsAtomic(t *testing.T) {
+	destination, err := NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	key := func(name string) Object {
+		return Object{Kind: LiteralNameKind, Value: name}
+	}
+	value := func(n int64) Object {
+		return Object{Kind: IntegerKind, Value: n}
+	}
+	entry := func(k Object, v Object) Entry {
+		return Entry{Key: k, Value: v}
+	}
+
+	sharedBacking := make([]Entry, 3, 6)
+	sharedBacking[0] = entry(key("destination-only"), value(1))
+	sharedBacking[1] = entry(key("shared"), value(2))
+	sharedBacking[2] = entry(Object{Kind: IntegerKind, Value: "malformed-key"}, value(3))
+	destination.entries = sharedBacking[:2]
+	source.entries = sharedBacking[1:3]
+
+	beforeDestination := destination.Entries()
+	beforeSource := source.Entries()
+	beforeBacking := append([]Entry(nil), sharedBacking...)
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom accepted malformed source-only key")
+	}
+	if got := destination.Entries(); !reflect.DeepEqual(got, beforeDestination) {
+		t.Fatalf("destination changed after malformed overlapping CopyFrom: got %#v want %#v", got, beforeDestination)
+	}
+	if got := source.Entries(); !reflect.DeepEqual(got, beforeSource) {
+		t.Fatalf("source changed after malformed overlapping CopyFrom: got %#v want %#v", got, beforeSource)
+	}
+	if !reflect.DeepEqual(sharedBacking, beforeBacking) {
+		t.Fatalf("shared backing array changed after failed CopyFrom: got %#v want %#v", sharedBacking, beforeBacking)
+	}
+	if len(destination.entries) != 2 || len(source.entries) != 2 ||
+		&destination.entries[0] != &sharedBacking[0] || &source.entries[0] != &sharedBacking[1] {
+		t.Fatal("failed CopyFrom changed original overlapping slice headers or storage")
+	}
+}
