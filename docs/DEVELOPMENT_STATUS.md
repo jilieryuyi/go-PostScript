@@ -3786,3 +3786,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
 - [x] CI Runner/日志基础设施故障不阻塞开发。
+
+### Increment 349 — Dictionary 交错数值别名更新与删除
+- [x] 在既有 `object/object_test.go` 增加 `TestDictionaryDeleteAfterInterleavedNumericAliasUpdates`，未新增测试文件。
+- [x] 覆盖正负整数/实数别名的多次替换，确认 Put 不产生重复条目，Get 可通过两种数值类型取得最新值。
+- [x] 交错插入名称键及 `2^53+1` / `2^53` 非别名边界键，确认替换不改变原条目顺序。
+- [x] 通过相反数值类型删除别名，验证返回最新值、剩余条目顺序和值不变。
+- [x] 验证删除后重新插入的别名追加到末尾，且 Get 仍通过 Integer/Real 两种类型命中。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-numeric-alias-sequence-increment-349.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- 测试提交：`d43f29f85866cd48c3acd880bef3922ea7613ec2`、`4de420d2a27715150c0d6c62b36dbf58254154cc`。
