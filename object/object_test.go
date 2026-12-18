@@ -12058,3 +12058,63 @@ func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
 		t.Fatalf("reinserted old view after detached append = %q, %v; want Ac", got, err)
 	}
 }
+
+
+func TestCompositePutRangeValidationAndAtomicity(t *testing.T) {
+	t.Run("array valid and empty ranges", func(t *testing.T) {
+		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}})
+		if err := a.PutRange(1, []Object{{Kind: IntegerKind, Value: int64(8)}, {Kind: IntegerKind, Value: int64(9)}}); err != nil { t.Fatal(err) }
+		if err := a.PutRange(a.Len(), nil); err != nil { t.Fatal(err) }
+		values, err := a.Values()
+		if err != nil { t.Fatal(err) }
+		want := []Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(8)}, {Kind: IntegerKind, Value: int64(9)}}
+		if !reflect.DeepEqual(values, want) { t.Fatalf("array values = %#v; want %#v", values, want) }
+	})
+
+	t.Run("array invalid ranges preserve contents", func(t *testing.T) {
+		for _, start := range []int{-1, 4} {
+			a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}})
+			if err := a.PutRange(start, []Object{{Kind: IntegerKind, Value: int64(7)}}); err == nil { t.Fatalf("PutRange(%d) unexpectedly succeeded", start) }
+			values, err := a.Values()
+			if err != nil { t.Fatal(err) }
+			want := []Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}}
+			if !reflect.DeepEqual(values, want) { t.Fatalf("array mutated after invalid range: %#v", values) }
+		}
+	})
+
+	t.Run("array restricted access preserves contents", func(t *testing.T) {
+		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+		if err := a.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := a.PutRange(0, []Object{{Kind: IntegerKind, Value: int64(7)}}); err == nil { t.Fatal("PutRange unexpectedly succeeded") }
+		// Restore is intentionally impossible; inspect through the existing
+		// public read operation, which remains allowed for ReadOnly.
+		values, err := a.Values()
+		if err != nil { t.Fatal(err) }
+		if len(values) != 1 || values[0].Value != int64(1) { t.Fatalf("array mutated: %#v", values) }
+	})
+
+	t.Run("string valid and empty ranges", func(t *testing.T) {
+		s := StringFromText("abcd")
+		if err := s.PutRange(1, []byte("XY")); err != nil { t.Fatal(err) }
+		if err := s.PutRange(s.Len(), nil); err != nil { t.Fatal(err) }
+		got, err := s.Text()
+		if err != nil || got != "aXYd" { t.Fatalf("string = %q, %v; want aXYd", got, err) }
+	})
+
+	t.Run("string invalid ranges preserve contents", func(t *testing.T) {
+		for _, start := range []int{-1, 4} {
+			s := StringFromText("abcd")
+			if err := s.PutRange(start, []byte("Z")); err == nil { t.Fatalf("PutRange(%d) unexpectedly succeeded", start) }
+			got, err := s.Text()
+			if err != nil || got != "abcd" { t.Fatalf("string mutated: %q, %v", got, err) }
+		}
+	})
+
+	t.Run("string restricted access preserves contents", func(t *testing.T) {
+		s := StringFromText("a")
+		if err := s.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := s.PutRange(0, []byte("z")); err == nil { t.Fatal("PutRange unexpectedly succeeded") }
+		got, err := s.Text()
+		if err != nil || got != "a" { t.Fatalf("string mutated: %q, %v", got, err) }
+	})
+}
