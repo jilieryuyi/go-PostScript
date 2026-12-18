@@ -757,3 +757,11 @@
 - **Lexer / Parser 语句覆盖率仍为未测量，100% 目标未验收。** 本轮没有 coverprofile、未覆盖语句清单或真实测试执行结果；不根据静态猜测修改生产解析器，也不为增加测试数量而堆叠用例。
 - 当前 CI 已配置全量测试、两个包独立 coverprofile、100.0% 门禁、Race、Fuzz、Vet；但 Runner 未启动，配置不等于执行结果。停止无诊断增量的重复重跑。
 - 下一步阻塞项：需要仓库/组织管理员检查 GitHub Actions hosted-runner 可用性、Billing/使用额度、并发限制与 Actions 策略；或恢复本地 GitHub DNS/网络。执行通道恢复后，按 `go test ./...` → Lexer/Parser 独立 coverprofile → 按真实未覆盖语句补测（仍分别写入现有两个测试文件）→ Race/Fuzz/Vet 的顺序验收。
+
+
+## 2026-12-18 — 最新解析覆盖率验收状态
+
+- `main` HEAD 已更新至 `ec508a5c78822ea2a6d9bee0ca20b427bdcbaaa0`（仅新增覆盖率审计记录）。最近代码触发的 Go CI #1341（Run `50187775092`，attempt 5）Job `154810181497` 仍 `runner_id=0`、`steps=[]`，没有执行任何测试步骤。
+- Lexer / Parser 语句覆盖率：**未测量**；100% 目标：**未验收**。没有 coverprofile，不得报告虚构百分比。
+- 测试布局保持每模块单文件：`lexer/lexer_test.go`、`parser/parser_test.go`。本轮没有新增分散测试文件，也没有未经运行验证的解析器代码改动。
+- 阻塞解除条件：恢复 GitHub Actions Runner 或本地 Go 源码执行通道。随后执行全量测试、两个包独立 coverprofile，并按真实未覆盖语句补测，直至两包均达到 100.0%。
