@@ -1094,3 +1094,14 @@
 - Go CI Run `50313016160` (#1736) and Runner Diagnostic Run `50313016248` (#1350) failed.
 - Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
 - Test execution remains unverified; CI infrastructure/log failures do not block continued development.
+
+
+### Increment 190 — Binary truncation recovery positions
+
+- Added `TestLexBinaryTruncationErrorsPreserveNextPosition` to the existing Lexer test file.
+- Covers truncated fixed-width int32 payload, a 16-bit string whose CRLF length header is consumed but payload is missing, and a truncated short-string payload prefix.
+- Verifies LexError origin, cursor recovery, exact token / EOF positions, and repeated EOF stability.
+- No production code change and no new test file.
+- Plan: `docs/plans/2026-12-18-binary-truncation-recovery-increment-190.md`.
+- Test commits: `0834095cfa9907f58931a3f6e693420a1173a4e3`, `38e5c7cb9b00f729cab152c3d7f362c98c837500`, `964842ae0f037faf34aaf5d81175f920ea021f8f`, `09ddcc7cc8f68471de9a37ed91f19fec792ab272`, `b87567a00902ba11d739c456049101501dc3e6e5`; plan commit: `b0d7b69244e4786b627fba0e1fe56814630f322d`.
+- gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
