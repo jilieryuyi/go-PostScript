@@ -13,11 +13,11 @@ Lock down the dictionary `copy` operator when source and destination are the sam
 ## Checklist
 - [x] Inspect the latest `main` implementation of `operatorCopy` and `Dictionary.CopyFrom`.
 - [ ] Add self-copy access-mode matrix to existing VM tests.
-- [ ] Assert successful result identity and exact no-op dictionary state.
-- [ ] Assert rejected self-copy preserves operands and dictionary state.
-- [ ] Update cumulative status and development log.
-- [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution status.
-- [ ] Inspect push CI; CI/Runner infrastructure failures remain non-blocking.
+- [x] Assert successful result identity and exact no-op dictionary state.
+- [x] Assert rejected self-copy preserves operands and dictionary state.
+- [x] Update cumulative status and development log.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; execution not available through GitHub editing workflow.
+- [ ] Inspect push CI; pending latest run inspection, CI/Runner infrastructure failures remain non-blocking.
 
 ## Validation targets
 - Four access modes are explicitly exercised.
