@@ -2,6 +2,7 @@ package lexer
 
 import (
 	"bytes"
+	"encoding/ascii85"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -4699,4 +4700,53 @@ func signedReferenceDecimal(s string) bool {
 		}
 	}
 	return true
+}
+
+ 
+// FuzzASCII85RoundTripWithPostScriptWhitespace verifies successful ASCII85
+// decoding for arbitrary payload bytes while exercising every PostScript
+// whitespace byte inside the encoded representation.
+func FuzzASCII85RoundTripWithPostScriptWhitespace(f *testing.F) {
+	for _, seed := range [][]byte{
+		{}, {0}, {0, 1, 2, 3}, []byte("PostScript ASCII85"),
+		[]byte{0, 0, 0, 0}, []byte{0xff, 0xfe, 0xfd, 0xfc, 0xfb},
+		[]byte("~>"), []byte("\x00\r\n\t\f\v "),
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, payload []byte) {
+		if len(payload) > 4096 {
+			t.Skip()
+		}
+		encoded := make([]byte, ascii85.MaxEncodedLen(len(payload)))
+		n := ascii85.Encode(encoded, payload)
+		encoded = encoded[:n]
+		whitespace := []byte{' ', '\t', '\n', '\r', '\f', '\v'}
+		withWhitespace := make([]byte, 0, len(encoded)*2)
+		for i, b := range encoded {
+			withWhitespace = append(withWhitespace, b)
+			if len(whitespace) > 0 && i%len(whitespace) == 0 {
+				withWhitespace = append(withWhitespace, whitespace[(i/len(whitespace))%len(whitespace)])
+			}
+		}
+		source := make([]byte, 0, len(withWhitespace)+4)
+		source = append(source, '<', '~')
+		source = append(source, withWhitespace...)
+		source = append(source, '~', '>')
+		l := New(source)
+		token, err := l.Next()
+		if err != nil {
+			t.Fatalf("valid ASCII85 round trip failed for payload %x: %v", payload, err)
+		}
+		if token.Kind != String || token.Value != string(payload) {
+			t.Fatalf("ASCII85 decoded token = (%v, %q), want String %q", token.Kind, token.Value, string(payload))
+		}
+		if token.Text != string(source) {
+			t.Fatalf("ASCII85 token text = %q, want full source %q", token.Text, string(source))
+		}
+		eof, err := l.Next()
+		if err != nil || eof.Kind != EOF || eof.Start.Offset != len(source) || eof.End.Offset != len(source) {
+			t.Fatalf("EOF after ASCII85 token = (%+v, %v), want stable EOF at %d", eof, err, len(source))
+		}
+	})
 }
