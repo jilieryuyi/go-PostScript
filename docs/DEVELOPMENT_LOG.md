@@ -3827,3 +3827,11 @@
 
 
 - CI completion for Increment 407: Go CI run 50388450031 and Runner Diagnostic run 50388450044 both completed with failure; each job reported `steps=null`, confirming that no test steps executed. Classified as CI/Runner infrastructure failure, not a test failure. Local gofmt and Go tests remain unverified.
+
+
+### Increment 408 — VM Array copy cross-representation consistency
+- Audited existing empty-array, overlap, and destination-tail coverage to avoid redundant tests.
+- Added a four-case managed/inline source and destination representation matrix in existing `vm/vm_test.go`.
+- Asserted copied prefixes, preserved destination tails, one-result stack behavior, original destination identity, and inline backing-storage retention.
+- No production changes and no new test file. Plan archive: `docs/plans/2026-12-19-vm-array-copy-cross-representation-increment-408.md`.
+- gofmt and Go tests have not yet been executed; validation remains unverified.
