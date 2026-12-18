@@ -967,3 +967,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：dae1d410d8f7aaac8e72e4a0b72511f317526f15；转义字符串 fixture 修正：9aa76605d346e624ad4745c7e9bcc41fbd505193。
+- Fixture follow-up: corrected the PostScript escaped-string fixture to contain one source backslash (`\n` escape), commit 075c054773fc96923c868830f41a8b6102184dcb.
