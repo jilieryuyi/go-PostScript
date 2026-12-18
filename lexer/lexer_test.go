@@ -1673,6 +1673,32 @@ func TestLexBinaryLengthHeaderCRLFCrossesPayloadBoundary(t *testing.T) {
 	}
 }
 
+func TestLexConsecutiveBinaryTokensAfterPayloadCRLFBoundary(t *testing.T) {
+	// The first opaque payload ends in CR; the following LF is ordinary
+	// inter-token whitespace. The next binary token and text name must
+	// retain byte offsets and physical line/column positions.
+	source := []byte{142, 1, '\r', '\n', 136, 7, 'x'}
+	tokens, err := New(source).All()
+	if err != nil {
+		t.Fatalf("scan consecutive binary tokens: %v", err)
+	}
+	if len(tokens) != 4 {
+		t.Fatalf("tokens = %#v, want two binary tokens, name, EOF", tokens)
+	}
+	if tokens[0].Kind != String || tokens[0].Value != "\r" || tokens[0].Start != (Position{Offset: 0, Line: 1, Column: 1}) || tokens[0].End != (Position{Offset: 3, Line: 2, Column: 1}) {
+		t.Errorf("first binary token = %#v, want CR payload ending at 3 / 2:1", tokens[0])
+	}
+	if tokens[1].Kind != Integer || tokens[1].Value != int64(7) || tokens[1].Start != (Position{Offset: 4, Line: 2, Column: 1}) || tokens[1].End != (Position{Offset: 6, Line: 2, Column: 3}) {
+		t.Errorf("second binary token = %#v, want integer 7 at 4 / 2:1 ending 6 / 2:3", tokens[1])
+	}
+	if tokens[2].Kind != Name || tokens[2].Value != "x" || tokens[2].Start != (Position{Offset: 6, Line: 2, Column: 3}) || tokens[2].End != (Position{Offset: 7, Line: 2, Column: 4}) {
+		t.Errorf("following name = %#v, want x at 6 / 2:3 ending 7 / 2:4", tokens[2])
+	}
+	if tokens[3].Kind != EOF || tokens[3].Start != (Position{Offset: 7, Line: 2, Column: 4}) {
+		t.Errorf("EOF = %#v, want position 7 / 2:4", tokens[3])
+	}
+}
+
 func TestLexBinaryPayloadCRLFCrossesTokenBoundary(t *testing.T) {
 	tokens, err := New([]byte{142, 1, '\r', '\n', 'x'}).All()
 	if err != nil { t.Fatal(err) }
