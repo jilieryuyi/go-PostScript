@@ -794,3 +794,14 @@
 - Plan: docs/plans/2026-12-18-bos-depth-across-ascii-composites-increment-156.md.
 - Test commit: 02a54011ffb0eb3bd7e5a0cce01d92a7a6532ad8.
 - Formatting, Go tests, race/vet and coverage remain unexecuted in this environment.
+
+
+### Increment 157 — BOS default depth limit for referenced array chains
+
+- Added TestParseBOSDefaultDepthLimitCoversReferencedArrayChains.
+- Confirms NewWithMaxDepth(..., 0) applies the default limit of 256 to BOS Type 9 recursion.
+- A 255-array reference chain is accepted; a 256-array chain is rejected. Success checks the terminal scalar; failure checks parser rollback and cached error identity.
+- Reused parser/parser_test.go; no production changes or additional test files.
+- Plan: docs/plans/2026-12-18-bos-default-depth-chain-increment-157.md.
+- Test commit: 75399d50ed7078226a9cfd7631e5879a011571a9.
+- Formatting, Go tests, race/vet and coverage remain unexecuted in this environment.
