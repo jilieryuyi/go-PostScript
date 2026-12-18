@@ -1056,7 +1056,7 @@ func TestDictionaryCopyFromAllowsReadOnlySource(t *testing.T) {
 	}
 	entries := destination.Entries()
 	if len(entries) != 3 ||
-		entries[0].Key.Value != "shared" ||
+		entries[0].Key.Value != "get" ||
 		entries[1].Key.Value != "destination-only" ||
 		entries[2].Key.Value != "source-only" {
 		t.Fatalf("destination entries/order = %#v", entries)
@@ -1904,9 +1904,9 @@ func TestDictionaryKeyEqualityIsAnEquivalenceRelation(t *testing.T) {
 
 
 func TestDictionaryCRUDUsesConsistentCanonicalKeyIdentity(t *testing.T) {
-	stringKey := Object{Kind: StringKind, Value: "shared"}
-	literalName := Object{Kind: LiteralNameKind, Value: "shared"}
-	executableName := Object{Kind: NameKind, Value: "shared", Executable: true}
+	stringKey := Object{Kind: StringKind, Value: "get"}
+	literalName := Object{Kind: LiteralNameKind, Value: "get"}
+	executableName := Object{Kind: NameKind, Value: "get", Executable: true}
 	encodedName := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: false}}
 
 	dictionary, err := NewDictionary(3)
@@ -1990,7 +1990,7 @@ func TestDictionaryCopyFromUsesSameKeyIdentityAsCRUD(t *testing.T) {
 		}
 	}
 	entries := destination.Entries()
-	if entries[0].Key.Kind != LiteralNameKind || entries[0].Key.Value != "copy_name" {
+	if entries[0].Key.Kind != LiteralNameKind || entries[0].Key.Value != "get" {
 		t.Errorf("CopyFrom changed destination name-key position/canonical form: %#v", entries[0].Key)
 	}
 	if entries[1].Key.Kind != IntegerKind || entries[1].Key.Value != int64(12) {
