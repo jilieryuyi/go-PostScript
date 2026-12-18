@@ -5527,3 +5527,20 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
 
 - Increment 471 测试提交：`cd17bcf506d5049431b0098b5f0f81e24b8fd4c9`。
+
+
+## 2026-12-19 — Increment 472: 嵌套视图别名与交替扩容边界
+
+- [x] 检查 main 分支及 Increment 471 嵌套 Children 扩容测试。
+- [x] 在既有 `object/object_test.go` 增加 `TestArrayFromNestedViewsRetainAliasesAcrossAlternatingGrowth`。
+- [x] 覆盖父层 Children 局部视图扩容，同时保留嵌套 Children 的共享 backing storage。
+- [x] 覆盖两个嵌套兄弟视图在共享容量内 append，互相观察到写入。
+- [x] 覆盖单个嵌套视图独立扩容，验证兄弟视图继续关联原始 backing array。
+- [x] 验证 Array 存储的嵌套对象仍可修改共享前缀，父层局部槽位替换不会写回 Array。
+- [x] 测试集中在既有文件；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-nested-alias-alternating-growth-increment-472.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询本次测试提交 Push CI：未返回 workflow runs，CI 状态不可用，不能记为通过；不阻塞后续开发。
+- 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
+
+- Increment 472 测试提交：`973c23ae8c8eebea7a21cea50d353dda81b896ab`。
