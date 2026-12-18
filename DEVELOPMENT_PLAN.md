@@ -230,3 +230,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: docs/plans/2026-12-19-vm-array-putinterval-integer-boundaries-increment-493.md.
 
 - Batch 19 CI follow-up: Go CI #2227 and Runner Diagnostic #1841 failed for implementation commit 214ba237. Local tests not run; cause not inferred.
+
+
+### 2026-12-19 — Batch 20: Array putinterval type errors
+- [x] Fix unused local binding in managed Array putinterval path.
+- [x] Cover invalid destination, index, and source types.
+- [x] Verify failure atomicity for managed and inline arrays.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
+- [ ] Record CI outcome.
+- Plan archive: docs/plans/2026-12-19-vm-array-putinterval-type-errors-increment-494.md.
