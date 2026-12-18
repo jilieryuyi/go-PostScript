@@ -980,3 +980,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：b086d8541e7d4ced50690c9dcdfb501503ded15f。
+
+## 2026-12-18 Parser nested Dictionary rollback — Increment 148
+
+- [x] 明确 Dictionary 保留有序操作数，键值配对与键类型校验属于执行阶段。
+- [x] 新增 TestParseNestedDictionaryFailureRollsBackAndCachesError，覆盖内层 Dictionary 遇到不匹配闭合符。
+- [x] 断言错误位置与错误消息准确。
+- [x] 断言失败游标回滚到最外层 Dictionary 起点，并且重复 Parse 返回同一缓存错误。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-parser-nested-dictionary-rollback-increment-148.md。
+- [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：e27825a5faeb9d177d8dcfda160f2139c74b68d4。
