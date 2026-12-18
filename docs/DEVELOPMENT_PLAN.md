@@ -404,3 +404,33 @@ go test -cover ./...
 7. 当前阶段完成时，先细化并写入下一阶段计划，再开始下一阶段。
 
 **最终目标不是追求表面上的 100% 数字，而是让每一项声称支持的 PostScript 语法、操作符和语义都有规范依据、实现代码与可重复测试。**
+
+
+## 增量计划 2026-12-18-01：Parser 覆盖率推进与执行通道隔离
+
+> 基线：main `f1f8a300fc8488e9e7f54cb88a2fbfeafbc738e1`
+> 本增量状态：计划归档完成；代码覆盖率任务未完成。
+
+| 编号 | 工作项 | 状态 | 验收标准 |
+| --- | --- | --- | --- |
+| P1-01 | 核对 main、最新 Parser BOS 对象图测试增量及模块测试文件布局 | 已完成 | 确认最新提交、变更文件和测试仍集中于 `parser/parser_test.go` |
+| P1-02 | 核验最新 Go CI Run 的 Job/steps 状态，区分 Runner 启动故障与代码失败 | 已完成 | 取得 Run、Job 记录；不把无 steps 的失败归因于 Go 测试 |
+| P1-03 | 归档本轮计划、状态和日志，明确覆盖率未知状态 | 已完成 | 本文件及状态/日志有本轮记录 |
+| P1-04 | 在可执行环境运行 `gofmt`、`go test ./...`，再生成 Lexer/Parser 独立 coverprofile | 未完成（环境阻塞） | 两包均有真实命令输出及非空 profile |
+| P1-05 | 根据 `go tool cover -func` 的未覆盖语句，在现有模块测试文件内补齐测试 | 未开始 | 每个补测对应真实未覆盖语句；不拆散测试文件 |
+| P1-06 | Lexer、Parser 分别达到 100.0% 语句覆盖率并复核语法清单 | 未完成 | 实际覆盖率报告均为 100.0%，适用语法项有正例/反例/边界断言 |
+| P1-07 | 执行全量 Race、Fuzz、Vet 并归档结果 | 未开始 | 命令结果和环境限制可追溯 |
+
+### 本轮审计事实
+
+- 最新 HEAD：`f1f8a300fc8488e9e7f54cb88a2fbfeafbc738e1`，最新提交新增 Parser BOS 数组引用图端到端回归，变更文件为 `parser/parser_test.go`、`docs/DEVELOPMENT_LOG.md`、`docs/DEVELOPMENT_STATUS.md`。
+- 最新 Go CI Run：`50244063487`（#1354）；Job `154963318004` 为 failure，Jobs API 返回 `steps=null`、`logs_url=null`。没有证据表明 Go 测试或覆盖率命令启动。
+- Lexer 测试保持 `lexer/lexer_test.go`；Parser 测试保持 `parser/parser_test.go`。不按单个测试场景新增文件。
+- 当前会话没有可用的 Go 源码执行环境；本轮没有运行 gofmt、go test、Race、Fuzz、Vet，也没有生成 coverprofile。Lexer/Parser 语句覆盖率继续标记为**未测量**，100% 目标未验收。
+
+### 下一增量执行顺序
+
+1. 先检查 GitHub Actions 运行通道是否恢复；若仍在 steps 前失败，登记 CI 环境问题，不反复重试同一个无 steps Job。
+2. 不等待 CI，继续做 Parser 代码路径与现有测试的静态对照；只提交能由源码/规范明确证明必要的测试，不凭测试声明数推断覆盖率。
+3. 一旦获得 Go 执行环境，优先跑全量测试和两个独立 coverprofile，按报告补测。
+4. 每次增量继续更新本计划、状态和开发日志；测试仍集中在现有模块测试文件。
