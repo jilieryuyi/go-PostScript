@@ -1181,3 +1181,12 @@ go test -cover ./...
 - P60-04：待执行；需要实际运行 Parser tests 并生成 coverprofile。
 - P60-05：待执行；依据真实覆盖率报告更新未覆盖语句清单。
 - 测试集中在 `parser/parser_test.go`；无生产代码改动、无新增测试文件。100% 目标未验收。
+
+## 增量计划 2026-12-18-61：Parser 默认最大嵌套深度
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-61.md`
+
+- P61-01 至 P61-03：已完成；覆盖 NewWithMaxDepth 对 0、负数输入回退到 256，以及 New 默认使用 256。
+- P61-04：待实际运行 Parser tests 并生成 coverprofile。
+- P61-05：待依据真实覆盖率报告更新未覆盖语句清单。
+- 测试集中在 `parser/parser_test.go`；无生产代码改动、无新增测试文件。100%目标未验收。
