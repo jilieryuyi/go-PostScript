@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
@@ -12719,6 +12720,85 @@ func TestPutIntervalAccessPermissions(t *testing.T) {
 				object.Object{Kind: object.StringKind, Value: source})
 			if got, err := alias.Text(); err != nil || got != "S" {
 				t.Fatalf("destination backing = %q, %v; want S", got, err)
+			}
+		})
+	}
+}
+
+
+// TestPutIntervalAccessErrorPrecedence keeps Array and String permission
+// failures consistent when the interval or source is invalid as well.
+func TestPutIntervalAccessErrorPrecedence(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		destination object.Object
+		source object.Object
+		want string
+	}{
+		{
+			name: "array readonly destination precedes out of range",
+			destination: func() object.Object {
+				a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+				if err := a.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+				return object.Object{Kind: object.ArrayKind, Value: a}
+			}(),
+			source: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(2),},{Kind: object.IntegerKind, Value: int64(3)}})},
+			want: "destination array is not writable",
+		},
+		{
+			name: "string readonly destination precedes out of range",
+			destination: func() object.Object {
+				s := object.StringFromText("A")
+				if err := s.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+				return object.Object{Kind: object.StringKind, Value: s}
+			}(),
+			source: object.Object{Kind: object.StringKind, Value: object.StringFromText("BC")},
+			want: "destination string is not writable",
+		},
+		{
+			name: "array readonly destination precedes unreadable source",
+			destination: func() object.Object {
+				a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+				if err := a.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+				return object.Object{Kind: object.ArrayKind, Value: a}
+			}(),
+			source: func() object.Object {
+				a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(2)}})
+				if err := a.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+				return object.Object{Kind: object.ArrayKind, Value: a}
+			}(),
+			want: "destination array is not writable",
+		},
+		{
+			name: "string readonly destination precedes unreadable source",
+			destination: func() object.Object {
+				s := object.StringFromText("A")
+				if err := s.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+				return object.Object{Kind: object.StringKind, Value: s}
+			}(),
+			source: func() object.Object {
+				s := object.StringFromText("B")
+				if err := s.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+				return object.Object{Kind: object.StringKind, Value: s}
+			}(),
+			want: "destination string is not writable",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 32)
+			if err != nil { t.Fatal(err) }
+			start := object.Object{Kind: object.IntegerKind, Value: int64(0)}
+			for _, operand := range []object.Object{tc.destination, start, tc.source} {
+				if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			err = registry.Execute("putinterval", context)
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("error = %v; want containing %q", err, tc.want)
+			}
+			if context.OperandStack.Len() != 3 {
+				t.Fatalf("operand stack length = %d; want 3", context.OperandStack.Len())
 			}
 		})
 	}
