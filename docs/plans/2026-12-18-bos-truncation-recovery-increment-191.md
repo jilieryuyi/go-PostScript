@@ -30,3 +30,9 @@ Verify cursor recovery after truncated Binary Object Sequence (BOS) normal heade
 - Test commit: `4c6b294f523d74614d5110edda9b7b931b7fdc19`.
 - gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet have not been executed in this environment. Do not claim success.
 - CI failures without Go command logs do not block the next increment.
+
+## CI evidence
+
+- Runner Diagnostic Run `50313870711` (#1356) and Go CI Run `50313870619` (#1742) failed.
+- Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
+- Test execution remains unverified. CI infrastructure/log failures do not block continued development.
