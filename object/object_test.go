@@ -12118,3 +12118,58 @@ func TestCompositePutRangeValidationAndAtomicity(t *testing.T) {
 		if err != nil || got != "a" { t.Fatalf("string mutated: %q, %v", got, err) }
 	})
 }
+
+
+func TestCompositePutRangeAliasingAndByteBoundaries(t *testing.T) {
+	t.Run("array overlapping source before destination", func(t *testing.T) {
+		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}, {Kind: IntegerKind, Value: int64(4)}})
+		source := a.values[:3]
+		if err := a.PutRange(1, source); err != nil { t.Fatal(err) }
+		want := []Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}}
+		if !reflect.DeepEqual(a.values, want) { t.Fatalf("array = %#v; want %#v", a.values, want) }
+	})
+
+	t.Run("array overlapping source after destination", func(t *testing.T) {
+		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}, {Kind: IntegerKind, Value: int64(4)}})
+		source := a.values[1:]
+		if err := a.PutRange(0, source); err != nil { t.Fatal(err) }
+		want := []Object{{Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}, {Kind: IntegerKind, Value: int64(4)}, {Kind: IntegerKind, Value: int64(4)}}
+		if !reflect.DeepEqual(a.values, want) { t.Fatalf("array = %#v; want %#v", a.values, want) }
+	})
+
+	t.Run("string overlapping source before destination", func(t *testing.T) {
+		s := StringFromText("abcd")
+		if err := s.PutRange(1, s.bytes[:3]); err != nil { t.Fatal(err) }
+		if got := string(s.bytes); got != "aabc" { t.Fatalf("string bytes = %q; want aabc", got) }
+	})
+
+	t.Run("string overlapping source after destination", func(t *testing.T) {
+		s := StringFromText("abcd")
+		if err := s.PutRange(0, s.bytes[1:]); err != nil { t.Fatal(err) }
+		if got := string(s.bytes); got != "bcdd" { t.Fatalf("string bytes = %q; want bcdd", got) }
+	})
+
+	t.Run("string indexes utf8 by bytes", func(t *testing.T) {
+		s := StringFromText("你A")
+		if s.Len() != 4 { t.Fatalf("byte length = %d; want 4", s.Len()) }
+		if err := s.PutRange(1, []byte{0x58}); err != nil { t.Fatal(err) }
+		want := []byte{0xe4, 0x58, 0xbd, 0xa0, 'A'}
+		if !reflect.DeepEqual(s.bytes, want) { t.Fatalf("bytes = % x; want % x", s.bytes, want) }
+	})
+
+	t.Run("max integer index rejected without mutation", func(t *testing.T) {
+		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(7)}})
+		if err := a.PutRange(int(^uint(0)>>1), []Object{{Kind: IntegerKind, Value: int64(8)}}); err == nil { t.Fatal("array max-int range unexpectedly succeeded") }
+		if len(a.values) != 1 || a.values[0].Value != int64(7) { t.Fatalf("array mutated: %#v", a.values) }
+		s := StringFromText("q")
+		if err := s.PutRange(int(^uint(0)>>1), []byte("r")); err == nil { t.Fatal("string max-int range unexpectedly succeeded") }
+		if string(s.bytes) != "q" { t.Fatalf("string mutated: %q", s.bytes) }
+	})
+
+	t.Run("empty range at end", func(t *testing.T) {
+		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+		if err := a.PutRange(a.Len(), nil); err != nil { t.Fatal(err) }
+		s := StringFromText("z")
+		if err := s.PutRange(s.Len(), nil); err != nil { t.Fatal(err) }
+	})
+}
