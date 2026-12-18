@@ -95,6 +95,14 @@ func (i *Interpreter) Execute(program *object.Program) error {
 			// Dictionary definitions take precedence over built-ins, matching
 			// PostScript's dictionary-based dynamic name lookup.
 			if found {
+				if resolved.Kind == object.OperatorKind {
+					operatorName, ok := resolved.Value.(string)
+					if !ok { return fmt.Errorf("vm: malformed operator object payload %T", resolved.Value) }
+					if err := i.Operators.Execute(operatorName, i.Context); err != nil {
+						return fmt.Errorf("vm: operator %s: %w", operatorName, err)
+					}
+					continue
+				}
 				if err := i.Context.Tick(); err != nil { return err }
 				if err := i.ExecutionStack.Push(resolved); err != nil { return err }
 				continue
