@@ -1,0 +1,193 @@
+// Package object defines the PostScript object model used by later
+// interpreter and virtual-machine layers. It is deliberately independent of
+// execution: conversion preserves source structure and attributes only.
+package object
+
+import (
+	"fmt"
+
+	"github.com/jilieryuyi/go-PostScript/lexer"
+	"github.com/jilieryuyi/go-PostScript/parser"
+)
+
+// Kind identifies a PostScript object representation.
+type Kind uint8
+
+const (
+	InvalidKind Kind = iota
+	NullKind
+	IntegerKind
+	RealKind
+	BooleanKind
+	StringKind
+	NameKind
+	LiteralNameKind
+	ImmediateNameKind
+	EncodedNameKind
+	MarkKind
+	ArrayKind
+	ProcedureKind
+	DictionaryKind
+)
+
+func (k Kind) String() string {
+	switch k {
+	case NullKind:
+		return "null"
+	case IntegerKind:
+		return "integer"
+	case RealKind:
+		return "real"
+	case BooleanKind:
+		return "boolean"
+	case StringKind:
+		return "string"
+	case NameKind:
+		return "name"
+	case LiteralNameKind:
+		return "literal-name"
+	case ImmediateNameKind:
+		return "immediately-evaluated-name"
+	case EncodedNameKind:
+		return "encoded-name"
+	case MarkKind:
+		return "mark"
+	case ArrayKind:
+		return "array"
+	case ProcedureKind:
+		return "procedure"
+	case DictionaryKind:
+		return "dictionary"
+	default:
+		return "invalid"
+	}
+}
+
+// Object is a parsed PostScript object. Value contains the typed scalar
+// payload for atomic objects; Children contains ordered elements for arrays,
+// procedures, and dictionaries. Dictionary children remain an ordered
+// operand sequence: key/value validation and dictionary construction belong
+// to interpreter execution semantics.
+type Object struct {
+	Kind       Kind
+	Value      any
+	Executable bool
+	Children   []Object
+	Start      lexer.Position
+	End        lexer.Position
+}
+
+// Program is the ordered sequence of top-level PostScript objects.
+type Program struct {
+	Objects []Object
+}
+
+// Convert builds an object-model program from a parser program. The conversion
+// is structural and does not execute names, procedures, or dictionary pairs.
+func Convert(source *parser.Program) (*Program, error) {
+	if source == nil {
+		return nil, fmt.Errorf("object: nil parser program")
+	}
+	result := &Program{Objects: make([]Object, 0, len(source.Nodes))}
+	for i, node := range source.Nodes {
+		converted, err := convertNode(node)
+		if err != nil {
+			return nil, fmt.Errorf("object: top-level node %d: %w", i, err)
+		}
+		result.Objects = append(result.Objects, converted)
+	}
+	return result, nil
+}
+
+func convertNode(node parser.Node) (Object, error) {
+	result := Object{
+		Executable: node.Executable,
+		Start:      node.Token.Start,
+		End:        node.Token.End,
+	}
+	switch node.Kind {
+	case parser.ArrayNode:
+		result.Kind = ArrayKind
+	case parser.ProcedureNode:
+		result.Kind = ProcedureKind
+	case parser.DictionaryNode:
+		result.Kind = DictionaryKind
+	case parser.AtomNode:
+		kind, err := atomKind(node.Token)
+		if err != nil {
+			return Object{}, err
+		}
+		result.Kind = kind
+		result.Value = node.Token.Value
+		return result, nil
+	default:
+		return Object{}, fmt.Errorf("unknown parser node kind %d", node.Kind)
+	}
+
+	result.Children = make([]Object, 0, len(node.Children))
+	for i, child := range node.Children {
+		converted, err := convertNode(child)
+		if err != nil {
+			return Object{}, fmt.Errorf("%s child %d: %w", result.Kind, i, err)
+		}
+		result.Children = append(result.Children, converted)
+	}
+	return result, nil
+}
+
+func atomKind(token lexer.Token) (Kind, error) {
+	switch token.Kind {
+	case lexer.Null:
+		if token.Value != nil {
+			return InvalidKind, fmt.Errorf("null token has payload %T", token.Value)
+		}
+		return NullKind, nil
+	case lexer.Integer:
+		if _, ok := token.Value.(int64); !ok {
+			return InvalidKind, fmt.Errorf("integer token has payload %T", token.Value)
+		}
+		return IntegerKind, nil
+	case lexer.Real:
+		if _, ok := token.Value.(float64); !ok {
+			return InvalidKind, fmt.Errorf("real token has payload %T", token.Value)
+		}
+		return RealKind, nil
+	case lexer.Boolean:
+		if _, ok := token.Value.(bool); !ok {
+			return InvalidKind, fmt.Errorf("boolean token has payload %T", token.Value)
+		}
+		return BooleanKind, nil
+	case lexer.String:
+		if _, ok := token.Value.(string); !ok {
+			return InvalidKind, fmt.Errorf("string token has payload %T", token.Value)
+		}
+		return StringKind, nil
+	case lexer.Name:
+		if _, ok := token.Value.(string); !ok {
+			return InvalidKind, fmt.Errorf("name token has payload %T", token.Value)
+		}
+		return NameKind, nil
+	case lexer.LiteralName:
+		if _, ok := token.Value.(string); !ok {
+			return InvalidKind, fmt.Errorf("literal-name token has payload %T", token.Value)
+		}
+		return LiteralNameKind, nil
+	case lexer.ImmediatelyEvaluatedName:
+		if _, ok := token.Value.(string); !ok {
+			return InvalidKind, fmt.Errorf("immediately-evaluated-name token has payload %T", token.Value)
+		}
+		return ImmediateNameKind, nil
+	case lexer.EncodedName:
+		if _, ok := token.Value.(lexer.EncodedSystemName); !ok {
+			return InvalidKind, fmt.Errorf("encoded-name token has payload %T", token.Value)
+		}
+		return EncodedNameKind, nil
+	case lexer.Mark:
+		if token.Value != nil {
+			return InvalidKind, fmt.Errorf("mark token has payload %T", token.Value)
+		}
+		return MarkKind, nil
+	default:
+		return InvalidKind, fmt.Errorf("token kind %s cannot represent an atomic object", token.Kind)
+	}
+}
