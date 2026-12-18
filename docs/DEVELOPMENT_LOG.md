@@ -2047,3 +2047,5 @@
 - Added `TestExecStackSnapshotAndFailureAtomicity` to the existing `vm/vm_test.go`; no new test file was created.
 - Plan archived at `docs/plans/2026-12-19-vm-execstack-snapshot-increment-264.md`.
 - gofmt and Go tests have not been executed; no passing test claim is made.
+
+- Increment 264 CI inspection: Go CI run `50340313467` (job `155290821880`) and Runner Diagnostic run `50340313418` (job `155290821379`) both failed with empty step lists. No Go test command ran; formatting and tests remain unverified. CI runner failures are non-blocking.
