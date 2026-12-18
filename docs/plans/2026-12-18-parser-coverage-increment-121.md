@@ -23,3 +23,11 @@ Expected closer positions: `[1 >>` => offset 3 / column 4; `{ 1 ]` => offset 4 /
 ## Verification boundary
 
 Do not claim Go tests or coverage passed without actual execution output.
+
+## CI result — increment 121
+
+- Test commit: `ea9b5b7064094c6a1aa15b660fe987114aeda6cf`.
+- Go CI Run `50295254662` (#1648), Job `155135255574`: completed / failure; `steps=null`.
+- Runner Diagnostic Run `50295254492` (#1262), Job `155135254438`: completed / failure; `steps=null`.
+- No step output was exposed; workflow failure does not establish whether Go tests ran or whether the change passed.
+- Focused Parser test, gofmt, `go test ./...`, and Lexer / Parser coverage remain unexecuted; 100.0% remains unmeasured.
