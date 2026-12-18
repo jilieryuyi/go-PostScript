@@ -1,12 +1,13 @@
 package vm
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/jilieryuyi/go-PostScript/object"
 )
 
-var ErrUndefinedName = fmt.Errorf("vm: undefined name")
+var ErrUndefinedName = errors.New("vm: undefined name")
 
 // ExecutionStack is a bounded LIFO stack of objects awaiting execution.
 type ExecutionStack struct {
@@ -69,6 +70,7 @@ func (i *Interpreter) Execute(program *object.Program) error {
 	}
 	if program == nil { return fmt.Errorf("vm: nil object program") }
 	if i.ExecutionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
+	defer i.ExecutionStack.Clear()
 	for n := len(program.Objects)-1; n >= 0; n-- {
 		if err := i.ExecutionStack.Push(program.Objects[n]); err != nil { i.ExecutionStack.Clear(); return err }
 	}
