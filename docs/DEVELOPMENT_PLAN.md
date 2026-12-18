@@ -1862,3 +1862,13 @@
 - [x] Archive plan at `docs/plans/2026-12-19-execute-end-rollback-increment-301.md`.
 - [ ] Run gofmt, focused regression, and `go test ./...`; not executed locally.
 - [x] Test commit `56b80a9`; Runner Diagnostic run 1563 was queued at the latest check; no Go CI run was returned at that time.
+
+
+## Increment 302 — Preserve pending execution work on Execute preflight rejection
+- [x] Audit Execute preflight ordering and existing execution-stack cleanup coverage.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-execute-preflight-pending-work-increment-302.md`.
+- [x] Add `TestExecutePreflightPreservesPendingExecutionWork` to existing `vm/vm_test.go`.
+- [x] Verify the test asserts rejection before execution, preservation of the pending object and stack depth, unchanged context execution-stack pointer, no operand mutation, and successful reuse after caller cleanup.
+- [x] No production change: existing preflight ordering already preserves caller-owned pending work; the missing contract was regression coverage.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; no local Go execution is available in this workflow, so results remain unverified.
+- [x] Check push workflows for test commit `6bd1841`; no workflow run was returned at the time of inspection. CI absence/failure is non-blocking.
