@@ -11120,7 +11120,7 @@ func TestParseSourceWithSystemNameResolverRepeatedIndexIsPerOccurrence(t *testin
 	record := func(objectType byte) []byte {
 		return []byte{objectType, 0, 0xff, 0xff, 0, 0, 0, index}
 	}
-	payload := append(record(3), record(6)... )
+	payload := append(record(3), record(6)...)
 	source := append([]byte{128, 2, 0, 20}, payload...)
 	var calls []uint32
 	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
