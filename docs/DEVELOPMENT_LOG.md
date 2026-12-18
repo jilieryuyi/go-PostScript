@@ -1020,3 +1020,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Existing tests cover the reviewed boundary matrix; no independently verifiable uncovered branch was identified. No speculative production or test changes were made.
 - Go tests, race, fuzz, vet, and coverage profiles remain unexecuted because checkout and CI runner execution are unavailable.
 - Lexer / Parser 100% statement coverage remains unmeasured and unverified.
+
+
+## 2026-12-18 — CI independent quality-check execution increment 18
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-18.md`.
+- Found that a failing coverage gate could cause later Race / Fuzz / Vet steps to be skipped by default, hiding independent diagnostics.
+- Updated `.github/workflows/ci.yml`: assigned IDs to checkout and setup-go; Race, all three fuzz targets, and Vet now use `always()` while requiring successful checkout and Go setup.
+- Workflow change commit: `3825b4a78475c1dacc1d45e71022a54f5bb30a48`; file content was fetched and verified.
+- No usable workflow job steps or coverage artifact are available yet. Go tests, Race, Fuzz, Vet, and coverage profiles were not executed in this environment.
+- Lexer / Parser 100% statement coverage remains unmeasured and unverified.
