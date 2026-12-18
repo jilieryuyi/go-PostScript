@@ -354,3 +354,13 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - [x] 使用 `sh -n coverage.sh` 验证脚本 Shell 语法。
 - [ ] 使用 `sh coverage.sh` 实际执行完整测试与覆盖率统计：待可用 Go 运行环境。
 - [ ] Race / Fuzz / Vet：未执行。
+
+
+## 2026-12-18 Parser ParseSource lexical error contract increment 114
+
+- [x] 在既有 `TestParseSourceEndToEnd` 的 lexical error 子测试中，除 `*lexer.LexError` 类型外，进一步断言起始位置 `Offset:0, Line:1, Column:1` 和消息 `unterminated string`。
+- [x] 复用原有测试函数和 `parser/parser_test.go`，无新增测试文件。
+- [x] 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-114.md`。
+- [x] 对修改片段进行 gofmt 格式核对。
+- [ ] 仓库级 gofmt、focused Parser test、`go test ./...` 和独立 coverprofile：尚未执行。容器有 Go 1.23.2，但 `git ls-remote` 因无法解析 github.com 失败。
+- [ ] Lexer / Parser 100.0%：仍未测量、未验收。
