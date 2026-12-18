@@ -4367,3 +4367,66 @@ func TestStopOutsideStoppedScopeTakesPrecedenceOverOperandOverflow(t *testing.T)
 		t.Fatalf("execution stack after invalid stop = %d, want 0", got)
 	}
 }
+
+
+func TestExecutionStackRemoveNearestMarkerClearsOnlyInnerScope(t *testing.T) {
+	stack, err := NewExecutionStack(12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer := &executionMarker{kind: markerLoop}
+	inner := &executionMarker{kind: markerStopped}
+	other := &executionMarker{kind: markerRepeat}
+	values := []object.Object{
+		markerObject(outer),
+		{Kind: object.IntegerKind, Value: int64(1)},
+		markerObject(inner),
+		{Kind: object.IntegerKind, Value: int64(2)},
+		markerObject(other),
+		{Kind: object.IntegerKind, Value: int64(3)},
+	}
+	for _, value := range values {
+		if err := stack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	kind, removed := stack.removeNearestMarker(markerLoop, markerStopped)
+	if !removed || kind != markerStopped {
+		t.Fatalf("removed marker = %d, %v; want stopped marker", kind, removed)
+	}
+	if got := stack.Len(); got != 2 {
+		t.Fatalf("stack depth after inner-scope removal = %d, want 2", got)
+	}
+	if got, err := stack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1) {
+		t.Fatalf("remaining inner operand = %#v, %v; want 1", got, err)
+	}
+	if got, err := stack.Pop(); err != nil || got.Kind != object.InvalidKind || got.Value != outer {
+		t.Fatalf("remaining outer marker = %#v, %v", got, err)
+	}
+	for index, value := range stack.values[:cap(stack.values)] {
+		if value.Kind != object.InvalidKind || value.Value != nil || value.Children != nil || value.Executable {
+			t.Fatalf("backing slot %d retained discarded object: %#v", index, value)
+		}
+	}
+}
+
+func TestExecutionStackRemoveNearestMarkerMissingScopeIsNonMutating(t *testing.T) {
+	stack, err := NewExecutionStack(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(4)}
+	if err := stack.Push(value); err != nil {
+		t.Fatal(err)
+	}
+	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat); removed {
+		t.Fatal("removed a missing control marker")
+	}
+	if got := stack.Len(); got != 1 {
+		t.Fatalf("stack depth after missing marker lookup = %d, want 1", got)
+	}
+	if got, err := stack.Peek(0); err != nil || got.Kind != value.Kind || got.Value != value.Value {
+		t.Fatalf("stack value after missing marker lookup = %#v, %v", got, err)
+	}
+}
