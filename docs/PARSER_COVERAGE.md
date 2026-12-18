@@ -207,3 +207,11 @@
 - Test execution and coverprofiles are pending; 100.0% statement coverage remains unmeasured.
 
 - Verification update for Increment 137: Go CI #1666 and Runner Diagnostic #1280 failed without job steps; both log retrieval attempts returned NOT_FOUND. Local checkout remains blocked by GitHub DNS. No tests or coverprofiles are established; 100.0% statement coverage remains unmeasured.
+
+### Increment 138 — Lexer ASCII85 adjacent-token and line-position matrix
+
+- Added coverage for empty ASCII85 strings and direct adjacency between empty / non-empty ASCII85 strings.
+- Asserted exact following Integer token offset / line / column after CR, LF, and CRLF following the terminator and within encoded payload before the terminator.
+- Checked decoded value, raw token text, EOF offset, and token boundaries in `TestLexASCII85EmptyAndFollowingTokenPositions` in `lexer/lexer_test.go`.
+- No production code changed. Plan: `docs/plans/2026-12-18-lexer-coverage-increment-138.md`.
+- Test execution and coverprofiles are pending; 100.0% statement coverage remains unmeasured.
