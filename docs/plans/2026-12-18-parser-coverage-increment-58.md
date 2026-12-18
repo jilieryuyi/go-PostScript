@@ -8,10 +8,10 @@ Exercise the region-expansion path in `prepareTokenSliceClones` when multiple sl
 
 ## Changes
 
-- Added `TestCloneTokenValueMergesTransitiveOverlappingViews` to the existing `parser/parser_test.go`.
+- Strengthened the existing `TestCloneTokenValueMergesTransitiveOverlappingSliceRegions` in `parser/parser_test.go`; removed the redundant newly added test function.
 - Covered both `[]any` and `[]byte` payload graphs.
 - Asserted capacity preservation, expected shared offsets across all three views, mutation visibility inside the detached clone, and isolation from the original backing array.
-- Review correction: the third full-slice expression uses a maximum bound of 8, preserving the intended capacity of 3 without exceeding the slice length/capacity.
+- Review found the prior transitive-overlap case used a zero-capacity third view and then indexed beyond the second view's capacity. Replaced it with a valid 8-element backing array and a third view `backing[5:6:8]` (len=1, cap=3), so the third view genuinely extends the merged region a second time.
 - No production code changes and no additional test files.
 
 ## Completion
