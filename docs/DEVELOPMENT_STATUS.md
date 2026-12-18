@@ -1447,3 +1447,11 @@
 - 新增 TestCloneTokenValuePreservesInteriorEmptyViews，分别覆盖 []any / []byte 的 interior zero-length view（len=0、cap=3）先于 wider view 被发现的场景，验证重切片后与 wider clone 对应位置共享存储，且原始 backing 不会污染克隆。
 - 测试集中在 parser/parser_test.go；没有新增测试文件或修改生产代码。Go tests 与 coverprofile 尚未实际执行；100% 目标未验收。
 - P57-07 保持 Pending；Runner 故障不阻塞后续开发。
+
+
+## 2026-12-18 — Parser transitive overlapping slice views increment 58
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-58.md`。
+- 在现有 `parser/parser_test.go` 增加三段传递重叠切片视图测试，分别覆盖 []any / []byte，锁定 region 连续扩展、偏移共享和源数据隔离。
+- P58-01 至 P58-03：已完成；P58-04（运行 Parser tests / coverprofile）与 P58-05（据真实报告更新覆盖率缺口）待执行。
+- 无生产代码改动、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收；CI Runner 失败不作为停止开发的条件。
