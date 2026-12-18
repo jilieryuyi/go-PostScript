@@ -1910,3 +1910,11 @@
 - The first token materializes an outer-array-to-nested-array-to-integer tree; the second starts at the nested-array record and materializes a shorter tree.
 - Assertions cover shared snapshot record identity, correct integer values, independent AST nodes, each token's source span, caller-owned input isolation, and final parser state.
 - No production implementation changes; runtime Go validation remains pending.
+
+
+### Increment 249 — shared cyclic BOS roots across tokens
+- Added `TestParseSharedCyclicBOSRootsAcrossTokens` in the existing Parser test file.
+- The shared object graph has two declared roots: an outer array reaches the mutual-cycle component, while the second root starts directly at that component. Both BOS tokens reference the same sequence but retain distinct source spans.
+- Assertions cover finite cycle closure from both entry paths, independent expansions across tokens, preserved integer siblings, AST mutation isolation, and parser cursor/depth state.
+- The test checks the exact maximum-depth boundary and verifies failure one level below it rolls back atomically.
+- No production changes; Go runtime validation has not been executed.
