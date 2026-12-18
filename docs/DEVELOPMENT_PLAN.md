@@ -1190,3 +1190,12 @@ go test -cover ./...
 - P61-04：待实际运行 Parser tests 并生成 coverprofile。
 - P61-05：待依据真实覆盖率报告更新未覆盖语句清单。
 - 测试集中在 `parser/parser_test.go`；无生产代码改动、无新增测试文件。100%目标未验收。
+
+## 增量计划 2026-12-18-62：合并默认深度重复覆盖
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-62.md`
+
+- P62-01 至 P62-03：已完成；审计 Increment 61 与既有测试的重复，扩展既有行为边界矩阵覆盖 -256，并删除重复构造器断言。
+- P62-04：待实际运行 Parser tests 并生成 coverprofile。
+- P62-05：待依据真实覆盖率报告更新未覆盖语句清单。
+- 测试仍集中于 `parser/parser_test.go`；无生产代码改动、无新增测试文件。100%目标未验收。
