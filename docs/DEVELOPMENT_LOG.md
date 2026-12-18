@@ -2442,7 +2442,7 @@
 - Preserved valid custom dictionary stack behavior and the low-capacity bootstrap-skip behavior. No new test file.
 - Plan: `docs/plans/2026-12-19-interpreter-construction-preflight-increment-297.md`.
 - Production commit: `9ea216c7e3d55dd5a070a38c02734bf9c04a7f5d`; test commit: `55c34613bb624c9132eeb19d0b1bd6082416776e`.
-- Validation: source diffs inspected; gofmt and Go tests not executed. Go CI and Runner Diagnostic were queued at initial inspection; final outcome pending.
+- Validation: source diffs inspected; gofmt and Go tests not executed. Final CI outcome: Go CI and Runner Diagnostic both failed with empty job step lists; root cause unknown.
 
 
 ### Increment 297 — CI follow-up
