@@ -3610,3 +3610,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无 steps 和日志，未提供 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，验证仍未确认。
 - [x] Runner 基础设施故障不阻塞开发，已记录。
+
+
+### Increment 338 — Dictionary 复合对象浅拷贝语义
+- [x] 审查 Object.Children 与 Dictionary Entries/CopyFrom 的浅拷贝边界。
+- [x] 更新 Entries 注释，说明外层 Entry 切片独立、复合 payload 浅拷贝共享。
+- [x] 覆盖 Entries 快照 Entry 替换隔离与 Children 内容共享。
+- [x] 覆盖 CopyFrom 后源/目标复合 payload 双向可见。
+- [x] 测试集中在 `object/object_test.go`，未新增文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-dictionary-composite-shallow-copy-increment-338.md`。
+- 生产注释提交：`350c7570`；测试提交：`b00d89eb`。
