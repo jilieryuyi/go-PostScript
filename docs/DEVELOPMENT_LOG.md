@@ -146,3 +146,13 @@
 - 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-109.md`。
 - gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+
+## 2026-12-18 — Parser connected strongly connected components and staged retry increment 110
+
+- 扩展既有路径恢复测试，构造两个相连强连通分量：A ↔ B 经另一条边连接到 D ↔ E，节点 F 另指向 E；根节点同时从嵌套分支和直接分支进入第二个分量。
+- maxDepth 5 时在嵌套的第二个分量触发深度错误；提高至 8 后再次执行，遍历两个分量后由末尾越界引用触发范围错误。两次失败后均检查调用方 path map 的 key/value 完整保留。
+- 修复末尾对象为整数 47，使用同一对象图和 map 重试，验证两个循环分量的有限 AST 展开以及第二分量的直接/嵌套入口。
+- 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-110.md`。
+- gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
