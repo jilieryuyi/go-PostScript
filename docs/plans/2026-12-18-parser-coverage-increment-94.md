@@ -29,3 +29,10 @@ Extended `TestParseBinaryObjectSequenceHandlesMutualAndSharedArrayReferences` wi
 ## Verification boundary
 
 Test code is committed but not execution-verified. No gofmt, go test, or coverprofile output is available for this increment. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+## CI evidence — increment 94
+
+- Go CI Run `50287455673` (#1608), Job `155108873706`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Runner Diagnostic Run `50287455630` (#1222), Job `155108872872`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Neither job exposed a Go command step or test output. Regression remains execution-unverified; runner/infrastructure failure does not block further development. No test pass is claimed.
