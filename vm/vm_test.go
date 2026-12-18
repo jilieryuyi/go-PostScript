@@ -899,3 +899,133 @@ func TestArrayCopyRejectsShortDestinationWithoutConsumingOperands(t *testing.T) 
 	if err:=NewStandardOperatorRegistry().Execute("copy",context);err==nil { t.Fatal("copy accepted undersized destination") }
 	if context.OperandStack.Len()!=before { t.Fatalf("copy consumed operands on failure: %d -> %d",before,context.OperandStack.Len()) }
 }
+
+
+func TestStringCreationAndSharedGetInterval(t *testing.T) {
+	context,_:=NewExecutionContext(16,2,100)
+	registry:=NewStandardOperatorRegistry()
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(4)})
+	if err:=registry.Execute("string",context);err!=nil { t.Fatal(err) }
+	value,_:=context.OperandStack.Pop()
+	str,ok:=value.Value.(*object.String)
+	if value.Kind!=object.StringKind||!ok||str.Len()!=4 { t.Fatalf("string result = %#v",value) }
+	for i:=0;i<str.Len();i++ { b,err:=str.Get(i);if err!=nil||b!=0 { t.Fatalf("new string byte %d = %d, %v",i,b,err) } }
+	source:=object.StringFromText("abcdef")
+	sourceValue:=object.Object{Kind:object.StringKind,Value:source}
+	_ = context.OperandStack.Push(sourceValue)
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(2)})
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(3)})
+	if err:=registry.Execute("getinterval",context);err!=nil { t.Fatal(err) }
+	viewValue,_:=context.OperandStack.Pop()
+	view:=viewValue.Value.(*object.String)
+	if got,_:=view.Text();got!="cde" { t.Fatalf("interval text = %q",got) }
+	if err:=view.Put(0,'X');err!=nil { t.Fatal(err) }
+	if got,_:=source.Text();got!="abXdef" { t.Fatalf("interval did not share storage: %q",got) }
+}
+
+func TestArrayGetIntervalSharesStorageAndPutIntervalMutates(t *testing.T) {
+	context,_:=NewExecutionContext(16,2,100)
+	registry:=NewStandardOperatorRegistry()
+	source:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.IntegerKind,Value:int64(2)},{Kind:object.IntegerKind,Value:int64(3)}})
+	sourceValue:=object.Object{Kind:object.ArrayKind,Value:source}
+	_ = context.OperandStack.Push(sourceValue)
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(1)})
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(2)})
+	if err:=registry.Execute("getinterval",context);err!=nil { t.Fatal(err) }
+	viewValue,_:=context.OperandStack.Pop()
+	view:=viewValue.Value.(*object.Array)
+	if err:=view.Put(0,object.Object{Kind:object.IntegerKind,Value:int64(8)});err!=nil { t.Fatal(err) }
+	if got,_:=source.Get(1);got.Value!=int64(8) { t.Fatalf("array interval did not share storage: %#v",got) }
+	destination:=object.ArrayFrom([]object.Object{{Kind:object.NullKind},{Kind:object.NullKind},{Kind:object.NullKind},{Kind:object.NullKind}})
+	replacement:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(7)},{Kind:object.IntegerKind,Value:int64(9)}})
+	_ = context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:destination})
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(1)})
+	_ = context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:replacement})
+	if err:=registry.Execute("putinterval",context);err!=nil { t.Fatal(err) }
+	for i,want:=range []int64{7,9} { got,err:=destination.Get(i+1);if err!=nil||got.Value!=want { t.Fatalf("putinterval item %d = %#v, %v",i,got,err) } }
+}
+
+func TestSearchAndAnchorSearchReturnPostScriptStackOrder(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	for _,test:=range []struct{name,op,source,seek string;found bool}{
+		{name:"middle match",op:"search",source:"alphabet",seek:"pha",found:true},
+		{name:"anchor match",op:"anchorsearch",source:"alphabet",seek:"alp",found:true},
+		{name:"anchor mismatch",op:"anchorsearch",source:"alphabet",seek:"pha",found:false},
+		{name:"no match",op:"search",source:"alphabet",seek:"xyz",found:false},
+	}{
+		t.Run(test.name,func(t *testing.T){
+			context,_:=NewExecutionContext(12,2,100)
+			source:=object.StringFromText(test.source)
+			seek:=object.StringFromText(test.seek)
+			sourceValue:=object.Object{Kind:object.StringKind,Value:source}
+			_ = context.OperandStack.Push(sourceValue)
+			_ = context.OperandStack.Push(object.Object{Kind:object.StringKind,Value:seek})
+			if err:=registry.Execute(test.op,context);err!=nil { t.Fatal(err) }
+			flag,_:=context.OperandStack.Pop()
+			got,ok:=flag.Value.(bool)
+			if flag.Kind!=object.BooleanKind||!ok||got!=test.found { t.Fatalf("search flag = %#v",flag) }
+			if !test.found {
+				original,_:=context.OperandStack.Pop()
+				if original.Value!=source { t.Fatal("failed search did not return original source string") }
+				return
+			}
+			pre,_:=context.OperandStack.Pop()
+			match,_:=context.OperandStack.Pop()
+			post,_:=context.OperandStack.Pop()
+			preText,_:=pre.Value.(*object.String).Text()
+			matchText,_:=match.Value.(*object.String).Text()
+			postText,_:=post.Value.(*object.String).Text()
+			if test.op=="anchorsearch" {
+				if preText!=""||matchText!="alp"||postText!="habet" { t.Fatalf("anchor result pre=%q match=%q post=%q",preText,matchText,postText) }
+			} else if preText!="al"||matchText!="pha"||postText!="bet" {
+				t.Fatalf("search result pre=%q match=%q post=%q",preText,matchText,postText)
+			}
+		})
+	}
+}
+
+func TestStringSearchIntervalsAndEqualityRejectErrorsWithoutConsuming(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	for _,test:=range []struct{name,op string; values []object.Object}{
+		{name:"negative interval",op:"getinterval",values:[]object.Object{{Kind:object.StringKind,Value:object.StringFromText("abc")},{Kind:object.IntegerKind,Value:int64(-1)},{Kind:object.IntegerKind,Value:int64(1)}}},
+		{name:"interval past end",op:"getinterval",values:[]object.Object{{Kind:object.StringKind,Value:object.StringFromText("abc")},{Kind:object.IntegerKind,Value:int64(2)},{Kind:object.IntegerKind,Value:int64(2)}}},
+		{name:"readonly putinterval",op:"putinterval",values:[]object.Object{{Kind:object.StringKind,Value:func()*object.String{s:=object.StringFromText("abc");_ = s.SetAccess(object.ReadOnly);return s}()},{Kind:object.IntegerKind,Value:int64(0)},{Kind:object.StringKind,Value:object.StringFromText("z")}}},
+		{name:"search wrong type",op:"search",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.StringKind,Value:object.StringFromText("a")}}},
+		{name:"eq underflow",op:"eq",values:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)}}},
+	}{
+		t.Run(test.name,func(t *testing.T){
+			context,_:=NewExecutionContext(8,2,100)
+			for _,v:=range test.values { _ = context.OperandStack.Push(v) }
+			before:=context.OperandStack.Len()
+			if err:=registry.Execute(test.op,context);err==nil { t.Fatal("invalid operands accepted") }
+			if context.OperandStack.Len()!=before { t.Fatalf("failure consumed operands: %d -> %d",before,context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestEqualityComparesNumbersScalarsAndCompositeIdentity(t *testing.T) {
+	registry:=NewStandardOperatorRegistry()
+	tests:=[]struct{name string;left,right object.Object;want bool}{
+		{name:"integer-real",left:object.Object{Kind:object.IntegerKind,Value:int64(3)},right:object.Object{Kind:object.RealKind,Value:3.0},want:true},
+		{name:"different numeric",left:object.Object{Kind:object.IntegerKind,Value:int64(3)},right:object.Object{Kind:object.RealKind,Value:4.0},want:false},
+		{name:"equal strings",left:object.Object{Kind:object.StringKind,Value:object.StringFromText("same")},right:object.Object{Kind:object.StringKind,Value:object.StringFromText("same")},want:true},
+		{name:"same array reference",left:object.Object{Kind:object.ArrayKind,Value:object.ArrayFrom(nil)},right:object.Object{Kind:object.ArrayKind,Value:nil},want:false},
+	}
+	array:=object.ArrayFrom(nil)
+	tests=append(tests,struct{name string;left,right object.Object;want bool}{name:"array identity",left:object.Object{Kind:object.ArrayKind,Value:array},right:object.Object{Kind:object.ArrayKind,Value:array},want:true})
+	for _,test:=range tests {
+		t.Run(test.name,func(t *testing.T){
+			context,_:=NewExecutionContext(4,2,100)
+			_ = context.OperandStack.Push(test.left)
+			_ = context.OperandStack.Push(test.right)
+			if err:=registry.Execute("eq",context);err!=nil { t.Fatal(err) }
+			got,_:=context.OperandStack.Pop()
+			if got.Kind!=object.BooleanKind||got.Value!=test.want { t.Fatalf("eq = %#v, want %v",got,test.want) }
+		})
+	}
+	context,_:=NewExecutionContext(4,2,100)
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(1)})
+	_ = context.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(2)})
+	if err:=registry.Execute("ne",context);err!=nil { t.Fatal(err) }
+	if got,_:=context.OperandStack.Pop();got.Kind!=object.BooleanKind||got.Value!=true { t.Fatalf("ne result = %#v",got) }
+}
