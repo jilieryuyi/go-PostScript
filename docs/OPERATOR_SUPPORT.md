@@ -58,3 +58,8 @@
 ## Increment 89 implementation note (2026-12-18)
 
 The arithmetic domain has an initial implementation slice in `vm/operator.go`: `neg`, `abs`, `ceiling`, `floor`, `round`, `truncate`, `sqrt`, `ln`, `log`, `sin`, and `cos` are registered in the standard VM registry. Regression cases are appended to `vm/vm_test.go`. The domain row above remains a baseline inventory, not a claim that all listed arithmetic operators are implemented or conformant. This increment is `implemented` pending actual execution; it is not `tested` or `conformant` yet.
+
+
+## Increment 90 implementation note (2026-12-18)
+
+The arithmetic domain now also has an initial VM implementation of `idiv` and `mod` in `vm/operator.go`, with regression cases in `vm/vm_test.go`. This is implementation-only status pending execution and PLRM conformance review; the domain inventory above must not be read as claiming the entire arithmetic family is implemented.
