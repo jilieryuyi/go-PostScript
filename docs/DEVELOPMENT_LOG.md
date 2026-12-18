@@ -1,3 +1,11 @@
+## 2026-12-18 — Parser array token depth-limit rollback increment 86
+
+- 审计现有错误回滚矩阵后，在 TestParseObjectPreservesCursorOnInvalidArrayPayloads 中增加两类有效载荷的最大深度拒绝场景：有效 BOS 整数对象序列、有效 HomogeneousNumberArray。
+- 两类场景均将 parser.depth 设置为 parser.maxDepth，验证 parseObject 返回错误且 pos / depth 保持不变，覆盖早期深度 guard 而非载荷格式错误。
+- 测试仍集中于 parser/parser_test.go，无生产代码修改、无新增测试函数或测试文件。
+- 测试提交：d83fd657a7f911a6bf333eaa6d64b4def2652127；计划：docs/plans/2026-12-18-parser-coverage-increment-86.md。
+- gofmt、go test ./parser、go test ./...、race / fuzz / vet 和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+
 ## 2026-12-18 — Increment 85 CI 复核
 
 - Go CI Run 50284294811（#1599）Job 155098165810 failure；Runner Diagnostic Run 50284295096（#1213）Job 155098166002 failure。
