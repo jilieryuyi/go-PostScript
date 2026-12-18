@@ -746,3 +746,13 @@
 - [x] 复用 bosObject helper；无新增测试文件、无生产代码修改。
 - [x] 增量计划：docs/plans/2026-12-18-bos-fixed-point-scale-matrix-increment-174.md。
 - [ ] gofmt、Lexer 定向测试、go test ./...、race/vet 和覆盖率待实际执行；不宣称通过。
+
+
+### Increment 175 — BOS primitive decode-to-AST integration
+
+- [x] 审计 Lexer 解码与 Parser AST 测试：已有分层覆盖，但实际字节输入贯通两层的基础对象验证仍可加强。
+- [x] 新增 `TestParseBOSDecodedPrimitiveObjectsEndToEnd`，使用真实 BOS 字节输入贯通 Lexer、BinaryObjectSequence 和 Parser。
+- [x] 覆盖 null、负整数、固定点实数、boolean、mark 五种记录，断言解码对象表、AST 根节点、子节点类型和值。
+- [x] 测试集中在 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-18-bos-primitive-decode-ast-integration-increment-175.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
