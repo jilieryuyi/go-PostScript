@@ -184,3 +184,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
 - [ ] Record CI outcome.
 - Plan archive: docs/plans/2026-12-19-vm-string-putinterval-access-atomicity-increment-489.md.
+
+- Batch 15 CI follow-up: Go CI #2223 and Runner Diagnostic #1837 failed for implementation commit 09fbdd66. Local tests were not run; cause not inferred.
