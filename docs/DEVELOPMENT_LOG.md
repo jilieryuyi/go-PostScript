@@ -2672,4 +2672,4 @@
 - Plan: `docs/plans/2026-12-19-dictionary-readonly-source-copy-increment-314.md`.
 - Test commit: `6f942b6141a919555382a4fd0c547bde71b5f8c1`.
 - Validation: gofmt, focused object tests, and `go test ./...` have not been executed in this session; runtime validation remains unverified.
-- CI at inspection: checks `test` (`155362893866`) and `Go validation on ubuntu-slim` (`155362892959`) were queued.
+- CI follow-up: Go CI run `50361041240` and Runner Diagnostic run `50361041102` both failed. Jobs `155362893866` and `155362892959` returned empty `steps: []`; no test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
