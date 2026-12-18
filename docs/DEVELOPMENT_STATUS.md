@@ -1305,3 +1305,10 @@
 ### 增量 35 Runner 结果
 
 - Go CI #1422（Run 50254909268）没有分配 Runner，Jobs API 为 runner_id=0、steps=[]；P35-07 继续待执行，当前无 Go 测试或 coverprofile 结果。
+
+
+## 2026-12-18 — Parser atom-payload non-atomic kind matrix increment 36
+
+- 新增 TestValidateAtomPayloadIgnoresNonAtomicTokenKinds，以表驱动方式覆盖 EOF、Illegal、数组/过程/字典分隔符、BOS、Homogeneous Number Array 和未知 Kind(255)。
+- 对所有非原子 Token 注入 struct{} payload，验证 validateAtomPayload 的 fallback 不误判；parseObject 仍负责未知 Token 拒绝。
+- 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 待 Runner 实际执行；100% 未验收。
