@@ -2324,3 +2324,13 @@
 - gofmt and Go test results remain unverified.
 
 - Increment 287 CI inspection: Go CI run `50349608811` (job `155323136292`) and Runner Diagnostic run `50349608731` (job `155323135255`) failed with null steps/log URLs; there is no evidence of actual test or formatting execution.
+
+
+### Increment 288 — dictionary capacity and mutation atomicity
+- Changed dictionary storage to lazy entry allocation while preserving fixed logical capacity, avoiding eager memory allocation proportional to declared capacity.
+- Hardened dict/def/store execution-context and dictionary-stack dependencies.
+- Added VM tests for dict capacity boundaries, def/store capacity failure atomicity, and dictionary copy merge/replacement/capacity failure.
+- Added object-level maximum logical capacity coverage.
+- Tests remain grouped in `object/object_test.go` and `vm/vm_test.go`.
+- Plan: `docs/plans/2026-12-19-dictionary-capacity-atomicity-increment-288.md`.
+- Formatting and Go test execution remain unverified.
