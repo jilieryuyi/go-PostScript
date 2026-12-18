@@ -1269,3 +1269,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 ### 增量 39 Runner 结果
 
 - Go CI #1426（Run 50255934093）未分配 Runner，Jobs API 为 runner_id=0、steps=[]；P39-06 继续待执行，当前没有 Go 测试或 coverprofile 结果。
+
+
+### 增量 40：BOS 空名称载荷边界
+
+- 新增 TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries，验证普通空名称、已解析系统名称（可执行/字面/立即求值）和未解析空编码系统名称的 AST Token 类型及 Executable 属性。
+- 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。Go tests / coverprofile 待实际执行。
