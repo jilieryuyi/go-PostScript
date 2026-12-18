@@ -327,3 +327,14 @@
 - [x] Archive incremental plan and update status / log.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 128 — Parser nested BOS failure rollback
+
+- [x] Audit nested composite rollback coverage against BOS materialization failures.
+- [x] Add malformed BOS child case inside an ASCII array; assert outer cursor and depth rollback.
+- [x] Add malformed BOS child case inside an ASCII dictionary; assert outer cursor and depth rollback.
+- [x] Extend existing `TestNestedCompositeFailureRollsBackEveryEnclosingCursor` in `parser/parser_test.go`; no new test file or production change.
+- [x] Archive incremental plan and update status / log.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
