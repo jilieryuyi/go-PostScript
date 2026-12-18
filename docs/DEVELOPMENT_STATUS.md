@@ -1344,3 +1344,6 @@
 
 
 - P41-06：待执行；Lexer radix base 前缀超出 host int 的边界测试已加入 lexer/lexer_test.go。Go tests 与 coverprofile 尚未执行。
+
+
+- P41-06 验证结果：Go CI #1430（Run 50256546758）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；未执行 checkout、go test、fuzz 或 coverprofile。P41-06 保持 Pending，属于 CI 基础设施问题。
