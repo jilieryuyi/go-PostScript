@@ -2673,3 +2673,13 @@
 - Test commit: `6f942b6141a919555382a4fd0c547bde71b5f8c1`.
 - Validation: gofmt, focused object tests, and `go test ./...` have not been executed in this session; runtime validation remains unverified.
 - CI follow-up: Go CI run `50361041240` and Runner Diagnostic run `50361041102` both failed. Jobs `155362893866` and `155362892959` returned empty `steps: []`; no test command ran and no test output exists. Treat as runner/job startup infrastructure failure, not a code-test failure; development remains non-blocked.
+
+
+### Increment 315 — ReadOnly nested dictionary store failure isolation
+- Audited existing nested scope, ReadOnly access rejection, store atomicity, and Execute rollback tests.
+- Added `TestInterpreterReadOnlyShadowedStoreFailsWithoutOuterFallback` to existing `vm/vm_test.go`. It verifies a ReadOnly inner dictionary remains the nearest visible definition, a failed store does not fall through to writable userdict, both values remain unchanged, the dictionary stack rolls back, store operands remain, and interpreter reuse resolves the outer value.
+- No production code or new test file was changed.
+- Plan: `docs/plans/2026-12-19-vm-readonly-shadowed-store-atomicity-increment-315.md`.
+- Test commit: `fb84ddd31bb02a693e2e4fe610ca954caeccd7d5`.
+- Validation: gofmt, focused VM test, and `go test ./...` have not been executed in this session; runtime validation remains unverified.
+- CI at inspection: checks `Go validation on ubuntu-slim` (`155364399472`) and `test` (`155364399026`) were queued.
