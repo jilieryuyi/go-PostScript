@@ -949,3 +949,13 @@
 - 当前没有可用 Go 命令执行结果或 coverprofile；未运行 gofmt、go test、Race、Fuzz、Vet。Lexer / Parser 语句覆盖率仍为**未测量**，100% 未验收。
 - 最近可见 Go CI Run #1358（`50245115475`）Job 无 steps/logs_url；且其 head SHA 与本轮 main HEAD 不一致。该运行不能作为当前 main 的测试结果，也不能归因于源码。
 - 增量计划 P2-01 至 P2-05 已完成；P2-06/P2-07/P2-09/P2-10 未完成，P2-08 等待真实 coverprofile。
+
+
+## 2026-12-18 — Parser / Lexer 覆盖率增量 03
+
+- 新增计划归档：`docs/plans/2026-12-18-parser-coverage-increment-03.md`。
+- 复核 Go CI Run #1358（`50245115475`）Job #`154966782097`：`runner_id=0`、`runner_name=""`、`steps=[]`，任务未进入任何执行步骤；日志下载端点返回 404 BlobNotFound。该失败属于 Runner 未成功分配/启动，不能归因于 Go 源码或测试。
+- 本地 clone 仓库失败：执行环境无法解析 github.com（DNS / 网络不可达），未能运行 gofmt、go test、Race、Fuzz、Vet。
+- 静态复核 Lexer Kind.String 有效/未知值、PLRM system-name table 分配区间及 opaque binary payload 的 CR/LF/CRLF 位置推进；现有集中测试已覆盖对应穷举与边界场景。
+- 未确认新的独立缺失语句分支，因此没有重复添加测试或猜测性修改生产代码。
+- Lexer / Parser coverprofile 仍未取得，覆盖率仍为**未测量**，100% 未验收。定向补测等待真实报告。
