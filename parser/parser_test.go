@@ -3459,7 +3459,6 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("repaired multi-wrapper sibling = %#v, want integer 41", lastMultiWrapperSibling)
 	}
 
-
 	// A three-node strongly connected component has overlapping back-edges:
 	// A -> B -> C -> {A, B}. Each root sibling enters the same component at
 	// a different node. A malformed sibling after all three expansions
