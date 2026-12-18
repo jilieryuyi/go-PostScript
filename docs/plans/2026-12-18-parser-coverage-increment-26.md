@@ -32,3 +32,9 @@ No production code changed and no extra test file was created.
 ## Verification boundary
 
 The fuzz target and seed corpus are committed, but no Go execution is implied. Normal Lexer / Parser tests, a fuzz campaign, Race, Vet, and coverprofiles remain pending. 100% Lexer / Parser statement coverage remains unmeasured and unaccepted.
+
+### Increment 26 runner check
+
+- Go CI #1411 (Run `50252217163`) and Runner Diagnostic #759 (Run `50252217166`) both failed with no job steps and no job logs (`steps=null`, `logs_url=null`).
+- No checkout, Go setup, unit test, fuzz seed, fuzz campaign, or coverage command is evidenced. This is a runner startup failure, not a source test result.
+- No retry was issued for these no-step jobs. L26-06 remains pending.
