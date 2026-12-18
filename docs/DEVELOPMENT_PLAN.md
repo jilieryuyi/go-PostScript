@@ -186,3 +186,11 @@
 - [x] Generate temporary Lexer and Parser coverprofiles and enforce 100.0% per package.
 - [x] Validate shell syntax with sh -n coverage.sh.
 - [ ] Run sh coverage.sh and record real Go test / coverage totals; execution is pending a functioning Go runner.
+
+
+### Increment 114 — ParseSource lexical error contract
+
+- [x] Inspect existing ParseSource end-to-end lexical error test and scanner's unterminated-string error construction.
+- [x] Strengthen the existing lexical-error subtest to assert concrete error type, exact opening-delimiter position, and message.
+- [x] Keep the change in `parser/parser_test.go`; no new test file or top-level test.
+- [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; Go toolchain exists locally (1.23.2), but github.com DNS resolution currently prevents retrieving the repository.
