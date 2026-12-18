@@ -87,3 +87,12 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 
 - Go CI Run 50326254908 / Job 155241813318 and Runner Diagnostic Run 50326254770 / Job 155241811508 failed with empty step arrays and no actionable logs.
 - Local test execution and coverage remain unverified; the missing production helper was restored, but no coverage percentage or passing test result is claimed.
+
+
+## Increment 225 — Binary token truncation matrix
+
+- [x] Added `TestLexBinaryTokensRejectEveryProperPrefix`.
+- [x] Validates complete fixtures and every non-empty proper prefix for 14 encodings: primitive integers/reals/booleans, fixed-point, short/long strings, encoded system names, homogeneous arrays, and all four normal BOS token variants.
+- [x] Requires every truncated prefix to return `*LexError` at the binary token's start position.
+- [x] Kept coverage in `lexer/lexer_test.go`; no extra test file and no production code change.
+- [ ] gofmt, focused/full tests, and coverage remain unexecuted; no coverage percentage is claimed.
