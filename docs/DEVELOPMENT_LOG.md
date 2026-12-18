@@ -1959,3 +1959,9 @@
 - No new test file; no unrelated production changes.
 - Runtime Go formatting/tests/Race/Vet/coverage were not executed because the container could not resolve github.com. No passing test claim is made.
 - CI Go run 50336021008 was cancelled and Runner Diagnostic 50336021038 failed during runner setup; this does not block development.
+
+
+### Increment 255 — nested dictionary scope integration
+- Added an interpreter-level regression test for nested dictionary scope restoration. It defines an outer value, enters a nested dictionary, shadows the name, verifies inner lookup, exits the scope, and verifies lookup resolves to the outer value again.
+- Test is colocated in existing `vm/vm_test.go`; no new test file and no production code changes were needed after the audit.
+- Local formatting/tests were not executed because the runtime cannot reach GitHub. No passing test claim is made. CI remains non-blocking.
