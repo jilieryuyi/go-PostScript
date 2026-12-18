@@ -1345,3 +1345,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 强化 TestParseConcurrentCallsShareCachedResult：并发调用结束后断言 p.pos == len(tokens)；再执行一次顺序 Parse，断言无错误、Program 指针与首次结果相同，且游标不变。
 - 复用 parser/parser_test.go，无新增测试文件；归档 docs/plans/2026-12-18-parser-coverage-increment-47.md。
 - Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser token-slice snapshot isolation increment 48
+
+- 审查 New / NewWithMaxDepth 的快照逻辑：既有用例覆盖可变 payload 与共享底层存储，但未显式验证调用方修改原始 Token slice 和 Token struct 元数据不会影响 Parser。
+- 新增 TestNewDetachesTokenSliceAndTokenMetadata：New 后修改原始 Token 的 Kind、Text、Value、Start、End，并替换 EOF 条目；断言 Parse 仍成功，AST 保留原整数 Token 的值、文本和源位置。
+- 测试集中在 parser/parser_test.go，无新增测试文件；计划归档 docs/plans/2026-12-18-parser-coverage-increment-48.md。
+- Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
