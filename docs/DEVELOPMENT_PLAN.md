@@ -1206,3 +1206,13 @@
 - [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-string-range-layout-increment-228.md`.
 - [x] Kept tests in `lexer/lexer_test.go`; no new test file.
 - [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
+
+
+### Increment 229 — BOS maximum String/Name lengths
+
+- [x] Audited existing length and offset tests; identified missing maximum String uint16 and maximum positive Name int16 exact-fit boundaries.
+- [x] Added exact-fit and one-byte-truncated payload cases for String length 65535 and Name length 32767.
+- [x] Exercised all four BOS encodings; checked decoded lengths/content, token boundaries, and BOS error positions.
+- [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-string-name-length-boundaries-increment-229.md`.
+- [x] Kept tests in `lexer/lexer_test.go`; no new test file.
+- [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
