@@ -5459,6 +5459,11 @@ func TestLexBinaryTokenErrorsLeaveDeterministicNextState(t *testing.T) {
 			source: []byte{147, 't', 'a', 'i', 'l'},
 			offset: 1,
 		},
+		{
+			name:   "invalid-homogeneous-array-representation",
+			source: []byte{149, 50, 0, 1, 't', 'a', 'i', 'l'},
+			offset: 4,
+		},
 	}
 
 	for _, tt := range tests {
