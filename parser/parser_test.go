@@ -3141,7 +3141,6 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("repaired sibling = %#v, want integer 17", repairedSibling)
 	}
 
-
 	// A caller may own an explicit false entry. Temporarily marking the
 	// current index must restore that entry rather than deleting its key.
 	falseMarkSequence := &lexer.BinaryObjectSequence{
