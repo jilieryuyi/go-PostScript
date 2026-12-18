@@ -1112,3 +1112,11 @@
 - 修复提交：`560abbd34403ab7d82c97a41e0047205027ed288`。
 - Go CI #1401 / Runner Diagnostic #682 Job 均在步骤启动前失败（steps/logs 为空）；修复尚无实际测试执行证据。
 - Lexer / Parser coverage 未测量，100% 未验收。
+
+
+## 2026-12-18 — Parser AST / Token Stream 边界复核增量 16
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-16.md`。
+- 静态复核 AST 四类节点、Lexer Kind dispatch、EOF 边界、执行属性、BOS/homogeneous array payload、游标回滚和深度恢复；当前测试已有对应覆盖，未发现可证明的新缺口。
+- 重试 Go CI #1401 后仍在步骤启动前失败（steps/logs 为空）；Runner Diagnostic #682 重试曾 queued，尚无实际测试结果。
+- 未修改生产代码或测试文件；Lexer / Parser 100% coverage 仍未测量、未验收。
