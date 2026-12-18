@@ -1839,3 +1839,65 @@ func TestDictionaryCopyFromValidatesMalformedSourceBeforeCapacityFailure(t *test
 		t.Fatalf("destination len/capacity = %d/%d, want 1/1", destination.Len(), destination.Capacity())
 	}
 }
+
+
+func TestDictionaryKeyEqualityIsAnEquivalenceRelation(t *testing.T) {
+	keys := []struct {
+		name string
+		key  Object
+	}{
+		{name: "integer negative", key: Object{Kind: IntegerKind, Value: int64(-1)}},
+		{name: "real negative", key: Object{Kind: RealKind, Value: float64(-1)}},
+		{name: "integer zero", key: Object{Kind: IntegerKind, Value: int64(0)}},
+		{name: "positive real zero", key: Object{Kind: RealKind, Value: float64(0)}},
+		{name: "negative real zero", key: Object{Kind: RealKind, Value: math.Copysign(0, -1)}},
+		{name: "integer one", key: Object{Kind: IntegerKind, Value: int64(1)}},
+		{name: "real one", key: Object{Kind: RealKind, Value: float64(1)}},
+		{name: "boolean true", key: Object{Kind: BooleanKind, Value: true}},
+		{name: "string numeric text", key: Object{Kind: StringKind, Value: "1"}},
+		{name: "string name", key: Object{Kind: StringKind, Value: "get"}},
+		{name: "executable name", key: Object{Kind: NameKind, Value: "get", Executable: true}},
+		{name: "literal name", key: Object{Kind: LiteralNameKind, Value: "get"}},
+		{name: "immediate name", key: Object{Kind: ImmediateNameKind, Value: "get"}},
+		{name: "encoded literal name", key: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: true}}},
+		{name: "encoded executable name", key: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: false}}},
+		{name: "case-distinct name", key: Object{Kind: StringKind, Value: "Get"}},
+	}
+
+	for i := range keys {
+		if !equalDictionaryKey(keys[i].key, keys[i].key) {
+			t.Errorf("%s is not equal to itself", keys[i].name)
+		}
+		for j := range keys {
+			forward := equalDictionaryKey(keys[i].key, keys[j].key)
+			reverse := equalDictionaryKey(keys[j].key, keys[i].key)
+			if forward != reverse {
+				t.Errorf("equality is asymmetric for %s and %s: forward=%v reverse=%v", keys[i].name, keys[j].name, forward, reverse)
+			}
+		}
+	}
+
+	for i := range keys {
+		for j := range keys {
+			if !equalDictionaryKey(keys[i].key, keys[j].key) {
+				continue
+			}
+			for k := range keys {
+				if equalDictionaryKey(keys[j].key, keys[k].key) && !equalDictionaryKey(keys[i].key, keys[k].key) {
+					t.Errorf("equality is not transitive: %s == %s and %s == %s, but %s != %s",
+						keys[i].name, keys[j].name, keys[j].name, keys[k].name, keys[i].name, keys[k].name)
+				}
+			}
+		}
+	}
+
+	if equalDictionaryKey(keys[5].key, keys[7].key) {
+		t.Error("integer 1 and boolean true must remain distinct dictionary keys")
+	}
+	if equalDictionaryKey(keys[5].key, keys[8].key) {
+		t.Error("integer 1 and string \"1\" must remain distinct dictionary keys")
+	}
+	if equalDictionaryKey(keys[9].key, keys[15].key) {
+		t.Error("name equality must remain case-sensitive")
+	}
+}
