@@ -4932,3 +4932,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中在 object/object_test.go；无生产代码变更、无新增测试文件。
 - [x] 增量档案：docs/plans/2026-12-19-object-executable-snapshot-detachment-increment-434.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
+
+- [x] Push CI 检查：Go CI Run 50395682642、Runner Diagnostic Run 50395682658 均 completed/failure；Job 155484928628、155484927429 的 steps=null 且无日志，无法确认失败原因或测试是否执行。CI 失败不阻塞开发；本地 gofmt、定向测试及 go test ./... 未执行。
