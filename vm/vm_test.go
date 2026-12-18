@@ -3341,3 +3341,146 @@ func TestDictionaryCopyRejectsMixedOperandKindsAtomically(t *testing.T) {
 		if context.OperandStack.Len() != 2 { t.Fatalf("mixed copy consumed operands: depth=%d", context.OperandStack.Len()) }
 	}
 }
+
+
+func TestLoadUsesDictionaryScalarKeyContract(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	dictionary, err := object.NewDictionary(4)
+	if err != nil { t.Fatal(err) }
+	keys := []object.Object{
+			{Kind: object.StringKind, Value: "text-key"},
+			{Kind: object.IntegerKind, Value: int64(27)},
+			{Kind: object.BooleanKind, Value: true},
+		}
+	for i, key := range keys {
+		if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(i + 10)}); err != nil { t.Fatal(err) }
+	}
+	context, err := NewExecutionContext(6, 2, 30)
+	if err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+	for i, key := range keys {
+		context.OperandStack.Clear()
+		if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+		if err := registry.Execute("load", context); err != nil { t.Fatalf("load key kind %s: %v", key.Kind, err) }
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(i+10) {
+			t.Fatalf("load key kind %s = %#v, %v", key.Kind, got, err)
+		}
+	}
+	composite := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}
+	context.OperandStack.Clear()
+	_ = context.OperandStack.Push(composite)
+	if err := registry.Execute("load", context); err == nil { t.Fatal("load accepted composite key") }
+	if context.OperandStack.Len() != 1 { t.Fatal("load consumed composite key on failure") }
+
+	missing := object.Object{Kind: object.StringKind, Value: "missing"}
+	context.OperandStack.Clear()
+	_ = context.OperandStack.Push(missing)
+	if err := registry.Execute("load", context); !errors.Is(err, ErrUndefinedName) { t.Fatalf("load missing scalar key = %v", err) }
+	if context.OperandStack.Len() != 1 { t.Fatal("load consumed missing key on failure") }
+}
+
+func TestDictionaryStackAccessErrorsPropagateAcrossNestedScopes(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "visible-below"}
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		t.Run(fmt.Sprintf("access-%d", access), func(t *testing.T) {
+			outer, err := object.NewDictionary(2)
+			if err != nil { t.Fatal(err) }
+			inner, err := object.NewDictionary(2)
+			if err != nil { t.Fatal(err) }
+			if err := outer.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+			if err := inner.SetAccess(access); err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(8, 3, 30)
+			if err != nil { t.Fatal(err) }
+			_ = context.DictionaryStack.Push(outer)
+			_ = context.DictionaryStack.Push(inner)
+			for _, operation := range []string{"load", "where", "store"} {
+				t.Run(operation, func(t *testing.T) {
+					context.OperandStack.Clear()
+					_ = context.OperandStack.Push(key)
+					if operation == "store" { _ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)}) }
+					before := context.OperandStack.Len()
+					if err := registry.Execute(operation, context); err == nil { t.Fatalf("%s skipped inaccessible top dictionary", operation) }
+					if context.OperandStack.Len() != before { t.Fatalf("%s consumed operands on access failure", operation) }
+					if got, found, err := outer.Get(key); err != nil || !found || got.Value != int64(1) {
+						t.Fatalf("lower dictionary changed after %s: %#v, %v, %v", operation, got, found, err)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestWhereStackOverflowPreservesKeyAndDictionaryStack(t *testing.T) {
+	dictionary, err := object.NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	key := object.Object{Kind: object.LiteralNameKind, Value: "present"}
+	if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(1, 2, 20)
+	if err != nil { t.Fatal(err) }
+	if err := context.DictionaryStack.Push(dictionary); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	if err := NewStandardOperatorRegistry().Execute("where", context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("where at operand limit = %v, want stack overflow", err)
+	}
+	if context.OperandStack.Len() != 1 { t.Fatalf("where consumed key on stack overflow; depth=%d", context.OperandStack.Len()) }
+	if context.DictionaryStack.Len() != 1 { t.Fatal("where modified dictionary stack") }
+}
+
+func TestDictionaryCapacityBoundariesAndLiveLengths(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 2, 30)
+	if err != nil { t.Fatal(err) }
+	_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+	if err := registry.Execute("dict", context); err != nil { t.Fatal(err) }
+	dictObject, _ := context.OperandStack.Peek(0)
+	dictionary, ok := dictObject.Value.(*object.Dictionary)
+	if dictObject.Kind != object.DictionaryKind || !ok || dictionary.Capacity() != 0 {
+		t.Fatalf("zero-capacity dict result = %#v", dictObject)
+	}
+	for _, operation := range []string{"length", "maxlength"} {
+		context.OperandStack.Clear()
+		_ = context.OperandStack.Push(dictObject)
+		if err := registry.Execute(operation, context); err != nil { t.Fatalf("%s empty dictionary: %v", operation, err) }
+		got, _ := context.OperandStack.Peek(0)
+		if got.Kind != object.IntegerKind || got.Value != int64(0) { t.Fatalf("%s empty dictionary = %#v", operation, got) }
+	}
+
+	nonEmpty, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	key := object.Object{Kind: object.LiteralNameKind, Value: "x"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(5)}
+	if err := nonEmpty.Put(key, value); err != nil { t.Fatal(err) }
+	dictObject = object.Object{Kind: object.DictionaryKind, Value: nonEmpty}
+	context.OperandStack.Clear()
+	_ = context.OperandStack.Push(dictObject)
+	if err := registry.Execute("length", context); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Peek(0); got.Value != int64(1) { t.Fatalf("length after put = %#v", got) }
+	context.OperandStack.Clear()
+	_ = context.OperandStack.Push(dictObject)
+	_ = context.OperandStack.Push(key)
+	if err := registry.Execute("undef", context); err != nil { t.Fatal(err) }
+	context.OperandStack.Clear()
+	_ = context.OperandStack.Push(dictObject)
+	if err := registry.Execute("length", context); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Peek(0); got.Value != int64(0) { t.Fatalf("length after undef = %#v", got) }
+	context.OperandStack.Clear()
+	_ = context.OperandStack.Push(dictObject)
+	if err := registry.Execute("maxlength", context); err != nil { t.Fatal(err) }
+	if got, _ := context.OperandStack.Peek(0); got.Value != int64(2) { t.Fatalf("maxlength changed after undef = %#v", got) }
+}
+
+func TestBeginPreservesDictionaryOperandWhenDictionaryStackIsFull(t *testing.T) {
+	context, err := NewExecutionContext(4, 1, 20)
+	if err != nil { t.Fatal(err) }
+	first, _ := object.NewDictionary(1)
+	second, _ := object.NewDictionary(1)
+	if err := context.DictionaryStack.Push(first); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: second}); err != nil { t.Fatal(err) }
+	if err := NewStandardOperatorRegistry().Execute("begin", context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("begin with full dictionary stack = %v, want stack overflow", err)
+	}
+	if context.OperandStack.Len() != 1 { t.Fatal("begin consumed dictionary operand on stack overflow") }
+	if context.DictionaryStack.Len() != 1 { t.Fatal("begin changed full dictionary stack") }
+}
