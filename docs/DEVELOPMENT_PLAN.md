@@ -1208,3 +1208,11 @@ go test -cover ./...
 - P63-04：待实际运行 Parser tests 并生成 coverprofile。
 - P63-05：待依据真实覆盖率报告更新未覆盖语句清单。
 - 测试集中在 `parser/parser_test.go`；无生产代码改动、无新增测试文件。100%目标未验收。
+
+## 增量计划 2026-12-18-64：合并重复的 BOS 元数据测试
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-64.md`
+
+- P64-01 至 P64-03：已完成；审计发现 Increment 63 的新测试与既有 TestBinaryObjectNodeRejectsInvalidLengthMetadata 重复，已删除重复函数，并在原测试矩阵中加入九类精确错误消息断言。
+- P64-04：待实际运行 Parser tests 并生成 coverprofile。
+- 本轮属于测试质量修正，不宣称覆盖率提升；无生产代码改动、无新增测试文件。
