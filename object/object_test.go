@@ -281,3 +281,82 @@ func TestDictionaryKeyKindsRemainDistinct(t *testing.T) {
 		t.Fatalf("Len = %d, want distinct executable and literal name keys", dictionary.Len())
 	}
 }
+
+
+func TestArrayMutationAccessAndSlices(t *testing.T) {
+	array, err := NewArray(3)
+	if err != nil { t.Fatalf("NewArray: %v", err) }
+	if array.Len() != 3 { t.Fatalf("Len = %d, want 3", array.Len()) }
+	if err := array.Put(1, Object{Kind: IntegerKind, Value: int64(42)}); err != nil { t.Fatal(err) }
+	value, err := array.Get(1)
+	if err != nil || value.Value != int64(42) { t.Fatalf("Get = %#v, %v", value, err) }
+	slice, err := array.Slice(1, 3)
+	if err != nil { t.Fatal(err) }
+	if slice.Len() != 2 { t.Fatalf("slice Len = %d, want 2", slice.Len()) }
+	if err := slice.Put(0, Object{Kind: IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+	value, _ = array.Get(1)
+	if value.Value != int64(42) { t.Fatal("slice mutation changed source array") }
+	snapshot, err := array.Values()
+	if err != nil { t.Fatal(err) }
+	snapshot[1] = Object{Kind: NullKind}
+	value, _ = array.Get(1)
+	if value.Value != int64(42) { t.Fatal("Values snapshot changed source array") }
+	if err := array.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+	if err := array.Put(0, Object{}); err == nil { t.Fatal("write to read-only array succeeded") }
+	if err := array.SetAccess(WriteOnly); err != nil { t.Fatal(err) }
+	if _, err := array.Get(0); err == nil { t.Fatal("read from write-only array succeeded") }
+	if _, err := NewArray(-1); err == nil { t.Fatal("NewArray(-1) succeeded") }
+	if _, err := array.Slice(-1, 1); err == nil { t.Fatal("invalid slice succeeded") }
+	if err := array.SetAccess(Access(255)); err == nil { t.Fatal("invalid access mode accepted") }
+}
+
+func TestArrayFromCopiesInputAndNilReceiver(t *testing.T) {
+	values := []Object{{Kind: IntegerKind, Value: int64(1)}}
+	array := ArrayFrom(values)
+	values[0].Value = int64(2)
+	got, err := array.Get(0)
+	if err != nil || got.Value != int64(1) { t.Fatalf("ArrayFrom did not copy input: %#v, %v", got, err) }
+	var nilArray *Array
+	if nilArray.Len() != 0 || nilArray.Access() != ReadOnly { t.Fatal("nil array accessors unexpected") }
+	if _, err := nilArray.Get(0); err == nil { t.Fatal("nil array Get succeeded") }
+	if err := nilArray.Put(0, Object{}); err == nil { t.Fatal("nil array Put succeeded") }
+	if _, err := nilArray.Slice(0, 0); err == nil { t.Fatal("nil array Slice succeeded") }
+	if _, err := nilArray.Values(); err == nil { t.Fatal("nil array Values succeeded") }
+}
+
+func TestStringByteMutationAndAccess(t *testing.T) {
+	input := []byte("A中")
+	value := NewString(input)
+	input[0] = 'Z'
+	if value.Len() != len([]byte("A中")) { t.Fatalf("byte length = %d", value.Len()) }
+	first, err := value.Get(0)
+	if err != nil || first != 'A' { t.Fatalf("Get(0) = %q, %v", first, err) }
+	if err := value.Put(0, 'B'); err != nil { t.Fatal(err) }
+	text, err := value.Text()
+	if err != nil || text != "B中" { t.Fatalf("Text = %q, %v", text, err) }
+	snapshot, err := value.Bytes()
+	if err != nil { t.Fatal(err) }
+	snapshot[0] = 'X'
+	first, _ = value.Get(0)
+	if first != 'B' { t.Fatal("Bytes snapshot changed string") }
+	if err := value.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+	if err := value.Put(0, 'C'); err == nil { t.Fatal("write to read-only string succeeded") }
+	if err := value.SetAccess(WriteOnly); err != nil { t.Fatal(err) }
+	if _, err := value.Get(0); err == nil { t.Fatal("read from write-only string succeeded") }
+	if _, err := value.Bytes(); err == nil { t.Fatal("Bytes on write-only string succeeded") }
+	if err := value.SetAccess(Access(255)); err == nil { t.Fatal("invalid access mode accepted") }
+}
+
+func TestStringEmptyAndNilReceiver(t *testing.T) {
+	value := NewString(nil)
+	if value.Len() != 0 { t.Fatalf("empty string Len = %d", value.Len()) }
+	text, err := value.Text()
+	if err != nil || text != "" { t.Fatalf("empty Text = %q, %v", text, err) }
+	if _, err := value.Get(0); err == nil { t.Fatal("empty string Get succeeded") }
+	var nilString *String
+	if nilString.Len() != 0 || nilString.Access() != ReadOnly { t.Fatal("nil string accessors unexpected") }
+	if _, err := nilString.Get(0); err == nil { t.Fatal("nil string Get succeeded") }
+	if err := nilString.Put(0, 0); err == nil { t.Fatal("nil string Put succeeded") }
+	if _, err := nilString.Bytes(); err == nil { t.Fatal("nil string Bytes succeeded") }
+	if err := nilString.SetAccess(ReadOnly); err == nil { t.Fatal("nil string SetAccess succeeded") }
+}
