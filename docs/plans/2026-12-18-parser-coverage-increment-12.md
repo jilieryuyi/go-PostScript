@@ -17,6 +17,7 @@
 | P12-07 | 生成 Lexer / Parser 独立 coverprofile | 未完成 | 获得两份非空 profile 和逐函数报告 |
 | P12-08 | 按真实未覆盖语句补测并分别验收 100.0% | 未完成 | 仅以 go tool cover 实测报告验收 |
 | P12-09 | 同步滚动计划、状态和开发日志 | 已完成 | 三份文档及本增量计划均归档 |
+| P12-10 | 清理 CI 文档路径触发，避免仅归档计划时反复创建无效 Job | 已完成 | push / pull_request 不再因 docs/** 触发；源码、模块和 workflow 仍触发 |
 
 ## 审查结果
 
@@ -38,3 +39,9 @@
 2. 获取可执行 Go 环境后，优先运行 `gofmt`、`go test ./...`、Race 和两个独立 coverprofile。
 3. 只按 `go tool cover -func` 报告补齐未覆盖语句；分别达到 100.0% 后才验收。
 4. 测试仍分别集中在 `lexer/lexer_test.go` 和 `parser/parser_test.go`。
+
+
+## CI 触发治理补充
+
+- 文档归档触发的 Run #1399 / Diagnostic #668 均无执行 steps。
+- 已在提交 `3570cd89786770e62bee9e82098ad7b88d6bdfec` 中移除 push / pull_request 的 `docs/**` 路径触发，保留 Go 源码、模块和 workflow 触发。
