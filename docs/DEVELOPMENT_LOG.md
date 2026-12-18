@@ -3941,3 +3941,11 @@
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
 
 - [x] Push CI 已检查：Runner Diagnostic Run 50392297503 与 Go CI Run 50392297584 均 completed/failure；Runner Job 155473210263、Go CI Job 155473211375 均 steps=null，combined status 无 checks。未取得 Go 测试日志，无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
+
+
+### Increment 420 — Dictionary CopyFrom overlapping-storage isolation
+- Added TestDictionaryCopyFromOverlappingEntryStorageIsolated for distinct dictionaries whose entries slices overlap one shared backing array.
+- The test checks ordered merge results, then mutates all original shared-array regions and verifies destination Entries/Get remain unchanged.
+- Change is limited to object/object_test.go; no production code change and no new test file.
+- Archive: docs/plans/2026-12-19-object-dictionary-copy-overlapping-storage-increment-420.md.
+- gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
