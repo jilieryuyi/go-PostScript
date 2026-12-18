@@ -4752,3 +4752,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-storage-isolation-increment-419.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Runner Diagnostic Run 50392297503 与 Go CI Run 50392297584 均 completed/failure；Runner Job 155473210263、Go CI Job 155473211375 均 steps=null，combined status 无 checks。未取得 Go 测试日志，无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
+
+
+### Increment 420 — Dictionary CopyFrom 重叠存储隔离
+- [x] 审查 Increment 419 的独立 backing array 测试，识别不同 Dictionary 的 entries slice 指向同一底层数组且区域重叠的覆盖空缺。
+- [x] 在 object/object_test.go 新增 TestDictionaryCopyFromOverlappingEntryStorageIsolated。
+- [x] 使用同一 backing array 的重叠切片构造源、目标字典，验证 CopyFrom 快照、合并顺序和值均正确。
+- [x] 直接改写共享原始数组的所有区域，验证目标 Entries 和 Get 结果不受影响。
+- [x] 无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-overlapping-storage-increment-420.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
+- [ ] Push CI 待检查；CI 失败不阻塞后续开发。
