@@ -1924,3 +1924,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run 50320952010 (#1770), Job 155223386681；Runner Diagnostic Run 50320951991 (#1384), Job 155223385671：均 completed / failure。
 - Jobs API 均返回 steps: null、logs_url: null，未提供失败步骤和测试输出。
 - 本地 gofmt 和 Go 测试未执行；测试未验证，不宣称通过。CI 失败不阻塞后续开发。
+
+
+
+## 2026-12-18 Parser zero-length slice-view aliasing — Increment 212
+
+- [x] 归档增量计划：docs/plans/2026-12-18-parser-zero-length-slice-view-aliasing-increment-212.md。
+- [x] 在现有 parser/parser_test.go 新增 TestNewPreservesZeroLengthSliceViewAliases。
+- [x] 覆盖 []any / []byte 零长度正容量视图、重叠视图、len/cap 保留、append 写入可见性及源存储隔离。
+- [x] 无新增测试文件、无生产代码修改。
+- [ ] gofmt、定向测试、go test ./...、Race / Vet / 覆盖率：本环境无法解析 github.com，仓库未能克隆；没有执行结果，测试状态未验证。
+- CI 失败不阻塞后续开发；未取得本增量对应的可诊断 CI 日志，不推断代码失败或通过。
