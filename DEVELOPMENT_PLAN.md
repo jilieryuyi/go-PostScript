@@ -217,3 +217,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
 - [ ] Record CI outcome.
 - Plan archive: docs/plans/2026-12-19-vm-array-empty-interval-increment-492.md.
+
+- Batch 18 CI follow-up: Go CI #2226 and Runner Diagnostic #1840 failed for implementation commit 6eaeba8c. Local tests not run; cause not inferred.
