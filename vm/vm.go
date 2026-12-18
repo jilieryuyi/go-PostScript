@@ -177,6 +177,32 @@ func (c *ExecutionContext) Tick() error {
 // InitializeDictionaries creates the standard systemdict/userdict pair and
 // places them on the dictionary stack in lookup order. Repeated initialization
 // and non-empty caller-provided stacks are rejected to preserve existing scopes.
+// permanentDictionaryDepth validates the interpreter's permanent dictionary
+// metadata and returns the number of protected base entries. An uninitialized
+// context has no permanent entries; a partially initialized or corrupted base
+// is rejected before callers mutate the dictionary stack.
+func (c *ExecutionContext) permanentDictionaryDepth() (int, error) {
+	if c == nil || c.DictionaryStack == nil {
+		return 0, fmt.Errorf("vm: unavailable dictionary stack")
+	}
+	if c.SystemDictionary == nil && c.UserDictionary == nil {
+		return 0, nil
+	}
+	if c.SystemDictionary == nil || c.UserDictionary == nil {
+		return 0, fmt.Errorf("vm: incomplete permanent dictionary metadata")
+	}
+	if c.DictionaryStack.Len() < 2 {
+		return 0, fmt.Errorf("vm: permanent dictionary stack is incomplete")
+	}
+	if c.DictionaryStack.values[0] != c.SystemDictionary {
+		return 0, fmt.Errorf("vm: permanent systemdict entry does not match execution context")
+	}
+	if c.DictionaryStack.values[1] != c.UserDictionary {
+		return 0, fmt.Errorf("vm: permanent userdict entry does not match execution context")
+	}
+	return 2, nil
+}
+
 func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) error {
 	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
 		return fmt.Errorf("vm: incomplete execution context")
