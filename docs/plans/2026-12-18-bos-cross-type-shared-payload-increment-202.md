@@ -17,10 +17,16 @@ Verify that a BOS Name and String object can reference the same byte range in th
 
 - [x] Review Increment 201 and existing name-only / string-only shared-payload coverage.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add cross-type shared-range test to existing Lexer test file.
-- [ ] Update development status and development log.
+- [x] Add cross-type shared-range test to existing Lexer test file.
+- [x] Update development status and development log.
 - [ ] Run gofmt and focused/full tests if a Go execution environment is available; otherwise record the exact limitation.
-- [ ] Inspect CI job steps/logs; infrastructure failure does not block continued development.
+- [x] Inspect CI workflow runs and combined status; no workflow run or status checks were returned.
+
+## Verification status
+
+- Test and documentation changes are committed on `main`.
+- No Go execution output is available in this session; gofmt and all test/race/vet/coverage commands remain unverified.
+- Push workflow lookup returned no runs and the commit combined status contained no checks. This is not evidence of a passing test run.
 
 ## Completion criteria
 
