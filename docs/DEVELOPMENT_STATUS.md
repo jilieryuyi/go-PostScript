@@ -1264,3 +1264,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`0007a66c69a0981ef20707f8c389e5e05d865ad7`；计划提交：`edca4d0a34c9fa64c80ab4636bb26d192e77860c`。
 
+
+
+## 2026-12-18 shared malformed BOS leaf through distinct parent paths — Increment 170
+
+- [x] 检查既有共享引用和非法 payload 测试，补充不同父节点引用同一非法叶节点的组合。
+- [x] 构造两个独立数组根节点，均引用同一个非法整数对象记录。
+- [x] 验证两条引用路径产生一致的非法整数 payload 错误。
+- [x] 分别验证两次失败后各自的递归 path map 均已清空。
+- [x] 测试集中在 `parser/parser_test.go`，无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-shared-malformed-leaf-increment-170.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 与覆盖率待真实执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`f47e6682082946d94e5e2488265d0aaed3cf0ff6`；计划提交：`a7104c1e31592085f36d555931876d9ad4d7d0f2`。
+
