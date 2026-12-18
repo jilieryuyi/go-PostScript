@@ -196,14 +196,31 @@ func operatorCountExecStack(context *ExecutionContext) error {
 	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(context.ExecutionStack.Len())})
 }
 
-// operatorExecStack copies pending executable work to the operand stack in
-// bottom-to-top order. Private VM control markers are intentionally hidden.
+// operatorExecStack copies pending execution objects into the supplied array.
+// Array element zero receives the topmost visible execution object. Private VM
+// control markers are implementation details and are not exposed.
 func operatorExecStack(context *ExecutionContext) error {
 	if context.ExecutionStack == nil {
 		return fmt.Errorf("vm: execstack requires an active interpreter")
 	}
+	operand, err := context.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	if operand.Kind != object.ArrayKind {
+		return fmt.Errorf("vm: execstack requires an array")
+	}
+	array, ok := operand.Value.(*object.Array)
+	if !ok || array == nil {
+		return fmt.Errorf("vm: execstack received malformed array payload %T", operand.Value)
+	}
+	if array.Access() != object.ReadWrite {
+		return fmt.Errorf("vm: execstack requires a writable array")
+	}
+
 	pending := make([]object.Object, 0, context.ExecutionStack.Len())
-	for _, value := range context.ExecutionStack.values {
+	for index := len(context.ExecutionStack.values) - 1; index >= 0; index-- {
+		value := context.ExecutionStack.values[index]
 		if value.Kind == object.InvalidKind {
 			if _, internal := value.Value.(*executionMarker); internal {
 				continue
@@ -211,11 +228,13 @@ func operatorExecStack(context *ExecutionContext) error {
 		}
 		pending = append(pending, value)
 	}
-	if context.OperandStack.Len()+len(pending) > context.OperandStack.Limit() {
-		return ErrStackOverflow
+	if array.Len() < len(pending) {
+		return fmt.Errorf("vm: execstack array length %d is smaller than execution depth %d", array.Len(), len(pending))
 	}
-	for _, value := range pending {
-		if err := context.OperandStack.Push(value); err != nil {
+	// All possible write failures were checked above: the array is writable and
+	// every destination index is within bounds. Keep the input array operand.
+	for index, value := range pending {
+		if err := array.Put(index, value); err != nil {
 			return err
 		}
 	}
