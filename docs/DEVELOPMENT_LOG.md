@@ -2348,3 +2348,12 @@
 - Formatting and Go test execution remain unverified.
 
 - Increment 289 CI: Go CI run `50350596170` (job `155326535076`) and Runner Diagnostic run `50350596281` (job `155326535507`) failed with null steps/log URLs; no evidence of actual formatting or test execution.
+
+
+### Increment 290 — dictionary operator access and failure atomicity
+- Added VM failure-atomicity tests for dictionary get/put/undef permission, capacity, and invalid-key failures.
+- Verified undef followed by put reuses dictionary capacity.
+- Added CopyFrom permission-matrix, replacement-order, append-order, and self-copy tests.
+- Tests remain grouped in object/object_test.go and vm/vm_test.go.
+- Plan: docs/plans/2026-12-19-dictionary-operator-atomicity-increment-290.md.
+- Formatting and local Go test execution remain unverified.
