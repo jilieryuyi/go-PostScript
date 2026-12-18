@@ -866,3 +866,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - No production code was changed.
 - The execution environment still cannot resolve github.com; the CI job did not start any step. No Go formatting, tests, race, fuzz, vet, or coverage profile was run.
 - Lexer and Parser statement coverage remains unmeasured; neither 100% target is accepted. Static test-to-code review is not a coverage measurement.
+
+
+## 2026-12-18 — CI documentation-trigger increment 05
+
+- Archived the plan at `docs/plans/2026-12-18-parser-coverage-increment-05.md`.
+- Reviewed the existing Go CI: it already runs the full test suite, generates separate Lexer / Parser coverage profiles, enforces 100.0% statement coverage, runs race/fuzz/vet checks, and uploads coverage artifacts.
+- Found that push / pull_request path filters omitted `docs/**`, so documentation-only plan/status/log commits did not trigger CI.
+- Prepared a minimal workflow trigger change to include `docs/**`; no test command or quality gate is weakened.
+- Whether the new trigger reaches a hosted runner and produces test logs / coverage artifacts remains pending validation.
+- Coverage remains unmeasured until real Go execution results are available.
