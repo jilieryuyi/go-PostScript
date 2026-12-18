@@ -1657,3 +1657,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 `and` / `or` / `xor` / `not`：Boolean 使用逻辑语义，Integer 使用按位语义；拒绝混合类型和错误 payload。
 - 测试集中追加至 `vm/vm_test.go`，覆盖正常路径、int64 精度边界、NaN、类型错误、栈效果和失败时操作数保留；没有新增测试文件。
 - 本轮源码与测试已写入，但当前未执行 gofmt / go test / race / vet / fuzz / coverprofile；不能标记测试通过。CI Runner 启动前失败不阻塞后续开发。
+
+
+## 2026-12-18 — VM bitshift operator increment 88
+
+- 注册并实现 `bitshift`，支持正向左移、负向算术右移、64 位边界和 MinInt64 位移量；非法类型与 malformed payload 不消费操作数。
+- 新增测试追加到既有 `vm/vm_test.go`，保持 VM 测试集中管理。
+- 增量计划已归档。当前未执行 gofmt / go test / race / vet / fuzz / coverprofile，不宣称测试通过；Lexer / Parser 100% 语句覆盖率仍待真实 profile 验收。
