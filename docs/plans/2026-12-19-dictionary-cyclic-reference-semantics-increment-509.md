@@ -6,13 +6,17 @@ Establish deterministic behavior for self-referential and mutually-referential D
 ## Checklist
 - [x] Inspect Dictionary Put/Get/CopyFrom/Delete and confirm they operate on shallow Object values.
 - [x] Confirm no recursive traversal is performed by these container operations.
-- [ ] Add self-reference Put/Get coverage.
-- [ ] Add two-dictionary mutual-reference coverage.
-- [ ] Verify CopyFrom preserves cycle edges as original pointers, without retargeting them to the destination.
-- [ ] Verify Delete returns the original cycle edge and breaking an edge does not mutate the referenced dictionary.
-- [ ] Verify replacement of a cycle edge is local to the containing dictionary.
-- [ ] Reuse object/dictionary_test.go; no new test file.
+- [x] Add self-reference Put/Get coverage.
+- [x] Add two-dictionary mutual-reference coverage.
+- [x] Verify CopyFrom preserves cycle edges as original pointers, without retargeting them to the destination.
+- [x] Verify Delete returns the original cycle edge and breaking an edge does not mutate the referenced dictionary.
+- [x] Verify replacement of a cycle edge is local to the containing dictionary.
+- [x] Reuse object/dictionary_test.go; no new test file.
 - [ ] Run gofmt and focused/full Go tests.
+
+## Progress
+- Added TestDictionaryCyclicReferenceSemantics with self-reference, mutual-reference, CopyFrom, Entries, Delete, and edge replacement coverage.
+- No production changes were required; ordinary Dictionary operations preserve cyclic edges by shallow pointer copy.
 
 ## Expected semantics
 Dictionary stores Object payloads shallowly. A self-reference remains a pointer to the original dictionary. CopyFrom copies the edge pointer as-is; it does not clone the graph or rewrite edges. Delete removes and returns the stored edge. Cycles are permitted because ordinary Put/Get/CopyFrom/Delete do not recursively walk values.
