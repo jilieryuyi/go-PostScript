@@ -920,3 +920,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Existing focused tests cover the reviewed matrices; tests remain consolidated in `parser/parser_test.go`. No scattered test files, duplicate cases, or speculative production changes were added.
 - No evidence-backed independent gap was found by static inspection.
 - GitHub-hosted runner jobs still fail before executing steps; no Go test output or coverage profile exists. Lexer / Parser 100% remains unverified.
+
+
+## 2026-12-18 — Parser SyntaxError diagnostic propagation increment 08
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-08.md`.
+- Enumerated every SyntaxError construction site in `parser.go`; reviewed top-level Parse, parse / parseObject, atom payload, composite / dictionary, and BOS materialization paths.
+- Cross-checked error type, message, source position, EOF / mismatched delimiters, BOS reference/depth failures, nested error propagation, and cursor rollback against existing tests.
+- No evidence-backed independent gap was found. No speculative production change or duplicate test was added.
+- Go CI Run #`50247477872` and Runner Diagnostic Run #`50247477863` failed with no job steps; no Go tests or coverage profiles were produced. Lexer / Parser 100% remains unverified.
