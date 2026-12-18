@@ -25,3 +25,11 @@
 ## Verification boundary
 
 No Go command output or coverprofile has been obtained. The test change is implemented but execution remains pending. CI infrastructure failures are not classified as source failures or test success.
+
+
+## CI evidence — increment 81
+
+- Go CI Run `50282911947` (#1595), Job `155093450110`: completed/failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Runner Diagnostic Run `50282911772` (#1209), Job `155093449410`: completed/failure; Jobs API returned `steps=null`, `logs_url=null`.
+- Neither job exposes a Go command, test output, or coverage artifact. This is an infrastructure/runner-startup failure, not evidence that the source tests failed or passed.
+- Focused Parser tests, full tests, Race/Fuzz/Vet, and Parser/Lexer coverprofiles remain pending. 100.0% statement coverage remains unmeasured and unaccepted.
