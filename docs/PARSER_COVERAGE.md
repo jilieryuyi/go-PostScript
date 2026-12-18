@@ -76,3 +76,12 @@
 - No new test file or top-level test function.
 - Plan: docs/plans/2026-12-18-parser-coverage-increment-103.md.
 - Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
+
+
+### Increment 104 — nested caller-owned path marks
+
+- Extended the existing path-restoration test to cover two nested array frames whose path entries were both pre-populated as false, alongside unrelated true and false caller entries.
+- A malformed deepest sibling must unwind both frames while preserving exact key presence and values; after repairing the sibling, retry with the same map must preserve the map and materialize integers 29 and 31.
+- Reused the existing Parser test file and test function; no production changes or new test files.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-104.md`.
+- Test execution and independent Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
