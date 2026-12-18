@@ -1766,3 +1766,15 @@
 - [x] Archive plan at `docs/plans/2026-12-19-systemdict-userdict-operator-safety-increment-293.md`.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; execution remains unverified.
 - [x] Inspect push workflow for the test commit; no workflow run was returned. CI absence is non-blocking.
+
+
+## Increment 294 — operator registry and systemdict consistency
+- [x] Make `OperatorRegistry.Register` initialize its internal map on first use so the zero value is safe.
+- [x] Preserve duplicate-name, empty-name, nil-implementation, and nil-receiver validation.
+- [x] Add a zero-value registry registration/execution/duplicate regression.
+- [x] Verify every registry name appears exactly once in systemdict as an `OperatorKind` object with the matching name.
+- [x] Verify systemdict is an initialization-time snapshot: later registry additions affect newly initialized contexts, not existing contexts.
+- [x] Keep tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archive plan at `docs/plans/2026-12-19-operator-registry-systemdict-consistency-increment-294.md`.
+- [ ] Run gofmt, focused registry/initialization tests, and `go test ./...`; execution remains unverified.
+- [x] Inspect push workflow for the test commit; no workflow run was returned. CI absence is non-blocking.
