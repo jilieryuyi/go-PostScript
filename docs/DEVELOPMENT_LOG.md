@@ -604,3 +604,5 @@
 - Plan: `docs/plans/2026-12-18-lexer-coverage-increment-138.md`.
 - Test commit: `2a3f34802494e38fea1d90edf0d19d21efc95061`.
 - Formatting, focused tests, full test suite, and independent coverage remain pending actual execution.
+
+- CI follow-up: Go CI #1667 (run 50299988332, job 155151304968) and Runner Diagnostic #1281 (run 50299988240, job 155151303278) both failed without usable steps or logs_url. Local checkout remains blocked by GitHub DNS. No formatting or test success is claimed.
