@@ -12654,7 +12654,7 @@ func TestPutIntervalAccessPermissions(t *testing.T) {
 	})
 
 	for _, access := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
-		t.Run("array destination rejects access "+access.String(), func(t *testing.T) {
+		t.Run("array destination rejects access "+string(rune('0' + byte(access))), func(t *testing.T) {
 			destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(3)}})
 			alias, err := destination.Slice(0, destination.Len())
 			if err != nil { t.Fatal(err) }
@@ -12707,7 +12707,7 @@ func TestPutIntervalAccessPermissions(t *testing.T) {
 	})
 
 	for _, access := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
-		t.Run("string destination rejects access "+access.String(), func(t *testing.T) {
+		t.Run("string destination rejects access "+string(rune('0' + byte(access))), func(t *testing.T) {
 			destination := object.StringFromText("S")
 			alias, err := destination.Slice(0, destination.Len())
 			if err != nil { t.Fatal(err) }
