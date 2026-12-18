@@ -736,3 +736,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 发现 Lexer 配置 `SystemNameResolver` 时，BOS Type 3/6 系统名称会把 0xffff 系统名索引哨兵替换为解析后的字符串，同时保留 Length=0xffff。Parser 之前把该值当普通名称长度校验，导致合法的已解析系统名被拒绝。
 - Parser 现将 0xffff 作为系统名哨兵处理；普通内联名称仍严格校验字节长度。新增测试覆盖可执行名、字面名和立即求值名，复用现有 `parser/parser_test.go`。
 - Go 测试尚未执行，覆盖率未测量。
+
+
+## 2026-12-18 — BOS 系统名端到端回归
+
+- 在 Parser 现有测试文件中新增 `TestParseResolvedBOSSystemNamesEndToEnd`，从真实 BOS 字节流出发，注入 SystemNameResolver，验证 Type 3 可执行名称与 Type 6 立即求值名称在 Lexer→Parser 完整链路中的解析结果和执行属性。
+- 该测试补足上一轮仅以手工构造 BinaryObject 验证 Parser 接受 0xffff 哨兵的缺口；不新增测试文件，不修改生产解析逻辑。
+- Go 测试尚未执行，覆盖率未测量。

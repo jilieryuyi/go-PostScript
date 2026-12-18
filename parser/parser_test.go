@@ -604,6 +604,48 @@ func TestParseEncodedSystemNameReferences(t *testing.T) {
 	}
 }
 
+func TestParseResolvedBOSSystemNamesEndToEnd(t *testing.T) {
+	// Two 8-byte BOS records: an executable Type 3 name and a Type 6
+	// immediately evaluated name. Both use the 0xffff system-name sentinel.
+	record := func(objectType byte, executable bool, index byte) []byte {
+		first := objectType
+		if executable {
+			first |= 0x80
+		}
+		return []byte{first, 0, 0xff, 0xff, 0, 0, 0, index}
+	}
+	payload := append(record(3, true, 1), record(6, true, 2)...)
+	source := append([]byte{128, 2, 0, 20}, payload...)
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		switch index {
+		case 1:
+			return "add", true
+		case 2:
+			return "currentfile", true
+		default:
+			return "", false
+		}
+	})
+	tokens, err := lexer.NewWithSystemNameResolver(source, resolver).All()
+	if err != nil {
+		t.Fatalf("lex resolved BOS names: %v", err)
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("parse resolved BOS names: %v", err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("parsed program = %#v", program)
+	}
+	children := program.Nodes[0].Children
+	if children[0].Token.Kind != lexer.Name || children[0].Token.Value != "add" || !children[0].Executable {
+		t.Errorf("resolved Type 3 node = %#v, want executable name add", children[0])
+	}
+	if children[1].Token.Kind != lexer.ImmediatelyEvaluatedName || children[1].Token.Value != "currentfile" || children[1].Executable {
+		t.Errorf("resolved Type 6 node = %#v, want non-executable immediately evaluated name", children[1])
+	}
+}
+
 func TestParseBinaryObjectSequenceAST(t *testing.T) {
 	payload := []byte{
 		1, 0, 0, 0, 0, 0, 0, 42, // integer 42

@@ -838,3 +838,9 @@
 
 - 修复 Lexer 使用 SystemNameResolver 将系统名引用解析为字符串后，Parser 因 0xffff 哨兵被当作普通字符串长度而拒绝合法对象的问题。
 - 新增 Parser 回归用例；Go 测试和覆盖率尚未执行/测量。
+
+
+## 2026-12-18 — BOS 系统名端到端验证用例
+
+- 新增 Lexer→Parser 端到端测试，覆盖 resolver 已解析的 Type 3/Type 6 BOS 系统名称及其执行属性。
+- 测试仍集中于 `parser/parser_test.go`；本地/CI 执行通道未恢复，测试结果与覆盖率仍未测量。
