@@ -1,0 +1,28 @@
+# Development Status
+
+> Branch: `main`  
+> Updated: 2026-12-19
+
+## Overall
+The repository has an established front-end, object model, VM foundation, and a growing set of core operators. The project remains an early implementation and does not claim PostScript LanguageLevel 3 conformance.
+
+## Current focus
+**Dictionary numeric-key semantics**, particularly floating-point keys and integer/real equivalence.
+
+## Verified from source inspection
+- [x] Dictionary supports insertion-ordered scalar-key storage.
+- [x] Integer keys compare with real keys when the real is an exact representable integer equal to the int64 value.
+- [x] Integer/real comparison avoids lossy conversion of large int64 values to float64.
+- [x] NaN dictionary keys are rejected.
+- [x] IEEE-754 positive and negative zero compare as equal under Go float equality.
+- [x] Dictionary copy normalizes aliases and validates capacity before mutating the destination.
+- [ ] Consolidated tests for these floating-point edge cases — pending in this batch.
+
+## Quality gates
+- Tests must be colocated with the package/module they cover.
+- Group related cases in table-driven tests; avoid unnecessary test-file proliferation.
+- Record local test outcomes and CI outcomes separately.
+- A failing CI workflow is tracked but does not suspend independent development.
+
+## Roadmap
+See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and batch log.
