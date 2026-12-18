@@ -16,7 +16,7 @@ Specify the shallow CopyFrom contract for cyclic object graphs. CopyFrom must co
 - [x] Inspect CopyFrom implementation: candidate entries are built from shallow Object values, with no graph traversal.
 - [x] Inspect existing nested-reference test to avoid duplicating direct/Array/Procedure alias coverage.
 - [x] Archive this incremental plan.
-- [ ] Add self-reference and mutual-cycle regression coverage.
+- [x] Add self-reference and mutual-cycle regression coverage.
 - [ ] Run gofmt, focused object tests, and go test ./...; record actual outcomes.
 - [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
 - [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md.
@@ -26,3 +26,11 @@ Append one focused test to object/object_test.go. Keep related Dictionary CopyFr
 
 ## Validation policy
 Never report tests passed unless actually executed. Separate local validation from GitHub Actions outcomes.
+
+
+## Implementation record
+- Added `TestDictionaryCopyFromPreservesSelfAndMutualCycles` to `object/object_test.go`.
+- Covers a direct source self-reference, a source-to-peer edge and peer-to-source back-edge, pointer identity after CopyFrom, shared mutation through the preserved peer reference, and independent top-level destination membership.
+- Test commit: `ea906330f2dee9cc7747dbc8aa94355088884b68`.
+- No production code changes and no new test files.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
