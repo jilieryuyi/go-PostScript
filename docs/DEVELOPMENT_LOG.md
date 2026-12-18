@@ -1231,3 +1231,14 @@
 - Go CI Run `50315961178` (#1748), Job `155206000570`, and Runner Diagnostic Run `50315961252` (#1362), Job `155205997907`, completed as failure.
 - Both Jobs API responses contain empty step lists; no Go command output is available, so test success/failure cannot be inferred.
 - gofmt, focused/full tests, Race, Vet, and coverage were not executed. Runner failures do not block continued implementation.
+
+
+### Increment 198 — BOS array-reference boundary consistency
+
+- Added `TestLexBOSArrayReferenceBoundariesAcrossEncodings` to the existing `lexer/lexer_test.go`, covering extended-header token types 128–131.
+- Valid cases verify a non-empty array reference ending exactly at the object-record region boundary and two references sharing the final target record.
+- Invalid cases verify rejection of an unaligned byte offset and an aligned reference extending beyond the record region.
+- Decode-error cases assert the BOS introducer error position and that the lexer cursor remains at offset 8 immediately after the extended header.
+- No production-code change and no new test file. Plan: `docs/plans/2026-12-18-bos-array-reference-boundaries-increment-198.md`.
+- Test commit: `3f4a4608f714f74482e0e46298e166382bb9b208`; plan commit: `851fa7cd0dea22176aae53a62374f4d02fc96e2d`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage have not been executed in this session; no pass is claimed.
