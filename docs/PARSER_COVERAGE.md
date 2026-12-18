@@ -315,3 +315,10 @@
 - Repeated Parse preserves cached error identity and parser state.
 - Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-mixed-composite-failure-increment-149.md.
 - Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
+
+### Increment 150 — Parser mixed composite EOF rollback
+
+- Added TestParseMixedCompositeEOFUnwindsAndCachesError for cross-kind Array → Procedure → Dictionary → Array EOF truncation.
+- Covers explicit EOF and absent EOF token streams, exact end-position semantics, full cursor/depth unwind, and cached error stability.
+- Test is in parser/parser_test.go. Plan: docs/plans/2026-12-18-parser-mixed-composite-eof-increment-150.md.
+- Tests and coverprofiles remain pending; Lexer / Parser 100.0% statement coverage remains unmeasured.
