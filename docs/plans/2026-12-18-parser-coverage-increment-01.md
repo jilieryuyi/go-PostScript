@@ -80,3 +80,13 @@
 - 未执行 Go 测试，未生成 coverprofile；不能据此宣称覆盖率提升或测试通过。P1-04/P1-06/P1-07 继续待执行。
 
 - CI：Go CI Run #1358（`50245115475`）的 Job `154966782097` completed/failure，但 `steps=null`、`logs_url=null`。无 Go 测试执行日志；本轮用例状态仍是“已编写、未执行”。
+
+## 字符串、Hex、ASCII85 与名称解码静态复核（2026-12-18）
+
+- P1-13 已完成静态交叉审计：
+  - `scanString`：嵌套括号、标准/未知转义、八进制最多三位、转义换行及 CR/LF/CRLF 位置。
+  - `scanHexString` / `hexDecode`：空串、空白、奇数半字节补零、非法字节、未终止、CRLF 后错误位置、长度不匹配。
+  - `scanASCII85`：空数据、z 零组、1–4 位尾组、PostScript 全部空白、非法字母、溢出组、z 位置约束、尾随编码数据与错误锚点。
+  - `decodeName`：#xx 解码、所有字节值及不完整/非十六进制转义。
+- 对照现有 `lexer/lexer_test.go` 后未发现明确遗漏的独立分支；本轮不堆叠重复测试。没有 coverprofile，不能将静态审计视为 100% 覆盖率证据。
+- P1-04/P1-06/P1-07 仍待实际 Go 执行环境恢复。
