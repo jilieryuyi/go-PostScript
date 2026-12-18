@@ -3297,3 +3297,14 @@
 - Go CI run 50375452244 and Runner Diagnostic run 50375452147 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no test execution or output occurred.
 - Classified as runner infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused object tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+### Increment 361 — Composite snapshot isolation
+- Added snapshot isolation tests to the existing object/object_test.go; no new test file and no production changes.
+- Array.Values snapshots remain unchanged after source mutations; mutating one snapshot does not affect the source or another independently obtained snapshot.
+- Values obtained from an Array slice view are detached from both the view and root array, while the view itself remains shared with its root.
+- String.Bytes snapshots show the same source and cross-snapshot isolation, including snapshots obtained from String slice views.
+- Empty Array/String snapshots are accepted and have zero length.
+- Assertions cover only the returned slice/byte buffers; no deep-clone guarantee is made for reference-bearing values inside Object.
+- Plan: docs/plans/2026-12-19-composite-snapshot-isolation-increment-361.md.
+- Test commit: d5033915a4d2a8a93efe062a409a018a29668a46.
+- gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
