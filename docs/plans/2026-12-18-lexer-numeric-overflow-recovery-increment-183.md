@@ -27,3 +27,9 @@ Extend the existing deterministic lexical-error recovery matrix to cover numeric
 - Test commit: `64fd4f740714cffe3a94b07444b7859193a3a408`.
 - gofmt, focused/full Go tests, coverage, Race, Fuzz, and Vet have not been executed here. Do not claim success until actual command output is available.
 - CI runner/log failures do not block continued implementation.
+
+## CI evidence
+
+- Go CI Run `50311199410` (#1727) and Runner Diagnostic Run `50311199553` (#1341) completed as failure.
+- Both Jobs exposed no steps; log downloads returned `BlobNotFound`. No Go test command output is available.
+- Execution remains unverified; do not attribute these workflow failures to the source change and do not block the next increment.
