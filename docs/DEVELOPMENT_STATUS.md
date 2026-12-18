@@ -1452,6 +1452,6 @@
 ## 2026-12-18 — Parser transitive overlapping slice views increment 58
 
 - 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-58.md`。
-- 在现有 `parser/parser_test.go` 增加三段传递重叠切片视图测试，分别覆盖 []any / []byte，锁定 region 连续扩展、偏移共享和源数据隔离。
+- 在现有 `parser/parser_test.go` 强化既有三段传递重叠切片视图测试，分别覆盖 []any / []byte；修正此前第三段 cap=0 且第二段容量不足的测试构造，确保第三段确实再次扩展 region。
 - P58-01 至 P58-03：已完成；P58-04（运行 Parser tests / coverprofile）与 P58-05（据真实报告更新覆盖率缺口）待执行。
 - 无生产代码改动、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收；CI Runner 失败不作为停止开发的条件。
