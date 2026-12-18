@@ -284,6 +284,9 @@ func operatorBegin(c *ExecutionContext) error {
 	if value.Kind != object.DictionaryKind { return fmt.Errorf("vm: begin requires a dictionary") }
 	dictionary, ok := value.Value.(*object.Dictionary)
 	if !ok || dictionary == nil { return fmt.Errorf("vm: begin received malformed dictionary object") }
+	if access := dictionary.Access(); access == object.ExecuteOnly || access == object.NoAccess {
+		return fmt.Errorf("vm: begin requires a readable dictionary")
+	}
 	if err := c.DictionaryStack.Push(dictionary); err != nil { return err }
 	_, _ = c.OperandStack.Pop()
 	return nil
