@@ -4717,4 +4717,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无新增测试文件。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-destination-normalization-increment-416.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
-- [ ] Push CI 待检查；CI 失败不阻塞后续开发。
+- [x] Push CI 已检查：Go CI Run 50391530148 与 Runner Diagnostic Run 50391529967 均 completed/failure；两者 Job steps=null，下载日志返回 BlobNotFound，未取得 Go 测试输出。不能据此归因为代码测试失败或通过；gofmt/测试仍未获得可验证结果，CI 不阻塞后续开发。
