@@ -4485,3 +4485,77 @@ func TestInterpreterRejectsNilExecutionMarkerAndRestoresContext(t *testing.T) {
 		t.Fatal("context execution stack pointer was not restored after malformed marker")
 	}
 }
+
+
+func TestExecutionMarkerValidationRejectsMalformedMetadata(t *testing.T) {
+	tests := []struct {
+		name string
+		marker *executionMarker
+		want string
+	}{
+		{
+			name: "unknown kind",
+			marker: &executionMarker{kind: executionMarkerKind(99), procedure: object.Object{Kind: object.ProcedureKind}},
+			want: "vm: unknown execution marker 99",
+		},
+		{
+			name: "invalid procedure kind",
+			marker: &executionMarker{kind: markerLoop, procedure: object.Object{Kind: object.IntegerKind}},
+			want: "vm: execution marker procedure has kind integer, want procedure",
+		},
+		{
+			name: "zero repeat count",
+			marker: &executionMarker{kind: markerRepeat, procedure: object.Object{Kind: object.ProcedureKind}, remaining: 0},
+			want: "vm: repeat marker has invalid remaining count 0",
+		},
+		{
+			name: "negative repeat count",
+			marker: &executionMarker{kind: markerRepeat, procedure: object.Object{Kind: object.ProcedureKind}, remaining: -1},
+			want: "vm: repeat marker has invalid remaining count -1",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := validateExecutionMarker(tt.marker); err == nil || err.Error() != tt.want {
+				t.Fatalf("validateExecutionMarker error = %v, want %q", err, tt.want)
+			}
+			stack, err := NewExecutionStack(4)
+			if err != nil { t.Fatal(err) }
+			if err := stack.pushProcedureScope(tt.marker); err == nil || err.Error() != tt.want {
+				t.Fatalf("pushProcedureScope error = %v, want %q", err, tt.want)
+			}
+			if got := stack.Len(); got != 0 {
+				t.Fatalf("stack depth after rejected marker = %d, want 0", got)
+			}
+		})
+	}
+}
+
+func TestInterpreterRejectsUnknownExecutionMarkerAndCleansUp(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	previous, err := NewExecutionStack(2)
+	if err != nil { t.Fatal(err) }
+	context.ExecutionStack = previous
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 4)
+	if err != nil { t.Fatal(err) }
+	backing := interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)]
+	program := &object.Program{Objects: []object.Object{
+		markerObject(&executionMarker{kind: executionMarkerKind(99), procedure: object.Object{Kind: object.ProcedureKind}}),
+	}}
+	if err := interpreter.Execute(program); err == nil || err.Error() != "vm: unknown execution marker 99" {
+		t.Fatalf("Execute error = %v, want unknown-marker error", err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack depth after malformed marker = %d, want 0", got)
+	}
+	for index, value := range backing {
+		if value.Kind != object.InvalidKind || value.Value != nil || value.Children != nil || value.Executable {
+			t.Fatalf("execution backing slot %d retained malformed marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != previous {
+		t.Fatal("context execution stack pointer was not restored after malformed marker")
+	}
+}
