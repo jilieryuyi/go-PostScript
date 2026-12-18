@@ -1691,3 +1691,15 @@
 - [ ] Inspect CI job steps; empty runner jobs are non-blocking.
 
 - [x] 检查 Increment 277 的 CI Job/steps；两个 Job 均无 steps/logs，未执行测试，记录为基础设施故障。
+
+## Increment 278 — control-scope execution-budget boundaries
+- [x] Added exact-budget versus one-step-below coverage for repeat with two empty iterations.
+- [x] Covered repeat zero iterations and verified no iteration marker is scheduled.
+- [x] Covered the exact budget boundary for normal completion of an empty stopped procedure.
+- [x] Asserted exact-budget success and `ErrExecutionLimit` one step below.
+- [x] Asserted the step counter stops at the configured budget and the execution stack is cleared on success and failure.
+- [x] Asserted stopped does not emit its normal-completion boolean when its marker cannot consume a step.
+- [x] Kept tests in existing `vm/vm_test.go`; no new test file.
+- [x] Archived plan at `docs/plans/2026-12-19-vm-control-scope-budget-boundaries-increment-278.md`.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no pass is claimed before execution.
+- [ ] Inspect CI job steps; empty runner jobs are non-blocking.
