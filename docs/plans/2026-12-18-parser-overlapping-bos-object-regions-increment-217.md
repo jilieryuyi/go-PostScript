@@ -15,8 +15,8 @@ Protect snapshot behavior when distinct BinaryObjectSequence.Objects slice heade
 
 - [x] Review object-region discovery, sorting, overlap coalescing, and clone slice reconstruction.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add partial-overlap regression test to existing `parser/parser_test.go`.
-- [ ] Update development plan, status, and log.
+- [x] Add `TestNewPreservesOverlappingBOSObjectSliceRegions` to existing `parser/parser_test.go`; covers offset views with partial overlap, len/cap, shared clone addresses, nested `[]byte` isolation, and source-storage isolation.
+- [x] Update development plan, status, and log.
 - [ ] Run gofmt and Go tests if an executable checkout is available; otherwise mark unverified.
 - [ ] Inspect CI diagnostics without allowing CI failure to block the next increment.
 
