@@ -1319,3 +1319,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 保留每个场景 depth 从 2 进入并恢复为 2 的断言，联合保护 Parser 游标与深度两类状态。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件；计划归档 docs/plans/2026-12-18-parser-coverage-increment-44.md。
 - Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser EOF terminal-token invariant increment 45
+
+- 审计 Parser.parse() 的 EOF 分支：遇到 EOF 后先消费 EOF，再检查 token slice 是否还有尾随内容；尾随 token 必须拒绝。
+- 新增 TestParseRejectsTokensAfterEOFAtEOFPosition，覆盖有效 token + EOF + 尾随 token 的输入，断言 Parse 返回 nil Program、*SyntaxError、消息为 tokens found after EOF，且错误位置指向 EOF token。
+- 与既有 TestParseMissingEOFReportsEndPosition 形成 EOF 存在性/终止性边界配对。
+- 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件；计划归档 docs/plans/2026-12-18-parser-coverage-increment-45.md。
+- Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
