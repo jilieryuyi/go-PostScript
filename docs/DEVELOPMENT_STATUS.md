@@ -1064,3 +1064,14 @@
 - 现有测试覆盖本轮审查矩阵，测试继续集中于 `lexer/lexer_test.go` 与 `parser/parser_test.go`；未发现可确认的独立缺口，未修改生产代码或增加重复测试。
 - Go CI Run #`50248054593` 重试后仍 failure、steps=null；Runner Diagnostic Run #`50248054530` 查询时 queued。无 Go 测试输出或 coverage profile。
 - Lexer / Parser 100% 仍未实测、未验收。
+
+
+## 2026-12-18 — Parser Parse 生命周期与输入快照增量 12
+
+- 基线：`main` HEAD `0d1d28656b73321250660ea70d775e22dd57627d`。
+- 已静态复核 Parser `Parse` / `parse` / `sync.Once` 生命周期：成功结果和失败错误均缓存；并发调用共享同一结果/错误。
+- 已核对既有 `parser/parser_test.go`：包含 Token slice 快照隔离、重复调用缓存、16 goroutine 并发成功/失败，以及可变 payload 图克隆相关测试；不重复堆叠相同用例。
+- 本轮未发现可由源码与现有测试明确证明的独立缺口，因此未改生产代码、未新增测试文件。
+- Go CI Run #1395（`50248265743`）Job `154977091617` 与 Runner Diagnostic #664（`50248265684`）Job `154977090726` 均 failure 且 `steps=null`；无 Go 命令执行证据。
+- gofmt、`go test ./...`、Race、Fuzz、Vet 均未获得实际执行结果；Lexer / Parser coverprofile 未生成，语句覆盖率仍为**未测量**，100% 未验收。
+- 本轮增量计划：`docs/plans/2026-12-18-parser-coverage-increment-12.md`。P12-01 至 P12-05、P12-09 已完成；P12-06 至 P12-08 未完成。
