@@ -5349,3 +5349,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
 - 测试提交：`ca46740a84ae8b34e9a8f37b881cd2bc81854371`。
+
+
+## 2026-12-19 — Increment 461: Dictionary 结构快照 Delete / Reinsert 生命周期
+
+- [x] 审查现有 Delete/reinsert、外部复合引用、Entries 快照及 CopyFrom 生命周期测试。
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryStructuralSnapshotSurvivesDeleteAndReinsert`。
+- [x] 验证 Entries 快照与 Delete 返回值在删除后仍保留原始 Children 底层存储。
+- [x] 验证同键重新插入独立结构图后，旧快照修改只影响旧图，不影响当前字典值。
+- [x] 验证替换快照 Entry 外层槽位不会改变删除返回值或当前字典值。
+- [x] 验证新结构图的后续修改不会反向影响旧结构图。
+- [x] 测试集中在既有 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-dictionary-structural-snapshot-delete-reinsert-increment-461.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
+- 测试提交：`d61b23141ad99ac9eb5ee915baf22ad939ab9864`。
