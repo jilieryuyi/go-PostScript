@@ -4527,3 +4527,12 @@
 - Initial test commit: `b9a9250f03f2b8514cba9061d418570411ce86c2`; final test commit: `6f37ee631e9f981a64130f8be30fdd774cb7df3b`.
 - Push workflow lookup for the final test commit returned 2 run(s); CI status not assumed successful.
 - Local gofmt and Go tests were not executed; validation remains unverified.
+
+
+### Increment 475 — ArrayFrom nested Array payload identity and access
+- Added TestArrayFromPreservesNestedArrayPayloadIdentityAndAccess to the existing object/object_test.go.
+- Covered detached outer slots, preserved nested *Array pointer identity, shared mutation visibility, ReadOnly enforcement through the stored reference, and independence after outer-slot replacement.
+- Plan archived at docs/plans/2026-12-19-object-arrayfrom-nested-array-payload-access-increment-475.md.
+- Test-only change; no new test files and no production changes.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
+- CI status will be checked after the commit and does not block subsequent development.

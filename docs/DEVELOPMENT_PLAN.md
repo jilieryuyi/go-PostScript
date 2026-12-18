@@ -4310,3 +4310,32 @@ Append one focused test to object/object_test.go beside composite reference life
 
 ## Validation policy
 Do not report tests passed unless executed. Distinguish local validation from CI outcomes.
+
+
+# Increment 475 — ArrayFrom nested Array payload identity and access propagation
+
+## Goal
+Specify the shallow-copy boundary when an Array stores another reference-backed Array in Object.Value: ArrayFrom copies the outer Object slots, preserves the nested Array pointer, and therefore observes the nested object's mutations and access restrictions.
+
+## Scope
+- Add one focused regression test to the existing object/object_test.go.
+- Verify replacing the caller's input slot after ArrayFrom does not replace the stored outer slot.
+- Verify the stored Object retains the original nested *Array pointer and sees nested mutations.
+- Restrict the nested Array to ReadOnly and verify the stored reference cannot bypass its write restriction.
+- Replace the outer Array slot and verify this does not mutate the separately held nested Array or reset its access mode.
+- No production changes unless a concrete defect is demonstrated; no new test files.
+
+## Checklist
+- [x] Inspect ArrayFrom implementation: it copies outer Object slots and leaves reference-backed Value payloads shallow.
+- [x] Inspect existing String payload identity and structural Children snapshot tests to avoid duplicating those contracts.
+- [x] Archive this incremental plan.
+- [x] Add the focused nested Array payload identity/access regression test to object/object_test.go.
+- [ ] Run gofmt, focused object tests, and go test ./...; execution remains unverified.
+- [ ] Inspect push Go CI and Runner Diagnostic; CI failure does not block development.
+- [ ] Update DEVELOPMENT_STATUS.md and DEVELOPMENT_LOG.md with actual validation results.
+
+## Test organization
+Keep the test in object/object_test.go beside ArrayFrom and composite snapshot tests. Do not add a new test file.
+
+## Validation policy
+Never report tests passed unless executed. Distinguish local validation from GitHub Actions outcomes.

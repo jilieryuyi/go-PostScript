@@ -11267,3 +11267,51 @@ func TestDictionaryStructuralSnapshotSurvivesDeleteAndReinsert(t *testing.T) {
 		t.Fatalf("new graph mutation changed deleted graph: %#v", deleted.Children[0].Children[0].Value)
 	}
 }
+
+
+func TestArrayFromPreservesNestedArrayPayloadIdentityAndAccess(t *testing.T) {
+	nested := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+	input := []Object{{Kind: ArrayKind, Value: nested}}
+	outer := ArrayFrom(input)
+
+	// ArrayFrom detaches its outer Object slots but preserves reference-backed
+	// payload identity, so access restrictions and mutations belong to nested.
+	input[0] = Object{Kind: NullKind}
+	stored, err := outer.Get(0)
+	if err != nil {
+		t.Fatalf("outer.Get: %v", err)
+	}
+	if stored.Value != nested {
+		t.Fatalf("nested Array payload = %p, want original %p", stored.Value, nested)
+	}
+
+	if err := nested.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatalf("nested.Put: %v", err)
+	}
+	storedNested := stored.Value.(*Array)
+	if got, err := storedNested.Get(0); err != nil || got.Value != int64(2) {
+		t.Fatalf("nested mutation through ArrayFrom payload = %#v err=%v", got, err)
+	}
+
+	if err := nested.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("nested.SetAccess(ReadOnly): %v", err)
+	}
+	if err := storedNested.Put(0, Object{Kind: IntegerKind, Value: int64(3)}); err == nil {
+		t.Fatal("nested Array reference bypassed shared ReadOnly restriction")
+	}
+	if got, err := storedNested.Get(0); err != nil || got.Value != int64(2) {
+		t.Fatalf("nested value after rejected write = %#v err=%v", got, err)
+	}
+
+	// Replacing the outer Array slot is local and must not detach or mutate
+	// the separately held nested Array reference.
+	if err := outer.Put(0, Object{Kind: NullKind}); err != nil {
+		t.Fatalf("outer.Put: %v", err)
+	}
+	if nested.Access() != ReadOnly {
+		t.Fatalf("nested access after outer slot replacement = %v, want ReadOnly", nested.Access())
+	}
+	if got, err := nested.Get(0); err != nil || got.Value != int64(2) {
+		t.Fatalf("nested Array after outer slot replacement = %#v err=%v", got, err)
+	}
+}
