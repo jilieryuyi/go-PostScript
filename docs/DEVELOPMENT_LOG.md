@@ -3526,3 +3526,9 @@
 - Covered a mixed Array → Procedure → Dictionary graph, nested Children backing-storage aliasing, nested Dictionary pointer identity, shared mutations, source top-level replacement isolation, and explicit destination reconciliation.
 - Plan: docs/plans/2026-12-19-dictionary-nested-composite-mutation-isolation-increment-378.md.
 - gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; validation remains unverified.
+
+
+### Increment 378 — CI follow-up
+- Go CI run 50380468415 and Runner Diagnostic run 50380468165 both failed with empty job step lists; no test command ran.
+- Classified as CI/runner infrastructure failure, not a code test failure; development remains non-blocking.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; validation is unverified.
