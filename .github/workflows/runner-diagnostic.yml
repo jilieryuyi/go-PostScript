@@ -78,8 +78,8 @@ jobs:
               return 1
             fi
             report="$(go tool cover -func="$profile")"
-            printf '%s\\n' "$report"
-            total="$(printf '%s\\n' "$report" | awk '$1 == "total:" { print $3 }')"
+            printf '%s\n' "$report"
+            total="$(printf '%s\n' "$report" | awk '$1 == "total:" { print $3 }')"
             if [[ "$total" != "100.0%" ]]; then
               echo "$package statement coverage is $total; required 100.0%"
               return 1
