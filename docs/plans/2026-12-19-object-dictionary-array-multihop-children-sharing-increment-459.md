@@ -16,13 +16,23 @@ Cover the composed shallow-copy contract across Dictionary.Entries, ArrayFrom, a
 - [x] Inspect existing Dictionary and Array shallow snapshot tests and implementations.
 - [x] Identify missing composed multi-hop API coverage.
 - [x] Archive incremental plan.
-- [ ] Add grouped regression test to `object/object_test.go`.
+- [x] Add `TestDictionaryArraySnapshotsPreserveMultiHopChildrenSharing` to `object/object_test.go`.
 - [ ] Run gofmt, focused object tests, and `go test ./...`; record actual outcomes.
-- [ ] Inspect push CI and Runner Diagnostic; CI failure does not block progress.
-- [ ] Update `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
+- [x] Inspect push workflow lookup for the test commit; no workflow runs were returned.
+- [x] Update `docs/DEVELOPMENT_STATUS.md` and `docs/DEVELOPMENT_LOG.md`.
 
 ## Test organization
 Keep the test with existing Dictionary/Array snapshot tests in `object/object_test.go`.
 
 ## Validation policy
 Do not report tests as passing unless actually executed. Distinguish unavailable CI from a passing workflow.
+
+## Implementation record
+- Added `TestDictionaryArraySnapshotsPreserveMultiHopChildrenSharing` to `object/object_test.go`.
+- Covered the composed path Dictionary.Entries -> ArrayFrom -> Array.Values, verifying nested structural Children mutations remain visible from the original Dictionary.
+- Verified Entry, Array, and Values outer-slot replacements remain local to their respective detached storage.
+- Verified fresh snapshots continue to observe the shared nested leaf while not observing detached slot replacements.
+- Test commit: `28df7b6d321dbef5fe59a5ace83d9a2b5ec750be`.
+- No production changes and no new test files.
+- Local gofmt, `go test ./object`, and `go test ./...` were not executed; validation remains unverified.
+- Push workflow lookup returned no workflow runs; CI status is unavailable, not passed.
