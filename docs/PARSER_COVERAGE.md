@@ -920,3 +920,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - `binaryObjectNode` 的 BOS Name / ImmediatelyEvaluatedName / String 长度元数据按 UTF-8 字节数校验；新增多字节值正反向测试锁定该契约。
 - Go tests 与 coverprofile 尚待 Runner 实际执行；Lexer / Parser 100% 语句覆盖率未测量、未验收。
+
+
+### Increment 38 — validation outcome
+
+- Go CI #1425 failed before runner allocation (runner_id=0, steps=[]). No Parser test or coverprofile was produced. Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
