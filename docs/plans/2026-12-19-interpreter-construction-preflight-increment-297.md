@@ -17,10 +17,24 @@ Reject incomplete or internally inconsistent ExecutionContext state at Interpret
 ## Checklist
 - [x] Inspect constructor and current lifecycle regression coverage.
 - [x] Archive incremental plan before implementation.
-- [ ] Add constructor preflight validation.
-- [ ] Add constructor rejection regressions to existing `vm/vm_test.go`.
-- [ ] Inspect diff and CI outcomes.
-- [ ] Update development plan, status, and log.
+- [x] Add constructor preflight validation: require OperandStack, validate dictionary entries, and validate permanent dictionary metadata.
+- [x] Add table-driven constructor rejection regressions to existing `vm/vm_test.go`.
+- [x] Inspect production/test diffs and initial CI dispatch; Go CI and Runner Diagnostic were queued at the time of inspection.
+- [x] Update development plan, status, and log.
 
 ## Validation
 Do not claim gofmt or Go tests passed unless executed. CI failure is non-blocking; report unavailable logs without guessing the cause.
+
+
+## Implementation record
+- Production commit: `9ea216c7e3d55dd5a070a38c02734bf9c04a7f5d`.
+- Test commit: `55c34613bb624c9132eeb19d0b1bd6082416776e`.
+- `NewInterpreter` now rejects a nil operand stack, nil entries in the dictionary stack, and inconsistent permanent systemdict/userdict metadata before allocating/returning an interpreter.
+- Existing valid custom dictionary stacks and the existing low-capacity bootstrap-skip behavior remain supported.
+- Regression test `TestNewInterpreterRejectsMalformedExecutionContextAtomically` is in the existing `vm/vm_test.go`; it covers three malformed-context cases and verifies dictionary entries, metadata, and the pre-existing context execution-stack pointer are unchanged.
+- No new test file was created.
+
+## Validation record
+- Source diffs were inspected.
+- gofmt and Go tests have not been executed; no passing result is claimed.
+- Go CI and Runner Diagnostic were queued when first inspected; final outcomes are to be recorded after polling.
