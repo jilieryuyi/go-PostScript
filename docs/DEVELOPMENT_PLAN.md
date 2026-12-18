@@ -971,3 +971,13 @@ go test -cover ./...
 - P38-06：待执行；需实际运行 Parser tests 并生成 coverprofile。
 - 新增 TestBinaryObjectNodeUsesByteLengthForUTF8PayloadMetadata，覆盖 Name、ImmediatelyEvaluatedName、String；正确 UTF-8 字节长度接受，错误的字符数长度拒绝。
 - 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-39：BOS 对象记录按可达性校验
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-39.md
+
+- P39-01 至 P39-05、P39-07：已完成（审计 TopLevelCount 与引用物化路径、增加未引用/已引用非法尾记录配对测试、验证顶层 AST 边界、测试集中和计划归档）。
+- P39-06：待执行；需实际运行 Parser tests 并生成 coverprofile。
+- 新增 TestParseBinaryObjectSequenceValidatesOnlyMaterializedRecords：未引用的 Type 7 尾记录不应污染顶层解析；通过数组引用到达的 Type 7 记录必须报错，且不返回部分 Program。
+- 仅修改 parser/parser_test.go，无生产代码改动、无新增测试文件。100% 语句覆盖率仍未测量、未验收。
