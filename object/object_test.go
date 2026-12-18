@@ -2338,3 +2338,75 @@ func TestDictionaryDeleteRetainsExternalCompositeReferences(t *testing.T) {
 		t.Fatalf("nested dictionary mutation after Delete not retained: %#v found=%v err=%v", got, found, err)
 	}
 }
+
+
+func TestDictionaryMultipleEntriesShareCompositeArrayPayload(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	sharedChildren := []Object{{Kind: IntegerKind, Value: int64(1)}}
+	firstKey := Object{Kind: LiteralNameKind, Value: "first"}
+	secondKey := Object{Kind: LiteralNameKind, Value: "second"}
+	if err := dictionary.Put(firstKey, Object{Kind: ArrayKind, Children: sharedChildren}); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(secondKey, Object{Kind: ArrayKind, Children: sharedChildren}); err != nil { t.Fatal(err) }
+
+	first, found, err := dictionary.Get(firstKey)
+	if err != nil || !found { t.Fatalf("Get first array: found=%v err=%v", found, err) }
+	first.Children[0].Value = int64(2)
+	second, found, err := dictionary.Get(secondKey)
+	if err != nil || !found || second.Children[0].Value != int64(2) {
+		t.Fatalf("second entry did not observe shared array payload: %#v found=%v err=%v", second, found, err)
+	}
+}
+
+func TestDictionaryNestedProcedureArraySharingAcrossMultipleLevels(t *testing.T) {
+	dictionary, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	key := Object{Kind: LiteralNameKind, Value: "program"}
+	array := Object{Kind: ArrayKind, Children: []Object{
+		{Kind: IntegerKind, Value: int64(3)},
+	}}
+	procedure := Object{Kind: ProcedureKind, Children: []Object{array}}
+	if err := dictionary.Put(key, procedure); err != nil { t.Fatal(err) }
+
+	snapshot := dictionary.Entries()
+	snapshot[0].Value.Children[0].Children[0].Value = int64(33)
+	got, found, err := dictionary.Get(key)
+	if err != nil || !found { t.Fatalf("Get nested procedure: found=%v err=%v", found, err) }
+	if got.Kind != ProcedureKind || len(got.Children) != 1 || got.Children[0].Kind != ArrayKind || got.Children[0].Children[0].Value != int64(33) {
+		t.Fatalf("nested composite mutation was not shared across levels: %#v", got)
+	}
+}
+
+func TestDictionaryReplacingAndDeletingCompositeValuesKeepsExternalReferences(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	key := Object{Kind: LiteralNameKind, Value: "composite"}
+	oldChildren := []Object{{Kind: IntegerKind, Value: int64(1)}}
+	oldValue := Object{Kind: ArrayKind, Children: oldChildren}
+	if err := dictionary.Put(key, oldValue); err != nil { t.Fatal(err) }
+
+	externalSnapshot := dictionary.Entries()
+	if err := dictionary.Put(key, Object{Kind: ProcedureKind, Children: []Object{
+		{Kind: IntegerKind, Value: int64(9)},
+	}}); err != nil { t.Fatalf("replace composite value: %v", err) }
+
+	// Replacement changes the dictionary association, not previously copied
+	// Object values that callers still hold.
+	externalSnapshot[0].Value.Children[0].Value = int64(2)
+	current, found, err := dictionary.Get(key)
+	if err != nil || !found || current.Kind != ProcedureKind || current.Children[0].Value != int64(9) {
+		t.Fatalf("mutating old external reference changed replacement: %#v found=%v err=%v", current, found, err)
+	}
+	if oldChildren[0].Value != int64(2) {
+		t.Fatalf("old external composite reference unexpectedly became unusable: %#v", oldChildren)
+	}
+
+	deleted, found, err := dictionary.Delete(key)
+	if err != nil || !found || deleted.Kind != ProcedureKind {
+		t.Fatalf("Delete replacement value: %#v found=%v err=%v", deleted, found, err)
+	}
+	deleted.Children[0].Value = int64(10)
+	if deleted.Children[0].Value != int64(10) || dictionary.Len() != 0 {
+		t.Fatalf("deleted composite value did not remain externally usable: %#v len=%d", deleted, dictionary.Len())
+	}
+}
