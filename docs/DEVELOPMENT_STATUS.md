@@ -4279,3 +4279,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run 50380755641 与 Runner Diagnostic run 50380755772 均失败，两个 Job 的 steps 均为空，未执行测试命令。
 - [x] 归类为 CI/Runner 基础设施故障，不作为代码测试失败，不阻塞开发。
 - [ ] 本地 gofmt、Dictionary 定向测试及 go test ./... 仍未执行，运行验证未确认。
+
+
+### Increment 380 — 数值别名删除与 CopyFrom 生命周期组合测试
+- [x] 在 object/object_test.go 新增组合回归测试，不新增测试文件。
+- [x] 验证通过 Real 别名删除 Integer 键后，顺序压缩且复用原底层数组。
+- [x] 验证 CopyFrom 处理同时包含 Integer/Real 等价键的旧格式 source entries 时，采用最后一个别名的值。
+- [x] 验证新插入键保留 source 首个别名的键表示，destination-only 项顺序不变。
+- [x] 验证满逻辑容量时通过两种数值表示 Get/Put 都命中同一项，不重复占用容量。
+- [x] 验证删除前 Entries 快照不受后续删除、复制和替换影响。
+- [x] 生产代码未修改。
+- [ ] gofmt、Dictionary 定向测试及 go test ./... 尚未实际执行，运行验证未确认。
+- [ ] push CI 结果待检查；基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-numeric-alias-delete-copyfrom-lifecycle-increment-380.md。
