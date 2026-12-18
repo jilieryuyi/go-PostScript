@@ -5364,3 +5364,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
 - 测试提交：`d61b23141ad99ac9eb5ee915baf22ad939ab9864`。
+
+
+## 2026-12-19 — Increment 462: Children 分阶段扩容与别名边界
+
+- [x] 复查现有 CopyFrom Children append 容量边界测试，确认直接扩容与共享容量追加已覆盖。
+- [x] 识别“先消耗共享 spare capacity，再由单侧追加触发重新分配”的组合场景缺口。
+- [x] 在既有 `TestDictionaryCopyFromCompositeChildrenAppendBoundaries` 中增加 staged-growth 子测试。
+- [x] 验证首次追加仍在共享底层数组内，另一侧可观察新增槽位。
+- [x] 验证后续超容量追加只分离追加侧 slice header，另一侧仍指向旧底层数组。
+- [x] 验证分离后双方修改互不覆盖，旧共享槽位内容保持正确。
+- [x] 测试仍集中在既有 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-children-staged-growth-alias-boundaries-increment-462.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
+- 测试提交：`5f7fa661726145c2f1ba1ebaf9107289be1c5897`。
