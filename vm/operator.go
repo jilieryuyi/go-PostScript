@@ -421,6 +421,12 @@ func operatorDef(c *ExecutionContext) error {
 
 // operatorBegin pushes a dictionary object onto the dictionary stack.
 func operatorBegin(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
+		return fmt.Errorf("vm: begin requires available execution, operand, and dictionary stacks")
+	}
+	if err := c.DictionaryStack.validateEntries(); err != nil {
+		return err
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	if value.Kind != object.DictionaryKind { return fmt.Errorf("vm: begin requires a dictionary") }
@@ -437,6 +443,9 @@ func operatorBegin(c *ExecutionContext) error {
 func operatorEnd(c *ExecutionContext) error {
 	if c == nil || c.DictionaryStack == nil || c.DictionaryStack.Len() == 0 {
 		return ErrEmptyDictStack
+	}
+	if err := c.DictionaryStack.validateEntries(); err != nil {
+		return err
 	}
 	permanentDepth, err := c.permanentDictionaryDepth()
 	if err != nil {
@@ -455,6 +464,9 @@ func operatorClearDictStack(c *ExecutionContext) error {
 	if c == nil || c.DictionaryStack == nil {
 		return fmt.Errorf("vm: cleardictstack requires an available dictionary stack")
 	}
+	if err := c.DictionaryStack.validateEntries(); err != nil {
+		return err
+	}
 	permanentDepth, err := c.permanentDictionaryDepth()
 	if err != nil {
 		return err
@@ -468,6 +480,12 @@ func operatorClearDictStack(c *ExecutionContext) error {
 }
 
 func operatorCurrentDict(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
+		return fmt.Errorf("vm: currentdict requires available execution, operand, and dictionary stacks")
+	}
+	if err := c.DictionaryStack.validateEntries(); err != nil {
+		return err
+	}
 	dictionary, err := c.DictionaryStack.Current()
 	if err != nil { return err }
 	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
