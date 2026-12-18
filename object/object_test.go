@@ -2978,7 +2978,7 @@ func TestDictionaryDeleteCompactsEntriesAndClearsVacatedSlots(t *testing.T) {
 		t.Fatalf("vacated last-delete slot = %#v, want zero Entry", got)
 	}
 
-	replacement := Object{Kind: DictionaryKind, Value: nested}
+	replacement := Object{Kind: NullKind}
 	if err := dictionary.Put(middleKey, replacement); err != nil {
 		t.Fatalf("reinsert deleted key: %v", err)
 	}
@@ -9585,8 +9585,9 @@ func TestArrayAccessRestrictionsPreserveNestedDictionaryBoundaries(t *testing.T)
 	if err := writable.Put(0, replacement); err != nil {
 		t.Fatalf("mutate source Array backing storage: %v", err)
 	}
-	if _, err := writableSlice.Get(0); err != nil {
-		t.Fatalf("read through restricted shared slice: %v", err)
+	sharedValue, err := writableSlice.Get(0)
+	if err != nil || sharedValue.Kind != NullKind {
+		t.Fatalf("shared backing mutation not visible through slice: %#v err=%v", sharedValue, err)
 	}
 	if err := writableSlice.Put(0, Object{Kind: NullKind}); err == nil {
 		t.Fatal("ReadOnly slice accepted Put; want access error")
