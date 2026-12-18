@@ -972,3 +972,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 在 parser/parser_test.go 增加 TestPrepareTokenSliceClonesSkipsEmptyPayloadsAndTerminatesSequenceCycles，明确覆盖 prepareTokenSliceClones 对 nil / 零容量切片、nil BOS、nil Objects、自引用 BOS 和空输入的保护分支。
 - 无生产代码改动，无新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser empty BOS object-table increment 54
+
+- 新增 TestCloneTokenValuePreservesNonNilEmptyBinaryObjectTable，针对 BinaryObjectSequence.Objects 的非 nil 空切片分支验证克隆后的 nilness 与 len/cap。
+- 无生产代码改动，无新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
