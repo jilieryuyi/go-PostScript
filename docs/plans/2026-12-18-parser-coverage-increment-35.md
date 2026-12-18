@@ -24,3 +24,8 @@ BOS array references are half-open intervals. The exact end boundary (Offset == 
 ## Verification boundary
 
 The test source and plan are committed and read back from GitHub. Go test/fuzz execution and coverprofile remain pending while Actions jobs fail before runner allocation. No coverage percentage is claimed; Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
+
+
+### Runner outcome
+
+- Go CI #1422 (run 50254909268) failed before runner allocation. Jobs API reports runner_id=0 and steps=[]. No checkout, test, fuzz seed, or coverage command executed. P35-07 remains pending; this is an infrastructure allocation failure, not a source test result.
