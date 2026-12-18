@@ -5582,3 +5582,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Increment 474 初始测试提交：`b9a9250f03f2b8514cba9061d418570411ce86c2`。
 - Increment 474 最终测试提交：`6f37ee631e9f981a64130f8be30fdd774cb7df3b`。
+
+
+## 2026-12-19 — Increment 475: ArrayFrom 嵌套 Array payload 身份与访问权限
+
+- [x] 检查 ArrayFrom 实现：外层 Object 槽位复制，Value 中引用型 payload 保留浅引用。
+- [x] 对照 String payload identity 与 Children 结构快照测试，确认本增量覆盖的是嵌套 *Array 的引用身份和 ACL 传播边界。
+- [x] 在既有 object/object_test.go 增加 TestArrayFromPreservesNestedArrayPayloadIdentityAndAccess。
+- [x] 验证输入外层槽位替换不影响 ArrayFrom 已保存的槽位。
+- [x] 验证嵌套 *Array 指针身份、内容修改可见性及 ReadOnly 写入限制沿引用生效。
+- [x] 验证替换外层 Array 槽位不会改变原嵌套 Array 的内容或访问模式。
+- [x] 测试集中在既有 object/object_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：docs/plans/2026-12-19-object-arrayfrom-nested-array-payload-access-increment-475.md。
+- [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：本次提交后查询；CI 不可用或失败均不阻塞后续开发。
+- 实现状态：测试代码已提交；本地验证状态：未执行；CI 状态：待查询。
