@@ -12,9 +12,9 @@ Lock down byte-oriented String copy semantics and alias/empty boundaries without
 
 ## Checklist
 - [x] Inspect String storage and copy dispatch; String.Len is byte length and Bytes returns a detached snapshot.
-- [ ] Add UTF-8 byte-copy and self-copy cases.
-- [ ] Add empty source/destination and zero-length permission cases.
-- [ ] Assert returned destination identity, stack behavior, and unchanged bytes on failure.
-- [ ] Update plan, status, and development log.
+- [x] Add UTF-8 byte-copy and self-copy cases.
+- [x] Add empty source/destination and zero-length permission cases.
+- [x] Assert returned destination identity, stack behavior, and unchanged bytes on failure.
+- [x] Update plan, status, and development log.
 - [ ] Run gofmt, focused VM tests, and go test ./...; record actual execution.
 - [ ] Inspect push CI and classify infrastructure failures without blocking development.
