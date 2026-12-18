@@ -4430,3 +4430,58 @@ func TestExecutionStackRemoveNearestMarkerMissingScopeIsNonMutating(t *testing.T
 		t.Fatalf("stack value after missing marker lookup = %#v, %v", got, err)
 	}
 }
+
+
+func TestExecutionStackNilMarkerPayloadIsIgnoredSafely(t *testing.T) {
+	stack, err := NewExecutionStack(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := stack.Push(markerObject(nil)); err != nil {
+		t.Fatal(err)
+	}
+	if stack.hasMarker(markerStopped) {
+		t.Fatal("nil marker payload was treated as an active stopped scope")
+	}
+	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat, markerStopped); removed {
+		t.Fatal("nil marker payload was removed as a valid control marker")
+	}
+	if got := stack.Len(); got != 1 {
+		t.Fatalf("stack depth after nil-marker lookup = %d, want 1", got)
+	}
+	if err := stack.pushProcedureScope(nil); err == nil || err.Error() != "vm: nil execution marker" {
+		t.Fatalf("pushProcedureScope(nil) error = %v, want nil-marker error", err)
+	}
+}
+
+func TestInterpreterRejectsNilExecutionMarkerAndRestoresContext(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previous, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = previous
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backing := interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)]
+	program := &object.Program{Objects: []object.Object{markerObject(nil)}}
+	if err := interpreter.Execute(program); err == nil || err.Error() != "vm: nil execution marker" {
+		t.Fatalf("Execute error = %v, want nil execution marker", err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack depth after malformed marker = %d, want 0", got)
+	}
+	for index, value := range backing {
+		if value.Kind != object.InvalidKind || value.Value != nil || value.Children != nil || value.Executable {
+			t.Fatalf("execution backing slot %d retained malformed marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != previous {
+		t.Fatal("context execution stack pointer was not restored after malformed marker")
+	}
+}
