@@ -118,6 +118,7 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("or", operatorOr)
 	_ = registry.Register("xor", operatorXor)
 	_ = registry.Register("not", operatorNot)
+	_ = registry.Register("bitshift", operatorBitshift)
 	_ = registry.Register("type", operatorType)
 	_ = registry.Register("readonly", operatorReadOnly)
 	_ = registry.Register("executeonly", operatorExecuteOnly)
@@ -1417,4 +1418,39 @@ func operatorNot(c *ExecutionContext) error {
 	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(result)
+}
+
+
+// operatorBitshift applies PostScript bitshift using the VM's signed 64-bit
+// integer representation. Positive counts shift left; negative counts shift
+// right with sign extension. Counts outside the word width produce the
+// corresponding all-zero or sign-filled result.
+func operatorBitshift(c *ExecutionContext) error {
+	shiftObject, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	valueObject, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	if shiftObject.Kind != object.IntegerKind || valueObject.Kind != object.IntegerKind {
+		return fmt.Errorf("vm: bitshift requires two integers")
+	}
+	shift, shiftOK := shiftObject.Value.(int64)
+	value, valueOK := valueObject.Value.(int64)
+	if !shiftOK || !valueOK {
+		return fmt.Errorf("vm: bitshift has malformed integer operand")
+	}
+	var result int64
+	if shift >= 0 {
+		if shift >= 64 { result = 0 } else { result = value << uint(shift) }
+	} else {
+		// Avoid negating MinInt64, whose absolute value is not representable.
+		magnitude := uint64(-(shift + 1)) + 1
+		if magnitude >= 64 {
+			if value < 0 { result = -1 }
+		} else {
+			result = value >> uint(magnitude)
+		}
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: result})
 }
