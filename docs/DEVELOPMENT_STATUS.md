@@ -1671,3 +1671,14 @@
 - 计划归档：`docs/plans/2026-12-18-vm-arrays-stack-increment-83.md`。
 - Increment 83 CI：Go CI `50272637624` 与 Runner Diagnostic `50272637485` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`），不是源码测试失败证据；本地容器无法连接 GitHub 获取仓库，尚无 gofmt / go test / race / vet / fuzz 结果。
 - Increment 83 最新 CI：Go CI `50272774113` 与 Runner Diagnostic `50272774106` 均 `runner_id=0`、`steps=0`，Runner 启动前失败；不能据此判断源码测试通过或失败。
+
+
+## 2026-12-18 — VM strings and equality increment 84
+
+- 新增 `string`、`getinterval`、`putinterval`，支持字符串和数组区间；数组/字符串切片共享底层存储，区间与边界通过对象 API 检查。
+- 新增 `search` / `anchorsearch`，成功时返回 post、match、pre、true；失败时返回原字符串和 false；成功路径预检操作数栈容量。
+- 新增 `eq` / `ne`，支持整数/实数比较、标量比较、字符串内容比较，以及数组/字典引用身份比较。
+- 修正运行时字符串对象规范化：源代码字符串字面量及从数组/字典取出的字符串转换为引用式可变字符串，避免源码字符串无法用于运行时 put。
+- 测试集中追加到 `vm/vm_test.go`，覆盖共享区间、搜索顺序、anchor 匹配、字符串修改、相等比较、边界、访问权限、栈容量和失败时操作数保留。
+- 尚未运行 gofmt、go test、race、vet、fuzz 或 coverprofile；不能宣称测试通过。
+- 计划归档：`docs/plans/2026-12-18-vm-strings-increment-84.md`。
