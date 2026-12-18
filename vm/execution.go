@@ -65,6 +65,7 @@ func markerObject(marker *executionMarker) object.Object {
 
 func (s *ExecutionStack) pushProcedureScope(marker *executionMarker) error {
 	if s == nil { return fmt.Errorf("vm: nil execution stack") }
+	if marker == nil { return fmt.Errorf("vm: nil execution marker") }
 	required := len(marker.procedure.Children) + 1
 	if required > s.limit-s.Len() { return ErrStackOverflow }
 	if err := s.Push(markerObject(marker)); err != nil { return err }
@@ -77,7 +78,7 @@ func (s *ExecutionStack) hasMarker(kind executionMarkerKind) bool {
 	if s == nil { return false }
 	for n := len(s.values)-1; n >= 0; n-- {
 		marker, ok := s.values[n].Value.(*executionMarker)
-		if s.values[n].Kind == object.InvalidKind && ok && marker.kind == kind {
+		if s.values[n].Kind == object.InvalidKind && ok && marker != nil && marker.kind == kind {
 			return true
 		}
 	}
@@ -90,7 +91,7 @@ func (s *ExecutionStack) removeNearestMarker(kinds ...executionMarkerKind) (exec
 	if s == nil { return 0, false }
 	for n := len(s.values)-1; n >= 0; n-- {
 		marker, ok := s.values[n].Value.(*executionMarker)
-		if s.values[n].Kind != object.InvalidKind || !ok { continue }
+		if s.values[n].Kind != object.InvalidKind || !ok || marker == nil { continue }
 		for _, kind := range kinds {
 			if marker.kind != kind { continue }
 			for j := n; j < len(s.values); j++ { s.values[j] = object.Object{} }
@@ -181,6 +182,7 @@ func (i *Interpreter) Execute(program *object.Program) error {
 		if err != nil { return err }
 		if current.Kind == object.InvalidKind {
 			if marker, ok := current.Value.(*executionMarker); ok {
+				if marker == nil { return fmt.Errorf("vm: nil execution marker") }
 				if err := i.Context.Tick(); err != nil { return err }
 				switch marker.kind {
 				case markerRepeat:
