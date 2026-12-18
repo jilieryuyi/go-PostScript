@@ -3683,3 +3683,38 @@ Verify Dictionary.CopyFrom preserves runtime Array/String slice-view identity, b
 - CopyFrom preserves the exact runtime view objects.
 - Array and String slice writes are visible through their original backing composites.
 - View access modes remain independent from original composite access modes.
+
+
+# Increment 431 — Nested Array Slice access snapshots
+
+## Goal
+Close the Array/String coverage asymmetry for nested slice access snapshots under sequential ancestor restrictions.
+
+## Audit
+- Existing nested-slice tests cover Array ReadOnly inheritance and String multi-level restrictions.
+- String already exercises the sequence: root ReadOnly, child ExecuteOnly, grandchild retains creation-time ReadWrite.
+- Array lacked the equivalent sequence, leaving its nested-view behavior less directly specified.
+
+## Changes
+- Add TestNestedArraySliceAccessSnapshotsAcrossAncestorRestrictions to object/object_test.go.
+- Create root, child, and grandchild Array views.
+- Restrict root to ReadOnly and child to ExecuteOnly; verify the grandchild retains its creation-time ReadWrite mode.
+- Verify the grandchild can mutate shared backing storage and the root observes the change.
+- Verify ExecuteOnly child rejects reads but permits executable snapshots.
+- Restrict the grandchild to NoAccess and verify ancestor access modes remain unchanged and restrictions cannot be reversed.
+- No production code changes and no new test files.
+
+## Checklist
+- [x] Audit nested Array/String access snapshot tests.
+- [x] Add Array parity regression test.
+- [x] Verify ancestor restrictions do not rewrite descendant access metadata.
+- [x] Verify shared storage remains aliased through the unrestricted descendant.
+- [x] Verify ExecuteOnly API behavior and monotonic restriction.
+- [x] Keep tests centralized in object/object_test.go.
+- [x] Update cumulative plan, status, log, and this increment archive.
+- [ ] Run gofmt, focused object tests, and go test ./...; execution unverified.
+
+## Validation targets
+- Array nested views preserve creation-time access snapshots.
+- Restricting root and child views does not mutate grandchild access.
+- Grandchild writes remain visible through the root backing array.
