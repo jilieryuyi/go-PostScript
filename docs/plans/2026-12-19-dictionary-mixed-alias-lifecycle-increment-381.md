@@ -14,7 +14,7 @@ Exercise name/string and integer/real aliases together through CopyFrom, Delete,
 - [x] Verify the pre-operation Entries snapshot remains unchanged.
 - [x] Keep production code unchanged and avoid creating helper test files.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified in this environment.
-- [ ] Inspect push CI; infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Runner Diagnostic run 50381314054 and Go CI run 50381314117 failed with empty job step lists; no test command executed, classify as runner infrastructure failure and continue.
 
 ## Scope
 Test-only integration coverage across two key-equivalence families and the combined CopyFrom/delete/reinsert ordering lifecycle.
