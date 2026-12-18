@@ -5141,3 +5141,38 @@ func TestClearDictStackWithNoTemporaryScopesIsIdempotent(t *testing.T) {
 		}
 	}
 }
+
+
+func TestClearDictStackRejectsCorruptedPermanentBaseAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(2, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	temporary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(temporary); err != nil {
+		t.Fatal(err)
+	}
+	original := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	context.UserDictionary, err = object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("cleardictstack", context); err == nil {
+		t.Fatal("cleardictstack succeeded with a mismatched permanent userdict")
+	}
+	if len(context.DictionaryStack.values) != len(original) {
+		t.Fatalf("failed cleardictstack changed depth to %d, want %d", len(context.DictionaryStack.values), len(original))
+	}
+	for index := range original {
+		if context.DictionaryStack.values[index] != original[index] {
+			t.Fatalf("failed cleardictstack changed dictionary at index %d", index)
+		}
+	}
+}
