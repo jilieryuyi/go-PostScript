@@ -9392,7 +9392,7 @@ func TestDictionaryCopyFromMixedCompositeCyclesAndAccess(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewDictionary peer: %v", err)
 	}
-	destination, err := NewDictionary(3)
+	destination, err := NewDictionary(4)
 	if err != nil {
 		t.Fatalf("NewDictionary destination: %v", err)
 	}
