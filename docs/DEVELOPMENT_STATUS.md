@@ -4318,3 +4318,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Runner Diagnostic run 50381314054 与 Go CI run 50381314117 均失败，两个 Job 的 steps 均为空，未执行测试命令。
 - [x] 归类为 CI/Runner 基础设施故障，不作为代码测试失败，不阻塞开发。
 - [ ] 本地 gofmt、Dictionary 定向测试及 go test ./... 仍未执行，运行验证未确认。
+
+
+### Increment 382 — 混合别名容量失败、删除重试与再次合并
+- [x] 在 object/object_test.go 新增跨键族容量恢复组合测试，不新增测试文件。
+- [x] 构造同时含 Name/String 别名与 Integer/Real 别名的旧格式 source entries。
+- [x] 验证满容量 CopyFrom 失败时 destination 状态和既有 Entries 快照不变。
+- [x] 删除 destination-only 键后，使用完全相同 source 重试并成功。
+- [x] 验证容量计算前重复别名归并，source 最后值生效。
+- [x] 验证别名删除、换表示重插后再次 CopyFrom 更新原位置，整体顺序稳定。
+- [x] 验证各类别名最终均读取到正确值。
+- [x] 生产代码未修改，测试集中在 object/object_test.go。
+- [ ] gofmt、Dictionary 定向测试及 go test ./... 尚未实际执行，运行验证未确认。
+- [ ] push CI 结果待检查；基础设施故障不阻塞开发。
+- [x] 计划归档：docs/plans/2026-12-19-dictionary-mixed-alias-copyfrom-retry-increment-382.md。
