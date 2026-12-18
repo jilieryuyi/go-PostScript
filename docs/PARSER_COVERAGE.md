@@ -431,3 +431,8 @@ undefinedundefinedundefined
 - [x] Added public `ParseSource` coverage where a Type 3 inline name and Type 5 inline string reference the same byte range.
 - [x] Verifies independent AST token kinds, values, order, and executable/literal semantics.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+## Increment 241 — nested arrays with inline payloads
+- [x] Added public `ParseSource` coverage combining nested Type 9 array references with inline Type 5 string and Type 3 literal name records.
+- [x] Verifies nested AST shape, exact values/token kinds, literal semantics, and shared referenced records across paths.
+- [ ] Runtime execution and coverage measurement remain unverified.
