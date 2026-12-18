@@ -3297,3 +3297,127 @@ func TestDictionaryDeleteAfterInterleavedNumericAliasUpdates(t *testing.T) {
 		t.Fatalf("Entries after deleting rounded Real = %#v", got)
 	}
 }
+
+
+func TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage(t *testing.T) {
+	dictionary, err := NewDictionary(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := Object{Kind: IntegerKind, Value: int64(10)}
+	middle := Object{Kind: IntegerKind, Value: int64(20)}
+	last := Object{Kind: IntegerKind, Value: int64(30)}
+	nameA := Object{Kind: LiteralNameKind, Value: "a"}
+	nameB := Object{Kind: LiteralNameKind, Value: "b"}
+	realFirst := Object{Kind: RealKind, Value: float64(10)}
+	realMiddle := Object{Kind: RealKind, Value: float64(20)}
+	realLast := Object{Kind: RealKind, Value: float64(30)}
+	put := func(key Object, value string) {
+		t.Helper()
+		if err := dictionary.Put(key, Object{Kind: StringKind, Value: value}); err != nil {
+			t.Fatalf("Put(%#v): %v", key, err)
+		}
+	}
+	assertEntries := func(label string, want []Entry) {
+		t.Helper()
+		if got := dictionary.Entries(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("%s entries = %#v, want %#v", label, got, want)
+		}
+		if dictionary.Capacity() != 5 || cap(dictionary.entries) != 5 {
+			t.Fatalf("%s capacity = %d/%d, want 5/5", label, dictionary.Capacity(), cap(dictionary.entries))
+		}
+	}
+	assertBacking := func(label string, backing []Entry) {
+		t.Helper()
+		if len(backing) == 0 || len(dictionary.entries) == 0 || &backing[0] != &dictionary.entries[0] {
+			t.Fatalf("%s changed backing array", label)
+		}
+	}
+	value := func(key Object, want string) {
+		t.Helper()
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != want {
+			t.Fatalf("Get(%#v) = %#v found=%v err=%v, want %q", key, got, found, err, want)
+		}
+	}
+
+	put(first, "first")
+	put(nameA, "a")
+	put(middle, "middle")
+	put(nameB, "b")
+	put(last, "last")
+	if dictionary.Len() != dictionary.Capacity() {
+		t.Fatalf("precondition len/cap = %d/%d, want full capacity", dictionary.Len(), dictionary.Capacity())
+	}
+	backing := dictionary.entries
+
+	deleted, found, err := dictionary.Delete(realFirst)
+	if err != nil || !found || deleted.Value != "first" {
+		t.Fatalf("Delete(first alias) = %#v found=%v err=%v", deleted, found, err)
+	}
+	assertBacking("delete first", backing)
+	assertEntries("after deleting first", []Entry{
+		{Key: nameA, Value: Object{Kind: StringKind, Value: "a"}},
+		{Key: middle, Value: Object{Kind: StringKind, Value: "middle"}},
+		{Key: nameB, Value: Object{Kind: StringKind, Value: "b"}},
+		{Key: last, Value: Object{Kind: StringKind, Value: "last"}},
+	})
+	put(realFirst, "first-reinserted")
+	assertBacking("reinsert first", backing)
+	value(first, "first-reinserted")
+	value(realFirst, "first-reinserted")
+
+	deleted, found, err = dictionary.Delete(realMiddle)
+	if err != nil || !found || deleted.Value != "middle" {
+		t.Fatalf("Delete(middle alias) = %#v found=%v err=%v", deleted, found, err)
+	}
+	assertBacking("delete middle", backing)
+	assertEntries("after deleting middle", []Entry{
+		{Key: nameA, Value: Object{Kind: StringKind, Value: "a"}},
+		{Key: nameB, Value: Object{Kind: StringKind, Value: "b"}},
+		{Key: last, Value: Object{Kind: StringKind, Value: "last"}},
+		{Key: realFirst, Value: Object{Kind: StringKind, Value: "first-reinserted"}},
+	})
+	put(middle, "middle-reinserted")
+	assertBacking("reinsert middle", backing)
+	value(realMiddle, "middle-reinserted")
+
+	deleted, found, err = dictionary.Delete(realLast)
+	if err != nil || !found || deleted.Value != "last" {
+		t.Fatalf("Delete(last alias) = %#v found=%v err=%v", deleted, found, err)
+	}
+	assertBacking("delete last", backing)
+	assertEntries("after deleting last", []Entry{
+		{Key: nameA, Value: Object{Kind: StringKind, Value: "a"}},
+		{Key: nameB, Value: Object{Kind: StringKind, Value: "b"}},
+		{Key: realFirst, Value: Object{Kind: StringKind, Value: "first-reinserted"}},
+		{Key: middle, Value: Object{Kind: StringKind, Value: "middle-reinserted"}},
+	})
+	put(last, "last-reinserted")
+	assertBacking("reinsert last", backing)
+	value(realLast, "last-reinserted")
+
+	if dictionary.Len() != 5 {
+		t.Fatalf("Len after filling reused capacity = %d, want 5", dictionary.Len())
+	}
+	assertEntries("after all reinsertion", []Entry{
+		{Key: nameA, Value: Object{Kind: StringKind, Value: "a"}},
+		{Key: nameB, Value: Object{Kind: StringKind, Value: "b"}},
+		{Key: realFirst, Value: Object{Kind: StringKind, Value: "first-reinserted"}},
+		{Key: middle, Value: Object{Kind: StringKind, Value: "middle-reinserted"}},
+		{Key: last, Value: Object{Kind: StringKind, Value: "last-reinserted"}},
+	})
+
+	before := dictionary.Entries()
+	beforeLen, beforeCap := len(dictionary.entries), cap(dictionary.entries)
+	for _, missing := range []Object{first, realMiddle, realLast} {
+		deleted, found, err := dictionary.Delete(missing)
+		if err != nil || found || !reflect.DeepEqual(deleted, Object{}) {
+			t.Fatalf("Delete(absent alias %#v) = %#v found=%v err=%v", missing, deleted, found, err)
+		}
+		if !reflect.DeepEqual(dictionary.Entries(), before) || len(dictionary.entries) != beforeLen || cap(dictionary.entries) != beforeCap {
+			t.Fatalf("repeated absent alias deletion mutated dictionary: entries=%#v", dictionary.Entries())
+		}
+		assertBacking("repeated absent delete", backing)
+	}
+}
