@@ -3228,3 +3228,14 @@
 - Plan: docs/plans/2026-12-19-object-executable-composite-snapshots-increment-355.md.
 - Test commit: a10a53c82dbc6be5ce5f110b36884c2fea89acd6.
 - gofmt, focused object tests, and go test ./... have not been executed in this environment; runtime validation remains unverified.
+
+
+### Increment 355 — CI runner diagnosis
+- Go CI run 50374346632 failed for test commit a10a53c. Its job reported runner_id=0, empty runner_name, and steps=[]; no test output was produced. Classified as runner infrastructure failure, not a code-test result, and did not block development.
+
+### Increment 356 — Composite slice boundaries and access propagation
+- Added Array and String slice tests to the existing object/object_test.go, covering empty intervals at start, middle, and end; empty snapshot reads; ReadOnly access propagation and write rejection; ExecuteOnly/NoAccess rejection; reversed and beyond-length intervals.
+- No new test files and no production changes.
+- Plan: docs/plans/2026-12-19-composite-slice-boundaries-increment-356.md.
+- Test commit: 6789fddc03165095fb68396715c22537285c2f6e.
+- gofmt, focused object tests, and go test ./... have not been executed; runtime validation remains unverified.
