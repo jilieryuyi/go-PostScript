@@ -875,3 +875,14 @@
 - Plan: docs/plans/2026-12-18-bos-fixed-point-scale-matrix-increment-174.md.
 - Test commits: b2d2cd66fe2b76652b34948d1d63168fec34fcb0 and 57f3f3ab780dc21d095b6be2d1b1c327b18f7144; plan commit: a76342b170bc519914663887fe1877a45bbace85.
 - Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
+
+
+### Increment 175 — BOS primitive decode-to-AST integration
+
+- Added TestParseBOSDecodedPrimitiveObjectsEndToEnd in parser/parser_test.go.
+- Exercises an actual BOS byte stream through lexer decoding, BinaryObjectSequence creation, and parser AST materialization.
+- Covers null, signed integer -7, fixed-point real 1.5, boolean true, and mark; asserts object count, root array, child token kinds and exact values.
+- Reuses parser/parser_test.go; no production code changes or additional test files.
+- Plan: docs/plans/2026-12-18-bos-primitive-decode-ast-integration-increment-175.md.
+- Test commit: ed746ea40707668e5f3996d7d53c05da93e1ee7b; plan commit: 083ebf59d03d073676e61a573beb2e2b87f644ee.
+- Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
