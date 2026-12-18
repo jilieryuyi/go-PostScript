@@ -12,7 +12,7 @@ Exercise integer/real key identity at int64 and float64 precision boundaries thr
 - [x] Verify CopyFrom reaches exact capacity after correct identity normalization.
 - [x] Verify NaN source key rejection leaves entries, length, capacity, and backing storage unchanged.
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified.
-- [ ] Record CI outcome and runner diagnosis.
+- [x] Go CI run 50378012008 and Runner Diagnostic run 50378012126 failed before executing steps; both job step lists are empty. Classified as runner infrastructure failure, non-blocking.
 
 ## Scope
 Test-only increment. No production code changes unless validation exposes a defect. CI runner infrastructure failures do not block continued development.
