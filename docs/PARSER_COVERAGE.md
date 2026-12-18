@@ -1,3 +1,10 @@
+## 2026-12-18 — Nested BOS reference-path unwind increment 87
+
+- Expanded `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure` to use two nested sibling array branches: the first succeeds, while the second fails at a malformed leaf.
+- The test asserts complete reference-path cleanup after unwinding, repairs the failing leaf, retries with the same map, and verifies both branches materialize.
+- No production changes, no new test function or test file. Test commit: `e842650b1abbe7dd65b9ff5ed900e7f9df8918bc`; plan: `docs/plans/2026-12-18-parser-coverage-increment-87.md`.
+- Go tests and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
 ### Increment 86 — exact CI evidence
 
 - Go CI Run `50284659037` (#1600), Job `155099403301`: failure; Jobs API returned `steps=null`, `logs_url=null`.
