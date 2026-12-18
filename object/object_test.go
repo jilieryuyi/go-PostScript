@@ -9370,7 +9370,7 @@ func TestDictionaryCopyFromCyclicMutationAndFailureAtomicity(t *testing.T) {
 		t.Fatalf("failed CopyFrom changed destination length: got %d, want %d", len(after), len(before))
 	}
 	for i := range before {
-		if after[i].Key != before[i].Key || after[i].Value.Kind != before[i].Value.Kind || after[i].Value.Value != before[i].Value.Value {
+		if after[i].Key.Kind != before[i].Key.Kind || after[i].Key.Value != before[i].Key.Value || after[i].Value.Kind != before[i].Value.Kind || after[i].Value.Value != before[i].Value.Value {
 			t.Fatalf("failed CopyFrom changed destination entry %d: before=%#v after=%#v", i, before[i], after[i])
 		}
 	}
