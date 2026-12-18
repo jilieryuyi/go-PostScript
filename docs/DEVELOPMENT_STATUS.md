@@ -1544,3 +1544,11 @@
 - 在既有 `parser/parser_test.go` 增加端到端用例：嵌套有效源码、nil 输入、词法错误、语法错误。README 中英文说明该 API 只解析、不执行。
 - CI：Go CI `50266600998` 与 ubuntu-slim 诊断 `50266601011` 均失败，job 无 steps；本地 clone 也因 DNS 无法解析 github.com。没有 Go 测试、race、vet、fuzz 或覆盖率结果。
 - 归档：`docs/plans/2026-12-18-parser-coverage-increment-70.md`。100% Lexer / Parser 语句覆盖率仍未验收。
+
+
+## 2026-12-18 — Resolver-aware ParseSource increment 71
+
+- 新增 `parser.ParseSourceWithSystemNameResolver(source, resolver)`；原 `ParseSource` 委托该 API 并传 nil resolver，未解析的编码系统名称仍保留 EncodedSystemName。
+- 将现有 BOS resolver 端到端测试切换为公开源码 API，验证 Type 3 executable 与 Type 6 immediately-evaluated 名称语义；README 中英文更新。
+- Go CI `50266905188` 与 Runner Diagnostic `50266904926` 均失败且无执行 steps；未取得 gofmt、go test、race、vet、fuzz 或 coverprofile 结果。100% Lexer / Parser 语句覆盖率未验收。
+- 归档：`docs/plans/2026-12-18-parser-coverage-increment-71.md`。
