@@ -140,3 +140,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 ## Batch 20 — Array putinterval type errors
 - [x] Fixed unused local binding and added grouped type-error atomicity tests.
 - [ ] Local formatting/tests not executed; CI pending.
+
+- Batch 20 CI #2229 and diagnostic #1843 failed; detailed Go CI log unavailable (BlobNotFound). Local formatting/tests not run; root cause unknown.
