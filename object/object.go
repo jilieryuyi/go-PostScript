@@ -75,10 +75,18 @@ type Object struct {
 	Kind       Kind
 	Value      any
 	Executable bool
+	// Identity is a stable token for composite objects whose representation is
+	// otherwise an inline child slice (notably procedures, including empty ones).
+	// Copying an Object preserves this token.
+	Identity   *Identity
 	Children   []Object
 	Start      lexer.Position
 	End        lexer.Position
 }
+
+// Identity distinguishes composite objects that do not have a pointer-backed
+// runtime payload. It is intentionally opaque; object copies share the token.
+type Identity struct{}
 
 // Program is the ordered sequence of top-level PostScript objects.
 type Program struct {
@@ -112,6 +120,9 @@ func convertNode(node parser.Node, depth int) (Object, error) {
 		Executable: node.Executable,
 		Start:      node.Token.Start,
 		End:        node.Token.End,
+	}
+	if node.Kind == parser.ProcedureNode {
+		result.Identity = &Identity{}
 	}
 	switch node.Kind {
 	case parser.ArrayNode:
