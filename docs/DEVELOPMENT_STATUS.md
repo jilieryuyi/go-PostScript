@@ -1275,3 +1275,9 @@
 - 扩展 `TestParseHomogeneousArrayHonorsEnclosingCompositeDepth`，用表驱动方式覆盖 Homogeneous Number Array 分别嵌套在 ASCII array、procedure、dictionary 中的深度预算。
 - 三种父节点统一验证 maxDepth=1 拒绝、maxDepth=2 接受；覆盖 `parseComposite` 的数组/过程路径与 `parseDictionary` 路径。
 - 仅修改 `parser/parser_test.go`，不改生产代码、不新增测试文件。Go 执行与 Parser coverprofile 待 Runner 可用后验证；100% 未验收。
+
+
+### 增量 33 验证更新
+
+- 已规范化字典结束符测试字面量格式，避免 gofmt 检查噪声。
+- Runner Diagnostic #837 无 Runner / 无 steps；Go CI #1420 最近一次状态为 queued。P33-06 仍待实际执行 Parser tests 与 coverprofile。
