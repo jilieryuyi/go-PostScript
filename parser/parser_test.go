@@ -3271,6 +3271,53 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("depth retry did not close the mutual cycle at depth 3: %#v", depthCycleNode)
 	}
 
+
+	// Two different siblings share the same cyclic descendant. The first
+	// expansion must not leave a stale path mark that changes the second
+	// sibling; a later malformed sibling then forces both completed branches
+	// to unwind before the caller retries with the same path map.
+	sharedCycleSequence := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 1, Value: "invalid shared-cycle sibling"},
+		},
+	}
+	sharedCyclePath := make(map[int]bool)
+	if _, err := binaryObjectNode(sharedCycleSequence, 0, sharedCyclePath, 1, position, position, 8); err == nil {
+		t.Fatal("expected malformed final sibling after two shared-cycle expansions")
+	}
+	if len(sharedCyclePath) != 0 {
+		t.Fatalf("shared-cycle branches leaked path marks after later sibling failure: %#v", sharedCyclePath)
+	}
+
+	sharedCycleSequence.Objects[3] = lexer.BinaryObject{Type: 1, Value: int64(37)}
+	sharedCycleNode, err := binaryObjectNode(sharedCycleSequence, 0, sharedCyclePath, 1, position, position, 8)
+	if err != nil {
+		t.Fatalf("retry after repairing shared-cycle sibling failed: %v", err)
+	}
+	if len(sharedCyclePath) != 0 {
+		t.Fatalf("shared-cycle retry leaked path marks: %#v", sharedCyclePath)
+	}
+	if sharedCycleNode.Kind != ArrayNode || len(sharedCycleNode.Children) != 3 {
+		t.Fatalf("shared-cycle retry root = %#v, want three siblings", sharedCycleNode)
+	}
+	for i := 0; i < 2; i++ {
+		branch := sharedCycleNode.Children[i]
+		if branch.Kind != ArrayNode || len(branch.Children) != 1 ||
+			branch.Children[0].Kind != ArrayNode || len(branch.Children[0].Children) != 1 ||
+			branch.Children[0].Children[0].Kind != ArrayNode ||
+			len(branch.Children[0].Children[0].Children) != 0 {
+			t.Errorf("shared-cycle sibling %d did not independently expand and close: %#v", i, branch)
+		}
+	}
+	lastSibling := sharedCycleNode.Children[2]
+	if lastSibling.Kind != AtomNode || lastSibling.Token.Kind != lexer.Integer ||
+		lastSibling.Token.Value != int64(37) {
+		t.Fatalf("repaired final sibling = %#v, want integer 37", lastSibling)
+	}
+
 }
 
 func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
