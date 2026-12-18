@@ -20,3 +20,14 @@
 - [x] Archive incremental plan, log, status and coverage note.
 - [ ] Execute gofmt, focused Parser test and full Go suite.
 - [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 100 — mixed empty and mutual-cycle BOS graph
+
+- [x] Review prior empty-boundary, self-cycle, mutual-cycle and depth-limit coverage.
+- [x] Add empty end-boundary sibling beside a two-node mutual cycle.
+- [x] Verify depth rejection at 3 and successful finite closure at 4.
+- [x] Verify empty sibling and both cycle traversal shapes.
+- [x] Archive incremental plan, log, status and coverage note.
+- [ ] Execute gofmt, focused Parser test and full Go suite.
+- [ ] Generate independent Lexer and Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
