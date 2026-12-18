@@ -6898,3 +6898,40 @@ func TestLexStringEscapesEveryFollowingByte(t *testing.T) {
 		})
 	}
 }
+
+
+func TestKindStringCoversDeclaredAndUnknownKinds(t *testing.T) {
+	tests := []struct {
+		kind Kind
+		want string
+	}{
+		{Illegal, "Illegal"},
+		{EOF, "EOF"},
+		{Integer, "Integer"},
+		{Real, "Real"},
+		{Name, "Name"},
+		{LiteralName, "LiteralName"},
+		{String, "String"},
+		{ArrayStart, "["},
+		{ArrayEnd, "]"},
+		{ProcedureStart, "{"},
+		{ProcedureEnd, "}"},
+		{DictionaryStart, "<<"},
+		{DictionaryEnd, ">>"},
+		{ImmediatelyEvaluatedName, "ImmediatelyEvaluatedName"},
+		{Boolean, "Boolean"},
+		{HomogeneousNumberArray, "HomogeneousNumberArray"},
+		{EncodedName, "EncodedName"},
+		{BinaryObjectSequence, "BinaryObjectSequence"},
+		{Null, "Null"},
+		{Mark, "Mark"},
+		{Kind(255), "Illegal"},
+	}
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("kind-%d", tt.kind), func(t *testing.T) {
+			if got := tt.kind.String(); got != tt.want {
+				t.Errorf("Kind(%d).String() = %q, want %q", tt.kind, got, tt.want)
+			}
+		})
+	}
+}
