@@ -1,3 +1,13 @@
+
+
+## 2026-12-18 — VM executable-name alias test
+
+- 在 `vm/vm_test.go` 增加 `TestInterpreterResolvesExecutableNameAliasesThroughDictionaries`，覆盖字典值为可执行 NameKind 时，VM 通过执行栈重新执行该名称并继续查找 systemdict 操作符的完整路径。断言 `sum -> add` 后 19 + 23 得到 42，且操作数栈无残留。
+- 代码提交：`0654ddc367e5edcf333e5b675a86a9f45d0aeee7`。没有新增测试文件，未修改生产代码。
+- Go CI Run `50277681225`（#1571）Job `155075647341` failure 且 `steps=null`；Runner Diagnostic Run `50277680926`（#1185）Job `155075645137` 同样无 steps。测试仍为已编写、未执行。
+- Lexer/Parser 覆盖率没有 coverprofile 证据，100% 目标未验收。
+- 增量计划：`docs/plans/2026-12-18-development-increment-03.md`。
+
 ## 2026-12-18 — Parser resolver public-entry integration increment
 
 - 本轮基线：`e6418c3793ce0fed348153e0b5dc157c7db55002`；增量代码提交：`34bcbb4d47cbd4793aae213c81fe36f7358e73f5`。
