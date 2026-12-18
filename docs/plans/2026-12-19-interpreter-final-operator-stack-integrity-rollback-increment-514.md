@@ -21,3 +21,5 @@ Do not claim tests passed unless commands execute. CI failures do not block the 
 ## Progress
 - Reordered deferred integrity-error synthesis before the failure rollback decision in vm/execution.go.
 - Added TestExecuteDeferredIntegrityFailureRollsBackDictionaryEntries to vm/vm_test.go. It exercises a final operator that pops the original userdict and replaces context stack pointers, then checks rollback, permanent dictionary lookup, and Interpreter reuse.
+
+- CI for test commit d61ee2cc5c1418693c9225b27fa57cc83ddfdf73: Go CI Run 50414242051 and Runner Diagnostic Run 50414242013 both failed. Their job records expose steps=null and logs_url=null; root cause is unknown.
