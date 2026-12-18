@@ -4696,3 +4696,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量档案：docs/plans/2026-12-19-vm-dictionary-copy-delete-reinsert-increment-414.md。
 - [ ] gofmt、VM 定向测试和 go test ./... 尚未执行。
 - [x] Push CI 检查：Go CI run 50390702882、Runner Diagnostic run 50390702985 检查时均 queued，job `steps=null`，测试步骤尚未启动；本地 gofmt 和 Go 测试未执行，运行验证未确认。
+ 
+### Increment 415 — Dictionary Copy 零容量边界
+- [x] 审查既有空源复制、容量溢出与失败重试覆盖，确认缺少零容量目标的明确边界用例。
+- [x] 扩展既有 TestDictionaryCopyOperatorReplacesAndReturnsDestination，覆盖零容量空源复制到零容量目标成功。
+- [x] 验证成功返回原目标字典，源/目标长度与容量均保持 0。
+- [x] 覆盖单条目源复制到零容量目标失败，验证操作数栈、源 Entries 和目标 Entries 均不变。
+- [x] 继续复用 vm/vm_test.go，无生产代码修改、无新增测试文件。
+- [x] 增量档案：docs/plans/2026-12-19-vm-dictionary-copy-zero-capacity-increment-415.md。
+- [ ] gofmt、VM 定向测试和 go test ./... 尚未执行；运行验证未确认。
+- [ ] Push CI 待检查；CI/Runner 故障不阻塞开发。
