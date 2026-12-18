@@ -1046,3 +1046,13 @@
 - [x] 验证 append 不会修改调用方原始 backing storage。
 - [x] 无新增测试文件、无生产代码修改。
 - [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：当前环境无法访问 GitHub 克隆仓库，尚无实际 Go 命令输出，未验证。
+
+
+### Increment 213 — Parser nil and empty slice snapshot semantics
+
+- [x] 审查 `[]any` / `[]byte` 的 nil、非 nil 零容量切片克隆分支。
+- [x] 归档计划：`docs/plans/2026-12-18-parser-nil-empty-slice-snapshot-increment-213.md`。
+- [x] 在既有 `parser/parser_test.go` 新增 `TestNewPreservesNilAndEmptySliceSemantics`。
+- [x] 覆盖 nil 与非 nil、len=0/cap=0 的 `[]any` 和 `[]byte`，验证快照保留 nilness、len/cap，并检查调用方根图未改变。
+- [x] 无新增测试文件、无生产代码修改；当前实现的 nil / non-nil 分支符合预期。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：尚未取得可执行 Go checkout，未验证，不宣称通过。
