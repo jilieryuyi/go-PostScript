@@ -820,3 +820,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 现有测试已覆盖本次识别的边界；没有可确认的新独立语句缺口，故不添加重复用例。该审计不是运行时覆盖率测量。
 - Go 测试与独立 coverprofile 仍未执行；Lexer/Parser 100% 目标仍未验收。
 
+
+## 2026-12-18 — Parser dispatch / BOS materialization audit
+
+- 审查 parseObject token dispatch、atom payload validation、homogeneous number array conversion、BOS record validation and AST materialization、array-reference bounds/cycles/depth and source-position diagnostics。
+- Compared each path with the existing centralized parser/parser_test.go cases for illegal/unknown tokens, EOF, atom payloads, BOS object types and metadata, reference boundaries, shared/cyclic graphs, depth limits, cursor rollback and error positions.
+- No independently missing branch could be confirmed from static inspection; no duplicate tests were added. This is not runtime coverage evidence. Go tests and coverprofiles remain unexecuted/unmeasured.
