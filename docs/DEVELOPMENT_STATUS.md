@@ -6015,7 +6015,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增加最大 int 索引拒绝且内容不变测试。
 - [x] 增加末尾空区间测试。
 - [ ] gofmt、go test ./object、go test ./vm、go test ./... 尚未执行。
-- [ ] CI 待查询。
+- [x] CI 已复查；Go CI 与 Runner Diagnostic 均失败，steps=null、日志 BlobNotFound，根因未知；不阻塞后续增量。
 - 计划归档：docs/plans/2026-12-19-object-composite-range-boundaries-aliasing-increment-504.md。
 - 实现提交：2744df7fb388c02e0ca825beb8deb5887920b08a。
 - 测试提交：42ff6936da68e2a219f1f9af51b73ff7cfef3f06。
+
+- Increment 504 CI：Go CI Run 50412499338、Runner Diagnostic Run 50412498986 均失败，steps=null，日志下载 BlobNotFound，根因未知。本地 gofmt / go test ./object / go test ./vm / go test ./... 未执行，不标记通过。
