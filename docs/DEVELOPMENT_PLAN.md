@@ -1557,3 +1557,5 @@
 - [x] Kept tests in existing `vm/vm_test.go`; no new test file.
 - [x] Archived plan at `docs/plans/2026-12-19-vm-control-scope-execstack-increment-267.md`.
 - [ ] gofmt and Go tests have not yet run; CI result pending.
+
+- [x] CI inspected for test commit `dc763240eff186ba8a9bd302b5af7ce44725a960`: Runner Diagnostic run 50341886699 and Go CI run 50341886708 failed with empty job-step lists; neither executed tests. gofmt and Go tests remain unverified.
