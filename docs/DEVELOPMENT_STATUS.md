@@ -1,3 +1,10 @@
+## 2026-12-18 — Parser 默认嵌套深度回退分支回归测试
+
+- 静态审查确认 `NewWithMaxDepth` 的非正数限制回退到默认 256 层分支缺少明确的边界断言。
+- 已在既有 `parser/parser_test.go` 增加 `TestNewWithMaxDepthNonPositiveUsesDefaultLimit`，覆盖 0/-1 限制、256 层可解析和 257 层拒绝；没有新增测试文件。
+- 提交：`b6e9bb2794b660142077ddfb08ed624ef313b253`。当前没有 Go Runner 执行步骤，测试尚未运行；不能标记为通过，覆盖率仍未测量。
+- 增量计划 P1-05 更新为“测试已编写、待执行验证”；100% 语句覆盖率目标未验收。
+
 ## 2026-12-18 14:57 +08:00 — 增量计划 P1-01 归档与 CI 执行状态
 
 - 当前 main HEAD：`f1f8a300fc8488e9e7f54cb88a2fbfeafbc738e1`；最新提交为 Parser BOS 数组引用图端到端回归，改动测试仍位于 `parser/parser_test.go`。
