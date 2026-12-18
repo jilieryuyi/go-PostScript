@@ -1224,3 +1224,65 @@ func TestDictionarySignedZeroDeleteReinsertAndCopyFromAlias(t *testing.T) {
 		}
 	})
 }
+
+
+func TestDictionaryCopyFromSignedZeroAliasPreservesKeySignAtCapacity(t *testing.T) {
+	tests := []struct {
+		name          string
+		destinationZero float64
+		sourceZero      float64
+		wantNegative    bool
+	}{
+		{name: "destination positive source negative", destinationZero: 0, sourceZero: math.Copysign(0, -1), wantNegative: false},
+		{name: "destination negative source positive", destinationZero: math.Copysign(0, -1), sourceZero: 0, wantNegative: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			destination, err := NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source, err := NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			zeroKey := func(value float64) Object { return Object{Kind: RealKind, Value: value} }
+			first := Object{Kind: LiteralNameKind, Value: "first"}
+			last := Object{Kind: LiteralNameKind, Value: "last"}
+			if err := destination.Put(zeroKey(test.destinationZero), Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := destination.Put(first, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := source.Put(zeroKey(test.sourceZero), Object{Kind: IntegerKind, Value: int64(99)}); err != nil {
+				t.Fatal(err)
+			}
+
+			before := destination.Entries()
+			if destination.Len() != destination.Capacity() {
+				t.Fatalf("precondition: destination len=%d capacity=%d", destination.Len(), destination.Capacity())
+			}
+			if err := destination.CopyFrom(source); err != nil {
+				t.Fatalf("CopyFrom signed-zero alias at full capacity: %v", err)
+			}
+			after := destination.Entries()
+			if len(after) != 2 || after[0].Key.Kind != RealKind || after[1].Key.Value != "first" {
+				t.Fatalf("entries/order after CopyFrom = %#v", after)
+			}
+			if !reflect.DeepEqual(after[1], before[1]) {
+				t.Fatalf("unrelated destination entry changed: got %#v, want %#v", after[1], before[1])
+			}
+			retainedZero, ok := after[0].Key.Value.(float64)
+			if !ok || math.Signbit(retainedZero) != test.wantNegative {
+				t.Fatalf("retained zero key = %#v (negative=%v), want negative=%v", after[0].Key.Value, ok && math.Signbit(retainedZero), test.wantNegative)
+			}
+			if after[0].Value.Value != int64(99) {
+				t.Fatalf("merged zero value = %#v, want 99", after[0].Value)
+			}
+			if destination.Len() != destination.Capacity() {
+				t.Fatalf("destination size/capacity after alias replacement = %d/%d", destination.Len(), destination.Capacity())
+			}
+		})
+	}
+}
