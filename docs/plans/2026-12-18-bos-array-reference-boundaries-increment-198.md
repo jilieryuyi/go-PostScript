@@ -17,12 +17,12 @@ Strengthen array-reference boundary regression coverage across all four BOS enco
 
 ## Checklist
 
-- [ ] Add focused four-encoding array-boundary regression test.
+- [x] Add focused four-encoding array-boundary regression test.
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
-- [ ] Update development plan, status, and log.
+- [x] Update development plan, status, and log.
 - [ ] Record CI evidence separately; infrastructure failure does not block progress.
-- [ ] Commit all increment artifacts on `main`.
+- [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
