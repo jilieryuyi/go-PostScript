@@ -3942,3 +3942,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run `50374951375` 与 Runner Diagnostic run `50374951269` 均失败；Go CI Job `test` 报告 `runner_id=0`、`runner_name=""`、`steps=[]`。
 - [x] 没有分配 Runner、没有执行步骤或测试输出，按 CI 基础设施故障记录，不视为代码测试结果，不阻塞开发。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 仍未在本环境实际执行，运行验证未确认。
+
+
+### Increment 359 — Nested Composite Slice 语义
+- [x] 在既有 `object/object_test.go` 增加嵌套切片测试，无新增测试文件。
+- [x] Array 多层切片保持正确相对索引，根对象、子切片、孙切片之间共享存储且修改双向可见。
+- [x] String 多层切片验证字节偏移与双向共享存储行为。
+- [x] 覆盖起点、中间、末尾的空切片再切片，嵌套结果长度均为零。
+- [x] 验证嵌套视图创建时继承直接来源的权限状态。
+- [x] 验证祖先后续权限收紧不追溯覆盖既有后代视图；每个视图自身的权限收紧保持单调。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-nested-composite-slices-increment-359.md`。
+- 测试提交：`95e708e26ac21a9863fcd4038b2eb2393dc88aef`。
