@@ -4293,3 +4293,12 @@
 - No production changes and no new test file. Local gofmt and Go tests not executed; validation unverified.
 
 - Final test commit workflow lookup returned no runs; CI status unavailable. Local gofmt and Go tests were not executed; validation unverified.
+
+
+### Increment 452 — Procedure nested access boundaries
+- Added `TestProcedureNestedObjectsEnforceIndependentAccess` to `object/object_test.go`.
+- Verified Dictionary.CopyFrom preserves nested Array/Dictionary identities inside Procedure.Children and that nested access restrictions remain enforced through each reference path.
+- Verified permission changes do not rewrite Procedure structural references.
+- Test commit: `efe4ba87c9f89b1b0236e094f0fc2e633191a59d`.
+- Plan archived at `docs/plans/2026-12-19-object-procedure-nested-access-increment-452.md`.
+- No production changes and no new test file. Local gofmt and Go tests not executed; validation unverified.
