@@ -20,10 +20,10 @@ The gap is direct bootstrap failure via InitializeDictionaries at capacity 0/1, 
 ## Checklist
 - [x] Audit current permanent-dictionary protection, bootstrap, and Execute rollback tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add focused tests to existing `vm/vm_test.go`.
-- [ ] Run gofmt, focused VM tests, and `go test ./...`; if unavailable, explicitly leave runtime validation unverified.
-- [ ] Inspect CI; runner startup failures remain non-blocking.
-- [ ] Update development plan, status, and log.
+- [x] Add `TestInitializeDictionariesCapacityFailureIsAtomic` and `TestBeginEndRepeatedPermanentDictionaryReferencesPreserveBase` to existing `vm/vm_test.go`; no new test file.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; not executed in this session, so runtime validation remains unverified.
+- [x] CI follow-up for test commit `0cbf43c65940510d24c0ad556a6b0ef02b8de5d2`: Go CI run `50362775720` and Runner Diagnostic run `50362775691` both failed; jobs `155368916134` and `155368900122` returned empty `steps: []`. No test command ran; classify as runner/job startup infrastructure failure, not a code-test failure.
+- [x] Update development plan, status, and log.
 
 ## Validation
 Prove failed direct initialization leaves stack and metadata untouched, and repeated references to systemdict/userdict can be popped only above the protected two-entry base.
