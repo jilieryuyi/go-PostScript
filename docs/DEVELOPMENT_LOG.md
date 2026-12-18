@@ -2111,3 +2111,11 @@
 - Formatting and Go tests await actual execution; no pass is claimed.
 
 - Increment 270 CI inspection: Runner Diagnostic run `50343046697` (job `155300365284`) and Go CI run `50343046788` (job `155300366524`) both failed with empty step lists. No tests ran; gofmt and Go tests remain unverified.
+
+
+### Increment 271 — nested repeat unwinding and initial scheduling cleanup
+- Added coverage for exit inside stopped nested in repeat nested in loop, proving the nearest repeat is unwound while the outer loop continues.
+- Added stop-inside-stopped coverage within repeat, verifying both repeat iterations continue and each stopped scope returns true.
+- Added initial program scheduling overflow coverage; verified deferred execution-stack clearing, backing-slot zeroing, and restoration of the prior context stack pointer.
+- Tests remain in vm/vm_test.go; no new test file. Plan: docs/plans/2026-12-19-vm-nested-repeat-unwind-increment-271.md.
+- gofmt and Go tests await actual execution; no pass is claimed.
