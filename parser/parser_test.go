@@ -3238,6 +3238,42 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 			t.Fatalf("sibling after empty reference = %#v, want integer 73", sibling)
 		}
 	})
+
+	t.Run("repeated references to the same empty end boundary are independent", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 0}},
+				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 0}},
+				{Type: 1, Value: int64(73)},
+			},
+		}
+		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("parse repeated empty end-boundary references: %v", err)
+		}
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 3 {
+			t.Fatalf("parent array shape = %#v", program.Nodes)
+		}
+		first, second, sibling := program.Nodes[0].Children[0], program.Nodes[0].Children[1], program.Nodes[0].Children[2]
+		for i, empty := range []Node{first, second} {
+			if empty.Kind != ArrayNode || len(empty.Children) != 0 {
+				t.Fatalf("empty reference %d = %#v, want independent empty array", i, empty)
+			}
+		}
+		if sibling.Kind != AtomNode || sibling.Token.Kind != lexer.Integer ||
+			sibling.Token.Value != int64(73) {
+			t.Fatalf("sibling after repeated empty references = %#v, want integer 73", sibling)
+		}
+
+		// Mutating one materialized node must not alter the other empty node.
+		first.Children = append(first.Children, Node{Kind: AtomNode, Token: lexer.Token{Kind: lexer.Integer, Value: int64(5)}})
+		if len(second.Children) != 0 {
+			t.Fatalf("mutating first empty node changed second node: %#v", second)
+		}
+	})
 }
 
 
