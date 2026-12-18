@@ -7999,3 +7999,126 @@ func TestDictionaryStackMixedScopesAtCapacityReuseAndClearCycles(t *testing.T) {
 	checkTop("after second clear", user, user, outerValue)
 }
 
+func TestInterpreterDeepMixedScopesUndefRedefineAndRollback(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(24, 8, 200)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 96)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	key := object.Object{Kind: object.LiteralNameKind, Value: "increment_321_nested_name"}
+	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+	name := func(s string) object.Object { return object.Object{Kind: object.NameKind, Value: s, Executable: true} }
+	literal := func(s string) object.Object { return object.Object{Kind: object.LiteralNameKind, Value: s} }
+	dictObject := func(d *object.Dictionary) object.Object { return object.Object{Kind: object.DictionaryKind, Value: d} }
+
+	a, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	system, user := context.SystemDictionary, context.UserDictionary
+	base := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	program := &object.Program{Objects: []object.Object{
+		// Define the outermost value, then successively shadow it in A, B, C.
+		key, value(1), name("def"),
+		dictObject(a), name("begin"),
+		key, value(2), name("def"),
+		dictObject(b), name("begin"),
+		key, value(3), name("def"),
+		dictObject(c), name("begin"),
+		key, value(4), name("def"),
+
+		// Delete C's entry: name lookup must reveal B's definition.
+		dictObject(c), key, name("undef"),
+		name("increment_321_nested_name"),
+		// Redefine in C and confirm the new topmost definition is visible.
+		key, value(5), name("def"),
+		name("increment_321_nested_name"),
+		// Leaving C reveals B again; leaving B reveals A.
+		name("end"),
+		name("increment_321_nested_name"),
+		name("end"),
+		name("increment_321_nested_name"),
+		// Delete A's entry and reveal the permanent user dictionary value.
+		dictObject(a), key, name("undef"),
+		name("increment_321_nested_name"),
+
+		// Re-enter A, commit another definition, then force an execution error.
+		dictObject(a), name("begin"),
+		key, value(6), name("def"),
+		name("end"),
+		name("increment_321_intentionally_undefined"),
+	}}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute error = %v, want ErrUndefinedName", err)
+	}
+
+	// The dictionary stack rolls back to its entry identities, while completed
+	// dictionary mutations remain committed by the VM's execution contract.
+	if context.DictionaryStack.Len() != len(base) {
+		t.Fatalf("dictionary stack depth after rollback = %d, want %d", context.DictionaryStack.Len(), len(base))
+	}
+	for index, dictionary := range base {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary stack entry %d identity changed after rollback", index)
+		}
+	}
+	if context.DictionaryStack.values[0] != system || context.DictionaryStack.values[1] != user {
+		t.Fatal("permanent dictionary base changed after rollback")
+	}
+	if current, err := context.DictionaryStack.Current(); err != nil || current != user {
+		t.Fatalf("Current after rollback = %p, %v; want userdict %p", current, err, user)
+	}
+	if found, ok, err := context.DictionaryStack.Find(key); err != nil || !ok || found != user {
+		t.Fatalf("Find after rollback = %p, found=%v err=%v; want userdict %p", found, ok, err, user)
+	}
+	if got, found, err := context.DictionaryStack.Lookup(key); err != nil || !found || got.Kind != object.IntegerKind || got.Value != int64(1) {
+		t.Fatalf("Lookup after rollback = %#v, found=%v err=%v; want outer value 1", got, found, err)
+	}
+
+	if got, found, err := a.Get(key); err != nil || found {
+		t.Fatalf("A entry after undef = %#v, found=%v err=%v; want absent", got, found, err)
+	}
+	if got, found, err := b.Get(key); err != nil || !found || got.Value != int64(3) {
+		t.Fatalf("B entry after nested operations = %#v, found=%v err=%v; want 3", got, found, err)
+	}
+	if got, found, err := c.Get(key); err != nil || !found || got.Value != int64(5) {
+		t.Fatalf("C entry after undef/redefine = %#v, found=%v err=%v; want 5", got, found, err)
+	}
+	if got, found, err := user.Get(key); err != nil || !found || got.Value != int64(1) {
+		t.Fatalf("userdict entry after nested undef = %#v, found=%v err=%v; want 1", got, found, err)
+	}
+
+	// The five executable lookups performed during the nested sequence must
+	// remain available as completed operand effects, in execution order.
+	if context.OperandStack.Len() != 5 {
+		t.Fatalf("operand stack after rollback = %d, want 5 completed lookup results", context.OperandStack.Len())
+	}
+	for index, want := range []int64{3, 5, 3, 2, 1} {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("lookup result %d = %#v, err=%v; want %d", index, got, err, want)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after rollback = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+}
+
