@@ -1186,3 +1186,13 @@
 - [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-extended-count-increment-226.md`.
 - [x] Kept tests in `lexer/lexer_test.go`; no additional test file.
 - [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; validation is unverified.
+
+
+### Increment 227 — BOS exhaustive array-reference range matrix
+
+- [x] Audited existing array-reference tests and identified the missing systematic Cartesian boundary matrix.
+- [x] Added a five-record exhaustive matrix for starts/lengths 0–7 across token types 128–131.
+- [x] Validated half-open range acceptance, empty-reference semantics, and error position/type.
+- [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-array-range-matrix-increment-227.md`.
+- [x] Kept all tests in `lexer/lexer_test.go`.
+- [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
