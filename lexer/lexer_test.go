@@ -2860,6 +2860,8 @@ func TestScanBinaryEntryGuards(t *testing.T) {
 		{name: "ascii byte", lexer: New([]byte("x")), wantMessage: "invalid binary token introducer"},
 		{name: "low control byte", lexer: New([]byte{127}), wantMessage: "invalid binary token introducer"},
 		{name: "high byte outside binary range", lexer: New([]byte{160}), wantMessage: "invalid binary token introducer"},
+		{name: "negative offset", lexer: &Lexer{src: []byte{128}, off: -1}, wantMessage: "outside input bounds"},
+		{name: "offset past input", lexer: &Lexer{src: []byte{128}, off: 2}, wantMessage: "outside input bounds"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
