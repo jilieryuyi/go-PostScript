@@ -6299,3 +6299,66 @@ func TestOperatorRegistryZeroValueAndSystemDictionarySnapshotConsistency(t *test
 		}
 	})
 }
+
+
+func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatalf("NewStandardOperatorRegistryWithError: %v", err)
+	}
+	if got := len(registry.Names()); got != 88 {
+		t.Fatalf("standard registry operator count = %d, want 88", got)
+	}
+	for _, name := range []string{
+		"dup", "add", "dict", "def", "load", "store", "systemdict",
+		"userdict", "exec", "if", "ifelse", "repeat", "loop",
+		"array", "get", "put", "search", "eq", "bitshift", "sqrt",
+		"readonly", "noaccess", "cvi", "cvr", "cvn",
+	} {
+		if !registry.Has(name) {
+			t.Errorf("standard registry is missing %q", name)
+		}
+	}
+
+	t.Run("invalid bootstrap prerequisites preserve context", func(t *testing.T) {
+		tests := []struct {
+			name string
+			makeContext func(*testing.T) *ExecutionContext
+		}{
+			{
+				name: "dictionary stack too small",
+				makeContext: func(t *testing.T) *ExecutionContext {
+					context, err := NewExecutionContext(2, 1, 10)
+					if err != nil { t.Fatal(err) }
+					return context
+				},
+			},
+			{
+				name: "non-empty dictionary stack",
+				makeContext: func(t *testing.T) *ExecutionContext {
+					context, err := NewExecutionContext(2, 3, 10)
+					if err != nil { t.Fatal(err) }
+					sentinel, err := object.NewDictionary(0)
+					if err != nil { t.Fatal(err) }
+					if err := context.DictionaryStack.Push(sentinel); err != nil { t.Fatal(err) }
+					return context
+				},
+			},
+		}
+		for _, test := range tests {
+			t.Run(test.name, func(t *testing.T) {
+				context := test.makeContext(t)
+				before := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+				if err := context.InitializeDictionaries(registry); err == nil {
+					t.Fatal("InitializeDictionaries unexpectedly succeeded")
+				}
+				if !reflect.DeepEqual(context.DictionaryStack.values, before) {
+					t.Fatalf("dictionary stack changed on rejected initialization: got %p, want %p", context.DictionaryStack.values, before)
+				}
+				if context.SystemDictionary != nil || context.UserDictionary != nil {
+					t.Fatal("dictionary metadata changed on rejected initialization")
+				}
+			})
+		}
+	})
+}
