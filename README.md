@@ -430,3 +430,11 @@ The VM registers `string`, `getinterval`, `putinterval`, `search`, `anchorsearch
 ## 字符串区间、搜索与比较
 
 VM 新增 `string`、`getinterval`、`putinterval`、`search`、`anchorsearch`、`eq` 和 `ne`。字符串按字节处理，区间对象与源对象共享底层存储。`search` 成功时按 `post match pre true` 返回，失败时返回原字符串和 `false`；`anchorsearch` 仅匹配字符串开头。解释执行时会将解析得到的字符串字面量规范化为可变的引用式字符串对象。数值比较支持整数/实数混合比较，数组和字典按引用身份比较，字符串按字节内容比较。
+
+## Object types, access, and conversions
+
+The VM registers `type`, `readonly`, `executeonly`, `noaccess`, `cvx`, `cvlit`, `cvi`, `cvr`, and `cvn`. Type returns PostScript type names. Composite arrays, strings, and dictionaries support monotonic access restriction. Runtime literal arrays are materialized as shared array references so aliases observe the same access changes. Execute-only arrays remain executable while their contents cannot be read through ordinary array access. Conversion operators support numeric truncation/parsing and string/name conversion.
+
+## 对象类型、访问权限与转换
+
+VM 新增 `type`、`readonly`、`executeonly`、`noaccess`、`cvx`、`cvlit`、`cvi`、`cvr` 和 `cvn`。`type` 返回 PostScript 类型名；数组、字符串和字典支持单向收紧访问权限。运行时字面量数组会物化为共享引用，别名可观察到相同权限变化。execute-only 数组仍可执行，但不能通过普通数组读取接口读取内容。转换操作支持数值截断/解析以及字符串与名称转换。
