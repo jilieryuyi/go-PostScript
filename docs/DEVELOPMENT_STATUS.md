@@ -1,3 +1,16 @@
+## 2026-12-18 Parser BOS 引用元数据回滚增量 90
+
+- [x] 审查 Type 9 引用 payload 与 Length 元数据验证路径。
+- [x] 在现有 BOS 物化失败回滚矩阵加入 Length 元数据不一致案例。
+- [x] 引用区间保持有效，单独覆盖元数据 mismatch 错误分支。
+- [x] 断言 SyntaxError、源位置及 parser cursor 回滚。
+- [x] 测试集中在 parser/parser_test.go 既有函数，无新增测试函数或文件。
+- [x] 增量计划已归档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：f0f93beba855716c9ae7bfbb483fd4ceb7c1a93b；计划：docs/plans/2026-12-18-parser-coverage-increment-90.md。
+
 ### Increment 89 — CI 原始记录
 
 - Runner Diagnostic Run `50285698974`（#1217），Job `155102959612`：failure，`steps=null`、`logs_url=null`。
