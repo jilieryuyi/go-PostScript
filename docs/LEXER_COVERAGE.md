@@ -134,3 +134,12 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 
 - Go CI Run 50327359087 / Job 155245671953 and Runner Diagnostic Run 50327359225 / Job 155245671447 failed with empty step arrays and no actionable logs.
 - Local execution and coverage remain unverified; no passing test result or coverage percentage is claimed.
+
+
+## Increment 228 — BOS string/name payload range layouts
+
+- [x] Added `TestLexBOSStringAndNamePayloadRangeLayouts`.
+- [x] Covers partially overlapping ranges, adjacent ranges, reverse offset order, an internal payload gap, and mixed name/string ranges.
+- [x] Runs all five layouts across BOS token types 128–131 and checks exact decoded slices, record count, and token end offset.
+- [x] Tests remain in `lexer/lexer_test.go`; no new test file.
+- [ ] Local gofmt, tests, and coverage remain unverified.
