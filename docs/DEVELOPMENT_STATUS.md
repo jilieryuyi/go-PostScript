@@ -351,5 +351,6 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - [x] 脚本先运行 `go test ./...`，再分别生成 Lexer 与 Parser 的临时 coverprofile。
 - [x] 分别检查两个包的语句覆盖率是否达到 100.0%；未达标时返回非零状态。
 - [x] 使用临时目录并自动清理，不向仓库写入覆盖率产物；无外部依赖、无新增测试文件。
-- [ ] 实际执行 `./coverage.sh` 并记录 Lexer / Parser 覆盖率：待可用 Go 运行环境。
+- [x] 使用 `sh -n coverage.sh` 验证脚本 Shell 语法。
+- [ ] 使用 `sh coverage.sh` 实际执行完整测试与覆盖率统计：待可用 Go 运行环境。
 - [ ] Race / Fuzz / Vet：未执行。
