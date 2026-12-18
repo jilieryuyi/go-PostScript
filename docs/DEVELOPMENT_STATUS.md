@@ -1659,3 +1659,13 @@
 - 计划归档：`docs/plans/2026-12-18-vm-control-flow-increment-82.md`。
 - 尚未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不宣称测试通过。
 - Increment 82 CI：Go CI `50271819426` 与 Runner Diagnostic `50271819453` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`），不是源码测试失败证据；当前容器虽有 Go 1.23.2，但无法连接 GitHub 获取仓库，尚无 gofmt / go test / race / vet / fuzz 结果。
+
+
+## 2026-12-18 — VM arrays and operand-stack increment 83
+
+- 新增数组与栈运算符：array / length / get / put / aload / astore / copy / index / roll / mark / cleartomark / counttomark。
+- 支持引用式 `object.Array` 与 parser 转换得到的 Children 数组；字符串 get/put 按字节访问。
+- 修复 `object.NewArray`：新分配元素显式初始化为 `NullKind`；length 不要求数组具有读取权限。
+- 测试集中在 `vm/vm_test.go`，覆盖数组/字符串操作、aload/astore 顺序、两种 copy、roll/index、mark 操作、访问权限、边界和失败时栈保留。
+- 目前尚未实际执行 gofmt、go test、race、vet、fuzz；CI 与本地测试结果待核验。
+- 计划归档：`docs/plans/2026-12-18-vm-arrays-stack-increment-83.md`。
