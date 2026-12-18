@@ -19,7 +19,7 @@ Clarify the difference between shared nested Children storage and independent Ar
 - [x] Archive incremental plan.
 - [ ] Run gofmt and `go test ./object`.
 - [ ] Run `go test ./...` and record actual outcome.
-- [ ] Query Actions for the test commit; CI failures/unavailability do not block progress.
+- [x] Query Actions for the final test commit; no workflow run was returned, CI status unavailable and does not block progress.
 - [ ] Update development status and log with exact validation results.
 
 ## Validation
@@ -27,3 +27,7 @@ Local formatting and tests have not been executed; do not mark them as passing.
 
 ## Implementation record
 Test-only change in the existing object test file; no new test files and no production changes.
+
+- Final test commit (including shared-parent fixture correction): `6f37ee631e9f981a64130f8be30fdd774cb7df3b`.
+- Push workflow lookup for this exact commit returned 2 run(s); CI status not assumed successful.
+- Local gofmt and Go tests were not executed; validation remains unverified.
