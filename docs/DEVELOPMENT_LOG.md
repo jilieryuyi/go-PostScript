@@ -627,3 +627,5 @@
 - Reused `lexer/lexer_test.go`; no new test file and no production code changes.
 - Plan: `docs/plans/2026-12-18-lexer-coverage-increment-140.md`; test commit: `804f1ebb6b6d1501845bc89a3385a125086cc837`.
 - Formatting, focused tests, full suite, and independent coverage remain pending actual execution.
+
+- Manually audited byte/column arithmetic and corrected the `//after` token end column to 8 (seven bytes starting at column 1); correction commit: `465e193419cb0434d8126af64e76faba4e30a003`.
