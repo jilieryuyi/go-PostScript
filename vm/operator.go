@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"sort"
 
 	"github.com/jilieryuyi/go-PostScript/object"
 )
@@ -35,6 +36,15 @@ func (r *OperatorRegistry) Has(name string) bool {
 	return ok
 }
 
+// Names returns registered operator names in deterministic lexical order.
+func (r *OperatorRegistry) Names() []string {
+	if r == nil { return nil }
+	names := make([]string, 0, len(r.operators))
+	for name := range r.operators { names = append(names, name) }
+	sort.Strings(names)
+	return names
+}
+
 func (r *OperatorRegistry) Execute(name string, context *ExecutionContext) error {
 	if r == nil { return fmt.Errorf("vm: nil operator registry") }
 	if context == nil { return fmt.Errorf("vm: nil execution context") }
@@ -63,6 +73,8 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("load", operatorLoad)
 	_ = registry.Register("store", operatorStore)
 	_ = registry.Register("where", operatorWhere)
+	_ = registry.Register("systemdict", operatorSystemDict)
+	_ = registry.Register("userdict", operatorUserDict)
 	return registry
 }
 
@@ -266,4 +278,17 @@ func operatorWhere(c *ExecutionContext) error {
 	}
 	if err := c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil { return err }
 	return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+}
+
+
+// operatorSystemDict pushes the interpreter's system dictionary.
+func operatorSystemDict(c *ExecutionContext) error {
+	if c.SystemDictionary == nil { return fmt.Errorf("vm: systemdict is not initialized") }
+	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: c.SystemDictionary})
+}
+
+// operatorUserDict pushes the interpreter's user dictionary.
+func operatorUserDict(c *ExecutionContext) error {
+	if c.UserDictionary == nil { return fmt.Errorf("vm: userdict is not initialized") }
+	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: c.UserDictionary})
 }
