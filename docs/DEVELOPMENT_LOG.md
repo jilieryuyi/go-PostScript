@@ -805,3 +805,14 @@
 - Plan: docs/plans/2026-12-18-bos-default-depth-chain-increment-157.md.
 - Test commit: 75399d50ed7078226a9cfd7631e5879a011571a9.
 - Formatting, Go tests, race/vet and coverage remain unexecuted in this environment.
+
+
+### Increment 158 — BOS top-level isolation and failure atomicity
+
+- Added TestParseBOSIsolatesTopLevelExpansionAndFailure.
+- Verifies a cyclic first top-level root does not leak reference-path state into a later root that expands the same subgraph.
+- Verifies a malformed later root causes Parse to return a nil Program rather than a partial prefix, with source position, parser state and cached error identity checked.
+- Reused parser/parser_test.go; no production changes or additional test files.
+- Plan: docs/plans/2026-12-18-bos-top-level-isolation-increment-158.md.
+- Test commit: 7962aaa665bd4f9a01ede05393c112c599045f8b.
+- Formatting, Go tests, race/vet and coverage remain unexecuted in this environment.
