@@ -4161,3 +4161,115 @@ func TestCompositeSliceVisibleBoundaryIsolation(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
+	t.Run("array snapshots are independently detached", func(t *testing.T) {
+		root := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+		})
+		first, err := root.Values()
+		if err != nil { t.Fatal(err) }
+		if err := root.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+			t.Fatalf("mutate source after snapshot: %v", err)
+		}
+		if first[0].Value != int64(1) {
+			t.Fatalf("first snapshot changed after source mutation: %#v", first)
+		}
+
+		second, err := root.Values()
+		if err != nil { t.Fatal(err) }
+		first[1] = Object{Kind: IntegerKind, Value: int64(20)}
+		if first[1].Value != int64(20) {
+			t.Fatalf("first snapshot mutation not retained locally: %#v", first[1])
+		}
+		current, err := root.Get(1)
+		if err != nil || current.Value != int64(2) {
+			t.Fatalf("source changed after snapshot mutation: %#v, %v; want 2", current, err)
+		}
+		if second[1].Value != int64(2) {
+			t.Fatalf("second snapshot aliases first snapshot: %#v", second)
+		}
+
+		view, err := root.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		viewSnapshot, err := view.Values()
+		if err != nil { t.Fatal(err) }
+		viewSnapshot[0] = Object{Kind: IntegerKind, Value: int64(200)}
+		got, err := view.Get(0)
+		if err != nil || got.Value != int64(2) {
+			t.Fatalf("view changed after snapshot mutation: %#v, %v; want 2", got, err)
+		}
+		if err := view.Put(1, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+			t.Fatalf("mutate view after snapshot: %v", err)
+		}
+		if viewSnapshot[1].Value != int64(3) {
+			t.Fatalf("view snapshot changed after view mutation: %#v", viewSnapshot)
+		}
+		rootValue, err := root.Get(2)
+		if err != nil || rootValue.Value != int64(30) {
+			t.Fatalf("root did not observe view mutation: %#v, %v; want 30", rootValue, err)
+		}
+	})
+
+	t.Run("string snapshots are independently detached", func(t *testing.T) {
+		root := NewString([]byte("abc"))
+		first, err := root.Bytes()
+		if err != nil { t.Fatal(err) }
+		if err := root.Put(0, 'A'); err != nil { t.Fatalf("mutate source after snapshot: %v", err) }
+		if string(first) != "abc" {
+			t.Fatalf("first byte snapshot changed after source mutation: %q", first)
+		}
+
+		second, err := root.Bytes()
+		if err != nil { t.Fatal(err) }
+		first[1] = 'B'
+		if string(first) != "aBc" {
+			t.Fatalf("first snapshot mutation not retained locally: %q", first)
+		}
+		if got, err := root.Text(); err != nil || got != "Abc" {
+			t.Fatalf("source changed after snapshot mutation: %q, %v; want Abc", got, err)
+		}
+		if string(second) != "Abc" {
+			t.Fatalf("second snapshot aliases first snapshot: %q", second)
+		}
+
+		view, err := root.Slice(1, 3)
+		if err != nil { t.Fatal(err) }
+		viewSnapshot, err := view.Bytes()
+		if err != nil { t.Fatal(err) }
+		viewSnapshot[0] = 'X'
+		if got, err := view.Text(); err != nil || got != "bc" {
+			t.Fatalf("string view changed after snapshot mutation: %q, %v; want bc", got, err)
+		}
+		if err := view.Put(1, 'C'); err != nil { t.Fatalf("mutate string view after snapshot: %v", err) }
+		if string(viewSnapshot) != "bc" {
+			t.Fatalf("view byte snapshot changed after view mutation: %q", viewSnapshot)
+		}
+		if got, err := root.Text(); err != nil || got != "AbC" {
+			t.Fatalf("root did not observe view mutation: %q, %v; want AbC", got, err)
+		}
+	})
+
+	t.Run("empty snapshots remain valid and independent", func(t *testing.T) {
+		array := ArrayFrom(nil)
+		arrayFirst, err := array.Values()
+		if err != nil { t.Fatalf("empty Array.Values: %v", err) }
+		arraySecond, err := array.Values()
+		if err != nil { t.Fatalf("second empty Array.Values: %v", err) }
+		if len(arrayFirst) != 0 || len(arraySecond) != 0 {
+			t.Fatalf("empty array snapshots lengths = %d/%d, want 0/0", len(arrayFirst), len(arraySecond))
+		}
+
+		value := NewString(nil)
+		bytesFirst, err := value.Bytes()
+		if err != nil { t.Fatalf("empty String.Bytes: %v", err) }
+		bytesSecond, err := value.Bytes()
+		if err != nil { t.Fatalf("second empty String.Bytes: %v", err) }
+		if len(bytesFirst) != 0 || len(bytesSecond) != 0 {
+			t.Fatalf("empty string snapshots lengths = %d/%d, want 0/0", len(bytesFirst), len(bytesSecond))
+		}
+	})
+}
