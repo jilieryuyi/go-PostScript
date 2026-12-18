@@ -1041,3 +1041,12 @@ go test -cover ./...
 - P45-06：待执行；需实际运行 Parser tests 并生成 coverprofile。
 - 新增 TestParseRejectsTokensAfterEOFAtEOFPosition：输入包含有效整数、EOF、额外整数，要求解析失败，错误定位 EOF token，而非尾随 token。
 - 仅修改 parser/parser_test.go 与开发文档，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 增量计划 2026-12-18-46：EOF 后游标与缓存错误不变量
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-46.md
+
+- P46-01 至 P46-06、P46-08：已完成。强化 TestParseRejectsTokensAfterEOFAtEOFPosition：EOF 与尾随 Token 使用不同源位置；断言错误定位 EOF、游标停在 EOF 之后（index 2）；再次调用 Parse 返回同一个缓存错误对象，且游标不再变化。
+- P46-07：待执行；需要实际运行 Parser tests 并生成 coverprofile。
+- 仅扩展 parser/parser_test.go，无新增测试文件、无生产代码改动。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
