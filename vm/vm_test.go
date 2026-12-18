@@ -957,6 +957,41 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 	for _,want:=range []int64{5,4} {
 		if got,_:=context.OperandStack.Pop();got.Value!=want { t.Fatalf("stack copy value = %#v, want %d",got,want) }
 	}
+
+	t.Run("operand stack copy exact capacity boundaries",func(t *testing.T) {
+		t.Run("single item copy on full stack",func(t *testing.T) {
+			ctx,_:=NewExecutionContext(2,2,20)
+			value:=object.Object{Kind:object.IntegerKind,Value:int64(41)}
+			_ = ctx.OperandStack.Push(value)
+			_ = ctx.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(1)})
+			if err:=registry.Execute("copy",ctx);err!=nil { t.Fatalf("exact-capacity one-item copy failed: %v",err) }
+			if ctx.OperandStack.Len()!=2 { t.Fatalf("stack depth=%d; want 2",ctx.OperandStack.Len()) }
+			for i:=0;i<2;i++ { got,err:=ctx.OperandStack.At(i);if err!=nil||got.Value!=int64(41) { t.Fatalf("stack[%d]=%#v, err=%v",i,got,err) } }
+		})
+		t.Run("multiple items with exactly one free slot",func(t *testing.T) {
+			ctx,_:=NewExecutionContext(4,2,20)
+			first:=object.Object{Kind:object.IntegerKind,Value:int64(10)}
+			second:=object.Object{Kind:object.IntegerKind,Value:int64(20)}
+			_ = ctx.OperandStack.Push(first)
+			_ = ctx.OperandStack.Push(second)
+			_ = ctx.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(2)})
+			if err:=registry.Execute("copy",ctx);err!=nil { t.Fatalf("copy with exactly one free slot failed: %v",err) }
+			want:=[]int64{10,20,10,20}
+			if ctx.OperandStack.Len()!=len(want) { t.Fatalf("stack depth=%d; want %d",ctx.OperandStack.Len(),len(want)) }
+			for i,expected:=range want { got,err:=ctx.OperandStack.At(i);if err!=nil||got.Value!=expected { t.Fatalf("stack[%d]=%#v, err=%v; want %d",i,got,err,expected) } }
+		})
+		t.Run("genuine overflow preserves operands",func(t *testing.T) {
+			ctx,_:=NewExecutionContext(3,2,20)
+			first:=object.Object{Kind:object.IntegerKind,Value:int64(10)}
+			second:=object.Object{Kind:object.IntegerKind,Value:int64(20)}
+			_ = ctx.OperandStack.Push(first)
+			_ = ctx.OperandStack.Push(second)
+			_ = ctx.OperandStack.Push(object.Object{Kind:object.IntegerKind,Value:int64(2)})
+			before:=append([]object.Object(nil),ctx.OperandStack.values...)
+			if err:=registry.Execute("copy",ctx);!errors.Is(err,ErrStackOverflow) { t.Fatalf("overflow error=%v; want %v",err,ErrStackOverflow) }
+			if !reflect.DeepEqual(ctx.OperandStack.values,before) { t.Fatal("overflow changed operands") }
+		})
+	})
 	context.OperandStack.Clear()
 	source:=object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(7)},{Kind:object.IntegerKind,Value:int64(8)}})
 	destination:=object.ArrayFrom([]object.Object{{Kind:object.NullKind},{Kind:object.NullKind},{Kind:object.NullKind}})
