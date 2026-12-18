@@ -1754,3 +1754,14 @@
 - No production code changes or new test files.
 - Plan: `docs/plans/2026-12-18-lexer-bos-string-name-length-boundaries-increment-229.md`.
 - Local gofmt, focused/full tests, Race, Vet, and coverage have not been run.
+
+
+### Increment 230 — BOS system-name resolver outcome matrix
+
+- Added `TestLexBOSSystemNameResolverEmptySuccessAndFailureMatrix`.
+- Validates that `("", true)` is a successful empty name, while a non-empty name paired with `false` remains unresolved and errors.
+- Matrix covers Type 3 and Type 6, executable bit on/off, and BOS token types 128–131 (32 combinations).
+- Checks full unsigned index forwarding, decoded object metadata, and BOS-origin error positions.
+- No production code changes or new test files.
+- Plan: `docs/plans/2026-12-18-lexer-bos-system-name-resolver-contract-increment-230.md`.
+- Local gofmt, focused/full tests, Race, Vet, and coverage have not been run.
