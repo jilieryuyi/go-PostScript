@@ -10979,7 +10979,9 @@ func TestNewPreservesCombinedCyclicOverlappingBOSGraph(t *testing.T) {
 // lexical error follows a successfully decoded binary system-name reference.
 func TestParseSourceWithSystemNameResolverPreservesLexicalFailure(t *testing.T) {
 	record := []byte{0x83, 0, 0xff, 0xff, 0, 0, 0, 7}
-	source := append([]byte{128, 2, 0, 20}, record...)
+	secondRecord := []byte{0x86, 0, 0xff, 0xff, 0, 0, 0, 8}
+	payload := append(record, secondRecord...)
+	source := append([]byte{128, 2, 0, 20}, payload...)
 	source = append(source, '(')
 	var calls []uint32
 	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
@@ -11002,7 +11004,7 @@ func TestParseSourceWithSystemNameResolverPreservesLexicalFailure(t *testing.T) 
 	if lexErr.Message != "unterminated string" {
 		t.Errorf("lexical error message = %q, want %q", lexErr.Message, "unterminated string")
 	}
-	if len(calls) != 1 || calls[0] != 7 {
-		t.Errorf("resolver calls = %v, want exactly [7]", calls)
+	if len(calls) != 2 || calls[0] != 7 || calls[1] != 8 {
+		t.Errorf("resolver calls = %v, want exactly [7 8]", calls)
 	}
 }
