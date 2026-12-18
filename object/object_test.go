@@ -482,6 +482,62 @@ func TestStringSliceSharesStorageAndPreservesAccess(t *testing.T) {
 }
 
 
+func TestCompositeSliceEmptyBoundariesAndAccess(t *testing.T) {
+	array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
+	for _, boundary := range []int{0, 1, array.Len()} {
+		part, err := array.Slice(boundary, boundary)
+		if err != nil { t.Fatalf("Array.Slice(%d,%d): %v", boundary, boundary, err) }
+		if part.Len() != 0 { t.Errorf("empty array slice Len = %d at boundary %d, want 0", part.Len(), boundary) }
+		values, err := part.Values()
+		if err != nil || len(values) != 0 { t.Errorf("empty array slice Values = %#v, %v", values, err) }
+	}
+
+	readOnlyArray := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+	if err := readOnlyArray.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+	arrayView, err := readOnlyArray.Slice(0, 1)
+	if err != nil { t.Fatalf("ReadOnly Array.Slice: %v", err) }
+	if arrayView.Access() != ReadOnly { t.Fatalf("ReadOnly array slice access = %v", arrayView.Access()) }
+	if err := arrayView.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil {
+		t.Error("write through ReadOnly array slice succeeded")
+	}
+
+	for _, access := range []Access{ExecuteOnly, NoAccess} {
+		value := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
+		if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+		if _, err := value.Slice(0, 0); err == nil {
+			t.Errorf("Array.Slice unexpectedly succeeded with access %v", access)
+		}
+	}
+	if _, err := array.Slice(0, array.Len()+1); err == nil { t.Error("Array.Slice accepted end beyond length") }
+	if _, err := array.Slice(2, 1); err == nil { t.Error("Array.Slice accepted reversed interval") }
+
+	value := NewString([]byte("ab"))
+	for _, boundary := range []int{0, 1, value.Len()} {
+		part, err := value.Slice(boundary, boundary)
+		if err != nil { t.Fatalf("String.Slice(%d,%d): %v", boundary, boundary, err) }
+		if part.Len() != 0 { t.Errorf("empty string slice Len = %d at boundary %d, want 0", part.Len(), boundary) }
+		bytes, err := part.Bytes()
+		if err != nil || len(bytes) != 0 { t.Errorf("empty string slice Bytes = %q, %v", bytes, err) }
+	}
+
+	readOnlyString := NewString([]byte("x"))
+	if err := readOnlyString.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+	stringView, err := readOnlyString.Slice(0, 1)
+	if err != nil { t.Fatalf("ReadOnly String.Slice: %v", err) }
+	if stringView.Access() != ReadOnly { t.Fatalf("ReadOnly string slice access = %v", stringView.Access()) }
+	if err := stringView.Put(0, 'y'); err == nil { t.Error("write through ReadOnly string slice succeeded") }
+
+	for _, access := range []Access{ExecuteOnly, NoAccess} {
+		source := NewString([]byte("x"))
+		if err := source.SetAccess(access); err != nil { t.Fatal(err) }
+		if _, err := source.Slice(0, 0); err == nil {
+			t.Errorf("String.Slice unexpectedly succeeded with access %v", access)
+		}
+	}
+	if _, err := value.Slice(0, value.Len()+1); err == nil { t.Error("String.Slice accepted end beyond length") }
+	if _, err := value.Slice(2, 1); err == nil { t.Error("String.Slice accepted reversed interval") }
+}
+
 func TestDictionaryCopyFromIsAtomicAndPreservesDestinationEntries(t *testing.T) {
 	source, err := NewDictionary(3)
 	if err != nil { t.Fatal(err) }
