@@ -2970,3 +2970,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI 与 Runner Diagnostic 对测试提交 `aff261f`、`e716f61` 均失败，根因未知，不阻塞开发。
 
 - 测试提交：`aff261f0c31e20f78019d28197790668264b9cf6`、`e716f6135542a9bad1472bbeedbc63c612a60658`。
+
+
+### Increment 300 — 嵌套控制流展开与字典作用域恢复
+- [x] 审查嵌套 stopped/loop 测试及 Execute 字典栈回滚语义。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestStoppedUnwindsActiveLoopAndResumesOutsideScope`：loop 内 stop 清除 stopped 作用域内剩余工作，返回 true，并继续执行 stopped 外部对象。
+- [x] 增加 `TestExecuteErrorAfterBeginRestoresDictionaryScopeButKeepsCompletedOperands`：begin 后运行时错误会恢复字典栈、清理执行栈，同时保留错误前已完成的操作数效果；同一解释器可继续使用。
+- [x] 未修改生产代码：现有控制标记展开和延迟字典回滚满足测试场景；操作数副作用保持非事务语义。
+- [x] 计划归档：`docs/plans/2026-12-19-nested-control-unwind-dictionary-recovery-increment-300.md`。
+- [ ] 本地 gofmt、定向回归和 `go test ./...` 尚未执行。
+- [x] Go CI run 1948 失败（job `test`，未取得详细步骤/日志）；Runner Diagnostic run 1562 在最近检查时仍排队。
+
+- 测试提交：`71901ac2543f24d2966a5c8b94831860b96b6da6`。
