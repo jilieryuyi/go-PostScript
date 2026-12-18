@@ -2119,3 +2119,5 @@
 - Added initial program scheduling overflow coverage; verified deferred execution-stack clearing, backing-slot zeroing, and restoration of the prior context stack pointer.
 - Tests remain in vm/vm_test.go; no new test file. Plan: docs/plans/2026-12-19-vm-nested-repeat-unwind-increment-271.md.
 - gofmt and Go tests await actual execution; no pass is claimed.
+
+- Increment 271 CI inspection: Runner Diagnostic run `50343404938` (job `155301622694`) and Go CI run `50343405164` (job `155301624202`) both failed with empty step lists. No tests ran; gofmt and Go tests remain unverified.
