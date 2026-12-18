@@ -1128,3 +1128,13 @@
 - Runner Diagnostic Run `50313870711` (#1356) and Go CI Run `50313870619` (#1742) failed.
 - Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
 - Test execution remains unverified; CI infrastructure/log failures do not block continued development.
+
+
+### Increment 192 — BOS decode-error payload recovery
+
+- Added `TestLexBOSDecodeErrorsPreservePayloadForRecovery` to the existing `lexer/lexer_test.go` BOS group.
+- Covers BOS token types 128–131. Each source has a valid normal header declaring an 8-byte sequence but only four payload bytes, causing the top-level object count to exceed the available record region.
+- Verifies the failed BOS decode leaves the payload untouched, the next scan returns Name(`tail`) at offsets 4..8, and EOF remains stable.
+- No production-code change and no new test file. Plan: `docs/plans/2026-12-18-bos-decode-error-payload-recovery-increment-192.md`.
+- Implementation/test commit: `a82a81705cd0ce7a16263b04418882fcaa15394d`; plan commit: `679cf4db9b8b04c8a6ce30e30cdf0e2e9177556e`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage have not been executed in this session; no pass is claimed.
