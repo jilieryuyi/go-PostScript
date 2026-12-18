@@ -1702,3 +1702,10 @@
 - Tests remain in `lexer/lexer_test.go`; no additional test file.
 - Plan: `docs/plans/2026-12-18-lexer-bos-extended-count-increment-226.md`.
 - Local gofmt, focused/full tests, Race, Vet, and coverage have not been run; no pass is claimed.
+
+
+### Increment 226 — CI diagnostics
+
+- Go CI Run 50327001342 / Job 155244466172 and Runner Diagnostic Run 50327001385 / Job 155244465242 failed on test commit 12b2b7ee176bb9855ca5df8c05f6173cde4f960a.
+- Jobs API returned empty step arrays and no actionable step-level logs. CI therefore does not establish whether the new boundary tests passed.
+- Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
