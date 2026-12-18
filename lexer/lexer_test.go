@@ -829,7 +829,7 @@ func TestNumericSyntaxHelpers(t *testing.T) {
 		{"0", true}, {"-12", true}, {"+1.5", true}, {"1e+2", true},
 		{"16#FF", true}, {"2#101", true}, {"", false}, {"name", false},
 		{"1e+", false}, {"1.2.3", false}, {"1#0", false}, {"37#1", false},
-		{"16#GG", false}, {"16#", false},
+		{"16#GG", false}, {"999999999999999999999999999999999999#1", false}, {"16#", false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.source, func(t *testing.T) {
