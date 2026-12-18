@@ -2559,3 +2559,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档至 docs/plans/2026-12-19-vm-mixed-control-unwinding-increment-270.md。
 - [ ] gofmt、定向 VM 测试和 go test ./... 等待实际执行。
 - [ ] CI job/steps 待检查。
+
+- Increment 270 CI：Runner Diagnostic run `50343046697`（job `155300365284`）和 Go CI run `50343046788`（job `155300366524`）均失败且 steps 为空，未实际执行测试。gofmt、定向 VM 测试和 `go test ./...` 未验证，不宣称通过。
