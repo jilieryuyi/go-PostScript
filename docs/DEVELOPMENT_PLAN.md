@@ -1452,3 +1452,11 @@
 - [x] Added and registered `maxlength`, `known`, and `undef`.
 - [x] Added `TestDictionaryCoreOperatorsAndFailureAtomicity` to existing `vm/vm_test.go`, covering success paths, missing-key get, and readonly mutation failures with operands preserved.
 - [x] CI Go run 50337272211 and Runner Diagnostic 50337272251 both failed with zero job steps; no test steps executed. Local gofmt and Go tests are unavailable in this environment; no passing test claim is made.
+
+
+## Increment 258 — dictionary copy semantics
+- [x] Added atomic `Dictionary.CopyFrom`: verifies destination write access, source read access, and all required capacity before changing any entry.
+- [x] Copy replaces matching destination keys, adds source-only keys, and retains destination-only entries.
+- [x] Extended VM `copy` for dictionary source/destination pairs; returns the destination dictionary and preserves operands on failure.
+- [x] Added tests to existing `object/object_test.go` and `vm/vm_test.go` for copy success, overwrite/merge semantics, capacity failure atomicity, access rejection, and VM stack preservation.
+- [ ] Formatting and Go test execution status pending CI inspection; no unverified pass claim.
