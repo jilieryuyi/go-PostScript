@@ -4121,8 +4121,13 @@ func TestBinaryObjectNodeRejectsInvalidLengthMetadata(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{tt.object}}
-			if _, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8); err == nil {
-				t.Fatal("expected inconsistent length metadata to be rejected")
+			_, err := binaryObjectNode(seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 8)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %#v, want *SyntaxError", err)
+			}
+			if syntaxErr.Message != tt.want {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.want)
 			}
 		})
 	}
