@@ -1,3 +1,11 @@
+## 2026-12-18 — Parser nested ASCII composite execution attributes increment 84
+
+- 扩展既有 TestParseASCIICompositeExecutableAttributes：从顶层 [] / {} 扩展为多层嵌套的 bracket array、procedure、dictionary 结构。
+- 断言嵌套 bracket array 和 dictionary 均为 literal，procedure 均为 executable，并检查 procedure 内部数组及 dictionary value 的属性。
+- 测试仍集中于 parser/parser_test.go，无生产代码修改、无新增测试函数或测试文件。
+- 测试提交：6ee2e1e264cfc90d6e4be6b1f0891b9667272800；计划：docs/plans/2026-12-18-parser-coverage-increment-84.md。
+- gofmt、go test ./parser、go test ./...、race / fuzz / vet 和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+
 ## 2026-12-18 — Increment 83 CI 复核
 
 - Go CI Run 50283700759（#1597）Job 155096133639 completed/failure，Jobs API 返回 `steps=null`、`logs_url=null`；尝试获取 Job 日志返回 HTTP 404 BlobNotFound。
