@@ -19,9 +19,9 @@ Validate the integrated VM behavior when a ReadOnly inner dictionary shadows a w
 ## Checklist
 - [x] Audit existing nested-scope, ReadOnly access, store atomicity, and Execute rollback coverage.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add the focused integration test to `vm/vm_test.go`.
-- [ ] Run gofmt, focused VM test, and `go test ./...` if execution is available; otherwise mark runtime validation unverified.
-- [ ] Inspect CI results; empty-step runner failures are non-blocking.
+- [x] Add `TestInterpreterReadOnlyShadowedStoreFailsWithoutOuterFallback` to existing `vm/vm_test.go`; no new test file. to `vm/vm_test.go`.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; not executed in this session, so runtime validation remains unverified.
+- [x] Inspect CI for test commit `fb84ddd3`: checks `Go validation on ubuntu-slim` (`155364399472`) and `test` (`155364399026`) were queued at inspection.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 
 ## Validation
