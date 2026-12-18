@@ -1723,6 +1723,10 @@ func TestArrayCopyPermissionMatrix(t *testing.T) {
 
 				source := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(41)}})
 				destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}, {Kind: object.IntegerKind, Value: int64(8)}})
+				// Keep a readable view of the same backing storage so even a
+				// rejected write to a restricted destination can be inspected.
+				destinationObserver, err := destination.Slice(0, destination.Len())
+				if err != nil { t.Fatal(err) }
 				if err := source.SetAccess(sourceMode); err != nil { t.Fatal(err) }
 				if err := destination.SetAccess(destinationMode); err != nil { t.Fatal(err) }
 
@@ -1731,15 +1735,6 @@ func TestArrayCopyPermissionMatrix(t *testing.T) {
 				if err := context.OperandStack.Push(sourceObject); err != nil { t.Fatal(err) }
 				if err := context.OperandStack.Push(destinationObject); err != nil { t.Fatal(err) }
 				beforeStack := append([]object.Object(nil), context.OperandStack.values...)
-
-				var destinationObserver *object.Array
-				if destinationMode == object.ReadWrite {
-					destinationObserver, err = destination.Slice(0, destination.Len())
-				} else {
-					// Create an observer before restricting destination access.
-					destinationObserver, err = object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(7)}, {Kind: object.IntegerKind, Value: int64(8)}}).Slice(0, 2)
-				}
-				if err != nil { t.Fatal(err) }
 				beforeDestination, err := destinationObserver.Values()
 				if err != nil { t.Fatal(err) }
 
