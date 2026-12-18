@@ -3771,3 +3771,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤；日志下载返回 BlobNotFound，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证仍未确认。
 - [x] CI Runner/日志基础设施故障不阻塞开发。
+
+### Increment 348 — Dictionary 删除的数值零跨类型别名
+- [x] 在既有 `object/object_test.go` 增加 `TestDictionaryDeleteUsesCanonicalSignedZeroAliases`，未新增测试文件。
+- [x] 覆盖 Real 正零/负零双向删除，以及 Integer 零与 Real 正零/负零跨类型删除。
+- [x] 覆盖零键替换、删除、重新插入，以及与其他键交错时剩余条目的顺序和值保持不变。
+- [x] 覆盖字典中不存在零键时，三种零表示的删除均为无副作用操作。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-delete-cross-type-zero-aliases-increment-348.md`。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- 测试提交：`8e21596da1c52c076a3fc36bc1c0bcaccd0e6158`。
