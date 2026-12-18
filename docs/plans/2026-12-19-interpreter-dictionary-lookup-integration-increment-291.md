@@ -17,7 +17,7 @@ Existing tests separately cover built-in shadowing, dictionary stack shadowing, 
 - [x] Audit existing lookup and scope coverage.
 - [x] Add integrated interpreter regression test.
 - [x] Archive status and development log.
-- [ ] Inspect CI and record validation evidence.
+- [x] Inspect CI; runner jobs returned no steps or logs.
 
 ## Validation
 Do not claim tests or formatting pass without execution evidence. CI failures without actionable logs do not block development.
@@ -30,3 +30,9 @@ Do not claim tests or formatting pass without execution evidence. CI failures wi
 - Test remains grouped in the existing VM test file. No production code change was needed.
 - Implementation commits: `cf13e7b489afaec1672bbdc2c365cf58f85ca9a0`, `464046fa8dd8dda0aafd4ba7989f4849dc41bbc5`, `579d3c5e56a669bc4b9289d14b478e26571ffd5f`.
 - Local gofmt and Go test execution have not been performed in this environment.
+
+
+## CI inspection record
+- Go CI run `50351793198`, job `155330715038` (`test`): failed; `steps` and `logs_url` are null.
+- Runner Diagnostic run `50351793152`, job `155330713696`: failed; `steps` and `logs_url` are null.
+- No evidence that gofmt or Go tests actually executed.
