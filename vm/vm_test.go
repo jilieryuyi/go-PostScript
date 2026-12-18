@@ -1233,3 +1233,15 @@ func TestExecuteOnlyArrayRemainsExecutableButNotReadable(t *testing.T) {
 	got,err:=context.OperandStack.Pop()
 	if err!=nil||got.Kind!=object.IntegerKind||got.Value!=int64(73) { t.Fatalf("execute-only array result = %#v, %v",got,err) }
 }
+
+
+func TestCvlitConvertsProcedureIntoLiteralArray(t *testing.T) {
+	context,_:=NewExecutionContext(4,2,100)
+	procedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(5)}}}
+	_ = context.OperandStack.Push(procedure)
+	if err:=NewStandardOperatorRegistry().Execute("cvlit",context);err!=nil { t.Fatal(err) }
+	got,err:=context.OperandStack.Pop()
+	if err!=nil||got.Kind!=object.ArrayKind||got.Executable { t.Fatalf("cvlit procedure = %#v, %v",got,err) }
+	array,ok:=got.Value.(*object.Array)
+	if !ok||array.Len()!=1 { t.Fatalf("cvlit procedure backing array = %#v",got.Value) }
+}
