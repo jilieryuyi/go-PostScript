@@ -2007,3 +2007,5 @@
 - Added coverage for scalar-key load, undefined and composite keys, nested ExecuteOnly/NoAccess lookup propagation, store/where failure atomicity, where operand-stack overflow, zero-capacity dictionaries, dynamic length versus fixed maxlength, and begin dictionary-stack overflow.
 - All VM tests remain consolidated in `vm/vm_test.go`; no test file was added.
 - Runtime test/format validation remains pending CI runner availability.
+
+- Increment 260 validation: Go CI run 50339007848 and Runner Diagnostic 50339007822 both failed with zero job steps. The local container has Go 1.23.2 but no repository checkout, so formatting/tests were not run. No test pass is claimed.
