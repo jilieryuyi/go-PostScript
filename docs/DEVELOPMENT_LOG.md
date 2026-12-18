@@ -2346,3 +2346,5 @@
 - Tests grouped in existing object/object_test.go and vm/vm_test.go.
 - Plan: docs/plans/2026-12-19-dictionary-key-equality-introspection-increment-289.md.
 - Formatting and Go test execution remain unverified.
+
+- Increment 289 CI: Go CI run `50350596170` (job `155326535076`) and Runner Diagnostic run `50350596281` (job `155326535507`) failed with null steps/log URLs; no evidence of actual formatting or test execution.
