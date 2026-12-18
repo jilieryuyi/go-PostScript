@@ -3991,3 +3991,26 @@ Make the monotonic SetAccess contract explicit for all transitions among ReadWri
 - [ ] Update cumulative plan, status, and development log.
 - [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
 - [ ] Inspect push CI runs and logs: pending.
+
+# Increment 443 — Empty composite view access matrix
+
+## Goal
+Verify zero-length Array and String views enforce the same access policy as non-empty values and cannot escape their range through boundary operations.
+
+## Changes
+- Added TestCompositeEmptyViewAccessMatrix to object/object_test.go.
+- Covered ReadWrite, ReadOnly, ExecuteOnly, and NoAccess for empty Array and String views.
+- Checked Len, Values/Bytes, executable snapshots, Get/Put bounds, Slice(0,0), nested empty view length, and inherited access.
+- Verified root contents remain unchanged after rejected and out-of-range operations.
+- No production code changes and no new test files.
+- Archive: docs/plans/2026-12-19-object-empty-view-access-matrix-increment-443.md.
+
+## Checklist
+- [x] Inspect existing empty-view and access-matrix coverage.
+- [x] Add symmetric Array/String access matrix for empty views.
+- [x] Verify snapshot, slicing, and bounds behavior across all four access modes.
+- [x] Verify nested empty views preserve length and access.
+- [x] Keep tests centralized in object/object_test.go.
+- [x] Archive this incremental plan.
+- [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
+- [ ] Inspect push CI runs and logs: pending.
