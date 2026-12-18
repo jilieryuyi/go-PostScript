@@ -1,3 +1,9 @@
+## 2026-12-18 — Increment 91 CI 复核
+
+- Go CI Run 50286450124（#1605）Job 155105505945 failure；Runner Diagnostic Run 50286450116（#1219）Job 155105504853 failure。
+- 两个 Job 的 Jobs API 均返回 `steps=null`、`logs_url=null`，没有可审计 Go 命令输出或 coverage artifact。
+- 本轮测试实现完成但未执行验证；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。CI 失败不阻塞后续开发，也不作为测试通过证据。
+
 ## 2026-12-18 — BOS 重叠嵌套引用独立展开增量 91
 
 - 审查顶层对象数量、尾部对象引用及重叠引用覆盖后，增强 TestParseBinaryObjectSequenceOverlappingArrayRanges：两个顶层数组区间重叠于同一个 Type 9 嵌套数组记录，该记录再引用整数 11。
