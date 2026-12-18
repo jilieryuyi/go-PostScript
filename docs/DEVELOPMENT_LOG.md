@@ -1301,3 +1301,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 同时验证外层 executable array 与内层 literal array 的 Executable 属性独立保留。
 - 未修改生产代码、未新增测试文件；计划归档至 docs/plans/2026-12-18-parser-coverage-increment-42.md。
 - Go tests 与 Parser coverprofile 尚未实际执行；100% Lexer / Parser 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser BOS materialization cursor invariant increment 43
+
+- 在既有 parser/parser_test.go 增加 TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure。
+- 覆盖三种失败位置：后续顶层原子记录载荷非法、嵌套数组引用中的子记录载荷非法、后续顶层数组引用越界。
+- 每组断言返回 *SyntaxError、错误位置指向 BOS token 起点，且 Parser.pos 保持 0；保护 parseObject 在整个 BOS 物化成功后才提交游标的事务边界。
+- 未修改生产代码、未新增测试文件；计划归档至 docs/plans/2026-12-18-parser-coverage-increment-43.md。
+- Go tests 与 Parser coverprofile 尚未实际执行；100% Lexer / Parser 语句覆盖率仍未测量、未验收。
