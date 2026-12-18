@@ -1759,3 +1759,83 @@ func TestDictionaryCopyFromAccessPermissionsWithCanonicalAliases(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionaryCopyFromSelfCopyRespectsAccessPermissions(t *testing.T) {
+	key := Object{Kind: LiteralNameKind, Value: "self_copy"}
+	value := Object{Kind: IntegerKind, Value: int64(73)}
+	for _, mode := range []Access{ReadWrite, ReadOnly, ExecuteOnly, NoAccess} {
+		t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
+			dictionary, err := NewDictionary(1)
+			if err != nil { t.Fatal(err) }
+			if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(mode); err != nil { t.Fatal(err) }
+			before := dictionary.Entries()
+			err = dictionary.CopyFrom(dictionary)
+			if mode == ReadWrite {
+				if err != nil { t.Fatalf("ReadWrite self-copy failed: %v", err) }
+			} else if err == nil {
+				t.Fatalf("self-copy unexpectedly bypassed access mode %d", mode)
+			}
+			if !reflect.DeepEqual(dictionary.Entries(), before) {
+				t.Fatalf("self-copy changed entries: got %#v want %#v", dictionary.Entries(), before)
+			}
+			if dictionary.Access() != mode {
+				t.Fatalf("self-copy changed access from %d to %d", mode, dictionary.Access())
+			}
+		})
+	}
+}
+
+func TestDictionaryFurtherAccessTighteningPreservesExistingEntries(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	key := Object{Kind: StringKind, Value: "tighten"}
+	value := Object{Kind: IntegerKind, Value: int64(81)}
+	if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+	if err := dictionary.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+	if err := dictionary.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+	if err := dictionary.SetAccess(ReadWrite); err == nil {
+		t.Fatal("access escalation from NoAccess was accepted")
+	}
+	before := dictionary.Entries()
+	if _, _, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "tighten"}); err == nil {
+		t.Fatal("Get succeeded after tightening to NoAccess")
+	}
+	if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(82)}); err == nil {
+		t.Fatal("Put succeeded after tightening to NoAccess")
+	}
+	if _, _, err := dictionary.Delete(key); err == nil {
+		t.Fatal("Delete succeeded after tightening to NoAccess")
+	}
+	if !reflect.DeepEqual(dictionary.Entries(), before) {
+		t.Fatalf("denied operations changed entries: got %#v want %#v", dictionary.Entries(), before)
+	}
+	if dictionary.Access() != NoAccess {
+		t.Fatalf("access = %d, want NoAccess", dictionary.Access())
+	}
+}
+
+func TestDictionaryCopyFromValidatesMalformedSourceBeforeCapacityFailure(t *testing.T) {
+	destination, err := NewDictionary(1)
+	if err != nil { t.Fatal(err) }
+	stableKey := Object{Kind: LiteralNameKind, Value: "stable"}
+	if err := destination.Put(stableKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	source.entries = []Entry{
+		{Key: Object{Kind: StringKind, Value: "would-overflow"}, Value: Object{Kind: IntegerKind, Value: int64(2)}},
+		{Key: Object{Kind: NullKind}, Value: Object{Kind: IntegerKind, Value: int64(3)}},
+	}
+	before := destination.Entries()
+	err = destination.CopyFrom(source)
+	if err == nil || !strings.Contains(err.Error(), "null is not a valid dictionary key") {
+		t.Fatalf("CopyFrom error = %v, want malformed-key validation before capacity check", err)
+	}
+	if !reflect.DeepEqual(destination.Entries(), before) {
+		t.Fatalf("failed CopyFrom changed destination: got %#v want %#v", destination.Entries(), before)
+	}
+	if destination.Len() != 1 || destination.Capacity() != 1 {
+		t.Fatalf("destination len/capacity = %d/%d, want 1/1", destination.Len(), destination.Capacity())
+	}
+}
