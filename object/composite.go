@@ -190,6 +190,14 @@ func (s *String) Bytes() ([]byte, error) {
 	return append([]byte(nil), s.bytes...), nil
 }
 
+// ExecutableBytes returns a detached source snapshot when execute access is
+// permitted, including for execute-only strings.
+func (s *String) ExecutableBytes() ([]byte, error) {
+	if s == nil { return nil, fmt.Errorf("object: nil string") }
+	if !s.CanExecute() { return nil, fmt.Errorf("object: string is not executable") }
+	return append([]byte(nil), s.bytes...), nil
+}
+
 func (s *String) Text() (string, error) {
 	data, err := s.Bytes()
 	if err != nil { return "", err }
