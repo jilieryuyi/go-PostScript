@@ -4900,3 +4900,5 @@
 - Reused object/dictionary_test.go; no new test file and no production changes.
 - Plan: docs/plans/2026-12-19-dictionary-composite-reference-aliasing-increment-508.md.
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
+
+- Increment 508 CI: Go CI Run 50413241777 and Runner Diagnostic Run 50413241473 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local gofmt and Go tests remain unexecuted.
