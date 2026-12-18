@@ -211,3 +211,11 @@
 - [x] Assert concrete `*SyntaxError`, exact EOF position (`Offset:2, Line:1, Column:3`) and message `unterminated composite; expected ]`.
 - [x] Reuse existing Parser integration test; no new test file or top-level test.
 - [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; execution still blocked by repository-fetch DNS / CI log availability.
+
+
+### Increment 117 — ParseSource unterminated dictionary
+
+- [x] Audit source-level dictionary EOF coverage; existing direct parser tests did not cover the public source-to-AST path.
+- [x] Add an end-to-end `<< /key 1` case asserting nil Program, `*SyntaxError`, EOF position (`Offset:9, Line:1, Column:10`) and exact dictionary EOF message.
+- [x] Reuse `TestParseSourceEndToEnd` in `parser/parser_test.go`; no new test file or top-level test.
+- [ ] Run gofmt, focused Parser test, full suite and independent coverage gate; actual results must be recorded before claiming validation.
