@@ -11495,3 +11495,53 @@ func TestParseSourceBOSInsideDictionaryPreservesFollowingOperands(t *testing.T) 
 		t.Errorf("following dictionary value = %#v, want integer 9", dict.Children[3])
 	}
 }
+
+
+// TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState verifies a
+// malformed BOS deep inside a Dictionary restores every enclosing frame to
+// the caller's non-zero cursor and depth.
+func TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState(t *testing.T) {
+	bosPosition := lexer.Position{Offset: 23, Line: 2, Column: 8}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(99)}, // already-consumed prefix
+		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+			{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+		{Kind: lexer.LiteralName, Text: "/before", Value: "before", Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
+		{Kind: lexer.BinaryObjectSequence, Start: bosPosition, Value: &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects:       []lexer.BinaryObject{{Type: 1, Value: "malformed integer payload"}},
+		}},
+		{Kind: lexer.DictionaryEnd},
+		{Kind: lexer.ArrayEnd},
+		{Kind: lexer.EOF},
+	}
+
+	p := New(tokens)
+	p.pos = 1
+	p.depth = 1
+	entryPos, entryDepth := p.pos, p.depth
+
+	for attempt := 1; attempt <= 2; attempt++ {
+		_, err := p.parseComposite(ArrayNode, lexer.ArrayEnd)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("attempt %d parseComposite() error = %T (%v), want *SyntaxError", attempt, err, err)
+		}
+		if syntaxErr.Message != "binary integer object has invalid payload" {
+			t.Errorf("attempt %d error message = %q, want malformed BOS integer payload", attempt, syntaxErr.Message)
+		}
+		if syntaxErr.Position != bosPosition {
+			t.Errorf("attempt %d error position = %+v, want BOS position %+v", attempt, syntaxErr.Position, bosPosition)
+		}
+		if p.pos != entryPos {
+			t.Errorf("attempt %d cursor after nested failure = %d, want entry cursor %d", attempt, p.pos, entryPos)
+		}
+		if p.depth != entryDepth {
+			t.Errorf("attempt %d depth after nested failure = %d, want entry depth %d", attempt, p.depth, entryDepth)
+		}
+		current, ok := p.current()
+		if !ok || current.Kind != lexer.ArrayStart {
+			t.Errorf("attempt %d current token = %#v, ok=%v; want original ArrayStart", attempt, current, ok)
+		}
+	}
+}
