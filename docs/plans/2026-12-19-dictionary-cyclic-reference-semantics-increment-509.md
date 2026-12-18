@@ -1,0 +1,25 @@
+# Increment 509 — Dictionary cyclic reference semantics
+
+## Goal
+Establish deterministic behavior for self-referential and mutually-referential Dictionary values. Basic container operations must preserve pointer identity without recursively traversing the object graph.
+
+## Checklist
+- [x] Inspect Dictionary Put/Get/CopyFrom/Delete and confirm they operate on shallow Object values.
+- [x] Confirm no recursive traversal is performed by these container operations.
+- [ ] Add self-reference Put/Get coverage.
+- [ ] Add two-dictionary mutual-reference coverage.
+- [ ] Verify CopyFrom preserves cycle edges as original pointers, without retargeting them to the destination.
+- [ ] Verify Delete returns the original cycle edge and breaking an edge does not mutate the referenced dictionary.
+- [ ] Verify replacement of a cycle edge is local to the containing dictionary.
+- [ ] Reuse object/dictionary_test.go; no new test file.
+- [ ] Run gofmt and focused/full Go tests.
+
+## Expected semantics
+Dictionary stores Object payloads shallowly. A self-reference remains a pointer to the original dictionary. CopyFrom copies the edge pointer as-is; it does not clone the graph or rewrite edges. Delete removes and returns the stored edge. Cycles are permitted because ordinary Put/Get/CopyFrom/Delete do not recursively walk values.
+
+## Validation policy
+Do not claim tests passed unless commands execute. CI failures do not block development; record observed metadata without inferring causes from missing logs.
+
+## Current verification
+- Source inspection confirms Put/Get/Entries/CopyFrom/Delete use shallow values and do not recursively traverse composite payloads.
+- Existing tests do not explicitly cover cyclic dictionary references.
