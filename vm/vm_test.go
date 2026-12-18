@@ -2737,3 +2737,191 @@ func TestStoppedNormalCompletionOperandOverflowClearsMarker(t *testing.T) {
 		t.Fatalf("execution stack after stopped completion overflow = %d, want 0", got)
 	}
 }
+
+func TestExecutionBudgetAccumulatesAcrossInterpreterExecuteCalls(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(41)},
+	}}); err != nil {
+		t.Fatalf("first Execute() = %v", err)
+	}
+	if got := context.Steps(); got != 1 {
+		t.Fatalf("steps after first Execute() = %d, want 1", got)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}}); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("second Execute() error = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != 1 {
+		t.Fatalf("steps after exhausted second Execute() = %d, want 1", got)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after second Execute() = %d, want 1", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(41) {
+		t.Fatalf("operand after second Execute() = %#v, %v; want first result 41", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after exhausted reuse = %d, want 0", got)
+	}
+}
+
+func TestExecutionBudgetExhaustionOnReuseRestoresPreviousExecutionStack(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previousStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(77)}
+	if err := previousStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = previousStack
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+	}}); err != nil {
+		t.Fatalf("first Execute() = %v", err)
+	}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+	}})
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("second Execute() error = %v, want ErrExecutionLimit", err)
+	}
+	if context.ExecutionStack != previousStack {
+		t.Fatal("previous execution stack was not restored after budget exhaustion")
+	}
+	if got := previousStack.Len(); got != 1 {
+		t.Fatalf("previous execution stack depth = %d, want 1", got)
+	}
+	if got, popErr := previousStack.Pop(); popErr != nil || got.Value != int64(77) {
+		t.Fatalf("previous execution stack sentinel = %#v, %v", got, popErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution stack after budget exhaustion = %d, want 0", got)
+	}
+}
+
+func TestNestedRepeatLoopErrorRestoresContextAndAllowsInterpreterReuse(t *testing.T) {
+	context, err := NewExecutionContext(12, 2, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previousStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := previousStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(88)}); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = previousStack
+
+	innerLoop := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "missing_inside_nested_repeat_loop", Executable: true},
+	}}
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerLoop,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("nested repeat/loop error = %v, want ErrUndefinedName", err)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after nested error = %d, want 0", got)
+	}
+	if context.ExecutionStack != previousStack {
+		t.Fatal("previous execution stack was not restored after nested error")
+	}
+	if got := previousStack.Len(); got != 1 {
+		t.Fatalf("previous execution stack depth = %d, want 1", got)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(55)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after nested error: %v", err)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(55) {
+		t.Fatalf("interpreter reuse result = %#v, %v", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after successful reuse = %d, want 0", got)
+	}
+}
+
+func TestIfElseSchedulingOverflowPreservesAllOperandsAndExecutionStack(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(90)}
+	if err := stack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = stack
+	condition := object.Object{Kind: object.BooleanKind, Value: true}
+	trueProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}}
+	falseProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(3)},
+	}}
+	for _, value := range []object.Object{condition, trueProcedure, falseProcedure} {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	err = NewStandardOperatorRegistry().Execute("ifelse", context)
+	if !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("ifelse scheduling error = %v, want ErrStackOverflow", err)
+	}
+	want := []object.Object{condition, trueProcedure, falseProcedure}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after ifelse overflow = %d, want %d", got, len(want))
+	}
+	for depth, expected := range want {
+		got, peekErr := context.OperandStack.Peek(len(want) - 1 - depth)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("ifelse operand %d = %#v, %v; want %#v", depth, got, peekErr, expected)
+		}
+	}
+	if got := stack.Len(); got != 1 {
+		t.Fatalf("execution stack depth after ifelse overflow = %d, want 1", got)
+	}
+	if got, popErr := stack.Pop(); popErr != nil || got.Value != int64(90) {
+		t.Fatalf("execution stack sentinel after ifelse overflow = %#v, %v", got, popErr)
+	}
+}
