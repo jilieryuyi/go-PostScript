@@ -1,3 +1,12 @@
+## 2026-12-18 — Reference-backed executable array access tests
+
+- 审查 `scheduleObject` 中 Array.Value 引用型数组路径及 `object.Array.ExecutableValues` 权限规则。
+- 新增 `TestInterpreterExecutesReferenceBackedExecuteOnlyArray`：验证 ExecuteOnly 数组可执行并计算出 13；NoAccess 数组必须拒绝执行，且错误后执行栈清空。
+- 测试集中放在 `vm/vm_test.go`，没有新增测试文件或生产代码改动。
+- 提交：`de6a4b0256ee67b5a564f1582875cd676fde5e78`、`a01f6f9d43711e224254e31863c90c5913030d06`。
+- Go CI #1573 / Run `50278090746` Job `155077080357` failure、steps=null；Runner Diagnostic #1187 / Run `50278090737` Job `155077080041` failure、steps=null。无实际测试步骤输出。
+- Lexer/Parser 覆盖率仍未测量；100% 目标未验收。计划归档：`docs/plans/2026-12-18-development-increment-05.md`。
+
 
 
 ## 2026-12-18 — VM self-referential name alias budget regression
