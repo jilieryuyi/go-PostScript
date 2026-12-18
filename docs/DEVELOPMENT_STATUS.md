@@ -4718,3 +4718,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-destination-normalization-increment-416.md。
 - [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
 - [x] Push CI 已检查：Go CI Run 50391530148 与 Runner Diagnostic Run 50391529967 均 completed/failure；两者 Job steps=null，下载日志返回 BlobNotFound，未取得 Go 测试输出。不能据此归因为代码测试失败或通过；gofmt/测试仍未获得可验证结果，CI 不阻塞后续开发。
+
+
+### Increment 417 — Dictionary Copy 规范化容量边界
+- [x] 审查 Increment 416 后 CopyFrom 在规范化合并结果上执行容量判断的路径。
+- [x] 覆盖目标字典原始三条记录含等价键，规范化并合并后恰好达到容量 3 的成功场景。
+- [x] 覆盖规范化后仍需要 4 个条目而目标容量为 3 的失败场景。
+- [x] 失败后断言源、目标 Entries 均不变。
+- [x] 删除目标独有条目释放容量，重试同一复制并验证成功、顺序及容量。
+- [x] 复用 object/object_test.go，无新增测试文件、无生产代码修改。
+- [x] 增量档案：docs/plans/2026-12-19-object-dictionary-copy-normalized-capacity-increment-417.md。
+- [ ] gofmt、定向 object 测试和 go test ./... 尚未执行；运行验证未确认。
+- [ ] Push CI 待检查；CI 失败不阻塞后续开发。
