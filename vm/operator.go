@@ -582,13 +582,23 @@ func operatorWhere(c *ExecutionContext) error {
 
 // operatorSystemDict pushes the interpreter's system dictionary.
 func operatorSystemDict(c *ExecutionContext) error {
-	if c.SystemDictionary == nil { return fmt.Errorf("vm: systemdict is not initialized") }
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: systemdict requires an available execution context and operand stack")
+	}
+	if c.SystemDictionary == nil {
+		return fmt.Errorf("vm: systemdict is not initialized")
+	}
 	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: c.SystemDictionary})
 }
 
 // operatorUserDict pushes the interpreter's user dictionary.
 func operatorUserDict(c *ExecutionContext) error {
-	if c.UserDictionary == nil { return fmt.Errorf("vm: userdict is not initialized") }
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: userdict requires an available execution context and operand stack")
+	}
+	if c.UserDictionary == nil {
+		return fmt.Errorf("vm: userdict is not initialized")
+	}
 	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: c.UserDictionary})
 }
 
