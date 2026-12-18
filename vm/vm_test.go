@@ -3272,3 +3272,72 @@ func TestCopySupportsDictionariesAndPreservesOperandsOnFailure(t *testing.T) {
 	}
 	if tooSmall.Len() != 1 { t.Fatalf("destination length after failed copy = %d, want 1", tooSmall.Len()) }
 }
+
+
+func TestDictionaryOperatorsShareScalarKeyContract(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	dictionary, err := object.NewDictionary(4)
+	if err != nil { t.Fatal(err) }
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	context, err := NewExecutionContext(8, 2, 50)
+	if err != nil { t.Fatal(err) }
+	keys := []object.Object{
+		{Kind: object.StringKind, Value: "plain-string"},
+		{Kind: object.IntegerKind, Value: int64(12)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.RealKind, Value: 4.25},
+	}
+	for i, key := range keys {
+		value := object.Object{Kind: object.IntegerKind, Value: int64(i + 1)}
+		context.OperandStack.Clear()
+		_ = context.OperandStack.Push(dictObject)
+		_ = context.OperandStack.Push(key)
+		_ = context.OperandStack.Push(value)
+		if err := registry.Execute("put", context); err != nil { t.Fatalf("put key kind %s: %v", key.Kind, err) }
+
+		_ = context.OperandStack.Push(dictObject)
+		_ = context.OperandStack.Push(key)
+		if err := registry.Execute("get", context); err != nil { t.Fatalf("get key kind %s: %v", key.Kind, err) }
+		got, _ := context.OperandStack.Peek(0)
+		if got.Value != int64(i+1) { t.Fatalf("get key kind %s = %#v", key.Kind, got) }
+
+		context.OperandStack.Clear()
+		_ = context.OperandStack.Push(dictObject)
+		_ = context.OperandStack.Push(key)
+		if err := registry.Execute("known", context); err != nil { t.Fatalf("known key kind %s: %v", key.Kind, err) }
+		known, _ := context.OperandStack.Peek(0)
+		if known.Kind != object.BooleanKind || known.Value != true { t.Fatalf("known key kind %s = %#v", key.Kind, known) }
+
+		context.OperandStack.Clear()
+		_ = context.OperandStack.Push(dictObject)
+		_ = context.OperandStack.Push(key)
+		if err := registry.Execute("undef", context); err != nil { t.Fatalf("undef key kind %s: %v", key.Kind, err) }
+		if dictionary.Len() != 0 { t.Fatalf("dictionary length after undef %s = %d", key.Kind, dictionary.Len()) }
+	}
+
+	compositeKey := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}
+	for _, operation := range []string{"get", "put", "known", "undef"} {
+		context.OperandStack.Clear()
+		_ = context.OperandStack.Push(dictObject)
+		_ = context.OperandStack.Push(compositeKey)
+		if operation == "put" { _ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(99)}) }
+		before := context.OperandStack.Len()
+		if err := registry.Execute(operation, context); err == nil { t.Fatalf("%s accepted composite dictionary key", operation) }
+		if context.OperandStack.Len() != before { t.Fatalf("%s consumed operands on invalid key", operation) }
+	}
+}
+
+func TestDictionaryCopyRejectsMixedOperandKindsAtomically(t *testing.T) {
+	dictionary, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	source := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	array := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}
+	for _, pair := range [][2]object.Object{{source, array}, {array, source}} {
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		_ = context.OperandStack.Push(pair[0])
+		_ = context.OperandStack.Push(pair[1])
+		if err := NewStandardOperatorRegistry().Execute("copy", context); err == nil { t.Fatal("copy accepted mixed dictionary and array operands") }
+		if context.OperandStack.Len() != 2 { t.Fatalf("mixed copy consumed operands: depth=%d", context.OperandStack.Len()) }
+	}
+}
