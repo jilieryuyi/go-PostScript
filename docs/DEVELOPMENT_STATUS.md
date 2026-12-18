@@ -4221,3 +4221,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、Dictionary 定向测试和 go test ./... 尚未实际执行，运行验证未确认。
 - [ ] push CI 结果待检查；CI 基础设施故障不阻塞开发。
 - [x] 计划归档：docs/plans/2026-12-19-dictionary-copy-children-append-boundaries-increment-376.md。
+
+
+### Increment 376 — CI 结果补充
+- [x] Go CI run 50379966251 与 Runner Diagnostic run 50379966247 均失败，但两个 Job 的 steps 均为空，未执行测试命令。
+- [x] 归类为 CI/Runner 基础设施故障，不作为代码测试失败；继续开发。
+- [ ] 本地 gofmt、Dictionary 定向测试和 go test ./... 仍未执行，运行验证未确认。
