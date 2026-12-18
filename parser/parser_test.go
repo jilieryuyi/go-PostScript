@@ -5927,3 +5927,35 @@ func TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens(t *testing
 	}
 }
 
+func TestParseBinaryObjectSequenceRejectsInvalidObjectLengthMetadata(t *testing.T) {
+	tests := []struct {
+		name   string
+		object lexer.BinaryObject
+	}{
+		{name: "null length", object: lexer.BinaryObject{Type: 0, Length: 1}},
+		{name: "mark length", object: lexer.BinaryObject{Type: 10, Length: 1}},
+		{name: "integer length", object: lexer.BinaryObject{Type: 1, Length: 1, Value: int64(7)}},
+		{name: "real scale exceeds fixed point range", object: lexer.BinaryObject{Type: 2, Length: 32, Value: float64(1.5)}},
+		{name: "name byte length mismatch", object: lexer.BinaryObject{Type: 3, Length: 2, Value: "x"}},
+		{name: "encoded name missing sentinel", object: lexer.BinaryObject{Type: 3, Length: 1, Value: lexer.EncodedSystemName{Index: 1}}},
+		{name: "boolean length", object: lexer.BinaryObject{Type: 4, Length: 1, Value: true}},
+		{name: "string byte length mismatch", object: lexer.BinaryObject{Type: 5, Length: 2, Value: "x"}},
+		{name: "immediately evaluated name byte length mismatch", object: lexer.BinaryObject{Type: 6, Length: 2, Value: "x"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			sequence := &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects:       []lexer.BinaryObject{tt.object},
+			}
+			tokens := []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: sequence},
+				{Kind: lexer.EOF},
+			}
+			_, err := New(tokens).Parse()
+			if _, ok := err.(*SyntaxError); !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+		})
+	}
+}
