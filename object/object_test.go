@@ -257,6 +257,9 @@ func TestDictionaryCapacityAndNilReceiver(t *testing.T) {
 		t.Fatal("zero-capacity dictionary accepted an entry")
 	}
 	var nilDictionary *Dictionary
+	if nilDictionary.Access() != NoAccess {
+		t.Fatalf("nil dictionary Access = %v, want NoAccess", nilDictionary.Access())
+	}
 	if nilDictionary.Len() != 0 || nilDictionary.Capacity() != 0 || nilDictionary.Entries() != nil {
 		t.Fatal("nil dictionary accessors returned unexpected values")
 	}
@@ -329,7 +332,7 @@ func TestArrayFromCopiesInputAndNilReceiver(t *testing.T) {
 	got, err := array.Get(0)
 	if err != nil || got.Value != int64(1) { t.Fatalf("ArrayFrom did not copy input: %#v, %v", got, err) }
 	var nilArray *Array
-	if nilArray.Len() != 0 || nilArray.Access() != ReadOnly { t.Fatal("nil array accessors unexpected") }
+	if nilArray.Len() != 0 || nilArray.Access() != NoAccess { t.Fatalf("nil array Len/Access = %d/%v, want 0/NoAccess", nilArray.Len(), nilArray.Access()) }
 	if _, err := nilArray.Get(0); err == nil { t.Fatal("nil array Get succeeded") }
 	if err := nilArray.Put(0, Object{}); err == nil { t.Fatal("nil array Put succeeded") }
 	if _, err := nilArray.Slice(0, 0); err == nil { t.Fatal("nil array Slice succeeded") }
@@ -369,7 +372,7 @@ func TestStringEmptyAndNilReceiver(t *testing.T) {
 	if err != nil || text != "" { t.Fatalf("empty Text = %q, %v", text, err) }
 	if _, err := value.Get(0); err == nil { t.Fatal("empty string Get succeeded") }
 	var nilString *String
-	if nilString.Len() != 0 || nilString.Access() != ReadOnly { t.Fatal("nil string accessors unexpected") }
+	if nilString.Len() != 0 || nilString.Access() != NoAccess { t.Fatalf("nil string Len/Access = %d/%v, want 0/NoAccess", nilString.Len(), nilString.Access()) }
 	if _, err := nilString.Get(0); err == nil { t.Fatal("nil string Get succeeded") }
 	if err := nilString.Put(0, 0); err == nil { t.Fatal("nil string Put succeeded") }
 	if _, err := nilString.Bytes(); err == nil { t.Fatal("nil string Bytes succeeded") }
