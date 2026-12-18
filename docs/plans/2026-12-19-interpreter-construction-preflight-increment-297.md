@@ -37,4 +37,4 @@ Do not claim gofmt or Go tests passed unless executed. CI failure is non-blockin
 ## Validation record
 - Source diffs were inspected.
 - gofmt and Go tests have not been executed; no passing result is claimed.
-- Go CI and Runner Diagnostic were queued when first inspected; final outcomes are to be recorded after polling.
+- Go CI and Runner Diagnostic both completed with failure. Their job step lists were empty; no root cause is inferred.
