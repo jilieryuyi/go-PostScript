@@ -1062,3 +1062,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Added `TestCloneTokenValueWithoutSliceRegionRegistry` to the existing `parser/parser_test.go`; it exercises nil slice-region registry fallback paths for `[]any`, nested `[]byte`, and direct `[]byte` cloning, including source-storage detachment checks.
 - No production parser code or additional test files were added.
 - GitHub file-write confirmation is not a test result. Go tests, race, fuzz, vet, and coverage profiles remain unverified; Lexer / Parser 100% remains unmeasured.
+
+### Increment 22 — verification outcome
+
+- Read back the parser test file from `main`; the new fallback test is present and its spacing is normalized.
+- Go CI run #1407 (`50250954343`, job `154985911892`) and Runner Diagnostic #721 (`50250954290`, job `154985911377`) both failed with no steps and no logs URL. Neither job reached checkout or ran a Go command.
+- The local environment has Go 1.23.2, but cannot resolve github.com, so the repository cannot be cloned here.
+- No Go tests, race, fuzz, vet, or coverage profile were executed. P22-04 remains pending; Lexer / Parser 100% coverage remains unmeasured and unverified.
