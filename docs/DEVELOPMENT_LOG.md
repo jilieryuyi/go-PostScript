@@ -1530,3 +1530,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 object/dictionary.go，提供有序、固定容量的 Dictionary 与 Entry，支持 Get / Put / Delete / Len / Capacity / Entries。
 - 对 scalar key 做类型和 payload 校验，明确拒绝尚无引用身份语义的复合键；测试统一追加至 object/object_test.go。
 - README 与增量计划已更新。Go CI `50267673292` 和 Runner Diagnostic `50267673343` 的 job steps 均为 null，未执行测试或覆盖率采集。
+
+
+## 2026-12-18 — Runtime arrays and strings increment 74
+
+- 新增 object/composite.go：运行时 Array / String 容器和单向收紧的访问属性；数组/字符串 interval 共享底层存储，继承权限，快照独立复制。
+- 测试统一追加 object/object_test.go；README 和增量计划已更新。
+- Go CI `50268305120`、Runner Diagnostic `50268305187` 的 steps 均为 null，未获得实际 Go 测试或覆盖率结果。
