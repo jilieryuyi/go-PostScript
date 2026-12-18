@@ -20,7 +20,7 @@ Verify that multiple interpreters may reuse one operator registry while keeping 
 - [x] Archive this incremental plan before implementation.
 - [x] Add shared-registry/two-context isolation regression to existing `vm/vm_test.go`.
 - [ ] Run gofmt, focused test, and `go test ./...` when an executable Go runner is available.
-- [x] Inspect CI workflow outcomes; no push-triggered workflow run was returned for the test commit.
+- [x] Inspect push workflows: Go CI and Runner Diagnostic both failed; job log downloads returned 404, so the failure cause remains undetermined.
 - [x] Update development plan, status, and log.
 
 ## Validation policy
@@ -36,4 +36,4 @@ Tests must not be described as passing unless executed. A missing or failed CI r
 
 ## Validation record
 - gofmt, focused test, and `go test ./...` have not been executed; no passing result is claimed.
-- No push-triggered workflow run was returned for the test commit.
+- Go CI and Runner Diagnostic push workflows both failed; their job log downloads returned 404, so no root cause is inferred.
