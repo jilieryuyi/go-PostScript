@@ -1464,3 +1464,11 @@
 - 验证顶层与嵌套 payload 的 len/cap、底层地址身份、双向修改可见性、容量尾部共享和源数据隔离。
 - P59-01 至 P59-03 已完成；P59-04 / P59-05 待实际 Go 测试与 coverprofile。
 - 无生产代码改动、无新增测试文件；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser cross-token []any/BOS identity increment 60
+
+- 新增归档：`docs/plans/2026-12-18-parser-coverage-increment-60.md`。
+- 在 parser/parser_test.go 新增 TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens，验证两个 Token 之间，顶层 []any 与 BOS 对象 payload 共享同一克隆 backing，且容量尾部和源隔离语义正确。
+- P60-01 至 P60-03 已完成；P60-04 / P60-05 待实际 Go 测试与 coverprofile。
+- 无生产代码改动、无新增测试文件；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
