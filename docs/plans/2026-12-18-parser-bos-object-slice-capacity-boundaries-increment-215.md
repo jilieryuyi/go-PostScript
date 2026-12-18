@@ -20,7 +20,7 @@ Verify that Parser snapshots preserve BinaryObjectSequence.Objects slice windows
 - [x] Add `TestNewKeepsAdjacentBOSObjectSliceRegionsIndependent` to existing `parser/parser_test.go`, covering adjacent `BinaryObjectSequence.Objects` capacity windows.
 - [x] Update development plan, status, and log.
 - [ ] Run gofmt and focused/full tests if a runnable checkout is available; otherwise explicitly leave validation unverified.
-- [ ] Inspect CI diagnostics; CI failure must not block subsequent increments.
+- [x] Inspect CI: Go CI Run 50322391558 / Job 155228358252 and Runner Diagnostic Run 50322391560 / Job 155228357450 both failed; Jobs API returned null logs URLs and null step details.
 
 ## Completion criteria
 
