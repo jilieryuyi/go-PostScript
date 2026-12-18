@@ -22,10 +22,17 @@ Exercise BOS object-table aliases with different starting offsets and capacities
 
 - [x] Inspect object-table discovery, overlap coalescing, and per-view reconstruction.
 - [x] Archive the increment plan before implementation.
-- [ ] Add cross-token capacity-tail and nested repeated-sequence regression test.
+- [x] Add cross-token capacity-tail and nested repeated-sequence regression test.
 - [ ] Update development status and log.
 - [ ] Run gofmt and focused/full Go tests if available; never claim unexecuted tests passed.
 - [ ] Inspect CI and record diagnostics.
+
+## Implementation notes
+
+- Added `TestNewPreservesCrossTokenBOSCapacityTailIdentity` to the existing parser test file.
+- The test uses two BOS object-table views with different starts, lengths, and capacities; the first view reaches a target sequence only through its capacity tail, while nested payload paths in another token reach that same sequence repeatedly.
+- Assertions cover per-view len/cap, shared backing element identity, repeated sequence identity, cycle closure, and source detachment.
+- No production change was made because the reviewed discovery and clone paths already cover full-capacity traversal and shared sequence registration.
 
 ## Completion criteria
 
