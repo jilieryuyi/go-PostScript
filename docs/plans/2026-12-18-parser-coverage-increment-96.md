@@ -27,3 +27,10 @@ Extended existing `TestBinaryObjectNodeCleansReferencePathAfterFailure` with two
 ## Verification boundary
 
 Test code is committed but not execution-verified. No gofmt, go test, or coverprofile output is available for this increment. Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+## CI evidence — increment 96
+
+- Go CI Run `50287990011` (#1610), Job `155110692317`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Runner Diagnostic Run `50287989987` (#1224), Job `155110691959`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
+- Neither job exposed a Go command step or test output. Regression remains execution-unverified; runner/infrastructure failure does not block further development. No test pass is claimed.
