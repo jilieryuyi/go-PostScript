@@ -931,3 +931,8 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - BOS 对象表的验证范围由声明的顶层记录与递归数组引用决定；新增测试锁定未引用尾记录与可达非法记录的区别。
 - Go tests 与 coverprofile 尚待 Runner 实际执行；Lexer / Parser 100% 语句覆盖率未测量、未验收。
+
+
+### Increment 39 — validation outcome
+
+- Go CI #1426 failed before runner allocation (runner_id=0, steps=[]). No Parser test or coverprofile was produced. Lexer / Parser 100% statement coverage remains unmeasured and unaccepted.
