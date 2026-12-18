@@ -9246,3 +9246,57 @@ func TestParseBOSRepeatedCyclicSiblingsShareDepthBoundary(t *testing.T) {
 		}
 	})
 }
+
+
+// TestBinaryObjectNodeMultiNodeCyclePreservesPerNodeMetadata verifies each
+// materialized node, including the cycle-closing node, retains the metadata
+// and executable bit of the object-table record it represents.
+func TestBinaryObjectNodeMultiNodeCyclePreservesPerNodeMetadata(t *testing.T) {
+	start := lexer.Position{Offset: 211, Line: 17, Column: 9}
+	end := lexer.Position{Offset: 229, Line: 17, Column: 27}
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Executable: false, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Executable: true, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Executable: false, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		},
+	}
+	path := make(map[int]bool)
+	root, err := binaryObjectNode(seq, 0, path, 1, start, end, 8)
+	if err != nil {
+		t.Fatalf("binaryObjectNode() error = %v", err)
+	}
+	if len(path) != 0 {
+		t.Fatalf("reference path after successful traversal = %#v, want empty map", path)
+	}
+
+	wantExecutable := []bool{false, true, false, false}
+	wantOffsets := []int{0, 1, 2, 0}
+	node := root
+	for i := range wantExecutable {
+		if node.Kind != ArrayNode || node.Executable != wantExecutable[i] {
+			t.Fatalf("node %d = %#v, want array Executable=%v", i, node, wantExecutable[i])
+		}
+		if node.Token.Kind != lexer.ArrayStart {
+			t.Errorf("node %d token kind = %v, want ArrayStart", i, node.Token.Kind)
+		}
+		if node.Token.Start != start || node.Token.End != end {
+			t.Errorf("node %d token span = %+v..%+v, want %+v..%+v", i, node.Token.Start, node.Token.End, start, end)
+		}
+		wantReference := lexer.BinaryArrayReference{Offset: wantOffsets[i], Length: 1}
+		gotReference, ok := node.Token.Value.(lexer.BinaryArrayReference)
+		if !ok || gotReference != wantReference {
+			t.Errorf("node %d token payload = %#v, want %#v", i, node.Token.Value, wantReference)
+		}
+		if i == len(wantExecutable)-1 {
+			if len(node.Children) != 0 {
+				t.Errorf("cycle-closing node children = %#v, want none", node.Children)
+			}
+			break
+		}
+		if len(node.Children) != 1 {
+			t.Fatalf("node %d children = %d, want 1", i, len(node.Children))
+		}
+		node = node.Children[0]
+	}
+}
