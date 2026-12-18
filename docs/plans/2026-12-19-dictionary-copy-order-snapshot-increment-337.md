@@ -20,3 +20,8 @@ Verify deterministic CopyFrom behavior for duplicate equivalent source keys, emp
 
 ## Validation
 Test source is committed. No successful test execution is claimed without actual Go command output.
+
+## CI follow-up
+
+- [x] CI diagnosis: Go CI run `50369642242` (job `155392857443`) and Runner Diagnostic run `50369642356` (job `155392856617`) both failed with `steps: null` and `logs_url: null`; no Go test output is available.
+- [ ] gofmt, focused object tests, and `go test ./...` remain unexecuted; validation is unverified. Runner startup failure is non-blocking.
