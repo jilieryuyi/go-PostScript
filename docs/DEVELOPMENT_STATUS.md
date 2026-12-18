@@ -3603,3 +3603,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证未确认。
 - [x] 计划归档：`docs/plans/2026-12-19-dictionary-copy-order-snapshot-increment-337.md`。
 - 测试提交：`81247690e73c49eeaa29059c82f636dc80071eb8`。
+
+
+### Increment 337 — CI 与运行验证结果
+- [x] Go CI run `50369642242`（Job `155392857443`）与 Runner Diagnostic run `50369642356`（Job `155392856617`）均失败。
+- [x] 两个 Job 均无 steps 和日志，未提供 Go 测试输出。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，验证仍未确认。
+- [x] Runner 基础设施故障不阻塞开发，已记录。
