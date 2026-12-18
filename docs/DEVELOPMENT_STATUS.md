@@ -1341,3 +1341,6 @@
 
 - P40-06 验证结果：Go CI #1427（Run 50256220436）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；没有执行 Go tests 或 coverage。P40-06 保持 Pending。
 - 复核修正测试用例名称：将默认 Executable=false 的 Type 3 用例明确命名为“empty ordinary literal name”，仅修正描述，不改变测试行为。
+
+
+- P41-06：待执行；Lexer radix base 前缀超出 host int 的边界测试已加入 lexer/lexer_test.go。Go tests 与 coverprofile 尚未执行。
