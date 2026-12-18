@@ -22,9 +22,15 @@ Exercise BOS array-reference arithmetic at the wire-format integer limits and ve
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
 - [x] Update development plan, status, and log.
-- [ ] Record CI evidence separately; infrastructure failure does not block progress.
+- [x] Record CI evidence separately; infrastructure failure does not block progress.
 - [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
 Empty references ignore their value field, mixed empty/non-empty references preserve the valid target, and all malformed extreme values fail deterministically without integer wraparound or consuming payload after the extended header. No test pass is claimed without actual Go command output.
+
+
+## CI evidence
+
+- Runner Diagnostic Run `50316984980` (#1365), Job `155209518210`, and Go CI Run `50316985219` (#1751), Job `155209519956`, completed as failure with empty step lists.
+- No Go command output is available. Formatting and test execution remain unverified; no pass is claimed.
