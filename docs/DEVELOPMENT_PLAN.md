@@ -451,3 +451,14 @@
 - [x] 增量计划及开发状态、日志、覆盖率记录已归档。
 - [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待本轮 CI / 可执行环境验证。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+### Increment 139 — Lexer ASCII85 composite delimiter and comment boundaries
+
+- [x] 审计现有 ASCII85、复合分隔符及注释测试，选择未覆盖的组合。
+- [x] 增加 ASCII85 终止符紧邻数组、过程、字典分隔符的 Token 类型和位置矩阵。
+- [x] 增加 ASCII85 后注释以 LF、CR、CRLF 结束时的后续整数 Token 定位测试。
+- [x] 比较连续 `Next()` 与 `All()` 的 Token 序列，检查 EOF 和注释后的边界一致性。
+- [x] 复用 lexer/lexer_test.go；无新增测试文件、无生产代码修改。
+- [x] 增量计划及开发状态、日志、覆盖率记录已归档。
+- [ ] gofmt、定向 Lexer 测试、go test ./... 和独立覆盖率门禁；等待实际执行。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
