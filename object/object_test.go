@@ -5872,6 +5872,74 @@ func TestDictionaryCopyFromCompositeChildrenAppendBoundaries(t *testing.T) {
 			t.Fatalf("destination observed mutation after source reallocation: %#v", got)
 		}
 	})
+
+	t.Run("shared append then one-sided reallocation detaches", func(t *testing.T) {
+		children := make([]Object, 2, 3)
+		children[0] = Object{Kind: IntegerKind, Value: int64(1)}
+		children[1] = Object{Kind: IntegerKind, Value: int64(2)}
+		source, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key := Object{Kind: LiteralNameKind, Value: "staged"}
+		if err := source.Put(key, Object{Kind: ArrayKind, Children: children}); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatal(err)
+		}
+		sourceValue, found, err := source.Get(key)
+		if err != nil || !found {
+			t.Fatalf("Get source: found=%v err=%v", found, err)
+		}
+		destinationValue, found, err := destination.Get(key)
+		if err != nil || !found {
+			t.Fatalf("Get destination: found=%v err=%v", found, err)
+		}
+		oldBacking := &sourceValue.Children[0]
+		if oldBacking != &destinationValue.Children[0] {
+			t.Fatal("CopyFrom did not preserve initial Children backing storage")
+		}
+
+		// Consume the single spare slot while both headers still share storage.
+		sourceValue.Children = append(sourceValue.Children, Object{Kind: IntegerKind, Value: int64(3)})
+		destinationValue.Children = destinationValue.Children[:3]
+		if got := destinationValue.Children[2].Value; got != int64(3) {
+			t.Fatalf("destination did not observe in-capacity append: %#v", got)
+		}
+
+		// The next append exceeds capacity and must allocate a new backing array.
+		destinationValue.Children = append(destinationValue.Children, Object{Kind: IntegerKind, Value: int64(4)})
+		if len(destinationValue.Children) != 4 || len(sourceValue.Children) != 3 {
+			t.Fatalf("lengths after one-sided growth source=%d destination=%d", len(sourceValue.Children), len(destinationValue.Children))
+		}
+		if &destinationValue.Children[0] == oldBacking {
+			t.Fatal("destination retained old backing storage after capacity overflow")
+		}
+		if &sourceValue.Children[0] != oldBacking {
+			t.Fatal("source unexpectedly detached during destination growth")
+		}
+		if got := sourceValue.Children[2].Value; got != int64(3) {
+			t.Fatalf("old shared backing slot changed after destination reallocation: %#v", got)
+		}
+
+		destinationValue.Children[0].Value = int64(40)
+		sourceValue.Children[0].Value = int64(10)
+		if got := destinationValue.Children[0].Value; got != int64(40) {
+			t.Fatalf("destination mutation lost after detachment: %#v", got)
+		}
+		if got := sourceValue.Children[0].Value; got != int64(10) {
+			t.Fatalf("source mutation lost on old backing: %#v", got)
+		}
+		if got := destinationValue.Children[2].Value; got != int64(3) {
+			t.Fatalf("destination lost copied old slot after detachment: %#v", got)
+		}
+	})
+
 }
 
 
