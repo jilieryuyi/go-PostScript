@@ -4637,3 +4637,13 @@
 - Prior Go CI Run #2214 failed before exposing any job steps; logs are unavailable (artifact/log endpoint returned BlobNotFound). This failure does not block the increment.
 
 - Increment 485 CI follow-up: Go CI Run #2217 and Runner Diagnostic #1831 both completed with failure. Their job records expose no steps or logs (logs_url is null); cause remains undiagnosed and is not evidence of a test assertion failure. Continue independent work.
+
+
+### Increment 486 — VM String putinterval overlap and failure atomicity
+- Added TestStringPutIntervalOverlappingViewsUsesSourceSnapshot to vm/vm_test.go.
+- Covered forward and backward overlapping source/destination views over shared String backing storage, with ReadOnly source views.
+- Added TestStringPutIntervalReadOnlyDestinationIsAtomic to verify error propagation, operand preservation, and unchanged destination content.
+- Plan archived at docs/plans/2026-12-19-vm-string-putinterval-overlap-increment-486.md.
+- Test-only increment; no new test file and no production changes.
+- Local gofmt, go test ./vm, and go test ./... have not been executed; validation remains unverified.
+- CI will be queried after commit; CI failures do not block independent work.
