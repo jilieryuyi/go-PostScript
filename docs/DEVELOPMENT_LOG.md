@@ -1,3 +1,13 @@
+## 2026-12-18 — Parser resolver public-entry integration test
+
+- 审查 `ParseSourceWithSystemNameResolver` 的完整调用链：Parser API → `lexer.NewWithSystemNameResolver` → 二进制系统名称 token → AST atom。
+- Lexer 已分别覆盖 145/146 两种系统名称 token 的解析；Parser 公开入口原先只有普通 source、空输入、词法错误和语法错误端到端测试，没有验证 resolver 属性穿透。
+- 在原有 `parser/parser_test.go` 增加 `TestParseSourceWithSystemNameResolverPreservesNameAttributes`：resolver 将索引 0/1 映射为 add/currentfile，验证 145 得到 literal name 且不可执行，146 得到 executable name 且可执行。
+- 代码提交：`34bcbb4d47cbd4793aae213c81fe36f7358e73f5`；没有新增测试文件或修改生产逻辑。测试尚未执行，不宣称通过或覆盖率提升。
+- 基线 Go CI Run `50276578171`（#1569）Job `155071941338` 与 Runner Diagnostic Job `155071939407` 均无可用 steps。不能据此判断源码测试失败。
+- 增量计划：`docs/plans/2026-12-18-development-increment-02.md`。Lexer/Parser 覆盖率继续标记为未测量，100% 未验收。
+
+
 ## 2026-12-18 — Go CI Run #1357
 
 - 测试提交 `fc59ed7da7ab634f5dec36034e6057f4bcac81f6` 对应 Go CI Run #1357（`50244910903`），Job `154966110677` failure。
