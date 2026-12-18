@@ -7081,3 +7081,46 @@ func TestDictionaryCopyFromOverlappingStorageMalformedSourceIsAtomic(t *testing.
 		t.Fatal("failed CopyFrom changed original overlapping slice headers or storage")
 	}
 }
+
+
+func TestDictionaryCopyFromOverlappingStorageCapacityFailureIsAtomicAndRetryable(t *testing.T) {
+	destination, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	source, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	key := func(name string) Object { return Object{Kind: LiteralNameKind, Value: name} }
+	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
+	entry := func(name string, n int64) Entry { return Entry{Key: key(name), Value: value(n)} }
+	sharedBacking := make([]Entry, 3, 6)
+	sharedBacking[0] = entry("destination-only", 1)
+	sharedBacking[1] = entry("shared", 2)
+	sharedBacking[2] = entry("source-only", 3)
+	destination.entries = sharedBacking[:2]
+	source.entries = sharedBacking[1:3]
+	beforeDestination := destination.Entries()
+	beforeSource := source.Entries()
+	beforeBacking := append([]Entry(nil), sharedBacking...)
+	if err := destination.CopyFrom(source); err == nil || !strings.Contains(err.Error(), "requires 3 entries") {
+		t.Fatalf("CopyFrom overlapping capacity error = %v, want three-entry capacity error", err)
+	}
+	if !reflect.DeepEqual(destination.Entries(), beforeDestination) {
+		t.Fatalf("destination changed after capacity failure: got %#v want %#v", destination.Entries(), beforeDestination)
+	}
+	if !reflect.DeepEqual(source.Entries(), beforeSource) {
+		t.Fatalf("source changed after capacity failure: got %#v want %#v", source.Entries(), beforeSource)
+	}
+	if !reflect.DeepEqual(sharedBacking, beforeBacking) {
+		t.Fatalf("shared backing changed after capacity failure: got %#v want %#v", sharedBacking, beforeBacking)
+	}
+	destination.capacity = 3
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom after capacity increase: %v", err)
+	}
+	want := []Entry{entry("destination-only", 1), entry("shared", 2), entry("source-only", 3)}
+	if got := destination.Entries(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("destination after successful retry = %#v want %#v", got, want)
+	}
+	if &destination.entries[0] == &sharedBacking[0] {
+		t.Fatal("successful retry retained overlapping input backing storage")
+	}
+}
