@@ -22,3 +22,8 @@ Strengthen managed Array interval behavior coverage: nested views must share bac
 
 ## Validation policy
 CI failures do not block independent development. Do not claim test success without execution evidence.
+
+## CI follow-up
+- Go CI Run #2224 for implementation commit 1e923515 failed.
+- Runner Diagnostic #1838 also failed.
+- Local gofmt and Go test commands were not executed. No passing test result is claimed and no root cause is inferred.
