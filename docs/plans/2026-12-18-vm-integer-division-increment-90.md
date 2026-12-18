@@ -14,7 +14,7 @@ Complete the next core arithmetic slice with integer quotient and remainder oper
 | P90-04 | Add tests to existing `vm/vm_test.go` | Positive/negative operands, exact division, boundaries, malformed payload and stack effects | Complete (written; execution pending) |
 | P90-05 | Update operator matrix, plan, status and log | Implementation status is not confused with conformance | Complete |
 | P90-06 | Run gofmt, `go test ./...`, race, vet and fuzz | Record only actual execution results | Pending |
-| P90-07 | Check Go CI and Runner Diagnostic | Runner-start failures are infrastructure diagnostics, not test outcomes | Pending |
+| P90-07 | Check Go CI and Runner Diagnostic | Runner-start failures are infrastructure diagnostics, not test outcomes | Complete (checked; runner did not start) |
 | P90-08 | Revisit Lexer / Parser coverage | Independent real profiles each show 100.0% statements | Pending |
 
 ## Semantics
@@ -30,3 +30,9 @@ Complete the next core arithmetic slice with integer quotient and remainder oper
 - `vm/vm_test.go`: added positive/negative quotient and remainder, zero divisor, MinInt64 boundary, malformed payload, type rejection, and stack-preservation cases.
 - Implementation commit `0a9b742`; test commit `e6418c3`.
 - Runtime validation and CI diagnosis remain pending.
+
+
+## CI diagnostic update
+- Go CI `50276578171` and Runner Diagnostic `50276577993` were checked for test commit `e6418c3793ce0fed348153e0b5dc157c7db55002`.
+- Both jobs concluded failure with `steps: null`; no validation step ran. Treat this as a runner/infrastructure failure only.
+- P90-06 remains pending for real gofmt, `go test ./...`, race, vet and fuzz execution. P90-08 remains pending for independent Lexer / Parser coverprofiles at 100.0%.
