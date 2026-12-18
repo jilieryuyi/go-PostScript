@@ -61,7 +61,7 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 		return pushExecutionObjects(stack, value.Children)
 	case object.ArrayKind:
 		if !value.Executable { return stack.Push(value) }
-		if value.Children != nil { return pushExecutionObjects(stack, value.Children) }
+		if value.Children != nil || value.Value == nil { return pushExecutionObjects(stack, value.Children) }
 		if array, ok := value.Value.(*object.Array); ok && array != nil {
 			values, err := array.Values()
 			if err != nil { return err }
@@ -94,9 +94,9 @@ func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, exec
 	return &Interpreter{Context: context, Operators: operators, ExecutionStack: stack}, nil
 }
 
-// Execute runs a sequence of already-converted objects. Procedures are expanded
-// in source order; executable names resolve through the dictionary stack before
-// operator dispatch. This initial interpreter deliberately has no control-flow,
+// Execute runs a sequence of already-converted objects. Procedure literals are
+// pushed as operands; executable names resolve through the dictionary stack, and
+// invoked procedures/executable arrays are scheduled in source order. This initial interpreter has no control-flow,
 // file, or graphics operators yet.
 func (i *Interpreter) Execute(program *object.Program) error {
 	if i == nil || i.Context == nil || i.Operators == nil || i.ExecutionStack == nil {
