@@ -2405,3 +2405,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt 和 Go 测试执行情况待 CI 检查后如实记录。
 
 - Increment 257 CI：Go CI run 50337272211、Runner Diagnostic 50337272251 均失败且 steps=0，测试没有实际执行；本地也无法运行 gofmt/Go 测试，因此不宣称验证通过。
+
+
+### Increment 258 — dictionary copy semantics
+- [x] 新增 `Dictionary.CopyFrom`，在修改目标字典前完成源字典可读性、目标字典可写性及剩余容量预检，避免失败时部分写入。
+- [x] 字典复制会覆盖目标中同名键、追加源字典独有键，并保留目标字典独有键。
+- [x] VM `copy` 支持字典到字典复制，成功后返回目标字典；失败时保留操作数。
+- [x] 在已有 `object/object_test.go` 和 `vm/vm_test.go` 补充测试，没有新建测试文件。
+- [ ] 格式和 Go 测试执行情况待 CI 检查后记录。
