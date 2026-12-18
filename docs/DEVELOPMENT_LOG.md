@@ -1896,3 +1896,10 @@
 - The test checks each token independently materializes a finite cycle, preserves its own source span, and produces distinct AST nodes whose mutation is isolated.
 - No production implementation changes; the test remains in the existing Parser test module.
 - Plan and cumulative records archived. Runtime Go validation remains pending.
+
+
+### Increment 247 — overlapping BOS success/failure isolation
+- Combined the previously separate overlapping-object-table snapshot and malformed-BOS rollback concerns into one sequential parser regression test.
+- The first BOS token materializes a valid integer AST node; the second token uses an overlapping view and contains a malformed integer payload.
+- The test verifies overlapping snapshot storage is preserved, caller-owned storage is detached, the first AST remains intact, and the second failure retains its source position and cursor across repeated attempts.
+- No production code changes; runtime Go validation remains pending.
