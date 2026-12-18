@@ -1120,3 +1120,10 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 - Go CI #1411 and Runner Diagnostic #759 failed with no job steps or logs. No Go test, fuzz, or coverage command was executed according to the available job metadata.
 - L26-06 remains pending; no repeated retry was issued for the no-step jobs.
+
+## 2026-12-18 — Binary object sequence decoder fuzz increment 27
+
+- Added `FuzzDecodeBinaryObjectSequenceRejectsMalformedPayloadsSafely` to the existing `lexer/lexer_test.go`.
+- The target invokes the decoder directly with fuzzed token type, top-level count, header-size metadata, payload bytes, and byte-order flag.
+- Successful decodes are checked for metadata preservation, non-nil results, sufficient object count, and in-range array references.
+- No production code or additional test file was added. Go execution and coverprofiles remain pending.
