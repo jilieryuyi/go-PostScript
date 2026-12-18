@@ -96,6 +96,7 @@ func (d *Dictionary) Put(key, value Object) error {
 	if err := validateDictionaryKey(key); err != nil {
 		return err
 	}
+	key = canonicalDictionaryKey(key)
 	for i := range d.entries {
 		if equalDictionaryKey(d.entries[i].Key, key) {
 			d.entries[i].Value = value
@@ -159,6 +160,7 @@ func (d *Dictionary) CopyFrom(source *Dictionary) error {
 			}
 		}
 		if !replaced {
+			entry.Key = canonicalDictionaryKey(entry.Key)
 			d.entries = append(d.entries, entry)
 		}
 	}
@@ -189,9 +191,7 @@ func (d *Dictionary) Delete(key Object) (Object, bool, error) {
 func validateDictionaryKey(key Object) error {
 	switch key.Kind {
 	case NullKind:
-		if key.Value != nil {
-			return fmt.Errorf("object: null dictionary key has payload %T", key.Value)
-		}
+		return fmt.Errorf("object: null is not a valid dictionary key")
 	case IntegerKind:
 		if _, ok := key.Value.(int64); !ok {
 			return fmt.Errorf("object: integer dictionary key has payload %T", key.Value)
@@ -213,13 +213,45 @@ func validateDictionaryKey(key Object) error {
 			return fmt.Errorf("object: %s dictionary key has payload %T", key.Kind, key.Value)
 		}
 	case EncodedNameKind:
-		if _, ok := key.Value.(lexer.EncodedSystemName); !ok {
+		encoded, ok := key.Value.(lexer.EncodedSystemName)
+		if !ok {
 			return fmt.Errorf("object: encoded-name dictionary key has payload %T", key.Value)
+		}
+		if _, ok := (lexer.PLRMSystemNameTable{}).ResolveSystemName(encoded.Index); !ok {
+			return fmt.Errorf("object: encoded-name dictionary key index %d is not defined by the PostScript system-name table", encoded.Index)
 		}
 	default:
 		return fmt.Errorf("object: dictionary key kind %s is not supported as a scalar key", key.Kind)
 	}
 	return nil
+}
+
+// dictionaryName returns the character sequence represented by a string or
+// name object. PostScript dictionary lookup converts strings to names, and
+// name literal/executable attributes do not participate in identity.
+func dictionaryName(key Object) (string, bool) {
+	switch key.Kind {
+	case StringKind, NameKind, LiteralNameKind, ImmediateNameKind:
+		value, ok := key.Value.(string)
+		return value, ok
+	case EncodedNameKind:
+		encoded, ok := key.Value.(lexer.EncodedSystemName)
+		if !ok {
+			return "", false
+		}
+		return (lexer.PLRMSystemNameTable{}).ResolveSystemName(encoded.Index)
+	default:
+		return "", false
+	}
+}
+
+// canonicalDictionaryKey stores string/name aliases as literal names, matching
+// the conversion performed when a PostScript string is used as a dictionary key.
+func canonicalDictionaryKey(key Object) Object {
+	if name, ok := dictionaryName(key); ok {
+		return Object{Kind: LiteralNameKind, Value: name}
+	}
+	return key
 }
 
 // equalIntegerAndReal compares an integer and a real without rounding the
@@ -236,6 +268,11 @@ func equalIntegerAndReal(integer int64, real float64) bool {
 }
 
 func equalDictionaryKey(left, right Object) bool {
+	leftName, leftIsName := dictionaryName(left)
+	rightName, rightIsName := dictionaryName(right)
+	if leftIsName || rightIsName {
+		return leftIsName && rightIsName && leftName == rightName
+	}
 	if left.Kind == IntegerKind && right.Kind == RealKind {
 		integer, integerOK := left.Value.(int64)
 		real, realOK := right.Value.(float64)
