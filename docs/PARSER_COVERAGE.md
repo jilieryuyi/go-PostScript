@@ -817,3 +817,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - Go CI #1413 / Runner Diagnostic #779 均无 job steps、无 logs、无 coverage artifacts；没有 Go tests 或 fuzz 实际执行证据。
 - Lexer / Parser 语句覆盖率仍未测量，100% 未验收；不重复重试无步骤 Job。
+
+## 2026-12-18 — PostScript name escape decoder fuzz increment 29
+
+- 新增 name decoder 级 fuzz target，针对任意字节序列验证普通字节保留、`#xx` 十六进制转义解码，以及截断 / 非十六进制转义的错误处理。
+- 使用独立参考算法作为成功结果 oracle，测试保留在 `lexer/lexer_test.go`。
+- Fuzz 尚未执行；没有 coverprofile，不据此推断覆盖率提升或宣称 100% 达标。
