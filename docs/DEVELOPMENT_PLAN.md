@@ -1447,3 +1447,4 @@ go test -cover ./...
 - P86-06：待执行 gofmt、`go test ./...`、race、vet、fuzz 和 Lexer/Parser coverprofile。
 - P86-07：待检查最新 Go CI / Runner Diagnostic。
 - 限制：cvrs 当前明确支持整数；cvs 暂支持标量及字符串，不伪造复合对象打印格式。
+- P86-07：已检查 Go CI `50275065948` / Runner Diagnostic `50275066077`，均未启动 Runner；P86-06 待网络恢复后执行完整 Go 验证和 Lexer/Parser 覆盖率。
