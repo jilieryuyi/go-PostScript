@@ -4718,3 +4718,12 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 492 CI: Go CI #2226 and Runner Diagnostic #1840 failed for implementation commit 6eaeba8c. Local formatting and Go tests were not executed; cause is not inferred.
+
+
+### Increment 493 — Array putinterval integer boundary atomicity
+- Added TestArrayPutIntervalInvalidIntegerBoundariesAreAtomic to vm/vm_test.go.
+- Covers negative start, maximum int64 start, and source-too-long destination range for managed and inline arrays.
+- Verifies failure preserves the three operands and all destination values.
+- No production changes and no new test file.
+- Plan: docs/plans/2026-12-19-vm-array-putinterval-integer-boundaries-increment-493.md.
+- Local gofmt and Go tests have not been executed; CI pending.
