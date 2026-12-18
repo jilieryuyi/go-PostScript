@@ -2625,3 +2625,14 @@
 - Go CI run 50359482493 and Runner Diagnostic run 50359482538 both concluded failure.
 - Jobs 155357483333 and 155357482365 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
 - Local gofmt, focused object test, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
+
+
+### Increment 311 — Dictionary snapshot and copy isolation
+- Audited existing Entries, CopyFrom, and dictionary storage tests; no direct mutation-isolation regression was present.
+- Added `TestDictionaryEntriesReturnsDetachedSnapshot` to existing `object/object_test.go`. It mutates/reorders/appends the returned snapshot, then mutates the dictionary and verifies the two remain independent.
+- Added `TestDictionaryCopyFromKeepsSourceAndDestinationStorageIndependent`, covering source replacement/deletion and destination replacement/append after CopyFrom.
+- Assertions use scalar values and establish entry-slice isolation only, not deep cloning of mutable Object.Value payloads.
+- No production code or additional test file was changed.
+- Plan: `docs/plans/2026-12-19-dictionary-snapshot-copy-isolation-increment-311.md`.
+- Test commit: `9b600aa651e1873b04a833b0a20432a5f5ee6ba2`.
+- Validation: local gofmt, focused object tests, and `go test ./...` have not been executed and remain unverified.
