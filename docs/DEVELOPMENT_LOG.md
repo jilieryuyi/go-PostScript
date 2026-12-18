@@ -1415,3 +1415,10 @@
 - Assertions cover shared element-address identity, exact cloned cycle edges, unique sequence clone identity, and detachment from source header/table mutations.
 - No production code change and no new test file. Plan: docs/plans/2026-12-18-parser-cross-token-bos-alias-cycles-increment-208.md.
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
+
+
+### Increment 208 — CI failure diagnostics
+
+- Runner Diagnostic Run 50320076379 (#1381), Job 155220307036, and Go CI Run 50320076371 (#1767), Job 155220307647, completed with failure.
+- The Jobs API returned steps: null and logs_url: null for both jobs. No actionable step-level failure or Go test output was available.
+- Local gofmt and Go tests were not executed; test status remains unverified. CI failure does not block further development.
