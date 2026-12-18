@@ -3982,3 +3982,5 @@
 - Change is limited to object/object_test.go; no production code change and no new test file.
 - Archive: docs/plans/2026-12-19-object-dictionary-copy-overlap-capacity-retry-increment-423.md.
 - gofmt, focused object tests, and go test ./... have not been executed; validation remains unverified.
+
+- [x] Push CI 已检查：Go CI Run 50393294547 与 Runner Diagnostic Run 50393294551 均 completed/failure；Go CI Job 155476626683、Runner Job 155476626039 均 steps=null，未取得 Go 测试日志。无法判断测试是否执行或失败原因；gofmt/本地测试仍未验证。CI 故障不阻塞后续开发。
