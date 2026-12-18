@@ -2018,3 +2018,11 @@
 - Go formatting/test execution remains pending CI runner availability.
 
 - Increment 261 validation: Go CI run 50339456143 and Runner Diagnostic 50339456072 both failed with zero job steps. No tests ran. Local container has Go 1.23.2 but no repository checkout, so gofmt/go test could not be executed. No pass is claimed.
+
+
+### Increment 262 — operand and dictionary stack depth operators
+- Added and registered `count` and `countdictstack` using the VM's existing stack depth accessors.
+- `count` reports the operand-stack depth before its result is pushed; `countdictstack` reports dictionary-stack depth.
+- Added consolidated regression coverage to the existing `vm/vm_test.go`, including result values and operand preservation when the operand stack is full.
+- No new test file was created. The plan is archived at `docs/plans/2026-12-19-vm-stack-depth-operators-increment-262.md`.
+- Formatting and Go tests have not been executed in this environment; no passing test claim is made.
