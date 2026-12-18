@@ -149,3 +149,13 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 
 - Go CI Run 50327744504 / Job 155246996578 and Runner Diagnostic Run 50327744459 / Job 155246995944 failed with empty step arrays and no actionable logs.
 - Local execution and coverage remain unverified; no passing test result or coverage percentage is claimed.
+
+
+## Increment 229 — BOS maximum String/Name lengths
+
+- [x] Added `TestLexBOSExtremeStringAndNameLengthBoundaries`.
+- [x] Tests maximum String length 65535 and maximum positive signed Name length 32767.
+- [x] For both types, checks exact-fit payload acceptance and one-byte-short rejection.
+- [x] Covers BOS token types 128–131 and verifies decoded byte lengths, content, token boundary, and BOS-positioned errors.
+- [x] Tests remain in `lexer/lexer_test.go`; no new test file.
+- [ ] Local gofmt, tests, and coverage remain unverified.
