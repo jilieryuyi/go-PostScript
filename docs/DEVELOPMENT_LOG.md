@@ -543,3 +543,5 @@
 - Plan: `docs/plans/2026-12-18-lexer-coverage-increment-133.md`.
 - Test commits: `fb62514909e36e2035d5ebb5a759064343371b5d`, `ee1dd36dfc28a86687caaec7cd37c34f1b3fc728`.
 - Formatting, focused tests, full suite, and independent coverage remain pending; 100.0% Lexer / Parser coverage remains unmeasured.
+
+- Follow-up verification: Go 1.23.2 is installed (module declares Go 1.22), but local source checkout remains unavailable because github.com DNS resolution fails. Go CI #1661 (run 50298334114, job 155145684632) failed with no steps; job-log retrieval returned NOT_FOUND. Runner Diagnostic #1275 (run 50298334246) also failed. No test or formatting success is claimed.
