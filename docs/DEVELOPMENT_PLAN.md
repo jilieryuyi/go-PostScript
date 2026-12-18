@@ -586,3 +586,23 @@ go test -cover ./...
 | P6-09 | 归档并同步滚动计划/状态/日志 | 已完成 |
 
 静态交叉核对了数字语法、数值溢出、数字 lookalike 名称、名称转义和词法 delimiter/binary introducer 边界；未发现可确认的独立新缺口，因此未添加重复用例。静态审计不等于覆盖率。当前仍未取得 Go 测试输出和 coverprofile。
+
+
+## 增量计划 2026-12-18-07：Parser Token → AST 边界
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-07.md`
+
+| 编号 | 工作项 | 状态 |
+| --- | --- | --- |
+| P7-01 | 核对 main HEAD 与 CI 最新运行 | 已完成 |
+| P7-02 | 审计顶层 EOF / Token 流边界 | 已完成（静态） |
+| P7-03 | 审计原子 Token → AST 映射 | 已完成（静态） |
+| P7-04 | 审计复合结构 cursor / depth 语义 | 已完成（静态） |
+| P7-05 | 审计 BOS / Homogeneous Array 特殊入口 | 已完成（静态） |
+| P7-06 | 核对测试集中与重复用例风险 | 已完成 |
+| P7-07 | 取得真实 Go 测试和 coverprofile | 未完成（Runner 未启动） |
+| P7-08 | 根据真实未覆盖语句补测 | 等待 P7-07 |
+| P7-09 | Parser / Lexer 分别达到 100.0% | 未完成、未验收 |
+| P7-10 | 归档计划、状态和日志 | 已完成 |
+
+静态交叉审查未发现可确认的独立新缺口。Parser 测试保持集中在 `parser/parser_test.go`。主 CI 和备用 Runner 未启动执行步骤，故无 Go 测试结果或 coverprofile；不得据静态审查宣称覆盖率达标。
