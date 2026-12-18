@@ -23,7 +23,7 @@ Verify and strengthen the dictionary key contract across object and VM operators
 - [x] Add round-trip coverage for null, integer, real, boolean, string, name, literal-name, immediate-name, and encoded-name scalar keys.
 - [x] Add deletion/capacity-reuse and insertion-order tests, including absent-key deletion.
 - [x] Add VM get/put/known/undef key-contract and mixed-copy failure atomicity tests.
-- [x] Inspect local tool availability and CI: Go 1.23.2 exists but the repository is not checked out in the local container; latest Go CI and Runner Diagnostic both fail with zero steps.
+- [x] Inspect local tool availability and CI: Go 1.23.2 exists but the repository is not checked out in the local container; Go CI run 50338398057 and Runner Diagnostic 50338398077 both fail with zero job steps.
 - [x] Update cumulative plan, log, status, and this plan.
 
 ## Validation
