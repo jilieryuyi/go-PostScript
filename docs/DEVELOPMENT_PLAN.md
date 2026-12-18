@@ -1336,3 +1336,14 @@ go test -cover ./...
 - P76-08：待执行。Go CI `50269113932` 与 Runner Diagnostic `50269113824` 均失败且 job `steps: null`；本地 clone 因无法解析 github.com 失败，尚无 gofmt / go test / race / vet / fuzz 结果。
 - P76-09：待真实 coverprofile；Lexer / Parser 100.0% 语句覆盖率未验收。
 - 可执行名称求值、过程执行、字典运算符及完整 PostScript 数值语义尚未实现。
+
+
+## 增量计划 2026-12-18-77：VM 初步执行循环
+
+归档：`docs/plans/2026-12-18-vm-execution-increment-77.md`
+
+- P77-01 至 P77-06：已完成。新增有界 `ExecutionStack` 与 `Interpreter`；支持对象程序顺序执行、过程展开、可执行名称运算符分派、字典名称查找、字面名称保留及未定义名称错误。测试集中追加到 `vm/vm_test.go`，未创建新的 VM 测试文件。
+- P77-07：待执行 gofmt、`go test ./...`、race、vet 与 fuzz；当前 GitHub 集成环境无法执行本地 Go 命令，不宣称测试通过。
+- P77-08：待检查代码提交触发的 Go CI / Runner Diagnostic；CI 基础设施故障不阻塞后续开发。
+- P77-09：待真实 Lexer / Parser coverprofile，分别达到 100.0% 语句覆盖率后验收。
+- 控制流运算符、字典修改运算符、系统字典初始化、文件与图形执行仍未实现。
