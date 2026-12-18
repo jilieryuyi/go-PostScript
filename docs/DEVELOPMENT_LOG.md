@@ -2591,3 +2591,14 @@
 - Go CI run 50358702779 and Runner Diagnostic run 50358702648 both concluded failure.
 - Jobs 155354758782 and 155354756802 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
 - Local gofmt, focused VM test, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
+
+
+### Increment 309 — Dictionary deletion backing-slot cleanup
+- Audited existing dictionary CRUD, insertion-order, delete/reinsert capacity reuse, and capacity-boundary tests.
+- Added `TestDictionaryDeleteClearsVacatedBackingSlots` to the existing `object/object_test.go`.
+- The regression retains the backing slice and verifies middle deletion clears the old tail slot after shifting, then tail deletion clears its vacated slot.
+- It also verifies unchanged logical capacity, exact length changes, and surviving entry order and values.
+- No production code or additional test file was changed.
+- Plan: `docs/plans/2026-12-19-dictionary-delete-backing-slot-cleanup-increment-309.md`.
+- Test commit: `8258ab608f79bd09f42366e95c3c5dfc2a790d80`.
+- Validation: local gofmt, focused object test, and `go test ./...` have not been executed and remain unverified.
