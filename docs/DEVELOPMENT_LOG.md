@@ -2081,3 +2081,11 @@
 - Formatting and tests are pending actual execution; no passing result is claimed.
 
 - Increment 267 CI inspection: Runner Diagnostic run `50341886699` (job `155296329492`) and Go CI run `50341886708` (job `155296324429`) both failed with empty step lists. No test steps ran; formatting and Go tests remain unverified.
+
+
+### Increment 268 — nested control exits and interpreter recovery
+- Audited nested marker handling and the Execute cleanup defers.
+- Added tests for repeat nested inside loop, nearest-scope stop in nested stopped scopes, error-path backing-array zeroing, restoration of the prior context execution stack, and same-interpreter reuse after an undefined-name error.
+- Confirmed the existing production cleanup implementation already clears pending object slots and restores the prior stack pointer; this increment adds regression coverage without unnecessary production changes.
+- Tests remain in existing vm/vm_test.go. Plan: docs/plans/2026-12-19-vm-nested-control-recovery-increment-268.md.
+- Formatting and tests remain pending actual execution; no pass is claimed.
