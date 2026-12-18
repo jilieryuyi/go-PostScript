@@ -116,3 +116,13 @@
 - 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-106.md`。
 - gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+
+## 2026-12-18 — Parser mixed empty/shared-cycle references with depth retry increment 107
+
+- 扩展既有路径恢复测试，组合空数组兄弟、两个指向同一自循环子图的嵌套 wrapper，以及一个直接循环引用。
+- maxDepth 3 时让 wrapper 路径上的循环闭合节点触发深度错误，逐项验证调用方预置 true/false path entries 完整恢复。
+- 仅提高深度限制至 4，使用同一对象图和 path map 重试；验证空数组保持为空，三个循环路径均有限闭合。
+- 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-107.md`。
+- gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
