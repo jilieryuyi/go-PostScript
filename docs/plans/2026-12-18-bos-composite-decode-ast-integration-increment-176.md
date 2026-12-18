@@ -22,7 +22,7 @@ Verify shared/overlapping character-data offsets and array-record references thr
 - The character-data area contains `abcd`; expected AST children are string `abcd`, literal name `cd`, and nested array `[42]`.
 - Exercises BOS token variants 128, 129, 130, and 131.
 - Uses the existing `bosParserObject` helper and `ParseSource`; no production code changes or new test files.
-- Test commit: `cf527b21c37f8cb9f57db3f63f80233ff9da28a8`.
+- Test commit: `cf527b21c37f8cb9f57db3f63f80233ff9da28a8`; style cleanup: `c97fd847598f46393f372e6ec7d2c39d6fab5c4e`.
 
 ## Verification
 The GitHub editing connector does not execute Go commands. gofmt, focused Parser tests, full tests, race/vet, and coverage remain unverified; no pass is claimed.
