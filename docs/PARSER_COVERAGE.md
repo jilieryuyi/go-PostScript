@@ -442,3 +442,10 @@ undefinedundefinedundefined
 - [x] Added public `ParseSourceWithSystemNameResolver` coverage for system-name records nested beneath a Type 9 array reference.
 - [x] Verifies resolver traversal order and distinct Type 3 executable, Type 3 literal, and Type 6 AST semantics.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+## Increment 243 — shared nested BOS name resolver occurrences
+- [x] Added public `ParseSourceWithSystemNameResolver` coverage for one Type 3 name object referenced through two nested Type 9 array paths.
+- [x] Verifies per-occurrence resolver invocation for the same object index and distinct resolved AST values.
+- [x] Verifies executable Name semantics are preserved on both paths.
+- [ ] Runtime execution and coverage measurement remain unverified.
