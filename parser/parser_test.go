@@ -3912,6 +3912,24 @@ func TestNewPreservesSharedBinarySequenceIdentityAcrossTokens(t *testing.T) {
 	if first == sequence {
 		t.Fatal("New retained the caller's BinaryObjectSequence pointer")
 	}
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("parse tokens sharing one cloned sequence: %v", err)
+	}
+	if len(program.Nodes) != 2 {
+		t.Fatalf("parsed node count = %d, want 2", len(program.Nodes))
+	}
+	for i, node := range program.Nodes {
+		if node.Kind != ArrayNode || len(node.Children) != 1 ||
+			node.Children[0].Token.Kind != lexer.Integer ||
+			node.Children[0].Token.Value != int64(7) {
+			t.Fatalf("materialized node %d = %#v, want independent array containing integer 7", i, node)
+		}
+	}
+	program.Nodes[0].Children[0].Token.Value = int64(70)
+	if got := program.Nodes[1].Children[0].Token.Value; got != int64(7) {
+		t.Fatalf("materialized ASTs alias through shared token sequence: second leaf = %#v, want 7", got)
+	}
 	sequence.Objects[0].Value = int64(99)
 	if first.Objects[0].Value != int64(7) {
 		t.Fatalf("cloned shared sequence aliases caller Objects: %#v", first.Objects)
