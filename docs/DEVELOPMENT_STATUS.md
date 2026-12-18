@@ -4676,3 +4676,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档：`docs/plans/2026-12-19-vm-dictionary-copy-capacity-recovery-increment-412.md`。
 - [ ] gofmt、VM 定向测试和 `go test ./...` 尚未执行。
 - [x] Push CI 检查：Go CI run 50390087533、Runner Diagnostic run 50390087651 检查时均 queued，job `steps=null`，尚未执行测试；本地 gofmt 与 Go 测试未执行，运行验证未确认。
+
+
+### Increment 413 — Dictionary Copy 空源与重叠键顺序
+- [x] 审查既有单键覆盖、规范化别名、容量边界及溢出测试，避免重复。
+- [x] 扩展既有 TestDictionaryCopyOperatorReplacesAndReturnsDestination，新增空源复制到非空目标场景。
+- [x] 新增多键重叠场景，验证目标已有键保持原顺序、重叠值被覆盖、目标独有键保留、新源键按源顺序追加。
+- [x] 验证 Copy 成功后返回原目标字典。
+- [x] 无生产代码修改、无新增测试文件。
+- [x] 计划归档：docs/plans/2026-12-19-vm-dictionary-copy-empty-source-overlap-order-increment-413.md。
+- [ ] gofmt、VM 定向测试和 go test ./... 尚未执行。
+- [ ] Push CI 待提交后检查。
