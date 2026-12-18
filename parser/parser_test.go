@@ -455,7 +455,7 @@ func TestParseRejectsUnknownTokenKind(t *testing.T) {
 }
 
 func TestParseAllAtomKinds(t *testing.T) {
-	source := `12 1.5 executable /literal //early / (text) /a#20b (a\\nb)`
+	source := `12 1.5 executable /literal //early / (text) /a#20b (a\nb)`
 	program := parseSource(t, source)
 	if len(program.Nodes) != 9 {
 		t.Fatalf("got %d atoms, want 9", len(program.Nodes))
@@ -466,7 +466,7 @@ func TestParseAllAtomKinds(t *testing.T) {
 		}
 	}
 	wantKinds := []lexer.Kind{lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.LiteralName, lexer.String, lexer.LiteralName, lexer.String}
-	wantText := []string{"12", "1.5", "executable", "/literal", "//early", "/", "(text)", "/a#20b", `(a\\nb)`}
+	wantText := []string{"12", "1.5", "executable", "/literal", "//early", "/", "(text)", "/a#20b", `(a\nb)`}
 	wantValues := []any{int64(12), float64(1.5), "executable", "literal", "early", "", "text", "a b", "a\nb"}
 	wantExecutable := []bool{false, false, true, false, false, false, false, false, false}
 	for i, node := range program.Nodes {
