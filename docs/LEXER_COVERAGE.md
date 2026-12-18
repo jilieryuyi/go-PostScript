@@ -102,3 +102,12 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 
 - Go CI Run 50326643262 / Job 155243187453 and Runner Diagnostic Run 50326643184 / Job 155243185820 failed with empty step arrays and no actionable logs.
 - Local execution and coverage remain unverified; no passing test result or coverage percentage is claimed.
+
+
+## Increment 226 — BOS extended top-level count boundaries
+
+- [x] Added `TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountBoundaries`.
+- [x] Exercises the first extended count above the normal-header maximum (256) and the uint16 maximum (65535).
+- [x] Verifies decoded top-level count, object count, total byte length, first/last integer values, token end offset, and EOF offset.
+- [x] Tests remain in `lexer/lexer_test.go`; no new test file.
+- [ ] gofmt, focused/full tests, and coverage have not been executed; coverage remains unmeasured.
