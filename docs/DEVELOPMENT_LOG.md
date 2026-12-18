@@ -3361,3 +3361,11 @@
 - Go CI run 50376454638 and Runner Diagnostic run 50376454787 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed tests and no test output was produced.
 - Classified as runner infrastructure failure, not a code-test result; development continues.
 - Local gofmt, focused object tests, and go test ./... remain unexecuted; runtime validation is unverified.
+
+
+### Increment 365 — Dictionary snapshot stability across copy and key lifecycle
+- Added one grouped test to the existing object/object_test.go; no new test file and no production code changes.
+- Captured Entries snapshots before CopyFrom, after CopyFrom, and after Delete/reinsert; each snapshot is checked against its own values and insertion order after subsequent mutations.
+- Mutating and extending the oldest returned snapshot is verified not to affect later snapshots or the live dictionary.
+- Plan: docs/plans/2026-12-19-dictionary-snapshot-mutation-epochs-increment-365.md.
+- gofmt, focused Dictionary tests, and go test ./... have not been executed in this environment; runtime validation remains unverified.
