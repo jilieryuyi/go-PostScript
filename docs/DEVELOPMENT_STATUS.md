@@ -1669,3 +1669,4 @@
 - 测试集中在 `vm/vm_test.go`，覆盖数组/字符串操作、aload/astore 顺序、两种 copy、roll/index、mark 操作、访问权限、边界和失败时栈保留。
 - 目前尚未实际执行 gofmt、go test、race、vet、fuzz；CI 与本地测试结果待核验。
 - 计划归档：`docs/plans/2026-12-18-vm-arrays-stack-increment-83.md`。
+- Increment 83 CI：Go CI `50272637624` 与 Runner Diagnostic `50272637485` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`），不是源码测试失败证据；本地容器无法连接 GitHub 获取仓库，尚无 gofmt / go test / race / vet / fuzz 结果。
