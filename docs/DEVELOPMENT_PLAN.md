@@ -872,3 +872,14 @@
 - [x] 验证位置按字节计数；复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
 - [x] 计划：`docs/plans/2026-12-18-lexer-nonascii-name-positions-increment-186.md`。
 - [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
+
+
+### Increment 187 — Lexer name boundaries around opaque binary payloads
+
+- [x] 审查已有混合 ASCII / Binary Token 测试，确认缺少三种名称形式与不透明 payload 的组合覆盖。
+- [x] 新增 `TestLexNameBoundariesAroundOpaqueBinaryPayload`，覆盖 executable、literal、immediately evaluated name 紧邻短二进制字符串。
+- [x] payload 包含 `0x80`、斜杠分隔符、`0x9F`，验证全部作为字符串数据保留。
+- [x] 验证原始 Token.Text、token 类型和值、起始 offset、后续 Name 的 byte offset / line / column 及 EOF。
+- [x] 复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-lexer-binary-name-boundaries-increment-187.md`。
+- [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
