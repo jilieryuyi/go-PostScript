@@ -4536,3 +4536,12 @@
 - Test-only change; no new test files and no production changes.
 - Local gofmt and Go tests have not been executed; validation remains unverified.
 - CI status will be checked after the commit and does not block subsequent development.
+
+
+### Increment 476 — Dictionary Array payload replacement and deletion lifetime
+- Added TestDictionaryArrayPayloadSurvivesReplaceAndDelete to the existing object/object_test.go.
+- Covered retained Entries/Get references after replacement, old/new Array isolation, Delete return identity and post-delete lifetime, and ReadOnly enforcement through the retained reference.
+- Plan archived at docs/plans/2026-12-19-dictionary-array-payload-replace-delete-lifetime-increment-476.md.
+- Test-only change; no new test files and no production changes.
+- Local gofmt and Go tests have not been executed; validation remains unverified.
+- CI status will be queried after the commit; CI failure does not block continued development.
