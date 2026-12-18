@@ -192,3 +192,13 @@
 - 覆盖率文件存放在临时目录并在退出时清理；脚本仅依赖 Go 工具链和 POSIX shell 常用工具。
 - 已在容器中通过 `sh -n` Shell 语法检查；尚未执行脚本中的 Go 测试与覆盖率命令。当前容器访问 github.com DNS 失败，GitHub Actions runner jobs 也未提供有效步骤日志。不得将 100.0% 标记为已达成。
 - 增量计划：`docs/plans/2026-12-18-coverage-gate-increment-113.md`。
+
+
+## 2026-12-18 — Parser ParseSource lexical error contract increment 114
+
+- 检查 `ParseSource` 词法错误透传路径及既有 `TestParseSourceEndToEnd`；原测试只断言 `*lexer.LexError` 类型。
+- 在原 lexical-error 子测试内补充精确断言：未终止字符串错误的位置为 `Offset:0, Line:1, Column:1`，消息为 `unterminated string`。
+- 测试仍集中在 `parser/parser_test.go`，没有新增测试文件或顶层测试函数。
+- 已对修改片段进行 gofmt 格式核对；尚未对整个仓库运行 gofmt 或 Go 测试。
+- 本地 Go 版本为 1.23.2；尝试 `git ls-remote` 时 github.com DNS 解析失败，无法拉取完整仓库执行测试。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-114.md`。
