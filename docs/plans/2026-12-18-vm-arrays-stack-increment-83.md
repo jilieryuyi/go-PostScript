@@ -17,11 +17,11 @@ Implement the next core PostScript array and operand-stack operators on `main`, 
 ## Tasks
 
 - [x] P83-01: Inspect object.Array / object.String APIs and VM operator conventions.
-- [ ] P83-02: Add shared runtime-array extraction and scalar validation helpers.
-- [ ] P83-03: Implement array, length, get, put, aload, astore.
-- [ ] P83-04: Implement copy, index, roll.
-- [ ] P83-05: Implement mark, cleartomark, counttomark with safe marker lookup.
-- [ ] P83-06: Add success, type, range, access, underflow, and operand-preservation tests.
+- [x] P83-02: Add shared runtime-array extraction and scalar validation helpers.
+- [x] P83-03: Implement array, length, get, put, aload, astore.
+- [x] P83-04: Implement copy, index, roll.
+- [x] P83-05: Implement mark, cleartomark, counttomark with safe marker lookup.
+- [x] P83-06: Add success, type, range, access, underflow, and operand-preservation tests.
 - [ ] P83-07: Run gofmt, go test ./..., race, vet, targeted fuzz, and lexer/parser coverprofiles.
 - [ ] P83-08: Inspect Go CI and Runner Diagnostic; infrastructure failures do not block development.
 
