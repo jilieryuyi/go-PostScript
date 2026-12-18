@@ -1607,3 +1607,11 @@
 - 可执行名称优先分派现有运算符，否则通过 DictionaryStack 查找；字面名称直接压入操作数栈，未定义名称返回 ErrUndefinedName。
 - 测试追加至既有 `vm/vm_test.go`，未新增 VM 测试文件；增量计划归档为 `docs/plans/2026-12-18-vm-execution-increment-77.md`。
 - 当前环境未执行 gofmt / go test / race / vet / fuzz；不宣称测试通过。Lexer / Parser 100% 覆盖率仍待真实 coverprofile 验收。
+
+
+## 2026-12-18 — VM dictionary operators increment 78
+
+- 扩展 `vm/operator.go`：新增 `dict`、`def`、`begin`、`end`、`currentdict`、`load` 六个标准字典运算符。
+- `def` 在当前字典写入字面名称键；`begin` / `end` 操作字典栈；`load` 执行字典栈查找；无效参数校验失败时保留操作数。
+- 测试集中追加到既有 `vm/vm_test.go`，未增加测试文件；计划归档 `docs/plans/2026-12-18-vm-dictionary-increment-78.md`。
+- 未执行本地 gofmt / go test / race / vet / fuzz / coverprofile；不宣称测试通过。Lexer / Parser 100% 语句覆盖率仍待真实 profile。
