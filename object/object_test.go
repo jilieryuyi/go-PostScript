@@ -917,3 +917,53 @@ func TestDictionaryCopyFromKeepsSourceAndDestinationStorageIndependent(t *testin
 		t.Fatalf("destination entries after independent mutations = %#v", got)
 	}
 }
+
+func TestDictionaryRealKeysHandleInfinityAndAdjacentFloats(t *testing.T) {
+	dictionary, err := NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	positiveInfinity := Object{Kind: RealKind, Value: math.Inf(1)}
+	negativeInfinity := Object{Kind: RealKind, Value: math.Inf(-1)}
+	lower := Object{Kind: RealKind, Value: float64(1)}
+	upper := Object{Kind: RealKind, Value: math.Nextafter(1, math.Inf(1))}
+
+	keys := []Object{positiveInfinity, negativeInfinity, lower, upper}
+	for i, key := range keys {
+		if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(i + 1)}); err != nil {
+			t.Fatalf("Put key %v: %v", key.Value, err)
+		}
+	}
+	if dictionary.Len() != len(keys) {
+		t.Fatalf("dictionary length = %d, want %d", dictionary.Len(), len(keys))
+	}
+
+	for i, key := range keys {
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got.Value != int64(i+1) {
+			t.Fatalf("Get key %v = %#v, found=%v, err=%v", key.Value, got, found, err)
+		}
+	}
+
+	if err := dictionary.Put(positiveInfinity, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatalf("replace positive infinity: %v", err)
+	}
+	if dictionary.Len() != len(keys) {
+		t.Fatalf("replacement changed dictionary length to %d", dictionary.Len())
+	}
+	if got, found, err := dictionary.Get(positiveInfinity); err != nil || !found || got.Value != int64(10) {
+		t.Fatalf("positive infinity after replacement = %#v, found=%v, err=%v", got, found, err)
+	}
+
+	if _, found, err := dictionary.Delete(upper); err != nil || !found {
+		t.Fatalf("delete upper adjacent float found=%v, err=%v", found, err)
+	}
+	if got, found, err := dictionary.Get(lower); err != nil || !found || got.Value != int64(3) {
+		t.Fatalf("lower adjacent float after upper deletion = %#v, found=%v, err=%v", got, found, err)
+	}
+	if _, found, err := dictionary.Get(upper); err != nil || found {
+		t.Fatalf("upper adjacent float remains after deletion: found=%v, err=%v", found, err)
+	}
+}
+
