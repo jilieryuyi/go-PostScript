@@ -1347,3 +1347,14 @@ go test -cover ./...
 - P77-08：待检查代码提交触发的 Go CI / Runner Diagnostic；CI 基础设施故障不阻塞后续开发。
 - P77-09：待真实 Lexer / Parser coverprofile，分别达到 100.0% 语句覆盖率后验收。
 - 控制流运算符、字典修改运算符、系统字典初始化、文件与图形执行仍未实现。
+
+
+## 增量计划 2026-12-18-78：VM 字典运算符
+
+归档：`docs/plans/2026-12-18-vm-dictionary-increment-78.md`
+
+- P78-01 至 P78-06：已完成。标准运算符新增 `dict` / `def` / `begin` / `end` / `currentdict` / `load`；支持字典创建、当前字典定义、字典栈作用域、当前字典读取和字典名称加载。测试追加到 `vm/vm_test.go`。
+- P78-07：待执行 gofmt、`go test ./...`、race、vet 与 fuzz；当前环境未提供实际 Go 命令执行结果。
+- P78-08：待检查 Go CI / Runner Diagnostic；Runner 基础设施失败不阻塞开发。
+- P78-09：待真实 Lexer / Parser coverprofile，目标均为 100.0% 语句覆盖率。
+- 自动初始化 systemdict / userdict、store / where、访问权限检查和完整 PLRM 字典语义仍待实现。
