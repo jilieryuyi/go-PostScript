@@ -2203,3 +2203,12 @@
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
 
 - Increment 278 CI inspection: Go CI run `50345764908` (job `155309803685`) and Runner Diagnostic run `50345765130` (job `155309802957`) both failed with no steps or job log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
+
+### Increment 279 — nested repeat with dynamic executable arrays
+- Audited the control-flow and executable-array test matrix. Nested repeat and executable arrays were tested separately, but no end-to-end case combined nested repeat scopes with an executable array backed by a runtime `object.Array`.
+- Added a nested repeat regression with an executable array that pushes an increment and invokes `add`; the accumulator verifies source order and execution on each nested iteration.
+- Verified the final result is 4, the operand stack contains only that result, and the execution stack is empty.
+- Tests remain in `vm/vm_test.go`; no new test file.
+- Plan: `docs/plans/2026-12-19-vm-nested-repeat-executable-array-increment-279.md`.
+- Test commit: `15ebe885eafc5429440fe675af30e34cdede7754`.
+- gofmt and Go tests have not yet been executed; no passing result is claimed.
