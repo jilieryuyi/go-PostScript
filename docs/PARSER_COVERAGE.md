@@ -990,3 +990,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 新增 TestCloneTokenValueDetachesEmptyBytePayloadInZeroLengthObjectTail，覆盖 BOS Objects len=0/cap=1 隐藏记录中的非 nil、len=0、cap>0 byte payload，验证克隆容量及底层存储隔离。
 - 无生产代码改动，无新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser interior empty slice views increment 57
+
+- 新增 TestCloneTokenValuePreservesInteriorEmptyViews，覆盖 interior offset 的空 []any / []byte 视图先于 wider view 被发现时，偏移与共享克隆 backing 的保留行为。
+- 无生产代码改动，无新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
