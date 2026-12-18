@@ -2201,3 +2201,5 @@
 - Plan: `docs/plans/2026-12-19-vm-control-scope-budget-boundaries-increment-278.md`.
 - Test commit: `b9f92d192885289b5a8db51dd55934aec67cdf58`.
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
+
+- Increment 278 CI inspection: Go CI run `50345764908` (job `155309803685`) and Runner Diagnostic run `50345765130` (job `155309802957`) both failed with no steps or job log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
