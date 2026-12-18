@@ -2079,3 +2079,5 @@
 - Asserted normal control-scope completion clears the execution stack. Tests remain in existing `vm/vm_test.go`.
 - Plan: `docs/plans/2026-12-19-vm-control-scope-execstack-increment-267.md`.
 - Formatting and tests are pending actual execution; no passing result is claimed.
+
+- Increment 267 CI inspection: Runner Diagnostic run `50341886699` (job `155296329492`) and Go CI run `50341886708` (job `155296324429`) both failed with empty step lists. No test steps ran; formatting and Go tests remain unverified.
