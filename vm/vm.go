@@ -139,6 +139,8 @@ func (s *DictionaryStack) Find(name object.Object) (*object.Dictionary, bool, er
 type ExecutionContext struct {
 	OperandStack    *OperandStack
 	DictionaryStack *DictionaryStack
+	SystemDictionary *object.Dictionary
+	UserDictionary *object.Dictionary
 	budget          uint64
 	steps           uint64
 }
@@ -166,5 +168,43 @@ func (c *ExecutionContext) Tick() error {
 	if c == nil { return fmt.Errorf("vm: nil execution context") }
 	if c.steps >= c.budget { return ErrExecutionLimit }
 	c.steps++
+	return nil
+}
+
+
+// InitializeDictionaries creates the standard systemdict/userdict pair and
+// places them on the dictionary stack in lookup order. It is idempotent only
+// after successful initialization; a non-empty stack is rejected to avoid
+// silently changing caller-defined scopes.
+func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) error {
+	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
+		return fmt.Errorf("vm: incomplete execution context")
+	}
+	if operators == nil { return fmt.Errorf("vm: nil operator registry") }
+	if c.SystemDictionary != nil || c.UserDictionary != nil {
+		return fmt.Errorf("vm: dictionaries already initialized")
+	}
+	if c.DictionaryStack.Len() != 0 {
+		return fmt.Errorf("vm: cannot initialize dictionaries on a non-empty dictionary stack")
+	}
+	if c.DictionaryStack.limit < 2 {
+		return fmt.Errorf("vm: dictionary stack limit %d cannot hold systemdict and userdict", c.DictionaryStack.limit)
+	}
+	names := operators.Names()
+	system, err := object.NewDictionary(len(names))
+	if err != nil { return err }
+	user, err := object.NewDictionary(1024)
+	if err != nil { return err }
+	for _, name := range names {
+		key := object.Object{Kind: object.LiteralNameKind, Value: name}
+		value := object.Object{Kind: object.OperatorKind, Value: name}
+		if err := system.Put(key, value); err != nil { return err }
+	}
+	if err := c.DictionaryStack.Push(system); err != nil { return err }
+	if err := c.DictionaryStack.Push(user); err != nil {
+		_, _ = c.DictionaryStack.Pop()
+		return err
+	}
+	c.SystemDictionary, c.UserDictionary = system, user
 	return nil
 }
