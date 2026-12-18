@@ -351,3 +351,14 @@
 - Runner Diagnostic Run `50295495009` (#1263), Job `155136086220`: failure; job steps were null and the separate steps query returned an empty list.
 - Combined commit status returned no checks. No Go command output or test log was available; this does not establish test pass/failure.
 - CI runner diagnostics do not block the next implementation increment.
+
+
+## 2026-12-18 — Parser BOS boundary metadata acceptance increment 123
+
+- Audited the increment 122 malformed-record tests and existing BOS happy-path tests.
+- Added six valid boundary cases covering Type 2 maximum scale 31, Type 3 / Type 6 resolved-name 0xffff sentinels, encoded Type 3 literal/executable references, and Type 6 encoded-name attribute semantics.
+- Assertions cover token kinds, source positions, and executable flags.
+- Reused `parser/parser_test.go`; no additional test file.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-123.md`.
+- Test commit: `7cab233927b522a8376ca461753568faf70f722c`.
+- gofmt, focused tests, full suite, and independent coverage profiles have not been executed. 100.0% remains unmeasured and unaccepted.
