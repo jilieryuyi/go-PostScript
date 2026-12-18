@@ -29,7 +29,7 @@ Complete two core dictionary operators and correct executable-name dispatch so u
 ## Validation and limitations
 
 - Changes are committed directly to main.
-- No local Go execution is available through the current GitHub integration. Tests, formatting, race, vet, fuzz, and coverage are not claimed as passed.
+- Go CI run `50270149860` and Runner Diagnostic `50270149907` failed before job startup (`runner_id: 0`, `steps: []`). This indicates runner infrastructure failure, not a test assertion failure. No local Go execution is available through the current GitHub integration; tests, formatting, race, vet, fuzz, and coverage are not claimed as passed.
 - This increment does not yet bootstrap systemdict/userdict, implement bind/access checks, or provide full PLRM dictionary semantics.
 - Lexer / Parser 100.0% statement coverage remains pending real profile evidence.
 
