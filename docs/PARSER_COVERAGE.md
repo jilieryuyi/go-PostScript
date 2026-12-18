@@ -58,3 +58,12 @@
 - Go CI Run `50289268852` (#1615), Job `155115007489`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
 - Runner Diagnostic Run `50289268794` (#1229), Job `155115006601`: failure; Jobs API returned `steps=null`, `logs_url=null`; separate steps query returned an empty list.
 - No Go test output or coverage artifact is available. The regression remains execution-unverified; Parser/Lexer 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 102 — caller-owned binary reference path marks
+
+- Extended the existing path-restoration test with a caller-prepopulated ancestor mark, a child cycle that closes against that mark, and a later malformed sibling.
+- Verified failure cleanup preserves exactly the caller-owned mark; after repairing the sibling, retry with the same map succeeds, closes the cycle finitely, and materializes integer 17.
+- Reused `parser/parser_test.go`; no new test file or top-level test function; no production code change.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-102.md`.
+- Test execution and Lexer/Parser coverprofiles remain pending; 100.0% statement coverage is not measured or accepted.
