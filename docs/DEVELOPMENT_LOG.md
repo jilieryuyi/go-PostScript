@@ -2602,3 +2602,9 @@
 - Plan: `docs/plans/2026-12-19-dictionary-delete-backing-slot-cleanup-increment-309.md`.
 - Test commit: `8258ab608f79bd09f42366e95c3c5dfc2a790d80`.
 - Validation: local gofmt, focused object test, and `go test ./...` have not been executed and remain unverified.
+
+
+### Increment 309 — CI follow-up
+- Go CI run 50359090076 and Runner Diagnostic run 50359089995 both concluded failure.
+- Jobs 155356121825 and 155356120767 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available; failure cause remains unknown.
+- Local gofmt, focused object test, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
