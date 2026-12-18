@@ -9718,3 +9718,60 @@ func TestParseBOSMixedCharacterRangesAndSourceSpansEndToEnd(t *testing.T) {
 		})
 	}
 }
+
+
+
+// TestParseBOSMixedEmptyAndNonEmptyCharacterObjectsEndToEnd verifies that
+// zero-length records ignore their offsets without disturbing adjacent data.
+func TestParseBOSMixedEmptyAndNonEmptyCharacterObjectsEndToEnd(t *testing.T) {
+	encodings := []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := bosParserObject(5, 0, ^uint32(0), encoding.little)
+			payload = append(payload, bosParserObject(5, 2, 46, encoding.little)...)
+			payload = append(payload, bosParserObject(0x83, 2, 44, encoding.little)...)
+			payload = append(payload, bosParserObject(6, 2, 48, encoding.little)...)
+			payload = append(payload, bosParserObject(5, 0, 0, encoding.little)...)
+			payload = append(payload, 'a', 'b', 'c', 'd', 'e', 'f')
+			source := append([]byte{encoding.tokenType, 5, 0, 50}, payload...)
+
+			program, err := ParseSource(source)
+			if err != nil {
+				t.Fatalf("ParseSource() error = %v", err)
+			}
+			if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+				t.Fatalf("program root = %#v, want one array node", program.Nodes)
+			}
+			children := program.Nodes[0].Children
+			if len(children) != 5 {
+				t.Fatalf("root child count = %d, want 5", len(children))
+			}
+			wants := []struct {
+				kind lexer.Kind
+				value string
+				executable bool
+			}{
+				{kind: lexer.String, value: "", executable: false},
+				{kind: lexer.String, value: "cd", executable: false},
+				{kind: lexer.Name, value: "ab", executable: true},
+				{kind: lexer.ImmediatelyEvaluatedName, value: "ef", executable: false},
+				{kind: lexer.String, value: "", executable: false},
+			}
+			for i, want := range wants {
+				child := children[i]
+				if child.Kind != AtomNode || child.Token.Kind != want.kind || child.Token.Value != want.value || child.Token.Text != want.value || child.Executable != want.executable {
+					t.Errorf("child %d = node %v token %v value %#v text %q executable %v, want %v/%q executable %v", i, child.Kind, child.Token.Kind, child.Token.Value, child.Token.Text, child.Executable, want.kind, want.value, want.executable)
+				}
+			}
+		})
+	}
+}
