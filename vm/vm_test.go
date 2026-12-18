@@ -10864,3 +10864,57 @@ func TestClearOnlyAffectsOperandStackAndPreservesDictionaryScopes(t *testing.T) 
 		t.Fatalf("current dictionary after clear = %p, err %v; want inner scope %p", current, err, inner)
 	}
 }
+
+
+func TestNumericAndLogicalOperatorsRejectIncompleteContexts(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	operators := []string{"add", "sub", "mul", "div", "neg", "abs", "idiv", "mod", "lt", "le", "gt", "ge", "and", "or", "xor", "not"}
+	for _, name := range operators {
+		t.Run(name+"/nil-context", func(t *testing.T) {
+			if err := registry.Execute(name, nil); err == nil {
+				t.Fatalf("%s accepted nil execution context", name)
+			}
+		})
+		t.Run(name+"/missing-stack", func(t *testing.T) {
+			if err := registry.Execute(name, &ExecutionContext{}); err == nil {
+				t.Fatalf("%s accepted missing operand stack", name)
+			}
+		})
+	}
+}
+
+func TestNumericAndLogicalOperatorTypeFailuresPreserveOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		operands []object.Object
+	}{
+		{name: "add", operands: []object.Object{{Kind: object.BooleanKind, Value: true}, {Kind: object.IntegerKind, Value: int64(1)}}},
+		{name: "div", operands: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.StringKind, Value: "zero"}}},
+		{name: "idiv", operands: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.RealKind, Value: float64(2)}}},
+		{name: "lt", operands: []object.Object{{Kind: object.StringKind, Value: "a"}, {Kind: object.StringKind, Value: "b"}}},
+		{name: "and", operands: []object.Object{{Kind: object.BooleanKind, Value: true}, {Kind: object.IntegerKind, Value: int64(1)}}},
+		{name: "not", operands: []object.Object{{Kind: object.StringKind, Value: "bad"}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 1, 10)
+			if err != nil { t.Fatal(err) }
+			for _, operand := range tt.operands {
+				if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute(tt.name, context); err == nil {
+				t.Fatalf("%s accepted invalid operands", tt.name)
+			}
+			if context.OperandStack.Len() != len(tt.operands) {
+				t.Fatalf("%s changed operand depth after type error", tt.name)
+			}
+			for i, want := range tt.operands {
+				got, err := context.OperandStack.Peek(len(tt.operands)-1-i)
+				if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("%s operand %d = %#v, err %v; want %#v", tt.name, i, got, err, want)
+				}
+			}
+		})
+	}
+}
