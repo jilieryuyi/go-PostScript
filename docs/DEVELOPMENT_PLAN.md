@@ -927,3 +927,14 @@ go test -cover ./...
 
 
 - P34-06 验证结果：Go CI #1421（Run 50254562537）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；没有执行 checkout、Go test 或 coverage。继续标记 Pending，不归因于源码。
+
+
+## 增量计划 2026-12-18-35：BOS 空引用尾边界与 Fuzz 种子
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-35.md
+
+- P35-01 至 P35-06、P35-08：已完成（引用区间静态审计、合法尾部空区间接受测试、普通子数组/自引用/尾部空区间 Fuzz 种子、测试集中和计划归档）。
+- P35-07：待执行；需实际运行 Parser tests、Fuzz seeds 并生成 coverprofile。
+- BOS 数组引用采用半开区间；Offset 等于对象数量且 Length 为 0 应被接受，Offset 大于对象数量仍应拒绝。
+- 在既有 parser/parser_test.go 新增直接接受测试，并为 FuzzParserArbitraryTokenStreams 增加 selector 161、172、62 三个可达种子；不新增测试文件、不修改生产代码。
+- Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
