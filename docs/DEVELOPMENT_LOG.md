@@ -1,3 +1,9 @@
+## 2026-12-18 — Increment 85 CI 复核
+
+- Go CI Run 50284294811（#1599）Job 155098165810 failure；Runner Diagnostic Run 50284295096（#1213）Job 155098166002 failure。
+- 两个 Job 的 Jobs API 均返回 `steps=null`、`logs_url=null`，没有可审计的 Go 命令输出或覆盖率 artifact。
+- 本轮测试代码已提交但未执行验证；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。Runner 故障不阻塞开发推进，也不作为测试通过证据。
+
 ## 2026-12-18 — Parser nested BOS array execution attributes increment 85
 
 - 扩展既有 TestParseBinaryObjectSequencePreservesExecutableAttributes，在 BOS Type 9 对象表中增加两层嵌套数组引用。
