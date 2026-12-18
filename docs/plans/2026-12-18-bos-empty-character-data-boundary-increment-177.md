@@ -13,7 +13,7 @@ Verify that empty BOS strings with deliberately irrelevant offset fields do not 
 | P177-03 | Exercise four BOS token variants | Completed (written) | Token types 128–131 |
 | P177-04 | Assert AST values and kinds | Completed (written) | Empty String, empty String, LiteralName "z" |
 | P177-05 | Keep module tests colocated | Completed | Reuse parser/parser_test.go and bosParserObject; no new test file |
-| P177-06 | Archive plan and update tracking documents | In progress | Plan, roadmap, status, and log committed |
+| P177-06 | Archive plan and update tracking documents | Completed | Plan, roadmap, status, and log committed |
 | P177-07 | Execute Go formatting/tests | Pending | Record only actual execution |
 
 ## Implementation
