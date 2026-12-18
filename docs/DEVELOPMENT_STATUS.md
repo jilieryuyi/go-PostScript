@@ -6005,3 +6005,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：a7c21575641986894b2003f713df9d17d37f4a44。
 
 - Increment 503 CI：Go CI Run 50412247118、Runner Diagnostic Run 50412246652 均失败，steps=null，日志下载 BlobNotFound，根因未知。尝试本地 clone 时 DNS 无法解析 github.com，故 gofmt / go test 未运行，不标记通过。
+
+
+## 2026-12-19 — Increment 504: 复合对象范围边界与别名
+- [x] Array/String PutRange 越界错误信息改为起始位置 + 长度，避免诊断字符串中的 start+length 整数溢出。
+- [x] 增加 Array.PutRange 前向/后向重叠切片测试。
+- [x] 增加 String.PutRange 前向/后向重叠切片测试。
+- [x] 增加 UTF-8 字符串按字节索引修改测试，确认 Len 为字节数。
+- [x] 增加最大 int 索引拒绝且内容不变测试。
+- [x] 增加末尾空区间测试。
+- [ ] gofmt、go test ./object、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-object-composite-range-boundaries-aliasing-increment-504.md。
+- 实现提交：2744df7fb388c02e0ca825beb8deb5887920b08a。
+- 测试提交：42ff6936da68e2a219f1f9af51b73ff7cfef3f06。
