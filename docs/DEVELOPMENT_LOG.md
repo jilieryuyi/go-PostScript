@@ -1,3 +1,9 @@
+## 2026-12-18 — Increment 89 CI 复核
+
+- Runner Diagnostic Run 50285698974（#1217）Job 155102959612 failure；Go CI Run 50285698609（#1603）Job 155102961588 failure。
+- 两个 Job 的 Jobs API 均返回 `steps=null`、`logs_url=null`，没有可审计 Go 命令输出或 coverage artifact。
+- 本轮测试实现完成但未执行验证；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。CI 失败不阻塞后续开发推进，也不作为测试通过证据。
+
 ## 2026-12-18 — BOS 空引用偏移边界增量 89
 
 - 审查已有 BOS 引用边界测试，补充原有 TestParseBinaryArrayReferenceAtEndWithZeroLength 的 table-driven cases，覆盖零长度引用从对象表 offset 0、内部 offset 1、精确末尾 offset 2 开始。
