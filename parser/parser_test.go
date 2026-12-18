@@ -4116,6 +4116,7 @@ func TestBinaryObjectNodeRejectsInvalidLengthMetadata(t *testing.T) {
 		{name: "boolean", object: lexer.BinaryObject{Type: 4, Length: 1, Value: true}, want: "binary boolean object has invalid length metadata"},
 		{name: "string", object: lexer.BinaryObject{Type: 5, Length: 2, Value: "x"}, want: "binary string object has inconsistent length metadata"},
 		{name: "mark", object: lexer.BinaryObject{Type: 10, Length: 1}, want: "binary object type 10 has invalid length metadata"},
+		{name: "array reference length", object: lexer.BinaryObject{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}}, want: "binary array reference length metadata does not match payload"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
