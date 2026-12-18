@@ -4951,3 +4951,12 @@
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
 
 - Increment 512 CI: Go CI Run 50413872311 and Runner Diagnostic Run 50413872305 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local gofmt and Go tests remain unexecuted.
+
+### Increment 513 — Interpreter nested-scope String-key store/undef integration
+- Added TestInterpreterNestedScopeStringKeyStoreUndefRestoresOuterBinding in vm/vm_test.go.
+- Composed interpreter begin/load/store/undef/end using an inner String key and an outer LiteralName alias.
+- Verified load first resolves the inner binding, store updates the nearest inner binding through the String alias, undef removes it through the LiteralName alias, and subsequent lookup resolves the unchanged outer binding.
+- Verified final operand results and exact restoration of the caller's dictionary-stack entries.
+- Reused vm/vm_test.go; no new test file and no production changes.
+- Plan: docs/plans/2026-12-19-interpreter-nested-scope-string-key-store-undef-increment-513.md.
+- Local gofmt and Go tests have not been executed; no test pass is claimed.
