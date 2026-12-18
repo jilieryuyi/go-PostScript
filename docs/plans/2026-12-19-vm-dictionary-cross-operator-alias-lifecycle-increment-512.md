@@ -23,3 +23,5 @@ Do not claim tests passed unless commands execute. CI failures do not block deve
 ## Progress
 - Added TestDictionaryOperatorsComposeAcrossAliasedKeyLifecycle to vm/vm_test.go.
 - No production changes were required; this increment adds a cross-operator regression path.
+
+- CI for test commit 7a5da4eac42f5b6339ef8b6db59fb27e973a4506: Go CI Run 50413872311 and Runner Diagnostic Run 50413872305 both failed. Job records expose steps=null and logs_url=null; root cause is unknown.
