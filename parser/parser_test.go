@@ -11967,3 +11967,90 @@ func TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot(t *t
 		}
 	})
 }
+
+
+// TestBinaryObjectNodeEmptyAdjacentRangesAroundSharedCycle verifies empty
+// end-exclusive ranges and adjacent object slices do not disturb expansion
+// or cycle tracking when multiple roots enter a shared cyclic component.
+func TestBinaryObjectNodeEmptyAdjacentRangesAroundSharedCycle(t *testing.T) {
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
+			{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: 4, Length: 0}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 1, Value: int64(71)},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+		},
+	}
+	start := lexer.Position{Offset: 151, Line: 15, Column: 3}
+	end := lexer.Position{Offset: 173, Line: 15, Column: 25}
+	path := make(map[int]bool)
+
+	t.Run("outer root preserves empty and adjacent siblings", func(t *testing.T) {
+		node, err := binaryObjectNode(seq, 0, path, 1, start, end, 4)
+		if err != nil {
+			t.Fatalf("outer root: %v", err)
+		}
+		if node.Kind != ArrayNode || len(node.Children) != 3 {
+			t.Fatalf("outer root = %#v, want three adjacent children", node)
+		}
+		empty, shared, adjacent := node.Children[0], node.Children[1], node.Children[2]
+		if empty.Kind != ArrayNode || len(empty.Children) != 0 ||
+			empty.Token.Value != (lexer.BinaryArrayReference{Offset: 4, Length: 0}) {
+			t.Fatalf("empty sibling = %#v, want valid zero-length range at sequence end", empty)
+		}
+		if shared.Kind != ArrayNode || len(shared.Children) != 1 ||
+			shared.Children[0].Kind != ArrayNode || len(shared.Children[0].Children) != 2 {
+			t.Fatalf("shared sibling = %#v, want finite shared cycle plus integer sibling", shared)
+		}
+		closure := shared.Children[0].Children[0]
+		leaf := shared.Children[0].Children[1]
+		if closure.Kind != ArrayNode || len(closure.Children) != 0 {
+			t.Fatalf("cycle closure = %#v, want empty finite array", closure)
+		}
+		if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != int64(71) {
+			t.Fatalf("cycle sibling = %#v, want integer 71", leaf)
+		}
+		if adjacent.Kind != AtomNode || adjacent.Token.Kind != lexer.Integer || adjacent.Token.Value != int64(71) {
+			t.Fatalf("adjacent object = %#v, want integer 71", adjacent)
+		}
+		if len(path) != 0 {
+			t.Errorf("reference path after outer root = %#v, want empty", path)
+		}
+	})
+
+	t.Run("empty root at sequence end does not mark later cycle nodes", func(t *testing.T) {
+		empty, err := binaryObjectNode(seq, 1, path, 1, start, end, 4)
+		if err != nil {
+			t.Fatalf("empty root: %v", err)
+		}
+		if empty.Kind != ArrayNode || len(empty.Children) != 0 {
+			t.Fatalf("empty root = %#v, want empty array", empty)
+		}
+		if len(path) != 0 {
+			t.Errorf("reference path after empty root = %#v, want empty", path)
+		}
+	})
+
+	t.Run("direct shared-cycle root expands independently", func(t *testing.T) {
+		direct, err := binaryObjectNode(seq, 2, path, 1, start, end, 4)
+		if err != nil {
+			t.Fatalf("direct shared root: %v", err)
+		}
+		if direct.Kind != ArrayNode || len(direct.Children) != 1 ||
+			direct.Children[0].Kind != ArrayNode || len(direct.Children[0].Children) != 2 {
+			t.Fatalf("direct root = %#v, want shared cycle and integer siblings", direct)
+		}
+		cycleClosure := direct.Children[0].Children[0]
+		leaf := direct.Children[0].Children[1]
+		if cycleClosure.Kind != ArrayNode || len(cycleClosure.Children) != 0 {
+			t.Fatalf("direct cycle closure = %#v, want finite empty array", cycleClosure)
+		}
+		if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != int64(71) {
+			t.Fatalf("direct cycle sibling = %#v, want integer 71", leaf)
+		}
+		if len(path) != 0 {
+			t.Errorf("reference path after direct root = %#v, want empty", path)
+		}
+	})
+}
