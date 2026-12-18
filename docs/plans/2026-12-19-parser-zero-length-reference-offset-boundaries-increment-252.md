@@ -22,4 +22,4 @@ Verify the Parser's handling of externally supplied zero-length Type 9 array ref
 - CI failures are diagnostic and do not block the next increment.
 
 ## Status
-Plan archived before implementation; implementation and validation pending.
+Implementation and documentation archived. Runtime validation remains pending; GitHub Actions failed immediately without usable step-level diagnostics, and a follow-up run for the fixture correction is queued.
