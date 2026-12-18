@@ -786,3 +786,14 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Runner Diagnostic Run `50298691231`（#1276），Job `155146905295`：completed / failure，未返回 steps；日志下载返回 NOT_FOUND。
 - 本地仓库源码仍无法通过 GitHub DNS 克隆取得。
 - gofmt、Lexer 定向测试、`go test ./...` 和独立覆盖率尚未执行；没有将其标记为通过。
+
+## 2026-12-18 Lexer nested string and malformed-string boundaries — Increment 135
+
+- [x] 转义左/右括号不改变字符串嵌套深度；多层未转义括号正确配对。
+- [x] 校验解码值、原始 token 文本、后续 token offset。
+- [x] 对先前 token 后的未终止嵌套字符串和反斜杠后 EOF，校验 LexError 消息及 Offset=9 / Line=2 / Column=3。
+- [x] 复用 lexer/lexer_test.go 的既有测试函数，无新增测试文件或生产代码变更。
+- [x] 计划：docs/plans/2026-12-18-lexer-coverage-increment-135.md。
+- [ ] gofmt、定向测试、完整测试及独立覆盖率待实际执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：0c6ad27cc69cc10a03e5979dd07bf0b481d78aea。
