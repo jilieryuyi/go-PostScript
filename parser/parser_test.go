@@ -5557,3 +5557,50 @@ func TestNewDetachesTokenSliceAndTokenMetadata(t *testing.T) {
 		t.Errorf("parsed token metadata = text %q, start %+v, end %+v; want original metadata", node.Token.Text, node.Token.Start, node.Token.End)
 	}
 }
+
+
+func TestParserCurrentAndEndPositionBoundaries(t *testing.T) {
+	position := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	end := lexer.Position{Offset: 5, Line: 2, Column: 2}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Start: position, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}
+	tests := []struct {
+		name string
+		pos int
+		want lexer.Position
+		ok bool
+	}{
+		{name: "negative cursor", pos: -1, want: end},
+		{name: "first token", pos: 0, want: position, ok: true},
+		{name: "EOF token", pos: 1, want: end, ok: true},
+		{name: "cursor at end", pos: 2, want: end},
+		{name: "cursor beyond end", pos: 3, want: end},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := &Parser{tokens: tokens, pos: tt.pos}
+			token, ok := p.current()
+			if ok != tt.ok {
+				t.Fatalf("current() ok = %t, want %t", ok, tt.ok)
+			}
+			if tt.ok && token.Start != tt.want {
+				t.Errorf("current token start = %+v, want %+v", token.Start, tt.want)
+			}
+			if got := p.endPosition(); got != tt.want {
+				t.Errorf("endPosition() = %+v, want %+v", got, tt.want)
+			}
+			if p.pos != tt.pos {
+				t.Errorf("helpers changed cursor to %d, want %d", p.pos, tt.pos)
+			}
+		})
+	}
+
+	if token, ok := (*Parser)(nil).current(); ok || token != (lexer.Token{}) {
+		t.Errorf("nil parser current() = (%#v, %t), want zero token and false", token, ok)
+	}
+	if got := (&Parser{}).endPosition(); got != (lexer.Position{}) {
+		t.Errorf("empty parser endPosition() = %+v, want zero position", got)
+	}
+}
