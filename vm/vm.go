@@ -1,0 +1,159 @@
+package vm
+
+import (
+	"errors"
+	"fmt"
+
+	"github.com/jilieryuyi/go-PostScript/object"
+)
+
+var (
+	ErrStackUnderflow = errors.New("vm: stack underflow")
+	ErrStackOverflow  = errors.New("vm: stack overflow")
+	ErrExecutionLimit = errors.New("vm: execution budget exhausted")
+	ErrEmptyDictStack = errors.New("vm: dictionary stack is empty")
+)
+
+// OperandStack stores operands in bottom-to-top order.
+type OperandStack struct {
+	values []object.Object
+	limit  int
+}
+
+// NewOperandStack creates a bounded operand stack.
+func NewOperandStack(limit int) (*OperandStack, error) {
+	if limit < 0 {
+		return nil, fmt.Errorf("vm: negative operand stack limit %d", limit)
+	}
+	return &OperandStack{values: make([]object.Object, 0, limit), limit: limit}, nil
+}
+
+func (s *OperandStack) Len() int {
+	if s == nil { return 0 }
+	return len(s.values)
+}
+
+func (s *OperandStack) Limit() int {
+	if s == nil { return 0 }
+	return s.limit
+}
+
+func (s *OperandStack) Push(value object.Object) error {
+	if s == nil { return fmt.Errorf("vm: nil operand stack") }
+	if len(s.values) >= s.limit { return ErrStackOverflow }
+	s.values = append(s.values, value)
+	return nil
+}
+
+func (s *OperandStack) Pop() (object.Object, error) {
+	if s == nil { return object.Object{}, fmt.Errorf("vm: nil operand stack") }
+	if len(s.values) == 0 { return object.Object{}, ErrStackUnderflow }
+	last := len(s.values)-1
+	value := s.values[last]
+	s.values[last] = object.Object{}
+	s.values = s.values[:last]
+	return value, nil
+}
+
+// Peek returns the item depth positions below the top (depth 0 is the top).
+func (s *OperandStack) Peek(depth int) (object.Object, error) {
+	if s == nil { return object.Object{}, fmt.Errorf("vm: nil operand stack") }
+	if depth < 0 || depth >= len(s.values) { return object.Object{}, ErrStackUnderflow }
+	return s.values[len(s.values)-1-depth], nil
+}
+
+// At returns an item by bottom-based index.
+func (s *OperandStack) At(index int) (object.Object, error) {
+	if s == nil { return object.Object{}, fmt.Errorf("vm: nil operand stack") }
+	if index < 0 || index >= len(s.values) { return object.Object{}, ErrStackUnderflow }
+	return s.values[index], nil
+}
+
+func (s *OperandStack) Clear() {
+	if s == nil { return }
+	for i := range s.values { s.values[i] = object.Object{} }
+	s.values = s.values[:0]
+}
+
+// DictionaryStack searches dictionaries from top to bottom.
+type DictionaryStack struct {
+	values []*object.Dictionary
+	limit  int
+}
+
+func NewDictionaryStack(limit int) (*DictionaryStack, error) {
+	if limit < 0 { return nil, fmt.Errorf("vm: negative dictionary stack limit %d", limit) }
+	return &DictionaryStack{values: make([]*object.Dictionary, 0, limit), limit: limit}, nil
+}
+
+func (s *DictionaryStack) Len() int {
+	if s == nil { return 0 }
+	return len(s.values)
+}
+
+func (s *DictionaryStack) Push(dictionary *object.Dictionary) error {
+	if s == nil { return fmt.Errorf("vm: nil dictionary stack") }
+	if dictionary == nil { return fmt.Errorf("vm: cannot push nil dictionary") }
+	if len(s.values) >= s.limit { return ErrStackOverflow }
+	s.values = append(s.values, dictionary)
+	return nil
+}
+
+func (s *DictionaryStack) Pop() (*object.Dictionary, error) {
+	if s == nil { return nil, fmt.Errorf("vm: nil dictionary stack") }
+	if len(s.values) == 0 { return nil, ErrEmptyDictStack }
+	last := len(s.values)-1
+	dictionary := s.values[last]
+	s.values[last] = nil
+	s.values = s.values[:last]
+	return dictionary, nil
+}
+
+func (s *DictionaryStack) Current() (*object.Dictionary, error) {
+	if s == nil || len(s.values) == 0 { return nil, ErrEmptyDictStack }
+	return s.values[len(s.values)-1], nil
+}
+
+func (s *DictionaryStack) Lookup(name object.Object) (object.Object, bool, error) {
+	if s == nil { return object.Object{}, false, fmt.Errorf("vm: nil dictionary stack") }
+	for i := len(s.values)-1; i >= 0; i-- {
+		value, found, err := s.values[i].Get(name)
+		if err != nil { return object.Object{}, false, err }
+		if found { return value, true, nil }
+	}
+	return object.Object{}, false, nil
+}
+
+// ExecutionContext owns the mutable state of one interpreter execution.
+type ExecutionContext struct {
+	OperandStack    *OperandStack
+	DictionaryStack *DictionaryStack
+	budget          uint64
+	steps           uint64
+}
+
+func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*ExecutionContext, error) {
+	operands, err := NewOperandStack(operandLimit)
+	if err != nil { return nil, err }
+	dictionaries, err := NewDictionaryStack(dictionaryLimit)
+	if err != nil { return nil, err }
+	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget}, nil
+}
+
+func (c *ExecutionContext) Steps() uint64 {
+	if c == nil { return 0 }
+	return c.steps
+}
+
+func (c *ExecutionContext) RemainingBudget() uint64 {
+	if c == nil || c.steps >= c.budget { return 0 }
+	return c.budget-c.steps
+}
+
+// Tick accounts for one unit of interpreter work.
+func (c *ExecutionContext) Tick() error {
+	if c == nil { return fmt.Errorf("vm: nil execution context") }
+	if c.steps >= c.budget { return ErrExecutionLimit }
+	c.steps++
+	return nil
+}
