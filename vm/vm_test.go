@@ -9082,6 +9082,10 @@ func TestDictionaryAliasPutOverwriteUndefReinsertSequence(t *testing.T) {
 			if err := context.OperandStack.Push(operand); err != nil { t.Fatalf("push %s: %v", operand.Kind, err) }
 		}
 		if err := registry.Execute(operator, context); err != nil { t.Fatalf("%s: %v", operator, err) }
+	}
+	runConsumed := func(operator string, operands ...object.Object) {
+		t.Helper()
+		run(operator, operands...)
 		if context.OperandStack.Len() != 0 { t.Fatalf("%s left %d operands", operator, context.OperandStack.Len()) }
 	}
 	assertValue := func(want int64) {
@@ -9106,13 +9110,13 @@ func TestDictionaryAliasPutOverwriteUndefReinsertSequence(t *testing.T) {
 		{encoded(false), 30},
 		{canonical, 40},
 	} {
-		run("put", dictObject, step.key, value(step.want))
+		runConsumed("put", dictObject, step.key, value(step.want))
 		assertValue(step.want)
 	}
 
 	// Delete using the executable encoded representation, then prove that a
 	// different alias can reinsert into the same single available slot.
-	run("undef", dictObject, encoded(false))
+	runConsumed("undef", dictObject, encoded(false))
 	if dictionary.Len() != 0 { t.Fatalf("undef left %d entries; want 0", dictionary.Len()) }
 	for _, key := range []object.Object{encoded(true), canonical} {
 		run("known", dictObject, key)
@@ -9121,13 +9125,13 @@ func TestDictionaryAliasPutOverwriteUndefReinsertSequence(t *testing.T) {
 			t.Fatalf("known after undef (%s) = %#v, err=%v; want false", key.Kind, got, err)
 		}
 	}
-	run("put", dictObject, encoded(true), value(50))
+	runConsumed("put", dictObject, encoded(true), value(50))
 	assertValue(50)
 
 	// A second deletion/reinsertion cycle must continue to preserve the
 	// capacity invariant and the single logical key identity.
-	run("undef", dictObject, canonical)
+	runConsumed("undef", dictObject, canonical)
 	if dictionary.Len() != 0 { t.Fatalf("second undef left %d entries; want 0", dictionary.Len()) }
-	run("put", dictObject, canonical, value(60))
+	runConsumed("put", dictObject, canonical, value(60))
 	assertValue(60)
 }
