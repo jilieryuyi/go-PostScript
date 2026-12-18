@@ -111,3 +111,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting/tests not executed; CI pending.
 
 - Batch 16 CI #2224 and diagnostic #1838 failed. Local formatting/tests not run; no pass claimed and no unsupported root-cause attribution.
+
+
+## Batch 17 — Array putinterval overlap semantics
+- [x] Added grouped overlap tests for managed and inline arrays.
+- [x] No production changes or new test file.
+- [ ] Local formatting/tests not executed; CI pending.
