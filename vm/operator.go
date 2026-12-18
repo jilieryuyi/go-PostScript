@@ -1797,6 +1797,13 @@ func operatorCvi(c *ExecutionContext) error {
 		}
 		result = int64(n)
 	case object.StringKind:
+		text, textErr := stringOperand(value, "cvi")
+		if textErr != nil { return textErr }
+		trimmed := strings.TrimSpace(text)
+		if integer, parseErr := strconv.ParseInt(trimmed, 10, 64); parseErr == nil {
+			result = integer
+			break
+		}
 		n, parseErr := parseNumericText(value, "cvi")
 		if parseErr != nil { return parseErr }
 		n = math.Trunc(n)
