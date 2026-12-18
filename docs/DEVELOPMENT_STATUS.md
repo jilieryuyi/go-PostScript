@@ -1,3 +1,9 @@
+### Increment 83 — CI 原始证据
+
+- Go CI Run `50283700759`（#1597），Job `155096133639`：failure，`steps=null`、`logs_url=null`；日志接口返回 404 BlobNotFound。
+- Runner Diagnostic Run `50283700880`（#1211），Job `155096133408`：failure，`steps=null`、`logs_url=null`。
+- 未运行可审计 Go 命令；测试执行和覆盖率验收仍待办。
+
 ### Increment 83 — CI 验证状态
 
 - [x] 复核 Go CI #1597 与 Runner Diagnostic #1211。
