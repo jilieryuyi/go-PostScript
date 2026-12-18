@@ -2837,3 +2837,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 测试集中在 object/object_test.go 与 vm/vm_test.go。
 - [x] 计划归档至 docs/plans/2026-12-19-dictionary-operator-atomicity-increment-290.md。
 - [ ] gofmt 和 Go 测试尚未取得实际执行结果。
+
+- Increment 290 CI：Go CI run `50351109883`（job `155328307758`）和 Runner Diagnostic run `50351109683`（job `155328305099`）均失败，steps/logs_url 为空，没有实际测试执行证据。
