@@ -3416,3 +3416,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 尝试本地克隆 main 以执行测试，git 报错 `Could not resolve host: github.com`；未能取得仓库源码。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI/DNS 故障不阻塞开发；Increment 327 代码、计划、状态和日志已归档。
+
+
+### Increment 328 — Dictionary CopyFrom 源键别名去重
+- [x] 审查发现 CopyFrom 旧容量预检只对照目标原始 entries，未统计 source 内部已经出现的等价键；含两个名称别名或整数/实数别名的源快照会被重复计算容量。
+- [x] 在现有 `object/object_test.go` 增加源快照名称别名、数值别名去重测试，验证首个键位置、最后一个值生效、目标原有条目顺序，以及一个槽位接收多个别名。
+- [x] CopyFrom 先验证并规范化源快照，按 PostScript 键相等规则去重；保留首次出现的键位置，后续别名覆盖值。
+- [x] 在 detached destination candidate 上完成合并和容量检查，成功后一次性替换 entries，失败不修改目标。
+- [x] 清除字典键比较对 reflect.DeepEqual 的兜底；无法解析的编码名称不产生相等性，NullKind 不具备有效键相等性。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-copyfrom-source-alias-dedup-increment-328.md`。
+- [ ] 本轮 CI 尚待查询；CI 启动故障不阻塞开发。
+
+- 计划提交：`f0b3393ad2dc137c92ea5a78f57103c0f946a5f2`。
+- 测试提交：`a12ca76962e7c17b492f986df33284d3eb171005`、`5ac49e2e46bcb830c82fc4231ceb485e8a25849c`。
+- 生产实现提交：`e9a47aba93900c07548cde6b396d189aaac67c6d`。
