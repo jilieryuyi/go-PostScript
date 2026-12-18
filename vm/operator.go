@@ -68,6 +68,7 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("clear", operatorClear)
 	_ = registry.Register("count", operatorCount)
 	_ = registry.Register("countdictstack", operatorCountDictStack)
+	_ = registry.Register("dictstack", operatorDictStack)
 	_ = registry.Register("countexecstack", operatorCountExecStack)
 	_ = registry.Register("execstack", operatorExecStack)
 	_ = registry.Register("add", operatorAdd)
@@ -186,6 +187,54 @@ func operatorCount(context *ExecutionContext) error {
 // operatorCountDictStack pushes the current dictionary-stack depth.
 func operatorCountDictStack(context *ExecutionContext) error {
 	return context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(context.DictionaryStack.Len())})
+}
+
+// operatorDictStack copies the dictionary stack into an array in bottom-to-top
+// order and returns a shared view of the populated prefix.
+func operatorDictStack(context *ExecutionContext) error {
+	if context.DictionaryStack == nil {
+		return fmt.Errorf("vm: dictstack requires an available dictionary stack")
+	}
+	operand, err := context.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	if operand.Kind != object.ArrayKind {
+		return fmt.Errorf("vm: dictstack requires an array")
+	}
+	array, ok := operand.Value.(*object.Array)
+	if !ok || array == nil {
+		return fmt.Errorf("vm: dictstack received malformed array payload %T", operand.Value)
+	}
+	if array.Access() != object.ReadWrite {
+		return fmt.Errorf("vm: dictstack requires a writable array")
+	}
+	depth := context.DictionaryStack.Len()
+	if array.Len() < depth {
+		return fmt.Errorf("vm: dictstack array length %d is smaller than dictionary depth %d", array.Len(), depth)
+	}
+
+	// Validate and snapshot the complete source before mutating the destination.
+	pending := make([]object.Object, depth)
+	for index, dictionary := range context.DictionaryStack.values {
+		if dictionary == nil {
+			return fmt.Errorf("vm: dictstack contains nil dictionary at index %d", index)
+		}
+		pending[index] = object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	}
+	for index, value := range pending {
+		if err := array.Put(index, value); err != nil {
+			return err
+		}
+	}
+	subarray, err := array.Slice(0, depth)
+	if err != nil {
+		return err
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
+		return err
+	}
+	return context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: subarray})
 }
 
 // operatorCountExecStack pushes the number of objects pending on the execution stack.
