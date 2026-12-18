@@ -9009,3 +9009,53 @@ func TestDictionaryCopyPreservesNestedDictionaryReferenceIdentity(t *testing.T) 
 		t.Fatalf("outer binding replacement leaked across dictionaries: source=%p destination=%p", sourceBinding.Value, destinationBinding.Value)
 	}
 }
+
+
+// TestDictionaryCopyCapacityFailurePreservesDestinationAndOperands verifies
+// that a failed dictionary copy is atomic at the VM operator boundary.
+func TestDictionaryCopyCapacityFailurePreservesDestinationAndOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(6, 4, 60)
+	if err != nil { t.Fatal(err) }
+
+	source, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	destination, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	sharedKey := object.Object{Kind: object.LiteralNameKind, Value: "shared-copy-key"}
+	sourceOnlyKey := object.Object{Kind: object.LiteralNameKind, Value: "source-only"}
+	destinationOnlyKey := object.Object{Kind: object.LiteralNameKind, Value: "destination-only"}
+	one := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	two := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+	three := object.Object{Kind: object.IntegerKind, Value: int64(3)}
+	if err := source.Put(sharedKey, two); err != nil { t.Fatal(err) }
+	if err := source.Put(sourceOnlyKey, three); err != nil { t.Fatal(err) }
+	if err := destination.Put(sharedKey, one); err != nil { t.Fatal(err) }
+	if err := destination.Put(destinationOnlyKey, one); err != nil { t.Fatal(err) }
+
+	sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+	destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(sourceObject); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(destinationObject); err != nil { t.Fatal(err) }
+	beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+	beforeEntries := destination.Entries()
+
+	if err := registry.Execute("copy", context); err == nil {
+		t.Fatal("copy unexpectedly succeeded although merged entries exceed destination capacity")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, beforeStack) {
+		t.Fatalf("failed copy changed operand stack: before=%#v after=%#v", beforeStack, context.OperandStack.values)
+	}
+	if !reflect.DeepEqual(destination.Entries(), beforeEntries) {
+		t.Fatalf("failed copy changed destination entries: before=%#v after=%#v", beforeEntries, destination.Entries())
+	}
+	if destination.Len() != destination.Capacity() {
+		t.Fatalf("destination length/capacity = %d/%d; want unchanged full dictionary", destination.Len(), destination.Capacity())
+	}
+	if got, found, err := destination.Get(sharedKey); err != nil || !found || got.Value != int64(1) {
+		t.Fatalf("overlapping destination value after failed copy = %#v found=%v err=%v; want original 1", got, found, err)
+	}
+	if _, found, err := destination.Get(sourceOnlyKey); err != nil || found {
+		t.Fatalf("source-only key appeared after failed copy: found=%v err=%v", found, err)
+	}
+}
