@@ -5981,3 +5981,38 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		}
 	})
 }
+
+
+// TestParseSourceWithSystemNameResolverPreservesNameAttributes verifies that
+// the public source-to-AST entry point carries resolved binary system names
+// through lexical decoding without losing literal/executable semantics.
+func TestParseSourceWithSystemNameResolverPreservesNameAttributes(t *testing.T) {
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		switch index {
+		case 0:
+			return "add", true
+		case 1:
+			return "currentfile", true
+		default:
+			return "", false
+		}
+	})
+
+	program, err := ParseSourceWithSystemNameResolver([]byte{145, 0, 146, 1}, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("program = %#v, want two resolved name nodes", program)
+	}
+
+	literal, executable := program.Nodes[0], program.Nodes[1]
+	if literal.Kind != AtomNode || literal.Token.Kind != lexer.LiteralName ||
+		literal.Token.Value != "add" || literal.Executable {
+		t.Errorf("literal system name = %#v, want literal /add", literal)
+	}
+	if executable.Kind != AtomNode || executable.Token.Kind != lexer.Name ||
+		executable.Token.Value != "currentfile" || !executable.Executable {
+		t.Errorf("executable system name = %#v, want executable currentfile", executable)
+	}
+}
