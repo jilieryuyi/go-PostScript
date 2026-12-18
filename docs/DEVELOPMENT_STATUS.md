@@ -148,3 +148,15 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - Push workflow runs：未返回 workflow run。
 - Combined commit status：无 status checks。
 - 没有可用的 Go 测试日志；gofmt、go test ./parser、go test ./... 和 coverprofile 均仍待实际执行。
+
+
+## 2026-12-18 Parser 多层调用方路径标记恢复增量 104
+
+- [x] 在既有单层 false 标记用例之外，增加 root 与 nested array 两个递归帧均带调用方 false 标记的场景。
+- [x] 同时预置不属于当前递归帧的 true/false 标记，验证失败传播后 map 的 key 集合和值完全不变。
+- [x] 修复最深层兄弟节点后，复用同一 map 重试，验证成功返回后所有调用方标记仍精确保留，AST 整数兄弟为 29、31。
+- [x] 复用 `parser/parser_test.go` 中既有 `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure`，无新增测试文件或顶层测试函数。
+- [x] 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-104.md`。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
