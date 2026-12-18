@@ -9029,3 +9029,54 @@ func TestParseBOSUsesOnlyDeclaredTopLevelRoots(t *testing.T) {
 		}
 	})
 }
+
+
+// TestParseBOSRepeatedRootReferencesMaterializeIndependentTrees verifies
+// repeated references to the same object-table range produce independent AST
+// nodes rather than sharing mutable child slices or token values.
+func TestParseBOSRepeatedRootReferencesMaterializeIndependentTrees(t *testing.T) {
+	position := lexer.Position{Offset: 117, Line: 10, Column: 4}
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: int64(37)},
+		},
+	}
+	program, err := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+		{Kind: lexer.EOF},
+	}).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want success", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("program = %#v, want one BOS wrapper", program)
+	}
+	wrapper := program.Nodes[0]
+	if wrapper.Kind != ArrayNode || len(wrapper.Children) != 2 {
+		t.Fatalf("BOS wrapper = %#v, want two roots", wrapper)
+	}
+	first, second := wrapper.Children[0], wrapper.Children[1]
+	for i, root := range []Node{first, second} {
+		if root.Kind != ArrayNode || len(root.Children) != 1 {
+			t.Fatalf("root %d = %#v, want one-child array", i, root)
+		}
+		leaf := root.Children[0]
+		if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != int64(37) {
+			t.Fatalf("root %d leaf = %#v, want integer 37", i, leaf)
+		}
+	}
+	if &first.Children[0] == &second.Children[0] {
+		t.Fatal("repeated roots unexpectedly share child storage")
+	}
+
+	first.Children[0].Token.Value = int64(99)
+	if got := second.Children[0].Token.Value; got != int64(37) {
+		t.Fatalf("mutating first root changed second root leaf to %#v, want int64(37)", got)
+	}
+	if got := second.Children[0].Token.Text; got != "37" {
+		t.Fatalf("second root leaf text = %q, want unchanged text 37", got)
+	}
+}
