@@ -1234,3 +1234,11 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 - Go CI Run `50286892316` (#1606), Job `155106984111`: failure; Jobs API returned `steps=null`, `logs_url=null`; a separate steps query returned an empty list.
 - Runner Diagnostic Run `50286892343` (#1220), Job `155106983440`: failure; Jobs API returned `steps=null`, `logs_url=null`; a separate steps query returned an empty list.
 - No Go test output or coverage artifact is available. The test remains execution-unverified; Parser/Lexer 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+## 2026-12-18 — Shared cyclic BOS sibling expansion increment 93
+
+- Extended the existing `TestBinaryObjectNodeSharedAndCyclicReferences` with one parent array referencing the same self-cyclic array record from two sibling positions.
+- Both sibling branches must independently expand and terminate in a finite cycle-closing array leaf, exercising path-local cycle marker cleanup.
+- No production changes, no new test function or file. Test commit: `7aa66db4ae9ded01ad48aeee188eaabd9864397b`; plan: `docs/plans/2026-12-18-parser-coverage-increment-93.md`.
+- Go tests, gofmt and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
