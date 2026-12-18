@@ -1,3 +1,14 @@
+## 2026-12-18 Parser 覆盖率增量 80：字典内嵌二进制载荷错误回滚
+
+- [x] 静态审查 BOS / homogeneous number array 解析错误向 parseDictionary 传播的路径。
+- [x] 扩展既有 TestParseDictionaryFailuresRestoreCursorAndDepth，新增 BOS 子对象类型/载荷不匹配、homogeneous array 含非法元素两种嵌套失败场景。
+- [x] 两种场景均验证 SyntaxError、cursor 恢复及 depth 恢复；测试仍集中在 parser/parser_test.go。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Parser / Lexer 独立 coverprofile 与 100.0%：未生成、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：b1d5c9dbcfdd353ea92533e77f074c1fe928dba5；计划：docs/plans/2026-12-18-parser-coverage-increment-80.md。
+- 本轮测试已编写、待执行；未将静态审查视为覆盖率证据。
+
 ## 2026-12-18 Parser 覆盖率增量 77：Dictionary 失败回滚
 
 - [x] 静态审查 `parseDictionary` 对 cursor/depth 的 defer 回滚，以及嵌套 `parseObject` 错误传播。
