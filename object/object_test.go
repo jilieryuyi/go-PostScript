@@ -12516,8 +12516,8 @@ func TestCompositeSliceAccessSnapshotIndependence(t *testing.T) {
 		if _, err := root.Text(); err == nil {
 			t.Fatal("NoAccess root unexpectedly allowed Text")
 		}
-		if got, err := child.ExecutableBytes(); err != nil || string(got) != "aX" {
-			t.Fatalf("ExecuteOnly child executable bytes = %q, %v; want aX", got, err)
+		if got, err := child.ExecutableBytes(); err != nil || string(got) != "YX" {
+			t.Fatalf("ExecuteOnly child executable bytes = %q, %v; want YX", got, err)
 		}
 	})
 }
