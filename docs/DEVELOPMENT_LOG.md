@@ -4923,3 +4923,5 @@
 - Reused object/dictionary_test.go; no new test file and no production changes.
 - Plan: docs/plans/2026-12-19-dictionary-copyfrom-alias-capacity-increment-510.md.
 - Local gofmt and Go tests have not been executed; no test pass is claimed.
+
+- Increment 510 CI: Go CI Run 50413515254 and Runner Diagnostic Run 50413515201 both failed. Their job records expose steps=null and logs_url=null; no actionable logs are available. Local gofmt and Go tests remain unexecuted.
