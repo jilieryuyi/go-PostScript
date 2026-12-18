@@ -17,12 +17,12 @@ Verify that BOS decoding preserves nested, self-referential, mutually cyclic, an
 
 ## Checklist
 
-- [ ] Add focused graph-integrity regression test for all four encodings.
+- [x] Add focused graph-integrity regression test for all four encodings.
 - [ ] Run gofmt and focused test if Go execution is available.
 - [ ] Run `go test ./...`; record actual output or environment limitation.
-- [ ] Update development plan, status, and log.
+- [x] Update development plan, status, and log.
 - [ ] Record CI evidence separately; infrastructure failure does not block progress.
-- [ ] Commit all increment artifacts on `main`.
+- [x] Commit all increment artifacts on `main`.
 
 ## Completion criteria
 
