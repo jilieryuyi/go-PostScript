@@ -1657,3 +1657,14 @@
 - Go CI Run 50325895825 / Job 155240589462 and Runner Diagnostic Run 50325895601 / Job 155240567967 completed with failure for test commit 0278ccaee2149c47aafb339becfbe817c586c882.
 - Jobs API returned empty step arrays and no actionable step-level logs. This is inconclusive and does not establish a test failure or pass.
 - Local Go execution remains unverified; CI failure does not block Increment 224.
+
+
+### Increment 224 — Restore opaque advancement and exhaust CRLF segmentation
+
+- Repository audit found a production compile blocker: `advanceN` and binary payload decoding referenced `advanceOpaque`, but its method definition was absent.
+- Restored `Lexer.advanceOpaque` with safe length clamping, byte offset tracking, CR/LF line-column updates, and `pendingCR` handling across segment boundaries.
+- Added `TestAdvanceOpaqueMatchesEverySegmentation`, checking all partitions for short sequences over ordinary bytes, CR, and LF against a reference position model.
+- Added no-op and bound tests for negative, zero, oversized, EOF, and nil receiver cases.
+- All tests remain in `lexer/lexer_test.go`; no additional test file.
+- Plan: `docs/plans/2026-12-18-lexer-opaque-advance-boundaries-increment-224.md`.
+- Local gofmt, focused/full tests, Race, Vet, and coverage have not been executed; no pass or coverage percentage is claimed.
