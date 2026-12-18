@@ -13,14 +13,17 @@ Verify the resolver invocation contract when multiple BOS objects reference the 
 
 - [x] Inspect decoder's resolver call site and repeated-reference tests.
 - [x] Archive plan before implementation.
-- [ ] Add repeated same-index references across Type 3 and Type 6 records with a call-count assertion.
-- [ ] Exercise all BOS token types 128–131 and verify each record receives its own resolver result.
-- [ ] Append a normal PostScript token after BOS and verify its exact start/end positions and value.
-- [ ] Keep tests in `lexer/lexer_test.go`; no new test file.
-- [ ] Update coverage and development records.
-- [ ] Inspect CI diagnostics; CI failures do not block development.
-- [ ] Report local validation honestly.
+- [x] Add repeated same-index references across Type 3 and Type 6 records with a call-count assertion.
+- [x] Exercise all BOS token types 128–131 and verify each record receives its own resolver result.
+- [x] Append a normal PostScript token after BOS and verify its exact start/end positions and value.
+- [x] Keep tests in `lexer/lexer_test.go`; no new test file.
+- [x] Update coverage and development records.
+- [x] Inspect CI diagnostics; CI failures do not block development.
+- [x] Report local validation honestly.
 
 ## Acceptance
 
 Resolver is invoked once per system-name object occurrence, including repeated indices; each result is attached to its corresponding object. The following token begins exactly at the BOS end offset and scans normally.
+
+- Go CI Run 50328739937 / Job 155250478324 and Runner Diagnostic Run 50328739755 / Job 155250476526 failed. Jobs API returned empty step arrays; no actionable step-level logs were available.
+- Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted; runtime validation is unverified.
