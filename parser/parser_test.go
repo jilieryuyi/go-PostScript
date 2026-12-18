@@ -3317,7 +3317,6 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("repaired final sibling = %#v, want integer 37", lastSibling)
 	}
 
-
 	// Empty arrays and multiple references to one shared cyclic descendant
 	// must coexist without leaking path state. A shallow limit rejects the
 	// cycle-closing node reached through a wrapper; retrying with a larger
