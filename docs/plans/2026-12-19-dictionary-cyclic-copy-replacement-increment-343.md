@@ -16,3 +16,7 @@ Exercise CopyFrom when source and destination already participate in the same re
 - CopyFrom copies Object values shallowly; it does not recursively traverse nested Dictionary pointers.
 - When a source value already points at the destination, CopyFrom preserves that pointer as-is, creating a self-reference at the destination.
 - Delete removes the key association and returns the old Object; reinserting the same scalar key may point to a different composite object without merging identities.
+
+## CI follow-up
+- [x] CI diagnosis: Go CI run `50371212127` (job `155398319795`) and Runner Diagnostic run `50371211926` (job `155398317746`) failed with `steps: null` and `logs_url: null`; no Go test output was produced.
+- [ ] gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. Runner startup failure is non-blocking.
