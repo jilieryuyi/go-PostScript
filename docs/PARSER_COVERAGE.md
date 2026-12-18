@@ -449,3 +449,10 @@ undefinedundefinedundefined
 - [x] Verifies per-occurrence resolver invocation for the same object index and distinct resolved AST values.
 - [x] Verifies executable Name semantics are preserved on both paths.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+## Increment 244 — source-level BOS dictionary integration
+- [x] Added source-level coverage for a BOS array embedded as a dictionary value.
+- [x] Verifies nested array materialization and its integer leaf.
+- [x] Verifies dictionary operand order and following sibling key/value preservation.
+- [ ] Runtime execution and coverage measurement remain unverified.
