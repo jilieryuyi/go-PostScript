@@ -23,12 +23,12 @@ Adobe PostScript Language Reference, Third Edition: `cleardictstack` removes all
 
 ## Checklist
 - [x] Audit PLRM permanent dictionary semantics and current initialization model.
-- [ ] Fix stale test struct literal left in Increment 282.
-- [ ] Add and register `cleardictstack`.
-- [ ] Implement clear-to-permanent-base behavior without inventing globaldict.
-- [ ] Add tests for nested scopes, permanent dictionary identity, and operand-stack non-interference.
-- [ ] Archive status and development log.
-- [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual outcomes only.
+- [x] Fix stale test struct literal left in Increment 282.
+- [x] Add and register `cleardictstack`.
+- [x] Implement clear-to-permanent-base behavior without inventing globaldict.
+- [x] Add tests for nested scopes, permanent dictionary identity, and operand-stack non-interference.
+- [x] Archive status and development log.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no local execution result is available.
 - [ ] Inspect CI steps; infrastructure failures do not block subsequent work.
 
 ## Validation policy
