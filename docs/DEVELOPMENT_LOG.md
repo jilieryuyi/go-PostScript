@@ -982,3 +982,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Existing coverage-focused cases are consolidated in `lexer/lexer_test.go`; no evidence-backed independent gap was found, so no duplicate test or speculative production change was made.
 - Go 1.23.2 is installed in the container, but repository checkout failed because github.com DNS resolution is unavailable. No project tests or coverage profile were produced.
 - Lexer / Parser 100% remains unmeasured and unverified.
+
+
+## 2026-12-18 — Lexer text grammar / token boundary audit
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-14.md`.
+- Reviewed delimiter/comment handling, name escapes and byte decoding, nested strings and octal/line-continuation escapes, hexadecimal strings, ASCII85 tuples/whitespace/trailing data, numeric/radix grammar and range boundaries.
+- Cross-checked Parser atomic payload and executable-attribute validation against focused positive/negative tests.
+- Existing tests cover the reviewed matrices; no evidence-backed independent gap was found. No speculative production change or duplicate test was added.
+- Container Go 1.23.2 is available, but GitHub DNS prevents repository checkout. Runner Diagnostic #677 failed before steps/logs; no project tests or coverage profile were produced.
+- Lexer / Parser 100% remains unmeasured and unverified.
