@@ -17,13 +17,16 @@ Strengthen VM regression coverage for PostScript dictionary access restrictions 
 ## Checklist
 - [x] Inspect dictionary access enforcement and existing access/operator tests.
 - [x] Identify missing operator-boundary coverage for dictionary access failures.
-- [ ] Add focused regression tests to existing `vm/vm_test.go`.
+- [x] Add `TestDictionaryAccessFailuresPreserveOperatorOperands` to the existing `vm/vm_test.go`.
+- [x] Cover readonly `def`/`store` failures, unchanged operands, and unchanged dictionary contents.
+- [x] Cover executeonly/noaccess `load`/`where` failures and preservation of the lookup key.
+- [x] Inspect Go 1.22 module compatibility and existing test imports; required `fmt` and `errors` imports already exist.
 - [ ] Run gofmt and focused/full tests if available; otherwise record exact limitation.
-- [ ] Update cumulative development records and archive the plan.
-- [ ] Inspect latest commit and CI job-step status.
+- [x] Update cumulative development records and archive the plan.
+- [x] Inspect latest commit and CI job-step status.
 
 ## Validation
 Never report tests as passing unless they were executed. CI failures do not block further development.
 
 ## Status
-Plan committed before implementation; tests pending.
+Regression tests are committed. Runtime execution remains pending because this environment cannot run repository tests; no passing test claim is made.
