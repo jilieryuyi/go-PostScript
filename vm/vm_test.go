@@ -1675,3 +1675,51 @@ func TestInterpreterBoundsSelfReferentialExecutableNameAliases(t *testing.T) {
 		t.Fatal("context execution stack was not restored after failure")
 	}
 }
+
+
+func TestInterpreterExecutesReferenceBackedExecuteOnlyArray(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	backing := object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(6)},
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+	})
+	if err := backing.SetAccess(object.ExecuteOnly); err != nil {
+		t.Fatal(err)
+	}
+	executable := object.Object{Kind: object.ArrayKind, Executable: true, Value: backing}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{executable}}); err != nil {
+		t.Fatalf("Execute() execute-only array error = %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(13) {
+		t.Fatalf("execution result = %#v, %v; want integer 13", got, err)
+	}
+
+	inaccessible, err := object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+	}), error(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := inaccessible.SetAccess(object.NoAccess); err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.ArrayKind, Executable: true, Value: inaccessible},
+	}})
+	if err == nil {
+		t.Fatal("Execute() with no-access executable array succeeded, want access error")
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after access error = %d, want 0", got)
+	}
+}
