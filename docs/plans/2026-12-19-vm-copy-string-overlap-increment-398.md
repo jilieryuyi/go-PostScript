@@ -19,7 +19,7 @@ Complete PostScript `copy` support for strings and make array/string cross-type 
 - [x] Assert failure preserves operands and destination bytes.
 - [x] Update this plan, cumulative status, and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; record actual execution status.
-- [ ] Inspect push CI; infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Go CI run 50385545128 and Runner Diagnostic run 50385545097 failed with `steps=null`; no validation steps ran. Classified as CI/Runner infrastructure failure and non-blocking.
 
 ## Validation targets
 - String copy returns the original destination string object.
