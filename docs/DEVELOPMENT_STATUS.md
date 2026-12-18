@@ -1362,3 +1362,8 @@
 - P44-01 至 P44-07、P44-09：已完成；扩展复合对象深度恢复测试，覆盖成功完整消费、直接错误回滚、嵌套数组错误回滚、嵌套字典错误回滚，并同时验证 depth 恢复。
 - P44-08：待执行；Parser tests / coverprofile 尚无实际执行结果。
 - 本轮仅修改 parser/parser_test.go 与开发文档，无生产代码变更、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+- P45-01 至 P45-05、P45-07：已完成；新增 EOF 后尾随 Token 拒绝测试，验证 nil Program、精确错误消息与 EOF 位置。
+- P45-06：待执行；Parser tests / coverprofile 尚无实际执行结果。
+- 本轮仅修改 parser/parser_test.go 与开发文档，无生产代码变更、无新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
