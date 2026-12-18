@@ -1024,3 +1024,13 @@
 - 现有专项用例已覆盖这些边界矩阵；Parser 测试继续集中于 `parser/parser_test.go`，本轮未新增零散测试文件或重复用例。
 - 未发现可确认的独立新缺口，未做猜测性生产代码修改。
 - 最新主 CI / 备用 Runner 仍在执行步骤前失败；未执行 Go 测试、未生成 coverprofile。Lexer / Parser 100% 仍未验收。
+
+
+## 2026-12-18 — Parser SyntaxError 诊断传播增量 08
+
+- 新增计划：`docs/plans/2026-12-18-parser-coverage-increment-08.md`。
+- 枚举并静态审查 `parser.go` 中全部 SyntaxError 构造点，涵盖顶层 Parse、parse / parseObject、Atom payload、composite / dictionary 和 BOS 递归物化。
+- 对照现有测试核查错误类型、消息、源位置、EOF / mismatched closer、BOS 引用与深度错误、嵌套错误传播和 cursor rollback。
+- 既有测试已覆盖本轮审查矩阵，未发现可确认的独立缺口；未修改生产代码，未新增重复测试。
+- 最新 Go CI Run #`50247477872` 和 Runner Diagnostic Run #`50247477863` 均失败，Job steps=null；未执行 Go 测试或生成 coverprofile。
+- Lexer / Parser 100% 仍未实测、未验收。
