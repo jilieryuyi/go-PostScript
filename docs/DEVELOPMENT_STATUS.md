@@ -2504,3 +2504,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI 状态待检查；Runner 故障不阻塞后续开发。
 
 - Increment 266 CI：Go CI run `50341284892`（job `155294229297`）和 Runner Diagnostic run `50341284672`（job `155294226901`）均失败且 steps 为空，没有执行测试。由于本地无仓库检出且 github.com DNS 解析失败，gofmt、定向测试和 `go test ./...` 仍未验证，不标记为通过。
+
+
+### Increment 267 — 控制作用域与嵌套过程中的执行栈快照
+- [x] 增加真实解释器运行态的 repeat 测试：剩余语言对象可见，repeat 内部标记不可见。
+- [x] 增加 loop 测试：快照保留后续 countexecstack/exit 对象，隐藏 loop 内部标记。
+- [x] 增加 stopped 测试：隐藏 stopped 内部标记，正常结束仍返回 false。
+- [x] 在 execstack 执行后的准确时点检查 countexecstack，按当时剩余的执行对象计算深度。
+- [x] 增加嵌套 procedure 测试，验证内层快照能按底到顶顺序捕获外层剩余 continuation。
+- [x] 验证控制作用域正常结束后执行栈清空。
+- [x] 测试集中在现有 `vm/vm_test.go`，没有新增测试文件。
+- [x] 计划归档至 `docs/plans/2026-12-19-vm-control-scope-execstack-increment-267.md`。
+- [ ] gofmt 和 Go 测试尚未执行；CI 结果待检查。
