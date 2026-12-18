@@ -1395,3 +1395,13 @@
 - [x] Verify sibling ordering, finite cycle closure, integer values, exact depth boundary, and traversal-path cleanup.
 - [x] Archive plan: `docs/plans/2026-12-19-parser-empty-adjacent-shared-cycle-increment-251.md`.
 - [ ] gofmt, focused/full tests, Race / Vet, and coverage remain pending.
+
+
+## Increment 252 — zero-length BOS reference offset boundaries
+- [x] Audited Increment 251 and existing Lexer/Parser empty-range coverage.
+- [x] Added `TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries` to the existing `parser/parser_test.go`.
+- [x] Covered valid zero-length references at offsets 0, an interior position, and exactly `len(Objects)`; covered negative and past-end offsets as errors.
+- [x] Verified a pre-existing caller traversal mark is preserved for both valid and invalid references.
+- [x] No production changes and no new test file; tests remain grouped by module.
+- [ ] Runtime gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
+- CI run 50335239334 and Runner Diagnostic run 50335239379 failed immediately; no source-level failure can be inferred. Corrected-fixture run 50335262262 was queued at archival time; CI remains non-blocking.
