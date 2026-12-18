@@ -75,6 +75,8 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("where", operatorWhere)
 	_ = registry.Register("systemdict", operatorSystemDict)
 	_ = registry.Register("userdict", operatorUserDict)
+	_ = registry.Register("exec", operatorExec)
+	_ = registry.Register("bind", operatorBind)
 	return registry
 }
 
@@ -291,4 +293,56 @@ func operatorSystemDict(c *ExecutionContext) error {
 func operatorUserDict(c *ExecutionContext) error {
 	if c.UserDictionary == nil { return fmt.Errorf("vm: userdict is not initialized") }
 	return c.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: c.UserDictionary})
+}
+
+
+// operatorExec schedules an operand object for execution. It consumes the
+// operand only after the execution stack has accepted the scheduled work.
+func operatorExec(c *ExecutionContext) error {
+	if c.ExecutionStack == nil { return fmt.Errorf("vm: exec requires an active interpreter") }
+	value, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	if err := scheduleObject(c.ExecutionStack, value); err != nil { return err }
+	_, _ = c.OperandStack.Pop()
+	return nil
+}
+
+// bindChildren returns a bound copy of a composite object's children. Only
+// executable names resolving to operator objects are replaced.
+func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Object, error) {
+	bound := append([]object.Object(nil), children...)
+	for n := range bound {
+		child := bound[n]
+		switch child.Kind {
+		case object.NameKind:
+			if !child.Executable { continue }
+			name, ok := child.Value.(string)
+			if !ok { return nil, fmt.Errorf("vm: bind encountered malformed executable name %T", child.Value) }
+			key := object.Object{Kind: object.LiteralNameKind, Value: name}
+			resolved, found, err := c.DictionaryStack.Lookup(key)
+			if err != nil { return nil, err }
+			if found && resolved.Kind == object.OperatorKind { bound[n] = resolved }
+		case object.ProcedureKind, object.ArrayKind:
+			nested, err := bindChildren(c, child.Children)
+			if err != nil { return nil, err }
+			child.Children = nested
+			bound[n] = child
+		}
+	}
+	return bound, nil
+}
+
+// operatorBind binds executable operator names in a procedure, including
+// nested procedures, while leaving literal and non-operator names untouched.
+func operatorBind(c *ExecutionContext) error {
+	procedure, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	if procedure.Kind != object.ProcedureKind {
+		return fmt.Errorf("vm: bind requires a procedure")
+	}
+	bound, err := bindChildren(c, procedure.Children)
+	if err != nil { return err }
+	procedure.Children = bound
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(procedure)
 }
