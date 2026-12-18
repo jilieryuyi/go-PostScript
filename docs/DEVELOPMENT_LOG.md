@@ -156,3 +156,13 @@
 - 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-110.md`。
 - gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+
+
+## 2026-12-18 — Parser empty arrays, shared cycle entries and staged reference validation increment 111
+
+- 扩展既有路径恢复测试：根节点包含空数组、两个独立入口指向同一双节点强连通循环分量，以及一个待修复引用。
+- 先验证负 offset 专用错误，再将 offset 改为越界值验证范围错误；两次失败后均检查调用方 path map 的 key/value 完整保留。
+- 将末尾对象修复为整数 53，复用同一对象图和 map 重试，验证空数组保持为空、两个循环入口均有限展开、末尾整数正确。
+- 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
+- 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-111.md`。
+- gofmt、Go 测试和独立 coverprofile 尚未取得真实执行结果；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
