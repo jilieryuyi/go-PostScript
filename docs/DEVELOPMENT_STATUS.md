@@ -1220,3 +1220,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`f0d3fe8938a19cb6926c57fdbf462b4b33288dea`；计划归档提交：`5204728c4d6296aa39ad0f852679380c028c3f85`。
 
+
+
+## 2026-12-18 multi-node BOS cycle metadata preservation — Increment 167
+
+- [x] 审查既有 BOS 自循环元数据测试与 materializer 的路径标记实现。
+- [x] 新增 `TestBinaryObjectNodeMultiNodeCyclePreservesPerNodeMetadata`，构造 0 -> 1 -> 2 -> 0 的三节点循环。
+- [x] 验证各节点及循环闭合节点保留各自对象记录的 Executable 属性。
+- [x] 验证所有节点保留 ArrayStart Token.Kind、输入 Start/End 位置及对应 BinaryArrayReference payload。
+- [x] 验证成功遍历后调用方 path map 为空。
+- [x] 测试集中在 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-bos-multinode-cycle-metadata-increment-167.md`。
+- [ ] gofmt、Parser 定向测试、全量测试、race/vet 和 Lexer / Parser 覆盖率待真实执行；不宣称通过。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`78e6650e0672a94800a1a4be35b08052169d43a3`；计划归档提交：`22058887d3d2b0203349a5176a3fb54a6d0bb838`。
+
