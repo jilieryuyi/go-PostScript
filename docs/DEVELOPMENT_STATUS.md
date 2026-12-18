@@ -1486,3 +1486,4 @@
 - 将 -256 加入既有 TestNewWithMaxDepthNonPositiveUsesDefaultLimit 行为边界矩阵，覆盖默认深度边界及超限拒绝；删除 Increment 61 中重复的两个构造器测试。
 - P62-01 至 P62-03 已完成；P62-04 / P62-05 待真实 Go 测试与 coverprofile。
 - 无生产代码改动、无新增测试文件；Lexer / Parser 100% 语句覆盖率未测量、未验收。
+- Increment 62 复核补充：除深度边界行为矩阵外，也将 -256 加入 TestParseDefaultDepthForNonPositiveLimit；修正提交：`b4836d297c97851c6c12366b1449e3504d3805eb`。
