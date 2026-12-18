@@ -222,7 +222,30 @@ func validateDictionaryKey(key Object) error {
 	return nil
 }
 
+// equalIntegerAndReal compares an integer and a real without rounding the
+// integer through float64. The range check also avoids converting +2^63 to
+// int64, which is outside the representable int64 interval.
+func equalIntegerAndReal(integer int64, real float64) bool {
+	if math.IsNaN(real) || math.IsInf(real, 0) || real < -0x1p63 || real >= 0x1p63 {
+		return false
+	}
+	if math.Trunc(real) != real {
+		return false
+	}
+	return int64(real) == integer
+}
+
 func equalDictionaryKey(left, right Object) bool {
+	if left.Kind == IntegerKind && right.Kind == RealKind {
+		integer, integerOK := left.Value.(int64)
+		real, realOK := right.Value.(float64)
+		return integerOK && realOK && equalIntegerAndReal(integer, real)
+	}
+	if left.Kind == RealKind && right.Kind == IntegerKind {
+		real, realOK := left.Value.(float64)
+		integer, integerOK := right.Value.(int64)
+		return realOK && integerOK && equalIntegerAndReal(integer, real)
+	}
 	if left.Kind != right.Kind {
 		return false
 	}
