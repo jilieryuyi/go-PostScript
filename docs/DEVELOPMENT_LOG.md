@@ -1499,3 +1499,11 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 对 Go CI run `50265443279` 与 Runner Diagnostic run `50265443372` 执行失败任务重试（attempt 2）。Go CI job `155037056070` 与诊断 job `155037113867` 均再次失败，且 steps 为 null。
 - 因无任何 job step 执行，无法获得测试、覆盖率、race、vet 或 fuzz 结果；不能将该失败归因于代码。
 - 不新增测试文件、不虚构覆盖率；后续继续开发，待 Runner 可用后以真实 coverprofile 补齐未覆盖语句。
+
+
+## 2026-12-18 — ParseSource API increment 70
+
+- 在 parser/parser.go 新增 `ParseSource([]byte)`，提供源码字节到 Program 的单一入口；词法错误不包装，语法错误保持 SyntaxError。
+- 在 parser/parser_test.go 增加 TestParseSourceEndToEnd，覆盖有效嵌套结构、nil 输入、LexError 和 SyntaxError；README 补充中英文 API 示例及仅解析不执行的说明。
+- 源码提交触发 Go CI `50266600998` 和 Runner Diagnostic `50266601011`，均在步骤执行前失败、无 steps。尝试本地 clone 因 github.com DNS 不可解析失败；没有测试执行或覆盖率报告。
+- 新增增量归档；不宣称测试通过或 100% 覆盖率达标。
