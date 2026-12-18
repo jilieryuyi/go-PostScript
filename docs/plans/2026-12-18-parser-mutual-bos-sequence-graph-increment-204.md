@@ -18,10 +18,16 @@ Verify that Parser's single snapshot context preserves pointer identity and cycl
 - [x] Review existing shared-sequence, self-cycle, cross-token shared-slice, and caller-mutation tests.
 - [x] Identify mutual references between two distinct sequence pointers as a focused graph-identity case not directly asserted by existing tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add regression test in existing Parser test file.
-- [ ] Update development status and development log.
+- [x] Add regression test in existing Parser test file.
+- [x] Update development status and development log.
 - [ ] Run gofmt and focused/full tests if Go execution is available; record exact limitations otherwise.
-- [ ] Inspect push workflow runs and commit status.
+- [x] Inspect push workflow runs and commit status.
+
+## Verification status
+
+- Test and plan changes are committed on `main`.
+- No local Go command output is available; gofmt and focused/full tests remain unverified.
+- Push workflow and combined status results are recorded in the development status/log.
 
 ## Completion criteria
 
