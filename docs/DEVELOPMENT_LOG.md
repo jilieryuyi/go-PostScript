@@ -2417,3 +2417,13 @@
 - Test commit: `665181c378d57b87d8832c466b64002efef35b18`; diagnostic cleanup: `04ccb68702b0a88844bab1d1ad45dcf9e4425f98`.
 - Validation: gofmt, focused tests, and `go test ./...` remain unexecuted/unverified.
 - CI: Go CI and Runner Diagnostic push workflows both failed. Job log download returned 404 and step summaries were empty; failure cause remains undetermined. This does not block continued development.
+
+
+### Increment 296 — shared registry and interpreter state isolation
+- Audited the interpreter lifecycle: each Interpreter owns a separate execution stack, and its ExecutionContext owns operand/dictionary stacks plus systemdict/userdict. The OperatorRegistry is intentionally shared by reference.
+- Added `TestInterpretersSharingRegistryKeepExecutionStateIsolated` to existing `vm/vm_test.go`. Two interpreters share one registry but use separate contexts; the test checks distinct execution stacks/dictionaries, independent same-name definitions, isolated lookup, independent arithmetic results, and cleanup of context execution-stack attachment.
+- No production change was needed; the current ownership model passed source-level inspection. No new test file was created.
+- Plan: `docs/plans/2026-12-19-shared-registry-interpreter-isolation-increment-296.md`.
+- Test commit: `3b7c80a2bc5747ecf2387f1d448d337ec176fb9e`.
+- Validation: gofmt, focused isolation test, and `go test ./...` remain unexecuted/unverified. No push-triggered workflow run was returned for the test commit.
+- Continue development; CI availability is non-blocking.
