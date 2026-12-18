@@ -173,6 +173,6 @@
 ### Increment 112 — nil system-name resolver function
 
 - [x] Inspect SystemNameResolverFunc.ResolveSystemName and confirm the nil-receiver guard.
-- [ ] Add a focused regression test to lexer/lexer_test.go; no new test file.
+- [x] Add a focused regression test to lexer/lexer_test.go; no new test file.
 - [ ] Run focused Lexer tests and the full Go suite; record only observed results.
 - [ ] Generate independent Lexer / Parser coverprofiles; 100.0% statement coverage remains unmeasured and unaccepted.
