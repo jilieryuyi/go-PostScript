@@ -5747,6 +5747,94 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 }
 
 
+func TestLexBOSArrayReferenceIntegerAndEmptyRangeBoundaries(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			header := func(topCount uint16, payloadSize int) []byte {
+				out := []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(out[2:4], topCount)
+					binary.LittleEndian.PutUint32(out[4:8], uint32(8+payloadSize))
+				} else {
+					binary.BigEndian.PutUint16(out[2:4], topCount)
+					binary.BigEndian.PutUint32(out[4:8], uint32(8+payloadSize))
+				}
+				return out
+			}
+			assertDecodeError := func(t *testing.T, topCount uint16, payload []byte, want string) {
+				t.Helper()
+				lexer := New(append(header(topCount, len(payload)), payload...))
+				_, err := lexer.Next()
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, want) {
+					t.Fatalf("Next() error = %v, want %q", err, want)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+				}
+				if lexer.off != 8 || lexer.position() != (Position{Offset: 8, Line: 1, Column: 9}) {
+					t.Errorf("lexer position after error = %+v (offset %d), want offset 8 / 1:9", lexer.position(), lexer.off)
+				}
+			}
+
+			t.Run("empty-array-ignores-maximal-value-field", func(t *testing.T) {
+				payload := bosObject(9, 0, ^uint32(0), encoding.little)
+				tokens, err := New(append(header(1, len(payload)), payload...)).All()
+				if err != nil {
+					t.Fatalf("decode empty array with ignored maximal value: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				if len(seq.Objects) != 1 || seq.Objects[0].Value != (BinaryArrayReference{}) {
+					t.Fatalf("empty array value = %#v, want zero BinaryArrayReference", seq.Objects)
+				}
+			})
+
+			t.Run("empty-and-non-empty-arrays-coexist", func(t *testing.T) {
+				payload := bosObject(9, 0, ^uint32(0), encoding.little)
+				payload = append(payload, bosObject(9, 1, 16, encoding.little)...)
+				payload = append(payload, bosObject(1, 0, 77, encoding.little)...)
+				tokens, err := New(append(header(2, len(payload)), payload...)).All()
+				if err != nil {
+					t.Fatalf("decode mixed empty and non-empty arrays: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				if len(seq.Objects) != 3 ||
+					seq.Objects[0].Value != (BinaryArrayReference{}) ||
+					seq.Objects[1].Value != (BinaryArrayReference{Offset: 2, Length: 1}) ||
+					seq.Objects[2].Value != int64(77) {
+					t.Fatalf("mixed array records = %#v", seq.Objects)
+				}
+			})
+
+			t.Run("maximum-uint16-length-is-out-of-range", func(t *testing.T) {
+				payload := bosObject(9, ^uint16(0), 0, encoding.little)
+				assertDecodeError(t, 1, payload, "array range is outside sequence bounds")
+			})
+
+			t.Run("aligned-maximum-near-uint32-offset-is-out-of-range", func(t *testing.T) {
+				payload := bosObject(9, 1, 0xfffffff8, encoding.little)
+				assertDecodeError(t, 1, payload, "array range is outside sequence bounds")
+			})
+
+			t.Run("maximum-uint32-offset-is-unaligned", func(t *testing.T) {
+				payload := bosObject(9, 1, ^uint32(0), encoding.little)
+				assertDecodeError(t, 1, payload, "array offset is not 8-byte aligned")
+			})
+		})
+	}
+}
+
 func TestLexBOSNestedAndCyclicArrayReferenceGraphs(t *testing.T) {
 	encodings := []struct {
 		name      string
