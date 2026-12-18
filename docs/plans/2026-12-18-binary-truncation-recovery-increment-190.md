@@ -30,3 +30,9 @@ Exercise deterministic lexer state after truncated fixed-width and variable-widt
 - Test commits: `0834095cfa9907f58931a3f6e693420a1173a4e3`, `38e5c7cb9b00f729cab152c3d7f362c98c837500`, `964842ae0f037faf34aaf5d81175f920ea021f8f`, `09ddcc7cc8f68471de9a37ed91f19fec792ab272`, `b87567a00902ba11d739c456049101501dc3e6e5`.
 - gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet have not been executed in this environment. Do not claim success.
 - CI failures without Go command logs do not block the next increment.
+
+## CI evidence
+
+- Go CI Run `50313520487` (#1741) and Runner Diagnostic Run `50313520566` (#1355) failed.
+- Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
+- Test execution remains unverified. CI infrastructure/log failures do not block continued development.
