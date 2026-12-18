@@ -2488,3 +2488,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 计划归档至 `docs/plans/2026-12-19-vm-execstack-contract-increment-265.md`。
 - [ ] 本地 gofmt 和 Go 测试尚未执行：当前环境无法解析 github.com，仓库无法检出；不宣称测试通过。
 - [ ] 新提交 CI 状态待检查；Runner 故障不阻塞后续开发。
+
+- Increment 265 CI：Go CI run `50340834943`（job `155292646045`）和 Runner Diagnostic run `50340834915`（job `155292643919`）均失败且 steps 为空，未执行测试。由于本地也无法解析 github.com，gofmt、定向测试、`go test ./...` 均未验证，不标记为通过。
