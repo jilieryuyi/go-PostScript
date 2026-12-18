@@ -3082,3 +3082,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Job 155352234655、155352235101 均返回 `steps: null`；日志下载均返回 HTTP 404 BlobNotFound，无测试输出，根因未知。
 - [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI 无有效步骤不阻塞开发。
+
+
+### Increment 307 — Store / undef 失败后的字典内容副作用
+- [x] 审查现有 store、undef 与 Execute 失败测试覆盖。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExecuteFailurePreservesCompletedStoreAndUndefEffects`。
+- [x] 验证后续名称解析失败不会撤销已完成的 store 更新。
+- [x] 验证后续名称解析失败不会恢复已由 undef 删除的字典项。
+- [x] 验证字典栈身份、永久字典元数据、操作数栈和执行栈清理，以及解释器后续复用。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [ ] 测试提交 `f65d937b38786d9c5526f859f2cb5bba86b4cfde` 初次查询未返回 push workflow，后续核查中。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`f65d937b38786d9c5526f859f2cb5bba86b4cfde`。
