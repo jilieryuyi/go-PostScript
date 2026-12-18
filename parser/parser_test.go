@@ -6043,6 +6043,25 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 			},
 		},
 		{
+			name: "invalid binary object nested in dictionary",
+			tokens: []lexer.Token{
+				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
+				{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{
+					TopLevelCount: 1,
+					Objects:       []lexer.BinaryObject{{Type: 1, Value: "invalid integer"}},
+				}, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+			},
+		},
+		{
+			name: "invalid homogeneous array nested in dictionary",
+			tokens: []lexer.Token{
+				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
+				{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(1), "invalid"}, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+			},
+		},
+		{
 			name: "missing EOF inside dictionary",
 			tokens: []lexer.Token{
 				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
