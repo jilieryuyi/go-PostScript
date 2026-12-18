@@ -613,3 +613,16 @@ Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runne
 - 没有步骤日志或 Go 命令输出，无法判断测试是否执行及结果。
 - gofmt、定向测试、`go test ./...`、独立覆盖率仍无真实执行记录；100.0% 未测量、未验收。
 - CI 故障不阻塞下一轮开发。
+
+
+## 2026-12-18 Parser BOS 构造时快照隔离增量 127
+
+- [x] 审查 New 构造后、Parse 执行前修改 BOS 对象图的覆盖情况。
+- [x] 新增回归测试：Parser 构造后修改调用方 BOS 头部元数据及原始对象表记录。
+- [x] 验证嵌套数组引用仍物化构造时快照中的整数 17。
+- [x] 验证 AST 根 Token 保存独立 BOS 指针及原始元数据、引用记录和整数记录。
+- [x] 复用 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
+- [x] 计划归档：`docs/plans/2026-12-18-parser-coverage-increment-127.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、独立 Lexer / Parser 覆盖率尚未取得实际执行结果。
+- [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
+- 测试提交：`cbd3bb828426522ca27069e7ee927b6365c28e7c`。
