@@ -5116,3 +5116,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Runner Job `155495601679`、Go CI Job `155495602846` 均返回 `steps=null`、`logs_url=null`，当前无法判断失败是否来自 runner 启动或测试执行。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - CI 失败不阻塞后续增量开发。
+
+
+### Increment 447 — 嵌套 Dictionary 引用图与重复别名
+- [x] 审查 CopyFrom 的浅拷贝行为及现有复合对象别名覆盖。
+- [x] 在 `object/object_test.go` 增加 `TestDictionaryCopyFromPreservesNestedDictionaryReferenceGraph`。
+- [x] 构建两层 Dictionary 引用图，覆盖同一 leaf 经多个键重复引用。
+- [x] 覆盖嵌套 Dictionary 经顶层直接值、Array 元素和 Procedure.Children 多条路径访问。
+- [x] 验证嵌套 Put/Delete 修改通过各别名传播。
+- [x] 验证 CopyFrom 后顶层源/目标字典成员变更仍相互独立。
+- [x] 测试集中在 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-nested-dictionary-reference-graph-increment-447.md`。
+- [ ] gofmt、`go test ./object`、`go test ./...`：尚未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：待查询。
+- 测试提交：`837ba533310656485af7ea3b0e2f77e2a3a15df8`（容量修正；初始测试提交 `bbc5782d8830587922db22628a1be8c861170e25`）。
