@@ -17,7 +17,12 @@ Lock down invalid-index behavior and verify rejected operations preserve both de
 - [x] Add shared failure assertion helper.
 - [ ] Run gofmt and focused go test ./vm.
 - [ ] Run go test ./....
-- [ ] Inspect CI and record observed outcome.
+- [x] Inspect CI and record observed outcome.
 
 ## Validation policy
 A failed operation must not consume operands or mutate destination storage. CI failure does not block subsequent development; do not infer root cause from missing logs.
+
+## CI follow-up
+- Go CI Run `50411390708` and Runner Diagnostic Run `50411390713` both failed for test commit `a00eec1376e763076cc2e1956447b76f8c74aa15`.
+- Both jobs returned `steps=null`; both log downloads returned `BlobNotFound`. The underlying failure cause is unavailable.
+- Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed; no test pass is claimed.
