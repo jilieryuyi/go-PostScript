@@ -1575,3 +1575,14 @@
 - [ ] CI result pending inspection; runner failures do not block further development.
 
 - [x] CI inspected for test commit `2bdfc733a5987c891446a9862ea7b144738cc3cf`: Go CI run 50342298449 and Runner Diagnostic run 50342298527 failed with empty job-step lists. Neither ran tests; local gofmt and Go tests remain unverified.
+
+
+## Increment 269 — execution budget and scheduling capacity boundaries
+- [x] Added nested loop/stopped execution-budget exhaustion coverage.
+- [x] Asserted ErrExecutionLimit, zeroed execution backing slots, and unchanged dictionary-stack depth.
+- [x] Added loop scheduling-capacity failure coverage.
+- [x] Asserted ErrStackOverflow occurs before consuming the procedure operand; execution stack is cleared and dictionary scope remains unchanged.
+- [x] Tests remain in vm/vm_test.go; no new test file and no production changes required by the audited paths.
+- [x] Archived plan at docs/plans/2026-12-19-vm-budget-capacity-boundaries-increment-269.md.
+- [ ] gofmt, focused VM tests, and go test ./... await actual execution.
+- [ ] CI jobs/steps pending inspection.
