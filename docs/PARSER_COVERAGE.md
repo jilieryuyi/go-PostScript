@@ -1,3 +1,10 @@
+## 2026-12-18 — Parser nested BOS array execution attributes increment 85
+
+- Extended `TestParseBinaryObjectSequencePreservesExecutableAttributes` with nested Type 9 references: executable parent / literal child and literal parent / executable child.
+- Both nested references point to the same integer record; assertions verify each node's own execution flag and materialized scalar child.
+- No production changes, no new test function or test file. Test commit: `ffddfee715a8626ce5356ac5e3de1551a6cd44a4`; plan: `docs/plans/2026-12-18-parser-coverage-increment-85.md`.
+- Go tests and coverprofiles remain unexecuted; Lexer/Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
 ### Increment 84 — exact CI evidence
 
 - Go CI Run `50284087558` (#1598), Job `155097459154`: failure; Jobs API returned `steps=null`, `logs_url=null`.
