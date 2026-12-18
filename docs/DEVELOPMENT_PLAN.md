@@ -1258,3 +1258,9 @@
 - [x] Verified encoded indices, literal bits, token kinds, and AST execution attributes.
 - [x] No production change and no additional test file; plan archived at `docs/plans/2026-12-18-parser-nil-system-name-resolver-increment-234.md`.
 - [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
+
+### Increment 235 — mixed BOS system-name resolver outcomes
+- [x] Added `TestParseSourceWithSystemNameResolverMixedOutcomes` to cover resolved Type 3, unresolved Type 3, and resolved Type 6 references in one BOS source.
+- [x] Verified resolver calls occur exactly once in source order for indices 7, 8, and 9; checked resolved/unresolved token and AST metadata.
+- [x] Kept tests in `parser/parser_test.go`; no production change or extra test file. Plan: `docs/plans/2026-12-18-parser-mixed-system-name-resolution-increment-235.md`.
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
