@@ -3725,3 +3725,13 @@
 - gofmt, focused VM tests, and `go test ./...` have not been executed through the GitHub editing workflow; validation remains unverified.
 
 - CI follow-up: Go CI run 50385270906 and Runner Diagnostic run 50385270967 both failed with job `steps=null`; no validation steps ran. This is the recurring CI/Runner infrastructure failure, not a code-test result; development remains non-blocking.
+
+
+### Increment 398 — VM copy 字符串复制与跨类型原子性
+- Implemented String-to-String support in `operatorCopy`; source bytes are snapshotted before writes to make overlapping string views safe.
+- Enforced readable source, ReadWrite destination, and sufficient destination length.
+- Extended the existing copy test in `vm/vm_test.go` for ordinary copy/tail preservation, forward/backward overlap, access failures, undersized destination, and mixed array/string type rejection.
+- Failure cases assert unchanged operands and destination contents.
+- No additional test file.
+- Plan archive: `docs/plans/2026-12-19-vm-copy-string-overlap-increment-398.md`.
+- gofmt, focused VM tests, and `go test ./...` have not yet been executed; validation remains unverified.
