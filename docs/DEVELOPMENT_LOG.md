@@ -2236,3 +2236,5 @@
 - Test commit: `c2c308c0cefa5a6d965a4b00db5ac7e4b3adaa9e`.
 - Plan: `docs/plans/2026-12-19-vm-dictionary-scope-persistence-rollback-increment-281.md`.
 - gofmt and Go tests have not yet been executed; no passing result is claimed.
+
+- Increment 281 CI inspection: Runner Diagnostic run `50346977393` (job `155314025423`) and Go CI run `50346977199` (job `155314026409`) both failed with no steps or job log URLs. No test command ran; gofmt, focused VM tests, and `go test ./...` remain unverified. CI runner failure is non-blocking.
