@@ -1,3 +1,11 @@
+## 2026-12-18 — Parser coverage increment 80: nested binary payload rollback
+
+- Extended TestParseDictionaryFailuresRestoreCursorAndDepth with malformed BOS child payload and malformed homogeneous-number-array element nested in a dictionary.
+- Both cases assert the syntax error and exact cursor/depth rollback.
+- Test commit: b1d5c9dbcfdd353ea92533e77f074c1fe928dba5.
+- No production code changed; test remains in the existing parser test file.
+- Tests and coverprofile remain pending actual Go execution. Parser/Lexer statement coverage is not measured in this increment.
+
 ## 2026-12-18 — Parser coverage increment 77: dictionary failure rollback
 
 - Added `TestParseDictionaryFailuresRestoreCursorAndDepth` in the consolidated `parser/parser_test.go`.
