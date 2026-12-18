@@ -5510,3 +5510,20 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
 
 - Increment 470 测试提交：`40a086e772d8bd4b6c638553eaa7b2edc740a4a2`。
+
+
+## 2026-12-19 — Increment 471: ArrayFrom 嵌套 Children append 与扩容生命周期
+
+- [x] 检查当前 main 分支及嵌套复合切片已有覆盖。
+- [x] 在既有 `object/object_test.go` 增加 `TestArrayFromNestedChildrenViewsAppendAndGrowth`。
+- [x] 覆盖嵌套子视图在剩余容量内 append，并验证原始子层 backing slot 被写入。
+- [x] 覆盖祖先 Children 独立 append，验证不改变嵌套子视图数据。
+- [x] 覆盖祖先与子层分别跨越容量边界重新分配。
+- [x] 验证 ArrayFrom 保存的根对象和嵌套对象 slice header 长度保持原样。
+- [x] 测试集中在既有文件；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-arrayfrom-nested-children-append-growth-increment-471.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询本次测试提交 Push CI：未返回 workflow runs，CI 状态不可用，不能记为通过；不阻塞后续开发。
+- 实现状态：已完成；本地验证状态：未执行；CI 状态：无可查询 workflow run。
+
+- Increment 471 测试提交：`cd17bcf506d5049431b0098b5f0f81e24b8fd4c9`。
