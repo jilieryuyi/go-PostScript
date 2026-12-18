@@ -975,3 +975,15 @@
 - Go CI Run `50310799112` (#1726), Job `155188241864`: failure; `steps=null`, separate steps query empty, log download returned `BlobNotFound`.
 - Runner Diagnostic Run `50310799118` (#1340), Job `155188241272`: failure; `steps=null`, separate steps query empty, log download returned `BlobNotFound`.
 - No Go command output is available. The workflow failures cannot be classified as code-test failures or passes; focused/full tests and coverage remain unverified. CI Runner failure does not block the next increment.
+
+
+
+### Increment 183 — Lexer numeric overflow recovery
+
+- Extended `TestLexErrorsLeaveDeterministicNextState` in `lexer/lexer_test.go`.
+- Added valid-syntax numeric overflow cases for exponent real `1e9999` and radix integer `16#10000000000000000`.
+- Both cases assert the range diagnostic, then assert the following Name `tail` is scanned at its exact byte offset (7 and 21 respectively), followed by stable EOF.
+- No production code changes, new test files, or new top-level test functions.
+- Plan: `docs/plans/2026-12-18-lexer-numeric-overflow-recovery-increment-183.md`.
+- Test commit: `64fd4f740714cffe3a94b07444b7859193a3a408`; plan commit: `2318463b0b2799c70ba268773e195eaf0401bf22`.
+- gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
