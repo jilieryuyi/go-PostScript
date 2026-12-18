@@ -1965,6 +1965,9 @@ func operatorOr(c *ExecutionContext) error { return booleanOrIntegerBinary(c, "o
 func operatorXor(c *ExecutionContext) error { return booleanOrIntegerBinary(c, "xor") }
 
 func operatorNot(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: not requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	var result object.Object
