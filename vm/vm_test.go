@@ -9187,3 +9187,68 @@ func TestDictionaryUndefMissingKeyIsIdempotent(t *testing.T) {
 		t.Fatalf("get(preserved) = %#v, err=%v; want 17", got, err)
 	}
 }
+
+
+// TestDictionaryInvalidKeyFailuresDoNotPoisonSubsequentOperations checks
+// failure atomicity across known/get/undef and proves the same dictionary
+// remains usable immediately after each rejected key.
+func TestDictionaryInvalidKeyFailuresDoNotPoisonSubsequentOperations(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil { t.Fatal(err) }
+	dictionary, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	existingKey := object.Object{Kind: object.LiteralNameKind, Value: "stable"}
+	existingValue := object.Object{Kind: object.IntegerKind, Value: int64(29)}
+	if err := dictionary.Put(existingKey, existingValue); err != nil { t.Fatal(err) }
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	invalidKey := object.Object{Kind: object.NullKind}
+
+	for _, operator := range []string{"known", "get", "undef"} {
+		t.Run(operator, func(t *testing.T) {
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(invalidKey); err != nil { t.Fatal(err) }
+			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			beforeEntries := dictionary.Entries()
+			if err := registry.Execute(operator, context); err == nil {
+				t.Fatalf("%s unexpectedly accepted a null dictionary key", operator)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, beforeStack) {
+				t.Fatalf("%s failure changed operands", operator)
+			}
+			if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) {
+				t.Fatalf("%s failure changed dictionary entries", operator)
+			}
+			if dictionary.Len() != 1 || dictionary.Capacity() != 2 {
+				t.Fatalf("%s failure changed dictionary len/capacity: %d/%d", operator, dictionary.Len(), dictionary.Capacity())
+			}
+
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(existingKey); err != nil { t.Fatal(err) }
+			if err := registry.Execute("known", context); err != nil { t.Fatalf("known after %s failure: %v", operator, err) }
+			known, err := context.OperandStack.Pop()
+			if err != nil || known.Kind != object.BooleanKind || known.Value != true {
+				t.Fatalf("known after %s failure = %#v, err=%v; want true", operator, known, err)
+			}
+
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(existingKey); err != nil { t.Fatal(err) }
+			if err := registry.Execute("get", context); err != nil { t.Fatalf("get after %s failure: %v", operator, err) }
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != int64(29) {
+				t.Fatalf("get after %s failure = %#v, err=%v; want 29", operator, got, err)
+			}
+		})
+	}
+
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(existingKey); err != nil { t.Fatal(err) }
+	if err := registry.Execute("undef", context); err != nil { t.Fatalf("valid undef after invalid-key failures: %v", err) }
+	if context.OperandStack.Len() != 0 || dictionary.Len() != 0 {
+		t.Fatalf("valid undef after failures left stack=%d dictionary length=%d", context.OperandStack.Len(), dictionary.Len())
+	}
+}

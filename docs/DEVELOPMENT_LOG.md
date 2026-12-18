@@ -3666,3 +3666,11 @@
 - No production code changes or new test files.
 - Plan archive: `docs/plans/2026-12-19-vm-dictionary-undef-missing-key-idempotence-increment-391.md`.
 - gofmt, focused VM tests, and `go test ./...` not executed; validation unverified.
+
+
+### Increment 392 — 非法键失败后的字典操作恢复
+- Added `TestDictionaryInvalidKeyFailuresDoNotPoisonSubsequentOperations` to existing `vm/vm_test.go`.
+- Covers null-key rejection by known/get/undef, exact operand preservation, unchanged dictionary state, successful lookups after each failure, and a final successful undef.
+- No production changes or new test files.
+- Plan archive: `docs/plans/2026-12-19-vm-dictionary-invalid-key-recovery-increment-392.md`.
+- gofmt, focused VM tests, and `go test ./...` not executed; validation unverified.
