@@ -5926,3 +5926,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：be10f355f39371ba183977745ea8b6905c3051dd。
 
 - Increment 498 CI 复查：Go CI Run 50411215547、Runner Diagnostic Run 50411215587 均失败；两个 Job 的 steps=null，日志下载均返回 BlobNotFound。无法确认根因。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
+
+
+## 2026-12-19 — Increment 499: putinterval 非法区间与失败原子性
+- [x] 覆盖 Array/String 负索引。
+- [x] 覆盖空源但起始索引超过目标长度。
+- [x] 覆盖非空源从目标末尾开始及超过末尾。
+- [x] 覆盖 MaxInt64 起始索引。
+- [x] 所有失败用例检查目标内容未改变。
+- [x] 所有失败用例检查三个操作数完整保留。
+- [x] 测试集中在既有 vm/vm_test.go，无新增测试文件。
+- [ ] gofmt、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-putinterval-invalid-ranges-atomicity-increment-499.md。
+- 测试提交：a00eec1376e763076cc2e1956447b76f8c74aa15。
