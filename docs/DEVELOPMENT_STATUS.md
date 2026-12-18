@@ -3893,3 +3893,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行；运行验证未确认。
 - [x] 计划归档：`docs/plans/2026-12-19-object-executable-composite-snapshots-increment-355.md`。
 - 测试提交：`a10a53c82dbc6be5ce5f110b36884c2fea89acd6`。
+
+
+### Increment 355 — CI Runner 诊断补充
+- [x] Go CI run `50374346632` 对测试提交 `a10a53c` 失败；Job `runner_id=0`、`runner_name=""`、`steps=[]`，没有测试输出。
+- [x] 按 Runner 未分配/无步骤记录为基础设施故障，不据此判定代码测试失败，也不阻塞后续开发。
+
+### Increment 356 — Composite Slice 边界与权限传播
+- [x] 在现有 `object/object_test.go` 增加 Array / String 空区间测试，覆盖起点、中点、末尾边界。
+- [x] 验证空切片长度为零，且可读权限下 Values / Bytes 正常返回空快照。
+- [x] 验证 ReadOnly 切片继承权限且拒绝写入。
+- [x] 验证 ExecuteOnly / NoAccess 来源拒绝 Slice。
+- [x] 验证反向区间及超长终点被拒绝；已有负数边界测试保留。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，运行验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-composite-slice-boundaries-increment-356.md`。
+- 测试提交：`6789fddc03165095fb68396715c22537285c2f6e`。
