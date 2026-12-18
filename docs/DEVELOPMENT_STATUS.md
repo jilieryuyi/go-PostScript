@@ -5305,3 +5305,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
 - [x] 查询最终测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
 - 测试提交：`1d544a23dc103633548ea3617772c59b1379758d`（最终版本；此前包含测试实现及断言修正提交）。
+
+
+## 2026-12-19 — Increment 458: Array 快照中的结构化 Children 共享语义
+
+- [x] 审查 Array.Values、Array.ExecutableValues 与 Dictionary.Entries 的浅快照契约。
+- [x] 在 `object/object_test.go` 增加 `TestArraySnapshotsPreserveStructuralChildrenSharing`。
+- [x] 验证 Values / ExecutableValues 的顶层 Object 槽位切片独立。
+- [x] 验证 Object.Children 底层存储在快照与 Array 之间保持共享。
+- [x] 验证快照替换顶层槽位不会替换 Array 元素，修改 Children 子元素则会共享可见。
+- [x] 验证 ExecuteOnly / NoAccess 对 Values 与 ExecutableValues 的访问边界。
+- [x] 测试集中在既有 `object/object_test.go`；无生产代码修改、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-19-object-array-structural-children-snapshot-increment-458.md`。
+- [ ] 本地 gofmt、`go test ./object`、`go test ./...`：未执行，验证未确认。
+- [x] 查询测试提交 Push workflow：未返回 workflow runs；CI 状态不可用，不能记为通过。
+- 测试提交：`d82cb56075ee83f46b55adc25ff84c993b6dc4ad`。
