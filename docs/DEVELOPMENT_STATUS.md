@@ -3350,3 +3350,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无测试命令执行证据；归类为 Runner/Job 启动或日志基础设施故障，不作为代码测试失败。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
 - [x] CI 故障不阻塞开发，Increment 324 实现和归档完成。
+
+
+### Increment 325 — 正负零中间项删除与容量复用
+- [x] 审查既有正负零删除/重插及普通键删除顺序测试。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionarySignedZeroDeleteMiddleEntryCompactsAndReusesCapacity`，未新增测试文件或生产代码。
+- [x] 在满容量字典中删除中间的 +0.0 键，并通过 -0.0 执行删除。
+- [x] 验证返回值、剩余键的相对顺序和值、长度及容量。
+- [x] 验证新键成功使用释放的槽位，并按尾部顺序追加。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-signed-zero-delete-compaction-increment-325.md`。
+- [ ] 本轮 CI 尚待查询；CI 启动失败不阻塞开发。
+
+- 测试提交：`432861bd90ff404f6e9a35b05e97a9295004f056`。
