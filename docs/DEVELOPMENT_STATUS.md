@@ -1781,3 +1781,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - 本地执行补充：尝试浅克隆 `main` 后运行定向与全量 Go 测试，但当前执行环境无法解析 `github.com`（DNS/network unavailable），克隆未完成，因此 Go 测试命令未执行。
+
+
+## 2026-12-18 Parser mutual BOS sequence graph snapshot identity — Increment 204
+
+- [x] 审查既有 shared sequence、self-cycle、跨 Token slice alias 与 caller mutation 测试。
+- [x] 确认两个不同 BOS sequence 指针互相引用、并同时作为独立 Token 输入的图身份场景未被直接断言。
+- [x] 归档增量计划：`docs/plans/2026-12-18-parser-mutual-bos-sequence-graph-increment-204.md`。
+- [x] 在既有 `parser/parser_test.go` 新增 `TestNewPreservesMutualBinarySequenceGraphIdentityAcrossTokens`。
+- [x] 验证两个序列分别只克隆一次、跨 Token 指针身份一致、双向循环边闭合，且源元数据变更不会污染快照。
+- [x] 无新增测试文件、无生产代码修改。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：无实际 Go 命令输出，未验证。
+- 测试提交：`7e30668021c1c8e24b5b3318b29d90b59a7b15e3`；计划提交：`84f7b47fdc20e47fdb62394c8b0c50589fbfe42d`。
+- Push workflow runs：`2` 条；Combined status checks：`0` 条。CI 结果不替代本地 Go 命令输出。
