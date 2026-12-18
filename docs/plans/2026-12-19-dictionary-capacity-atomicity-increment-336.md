@@ -22,3 +22,8 @@ Lock down fixed-capacity behavior and ensure failed writes/copies never partiall
 
 ## Validation
 Test source is committed. No claim of test success is made until actual Go execution output is available.
+
+## CI follow-up
+
+- [x] CI diagnosis for test commit `69f7f71344d3f247a790e4d71bf2e666f8a02c99`: Go CI run `50369404420` (job `155392026806`) and Runner Diagnostic run `50369404456` (job `155392026128`) both failed with `steps: null` and `logs_url: null`; no Go test command/output is available.
+- [ ] gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. CI runner failure is non-blocking.
