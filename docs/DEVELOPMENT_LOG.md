@@ -501,3 +501,13 @@
 - Runner Diagnostic Run `50297479194` (#1271), Job `155142783372`: completed / failure; Jobs API returned `steps=null`.
 - No step logs or Go command output were exposed; test execution and outcome are unknown.
 - Formatting, focused tests, full suite, and independent coverage remain without actual execution output; CI failure does not block continued implementation.
+
+
+## 2026-12-18 — Homogeneous array depth and mixed binary siblings increment 131
+
+- Added `TestParseHomogeneousNumberArrayDepthAcrossNestedASCIIComposites` with one- and two-level ASCII boundary matrices, AST payload assertions, error positions, and depth restoration.
+- Added `TestParseMixedBinaryArraySiblingsCommitCursor` for HNA / BOS / HNA sibling ordering, materialization, cursor commit, and depth restoration.
+- Reused `parser/parser_test.go`; no production change and no new test file.
+- Plan: `docs/plans/2026-12-18-parser-coverage-increment-131.md`.
+- Test commit: `bd0800a3989627e9faa5784a17ff6b0df8276ab2`.
+- gofmt, focused tests, full suite, and independent coverage profiles have not been executed; 100.0% remains unmeasured.
