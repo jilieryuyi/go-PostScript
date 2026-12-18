@@ -658,3 +658,14 @@
 - [x] 复用 parser/parser_test.go；无生产代码修改、无新增测试文件。
 - [x] 计划、状态、日志及覆盖率记录已归档。
 - [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
+
+
+### Increment 157 — BOS default depth limit for referenced array chains
+
+- [x] 审计默认 maxDepth=256 的既有测试：此前主要覆盖 ASCII 复合结构。
+- [x] 新增 TestParseBOSDefaultDepthLimitCoversReferencedArrayChains。
+- [x] 使用 NewWithMaxDepth(..., 0) 验证默认深度回退确实约束 BOS Type 9 引用链。
+- [x] 验证 255 层引用数组在有效深度边界内成功，且 AST 末端整数正确。
+- [x] 验证 256 层引用数组超过默认深度时失败，并检查状态回滚和错误缓存。
+- [x] 复用 parser/parser_test.go；无生产代码修改、无新增测试文件。
+- [ ] gofmt、定向测试、go test ./...、race/vet 和覆盖率待实际执行。
