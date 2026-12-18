@@ -39,9 +39,11 @@ jobs:
           date -u
 
       - name: Check out source
+        id: checkout_source
         uses: actions/checkout@v4
 
       - name: Set up Go
+        id: setup_go
         uses: actions/setup-go@v5
         with:
           go-version: "1.22.x"
@@ -109,17 +111,22 @@ jobs:
           if-no-files-found: warn
 
       - name: Run race detector
+        if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
         run: go test -race ./...
 
       - name: Fuzz lexer grammar
+        if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
         run: go test ./lexer -run=^$ -fuzz=FuzzLexerNeverPanics -fuzztime=5s
 
       - name: Fuzz parser source grammar
+        if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
         run: go test ./parser -run=^$ -fuzz=FuzzParserNeverPanics -fuzztime=5s
 
       - name: Fuzz parser arbitrary token streams
+        if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
         run: go test ./parser -run=^$ -fuzz=FuzzParserArbitraryTokenStreams -fuzztime=5s
 
       - name: Run go vet
+        if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
         run: go vet ./...
 
