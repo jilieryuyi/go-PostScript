@@ -106,3 +106,16 @@ Increment 100 CI IDs: Runner Diagnostic Run `50288962512` (#1228), Job `15511397
 
 
 Increment 101 CI IDs: Go CI Run `50289268852` (#1615), Job `155115007489`; Runner Diagnostic Run `50289268794` (#1229), Job `155115006601`. Both Jobs returned `steps=null`, `logs_url=null`, and empty separate steps queries. No Go test output is available.
+
+
+## 2026-12-18 Parser 调用方路径标记保留增量 102
+
+- [x] 在既有 `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure` 中增加调用方预置 ancestor path mark 的场景。
+- [x] 验证循环子分支可闭合到调用方标记的祖先，后续兄弟失败时只清理本次递归新增标记。
+- [x] 修复非法兄弟后复用同一 path map 重试，验证循环有限闭合、兄弟整数 17 正确物化。
+- [x] 复用 `parser/parser_test.go`，无新增测试文件和顶层测试函数。
+- [x] 增量计划已归档：`docs/plans/2026-12-18-parser-coverage-increment-102.md`。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Lexer / Parser 独立 coverprofile 与 100.0%：未生成、未测量、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试提交：待本轮代码提交结果；测试执行状态未验证，不声明通过。
