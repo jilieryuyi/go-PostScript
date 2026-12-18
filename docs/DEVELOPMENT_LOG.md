@@ -2540,3 +2540,13 @@
 - Go CI run 50357533326 and Runner Diagnostic run 50357533278 both concluded failure.
 - Jobs 155350710639 and 155350710090 returned `steps: null`; both log downloads returned HTTP 404 BlobNotFound. No test output is available, and the failure cause is unknown.
 - Local gofmt, focused VM test, and `go test ./...` remain unexecuted/unverified. CI failure is non-blocking.
+
+
+### Increment 306 — Dictionary content side-effect boundary on Execute failure
+- Audited the failure model: Execute restores dictionary-stack membership, but dictionary objects are shared references and completed dictionary writes are not deep-rolled-back.
+- Added `TestExecuteFailurePreservesCompletedPermanentDictionaryDefinition` to existing `vm/vm_test.go`. The program defines an integer in permanent userdict and then triggers an undefined executable name.
+- The test verifies the undefined-name error, unchanged dictionary-stack entries and permanent dictionary metadata, persistence of the completed definition, no operand residue, execution-stack cleanup, and successful lookup of the definition in a subsequent Execute.
+- No production change or new test file was needed; the test specifies the existing side-effect boundary.
+- Plan: `docs/plans/2026-12-19-dictionary-content-failure-boundary-increment-306.md`.
+- Test commit: `66b430ec95e759549525b18846c72cd8b752d6a2`.
+- Validation: local gofmt, focused VM test, and `go test ./...` have not been executed and remain unverified. Initial push-workflow lookup returned no runs; follow-up inspection pending.
