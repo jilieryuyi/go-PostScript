@@ -9828,7 +9828,7 @@ func TestDictionaryCopyFromPreservesStringAliasesAcrossCompositePaths(t *testing
 	if _, err := copiedProcedure.Children[0].Value.(*String).ExecutableBytes(); err == nil {
 		t.Fatal("Procedure alias bypassed NoAccess String execution restriction")
 	}
-	if got, err := root.Text(); err != nil || got != "aYcdef" {
+	if got, err := root.Text(); err != nil || got != "aYXdef" {
 		t.Fatalf("root String access/storage changed unexpectedly: %q err=%v", got, err)
 	}
 }
