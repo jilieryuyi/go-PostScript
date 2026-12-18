@@ -1454,3 +1454,12 @@
 - Runner Diagnostic Run 50320662031 (#1383), Job 155222354612, and Go CI Run 50320661973 (#1769), Job 155222354991, completed with failure.
 - The Jobs API returned steps: null and logs_url: null for both jobs; no step-level failure or Go test output was available.
 - Local gofmt and Go tests were not executed; test status remains unverified. CI failure does not block further development.
+
+
+### Increment 211 — Token-root order invariance
+
+- Reviewed complete Token-root pre-scan, address-sorted region coalescing, and recursive clone registration order.
+- Added `TestNewTokenRootOrderDoesNotChangeCloneGraph` to the existing parser/parser_test.go. The fixture contains three BOS sequences, shared and nested []any payloads, and cross-region cycle edges; snapshots are created from forward and reverse Token-root orders.
+- Both snapshots assert the same root mapping, shared slice identity, BOS payload aliases, cycle closure, and detachment from source sequence/slice storage.
+- No production-code change and no new test file. Plan: docs/plans/2026-12-18-parser-token-root-order-invariance-increment-211.md.
+- Local gofmt and Go tests have not been executed; no passing result is claimed.
