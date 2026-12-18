@@ -25,7 +25,7 @@ Harden begin/end/currentdict/cleardictstack around malformed stack state, and ve
 - [x] Add failure-atomicity and nil-dependency tests.
 - [x] Archive status and development log.
 - [ ] Execute gofmt and Go tests; local repository clone is currently blocked by github.com DNS resolution.
-- [ ] Inspect CI status; infrastructure failures do not block next increments.
+- [x] Inspect CI jobs; both failed before exposing steps.
 
 ## Validation policy
 Do not mark tests passing without actual command output. Keep same-module tests consolidated in vm/vm_test.go.
@@ -37,3 +37,9 @@ Do not mark tests passing without actual command output. Keep same-module tests 
 - Added nested begin/end shadowing, overflow preservation, malformed-stack atomicity, and currentdict dependency tests in `vm/vm_test.go`.
 - Implementation commit: `77d788142953e1b70286efe4288bf1756aae1d30`.
 - Test commit: `03fa5765286da72af214cf16c9be79d737f100fa`.
+
+
+## CI inspection record
+- Go CI run `50349126214`, job `155321443908` (`test`): failed with null `steps` and `logs_url`.
+- Runner Diagnostic run `50349126200`, job `155321442221`: failed with null `steps` and `logs_url`.
+- Both runs correspond to test commit `03fa5765286da72af214cf16c9be79d737f100fa`. There is no evidence that gofmt or Go tests ran.
