@@ -5764,10 +5764,10 @@ func TestLexBOSNestedAndCyclicArrayReferenceGraphs(t *testing.T) {
 			header := func(topCount uint16, payloadSize int) []byte {
 				out := []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
 				if encoding.little {
-					binary.LittleEndian.PutUint16(out[1:3], topCount)
+					binary.LittleEndian.PutUint16(out[2:4], topCount)
 					binary.LittleEndian.PutUint32(out[4:8], uint32(8+payloadSize))
 				} else {
-					binary.BigEndian.PutUint16(out[1:3], topCount)
+					binary.BigEndian.PutUint16(out[2:4], topCount)
 					binary.BigEndian.PutUint32(out[4:8], uint32(8+payloadSize))
 				}
 				return out
