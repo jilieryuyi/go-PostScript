@@ -1,3 +1,15 @@
+## 2026-12-18 增量 12：exit 保留外层 stopped scope
+
+- [x] 静态审查 `operatorExit`：只删除最近 loop/repeat marker 及其上方执行项。
+- [x] 在既有 `vm/vm_test.go` 新增 `TestExitInsideStoppedLoopPreservesEnclosingStoppedScope`。
+- [x] 编写断言：loop 内 exit 丢弃后续哨兵 99，loop 后继续执行整数 42。
+- [x] 编写断言：外层 stopped 正常结束并返回 false。
+- [x] 编写断言：execution stack 最终清空。
+- [ ] gofmt、`go test ./...`：待实际执行。
+- [ ] Lexer/Parser 独立 coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race/Fuzz/Vet：未执行。
+- 代码提交：`5f0bb42`；计划：`docs/plans/2026-12-18-development-increment-12.md`。
+
 ## 2026-12-18 增量 11：stop 保留外层 repeat scope
 
 - [x] 审查 `operatorStop` 与 `operatorRepeat` 的 marker 清理边界。
