@@ -1443,3 +1443,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 TestNewPreservesSharedAnySliceIdentityAcrossBinarySequenceTokens，验证同一 []any backing 同时出现在第一个 Token 顶层 payload 和第二个 Token 的 BOS Objects payload 时，克隆后仍共享同一底层数组；检查 len/cap、跨容器修改可见、容量尾部别名及调用方源数据隔离。
 - 测试集中在 parser/parser_test.go；无生产代码改动、无新增测试文件。Go tests / coverprofile 尚未实际执行。
 - P60-04 / P60-05 保持 Pending；Lexer / Parser 100% 语句覆盖率未验收。
+
+## 2026-12-18 — Parser default max depth increment 61
+
+- 审计 NewWithMaxDepth 的 maxDepth < 1 分支，补充零值与负值输入的构造器回归测试，并验证 New 使用默认深度 256。
+- 新增 TestNewWithMaxDepthUsesDefaultForNonPositiveValues 与 TestNewUsesDefaultMaxDepth，均位于 parser/parser_test.go。
+- 无生产代码改动、无新增测试文件。Go tests / coverprofile 尚未实际执行；P61-04 / P61-05 Pending。
