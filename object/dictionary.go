@@ -28,7 +28,7 @@ func NewDictionary(capacity int) (*Dictionary, error) {
 	if capacity < 0 {
 		return nil, fmt.Errorf("object: negative dictionary capacity %d", capacity)
 	}
-	return &Dictionary{capacity: capacity, entries: make([]Entry, 0, capacity), access: ReadWrite}, nil
+	return &Dictionary{capacity: capacity, entries: make([]Entry, 0), access: ReadWrite}, nil
 }
 
 // Len returns the number of key/value pairs.
