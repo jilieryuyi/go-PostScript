@@ -1,3 +1,11 @@
+
+
+### Increment 81 — CI 复核
+
+- Go CI Run 50282911947（#1595）Job 155093450110 failure，`steps=null`、`logs_url=null`。
+- Runner Diagnostic Run 50282911772（#1209）Job 155093449410 同样 failure，`steps=null`、`logs_url=null`。
+- 两个 Job 均无 Go 命令、测试输出或 coverage artifact；CI 启动失败不作为源码失败，也不作为测试通过。
+- gofmt、Parser / 全量测试、Race / Fuzz / Vet、独立 coverprofile 仍待执行；Lexer / Parser 100.0% 目标未测量、未验收。
 ## 2026-12-18 — Parser BOS metadata consolidation increment 81
 
 - 静态审查发现 BOS 长度元数据异常矩阵已存在于 `TestBinaryObjectNodeRejectsInvalidLengthMetadata`；移除了本轮临时增加的重复独立测试函数，避免测试文件继续膨胀。
