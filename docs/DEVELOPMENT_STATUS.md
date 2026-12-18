@@ -2465,3 +2465,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI 状态待检查；Runner 故障不阻塞后续开发。
 
 - Increment 263 CI：Go CI run `50339966705`（job `155289590980`）和 Runner Diagnostic run `50339967057`（job `155289590614`）均失败，steps 为空，没有 Go 测试实际执行的证据。gofmt、定向测试及 `go test ./...` 仍待验证；不宣称通过。CI Runner 故障不阻塞后续开发。
+
+
+### Increment 264 — 执行栈快照操作符
+- [x] 新增并注册 `execstack`，按执行栈底到顶的顺序复制待执行对象到操作数栈，不修改原执行栈。
+- [x] 隔离 VM 内部 repeat/loop/stopped 控制标记，避免将内部实现对象暴露给 PostScript 程序。
+- [x] 复制前预检操作数栈容量，溢出时不产生部分写入。
+- [x] 在现有 `vm/vm_test.go` 增加集中测试，覆盖顺序、标记隔离、执行栈不变、缺失执行栈及溢出原子性。
+- [x] 未新增测试文件；计划归档至 `docs/plans/2026-12-19-vm-execstack-snapshot-increment-264.md`。
+- [ ] gofmt、定向 VM 测试和 `go test ./...` 尚未实际执行，不标记为通过。
+- [ ] 新提交 CI 状态待检查；Runner 故障不阻塞后续开发。
