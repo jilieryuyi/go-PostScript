@@ -1256,3 +1256,14 @@ go test -cover ./...
 - P68-07：待 Runner 实际执行后跑全量测试、race、vet、fuzz 与覆盖率。
 - P68-08：待基于真实 coverprofile 补齐 Lexer / Parser 未覆盖语句，分别达到 100.0%。
 - 本轮不改 Go 源码、不新增测试文件；不宣称测试通过或覆盖率提升。
+
+
+## 增量计划 2026-12-18-69：CI Runner 重试与执行证据
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-69.md`
+
+- P69-01 至 P69-05：已完成；对 Go CI run `50265443279` 与 ubuntu-slim 诊断 run `50265443372` 重试失败任务。第二次尝试仍均失败，job summary 的 `steps: null`，没有任何 shell / checkout / Go / test 步骤执行。保留现有 Lexer / Parser 集中测试布局，不凭空补测试。
+- P69-06：待后续源码增量继续推进并再次触发验证；CI 故障不阻塞开发。
+- P69-07：待 Runner 实际执行后收集全量测试、race、vet、fuzz 和覆盖率。
+- P69-08：待依据真实未覆盖语句分别完成 Lexer / Parser 100.0% 覆盖验收。
+- 本轮没有 Go 测试结果或 coverprofile；不宣称测试通过或覆盖率达标。
