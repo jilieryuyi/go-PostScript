@@ -19,11 +19,11 @@ Correct procedure-object handling and add the core execution operators `exec` an
 ## Increment tasks
 
 - [x] P81-01: Inspect parser/object procedure executable attributes and current VM dispatch.
-- [ ] P81-02: Add bounded scheduling for procedures and executable arrays.
-- [ ] P81-03: Correct source procedure literals to push on the operand stack.
-- [ ] P81-04: Implement `exec` with stack-preserving capacity checks.
-- [ ] P81-05: Implement recursive `bind` against current dictionary lookup.
-- [ ] P81-06: Add regression tests for literal procedures, explicit exec, executable-name invocation, nested binding, and unchanged non-operator names.
+- [x] P81-02: Add bounded scheduling for procedures and executable arrays.
+- [x] P81-03: Correct source procedure literals to push on the operand stack.
+- [x] P81-04: Implement `exec` with stack-preserving capacity checks.
+- [x] P81-05: Implement recursive `bind` against current dictionary lookup.
+- [x] P81-06: Add regression tests for literal procedures, explicit exec, executable-name invocation, nested binding, and unchanged non-operator names.
 - [ ] P81-07: Run gofmt, go test ./..., race, vet, and targeted fuzz tests.
 - [ ] P81-08: Inspect Go CI / Runner Diagnostic; infrastructure failures do not block development.
 - [ ] P81-09: Generate real Lexer / Parser coverprofiles and reach 100.0% statement coverage before acceptance.
@@ -33,7 +33,7 @@ Correct procedure-object handling and add the core execution operators `exec` an
 - All work is committed directly to main.
 - The implementation uses the existing object.Children representation for parser-produced composite objects; executable array support is limited to objects whose executable attribute and Children are already populated.
 - `bind` binds only names that resolve to OperatorKind objects; it does not freeze arbitrary dictionary values or emulate implementation-specific packed-array optimization.
-- Tests, formatting, race, vet, fuzz, and coverage remain pending until a Go execution environment is available. No validation is claimed as passed.
+- Implementation tasks P81-02 through P81-06 are complete. Tests, formatting, race, vet, fuzz, and coverage remain pending until a Go execution environment is available. No validation is claimed as passed.
 
 ## Completion
 
