@@ -18,3 +18,7 @@ Cover shared Array/Procedure payloads, multi-level composite nesting, and the li
 
 ## Design boundary
 No deep-copy, reference-counting, or ownership changes are introduced. The tests document current Go value/slice/pointer semantics for composite payloads.
+
+## CI follow-up
+- [x] CI diagnosis: Go CI run `50370420649` (job `155395540185`) and Runner Diagnostic run `50370420801` (job `155395540608`) failed with `steps: null` and `logs_url: null`; no Go test output was produced.
+- [ ] gofmt, focused object tests, and `go test ./...` remain unexecuted; runtime validation is unverified. Runner startup failure is non-blocking.
