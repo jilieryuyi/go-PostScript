@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"math/big"
+	"reflect"
 	"sort"
 
 	"github.com/jilieryuyi/go-PostScript/object"
@@ -900,6 +901,7 @@ func stringSearch(c *ExecutionContext, anchored bool) error {
 		_ = c.OperandStack.Push(sourceValue)
 		return c.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:false})
 	}
+	if c.OperandStack.Len()+2 > c.OperandStack.Limit() { return ErrStackOverflow }
 	pre,err:=source.Slice(0,index)
 	if err!=nil{return err}
 	match,err:=source.Slice(index,index+len(seekBytes))
@@ -955,7 +957,7 @@ func equalObjects(left,right object.Object) bool {
 	case object.ProcedureKind:
 		return sameChildren(left.Children,right.Children)
 	default:
-		return left.Value==right.Value
+		return reflect.DeepEqual(left.Value,right.Value)
 	}
 }
 
