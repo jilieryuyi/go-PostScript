@@ -1490,3 +1490,15 @@ go test -cover ./...
 - [ ] race / vet / fuzz 验证。
 - [ ] 独立 Lexer / Parser coverprofile 均达到 100.0% 语句覆盖率；仍为未验收。
 - [ ] CI / Runner Diagnostic 对本轮提交完成检查。
+
+
+## 2026-12-18 — Increment 90: VM integer division and remainder
+
+- [x] 归档增量计划 `docs/plans/2026-12-18-vm-integer-division-increment-90.md`。
+- [x] 注册并实现整数运算符 `idiv` / `mod`，商向零截断，余数保留被除数符号。
+- [x] 覆盖除零、MinInt64 / -1 溢出、非整数和错误 payload；失败时保留两个操作数。
+- [x] 测试集中追加到 `vm/vm_test.go`，未创建新测试文件。
+- [ ] gofmt 与 `go test ./...` 实际执行并通过。
+- [ ] race / vet / fuzz 验证。
+- [ ] CI / Runner Diagnostic 检查。
+- [ ] Lexer / Parser 独立 coverprofile 均达到 100.0% 语句覆盖率。
