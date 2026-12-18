@@ -2403,3 +2403,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 新增并注册 `maxlength/known/undef`。
 - [x] 在现有 `vm/vm_test.go` 增加集中回归测试，覆盖成功路径、缺失键错误、readonly 修改/删除失败时操作数保留。
 - [ ] 本地 gofmt 和 Go 测试执行情况待 CI 检查后如实记录。
+
+- Increment 257 CI：Go CI run 50337272211、Runner Diagnostic 50337272251 均失败且 steps=0，测试没有实际执行；本地也无法运行 gofmt/Go 测试，因此不宣称验证通过。
