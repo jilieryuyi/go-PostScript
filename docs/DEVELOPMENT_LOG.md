@@ -4506,3 +4506,13 @@
 - Test commit: `973c23ae8c8eebea7a21cea50d353dda81b896ab`.
 - Push workflow lookup for this exact commit returned 2 run(s); CI status not assumed successful.
 - Local gofmt and Go tests were not executed; validation remains unverified.
+
+
+### Increment 473 — Repeated ArrayFrom shallow copies and nested aliases
+- Added `TestArrayFromRepeatedShallowCopiesPreserveNestedAliases` to `object/object_test.go`.
+- Covered independent outer slot replacement, shared nested payload writes, append visibility across overlapping views, one-view reallocation isolation, and alias retention in a subsequent ArrayFrom copy.
+- Plan archived at `docs/plans/2026-12-19-object-arrayfrom-repeated-shallow-copy-nested-aliases-increment-473.md`.
+- Test-only change; no new test files and no production changes.
+- Test commit: `d07e6dd33d0aabe8efe2776ff6d7136f42ca316b`.
+- Push workflow lookup for this exact commit returned 2 run(s); CI status not assumed successful.
+- Local gofmt and Go tests were not executed; validation remains unverified.
