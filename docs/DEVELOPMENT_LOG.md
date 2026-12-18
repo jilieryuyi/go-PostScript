@@ -3713,3 +3713,5 @@
 - No production code changes and no new test file.
 - Plan archive: `docs/plans/2026-12-19-vm-array-copy-overlap-atomicity-increment-396.md`.
 - gofmt, focused VM tests, and `go test ./...` were not executed through the GitHub editing workflow; validation remains unverified.
+
+- CI follow-up: Go CI run 50385061492 and Runner Diagnostic run 50385061497 both failed with job `steps=null`; no validation steps ran. Classified as CI/Runner infrastructure failure, not a code-test result; development remains non-blocking.
