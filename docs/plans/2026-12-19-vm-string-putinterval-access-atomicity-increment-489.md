@@ -22,3 +22,8 @@ Verify that `putinterval` rejects ExecuteOnly and NoAccess source/destination st
 
 ## Validation policy
 Never claim tests passed without execution evidence. CI failures do not block continued independent development.
+
+## CI follow-up
+- Go CI Run #2223 for implementation commit 09fbdd66 failed.
+- Runner Diagnostic #1837 also failed.
+- Job detail/log inspection is required to establish the cause; no local test execution was performed, so no test pass is claimed.
