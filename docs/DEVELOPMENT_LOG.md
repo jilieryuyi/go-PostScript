@@ -3393,3 +3393,8 @@
 - After deleting a destination-only entry, the same merge succeeds at exact capacity; a subsequent over-capacity merge is checked for atomicity again.
 - Plan: docs/plans/2026-12-19-dictionary-repeated-copy-capacity-recovery-increment-367.md.
 - gofmt, focused Dictionary tests, and go test ./... have not yet been executed; runtime validation remains unverified.
+
+### Increment 367 — CI runner diagnosis
+- Go CI run 50377527032 and Runner Diagnostic run 50377527003 failed with empty job step lists; no test command ran.
+- Classified as runner infrastructure failure, not a code-test result; development continues.
+- Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
