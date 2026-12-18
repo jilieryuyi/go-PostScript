@@ -6156,3 +6156,76 @@ func TestDictionaryLookupOperatorsRejectIncompleteContextsAtomically(t *testing.
 		}
 	}
 }
+
+
+func TestSystemAndUserDictionaryOperatorsRejectIncompleteContextsAtomically(t *testing.T) {
+	operators := []struct {
+		name string
+		call func(*ExecutionContext) error
+		setDictionary func(*ExecutionContext, *object.Dictionary)
+		}{
+			{"systemdict", operatorSystemDict, func(c *ExecutionContext, d *object.Dictionary) { c.SystemDictionary = d }},
+			{"userdict", operatorUserDict, func(c *ExecutionContext, d *object.Dictionary) { c.UserDictionary = d }},
+		}
+	for _, operator := range operators {
+		t.Run(operator.name, func(t *testing.T) {
+			t.Run("nil execution context", func(t *testing.T) {
+				if err := operator.call(nil); err == nil {
+					t.Fatal("operator accepted nil execution context")
+				}
+			})
+			t.Run("missing operand stack", func(t *testing.T) {
+				context := &ExecutionContext{}
+				dictionary, err := object.NewDictionary(1)
+				if err != nil { t.Fatal(err) }
+				operator.setDictionary(context, dictionary)
+				if err := operator.call(context); err == nil {
+					t.Fatal("operator accepted missing operand stack")
+				}
+			})
+			t.Run("uninitialized dictionary", func(t *testing.T) {
+				context, err := NewExecutionContext(2, 2, 10)
+				if err != nil { t.Fatal(err) }
+				if err := operator.call(context); err == nil {
+					t.Fatal("operator accepted uninitialized dictionary")
+				}
+				if got := context.OperandStack.Len(); got != 0 {
+					t.Fatalf("operand stack length = %d after failure, want 0", got)
+				}
+			})
+			t.Run("operand stack overflow preserves existing value", func(t *testing.T) {
+				context, err := NewExecutionContext(1, 2, 10)
+				if err != nil { t.Fatal(err) }
+				dictionary, err := object.NewDictionary(1)
+				if err != nil { t.Fatal(err) }
+				operator.setDictionary(context, dictionary)
+				sentinel := object.Object{Kind: object.IntegerKind, Value: int64(73)}
+				if err := context.OperandStack.Push(sentinel); err != nil { t.Fatal(err) }
+				if err := operator.call(context); !errors.Is(err, ErrStackOverflow) {
+					t.Fatalf("operator error = %v, want ErrStackOverflow", err)
+				}
+				if got := context.OperandStack.Len(); got != 1 {
+					t.Fatalf("operand stack length = %d after overflow, want 1", got)
+				}
+				got, err := context.OperandStack.Peek(0)
+				if err != nil || !reflect.DeepEqual(got, sentinel) {
+					t.Fatalf("operand after overflow = %#v, err=%v; want %#v", got, err, sentinel)
+				}
+			})
+			t.Run("pushes original dictionary identity", func(t *testing.T) {
+				context, err := NewExecutionContext(1, 2, 10)
+				if err != nil { t.Fatal(err) }
+				dictionary, err := object.NewDictionary(1)
+				if err != nil { t.Fatal(err) }
+				operator.setDictionary(context, dictionary)
+				if err := operator.call(context); err != nil {
+					t.Fatalf("operator: %v", err)
+				}
+				got, err := context.OperandStack.Peek(0)
+				if err != nil || got.Kind != object.DictionaryKind || got.Value != dictionary {
+					t.Fatalf("dictionary result = %#v, err=%v; want original dictionary %p", got, err, dictionary)
+				}
+			})
+		})
+	}
+}
