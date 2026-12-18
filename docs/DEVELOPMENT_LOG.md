@@ -836,3 +836,13 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Audited lexer token source spans and raw text, parser composite opener-token preservation, ASCII/binary mixed streams, BOS and primitive opaque payload advancement, CR/LF/CRLF accounting and `pendingCR` handoff at payload boundaries.
 - Existing tests cover exact token offsets, CRLF positions, binary payload line accounting, CRLF across binary-token boundaries, parser composite spans, lexical error propagation and `All` discarding partial tokens on error.
 - No independently missing statement branch was confirmed statically; no duplicate tests were added. No Go tests, race checks, formatting or coverage profile were executed. 100% remains unverified.
+
+
+## 2026-12-18 — Parser / Lexer coverage increment 02
+
+- Archived the incremental plan at `docs/plans/2026-12-18-parser-coverage-increment-02.md` and synchronized the rolling development plan and status.
+- Rechecked Parser construction, token payload graph cloning, shared slice-region discovery, BOS AST materialization, atomic payload validation, depth guards, and cursor rollback against the existing centralized parser tests.
+- Test organization remains one file per module: `lexer/lexer_test.go` and `parser/parser_test.go`. No scattered test files were added.
+- Static inspection did not establish a new independent missing statement branch; no duplicate tests or speculative production changes were made.
+- No Go execution environment was available in this turn. `gofmt`, `go test ./...`, Race, Fuzz, Vet, and coverage profile generation were not run. Lexer and Parser statement coverage remain **unmeasured**, not 100%.
+- Latest visible Go CI Run #1358 (`50245115475`) had no observable job steps/log URL, and its head SHA differs from the main HEAD read in this session. It is not evidence of a source test failure or a pass for the current main HEAD.
