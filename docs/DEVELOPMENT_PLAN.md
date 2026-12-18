@@ -1290,3 +1290,9 @@
 - [x] Verified `ParseSource` preserves AST order, exact string values, token kinds, and literal execution semantics.
 - [x] Test remains in `parser/parser_test.go`; no production change or extra test file. Plan: `docs/plans/2026-12-18-parser-bos-out-of-order-inline-payload-increment-239.md`.
 - [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
+
+### Increment 240 — shared BOS inline payload references
+- [x] Added `TestParseSourceBOSSharedInlinePayloadAcrossObjectTypes`: Type 3 inline name and Type 5 inline string share one byte range.
+- [x] Verified `ParseSource` preserves AST order, values, token kinds, and executable/literal semantics.
+- [x] Test remains in `parser/parser_test.go`; no production changes or extra test file. Plan: `docs/plans/2026-12-18-parser-bos-shared-inline-payload-increment-240.md`.
+- [ ] Local gofmt, focused/full tests, Race / Vet, and coverage remain unexecuted.
