@@ -1,6 +1,7 @@
 package object
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -583,4 +584,60 @@ func TestDictionaryLargeLogicalCapacityDoesNotPreallocateEntries(t *testing.T) {
 		t.Fatalf("insert into large logical-capacity dictionary: %v", err)
 	}
 	if dictionary.Len() != 1 { t.Fatalf("length after insert = %d, want 1", dictionary.Len()) }
+}
+
+
+func TestDictionaryRealKeyEqualityRejectsNaNAndNormalizesSignedZero(t *testing.T) {
+	dictionary, err := NewDictionary(4)
+	if err != nil { t.Fatal(err) }
+	nan := Object{Kind: RealKind, Value: math.NaN()}
+	if err := dictionary.Put(nan, Object{Kind: IntegerKind, Value: int64(1)}); err == nil {
+		t.Fatal("Put accepted NaN key")
+	}
+	if _, _, err := dictionary.Get(nan); err == nil { t.Fatal("Get accepted NaN key") }
+	if _, _, err := dictionary.Delete(nan); err == nil { t.Fatal("Delete accepted NaN key") }
+
+	positiveZero := Object{Kind: RealKind, Value: float64(0)}
+	negativeZero := Object{Kind: RealKind, Value: math.Copysign(0, -1)}
+	if err := dictionary.Put(positiveZero, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(negativeZero, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if dictionary.Len() != 1 { t.Fatalf("signed zero produced %d entries, want one", dictionary.Len()) }
+	if got, found, err := dictionary.Get(positiveZero); err != nil || !found || got.Value != int64(2) {
+		t.Fatalf("positive-zero lookup = %#v found=%v err=%v", got, found, err)
+	}
+	if got, found, err := dictionary.Get(negativeZero); err != nil || !found || got.Value != int64(2) {
+		t.Fatalf("negative-zero lookup = %#v found=%v err=%v", got, found, err)
+	}
+}
+
+func TestDictionaryEncodedNameKeysUseValueIdentity(t *testing.T) {
+	dictionary, err := NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	keyA := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: true}}
+	keyB := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: true}}
+	if err := dictionary.Put(keyA, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(keyB, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if dictionary.Len() != 1 { t.Fatalf("equal encoded names produced %d entries", dictionary.Len()) }
+	if got, found, err := dictionary.Get(keyB); err != nil || !found || got.Value != int64(2) {
+		t.Fatalf("encoded name lookup = %#v found=%v err=%v", got, found, err)
+	}
+	if _, found, err := dictionary.Delete(keyB); err != nil || !found {
+		t.Fatalf("encoded name delete found=%v err=%v", found, err)
+	}
+}
+
+func TestDictionaryCopyFromRejectsMalformedNonReflexiveSourceKeyAtomically(t *testing.T) {
+	source, _ := NewDictionary(1)
+	destination, _ := NewDictionary(1)
+	source.entries = append(source.entries, Entry{
+		Key: Object{Kind: RealKind, Value: math.NaN()},
+		Value: Object{Kind: IntegerKind, Value: int64(9)},
+	})
+	originalKey := Object{Kind: LiteralNameKind, Value: "keep"}
+	if err := destination.Put(originalKey, Object{Kind: IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err == nil { t.Fatal("CopyFrom accepted malformed NaN source key") }
+	if got, found, err := destination.Get(originalKey); err != nil || !found || got.Value != int64(7) {
+		t.Fatalf("destination changed after malformed source: %#v found=%v err=%v", got, found, err)
+	}
+	if destination.Len() != 1 { t.Fatalf("destination length = %d, want 1", destination.Len()) }
 }
