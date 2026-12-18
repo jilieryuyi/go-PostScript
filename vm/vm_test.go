@@ -655,6 +655,40 @@ func TestStoppedCatchesStopAndReturnsFalseOnNormalCompletion(t *testing.T) {
 	}
 }
 
+func TestStoppedExecutionErrorClearsScopeAndRestoresPreviousExecutionStack(t *testing.T) {
+	context,_:=NewExecutionContext(8,2,30)
+	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),12)
+	if err!=nil { t.Fatal(err) }
+	previousStack,err:=NewExecutionStack(2)
+	if err!=nil { t.Fatal(err) }
+	context.ExecutionStack=previousStack
+	procedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{
+		{Kind:object.IntegerKind,Value:int64(7)},
+		{Kind:object.NameKind,Value:"undefined_inside_stopped",Executable:true},
+	}}
+	program:=&object.Program{Objects:[]object.Object{procedure,{Kind:object.NameKind,Value:"stopped",Executable:true}}}
+	err=interpreter.Execute(program)
+	if !errors.Is(err,ErrUndefinedName) { t.Fatalf("stopped body error = %v",err) }
+	if interpreter.ExecutionStack.Len()!=0 {
+		t.Fatalf("execution stack retained scope state after error: depth %d",interpreter.ExecutionStack.Len())
+	}
+	if context.ExecutionStack!=previousStack {
+		t.Fatal("execution context did not restore the previous execution stack")
+	}
+	if context.OperandStack.Len()!=1 {
+		t.Fatalf("operand stack depth after body error = %d, want 1",context.OperandStack.Len())
+	}
+	if got,peekErr:=context.OperandStack.Peek(0);peekErr!=nil||got.Kind!=object.IntegerKind||got.Value!=int64(7) {
+		t.Fatalf("operand side effect before error = %#v, %v",got,peekErr)
+	}
+	if err:=interpreter.Execute(&object.Program{Objects:[]object.Object{{Kind:object.IntegerKind,Value:int64(11)}}});err!=nil {
+		t.Fatalf("interpreter could not be reused after stopped body error: %v",err)
+	}
+	if got,peekErr:=context.OperandStack.Peek(0);peekErr!=nil||got.Value!=int64(11) {
+		t.Fatalf("interpreter reuse result = %#v, %v",got,peekErr)
+	}
+}
+
 func TestControlOperatorsRejectInvalidOperandsWithoutConsumingThem(t *testing.T) {
 	cases:=[]struct{name string; operands []object.Object}{
 		{name:"if condition",operands:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.ProcedureKind}}},
