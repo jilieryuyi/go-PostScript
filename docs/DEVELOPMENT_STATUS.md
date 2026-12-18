@@ -1069,3 +1069,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、定向测试、完整测试、race/vet 和覆盖率待实际执行；不宣称通过。
 - [ ] Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：3d5152e410f1d55fcc4a01e4daa687a54ac7ea1a。
+
+ 
+## 2026-12-18 BOS cycle-closing array attribute preservation — Increment 155
+
+- [x] 新增 TestBinaryObjectNodeCycleClosurePreservesArrayExecutableAttribute。
+- [x] 覆盖两节点循环：根数组为 Literal，回边闭合数组为 Executable。
+- [x] 验证 cycle-closing 分支不丢失节点自身执行属性，且输出有限树。
+- [x] 验证成功展开后递归 path 清空。
+- [x] 复用 parser/parser_test.go；无新增测试文件、无生产代码修改。
+- [x] 计划：docs/plans/2026-12-18-bos-cycle-closing-array-attributes-increment-155.md。
+- [ ] Go 格式化、测试、race/vet 与覆盖率尚未执行；不宣称通过。
+- 测试提交：ab84f62bcdfd78f433ec861c47cc1f5557d95b64。
