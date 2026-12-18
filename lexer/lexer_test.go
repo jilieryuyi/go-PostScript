@@ -424,9 +424,9 @@ func TestLexStringOctalAndLineContinuationBoundaries(t *testing.T) {
 			want:   "ab",
 		},
 		{
-			name:   "escaped-cr-followed-by-independent-lf",
-			source: []byte{'(', 'a', '\\', '\r', '\n', 'b', ')'},
-			want:   "ab",
+			name:   "escaped-crlf-then-independent-lf",
+			source: []byte{'(', 'a', '\\', '\r', '\n', '\n', 'b', ')'},
+			want:   "a\nb",
 		},
 	}
 	for _, tt := range tests {
@@ -442,8 +442,12 @@ func TestLexStringOctalAndLineContinuationBoundaries(t *testing.T) {
 			if token.End.Offset != len(tt.source) {
 				t.Errorf("token end offset = %d, want %d", token.End.Offset, len(tt.source))
 			}
-			if token.End.Line != 2 && bytes.Contains(tt.source, []byte{'\\r', '\\n'}) {
-				t.Errorf("token end position = %+v, want line 2 after CRLF", token.End)
+			wantLine := 2
+			if tt.name == "escaped-crlf-then-independent-lf" {
+				wantLine = 3
+			}
+			if bytes.Contains(tt.source, []byte{'\\r', '\\n'}) && token.End.Line != wantLine {
+				t.Errorf("token end line = %d, want %d", token.End.Line, wantLine)
 			}
 		})
 	}
