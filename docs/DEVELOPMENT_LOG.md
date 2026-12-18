@@ -2036,3 +2036,5 @@
 - Added `TestCountExecStackAndFailureAtomicity` to the existing `vm/vm_test.go`, covering depth reporting, missing-stack behavior, and operand preservation on overflow.
 - No new test file was created. Plan archived at `docs/plans/2026-12-19-vm-execution-stack-depth-increment-263.md`.
 - gofmt and Go tests have not been executed; no passing test claim is made.
+
+- Increment 263 CI inspection: Go CI run `50339966705` (job `155289590980`) and Runner Diagnostic run `50339967057` (job `155289590614`) both failed with empty step lists. No Go test command ran; formatting and test results remain unverified. CI runner failures are non-blocking.
