@@ -12173,3 +12173,101 @@ func TestCompositePutRangeAliasingAndByteBoundaries(t *testing.T) {
 		if err := s.PutRange(s.Len(), nil); err != nil { t.Fatal(err) }
 	})
 }
+
+
+func TestCompositePutRangeEmptyBoundaryMatrixAndNilReceivers(t *testing.T) {
+	t.Run("array empty writes at every boundary are no-ops", func(t *testing.T) {
+		a := ArrayFrom([]Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+		})
+		before, err := a.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, index := range []int{0, 1, a.Len()} {
+			if err := a.PutRange(index, nil); err != nil {
+				t.Errorf("PutRange(%d, nil): %v", index, err)
+			}
+		}
+		after, err := a.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(after, before) {
+			t.Fatalf("array changed after empty writes: got %#v, want %#v", after, before)
+		}
+	})
+
+	t.Run("array invalid empty writes preserve contents", func(t *testing.T) {
+		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(7)}})
+		before, err := a.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, index := range []int{-1, a.Len() + 1, int(^uint(0) >> 1)} {
+			if err := a.PutRange(index, nil); err == nil {
+				t.Errorf("PutRange(%d, nil) unexpectedly succeeded", index)
+			}
+		}
+		after, err := a.Values()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(after, before) {
+			t.Fatalf("array changed after invalid empty writes: got %#v, want %#v", after, before)
+		}
+	})
+
+	t.Run("string empty writes at every boundary are no-ops", func(t *testing.T) {
+		s := StringFromText("abc")
+		before, err := s.Bytes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, index := range []int{0, 1, s.Len()} {
+			if err := s.PutRange(index, nil); err != nil {
+				t.Errorf("PutRange(%d, nil): %v", index, err)
+			}
+		}
+		after, err := s.Bytes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(after, before) {
+			t.Fatalf("string changed after empty writes: got %q, want %q", after, before)
+		}
+	})
+
+	t.Run("string invalid empty writes preserve contents", func(t *testing.T) {
+		s := StringFromText("q")
+		before, err := s.Bytes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, index := range []int{-1, s.Len() + 1, int(^uint(0) >> 1)} {
+			if err := s.PutRange(index, nil); err == nil {
+				t.Errorf("PutRange(%d, nil) unexpectedly succeeded", index)
+			}
+		}
+		after, err := s.Bytes()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(after, before) {
+			t.Fatalf("string changed after invalid empty writes: got %q, want %q", after, before)
+		}
+	})
+
+	t.Run("nil receivers return errors", func(t *testing.T) {
+		var a *Array
+		if err := a.PutRange(0, nil); err == nil {
+			t.Error("nil Array.PutRange unexpectedly succeeded")
+		}
+		var s *String
+		if err := s.PutRange(0, nil); err == nil {
+			t.Error("nil String.PutRange unexpectedly succeeded")
+		}
+	})
+}
