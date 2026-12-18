@@ -1397,3 +1397,12 @@
 - L51-01 至 L51-05、L51-07：已完成；新增 Lexer trivia-only EOF 测试，覆盖空输入、纯空白和不同换行/注释结束方式。
 - L51-06：待执行；Lexer 测试及覆盖率尚无实际执行结果。
 - 本轮仅扩展 lexer/lexer_test.go 与开发文档，无生产代码变更、无新增测试文件。
+
+
+## 2026-12-18 — Lexer opaque-CR continuation increment 52
+
+- 新增归档：docs/plans/2026-12-18-lexer-coverage-increment-52.md。
+- 在既有 lexer/lexer_test.go 增加 TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes，分别覆盖 pendingCR 后由普通 advance 与 advanceOpaque 消费非 LF 字节的路径。
+- 断言边界 CR 设置 pendingCR；后续非 LF 清除状态并正常推进列号；再后续 LF 单独推进到下一行。
+- 未新增测试文件或修改生产代码。Go tests 与 coverprofile 尚未实际执行；100% 目标未验收。
+- L52-06 保持 Pending，等待可执行的 Go Runner；Runner 基础设施失败不阻塞后续增量开发。
