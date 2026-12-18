@@ -1983,3 +1983,11 @@
 - Runtime validation remains subject to CI runner availability; no unverified pass claim.
 
 - CI for Increment 257: Go CI run 50337272211 and Runner Diagnostic 50337272251 failed with zero job steps. The runner did not execute tests; this is not a source-level test result and does not block further development.
+
+
+### Increment 258 — dictionary copy semantics
+- Added `Dictionary.CopyFrom` with full preflight of source readability, destination writability, and additional capacity. Failed copies cannot partially overwrite destination values or append entries.
+- Dictionary copy merges source entries into destination: matching keys are replaced, source-only keys are added, and destination-only keys remain.
+- Extended PostScript VM `copy` to support dictionary-to-dictionary copies and return the destination dictionary.
+- Added regression tests in existing object and VM test files; no new test file was created.
+- Runtime validation is pending CI runner inspection; do not treat runner failures as code test failures.
