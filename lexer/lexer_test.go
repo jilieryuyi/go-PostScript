@@ -5747,6 +5747,114 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 }
 
 
+func TestLexBOSExtendedTotalLengthPayloadBoundaries(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			putU16 := func(dst []byte, value uint16) {
+				if encoding.little {
+					binary.LittleEndian.PutUint16(dst, value)
+				} else {
+					binary.BigEndian.PutUint16(dst, value)
+				}
+			}
+			putU32 := func(dst []byte, value uint32) {
+				if encoding.little {
+					binary.LittleEndian.PutUint32(dst, value)
+				} else {
+					binary.BigEndian.PutUint32(dst, value)
+				}
+			}
+			extendedHeader := func(totalSize uint32) []byte {
+				header := []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
+				putU16(header[1:3], 1)
+				putU32(header[4:8], totalSize)
+				return header
+			}
+
+			t.Run("header-only-size-eight", func(t *testing.T) {
+				source := append(extendedHeader(8), []byte("tail")...)
+				lexer := New(source)
+				_, err := lexer.Next()
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "top-level object count exceeds sequence bounds") {
+					t.Fatalf("Next() error = %v, want top-level object count bounds error", err)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+				}
+				token, err := lexer.Next()
+				if err != nil || token.Kind != Name || token.Text != "tail" {
+					t.Fatalf("recovery Next() = %#v, %v; want Name(tail)", token, err)
+				}
+				if token.Start != (Position{Offset: 8, Line: 1, Column: 9}) || token.End != (Position{Offset: 12, Line: 1, Column: 13}) {
+					t.Errorf("recovery span = %+v..%+v, want 8..12 at 1:9..1:13", token.Start, token.End)
+				}
+				eof, err := lexer.Next()
+				if err != nil || eof.Kind != EOF {
+					t.Fatalf("EOF = %#v, %v", eof, err)
+				}
+			})
+
+			t.Run("exact-input-size-sixteen", func(t *testing.T) {
+				source := append(extendedHeader(16), bosObject(1, 0, 42, encoding.little)...)
+				tokens, err := New(source).All()
+				if err != nil {
+					t.Fatalf("decode exact-size BOS: %v", err)
+				}
+				if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+					t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+				}
+				if tokens[0].Start != (Position{Offset: 0, Line: 1, Column: 1}) ||
+					tokens[0].End != (Position{Offset: 16, Line: 1, Column: 17}) {
+					t.Errorf("BOS span = %+v..%+v, want 0..16 at 1:1..1:17", tokens[0].Start, tokens[0].End)
+				}
+				seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+				if !ok || seq.TotalSize != 16 || seq.TopLevelCount != 1 || len(seq.Objects) != 1 || seq.Objects[0].Value != int64(42) {
+					t.Errorf("decoded sequence = %#v, want one Integer(42), total size 16", tokens[0].Value)
+				}
+				if tokens[1].Start != tokens[0].End || tokens[1].End != tokens[0].End {
+					t.Errorf("EOF span = %+v..%+v, want stable end %+v", tokens[1].Start, tokens[1].End, tokens[0].End)
+				}
+			})
+
+			t.Run("declared-size-exceeds-input-by-one", func(t *testing.T) {
+				source := append(extendedHeader(17), []byte("tail")...)
+				lexer := New(source)
+				_, err := lexer.Next()
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "truncated sequence payload") {
+					t.Fatalf("Next() error = %v, want truncated sequence payload", err)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
+				}
+				token, err := lexer.Next()
+				if err != nil || token.Kind != Name || token.Text != "tail" {
+					t.Fatalf("recovery Next() = %#v, %v; want Name(tail)", token, err)
+				}
+				if token.Start != (Position{Offset: 8, Line: 1, Column: 9}) || token.End != (Position{Offset: 12, Line: 1, Column: 13}) {
+					t.Errorf("recovery span = %+v..%+v, want 8..12 at 1:9..1:13", token.Start, token.End)
+				}
+				eof, err := lexer.Next()
+				if err != nil || eof.Kind != EOF {
+					t.Fatalf("EOF = %#v, %v", eof, err)
+				}
+			})
+		})
+	}
+}
+
 func TestLexBOSExtendedLengthIntegerBoundariesRecover(t *testing.T) {
 	tests := []struct {
 		name       string
