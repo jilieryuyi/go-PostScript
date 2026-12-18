@@ -562,3 +562,126 @@ func TestBindRejectsNonProcedureWithoutConsumingOperand(t *testing.T) {
 		t.Fatalf("bind changed operand on failure: %#v, %v", got, err)
 	}
 }
+
+
+func TestConditionalOperatorsSelectExpectedProcedure(t *testing.T) {
+	for _, test := range []struct{name string; condition bool; want int64}{
+		{name:"true branch",condition:true,want:11},
+		{name:"false branch",condition:false,want:22},
+	} {
+		t.Run(test.name,func(t *testing.T){
+			context,_:=NewExecutionContext(8,2,40)
+			interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),16)
+			if err!=nil { t.Fatal(err) }
+			program:=&object.Program{Objects:[]object.Object{
+				{Kind:object.BooleanKind,Value:test.condition},
+				{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(11)}}},
+				{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(22)}}},
+				{Kind:object.NameKind,Value:"ifelse",Executable:true},
+			}}
+			if err:=interpreter.Execute(program);err!=nil { t.Fatal(err) }
+			if got,_:=context.OperandStack.Pop();got.Kind!=object.IntegerKind||got.Value!=test.want { t.Fatalf("branch result = %#v, want %d",got,test.want) }
+		})
+	}
+}
+
+func TestIfSkipsFalseProcedureAndExecutesTrueProcedure(t *testing.T) {
+	for _,condition:=range []bool{false,true}{
+		context,_:=NewExecutionContext(8,2,30)
+		interpreter,_:=NewInterpreter(context,NewStandardOperatorRegistry(),8)
+		procedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{{Kind:object.IntegerKind,Value:int64(7)}}}
+		if err:=interpreter.Execute(&object.Program{Objects:[]object.Object{
+			{Kind:object.BooleanKind,Value:condition},procedure,{Kind:object.NameKind,Value:"if",Executable:true},
+		}});err!=nil { t.Fatal(err) }
+		if condition {
+			if got,_:=context.OperandStack.Pop();got.Kind!=object.IntegerKind||got.Value!=int64(7) { t.Fatalf("true if result = %#v",got) }
+		} else if context.OperandStack.Len()!=0 { t.Fatalf("false if changed operand stack") }
+	}
+}
+
+func TestRepeatRunsProcedureExactNumberOfTimesAndZeroTimes(t *testing.T) {
+	for _,count:=range []int64{0,1,4}{
+		context,_:=NewExecutionContext(8,2,100)
+		interpreter,_:=NewInterpreter(context,NewStandardOperatorRegistry(),16)
+		procedure:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{
+			{Kind:object.IntegerKind,Value:int64(1)},
+			{Kind:object.NameKind,Value:"add",Executable:true},
+		}}
+		program:=&object.Program{Objects:[]object.Object{
+			{Kind:object.IntegerKind,Value:int64(0)},
+			{Kind:object.IntegerKind,Value:count},
+			procedure,
+			{Kind:object.NameKind,Value:"repeat",Executable:true},
+		}}
+		if err:=interpreter.Execute(program);err!=nil { t.Fatalf("count %d: %v",count,err) }
+		if got,_:=context.OperandStack.Pop();got.Kind!=object.IntegerKind||got.Value!=count { t.Fatalf("count %d result = %#v",count,got) }
+	}
+}
+
+func TestLoopExitAndNestedLoopExitTargetInnermostLoop(t *testing.T) {
+	context,_:=NewExecutionContext(8,2,100)
+	interpreter,_:=NewInterpreter(context,NewStandardOperatorRegistry(),24)
+	inner:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{
+		{Kind:object.IntegerKind,Value:int64(1)},
+		{Kind:object.NameKind,Value:"add",Executable:true},
+		{Kind:object.NameKind,Value:"exit",Executable:true},
+	}}
+	outer:=object.Object{Kind:object.ProcedureKind,Children:[]object.Object{
+		inner,{Kind:object.NameKind,Value:"loop",Executable:true},
+		{Kind:object.NameKind,Value:"exit",Executable:true},
+	}}
+	program:=&object.Program{Objects:[]object.Object{
+		{Kind:object.IntegerKind,Value:int64(0)},outer,{Kind:object.NameKind,Value:"loop",Executable:true},
+	}}
+	if err:=interpreter.Execute(program);err!=nil { t.Fatal(err) }
+	if got,_:=context.OperandStack.Pop();got.Kind!=object.IntegerKind||got.Value!=int64(1) { t.Fatalf("nested loop result = %#v",got) }
+}
+
+func TestStoppedCatchesStopAndReturnsFalseOnNormalCompletion(t *testing.T) {
+	for _,stop:=range []bool{false,true}{
+		context,_:=NewExecutionContext(8,2,40)
+		interpreter,_:=NewInterpreter(context,NewStandardOperatorRegistry(),12)
+		children:=[]object.Object{{Kind:object.IntegerKind,Value:int64(9)}}
+		if stop { children=append(children,object.Object{Kind:object.NameKind,Value:"stop",Executable:true}) }
+		procedure:=object.Object{Kind:object.ProcedureKind,Children:children}
+		if err:=interpreter.Execute(&object.Program{Objects:[]object.Object{procedure,{Kind:object.NameKind,Value:"stopped",Executable:true}}});err!=nil { t.Fatal(err) }
+		result,_:=context.OperandStack.Pop()
+		want:=!stop
+		if result.Kind!=object.BooleanKind||result.Value!=want { t.Fatalf("stopped result = %#v, want %v",result,want) }
+		if stop && context.OperandStack.Len()!=0 { t.Fatalf("stop did not discard remaining procedure work") }
+		if !stop {
+			if got,_:=context.OperandStack.Pop();got.Kind!=object.IntegerKind||got.Value!=int64(9) { t.Fatalf("normal stopped body result = %#v",got) }
+		}
+	}
+}
+
+func TestControlOperatorsRejectInvalidOperandsWithoutConsumingThem(t *testing.T) {
+	cases:=[]struct{name string; operands []object.Object}{
+		{name:"if condition",operands:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)},{Kind:object.ProcedureKind}}},
+		{name:"if procedure",operands:[]object.Object{{Kind:object.BooleanKind,Value:true},{Kind:object.IntegerKind,Value:int64(1)}}},
+		{name:"repeat count",operands:[]object.Object{{Kind:object.RealKind,Value:2.0},{Kind:object.ProcedureKind}}},
+		{name:"loop procedure",operands:[]object.Object{{Kind:object.IntegerKind,Value:int64(1)}}},
+	}
+	for _,tc:=range cases{
+		t.Run(tc.name,func(t *testing.T){
+			context,_:=NewExecutionContext(8,2,30)
+			registry:=NewStandardOperatorRegistry()
+			for _,v:=range tc.operands { if err:=context.OperandStack.Push(v);err!=nil { t.Fatal(err) } }
+			before:=context.OperandStack.Len()
+			if err:=registry.Execute(map[string]string{"if condition":"if","if procedure":"if","repeat count":"repeat","loop procedure":"loop"}[tc.name],context);err==nil { t.Fatal("invalid operands accepted") }
+			if context.OperandStack.Len()!=before { t.Fatalf("operand stack changed from %d to %d",before,context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestLoopStopsAtExecutionBudgetAndExitOutsideLoopFails(t *testing.T) {
+	context,_:=NewExecutionContext(8,2,12)
+	interpreter,_:=NewInterpreter(context,NewStandardOperatorRegistry(),8)
+	emptyLoop:=object.Object{Kind:object.ProcedureKind}
+	err:=interpreter.Execute(&object.Program{Objects:[]object.Object{emptyLoop,{Kind:object.NameKind,Value:"loop",Executable:true}}})
+	if !errors.Is(err,ErrExecutionLimit) { t.Fatalf("loop budget error = %v",err) }
+
+	context2,_:=NewExecutionContext(4,2,10)
+	registry:=NewStandardOperatorRegistry()
+	if err:=registry.Execute("exit",context2);err==nil { t.Fatal("exit outside loop succeeded") }
+}
