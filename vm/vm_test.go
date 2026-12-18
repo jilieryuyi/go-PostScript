@@ -1898,3 +1898,53 @@ func TestInterpreterExecutesReferenceBackedExecuteOnlyArray(t *testing.T) {
 		t.Fatalf("execution stack after access error = %d, want 0", got)
 	}
 }
+
+
+// TestExitInsideStoppedLoopPreservesEnclosingStoppedScope verifies that exit
+// removes the nearest loop marker and its pending body without discarding a
+// stopped marker that encloses the loop.
+func TestExitInsideStoppedLoopPreservesEnclosingStoppedScope(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 60)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(99)}, // Must be discarded by exit.
+	}}
+	stoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(42)}, // Runs after the loop exits.
+	}}
+	program := &object.Program{Objects: []object.Object{
+		stoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+	}}
+
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute() error = %v", err)
+	}
+
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(42)},
+		{Kind: object.BooleanKind, Value: false},
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand depth after exit inside stopped loop = %d, want %d", context.OperandStack.Len(), len(want))
+	}
+	for depth := range want {
+		got, peekErr := context.OperandStack.Peek(len(want) - 1 - depth)
+		if peekErr != nil || got.Kind != want[depth].Kind || got.Value != want[depth].Value {
+			t.Fatalf("exit/stopped result %d = %#v, %v; want %#v", depth, got, peekErr, want[depth])
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after exit inside stopped loop = %d, want 0", got)
+	}
+}
