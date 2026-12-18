@@ -29,3 +29,15 @@
 1. 观察本轮触发的 CI run 是否成功分配 Runner。
 2. 若进入执行步骤，获取完整测试结果与覆盖率 artifact。
 3. 若未进入步骤，记录 Runner 元数据并继续审查尚未覆盖的源码区域，不重复已审计模块。
+
+
+## 执行结果（更新）
+
+- P5-02 已完成：`.github/workflows/ci.yml` 的 push / pull_request paths 已加入 `docs/**`，提交 `74f9d707d7e7c0c194b7413ec9f2607c93268978`。
+- P5-03 已完成：文档触发验证产生 Go CI Run #1359（`50246778219`）。
+- P5-04 未完成：Run #1359 的 Job steps 为空，日志下载返回 404 BlobNotFound，未生成覆盖率 artifact。
+- 为隔离主 Runner 池，新增 ubuntu-slim 独立 Go 验证路径，提交 `216f9fa958612f1bb1fd7d7f73a1c8e664ec9c8c`；该路径包含 go test ./...、双包覆盖率和 100.0% 门禁。
+- 修正该 workflow 的覆盖率报告换行输出，提交 `aaf66661dd823b7845f3472d6f88c9d39b805ead`。
+- 两条路径均被触发：主 CI Run #1360（`50246862343`）和 ubuntu-slim Runner Diagnostic（`50246862288`）。两者均失败且 steps=[]；均未进入 checkout / setup-go / go test，未产生 artifact。
+- P5-06 已完成：已证实主 `ubuntu-24.04` 与备用 `ubuntu-slim` 两条 Runner 路径均未启动任何步骤。此为托管 Runner 启动问题，不能归因于 Go 源码。
+- P5-05 / P5-08（实际覆盖率验收）仍未完成；没有 coverprofile 就不新增猜测性测试。
