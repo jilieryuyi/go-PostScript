@@ -1719,3 +1719,10 @@
 - Tests remain in `lexer/lexer_test.go`; no additional test file.
 - Plan: `docs/plans/2026-12-18-lexer-bos-array-range-matrix-increment-227.md`.
 - Local gofmt, focused/full tests, Race, Vet, and coverage have not been run; no passing result is claimed.
+
+
+### Increment 227 — CI diagnostics
+
+- Go CI Run 50327359087 / Job 155245671953 and Runner Diagnostic Run 50327359225 / Job 155245671447 failed on test commit 885c210d749ea63a9071cbfe541f60eb484db999.
+- Jobs API returned empty step arrays, so no actionable step-level failure details or test outcome were available.
+- Local gofmt, focused/full tests, Race, Vet, and coverage remain unexecuted.
