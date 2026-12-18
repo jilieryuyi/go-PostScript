@@ -5989,3 +5989,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：3416028552dd4cabd9c7b90396ed1bd1040cb5d7。
 
 - Increment 502 CI 复查：Go CI Run 50411991022、Runner Diagnostic Run 50411991214 均失败；Job steps=null，日志下载返回 BlobNotFound。根因未知。本地 gofmt / go test ./vm / go test ./... 未执行，不标记通过。
+
+
+## 2026-12-19 — Increment 503: putinterval 范围写入原子性
+- [x] 新增 object.Array.PutRange：先校验写权限与完整区间，再一次性 copy。
+- [x] 新增 object.String.PutRange：先校验写权限与完整区间，再一次性 copy。
+- [x] VM managed Array / String 路径改用批量范围写入；源对象仍先生成快照，保持重叠视图语义。
+- [x] 新增 object/object_test.go 测试：成功写入、空区间、负索引、越界、只读权限及失败后内容不变。
+- [x] inline Array 路径仍在完整验证和源快照之后一次 copy。
+- [ ] gofmt、go test ./object、go test ./vm、go test ./... 尚未执行。
+- [ ] CI 待查询。
+- 计划归档：docs/plans/2026-12-19-vm-putinterval-range-write-atomicity-increment-503.md。
+- 实现提交：f7db987bc4324bfa7cf86f13a2e1b060267eb7f4。
+- VM 提交：b1981953820244f542fe82998c5b0a5ddc78e545。
+- 测试提交：a7c21575641986894b2003f713df9d17d37f4a44。
