@@ -4705,3 +4705,5 @@
 - No production changes and no new test file.
 - Plan: docs/plans/2026-12-19-vm-array-putinterval-overlap-increment-491.md.
 - Local gofmt and Go tests have not been executed; CI pending.
+
+- Increment 491 CI: Go CI #2225 and Runner Diagnostic #1839 failed for implementation commit ed50c688. Local formatting and Go tests were not executed; cause is not inferred.
