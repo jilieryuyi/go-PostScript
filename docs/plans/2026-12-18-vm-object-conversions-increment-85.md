@@ -18,11 +18,11 @@ Implement core PostScript object introspection, access restriction, execution-at
 ## Tasks
 
 - [x] P85-01: Inspect object model, permissions, interpreter normalization, and operator conventions.
-- [ ] P85-02: Normalize runtime arrays and strings without breaking executable-array scheduling.
-- [ ] P85-03: Implement `type` and composite access restriction operators.
-- [ ] P85-04: Implement `cvx` / `cvlit` for names and composites.
-- [ ] P85-05: Implement `cvi`, `cvr`, and `cvn` with range and parse validation.
-- [ ] P85-06: Add consolidated tests for types, aliases, permissions, conversion, and failure preservation.
+- [x] P85-02: Normalize runtime arrays and strings without breaking executable-array scheduling.
+- [x] P85-03: Implement `type` and composite access restriction operators.
+- [x] P85-04: Implement `cvx` / `cvlit` for names and composites.
+- [x] P85-05: Implement `cvi`, `cvr`, and `cvn` with range and parse validation.
+- [x] P85-06: Add consolidated tests for types, aliases, permissions, conversion, and failure preservation.
 - [ ] P85-07: Run gofmt, go test ./..., race, vet, fuzz, and lexer/parser coverprofiles.
 - [ ] P85-08: Inspect Go CI and Runner Diagnostic; infrastructure failures do not block development.
 
@@ -32,4 +32,4 @@ Implement core PostScript object introspection, access restriction, execution-at
 
 ## Validation
 
-Do not report tests or coverage as passed unless actually executed against the current repository. Keep all changes and plan updates on `main`.
+Implementation tasks P85-02 through P85-06 are complete. `cvs` / `cvrs` are deferred to a later increment pending the exact string-buffer semantics. Do not report tests or coverage as passed unless actually executed against the current repository. Keep all changes and plan updates on `main`.
