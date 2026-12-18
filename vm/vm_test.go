@@ -3097,3 +3097,136 @@ func TestDictionaryAccessFailuresPreserveOperatorOperands(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionaryCoreOperatorsAndFailureAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	dictionary, err := object.NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "answer"}
+	missing := object.Object{Kind: object.LiteralNameKind, Value: "missing"}
+	initial := object.Object{Kind: object.IntegerKind, Value: int64(41)}
+	replacement := object.Object{Kind: object.IntegerKind, Value: int64(42)}
+	if err := dictionary.Put(key, initial); err != nil {
+		t.Fatal(err)
+	}
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	context, err := NewExecutionContext(8, 2, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	push := func(values ...object.Object) {
+		t.Helper()
+		context.OperandStack.Clear()
+		for _, value := range values {
+			if err := context.OperandStack.Push(value); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	top := func() object.Object {
+		t.Helper()
+		value, err := context.OperandStack.Peek(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return value
+	}
+
+	t.Run("length and maxlength", func(t *testing.T) {
+		push(dictObject)
+		if err := registry.Execute("length", context); err != nil {
+			t.Fatal(err)
+		}
+		if got := top(); got.Kind != object.IntegerKind || got.Value != int64(1) {
+			t.Fatalf("dictionary length = %#v, want 1", got)
+		}
+		push(dictObject)
+		if err := registry.Execute("maxlength", context); err != nil {
+			t.Fatal(err)
+		}
+		if got := top(); got.Kind != object.IntegerKind || got.Value != int64(4) {
+			t.Fatalf("dictionary maxlength = %#v, want 4", got)
+		}
+	})
+
+	t.Run("get put known undef", func(t *testing.T) {
+		push(dictObject, key)
+		if err := registry.Execute("get", context); err != nil {
+			t.Fatal(err)
+		}
+		if got := top(); got.Kind != object.IntegerKind || got.Value != int64(41) {
+			t.Fatalf("dictionary get = %#v, want 41", got)
+		}
+
+		push(dictObject, key, replacement)
+		if err := registry.Execute("put", context); err != nil {
+			t.Fatal(err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("dictionary put left %d operands", context.OperandStack.Len())
+		}
+
+		push(dictObject, key)
+		if err := registry.Execute("known", context); err != nil {
+			t.Fatal(err)
+		}
+		if got := top(); got.Kind != object.BooleanKind || got.Value != true {
+			t.Fatalf("known existing key = %#v, want true", got)
+		}
+		push(dictObject, missing)
+		if err := registry.Execute("known", context); err != nil {
+			t.Fatal(err)
+		}
+		if got := top(); got.Kind != object.BooleanKind || got.Value != false {
+			t.Fatalf("known missing key = %#v, want false", got)
+		}
+
+		push(dictObject, key)
+		if err := registry.Execute("undef", context); err != nil {
+			t.Fatal(err)
+		}
+		if dictionary.Len() != 0 {
+			t.Fatalf("dictionary length after undef = %d, want 0", dictionary.Len())
+		}
+	})
+
+	t.Run("missing get preserves operands", func(t *testing.T) {
+		push(dictObject, missing)
+		if err := registry.Execute("get", context); err == nil {
+			t.Fatal("get succeeded for missing key")
+		}
+		if context.OperandStack.Len() != 2 {
+			t.Fatalf("missing get consumed operands; depth=%d", context.OperandStack.Len())
+		}
+	})
+
+	t.Run("readonly mutation failures preserve operands", func(t *testing.T) {
+		if err := dictionary.Put(key, initial); err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		for _, operation := range []string{"put", "undef"} {
+			push(dictObject, key)
+			if operation == "put" {
+				if err := context.OperandStack.Push(replacement); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := registry.Execute(operation, context); err == nil {
+				t.Fatalf("%s succeeded on readonly dictionary", operation)
+			}
+			wantDepth := 2
+			if operation == "put" {
+				wantDepth = 3
+			}
+			if context.OperandStack.Len() != wantDepth {
+				t.Fatalf("%s failure consumed operands; depth=%d want %d", operation, context.OperandStack.Len(), wantDepth)
+			}
+		}
+	})
+}
