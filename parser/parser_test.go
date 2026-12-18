@@ -9579,8 +9579,8 @@ func TestParseBOSEmptyCharacterObjectsAtDataBoundaryEndToEnd(t *testing.T) {
 	for _, encoding := range encodings {
 		t.Run(encoding.name, func(t *testing.T) {
 			payload := bosParserObject(5, 0, 0xffffffff, encoding.little)
-			payload = append(payload, bosParserObject(3, 0, 0xffffffff, encoding.little)...)
-			payload = append(payload, bosParserObject(5, 1, 24, encoding.little)...)
+			payload = append(payload, bosParserObject(5, 0, 0xffffffff, encoding.little)...)
+			payload = append(payload, bosParserObject(3, 1, 24, encoding.little)...)
 			payload = append(payload, 'z')
 			source := append([]byte{encoding.tokenType, 3, 0, 29}, payload...)
 
@@ -9600,8 +9600,8 @@ func TestParseBOSEmptyCharacterObjectsAtDataBoundaryEndToEnd(t *testing.T) {
 				value string
 			}{
 				{kind: lexer.String, value: ""},
-				{kind: lexer.LiteralName, value: ""},
-				{kind: lexer.String, value: "z"},
+				{kind: lexer.String, value: ""},
+				{kind: lexer.LiteralName, value: "z"},
 			}
 			for i, want := range wants {
 				if children[i].Token.Kind != want.kind || children[i].Token.Value != want.value {
