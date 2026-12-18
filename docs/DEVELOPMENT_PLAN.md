@@ -375,3 +375,14 @@
 - [x] Archive incremental plan and update status / log.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+### Increment 132 — composite-kind exact depth boundaries
+
+- [x] Audit exact-depth behavior for Array, Procedure, and Dictionary parser entry paths.
+- [x] Add one table-driven test covering all three root composite kinds at maxDepth 1.
+- [x] Add Array → Procedure → Dictionary and Dictionary → Procedure → Array boundary cases: reject at depth 2 and accept at depth 3.
+- [x] Assert exact third-opener error positions, failed-parse cursor rollback, successful EOF consumption, and depth restoration.
+- [x] Keep all cases in `parser/parser_test.go`; no new test file or production change.
+- [x] Archive increment plan, development log, status, and Parser coverage note.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; no executable Go environment is currently available because GitHub DNS resolution fails.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
