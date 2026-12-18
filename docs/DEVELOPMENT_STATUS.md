@@ -2199,3 +2199,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 确认 `TestPLRMSystemNameTableIndices` 已明确验证索引 48、49 的重复 `cvs` 项。
 - [x] 不重复增加测试，不新增测试文件；本增量无需生产代码修改。
 - [ ] 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行，未验证。
+
+### Increment 232 — CI 诊断
+- Go CI Run 50328739937 / Job 155250478324 与 Runner Diagnostic Run 50328739755 / Job 155250476526 均 failure；Jobs API 返回 `logs_url: null`、`steps: null`，无步骤日志。
+- 该结果不能证明测试通过或失败；本地测试和覆盖率仍未执行。CI 故障不阻塞后续开发。
