@@ -5789,3 +5789,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt、go test ./vm、go test ./... 尚未执行。
 - [ ] CI 待查询。
 - 计划归档：docs/plans/2026-12-19-vm-string-getinterval-boundaries-increment-488.md。
+
+- Increment 488 CI 复查：Go CI #2222、Runner Diagnostic #1836 均失败；job 无 steps 且 logs_url 为空，无法判断根因。未执行本地测试，不标记通过。
