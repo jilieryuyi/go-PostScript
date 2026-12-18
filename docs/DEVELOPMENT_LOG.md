@@ -1545,3 +1545,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - 新增 vm/vm_test.go，集中验证栈顺序、边界、nil、字典遮蔽、键错误、零容量和预算耗尽；README 中英文同步更新。
 - Go CI `50268679458`、Runner Diagnostic `50268679350` 已触发，归档时仍排队。未执行本地 Go 测试或覆盖率采集，不宣称通过。
 - 归档：`docs/plans/2026-12-18-parser-coverage-increment-75.md`。
+
+
+## 2026-12-18 — Core operator registry increment 76
+
+- 新增 vm/operator.go：OperatorRegistry 和标准 dup / exch / pop / clear / add / sub / mul / div。
+- 整数加减乘使用精确 big.Int 中间结果，避免 int64 溢出；除法结果为 Real。运算符参数校验失败或除零时不改变操作数栈。
+- 测试追加到 vm/vm_test.go；README、开发计划、状态与本增量归档同步更新。
+- Go CI `50269113932` 与 Runner Diagnostic `50269113824` 的 steps 均为 null；本地 clone 因 DNS 失败，未取得真实 Go 测试或格式化结果。
+- 归档：`docs/plans/2026-12-18-parser-coverage-increment-76.md`。
