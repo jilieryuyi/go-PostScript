@@ -1,3 +1,15 @@
+## 2026-12-18 Parser BOS 元数据测试收敛增量 81
+
+- [x] 静态审查并确认既有 TestBinaryObjectNodeRejectsInvalidLengthMetadata 已覆盖大部分 BOS 长度/scale/sentinel 分支。
+- [x] 在既有表格补充 Type 6 EncodedSystemName 缺失 0xffff sentinel 的非法元数据用例。
+- [x] 删除本轮临时重复测试函数；继续集中在 parser/parser_test.go，无新增测试文件。
+- [x] 更新增量计划、开发日志、开发状态和覆盖率证据文档。
+- [ ] gofmt、go test ./parser、go test ./...：待真实执行。
+- [ ] Parser / Lexer 独立 coverprofile 与 100.0%：未生成、未验收。
+- [ ] Race / Fuzz / Vet：未执行。
+- 测试整理提交：262858b2cb23561f3c5fd7ba193e088943f50ca4；计划：docs/plans/2026-12-18-parser-coverage-increment-81.md。
+- 本轮不修改生产代码；测试实现完成，测试执行与覆盖率验收仍待可用 Go Runner。
+
 ## 2026-12-18 Parser 覆盖率增量 80：字典内嵌二进制载荷错误回滚
 
 - [x] 静态审查 BOS / homogeneous number array 解析错误向 parseDictionary 传播的路径。
