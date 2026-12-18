@@ -20,7 +20,7 @@ Exercise begin/end at the dictionary-stack capacity boundary, including operand 
 - [x] Add `TestBeginCapacityBoundaryPreservesOperandAndReusesSlotAfterEnd` and `TestExecuteBeginCapacityOverflowRestoresDictionaryStackAndAllowsReuse` to existing `vm/vm_test.go`; no new test file.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; not executed in this session, so runtime validation remains unverified.
 - [x] Inspect CI for test commit `1b6d44dc`: pending final result at initial inspection.
-- [ ] Update development plan, status, and log.
+- [x] Update development plan, status, and log.
 
 ## Validation
 Check exact dictionary-stack length and pointer identities, operand preservation on overflow, slot reuse after end, and interpreter recovery after failed execution.
