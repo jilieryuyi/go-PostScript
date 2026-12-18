@@ -2300,3 +2300,13 @@
 - CI runs triggered for that commit: Go CI `50348767227` and Runner Diagnostic `50348767105`; both were queued at inspection time, with no result yet.
 
 - Increment 285 CI inspection: Go CI run `50348767227` (job `155320203125`) and Runner Diagnostic run `50348767105` (job `155320202563`) both failed with null `steps` and `logs_url`. No gofmt or Go test execution is evidenced; validation remains unverified.
+
+
+### Increment 286 — scope operator consistency
+- Hardened `begin` and `currentdict` against incomplete execution contexts and malformed dictionary stacks.
+- Added full-stack validation before `end` and `cleardictstack` mutate the stack, making malformed lower-entry failures atomic.
+- Added nested scope and name-shadowing coverage, begin overflow preservation, malformed stack failure atomicity, and currentdict dependency checks.
+- All tests remain in `vm/vm_test.go`.
+- Plan: `docs/plans/2026-12-19-vm-scope-operator-consistency-increment-286.md`.
+- Implementation commit: `77d788142953e1b70286efe4288bf1756aae1d30`; test commit: `03fa5765286da72af214cf16c9be79d737f100fa`.
+- Validation remains unverified: the environment previously failed to resolve github.com for a local checkout, and no Go test execution output is available.
