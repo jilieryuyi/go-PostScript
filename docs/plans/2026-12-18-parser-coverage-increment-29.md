@@ -24,3 +24,9 @@ The seed corpus covers plain and empty names, escaped slash/hash, NUL and high-b
 ## Verification boundary
 
 The fuzz target and seeds are committed, but no Go execution is implied. Lexer / Parser tests, fuzz campaigns, Race, Vet, and coverprofiles remain pending. The 100% Lexer / Parser statement-coverage target remains unmeasured and unaccepted.
+
+### Increment 29 runner check
+
+- Go CI #1414 (Run `50253005272`) and Runner Diagnostic #789 (Run `50253005280`) both failed with `steps=null` and `logs_url=null`.
+- No Go checkout, setup, unit test, fuzz, or coverage command is evidenced. This is a runner startup failure, not a source test result.
+- No retry was issued for these no-step jobs. L29-05 remains pending.
