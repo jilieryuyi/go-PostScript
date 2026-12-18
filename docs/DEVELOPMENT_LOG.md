@@ -343,3 +343,11 @@
 - Plan: `docs/plans/2026-12-18-parser-coverage-increment-122.md`.
 - Test commit: `400cfab38917b442d0f8d7236d6415e80ba7ba81`.
 - gofmt, focused tests, `go test ./...`, and independent coverage profiles have not been executed in this turn. Lexer / Parser 100.0% remains unmeasured and unaccepted.
+
+
+### Increment 122 — CI diagnostics
+
+- Go CI Run `50295495643` (#1649), Job `155136089658`: failure; job steps were null and the separate steps query returned an empty list.
+- Runner Diagnostic Run `50295495009` (#1263), Job `155136086220`: failure; job steps were null and the separate steps query returned an empty list.
+- Combined commit status returned no checks. No Go command output or test log was available; this does not establish test pass/failure.
+- CI runner diagnostics do not block the next implementation increment.
