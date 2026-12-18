@@ -4966,6 +4966,37 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 		}
 	})
 
+
+	t.Run("nil and zero-capacity payloads", func(t *testing.T) {
+		var nilSequence *lexer.BinaryObjectSequence
+		clonedSequence, ok := cloneTokenValueWithSeen(nilSequence, sequences, nil, nil).(*lexer.BinaryObjectSequence)
+		if !ok || clonedSequence != nil {
+			t.Fatalf("nil sequence clone = %#v (%T), want typed nil sequence", clonedSequence, clonedSequence)
+		}
+
+		var nilAny []any
+		clonedNilAny, ok := cloneTokenValueWithSeen(nilAny, sequences, nil, nil).([]any)
+		if !ok || clonedNilAny != nil {
+			t.Fatalf("nil interface-slice clone = %#v (%T), want typed nil slice", clonedNilAny, clonedNilAny)
+		}
+		var nilBytes []byte
+		clonedNilBytes, ok := cloneTokenValueWithSeen(nilBytes, sequences, nil, nil).([]byte)
+		if !ok || clonedNilBytes != nil {
+			t.Fatalf("nil byte-slice clone = %#v (%T), want typed nil slice", clonedNilBytes, clonedNilBytes)
+		}
+
+		emptyAny := make([]any, 0)
+		clonedEmptyAny, ok := cloneTokenValueWithSeen(emptyAny, sequences, nil, nil).([]any)
+		if !ok || clonedEmptyAny == nil || len(clonedEmptyAny) != 0 || cap(clonedEmptyAny) != 0 {
+			t.Fatalf("zero-capacity interface-slice clone = %#v (%T), want non-nil empty slice", clonedEmptyAny, clonedEmptyAny)
+		}
+		emptyBytes := make([]byte, 0)
+		clonedEmptyBytes, ok := cloneTokenValueWithSeen(emptyBytes, sequences, nil, nil).([]byte)
+		if !ok || clonedEmptyBytes == nil || len(clonedEmptyBytes) != 0 || cap(clonedEmptyBytes) != 0 {
+			t.Fatalf("zero-capacity byte-slice clone = %#v (%T), want non-nil empty slice", clonedEmptyBytes, clonedEmptyBytes)
+		}
+	})
+
 	t.Run("byte slice capacity tail", func(t *testing.T) {
 		backing := []byte{4, 5, 6, 7}
 		source := backing[:2:4]
