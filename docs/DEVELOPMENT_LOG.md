@@ -1903,3 +1903,10 @@
 - The first BOS token materializes a valid integer AST node; the second token uses an overlapping view and contains a malformed integer payload.
 - The test verifies overlapping snapshot storage is preserved, caller-owned storage is detached, the first AST remains intact, and the second failure retains its source position and cursor across repeated attempts.
 - No production code changes; runtime Go validation remains pending.
+
+
+### Increment 248 — shared nested BOS records from distinct token roots
+- Added a combined parse-level regression for overlapping BOS object-table views with distinct root offsets into a shared nested array graph.
+- The first token materializes an outer-array-to-nested-array-to-integer tree; the second starts at the nested-array record and materializes a shorter tree.
+- Assertions cover shared snapshot record identity, correct integer values, independent AST nodes, each token's source span, caller-owned input isolation, and final parser state.
+- No production implementation changes; runtime Go validation remains pending.
