@@ -11657,3 +11657,90 @@ func TestArrayPutIntervalOverlappingViewsUsesSourceSnapshot(t *testing.T) {
 		}
 	}
 }
+
+
+// TestArrayIntervalEmptyBoundaryAndZeroLengthPutInterval covers zero-length
+// intervals at the end of managed and inline arrays, including nested views.
+func TestArrayIntervalEmptyBoundaryAndZeroLengthPutInterval(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, representation := range []string{"managed", "inline"} {
+		t.Run(representation, func(t *testing.T) {
+			values := []object.Object{
+				{Kind: object.IntegerKind, Value: int64(11)},
+				{Kind: object.IntegerKind, Value: int64(22)},
+				{Kind: object.IntegerKind, Value: int64(33)},
+			}
+			container := object.Object{Kind: object.ArrayKind, Children: values}
+			var managed *object.Array
+			if representation == "managed" {
+				managed = object.ArrayFrom(values)
+				container = object.Object{Kind: object.ArrayKind, Value: managed}
+			}
+
+			context, err := NewExecutionContext(8, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, operand := range []object.Object{
+				container,
+				{Kind: object.IntegerKind, Value: int64(3)},
+				{Kind: object.IntegerKind, Value: int64(0)},
+			} {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := registry.Execute("getinterval", context); err != nil {
+				t.Fatalf("zero-length getinterval at end: %v", err)
+			}
+			viewValue, err := context.OperandStack.Pop()
+			if err != nil || viewValue.Kind != object.ArrayKind {
+				t.Fatalf("getinterval result = %#v, %v", viewValue, err)
+			}
+
+			if managed != nil {
+				view, ok := viewValue.Value.(*object.Array)
+				if !ok || view.Len() != 0 {
+					t.Fatalf("managed empty view = %#v; want zero-length Array", viewValue.Value)
+				}
+				nested, err := view.Slice(0, 0)
+				if err != nil || nested.Len() != 0 {
+					t.Fatalf("nested empty view = %#v, %v", nested, err)
+				}
+			} else if len(viewValue.Children) != 0 {
+				t.Fatalf("inline empty view length = %d; want 0", len(viewValue.Children))
+			}
+
+			emptySource := object.Object{Kind: object.ArrayKind, Children: []object.Object{}}
+			if managed != nil {
+				emptySource = object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)}
+			}
+			for _, operand := range []object.Object{
+				container,
+				{Kind: object.IntegerKind, Value: int64(3)},
+				emptySource,
+			} {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := registry.Execute("putinterval", context); err != nil {
+				t.Fatalf("zero-length putinterval at end: %v", err)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("operand stack length = %d; want 0", context.OperandStack.Len())
+			}
+			for i, want := range []int64{11, 22, 33} {
+				var got object.Object
+				if managed != nil {
+					got, err = managed.Get(i)
+				} else {
+					got = values[i]
+				}
+				if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+					t.Fatalf("array[%d] = %#v, %v; want %d", i, got, err, want)
+				}
+			}
+		})
+	}
+}
