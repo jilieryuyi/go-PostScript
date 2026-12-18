@@ -3677,69 +3677,56 @@ func TestCountExecStackAndFailureAtomicity(t *testing.T) {
 
 func TestExecStackSnapshotAndFailureAtomicity(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	context, err := NewExecutionContext(6, 2, 40)
-	if err != nil {
-		t.Fatal(err)
-	}
+	context, err := NewExecutionContext(4, 2, 40)
+	if err != nil { t.Fatal(err) }
 	execution, err := NewExecutionStack(6)
-	if err != nil {
-		t.Fatal(err)
-	}
+	if err != nil { t.Fatal(err) }
 	context.ExecutionStack = execution
 	for _, value := range []int64{10, 20, 30} {
-		if err := execution.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil {
-			t.Fatal(err)
+		if err := execution.Push(object.Object{Kind: object.IntegerKind, Value: value}); err != nil { t.Fatal(err) }
+	}
+	if err := execution.Push(markerObject(&executionMarker{kind: markerLoop})); err != nil { t.Fatal(err) }
+	array, err := object.NewArray(3)
+	if err != nil { t.Fatal(err) }
+	arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
+	if err := context.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
+	if err := registry.Execute("execstack", context); err != nil { t.Fatalf("execstack: %v", err) }
+	if context.OperandStack.Len() != 1 { t.Fatalf("execstack operand depth = %d, want 1", context.OperandStack.Len()) }
+	if got, _ := context.OperandStack.Peek(0); got.Value != array { t.Fatalf("execstack did not leave input array: %#v", got) }
+	values, err := array.Values()
+	if err != nil { t.Fatal(err) }
+	for index, expected := range []int64{30, 20, 10} {
+		if values[index].Kind != object.IntegerKind || values[index].Value != expected {
+			t.Fatalf("array[%d] = %#v, want integer %d", index, values[index], expected)
 		}
 	}
-	if err := execution.Push(markerObject(&executionMarker{kind: markerLoop})); err != nil {
-		t.Fatal(err)
-	}
-	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(99)}); err != nil {
-		t.Fatal(err)
-	}
-	if err := registry.Execute("execstack", context); err != nil {
-		t.Fatalf("execstack: %v", err)
-	}
-	want := []int64{99, 10, 20, 30}
-	if context.OperandStack.Len() != len(want) {
-		t.Fatalf("operand depth = %d, want %d", context.OperandStack.Len(), len(want))
-	}
-	for index, expected := range want {
-		got, err := context.OperandStack.At(index)
-		if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
-			t.Fatalf("operand[%d] = %#v, %v; want integer %d", index, got, err, expected)
-		}
-	}
-	if execution.Len() != 4 {
-		t.Fatalf("execstack mutated execution stack depth to %d", execution.Len())
-	}
+	if execution.Len() != 4 { t.Fatalf("execstack mutated execution stack depth to %d", execution.Len()) }
 
-	fullContext, err := NewExecutionContext(3, 2, 20)
-	if err != nil {
-		t.Fatal(err)
-	}
-	fullContext.ExecutionStack = execution
-	if err := fullContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil {
-		t.Fatal(err)
-	}
-	if err := registry.Execute("execstack", fullContext); !errors.Is(err, ErrStackOverflow) {
-		t.Fatalf("execstack overflow = %v, want stack overflow", err)
-	}
-	if fullContext.OperandStack.Len() != 1 {
-		t.Fatalf("execstack overflow changed operand depth to %d", fullContext.OperandStack.Len())
-	}
-	if got, err := fullContext.OperandStack.Peek(0); err != nil || got.Value != int64(7) {
-		t.Fatalf("execstack overflow changed existing operand: %#v, %v", got, err)
-	}
+	// An undersized array must not be partially modified.
+	small, err := object.NewArray(2)
+	if err != nil { t.Fatal(err) }
+	smallObject := object.Object{Kind: object.ArrayKind, Value: small}
+	smallContext, err := NewExecutionContext(2, 2, 20)
+	if err != nil { t.Fatal(err) }
+	smallContext.ExecutionStack = execution
+	if err := smallContext.OperandStack.Push(smallObject); err != nil { t.Fatal(err) }
+	if err := registry.Execute("execstack", smallContext); err == nil { t.Fatal("execstack succeeded with an undersized array") }
+	if got, _ := small.Get(0); got.Kind != object.NullKind { t.Fatalf("undersized execstack partially changed array: %#v", got) }
+	if got, _ := smallContext.OperandStack.Peek(0); got.Value != small { t.Fatal("undersized execstack consumed its array operand") }
+
+	readOnly, err := object.NewArray(4)
+	if err != nil { t.Fatal(err) }
+	if err := readOnly.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	readonlyContext, err := NewExecutionContext(2, 2, 20)
+	if err != nil { t.Fatal(err) }
+	readonlyContext.ExecutionStack = execution
+	if err := readonlyContext.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: readOnly}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("execstack", readonlyContext); err == nil { t.Fatal("execstack succeeded with a readonly array") }
+	if got, _ := readonlyContext.OperandStack.Peek(0); got.Value != readOnly { t.Fatal("readonly execstack consumed its array operand") }
 
 	unavailable, err := NewExecutionContext(2, 1, 10)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := registry.Execute("execstack", unavailable); err == nil {
-		t.Fatal("execstack succeeded without an execution stack")
-	}
-	if unavailable.OperandStack.Len() != 0 {
-		t.Fatal("execstack without execution stack changed operands")
-	}
+	if err != nil { t.Fatal(err) }
+	if err := unavailable.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
+	if err := registry.Execute("execstack", unavailable); err == nil { t.Fatal("execstack succeeded without an execution stack") }
+	if got, _ := unavailable.OperandStack.Peek(0); got.Value != array { t.Fatal("execstack without execution stack consumed its array operand") }
 }
