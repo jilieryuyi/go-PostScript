@@ -17,9 +17,9 @@ Exercise dictionary-stack behavior at exact configured capacity across mixed and
 ## Checklist
 - [x] Audit existing dictionary capacity, repeated-scope, and rollback tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add one combined capacity/scope stress test to existing `vm/vm_test.go`.
-- [ ] Run gofmt, focused VM test, and `go test ./...`; otherwise record validation as unverified.
-- [ ] Inspect CI results; do not block further development on runner infrastructure failures.
+- [x] Add `TestDictionaryStackMixedScopesAtCapacityReuseAndClearCycles` to existing `vm/vm_test.go`; no new test file.
+- [ ] Run gofmt, focused VM test, and `go test ./...`; not executed in this session, so runtime validation remains unverified.
+- [x] Inspect initial CI status for test commit `875e75d67d1d29b7168b572a95a7d38239148231`; both test and Go validation checks entered queued state.
 - [ ] Update development plan, status, and log.
 
 ## Validation
