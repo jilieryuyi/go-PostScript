@@ -17,7 +17,7 @@ Lock down the dictionary `copy` operator when source and destination are the sam
 - [x] Assert rejected self-copy preserves operands and dictionary state.
 - [x] Update cumulative status and development log.
 - [ ] Run gofmt, focused VM tests, and `go test ./...`; execution not available through GitHub editing workflow.
-- [ ] Inspect push CI; pending latest run inspection, CI/Runner infrastructure failures remain non-blocking.
+- [x] Inspect push CI: Go CI run 50384614317 and Runner Diagnostic run 50384614308 failed with `steps=null`; no validation steps ran. Classified as CI/Runner infrastructure failure and non-blocking.
 
 ## Validation targets
 - Four access modes are explicitly exercised.
