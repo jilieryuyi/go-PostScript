@@ -61,9 +61,17 @@ type Parser struct {
 
 // ParseSource tokenizes and parses a complete PostScript source byte slice.
 // Lexical errors are returned unchanged; structural errors are reported as
-// SyntaxError values by the parser.
+// SyntaxError values by the parser. Encoded system-name references remain
+// explicit when no resolver is supplied.
 func ParseSource(source []byte) (*Program, error) {
-	tokens, err := lexer.New(source).All()
+	return ParseSourceWithSystemNameResolver(source, nil)
+}
+
+// ParseSourceWithSystemNameResolver tokenizes and parses source while resolving
+// encoded PostScript system-name references through resolver. A nil resolver
+// preserves unresolved references as EncodedSystemName values.
+func ParseSourceWithSystemNameResolver(source []byte, resolver lexer.SystemNameResolver) (*Program, error) {
+	tokens, err := lexer.NewWithSystemNameResolver(source, resolver).All()
 	if err != nil {
 		return nil, err
 	}
