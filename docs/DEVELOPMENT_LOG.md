@@ -1864,3 +1864,11 @@
 - The push workflow and Runner Diagnostic workflow both returned `failure` (Runs 50332074404 and 50332074463); their Jobs API records contain no steps or runner details.
 - This is insufficient evidence to attribute failure to the source or the new test. Local Go validation remains unexecuted.
 - Per project instruction, CI failure is non-blocking; continue the planned development sequence.
+
+
+### Increment 243 — shared nested BOS name resolver occurrences
+- Audited the existing repeated-index resolver test and nested BOS AST integration coverage.
+- Added a public-API test in which two separate nested array paths reach the same Type 3 name object.
+- A stateful resolver returns a distinct value on each invocation; the test checks repeated index calls and independent AST occurrence values.
+- Kept the test in `parser/parser_test.go`; no production changes or additional test files.
+- Archived the increment plan and updated cumulative records. Runtime Go validation remains pending.
