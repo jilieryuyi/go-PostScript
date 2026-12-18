@@ -883,3 +883,14 @@
 - [x] 复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
 - [x] 计划：`docs/plans/2026-12-18-lexer-binary-name-boundaries-increment-187.md`。
 - [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
+
+
+### Increment 188 — Binary length-header CRLF boundary
+
+- [x] 审计已有不透明 Payload 的 CR/LF 覆盖，确认缺少 16 位长度头末字节 CR 与 Payload 首字节 LF 跨读取边界的用例。
+- [x] 新增 `TestLexBinaryLengthHeaderCRLFCrossesPayloadBoundary`：Binary String Type 143 的 16 位大端长度头以 CR 结束，Payload 以 LF 开始。
+- [x] 验证 Payload 原样保留 LF 与后续 12 字节，CRLF 只推进一个物理行。
+- [x] 连续扫描第二个 Binary String 与后续 Name，断言第二 Token 位于 offset 16 / 2:13、后续 Name 位于 offset 19 / 3:1、EOF 位于 offset 20 / 3:2。
+- [x] 测试复用 `lexer/lexer_test.go`，无新测试文件、无生产代码修改。
+- [x] 计划：`docs/plans/2026-12-18-binary-length-header-crlf-boundary-increment-188.md`。
+- [ ] gofmt、Lexer 定向测试、全量测试、独立覆盖率、Race / Fuzz / Vet 待真实执行。
