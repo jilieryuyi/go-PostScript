@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"bytes"
 	"fmt"
 	"math"
 	"math/big"
@@ -96,6 +97,13 @@ func NewStandardOperatorRegistry() *OperatorRegistry {
 	_ = registry.Register("mark", operatorMark)
 	_ = registry.Register("cleartomark", operatorClearToMark)
 	_ = registry.Register("counttomark", operatorCountToMark)
+	_ = registry.Register("string", operatorString)
+	_ = registry.Register("getinterval", operatorGetInterval)
+	_ = registry.Register("putinterval", operatorPutInterval)
+	_ = registry.Register("search", operatorSearch)
+	_ = registry.Register("anchorsearch", operatorAnchorSearch)
+	_ = registry.Register("eq", operatorEqual)
+	_ = registry.Register("ne", operatorNotEqual)
 	return registry
 }
 
@@ -751,4 +759,216 @@ func operatorCountToMark(c *ExecutionContext) error {
 	if index < 0 { return fmt.Errorf("vm: counttomark has no matching mark") }
 	if c.OperandStack.Len() >= c.OperandStack.Limit() { return ErrStackOverflow }
 	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(c.OperandStack.Len()-index-1)})
+}
+
+
+// runtimeString extracts a reference-backed PostScript string.
+func runtimeString(value object.Object, operator string) (*object.String, error) {
+	if value.Kind != object.StringKind {
+		return nil, fmt.Errorf("vm: %s requires a string", operator)
+	}
+	str, ok := value.Value.(*object.String)
+	if !ok || str == nil {
+		return nil, fmt.Errorf("vm: %s has malformed string payload %T", operator, value.Value)
+	}
+	return str, nil
+}
+
+func checkedInterval(startValue, countValue object.Object, length int, operator string) (int, int, error) {
+	start, err := integerOperand(startValue, operator)
+	if err != nil { return 0, 0, err }
+	count, err := integerOperand(countValue, operator)
+	if err != nil { return 0, 0, err }
+	if start < 0 || count < 0 || uint64(start) > uint64(length) || uint64(count) > uint64(length)-uint64(start) {
+		return 0, 0, fmt.Errorf("vm: %s interval [%d,%d) out of range for length %d", operator, start, start+count, length)
+	}
+	return int(start), int(count), nil
+}
+
+func operatorString(c *ExecutionContext) error {
+	top, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	n, err := integerOperand(top, "string")
+	if err != nil { return err }
+	if n < 0 || uint64(n) > uint64(int(^uint(0)>>1)) { return fmt.Errorf("vm: string length %d is invalid", n) }
+	str := object.NewString(make([]byte, int(n)))
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.StringKind, Value: str})
+}
+
+func operatorGetInterval(c *ExecutionContext) error {
+	countValue, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	startValue, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	container, err := c.OperandStack.Peek(2)
+	if err != nil { return err }
+	var result object.Object
+	switch container.Kind {
+	case object.ArrayKind:
+		array, values, err := runtimeArray(container)
+		if err != nil { return err }
+		start, count, err := checkedInterval(startValue, countValue, len(values), "getinterval")
+		if err != nil { return err }
+		if array != nil {
+			view, err := array.Slice(start, start+count)
+			if err != nil { return err }
+			result = object.Object{Kind: object.ArrayKind, Value: view}
+		} else {
+			result = object.Object{Kind: object.ArrayKind, Children: container.Children[start:start+count]}
+		}
+	case object.StringKind:
+		str, err := runtimeString(container, "getinterval")
+		if err != nil { return err }
+		start, count, err := checkedInterval(startValue, countValue, str.Len(), "getinterval")
+		if err != nil { return err }
+		view, err := str.Slice(start, start+count)
+		if err != nil { return err }
+		result = object.Object{Kind: object.StringKind, Value: view}
+	default:
+		return fmt.Errorf("vm: getinterval requires an array or string")
+	}
+	for i:=0;i<3;i++ { _, _ = c.OperandStack.Pop() }
+	return c.OperandStack.Push(result)
+}
+
+func operatorPutInterval(c *ExecutionContext) error {
+	source, err := c.OperandStack.Peek(0)
+	if err != nil { return err }
+	startValue, err := c.OperandStack.Peek(1)
+	if err != nil { return err }
+	destination, err := c.OperandStack.Peek(2)
+	if err != nil { return err }
+	start, err := integerOperand(startValue, "putinterval")
+	if err != nil { return err }
+	switch destination.Kind {
+	case object.ArrayKind:
+		dst, dstValues, err := runtimeArray(destination)
+		if err != nil { return err }
+		src, srcValues, err := runtimeArray(source)
+		if err != nil { return fmt.Errorf("vm: putinterval array source: %w", err) }
+		if start < 0 || uint64(start) > uint64(len(dstValues)) || uint64(len(srcValues)) > uint64(len(dstValues))-uint64(start) {
+			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, start+int64(len(srcValues)), len(dstValues))
+		}
+		if dst != nil {
+			if dst.Access()!=object.ReadWrite { return fmt.Errorf("vm: putinterval destination array is not writable") }
+			for i,item:=range srcValues { if err:=dst.Put(int(start)+i,item);err!=nil{return err} }
+		} else {
+			copy(destination.Children[int(start):int(start)+len(srcValues)],srcValues)
+			c.OperandStack.values[c.OperandStack.Len()-3]=destination
+		}
+	case object.StringKind:
+		dst, err := runtimeString(destination,"putinterval")
+		if err != nil { return err }
+		src, err := runtimeString(source,"putinterval")
+		if err != nil { return fmt.Errorf("vm: putinterval string source: %w",err) }
+		sourceBytes,err:=src.Bytes()
+		if err!=nil{return err}
+		if start<0 || uint64(start)>uint64(dst.Len()) || uint64(len(sourceBytes))>uint64(dst.Len())-uint64(start) {
+			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d",start,start+int64(len(sourceBytes)),dst.Len())
+		}
+		for i,b:=range sourceBytes { if err:=dst.Put(int(start)+i,b);err!=nil{return err} }
+	default:
+		return fmt.Errorf("vm: putinterval destination must be an array or string")
+	}
+	for i:=0;i<3;i++ { _,_ = c.OperandStack.Pop() }
+	return nil
+}
+
+func stringSearch(c *ExecutionContext, anchored bool) error {
+	seekValue,err:=c.OperandStack.Peek(0)
+	if err!=nil{return err}
+	sourceValue,err:=c.OperandStack.Peek(1)
+	if err!=nil{return err}
+	source,err:=runtimeString(sourceValue,"search")
+	if err!=nil{return err}
+	seek,err:=runtimeString(seekValue,"search")
+	if err!=nil{return err}
+	sourceBytes,err:=source.Bytes()
+	if err!=nil{return err}
+	seekBytes,err:=seek.Bytes()
+	if err!=nil{return err}
+	index:=-1
+	if anchored {
+		if len(seekBytes)<=len(sourceBytes) && bytes.Equal(sourceBytes[:len(seekBytes)],seekBytes) { index=0 }
+	} else {
+		index=bytes.Index(sourceBytes,seekBytes)
+	}
+	if index<0 {
+		_,_=c.OperandStack.Pop()
+		_,_=c.OperandStack.Pop()
+		_ = c.OperandStack.Push(sourceValue)
+		return c.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:false})
+	}
+	pre,err:=source.Slice(0,index)
+	if err!=nil{return err}
+	match,err:=source.Slice(index,index+len(seekBytes))
+	if err!=nil{return err}
+	post,err:=source.Slice(index+len(seekBytes),len(sourceBytes))
+	if err!=nil{return err}
+	_,_=c.OperandStack.Pop()
+	_,_=c.OperandStack.Pop()
+	for _,part:=range []*object.String{post,match,pre} {
+		if err:=c.OperandStack.Push(object.Object{Kind:object.StringKind,Value:part});err!=nil{return err}
+	}
+	return c.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:true})
+}
+
+func operatorSearch(c *ExecutionContext) error { return stringSearch(c,false) }
+func operatorAnchorSearch(c *ExecutionContext) error { return stringSearch(c,true) }
+
+func sameChildren(left,right []object.Object) bool {
+	if len(left)!=len(right) { return false }
+	if len(left)==0 { return left==nil && right==nil }
+	return &left[0]==&right[0]
+}
+
+func equalObjects(left,right object.Object) bool {
+	if left.Kind!=right.Kind { 
+		if left.Kind==object.IntegerKind && right.Kind==object.RealKind {
+			l,lok:=left.Value.(int64);r,rok:=right.Value.(float64);return lok&&rok&&float64(l)==r
+		}
+		if left.Kind==object.RealKind && right.Kind==object.IntegerKind {
+			l,lok:=left.Value.(float64);r,rok:=right.Value.(int64);return lok&&rok&&l==float64(r)
+		}
+		return false
+	}
+	switch left.Kind {
+	case object.NullKind: return true
+	case object.IntegerKind:
+		l,lok:=left.Value.(int64);r,rok:=right.Value.(int64);return lok&&rok&&l==r
+	case object.RealKind:
+		l,lok:=left.Value.(float64);r,rok:=right.Value.(float64);return lok&&rok&&l==r
+	case object.BooleanKind:
+		l,lok:=left.Value.(bool);r,rok:=right.Value.(bool);return lok&&rok&&l==r
+	case object.StringKind:
+		l,lok:=left.Value.(*object.String);r,rok:=right.Value.(*object.String)
+		if !lok||!rok||l==nil||r==nil{return false}
+		lb,le:=l.Bytes();rb,re:=r.Bytes();return le==nil&&re==nil&&bytes.Equal(lb,rb)
+	case object.ArrayKind:
+		l,lok:=left.Value.(*object.Array);r,rok:=right.Value.(*object.Array)
+		if lok||rok { return lok&&rok&&l!=nil&&l==r }
+		return sameChildren(left.Children,right.Children)
+	case object.DictionaryKind:
+		l,lok:=left.Value.(*object.Dictionary);r,rok:=right.Value.(*object.Dictionary)
+		return lok&&rok&&l!=nil&&l==r
+	case object.ProcedureKind:
+		return sameChildren(left.Children,right.Children)
+	default:
+		return left.Value==right.Value
+	}
+}
+
+func operatorEqual(c *ExecutionContext) error {
+	right,err:=c.OperandStack.Peek(0);if err!=nil{return err}
+	left,err:=c.OperandStack.Peek(1);if err!=nil{return err}
+	result:=equalObjects(left,right)
+	_,_=c.OperandStack.Pop();_,_=c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:result})
+}
+func operatorNotEqual(c *ExecutionContext) error {
+	if err:=operatorEqual(c);err!=nil{return err}
+	value,err:=c.OperandStack.Pop();if err!=nil{return err}
+	equal,_:=value.Value.(bool)
+	return c.OperandStack.Push(object.Object{Kind:object.BooleanKind,Value:!equal})
 }
