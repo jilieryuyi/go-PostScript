@@ -956,3 +956,15 @@
 - Plan: `docs/plans/2026-12-18-bos-identical-contained-reverse-ranges-increment-181.md`.
 - Test commit: `b5bed477c88a68a4e822003478363ff8931872eb`; plan commit: `690cac34c5189c7779d42cba8b8d45f0087dcb7f`.
 - Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
+
+
+
+### Increment 182 — Lexer binary-token error recovery
+
+- Extended the existing `TestLexBinaryTokenErrorsLeaveDeterministicNextState` in `lexer/lexer_test.go`.
+- Added Type 149 with reserved homogeneous-array representation 50. The scanner must consume the introducer and all three header bytes before returning the representation error.
+- Verified by assertion that the next `Next` call reads Name `tail` beginning at byte offset 4, rather than rescanning the malformed header.
+- Reused the existing Lexer test file and test function; no production code changes and no additional test files.
+- Plan: `docs/plans/2026-12-18-lexer-binary-error-recovery-increment-182.md`.
+- Test commit: `f5850b293ad4d8bfb186892df8ffb6fbc47a964a`; plan commit: `e250aa2523816166f748390bc6f5e6865e37b264`.
+- gofmt, focused/full Go tests, independent coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
