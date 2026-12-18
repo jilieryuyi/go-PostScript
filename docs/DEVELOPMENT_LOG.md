@@ -3492,3 +3492,11 @@
 - Plan: docs/plans/2026-12-19-dictionary-copy-composite-slice-sharing-increment-375.md.
 - Local gofmt, focused Dictionary tests, and go test ./... remain unexecuted; runtime validation is unverified.
 - CI push run lookup returned no runs at the time of recording; this is not evidence that tests passed or failed. Development remains non-blocking.
+
+
+### Increment 376 — Dictionary CopyFrom composite Children append boundaries
+- Added grouped subtests to object/object_test.go; no new test file and no production-code changes.
+- Covered append within shared capacity (independent slice lengths, shared backing-array writes) and append beyond capacity (reallocation and subsequent mutation isolation).
+- Documented that CopyFrom copies the slice header by value and does not synchronize lengths between Object copies.
+- Plan: docs/plans/2026-12-19-dictionary-copy-children-append-boundaries-increment-376.md.
+- gofmt, focused Dictionary tests, and go test ./... were not executed in this environment; test status remains unverified.
