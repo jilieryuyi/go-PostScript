@@ -4622,3 +4622,78 @@ func TestRepeatAndStoppedSchedulingOverflowPreservesOperands(t *testing.T) {
 		})
 	}
 }
+
+
+func TestControlScopeExecutionBudgetExactBoundary(t *testing.T) {
+	tests := []struct {
+		name string
+		program *object.Program
+		exactSteps int64
+	}{
+		{
+			name: "repeat two empty iterations",
+			program: &object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(2)},
+				{Kind: object.ProcedureKind},
+				{Kind: object.NameKind, Value: "repeat", Executable: true},
+			}},
+			exactSteps: 4, // count literal, procedure literal, and two marker dispatches
+		},
+		{
+			name: "repeat zero iterations",
+			program: &object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(0)},
+				{Kind: object.ProcedureKind},
+				{Kind: object.NameKind, Value: "repeat", Executable: true},
+			}},
+			exactSteps: 2, // operands are evaluated; no iteration marker is scheduled
+		},
+		{
+			name: "stopped empty procedure",
+			program: &object.Program{Objects: []object.Object{
+				{Kind: object.ProcedureKind},
+				{Kind: object.NameKind, Value: "stopped", Executable: true},
+			}},
+			exactSteps: 2, // procedure literal and normal-completion marker
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			for _, test := range []struct {
+				name string
+				budget int64
+				wantErr error
+			}{
+				{name: "exact budget", budget: tt.exactSteps},
+				{name: "one below", budget: tt.exactSteps - 1, wantErr: ErrExecutionLimit},
+			} {
+				t.Run(test.name, func(t *testing.T) {
+					context, err := NewExecutionContext(8, 2, test.budget)
+					if err != nil { t.Fatal(err) }
+					interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+					if err != nil { t.Fatal(err) }
+
+					err = interpreter.Execute(tt.program)
+					if test.wantErr == nil && err != nil {
+						t.Fatalf("Execute() with exact budget returned %v", err)
+					}
+					if test.wantErr != nil && !errors.Is(err, test.wantErr) {
+						t.Fatalf("Execute() error = %v, want %v", err, test.wantErr)
+					}
+					if got := context.Steps(); got != test.budget {
+						t.Fatalf("execution steps = %d, want %d", got, test.budget)
+					}
+					if got := interpreter.ExecutionStack.Len(); got != 0 {
+						t.Fatalf("execution stack after budget boundary = %d, want 0", got)
+					}
+					if test.wantErr != nil && tt.name == "stopped empty procedure" {
+						if got := context.OperandStack.Len(); got != 0 {
+							t.Fatalf("stopped result was emitted after budget exhaustion: operand depth %d", got)
+						}
+					}
+				})
+			}
+		})
+	}
+}
