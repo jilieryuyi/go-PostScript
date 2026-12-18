@@ -6548,7 +6548,7 @@ func TestExecutePreflightAndCoreStackPointerIntegrity(t *testing.T) {
 		err = interpreter.Execute(&object.Program{Objects: []object.Object{
 			{Kind: object.OperatorKind, Value: "replace-context-stacks"},
 		}})
-		if err == nil || !strings.Contains(err.Error(), "replaced an execution context stack") {
+		if err == nil || err.Error() != "vm: operator replaced an execution context stack" {
 			t.Fatalf("Execute error = %v, want context-stack integrity error", err)
 		}
 		if context.OperandStack != originalOperands { t.Fatal("operand-stack pointer was not restored") }
