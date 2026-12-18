@@ -11458,3 +11458,40 @@ func TestParseSourceWithSystemNameResolverSharedNestedBOSReference(t *testing.T)
 		t.Errorf("second shared-name occurrence = %#v, want executable second-occurrence", secondName)
 	}
 }
+
+
+// TestParseSourceBOSInsideDictionaryPreservesFollowingOperands verifies a
+// source-level BOS value does not disturb dictionary operand ordering or siblings.
+func TestParseSourceBOSInsideDictionaryPreservesFollowingOperands(t *testing.T) {
+	source := append([]byte("<< /payload "), byte(128), 1, 0, 12)
+	source = append(source, bosParserObject(1, 0, 7, false)...)
+	source = append(source, []byte(" /tail 9 >>")...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != DictionaryNode {
+		t.Fatalf("program = %#v, want one dictionary node", program)
+	}
+	dict := program.Nodes[0]
+	if len(dict.Children) != 4 {
+		t.Fatalf("dictionary operands = %d, want 4: %#v", len(dict.Children), dict.Children)
+	}
+	if dict.Children[0].Token.Kind != lexer.LiteralName || dict.Children[0].Token.Value != "payload" {
+		t.Errorf("first dictionary key = %#v, want literal name payload", dict.Children[0])
+	}
+	bos := dict.Children[1]
+	if bos.Kind != ArrayNode || len(bos.Children) != 1 {
+		t.Fatalf("BOS dictionary value = %#v, want one-element array", bos)
+	}
+	if bos.Children[0].Kind != AtomNode || bos.Children[0].Token.Kind != lexer.Integer || bos.Children[0].Token.Value != int64(7) {
+		t.Errorf("BOS dictionary value child = %#v, want integer 7", bos.Children[0])
+	}
+	if dict.Children[2].Token.Kind != lexer.LiteralName || dict.Children[2].Token.Value != "tail" {
+		t.Errorf("following dictionary key = %#v, want literal name tail", dict.Children[2])
+	}
+	if dict.Children[3].Kind != AtomNode || dict.Children[3].Token.Kind != lexer.Integer || dict.Children[3].Token.Value != int64(9) {
+		t.Errorf("following dictionary value = %#v, want integer 9", dict.Children[3])
+	}
+}
