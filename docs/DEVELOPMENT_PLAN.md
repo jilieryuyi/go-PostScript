@@ -3846,3 +3846,26 @@ Specify zero-length Array/String snapshot behavior for empty roots and empty Sli
 - [x] Archive increment plan.
 - [ ] Update cumulative plan, status, and log.
 - [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
+
+# Increment 437 — Nested empty composite views
+
+## Goal
+Verify repeated zero-length slicing preserves empty ranges and access restrictions across multiple generations of Array and String views.
+
+## Changes
+- Add TestCompositeNestedEmptyViewsPreserveRangeAndAccess to object/object_test.go.
+- Cover empty child views at both boundaries, followed by grandchild and great-grandchild views.
+- Verify ReadOnly inheritance, no access elevation, no writes, no executable snapshots, and stable empty ranges after parent mutation.
+- No production code changes and no new test files.
+
+## Checklist
+- [x] Audit empty-view slicing and permission inheritance APIs.
+- [x] Add nested empty Array and String view coverage at both boundaries.
+- [x] Verify all view generations remain empty and ReadOnly.
+- [x] Verify permission elevation, index-zero writes, and executable snapshots are rejected.
+- [x] Verify parent mutation does not change nested empty view ranges.
+- [x] Keep tests centralized in object/object_test.go.
+- [x] Archive increment plan.
+- [ ] Update cumulative plan, status, and development log.
+- [ ] gofmt, focused object tests, and go test ./...: not executed; validation unverified.
+- [ ] Inspect push CI runs and logs: pending.
