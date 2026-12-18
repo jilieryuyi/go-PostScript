@@ -5700,3 +5700,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
 - [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
 - 实现状态：回归测试已提交；本地验证状态：未执行；CI 状态：待查询。
+
+
+## 2026-12-19 — Increment 483: String Slice 身份、别名与容量边界跨复合对象复制
+
+- [x] 检查 Object.Value 的 String 表示及现有 String Slice / Array / Dictionary 别名测试。
+- [x] 确认已有测试覆盖 String 指针身份和共享字节，但缺少容量边界跨 Array/Dictionary 复制的集中回归。
+- [x] 增量计划归档：docs/plans/2026-12-19-bounded-string-slice-composite-copy-increment-483.md。
+- [x] 增加 TestBoundedStringSliceIdentitySurvivesCompositeObjectCopies。
+- [x] 覆盖 ArrayFrom / Values 保留 String 指针身份与受限 Slice 容量。
+- [x] 覆盖 Dictionary Put / CopyFrom / Get / Entries 保留根 String、子视图、兄弟视图的指针身份。
+- [x] 覆盖跨复合对象别名写入，以及 append 不覆盖根对象和相邻兄弟视图。
+- [x] 无生产代码改动、无新增测试文件。
+- [ ] 本地 gofmt、go test ./object、go test ./...：未执行，验证未确认。
+- [ ] Push CI / Runner Diagnostic：提交后查询；CI 失败不阻塞后续开发。
+- 实现状态：回归测试已提交；本地验证状态：未执行；CI 状态：待查询。
