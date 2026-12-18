@@ -76,3 +76,13 @@
 - 仅修改 `parser/parser_test.go` 既有测试函数，无生产代码改动、无新增测试文件。
 - 增量计划：`docs/plans/2026-12-18-parser-coverage-increment-102.md`。
 - Go 测试、gofmt 和独立 coverprofile 尚无真实执行结果；Lexer / Parser 100.0% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser restore explicit false caller-owned path entries increment 103
+
+- 检查增量 102 的调用方路径标记保护后，发现 map[int]bool 的显式 false key 仍会在递归设置 true 后被 defer delete 丢失。
+- 修复 binaryObjectNode：递归标记前同时记录 key 是否存在和原值；退出时恢复原值，仅删除本次新建的 key。
+- 扩展既有 TestBinaryObjectNodeRestoresReferencePathAfterChildFailure，覆盖失败后和修复数据成功重试后均保留 map[int]bool{0:false}。
+- 测试仍集中于 parser/parser_test.go，无新增测试文件或顶层测试函数。
+- 计划：docs/plans/2026-12-18-parser-coverage-increment-103.md。
+- Go 测试、gofmt 和独立 coverprofile 尚未执行；Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
