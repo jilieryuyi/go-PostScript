@@ -19,3 +19,7 @@ Define the access-control contract for Array.Values, Array.ExecutableValues, Str
 
 ## Scope
 Test-only contract coverage; preserve the existing object/object_test.go test organization. No new test file or production API changes. CI runner infrastructure failures do not block development.
+
+## CI diagnosis
+- Go CI run 50375954740 and Runner Diagnostic run 50375955034 failed. The test job reported runner_id=0, empty runner_name, and steps=[]; no runner executed tests.
+- Classified as CI runner infrastructure failure, not a code-test result. Runtime validation remains unverified.
