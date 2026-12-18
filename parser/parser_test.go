@@ -5322,3 +5322,54 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 		}
 	})
 }
+
+
+func TestParseBinaryObjectSequencePreservesSourceSpanAcrossMaterializedGraph(t *testing.T) {
+	start := lexer.Position{Offset: 17, Line: 3, Column: 5}
+	end := lexer.Position{Offset: 29, Line: 3, Column: 17}
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Executable: true, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Executable: false, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: int64(42)},
+		},
+	}
+	program, err := New([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: start, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("program shape = %#v, want one root with one materialized object", program.Nodes)
+	}
+	outer := program.Nodes[0].Children[0]
+	if outer.Kind != ArrayNode || !outer.Executable {
+		t.Fatalf("outer materialized array = %#v, want executable ArrayNode", outer)
+	}
+	if len(outer.Children) != 1 {
+		t.Fatalf("outer child count = %d, want 1", len(outer.Children))
+	}
+	inner := outer.Children[0]
+	if inner.Kind != ArrayNode || inner.Executable {
+		t.Fatalf("inner materialized array = %#v, want literal ArrayNode", inner)
+	}
+	if len(inner.Children) != 1 {
+		t.Fatalf("inner child count = %d, want 1", len(inner.Children))
+	}
+	leaf := inner.Children[0]
+	if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != int64(42) {
+		t.Fatalf("materialized leaf = %#v, want integer atom 42", leaf)
+	}
+	for path, node := range map[string]Node{
+		"outer array": outer,
+		"inner array": inner,
+		"leaf atom":   leaf,
+	} {
+		if node.Token.Start != start || node.Token.End != end {
+			t.Errorf("%s source span = [%+v, %+v), want [%+v, %+v)", path, node.Token.Start, node.Token.End, start, end)
+		}
+	}
+}
