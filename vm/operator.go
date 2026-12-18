@@ -520,8 +520,12 @@ func integerOperand(value object.Object, operator string) (int64, error) {
 func arrayLength(value object.Object) (int, error) {
 	switch value.Kind {
 	case object.ArrayKind:
-		_, values, err := runtimeArray(value)
-		return len(values), err
+		if array, ok := value.Value.(*object.Array); ok {
+			if array == nil { return 0, fmt.Errorf("vm: nil array payload") }
+			return array.Len(), nil
+		}
+		if value.Children != nil || value.Value == nil { return len(value.Children), nil }
+		return 0, fmt.Errorf("vm: array has malformed payload %T", value.Value)
 	case object.ProcedureKind:
 		return len(value.Children), nil
 	case object.StringKind:
