@@ -1226,3 +1226,13 @@
 - [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-system-name-resolver-contract-increment-230.md`.
 - [x] Kept tests in `lexer/lexer_test.go`; no new test file.
 - [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
+
+
+### Increment 231 — repeated BOS system-name resolution
+
+- [x] Audited the resolver call site and prior repeated-reference coverage; existing tests did not assert invocation count.
+- [x] Added a same-index Type 3 / Type 6 pair and verified one resolver call per object, with per-occurrence results retained.
+- [x] Exercised all BOS token types 128–131; verified the following ordinary name token and its exact start/end offsets, then EOF.
+- [x] Archived plan: `docs/plans/2026-12-18-lexer-bos-repeated-system-name-resolution-increment-231.md`.
+- [x] Kept tests in `lexer/lexer_test.go`; no new test file.
+- [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; runtime validation is unverified.
