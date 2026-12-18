@@ -1733,3 +1733,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go CI Run `50317319328` (#1752), Job `155210692657`：completed / failure；Jobs API 返回空 steps。
 - Runner Diagnostic Run `50317319521` (#1366), Job `155210692975`：completed / failure；Jobs API 返回空 steps。
 - 未取得 Go 命令输出，不能推断测试失败或通过；本轮 gofmt、定向/全量测试、Race / Vet / 覆盖率均未实际执行。CI Runner 故障不阻塞后续开发。
+
+
+## 2026-12-18 BOS cross-type shared name/string payload — Increment 202
+
+- [x] 审查 Increment 201 与既有 Name-only / String-only 共享 Payload 测试，确认本轮覆盖跨对象类型共享范围。
+- [x] 归档增量计划：`docs/plans/2026-12-18-bos-cross-type-shared-payload-increment-202.md`。
+- [x] 在既有 `lexer/lexer_test.go` 增加 `TestLexBinaryObjectSequenceCrossTypeSharedPayload`，覆盖 Token 128–131。
+- [x] 验证 Name 与 String 两条记录共享 offset 16、length 3 的同一 `foo` 数据区；检查对象类型和值、序列元数据、BOS 结束位置和 EOF。
+- [x] 无新增测试文件、无生产代码修改。
+- [ ] gofmt、定向测试、`go test ./...`、Race / Vet / 覆盖率：尚未获得真实 Go 命令执行输出，不标记通过。
+- 测试提交：`7adcaed7bfc52ad4cfbbecc62671c623a71b2f7d`；计划提交：`d8207e3815d47fc6f0616cce05cdaf2ff389df4f`。
