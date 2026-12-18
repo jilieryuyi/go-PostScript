@@ -502,3 +502,22 @@ go test -cover ./...
 | P2-10 | Race、Fuzz、Vet 与全量回归 | 未完成 | 记录实际执行结果 |
 
 本轮没有发现可由静态证据确认的新增独立语句缺口，因此不堆叠重复测试、不猜测性修改生产解析器。覆盖率仍为**未测量**，不能宣称达到 100%。CI Runner 问题继续单独跟踪，不阻塞后续可开展的源码工作。
+
+
+## 增量计划 2026-12-18-03：Runner 分配故障确认与 Lexer 边界复核
+
+归档：`docs/plans/2026-12-18-parser-coverage-increment-03.md`
+
+| 编号 | 工作项 | 状态 |
+| --- | --- | --- |
+| P3-01 | 核验 CI Job Runner 分配信息 | 已完成：runner_id=0、runner_name 为空、steps 为空 |
+| P3-02 | 读取 CI Job 日志 | 已完成：日志端点 404 BlobNotFound |
+| P3-03 | 静态复核 Kind.String、PLRM system-name table | 已完成：现有集中测试含有效/未知 Kind 与分配区间穷举 |
+| P3-04 | 静态复核 opaque payload CR/LF/CRLF 位置推进 | 已完成：现有专项测试覆盖 pendingCR 边界 |
+| P3-05 | 尝试本地 clone / Go 测试 | 已完成（环境受限）：DNS 无法解析 github.com |
+| P3-06 | 归档并同步滚动文档 | 已完成 |
+| P3-07 | 获取 Lexer / Parser 独立 coverprofile | 未完成 |
+| P3-08 | 按未覆盖语句补测 | 等待 P3-07 |
+| P3-09 | 两模块分别达到 100.0% | 未完成 |
+
+本轮 CI 失败已能确认发生在 Runner 分配/启动阶段，而不是 Go 测试步骤；Job 没有执行任何 step。当前本地环境也无法访问 GitHub，故未运行 Go 命令。Lexer / Parser 覆盖率仍未测量。后续不等待 CI 才开展其他审计，但定向补测必须以真实覆盖率报告为依据。
