@@ -292,3 +292,14 @@
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
 - [ ] Race / Fuzz / Vet remain unexecuted.
+
+
+### Increment 125 — Parser executable-attribute AST assertions
+
+- [x] Audit existing executable-attribute assertions; identify missing ASCII atom and composite syntax expectations.
+- [x] Extend `TestParseAllAtomKinds` with expected Executable flags for Integer, Real, Name, LiteralName, ImmediatelyEvaluatedName, and String.
+- [x] Extend `TestParseTopLevelAndComposites`: Procedure executable; bracket Array and Dictionary literal.
+- [x] Reuse existing tests in `parser/parser_test.go`; no new test file and no production-code change.
+- [x] Archive incremental plan and update status / log.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
