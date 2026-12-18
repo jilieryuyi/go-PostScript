@@ -1974,3 +1974,14 @@
 - [ ] Run gofmt, focused object tests, and `go test ./...`; local execution remains unverified.
 - [x] Inspect GitHub Actions: Go CI run 50359870770 and Runner Diagnostic run 50359870726 both failed; jobs returned `steps: null`, log downloads returned HTTP 404 BlobNotFound, and no test output is available. CI failure is non-blocking.
 - [x] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
+
+
+## Increment 312 — Dictionary floating-point key boundaries
+- [x] Audit existing real-key tests: NaN rejection and signed-zero equivalence were already covered.
+- [x] Archive the incremental plan at `docs/plans/2026-12-19-dictionary-floating-key-boundaries-increment-312.md`.
+- [x] Add infinity and adjacent-representable-float coverage to existing `object/object_test.go`; no new test file.
+- [x] Verify positive/negative infinity remain distinct, lookup and replacement are stable, and adjacent finite values do not collide or delete one another.
+- [x] No production change: the existing float64 equality implementation satisfies these cases by inspection; tests now lock down the contract.
+- [ ] Run gofmt, focused object tests, and `go test ./...`; execution remains unavailable/unverified in this session.
+- [x] Inspect Actions: latest visible Go CI and Runner Diagnostic runs still target prior test commit `9b600aa`; no run for increment 312 was visible at inspection time. Do not mark CI as passed or failed.
+- [x] Update development status and log.
