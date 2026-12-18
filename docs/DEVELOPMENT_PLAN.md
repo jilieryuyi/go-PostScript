@@ -1451,4 +1451,4 @@
 - [x] Extended `get` and `put` to support dictionary key/value operations while retaining existing array/string behavior.
 - [x] Added and registered `maxlength`, `known`, and `undef`.
 - [x] Added `TestDictionaryCoreOperatorsAndFailureAtomicity` to existing `vm/vm_test.go`, covering success paths, missing-key get, and readonly mutation failures with operands preserved.
-- [ ] Local gofmt and Go tests are not available in this execution environment; validation status will be updated after CI inspection.
+- [x] CI Go run 50337272211 and Runner Diagnostic 50337272251 both failed with zero job steps; no test steps executed. Local gofmt and Go tests are unavailable in this environment; no passing test claim is made.
