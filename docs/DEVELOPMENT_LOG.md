@@ -1011,3 +1011,12 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 - Existing focused tests cover the reviewed branches; no independently verifiable new gap was found, so no speculative code/test changes were made.
 - Retried Go CI #1401: job still failed before steps/logs. Runner Diagnostic #682 retry was queued at the time of archival; no Go test result is available.
 - Lexer / Parser 100% coverage remains unmeasured and unverified.
+
+
+## 2026-12-18 — Parser branch and error-recovery audit
+
+- Archived `docs/plans/2026-12-18-parser-coverage-increment-17.md`.
+- Mapped parser implementation functions to the existing focused tests: main parse loop, token-kind dispatch, composite/dictionary preconditions and rollback, BOS object materialization, and atom payload validation.
+- Existing tests cover the reviewed boundary matrix; no independently verifiable uncovered branch was identified. No speculative production or test changes were made.
+- Go tests, race, fuzz, vet, and coverage profiles remain unexecuted because checkout and CI runner execution are unavailable.
+- Lexer / Parser 100% statement coverage remains unmeasured and unverified.
