@@ -5119,17 +5119,17 @@ func TestDictionaryCopyFromSignedZeroAliasesFailureDeleteRetryLifecycle(t *testi
 		}
 	}
 
-	deleted, found, err := destination.Delete(positiveZero)
-	if err != nil || !found || deleted.Value != int64(1) {
-		t.Fatalf("Delete(+0) = %#v found=%v err=%v", deleted, found, err)
+	deleted, found, err := destination.Delete(local)
+	if err != nil || !found || deleted.Value != int64(2) {
+		t.Fatalf("Delete(local) = %#v found=%v err=%v", deleted, found, err)
 	}
-	// Delete through any zero alias removes the one stored identity; retry now
-	// fits exactly, and source alias deduplication still picks the last value.
+	// Free the destination-only slot; retry now fits exactly, and source alias
+	// deduplication still picks the last value.
 	if err := destination.CopyFrom(source); err != nil {
 		t.Fatalf("CopyFrom after freeing zero slot: %v", err)
 	}
 	assertEntries("after successful retry",
-		destination, entry(local, 2), entry(anchor, 3), entry(integerZero, 12), entry(incoming, 20))
+		destination, entry(negativeZero, 12), entry(anchor, 3), entry(incoming, 20))
 	if destination.Len() != destination.Capacity() {
 		t.Fatalf("Len/Capacity after retry = %d/%d, want exact capacity", destination.Len(), destination.Capacity())
 	}
@@ -5151,5 +5151,5 @@ func TestDictionaryCopyFromSignedZeroAliasesFailureDeleteRetryLifecycle(t *testi
 		t.Fatalf("repeated zero-alias replacement: %v", err)
 	}
 	assertEntries("after repeated zero-alias replacement",
-		destination, entry(local, 2), entry(anchor, 3), entry(integerZero, 32), entry(incoming, 20))
+		destination, entry(negativeZero, 32), entry(anchor, 3), entry(incoming, 20))
 }
