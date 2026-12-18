@@ -6800,3 +6800,47 @@ func TestLexUnexpectedClosingDelimiterRecovery(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexTruncatedOctalStringEscapesReachStableEOF(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{name: "one-octal-digit", source: "(\\1"},
+		{name: "two-octal-digits", source: "(\\12"},
+		{name: "three-octal-digits", source: "(\\123"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New([]byte(tt.source))
+			_, err := lexer.Next()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("Next() error = %T %v, want *LexError", err, err)
+			}
+			if lexErr.Message != "unterminated string" {
+				t.Errorf("error message = %q, want unterminated string", lexErr.Message)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want opening parenthesis", lexErr.Position)
+			}
+			if lexer.off != len(tt.source) {
+				t.Fatalf("offset after truncated string = %d, want input length %d", lexer.off, len(tt.source))
+			}
+
+			firstEOF, err := lexer.Next()
+			if err != nil || firstEOF.Kind != EOF {
+				t.Fatalf("Next() after truncated string = %#v, error = %v; want EOF", firstEOF, err)
+			}
+			wantEOF := Position{Offset: len(tt.source), Line: 1, Column: len(tt.source) + 1}
+			if firstEOF.Start != wantEOF || firstEOF.End != wantEOF {
+				t.Errorf("EOF position = %+v..%+v, want %+v", firstEOF.Start, firstEOF.End, wantEOF)
+			}
+			secondEOF, err := lexer.Next()
+			if err != nil || secondEOF.Kind != EOF || secondEOF.Start != firstEOF.Start || secondEOF.End != firstEOF.End {
+				t.Errorf("repeated EOF = %#v, error = %v; want stable EOF at %+v", secondEOF, err, firstEOF.Start)
+			}
+		})
+	}
+}
