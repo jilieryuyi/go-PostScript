@@ -3516,7 +3516,6 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 		t.Fatalf("repaired cross-linked sibling = %#v, want integer 43", lastCrossLinked)
 	}
 
-
 	// Two strongly connected components are connected by a one-way edge.
 	// The first component (A <-> B) reaches the second (D <-> E, with F
 	// pointing back to E); the root also enters the second component directly.
