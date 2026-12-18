@@ -1,3 +1,15 @@
+## 2026-12-18 增量 06：exec 操作符的引用型数组权限与原子性
+
+- [x] 审查 `operatorExec`：数组调度成功后才弹出操作数。
+- [x] ExecuteOnly 引用型数组经 `exec` 执行，预期 6+7=13。
+- [x] NoAccess 引用型数组经 `exec` 返回错误且保留原操作数。
+- [x] 断言错误后执行栈清理。
+- [ ] gofmt、go test ./...：待实际执行；CI job steps=null。
+- [ ] Lexer/Parser coverprofile 与各自 100%：未测量、未验收。
+- [ ] Race/Fuzz/Vet：未执行。
+- 代码提交：`3a5d7bf`；计划：`docs/plans/2026-12-18-development-increment-06.md`。
+- Go CI #1575 Run `50278319289` Job `155077850213` failure，steps=null；Runner Diagnostic #1189 待复核。
+
 ## 2026-12-18 增量 05：引用型可执行数组权限边界
 
 - [x] 审查 `scheduleObject` 对引用型 Array 的调度路径及 `ExecutableValues` 权限语义。
