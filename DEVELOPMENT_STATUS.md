@@ -7,7 +7,7 @@
 The repository has an established front-end, object model, VM foundation, and a growing set of core operators. The project remains an early implementation and does not claim PostScript LanguageLevel 3 conformance.
 
 ## Current focus
-**VM core operator safety and compatibility**, including dictionary-scope lifecycle, numeric arithmetic, comparisons, and logical/bitwise operators.
+**VM core operator compatibility**, including numeric comparison precision, type conversion, arithmetic, and logical/bitwise behavior.
 
 ## Source inspection
 - [x] Dictionary supports insertion-ordered scalar-key storage.
@@ -27,6 +27,8 @@ The repository has an established front-end, object model, VM foundation, and a 
 - [x] Hardened `clear` against nil contexts/missing operand stacks and added interpreter-level coverage that it does not alter dictionary scopes.
 - [x] Added nil-context/stack guards to shared arithmetic, integer division, relational, boolean/integer binary, and unary numeric operator paths; guarded `div` and `not` entry points.
 - [x] Added grouped tests covering 16 operator entry points and invalid-type operand preservation.
+- [x] Fixed mixed integer/real equality precision: int64 values beyond float64's exact integer range no longer compare equal to adjacent rounded real values. Added boundary tests for 2^53, int64 limits, fractions, infinities, NaN, and reversed operand order.
+- [x] Added nil-context/stack guards and tests for `eq`, `ne`, `type`, `cvi`, and `cvr`.
 - [ ] VM integration tests have been authored but not executed; no passing result is claimed.
 
 ## CI
