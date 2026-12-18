@@ -2238,3 +2238,15 @@
 - [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified.
 - [x] Archive plan at docs/plans/2026-12-19-dictionary-repeated-copy-capacity-recovery-increment-367.md.
 - [x] CI Go run 50377527032 and Runner Diagnostic run 50377527003 failed before executing steps (empty step lists); infrastructure failure, non-blocking.
+
+
+## Increment 368 — Dictionary repeated numeric-alias CopyFrom normalization
+- [x] Audit numeric alias equality, source deduplication, and capacity-boundary tests.
+- [x] Add one grouped test to object/object_test.go; no new test file.
+- [x] Cover legacy/internal source snapshots with duplicate Integer/Real aliases.
+- [x] Verify last alias value wins while destination key representation and insertion position remain stable.
+- [x] Reverse alias order in a second merge and verify deterministic results.
+- [x] Verify a distinct key beyond capacity fails atomically and historical snapshots remain stable.
+- [ ] Run gofmt, focused Dictionary tests, and go test ./...; execution remains unverified.
+- [x] Archive plan at docs/plans/2026-12-19-dictionary-repeated-numeric-alias-copy-increment-368.md.
+- [ ] Record CI outcome and runner diagnosis.
