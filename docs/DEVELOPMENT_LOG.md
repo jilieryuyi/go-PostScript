@@ -7,7 +7,8 @@
 - 新增 ifelse 选中分支调度溢出测试，确认全部输入操作数和已有 execution stack 内容不变；repeat 溢出复用既有覆盖。
 - 所有新增测试集中在 `vm/vm_test.go`；未新增测试文件，未修改生产代码。测试提交：`338a8c716e32365379e41b0c27624792f23c5ce8`。
 - 增量计划：`docs/plans/2026-12-18-development-increment-20.md`。
-- 测试为已编写、待执行；未声称 gofmt、`go test ./...`、Race、Fuzz 或 Vet 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
+- Go CI Run `50281795633`（#1591）Job `155089675210` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50281795474`（#1205）Job `155089674193` 同样无 steps/logs。
+- 无真实 Go 命令执行证据；未声称 gofmt、`go test ./...`、Race、Fuzz 或 Vet 通过。Lexer/Parser coverprofile 未生成，100% 覆盖率仍未验收。
 
 ## 2026-12-18 — Increment 19: control scope scheduling capacity boundaries
 
