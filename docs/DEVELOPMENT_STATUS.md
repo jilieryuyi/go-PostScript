@@ -2030,3 +2030,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无生产代码修改、无新增测试文件；当前逻辑静态审查符合预期。
 - [ ] 本地格式化、定向测试、全量测试和覆盖率没有执行结果，未验证。
 - [ ] CI 诊断待检查。
+
+- [x] Increment 221 CI 已检查：Go CI Run 50325137839 / Job 155237944015 与 Runner Diagnostic Run 50325137950 / Job 155237944013 均 completed / failure；Jobs API 返回 logs_url: null、steps: null，无可用步骤日志。CI 失败不阻塞后续开发。
