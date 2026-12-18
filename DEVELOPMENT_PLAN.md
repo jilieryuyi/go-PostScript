@@ -197,3 +197,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: docs/plans/2026-12-19-vm-array-interval-access-increment-490.md.
 
 - Batch 16 CI follow-up: Go CI #2224 and Runner Diagnostic #1838 failed for implementation commit 1e923515. Local tests not run; cause not inferred.
+
+
+### 2026-12-19 — Batch 17: Array putinterval overlap semantics
+- [x] Cover forward/backward overlap for managed Array views.
+- [x] Cover forward/backward overlap for inline Children slices.
+- [x] Assert backing values and operand-stack consumption.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed yet.
+- [ ] Record CI outcome.
+- Plan archive: docs/plans/2026-12-19-vm-array-putinterval-overlap-increment-491.md.
