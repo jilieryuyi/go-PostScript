@@ -5176,3 +5176,103 @@ func TestClearDictStackRejectsCorruptedPermanentBaseAtomically(t *testing.T) {
 		}
 	}
 }
+
+
+func TestEndRejectsCorruptedPermanentDictionaryBaseAtomically(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		corrupt func(*ExecutionContext) error
+	}{
+		{
+			name: "mismatched systemdict",
+			corrupt: func(c *ExecutionContext) error {
+				dictionary, err := object.NewDictionary(0)
+				if err == nil {
+					c.SystemDictionary = dictionary
+				}
+				return err
+			},
+		},
+		{
+			name: "mismatched userdict",
+			corrupt: func(c *ExecutionContext) error {
+				dictionary, err := object.NewDictionary(0)
+				if err == nil {
+					c.UserDictionary = dictionary
+				}
+				return err
+			},
+		},
+		{
+			name: "partial metadata",
+			corrupt: func(c *ExecutionContext) error {
+				c.UserDictionary = nil
+				return nil
+			},
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			registry := NewStandardOperatorRegistry()
+			context, err := NewExecutionContext(2, 4, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.InitializeDictionaries(registry); err != nil {
+				t.Fatal(err)
+			}
+			temporary, err := object.NewDictionary(0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.DictionaryStack.Push(temporary); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+			if err := test.corrupt(context); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("end", context); err == nil {
+				t.Fatal("end succeeded with corrupted permanent dictionary metadata")
+			}
+			if len(context.DictionaryStack.values) != len(before) {
+				t.Fatalf("failed end changed dictionary depth to %d, want %d", len(context.DictionaryStack.values), len(before))
+			}
+			for index := range before {
+				if context.DictionaryStack.values[index] != before[index] {
+					t.Fatalf("failed end changed dictionary entry %d", index)
+				}
+			}
+		})
+	}
+}
+
+func TestClearDictStackRejectsPartialPermanentMetadataAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(2, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	temporary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(temporary); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	context.SystemDictionary = nil
+	if err := registry.Execute("cleardictstack", context); err == nil {
+		t.Fatal("cleardictstack succeeded with partial permanent dictionary metadata")
+	}
+	if len(context.DictionaryStack.values) != len(before) {
+		t.Fatalf("failed cleardictstack changed depth to %d, want %d", len(context.DictionaryStack.values), len(before))
+	}
+	for index := range before {
+		if context.DictionaryStack.values[index] != before[index] {
+			t.Fatalf("failed cleardictstack changed dictionary entry %d", index)
+		}
+	}
+}
