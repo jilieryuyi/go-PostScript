@@ -756,3 +756,13 @@
 - [x] 测试集中在 `parser/parser_test.go`；无新增测试文件、无生产代码修改。
 - [x] 增量计划归档：`docs/plans/2026-12-18-bos-primitive-decode-ast-integration-increment-175.md`。
 - [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
+
+
+### Increment 176 — BOS composite decode-to-AST integration
+
+- [x] 审计已有共享字符区、重叠偏移及数组引用测试，补足实际二进制输入贯通 Lexer/Parser 的组合场景。
+- [x] 新增 `TestParseBOSCompositeCharacterDataAndArrayReferencesEndToEnd`，使用四条 BOS 对象记录构造 String、LiteralName、Array Reference 和 Integer。
+- [x] 覆盖 128、129、130、131 四种 BOS token 变体，断言 AST 为字符串 `abcd`、名称 `cd`、嵌套数组 `[42]`。
+- [x] 测试集中于 `parser/parser_test.go`，复用 `bosParserObject`；无新增测试文件、无生产代码修改。
+- [x] 增量计划归档：`docs/plans/2026-12-18-bos-composite-decode-ast-integration-increment-176.md`。
+- [ ] gofmt、Parser 定向测试、`go test ./...`、race/vet 和覆盖率待实际执行。
