@@ -4,6 +4,7 @@
 - 扩展既有 TestParseDictionaryFailuresRestoreCursorAndDepth：新增 BOS 整数对象 payload 错误、homogeneous array 非数值元素错误两种嵌套字典场景；验证 SyntaxError 与 cursor/depth 回滚。
 - 测试集中在 parser/parser_test.go，无新增测试文件、无生产代码修改。测试提交：b1d5c9dbcfdd353ea92533e77f074c1fe928dba5。
 - 增量计划：docs/plans/2026-12-18-parser-coverage-increment-80.md。
+- Go CI Run `50282506915`（#1593）Job `155092055340` failure，`steps=null`、`logs_url=null`；Runner Diagnostic Run `50282506879`（#1207）Job `155092054233` 同样无 steps/logs，无 Go 命令或 coverage artifact。
 - 测试待实际执行；未生成 coverprofile，不宣称 Parser/Lexer 覆盖率提升或 100% 达标。
 
 ## 2026-12-18 — Parser coverage increment 77: dictionary failure rollback
