@@ -3645,3 +3645,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 均无执行步骤和日志，没有 Go 测试输出。
 - [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，验证未确认。
 - [x] Runner 基础设施故障不阻塞开发，已记录。
+
+
+### Increment 340 — 复合对象共享关系与替换生命周期
+- [x] 覆盖两个 Dictionary Entry 共享 Array Children 底层存储。
+- [x] 覆盖 Procedure -> Array 多层嵌套共享。
+- [x] 覆盖复合 Value 被替换或删除后外部旧引用仍然可用。
+- [x] 测试集中在 `object/object_test.go`，未新增文件。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未实际执行，验证未确认。
+- [x] 计划归档：`docs/plans/2026-12-19-dictionary-composite-sharing-lifetime-increment-340.md`。
+- 测试提交：`91435b8a`。
