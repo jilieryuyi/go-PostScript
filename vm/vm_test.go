@@ -3891,14 +3891,14 @@ func TestInterpreterExecStackInsideControlScopes(t *testing.T) {
 				if err != nil || boolean.Kind != object.BooleanKind || boolean.Value != *test.wantBoolean {
 					t.Fatalf("stopped result = %#v, %v; want %v", boolean, err, *test.wantBoolean)
 				}
-				snapshot, err = context.OperandStack.Peek(1)
-				if err != nil { t.Fatal(err) }
-				count, err = context.OperandStack.Peek(2)
-				if err != nil { t.Fatal(err) }
-			} else {
-				snapshot, err = context.OperandStack.Peek(0)
+				snapshot, err = context.OperandStack.Peek(2)
 				if err != nil { t.Fatal(err) }
 				count, err = context.OperandStack.Peek(1)
+				if err != nil { t.Fatal(err) }
+			} else {
+				snapshot, err = context.OperandStack.Peek(1)
+				if err != nil { t.Fatal(err) }
+				count, err = context.OperandStack.Peek(0)
 				if err != nil { t.Fatal(err) }
 			}
 			if count.Kind != object.IntegerKind || count.Value != test.wantCount {
@@ -3944,12 +3944,12 @@ func TestInterpreterExecStackInsideNestedProcedure(t *testing.T) {
 		outer,
 		{Kind: object.NameKind, Value: "exec", Executable: true},
 	}}); err != nil { t.Fatalf("Execute: %v", err) }
-	if got := context.OperandStack.Len(); got != 4 { t.Fatalf("operand depth = %d, want 4 (literal inner procedure, count, snapshot, continuation)", got) }
+	if got := context.OperandStack.Len(); got != 3 { t.Fatalf("operand depth = %d, want 3 (snapshot, count, continuation)", got) }
 	last, err := context.OperandStack.Peek(0)
 	if err != nil || last.Kind != object.IntegerKind || last.Value != int64(91) {
 		t.Fatalf("outer continuation = %#v, %v; want 91", last, err)
 	}
-	snapshot, err := context.OperandStack.Peek(1)
+	snapshot, err := context.OperandStack.Peek(2)
 	if err != nil || snapshot.Kind != object.ArrayKind { t.Fatalf("snapshot = %#v, %v", snapshot, err) }
 	array, ok := snapshot.Value.(*object.Array)
 	if !ok || array == nil { t.Fatalf("snapshot payload = %T", snapshot.Value) }
@@ -3958,7 +3958,7 @@ func TestInterpreterExecStackInsideNestedProcedure(t *testing.T) {
 	if len(values) != 2 || values[0].Kind != object.IntegerKind || values[0].Value != int64(91) || values[1].Kind != object.OperatorKind || values[1].Value != "countexecstack" {
 		t.Fatalf("nested procedure snapshot = %#v, want [91 countexecstack]", values)
 	}
-	count, err := context.OperandStack.Peek(2)
+	count, err := context.OperandStack.Peek(1)
 	if err != nil || count.Kind != object.IntegerKind || count.Value != int64(1) {
 		t.Fatalf("nested countexecstack = %#v, %v; want 1", count, err)
 	}
