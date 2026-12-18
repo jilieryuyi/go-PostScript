@@ -8488,3 +8488,50 @@ func TestParseMixedCompositeUnknownTokenKindUnwindsAndCachesError(t *testing.T) 
 		t.Errorf("state after cached failure = pos %d, depth %d; want 0/0", p.pos, p.depth)
 	}
 }
+
+
+// TestParseCompositeExecutableAttributesAreLocal verifies that executable
+// status belongs to each PostScript object and is not inherited by children.
+func TestParseCompositeExecutableAttributesAreLocal(t *testing.T) {
+	program := parseSource(t, "{ /literal executable [ /nested { run } ] << /key /value >> } [ { /inside } ] << /proc { exec } >>")
+	if len(program.Nodes) != 3 {
+		t.Fatalf("top-level node count = %d, want 3", len(program.Nodes))
+	}
+
+	procedure := program.Nodes[0]
+	if procedure.Kind != ProcedureNode || !procedure.Executable || len(procedure.Children) != 4 {
+		t.Fatalf("procedure = %#v, want executable procedure with four operands", procedure)
+	}
+	if procedure.Children[0].Kind != AtomNode || procedure.Children[0].Executable {
+		t.Errorf("literal name child = %#v, want non-executable atom", procedure.Children[0])
+	}
+	if procedure.Children[1].Kind != AtomNode || !procedure.Children[1].Executable {
+		t.Errorf("executable name child = %#v, want executable atom", procedure.Children[1])
+	}
+	array := procedure.Children[2]
+	if array.Kind != ArrayNode || array.Executable || len(array.Children) != 2 {
+		t.Fatalf("nested array = %#v, want literal array with two operands", array)
+	}
+	if array.Children[0].Kind != AtomNode || array.Children[0].Executable {
+		t.Errorf("array literal-name child = %#v, want non-executable atom", array.Children[0])
+	}
+	if array.Children[1].Kind != ProcedureNode || !array.Children[1].Executable ||
+		len(array.Children[1].Children) != 1 || !array.Children[1].Children[0].Executable {
+		t.Errorf("array procedure child = %#v, want executable procedure containing executable name", array.Children[1])
+	}
+	dictionary := procedure.Children[3]
+	if dictionary.Kind != DictionaryNode || dictionary.Executable || len(dictionary.Children) != 2 {
+		t.Errorf("nested dictionary = %#v, want literal dictionary with two operands", dictionary)
+	}
+
+	secondArray := program.Nodes[1]
+	if secondArray.Kind != ArrayNode || secondArray.Executable || len(secondArray.Children) != 1 ||
+		secondArray.Children[0].Kind != ProcedureNode || !secondArray.Children[0].Executable {
+		t.Errorf("second top-level array = %#v, want literal array containing executable procedure", secondArray)
+	}
+	thirdDictionary := program.Nodes[2]
+	if thirdDictionary.Kind != DictionaryNode || thirdDictionary.Executable || len(thirdDictionary.Children) != 2 ||
+		thirdDictionary.Children[1].Kind != ProcedureNode || !thirdDictionary.Children[1].Executable {
+		t.Errorf("third top-level dictionary = %#v, want literal dictionary containing executable procedure", thirdDictionary)
+	}
+}
