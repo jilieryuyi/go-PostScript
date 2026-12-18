@@ -3207,3 +3207,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 开发计划、状态及日志已更新。
 
 - 测试提交：`0e0838d20b385ff7a49df82b36b44d366e5a493e`。
+
+
+### Increment 314 — Dictionary CopyFrom 只读源权限语义
+- [x] 审查现有访问权限矩阵，确认目标拒绝及 ExecuteOnly/NoAccess 源拒绝已有覆盖。
+- [x] 在现有 `object/object_test.go` 增加 `TestDictionaryCopyFromAllowsReadOnlySource`，未新增测试文件。
+- [x] 验证 ReadOnly 源可以复制到 ReadWrite 目标；共享键值替换、源独有键追加、目标独有键保留且顺序正确。
+- [x] 验证复制前后源仍为 ReadOnly、目标仍为 ReadWrite，源数据可读且未改变。
+- [ ] gofmt、定向 object 测试及 `go test ./...` 尚未执行，保持未验证。
+- [x] 测试提交 `6f942b6141a919555382a4fd0c547bde71b5f8c1` 的 checks `test`（`155362893866`）和 `Go validation on ubuntu-slim`（`155362892959`）检查时处于 queued。
+- [x] 开发计划、状态及日志已更新。
+
+- 测试提交：`6f942b6141a919555382a4fd0c547bde71b5f8c1`。
