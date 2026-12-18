@@ -1060,3 +1060,14 @@
 - Runner Diagnostic Run `50312389760` (#1347) and Go CI Run `50312389870` (#1733) failed.
 - Both jobs returned no steps; log downloads returned `BlobNotFound`. No Go command output is available.
 - Tests and coverage remain unverified; CI infrastructure/log failures do not block the next increment.
+
+
+### Increment 188 — Binary length-header CRLF boundary
+
+- Added `TestLexBinaryLengthHeaderCRLFCrossesPayloadBoundary` to the existing Lexer test file.
+- Covers a 16-bit binary-string length header ending in CR followed immediately by an LF as the first payload byte; the two bytes are consumed by separate reads but form one physical CRLF.
+- Verifies payload preservation, the next binary token's position, a following text Name after another payload CR, and EOF position.
+- No production code change and no new test file.
+- Plan: `docs/plans/2026-12-18-binary-length-header-crlf-boundary-increment-188.md`.
+- Test commits: `ec16915c0794fe727eb3e55e1a50c985e46651c5`, `e5a9d43122ae0d0943630b356f85b7f91381a13e`; plan commit: `c62079996c59ab1f15c30d19a35da91aaa3ca3bd`.
+- gofmt, focused/full tests, coverage, Race, Fuzz, and Vet remain unexecuted; no pass is claimed.
