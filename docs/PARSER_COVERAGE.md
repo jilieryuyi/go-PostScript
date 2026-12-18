@@ -984,3 +984,9 @@ The failed jobs in Go CI run `50075073352` and Runner Diagnostic run `5007507296
 
 - 新增 TestCloneTokenValueDetachesZeroLengthBinaryObjectCapacityTail，覆盖 BinaryObjectSequence.Objects len=0/cap=1 的隐藏容量尾部对象与嵌套可变 byte payload 的克隆隔离。
 - 无生产代码改动，无新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+## 2026-12-18 — Parser empty byte payload increment 56
+
+- 新增 TestCloneTokenValueDetachesEmptyBytePayloadInZeroLengthObjectTail，覆盖 BOS Objects len=0/cap=1 隐藏记录中的非 nil、len=0、cap>0 byte payload，验证克隆容量及底层存储隔离。
+- 无生产代码改动，无新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
