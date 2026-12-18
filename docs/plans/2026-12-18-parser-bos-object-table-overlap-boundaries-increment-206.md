@@ -23,13 +23,20 @@ Strengthen regression coverage for the object-table backing-region merger added 
 
 - [x] Review object-table region discovery and clone population.
 - [x] Archive plan before implementation.
-- [ ] Add transitive-overlap BOS test.
-- [ ] Add adjacent/disjoint BOS isolation test.
-- [ ] Add nested shared-payload identity test.
-- [ ] Repair test comments.
+- [x] Add transitive-overlap BOS test.
+- [x] Add adjacent/disjoint BOS isolation test.
+- [x] Add nested shared-payload identity test.
+- [x] Repair test comments.
 - [ ] Update development status and log.
 - [ ] Run gofmt and Go tests if the environment permits; do not claim unexecuted tests passed.
 - [ ] Inspect CI and record actionable diagnostics.
+
+## Verification status
+
+- Added transitive three-view overlap coverage, adjacent/disjoint isolation coverage, and shared nested-payload identity coverage in the existing Parser test file.
+- Corrected the misplaced mutual-sequence test documentation comment.
+- Production code was not changed because review and regression coverage did not establish a production defect in the region merger.
+- Go formatting and tests have not been executed in this environment; no pass is claimed.
 
 ## Completion criteria
 
