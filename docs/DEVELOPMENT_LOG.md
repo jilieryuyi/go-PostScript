@@ -1213,3 +1213,14 @@
 - Go CI Run `50315607803` (#1747), Job `155204777302`, and Runner Diagnostic Run `50315607859` (#1361), Job `155204774605`, completed as failure.
 - Both Jobs API responses contain empty step lists; no Go command output is available, so test success/failure cannot be inferred.
 - gofmt, focused/full tests, Race, Vet, and coverage were not executed. Runner failures do not block continued implementation.
+
+
+### Increment 197 — BOS object-record and string-data boundaries
+
+- Added `TestLexBOSObjectRecordAndStringDataBoundaries` to the existing `lexer/lexer_test.go`, covering token types 128–131.
+- The valid case places one byte of String data exactly at payload offset 8, immediately after the 8-byte object-record region; it decodes `"x"` and ends the BOS token exactly at offset 17.
+- Invalid cases cover a string offset of 4 overlapping the record (partial record region), offset 8 with length 1 at the payload end, and offset 9 beyond the payload.
+- Every decode failure checks that the error is anchored at the BOS introducer and the lexer cursor remains at offset 8 / line 1 column 9, without consuming payload bytes.
+- No production-code change and no new test file. Plan: `docs/plans/2026-12-18-bos-object-record-string-boundaries-increment-197.md`.
+- Test commit: `8103ae33e6c7b1b79a0c4adc867321d188dc6ff1`; plan commit: `db1f0b03661e59abd68df5d06586ff4800e573ab`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage have not been executed in this session; no pass is claimed.
