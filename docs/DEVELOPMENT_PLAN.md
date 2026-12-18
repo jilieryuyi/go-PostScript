@@ -914,3 +914,13 @@ go test -cover ./...
 
 
 - P33 测试字面量格式已规范化（提交 `dccd089d9a155a5ba62380fc8cf937b86b0a4ca9`）。Runner Diagnostic #837 在 Runner 分配前失败（`runner_id=0`、`steps=[]`）；Go CI #1420 最近一次查询仍排队中，尚无测试结果。
+
+
+## 增量计划 2026-12-18-34：Parser BOS 元数据边界矩阵
+
+归档：docs/plans/2026-12-18-parser-coverage-increment-34.md
+
+- P34-01 至 P34-05、P34-07：已完成（静态审计、实数 scale=31 接受用例、保留对象类型 7/8 拒绝用例、测试集中和计划归档）。
+- P34-06：待执行；需真实 Go Runner 执行 Parser tests 并生成 coverprofile。
+- 在现有 parser/parser_test.go 中增加 Type 2 Length=31 的最大合法 scale 接受断言，并将 BOS 不支持对象类型的拒绝测试明确覆盖 Type 7、Type 8。
+- 不修改生产代码、不新增测试文件。Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
