@@ -1698,3 +1698,4 @@
 - 尚未执行 gofmt、go test、race、vet、fuzz 或 coverprofile；不宣称测试通过。
 - 计划归档：`docs/plans/2026-12-18-vm-object-conversions-increment-85.md`。
 - Increment 85 CI：Go CI `50274324296` 与 Runner Diagnostic `50274324400` 均在 Runner 启动前失败（`runner_id=0`、`steps=0`）；本地 Go 1.23.2 可用，但 `git ls-remote` 因无法解析 github.com 失败，未执行 Go 测试。
+- Increment 85 补充修正：`cvlit` 作用于过程时转换为不可执行的数组对象；新增相应测试。最新 Go CI `50274615341` 与 Runner Diagnostic `50274615382` 仍在 Runner 启动前失败（`runner_id=0`、`steps=0`）。
