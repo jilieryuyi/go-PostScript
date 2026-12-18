@@ -2156,3 +2156,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖四种 BOS 编码，检查解码长度、内容、Token 边界和错误位置。
 - [x] 测试集中在 `lexer/lexer_test.go`，未新增测试文件。
 - [ ] 本地 gofmt、测试执行和覆盖率尚未验证。
+
+
+### Increment 229 — CI 诊断
+
+- Go CI Run 50328100394 / Job 155248239426、Runner Diagnostic Run 50328100452 / Job 155248239894 均失败；Jobs API 返回空 steps，无步骤级日志可用于定位。
+- 本地 gofmt、定向/全量测试、Race / Vet 和覆盖率尚未执行，不能据此确认测试通过或失败原因。
