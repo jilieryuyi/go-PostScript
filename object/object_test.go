@@ -339,6 +339,42 @@ func TestArrayFromCopiesInputAndNilReceiver(t *testing.T) {
 	if _, err := nilArray.Values(); err == nil { t.Fatal("nil array Values succeeded") }
 }
 
+func TestArrayFromCopiesOuterSlotsAndSharesCompositeChildren(t *testing.T) {
+	children := []Object{
+		{Kind: IntegerKind, Value: int64(1)},
+		{Kind: IntegerKind, Value: int64(2)},
+	}
+	input := []Object{{Kind: ArrayKind, Children: children}}
+	array := ArrayFrom(input)
+
+	// ArrayFrom detaches the outer element slice, so replacing an input slot
+	// must not replace the stored Object.
+	input[0] = Object{Kind: BooleanKind, Value: true}
+	stored, err := array.Get(0)
+	if err != nil || stored.Kind != ArrayKind || len(stored.Children) != 2 {
+		t.Fatalf("ArrayFrom outer slot = %#v, err=%v", stored, err)
+	}
+
+	// Object is copied shallowly: the nested Children storage remains shared.
+	children[0].Value = int64(10)
+	if got, err := array.Get(0); err != nil || got.Children[0].Value != int64(10) {
+		t.Fatalf("ArrayFrom did not preserve nested Children sharing: %#v, err=%v", got, err)
+	}
+
+	// Replacing the caller's Children slice header is local to the caller's
+	// Object; it must not retarget the Array's already-copied Object header.
+	input = []Object{{Kind: ArrayKind, Children: []Object{{Kind: IntegerKind, Value: int64(99)}}}}
+	if got, err := array.Get(0); err != nil || got.Children[0].Value != int64(10) {
+		t.Fatalf("replacing caller Children header changed Array: %#v, err=%v", got, err)
+	}
+
+	// Mutating the shared backing storage remains visible through Array.Get.
+	children[1] = Object{Kind: BooleanKind, Value: false}
+	if got, err := array.Get(0); err != nil || got.Children[1].Kind != BooleanKind || got.Children[1].Value != false {
+		t.Fatalf("nested Children slot mutation was not shared: %#v, err=%v", got, err)
+	}
+}
+
 func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)

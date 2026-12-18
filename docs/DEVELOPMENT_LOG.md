@@ -4419,3 +4419,12 @@
 - Plan archived at `docs/plans/2026-12-19-object-copyfrom-replacement-capacity-retry-snapshot-increment-464.md`.
 - No production changes and no new test files. Local gofmt and Go tests were not executed; validation unverified.
 - Push workflow lookup returned no runs; CI status unavailable.
+
+
+### Increment 465 — ArrayFrom outer-slot isolation and composite Children sharing
+- Added `TestArrayFromCopiesOuterSlotsAndSharesCompositeChildren` to `object/object_test.go`.
+- Covered detached top-level Object slots, shared nested Children backing storage, caller-side Children slice-header replacement isolation, and visible in-place nested-slot mutation.
+- Plan archived at `docs/plans/2026-12-19-object-arrayfrom-composite-shallow-copy-increment-465.md`.
+- No production changes and no new test files.
+- Local gofmt, `go test ./object`, and `go test ./...` have not been executed; validation remains unverified.
+- CI status pending commit/workflow lookup; CI failure or unavailability does not block development.
