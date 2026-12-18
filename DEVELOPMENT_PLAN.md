@@ -58,3 +58,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified in this environment.
 - CI observation: workflow result for the latest commit has not yet been confirmed.
 - Commits: `18b1408` (nil-context guards), `2b30a2a` (operator tests), `289e207` (read-only undef expectation).
+
+### 2026-12-19 — Batch 4: dictionary operator failure atomicity
+- [x] Add grouped VM tests for `def`/`store` write failures on read-only and no-access dictionaries.
+- [x] Cover `store` capacity exhaustion with nested dictionaries and verify no partial definition.
+- [x] Cover `where` result-stack overflow and preservation of the lookup key.
+- [x] Cover `load` failure on execute-only dictionaries and preservation of the key.
+- [x] Cover malformed literal-name payload rejection by `def`.
+- [x] Keep tests in the existing `vm/vm_test.go`; compare Object payload fields without assuming Object is Go-comparable.
+- [ ] Execute `go test ./vm` and `go test ./...`; execution remains unverified.
+- CI observation: no confirmed workflow result for latest VM test commits.
+- Commits: `db37bfa` (failure-path tests), `a04e5a9` (safe Object assertions).
