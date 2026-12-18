@@ -40,3 +40,9 @@ Do not claim formatting or tests pass without execution evidence. CI failures wi
 - Implementation commit: `6aca8a109b41fea66bf9f20d82ec9b0e80029604`.
 - Test commits: `85e9c2b49d5f972481dc5e3b3d9aa9d696ecba24`, `63d68714b28c4b83b3520b0801a6cc11305d1783`.
 - gofmt and local Go tests have not been run in this environment.
+
+
+## CI inspection record
+- Go CI run `50350596170`, job `155326535076` (`test`): failed; `steps` and `logs_url` are null.
+- Runner Diagnostic run `50350596281`, job `155326535507`: failed; `steps` and `logs_url` are null.
+- No evidence that gofmt or Go tests were actually executed.
