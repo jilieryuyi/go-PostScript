@@ -2880,3 +2880,13 @@
 - Jobs `155382603759` and `155382603375` returned `steps: null` and `logs_url: null`; no test steps or logs were available.
 - gofmt, focused VM tests, and go test ./... were not executed. Validation remains unverified; runner failures are not treated as code-test failures.
 - CI infrastructure failure does not block continued development.
+
+
+### Increment 330 — Nested-scope canonical dictionary key aliases
+- Added `TestInterpreterNestedScopesResolveCanonicalNameAliases` to the existing `vm/vm_test.go`. The outer dictionary stores a StringKind key and the inner scope stores its executable NameKind alias. The test checks nearest-scope lookup, where, undef revealing the outer entry, and store updating that outer entry through an alias.
+- Added `TestDefRequiresLiteralNameWhileStoreAcceptsStringAlias`: def rejects a StringKind key without consuming operands or mutating userdict, while store accepts the scalar key and the value is retrievable through its name alias.
+- No production-code change was necessary; this increment adds nested-scope regression coverage.
+- Plan: `docs/plans/2026-12-19-vm-nested-scope-key-alias-increment-330.md`.
+- Test commit: `0b0fd070a7eca83f13dbc4ea095fbd5858c42d1a`.
+- gofmt, focused VM tests, and go test ./... have not been executed; validation remains unverified.
+- CI inspection pending; infrastructure failure does not block development.
