@@ -3172,7 +3172,7 @@ Lock down Dictionary Copy behavior at the minimum legal capacity boundary: an em
 - [x] Keep tests in vm/vm_test.go; no new test file.
 - [x] Update cumulative plan, status, log, and this increment archive.
 - [ ] Run gofmt, focused VM tests, and go test ./...; execution remains unverified.
-- [ ] Inspect push CI after the test commit; CI/Runner failures remain non-blocking.
+- [x] Push CI 检查：测试提交 21d591d1f539a75d53c53774892b2624cfbe0b06 及本轮归档提交 22d3e43160593e5428780308f79aa9c275952f4b 均未返回关联 workflow runs 或 commit status；没有可用的 CI 测试结果。不得据此认定测试通过/失败，运行验证仍未确认；CI 状态不阻塞后续开发。
 
 ## Validation targets
 - Empty zero-capacity Copy succeeds and returns the original destination.
