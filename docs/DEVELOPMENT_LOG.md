@@ -944,3 +944,15 @@
 - Plan: `docs/plans/2026-12-18-bos-mixed-empty-character-objects-increment-180.md`.
 - Test commit: `673bc931fd50abe57553ded009e35ab3accd07a6`; plan commit: `3566b87c0a26b3e24bc7455629db37964efcbbf6`.
 - Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
+
+
+### Increment 181 — BOS identical, contained, and reverse character ranges
+
+- Added `TestParseBOSIdenticalContainedAndReverseCharacterRangesEndToEnd` to `parser/parser_test.go`.
+- Two String objects reference the exact same `[44,48)` range; LiteralName references contained `[45,47)`; ImmediatelyEvaluatedName references `[46,48)`; executable Name references adjacent `[48,50)`.
+- Object record order is deliberately non-monotonic relative to character offsets. Expected AST values are `abcd`, `abcd`, `bc`, `cd`, `ef`.
+- Exercises BOS token variants 128–131 and checks token kinds and executable attributes.
+- Reuses `bosParserObject`; no production code changes or new test files.
+- Plan: `docs/plans/2026-12-18-bos-identical-contained-reverse-ranges-increment-181.md`.
+- Test commit: `b5bed477c88a68a4e822003478363ff8931872eb`; plan commit: `690cac34c5189c7779d42cba8b8d45f0087dcb7f`.
+- Formatting, focused/full Go tests, race/vet and coverage remain unexecuted; no pass is claimed.
