@@ -2085,3 +2085,5 @@
 - [ ] Run gofmt, focused object tests, and `go test ./...`; runtime validation remains unverified.
 - [x] Keep same-module tests consolidated in `object/object_test.go`.
 - Test commit: `4f3026d791633fb5de4ac5a6a12550a4cd31abe3`.
+
+- [x] Inspect CI for test commit `4f3026d791633fb5de4ac5a6a12550a4cd31abe3`; Go CI run `50368836989` and Runner Diagnostic run `50368837004` failed with `steps: null` and no logs. No tests ran; runner infrastructure failure is non-blocking.
