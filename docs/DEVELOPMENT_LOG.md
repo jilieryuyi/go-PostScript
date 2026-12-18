@@ -4794,3 +4794,12 @@
 - Local gofmt and Go tests have not been executed; CI pending.
 
 - Increment 499 CI: Go CI Run 50411390708 and Runner Diagnostic Run 50411390713 failed for test commit a00eec13. Both jobs returned steps=null and log downloads returned BlobNotFound; root cause unknown. Local gofmt and Go tests were not executed.
+
+
+### Increment 500 — putinterval type errors and stack preservation
+- Added source/destination mismatch coverage for Array, String, Integer, and Boolean operands.
+- Added unsupported destination-kind cases and non-integer start cases for both supported destination types.
+- Every failure checks preservation of all three operands; mutable destinations are checked for unchanged content.
+- Reused vm/vm_test.go; no new test file.
+- Plan: docs/plans/2026-12-19-vm-putinterval-type-errors-stack-preservation-increment-500.md.
+- Local gofmt and Go tests have not been executed; CI pending.
