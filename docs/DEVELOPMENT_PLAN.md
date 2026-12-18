@@ -938,3 +938,6 @@ go test -cover ./...
 - BOS 数组引用采用半开区间；Offset 等于对象数量且 Length 为 0 应被接受，Offset 大于对象数量仍应拒绝。
 - 在既有 parser/parser_test.go 新增直接接受测试，并为 FuzzParserArbitraryTokenStreams 增加 selector 161、172、62 三个可达种子；不新增测试文件、不修改生产代码。
 - Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
+
+
+- P35-07 验证结果：Go CI #1422（Run 50254909268）在 Runner 分配前失败，Jobs API 为 runner_id=0、steps=[]；未执行 checkout、Go tests、Fuzz seeds 或 coverage。保持 Pending，不归因于源码。
