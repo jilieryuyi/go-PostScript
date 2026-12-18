@@ -3495,3 +3495,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 四个 Job（`155385397539`、`155385398364`、`155385549810`、`155385549603`）均返回 `steps: null`、`logs_url: null`，没有可用测试日志。
 - [ ] gofmt、定向对象/VM 测试及 `go test ./...` 未实际执行，验证状态仍为未验证；不将 runner 故障误判为代码测试失败。
 - [x] CI 故障不阻塞开发，计划和进度已归档。
+
+
+### Increment 332 — Dictionary copy self-identity and mixed-scope failure semantics
+- [x] 审查 CopyFrom 自复制的权限检查顺序、DictionaryStack.Lookup/Find、operatorStore 以及已有容量/嵌套作用域测试。
+- [x] 在现有 `object/object_test.go` 增加自复制在 ReadWrite/ReadOnly/ExecuteOnly/NoAccess 下的行为测试；只有 ReadWrite 自复制作为成功 no-op，其余权限拒绝且状态不变。
+- [x] 增加 ReadWrite → ReadOnly → NoAccess 逐步收紧后，拒绝读取/写入/删除且不改变已有 entries 的测试。
+- [x] 增加 CopyFrom 同时存在容量溢出候选与非法 Null 键时的验证优先级及原子性测试。
+- [x] 在现有 `vm/vm_test.go` 增加 ReadOnly 内层作用域 load/where 读取内层绑定、store 不得回退修改外层绑定的测试。
+- [x] 增加当前 ReadOnly 内层作用域缺失键 store 拒绝，以及满容量字典/Null 键 store 失败保持操作数和字典不变的测试。
+- [x] 未发现生产代码缺陷，本增量以边界回归测试为主。
+- [ ] gofmt、定向测试及 `go test ./...` 尚未实际执行，验证未确认。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-dictionary-copy-self-and-mixed-scope-increment-332.md`。
+- [ ] CI 待检查。
+- 对象测试提交：`d1d8ba40d5868fa709222eb6ff279128fd88f2d1`；VM 测试提交：`298324cbce4daf0dfe30ff616c1f18376aebdd01`。
