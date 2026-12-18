@@ -1421,9 +1421,9 @@ Retried failed jobs for Go CI (`50075073352`, attempt 2) and Runner Diagnostic (
 
 ## 2026-12-18 — Parser transitive overlapping slice views increment 58
 
-- 在既有 `parser/parser_test.go` 增加 `TestCloneTokenValueMergesTransitiveOverlappingViews`，针对 []any / []byte 分别构造三段传递重叠视图：第二段扩展首个 region，第三段再次扩展合并后的 region。
+- 复核发现原有 `TestCloneTokenValueMergesTransitiveOverlappingSliceRegions` 的第三段视图 cap=0，且对第二段 cap=2 的视图访问索引 2，无法正确覆盖目标路径。将其强化为合法的三段传递重叠视图，覆盖 []any / []byte：第二段扩展首个 region，第三段再次扩展合并后的 region；删除本轮重复新增的测试函数。
 - 验证容量保留、跨视图偏移别名、克隆内部写入可见性，以及原始 backing storage 与克隆隔离。
 - 未修改生产代码，未新增测试文件。Go tests / coverprofile 尚未实际执行；Lexer / Parser 100% 语句覆盖率仍未测量、未验收。
 - P58-04 / P58-05 保持 Pending；CI Runner 基础设施故障不阻塞后续开发。
 
-- 增量 58 复核修正：第三段视图的 full-slice maximum 改为 8（`backing[5:6:8]`），确保合法构造 len=1/cap=3 的目标视图；该修正先于测试执行完成。
+- 增量 58 复核修正：第三段视图使用 `backing[5:6:8]`，合法构造 len=1/cap=3 的目标视图；已合并到原有测试函数，避免重复测试。
