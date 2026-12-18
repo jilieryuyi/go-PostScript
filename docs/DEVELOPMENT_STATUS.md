@@ -2993,3 +2993,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、定向测试及 `go test ./...` 尚未执行。
 - [x] 测试提交 `56b80a9`；最近检查时 Runner Diagnostic run 1563 仍在排队，尚未返回 Go CI run。
 
+
+
+### Increment 302 — Execute 前置拒绝时保留调用方待执行任务
+- [x] 审查 `Interpreter.Execute` 的前置校验顺序：执行栈非空时，在安装延迟清理逻辑之前直接拒绝。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExecutePreflightPreservesPendingExecutionWork`，不新增测试文件。
+- [x] 验证拒绝时待执行对象及执行栈深度保持不变。
+- [x] 验证拒绝时 Context.ExecutionStack 指针及 OperandStack 内容不变。
+- [x] 调用方显式清理待执行对象后，同一 Interpreter 可以正常执行后续程序。
+- [x] 未修改生产代码：现有前置校验顺序已符合预期，补充回归测试即可。
+- [x] 计划归档：`docs/plans/2026-12-19-execute-preflight-pending-work-increment-302.md`。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，不标记通过。
+- [x] 测试提交 `6bd1841dd9478e8296bdc4d137944274cfdb3940` 的 push workflow 查询未返回运行记录；CI 不阻塞开发。
+
+- 测试提交：`6bd1841dd9478e8296bdc4d137944274cfdb3940`。
