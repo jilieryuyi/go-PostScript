@@ -1155,3 +1155,14 @@
 - [x] Added `TestLexerByteClassifiersCoverEveryByte` to the existing `lexer/lexer_test.go`, checking all 256 byte values against independent expected sets.
 - [x] No production code changed; no additional test file created.
 - [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage are not executed; results remain unverified.
+
+
+### Increment 224 — Lexer opaque advancement and CRLF segmentation
+
+- [x] Found a production compile blocker: `advanceN` and binary payload reads called `advanceOpaque`, but no implementation existed.
+- [x] Restored `Lexer.advanceOpaque` with bounded byte consumption, CR/LF position accounting, and cross-segment CRLF handling.
+- [x] Added exhaustive segmentation tests for short sequences over ordinary bytes, CR, and LF; every possible segment partition is checked against a reference position calculation.
+- [x] Added negative/zero/oversized/EOF/nil receiver boundary tests.
+- [x] Archived plan: `docs/plans/2026-12-18-lexer-opaque-advance-boundaries-increment-224.md`.
+- [x] Kept all tests in `lexer/lexer_test.go`; no new test file.
+- [ ] gofmt, `go test ./lexer`, `go test ./...`, Race / Vet, and coverage remain unexecuted; results are unverified.
