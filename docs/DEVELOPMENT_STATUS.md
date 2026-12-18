@@ -3014,3 +3014,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 两个 Job 的步骤摘要均为 null，Job 日志下载返回 HTTP 404，无法取得测试输出，根因未知。
 - [ ] gofmt、定向 VM 测试及 go test ./... 未执行，验证状态保持未验证。
 - [x] CI 无步骤失败不阻塞开发，也不据此判定本轮测试代码失败。
+
+
+### Increment 303 — 字典作用域释放与底层槽位完整性
+- [x] 审查 DictionaryStack.Pop、end、cleardictstack 及既有生命周期测试。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestDictionaryScopeRemovalClearsBackingSlots`，分别覆盖 end 与 cleardictstack。
+- [x] 验证保留字典的指针身份和顺序正确，所有已移除槽位的底层引用均为 nil。
+- [x] 验证 systemdict/userdict 元数据及无关操作数栈内容保持不变。
+- [x] 未修改生产代码：本轮补充的是对现有 Pop 引用释放行为的回归保护。
+- [x] 计划归档：`docs/plans/2026-12-19-dictionary-scope-backing-slot-integrity-increment-303.md`。
+- [ ] gofmt、定向 VM 测试及 `go test ./...` 尚未实际执行，保持未验证。
+- [x] Go CI run 50356784998 与 Runner Diagnostic run 50356785111 均失败；Job steps 为 null，日志下载返回 HTTP 404，根因未知，不阻塞开发。
+
+- 测试提交：`30d19a28ba67f9c54f614cda238c57e302c11164`。
