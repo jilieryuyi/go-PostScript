@@ -1267,3 +1267,14 @@
 - Go CI Run `50316626057` (#1750), Job `155208282684`, and Runner Diagnostic Run `50316626278` (#1364), Job `155208283324`, completed as failure.
 - Both Jobs API responses contain empty step lists; no Go command output is available, so test success/failure cannot be inferred.
 - gofmt, focused/full tests, Race, Vet, and coverage were not executed. Runner failures do not block continued implementation.
+
+
+### Increment 200 — BOS array-reference integer and empty-range boundaries
+
+- Added `TestLexBOSArrayReferenceIntegerAndEmptyRangeBoundaries` to the existing `lexer/lexer_test.go`, covering extended-header token types 128–131.
+- Verified empty arrays disregard a maximal uint32 value field and decode to the zero `BinaryArrayReference`; mixed empty/non-empty references preserve the non-empty reference to Integer(77).
+- Verified maximum uint16 length and aligned near-maximum uint32 offset are rejected as out of range, while maximum uint32 offset is rejected for misalignment.
+- Error cases assert the BOS introducer position and lexer cursor retention at offset 8. No production-code change and no new test file.
+- Plan: `docs/plans/2026-12-18-bos-array-reference-integer-boundaries-increment-200.md`.
+- Test commit: `a99647bf8a0e5016edd00e544a81e9402905ff7e`; plan commit: `3abded49ed3f7aff9500522b7644506d95068e1b`.
+- gofmt, focused/full Go tests, Race, Vet, and coverage have not been executed in this session; no pass is claimed.
