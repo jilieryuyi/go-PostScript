@@ -3104,3 +3104,11 @@
 - Test commit: `2a8ee59e6653fba0cb99d0f2a0abdbbdffacf9ee`.
 - gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
 - Push workflow runs and combined commit status returned no records; CI has not supplied test evidence and does not block the next increment.
+
+
+### Increment 345 — Dictionary Delete rejection and no-op atomicity
+- Added `TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic` to the existing `object/object_test.go`; no new test file or production change.
+- Verifies missing-key zero return and unchanged entries/backing storage/length/capacity; malformed integer, NaN and null keys; and mutation denial for ReadOnly, ExecuteOnly and NoAccess.
+- Plan: `docs/plans/2026-12-19-dictionary-delete-rejection-atomicity-increment-345.md`.
+- Test commit: `4b3843c298e3239159e9828ef83a8d88454163c2` (with initial test commit `de15c5e057c5888bc1d03cbbab02f75d6a7c2692`).
+- gofmt, focused object tests, and `go test ./...` have not been executed; runtime validation remains unverified.
