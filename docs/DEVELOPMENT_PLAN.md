@@ -338,3 +338,15 @@
 - [x] Archive incremental plan and update status / log.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
 - [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
+
+
+### Increment 129 — Parser successful nested BOS cursor commit
+
+- [x] Audit the successful BOS-in-composite path complementary to increment 128 rollback tests.
+- [x] Add an ASCII array case with a BOS child followed by a sibling atom; verify materialization and cursor commit.
+- [x] Add an ASCII dictionary case with a BOS value; verify materialization and cursor commit.
+- [x] Assert EOF remains current and composite depth returns to zero.
+- [x] Reuse `parser/parser_test.go`; no new test file or production change.
+- [x] Archive incremental plan and update status / log.
+- [ ] Run gofmt, focused Parser tests, `go test ./...`, and independent Lexer / Parser coverage gate; actual output pending.
+- [ ] Lexer / Parser 100.0% statement coverage remains unmeasured and unaccepted.
