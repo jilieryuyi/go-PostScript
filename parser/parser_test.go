@@ -37788,3 +37788,79 @@ func TestParseSharedBOSRootsRepeatedIndexMissThenHit(t *testing.T) {
 		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
 	}
 }
+
+// TestBOSSharedBranchesRepeatedIndexMissThenHit verifies a repeated encoded
+// name is resolved independently each time a shared nested branch is expanded.
+func TestBOSSharedBranchesRepeatedIndexMissThenHit(t *testing.T) {
+	const index uint32 = 861
+	position := lexer.Position{Offset: 263, Line: 17, Column: 6}
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: index, Literal: true}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		calls = append(calls, got)
+		switch len(calls) {
+		case 1:
+			return "ignored-shared-branch-candidate", false
+		case 2:
+			return "resolved-second-shared-branch", true
+		default:
+			t.Fatalf("unexpected Resolver call %d for index %d", len(calls), got)
+			return "", false
+		}
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("Program = %#v, want one BOS root", program)
+	}
+	if want := []uint32{index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want depth-first per-expansion calls %v", calls, want)
+	}
+	root := program.Nodes[0].Children[0]
+	if root.Kind != ArrayNode || len(root.Children) != 2 {
+		t.Fatalf("shared parent = %#v, want two sibling branch expansions", root)
+	}
+	first, second := root.Children[0], root.Children[1]
+	if first.Kind != ArrayNode || len(first.Children) != 1 ||
+		second.Kind != ArrayNode || len(second.Children) != 1 {
+		t.Fatalf("branches = (%#v, %#v), want one encoded-name child each", first, second)
+	}
+	firstName, secondName := first.Children[0], second.Children[0]
+	firstEncoded, firstOK := firstName.Token.Value.(lexer.EncodedSystemName)
+	if firstName.Token.Kind != lexer.EncodedName || !firstOK ||
+		firstEncoded.Index != index || !firstEncoded.Literal || firstName.Executable {
+		t.Errorf("first branch miss = %#v, want preserved literal EncodedName index %d", firstName, index)
+	}
+	if secondName.Token.Kind != lexer.LiteralName ||
+		secondName.Token.Value != "resolved-second-shared-branch" || secondName.Executable {
+		t.Errorf("second branch hit = %#v, want resolved non-executable LiteralName", secondName)
+	}
+	if &first.Children[0] == &second.Children[0] {
+		t.Fatal("separate sibling expansions unexpectedly share AST child storage")
+	}
+	if p.pos != 2 || p.depth != 0 {
+		t.Errorf("Parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
+	}
+	if want := []uint32{index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
+	}
+}
