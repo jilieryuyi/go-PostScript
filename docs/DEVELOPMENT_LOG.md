@@ -7686,3 +7686,10 @@ Increment 981 CI update: test commit `842cb79e812e9bd0f219d497c8a9ed0af2001e72` 
 Corrected the Parser failure-cache cursor matrix, unknown-token message expectation, reachable empty-array reference test fixture, shared-subgraph depth boundary, and synthetic EOF zero-width span. These changes remain in `parser/parser_test.go`.
 
 Clarification: Go CI coverage collection steps use `continue-on-error: true`; their green conclusion does not prove Parser tests passed. The 100% statement-coverage gate is distinct from the full test suite. Go CI #3011 and Runner Diagnostic #2625 are queued for current main.
+
+
+### Increment 982 — Parser source-span offset matrix
+
+Expanded the existing `TestParserInternalEntryPointsRejectInvalidSourceSpans` in `parser/parser_test.go` into a three-by-three matrix: negative start offset, negative end offset, and reversed offsets across parseObject, parseComposite, and parseDictionary. Each case checks the offending token's start position and unchanged parser cursor/depth. Added a valid zero-width atom span check while deliberately preserving the existing offset-only validation contract (no new line/column ordering assumptions). Existing invalid composite-kind and closing-token subtests remain grouped in the same function. No new test file or top-level test function. Test commits: `922acacc553520cc841dfa7677190c71493dd321`, `6532ae5244dafcfc2ed78041cf1535527ecd4197`.
+
+CI follow-up: Go CI #3010 (Run `50502548361`) is now cancelled with no steps/logs; Runner Diagnostic #2624 (Run `50502548346`) remains queued with no steps/logs. The newer commits did not yet return push workflow runs or combined status checks at inspection time. No local Go execution is available, so formatting, focused/full tests, race, fuzz, Vet, and coverage remain unverified. Continue independent work; do not claim validation success.
