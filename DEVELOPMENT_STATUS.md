@@ -1882,3 +1882,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Production change committed directly to main.
 - [ ] gofmt, compilation, tests, race, vet, and benchmark execution not performed; no passing result or measured speedup is claimed.
 - [ ] Review CI independently.
+
+- Increment 747 CI: Go CI #2569 and Runner Diagnostic #2183 failed for production commit 56d25dd. Both jobs had null step lists/log URLs and log downloads returned BlobNotFound (404); root cause unknown. No local Go validation is claimed.
