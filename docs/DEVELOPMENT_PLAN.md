@@ -5044,8 +5044,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Test commit: `20510a72a791f7a750ff5d6c4a578a11ee496988`.
 
 ### 2026-12-19 — Increment 612: concurrent registry stress and callback error isolation
-- [ ] Add sustained concurrent registration/observation/execution test to existing `vm/vm_test.go`.
-- [ ] Assert ordinary callback errors preserve identity and step accounting.
-- [ ] Assert subsequent successful execution and complete sorted registry enumeration.
-- [ ] Run formatting/tests where possible; report accurately and record CI separately.
+- [x] Added `TestOperatorRegistryConcurrentStressAndCallbackErrorIsolation` to existing `vm/vm_test.go`.
+- [x] 16 concurrent workers each registered two distinct operators while calling `Has`/`Names` and dispatching both callbacks for 24 iterations.
+- [x] Verified callback error identity via `errors.Is`, one execution step per error, subsequent success on the same context, and final sorted enumeration of all 32 registrations.
+- [ ] GitHub Actions runs `50435922025` (Go CI) and `50435921964` (Runner Diagnostic) were queued at archive time. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
 - Plan archive: `docs/plans/2026-12-19-vm-registry-stress-increment-612.md`.
+- Test commit: `eddeaea1b851596573aaa035e1e58e1e16c8dc47`.
