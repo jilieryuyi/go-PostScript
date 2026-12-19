@@ -5341,3 +5341,4 @@
 - [ ] CI pending: commit status reports `state=pending`, `total_count=0`; no workflow runs were visible at check time.
 - Plan: `docs/plans/2026-12-19-vm-exec-string-stack-capacity-atomicity-increment-583.md`.
 - Test commit: `019e3c5b77e4520da8d9e7a2dd5dddd83629572d`.
+- CI runs `50430908452` (Go CI) and `50430908429` (Runner Diagnostic) both failed with `steps=null` and `logs_url=null`; no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
