@@ -7401,3 +7401,8 @@ Fixed Parser source-coordinate validation for a CRLF pair split across an opaque
 ## 2026-12-19 — Increment 955
 
 Archived a focused CI-triage plan before changing code. Go CI #2898 (#50491810081) reported a formatting-step failure and skipped the ordinary test step; its coverage-gate failure is therefore not treated as a valid source coverage result. Runner Diagnostic #2512 (#50491810101) successfully initialized Go and was still running the full suite when checked. The Go CI job log endpoint returned BlobNotFound, so no formatting cause was inferred and no speculative edits were made. Continue on `main`; test organization remains consolidated by module. Plan: `docs/plans/2026-12-19-ci-formatting-and-validation-triage-increment-955.md`.
+
+
+## 2026-12-19 — Increment 955
+
+Corrected Parser fuzz fixture source spans and preflight expectations: added End positions to nested-EOF/mismatched-closer integer tokens, made adjacent-composite columns monotonic, made configured-depth closing offsets follow append order, fixed the final EOF column, and updated cursor expectations for non-final EOF preflight rejection. The negative-reference fuzz expectation now follows the actual metadata-first range validation diagnostic. Commit: `87b7acd`; CI pending.
