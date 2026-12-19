@@ -7077,3 +7077,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for implementation commit `e3a1d9f493c469631f229e1e9862b63cbd3a179e`: Go CI failed (run `50459848194`); Runner Diagnostic failed (run `50459848186`). Both job responses omitted step details/logs, so root cause is not established. Development continues independently.
+
+
+## 2026-12-19 — Increment 778: Nested composite EOF rollback fuzzing
+
+- [x] Added `FuzzParserNestedCompositeEOFRollback` to the existing `parser/parser_test.go`.
+- [x] Covered heterogeneous Array, Procedure, and Dictionary nesting with generated EOF, varied depths, opener rotations, and valid child operands.
+- [x] Verified the innermost expected-closing diagnostic, exact EOF position, nil partial Program, rollback to the failing top-level opener, depth restoration, and cached error identity.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for implementation commit pending.
+- Plan: `docs/plans/2026-12-19-parser-nested-composite-eof-rollback-increment-778.md`.
