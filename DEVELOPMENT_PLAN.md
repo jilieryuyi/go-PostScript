@@ -4049,5 +4049,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect the CI failure and confirm encoded name tokens read their resolver index from the byte after token type 145/146.
 - [x] Confirm resolver table index 0 is `add` and index 1 is `currentfile`.
 - [x] Archive `docs/plans/2026-12-20-lexer-system-name-resolver-index-increment-1064.md`.
-- [ ] Correct the executable-name fixture from index 0 to index 1 in existing `lexer/lexer_test.go`.
+- [x] Corrected the executable-name fixture to use resolver index 1 while preserving the literal-name index 0 case in existing `lexer/lexer_test.go`.
 - [ ] Re-run Lexer tests and CI when a runner is available.
