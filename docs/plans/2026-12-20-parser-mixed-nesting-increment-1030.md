@@ -16,8 +16,8 @@ Extend the Form Feed comment regression from individual composite types to a mix
 ## Checklist
 - [x] Inspect existing mixed-composite, Form Feed, and source-position coverage to avoid duplicating existing cases.
 - [x] Archive this plan before implementation.
-- [ ] Add nested Array → Dictionary → Procedure integration regression.
-- [ ] Review token spellings, offsets, columns, and recursive AST assertions.
-- [ ] Inspect CI for the test commit; report exact states and do not claim tests passed without logs.
-- [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan.
-- [ ] Run gofmt and focused/full tests when an execution runner is available.
+- [x] Add nested Array → Dictionary → Procedure integration regression in the existing Parser test file.
+- [x] Review token spellings, recursive AST assertions, and correct the Go source literal to encode actual Form Feed byte `0x0c`.
+- [x] Inspect CI for corrected test commit `136c343d9134addf77262ebff54e73c47323b85b`: Go CI #3098 (`50514410093`) is pending; Runner Diagnostic #2712 (`50514411481`) is queued. No job logs or test output are available; no pass is claimed.
+- [x] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan.
+- [ ] Run gofmt and focused/full tests when an execution runner is available; no local Go runner is exposed by the current GitHub editing connection.
