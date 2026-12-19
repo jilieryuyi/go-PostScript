@@ -57,6 +57,7 @@ type Parser struct {
 	pos      int
 	depth    int
 	maxDepth int
+	resolver lexer.SystemNameResolver
 	once     sync.Once
 	result   *Program
 	err      error
@@ -75,17 +76,25 @@ func ParseSource(source []byte) (*Program, error) {
 // encoded PostScript system-name references through resolver. A nil resolver
 // preserves unresolved references as EncodedSystemName values.
 func ParseSourceWithSystemNameResolver(source []byte, resolver lexer.SystemNameResolver) (*Program, error) {
-	tokens, err := lexer.NewWithSystemNameResolver(source, resolver).All()
+	tokens, err := lexer.New(source).All()
 	if err != nil {
 		return nil, err
 	}
-	return New(tokens).Parse()
+	return NewWithSystemNameResolver(tokens, resolver).Parse()
 }
 
 // New creates a parser from lexer tokens. The token slice is copied so callers
 // may safely reuse or modify their original slice after construction.
 func New(tokens []lexer.Token) *Parser {
 	return NewWithMaxDepth(tokens, 256)
+}
+
+// NewWithSystemNameResolver creates a parser that resolves encoded BOS system-name
+// references each time a shared object is materialized in the AST.
+func NewWithSystemNameResolver(tokens []lexer.Token, resolver lexer.SystemNameResolver) *Parser {
+	p := NewWithMaxDepth(tokens, 256)
+	p.resolver = resolver
+	return p
 }
 
 // NewWithMaxDepth creates a parser with an explicit maximum composite nesting
@@ -532,7 +541,7 @@ func (p *Parser) parseObject() (Node, error) {
 		node := Node{Kind: ArrayNode, Token: tok, Executable: true}
 		path := make(map[int]bool)
 		for i := 0; i < seq.TopLevelCount; i++ {
-			child, err := binaryObjectNode(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth)
+			child, err := binaryObjectNodeWithResolver(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth, p.resolver)
 			if err != nil {
 				return Node{}, err
 			}
@@ -701,6 +710,10 @@ func (p *Parser) current() (lexer.Token, bool) {
 // sequence in the root token. A recursive array reference is kept as a
 // reference-bearing leaf to avoid infinite AST expansion.
 func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int) (Node, error) {
+	return binaryObjectNodeWithResolver(seq, index, path, depth, start, end, maxDepth, nil)
+}
+
+func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver) (Node, error) {
 	syntaxError := func(message string) error {
 		return &SyntaxError{Position: start, Message: message}
 	}
@@ -714,6 +727,13 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 		return Node{}, syntaxError("binary object reference is outside sequence")
 	}
 	obj := seq.Objects[index]
+	if encoded, ok := obj.Value.(lexer.EncodedSystemName); ok && resolver != nil && (obj.Type == 3 || obj.Type == 6) {
+		name, found := resolver.ResolveSystemName(encoded.Index)
+		if !found {
+			return Node{}, &lexer.LexError{Position: start, Message: fmt.Sprintf("object %d references undefined system name index %d", index, encoded.Index)}
+		}
+		obj.Value = name
+	}
 	kind := lexer.Null
 	var arrayReference lexer.BinaryArrayReference
 	switch obj.Type {
@@ -841,7 +861,7 @@ func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]b
 			}
 		}()
 		for i := 0; i < ref.Length; i++ {
-			child, err := binaryObjectNode(seq, ref.Offset+i, path, depth+1, start, end, maxDepth)
+			child, err := binaryObjectNodeWithResolver(seq, ref.Offset+i, path, depth+1, start, end, maxDepth, resolver)
 			if err != nil {
 				return Node{}, err
 			}
