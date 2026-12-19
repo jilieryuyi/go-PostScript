@@ -1750,3 +1750,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Kept normal SyntaxError source-position formatting unchanged.
 - [ ] gofmt, focused tests, go test ./parser, go test ./..., race, vet, and coverage not executed; no pass is claimed.
 - [ ] CI result for the resulting commit remains to be reviewed independently.
+
+
+## 2026-12-19 — Increment 735: Parser token snapshot benchmarks
+- [x] Plan archived in docs/plans/2026-12-19-parser-token-snapshot-benchmarks-increment-735.md.
+- [x] Added scalar-token snapshot benchmark (1,024 tokens).
+- [x] Added overlapping []any suffix-view benchmark with mutable byte payloads.
+- [x] Added shared BinaryObjectSequence benchmark (64 token roots, 128 objects).
+- [x] Benchmark fixtures are prepared outside timed loops; allocations are reported.
+- [ ] gofmt, benchmark compilation, -benchmem measurement, go test ./parser, full tests, race, vet, and coverage not executed; no pass or performance claim is made.
+- [ ] CI result for the resulting commit remains to be reviewed independently.

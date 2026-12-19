@@ -1878,3 +1878,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept tests in the existing Parser test file; no new test file.
 - [ ] Run gofmt, focused tests, go test ./parser, go test ./..., race, vet, and coverage when a runnable Go environment is available.
 - [ ] Review CI independently; runner failures do not block subsequent work.
+
+
+### Increment 735 — Parser token snapshot benchmarks
+
+- [x] Audited existing snapshot graph tests; no Parser benchmarks existed.
+- [x] Added BenchmarkNewTokenSnapshot with scalar, overlapping []any view, and shared BinaryObjectSequence cases.
+- [x] Enabled allocation reporting and kept fixture construction outside timed loops.
+- [x] Reused parser/parser_test.go; no production change and no new test file.
+- [ ] Run gofmt, go test ./parser, and focused -benchmem measurement when a runnable Go environment is available.
+- [ ] Run full tests, race, vet, and coverage when available.
+- [ ] Review CI independently; runner failures do not block subsequent work.
