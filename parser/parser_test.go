@@ -33462,6 +33462,51 @@ func TestParsePreservesPositionedZeroWidthTokenBoundaries(t *testing.T) {
 	}
 }
 
+func TestParsePreservesCRLFZeroWidthTokensAtEOFBoundary(t *testing.T) {
+	beforeLF := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	afterCRLF := lexer.Position{Offset: 2, Line: 2, Column: 1}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}, End: beforeLF},
+		{Kind: lexer.Mark, Start: afterCRLF, End: afterCRLF},
+		{Kind: lexer.Mark, Start: afterCRLF, End: afterCRLF},
+		{Kind: lexer.EOF, Start: afterCRLF, End: afterCRLF},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parse() rejected CRLF transition followed by zero-width tokens and EOF: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("Parse() program = %#v, want three syntax nodes and no EOF node", program)
+	}
+	for i, token := range tokens[:3] {
+		got := program.Nodes[i].Token
+		if got.Kind != token.Kind || !reflect.DeepEqual(got.Value, token.Value) {
+			t.Errorf("node %d token = %#v, want kind %s and value %#v", i, got, token.Kind, token.Value)
+		}
+		if got.Start != token.Start || got.End != token.End {
+			t.Errorf("node %d span = %+v..%+v, want %+v..%+v",
+				i, got.Start, got.End, token.Start, token.End)
+		}
+	}
+	if tokens[1].Start != tokens[1].End || tokens[2].Start != tokens[2].End ||
+		tokens[3].Start != tokens[3].End || tokens[3].Start != afterCRLF {
+		t.Fatal("zero-width tokens and EOF must share the post-CRLF boundary")
+	}
+
+	// EOF must not move behind the final positioned zero-width token.
+	backwardEOF := []lexer.Token{
+		tokens[0],
+		tokens[1],
+		{Kind: lexer.EOF, Start: beforeLF, End: beforeLF},
+	}
+	_, err = New(backwardEOF).Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || !strings.Contains(err.Error(), "overlapping or out-of-order token source span") ||
+		syntaxErr.Position != beforeLF {
+		t.Fatalf("Parse() error = %v, want backward EOF span error at %+v", err, beforeLF)
+	}
+}
+
 func TestParserValidationHelperContracts(t *testing.T) {
 	t.Run("token stream preflight", func(t *testing.T) {
 		eofAt := func(position lexer.Position) lexer.Token {
