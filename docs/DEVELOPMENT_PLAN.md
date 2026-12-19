@@ -5601,3 +5601,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserts successful multi-level BOS consumption, or exact over-depth BOS diagnostic, nil partial Program, outermost cursor rollback, depth restoration, and cached error identity.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 776 — Sequential composite depth recovery and failure isolation
+
+- [x] Archived the increment plan before implementation.
+- [x] Added `FuzzParserSequentialCompositeDepthRecovery` to the existing `parser/parser_test.go`; no new test file.
+- [x] Generates multiple successful top-level siblings with heterogeneous nested Array, Procedure, and Dictionary structures, followed by one over-depth composite.
+- [x] Varies successful sibling count, individual sibling depths, composite-kind rotation, and maximum depth.
+- [x] Asserts successful-prefix consumption, failing-sibling opener rollback, exact over-depth diagnostic, nil partial Program, depth restoration, cached error identity, and successful parsing in a fresh Parser instance.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
