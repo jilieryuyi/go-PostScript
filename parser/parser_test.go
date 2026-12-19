@@ -6787,6 +6787,7 @@ func TestNewPreservesSharedBinarySequenceIdentityAcrossTokens(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.BinaryObjectSequence, Value: sequence},
 		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
 	}
 	p := New(tokens)
 	first, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
