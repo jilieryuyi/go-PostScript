@@ -8437,3 +8437,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Current main also includes view-relative BOS leaf and zero-length slice-capacity corrections, plus resolver preflight precedence and lexical-failure callback isolation from concurrent increments.
 - [ ] Mixed-newline source-position expectations and full suite/race/fuzz/Vet remain open.
 - Go CI #3036 pending; Runner Diagnostic #2650 queued.
+
+### Increment 986 — CI evidence update
+
+- Go CI #3037 (Run 50504332832, commit 8ee3fae): gofmt passed; main test step cancelled; Parser coverage artifact contains only `mode: set` and no statement entries; 100% coverage enforcement failed; race detector failed (job logs unavailable/BlobNotFound); lexer fuzz, parser-source fuzz, arbitrary-token-stream fuzz, and Vet passed.
+- These results do not establish the current Parser tests pass or provide a Parser coverage percentage. The race failure cause remains unknown.
+- Runner Diagnostic #2651 remains queued. A rerun of the Go CI test job was accepted; result pending.
