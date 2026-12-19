@@ -1426,3 +1426,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
 - [x] Push-workflow lookup for test commit `61ff15833717bcab03f61fc39805eddae215a2d6` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-three-node-cross-cycle-increment-695.md`.
+
+
+## Increment 696 — Four-node cycle entry and traversal-order parity
+- [x] Added bounded `FuzzBinaryObjectNodeFourNodeCycleEntryOrderParity` in `parser/parser_test.go`.
+- [x] Covered root branches A/B/C/D entering X/Y/Z/W respectively in X→Y→Z→W→X.
+- [x] Verified root, wrapper, and all four cycle-node depth boundaries.
+- [x] Asserted finite closure shape and scalar payload/source positions from all cycle entry points.
+- [x] Reused one caller-owned path map across failure/retry and alternate traversal orders; verified caller state restoration.
+- [x] No production-code changes and no additional test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
+- [x] Push-workflow lookup for test commit `6b63484cd83b119775e3279feaa8648b17fd8467` returned no workflow runs; no CI pass is claimed.
+- Plan: `docs/plans/2026-12-19-four-node-cycle-increment-696.md`.
