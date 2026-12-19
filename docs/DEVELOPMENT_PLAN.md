@@ -5382,3 +5382,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production changes and no new test file.
 - [x] Plan archived at `docs/plans/2026-12-19-parser-bos-homogeneous-array-value-fidelity-increment-714.md`.
 - [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
+
+
+### Increment 715 — BOS materialized token metadata invariants
+
+- [x] Audited existing BOS source-span tests; extended the arbitrary-token-stream Fuzz target rather than adding duplicate focused tests.
+- [x] Every recursively materialized BOS node must preserve the exact Start/End source span of its BOS root token.
+- [x] Every materialized BOS node Token.Text must equal the parser's formatted source BinaryObject.Value.
+- [x] Existing recursive object mapping, Value, Token Kind, Executable, shared-reference, and cycle checks remain in place.
+- [x] No production changes and no new test file.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-bos-materialized-token-metadata-increment-715.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
