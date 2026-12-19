@@ -24752,8 +24752,8 @@ func FuzzParserNestedCompositeErrorRollback(f *testing.F) {
 		closeTexts := []string{"]", "}", ">>"}
 
 		tokens := []lexer.Token{
-			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
-			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}, End: lexer.Position{Offset: 2, Line: 1, Column: 2}},
 		}
 		failingRootIndex := len(tokens)
 		rootPosition := lexer.Position{Offset: 100, Line: 10, Column: 1}
@@ -24841,8 +24841,8 @@ func FuzzParserNestedCompositeEOFRollback(f *testing.F) {
 		openTexts := []string{"[", "{", "<<"}
 		closeTexts := []string{"]", "}", ">>"}
 		tokens := []lexer.Token{
-			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
-			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}, End: lexer.Position{Offset: 2, Line: 1, Column: 2}},
 		}
 		failingRootIndex := len(tokens)
 		innermostKind := 0
@@ -24920,8 +24920,8 @@ func FuzzParserNestedCompositeInvalidAtomRollback(f *testing.F) {
 		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
 		openTexts := []string{"[", "{", "<<"}
 		tokens := []lexer.Token{
-			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
-			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}, End: lexer.Position{Offset: 2, Line: 1, Column: 2}},
 		}
 		failingRootIndex := len(tokens)
 		for level := 0; level <= failureLevel; level++ {
@@ -25019,8 +25019,8 @@ func FuzzParserNestedCompositeAtomPayloadMatrix(f *testing.F) {
 		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
 		openTexts := []string{"[", "{", "<<"}
 		tokens := []lexer.Token{
-			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
-			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}, End: lexer.Position{Offset: 2, Line: 1, Column: 2}},
 		}
 		failingRootIndex := len(tokens)
 		for level := 0; level <= failureLevel; level++ {
@@ -25099,8 +25099,8 @@ func FuzzParserNestedUnknownTokenKindRollback(f *testing.F) {
 		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
 		openTexts := []string{"[", "{", "<<"}
 		tokens := []lexer.Token{
-			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
-			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}, End: lexer.Position{Offset: 2, Line: 1, Column: 2}},
 		}
 		failingRootIndex := len(tokens)
 		for level := 0; level <= failureLevel; level++ {
@@ -25165,7 +25165,7 @@ func FuzzParserEOFBoundaryRollback(f *testing.F) {
 		var tokens []lexer.Token
 		wantMessage := ""
 		wantPosition := position
-		wantPos := 1
+		wantPos := 0
 		if mode == 0 {
 			// A valid top-level object without the required EOF sentinel.
 			tokens = []lexer.Token{valid}
