@@ -4741,3 +4741,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Check CI; Go CI Run 50417316829 and Runner Diagnostic Run 50417316892 failed with steps=null/logs_url=null. Root cause unknown; does not block further work.
 - Plan: docs/plans/2026-12-19-vm-access-operator-transition-matrix-increment-526.md.
 - Test commit: d968509fb05993adc52b08d44704e8139c0ec3d1.
+
+
+### Increment 527 — aload/astore/copy access semantics
+- [x] Inspect array bulk operators and composite copy read/write permission checks.
+- [x] Add grouped aload coverage: ReadOnly succeeds; ExecuteOnly/NoAccess reject reads without consuming operands.
+- [x] Add grouped astore coverage: ReadOnly/ExecuteOnly/NoAccess destinations reject writes with exact operand preservation.
+- [x] Add array/string copy matrix for restricted sources and destinations, including successful ReadOnly-source copies and failure atomicity.
+- [x] Keep all tests in existing vm/vm_test.go; no new test file and no production changes.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
+- [x] Check workflow association; test commit 115faf31ba2e8259af6c1a94347ef6127646c4c2 returned no push runs; no CI pass claimed.
+- Plan: docs/plans/2026-12-19-vm-aload-astore-copy-access-increment-527.md.
+- Test commits: e0445e4dbd0f8de6ee11958175d397e36c98a7b5, 115faf31ba2e8259af6c1a94347ef6127646c4c2.
