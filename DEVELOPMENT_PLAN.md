@@ -3740,6 +3740,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reuse the existing byte/line/column position helper and exact mismatch diagnostic assertions.
 - [x] Keep cases grouped in `parser/parser_test.go`; no new test file and no production change.
 - [ ] Execute gofmt and focused/full tests; no local Go execution output is available through the current GitHub editing connection.
-- [ ] Inspect CI for test commit `9d213e2863c66020b2603748396dc0fad6b1e5be` and record exact workflow/job state.
+- [x] Inspect CI: CI for test commit `9d213e2863c66020b2603748396dc0fad6b1e5be`: Go CI #3088 (`50512893408`) is pending with zero jobs allocated; Runner Diagnostic #2702 (`50512893436`) is queued. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-nested-delimiter-ownership-comments-increment-1022.md`.
 - Test commit: `9d213e2863c66020b2603748396dc0fad6b1e5be`.
