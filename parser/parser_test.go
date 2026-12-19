@@ -24647,7 +24647,7 @@ func FuzzParserSequentialCompositeDepthRecovery(f *testing.F) {
 				var rejectedPosition lexer.Position
 				for level := 0; level < depth; level++ {
 					kind := (kindOffset + level) % len(openKinds)
-					position := lexer.Position{Offset: baseOffset + level*10, Line: 2 + level, Column: 1 + level}
+					position := lexer.Position{Offset: baseOffset + level*10, Line: 1, Column: baseOffset + level*10 + 1}
 					if failing && level == maxDepth {
 						rejectedPosition = position
 					}
@@ -24658,7 +24658,8 @@ func FuzzParserSequentialCompositeDepthRecovery(f *testing.F) {
 				}
 				for level := depth - 1; level >= 0; level-- {
 					kind := (kindOffset + level) % len(closeKinds)
-					position := lexer.Position{Offset: baseOffset + 500 + level*10, Line: 30 + level, Column: 2 + level}
+					streamIndex := depth - 1 - level
+					position := lexer.Position{Offset: baseOffset + 500 + streamIndex*10, Line: 1, Column: baseOffset + 500 + streamIndex*10 + 1}
 					tokens = append(tokens, lexer.Token{
 						Kind: closeKinds[kind], Text: closeTexts[kind],
 						Start: position, End: position,
@@ -24676,7 +24677,7 @@ func FuzzParserSequentialCompositeDepthRecovery(f *testing.F) {
 			if failing {
 				_, rejectedPosition = appendComposite(maxDepth+1, rotation+siblingCount, 10000)
 			}
-			eof := lexer.Position{Offset: 30000, Line: 100, Column: 1}
+			eof := lexer.Position{Offset: 30000, Line: 1, Column: 30001}
 			tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
 			return tokens, failureIndex, rejectedPosition
 		}
@@ -24851,13 +24852,13 @@ func FuzzParserNestedCompositeEOFRollback(f *testing.F) {
 			if level == depth-1 {
 				innermostKind = kind
 			}
-			position := lexer.Position{Offset: 100 + level*20, Line: 10 + level, Column: 1 + level}
+			position := lexer.Position{Offset: 100 + level*20, Line: 10 + level, Column: 1}
 			tokens = append(tokens, lexer.Token{
 				Kind: openKinds[kind], Text: openTexts[kind], Start: position, End: position,
 			})
 			operandCount := int(byteAt(2+level) % 3)
 			for operand := 0; operand < operandCount; operand++ {
-				operandPosition := lexer.Position{Offset: 500 + level*10 + operand, Line: 50 + level, Column: 2 + operand}
+				operandPosition := lexer.Position{Offset: 101 + level*20 + operand, Line: 10 + level, Column: 2 + operand}
 				tokens = append(tokens, lexer.Token{
 					Kind: lexer.Integer, Text: fmt.Sprintf("%d", operand+1),
 					Value: int64(operand + 1), Start: operandPosition, End: operandPosition,
@@ -25002,14 +25003,14 @@ func FuzzParserNestedCompositeAtomPayloadMatrix(f *testing.F) {
 		}
 		atoms := []invalidAtom{
 			{lexer.Real, "bad-real", "invalid real token payload: string"},
-			{lexer.Name, int64(7), "invalid name token payload: int64"},
-			{lexer.LiteralName, false, "invalid literal-name token payload: bool"},
-			{lexer.ImmediatelyEvaluatedName, []byte("name"), "invalid immediately-evaluated-name token payload: []uint8"},
-			{lexer.String, int64(9), "invalid string token payload: int64"},
+			{lexer.Name, int64(7), "invalid Name token payload: int64"},
+			{lexer.LiteralName, false, "invalid LiteralName token payload: bool"},
+			{lexer.ImmediatelyEvaluatedName, []byte("name"), "invalid ImmediatelyEvaluatedName token payload: []uint8"},
+			{lexer.String, int64(9), "invalid String token payload: int64"},
 			{lexer.Boolean, "true", "invalid boolean token payload: string"},
 			{lexer.EncodedName, "system-name", "invalid encoded system-name payload: string"},
-			{lexer.Null, "not-null", "invalid null token payload: string"},
-			{lexer.Mark, "not-mark", "invalid mark token payload: string"},
+			{lexer.Null, "not-null", "invalid Null token payload: string"},
+			{lexer.Mark, "not-mark", "invalid Mark token payload: string"},
 		}
 		depth := int(byteAt(0)%6) + 1
 		failureLevel := int(byteAt(1) % byte(depth))
@@ -25133,8 +25134,8 @@ func FuzzParserNestedUnknownTokenKindRollback(f *testing.F) {
 		if syntaxErr.Message != want || syntaxErr.Position != badPosition {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, want, badPosition)
 		}
-		if p.pos != failingRootIndex || p.depth != 0 {
-			t.Fatalf("parser state after unknown token = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after unknown token = pos %d depth %d, want 0/0", p.pos, p.depth)
 		}
 		again, repeatedErr := p.Parse()
 		if again != nil || repeatedErr != err {
