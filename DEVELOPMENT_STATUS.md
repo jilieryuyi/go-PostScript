@@ -2808,3 +2808,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Latest Go CI and Runner Diagnostic runs failed before job steps (`runner_id=0`, empty runner name, no steps); this indicates runner startup/infrastructure failure, not an executed test result. Root cause remains unconfirmed.
 - CI failures do not block the next increment.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 869: shared BOS references preserve Resolver expansion order
+- [x] Plan archived and marked complete: `docs/plans/2026-12-19-parser-bos-shared-reference-resolver-order-increment-869.md`.
+- [x] Regression covers two top-level roots sharing a nested array with Type 3 and Type 6 encoded names.
+- [x] Exact Resolver callback order asserted as `[9, 4, 9, 4]`; callbacks occur per expanded AST occurrence.
+- [x] Both expanded AST branches verify resolved values and name token semantics.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
+- CI failures do not block the next increment.
+- Status: implementation complete; runtime validation pending.
