@@ -6446,3 +6446,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] GitHub Actions runs `50435631285` (Go CI) and `50435631288` (Runner Diagnostic) completed with failure; summaries do not provide an actionable root cause. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed. CI failure does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-zero-value-operator-registry-increment-611.md`.
 - Test commit: `20510a72a791f7a750ff5d6c4a578a11ee496988`.
+
+
+## Increment 612 — concurrent registry stress and callback error isolation
+- [x] Added `TestOperatorRegistryConcurrentStressAndCallbackErrorIsolation` in existing `vm/vm_test.go`; no new test file or production code change.
+- [x] 16 concurrent workers registered 32 distinct operators and concurrently observed/used the registry for 24 iterations each.
+- [x] Each worker used a private ExecutionContext, avoiding unsupported concurrent mutation of one context.
+- [x] Verified ordinary callback error identity, execution-step accounting, subsequent successful dispatch, and sorted complete final enumeration.
+- [ ] GitHub Actions runs `50435922025` (Go CI) and `50435921964` (Runner Diagnostic) were queued at archive time. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
+- Plan archive: `docs/plans/2026-12-19-vm-registry-stress-increment-612.md`.
+- Test commit: `eddeaea1b851596573aaa035e1e58e1e16c8dc47`.
