@@ -39173,3 +39173,68 @@ func TestNewPreservesOverlappingByteSliceViewsAcrossTokens(t *testing.T) {
 		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing[1])
 	}
 }
+
+
+// TestNewPreservesOverlappingByteViewsAcrossTokenAndBOSRoots verifies that
+// byte views discovered through independent token and BOS object-table roots
+// retain one shared, detached backing region.
+func TestNewPreservesOverlappingByteViewsAcrossTokenAndBOSRoots(t *testing.T) {
+	backing := []byte{'a', 'b', 'c', 'd', 'e', 'f'}
+	direct := backing[0:3:6]
+	nested := backing[2:4:5]
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects:       []lexer.BinaryObject{{Type: 5, Value: nested}},
+	}
+
+	p := New([]lexer.Token{
+		{Kind: lexer.String, Value: direct},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	})
+	directSnapshot, ok := p.tokens[0].Value.([]byte)
+	if !ok {
+		t.Fatalf("direct token snapshot type = %T, want []byte", p.tokens[0].Value)
+	}
+	sequenceSnapshot, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || sequenceSnapshot == nil {
+		t.Fatalf("BOS token snapshot = %#v, want non-nil sequence", p.tokens[1].Value)
+	}
+	nestedSnapshot, ok := sequenceSnapshot.Objects[0].Value.([]byte)
+	if !ok {
+		t.Fatalf("BOS object payload type = %T, want []byte", sequenceSnapshot.Objects[0].Value)
+	}
+	if len(directSnapshot) != 3 || cap(directSnapshot) != 6 ||
+		len(nestedSnapshot) != 2 || cap(nestedSnapshot) != 3 {
+		t.Fatalf("snapshot len/cap = %d/%d and %d/%d, want 3/6 and 2/3",
+			len(directSnapshot), cap(directSnapshot), len(nestedSnapshot), cap(nestedSnapshot))
+	}
+	if &directSnapshot[2] != &nestedSnapshot[0] {
+		t.Fatal("direct token and BOS payload views do not share their overlapping cloned byte")
+	}
+	if &directSnapshot[0] == &backing[0] || &nestedSnapshot[0] == &backing[2] {
+		t.Fatal("cross-root byte snapshots still alias caller-owned backing storage")
+	}
+	if got := string(directSnapshot[:cap(directSnapshot)]); got != "abcdef" {
+		t.Fatalf("direct snapshot full-capacity contents = %q, want %q", got, "abcdef")
+	}
+	if got := string(nestedSnapshot[:cap(nestedSnapshot)]); got != "cde" {
+		t.Fatalf("BOS snapshot full-capacity contents = %q, want %q", got, "cde")
+	}
+
+	copy(backing, []byte("UVWXYZ"))
+	if got := string(directSnapshot[:cap(directSnapshot)]); got != "abcdef" {
+		t.Fatalf("caller mutation leaked into direct snapshot: %q", got)
+	}
+	if got := string(nestedSnapshot[:cap(nestedSnapshot)]); got != "cde" {
+		t.Fatalf("caller mutation leaked into BOS snapshot: %q", got)
+	}
+
+	nestedSnapshot[0] = 'C'
+	if directSnapshot[2] != 'C' {
+		t.Fatalf("BOS overlap mutation not visible through direct token: %q", directSnapshot[2])
+	}
+	if backing[2] != 'W' {
+		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing[2])
+	}
+}
