@@ -2707,3 +2707,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 858: BOS system-name resolver hit/miss integration
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-bos-system-name-resolver-increment-858.md`.
+- [x] Added one deterministic public-API regression to the existing Parser test file.
+- [x] Covers resolver hit for executable Type 3 and miss for Type 6 immediately evaluated name records in one BOS root.
+- [x] Checks resolver invocation order and resulting AST name kinds, values, and executable attributes.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
