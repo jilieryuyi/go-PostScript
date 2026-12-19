@@ -3453,3 +3453,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI #2874 pending; broader Parser/BOS and Lexer failures remain.
 - [ ] Local Go tests not executed.
 - Plan: `docs/plans/2026-12-19-parser-diagnostics-and-span-fixtures-increment-939.md`.
+
+
+## 2026-12-19 — Increment 940: CI vet and Parser boundary panic repair
+
+- [x] Fixed VM vet blocker.
+- [x] Made Parser cursor helpers nil-receiver safe and added boundary regression coverage.
+- [ ] Go CI #2879 queued.
+- [ ] BOS metadata/fixture, EOF cursor, delimiter diagnostic, race/fuzz, and coverage failures remain.
+- Plan: `docs/plans/2026-12-19-ci-vet-and-parser-boundary-panic-increment-940.md`.
