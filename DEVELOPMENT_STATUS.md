@@ -4217,3 +4217,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Updated the existing `TestParserResolverPanicIsCached` assertion in `parser/parser_test.go` from the obsolete `resolver panicked:` substring to the stable `resolver panicked` phrase.
 - [x] This addresses the sequential and concurrent subtest failures recorded in Go CI #3155; no production code and no new test file.
 - [ ] CI verification pending; current workflow runs have repeatedly been cancelled or remain queued.
+
+
+## Increment 1062 — BOS empty-reference error classification
+- [x] Archived plan: `docs/plans/2026-12-20-parser-bos-empty-reference-error-classification-increment-1062.md`.
+- [x] Corrected `TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries` in `parser/parser_test.go`: negative offsets assert the negative-component diagnostic; offsets beyond the sequence assert the out-of-sequence diagnostic.
+- [x] Kept both cases in the existing consolidated Parser test file and preserved the path rollback assertion; no production change and no new test file.
+- [ ] gofmt, focused/full Parser tests, race, fuzz, vet, and coverage remain unverified pending a runnable CI job.
