@@ -5030,3 +5030,10 @@
 - No new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-put-composite-effects-on-failure-increment-521.md`.
 - Increment 521 CI: Runner Diagnostic Run 50415923274 and Go CI Run 50415923192 both failed. Job step details were unavailable (`steps=null`); root cause unknown. CI failure does not block the next increment.
+
+## 2026-12-19 — Increment 522: overlapping putinterval views
+- Added `TestExecutePutIntervalOverlappingViewsSurviveLaterOperatorFailure` to existing `vm/vm_test.go`.
+- Covers overlapping array and string source/destination slices. Expected backing contents verify that source data is snapshotted before the destination write.
+- Each case then encounters a sentinel operator error; the successful `putinterval` mutation remains visible.
+- No production change or new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
+- Plan: `docs/plans/2026-12-19-interpreter-putinterval-overlap-effects-increment-522.md`.
