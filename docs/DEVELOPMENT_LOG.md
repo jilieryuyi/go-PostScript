@@ -6752,3 +6752,8 @@ Added three fuzz targets to the existing parser test file. Mixed-stream coverage
 
 
 CI for increment 785 implementation commit `983ef46108530839a975ce22ae0ef7f2fbe0c9a3` failed in Go CI (run `50461126227`) and Runner Diagnostic (run `50461126247`). Both job records contain no steps or logs URL, so the failure cannot be attributed to the changes. Runtime validation remains pending; CI failure does not block subsequent work.
+
+
+## 2026-12-19 — Increment 786: Binary object payload matrix and top-level count validation
+
+Added three fuzz targets to the existing parser test file. Scalar payload coverage spans Null, Integer, Real, Name, Boolean, String, ImmediatelyEvaluatedName, and Mark, asserting AST atom kinds, values, ordering, and executable flags. TopLevelCount coverage checks negative, zero, greater-than-object-count, and exact-object-count cases. Nested binary-array coverage checks the configured depth boundary and over-depth rollback. No production code or test files outside the existing parser test module were changed. Runtime verification remains pending.
