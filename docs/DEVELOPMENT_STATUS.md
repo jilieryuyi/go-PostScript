@@ -8134,3 +8134,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] EOF error tests now assert the cursor immediately after a present EOF marker (or cursor zero when EOF is missing), matching the parser's cached-error contract.
 - [x] Corrected Go formatting in the EOF contract test table and composite EOF token literal; temporary CI formatting diagnostics removed.
 - [ ] Latest CI run 2955 is queued; awaiting formatting, package tests, full-suite, race, fuzz, and vet outcomes.
+
+## 2026-12-19 — Increment 973
+
+- [x] Restored the established unknown-token diagnostic spelling (`unknown token kind N`).
+- [x] Corrected targeted synthetic BOS token spans so the intended depth/payload checks are reached without weakening source-span validation.
+- [x] Updated explicit/missing EOF expectations and mismatched delimiter diagnostics to match current preflight and public error formatting.
+- [ ] Fresh full-suite, race, fuzz, and formatting verification pending; Runner Diagnostic #2571 is queued.
+- Previous Runner Diagnostic #2567: Lexer and Parser statement coverage gates passed at 100%, but the complete suite failed broadly; coverage does not imply test success.
