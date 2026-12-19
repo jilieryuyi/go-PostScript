@@ -27389,3 +27389,78 @@ func TestParseNestedCompositeEOFDiagnostics(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseStringPayloadDelimitersDoNotAffectCompositeStructure(t *testing.T) {
+	source := `[( [] {} << >> % not a comment (nested (inner)) \(escaped\) \\ tail )]`
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 1 {
+		t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+	}
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || len(array.Children) != 1 {
+		t.Fatalf("array = %#v, want one string child", array)
+	}
+	stringNode := array.Children[0]
+	if stringNode.Kind != AtomNode || stringNode.Token.Kind != lexer.String {
+		t.Fatalf("child = %#v, want string atom", stringNode)
+	}
+	wantValue := " [] {} << >> % not a comment (nested (inner)) (escaped) \\ tail "
+	if stringNode.Token.Value != wantValue {
+		t.Fatalf("decoded string = %q, want %q", stringNode.Token.Value, wantValue)
+	}
+	if stringNode.Token.Text != `( [] {} << >> % not a comment (nested (inner)) \(escaped\) \\ tail )` {
+		t.Fatalf("string source spelling = %q", stringNode.Token.Text)
+	}
+	if stringNode.Executable {
+		t.Fatal("literal string atom must not be executable")
+	}
+}
+
+func TestParseAdjacentCompositeAndNameTokenBoundaries(t *testing.T) {
+	source := `[1]{2}<< /k(<< >>) >>/literal//immediate(foo)[3]`
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 7 {
+		t.Fatalf("top-level node count = %d, want 7", len(program.Nodes))
+	}
+	if got := program.Nodes[0].Kind; got != ArrayNode {
+		t.Fatalf("node 0 kind = %d, want ArrayNode", got)
+	}
+	if got := program.Nodes[1].Kind; got != ProcedureNode {
+		t.Fatalf("node 1 kind = %d, want ProcedureNode", got)
+	}
+	dictionary := program.Nodes[2]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("node 2 = %#v, want dictionary with one key/value pair", dictionary)
+	}
+	key, value := dictionary.Children[0], dictionary.Children[1]
+	if key.Token.Kind != lexer.LiteralName || key.Token.Text != "/k" || key.Executable {
+		t.Fatalf("dictionary key = %#v, want literal /k", key)
+	}
+	if value.Token.Kind != lexer.String || value.Token.Value != "<< >>" || value.Executable {
+		t.Fatalf("dictionary value = %#v, want literal string << >>", value)
+	}
+
+	literal := program.Nodes[3]
+	if literal.Kind != AtomNode || literal.Token.Kind != lexer.LiteralName || literal.Token.Text != "/literal" || literal.Token.Value != "literal" || literal.Executable {
+		t.Fatalf("node 3 = %#v, want literal name /literal", literal)
+	}
+	immediate := program.Nodes[4]
+	if immediate.Kind != AtomNode || immediate.Token.Kind != lexer.ImmediatelyEvaluatedName || immediate.Token.Text != "//immediate" || immediate.Token.Value != "immediate" || immediate.Executable {
+		t.Fatalf("node 4 = %#v, want immediately evaluated name //immediate", immediate)
+	}
+	stringNode := program.Nodes[5]
+	if stringNode.Kind != AtomNode || stringNode.Token.Kind != lexer.String || stringNode.Token.Value != "foo" || stringNode.Executable {
+		t.Fatalf("node 5 = %#v, want string foo", stringNode)
+	}
+	last := program.Nodes[6]
+	if last.Kind != ArrayNode || len(last.Children) != 1 || last.Children[0].Token.Kind != lexer.Integer || last.Children[0].Token.Value != int64(3) {
+		t.Fatalf("node 6 = %#v, want array containing integer 3", last)
+	}
+}
