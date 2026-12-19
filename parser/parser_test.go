@@ -21895,3 +21895,108 @@ func FuzzParserNestedArrayBOSErrorRollback(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserNestedProcedureBOSErrorRollback verifies that BOS materialization
+// failures unwind executable Procedure composites without exposing partial nodes.
+func FuzzParserNestedProcedureBOSErrorRollback(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1, 2, 3, 4, 5, 6},
+		{255, 254, 253, 252, 251, 250},
+		{0x40, 0x80, 0xc0, 0x20, 0x60, 0xa0, 0xe0},
+		{9, 9, 9, 9, 9, 9, 9, 9},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 64 {
+			input = input[:64]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+
+		nestedDepth := int(byteAt(0)%4) + 1
+		prefixCount := int(byteAt(1) % 3)
+		objectCount := int(byteAt(2)%5) + 2
+		failureIndex := int(byteAt(3)) % objectCount
+		negativeOffset := byteAt(4)&1 != 0
+
+		objects := make([]lexer.BinaryObject, objectCount)
+		for i := range objects {
+			offset := int(byteAt(i+5)) % (objectCount + 1)
+			if i == failureIndex {
+				if negativeOffset {
+					offset = -1
+				} else {
+					offset = objectCount + 1
+				}
+			}
+			objects[i] = lexer.BinaryObject{
+				Type: 9, Length: 0,
+				Value: lexer.BinaryArrayReference{Offset: offset, Length: 0},
+				Executable: byteAt(i+5)&0x80 != 0,
+			}
+		}
+
+		tokens := make([]lexer.Token, 0, prefixCount+nestedDepth*2+2)
+		for i := 0; i < prefixCount; i++ {
+			position := lexer.Position{Offset: i + 1, Line: 1, Column: i + 2}
+			tokens = append(tokens, lexer.Token{
+				Kind: lexer.Integer, Text: fmt.Sprint(i), Value: int64(i),
+				Start: position, End: position,
+			})
+		}
+		for i := 0; i < nestedDepth; i++ {
+			start := lexer.Position{Offset: 500 + i, Line: 18, Column: 1 + i}
+			end := lexer.Position{Offset: 501 + i, Line: 18, Column: 2 + i}
+			tokens = append(tokens, lexer.Token{Kind: lexer.ProcedureStart, Text: "{", Start: start, End: end})
+		}
+
+		bosStart := lexer.Position{Offset: 600, Line: 22, Column: 6}
+		bosEnd := lexer.Position{Offset: 640, Line: 22, Column: 46}
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.BinaryObjectSequence, Text: "BOS",
+			Value: &lexer.BinaryObjectSequence{TopLevelCount: objectCount, Objects: objects},
+			Start: bosStart, End: bosEnd,
+		})
+		for i := nestedDepth - 1; i >= 0; i-- {
+			position := lexer.Position{Offset: 700 + i, Line: 23, Column: 1 + i}
+			tokens = append(tokens, lexer.Token{Kind: lexer.ProcedureEnd, Text: "}", Start: position, End: position})
+		}
+		eof := lexer.Position{Offset: 800, Line: 24, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after nested Procedure BOS failure", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		wantMessage := "binary array reference is outside sequence"
+		if negativeOffset {
+			wantMessage = "binary array reference has negative offset or length"
+		}
+		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
+		}
+		if p.pos != prefixCount || p.depth != 0 {
+			t.Fatalf("parser state after nested Procedure BOS failure = pos %d depth %d, want %d/0", p.pos, p.depth, prefixCount)
+		}
+
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != prefixCount || p.depth != 0 {
+			t.Fatalf("parser state after cached Procedure failure = pos %d depth %d, want %d/0", p.pos, p.depth, prefixCount)
+		}
+	})
+}
