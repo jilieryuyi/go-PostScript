@@ -938,3 +938,19 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI lookup for test commit `69dc1344cbe5981213e357916bcc040ad9e1c509` returned no workflow runs; no pass is claimed and this does not block the next increment.
 - Plan: `docs/plans/2026-12-19-bos-extended-header-parity-increment-626.md`.
 - Test commit: `69dc1344cbe5981213e357916bcc040ad9e1c509`.
+
+## Increment 627 — BOS truncation boundaries
+- [x] Normal/extended header truncation matrices added to existing `lexer/lexer_test.go`.
+- [x] Truncated record and character-data payload cases added for all four BOS encodings.
+- [x] Error type, BOS context, and token-start position asserted.
+- [ ] Local formatting and Go tests not executed; no pass is claimed.
+- [x] CI Go run `50437990112` and Runner Diagnostic run `50437990111` failed; Go job `steps=[]`, cause unknown. Does not block next increment.
+- Plan: `docs/plans/2026-12-19-bos-truncation-boundaries-increment-627.md`.
+
+## Increment 628 — BOS truncation recovery cursor
+- [x] Verified truncated payload errors leave the incomplete payload unconsumed.
+- [x] Verified subsequent ordinary integer/name tokens and exact offsets, followed by EOF, for all four BOS encodings.
+- [ ] Local formatting and Go tests not executed; no pass is claimed.
+- [x] CI lookup returned no workflow run for test commit `88be7be8881f3ee18a6b786b8b8d04a4526543b7`; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-bos-truncation-recovery-increment-628.md`.
+
