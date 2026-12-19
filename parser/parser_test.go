@@ -8760,6 +8760,29 @@ func TestParseSourceWithSystemNameResolverPreservesUnresolvedBOSNames(t *testing
 
 // TestBinaryObjectNodeRejectsInvalidMetadata keeps each BOS record's
 // length/scale validation branch covered in the Parser module test file.
+func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T) {
+	for _, objectType := range []byte{3, 6} {
+		t.Run(fmt.Sprintf("type-%d", objectType), func(t *testing.T) {
+			calls := 0
+			resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				calls++
+				return "resolved", true
+			})
+			seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{{
+				Type: objectType, Length: 7,
+				Value: lexer.EncodedSystemName{Index: 42},
+			}}}
+			_, err := binaryObjectNodeWithResolver(seq, 0, nil, 1, lexer.Position{Line: 3, Column: 5}, lexer.Position{Line: 3, Column: 9}, 8, resolver)
+			if err == nil || !strings.Contains(err.Error(), "invalid system-name metadata") {
+				t.Fatalf("binaryObjectNodeWithResolver() error = %v, want invalid system-name metadata", err)
+			}
+			if calls != 0 {
+				t.Fatalf("resolver calls = %d, want 0 for malformed Type %d record", calls, objectType)
+			}
+		})
+	}
+}
+
 func TestBinaryObjectNodeRejectsInvalidMetadata(t *testing.T) {
 	position := lexer.Position{Offset: 12, Line: 3, Column: 5}
 	tests := []struct {
