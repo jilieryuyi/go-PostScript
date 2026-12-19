@@ -13376,7 +13376,10 @@ func TestBOSSharedBranchesPreserveResolverDepthFirstOrder(t *testing.T) {
 	if program == nil || len(program.Nodes) != 1 {
 		t.Fatalf("Program = %#v, want one root array", program)
 	}
-	root := program.Nodes[0]
+	if len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("BOS top-level roots = %d, want 1", len(program.Nodes[0].Children))
+	}
+	root := program.Nodes[0].Children[0]
 	if root.Kind != ArrayNode || len(root.Children) != 2 {
 		t.Fatalf("root = %#v, want two sibling branch arrays", root)
 	}
