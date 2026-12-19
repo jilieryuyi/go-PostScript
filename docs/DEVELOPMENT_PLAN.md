@@ -5036,9 +5036,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Test commit: `a437f6485f2a5354ecf25b0ab34fcd6fc170997f`.
 
 ### 2026-12-19 — Increment 611: zero-value OperatorRegistry concurrency
-- [ ] Add zero-value first-registration concurrency coverage to existing `vm/vm_test.go`.
-- [ ] Exercise concurrent `Has`/`Names` readers during initialization and assert exactly one duplicate-registration winner.
-- [ ] Verify zero-value registry reuse after callback panic.
-- [ ] Run formatting and tests where possible; report validation accurately.
-- [ ] Record CI independently; CI failures do not block development.
+- [x] Added `TestZeroValueOperatorRegistryConcurrentInitializationAndReuse` to existing `vm/vm_test.go`; no new test file or production code change.
+- [x] Verified concurrent first-registration attempts and concurrent `Has`/`Names` readers against a zero-value registry.
+- [x] Verified exactly one duplicate-registration winner, sorted unique enumeration, panic recovery, and successful registration/execution after panic.
+- [ ] GitHub Actions runs `50435631285` (Go CI) and `50435631288` (Runner Diagnostic) were queued when archived; no CI pass is claimed. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
 - Plan archive: `docs/plans/2026-12-19-vm-zero-value-operator-registry-increment-611.md`.
+- Test commit: `20510a72a791f7a750ff5d6c4a578a11ee496988`.
