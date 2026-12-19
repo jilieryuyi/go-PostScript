@@ -4867,3 +4867,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 无生产代码修改、无新增测试文件；测试提交 `34e25a219c9747291ddd2f069c26c6d237f69786`。
 - Go CI run `50532096962`（#3218）：pending，Jobs 列表为空。
 - [ ] 获取实际 Go 测试日志；当前不宣称测试通过。
+
+
+## Increment 1112 — Resolver panic 发生在材料化节点预算精确上限
+- **状态：回归测试已提交；CI/本地执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-resolver-panic-at-exact-materialization-budget-increment-1112.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary`。
+- [x] 根数组、整数子节点和编码名称子节点刚好耗尽剩余三个节点预算，Resolver 随后 panic。
+- [x] 验证原始 panic payload、Resolver 单次调用、节点计数恢复、调用方 path 标记恢复，以及使用恢复预算成功重试独立节点。
+- [x] 无生产代码修改、无新增测试文件；测试提交 `e5779ea0ae53f14bae55efcad004d5666e07ee52`。
+- [ ] 获取实际测试运行日志；当前不宣称测试通过。
