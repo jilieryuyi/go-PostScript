@@ -5886,3 +5886,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No concrete defect established; no speculative code changes.
 - [ ] Formatting, full tests, Lexer/Parser 100.0% coverage, race, fuzz, and vet results await CI completion.
 - Status: static audit complete; CI in progress, not yet passing.
+
+
+## Increment 1211 — CI compile and formatting remediation
+- [x] CI #3301 logs inspected; run failed.
+- [x] Lexer coverage was 100.0%; Parser coverage profile could not be generated because Parser test code did not compile.
+- [x] Fixed five invalid slice comparisons in the existing `parser/parser_test.go` using `reflect.DeepEqual`.
+- [x] Normalized gofmt issues in `parser/parser_test.go`, `vm/vm_test.go`, and `lexer/lexer_test.go`.
+- [x] No new test files.
+- [ ] Fresh CI #3304 result pending; remaining Lexer/VM runtime failures need re-evaluation.
+- Status: first remediation committed; validation pending.
