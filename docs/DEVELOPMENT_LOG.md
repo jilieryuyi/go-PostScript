@@ -7529,3 +7529,8 @@ Reviewing the committed test revealed that its Go byte-slice literal represented
 ### Increment 968 — Lexer statement-coverage closure
 
 CI coverage artifact identified four uncovered Lexer blocks. Removed the redundant homogeneous-array payload read error check after its exact bounds precondition, extracted a testable hexadecimal payload helper and covered both valid and malformed inputs, removed the impossible ASCII85 partial-consumption check for a successful flush decode with a sufficiently sized destination, and covered advancement on EOF. All tests remain grouped in `lexer/lexer_test.go`; no new test file was created. Commits: `fb15e7f`, `5d86e71`, `d3085a0`. Fresh CI must confirm the coverage gate; no 100% claim yet. Plan: `docs/plans/2026-12-19-lexer-coverage-closure-increment-968.md`.
+
+
+#### Increment 968 follow-up — final Lexer coverage branch
+
+The uploaded coverage profile for `d3085a0` showed exactly one uncovered Lexer block: the error branch around `decodeHexString` inside `scanHexString`. Since every source digit is checked with `isHex` before decoding and the destination size is derived from the validated input length, this was unreachable through the public scanner. Removed the redundant error-return path and decode helper; direct byte decoding now follows the existing lexical validation. Added scanner tests for valid hex, odd-digit zero-padding, and invalid-digit rejection, while retaining the EOF advancement test. Commits: `ad173a9`, `52819a6`. Fresh CI validation pending.
