@@ -5499,3 +5499,14 @@
 - [x] CI checks `155616605756` (test) and `155616605491` (Go validation on ubuntu-slim) completed with failure and no diagnostic summary; root cause remains unconfirmed. CI failure does not block development.
 - Plan archive: `docs/plans/2026-12-19-vm-compound-dictionary-panic-rollback-increment-607.md`.
 - Test commit: `e5d25fd2a41be3770f5e7f7aa2dce7c88c6c0257`.
+
+
+## Increment 608 — same-interpreter concurrent execution isolation
+- [x] Added `TestExecuteRejectsConcurrentCallOnSameInterpreterWithoutClearingActiveWork` to existing `vm/vm_test.go`; no new test file or production code change.
+- [x] Held the first Execute inside an operator with later work pending, then invoked Execute concurrently on the same Interpreter.
+- [x] Verified the rejected call returned `vm: execution already in progress` and left the pending execution object and operand stack untouched.
+- [x] Verified first execution completion, execution-stack cleanup, guard release, and same-interpreter reuse.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
+- [x] GitHub Actions runs `50434952671` (Go CI) and `50434952632` (Runner Diagnostic) both completed with failure. No actionable test/formatting diagnostic was available in the run summary; root cause is unconfirmed. CI failure does not block subsequent increments.
+- Plan archive: `docs/plans/2026-12-19-vm-same-interpreter-concurrency-increment-608.md`.
+- Test commit: `d34bf9e565242abb82fd1b399cf062c3d4ae228d`.
