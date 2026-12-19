@@ -1911,6 +1911,9 @@ func operatorCvr(c *ExecutionContext) error {
 }
 
 func operatorCvn(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: cvn requires an available execution context and operand stack")
+	}
 	value, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	var name string
