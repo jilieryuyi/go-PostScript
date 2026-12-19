@@ -787,8 +787,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-19 — Increment 593: successful execution restores caller execution stack
-- [ ] Add a success-path regression test to the existing `vm/vm_test.go`.
-- [ ] Verify caller-owned stack identity and sentinel preservation, private stack cleanup, and operand result.
-- [ ] Run focused and full Go tests if execution is available; otherwise record as unexecuted.
-- [ ] Record CI status without blocking independent development.
+- [x] Added `TestInterpreterSuccessfulExecutionRestoresCallerExecutionStack` to the existing `vm/vm_test.go`.
+- [x] Verify assertions cover caller-owned stack identity and sentinel preservation, private stack cleanup, and operand result.
+- [ ] Run focused and full Go tests; execution is unavailable through the current GitHub connection, so no pass is claimed.
+- [x] Checked CI for the test commit: no push workflow runs or combined status checks are visible yet; this does not block independent development.
 - Plan archive: `docs/plans/2026-12-19-vm-successful-execution-restores-caller-stack-increment-593.md`.
+- Test commit: `1ff558f250b9d47dc3d6b50550d4a324ca260f03`.
