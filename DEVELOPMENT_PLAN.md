@@ -692,6 +692,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified operand and execution stacks are empty after successful execution.
 - [x] No production changes and no additional test file.
 - [ ] Local gofmt, `go test ./vm`, `go test ./...`, and `go test -race ./vm` remain unexecuted; no pass is claimed.
-- [ ] CI pending at check time: commit status `state=pending`, `total_count=0`; no workflow runs/status checks visible yet.
+- [x] CI checked: Go CI run `50431159429` and Runner Diagnostic run `50431159380` both failed; both job records expose `steps=null` and `logs_url=null`. No Go test output or actionable root cause is available; CI failure does not block continued development.
 - Plan: `docs/plans/2026-12-19-vm-procedure-execution-snapshot-isolation-increment-584.md`.
 - Test commit: `3f8fe6646c38c61af4627c4484d384c65ed13d87`.
