@@ -7376,3 +7376,8 @@ Corrected gofmt indentation in the four Parser fuzz helpers, fixed missing End p
 ## 2026-12-19 — Increment 951
 
 Removed the now-unused `asciiEnd` local from the consecutive BOS/ASCII mixed-roots fuzz test after correcting the AST source-span expectation to the opening delimiter token. CI #2507 had stopped reporting the previous BOS fixture failures but still failed on this unused local and numerous Lexer tests. New code commit: `d1701e2`.
+
+
+### CI refresh — run #2508 / #2894
+
+Latest code commit `d1701e2` is under CI verification (both runs are in progress). No green result is claimed yet.
