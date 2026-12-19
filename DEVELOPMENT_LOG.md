@@ -1238,4 +1238,4 @@
 - All coverage remains in `vm/vm_test.go`; no new test file.
 - Code commit: `05d02998c3a5a581dc90198ae7344bd972ccaa6c`.
 - Local formatting and Go tests remain unexecuted; no pass is claimed.
-- CI lookup returned no push workflow run or status for the code commit; CI unconfirmed.
+- Go CI Run `50549287651` (#3295) targets the code commit and is Pending with zero jobs and no logs; CI is unconfirmed.
