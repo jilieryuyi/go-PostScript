@@ -3751,3 +3751,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI: no workflow run or combined-status entry returned for test commit `08e923c32ac9de90e35eda74233955f0f6e38c97`. Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - Plan: `docs/plans/2026-12-20-parser-same-offset-eof-increment-1015.md`.
 - Test commit: `08e923c32ac9de90e35eda74233955f0f6e38c97`.
+
+
+
+## Increment 1016 — Mixed-newline Parser integration
+- [x] Added Lexer-to-Parser integration tests for repeated LF, lone CR, and CRLF sequences, checking exact token/AST source spans and EOF coordinates.
+- [x] Added negative cases for impossible within-token and inter-token cross-line offset deltas.
+- [x] No production code change and no new test file.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI: no workflow run or combined-status entry returned for test commit `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`.
+- Plan: `docs/plans/2026-12-20-parser-mixed-newlines-increment-1016.md`.
+- Test commit: `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`.
