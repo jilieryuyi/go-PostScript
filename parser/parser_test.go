@@ -4644,9 +4644,9 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	cyclicSequence := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
-			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
-			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
 			{Type: 1, Value: "invalid integer payload"},
 		},
 	}
