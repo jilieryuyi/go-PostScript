@@ -12161,6 +12161,10 @@ func TestParseSourceBOSInsideProcedurePreservesSiblingOrder(t *testing.T) {
 	source := append([]byte("{ /before "), byte(128), 1, 0, 20)
 	source = append(source, bosParserObject(3, ^uint16(0), 71, true)...)
 	source = append(source, bosParserObject(6, ^uint16(0), 72, false)...)
+	source = append(source, []byte(" /middle ")...)
+	source = append(source, []byte{128, 1, 0, 20}...)
+	source = append(source, bosParserObject(3, ^uint16(0), 73, true)...)
+	source = append(source, bosParserObject(6, ^uint16(0), 74, false)...)
 	source = append(source, []byte(" /after 9 }")...)
 
 	var calls []uint32
@@ -12172,37 +12176,53 @@ func TestParseSourceBOSInsideProcedurePreservesSiblingOrder(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
 	}
-	if !reflect.DeepEqual(calls, []uint32{71, 72}) {
-		t.Fatalf("Resolver calls = %v, want [71 72] in BOS object order", calls)
+	if !reflect.DeepEqual(calls, []uint32{71, 72, 73, 74}) {
+		t.Fatalf("Resolver calls = %v, want [71 72 73 74] in source/BOS object order", calls)
 	}
 	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ProcedureNode {
 		t.Fatalf("Program = %#v, want one ProcedureNode", program)
 	}
 	procedure := program.Nodes[0]
-	if len(procedure.Children) != 4 {
-		t.Fatalf("Procedure children = %d, want four ordered operands: %#v", len(procedure.Children), procedure.Children)
+	if len(procedure.Children) != 6 {
+		t.Fatalf("Procedure children = %d, want six ordered operands: %#v", len(procedure.Children), procedure.Children)
 	}
 	before := procedure.Children[0]
 	if before.Token.Kind != lexer.LiteralName || before.Token.Value != "before" {
 		t.Errorf("first Procedure child = %#v, want literal name before", before)
 	}
-	bos := procedure.Children[1]
-	if bos.Kind != ArrayNode || len(bos.Children) != 2 {
-		t.Fatalf("BOS Procedure child = %#v, want array with two names", bos)
+	firstBOS := procedure.Children[1]
+	if firstBOS.Kind != ArrayNode || len(firstBOS.Children) != 2 {
+		t.Fatalf("first BOS Procedure child = %#v, want array with two names", firstBOS)
 	}
-	if bos.Children[0].Token.Kind != lexer.Name || bos.Children[0].Token.Value != "procedure-71" ||
-		!bos.Children[0].Executable {
-		t.Errorf("Type 3 BOS name = %#v, want executable resolved name", bos.Children[0])
+	if firstBOS.Children[0].Token.Kind != lexer.Name || firstBOS.Children[0].Token.Value != "procedure-71" ||
+		!firstBOS.Children[0].Executable {
+		t.Errorf("first Type 3 BOS name = %#v, want executable resolved name", firstBOS.Children[0])
 	}
-	if bos.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName ||
-		bos.Children[1].Token.Value != "procedure-72" || bos.Children[1].Executable {
-		t.Errorf("Type 6 BOS name = %#v, want immediately-evaluated resolved name", bos.Children[1])
+	if firstBOS.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		firstBOS.Children[1].Token.Value != "procedure-72" || firstBOS.Children[1].Executable {
+		t.Errorf("first Type 6 BOS name = %#v, want immediately-evaluated resolved name", firstBOS.Children[1])
 	}
-	after := procedure.Children[2]
+	middle := procedure.Children[2]
+	if middle.Token.Kind != lexer.LiteralName || middle.Token.Value != "middle" {
+		t.Errorf("third Procedure child = %#v, want literal name middle", middle)
+	}
+	secondBOS := procedure.Children[3]
+	if secondBOS.Kind != ArrayNode || len(secondBOS.Children) != 2 {
+		t.Fatalf("second BOS Procedure child = %#v, want a separate array with two names", secondBOS)
+	}
+	if secondBOS.Children[0].Token.Kind != lexer.Name || secondBOS.Children[0].Token.Value != "procedure-73" ||
+		!secondBOS.Children[0].Executable {
+		t.Errorf("second Type 3 BOS name = %#v, want executable resolved name", secondBOS.Children[0])
+	}
+	if secondBOS.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		secondBOS.Children[1].Token.Value != "procedure-74" || secondBOS.Children[1].Executable {
+		t.Errorf("second Type 6 BOS name = %#v, want immediately-evaluated resolved name", secondBOS.Children[1])
+	}
+	after := procedure.Children[4]
 	if after.Token.Kind != lexer.LiteralName || after.Token.Value != "after" {
-		t.Errorf("third Procedure child = %#v, want literal name after", after)
+		t.Errorf("fifth Procedure child = %#v, want literal name after", after)
 	}
-	last := procedure.Children[3]
+	last := procedure.Children[5]
 	if last.Kind != AtomNode || last.Token.Kind != lexer.Integer || last.Token.Value != int64(9) {
 		t.Errorf("last Procedure child = %#v, want integer 9", last)
 	}
