@@ -3916,7 +3916,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add sequential/repeated and 64-caller concurrent token Resolver panic tests, plus a BOS Resolver panic test, to existing `parser/parser_test.go`; no new test file.
 - [x] Verify original panic value, stable cached error identity, nil Program, and exactly one callback for each Resolver invocation path.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record actual status.
+- [x] Inspect CI for test commit `bae26f97f8ce973ddfd8966245da57fd2ea4a1fe`: Go CI #3123 (`50517224985`) is pending with zero jobs allocated; Runner Diagnostic #2737 (`50517224935`) has one validation job queued without steps/logs.
 - Plan archive commit: `fe4d3bd19450d71bad8bbf401a00133abb54c5e2`.
 
 
