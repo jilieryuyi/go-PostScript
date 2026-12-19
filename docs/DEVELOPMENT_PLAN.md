@@ -5590,3 +5590,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserts exact-boundary success, over-limit error message and source position, nil partial Program, rollback to the outermost opener, depth restoration, and cached error identity.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 775 — Deep mixed-composite BOS level and rollback fuzzing
+
+- [x] Archived the increment plan before implementation.
+- [x] Added `FuzzParserDeepCompositeBOSLevels` to the existing `parser/parser_test.go`; no new test file.
+- [x] Generates successive valid BOS operands at root and nested Array, Procedure, and Dictionary levels.
+- [x] Exercises the deepest BOS immediately below the configured maximum and exactly at the maximum.
+- [x] Asserts successful multi-level BOS consumption, or exact over-depth BOS diagnostic, nil partial Program, outermost cursor rollback, depth restoration, and cached error identity.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
