@@ -8243,3 +8243,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No new test file.
 - [ ] Fresh Go CI for test commit `79ce9263831ee7c8003140b77083b1c6f735e627` pending; Go CI #2990 / Runner Diagnostic #2604 remain queued.
 - Plan: `docs/plans/2026-12-19-parser-100-percent-coverage-boundaries-increment-978.md`.
+
+### Increment 974 — nested resolver AST paths
+
+- [x] Corrected nested/shared BOS resolver tests to traverse wrapper → top-level array → nested/shared array.
+- [x] Preserved depth-first resolver call order and per-occurrence resolution assertions.
+- [ ] Fresh validation pending on current main.
+
+### Increment 978 — Parser coverage boundary extension
+
+- [x] Added direct tests for invalid composite node kind and invalid closing token in the grouped Parser internal-guard test.
+- [x] All Parser tests remain in `parser/parser_test.go`.
+- [ ] Go CI #2993 and Runner Diagnostic #2607 pending; no 100% Parser coverage claim yet.
