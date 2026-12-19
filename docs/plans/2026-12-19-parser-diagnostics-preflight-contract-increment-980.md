@@ -22,3 +22,14 @@
 - Go CI Run `50502279522` (#3006): cancelled; its test job is marked cancelled and provides no test evidence.
 - Runner Diagnostic Run `50502279414` (#2620): job was queued at last inspection; no steps or logs available yet.
 - No local Go execution was performed. Formatting, focused/full tests, race, fuzz, Vet, and coverage remain unverified; do not claim a pass.
+
+
+## Implemented in increment 980
+
+- `169c8ee`: expected delimiter diagnostics now use the literal PostScript delimiters.
+- `9dd4329`: renamed and corrected the unreachable-record preflight regression: malformed records beyond declared/reachable roots must not invalidate the sequence; the reachable root still resolves normally.
+- `4c39b89`: replaced the malformed multi-node graph with a contiguous-reference two-node cycle entered from two different parent roots.
+- `307a133`: corrected mixed shared-DAG topology so left and right branches use distinct scalar records while retaining shared cycle traversal.
+- `65aa70d`: raised the shared dual-cycle root retry boundary to account for the full root→C→Z→W→X→Y→X closure path.
+- Missing EOF composite cases now assert the explicit whole-stream preflight error; explicit EOF cases continue to assert the composite-specific boundary error.
+- Go CI #3003's formatting diff was fixed in `344e18e`; its only reported diff was comment alignment in the multi-node cycle literal. CI #3004 was queued on that formatting-only revision; later code changes will require a fresh run.
