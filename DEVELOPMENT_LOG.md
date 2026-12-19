@@ -1283,3 +1283,8 @@
 - Counted 545 named test functions in `parser/parser_test.go` and recorded their existing topic groups in `docs/PARSER_COVERAGE.md` to avoid redundant tests.
 - This static inventory is not a coverage measurement. No source/tests changed because no uncovered statement evidence is available.
 - Go CI #3299 (`50550066755`) remains Pending with zero jobs/artifacts; runtime tests and coverage are unverified.
+## Increment 1197 — CI runner allocation recheck
+- Archived `docs/plans/2026-12-20-ci-runner-allocation-recheck-increment-1197.md`.
+- Rechecked the latest Actions runs and both workflow definitions. Go CI #3299 remains Pending before job allocation, with no jobs/artifacts; no newer run exists.
+- Confirmed concurrency is not cancelling the pending run and workflow runner diagnostics are configured as the first step.
+- The connection has admin/push permission but no available workflow-dispatch tool. No source/test changes or runtime validation were made; no coverage percentage is known.
