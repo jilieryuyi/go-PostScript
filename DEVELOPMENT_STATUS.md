@@ -506,3 +506,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
 - [x] CI outcome: Go CI run `50429730971` and Runner Diagnostic run `50429730923` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Plan: docs/plans/2026-12-19-vm-execute-budget-boundaries-increment-576.md.
+
+## Increment 577 — execution stack atomicity and reference cleanup
+- [x] Verified batch scheduling rejects capacity overflow without partially changing existing stack contents.
+- [x] Verified procedure-scope expansion reserves the complete scope before mutation.
+- [x] Verified successful batch scheduling preserves source execution order.
+- [x] Verified marker removal clears removed backing slots and preserves stack invariants.
+- [x] Verified ExecutionStack.Clear clears retained backing-array references.
+- [x] Kept all tests grouped in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-execution-stack-atomicity-increment-577.md.
