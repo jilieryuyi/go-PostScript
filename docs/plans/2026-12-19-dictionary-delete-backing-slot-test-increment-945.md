@@ -15,7 +15,7 @@ Go CI #2882 panics in `object.TestDictionaryDeleteCompactsEntriesAndClearsVacate
 - [x] Inspect CI panic and confirm test indexing bug.
 - [x] Archive plan before implementation.
 - [x] Corrected all four backing-slot assertions to reslice to capacity before inspecting the cleared slot.
-- [x] Updated status/log; CI #2886 is queued for the latest main commit.
+- [x] Updated status/log; CI #2886 is running for the code commit: formatting passed; the test step failed; coverage gate failed; race/fuzz/vet remain pending. The failure log is not yet retrievable while the run is active.
 
 ## Acceptance
 
