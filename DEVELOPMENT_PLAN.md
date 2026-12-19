@@ -3687,3 +3687,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect CI for test commit `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`: Go CI #3080 (`50512017235`) pending with zero jobs; Runner Diagnostic #2694 (`50512017222`) queued with one queued job and no logs/steps. Combined status has no entries.
 - Plan: `docs/plans/2026-12-20-parser-comments-mixed-newlines-increment-1017.md`.
 - Test commit: `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`.
+
+
+### 2026-12-20 — Increment 1018: Empty and comment-only Parser inputs
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-empty-comment-only-increment-1018.md`.
+- [x] Add grouped Lexer-to-Parser coverage for empty, whitespace-only, comment-only-at-EOF, and comment-only CR/LF/CRLF sources.
+- [x] Assert the single EOF token's exact start/end byte offset and line/column coordinates.
+- [x] Assert Parse returns a non-nil empty Program for each source.
+- [x] Keep all cases in `parser/parser_test.go`; no production change and no new test file.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub editing connection.
+- [ ] Inspect CI for the resulting commit and record exact run/status evidence.
+- Plan: `docs/plans/2026-12-20-parser-empty-comment-only-increment-1018.md`.
+- Test commit: `e1d2766c233877bce3b6049ceda3c4bdf6915281`.
