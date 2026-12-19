@@ -5645,3 +5645,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Go CI run `50548304319` is pending with zero jobs/artifacts. Increment 1184 run `50548179767` was cancelled with no jobs; no validation pass is claimed.
 - Plan: `docs/plans/2026-12-20-nested-marker-reference-cleanup-increment-1185.md`.
 - Status: implementation complete; runtime/CI validation pending.
+
+## Increment 1186 — Marker lookup non-mutation and repeated cleanup
+- Strengthened the existing missing-marker test to assert a composite procedure, stack length, and every backing-capacity slot remain unchanged after unsuccessful lookup.
+- Extended the existing nested-marker test to remove the outer scope after the inner scope and verify all slots are zero.
+- No production code change; no new test file.
+- Code commit: `74b3095b838570ef57d295c1aeade988060f20d5`.
+- Local `gofmt`, `go test ./vm`, and `go test ./...` have not been run.
+- CI run for this commit has not yet been returned; previous run `50548304319` remains pending with zero jobs. No validation pass is claimed.
+- Plan: `docs/plans/2026-12-20-marker-lookup-and-repeated-cleanup-increment-1186.md`.
+- Status: implementation complete; runtime/CI validation pending.
