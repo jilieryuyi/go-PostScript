@@ -5111,3 +5111,16 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；尚无执行结果，不标记通过。
 - [ ] 检查 Go CI / Runner Diagnostic jobs 与日志。
 - 测试提交：`0c59a057260606d2e66adb02aed63d7ca6e3de96`。
+
+
+## Increment 1131 — Resolver 回调期间循环嵌套 any Payload 快照隔离
+- **状态：回归测试已扩展并提交；执行验证与 CI 待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-resolver-cyclic-any-payload-increment-1131.md`。
+- [x] 扩展现有嵌套 BOS Resolver 测试，继续复用 `parser/parser_test.go`，不新增测试文件。
+- [x] 调用方 `[]any` wrapper 同时持有共享嵌套 BOS 指针和指向自身的循环引用。
+- [x] Resolver 执行时清空调用方 wrapper 两个元素，并修改嵌套 BOS 标量。
+- [x] 验证 Parser 快照仍保留自循环、与后续 Token 共享同一个克隆 BOS 对象，后续 AST 仍物化原始标量。
+- [x] 未修改生产代码。
+- [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；当前没有执行结果。
+- [ ] 检查 Increment 1130 Go CI 与 Runner Diagnostic 日志。
+- 测试提交：`b63d0723e60c890d8956aa4f78dd77d79076fea1`。
