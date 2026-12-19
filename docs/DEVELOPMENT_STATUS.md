@@ -6931,3 +6931,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
 - CI failures from earlier run do not block independent development.
 - Plan: `docs/plans/2026-12-19-valid-nested-closure-eof-increment-727.md`.
+
+
+## 2026-12-19 — Increment 768: BOS empty-reference parse failure atomicity fuzzing
+
+- [x] Added `FuzzParserBOSEmptyReferenceFailureAtomicity` in the existing `parser/parser_test.go`.
+- [x] Generated multiple empty Type 9 array roots with a single invalid zero-length offset at a fuzz-selected root index; supports negative and beyond-end offsets.
+- [x] Added optional valid scalar prefixes to verify failure at a non-zero parser cursor.
+- [x] Verifies nil partial Program, exact SyntaxError and BOS source position, unchanged BOS cursor, zero depth, and cached error identity on repeated Parse.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for commit `df33357c632a5dca7aeadea3589a73afa944042c` pending.
+- Plan: `docs/plans/2026-12-19-parser-bos-empty-reference-failure-atomicity-increment-768.md`.
