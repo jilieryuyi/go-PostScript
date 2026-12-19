@@ -5901,3 +5901,15 @@
 - [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-valid-character-data-intervals-increment-657.md.
 - Test commit: eb3f687fac34e1889f67106d229b71ee633306f7.
+
+
+## 2026-12-19 — BOS empty object-sequence boundaries increment 658
+- [x] Added `TestLexBOSEmptyObjectSequenceHeaderBoundaries` for BOS encodings 128–131.
+- [x] Covered empty object payloads with zero top-level count under normal and extended headers.
+- [x] Asserted empty object list, token type, declared total size, BOS span, following Integer(42), and EOF offsets.
+- [x] Compared complete `All()` and repeated `Next()` token streams.
+- [x] Tests remain in `lexer/lexer_test.go`; no production changes or additional test files.
+- [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and coverage were not executed through the GitHub connection; no pass or coverage result is claimed.
+- [x] CI lookup for test commit `5ce0c155189439fc18cdd967ed78521578f6e3be` returned no push workflow runs or status checks; no CI pass is claimed.
+- Plan: `docs/plans/2026-12-19-bos-empty-object-sequence-increment-658.md`.
+- Test commit: `5ce0c155189439fc18cdd967ed78521578f6e3be`.
