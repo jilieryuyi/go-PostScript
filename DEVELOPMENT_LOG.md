@@ -193,3 +193,12 @@
 - The same diagnostics showed successful `Lexer.All()` tests expecting only the decoded token(s), despite the documented terminal EOF. Updated fixed-point and homogeneous-array boundary assertions and the zero-length-array/trailing-integer assertion to include EOF.
 - Changes are confined to the existing `lexer/lexer_test.go`; no production change and no new test file. Test commit: `6a7932bf2580fc9da932344e42f675818e21f381`.
 - CI verification remains pending; no test pass is claimed.
+
+
+## 2026-12-20 — Increment 1067: separate binary introducer and delimiter predicates
+
+- Archived plan: `docs/plans/2026-12-20-lexer-binary-introducer-delimiter-predicate-increment-1067.md`.
+- CI #3155 helper-boundary diagnostics showed the test incorrectly expected bytes 128 and 159 to satisfy `isDelimiterOrSpace`. The implementation intentionally classifies binary-token introducers separately from ordinary PostScript delimiters and whitespace.
+- Updated the existing helper-boundary test to exercise `isDelimiterOrSpace` and `isBinaryTokenIntroducer` independently, including inclusive range endpoints and out-of-range bytes. No production change and no new test file.
+- Test commit: `e5f8bf03e7043d32a74f18f24a35a2dafb8dea43`.
+- CI verification remains pending; no pass is claimed.
