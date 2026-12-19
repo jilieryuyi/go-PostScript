@@ -815,3 +815,14 @@
 - gofmt and Go test execution remain unverified pending runner execution.
 
 - CI snapshot for Increment 1142 test commit `984983fe72a32015dd70ab899e3834a00769a32c`: Go CI run `50538559282` is pending with no jobs reported; Runner Diagnostic run `50538559350` is queued, job `155940915954` has not started. The previous Increment 1141 Go CI run `50538250512` is now completed/cancelled. No test execution result is available; do not mark gofmt or tests passed.
+
+
+## 2026-12-20 — Increment 1143: Zero-length overlapping []any views across nested BOS roots
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-zero-length-overlapping-any-views-nested-bos-increment-1143.md`.
+- Added `TestNewPreservesZeroLengthOverlappingAnyViewsAcrossNestedBOSRootsAcrossRootOrders` to the existing `parser/parser_test.go`; no new test file and no production code changes.
+- The fixture uses three len=0/cap=4 `[]any` views at backing offsets 0, 2, and 4. The first and third do not overlap directly; the middle view connects them transitively.
+- Views are stored in nested BOS capacity tails. Their backing contains references to three cyclic BOS roots and bridge/tail values. Three Token root orders exercise traversal-order independence.
+- Resolver mutates caller-owned slice and BOS table backing. Assertions cover preserved snapshot graph/content, exact view len/cap, transitive overlap identity, caller detachment, resolved AST output, exactly-once Resolver invocation, and cached Parse identity.
+- No production changes; tests remain grouped in `parser/parser_test.go`.
+- Test commit: `a5ff8c88b2649db1dfe25b6da900bc4f750ab63e`.
+- gofmt and Go test execution remain unverified; CI association/result is pending.
