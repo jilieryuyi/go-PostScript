@@ -7091,3 +7091,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for increment 778 implementation commit `40716b358b59172d0a18ff6ac072060e8aaf8488`: Go CI failed (run `50460015224`); Runner Diagnostic failed (run `50460015339`). Both jobs returned no step details/logs. Root cause remains unverified; this does not block the next increment.
+
+
+## 2026-12-19 — Increment 779: Nested composite invalid-atom rollback fuzzing
+
+- [x] Added `FuzzParserNestedCompositeInvalidAtomRollback` to the existing `parser/parser_test.go`.
+- [x] Covered mixed nested Array, Procedure, and Dictionary structures containing an Integer token with an invalid string payload.
+- [x] Varied nesting depth, composite rotation, failure level, and valid operands before the invalid atom.
+- [x] Asserted exact atom-payload diagnostic and position, nil partial Program, rollback to the failing top-level opener, depth restoration, and cached error identity.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for implementation commit pending.
+- Plan: `docs/plans/2026-12-19-parser-nested-composite-invalid-atom-rollback-increment-779.md`.
