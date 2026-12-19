@@ -2,27 +2,30 @@
 
 Date: 2026-12-19
 Branch: main
-Status: Planned
+Status: Implemented; Go validation pending
 
 ## Objective
 Verify that maxDepth is enforced before cycle termination, including a cycle-closing array reference, and that failures restore caller-owned recursion-path marks so a higher-depth retry and alternate entry roots remain valid.
 
-## Planned work
-- [ ] Add bounded `FuzzBinaryObjectNodeCycleDepthBoundaryRetryParity` to `parser/parser_test.go`.
-- [ ] Use a minimal root → A → B → A cycle with a scalar sibling on B.
-- [ ] Check exact failure/success thresholds from root, A, and B entry points.
-- [ ] Verify depth errors carry the supplied source position and do not mutate caller path marks.
-- [ ] Retry each failed traversal with the next sufficient maxDepth using the same path map.
-- [ ] Compare finite AST cycle-closure shape and scalar payload across entry orders.
-- [ ] Keep tests consolidated in `parser/parser_test.go`; no extra test file or production change unless a reproducible defect is exposed.
-- [ ] Update plan/status incrementally and record CI independently.
-
-## Depth model
-The implementation checks `depth > maxDepth` before checking whether the current array index is already on the active path. Therefore the cycle-closing array node consumes depth. With initial depth 1:
-- Root entry (0 → 1 → 2 → 1): maxDepth 3 fails; 4 succeeds.
-- A entry (1 → 2 → 1): maxDepth 2 fails; 3 succeeds.
-- B entry (2 → 1 → 2): maxDepth 2 fails; 3 succeeds.
+## Completed work
+- [x] Added bounded `FuzzBinaryObjectNodeCycleDepthBoundaryRetryParity` to existing `parser/parser_test.go`.
+- [x] Constructed root → A → B → A with B's scalar sibling represented by a contiguous BOS reference span.
+- [x] Verified exact thresholds from root (3 fails / 4 succeeds), A (2 / 3), and B (2 / 3); cycle-closing arrays consume depth.
+- [x] Verified depth errors include the supplied source line/column.
+- [x] Reused each caller path map for failure then successful retry; checked overlapping false marks and unrelated true/false sentinels remain unchanged.
+- [x] Asserted entry-specific finite AST cycle closure and scalar payload/source positions.
+- [x] Varied traversal order; kept all tests in `parser/parser_test.go`, with no extra test file or production change.
 
 ## Validation
-- Intended: `gofmt -w parser/parser_test.go`, `go test ./parser`, `go test ./...`, focused fuzzing.
-- Limitation: GitHub file operations do not execute Go commands; no pass is claimed without observed execution.
+- [ ] `gofmt -w parser/parser_test.go` — not executed; GitHub file operations do not run Go tools.
+- [ ] `go test ./parser` — not executed.
+- [ ] `go test ./...` — not executed.
+- [ ] Focused fuzzing — not executed.
+- [x] Workflow lookup for test correction commit `5f9028590d1a49267c2f0579e16fbd0fb569935c` recorded separately; no CI pass is claimed.
+- CI failure/unavailability does not block independent development.
+
+## Commits
+- Plan archive: `51078878ff6032e4e7478c0d39a2e263adc1a21d`
+- Plan index: `0dc2340c62a2b62dbceb6219282a76608bf0f588`
+- Initial test: `37b0017eda40276b380b090fd14e4abcf7bc5e63`
+- Fixture and position correction: `5f9028590d1a49267c2f0579e16fbd0fb569935c`
