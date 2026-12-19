@@ -6040,3 +6040,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No new test files planned; all regressions remain in `vm/vm_test.go`.
 - [ ] Verify full CI, race, fuzz, vet, and 100.0% Lexer/Parser statement coverage.
 - Status: planned; implementation and validation pending.
+
+
+## Increment 1228 — VM atan/exp operator implementation
+- [x] Added and registered PostScript `atan` and `exp`; standard operator count is now 90.
+- [x] `atan` uses `num den atan` operand order and returns normalized degrees in [0, 360).
+- [x] `exp` computes base raised to exponent; invalid domains, overflow, and non-finite operands/results return errors without consuming operands.
+- [x] Added quadrant, axis, mixed-type, power, invalid-domain, overflow, non-finite, and insufficient-stack regression tests.
+- [x] Tests remain consolidated in `vm/vm_test.go`; no new test files.
+- [x] Archived plan: `docs/plans/2026-12-20-vm-atan-exp-operators-increment-1228.md`.
+- [ ] Verify Go CI #3328 against test commit `8f901bbf9e9ed32d0346714dee0196810211e4c4`, including gofmt, full tests, exact Lexer/Parser coverage, race, fuzz, and vet.
+- Status: implementation committed; runtime validation pending.
