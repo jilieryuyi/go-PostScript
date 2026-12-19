@@ -2850,3 +2850,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
 - [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 873: Type 6-before-Type 3 preflight and Resolver isolation
+- [x] Plan archived and completed: `docs/plans/2026-12-19-parser-bos-type6-before-type3-preflight-order-increment-873.md`.
+- [x] Later malformed Type 3 system-name metadata is rejected before the earlier valid Type 6 record can invoke Resolver.
+- [x] Failure returns no Program, reports the expected SyntaxError at the BOS position, and leaves cursor/depth at `0/0`.
+- [x] Repeated Parse returns the identical cached error and does not invoke Resolver.
+- [x] Valid reverse-order control verifies Resolver order `[31, 32]` and Type 6/Type 3 AST semantics.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
+- Status: implementation complete; runtime validation pending.
