@@ -964,9 +964,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `2332452b63b44cb718bb62f4b9d6f61da05c8e37`.
 
 ### 2026-12-19 — Increment 610: reentrant OperatorRegistry callbacks and panic-side effects
-- [ ] Add regression coverage in existing `vm/vm_test.go` for callback-driven Has/Names, nested Register/Execute, and panic after registration.
-- [ ] Verify nested result and execution-budget accounting.
-- [ ] Verify a registration made before panic remains available and registry remains usable.
-- [ ] Run formatting and Go tests where possible; report unavailable validation honestly.
-- [ ] Record CI independently; CI failures do not block subsequent increments.
+- [x] Added registry reentrancy/panic regression to existing `vm/vm_test.go`.
+- [x] Verified callback `Has`/`Names`, nested Register/Execute, result and budget accounting, panic recovery, retained registration, and registry reuse.
+- [ ] At archive time, GitHub Actions runs `50435369717` (Go CI) and `50435369708` (Runner Diagnostic) were queued; no CI result is claimed. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
 - Plan archive: `docs/plans/2026-12-19-vm-reentrant-operator-registry-increment-610.md`.
+- Test commit: `a437f6485f2a5354ecf25b0ab34fcd6fc170997f`.
