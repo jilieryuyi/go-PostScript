@@ -746,3 +746,5 @@
 - Assertions cover shared offsets/capacities, snapshot detachment, original values, AST values for all roots, Resolver call count, and cached Parse behavior.
 - No production code changes. Test commit: `f31a5eaee382a17438b8a4c2171c5c302f0a111e`.
 - gofmt, focused tests, and full-suite execution are not verified; CI follow-up remains pending.
+
+- CI snapshot for test commit `f31a5eaee382a17438b8a4c2171c5c302f0a111e`: Go CI run `50536823338` is pending with no jobs reported yet; Runner Diagnostic run `50536823425` is queued with job `155935481771` queued and not started. No test execution result is available; neither pass nor source failure is claimed.
