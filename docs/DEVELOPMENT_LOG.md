@@ -5824,3 +5824,14 @@
 - [x] Go CI run `50441702867` and Runner Diagnostic run `50441702934` failed with no step details/log URLs; cause unconfirmed and not blocking.
 - Plan: `docs/plans/2026-12-19-lexer-line-ending-positions-increment-650.md`.
 - Test commit: `61862829aec60c59ef26025c654b6a0c2ce603b5`.
+
+## 2026-12-19 — Binary token truncation and stream continuity increment 651
+- [x] Added table fixtures for supported binary token types 128–146 and 149, including native-real and big-/little-endian variants.
+- [x] Checked every non-empty truncated prefix; `All()` and `Next()` return the same first `LexError` at token origin.
+- [x] Checked immediate concatenation with integer 42 and exact binary/following-token/EOF offsets.
+- [x] Added explicit rejection assertions for unsupported 147/148 and unassigned 150–159.
+- [x] No production changes or additional test files; all tests stay in `lexer/lexer_test.go`.
+- [ ] Local formatting and Go tests were not run through the GitHub connection; no pass is claimed.
+- [x] Go CI run `50441857136` and Runner Diagnostic run `50441857183` failed; step lists empty and logs unavailable (BlobNotFound), cause unconfirmed and not blocking.
+- Plan: `docs/plans/2026-12-19-binary-token-boundaries-increment-651.md`.
+- Test commit: `0bab5f448ab31b814937aa8f8fbcc23a38a4bebc`.
