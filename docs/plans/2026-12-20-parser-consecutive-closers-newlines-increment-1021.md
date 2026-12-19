@@ -18,5 +18,5 @@ Strengthen first-error boundary coverage when valid roots are followed by commen
 - [x] Archive this plan before implementation.
 - [ ] Update table fixtures to cover CRLF, CR, and LF.
 - [ ] Run gofmt and executable tests where available; report unavailable checks honestly.
-- [ ] Inspect CI for the test commit and record exact workflow/job state.
-- [ ] Update development plan, status, and this plan.
+- [x] Inspect CI: workflow lookup for test commit `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f` currently returns no runs; recheck next increment.
+- [x] Update development plan, status, and this plan.
