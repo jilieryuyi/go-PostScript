@@ -21,7 +21,8 @@ Exercise the exact global materialization-budget boundary for a self-referential
 - [x] Asserted one remaining slot rejects the cycle closure and leaves the counter at the limit.
 - [ ] Assert cycle path is empty after both outcomes.
 - [x] No production change and no additional test file.
-- [ ] Record CI and runtime validation honestly; CI failure does not block progress.
+- [x] No push workflow runs were associated with test commit `136b012fe212c79b47ca49b5d1152eeb6353359c` at lookup time.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 
 ## Validation
 - Run gofmt, focused Parser tests, go test ./..., race, vet, and coverage when a Go runtime is available.
