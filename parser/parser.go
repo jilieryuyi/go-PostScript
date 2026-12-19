@@ -978,16 +978,6 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 				Message: fmt.Sprintf("overlapping or out-of-order token source span: previous end offset %d, current start offset %d", previousEnd.Offset, tok.Start.Offset),
 			}
 		}
-		if hasSourceCoordinates(tok.Start) && hasSourceCoordinates(tok.End) {
-			if err := validateOffsetCoordinateDelta(tok.Start, tok.End); err != nil {
-				return &SyntaxError{Position: tok.End, Message: err.Error()}
-			}
-		}
-		if hasPrevious && hasSourceCoordinates(previousEnd) && hasSourceCoordinates(tok.Start) {
-			if err := validateOffsetCoordinateDelta(previousEnd, tok.Start); err != nil {
-				return &SyntaxError{Position: tok.Start, Message: err.Error()}
-			}
-		}
 		if hasSourceCoordinates(tok.Start) && hasSourceCoordinates(tok.End) &&
 			positionPrecedes(tok.End, tok.Start) {
 			return &SyntaxError{
@@ -1002,6 +992,16 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 				Position: tok.Start,
 				Message: fmt.Sprintf("token source coordinates move backward: previous end %d:%d, current start %d:%d",
 					previousEnd.Line, previousEnd.Column, tok.Start.Line, tok.Start.Column),
+			}
+		}
+		if hasSourceCoordinates(tok.Start) && hasSourceCoordinates(tok.End) {
+			if err := validateOffsetCoordinateDelta(tok.Start, tok.End); err != nil {
+				return &SyntaxError{Position: tok.End, Message: err.Error()}
+			}
+		}
+		if hasPrevious && hasSourceCoordinates(previousEnd) && hasSourceCoordinates(tok.Start) {
+			if err := validateOffsetCoordinateDelta(previousEnd, tok.Start); err != nil {
+				return &SyntaxError{Position: tok.Start, Message: err.Error()}
 			}
 		}
 		previousEnd = tok.End
