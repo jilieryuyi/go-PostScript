@@ -5261,10 +5261,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ### Increment 644 — homogeneous number-array truncation boundaries
 
-- [ ] Cover incomplete lengths of token 149's three-byte header.
-- [ ] Cover truncated payloads for 16-/32-bit integer/fixed-point and float32 representations, including both byte orders.
-- [ ] Assert diagnostics, error positions, and cursor offsets after complete header consumption.
-- [ ] Cover invalid representation and zero-element array boundaries.
-- [ ] Extend `lexer/lexer_test.go`; no additional test file.
-- [ ] Run gofmt and Go tests when a runner is available; report unexecuted checks honestly.
-- [ ] Archive implementation and CI evidence.
+- [x] Added `TestLexHomogeneousNumberArrayHeaderTruncationCursor`: all three incomplete header lengths.
+- [x] Added `TestLexHomogeneousNumberArrayPayloadTruncationCursor`: 34 incomplete-payload cases across big/little-endian 16-/32-bit integer/fixed-point and float32 representations; little-endian count fields use matching byte order.
+- [x] Added `TestLexHomogeneousNumberArrayInvalidRepresentationAndEmptyPayload`: invalid representation and zero-element array.
+- [x] Assertions cover diagnostic text, source error position, and cursor boundary after the fully consumed header.
+- [x] Tests remain in existing `lexer/lexer_test.go`; no new test file or production code changes.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- [x] CI lookup returned no push workflow runs or status checks.
+- [x] Archived result in plan, status, and log.
+- Test commits: `a6e327a2fbc5360f75ca6b20b0b300127a485671`, `bcb64101dab62ca5a5486d576f0aff0a4844cd71`.
