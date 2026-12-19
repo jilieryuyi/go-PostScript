@@ -18770,6 +18770,19 @@ func BenchmarkNewTokenSnapshot(b *testing.B) {
 			_ = New(tokens)
 		}
 	})
+	b.Run("reverse-order-disjoint-byte-slices-512", func(b *testing.B) {
+		tokens := make([]lexer.Token, 512)
+		for i := range tokens {
+			payload := []byte{byte(i), byte(i >> 1), byte(i >> 2), byte(i >> 3)}
+			tokens[len(tokens)-1-i] = lexer.Token{Kind: lexer.String, Value: payload}
+		}
+		b.ReportAllocs()
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			_ = New(tokens)
+		}
+	})
+
 	b.Run("many-disjoint-byte-slices", func(b *testing.B) {
 		tokens := make([]lexer.Token, 512)
 		for i := range tokens {
