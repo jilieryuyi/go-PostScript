@@ -6747,3 +6747,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
 - [x] Push workflow 查询未返回运行记录；CI 不阻塞开发。
 - 测试提交：`751304409bc13897420e247107f454ffacaca241`。
+
+
+## 2026-12-19 — Increment 681: Shared BOS cycle depth boundary fuzz
+- [x] 在既有 `parser/parser_test.go` 新增有界 fuzz：`FuzzBinaryObjectNodeSharedCycleDepthBoundary`。
+- [x] 两个根节点汇入同一个双节点循环图，覆盖 maxDepth 在闭环边界以下、恰好达到边界及超过边界的情况。
+- [x] 成功路径验证有限循环展开；失败路径验证准确的深度 SyntaxError 和源位置。
+- [x] 验证调用方路径标记在成功、失败、独立整数解析和重试后均完整保留。
+- [x] 无生产代码修改，无新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-shared-bos-cycle-depth-boundary-fuzz-increment-681.md`。
+- [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
+- [x] Push workflow 查询未返回运行记录；CI 不阻塞开发。
+- 测试提交：`384a5b8925052351a326a6a2009464f2167c0c2e`。
