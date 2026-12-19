@@ -6336,3 +6336,18 @@
 - 测试提交：`91fb5fc930c90372797e270e70b13534a6b94225`。
 - 当前没有可用 Go 执行环境；gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
 - CI 查询未返回该提交的 workflow run，不推断测试结果。
+
+
+## 2026-12-19 — BOS failure rollback across ASCII composites increment 702
+
+- 在现有 `parser/parser_test.go` 新增有界 Fuzz：`FuzzParserBOSFailureRollbackAcrossASCIIComposites`。
+- 覆盖 Array、Procedure、Dictionary 三种外层容器，并区分直接与二层嵌套布局。
+- 构造 BOS 数组根节点引用不支持对象类型，触发确定性的对象物化错误。
+- 检查 SyntaxError 的位置与消息、nil Program、非零入口游标回滚、depth 恢复。
+- 再次调用 `Parse()`，检查返回同一个缓存错误且 Parser 状态不变。
+- 保留后续合法操作数，检查失败不会造成意外消费。
+- 无生产代码改动，无新增测试文件。
+- 计划：`docs/plans/2026-12-19-bos-failure-rollback-across-composites-increment-702.md`。
+- 测试提交：`23f3fe25b026da04e4c7e148d26484f7d00bba1c`。
+- gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
+- CI 查询未返回该提交的 workflow run，不推断测试结果。
