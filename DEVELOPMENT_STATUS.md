@@ -3398,3 +3398,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI outcome pending; no test-pass claim.
 - Status: regression committed; runtime validation pending.
 - Commit: `b20edea` (multi-root aggregate-budget regression).
+
+
+- Increment 915 CI observation: Go CI run `50482436615` and Runner Diagnostic run `50482436689` both failed; each job exposes `steps=null` with no test output. This does not establish a code-level test failure. Local Go validation remains unavailable; development continues.
