@@ -11430,3 +11430,64 @@ func TestLexPromotedDecimalIntegerFloat64RoundingBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexDecimalExponentPaddingAndRangeBoundaries(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   float64
+	}{
+		{name: "long-zero-padded-positive-exponent", source: "1e" + strings.Repeat("0", 256) + "308", want: 1e308},
+		{name: "long-zero-padded-negative-exponent", source: "1E-" + strings.Repeat("0", 256) + "2", want: 0.01},
+		{name: "explicit-plus-and-zero-padding", source: ".125e+" + strings.Repeat("0", 128) + "2", want: 12.5},
+		{name: "negative-mantissa-and-uppercase", source: "-1.25E+2", want: -125},
+		{name: "maximum-finite-exponent-boundary", source: "1.7976931348623157E+308", want: math.MaxFloat64},
+		{name: "minimum-subnormal-exponent-boundary", source: "4.9406564584124654e-324", want: math.SmallestNonzeroFloat64},
+		{name: "negative-underflow-to-zero", source: "-1e-324", want: math.Copysign(0, -1)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex %q: %v", tt.source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Real || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want Real and EOF", tokens)
+			}
+			got, ok := tokens[0].Value.(float64)
+			if !ok || math.Float64bits(got) != math.Float64bits(tt.want) {
+				t.Fatalf("real value = %#v (%T), bits %#016x; want %#016x", tokens[0].Value, tokens[0].Value, math.Float64bits(got), math.Float64bits(tt.want))
+			}
+		})
+	}
+}
+
+func TestLexDecimalExponentOverflowAndMalformedClassification(t *testing.T) {
+	for _, source := range []string{"1e309", "1E+309", "-1e309", "9.99e999999999999999999999999999999999999"} {
+		t.Run("overflow/"+source, func(t *testing.T) {
+			_, err := New([]byte(source)).Next()
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("Next() error = %T (%v), want *LexError", err, err)
+			}
+			if lexErr.Message != "numeric value exceeds implementation range" {
+				t.Fatalf("error message = %q, want numeric range diagnostic", lexErr.Message)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Fatalf("error position = %+v, want token start", lexErr.Position)
+			}
+		})
+	}
+	for _, source := range []string{"1e", "1e+", "1e-", "1E++2", "1e--2", ".e2", "1e2x"} {
+		t.Run("malformed/"+source, func(t *testing.T) {
+			tokens, err := New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("malformed numeric-like name %q: %v", source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != source {
+				t.Fatalf("tokens = %#v, want Name %q and EOF", tokens, source)
+			}
+		})
+	}
+}
