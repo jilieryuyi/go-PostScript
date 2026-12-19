@@ -26102,3 +26102,99 @@ func TestNewPreservesZeroLengthAnyViewsInsideCyclicBOSGraphs(t *testing.T) {
 		}
 	}
 }
+
+
+// TestNewPreservesNilnessOfZeroCapacityPayloads verifies that cloning does not
+// collapse allocated empty slices into nil slices (or vice versa).
+func TestNewPreservesNilnessOfZeroCapacityPayloads(t *testing.T) {
+	emptyAny := make([]any, 0)
+	emptyBytes := make([]byte, 0)
+	root := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1}
+	cycle := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1}
+	nilTable := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1, Objects: nil}
+	emptyTable := &lexer.BinaryObjectSequence{
+		TokenType: 129, TopLevelCount: 1, Objects: make([]lexer.BinaryObject, 0),
+	}
+	root.Objects = []lexer.BinaryObject{{
+		Type: 1,
+		Value: []any{
+			[]any(nil), emptyAny,
+			[]byte(nil), emptyBytes,
+			nilTable, emptyTable, cycle,
+		},
+	}}
+	cycle.Objects = []lexer.BinaryObject{{Type: 1, Value: root}}
+
+	roots := []*lexer.BinaryObjectSequence{root, cycle, nilTable, emptyTable}
+	permutations := [][4]int{
+		{0, 1, 2, 3}, {0, 1, 3, 2},
+		{1, 0, 2, 3}, {1, 0, 3, 2},
+		{2, 3, 0, 1}, {3, 2, 1, 0},
+	}
+	for _, order := range permutations {
+		tokens := make([]lexer.Token, len(order))
+		for i, index := range order {
+			tokens[i] = lexer.Token{Kind: lexer.BinaryObjectSequence, Value: roots[index]}
+		}
+		p := New(tokens)
+		var clones [4]*lexer.BinaryObjectSequence
+		for i, token := range p.tokens {
+			clones[order[i]], _ = token.Value.(*lexer.BinaryObjectSequence)
+		}
+		clonedRoot, clonedCycle := clones[0], clones[1]
+		clonedNilTable, clonedEmptyTable := clones[2], clones[3]
+		if clonedRoot == nil || clonedCycle == nil || clonedRoot == root || clonedCycle == cycle {
+			t.Fatalf("order %v did not detach cyclic roots", order)
+		}
+		if clonedNilTable == nil || clonedNilTable.Objects != nil {
+			t.Fatalf("order %v nil BOS table became %#v", order, clonedNilTable)
+		}
+		if clonedEmptyTable == nil || clonedEmptyTable.Objects == nil ||
+			len(clonedEmptyTable.Objects) != 0 || cap(clonedEmptyTable.Objects) != 0 {
+			t.Fatalf("order %v allocated empty BOS table changed: %#v", order, clonedEmptyTable)
+		}
+
+		values, ok := clonedRoot.Objects[0].Value.([]any)
+		if !ok || len(values) != 7 {
+			t.Fatalf("order %v root payload = %#v", order, clonedRoot.Objects[0].Value)
+		}
+		nilAny, ok := values[0].([]any)
+		if !ok || nilAny != nil {
+			t.Fatalf("order %v nil []any became %#v", order, values[0])
+		}
+		nonNilAny, ok := values[1].([]any)
+		if !ok || nonNilAny == nil || len(nonNilAny) != 0 || cap(nonNilAny) != 0 {
+			t.Fatalf("order %v allocated empty []any changed: %#v", order, values[1])
+		}
+		nilByte, ok := values[2].([]byte)
+		if !ok || nilByte != nil {
+			t.Fatalf("order %v nil []byte became %#v", order, values[2])
+		}
+		nonNilByte, ok := values[3].([]byte)
+		if !ok || nonNilByte == nil || len(nonNilByte) != 0 || cap(nonNilByte) != 0 {
+			t.Fatalf("order %v allocated empty []byte changed: %#v", order, values[3])
+		}
+		if values[4] != clonedNilTable || values[5] != clonedEmptyTable || values[6] != clonedCycle {
+			t.Fatalf("order %v BOS references were not resolved to cloned roots: %#v", order, values[4:])
+		}
+		if clonedCycle.Objects[0].Value != clonedRoot {
+			t.Fatalf("order %v cyclic back-reference = %#v, want cloned root", order, clonedCycle.Objects[0].Value)
+		}
+
+		other := New(tokens)
+		otherRoot := other.tokens[indexOfRoot(order)].Value.(*lexer.BinaryObjectSequence)
+		otherValues := otherRoot.Objects[0].Value.([]any)
+		if otherRoot == clonedRoot || otherValues[6] == clonedCycle {
+			t.Fatalf("order %v independent Parser shares cloned graph", order)
+		}
+	}
+}
+
+func indexOfRoot(order [4]int) int {
+	for i, index := range order {
+		if index == 0 {
+			return i
+		}
+	}
+	return -1
+}
