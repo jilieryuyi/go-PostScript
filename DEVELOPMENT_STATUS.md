@@ -1610,3 +1610,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-ast-executable-invariants-increment-710.md`.
 - Test commit: `e968e256fcffd76afa8332723563ada0b78b37d9`.
+
+
+## Increment 711 — Arbitrary token stream parser state convergence
+- [x] Extended existing `FuzzParserArbitraryTokenStreams` in `parser/parser_test.go`.
+- [x] Successful parses assert cursor equals token count, including EOF.
+- [x] Both successful and failed parses assert composite depth returns to zero.
+- [x] No production changes, no new test file, and no duplicate EOF fuzz target.
+- [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-state-convergence-increment-711.md`.
+- Test commit: `e3f021bef12ac4665822104aa90e9d3869ec87da`.
