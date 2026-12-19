@@ -5138,3 +5138,17 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；当前没有执行结果。
 - [ ] 检查 Increment 1131 Go CI 与 Runner Diagnostic 日志。
 - 测试提交：`13f681396f13b9b23ca973b3cc503850d2fc0c08`、`ad483ad344a1c2bfcbf9745a1cf9751999c4c416`。
+
+
+## Increment 1133 — Resolver 修改下跨 Token 共享递归图隔离
+- **状态：回归测试已扩展并提交；执行验证与 CI 待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-resolver-cross-token-shared-graph-increment-1133.md`。
+- [x] 扩展现有 Resolver 隔离测试，仍集中在 `parser/parser_test.go`。
+- [x] 新增独立 peer BOS Token，其 payload 指向首个 BOS Token 也引用的调用方 sibling wrapper。
+- [x] 验证 Parser 构造阶段让 peer Token 与首个 Token 的快照共享同一组脱离调用方存储的递归容器和嵌套 BOS 对象。
+- [x] 保留 Resolver 对调用方 BOS 数据及两个 wrapper 的修改，并验证快照身份关系不受影响。
+- [x] 验证 Parse 产生三个顶层 BOS 根节点、后续嵌套整数仍保持原值，缓存 Parse 行为稳定。
+- [x] 未修改生产代码。
+- [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；目前没有执行结果。
+- [ ] 复查 Go CI 与 Runner Diagnostic。
+- 测试提交：`d4b527b4f6891420c520b9f416ecbe816e6331e2`。
