@@ -2800,3 +2800,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+
+### 2026-12-19 — Increment 849: BOS and ASCII top-level root interleaving
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-bos-ascii-root-order-increment-849.md`.
+- [x] Added `TestParseSourceInterleavesBOSAndASCIIRoots` to existing `parser/parser_test.go`; no additional test file.
+- [x] Verifies AST order for ASCII integer, BOS integer, and following ASCII literal name.
+- [x] Verifies the BOS-expanded node remains anchored at the BOS envelope start and the following literal name retains exact byte offset and line/column span.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
