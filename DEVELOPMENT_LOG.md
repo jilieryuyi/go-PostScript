@@ -68,3 +68,11 @@
 - Added TestValidateBinarySequenceMetadataSourceSpan to parser/parser_test.go for exact, short, and long spans; negative start and reversed offsets; and all-zero synthetic source positions. Error cases verify the declared-size/source-span diagnostic.
 - No production changes or new test files. Commit: 607c9161b3e3be28cf0bc22bc5f7060549232f59.
 - Go CI #3148 has no allocated jobs; Runner Diagnostic #2762 remains queued without steps/logs. No test or coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1054: BOS source-span preflight side-effect guard
+
+- Archived plan: docs/plans/2026-12-20-parser-bos-preflight-side-effect-increment-1054.md.
+- Added TestParseBOSSourceSpanMismatchPreventsResolverSideEffects in parser/parser_test.go. The public Parse path must reject a valid-record-size BOS whose source span disagrees with TotalSize before Resolver callbacks; the test also checks diagnostic position, rollback, and cached error behavior.
+- No production changes or new test files. Commits: f37e0ae8cdfd50a2c0069b68f36c31cf1f7adef6, 1f61e729924eb2c841600f7b60f0f62aeb2c9bf7.
+- CI validation pending; no test or coverage pass is claimed.
