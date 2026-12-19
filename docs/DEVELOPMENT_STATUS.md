@@ -6203,3 +6203,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI runs 50419181706 (Go CI) and 50419181830 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-access-stack-boundaries-increment-532.md.
 - Test commit: 8ddc1cae837e2c345b6258f5390ca263306e29e2.
+
+
+## Increment 533 — dictionary-stack lookup barriers and lower-scope updates
+- [x] Added TestDictionaryStackLookupBarriersAreConsistentAcrossLoadWhereAndStore to vm/vm_test.go.
+- [x] ReadOnly upper dictionary with a missing key permits load/where to reach the lower definition; store updates that lower definition without shadowing.
+- [x] ExecuteOnly and NoAccess upper dictionaries block load, where, and store; lower-scope fallback is not allowed across unreadable dictionaries.
+- [x] Failed operations preserve operand order/content, dictionary-stack depth, and lower dictionary values.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [x] CI runs 50419610852 (Go CI) and 50419610853 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
+- Plan: docs/plans/2026-12-19-dictionary-stack-lookup-barriers-increment-533.md.
+- Test commit: f14146859cbcbdb2518d8bfec0a9ce5cc7f034c3.
