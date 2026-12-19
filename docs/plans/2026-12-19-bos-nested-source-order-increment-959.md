@@ -21,9 +21,9 @@ CI #2521 (commit `298f917`) no longer reports the prior nested-EOF, atom payload
 
 - [x] Inspect CI #2521 and identify the remaining BOS fixture/diagnostic patterns.
 - [x] Archive plan before implementation.
-- [ ] Correct reference diagnostic expectations.
-- [ ] Correct nested composite, interleaving, and deep BOS source positions.
-- [ ] Update plan/status/log and inspect next CI.
+- [x] Aligned direct binaryObjectNode negative-offset expectation with its dedicated diagnostic and sequence-preflight expectations with the generic out-of-sequence diagnostic.
+- [x] Corrected inner-to-outer closing-token positions for nested Array/Procedure/Dictionary/Mixed composites; made ordinary BOS interleaving offsets monotonic; separated nested BOS offsets from opener offsets and ordered deep BOS closers by stream position.
+- [x] Updated development plan/status/log; CI is triggered by the deep BOS source-order commit.
 
 ## Acceptance
 
