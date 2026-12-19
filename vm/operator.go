@@ -2956,7 +2956,7 @@ func operatorSin(c *ExecutionContext) error      { return unaryNumericOperator(c
 func operatorCos(c *ExecutionContext) error      { return unaryNumericOperator(c, "cos") }
 
 // binaryNumericMathOperator implements PostScript binary numeric functions.
- // It validates both operands and the result before changing the operand stack.
+// It validates both operands and the result before changing the operand stack.
 func binaryNumericMathOperator(c *ExecutionContext, operator string) error {
 	if c == nil || c.OperandStack == nil {
 		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
