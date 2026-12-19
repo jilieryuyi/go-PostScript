@@ -26312,3 +26312,57 @@ func TestNewAppendIsolationForEmptyPayloadsAndRepeatedBOSRoots(t *testing.T) {
 		}
 	}
 }
+
+
+// TestParseSourceEveryRadixDigitValue verifies the complete source-to-AST
+// pipeline for every legal digit in every supported PostScript radix.
+func TestParseSourceEveryRadixDigitValue(t *testing.T) {
+	digit := func(value int, uppercase bool) byte {
+		if value < 10 {
+			return byte('0' + value)
+		}
+		b := byte('a' + value - 10)
+		if uppercase {
+			b -= 'a' - 'A'
+		}
+		return b
+	}
+	assertInteger := func(source string, want int64) {
+		t.Helper()
+		program, err := ParseSource([]byte(source))
+		if err != nil {
+			t.Fatalf("ParseSource(%q): %v", source, err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("ParseSource(%q) = %#v, want exactly one node", source, program)
+		}
+		node := program.Nodes[0]
+		if node.Kind != AtomNode || node.Token.Kind != lexer.Integer {
+			t.Fatalf("ParseSource(%q) node = %#v, want integer atom", source, node)
+		}
+		if got, ok := node.Token.Value.(int64); !ok || got != want {
+			t.Fatalf("ParseSource(%q) value = %#v (%T), want int64(%d)", source, node.Token.Value, node.Token.Value, want)
+		}
+		if node.Token.Text != source || node.Token.Start.Offset != 0 || node.Token.End.Offset != len(source) {
+			t.Fatalf("ParseSource(%q) token text/span = %q, %+v..%+v", source, node.Token.Text, node.Token.Start, node.Token.End)
+		}
+	}
+	for base := 2; base <= 36; base++ {
+		for value := 0; value < base; value++ {
+			source := fmt.Sprintf("%d#%c", base, digit(value, false))
+			t.Run(fmt.Sprintf("base-%02d/digit-%02d", base, value), func(t *testing.T) {
+				assertInteger(source, int64(value))
+			})
+			if value >= 10 {
+				upper := fmt.Sprintf("%d#%c", base, digit(value, true))
+				t.Run(fmt.Sprintf("base-%02d/digit-%02d-uppercase", base, value), func(t *testing.T) {
+					assertInteger(upper, int64(value))
+				})
+			}
+		}
+		multiDigit := fmt.Sprintf("%d#%c0", base, digit(base-1, false))
+		t.Run(fmt.Sprintf("base-%02d/multi-digit", base), func(t *testing.T) {
+			assertInteger(multiDigit, int64((base-1)*base))
+		})
+	}
+}
