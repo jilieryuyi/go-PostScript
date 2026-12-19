@@ -856,3 +856,10 @@ undefinedundefinedundefined
 - [x] Covers null, integer, real/fixed-point, boolean, and mark encodings, including reserved fields and numeric boundaries.
 - [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no pass or percentage is claimed.
 - [x] CI run 2686 and diagnostic run 2300 failed with no step summaries; job logs unavailable, cause undetermined.
+
+ 
+## Increment 841 — BOS undefined object type rejection
+- [x] Added fuzz coverage for undefined BOS object type codes in the existing Lexer test file.
+- [x] Covers reserved codes 7, 8, and 11–127 with executable-bit variants.
+- [ ] Runtime tests and Lexer/Parser coverage measurement remain pending; no pass or percentage is claimed.
+- [x] No push workflow run was returned for implementation commit `c37bc01001cdd2f04bfbb91a3806ffa9dd1b5e6f`.
