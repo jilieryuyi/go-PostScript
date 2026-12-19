@@ -5065,3 +5065,5 @@
 - Local gofmt and Go test commands were not run in this environment. No local test pass is claimed.
 - CI Go CI runs 50416890076, 50416901998, 50416914140, 50416933996 and Runner Diagnostic runs 50416889924, 50416901967, 50416914180, 50416933941 failed. Job steps were empty and log downloads returned BlobNotFound; root cause unknown. This does not block subsequent development.
 - Plan: docs/plans/2026-12-19-object-readonly-execution-permission-increment-525.md.
+
+- Follow-up correction: fixed the string fixture callback signature in the VM regression test (commit afea3ef083be31cc600397158e27efbc544faf93).
