@@ -5922,3 +5922,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Homogeneous-array and LiteralName expectations corrected.
 - [x] No new test files.
 - [ ] CI #3322 pending; validation not yet confirmed.
+
+
+## Increment 1215 — CI #3308 Parser gofmt follow-up
+- [x] Two remaining Parser test gofmt deviations fixed.
+- [x] CI #3308 diagnostics recorded: Lexer coverage 100.0%; Parser coverage unavailable due failed tests; three fuzz targets and vet passed; race failed on older cases.
+- [x] No new test files; module test organization retained.
+- [ ] CI #3323 pending; fresh full test/coverage validation not yet available.
