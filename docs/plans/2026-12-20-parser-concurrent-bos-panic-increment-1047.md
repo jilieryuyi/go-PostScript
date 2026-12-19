@@ -22,11 +22,11 @@ Extend BOS Resolver panic coverage from a single Parse caller to concurrent call
 
 - [x] Inspect current main, existing BOS panic coverage, Parse single-flight behavior, and latest CI state.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add the concurrent BOS panic regression to `parser/parser_test.go`.
-- [ ] Review goroutine synchronization and assertions for race-safe test behavior.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and the development log with exact commit and observed validation state.
+- [x] Add `TestParserConcurrentBOSMidResolutionPanicIsCached` to the existing `parser/parser_test.go` in commits `56cb968596f2ecfdd8131f2b84b2dab72de90a81` and `77ca018623dabff7fb21c393483693b683fbe0f6`.
+- [x] Review goroutine synchronization: the Resolver call ledger is mutex-protected, Parse callers synchronize through a start barrier and WaitGroup, and all results are checked against the same cached error.
+- [x] Update `docs/DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md` with exact commits and observed validation state.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and independent Lexer/Parser coverage gate when a functioning runner is available.
-- [ ] Inspect the new commit's Go CI and Runner Diagnostic jobs/logs; distinguish queued runner infrastructure from code failures.
+- [x] Inspect prior Go CI #3132 (`50518636073`): formatting check failed, test step skipped, coverage gate failed because tests were skipped, and race detector failed. Job steps were available but log download returned BlobNotFound; exact failing file/diagnostic is unavailable. The latest test commit `77ca018623dabff7fb21c393483693b683fbe0f6` has no associated workflow run at inspection time.
 
 ## Guardrails
 
@@ -34,3 +34,9 @@ Extend BOS Resolver panic coverage from a single Parse caller to concurrent call
 - Do not claim tests, race, vet, or coverage passed without execution evidence.
 - Pending or queued CI jobs are not test results.
 - CI infrastructure failures do not block the next development increment.
+
+
+## Validation observations
+
+- No local Go toolchain execution was performed through the GitHub editing connection; gofmt, focused tests, full suite, race, vet, and coverage remain unverified for Increment 1047.
+- The earlier Go CI run is not a validation of the new Increment 1047 commit. Its formatter failure and race failure remain unresolved because the job log blob is unavailable; tests were skipped and coverage failure is not an independent coverage result.
