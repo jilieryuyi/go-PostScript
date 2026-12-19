@@ -17,10 +17,10 @@ Verify that multiple source-less synthetic tokens interleaved between positioned
 ## Checklist
 - [x] Inspect existing token-stream preflight rules and current synthetic-token acceptance cases.
 - [x] Archive plan before implementation.
-- [ ] Add complete Parse/AST preservation and post-synthetic overlap regression in `parser/parser_test.go`.
-- [ ] Correct production code only if the new regression exposes a reproducible bug.
+- [x] Add complete Parse/AST preservation and post-synthetic overlap regression in `parser/parser_test.go`; assert ordered values/kinds, exact positioned spans, all-zero synthetic spans, and overlap rejection after multiple synthetic tokens.
+- [x] No production correction: code inspection confirms synthetic zero-position tokens are skipped without resetting the previous positioned end; the new positive and negative fixtures exercise both paths.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
-- [ ] Inspect current Go CI and Runner Diagnostic jobs/logs.
+- [x] Inspect latest available CI: no workflow run was returned for the final test commit `659b24d6e1fc0cd88c75c934e7757e7639deeda5`; Go CI #3069 (`50510647193`) remains pending with zero jobs and Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and results.
 
 ## Guardrails
