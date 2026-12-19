@@ -166,3 +166,12 @@
 - Updated the existing `lexer/lexer_test.go` test to assert Name(add), Integer(7), Integer(123), Integer(8), and EOF in order.
 - No production code change and no new test file. Test commit: `e35ebb2c812677eac2004dca272a16e0b0071dca`.
 - Focused/full test execution and CI verification remain pending; no pass is claimed.
+
+
+## 2026-12-20 — Increment 1064: encoded system-name resolver index fixture
+
+- Archived plan: `docs/plans/2026-12-20-lexer-system-name-resolver-index-increment-1064.md`.
+- CI #3155 diagnostic showed `TestLexEncodedSystemNamesWithResolver` expected `currentfile`, but the fixture supplied encoded system-name index 0, which correctly resolves to `add`. The resolver table maps `currentfile` at index 1.
+- Updated the existing test table to carry an explicit index and use index 1 for the executable-name case. No production change and no new test file.
+- Test commit: `ca490283ded3ad982bd6dfbe13796467c7bdc0bb`.
+- Verification remains pending CI; no pass is claimed.
