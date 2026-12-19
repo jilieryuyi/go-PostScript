@@ -2,15 +2,17 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Planned; implementation pending
+- Status: Implemented; CI status pending/unavailable; local validation unavailable
 - Module: vm
 - Scope: exercise concurrent registration of the same operator name while readers enumerate, query, and execute registry entries.
 - Rationale: the registry uses an RWMutex and promises concurrent-safe registration, lookup, enumeration, and execution. Existing coverage validates dynamic registration from an operator callback, but does not directly assert duplicate-registration arbitration under concurrent writers/readers.
 - Test placement: extend registry-focused tests in `vm/vm_test.go`; do not create a separate test file.
 - Acceptance criteria:
-  - [ ] Launch multiple concurrent registrations for one name and assert exactly one succeeds.
-  - [ ] Concurrent readers repeatedly call Has, Names, and Execute while registrations proceed.
-  - [ ] Verify the winning operator is callable and registry enumeration remains deterministic and duplicate-free.
-  - [ ] Verify invalid/duplicate registrations do not replace the winning implementation.
-  - [ ] Run formatting and Go tests where possible; report unavailable validation honestly.
-  - [ ] Record CI independently; CI failures do not block subsequent increments.
+  - [x] Launched 24 concurrent registrations for one name and asserted exactly one succeeds.
+  - [x] Eight concurrent readers repeatedly called Has, Names, and Execute while registrations proceeded.
+  - [x] Verified the winning operator is callable and registry enumeration remains sorted and duplicate-free.
+  - [x] Verified duplicate registration is rejected and the original winning implementation remains callable.
+  - [ ] GitHub Actions runs for this commit were not yet returned by the workflow-runs query at archive time; CI status is therefore pending/unavailable, not treated as passing. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
+  - [ ] GitHub Actions runs for this commit were not yet returned by the workflow-runs query at archive time; CI status is therefore pending/unavailable, not treated as passing. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
+
+- Test commit: `2332452b63b44cb718bb62f4b9d6f61da05c8e37`.
