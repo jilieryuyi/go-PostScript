@@ -4335,3 +4335,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Go CI #3198 (run 50528289445) cancelled after superseding push; Go CI #3199 (run 50528308164) pending with no jobs.
 - Runner Diagnostic #2813 (run 50528308133) queued; no logs.
 - No test pass is claimed.
+
+
+### 2026-12-20 — Increment 1094: mutual BOS cycle depth-counter overflow
+- [x] Inspect existing max-depth, mutual-cycle, shared-DAG and node-budget tests.
+- [x] Identify the missing edge: A -> B -> A where the closing reference carries depth-overflow state at math.MaxInt.
+- [x] Archive the incremental plan before changing tests.
+- [x] Add TestBinaryObjectNodeMutualCycleClosureCannotBypassDepthOverflow to parser/parser_test.go.
+- [x] Assert the overflow is reported before cycle-path short-circuit, source position is retained, node budget rolls back, and path marks are cleared.
+- [x] No production code changes and no new test file.
+- Plan: docs/plans/2026-12-20-parser-bos-mutual-cycle-depth-overflow-increment-1094.md.
+- Test commit: 8c83f99d509627245195b86c9d1b3dbd11f00e2a.
+- [ ] Run focused Parser tests and go test ./... when a runner is available.
+- [ ] Inspect CI logs and fix confirmed failures.
+- CI discovery immediately after test push returned no runs; Runner Diagnostic #2813 (run 50528308133) remained queued with no logs.
+- No test pass is claimed.
