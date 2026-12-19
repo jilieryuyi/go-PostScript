@@ -24530,7 +24530,7 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 		closeTexts := []string{"]", "}", ">>"}
 		tokens := make([]lexer.Token, 0, depth*3+3)
 		bosPosition := func(i int) lexer.Position {
-			return lexer.Position{Offset: 70 + i*30, Line: 1 + i*3, Column: 11}
+			return lexer.Position{Offset: 70 + i*40, Line: 1 + i*3, Column: 11}
 		}
 		appendBOS := func(i int) {
 			position := bosPosition(i)
@@ -24562,7 +24562,8 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 		}
 		for i := depth - 1; i >= 0; i-- {
 			kind := (rotation + i) % len(closeKinds)
-			position := lexer.Position{Offset: 900 + i*10, Line: 50 + i, Column: 2}
+			streamIndex := depth - 1 - i
+			position := lexer.Position{Offset: 900 + streamIndex*10, Line: 50 + streamIndex, Column: 2}
 			tokens = append(tokens, lexer.Token{Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position})
 		}
 		eof := lexer.Position{Offset: 1200, Line: 70, Column: 1}
@@ -24589,8 +24590,8 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 		if syntaxErr.Message != "maximum composite nesting depth exceeded" || syntaxErr.Position != failingPosition {
 			t.Fatalf("Parse() error = %#v, want depth error at %+v", syntaxErr, failingPosition)
 		}
-		if p.pos != 0 || p.depth != 0 {
-			t.Fatalf("parser state after nested BOS overflow = pos %d depth %d, want 0/0", p.pos, p.depth)
+		if p.pos != 1 || p.depth != 0 {
+			t.Fatalf("parser state after nested BOS overflow = pos %d depth %d, want 1/0 after the valid root BOS", p.pos, p.depth)
 		}
 		again, repeatedErr := p.Parse()
 		if again != nil || repeatedErr != err {
