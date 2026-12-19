@@ -7921,7 +7921,7 @@ func TestRepeatAndStoppedSchedulingOverflowPreservesOperands(t *testing.T) {
 			for index, want := range tt.operands {
 				got, peekErr := context.OperandStack.Peek(len(tt.operands) - 1 - index)
 				if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value || len(got.Children) != len(want.Children) {
-					t.Fatalf("operand %d after %s scheduling failure = %#v, %v; want %#v", index, got, tt.operator, peekErr, want)
+					t.Fatalf("operand %d after %s scheduling failure = %#v, %v; want %#v", index, tt.operator, got, peekErr, want)
 				}
 			}
 			if got := execution.Len(); got != 0 {
