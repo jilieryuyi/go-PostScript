@@ -30021,6 +30021,7 @@ func TestTopLevelBOSFailureCachesErrorAfterEarlierRoot(t *testing.T) {
 	second := &lexer.BinaryObjectSequence{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
 			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 902}},
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 99, Length: 1}},
 		},
