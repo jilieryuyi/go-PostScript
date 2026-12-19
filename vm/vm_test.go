@@ -16861,3 +16861,39 @@ func TestInterpreterSeesOperatorRegisteredDuringExecution(t *testing.T) {
 		t.Fatalf("mid-execution registration result = %#v, err = %v", got, err)
 	}
 }
+
+func TestOperatorRegistryRejectedRegistrationsDoNotChangeExistingEntry(t *testing.T) {
+	registry := NewOperatorRegistry()
+	const name = "increment-571-stable-registration"
+	if err := registry.Register(name, func(active *ExecutionContext) error {
+		return active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(571)})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register(name, func(active *ExecutionContext) error {
+		return active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(-1)})
+	}); err == nil {
+		t.Fatal("duplicate registration unexpectedly succeeded")
+	}
+	if err := registry.Register("", func(*ExecutionContext) error { return nil }); err == nil {
+		t.Fatal("empty-name registration unexpectedly succeeded")
+	}
+	if err := registry.Register("increment-571-nil-implementation", nil); err == nil {
+		t.Fatal("nil-implementation registration unexpectedly succeeded")
+	}
+	context, err := NewExecutionContext(4, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute(name, context); err != nil {
+		t.Fatal(err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(571) {
+		t.Fatalf("original operator after rejected registrations = %#v, err = %v", got, err)
+	}
+	names := registry.Names()
+	if len(names) != 1 || names[0] != name {
+		t.Fatalf("registry names after rejected registrations = %v", names)
+	}
+}
