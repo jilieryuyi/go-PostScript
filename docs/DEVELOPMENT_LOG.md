@@ -6307,3 +6307,5 @@
 - 计划：`docs/plans/2026-12-19-homogeneous-number-array-payload-fuzz-increment-699.md`。
 - Fuzz 测试提交：`798fbbd8cc10a1b3254a62c6ede530eaa3710337`；清理提交：`40561cf5e1d2b054ea5d183f438d821614943415`。
 - gofmt、Go tests、fuzz 执行、race、vet 和覆盖率尚未执行，不宣称通过。
+
+- CI 记录：Go CI Run `50448970552`（#2516）与 Runner Diagnostic Run `50448970503`（#2130）均 failure，Jobs API 的 steps 为空，无法判断原因；不宣称测试通过，CI 故障不阻塞后续开发。
