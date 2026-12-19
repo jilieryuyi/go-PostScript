@@ -36234,3 +36234,51 @@ func TestParseLaterBOSMetadataFailurePreventsEarlierResolverSideEffects(t *testi
 		t.Errorf("Resolver calls after cached failure = %d, want 0", resolverCalls)
 	}
 }
+
+func TestCompositeParserFailureRestoresNonZeroEntryState(t *testing.T) {
+	position := lexer.Position{Offset: 41, Line: 4, Column: 2}
+	tests := []struct {
+		name  string
+		open  lexer.Kind
+		close lexer.Kind
+	}{
+		{name: "array", open: lexer.ArrayStart, close: lexer.ArrayEnd},
+		{name: "procedure", open: lexer.ProcedureStart, close: lexer.ProcedureEnd},
+		{name: "dictionary", open: lexer.DictionaryStart, close: lexer.DictionaryEnd},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New([]lexer.Token{
+				{Kind: lexer.Integer, Value: int64(17), Start: position, End: position},
+				{Kind: tt.open, Start: position, End: position},
+				{Kind: lexer.Illegal, Start: position, End: position},
+				{Kind: tt.close, Start: position, End: position},
+				{Kind: lexer.EOF, Start: position, End: position},
+			})
+			if prefix, err := p.parseObject(); err != nil || prefix.Kind != AtomNode || p.pos != 1 {
+				t.Fatalf("prefix parse = (%#v, %v), cursor %d; want integer and cursor 1", prefix, err, p.pos)
+			}
+
+			const entryDepth = 2
+			p.depth = entryDepth
+			node, err := p.parseObject()
+			syntaxErr, ok := err.(*SyntaxError)
+			if err == nil || !ok {
+				t.Fatalf("composite parse = (%#v, %T %v), want *SyntaxError", node, err, err)
+			}
+			if syntaxErr.Message != "illegal token" || syntaxErr.Position != position {
+				t.Errorf("SyntaxError = %#v, want illegal token at %+v", syntaxErr, position)
+			}
+			if !reflect.DeepEqual(node, Node{}) {
+				t.Errorf("failed composite node = %#v, want zero Node", node)
+			}
+			if p.pos != 1 || p.depth != entryDepth {
+				t.Errorf("state after failed %s parse = cursor %d depth %d, want 1/%d", tt.name, p.pos, p.depth, entryDepth)
+			}
+			if current, ok := p.current(); !ok || current.Kind != tt.open {
+				t.Errorf("current token after rollback = %#v, ok=%v; want opener %v", current, ok, tt.open)
+			}
+		})
+	}
+}
