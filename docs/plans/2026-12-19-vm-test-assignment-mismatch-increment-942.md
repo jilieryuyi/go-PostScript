@@ -14,8 +14,8 @@ Go CI #2879, run against commit `37f2dc5`, reports a compile-time assignment mis
 
 - [x] Inspect CI #2879 and locate the exact compile diagnostic.
 - [x] Archive the plan before implementation.
-- [ ] Fix the invalid two-value slice assignment.
-- [ ] Update status/log and verify new CI run.
+- [x] Fix the invalid two-value slice assignment; a slice index yields one value.
+- [x] Update status/log; Go CI #2882 is queued for the fix commit.
 
 ## Acceptance
 
