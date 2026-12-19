@@ -8654,3 +8654,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Test organization remains one Lexer file and one Parser file.
 - Go CI `50545815023` remains Pending with zero jobs/artifacts; Runner Diagnostic `50544561171` remains Queued with no steps/logs.
 - Runtime tests, race, fuzz, vet, and both 100.0% coverage gates remain unverified.
+
+## Increment 1175 — Actions runner triage
+- Go CI `50545815023` remains Pending with zero jobs/artifacts; Runner Diagnostic `50544561171` remains Queued with one job that has not started.
+- Related cancelled Go CI runs have zero jobs; there is no failed job available for targeted rerun. Workflow concurrency is `cancel-in-progress: false`.
+- Existing Lexer nil receiver tests already cover `Next`, `All`, and nil `LexError.Error`; no duplicate test was added.
+- Local Go 1.23.2 is installed, but no checkout is present and `git clone` fails because `github.com` cannot be resolved.
+- Runtime tests, Race/Fuzz/Vet, and 100.0% Lexer/Parser coverage remain unverified. Manual workflow dispatch by an authorized operator is required.
