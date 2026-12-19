@@ -4739,3 +4739,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused parser tests, and full Go tests; executable verification remains pending.
 - [ ] Recheck Go CI and Runner Diagnostic jobs/logs.
 - Test commit: `0c59a057260606d2e66adb02aed63d7ca6e3de96`.
+
+
+### 2026-12-20 — Increment 1131: Resolver isolation for cyclic nested any payloads
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-resolver-cyclic-any-payload-increment-1131.md`.
+- [x] Extend the existing nested-BOS Resolver regression in `parser/parser_test.go`; no new test file.
+- [x] Make the caller-owned `[]any` wrapper contain the shared nested BOS pointer and a self-reference.
+- [x] During Resolver execution clear both caller wrapper slots and mutate the nested BOS scalar.
+- [x] Assert the detached Parser snapshot preserves the self-cycle and shared cloned BOS identity with the later Token; later AST still materializes the original scalar.
+- [x] Keep production code unchanged.
+- [ ] Run gofmt, focused parser tests, and full Go tests; execution remains unverified.
+- [ ] Recheck Increment 1130 Go CI and Runner Diagnostic jobs/logs.
+- Test commit: `b63d0723e60c890d8956aa4f78dd77d79076fea1`.
