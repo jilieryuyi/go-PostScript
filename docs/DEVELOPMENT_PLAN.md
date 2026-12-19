@@ -5729,3 +5729,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production code changes.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 787 — Binary executable flags, overlapping references, and envelope metadata
+
+- [x] Archived the plan before implementation.
+- [x] Added three fuzz targets to existing `parser/parser_test.go`; no new test file.
+- [x] Covered Name executable/literal selection, String executable bit, ImmediatelyEvaluatedName semantics, binary Array executable flag, and unresolved encoded system-name literalness.
+- [x] Covered partially overlapping array ranges and verified both materialized subtrees preserve shared record values.
+- [x] Covered TokenType, Tag, Executable, and TotalSize metadata preservation through the original token payload.
+- [x] Kept production code unchanged; tests only.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
