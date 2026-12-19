@@ -8543,10 +8543,7 @@ func TestEndRejectsCorruptedPermanentDictionaryBaseAtomically(t *testing.T) {
 			if err := context.DictionaryStack.Push(temporary); err != nil {
 				t.Fatal(err)
 			}
-			var before []*object.Dictionary
-				if context.DictionaryStack.values != nil {
-					before = append([]*object.Dictionary{}, context.DictionaryStack.values...)
-				}
+			before := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
 			if err := test.corrupt(context); err != nil {
 				t.Fatal(err)
 			}
@@ -10103,7 +10100,10 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 		for _, test := range tests {
 			t.Run(test.name, func(t *testing.T) {
 				context := test.makeContext(t)
-				before := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+				var before []*object.Dictionary
+				if context.DictionaryStack.values != nil {
+					before = append([]*object.Dictionary{}, context.DictionaryStack.values...)
+				}
 				if err := context.InitializeDictionaries(registry); err == nil {
 					t.Fatal("InitializeDictionaries unexpectedly succeeded")
 				}
