@@ -15602,3 +15602,119 @@ func FuzzBinaryObjectNodeSharedDeepBranchFailureIsolation(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBinaryObjectNodeSharedSubtreeDepthOrderParity verifies that sibling
+// traversal order does not alter a shared multi-level subtree, while each
+// entry path still observes its own maxDepth boundary.
+func FuzzBinaryObjectNodeSharedSubtreeDepthOrderParity(f *testing.F) {
+	for _, seed := range [][]byte{{0, 0, 0}, {1, 2, 3}, {17, 91, 203}, {255, 127, 64}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var data [3]byte
+		copy(data[:], input)
+		value := int64(data[0])*257 + int64(data[1])*263 + int64(data[2])
+		start := lexer.Position{Offset: 9300 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
+		end := lexer.Position{Offset: start.Offset + 47, Line: start.Line, Column: start.Column + 47}
+		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}}, // root -> shallow A, deep B
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}}, // A -> shared X
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // B -> P
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}}, // X -> Y
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}}, // P -> X
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}}, // Y -> scalar
+			{Type: 1, Value: value},
+		}}
+		path := map[int]bool{0: false, 1: false, 2: false, 3: false, 4: false, 5: false, 101: true, 102: false}
+		assertPath := func(label string) {
+			t.Helper()
+			if len(path) != 8 || path[0] || path[1] || path[2] || path[3] || path[4] || path[5] || !path[101] || path[102] {
+				t.Fatalf("%s path = %#v, want caller marks unchanged", label, path)
+			}
+		}
+		assertScalar := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != AtomNode || node.Token.Kind != lexer.Integer || node.Token.Value != value ||
+				node.Token.Start != start || node.Token.End != end {
+				t.Fatalf("%s = %#v, want integer %d with source positions", label, node, value)
+			}
+		}
+		assertY := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("%s = %#v, want Y with one scalar child", label, node)
+			}
+			assertScalar(node.Children[0], label+" scalar")
+		}
+		assertX := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("%s = %#v, want X with one Y child", label, node)
+			}
+			assertY(node.Children[0], label+" Y")
+		}
+
+		// A is visited first and fits maxDepth=4. B then reaches the same
+		// X→Y subtree one level deeper and must fail at Y.
+		_, err := binaryObjectNode(seq, 0, path, 1, start, end, 4)
+		if err == nil || !strings.Contains(err.Error(), "binary object nesting depth exceeded") ||
+			!strings.Contains(err.Error(), fmt.Sprintf("at %d:%d", start.Line, start.Column)) {
+			t.Fatalf("shallow-first root traversal error = %v, want depth error at %d:%d", err, start.Line, start.Column)
+		}
+		assertPath("after deep-second failure")
+
+		// The failed root must not poison a direct traversal of its deep branch.
+		deep, err := binaryObjectNode(seq, 2, path, 1, start, end, 4)
+		if err != nil {
+			t.Fatalf("deep branch retry from B: %v", err)
+		}
+		if deep.Kind != ArrayNode || len(deep.Children) != 1 {
+			t.Fatalf("B = %#v, want P child", deep)
+		}
+		p := deep.Children[0]
+		if p.Kind != ArrayNode || len(p.Children) != 1 {
+			t.Fatalf("B.P = %#v, want X child", p)
+		}
+		assertX(p.Children[0], "B.P.X")
+		assertPath("after deep branch retry")
+
+		// A full traversal succeeds when the deeper route is given one more
+		// level. Both independently expanded references must have X→Y shape.
+		root, err := binaryObjectNode(seq, 0, path, 1, start, end, 5)
+		if err != nil {
+			t.Fatalf("root retry at maxDepth=5: %v", err)
+		}
+		if root.Kind != ArrayNode || len(root.Children) != 2 {
+			t.Fatalf("root = %#v, want shallow and deep siblings", root)
+		}
+		a := root.Children[0]
+		if a.Kind != ArrayNode || len(a.Children) != 1 {
+			t.Fatalf("root.A = %#v, want X child", a)
+		}
+		assertX(a.Children[0], "root.A.X")
+		b := root.Children[1]
+		if b.Kind != ArrayNode || len(b.Children) != 1 || b.Children[0].Kind != ArrayNode ||
+			len(b.Children[0].Children) != 1 {
+			t.Fatalf("root.B = %#v, want P→X", b)
+		}
+		assertX(b.Children[0].Children[0], "root.B.P.X")
+		assertPath("after root retry")
+
+		// Enter shared X and Y directly after the parent traversals.
+		x, err := binaryObjectNode(seq, 3, path, 1, start, end, 2)
+		if err != nil {
+			t.Fatalf("direct X: %v", err)
+		}
+		assertX(x, "direct X")
+		y, err := binaryObjectNode(seq, 5, path, 1, start, end, 1)
+		if err != nil {
+			t.Fatalf("direct Y: %v", err)
+		}
+		assertY(y, "direct Y")
+		assertPath("after direct shared subtree roots")
+	})
+}
