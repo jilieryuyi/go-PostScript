@@ -508,3 +508,11 @@ undefinedundefinedundefined
 - [x] Covers direct entry into the same shared cycle from another root.
 - [x] Verifies finite cycle closure, preserved sibling order and leaf values, and traversal-path cleanup.
 - [ ] Runtime execution and coverage measurement remain unverified.
+
+
+### Increment 768 — BOS empty-reference parse failure atomicity
+
+- Added `FuzzParserBOSEmptyReferenceFailureAtomicity` to `parser/parser_test.go`.
+- Covers parse-level failure atomicity for multiple empty Type 9 roots, generated negative/beyond-end offsets, and non-zero parser entry cursors.
+- Verifies no partial Program escapes, exact BOS SyntaxError position, cursor/depth restoration, and cached error identity.
+- Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
