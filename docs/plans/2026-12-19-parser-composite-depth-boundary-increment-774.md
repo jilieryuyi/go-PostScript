@@ -7,11 +7,11 @@
 - [x] Assert successful boundary parses consume through EOF; over-depth failures report `maximum composite nesting depth exceeded` at the rejected opener/BOS token, return no partial Program, roll the cursor back to the outermost composite opener, restore depth, and preserve cached error identity.
 - [ ] Keep production code unchanged unless a reproducible defect is found.
 - [ ] Run gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; do not claim unexecuted checks passed.
-- [ ] Record Actions results independently; CI failures must not block the next increment.
+- [x] Recorded Actions results independently; Go CI and Runner Diagnostic both failed, with no step details/logs exposed. CI failures do not block the next increment.
 
 ## Completion
 
 - Status: implemented; runtime verification pending.
 - Branch: main.
-- Runtime verification: pending; no local Go execution was available in this workflow.
+- Runtime verification: pending; no local Go execution was available in this workflow. Go CI and Runner Diagnostic both failed; job step details/logs were unavailable.
 - Implementation commit: `9aa18908fe370c095ed6e334a0f4796273cd7f30`.
