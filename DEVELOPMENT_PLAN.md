@@ -5302,3 +5302,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect hosted runner logs and artifacts once jobs start.
 - Code commit: `39d94be443d930a6bbfaf8defc0b828ef2bf9936`.
 - Status: implementation complete; runtime validation pending.
+
+## Increment 1183 — ExecutionStack.Pop composite ownership
+- [x] Archived plan before implementation: `docs/plans/2026-12-20-execution-stack-pop-composite-ownership-increment-1183.md`.
+- [x] Extended existing `vm/vm_test.go` coverage: Pop must preserve a composite procedure's Identity/Children in the returned value and clear all backing capacity slots.
+- [x] No production code change and no additional test file.
+- [ ] Local formatting, focused VM tests, and full suite remain unexecuted/unverified.
+- [x] Go CI run `50548037833` targets code commit `35c260111a1b87662a52808f590e2bdd4801ab25` and is pending. Previous run `50547917639` remains pending with zero jobs.
+- [ ] Inspect runner output when available.
+- Code commit: `35c260111a1b87662a52808f590e2bdd4801ab25`.
+- Status: implementation complete; runtime validation pending.
