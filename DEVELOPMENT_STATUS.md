@@ -4352,3 +4352,8 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 修正增量 1074 计划描述，明确该测试原本已存在。
 - 代码清理提交：`afe0cdddc901a09617db10939a1cec20cd9c73d7`。
 - [ ] 尚未获得实际 Go 测试执行日志，不宣称通过。
+
+- 清理提交后的 Go CI #3175（run ID `50524840049`）已创建 `test` job，但仍 queued；Runner Diagnostic #2789（run ID `50524839986`）验证 job 也 queued，均无日志。
+- Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524840049
+- Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524839986
+- 源码静态核对：两个 nil receiver 测试函数各保留一份；此项不等同于 Go 编译/测试通过。
