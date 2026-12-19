@@ -962,6 +962,12 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 		if err := validateTokenSourceSpan(tok); err != nil {
 			return &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
+		if err := validatePositionCoordinates(tok.Start); err != nil {
+			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
+		if err := validatePositionCoordinates(tok.End); err != nil {
+			return &SyntaxError{Position: tok.End, Message: err.Error()}
+		}
 		positioned := tok.Start != (lexer.Position{}) || tok.End != (lexer.Position{})
 		if !positioned {
 			continue
@@ -972,10 +978,46 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 				Message: fmt.Sprintf("overlapping or out-of-order token source span: previous end offset %d, current start offset %d", previousEnd.Offset, tok.Start.Offset),
 			}
 		}
+		if hasSourceCoordinates(tok.Start) && hasSourceCoordinates(tok.End) &&
+			positionPrecedes(tok.End, tok.Start) {
+			return &SyntaxError{
+				Position: tok.End,
+				Message: fmt.Sprintf("token source coordinates move backward: start %d:%d, end %d:%d",
+					tok.Start.Line, tok.Start.Column, tok.End.Line, tok.End.Column),
+			}
+		}
+		if hasPrevious && hasSourceCoordinates(previousEnd) && hasSourceCoordinates(tok.Start) &&
+			positionPrecedes(tok.Start, previousEnd) {
+			return &SyntaxError{
+				Position: tok.Start,
+				Message: fmt.Sprintf("token source coordinates move backward: previous end %d:%d, current start %d:%d",
+					previousEnd.Line, previousEnd.Column, tok.Start.Line, tok.Start.Column),
+			}
+		}
 		previousEnd = tok.End
 		hasPrevious = true
 	}
 	return nil
+}
+
+// validatePositionCoordinates accepts either unspecified (0, 0) metadata or
+// complete one-based line/column coordinates.
+func validatePositionCoordinates(position lexer.Position) error {
+	if position.Line == 0 && position.Column == 0 {
+		return nil
+	}
+	if position.Line < 1 || position.Column < 1 {
+		return fmt.Errorf("invalid token source coordinates: line %d, column %d", position.Line, position.Column)
+	}
+	return nil
+}
+
+func hasSourceCoordinates(position lexer.Position) bool {
+	return position.Line > 0 && position.Column > 0
+}
+
+func positionPrecedes(left, right lexer.Position) bool {
+	return left.Line < right.Line || (left.Line == right.Line && left.Column < right.Column)
 }
 
 // validateTokenSourceSpan rejects negative byte offsets and reversed source spans.
