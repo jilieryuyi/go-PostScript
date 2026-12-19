@@ -11491,3 +11491,61 @@ func TestLexDecimalExponentOverflowAndMalformedClassification(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexDecimalExponentTokenSpansAcrossSeparators pins down source positions
+// for exponent-form reals separated by comments, tabs, CRLF, and LF.
+func TestLexDecimalExponentTokenSpansAcrossSeparators(t *testing.T) {
+	source := "% header\r\n1.25e+2\t-3E-2\n.5e1"
+	tests := []struct {
+		name       string
+		text       string
+		value      float64
+		start, end Position
+	}{
+		{
+			name: "after-crlf-comment", text: "1.25e+2", value: 125,
+			start: Position{Offset: 10, Line: 2, Column: 1},
+			end:   Position{Offset: 17, Line: 2, Column: 8},
+		},
+		{
+			name: "after-tab", text: "-3E-2", value: -0.03,
+			start: Position{Offset: 18, Line: 2, Column: 9},
+			end:   Position{Offset: 23, Line: 2, Column: 14},
+		},
+		{
+			name: "after-lf", text: ".5e1", value: 5,
+			start: Position{Offset: 24, Line: 3, Column: 1},
+			end:   Position{Offset: 28, Line: 3, Column: 5},
+		},
+	}
+
+	lexer := New([]byte(source))
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			token, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("Next() error = %v", err)
+			}
+			if token.Kind != Real || token.Text != tt.text {
+				t.Fatalf("token = %#v, want Real token text %q", token, tt.text)
+			}
+			got, ok := token.Value.(float64)
+			if !ok || math.Float64bits(got) != math.Float64bits(tt.value) {
+				t.Fatalf("token value = %#v (%T), want float64(%v)", token.Value, token.Value, tt.value)
+			}
+			if token.Start != tt.start || token.End != tt.end {
+				t.Fatalf("token span = [%+v, %+v), want [%+v, %+v)", token.Start, token.End, tt.start, tt.end)
+			}
+		})
+	}
+
+	eof, err := lexer.Next()
+	if err != nil {
+		t.Fatalf("Next() EOF error = %v", err)
+	}
+	wantEOF := Position{Offset: len(source), Line: 3, Column: 5}
+	if eof.Kind != EOF || eof.Start != wantEOF || eof.End != wantEOF {
+		t.Fatalf("EOF token = %#v, want stable EOF at %+v", eof, wantEOF)
+	}
+}
