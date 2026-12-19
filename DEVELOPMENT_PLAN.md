@@ -4027,3 +4027,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive `docs/plans/2026-12-20-parser-resolver-panic-message-assertion-increment-1061.md`.
 - [x] Updated the existing assertion in `parser/parser_test.go` to match `resolver panicked` without depending on punctuation.
 - [ ] Re-run Parser/full tests and CI after the change.
+
+
+### 2026-12-20 — Increment 1062: BOS empty-reference error classification
+- [x] Inspect CI #3155 Parser diagnostics and trace the mismatch to `TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries`.
+- [x] Confirm production validation distinguishes negative offset/length from a non-negative offset beyond the sequence.
+- [x] Archive `docs/plans/2026-12-20-parser-bos-empty-reference-error-classification-increment-1062.md`.
+- [ ] Split invalid offset cases into exact expected diagnostics in the existing `parser/parser_test.go`.
+- [ ] Re-run Parser tests and CI when a runner is available.
