@@ -21,7 +21,7 @@ Specify Parser behavior when externally supplied tokens mix complete line/column
 - [x] No production correction: existing validator treats (0,0) line/column as unspecified, keeps offset monotonicity active, and rejects half-specified pairs.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
 - [x] Inspect CI: no workflow run returned for test commit `0da30575abc7c8cde4fb18927396e7e6ced9117d`; Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
+- [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
 
 ## Guardrails
 - Keep Parser tests grouped in `parser/parser_test.go`.
