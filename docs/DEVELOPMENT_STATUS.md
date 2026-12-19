@@ -7899,3 +7899,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Fresh CI for `2c19cd6` pending; earlier Runner Diagnostic #2519 tests commit `64cbc22` and does not include this last patch.
 - No production code changed; no test files added.
 - Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-fixtures-increment-958.md`.
+
+
+## 2026-12-19 — Increment 958
+
+- [x] Removed unused `failingRootIndex` local flagged by Vet in unknown-token fuzz test.
+- [ ] CI pending for `298f917`.
+- CI #2519 showed remaining Lexer test failures and 99.4% Lexer statement coverage; Parser fuzz source-order/EOF/payload/cursor failures from earlier runs no longer appeared in the latest diagnostics.
