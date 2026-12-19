@@ -25,3 +25,9 @@ An evidence-based coverage gap is selected before adding tests or changing imple
 
 ## Status
 Source audit completed; no new test or production-code change was justified by the available evidence. Runtime validation and coverage measurement remain blocked by hosted-runner allocation.
+
+## Follow-up validation attempt
+- [x] Rechecked that the pending Go CI and Runner Diagnostic runs are tied to code commit `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`, not the later documentation-only HEAD.
+- [x] Confirmed the diagnostic workflow is also queued and has no started steps; there are no coverage artifacts.
+- [x] Attempted a fresh local shallow clone of `main` to run the Go checks independently; clone failed because this execution environment cannot resolve `github.com` (DNS lookup failure).
+- [ ] Local `gofmt`, tests, race, vet and coverage remain unrun. Do not mark them successful.
