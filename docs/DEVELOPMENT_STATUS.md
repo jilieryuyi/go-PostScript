@@ -8201,3 +8201,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Current-HEAD Go CI and Runner Diagnostic outcomes pending inspection.
 - Test commit: `2d80c6f39be690297ecb2e2f1570211ec4d1dc41`.
 - Plan: `docs/plans/2026-12-19-parser-bos-resolver-preflight-isolation-increment-975.md`.
+
+### Increment 974 — source-level BOS and failure-boundary follow-up
+
+- [x] Corrected ParseSource BOS wrapper assertions, including interleaved binary/ASCII roots, inline UTF-8 names/strings, nested arrays, and byte-order semantic comparison.
+- [x] Corrected Type 2 numeric tests: scale zero is IEEE-754 binary32; fixed-point matrix covers scales 1–31.
+- [x] Replaced the invalid `@` Illegal-token fixture with an unmatched closing delimiter, which the lexer actually emits as a structural token.
+- [x] Split malformed BOS source tests (Lexer LexError) from parser rollback/cache tests (synthetic token streams producing Parser SyntaxError).
+- [ ] Go CI #2986: formatting passed; full tests and coverage gate failed; race step still running at last observation.
+- [ ] Runner Diagnostic #2600 is queued; failure logs are not yet available.
