@@ -34739,3 +34739,61 @@ func TestParsePreservesFormFeedAndMixedNewlinePositionsInNestedComposites(t *tes
 		t.Errorf("trailing root = %#v, want integer 4 from token 7", trailing)
 	}
 }
+
+
+// TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState
+// ensures the FF comment boundary does not hide a crossed delimiter.
+func TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState(t *testing.T) {
+	source := "[{<< /k 1% comment\\f] >> }]"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lexer.All() error = %v", err)
+	}
+	offendingIndex := -1
+	for i, token := range tokens {
+		if token.Kind == lexer.ArrayEnd {
+			offendingIndex = i
+			break
+		}
+	}
+	if offendingIndex < 0 {
+		t.Fatalf("lexer tokens contain no ArrayEnd: %#v", tokens)
+	}
+	offending := tokens[offendingIndex]
+	if offending.Text != "]" {
+		t.Fatalf("offending token text = %q, want ]", offending.Text)
+	}
+	if offending.Start.Offset != strings.Index(source, "]") {
+		t.Errorf("offending token offset = %d, want first ] at %d",
+			offending.Start.Offset, strings.Index(source, "]"))
+	}
+
+	p := New(tokens)
+	program, firstErr := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil for mismatched nested closer", program)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+	}
+	if syntaxErr.Message != "mismatched closing delimiter ]" {
+		t.Errorf("error message = %q, want mismatched closing delimiter ]", syntaxErr.Message)
+	}
+	if syntaxErr.Position != offending.Start {
+		t.Errorf("error position = %+v, want offending closer start %+v",
+			syntaxErr.Position, offending.Start)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state after failure = cursor %d depth %d, want 0/0", p.pos, p.depth)
+	}
+
+	repeatedProgram, repeatedErr := p.Parse()
+	if repeatedProgram != nil || repeatedErr != firstErr {
+		t.Errorf("repeated Parse() = (%#v, %v), want (nil, cached %v)",
+			repeatedProgram, repeatedErr, firstErr)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state after cached failure = cursor %d depth %d, want 0/0", p.pos, p.depth)
+	}
+}
