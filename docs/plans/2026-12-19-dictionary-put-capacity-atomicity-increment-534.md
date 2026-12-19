@@ -30,4 +30,4 @@ Only commands actually executed may be marked passed. Record unavailable local e
 - Reused existing tests for store capacity failure, where overflow, and load lookup failure; no duplicates added.
 - No production changes and no new test files.
 - Local gofmt, `go test ./vm`, and `go test ./...` were not executed through this environment; no pass is claimed.
-- CI status pending.
+- Go CI Run `50419882499` and Runner Diagnostic Run `50419882509` both completed with failure; their jobs exposed empty step lists, so root cause remains unavailable.
