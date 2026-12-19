@@ -5300,11 +5300,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ### Increment 647 — BOS offset arithmetic and integer-boundary validation
 
-- [ ] Test maximum unsigned 32-bit name/string offsets with non-empty data lengths.
-- [ ] Test maximum positive signed name length and maximum unsigned string length.
-- [ ] Test maximum aligned array offset and maximum array length.
-- [ ] Cover four BOS encodings with normal and extended headers.
-- [ ] Assert stable error positions and header-boundary cursor recovery; reject overflow/wraparound.
-- [ ] Preserve exact end-exclusive character-data boundaries.
-- [ ] Extend `lexer/lexer_test.go` only; no new test file unless a production defect requires a separate fixture.
-- [ ] Run gofmt and Go tests if a runner is available; report unexecuted checks honestly.
+- [x] Added `TestLexBinaryObjectSequenceMaximumOffsetAndLengthGuards`: maximum uint32 name/string offsets, maximum positive signed name length, maximum uint16 string/array length, and maximum aligned array offset.
+- [x] Covered four BOS encodings × normal/extended headers (24 malformed-input combinations).
+- [x] Asserted specific bounds diagnostics, BOS-start LexError Position, and cursor at the 4-/8-byte header boundary.
+- [x] Added `TestLexBinaryObjectSequenceCharacterDataExactEndBoundary` for name and string data ending exactly at payload end across all four encodings.
+- [x] Tests remain in `lexer/lexer_test.go`; no production changes or additional test files.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- [x] CI queried: Runner Diagnostic run `50441115093`, job `155637363042` failed without step details/log URL; root cause unknown. No combined status checks returned.
+- [x] Archived result in plan, status, and log.
+- Test commit: `2607c946449f1488e78661fcc5d93a1404a4c22e`.
