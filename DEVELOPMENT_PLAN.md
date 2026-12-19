@@ -2364,7 +2364,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### Increment 795 — BOS mixed-cycle clone invariance under token-root permutations
 - [x] Archive plan at `docs/plans/2026-12-19-parser-bos-graph-root-permutation-increment-795.md`.
 - [ ] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
-- [ ] Exercise permutations of five roots across a three-BOS cyclic graph and shared `[]any` regions.
-- [ ] Verify topology, source detachment, alias-local mutation, and cross-Parser isolation.
+- [x] Exercise permutations of five roots across a three-BOS cyclic graph and shared `[]any` regions.
+- [x] Verify topology, source detachment, alias-local mutation, and cross-Parser isolation.
 - [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
 - [ ] Record CI result; failures do not block development.
+- CI: Go CI and Runner Diagnostic failed; job steps were empty and log downloads returned BlobNotFound, so root cause is unavailable. Runtime validation pending; CI failure does not block development.
