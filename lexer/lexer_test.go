@@ -11959,3 +11959,106 @@ func FuzzBOSArrayReferenceGraphBoundaries(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBOSScalarObjectFieldInvariants exercises reserved-field rules and
+// numeric decoding for the scalar BOS object types.
+func FuzzBOSScalarObjectFieldInvariants(f *testing.F) {
+	f.Add(byte(128), byte(0), false, uint16(0), uint32(0))
+	f.Add(byte(129), byte(1), true, uint16(0), uint32(0x80000000))
+	f.Add(byte(130), byte(2), false, uint16(0), uint32(0x7fc00001))
+	f.Add(byte(131), byte(2), true, uint16(31), uint32(0xffffffff))
+	f.Add(byte(128), byte(4), false, uint16(0), uint32(1))
+	f.Add(byte(129), byte(4), true, uint16(0), uint32(2))
+	f.Add(byte(130), byte(10), false, uint16(0), uint32(0))
+	f.Add(byte(131), byte(10), true, uint16(1), uint32(0))
+
+	f.Fuzz(func(t *testing.T, tokenType, objectType byte, executable bool, length uint16, rawValue uint32) {
+		if tokenType < 128 || tokenType > 131 {
+			tokenType = 128 + tokenType%4
+		}
+		switch objectType % 5 {
+		case 0:
+			objectType = 0
+		case 1:
+			objectType = 1
+		case 2:
+			objectType = 2
+		case 3:
+			objectType = 4
+		case 4:
+			objectType = 10
+		}
+		recordType := objectType
+		if executable {
+			recordType |= 0x80
+		}
+		little := tokenType == 129 || tokenType == 131
+		payload := bosObject(recordType, length, rawValue, little)
+
+		valid := false
+		switch objectType {
+		case 0, 10:
+			valid = length == 0 && rawValue == 0
+		case 1:
+			valid = length == 0
+		case 2:
+			valid = length <= 31
+		case 4:
+			valid = length == 0 && rawValue <= 1
+		}
+		sequence, err := decodeBinaryObjectSequence(tokenType, 1, 4+len(payload), payload, little, nil)
+		if !valid {
+			if err == nil {
+				t.Fatalf("accepted invalid scalar fields: type=%d length=%d value=%#x", objectType, length, rawValue)
+			}
+			return
+		}
+		if err != nil {
+			t.Fatalf("rejected valid scalar fields: type=%d length=%d value=%#x: %v", objectType, length, rawValue, err)
+		}
+		if sequence == nil || len(sequence.Objects) != 1 {
+			t.Fatalf("successful scalar decode returned incomplete sequence: %#v", sequence)
+		}
+		object := sequence.Objects[0]
+		if object.Type != objectType || object.Executable != executable || object.Length != length {
+			t.Fatalf("decoded metadata = %+v, want type=%d executable=%t length=%d", object, objectType, executable, length)
+		}
+		switch objectType {
+		case 0, 10:
+			if object.Value != nil {
+				t.Fatalf("null/mark value = %#v, want nil", object.Value)
+			}
+		case 1:
+			if got, ok := object.Value.(int64); !ok || got != int64(int32(rawValue)) {
+				t.Fatalf("integer value = %#v, want signed %d", object.Value, int32(rawValue))
+			}
+		case 2:
+			got, ok := object.Value.(float64)
+			if !ok {
+				t.Fatalf("real value type = %T, want float64", object.Value)
+			}
+			var want float64
+			if length == 0 {
+				bits := rawValue
+				if tokenType == 130 || tokenType == 131 {
+					bits = binary.NativeEndian.Uint32(payload[4:8])
+				}
+				want = float64(math.Float32frombits(bits))
+			} else {
+				want = math.Ldexp(float64(int32(rawValue)), -int(length))
+			}
+			if math.IsNaN(want) {
+				if !math.IsNaN(got) {
+					t.Fatalf("real value = %v, want NaN", got)
+				}
+			} else if got != want {
+				t.Fatalf("real value = %v, want %v", got, want)
+			}
+		case 4:
+			if got, ok := object.Value.(bool); !ok || got != (rawValue == 1) {
+				t.Fatalf("boolean value = %#v, want %t", object.Value, rawValue == 1)
+			}
+		}
+	})
+}
