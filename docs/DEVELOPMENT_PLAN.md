@@ -5487,3 +5487,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Preserved structural-only Dictionary parsing semantics; reused `parser/parser_test.go`.
 - [x] Archived plan: `docs/plans/2026-12-19-nested-dictionary-diagnostics-increment-724.md`.
 - [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+
+
+### Increment 725 — deep Dictionary nesting and recovery
+
+- [x] Added deeply interleaved Dictionary/Array/Procedure/Dictionary structure assertions and a second nested branch.
+- [x] Verified subsequent top-level parsing after successful deep nesting.
+- [x] Verified exact mixed-newline diagnostic position for a deep mismatched closer.
+- [x] Verified non-zero outer Dictionary rollback, depth restoration, and caller-directed recovery.
+- [x] Archived plan: `docs/plans/2026-12-19-deep-dictionary-nesting-recovery-increment-725.md`.
+- [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.

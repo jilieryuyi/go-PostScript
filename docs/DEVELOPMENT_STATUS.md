@@ -6900,3 +6900,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
 - CI pending; independent development continues.
 - Plan: `docs/plans/2026-12-19-nested-dictionary-diagnostics-increment-724.md`.
+
+
+## Increment 725 — deep Dictionary nesting and recovery
+- [x] Added deep interleaved Dictionary/Array/Procedure nesting structure coverage.
+- [x] Added nested mismatch diagnostics with mixed line endings and exact source position.
+- [x] Added non-zero rollback/depth checks and explicit caller recovery to a following object.
+- [x] No production changes or new test files.
+- [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
+- CI pending; independent development continues.
+- Plan: `docs/plans/2026-12-19-deep-dictionary-nesting-recovery-increment-725.md`.

@@ -18030,3 +18030,109 @@ func TestNestedDictionaryDiagnosticsPreserveInnerFailureAndOuterEOFPositions(t *
 		}
 	})
 }
+
+
+// TestDeepDictionaryNestingPreservesStructureAndRecoversAfterFailure verifies
+// deeply interleaved dictionary composites, exact nested diagnostics, rollback
+// to a non-zero entry cursor, and caller-directed recovery.
+func TestDeepDictionaryNestingPreservesStructureAndRecoversAfterFailure(t *testing.T) {
+	t.Run("successful interleaved composites retain structure and following object", func(t *testing.T) {
+		source := "17\r\n<< /a [1\n{2\r\n<< /deep 3 >>\n} ] /b << /c [4] >> >>\n99"
+		tokens, err := lexer.New([]byte(source)).All()
+		if err != nil {
+			t.Fatalf("lex source: %v", err)
+		}
+		p := New(tokens)
+		prefix, err := p.parseObject()
+		if err != nil || prefix.Kind != AtomNode || prefix.Token.Value != int64(17) {
+			t.Fatalf("prefix = (%#v, %v), want integer 17", prefix, err)
+		}
+		dictionary, err := p.parseObject()
+		if err != nil {
+			t.Fatalf("parse nested dictionary: %v", err)
+		}
+		if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 4 {
+			t.Fatalf("dictionary structure = %#v, want four ordered operands", dictionary)
+		}
+		if dictionary.Children[1].Kind != ArrayNode ||
+			dictionary.Children[1].Children[1].Kind != ProcedureNode ||
+			dictionary.Children[1].Children[1].Children[1].Kind != DictionaryNode {
+			t.Fatalf("deeply nested operand kinds are incorrect: %#v", dictionary.Children[1])
+		}
+		if dictionary.Children[3].Kind != DictionaryNode ||
+			len(dictionary.Children[3].Children) != 2 ||
+			dictionary.Children[3].Children[1].Kind != ArrayNode {
+			t.Fatalf("second nested dictionary structure is incorrect: %#v", dictionary.Children[3])
+		}
+		following, err := p.parseObject()
+		if err != nil || following.Kind != AtomNode || following.Token.Value != int64(99) {
+			t.Fatalf("following object = (%#v, %v), want integer 99", following, err)
+		}
+		if p.depth != 0 || p.pos != len(tokens)-1 {
+			t.Fatalf("final parser state = cursor %d depth %d, want %d/0", p.pos, p.depth, len(tokens)-1)
+		}
+	})
+
+	t.Run("deep nested mismatch reports source and rolls back for recovery", func(t *testing.T) {
+		source := "17\r\n<< /a [1\n{2\r\n<< /deep 3 ] >> } ] >>\n99"
+		tokens, err := lexer.New([]byte(source)).All()
+		if err != nil {
+			t.Fatalf("lex source: %v", err)
+		}
+		p := New(tokens)
+		if _, err := p.parseObject(); err != nil {
+			t.Fatalf("parse prefix: %v", err)
+		}
+		entry := p.pos
+		_, err = p.parseObject()
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("nested parse error = %T (%v), want *SyntaxError", err, err)
+		}
+		offset := strings.Index(source, "]")
+		wantPosition := lexer.Position{Offset: offset, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			switch source[i] {
+			case '\r':
+				wantPosition.Line++
+				wantPosition.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			case '\n':
+				wantPosition.Line++
+				wantPosition.Column = 1
+			default:
+				wantPosition.Column++
+			}
+		}
+		if syntaxErr.Message != "mismatched closing delimiter ArrayEnd" {
+			t.Errorf("error message = %q, want mismatched ArrayEnd", syntaxErr.Message)
+		}
+		if syntaxErr.Position != wantPosition {
+			t.Errorf("error position = %+v, want offending closer %+v", syntaxErr.Position, wantPosition)
+		}
+		if p.pos != entry || p.depth != 0 {
+			t.Fatalf("state after failure = cursor %d depth %d, want %d/0", p.pos, p.depth, entry)
+		}
+		if current, ok := p.current(); !ok || current.Kind != lexer.DictionaryStart {
+			t.Fatalf("current token after rollback = %#v, %v; want outer DictionaryStart", current, ok)
+		}
+
+		// Skip the malformed dictionary range explicitly and prove the parser
+		// can continue with an independent top-level object.
+		for p.pos < len(tokens) {
+			if tokens[p.pos].Kind == lexer.Integer && tokens[p.pos].Value == int64(99) {
+				break
+			}
+			p.pos++
+		}
+		recovered, err := p.parseObject()
+		if err != nil || recovered.Kind != AtomNode || recovered.Token.Value != int64(99) {
+			t.Fatalf("parse after caller skip = (%#v, %v), want integer 99", recovered, err)
+		}
+		if p.depth != 0 {
+			t.Fatalf("depth after recovery = %d, want 0", p.depth)
+		}
+	})
+}
