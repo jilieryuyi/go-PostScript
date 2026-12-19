@@ -5237,3 +5237,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified CI Go version selection matches `go.mod`; module test files remain consolidated.
 - [ ] Obtain real CI runner output; current Go CI is Pending with no jobs/artifacts, diagnostic run remains Queued.
 - [ ] Verify tests, race, fuzz, vet, and 100.0% Lexer/Parser statement coverage.
+
+## Increment 1175 — stale Actions run triage
+- [x] Archived the triage plan under `docs/plans/`.
+- [x] Rechecked pending/queued/cancelled Actions runs; no runnable or rerunnable job is available.
+- [x] Audited CI concurrency and existing nil-receiver tests; no speculative or duplicate source/test change.
+- [x] Confirmed local execution is blocked by missing checkout and GitHub DNS resolution failure.
+- [ ] Authorized operator manually dispatches Go CI on `main`; inspect actual logs and artifacts.
+- [ ] Resume coverage-driven implementation and verify both 100.0% gates.
