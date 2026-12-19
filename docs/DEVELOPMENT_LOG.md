@@ -6194,7 +6194,7 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-shared-bos-array-range-isolation-fuzz-increment-680.md`.
 - Test commit: `751304409bc13897420e247107f454ffacaca241`.
-- Push workflow lookup returned no workflow runs; CI does not block continued development.
+- Go CI run 2487 failed in job `test`; fetching the job log returned HTTP 404, so the cause is unknown. Runner Diagnostic run 2101 was queued at lookup time. CI failure does not block continued development.
 
 
 ## 2026-12-19 — Shared BOS cycle depth boundary fuzz increment 681
