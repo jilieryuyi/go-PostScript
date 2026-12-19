@@ -12206,8 +12206,8 @@ func TestParseSourceBOSInsideProcedurePreservesSiblingOrder(t *testing.T) {
 	if last.Kind != AtomNode || last.Token.Kind != lexer.Integer || last.Token.Value != int64(9) {
 		t.Errorf("last Procedure child = %#v, want integer 9", last)
 	}
-	if procedure.Executable != false {
-		t.Errorf("Procedure executable flag = %v, want false", procedure.Executable)
+	if !procedure.Executable {
+		t.Errorf("Procedure executable flag = %v, want true", procedure.Executable)
 	}
 }
 
