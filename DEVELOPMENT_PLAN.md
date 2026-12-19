@@ -1225,3 +1225,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, go test ./lexer, go test ./..., active fuzzing, and coverage were not executed; no pass or coverage result is claimed.
 - CI lookup for test commit f81aa815dad8f66556f29835676f576764d81bdb returned no push workflow runs or status checks; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-reference-field-fuzz-increment-659.md.
+
+
+### 2026-12-19 — Increment 660: BOS public API fuzz parity
+- [x] Archived the plan before implementation.
+- [x] Added bounded arbitrary-input fuzzing for public `All()` and repeated `Next()` APIs.
+- [x] Added empty, truncated, malformed-record, valid BOS, extended-header, and trailing-token seeds.
+- [x] Covered BOS encodings 128–131 and normal/extended headers.
+- [x] Compared complete successful token streams including EOF; compared lexical error positions/messages on failure.
+- [x] Reused `lexer/lexer_test.go`; no extra test file or production change.
+- [ ] Local formatting, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
+- CI lookup for test commit `a52d58da48add926bd99051a325d4811ee1bc80d` currently returns no push workflow runs.
+- Plan: `docs/plans/2026-12-19-bos-public-api-fuzz-parity-increment-660.md`.
