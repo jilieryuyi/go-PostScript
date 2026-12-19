@@ -9078,3 +9078,150 @@ func TestLexBinaryObjectSequenceArrayReferenceTargetInvariants(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceHeaderLengthAndCursorBoundaries(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"bos", 128, false},
+		{"bos-low-order", 129, true},
+		{"bos-native-real", 130, false},
+		{"bos-low-order-native-real", 131, true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			put16 := func(dst []byte, value uint16) {
+				if encoding.little {
+					binary.LittleEndian.PutUint16(dst, value)
+				} else {
+					binary.BigEndian.PutUint16(dst, value)
+				}
+			}
+			put32 := func(dst []byte, value uint32) {
+				if encoding.little {
+					binary.LittleEndian.PutUint32(dst, value)
+				} else {
+					binary.BigEndian.PutUint32(dst, value)
+				}
+			}
+
+			t.Run("normal declared size equals header", func(t *testing.T) {
+				source := []byte{encoding.tokenType, 1, 0, 4}
+				if encoding.little {
+					source[2], source[3] = 4, 0
+				}
+				l := New(source)
+				_, err := l.Next()
+				if err == nil || !strings.Contains(err.Error(), "top-level object count exceeds sequence bounds") {
+					t.Fatalf("Next() error = %v, want empty normal sequence rejection", err)
+				}
+				if l.off != 4 {
+					t.Fatalf("cursor = %d, want 4 after consuming normal header", l.off)
+				}
+			})
+
+			t.Run("extended declared size equals header", func(t *testing.T) {
+				source := make([]byte, 8)
+				source[0], source[1] = encoding.tokenType, 0
+				put16(source[2:4], 1)
+				put32(source[4:8], 8)
+				l := New(source)
+				_, err := l.Next()
+				if err == nil || !strings.Contains(err.Error(), "top-level object count exceeds sequence bounds") {
+					t.Fatalf("Next() error = %v, want empty extended sequence rejection", err)
+				}
+				if l.off != 8 {
+					t.Fatalf("cursor = %d, want 8 after consuming extended header", l.off)
+				}
+			})
+
+			t.Run("normal header truncation leaves incomplete header unread", func(t *testing.T) {
+				source := []byte{encoding.tokenType, 1}
+				l := New(source)
+				_, err := l.Next()
+				if err == nil || !strings.Contains(err.Error(), "truncated header: need 3 bytes") {
+					t.Fatalf("Next() error = %v, want truncated normal header", err)
+				}
+				if l.off != 1 {
+					t.Fatalf("cursor = %d, want 1 after introducer only", l.off)
+				}
+			})
+
+			t.Run("extended header truncation preserves partial extended field", func(t *testing.T) {
+				source := []byte{encoding.tokenType, 0, 0, 1, 0, 0}
+				l := New(source)
+				_, err := l.Next()
+				if err == nil || !strings.Contains(err.Error(), "truncated header: need 4 bytes") {
+					t.Fatalf("Next() error = %v, want truncated extended header", err)
+				}
+				if l.off != 4 {
+					t.Fatalf("cursor = %d, want 4 after normal prefix", l.off)
+				}
+			})
+
+			t.Run("truncated payload stops at payload start", func(t *testing.T) {
+				source := []byte{encoding.tokenType, 1, 0, 12, 1, 0, 0, 0}
+				if encoding.little {
+					source[2], source[3] = 12, 0
+				}
+				l := New(source)
+				_, err := l.Next()
+				if err == nil || !strings.Contains(err.Error(), "truncated sequence payload") {
+					t.Fatalf("Next() error = %v, want truncated payload", err)
+				}
+				if l.off != 4 {
+					t.Fatalf("cursor = %d, want 4 at payload start", l.off)
+				}
+			})
+
+			t.Run("valid sequence consumes only declared bytes", func(t *testing.T) {
+				payload := bosObject(1, 0, 42, encoding.little)
+				source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				source = append(source, ' ', '7')
+				l := New(source)
+				first, err := l.Next()
+				if err != nil {
+					t.Fatalf("first Next(): %v", err)
+				}
+				if first.Kind != BinaryObjectSequence {
+					t.Fatalf("first token kind = %v, want BinaryObjectSequence", first.Kind)
+				}
+				if l.off != 12 {
+					t.Fatalf("cursor after BOS = %d, want 12", l.off)
+				}
+				second, err := l.Next()
+				if err != nil {
+					t.Fatalf("second Next(): %v", err)
+				}
+				if second.Kind != Integer || second.Value != int64(7) {
+					t.Fatalf("trailing token = %#v, want integer 7", second)
+				}
+			})
+
+			t.Run("normal declared size below header", func(t *testing.T) {
+				source := []byte{encoding.tokenType, 1, 0, 3}
+				if encoding.little {
+					source[2], source[3] = 3, 0
+				}
+				_, err := New(source).Next()
+				if err == nil || !strings.Contains(err.Error(), "sequence length is smaller than its header") {
+					t.Fatalf("Next() error = %v, want undersized normal sequence", err)
+				}
+			})
+
+			t.Run("extended declared size below header", func(t *testing.T) {
+				source := make([]byte, 8)
+				source[0] = encoding.tokenType
+				put16(source[2:4], 1)
+				put32(source[4:8], 7)
+				_, err := New(source).Next()
+				if err == nil || !strings.Contains(err.Error(), "sequence length is smaller than its header") {
+					t.Fatalf("Next() error = %v, want undersized extended sequence", err)
+				}
+			})
+		})
+	}
+}
