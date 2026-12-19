@@ -5579,3 +5579,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserts no partial Program, exact malformed-BOS diagnostic position, cursor advancement through every preceding token exactly once, cursor preservation at the failing BOS, depth restoration, and cached error identity.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 774 — Composite and BOS maximum-depth boundary fuzzing
+
+- [x] Archived the increment plan before implementation.
+- [x] Added `FuzzParserCompositeDepthBoundaries` to the existing `parser/parser_test.go`; no new test file.
+- [x] Generates heterogeneous Array, Procedure, and Dictionary nesting at the exact configured limit and one level beyond.
+- [x] Exercises BOS as a child at `maxDepth-1` and `maxDepth`, varying nesting rotation and limits from one through eight.
+- [x] Asserts exact-boundary success, over-limit error message and source position, nil partial Program, rollback to the outermost opener, depth restoration, and cached error identity.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
