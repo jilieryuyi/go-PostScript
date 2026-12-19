@@ -2761,3 +2761,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
 - [x] Checked push workflow runs for test commit `a17ba7a`; no runs were returned.
 - Implementation complete; runtime validation pending.
+
+
+### 2026-12-19 — Increment 846: empty source and trivia-only parsing
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-empty-source-trivia-increment-846.md`.
+- [x] Added `TestParseSourceEmptyAndTriviaOnly` to the existing `parser/parser_test.go`; no new test file.
+- [x] Covers empty input, every PostScript whitespace byte, comments ending at EOF/CR/LF/CRLF/Form Feed, and mixed trivia.
+- [x] Asserts public `ParseSource` returns a non-nil Program with zero nodes and no error.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed through the current GitHub connection; no passing result is claimed.
+- CI: push workflow result not yet confirmed; CI failures do not block the next independent increment.
+- Implementation complete; runtime validation pending.
