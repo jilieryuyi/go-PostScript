@@ -4913,3 +4913,5 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 验证 nil Program、错误位置、Parser 状态回滚和错误缓存 identity。
 - [x] 无生产代码修改、无新增测试文件；测试提交 `48c34fc39c2b18e9437244595037a29557b29392`。
 - [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
+
+- CI follow-up for Increment 1115: Go CI `50532914207` (#3222) pending with no jobs; Runner Diagnostic `50532914219` (#2836) queued, job `155923279633` has no steps/log URL. No executable test output; no pass claimed.
