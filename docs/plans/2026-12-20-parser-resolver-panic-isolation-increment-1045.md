@@ -17,7 +17,7 @@ Verify that a panic raised by a shared Resolver during one Parser's parse is cap
 ## Checklist
 - [x] Inspect existing Resolver panic caching and shared-Resolver concurrency coverage.
 - [x] Archive this plan before implementation.
-- [ ] Add concurrent mixed panic/success test to existing `parser/parser_test.go`.
-- [ ] Verify per-Parser error/result cache isolation and exactly-once Resolver invocation.
+- [x] Add `TestParsersSharedResolverPanicIsIsolated` to existing `parser/parser_test.go`; no new test file.
+- [x] Verify original panic value and error identity remain cached only on the failing Parser, the other Parser retains its resolved AST and cached Program, and each Resolver index is invoked exactly once.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record exact status.
