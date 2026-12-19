@@ -5929,3 +5929,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] CI #3308 diagnostics recorded: Lexer coverage 100.0%; Parser coverage unavailable due failed tests; three fuzz targets and vet passed; race failed on older cases.
 - [x] No new test files; module test organization retained.
 - [ ] CI #3323 pending; fresh full test/coverage validation not yet available.
+
+
+## Increment 1216 — final extended BOS header fixture
+- [x] Last extended BOS helper count offset corrected to bytes [2:4].
+- [x] Full Lexer test source rechecked; no remaining [1:3] header slices.
+- [ ] CI #3324 pending.
