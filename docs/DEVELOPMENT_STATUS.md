@@ -8481,3 +8481,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - `go test ./...` failed; Parser coverage enforcement failed; race detector failed. Lexer grammar fuzz passed. Parser source fuzz is still in progress; arbitrary-token fuzz, diagnostics artifact upload, and Vet have not yet completed.
 - `go-ci-diagnostics` artifact is pending. Exact test/race causes remain unknown until the artifact is uploaded and inspected.
 - [ ] Exact failure diagnosis and fixes; [ ] complete CI run; [ ] verify queue policy with overlapping code commits.
+### Increment 989 — Parser coordinate/preflight regressions
+
+- [x] Inspected Go CI #3040 diagnostic artifacts. The main test suite failed in lexer, object, parser, and VM; Parser coverage collection failed and produced no statement profile.
+- [x] Confirmed the Race step had no `WARNING: DATA RACE` marker; it failed on the existing test failures, not a proven data race.
+- [x] Restricted the CRLF offset exception to exactly one byte with zero column movement at adjacent token boundaries; same-token spans no longer receive the exception.
+- [x] Updated malformed atom and EOF framing tests to expect untouched cursor state after whole-stream preflight rejection.
+- [x] Corrected empty homogeneous-array fixture byte offsets.
+- [ ] Remaining Parser BOS graph/materialization/character-data failures and `TestMixedCompositeBOSDepthBoundary` panic.
+- [ ] Verify the CI run triggered by commits 1926759 and 0c80d68; inspect diagnostics artifact.
+- Plan: docs/plans/2026-12-19-parser-coordinate-preflight-increment-989.md; code commit 1926759; test commit 0c80d68.
