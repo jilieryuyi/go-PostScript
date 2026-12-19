@@ -5925,3 +5925,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
 - [x] Push workflow lookup for implementation commit `2d134d7ce98920ed2afd2fd380c2b0189742467d` returned no runs.
 
+### Increment 889 — shared cyclic BOS subgraphs across roots with Resolver ordering
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-parser-shared-cyclic-bos-resolver-increment-889.md`.
+- [x] Add `TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder` to the existing `parser/parser_test.go`.
+- [x] Verify two roots sharing branch records independently materialize both branches and local cycle closures.
+- [x] Verify Resolver depth-first ordering and repeated calls across the two token roots.
+- [x] Verify root source spans, AST mutation isolation, and final Parser cursor/depth.
+- [x] Keep Parser tests grouped; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
+- [x] Push workflow lookup for implementation commit `318c0b3f03e1e080665d520193f18ef7cbb17051` returned no workflow runs.
+
