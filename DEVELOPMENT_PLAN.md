@@ -3630,3 +3630,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
 - [x] Inspect CI: no workflow run returned for test commit `5d674d9a27979c8c6a8aab295df51c10d82acbe8`; Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - Test commit: `5d674d9a27979c8c6a8aab295df51c10d82acbe8`.
+
+
+
+### 2026-12-20 — Increment 1013: CRLF transitions around zero-width tokens and EOF
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-crlf-zero-width-eof-increment-1013.md`.
+- [x] Add a grouped positive regression in `parser/parser_test.go`: a positioned token ending before LF, two zero-width positioned Mark tokens at the post-CRLF coordinate, and EOF at the same boundary.
+- [x] Assert successful Parse, AST node order/kind/value, exact source spans, and exclusion of EOF from AST nodes.
+- [x] Add a negative case proving EOF cannot move backward behind the final positioned zero-width token.
+- [x] No production change: existing validation accepts the CRLF line transition and equal-coordinate zero-width spans, while rejecting the backward EOF offset.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
+- [x] Inspect CI: no workflow run returned for test commit `cd7d0296b47c1f352668a78716ff7cffcd3cdb95`; Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
+- Test commit: `cd7d0296b47c1f352668a78716ff7cffcd3cdb95`.
