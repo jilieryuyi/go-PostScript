@@ -3613,3 +3613,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Kept the regression in `lexer/lexer_test.go`; no additional test file.
 - [ ] Focused and full CI validation pending; no test pass claimed.
 - Test commit: `eb218c29b34d8d8270f118695bb789188be22fd3`.
+
+
+## Increment 998 — Binary token 149 classification regression
+- [x] Corrected the stale type-149 expectation: it is a supported homogeneous-number-array token, and the one-byte fixture is truncated rather than unassigned.
+- [x] Kept the regression in the existing `lexer/lexer_test.go` module test file.
+- [ ] Focused and full CI validation pending; no test pass claimed.
+- Test commit: `6764ae09af517101e18f4a48eb780ccf0798bfc9`.
