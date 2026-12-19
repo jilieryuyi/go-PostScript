@@ -5195,3 +5195,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept canonical Go CI automatic and avoided no-op pushes to create more queue load.
 - [ ] Await current-main execution before further coverage edits; verify tests and coverage from real artifacts.
 
+## Increment 1170 — Current-main CI allocation verification
+- [x] Confirmed the Parser nil-receiver implementation and regression test are present; Parser tests remain consolidated.
+- [x] Confirmed current Go CI still has zero jobs and no artifacts; no current-main test execution is evidenced.
+- [ ] Wait for runner allocation, then inspect all test/race/fuzz/vet/coverage outputs before further parser/lexer edits.
+
