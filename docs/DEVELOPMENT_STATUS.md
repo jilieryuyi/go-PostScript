@@ -8321,3 +8321,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Kept Parser tests in the existing module test file; no new test file.
 - [ ] Source-span audit and test validation remain pending.
 - [ ] Current test commit `842cb79e812e9bd0f219d497c8a9ed0af2001e72`: push workflow query returned no run and combined status returned no checks at inspection time. Do not claim tests passed.
+
+
+### Increment 981 — CI run registration
+
+- [x] Confirmed the new Parser regression commit triggered Go CI #3010 (Run `50502548361`) and Runner Diagnostic #2624 (Run `50502548346`).
+- [ ] Both jobs remain queued with no step summaries/logs at last inspection; test and formatting validation remain pending.
+- [ ] Earlier Runner Diagnostic #2620 remains queued; Go CI #3006 was cancelled.
