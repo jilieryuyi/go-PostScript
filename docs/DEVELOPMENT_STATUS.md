@@ -7530,3 +7530,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI status has not yet been verified for this commit.
 - Plan: `docs/plans/2026-12-19-parser-empty-procedure-delimiter-boundaries-increment-926.md`.
 - Test commit: `dc0f31f48441b5936efac16c926f29aea65d57c1`.
+
+- [x] Go CI run #2819 and Runner Diagnostic run #2433 failed; both jobs reported `steps=null` and `logs_url=null`. The cause cannot be determined from available metadata; CI failure did not block development.
