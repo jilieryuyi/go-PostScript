@@ -16,11 +16,12 @@ Correct `round` for real operands to match Adobe PostScript Language Reference: 
 ## Validation
 - [x] Source and regression tests committed directly to `main`.
 - [x] Go CI #3335 observed for latest source commit `11af5b7a5d0b8ff0b1a932bcac2fed524672a7ec`.
-- [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% statement coverage, race, fuzz targets, and vet through a runner.
+- [x] Identified 34 compact one-line `if` statements in the new VM tests that violate gofmt; expanded all 34 in `vm/vm_test.go` (commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`).
+- [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% statement coverage, race, fuzz targets, and vet on the corrected current HEAD.
 - [ ] Fix reproducible defects without weakening quality gates.
 
 ## CI context
 Go CI #3332 (run `50556292873`) was cancelled before execution. Subsequent runs #3333 and #3334 were also cancelled before steps ran. Latest Go CI #3335 (run `50556459351`) is queued with job `155996855758`; no validation result is inferred.
 
 ## Status
-Implementation and grouped tests are committed. Hosted runtime validation is pending.
+Implementation and grouped tests are committed. CI #3335 exposed formatting failures in newly added compact test statements; these have been corrected. Current-source CI #3338 is queued; runtime validation remains pending.
