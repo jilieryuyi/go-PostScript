@@ -782,3 +782,12 @@
 - Formatting and test execution remain unverified until CI runner execution is available.
 
 - CI snapshot for test commit `d7e8c09c2c6ef73782ac1454467db190278c40cc`: Go CI run `50537538247` is pending with no jobs reported; Runner Diagnostic run `50537538291` is queued, job `155937717773` remains queued and has not started. Prior Go CI run `50537247187` for the previous increment was cancelled. No test execution result is available; formatting and tests remain unverified.
+
+
+## 2026-12-20 — Increment 1140: Zero-length overlapping byte views inside nested BOS cycles
+- Archived the incremental plan before implementation.
+- Added `TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrders` to existing `parser/parser_test.go`; no new test file and no production changes.
+- The fixture combines two mutually recursive nested BOS values, a shared `[]any` bridge, and three zero-length byte views with capacity-backed ranges [0:4], [2:6], and [4:8]. The first and last views are adjacent, while the middle view connects both by overlap.
+- Four Token root orders verify detached graph identity, mutual cycle edges, len/cap preservation, transitive byte overlap, snapshot-local overlapping mutation, and caller-storage isolation.
+- Corrected the expected B-view bytes after a shared mutation to `cdEf`. Test commits: `945c0573086f174b99144fe04459286e0e7c1846`, `4468654eeba45c1d6ea8af9e407c63f589dbd0d3`.
+- gofmt and Go test execution remain unverified pending runner execution.

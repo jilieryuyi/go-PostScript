@@ -4874,3 +4874,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - 测试提交：`d7e8c09c2c6ef73782ac1454467db190278c40cc`。
 
 - CI snapshot for test commit `d7e8c09c2c6ef73782ac1454467db190278c40cc`: Go CI run `50537538247` is pending with no jobs reported; Runner Diagnostic run `50537538291` is queued, job `155937717773` remains queued and has not started. Prior Go CI run `50537247187` for the previous increment was cancelled. No test execution result is available; formatting and tests remain unverified.
+
+
+## Increment 1140 — Zero-length overlapping byte views inside nested BOS cycles
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-zero-length-byte-views-nested-bos-increment-1140.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrders`，无新增测试文件。
+- [x] 将三个零长度、容量为 4 的 byte views（偏移 0、2、4）放入两个互递归 BOS 的容量尾部及共享 `[]any` bridge，形成传递重叠但首尾不直接重叠的字节视图。
+- [x] 使用四种 Token 根顺序创建独立 Parser，验证嵌套 BOS 身份、循环边、视图 len/cap、完整容量数据和传递重叠身份。
+- [x] 验证快照内重叠区域的修改传播、非重叠区域隔离，以及调用方 backing 修改不污染快照。
+- [x] 修正一处字节视图预期值：B 视图修改后应为 `cdEf`，并非 `Efgh`。
+- [x] 无生产代码修改，测试集中在 Parser 测试文件。
+- [ ] gofmt、定向测试和全量测试尚无执行结果。
+- [ ] 检查本增量 CI / Runner Diagnostic。
+- 测试提交：`945c0573086f174b99144fe04459286e0e7c1846`；断言修正：`4468654eeba45c1d6ea8af9e407c63f589dbd0d3`。

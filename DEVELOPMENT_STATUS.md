@@ -5238,3 +5238,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`d7e8c09c2c6ef73782ac1454467db190278c40cc`。
 
 - CI snapshot for test commit `d7e8c09c2c6ef73782ac1454467db190278c40cc`: Go CI run `50537538247` is pending with no jobs reported; Runner Diagnostic run `50537538291` is queued, job `155937717773` remains queued and has not started. Prior Go CI run `50537247187` for the previous increment was cancelled. No test execution result is available; formatting and tests remain unverified.
+
+
+## Increment 1140 — 嵌套 BOS 循环中的零长度重叠字节视图
+- **状态：测试已提交，运行验证待完成**
+- [x] 计划先行归档。
+- [x] 新增四种 Token 根顺序下的嵌套 BOS 循环与零长度字节视图测试。
+- [x] 覆盖三个传递重叠 byte views、容量尾部发现、共享 bridge 和快照隔离。
+- [x] 修正 B 视图在共享区域变更后的预期值。
+- [ ] gofmt、定向测试和全量测试尚未取得执行结果。
+- [ ] CI 状态待确认。
+- 测试提交：`945c0573086f174b99144fe04459286e0e7c1846`；断言修正：`4468654eeba45c1d6ea8af9e407c63f589dbd0d3`。
