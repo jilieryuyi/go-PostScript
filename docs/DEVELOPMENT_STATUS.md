@@ -7959,3 +7959,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] One remaining `FuzzParserTopLevelInvalidTokenIsolation` assertion showed parsed illegal/unknown-token failures still roll back to cursor 4; only tokens-after-EOF prevalidation should expect cursor zero. Corrected in commit `2552c87`.
 - [ ] Runner Diagnostic #2525 and Go CI #2911 are running for the follow-up commit.
 - [ ] Parser coverage target remains 100%; last measured Parser 97.5%, Lexer 99.4%.
+
+
+## 2026-12-19 — Increment 962 implementation
+
+- [x] Fixed duplicate source positions in dictionary roots by appending the literal name and integer tokens sequentially.
+- [x] Aligned the intentionally missing-EOF case with prevalidation's missing-EOF diagnostic and cursor zero.
+- [x] Code commit: `3f3cd53`.
+- [ ] Go CI #2912 and Runner Diagnostic #2526 pending.
+- No production code changed; all Parser tests remain in `parser/parser_test.go`.
