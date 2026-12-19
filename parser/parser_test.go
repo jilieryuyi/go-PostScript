@@ -16932,7 +16932,7 @@ func FuzzParserSequentialBOSFailureRecovery(f *testing.F) {
 		if !ok || syntaxErr.Message != wantMessage || syntaxErr.Position != middleStart {
 			t.Fatalf("middle parseObject() = (%#v, %v), want zero Node and %q at %+v", failed, middleErr, wantMessage, middleStart)
 		}
-		if failed != (Node{}) {
+		if !reflect.DeepEqual(failed, Node{}) {
 			t.Fatalf("failed middle node = %#v, want zero Node", failed)
 		}
 		if p.pos != 1 || p.depth != 0 {
