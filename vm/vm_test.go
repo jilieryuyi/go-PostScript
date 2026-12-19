@@ -4245,6 +4245,114 @@ func TestUnaryNumericOperators(t *testing.T) {
 	}
 }
 
+func TestBinaryNumericMathOperators(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name, operator string
+		left, right    object.Object
+		want           float64
+	}{
+		{"atan first quadrant", "atan", object.Object{Kind: object.IntegerKind, Value: int64(1)}, object.Object{Kind: object.IntegerKind, Value: int64(1)}, 45},
+		{"atan second quadrant", "atan", object.Object{Kind: object.IntegerKind, Value: int64(1)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}, 135},
+		{"atan third quadrant", "atan", object.Object{Kind: object.IntegerKind, Value: int64(-1)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}, 225},
+		{"atan fourth quadrant", "atan", object.Object{Kind: object.IntegerKind, Value: int64(-1)}, object.Object{Kind: object.IntegerKind, Value: int64(1)}, 315},
+		{"atan positive vertical axis", "atan", object.Object{Kind: object.IntegerKind, Value: int64(1)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}, 90},
+		{"atan negative horizontal axis", "atan", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}, 180},
+		{"atan mixed numeric operands", "atan", object.Object{Kind: object.RealKind, Value: 1.0}, object.Object{Kind: object.IntegerKind, Value: int64(0)}, 90},
+		{"exp integer power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(2)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, 8},
+		{"exp fractional power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(9)}, object.Object{Kind: object.RealKind, Value: 0.5}, 3},
+		{"exp negative exponent", "exp", object.Object{Kind: object.IntegerKind, Value: int64(2)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}, 0.5},
+		{"exp negative base odd power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-2)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, -8},
+		{"exp zero to zero", "exp", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}, 1},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 100)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.left); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.right); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute(test.operator, context); err != nil {
+				t.Fatalf("%s: %v", test.operator, err)
+			}
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.RealKind {
+				t.Fatalf("%s result = %#v, %v; want real", test.operator, got, err)
+			}
+			actual, ok := got.Value.(float64)
+			if !ok || math.Abs(actual-test.want) > 1e-12 {
+				t.Fatalf("%s result = %#v, want %v", test.operator, got.Value, test.want)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("stack depth = %d, want 0", context.OperandStack.Len())
+			}
+		})
+	}
+}
+
+func TestBinaryNumericMathOperatorsRejectInvalidInputsAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name, operator string
+		left, right    object.Object
+	}{
+		{"atan nonnumeric operand", "atan", object.Object{Kind: object.StringKind, Value: "x"}, object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{"exp negative base fractional exponent", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-2)}, object.Object{Kind: object.RealKind, Value: 0.5}},
+		{"exp zero negative exponent", "exp", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}},
+		{"exp overflow", "exp", object.Object{Kind: object.IntegerKind, Value: int64(10)}, object.Object{Kind: object.IntegerKind, Value: int64(10000)}},
+		{"exp nonfinite input", "exp", object.Object{Kind: object.RealKind, Value: math.Inf(1)}, object.Object{Kind: object.IntegerKind, Value: int64(2)}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 100)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_ = context.OperandStack.Push(test.left)
+			_ = context.OperandStack.Push(test.right)
+			if err := registry.Execute(test.operator, context); err == nil {
+				t.Fatalf("%s unexpectedly accepted invalid operands", test.operator)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("%s consumed operands on failure: stack depth = %d", test.operator, context.OperandStack.Len())
+			}
+			gotRight, err := context.OperandStack.Peek(0)
+			if err != nil || gotRight.Kind != test.right.Kind || gotRight.Value != test.right.Value {
+				t.Fatalf("%s changed right operand: %#v, %v", test.operator, gotRight, err)
+			}
+			gotLeft, err := context.OperandStack.Peek(1)
+			if err != nil || gotLeft.Kind != test.left.Kind || gotLeft.Value != test.left.Value {
+				t.Fatalf("%s changed left operand: %#v, %v", test.operator, gotLeft, err)
+			}
+		})
+	}
+}
+
+func TestBinaryNumericMathOperatorsRejectInsufficientOperands(t *testing.T) {
+	for _, operator := range []string{"atan", "exp"} {
+		t.Run(operator, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 1, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := NewStandardOperatorRegistry().Execute(operator, context); err == nil {
+				t.Fatalf("%s accepted a single operand", operator)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("%s changed stack after insufficient operands: %d", operator, context.OperandStack.Len())
+			}
+		})
+	}
+}
+
 // TestOperatorRegistryRejectsMissingOperandStackBeforeDispatch verifies that
 // every registered operator receives a structurally valid operand stack and
 // invalid execution state does not consume the instruction budget.
@@ -10300,13 +10408,13 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 	if err != nil {
 		t.Fatalf("NewStandardOperatorRegistryWithError: %v", err)
 	}
-	if got := len(registry.Names()); got != 88 {
-		t.Fatalf("standard registry operator count = %d, want 88", got)
+	if got := len(registry.Names()); got != 90 {
+		t.Fatalf("standard registry operator count = %d, want 90", got)
 	}
 	for _, name := range []string{
 		"dup", "add", "dict", "def", "load", "store", "systemdict",
 		"userdict", "exec", "if", "ifelse", "repeat", "loop",
-		"array", "get", "put", "search", "eq", "bitshift", "sqrt",
+		"array", "get", "put", "search", "eq", "bitshift", "sqrt", "atan", "exp",
 		"readonly", "noaccess", "cvi", "cvr", "cvn",
 	} {
 		if !registry.Has(name) {
