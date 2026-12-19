@@ -5404,3 +5404,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Existing shared graph, cycle, and independent AST expansion checks retained.
 - [x] Plan archived at `docs/plans/2026-12-19-parser-cross-token-bos-ast-metadata-isolation-increment-716.md`.
 - [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
+
+
+### Increment 717 — composite opening-token fidelity
+
+- [x] Audited the arbitrary-token-stream fuzz validator and existing composite parser coverage; added no duplicate focused test.
+- [x] Extended `FuzzParserArbitraryTokenStreams` to find each ordinary array/procedure/dictionary opening token in the parser's snapshotted input by kind and source offset.
+- [x] Requires exact lexer.Token equality, covering Text, Value, Start, and End.
+- [x] Excludes BOS-materialized ArrayStart reference nodes, whose token metadata is synthetic and covered by BOS-specific invariants.
+- [x] No production changes and no new test file.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-composite-opening-token-fidelity-increment-717.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
