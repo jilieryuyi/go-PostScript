@@ -246,3 +246,10 @@
 - Test-only change in existing `parser/parser_test.go`; no production changes or new test files.
 - Commit: `f05858e70ff0505e97954b96ecf92f76ed4770e2`.
 - CI/test verification pending.
+
+
+## 2026-12-20 — Increment 1073: Parser CI and coverage revalidation
+- Checked the current main head and recent Actions state. Go CI run 3172 (ID `50524252988`) remains pending with no allocated jobs; Runner Diagnostic run 2786 (ID `50524253107`) has a queued validation job and no logs.
+- Re-reviewed the sibling-cycle regression graph and the deferred path-map restoration logic. Parser tests remain in the existing `parser/parser_test.go`; no new test file was created.
+- Archived plan `docs/plans/2026-12-20-parser-ci-coverage-revalidation-increment-1073.md` (commit `833a0c093acb8bd052202a0cf395e8135511dc15`).
+- No new test pass is claimed. The next verification checkpoint is the first actual Go CI job/log, followed by Parser coverage review including the ResolverPanicError nil-receiver branch.
