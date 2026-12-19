@@ -6157,3 +6157,5 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-shared-malformed-bos-leaf-fuzz-increment-677.md`.
 - Test commit: `7ef893904a3e9570100ec47fa1b441a31d689c62`.
+
+- Increment 677 CI for test commit `7ef893904a3e9570100ec47fa1b441a31d689c62`: Go CI run 50445913726 and Runner Diagnostic run 50445913745 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
