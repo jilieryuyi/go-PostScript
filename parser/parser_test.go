@@ -22766,3 +22766,74 @@ func FuzzParserNestedCompositeErrorRollback(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserNestedCompositeEOFRollback verifies that EOF inside a heterogeneous
+// composite chain unwinds every enclosing parser frame without losing a prefix.
+func FuzzParserNestedCompositeEOFRollback(f *testing.F) {
+	for _, seed := range [][]byte{
+		{}, {1}, {2, 1}, {3, 2, 1}, {7, 6, 5, 4, 3, 2}, {255, 255, 255, 255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 { return 0 }
+			return input[index%len(input)]
+		}
+		depth := int(byteAt(0)%6) + 1
+		rotation := int(byteAt(1)%3)
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		openTexts := []string{"[", "{", "<<"}
+		closeTexts := []string{"]", "}", ">>"}
+		tokens := []lexer.Token{
+			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+		}
+		failingRootIndex := len(tokens)
+		innermostKind := 0
+		for level := 0; level < depth; level++ {
+			kind := (rotation + level) % len(openKinds)
+			if level == depth-1 { innermostKind = kind }
+			position := lexer.Position{Offset: 100 + level*20, Line: 10 + level, Column: 1 + level}
+			tokens = append(tokens, lexer.Token{
+				Kind: openKinds[kind], Text: openTexts[kind], Start: position, End: position,
+			})
+			operandCount := int(byteAt(2+level) % 3)
+			for operand := 0; operand < operandCount; operand++ {
+				operandPosition := lexer.Position{Offset: 500 + level*10 + operand, Line: 50 + level, Column: 2 + operand}
+				tokens = append(tokens, lexer.Token{
+					Kind: lexer.Integer, Text: fmt.Sprintf("%d", operand+1),
+					Value: int64(operand+1), Start: operandPosition, End: operandPosition,
+				})
+			}
+		}
+		eof := lexer.Position{Offset: 2000, Line: 200, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v for unterminated nested composites", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok { t.Fatalf("Parse() error = %#v, want *SyntaxError", err) }
+		wantMessage := "unterminated composite; expected " + closeTexts[innermostKind]
+		if innermostKind == 2 { wantMessage = "unterminated dictionary; expected >>" }
+		if syntaxErr.Message != wantMessage || syntaxErr.Position != eof {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, eof)
+		}
+		if p.pos != failingRootIndex || p.depth != 0 {
+			t.Fatalf("parser state after nested EOF = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != failingRootIndex || p.depth != 0 {
+			t.Fatalf("parser state after cached EOF = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		}
+	})
+}
