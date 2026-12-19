@@ -7592,3 +7592,7 @@ CI run 2955 exposed widespread Parser failures caused by treating a zero-valued 
 #### Increment 971 follow-up — line-ending fixture correction
 
 The CI failure output showed `TestLexerLineEndingPositionInvariants` was scanning literal text such as `1\\r2` instead of an actual CR-separated source. Rewrote the test function with correct Go string escapes for CR/LF/CRLF and escaped string continuations, preserving the existing byte offsets and expected positions. Commit: `97dbd36`. Fresh CI pending.
+
+### Increment 974 — Parser token spans and BOS preflight compatibility
+
+Runner Diagnostic #2570 failed 421 top-level tests across Lexer, Object, and Parser; the Lexer/Parser statement-coverage gates still reported 100%, which does not establish test success. Parser failures showed many synthetic tokens with non-zero Start and zero End, preventing the intended parser branches from running. Targeted fixtures in `parser/parser_test.go` now provide matching zero-width End positions while explicit malformed-span tests remain unchanged. Parse preflight now applies the same zero-means-omitted BOS reference-length rule as the materializer. The missing-EOF dictionary fixture also now has a valid source span. Commits: `f4fb0409`, `4cfb216d`, `e8802e97`, `b05e0e5a`. Runner Diagnostic #2581 is queued; no pass claim yet. Concurrent Lexer line-ending fixture correction is tracked in its own plan.
