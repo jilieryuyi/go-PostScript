@@ -5938,3 +5938,16 @@
 - GitHub Actions ran for test commit `a52d58da48add926bd99051a325d4811ee1bc80d`: Go CI (run 2461) and Runner Diagnostic (run 2075) both concluded failure. Job-log retrieval returned 404, so the failure cause could not be confirmed; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-public-api-fuzz-parity-increment-660.md`.
 - Test commit: `a52d58da48add926bd99051a325d4811ee1bc80d`.
+
+
+## 2026-12-19 — Lexer forward-progress and cursor invariants increment 661
+- [x] Added `FuzzLexerForwardProgressAndCursorInvariants` to `lexer/lexer_test.go`.
+- [x] Capped each fuzz input at 512 bytes.
+- [x] Seeded every binary introducer byte 128–159, truncated binary prefixes, malformed delimiters, unterminated strings, hex/ASCII85 data, comments, CR/LF/CRLF, and normal tokens.
+- [x] Checked that every non-EOF token and every recoverable error advances the byte cursor.
+- [x] Checked byte-offset and line/column monotonicity.
+- [x] Checked EOF is reached within a bounded number of calls, occurs at input length, and remains stable across repeated calls.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./lexer`, `go test ./...`, active fuzzing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-lexer-forward-progress-fuzz-increment-661.md`.
+- Test commit: `124c2b9a3186ba5c8c2700d8ab5adbe696c47946`.
