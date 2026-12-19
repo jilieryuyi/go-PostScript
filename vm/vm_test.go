@@ -13564,3 +13564,74 @@ func TestExecuteStoreMutationSurvivesLaterOperatorFailure(t *testing.T) {
 		})
 	}
 }
+
+// TestExecutePutMutationsSurviveLaterOperatorFailure documents that put's
+// successful mutation of composite objects is not rolled back by Execute.
+func TestExecutePutMutationsSurviveLaterOperatorFailure(t *testing.T) {
+	operatorErr := errors.New("increment 521 deliberate later failure")
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-521-fail", func(*ExecutionContext) error {
+		return operatorErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Run("array element", func(t *testing.T) {
+		array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+		context, _ := NewExecutionContext(8, 4, 30)
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		err = interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.ArrayKind, Value: array},
+			{Kind: object.IntegerKind, Value: int64(0)},
+			{Kind: object.IntegerKind, Value: int64(521)},
+			{Kind: object.OperatorKind, Value: "put"},
+			{Kind: object.OperatorKind, Value: "increment-521-fail"},
+		}})
+		if !errors.Is(err, operatorErr) { t.Fatalf("Execute error = %v, want %v", err, operatorErr) }
+		got, err := array.Get(0)
+		want := object.Object{Kind: object.IntegerKind, Value: int64(521)}
+		if err != nil || !reflect.DeepEqual(got, want) { t.Fatalf("array[0] = %#v, err=%v; want %#v", got, err, want) }
+	})
+
+	t.Run("string byte", func(t *testing.T) {
+		str := object.StringFromText("a")
+		context, _ := NewExecutionContext(8, 4, 30)
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		err = interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.StringKind, Value: str},
+			{Kind: object.IntegerKind, Value: int64(0)},
+			{Kind: object.IntegerKind, Value: int64('z')},
+			{Kind: object.OperatorKind, Value: "put"},
+			{Kind: object.OperatorKind, Value: "increment-521-fail"},
+		}})
+		if !errors.Is(err, operatorErr) { t.Fatalf("Execute error = %v, want %v", err, operatorErr) }
+		got, err := str.Get(0)
+		if err != nil || got != byte('z') { t.Fatalf("string[0] = %q, err=%v; want 'z'", got, err) }
+	})
+
+	t.Run("dictionary entry", func(t *testing.T) {
+		dictionary, err := object.NewDictionary(4)
+		if err != nil { t.Fatal(err) }
+		key := object.Object{Kind: object.LiteralNameKind, Value: "increment-521-key"}
+		if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+		context, _ := NewExecutionContext(8, 4, 30)
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		err = interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.DictionaryKind, Value: dictionary},
+			key,
+			{Kind: object.IntegerKind, Value: int64(521)},
+			{Kind: object.OperatorKind, Value: "put"},
+			{Kind: object.OperatorKind, Value: "increment-521-fail"},
+		}})
+		if !errors.Is(err, operatorErr) { t.Fatalf("Execute error = %v, want %v", err, operatorErr) }
+		got, found, err := dictionary.Get(key)
+		want := object.Object{Kind: object.IntegerKind, Value: int64(521)}
+		if err != nil || !found || !reflect.DeepEqual(got, want) { t.Fatalf("dictionary value = %#v found=%v err=%v; want %#v", got, found, err, want) }
+	})
+}
