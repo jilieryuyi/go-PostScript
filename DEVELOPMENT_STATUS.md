@@ -5300,3 +5300,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Test commit: `90be26423cdcfe4b444b70c502c8ba081adc9f09`.
 
 - CI snapshot for test commit `90be26423cdcfe4b444b70c502c8ba081adc9f09`: Go CI run `50539241841` is pending with no jobs allocated; Runner Diagnostic run `50539241784` is queued with job `155943054908` not started. Combined status has no checks. Previous increment 1143 Go CI run `50539034351` is now `cancelled`; its Runner Diagnostic run `50539034314` remains queued. No gofmt/test execution evidence is available; both increments remain unverified.
+
+
+## Increment 1145 — Parser adjacent []any capacity views
+- [x] Regression committed to existing `parser/parser_test.go`; no new test file or production changes.
+- [x] Verifies exactly adjacent ranges remain separate, genuine overlapping ranges remain shared, and both root orders preserve caller isolation.
+- [ ] gofmt, focused tests, and full Go suite not yet executed/verified.
+- [ ] Current-head Go CI and Runner Diagnostic pending.
+- Plan: `docs/plans/2026-12-20-parser-adjacent-any-capacity-views-increment-1145.md`.
+- Test commit: `635776241bd72980f326e24ffdc80c510480d7c3`.
