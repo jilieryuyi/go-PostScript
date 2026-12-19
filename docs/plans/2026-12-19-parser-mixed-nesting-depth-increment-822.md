@@ -17,6 +17,6 @@
   - [x] Verify one-level-over-limit nesting returns the maximum-depth SyntaxError at the correct opener.
   - [x] Verify nested mismatched delimiters report the offending closer position.
   - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a runnable checkout/runner is available; do not claim unexecuted checks.
-  - [x] Checked push workflow runs for test commit `73f8115`; no runs were returned. No CI failure is inferred.
+  - [x] Inspected push workflows for test commit `73f8115`: Go CI #2666 and Runner Diagnostic #2280 failed, but their jobs exposed no steps and no logs URL; this is an infrastructure/diagnostic gap, not evidence of a test assertion failure. CI failure does not block progress.
   - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
 - Test organization: keep Parser tests in `parser/parser_test.go`.
