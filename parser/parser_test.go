@@ -12690,6 +12690,128 @@ func TestBOSSharedBranchesPreserveResolverDepthFirstOrder(t *testing.T) {
 	}
 }
 
+
+// TestBOSSharedBranchesCloseCyclesWithoutLeakingTraversalState verifies that
+// a self-referential array reached through two shared sibling branches closes
+// each cycle locally and does not suppress materialization of the next branch.
+func TestBOSSharedBranchesCloseCyclesWithoutLeakingTraversalState(t *testing.T) {
+	pos := lexer.Position{Offset: 181, Line: 11, Column: 5}
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+		},
+	}
+	program, err := NewWithMaxDepth([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
+		{Kind: lexer.EOF, Start: pos, End: pos},
+	}, 5).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("Program = %#v, want root with two branches", program)
+	}
+	for i, branch := range program.Nodes[0].Children {
+		if branch.Kind != ArrayNode || len(branch.Children) != 1 {
+			t.Fatalf("branch %d = %#v, want one cycle-closing child", i, branch)
+		}
+		closing := branch.Children[0]
+		if closing.Kind != ArrayNode || len(closing.Children) != 0 {
+			t.Errorf("branch %d cycle closure = %#v, want finite empty array node", i, closing)
+		}
+	}
+}
+
+// TestBOSSharedTargetDepthIsCheckedPerTraversalPath verifies that a shared
+// nested array may be reached within the depth limit on one path but rejected
+// when another path reaches that same object at a greater depth.
+func TestBOSSharedTargetDepthIsCheckedPerTraversalPath(t *testing.T) {
+	pos := lexer.Position{Offset: 193, Line: 12, Column: 1}
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: int64(9)},
+		},
+	}
+	p := NewWithMaxDepth([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
+		{Kind: lexer.EOF, Start: pos, End: pos},
+	}, 4)
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want failure on deeper second path", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != pos {
+		t.Fatalf("Parse() error = %#v, want nesting-depth SyntaxError at %+v", err, pos)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want rollback to 0/0", p.pos, p.depth)
+	}
+}
+
+// TestBOSSharedBranchResolverMissesRetainEncodedNames verifies that resolver
+// misses are retried for each traversal and preserve both encoded name kinds.
+func TestBOSSharedBranchResolverMissesRetainEncodedNames(t *testing.T) {
+	pos := lexer.Position{Offset: 207, Line: 13, Column: 2}
+	const type3Index uint32 = 831
+	const type6Index uint32 = 832
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: type3Index, Literal: true}},
+			{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: type6Index}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return "", false
+	})
+	program, err := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
+		{Kind: lexer.EOF, Start: pos, End: pos},
+	}, resolver).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	wantCalls := []uint32{type3Index, type6Index, type3Index, type6Index}
+	if !reflect.DeepEqual(calls, wantCalls) {
+		t.Fatalf("Resolver calls = %v, want %v", calls, wantCalls)
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("Program = %#v, want root with two branches", program)
+	}
+	for i, branch := range program.Nodes[0].Children {
+		if len(branch.Children) != 2 {
+			t.Fatalf("branch %d = %#v, want two encoded names", i, branch)
+		}
+		literal := branch.Children[0]
+		encoded3, ok := literal.Token.Value.(lexer.EncodedSystemName)
+		if literal.Token.Kind != lexer.EncodedName || !ok || encoded3.Index != type3Index ||
+			!encoded3.Literal || literal.Executable {
+			t.Errorf("branch %d Type 3 miss = %#v, want preserved literal encoded name", i, literal)
+		}
+		immediate := branch.Children[1]
+		encoded6, ok := immediate.Token.Value.(lexer.EncodedSystemName)
+		if immediate.Token.Kind != lexer.ImmediatelyEvaluatedName || !ok ||
+			encoded6.Index != type6Index || immediate.Executable {
+			t.Errorf("branch %d Type 6 miss = %#v, want preserved immediately-evaluated encoded name", i, immediate)
+		}
+	}
+}
+
 // TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState verifies a
 // malformed BOS deep inside a Dictionary restores every enclosing frame to
 // the caller's non-zero cursor and depth.
