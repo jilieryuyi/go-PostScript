@@ -3710,3 +3710,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect CI for the resulting test commit and record exact workflow/job state.
 - Plan: `docs/plans/2026-12-20-parser-composite-comment-eof-increment-1019.md`.
 - Test commit: `46682fd3b14a2e267117d14e3d945a61fb610b33`.
+
+
+### 2026-12-20 — Increment 1020: Nested mismatched closers after comments
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-nested-mismatch-comments-increment-1020.md`.
+- [x] Extend the existing `TestParseNestedFirstMismatchedCloserWinsAndRollsBack` table with Array/Procedure/Dictionary innermost mismatches after CRLF-, CR-, and LF-terminated comments.
+- [x] Reuse existing assertions for exact first offending closer position, diagnostic wording, full cursor/depth rollback, and cached repeated Parse error.
+- [x] Keep all cases in `parser/parser_test.go`; no new test file and no production change.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub editing connection.
+- [ ] Inspect CI for the resulting test commit and record exact workflow/job state.
+- Plan: `docs/plans/2026-12-20-parser-nested-mismatch-comments-increment-1020.md`.
+- Test commit: `0bee410a155eede46855f2d1acb1fd2f1c191d47`.
