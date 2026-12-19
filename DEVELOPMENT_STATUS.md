@@ -2206,3 +2206,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added `FuzzParserBOSSharedReferencesInsideASCIIComposites` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; no tests claimed as run.
 - [x] CI checked: no push workflow runs were returned for the implementation commit; outcome unavailable.
+
+
+## 2026-12-19 — Increment 794: Cross-Parser isolation for shared BOS token graphs
+- [x] Plan archived at `docs/plans/2026-12-19-parser-cross-parser-bos-isolation-increment-794.md`.
+- [ ] Implementation pending in existing `parser/parser_test.go`.
+- [ ] Runtime validation pending; no tests claimed as run.
+- [ ] CI outcome pending.
