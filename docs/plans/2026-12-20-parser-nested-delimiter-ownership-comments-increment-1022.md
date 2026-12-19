@@ -16,10 +16,10 @@ Exercise nested delimiter ownership when comments and mixed line endings occur i
 ## Checklist
 - [x] Inspect main, existing nested delimiter ownership cases, and CI state for Increment 1021.
 - [x] Archive this plan before implementation.
-- [ ] Add three mixed-newline comment fixtures to the existing test table.
+- [x] Add three mixed-newline comment fixtures to the existing test table.
 - [ ] Run gofmt and focused/full tests where execution is available; do not claim unavailable checks.
 - [ ] Inspect CI for the test commit and record exact workflow/job state.
-- [ ] Update development plan, status, and this plan.
+- [x] Update development plan, status, and this plan.
 
 ## Guardrails
 - Preserve the first mismatched closer and its exact byte/line/column location.
