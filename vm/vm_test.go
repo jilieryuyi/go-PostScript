@@ -19065,3 +19065,88 @@ func TestStoppedCompletionStackOverflowPreservesOperandsAndCleansExecutionState(
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 }
+
+
+func TestControlScopeSchedulingOverflowPreservesPendingExecutionWork(t *testing.T) {
+	tests := []struct {
+		name     string
+		operator string
+		operands []object.Object
+	}{
+		{
+			name: "repeat",
+			operator: "repeat",
+			operands: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(41)},
+				}},
+			},
+		},
+		{
+			name: "loop",
+			operator: "loop",
+			operands: []object.Object{
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(42)},
+				}},
+			},
+		},
+		{
+			name: "stopped",
+			operator: "stopped",
+			operands: []object.Object{
+				{Kind: object.ProcedureKind, Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(43)},
+				}},
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			execution, err := NewExecutionStack(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sentinel := object.Object{Kind: object.IntegerKind, Value: int64(6040)}
+			if err := execution.Push(sentinel); err != nil {
+				t.Fatal(err)
+			}
+			context.ExecutionStack = execution
+
+			for _, operand := range tt.operands {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+			beforeExecution := append([]object.Object(nil), execution.values...)
+			beforeBacking := execution.values[:cap(execution.values)]
+
+			err = NewStandardOperatorRegistry().Execute(tt.operator, context)
+			if !errors.Is(err, ErrStackOverflow) {
+				t.Fatalf("%s error = %v, want ErrStackOverflow", tt.operator, err)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+				t.Fatalf("%s changed operands on scheduling failure: got %#v, want %#v", tt.operator, context.OperandStack.values, beforeOperands)
+			}
+			if !reflect.DeepEqual(execution.values, beforeExecution) {
+				t.Fatalf("%s changed pending execution work: got %#v, want %#v", tt.operator, execution.values, beforeExecution)
+			}
+			if got := execution.Len(); got != 1 {
+				t.Fatalf("%s execution depth = %d, want existing sentinel only", tt.operator, got)
+			}
+			if got := beforeBacking[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+				t.Fatalf("%s changed pending sentinel: %#v", tt.operator, got)
+			}
+			if got := beforeBacking[1]; !reflect.DeepEqual(got, object.Object{}) {
+				t.Fatalf("%s wrote into unused execution slot: %#v", tt.operator, got)
+			}
+		})
+	}
+}
