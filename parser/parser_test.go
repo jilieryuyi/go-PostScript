@@ -40383,6 +40383,162 @@ func TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails(t *test
 // TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrders
 // combines zero-length capacity-backed byte aliases with mutually recursive
 // nested BOS nodes and a shared []any bridge.
+
+
+// TestParserResolverMutationPreservesMixedByteAliasesInsideNestedBOSCycles
+// verifies Resolver-time caller mutations cannot alter mixed-length byte-view
+// aliases embedded in a mutually recursive nested BOS snapshot.
+func TestParserResolverMutationPreservesMixedByteAliasesInsideNestedBOSCycles(t *testing.T) {
+	const resolverIndex uint32 = 1141
+	byteBacking := []byte("abcdefgh")
+	viewA := byteBacking[0:2:4]
+	viewB := byteBacking[2:4:6]
+	zeroView := byteBacking[4:4:8]
+
+	nestedA := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
+	nestedB := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
+	nestedABacking := make([]lexer.BinaryObject, 3)
+	nestedBBacking := make([]lexer.BinaryObject, 3)
+	nestedA.Objects = nestedABacking[:1:3]
+	nestedB.Objects = nestedBBacking[:1:3]
+	bridge := []any{nestedA, nestedB, zeroView}
+	nestedA.Objects[:cap(nestedA.Objects)][0] = lexer.BinaryObject{Type: 1, Value: nestedB}
+	nestedA.Objects[:cap(nestedA.Objects)][1] = lexer.BinaryObject{Type: 5, Value: viewA}
+	nestedA.Objects[:cap(nestedA.Objects)][2] = lexer.BinaryObject{Type: 1, Value: bridge}
+	nestedB.Objects[:cap(nestedB.Objects)][0] = lexer.BinaryObject{Type: 1, Value: nestedA}
+	nestedB.Objects[:cap(nestedB.Objects)][1] = lexer.BinaryObject{Type: 5, Value: viewB}
+	nestedB.Objects[:cap(nestedB.Objects)][2] = lexer.BinaryObject{Type: 1, Value: bridge}
+
+	outer := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: resolverIndex},
+		}},
+	}
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != resolverIndex {
+			t.Errorf("Resolver index = %d, want %d", index, resolverIndex)
+		}
+		copy(byteBacking, "UVWXYZ12")
+		for i := range nestedABacking {
+			nestedABacking[i].Value = nil
+			nestedBBacking[i].Value = nil
+		}
+		for i := range bridge {
+			bridge[i] = nil
+		}
+		return "mixed-alias-resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: outer},
+		{Kind: lexer.BinaryObjectSequence, Value: nestedA},
+		{Kind: lexer.BinaryObjectSequence, Value: nestedB},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls = %d, want 1", resolverCalls)
+	}
+	if program == nil {
+		t.Fatal("Parse() returned nil Program")
+	}
+
+	outerSnapshot, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || outerSnapshot == nil {
+		t.Fatalf("outer snapshot = %#v, want BOS", p.tokens[0].Value)
+	}
+	aSnapshot, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || aSnapshot == nil {
+		t.Fatalf("nested A snapshot = %#v, want BOS", p.tokens[1].Value)
+	}
+	bSnapshot, ok := p.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || bSnapshot == nil {
+		t.Fatalf("nested B snapshot = %#v, want BOS", p.tokens[2].Value)
+	}
+	aFull := aSnapshot.Objects[:cap(aSnapshot.Objects)]
+	bFull := bSnapshot.Objects[:cap(bSnapshot.Objects)]
+	if aFull[0].Value != bSnapshot || bFull[0].Value != aSnapshot {
+		t.Fatal("Resolver mutation broke the cloned mutual BOS cycle")
+	}
+	if len(aSnapshot.Objects) != 1 || cap(aSnapshot.Objects) != 3 ||
+		len(bSnapshot.Objects) != 1 || cap(bSnapshot.Objects) != 3 {
+		t.Fatalf("nested table len/cap = %d/%d and %d/%d, want 1/3 each",
+			len(aSnapshot.Objects), cap(aSnapshot.Objects),
+			len(bSnapshot.Objects), cap(bSnapshot.Objects))
+	}
+	aView, ok := aFull[1].Value.([]byte)
+	if !ok {
+		t.Fatalf("nested A capacity-tail payload = %T, want []byte", aFull[1].Value)
+	}
+	bView, ok := bFull[1].Value.([]byte)
+	if !ok {
+		t.Fatalf("nested B capacity-tail payload = %T, want []byte", bFull[1].Value)
+	}
+	clonedBridge, ok := aFull[2].Value.([]any)
+	if !ok || len(clonedBridge) != 3 {
+		t.Fatalf("shared bridge = %#v, want three-element []any", aFull[2].Value)
+	}
+	peerBridge, ok := bFull[2].Value.([]any)
+	if !ok || reflect.ValueOf(peerBridge).Pointer() != reflect.ValueOf(clonedBridge).Pointer() {
+		t.Fatal("nested BOS roots lost their shared bridge identity")
+	}
+	if clonedBridge[0] != aSnapshot || clonedBridge[1] != bSnapshot {
+		t.Fatal("shared bridge no longer points to the cloned BOS roots")
+	}
+	bridgeView, ok := clonedBridge[2].([]byte)
+	if !ok {
+		t.Fatalf("bridge zero-length payload = %T, want []byte", clonedBridge[2])
+	}
+	for name, view := range map[string][]byte{"A": aView, "B": bView, "bridge": bridgeView} {
+		if cap(view) != 4 {
+			t.Errorf("%s snapshot capacity = %d, want 4", name, cap(view))
+		}
+	}
+	if len(aView) != 2 || len(bView) != 2 || len(bridgeView) != 0 {
+		t.Fatalf("snapshot view lengths = %d/%d/%d, want 2/2/0",
+			len(aView), len(bView), len(bridgeView))
+	}
+	aBytes, bBytes, bridgeBytes := aView[:cap(aView)], bView[:cap(bView)], bridgeView[:cap(bridgeView)]
+	if &aBytes[2] != &bBytes[0] || &bBytes[2] != &bridgeBytes[0] {
+		t.Fatal("mixed byte views lost their transitive overlapping backing")
+	}
+	if string(aBytes) != "abcd" || string(bBytes) != "cdef" || string(bridgeBytes) != "efgh" {
+		t.Fatalf("Resolver changed snapshot bytes: %q/%q/%q", aBytes, bBytes, bridgeBytes)
+	}
+	if &aBytes[0] == &byteBacking[0] || &bBytes[0] == &byteBacking[2] ||
+		&bridgeBytes[0] == &byteBacking[4] {
+		t.Fatal("snapshot byte views still alias caller-owned backing")
+	}
+	bBytes[2] = 'E'
+	if aBytes[2] != 'E' || bridgeBytes[0] != 'E' {
+		t.Fatal("snapshot mutation did not propagate across both overlap edges")
+	}
+	if string(byteBacking) != "UVWXYZ12" {
+		t.Fatalf("snapshot mutation changed caller backing: %q", byteBacking)
+	}
+	if outerSnapshot.Objects[0].Value != "mixed-alias-resolved" {
+		t.Fatalf("outer Resolver result = %#v, want resolved name", outerSnapshot.Objects[0].Value)
+	}
+	if nestedABacking[0].Value != nil || nestedBBacking[0].Value != nil ||
+		bridge[0] != nil || bridge[1] != nil || bridge[2] != nil {
+		t.Fatal("Resolver callback did not mutate caller-owned graph as intended")
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("cached Parse() = (%p, %v), want (%p, nil)", cachedProgram, cachedErr, program)
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls after cached Parse = %d, want 1", resolverCalls)
+	}
+}
+
 func TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrders(t *testing.T) {
 	for _, order := range [][]int{{0, 1, 2}, {2, 1, 0}, {1, 0, 2}, {2, 0, 1}} {
 		byteBacking := []byte("abcdefgh")
