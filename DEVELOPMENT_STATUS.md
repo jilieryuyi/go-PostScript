@@ -4965,3 +4965,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 无生产代码修改；测试提交 `34bf5d3b5a4889a8f13bba0c33a0b0e175c4a247`。
 - [ ] 执行 gofmt、`go test ./parser`、`go test ./...`；当前 GitHub 连接不提供本地执行环境，未宣称通过。
 - [ ] 检查 Go CI / Runner Diagnostic 实际 job 和日志；当前新提交对应 Go CI #3226 pending、Runner Diagnostic #2840 queued，尚无执行结果。
+
+
+## Increment 1120 — 跨 Token 的重叠 []any 视图循环引用
+- **状态：回归测试已提交；CI/执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-cyclic-overlapping-any-slice-views-increment-1120.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestNewPreservesOverlappingCyclicAnySliceViewsAcrossTokens`，没有新增测试文件。
+- [x] 构造两个不同偏移、不同容量的重叠 `[]any` 视图，两个视图通过元素互相引用，且分别作为独立 Token payload。
+- [x] 验证克隆后双向循环边均指向对应快照视图，重叠槽位保持同一 backing，且与调用方 backing 脱离。
+- [x] 验证构造 Parser 后修改调用方数据不污染快照；通过一个快照视图修改重叠槽位，另一个视图能观察到，且不修改调用方数据。
+- [x] 无生产代码修改；测试提交 `3fdcd3fb8d15a880ac7ebaef7e17271bcbe452b3`。
+- [ ] 执行 gofmt、`go test ./parser`、`go test ./...`；尚无实际执行结果，不宣称通过。
+- [ ] 复查 Increment 1119 / 1120 CI jobs 和日志，区分 Runner 队列问题与代码失败。
