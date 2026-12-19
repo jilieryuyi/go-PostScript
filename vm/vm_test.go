@@ -18760,3 +18760,87 @@ func TestMixedRepeatStoppedLoopBudgetExhaustionClearsAllScopes(t *testing.T) {
 		t.Fatalf("execution cleanup after reuse: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
 	}
 }
+
+
+func TestRepeatNormalCompletionAllowsInterpreterReuse(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(6000)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+	}}
+	firstProgram := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		body,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	if err := interpreter.Execute(firstProgram); err != nil {
+		t.Fatalf("finite Repeat execution: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after Repeat = %d, want one accumulator and no control result", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(2) {
+		t.Fatalf("accumulator after Repeat = %#v, %v; want 2", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after normal Repeat completion = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained completed Repeat state: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution stack identity changed after normal Repeat completion")
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+
+	firstSteps := context.Steps()
+	if firstSteps == 0 || firstSteps >= context.Budget() {
+		t.Fatalf("steps after first Execute = %d, budget = %d; want positive and below budget", firstSteps, context.Budget())
+	}
+	secondProgram := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(99)},
+	}}
+	if err := interpreter.Execute(secondProgram); err != nil {
+		t.Fatalf("second Execute on same interpreter/context: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth after second Execute = %d, want 2", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(99) {
+		t.Fatalf("new value after second Execute = %#v, %v; want 99 on top", got, peekErr)
+	}
+	if got, peekErr := context.OperandStack.Peek(1); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(2) {
+		t.Fatalf("prior accumulator after second Execute = %#v, %v; want 2 beneath new value", got, peekErr)
+	}
+	if context.Steps() <= firstSteps || context.RemainingBudget() <= 0 {
+		t.Fatalf("budget accounting after reuse: steps %d (first %d), remaining %d", context.Steps(), firstSteps, context.RemainingBudget())
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 || context.ExecutionStack != callerStack {
+		t.Fatalf("execution state after second Execute: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller sentinel after second Execute = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+}
