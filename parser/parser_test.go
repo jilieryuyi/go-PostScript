@@ -899,6 +899,62 @@ func TestParserCopiesInputTokens(t *testing.T) {
 	}
 }
 
+func TestParserResolverMutationOfCallerTokensDoesNotChangeActiveSnapshot(t *testing.T) {
+	start := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	end := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	tokens := []lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 811}, Start: start, End: end},
+		{Kind: lexer.Integer, Text: "42", Value: int64(42), Start: lexer.Position{Offset: 3, Line: 1, Column: 4}, End: lexer.Position{Offset: 5, Line: 1, Column: 6}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 5, Line: 1, Column: 6}, End: lexer.Position{Offset: 5, Line: 1, Column: 6}},
+	}
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != 811 {
+			t.Errorf("Resolver index = %d, want 811", index)
+		}
+		// Mutate a later caller-owned token after Parser construction but
+		// during the active Parse operation.
+		tokens[1].Kind = lexer.Illegal
+		tokens[1].Text = "caller mutation"
+		tokens[1].Value = "caller mutation"
+		return "resolved-name", true
+	})
+	p := NewWithSystemNameResolver(tokens, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want isolated Token snapshot", err)
+	}
+	if tokens[1].Kind != lexer.Illegal || tokens[1].Value != "caller mutation" {
+		t.Fatalf("Resolver did not mutate caller token as intended: %#v", tokens[1])
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Program = %#v, want two top-level nodes", program)
+	}
+	first, second := program.Nodes[0], program.Nodes[1]
+	if first.Token.Kind != lexer.Name || first.Token.Value != "resolved-name" || !first.Executable {
+		t.Errorf("first node = %#v, want resolved executable name", first)
+	}
+	if second.Token.Kind != lexer.Integer || second.Token.Value != int64(42) || second.Token.Text != "42" {
+		t.Errorf("second node = %#v, want snapshotted integer 42 despite caller mutation", second)
+	}
+	if second.Token.Start.Offset != 3 || second.Token.End.Offset != 5 {
+		t.Errorf("second node source span = %+v..%+v, want offsets 3..5", second.Token.Start, second.Token.End)
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls = %d, want exactly one", resolverCalls)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
+	}
+	if resolverCalls != 1 {
+		t.Errorf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
+	}
+}
+
 func FuzzParserNeverPanics(f *testing.F) {
 	for _, seed := range []string{
 		"1 /name (string) [1 2] {add} << /key 1 >>",
