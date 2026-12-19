@@ -5272,4 +5272,5 @@
 - Execute now snapshots permanent SystemDictionary/UserDictionary pointers, detects callback-time replacement during iteration and deferred cleanup, restores the original pointers, and rolls back dictionary-stack entries on integrity failure.
 - Added TestExecuteRestoresPermanentDictionaryMetadataAfterOperatorMutation to the existing vm/vm_test.go. It exercises a callback that changes both metadata pointers and mutates the dictionary stack, then verifies rollback, clean execution state, and interpreter reuse.
 - No new test file. Local gofmt and Go tests were not executed through the current GitHub connection; no pass is claimed. CI result pending.
+- CI runs `50426152986` (Go CI) and `50426153026` (Runner Diagnostic) both failed; jobs exposed no steps or log URLs. No test output or actionable root cause is available, and no test pass/fail conclusion is inferred.
 - Plan: docs/plans/2026-12-19-vm-permanent-dictionary-metadata-integrity-increment-554.md.
