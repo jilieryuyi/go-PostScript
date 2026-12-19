@@ -491,3 +491,12 @@
 - Added `TestParseReusedCyclicBOSPayloadAcrossEnclosingDepths` to existing `parser/parser_test.go`. It asserts exact pointer reuse, first-occurrence Resolver callback only, second BOS position for depth error, nil Program, top-level cursor/depth rollback, and cached error identity.
 - Test commit: `34e25a219c9747291ddd2f069c26c6d237f69786`. No production changes and no new test file.
 - Go CI run `50532096962` (#3218) is pending with no jobs; no executable output is available. No test pass is claimed.
+
+
+## 2026-12-20 — Increment 1112: Resolver panic at exact materialization-budget boundary
+- Reviewed exact node-budget boundary, cycle-closure accounting, and Resolver-panic rollback coverage.
+- Identified missing cross-product: Resolver panics after the encoded-name node consumes the final allowed materialization slot.
+- Archived plan before implementation: `docs/plans/2026-12-20-parser-resolver-panic-at-exact-materialization-budget-increment-1112.md`.
+- Added `TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary` to existing `parser/parser_test.go`; it verifies original panic payload, one Resolver call, exact budget rollback, caller-owned path restoration, and independent retry.
+- Test commit: `e5779ea0ae53f14bae55efcad004d5666e07ee52`. No production changes and no new test file.
+- Initial workflow lookup for the test commit returned no runs; recheck after documentation commits. No executable test output is available, so no pass is claimed.
