@@ -8,7 +8,7 @@
 - [x] Asserted cursor/depth remain `1/0`; repeated Parse returns the identical cached error and does not repeat Resolver side effects.
 - [x] Kept the regression in `parser/parser_test.go`; no new test file.
 - [ ] Update the development plan, status, and log incrementally.
-- [ ] Inspect CI; infrastructure failures do not block the next increment.
+- [x] Inspected CI runs #2754 and #2368; both jobs returned `steps=null` with no test output. Infrastructure failure does not block the next increment.
 - [ ] Run gofmt, focused Parser tests, and `go test ./...` only if a local Go runtime is available; do not claim unexecuted validation.
 
 ## Completion
