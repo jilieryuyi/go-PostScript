@@ -5863,3 +5863,6 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Confirmed workflow still enforces gofmt, `go test ./...`, 100.0% Lexer/Parser statement coverage, race, fuzz, and vet.
 - [ ] Runner allocation / authorized dispatch and fresh executable validation remain outstanding.
 - [ ] Coverage profiles and actual 100.0% results remain outstanding; no pass claim.
+
+- [x] Follow-up CI poll: #3301 changed to Queued with one job (`155983250807`); the job has no steps and has not started.
+- [ ] Actual test and coverage execution remains outstanding.
