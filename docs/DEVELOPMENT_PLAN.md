@@ -5680,3 +5680,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production code changes.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 783 — Composite delimiter mismatch and consecutive composites
+
+- [x] Archived the plan before implementation.
+- [x] Added `FuzzParserMismatchedCompositeClosers` and `FuzzParserAdjacentCompositeSequence` to existing `parser/parser_test.go`; no new test file.
+- [x] Generated crossed delimiters at variable mixed nesting depths and asserted exact diagnostic and offending-token position.
+- [x] Asserted nil partial Program, rollback to failing top-level opener, zero depth, and cached error identity.
+- [x] Generated adjacent empty/populated Array, Procedure, and Dictionary composites and verified top-level order and node kinds.
+- [x] No production code changes.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
