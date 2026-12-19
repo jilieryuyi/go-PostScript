@@ -8621,3 +8621,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 131 legacy diagnostic runs remain queued; this integration cannot cancel them. The manual-only trigger prevents new automatic diagnostic queue entries.
 - Local Go test execution is unavailable due to GitHub DNS resolution failure. Parser coverage remains unverified on current main.
 
+## Increment 1170 — CI allocation
+- Current-main Go CI remains Pending, zero jobs, zero artifacts.
+- Parser nil-receiver test is present in the aggregated Parser test file; test grouping remains intact.
+- Current-main test outcomes and 100% coverage remain unverified.
+
