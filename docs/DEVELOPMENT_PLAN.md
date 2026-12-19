@@ -4762,6 +4762,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Add over-capacity new-key failure coverage; assert exact operand preservation and no partial destination mutation.
 - [x] Keep tests in existing vm/vm_test.go; no new test file and no production change.
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
-- [x] Check push workflows for test commit d1c2216ac16dceeaca9f16608ea1ffdcced7fd57; no runs returned, CI status unavailable.
+- [x] Check CI: Go CI Run 50417858026 and Runner Diagnostic Run 50417858029 failed. Job step lists were empty and logs returned BlobNotFound; root cause unknown. CI failure does not block further work.
 - Plan: docs/plans/2026-12-19-dictionary-copy-alias-merge-increment-528.md.
 - Test commit: d1c2216ac16dceeaca9f16608ea1ffdcced7fd57.
