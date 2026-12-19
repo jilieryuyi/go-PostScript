@@ -28113,8 +28113,8 @@ func TestParseSourceTopLevelTriviaPreservesFailureAtomicity(t *testing.T) {
 // between ASCII roots preserves AST order and the following source position.
 func TestParseSourceInterleavesBOSAndASCIIRoots(t *testing.T) {
 	bos := append([]byte{128, 2, 0, 12}, byte(1), 0, 0, 0, 0, 0, 0, 42)
-	source := append([]byte("17\\n"), bos...)
-	source = append(source, []byte("\\n/after")...)
+	source := append([]byte("17\n"), bos...)
+	source = append(source, []byte("\n/after")...)
 
 	program, err := ParseSource(source)
 	if err != nil {
