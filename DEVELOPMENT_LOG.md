@@ -632,3 +632,12 @@
 - The test covers distinct zero-length, positive-capacity byte views reachable from a direct token and a BOS object payload. It checks capacity-tail overlap identity, detached storage, caller-mutation isolation, and shared snapshot mutation.
 - Test commit: `2ea4b873f5ef314ad266da80f5547ff98ff24e49`.
 - Focused/full Go test execution is not available through the current GitHub connection; no pass is claimed. CI follow-up remains pending.
+
+
+## 2026-12-20 — Increment 1125: Defensive parser composite/dictionary preconditions
+- Archived the incremental plan before implementation at `docs/plans/2026-12-20-parser-defensive-preconditions-increment-1125.md`.
+- Extended existing tests in `parser/parser_test.go` for reversed opening-token source spans and invalid non-nil payloads on ArrayStart and DictionaryStart tokens.
+- Existing rollback assertions verify cursor and nesting depth remain unchanged after rejection.
+- No new test file and no production code changes.
+- Test commit: `9ce533f78c00892c949827762eafa9be2295d1d5`.
+- gofmt and Go test execution remain unverified; CI follow-up pending.
