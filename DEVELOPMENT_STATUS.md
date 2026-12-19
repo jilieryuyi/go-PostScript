@@ -429,3 +429,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: docs/plans/2026-12-19-vm-dictionary-scope-and-shallow-context-increment-568.md.
+
+## Increment 569 — dictionary initialization boundaries
+- [x] Added coverage proving insufficient dictionary-stack capacity fails atomically without partial permanent dictionaries.
+- [x] Added coverage proving non-empty caller dictionary stacks remain unchanged when initialization is rejected.
+- [x] Added coverage documenting that systemdict snapshots registered operator names at initialization; later registrations remain in the registry but do not appear retroactively in systemdict.
+- [x] Tests remain grouped in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-dictionary-initialization-boundaries-increment-569.md.
