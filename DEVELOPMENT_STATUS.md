@@ -4713,3 +4713,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic #2823：run `50530068754`，validation job `155914366049` queued，尚无执行步骤或日志。
 - Go CI #3208 因新测试提交而 cancelled，不代表测试失败。
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、100% coverage、vet 均无执行证据，不标记通过。
+
+## Increment 1103 — 跨顶层 BOS 根节点重复索引 miss 后 hit
+- **状态：计划已归档；回归测试待实现**
+- [x] 检查已有重复索引与共享 BOS 根节点 Resolver 测试。
+- [x] 确认尚无“跨顶层根节点同索引，第一次 miss、第二次 hit”的直接覆盖。
+- [x] 增量计划先行归档：`docs/plans/2026-12-20-parser-repeated-bos-index-miss-hit-increment-1103.md`。
+- [ ] 在现有 `parser/parser_test.go` 增加共享 BOS 序列的跨根节点回归测试。
+- [ ] 验证同索引两次回调、首次 miss 原始编码值保留、第二次 hit、AST 独立、Parser 状态及缓存行为。
+- [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
+- 不修改生产代码；不新增测试文件。
