@@ -10,9 +10,9 @@ Strengthen the Parser's public `ParseSource` path for escaped PostScript name by
 
 ## Plan
 
-- [ ] Add `FuzzParserEscapedNameByteRoundTrip` to the existing `parser/parser_test.go`; do not create a new test file.
-- [ ] Encode fuzz bytes as `#XX` name escapes and parse the generated literal name through `ParseSource`.
-- [ ] Assert decoded byte-for-byte value, LiteralName token kind, original source spelling, AST placement, and exact source span.
+- [x] Add `FuzzParserEscapedNameByteRoundTrip` to the existing `parser/parser_test.go`; do not create a new test file.
+- [x] Encode fuzz bytes as `#XX` name escapes and parse the generated literal name through `ParseSource`.
+- [x] Assert decoded byte-for-byte value, LiteralName token kind, original source spelling, AST placement, and exact source span.
 - [ ] Run gofmt, focused fuzz seeds, `go test ./...`, race tests, vet, and the independent Lexer/Parser coverage gate where an executable Go environment is available.
 - [ ] Record actual command outcomes; never mark unexecuted checks as passed.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, `docs/DEVELOPMENT_STATUS.md`, `docs/DEVELOPMENT_LOG.md`, and `docs/PARSER_COVERAGE.md` incrementally.
