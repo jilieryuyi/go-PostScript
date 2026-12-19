@@ -2838,9 +2838,30 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		if len(data) > 0 {
 			limit = int(data[0]%8) + 1
 		}
-		program, err := NewWithMaxDepth(tokens, limit).Parse()
+		p := NewWithMaxDepth(tokens, limit)
+		program, err := p.Parse()
+		firstPos, firstDepth := p.pos, p.depth
+		cachedProgram, cachedErr := p.Parse()
+		if p.pos != firstPos || p.depth != firstDepth {
+			t.Fatalf("repeated Parse() changed parser state: pos/depth = %d/%d, want %d/%d", p.pos, p.depth, firstPos, firstDepth)
+		}
 		if err != nil {
+			if program != nil {
+				t.Fatalf("failed Parse() returned partial program %#v", program)
+			}
+			if cachedProgram != nil {
+				t.Fatalf("cached failed Parse() returned partial program %#v", cachedProgram)
+			}
+			if cachedErr != err {
+				t.Fatalf("cached Parse() error = %p, want identical cached error %p", cachedErr, err)
+			}
 			return
+		}
+		if cachedErr != nil {
+			t.Fatalf("cached successful Parse() error = %v, want nil", cachedErr)
+		}
+		if cachedProgram != program {
+			t.Fatalf("cached successful Parse() returned Program %p, want original %p", cachedProgram, program)
 		}
 		if program == nil {
 			t.Fatal("successful parse returned a nil program")
