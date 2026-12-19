@@ -571,23 +571,15 @@ func (p *Parser) parseObject() (Node, error) {
 		if p.depth >= p.maxDepth {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "maximum composite nesting depth exceeded"}
 		}
-		values, ok := tok.Value.([]any)
-		if !ok {
-			return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array payload"}
+		if err := validateHomogeneousNumberArrayPayload(tok); err != nil {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
+		values := tok.Value.([]any)
 		node := Node{Kind: ArrayNode, Token: tok, Children: make([]Node, 0, len(values))}
 		for _, value := range values {
 			kind := lexer.Integer
-			switch value.(type) {
-			case int64:
-				// Integer values are emitted by the binary homogeneous-array decoder.
-			case float64:
-				if !isFiniteReal(value.(float64)) {
-					return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array element: non-finite real"}
-				}
+			if _, ok := value.(float64); ok {
 				kind = lexer.Real
-			default:
-				return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array element"}
 			}
 			node.Children = append(node.Children, Node{Kind: AtomNode, Token: lexer.Token{Kind: kind, Text: fmt.Sprint(value), Value: value, Start: tok.Start, End: tok.End}})
 		}
