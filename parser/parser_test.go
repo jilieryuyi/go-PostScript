@@ -4342,12 +4342,12 @@ func TestParseCompositeMismatchedClosersReportExactPosition(t *testing.T) {
 		close lexer.Kind
 		want  string
 	}{
-		{name: "array closed by procedure delimiter", open: lexer.ArrayStart, close: lexer.ProcedureEnd, want: "mismatched closing delimiter ProcedureEnd"},
-		{name: "array closed by dictionary delimiter", open: lexer.ArrayStart, close: lexer.DictionaryEnd, want: "mismatched closing delimiter DictionaryEnd"},
-		{name: "procedure closed by array delimiter", open: lexer.ProcedureStart, close: lexer.ArrayEnd, want: "mismatched closing delimiter ArrayEnd"},
-		{name: "procedure closed by dictionary delimiter", open: lexer.ProcedureStart, close: lexer.DictionaryEnd, want: "mismatched closing delimiter DictionaryEnd"},
-		{name: "dictionary closed by array delimiter", open: lexer.DictionaryStart, close: lexer.ArrayEnd, want: "mismatched closing delimiter ArrayEnd"},
-		{name: "dictionary closed by procedure delimiter", open: lexer.DictionaryStart, close: lexer.ProcedureEnd, want: "mismatched closing delimiter ProcedureEnd"},
+		{name: "array closed by procedure delimiter", open: lexer.ArrayStart, close: lexer.ProcedureEnd, want: "mismatched closing delimiter }"},
+		{name: "array closed by dictionary delimiter", open: lexer.ArrayStart, close: lexer.DictionaryEnd, want: "mismatched closing delimiter >>"},
+		{name: "procedure closed by array delimiter", open: lexer.ProcedureStart, close: lexer.ArrayEnd, want: "mismatched closing delimiter ]"},
+		{name: "procedure closed by dictionary delimiter", open: lexer.ProcedureStart, close: lexer.DictionaryEnd, want: "mismatched closing delimiter >>"},
+		{name: "dictionary closed by array delimiter", open: lexer.DictionaryStart, close: lexer.ArrayEnd, want: "mismatched closing delimiter ]"},
+		{name: "dictionary closed by procedure delimiter", open: lexer.DictionaryStart, close: lexer.ProcedureEnd, want: "mismatched closing delimiter }"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -9288,8 +9288,8 @@ func TestParseSourceEndToEnd(t *testing.T) {
 		if syntaxErr.Position != wantPosition {
 			t.Errorf("syntax error position = %+v, want %+v", syntaxErr.Position, wantPosition)
 		}
-		if syntaxErr.Message != "unterminated composite; expected ProcedureEnd" {
-			t.Errorf("syntax error message = %q, want %q", syntaxErr.Message, "unterminated composite; expected ProcedureEnd")
+		if syntaxErr.Message != "unterminated composite; expected }" {
+			t.Errorf("syntax error message = %q, want %q", syntaxErr.Message, "unterminated composite; expected }")
 		}
 	})
 
@@ -19989,7 +19989,7 @@ func TestNestedCompositeErrorPositionIsIndependentOfRollbackCursor(t *testing.T)
 		message string
 	}{
 		{name: "illegal-token", kind: lexer.Illegal, message: "illegal token"},
-		{name: "mismatched-closer", kind: lexer.ProcedureEnd, message: "mismatched closing delimiter ProcedureEnd"},
+		{name: "mismatched-closer", kind: lexer.ProcedureEnd, message: "mismatched closing delimiter }"},
 	}
 	prefixPosition := lexer.Position{Offset: 2, Line: 1, Column: 3}
 	outerPosition := lexer.Position{Offset: 7, Line: 2, Column: 1}
@@ -20168,19 +20168,19 @@ func TestNestedDictionaryDiagnosticsPreserveInnerFailureAndOuterEOFPositions(t *
 			name:   "dictionary array operand sees dictionary closer",
 			source: "<< /a 1\r\n /b [2\n /c 3 >>",
 			marker: ">>",
-			want:   "mismatched closing delimiter DictionaryEnd",
+			want:   "mismatched closing delimiter >>",
 		},
 		{
 			name:   "dictionary procedure operand sees array closer",
 			source: "<< /outer {1\r\n /inner 2 ] >>",
 			marker: "]",
-			want:   "mismatched closing delimiter ArrayEnd",
+			want:   "mismatched closing delimiter ]",
 		},
 		{
 			name:   "nested dictionary operand sees procedure closer",
 			source: "<< /outer << /a 1\r\n /b 2 } >>",
 			marker: "}",
-			want:   "mismatched closing delimiter ProcedureEnd",
+			want:   "mismatched closing delimiter }",
 		},
 	}
 	for _, tt := range tests {
@@ -20320,7 +20320,7 @@ func TestDeepDictionaryNestingPreservesStructureAndRecoversAfterFailure(t *testi
 				wantPosition.Column++
 			}
 		}
-		if syntaxErr.Message != "mismatched closing delimiter ArrayEnd" {
+		if syntaxErr.Message != "mismatched closing delimiter ]" {
 			t.Errorf("error message = %q, want mismatched ArrayEnd", syntaxErr.Message)
 		}
 		if syntaxErr.Position != wantPosition {
@@ -20384,27 +20384,27 @@ func TestNestedDelimiterOwnershipAcrossCompositeLevels(t *testing.T) {
 			name:      "innermost dictionary receives array closer",
 			source:    "<< /a [\r\n { << /x 1 ] >> } ] >>",
 			badCloser: ']',
-			want:      "mismatched closing delimiter ArrayEnd",
+			want:      "mismatched closing delimiter ]",
 		},
 		{
 			name:      "procedure receives array closer after dictionary closes",
 			source:    "<< /a [\r\n { << /x 1 >> ] } ] >>",
 			badCloser: ']',
-			want:      "mismatched closing delimiter ArrayEnd",
+			want:      "mismatched closing delimiter ]",
 		},
 		{
 			name:      "array receives procedure closer after procedure closes",
 			source:    "<< /a [\r\n { << /x 1 >> } } ] >>",
 			badCloser: '}',
 			last:      true,
-			want:      "mismatched closing delimiter ProcedureEnd",
+			want:      "mismatched closing delimiter }",
 		},
 		{
 			name:      "outer dictionary receives array closer after array closes",
 			source:    "<< /a [\r\n { << /x 1 >> } ] ] >>",
 			badCloser: ']',
 			last:      true,
-			want:      "mismatched closing delimiter ArrayEnd",
+			want:      "mismatched closing delimiter ]",
 		},
 	}
 	for _, tt := range tests {
@@ -20464,7 +20464,7 @@ func TestRepeatedDeepDictionaryFailureKeepsRollbackStateStable(t *testing.T) {
 		if !ok {
 			t.Fatalf("attempt %d error = %T (%v), want *SyntaxError", attempt, parseErr, parseErr)
 		}
-		if syntaxErr.Message != "mismatched closing delimiter ArrayEnd" {
+		if syntaxErr.Message != "mismatched closing delimiter ]" {
 			t.Fatalf("attempt %d message = %q, want mismatched ArrayEnd", attempt, syntaxErr.Message)
 		}
 		if attempt == 1 {
@@ -20768,19 +20768,19 @@ func TestParseUnexpectedTopLevelClosingDelimiters(t *testing.T) {
 			name:      "array closer",
 			source:    "17\r\n]",
 			kind:      lexer.ArrayEnd,
-			wantError: "unexpected closing delimiter ArrayEnd",
+			wantError: "unexpected closing delimiter ]",
 		},
 		{
 			name:      "procedure closer",
 			source:    "17\n}",
 			kind:      lexer.ProcedureEnd,
-			wantError: "unexpected closing delimiter ProcedureEnd",
+			wantError: "unexpected closing delimiter }",
 		},
 		{
 			name:      "dictionary closer",
 			source:    "17\r\n>>",
 			kind:      lexer.DictionaryEnd,
-			wantError: "unexpected closing delimiter DictionaryEnd",
+			wantError: "unexpected closing delimiter >>",
 		},
 	}
 
@@ -20847,12 +20847,12 @@ func TestParseUnterminatedCompositeKindsReportTheirOwnBoundary(t *testing.T) {
 		{
 			name:        "array",
 			source:      "[ 17",
-			wantMessage: "unterminated composite; expected ArrayEnd",
+			wantMessage: "unterminated composite; expected ]",
 		},
 		{
 			name:        "procedure",
 			source:      "{ 17",
-			wantMessage: "unterminated composite; expected ProcedureEnd",
+			wantMessage: "unterminated composite; expected }",
 		},
 		{
 			name:        "dictionary",
@@ -20891,8 +20891,12 @@ func TestParseUnterminatedCompositeKindsReportTheirOwnBoundary(t *testing.T) {
 					if !ok {
 						t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
 					}
-					if syntaxErr.Message != tt.wantMessage {
-						t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+					wantMessage := tt.wantMessage
+					if tc.name == "missing EOF" {
+						wantMessage = "token stream is missing EOF"
+					}
+					if syntaxErr.Message != wantMessage {
+						t.Errorf("error message = %q, want %q", syntaxErr.Message, wantMessage)
 					}
 					if syntaxErr.Position != tc.want {
 						t.Errorf("error position = %+v, want composite boundary %+v", syntaxErr.Position, tc.want)
@@ -21086,8 +21090,8 @@ func TestParseDiscardsPartialProgramAfterCompositePrefixFailure(t *testing.T) {
 			if !ok {
 				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
 			}
-			if syntaxErr.Message != "unexpected closing delimiter ArrayEnd" {
-				t.Errorf("error message = %q, want unexpected closing delimiter ArrayEnd", syntaxErr.Message)
+			if syntaxErr.Message != "unexpected closing delimiter ]" {
+				t.Errorf("error message = %q, want unexpected closing delimiter ]", syntaxErr.Message)
 			}
 			if syntaxErr.Position != tokens[failureIndex].Start {
 				t.Errorf("error position = %+v, want failing token start %+v", syntaxErr.Position, tokens[failureIndex].Start)
@@ -30295,8 +30299,8 @@ func TestParseSourceTopLevelTriviaPreservesFailureAtomicity(t *testing.T) {
 			if !ok {
 				t.Fatalf("ParseSource error = %T (%v), want *SyntaxError", parseErr, parseErr)
 			}
-			if syntaxErr.Message != "unexpected closing delimiter ArrayEnd" {
-				t.Errorf("error message = %q, want unexpected closing delimiter ArrayEnd", syntaxErr.Message)
+			if syntaxErr.Message != "unexpected closing delimiter ]" {
+				t.Errorf("error message = %q, want unexpected closing delimiter ]", syntaxErr.Message)
 			}
 			if syntaxErr.Position != illegal.Start {
 				t.Errorf("error position = %+v, want offending token position %+v",
@@ -33156,19 +33160,19 @@ func TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback(t *testing
 			name:      "array closer inside procedure",
 			source:    "[{1 ] }",
 			closer:    lexer.ArrayEnd,
-			wantError: "mismatched closing delimiter ArrayEnd",
+			wantError: "mismatched closing delimiter ]",
 		},
 		{
 			name:      "procedure closer inside array",
 			source:    "{[1 }]",
 			closer:    lexer.ProcedureEnd,
-			wantError: "mismatched closing delimiter ProcedureEnd",
+			wantError: "mismatched closing delimiter }",
 		},
 		{
 			name:      "dictionary closer inside procedure nested in array",
 			source:    "<< /k [{1 >> ] >>",
 			closer:    lexer.DictionaryEnd,
-			wantError: "mismatched closing delimiter DictionaryEnd",
+			wantError: "mismatched closing delimiter >>",
 		},
 	}
 
@@ -33233,21 +33237,21 @@ func TestParseValidRootsThenExtraTopLevelClosersPreserveFailureBoundary(t *testi
 			source:        "17 23 [] 41 ] }",
 			closer:        lexer.ArrayEnd,
 			closerOrdinal: 1,
-			wantError:     "unexpected closing delimiter ArrayEnd",
+			wantError:     "unexpected closing delimiter ]",
 		},
 		{
 			name:          "extra procedure closer after mixed roots",
 			source:        "17 [] {} 23 } ]",
 			closer:        lexer.ProcedureEnd,
 			closerOrdinal: 1,
-			wantError:     "unexpected closing delimiter ProcedureEnd",
+			wantError:     "unexpected closing delimiter }",
 		},
 		{
 			name:          "extra dictionary closer after mixed roots",
 			source:        "17 {} <<>> 23 >>",
 			closer:        lexer.DictionaryEnd,
 			closerOrdinal: 1,
-			wantError:     "unexpected closing delimiter DictionaryEnd",
+			wantError:     "unexpected closing delimiter >>",
 		},
 	}
 
@@ -33325,21 +33329,21 @@ func TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots(t *testing.T) {
 			source:       "17 [] % comment before extra closers\r\n ] } >>",
 			firstCloser:  lexer.ArrayEnd,
 			firstOrdinal: 1,
-			wantError:    "unexpected closing delimiter ArrayEnd",
+			wantError:    "unexpected closing delimiter ]",
 		},
 		{
 			name:         "procedure before array and dictionary closers",
 			source:       "17 {} % comment before extra closers\r\n } ] >>",
 			firstCloser:  lexer.ProcedureEnd,
 			firstOrdinal: 1,
-			wantError:    "unexpected closing delimiter ProcedureEnd",
+			wantError:    "unexpected closing delimiter }",
 		},
 		{
 			name:         "dictionary before array and procedure closers",
 			source:       "17 <<>> % comment before extra closers\r\n >> ] }",
 			firstCloser:  lexer.DictionaryEnd,
 			firstOrdinal: 1,
-			wantError:    "unexpected closing delimiter DictionaryEnd",
+			wantError:    "unexpected closing delimiter >>",
 		},
 	}
 
@@ -33415,19 +33419,19 @@ func TestParseNestedFirstMismatchedCloserWinsAndRollsBack(t *testing.T) {
 			name:      "array closer while dictionary is innermost",
 			source:    "[{<< /k 1 ] >> }]",
 			closer:    lexer.ArrayEnd,
-			wantError: "mismatched closing delimiter ArrayEnd",
+			wantError: "mismatched closing delimiter ]",
 		},
 		{
 			name:      "procedure closer while dictionary is innermost",
 			source:    "{[<< /k 1 } ] >>",
 			closer:    lexer.ProcedureEnd,
-			wantError: "mismatched closing delimiter ProcedureEnd",
+			wantError: "mismatched closing delimiter }",
 		},
 		{
 			name:      "dictionary closer while procedure is innermost",
 			source:    "<< /k [{1 >> ] } >>",
 			closer:    lexer.DictionaryEnd,
-			wantError: "mismatched closing delimiter DictionaryEnd",
+			wantError: "mismatched closing delimiter >>",
 		},
 	}
 
