@@ -7543,3 +7543,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
 - [ ] CI status has not yet been verified for test commit `2c0e6adbc4a132542a6fe661473c133f63bb8ce1`.
 - Plan: `docs/plans/2026-12-19-parser-mixed-empty-composite-source-spans-increment-927.md`.
+
+- [x] Go CI #2820 and Runner Diagnostic #2434 for Increment 927 both failed; jobs exposed `steps=null` and `logs_url=null`, so failure cause is unknown. CI failure did not block development.
