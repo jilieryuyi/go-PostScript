@@ -12765,7 +12765,7 @@ func TestParseSourceWithSystemNameResolverBOSByteOrderEquivalence(t *testing.T) 
 // a CR at the end of an opaque BOS payload and the following LF are treated
 // as one physical line ending by both Lexer and Parser.
 func TestParseSourceBOSOpaquePayloadCRLFSplitAcrossTokenBoundary(t *testing.T) {
-	record := bosParserObject(5, 1, 12, false) // inline String containing one CR byte
+	record := bosParserObject(5, 1, 8, false) // inline String containing one CR byte
 	source := []byte("1 ")
 	source = append(source, 128, 1, 0, 13) // one BOS object, 13-byte envelope
 	source = append(source, record...)
