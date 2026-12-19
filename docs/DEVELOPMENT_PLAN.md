@@ -5467,3 +5467,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserted no partial Node and depth restoration; reused `parser/parser_test.go`.
 - [x] Archived plan: `docs/plans/2026-12-19-nested-diagnostic-position-rollback-increment-722.md`.
 - [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+
+
+### Increment 723 — mixed-newline composite diagnostic positions
+
+- [x] Added source-driven nested Illegal-token diagnostics across Array, Procedure, and Dictionary contexts.
+- [x] Mixed CRLF/LF inputs and asserted exact offset, line, and column against lexer token positions and parser diagnostics.
+- [x] Added mixed-newline EOF-position cases for unterminated Array, Procedure, and Dictionary.
+- [x] Reused `parser/parser_test.go`; no production changes or new test files.
+- [x] Archived plan: `docs/plans/2026-12-19-mixed-newline-composite-diagnostics-increment-723.md`.
+- [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.

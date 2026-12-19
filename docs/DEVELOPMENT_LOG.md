@@ -6584,3 +6584,13 @@
 - 同时断言无部分 Node、Depth 恢复为 0；测试仍集中在 `parser/parser_test.go`，无生产代码修改和新增测试文件。
 - 计划：`docs/plans/2026-12-19-nested-diagnostic-position-rollback-increment-722.md`。
 - gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Increment 723: mixed-newline composite diagnostic positions
+
+- 补充真实源码驱动的复合结构错误位置集成测试，覆盖 CRLF 与 LF 混合换行。
+- 嵌套非法 Token 场景覆盖 Array、Procedure、Dictionary 上下文，逐项核对 lexer Token.Start 与 Parser SyntaxError.Position 的 offset/line/column。
+- 增加三种未闭合复合结构的混合换行 EOF 位置测试。
+- 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
+- 计划：`docs/plans/2026-12-19-mixed-newline-composite-diagnostics-increment-723.md`。
+- gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。

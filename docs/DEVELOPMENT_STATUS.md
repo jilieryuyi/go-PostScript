@@ -6880,3 +6880,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
 - CI pending; independent development continues.
 - Plan: `docs/plans/2026-12-19-nested-diagnostic-position-rollback-increment-722.md`.
+
+
+## Increment 723 — mixed-newline composite diagnostic positions
+- [x] Added source-based nested illegal-token position coverage across all composite contexts.
+- [x] Verified exact offsets/line/columns for mixed CRLF/LF source.
+- [x] Added unterminated composite EOF position coverage for all three kinds.
+- [x] No production changes or new test files.
+- [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
+- CI pending; independent development continues.
+- Plan: `docs/plans/2026-12-19-mixed-newline-composite-diagnostics-increment-723.md`.

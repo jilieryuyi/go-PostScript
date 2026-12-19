@@ -17824,3 +17824,93 @@ func TestNestedCompositeErrorPositionIsIndependentOfRollbackCursor(t *testing.T)
 		}
 	}
 }
+
+
+// TestCompositeDiagnosticsTrackMixedNewlineSourcePositions checks that
+// nested failures and unterminated composites report lexer positions exactly
+// across CRLF and LF line endings.
+func TestCompositeDiagnosticsTrackMixedNewlineSourcePositions(t *testing.T) {
+	tests := []struct {
+		name     string
+		source   string
+		position lexer.Position
+		message  string
+	}{
+		{
+			name: "array containing procedure illegal token",
+			source: "[1\r\n {2\n @\r\n}]",
+			position: lexer.Position{Offset: 9, Line: 3, Column: 2},
+			message: "illegal token",
+		},
+		{
+			name: "procedure containing array illegal token",
+			source: "{1\r\n [2\n @]}",
+			position: lexer.Position{Offset: 9, Line: 3, Column: 2},
+			message: "illegal token",
+		},
+		{
+			name: "dictionary containing array illegal token",
+			source: "<< /a [1\r\n @] >>",
+			position: lexer.Position{Offset: 11, Line: 3, Column: 2},
+			message: "illegal token",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			var illegal *lexer.Token
+			for i := range tokens {
+				if tokens[i].Kind == lexer.Illegal {
+					illegal = &tokens[i]
+					break
+				}
+			}
+			if illegal == nil {
+				t.Fatal("lexer produced no Illegal token")
+			}
+			if illegal.Start != tt.position {
+				t.Fatalf("lexer illegal-token position = %+v, want %+v", illegal.Start, tt.position)
+			}
+			_, err = New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != tt.message {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.message)
+			}
+			if syntaxErr.Position != tt.position {
+				t.Errorf("diagnostic position = %+v, want %+v", syntaxErr.Position, tt.position)
+			}
+		})
+	}
+
+	unterminated := []struct {
+		name   string
+		source string
+	}{
+		{name: "array", source: "[1\r\n 2\n"},
+		{name: "procedure", source: "{1\n 2\r\n"},
+		{name: "dictionary", source: "<< /a 1\r\n /b 2\n"},
+	}
+	for _, tt := range unterminated {
+		t.Run("unterminated-"+tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			want := tokens[len(tokens)-1].Start
+			_, err = New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Position != want {
+				t.Errorf("unterminated diagnostic position = %+v, want EOF start %+v", syntaxErr.Position, want)
+			}
+		})
+	}
+}
