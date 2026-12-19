@@ -5116,3 +5116,16 @@
 - Go CI Run 50418247955 and Runner Diagnostic Run 50418247998 failed for test commit e94ac09fc2beed08563ac4c6644cf70ec48de820. Both jobs exposed empty step lists; logs were unavailable and root cause remains unknown. CI failure does not block further development.
 - Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
 - Test commit: e94ac09fc2beed08563ac4c6644cf70ec48de820.
+
+
+## 2026-12-19 — Increment 530: composite access isolation across nested references
+- Added TestNestedCompositeAccessIsIndependentFromOwnerAccess to existing vm/vm_test.go.
+- Verified readonly on an owner dictionary does not recursively change nested array, string, or child dictionary access; all remain writable through previously retrieved aliases.
+- Verified noaccess on the owner blocks future get operations but does not revoke already-held child references.
+- Verified readonly applied to a nested array, string, or dictionary through one alias blocks writes through its other alias.
+- Failed owner get and nested put operations preserve operand references/order and shared object state.
+- No production changes and no new test files.
+- Local gofmt and Go tests were not executed through this environment; no pass is claimed.
+- CI runs 50418581850 (Go CI) and 50418581896 (Runner Diagnostic) were queued at last check; final status pending refresh.
+- Plan: docs/plans/2026-12-19-composite-access-isolation-increment-530.md.
+- Test commit: 3668a5b002830bc25879268feef1fa512a614789.
