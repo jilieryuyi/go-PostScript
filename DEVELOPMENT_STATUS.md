@@ -5866,3 +5866,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 - [x] Follow-up CI poll: #3301 changed to Queued with one job (`155983250807`); the job has no steps and has not started.
 - [ ] Actual test and coverage execution remains outstanding.
+
+
+## Increment 1209 — Parser recovery audit and queued-runner follow-up
+- [x] Main HEAD refreshed: `1ae9942549f8af5a5453fc5a63e0a5c8482450f7`.
+- [x] Go CI #3301 (`50551556109`) now has one job (`155983250807`) in Queued state; no step has started and no logs/artifacts are available.
+- [x] Static audit covered Parser full-token preflight, resolver side-effect barrier, BOS declared-root traversal, and Parse result/error memoization.
+- [x] No concrete defect established; no speculative source/test patch was introduced.
+- [x] Lexer, Parser, and VM tests remain consolidated in `lexer/lexer_test.go`, `parser/parser_test.go`, and `vm/vm_test.go`.
+- [ ] Actual test, race, fuzz, vet, and Lexer/Parser 100.0% coverage results remain outstanding.
+- Status: static audit only; queued CI is not a pass.
