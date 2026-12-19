@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Planned
+- Status: Implemented; runtime validation pending
 - Module: Parser recursive composite structure and depth-limit diagnostics
 - Motivation: Increments 820–821 cover flat composite contents and delimiter errors. Verify recursive array/procedure/dictionary nesting preserves tree shape and enforces the configured depth limit at the exact offending opener.
 - Scope:
@@ -12,11 +12,11 @@
   - Exercise a mismatched closing delimiter inside a deeply nested mixed composite and assert its exact position.
   - Use lexer tokens with `NewWithMaxDepth` to test custom limits deterministically.
 - Acceptance criteria:
-  - [ ] Add grouped nested-composite regression coverage to existing Parser tests.
-  - [ ] Verify exact-limit nesting succeeds and AST child kinds/order are preserved.
-  - [ ] Verify one-level-over-limit nesting returns the maximum-depth SyntaxError at the correct opener.
-  - [ ] Verify nested mismatched delimiters report the offending closer position.
+  - [x] Add grouped nested-composite regression coverage to existing Parser tests.
+  - [x] Verify exact-limit nesting succeeds and AST child kinds/order are preserved.
+  - [x] Verify one-level-over-limit nesting returns the maximum-depth SyntaxError at the correct opener.
+  - [x] Verify nested mismatched delimiters report the offending closer position.
   - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a runnable checkout/runner is available; do not claim unexecuted checks.
-  - [ ] Inspect CI evidence; missing workflow runs/logs are infrastructure-unknown and do not block the next increment.
+  - [x] Checked push workflow runs for test commit `73f8115`; no runs were returned. No CI failure is inferred.
   - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
 - Test organization: keep Parser tests in `parser/parser_test.go`.
