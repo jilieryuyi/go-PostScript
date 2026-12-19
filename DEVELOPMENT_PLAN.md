@@ -5519,3 +5519,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Push current-main test fixes; Go CI #3301 (`50551556109`) targets the exact fixed SHA but remains Pending with zero jobs.
 - [ ] Confirm compilation and full tests with fresh CI logs; obtain actual Lexer/Parser coverprofiles and preserve 100.0% gates.
 - Status: two source-level test compilation defects corrected; execution remains unverified due Actions backlog.
+
+
+### 2026-12-20 — Increment 1205: current-main validation queue reconciliation
+- [x] Archive `docs/plans/2026-12-20-current-main-validation-queue-reconciliation-increment-1205.md`.
+- [x] Reconcile the GitHub Actions queue: 60 queued runs at inspection, 59 Runner Diagnostic and one canonical Go CI; the oldest sampled diagnostic run dates to 2026-12-19 19:50 UTC.
+- [x] Verify Go CI #3301 (`50551556109`) still targets the fixed source SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`, remains Pending with zero jobs and no artifacts.
+- [x] Audit workflow steps and confirm no CI configuration change is justified by the available evidence.
+- [ ] Obtain fresh current-main test/coverage logs; resume Lexer/Parser coverage-gap work after executable validation.
+- Status: code checkpoint preserved; CI execution remains blocked before job allocation. No test-pass or coverage claim.
