@@ -1824,3 +1824,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI result remains to be reviewed independently.
 
 - Increment 741 CI: Runner Diagnostic #2177 and Go CI #2563 failed for test commit af2306a. Job steps/log URLs were null and log downloads returned BlobNotFound (404); root cause unknown. No local Go validation is claimed.
+
+## 2026-12-19 — Increment 742: end-to-end parsing of transitive overlapping BOS roots
+- [x] Added a Parse-level regression for three distinct BOS roots whose object-table capacity intervals overlap transitively.
+- [x] Verified the snapshot preserves both overlap edges and each root materializes its own expected integer array.
+- [x] Verified source spans, independent AST leaves, source-storage isolation, and parser cursor/depth state.
+- [x] Reused parser/parser_test.go; no additional test file or production code change.
+- [ ] gofmt, focused test, go test ./parser, full tests, race, vet, and coverage not executed; no pass is claimed.
+- [ ] CI result remains to be reviewed independently.
