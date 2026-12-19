@@ -1897,3 +1897,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Test commit: `b3d4fae3de912ca2059bd4e831501b87d5d0e8f9`.
 
 - Increment 748 CI follow-up: Go CI #2570 and Runner Diagnostic #2184 failed for test commit `b3d4fae`; jobs exposed no steps or logs (`steps=null`, `logs_url=null`). Root cause is unknown. Runtime Go validation remains unexecuted.
+
+
+## 2026-12-19 — Increment 749: single-allocation merging for overlapping snapshot regions
+- [x] Archived the incremental plan at `docs/plans/2026-12-19-snapshot-single-allocation-region-merge-increment-749.md`.
+- [x] Refactored the sorted merge for `[]any`, `[]byte`, and `[]lexer.BinaryObject` into interval-group discovery followed by one final allocation for an expanded region.
+- [x] Copy only newly uncovered portions when building an expanded merged source region; fully contained views reuse the first source view without an extra intermediate copy.
+- [x] Preserved separate adjacent regions and sorted disjoint region invariants.
+- [x] Added 512- and 2048-view sliding-window overlap benchmarks using full-slice expressions to cap each view at two elements.
+- [x] Retained all Parser tests and benchmarks in `parser/parser_test.go`; no new test file.
+- [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, vet, and benchmark execution not performed; no pass or speedup claim is made.
+- [x] Recorded CI outcomes: Go CI #2571/#2573 and Runner Diagnostic #2185/#2187 failed; jobs exposed no steps or logs. Root cause unknown; CI failure does not block development.
+- Implementation commits: `bc86a56`, `bacbaee`; benchmark commit: `0fc4fa8`.
