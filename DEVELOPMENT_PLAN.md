@@ -1149,3 +1149,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
 - CI lookup for test commit a8ed8a5f640065ce7af6d6b71e946ee2f7868f5c returned no workflow runs; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-object-attribute-bit-increment-652.md.
+
+### 2026-12-19 — Increment 653: BOS non-monotonic character-data offsets
+- [x] Added a four-encoding matrix for BOS types 128–131.
+- [x] Verified a string record may reference later bytes while a subsequent name record references earlier bytes.
+- [x] Included a later ordinary integer record to validate full record-region discovery.
+- [x] Asserted decoded values, record/top-level counts, BOS span, following PostScript integer, and EOF offsets.
+- [x] Verified a one-byte string ending exactly at the payload boundary is accepted.
+- [x] Kept the test in lexer/lexer_test.go; no production changes or new test files.
+- [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
+- CI lookup for test commit 5a7b7b9615cbb1c7a82b2d49741c4c3ca6780d1b returned no workflow runs; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-nonmonotonic-data-offsets-increment-653.md.
