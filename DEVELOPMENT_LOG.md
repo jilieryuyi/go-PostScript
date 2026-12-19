@@ -535,3 +535,12 @@
 - CI inspection pending.
 
 - CI follow-up: Go CI run `50532914207` (#3222) pending with no jobs. Runner Diagnostic `50532914219` (#2836) queued; job `155923279633` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
+
+
+## 2026-12-20 — Increment 1116: Later BOS expansion-budget preflight
+- Reviewed the whole-stream BOS preflight and existing aggregate expansion-budget tests.
+- Identified the missing ordering case: a later BOS exceeds the reachable materialization-node budget while an earlier BOS contains a valid Resolver-backed name.
+- Archived plan before implementation: `docs/plans/2026-12-20-parser-later-bos-expansion-budget-preflight-increment-1116.md`.
+- Added `TestParseLaterBOSExpansionBudgetFailurePreventsEarlierResolverSideEffects` to existing `parser/parser_test.go`; verifies later budget error/position, zero Resolver callbacks, nil Program, rollback, and cached error identity.
+- Test commit: `4f8218f6af956eaa9fb5d32383b135348f68ba22`. No production changes and no new test file.
+- CI inspection pending.
