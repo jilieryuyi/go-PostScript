@@ -6126,3 +6126,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI checked: Go CI Run 50417316829 and Runner Diagnostic Run 50417316892 failed. Both jobs exposed steps=null and logs_url=null; root cause unknown. CI failure does not block subsequent increments.
 - Plan: docs/plans/2026-12-19-vm-access-operator-transition-matrix-increment-526.md.
 - Test commit: d968509fb05993adc52b08d44704e8139c0ec3d1.
+
+
+## Increment 527 — aload/astore/copy access semantics
+- [x] Added grouped VM tests for aload, astore, and array/string copy across restricted access modes.
+- [x] Verified ReadOnly sources remain readable for aload/copy; ExecuteOnly and NoAccess sources reject reads.
+- [x] Verified restricted astore/copy destinations reject writes and preserve operand stacks; ReadOnly destination contents are checked unchanged.
+- [x] Successful ReadOnly-source array/string copies verify destination content against a source snapshot.
+- [x] Tests remain grouped in vm/vm_test.go; no new test file and no production code changes.
+- [ ] Local gofmt, go test ./vm, and go test ./... were not executed; no pass is claimed.
+- [x] Workflow association checked for test commit 115faf31ba2e8259af6c1a94347ef6127646c4c2; no push runs were returned, so CI result is unavailable.
+- Plan: docs/plans/2026-12-19-vm-aload-astore-copy-access-increment-527.md.
+- Test commits: e0445e4dbd0f8de6ee11958175d397e36c98a7b5, 115faf31ba2e8259af6c1a94347ef6127646c4c2.
