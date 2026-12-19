@@ -4671,3 +4671,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./parser`, and `go test ./...`; no executable test environment/result is available, so no pass is claimed.
 - [ ] Inspect Go CI / Runner Diagnostic jobs and logs for the test commit.
 - Test commit: `2ea4b873f5ef314ad266da80f5547ff98ff24e49`.
+
+
+### 2026-12-20 — Increment 1125: malformed composite/dictionary opening-token preconditions
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-defensive-preconditions-increment-1125.md`.
+- [x] Extend the existing composite precondition test table with reversed opening spans and non-nil ArrayStart payloads.
+- [x] Extend the existing dictionary precondition test table with reversed opening spans and non-nil DictionaryStart payloads.
+- [x] Reuse the existing assertions that rejected preconditions leave parser cursor and nesting depth unchanged.
+- [x] Keep all tests in `parser/parser_test.go`; no new test file and no production changes.
+- [ ] Run gofmt, focused parser tests, and full Go tests; execution evidence is not available, so no pass is claimed.
+- [ ] Recheck Go CI / Runner Diagnostic jobs and logs.
+- Test commit: `9ce533f78c00892c949827762eafa9be2295d1d5`.
