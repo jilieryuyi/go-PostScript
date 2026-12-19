@@ -15,12 +15,12 @@ Verify that a shared BOS array record is checked against the depth of every refe
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Shallow-first shared subgraph is still rejected when a later path exceeds maxDepth.
-- [ ] The same graph succeeds at the exact configured depth boundary.
-- [ ] Resolver is not called on preflight failure and parser state is unchanged.
+- [x] Shallow-first shared subgraph is rejected when the later reference path exceeds maxDepth.
+- [x] The same graph succeeds at maxDepth 5, its exact deepest composite boundary.
+- [x] Rejection verifies Resolver is not called and parser cursor/depth remain unchanged.
 - [ ] Runtime validation and CI outcome recorded honestly.
 
 ## Completion
-- Production behavior: pending audit; do not change unless regression exposes a defect.
-- Regression source: pending.
+- Production behavior: audit confirmed traversal rechecks each path because the active recursion-path set is unwound on return; no code change required.
+- Regression source: committed (`0f8e435`).
 - Runtime validation: pending.
