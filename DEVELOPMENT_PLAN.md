@@ -2204,3 +2204,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-top-level-atomic-stream-fuzz-increment-761.md`.
 
 - CI result: Go CI #2587 and Runner Diagnostic #2201 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+### Increment 762 — exhaustive lexer-kind parser dispatch
+- [x] Add explicit fixture for every currently declared lexer.Kind.
+- [x] Exercise all accepted atom/composite/BOS/homogeneous-array dispatch paths with valid payloads.
+- [x] Assert EOF, Illegal, and unmatched closers reject without cursor/depth mutation.
+- [x] Assert AST kind, executable attributes, source token preservation, child counts, and cursor completion.
+- [x] Assert unknown future numeric token kinds fail closed.
+- [x] Keep matrix in `parser/parser_test.go`; no new test file.
+- [ ] Execute gofmt, focused/parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-exhaustive-lexer-kind-dispatch-increment-762.md`.
