@@ -6763,3 +6763,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Assert diagnostics and cached parser failure-state invariants.
 - [ ] CI/coverage confirmation pending.
 - Plan: `docs/plans/2026-12-19-parser-eof-stream-contracts-increment-970.md`.
+
+## 2026-12-19 — Increment 971
+
+- [x] Add Parser BOS envelope threshold and record-capacity boundary tests.
+- [ ] Validate with Go test output and coverage profile when runner evidence becomes available.
+- Plan: `docs/plans/2026-12-19-parser-bos-envelope-boundaries-increment-971.md`.
