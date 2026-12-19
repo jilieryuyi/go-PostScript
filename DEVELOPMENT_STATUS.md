@@ -2355,3 +2355,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Implementation complete; runtime validation pending.
 
 - [x] CI checked for test commit `5e9ac6b`; Go CI #2650 and Runner Diagnostic #2264 failed with empty step lists; logs unavailable (`BlobNotFound`). Root cause unavailable.
+
+## 2026-12-19 — Increment 811: finite real payload validation
+- [x] Plan archived before implementation.
+- [x] Reject non-finite float64 values consistently for ASCII Real, BOS binary real, and homogeneous number-array real elements.
+- [x] Added coverage in existing `parser/parser_test.go`; no new test file.
+- [x] Valid finite values (zero, MaxFloat64, and signed smallest subnormal) remain accepted across all three input paths.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+- [ ] CI status pending.
+- Implementation complete; runtime validation pending.
