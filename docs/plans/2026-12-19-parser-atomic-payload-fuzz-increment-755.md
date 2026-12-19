@@ -1,12 +1,11 @@
-# Increment 755 — atomic token payload validation fuzzing
+# Increment 755 — atomic token payload type matrix
 
-- [ ] Audit `validateAtomPayload` and existing valid/invalid atomic-token regression tests.
-- [ ] Add a bounded fuzz target that varies each supported atomic token kind against valid and invalid Go payload types.
-- [ ] Cover Integer, Real, Name, LiteralName, ImmediatelyEvaluatedName, String, Boolean, EncodedName, Null, and Mark.
-- [ ] Assert valid payloads produce one atom node and consume the token; invalid payloads return a syntax error without advancing the parser cursor.
-- [ ] Assert repeated Parse calls preserve the cached result/error identity and cursor state.
-- [ ] Keep the fuzz target in `parser/parser_test.go`; no new test file.
-- [ ] Run gofmt, fuzz seeds, focused fuzzing, parser/full tests, race, and vet when a runnable Go environment is available; no unexecuted check may be marked passed.
+- [x] Audit `validateAtomPayload` and existing atomic-payload fuzz coverage; `FuzzParserAtomicPayloadLateFailure` already exercises all ten supported kinds with one valid and one invalid payload per generated case.
+- [ ] Add a deterministic table-driven matrix for all ten supported atomic kinds, including multiple wrong Go payload types per kind.
+- [ ] Exercise validation through `parseObject`, asserting valid atoms advance exactly one token and invalid payloads return `SyntaxError` without advancing the cursor or changing depth.
+- [ ] Verify executable flags for Name and EncodedName literal/executable variants.
+- [ ] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, parser/full tests, race, and vet when a runnable Go environment is available; no unexecuted checks may be marked passed.
 - [ ] Review CI independently; failures do not block development.
 
 ## Completion
