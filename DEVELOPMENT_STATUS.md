@@ -4940,3 +4940,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
 
 - CI follow-up for Increment 1117: Go CI `50533364826` (#3224) pending with no jobs; Runner Diagnostic `50533364842` (#2838) queued, job `155924661102` has no steps/log URL. No executable test output; no pass claimed.
+
+
+## Increment 1118 — 嵌套 BOS payload 图的快照隔离
+- **状态：回归测试已提交；CI/执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-nested-bos-payload-graph-increment-1118.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot`。
+- [x] 第一个 BOS 的不可达对象记录通过 `[]any` 引用另一个 BOS sequence；该 sequence 同时作为后续 Token 的 payload。
+- [x] 验证嵌套引用与后续 Token 共享同一克隆对象，且与调用方对象脱离；Resolver 修改调用方数据后，后续 AST 仍保留原值 42。
+- [x] 验证 Resolver 调用次数和缓存 Program identity。
+- [x] 无生产代码修改、无新增测试文件；测试提交 `d46aba4654919de4f28c40341441f656fc20d127`。
+- [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
