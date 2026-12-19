@@ -4017,4 +4017,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Identify the sole uncovered statement as the nil-receiver branch in `(*ResolverPanicError).Error()` at `parser/parser.go`.
 - [x] Archive `docs/plans/2026-12-20-parser-resolver-panic-nil-receiver-coverage-increment-1060.md`.
 - [x] Add `TestResolverPanicErrorNilReceiver` beside existing ResolverPanicError formatting tests in `parser/parser_test.go`; no new test file.
-- [ ] Recheck formatting and coverage in CI; investigate prior format/race failures from run #3155.
+- [x] Inspect Go CI #3155 diagnostics: formatting failed because the newly appended Parser/VM tests had excess blank lines; normalized both consolidated test files in commits `d9ab452` and `f222ffc`.
+- [x] Add the nil-receiver assertion; CI #3155 coverage artifact pinpointed exactly one uncovered Parser statement, now covered by the new test.
+- [ ] Recheck formatting and coverage on a non-cancelled CI run; investigate the remaining race-suite failures.
