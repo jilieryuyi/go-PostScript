@@ -6356,6 +6356,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Verified the completion marker returns `ErrStackOverflow`, leaves the original integer as the only operand, and emits no Boolean completion result.
 - [x] Verified the private execution stack and every backing slot are cleared and caller execution-stack identity/sentinel are restored.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
-- [x] CI checked for test commit `26eb7231a3f1d32164a39a3e36fa7d41c8da65ec`: Go CI run `50433907710` and Runner Diagnostic run `50433907607` were queued at inspection; both jobs had empty steps. Commit status was pending with zero reported statuses. CI does not block further development.
+- [x] CI checked for test commit `26eb7231a3f1d32164a39a3e36fa7d41c8da65ec`: Go CI run `50433907710` and Runner Diagnostic run `50433907607` both completed with failure. Their job records expose empty `steps` arrays and no actionable test output; combined commit status remains pending with zero reported statuses. Root cause is unavailable through the returned GitHub metadata. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-completion-stack-overflow-increment-603.md`.
 - Test commit: `26eb7231a3f1d32164a39a3e36fa7d41c8da65ec`.
