@@ -60,3 +60,11 @@
 - Added TestResolveSystemNameContainmentContract in parser/parser_test.go for successful hit, miss return semantics, callback panic conversion and panic-value preservation, and nil-resolver panic containment.
 - Kept Parser tests in the existing consolidated file. No production change. Commits: 36dd52ac6de701adf8ea7e7a7b53ba004fda8e9d, 3445848daa4a1b58bf02f08f26bfe2cdad8f5cac.
 - Go CI #3145 has no allocated jobs; Runner Diagnostic #2759 remains queued without steps/logs. No test or coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1053: BOS declared-size/source-span contract
+
+- Archived plan: docs/plans/2026-12-20-parser-bos-source-span-contract-increment-1053.md.
+- Added TestValidateBinarySequenceMetadataSourceSpan to parser/parser_test.go for exact, short, and long spans; negative start and reversed offsets; and all-zero synthetic source positions. Error cases verify the declared-size/source-span diagnostic.
+- No production changes or new test files. Commit: 607c9161b3e3be28cf0bc22bc5f7060549232f59.
+- Go CI #3148 has no allocated jobs; Runner Diagnostic #2762 remains queued without steps/logs. No test or coverage pass is claimed.
