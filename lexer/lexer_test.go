@@ -525,6 +525,7 @@ func TestLexASCII85PartialTupleBoundaries(t *testing.T) {
 		{"<~!!!~>", "\x00\x00"},
 		{"<~!!!!~>", "\x00\x00\x00"},
 		{"<~!!!!!~>", "\x00\x00\x00\x00"},
+		{"<~zz~>", "\x00\x00\x00\x00\x00\x00\x00\x00"},
 	}
 	for _, tt := range valid {
 		tokens, err := New([]byte(tt.source)).All()
@@ -3984,7 +3985,6 @@ func TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples(t *testing.T) {
 		"<~!!!!!y~>",
 		"<~!~x>",
 		"<~uuuuu~>", // Five maximum digits exceed an unsigned 32-bit tuple.
-		"<~zz~>",    // 'z' is only valid as a complete four-byte zero tuple.
 	} {
 		t.Run(source, func(t *testing.T) {
 			_, err := New([]byte(source)).All()
