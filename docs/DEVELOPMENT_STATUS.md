@@ -7448,3 +7448,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Go CI run #2811 and Runner Diagnostic run #2425 failed; both jobs returned `steps=null` and no logs URL. Root cause is unknown.
 - Plan: `docs/plans/2026-12-19-parser-bos-nested-cycles-mixed-resolver-depth-increment-920.md`.
+
+
+## 2026-12-19 — Increment 921: BOS cycle-closure preflight budget
+
+- [x] Added `TestParseBinaryObjectSequenceCycleClosuresConsumeSharedPreflightBudget` to `parser/parser_test.go`.
+- [x] Covers two roots sharing a compact DAG with repeated expansion paths, terminal self-cycle closures, and a resolver-backed Type 3 name.
+- [x] Aggregate preflight budget exhaustion is asserted before Resolver callbacks.
+- [x] Parse failure is asserted to return nil Program, preserve pos 0/depth 0, and cache the error.
+- [x] No production code change and no new test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Go CI run #2812 and Runner Diagnostic run #2426 failed; jobs returned `steps=null` and no logs URL. Root cause unknown.
+- Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-preflight-budget-increment-921.md`.
