@@ -2333,8 +2333,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 792 — Mixed ASCII/BOS composite depth accounting
 - [x] Archive plan at `docs/plans/2026-12-19-parser-mixed-ascii-bos-depth-increment-792.md`.
-- [ ] Add bounded fuzz coverage to existing `parser/parser_test.go`; no new test file.
-- [ ] Exercise exact max-depth success and one-level-over failure for nested ASCII composites containing BOS array-reference chains.
-- [ ] Verify AST nesting/order, source position, cursor/depth restoration, no partial Program, and cached repeated errors.
+- [x] Add bounded fuzz coverage to existing `parser/parser_test.go`; no new test file.
+- [x] Exercise exact max-depth success and one-level-over failure for nested ASCII composites containing BOS array-reference chains.
+- [x] Verify AST nesting/order, source position, cursor/depth restoration, no partial Program, and cached repeated errors.
 - [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
-- [ ] Record CI result; failures do not block development.
+- [x] Record CI result; failures do not block development.
+- CI: no push workflow runs were returned for implementation commit `e4233658cd047296b286ecae39911b9d18229704`; CI outcome unavailable. Runtime validation pending; CI does not block development.
