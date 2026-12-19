@@ -2010,3 +2010,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and benchmark with allocation reporting; runtime measurement pending.
 - [ ] Use measured results to decide whether pre-scan traversal should be optimized; do not infer speedups without data.
 - Increment 746 CI follow-up: Runner Diagnostic #2182 and Go CI #2568 failed on benchmark commit 25cd994. Both jobs returned empty step lists and null log URLs; log downloads returned BlobNotFound (404). Root cause unavailable; this does not block subsequent development.
+
+### 2026-12-19 — Increment 747: copy only uncovered tails when merging clone regions
+- [x] Inspect the three sorted region-merging passes for []any, []byte, and []lexer.BinaryObject.
+- [x] Remove unconditional recopy of fully covered overlapping views.
+- [x] When a view extends a merged region, copy the existing merged prefix once and copy only the newly uncovered tail from that view.
+- [x] Apply the same interval-tail strategy consistently to all three mutable slice families.
+- [x] Retain existing overlap, transitive overlap, adjacent-region, cycle, and snapshot-identity regressions as compatibility coverage.
+- [ ] Run gofmt, focused overlap tests, go test ./parser, full tests, race, vet, and suffix-view benchmarks; runtime validation pending.
+- [ ] Inspect CI independently; CI failures do not block further development.
