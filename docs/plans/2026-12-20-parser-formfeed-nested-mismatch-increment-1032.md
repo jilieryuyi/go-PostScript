@@ -16,8 +16,8 @@ Cover the interaction between Form Feed comment termination and nested delimiter
 ## Checklist
 - [x] Inspect existing crossed-closer, nested delimiter ownership, rollback/cache, and Form Feed tests.
 - [x] Archive this plan before implementation.
-- [ ] Add the nested mismatched-closer-after-Form-Feed regression in `parser/parser_test.go`.
-- [ ] Review fixture escaping, offending token, exact diagnostic position, and parser state assertions.
-- [ ] Inspect CI and record real job states; do not claim tests pass without execution output.
-- [ ] Update this plan, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_PLAN.md`.
-- [ ] Run gofmt and focused/full tests when a Go runner is available.
+- [x] Add `TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState` in the existing `parser/parser_test.go`.
+- [x] Review fixture escaping and correct it to encode actual Form Feed byte `0x0c`; assert first mismatched ArrayEnd token, exact diagnostic position, cursor/depth rollback, and cached repeated Parse error.
+- [x] Inspect CI for corrected test commit `3aa5a21fe22bbed7973675825cd2a2a1c9b65472`; no workflow run is currently returned for this commit. This is not evidence of test success.
+- [x] Update this plan, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_PLAN.md`.
+- [ ] Run gofmt and focused/full tests when a Go runner is available; the current GitHub editing connection exposes no local Go execution runner.
