@@ -380,3 +380,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through this GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-procedure-scope-single-allocation-increment-549.md`.
+
+### 2026-12-19 — Increment 550: exec procedure capacity regression
+- [x] Add paired `exec` procedure expansion tests for overflow atomicity and exact-capacity source order.
+- [x] Keep coverage in the existing `vm/vm_test.go`; no new test file.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through this GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-exec-procedure-capacity-regression-increment-550.md`.

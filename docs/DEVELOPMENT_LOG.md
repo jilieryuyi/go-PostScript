@@ -5241,3 +5241,9 @@
 - Retained `TestPushProcedureScopeCommitsBodyAndMarkerAtomically` in `vm/vm_test.go`; no new test file.
 - Local gofmt and Go tests were not executed through this GitHub connection; no pass is claimed. CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-procedure-scope-single-allocation-increment-549.md`.
+
+## 2026-12-19 — Increment 550: exec procedure capacity regression
+- Added `TestExecProcedureExpansionCapacityBoundary` to `vm/vm_test.go`, covering overflow operand preservation, absence of partial execution work, exact-capacity success, and source-order scheduling.
+- No production code changes and no additional test file.
+- Local gofmt and Go tests were not executed through this GitHub connection; no pass is claimed. CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-exec-procedure-capacity-regression-increment-550.md`.
