@@ -345,3 +345,9 @@
 
 
 - Post-commit CI recheck for Increment 1099: Go CI #3206 (run `50529473239`) is pending with no jobs; Runner Diagnostic #2820 (run `50529472918`) has validation job `155912477657` queued without steps or logs. No test, race, fuzz, coverage, or vet pass is claimed.
+
+## 2026-12-20 — Increment 1100: Later top-level EncodedName Resolver panic
+- Inspected Parser's resolver-free preflight followed by final AST materialization.
+- Confirmed the existing later-BOS-token panic test does not exercise the separate top-level ASCII EncodedName path.
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-later-encoded-name-resolver-panic-increment-1100.md`.
+- Regression implementation and CI validation are pending; no production code change or new test file is planned.
