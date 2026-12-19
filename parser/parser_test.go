@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
 )
@@ -35651,6 +35652,92 @@ func TestParserResolverCanParseIndependentParserReentrantly(t *testing.T) {
 	}
 	if want := []string{"outer-start:72", "inner:71", "outer-end"}; !reflect.DeepEqual(callbackOrder, want) {
 		t.Fatalf("Resolver callbacks after cached Parse = %v, want unchanged %v", callbackOrder, want)
+	}
+}
+
+// TestParsersShareResolverConcurrently verifies that separate Parser instances
+// may invoke a shared Resolver concurrently and retain independent cached ASTs.
+func TestParsersShareResolverConcurrently(t *testing.T) {
+	entered := make(chan uint32, 2)
+	release := make(chan struct{})
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		entered <- index
+		<-release
+		return fmt.Sprintf("resolved-%d", index), true
+	})
+	makeParser := func(index uint32) *Parser {
+		return NewWithSystemNameResolver([]lexer.Token{
+			{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: index}},
+			{Kind: lexer.EOF},
+		}, resolver)
+	}
+	first := makeParser(81)
+	second := makeParser(82)
+
+	type parseResult struct {
+		program *Program
+		err     error
+	}
+	results := make([]parseResult, 2)
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		<-start
+		results[0].program, results[0].err = first.Parse()
+	}()
+	go func() {
+		defer wg.Done()
+		<-start
+		results[1].program, results[1].err = second.Parse()
+	}()
+	close(start)
+
+	var enteredIndices []uint32
+	for len(enteredIndices) < 2 {
+		select {
+		case index := <-entered:
+			enteredIndices = append(enteredIndices, index)
+		case <-time.After(5 * time.Second):
+			close(release)
+			wg.Wait()
+			t.Fatalf("only %d shared Resolver callbacks entered (%v); want both Parser instances active concurrently",
+				len(enteredIndices), enteredIndices)
+		}
+	}
+	sort.Slice(enteredIndices, func(i, j int) bool { return enteredIndices[i] < enteredIndices[j] })
+	if want := []uint32{81, 82}; !reflect.DeepEqual(enteredIndices, want) {
+		close(release)
+		wg.Wait()
+		t.Fatalf("concurrent Resolver indices = %v, want %v", enteredIndices, want)
+	}
+	close(release)
+	wg.Wait()
+
+	for i, wantName := range []string{"resolved-81", "resolved-82"} {
+		got := results[i]
+		if got.err != nil || got.program == nil || len(got.program.Nodes) != 1 {
+			t.Fatalf("Parser %d result = (%#v, %v), want one-node Program", i, got.program, got.err)
+		}
+		node := got.program.Nodes[0]
+		if node.Token.Kind != lexer.Name || node.Token.Value != wantName || !node.Executable {
+			t.Errorf("Parser %d node = %#v, want executable name %q", i, node, wantName)
+		}
+	}
+
+	// Each Parser caches its own completed parse; neither callback is repeated.
+	firstAgain, firstErr := first.Parse()
+	secondAgain, secondErr := second.Parse()
+	if firstErr != nil || secondErr != nil ||
+		firstAgain != results[0].program || secondAgain != results[1].program {
+		t.Fatalf("cached Parse results = (%p, %v), (%p, %v); want original Programs %p and %p",
+			firstAgain, firstErr, secondAgain, secondErr, results[0].program, results[1].program)
+	}
+	select {
+	case index := <-entered:
+		t.Fatalf("cached Parse unexpectedly invoked shared Resolver again for index %d", index)
+	default:
 	}
 }
 
