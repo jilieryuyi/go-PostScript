@@ -33142,3 +33142,96 @@ func TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback(t *testing
 		})
 	}
 }
+
+
+func TestParseValidRootsThenExtraTopLevelClosersPreserveFailureBoundary(t *testing.T) {
+	tests := []struct {
+		name          string
+		source        string
+		closer        lexer.Kind
+		closerOrdinal int
+		wantError     string
+	}{
+		{
+			name:          "extra array closer after integer and valid array roots",
+			source:        "17 23 [] 41 ] }",
+			closer:        lexer.ArrayEnd,
+			closerOrdinal: 1,
+			wantError:     "unexpected closing delimiter ArrayEnd",
+		},
+		{
+			name:          "extra procedure closer after mixed roots",
+			source:        "17 [] {} 23 } ]",
+			closer:        lexer.ProcedureEnd,
+			closerOrdinal: 1,
+			wantError:     "unexpected closing delimiter ProcedureEnd",
+		},
+		{
+			name:          "extra dictionary closer after mixed roots",
+			source:        "17 {} <<>> 23 >>",
+			closer:        lexer.DictionaryEnd,
+			closerOrdinal: 1,
+			wantError:     "unexpected closing delimiter DictionaryEnd",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lexer.All() error = %v", err)
+			}
+			offendingIndex := -1
+			seen := 0
+			for i, tok := range tokens {
+				if tok.Kind == tt.closer {
+					if seen == tt.closerOrdinal {
+						offendingIndex = i
+						break
+					}
+					seen++
+				}
+			}
+			if offendingIndex < 0 {
+				t.Fatalf("fixture has no %s token at ordinal %d", tt.closer, tt.closerOrdinal)
+			}
+			offending := tokens[offendingIndex]
+			if offending.Kind != tt.closer {
+				t.Fatalf("offending token = %s, want %s", offending.Kind, tt.closer)
+			}
+
+			p := New(tokens)
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() returned partial Program %#v, want nil", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != tt.wantError {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantError)
+			}
+			if syntaxErr.Position != offending.Start {
+				t.Errorf("error position = %+v, want offending token start %+v", syntaxErr.Position, offending.Start)
+			}
+			if p.pos != offendingIndex {
+				t.Errorf("parser cursor = %d, want first invalid token index %d", p.pos, offendingIndex)
+			}
+			if current, ok := p.current(); !ok || current != offending {
+				t.Errorf("current token = %#v, %v; want unconsumed offending token %#v", current, ok, offending)
+			}
+			if p.depth != 0 {
+				t.Errorf("parser depth = %d, want 0", p.depth)
+			}
+
+			repeatedProgram, repeatedErr := p.Parse()
+			if repeatedProgram != nil || repeatedErr != firstErr {
+				t.Errorf("repeated Parse() = (%#v, %v), want nil and cached error %p", repeatedProgram, repeatedErr, firstErr)
+			}
+			if p.pos != offendingIndex || p.depth != 0 {
+				t.Errorf("cached failure changed parser state to cursor %d depth %d", p.pos, p.depth)
+			}
+		})
+	}
+}
