@@ -6097,3 +6097,5 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-nested-parser-failure-state-fuzz-increment-672.md`.
 - Test commit: `8431e443ffba69f413eab172337b61c4068a081d`.
+
+- Increment 672 CI for test commit `8431e443ffba69f413eab172337b61c4068a081d`: Go CI run 50445226581 and Runner Diagnostic run 50445226511 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
