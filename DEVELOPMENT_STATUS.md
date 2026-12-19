@@ -2238,7 +2238,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 798: multiple zero-length BOS views as a transitive overlap chain
 - [x] Plan archived before implementation at `docs/plans/2026-12-19-parser-multiple-zero-length-bos-overlap-chain-increment-798.md`.
-- [ ] Add a bounded fuzz regression to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify all root orders, view len/cap, transitive shared backing, cycle topology, source detachment, and cross-Parser isolation.
-- [ ] Runtime validation pending; no test pass claimed.
-- [ ] CI outcome pending.
+- [x] Added `FuzzParserMultipleZeroLengthBOSViewsBridgeTransitiveChain` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers all 24 token-root discovery orders through bounded fuzz seeds, two consecutive zero-length views, preserved len/cap, transitive shared backing, A→bridge1→bridge2→C→A cycle, and source/cross-Parser isolation.
+- [ ] gofmt, fuzz execution, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [x] CI checked for test commit `79e366e`; no push workflow runs were returned.
+- Implementation complete; runtime validation pending.
