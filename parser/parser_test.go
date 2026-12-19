@@ -37145,6 +37145,36 @@ func TestParseAcceptsMaximumMonotonicCoordinateDeltas(t *testing.T) {
 }
 
 
+// TestBinaryObjectNodeMutualCycleClosureCannotBypassDepthOverflow verifies
+// that a mutual-cycle closing edge carrying the overflow marker is rejected
+// before the recursion-path check can return an empty cycle closure.
+func TestBinaryObjectNodeMutualCycleClosureCannotBypassDepthOverflow(t *testing.T) {
+	position := lexer.Position{Offset: 1094, Line: 109, Column: 14}
+	seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
+		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, // A -> B
+		{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}}, // B -> A
+	}}
+	path := make(map[int]bool)
+	initialNodes := 17
+	nodes := initialNodes
+	_, err := binaryObjectNodeWithResolverBudget(
+		seq, 0, path, math.MaxInt-1, position, position, math.MaxInt, nil, &nodes,
+	)
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+		t.Fatalf("mutual cycle at depth overflow = %#v, want depth-overflow SyntaxError", err)
+	}
+	if syntaxErr.Position != position {
+		t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+	}
+	if nodes != initialNodes {
+		t.Errorf("node budget after failed mutual cycle = %d, want transactionally restored %d", nodes, initialNodes)
+	}
+	if len(path) != 0 {
+		t.Errorf("traversal path after mutual-cycle overflow = %#v, want empty path", path)
+	}
+}
+
 func TestBinaryObjectNodeDepthCounterOverflow(t *testing.T) {
 	maxInt := math.MaxInt
 	position := lexer.Position{Offset: 73, Line: 7, Column: 5}
