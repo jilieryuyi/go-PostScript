@@ -6177,3 +6177,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Go CI #2820 and Runner Diagnostic #2434 failed; both jobs returned `steps=null` and `logs_url=null`; root cause unknown. Development continued.
 - Test commit: `2c0e6adbc4a132542a6fe661473c133f63bb8ce1`.
+
+
+### Increment 928 — mixed composite nesting-depth boundaries
+
+- [x] Archived `docs/plans/2026-12-19-parser-mixed-composite-depth-limit-increment-928.md` before implementation.
+- [x] Added `TestParseMixedCompositeNestingLimitReportsDeepestOpeningAndRollsBack` to existing `parser/parser_test.go`.
+- [x] Covered Array→Procedure→Dictionary, Dictionary→Array→Procedure, and Procedure→Dictionary→Array.
+- [x] Asserted the third opener is rejected at max depth 2 with exact source position; top-level cursor/depth roll back to 0/0 and the error remains cached.
+- [x] Asserted each same fixture parses at exact max depth 3.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [ ] CI status not yet checked.
+- Test commit: `a2c2fe1afec90f5aae4470cea3663b7543e91631`.
