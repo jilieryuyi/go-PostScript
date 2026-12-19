@@ -8,5 +8,5 @@
 - [x] Cover invalid TopLevelCount values: negative, zero, greater than object count, and valid boundary equal to object count.
 - [x] Cover nested binary array chains at maxDepth boundary and above it, checking diagnostic and parser rollback.
 - [x] Kept production code unchanged; tests-only increment.
-- [ ] Record CI results independently; CI failure does not block development.
+- [x] Record CI results independently; CI failure does not block development. Go CI (run `50461312501`) and Runner Diagnostic (run `50461312531`) failed for implementation commit `214216fdee6d10b55e5d27054ccb78b8fec035ee`; both job records have no steps or logs URL, so root cause remains unknown.
 - [ ] Local gofmt, focused fuzz, package/full tests, race, and vet remain pending unless executed.
