@@ -6749,3 +6749,6 @@ CI for increment 784 implementation commit `bb1bcd56668bdccf4d3abfd2fe29bc5504ea
 ## 2026-12-19 — Increment 785: Binary Object Sequence graph boundaries and mixed streams
 
 Added three fuzz targets to the existing parser test file. Mixed-stream coverage checks ordering and payloads for binary arrays alongside ordinary atoms and text arrays. Malformed graph coverage checks invalid offsets, negative references, inconsistent reference metadata, unsupported object types, and invalid integer payloads, including exact error positions and rollback. Shared-reference and self-cycle coverage checks finite graph materialization and ensures a cycle-closing node cannot bypass the configured depth limit. Production code remains unchanged. Runtime verification is pending.
+
+
+CI for increment 785 implementation commit `983ef46108530839a975ce22ae0ef7f2fbe0c9a3` failed in Go CI (run `50461126227`) and Runner Diagnostic (run `50461126247`). Both job records contain no steps or logs URL, so the failure cannot be attributed to the changes. Runtime validation remains pending; CI failure does not block subsequent work.
