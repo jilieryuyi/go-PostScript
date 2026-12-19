@@ -12572,10 +12572,14 @@ func TestParseSourceWithSystemNameResolverBOSByteOrderEquivalence(t *testing.T) 
 			if children[2].Token.Kind != lexer.ImmediatelyEvaluatedName || children[2].Executable || children[2].Token.Value != "name-19" {
 				t.Errorf("Type 6 child = %#v", children[2])
 			}
+			normalized := *program
+			normalized.Nodes = append([]Node(nil), program.Nodes...)
+			normalized.Nodes[0].Token.Text = ""
+			normalized.Nodes[0].Token.Value = nil // raw envelope bytes differ across byte-order variants
 			if baseline == nil {
-				baseline = program
-			} else if !reflect.DeepEqual(program, baseline) {
-				t.Errorf("AST differs from %s encoding", encodings[0].name)
+				baseline = &normalized
+			} else if !reflect.DeepEqual(&normalized, baseline) {
+				t.Errorf("semantic AST differs from %s encoding", encodings[0].name)
 			}
 		})
 	}
