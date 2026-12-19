@@ -6176,3 +6176,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI runs 50418581850 (Go CI) and 50418581896 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-composite-access-isolation-increment-530.md.
 - Test commit: 3668a5b002830bc25879268feef1fa512a614789.
+
+
+## Increment 531 — ExecuteOnly execution and NoAccess boundaries
+- [x] Added TestExecuteOnlyCompositesExecuteWithoutAllowingContentReads to vm/vm_test.go.
+- [x] ExecuteOnly arrays reject Values but execute through interpreter scheduling.
+- [x] NoAccess arrays reject executable-content retrieval and execution.
+- [x] ExecuteOnly strings reject Bytes/Text but execute through the exec operator.
+- [x] NoAccess strings reject executable-byte access and exec; failed exec preserves its operand.
+- [x] No production changes or additional test files.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [x] CI runs 50418915566 (Go CI) and 50418915814 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
+- Plan: docs/plans/2026-12-19-executeonly-execution-boundaries-increment-531.md.
+- Test commit: 6dcd9cdbd91de96bbfbdc317410190e22d20c5f7.
