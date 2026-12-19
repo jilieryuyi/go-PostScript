@@ -23375,3 +23375,197 @@ func FuzzParserAdjacentCompositeSequence(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserEOFSentinelCardinality covers empty input, one EOF, and repeated
+// EOF sentinels with and without a preceding valid object.
+func FuzzParserEOFSentinelCardinality(f *testing.F) {
+	for _, seed := range [][]byte{{}, {0}, {1}, {2}, {3}, {255, 1}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		mode := byteAt(0) % 4
+		pos := lexer.Position{Offset: 40, Line: 4, Column: 1}
+		eofPos := lexer.Position{Offset: 90, Line: 9, Column: 1}
+		var tokens []lexer.Token
+		wantMessage := ""
+		wantPos := 0
+		wantError := true
+		switch mode {
+		case 0:
+			// Empty stream has no EOF token.
+			wantMessage = "token stream is missing EOF"
+		case 1:
+			tokens = []lexer.Token{{Kind: lexer.EOF, Start: eofPos, End: eofPos}}
+			wantError = false
+			wantPos = 1
+		case 2:
+			tokens = []lexer.Token{
+				{Kind: lexer.EOF, Start: eofPos, End: eofPos},
+				{Kind: lexer.EOF, Start: eofPos, End: eofPos},
+			}
+			wantMessage = "tokens found after EOF"
+			wantPos = 1
+		case 3:
+			tokens = []lexer.Token{
+				{Kind: lexer.Integer, Text: "1", Value: int64(1), Start: pos, End: pos},
+				{Kind: lexer.EOF, Start: eofPos, End: eofPos},
+				{Kind: lexer.EOF, Start: eofPos, End: eofPos},
+			}
+			wantMessage = "tokens found after EOF"
+			wantPos = 2
+		}
+		p := New(tokens)
+		program, err := p.Parse()
+		if !wantError {
+			if err != nil || program == nil || len(program.Nodes) != 0 {
+				t.Fatalf("single EOF Parse() = (%#v, %v), want empty Program", program, err)
+			}
+		} else {
+			if program != nil {
+				t.Fatalf("Parse() returned partial Program %#v", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != wantMessage {
+				t.Fatalf("Parse() error = %#v, want SyntaxError %q", err, wantMessage)
+			}
+			if mode == 2 || mode == 3 {
+				if syntaxErr.Position != eofPos {
+					t.Fatalf("error position = %+v, want %+v", syntaxErr.Position, eofPos)
+				}
+			}
+		}
+		if p.pos != wantPos || p.depth != 0 {
+			t.Fatalf("parser state = pos %d depth %d, want %d/0", p.pos, p.depth, wantPos)
+		}
+		again, repeatedErr := p.Parse()
+		if again != program || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want cached (%#v, %v)", again, repeatedErr, program, err)
+		}
+	})
+}
+
+// FuzzParserConfiguredDepthBoundary checks successful parses at or below the
+// configured depth and deterministic rollback one level beyond the limit.
+func FuzzParserConfiguredDepthBoundary(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2, 1}, {3, 2, 1}, {255, 0, 255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		maxDepth := int(byteAt(0)%8) + 1
+		extraDepth := int(byteAt(1) % 3) // below, at, or above maxDepth
+		depth := maxDepth - 1 + extraDepth
+		if depth < 1 {
+			depth = 1
+		}
+		tokens := make([]lexer.Token, 0, depth*2+1)
+		for i := 0; i < depth; i++ {
+			pos := lexer.Position{Offset: 10 + i*2, Line: 1, Column: i + 1}
+			tokens = append(tokens, lexer.Token{Kind: lexer.ArrayStart, Text: "[", Start: pos, End: pos})
+		}
+		for i := depth - 1; i >= 0; i-- {
+			pos := lexer.Position{Offset: 100 + i*2, Line: 2, Column: depth - i}
+			tokens = append(tokens, lexer.Token{Kind: lexer.ArrayEnd, Text: "]", Start: pos, End: pos})
+		}
+		eof := lexer.Position{Offset: 500, Line: 5, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+		p := NewWithMaxDepth(tokens, maxDepth)
+		program, err := p.Parse()
+		if depth <= maxDepth {
+			if err != nil || program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("depth %d with max %d Parse() = (%#v, %v), want one node", depth, maxDepth, program, err)
+			}
+			if p.depth != 0 || p.pos != len(tokens) {
+				t.Fatalf("successful parser state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+			}
+		} else {
+			if program != nil {
+				t.Fatalf("over-depth Parse() returned partial Program %#v", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "maximum composite nesting depth exceeded" {
+				t.Fatalf("over-depth error = %#v, want maximum-depth SyntaxError", err)
+			}
+			wantPos := tokens[maxDepth].Start
+			if syntaxErr.Position != wantPos {
+				t.Fatalf("depth error position = %+v, want %+v", syntaxErr.Position, wantPos)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Fatalf("over-depth parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		}
+		again, repeatedErr := p.Parse()
+		if again != program || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want cached (%#v, %v)", again, repeatedErr, program, err)
+		}
+	})
+}
+
+// FuzzParserFailureDoesNotPublishFollowingComposite verifies that a valid
+// object after a malformed composite is not leaked as a partial Program.
+func FuzzParserFailureDoesNotPublishFollowingComposite(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2, 1}, {3, 2, 1}, {255, 0, 255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		openTexts := []string{"[", "{", "<<"}
+		closeKinds := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		choice := int(byteAt(0)) % len(openKinds)
+		openPos := lexer.Position{Offset: 10, Line: 1, Column: 1}
+		badPos := lexer.Position{Offset: 20, Line: 1, Column: 11}
+		eof := lexer.Position{Offset: 50, Line: 1, Column: 31}
+		goodPos := lexer.Position{Offset: 30, Line: 1, Column: 21}
+		wrong := (choice + 1 + int(byteAt(1))%2) % len(closeKinds)
+		tokens := []lexer.Token{
+			{Kind: openKinds[choice], Text: openTexts[choice], Start: openPos, End: openPos},
+			{Kind: closeKinds[wrong], Text: closeKinds[wrong].String(), Start: badPos, End: badPos},
+			{Kind: lexer.ArrayStart, Text: "[", Start: goodPos, End: goodPos},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: goodPos, End: goodPos},
+			{Kind: lexer.EOF, Start: eof, End: eof},
+		}
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() published partial Program %#v after malformed first object", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "mismatched closing delimiter "+closeKinds[wrong].String() || syntaxErr.Position != badPos {
+			t.Fatalf("Parse() error = %#v, want mismatched closer %s at %+v", err, closeKinds[wrong], badPos)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want nil and cached error", again, repeatedErr)
+		}
+	})
+}
