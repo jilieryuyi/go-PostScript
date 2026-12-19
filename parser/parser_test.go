@@ -27155,3 +27155,45 @@ func TestParseMixedNestedCompositeDepthBoundaries(t *testing.T) {
 		}
 	})
 }
+
+
+func TestParseDefaultCompositeNestingDepthBoundary(t *testing.T) {
+	t.Run("default-limit-depth-parses", func(t *testing.T) {
+		const depth = 256
+		source := strings.Repeat("[", depth) + "0" + strings.Repeat("]", depth)
+		program, err := ParseSource([]byte(source))
+		if err != nil {
+			t.Fatalf("ParseSource() at default depth %d: %v", depth, err)
+		}
+		if len(program.Nodes) != 1 {
+			t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+		}
+		node := program.Nodes[0]
+		for level := 0; level < depth; level++ {
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("level %d node = %#v, want one-child array", level+1, node)
+			}
+			node = node.Children[0]
+		}
+		if node.Kind != AtomNode || node.Token.Kind != lexer.Integer || node.Token.Value != int64(0) {
+			t.Fatalf("innermost node = %#v, want integer atom 0", node)
+		}
+	})
+
+	t.Run("one-over-default-limit-points-at-257th-opener", func(t *testing.T) {
+		const depth = 257
+		source := strings.Repeat("[", depth) + "0" + strings.Repeat("]", depth)
+		_, err := ParseSource([]byte(source))
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("ParseSource() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != "maximum composite nesting depth exceeded" {
+			t.Fatalf("syntax error message = %q", syntaxErr.Message)
+		}
+		want := lexer.Position{Offset: 256, Line: 1, Column: 257}
+		if syntaxErr.Position != want {
+			t.Fatalf("syntax error position = %+v, want %+v", syntaxErr.Position, want)
+		}
+	})
+}
