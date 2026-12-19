@@ -14,8 +14,8 @@ Go CI #2882 still reports ten assignment-mismatch diagnostics in `vm/vm_test.go`
 
 - [x] Inspect CI #2882 diagnostics and enumerate remaining invalid assignments.
 - [x] Archive plan before implementation.
-- [ ] Fix all ten single-value slice assertions and matching diagnostic strings.
-- [ ] Update status/log and inspect next CI.
+- [x] Fixed all 13 remaining caller-stack slice assertions and their diagnostics in the existing VM test file.
+- [x] Updated status/log; CI #2884 is running against the fix and #2886 is queued after subsequent test updates.
 
 ## Acceptance
 
