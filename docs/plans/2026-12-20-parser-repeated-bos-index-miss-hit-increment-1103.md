@@ -12,11 +12,15 @@ Verify that two top-level BOS tokens sharing the same sequence and EncodedSystem
 - [x] Inspect existing repeated-index and shared-root Resolver tests.
 - [x] Confirm no test combines per-root repeated index with miss-then-hit outcomes.
 - [x] Archive this plan before test changes.
-- [ ] Add one regression to existing `parser/parser_test.go` using the same BOS sequence in two top-level token roots.
-- [ ] Make the first Resolver occurrence miss with a non-empty candidate and the second hit; assert both original index values, callback order, first unresolved EncodedName preservation, second resolved AST, and independent root storage.
-- [ ] Assert successful Program shape, parser final cursor/depth, cached Parse identity, and no repeated Resolver callbacks.
-- [ ] Keep test in the existing Parser test file; no production code or new test file.
+- [x] Add one regression to existing `parser/parser_test.go` using the same BOS sequence in two top-level token roots.
+- [x] Make the first Resolver occurrence miss with a non-empty candidate and the second hit; assert both original index values, callback order, first unresolved EncodedName preservation, second resolved AST, and independent root storage.
+- [x] Assert successful Program shape, parser final cursor/depth, cached Parse identity, and no repeated Resolver callbacks.
+- [x] Keep test in the existing Parser test file; no production code or new test file.
 - [ ] Recheck CI; inspect logs if Runner starts. Do not claim tests passed without execution evidence.
+
+## Implementation state
+- Test commit: `182df370fe46437de17073df4a462f1f85fe3730`.
+- Added `TestParseSharedBOSRootsRepeatedIndexMissThenHit` to existing `parser/parser_test.go`; no production code or new test file.
 
 ## Validation state
 - Branch: `main`.
