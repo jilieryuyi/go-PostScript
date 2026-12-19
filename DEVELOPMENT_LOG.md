@@ -1104,3 +1104,9 @@
 - Plan archived at `docs/plans/2026-12-20-ci-validation-contract-audit-increment-1174.md`.
 - Checked CI workflow fuzz target names against the test declarations and checked Go toolchain selection against `go.mod`; no mismatch found.
 - Reconfirmed module-level test grouping and the absence of runner execution evidence. No unsupported tests/coverage pass is reported.
+
+## Increment 1175 — stale Actions run triage
+- Plan: `docs/plans/2026-12-20-stale-actions-run-triage-increment-1175.md`.
+- Verified the existing nil-receiver tests rather than duplicating coverage; audited current Actions run/job state and workflow concurrency.
+- No code change was justified without a failing test or coverage profile. The container lacks a checkout and cannot resolve GitHub for clone; no tests are claimed.
+- Manual workflow dispatch is outside the connected GitHub integration's available actions. Preserve the 100.0% package coverage gates pending real runner output.
