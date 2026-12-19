@@ -5668,3 +5668,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production code changes.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 782 — Dictionary parity and nested EOF recovery
+
+- [x] Archived the plan before implementation.
+- [x] Added `FuzzParserDictionaryOperandParity` and `FuzzParserNestedEOFUnwindsCompositeFrames` to existing `parser/parser_test.go`; no new test file.
+- [x] Verified dictionaries with variable even/odd operand counts are retained structurally; key/value validation remains outside parser responsibility.
+- [x] Generated mixed nested Array/Procedure/Dictionary stacks terminated by EOF and asserted innermost diagnostics and positions.
+- [x] Asserted nil partial Program, rollback to failing top-level opener, zero depth, and cached error identity.
+- [x] No production code changes.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
