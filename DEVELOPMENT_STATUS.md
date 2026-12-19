@@ -4041,3 +4041,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `8ba2415b639df6489062778a3f831dec3f1ab573`: Go CI #3125 (`50517772908`) is pending; Runner Diagnostic #2739 (`50517772840`) is queued. Jobs/logs are not yet available.
 - Plan: `docs/plans/2026-12-20-parser-resolver-miss-candidate-increment-1042.md`.
 - Implementation commit: `8ba2415b639df6489062778a3f831dec3f1ab573` (grouped non-empty Resolver-miss regression).
+
+
+## Increment 1043 — Resolver callback re-entry boundary
+- [x] Documented on `NewWithSystemNameResolver` that a Resolver callback may parse a different Parser instance, but must not recursively call `Parse` on the same Parser; `Parse` is single-flight through `sync.Once`.
+- [x] Added `TestParserResolverCanParseIndependentParserReentrantly` to existing `parser/parser_test.go`; no new test file.
+- [x] Verified nested independent parsing succeeds, callback nesting order is deterministic, outer and inner ASTs resolve independently, and cached repeat Parse calls do not invoke either Resolver again.
+- [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted because no Go execution runner is exposed by the current GitHub editing connection. No test pass is claimed.
+- CI for test commit `21722fb1ed6b7da88c76914f2b1acf42897f5757`: Go CI #3127 (`50518005524`) is pending; Runner Diagnostic #2741 (`50518005489`) is queued. Job steps/logs not yet available.
+- Plan: `docs/plans/2026-12-20-parser-resolver-reentry-increment-1043.md`.
+- Implementation commits: `d9286524849403792c93647aa046a5c6d0b7dcfc` (API contract), `21722fb1ed6b7da88c76914f2b1acf42897f5757` (grouped nested Parser regression).
