@@ -14,14 +14,16 @@ Verify parser-wide preflight and runtime cursor semantics when the first BOS tok
 - [x] Inspect Parser preflight/materialization, cached error behavior, and existing BOS Resolver panic tests.
 - [x] Identify sequential-token cursor boundary not covered by the one-token/two-roots panic test.
 - [x] Archive this plan before test changes.
-- [ ] Add one grouped regression in parser/parser_test.go with two valid BOS tokens and a Resolver panic on the second.
-- [ ] Assert nil partial Program, callback order/count, failing-token cursor, depth cleanup, and stable cached error.
+- [x] Add one grouped regression in parser/parser_test.go with two valid BOS tokens and a Resolver panic on the second.
+- [x] Assert nil partial Program, callback order/count, failing-token cursor, depth cleanup, and stable cached error.
 - [ ] Keep test colocated; no production change or new test file unless a defect is demonstrated.
 - [ ] Inspect Go CI and Runner Diagnostic for this test commit.
 - [ ] Run focused and full tests only when runner logs show execution; no unsupported pass claims.
 
 ## Validation state
 - Previous test commit: 8c83f99d509627245195b86c9d1b3dbd11f00e2a.
+- Test commit: `38e0c5bcfa2b7e23e724d0866a2b5b9c6a578c8e`.
 - Go CI #3200 (run 50528518237) pending with no jobs at last inspection.
 - Runner Diagnostic #2814 (run 50528518270) queued without logs.
+- CI discovery immediately after the test push returned no workflow runs; Go CI #3200 remained without jobs and Runner Diagnostic #2814 remained queued without logs.
 - No test execution evidence available.
