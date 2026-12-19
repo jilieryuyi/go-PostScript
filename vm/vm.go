@@ -168,7 +168,9 @@ type executionGuard struct {
 
 // executionContextIdentity is shared by shallow copies and pins the logical
 // identity of an ExecutionContext across callback boundaries.
-type executionContextIdentity struct{}
+type executionContextIdentity struct {
+	marker byte
+}
 
 func (g *executionGuard) isActive() bool {
 	if g == nil {
