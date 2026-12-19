@@ -7371,3 +7371,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local runtime validation and Lexer/Parser coverage measurements remain pending; no pass or percentage is claimed.
 - [x] Push workflow lookup returned no runs for implementation commit `3a5f81fb88811cde6e13c9ee98b3d21bb5e6973d`.
 - Plan: `docs/plans/2026-12-19-bos-header-framing-increment-844.md`.
+
+ 
+## 2026-12-19 — Increment 845: BOS opaque payload line-ending continuity
+
+- [x] Added `FuzzBOSOpaquePayloadLineEndingContinuity` to the existing Lexer test file.
+- [x] Exercises arbitrary CR/LF bytes inside valid BOS string payloads and CRLF split across the token boundary.
+- [x] Parses ordinary text between two BOS tokens and checks offsets, line/column positions, and EOF against an independent position calculator.
+- [x] Covers all four BOS token types and matching byte orders.
+- [ ] Local runtime validation and Lexer/Parser coverage measurements remain pending; no pass or percentage is claimed.
+- [x] Push workflow lookup returned Runner Diagnostic run #2306; no Go CI run was returned at inspection.
+- Plan: `docs/plans/2026-12-19-bos-opaque-line-endings-increment-845.md`.
