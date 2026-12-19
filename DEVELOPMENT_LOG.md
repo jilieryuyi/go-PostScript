@@ -1399,3 +1399,5 @@
 - Confirmed Lexer and Parser tests remain grouped in `lexer/lexer_test.go` and `parser/parser_test.go`.
 - Reconfirmed CI's formatting, full-test, 100.0% coverage, race, fuzz, and vet gates. No speculative source edits or test-success claims were made.
 - Next: inspect runner queue and continue bounded Parser recovery audit; resume code changes from concrete evidence.
+
+- Follow-up poll after archiving: #3301 now has one queued `test` job (`155983250807`), but zero executed steps and no logs/artifacts. Runner startup and all validation remain pending.
