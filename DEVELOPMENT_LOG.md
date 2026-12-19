@@ -522,3 +522,5 @@
 - Added `TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths` to existing `parser/parser_test.go`; verifies exact shared pointer, shallow boundary Resolver call, deeper preflight failure at the second BOS position, nil Program, rollback, and cached error identity.
 - Test commit: `36e9d43189cd06551e29f56e0bde32838a8cf0e7`. No production changes and no new test file.
 - Initial workflow lookup and subsequent CI inspection pending.
+
+- CI follow-up: Go CI run `50532748466` (#3221) pending with no jobs. Runner Diagnostic `50532748463` (#2835) queued; job `155922741328` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
