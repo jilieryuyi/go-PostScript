@@ -376,3 +376,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed through this GitHub connection; no pass claimed.
 - [x] CI recorded: Go CI run `50427569793` and Runner Diagnostic run `50427569779` failed for test commit `ed50f479`; job records expose `steps=null` and `logs_url=null`. No Go test output or actionable root cause is available; no code-test conclusion is inferred.
 - Plan: docs/plans/2026-12-19-vm-execution-guard-identity-integrity-increment-562.md.
+
+## Increment 563 — interpreter-pinned execution guard
+- [x] Fixed the undeclared guardChanged compile defect in the preceding guard integrity branch.
+- [x] Each Interpreter now retains the shared execution guard identity established at construction; Execute admission uses this pinned guard.
+- [x] Callback-time context-guard replacement is detected and restored; a second pre-existing Interpreter cannot bypass admission by reading the replaced context pointer.
+- [x] Added grouped regression coverage in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-interpreter-pinned-execution-guard-increment-563.md.
