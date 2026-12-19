@@ -15147,3 +15147,96 @@ func FuzzBinaryObjectNodeCallerPathMarkRestoration(f *testing.F) {
 		assertPath("after direct nested traversal")
 	})
 }
+
+
+// FuzzBinaryObjectNodeMixedSharedDAGCycleParity checks that shared descendants
+// and cycle-closing edges are materialized independently for each sibling path.
+func FuzzBinaryObjectNodeMixedSharedDAGCycleParity(f *testing.F) {
+	for _, seed := range [][]byte{{0, 0, 0}, {1, 2, 3}, {17, 91, 203}, {255, 127, 64}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var data [3]byte
+		copy(data[:], input)
+		values := [3]int64{
+			int64(data[0])*257 + int64(data[1]),
+			int64(data[1])*263 + int64(data[2]),
+			int64(data[2])*269 + int64(data[0]),
+		}
+		start := lexer.Position{Offset: 5200 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
+		end := lexer.Position{Offset: start.Offset + 31, Line: start.Line, Column: start.Column + 31}
+		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}}, // root -> left, right, scalar
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // left -> shared, left scalar
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // right -> shared, right scalar
+			{Type: 1, Value: values[2]},                                                   // root sibling scalar
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, // shared -> left (cycle)
+			{Type: 1, Value: values[0]},
+			{Type: 1, Value: values[1]},
+		}}
+		newPath := func() map[int]bool {
+			return map[int]bool{0: false, 1: false, 2: false, 4: false, 71: true, 72: false}
+		}
+		assertPath := func(t *testing.T, path map[int]bool, label string) {
+			t.Helper()
+			if len(path) != 6 || path[0] || path[1] || path[2] || path[4] || !path[71] || path[72] {
+				t.Fatalf("%s path = %#v, want caller-owned marks unchanged", label, path)
+			}
+		}
+		assertCycle := func(t *testing.T, node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 ||
+				node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 0 {
+				t.Fatalf("%s = %#v, want one finite cycle-closing empty array", label, node)
+			}
+		}
+		assertBranch := func(t *testing.T, node Node, scalar int64, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 2 {
+				t.Fatalf("%s = %#v, want shared node and scalar sibling", label, node)
+			}
+			assertCycle(t, node.Children[0], label+" shared descendant")
+			leaf := node.Children[1]
+			if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != scalar ||
+				leaf.Token.Start != start || leaf.Token.End != end {
+				t.Fatalf("%s scalar = %#v, want %d with source positions", label, leaf, scalar)
+			}
+		}
+
+		path := newPath()
+		root, err := binaryObjectNode(seq, 0, path, 1, start, end, 8)
+		if err != nil {
+			t.Fatalf("root traversal: %v", err)
+		}
+		if root.Kind != ArrayNode || len(root.Children) != 3 {
+			t.Fatalf("root = %#v, want two branches and scalar sibling", root)
+		}
+		assertBranch(t, root.Children[0], values[0], "left branch")
+		assertBranch(t, root.Children[1], values[1], "right branch")
+		sibling := root.Children[2]
+		if sibling.Kind != AtomNode || sibling.Token.Value != values[2] ||
+			sibling.Token.Start != start || sibling.Token.End != end {
+			t.Fatalf("root sibling = %#v, want %d with source positions", sibling, values[2])
+		}
+		assertPath(t, path, "after root")
+
+		// Parse each converging branch as an independent root in reverse order.
+		// The second traversal must not inherit cycle marks from the first.
+		for _, index := range []int{2, 1} {
+			directPath := newPath()
+			direct, directErr := binaryObjectNode(seq, index, directPath, 1, start, end, 8)
+			if directErr != nil {
+				t.Fatalf("direct root %d: %v", index, directErr)
+			}
+			scalar := values[0]
+			if index == 2 {
+				scalar = values[1]
+			}
+			assertBranch(t, direct, scalar, "direct branch")
+			assertPath(t, directPath, "after direct branch")
+		}
+	})
+}
