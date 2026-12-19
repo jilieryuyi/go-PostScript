@@ -1090,3 +1090,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
 - CI lookup for test commit `e3796978c7aa1790c8c69faa8674208efc4d543a` returned no workflow runs; no pass is claimed. CI absence does not block development.
 - Plan: `docs/plans/2026-12-19-bos-array-target-invariants-increment-634.md`; test commit `e3796978c7aa1790c8c69faa8674208efc4d543a`.
+
+### 2026-12-19 — Increment 635: BOS header length and cursor boundaries
+- [x] Added normal/extended header size boundary tests across all four BOS encodings.
+- [x] Covered equal-to-header and below-header declared lengths, incomplete headers, truncated payload, exact BOS consumption, and trailing-token preservation.
+- [x] Asserted cursor positions after truncated normal/extended headers and payload.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- CI lookup for test commit `27fad47e3cac9aac43bc2c634f7758f74f44e0d1` returned no workflow runs; no pass is claimed. CI absence does not block development.
+- Plan: `docs/plans/2026-12-19-bos-header-length-boundaries-increment-635.md`; test commit `27fad47e3cac9aac43bc2c634f7758f74f44e0d1`.
