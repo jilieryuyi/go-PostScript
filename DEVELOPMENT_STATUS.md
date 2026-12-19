@@ -2716,3 +2716,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 859: BOS name execution-attribute edge cases
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-bos-name-execution-attributes-increment-859.md`.
+- [x] Extended the prior deterministic resolver test in place, without adding another test function/file.
+- [x] Covers resolved executable and literal Type 3 names, plus Type 6 with its encoded executable bit set.
+- [x] Asserts resolver order and that Type 6 remains non-executable in the AST.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
