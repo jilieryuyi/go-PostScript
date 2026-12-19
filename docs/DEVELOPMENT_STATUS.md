@@ -6772,3 +6772,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
 - [ ] CI workflow 结果待查询；CI 不阻塞开发。
 - 测试提交：`d9f06366a81240144ee9da0c7247c8e22421fbde`。
+
+
+## 2026-12-19 — Increment 683: Shared empty child with cyclic sibling graph fuzz
+- [x] 在既有 `parser/parser_test.go` 新增 `FuzzBinaryObjectNodeSharedEmptyChildWithCyclicSibling`。
+- [x] 两个根节点共享同一个零长度 Type 9 子节点及循环兄弟子图；Fuzz 覆盖所有合法空引用 offset。
+- [x] 验证空子节点、有限循环闭合、嵌套标量、两个根独立展开和调用方 path marks。
+- [x] 验证独立标量解析及 token source positions。
+- [x] 无生产代码修改，无新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-shared-empty-child-cyclic-sibling-fuzz-increment-683.md`。
+- [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
+- [ ] CI workflow 结果待查询；CI 不阻塞开发。
+- 测试提交：`5cd7a0074381013b3473af03ddd6f46fdfc602c6`。
