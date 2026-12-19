@@ -37580,3 +37580,61 @@ func TestParserResolverPanicOnLaterEncodedNamePreservesFailureBoundary(t *testin
 		t.Fatalf("Parser state after cached failure = pos %d depth %d, want 1/0", p.pos, p.depth)
 	}
 }
+
+// TestParserMixedTopLevelASCIIBOSResolverPanicRollsBackProgram verifies a
+// successful ASCII name resolution is not published when a later BOS root
+// Resolver callback panics in the same Parse operation.
+func TestParserMixedTopLevelASCIIBOSResolverPanicRollsBackProgram(t *testing.T) {
+	panicValue := &struct{ reason string }{reason: "BOS system name resolution failed"}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		switch index {
+		case 401:
+			return "ascii-resolved", true
+		case 402:
+			panic(panicValue)
+		default:
+			t.Fatalf("unexpected Resolver index %d", index)
+			return "", false
+		}
+	})
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: 402},
+		}},
+	}
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 401}},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	panicErr, ok := err.(*ResolverPanicError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *ResolverPanicError", program, err, err)
+	}
+	if panicErr.Value != panicValue {
+		t.Fatalf("ResolverPanicError.Value = %#v, want original panic value %#v", panicErr.Value, panicValue)
+	}
+	if want := []uint32{401, 402}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want ASCII then BOS source order %v", calls, want)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Fatalf("Parser state after BOS Resolver panic = pos %d depth %d, want BOS-token boundary 1/0", p.pos, p.depth)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p", cachedProgram, cachedErr, err)
+	}
+	if want := []uint32{401, 402}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Fatalf("Parser state after cached failure = pos %d depth %d, want 1/0", p.pos, p.depth)
+	}
+}
