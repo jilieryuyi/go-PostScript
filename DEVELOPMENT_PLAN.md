@@ -2879,3 +2879,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 857: BOS success followed by missing EOF boundary
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-bos-missing-eof-increment-857.md`.
+- [x] Added `TestParseCachesMissingEOFAfterValidBOS` to existing `parser/parser_test.go`; no new test file.
+- [x] Parses a valid one-record BOS root in a deliberately truncated token stream without EOF.
+- [x] Verifies nil Program, exact missing-EOF diagnostic and final-token End position, cursor at token count, zero composite depth, and cached-error identity/state on retry.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
