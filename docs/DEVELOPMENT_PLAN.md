@@ -6679,3 +6679,19 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Kept the test in the existing `parser/parser_test.go`; no new test file and no production change.
 - [ ] Fresh CI, full tests, Race, fuzz, and 100% Lexer/Parser coverage pending for `ed27044`.
 - Plan: `docs/plans/2026-12-19-parser-declared-root-referenced-tail-increment-963.md`.
+
+
+### Increment 962 — Parser many-root failure atomicity fixtures
+
+- [x] Fixed dictionary-root duplicate spans and missing-EOF prevalidation expectations.
+- [x] Fixed immediate/cached cursor assertions; commits `3f3cd53`, `3997c7c`.
+- [x] Runner Diagnostic #2527 confirms the target no longer fails.
+- Plan: `docs/plans/2026-12-19-parser-many-root-failure-atomicity-increment-962.md`.
+
+
+### Increment 963 — Parser mixed-composite depth source-span fixtures
+
+- [x] Corrected inner-to-outer closer positions to follow append order; commit `4038db4`.
+- [x] Runner Diagnostic #2529 confirms the target no longer fails.
+- [ ] Continue with remaining BOS graph/deep-BOS and VM/object failures.
+- Plan: `docs/plans/2026-12-19-parser-mixed-composite-depth-span-increment-963.md`.
