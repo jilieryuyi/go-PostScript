@@ -268,3 +268,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-cvi-exact-decimal-boundaries-increment-537.md`.
+
+
+### 2026-12-19 — Increment 538: cvi exponent-form compatibility
+- [x] Fix the mismatch where exponent syntax passed validation but exact rational parsing rejected it.
+- [x] Parse decimal coefficient and exponent with integer arithmetic; truncate toward zero and bound exponent processing.
+- [x] Add grouped positive/negative exponent, fractional exponent, zero, overflow, and malformed exponent tests in `vm/vm_test.go`.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-cvi-exponent-compatibility-increment-538.md`.
