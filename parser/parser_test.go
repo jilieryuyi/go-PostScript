@@ -16552,3 +16552,113 @@ func FuzzParseHomogeneousNumberArrayPayloadKinds(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParseBOSDeclaredRootReferencedTailIsolation checks that declared roots
+// may reference valid records in the object-table tail without accidentally
+// materializing unrelated malformed records beyond the referenced range.
+func FuzzParseBOSDeclaredRootReferencedTailIsolation(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0},
+		{0, 7},
+		{0, 7, 9, 11},
+		{1, 1, 2},
+		{2, 3, 4},
+		{3, 5, 6},
+		{4, 7, 8},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 12 {
+			input = input[:12]
+		}
+		mode := byte(0)
+		if len(input) > 0 {
+			mode = input[0] % 5
+		}
+		payload := input
+		if len(payload) > 0 {
+			payload = payload[1:]
+		}
+		if len(payload) > 8 {
+			payload = payload[:8]
+		}
+
+		position := lexer.Position{Offset: 211, Line: 12, Column: 7}
+		objects := make([]lexer.BinaryObject, 0, len(payload)+2)
+		for _, value := range payload {
+			objects = append(objects, lexer.BinaryObject{Type: 1, Value: int64(int8(value))})
+		}
+		objects = append(objects, lexer.BinaryObject{Type: 7, Value: "unreachable reserved record"})
+
+		ref := lexer.BinaryArrayReference{Offset: 1, Length: len(payload)}
+		wantError := ""
+		switch mode {
+		case 1:
+			ref.Offset = len(objects) + 1
+			ref.Length = 0
+			wantError = "binary array reference is outside sequence"
+		case 2:
+			ref.Offset = 1
+			ref.Length = len(payload) + 2
+			wantError = "binary array reference is outside sequence"
+		case 3:
+			ref.Offset = -1
+			ref.Length = len(payload)
+			wantError = "binary array reference has negative offset or length"
+		case 4:
+			ref.Offset = 1
+			ref.Length = -1
+			wantError = "binary array reference length metadata does not match payload"
+		}
+		root := lexer.BinaryObject{Type: 9, Length: uint16(ref.Length), Value: ref}
+		sequenceObjects := append([]lexer.BinaryObject{root}, objects...)
+		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: sequenceObjects}
+		p := New([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: position},
+			{Kind: lexer.EOF, Start: position, End: position},
+		})
+
+		if wantError != "" {
+			node, err := p.parseObject()
+			if err == nil || node.Kind != 0 {
+				t.Fatalf("parseObject() = (%#v, %v), want materialization error", node, err)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != wantError || syntaxErr.Position != position {
+				t.Fatalf("parseObject() error = %#v, want %q at %+v", err, wantError, position)
+			}
+			if p.pos != 0 {
+				t.Fatalf("parser cursor after failed materialization = %d, want unchanged 0", p.pos)
+			}
+			return
+		}
+
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v for valid referenced tail", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("program = %#v, want one BOS wrapper", program)
+		}
+		wrapper := program.Nodes[0]
+		if wrapper.Kind != ArrayNode || len(wrapper.Children) != 1 {
+			t.Fatalf("BOS wrapper = %#v, want exactly one declared root", wrapper)
+		}
+		array := wrapper.Children[0]
+		if array.Kind != ArrayNode || len(array.Children) != len(payload) {
+			t.Fatalf("referenced array = %#v, want %d children", array, len(payload))
+		}
+		for i, child := range array.Children {
+			want := int64(int8(payload[i]))
+			if child.Kind != AtomNode || child.Token.Kind != lexer.Integer || child.Token.Value != want {
+				t.Fatalf("child %d = %#v, want integer %d", i, child, want)
+			}
+			if child.Token.Start != position || child.Token.End != position {
+				t.Fatalf("child %d source span = (%+v, %+v), want BOS span %+v", i, child.Token.Start, child.Token.End, position)
+			}
+		}
+	})
+}
