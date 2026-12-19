@@ -12,7 +12,7 @@ Make the VM's failure semantics explicit for multi-operator programs: successful
 - [x] Verify interpreter reuse after failure.
 - [x] No production code change and no new test file.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
-- [ ] Record CI outcome after the source commit.
+- [x] Record CI outcome after the source commit: Go CI Run 50415303875 and Runner Diagnostic Run 50415303933 both failed; job records expose `steps=null` and log retrieval returned `BlobNotFound`. Root cause unknown.
 
 ## Implementation
 - Added `TestExecuteKeepsEarlierOperatorResultsWhenLaterOperatorFails` to `vm/vm_test.go`.
@@ -22,4 +22,4 @@ Make the VM's failure semantics explicit for multi-operator programs: successful
 ## Validation
 - Source commit: `0c5e6a5675c73f455222c2e0c43464e34400939b`.
 - Local formatting and Go tests: not executed; no passing result is claimed.
-- CI: pending.
+- CI: Go CI Run 50415303875 and Runner Diagnostic Run 50415303933 both failed; job steps were unavailable (`steps=null`) and logs returned `BlobNotFound`. Root cause unknown; CI failure does not block further development.
