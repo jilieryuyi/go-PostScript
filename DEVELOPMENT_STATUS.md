@@ -1909,3 +1909,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, vet, and benchmark execution not performed; no pass or speedup claim is made.
 - [x] Recorded CI outcomes: Go CI #2571/#2573 and Runner Diagnostic #2185/#2187 failed; jobs exposed no steps or logs. Root cause unknown; CI failure does not block development.
 - Implementation commits: `bc86a56`, `bacbaee`; benchmark commit: `0fc4fa8`.
+
+
+## Next planned work — Increment 750
+- [x] Archived the next incremental plan: `docs/plans/2026-12-19-snapshot-overlap-alias-fuzz-increment-750.md`.
+- [ ] Implement bounded fuzz coverage for snapshot alias topology across `[]any`, `[]byte`, and `[]lexer.BinaryObject` overlapping views.
+- [ ] Runtime validation remains unavailable/unverified; do not claim tests passed.
