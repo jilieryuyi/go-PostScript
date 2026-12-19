@@ -17,6 +17,6 @@ Verify public Parse() failure atomicity when one or more top-level roots have pa
 - [x] Inspect Parse(), parseTokens(), parseComposite(), and existing failure-cache/rollback tests.
 - [x] Archive this increment plan before implementation.
 - [ ] Add the public Parse() failure-boundary regression in existing parser test file.
-- [ ] Verify token positions, cursor/depth state, nil partial Program, and cached error identity.
-- [ ] Inspect CI for the test commit and update plan/status.
-- [ ] Run gofmt and focused/full tests when a Go execution runner is available; do not claim unexecuted tests passed.
+- [x] Review token lookup to identify the failed root by source offset and search for the first matching closer only after that root; assert exact error position, nil partial Program, cursor rollback to failed top-level opener, depth zero, and identical cached error on repeated Parse().
+- [x] Inspect CI for test commit `61abcee6131b886c7febdb50284ce29583110991`; Go CI #3108 (`50515848419`) is pending and Runner Diagnostic #2722 (`50515848405`) is queued with its validation job queued. No logs are available.
+- [ ] Run gofmt and focused/full tests when a Go execution runner is available; no local Go execution runner is exposed by the current GitHub editing connection, so no test pass is claimed.
