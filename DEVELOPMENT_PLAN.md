@@ -5333,3 +5333,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect runner logs when jobs become available.
 - Code commit: `8dada8e0185f2f12413757a97f61184ec7825baa`.
 - Status: implementation complete; runtime validation pending.
+
+## Increment 1186 — Marker lookup non-mutation and repeated cleanup
+- [x] Archived plan: `docs/plans/2026-12-20-marker-lookup-and-repeated-cleanup-increment-1186.md`.
+- [x] Verified unsuccessful marker lookup preserves a composite procedure and the complete backing-capacity slice.
+- [x] Verified successive inner and outer marker removals clear discarded backing slots.
+- [x] Kept tests in existing `vm/vm_test.go`; no production change and no new test file.
+- [ ] Local formatting, focused VM tests, and full suite remain unexecuted/unverified.
+- [ ] CI run for code commit `74b3095b838570ef57d295c1aeade988060f20d5` not yet returned; prior run `50548304319` is pending with zero jobs.
+- Code commit: `74b3095b838570ef57d295c1aeade988060f20d5`.
+- Status: implementation complete; runtime validation pending.
