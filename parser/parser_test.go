@@ -36793,3 +36793,54 @@ func TestParseAcceptsMaximumMonotonicCoordinateDeltas(t *testing.T) {
 		t.Errorf("token end = %+v, want %+v", got, end)
 	}
 }
+
+
+func TestBinaryObjectNodeDepthCounterOverflow(t *testing.T) {
+	maxInt := math.MaxInt
+	position := lexer.Position{Offset: 73, Line: 7, Column: 5}
+
+	t.Run("nested array cannot wrap depth", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+		}}
+		path := make(map[int]bool)
+		_, err := binaryObjectNode(seq, 0, path, maxInt, position, position, maxInt)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+			t.Fatalf("binaryObjectNode() error = %#v, want depth overflow SyntaxError", err)
+		}
+		if syntaxErr.Position != position {
+			t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+		}
+		if len(path) != 0 {
+			t.Errorf("reference path leaked after depth overflow: %#v", path)
+		}
+	})
+
+	t.Run("scalar child remains valid at maximum depth", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 1, Value: int64(17)},
+		}}
+		node, err := binaryObjectNode(seq, 0, nil, maxInt, position, position, maxInt)
+		if err != nil {
+			t.Fatalf("scalar child at maximum depth rejected: %v", err)
+		}
+		if node.Kind != ArrayNode || len(node.Children) != 1 || node.Children[0].Token.Value != int64(17) {
+			t.Fatalf("node = %#v, want array containing integer 17", node)
+		}
+	})
+
+	t.Run("malformed child metadata precedes overflow", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: -1, Length: 1}},
+		}}
+		_, err := binaryObjectNode(seq, 0, nil, maxInt, position, position, maxInt)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary array reference has negative offset or length" {
+			t.Fatalf("binaryObjectNode() error = %#v, want malformed child metadata before depth overflow", err)
+		}
+	})
+}
