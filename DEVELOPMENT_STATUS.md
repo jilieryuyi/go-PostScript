@@ -1079,3 +1079,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests were not executed; no pass is claimed.
 - [x] CI lookup returned no workflow runs for test commit c1580f4982e7ecaff3651193275eabd0ab889cf3; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-mixed-empty-populated-data-increment-654.md.
+
+## Increment 655 — BOS character-data error parity and recovery cursor
+- [x] Covered malformed non-empty string/name offsets across all four BOS encodings.
+- [x] Compared normal and extended header diagnostics.
+- [x] Verified BOS-start error position and cursor preservation at header boundary.
+- [x] Checked a subsequent Next() read remains based at the preserved payload boundary.
+- [x] Reused lexer/lexer_test.go; no production changes or additional test files.
+- [ ] Local gofmt and Go tests were not executed; no pass is claimed.
+- [x] CI lookup returned no workflow runs for test commit 2c18f858a89f72b4b3736a5bb1ccf99ee7a026dc; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-character-data-error-parity-increment-655.md.
