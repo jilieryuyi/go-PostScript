@@ -1,6 +1,7 @@
 # Increment 1037 — Concurrent Parse resolver single-flight
 
 Date: 2026-12-20
+Implementation commit: `a11d93fa026c8d5e932fdd2717c722b344502f54`
 Branch: `main`
 Base: `576fb48c116a12344aecf228b7abf8b1db8522fc`
 
@@ -19,7 +20,7 @@ Verify that concurrent callers of one Parser share a single cached Parse result 
 ## Checklist
 - [x] Inspect existing Parser concurrency tests and resolver behavior.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add the grouped regression to `parser/parser_test.go`.
-- [ ] Review test assertions and import requirements.
+- [x] Add `TestParserConcurrentParseResolverSingleFlight` to the existing `parser/parser_test.go`; no new test file.
+- [x] Review token payload types, resolver callback ordering, existing `sync`/`reflect` imports, and assertions; no additional imports required.
 - [ ] Run gofmt, focused parser tests, full tests, race, and vet when an execution runner is available; do not claim unexecuted checks.
-- [ ] Inspect GitHub Actions for the resulting commit and record job/log evidence.
+- [x] Inspect GitHub Actions for test commit `a11d93fa026c8d5e932fdd2717c722b344502f54`: Go CI #3115 (`50516476844`) is pending with zero jobs; Runner Diagnostic #2729 (`50516476733`) has one validation job queued with no steps/logs.
