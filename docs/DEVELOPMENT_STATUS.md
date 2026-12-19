@@ -7725,3 +7725,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Remaining CI #2876 issues include widespread BOS test fixture/metadata mismatches, EOF cursor boundary assertions, delimiter message expectation mismatches, parser panic now addressed, plus Race/fuzz/vet/coverage failures. Keep working incrementally; CI failures do not block development.
 - Fix commits: `dc81dd43bf6749d2dbce4baed714804601511335`, `28b8bd1f0555c8e38d51cfc7ffcf486a89661c50`, `37f2dc5cae469aa0473e83d0a73c185d4d0835ba`.
 - Plan: `docs/plans/2026-12-19-ci-vet-and-parser-boundary-panic-increment-940.md`.
+
+
+## 2026-12-19 — Increment 941: BOS source-span contract repair
+
+- [x] Corrected BOS span validation to compare half-open source width with declared `TotalSize` (no extra byte).
+- [x] Updated the existing Parser regression test for exact, shorter, and longer spans.
+- [ ] CI #2881 running; #2882 queued for subsequent VM fix.
+- Commits: `7fbd03f0cf6a982e398135b8ebad0b29ae0c652a`, `1960c285f9d44da6a568183b8562e62e7050fbeb`.
+
+## 2026-12-19 — Increment 942: VM test assignment mismatch
+
+- [x] Corrected the single-value slice assertion in `vm/vm_test.go`.
+- [ ] CI #2882 queued.
+- Commit: `520f75b551845c4013d75e6982116ecfe9835466`.
