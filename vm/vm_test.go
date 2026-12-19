@@ -22266,6 +22266,100 @@ func TestStopUnwindsRepeatAndInnerLoopButPreservesOuterLoop(t *testing.T) {
 	}
 }
 
+func TestNestedStoppedCleanupPreservesOnlyLiveOuterScope(t *testing.T) {
+	context, err := NewExecutionContext(12, 4, 120)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	innerProcedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+		{Kind: object.NameKind, Value: "stop", Executable: true},
+		{Kind: object.StringKind, Value: "discarded-inner-stopped-work"},
+	}}
+	outerProcedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+		innerProcedure,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.OperatorKind, Value: "assert-outer-stopped-scope-only"},
+		{Kind: object.IntegerKind, Value: int64(8)},
+	}}
+
+	observed := false
+	registry := NewStandardOperatorRegistry()
+	if err := registry.Register("assert-outer-stopped-scope-only", func(c *ExecutionContext) error {
+		if c == nil || c.ExecutionStack == nil {
+			return fmt.Errorf("observer has no active execution stack")
+		}
+		markerCount := 0
+		for index, pending := range c.ExecutionStack.values {
+			if pending.Kind == object.InvalidKind {
+				marker, ok := pending.Value.(*executionMarker)
+				if ok && marker != nil {
+					markerCount++
+					if marker.kind != markerStopped || marker.procedure.Identity != outerProcedure.Identity {
+						return fmt.Errorf("pending marker at %d = %#v; want the outer Stopped marker only", index, marker)
+					}
+				}
+			}
+			if pending.Kind == object.StringKind && pending.Value == "discarded-inner-stopped-work" {
+				return fmt.Errorf("discarded inner Stopped work remains at execution slot %d", index)
+			}
+		}
+		if markerCount != 1 {
+			return fmt.Errorf("active execution marker count = %d, want exactly one outer Stopped marker", markerCount)
+		}
+		if c.ExecutionStack.Len() != 2 {
+			return fmt.Errorf("pending execution depth at observer = %d, want outer marker and one outer continuation", c.ExecutionStack.Len())
+		}
+		if c.ExecutionStack.values[1].Kind != object.IntegerKind || c.ExecutionStack.values[1].Value != int64(8) {
+			return fmt.Errorf("outer continuation = %#v, want integer 8", c.ExecutionStack.values[1])
+		}
+		observed = true
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	interpreter, err := NewInterpreter(context, registry, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{
+		outerProcedure,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("nested Stopped execution: %v", err)
+	}
+	if !observed {
+		t.Fatal("outer-scope observer did not run after the inner stop was caught")
+	}
+
+	want := []object.Object{
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.BooleanKind, Value: false},
+		{Kind: object.IntegerKind, Value: int64(8)},
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after nested Stopped execution = %d, want %d", got, len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.Peek(len(want) - 1 - index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack retained %d entries after nested Stopped completion", got)
+	}
+	for index, pending := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(pending, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained a completed marker/work reference: %#v", index, pending)
+		}
+	}
+}
+
 func TestNestedStoppedScopesIndependentlyCatchSuccessiveStops(t *testing.T) {
 	context, err := NewExecutionContext(16, 4, 180)
 	if err != nil {
