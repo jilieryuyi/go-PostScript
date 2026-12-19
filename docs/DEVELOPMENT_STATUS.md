@@ -7322,3 +7322,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Runtime tests and coverage measurements remain unexecuted; no passing result or coverage percentage is claimed.
 - [x] CI Go CI run 2686 and Runner Diagnostic run 2300 both failed; job step summaries were empty and job logs unavailable, so failure cause is undetermined and does not block development.
 - Plan: `docs/plans/2026-12-19-bos-scalar-field-invariants-increment-840.md`.
+
+ 
+## 2026-12-19 — Increment 841: BOS undefined object type rejection
+
+- [x] Added `FuzzBOSUndefinedObjectTypeCodes` to the existing Lexer test file.
+- [x] Covers reserved/undefined type codes 7, 8, and 11–127.
+- [x] Varies executable bit, BOS token type, byte order, length, and value.
+- [x] Asserts all generated undefined type codes are rejected.
+- [ ] Runtime validation and Lexer/Parser coverage measurements remain pending; no passing result or coverage percentage is claimed.
+- [x] Push workflow lookup returned no runs for implementation commit `c37bc01001cdd2f04bfbb91a3806ffa9dd1b5e6f`.
+- Plan: `docs/plans/2026-12-19-bos-undefined-object-types-increment-841.md`.
