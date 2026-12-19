@@ -18816,8 +18816,8 @@ func TestRepeatNormalCompletionAllowsInterpreterReuse(t *testing.T) {
 	}
 
 	firstSteps := context.Steps()
-	if firstSteps == 0 || firstSteps >= context.Budget() {
-		t.Fatalf("steps after first Execute = %d, budget = %d; want positive and below budget", firstSteps, context.Budget())
+	if firstSteps == 0 || firstSteps >= 64 {
+		t.Fatalf("steps after first Execute = %d, budget = %d; want positive and below budget", firstSteps, 64)
 	}
 	secondProgram := &object.Program{Objects: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(99)},
