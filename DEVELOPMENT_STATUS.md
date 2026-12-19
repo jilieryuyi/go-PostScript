@@ -2088,3 +2088,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for commit `3f3bc83`.
 
 - CI result: Go CI #2588 and Runner Diagnostic #2202 failed; both jobs returned `steps=null` and `logs_url=null`, with no actionable diagnostic. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 763: nested dictionary operands with multiple BOS values
+- [x] Archived plan at `docs/plans/2026-12-19-parser-nested-dictionary-multiple-bos-increment-763.md`.
+- [x] Added `TestParseNestedDictionariesPreserveMultipleBOSOperands` to `parser/parser_test.go`.
+- [x] Covers two BOS token roots at different nested dictionary/array depths.
+- [x] First BOS exercises multiple declared roots and a referenced nested array; second BOS exercises executable name/string attributes.
+- [x] Verifies surrounding dictionary operands, trailing siblings, AST shape, source token spans, final cursor, and depth restoration.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for commit `880cdf9`.
