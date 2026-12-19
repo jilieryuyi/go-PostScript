@@ -1171,3 +1171,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
 - CI lookup for test commit c1580f4982e7ecaff3651193275eabd0ab889cf3 returned no workflow runs; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-mixed-empty-populated-data-increment-654.md.
+
+### 2026-12-19 — Increment 655: BOS character-data error parity and recovery cursor
+- [x] Added malformed non-empty string and name range cases for BOS encodings 128–131.
+- [x] Exercised normal and extended headers for the same invalid ranges.
+- [x] Asserted diagnostic category, BOS-start error position, and cursor preservation at the header/payload boundary.
+- [x] Performed a subsequent Next() call and checked any resulting lexical error begins at the preserved payload boundary.
+- [x] Compared normal/extended error messages for each encoding and invalid field.
+- [x] Kept tests in lexer/lexer_test.go; no production changes or extra test files.
+- [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
+- CI lookup for test commit 2c18f858a89f72b4b3736a5bb1ccf99ee7a026dc returned no workflow runs; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-character-data-error-parity-increment-655.md.
