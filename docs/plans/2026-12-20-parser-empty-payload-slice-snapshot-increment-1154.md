@@ -10,7 +10,7 @@
 - [x] Cover nil and non-nil zero-length/zero-capacity BOS `[]lexer.BinaryObject` object tables.
 - [x] Assert cloned payloads preserve nilness and exact len/cap metadata.
 - [ ] Run gofmt, focused test, `go test ./...`, race, vet, and Lexer/Parser coverage workflow; record only observed results.
-- [x] Inspect Go CI and Runner Diagnostic after the implementation commit; Go CI run `50541693367` is pending with zero jobs returned; Runner Diagnostic `50541693403` is queued with zero jobs returned. This is runner-allocation pending, not a code/test failure.
+- [x] Inspect Go CI and Runner Diagnostic after the implementation commit; Go CI run `50541693367` is pending with zero jobs returned; Runner Diagnostic `50541693403` is queued with one job (`155950772917`) not started and no steps/logs exposed. This is runner-allocation pending, not a code/test failure.
 - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, `DEVELOPMENT_LOG.md`, and `docs/PARSER_COVERAGE.md`.
 
 ## Acceptance criteria
