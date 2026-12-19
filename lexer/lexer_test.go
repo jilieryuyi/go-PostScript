@@ -7543,3 +7543,73 @@ func TestLexBinaryObjectSequenceRealIEEE754BitPatterns(t *testing.T) {
 		})
 	}
 }
+
+func TestLexHomogeneousNumberArrayRealIEEE754BitPatterns(t *testing.T) {
+	representations := []struct {
+		name string
+		code byte
+		little bool
+		native bool
+	}{
+		{name: "big-endian", code: 48},
+		{name: "little-endian", code: 176, little: true},
+		{name: "big-header-native-real", code: 49, native: true},
+		{name: "little-header-native-real", code: 177, little: true, native: true},
+	}
+	patterns := []struct {
+		name string
+		bits uint32
+		check func(float64) bool
+	}{
+		{name: "positive-zero", bits: 0x00000000, check: func(v float64) bool { return v == 0 && !math.Signbit(v) }},
+		{name: "negative-zero", bits: 0x80000000, check: func(v float64) bool { return v == 0 && math.Signbit(v) }},
+		{name: "positive-infinity", bits: 0x7f800000, check: func(v float64) bool { return math.IsInf(v, 1) }},
+		{name: "negative-infinity", bits: 0xff800000, check: func(v float64) bool { return math.IsInf(v, -1) }},
+		{name: "quiet-nan", bits: 0x7fc12345, check: math.IsNaN},
+	}
+
+	for _, representation := range representations {
+		t.Run(representation.name, func(t *testing.T) {
+			for _, pattern := range patterns {
+				t.Run(pattern.name, func(t *testing.T) {
+					source := []byte{149, representation.code, 1, 0}
+					if !representation.little {
+						source[2], source[3] = 0, 1
+					}
+					payload := make([]byte, 4)
+					if representation.native {
+						binary.NativeEndian.PutUint32(payload, pattern.bits)
+					} else if representation.little {
+						binary.LittleEndian.PutUint32(payload, pattern.bits)
+					} else {
+						binary.BigEndian.PutUint32(payload, pattern.bits)
+					}
+					source = append(source, payload...)
+					source = append(source, ' ', '4', '2')
+
+					tokens, err := New(source).All()
+					if err != nil {
+						t.Fatalf("decode homogeneous real bits %#08x: %v", pattern.bits, err)
+					}
+					if len(tokens) != 3 || tokens[0].Kind != HomogeneousNumberArray || tokens[1].Kind != Integer || tokens[2].Kind != EOF {
+						t.Fatalf("tokens = %#v, want homogeneous array, integer, EOF", tokens)
+					}
+					values, ok := tokens[0].Value.([]any)
+					if !ok || len(values) != 1 {
+						t.Fatalf("homogeneous values = %#v, want one value", tokens[0].Value)
+					}
+					got, ok := values[0].(float64)
+					if !ok {
+						t.Fatalf("decoded value = %#v (%T), want float64", values[0], values[0])
+					}
+					if !pattern.check(got) {
+						t.Errorf("decoded bits %#08x as %.17g (signbit=%t), unexpected IEEE-754 value", pattern.bits, got, math.Signbit(got))
+					}
+					if tokens[1].Value != int64(42) || tokens[1].Start.Offset != len(source)-2 {
+						t.Errorf("following token = %#v, want integer 42 at offset %d", tokens[1], len(source)-2)
+					}
+				})
+			}
+		})
+	}
+}
