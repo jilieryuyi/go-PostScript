@@ -257,6 +257,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	stepsAtEntry := context.steps
 	dictionariesAtEntry := append([]*object.Dictionary(nil), dictionaryStack.values...)
 	defer func() {
+		panicValue := recover()
+		panicking := panicValue != nil
 		integrityChanged := false
 		if i.Context != context {
 			i.Context = context
@@ -326,9 +328,12 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if integrityChanged && executeErr == nil {
 			executeErr = fmt.Errorf("vm: operator replaced an execution context stack")
 		}
-		if executeErr != nil {
+		if executeErr != nil || panicking {
 			for n := range dictionaryStack.values { dictionaryStack.values[n] = nil }
 			dictionaryStack.values = append(dictionaryStack.values[:0], dictionariesAtEntry...)
+		}
+		if panicking {
+			panic(panicValue)
 		}
 	}()
 
