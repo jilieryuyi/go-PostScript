@@ -3059,3 +3059,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Push workflow lookup for implementation commit `7dd351f6ae83ac883584c85dcc65e33293836e39` returned no workflow runs.
 - Status: source-level regression added; runtime validation pending. No test-pass claim.
 
+## 2026-12-19 — Increment 892: BOS operands in dictionary key/value positions
+- [x] Archived the increment plan before implementation.
+- [x] Added `TestParseSourceBOSInDictionaryKeyAndValuePositions` to `parser/parser_test.go`.
+- [x] Covered separate valid BOS envelopes as the dictionary's first and second operands.
+- [x] Asserted operand order, independent BOS wrapper nodes, decoded integer payloads 17/29, and each envelope's source offset.
+- [x] Asserted the dictionary closes and the trailing ASCII literal name `/after` retains its expected span.
+- [x] Kept Parser tests grouped in the existing test file.
+- [ ] Runtime gofmt and Go tests not executed; no local Go checkout/runtime is exposed through the GitHub editing connection.
+- [x] Push workflow lookup for implementation commit `e405ff4fba02dc6e3301cbbbeae4ee6b9f0e69b8` returned no workflow runs.
+- Status: source-level regression added; runtime validation pending. No test-pass claim.
+
