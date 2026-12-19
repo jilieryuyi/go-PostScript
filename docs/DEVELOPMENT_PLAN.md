@@ -4635,3 +4635,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Record CI outcome after the source commit.
 - Plan: `docs/plans/2026-12-19-interpreter-explicit-operator-error-dictionary-rollback-increment-516.md`.
 - Source commit: `3444dfae80cbc3f7e796de77d24710854b34a058`.
+
+### Increment 517 — Combined operand/dictionary stack mutation on operator error
+- [x] Add one regression to existing `vm/vm_test.go` for an operator that mutates the original operand stack, pops a dictionary, replaces the operand-stack pointer, then returns a sentinel error.
+- [x] Assert wrapped operator error precedence, restored stack identities, dictionary rollback, permanent dictionary metadata, execution-stack cleanup, and interpreter reuse.
+- [x] Explicitly assert original operand-stack content mutation is retained; the current contract restores identity and dictionary entries, not operand contents.
+- [x] No production change and no new test file.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
+- [ ] Record CI outcome after the source commit.
+- Plan: `docs/plans/2026-12-19-interpreter-combined-stack-error-recovery-increment-517.md`.
+- Source commit: `a9590514bfa9a8926ff9fa8fa997b5178909d690`.
