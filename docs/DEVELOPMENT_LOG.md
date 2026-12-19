@@ -7029,3 +7029,5 @@ CI follow-up: Go CI `50476689270` and Runner Diagnostic `50476689288` failed on 
 Archived the plan before implementation. Added `TestBOSSharedBranchesPreserveResolverDepthFirstOrder` to `parser/parser_test.go`. The BOS root has two sibling Type 9 array references to the same two-name object range. The regression asserts that both branches materialize in source order, Resolver is called once for each encountered name in depth-first order (`[821, 822, 821, 822]`), Type 3 remains an executable name after resolution, and Type 6 remains a non-executable immediately-evaluated name. No new test file was added.
 
 Runtime gofmt and Go tests were not executed because this GitHub editing connection does not expose a local checkout. No passing result or coverage percentage is claimed. CI status pending at the time of this entry.
+
+CI follow-up: Go CI `50476848902` and Runner Diagnostic `50476848848` failed on implementation commit `916c68e1d69db5a35a41ddf4812343d24ec5b475`. The Go CI job reported `runner_id=0` and zero steps; no test process ran. Recorded as infrastructure failure, not as a test pass or code-level failure.
