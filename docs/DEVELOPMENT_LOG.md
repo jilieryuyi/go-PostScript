@@ -6012,3 +6012,15 @@
 - Test commit: `2ed7a8744fd28213b883f7b474587fb2a4dc2a88`.
 
 - Increment 665 CI for commit `2ed7a8744fd28213b883f7b474587fb2a4dc2a88`: Go CI run 2469 and Runner Diagnostic run 2083 failed; both exposed no steps/logs, so cause is unconfirmed. Local formatting, focused/full tests, active fuzzing, race testing, and coverage remain unexecuted.
+
+
+## 2026-12-19 — Mixed composite nesting depth fuzz increment 666
+- [x] Added `FuzzParserMixedCompositeDepthBoundaries` to `parser/parser_test.go`.
+- [x] Bounded arbitrary input and generated balanced nesting across Array, Procedure, and Dictionary.
+- [x] Verified successful parsing when nesting depth is within the configured maximum.
+- [x] Verified depth overflow reports the first disallowed opening token position.
+- [x] Verified outermost cursor/depth rollback after failure and complete token consumption/depth restoration after success.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-mixed-composite-depth-fuzz-increment-666.md`.
+- Test commit: `2cc60c1f7a8ddd1da5b385630204b860b1e3ce4b`.
