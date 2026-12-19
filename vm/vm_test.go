@@ -20975,6 +20975,27 @@ func TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences(t *testing.T
 		}
 	}
 
+	composite := object.Object{
+		Kind:     object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{{Kind: object.StringKind, Value: "retained by Pop result"}},
+	}
+	if err := stack.Push(composite); err != nil {
+		t.Fatal(err)
+	}
+	popped, err := stack.Pop()
+	if err != nil {
+		t.Fatalf("pop composite object: %v", err)
+	}
+	if popped.Kind != object.ProcedureKind || popped.Identity != composite.Identity || len(popped.Children) != 1 || popped.Children[0].Value != "retained by Pop result" {
+		t.Fatalf("Pop result lost composite payload: %#v", popped)
+	}
+	for index, value := range stack.values[:cap(stack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("backing slot %d retained popped composite references: %#v", index, value)
+		}
+	}
+
 	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{first, second}}
 	marker := &executionMarker{kind: markerLoop, procedure: procedure}
 	if err := stack.Push(first); err != nil {
