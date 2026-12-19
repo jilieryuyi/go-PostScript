@@ -2895,3 +2895,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - [x] CI outcome recorded: Go CI run `50476081374` and Runner Diagnostic run `50476081351` failed for commit `c369f27a1e8fb535ea566940408a4b305127c713`; both jobs had `steps=[]` and `runner_id=0`, with no test output or actionable root cause.
 - [ ] Local gofmt and tests remain unexecuted; no passing result is claimed.
+
+## 2026-12-19 — Increment 877: BOS nested in Dictionary → Array → Procedure
+- [x] Archived plan before implementation.
+- [x] Added one grouped Parser regression for BOS nested through Dictionary, Array, and Procedure.
+- [x] Checked AST boundaries, sibling order at the Procedure and Dictionary levels, and Resolver callback order `[81, 82]`.
+- [x] Checked Type 3 executable and Type 6 immediately-evaluated name semantics.
+- [x] Kept the test in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt and Go tests not executed because no local checkout is exposed; no passing result is claimed.
+- CI for this commit pending; latest visible runs still concern the previous commit and failed before runner startup.
+- Status: implementation complete; runtime validation pending.
