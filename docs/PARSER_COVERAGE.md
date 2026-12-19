@@ -924,3 +924,11 @@ undefinedundefinedundefined
 - [ ] Lexer and Parser statement coverage profiles are not yet available; 100% gates remain unverified.
 - Test commit: `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`.
 - Go CI `50542294870` pending without jobs; Runner Diagnostic `50542294853` queued with job `155952632905` not started.
+
+
+## Increment 1157 — coverage audit and CI queue status
+- [x] Re-audited the recent Parser depth-overflow, binary array range, and nil materialization-budget edge cases; existing Parser tests already exercise these paths. No duplicate tests added.
+- [x] Confirmed the Increment 1155 helper-matrix test was removed; do not attribute additional Parser coverage to it.
+- [x] Increment 1156 adds focused Lexer prefix-classification cases in the existing lexer/lexer_test.go.
+- [ ] Runtime statement-coverage profiles remain unavailable. Go CI `50542294870` is pending without jobs; Runner Diagnostic `50542294853` is queued without started steps.
+- No 100% coverage claim is made until actual `go tool cover` output is available.
