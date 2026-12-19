@@ -5913,3 +5913,15 @@
 - [x] CI lookup for test commit `5ce0c155189439fc18cdd967ed78521578f6e3be` returned no push workflow runs or status checks; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-empty-object-sequence-increment-658.md`.
 - Test commit: `5ce0c155189439fc18cdd967ed78521578f6e3be`.
+
+
+## 2026-12-19 — BOS reference-field fuzz invariants increment 659
+- [x] Added `FuzzBOSReferenceFieldsDoNotPanic` for name, string, and array-reference records.
+- [x] Fuzz input controls only fixed-width fields; generated character data remains bounded.
+- [x] Exercised four BOS encodings and both normal/extended header forms.
+- [x] Added seeds for valid name/string/array references, ignored empty offsets, out-of-range data offsets, unaligned array offsets, and record-overlap cases.
+- [x] No production changes or additional test files; target remains in `lexer/lexer_test.go`.
+- [ ] Local gofmt, `go test ./lexer`, `go test ./...`, active fuzzing, and coverage were not executed; no pass or coverage result is claimed.
+- [x] CI lookup for test commit `2f1b8c0b83a27464c5df9914b66fe59efa11bd0f` returned no push workflow runs or status checks; no CI pass is claimed.
+- Plan: `docs/plans/2026-12-19-bos-reference-field-fuzz-increment-659.md`.
+- Test commit: `2f1b8c0b83a27464c5df9914b66fe59efa11bd0f`.
