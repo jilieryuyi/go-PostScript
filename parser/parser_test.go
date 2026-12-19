@@ -62,6 +62,40 @@ func TestParseNestedComposites(t *testing.T) {
 	}
 }
 
+
+func TestParseAcceptsFiniteRealBoundaries(t *testing.T) {
+	values := []struct {
+		name string
+		value float64
+	}{
+		{name: "largest finite", value: math.MaxFloat64},
+		{name: "smallest positive subnormal", value: math.SmallestNonzeroFloat64},
+		{name: "positive zero", value: 0},
+		{name: "negative zero", value: math.Copysign(0, -1)},
+	}
+	for _, tt := range values {
+		t.Run(tt.name, func(t *testing.T) {
+			program, err := New([]lexer.Token{
+				{Kind: lexer.Real, Value: tt.value},
+				{Kind: lexer.EOF},
+			}).Parse()
+			if err != nil {
+				t.Fatalf("Parse() error = %v, want nil", err)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("Parse() program = %#v, want one real atom", program)
+			}
+			got, ok := program.Nodes[0].Token.Value.(float64)
+			if !ok || got != tt.value {
+				t.Fatalf("real payload = %#v, want %#v", program.Nodes[0].Token.Value, tt.value)
+			}
+			if math.Signbit(tt.value) != math.Signbit(got) {
+				t.Errorf("real sign bit = %t, want %t", math.Signbit(got), math.Signbit(tt.value))
+			}
+		})
+	}
+}
+
 func TestParseRejectsMalformedComposites(t *testing.T) {
 	for _, source := range []string{"[1 2", "{ 1 ] }", "1 ]"} {
 		tokens, err := lexer.New([]byte(source)).All()
@@ -114,6 +148,9 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 		{name: "integer nil", kind: lexer.Integer, value: nil, wantMessage: "invalid integer token payload: <nil>"},
 		{name: "real wrong type", kind: lexer.Real, value: int64(7), wantMessage: "invalid real token payload: int64"},
 		{name: "real nil", kind: lexer.Real, value: nil, wantMessage: "invalid real token payload: <nil>"},
+		{name: "real NaN", kind: lexer.Real, value: math.NaN(), wantMessage: "invalid real token payload: non-finite float64"},
+		{name: "real positive infinity", kind: lexer.Real, value: math.Inf(1), wantMessage: "invalid real token payload: non-finite float64"},
+		{name: "real negative infinity", kind: lexer.Real, value: math.Inf(-1), wantMessage: "invalid real token payload: non-finite float64"},
 		{name: "name wrong type", kind: lexer.Name, value: int64(7), wantMessage: "invalid Name token payload: int64"},
 		{name: "literal name wrong type", kind: lexer.LiteralName, value: int64(7), wantMessage: "invalid LiteralName token payload: int64"},
 		{name: "immediately evaluated name wrong type", kind: lexer.ImmediatelyEvaluatedName, value: int64(7), wantMessage: "invalid ImmediatelyEvaluatedName token payload: int64"},
