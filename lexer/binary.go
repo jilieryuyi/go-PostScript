@@ -217,10 +217,11 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 		if count > (len(l.src)-l.off)/size {
 			return fail("truncated homogeneous number array payload")
 		}
-		payload, err := read(count * size)
-		if err != nil {
-			return fail(err.Error())
-		}
+		// The bounds check above proves this exact payload range exists;
+		// read() would repeat the same check without adding a reachable error.
+		payloadEnd := l.off + count*size
+		payload := l.src[l.off:payloadEnd]
+		l.advanceOpaque(count * size)
 		values := make([]any, count)
 		for i := 0; i < count; i++ {
 			p := payload[i*size : (i+1)*size]
