@@ -242,6 +242,7 @@ type ExecutionContext struct {
 	UserDictionary   *object.Dictionary
 	budget           uint64
 	steps            uint64
+	randomState      uint32
 	executionGuard   *executionGuard
 	identity         *executionContextIdentity
 }
@@ -255,7 +256,7 @@ func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*Exe
 	if err != nil {
 		return nil, err
 	}
-	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget, executionGuard: &executionGuard{}, identity: &executionContextIdentity{}}, nil
+	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget, randomState: 1, executionGuard: &executionGuard{}, identity: &executionContextIdentity{}}, nil
 }
 
 func (c *ExecutionContext) Steps() uint64 {
