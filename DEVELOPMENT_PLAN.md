@@ -2308,4 +2308,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify AST order/values and exact byte offset, line, column, and source spans under arbitrary CR/LF payload bytes.
 - [ ] Run gofmt, focused fuzz seeds, parser/full tests, race, and vet when available; no unexecuted check marked passed.
 - [x] Record CI result; CI failures do not block development.
-- CI: Runner Diagnostic run #2238 was queued for implementation commit `80c2a2dd99baf60d246661413603552ee6fa239c`; result pending at archive time. Runtime validation remains pending.
+- CI: Go CI #2624 and Runner Diagnostic #2238 failed for implementation commit `80c2a2dd99baf60d246661413603552ee6fa239c`; both job-step queries returned empty arrays and logs were unavailable (BlobNotFound). Root cause unknown; CI failure does not block development. Runtime validation remains pending.
