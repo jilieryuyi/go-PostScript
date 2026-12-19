@@ -177,5 +177,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Exponent arithmetic is bounded to avoid unbounded allocation; oversized exponent on zero remains zero.
 - [x] Added colocated success/failure cases for positive and negative exponents, fractional exponent forms, zero, overflow, and malformed exponent strings.
 - [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
-- CI outcome: pending inspection.
+- CI outcome: Go CI Run `50420890987` and Runner Diagnostic Run `50420890967` are queued for test commit `dec4f4c`; no result is available yet. Earlier Go CI Run `50420702667` failed with `steps=[]`, exposing no Go test output or root cause.
 - Plan: `docs/plans/2026-12-19-vm-cvi-exponent-compatibility-increment-538.md`.
