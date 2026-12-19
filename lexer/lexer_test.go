@@ -12258,3 +12258,99 @@ func FuzzBOSObjectAndStringDataRegionBoundaries(f *testing.F) {
 		checkString(3, offsetC, lengthC)
 	})
 }
+
+
+// FuzzBOSSequenceHeaderAndPayloadFraming validates ordinary/extended BOS
+// headers, declared payload boundaries, and preservation of trailing source.
+func FuzzBOSSequenceHeaderAndPayloadFraming(f *testing.F) {
+	f.Add(byte(128), false, uint16(1), uint32(12), []byte{1, 0, 0, 0, 0, 0, 0, 0}, []byte("tail"))
+	f.Add(byte(129), false, uint16(1), uint32(3), []byte{}, []byte("suffix"))
+	f.Add(byte(130), true, uint16(1), uint32(16), []byte{4, 0, 0, 0, 0, 0, 0, 1}, []byte{0xff})
+	f.Add(byte(131), true, uint16(0), uint32(0), []byte{}, []byte{})
+	f.Add(byte(128), true, uint16(1), uint32(0xffffffff), []byte{0, 0, 0, 0}, []byte("x"))
+	f.Add(byte(129), false, uint16(2), uint32(12), []byte{1, 0, 0, 0, 0, 0, 0, 0}, []byte("after"))
+
+	f.Fuzz(func(t *testing.T, tokenType byte, extended bool, topCount uint16, declaredSize uint32, payload, suffix []byte) {
+		if tokenType < 128 || tokenType > 131 {
+			tokenType = 128 + tokenType%4
+		}
+		if len(payload) > 256 {
+			payload = payload[:256]
+		}
+		if len(suffix) > 32 {
+			suffix = suffix[:32]
+		}
+		little := tokenType == 129 || tokenType == 131
+		var source []byte
+		headerSize := 4
+		if extended {
+			headerSize = 8
+			source = make([]byte, 8)
+			source[0] = tokenType
+			if little {
+				binary.LittleEndian.PutUint16(source[1:3], topCount)
+				binary.LittleEndian.PutUint32(source[4:8], declaredSize)
+			} else {
+				binary.BigEndian.PutUint16(source[1:3], topCount)
+				binary.BigEndian.PutUint32(source[4:8], declaredSize)
+			}
+		} else {
+			source = make([]byte, 4)
+			source[0] = tokenType
+			count := byte(topCount)
+			if count == 0 {
+				count = 1
+			}
+			source[1] = count
+			if little {
+				binary.LittleEndian.PutUint16(source[2:4], uint16(declaredSize))
+			} else {
+				binary.BigEndian.PutUint16(source[2:4], uint16(declaredSize))
+			}
+		}
+		source = append(source, payload...)
+		source = append(source, suffix...)
+
+		lexer := New(source)
+		token, err := lexer.Next()
+		if lexer.off < 0 || lexer.off > len(source) {
+			t.Fatalf("lexer offset %d outside source length %d", lexer.off, len(source))
+		}
+		if lexer.line < 1 || lexer.col < 1 {
+			t.Fatalf("invalid lexer position %d:%d", lexer.line, lexer.col)
+		}
+		if err != nil {
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error type %T, want *LexError", err)
+			}
+			if lexErr.Position.Offset < 0 || lexErr.Position.Offset > len(source) ||
+				lexErr.Position.Line < 1 || lexErr.Position.Column < 1 {
+				t.Fatalf("error position outside source: %+v", lexErr.Position)
+			}
+			return
+		}
+		if token.Kind != BinaryObjectSequence {
+			t.Fatalf("successful token kind = %s, want BinaryObjectSequence", token.Kind)
+		}
+		if token.Start.Offset != 0 || token.End.Offset != lexer.off {
+			t.Fatalf("token span [%d,%d), lexer offset %d", token.Start.Offset, token.End.Offset, lexer.off)
+		}
+		if token.End.Offset < headerSize || token.End.Offset > len(source) {
+			t.Fatalf("token end %d outside framed source bounds", token.End.Offset)
+		}
+		if token.Text != string(source[:token.End.Offset]) {
+			t.Fatal("token text does not match consumed source")
+		}
+		if token.Value == nil {
+			t.Fatal("successful BOS token has nil value")
+		}
+		sequence, ok := token.Value.(*BinaryObjectSequence)
+		if !ok {
+			t.Fatalf("token value type %T, want *BinaryObjectSequence", token.Value)
+		}
+		if sequence.TotalSize != token.End.Offset {
+			t.Fatalf("decoded total size %d, token span %d", sequence.TotalSize, token.End.Offset)
+		}
+	})
+}
