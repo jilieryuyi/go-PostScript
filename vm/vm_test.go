@@ -14589,6 +14589,64 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 // TestDictionaryCopyAliasAndExactCapacityMergeBoundaries covers self-copy,
 // full-capacity replacement-only merges, and capacity failure after an
 // overlapping key has already been considered by the merge algorithm.
+// TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews verifies
+// copy uses a detached source snapshot and applies it through one validated
+// range write when source and destination share backing storage.
+func TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("array views", func(t *testing.T) {
+		base := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+			{Kind: object.IntegerKind, Value: int64(4)},
+		})
+		source, err := base.Slice(0, 3)
+		if err != nil { t.Fatal(err) }
+		destination, err := base.Slice(1, 4)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(8, 2, 20)
+		if err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source}); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destination}); err != nil { t.Fatal(err) }
+		if err := registry.Execute("copy", context); err != nil { t.Fatal(err) }
+		got, err := base.Values()
+		want := []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+		}
+		if err != nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("overlapping array copy = %#v, err=%v; want %#v", got, err, want)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("array copy stack depth = %d, want 1", context.OperandStack.Len())
+		}
+	})
+
+	t.Run("string views", func(t *testing.T) {
+		base := object.StringFromText("abcd")
+		source, err := base.Slice(0, 3)
+		if err != nil { t.Fatal(err) }
+		destination, err := base.Slice(1, 4)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(8, 2, 20)
+		if err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source}); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: destination}); err != nil { t.Fatal(err) }
+		if err := registry.Execute("copy", context); err != nil { t.Fatal(err) }
+		got, err := base.Text()
+		if err != nil || got != "aabc" {
+			t.Fatalf("overlapping string copy = %q, err=%v; want %q", got, err, "aabc")
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("string copy stack depth = %d, want 1", context.OperandStack.Len())
+		}
+	})
+}
+
 func TestDictionaryCopyAliasAndExactCapacityMergeBoundaries(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	key := func(name string) object.Object {

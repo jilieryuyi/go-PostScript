@@ -5203,3 +5203,12 @@
 - No new test file was created. Local gofmt and Go tests were not run through the current GitHub connection; no pass is claimed.
 - CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-operator-callback-panic-containment-increment-544.md`.
+
+
+## 2026-12-19 — Increment 545: VM composite bulk-write atomicity
+- Replaced element-by-element object-backed array writes in `astore` and composite `copy` with `Array.PutRange`.
+- Replaced element-by-element string writes in composite `copy` with `String.PutRange`.
+- Both bulk APIs validate destination access and full bounds before applying the copy; source values/bytes are detached snapshots, preserving overlapping-view semantics.
+- Added TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews to the existing `vm/vm_test.go`; no new test file.
+- Local gofmt and Go tests were not executed through the current GitHub connection; no pass is claimed. CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-composite-copy-range-atomicity-increment-545.md`.
