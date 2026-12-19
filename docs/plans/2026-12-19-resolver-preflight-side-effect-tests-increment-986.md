@@ -31,3 +31,4 @@ Increment 985 changed the failure-side-effect contract for Parser instances conf
 - Go CI #3033 (Run 50503908467) completed as cancelled with no steps/logs.
 - Runner Diagnostic #2647 (Run 50503908410) remained queued at last check.
 - Test commit eb39a576892b0a264d45085cf8ce214457a85595 triggered Go CI #3036 (Run 50504266794, pending) and Runner Diagnostic #2650 (Run 50504266751, queued). No test output is available yet.
+- Follow-up: Go CI #3036 (Run 50504266794) was cancelled without logs; its test job rerun request was accepted. The newest main-line code commit 8ee3fae880f14b44d1cf1f465427f290f53e066e triggered Go CI #3037 (Run 50504332832, in progress) and Runner Diagnostic #2651 (Run 50504332759, queued).
