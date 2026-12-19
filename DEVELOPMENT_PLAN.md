@@ -3892,8 +3892,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1037: concurrent resolver single-flight
 - [x] Inspect existing Parser concurrency coverage and resolver materialization path.
 - [x] Archive `docs/plans/2026-12-20-parser-concurrent-resolver-singleflight-increment-1037.md` before implementation.
-- [ ] Add a grouped regression in the existing `parser/parser_test.go` for concurrent Parse callers sharing one Program and one resolver pass.
-- [ ] Verify repeated encoded-name indices are still resolved once per source occurrence, in source order.
+- [x] Add `TestParserConcurrentParseResolverSingleFlight` in the existing `parser/parser_test.go`; no new test file.
+- [x] Verify repeated encoded-name indices are resolved once per source occurrence, in source order, while all 64 concurrent callers share one Program pointer.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go execution runner is available; no unexecuted check will be marked passed.
 - CI baseline: Go CI #3114 (`50516161204`) is pending with no allocated jobs; Runner Diagnostic #2728 (`50516161195`) has one validation job queued and no steps/logs. The CI environment issue does not block independent parser work.
 - Plan archive commit: `ff8d01993a41e0dbfa3a635396634698ff276311`.
