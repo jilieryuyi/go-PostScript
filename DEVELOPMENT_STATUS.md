@@ -4611,3 +4611,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：38e0c5bcfa2b7e23e724d0866a2b5b9c6a578c8e。
 - CI 查询暂未返回新 workflow runs；Go CI #3200 无 jobs，Runner Diagnostic #2814 仍 queued 且暂无日志。
 - [ ] 尚未取得实际测试执行日志，不标记通过。
+## Increment 1096 — Resolver 回调期间的 BOS 快照隔离
+- **状态：回归测试已提交；等待 CI Runner**
+- [x] 新增 TestParserResolverMutationOfCallerBOSDoesNotChangeActiveSnapshot。
+- [x] Resolver 回调在预检完成后，通过闭包修改调用方原始 BOS 对象表的后续记录（类型改为非法值、载荷改为字符串）。
+- [x] 验证 Parser 仍从 New() 时创建的快照物化，AST 第二个节点保持原始整数 41；第一个节点正常解析为 Resolver 返回的名称。
+- [x] 验证调用方原始数据确实被修改、重复 Parse 返回同一个缓存 Program 且不重复调用 Resolver。
+- [x] 同模块测试仍集中在 parser/parser_test.go；无生产代码改动、无新增测试文件。
+- [x] 增量计划：docs/plans/2026-12-20-parser-bos-resolver-callback-snapshot-increment-1096.md。
+- 测试提交：fd7a28ee218f424831ef963a13261ac7346f80e9。
+- [ ] 等待 CI 实际执行日志；当前无测试通过结论。
