@@ -810,6 +810,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified only first-iteration values remain, no second iteration begins, execution stack/backing references are cleared, and caller stack/sentinel are restored.
 - [x] Verified a subsequent Execute remains rejected without changing operands, steps, or pending execution work.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; not executable through the current GitHub connection, no pass claimed.
-- [ ] Record CI outcome separately.
+- [x] CI checked for test commit `66002e8ef2b94885140c1761ca8eedcc6878accf`: Go CI run `50432814014` failed; Runner Diagnostic run `50432813917` also failed. Both jobs expose `steps=null`/`logs_url=null`, and fetching the Go job log returned BlobNotFound, so the root cause is unavailable. No combined status checks were reported. CI failure is recorded and does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-repeat-marker-budget-exhaustion-increment-595.md`.
 - Test commit: `66002e8ef2b94885140c1761ca8eedcc6878accf`.
