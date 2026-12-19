@@ -34888,7 +34888,7 @@ func TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed(t *testing.
 // TestRepeatedSourceRecoveryAcrossCompositeKinds verifies caller-directed
 // recovery repeatedly alternates malformed source composites and valid roots.
 func TestRepeatedSourceRecoveryAcrossCompositeKinds(t *testing.T) {
-	source := "[1] [{<< /a 2% array mismatch\\f] >> }] {3 << /b 4% procedure mismatch\\f>> } [5] << /c 6 >>"
+	source := "[1] [{<< /a 2% array mismatch\f] >> }] {3 << /b 4% procedure mismatch\f>> } [5] << /c 6 >>"
 	tokens, err := lexer.New([]byte(source)).All()
 	if err != nil {
 		t.Fatalf("lexer.All() error = %v", err)
@@ -34943,36 +34943,38 @@ func TestRepeatedSourceRecoveryAcrossCompositeKinds(t *testing.T) {
 		if p.pos != start || p.depth != 0 {
 			t.Fatalf("state after repeated failure = cursor %d depth %d, want %d/0", p.pos, p.depth, start)
 		}
-		// Find the next independent root by locating the token after the
-		// malformed outer composite's matching top-level closer.
-		openDepth := 0
-		var matchingClose lexer.Kind
-		switch tokens[start].Kind {
-		case lexer.ArrayStart:
-			matchingClose = lexer.ArrayEnd
-		case lexer.ProcedureStart:
-			matchingClose = lexer.ProcedureEnd
-		case lexer.DictionaryStart:
-			matchingClose = lexer.DictionaryEnd
-		default:
-			t.Fatalf("unexpected malformed root opener %s", tokens[start].Kind)
+
+		// Match each closer against the innermost opener. A mismatched closer
+		// is diagnostic input, not a structural pop; this locates the real
+		// outer boundary even when the malformed region contains crossed pairs.
+		stack := []lexer.Kind{tokens[start].Kind}
+		closeFor := func(open lexer.Kind) lexer.Kind {
+			switch open {
+			case lexer.ArrayStart:
+				return lexer.ArrayEnd
+			case lexer.ProcedureStart:
+				return lexer.ProcedureEnd
+			case lexer.DictionaryStart:
+				return lexer.DictionaryEnd
+			default:
+				return lexer.Kind(255)
+			}
 		}
-		for i := start; i < len(tokens); i++ {
+		for i := start + 1; i < len(tokens); i++ {
 			switch tokens[i].Kind {
 			case lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart:
-				openDepth++
+				stack = append(stack, tokens[i].Kind)
 			case lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd:
-				openDepth--
-				if openDepth == 0 {
-					if tokens[i].Kind != matchingClose {
-						t.Fatalf("outer malformed closer = %s, want %s", tokens[i].Kind, matchingClose)
+				if len(stack) > 0 && closeFor(stack[len(stack)-1]) == tokens[i].Kind {
+					stack = stack[:len(stack)-1]
+					if len(stack) == 0 {
+						p.pos = i + 1
+						return
 					}
-					p.pos = i + 1
-					return
 				}
 			}
 		}
-		t.Fatal("could not locate malformed root's outer closing delimiter")
+		t.Fatal("could not locate malformed root's matching outer closing delimiter")
 	}
 
 	assertSuccess(ArrayNode, 1)
@@ -34980,9 +34982,17 @@ func TestRepeatedSourceRecoveryAcrossCompositeKinds(t *testing.T) {
 	assertSuccess(ProcedureNode, 3)
 	assertFailureAndSkip(lexer.DictionaryEnd)
 	assertSuccess(ArrayNode, 5)
-	assertSuccess(DictionaryNode, 0)
+
+	dictionary, err := p.parseObject()
+	if err != nil {
+		t.Fatalf("parse final Dictionary after repeated recovery: %v", err)
+	}
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 ||
+		dictionary.Children[0].Token.Value != "c" || dictionary.Children[1].Token.Value != int64(6) {
+		t.Fatalf("final Dictionary = %#v, want /c 6", dictionary)
+	}
 	if p.pos != len(tokens)-1 || p.depth != 0 {
-		t.Fatalf("final state = cursor %d depth %d, want EOF index %d and depth 0", p.pos, len(tokens)-1, p.depth)
+		t.Fatalf("final state = cursor %d depth %d, want EOF index %d and depth 0", p.pos, p.depth, len(tokens)-1)
 	}
 	if current, ok := p.current(); !ok || current.Kind != lexer.EOF {
 		t.Fatalf("final current token = %#v, %v; want EOF", current, ok)
