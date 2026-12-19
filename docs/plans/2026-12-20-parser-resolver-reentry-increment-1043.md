@@ -1,7 +1,7 @@
 # Increment 1043 — Define Resolver callback re-entry boundary
 
 Date: 2026-12-20
-Implementation commits: `d9286524849403792c93647aa046a5c6d0b7dcfc` (API contract), `21722fb1ed6b7da88c76914f2b1acf42897f5757` (nested Parser regression)
+Implementation commits: `d9286524849403792c93647aa046a5c6d0b7dcfc` (API contract), `21722fb1ed6b7da88c76914f2b1acf42897f5757` (nested Parser regression), `460e71306f1b7a6047954ee6114c8403a12e4029` (test documentation placement correction)
 Branch: `main`
 
 ## Goal
