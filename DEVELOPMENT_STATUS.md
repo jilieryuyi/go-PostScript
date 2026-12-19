@@ -2983,3 +2983,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Status: implementation/source assertions complete; runtime validation pending.
 
 - Increment 884 CI result: Go CI and Runner Diagnostic failed before executing any step (`runner_id=0`, zero steps); runtime validation remains pending.
+
+## 2026-12-19 — Increment 885: mixed composite/BOS depth boundary
+- [x] Plan archived before implementation.
+- [x] Added exact-depth and over-depth mixed Procedure/Dictionary/Array/BOS coverage.
+- [x] Verified test assertions include AST shape, Resolver preflight isolation, and outer parser rollback.
+- [x] Tests remain grouped in `parser/parser_test.go`.
+- [ ] Runtime Go validation unavailable through the GitHub-only editing connection.
+- CI diagnostics pending; development continues independently.
+- Status: implementation/source assertions complete; runtime validation pending.
