@@ -2841,6 +2841,12 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 		p := NewWithMaxDepth(tokens, limit)
 		program, err := p.Parse()
 		firstPos, firstDepth := p.pos, p.depth
+		if firstDepth != 0 {
+			t.Fatalf("parser composite depth after Parse() = %d, want fully unwound depth 0 (err=%v)", firstDepth, err)
+		}
+		if err == nil && firstPos != len(tokens) {
+			t.Fatalf("parser cursor after successful Parse() = %d, want complete token consumption %d", firstPos, len(tokens))
+		}
 		cachedProgram, cachedErr := p.Parse()
 		if p.pos != firstPos || p.depth != firstDepth {
 			t.Fatalf("repeated Parse() changed parser state: pos/depth = %d/%d, want %d/%d", p.pos, p.depth, firstPos, firstDepth)
