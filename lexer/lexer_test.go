@@ -501,6 +501,43 @@ func TestLexHexStrings(t *testing.T) {
 	}
 }
 
+// TestValidateASCII85Contract covers every validator acceptance and rejection
+// path independently of the scanner's end-to-end tokenization tests.
+func TestValidateASCII85Contract(t *testing.T) {
+	tests := []struct {
+		name    string
+		payload string
+		wantErr string
+	}{
+		{name: "empty payload"},
+		{name: "zero shorthand", payload: "z"},
+		{name: "zero shorthand at tuple boundary", payload: "z!!!!!"},
+		{name: "complete tuple", payload: "!!!!!"},
+		{name: "two digit partial tuple", payload: "!!"},
+		{name: "four digit partial tuple", payload: "!!!!"},
+		{name: "zero shorthand inside tuple", payload: "!z", wantErr: "zero shorthand inside an ASCII85 tuple"},
+		{name: "below alphabet", payload: " ", wantErr: "outside the ASCII85 alphabet"},
+		{name: "above alphabet", payload: "v", wantErr: "outside the ASCII85 alphabet"},
+		{name: "full tuple overflow", payload: "uuuuu", wantErr: "ASCII85 tuple exceeds 32-bit range"},
+		{name: "one digit suffix", payload: "!", wantErr: "incomplete one-digit ASCII85 tuple"},
+		{name: "partial tuple overflow", payload: "uu", wantErr: "partial ASCII85 tuple exceeds 32-bit range"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validateASCII85([]byte(tt.payload))
+			if tt.wantErr == "" {
+				if err != nil {
+					t.Fatalf("validateASCII85(%q) = %v, want success", tt.payload, err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("validateASCII85(%q) error = %v, want message containing %q", tt.payload, err, tt.wantErr)
+			}
+		})
+	}
+}
+
 func TestLexASCII85ZeroTupleAndWhitespace(t *testing.T) {
 	tests := []struct{ source, want string }{
 		{"<~z~>", "\x00\x00\x00\x00"},
