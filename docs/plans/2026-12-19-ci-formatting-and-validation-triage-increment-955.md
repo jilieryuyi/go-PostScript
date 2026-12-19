@@ -22,11 +22,11 @@
 
 - [x] Archive this incremental plan before further code changes.
 - [x] Record the current CI state without claiming skipped tests or coverage as passing.
-- [ ] Retrieve Runner Diagnostic #2512 completion and inspect test/coverage output.
-- [ ] Retrieve a usable Go CI #2898 formatting diagnostic or otherwise establish the exact formatting delta.
-- [ ] Repair verified formatting issues in existing source/test files only.
+- [x] Retrieved Runner Diagnostic #2512: full suite failed; Lexer coverage 99.4%, Parser coverage 97.2%.
+- [x] Retrieved Go CI #2898 diagnostic: only `parser/parser_test.go` was reported by `gofmt -l`.
+- [x] Corrected the two field-alignment deltas in the CRLF regression fixture in existing `parser/parser_test.go` (commit `6d21ee3`).
 - [ ] Update the plan, development status, and development log with evidence and commit references.
-- [ ] Select the next parser/lexer coverage increment from the latest concrete failure evidence.
+- [x] Selected Increment 956 from concrete Parser fixture/fuzz and Vet diagnostics; no test files were added.
 
 ## Acceptance
 
