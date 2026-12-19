@@ -604,3 +604,13 @@
 - The test checks exact view lengths/capacities, shared overlapping byte address, detached storage, caller-mutation isolation, and cross-view snapshot mutation visibility.
 - Test commit: `9fab21a1e8793362d95c3638e6e3c8bc455428b0`.
 - CI and executable test verification are pending; no gofmt, focused/full test, race, fuzz, coverage, or vet pass is claimed.
+
+
+## 2026-12-20 — Increment 1122: Cross-root overlapping byte views across token and BOS payload paths
+- Refreshed parser snapshot cloning and existing mixed `[]any` / BOS / `[]byte` graph regressions.
+- Identified missing direct coverage for partially overlapping byte views reached independently from a direct token payload and a BOS object-table value.
+- Archived the plan before implementation: `docs/plans/2026-12-20-parser-cross-root-overlapping-byte-views-increment-1122.md`.
+- Added `TestNewPreservesOverlappingByteViewsAcrossTokenAndBOSRoots` to existing `parser/parser_test.go`; no new test file and no production changes.
+- The test checks view len/cap, shared overlap address across traversal roots, full-capacity data, detached storage, caller-mutation isolation, and mutation visibility across the two snapshots.
+- Test commit: `fb569125b3659d829d4f33f70ac83eb2b131c990`.
+- CI and executable test verification are pending; no gofmt, focused/full test, race, fuzz, coverage, or vet pass is claimed.
