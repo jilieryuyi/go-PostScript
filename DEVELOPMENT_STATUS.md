@@ -2559,3 +2559,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No push workflow runs returned for test commit `a14b1df`.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 830: multibyte and escaped delimiter name decoding
+- [x] Plan archived before implementation.
+- [x] Added two grouped tests to existing `parser/parser_test.go`; no new test file.
+- [x] Covers multibyte UTF-8 byte escapes, mixed/adjacent escapes, and case-insensitive hex digits.
+- [x] Covers escaped structural/comment delimiters within nested dictionary, array, and procedure names.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
+- [x] No push workflow runs returned for test commit `aeb785b`.
+- Implementation complete; runtime validation pending.
+
