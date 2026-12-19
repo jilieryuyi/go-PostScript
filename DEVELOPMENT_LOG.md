@@ -1264,6 +1264,9 @@
 
 ## Increment 1194 — Parser Parse result/error memoization
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-parse-cache-increment-1194.md`.
-- Existing tests exercise concurrent Parse single-flight behavior; this increment adds a compact sequential contract test for cached successful AST identity and cached syntax-error identity.
+- Added `TestParserParseMemoizesSequentialSuccessAndFailure` in `parser/parser_test.go`.
+- Repeated successful Parse returns the same Program pointer without advancing the cursor again; repeated failed Parse returns the same cached SyntaxError instance and preserves its failure cursor.
 - All coverage remains in `parser/parser_test.go`; no new test file.
-- Runtime and CI validation pending; no pass is claimed.
+- Code commit: `94c3ac935d65a85be86b5f66ad2229230d21f9f6`.
+- Local gofmt and focused Parser tests remain unexecuted; no pass is claimed.
+- Go CI Run `50550066755` (#3299) is Pending with zero jobs and no logs; no pass is claimed.
