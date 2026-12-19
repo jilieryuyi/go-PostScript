@@ -4517,7 +4517,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Refresh main files and inspect Increment 1108/1109 tests.
 - [x] Identify shared cyclic payload pointer + miss-hit-panic as an uncovered combination.
 - [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-shared-cyclic-bos-miss-hit-panic-increment-1110.md`.
-- [ ] Add focused regression in existing `parser/parser_test.go`.
-- [ ] Assert same-index calls, original panic value, nil partial Program, third-token cursor, depth cleanup, and cached error identity.
-- [ ] Correct Increment 1109 plan-index checkbox drift and synchronize status/log.
+- [x] Add focused regression in existing `parser/parser_test.go`.
+- [x] Assert same-index calls, original panic value, nil partial Program, third-token cursor, depth cleanup, and cached error identity.
+- [x] Correct Increment 1109 plan-index checkbox drift and synchronize status/log.
 - [ ] Inspect CI jobs/logs; no unexecuted tests may be marked passed.
