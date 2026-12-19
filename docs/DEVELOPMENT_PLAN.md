@@ -6249,5 +6249,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserted exact mismatch message and token position, nil partial Program, full cursor/depth rollback, and cached error stability.
 - [x] No production-code change and no additional test file.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
-- [ ] CI status not yet checked.
+- [x] Go CI #2827: formatting step failed and tests were skipped; coverage gate, race, fuzz, and vet steps failed. Runner Diagnostic #2441: complete test suite and 100% lexer/parser coverage gate failed. Logs unavailable; exact causes undetermined.
+- [x] Follow-up formatting cleanup committed as `c1d4ce4aee3ceb58953be82eef2d90a0c30caddd`; no CI rerun was reported for this follow-up commit.
 - Test commit: `f2af246fc7c9888f2342afb5783d75a412ccf994`.
