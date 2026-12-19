@@ -31859,3 +31859,69 @@ func TestParseBinaryObjectSequenceEmptyArrayReferenceBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseBinaryObjectSequenceSharedSubgraphDepthUsesEveryPath(t *testing.T) {
+	position := lexer.Position{Offset: 40, Line: 4, Column: 1}
+	newSequence := func() *lexer.BinaryObjectSequence {
+		return &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				// The first top-level root reaches the shared node directly.
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				// The second root reaches the same node through two wrappers.
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				// Shared subgraph.
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 1, Value: int64(17)},
+			},
+		}
+	}
+
+	t.Run("later deeper path is rejected after shallow path", func(t *testing.T) {
+		resolverCalls := 0
+		p := NewWithSystemNameResolver([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: newSequence(), Start: position, End: position},
+			{Kind: lexer.EOF, Start: position, End: position},
+		}, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+			resolverCalls++
+			return "resolved", true
+		}))
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() program = %#v, want nil", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != position {
+			t.Fatalf("Parse() error = %#v, want binary depth error at %+v", err, position)
+		}
+		if resolverCalls != 0 {
+			t.Errorf("Resolver calls = %d, want 0 before successful preflight", resolverCalls)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+	})
+
+	t.Run("exact deeper-path boundary succeeds", func(t *testing.T) {
+		p := NewWithMaxDepth([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: newSequence(), Start: position, End: position},
+			{Kind: lexer.EOF, Start: position, End: position},
+		}, 5)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want success at exact depth boundary", err)
+		}
+		if program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("Parse() program = %#v, want two top-level roots", program)
+		}
+		if len(program.Nodes[0].Children) != 1 || len(program.Nodes[1].Children) != 1 {
+			t.Fatalf("top-level roots = %#v, want one child per root", program.Nodes)
+		}
+		if p.pos != 2 || p.depth != 0 {
+			t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
+		}
+	})
+}
