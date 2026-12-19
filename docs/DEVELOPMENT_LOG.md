@@ -6728,3 +6728,8 @@ Added two fuzz targets to the existing parser test file. Dictionary parity fuzzi
 
 
 CI for increment 782 implementation commit `da6cd3ea5e644fdb38969cf6a6853f10620fee53` failed in Go CI (run `50460589210`) and Runner Diagnostic (run `50460589102`). Both job records contain no steps or logs URL, so the failure cannot be attributed to the code. A follow-up test-only correction removes reliance on numeric ordering of lexer token kinds (commit `9f8e85f000d49180d181a69d8f6d725a21b2c7ec`). Runtime validation remains pending; CI failure does not block subsequent work.
+
+
+## 2026-12-19 — Increment 783: Composite delimiter mismatch and consecutive composites
+
+Added two fuzz targets to the existing parser test file. Mismatched-closer fuzzing generates crossed closing delimiters within mixed nested composites and checks exact diagnostics, offending-token positions, rollback to the failing top-level opener, zero depth, nil partial output, and cached error identity. Adjacent-composite fuzzing generates empty and populated Array, Procedure, and Dictionary objects in sequence and verifies node order and kinds. No production code or additional test file was introduced. Runtime verification remains pending.
