@@ -18373,3 +18373,115 @@ func TestNestedCompositeEOFAfterClosedChildrenReportsOuterBoundary(t *testing.T)
 		}
 	}
 }
+
+
+// TestValidMixedCompositeRootsPreserveRecursiveASTShape verifies that valid
+// nested Array and Procedure roots retain their recursive child structure and
+// source order when different composite kinds are interleaved.
+func TestValidMixedCompositeRootsPreserveRecursiveASTShape(t *testing.T) {
+	tests := []struct {
+		name          string
+		source        string
+		rootKind      NodeKind
+		firstKind     NodeKind
+		secondKind    NodeKind
+		procedureRoot bool
+	}{
+		{
+			name:       "array root with dictionary procedure and nested array",
+			source:     "[ << /a { 1 } >> [ 2 ] ]",
+			rootKind:   ArrayNode,
+			firstKind:  DictionaryNode,
+			secondKind: ArrayNode,
+		},
+		{
+			name:          "procedure root with array and dictionary branches",
+			source:        "{ [ << /a 1 >> ] << /b [ 2 ] >> }",
+			rootKind:      ProcedureNode,
+			firstKind:     ArrayNode,
+			secondKind:    DictionaryNode,
+			procedureRoot: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("program = %#v, want exactly one root node", program)
+			}
+			root := program.Nodes[0]
+			if root.Kind != tt.rootKind {
+				t.Fatalf("root kind = %v, want %v", root.Kind, tt.rootKind)
+			}
+			if root.Executable != tt.procedureRoot {
+				t.Errorf("root Executable = %v, want %v", root.Executable, tt.procedureRoot)
+			}
+			if len(root.Children) != 2 {
+				t.Fatalf("root has %d children, want 2: %#v", len(root.Children), root.Children)
+			}
+			if root.Children[0].Kind != tt.firstKind || root.Children[1].Kind != tt.secondKind {
+				t.Fatalf("root child kinds = (%v, %v), want (%v, %v)",
+					root.Children[0].Kind, root.Children[1].Kind, tt.firstKind, tt.secondKind)
+			}
+
+			switch tt.rootKind {
+			case ArrayNode:
+				dictionary := root.Children[0]
+				if len(dictionary.Children) != 2 ||
+					dictionary.Children[0].Kind != AtomNode ||
+					dictionary.Children[1].Kind != ProcedureNode {
+					t.Fatalf("dictionary branch shape = %#v, want name/procedure pair", dictionary.Children)
+				}
+				procedure := dictionary.Children[1]
+				if len(procedure.Children) != 1 ||
+					procedure.Children[0].Kind != AtomNode ||
+					procedure.Children[0].Token.Value != int64(1) {
+					t.Errorf("nested procedure children = %#v, want integer 1", procedure.Children)
+				}
+				nestedArray := root.Children[1]
+				if len(nestedArray.Children) != 1 ||
+					nestedArray.Children[0].Kind != AtomNode ||
+					nestedArray.Children[0].Token.Value != int64(2) {
+					t.Errorf("nested array children = %#v, want integer 2", nestedArray.Children)
+				}
+			case ProcedureNode:
+				array := root.Children[0]
+				if len(array.Children) != 1 || array.Children[0].Kind != DictionaryNode {
+					t.Fatalf("array branch shape = %#v, want one dictionary", array.Children)
+				}
+				firstDictionary := array.Children[0]
+				if len(firstDictionary.Children) != 2 ||
+					firstDictionary.Children[0].Kind != AtomNode ||
+					firstDictionary.Children[1].Kind != AtomNode ||
+					firstDictionary.Children[1].Token.Value != int64(1) {
+					t.Fatalf("first dictionary children = %#v, want name/integer pair", firstDictionary.Children)
+				}
+				secondDictionary := root.Children[1]
+				if len(secondDictionary.Children) != 2 ||
+					secondDictionary.Children[0].Kind != AtomNode ||
+					secondDictionary.Children[1].Kind != ArrayNode {
+					t.Fatalf("second dictionary shape = %#v, want name/array pair", secondDictionary.Children)
+				}
+				nestedArray := secondDictionary.Children[1]
+				if len(nestedArray.Children) != 1 ||
+					nestedArray.Children[0].Kind != AtomNode ||
+					nestedArray.Children[0].Token.Value != int64(2) {
+					t.Errorf("nested array children = %#v, want integer 2", nestedArray.Children)
+				}
+			}
+
+			if root.Token.Start.Offset >= root.Token.End.Offset {
+				t.Errorf("root source span = [%d,%d), want non-empty span",
+					root.Token.Start.Offset, root.Token.End.Offset)
+			}
+		})
+	}
+}

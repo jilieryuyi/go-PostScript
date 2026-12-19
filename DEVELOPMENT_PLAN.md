@@ -1801,3 +1801,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified repeated EOF diagnostics, zero partial node, rollback, and depth stability.
 - [x] Archived plan: `docs/plans/2026-12-19-valid-nested-closure-eof-increment-727.md`.
 - [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+
+
+### Increment 728 — mixed composite root AST shape parity
+
+- [x] Archived this incremental plan before implementation.
+- [x] Audited the latest nested-closure tests; Increment 727 primarily verifies Dictionary-root closure order and outer EOF.
+- [x] Extend the existing parser/parser_test.go with Array-root and Procedure-root mixed-composite cases.
+- [x] Verify recursive child kinds, operand order, representative atomic values, Procedure executability, and non-empty root source spans.
+- [x] Keep tests in the existing Parser test file; no new test file and no production change unless a reproducible defect is found.
+- [ ] Run gofmt, focused Parser tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
+- [ ] Review CI independently; infrastructure/runner failures do not block the next development increment.
