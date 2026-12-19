@@ -511,3 +511,5 @@
 - Added `TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffects` to existing `parser/parser_test.go`; asserts later structural error and position, zero Resolver calls, nil Program, cursor/depth rollback, and cached error identity.
 - Test commit: `2be6b4857ce651a8d1fe1aa06c9429c2c79edb52`. No production changes and no new test file.
 - Initial workflow lookup returned no runs; recheck after docs commits. No executable test output is available; no test pass is claimed.
+
+- CI follow-up: Go CI run `50532530664` (#3220) pending with no jobs. Runner Diagnostic `50532530695` (#2834) queued; job `155922052962` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
