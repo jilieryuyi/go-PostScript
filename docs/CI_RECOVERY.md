@@ -59,3 +59,9 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - An authorized repository operator must manually dispatch `Go CI`, `Runner Diagnostic`, and, if needed, `Parser and Lexer Coverage` on `main`. After dispatch, capture run IDs, runner-startup steps, job logs, and coverage artifacts.
 - Do not weaken the 100.0% Lexer/Parser statement coverage gates to work around runner scheduling.
 
+## Increment 1164 — queue still has no executable job
+- Diagnostic job `155952632905` remains queued with no steps or logs URL. Go CI run `50542294870` has no jobs and no artifacts.
+- The connected integration can inspect and rerun existing jobs but cannot dispatch a workflow. There is no failed job to rerun in this state.
+- Authorized repository operator action is still required: manually dispatch Go CI and Runner Diagnostic on `main`; dispatch focused Parser and Lexer Coverage if profiles are not produced by Go CI.
+- Capture run IDs, runner startup output, test logs, and both coverage profiles. Preserve the 100.0% gates.
+
