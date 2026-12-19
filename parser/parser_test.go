@@ -21404,6 +21404,14 @@ func FuzzParserMixedBOSPrimitiveAndCharacterRecordsPreserveOrder(f *testing.F) {
 				}{kind: lexer.Mark})
 			}
 		}
+		if len(objects) == 0 {
+			objects = append(objects, lexer.BinaryObject{Type: 0})
+			want = append(want, struct {
+				kind       lexer.Kind
+				value      any
+				executable bool
+			}{kind: lexer.Null})
+		}
 		sequence := &lexer.BinaryObjectSequence{TopLevelCount: len(objects), Objects: objects}
 		start := lexer.Position{Offset: 3, Line: 1, Column: 4}
 		end := lexer.Position{Offset: 9, Line: 1, Column: 10}
