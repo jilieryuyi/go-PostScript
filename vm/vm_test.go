@@ -14694,3 +14694,86 @@ func TestDictionaryAccessMetadataAndLiveDictionaryStackRestrictions(t *testing.T
 		t.Fatalf("current dictionary changed after failed lookups: %p err=%v", got, err)
 	}
 }
+
+
+// TestDictionaryStackLookupBarriersAreConsistentAcrossLoadWhereAndStore
+// verifies that readable upper scopes may be searched through, but unreadable
+// upper scopes cannot be bypassed to reach a lower definition.
+func TestDictionaryStackLookupBarriersAreConsistentAcrossLoadWhereAndStore(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "scope-barrier"}
+	initial := object.Object{Kind: object.IntegerKind, Value: int64(11)}
+	replacement := object.Object{Kind: object.IntegerKind, Value: int64(29)}
+
+	newContext := func(t *testing.T, upperAccess object.Access) (*ExecutionContext, *object.Dictionary, *object.Dictionary) {
+		t.Helper()
+		lower, err := object.NewDictionary(4)
+		if err != nil { t.Fatal(err) }
+		if err := lower.Put(key, initial); err != nil { t.Fatal(err) }
+		upper, err := object.NewDictionary(4)
+		if err != nil { t.Fatal(err) }
+		if err := upper.SetAccess(upperAccess); err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(8, 4, 40)
+		if err != nil { t.Fatal(err) }
+		if err := context.DictionaryStack.Push(lower); err != nil { t.Fatal(err) }
+		if err := context.DictionaryStack.Push(upper); err != nil { t.Fatal(err) }
+		return context, lower, upper
+	}
+
+	t.Run("ReadOnly upper dictionary permits lower-scope lookup", func(t *testing.T) {
+		for _, operator := range []string{"load", "where", "store"} {
+			t.Run(operator, func(t *testing.T) {
+				context, lower, upper := newContext(t, object.ReadOnly)
+				if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+				if operator == "store" {
+					if err := context.OperandStack.Push(replacement); err != nil { t.Fatal(err) }
+				}
+				if err := registry.Execute(operator, context); err != nil {
+					t.Fatalf("%s failed through ReadOnly upper dictionary: %v", operator, err)
+				}
+				switch operator {
+				case "load":
+					got, err := context.OperandStack.Pop()
+					if err != nil || got != initial { t.Fatalf("load result = %#v, %v; want %#v", got, err, initial) }
+				case "where":
+					found, err := context.OperandStack.Pop()
+					if err != nil || found.Kind != object.BooleanKind || found.Value != true { t.Fatalf("where found = %#v, %v", found, err) }
+					dict, err := context.OperandStack.Pop()
+					if err != nil || dict.Kind != object.DictionaryKind || dict.Value != lower { t.Fatalf("where dictionary = %#v, %v; want lower dictionary", dict, err) }
+				case "store":
+					if context.OperandStack.Len() != 0 { t.Fatalf("store left %d operands", context.OperandStack.Len()) }
+					got, found, err := lower.Get(key)
+					if err != nil || !found || got != replacement { t.Fatalf("lower definition after store = %#v found=%v err=%v", got, found, err) }
+					if _, found, err := upper.Get(key); err != nil || found { t.Fatalf("store created upper shadow definition: found=%v err=%v", found, err) }
+				}
+			})
+		}
+	})
+
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		access := access
+		t.Run(fmt.Sprintf("unreadable upper access-%d blocks all lookup operators", access), func(t *testing.T) {
+			for _, operator := range []string{"load", "where", "store"} {
+				t.Run(operator, func(t *testing.T) {
+					context, lower, _ := newContext(t, access)
+					_ = context.OperandStack.Push(key)
+					if operator == "store" { _ = context.OperandStack.Push(replacement) }
+					before := append([]object.Object(nil), context.OperandStack.values...)
+					if err := registry.Execute(operator, context); err == nil {
+						t.Fatalf("%s bypassed upper dictionary access %d", operator, access)
+					}
+					if !reflect.DeepEqual(context.OperandStack.values, before) {
+						t.Fatalf("%s changed operands on access failure: before=%#v after=%#v", operator, before, context.OperandStack.values)
+					}
+					got, found, err := lower.Get(key)
+					if err != nil || !found || got != initial {
+						t.Fatalf("%s modified lower definition despite upper access barrier: %#v found=%v err=%v", operator, got, found, err)
+					}
+					if depth := context.DictionaryStack.Len(); depth != 2 {
+						t.Fatalf("%s changed dictionary stack depth to %d", operator, depth)
+					}
+				})
+			}
+		})
+	}
+}
