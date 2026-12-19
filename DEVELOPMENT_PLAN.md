@@ -3286,3 +3286,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
 - [ ] CI outcome pending; no test-pass claim.
 - Status: production implementation and regression source committed; runtime validation pending.
+
+
+## 2026-12-19 — Increment 905: EOF framing preflight
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-eof-preflight-increment-905.md`.
+- [x] Complete-stream preflight now requires exactly one final EOF; an earlier EOF is rejected as trailing tokens, and a stream without EOF is rejected before parsing.
+- [x] EOF must have a zero-width span and the structural nil payload emitted by the Lexer.
+- [x] Invalid EOF framing is rejected before parsing preceding EncodedName tokens or invoking Resolver callbacks.
+- [x] Added grouped regressions for empty/missing EOF, tokens after EOF, non-zero-width EOF, malformed EOF payload, cached errors, parser rollback, and Resolver side-effect prevention.
+- [x] All Parser tests remain in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: production preflight and regression source committed; runtime validation pending.
