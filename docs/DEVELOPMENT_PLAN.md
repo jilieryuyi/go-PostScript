@@ -5764,3 +5764,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Assert exact intermediate/final offsets, line/column values, and pendingCR state.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage; no runtime result is claimed.
 - [x] Push workflow lookup for implementation commit `3c979284b7d5191c3bed0a07d188976dd6e690b5` returned no runs.
+
+ 
+### Increment 835 — Binary token truncation and bounds fuzzing
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-lexer-binary-truncation-bounds-increment-835.md`.
+- [x] Add `FuzzLexerBinaryTokenTruncationAndBounds` to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Exercise all 32 binary introducers (128–159) against every prefix of fuzz-provided payload bytes, bounded to 256 bytes.
+- [x] Assert typed lexical errors and valid error positions.
+- [x] Assert successful token spans, consumed source text, and lexer offset/line/column bounds.
+- [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
+- [x] Push workflow lookup for implementation commit `ddaeda84d721a9d26a4a3cfaffe51d74440d7b2d` returned no runs.
