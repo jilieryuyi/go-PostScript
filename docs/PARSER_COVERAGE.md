@@ -992,3 +992,11 @@ undefinedundefinedundefined
 - Go CI #3299 (`50550066755`) for Parser cache test commit `94c3ac935d65a85be86b5f66ad2229230d21f9f6` is Pending with zero jobs and no artifacts.
 - No `parser.cover` or `lexer.cover` profile is available; statement coverage remains unknown, not 100% and not failed.
 - Follow-up coverage patches are deliberately gated on real `go tool cover -func` output or concrete failing test evidence. The 100.0% requirements are unchanged.
+
+### Increment 1196 — static test inventory (not coverage evidence)
+
+- Current `parser/parser_test.go` contains 545 named test functions (static count on the current `main` snapshot).
+- Existing test names already cover extensive topic groups: composite and dictionary parsing/rollback; BOS materialization, references, metadata and graph traversal; Resolver ordering, misses, panics and preflight; nesting-depth boundaries; token ordering/source spans; structural and atom payload validation; EOF framing; nil receivers; unknown token kinds; and cached parse failures.
+- This inventory is a duplicate-avoidance aid only. Test-function count is not statement or branch coverage and cannot establish that any production statement executes.
+- Go CI #3299 (`50550066755`) remains Pending with zero jobs and zero artifacts; no `parser.cover` or `lexer.cover` is available.
+- Plan: `docs/plans/2026-12-20-parser-test-inventory-increment-1196.md`.
