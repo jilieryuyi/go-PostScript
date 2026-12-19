@@ -2227,3 +2227,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added `FuzzParserOverlappingBOSObjectViewsPreserveCrossCycles` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; Go 1.23.2 is available but repository clone failed due to github.com DNS resolution, so no tests were run.
 - [x] CI checked: Go CI and Runner Diagnostic failed; steps empty and logs unavailable (BlobNotFound), root cause unknown.
+
+
+## 2026-12-19 — Increment 797: Zero-length BOS view as a transitive overlap bridge
+- [x] Plan archived at `docs/plans/2026-12-19-parser-zero-length-bos-transitive-bridge-increment-797.md`.
+- [ ] Implementation pending in existing `parser/parser_test.go`.
+- [ ] Runtime validation pending; no tests claimed as run.
+- [ ] CI outcome pending.
