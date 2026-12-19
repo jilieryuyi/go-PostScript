@@ -362,4 +362,7 @@
 - Inspected Parser preflight/materialization order and existing Resolver panic regressions.
 - Confirmed mixed top-level ASCII success followed by BOS Resolver panic is distinct from the previous all-ASCII and BOS-internal failure cases.
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-mixed-ascii-bos-resolver-panic-increment-1101.md`.
-- Test implementation and CI validation are pending; no production change or new test file is planned.
+- Added `TestParserMixedTopLevelASCIIBOSResolverPanicRollsBackProgram` to existing `parser/parser_test.go`: top-level ASCII name resolves, then a BOS EncodedName resolver panics.
+- Assertions cover callback order/indices, nil Program, original panic payload, cursor at the BOS token, zero depth, cached error identity, and no repeated callbacks.
+- Test commit: `2be31f4c7724c732a9c41c07b4102b71292438a4`.
+- No production code change and no new test file; CI execution remains pending.
