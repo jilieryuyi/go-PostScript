@@ -12862,6 +12862,101 @@ func TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState(t *testing.T) 
 }
 
 
+
+// TestNestedDictionaryBOSResolverPreservesNameKinds verifies that a BOS
+// embedded in a Dictionary uses the configured Resolver and preserves the
+// distinct Type 3 executable-name and Type 6 immediately-evaluated semantics.
+func TestNestedDictionaryBOSResolverPreservesNameKinds(t *testing.T) {
+	pos := lexer.Position{Offset: 31, Line: 3, Column: 7}
+	const type3Index uint32 = 841
+	const type6Index uint32 = 842
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: type3Index}, Executable: true},
+			{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: type6Index}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return map[uint32]string{type3Index: "dict-executable", type6Index: "dict-immediate"}[index], true
+	})
+	program, err := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.DictionaryStart, Start: pos, End: pos},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
+		{Kind: lexer.DictionaryEnd, Start: pos, End: pos},
+		{Kind: lexer.EOF, Start: pos, End: pos},
+	}, resolver).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{type3Index, type6Index}) {
+		t.Fatalf("Resolver calls = %v, want [%d %d]", calls, type3Index, type6Index)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != DictionaryNode ||
+		len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("Program = %#v, want Dictionary containing one BOS node", program)
+	}
+	bos := program.Nodes[0].Children[0]
+	if bos.Kind != ArrayNode || len(bos.Children) != 1 || len(bos.Children[0].Children) != 2 {
+		t.Fatalf("nested BOS = %#v, want one array with two name children", bos)
+	}
+	executable := bos.Children[0].Children[0]
+	if executable.Token.Kind != lexer.Name || executable.Token.Value != "dict-executable" || !executable.Executable {
+		t.Errorf("Type 3 node = %#v, want executable dict-executable", executable)
+	}
+	immediate := bos.Children[0].Children[1]
+	if immediate.Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		immediate.Token.Value != "dict-immediate" || immediate.Executable {
+		t.Errorf("Type 6 node = %#v, want non-executable immediately-evaluated dict-immediate", immediate)
+	}
+}
+
+// TestNestedDictionaryBOSPreflightFailureHasNoResolverSideEffects verifies
+// malformed BOS metadata nested in composite syntax is rejected before a
+// preceding valid encoded name can invoke the caller's Resolver.
+func TestNestedDictionaryBOSPreflightFailureHasNoResolverSideEffects(t *testing.T) {
+	pos := lexer.Position{Offset: 47, Line: 4, Column: 9}
+	const encodedIndex uint32 = 851
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: encodedIndex}, Executable: true},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 99, Length: 1}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return "must-not-be-called", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.ArrayStart, Start: pos, End: pos},
+		{Kind: lexer.DictionaryStart, Start: pos, End: pos},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: pos, End: pos},
+		{Kind: lexer.DictionaryEnd, Start: pos, End: pos},
+		{Kind: lexer.ArrayEnd, Start: pos, End: pos},
+		{Kind: lexer.EOF, Start: pos, End: pos},
+	}, resolver)
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil for malformed nested BOS", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary array reference is outside sequence" || syntaxErr.Position != pos {
+		t.Fatalf("Parse() error = %#v, want out-of-sequence SyntaxError at %+v", err, pos)
+	}
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls = %v, want none before nested BOS preflight completes", calls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want full outer composite rollback to 0/0", p.pos, p.depth)
+	}
+}
+
 // TestParseRepeatedBOSTokensResetCycleExpansionState verifies separate BOS
 // tokens that share one cyclic object sequence expand independently and keep
 // the source span belonging to each token occurrence.
