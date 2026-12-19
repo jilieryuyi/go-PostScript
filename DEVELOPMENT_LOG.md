@@ -92,3 +92,11 @@
 - Added TestCompositeParserFailureRestoresNonZeroEntryState in parser/parser_test.go. For Array, Procedure, and Dictionary, a valid prefix is consumed, parser enters the failing composite at cursor 1/depth 2, and an Illegal child triggers failure. Assertions verify the original diagnostic, zero Node, cursor restored to the opener, and caller depth retained.
 - No production changes or new test files. Commit: 352d46f024d766a4833a4485f3079d8c9e6c3956.
 - Go CI #3152 (50520871890) was cancelled before jobs were allocated; Runner Diagnostic #2766 (50520871879) remains queued without steps/logs. No test or coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1057: composite entry-guard state preservation
+
+- Plan archived: docs/plans/2026-12-20-parser-composite-entry-guard-state-increment-1057.md.
+- Added TestCompositeEntryGuardsPreserveNonZeroCallerState in parser/parser_test.go. Table-driven cases cover invalid node kind, invalid closing token contract, unexpected opener, and depth-limit rejection after a prefix is consumed. Assertions verify exact error message/position and that cursor 1 plus caller depth remain unchanged.
+- No production changes or new test files. Commit: c91cec5979e099bdd2878525faf162870cdb32c3.
+- Go CI #3153 (50521375356) has no allocated jobs; Runner Diagnostic #2768 (50521375361) remains queued without steps/logs. No test or coverage pass is claimed.
