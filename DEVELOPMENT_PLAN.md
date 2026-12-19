@@ -1,7 +1,7 @@
 # Development Plan
 
 > Branch: `main`  
-> Updated: 2026-12-19  
+> Updated: 2026-12-20  
 > Policy: append an incremental record for every development batch; keep related tests grouped by module; CI failures are recorded but do not stop independent implementation work.
 
 ## Current roadmap
@@ -5448,3 +5448,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Trigger a manual `workflow_dispatch` through an authorized Actions UI/API client.
 - [ ] Continue coverage-driven Parser/Lexer implementation after profiles or concrete failures become available.
 - Status: runner allocation blocked; no code/test changes justified by current evidence.
+
+### 2026-12-20 — Increment 1198: Parser/Lexer validation checkpoint and test inventory reconciliation
+- [x] Archive `docs/plans/2026-12-20-parser-lexer-validation-checkpoint-increment-1198.md`.
+- [x] Confirm canonical Go CI #3299 (`50550066755`) remains Pending with zero jobs and no artifacts; recent cancelled runs also had no allocated jobs.
+- [x] Inspect CI gates: formatting, full tests, Lexer/Parser coverage with strict 100.0% requirements, race, fuzz, and vet.
+- [x] Reconcile current consolidated test inventory: Parser 545 Test / 94 Fuzz / 1 Benchmark; Lexer 285 Test / 22 Fuzz.
+- [x] Confirm existing module test files remain consolidated; no new test files.
+- [x] Attempt local shallow clone; DNS resolution for github.com failed.
+- [ ] Run formatting, focused/full tests, race, fuzz, vet, and obtain both coverage profiles when an executing runner or local checkout is available.
+- Status: diagnostic and inventory complete; executable validation remains blocked. No code changes or passing test claims in this increment.
