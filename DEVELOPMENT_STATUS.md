@@ -2537,3 +2537,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No push workflow runs returned for test commit `3b89452`.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 828: escaped names, empty names, and lexical error propagation
+- [x] Plan archived before implementation.
+- [x] Added two grouped tests to existing `parser/parser_test.go`; no new test file.
+- [x] Covers escaped delimiter bytes, empty literal/immediately-evaluated names, and executable name decoding.
+- [x] Checks malformed name escapes propagate the original Lexer error and exact source position.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
+- [x] No push workflow runs returned for test commit `67a2cc0`.
+- Implementation complete; runtime validation pending.
+
