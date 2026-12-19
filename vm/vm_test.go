@@ -2654,6 +2654,35 @@ func TestBitshiftRejectsInvalidOperandsWithoutMutation(t *testing.T) {
 }
 
 
+func TestBitshiftRejectsMissingExecutionStateAndPreservesShortStack(t *testing.T) {
+	if err := operatorBitshift(nil); err == nil {
+		t.Fatal("bitshift accepted a nil execution context")
+	}
+	if err := operatorBitshift(&ExecutionContext{}); err == nil {
+		t.Fatal("bitshift accepted a missing operand stack")
+	}
+
+	context, err := NewExecutionContext(2, 1, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	available := object.Object{Kind: object.IntegerKind, Value: int64(17)}
+	if err := context.OperandStack.Push(available); err != nil {
+		t.Fatal(err)
+	}
+	if err := operatorBitshift(context); err == nil {
+		t.Fatal("bitshift accepted a single operand")
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("failed bitshift changed stack depth to %d, want 1", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || !reflect.DeepEqual(got, available) {
+		t.Fatalf("available operand after failure = %#v, %v; want %#v", got, err, available)
+	}
+}
+
+
 func TestUnaryNumericOperators(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
