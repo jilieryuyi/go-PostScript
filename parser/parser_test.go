@@ -40378,3 +40378,125 @@ func TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails(t *test
 		t.Fatalf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
 	}
 }
+
+
+// TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrders
+// combines zero-length capacity-backed byte aliases with mutually recursive
+// nested BOS nodes and a shared []any bridge.
+func TestNewPreservesZeroLengthByteViewOverlapInsideNestedBOSCyclesAcrossRootOrders(t *testing.T) {
+	for _, order := range [][]int{{0, 1, 2}, {2, 1, 0}, {1, 0, 2}, {2, 0, 1}} {
+		byteBacking := []byte("abcdefgh")
+		viewA := byteBacking[0:0:4]
+		viewB := byteBacking[2:2:6]
+		viewBridge := byteBacking[4:4:8]
+
+		container := make([]any, 3)
+		nestedA := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
+		nestedB := &lexer.BinaryObjectSequenceData{TopLevelCount: 0}
+		nestedABacking := make([]lexer.BinaryObject, 2)
+		nestedBBacking := make([]lexer.BinaryObject, 2)
+		nestedA.Objects = nestedABacking[:1:2]
+		nestedB.Objects = nestedBBacking[:1:2]
+		nestedA.Objects[:cap(nestedA.Objects)][0] = lexer.BinaryObject{Type: 1, Value: nestedB}
+		nestedA.Objects[:cap(nestedA.Objects)][1] = lexer.BinaryObject{Type: 5, Value: viewA}
+		nestedB.Objects[:cap(nestedB.Objects)][0] = lexer.BinaryObject{Type: 1, Value: nestedA}
+		nestedB.Objects[:cap(nestedB.Objects)][1] = lexer.BinaryObject{Type: 5, Value: viewB}
+		container[0], container[1], container[2] = nestedA, nestedB, viewBridge
+
+		roots := []lexer.Token{
+			{Kind: lexer.Null, Value: container},
+			{Kind: lexer.BinaryObjectSequence, Value: nestedA},
+			{Kind: lexer.BinaryObjectSequence, Value: nestedB},
+		}
+		tokens := make([]lexer.Token, len(order)+1)
+		for i, root := range order {
+			tokens[i] = roots[root]
+		}
+		tokens[len(order)] = lexer.Token{Kind: lexer.EOF}
+		p := New(tokens)
+
+		var clonedContainer []any
+		var clonedA, clonedB *lexer.BinaryObjectSequenceData
+		for i, root := range order {
+			switch root {
+			case 0:
+				clonedContainer, _ = p.tokens[i].Value.([]any)
+			case 1:
+				clonedA, _ = p.tokens[i].Value.(*lexer.BinaryObjectSequenceData)
+			case 2:
+				clonedB, _ = p.tokens[i].Value.(*lexer.BinaryObjectSequenceData)
+			}
+		}
+		if len(clonedContainer) != 3 || clonedA == nil || clonedB == nil {
+			t.Fatalf("order %v did not clone all graph roots: container=%#v A=%p B=%p",
+				order, clonedContainer, clonedA, clonedB)
+		}
+		if clonedA == nestedA || clonedB == nestedB || clonedA == clonedB {
+			t.Fatalf("order %v nested BOS identities are not detached and distinct", order)
+		}
+		if clonedContainer[0] != clonedA || clonedContainer[1] != clonedB {
+			t.Fatalf("order %v bridge back-edges do not point to cloned BOS roots", order)
+		}
+		aFull := clonedA.Objects[:cap(clonedA.Objects)]
+		bFull := clonedB.Objects[:cap(clonedB.Objects)]
+		if len(clonedA.Objects) != 1 || cap(clonedA.Objects) != 2 ||
+			len(clonedB.Objects) != 1 || cap(clonedB.Objects) != 2 {
+			t.Fatalf("order %v nested object table len/cap = %d/%d and %d/%d, want 1/2 each",
+				order, len(clonedA.Objects), cap(clonedA.Objects),
+				len(clonedB.Objects), cap(clonedB.Objects))
+		}
+		if aFull[0].Value != clonedB || bFull[0].Value != clonedA {
+			t.Fatalf("order %v lost mutual BOS cycle", order)
+		}
+		clonedViewA, ok := aFull[1].Value.([]byte)
+		if !ok {
+			t.Fatalf("order %v A capacity-tail payload = %T, want []byte", order, aFull[1].Value)
+		}
+		clonedViewB, ok := bFull[1].Value.([]byte)
+		if !ok {
+			t.Fatalf("order %v B capacity-tail payload = %T, want []byte", order, bFull[1].Value)
+		}
+		clonedViewBridge, ok := clonedContainer[2].([]byte)
+		if !ok {
+			t.Fatalf("order %v bridge payload = %T, want []byte", order, clonedContainer[2])
+		}
+		for name, view := range map[string][]byte{"A": clonedViewA, "B": clonedViewB, "bridge": clonedViewBridge} {
+			if len(view) != 0 || cap(view) != 4 {
+				t.Fatalf("order %v %s byte view len/cap = %d/%d, want 0/4",
+					order, name, len(view), cap(view))
+			}
+		}
+		aBytes := clonedViewA[:cap(clonedViewA)]
+		bBytes := clonedViewB[:cap(clonedViewB)]
+		bridgeBytes := clonedViewBridge[:cap(clonedViewBridge)]
+		if &aBytes[2] != &bBytes[0] || &bBytes[2] != &bridgeBytes[0] {
+			t.Fatalf("order %v lost transitive byte-view overlap", order)
+		}
+		if &aBytes[0] == &byteBacking[0] || &bBytes[0] == &byteBacking[2] ||
+			&bridgeBytes[0] == &byteBacking[4] {
+			t.Fatalf("order %v byte snapshot still aliases caller storage", order)
+		}
+		if string(aBytes) != "abcd" || string(bBytes) != "cdef" || string(bridgeBytes) != "efgh" {
+			t.Fatalf("order %v full-capacity bytes = %q/%q/%q, want abcd/cdef/efgh",
+				order, aBytes, bBytes, bridgeBytes)
+		}
+
+		bBytes[2] = 'E'
+		if aBytes[2] != 'E' || bridgeBytes[0] != 'E' {
+			t.Fatalf("order %v overlap mutation did not propagate through all three views", order)
+		}
+		aBytes[0] = 'A'
+		if bBytes[0] != 'c' || bridgeBytes[0] != 'E' {
+			t.Fatalf("order %v non-overlapping byte mutation crossed view boundaries", order)
+		}
+		copy(byteBacking, "UVWXYZ12")
+		if string(aBytes) != "AbEd" || string(bBytes) != "Efgh" || string(bridgeBytes) != "Efgh" {
+			t.Fatalf("order %v caller mutation leaked into snapshot: %q/%q/%q",
+				order, aBytes, bBytes, bridgeBytes)
+		}
+		if nestedABacking[0].Value != nestedB || nestedBBacking[0].Value != nestedA ||
+			reflect.ValueOf(container).Pointer() == reflect.ValueOf(clonedContainer).Pointer() {
+			t.Fatalf("order %v source graph unexpectedly changed or snapshot bridge aliases caller", order)
+		}
+	}
+}
