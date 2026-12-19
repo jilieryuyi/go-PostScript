@@ -32219,3 +32219,79 @@ func TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots(t *testing.T) 
 		t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
+
+
+func TestParseBinaryObjectSequenceSharedMultipleCyclesPreservesResolverMisses(t *testing.T) {
+	position := lexer.Position{Offset: 95, Line: 9, Column: 6}
+	seq := &lexer.BinaryObjectSequence{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			// Both roots share this array, which contains two independent cycles.
+			{Type: 9, Length: 4, Value: lexer.BinaryArrayReference{Offset: 3, Length: 4}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 3, Executable: true, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 101, Literal: true}},
+			{Type: 6, Executable: true, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 102, Literal: true}},
+		},
+	}
+	var resolverCalls []uint32
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}, lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls = append(resolverCalls, index)
+		return "", false
+	}))
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("Parse() program = %#v, want one BOS wrapper node", program)
+	}
+	wrapper := program.Nodes[0]
+	if wrapper.Kind != ArrayNode || len(wrapper.Children) != 2 {
+		t.Fatalf("BOS wrapper = %#v, want two top-level roots", wrapper)
+	}
+	for rootIndex, root := range wrapper.Children {
+		if root.Kind != ArrayNode || len(root.Children) != 1 {
+			t.Fatalf("root %d = %#v, want one shared-subgraph child", rootIndex, root)
+		}
+		shared := root.Children[0]
+		if shared.Kind != ArrayNode || len(shared.Children) != 4 {
+			t.Fatalf("root %d shared node = %#v, want two cycles and two names", rootIndex, shared)
+		}
+		for cycleIndex := 0; cycleIndex < 2; cycleIndex++ {
+			cycle := shared.Children[cycleIndex]
+			if cycle.Kind != ArrayNode || len(cycle.Children) != 1 {
+				t.Fatalf("root %d cycle %d = %#v, want one cycle-closing child", rootIndex, cycleIndex, cycle)
+			}
+			closing := cycle.Children[0]
+			if closing.Kind != ArrayNode || len(closing.Children) != 0 {
+				t.Fatalf("root %d cycle %d closure = %#v, want finite empty-child array", rootIndex, cycleIndex, closing)
+			}
+		}
+
+		ordinary := shared.Children[2]
+		ordinaryEncoded, ok := ordinary.Token.Value.(lexer.EncodedSystemName)
+		if !ok || ordinary.Token.Kind != lexer.EncodedName || ordinaryEncoded.Index != 101 ||
+			!ordinaryEncoded.Literal || ordinary.Executable {
+			t.Errorf("root %d unresolved Type 3 name = %#v, encoded=%#v; want literal encoded index 101", rootIndex, ordinary, ordinaryEncoded)
+		}
+		immediate := shared.Children[3]
+		immediateEncoded, ok := immediate.Token.Value.(lexer.EncodedSystemName)
+		if !ok || immediate.Token.Kind != lexer.ImmediatelyEvaluatedName || immediateEncoded.Index != 102 ||
+			!immediateEncoded.Literal || immediate.Executable {
+			t.Errorf("root %d unresolved Type 6 name = %#v, encoded=%#v; want non-executable immediate encoded index 102", rootIndex, immediate, immediateEncoded)
+		}
+	}
+	if want := []uint32{101, 102, 101, 102}; !reflect.DeepEqual(resolverCalls, want) {
+		t.Errorf("Resolver calls = %v, want %v", resolverCalls, want)
+	}
+	if p.pos != 2 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
+	}
+}
