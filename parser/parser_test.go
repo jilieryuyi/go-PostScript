@@ -31268,8 +31268,10 @@ func TestParseBinaryObjectSequenceEmptyArrayReferenceBoundaries(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Parse() error = %v", err)
 			}
-			if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 0 {
-				t.Fatalf("Parse() program = %#v, want one empty array root", program)
+			if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
+				len(program.Nodes[0].Children) != 1 || program.Nodes[0].Children[0].Kind != ArrayNode ||
+				len(program.Nodes[0].Children[0].Children) != 0 {
+				t.Fatalf("Parse() program = %#v, want BOS wrapper containing one empty array root", program)
 			}
 			if resolverCalls != 0 {
 				t.Errorf("Resolver calls = %d, want 0", resolverCalls)
