@@ -284,6 +284,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.UserDictionary = userDictionary
 			integrityChanged = true
 		}
+		if context.executionGuard != guard {
+			context.executionGuard = guard
+			integrityChanged = true
+		}
 		if context.budget != executionBudget {
 			context.budget = executionBudget
 			integrityChanged = true
@@ -315,6 +319,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		integrityChanged := false
 		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack
 		if configurationChanged {
+			integrityChanged = true
+		}
+		if context.executionGuard != guard {
+			context.executionGuard = guard
 			integrityChanged = true
 		}
 		if context.budget != executionBudget {
