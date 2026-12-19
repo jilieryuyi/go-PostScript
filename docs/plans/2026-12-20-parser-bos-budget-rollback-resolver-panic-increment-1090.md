@@ -13,9 +13,9 @@ Verify that a caller-provided system-name Resolver panic cannot leak partially c
 - [x] Inspect Resolver panic normalization and BOS root-transaction behavior.
 - [x] Confirm missing case: Resolver panic after partial sibling expansion.
 - [x] Archive this incremental plan before source/test changes.
-- [ ] Add a grouped regression test adjacent to existing BOS budget rollback tests in `parser/parser_test.go`.
-- [ ] Assert `*ResolverPanicError`, original panic value, exact node-budget rollback, and caller-owned path mark preservation.
-- [ ] Retry an independent valid root with the restored budget/path and assert successful materialization.
+- [x] Add a grouped regression test adjacent to existing BOS budget rollback tests in `parser/parser_test.go`.
+- [x] Assert `*ResolverPanicError`, original panic value, exact node-budget rollback, and caller-owned path mark preservation.
+- [x] Retry an independent valid root with the restored budget/path and assert successful materialization.
 - [ ] Keep the change test-only; do not add another test file.
 - [ ] Inspect Actions jobs/logs for the latest Go CI and Runner Diagnostic; distinguish queued infrastructure from code failures.
 - [ ] Run focused Parser tests and `go test ./...` when a runner is available; record only observed results.
@@ -23,4 +23,5 @@ Verify that a caller-provided system-name Resolver panic cannot leak partially c
 ## Validation state
 - Previous Go CI #3194 (run `50527630357`) was pending with no jobs at the last check.
 - Runner Diagnostic #2808 (run `50527630395`) remained queued with no logs.
-- This increment must not claim test success without an actual execution result.
+- Test commit: `e2d4e968380b8cf28637e25b2ccca1b3cdff0407`.
+- No test execution result is available yet; this increment must not claim test success.
