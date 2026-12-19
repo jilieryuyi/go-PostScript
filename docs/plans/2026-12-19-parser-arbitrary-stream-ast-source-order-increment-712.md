@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 Branch: main
-Status: In progress
+Status: Completed — implementation committed; execution validation pending
 
 ## Objective
 Strengthen the existing arbitrary-token-stream AST fuzz invariant: sibling nodes at each AST level must preserve nondecreasing source order.
@@ -14,10 +14,10 @@ Strengthen the existing arbitrary-token-stream AST fuzz invariant: sibling nodes
 
 ## Work
 - [x] Archive this incremental plan before implementation.
-- [ ] Extend existing FuzzParserArbitraryTokenStreams to assert nondecreasing Token.Start.Offset among top-level nodes and each node's children.
-- [ ] Preserve equal offsets for BOS-expanded sibling nodes.
-- [ ] Update development plan, status, and log.
-- [ ] Run formatting/tests/fuzz only if an execution environment is available; report actual execution status.
+- [x] Extended existing FuzzParserArbitraryTokenStreams to assert nondecreasing Token.Start.Offset among top-level nodes and each node's children.
+- [x] Preserve equal offsets for BOS-expanded sibling nodes.
+- [x] Updated development plan, status, and log.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet were not executed; no pass is claimed.
 
 ## Constraints
 - Reuse parser/parser_test.go and the existing fuzz target.
