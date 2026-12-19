@@ -18,7 +18,7 @@ Verify that comments and mixed line endings do not change delimiter ownership: t
 - [x] Archive plan before implementation.
 - [x] Add mixed-newline comment cases to the existing nested mismatch table.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
-- [ ] Inspect CI for the test commit and record exact workflow/job state.
+- [x] Inspect CI: CI for test commit `0bee410a155eede46855f2d1acb1fd2f1c191d47`: Go CI #3086 (`50512574011`) is pending with zero jobs allocated; Runner Diagnostic #2700 (`50512573977`) is queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
 - [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan with implementation outcome.
 
 ## Guardrails
@@ -27,4 +27,4 @@ Verify that comments and mixed line endings do not change delimiter ownership: t
 - Keep same-module tests grouped in `parser/parser_test.go`.
 
 Test commit: `0bee410a155eede46855f2d1acb1fd2f1c191d47`.
-- [ ] Executable validation and CI confirmation pending; no test pass is claimed.
+- [ ] Executable validation pending; no test pass is claimed.
