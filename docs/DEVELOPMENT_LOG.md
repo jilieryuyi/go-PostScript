@@ -7651,3 +7651,14 @@ Commit: `212d3c28cd62298e99c605f917991e9226ccec3f`. Remaining cycle graph fixtur
 Corrected several Parser test fixture assumptions: top-level invalid-token cursor behavior; shared BOS roots' source spans; malformed ordinary String payload separation; shallow/deep graph roots; path-dependent cycle closure; and multi-node cycle reference topology. Also fixed the gofmt alignment reported by CI #2996 in the grouped BOS preflight test. All Parser changes remain in `parser/parser_test.go`.
 
 Go CI #2996 confirmed Lexer and Parser coverage at 100.0%, with all three fuzz stages and Vet passing. Formatting, full tests, and Race step failed; the Race step showed the suite's test failures, with no DATA RACE warning in the downloaded log. The formatting issue was corrected in `e7cdcac`. Current verification is pending on Go CI #3003 / Runner Diagnostic #2617.
+
+
+### Increment 980 — Parser diagnostics and BOS preflight contracts
+
+Aligned parser diagnostic assertions with the public PostScript delimiter glyphs, updated missing-EOF composite expectations to match whole-stream preflight, and changed unreachable BOS tail tests to verify that only declared roots and recursively reachable records are validated. Corrected shared-DAG and multi-node-cycle fixture expectations to reflect path-local cycle detection. All Parser tests remain in `parser/parser_test.go`. Code commits: `169c8ee`, `2f0a0e5`, `344e18e`, `9dd4329`. The plan archive was updated in `30fe6af`.
+
+CI: Go CI Run `50502279522` (#3006) was cancelled; Runner Diagnostic Run `50502279414` (#2620) was queued at last inspection. No local Go commands were run and no test/coverage pass is claimed. Source-span audit and full validation remain pending.
+
+### Increment 981 — Parser source-span and BOS preflight audit
+
+Archived the next incremental plan at `docs/plans/2026-12-19-parser-source-span-bos-preflight-increment-981.md`. The next work is to reconcile byte-based source spans, compare reachable-record preflight with materialization, inspect CI logs, and add only missing regression coverage. Continue development independently of runner failures; mark validation complete only with actual command output or completed CI evidence. Plan commit: `ac2cfb4`.
