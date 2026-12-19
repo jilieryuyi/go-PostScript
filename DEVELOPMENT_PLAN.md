@@ -3134,3 +3134,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Implementation/source assertions complete; runtime validation pending.
 
 - Increment 881 CI observation: Go CI `50476848902` and Runner Diagnostic `50476848848` failed before runner startup (`runner_id=0`, zero steps); no test output was produced.
+
+### 2026-12-19 — Increment 882: shared BOS cycles, depth isolation, and Resolver fallback
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-shared-cycle-depth-resolver-fallback-increment-882.md`.
+- [x] Added `TestBOSSharedBranchesCloseCyclesWithoutLeakingTraversalState`: verifies finite cycle closure on each of two sibling paths.
+- [x] Added `TestBOSSharedTargetDepthIsCheckedPerTraversalPath`: same nested array is valid on a shallower path and rejected when reached beyond the configured depth on another path; checks parser rollback.
+- [x] Added `TestBOSSharedBranchResolverMissesRetainEncodedNames`: verifies resolver misses are invoked in per-branch depth-first order and preserve Type 3 literal and Type 6 immediately-evaluated encoded-name semantics.
+- [x] All three tests are grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, and `go test ./...` not executed through the GitHub-only editing connection; no pass or coverage percentage is claimed.
+- CI status pending at documentation time; runner failures do not block development.
+- Implementation/source assertions complete; runtime validation pending.
