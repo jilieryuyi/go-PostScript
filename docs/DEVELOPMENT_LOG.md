@@ -7361,3 +7361,8 @@ The workflow for code commit `a9f25dc` has passed formatting but the test step a
 ## 2026-12-19 — Increments 946–947
 
 Increment 946 fixed the VM test's Vet type mismatch and a deterministic out-of-range access in Parser composite-depth fuzz coverage. Increment 947 corrected EOF token spans in four Parser fuzz token factories, preventing malformed EOF metadata from masking the intended parser error paths. CI #2888 is running and #2889 is queued. Previous CI #2886 failed, including the 100% Lexer/Parser coverage gate; remaining BOS reference validation, source-span fixture consistency, graph traversal expectations, arbitrary-token EOF placement, and coverage gaps remain open.
+
+
+## 2026-12-19 — Increments 948–949
+
+Increment 948 fixed three reverse-offset fixture loops that appended inner-to-outer delimiters with descending source positions. Increment 949 aligned four BOS-related fuzz fixtures with actual Parser contracts: the BOS wrapper contains its top-level roots, sequence TotalSize includes the 4-byte header and record table and matches the source span, malformed references carry consistent Length metadata, and ASCII composite node tokens retain the opening delimiter span. No production parser validation was relaxed. CI #2890 is running and #2891 is pending; previous CI #2503 remained at 97.0% statement coverage and failed tests.
