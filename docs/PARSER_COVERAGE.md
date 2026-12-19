@@ -809,3 +809,11 @@ undefinedundefinedundefined
 - [x] Asserts intermediate byte offset, line/column, pendingCR state, and final equivalence with an independent reference model.
 - [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
 - [x] No push workflow run was returned for implementation commit `3c979284b7d5191c3bed0a07d188976dd6e690b5`.
+
+ 
+## Increment 835 — binary token truncation and bounds fuzzing
+- [x] Added `FuzzLexerBinaryTokenTruncationAndBounds` to the existing `lexer/lexer_test.go`.
+- [x] Exercises binary token introducers 128–159 at every payload prefix length.
+- [x] Validates LexError types/positions, successful token spans/source text, and lexer state bounds.
+- [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
+- [x] No push workflow run was returned for implementation commit `ddaeda84d721a9d26a4a3cfaffe51d74440d7b2d`.
