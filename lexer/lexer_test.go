@@ -7795,3 +7795,54 @@ func TestLexHomogeneousArrayTruncationErrorPositionAndNextRecovery(t *testing.T)
 		})
 	}
 }
+
+func TestLexBinaryObjectSequenceTruncationRecovery(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		wantOffset int
+	}{
+		{"big-endian-short-normal-header", []byte{128, '4', '2'}, 1},
+		{"little-endian-short-normal-header", []byte{129, '4', '2'}, 1},
+		{"big-endian-short-extended-header", []byte{128, 0, 0, '4', '2'}, 4},
+		{"little-endian-short-extended-header", []byte{129, 0, 0, '4', '2'}, 4},
+		{"big-endian-size-smaller-than-header", []byte{128, 1, 0, 3, '4', '2'}, 4},
+		{"little-endian-size-smaller-than-header", []byte{129, 1, 3, 0, '4', '2'}, 4},
+		{"big-endian-truncated-payload", []byte{128, 1, 0, 12, '4', '2'}, 4},
+		{"little-endian-truncated-payload", []byte{129, 1, 12, 0, '4', '2'}, 4},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New(tt.source)
+			_, err := lexer.Next()
+			if err == nil {
+				t.Fatal("truncated or invalid binary object sequence unexpectedly succeeded")
+			}
+			lexErr, ok := err.(*LexError)
+			if !ok {
+				t.Fatalf("error type = %T, want *LexError: %v", err, err)
+			}
+			if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+			}
+			if !strings.Contains(lexErr.Message, "binary object sequence:") {
+				t.Errorf("error message = %q, want binary object sequence context", lexErr.Message)
+			}
+
+			next, nextErr := lexer.Next()
+			if nextErr != nil {
+				t.Fatalf("Next after BOS error: %v", nextErr)
+			}
+			if next.Kind != Integer || next.Value != int64(42) {
+				t.Fatalf("Next after BOS error = %#v, want integer 42", next)
+			}
+			if next.Start.Offset != tt.wantOffset {
+				t.Errorf("recovery token offset = %d, want %d", next.Start.Offset, tt.wantOffset)
+			}
+			eof, eofErr := lexer.Next()
+			if eofErr != nil || eof.Kind != EOF {
+				t.Fatalf("Next after recovery token = %#v, %v; want EOF", eof, eofErr)
+			}
+		})
+	}
+}
