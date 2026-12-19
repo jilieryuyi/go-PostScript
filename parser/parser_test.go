@@ -32604,3 +32604,73 @@ func TestParseAcceptsMinimumCrossLineOffsetDeltas(t *testing.T) {
 		}
 	})
 }
+
+
+func TestParseEOFPositionFollowsTrailingTrivia(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		wantEOF lexer.Position
+	}{
+		{
+			name: "trailing LF",
+			source: "42\\n",
+			wantEOF: lexer.Position{Offset: 3, Line: 2, Column: 1},
+		},
+		{
+			name: "trailing CRLF",
+			source: "42\\r\\n",
+			wantEOF: lexer.Position{Offset: 4, Line: 2, Column: 1},
+		},
+		{
+			name: "trailing comment and LF",
+			source: "42 % trailing comment\\n",
+			wantEOF: lexer.Position{Offset: 22, Line: 2, Column: 1},
+		},
+		{
+			name: "mixed whitespace comment CRLF and spaces",
+			source: "42 \\t% trailing comment\\r\\n  ",
+			wantEOF: lexer.Position{Offset: 27, Line: 2, Column: 3},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lexer.All() error = %v", err)
+			}
+			if len(tokens) != 2 {
+				t.Fatalf("lexer tokens = %#v, want integer plus EOF", tokens)
+			}
+			eof := tokens[len(tokens)-1]
+			if eof.Kind != lexer.EOF {
+				t.Fatalf("last token kind = %s, want EOF", eof.Kind)
+			}
+			if eof.Start != tt.wantEOF || eof.End != tt.wantEOF {
+				t.Errorf("EOF span = %+v..%+v, want zero-width %+v", eof.Start, eof.End, tt.wantEOF)
+			}
+			if eof.Start.Offset != len(tt.source) {
+				t.Errorf("EOF offset = %d, want source byte length %d", eof.Start.Offset, len(tt.source))
+			}
+
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("Parse() program = %#v, want one integer node", program)
+			}
+			lastSyntaxToken := tokens[len(tokens)-2]
+			if lastSyntaxToken.Kind != lexer.Integer || lastSyntaxToken.End.Offset != 2 {
+				t.Fatalf("last syntax token = %+v, want integer ending before trailing trivia", lastSyntaxToken)
+			}
+			if program.Nodes[0].Token.Start != lastSyntaxToken.Start ||
+				program.Nodes[0].Token.End != lastSyntaxToken.End {
+				t.Errorf("AST token span = %+v..%+v, want lexer span %+v..%+v",
+					program.Nodes[0].Token.Start, program.Nodes[0].Token.End,
+					lastSyntaxToken.Start, lastSyntaxToken.End)
+			}
+		})
+	}
+}
