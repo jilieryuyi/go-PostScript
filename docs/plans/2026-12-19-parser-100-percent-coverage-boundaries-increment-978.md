@@ -5,7 +5,7 @@
 - [x] Exercise `parseComposite` directly with a reversed opening-token source span.
 - [x] Exercise `parseDictionary` directly with a reversed opening-token source span.
 - [x] Assert each internal entry point returns a positioned `SyntaxError` without advancing the cursor or changing nesting depth.
-- [ ] Keep the test in `parser/parser_test.go`; do not add a new test file.
+- [x] Keep the test in `parser/parser_test.go`; do not add a new test file.
 - [ ] Inspect fresh Go CI #2990 and Runner Diagnostic #2604; distinguish remaining test failures from coverage-only failures.
 - [ ] Re-run current-HEAD CI and confirm Parser statement coverage reaches 100% before marking complete.
 
@@ -21,3 +21,9 @@ These are intentional internal defensive guards bypassed by the public `Parse()`
 ## Verification
 
 Boundary regression committed in `79ce926`. Go CI #2990 and Runner Diagnostic #2604 are still queued; fresh CI for the boundary-test commit is pending.
+
+
+## Additional defensive branches
+
+- `53fe6b51`: extended the same grouped boundary test with invalid composite node-kind and invalid closing-token cases. Both assert a positioned SyntaxError and unchanged cursor/depth.
+- [ ] Current-HEAD Go CI #2993 / Runner Diagnostic #2607 remain pending; no fresh coverage result yet.
