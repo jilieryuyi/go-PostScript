@@ -7656,3 +7656,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused VM tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
 - [ ] CI status for test commit `28646062b24e9713914f28b1cc4b0d69669358fc` has not yet been checked.
 - Plan: `docs/plans/2026-12-19-vm-execution-budget-rejected-tick-invariance-increment-935.md`.
+
+
+## 2026-12-19 — Increment 936: VM uint64 execution-budget boundary
+
+- [x] Archived the incremental plan before implementation.
+- [x] Added `TestExecutionContextBudgetUint64MaximumBoundary` to existing `vm/vm_test.go`.
+- [x] Verified the final permitted Tick reaches MaxUint64 without wrapping; remaining budget becomes zero.
+- [x] Verified repeated rejected ticks return `ErrExecutionLimit` and preserve saturated Steps/RemainingBudget.
+- [x] No production change and no additional test file.
+- [ ] Local gofmt, focused/full tests, race, vet, and coverage remain unexecuted; no pass/coverage claim.
+- [ ] CI status pending for `a721445ea3c7044315b2f86460cd2ca711b89ce4`.
+- Plan: `docs/plans/2026-12-19-vm-execution-budget-uint64-boundary-increment-936.md`.
