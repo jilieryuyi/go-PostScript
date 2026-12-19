@@ -664,3 +664,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed through this GitHub connection; no pass claimed.
 - [x] CI outcome: Go CI run `50430504319` and Runner Diagnostic run `50430504250` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Plan: docs/plans/2026-12-19-vm-mixed-array-procedure-semantics-increment-581.md.
+
+## Increment 582 — executable string snapshot isolation
+- [x] Added `TestInterpreterExecutableStringUsesDetachedExecutionSnapshot` to the existing `vm/vm_test.go`.
+- [x] The test executes a mutable PostScript string through `exec`; a registered operator mutates the original backing string after parsing.
+- [x] Verified the scheduled integer remains the original parsed value while the backing source string contains the updated value.
+- [x] Kept the regression in the existing VM test file; no new test file and no production changes.
+- [ ] Local gofmt, `go test ./vm`, `go test ./...`, and `go test -race ./vm` remain unexecuted; no test pass is claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-executable-string-snapshot-isolation-increment-582.md`.
+- Test commit: `ed5c8a1a00f7fcef594737d16b880775a1ff4f3a`.
