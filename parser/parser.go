@@ -553,7 +553,7 @@ func (p *Parser) parseObject() (Node, error) {
 		if !ok || seq == nil || seq.TopLevelCount < 1 || seq.TopLevelCount > len(seq.Objects) {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid binary object sequence payload"}
 		}
-		if err := validateBinarySequenceMetadata(seq); err != nil {
+		if err := validateBinarySequenceMetadata(seq, tok.Start, tok.End); err != nil {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
 		// Preflight every expanded top-level object without a resolver before
@@ -781,7 +781,7 @@ func (p *Parser) current() (lexer.Token, bool) {
 // validateBinarySequenceMetadata checks envelope fields when callers provide
 // them. Zero values remain accepted for compatibility with manually constructed
 // BinaryObjectSequence values predating these metadata fields.
-func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequence) error {
+func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequence, start, end lexer.Position) error {
 	if seq == nil {
 		return fmt.Errorf("invalid binary object sequence payload")
 	}
@@ -795,6 +795,11 @@ func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequence) error {
 		}
 		if seq.TotalSize < headerSize || len(seq.Objects) > (seq.TotalSize-headerSize)/8 {
 			return fmt.Errorf("binary object sequence total size %d cannot contain %d object records and its %d-byte header", seq.TotalSize, len(seq.Objects), headerSize)
+		}
+	}
+	if seq.TotalSize != 0 && (start != (lexer.Position{}) || end != (lexer.Position{})) {
+		if start.Offset < 0 || end.Offset < start.Offset || uint64(end.Offset-start.Offset) != uint64(seq.TotalSize)+1 {
+			return fmt.Errorf("binary object sequence source span does not match declared total size %d", seq.TotalSize)
 		}
 	}
 	return nil
