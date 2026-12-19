@@ -202,3 +202,12 @@
 - Updated the existing helper-boundary test to exercise `isDelimiterOrSpace` and `isBinaryTokenIntroducer` independently, including inclusive range endpoints and out-of-range bytes. No production change and no new test file.
 - Test commit: `e5f8bf03e7043d32a74f18f24a35a2dafb8dea43`.
 - CI verification remains pending; no pass is claimed.
+
+
+## 2026-12-20 — Increment 1068: BOS extended-header and record-tag fixtures
+
+- Archived plan: `docs/plans/2026-12-20-lexer-bos-header-and-tag-fixtures-increment-1068.md`.
+- Reopened the archived Go CI #3155 Race log and inspected exact failing assertions. Both extended-size error fixtures encoded an extended top-level count of zero, so the decoder correctly returned `top-level object count must be non-zero` before reaching the expected length checks.
+- The malformed unused-tag test changed the first record's second byte, which is the valid sequence tag. Updated it to create a second subsidiary record and corrupt that record's unused tag byte.
+- Test changes are confined to existing `lexer/lexer_test.go`; no production change and no new test file. Test commit: `4886df3e7a6c2c91cb545970acab340127bcd946`.
+- CI verification remains pending; no test pass is claimed.
