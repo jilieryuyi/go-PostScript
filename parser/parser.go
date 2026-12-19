@@ -575,7 +575,11 @@ func (p *Parser) parseObject() (Node, error) {
 				}
 				continue
 			}
-			if _, err := binaryObjectNodeWithResolverBudget(seq, i, nil, p.depth+2, tok.Start, tok.End, p.maxDepth, nil, &preflightNodes); err != nil {
+			// Orphan atomic records need payload validation, but they are not
+			// expanded into the returned AST. Give each validation-only call
+			// its own counter so it cannot consume the reachable-tree budget.
+			orphanNodes := 0
+			if _, err := binaryObjectNodeWithResolverBudget(seq, i, nil, p.depth+2, tok.Start, tok.End, p.maxDepth, nil, &orphanNodes); err != nil {
 				return Node{}, err
 			}
 		}
