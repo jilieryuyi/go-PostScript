@@ -4983,3 +4983,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `f46b2fa4e49e6d049a27dbe298b5bdae2e0e04a3`.
 
 - CI snapshot for Increment 1147 test commit `f46b2fa4e49e6d049a27dbe298b5bdae2e0e04a3`: Go CI run `50539734636` is pending with no jobs allocated; Runner Diagnostic run `50539734728` is queued with job `155944611309` not started. Combined commit status reports no checks. Increment 1146 Go CI run `50539529476` has since been cancelled; its Runner Diagnostic run `50539529609` remains queued (job `155943968838` not started). No gofmt or Go test execution evidence is available; validation remains pending.
+
+
+## Increment 1148 — Same-start BOS object-table views with different capacities
+- [x] Archive the plan before implementation: `docs/plans/2026-12-20-parser-same-start-bos-capacity-views-increment-1148.md`.
+- [x] Add `TestNewPreservesSameStartZeroLengthBOSTablesWithDifferentCapacitiesAcrossRootOrders` to `parser/parser_test.go`; no new test file.
+- [x] Cover two zero-length BOS object-table views with the same start and capacities 2/5 in both Token root orders.
+- [x] Verify cloned backing identity, cyclic capacity-tail references, preserved tail values, shared mutation visibility, and caller-storage isolation.
+- [ ] Run gofmt, focused test, `go test ./...`, race/fuzz/vet, and coverage; execution evidence pending.
+- [ ] Inspect Go CI and Runner Diagnostic results; queued/cancelled jobs are not passes.
+- Test commit: `ed63837e3fc8b971c993e0b82125572776e69b81`.
