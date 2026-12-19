@@ -5098,3 +5098,16 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；尚无执行结果，不标记通过。
 - [ ] 检查 Go CI / Runner Diagnostic jobs 与日志。
 - 测试提交：`015bfc165d348bda45dc55aa070e32d64c967919`。
+
+
+## Increment 1130 — Resolver 回调期间嵌套共享容器快照隔离
+- **状态：回归测试已扩展并提交；执行验证与 CI 待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-resolver-nested-container-mutation-increment-1130.md`。
+- [x] 扩展现有 `TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot`，继续使用原有 `parser/parser_test.go`，不新增测试文件。
+- [x] 将内联嵌套 BOS 包装数据改为具名调用方 `[]any` 容器，该容器持有也作为后续顶层 Token 的嵌套 BOS 对象。
+- [x] Resolver 回调同时修改调用方嵌套 BOS 记录和 wrapper 元素；验证 Parser 快照中的 wrapper 仍指向与后续 Token 相同的克隆 BOS 对象。
+- [x] 验证后续 AST 仍物化原始整数值，且 Parse 缓存行为稳定。
+- [x] 无生产代码修改。
+- [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；尚无执行结果，不标记通过。
+- [ ] 检查 Go CI / Runner Diagnostic jobs 与日志。
+- 测试提交：`0c59a057260606d2e66adb02aed63d7ca6e3de96`。
