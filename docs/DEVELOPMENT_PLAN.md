@@ -6038,3 +6038,19 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Runner Diagnostic run #2422 failed; its only job exposed `steps=null` and no logs URL. Root cause is unknown; CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-parser-bos-shared-cyclic-subgraph-roots-increment-918.md`.
 - Test commit: `481fddccdcab5e4b903ea0faa56475d309f0fc2e`.
+
+
+### Increment 919 — BOS multiple cycles and unresolved resolver names
+
+- [x] Archive `docs/plans/2026-12-19-parser-bos-multiple-cycles-unresolved-names-increment-919.md` before implementation.
+- [x] Add `TestParseBinaryObjectSequenceSharedMultipleCyclesPreservesResolverMisses` to the existing `parser/parser_test.go`.
+- [x] Cover two roots sharing a subgraph with two independent self-cycles.
+- [x] Assert both cycles close into finite empty-child arrays in each root.
+- [x] Assert resolver misses preserve Type 3 literal and Type 6 immediately-evaluated encoded names.
+- [x] Assert Resolver call order is `[101, 102, 101, 102]`.
+- [x] Assert parser state ends at pos 2, depth 0.
+- [x] No production code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Go CI run #2809 and Runner Diagnostic run #2423 failed; both jobs reported `steps=null` and no logs URL. Root cause is unknown; CI failure does not block progress.
+- Plan: `docs/plans/2026-12-19-parser-bos-multiple-cycles-unresolved-names-increment-919.md`.
+- Test commit: `8b381b93a87689cdeb3bd0c602c82c7fe28a391f`.
