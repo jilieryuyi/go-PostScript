@@ -2994,3 +2994,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Status: implementation/source assertions complete; runtime validation pending.
 
 - Increment 885 CI result: Go CI and Runner Diagnostic failed before executing any step (`runner_id=0`, zero steps); runtime validation remains pending.
+ 
+## 2026-12-19 — Increment 886: top-level BOS root Resolver ordering
+- [x] Archived the plan before implementation.
+- [x] Added `TestTopLevelBOSRootsPreserveResolverSourceOrder` to `parser/parser_test.go`.
+- [x] Verified source-level assertions cover two independent top-level roots, Resolver order `[401, 402]`, resolved Type 3 values, literal/executable token semantics, and both Program roots.
+- [x] Kept tests grouped in the existing Parser test file; no test-file proliferation.
+- [ ] Runtime gofmt and Go tests not executed; no local Go checkout/runtime is exposed through the GitHub editing connection.
+- [x] CI runs #2367 (Runner Diagnostic) and #2753 (Go CI) failed with `steps=null`; no Go test output was produced.
+- Status: implementation/source assertions complete; runtime validation pending. CI failure does not block the next increment.
+
