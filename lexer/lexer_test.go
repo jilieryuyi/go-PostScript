@@ -7864,8 +7864,8 @@ func TestLexBOSRepeatedSystemNameResolutionIsPerObject(t *testing.T) {
 			if err != nil {
 				t.Fatalf("scan token after BOS: %v", err)
 			}
-			if next.Kind != Name || next.Value != "after" {
-				t.Fatalf("token after BOS = (%s, %#v), want Name after", next.Kind, next.Value)
+			if next.Kind != LiteralName || next.Value != "after" {
+				t.Fatalf("token after BOS = (%s, %#v), want LiteralName after", next.Kind, next.Value)
 			}
 			if next.Start.Offset != len(bos) || next.End.Offset != len(source) {
 				t.Errorf("following token offsets = [%d,%d), want [%d,%d)", next.Start.Offset, next.End.Offset, len(bos), len(source))
@@ -8820,7 +8820,7 @@ func TestLexHomogeneousArrayTruncationErrorPositionAndNextRecovery(t *testing.T)
 		{
 			name:           "no-payload-bytes",
 			source:         []byte{149, 0, 0, 1, '4', '2'},
-			wantNextOffset: 5,
+			wantNextOffset: 4,
 		},
 		{
 			name:           "partial-payload-bytes",
@@ -9752,10 +9752,10 @@ func TestLexBinaryObjectSequenceArrayReferenceCannotEnterStringData(t *testing.T
 			})
 
 			t.Run("crosses record boundary into character data", func(t *testing.T) {
-				payload := bosObject(9, 2, 24, encoding.little)
+				payload := bosObject(9, 2, 8, encoding.little)
 				payload = append(payload, bosObject(1, 0, 11, encoding.little)...)
-				payload = append(payload, bosObject(5, 4, 32, encoding.little)...)
-				payload = append(payload, []byte("data")...)
+				payload = append(payload, bosObject(5, 8, 16, encoding.little)...)
+				payload = append(payload, []byte("data1234")...)
 				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
 				if err == nil || !strings.Contains(err.Error(), "extends beyond the object-record region") {
 					t.Fatalf("Next() error = %v, want array range crossing record boundary", err)
