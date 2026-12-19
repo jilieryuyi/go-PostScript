@@ -3960,3 +3960,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [x] Inspect CI for test commit `21722fb1ed6b7da88c76914f2b1acf42897f5757`: Go CI #3127 (`50518005524`) is pending with zero jobs allocated; Runner Diagnostic #2741 (`50518005489`) has one validation job queued without steps/logs.
 - Plan archive commit: `9e1cbebabf06fdb3b9f6beef1d5bfaddbd8f7858`.
+
+
+### 2026-12-20 — Increment 1044: shared Resolver concurrency across Parser instances
+- [x] Inspect same-instance single-flight coverage and Resolver interface documentation.
+- [x] Archive `docs/plans/2026-12-20-parser-shared-resolver-concurrency-increment-1044.md` before implementation.
+- [ ] Document that Parser instances do not serialize calls to a Resolver shared across instances; shared implementations must be concurrency-safe or externally synchronized.
+- [ ] Add a grouped concurrent two-Parser shared-Resolver regression to existing `parser/parser_test.go`; no new test file.
+- [ ] Verify overlapping callbacks, independent AST values, and per-Parser result caching without assuming callback order.
+- [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
+- [ ] Inspect CI jobs/logs and record exact status.
+- Plan archive commit: `de993d2dce7ffbba91aec98ac3d864e809036880`.
