@@ -5821,3 +5821,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Validate empty arrays remain zero references and scalar records remain intact.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
 - [x] Push workflow lookup for implementation commit `1ebdea893ca385d5d6a4a7645f48c0d0b7142e83` returned no runs.
+
+ 
+### Increment 840 — BOS scalar object field invariants
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-bos-scalar-field-invariants-increment-840.md`.
+- [x] Add `FuzzBOSScalarObjectFieldInvariants` to the existing `lexer/lexer_test.go`.
+- [x] Vary token type, object type, executable bit, length, value bits, and byte order.
+- [x] Check reserved-field rules for null, integer, boolean, and mark records.
+- [x] Check real-number scales 0–31, IEEE payloads, and fixed-point decoding.
+- [x] Verify decoded metadata and semantic values for successful records.
+- [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; runtime validation remains pending.
+- [x] Inspect CI run/job metadata; both runs failed without step summaries, and downloadable job logs were unavailable. Root cause remains undetermined.
