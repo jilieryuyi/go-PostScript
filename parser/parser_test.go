@@ -20317,3 +20317,96 @@ func FuzzParserValidCompositeStreamsMatchGeneratedAST(f *testing.F) {
 		}
 	})
 }
+
+
+// TestParserAtomicPayloadTypeMatrix checks every supported atomic token's
+// payload contract, cursor behavior, and executable-name semantics.
+func TestParserAtomicPayloadTypeMatrix(t *testing.T) {
+	type payloadCase struct {
+		kind       lexer.Kind
+		valid      any
+		invalid    []any
+		executable bool
+	}
+	cases := []payloadCase{
+		{kind: lexer.Integer, valid: int64(42), invalid: []any{int(42), uint64(42), "42"}},
+		{kind: lexer.Real, valid: float64(4.25), invalid: []any{float32(4.25), int64(4), "4.25"}},
+		{kind: lexer.Name, valid: "add", invalid: []any{[]byte("add"), 42, nil}, executable: true},
+		{kind: lexer.LiteralName, valid: "add", invalid: []any{[]byte("add"), 42, nil}},
+		{kind: lexer.ImmediatelyEvaluatedName, valid: "add", invalid: []any{[]byte("add"), 42, nil}},
+		{kind: lexer.String, valid: "(text)", invalid: []any{[]byte("text"), 42, nil}},
+		{kind: lexer.Boolean, valid: true, invalid: []any{"true", int(1), nil}},
+		{kind: lexer.EncodedName, valid: lexer.EncodedSystemName{Index: 7}, invalid: []any{uint16(7), "system-name", nil}, executable: true},
+		{kind: lexer.Null, valid: nil, invalid: []any{false, int(0), ""}},
+		{kind: lexer.Mark, valid: nil, invalid: []any{false, int(0), ""}},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.kind.String()+"/valid", func(t *testing.T) {
+			p := New([]lexer.Token{{Kind: tc.kind, Value: tc.valid}})
+			node, err := p.parseObject()
+			if err != nil {
+				t.Fatalf("parseObject() rejected valid payload %#v: %v", tc.valid, err)
+			}
+			if node.Kind != AtomNode || node.Token.Kind != tc.kind || node.Token.Value != tc.valid {
+				t.Fatalf("node = %#v, want atom %s with payload %#v", node, tc.kind, tc.valid)
+			}
+			if node.Executable != tc.executable {
+				t.Fatalf("Executable = %t, want %t", node.Executable, tc.executable)
+			}
+			if p.pos != 1 || p.depth != 0 {
+				t.Fatalf("state after valid atom = pos %d depth %d, want 1/0", p.pos, p.depth)
+			}
+		})
+
+		for invalidIndex, invalid := range tc.invalid {
+			t.Run(fmt.Sprintf("%s/invalid-%d", tc.kind, invalidIndex), func(t *testing.T) {
+				position := lexer.Position{Offset: 31, Line: 4, Column: 9}
+				p := New([]lexer.Token{{Kind: tc.kind, Value: invalid, Start: position, End: position}})
+				node, err := p.parseObject()
+				if !reflect.DeepEqual(node, Node{}) {
+					t.Fatalf("failed parseObject() node = %#v, want zero Node", node)
+				}
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok {
+					t.Fatalf("parseObject() error = %T %v, want *SyntaxError", err, err)
+				}
+				wantMessage := ""
+				switch tc.kind {
+				case lexer.Integer:
+					wantMessage = fmt.Sprintf("invalid integer token payload: %T", invalid)
+				case lexer.Real:
+					wantMessage = fmt.Sprintf("invalid real token payload: %T", invalid)
+				case lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String:
+					wantMessage = fmt.Sprintf("invalid %s token payload: %T", tc.kind, invalid)
+				case lexer.Boolean:
+					wantMessage = fmt.Sprintf("invalid boolean token payload: %T", invalid)
+				case lexer.EncodedName:
+					wantMessage = fmt.Sprintf("invalid encoded system-name payload: %T", invalid)
+				case lexer.Null, lexer.Mark:
+					wantMessage = fmt.Sprintf("invalid %s token payload: %T", tc.kind, invalid)
+				}
+				if syntaxErr.Message != wantMessage || syntaxErr.Position != position {
+					t.Fatalf("SyntaxError = %#v, want %q at %+v", syntaxErr, wantMessage, position)
+				}
+				if p.pos != 0 || p.depth != 0 {
+					t.Fatalf("state after invalid atom = pos %d depth %d, want 0/0", p.pos, p.depth)
+				}
+			})
+		}
+	}
+
+	for _, literal := range []bool{false, true} {
+		t.Run(fmt.Sprintf("EncodedName/literal-%t", literal), func(t *testing.T) {
+			value := lexer.EncodedSystemName{Index: 11, Literal: literal}
+			p := New([]lexer.Token{{Kind: lexer.EncodedName, Value: value}})
+			node, err := p.parseObject()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if node.Executable == literal {
+				t.Fatalf("EncodedName Literal=%t produced Executable=%t", literal, node.Executable)
+			}
+		})
+	}
+}
