@@ -7704,3 +7704,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Go CI #2870 after temporary workflow removal pending.
 - Fix commits: `623d14545d213468b0f7cd7aeddb6c1c66759b13`, `23abe4219b73da7e9bcef641c970dd8e06144932`.
 - Plan: `docs/plans/2026-12-19-ci-formatting-and-package-compile-repair-increment-938.md`.
+
+
+## 2026-12-19 — Increment 939: Parser diagnostics and span fixtures
+
+- [x] Unified unknown-token-kind wording between token-stream validation and Parser object parsing.
+- [x] Added valid monotonic Start/End spans to synthetic mismatched-delimiter tokens so the delimiter diagnostic is actually exercised.
+- [x] Kept all changes in existing Parser files.
+- [ ] CI #2874 pending for the latest test commit; other Parser/BOS and Lexer semantic failures remain.
+- [ ] Local tests not executed; no passing-test claim.
+- Plan: `docs/plans/2026-12-19-parser-diagnostics-and-span-fixtures-increment-939.md`.
