@@ -3298,3 +3298,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
 - [ ] CI outcome pending; no test-pass claim.
 - Status: production preflight and regression source committed; runtime validation pending.
+
+
+## 2026-12-19 — Increment 935: VM rejected-tick budget invariance
+
+- [x] Archived the plan before implementation.
+- [x] Added a table-driven regression to `vm/vm_test.go` for zero-budget and exhausted-budget contexts.
+- [x] Verified three repeated rejected Tick calls preserve Steps and RemainingBudget while returning `ErrExecutionLimit`.
+- [x] Tests remain grouped by module; no new test file or production change.
+- [ ] Local gofmt, focused/full tests, race, vet, and coverage not executed; no pass claim.
+- [ ] CI status pending for commit `28646062b24e9713914f28b1cc4b0d69669358fc`.
+- Plan: `docs/plans/2026-12-19-vm-execution-budget-rejected-tick-invariance-increment-935.md`.
