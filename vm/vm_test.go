@@ -16449,3 +16449,80 @@ func TestExecuteOperatorCannotContinuePastExecutionBudget(t *testing.T) {
 		t.Fatal("execution guard remained active after budget exhaustion")
 	}
 }
+
+func TestExecuteBudgetAccumulatesAcrossCalls(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for value := int64(1); value <= 2; value++ {
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: value},
+		}}); err != nil {
+			t.Fatalf("Execute %d: %v", value, err)
+		}
+		if context.Steps() != int(value) {
+			t.Fatalf("steps after Execute %d = %d, want %d", value, context.Steps(), value)
+		}
+	}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(3)},
+	}})
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("third Execute error = %v, want ErrExecutionLimit", err)
+	}
+	if context.Steps() != 2 || context.RemainingBudget() != 0 {
+		t.Fatalf("budget after third Execute = steps %d, remaining %d; want 2, 0", context.Steps(), context.RemainingBudget())
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length after rejected Execute = %d, want 2", context.OperandStack.Len())
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("execution state was not cleaned after cumulative budget exhaustion")
+	}
+}
+
+func TestExecuteRejectsFinalOperatorOperandStackReplacement(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	originalStack := context.OperandStack
+	replacementStack, err := NewOperandStack(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-567-replace-operand-stack", func(active *ExecutionContext) error {
+		active.OperandStack = replacementStack
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-567-replace-operand-stack"},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "operator replaced an execution context stack") {
+		t.Fatalf("Execute error = %v, want execution-context stack integrity error", err)
+	}
+	if context.OperandStack != originalStack {
+		t.Fatal("original operand stack pointer was not restored")
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("execution state was not cleaned after operand stack replacement")
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(567)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after stack replacement: %v", err)
+	}
+}
