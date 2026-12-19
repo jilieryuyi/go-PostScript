@@ -1,0 +1,15 @@
+# Increment 1134 — Resolver mutation over overlapping nested payload views
+
+- **Branch:** `main`
+- **Status:** plan archived; implementation and CI verification pending.
+- **Gap:** Existing increments cover Resolver-time mutation of cyclic/shared nested payload containers and separately cover overlapping `[]any` views during Parser snapshot construction. They do not combine both conditions: a Resolver callback mutating caller storage while two BOS payload paths hold overlapping views into that storage.
+- [ ] Add a focused regression to the existing `parser/parser_test.go`; do not create another test file.
+- [ ] Build partially overlapping `[]any` views rooted through separate BOS payload paths and a peer top-level BOS token.
+- [ ] During the first encoded-name Resolver callback, mutate the shared caller backing and nested BOS scalar.
+- [ ] Assert the Parser snapshot preserves overlap identity, slice len/cap, recursive/shared BOS identity, and detachment from caller storage.
+- [ ] Assert later AST materialization sees the original snapshotted scalar and cached Parse does not repeat Resolver effects.
+- [ ] Run gofmt, focused parser tests, and `go test ./...` when an executable environment is available; never claim unexecuted tests passed.
+- [ ] Inspect Go CI and Runner Diagnostic jobs/logs; classify queue/runner failures separately from source failures.
+- [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
+- **Test organization:** keep the regression beside the existing Parser snapshot/Resolver mutation tests in `parser/parser_test.go`.
+- **Production scope:** no production change unless the new regression demonstrates a defect.
