@@ -2397,3 +2397,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Implementation complete; runtime validation pending.
 
 - [x] CI checked for test commit `53e2128`; Go CI #2657 and Runner Diagnostic #2271 failed with empty step lists; logs unavailable (`BlobNotFound`). Root cause unavailable.
+
+## 2026-12-19 — Increment 815: promoted decimal integer rounding
+- [x] Plan archived before implementation.
+- [x] Added rounding boundary tests to existing Lexer and Parser test files; no new test files.
+- [x] Verifies int64 boundaries, IEEE-754 ties-to-even and next-float cases, and signed decimal/scientific-notation equivalence by exact bit pattern.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
+- [ ] CI status pending.
+- Implementation complete; runtime validation pending.
