@@ -220,3 +220,12 @@
 - Set the executable bit on the system-name record in the existing `TestLexBinaryObjectSequenceValidMixedObjectTypes` fixture; no production change and no new test file.
 - Test commit: `dcfd12b2c256719b960ccefe5c732fa63dcb04dc`.
 - CI verification remains pending; no pass is claimed.
+
+
+## 2026-12-20 — Increment 1070: Parser nested BOS system-name tag fixtures
+
+- Archived plan: `docs/plans/2026-12-20-parser-bos-system-name-tag-fixtures-increment-1070.md`.
+- Historical Parser Race diagnostics showed nested/shared BOS fixtures rejected for non-zero unused subsidiary Tag bytes. Five fixtures wrote `type3[1] = 1`, confusing the first record's sequence-tag field with the Type 3 executable flag.
+- Corrected all five fixtures in existing `parser/parser_test.go` to set `type3[0] |= 0x80`, preserving zero in the subsidiary Tag byte. No production code change and no new test file.
+- Test commit: `f7e350f1ff3e4c11827483690a4c5790307302c9`.
+- CI verification remains pending; no test pass is claimed.
