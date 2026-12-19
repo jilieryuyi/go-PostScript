@@ -5043,3 +5043,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `43ca91803ebd9f82f7159c43d68d8b4e2dc99c5b`.
 
 - CI snapshot for Increment 1152 test commit `43ca91803ebd9f82f7159c43d68d8b4e2dc99c5b`: Go CI run `50540813929` is pending with no jobs allocated; Runner Diagnostic run `50540813928` is queued with job `155948022982` not started. Combined commit status reports no checks. Increment 1151 Go CI run `50540528598` has completed as cancelled; its Runner Diagnostic run `50540528627` remains queued with job `155947132818` not started. No gofmt or Go test execution evidence is available; validation remains pending.
+
+
+## Increment 1153 — Repeated BOS token roots under Resolver-time source mutation
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-repeated-bos-roots-resolver-snapshot-increment-1153.md`.
+- [x] Add `TestParserRepeatedBOSTokenRootsShareSnapshotDuringResolverMutation` to `parser/parser_test.go`; no new test file.
+- [x] Cover three Token roots referencing the exact same caller BOS pointer and all four positions of the Resolver-triggering encoded-name BOS.
+- [x] Resolver mutates caller BOS metadata, clears its slice header, and overwrites visible and capacity-tail records.
+- [x] Assert all repeated roots share one detached snapshot, original metadata and records survive, ASTs retain integer 42, and Resolver/cached Parse execute once.
+- [ ] Run gofmt, focused test, `go test ./...`, race/fuzz/vet, and coverage; execution evidence pending.
+- [ ] Inspect Go CI and Runner Diagnostic; queued/cancelled jobs are not passes.
+- Test commit: `0bb50c92c00dde31479cfefea2899e5fe4bc9d04`.
