@@ -7451,3 +7451,8 @@ Removed the now-unused `failingRootIndex` variable from `FuzzParserNestedUnknown
 ## 2026-12-19 — Increment 958 validation update
 
 CI for `2c19cd6` found a compile-time unused local in the adjacent `FuzzParserNestedUnknownTokenKindRollback` helper; this was removed in the separately archived Increment 959 (commit `298f917`). Runner Diagnostic #2521 for the cleanup commit remains in progress. Go CI #2907 failed, but its job-log endpoint returned BlobNotFound, so the failure details are unavailable and are not guessed. Increment 958's targeted EOF corrections are committed; final validation awaits #2521. Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-fixtures-increment-958.md`.
+
+
+## 2026-12-19 — Increment 960
+
+Runner Diagnostic #2521 and Go CI #2907 confirm formatting, Parser source-grammar Fuzz, arbitrary-token Fuzz, and Vet pass after the recent fixes. Lexer coverage is 99.4% and Parser coverage is 97.6%. Remaining Parser evidence points to BOS preflight diagnostic expectations and synthetic token source-span ordering. The production preflight intentionally reports negative and out-of-sequence BOS references under the same range diagnostic, while direct `binaryObjectNode` calls preserve the more specific negative-offset message. This increment will correct tests at the appropriate layer and normalize nested BOS spans; VM test and Race failures remain separate. Plan: `docs/plans/2026-12-19-parser-bos-preflight-and-span-fixtures-increment-960.md`.
