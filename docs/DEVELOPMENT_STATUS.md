@@ -8031,3 +8031,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Fresh CI pending.
 - Plan: `docs/plans/2026-12-19-vm-nested-repeat-fixture-increment-966.md`.
 - Test commit: `e8fc228b397e28f56d16a1ed454af7a8e41773be`.
+
+
+## 2026-12-19 — Increment 967: Lexer newline accounting
+
+- [x] Form Feed now advances line/column state in both normal and opaque scanner paths.
+- [x] Opaque CR chunk-boundary pending state now defers CRLF resolution until the following byte is consumed.
+- [x] Added focused opaque Form Feed test in existing `lexer/lexer_test.go`.
+- [x] Production files changed: `lexer/lexer.go`, `lexer/binary.go`; no new test file.
+- [ ] Fresh CI pending; not yet verified.
+- Plan: `docs/plans/2026-12-19-lexer-form-feed-opaque-cr-increment-967.md`.
