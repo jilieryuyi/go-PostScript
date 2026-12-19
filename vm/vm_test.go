@@ -7677,9 +7677,24 @@ func TestExecutionStackRemoveNearestMarkerClearsOnlyInnerScope(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	outer := &executionMarker{kind: markerLoop}
-	inner := &executionMarker{kind: markerStopped}
-	other := &executionMarker{kind: markerRepeat}
+	outerProcedure := object.Object{
+		Kind:     object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{{Kind: object.StringKind, Value: "outer scope remains"}},
+	}
+	innerProcedure := object.Object{
+		Kind:     object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{{Kind: object.StringKind, Value: "inner scope discarded"}},
+	}
+	discardedWork := object.Object{
+		Kind:     object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{{Kind: object.StringKind, Value: "pending work discarded"}},
+	}
+	outer := &executionMarker{kind: markerLoop, procedure: outerProcedure}
+	inner := &executionMarker{kind: markerStopped, procedure: innerProcedure}
+	other := &executionMarker{kind: markerRepeat, procedure: innerProcedure, remaining: 1}
 	values := []object.Object{
 		markerObject(outer),
 		{Kind: object.IntegerKind, Value: int64(1)},
@@ -7687,6 +7702,7 @@ func TestExecutionStackRemoveNearestMarkerClearsOnlyInnerScope(t *testing.T) {
 		{Kind: object.IntegerKind, Value: int64(2)},
 		markerObject(other),
 		{Kind: object.IntegerKind, Value: int64(3)},
+		discardedWork,
 	}
 	for _, value := range values {
 		if err := stack.Push(value); err != nil {
@@ -7706,10 +7722,12 @@ func TestExecutionStackRemoveNearestMarkerClearsOnlyInnerScope(t *testing.T) {
 	}
 	if got, err := stack.Pop(); err != nil || got.Kind != object.InvalidKind || got.Value != outer {
 		t.Fatalf("remaining outer marker = %#v, %v", got, err)
+	} else if gotMarker, ok := got.Value.(*executionMarker); !ok || gotMarker.procedure.Identity != outerProcedure.Identity || len(gotMarker.procedure.Children) != 1 || gotMarker.procedure.Children[0].Value != "outer scope remains" {
+		t.Fatalf("outer marker payload was not preserved: %#v", got)
 	}
 	for index, value := range stack.values[:cap(stack.values)] {
-		if value.Kind != object.InvalidKind || value.Value != nil || value.Children != nil || value.Executable {
-			t.Fatalf("backing slot %d retained discarded object: %#v", index, value)
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("backing slot %d retained discarded marker/work references: %#v", index, value)
 		}
 	}
 }
