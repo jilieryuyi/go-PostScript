@@ -1391,3 +1391,11 @@
 - Verified the Lexer module has only `lexer/lexer_test.go` and Parser only `parser/parser_test.go`; test files remain grouped by module. `go.mod` and CI both specify Go 1.22.
 - Queue snapshot showed 56 queued runs and none in progress. The connected GitHub actions do not expose workflow dispatch; no dispatch was claimed.
 - No source edits were made because fresh current-source execution remains unavailable and no new reproducible defect was established. Full tests and 100.0% coverage remain unverified.
+
+
+## 2026-12-20 — Increment 1208: current-main CI allocation recheck
+- Confirmed `main` HEAD `5e2255b37e0c9a9d0fdd410c65459cd14a2347eb` and inspected Go CI #3301 (`50551556109`) against source SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`.
+- The run remains Pending with zero allocated jobs; no steps, logs, or artifacts are available. The target remains the latest Go-source snapshot because subsequent commits are documentation-only.
+- Confirmed Lexer and Parser tests remain grouped in `lexer/lexer_test.go` and `parser/parser_test.go`.
+- Reconfirmed CI's formatting, full-test, 100.0% coverage, race, fuzz, and vet gates. No speculative source edits or test-success claims were made.
+- Next: inspect runner queue and continue bounded Parser recovery audit; resume code changes from concrete evidence.
