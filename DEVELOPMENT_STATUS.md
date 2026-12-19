@@ -6048,9 +6048,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 
 ## Increment 1229 — VM random operators
-- [x] Archived implementation plan: `docs/plans/2026-12-20-vm-random-operators-increment-1229.md`.
-- [x] Chosen context-local deterministic PRNG design; no process-global state.
-- [ ] Implement and register `rand`, `srand`, and `rrand`.
-- [ ] Add consolidated VM tests in `vm/vm_test.go`.
-- [ ] Verify CI and all required quality gates.
-- Status: planned; implementation pending.
+- [x] Added context-local deterministic 31-bit pseudo-random state to `ExecutionContext`; initial state is 1.
+- [x] Implemented and registered `rand`, `srand`, and `rrand`; standard operator count is now 93.
+- [x] Added reseed reproducibility, context isolation, valid range, invalid seed, underflow, negative seed, and full-stack atomicity tests.
+- [x] Tests remain consolidated in `vm/vm_test.go`; no new test files.
+- [x] Archived plan: `docs/plans/2026-12-20-vm-random-operators-increment-1229.md`.
+- [x] Current Go CI #3332 targets test commit `6aad957c00879aa818bb8a689aa5837980692d62`.
+- [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
+- Status: implementation committed; runner validation pending.
