@@ -303,11 +303,6 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.identity = identity
 			integrityChanged = true
 		}
-		identityChanged := context.identity != identity
-		if identityChanged {
-			context.identity = identity
-			integrityChanged = true
-		}
 		guardChanged := context.executionGuard != guard
 		if guardChanged {
 			context.executionGuard = guard
@@ -344,6 +339,11 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		integrityChanged := false
 		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack || i.executionGuard != guard || i.contextIdentity != identity
 		if configurationChanged {
+			integrityChanged = true
+		}
+		identityChanged := context.identity != identity
+		if identityChanged {
+			context.identity = identity
 			integrityChanged = true
 		}
 		guardChanged := context.executionGuard != guard
