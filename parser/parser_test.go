@@ -33235,3 +33235,96 @@ func TestParseValidRootsThenExtraTopLevelClosersPreserveFailureBoundary(t *testi
 		})
 	}
 }
+
+
+func TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots(t *testing.T) {
+	tests := []struct {
+		name          string
+		source        string
+		firstCloser   lexer.Kind
+		firstOrdinal  int
+		wantError     string
+	}{
+		{
+			name:         "array before procedure and dictionary closers",
+			source:       "17 [] % comment before extra closers\r\n ] } >>",
+			firstCloser:  lexer.ArrayEnd,
+			firstOrdinal: 1,
+			wantError:    "unexpected closing delimiter ArrayEnd",
+		},
+		{
+			name:         "procedure before array and dictionary closers",
+			source:       "17 {} % comment before extra closers\r\n } ] >>",
+			firstCloser:  lexer.ProcedureEnd,
+			firstOrdinal: 1,
+			wantError:    "unexpected closing delimiter ProcedureEnd",
+		},
+		{
+			name:         "dictionary before array and procedure closers",
+			source:       "17 <<>> % comment before extra closers\r\n >> ] }",
+			firstCloser:  lexer.DictionaryEnd,
+			firstOrdinal: 1,
+			wantError:    "unexpected closing delimiter DictionaryEnd",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lexer.All() error = %v", err)
+			}
+			firstIndex := -1
+			seen := 0
+			for i, tok := range tokens {
+				if tok.Kind == tt.firstCloser {
+					if seen == tt.firstOrdinal {
+						firstIndex = i
+						break
+					}
+					seen++
+				}
+			}
+			if firstIndex < 0 {
+				t.Fatalf("missing first extra %s token at ordinal %d", tt.firstCloser, tt.firstOrdinal)
+			}
+			firstToken := tokens[firstIndex]
+			if firstToken.Start.Line != 2 {
+				t.Fatalf("first extra closer line = %d, want 2 (CRLF after comment)", firstToken.Start.Line)
+			}
+
+			p := New(tokens)
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil after extra closer", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != tt.wantError {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantError)
+			}
+			if syntaxErr.Position != firstToken.Start {
+				t.Errorf("error position = %+v, want first extra closer %+v", syntaxErr.Position, firstToken.Start)
+			}
+			if p.pos != firstIndex {
+				t.Errorf("parser cursor = %d, want first extra closer index %d", p.pos, firstIndex)
+			}
+			if current, ok := p.current(); !ok || current != firstToken {
+				t.Errorf("current token = %#v, %v; want first extra closer %#v", current, ok, firstToken)
+			}
+			if p.depth != 0 {
+				t.Errorf("parser depth = %d, want 0", p.depth)
+			}
+
+			repeatedProgram, repeatedErr := p.Parse()
+			if repeatedProgram != nil || repeatedErr != firstErr {
+				t.Errorf("repeated Parse() = (%#v, %v), want nil and cached error %p", repeatedProgram, repeatedErr, firstErr)
+			}
+			if p.pos != firstIndex || p.depth != 0 {
+				t.Errorf("cached failure changed parser state to cursor %d depth %d", p.pos, p.depth)
+			}
+		})
+	}
+}
