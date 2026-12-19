@@ -3068,7 +3068,13 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 			// EOF is a valid failure location for unterminated composites. If
 			// parsing stops there, it must be the final token in the snapshot.
 			if current.Kind == lexer.EOF && p.pos != len(p.tokens)-1 {
-				t.Fatalf("failure cursor points to non-final EOF at %d of %d tokens", p.pos, len(p.tokens))
+				// Token-stream prevalidation rejects any token after the first EOF
+				// before parsing begins, so the cursor can legitimately remain at
+				// that non-final EOF sentinel.
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok || syntaxErr.Message != "tokens found after EOF" {
+					t.Fatalf("failure cursor points to non-final EOF at %d of %d tokens (err=%v)", p.pos, len(p.tokens), err)
+				}
 			}
 			if program != nil {
 				t.Fatalf("failed Parse() returned partial program %#v", program)
