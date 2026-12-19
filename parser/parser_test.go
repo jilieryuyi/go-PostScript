@@ -32614,22 +32614,22 @@ func TestParseEOFPositionFollowsTrailingTrivia(t *testing.T) {
 	}{
 		{
 			name: "trailing LF",
-			source: "42\\n",
+			source: "42\n",
 			wantEOF: lexer.Position{Offset: 3, Line: 2, Column: 1},
 		},
 		{
 			name: "trailing CRLF",
-			source: "42\\r\\n",
+			source: "42\r\n",
 			wantEOF: lexer.Position{Offset: 4, Line: 2, Column: 1},
 		},
 		{
 			name: "trailing comment and LF",
-			source: "42 % trailing comment\\n",
+			source: "42 % trailing comment\n",
 			wantEOF: lexer.Position{Offset: 22, Line: 2, Column: 1},
 		},
 		{
 			name: "mixed whitespace comment CRLF and spaces",
-			source: "42 \\t% trailing comment\\r\\n  ",
+			source: "42 \\t% trailing comment\r\n  ",
 			wantEOF: lexer.Position{Offset: 26, Line: 2, Column: 3},
 		},
 	}
@@ -32691,13 +32691,13 @@ func TestParseEmptyDictionaryTriviaPreservesDelimiterAndRootBoundaries(t *testin
 		},
 		{
 			name: "comment and LF between delimiters",
-			source: "<< % between delimiters\\n >> 9",
+			source: "<< % between delimiters\n >> 9",
 			dictionaryRoot: 0,
 			wantRootValues: []int64{9},
 		},
 		{
 			name: "CRLF between delimiters with surrounding roots",
-			source: "7 <<\\r\\n>>\\r\\n9",
+			source: "7 <<\r\n>>\r\n9",
 			dictionaryRoot: 1,
 			wantRootValues: []int64{7, 9},
 		},
