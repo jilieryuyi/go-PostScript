@@ -1488,3 +1488,13 @@
 - Older failed-run diagnostics were separated from the current source snapshot and were not used to claim a current-main failure or pass.
 - Current gofmt, full tests, Lexer/Parser 100.0% coverage, race, fuzz, and vet remain unverified pending runner execution. No pass claim is made.
 - Next: poll #3324 and remediate reproducible current-SHA failures in the existing module test files; runner queue delay does not block independent planning.
+
+
+## 2026-12-20 — Increment 1218: current-source CI snapshot reconciliation
+
+- Archived `docs/plans/2026-12-20-current-source-ci-snapshot-reconciliation-increment-1218.md`.
+- Rechecked Go CI #3324: run `50554185673` remains pending and its only job `155990900841` is queued with no steps, logs URL, or artifacts.
+- Compared Git blob SHAs at the CI source SHA `01c1036c26115cce0eac75affe35d42da23102e3` and current `main` for eight files spanning Lexer, Parser, Object, and VM source/tests. All eight matched exactly.
+- Concluded that the queued run covers the current source snapshot despite later documentation-only commits. Older #3322 failures were not treated as current evidence.
+- Confirmed module test grouping remains unchanged; no new test files. No speculative source edits were made while the current-source runner has not executed.
+- Current gofmt, full tests, Lexer/Parser 100.0% coverage, race, fuzz, and vet remain unverified.
