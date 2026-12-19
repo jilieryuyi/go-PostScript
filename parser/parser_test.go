@@ -27287,3 +27287,105 @@ func TestParseNestedCompositeTriviaPreservesSourceSpans(t *testing.T) {
 	}
 	assertSpan(value, "42", 0)
 }
+
+
+func TestParseEmptyNestedCompositeStructures(t *testing.T) {
+	source := "[ ] { } << >> [ { << >> } ] << /a [] /b {} /c << >> >>"
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 5 {
+		t.Fatalf("top-level node count = %d, want 5", len(program.Nodes))
+	}
+	assertEmpty := func(node Node, kind NodeKind) {
+		t.Helper()
+		if node.Kind != kind || len(node.Children) != 0 {
+			t.Fatalf("node = %#v, want empty composite kind %d", node, kind)
+		}
+	}
+	assertEmpty(program.Nodes[0], ArrayNode)
+	assertEmpty(program.Nodes[1], ProcedureNode)
+	assertEmpty(program.Nodes[2], DictionaryNode)
+
+	mixed := program.Nodes[3]
+	if mixed.Kind != ArrayNode || len(mixed.Children) != 1 {
+		t.Fatalf("mixed node = %#v, want array containing one procedure", mixed)
+	}
+	procedure := mixed.Children[0]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+		t.Fatalf("nested procedure = %#v, want one dictionary", procedure)
+	}
+	assertEmpty(procedure.Children[0], DictionaryNode)
+
+	dictionary := program.Nodes[4]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 6 {
+		t.Fatalf("dictionary = %#v, want three key/value pairs", dictionary)
+	}
+	for i, key := range []string{"/a", "/b", "/c"} {
+		keyNode := dictionary.Children[i*2]
+		if keyNode.Kind != AtomNode || keyNode.Token.Kind != lexer.LiteralName || keyNode.Token.Text != key {
+			t.Fatalf("dictionary key %d = %#v, want %s", i, keyNode, key)
+		}
+	}
+	assertEmpty(dictionary.Children[1], ArrayNode)
+	assertEmpty(dictionary.Children[3], ProcedureNode)
+	assertEmpty(dictionary.Children[5], DictionaryNode)
+}
+
+func TestParseNestedCompositeEOFDiagnostics(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		message    string
+		line       int
+		column     int
+	}{
+		{
+			name: "array-at-eof",
+			source: "[1",
+			message: "unterminated composite; expected ]",
+			line: 1, column: 3,
+		},
+		{
+			name: "procedure-nested-in-array",
+			source: "[{1",
+			message: "unterminated composite; expected }",
+			line: 1, column: 4,
+		},
+		{
+			name: "dictionary-nested-in-procedure",
+			source: "{<< /k 1",
+			message: "unterminated dictionary; expected >>",
+			line: 1, column: 9,
+		},
+		{
+			name: "procedure-at-eof-after-crlf",
+			source: "[\r\n{1",
+			message: "unterminated composite; expected }",
+			line: 2, column: 3,
+		},
+		{
+			name: "array-nested-in-dictionary",
+			source: "<< /k [1",
+			message: "unterminated composite; expected ]",
+			line: 1, column: 9,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ParseSource([]byte(tt.source))
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("ParseSource() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != tt.message {
+				t.Fatalf("syntax error message = %q, want %q", syntaxErr.Message, tt.message)
+			}
+			want := lexer.Position{Offset: len(tt.source), Line: tt.line, Column: tt.column}
+			if syntaxErr.Position != want {
+				t.Fatalf("syntax error position = %+v, want EOF position %+v", syntaxErr.Position, want)
+			}
+		})
+	}
+}
