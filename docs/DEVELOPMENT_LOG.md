@@ -7600,3 +7600,10 @@ Runner Diagnostic #2570 failed 421 top-level tests across Lexer, Object, and Par
 Increment 974 follow-up: corrected BOS graph tests to assert the actual finite expansion shape (the repeated reference is represented by an explicit leaf array node), corrected the metadata-preserving cycle test to inspect the actual back-edge node, and fixed the shared cyclic sibling tests to traverse the BOS wrapper and top-level object separately. Corrected one cyclic range fixture whose declared length disagreed with its reference length. Replaced a depth test's invalid zero-top-level-count BOS input with a valid one-record envelope. Commits: `10070e63`, `7586a5af`, `6e6ef895`, `d356a958`. Fresh CI is still queued.
 
 Increment 974 follow-up: removed Parse preflight's eager scan of unreachable BOS object-table records. Preflight now traverses only declared roots and reachable records, preserving resolver isolation and shared node-budget enforcement; this matches the existing `ValidatesOnlyMaterializedRecords` contract. Added EOF to the two-BOS-token identity fixture. Corrected graph tests for nested empty references, diamond cycle closure, BOS wrapper levels, and shared detached ASTs. Commits: `7b88452e`, `bb8bc511`, `92c5c7f6`. Runner Diagnostic #2587 remains queued; no test pass claimed.
+
+
+## Increment 975 — BOS resolver preflight isolation
+
+Added `TestParseBOSPreflightRejectsLaterMalformedRootBeforeResolver` to the existing Parser module test file. The test constructs a two-root BOS sequence whose first root is a valid encoded system name and whose second root uses unsupported type 99. It asserts that the parse fails before any caller resolver invocation and that Parser position/depth remain unchanged. This protects the resolver-free preflight contract and failure atomicity without fragmenting tests into another file.
+
+Implementation/test commit: `2d80c6f39be690297ecb2e2f1570211ec4d1dc41`. Runtime test execution is unverified; current-HEAD CI/Runner Diagnostic must be inspected before marking validation complete.
