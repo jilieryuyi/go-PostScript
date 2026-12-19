@@ -5510,3 +5510,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Existing test, race, fuzz, Vet, and 100.0% coverage gates remain unchanged.
 - [ ] Runtime CI and artifact verification still pending; queued/pending runs have not executed.
 
+## Increment 1167 — Runner queue mitigation
+- [x] Runner Diagnostic is now manual-dispatch-only to stop adding duplicate queued jobs on every code/workflow push.
+- [x] Canonical Go CI still runs automatically on push/PR; no test, race, fuzz, vet, or coverage gate was weakened.
+- [ ] Existing queued diagnostic runs are not cancelled by this configuration change; observe backlog and await runner capacity.
+- [ ] Runtime validation and 100.0% Lexer/Parser coverage remain unverified.
+
