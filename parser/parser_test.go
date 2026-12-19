@@ -17182,3 +17182,149 @@ func FuzzParserHomogeneousArrayLateElementFailureAtomicity(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserAtomicPayloadLateFailure verifies malformed atomic payloads after
+// a valid prefix and retains valid controls for every atomic token contract.
+func FuzzParserAtomicPayloadLateFailure(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0, 1},
+		{1, 3, 2, 7, 9},
+		{2, 1, 4, 8},
+		{3, 2, 6, 5, 4},
+		{4, 0, 8, 3},
+		{5, 3, 1, 2, 3},
+		{6, 2, 9, 7},
+		{7, 1, 5, 4},
+		{8, 3, 2, 1},
+		{9, 2, 7, 6},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 12 {
+			input = input[:12]
+		}
+		var selectors [4]byte
+		copy(selectors[:], input)
+		kinds := [...]lexer.Kind{
+			lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName,
+			lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean,
+			lexer.EncodedName, lexer.Null, lexer.Mark,
+		}
+		kind := kinds[int(selectors[0])%len(kinds)]
+		prefixCount := int(selectors[1] % 4)
+		validCase := selectors[2]%7 == 6
+		position := lexer.Position{
+			Offset: int(selectors[3])*3 + 17,
+			Line:   int(selectors[3]%9) + 1,
+			Column: int(selectors[3]%13) + 1,
+		}
+		tokens := make([]lexer.Token, 0, prefixCount+2)
+		for i := 0; i < prefixCount; i++ {
+			var prefix lexer.Token
+			switch byte(i+int(selectors[1])) % 4 {
+			case 0:
+				prefix = lexer.Token{Kind: lexer.Integer, Value: int64(i + 11)}
+			case 1:
+				prefix = lexer.Token{Kind: lexer.Real, Value: float64(i) + 0.5}
+			case 2:
+				prefix = lexer.Token{Kind: lexer.Name, Value: fmt.Sprintf("prefix%d", i)}
+			case 3:
+				prefix = lexer.Token{Kind: lexer.Boolean, Value: i%2 == 0}
+			}
+			prefix.Start = lexer.Position{Offset: i * 2, Line: 1, Column: i*2 + 1}
+			prefix.End = lexer.Position{Offset: i*2 + 1, Line: 1, Column: i*2 + 2}
+			tokens = append(tokens, prefix)
+		}
+
+		var payload any
+		wantMessage := ""
+		if validCase {
+			switch kind {
+			case lexer.Integer:
+				payload = int64(int8(selectors[3]))
+			case lexer.Real:
+				payload = float64(int8(selectors[3])) / 4
+			case lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String:
+				payload = fmt.Sprintf("value-%d", selectors[3])
+			case lexer.Boolean:
+				payload = selectors[3]%2 == 0
+			case lexer.EncodedName:
+				payload = lexer.EncodedSystemName{Index: uint16(selectors[3])}
+			case lexer.Null, lexer.Mark:
+				payload = nil
+			}
+		} else {
+			switch kind {
+			case lexer.Integer:
+				payload = "not an integer"
+				wantMessage = fmt.Sprintf("invalid integer token payload: %T", payload)
+			case lexer.Real:
+				payload = int64(7)
+				wantMessage = fmt.Sprintf("invalid real token payload: %T", payload)
+			case lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String:
+				payload = []byte("not a string")
+				wantMessage = fmt.Sprintf("invalid %s token payload: %T", kind, payload)
+			case lexer.Boolean:
+				payload = "true"
+				wantMessage = fmt.Sprintf("invalid boolean token payload: %T", payload)
+			case lexer.EncodedName:
+				payload = "system-name"
+				wantMessage = fmt.Sprintf("invalid encoded system-name payload: %T", payload)
+			case lexer.Null, lexer.Mark:
+				payload = false
+				wantMessage = fmt.Sprintf("invalid %s token payload: %T", kind, payload)
+			}
+		}
+		tokens = append(tokens,
+			lexer.Token{Kind: kind, Value: payload, Start: position, End: position},
+			lexer.Token{Kind: lexer.EOF},
+		)
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if validCase {
+			if err != nil {
+				t.Fatalf("valid %s payload rejected: %v", kind, err)
+			}
+			if program == nil || len(program.Nodes) != prefixCount+1 {
+				t.Fatalf("valid %s program = %#v, want %d nodes", kind, program, prefixCount+1)
+			}
+			last := program.Nodes[len(program.Nodes)-1]
+			if last.Kind != AtomNode || last.Token.Kind != kind || last.Token.Value != payload {
+				t.Fatalf("valid final atom = %#v, want %s payload %#v", last, kind, payload)
+			}
+			wantExecutable := kind == lexer.Name
+			if kind == lexer.EncodedName {
+				wantExecutable = !payload.(lexer.EncodedSystemName).Literal
+			}
+			if last.Executable != wantExecutable {
+				t.Fatalf("%s executable = %v, want %v", kind, last.Executable, wantExecutable)
+			}
+			if p.pos != len(tokens) || p.depth != 0 {
+				t.Fatalf("valid parser state = pos %d depth %d, want %d/0", p.pos, len(tokens), 0)
+			}
+			return
+		}
+
+		if program != nil {
+			t.Fatalf("malformed %s payload returned partial program %#v", kind, program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != wantMessage || syntaxErr.Position != position {
+			t.Fatalf("%s error = %#v, want %q at %+v", kind, err, wantMessage, position)
+		}
+		if p.pos != prefixCount || p.depth != 0 {
+			t.Fatalf("state after malformed %s = pos %d depth %d, want %d/0", kind, p.pos, p.depth, prefixCount)
+		}
+		cachedProgram, cachedErr := p.Parse()
+		if cachedProgram != nil || cachedErr != err {
+			t.Fatalf("cached parse = (%#v, %p), want (nil, %p)", cachedProgram, cachedErr, err)
+		}
+		if p.pos != prefixCount || p.depth != 0 {
+			t.Fatalf("state after cached failure = pos %d depth %d, want %d/0", p.pos, p.depth, prefixCount)
+		}
+	})
+}
