@@ -11694,7 +11694,9 @@ func TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts(t *te
 		want   string
 	}{
 		{name: "negative offset", ref: lexer.BinaryArrayReference{Offset: -1, Length: 0}, want: "binary array reference has negative offset or length"},
+		{name: "negative offset precedes mismatched length metadata", ref: lexer.BinaryArrayReference{Offset: -1, Length: 1}, length: 2, want: "binary array reference has negative offset or length"},
 		{name: "negative length with unrepresentable BOS length metadata", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}, want: "binary array reference has negative offset or length"},
+		{name: "negative length precedes mismatched length metadata", ref: lexer.BinaryArrayReference{Offset: 0, Length: -1}, length: 1, want: "binary array reference has negative offset or length"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
