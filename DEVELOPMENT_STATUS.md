@@ -3479,3 +3479,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Four Dictionary.Delete backing-slot test assertions corrected.
 - [ ] CI #2884 running; #2886 queued.
 - Remaining: BOS reference validation/fixture contracts, EOF diagnostic precedence, parser source-span and depth fuzz cases, Lexer coverage, and any remaining race/vet failures.
+
+
+### CI #2886 refresh
+
+- Formatting passed.
+- Test step failed; logs unavailable while job is active.
+- 100% Lexer/Parser coverage gate failed.
+- Race detector running; fuzz and Vet pending.
+- This is not a green CI run.
