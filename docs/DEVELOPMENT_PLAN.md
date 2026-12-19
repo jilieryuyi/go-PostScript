@@ -4686,3 +4686,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Record CI outcome.
 - Plan: `docs/plans/2026-12-19-interpreter-put-composite-effects-on-failure-increment-521.md`.
 - Source commit: `0876b26db2d2aa9bae0d520508d17e77d3e19290`.
+
+### Increment 522 — Overlapping putinterval views
+- [x] Inspect `operatorPutInterval` and composite `PutRange` validation/copy behavior.
+- [x] Add overlapping array and string view tests to existing `vm/vm_test.go`.
+- [x] Verify expected backing contents after each successful `putinterval`, even when a later operator fails.
+- [x] No production change; no new test file.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan: `docs/plans/2026-12-19-interpreter-putinterval-overlap-effects-increment-522.md`.
+- Source commit: `4ac998ca793c1ed427aaaba1f556bfce9ee2934a`.
