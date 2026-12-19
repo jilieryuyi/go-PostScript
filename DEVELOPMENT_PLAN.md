@@ -802,3 +802,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] CI checked for test commit `f7ce056eec554e154eacd717b469af1db7b9888c`: Go CI run `50432649245` completed with `failure`; its job log endpoint returned BlobNotFound, so the underlying failure cause is unavailable. Runner Diagnostic run `50432649165` was still in progress at check time. CI failure is recorded and does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-budget-exhaustion-cleanup-increment-594.md`.
 - Test commit: `f7ce056eec554e154eacd717b469af1db7b9888c`.
+
+
+### 2026-12-19 — Increment 595: Repeat continuation marker budget exhaustion
+- [ ] Add a focused regression to existing `vm/vm_test.go` for budget exhaustion at a Repeat marker.
+- [ ] Verify first-iteration-only side effects, exact budget, marker cleanup, caller stack restoration, and exhausted-context reuse behavior.
+- [ ] Run Go formatting and tests when available; record unexecuted validation honestly.
+- [ ] Record CI independently.
+- Plan archive: `docs/plans/2026-12-19-vm-repeat-marker-budget-exhaustion-increment-595.md`.
