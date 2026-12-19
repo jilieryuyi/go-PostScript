@@ -24053,3 +24053,104 @@ func FuzzParserBinarySequenceEnvelopeMetadata(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParseSourceBOSOpaquePayloadLineEndingPositions checks that byte-oriented
+// BOS payloads advance physical source positions correctly, including a CRLF
+// pair split between the opaque binary payload and following PostScript text.
+func FuzzParseSourceBOSOpaquePayloadLineEndingPositions(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{'\\r'},
+		{'\\n'},
+		{'\\r', '\\n'},
+		{'x', '\\r'},
+		{'x', '\\r', '\\n'},
+		{'\\r', 'x', '\\n'},
+		{0, 255, '\\r', '\\n', 1},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, payload []byte) {
+		if len(payload) > 48 {
+			payload = payload[:48]
+		}
+
+		// A Type 5 record points at inline string bytes immediately after the
+		// eight-byte object table. The string is opaque, so CR/LF bytes inside
+		// it must affect positions but must never become PostScript tokens.
+		record := make([]byte, 8)
+		record[0] = 5
+		binary.BigEndian.PutUint16(record[2:4], uint16(len(payload)))
+		binary.BigEndian.PutUint32(record[4:8], 8)
+		totalSize := 4 + len(record) + len(payload)
+		header := []byte{128, 1, 0, 0}
+		binary.BigEndian.PutUint16(header[2:4], uint16(totalSize))
+
+		const prefix = "1 "
+		source := append([]byte(prefix), header...)
+		source = append(source, record...)
+		source = append(source, payload...)
+		binaryEnd := len(source)
+		source = append(source, '\\n', '4', '2')
+		followingOffset := binaryEnd + 1
+
+		positionAt := func(offset int) lexer.Position {
+			position := lexer.Position{Line: 1, Column: 1}
+			for i := 0; i < offset; i++ {
+				switch source[i] {
+				case '\\r':
+					if i+1 < offset && source[i+1] == '\\n' {
+						i++
+					}
+					position.Line++
+					position.Column = 1
+				case '\\n':
+					position.Line++
+					position.Column = 1
+				default:
+					position.Column++
+				}
+				position.Offset = i + 1
+			}
+			position.Offset = offset
+			return position
+		}
+
+		program, err := ParseSource(source)
+		if err != nil {
+			t.Fatalf("ParseSource() rejected valid opaque BOS payload %x: %v", payload, err)
+		}
+		if program == nil || len(program.Nodes) != 3 {
+			t.Fatalf("ParseSource() program = %#v, want integer/BOS/integer roots", program)
+		}
+		if program.Nodes[0].Token.Kind != lexer.Integer || program.Nodes[0].Token.Value != int64(1) {
+			t.Fatalf("first root = %#v, want integer 1", program.Nodes[0])
+		}
+
+		root := program.Nodes[1]
+		if root.Kind != ArrayNode || len(root.Children) != 1 ||
+			root.Children[0].Kind != AtomNode || root.Children[0].Token.Kind != lexer.String ||
+			root.Children[0].Token.Value != string(payload) {
+			t.Fatalf("BOS root = %#v, want one literal string child preserving payload bytes", root)
+		}
+		if root.Token.Start != positionAt(len(prefix)) {
+			t.Errorf("BOS start = %+v, want %+v", root.Token.Start, positionAt(len(prefix)))
+		}
+		if root.Token.End != positionAt(binaryEnd) {
+			t.Errorf("BOS end = %+v, want %+v", root.Token.End, positionAt(binaryEnd))
+		}
+
+		following := program.Nodes[2].Token
+		if following.Kind != lexer.Integer || following.Value != int64(42) {
+			t.Fatalf("following root = %#v, want integer 42", following)
+		}
+		if following.Start != positionAt(followingOffset) {
+			t.Errorf("following token start = %+v, want %+v", following.Start, positionAt(followingOffset))
+		}
+		if following.End != positionAt(followingOffset+2) {
+			t.Errorf("following token end = %+v, want %+v", following.End, positionAt(followingOffset+2))
+		}
+	})
+}
