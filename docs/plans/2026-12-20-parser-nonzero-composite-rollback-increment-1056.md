@@ -11,10 +11,10 @@ Extend composite parser rollback contract coverage beyond top-level zero state: 
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Add a table-driven regression test to `parser/parser_test.go`.
-- [ ] Verify the failing diagnostic position, opener cursor, and preserved entry depth for all three composite kinds.
-- [ ] Recheck Go CI #3151 and Runner Diagnostic #2766; capture logs if available.
-- [ ] Update plan, development plan, status, and log.
+- [x] Added a table-driven regression test to `parser/parser_test.go`.
+- [x] Added assertions for the diagnostic position, opener cursor, zero Node result, and preserved entry depth for Array, Procedure, and Dictionary.
+- [x] Rechecked CI: Go CI #3152 (run 50520871890) was cancelled with no jobs; Runner Diagnostic #2766 (run 50520871879) remains queued with no steps/logs.
+- [x] Updated plan, development plan, status, and log.
 
 ## Guardrails
 
