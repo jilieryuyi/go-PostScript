@@ -1322,8 +1322,23 @@ func TestLexMixedASCIIAndBinaryToken(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(tokens) != 4 || tokens[0].Kind != Name || tokens[0].Value != "add" || tokens[1].Kind != Integer || tokens[1].Value != int64(7) || tokens[2].Kind != Integer || tokens[2].Value != int64(123) || tokens[3].Kind != Integer || tokens[3].Value != int64(8) {
-		t.Fatalf("unexpected mixed tokens: %#v", tokens)
+	if len(tokens) != 5 {
+		t.Fatalf("mixed token count = %d, want four payload tokens plus EOF: %#v", len(tokens), tokens)
+	}
+	want := []struct {
+		kind  Kind
+		value any
+	}{
+		{kind: Name, value: "add"},
+		{kind: Integer, value: int64(7)},
+		{kind: Integer, value: int64(123)},
+		{kind: Integer, value: int64(8)},
+		{kind: EOF, value: nil},
+	}
+	for i, expected := range want {
+		if tokens[i].Kind != expected.kind || tokens[i].Value != expected.value {
+			t.Errorf("token[%d] = %#v, want kind=%s value=%#v", i, tokens[i], expected.kind, expected.value)
+		}
 	}
 }
 
