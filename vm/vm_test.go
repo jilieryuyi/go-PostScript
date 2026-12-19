@@ -14298,3 +14298,93 @@ func TestDictionaryCopyAliasAndExactCapacityMergeBoundaries(t *testing.T) {
 		}
 	})
 }
+
+
+// TestDictionaryNestedCompositeValuesPreserveSharedAliases verifies that
+// get returns the original mutable composite values, not detached copies.
+func TestDictionaryNestedCompositeValuesPreserveSharedAliases(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := func(name string) object.Object {
+		return object.Object{Kind: object.LiteralNameKind, Value: name}
+	}
+	integer := func(n int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: n}
+	}
+	ownerA, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	ownerB, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	array, err := object.NewArray(1)
+	if err != nil { t.Fatal(err) }
+	if err := array.Put(0, integer(1)); err != nil { t.Fatal(err) }
+	str := object.StringFromText("abc")
+	child, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := child.Put(key("initial"), integer(5)); err != nil { t.Fatal(err) }
+
+	arrayObject := object.Object{Kind: object.ArrayKind, Value: array}
+	stringObject := object.Object{Kind: object.StringKind, Value: str}
+	childObject := object.Object{Kind: object.DictionaryKind, Value: child}
+	for _, entry := range []struct{name string; value object.Object}{
+		{"array", arrayObject}, {"string", stringObject}, {"child", childObject},
+	} {
+		if err := ownerA.Put(key(entry.name), entry.value); err != nil { t.Fatal(err) }
+		if err := ownerB.Put(key(entry.name), entry.value); err != nil { t.Fatal(err) }
+	}
+
+	ctx, err := NewExecutionContext(8, 2, 50)
+	if err != nil { t.Fatal(err) }
+	get := func(dictionary *object.Dictionary, name string) object.Object {
+		t.Helper()
+		if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(key(name)); err != nil { t.Fatal(err) }
+		if err := registry.Execute("get", ctx); err != nil { t.Fatalf("get %s: %v", name, err) }
+		got, err := ctx.OperandStack.Pop()
+		if err != nil { t.Fatal(err) }
+		return got
+	}
+	put := func(container, index, value object.Object) {
+		t.Helper()
+		if err := ctx.OperandStack.Push(container); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(index); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) }
+		if err := registry.Execute("put", ctx); err != nil { t.Fatalf("put nested value: %v", err) }
+	}
+
+	// Each dictionary returns the same array/string/dictionary payload.
+	arrayA, arrayB := get(ownerA, "array"), get(ownerB, "array")
+	if arrayA.Value != array || arrayB.Value != arrayA.Value { t.Fatalf("array aliases differ: A=%p B=%p want %p", arrayA.Value, arrayB.Value, array) }
+	stringA, stringB := get(ownerA, "string"), get(ownerB, "string")
+	if stringA.Value != str || stringB.Value != stringA.Value { t.Fatalf("string aliases differ: A=%p B=%p want %p", stringA.Value, stringB.Value, str) }
+	childA, childB := get(ownerA, "child"), get(ownerB, "child")
+	if childA.Value != child || childB.Value != childA.Value { t.Fatalf("nested dictionary aliases differ: A=%p B=%p want %p", childA.Value, childB.Value, child) }
+
+	// Mutations through one retrieved alias are visible through the other owner.
+	put(arrayA, integer(0), integer(42))
+	if got, err := array.Get(0); err != nil || got.Value != int64(42) { t.Fatalf("array mutation not shared: %#v err=%v", got, err) }
+	put(stringA, integer(1), integer(int64('Z')))
+	if got, err := str.Text(); err != nil || got != "aZc" { t.Fatalf("string mutation not shared: %q err=%v", got, err) }
+	put(childA, key("nested"), integer(77))
+	if got, found, err := child.Get(key("nested")); err != nil || !found || got.Value != int64(77) { t.Fatalf("nested dictionary mutation not shared: %#v found=%v err=%v", got, found, err) }
+
+	// Undef removes only ownerA's binding. ownerB and its nested object remain.
+	if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: ownerA}); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(key("array")); err != nil { t.Fatal(err) }
+	if err := registry.Execute("undef", ctx); err != nil { t.Fatalf("undef ownerA array binding: %v", err) }
+	if _, found, err := ownerA.Get(key("array")); err != nil || found { t.Fatalf("ownerA array binding remains: found=%v err=%v", found, err) }
+	if got := get(ownerB, "array"); got.Value != array { t.Fatalf("ownerB array binding lost identity: %#v", got) }
+	if got, err := array.Get(0); err != nil || got.Value != int64(42) { t.Fatalf("array invalidated by undef: %#v err=%v", got, err) }
+	if got := get(ownerB, "string"); got.Value != str { t.Fatalf("ownerB string binding lost identity: %#v", got) }
+	if got, err := str.Text(); err != nil || got != "aZc" { t.Fatalf("string changed after unrelated undef: %q err=%v", got, err) }
+	if got := get(ownerB, "child"); got.Value != child { t.Fatalf("ownerB child binding lost identity: %#v", got) }
+	if got, found, err := child.Get(key("nested")); err != nil || !found || got.Value != int64(77) { t.Fatalf("child dictionary changed after unrelated undef: %#v found=%v err=%v", got, found, err) }
+
+	// A failed nested write must preserve operands and the shared object state.
+	if err := array.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	before := []object.Object{arrayB, integer(0), integer(99)}
+	for _, operand := range before { if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
+	beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+	if err := registry.Execute("put", ctx); err == nil { t.Fatal("put unexpectedly modified readonly nested array") }
+	if !reflect.DeepEqual(ctx.OperandStack.values, beforeStack) { t.Fatalf("failed nested put changed operands: before=%#v after=%#v", beforeStack, ctx.OperandStack.values) }
+	if got, err := array.Get(0); err != nil || got.Value != int64(42) { t.Fatalf("failed nested put changed array: %#v err=%v", got, err) }
+}
