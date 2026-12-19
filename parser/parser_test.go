@@ -33339,3 +33339,138 @@ func TestParseNestedFirstMismatchedCloserWinsAndRollsBack(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParserCoverageEdgeCases(t *testing.T) {
+	t.Run("composite precondition and child validation", func(t *testing.T) {
+		p := New([]lexer.Token{{Kind: lexer.ArrayStart, Value: int64(1)}})
+		if _, err := p.parseComposite(ArrayNode, lexer.ArrayEnd); err == nil {
+			t.Fatal("parseComposite() error = nil, want malformed opening payload error")
+		}
+
+		p = New([]lexer.Token{{Kind: lexer.ArrayStart}})
+		if _, err := p.parseComposite(ArrayNode, lexer.ArrayEnd); err == nil {
+			t.Fatal("parseComposite() error = nil, want unterminated composite error")
+		}
+
+		p = New([]lexer.Token{
+			{Kind: lexer.ArrayStart},
+			{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: 2, Line: 1, Column: 3}, End: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+		})
+		if _, err := p.parseComposite(ArrayNode, lexer.ArrayEnd); err == nil {
+			t.Fatal("parseComposite() error = nil, want invalid child span error")
+		}
+
+		p = New([]lexer.Token{
+			{Kind: lexer.ArrayStart},
+			{Kind: lexer.ArrayEnd, Value: int64(1)},
+		})
+		if _, err := p.parseComposite(ArrayNode, lexer.ArrayEnd); err == nil {
+			t.Fatal("parseComposite() error = nil, want malformed child payload error")
+		}
+	})
+
+	t.Run("dictionary precondition and child validation", func(t *testing.T) {
+		p := New([]lexer.Token{{Kind: lexer.DictionaryStart, Value: int64(1)}})
+		if _, err := p.parseDictionary(); err == nil {
+			t.Fatal("parseDictionary() error = nil, want malformed opening payload error")
+		}
+
+		p = New([]lexer.Token{{Kind: lexer.DictionaryStart}})
+		if _, err := p.parseDictionary(); err == nil {
+			t.Fatal("parseDictionary() error = nil, want unterminated dictionary error")
+		}
+
+		p = New([]lexer.Token{
+			{Kind: lexer.DictionaryStart},
+			{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: 2, Line: 1, Column: 3}, End: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+		})
+		if _, err := p.parseDictionary(); err == nil {
+			t.Fatal("parseDictionary() error = nil, want invalid child span error")
+		}
+
+		p = New([]lexer.Token{
+			{Kind: lexer.DictionaryStart},
+			{Kind: lexer.DictionaryEnd, Value: int64(1)},
+		})
+		if _, err := p.parseDictionary(); err == nil {
+			t.Fatal("parseDictionary() error = nil, want malformed child payload error")
+		}
+	})
+
+	t.Run("binary sequence metadata boundaries", func(t *testing.T) {
+		if err := validateBinarySequenceMetadata(nil, lexer.Position{}, lexer.Position{}); err == nil {
+			t.Fatal("nil sequence metadata error = nil, want error")
+		}
+		if err := validateBinarySequenceMetadata(
+			&lexer.BinaryObjectSequenceData{TokenType: 127},
+			lexer.Position{}, lexer.Position{},
+		); err == nil {
+			t.Fatal("invalid token type metadata error = nil, want error")
+		}
+		if err := validateBinarySequenceMetadata(
+			&lexer.BinaryObjectSequenceData{TopLevelCount: 256, TotalSize: 8},
+			lexer.Position{}, lexer.Position{},
+		); err != nil {
+			t.Fatalf("extended header metadata boundary rejected: %v", err)
+		}
+	})
+
+	t.Run("nil binary materialization budget", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequenceData{
+			Objects: []lexer.BinaryObject{{Type: 0}},
+		}
+		if _, err := binaryObjectNodeWithResolverBudget(
+			seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 256, nil, nil,
+		); err == nil {
+			t.Fatal("nil materialization budget error = nil, want error")
+		}
+	})
+
+	t.Run("materialization error after resolver callback", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequenceData{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+				{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 1, Value: int64(7)},
+			},
+		}
+		var p *Parser
+		resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+			p.maxDepth = 2
+			return "resolved", true
+		})
+		p = NewWithSystemNameResolver([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: seq},
+			{Kind: lexer.EOF},
+		}, resolver)
+		if _, err := p.Parse(); err == nil {
+			t.Fatal("Parse() error = nil, want materialization depth error after resolver callback")
+		}
+	})
+
+	t.Run("adjacent token coordinate delta", func(t *testing.T) {
+		tokens := []lexer.Token{
+			{
+				Kind: lexer.Integer, Value: int64(1),
+				Start: lexer.Position{Offset: 0, Line: 1, Column: 1},
+				End:   lexer.Position{Offset: 1, Line: 1, Column: 2},
+			},
+			{
+				Kind: lexer.Integer, Value: int64(2),
+				Start: lexer.Position{Offset: 2, Line: 1, Column: 5},
+				End:   lexer.Position{Offset: 3, Line: 1, Column: 6},
+			},
+			{
+				Kind: lexer.EOF,
+				Start: lexer.Position{Offset: 3, Line: 1, Column: 6},
+				End:   lexer.Position{Offset: 3, Line: 1, Column: 6},
+			},
+		}
+		if err := validateTokenStreamSourceOrder(tokens); err == nil {
+			t.Fatal("source-order validation error = nil, want inconsistent adjacent coordinate delta")
+		}
+	})
+}
