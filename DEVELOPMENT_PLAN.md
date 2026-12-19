@@ -4083,6 +4083,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirm extended-header count is read from bytes 1–2 after the zero sentinel, before the extended length is validated.
 - [x] Confirm only the first BOS record's second byte is the sequence tag; later records require zero in that field.
 - [x] Archive `docs/plans/2026-12-20-lexer-bos-header-and-tag-fixtures-increment-1068.md`.
-- [ ] Correct both extended-size fixtures to encode top-level count 1.
-- [ ] Correct malformed-tag fixture to corrupt the second record's unused tag byte.
+- [x] Corrected both extended-size fixtures to encode top-level count 1, allowing the intended length validations to execute.
+- [x] Corrected malformed-tag fixture to corrupt the second record's unused tag byte while preserving the first record's sequence tag.
 - [ ] Verify focused/full Lexer tests in CI.
