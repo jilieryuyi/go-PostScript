@@ -31663,3 +31663,49 @@ func TestParseBinaryObjectSequenceAcceptsUnspecifiedAndValidEnvelopeMetadata(t *
 		})
 	}
 }
+
+
+func TestParseBinaryObjectSequenceChecksDeclaredSizeAgainstSourceSpan(t *testing.T) {
+	start := lexer.Position{Offset: 5, Line: 1, Column: 6}
+	tests := []struct {
+		name      string
+		endOffset int
+		wantError bool
+	}{
+		{name: "span shorter than declared size", endOffset: 17, wantError: true},
+		{name: "span longer than declared size", endOffset: 19, wantError: true},
+		{name: "span includes introducer and declared body", endOffset: 18},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			end := lexer.Position{Offset: tt.endOffset, Line: 1, Column: tt.endOffset + 1}
+			seq := &lexer.BinaryObjectSequence{
+				TokenType: 128, TotalSize: 12, TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+			}
+			program, err := New([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: start, End: end},
+				{Kind: lexer.EOF, Start: end, End: end},
+			}).Parse()
+			if tt.wantError {
+				if program != nil {
+					t.Fatalf("Parse() program = %#v, want nil", program)
+				}
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok || syntaxErr.Message != "binary object sequence source span does not match declared total size 12" {
+					t.Fatalf("Parse() error = %#v, want BOS source-span mismatch", err)
+				}
+				if syntaxErr.Position != start {
+					t.Errorf("error position = %+v, want %+v", syntaxErr.Position, start)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+				t.Fatalf("parsed nodes = %#v, want one BOS array with one child", program.Nodes)
+			}
+		})
+	}
+}
