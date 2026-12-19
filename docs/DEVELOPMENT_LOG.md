@@ -5569,3 +5569,4 @@
 - [ ] CI status pending at archive time; CI failure will not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-parser-zero-depth-default-increment-614.md`.
 - Test commit: `22846bcd36b35dd89be9f974af83150c6615e327`.
+- [x] GitHub Actions Go CI run `50436392361` and Runner Diagnostic run `50436392342` failed; both jobs exposed `steps=null` and no actionable diagnostics. Local formatting and Go tests were not run through this GitHub connection; no test pass is claimed. CI failure does not block subsequent development.
