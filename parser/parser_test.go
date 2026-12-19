@@ -34175,10 +34175,10 @@ func TestParseAcceptsEmptyAndCommentOnlySources(t *testing.T) {
 		eof      lexer.Position
 	}{
 		{name: "empty", source: "", eof: lexer.Position{Offset: 0, Line: 1, Column: 1}},
-		{name: "whitespace only", source: " \\t\\f", eof: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+		{name: "whitespace only", source: " \t\f", eof: lexer.Position{Offset: 3, Line: 1, Column: 4}},
 		{name: "comment only without line ending", source: "% only", eof: lexer.Position{Offset: 6, Line: 1, Column: 7}},
-		{name: "comment only with CRLF and CR", source: "% first\\r\\n% second\\r", eof: lexer.Position{Offset: 18, Line: 3, Column: 1}},
-		{name: "multiple comments with LF", source: "% first\\n% second\\n", eof: lexer.Position{Offset: 17, Line: 3, Column: 1}},
+		{name: "comment only with CRLF and CR", source: "% first\r\n% second\r", eof: lexer.Position{Offset: 18, Line: 3, Column: 1}},
+		{name: "multiple comments with LF", source: "% first\n% second\n", eof: lexer.Position{Offset: 17, Line: 3, Column: 1}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
