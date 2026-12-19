@@ -3817,3 +3817,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; execution is unavailable through the current GitHub editing connection.
 - [x] Inspect CI for corrected test commit `cf6a8e07a917ffcbd0a1fdb562346930bb3c5ad2`: Go CI #3096 (`50514186225`) is pending with zero jobs allocated; Runner Diagnostic #2710 (`50514186186`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. Initial attempt `20cb9c59f7e9dc532b91e5fc44bab15826b9c864` was cancelled following the fixture correction. No pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-dict-proc-increment-1029.md`.
+
+
+### 2026-12-20 — Increment 1030: Mixed nested composite parsing across Form Feed comments
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-mixed-nesting-increment-1030.md`.
+- [x] Add an Array → Dictionary → Procedure integration regression with an FF-terminated comment inside the deepest Procedure.
+- [x] Assert Lexer token sequence/text, byte-oriented source positions and EOF, recursive AST kinds/values/order, literal/executable flags, and following top-level root.
+- [x] Correct the new test fixture during diff review to encode actual Form Feed byte `0x0c`; keep all tests in `parser/parser_test.go` and make no production change.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; execution is unavailable through the current GitHub editing connection.
+- [x] Inspect CI for corrected test commit `136c343d9134addf77262ebff54e73c47323b85b`: Go CI #3098 (`50514410093`) is pending; Runner Diagnostic #2712 (`50514411481`) is queued. No logs/test output are available; no pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-mixed-nesting-increment-1030.md`.
