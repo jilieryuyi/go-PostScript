@@ -21047,10 +21047,8 @@ func FuzzParserManyRootFailureAtomicity(f *testing.F) {
 			kind := int(input[(root+1)%len(input)] % 3)
 			tokens = append(tokens, token(openKinds[kind], len(tokens), nil))
 			if kind == 2 {
-				tokens = append(tokens,
-					token(lexer.LiteralName, len(tokens), fmt.Sprintf("key_%d", root)),
-					token(lexer.Integer, len(tokens), int64(root+1)),
-				)
+				tokens = append(tokens, token(lexer.LiteralName, len(tokens), fmt.Sprintf("key_%d", root)))
+				tokens = append(tokens, token(lexer.Integer, len(tokens), int64(root+1)))
 			} else {
 				tokens = append(tokens, token(lexer.Integer, len(tokens), int64(root+1)))
 			}
@@ -21064,6 +21062,7 @@ func FuzzParserManyRootFailureAtomicity(f *testing.F) {
 		failureMode := input[0] % 4
 		wantMessage := ""
 		wantPosition := position(len(tokens))
+		wantCursor := failureStart
 		switch failureMode {
 		case 0:
 			tokens = append(tokens, token(lexer.Illegal, len(tokens), "@"))
@@ -21084,12 +21083,9 @@ func FuzzParserManyRootFailureAtomicity(f *testing.F) {
 			}
 		case 3:
 			last := tokens[len(tokens)-1]
+			wantMessage = "token stream is missing EOF"
 			wantPosition = last.End
-			if failedKind == 2 {
-				wantMessage = "unterminated dictionary; expected >>"
-			} else {
-				wantMessage = "unterminated composite; expected " + closeKinds[failedKind].String()
-			}
+			wantCursor = 0
 		}
 		if failureMode != 3 {
 			tokens = append(tokens, token(lexer.EOF, len(tokens), nil))
