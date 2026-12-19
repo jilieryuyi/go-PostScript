@@ -5527,3 +5527,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - No local tests were run because this environment cannot resolve `github.com`; no current-main test or coverage result is available.
 - Parser nil-receiver test is committed; its coverage effect awaits current-main CI.
 
+## Increment 1170 — CI allocation
+- Go CI `50544920179` remains Pending with zero jobs and no artifacts.
+- Parser nil-receiver branch and `TestSyntaxErrorNilReceiverError` are both present in main; SyntaxError tests remain together in `parser/parser_test.go`.
+- Parser/Lexer tests remain consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`.
+- No current-main tests or coverage have executed/been reported. No local tests were run.
+
