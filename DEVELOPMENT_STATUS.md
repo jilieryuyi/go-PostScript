@@ -4187,3 +4187,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Asserted exact SyntaxError message/position, zero Resolver calls, unchanged cursor/depth, and cached failure identity.
 - [ ] gofmt and Go tests (focused/full), race, fuzz, vet, and coverage remain pending execution; no pass is claimed.
 - [ ] CI job allocation and logs remain to be checked for test commit `b59662d956e5e7708093cad22aaaacb274934a4a`.
+
+
+## Increment 1059 — Interpreter uint64 execution-budget boundary
+- [x] Archived plan: `docs/plans/2026-12-20-vm-interpreter-uint64-budget-boundary-increment-1059.md`.
+- [x] Added `TestInterpreterExecuteAtUint64BudgetBoundary` to the existing `vm/vm_test.go`; no new test file.
+- [x] Verified in the test contract that the final permitted object is retained, the step counter reaches max uint64, and a subsequent Execute must return ErrExecutionLimit without changing operands or wrapping the counter.
+- [ ] gofmt, focused/full Go tests, race, vet, and coverage remain pending execution; no pass is claimed.
+- [ ] CI job allocation and logs remain to be checked for test commit `caaf11f73e02143b177ec3181028ef5279899d6b`.
