@@ -4981,3 +4981,10 @@
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
 
 - Increment 515 CI: Go CI Run 50414710159 and Runner Diagnostic Run 50414710196 both failed. Both job records expose `steps=null`; downloading either job log returned `BlobNotFound`. Root cause is unknown. CI failure does not block independent development.
+
+## 2026-12-19 — Increment 516: explicit operator error dictionary rollback
+- Added `TestExecuteOperatorErrorRollsBackDictionaryMutation` to `vm/vm_test.go`.
+- The registered operator pops the current user dictionary and returns a sentinel error. The test asserts the error remains discoverable through `errors.Is`, the VM operator context is present, dictionary entries are restored, permanent dictionary metadata and stack identities remain intact, the execution stack is cleared, and the interpreter can be reused.
+- Existing deferred error rollback already covers the behavior; no production change and no new test file.
+- Local gofmt and Go tests have not been executed; no passing result is claimed.
+- Plan: `docs/plans/2026-12-19-interpreter-explicit-operator-error-dictionary-rollback-increment-516.md`.
