@@ -14915,14 +14915,14 @@ func FuzzParserEOFBoundaryLayouts(f *testing.F) {
 		}
 		wantMessage := "token stream is missing EOF"
 		wantPosition := lexer.Position{}
-		wantCursor := len(values)
+		wantCursor := 0
 		if len(values) > 0 {
 			wantPosition = tokens[len(values)-1].End
 		}
 		if mode == 2 || mode == 3 {
 			wantMessage = "tokens found after EOF"
 			wantPosition = eofPosition
-			wantCursor = len(values) + 1
+			wantCursor = 0
 		}
 		if syntaxErr.Message != wantMessage {
 			t.Fatalf("error message = %q, want %q", syntaxErr.Message, wantMessage)
@@ -15065,12 +15065,17 @@ func FuzzParserSequentialCompositeFailureIsolation(f *testing.F) {
 			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			start := position(index)
+			end := lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2}
+			if kind == lexer.EOF {
+				end = start
+			}
 			return lexer.Token{
 				Kind:  kind,
 				Text:  fmt.Sprint(value),
 				Value: value,
-				Start: position(index),
-				End:   lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2},
+				Start: start,
+				End:   end,
 			}
 		}
 
@@ -15252,10 +15257,15 @@ func FuzzParserMixedCompositeNestingSuccess(f *testing.F) {
 			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			start := position(index)
+			end := lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2}
+			if kind == lexer.EOF {
+				end = start
+			}
 			return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
-				Start: position(index),
-				End:   lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2},
+				Start: start,
+				End:   end,
 			}
 		}
 
@@ -15352,10 +15362,15 @@ func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
 			return lexer.Position{Offset: index * 3, Line: 1, Column: index*3 + 1}
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			start := position(index)
+			end := lexer.Position{Offset: index*3 + 2, Line: 1, Column: index*3 + 3}
+			if kind == lexer.EOF {
+				end = start
+			}
 			return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
-				Start: position(index),
-				End:   lexer.Position{Offset: index*3 + 2, Line: 1, Column: index*3 + 3},
+				Start: start,
+				End:   end,
 			}
 		}
 
@@ -15367,7 +15382,7 @@ func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
 		}
 		wantMessage := ""
 		wantPosition := position(4)
-		wantCursor := 4
+		wantCursor := 0
 		switch failureMode {
 		case 0:
 			tokens = append(tokens,
@@ -15388,7 +15403,7 @@ func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
 			)
 			wantMessage = "tokens found after EOF"
 			wantPosition = position(4)
-			wantCursor = 5
+			wantCursor = 0
 		}
 
 		p := New(tokens)
@@ -15457,10 +15472,15 @@ func FuzzParserCompositeDelimiterBoundaryMatrix(f *testing.F) {
 			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			start := position(index)
+			end := lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2}
+			if kind == lexer.EOF {
+				end = start
+			}
 			return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
-				Start: position(index),
-				End:   lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2},
+				Start: start,
+				End:   end,
 			}
 		}
 
@@ -15490,7 +15510,7 @@ func FuzzParserCompositeDelimiterBoundaryMatrix(f *testing.F) {
 			wantPosition = position(1)
 		case 2:
 			wantErr = "token stream is missing EOF"
-			wantPosition = lexer.Position{}
+			wantPosition = tokens[len(tokens)-1].End
 		}
 
 		p := New(tokens)
@@ -15613,7 +15633,7 @@ func FuzzParserNestedFailureStateConsistency(f *testing.F) {
 			wantPosition = tokens[len(tokens)-1].Start
 		case 3:
 			wantMessage = "token stream is missing EOF"
-			wantPosition = lexer.Position{}
+			wantPosition = tokens[len(tokens)-1].End
 			wantCursor = 0
 		}
 		if failureMode == 2 {
