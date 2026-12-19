@@ -357,3 +357,9 @@
 
 
 - Increment 1100 CI recheck: Go CI #3207 (run `50529659735`) pending with no jobs; Runner Diagnostic #2821 (run `50529659745`) has validation job `155913067329` queued without steps/logs. Previous Go CI #3206 was cancelled after the Go test commit superseded it. No test/race/fuzz/coverage/vet pass is claimed.
+
+## 2026-12-20 — Increment 1101: Mixed top-level ASCII/BOS Resolver panic
+- Inspected Parser preflight/materialization order and existing Resolver panic regressions.
+- Confirmed mixed top-level ASCII success followed by BOS Resolver panic is distinct from the previous all-ASCII and BOS-internal failure cases.
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-mixed-ascii-bos-resolver-panic-increment-1101.md`.
+- Test implementation and CI validation are pending; no production change or new test file is planned.
