@@ -16,12 +16,12 @@ Lock down the empty-array reference boundary contract: zero-length ranges are va
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Empty references at valid insertion boundaries are accepted.
-- [ ] Empty reference beyond the object-table boundary is rejected.
-- [ ] Existing reference/depth semantics remain unchanged.
+- [x] Empty references at offsets 0, an interior insertion point, and exactly len(Objects) are accepted by regression cases.
+- [x] Empty reference at len(Objects)+1 is rejected.
+- [x] Existing shared-reference, cycle, and nesting-depth behavior is untouched; no production change was required.
 - [ ] Runtime validation and CI status recorded honestly.
 
 ## Completion
-- Production behavior: expected to require no change; verify via regression coverage.
-- Regression source: pending.
+- Production behavior: existing bounds check already correctly treats zero-length references as insertion points; regression coverage now locks down this boundary contract.
+- Regression source: committed (`4c6ff2a`).
 - Runtime validation: pending.
