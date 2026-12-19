@@ -19889,3 +19889,90 @@ func TestNewClonesNestedPayloadsInNewlyMergedObjectSliceTail(t *testing.T) {
 		})
 	}
 }
+
+
+// TestNewPreservesNilEmptyAndZeroLengthPayloadSemantics verifies snapshot
+// cloning distinguishes nil slices from non-nil empty slices and preserves
+// zero-length views that still carry spare capacity.
+func TestNewPreservesNilEmptyAndZeroLengthPayloadSemantics(t *testing.T) {
+	anyBacking := []any{int64(11), int64(22), int64(33)}
+	byteBacking := []byte{11, 22, 33}
+	objectBacking := []lexer.BinaryObject{
+		{Type: 1, Value: int64(11)},
+		{Type: 1, Value: int64(22)},
+		{Type: 1, Value: int64(33)},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.Null, Value: []any(nil)},
+		{Kind: lexer.Null, Value: []any{}},
+		{Kind: lexer.Null, Value: anyBacking[:0:3]},
+		{Kind: lexer.String, Value: []byte(nil)},
+		{Kind: lexer.String, Value: []byte{}},
+		{Kind: lexer.String, Value: byteBacking[:0:3]},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{}},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{}}},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{Objects: objectBacking[:0:3]}},
+	}
+	snapshot := New(tokens)
+
+	checkAny := func(index, wantCapacity int, wantNil bool) []any {
+		t.Helper()
+		got, ok := snapshot.tokens[index].Value.([]any)
+		if !ok {
+			t.Fatalf("token %d payload type = %T, want []any", index, snapshot.tokens[index].Value)
+		}
+		if (got == nil) != wantNil || len(got) != 0 || cap(got) != wantCapacity {
+			t.Fatalf("token %d []any nil/len/cap = %t/%d/%d, want %t/0/%d",
+				index, got == nil, len(got), cap(got), wantNil, wantCapacity)
+		}
+		return got
+	}
+	checkBytes := func(index, wantCapacity int, wantNil bool) []byte {
+		t.Helper()
+		got, ok := snapshot.tokens[index].Value.([]byte)
+		if !ok {
+			t.Fatalf("token %d payload type = %T, want []byte", index, snapshot.tokens[index].Value)
+		}
+		if (got == nil) != wantNil || len(got) != 0 || cap(got) != wantCapacity {
+			t.Fatalf("token %d []byte nil/len/cap = %t/%d/%d, want %t/0/%d",
+				index, got == nil, len(got), cap(got), wantNil, wantCapacity)
+		}
+		return got
+	}
+	checkAny(0, 0, true)
+	checkAny(1, 0, false)
+	emptyAny := checkAny(2, 3, false)
+	checkBytes(3, 0, true)
+	checkBytes(4, 0, false)
+	emptyBytes := checkBytes(5, 3, false)
+
+	nilSequence := snapshot.tokens[6].Value.(*lexer.BinaryObjectSequence)
+	emptySequence := snapshot.tokens[7].Value.(*lexer.BinaryObjectSequence)
+	spareSequence := snapshot.tokens[8].Value.(*lexer.BinaryObjectSequence)
+	if nilSequence.Objects != nil || len(nilSequence.Objects) != 0 || cap(nilSequence.Objects) != 0 {
+		t.Fatalf("nil BOS Objects = %#v, want nil slice", nilSequence.Objects)
+	}
+	if emptySequence.Objects == nil || len(emptySequence.Objects) != 0 || cap(emptySequence.Objects) != 0 {
+		t.Fatalf("empty BOS Objects nil/len/cap = %t/%d/%d, want false/0/0",
+			emptySequence.Objects == nil, len(emptySequence.Objects), cap(emptySequence.Objects))
+	}
+	if spareSequence.Objects == nil || len(spareSequence.Objects) != 0 || cap(spareSequence.Objects) != 3 {
+		t.Fatalf("spare BOS Objects nil/len/cap = %t/%d/%d, want false/0/3",
+			spareSequence.Objects == nil, len(spareSequence.Objects), cap(spareSequence.Objects))
+	}
+
+	anyFull := emptyAny[:cap(emptyAny)]
+	byteFull := emptyBytes[:cap(emptyBytes)]
+	objectFull := spareSequence.Objects[:cap(spareSequence.Objects)]
+	if &anyFull[0] == &anyBacking[0] || &byteFull[0] == &byteBacking[0] ||
+		&objectFull[0] == &objectBacking[0] {
+		t.Fatal("zero-length snapshot view still aliases caller-owned backing storage")
+	}
+	anyFull[0] = int64(99)
+	byteFull[0] = 99
+	objectFull[0] = lexer.BinaryObject{Type: 2, Value: int64(99)}
+	if anyBacking[0] != int64(11) || byteBacking[0] != 11 ||
+		objectBacking[0].Type != 1 || objectBacking[0].Value != int64(11) {
+		t.Fatal("mutating zero-length snapshot capacity changed caller-owned storage")
+	}
+}
