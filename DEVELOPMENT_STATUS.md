@@ -3983,3 +3983,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `a11d93fa026c8d5e932fdd2717c722b344502f54`: Go CI #3115 (`50516476844`) is pending with zero jobs allocated; Runner Diagnostic #2729 (`50516476733`) has one validation job queued, but no steps or logs. CI cannot yet confirm test execution.
 - Plan: `docs/plans/2026-12-20-parser-concurrent-resolver-singleflight-increment-1037.md`.
 - Implementation commit: `a11d93fa026c8d5e932fdd2717c722b344502f54`.
+
+
+## Increment 1038 — Concurrent resolver suppression on preflight failure
+- [x] Added `TestParserConcurrentParseSuppressesResolverOnPreflightFailure` beside existing Parser concurrency tests in `parser/parser_test.go`; no new test file.
+- [x] Starts 64 concurrent Parse callers with an encoded-name token before an unterminated array.
+- [x] Asserts all callers receive the identical cached `*SyntaxError`, no partial Program is returned, and the Resolver callback count remains zero because side-effect-free preflight rejects the later malformed composite first.
+- [x] Asserts the original Parser cursor/depth remain at 0/0 after isolated preflight failure.
+- [x] Checked the diagnostic assertion against `parseComposite`; corrected it to the exact unterminated-composite diagnostic.
+- [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted; no Go execution runner is exposed by this GitHub editing connection. No test pass is claimed.
+- CI lookup for test commit `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a` returned no push workflow run at the time of inspection; execution status therefore remains unverified.
+- Plan: `docs/plans/2026-12-20-parser-concurrent-resolver-preflight-failure-increment-1038.md`.
+- Implementation commits: `5a517ed822af4dfc32188ea33c6b98e444855c83` (test), `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a` (diagnostic assertion correction).
