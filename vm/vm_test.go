@@ -14387,4 +14387,21 @@ func TestDictionaryNestedCompositeValuesPreserveSharedAliases(t *testing.T) {
 	if err := registry.Execute("put", ctx); err == nil { t.Fatal("put unexpectedly modified readonly nested array") }
 	if !reflect.DeepEqual(ctx.OperandStack.values, beforeStack) { t.Fatalf("failed nested put changed operands: before=%#v after=%#v", beforeStack, ctx.OperandStack.values) }
 	if got, err := array.Get(0); err != nil || got.Value != int64(42) { t.Fatalf("failed nested put changed array: %#v err=%v", got, err) }
+
+	// A NoAccess nested array rejects reads without consuming either operand.
+	if err := array.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(arrayB); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(integer(0)); err != nil { t.Fatal(err) }
+	beforeGet := append([]object.Object(nil), ctx.OperandStack.values...)
+	if err := registry.Execute("get", ctx); err == nil { t.Fatal("get unexpectedly read a NoAccess nested array") }
+	if !reflect.DeepEqual(ctx.OperandStack.values, beforeGet) { t.Fatalf("failed nested get changed operands: before=%#v after=%#v", beforeGet, ctx.OperandStack.values) }
+
+	// A read-only owner rejects undef and retains the original binding.
+	if err := ownerB.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: ownerB}); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(key("string")); err != nil { t.Fatal(err) }
+	beforeUndef := append([]object.Object(nil), ctx.OperandStack.values...)
+	if err := registry.Execute("undef", ctx); err == nil { t.Fatal("undef unexpectedly modified a ReadOnly owner dictionary") }
+	if !reflect.DeepEqual(ctx.OperandStack.values, beforeUndef) { t.Fatalf("failed nested undef changed operands: before=%#v after=%#v", beforeUndef, ctx.OperandStack.values) }
+	if got, found, err := ownerB.Get(key("string")); err != nil || !found || got.Value != str { t.Fatalf("failed undef changed shared binding: %#v found=%v err=%v", got, found, err) }
 }
