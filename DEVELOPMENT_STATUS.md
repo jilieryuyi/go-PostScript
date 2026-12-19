@@ -4325,3 +4325,7 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 增量计划：`docs/plans/2026-12-20-parser-error-nil-receiver-coverage-increment-1074.md`，计划提交 `fc944f9fb0d1a3f3d4064fa9e0d04e6989358bb5`。
 - [ ] 尚未获得实际测试执行结果；不标记通过。
 - 代码提交：`667ee2e73ef29ed0e2837852df3328c666dc2a0c`。
+
+- 最新 Go CI #3173（run ID `50524535020`，对应代码提交 `667ee2e73ef29ed0e2837852df3328c666dc2a0c`）目前为 pending，尚无分配的 Go job；Runner Diagnostic #2787（run ID `50524535005`）的验证 job 仍 queued。未取得实际测试日志，测试/覆盖率继续标记待验证。
+- Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524535020
+- Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524535005
