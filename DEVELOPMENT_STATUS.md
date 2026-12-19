@@ -5289,3 +5289,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Test commit: `a5ff8c88b2649db1dfe25b6da900bc4f750ab63e`.
 
 - CI snapshot for test commit `a5ff8c88b2649db1dfe25b6da900bc4f750ab63e`: Go CI run `50539034351` is pending with no jobs allocated; Runner Diagnostic run `50539034314` is queued with job `155942440860` not yet started. Combined commit status currently has no reported checks. No gofmt or Go test result is available; do not mark validation passed.
+
+
+## Increment 1144 — Parser same-start []any views
+- [x] Regression committed in existing `parser/parser_test.go`; no production code changes or new test files.
+- [x] Covers same-start views with different capacities, overlapping tail view, multiple root orders, self-reference, detached snapshot, and mutation propagation.
+- [ ] gofmt and Go tests not yet executed/verified.
+- [ ] Current-head Go CI and Runner Diagnostic results pending.
+- Plan: `docs/plans/2026-12-20-parser-same-start-any-views-different-capacities-increment-1144.md`.
+- Test commit: `90be26423cdcfe4b444b70c502c8ba081adc9f09`.
