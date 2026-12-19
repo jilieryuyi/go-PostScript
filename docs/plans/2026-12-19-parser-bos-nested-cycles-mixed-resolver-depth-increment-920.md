@@ -15,15 +15,15 @@ Combine nested mutual-cycle materialization, two roots reaching a shared graph a
 - At maxDepth 6, the shallower root is within the cycle-closure boundary but the later deeper root exceeds it; preflight must reject before any Resolver callback and return no Program.
 
 ## Acceptance
-- [ ] Archive plan before implementation.
-- [ ] Add one table/subtest-driven Parse-level test to existing `parser/parser_test.go`.
-- [ ] Assert nested mutual cycle closes finitely in each root.
-- [ ] Assert Type 3 hit becomes executable canonical Name.
-- [ ] Assert Type 6 miss preserves encoded index and immediate-name semantics.
-- [ ] Assert resolver order on success is repeated per root.
-- [ ] Assert exact depth 7 succeeds and depth 6 fails before Resolver callbacks.
-- [ ] Assert failed Parse returns nil Program and leaves parser at pos 0/depth 0.
-- [ ] No extra test file and no production changes unless a defect is exposed.
+- [x] Archive plan before implementation.
+- [x] Added one subtest-driven Parse-level test to existing `parser/parser_test.go`.
+- [x] Asserted nested mutual cycle closes finitely in each root.
+- [x] Asserted Type 3 hit becomes executable canonical Name.
+- [x] Asserted Type 6 miss preserves encoded index and immediate-name semantics.
+- [x] Asserted resolver order on success is repeated per root (`[201, 202, 201, 202]`).
+- [x] Asserted exact depth 7 succeeds and depth 6 fails before Resolver callbacks.
+- [x] Asserted failed Parse returns nil Program, caches the error, and leaves parser at pos 0/depth 0.
+- [x] Test is in existing `parser/parser_test.go`; no extra test file or production changes.
 - [ ] Record CI/runtime validation honestly; CI failure does not block the next increment.
 
 ## Validation
