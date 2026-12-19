@@ -4716,3 +4716,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Record CI outcome.
 - Plan: docs/plans/2026-12-19-interpreter-executeonly-noaccess-get-put-increment-524.md.
 - Source commit: 39a8ab0975bf4b9d604833ead4ab5b12cb98bcc1.
+
+
+### Increment 525 — ReadOnly composite execution permission
+- [x] Inspect PostScript r/w/x access semantics and the current composite access model.
+- [x] Correct Array.CanExecute and String.CanExecute so ReadOnly retains execute access.
+- [x] Correct accessCanRestrict to allow ReadWrite -> ReadOnly -> ExecuteOnly while preventing permission restoration.
+- [x] Correct the existing ReadOnly array read assertion in object/object_test.go.
+- [x] Add grouped object permission-matrix and monotonic-transition tests in object/object_test.go.
+- [x] Add interpreter regressions for ReadOnly array/string execution and NoAccess rejection in vm/vm_test.go.
+- [x] Keep tests in existing module test files; no new test files.
+- [ ] Run gofmt, go test ./object, go test ./vm, and go test ./...; not executed in this environment.
+- [x] Check CI; all related Go CI and Runner Diagnostic runs failed with empty job steps and BlobNotFound logs. Root cause unknown; does not block further work.
+- Plan: docs/plans/2026-12-19-object-readonly-execution-permission-increment-525.md.
+- Commits: 6221a8bb44f180f26a22d2a85f688e0a91e8f61d, cfe50d7666135a7f10520d879840c0ef56412b63, e7c2f43176c24db11d083fe13f829da7186c6825, 81fadf5bd990b2423eb1a71ee126f3c323ad8206.
