@@ -721,3 +721,12 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] Go CI #2668 and Runner Diagnostic #2282 failed for test commit `2f9157c`, but both jobs had no steps and no logs URL; treat as infrastructure/diagnostic gap.
 
+
+
+## Increment 825 — empty nested composites and EOF diagnostics
+- [x] Added AST coverage for empty arrays, procedures, dictionaries, and combinations nested inside each other.
+- [x] Added nested EOF diagnostics for array, procedure, and dictionary contexts, including CRLF line-position handling.
+- [x] Assertions include exact diagnostic text and EOF byte/line/column.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `a2f8335`.
+
