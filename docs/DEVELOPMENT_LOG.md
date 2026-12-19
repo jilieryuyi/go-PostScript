@@ -7179,3 +7179,10 @@ Go CI run #2812 and Runner Diagnostic run #2426 failed; both jobs returned `step
 Archived the Increment 922 plan before implementation. Added `TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary` to the existing `parser/parser_test.go`. The self-referential array consumes one budget unit for its root and one for its cycle-closing child. With exactly two slots remaining, materialization succeeds and reaches the global limit; with one slot remaining, the closure is rejected and the counter stays at the limit. Both cases assert that the cycle path is cleaned up. No production code or additional test file was added.
 
 No push workflow runs were associated with test commit `136b012fe212c79b47ca49b5d1152eeb6353359c` at lookup time. Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no test-pass or coverage claim is made.
+
+
+## 2026-12-19 — Increment 923: Parser minimum cross-line source-coordinate deltas
+
+Archived the Increment 923 plan before implementation. Added `TestParseAcceptsMinimumCrossLineOffsetDeltas` to the existing `parser/parser_test.go`. The test covers the exact accepted lower bound where byte-offset delta equals line delta: within a token across multiple line transitions, and between adjacent tokens across both one and multiple line transitions. Successful parsing, root count, and relevant AST source spans are asserted. No production code or additional test file was added.
+
+No push workflow runs were associated with test commit `2da9490b34d218d6778f7dd11a23b06e630351d7` at lookup time. Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no test-pass or coverage claim is made.
