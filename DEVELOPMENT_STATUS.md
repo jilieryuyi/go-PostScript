@@ -1236,3 +1236,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production changes and no additional test file.
 - [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-sequential-composite-success-fuzz-increment-668.md`.
+
+
+## Increment 669 — Mixed composite nesting success fuzzing
+- [x] Added `FuzzParserMixedCompositeNestingSuccess` to `parser/parser_test.go`.
+- [x] Covers all nine outer/inner composite kind pairs and subsequent top-level parsing.
+- [x] Verifies recursive AST structure, values, complete consumption, depth restoration, and cached success.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-mixed-composite-nesting-success-fuzz-increment-669.md`.
