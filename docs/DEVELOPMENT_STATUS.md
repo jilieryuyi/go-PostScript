@@ -8695,3 +8695,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Lexer, Parser, and VM tests remain consolidated in `lexer/lexer_test.go`, `parser/parser_test.go`, and `vm/vm_test.go`.
 - [ ] Actual test, race, fuzz, vet, and Lexer/Parser 100.0% coverage results remain outstanding.
 - Status: static audit only; queued CI is not a pass.
+
+
+## Increment 1210 — VM execution-scope and marker lifecycle audit
+- [x] Plan archived.
+- [x] CI runner started; initial setup succeeded.
+- [x] Static audit of execution-stack lifecycle and control markers completed.
+- [x] VM tests remain grouped in `vm/vm_test.go`.
+- [ ] CI test, coverage, race, fuzz, and vet results pending.
+- Status: CI not yet passing.
