@@ -4265,7 +4265,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect root-level budget transaction and exact-boundary/cycle-closure tests.
 - [x] Identify missing failure class: a later child hits the materialization node limit after earlier siblings consumed the remaining budget.
 - [x] Archive the incremental plan before test changes.
-- [ ] Add a regression test starting at `maxBinaryMaterializedNodes-2`: root plus first child consume the remaining two slots; second child fails at the limit.
+- [x] Add a regression test starting at `maxBinaryMaterializedNodes-2`: root plus first child consume the remaining two slots; second child fails at the limit.
 - [ ] Assert failed root restores the exact entry budget and caller path marks.
 - [ ] Reuse restored budget for a valid independent root and assert success.
 - [ ] Keep test in parser/parser_test.go; no new test file.
