@@ -7519,3 +7519,8 @@ CI identified `TestNestedRepeatExecutesDynamicExecutableArraysInOrder` leaving t
 ### Increment 967 — Lexer Form Feed and opaque CR accounting
 
 CI logs for `e8fc228` exposed incorrect line positions after Form Feed and a mismatch in the documented opaque-CR boundary state. Updated `Lexer.advance` and `advanceOpaque` so Form Feed increments the line and resets the column. When an opaque chunk ends exactly after CR and more input remains, `advanceOpaque` now sets `pendingCR` regardless of the following byte; the next advance clears it and either consumes LF as part of CRLF or processes a non-LF byte normally. Added an opaque Form Feed assertion inside the existing Lexer test group. Commits: `5cf82df`, `59657fa`, `9c61d68`. Fresh CI pending. Plan: `docs/plans/2026-12-19-lexer-form-feed-opaque-cr-increment-967.md`.
+
+
+#### Increment 967 validation correction
+
+Reviewing the committed test revealed that its Go byte-slice literal represented a literal backslash followed by `f`, not Form Feed. Corrected the fixture to the actual `\f` escape in commit `cfa8350`. The prior CI run for `9c61d68` completed with full-suite and Lexer/Parser coverage-gate failures; the corrected commit's CI is pending. This correction is tracked explicitly rather than treating the initial assertion as valid coverage.
