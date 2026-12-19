@@ -1814,3 +1814,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI result remains to be reviewed independently.
 
 - Increment 740 CI: Go CI #2562 and Runner Diagnostic #2176 failed for test commit 7a02ab2. Job steps/log URLs were unavailable and log downloads returned BlobNotFound (404); root cause unknown. No local Go validation is claimed.
+
+## 2026-12-19 — Increment 741: transitive overlapping BOS region coverage
+- [x] Added a three-view BinaryObjectSequence.Objects regression where a middle range overlaps both endpoints while endpoints are disjoint.
+- [x] Asserted shared cloned element identity across both overlap edges and independence of non-overlapping endpoint regions.
+- [x] Asserted cloned writes propagate through overlapping views without modifying caller-owned storage.
+- [x] Reused parser/parser_test.go; no additional test file or production code change.
+- [ ] gofmt, focused test, go test ./parser, full tests, race, vet, and coverage not executed; no pass is claimed.
+- [ ] CI result remains to be reviewed independently.
