@@ -8174,3 +8174,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Complete the missing-EOF dictionary fixture span so its intended parser boundary is tested.
 - [ ] Await Runner Diagnostic #2581 for the latest Parser fixture changes; full suite and coverage have not yet been confirmed.
 - Baseline Runner Diagnostic #2570: 421 top-level failures across Lexer/Object/Parser; Lexer and Parser statement coverage gates passed at 100%, but the full suite failed.
+
+### Increment 974 — follow-up BOS graph work
+
+- [x] Corrected mutual/self-cycle tests to include the explicit cycle-closing leaf node.
+- [x] Corrected repeated cyclic sibling AST depth and preserved independent subtree assertions.
+- [x] Corrected BOS resolver-order test to inspect the single top-level object beneath the BOS token wrapper.
+- [x] Replaced an invalid zero-top-level-count BOS depth fixture with a valid one-record BOS envelope.
+- [ ] Runner Diagnostic #2585 and subsequent validation runs remain queued; no fresh test-pass claim.
