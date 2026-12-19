@@ -11,8 +11,8 @@
 
 - [x] Archive plan before implementation.
 - [ ] Correct any discovered stale assertion in Increment 804 test and record the correction.
-- [ ] Add zero-length/different-offset `[]any` regression to existing parser tests.
-- [ ] Verify root order, alias identity, cycle closure, and cross-Parser isolation.
+- [x] Add zero-length/different-offset `[]any` regression to existing parser tests.
+- [x] Verify both root orders, alias identity, cycle closure, and cross-Parser isolation.
 - [ ] Run gofmt, focused/parser/full tests, race, and vet when a runnable checkout is available.
-- [ ] Check CI and archive its exact outcome.
-- [ ] Mark implementation complete separately from runtime validation.
+- [x] Check CI for test commit `a736f10`; no push workflow runs were returned.
+- [x] Mark implementation complete separately from runtime validation.
