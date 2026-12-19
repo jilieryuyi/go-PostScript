@@ -1,0 +1,16 @@
+# Increment 768 — BOS empty-reference parse failure atomicity fuzzing
+
+- [ ] Extend the existing `parser/parser_test.go` fuzz coverage; do not create a separate test file.
+- [ ] Generate a BOS object table containing multiple zero-length array references, with valid offsets at the beginning/interior/exact end and one selected invalid offset (negative or beyond end).
+- [ ] Vary the failing root position and place optional valid scalar tokens before the BOS token to exercise non-zero parser cursors.
+- [ ] Assert `Parse` returns a nil Program and the expected `SyntaxError` at the BOS token source position.
+- [ ] Assert the BOS token cursor is not advanced on partial materialization failure, composite depth is restored, and repeated `Parse` calls return the same cached error.
+- [ ] Preserve all existing empty-reference metadata and path-isolation coverage; no production change unless a defect is exposed.
+- [ ] Run gofmt, focused fuzz seeds/fuzzing, `go test ./parser`, `go test ./...`, race, and vet when a runnable environment is available; never report unexecuted checks as passed.
+- [ ] Record Actions outcomes separately. CI failures do not block the next implementation increment.
+
+## Completion
+
+- Status: planned.
+- Branch: `main`.
+- Runtime verification: pending.
