@@ -7069,3 +7069,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Rechecked CI job/artifact state: no job has started and no artifact exists.
 - [ ] Validate current-main test and coverage results after runner allocation.
 
+
+## Increment 1171 — Current-main runner evidence checkpoint
+- [x] Archived the increment plan before this checkpoint: `docs/plans/2026-12-20-current-main-runner-evidence-increment-1171.md`.
+- [x] Confirmed `main` is the repository branch and Increment 1170 remains the latest source/test checkpoint.
+- [x] Rechecked current HEAD `d1960025ef50494e6211325f1f72512905bbc9ba`: push-triggered workflow lookup returned no run; combined commit statuses returned no checks.
+- [x] Rechecked Go CI run `50544920179`: zero jobs, therefore no logs or artifacts.
+- [x] Confirmed the SyntaxError nil-receiver regression remains in `parser/parser_test.go`; Parser/Lexer tests remain grouped by module.
+- [ ] Inspect real test/race/fuzz/vet/coverage outputs after a current-main runner starts.
+- [ ] Continue Parser/Lexer changes from reproducible failures or uncovered-statement profiles; retain both 100.0% coverage gates.
+- Decision: no speculative source change in this increment; the observed blocker is missing runner execution evidence, not a code failure.
