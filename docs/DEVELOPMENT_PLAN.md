@@ -6772,3 +6772,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 - [x] Increment 971: correct gofmt alignment after CI precheck identified the formatting issue.
 - [ ] Await fresh CI execution for test and race validation.
+
+## 2026-12-19 — Increment 972
+
+- [x] Make Parser token-stream preflight rejection failure-atomic.
+- [x] Stabilize unknown token kind diagnostic punctuation.
+- [ ] Re-run full suite and resolve remaining Lexer/Parser/Object failures from Runner Diagnostic #2564.
+- [ ] Locate and fix the Go formatting check failure; do not infer the offending file without log evidence.
+- Plan: `docs/plans/2026-12-19-parser-preflight-failure-atomicity-increment-972.md`.
