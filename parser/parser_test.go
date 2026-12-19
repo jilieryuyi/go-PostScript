@@ -62,7 +62,6 @@ func TestParseNestedComposites(t *testing.T) {
 	}
 }
 
-
 func TestParseAcceptsFiniteRealBoundaries(t *testing.T) {
 	values := []struct {
 		name string
@@ -196,7 +195,6 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 	}
 }
 
-
 func TestParseRejectsMalformedStructuralTokenPayloads(t *testing.T) {
 	position := lexer.Position{Offset: 17, Line: 3, Column: 5}
 	tests := []struct {
@@ -307,7 +305,6 @@ func TestParseTokenStreamBoundaries(t *testing.T) {
 		})
 	}
 }
-
 
 func TestParseTopLevelFailureKeepsCursorAndCachedErrorStable(t *testing.T) {
 	tokens := []lexer.Token{
@@ -855,7 +852,6 @@ func TestParserCopiesInputTokens(t *testing.T) {
 	}
 }
 
-
 func FuzzParserNeverPanics(f *testing.F) {
 	for _, seed := range []string{
 		"1 /name (string) [1 2] {add} << /key 1 >>",
@@ -979,7 +975,6 @@ func FuzzParserNeverPanics(f *testing.F) {
 		}
 	})
 }
-
 
 func TestParsePreservesEmptyAndImmediatelyEvaluatedNameValues(t *testing.T) {
 	program := parseSource(t, "/ //")
@@ -1553,7 +1548,6 @@ func TestParseBinaryObjectSequenceEmptyArrayReference(t *testing.T) {
 	}
 }
 
-
 func TestParseBinaryFixedPointScaleZeroAsInteger(t *testing.T) {
 	for _, source := range [][]byte{
 		{137, 0, 0, 0, 0, 7},
@@ -1571,7 +1565,6 @@ func TestParseBinaryFixedPointScaleZeroAsInteger(t *testing.T) {
 		}
 	}
 }
-
 
 func TestParseHomogeneousArrayPreservesIntegerAndRealElementKinds(t *testing.T) {
 	tests := []struct {
@@ -1605,7 +1598,6 @@ func TestParseHomogeneousArrayPreservesIntegerAndRealElementKinds(t *testing.T) 
 		})
 	}
 }
-
 
 func TestParseBinaryObjectSequenceRejectsMalformedMetadata(t *testing.T) {
 	tests := []struct {
@@ -2148,7 +2140,6 @@ func TestParseMissingEOFReportsEndPosition(t *testing.T) {
 	}
 }
 
-
 func TestParseUnterminatedCompositesReportEndPosition(t *testing.T) {
 	for _, source := range []string{"[", "{", "<<"} {
 		t.Run(source, func(t *testing.T) {
@@ -2186,7 +2177,6 @@ func TestParseUnterminatedCompositesReportEndPosition(t *testing.T) {
 		})
 	}
 }
-
 
 func TestParseUnterminatedCompositePositionsAfterNestedContent(t *testing.T) {
 	tests := []struct {
@@ -2232,7 +2222,6 @@ func TestParseUnterminatedCompositePositionsAfterNestedContent(t *testing.T) {
 	}
 }
 
-
 func TestParseRejectsInvalidHomogeneousNumberArrayElements(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -2259,7 +2248,6 @@ func TestParseRejectsInvalidHomogeneousNumberArrayElements(t *testing.T) {
 		})
 	}
 }
-
 
 func TestParseBinaryObjectSequenceRejectsMismatchedObjectPayloadTypes(t *testing.T) {
 	tests := []struct {
@@ -2389,7 +2377,6 @@ func TestParseBinaryArraySharedReferenceExpandsIndependently(t *testing.T) {
 		}
 	}
 }
-
 
 func TestParseBinaryObjectSequencePreservesNameExecutionAttributes(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
@@ -2603,7 +2590,6 @@ func TestParseConcurrentCallsShareCachedResult(t *testing.T) {
 	}
 }
 
-
 func TestParseBinaryObjectSequenceRejectsMalformedPayloads(t *testing.T) {
 	var typedNil *lexer.BinaryObjectSequence
 	tests := []struct {
@@ -2637,7 +2623,6 @@ func TestParseBinaryObjectSequenceRejectsMalformedPayloads(t *testing.T) {
 	}
 }
 
-
 func TestParseObjectRejectsEOFDirectly(t *testing.T) {
 	p := New([]lexer.Token{{Kind: lexer.EOF}})
 	_, err := p.parseObject()
@@ -2646,7 +2631,6 @@ func TestParseObjectRejectsEOFDirectly(t *testing.T) {
 		t.Fatalf("parseObject EOF error = %#v, want unexpected EOF syntax error", err)
 	}
 }
-
 
 func TestParseBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 	payload := []byte{}
@@ -2817,7 +2801,6 @@ func TestParseEmptyHomogeneousArrayAtDepthLimit(t *testing.T) {
 		t.Fatalf("empty homogeneous array AST = %#v", program.Nodes)
 	}
 }
-
 
 func TestParseConcurrentCallsShareCachedFailure(t *testing.T) {
 	tokens, err := lexer.New([]byte("{1")).All()
@@ -3298,7 +3281,6 @@ func TestParseBinaryObjectSequencePreservesExecutableAttributes(t *testing.T) {
 	}
 }
 
-
 func TestParseEncodedSystemNamePreservesExecutableAttribute(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 12, Literal: false}},
@@ -3530,7 +3512,6 @@ func TestParseIntegratedPostScriptLexicalForms(t *testing.T) {
 	}
 }
 
-
 func TestParseBinaryEncodedSystemNameUsesLiteralAttribute(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
 		TopLevelCount: 4,
@@ -3648,7 +3629,6 @@ func TestParseRejectsEveryUnknownTokenKind(t *testing.T) {
 	}
 }
 
-
 func TestParseRejectsInvalidTokenSourceSpans(t *testing.T) {
 	position := func(offset int) lexer.Position {
 		return lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
@@ -3726,7 +3706,6 @@ func TestParseRejectsInvalidTokenSourceSpans(t *testing.T) {
 		})
 	}
 }
-
 
 func TestParseAcceptsZeroValuedSyntheticTokenSpans(t *testing.T) {
 	tokens := []lexer.Token{
@@ -4144,7 +4123,6 @@ func TestParseRejectsUnknownTokenKindPreservesPosition(t *testing.T) {
 		t.Errorf("position = %+v, want token start", syntaxErr.Position)
 	}
 }
-
 
 func TestCompositeParserEntryGuards(t *testing.T) {
 	tests := []struct {
@@ -4992,7 +4970,6 @@ func TestParsePreservesNameExecutionAndDecodedBytes(t *testing.T) {
 	}
 }
 
-
 func TestParseBinaryObjectSequenceCycleHonorsMaxDepth(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
 		TopLevelCount: 1,
@@ -5015,7 +4992,6 @@ func TestParseBinaryObjectSequenceCycleHonorsMaxDepth(t *testing.T) {
 		t.Fatalf("cycle-closing array at depth 3 should parse at max depth 3: %v", err)
 	}
 }
-
 
 func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 	t.Run("multi-node cycle is bounded by depth", func(t *testing.T) {
@@ -5245,7 +5221,6 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 		}
 	})
 }
-
 
 func TestNewDetachesMutableTokenPayloads(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
@@ -5574,7 +5549,6 @@ func TestParseAcceptsValidAtomicTokenPayloads(t *testing.T) {
 	}
 }
 
-
 func TestParseEmptyHomogeneousNumberArray(t *testing.T) {
 	tokens := []lexer.Token{
 		{
@@ -5729,7 +5703,6 @@ func TestCloneTokenValuePreservesEmptySliceCapacityAndIdentity(t *testing.T) {
 	}
 }
 
-
 func TestCloneTokenValuePreservesSharedByteSliceIdentity(t *testing.T) {
 	backing := []byte{3, 5, 8, 13}
 	shared := backing[:2]
@@ -5763,7 +5736,6 @@ func TestCloneTokenValuePreservesSharedByteSliceIdentity(t *testing.T) {
 		t.Fatalf("shared byte-slice clone views no longer alias: %v / %v", first, second)
 	}
 }
-
 
 func TestCloneTokenValuePreservesPrefixViewsOfSharedBacking(t *testing.T) {
 	t.Run("interface slice", func(t *testing.T) {
@@ -5817,7 +5789,6 @@ func TestCloneTokenValuePreservesPrefixViewsOfSharedBacking(t *testing.T) {
 	})
 }
 
-
 func TestCloneTokenValuePreservesContainedOverlappingSliceViews(t *testing.T) {
 	t.Run("interface slice", func(t *testing.T) {
 		backing := []any{"zero", "one", "two", "three", "four"}
@@ -5866,7 +5837,6 @@ func TestCloneTokenValuePreservesContainedOverlappingSliceViews(t *testing.T) {
 	})
 }
 
-
 func TestCloneTokenValuePreservesByteSliceIdentityAcrossBinarySequence(t *testing.T) {
 	backing := []byte{17, 19, 23, 29}
 	shared := backing[:2]
@@ -5903,7 +5873,6 @@ func TestCloneTokenValuePreservesByteSliceIdentityAcrossBinarySequence(t *testin
 		t.Fatalf("cross-container cloned aliases diverged: top=%v nested=%v", clonedTop, clonedNested)
 	}
 }
-
 
 func TestNewPreservesSharedByteSliceAcrossTokenValues(t *testing.T) {
 	backing := []byte{31, 37, 41, 43}
@@ -6838,7 +6807,6 @@ func TestParseDictionaryPreconditionErrors(t *testing.T) {
 	}
 }
 
-
 func TestBinaryObjectNodeAcceptsResolvedSystemNames(t *testing.T) {
 	tests := []struct {
 		name string
@@ -7069,7 +7037,6 @@ func TestBinaryObjectNodeRejectsInvalidArrayReferenceRanges(t *testing.T) {
 	}
 }
 
-
 func TestBinaryObjectNodeExecutableAttributeMatrix(t *testing.T) {
 	position := lexer.Position{Offset: 21, Line: 4, Column: 2}
 	tests := []struct {
@@ -7116,7 +7083,6 @@ func TestBinaryObjectNodeExecutableAttributeMatrix(t *testing.T) {
 	}
 }
 
-
 func TestValidateAtomPayloadRejectsEveryStringBackedKind(t *testing.T) {
 	kinds := []lexer.Kind{
 		lexer.Name,
@@ -7150,7 +7116,6 @@ func TestValidateAtomPayloadAcceptsEmptyStringValues(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCompositeDepthIsRestoredAfterEveryExit(t *testing.T) {
 	tests := []struct {
@@ -7234,7 +7199,6 @@ func TestCompositeDepthIsRestoredAfterEveryExit(t *testing.T) {
 	}
 }
 
-
 func TestParserInternalBoundaryHelpersRejectNegativeCursor(t *testing.T) {
 	last := lexer.Token{
 		Kind:  lexer.Integer,
@@ -7250,7 +7214,6 @@ func TestParserInternalBoundaryHelpersRejectNegativeCursor(t *testing.T) {
 		t.Fatalf("endPosition() at negative cursor = %+v, want final token end %+v", got, last.End)
 	}
 }
-
 
 func TestParseObjectPreservesCursorOnInvalidAtomicPayloads(t *testing.T) {
 	position := lexer.Position{Offset: 19, Line: 3, Column: 7}
@@ -7385,7 +7348,6 @@ func TestParseObjectAdvancesCursorAfterValidArrayPayloads(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCompositeParsersRollbackCursorOnFailure(t *testing.T) {
 	tests := []struct {
@@ -7809,7 +7771,6 @@ func TestNewPreservesOverlappingViewsAcrossTokenPayloads(t *testing.T) {
 	})
 }
 
-
 func TestCompositeParserDepthGuardsDoNotAdvanceCursor(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -7869,7 +7830,6 @@ func TestCompositeParserDepthGuardsDoNotAdvanceCursor(t *testing.T) {
 		})
 	}
 }
-
 
 func TestCloneTokenValueNilAndZeroCapacityPayloads(t *testing.T) {
 	t.Run("nil interface slice", func(t *testing.T) {
@@ -8051,7 +8011,6 @@ func TestCloneTokenValueMergesTransitiveOverlappingSliceRegions(t *testing.T) {
 	})
 }
 
-
 func TestCloneTokenValueDiscoversPayloadsInBinaryObjectCapacityTail(t *testing.T) {
 	backing := []byte{7, 8, 9, 10}
 	shared := backing[1:3]
@@ -8087,7 +8046,6 @@ func TestCloneTokenValueDiscoversPayloadsInBinaryObjectCapacityTail(t *testing.T
 		t.Fatalf("shared clone mutation not visible across capacity tail: top=%v tail=%v", clonedTop, clonedTail)
 	}
 }
-
 
 func TestCloneTokenValueDiscoversAnyPayloadsInBinaryObjectCapacityTail(t *testing.T) {
 	backing := []any{"zero", "one", "two", "three"}
@@ -8125,7 +8083,6 @@ func TestCloneTokenValueDiscoversAnyPayloadsInBinaryObjectCapacityTail(t *testin
 	}
 }
 
-
 func TestParseBinaryObjectSequenceUsesDeclaredTopLevelCount(t *testing.T) {
 	seq := &lexer.BinaryObjectSequence{
 		TopLevelCount: 1,
@@ -8157,7 +8114,6 @@ func TestParseBinaryObjectSequenceUsesDeclaredTopLevelCount(t *testing.T) {
 		t.Fatalf("object-table tail leaked into top-level AST: %#v", root.Children)
 	}
 }
-
 
 func TestParseBinaryObjectSequenceValidatesOnlyMaterializedRecords(t *testing.T) {
 	tests := []struct {
@@ -8453,7 +8409,6 @@ func TestCloneTokenValueWithoutSliceRegionRegistry(t *testing.T) {
 	})
 }
 
-
 func TestParseBinaryObjectSequencePreservesSourceSpanAcrossMaterializedGraph(t *testing.T) {
 	start := lexer.Position{Offset: 17, Line: 3, Column: 5}
 	end := lexer.Position{Offset: 29, Line: 3, Column: 17}
@@ -8503,7 +8458,6 @@ func TestParseBinaryObjectSequencePreservesSourceSpanAcrossMaterializedGraph(t *
 		}
 	}
 }
-
 
 func TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure(t *testing.T) {
 	position := lexer.Position{Offset: 23, Line: 4, Column: 8}
@@ -8570,8 +8524,6 @@ func TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure(t *tes
 		})
 	}
 }
-
-
 
 func TestParseRejectsNonZeroWidthEOFBeforeConsumption(t *testing.T) {
 	start := lexer.Position{Offset: 8, Line: 2, Column: 3}
@@ -8684,7 +8636,6 @@ func TestParseRejectsTokensAfterEOFAtEOFPosition(t *testing.T) {
 	}
 }
 
-
 func TestNewDetachesTokenSliceAndTokenMetadata(t *testing.T) {
 	valuePosition := lexer.Position{Offset: 3, Line: 1, Column: 4}
 	eofPosition := lexer.Position{Offset: 4, Line: 1, Column: 5}
@@ -8717,7 +8668,6 @@ func TestNewDetachesTokenSliceAndTokenMetadata(t *testing.T) {
 		t.Errorf("parsed token metadata = text %q, start %+v, end %+v; want original metadata", node.Token.Text, node.Token.Start, node.Token.End)
 	}
 }
-
 
 func TestParserCurrentAndEndPositionBoundaries(t *testing.T) {
 	position := lexer.Position{Offset: 2, Line: 1, Column: 3}
@@ -10776,7 +10726,6 @@ func TestBinaryObjectNodeRejectsExtremeArrayReferenceRangesWithoutOverflow(t *te
 	}
 }
 
-
 func TestParseBinaryObjectSequenceRejectsExtremeTopLevelCounts(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
 	minInt := -maxInt - 1
@@ -11504,7 +11453,6 @@ func TestParseBOSEmptyCharacterObjectsAtDataBoundaryEndToEnd(t *testing.T) {
 		})
 	}
 }
-
 
 func TestParseBOSSharedCharacterStorageEndToEnd(t *testing.T) {
 	encodings := []struct {
@@ -14446,7 +14394,6 @@ func TestNewWithMaxDepthNonPositiveUsesDefaultBoundary(t *testing.T) {
 	}
 }
 
-
 func FuzzParseSourcePublicAPIParity(f *testing.F) {
 	for _, seed := range [][]byte{
 		{},
@@ -14558,7 +14505,6 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		}
 	})
 }
-
 
 func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 	f.Add([]byte{3, 1, 0, 0, 0, 1, 6, 1, 0, 0, 0, 2})
@@ -14694,7 +14640,6 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 		}
 	})
 }
-
 
 func TestParseConcurrentCallsShareCachedResultAndError(t *testing.T) {
 	const callers = 32
@@ -28993,7 +28938,6 @@ func TestParseDecimalExponentSourceToAST(t *testing.T) {
 	}
 }
 
-
 func TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics(t *testing.T) {
 	t.Run("malformed numeric-like spellings remain executable names", func(t *testing.T) {
 		for _, source := range []string{"1e", "1e+", "1e-", "1E++2", "1e2x"} {
@@ -29029,7 +28973,6 @@ func TestParseDecimalExponentMalformedNamesAndOverflowDiagnostics(t *testing.T) 
 		}
 	})
 }
-
 
 func TestParseNumericTokenClassesInsideCompositeObjects(t *testing.T) {
 	program, err := ParseSource([]byte("[7 1.5 2e2 /3e2 4e] { -5e-1 /-5e-1 } << /n 6e1 7e2 >>"))
@@ -29079,7 +29022,6 @@ func TestParseNumericTokenClassesInsideCompositeObjects(t *testing.T) {
 	assertAtom(dictionary, 1, lexer.Real, "6e1", float64(60), false)
 	assertAtom(dictionary, 2, lexer.Real, "7e2", float64(700), false)
 }
-
 
 func TestParseExponentOperandsPreserveCompositeDelimiterDiagnostics(t *testing.T) {
 	tests := []struct {
@@ -29142,7 +29084,6 @@ func TestParseExponentOperandsPreserveCompositeDelimiterDiagnostics(t *testing.T
 		})
 	}
 }
-
 
 func TestParseMixedNestedCompositeDepthBoundaries(t *testing.T) {
 	lexTokens := func(t *testing.T, source string) []lexer.Token {
@@ -29224,7 +29165,6 @@ func TestParseMixedNestedCompositeDepthBoundaries(t *testing.T) {
 	})
 }
 
-
 func TestParseDefaultCompositeNestingDepthBoundary(t *testing.T) {
 	t.Run("default-limit-depth-parses", func(t *testing.T) {
 		const depth = 256
@@ -29265,7 +29205,6 @@ func TestParseDefaultCompositeNestingDepthBoundary(t *testing.T) {
 		}
 	})
 }
-
 
 func TestParseNestedCompositeTriviaPreservesSourceSpans(t *testing.T) {
 	source := "[ % outer\r\n\t{ % procedure\n  << /k\t[42] >> } ]"
@@ -29355,7 +29294,6 @@ func TestParseNestedCompositeTriviaPreservesSourceSpans(t *testing.T) {
 	}
 	assertSpan(value, "42", 0)
 }
-
 
 func TestParseEmptyNestedCompositeStructures(t *testing.T) {
 	source := "[ ] { } << >> [ { << >> } ] << /a [] /b {} /c << >> >>"
@@ -29494,7 +29432,6 @@ func TestParseNestedCompositeEOFDiagnostics(t *testing.T) {
 	}
 }
 
-
 func TestParseStringPayloadDelimitersDoNotAffectCompositeStructure(t *testing.T) {
 	source := `[( [] {} << >> % not a comment (nested (inner)) \(escaped\) \\ tail )]`
 	program, err := ParseSource([]byte(source))
@@ -29569,7 +29506,6 @@ func TestParseAdjacentCompositeAndNameTokenBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestParseNameExecutionAttributesInNestedContexts(t *testing.T) {
 	source := `{add//system/literal}<< /op add /lit /add /imm //add >>`
 	program, err := ParseSource([]byte(source))
@@ -29629,7 +29565,6 @@ func TestParseNameExecutionAttributesInNestedContexts(t *testing.T) {
 		}
 	}
 }
-
 
 func TestParseEscapedAndEmptyNamesPreserveTokenIdentity(t *testing.T) {
 	source := `[/A#20B /#23 /#2F //A#2FB A#20B / //]`
@@ -29698,7 +29633,6 @@ func TestParseMalformedNameEscapePropagatesLexerPosition(t *testing.T) {
 	}
 }
 
-
 func TestParseDictionaryEscapedNamesInNestedValues(t *testing.T) {
 	source := `<< /A#20B /value /#3C#3C /#23 /nested [ /#2F ] /proc { A#20B } >>`
 	program, err := ParseSource([]byte(source))
@@ -29753,7 +29687,6 @@ func TestParseDictionaryEscapedNamesInNestedValues(t *testing.T) {
 		t.Errorf("nested procedure name = %#v, want executable escaped name", executableName)
 	}
 }
-
 
 func TestParseMultibyteAndMixedEscapedNameBytes(t *testing.T) {
 	source := `[/caf#C3#A9 //caf#c3#a9 caf#C3#A9 /pre#20mid#2fpost#23]`
@@ -29838,7 +29771,6 @@ func TestParseEscapedNameDelimitersRemainWithinNestedNames(t *testing.T) {
 		t.Errorf("procedure name = %#v, want executable escaped-percent name", executable)
 	}
 }
-
 
 func TestParseEscapedNameSourceSpansAcrossLineEndings(t *testing.T) {
 	source := "% header\r\n/a#20b\n//caf#C3#A9\r{ /x#2Fy }"
@@ -29936,7 +29868,6 @@ func TestParseMalformedEscapedNameReportsPositionAfterMixedLineEndings(t *testin
 		t.Errorf("LexError message = %q, want malformed hexadecimal name escape", lexErr.Message)
 	}
 }
-
 
 func TestParseEmptyNameBoundariesAcrossDelimitersAndComments(t *testing.T) {
 	source := "[/ /] //\n{ /%comment\n// [/] }"
@@ -31428,7 +31359,6 @@ func TestParseEncodedNameRejectsMalformedPayloadBeforeResolver(t *testing.T) {
 	}
 }
 
-
 func TestParsePreflightsEOFFraming(t *testing.T) {
 	start := lexer.Position{Offset: 0, Line: 1, Column: 1}
 	end := lexer.Position{Offset: 1, Line: 1, Column: 2}
@@ -31536,7 +31466,6 @@ func TestParseRejectsMissingEOFBeforeResolverCallbacks(t *testing.T) {
 	}
 }
 
-
 func TestParseRejectsUnknownTokenKindsDuringPreflight(t *testing.T) {
 	position := lexer.Position{Offset: 4, Line: 1, Column: 5}
 	tests := []struct {
@@ -31606,7 +31535,6 @@ func TestParseKeepsDeclaredIllegalKindAsSyntaxError(t *testing.T) {
 		t.Fatalf("Parse() error = %#v, want declared Illegal token syntax error", err)
 	}
 }
-
 
 func TestParseBinaryObjectSequenceValidatesOptionalEnvelopeMetadata(t *testing.T) {
 	position := lexer.Position{Offset: 3, Line: 1, Column: 4}
@@ -31700,7 +31628,6 @@ func TestParseBinaryObjectSequenceAcceptsUnspecifiedAndValidEnvelopeMetadata(t *
 	}
 }
 
-
 func TestParseBinaryObjectSequenceChecksDeclaredSizeAgainstSourceSpan(t *testing.T) {
 	start := lexer.Position{Offset: 5, Line: 1, Column: 6}
 	tests := []struct {
@@ -31745,7 +31672,6 @@ func TestParseBinaryObjectSequenceChecksDeclaredSizeAgainstSourceSpan(t *testing
 		})
 	}
 }
-
 
 func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 	tests := []struct {
@@ -31837,7 +31763,6 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 	}
 }
 
-
 func TestParseBinaryObjectSequenceEmptyArrayReferenceBoundaries(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -31895,7 +31820,6 @@ func TestParseBinaryObjectSequenceEmptyArrayReferenceBoundaries(t *testing.T) {
 		})
 	}
 }
-
 
 func TestParseBinaryObjectSequenceSharedSubgraphDepthUsesEveryPath(t *testing.T) {
 	position := lexer.Position{Offset: 40, Line: 4, Column: 1}
@@ -31962,7 +31886,6 @@ func TestParseBinaryObjectSequenceSharedSubgraphDepthUsesEveryPath(t *testing.T)
 	})
 }
 
-
 func TestParseBinaryObjectSequenceExpansionBudgetStopsSharedDAG(t *testing.T) {
 	const levels = 21
 	objects := make([]lexer.BinaryObject, 1+2*levels+2)
@@ -32017,7 +31940,6 @@ func TestParseBinaryObjectSequenceExpansionBudgetStopsSharedDAG(t *testing.T) {
 	}
 }
 
-
 func TestBinaryObjectMaterializationBudgetExactBoundary(t *testing.T) {
 	position := lexer.Position{Offset: 90, Line: 9, Column: 1}
 	seq := &lexer.BinaryObjectSequence{
@@ -32044,7 +31966,6 @@ func TestBinaryObjectMaterializationBudgetExactBoundary(t *testing.T) {
 		t.Errorf("node budget counter after rejected node = %d, want unchanged %d", nodes, maxBinaryMaterializedNodes)
 	}
 }
-
 
 func TestParseBinaryObjectSequenceSharesExpansionBudgetAcrossRoots(t *testing.T) {
 	const levels = 18
@@ -32102,7 +32023,6 @@ func TestParseBinaryObjectSequenceSharesExpansionBudgetAcrossRoots(t *testing.T)
 	}
 }
 
-
 func TestBinaryObjectMaterializationBudgetCountsCycleClosuresAcrossRoots(t *testing.T) {
 	position := lexer.Position{Offset: 92, Line: 9, Column: 3}
 	seq := &lexer.BinaryObjectSequence{
@@ -32139,7 +32059,6 @@ func TestBinaryObjectMaterializationBudgetCountsCycleClosuresAcrossRoots(t *test
 		t.Errorf("aggregate materialized node count = %d, want 4 including both cycle closures", nodes)
 	}
 }
-
 
 func TestBinaryObjectCycleClosureDepthBoundaryAndRollback(t *testing.T) {
 	position := lexer.Position{Offset: 93, Line: 9, Column: 4}
@@ -32192,7 +32111,6 @@ func TestBinaryObjectCycleClosureDepthBoundaryAndRollback(t *testing.T) {
 		}
 	})
 }
-
 
 func TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots(t *testing.T) {
 	position := lexer.Position{Offset: 94, Line: 9, Column: 5}
@@ -32255,7 +32173,6 @@ func TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots(t *testing.T) 
 		t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
-
 
 func TestParseBinaryObjectSequenceSharedMultipleCyclesPreservesResolverMisses(t *testing.T) {
 	position := lexer.Position{Offset: 95, Line: 9, Column: 6}
@@ -32331,7 +32248,6 @@ func TestParseBinaryObjectSequenceSharedMultipleCyclesPreservesResolverMisses(t 
 		t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
-
 
 func TestParseBinaryObjectSequenceNestedSharedCycleMixedResolverDepthPaths(t *testing.T) {
 	position := lexer.Position{Offset: 920, Line: 92, Column: 1}
@@ -32454,7 +32370,6 @@ func TestParseBinaryObjectSequenceNestedSharedCycleMixedResolverDepthPaths(t *te
 	})
 }
 
-
 func TestParseBinaryObjectSequenceCycleClosuresConsumeSharedPreflightBudget(t *testing.T) {
 	const levels = 17
 	// Two roots share a compact DAG. Every array in a level expands the same
@@ -32531,7 +32446,6 @@ func TestParseBinaryObjectSequenceCycleClosuresConsumeSharedPreflightBudget(t *t
 	}
 }
 
-
 func TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary(t *testing.T) {
 	position := lexer.Position{Offset: 922, Line: 92, Column: 3}
 	seq := &lexer.BinaryObjectSequence{
@@ -32577,7 +32491,6 @@ func TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary(t *t
 		}
 	})
 }
-
 
 func TestParseAcceptsMinimumCrossLineOffsetDeltas(t *testing.T) {
 	t.Run("within-token minimum across multiple lines", func(t *testing.T) {
@@ -32640,7 +32553,6 @@ func TestParseAcceptsMinimumCrossLineOffsetDeltas(t *testing.T) {
 		}
 	})
 }
-
 
 func TestParseEOFPositionFollowsTrailingTrivia(t *testing.T) {
 	tests := []struct {
@@ -32710,7 +32622,6 @@ func TestParseEOFPositionFollowsTrailingTrivia(t *testing.T) {
 		})
 	}
 }
-
 
 func TestParseEmptyDictionaryTriviaPreservesDelimiterAndRootBoundaries(t *testing.T) {
 	tests := []struct {
@@ -32801,7 +32712,6 @@ func TestParseEmptyDictionaryTriviaPreservesDelimiterAndRootBoundaries(t *testin
 	}
 }
 
-
 func TestParseEmptyProcedureTriviaPreservesDelimiterAndRootBoundaries(t *testing.T) {
 	tests := []struct {
 		name           string
@@ -32890,7 +32800,6 @@ func TestParseEmptyProcedureTriviaPreservesDelimiterAndRootBoundaries(t *testing
 		})
 	}
 }
-
 
 func TestParseMixedEmptyCompositeSourceSpansAcrossNesting(t *testing.T) {
 	source := "5 [ {} << >> ] { [] << >> } 9"
@@ -32985,7 +32894,6 @@ func TestParseMixedEmptyCompositeSourceSpansAcrossNesting(t *testing.T) {
 	}
 }
 
-
 func TestParseMixedCompositeNestingLimitReportsDeepestOpeningAndRollsBack(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -33067,7 +32975,6 @@ func TestParseMixedCompositeNestingLimitReportsDeepestOpeningAndRollsBack(t *tes
 	}
 }
 
-
 func TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -33142,7 +33049,6 @@ func TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback(t *testing
 		})
 	}
 }
-
 
 func TestParseValidRootsThenExtraTopLevelClosersPreserveFailureBoundary(t *testing.T) {
 	tests := []struct {
@@ -33236,7 +33142,6 @@ func TestParseValidRootsThenExtraTopLevelClosersPreserveFailureBoundary(t *testi
 	}
 }
 
-
 func TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -33328,7 +33233,6 @@ func TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots(t *testing.T) {
 		})
 	}
 }
-
 
 func TestParseNestedFirstMismatchedCloserWinsAndRollsBack(t *testing.T) {
 	tests := []struct {
