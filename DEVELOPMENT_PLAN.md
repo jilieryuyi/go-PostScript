@@ -3981,3 +3981,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [x] Inspect CI for test commit `e14312f7f2b95631197adb7356d955d3ffb1e1de`: Go CI #3131 (`50518452187`) is pending with zero jobs allocated; Runner Diagnostic #2745 (`50518452161`) has one validation job queued without steps/logs.
 - Plan archive commit: `85169cbdc12698d5829d9117a52781595bcc1386`.
+
+
+### 2026-12-20 — Increment 1046: BOS mid-resolution panic and partial-AST isolation
+- [x] Inspect BOS panic caching, nested BOS rollback tests, and parser preflight/materialization flow.
+- [x] Archive `docs/plans/2026-12-20-parser-bos-mid-resolution-panic-increment-1046.md` before implementation.
+- [ ] Add mid-BOS panic/partial-Program regression to existing `parser/parser_test.go`; no new file.
+- [ ] Verify callback order, nil Program, cached panic error, exactly-once callbacks, and depth restoration.
+- [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
+- [ ] Inspect CI jobs/logs and record exact status.
+- Plan archive commit: `9d374d1b17900c51f4d68a22985dc1993faf3038`.
