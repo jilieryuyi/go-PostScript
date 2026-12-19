@@ -222,14 +222,15 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 			continue
 		}
 		if end > lastEnd {
+			oldCapacity := last.capacity
 			newCapacity := int((end - last.pointer) / elementSize)
 			expanded := make([]any, newCapacity)
 			copy(expanded, last.source)
+			sourceOffset := int((lastEnd - view.pointer) / elementSize)
+			copy(expanded[oldCapacity:], view.source[sourceOffset:])
 			last.source = expanded
 			last.capacity = newCapacity
 		}
-		offset := int((view.pointer - last.pointer) / elementSize)
-		copy(last.source[offset:offset+view.capacity], view.source)
 	}
 	for i := range anyRegions {
 		anyRegions[i].clone = make([]any, anyRegions[i].capacity)
@@ -252,14 +253,15 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 			continue
 		}
 		if end > lastEnd {
+			oldCapacity := last.capacity
 			newCapacity := int(end - last.pointer)
 			expanded := make([]byte, newCapacity)
 			copy(expanded, last.source)
+			sourceOffset := int(lastEnd - view.pointer)
+			copy(expanded[oldCapacity:], view.source[sourceOffset:])
 			last.source = expanded
 			last.capacity = newCapacity
 		}
-		offset := int(view.pointer - last.pointer)
-		copy(last.source[offset:offset+view.capacity], view.source)
 	}
 	for i := range byteRegions {
 		byteRegions[i].clone = make([]byte, byteRegions[i].capacity)
@@ -284,14 +286,15 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 			continue
 		}
 		if end > lastEnd {
+			oldCapacity := last.capacity
 			newCapacity := int((end - last.pointer) / objectSize)
 			expanded := make([]lexer.BinaryObject, newCapacity)
 			copy(expanded, last.source)
+			sourceOffset := int((lastEnd - view.pointer) / objectSize)
+			copy(expanded[oldCapacity:], view.source[sourceOffset:])
 			last.source = expanded
 			last.capacity = newCapacity
 		}
-		offset := int((view.pointer - last.pointer) / objectSize)
-		copy(last.source[offset:offset+view.capacity], view.source)
 	}
 	for i := range objectRegions {
 		objectRegions[i].clone = make([]lexer.BinaryObject, objectRegions[i].capacity)
