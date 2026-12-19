@@ -405,3 +405,9 @@
 
 
 - Increment 1104 CI recheck: Go CI #3211 (run `50530498540`) pending with no jobs; Runner Diagnostic #2825 (run `50530498530`) has validation job `155915687911` queued without steps/logs. Go CI #3210 was cancelled after the newer test commit superseded it. No test/race/fuzz/coverage/vet pass is claimed.
+
+## 2026-12-20 — Increment 1105: Shared target at different depths
+- Inspected existing shared deep mixed-outcome and shared-cycle different-depth tests.
+- Confirmed the same-index miss-then-hit case across different nesting depths is not directly covered.
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-shared-target-depth-miss-hit-increment-1105.md`.
+- Test implementation and CI validation remain pending.
