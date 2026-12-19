@@ -5005,3 +5005,4 @@
 - The test documents that Execute does not roll back all successful operand operations from earlier operators when a later operator fails. Interpreter reuse is also covered.
 - No production code change or new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-partial-operand-effects-on-failure-increment-518.md`.
+- Increment 518 CI: Go CI Run 50415303875 and Runner Diagnostic Run 50415303933 both failed. Job step lists were unavailable (`steps=null`); log downloads returned `BlobNotFound`. Root cause unknown. CI failure does not block the next increment.
