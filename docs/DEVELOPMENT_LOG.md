@@ -7534,3 +7534,8 @@ CI coverage artifact identified four uncovered Lexer blocks. Removed the redunda
 #### Increment 968 follow-up — final Lexer coverage branch
 
 The uploaded coverage profile for `d3085a0` showed exactly one uncovered Lexer block: the error branch around `decodeHexString` inside `scanHexString`. Since every source digit is checked with `isHex` before decoding and the destination size is derived from the validated input length, this was unreachable through the public scanner. Removed the redundant error-return path and decode helper; direct byte decoding now follows the existing lexical validation. Added scanner tests for valid hex, odd-digit zero-padding, and invalid-digit rejection, while retaining the EOF advancement test. Commits: `ad173a9`, `52819a6`. Fresh CI validation pending.
+
+
+#### Lexer validation correction — Increment 967/968
+
+CI evidence showed the first Form Feed change incorrectly advanced physical line numbers and the first opaque-CR change marked pending state even when the next byte was not LF. Existing invariant tests establish that Form Feed ends comments and separates tokens while retaining same-line position, and pendingCR represents only a split CRLF. Reverted those incorrect semantics and updated the conflicting expectations in the existing test file. The first coverage-closure edit also removed `hexDecode`, which existing unit tests call directly; restored that helper while keeping the unreachable scanner-level error branch removed. Corrected the one extra blank line flagged by gofmt. Relevant commits: `8c9cd76`, `efe4e71`, `2e8c428`, `8904b78`, `6c30b1e`, `f8ab7f7`, `4e21e07`, `844ca0a`, `dfbc1a6`, `7cf2993`. Fresh CI pending; no passing claim.
