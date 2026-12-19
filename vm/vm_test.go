@@ -13411,3 +13411,81 @@ func TestExecuteKeepsEarlierOperatorResultsWhenLaterOperatorFails(t *testing.T) 
 		t.Fatalf("reused interpreter result = %#v, %v; want 518", got, err)
 	}
 }
+
+// TestExecuteDoesNotRollbackDictionaryContentsAfterLaterOperatorFailure
+// documents that Execute restores dictionary-stack structure, not mutations
+// made to dictionary objects by earlier successful operators.
+func TestExecuteDoesNotRollbackDictionaryContentsAfterLaterOperatorFailure(t *testing.T) {
+	operatorErr := errors.New("increment 519 deliberate later failure")
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-519-fail", func(*ExecutionContext) error {
+		return operatorErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name       string
+		initial    *object.Object
+		wantBefore *object.Object
+		wantAfter  object.Object
+	}{
+		{
+			name:      "new entry remains",
+			wantAfter: object.Object{Kind: object.IntegerKind, Value: int64(519)},
+		},
+		{
+			name:       "overwritten value remains",
+			initial:    &object.Object{Kind: object.IntegerKind, Value: int64(1)},
+			wantBefore: &object.Object{Kind: object.IntegerKind, Value: int64(1)},
+			wantAfter:  object.Object{Kind: object.IntegerKind, Value: int64(519)},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 30)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			key := object.Object{Kind: object.LiteralNameKind, Value: "increment-519-key"}
+			if tt.initial != nil {
+				if err := context.UserDictionary.Put(key, *tt.initial); err != nil {
+					t.Fatal(err)
+				}
+			}
+			beforeEntries := context.UserDictionary.Entries()
+			originalDictionaryStack := context.DictionaryStack
+			originalStackEntries := append([]*object.Dictionary(nil), originalDictionaryStack.values...)
+
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.LiteralNameKind, Value: "increment-519-key"},
+				{Kind: object.IntegerKind, Value: int64(519)},
+				{Kind: object.OperatorKind, Value: "def"},
+				{Kind: object.OperatorKind, Value: "increment-519-fail"},
+			}})
+			if !errors.Is(err, operatorErr) {
+				t.Fatalf("Execute error = %v, want deliberate operator error %v", err, operatorErr)
+			}
+			if context.DictionaryStack != originalDictionaryStack || !reflect.DeepEqual(originalDictionaryStack.values, originalStackEntries) {
+				t.Fatal("dictionary-stack structure was not restored")
+			}
+			got, found, err := context.UserDictionary.Get(key)
+			if err != nil || !found || !reflect.DeepEqual(got, tt.wantAfter) {
+				t.Fatalf("userdict value after failure = %#v found=%v err=%v, want %#v", got, found, err, tt.wantAfter)
+			}
+			if tt.wantBefore != nil && (len(beforeEntries) != 1 || !reflect.DeepEqual(beforeEntries[0].Value, *tt.wantBefore)) {
+				t.Fatalf("test setup before def = %#v, want prior value %#v", beforeEntries, *tt.wantBefore)
+			}
+			if tt.wantBefore == nil && len(beforeEntries) != 0 {
+				t.Fatalf("test setup before def has %d entries, want none", len(beforeEntries))
+			}
+		})
+	}
+}
