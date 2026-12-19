@@ -1,0 +1,28 @@
+# Increment 916 — BOS cycle-closure budget accounting across roots
+
+Date: 2026-12-19
+Branch: main
+Module: parser
+
+## Goal
+Lock down the materialization budget semantics for cycle-closing array nodes when multiple top-level roots are expanded with one shared counter.
+
+## Scope
+- Add a focused regression to the existing `parser/parser_test.go`.
+- Build two independent self-referential BOS array roots.
+- Materialize both roots with one shared path map and one shared node counter, matching the Parse implementation's traversal pattern.
+- Assert each cycle-closing reference is materialized as a finite empty-child array node and is charged to the shared budget.
+- Keep tests for the Parser module grouped; do not create another test file.
+
+## Acceptance
+- [ ] Plan archived before implementation.
+- [ ] Both roots materialize successfully and independently.
+- [ ] Each root and its cycle-closing node consumes one budget unit; aggregate counter is exactly four.
+- [ ] Cycle closure remains finite and does not leak path state into the next root.
+- [ ] Test remains in `parser/parser_test.go`; no production code or extra test file unless the regression reveals a defect.
+- [ ] Record local runtime validation and CI outcome honestly; CI failure does not block the next independent increment.
+
+## Validation
+- Attempt focused Parser test and `go test ./...` when Go execution is available.
+- Record unavailable local tooling distinctly from test failure.
+- Inspect the push workflow; do not infer a source-code failure when jobs expose no steps/logs.
