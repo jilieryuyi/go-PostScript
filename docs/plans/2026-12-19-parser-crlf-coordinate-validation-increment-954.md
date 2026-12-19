@@ -19,9 +19,9 @@ CI #2509 (commit `df6fad2`) shows `FuzzParseSourceBOSOpaquePayloadLineEndingPosi
 
 - [x] Inspect CI #2509 diagnostics and trace the CRLF split-boundary behavior through Lexer opaque advancement and Parser coordinate validation.
 - [x] Archive plan before implementation.
-- [ ] Adjust the Parser same-line coordinate delta validation for exactly one CRLF continuation byte.
-- [ ] Add/extend a focused regression in existing `parser/parser_test.go`.
-- [ ] Update plan/status/log and inspect next CI.
+- [x] Updated `validateOffsetCoordinateDelta` to accept the one-byte CRLF continuation gap (offset delta = column delta + 1), while retaining the strict check for other mismatches.
+- [x] Added a focused `CRLF continuation across token boundary` subtest to the existing Parser source-coordinate test group.
+- [x] Updated development plan/status/log; CI is triggered by the production and regression-test commits.
 
 ## Acceptance
 
