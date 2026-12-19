@@ -13029,7 +13029,7 @@ func TestParseSourceWithSystemNameResolverSharedNestedBOSReference(t *testing.T)
 	payload = append(payload, bosParserObject(9, 2, 24, false)...) // record 1 -> records 3 and 4
 	payload = append(payload, bosParserObject(9, 2, 24, false)...) // record 2 -> records 3 and 4
 	type3 := bosParserObject(3, 0xffff, 77, false)
-	type3[1] = 1
+	type3[0] |= 0x80
 	payload = append(payload, type3...)
 	payload = append(payload, bosParserObject(6, 0xffff, 78, false)...)
 	source := []byte{128, 1, 0, 0}
@@ -13156,14 +13156,14 @@ func TestParseSourceBOSInsideProcedurePreservesSiblingOrder(t *testing.T) {
 	source := append([]byte("{ /before "), byte(128), 1, 0, 28)
 	source = append(source, bosParserObject(9, 2, 8, false)...)
 	type3 := bosParserObject(3, ^uint16(0), 71, false)
-	type3[1] = 1
+	type3[0] |= 0x80
 	source = append(source, type3...)
 	source = append(source, bosParserObject(6, ^uint16(0), 72, false)...)
 	source = append(source, []byte(" /middle ")...)
 	source = append(source, []byte{128, 1, 0, 28}...)
 	source = append(source, bosParserObject(9, 2, 8, false)...)
 	type3 = bosParserObject(3, ^uint16(0), 73, false)
-	type3[1] = 1
+	type3[0] |= 0x80
 	source = append(source, type3...)
 	source = append(source, bosParserObject(6, ^uint16(0), 74, false)...)
 	source = append(source, []byte(" /after 9 }")...)
@@ -13274,7 +13274,7 @@ func TestParseSourceBOSInsideNestedDictionaryArrayProcedure(t *testing.T) {
 	source := append([]byte("<< /outer [ { /before "), byte(128), 1, 0, 28)
 	source = append(source, bosParserObject(9, 2, 8, false)...)
 	type3 := bosParserObject(3, ^uint16(0), 81, false)
-	type3[1] = 1
+	type3[0] |= 0x80
 	source = append(source, type3...)
 	source = append(source, bosParserObject(6, ^uint16(0), 82, false)...)
 	source = append(source, []byte(" /after } ] /tail 9 >>")...)
@@ -13338,7 +13338,7 @@ func TestParseSourceBOSInsideNestedDictionaryArrayProcedure(t *testing.T) {
 func TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder(t *testing.T) {
 	source := append([]byte("[ { /dict << /value "), byte(128), 1, 0, 12)
 	type3 := bosParserObject(3, ^uint16(0), 91, false)
-	type3[1] = 1
+	type3[0] |= 0x80
 	source = append(source, type3...)
 	source = append(source, []byte(" >> } << /array [ { ")...)
 	source = append(source, []byte{128, 1, 0, 12}...)
