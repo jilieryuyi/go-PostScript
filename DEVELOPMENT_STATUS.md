@@ -1448,3 +1448,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Correction commit: `11ca32ce7c69bb1f32ed4c5bf0c53fa40dee22b2`.
 
 - [x] Follow-up correction commit also produced failed Go CI and Runner Diagnostic runs; job-step/log metadata remains unavailable, so the cause is unknown.
+
+
+## Increment 697 — Shared-node dual-cycle traversal and retry parity
+- [x] Added bounded `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity` in `parser/parser_test.go`.
+- [x] Covered X→Y→X and X→Z→W→X, two cycles sharing node X.
+- [x] Verified root, wrapper, and cycle-node depth boundaries, including the corrected Z 3/4 boundary.
+- [x] Asserted active-path closure shapes for X/Y/Z/W entries, scalar payload/source positions, and branch AST structure.
+- [x] Reused one caller-owned path map across depth failures, successful retries, and alternate traversal order; caller state restored.
+- [x] No production-code changes and no additional test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
+- [x] Initial test commit CI runs failed; job-step/log metadata unavailable, so cause unknown. Boundary correction commit had no workflow runs returned.
+- Plan: `docs/plans/2026-12-19-shared-node-dual-cycle-increment-697.md`.
