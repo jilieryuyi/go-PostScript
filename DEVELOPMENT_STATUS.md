@@ -3320,3 +3320,16 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 910 CI observation: Go CI run `50481744707` and Runner Diagnostic run `50481744610` both failed; each job exposes `steps=null` with no test output. This does not establish a code-level test failure. Local Go validation remains unavailable; development continues.
+
+
+## 2026-12-19 — Increment 911: zero-length BOS array-reference boundaries
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-empty-reference-boundaries-increment-911.md`.
+- [x] Added grouped table-driven cases proving empty array references at offset 0, an interior insertion point, and exactly `len(Objects)` are accepted.
+- [x] Added the adjacent invalid case at `len(Objects)+1`; it must fail with the existing out-of-sequence SyntaxError.
+- [x] Failure case verifies Resolver is not called and parser state remains unchanged.
+- [x] Existing shared-reference, cycle, and nesting-depth behavior is unchanged; no production code change was needed.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: regression source committed; runtime validation pending.
+- Commit: `4c6ff2a` (empty-reference boundary regressions).
