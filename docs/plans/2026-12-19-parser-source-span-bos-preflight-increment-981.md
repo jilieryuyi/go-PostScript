@@ -31,3 +31,11 @@
 ## Execution rule
 
 CI failures or unavailable runners must not block independent code/test development. Continue with evidence-backed work, but never mark validation complete without actual command output or a completed CI job.
+
+
+## CI update
+
+- Test commit `842cb79e812e9bd0f219d497c8a9ed0af2001e72` triggered Go CI Run `50502548361` (#3010) and Runner Diagnostic Run `50502548346` (#2624).
+- Both jobs were queued at last inspection; no steps or logs are available yet.
+- The earlier diagnostic run `50502279414` (#2620) also remains queued, and Go CI `50502279522` (#3006) is cancelled.
+- Validation remains pending; no Go test pass is claimed.
