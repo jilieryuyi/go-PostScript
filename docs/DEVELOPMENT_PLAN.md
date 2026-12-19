@@ -7064,3 +7064,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Preserved automatic Go CI and manual-only auxiliary diagnostics; no no-op push.
 - [ ] Await runner allocation and inspect real current-main logs/artifacts before further parser/lexer changes.
 
+## Increment 1170 — Current-main CI allocation
+- [x] Rechecked Parser nil-receiver fix and test placement; no test-file proliferation.
+- [x] Rechecked CI job/artifact state: no job has started and no artifact exists.
+- [ ] Validate current-main test and coverage results after runner allocation.
+
