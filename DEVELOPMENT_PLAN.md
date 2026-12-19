@@ -3113,3 +3113,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Implementation/source assertions complete; runtime validation pending.
 
 - Increment 879 CI observation: Go CI `50476501258` and Runner Diagnostic `50476501277` failed on commit `1707743638dc4b2adb4697d73b24a1ac09fe9669` before runner startup (`runner_id=0`, zero steps); no test output was produced.
+
+### 2026-12-19 — Increment 880: nested BOS reference overflow preflight
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-nested-reference-overflow-preflight-increment-880.md`.
+- [x] Added `TestNestedBOSReferenceOverflowPreflightPreventsResolverSideEffects`: an earlier valid encoded Type 3 name is nested before a Type 9 array reference with maximum-int offset; verifies preflight rejects it before any Resolver callback, reports the BOS position, and rolls parser state back.
+- [x] Added `TestBOSZeroLengthArrayReferenceBoundary`: zero-length reference at `len(Objects)` succeeds as an empty nested array; one-past-end fails with the expected SyntaxError and rollback.
+- [x] Tests remain grouped in `parser/parser_test.go`; no additional test file.
+- [ ] Runtime gofmt, focused Parser tests, and `go test ./...` not executed through the GitHub-only editing connection; no pass or coverage percentage is claimed.
+- CI pending at documentation time; infrastructure failures do not block development.
+- Implementation/source assertions complete; runtime validation pending.
