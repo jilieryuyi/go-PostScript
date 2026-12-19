@@ -6517,3 +6517,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI pending for code commit `87b7acd`.
 - Commit: `87b7acd`.
 - Plan: `docs/plans/2026-12-19-parser-token-stream-fuzz-contracts-increment-955.md`.
+
+
+### Increment 955 — CI formatting and validation triage
+
+- [x] Retrieved Go CI #2898 diagnostics: only `parser/parser_test.go` was listed by `gofmt -l`.
+- [x] Corrected the two `End` field alignment differences in the CRLF regression fixture in the existing Parser test file. Commit: `6d21ee3`.
+- [x] Retrieved Runner Diagnostic #2512: the full test suite failed; Lexer coverage was 99.4% and Parser coverage was 97.2%.
+- [x] Identified concrete next work: Parser synthetic token source spans/cursor expectations, adjacent composite source positions, malformed BOS graph error precedence, arbitrary-token fuzz invariant, and a VM Vet format verb.
+- [ ] Validation of formatting repair awaits the next CI run.
+- Plan: `docs/plans/2026-12-19-ci-formatting-and-validation-triage-increment-955.md`.
