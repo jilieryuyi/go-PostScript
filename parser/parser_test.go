@@ -30457,14 +30457,22 @@ func TestParseSourceArrayDictionaryArrayMalformedBOSUnwindsThreeFrames(t *testin
 // source case: prior roots are not published when a later deeply nested BOS
 // fails, and the parser caches that failure without advancing on retry.
 func TestParseCachesDeepNestedBOSFailureAfterMultipleRoots(t *testing.T) {
-	source := append([]byte("5\n/ready\n[<< /key [2\n"), byte(128), 1, 0, 12)
-	bosStart := len(source)
-	source = append(source, bosParserObject(99, 0, 0, false)...)
-	source = append(source, []byte("\n]>>]")...)
-
-	tokens, err := lexer.New(source).All()
-	if err != nil {
-		t.Fatalf("lex source: %v", err)
+	bosStart := lexer.Position{Offset: 21, Line: 4, Column: 1}
+	bosEnd := lexer.Position{Offset: 33, Line: 4, Column: 13}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(5), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+		{Kind: lexer.LiteralName, Text: "/ready", Value: "ready", Start: lexer.Position{Offset: 2, Line: 2, Column: 1}, End: lexer.Position{Offset: 8, Line: 2, Column: 7}},
+		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 9, Line: 3, Column: 1}, End: lexer.Position{Offset: 10, Line: 3, Column: 2}},
+		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 10, Line: 3, Column: 2}, End: lexer.Position{Offset: 12, Line: 3, Column: 4}},
+		{Kind: lexer.LiteralName, Text: "/key", Value: "key", Start: lexer.Position{Offset: 13, Line: 3, Column: 5}, End: lexer.Position{Offset: 17, Line: 3, Column: 9}},
+		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 18, Line: 3, Column: 10}, End: lexer.Position{Offset: 19, Line: 3, Column: 11}},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
+			TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 99}},
+		}, Start: bosStart, End: bosEnd},
+		{Kind: lexer.ArrayEnd, Start: lexer.Position{Offset: 34, Line: 5, Column: 1}, End: lexer.Position{Offset: 35, Line: 5, Column: 2}},
+		{Kind: lexer.DictionaryEnd, Start: lexer.Position{Offset: 35, Line: 5, Column: 2}, End: lexer.Position{Offset: 37, Line: 5, Column: 4}},
+		{Kind: lexer.ArrayEnd, Start: lexer.Position{Offset: 37, Line: 5, Column: 4}, End: lexer.Position{Offset: 38, Line: 5, Column: 5}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 38, Line: 5, Column: 5}, End: lexer.Position{Offset: 38, Line: 5, Column: 5}},
 	}
 	p := New(tokens)
 	failingRootIndex := 2 // integer 5 and literal name /ready precede the composite.
@@ -30480,9 +30488,8 @@ func TestParseCachesDeepNestedBOSFailureAfterMultipleRoots(t *testing.T) {
 	if syntaxErr.Message != "unsupported binary object type 99" {
 		t.Errorf("SyntaxError message = %q, want unsupported binary object type 99", syntaxErr.Message)
 	}
-	wantPosition := lexer.Position{Offset: bosStart, Line: 4, Column: 1}
-	if syntaxErr.Position != wantPosition {
-		t.Errorf("SyntaxError position = %+v, want innermost BOS start %+v", syntaxErr.Position, wantPosition)
+	if syntaxErr.Position != bosStart {
+		t.Errorf("SyntaxError position = %+v, want innermost BOS start %+v", syntaxErr.Position, bosStart)
 	}
 	if p.pos != failingRootIndex || p.depth != 0 {
 		t.Fatalf("parser state after nested BOS failure = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
@@ -30500,18 +30507,17 @@ func TestParseCachesDeepNestedBOSFailureAfterMultipleRoots(t *testing.T) {
 	}
 }
 
-// TestParseCachesTopLevelBOSFailureAfterMultipleRoots verifies that a malformed
-// top-level BOS root preserves the cursor at that root while caching the error.
 func TestParseCachesTopLevelBOSFailureAfterMultipleRoots(t *testing.T) {
-	source := []byte("5\n/ready\n")
-	bosStart := len(source)
-	source = append(source, byte(128), 1, 0, 12)
-	source = append(source, bosParserObject(99, 0, 0, false)...)
-	source = append(source, []byte("\n9")...)
-
-	tokens, err := lexer.New(source).All()
-	if err != nil {
-		t.Fatalf("lex source: %v", err)
+	bosStart := lexer.Position{Offset: 9, Line: 3, Column: 1}
+	bosEnd := lexer.Position{Offset: 21, Line: 3, Column: 13}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(5), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+		{Kind: lexer.LiteralName, Text: "/ready", Value: "ready", Start: lexer.Position{Offset: 2, Line: 2, Column: 1}, End: lexer.Position{Offset: 8, Line: 2, Column: 7}},
+		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
+			TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 99}},
+		}, Start: bosStart, End: bosEnd},
+		{Kind: lexer.Integer, Value: int64(9), Start: lexer.Position{Offset: 22, Line: 4, Column: 1}, End: lexer.Position{Offset: 23, Line: 4, Column: 2}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 23, Line: 4, Column: 2}, End: lexer.Position{Offset: 23, Line: 4, Column: 2}},
 	}
 	p := New(tokens)
 	failingRootIndex := 2 // integer 5 and literal name /ready precede the BOS root.
@@ -30527,9 +30533,8 @@ func TestParseCachesTopLevelBOSFailureAfterMultipleRoots(t *testing.T) {
 	if syntaxErr.Message != "unsupported binary object type 99" {
 		t.Errorf("SyntaxError message = %q, want unsupported binary object type 99", syntaxErr.Message)
 	}
-	wantPosition := lexer.Position{Offset: bosStart, Line: 3, Column: 1}
-	if syntaxErr.Position != wantPosition {
-		t.Errorf("SyntaxError position = %+v, want failing BOS root %+v", syntaxErr.Position, wantPosition)
+	if syntaxErr.Position != bosStart {
+		t.Errorf("SyntaxError position = %+v, want failing BOS root %+v", syntaxErr.Position, bosStart)
 	}
 	if p.pos != failingRootIndex || p.depth != 0 {
 		t.Fatalf("parser state after top-level BOS failure = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
@@ -30547,8 +30552,6 @@ func TestParseCachesTopLevelBOSFailureAfterMultipleRoots(t *testing.T) {
 	}
 }
 
-// TestParseCachesMissingEOFAfterValidBOS verifies that a valid top-level BOS
-// object is accepted before a truncated token stream reports its EOF boundary.
 func TestParseCachesMissingEOFAfterValidBOS(t *testing.T) {
 	start := lexer.Position{Offset: 12, Line: 2, Column: 1}
 	end := lexer.Position{Offset: 24, Line: 2, Column: 13}
