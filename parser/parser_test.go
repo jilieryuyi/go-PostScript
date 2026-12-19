@@ -30210,13 +30210,13 @@ func TestParseSourceTopLevelTriviaPreservesFailureAtomicity(t *testing.T) {
 			}
 			var illegal *lexer.Token
 			for i := range tokens {
-				if tokens[i].Kind == lexer.Illegal {
+				if tokens[i].Kind == lexer.ArrayEnd {
 					illegal = &tokens[i]
 					break
 				}
 			}
 			if illegal == nil {
-				t.Fatalf("fixture has no Illegal token: %#v", tokens)
+				t.Fatalf("fixture has no ArrayEnd token: %#v", tokens)
 			}
 
 			program, parseErr := ParseSource([]byte(tt.source))
@@ -30227,8 +30227,8 @@ func TestParseSourceTopLevelTriviaPreservesFailureAtomicity(t *testing.T) {
 			if !ok {
 				t.Fatalf("ParseSource error = %T (%v), want *SyntaxError", parseErr, parseErr)
 			}
-			if syntaxErr.Message != "illegal token" {
-				t.Errorf("error message = %q, want illegal token", syntaxErr.Message)
+			if syntaxErr.Message != "unexpected closing delimiter ArrayEnd" {
+				t.Errorf("error message = %q, want unexpected closing delimiter ArrayEnd", syntaxErr.Message)
 			}
 			if syntaxErr.Position != illegal.Start {
 				t.Errorf("error position = %+v, want offending token position %+v",
