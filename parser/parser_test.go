@@ -32947,7 +32947,7 @@ func TestParserInternalEntryPointsRejectInvalidSourceSpans(t *testing.T) {
 		if err != nil {
 			t.Fatalf("parseObject() error = %v, want zero-width span accepted", err)
 		}
-		if node.Value != int64(7) || p.pos != 1 || p.depth != 0 {
+		if node.Token.Value != int64(7) || p.pos != 1 || p.depth != 0 {
 			t.Errorf("parseObject() = node %#v, pos %d depth %d; want integer 7 and state 1/0", node, p.pos, p.depth)
 		}
 	})
