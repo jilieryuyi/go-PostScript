@@ -8,6 +8,6 @@
 - [x] Verify the execution stack is clean after failure and the source string remains unchanged.
 - [x] Keep the test in the existing VM module test file; do not add a new test file or production code without a demonstrated defect.
 - [ ] Local `gofmt`, `go test ./vm`, `go test ./...`, and `go test -race ./vm` remain unexecuted; no pass is claimed.
-- [x] Checked commit status; no workflow runs or status checks have been reported yet (`state=pending`, `total_count=0`).
+- [x] CI checked: Go CI run `50430908452` and Runner Diagnostic run `50430908429` both failed; both job records expose `steps=null` and `logs_url=null`. No Go test output or actionable root cause is available; CI failure does not block continued development.
 
 - Test commit: `019e3c5b77e4520da8d9e7a2dd5dddd83629572d`.
