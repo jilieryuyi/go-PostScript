@@ -30531,3 +30531,64 @@ func TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects(t *test
 		t.Fatalf("parser state after cached failure = pos %d depth %d, want unchanged 0/0", p.pos, p.depth)
 	}
 }
+
+// TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError verifies
+// a resolved BOS inside a dictionary cannot publish a partial Program when
+// the enclosing dictionary is missing its closing delimiter.
+func TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError(t *testing.T) {
+	dictionaryPos := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	arrayPos := lexer.Position{Offset: 3, Line: 1, Column: 4}
+	bosPos := lexer.Position{Offset: 5, Line: 1, Column: 6}
+	arrayEndPos := lexer.Position{Offset: 17, Line: 2, Column: 1}
+	eofPos := lexer.Position{Offset: 18, Line: 2, Column: 2}
+	const systemNameIndex uint32 = 8951
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: systemNameIndex},
+		}},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return "nested-resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.DictionaryStart, Start: dictionaryPos, End: arrayPos},
+		{Kind: lexer.ArrayStart, Start: arrayPos, End: bosPos},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: bosPos, End: arrayEndPos},
+		{Kind: lexer.ArrayEnd, Start: arrayEndPos, End: eofPos},
+		{Kind: lexer.EOF, Start: eofPos, End: eofPos},
+	}, resolver)
+
+	program, firstErr := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil for unterminated dictionary", program)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok || syntaxErr.Message != "unterminated dictionary; expected >>" ||
+		syntaxErr.Position != eofPos {
+		t.Fatalf("Parse() error = %#v, want unterminated dictionary at EOF %+v", firstErr, eofPos)
+	}
+	if !reflect.DeepEqual(calls, []uint32{systemNameIndex}) {
+		t.Fatalf("Resolver calls = %v, want one nested BOS callback [%d]", calls, systemNameIndex)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("parser state after dictionary EOF rollback = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+	if current, ok := p.current(); !ok || current.Kind != lexer.DictionaryStart {
+		t.Fatalf("current token after rollback = %#v, ok=%v; want DictionaryStart", current, ok)
+	}
+
+	repeatedProgram, repeatedErr := p.Parse()
+	if repeatedProgram != nil || repeatedErr != firstErr {
+		t.Fatalf("repeated Parse() = (%#v, %v), want nil Program and identical cached error %p", repeatedProgram, repeatedErr, firstErr)
+	}
+	if !reflect.DeepEqual(calls, []uint32{systemNameIndex}) {
+		t.Fatalf("Resolver calls after repeated Parse() = %v, want unchanged [%d]", calls, systemNameIndex)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("parser state after cached EOF failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+}
