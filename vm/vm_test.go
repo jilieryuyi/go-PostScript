@@ -16090,3 +16090,71 @@ func TestExecuteRejectsReentryAfterBothRuntimeStacksAreReplaced(t *testing.T) {
 		t.Fatalf("secondary execution result = %#v, %v; want 560", got, err)
 	}
 }
+
+func TestExecuteSerializesConcurrentInterpretersSharingContext(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var calls int
+	var callsMu sync.Mutex
+	if err := registry.Register("increment-561-block-first-execution", func(*ExecutionContext) error {
+		callsMu.Lock()
+		calls++
+		callsMu.Unlock()
+		close(entered)
+		<-release
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	first, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstDone := make(chan error, 1)
+	go func() {
+		firstDone <- first.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-561-block-first-execution"},
+		}})
+	}()
+	<-entered
+	secondErr := second.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(561)},
+	}})
+	if secondErr == nil || secondErr.Error() != "vm: execution already in progress" {
+		close(release)
+		t.Fatalf("concurrent Execute error = %v, want execution-in-progress error", secondErr)
+	}
+	close(release)
+	if err := <-firstDone; err != nil {
+		t.Fatalf("first Execute: %v", err)
+	}
+	callsMu.Lock()
+	gotCalls := calls
+	callsMu.Unlock()
+	if gotCalls != 1 {
+		t.Fatalf("operator callback count = %d, want 1", gotCalls)
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after concurrent execution")
+	}
+	if first.ExecutionStack.Len() != 0 || second.ExecutionStack.Len() != 0 {
+		t.Fatal("an execution stack was not cleared")
+	}
+	if err := second.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(562)},
+	}}); err != nil {
+		t.Fatalf("second interpreter could not execute after release: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(562) {
+		t.Fatalf("second execution result = %#v, %v; want 562", got, err)
+	}
+}

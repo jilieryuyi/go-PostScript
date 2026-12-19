@@ -206,8 +206,6 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	context := i.Context
 	operatorRegistry := i.Operators
 	executionStack := i.ExecutionStack
-	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
-	if context.DictionaryStack == nil { return fmt.Errorf("vm: nil dictionary stack") }
 	guard := context.executionGuard
 	if guard == nil {
 		return fmt.Errorf("vm: execution context has no execution guard")
@@ -224,6 +222,11 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		guard.active = false
 		guard.mu.Unlock()
 	}()
+	// Read mutable stack pointers only after acquiring the shared guard. A
+	// competing Execute must not inspect them while an active callback changes
+	// the context's stack fields.
+	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
+	if context.DictionaryStack == nil { return fmt.Errorf("vm: nil dictionary stack") }
 	if err := context.DictionaryStack.validateEntries(); err != nil {
 		return fmt.Errorf("vm: invalid dictionary stack: %w", err)
 	}
