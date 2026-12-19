@@ -8102,3 +8102,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Covered normal (255) and extended (256) header threshold, exact size and overflow cases.
 - [ ] Go test and coverage evidence pending; CI #2948 queued and Runner Diagnostic #2562 queued.
 - Parser tests remain consolidated in one module test file; CI failures do not block the next increment.
+
+- Increment 971 follow-up: corrected gofmt field alignment in `parser/parser_test.go` (commit `058f2687d33d27fb682ea64ad03abaa927b41f56`). Go CI #2948 skipped tests after formatting failure; fresh validation pending.
