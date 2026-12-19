@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Planned
+- Status: Implemented; runtime validation pending
 - Module: lexer numeric grammar and conversion
 - Motivation: existing real grammar tests cover ordinary exponents, but do not pin down long zero-padded exponent fields, exponent magnitude boundaries, or consistent classification of syntactically valid values that exceed float64 range.
 - Scope:
@@ -10,10 +10,10 @@
   - Cover lowercase/uppercase exponent markers, optional exponent signs, leading zeroes, decimal point variants, and extreme exponent values.
   - Verify the distinction between malformed numeric-looking names and valid numeric spellings whose conversion exceeds the implementation range.
 - Acceptance criteria:
-  - [ ] Zero-padded exponent fields with long leading zero runs parse to the expected finite value.
-  - [ ] Positive and negative exponent spellings around representable range boundaries have explicit expected behavior.
-  - [ ] Valid numeric syntax with positive overflow reports the numeric-range LexError at token start.
-  - [ ] Malformed exponent spellings remain ordinary names rather than range errors.
-  - [ ] Update plan, status, and parser coverage documentation.
-  - [ ] Runtime validation is reported honestly; no unexecuted tests are described as passing.
+  - [x] Added long zero-padded positive/negative exponent and explicit-sign cases with exact expected values.
+  - [x] Added maximum-finite, minimum-subnormal, and negative-underflow boundary cases.
+  - [x] Added positive/negative overflow cases asserting numeric-range LexError and token-start position.
+  - [x] Added malformed exponent/name classification cases.
+  - [x] Updated plan, status, and parser coverage documentation.
+  - [ ] gofmt and runtime tests not executed in this GitHub-only session; no pass claimed.
   - [ ] Check CI; CI failures do not block development.
