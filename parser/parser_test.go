@@ -20790,3 +20790,99 @@ func TestParserParseFailureCacheAndCursorMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParserTopLevelRootsPreserveAtomicKindsOrderAndSourceSpans exercises the
+// public Parse path for every atomic token kind and mixed composite roots.
+func TestParserTopLevelRootsPreserveAtomicKindsOrderAndSourceSpans(t *testing.T) {
+	tokens := make([]lexer.Token, 0, 24)
+	offset := 0
+	add := func(kind lexer.Kind, text string, value any) lexer.Token {
+		start := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		offset += len(text) + 1
+		end := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		token := lexer.Token{Kind: kind, Text: text, Value: value, Start: start, End: end}
+		tokens = append(tokens, token)
+		return token
+	}
+
+	add(lexer.Integer, "17", int64(17))
+	add(lexer.Real, "2.5", float64(2.5))
+	add(lexer.Name, "add", "add")
+	add(lexer.LiteralName, "/item", "item")
+	add(lexer.ImmediatelyEvaluatedName, "//currentdict", "currentdict")
+	add(lexer.String, "(text)", "text")
+	add(lexer.Boolean, "true", true)
+	add(lexer.EncodedName, "encoded-executable", lexer.EncodedSystemName{Index: 7})
+	add(lexer.EncodedName, "encoded-literal", lexer.EncodedSystemName{Index: 8, Literal: true})
+	add(lexer.Null, "null", nil)
+	add(lexer.Mark, "mark", nil)
+	arrayOpen := add(lexer.ArrayStart, "[", nil)
+	arrayValue := add(lexer.Integer, "23", int64(23))
+	add(lexer.ArrayEnd, "]", nil)
+	procedureOpen := add(lexer.ProcedureStart, "{", nil)
+	procedureValue := add(lexer.Name, "dup", "dup")
+	add(lexer.ProcedureEnd, "}", nil)
+	dictionaryOpen := add(lexer.DictionaryStart, "<<", nil)
+	dictionaryKey := add(lexer.LiteralName, "/key", "key")
+	dictionaryValue := add(lexer.Boolean, "false", false)
+	add(lexer.DictionaryEnd, ">>", nil)
+	eof := add(lexer.EOF, "", nil)
+
+	p := New(tokens)
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil {
+		t.Fatal("Parse() returned nil Program")
+	}
+	want := []struct {
+		token      lexer.Token
+		kind       NodeKind
+		executable bool
+		children   []lexer.Token
+	}{
+		{token: tokens[0], kind: AtomNode},
+		{token: tokens[1], kind: AtomNode},
+		{token: tokens[2], kind: AtomNode, executable: true},
+		{token: tokens[3], kind: AtomNode},
+		{token: tokens[4], kind: AtomNode},
+		{token: tokens[5], kind: AtomNode},
+		{token: tokens[6], kind: AtomNode},
+		{token: tokens[7], kind: AtomNode, executable: true},
+		{token: tokens[8], kind: AtomNode},
+		{token: tokens[9], kind: AtomNode},
+		{token: tokens[10], kind: AtomNode},
+		{token: arrayOpen, kind: ArrayNode, children: []lexer.Token{arrayValue}},
+		{token: procedureOpen, kind: ProcedureNode, executable: true, children: []lexer.Token{procedureValue}},
+		{token: dictionaryOpen, kind: DictionaryNode, children: []lexer.Token{dictionaryKey, dictionaryValue}},
+	}
+	if len(program.Nodes) != len(want) {
+		t.Fatalf("Program has %d roots, want %d (EOF must not become a root)", len(program.Nodes), len(want))
+	}
+	for i, expected := range want {
+		got := program.Nodes[i]
+		if !reflect.DeepEqual(got.Token, expected.token) {
+			t.Errorf("root %d token = %#v, want exact source token %#v", i, got.Token, expected.token)
+		}
+		if got.Kind != expected.kind || got.Executable != expected.executable {
+			t.Errorf("root %d kind/executable = %v/%t, want %v/%t", i, got.Kind, got.Executable, expected.kind, expected.executable)
+		}
+		if len(got.Children) != len(expected.children) {
+			t.Errorf("root %d has %d children, want %d", i, len(got.Children), len(expected.children))
+			continue
+		}
+		for childIndex, childToken := range expected.children {
+			if !reflect.DeepEqual(got.Children[childIndex].Token, childToken) {
+				t.Errorf("root %d child %d token = %#v, want %#v", i, childIndex, got.Children[childIndex].Token, childToken)
+			}
+		}
+	}
+	if !reflect.DeepEqual(tokens[len(tokens)-1], eof) {
+		t.Fatal("test fixture EOF token unexpectedly changed")
+	}
+	if p.pos != len(tokens) || p.depth != 0 {
+		t.Fatalf("final parser state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+	}
+}
