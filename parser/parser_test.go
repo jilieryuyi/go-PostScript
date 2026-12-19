@@ -164,7 +164,7 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 			tokens := []lexer.Token{
 				{Kind: lexer.Integer, Value: int64(5), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
 				{Kind: tt.kind, Value: tt.value, Start: position},
-				{Kind: lexer.EOF, Start: position},
+				{Kind: lexer.EOF, Start: position, End: position},
 			}
 			p := New(tokens)
 			program, err := p.Parse()
@@ -202,7 +202,7 @@ func TestParseRejectsMalformedStructuralTokenPayloads(t *testing.T) {
 		tokens []lexer.Token
 		kind   lexer.Kind
 	}{
-		{name: "EOF", kind: lexer.EOF, tokens: []lexer.Token{{Kind: lexer.EOF, Value: "unexpected", Start: position}}},
+		{name: "EOF", kind: lexer.EOF, tokens: []lexer.Token{{Kind: lexer.EOF, Value: "unexpected", Start: position, End: position}}},
 		{name: "ArrayStart", kind: lexer.ArrayStart, tokens: []lexer.Token{{Kind: lexer.ArrayStart, Value: "unexpected", Start: position}, {Kind: lexer.ArrayEnd}, {Kind: lexer.EOF}}},
 		{name: "ArrayEnd", kind: lexer.ArrayEnd, tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.ArrayEnd, Value: "unexpected", Start: position}, {Kind: lexer.EOF}}},
 		{name: "ProcedureStart", kind: lexer.ProcedureStart, tokens: []lexer.Token{{Kind: lexer.ProcedureStart, Value: "unexpected", Start: position}, {Kind: lexer.ProcedureEnd}, {Kind: lexer.EOF}}},
@@ -310,7 +310,7 @@ func TestParseTopLevelFailureKeepsCursorAndCachedErrorStable(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.Integer, Value: int64(17), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
 		{Kind: lexer.Illegal, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
-		{Kind: lexer.EOF, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}, End: lexer.Position{Offset: 4, Line: 1, Column: 5}},
 	}
 	p := New(tokens)
 	firstProgram, firstErr := p.Parse()
@@ -9358,7 +9358,7 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 			tokens: []lexer.Token{
 				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
 				{Kind: lexer.ArrayEnd, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
-				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}, End: lexer.Position{Offset: 3, Line: 1, Column: 4}},
 			},
 		},
 		{
@@ -9367,7 +9367,7 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
 				{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
 				{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
-				{Kind: lexer.EOF, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}, End: lexer.Position{Offset: 4, Line: 1, Column: 5}},
 			},
 		},
 		{
@@ -9378,7 +9378,7 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 					TopLevelCount: 1,
 					Objects:       []lexer.BinaryObject{{Type: 1, Value: "invalid integer"}},
 				}, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
-				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}, End: lexer.Position{Offset: 3, Line: 1, Column: 4}},
 			},
 		},
 		{
@@ -9386,7 +9386,7 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 			tokens: []lexer.Token{
 				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
 				{Kind: lexer.HomogeneousNumberArray, Value: []any{int64(1), "invalid"}, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
-				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}, End: lexer.Position{Offset: 3, Line: 1, Column: 4}},
 			},
 		},
 		{
@@ -10334,7 +10334,7 @@ func TestParseMixedCompositeUnknownTokenKindUnwindsAndCachesError(t *testing.T) 
 		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
 		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
 		{Kind: unknown, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
-		{Kind: lexer.EOF, Start: lexer.Position{Offset: 5, Line: 1, Column: 6}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 5, Line: 1, Column: 6}, End: lexer.Position{Offset: 5, Line: 1, Column: 6}},
 	}
 	p := New(tokens)
 
@@ -28367,7 +28367,7 @@ func TestParserRejectsNonFiniteRealPayloads(t *testing.T) {
 			position := lexer.Position{Offset: 7, Line: 2, Column: 3}
 			tokens := []lexer.Token{
 				{Kind: lexer.Real, Value: tt.value, Start: position},
-				{Kind: lexer.EOF, Start: position},
+				{Kind: lexer.EOF, Start: position, End: position},
 			}
 			program, err := New(tokens).Parse()
 			if program != nil {
