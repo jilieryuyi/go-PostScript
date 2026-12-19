@@ -538,6 +538,15 @@ func (p *Parser) parseObject() (Node, error) {
 		if !ok || seq == nil || seq.TopLevelCount < 1 || seq.TopLevelCount > len(seq.Objects) {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid binary object sequence payload"}
 		}
+		// Preflight every expanded top-level object without a resolver before
+		// allowing caller-controlled callbacks. A malformed later record must
+		// not leave partial resolver side effects from earlier valid names.
+		preflightPath := make(map[int]bool)
+		for i := 0; i < seq.TopLevelCount; i++ {
+			if _, err := binaryObjectNodeWithResolver(seq, i, preflightPath, p.depth+2, tok.Start, tok.End, p.maxDepth, nil); err != nil {
+				return Node{}, err
+			}
+		}
 		node := Node{Kind: ArrayNode, Token: tok, Executable: true}
 		path := make(map[int]bool)
 		for i := 0; i < seq.TopLevelCount; i++ {
