@@ -4045,7 +4045,7 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 
 ## Increment 1043 — Resolver callback re-entry boundary
 - [x] Documented on `NewWithSystemNameResolver` that a Resolver callback may parse a different Parser instance, but must not recursively call `Parse` on the same Parser; `Parse` is single-flight through `sync.Once`.
-- [x] Added `TestParserResolverCanParseIndependentParserReentrantly` to existing `parser/parser_test.go`; no new test file.
+- [x] Added `TestParserResolverCanParseIndependentParserReentrantly` to existing `parser/parser_test.go`; no new test file. Corrected adjacent test comments in follow-up commit `460e71306f1b7a6047954ee6114c8403a12e4029`.
 - [x] Verified nested independent parsing succeeds, callback nesting order is deterministic, outer and inner ASTs resolve independently, and cached repeat Parse calls do not invoke either Resolver again.
 - [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted because no Go execution runner is exposed by the current GitHub editing connection. No test pass is claimed.
 - CI for test commit `21722fb1ed6b7da88c76914f2b1acf42897f5757`: Go CI #3127 (`50518005524`) is pending; Runner Diagnostic #2741 (`50518005489`) is queued. Job steps/logs not yet available.
