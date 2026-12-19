@@ -5245,3 +5245,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirmed local execution is blocked by missing checkout and GitHub DNS resolution failure.
 - [ ] Authorized operator manually dispatches Go CI on `main`; inspect actual logs and artifacts.
 - [ ] Resume coverage-driven implementation and verify both 100.0% gates.
+
+## Increment 1176 — CI queue isolation
+- [x] Archived the incremental plan.
+- [x] Changed only the Go CI concurrency group identifier; retained all quality gates.
+- [x] Verified new Go CI run `50546517568` has one queued test job.
+- [ ] Wait for runner startup and inspect actual logs and coverage artifacts.
