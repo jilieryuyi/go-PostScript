@@ -7644,3 +7644,10 @@ Increment 978 follow-up: corrected the placement of the invalid composite-kind a
 Repaired four independent Parser fuzz fixture issues in the existing `parser/parser_test.go`: invalid-token preflight now expects the cursor to remain at zero; two shared BOS token roots are assigned monotonic source spans after order permutation; the shared empty/cyclic sibling assertion now accounts for the intermediate back-edge array; and the shared-cycle depth fixture's Type 9 length metadata matches its three-record reference range.
 
 Commit: `212d3c28cd62298e99c605f917991e9226ccec3f`. Remaining cycle graph fixtures and fresh gofmt/test/race verification are pending.
+
+
+## Increment 979 follow-up — Parser BOS fuzz fixtures and formatting
+
+Corrected several Parser test fixture assumptions: top-level invalid-token cursor behavior; shared BOS roots' source spans; malformed ordinary String payload separation; shallow/deep graph roots; path-dependent cycle closure; and multi-node cycle reference topology. Also fixed the gofmt alignment reported by CI #2996 in the grouped BOS preflight test. All Parser changes remain in `parser/parser_test.go`.
+
+Go CI #2996 confirmed Lexer and Parser coverage at 100.0%, with all three fuzz stages and Vet passing. Formatting, full tests, and Race step failed; the Race step showed the suite's test failures, with no DATA RACE warning in the downloaded log. The formatting issue was corrected in `e7cdcac`. Current verification is pending on Go CI #3003 / Runner Diagnostic #2617.
