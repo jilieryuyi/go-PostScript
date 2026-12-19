@@ -3321,3 +3321,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, focused/full tests, race, vet, and coverage not executed; no pass claim.
 - [ ] CI status pending for `a721445ea3c7044315b2f86460cd2ca711b89ce4`.
 - Plan: `docs/plans/2026-12-19-vm-execution-budget-uint64-boundary-increment-936.md`.
+
+
+## 2026-12-19 — Increment 937: Parser test compilation repair
+
+- [x] Corrected Parser concurrent-test slice iteration and Go 1.22 channel iteration in existing `parser/parser_test.go`.
+- [x] Avoided duplicating VM/Object fixes already present on the latest main tree.
+- [ ] Go CI #2864 reports formatting failure; test step skipped. Exact affected file list pending log access.
+- [ ] Full tests, race, vet, fuzz, and 100% lexer/parser coverage remain unverified/failing; no pass claim.
+- [ ] Local gofmt/test execution not performed.
+- Parser fix: `a2046dcb6eef2c41e2d4170d3943c730b775cf95`.
+- Plan: `docs/plans/2026-12-19-parser-test-compilation-and-format-repair-increment-937.md`.
