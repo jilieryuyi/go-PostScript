@@ -817,3 +817,11 @@ undefinedundefinedundefined
 - [x] Validates LexError types/positions, successful token spans/source text, and lexer state bounds.
 - [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
 - [x] Go CI run `50469503189` and Runner Diagnostic run `50469503158` failed with empty job step lists; root cause is undetermined.
+
+ 
+## Increment 836 — BOS decoder structural bounds fuzzing
+- [x] Added `FuzzDecodeBinaryObjectSequenceBounds` to the existing `lexer/lexer_test.go`.
+- [x] Fuzzes BOS type, top-level count, header size, and arbitrary payloads across byte-order variants.
+- [x] Validates successful sequence metadata, top-level bounds, and all array-reference ranges.
+- [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
+- [x] No push workflow run was returned for implementation commit `70b04af0c05cd1ee5deb24f755dd34554a34eeea`.
