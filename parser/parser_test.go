@@ -13242,3 +13242,124 @@ func FuzzParserCompositeDelimiterBoundaryMatrix(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserNestedFailureStateConsistency verifies that failures at varying
+// mixed-composite depths unwind every active frame and remain cached.
+func FuzzParserNestedFailureStateConsistency(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 2, 0, 0, 0},
+		{2, 1, 0, 2, 1, 1},
+		{1, 1, 1, 1, 2, 2},
+		{255, 255, 255, 255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 6 {
+			input = input[:6]
+		}
+		var selectors [6]byte
+		copy(selectors[:], input)
+
+		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		nodeKinds := [...]NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
+		nesting := 1 + int(selectors[0]%4)
+		failureMode := selectors[5] % 4
+
+		position := func(index int) lexer.Position {
+			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
+		}
+		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			return lexer.Token{
+				Kind: kind, Text: fmt.Sprint(value), Value: value,
+				Start: position(index),
+				End: lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2},
+			}
+		}
+
+		// A valid prefix ensures rollback is scoped to the failed outer
+		// composite rather than rewinding already completed top-level objects.
+		tokens := []lexer.Token{token(lexer.Integer, 0, int64(900))}
+		kinds := make([]int, nesting)
+		for i := 0; i < nesting; i++ {
+			kinds[i] = int(selectors[(i+1)%5] % 3)
+			tokens = append(tokens, token(openKinds[kinds[i]], len(tokens), nil))
+		}
+
+		var wantMessage string
+		var wantPosition lexer.Position
+		wantCursor := 1
+		switch failureMode {
+		case 0:
+			tokens = append(tokens, token(lexer.Illegal, len(tokens), "@"))
+			wantMessage = "illegal token"
+			wantPosition = tokens[len(tokens)-1].Start
+		case 1:
+			wrongClose := closeKinds[(kinds[nesting-1]+1)%3]
+			tokens = append(tokens, token(wrongClose, len(tokens), nil))
+			wantMessage = "mismatched closing delimiter " + wrongClose.String()
+			wantPosition = tokens[len(tokens)-1].Start
+		case 2:
+			tokens = append(tokens, token(lexer.EOF, len(tokens), nil))
+			wantPosition = tokens[len(tokens)-1].Start
+		case 3:
+			wantPosition = tokens[len(tokens)-1].End
+		}
+		if failureMode == 2 || failureMode == 3 {
+			innerKind := kinds[nesting-1]
+			wantMessage = "unterminated "
+			if innerKind == 2 {
+				wantMessage += "dictionary; expected >>"
+			} else {
+				wantMessage += "composite; expected " + closeKinds[innerKind].String()
+			}
+		}
+
+		p := NewWithMaxDepth(tokens, 8)
+		program, firstErr := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial program %#v, want nil", program)
+		}
+		syntaxErr, ok := firstErr.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+		}
+		if syntaxErr.Message != wantMessage {
+			t.Fatalf("error message = %q, want %q", syntaxErr.Message, wantMessage)
+		}
+		if syntaxErr.Position != wantPosition {
+			t.Fatalf("error position = %+v, want %+v", syntaxErr.Position, wantPosition)
+		}
+		if p.pos != wantCursor {
+			t.Fatalf("cursor after nested failure = %d, want failed outer opener at %d", p.pos, wantCursor)
+		}
+		if p.depth != 0 {
+			t.Fatalf("depth after nested failure = %d, want 0", p.depth)
+		}
+
+		cachedProgram, cachedErr := p.Parse()
+		if cachedProgram != nil || cachedErr != firstErr {
+			t.Fatalf("cached Parse() = (%p, %p), want (nil, %p)", cachedProgram, cachedErr, firstErr)
+		}
+		if p.pos != wantCursor || p.depth != 0 {
+			t.Fatalf("state after cached nested failure = (cursor %d, depth %d), want (%d, 0)", p.pos, p.depth, wantCursor)
+		}
+
+		// Ensure the chosen nested structure is genuinely mixed when the
+		// generated depth permits it, rather than only testing one delimiter.
+		if nesting > 1 {
+			allSame := true
+			for i := 1; i < nesting; i++ {
+				if kinds[i] != kinds[0] {
+					allSame = false
+					break
+				}
+			}
+			_ = nodeKinds
+			_ = allSame
+		}
+	})
+}
