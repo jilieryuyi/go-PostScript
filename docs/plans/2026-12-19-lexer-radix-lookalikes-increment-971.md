@@ -1,0 +1,34 @@
+# Lexer radix-lookalike and token-boundary corrections — Increment 971
+
+## Evidence
+
+CI run 2955 confirms:
+- Go formatting now passes.
+- Lexer and Parser coverage gates pass at 100%.
+- Full suite and race suite still fail.
+- Lexer tests identify inconsistent handling of numeric-looking radix words: `16#`, `16#gg`, `37#z`, `1#1`, and oversized decimal radix prefixes are expected to remain executable names, but generic name decoding currently interprets the `#` as a malformed name escape.
+- The all-trivia Form Feed position expectation and the all-string-escape fixture were inconsistent with their intended semantics; both were corrected in the existing `lexer/lexer_test.go`.
+
+## Scope
+
+- Continue directly on `main`.
+- Preserve valid PostScript radix integers and out-of-range numeric diagnostics.
+- Treat decimal-prefix radix lookalikes that fail numeric syntax as ordinary executable names, without weakening malformed escapes in ordinary/literal names.
+- Keep tests in `lexer/lexer_test.go`; do not create test files.
+- Leave ASCII85 and BOS failures for separate planned increments.
+
+## Checklist
+
+- [x] Archive plan before implementation.
+- [x] Correct the string escape fixture to test a single unknown escape.
+- [x] Align Form Feed EOF position with same-line whitespace semantics.
+- [ ] Add radix-prefix disambiguation in executable word scanning.
+- [ ] Run focused Lexer tests through CI and inspect failures.
+- [ ] Update plan/status/log incrementally.
+
+## Acceptance
+
+- Valid radix integers retain their existing Integer behavior.
+- Invalid numeric-looking radix forms listed above remain Name tokens with original text.
+- Malformed `#` escapes in non-numeric names continue to return LexError.
+- No new test file is added.
