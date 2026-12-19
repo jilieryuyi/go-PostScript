@@ -3774,3 +3774,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Test commit: `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`.
 
 - CI refresh for Increment 1017 test commit `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`: Go CI #3080 (`50512017235`) is pending with zero jobs allocated; Runner Diagnostic #2694 (`50512017222`) is queued with one queued job and no logs/steps. Combined status returned no entries. No executable test output is available and no pass is claimed.
+
+ 
+## Increment 1018 — Empty and comment-only Parser inputs
+- [x] Added grouped Lexer-to-Parser cases for empty, whitespace-only, comment-only, and mixed line-ending comment-only sources.
+- [x] Asserted sole EOF token coordinates and successful empty Program construction.
+- [x] No production code change and no new test file.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- [ ] CI for test commit `e1d2766c233877bce3b6049ceda3c4bdf6915281` pending inspection.
+- Plan: `docs/plans/2026-12-20-parser-empty-comment-only-increment-1018.md`.
+- Test commit: `e1d2766c233877bce3b6049ceda3c4bdf6915281`.
