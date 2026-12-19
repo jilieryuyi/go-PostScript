@@ -3996,8 +3996,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1058: later-token payload preflight before Resolver callbacks
 - [x] Inspect existing EOF framing, unknown-kind, same-token malformed payload, BOS metadata preflight, and Resolver side-effect tests.
 - [x] Archive `docs/plans/2026-12-20-parser-later-token-payload-preflight-increment-1058.md` before implementation.
-- [ ] Add a table-driven regression to the existing `parser/parser_test.go` for malformed later integer, structural delimiter, and homogeneous-number-array payloads after an earlier encoded name.
-- [ ] Assert zero Resolver callbacks, exact SyntaxError diagnostics, unchanged cursor/depth, and cached failure identity.
+- [x] Add a table-driven regression to the existing `parser/parser_test.go` for malformed later integer, structural delimiter, and homogeneous-number-array payloads after an earlier encoded name.
+- [x] Assert zero Resolver callbacks, exact SyntaxError diagnostics, unchanged cursor/depth, and cached failure identity.
 - [ ] Run gofmt, focused/full tests, race, fuzz, vet, and coverage when an execution runner is available; do not claim unexecuted checks passed.
 - [ ] Inspect CI run/job allocation and logs; distinguish runner queue failures from test failures.
 - Plan archive commit: 6365698241828811a05e1ccf5c8885aa6fd8fa53.
