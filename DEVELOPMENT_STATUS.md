@@ -5428,3 +5428,15 @@ The extra test `TestNewPreservesNilAndNonNilZeroCapacityPayloadSlices` was remov
 - [ ] gofmt, focused/full tests, race, vet, and coverage remain unverified.
 - Test commit: `e7f6f553ea837615cb1318a6ad8f489cc829684a`.
 - CI: Go run `50541959233` pending; Runner Diagnostic `50541959264` queued. No jobs have run yet.
+
+
+## Increment 1155 correction
+Removed the redundant `TestParserSourcePositionHelperBoundaryMatrix` in commit `c8ba1af5d49362f237151fae16055b714448ba9d`; `TestParserValidationHelperContracts` already covers these same Parser helper contracts. No new Parser coverage is claimed for Increment 1155. Its Go CI run `50541959233` was cancelled before job allocation.
+
+## Increment 1156 — Lexer decimal-radix prefix classifier
+- [x] Plan archived before implementation.
+- [x] Added `TestHasDecimalRadixPrefixBoundaries` in existing `lexer/lexer_test.go`.
+- [x] Cases cover decimal prefix recognition independently of radix/suffix validity, plus missing/signed/non-decimal/Unicode prefix forms.
+- [ ] gofmt, focused/full tests, race, vet, and coverage remain unverified.
+- Test commit: `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`.
+- CI: Go run `50542294870` pending with no jobs; Runner Diagnostic `50542294853` queued with job `155952632905` not started.
