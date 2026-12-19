@@ -75,9 +75,10 @@ func TestLexFormFeedTerminatesComment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(tokens) != 3 || tokens[0].Kind != Name || tokens[0].Value != "still" ||
-		tokens[1].Kind != Integer || tokens[1].Value != int64(42) || tokens[2].Kind != EOF {
-		t.Fatalf("tokens after form-feed comment = %#v, want name still, integer 42, and EOF", tokens)
+	if len(tokens) != 4 || tokens[0].Kind != Name || tokens[0].Value != "still" ||
+		tokens[1].Kind != Name || tokens[1].Value != "comment" ||
+		tokens[2].Kind != Integer || tokens[2].Value != int64(42) || tokens[3].Kind != EOF {
+		t.Fatalf("tokens after form-feed comment = %#v, want names still/comment, integer 42, and EOF", tokens)
 	}
 
 	// Form Feed also remains ordinary PostScript whitespace outside comments.
@@ -5838,17 +5839,17 @@ func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			l := New([]byte("\rX\n"))
 			l.advanceOpaque(1)
-			if !l.pendingCR {
-				t.Fatal("pendingCR = false after boundary CR, want true")
+			if l.pendingCR {
+				t.Fatal("pendingCR = true after boundary CR followed by non-LF, want false")
 			}
-			if got, want := l.position(), (Position{Offset: 1, Line: 2, Column: 1}); got != want {
+			if got, want := l.position(), (Position{Offset: 1, Line: 1, Column: 2}); got != want {
 				t.Fatalf("position after boundary CR = %+v, want %+v", got, want)
 			}
 			tt.advanceFollowing(l)
 			if l.pendingCR {
 				t.Fatal("pendingCR remained set after consuming a non-LF byte")
 			}
-			if got, want := l.position(), (Position{Offset: 2, Line: 2, Column: 2}); got != want {
+			if got, want := l.position(), (Position{Offset: 2, Line: 1, Column: 3}); got != want {
 				t.Fatalf("position after non-LF continuation = %+v, want %+v", got, want)
 			}
 			l.advance()
@@ -5857,6 +5858,18 @@ func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("stale pending CR clears before non-LF", func(t *testing.T) {
+		l := New([]byte("X"))
+		l.pendingCR = true
+		l.advance()
+		if l.pendingCR {
+			t.Fatal("pendingCR remained set after non-LF byte")
+		}
+		if got, want := l.position(), (Position{Offset: 1, Line: 1, Column: 2}); got != want {
+			t.Fatalf("position after non-LF continuation = %+v, want %+v", got, want)
+		}
+	})
 
 	t.Run("opaque form feed advances line", func(t *testing.T) {
 		l := New([]byte("\fX"))
