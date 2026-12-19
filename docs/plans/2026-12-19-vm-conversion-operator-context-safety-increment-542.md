@@ -14,6 +14,11 @@ Audit cvi/cvr/cvn conversion boundaries and make conversion operators consistent
 - All tests remain grouped in `vm/vm_test.go`.
 - Local gofmt and Go tests have not been executed through this GitHub connection.
 
+## CI record
+- Go CI Run `50421433849` is queued for test commit `b0a833145d`.
+- Runner Diagnostic Run `50421433855` is queued for the same commit. A preceding run for the implementation commit was cancelled; the earlier runner diagnostic was still in progress at inspection time.
+- No actual Go test output is available; no CI pass is claimed.
+
 ## Checklist
 - [x] Add the same nil-context and nil-stack validation to cvn.
 - [x] Test cvn nil context and nil operand stack return errors without panic.
