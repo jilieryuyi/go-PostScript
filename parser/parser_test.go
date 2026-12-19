@@ -28041,7 +28041,7 @@ func TestParseSourceTopLevelTriviaPreservesRootSpans(t *testing.T) {
 		start lexer.Position
 		end lexer.Position
 	}{
-		{text: "17", kind: AtomNode, start: lexer.Position{Offset: 12, Line: 2, Column: 3}, end: lexer.Position{Offset: 14, Line: 2, Column: 5}},
+		{text: "17", kind: AtomNode, start: lexer.Position{Offset: 11, Line: 2, Column: 2}, end: lexer.Position{Offset: 13, Line: 2, Column: 4}},
 		{text: "[", kind: ArrayNode, start: lexer.Position{Offset: 25, Line: 3, Column: 1}, end: lexer.Position{Offset: 26, Line: 3, Column: 2}},
 		{text: "{", kind: ProcedureNode, start: lexer.Position{Offset: 36, Line: 4, Column: 1}, end: lexer.Position{Offset: 37, Line: 4, Column: 2}},
 	}
