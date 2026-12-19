@@ -5521,3 +5521,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Historical coverage report (commit `b59662d`) showed Lexer 100.0%, Parser 99.9%; the historical job is not current-main validation.
 - [ ] Current-main coverage remains pending; do not mark Parser 100% until the current workflow completes.
 
+## Increment 1169 — Runner backlog
+- Current-main Go CI `50544920179` is still Pending with zero jobs.
+- GitHub reports 131 queued runs, comprising legacy Runner Diagnostic runs created before its trigger was changed to manual-only. The change prevents new automatic diagnostic runs but does not cancel existing queued runs.
+- No local tests were run because this environment cannot resolve `github.com`; no current-main test or coverage result is available.
+- Parser nil-receiver test is committed; its coverage effect awaits current-main CI.
+
