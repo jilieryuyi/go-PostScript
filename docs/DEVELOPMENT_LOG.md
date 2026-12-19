@@ -5591,3 +5591,12 @@
 - Plan archive: `docs/plans/2026-12-19-lexer-homogeneous-real-ieee754-increment-616.md`.
 - Test commit: `669971cc3161e4ad2dc36fff6daa534a93ce9e24`.
 - [x] Go CI run `50436661408` and Runner Diagnostic run `50436661437` both failed; Jobs API returned `steps=null` and `logs_url=null`, leaving no actionable test diagnostics. Local gofmt and Go tests were not executed through this GitHub connection; no test pass is claimed. CI failure does not block subsequent work.
+
+## 2026-12-19 — Lexer homogeneous-array count and integer boundaries increment 617
+- [x] Added empty-array and maximum uint16 count (65535) cases to existing `lexer/lexer_test.go`; verified non-nil empty values, signed endpoints, and following-token alignment.
+- [x] Covered signed minimum/maximum values for 32-bit and 16-bit integer representations in both byte orders, at zero and maximum assigned fractional scales (selectors 0, 31, 32, 47, 128, 159, 160, 175).
+- [x] No production code changes and no additional test files.
+- [ ] Local gofmt and Go tests were not executed through this GitHub connection; no test pass is claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-lexer-homogeneous-array-count-boundaries-increment-617.md`.
+- Test commit: `1cc7d59cb71198322a9fd104e7616ae389b1a802`.
