@@ -32008,3 +32008,60 @@ func TestBinaryObjectMaterializationBudgetExactBoundary(t *testing.T) {
 		t.Errorf("node budget counter after rejected node = %d, want unchanged %d", nodes, maxBinaryMaterializedNodes)
 	}
 }
+
+
+func TestParseBinaryObjectSequenceSharesExpansionBudgetAcrossRoots(t *testing.T) {
+	const levels = 18
+	objects := make([]lexer.BinaryObject, 2+2*levels+2)
+	for root := 0; root < 2; root++ {
+		objects[root] = lexer.BinaryObject{
+			Type: 9, Length: 2,
+			Value: lexer.BinaryArrayReference{Offset: 2, Length: 2},
+		}
+	}
+	for level := 0; level < levels; level++ {
+		base := 2 + 2*level
+		childBase := base + 2
+		objects[base] = lexer.BinaryObject{
+			Type: 9, Length: 2,
+			Value: lexer.BinaryArrayReference{Offset: childBase, Length: 2},
+		}
+		objects[base+1] = lexer.BinaryObject{
+			Type: 9, Length: 2,
+			Value: lexer.BinaryArrayReference{Offset: childBase, Length: 2},
+		}
+	}
+	leafBase := 2 + 2*levels
+	objects[leafBase] = lexer.BinaryObject{
+		Type: 3, Length: ^uint16(0),
+		Value: lexer.EncodedSystemName{Index: 81},
+	}
+	objects[leafBase+1] = lexer.BinaryObject{
+		Type: 3, Length: ^uint16(0),
+		Value: lexer.EncodedSystemName{Index: 82},
+	}
+	seq := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: objects}
+	position := lexer.Position{Offset: 91, Line: 9, Column: 2}
+	resolverCalls := 0
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+		resolverCalls++
+		return "resolved", true
+	}))
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil after aggregate expansion budget", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary object materialization node limit exceeded" || syntaxErr.Position != position {
+		t.Fatalf("Parse() error = %#v, want aggregate materialization-budget SyntaxError at %+v", err, position)
+	}
+	if resolverCalls != 0 {
+		t.Errorf("Resolver calls = %d, want 0 before aggregate budget preflight completes", resolverCalls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+}
