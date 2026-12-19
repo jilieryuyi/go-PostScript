@@ -1324,3 +1324,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-shared-cyclic-bos-depth-isolation-fuzz-increment-676.md`.
 
 - Increment 676 CI: Runner Diagnostic run 50445772630 and Go CI run 50445772727 failed; both job records had empty steps, cause unconfirmed. Local gofmt/tests/fuzz/race/coverage remain unexecuted.
+
+
+## Increment 677 — Shared malformed BOS leaf error-path isolation fuzzing
+- [x] Added `FuzzBinaryObjectNodeSharedMalformedLeafIsolation` to `parser/parser_test.go`.
+- [x] Fuzzes malformed shared leaf payloads, source positions, independent valid roots, and failure retry order.
+- [x] Verifies stable SyntaxError, preserved caller-owned true/false marks, no leaked traversal marks, and valid-root success after failure.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-shared-malformed-bos-leaf-fuzz-increment-677.md`.
