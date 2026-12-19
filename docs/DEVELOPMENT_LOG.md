@@ -7784,3 +7784,6 @@ CI follow-up: source commit `4205c2e82c3d8acb6c87681beb57187eef1051ba` is associ
 ## Increment 1006 — Parser mixed synthetic/positioned stream continuity
 
 Added two table-driven cases to the existing Parser validation helper test. The accepted case checks an ordered source-positioned token, a synthetic token without source metadata, and a following positioned token. The rejection case gives the first positioned token a wider span and confirms that the following positioned token is still rejected as overlapping even though a synthetic token intervenes; the diagnostic position is asserted. This tests the intended `continue` path without resetting `previousEnd`. Commit: `b7be6e77c560c89470c6861aaa4588e4f287b8b5`. No production code or test-file layout changed. Runner validation remains unverified. Plan: `docs/plans/2026-12-20-parser-preflight-interleaved-stream-increment-1006.md`.
+
+
+Increment 1006 CI inspection: test commit `b7be6e77c560c89470c6861aaa4588e4f287b8b5` triggered Go CI #3063 (`50509516544`), still pending with no jobs, and Runner Diagnostic #2677 (`50509516418`), queued with one queued job but no logs, steps, or artifacts. The prior runs remain without usable evidence. No test pass or coverage result is claimed.
