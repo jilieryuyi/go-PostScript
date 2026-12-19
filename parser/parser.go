@@ -495,13 +495,16 @@ func (p *Parser) parse() (*Program, error) {
 		// parser nesting state.
 		return nil, err
 	}
-	// Run the complete grammar and payload traversal once without a Resolver.
+	// Only a configured Resolver creates caller-visible side effects. In that
+	// case, run the complete grammar and payload traversal once without it.
 	// This preserves normal parser error precedence and exact depth semantics,
-	// while ensuring a malformed later BOS/composite cannot follow an earlier
+	// while ensuring malformed later BOS/composites cannot follow an earlier
 	// caller-controlled EncodedName callback.
-	preflight := &Parser{tokens: p.tokens, maxDepth: p.maxDepth}
-	if _, err := preflight.parseTokens(); err != nil {
-		return nil, err
+	if p.resolver != nil {
+		preflight := &Parser{tokens: p.tokens, maxDepth: p.maxDepth}
+		if _, err := preflight.parseTokens(); err != nil {
+			return nil, err
+		}
 	}
 	return p.parseTokens()
 }
