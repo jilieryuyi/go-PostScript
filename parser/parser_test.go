@@ -24618,3 +24618,157 @@ func FuzzParserMixedASCIIBOSDepthAccounting(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBOSSharedReferencesInsideASCIIComposites exercises shared BOS
+// array-reference graphs as operands nested in ordinary ASCII composites.
+func FuzzParserBOSSharedReferencesInsideASCIIComposites(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1, 0, 0},
+		{2, 1, 1},
+		{3, 2, 2},
+		{4, 3, 1},
+		{255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		asciiDepth := 1 + int(byteAt(0)%4)
+		rotation := int(byteAt(1) % 3)
+		integerValue := int64(byteAt(2))
+
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		openTexts := []string{"[", "{", "<<"}
+		closeTexts := []string{"]", "}", ">>"}
+		nodeKinds := []NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
+
+		sharedSequence := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 1, Value: integerValue},
+			},
+		}
+		tokens := make([]lexer.Token, 0, asciiDepth*2+2)
+		for level := 0; level < asciiDepth; level++ {
+			kind := (rotation + level) % len(openKinds)
+			position := lexer.Position{Offset: 100 + level*20, Line: 2 + level, Column: 1 + level}
+			tokens = append(tokens, lexer.Token{
+				Kind: openKinds[kind], Text: openTexts[kind], Start: position, End: position,
+			})
+		}
+		bosPosition := lexer.Position{Offset: 500, Line: 20, Column: 7}
+		bosEnd := lexer.Position{Offset: 510, Line: 20, Column: 17}
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.BinaryObjectSequence, Text: "BOS",
+			Value: sharedSequence, Start: bosPosition, End: bosEnd,
+		})
+		for level := asciiDepth - 1; level >= 0; level-- {
+			kind := (rotation + level) % len(closeKinds)
+			position := lexer.Position{Offset: 700 + level*20, Line: 30 + level, Column: 2 + level}
+			tokens = append(tokens, lexer.Token{
+				Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position,
+			})
+		}
+		eof := lexer.Position{Offset: 900, Line: 50, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		exactDepth := asciiDepth + 3
+		p := NewWithMaxDepth(tokens, exactDepth)
+		program, err := p.Parse()
+		if err != nil || program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("shared BOS inside ASCII composites = (%#v, %v), want success", program, err)
+		}
+		current := program.Nodes[0]
+		for level := 0; level < asciiDepth; level++ {
+			wantKind := nodeKinds[(rotation+level)%len(nodeKinds)]
+			if current.Kind != wantKind || len(current.Children) != 1 {
+				t.Fatalf("ASCII level %d = %#v, want %v with one child", level, current, wantKind)
+			}
+			current = current.Children[0]
+		}
+		if current.Token.Kind != lexer.BinaryObjectSequence || len(current.Children) != 2 {
+			t.Fatalf("BOS node = %#v, want two shared top-level roots", current)
+		}
+		for rootIndex := 0; rootIndex < 2; rootIndex++ {
+			root := current.Children[rootIndex]
+			if root.Kind != ArrayNode || len(root.Children) != 1 {
+				t.Fatalf("shared root %d = %#v, want one nested array", rootIndex, root)
+			}
+			nested := root.Children[0]
+			if nested.Kind != ArrayNode || len(nested.Children) != 1 ||
+				nested.Children[0].Token.Kind != lexer.Integer ||
+				nested.Children[0].Token.Value != integerValue {
+				t.Fatalf("shared root %d nested subtree = %#v, want integer %d", rootIndex, nested, integerValue)
+			}
+		}
+		if p.pos != len(tokens) || p.depth != 0 {
+			t.Fatalf("successful shared graph state = pos %d depth %d, want %d/0",
+				p.pos, p.depth, len(tokens))
+		}
+
+		tooShallow := NewWithMaxDepth(tokens, exactDepth-1)
+		partial, depthErr := tooShallow.Parse()
+		syntaxErr, ok := depthErr.(*SyntaxError)
+		if partial != nil || !ok ||
+			syntaxErr.Message != "binary object nesting depth exceeded" ||
+			syntaxErr.Position != bosPosition {
+			t.Fatalf("one-level-over Parse() = (%#v, %v), want binary depth error at %+v",
+				partial, depthErr, bosPosition)
+		}
+		if tooShallow.pos != 0 || tooShallow.depth != 0 {
+			t.Fatalf("one-level-over rollback = pos %d depth %d, want 0/0",
+				tooShallow.pos, tooShallow.depth)
+		}
+		again, repeatedErr := tooShallow.Parse()
+		if again != nil || repeatedErr != depthErr {
+			t.Fatalf("repeated failed Parse() = (%#v, %v), want cached error %v",
+				again, repeatedErr, depthErr)
+		}
+
+		cycle := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{{
+				Type: 9, Length: 1,
+				Value: lexer.BinaryArrayReference{Offset: 0, Length: 1},
+			}},
+		}
+		cycleTokens := append([]lexer.Token(nil), tokens[:asciiDepth]...)
+		cycleTokens = append(cycleTokens,
+			lexer.Token{Kind: lexer.BinaryObjectSequence, Text: "BOS-cycle", Value: cycle, Start: bosPosition, End: bosEnd},
+		)
+		for level := asciiDepth - 1; level >= 0; level-- {
+			kind := (rotation + level) % len(closeKinds)
+			position := lexer.Position{Offset: 1100 + level*20, Line: 60 + level, Column: 2}
+			cycleTokens = append(cycleTokens, lexer.Token{
+				Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position,
+			})
+		}
+		cycleTokens = append(cycleTokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+		cycleAtBoundary, cycleErr := NewWithMaxDepth(cycleTokens, asciiDepth+3).Parse()
+		if cycleErr != nil || cycleAtBoundary == nil {
+			t.Fatalf("cycle at closing-reference boundary = (%#v, %v), want finite success", cycleAtBoundary, cycleErr)
+		}
+		cycleOver, cycleOverErr := NewWithMaxDepth(cycleTokens, asciiDepth+2).Parse()
+		cycleSyntaxErr, cycleOK := cycleOverErr.(*SyntaxError)
+		if cycleOver != nil || !cycleOK ||
+			cycleSyntaxErr.Message != "binary object nesting depth exceeded" ||
+			cycleSyntaxErr.Position != bosPosition {
+			t.Fatalf("cycle over depth = (%#v, %v), want depth error at %+v",
+				cycleOver, cycleOverErr, bosPosition)
+		}
+	})
+}
