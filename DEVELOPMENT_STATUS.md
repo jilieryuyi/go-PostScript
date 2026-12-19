@@ -5844,3 +5844,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Recorded historical Object/VM failures from the stale run without attributing them to current main.
 - [ ] Obtain fresh current-SHA compilation, full-suite and coverage evidence; then address only reproduced failures.
 - Status: both source-level test fixes are present, but current-main tests and 100.0% coverage are not yet verified.
+
+
+## Increment 1207 — Current-source CI allocation and module test-layout audit
+- [x] Archive `docs/plans/2026-12-20-current-source-ci-and-test-layout-audit-increment-1207.md`.
+- [x] Main HEAD: `5b57758b165abef9e9abe7ddc35f451ca0e66cac`; Go CI #3301 targets source SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`, still Pending with zero jobs/artifacts.
+- [x] Compared the 12 commits after the Go-source target: they are documentation and plan archives only; no Go source or CI workflow changed.
+- [x] Confirmed Lexer and Parser each have exactly one Go test file; Go module and CI toolchain both specify Go 1.22.
+- [x] Queue snapshot: 56 queued, zero in progress. No workflow-dispatch action is available through the connected GitHub tools.
+- [ ] Obtain fresh current-source test, race/fuzz/vet and coverage evidence; fix only reproduced issues.
+- Status: test organization and source-snapshot identity confirmed; no current-source execution or coverage claim.
