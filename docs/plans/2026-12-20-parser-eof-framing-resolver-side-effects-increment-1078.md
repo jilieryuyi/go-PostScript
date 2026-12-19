@@ -18,8 +18,8 @@ Strengthen Parser regression coverage so malformed EOF framing never invokes cal
 - [x] Add table-driven cases for duplicate EOF and tokens after EOF, with an EncodedName before the malformed framing.
 - [x] Assert SyntaxError precedence, zero resolver calls, and unchanged parser cursor/depth.
 - [x] Keep tests in existing `parser/parser_test.go`; add no test file.
-- [ ] Update project plan/status/log and this increment with completion state.
-- [ ] Inspect Actions; distinguish queued runners from actual test results.
+- [x] Update project plan/status/log and this increment with completion state.
+- [x] Inspect Actions: Go CI run 50525263151 is pending without jobs; diagnostic validation job 155899372942 is queued without logs.
 
 ## Acceptance criteria
 - Both malformed framing cases return the expected EOF framing SyntaxError.
@@ -33,3 +33,10 @@ Strengthen Parser regression coverage so malformed EOF framing never invokes cal
 - Added `TestParseMalformedEOFFramingSuppressesResolverSideEffects` with duplicate-EOF and trailing-token cases.
 - Each case asserts the first EOF framing error, zero resolver calls (including after cached Parse), and unchanged parser cursor/depth.
 - No production code changed. CI execution is not yet confirmed.
+
+
+## CI observation
+- Go CI run 50525263151: pending; no jobs are currently reported.
+- Runner Diagnostic run 50525263190: validation job 155899372942 is queued; no logs are available.
+- Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525263151
+- Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525263190
