@@ -5277,3 +5277,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`984983fe72a32015dd70ab899e3834a00769a32c`。
 
 - CI snapshot for Increment 1142 test commit `984983fe72a32015dd70ab899e3834a00769a32c`: Go CI run `50538559282` is pending with no jobs reported; Runner Diagnostic run `50538559350` is queued, job `155940915954` has not started. The previous Increment 1141 Go CI run `50538250512` is now completed/cancelled. No test execution result is available; do not mark gofmt or tests passed.
+
+
+## Increment 1143 — Parser zero-length overlapping []any views
+- [x] Added a regression to the existing `parser/parser_test.go`; no new test file or production changes.
+- [x] Covered three zero-length/capacity-four `[]any` views over transitive overlap ranges, nested BOS capacity tails, three-root cycles, and multiple Token root orders.
+- [x] Covered caller backing/table mutation from Resolver, detached snapshot integrity, resolved AST output, exactly-once Resolver execution, and Parse cache reuse.
+- [ ] gofmt, focused Parser tests, full test suite, race/fuzz/vet, and coverage remain unverified until execution evidence is available.
+- [ ] Current-HEAD Go CI / Runner Diagnostic inspection pending.
+- Plan: `docs/plans/2026-12-20-parser-zero-length-overlapping-any-views-nested-bos-increment-1143.md`.
+- Test commit: `a5ff8c88b2649db1dfe25b6da900bc4f750ab63e`.
