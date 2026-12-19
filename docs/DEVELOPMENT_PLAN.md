@@ -6373,3 +6373,19 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Go CI #2879 is queued for the latest test commit; formatting and test outcomes are pending.
 - [ ] CI #2876 still shows broad BOS fixture/metadata mismatches, EOF cursor expectation failures, mismatched-delimiter message expectations, lexer/parser coverage below 100%, Race/fuzz failures, and additional vet failures after the first blocker. These remain separate planned increments.
 - Fix commits: `dc81dd43bf6749d2dbce4baed714804601511335`, `28b8bd1f0555c8e38d51cfc7ffcf486a89661c50`, `37f2dc5cae469aa0473e83d0a73c185d4d0835ba`.
+
+
+### Increment 941 — BOS source-span contract repair
+
+- [x] Corrected the BOS half-open source span invariant: `End.Offset - Start.Offset == TotalSize`; the prior `TotalSize + 1` check rejected valid lexer output.
+- [x] Updated existing `TestParseBinaryObjectSequenceChecksDeclaredSizeAgainstSourceSpan` to accept the exact span and reject one-byte-short/long spans.
+- [ ] Go CI #2881 is still running against the BOS regression test commit; #2882 is queued after the next VM fix.
+- Commits: `7fbd03f0cf6a982e398135b8ebad0b29ae0c652a`, `1960c285f9d44da6a568183b8562e62e7050fbeb`.
+- Plan: `docs/plans/2026-12-19-bos-source-span-contract-increment-941.md`.
+
+### Increment 942 — VM test assignment mismatch
+
+- [x] Fixed the invalid two-value assignment from a single slice element in `vm/vm_test.go`.
+- [ ] Go CI #2882 queued for the fix commit.
+- Commit: `520f75b551845c4013d75e6982116ecfe9835466`.
+- Plan: `docs/plans/2026-12-19-vm-test-assignment-mismatch-increment-942.md`.
