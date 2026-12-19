@@ -14723,8 +14723,8 @@ func FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths(f *testing.F) {
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // deep root -> bridge
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // bridge -> A
 				{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}},
-				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}}, // A -> empty, B
-				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // B -> A, empty
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 5, Length: 3}}, // A -> B, empty, scalar
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // B -> A, B (both cycle closures)
 				{Type: 1, Value: scalarValue},
 				{Type: 1, Value: scalarValue + 1},
 			},
@@ -14740,24 +14740,24 @@ func FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths(f *testing.F) {
 		}
 		assertCycle := func(a Node, label string) {
 			t.Helper()
-			if a.Kind != ArrayNode || len(a.Children) != 2 {
-				t.Fatalf("%s cycle node A = %#v, want empty and B children", label, a)
+			if a.Kind != ArrayNode || len(a.Children) != 3 {
+				t.Fatalf("%s cycle node A = %#v, want B, empty, and scalar children", label, a)
 			}
-			empty, b := a.Children[0], a.Children[1]
+			b, empty, scalar := a.Children[0], a.Children[1], a.Children[2]
+			if b.Kind != ArrayNode || len(b.Children) != 2 {
+				t.Fatalf("%s cycle node B = %#v, want two cycle-closing children", label, b)
+			}
+			for i, closure := range b.Children {
+				if closure.Kind != ArrayNode || len(closure.Children) != 0 {
+					t.Fatalf("%s cycle closure %d = %#v, want finite empty array", label, i, closure)
+				}
+			}
 			if empty.Kind != ArrayNode || len(empty.Children) != 0 ||
 				empty.Token.Value != (lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}) {
-				t.Fatalf("%s first empty child = %#v, want offset %d", label, empty, emptyOffset)
+				t.Fatalf("%s empty sibling = %#v, want offset %d", label, empty, emptyOffset)
 			}
-			if b.Kind != ArrayNode || len(b.Children) != 2 {
-				t.Fatalf("%s cycle node B = %#v, want A closure and empty sibling", label, b)
-			}
-			closure, repeatedEmpty := b.Children[0], b.Children[1]
-			if closure.Kind != ArrayNode || len(closure.Children) != 0 {
-				t.Fatalf("%s cycle closure = %#v, want finite empty array", label, closure)
-			}
-			if repeatedEmpty.Kind != ArrayNode || len(repeatedEmpty.Children) != 0 ||
-				repeatedEmpty.Token.Value != (lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}) {
-				t.Fatalf("%s repeated empty child = %#v, want offset %d", label, repeatedEmpty, emptyOffset)
+			if scalar.Kind != AtomNode || scalar.Token.Kind != lexer.Integer || scalar.Token.Value != scalarValue {
+				t.Fatalf("%s scalar sibling = %#v, want %d", label, scalar, scalarValue)
 			}
 		}
 		assertShallow := func(root Node, label string) {
@@ -14808,7 +14808,7 @@ func FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths(f *testing.F) {
 		assertShallow(shallowSecond, "shallow root second")
 		assertPath(reversePath, "after shallow root second")
 
-		scalar, err := binaryObjectNode(seq, 6, path, 1, start, end, 10)
+		scalar, err := binaryObjectNode(seq, 7, path, 1, start, end, 10)
 		if err != nil {
 			t.Fatalf("independent scalar: %v", err)
 		}
