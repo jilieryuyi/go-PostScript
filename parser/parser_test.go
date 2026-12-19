@@ -28263,3 +28263,29 @@ func TestParseSourceNestedMalformedBOSDoesNotPublishPartialComposite(t *testing.
 		t.Errorf("SyntaxError position = %+v, want nested BOS start %+v", syntaxErr.Position, wantPosition)
 	}
 }
+
+
+// TestParseSourceArrayDictionaryNestedMalformedBOSRollsBackAllFrames verifies
+// a malformed BOS dictionary value unwinds both enclosing ASCII composites.
+func TestParseSourceArrayDictionaryNestedMalformedBOSRollsBackAllFrames(t *testing.T) {
+	source := append([]byte("1\\n[<< /key\\n"), byte(128), 1, 0, 12)
+	bosStart := len(source)
+	source = append(source, bosParserObject(99, 0, 0, false)...)
+	source = append(source, []byte("\\n>>]")...)
+
+	program, err := ParseSource(source)
+	if program != nil {
+		t.Fatalf("ParseSource() program = %#v, want nil rather than partially parsed array/dictionary", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("ParseSource() error = %T (%v), want *SyntaxError", err, err)
+	}
+	if syntaxErr.Message != "unsupported binary object type 99" {
+		t.Errorf("SyntaxError message = %q, want unsupported binary object type 99", syntaxErr.Message)
+	}
+	wantPosition := lexer.Position{Offset: bosStart, Line: 3, Column: 1}
+	if syntaxErr.Position != wantPosition {
+		t.Errorf("SyntaxError position = %+v, want innermost BOS start %+v", syntaxErr.Position, wantPosition)
+	}
+}
