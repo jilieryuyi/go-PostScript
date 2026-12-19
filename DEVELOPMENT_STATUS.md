@@ -1682,3 +1682,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-composite-opening-token-fidelity-increment-717.md`.
 - Test commit: `635bf2b6bea4b89297bcde38828e8f69d895e96c`.
+
+
+## 2026-12-19 — Increment 728: mixed composite root AST shape parity
+- [x] Plan archived in docs/plans/2026-12-19-mixed-composite-root-ast-shape-increment-728.md.
+- [x] Added Array-root and Procedure-root mixed-composite AST shape tests to the existing parser/parser_test.go.
+- [x] Assertions cover recursive child kinds/order, representative integer values, Procedure executable state, and non-empty root source span.
+- [x] No production code changes and no additional test file.
+- [ ] gofmt, focused tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage have not been executed; no pass or coverage claim is made.
+- [ ] CI result for the resulting commit remains to be reviewed independently.
