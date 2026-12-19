@@ -778,11 +778,20 @@ func TestLexRejectsGoOnlyNumericFormsAsNumbers(t *testing.T) {
 	}
 }
 
-func TestLexRejectsMalformedRadixLikeNameEscapes(t *testing.T) {
+func TestLexPreservesMalformedRadixCandidatesAsNames(t *testing.T) {
+	// A decimal-prefix word containing '#' is reserved for radix-number
+	// recognition. If the radix spelling is invalid, keep the complete word
+	// as a name rather than interpreting its '#' as a name escape.
 	for _, source := range []string{"16#", "1#0", "37#0", "16#-FF"} {
-		if _, err := New([]byte(source)).All(); err == nil {
-			t.Errorf("expected malformed name escape error for %q", source)
-		}
+		t.Run(source, func(t *testing.T) {
+			token, err := New([]byte(source)).Next()
+			if err != nil {
+				t.Fatalf("invalid radix candidate should remain a name: %v", err)
+			}
+			if token.Kind != Name || token.Value != source {
+				t.Fatalf("token = (%s, %#v), want Name %q", token.Kind, token.Value, source)
+			}
+		})
 	}
 }
 
