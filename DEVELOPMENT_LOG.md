@@ -925,3 +925,5 @@
 - The test verifies the Parser snapshot retains original metadata, len/cap, visible/capacity-tail values, and that Parse materializes the original integer while resolving the outer encoded name exactly once.
 - Test commit: `43ca91803ebd9f82f7159c43d68d8b4e2dc99c5b`.
 - gofmt and Go test execution remain unverified pending runner availability.
+
+- CI snapshot for Increment 1152 test commit `43ca91803ebd9f82f7159c43d68d8b4e2dc99c5b`: Go CI run `50540813929` is pending with no jobs allocated; Runner Diagnostic run `50540813928` is queued with job `155948022982` not started. Combined commit status reports no checks. Increment 1151 Go CI run `50540528598` has completed as cancelled; its Runner Diagnostic run `50540528627` remains queued with job `155947132818` not started. No gofmt or Go test execution evidence is available; validation remains pending.
