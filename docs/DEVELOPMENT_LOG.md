@@ -7305,3 +7305,10 @@ Go CI #2835 and Runner Diagnostic #2453 reported the initial compile blockers an
 Archived the Increment 935 plan before implementation. Added `TestExecutionContextRejectedTicksPreserveBudgetAccounting` to the existing `vm/vm_test.go`. The table-driven cases cover both a zero-budget context and a context whose single budget unit has already been consumed. Each case performs three additional Tick calls and checks that every call returns `ErrExecutionLimit` without changing the Steps or RemainingBudget counters. This protects the accounting invariant under repeated rejected work. No production code changed and no additional test file was created.
 
 The test source was committed as `28646062b24e9713914f28b1cc4b0d69669358fc`. Local Go formatting and test commands remain unexecuted through this connection; no passing-test or coverage claim is made. CI status remains pending. CI failures do not block the next planned increment.
+
+
+## 2026-12-19 — Increment 936: VM uint64 execution-budget boundary
+
+Archived the Increment 936 plan before implementation. Added `TestExecutionContextBudgetUint64MaximumBoundary` to the existing `vm/vm_test.go`. The test positions a context at MaxUint64-1, confirms the final permitted Tick reaches MaxUint64 without wrapping, and verifies RemainingBudget becomes zero. Two further Tick attempts must return `ErrExecutionLimit` while preserving the saturated step counter and zero remaining budget. No production code changed and no new test file was created.
+
+Test commit: `a721445ea3c7044315b2f86460cd2ca711b89ce4`. Local Go formatting and test execution remain unavailable through this connection; no passing-test or coverage claim is made. CI status is pending; development continues independently of CI failures.
