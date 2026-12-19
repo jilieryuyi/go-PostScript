@@ -1089,3 +1089,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests were not executed; no pass is claimed.
 - [x] CI lookup returned no workflow runs for test commit 2c18f858a89f72b4b3736a5bb1ccf99ee7a026dc; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-character-data-error-parity-increment-655.md.
+
+## Increment 656 — BOS partial record boundary and All/Next parity
+- [x] Added overlapping non-empty string/name references with an earliest offset inside an object record.
+- [x] Covered all four BOS encodings and both header layouts.
+- [x] Verified Next() and All() return equivalent LexError diagnostics and source positions.
+- [x] Verified both APIs leave the cursor at the header boundary; All() returns no partial tokens.
+- [x] Reused lexer/lexer_test.go; no production changes or new test files.
+- [ ] Local gofmt and Go tests were not executed; no pass is claimed.
+- [x] CI lookup returned no workflow runs for test commit 724134acfd7efeef9d0ad506f372709eb97b6301; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-partial-record-all-next-parity-increment-656.md.
