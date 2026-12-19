@@ -39238,3 +39238,85 @@ func TestNewPreservesOverlappingByteViewsAcrossTokenAndBOSRoots(t *testing.T) {
 		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing[2])
 	}
 }
+
+
+// TestNewPreservesZeroLengthOverlappingBOSTablesInsideCycles verifies that
+// zero-length object-table headers retain their positive-capacity overlapping
+// storage and cyclic references during parser snapshot cloning.
+func TestNewPreservesZeroLengthOverlappingBOSTablesInsideCycles(t *testing.T) {
+	backing := make([]lexer.BinaryObject, 3)
+	first := &lexer.BinaryObjectSequenceData{
+		TokenType: 129, TopLevelCount: 1, Objects: backing[0:0:3],
+	}
+	second := &lexer.BinaryObjectSequenceData{
+		TokenType: 129, TopLevelCount: 1, Objects: backing[1:1:2],
+	}
+	backing[0] = lexer.BinaryObject{Type: 1, Value: first}
+	backing[1] = lexer.BinaryObject{Type: 1, Value: second}
+	backing[2] = lexer.BinaryObject{Type: 1, Value: first}
+
+	sources := []*lexer.BinaryObjectSequenceData{first, second}
+	for _, order := range [][2]int{{0, 1}, {1, 0}} {
+		tokens := make([]lexer.Token, len(order))
+		for i, index := range order {
+			tokens[i] = lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sources[index]}
+		}
+		p := New(tokens)
+		var clones [2]*lexer.BinaryObjectSequenceData
+		for i, token := range p.tokens {
+			clones[order[i]], _ = token.Value.(*lexer.BinaryObjectSequenceData)
+		}
+		clonedFirst, clonedSecond := clones[0], clones[1]
+		if clonedFirst == nil || clonedSecond == nil ||
+			clonedFirst == first || clonedSecond == second {
+			t.Fatalf("order %v did not detach both BOS roots", order)
+		}
+		if len(clonedFirst.Objects) != 0 || cap(clonedFirst.Objects) != 3 ||
+			len(clonedSecond.Objects) != 0 || cap(clonedSecond.Objects) != 2 {
+			t.Fatalf("order %v table headers = %d/%d and %d/%d, want 0/3 and 0/2",
+				order, len(clonedFirst.Objects), cap(clonedFirst.Objects),
+				len(clonedSecond.Objects), cap(clonedSecond.Objects))
+		}
+
+		firstFull := clonedFirst.Objects[:cap(clonedFirst.Objects)]
+		secondFull := clonedSecond.Objects[:cap(clonedSecond.Objects)]
+		if &firstFull[1] != &secondFull[0] || &firstFull[2] != &secondFull[1] {
+			t.Fatalf("order %v lost overlapping zero-length BOS table backing", order)
+		}
+		if &firstFull[0] == &backing[0] {
+			t.Fatalf("order %v cloned BOS table still aliases caller backing", order)
+		}
+		if firstFull[0].Value != clonedFirst ||
+			firstFull[1].Value != clonedSecond ||
+			firstFull[2].Value != clonedFirst {
+			t.Fatalf("order %v capacity-tail cycle references = %#v, want cloned roots",
+				order, firstFull)
+		}
+		if secondFull[0].Value != clonedSecond || secondFull[1].Value != clonedFirst {
+			t.Fatalf("order %v second capacity-tail cycle references = %#v", order, secondFull)
+		}
+
+		other := New(tokens)
+		otherFirst, otherSecond := (*lexer.BinaryObjectSequenceData)(nil), (*lexer.BinaryObjectSequenceData)(nil)
+		for i, token := range other.tokens {
+			switch order[i] {
+			case 0:
+				otherFirst, _ = token.Value.(*lexer.BinaryObjectSequenceData)
+			case 1:
+				otherSecond, _ = token.Value.(*lexer.BinaryObjectSequenceData)
+			}
+		}
+		if otherFirst == nil || otherSecond == nil ||
+			&otherFirst.Objects[:cap(otherFirst.Objects)][0] == &firstFull[0] {
+			t.Fatalf("order %v independent Parser reused cloned object-table storage", order)
+		}
+
+		secondFull[0].Type = 99
+		if firstFull[1].Type != 99 {
+			t.Fatalf("order %v overlapping object mutation not shared across views", order)
+		}
+		if backing[1].Type != 1 || backing[1].Value != second {
+			t.Fatalf("order %v snapshot mutation escaped into caller backing: %#v", order, backing)
+		}
+	}
+}
