@@ -590,3 +590,10 @@ undefinedundefinedundefined
 - Covers malformed closing delimiters at variable levels of mixed Array, Procedure, and Dictionary nesting after a valid top-level prefix.
 - Verifies exact error location/message, no partial Program, rollback to the failing top-level opener, successful-prefix cursor preservation, depth restoration, and cached error stability.
 - Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
+
+
+## Increment 1 — end-to-end radix parsing integration
+- [x] Added `TestParseSourceEveryRadixDigitValue` to the existing parser test module.
+- [x] Verifies the complete source → lexer → parser path for every legal digit in every radix 2..36, including uppercase letters and multi-digit accumulation.
+- [x] Checks exact Integer AST values and preservation of source spelling and byte offsets.
+- [ ] Runtime test and coverage execution remain unverified; no coverage percentage claimed.
