@@ -2076,3 +2076,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-snapshot-nil-empty-payloads-increment-751.md`.
 
 - CI follow-up: Increment 750 Go CI #2575 and Runner Diagnostic #2189 failed; Increment 751 Go CI #2576 and Runner Diagnostic #2190 failed. All four jobs returned `steps=null` and `logs_url=null`, so the root cause remains unavailable. These failures do not block development.
+
+
+### Increment 752 — same-start capacity and root-order invariance
+- [x] Audit same-start interval grouping and clone lookup for the three mutable slice families.
+- [x] Add grouped narrow-first/wide-first regression coverage for same-start views with distinct capacities.
+- [x] Assert header preservation, shared offsets, nested tail payload identity, and source isolation.
+- [x] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Execute gofmt, focused/full tests, race, and vet; runtime verification pending because a local checkout could not be fetched.
+- Plan: `docs/plans/2026-12-19-snapshot-same-start-capacity-root-order-increment-752.md`.
