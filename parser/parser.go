@@ -490,15 +490,9 @@ func (p *Parser) parse() (*Program, error) {
 		return nil, &SyntaxError{Message: "nil parser"}
 	}
 	if err := validateTokenStreamSourceOrder(p.tokens); err != nil {
-		// Preserve the parser cursor contract for malformed streams that contain
-		// an EOF marker: the marker is considered consumed before reporting any
-		// trailing-token or malformed-EOF validation error.
-		for i, tok := range p.tokens {
-			if tok.Kind == lexer.EOF {
-				p.pos = i + 1
-				break
-			}
-		}
+		// Preflight validates the complete immutable token snapshot before
+		// parsing begins. A rejected stream must not consume tokens or mutate
+		// parser nesting state.
 		return nil, err
 	}
 	program := &Program{}
@@ -1019,7 +1013,7 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 // Illegal is a declared token kind and is reported later as a normal syntax error.
 func validateTokenKind(tok lexer.Token) error {
 	if tok.Kind > lexer.Mark {
-		return fmt.Errorf("unknown token kind %d", tok.Kind)
+		return fmt.Errorf("unknown token kind: %d", tok.Kind)
 	}
 	return nil
 }
