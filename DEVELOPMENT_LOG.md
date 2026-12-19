@@ -110,3 +110,13 @@
 - No new test file and no production code change; the test protects the complete-token-snapshot preflight contract.
 - Test commit: `b59662d956e5e7708093cad22aaaacb274934a4a`.
 - gofmt, Go tests, race, fuzz, vet, coverage, and CI job logs are not yet verified; no pass is claimed.
+
+
+## 2026-12-20 — Increment 1059: Interpreter uint64 execution-budget boundary
+
+- Archived plan: `docs/plans/2026-12-20-vm-interpreter-uint64-budget-boundary-increment-1059.md`.
+- Added `TestInterpreterExecuteAtUint64BudgetBoundary` to the existing `vm/vm_test.go`, adjacent to the consolidated VM tests; no new test file.
+- The integration test seeds the counter at max uint64 minus one, executes the final permitted literal through `Interpreter.Execute`, then checks that the next call is rejected with `ErrExecutionLimit` while preserving the operand stack, saturated counter, zero remaining budget, and restored execution-stack attachment.
+- No production code change.
+- Test commit: `caaf11f73e02143b177ec3181028ef5279899d6b`.
+- gofmt, focused/full tests, race, vet, coverage, and CI execution remain unverified; no pass is claimed.
