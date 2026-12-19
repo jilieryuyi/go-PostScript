@@ -5270,3 +5270,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] CI lookup returned no push workflow runs or status checks.
 - [x] Archived result in plan, status, and log.
 - Test commits: `a6e327a2fbc5360f75ca6b20b0b300127a485671`, `bcb64101dab62ca5a5486d576f0aff0a4844cd71`.
+
+
+### Increment 645 — BOS semantic-error cursor recovery
+
+- [ ] Cover semantic object-record decode failures after normal and extended headers for BOS token types 128–131.
+- [ ] Assert error context, token-start Position, and cursor offset after the complete header.
+- [ ] Verify subsequent calls recover ordinary tokens from untouched payload bytes.
+- [ ] Extend existing `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt and Go tests when a runner is available; report unexecuted checks honestly.
+- [ ] Archive implementation and CI evidence.
