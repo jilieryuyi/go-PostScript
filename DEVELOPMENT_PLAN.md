@@ -671,6 +671,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified the scheduled integer remains the original parsed value while the backing source string contains the updated value.
 - [x] Kept the regression in the existing VM test file; no new test file and no production changes.
 - [ ] Local gofmt, `go test ./vm`, `go test ./...`, and `go test -race ./vm` remain unexecuted; no test pass is claimed.
-- [ ] CI outcome pending.
+- [x] CI checked: Go CI run `50430741925` and Runner Diagnostic run `50430741727` failed; both job records expose `steps=null` and `logs_url=null`. No Go test output or actionable root cause is available; CI failure does not block continued development.
 - Plan: `docs/plans/2026-12-19-vm-executable-string-snapshot-isolation-increment-582.md`.
 - Test commit: `ed5c8a1a00f7fcef594737d16b880775a1ff4f3a`.
