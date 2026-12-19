@@ -7796,3 +7796,9 @@ Archived the plan before implementation at `docs/plans/2026-12-20-parser-eof-sou
 
 
 Increment 1007 CI refresh: the test commit `0e5497ee993056419f07cf112af989fcd415c38e` is now associated with Go CI #3064 (`50509850652`), still pending with zero jobs, and Runner Diagnostic #2678 (`50509850632`), queued with one queued job but no logs/steps. These are runner-state observations only; no test execution, pass, failure, or coverage result is available.
+
+
+
+## Increment 1008 — Parser EOF validation precedence
+
+Archived the incremental plan at `docs/plans/2026-12-20-parser-eof-validation-precedence-increment-1008.md` before implementation. Added three table-driven cases to the existing Parser validation contract test: a negative EOF source offset combined with a malformed payload must report the source-span error; partial EOF coordinates combined with a malformed payload must report the coordinate error; and a non-zero-width EOF combined with a malformed payload must report the EOF-width error. Updated `validateTokenStreamSourceOrder` to apply token-kind, source-span, and coordinate checks before EOF width and structural payload checks. Removed the duplicate early EOF payload check; the shared loop still validates structural payloads. This aligns EOF error precedence with the common token-validation path while preserving existing messages. No new test file. Test commit: `8fa8302c692a67c57ced26eeb73d877e02a98e56`; production commit: `4525cc18d6ca86ccc861e979c5f0a67866921de3`. Runtime validation is pending; no test pass is claimed. Go CI #3066 (`50510100765`) was pending with zero jobs at inspection.
