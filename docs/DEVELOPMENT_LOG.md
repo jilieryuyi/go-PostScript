@@ -6279,3 +6279,15 @@
 - Plan: `docs/plans/2026-12-19-shared-cycle-branch-failure-sibling-isolation-fuzz-increment-687.md`.
 - Final test commit: `0eba973ad9d36538fef73cbf8e96f553a1a3dd74`.
 - CI lookup pending; CI failure does not block development.
+
+
+## 2026-12-19 — Parser homogeneous number-array payload validation increment 698
+
+- 扩展既有 `parser/parser_test.go`，未新增测试文件。
+- 覆盖 HomogeneousNumberArray 的 nil / 错误容器类型、非法元素类型，以及有效数字前缀后出现非法元素的错误路径。
+- 覆盖空数组与混合 int64/float64 的成功物化，检查子节点 Token.Kind、Value 和源位置。
+- 覆盖最大嵌套深度拒绝、失败时不返回部分 Program、SyntaxError 精确位置，以及重复 Parse 返回同一缓存错误。
+- 无生产代码改动；测试仍集中在 Parser 模块现有测试文件。
+- 增量计划：`docs/plans/2026-12-19-homogeneous-number-array-validation-increment-698.md`。
+- 测试提交：`a92a144514390568b761b1400aa600ce39b2cc9e`。
+- gofmt、`go test ./parser`、`go test ./...`、fuzz、race、vet 和覆盖率尚未执行；不宣称测试通过或覆盖率达标。
