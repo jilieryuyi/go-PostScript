@@ -7903,3 +7903,48 @@ func TestLexBinaryObjectSequenceMalformedRecordRecoveryAcrossEncodings(t *testin
 		})
 	}
 }
+
+func TestLexBinaryObjectSequenceOverlappingCharacterDataBoundaries(t *testing.T) {
+	for _, encoding := range []struct {
+		name string
+		tokenType byte
+		little bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// The Name references "foo"; the String references the
+			// overlapping suffix "oo". The latter range ends exactly at
+			// the end of the sequence payload.
+			payload := bosObject(3, 3, 16, encoding.little)
+			payload = append(payload, bosObject(5, 2, 17, encoding.little)...)
+			payload = append(payload, []byte("foo")...)
+			tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("decode overlapping character data: %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want BOS followed by EOF", tokens)
+			}
+			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			if !ok {
+				t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", tokens[0].Value)
+			}
+			if len(seq.Objects) != 2 {
+				t.Fatalf("object count = %d, want 2", len(seq.Objects))
+			}
+			if seq.Objects[0].Value != "foo" {
+				t.Errorf("Name value = %#v, want foo", seq.Objects[0].Value)
+			}
+			if seq.Objects[1].Value != "oo" {
+				t.Errorf("String value = %#v, want oo", seq.Objects[1].Value)
+			}
+			if seq.TotalSize != 23 {
+				t.Errorf("sequence size = %d, want 23", seq.TotalSize)
+			}
+		})
+	}
+}
