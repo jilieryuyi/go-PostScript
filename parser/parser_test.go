@@ -38433,3 +38433,66 @@ func TestParseReusedCyclicBOSPayloadAcrossEnclosingDepths(t *testing.T) {
 		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
+
+
+// TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary checks
+// that a Resolver panic on the final permitted materialized node restores the
+// caller's node budget and cycle-path state.
+func TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary(t *testing.T) {
+	position := lexer.Position{Offset: 1112, Line: 111, Column: 12}
+	panicValue := &struct{ reason string }{reason: "resolver panicked at final materialization slot"}
+	const index uint32 = 1112
+	seq := &lexer.BinaryObjectSequenceData{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 1, Value: int64(17)},
+			{Type: 3, Length: ^uint16(0), Executable: true,
+				Value: lexer.EncodedSystemName{Index: index}},
+			{Type: 1, Value: int64(23)},
+		},
+	}
+	path := map[int]bool{77: true}
+	initialNodes := maxBinaryMaterializedNodes - 3
+	nodes := initialNodes
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		calls = append(calls, got)
+		panic(panicValue)
+	})
+
+	_, err := binaryObjectNodeWithResolverBudget(
+		seq, 0, path, 1, position, position, 8, resolver, &nodes,
+	)
+	resolverErr, ok := err.(*ResolverPanicError)
+	if !ok || resolverErr.Value != panicValue {
+		t.Fatalf("failed root error = %#v, want ResolverPanicError preserving original panic payload", err)
+	}
+	if want := []uint32{index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want exactly one call for index %d", calls, index)
+	}
+	if nodes != initialNodes {
+		t.Errorf("node budget after final-slot Resolver panic = %d, want restored entry value %d", nodes, initialNodes)
+	}
+	if len(path) != 1 || !path[77] {
+		t.Errorf("cycle path after final-slot Resolver panic = %#v, want caller-owned mark {77:true}", path)
+	}
+
+	node, err := binaryObjectNodeWithResolverBudget(
+		seq, 3, path, 1, position, position, 8, nil, &nodes,
+	)
+	if err != nil {
+		t.Fatalf("materialize independent atom after budget rollback: %v", err)
+	}
+	if node.Kind != AtomNode || node.Token.Kind != lexer.Integer || node.Token.Value != int64(23) {
+		t.Fatalf("independent retry node = %#v, want integer atom 23", node)
+	}
+	if nodes != initialNodes+1 {
+		t.Errorf("node budget after independent retry = %d, want %d", nodes, initialNodes+1)
+	}
+	if len(path) != 1 || !path[77] {
+		t.Errorf("cycle path after independent retry = %#v, want caller-owned mark {77:true}", path)
+	}
+	if want := []uint32{index}; !reflect.DeepEqual(calls, want) {
+		t.Errorf("Resolver calls after independent retry = %v, want unchanged %v", calls, want)
+	}
+}
