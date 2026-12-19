@@ -4011,7 +4011,8 @@ func TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples(t *testing.T) {
 		"<~y!!!!~>", // 'y' is a btoa extension, not a PostScript ASCII85 abbreviation.
 		"<~!!!!!y~>",
 		"<~!~x>",
-		"<~uuuuu~>", // Five maximum digits exceed an unsigned 32-bit tuple.
+		"<~uuuuu~>",
+		"<~uu~>", // padding this partial tuple exceeds the unsigned 32-bit range., // Five maximum digits exceed an unsigned 32-bit tuple.
 	} {
 		t.Run(source, func(t *testing.T) {
 			_, err := New([]byte(source)).All()
