@@ -7,11 +7,11 @@
 - [x] Assert Parse returns nil Program, the exact BOS SyntaxError/source position, rollback to the outermost Dictionary opener, depth zero, and cached error identity on retry.
 - [ ] Preserve Dictionary structural semantics; no production changes unless a defect is exposed.
 - [ ] Run gofmt, focused fuzz seeds/fuzzing, go test ./parser, go test ./..., race, and vet when a runnable environment is available; do not claim unexecuted checks passed.
-- [ ] Record Actions results separately; CI failures do not block further development.
+- [x] Recorded Go CI and Runner Diagnostic failures for the implementation commit; both jobs expose no step details/logs through the available Actions response. CI failures do not block further development.
 
 ## Completion
 
 - Status: implemented; runtime verification pending.
 - Branch: main.
-- Runtime verification: pending; no local Go execution was available in this workflow.
+- Runtime verification: pending; no local Go execution was available in this workflow. Go CI and Runner Diagnostic both failed; job step details/logs were unavailable.
 - Implementation commit: `0feefac712ccb9e39aac112fd5728258ee1136b1`.
