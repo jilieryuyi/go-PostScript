@@ -1275,3 +1275,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused `parser/parser_test.go`; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-resolver-bos-parity-fuzz-increment-663.md`.
+
+- Increment 663 follow-up commit: `ab3543a1ae8be6307781febcbeea546284878d1d`; asserts exact resolver invocation prefixes/all indices and ignores incomplete fuzz record fragments.
+- CI for that commit: Go CI (2466) and Runner Diagnostic (2080) failed with unavailable step metadata/logs; cause unconfirmed. Local clone was blocked by DNS resolution failure for `github.com`; no tests or coverage are claimed.
