@@ -5551,3 +5551,11 @@
 - [ ] GitHub Actions runs `50435922025` (Go CI) and `50435921964` (Runner Diagnostic) completed with failure; their summaries provide no actionable root cause. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-registry-stress-increment-612.md`.
 - Test commit: `eddeaea1b851596573aaa035e1e58e1e16c8dc47`.
+
+## Increment 613 — OperatorRegistry name snapshot isolation
+- [x] Added `TestOperatorRegistryNamesReturnsDetachedSortedSnapshot` to existing `vm/vm_test.go`; no new test file or production change.
+- [x] Verified initial lexical ordering for multiple registered names.
+- [x] Mutated and truncated the returned slice, then verified registry membership and a fresh enumeration remained unchanged.
+- [ ] Formatting, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed. CI result will be recorded separately. CI failure does not block subsequent development.
+- Plan archive: `docs/plans/2026-12-19-vm-registry-names-snapshot-increment-613.md`.
+- Test commit: `a3640120dc334d4ed6d1aec776c8b73867dfea6d`.
