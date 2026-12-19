@@ -3201,3 +3201,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Tests remain grouped in the existing Parser test file; no new test file.
 - [ ] Runtime gofmt, focused/full Go tests, and race tests not executed through the GitHub editing connection; no pass or coverage percentage is claimed.
 - Status: implementation and regression source complete; runtime validation pending.
+
+
+### 2026-12-19 — Increment 898: Real token finiteness boundary coverage
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-real-payload-finiteness-increment-898.md`.
+- [x] Extended `TestParseRejectsMalformedAtomPayloads` with NaN, positive infinity, and negative infinity.
+- [x] Added `TestParseAcceptsFiniteRealBoundaries` for largest finite float, smallest positive subnormal, positive zero, and negative zero.
+- [x] Kept all Parser tests in `parser/parser_test.go`; no new test file and no production code change.
+- [ ] Runtime gofmt, focused/full Go tests, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- Status: regression source complete; runtime validation pending.
