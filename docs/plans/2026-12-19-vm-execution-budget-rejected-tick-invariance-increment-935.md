@@ -14,10 +14,10 @@ Strengthen the VM execution-budget contract: a rejected Tick at zero or exhauste
 
 - [x] Inspect the current `main` branch and existing ExecutionContext budget tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add a focused table-driven regression for zero-budget and exhausted-budget repeated Tick calls.
-- [ ] Assert `ErrExecutionLimit`, stable Steps, and stable RemainingBudget after every rejected call.
-- [ ] Append the increment to development plan, status, and log.
-- [ ] Record local Go validation as unavailable unless actual command output is obtained; do not claim tests pass.
+- [x] Add a focused table-driven regression for zero-budget and exhausted-budget repeated Tick calls.
+- [x] Assert `ErrExecutionLimit`, stable Steps, and stable RemainingBudget after every rejected call.
+- [x] Append the increment to development plan, status, and log.
+- [x] Record local Go validation as unavailable; no test-pass claim is made.
 
 ## Acceptance
 
