@@ -6723,3 +6723,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 均未执行；不声明测试通过或覆盖率达标。
 - [x] 已查询测试提交 push workflow：未返回 workflow runs；CI 不阻塞后续开发。
 - 测试提交：`ecbb34ae7aeb4865cc928e295993c5061881139d`。
+
+
+## 2026-12-19 — Increment 679: Shared BOS sentinel/boolean/unsupported-type isolation fuzz
+- [x] 在既有 `parser/parser_test.go` 新增有界 fuzz：`FuzzBinaryObjectNodeSharedSentinelBooleanAndUnsupportedIsolation`。
+- [x] 覆盖 Null 长度、Mark 载荷、Boolean 长度/载荷、立即求值编码名称 sentinel 元数据、未知对象类型六类分支。
+- [x] 验证两个共享异常叶节点的根返回相同错误及准确源位置。
+- [x] 验证调用方 true/false path marks 在失败、独立节点成功、失败重试后完整恢复。
+- [x] 无生产代码修改，无新增测试文件。
+- [x] 计划增量归档：`docs/plans/2026-12-19-shared-bos-sentinel-boolean-isolation-fuzz-increment-679.md`。
+- [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
+- [x] Push workflow 查询无运行记录；CI 不阻塞开发。
+- 测试提交：`c5522f45cd0494fb462a54814f7c715ccaed4834`。
