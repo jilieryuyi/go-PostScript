@@ -6077,3 +6077,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, `go test ./vm`, and `go test ./...` remain unexecuted; no test pass is claimed.
 - [ ] CI result pending.
 - Increment 521 CI: Runner Diagnostic Run 50415923274 and Go CI Run 50415923192 failed; job steps were unavailable (`steps=null`). Root cause unknown; local tests were not run.
+
+## Increment 522 — Overlapping putinterval views
+- [x] Added overlapping array and string view coverage.
+- [x] Verified snapshot-safe expected backing contents and persistence after a later operator failure.
+- [x] No production change; tests remain grouped in `vm/vm_test.go`.
+- [ ] Local gofmt, `go test ./vm`, and `go test ./...` remain unexecuted; no test pass is claimed.
+- [ ] CI result pending.
