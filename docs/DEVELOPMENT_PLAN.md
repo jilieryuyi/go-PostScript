@@ -6574,3 +6574,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI validation for commit `6d75b08` pending/not yet returned.
 - Commit: `6d75b08`.
 - Plan: `docs/plans/2026-12-19-parser-prevalidation-fixtures-increment-957.md`.
+
+
+### Increment 957 — Nested composite source order and diagnostics
+
+- [x] Reworked sequential-depth token positions to use globally monotonic byte offsets/columns; inner-to-outer closers now follow stream order.
+- [x] Moved nested-EOF operand spans between their corresponding openers and subsequent nested openers.
+- [x] Aligned six atom-payload expected diagnostics with the Parser's token-kind spelling.
+- [x] Corrected unknown-token preflight cursor expectation to 0.
+- [ ] CI pending for code commit `64cbc22`.
+- Commit: `64cbc22`.
+- Plan: `docs/plans/2026-12-19-parser-nested-composite-order-increment-957.md`.
