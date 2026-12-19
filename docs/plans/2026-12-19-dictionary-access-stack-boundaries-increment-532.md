@@ -12,7 +12,7 @@ Verify dictionary access behavior across begin, lookup, known, maxlength, and po
 ## Checklist
 - [x] Verify maxlength remains available for ExecuteOnly and NoAccess dictionaries, without mutating dictionary contents.
 - [x] Verify known rejects ExecuteOnly and NoAccess dictionaries and preserves operands on failure.
-- [ ] Verify begin accepts ReadOnly dictionaries and rejects ExecuteOnly/NoAccess without consuming operands or changing stack depth.
+- [x] Verify begin accepts ReadOnly dictionaries and rejects ExecuteOnly/NoAccess without consuming operands or changing stack depth.
 - [x] Verify a dictionary already on the dictionary stack becomes unreadable to lookup after its access is tightened to ExecuteOnly/NoAccess.
 - [x] Verify restoring permissions is rejected and stack structure remains stable after failed lookup.
 - [x] Keep tests in existing vm/vm_test.go; do not add test files.
