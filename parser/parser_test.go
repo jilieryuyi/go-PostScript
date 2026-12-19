@@ -11644,10 +11644,10 @@ func TestParseSourceWithSystemNameResolverNestedBOSArrays(t *testing.T) {
 // shared BOS name record is resolved independently through each nested array path.
 func TestParseSourceWithSystemNameResolverSharedNestedBOSReference(t *testing.T) {
 	payload := bosParserObject(9, 2, 8, false)  // root -> records 1 and 2
-	payload = append(payload, bosParserObject(9, 1, 24, false)...) // record 1 -> record 3
-	payload = append(payload, bosParserObject(9, 1, 24, false)...) // record 2 -> record 3
-	name := bosParserObject(3, 0xffff, 77, false)
-	payload = append(payload, name...)
+	payload = append(payload, bosParserObject(9, 2, 24, false)...) // record 1 -> records 3 and 4
+	payload = append(payload, bosParserObject(9, 2, 24, false)...) // record 2 -> records 3 and 4
+	payload = append(payload, bosParserObject(3, 0xffff, 77, false)...)
+	payload = append(payload, bosParserObject(6, 0xffff, 78, false)...)
 	source := []byte{128, 1, 0, 0}
 	binary.BigEndian.PutUint16(source[2:4], uint16(4+len(payload)))
 	source = append(source, payload...)
@@ -11655,34 +11655,35 @@ func TestParseSourceWithSystemNameResolverSharedNestedBOSReference(t *testing.T)
 	var calls []uint32
 	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
 		calls = append(calls, index)
-		if len(calls) == 1 {
-			return "first-occurrence", true
-		}
-		return "second-occurrence", true
+		return fmt.Sprintf("occurrence-%d", len(calls)), true
 	})
 	program, err := ParseSourceWithSystemNameResolver(source, resolver)
 	if err != nil {
 		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
 	}
-	if !reflect.DeepEqual(calls, []uint32{77, 77}) {
-		t.Fatalf("resolver calls = %v, want shared object index 77 resolved twice", calls)
+	if !reflect.DeepEqual(calls, []uint32{77, 78, 77, 78}) {
+		t.Fatalf("resolver calls = %v, want [77 78 77 78] for each shared expanded occurrence", calls)
 	}
 	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 2 {
 		t.Fatalf("program = %#v, want root array with two nested paths", program)
 	}
 	first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
-	if first.Kind != ArrayNode || len(first.Children) != 1 {
-		t.Fatalf("first nested path = %#v, want one child", first)
+	for i, nested := range []Node{first, second} {
+		if nested.Kind != ArrayNode || len(nested.Children) != 2 {
+			t.Fatalf("nested path %d = %#v, want Type 3 and Type 6 names", i, nested)
+		}
 	}
-	if second.Kind != ArrayNode || len(second.Children) != 1 {
-		t.Fatalf("second nested path = %#v, want one child", second)
+	if first.Children[0].Token.Kind != lexer.Name || first.Children[0].Token.Value != "occurrence-1" || !first.Children[0].Executable {
+		t.Errorf("first shared Type 3 occurrence = %#v", first.Children[0])
 	}
-	firstName, secondName := first.Children[0], second.Children[0]
-	if firstName.Token.Kind != lexer.Name || firstName.Token.Value != "first-occurrence" || !firstName.Executable {
-		t.Errorf("first shared-name occurrence = %#v, want executable first-occurrence", firstName)
+	if first.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName || first.Children[1].Token.Value != "occurrence-2" || first.Children[1].Executable {
+		t.Errorf("first shared Type 6 occurrence = %#v", first.Children[1])
 	}
-	if secondName.Token.Kind != lexer.Name || secondName.Token.Value != "second-occurrence" || !secondName.Executable {
-		t.Errorf("second shared-name occurrence = %#v, want executable second-occurrence", secondName)
+	if second.Children[0].Token.Kind != lexer.Name || second.Children[0].Token.Value != "occurrence-3" || !second.Children[0].Executable {
+		t.Errorf("second shared Type 3 occurrence = %#v", second.Children[0])
+	}
+	if second.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName || second.Children[1].Token.Value != "occurrence-4" || second.Children[1].Executable {
+		t.Errorf("second shared Type 6 occurrence = %#v", second.Children[1])
 	}
 }
 
