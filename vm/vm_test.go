@@ -22077,8 +22077,8 @@ func TestInterpreterExecutionBudgetExhaustionCleansPendingWorkAndRestoresContext
 	if got := callerStack.Len(); got != 1 {
 		t.Fatalf("caller execution stack depth = %d, want 1", got)
 	}
-	if got, peekErr := callerStack.values[len(callerStack.values)-1]; peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
-		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
+	if got := callerStack.values[len(callerStack.values)-1]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v; want %#v", got, sentinel)
 	}
 
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
