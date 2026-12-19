@@ -1302,3 +1302,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-cross-token-overlapping-view-fuzz-increment-674.md`.
 
 - Increment 674 CI: Go CI run 50445479480 and Runner Diagnostic run 50445479444 failed; both job records had empty steps, cause unconfirmed. Local gofmt/tests/fuzz/race/coverage remain unexecuted.
+
+
+## Increment 675 — Cross-token mixed cyclic BOS graph fuzzing
+- [x] Added `FuzzParserSharedCyclicBOSRootsAcrossTokens` to `parser/parser_test.go`.
+- [x] Fuzzes shared cyclic BOS token roots alongside an ordinary String token containing a slice payload linked to the same source graph.
+- [x] Verifies detached snapshot identity, source mutation isolation, finite cycle materialization, scalar/position preservation, independent AST nodes, and cached parse identity.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-cross-token-mixed-cyclic-bos-fuzz-increment-675.md`.
