@@ -19,8 +19,8 @@ CI #2509 (commit `df6fad2`) has cleared the BOS wrapper matrix and cycle EOF fai
 
 - [x] Inspect CI #2509 diagnostics and identify missing reference metadata and wrapper traversal.
 - [x] Archive plan before implementation.
-- [ ] Fix the four Parser fixture/assertion areas.
-- [ ] Update plan/status/log and inspect next CI.
+- [x] Added Type 9 Length metadata to mixed-root, malformed-graph base, shared-reference, and cycle fixtures; retained the deliberate mismatch case.
+- [x] Updated development plan/status/log; CI will run against the new graph fixture commit.
 
 ## Acceptance
 
