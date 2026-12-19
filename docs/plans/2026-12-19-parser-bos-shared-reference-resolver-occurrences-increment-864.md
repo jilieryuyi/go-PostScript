@@ -15,7 +15,7 @@ Honor the parser integration contract that resolver callbacks are per expanded o
 - [x] Preserve Type 3 literal/executable attributes and Type 6 immediately-evaluated semantics.
 - [x] Preserve unresolved names as encoded descriptors when resolver reports a miss; direct Lexer resolver behavior is unchanged.
 - [x] Extend the existing shared-reference parser test; do not add a test file.
-- [ ] Update cumulative plan, status, and development log.
+- [x] Update cumulative plan, status, and development log.
 - [ ] Run gofmt/tests if repository execution is available; report actual validation.
 
 ## Acceptance
