@@ -39,3 +39,6 @@ Pending. Go CI #3013 run `50502816315` did not execute the baseline test step du
 - `2a1d0f6`: selects the final unmatched array closer in the trailing-trivia atomicity test, not the earlier balanced composite closer.
 - Additional current-main fixes from concurrent increments: shared nested BOS view-relative leaf expectations and zero-length slice capacity; resolver preflight error precedence; no resolver callbacks on lexical failure; Type 3 byte order and BOS record lengths.
 - Go CI #3036 is pending; Runner Diagnostic #2650 is queued. Mixed-newline position cases and full suite/race/fuzz/Vet remain open.
+
+
+Follow-up: commit `8ee3fae` aligns the default-depth diagnostic wording; commit `8d144f5` asserts the full BOS wrapper → empty-array AST for reachable zero-length references. Current CI #3038 is the next fresh validation run.
