@@ -3742,6 +3742,169 @@ func TestParseAcceptsZeroValuedSyntheticTokenSpans(t *testing.T) {
 	}
 }
 
+func TestParseRejectsOverlappingAndOutOfOrderTokenSpans(t *testing.T) {
+	position := func(offset int) lexer.Position {
+		return lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+	}
+	tests := []struct {
+		name string
+		tokens []lexer.Token
+		wantPosition lexer.Position
+		wantMessage string
+	}{
+		{
+			name: "overlapping top-level atoms",
+			tokens: []lexer.Token{
+				{Kind: lexer.Name, Text: "first", Value: "first", Start: position(0), End: position(5)},
+				{Kind: lexer.Integer, Text: "1", Value: int64(1), Start: position(4), End: position(5)},
+				{Kind: lexer.EOF, Start: position(5), End: position(5)},
+			},
+			wantPosition: position(4),
+			wantMessage: "overlapping or out-of-order token source span: previous end offset 5, current start offset 4",
+		},
+		{
+			name: "backward top-level token",
+			tokens: []lexer.Token{
+				{Kind: lexer.Name, Text: "first", Value: "first", Start: position(10), End: position(15)},
+				{Kind: lexer.Integer, Text: "1", Value: int64(1), Start: position(8), End: position(9)},
+				{Kind: lexer.EOF, Start: position(15), End: position(15)},
+			},
+			wantPosition: position(8),
+			wantMessage: "overlapping or out-of-order token source span: previous end offset 15, current start offset 8",
+		},
+		{
+			name: "overlap inside composite",
+			tokens: []lexer.Token{
+				{Kind: lexer.ArrayStart, Start: position(0), End: position(1)},
+				{Kind: lexer.Integer, Text: "1", Value: int64(1), Start: position(1), End: position(2)},
+				{Kind: lexer.ArrayEnd, Start: position(1), End: position(2)},
+				{Kind: lexer.EOF, Start: position(2), End: position(2)},
+			},
+			wantPosition: position(1),
+			wantMessage: "overlapping or out-of-order token source span: previous end offset 2, current start offset 1",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != tt.wantPosition {
+				t.Errorf("position = %+v, want %+v", syntaxErr.Position, tt.wantPosition)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+			_, repeatedErr := p.Parse()
+			if repeatedErr != firstErr {
+				t.Errorf("repeated Parse() error = %p, want cached error %p", repeatedErr, firstErr)
+			}
+		})
+	}
+}
+
+func TestParseAcceptsZeroWidthPositionedTokensAndBOSAdjacency(t *testing.T) {
+	position := func(offset int) lexer.Position {
+		return lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+	}
+	t.Run("zero-width delimiter at prior token end", func(t *testing.T) {
+		tokens := []lexer.Token{
+			{Kind: lexer.ArrayStart, Start: position(0), End: position(1)},
+			{Kind: lexer.ArrayEnd, Start: position(1), End: position(1)},
+			{Kind: lexer.EOF, Start: position(1), End: position(1)},
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want nil", err)
+		}
+		if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+			t.Fatalf("Parse() program = %#v, want one empty array", program)
+		}
+	})
+	t.Run("BOS envelope followed immediately by text token", func(t *testing.T) {
+		sequence := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{{Type: 1, Value: int64(42)}},
+		}
+		tokens := []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position(0), End: position(12)},
+			{Kind: lexer.Name, Text: "after", Value: "after", Start: position(12), End: position(17)},
+			{Kind: lexer.EOF, Start: position(17), End: position(17)},
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want nil", err)
+		}
+		if program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("Parse() roots = %#v, want BOS root and following name", program)
+		}
+		if program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 1 ||
+			program.Nodes[0].Children[0].Token.Value != int64(42) {
+			t.Errorf("BOS root = %#v, want one integer child 42", program.Nodes[0])
+		}
+		if program.Nodes[1].Token.Value != "after" {
+			t.Errorf("following token value = %#v, want after", program.Nodes[1].Token.Value)
+		}
+	})
+}
+
+func TestParseTokenOrderPreflightPreventsResolverSideEffects(t *testing.T) {
+	position := func(offset int) lexer.Position {
+		return lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+	}
+	const index uint32 = 9021
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: index},
+		}},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		calls = append(calls, got)
+		return "resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position(0), End: position(12)},
+		{Kind: lexer.Name, Text: "overlap", Value: "overlap", Start: position(11), End: position(18)},
+		{Kind: lexer.EOF, Start: position(18), End: position(18)},
+	}, resolver)
+	program, firstErr := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil", program)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok || syntaxErr.Message != "overlapping or out-of-order token source span: previous end offset 12, current start offset 11" {
+		t.Fatalf("Parse() error = %#v, want positioned token-order SyntaxError", firstErr)
+	}
+	if syntaxErr.Position != position(11) {
+		t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position(11))
+	}
+	if len(calls) != 0 {
+		t.Errorf("Resolver calls = %v, want none before source-order validation", calls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+	_, repeatedErr := p.Parse()
+	if repeatedErr != firstErr {
+		t.Errorf("repeated Parse() error = %p, want cached error %p", repeatedErr, firstErr)
+	}
+	if len(calls) != 0 {
+		t.Errorf("Resolver calls after repeated Parse() = %v, want none", calls)
+	}
+}
+
 func TestParseRejectsUnknownTokenKindPreservesPosition(t *testing.T) {
 	tokens := []lexer.Token{{Kind: lexer.Kind(255), Start: lexer.Position{Line: 4, Column: 9}}, {Kind: lexer.EOF}}
 	_, err := New(tokens).Parse()
