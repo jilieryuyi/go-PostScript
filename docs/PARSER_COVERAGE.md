@@ -679,3 +679,12 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] No push workflow run was returned for test commit `9a73944`.
 
+
+
+## Increment 820 — numeric token classes inside composite objects
+- [x] Added Parser regression coverage for mixed numeric/name token classes inside arrays, procedures, and dictionaries.
+- [x] Verifies integer, decimal Real, exponent Real, literal numeric-looking names, and malformed numeric-like executable names preserve expected classification.
+- [x] Checks composite node kinds, child ordering, spelling, values, and executable flags.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `84830a4`.
+
