@@ -4656,3 +4656,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Record CI outcome after the source commit.
 - Plan: `docs/plans/2026-12-19-interpreter-partial-operand-effects-on-failure-increment-518.md`.
 - Source commit: `0c5e6a5675c73f455222c2e0c43464e34400939b`.
+
+### Increment 519 — Dictionary object mutations after execution failure
+- [x] Inspect Execute deferred cleanup, `def`, and dictionary mutation APIs.
+- [x] Add table-driven regression coverage in existing `vm/vm_test.go` for both a newly inserted userdict key and replacement of an existing key.
+- [x] Execute `/key 519 def` followed by a sentinel-failing operator; assert dictionary-stack structure is restored while the dictionary object's successful mutation remains.
+- [x] No production code change and no new test file.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
+- [ ] Record CI outcome after the source commit.
+- Plan: `docs/plans/2026-12-19-interpreter-dictionary-content-effects-on-failure-increment-519.md`.
+- Source commit: `12b14bed9707c97bd31b9f10cd810c06431234be`.
