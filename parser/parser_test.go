@@ -33736,3 +33736,64 @@ func TestBinaryObjectNodeAcceptsZeroAsUnspecifiedLengthMetadata(t *testing.T) {
 	})
 }
 
+// TestParserInternalEntryPointsRejectInvalidSourceSpans covers defensive
+// source-span guards that the public Parse preflight normally rejects first.
+func TestParserInternalEntryPointsRejectInvalidSourceSpans(t *testing.T) {
+	start := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	end := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	tests := []struct {
+		name   string
+		parser func() *Parser
+		invoke func(*Parser) error
+	}{
+		{
+			name: "parse object",
+			parser: func() *Parser {
+				return New([]lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: start, End: end}})
+			},
+			invoke: func(p *Parser) error {
+				_, err := p.parseObject()
+				return err
+			},
+		},
+		{
+			name: "parse composite",
+			parser: func() *Parser {
+				return New([]lexer.Token{{Kind: lexer.ArrayStart, Start: start, End: end}})
+			},
+			invoke: func(p *Parser) error {
+				_, err := p.parseComposite(ArrayNode, lexer.ArrayEnd)
+				return err
+			},
+		},
+		{
+			name: "parse dictionary",
+			parser: func() *Parser {
+				return New([]lexer.Token{{Kind: lexer.DictionaryStart, Start: start, End: end}})
+			},
+			invoke: func(p *Parser) error {
+				_, err := p.parseDictionary()
+				return err
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := tt.parser()
+			err := tt.invoke(p)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("internal parser call error = %T (%v), want *SyntaxError", err, err)
+			}
+			if !strings.Contains(syntaxErr.Message, "invalid token source span") {
+				t.Errorf("SyntaxError message = %q, want invalid token source span", syntaxErr.Message)
+			}
+			if syntaxErr.Position != start {
+				t.Errorf("SyntaxError position = %+v, want %+v", syntaxErr.Position, start)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+	}
+}
