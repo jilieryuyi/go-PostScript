@@ -1208,3 +1208,10 @@
 ## CI snapshot: 50548698508
 - Run `50548698508` for code commit `12455c8c6a2d12ff1b7813c73bc9b5dfd0f65ae2` is `pending` with zero jobs; no runner logs or test result are available.
 - Prior Run `50548561880` for Increment 1187 is `completed/cancelled`, also with zero jobs. No CI pass is claimed.
+
+## Increment 1189 — Execution stack capacity reuse after marker cleanup
+- Extended the existing VM stack test to reuse the same backing array after Clear and marker cleanup, then schedule unrelated composite/scalar values.
+- Verified capacity stability, composite identity/children integrity, and zeroed backing slots after successive operations.
+- No production change and no new test file.
+- Code commit: `86e63671e8cec3f2261311c269b8d44a52366bff`.
+- Local formatting and Go tests have not been executed; CI status pending.
