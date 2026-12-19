@@ -8725,3 +8725,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Parser clone/cycle/precondition test corrections committed.
 - [x] VM context integrity fix and bind/alias/stopped test corrections committed.
 - [ ] CI #3319 pending; full validation not yet verified.
+
+
+## Increment 1214 — BOS fixture and recovery audit
+- [x] All identified extended BOS header fixture offsets corrected.
+- [x] BOS recovery and record/string boundary fixtures corrected.
+- [x] Existing consolidated Lexer test file retained.
+- [ ] CI #3322 pending.
