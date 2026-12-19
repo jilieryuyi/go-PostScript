@@ -6141,3 +6141,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Go CI run #2817 and Runner Diagnostic #2431 both completed with failure, but `steps=null` and `logs_url=null`; root cause unknown. CI failure did not block development.
 - Plan: `docs/plans/2026-12-19-parser-empty-dictionary-delimiter-boundaries-increment-925.md`.
 - Test commit: `3b5e45b97bce2b9d4ab7bcdf87fb28215cf30b27`.
+
+
+### Increment 925 — empty Dictionary delimiter and following-root boundaries
+
+- [x] Archived `docs/plans/2026-12-19-parser-empty-dictionary-delimiter-boundaries-increment-925.md` before implementation.
+- [x] Added `TestParseEmptyDictionaryTriviaPreservesDelimiterAndRootBoundaries` to existing `parser/parser_test.go`.
+- [x] Covered adjacent `<<>>`, a comment plus LF between delimiters, and CRLF between delimiters with preceding/following integer roots.
+- [x] Asserted empty literal DictionaryNode, exact opening-token identity/span, integer root ordering, and final parser cursor/depth.
+- [x] Corrected Go string escapes so LF/CRLF fixtures (including Increment 924 trailing-trivia fixtures) contain actual line-ending bytes.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [x] Go CI #2817 / Runner Diagnostic #2431 for the initial test commit and Go CI #2818 / Runner Diagnostic #2432 for corrected test commit `1851303b3664b5aff85507bf30971aa5754f1fc1` all failed with no step summaries or log URLs; root cause unknown. CI failure did not block development.
+- Plan: `docs/plans/2026-12-19-parser-empty-dictionary-delimiter-boundaries-increment-925.md`.
+- Corrected test commit: `1851303b3664b5aff85507bf30971aa5754f1fc1`.
