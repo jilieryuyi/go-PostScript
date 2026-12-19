@@ -8800,3 +8800,100 @@ func TestLexBinaryObjectSequenceCharacterDataRegionBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceCharacterDataExtremeFields(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("maximum offset does not wrap", func(t *testing.T) {
+				record := bosObject(5, 1, 0xffffffff, encoding.little)
+				_, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "string offset is outside sequence bounds") {
+					t.Fatalf("Next() error = %v, want maximum offset rejection", err)
+				}
+			})
+
+			t.Run("offset plus maximum length does not wrap", func(t *testing.T) {
+				record := bosObject(5, 0xffff, 0xfffffffe, encoding.little)
+				_, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "string offset is outside sequence bounds") {
+					t.Fatalf("Next() error = %v, want offset/length overflow-shaped range rejection", err)
+				}
+			})
+
+			t.Run("maximum length with in-range offset is rejected", func(t *testing.T) {
+				record := bosObject(5, 0xffff, 8, encoding.little)
+				payload := append(record, bosObject(1, 0, 0, encoding.little)...)
+				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "string offset is outside sequence bounds") {
+					t.Fatalf("Next() error = %v, want insufficient payload rejection", err)
+				}
+			})
+
+			t.Run("exact end and final byte ranges", func(t *testing.T) {
+				for _, test := range []struct {
+					name   string
+					length uint16
+					offset uint32
+					data   []byte
+					want   string
+				}{
+					{"exact end", 3, 16, []byte("abc"), "abc"},
+					{"final byte", 1, 18, []byte("abc"), "c"},
+				} {
+					t.Run(test.name, func(t *testing.T) {
+						payload := append(bosObject(5, test.length, test.offset, encoding.little), bosObject(1, 0, 0, encoding.little)...)
+						payload = append(payload, test.data...)
+						tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+						if err != nil {
+							t.Fatalf("decode boundary range: %v", err)
+						}
+						got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+						if got != test.want {
+							t.Fatalf("character data = %#v, want %q", got, test.want)
+						}
+					})
+				}
+			})
+
+			t.Run("ordinary and extended headers agree", func(t *testing.T) {
+				payload := append(bosObject(5, 3, 16, encoding.little), bosObject(1, 0, 0, encoding.little)...)
+				payload = append(payload, []byte("xyz")...)
+				ordinary := bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				var extended []byte
+				extended = append(extended, encoding.tokenType, 0)
+				count := make([]byte, 2)
+				size := make([]byte, 4)
+				if encoding.little {
+					binary.LittleEndian.PutUint16(count, 1)
+					binary.LittleEndian.PutUint32(size, uint32(8+len(payload)))
+				} else {
+					binary.BigEndian.PutUint16(count, 1)
+					binary.BigEndian.PutUint32(size, uint32(8+len(payload)))
+				}
+				extended = append(extended, count...)
+				extended = append(extended, size...)
+				extended = append(extended, payload...)
+				for _, input := range [][]byte{ordinary, extended} {
+					tokens, err := New(input).All()
+					if err != nil {
+						t.Fatalf("decode header variant: %v", err)
+					}
+					got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+					if got != "xyz" {
+						t.Fatalf("character data = %#v, want xyz", got)
+					}
+				}
+			})
+		})
+	}
+}
