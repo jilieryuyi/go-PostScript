@@ -7262,3 +7262,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Push workflows for implementation commit `ddaeda84d721a9d26a4a3cfaffe51d74440d7b2d` failed: Go CI run `50469503189` and Runner Diagnostic run `50469503158`. Both job step lists are empty; the failure cause cannot be attributed to the code.
 - Plan: `docs/plans/2026-12-19-lexer-binary-truncation-bounds-increment-835.md`.
+
+ 
+## 2026-12-19 — Increment 836: Binary object sequence decoder bounds fuzzing
+
+- [x] Added `FuzzDecodeBinaryObjectSequenceBounds` to the existing `lexer/lexer_test.go`.
+- [x] Fuzzes token type, top-level count, header-size variant, and arbitrary payload bytes (maximum 512 bytes).
+- [x] Covers big-endian, little-endian, and native-real BOS variants.
+- [x] Checks successful sequence metadata, top-level bounds, and every array-reference range.
+- [x] Added seeds for minimal valid records, partial records, string-offset overlap candidates, and invalid token type.
+- [x] No production code changes and no additional test file.
+- [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Push workflow lookup for implementation commit `70b04af0c05cd1ee5deb24f755dd34554a34eeea` returned no runs.
+- Plan: `docs/plans/2026-12-19-bos-decoder-bounds-increment-836.md`.
