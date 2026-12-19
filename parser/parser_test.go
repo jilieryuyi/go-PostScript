@@ -36180,3 +36180,57 @@ func TestParseBOSSourceSpanMismatchPreventsResolverSideEffects(t *testing.T) {
 		t.Errorf("state after cached failure: resolver calls=%d pos=%d depth=%d, want 0/0/0", resolverCalls, p.pos, p.depth)
 	}
 }
+
+func TestParseLaterBOSMetadataFailurePreventsEarlierResolverSideEffects(t *testing.T) {
+	firstStart := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	firstEnd := lexer.Position{Offset: 12, Line: 1, Column: 13}
+	laterStart := firstEnd
+	laterEnd := lexer.Position{Offset: 23, Line: 1, Column: 24}
+	first := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		TotalSize:     12,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: 1055},
+		}},
+	}
+	later := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		TotalSize:     12,
+		Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+	}
+	resolverCalls := 0
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first, Start: firstStart, End: firstEnd},
+		{Kind: lexer.BinaryObjectSequence, Value: later, Start: laterStart, End: laterEnd},
+		{Kind: lexer.EOF, Start: laterEnd, End: laterEnd},
+	}, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+		resolverCalls++
+		return "must-not-resolve", true
+	}))
+
+	program, err := p.Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *SyntaxError", program, err, err)
+	}
+	if !strings.Contains(syntaxErr.Message, "source span does not match declared total size 12") {
+		t.Fatalf("SyntaxError message = %q, want later BOS source-span mismatch", syntaxErr.Message)
+	}
+	if syntaxErr.Position != laterStart {
+		t.Errorf("SyntaxError position = %+v, want later BOS position %+v", syntaxErr.Position, laterStart)
+	}
+	if resolverCalls != 0 {
+		t.Errorf("Resolver calls = %d, want 0 until all token roots pass preflight", resolverCalls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("Parser state = pos %d depth %d, want 0/0 after whole-stream preflight failure", p.pos, p.depth)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Errorf("repeated Parse() = (%#v, %v), want nil and cached error %p", cachedProgram, cachedErr, err)
+	}
+	if resolverCalls != 0 {
+		t.Errorf("Resolver calls after cached failure = %d, want 0", resolverCalls)
+	}
+}
