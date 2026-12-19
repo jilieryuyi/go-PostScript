@@ -6275,3 +6275,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Go CI #2835 and Runner Diagnostic #2453 ran against the initial rename/escape patch and reported the above blockers; coverage was 0.0% because packages failed to build.
 - [ ] Newer Go CI #2840 still reports formatting failure and skips `go test`; Runner Diagnostic #2454 was still in progress at the last poll. Detailed formatting output remains to be retrieved.
 - Key repair commits: `0f37754286468aa4223abd56731cd90602ac5758`, `6ece3b3e41bd318c9aec157adf0af2e872092629`, `beac74be97a5b7e8eba5bb9e23ebfd3035047bb8`, `f7948349715995d09980d553acdcdbaf809afcda`, `412a5843e2df7e395fed42c17f290d4b02d0afcd`.
+
+
+### Increment 935 — VM rejected-tick budget invariance
+
+- [x] Archived `docs/plans/2026-12-19-vm-execution-budget-rejected-tick-invariance-increment-935.md` before implementation.
+- [x] Added `TestExecutionContextRejectedTicksPreserveBudgetAccounting` to existing `vm/vm_test.go`.
+- [x] Covered zero budget and fully exhausted budget, with three repeated rejected ticks in each case.
+- [x] Asserted error identity via `errors.Is(err, ErrExecutionLimit)` and unchanged Steps/RemainingBudget after every rejected tick.
+- [x] No production-code change; tests remain grouped in the VM module test file.
+- [ ] Local gofmt, focused VM tests, full tests, race, vet, and coverage not executed; no pass/coverage claim.
+- [ ] CI status for commit `28646062b24e9713914f28b1cc4b0d69669358fc` pending.
+- Test commit: `28646062b24e9713914f28b1cc4b0d69669358fc`.
