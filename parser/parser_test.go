@@ -40217,7 +40217,8 @@ func TestNewPreservesMultipleNestedBOSCyclesAcrossTransitiveCapacityTails(t *tes
 	backing[2].Value, backing[4].Value = nil, nil
 	container[0], container[1] = nil, nil
 	if firstFull[2].Value != clonedA || lastFull[0].Value != clonedB ||
-		clonedA.Objects[0].Value != clonedContainer || clonedB.Objects[0].Value != clonedContainer {
+		reflect.ValueOf(clonedA.Objects[0].Value.([]any)).Pointer() != reflect.ValueOf(clonedContainer).Pointer() ||
+		reflect.ValueOf(clonedB.Objects[0].Value.([]any)).Pointer() != reflect.ValueOf(clonedContainer).Pointer() {
 		t.Fatal("caller graph mutation changed the detached nested BOS snapshot")
 	}
 	if p.tokens[5].Kind != lexer.EOF {
