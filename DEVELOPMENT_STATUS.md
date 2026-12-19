@@ -1832,3 +1832,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Reused parser/parser_test.go; no additional test file or production code change.
 - [ ] gofmt, focused test, go test ./parser, full tests, race, vet, and coverage not executed; no pass is claimed.
 - [ ] CI result remains to be reviewed independently.
+
+- Increment 742 CI: Runner Diagnostic #2178 and Go CI #2564 failed for test commit 9043bb9. Job steps/log URLs were null and log downloads returned BlobNotFound (404); root cause unknown. No local Go validation is claimed.
