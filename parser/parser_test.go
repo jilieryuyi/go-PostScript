@@ -13150,54 +13150,72 @@ func TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder(t *test
 // ensures a valid earlier name cannot trigger a callback before the entire
 // BOS expansion has passed structural validation.
 func TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects(t *testing.T) {
-	start := lexer.Position{Offset: 17, Line: 2, Column: 6}
-	end := lexer.Position{Offset: 39, Line: 2, Column: 28}
-	sequence := &lexer.BinaryObjectSequenceData{
-		TopLevelCount: 2,
-		Objects: []lexer.BinaryObject{
-			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 701}, Executable: true},
-			{Type: 1, Value: "malformed integer payload"},
+	tests := []struct {
+		name       string
+		later      lexer.BinaryObject
+		wantError  string
+	}{
+		{
+			name:      "malformed integer payload",
+			later:     lexer.BinaryObject{Type: 1, Value: "malformed integer payload"},
+			wantError: "binary integer object has invalid payload",
+		},
+		{
+			name:      "unsupported object type",
+			later:     lexer.BinaryObject{Type: 99},
+			wantError: "unsupported binary object type 99",
 		},
 	}
-	var calls []uint32
-	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
-		calls = append(calls, index)
-		return "must-not-be-resolved", true
-	})
-	p := NewWithSystemNameResolver([]lexer.Token{
-		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: start, End: end},
-		{Kind: lexer.EOF, Start: end, End: end},
-	}, resolver)
-
-	for attempt := 1; attempt <= 2; attempt++ {
-		program, err := p.Parse()
-		if program != nil {
-			t.Fatalf("attempt %d Parse() program = %#v, want nil", attempt, program)
-		}
-		syntaxErr, ok := err.(*SyntaxError)
-		if !ok {
-			t.Fatalf("attempt %d Parse() error = %T (%v), want *SyntaxError", attempt, err, err)
-		}
-		if syntaxErr.Message != "binary integer object has invalid payload" {
-			t.Errorf("attempt %d error message = %q, want malformed integer payload", attempt, syntaxErr.Message)
-		}
-		if syntaxErr.Position != start {
-			t.Errorf("attempt %d error position = %+v, want BOS start %+v", attempt, syntaxErr.Position, start)
-		}
-		if p.pos != 0 || p.depth != 0 {
-			t.Errorf("attempt %d parser state = pos %d depth %d, want 0/0", attempt, p.pos, p.depth)
-		}
-		if len(calls) != 0 {
-			t.Fatalf("attempt %d Resolver calls = %v, want none before full BOS preflight succeeds", attempt, calls)
-		}
-		if attempt == 1 {
-			firstErr := err
-			_, repeatedErr := p.Parse()
-			if repeatedErr != firstErr {
-				t.Fatalf("cached Parse() error = %v, want identical error %v", repeatedErr, firstErr)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			start := lexer.Position{Offset: 17, Line: 2, Column: 6}
+			end := lexer.Position{Offset: 39, Line: 2, Column: 28}
+			sequence := &lexer.BinaryObjectSequenceData{
+				TopLevelCount: 2,
+				Objects: []lexer.BinaryObject{
+					{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 701}, Executable: true},
+					tt.later,
+				},
 			}
-			break
-		}
+			var calls []uint32
+			resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+				calls = append(calls, index)
+				return "must-not-be-resolved", true
+			})
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: start, End: end},
+				{Kind: lexer.EOF, Start: end, End: end},
+			}, resolver)
+
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != tt.wantError {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantError)
+			}
+			if syntaxErr.Position != start {
+				t.Errorf("error position = %+v, want BOS start %+v", syntaxErr.Position, start)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+			if len(calls) != 0 {
+				t.Fatalf("Resolver calls = %v, want none before full BOS preflight succeeds", calls)
+			}
+
+			_, repeatedErr := p.Parse()
+			if repeatedErr != err {
+				t.Errorf("cached Parse() error = %v, want identical error %v", repeatedErr, err)
+			}
+			if p.pos != 0 || p.depth != 0 || len(calls) != 0 {
+				t.Errorf("cached failure changed state/side effects: pos=%d depth=%d calls=%v", p.pos, p.depth, calls)
+			}
+		})
 	}
 }
 
@@ -33703,39 +33721,3 @@ func TestBinaryObjectNodeAcceptsZeroAsUnspecifiedLengthMetadata(t *testing.T) {
 	})
 }
 
-// TestParseBOSPreflightRejectsLaterMalformedRootBeforeResolver verifies that
-// every declared BOS root is validated before any resolver callback can run.
-// A valid encoded name in an earlier root must not escape when a later root
-// makes the complete sequence invalid.
-func TestParseBOSPreflightRejectsLaterMalformedRootBeforeResolver(t *testing.T) {
-	sequence := &lexer.BinaryObjectSequenceData{
-		TopLevelCount: 2,
-		Objects: []lexer.BinaryObject{
-			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7}, Executable: true},
-			{Type: 99},
-		},
-	}
-	var calls []uint32
-	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
-		calls = append(calls, index)
-		return "resolved", true
-	})
-	p := NewWithSystemNameResolver([]lexer.Token{
-		{Kind: lexer.BinaryObjectSequence, Value: sequence},
-		{Kind: lexer.EOF},
-	}, resolver)
-
-	program, err := p.Parse()
-	if program != nil {
-		t.Fatalf("Parse() program = %#v, want nil for malformed later BOS root", program)
-	}
-	if err == nil || !strings.Contains(err.Error(), "unsupported binary object type 99") {
-		t.Fatalf("Parse() error = %v, want unsupported binary object type 99", err)
-	}
-	if len(calls) != 0 {
-		t.Errorf("resolver calls = %v, want none before complete BOS preflight succeeds", calls)
-	}
-	if p.pos != 0 || p.depth != 0 {
-		t.Errorf("parser state after preflight failure = pos %d depth %d, want both unchanged", p.pos, p.depth)
-	}
-}
