@@ -7218,3 +7218,10 @@ Archived the Increment 926 plan before implementation. Added `TestParseEmptyProc
 Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no passing-test or coverage claim is made. CI status for the test commit has not yet been checked. Per project requirements, this does not block the next increment.
 
 Go CI run #2819 and Runner Diagnostic run #2433 both completed with failure. Their jobs exposed `steps=null` and `logs_url=null`, so the available metadata does not identify whether failure occurred before checkout, during setup, or during validation. The failure is recorded without treating the regression as validated; local test execution remains pending and development is not blocked.
+
+
+## 2026-12-19 — Increment 927: mixed empty-composite source spans and nesting boundaries
+
+Archived the Increment 927 plan before implementation. Added `TestParseMixedEmptyCompositeSourceSpansAcrossNesting` to the existing `parser/parser_test.go`. The fixture contains integer siblings around an Array whose children are an empty Procedure and Dictionary, plus a Procedure whose children are an empty Array and Dictionary. The test checks composite AST preorder against Lexer opening-delimiter preorder, exact token identity, token byte spans against the original source slice, composite kinds and executable/literal flags, empty child lists, and final parser cursor/depth. No production code or additional test file was added.
+
+Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no test-pass or coverage claim is made. CI status for the test commit remains to be checked. CI or runner failures do not block the next development increment.
