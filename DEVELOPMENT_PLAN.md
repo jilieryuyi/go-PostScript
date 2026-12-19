@@ -5763,7 +5763,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1228: VM atan/exp operator implementation
 - [x] Archive `docs/plans/2026-12-20-vm-atan-exp-operators-increment-1228.md` before implementation.
 - [x] Identify missing standard numeric operators `atan` and `exp` in the VM registry.
-- [ ] Implement and register both operators with stack-atomic validation.
-- [ ] Add regression coverage to existing `vm/vm_test.go`; do not add test files.
-- [ ] Verify CI, race, fuzz, vet, and 100.0% Lexer/Parser coverage.
-- Status: plan archived; implementation pending.
+- [x] Implement and register both operators with stack-atomic validation.
+- [x] Add quadrant, axis, mixed numeric, domain, overflow, and stack-preservation regression tests in existing `vm/vm_test.go`.
+- [x] No new test files; VM tests remain consolidated.
+- [ ] Verify Go CI #3328: gofmt, full tests, exact 100.0% Lexer/Parser coverage, race, fuzz, and vet.
+- Status: implementation committed; CI validation pending.
