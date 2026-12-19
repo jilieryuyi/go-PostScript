@@ -7982,3 +7982,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Lexer, Parser, and VM tests remain grouped in one test file per module. No new test files or speculative code edits.
 - Current CI gates remain unchanged: gofmt, `go test ./...`, strict 100.0% Lexer/Parser statement coverage, race, three fuzz targets, and vet.
 - No tests were executed in this environment and no passing result or coverage percentage is claimed.
+
+
+## 2026-12-20 — Increment 1210: VM execution-scope and marker lifecycle audit
+- Archived plan at `docs/plans/2026-12-20-vm-execution-scope-marker-audit-increment-1210.md`.
+- CI #3301 runner started; setup succeeded and checkout was initially in progress.
+- Audited stack slot clearing, atomic batch scheduling, procedure-scope reservation, marker snapshots, nearest-marker cleanup, and control marker dispatch. No concrete defect found.
+- No source/test edits; VM tests remain consolidated in `vm/vm_test.go`.
+- Validation results pending; no pass claim.
