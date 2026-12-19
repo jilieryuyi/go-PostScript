@@ -6073,3 +6073,5 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-top-level-invalid-token-isolation-increment-670.md`.
 - Test commit: `e9fc0da2d95548a45df41434c9bff46afc708e44`.
+
+- Increment 670 CI for test commit `e9fc0da2d95548a45df41434c9bff46afc708e44`: Go CI run 50444952975 and Runner Diagnostic run 50444953018 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
