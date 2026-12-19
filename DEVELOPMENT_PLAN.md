@@ -464,3 +464,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-shared-execution-guard-increment-560.md`.
+
+### 2026-12-19 — Increment 561: concurrent admission ordering
+- [x] Acquire the shared context guard before reading mutable operand/dictionary stack pointers.
+- [x] Add a blocking-operator test proving a second Interpreter sharing the context is rejected while the first execution is active.
+- [x] Verify the first execution completes, the guard is released, and the second Interpreter can execute afterward.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-concurrent-execution-admission-increment-561.md`.

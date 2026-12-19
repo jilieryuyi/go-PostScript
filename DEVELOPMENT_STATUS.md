@@ -360,3 +360,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-vm-shared-execution-guard-increment-560.md`.
+
+## Increment 561 — concurrent execution admission
+- [x] Shared guard acquisition now precedes reads of mutable runtime stack pointers.
+- [x] Added grouped regression coverage for two Interpreters concurrently using one ExecutionContext.
+- [x] Verified expected rejection, cleanup, guard release, and subsequent reuse in the test.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-concurrent-execution-admission-increment-561.md`.

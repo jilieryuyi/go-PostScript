@@ -5316,3 +5316,10 @@
 - Added `TestExecuteRejectsReentryAfterBothRuntimeStacksAreReplaced` in the existing vm/vm_test.go. It verifies nested rejection before outer integrity validation, restoration of original stack identities, guard release, stack cleanup, and subsequent execution through a second Interpreter.
 - Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
 - Plan: docs/plans/2026-12-19-vm-shared-execution-guard-increment-560.md.
+
+## 2026-12-19 — Increment 561: concurrent execution admission
+- Moved nil-stack checks after shared guard acquisition. This prevents a competing Execute from inspecting mutable stack pointers while an active operator callback is changing those fields.
+- Added `TestExecuteSerializesConcurrentInterpretersSharingContext` to `vm/vm_test.go`. A blocking operator holds the first interpreter inside Execute while a second interpreter attempts execution against the same context; the second must be rejected, and the context must be reusable after release.
+- The regression test uses a synchronization channel and a mutex-protected callback counter to assert only one callback executes.
+- Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
+- Plan: docs/plans/2026-12-19-vm-concurrent-execution-admission-increment-561.md.
