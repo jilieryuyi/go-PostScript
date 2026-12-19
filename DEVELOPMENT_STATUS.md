@@ -5825,3 +5825,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Fresh canonical Go CI #3301 (`50551556109`) was created for fixed SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`, but remains Pending with zero jobs. The queue API still reports 61 queued workflow runs.
 - [ ] Await fresh runner execution; confirm test compilation, full suite, coverage profiles, race, fuzz and vet.
 - Status: compile defects fixed by inspection and exact failing diagnostics; not yet confirmed by a fresh build. No test-pass or coverage claim.
+
+
+## Increment 1205 — Current-main validation queue reconciliation
+- [x] Confirmed Go CI #3301 remains Pending with zero jobs and no artifacts for fixed SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`.
+- [x] Queue snapshot: 60 queued runs; 59 are Runner Diagnostic and one is Go CI. One in-progress run is a Runner Diagnostic run.
+- [x] Audited `.github/workflows/ci.yml`: canonical workflow already records runner-start metadata and includes gofmt, full tests, Lexer/Parser 100% statement gates, race, fuzz and vet.
+- [x] Audited `.github/workflows/runner-diagnostic.yml`: it is manual-dispatch-only; no automatic push trigger is present.
+- [x] No speculative source/workflow edits made. No documented connected GitHub action supports cancelling stale queued runs or dispatching a workflow.
+- [ ] Collect fresh CI logs and coverage profiles from the exact current-main SHA; continue implementation against verified gaps.
+- Status: queue evidence recorded; test execution is not yet verified.
