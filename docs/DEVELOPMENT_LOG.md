@@ -6744,3 +6744,8 @@ Added three fuzz targets to the existing parser test file. EOF sentinel cardinal
 
 
 CI for increment 784 implementation commit `bb1bcd56668bdccf4d3abfd2fe29bc5504ea2887` failed in Go CI (run `50460922506`) and Runner Diagnostic (run `50460922479`). Both job records contain no steps or logs URL, so the failure cannot be attributed to the code. Runtime validation remains pending; CI failure does not block subsequent work.
+
+
+## 2026-12-19 — Increment 785: Binary Object Sequence graph boundaries and mixed streams
+
+Added three fuzz targets to the existing parser test file. Mixed-stream coverage checks ordering and payloads for binary arrays alongside ordinary atoms and text arrays. Malformed graph coverage checks invalid offsets, negative references, inconsistent reference metadata, unsupported object types, and invalid integer payloads, including exact error positions and rollback. Shared-reference and self-cycle coverage checks finite graph materialization and ensures a cycle-closing node cannot bypass the configured depth limit. Production code remains unchanged. Runtime verification is pending.
