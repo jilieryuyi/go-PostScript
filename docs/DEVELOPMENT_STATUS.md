@@ -6850,3 +6850,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused fuzz, package/full tests, race, and vet are unexecuted; no pass claimed.
 - CI status pending; failures do not block development.
 - Plan: `docs/plans/2026-12-19-eof-aware-composite-failure-cursor-increment-719.md`.
+
+
+## Increment 720 — explicit caller-skip recovery after composite failure
+- [x] Audited existing composite rollback tests and identified explicit caller-directed continuation as a distinct useful contract.
+- [x] Added Array/Procedure/Dictionary table cases; malformed nested Dictionary fails and rolls back to a non-zero outer cursor.
+- [x] Asserted depth restoration and no partial Node; explicit skip then parses a later valid Array on the same Parser.
+- [x] No production changes or new test files.
+- [ ] Formatting, focused test, package/full tests, race, and vet remain unexecuted; no pass claimed.
+- CI pending; failures do not block independent development.
+- Plan: `docs/plans/2026-12-19-explicit-caller-skip-composite-recovery-increment-720.md`.

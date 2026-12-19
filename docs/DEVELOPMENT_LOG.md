@@ -6552,3 +6552,14 @@
 - 测试仍集中于 `parser/parser_test.go`，无新增测试文件、无生产代码修改。
 - 计划：`docs/plans/2026-12-19-eof-aware-composite-failure-cursor-increment-719.md`。
 - gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Increment 720: Explicit caller-skip recovery after composite failure
+
+- 审计确认已有测试覆盖嵌套复合结构回滚、非零入口状态、Dictionary 失败、错误闭合符及 EOF 失败。
+- 补齐一个有意义的恢复契约：直接 parseObject 失败后，调用方显式跳过已知损坏 Token 区间，同一 Parser 可继续解析后续独立复合结构。
+- Table-driven 覆盖 Array、Procedure、Dictionary 三种外层结构，内部嵌套 Dictionary 并以错误闭合符触发失败。
+- 校验非零入口 Cursor 保留、depth 恢复、失败 Node 不泄漏、当前 Token 回到外层 opener，以及显式跳过后的后续 Array 成功解析。
+- 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
+- 计划：`docs/plans/2026-12-19-explicit-caller-skip-composite-recovery-increment-720.md`。
+- gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。

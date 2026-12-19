@@ -1720,3 +1720,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused `parser/parser_test.go`; no new test file or production change.
 - [x] Plan archived at `docs/plans/2026-12-19-eof-aware-composite-failure-cursor-increment-719.md`.
 - [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet have not been executed; no pass is claimed.
+
+
+### Increment 720 — explicit caller-skip recovery after composite failure
+
+- [x] Audited existing rollback and nested-failure coverage; avoided duplicating it.
+- [x] Added table-driven Array/Procedure/Dictionary failure cases with nested mismatched Dictionary delimiters.
+- [x] Verified non-zero entry cursor preservation, depth unwind, zero partial Node, and rollback to the outer opener.
+- [x] Verified explicit caller skip permits a later valid array to parse using the same Parser.
+- [x] Reused `parser/parser_test.go`; no production changes or new test file.
+- [x] Plan archived at `docs/plans/2026-12-19-explicit-caller-skip-composite-recovery-increment-720.md`.
+- [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet have not been executed; no pass is claimed.
