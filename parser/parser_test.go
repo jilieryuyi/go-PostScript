@@ -25723,3 +25723,85 @@ func TestCloneTokenValueReusesSharedAnySubgraphAcrossBOSSequences(t *testing.T) 
 		t.Fatal("mutation crossed shared-child, clone, or caller graph boundaries")
 	}
 }
+
+
+// TestCloneTokenValuePreservesNestedBOSAnyGraphWithOverlappingByteViews
+// verifies that byte-slice aliases survive when discovered through multiple
+// levels of []any and a BinaryObjectSequence object table.
+func TestCloneTokenValuePreservesNestedBOSAnyGraphWithOverlappingByteViews(t *testing.T) {
+	backing := []byte{10, 20, 30, 40, 50}
+	left := backing[1:3:5]
+	right := backing[2:4:4]
+	child := make([]any, 3)
+	sequence := &lexer.BinaryObjectSequence{
+		TokenType: 129, TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{Type: 1, Value: child}},
+	}
+	child[0] = left
+	child[1] = right
+	child[2] = sequence
+	root := []any{sequence, child}
+
+	cloneGraph := func() ([]any, *lexer.BinaryObjectSequence, []any, []byte, []byte) {
+		clonedRoot := cloneTokenValue(root).([]any)
+		clonedSequence, ok := clonedRoot[0].(*lexer.BinaryObjectSequence)
+		if !ok || clonedSequence == sequence {
+			t.Fatalf("cloned BOS = %#v, want detached sequence", clonedRoot[0])
+		}
+		rootChild, ok := clonedRoot[1].([]any)
+		if !ok || len(rootChild) != 3 {
+			t.Fatalf("cloned root child = %#v, want three-element []any", clonedRoot[1])
+		}
+		tableChild, ok := clonedSequence.Objects[0].Value.([]any)
+		if !ok || len(tableChild) != 3 {
+			t.Fatalf("cloned object-table child = %#v, want three-element []any", clonedSequence.Objects[0].Value)
+		}
+		if &rootChild[0] != &tableChild[0] {
+			t.Fatal("root and BOS paths do not share the same cloned nested []any")
+		}
+		if tableChild[2] != clonedSequence {
+			t.Fatal("nested child back-reference does not point to cloned BOS")
+		}
+		leftClone, ok := tableChild[0].([]byte)
+		if !ok {
+			t.Fatalf("left byte view type = %T, want []byte", tableChild[0])
+		}
+		rightClone, ok := tableChild[1].([]byte)
+		if !ok {
+			t.Fatalf("right byte view type = %T, want []byte", tableChild[1])
+		}
+		if len(leftClone) != 2 || cap(leftClone) != 4 ||
+			len(rightClone) != 2 || cap(rightClone) != 2 {
+			t.Fatalf("byte view headers left=%d/%d right=%d/%d, want 2/4 and 2/2",
+				len(leftClone), cap(leftClone), len(rightClone), cap(rightClone))
+		}
+		if &leftClone[1] != &rightClone[0] {
+			t.Fatal("overlapping byte views lost their shared backing offset")
+		}
+		if leftClone[0] != 20 || leftClone[1] != 30 || rightClone[1] != 40 {
+			t.Fatalf("cloned byte contents left=%v right=%v", leftClone, rightClone)
+		}
+		if &leftClone[0] == &backing[1] {
+			t.Fatal("cloned byte storage aliases caller-owned backing")
+		}
+		return clonedRoot, clonedSequence, tableChild, leftClone, rightClone
+	}
+
+	firstRoot, firstSequence, firstChild, firstLeft, firstRight := cloneGraph()
+	secondRoot, secondSequence, secondChild, secondLeft, _ := cloneGraph()
+	if firstSequence == secondSequence || &firstChild[0] == &secondChild[0] ||
+		&firstLeft[0] == &secondLeft[0] {
+		t.Fatal("independent clone calls share mutable graph storage")
+	}
+	if firstRoot[0] != firstSequence || secondRoot[0] != secondSequence {
+		t.Fatal("root BOS references do not match their respective clones")
+	}
+
+	firstLeft[1] = 99
+	if firstRight[0] != 99 {
+		t.Fatal("mutation through left byte view was not visible through overlapping right view")
+	}
+	if secondChild[0].([]byte)[1] != 30 || backing[2] != 30 {
+		t.Fatal("byte mutation leaked into sibling clone or caller backing")
+	}
+}
