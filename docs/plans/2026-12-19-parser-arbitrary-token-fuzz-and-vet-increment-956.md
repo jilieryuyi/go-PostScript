@@ -19,9 +19,9 @@
 ## Checklist
 
 - [x] Archive this incremental plan before implementation.
-- [ ] Fix the arbitrary-token fuzz helper's non-final EOF prevalidation case.
-- [ ] Fix the VM Vet format argument ordering.
-- [ ] Run/inspect the next CI and Runner Diagnostic results.
+- [x] Fixed the arbitrary-token fuzz helper to accept a non-final EOF cursor only for the `tokens found after EOF` prevalidation error. Commit: `be0b305`.
+- [x] Fixed the VM test diagnostic argument order so `%s` receives the operator and `%#v` formats the `object.Object`. Commit: `6354732`.
+- [ ] Fresh CI for commits `be0b305` and `6354732` has not yet been observed; the earlier Runner Diagnostic #2513 was against `87b7acd`, before these two fixes.
 - [ ] Update plan/status/log with commit and measured results.
 
 ## Acceptance
