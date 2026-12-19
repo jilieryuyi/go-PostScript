@@ -33592,8 +33592,8 @@ func TestParsePreservesMixedNewlineLexerPositions(t *testing.T) {
 		{lexer.Integer, int64(1), lexer.Position{Offset: 0, Line: 1, Column: 1}, lexer.Position{Offset: 1, Line: 1, Column: 2}},
 		{lexer.Integer, int64(2), lexer.Position{Offset: 3, Line: 3, Column: 1}, lexer.Position{Offset: 4, Line: 3, Column: 2}},
 		{lexer.Integer, int64(3), lexer.Position{Offset: 6, Line: 5, Column: 1}, lexer.Position{Offset: 7, Line: 5, Column: 2}},
-		{lexer.Integer, int64(4), lexer.Position{Offset: 12, Line: 7, Column: 1}, lexer.Position{Offset: 13, Line: 7, Column: 2}},
-		{lexer.EOF, nil, lexer.Position{Offset: 13, Line: 7, Column: 2}, lexer.Position{Offset: 13, Line: 7, Column: 2}},
+		{lexer.Integer, int64(4), lexer.Position{Offset: 11, Line: 7, Column: 1}, lexer.Position{Offset: 12, Line: 7, Column: 2}},
+		{lexer.EOF, nil, lexer.Position{Offset: 12, Line: 7, Column: 2}, lexer.Position{Offset: 12, Line: 7, Column: 2}},
 	}
 	if len(tokens) != len(want) {
 		t.Fatalf("Lexer.All() returned %d tokens, want %d: %#v", len(tokens), len(want), tokens)
