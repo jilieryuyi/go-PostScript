@@ -8285,3 +8285,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Go CI #3003 / Runner Diagnostic #2617 pending.
 - Go CI #2996 coverage: Lexer 100.0%, Parser 100.0%; Lexer Fuzz, Parser Source Fuzz, arbitrary-token Fuzz, and Vet passed. Format gate failed on field alignment, now fixed. Full tests and Race step failed due test failures across Lexer/Parser/VM; downloaded log contained no DATA RACE warning.
 - Commits: `212d3c2`, `5279484`, `60046a9`, `cde7575`, `d1eaafe`, `e35e8df`, `2f0a0e5`, `e7cdcac`.
+
+
+## 2026-12-19 — Increment 980/981 Parser diagnostics and BOS preflight
+
+- [x] Increment 980: aligned mismatch/unterminated delimiter expectations with public PostScript glyph diagnostics.
+- [x] Increment 980: aligned missing-EOF composite expectations with whole-token-stream preflight.
+- [x] Increment 980: corrected unreachable BOS tail tests to assert reachable-root-only validation and resolver isolation.
+- [x] Increment 980: corrected shared-DAG/multi-node-cycle path assertions and fixture comments.
+- [x] Kept all Parser tests in `parser/parser_test.go`; no new test file.
+- [x] Archived increment 980 plan and marked evidence-backed implementation items complete.
+- [ ] Increment 980 remaining source-span audit: pending.
+- [ ] Increment 980 validation: Go CI #3006 was cancelled; Runner Diagnostic #2620 was queued at last inspection. No Go test/format/race/fuzz/Vet/coverage pass is claimed.
+- [ ] Increment 981: source-span audit, BOS reachable/unreachable preflight parity audit, CI log inspection, and evidence-backed regression additions are pending.
+- Starting code HEAD: `9dd43291bdc7244beba51af065901c50d582ba15`; plan archive update commit: `30fe6afa9c3bba8dcc1fde1691570ccce52dc9e2`; increment 981 plan commit: `ac2cfb454e85829d0f119a6fac3b9190ae3524ea`.
+- Increment 981 plan: `docs/plans/2026-12-19-parser-source-span-bos-preflight-increment-981.md`.
