@@ -22766,6 +22766,58 @@ func TestParserBOSResolverPanicIsCached(t *testing.T) {
 	}
 }
 
+// TestParserBOSMidResolutionPanicDoesNotReturnPartialProgram verifies that
+// a later BOS Resolver panic discards earlier successfully resolved BOS nodes.
+func TestParserBOSMidResolutionPanicDoesNotReturnPartialProgram(t *testing.T) {
+	panicValue := &struct{ reason string }{reason: "second BOS name failed"}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		if index == 102 {
+			panic(panicValue)
+		}
+		return fmt.Sprintf("resolved-%d", index), true
+	})
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 101}},
+			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: 102}},
+		},
+	}
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	panicErr, ok := err.(*ResolverPanicError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *ResolverPanicError",
+			program, err, err)
+	}
+	if panicErr.Value != panicValue {
+		t.Fatalf("panic value = %#v, want original value %#v", panicErr.Value, panicValue)
+	}
+	if want := []uint32{101, 102}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want %v", calls, want)
+	}
+	if p.depth != 0 {
+		t.Errorf("Parser depth after failed BOS materialization = %d, want 0", p.depth)
+	}
+
+	// The partially traversed BOS sequence and its first resolved name are
+	// not exposed as a successful Program; the panic result is cached.
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("repeated Parse() = (%#v, %p), want nil and cached error %p",
+			cachedProgram, cachedErr, err)
+	}
+	if want := []uint32{101, 102}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls after cached Parse = %v, want %v", calls, want)
+	}
+}
+
 // TestParserParseFailureCacheAndCursorMatrix verifies every major top-level
 // syntax failure is cached once and leaves a stable parser boundary.
 func TestParserParseFailureCacheAndCursorMatrix(t *testing.T) {
