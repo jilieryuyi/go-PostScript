@@ -1422,3 +1422,13 @@
 - No concrete defect was established by static review. No source/test edits and no new test files.
 - VM tests remain grouped in `vm/vm_test.go`.
 - CI results are pending; no test-pass or coverage claim is made.
+
+
+## 2026-12-20 — Increment 1211: CI #3301 compile and formatting remediation
+
+- Archived plan: `docs/plans/2026-12-20-ci-compile-format-remediation-increment-1211.md`.
+- CI #3301 failed. Formatting gate identified three existing module test files. Lexer coverage was 100.0%; Parser coverage artifact contained only the mode header because invalid test expressions prevented Parser package compilation.
+- Fixed five invalid slice comparisons in `parser/parser_test.go` using `reflect.DeepEqual`, preserving cyclic graph checks.
+- Normalized formatting in the consolidated Parser, VM, and Lexer test files. No new test files.
+- CI #3301's race run also exposed independent Lexer/VM failures; these remain open until the fresh full test run confirms current behavior.
+- New CI #3304 was triggered by the code commits. Its result is pending; no pass claim.
