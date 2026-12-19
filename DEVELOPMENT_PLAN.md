@@ -5106,3 +5106,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, go test ./..., race, vet and collect real Lexer/Parser coverage when hosted runner execution becomes available.
 - [ ] Select the next test/code increment from actual go tool cover output; do not infer coverage from static test-name searches.
 - Go CI run 50542294870 remains pending without allocated jobs; Runner Diagnostic 50542294853 remains queued without started steps.
+
+
+## Increment 1159 — Hosted Actions runner backlog investigation
+- [x] Archived plan: docs/plans/2026-12-20-hosted-actions-runner-backlog-increment-1159.md.
+- [x] Inspected both workflow definitions, runner labels, recent run history, job allocation and artifacts.
+- [x] Confirmed the backlog spans standard ubuntu-24.04 Go CI and ubuntu-slim diagnostic runs; both remain blocked before steps start.
+- [x] Confirmed no workflow-dispatch operation is exposed by the connected GitHub actions tools, and queued/pending jobs cannot be retried with the available failed/cancelled-job retry operations.
+- [x] Retried local clone; GitHub DNS resolution fails in this execution environment.
+- [x] Kept 100% Lexer/Parser coverage gates and all validation checks unchanged.
+- [ ] Obtain runner logs and coverage profiles; then run gofmt, full tests, race, fuzz, vet and coverage-guided follow-up changes.
+- No source/workflow runner-label changes justified; do not create empty commits or weaken validation to force a green status.
