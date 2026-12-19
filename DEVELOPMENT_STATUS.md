@@ -4329,3 +4329,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 最新 Go CI #3173（run ID `50524535020`，对应代码提交 `667ee2e73ef29ed0e2837852df3328c666dc2a0c`）目前为 pending，尚无分配的 Go job；Runner Diagnostic #2787（run ID `50524535005`）的验证 job 仍 queued。未取得实际测试日志，测试/覆盖率继续标记待验证。
 - Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524535020
 - Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524535005
+
+
+## Increment 1075 — Parser SyntaxError nil-receiver coverage
+- **状态：回归测试已提交；CI 执行待 Runner**
+- [x] 新增 `TestSyntaxErrorNilReceiver`，断言 nil receiver 返回 `parser: <nil>`。
+- [x] 继续使用既有 `parser/parser_test.go`，未新增测试文件。
+- [x] 计划归档：`docs/plans/2026-12-20-parser-syntax-error-nil-receiver-coverage-increment-1075.md`（计划提交 `738ccf07e41a0190a48b190d60e3fce7cfc806f2`）。
+- [ ] 测试执行及覆盖率待 CI Runner；未声称通过。
+- 代码提交：`298271653afc08952c641ffdbb5680665ec50812`。
