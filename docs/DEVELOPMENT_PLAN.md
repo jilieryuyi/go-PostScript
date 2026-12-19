@@ -7108,3 +7108,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Confirmed CI Go 1.22.x matches `go.mod` Go 1.22 and Parser/Lexer tests remain consolidated.
 - [x] Rechecked blocked Go CI `50545815023` (Pending, zero jobs/artifacts) and Runner Diagnostic `50544561171` (Queued, no step output).
 - [ ] Obtain actual runner execution; verify full tests, race, fuzz, vet, and both 100.0% coverage gates.
+
+## Increment 1175 — stale Actions run triage
+- [x] Archived `docs/plans/2026-12-20-stale-actions-run-triage-increment-1175.md`.
+- [x] Rechecked Go CI `50545815023` (Pending, zero jobs/artifacts) and Runner Diagnostic `50544561171` (Queued, one unstarted job).
+- [x] Confirmed old cancelled Go CI runs have no jobs to rerun; CI concurrency uses `cancel-in-progress: false`.
+- [x] Verified existing nil-receiver tests already cover `Lexer.Next`, `Lexer.All`, and nil `LexError.Error`; avoided duplicate tests.
+- [x] Confirmed local Go 1.23.2 exists but no checkout; shallow clone failed on GitHub DNS resolution.
+- [ ] Authorized operator must manually dispatch Go CI on `main`; connected integration has no workflow-dispatch action.
+- [ ] Use real test/coverage output to drive code changes and verify both 100.0% coverage gates.
