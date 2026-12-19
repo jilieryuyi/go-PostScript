@@ -35920,7 +35920,6 @@ func TestParserConcurrentParseResolverSingleFlight(t *testing.T) {
 	}
 }
 
-
 // TestParserConcurrentBOSMidResolutionPanicIsCached verifies concurrent Parse
 // callers share one BOS traversal and receive the same cached panic error.
 func TestParserConcurrentBOSMidResolutionPanicIsCached(t *testing.T) {
