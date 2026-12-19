@@ -19458,3 +19458,115 @@ func TestExecuteRejectsConcurrentCallOnSameInterpreterWithoutClearingActiveWork(
 		t.Fatalf("reused execution result = %#v, %v; want 609", got, err)
 	}
 }
+
+
+func TestOperatorRegistryConcurrentRegistrationAndReaders(t *testing.T) {
+	registry := NewOperatorRegistry()
+	if err := registry.Register("stable_reader_operator", func(*ExecutionContext) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+
+	const writers = 24
+	const readers = 8
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	var winners int
+	var winnerMu sync.Mutex
+	for i := 0; i < writers; i++ {
+		i := i
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			err := registry.Register("racing_operator", func(c *ExecutionContext) error {
+				return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(i)})
+			})
+			if err == nil {
+				winnerMu.Lock()
+				winners++
+				winnerMu.Unlock()
+			} else if err.Error() != `vm: operator "racing_operator" already registered` {
+				t.Errorf("concurrent Register returned unexpected error: %v", err)
+			}
+		}()
+	}
+	for i := 0; i < readers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			for j := 0; j < 100; j++ {
+				if !registry.Has("stable_reader_operator") {
+					t.Error("stable operator disappeared during concurrent registration")
+					return
+				}
+				names := registry.Names()
+				if !sort.StringsAreSorted(names) {
+					t.Errorf("Names returned unsorted values: %v", names)
+					return
+				}
+				context, err := NewExecutionContext(2, 1, 4)
+				if err != nil {
+					t.Errorf("create reader context: %v", err)
+					return
+				}
+				if err := registry.Execute("stable_reader_operator", context); err != nil {
+					t.Errorf("execute stable operator during concurrent registration: %v", err)
+					return
+				}
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
+
+	winnerMu.Lock()
+	gotWinners := winners
+	winnerMu.Unlock()
+	if gotWinners != 1 {
+		t.Fatalf("successful registrations = %d, want exactly one", gotWinners)
+	}
+	if !registry.Has("racing_operator") {
+		t.Fatal("winning operator is absent")
+	}
+	names := registry.Names()
+	if !sort.StringsAreSorted(names) {
+		t.Fatalf("final Names are not sorted: %v", names)
+	}
+	count := 0
+	for _, name := range names {
+		if name == "racing_operator" {
+			count++
+		}
+	}
+	if count != 1 {
+		t.Fatalf("racing_operator appears %d times in Names, want one", count)
+	}
+
+	context, err := NewExecutionContext(2, 1, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("racing_operator", context); err != nil {
+		t.Fatalf("execute winning operator: %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind {
+		t.Fatalf("winning operator result = %#v, %v; want integer", got, err)
+	}
+	if value, ok := got.Value.(int64); !ok || value < 0 || value >= writers {
+		t.Fatalf("winning operator value = %#v, want writer index in [0,%d)", got.Value, writers)
+	}
+	if err := registry.Register("racing_operator", func(*ExecutionContext) error {
+		return errors.New("duplicate replaced winner")
+	}); err == nil {
+		t.Fatal("duplicate registration unexpectedly succeeded")
+	}
+	context, err = NewExecutionContext(2, 1, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("racing_operator", context); err != nil {
+		t.Fatalf("execute winner after rejected duplicate: %v", err)
+	}
+}
