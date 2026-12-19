@@ -967,3 +967,8 @@ undefinedundefinedundefined
 - Local clone/test execution was unavailable because `github.com` DNS resolution failed.
 - Both package coverage percentages therefore remain unknown in this increment. The 100.0% statement-coverage gates are unchanged; do not infer a result from static review.
 
+## Increment 1163 — coverage evidence remains blocked
+- Rechecked pending and cancelled Go CI runs; the inspected runs have no allocated jobs, so no coverage step has executed and no profile can be downloaded.
+- Both Lexer and Parser coverage remain unverified in this increment. The required 100.0% gates remain intact.
+- Do not treat pending, queued, or cancelled runs as successful validation; resume coverage-driven test development only after real profiles are available.
+
