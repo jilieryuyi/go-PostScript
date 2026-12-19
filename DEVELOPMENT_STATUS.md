@@ -1982,3 +1982,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Archived plan at `docs/plans/2026-12-19-parser-atomic-payload-fuzz-increment-755.md`.
 - [ ] Add bounded fuzz coverage for all supported atomic token kinds and valid/invalid payload type combinations.
 - [ ] Verify cursor rollback and cached Parse outcome for invalid payloads; runtime verification pending.
+
+
+## 2026-12-19 — Increment 755: atomic token payload validation matrix
+- [x] Existing `FuzzParserAtomicPayloadLateFailure` audited; it already fuzzes all ten supported atomic token kinds with valid/invalid payloads and parser-cache assertions.
+- [x] Added `TestParserAtomicPayloadTypeMatrix` in `parser/parser_test.go` with multiple invalid Go payload types per supported kind.
+- [x] Verifies valid atoms, invalid `SyntaxError` type/message/position, cursor rollback, and depth restoration.
+- [x] Verifies executable semantics for Name and EncodedName literal/executable variants.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for commit `0fae661`.
