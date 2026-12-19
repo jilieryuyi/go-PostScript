@@ -5157,7 +5157,7 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 0}},
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
-			}
+			},
 		}
 		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
 		if _, err := NewWithMaxDepth(tokens, 2).Parse(); err == nil {
@@ -5188,7 +5188,7 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 0}},
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
 				{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
-			}
+			},
 		}
 		tokens := []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
 		if _, err := NewWithMaxDepth(tokens, 3).Parse(); err == nil {
