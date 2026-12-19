@@ -3791,6 +3791,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Reused existing assertions for exact error message and EOF source position.
 - [x] No production code change and no new test file.
 - [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
-- [ ] CI for test commit `46682fd3b14a2e267117d14e3d945a61fb610b33` pending inspection.
+CI for test commit `46682fd3b14a2e267117d14e3d945a61fb610b33`: Go CI #3084 (`50512398778`) is pending with zero jobs allocated; Runner Diagnostic #2698 (`50512398777`) is queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-composite-comment-eof-increment-1019.md`.
 - Test commit: `46682fd3b14a2e267117d14e3d945a61fb610b33`.
