@@ -3289,3 +3289,16 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 908 CI observation: Go CI run `50481438130` and Runner Diagnostic run `50481438054` both failed; their job records expose `steps=null` and no test logs. This is not evidence of a code-level test failure. Local Go validation remains unavailable; development continues.
+
+
+## 2026-12-19 — Increment 909: preflight every BOS object record
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-all-records-preflight-increment-909.md`.
+- [x] Parser now performs resolver-free direct validation of every decoded object record, including records not reachable from the top-level array.
+- [x] Atomic records are validated through the existing materializer with no Resolver; array records receive direct payload-type, length-consistency, non-negative offset/length, and bounds checks.
+- [x] Existing recursive preflight remains for top-level reachable arrays to preserve nesting-depth and cycle validation.
+- [x] Added grouped regressions for an unreachable malformed integer and an unreachable out-of-range array; verifies Resolver is not called and parser state remains unchanged.
+- [x] Tests remain in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: production implementation and regression source committed; runtime validation pending.
+- Commits: `2b82d2e` (all-record preflight), `8b56a2c` (grouped regressions).
