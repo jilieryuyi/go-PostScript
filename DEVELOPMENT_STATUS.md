@@ -962,3 +962,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting and Go tests not executed; no pass is claimed.
 - [x] CI Go run `50438221466` and Runner Diagnostic run `50438221422` failed; Go job `test` reports `steps=[]`, with no test output or known root cause. No pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-object-type-field-validation-increment-629.md`.
+
+## Increment 630 — BOS array-reference graph boundaries
+- [x] Multi-level, shared, cyclic, self-referential, and overlapping array-reference cases added.
+- [x] Character-data start/crossing boundaries rejected by tests.
+- [x] Empty-array and non-empty alignment/range checks referenced from Increment 629.
+- [ ] Local formatting and Go tests not executed; no pass is claimed.
+- [x] CI lookup for test commit `500fcb9063d93cc2b27a7d6878933501bf74c5e9` returned no workflow runs; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-bos-array-reference-graph-increment-630.md`.
