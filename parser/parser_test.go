@@ -30274,3 +30274,63 @@ func TestParseSourceInterleavesASCIIWithSharedCyclicBOSRoots(t *testing.T) {
 			after.Token.Start, after.Token.End, wantStart, wantEnd)
 	}
 }
+
+// TestParseSourceNestedCompositesContainCyclicBOSRoots verifies that a
+// multi-root cyclic BOS envelope parses inside ordinary nested source frames.
+func TestParseSourceNestedCompositesContainCyclicBOSRoots(t *testing.T) {
+	bos := []byte{128, 2, 0, 20}
+	bos = append(bos, bosParserObject(9, 1, 8, false)...)
+	bos = append(bos, bosParserObject(9, 1, 0, false)...)
+	prefix := []byte("{\n<< /key [\n")
+	source := append(append([]byte(nil), prefix...), bos...)
+	source = append(source, []byte("\n] >>\n}")...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("ParseSource() program = %#v, want one procedure root", program)
+	}
+	procedure := program.Nodes[0]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+		t.Fatalf("procedure = %#v, want one dictionary child", procedure)
+	}
+	dictionary := procedure.Children[0]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("dictionary = %#v, want one key/value pair", dictionary)
+	}
+	key, value := dictionary.Children[0], dictionary.Children[1]
+	if key.Kind != AtomNode || key.Token.Kind != lexer.LiteralName || key.Token.Value != "key" {
+		t.Fatalf("dictionary key = %#v, want /key", key)
+	}
+	if value.Kind != ArrayNode || len(value.Children) != 1 {
+		t.Fatalf("dictionary value = %#v, want array containing BOS wrapper", value)
+	}
+	binaryRoot := value.Children[0]
+	if binaryRoot.Kind != ArrayNode || len(binaryRoot.Children) != 2 {
+		t.Fatalf("BOS wrapper = %#v, want two top-level cyclic roots", binaryRoot)
+	}
+	for i, root := range binaryRoot.Children {
+		if root.Kind != ArrayNode || len(root.Children) != 1 {
+			t.Fatalf("BOS root %d = %#v, want one cycle edge", i, root)
+		}
+		next := root.Children[0]
+		if next.Kind != ArrayNode || len(next.Children) != 1 {
+			t.Fatalf("BOS root %d next = %#v, want second array in cycle", i, next)
+		}
+		closure := next.Children[0]
+		if closure.Kind != ArrayNode || len(closure.Children) != 0 {
+			t.Errorf("BOS root %d closure = %#v, want finite empty array", i, closure)
+		}
+	}
+	wantBOSStart := lexer.Position{Offset: len(prefix), Line: 3, Column: 1}
+	if binaryRoot.Token.Start != wantBOSStart {
+		t.Errorf("BOS token start = %+v, want %+v", binaryRoot.Token.Start, wantBOSStart)
+	}
+	if procedure.Token.Kind != lexer.ProcedureStart || dictionary.Token.Kind != lexer.DictionaryStart ||
+		value.Token.Kind != lexer.ArrayStart {
+		t.Errorf("composite opening token kinds = procedure %s dictionary %s array %s",
+			procedure.Token.Kind, dictionary.Token.Kind, value.Token.Kind)
+	}
+}
