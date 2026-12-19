@@ -3234,3 +3234,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused/full Go tests, and race tests remain unexecuted; no local Go runtime is exposed through the GitHub editing connection.
 - [ ] CI outcome pending; runner failures do not block development.
 - Status: production validation and regression source committed; runtime validation pending.
+
+
+## 2026-12-19 — Increment 901: token source-span validation
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-token-span-validation-increment-901.md`.
+- [x] Added shared token byte-span validation: Start.Offset and End.Offset must be non-negative, and End.Offset must not precede Start.Offset.
+- [x] Applied validation to top-level tokens, direct object parsing, composite/dictionary openers, and tokens consumed inside composites/dictionaries.
+- [x] Added grouped regressions for negative start/end offsets, reversed atom spans, malformed nested array atoms, and malformed dictionary closers.
+- [x] Regressions assert diagnostic text/position, parser cursor/depth rollback, and cached error identity.
+- [x] Preserved zero-valued synthetic token spans; no line/column constraints were added.
+- [x] All tests remain in `parser/parser_test.go`; no new test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: production validation and regression source committed; runtime validation pending.
