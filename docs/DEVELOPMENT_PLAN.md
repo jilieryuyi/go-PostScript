@@ -6155,3 +6155,25 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Go CI #2817 / Runner Diagnostic #2431 for the initial test commit and Go CI #2818 / Runner Diagnostic #2432 for corrected test commit `1851303b3664b5aff85507bf30971aa5754f1fc1` all failed with no step summaries or log URLs; root cause unknown. CI failure did not block development.
 - Plan: `docs/plans/2026-12-19-parser-empty-dictionary-delimiter-boundaries-increment-925.md`.
 - Corrected test commit: `1851303b3664b5aff85507bf30971aa5754f1fc1`.
+
+
+### Increment 926 — empty Procedure delimiter and following-root boundaries
+
+- [x] Archived `docs/plans/2026-12-19-parser-empty-procedure-delimiter-boundaries-increment-926.md` before implementation.
+- [x] Added `TestParseEmptyProcedureTriviaPreservesDelimiterAndRootBoundaries` to existing `parser/parser_test.go`.
+- [x] Covered adjacent `{}`, comment/LF trivia, and CRLF trivia with preceding/following roots; asserted executable empty Procedure, exact opening-token identity/span, root order, and cursor/depth.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Go CI #2819 and Runner Diagnostic #2433 failed with `steps=null` and `logs_url=null`; root cause unknown. Development continued.
+- Test commit: `dc0f31f48441b5936efac16c926f29aea65d57c1`.
+
+### Increment 927 — mixed empty-composite source spans and nesting boundaries
+
+- [x] Archived `docs/plans/2026-12-19-parser-mixed-empty-composite-source-spans-increment-927.md` before implementation.
+- [x] Added `TestParseMixedEmptyCompositeSourceSpansAcrossNesting` to existing `parser/parser_test.go`.
+- [x] Covered mixed empty Procedure/Dictionary children inside an Array and empty Array/Dictionary children inside a Procedure, with integer siblings.
+- [x] Asserted composite AST preorder matches Lexer opening-token preorder; token identity, byte spans and source slices match; node kinds/executable flags/empty children and parser cursor/depth are checked.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [ ] CI status not yet checked.
+- Test commit: `2c0e6adbc4a132542a6fe661473c133f63bb8ce1`.
