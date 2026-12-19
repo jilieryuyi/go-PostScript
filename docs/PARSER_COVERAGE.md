@@ -606,3 +606,5 @@ undefinedundefinedundefined
 - [x] Parser rejects non-finite binary real object values and homogeneous number-array real elements.
 - [x] Tests cover all three paths and preserve valid zero, maximum finite, and signed smallest-subnormal values.
 - [ ] Runtime tests and coverage not executed; no coverage percentage claimed.
+
+- [ ] CI execution not successful: Go CI #2653 and Runner Diagnostic #2267 failed with empty step lists; logs unavailable (`BlobNotFound`). Runtime validation remains pending.
