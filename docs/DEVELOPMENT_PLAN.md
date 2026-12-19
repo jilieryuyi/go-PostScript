@@ -4772,9 +4772,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Add grouped VM test confirming array, string, and nested dictionary values retain pointer identity across two owner dictionaries.
 - [x] Verify mutations through one retrieved alias are visible through shared objects and other owner bindings.
 - [x] Verify undef removes only one binding and does not invalidate aliases or nested contents.
-- [x] Verify failed write to a read-only nested array preserves operands and contents.
+- [x] Verify failed put on ReadOnly, get on NoAccess, and undef on ReadOnly owner preserve operands and object/binding state.
 - [x] Keep tests in existing vm/vm_test.go; no new test file and no production changes.
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
-- [x] Check push workflows for test commit 4363b724756430823f5386bb0b2ba191a6c19b54; no runs returned at check time, CI status unavailable.
+- [x] Check CI for test commit e94ac09fc2beed08563ac4c6644cf70ec48de820: Go CI Run 50418143422 and Runner Diagnostic Run 50418143392 failed; jobs exposed empty step lists, root cause unknown.
 - Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
-- Test commit: 4363b724756430823f5386bb0b2ba191a6c19b54.
+- Test commit: e94ac09fc2beed08563ac4c6644cf70ec48de820.
