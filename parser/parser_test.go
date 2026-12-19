@@ -31980,3 +31980,31 @@ func TestParseBinaryObjectSequenceExpansionBudgetStopsSharedDAG(t *testing.T) {
 		t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
+
+
+func TestBinaryObjectMaterializationBudgetExactBoundary(t *testing.T) {
+	position := lexer.Position{Offset: 90, Line: 9, Column: 1}
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{{Type: 1, Value: int64(23)}},
+	}
+	nodes := maxBinaryMaterializedNodes - 1
+	node, err := binaryObjectNodeWithResolverBudget(seq, 0, nil, 1, position, position, 8, nil, &nodes)
+	if err != nil {
+		t.Fatalf("materialize final permitted node: %v", err)
+	}
+	if node.Kind != AtomNode || node.Token.Value != int64(23) {
+		t.Fatalf("materialized node = %#v, want integer atom 23", node)
+	}
+	if nodes != maxBinaryMaterializedNodes {
+		t.Fatalf("node budget counter = %d, want %d", nodes, maxBinaryMaterializedNodes)
+	}
+
+	_, err = binaryObjectNodeWithResolverBudget(seq, 0, nil, 1, position, position, 8, nil, &nodes)
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary object materialization node limit exceeded" {
+		t.Fatalf("materialize beyond budget error = %#v, want materialization-limit SyntaxError", err)
+	}
+	if nodes != maxBinaryMaterializedNodes {
+		t.Errorf("node budget counter after rejected node = %d, want unchanged %d", nodes, maxBinaryMaterializedNodes)
+	}
+}
