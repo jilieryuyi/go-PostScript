@@ -4506,3 +4506,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Assert same-index callback order, nil partial Program, original panic payload, failing-token cursor, depth cleanup, and cached error identity.
 - [ ] Inspect CI logs; no test pass without execution evidence.
 - Starting HEAD: 2e412724970eb8e23bc52ffb32b8d0f074347a49. Implementation pending.
+
+- [x] Add `TestParserRepeatedBOSResolverMissHitPanicRollsBackProgram` to existing `parser/parser_test.go`.
+- [x] Verify three same-index BOS Resolver outcomes (miss, hit, panic), nil partial Program, original panic payload, cursor/depth boundary, and cached error identity.
+- [x] No production code changes and no new test file; test commit `7b9f1f6c48fbcdfe9a3d4e2b4939a9bfbccf4f0b`.
+- [ ] Inspect CI logs and obtain focused/full test execution evidence; validation is not yet complete.
