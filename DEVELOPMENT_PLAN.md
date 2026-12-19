@@ -5680,3 +5680,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests consolidated by module; no new test files.
 - [ ] Current-main CI execution, full tests, gofmt, 100.0% Lexer/Parser coverage, race, fuzz, and vet.
 - Status: runner evidence classified and archived; current canonical validation remains pending.
+
+
+### 2026-12-20 — Increment 1220: Parser Parse API contract
+- [x] Archive `docs/plans/2026-12-20-parser-parse-api-contract-increment-1220.md`.
+- [x] Review Parser public entry points, resolver behavior, preflight, composite rollback, and BOS materialization.
+- [x] Confirm existing tests cover cached success/failure, concurrent single-flight, resolver panic caching, and independent-parser reentrancy.
+- [x] Document that Parse returns the same cached Program pointer and callers sharing a Parser must treat it as read-only; document resolver invocation and panic caching.
+- [x] Keep tests in `parser/parser_test.go`; no new test files.
+- [ ] Current-main gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, and vet.
+- Status: public API contract documented; runtime validation remains pending because canonical CI #3324 has not started.
