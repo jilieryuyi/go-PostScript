@@ -33742,13 +33742,30 @@ func TestParserCoverageEdgeCases(t *testing.T) {
 	})
 
 	t.Run("nil binary materialization budget", func(t *testing.T) {
-		seq := &lexer.BinaryObjectSequenceData{
+		position := lexer.Position{Offset: 17, Line: 2, Column: 4}
+		validSequence := &lexer.BinaryObjectSequenceData{
 			Objects: []lexer.BinaryObject{{Type: 0}},
 		}
-		if _, err := binaryObjectNodeWithResolverBudget(
-			seq, 0, nil, 0, lexer.Position{}, lexer.Position{}, 256, nil, nil,
-		); err == nil {
-			t.Fatal("nil materialization budget error = nil, want error")
+		cases := []struct {
+			name     string
+			sequence *lexer.BinaryObjectSequenceData
+			index    int
+			want     string
+		}{
+			{name: "nil sequence precedes budget", sequence: nil, index: 0, want: "invalid binary object sequence payload"},
+			{name: "invalid index precedes budget", sequence: validSequence, index: 1, want: "binary object reference is outside sequence"},
+			{name: "valid reference rejects nil budget", sequence: validSequence, index: 0, want: "invalid binary object materialization budget"},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				_, err := binaryObjectNodeWithResolverBudget(
+					tc.sequence, tc.index, nil, 0, position, position, 256, nil, nil,
+				)
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok || syntaxErr.Message != tc.want || syntaxErr.Position != position {
+					t.Fatalf("nil-budget diagnostic = %#v, want SyntaxError %q at %+v", err, tc.want, position)
+				}
+			})
 		}
 	})
 
