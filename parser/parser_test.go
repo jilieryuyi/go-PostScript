@@ -263,8 +263,8 @@ func TestParseAcceptsNilPayloadStructuralTokens(t *testing.T) {
 
 func TestParseRejectsIllegalToken(t *testing.T) {
 	tokens := []lexer.Token{
-		{Kind: lexer.Illegal, Start: lexer.Position{Line: 1, Column: 1}},
-		{Kind: lexer.EOF, Start: lexer.Position{Line: 1, Column: 2}},
+		{Kind: lexer.Illegal, Start: lexer.Position{Line: 1, Column: 1}, End: lexer.Position{Line: 1, Column: 1}},
+		{Kind: lexer.EOF, Start: lexer.Position{Line: 1, Column: 2}, End: lexer.Position{Line: 1, Column: 2}},
 	}
 	if _, err := New(tokens).Parse(); err == nil {
 		t.Fatal("expected illegal token error")
@@ -1315,6 +1315,7 @@ func TestParseBinaryObjectSequenceDepthAcrossNestedASCIIComposites(t *testing.T)
 		return lexer.Token{
 			Kind:  lexer.BinaryObjectSequence,
 			Start: bosPosition,
+			End:   bosPosition,
 			Value: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
@@ -2874,7 +2875,7 @@ func TestParseRejectsEmptyBinaryObjectSequence(t *testing.T) {
 	}
 	position := lexer.Position{Offset: 7, Line: 2, Column: 3}
 	tokens := []lexer.Token{
-		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position},
+		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
 		{Kind: lexer.EOF},
 	}
 	_, err := NewWithMaxDepth(tokens, 1).Parse()
@@ -8627,7 +8628,7 @@ func TestParseBinaryObjectSequencePreservesCursorOnMaterializationFailure(t *tes
 		t.Run(tt.name, func(t *testing.T) {
 			seq := &lexer.BinaryObjectSequenceData{TopLevelCount: tt.count, Objects: tt.objects}
 			p := New([]lexer.Token{
-				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position},
+				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
 				{Kind: lexer.EOF},
 			})
 			node, err := p.parseObject()
@@ -10354,11 +10355,11 @@ func TestParseCompositeKindsHonorExactDepthBoundaries(t *testing.T) {
 func TestParseMixedCompositeUnknownTokenKindUnwindsAndCachesError(t *testing.T) {
 	unknown := lexer.Kind(255)
 	tokens := []lexer.Token{
-		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
-		{Kind: lexer.ProcedureStart, Start: lexer.Position{Offset: 1, Line: 1, Column: 2}},
-		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
-		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
-		{Kind: unknown, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
+		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}, End: lexer.Position{Offset: 0, Line: 1, Column: 1}},
+		{Kind: lexer.ProcedureStart, Start: lexer.Position{Offset: 1, Line: 1, Column: 2}, End: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 2, Line: 1, Column: 3}, End: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}, End: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+		{Kind: unknown, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}, End: lexer.Position{Offset: 4, Line: 1, Column: 5}},
 		{Kind: lexer.EOF, Start: lexer.Position{Offset: 5, Line: 1, Column: 6}, End: lexer.Position{Offset: 5, Line: 1, Column: 6}},
 	}
 	p := New(tokens)
@@ -10539,6 +10540,7 @@ func TestParseBOSDepthBudgetAcrossAllASCIICompositeKinds(t *testing.T) {
 		return lexer.Token{
 			Kind:  lexer.BinaryObjectSequence,
 			Start: position,
+			End:   position,
 			Value: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
