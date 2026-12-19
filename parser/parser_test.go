@@ -30921,6 +30921,68 @@ func TestParseSharedBOSSequenceRootsResolveIndependently(t *testing.T) {
 
 // TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder combines
 // cross-root sharing, per-branch cycle closure, and Resolver side effects.
+// TestParseBOSSharedSiblingReferencesExpandIndependently verifies that
+// repeated references to one shared subtree among siblings are not mistaken
+// for a cycle after the previous sibling's recursion path has been unwound.
+func TestParseBOSSharedSiblingReferencesExpandIndependently(t *testing.T) {
+	const sharedName uint32 = 1093
+	position := lexer.Position{Offset: 1093, Line: 109, Column: 14}
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 3, Length: ^uint16(0), Executable: true, Value: lexer.EncodedSystemName{Index: sharedName}},
+		}
+	}
+	var resolverCalls []uint32
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}, lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls = append(resolverCalls, index)
+		return "sibling-shared-name", true
+	}))
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("Parse() Program = %#v, want one BOS wrapper", program)
+	}
+	wrapper := program.Nodes[0]
+	if wrapper.Kind != ArrayNode || len(wrapper.Children) != 1 {
+		t.Fatalf("BOS wrapper = %#v, want one declared root", wrapper)
+	}
+	root := wrapper.Children[0]
+	if root.Kind != ArrayNode || len(root.Children) != 2 {
+		t.Fatalf("shared parent root = %#v, want two sibling references", root)
+	}
+	first, second := root.Children[0], root.Children[1]
+	for i, branch := range []Node{first, second} {
+		if branch.Kind != ArrayNode || len(branch.Children) != 1 {
+			t.Fatalf("sibling %d = %#v, want independently expanded shared array with one child", i, branch)
+		}
+		name := branch.Children[0]
+		if name.Kind != AtomNode || name.Token.Kind != lexer.Name ||
+			name.Token.Value != "sibling-shared-name" || !name.Executable {
+			t.Errorf("sibling %d shared name = %#v, want executable resolved name", i, name)
+		}
+	}
+	if &first == &second {
+		t.Fatal("sibling references unexpectedly share AST node storage")
+	}
+	if !reflect.DeepEqual(resolverCalls, []uint32{sharedName, sharedName}) {
+		t.Errorf("Resolver calls = %v, want one call per sibling expansion [%d %d]",
+			resolverCalls, sharedName, sharedName)
+	}
+	if p.pos != 2 || p.depth != 0 {
+		t.Errorf("Parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
+	}
+}
+
 func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
 	const firstName uint32 = 931
 	const secondName uint32 = 932
