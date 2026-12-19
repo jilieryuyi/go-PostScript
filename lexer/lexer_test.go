@@ -12178,3 +12178,83 @@ func FuzzBOSNameAndStringReferenceBoundaries(f *testing.F) {
 		check(1, typeB, offsetB, lengthB)
 	})
 }
+
+
+// FuzzBOSObjectAndStringDataRegionBoundaries checks that BOS string data
+// offsets delimit complete object records and that accepted references stay
+// within the source payload.
+func FuzzBOSObjectAndStringDataRegionBoundaries(f *testing.F) {
+	f.Add(uint32(0), uint32(32), uint16(1), uint32(32), uint16(4), uint32(36), uint16(4), []byte("abcdefghijklmnop"))
+	f.Add(uint32(1), uint32(33), uint16(1), uint32(40), uint16(2), uint32(42), uint16(3), []byte("unaligned-boundary"))
+	f.Add(uint32(8), uint32(40), uint16(1), uint32(40), uint16(8), uint32(44), uint16(4), []byte("shared-overlap"))
+	f.Add(uint32(0), uint32(32), uint16(1), uint32(0xffffffff), uint16(0), uint32(0xfffffff8), uint16(0), []byte("empty-offsets"))
+	f.Add(uint32(0), uint32(32), uint16(1), uint32(32), uint16(0xffff), uint32(32), uint16(0xffff), []byte("short"))
+
+	f.Fuzz(func(t *testing.T, boundary uint32, offsetB uint32, lengthB uint16, offsetC uint32, lengthC uint16, offsetD uint32, lengthD uint16, data []byte) {
+		if len(data) == 0 {
+			data = []byte{0}
+		}
+		if len(data) > 256 {
+			data = data[:256]
+		}
+		payload := make([]byte, 32+len(data))
+		copy(payload[0:8], bosObject(1, 0, 7, false))
+		firstOffset := uint32(32) + boundary%uint32(len(data))
+		copy(payload[8:16], bosObject(5, 1, firstOffset, false))
+		copy(payload[16:24], bosObject(5, lengthB, offsetB, false))
+		copy(payload[24:32], bosObject(5, lengthC, offsetC, false))
+		copy(payload[32:], data)
+
+		sequence, err := decodeBinaryObjectSequence(128, 1, 4+len(payload), payload, false, nil)
+		if err != nil {
+			return
+		}
+		if sequence == nil {
+			t.Fatal("successful decode returned nil sequence")
+		}
+		minOffset := int(firstOffset)
+		for _, descriptor := range []struct {
+			offset uint32
+			length uint16
+		}{{offsetB, lengthB}, {offsetC, lengthC}} {
+			if descriptor.length != 0 && int(descriptor.offset) < minOffset {
+				minOffset = int(descriptor.offset)
+			}
+		}
+		if minOffset%8 != 0 {
+			t.Fatalf("decoder accepted unaligned object/data boundary %d", minOffset)
+		}
+		if minOffset > len(payload) {
+			t.Fatalf("decoder accepted data boundary %d beyond payload %d", minOffset, len(payload))
+		}
+		if len(sequence.Objects) != minOffset/8 {
+			t.Fatalf("decoded %d records, boundary %d implies %d records", len(sequence.Objects), minOffset, minOffset/8)
+		}
+		checkString := func(record int, offset uint32, length uint16) {
+			t.Helper()
+			if record >= len(sequence.Objects) {
+				return
+			}
+			object := sequence.Objects[record]
+			if object.Type != 5 || object.Length != length {
+				t.Fatalf("record %d metadata = %+v, want string length %d", record, object, length)
+			}
+			if length == 0 {
+				if object.Value != "" {
+					t.Fatalf("empty string record %d value = %#v", record, object.Value)
+				}
+				return
+			}
+			end := uint64(offset) + uint64(length)
+			if end > uint64(len(payload)) || offset > uint32(len(payload)) {
+				t.Fatalf("decoder accepted out-of-range string record %d: offset=%d length=%d payload=%d", record, offset, length, len(payload))
+			}
+			if got, ok := object.Value.(string); !ok || got != string(payload[int(offset):int(end)]) {
+				t.Fatalf("string record %d value = %#v, want exact referenced bytes", record, object.Value)
+			}
+		}
+		checkString(1, firstOffset, 1)
+		checkString(2, offsetB, lengthB)
+		checkString(3, offsetC, lengthC)
+	})
+}
