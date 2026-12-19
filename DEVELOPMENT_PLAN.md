@@ -5548,3 +5548,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reconcile queue: 56 queued runs, none in progress; available GitHub actions do not expose workflow dispatch.
 - [ ] Obtain fresh test/coverage logs and address only current-source failures or uncovered statements.
 - Status: source snapshot and test-file organization verified; execution and 100.0% coverage remain unverified.
+
+
+### 2026-12-20 — Increment 1208: current-main CI allocation recheck and validation gate
+- [x] Archive `docs/plans/2026-12-20-current-main-ci-allocation-recheck-increment-1208.md`.
+- [x] Confirm main HEAD `5e2255b37e0c9a9d0fdd410c65459cd14a2347eb`; latest commit is documentation-only.
+- [x] Recheck Go CI #3301 (`50551556109`): Pending, target source SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`, zero jobs and no execution logs/artifacts.
+- [x] Confirm no Go source or workflow changes occurred after that validated source snapshot; Lexer/Parser tests remain in their single consolidated module test files.
+- [x] Re-audit canonical CI gates: gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, vet, and diagnostics remain configured.
+- [ ] Obtain runner allocation or authorized manual dispatch; collect actual tests and coverage reports.
+- Status: CI allocation remains blocked before job startup. No source/test edits, test-pass claims, or coverage claims. Increment 1209 will inspect the runner queue and continue bounded Parser recovery audit.
