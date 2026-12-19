@@ -1741,3 +1741,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production changes and no additional test file.
 - [ ] Fuzz seed execution, gofmt, focused fuzzing, go test ./parser, go test ./..., race, vet, and coverage not executed; no pass is claimed.
 - [ ] CI result for the resulting commit remains to be reviewed independently.
+
+
+## 2026-12-19 — Increment 734: nil SyntaxError receiver safety
+- [x] Plan archived in docs/plans/2026-12-19-nil-syntax-error-receiver-safety-increment-734.md.
+- [x] Added nil-receiver guard to SyntaxError.Error; nil receiver returns "parser: <nil>".
+- [x] Added TestNilSyntaxErrorErrorMethodIsSafe to parser/parser_test.go.
+- [x] Kept normal SyntaxError source-position formatting unchanged.
+- [ ] gofmt, focused tests, go test ./parser, go test ./..., race, vet, and coverage not executed; no pass is claimed.
+- [ ] CI result for the resulting commit remains to be reviewed independently.

@@ -1867,3 +1867,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused parser/parser_test.go; no new test file or production changes.
 - [ ] Run gofmt, focused seed tests, focused fuzzing, go test ./parser, go test ./..., race, vet, and coverage when a runnable Go environment is available.
 - [ ] Review CI independently; runner failures do not block the next increment.
+
+
+### Increment 734 — nil SyntaxError receiver safety
+
+- [x] Audited Parser public entry points and error formatting.
+- [x] Fixed the nil receiver panic in SyntaxError.Error; nil now formats as "parser: <nil>".
+- [x] Added TestNilSyntaxErrorErrorMethodIsSafe in parser/parser_test.go.
+- [x] Existing non-nil source-position formatting remains unchanged.
+- [x] Kept tests in the existing Parser test file; no new test file.
+- [ ] Run gofmt, focused tests, go test ./parser, go test ./..., race, vet, and coverage when a runnable Go environment is available.
+- [ ] Review CI independently; runner failures do not block subsequent work.
