@@ -978,6 +978,16 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 				Message: fmt.Sprintf("overlapping or out-of-order token source span: previous end offset %d, current start offset %d", previousEnd.Offset, tok.Start.Offset),
 			}
 		}
+		if hasSourceCoordinates(tok.Start) && hasSourceCoordinates(tok.End) {
+			if err := validateOffsetCoordinateDelta(tok.Start, tok.End); err != nil {
+				return &SyntaxError{Position: tok.End, Message: err.Error()}
+			}
+		}
+		if hasPrevious && hasSourceCoordinates(previousEnd) && hasSourceCoordinates(tok.Start) {
+			if err := validateOffsetCoordinateDelta(previousEnd, tok.Start); err != nil {
+				return &SyntaxError{Position: tok.Start, Message: err.Error()}
+			}
+		}
 		if hasSourceCoordinates(tok.Start) && hasSourceCoordinates(tok.End) &&
 			positionPrecedes(tok.End, tok.Start) {
 			return &SyntaxError{
@@ -1008,6 +1018,25 @@ func validatePositionCoordinates(position lexer.Position) error {
 	}
 	if position.Line < 1 || position.Column < 1 {
 		return fmt.Errorf("invalid token source coordinates: line %d, column %d", position.Line, position.Column)
+	}
+	return nil
+}
+
+// validateOffsetCoordinateDelta checks the coordinate delta rules used by
+// Lexer.advance: columns advance per byte, while CRLF consumes two bytes for
+// one line transition. Exact newline spelling is unavailable to the Parser.
+func validateOffsetCoordinateDelta(start, end lexer.Position) error {
+	offsetDelta := end.Offset - start.Offset
+	lineDelta := end.Line - start.Line
+	if lineDelta == 0 {
+		columnDelta := end.Column - start.Column
+		if offsetDelta != columnDelta {
+			return fmt.Errorf("inconsistent token source coordinates: byte offset delta %d does not match same-line column delta %d", offsetDelta, columnDelta)
+		}
+		return nil
+	}
+	if offsetDelta < lineDelta {
+		return fmt.Errorf("inconsistent token source coordinates: byte offset delta %d is smaller than line delta %d", offsetDelta, lineDelta)
 	}
 	return nil
 }
