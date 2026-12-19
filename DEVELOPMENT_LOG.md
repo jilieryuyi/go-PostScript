@@ -280,3 +280,11 @@
 - This was a compile-risk correction discovered by source inspection; CI still has not supplied an executed test result.
 
 - Post-cleanup Actions check: Go CI run `50524840049` has a queued `test` job; diagnostic run `50524839986` has a queued validation job. No logs are available, so compile/test status remains unverified.
+
+
+## 2026-12-20 — Increment 1077: Parser SyntaxError duplicate test cleanup
+- Review confirmed `TestNilSyntaxErrorErrorMethodIsSafe` already exercised the nil `*SyntaxError` receiver and asserted the same exact error string.
+- Removed the redundant `TestSyntaxErrorNilReceiver` declaration; retained the original test in the consolidated Parser test file.
+- Corrected increment 1075 documentation to avoid overstating newly added coverage.
+- Source commit: `d54d7ac6b5b265a3008b7235c7dccaa69d1760f6`.
+- Test execution remains pending; no successful test claim is made.
