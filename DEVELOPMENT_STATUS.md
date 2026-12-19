@@ -2762,3 +2762,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting and tests remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 864: shared BOS references resolve per AST occurrence
+- [x] Plan archived: `docs/plans/2026-12-19-parser-bos-shared-reference-resolver-occurrences-increment-864.md`.
+- [x] Parser now retains an optional resolver and resolves encoded BOS names during each AST expansion.
+- [x] Repeated Type 9 paths referencing the same physical Type 3/6 records now invoke the resolver for each expanded occurrence.
+- [x] Resolver misses remain explicit encoded descriptors; Type 3 attributes and Type 6 immediate semantics are preserved.
+- [x] Existing grouped shared-reference parser test extended; no new test file.
+- [ ] Runtime formatting and tests remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
