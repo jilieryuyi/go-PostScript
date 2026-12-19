@@ -17466,3 +17466,77 @@ func TestInterpreterExecutionStackExactCapacityAndNestedExpansion(t *testing.T) 
 		if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(5799) { t.Fatalf("reuse result = %#v, %v; want 5799", got, err) }
 	})
 }
+
+func TestInterpreterExecutableArrayExpansionBoundaries(t *testing.T) {
+	exec := object.Object{Kind: object.NameKind, Value: "exec", Executable: true}
+	t.Run("exact capacity and source order", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 4, 16)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 2)
+		if err != nil { t.Fatal(err) }
+		array := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(5801)},
+			{Kind: object.IntegerKind, Value: int64(5802)},
+		})
+		executable := object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{executable, exec}}); err != nil { t.Fatalf("execute exact-capacity array: %v", err) }
+		for _, want := range []int64{5801, 5802} {
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("array result = %#v, %v; want %d", got, err, want) }
+		}
+		if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack length = %d, want 0", interpreter.ExecutionStack.Len()) }
+	})
+
+	t.Run("empty executable array", func(t *testing.T) {
+		context, err := NewExecutionContext(4, 4, 8)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1)
+		if err != nil { t.Fatal(err) }
+		executable := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil), Executable: true}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{executable, exec}}); err != nil { t.Fatalf("execute empty array: %v", err) }
+		if context.OperandStack.Len() != 0 || interpreter.ExecutionStack.Len() != 0 { t.Fatalf("empty array left stack state: operands=%d execution=%d", context.OperandStack.Len(), interpreter.ExecutionStack.Len()) }
+	})
+
+	t.Run("nested expansion overflow", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 4, 16)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 3)
+		if err != nil { t.Fatal(err) }
+		nested := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(5803)},
+			{Kind: object.IntegerKind, Value: int64(5804)},
+			{Kind: object.IntegerKind, Value: int64(5805)},
+		}), Executable: true}
+		outer := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			nested,
+			exec,
+			{Kind: object.IntegerKind, Value: int64(5806)},
+		}), Executable: true}
+		err = interpreter.Execute(&object.Program{Objects: []object.Object{outer, exec}})
+		if !errors.Is(err, ErrStackOverflow) { t.Fatalf("nested executable-array overflow = %v, want ErrStackOverflow", err) }
+		if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack after array overflow = %d, want 0", interpreter.ExecutionStack.Len()) }
+		if context.OperandStack.Len() != 1 { t.Fatalf("operand stack after array overflow = %d, want 1 (nested array remains)", context.OperandStack.Len()) }
+		if context.executionGuard.isActive() { t.Fatal("execution guard remained active after array overflow") }
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.IntegerKind, Value: int64(5807)}}}); err != nil { t.Fatalf("interpreter reuse after array overflow: %v", err) }
+	})
+
+	t.Run("malformed and non-executable arrays", func(t *testing.T) {
+		for _, value := range []object.Object{
+			{Kind: object.ArrayKind, Value: "invalid", Executable: true},
+			{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}}), Executable: true},
+		} {
+			context, err := NewExecutionContext(4, 4, 8)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 2)
+			if err != nil { t.Fatal(err) }
+			if value.Value != "invalid" {
+				array := value.Value.(*object.Array)
+				if err := array.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{value, exec}}); err == nil { t.Fatal("malformed or non-executable array unexpectedly succeeded") }
+			if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack after invalid array = %d, want 0", interpreter.ExecutionStack.Len()) }
+			if context.OperandStack.Len() != 1 { t.Fatalf("operand stack after invalid array = %d, want 1", context.OperandStack.Len()) }
+			if context.executionGuard.isActive() { t.Fatal("execution guard remained active after invalid array") }
+		}
+	})
+}
