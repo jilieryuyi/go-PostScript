@@ -2171,3 +2171,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added `FuzzParseSourceBOSOpaquePayloadLineEndingPositions` to the existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending: gofmt, fuzz seeds, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass claimed.
 - [ ] CI outcome pending.
+
+
+## 2026-12-19 — Increment 789: Adjacent binary token source-position continuity
+- [x] Plan archived at `docs/plans/2026-12-19-parser-adjacent-binary-token-position-increment-789.md`.
+- [ ] Implementation pending: add fuzz coverage to existing `parser/parser_test.go`.
+- [ ] Runtime validation pending; no tests claimed as run.
+- [ ] CI outcome pending.
