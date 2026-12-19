@@ -518,7 +518,7 @@ func numeric(value object.Object) (float64, bool) {
 		return float64(v), ok
 	case object.RealKind:
 		v, ok := value.Value.(float64)
-		return v, ok
+		return v, ok && !math.IsNaN(v) && !math.IsInf(v, 0)
 	default:
 		return 0, false
 	}
