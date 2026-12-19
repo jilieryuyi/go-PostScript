@@ -36446,3 +36446,12 @@ func TestResolverPanicErrorNilReceiver(t *testing.T) {
 		t.Fatalf("nil ResolverPanicError.Error() = %q, want %q", got, want)
 	}
 }
+
+
+func TestSyntaxErrorNilReceiver(t *testing.T) {
+	var err *SyntaxError
+	const want = "parser: <nil>"
+	if got := err.Error(); got != want {
+		t.Fatalf("nil SyntaxError.Error() = %q, want %q", got, want)
+	}
+}
