@@ -4406,3 +4406,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Obtain CI execution evidence for focused/full tests, coverage, race, fuzz, and vet; do not infer a pass from queued or cancelled runs.
 - Test commit: `96c45aaecdc66deb21335b7f0c043e1944923fea`. No production code or new test file.
 - CI at planning time: Go CI #3205 had no jobs; Runner Diagnostic #2819 was queued without logs. Actual validation remains pending; no test pass is claimed.
+
+### 2026-12-20 — Increment 1100: Later top-level EncodedName Resolver panic
+- [x] Inspect Parser preflight/materialization flow and existing Resolver panic boundary tests.
+- [x] Confirm the top-level ASCII EncodedName sequence is distinct from Increment 1095's later BOS-token case.
+- [x] Archive plan before test changes: `docs/plans/2026-12-20-parser-later-encoded-name-resolver-panic-increment-1100.md`.
+- [ ] Add grouped regression in existing `parser/parser_test.go`: first top-level EncodedName Resolver succeeds, second panics.
+- [ ] Assert callback order/indices, nil Program, original panic payload, failing-token cursor, zero depth, cached error identity, and no repeated callbacks.
+- [ ] Inspect CI logs when runners start; no pass claim without execution evidence.
+- Current CI baseline: Go CI #3206 pending without jobs; Runner Diagnostic #2820 queued without steps/logs.
