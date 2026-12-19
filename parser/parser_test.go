@@ -33808,7 +33808,6 @@ func TestParserInternalEntryPointsRejectInvalidSourceSpans(t *testing.T) {
 			}
 		})
 	}
-}
 
 	t.Run("invalid composite kind", func(t *testing.T) {
 		p := New([]lexer.Token{{Kind: lexer.ArrayStart}})
