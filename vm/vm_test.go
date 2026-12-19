@@ -14601,3 +14601,88 @@ func TestExecuteOnlyCompositesExecuteWithoutAllowingContentReads(t *testing.T) {
 		if err != nil || got.Value != str { t.Fatalf("failed string exec changed operand: %#v err=%v", got, err) }
 	})
 }
+
+
+// TestDictionaryAccessMetadataAndLiveDictionaryStackRestrictions verifies
+// metadata queries remain available while dictionary content lookup follows
+// the current access mode, including changes made after begin.
+func TestDictionaryAccessMetadataAndLiveDictionaryStackRestrictions(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "live-key"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(73)}
+	dictionary, err := object.NewDictionary(4)
+	if err != nil { t.Fatal(err) }
+	if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+	dictObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil { t.Fatal(err) }
+	if err := context.InitializeDictionaries(registry); err != nil { t.Fatal(err) }
+
+	// maxlength reports capacity metadata, not dictionary contents, so it
+	// remains available even when the dictionary is not readable.
+	for _, access := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+		if access == object.ReadOnly {
+			if err := dictionary.SetAccess(access); err != nil { t.Fatal(err) }
+		} else if err := dictionary.SetAccess(access); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+		if err := registry.Execute("maxlength", context); err != nil {
+			t.Fatalf("maxlength at access %d: %v", access, err)
+		}
+		got, err := context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(4) {
+			t.Fatalf("maxlength at access %d = %#v, err=%v", access, got, err)
+		}
+	}
+	if got, found, err := dictionary.Get(key); err == nil || found || got != (object.Object{}) {
+		t.Fatalf("NoAccess dictionary unexpectedly exposed contents: %#v found=%v err=%v", got, found, err)
+	}
+
+	// A dictionary may be entered while readable. Tightening it afterwards
+	// must immediately affect lookups through the existing dictionary stack.
+	readable, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := readable.Put(key, value); err != nil { t.Fatal(err) }
+	if err := readable.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: readable}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("begin", context); err != nil { t.Fatalf("begin ReadOnly dictionary: %v", err) }
+	if got, found, err := context.DictionaryStack.Lookup(key); err != nil || !found || got.Value != int64(73) {
+		t.Fatalf("lookup in ReadOnly begun dictionary = %#v found=%v err=%v", got, found, err)
+	}
+
+	if err := readable.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	beforeLoad := append([]object.Object(nil), context.OperandStack.values...)
+	if err := registry.Execute("load", context); err == nil {
+		t.Fatal("load unexpectedly read ExecuteOnly dictionary already on dictionary stack")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, beforeLoad) {
+		t.Fatalf("failed load changed operands: before=%#v after=%#v", beforeLoad, context.OperandStack.values)
+	}
+
+	// known must use the same readability gate and leave both operands intact.
+	if err := context.OperandStack.Push(dictObject); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	beforeKnown := append([]object.Object(nil), context.OperandStack.values...)
+	if err := registry.Execute("known", context); err == nil {
+		t.Fatal("known unexpectedly inspected NoAccess dictionary")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, beforeKnown) {
+		t.Fatalf("failed known changed operands: before=%#v after=%#v", beforeKnown, context.OperandStack.values)
+	}
+
+	if err := readable.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(key); err != nil { t.Fatal(err) }
+	beforeNoAccessLoad := append([]object.Object(nil), context.OperandStack.values...)
+	if err := registry.Execute("load", context); err == nil {
+		t.Fatal("load unexpectedly read NoAccess dictionary already on dictionary stack")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, beforeNoAccessLoad) {
+		t.Fatalf("failed NoAccess load changed operands: before=%#v after=%#v", beforeNoAccessLoad, context.OperandStack.values)
+	}
+	if err := readable.SetAccess(object.ReadOnly); err == nil {
+		t.Fatal("dictionary access restriction was unexpectedly reversible")
+	}
+	if got, err := context.DictionaryStack.Current(); err != nil || got != readable {
+		t.Fatalf("current dictionary changed after failed lookups: %p err=%v", got, err)
+	}
+}
