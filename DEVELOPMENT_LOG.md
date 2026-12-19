@@ -1070,3 +1070,9 @@
 - That historical run reported Lexer 100.0%, Parser 99.9%; `(*SyntaxError).Error` was 66.7%, exposing the nil-receiver branch as a direct coverage target. The same historical run had many test failures and is not evidence about current main because it tested an older commit.
 - Added `TestSyntaxErrorNilReceiverError` to `parser/parser_test.go` (existing grouped file). Current-main test and coverage validation awaits the newly triggered Go CI.
 
+## Increment 1169 — Hosted-runner backlog reassessment
+- Rechecked Actions: Go CI `50544920179` targets test commit `5dd84a52390ae8299a20e9578be0ca5397181e81`, remains pending, and has zero jobs; no workflow is in progress.
+- Queued count remains 131; sampled queued entries are legacy Runner Diagnostic runs created before the manual-only trigger change. The trigger change prevents new duplicate diagnostic runs but does not clear existing queued runs.
+- GitHub integration has no exposed workflow cancellation/dispatch operation. Local `git ls-remote` also fails due to DNS resolution for github.com. No tests or coverage claims are made.
+- Avoided pushing no-op changes; next code changes should be based on current-main CI logs/artifacts once a runner starts.
+
