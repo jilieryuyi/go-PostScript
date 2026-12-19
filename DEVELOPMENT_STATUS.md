@@ -2689,3 +2689,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 856: top-level BOS failure cursor and cached-error boundary
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-top-level-bos-failure-cache-increment-856.md`.
+- [x] Added a regression to the existing Parser test file; no new test file.
+- [x] Confirms two valid preceding roots are not published when a later top-level BOS root fails.
+- [x] Confirms the parser cursor remains on the failing BOS root, composite depth is zero, and repeated Parse returns the identical cached error without state changes.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
