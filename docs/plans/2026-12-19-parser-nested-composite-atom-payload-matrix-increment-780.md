@@ -7,7 +7,7 @@
 - [x] Assert the exact diagnostic, source position, nil partial Program, failing top-level opener rollback, zero depth, and cached error identity.
 - [x] Kept production code unchanged; this increment adds coverage only.
 - [ ] Run gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; do not claim unexecuted checks passed.
-- [ ] Record CI results independently; CI failures do not block the next increment.
+- [x] Record CI results independently; CI failures do not block the next increment. Go CI (run `50460300073`) and Runner Diagnostic (run `50460300068`) both failed; both job records contain no steps or logs URL, so root cause is unverified.
 
 ## Completion
 
