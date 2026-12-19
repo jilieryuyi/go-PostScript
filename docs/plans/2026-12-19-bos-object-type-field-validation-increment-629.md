@@ -13,4 +13,4 @@
   - [x] Covered reserved Name lengths, successful system-name resolution, and unresolved system-name rejection.
   - [x] Covered invalid non-empty String/Name ranges and empty String offset disregard.
   - [x] Covered empty Array offset disregard, non-empty aligned array range bounds, and unaligned array offsets.
-  - [x] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed. CI Go run `50438221466` for test commit `c7816601c31460e588bf70a09c7933ad2ad0c9a7` is queued; job `test` has not started and reports no steps yet. No CI pass is claimed.
+  - [x] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed. CI Go run `50438221466` and Runner Diagnostic run `50438221422` failed. Go job `test` exposes `steps=[]`, so there is no test output or established root cause. No CI pass is claimed; CI failure does not block subsequent increments.
