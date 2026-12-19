@@ -896,3 +896,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] CI checked for test commit `40e986d252ee7327765b3c90200936ad843f633b`: Go CI run `50433750556` failed and Runner Diagnostic run `50433750510` failed. Job-level logs/steps are unavailable in returned metadata; root cause remains unknown. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-exact-budget-completion-increment-602.md`.
 - Test commit: `40e986d252ee7327765b3c90200936ad843f633b`.
+
+
+### 2026-12-19 — Increment 603: Stopped completion operand-capacity failure
+- [ ] Add a focused regression test to existing `vm/vm_test.go` for a Stopped marker whose completion result cannot be pushed because the operand stack is full.
+- [ ] Verify the marker consumes its final budget tick, returns `ErrStackOverflow`, does not fabricate a Boolean result, and preserves the pre-existing operand.
+- [ ] Verify private execution storage/backing slots are cleared and caller execution-stack identity/sentinel are restored after the failed completion.
+- [ ] Keep the increment in the existing VM test module; do not add a new test file or production code unless the regression exposes a real defect.
+- [ ] Run gofmt and focused/full Go tests when an execution environment is available; do not claim tests passed without execution.
+- [ ] Record CI outcome independently; CI failure does not block the next increment.
+- Plan archive: `docs/plans/2026-12-19-vm-stopped-completion-stack-overflow-increment-603.md`.
