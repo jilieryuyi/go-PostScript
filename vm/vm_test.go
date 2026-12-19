@@ -8543,7 +8543,10 @@ func TestEndRejectsCorruptedPermanentDictionaryBaseAtomically(t *testing.T) {
 			if err := context.DictionaryStack.Push(temporary); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+			var before []*object.Dictionary
+				if context.DictionaryStack.values != nil {
+					before = append([]*object.Dictionary{}, context.DictionaryStack.values...)
+				}
 			if err := test.corrupt(context); err != nil {
 				t.Fatal(err)
 			}
