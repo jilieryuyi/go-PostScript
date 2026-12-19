@@ -3888,3 +3888,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `dbd3b99f217e77ad62278f6bd2f3ac9f18d8c16b`: Go CI #3094 (`50514022701`) is pending with zero jobs allocated; Runner Diagnostic #2708 (`50514022669`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-composite-increment-1028.md`.
 - Test commit: `dbd3b99f217e77ad62278f6bd2f3ac9f18d8c16b`.
+
+
+## Increment 1029 — Form-feed comments inside Dictionary and Procedure
+- [x] Added one table-driven integration test in the existing `parser/parser_test.go` for Dictionary and Procedure operands separated by Form Feed-terminated comments.
+- [x] Asserted Lexer token kinds/text, exact byte offsets and columns, EOF location, AST child order/values, literal Dictionary vs executable Procedure semantics, and following top-level integer.
+- [x] During diff review, corrected the Form Feed source fixtures in Increments 1027 and 1028: their Go string literals previously encoded backslash-plus-`f`, not byte `0x0c`. Both now use the actual Go `\\f` escape. The earlier expected offsets align with the corrected one-byte separator.
+- [x] No production code changes; tests remain grouped in `parser/parser_test.go`.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI for corrected test commit `cf6a8e07a917ffcbd0a1fdb562346930bb3c5ad2`: Go CI #3096 (`50514186225`) is pending with zero jobs allocated; Runner Diagnostic #2710 (`50514186186`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. The initial implementation commit `20cb9c59f7e9dc532b91e5fc44bab15826b9c864` had its Go CI cancelled after fixture correction.
+- Plan: `docs/plans/2026-12-20-parser-formfeed-dict-proc-increment-1029.md`.
+- Test commits: `20cb9c59f7e9dc532b91e5fc44bab15826b9c864` (initial, CI cancelled) and `cf6a8e07a917ffcbd0a1fdb562346930bb3c5ad2` (corrected).
