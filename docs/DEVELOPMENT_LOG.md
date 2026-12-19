@@ -6928,3 +6928,11 @@ Formatting and tests remain unexecuted because the current GitHub connection doe
 Expanded the existing Parser resolver-boundary regression in `parser/parser_test.go`. For both Type 3 and Type 6 BOS name records, the test now covers an invalid encoded-system-name sentinel and a payload with the wrong Go representation. Every malformed case asserts that structural validation fails and the caller-supplied resolver is never invoked. The test remains grouped in the existing Parser test file; no additional test file or production-code change was introduced.
 
 Runtime gofmt and tests remain unexecuted because the available GitHub connection does not provide a repository runtime. The latest observed Go CI and Runner Diagnostic jobs failed before reporting any steps (runner_id=0), so the cause is not attributed to the code. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 867: preflight complete BOS sequence before Resolver callbacks
+
+Added a callback-free preflight pass in Parser's BOS token handling. Every top-level object and its expanded Type 9 descendants are materialized once with a nil Resolver before the normal AST pass runs. This reuses the existing structural checks for payload types, array references, cycles, and nesting depth. Only after the full BOS graph succeeds does the Parser run the Resolver-enabled pass, preventing a malformed later object from leaving partial Resolver side effects caused by earlier valid names.
+
+Extended the existing grouped regression in `parser/parser_test.go`: a nested BOS array contains a valid Type 3 encoded name followed by a malformed Type 6 payload; parsing must fail and the Resolver call count must remain zero. The existing shared-reference test continues to cover per-expanded-occurrence resolution. No new test file was added.
+
+Runtime gofmt and tests remain unexecuted. Go 1.23.2 is present in the available container, but the repository is not mounted and outbound network access is unavailable, so the source could not be checked out for execution. The latest Go CI and Runner Diagnostic runs for the pushed commits failed; earlier job details show runner_id=0 and no steps, so the cause is not established. No passing result or coverage percentage is claimed; CI failure does not block continued development.
