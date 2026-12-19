@@ -4116,6 +4116,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1072: Parser sibling-cycle failure fixture reachability
 - [x] Inspect the existing `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure` graph against the recursive reference traversal.
 - [x] Archive `docs/plans/2026-12-20-parser-sibling-cycle-fixture-increment-1072.md`.
-- [ ] Correct the fixture so the first sibling forms a two-node cycle and the second sibling reaches the malformed integer record.
+- [x] Rewired the fixture so the first sibling follows 1 -> 3 -> 1 (two-node cycle), while the second sibling follows 2 -> 4 and reaches the malformed integer record.
 - [ ] Keep the test in existing `parser/parser_test.go`; no new test file.
 - [ ] Fresh CI verification pending.
