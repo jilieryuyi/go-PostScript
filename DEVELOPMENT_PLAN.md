@@ -840,9 +840,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-19 — Increment 598: Stopped scope budget exhaustion
-- [ ] Add a regression to existing `vm/vm_test.go` that exhausts the budget immediately before a `stop` operator inside a Stopped procedure.
-- [ ] Verify neither the normal Stopped false result nor the stop true result is emitted; preserve only completed body side effects.
-- [ ] Verify exact budget, complete pending-marker cleanup, caller stack restoration, and exhausted-context reuse.
-- [ ] Run Go formatting/tests when available; record unexecuted validation honestly.
-- [ ] Record CI independently.
+- [x] Added `TestStoppedBudgetExhaustionBeforeStopDoesNotEmitResult` to existing `vm/vm_test.go`; no additional test file.
+- [x] A three-step budget permits procedure scheduling, the Stopped operator, and the first body literal; it rejects the `stop` operator before its control transfer.
+- [x] Verified `ErrExecutionLimit`, exact steps (3), zero remaining budget, and retention of only the completed integer operand 7.
+- [x] Verified neither Stopped's normal false result nor stop's true result is emitted, and the later body literal is not executed.
+- [x] Verified private execution stack/backing slots are cleared, caller stack identity/sentinel are restored, and exhausted-context reuse is rejected cleanly.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-budget-exhaustion-increment-598.md`.
+- Test commit: `a384777df7e645cc3d4d1a028ebe5e8e88315098`.
