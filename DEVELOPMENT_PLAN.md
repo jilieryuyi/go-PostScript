@@ -5490,3 +5490,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Retry shallow clone; DNS resolution for github.com still fails.
 - [ ] Obtain an executing runner/local checkout, then collect actual Parser/Lexer coverage profiles and fix evidence-backed gaps.
 - Status: static audit complete; no concrete new defect established; no source/test edits or passing test claims.
+
+
+### 2026-12-20 — Increment 1202: Actions queue escalation and Parser/Lexer scope checkpoint
+- [x] Archive `docs/plans/2026-12-20-actions-queue-escalation-parser-scope-increment-1202.md`.
+- [x] Inspect Go CI #3299 metadata: Pending since 2026-12-19T22:50:06Z, run_attempt 1, zero jobs; prior #3288–#3298 runs are cancelled.
+- [x] Confirm existing workflow triggers on Go-source push and preserves all test/coverage/race/fuzz/vet gates.
+- [x] Review Parser API inventory, consolidated Parser test inventory (640 top-level test/fuzz/benchmark declarations), and binary scanner/BOS paths.
+- [x] Retry local clone; DNS resolution for github.com still fails.
+- [ ] Restore runner allocation or local source access; run full validation and collect Lexer/Parser profiles.
+- Status: infrastructure checkpoint; no source/test edits, no passing-test or coverage claims.
