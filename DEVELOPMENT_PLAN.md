@@ -5658,3 +5658,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify Lexer/Parser statement coverage at 100.0%, race, three fuzz targets, and vet.
 - [ ] Fix only reproducible current-source failures, retaining centralized module test files.
 - Status: plan and queue audit archived; current validation remains pending, not passed.
+
+
+### 2026-12-20 — Increment 1218: current-source CI snapshot reconciliation
+- [x] Archive `docs/plans/2026-12-20-current-source-ci-snapshot-reconciliation-increment-1218.md`.
+- [x] Recheck Go CI #3324 (`50554185673`): job `155990900841` remains queued with no steps, logs URL, or artifacts.
+- [x] Compare CI source SHA `01c1036c26115cce0eac75affe35d42da23102e3` against current `main` for eight Lexer/Parser/Object/VM source and test files; all Git blob SHAs match.
+- [x] Confirm prior #3322 failures refer to a different source snapshot and are not current-run evidence.
+- [x] Reconfirm consolidated module test layout; no test files added.
+- [ ] Current-SHA gofmt and `go test ./...` result.
+- [ ] Lexer and Parser statement coverage each 100.0%.
+- [ ] Race, three fuzz targets, and vet pass.
+- Status: source snapshot reconciliation complete; CI execution remains pending.
