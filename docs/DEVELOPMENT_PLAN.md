@@ -5359,3 +5359,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production changes and no new test file.
 - [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-ast-source-order-increment-712.md`.
 - [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
+
+
+### Increment 713 — arbitrary token stream array AST shape invariants
+
+- [x] Audited existing empty-composite, BOS reference/root, and homogeneous-array edge-case tests to avoid duplication.
+- [x] Extended `FuzzParserArbitraryTokenStreams` to assert BOS root child count equals `TopLevelCount`.
+- [x] BOS array-reference child count must equal its declared reference length.
+- [x] Homogeneous-array child count must equal payload length; each child must be a numeric Integer/Real AtomNode.
+- [x] Empty arrays remain valid; existing recursive AST checks are retained.
+- [x] No production changes and no new test file.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-array-ast-shapes-increment-713.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
