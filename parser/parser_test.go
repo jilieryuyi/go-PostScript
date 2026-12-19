@@ -11413,6 +11413,22 @@ func TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently(t *testing.T
 		t.Fatal("repeated cyclic siblings unexpectedly share AST child storage")
 	}
 
+	firstCycle := &first.Children[0].Children[0]
+	secondCycle := &second.Children[0].Children[0]
+	if firstCycle == secondCycle {
+		t.Fatal("repeated cyclic siblings unexpectedly share the cycle-closure Node")
+	}
+	if firstCycle.Kind != ArrayNode || len(firstCycle.Children) != 0 ||
+		secondCycle.Kind != ArrayNode || len(secondCycle.Children) != 0 {
+		t.Fatalf("cycle closures = (%#v, %#v), want independent empty ArrayNodes", firstCycle, secondCycle)
+	}
+	firstCycle.Kind = AtomNode
+	firstCycle.Token = lexer.Token{Kind: lexer.Integer, Value: int64(89)}
+	firstCycle.Children = append(firstCycle.Children, Node{Kind: AtomNode, Token: lexer.Token{Kind: lexer.Integer, Value: int64(90)}})
+	if secondCycle.Kind != ArrayNode || len(secondCycle.Children) != 0 || secondCycle.Token.Kind != lexer.Invalid {
+		t.Fatalf("mutating first cycle closure changed second closure: %#v", secondCycle)
+	}
+
 	first.Children[0].Children[1].Token.Value = int64(88)
 	if got := second.Children[0].Children[1].Token.Value; got != int64(53) {
 		t.Fatalf("mutating first cyclic sibling changed second sibling leaf to %#v, want 53", got)
