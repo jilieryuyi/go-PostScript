@@ -41816,3 +41816,143 @@ func TestParserRepeatedBOSTokenRootsShareSnapshotDuringResolverMutation(t *testi
 		}
 	}
 }
+
+func TestParserSourcePositionHelperBoundaryMatrix(t *testing.T) {
+	t.Run("coordinate validation", func(t *testing.T) {
+		tests := []struct {
+			name    string
+			position lexer.Position
+			wantErr bool
+		}{
+			{name: "unspecified", position: lexer.Position{}},
+			{name: "one based", position: lexer.Position{Line: 1, Column: 1}},
+			{name: "later coordinate", position: lexer.Position{Line: 12, Column: 34}},
+			{name: "zero line", position: lexer.Position{Line: 0, Column: 1}, wantErr: true},
+			{name: "zero column", position: lexer.Position{Line: 1, Column: 0}, wantErr: true},
+			{name: "negative line", position: lexer.Position{Line: -1, Column: 1}, wantErr: true},
+			{name: "negative column", position: lexer.Position{Line: 1, Column: -1}, wantErr: true},
+		}
+		for _, test := range tests {
+			t.Run(test.name, func(t *testing.T) {
+				err := validatePositionCoordinates(test.position)
+				if (err != nil) != test.wantErr {
+					t.Fatalf("validatePositionCoordinates(%#v) error = %v, wantErr %t",
+						test.position, err, test.wantErr)
+				}
+			})
+		}
+	})
+
+	t.Run("offset and coordinate deltas", func(t *testing.T) {
+		tests := []struct {
+			name              string
+			start             lexer.Position
+			end               lexer.Position
+			allowCRLFBoundary bool
+			wantErr           bool
+		}{
+			{
+				name:  "same line exact byte delta",
+				start: lexer.Position{Offset: 2, Line: 1, Column: 3},
+				end:   lexer.Position{Offset: 7, Line: 1, Column: 8},
+			},
+			{
+				name:    "same line mismatched byte delta",
+				start:   lexer.Position{Offset: 2, Line: 1, Column: 3},
+				end:     lexer.Position{Offset: 7, Line: 1, Column: 7},
+				wantErr: true,
+			},
+			{
+				name:              "CRLF split boundary allowed",
+				start:             lexer.Position{Offset: 10, Line: 4, Column: 9},
+				end:               lexer.Position{Offset: 11, Line: 4, Column: 9},
+				allowCRLFBoundary: true,
+			},
+			{
+				name:    "CRLF split boundary disallowed",
+				start:   lexer.Position{Offset: 10, Line: 4, Column: 9},
+				end:     lexer.Position{Offset: 11, Line: 4, Column: 9},
+				wantErr: true,
+			},
+			{
+				name:  "valid multiline delta",
+				start: lexer.Position{Offset: 3, Line: 1, Column: 4},
+				end:   lexer.Position{Offset: 8, Line: 3, Column: 2},
+			},
+			{
+				name:    "offset smaller than line delta",
+				start:   lexer.Position{Offset: 3, Line: 1, Column: 4},
+				end:     lexer.Position{Offset: 4, Line: 3, Column: 1},
+				wantErr: true,
+			},
+		}
+		for _, test := range tests {
+			t.Run(test.name, func(t *testing.T) {
+				err := validateOffsetCoordinateDelta(test.start, test.end, test.allowCRLFBoundary)
+				if (err != nil) != test.wantErr {
+					t.Fatalf("validateOffsetCoordinateDelta(%#v, %#v, %t) error = %v, wantErr %t",
+						test.start, test.end, test.allowCRLFBoundary, err, test.wantErr)
+				}
+			})
+		}
+	})
+
+	t.Run("coordinate presence and ordering", func(t *testing.T) {
+		if hasSourceCoordinates(lexer.Position{Line: 1, Column: 1}) != true {
+			t.Fatal("complete source coordinates were not recognized")
+		}
+		for _, position := range []lexer.Position{
+			{},
+			{Line: 1},
+			{Column: 1},
+			{Line: -1, Column: 1},
+		} {
+			if hasSourceCoordinates(position) {
+				t.Errorf("incomplete coordinates %#v were recognized as complete", position)
+			}
+		}
+
+		tests := []struct {
+			name  string
+			left  lexer.Position
+			right lexer.Position
+			want  bool
+		}{
+			{
+				name:  "earlier line",
+				left:  lexer.Position{Line: 1, Column: 99},
+				right: lexer.Position{Line: 2, Column: 1},
+				want:  true,
+			},
+			{
+				name:  "same line earlier column",
+				left:  lexer.Position{Line: 2, Column: 3},
+				right: lexer.Position{Line: 2, Column: 4},
+				want:  true,
+			},
+			{
+				name:  "same position",
+				left:  lexer.Position{Line: 2, Column: 4},
+				right: lexer.Position{Line: 2, Column: 4},
+			},
+			{
+				name:  "later line",
+				left:  lexer.Position{Line: 3, Column: 1},
+				right: lexer.Position{Line: 2, Column: 99},
+			},
+			{
+				name:  "later column",
+				left:  lexer.Position{Line: 2, Column: 5},
+				right: lexer.Position{Line: 2, Column: 4},
+			},
+		}
+		for _, test := range tests {
+			t.Run(test.name, func(t *testing.T) {
+				if got := positionPrecedes(test.left, test.right); got != test.want {
+					t.Fatalf("positionPrecedes(%#v, %#v) = %t, want %t",
+						test.left, test.right, got, test.want)
+				}
+			})
+		}
+	})
+}
