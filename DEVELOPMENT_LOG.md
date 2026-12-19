@@ -398,4 +398,7 @@
 - Inspected shared sibling branch depth-first traversal and Resolver all-miss coverage.
 - Confirmed same-index miss-then-hit across repeated expansions of one shared nested branch is not directly asserted.
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-shared-nested-branch-miss-hit-increment-1104.md`.
-- Test implementation and CI validation remain pending.
+- Added `TestBOSSharedBranchesRepeatedIndexMissThenHit` to existing `parser/parser_test.go`, reusing a nested branch referenced by two siblings. The same index misses with a non-empty candidate on the first depth-first expansion and resolves on the second.
+- Assertions cover per-expansion callback order, original encoded literal preservation, resolved literal-name semantics, independent sibling AST storage, Parser cursor/depth, cached Program identity, and no repeated callbacks.
+- Test commit: `0e1faa3f208e61886a21e3e73f612f63000f9c39`.
+- No production code change and no new test file; CI execution remains pending.
