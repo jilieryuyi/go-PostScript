@@ -24,3 +24,6 @@
 - Failure modes are an illegal token or a mismatched closer. Verifies the exact offending-token position, rollback to the second opener (cursor 3), zero depth, cached error identity, and stable state after repeated Parse.
 - Test commit: `f84a5473d1df8192095340b377f3299d9b12427c`.
 - Local gofmt, focused/full tests, active fuzzing, race testing, and coverage have not been executed; no pass is claimed.
+
+- GitHub Actions for test commit `f84a5473d1df8192095340b377f3299d9b12427c`: Go CI run 2471 and Runner Diagnostic run 2085 failed. Both job records have `steps=null` and no job log URL; failure cause is unconfirmed. No CI pass is claimed.
+- Local gofmt, tests, active fuzzing, race testing, and coverage remain unexecuted.
