@@ -28461,13 +28461,15 @@ func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
 	executableIndex := uint32(77)
 	literalIndex := uint32(79)
 	unresolvedIndex := uint32(88)
+	resolvedImmediateIndex := uint32(91)
 	payload := append(
 		bosParserObject(0x83, ^uint16(0), executableIndex, false),
 		bosParserObject(3, ^uint16(0), literalIndex, false)...,
 	)
 	payload = append(payload, bosParserObject(0x86, ^uint16(0), unresolvedIndex, false)...)
+	payload = append(payload, bosParserObject(0x86, ^uint16(0), resolvedImmediateIndex, false)...)
 	totalLength := 4 + len(payload)
-	source := []byte{128, 3, byte(totalLength >> 8), byte(totalLength)}
+	source := []byte{128, 4, byte(totalLength >> 8), byte(totalLength)}
 	source = append(source, payload...)
 
 	var calls []uint32
@@ -28478,6 +28480,8 @@ func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
 			return "system-add", true
 		case literalIndex:
 			return "literal-system-name", true
+		case resolvedImmediateIndex:
+			return "immediate-system-name", true
 		default:
 			return "", false
 		}
@@ -28487,15 +28491,15 @@ func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
 	}
-	if !reflect.DeepEqual(calls, []uint32{executableIndex, literalIndex, unresolvedIndex}) {
-		t.Fatalf("resolver calls = %v, want [%d %d %d]", calls, executableIndex, literalIndex, unresolvedIndex)
+	if !reflect.DeepEqual(calls, []uint32{executableIndex, literalIndex, unresolvedIndex, resolvedImmediateIndex}) {
+		t.Fatalf("resolver calls = %v, want [%d %d %d %d]", calls, executableIndex, literalIndex, unresolvedIndex, resolvedImmediateIndex)
 	}
 	if program == nil || len(program.Nodes) != 1 {
 		t.Fatalf("program = %#v, want one BOS root", program)
 	}
 	root := program.Nodes[0]
-	if root.Kind != ArrayNode || !root.Executable || len(root.Children) != 3 {
-		t.Fatalf("BOS root = %#v, want executable array with three children", root)
+	if root.Kind != ArrayNode || !root.Executable || len(root.Children) != 4 {
+		t.Fatalf("BOS root = %#v, want executable array with four children", root)
 	}
 
 	executable := root.Children[0]
@@ -28515,5 +28519,13 @@ func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
 	if unresolved.Kind != AtomNode || unresolved.Token.Kind != lexer.ImmediatelyEvaluatedName ||
 		!ok || encoded.Index != unresolvedIndex || unresolved.Executable {
 		t.Errorf("unresolved Type 6 name = %#v executable=%t, want encoded immediately-evaluated name index %d with executable=false", unresolved.Token, unresolved.Executable, unresolvedIndex)
+	}
+
+	resolvedImmediate := root.Children[3]
+	if resolvedImmediate.Kind != AtomNode ||
+		resolvedImmediate.Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		resolvedImmediate.Token.Value != "immediate-system-name" ||
+		resolvedImmediate.Executable {
+		t.Errorf("resolved Type 6 name = %#v, want immediately-evaluated immediate-system-name with executable=false", resolvedImmediate)
 	}
 }
