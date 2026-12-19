@@ -3939,3 +3939,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [x] Inspect CI for test commit `c21051d1d8027aa04af960dccf7af1c0cc0a7364`: Go CI #3124 (`50517486112`) is pending with zero jobs allocated; Runner Diagnostic #2738 (`50517486214`) has one validation job queued without steps/logs.
 - Plan archive commit: `65ffaa646b4aa293258bf0321a6dfd29995f83e0`.
+
+
+### 2026-12-20 — Increment 1042: ignore candidate names on Resolver misses
+- [x] Inspect existing miss, repeated-index, shared-branch, nested-structure, and rollback coverage to avoid duplicating tests.
+- [x] Archive `docs/plans/2026-12-20-parser-resolver-miss-candidate-increment-1042.md` before implementation.
+- [ ] Add one grouped regression in existing `parser/parser_test.go` where Resolver returns a non-empty candidate with `found=false` for ordinary EncodedName and BOS Type 3/Type 6 records.
+- [ ] Assert callback order/count, encoded payload preservation, original ordinary token text, token kinds, and executable attributes; candidate names must not leak into AST.
+- [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
+- [ ] Inspect CI jobs/logs and record actual status.
+- Plan archive commit: `a2c391fcb8f2e4398824828b0810227689ef8932`.
