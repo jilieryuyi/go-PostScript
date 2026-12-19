@@ -5995,3 +5995,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass/coverage claim.
 - [x] Push workflow lookup for implementation commit `ac00583c2a80bb9ce00a16fe8cdb629ea5a8f276` returned no workflow runs.
 
+
+
+### Increment 916 — BOS cycle-closure budget accounting across roots
+
+- [x] Archive `docs/plans/2026-12-19-parser-bos-cycle-closure-budget-roots-increment-916.md` before implementation.
+- [x] Add `TestBinaryObjectMaterializationBudgetCountsCycleClosuresAcrossRoots` to the existing `parser/parser_test.go`.
+- [x] Cover two independent self-referential BOS roots using one shared path map and materialization counter, matching Parse's traversal pattern.
+- [x] Assert each root and its cycle-closing node consumes one budget unit, the aggregate count is exactly four, cycle closures remain finite, and path state is cleared between roots.
+- [x] No production code change and no additional test file.
+- [ ] Local gofmt and Go tests remain unexecuted because this GitHub editing connection has no local Go runtime; no pass is claimed.
+- [x] Go CI run #2806 and Runner Diagnostic run #2420 failed with `steps=null` and no logs URL. Root cause is unknown; CI failure does not block development.
+- Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-budget-roots-increment-916.md`.
+- Test commit: `6efa5037a9b340dbf3a1a30dcdeb5667d17d8eb0`.
