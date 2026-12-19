@@ -4973,9 +4973,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 
 ### 2026-12-19 — Increment 604: preserve pending work on scope scheduling overflow
-- [ ] Add table-driven Repeat/Loop/Stopped regression coverage to existing `vm/vm_test.go`.
-- [ ] Seed the active execution stack with a sentinel and leave insufficient free capacity for the requested scope.
-- [ ] Verify `ErrStackOverflow`, unchanged operands, unchanged pending sentinel, and unchanged backing slots.
-- [ ] Run formatting and Go tests where possible; do not claim unexecuted tests passed.
-- [ ] Record CI outcome separately; CI failure does not block the next increment.
+- [x] Added table-driven Repeat/Loop/Stopped regression coverage to existing `vm/vm_test.go`.
+- [x] Seeded the active execution stack with a sentinel and left insufficient free capacity for each requested scope.
+- [x] Verified `ErrStackOverflow`, unchanged operands, unchanged pending sentinel/order, and unchanged unused backing slot.
+- [ ] Local formatting and Go tests not executed through this GitHub connection; no pass claimed.
+- [x] CI Go CI run `50434143290` queued at inspection; failures do not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-preserve-pending-work-on-scope-overflow-increment-604.md`.
