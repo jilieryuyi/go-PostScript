@@ -6267,3 +6267,15 @@
 - Plan: `docs/plans/2026-12-19-three-depth-shared-cycle-max-depth-fuzz-increment-686.md`.
 - Test commit: `ac8ef4194d44013901c861d05374075ef783ca62`.
 - CI workflow lookup pending; CI does not block development.
+
+
+## 2026-12-19 — Shared-cycle branch failure and sibling isolation fuzz increment 687
+- [x] Added `FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation` to existing `parser/parser_test.go`.
+- [x] Exercises deep and shallow roots into the same A/cycle branch, plus a nested sibling containing a scalar.
+- [x] Fuzzes maxDepth 3..5; verifies expected deep/shallow boundary and both traversal orders.
+- [x] Verifies cycle-depth errors, caller path restoration, independent sibling parsing after failure, and scalar source positions.
+- [x] No production changes and no additional test file. Corrected the shallow-root edge after static review of object indexes.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage not executed; no pass claimed.
+- Plan: `docs/plans/2026-12-19-shared-cycle-branch-failure-sibling-isolation-fuzz-increment-687.md`.
+- Final test commit: `0eba973ad9d36538fef73cbf8e96f553a1a3dd74`.
+- CI lookup pending; CI failure does not block development.
