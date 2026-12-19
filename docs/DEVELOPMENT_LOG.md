@@ -5953,3 +5953,16 @@
 - Test commit: `124c2b9a3186ba5c8c2700d8ab5adbe696c47946`.
 
 - GitHub Actions for test commit `124c2b9a3186ba5c8c2700d8ab5adbe696c47946`: Go CI (run 2463) and Runner Diagnostic (run 2077) both failed; log retrieval returned 404, so the cause is unconfirmed. No CI pass is claimed.
+
+
+## 2026-12-19 — Parser public API end-to-end parity fuzzing increment 662
+- [x] Added `FuzzParseSourcePublicAPIParity` to `parser/parser_test.go`.
+- [x] Capped fuzz input at 512 bytes.
+- [x] Compared `ParseSource` against `lexer.New(source).All()` followed by `New(tokens).Parse()`.
+- [x] Verified lexical errors remain `*lexer.LexError`, parser errors remain `*SyntaxError`, and failures do not return partial programs.
+- [x] Verified successful AST equality, AST node/token-kind consistency, and depth boundary.
+- [x] Seeded nested ASCII composites, malformed delimiters, truncated binary tokens, BOS, homogeneous arrays, and mixed ASCII/binary input.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-public-api-parity-fuzz-increment-662.md`.
+- Test commit: `c2fc444bb73ca28bf5c7f71e4aa7a027a6cc3ced`.
