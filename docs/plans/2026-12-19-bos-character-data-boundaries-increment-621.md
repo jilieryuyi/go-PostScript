@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Implemented; validation pending
+- Status: Implemented; CI failed without available job diagnostics; local validation unavailable
 - Module: lexer
 - Scope: strengthen Name/String character-data offset boundary coverage across all BOS byte-order and real-format token variants.
 - Test placement: extend lexer/lexer_test.go; no new test file.
