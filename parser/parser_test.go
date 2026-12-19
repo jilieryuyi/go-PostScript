@@ -31666,7 +31666,11 @@ func TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots(t *testing.T) 
 		if shared.Kind != ArrayNode || len(shared.Children) != 2 {
 			t.Fatalf("root %d shared node = %#v, want cycle and name children", rootIndex, shared)
 		}
-		closing := shared.Children[0]
+		cycle := shared.Children[0]
+		if cycle.Kind != ArrayNode || len(cycle.Children) != 1 {
+			t.Fatalf("root %d self-referential array = %#v, want one cycle-closing child", rootIndex, cycle)
+		}
+		closing := cycle.Children[0]
 		if closing.Kind != ArrayNode || len(closing.Children) != 0 {
 			t.Fatalf("root %d cycle closure = %#v, want finite empty-child array", rootIndex, closing)
 		}
