@@ -2011,6 +2011,9 @@ func operatorNot(c *ExecutionContext) error {
 // right with sign extension. Counts outside the word width produce the
 // corresponding all-zero or sign-filled result.
 func operatorBitshift(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: bitshift requires an available execution context and operand stack")
+	}
 	shiftObject, err := c.OperandStack.Peek(0)
 	if err != nil { return err }
 	valueObject, err := c.OperandStack.Peek(1)
