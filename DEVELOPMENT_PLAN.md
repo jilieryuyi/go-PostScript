@@ -1922,3 +1922,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, fuzz seed execution, focused fuzzing, go test ./parser, full tests, race, vet, and coverage; runtime validation remains pending.
 - [ ] Review CI independently; runner failures do not block the next increment.
 - Commits: c4bac57 (fuzz target), 1e25a6a (exact boundary assertions).
+- CI follow-up: Go CI #2559 (commit c4bac57) and #2560 (commit 1e25a6a), plus Runner Diagnostic #2173/#2174, completed as failures. Jobs exposed empty step lists and no log URLs; failure cause is unknown. These failures do not block the next increment.
