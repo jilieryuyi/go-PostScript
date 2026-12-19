@@ -4025,5 +4025,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1061: align ResolverPanicError diagnostic assertion
 - [x] Inspect race-test diagnostic: sequential and concurrent `TestParserResolverPanicIsCached` subtests fail only because the expected substring includes obsolete punctuation.
 - [x] Archive `docs/plans/2026-12-20-parser-resolver-panic-message-assertion-increment-1061.md`.
-- [ ] Update the existing assertion to match the stable semantic phrase without depending on punctuation.
+- [x] Updated the existing assertion in `parser/parser_test.go` to match `resolver panicked` without depending on punctuation.
 - [ ] Re-run Parser/full tests and CI after the change.
