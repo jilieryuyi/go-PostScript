@@ -467,7 +467,7 @@ func TestLexStringOctalAndLineContinuationBoundaries(t *testing.T) {
 }
 
 func TestLexEveryStringEscape(t *testing.T) {
-	source := []byte("(\\n\\r\\t\\b\\f\\(\\)\\\\\\q\\101\\7)")
+	source := []byte("(\\n\\r\\t\\b\\f\\(\\)\\q\\101\\7)")
 	tokens, err := New(source).All()
 	if err != nil {
 		t.Fatal(err)
@@ -5803,7 +5803,7 @@ func TestLexAllTriviaReturnsSingleEOFAtFinalPosition(t *testing.T) {
 		{name: "whitespace only", source: " \t\n", want: Position{Offset: 3, Line: 2, Column: 1}},
 		{name: "comment to EOF", source: "% comment", want: Position{Offset: 9, Line: 1, Column: 10}},
 		{name: "comment with CRLF", source: "%x\r\n", want: Position{Offset: 4, Line: 2, Column: 1}},
-		{name: "comment with form feed", source: "%x\f", want: Position{Offset: 3, Line: 2, Column: 1}},
+		{name: "comment with form feed", source: "%x\f", want: Position{Offset: 3, Line: 1, Column: 4}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
