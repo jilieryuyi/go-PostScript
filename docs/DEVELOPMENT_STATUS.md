@@ -6202,4 +6202,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
 - [x] CI runs 50419181706 (Go CI) and 50419181830 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-access-stack-boundaries-increment-532.md.
-- Test commit: edefad7db298d7c97747881e29fe54ac76848586.
+- Test commit: 8ddc1cae837e2c345b6258f5390ca263306e29e2.
