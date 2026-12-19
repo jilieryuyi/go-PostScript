@@ -17,9 +17,9 @@ The parser's atom validator rejects NaN and positive/negative infinity for `lexe
 - [x] Plan archived before implementation.
 - [x] NaN and positive/negative infinity added to the malformed-atom table with expected positioned SyntaxError.
 - [x] Largest finite float, smallest positive subnormal, positive zero, and negative zero covered as accepted values.
-- [ ] Existing parser state and error-cache assertions remain intact.
+- [x] Existing parser state and cached-error identity assertions remain intact in the extended malformed-atom table.
 - [ ] gofmt, focused/full tests and race tests run when Go runtime is available.
-- [ ] CI result recorded separately; runner failures do not block development.
+- [x] CI result recorded: Go CI run `50479439228` and Runner Diagnostic run `50479439183` failed with `steps=null`; no test output was exposed. This does not block development.
 
 ## Completion
 - Regression source: **completed**.
