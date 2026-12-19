@@ -211,6 +211,58 @@ func TestNumericOperatorsRejectInvalidOperandsWithoutMutation(t *testing.T) {
 	if err := registry.Execute("pop", context); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("pop empty = %v", err) }
 }
 
+func TestBinaryArithmeticRejectsNonFiniteOperandsWithoutMutation(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, number := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		for _, operator := range []string{"add", "sub", "mul", "div"} {
+			t.Run(fmt.Sprintf("%s/%v", operator, number), func(t *testing.T) {
+				context, _ := NewExecutionContext(4, 2, 100)
+				left := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+				right := object.Object{Kind: object.RealKind, Value: number}
+				_ = context.OperandStack.Push(left)
+				_ = context.OperandStack.Push(right)
+				if err := registry.Execute(operator, context); err == nil {
+					t.Fatalf("%s accepted non-finite real operand %v", operator, number)
+				}
+				if context.OperandStack.Len() != 2 {
+					t.Fatalf("%s consumed operands after rejecting %v", operator, number)
+				}
+				gotLeft, _ := context.OperandStack.Peek(1)
+				gotRight, _ := context.OperandStack.Peek(0)
+				if gotLeft.Kind != left.Kind || gotLeft.Value != left.Value || gotRight.Kind != right.Kind {
+					t.Fatalf("%s changed operands after failure: %#v %#v", operator, gotLeft, gotRight)
+				}
+			})
+		}
+	}
+}
+
+func TestBinaryArithmeticRejectsNonFiniteResultsWithoutMutation(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name, operator string
+		left, right float64
+	}{
+		{"addition overflow", "add", math.MaxFloat64, math.MaxFloat64},
+		{"subtraction overflow", "sub", math.MaxFloat64, -math.MaxFloat64},
+		{"multiplication overflow", "mul", math.MaxFloat64, 2},
+		{"division overflow", "div", math.MaxFloat64, math.SmallestNonzeroFloat64},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(4, 2, 100)
+			_ = context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: test.left})
+			_ = context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: test.right})
+			if err := registry.Execute(test.operator, context); err == nil {
+				t.Fatalf("%s accepted non-finite result", test.operator)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("%s consumed operands after overflow", test.operator)
+			}
+		})
+	}
+}
+
 func TestNumericSubtractionMultiplicationAndMixedOperands(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	for _, test := range []struct {
