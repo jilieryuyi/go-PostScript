@@ -1936,3 +1936,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No new test file and no production-code change.
 - [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
 - [ ] CI status pending for test commit `4153c9f`.
+
+- CI follow-up: Increment 750 Go CI #2575 and Runner Diagnostic #2189 failed; Increment 751 Go CI #2576 and Runner Diagnostic #2190 failed. All four jobs returned `steps=null` and `logs_url=null`, so the root cause remains unavailable. These failures do not block development.
