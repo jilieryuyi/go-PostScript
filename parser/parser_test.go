@@ -15382,7 +15382,7 @@ func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
 		}
 		wantMessage := ""
 		wantPosition := position(4)
-		wantCursor := 0
+		wantCursor := 4
 		switch failureMode {
 		case 0:
 			tokens = append(tokens,
@@ -15403,6 +15403,7 @@ func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
 			)
 			wantMessage = "tokens found after EOF"
 			wantPosition = position(4)
+			wantCursor = 0
 			wantCursor = 0
 		}
 
