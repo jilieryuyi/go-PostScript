@@ -7595,7 +7595,7 @@ func TestLexBOSSystemNameResolverMissStopsLaterResolution(t *testing.T) {
 				t.Fatalf("Next() error = %T (%v), want *LexError", err, err)
 			}
 			if !strings.Contains(lexErr.Message, "object 1 references undefined system name index") ||
-				!strings.Contains(lexErr.Message, "4275878552") {
+				!strings.Contains(lexErr.Message, fmt.Sprintf("index %d", missingIndex)) {
 				t.Errorf("error message = %q, want missing index %d in object 1", lexErr.Message, missingIndex)
 			}
 			if !reflect.DeepEqual(calls, []uint32{firstIndex, missingIndex}) {
