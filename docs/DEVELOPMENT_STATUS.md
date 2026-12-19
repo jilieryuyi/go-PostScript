@@ -8717,3 +8717,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Parser overlap test no longer indexes beyond len; full-capacity views used for overlap assertions.
 - [x] VM bottom-index assertion corrected to `At(0)`.
 - [ ] Fresh CI validation pending.
+
+
+## Increment 1213 — multi-module CI remediation
+- [x] Lexer boolean implementation and behavioral fixture corrections committed.
+- [x] Object identity uniqueness fix and object access/alias test corrections committed.
+- [x] Parser clone/cycle/precondition test corrections committed.
+- [x] VM context integrity fix and bind/alias/stopped test corrections committed.
+- [ ] CI #3319 pending; full validation not yet verified.
