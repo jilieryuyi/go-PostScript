@@ -4488,3 +4488,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic #2803：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526989049 （queued，尚未分配 Runner）。- Go CI #3190：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527043449 （pending，查询时无 job）。
 - Runner Diagnostic #2804：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527043491 （queued，尚未分配 Runner）。
 - [ ] Increment 1086 仍未取得实际测试日志；不标记测试通过。
+
+## Increment 1087 — BOS materialization budget rollback on failed root
+- **状态：生产修复与回归测试已提交；Go 测试/CI 待 Runner 实际执行**
+- [x] 将 `binaryObjectNodeWithResolverBudgetDepth` 包装为根级事务：成功时保留本次消耗的节点数，任意递归错误时恢复调用者传入的节点预算初值。
+- [x] 新增 `TestBinaryObjectMaterializationBudgetRollsBackAfterFailedRoot`：根节点已展开一个合法子节点后，遇到非法整数子节点，断言节点预算回滚、调用者路径标记保留。
+- [x] 使用恢复后的预算与路径状态继续物化有效根节点，验证重试成功且只增加一个节点。
+- [x] 测试集中在 `parser/parser_test.go`，没有新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-node-budget-rollback-increment-1087.md`。
+- 计划归档提交：`b60838d4dbf52858af21b936630c65af9ee2dee8`；计划索引提交：`06c0df3bcc238fd400355a98f672ac1562fa2e87`。
+- 生产修复提交：`4a7844509fdaeca035a3b6cb19c35ed4ebc6ef42`；回归测试提交：`3659eba67f153582efcd99339458247b63fe18c5`。
+- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
