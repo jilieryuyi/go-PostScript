@@ -6890,3 +6890,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
 - CI pending; independent development continues.
 - Plan: `docs/plans/2026-12-19-mixed-newline-composite-diagnostics-increment-723.md`.
+
+
+## Increment 724 — nested Dictionary diagnostic propagation
+- [x] Added nested composite delimiter diagnostics in Dictionary operand contexts.
+- [x] Verified mixed-newline marker positions for Array/Procedure/Dictionary nesting.
+- [x] Verified outer Dictionary EOF position with explicit EOF and missing EOF token.
+- [x] No production changes or new test files; Dictionary semantics remain structural.
+- [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
+- CI pending; independent development continues.
+- Plan: `docs/plans/2026-12-19-nested-dictionary-diagnostics-increment-724.md`.

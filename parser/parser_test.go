@@ -17914,3 +17914,119 @@ func TestCompositeDiagnosticsTrackMixedNewlineSourcePositions(t *testing.T) {
 		})
 	}
 }
+
+
+// TestNestedDictionaryDiagnosticsPreserveInnerFailureAndOuterEOFPositions
+// covers errors discovered while parsing dictionary operands, including
+// nested composite failures and an unterminated outer dictionary.
+func TestNestedDictionaryDiagnosticsPreserveInnerFailureAndOuterEOFPositions(t *testing.T) {
+	positionAt := func(source, marker string) lexer.Position {
+		offset := strings.Index(source, marker)
+		if offset < 0 {
+			t.Fatalf("marker %q not found in source %q", marker, source)
+		}
+		position := lexer.Position{Offset: offset, Line: 1, Column: 1}
+		for i := 0; i < offset; i++ {
+			if source[i] == '\r' {
+				position.Line++
+				position.Column = 1
+				if i+1 < offset && source[i+1] == '\n' {
+					i++
+				}
+			} else if source[i] == '\n' {
+				position.Line++
+				position.Column = 1
+			} else {
+				position.Column++
+			}
+		}
+		return position
+	}
+
+	tests := []struct {
+		name   string
+		source string
+		marker string
+		want   string
+	}{
+		{
+			name: "dictionary array operand sees dictionary closer",
+			source: "<< /a 1\r\n /b [2\n /c 3 >>",
+			marker: ">>",
+			want: "mismatched closing delimiter DictionaryEnd",
+		},
+		{
+			name: "dictionary procedure operand sees array closer",
+			source: "<< /outer {1\r\n /inner 2 ] >>",
+			marker: "]",
+			want: "mismatched closing delimiter ArrayEnd",
+		},
+		{
+			name: "nested dictionary operand sees procedure closer",
+			source: "<< /outer << /a 1\r\n /b 2 } >>",
+			marker: "}",
+			want: "mismatched closing delimiter ProcedureEnd",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			wantPosition := positionAt(tt.source, tt.marker)
+			_, err = New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != tt.want {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.want)
+			}
+			if syntaxErr.Position != wantPosition {
+				t.Errorf("error position = %+v, want marker position %+v", syntaxErr.Position, wantPosition)
+			}
+		})
+	}
+
+	t.Run("nested dictionary outer missing closer with EOF", func(t *testing.T) {
+		source := "<< /outer << /a 1\r\n /b [2] >>"
+		tokens, err := lexer.New([]byte(source)).All()
+		if err != nil {
+			t.Fatalf("lex source: %v", err)
+		}
+		want := tokens[len(tokens)-1].Start
+		_, err = New(tokens).Parse()
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != "unterminated dictionary; expected >>" {
+			t.Errorf("error message = %q, want unterminated dictionary", syntaxErr.Message)
+		}
+		if syntaxErr.Position != want {
+			t.Errorf("error position = %+v, want EOF start %+v", syntaxErr.Position, want)
+		}
+	})
+
+	t.Run("nested dictionary outer missing EOF token", func(t *testing.T) {
+		source := "<< /outer << /a 1\r\n /b [2] >>"
+		tokens, err := lexer.New([]byte(source)).All()
+		if err != nil {
+			t.Fatalf("lex source: %v", err)
+		}
+		tokens = tokens[:len(tokens)-1]
+		want := tokens[len(tokens)-1].End
+		_, err = New(tokens).Parse()
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != "unterminated dictionary; expected >>" {
+			t.Errorf("error message = %q, want unterminated dictionary", syntaxErr.Message)
+		}
+		if syntaxErr.Position != want {
+			t.Errorf("error position = %+v, want final token end %+v", syntaxErr.Position, want)
+		}
+	})
+}
