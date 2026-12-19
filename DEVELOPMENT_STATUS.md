@@ -5421,22 +5421,21 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 ## Increment 1154 reconciliation
 The extra test `TestNewPreservesNilAndNonNilZeroCapacityPayloadSlices` was removed in commit `75e2d383e1135f1262afd9fe1c9e6b79c3fe6ba9` because existing broader tests already cover nil/non-nil empty slices, BOS tables, len/cap preservation, and backing isolation. No duplicate test remains.
 
-## Increment 1155 — Parser source-position helper boundary matrix
-- [x] Plan archived before implementation.
-- [x] Added `TestParserSourcePositionHelperBoundaryMatrix` to `parser/parser_test.go`.
-- [x] Covered coordinate validity, byte/line deltas, CRLF boundary exception, coordinate presence, and ordering.
-- [ ] gofmt, focused/full tests, race, vet, and coverage remain unverified.
-- Test commit: `e7f6f553ea837615cb1318a6ad8f489cc829684a`.
-- CI: Go run `50541959233` pending; Runner Diagnostic `50541959264` queued. No jobs have run yet.
-
-
-## Increment 1155 correction
-Removed the redundant `TestParserSourcePositionHelperBoundaryMatrix` in commit `c8ba1af5d49362f237151fae16055b714448ba9d`; `TestParserValidationHelperContracts` already covers these same Parser helper contracts. No new Parser coverage is claimed for Increment 1155. Its Go CI run `50541959233` was cancelled before job allocation.
+## Increment 1155 — Parser helper-test audit correction
+The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit c8ba1af5d49362f237151fae16055b714448ba9d after confirming TestParserValidationHelperContracts already covers the same contracts. Increment 1155 contributes no new Parser test coverage. Runtime validation was not performed; Go CI run 50541959233 was cancelled before job allocation.
 
 ## Increment 1156 — Lexer decimal-radix prefix classifier
 - [x] Plan archived before implementation.
-- [x] Added `TestHasDecimalRadixPrefixBoundaries` in existing `lexer/lexer_test.go`.
-- [x] Cases cover decimal prefix recognition independently of radix/suffix validity, plus missing/signed/non-decimal/Unicode prefix forms.
+- [x] Added TestHasDecimalRadixPrefixBoundaries in existing lexer/lexer_test.go.
+- [x] Covered decimal-prefix classification independently of radix/suffix validity, plus missing/signed/non-decimal/Unicode prefix forms.
 - [ ] gofmt, focused/full tests, race, vet, and coverage remain unverified.
-- Test commit: `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`.
-- CI: Go run `50542294870` pending with no jobs; Runner Diagnostic `50542294853` queued with job `155952632905` not started.
+- Test commit: 8c04d8af5ee559a431cdc8b064c87ffb6f9102c5.
+- Go CI 50542294870: pending with no jobs. Runner Diagnostic 50542294853: queued with job 155952632905 not started.
+
+## Increment 1157 — CI queue diagnosis and ledger reconciliation
+- [x] Plan archived before reconciliation.
+- [x] Rechecked workflow runs and job allocation: no Go CI job and no diagnostic steps/logs have started.
+- [x] Confirmed CI workflow declares workflow_dispatch, but no dispatch action is available in the connected GitHub tools. Retry actions only target failed/cancelled jobs; the pending run has no jobs.
+- [x] Audited nearby Parser depth, binary range, and nil-budget cases; existing tests already exercise those paths. Avoided adding redundant tests.
+- [x] Corrected stale 1155 status so removed tests are not reported as current coverage.
+- [ ] Runtime validation and coverage measurement remain blocked by runner allocation. No test pass or coverage percentage is claimed.
