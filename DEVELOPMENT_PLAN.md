@@ -5605,3 +5605,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests in existing `parser/parser_test.go` and `vm/vm_test.go`.
 - [ ] Verify latest CI gofmt/full tests/coverage/race/fuzz/vet.
 - [ ] Classify and fix remaining reproducible Lexer/Parser/VM failures.
+
+
+### 2026-12-20 — Increment 1213: Lexer/Object/Parser/VM CI remediation
+- [x] Archive `docs/plans/2026-12-20-lexer-object-parser-vm-ci-remediation-increment-1213.md`.
+- [x] Implement textual `true`/`false` Boolean tokens and focused Lexer tests.
+- [x] Correct Lexer UTF-8, ASCII85, error-recovery, and BOS delimiter test fixtures.
+- [x] Make composite identity tokens non-zero-sized so distinct pointers remain distinct.
+- [x] Correct Object access/alias/cycle expectations and parser byte-clone/cycle/precondition tests.
+- [x] Detect context stack replacement immediately after operator callbacks, even when callbacks fail.
+- [x] Correct VM bind/alias/stopped tests.
+- [ ] Verify latest CI #3319; repair remaining BOS and runtime failures.
+- [ ] Verify Lexer/Parser 100.0% statement coverage, race, fuzz, and vet.
+- Status: source/test changes committed; CI pending.
