@@ -1025,3 +1025,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - CI lookup for test commit `69dc1344cbe5981213e357916bcc040ad9e1c509` returned no workflow runs. No pass is claimed; CI availability does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-bos-extended-header-parity-increment-626.md`.
 - Test commit: `69dc1344cbe5981213e357916bcc040ad9e1c509`.
+
+### 2026-12-19 — Increment 627: BOS truncation boundaries
+- [x] Archived plan before implementation; extended the existing `lexer/lexer_test.go` only.
+- [x] Covered all incomplete normal-header byte boundaries and all incomplete extended-header byte boundaries for the four BOS encodings.
+- [x] Covered a truncated object-record payload and a truncated character-data payload.
+- [x] Checked BOS-specific `*LexError` context and token-start position.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- CI Go run `50437990112` and Runner Diagnostic run `50437990111` failed. Go job reports `steps=[]`; no test output or root cause is available. CI failure does not block further work.
+- Plan: `docs/plans/2026-12-19-bos-truncation-boundaries-increment-627.md`; test commit `f8a43b19d28f1a2e198a89bbf47419b7eff1e435`.
+### 2026-12-19 — Increment 628: BOS truncation recovery cursor
+- [x] Archived plan before implementation; added coverage to existing `lexer/lexer_test.go`.
+- [x] Verified truncated payload error position, unchanged payload cursor, integer/name recovery offsets, and EOF across all four BOS encodings.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- CI lookup for test commit `88be7be8881f3ee18a6b786b8b8d04a4526543b7` returned no workflow runs.
+- Plan: `docs/plans/2026-12-19-bos-truncation-recovery-increment-628.md`; test commit `88be7be8881f3ee18a6b786b8b8d04a4526543b7`.
