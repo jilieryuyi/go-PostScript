@@ -7,11 +7,11 @@
 - [x] Assert nil partial Program, exact BOS SyntaxError/source position, cursor rollback to the outermost composite opener, depth zero, and cached error identity after retry.
 - [ ] Keep production code unchanged unless a reproducible parser defect is exposed.
 - [ ] Run gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; do not claim unexecuted checks passed.
-- [ ] Record Actions results independently; CI failures must not block the next increment.
+- [x] Recorded Actions results independently; Go CI and Runner Diagnostic both failed, with no step details/logs exposed. CI failures do not block the next increment.
 
 ## Completion
 
 - Status: implemented; runtime verification pending.
 - Branch: main.
-- Runtime verification: pending; no local Go execution was available in this workflow.
+- Runtime verification: pending; no local Go execution was available in this workflow. Go CI and Runner Diagnostic both failed; job step details/logs were unavailable.
 - Implementation commit: `d8e08bd12226c8babd890b9df8572771df4c062f`.
