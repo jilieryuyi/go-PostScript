@@ -5723,4 +5723,4 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Verified discovery leaves the complete backing array unchanged; malformed-only values do not report supported scopes.
 - [x] Kept all coverage in `vm/vm_test.go`; no new test file.
 - [ ] Local formatting and Go tests remain unexecuted; no pass is claimed.
-- [x] CI lookup for code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2` returned no workflow run/status; CI unconfirmed.
+- [x] CI inspected: Go CI Run `50549503993` (#3297) targets code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2`; it is Pending with zero jobs and no logs. CI unconfirmed.
