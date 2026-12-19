@@ -17953,7 +17953,7 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 			check                       func(Node, string)
 		}
 		entries := []entryCase{
-			{0, 5, 6, "root", rootCheck},
+			{0, 5, 7, "root", rootCheck},
 			{1, 4, 5, "A", checkA},
 			{2, 5, 6, "B", checkB},
 			{3, 5, 6, "C", checkC},
@@ -17986,6 +17986,9 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 		}
 		for _, index := range order {
 			depth := 6
+			if index == 0 {
+				depth = 7
+			}
 			switch index {
 			case 1:
 				depth = 5
