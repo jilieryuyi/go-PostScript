@@ -31570,3 +31570,96 @@ func TestParseKeepsDeclaredIllegalKindAsSyntaxError(t *testing.T) {
 		t.Fatalf("Parse() error = %#v, want declared Illegal token syntax error", err)
 	}
 }
+
+
+func TestParseBinaryObjectSequenceValidatesOptionalEnvelopeMetadata(t *testing.T) {
+	position := lexer.Position{Offset: 3, Line: 1, Column: 4}
+	tests := []struct {
+		name string
+		seq  *lexer.BinaryObjectSequence
+		want string
+	}{
+		{
+			name: "unsupported token type",
+			seq: &lexer.BinaryObjectSequence{
+				TokenType: 127, TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
+			},
+			want: "invalid binary object sequence token type 127",
+		},
+		{
+			name: "total size cannot contain records",
+			seq: &lexer.BinaryObjectSequence{
+				TokenType: 128, TotalSize: 11, TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(1)}},
+			},
+			want: "binary object sequence total size 11 cannot contain 1 object records and its 4-byte header",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resolverCalls := 0
+			seq := tt.seq
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
+				{Kind: lexer.EOF, Start: position, End: position},
+			}, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				resolverCalls++
+				return "resolved", true
+			}))
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != tt.want {
+				t.Fatalf("Parse() error = %#v, want SyntaxError %q", err, tt.want)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("error position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if resolverCalls != 0 {
+				t.Errorf("Resolver calls = %d, want 0", resolverCalls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+	}
+}
+
+func TestParseBinaryObjectSequenceAcceptsUnspecifiedAndValidEnvelopeMetadata(t *testing.T) {
+	tests := []struct {
+		name string
+		seq  *lexer.BinaryObjectSequence
+	}{
+		{
+			name: "legacy unspecified metadata",
+			seq: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+			},
+		},
+		{
+			name: "minimum normal envelope",
+			seq: &lexer.BinaryObjectSequence{
+				TokenType: 128, TotalSize: 12, TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			program, err := New([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: tt.seq},
+				{Kind: lexer.EOF},
+			}).Parse()
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+				t.Fatalf("parsed nodes = %#v, want one BOS array with one child", program.Nodes)
+			}
+		})
+	}
+}
