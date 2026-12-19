@@ -6902,3 +6902,9 @@ Runtime formatting and tests remain pending because no repository execution envi
 Extended `TestLexBOSLateRecordDecodeErrorsRollbackPayload` in `lexer/lexer_test.go` with a resolver-specific late-failure scenario. The first Type 3 system-name record resolves successfully; a later malformed boolean record then rejects the BOS sequence. The regression asserts one resolver callback occurred, the lexical error points to the BOS introducer, and the lexer remains at the payload boundary with the full payload byte-for-byte intact and no pending CR. This explicitly distinguishes lexer cursor rollback from external callback side effects, which cannot be transactionally undone. No production code or additional test file was introduced.
 
 Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 863: BOS resolver miss fail-fast semantics
+
+Added `TestLexBOSSystemNameResolverMissStopsLaterResolution` to the existing lexer test module. Across all four BOS token encoding variants, the test builds a Type 3 successful name, a Type 6 unresolved name, and a later Type 3 name. It verifies that the resolver receives only the first two indices, the error identifies the failing object and index, and the lexer cursor remains at the BOS payload boundary with all payload bytes intact. No production change or new test file was needed: the current decoder already stops immediately on a resolver miss.
+
+Formatting and tests remain unexecuted because the current GitHub connection does not provide a repository runtime. No passing result or coverage percentage is claimed; CI failure does not block continued development.
