@@ -18,12 +18,19 @@ Correct a duplicate test declaration introduced by increment 1074. Preserve the 
 - [x] Archive this cleanup plan before editing source.
 - [x] Remove only the duplicate appended `TestResolverPanicErrorNilReceiver` declaration.
 - [x] Keep `TestSyntaxErrorNilReceiver` in the same Parser test file.
-- [ ] Correct increment 1074 plan/status/log to identify the duplicate as an accidental redundant addition and mark cleanup complete.
-- [ ] Recheck Actions and report whether a runner has actually executed tests.
-- [ ] Continue Parser coverage work only after ensuring the test file has no duplicate function declarations.
+- [x] Correct increment 1074 plan/status/log to identify the duplicate as an accidental redundant addition and mark cleanup complete.
+- [x] Recheck Actions: Go CI test job and diagnostic job are queued; neither has executed or produced logs.
+- [x] Verify exactly one declaration of each nil-receiver test remains; continue coverage work in the next increment.
 
 ## Acceptance criteria
 - Exactly one `TestResolverPanicErrorNilReceiver` declaration remains.
 - Exactly one `TestSyntaxErrorNilReceiver` declaration remains.
 - No new test file is added.
 - No passing test claim without actual test output.
+
+
+## Post-cleanup verification
+- `parser/parser_test.go` contains exactly one `TestResolverPanicErrorNilReceiver` and one `TestSyntaxErrorNilReceiver` declaration.
+- Go CI run 3175 (`50524840049`) has its `test` job queued; Runner Diagnostic run 2789 (`50524839986`) has its validation job queued. Neither has logs yet.
+- Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524840049
+- Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524839986
