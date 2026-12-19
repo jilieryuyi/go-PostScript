@@ -5007,3 +5007,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `4d023e4c02f0663c756440716febf0b499c8585e`.
 
 - CI snapshot for Increment 1149 test commit `4d023e4c02f0663c756440716febf0b499c8585e`: Go CI run `50540102541` is pending with no jobs allocated; Runner Diagnostic run `50540102515` is queued with job `155945765688` not started. Combined commit status reports no checks. Increment 1148 Go CI run `50539957577` has since been cancelled; its Runner Diagnostic run `50539957498` remains queued with job `155945318898` not started. No gofmt or Go test execution evidence is available; validation remains pending.
+
+
+## Increment 1150 — Cross-linked zero-length BOS and []any capacity-tail views
+- [x] Archive the plan before implementation: `docs/plans/2026-12-20-parser-cross-linked-bos-any-capacity-views-increment-1150.md`.
+- [x] Add `TestNewPreservesCrossLinkedZeroLengthBOSAndAnyCapacityViewsAcrossRootOrders` to `parser/parser_test.go`; no new test file.
+- [x] Cover same-start zero-length BOS table views (capacities 2/3) containing overlapping zero-length `[]any` views (capacities 3/2), with cross-type cyclic references.
+- [x] Verify both root orders, len/cap, backing offsets, cloned identities, mutation visibility, and caller isolation.
+- [ ] Run gofmt, focused test, `go test ./...`, race/fuzz/vet, and coverage; execution evidence pending.
+- [ ] Inspect Go CI and Runner Diagnostic results; queued/cancelled jobs are not passes.
+- Test commit: `72c8486187bcfb2f553dbe0155056ee43deb9b6f`.
