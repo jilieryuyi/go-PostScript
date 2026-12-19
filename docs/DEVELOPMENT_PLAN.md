@@ -5349,3 +5349,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Avoided duplicating the dedicated `FuzzParserEOFBoundaryLayouts` target.
 - [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-state-convergence-increment-711.md`.
 - [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
+
+
+### Increment 712 — arbitrary token stream AST sibling source order
+
+- [x] Audited existing rollback/depth and mixed-composite continuation coverage; avoided duplicate tests.
+- [x] Extended existing `FuzzParserArbitraryTokenStreams` to require nondecreasing source start offsets among top-level siblings and each node's children.
+- [x] Allowed equal offsets for BOS-expanded siblings, whose children share the enclosing token's source span.
+- [x] No production changes and no new test file.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-ast-source-order-increment-712.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
