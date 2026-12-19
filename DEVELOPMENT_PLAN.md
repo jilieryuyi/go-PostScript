@@ -796,8 +796,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-19 — Increment 594: execution budget exhaustion cleanup boundary
-- [ ] Add a focused VM integration test to existing `vm/vm_test.go`.
-- [ ] Verify exact side effects, step accounting, pending-work cleanup, caller stack restoration, and repeated-execution behavior after exhaustion.
-- [ ] Run focused and full Go tests when possible; otherwise record as unexecuted.
-- [ ] Record CI independently.
+- [x] Added `TestInterpreterExecutionBudgetExhaustionCleansPendingWorkAndRestoresContext` to existing `vm/vm_test.go`.
+- [x] Assertions cover exact retained operands, exact consumed/remaining budget, cleared execution backing slots, caller-owned execution stack identity/sentinel, and repeat Execute behavior after exhaustion.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection, no pass claimed.
+- [x] CI checked for test commit `f7ce056eec554e154eacd717b469af1db7b9888c`; workflow/status result recorded separately below.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-budget-exhaustion-cleanup-increment-594.md`.
+- Test commit: `f7ce056eec554e154eacd717b469af1db7b9888c`.
