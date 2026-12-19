@@ -5019,3 +5019,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 无生产代码修改；测试提交 `cfc724f5f4d5acfc5952a0dcc78f4735c55063be`。
 - [ ] 执行 gofmt、`go test ./parser`、`go test ./...`；暂无执行结果，不宣称通过。
 - [ ] 检查本批 Go CI / Runner Diagnostic jobs 和日志。
+
+
+## Increment 1124 — 零长度重叠 byte 视图跨 Token / BOS 根快照
+- **状态：回归测试已提交；CI 与实际执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-zero-length-overlapping-byte-views-increment-1124.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestNewPreservesZeroLengthOverlappingByteViewsAcrossTokenAndBOSRoots`，未新增测试文件。
+- [x] 覆盖不同偏移、len=0、cap>0 的 byte 视图，分别从普通 Token 和 BOS 对象 payload 进入 Parser 快照。
+- [x] 验证容量尾部重叠地址、len/cap、调用方存储隔离、调用方修改隔离及快照内部共享修改。
+- [ ] 执行 gofmt、`go test ./parser` 和 `go test ./...`；当前没有可用的实际执行结果，不宣称通过。
+- [ ] 检查 Go CI / Runner Diagnostic 的 job 与日志。
+- 测试提交：`2ea4b873f5ef314ad266da80f5547ff98ff24e49`。
