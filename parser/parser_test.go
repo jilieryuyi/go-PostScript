@@ -23746,9 +23746,13 @@ func FuzzParserBOSEmptyArrayReferenceBoundariesPreserveMetadata(f *testing.F) {
 			}}
 			path := map[int]bool{91: true}
 			_, err := binaryObjectNode(invalidSequence, 0, path, 1, position, position, 8)
+			wantMessage := "binary array reference is outside sequence"
+			if invalidOffset < 0 {
+				wantMessage = "binary array reference has negative offset or length"
+			}
 			syntaxErr, ok := err.(*SyntaxError)
-			if !ok || syntaxErr.Message != "binary array reference is outside sequence" {
-				t.Errorf("invalid empty offset %d error = %#v, want out-of-sequence SyntaxError", invalidOffset, err)
+			if !ok || syntaxErr.Message != wantMessage {
+				t.Errorf("invalid empty offset %d error = %#v, want %q", invalidOffset, err, wantMessage)
 			}
 			if ok && syntaxErr.Position != position {
 				t.Errorf("invalid empty offset %d position = %+v, want %+v", invalidOffset, syntaxErr.Position, position)
@@ -23833,9 +23837,6 @@ func FuzzParserBOSEmptyReferenceFailureAtomicity(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
-		if negativeOffset {
-			wantMessage = "binary array reference has negative offset or length"
-		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != start {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, start)
 		}
@@ -23921,7 +23922,8 @@ func FuzzParserNestedArrayBOSErrorRollback(f *testing.F) {
 			Start: bosStart, End: bosEnd,
 		})
 		for i := nestedDepth - 1; i >= 0; i-- {
-			position := lexer.Position{Offset: 300 + i, Line: 13, Column: 1 + i}
+			streamIndex := nestedDepth - 1 - i
+			position := lexer.Position{Offset: 300 + streamIndex, Line: 13, Column: 1 + streamIndex}
 			tokens = append(tokens, lexer.Token{Kind: lexer.ArrayEnd, Text: "]", Start: position, End: position})
 		}
 		eof := lexer.Position{Offset: 400, Line: 14, Column: 1}
@@ -23937,9 +23939,6 @@ func FuzzParserNestedArrayBOSErrorRollback(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
-		if negativeOffset {
-			wantMessage = "binary array reference has negative offset or length"
-		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
 		}
@@ -24025,7 +24024,8 @@ func FuzzParserNestedProcedureBOSErrorRollback(f *testing.F) {
 			Start: bosStart, End: bosEnd,
 		})
 		for i := nestedDepth - 1; i >= 0; i-- {
-			position := lexer.Position{Offset: 700 + i, Line: 23, Column: 1 + i}
+			streamIndex := nestedDepth - 1 - i
+			position := lexer.Position{Offset: 700 + streamIndex, Line: 23, Column: 1 + streamIndex}
 			tokens = append(tokens, lexer.Token{Kind: lexer.ProcedureEnd, Text: "}", Start: position, End: position})
 		}
 		eof := lexer.Position{Offset: 800, Line: 24, Column: 1}
@@ -24041,9 +24041,6 @@ func FuzzParserNestedProcedureBOSErrorRollback(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
-		if negativeOffset {
-			wantMessage = "binary array reference has negative offset or length"
-		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
 		}
@@ -24116,8 +24113,8 @@ func FuzzParserNestedDictionaryBOSErrorRollback(f *testing.F) {
 			})
 		}
 		for i := 0; i < nestedDepth; i++ {
-			start := lexer.Position{Offset: 900 + i, Line: 28, Column: 1 + i}
-			end := lexer.Position{Offset: 902 + i, Line: 28, Column: 3 + i}
+			start := lexer.Position{Offset: 900 + i*3, Line: 28, Column: 1 + i*3}
+			end := lexer.Position{Offset: 902 + i*3, Line: 28, Column: 3 + i*3}
 			tokens = append(tokens, lexer.Token{Kind: lexer.DictionaryStart, Text: "<<", Start: start, End: end})
 		}
 
@@ -24129,7 +24126,8 @@ func FuzzParserNestedDictionaryBOSErrorRollback(f *testing.F) {
 			Start: bosStart, End: bosEnd,
 		})
 		for i := nestedDepth - 1; i >= 0; i-- {
-			position := lexer.Position{Offset: 1100 + i, Line: 33, Column: 1 + i}
+			streamIndex := nestedDepth - 1 - i
+			position := lexer.Position{Offset: 1100 + streamIndex, Line: 33, Column: 1 + streamIndex}
 			tokens = append(tokens, lexer.Token{Kind: lexer.DictionaryEnd, Text: ">>", Start: position, End: position})
 		}
 		eof := lexer.Position{Offset: 1200, Line: 34, Column: 1}
@@ -24145,9 +24143,6 @@ func FuzzParserNestedDictionaryBOSErrorRollback(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
-		if negativeOffset {
-			wantMessage = "binary array reference has negative offset or length"
-		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
 		}
@@ -24244,7 +24239,8 @@ func FuzzParserMixedCompositeBOSErrorRollback(f *testing.F) {
 		})
 		for i := len(wrappers) - 1; i >= 0; i-- {
 			wrapper := wrappers[i]
-			position := lexer.Position{Offset: 1600 + i*3, Line: 43, Column: 1 + i*3}
+			streamIndex := len(wrappers) - 1 - i
+			position := lexer.Position{Offset: 1600 + streamIndex*3, Line: 43, Column: 1 + streamIndex*3}
 			tokens = append(tokens, lexer.Token{Kind: closeKinds[wrapper], Text: closeTexts[wrapper], Start: position, End: position})
 		}
 		eof := lexer.Position{Offset: 1800, Line: 44, Column: 1}
@@ -24260,9 +24256,6 @@ func FuzzParserMixedCompositeBOSErrorRollback(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
-		if negativeOffset {
-			wantMessage = "binary array reference has negative offset or length"
-		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
 		}
@@ -24311,21 +24304,21 @@ func FuzzParserBOSOrdinaryTokenInterleaving(f *testing.F) {
 
 		tokens := make([]lexer.Token, 0, prefixCount+validBOSCount*2+3)
 		for i := 0; i < prefixCount; i++ {
-			position := lexer.Position{Offset: 10 + i, Line: 2, Column: 1 + i}
+			position := lexer.Position{Offset: 10 + i, Line: 1, Column: 11 + i}
 			tokens = append(tokens, lexer.Token{
 				Kind: lexer.Integer, Text: fmt.Sprint(i), Value: int64(i),
 				Start: position, End: position,
 			})
 		}
 		for i := 0; i < validBOSCount; i++ {
-			start := lexer.Position{Offset: 100 + i*20, Line: 5 + i, Column: 3}
-			end := lexer.Position{Offset: 110 + i*20, Line: 5 + i, Column: 13}
+			start := lexer.Position{Offset: 100 + i*30, Line: 1, Column: 101 + i*30}
+			end := lexer.Position{Offset: 110 + i*30, Line: 1, Column: 111 + i*30}
 			tokens = append(tokens, lexer.Token{
 				Kind: lexer.BinaryObjectSequence, Text: "BOS-valid",
 				Value: &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 0}}},
 				Start: start, End: end,
 			})
-			ordinaryPosition := lexer.Position{Offset: 120 + i*20, Line: 5 + i, Column: 23}
+			ordinaryPosition := lexer.Position{Offset: 120 + i*30, Line: 1, Column: 121 + i*30}
 			tokens = append(tokens, lexer.Token{
 				Kind: lexer.Name, Text: fmt.Sprintf("ordinary%d", i), Value: fmt.Sprintf("ordinary%d", i),
 				Start: ordinaryPosition, End: ordinaryPosition,
@@ -24344,20 +24337,20 @@ func FuzzParserBOSOrdinaryTokenInterleaving(f *testing.F) {
 			Type: 9, Length: 0,
 			Value: lexer.BinaryArrayReference{Offset: offset, Length: 0},
 		}
-		bosStart := lexer.Position{Offset: 500, Line: 20, Column: 5}
-		bosEnd := lexer.Position{Offset: 540, Line: 20, Column: 45}
+		bosStart := lexer.Position{Offset: 500, Line: 1, Column: 501}
+		bosEnd := lexer.Position{Offset: 540, Line: 1, Column: 541}
 		failingBOSIndex := len(tokens)
 		tokens = append(tokens, lexer.Token{
 			Kind: lexer.BinaryObjectSequence, Text: "BOS-invalid",
 			Value: &lexer.BinaryObjectSequenceData{TopLevelCount: objectCount, Objects: objects},
 			Start: bosStart, End: bosEnd,
 		})
-		trailingPosition := lexer.Position{Offset: 600, Line: 21, Column: 1}
+		trailingPosition := lexer.Position{Offset: 600, Line: 1, Column: 601}
 		tokens = append(tokens, lexer.Token{
 			Kind: lexer.Integer, Text: "999", Value: int64(999),
 			Start: trailingPosition, End: trailingPosition,
 		})
-		eof := lexer.Position{Offset: 700, Line: 22, Column: 1}
+		eof := lexer.Position{Offset: 700, Line: 1, Column: 701}
 		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
 
 		p := New(tokens)
@@ -24370,9 +24363,6 @@ func FuzzParserBOSOrdinaryTokenInterleaving(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
-		if negativeOffset {
-			wantMessage = "binary array reference has negative offset or length"
-		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
 		}
