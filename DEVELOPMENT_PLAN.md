@@ -3562,3 +3562,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept the regression in `parser/parser_test.go`; no production code or new test files.
 - [ ] Focused Parser test and fresh Go CI validation pending.
 - Test-only commit: `6ada3db3fb4a052d1791ee7bceeffd3fafcbfa94`.
+
+
+
+### 2026-12-20 — Increment 1007: Parser EOF source-metadata validation
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-eof-source-metadata-increment-1007.md`.
+- [x] Add a zero-width EOF with a negative byte offset and assert source-span rejection.
+- [x] Add an EOF with partial line/column coordinates and assert coordinate rejection.
+- [x] Keep both cases in the existing `parser/parser_test.go`; no production code and no new test file.
+- [ ] Execute gofmt, focused Parser tests, full tests, race, fuzz, Vet, and coverage; unavailable through the current GitHub connection, no pass claimed.
+- [ ] CI: new workflow lookup for test commit `0e5497ee993056419f07cf112af989fcd415c38e` returned no run records. Prior Go CI #3063 (`50509516544`) exposes zero jobs; Runner Diagnostic #2677 (`50509516418`) has one queued job without logs/steps. No test evidence.
+- Test commit: `0e5497ee993056419f07cf112af989fcd415c38e`.
