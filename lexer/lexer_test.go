@@ -7509,6 +7509,70 @@ func TestLexBOSRepeatedSystemNameResolutionIsPerObject(t *testing.T) {
 	}
 }
 
+func TestLexStandaloneBinaryRealIEEE754Boundaries(t *testing.T) {
+	encodings := []struct {
+		name string
+		code byte
+		put  func([]byte, uint32)
+	}{
+		{"big-endian", 138, func(dst []byte, bits uint32) { binary.BigEndian.PutUint32(dst, bits) }},
+		{"little-endian", 139, func(dst []byte, bits uint32) { binary.LittleEndian.PutUint32(dst, bits) }},
+		{"native-endian", 140, func(dst []byte, bits uint32) { binary.NativeEndian.PutUint32(dst, bits) }},
+	}
+	patterns := []struct {
+		name string
+		bits uint32
+		check func(float64) bool
+	}{
+		{"positive-zero", 0x00000000, func(v float64) bool { return v == 0 && !math.Signbit(v) }},
+		{"negative-zero", 0x80000000, func(v float64) bool { return v == 0 && math.Signbit(v) }},
+		{"positive-infinity", 0x7f800000, func(v float64) bool { return math.IsInf(v, 1) }},
+		{"negative-infinity", 0xff800000, func(v float64) bool { return math.IsInf(v, -1) }},
+		{"quiet-nan", 0x7fc12345, math.IsNaN},
+		{"minimum-positive-subnormal", 0x00000001, func(v float64) bool { return v == float64(math.Float32frombits(0x00000001)) }},
+		{"maximum-positive-subnormal", 0x007fffff, func(v float64) bool { return v == float64(math.Float32frombits(0x007fffff)) }},
+		{"minimum-positive-normal", 0x00800000, func(v float64) bool { return v == float64(math.Float32frombits(0x00800000)) }},
+		{"minimum-negative-subnormal", 0x80000001, func(v float64) bool { return v == float64(math.Float32frombits(0x80000001)) }},
+		{"next-after-one", 0x3f800001, func(v float64) bool { return v == float64(math.Float32frombits(0x3f800001)) }},
+		{"maximum-finite", 0x7f7fffff, func(v float64) bool { return v == float64(math.Float32frombits(0x7f7fffff)) }},
+		{"negative-maximum-finite", 0xff7fffff, func(v float64) bool { return v == float64(math.Float32frombits(0xff7fffff)) }},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, pattern := range patterns {
+				t.Run(pattern.name, func(t *testing.T) {
+					payload := make([]byte, 4)
+					encoding.put(payload, pattern.bits)
+					source := append([]byte{encoding.code}, payload...)
+					source = append(source, ' ', '4', '2')
+
+					tokens, err := New(source).All()
+					if err != nil {
+						t.Fatalf("decode standalone Real bits %#08x: %v", pattern.bits, err)
+					}
+					if len(tokens) != 3 || tokens[0].Kind != Real || tokens[1].Kind != Integer || tokens[2].Kind != EOF {
+						t.Fatalf("tokens = %#v, want Real, Integer, EOF", tokens)
+					}
+					got, ok := tokens[0].Value.(float64)
+					if !ok {
+						t.Fatalf("Real value = %#v (%T), want float64", tokens[0].Value, tokens[0].Value)
+					}
+					if !pattern.check(got) {
+						t.Errorf("decoded bits %#08x as %.17g (signbit=%t)", pattern.bits, got, math.Signbit(got))
+					}
+					if tokens[0].Start.Offset != 0 || tokens[0].End.Offset != 5 {
+						t.Errorf("Real span = %d..%d, want 0..5", tokens[0].Start.Offset, tokens[0].End.Offset)
+					}
+					if tokens[1].Value != int64(42) || tokens[1].Start.Offset != 6 {
+						t.Errorf("following token = %#v, want integer 42 at offset 6", tokens[1])
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRealIEEE754BitPatterns(t *testing.T) {
 	encodings := []struct {
 		name   string
