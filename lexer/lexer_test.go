@@ -4650,9 +4650,11 @@ func TestLexBinaryObjectSequenceRejectsMalformedRecordFields(t *testing.T) {
 	}
 
 	t.Run("non-zero-unused-tag-byte", func(t *testing.T) {
-		record := bosObject(1, 0, 7, false)
-		record[1] = 1
-		_, err := New(bosNormal(128, 1, record, false)).All()
+		first := bosObject(1, 0, 7, false)
+		second := bosObject(1, 0, 8, false)
+		second[1] = 1 // Only the first record may carry the sequence tag.
+		payload := append(first, second...)
+		_, err := New(bosNormal(128, 1, payload, false)).All()
 		if err == nil || !strings.Contains(err.Error(), "non-zero unused tag byte") {
 			t.Fatalf("error = %v, want non-zero unused tag byte", err)
 		}
@@ -4670,8 +4672,8 @@ func TestLexBinaryObjectSequenceRejectsMalformedHeaders(t *testing.T) {
 		{name: "zero-extended-top-level-count", source: []byte{128, 0, 0, 0, 0, 0, 0, 8}, wantMessage: "top-level object count must be non-zero"},
 		{name: "normal-size-smaller-than-header", source: []byte{128, 1, 0, 3}, wantMessage: "sequence length is smaller than its header"},
 		{name: "truncated-normal-payload", source: []byte{128, 1, 0, 12, 1, 0, 0, 0}, wantMessage: "truncated sequence payload"},
-		{name: "extended-size-exceeds-input", source: []byte{128, 0, 0, 0, 0, 0, 0, 20}, wantMessage: "extended sequence length exceeds input size"},
-		{name: "extended-size-smaller-than-header", source: []byte{128, 0, 0, 0, 1, 0, 0, 7}, wantMessage: "sequence length is smaller than its header"},
+		{name: "extended-size-exceeds-input", source: []byte{128, 0, 0, 1, 0, 0, 0, 20}, wantMessage: "extended sequence length exceeds input size"},
+		{name: "extended-size-smaller-than-header", source: []byte{128, 0, 0, 1, 0, 0, 0, 7}, wantMessage: "sequence length is smaller than its header"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
