@@ -5311,3 +5311,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Test commit: `635776241bd72980f326e24ffdc80c510480d7c3`.
 
 - CI snapshot for test commit `635776241bd72980f326e24ffdc80c510480d7c3`: Go CI run `50539414933` is pending with no jobs allocated; Runner Diagnostic run `50539415042` is queued with job `155943604525` not started. Combined commit status reports no checks. Previous Increment 1144 Go CI run `50539241841` remains pending with no jobs; its Runner Diagnostic run `50539241784` remains queued (job `155943054908` not started). No formatting or test execution evidence is available; do not mark validation passed.
+
+
+## Increment 1146 — Parser adjacent []byte capacity views
+- [x] Regression committed to existing `parser/parser_test.go`; no new test file or production changes.
+- [x] Verifies adjacent byte ranges remain separate, true overlaps remain shared, both Token orders preserve capacity-tail bytes and caller isolation.
+- [ ] gofmt, focused tests, and full Go suite not yet executed/verified.
+- [ ] Current-head Go CI and Runner Diagnostic pending.
+- Plan: `docs/plans/2026-12-20-parser-adjacent-byte-capacity-views-increment-1146.md`.
+- Test commit: `ee5aeb99fbe5592d53fbdf2d5477c214230e9434`.
