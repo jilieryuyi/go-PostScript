@@ -2178,3 +2178,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Execute gofmt, focused/parser/full tests, race, and vet; runtime verification pending.
 - Plan: `docs/plans/2026-12-19-parser-parse-failure-cache-invariants-increment-759.md`.
+
+- CI result: Go CI #2585 and Runner Diagnostic #2199 failed; both jobs returned `steps=null` and `logs_url=null`, with no actionable diagnostic. CI failure does not block development.
