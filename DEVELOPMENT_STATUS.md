@@ -3941,3 +3941,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for corrected test commit `2e093daa45cc3d18ade5bf5b813fa5b39c4c2b99`: no workflow run currently returned. Previous Go CI #3102 (`50514825579`) is pending with zero jobs; Runner Diagnostic #2716 (`50514825549`) is queued. No logs/test output available.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-recovery-increment-1033.md`.
 - Test commits: `abd0e1e70ac83487428611fa3aab8d22c9341f8f` (initial regression), `8210bcced2fe4dfd08513353e41b89e1423c28e8` (source fixture correction), and `2e093daa45cc3d18ade5bf5b813fa5b39c4c2b99` (Form Feed assertion correction).
+
+
+## Increment 1034 — Repeated source recovery across composite kinds
+- [x] Added `TestRepeatedSourceRecoveryAcrossCompositeKinds` to existing `parser/parser_test.go`; no new test file and no production change.
+- [x] Covers a valid Array, malformed nested Array → Procedure → Dictionary with an FF-terminated comment and mismatched Array closer, a valid Procedure, malformed Dictionary → Procedure with an FF-terminated comment and mismatched Dictionary closer, then valid Array and Dictionary roots.
+- [x] Asserts two actual Form Feed bytes, first offending closer diagnostic positions, deterministic repeated failures, cursor rollback and depth zero, explicit caller-directed skip using a matching-opener stack, subsequent AST contents, and final EOF.
+- [ ] gofmt and focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no local Go execution runner is exposed by the current GitHub editing connection.
+- CI for test commit `df2297fe8d215b68d44fc668a3fa3bbb0c0aa9aa`: no workflow run is currently returned. No test logs are available and no pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-repeated-source-recovery-increment-1034.md`.
+- Test commits: `a6a2f892647ce9660835e5443fc38f2bb03f8720` (initial test), `e724078b6ff530b16dbb1fd5b4817e35eee274d6` and `019f000248b0c5cb547acfcffd0b9d3fb84f2617` (fixture/stack recovery refinements), `c2ef413f6a39a17f421e047b96b940eaaca42b0a` and `8db7ad98712b5c226aeebb2abb92c57fd56d0952` (distinct recovery cases), `889227a868dc7f32d2e31b1b9b7b22dae4d00290` and `df2297fe8d215b68d44fc668a3fa3bbb0c0aa9aa` (diagnostic position assertions and correction).
