@@ -2224,6 +2224,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 796: Overlapping BOS object-table views with cross-sequence cycles
 - [x] Plan archived at `docs/plans/2026-12-19-parser-overlapping-bos-views-cycles-increment-796.md`.
-- [ ] Implementation pending in existing `parser/parser_test.go`.
-- [ ] Runtime validation pending; no tests claimed as run.
-- [ ] CI outcome pending.
+- [x] Added `FuzzParserOverlappingBOSObjectViewsPreserveCrossCycles` to existing `parser/parser_test.go`; no new test file.
+- [ ] Runtime validation pending; Go 1.23.2 is available but repository clone failed due to github.com DNS resolution, so no tests were run.
+- [x] CI checked: Go CI and Runner Diagnostic failed; steps empty and logs unavailable (BlobNotFound), root cause unknown.
