@@ -3444,3 +3444,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Package tests, race, and 100% coverage gates still fail; semantic issues remain.
 - [ ] Go CI #2870 pending.
 - Plan: `docs/plans/2026-12-19-ci-formatting-and-package-compile-repair-increment-938.md`.
+
+
+## 2026-12-19 — Increment 939: Parser diagnostics and span fixtures
+
+- [x] Unified unknown-token-kind diagnostics.
+- [x] Corrected mismatched-closer fixture spans.
+- [ ] CI #2874 pending; broader Parser/BOS and Lexer failures remain.
+- [ ] Local Go tests not executed.
+- Plan: `docs/plans/2026-12-19-parser-diagnostics-and-span-fixtures-increment-939.md`.
