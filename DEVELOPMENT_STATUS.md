@@ -1854,3 +1854,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI result remains to be reviewed independently.
 
 - Increment 744 CI: Go CI #2566 and Runner Diagnostic #2180 failed for test commit 92fd620. Job steps/log URLs were null and log downloads returned BlobNotFound (404); root cause unknown. No local Go validation is claimed.
+
+## 2026-12-19 — Increment 745: mixed graph snapshot invariance under Token root order
+- [x] Added forward/reverse root-order regression for one mixed cyclic []any/BOS graph with shared []byte payload.
+- [x] Verified container/BOS cycle edges and byte alias topology are preserved in both snapshots.
+- [x] Verified each snapshot is isolated from the other and caller-owned storage while retaining internal alias propagation.
+- [x] Reused parser/parser_test.go; no additional test file or production code change.
+- [ ] gofmt, focused test, go test ./parser, full tests, race, vet, and coverage not executed; no pass is claimed.
+- [ ] CI result remains to be reviewed independently.
