@@ -22443,8 +22443,8 @@ func (parserPanicError) Error() string {
 // reporting does not call arbitrary Stringer or error methods on panic values.
 func TestResolverPanicErrorFormattingDoesNotInvokePayloadMethods(t *testing.T) {
 	tests := []struct {
-		name  string
-		value any
+		name     string
+		value    any
 		typeName string
 	}{
 		{name: "Stringer", value: parserPanicStringer{}, typeName: "parserPanicStringer"},
@@ -33925,7 +33925,7 @@ func TestParsePreservesSyntheticTokensBetweenPositionedTokens(t *testing.T) {
 	tokens := []lexer.Token{
 		{Kind: lexer.Integer, Value: int64(10), Start: start, End: middle},
 		{Kind: lexer.Integer, Value: int64(20)}, // synthetic: no source metadata
-		{Kind: lexer.Name, Value: "synthetic"}, // another synthetic token
+		{Kind: lexer.Name, Value: "synthetic"},  // another synthetic token
 		{Kind: lexer.Integer, Value: int64(30), Start: middle, End: end},
 		{Kind: lexer.EOF, Start: end, End: end},
 	}
@@ -34286,15 +34286,15 @@ func TestParserValidationHelperContracts(t *testing.T) {
 			wantPosition lexer.Position
 		}{
 			{
-				name: "empty stream",
+				name:        "empty stream",
 				wantMessage: "token stream is missing EOF",
 			},
 			{
-				name: "EOF-only stream",
+				name:   "EOF-only stream",
 				tokens: []lexer.Token{eofAt(lexer.Position{})},
 			},
 			{
-				name: "accept synthetic stream",
+				name:   "accept synthetic stream",
 				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1)}, eofAt(lexer.Position{})},
 			},
 			{
@@ -34321,94 +34321,94 @@ func TestParserValidationHelperContracts(t *testing.T) {
 					{Kind: lexer.Integer, Value: int64(3), Start: position1, End: position2},
 					eofAt(position2),
 				},
-				wantMessage: "overlapping or out-of-order token source span",
+				wantMessage:  "overlapping or out-of-order token source span",
 				wantPosition: position1,
 			},
 			{
-				name: "missing EOF",
-				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position0, End: position1}},
+				name:        "missing EOF",
+				tokens:      []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position0, End: position1}},
 				wantMessage: "token stream is missing EOF", wantPosition: position1,
 			},
 			{
-				name: "token after EOF",
-				tokens: []lexer.Token{eofAt(position0), {Kind: lexer.Integer, Value: int64(1)}},
+				name:        "token after EOF",
+				tokens:      []lexer.Token{eofAt(position0), {Kind: lexer.Integer, Value: int64(1)}},
 				wantMessage: "tokens found after EOF", wantPosition: position0,
 			},
 			{
-				name: "non-zero-width EOF",
-				tokens: []lexer.Token{{Kind: lexer.EOF, Start: position0, End: position1}},
+				name:        "non-zero-width EOF",
+				tokens:      []lexer.Token{{Kind: lexer.EOF, Start: position0, End: position1}},
 				wantMessage: "EOF token must have zero-width span", wantPosition: position0,
 			},
 			{
-				name: "malformed EOF payload",
-				tokens: []lexer.Token{{Kind: lexer.EOF, Value: int64(1)}},
+				name:        "malformed EOF payload",
+				tokens:      []lexer.Token{{Kind: lexer.EOF, Value: int64(1)}},
 				wantMessage: "invalid EOF token payload: int64",
 			},
 			{
-				name: "EOF source span precedes malformed payload",
-				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: -1}, Value: int64(1)}},
-				wantMessage: "invalid token source span",
+				name:         "EOF source span precedes malformed payload",
+				tokens:       []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: -1}, Value: int64(1)}},
+				wantMessage:  "invalid token source span",
 				wantPosition: lexer.Position{Offset: -1},
 			},
 			{
-				name: "EOF coordinates precede malformed payload",
-				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: 1, Line: 1}, End: lexer.Position{Offset: 1, Line: 1}, Value: int64(1)}},
-				wantMessage: "invalid token source coordinates: line 1, column 0",
+				name:         "EOF coordinates precede malformed payload",
+				tokens:       []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: 1, Line: 1}, End: lexer.Position{Offset: 1, Line: 1}, Value: int64(1)}},
+				wantMessage:  "invalid token source coordinates: line 1, column 0",
 				wantPosition: lexer.Position{Offset: 1, Line: 1},
 			},
 			{
-				name: "EOF width precedes malformed payload",
-				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: 0}, End: lexer.Position{Offset: 1}, Value: int64(1)}},
-				wantMessage: "EOF token must have zero-width span",
+				name:         "EOF width precedes malformed payload",
+				tokens:       []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: 0}, End: lexer.Position{Offset: 1}, Value: int64(1)}},
+				wantMessage:  "EOF token must have zero-width span",
 				wantPosition: lexer.Position{Offset: 0},
 			},
 			{
-				name: "negative zero-width EOF source span",
-				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: -1}}},
-				wantMessage: "invalid token source span",
+				name:         "negative zero-width EOF source span",
+				tokens:       []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: -1}}},
+				wantMessage:  "invalid token source span",
 				wantPosition: lexer.Position{Offset: -1},
 			},
 			{
-				name: "partial EOF source coordinates",
-				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: 1, Line: 1}, End: lexer.Position{Offset: 1, Line: 1}}},
-				wantMessage: "invalid token source coordinates: line 1, column 0",
+				name:         "partial EOF source coordinates",
+				tokens:       []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: 1, Line: 1}, End: lexer.Position{Offset: 1, Line: 1}}},
+				wantMessage:  "invalid token source coordinates: line 1, column 0",
 				wantPosition: lexer.Position{Offset: 1, Line: 1},
 			},
 			{
-				name: "unknown token kind",
-				tokens: []lexer.Token{{Kind: lexer.Kind(255)}, eofAt(lexer.Position{})},
+				name:        "unknown token kind",
+				tokens:      []lexer.Token{{Kind: lexer.Kind(255)}, eofAt(lexer.Position{})},
 				wantMessage: "unknown token kind 255",
 			},
 			{
-				name: "negative source span",
-				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: 0}}, eofAt(lexer.Position{})},
+				name:        "negative source span",
+				tokens:      []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: 0}}, eofAt(lexer.Position{})},
 				wantMessage: "invalid token source span",
 			},
 			{
-				name: "partial start coordinates",
-				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Line: 1}, End: lexer.Position{}}, eofAt(lexer.Position{})},
-				wantMessage: "invalid token source coordinates: line 1, column 0",
+				name:         "partial start coordinates",
+				tokens:       []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Line: 1}, End: lexer.Position{}}, eofAt(lexer.Position{})},
+				wantMessage:  "invalid token source coordinates: line 1, column 0",
 				wantPosition: lexer.Position{Line: 1},
 			},
 			{
-				name: "partial end coordinates",
-				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position0, End: lexer.Position{Offset: 1, Column: 1}}, eofAt(lexer.Position{Offset: 1, Column: 1})},
-				wantMessage: "invalid token source coordinates: line 0, column 1",
+				name:         "partial end coordinates",
+				tokens:       []lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: position0, End: lexer.Position{Offset: 1, Column: 1}}, eofAt(lexer.Position{Offset: 1, Column: 1})},
+				wantMessage:  "invalid token source coordinates: line 0, column 1",
 				wantPosition: lexer.Position{Offset: 1, Column: 1},
 			},
 			{
-				name: "malformed structural payload",
-				tokens: []lexer.Token{{Kind: lexer.ArrayStart, Value: true}, eofAt(lexer.Position{})},
+				name:        "malformed structural payload",
+				tokens:      []lexer.Token{{Kind: lexer.ArrayStart, Value: true}, eofAt(lexer.Position{})},
 				wantMessage: "invalid [ token payload: bool",
 			},
 			{
-				name: "malformed atom payload",
-				tokens: []lexer.Token{{Kind: lexer.Integer, Value: "1"}, eofAt(lexer.Position{})},
+				name:        "malformed atom payload",
+				tokens:      []lexer.Token{{Kind: lexer.Integer, Value: "1"}, eofAt(lexer.Position{})},
 				wantMessage: "invalid integer token payload: string",
 			},
 			{
-				name: "malformed homogeneous number array",
-				tokens: []lexer.Token{{Kind: lexer.HomogeneousNumberArray, Value: []any{int(1)}}, eofAt(lexer.Position{})},
+				name:        "malformed homogeneous number array",
+				tokens:      []lexer.Token{{Kind: lexer.HomogeneousNumberArray, Value: []any{int(1)}}, eofAt(lexer.Position{})},
 				wantMessage: "invalid homogeneous number array element",
 			},
 			{
@@ -34418,7 +34418,7 @@ func TestParserValidationHelperContracts(t *testing.T) {
 					{Kind: lexer.Integer, Value: int64(2), Start: position1, End: position2},
 					eofAt(position2),
 				},
-				wantMessage: "overlapping or out-of-order token source span",
+				wantMessage:  "overlapping or out-of-order token source span",
 				wantPosition: position1,
 			},
 			{
@@ -34427,7 +34427,7 @@ func TestParserValidationHelperContracts(t *testing.T) {
 					{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: 0, Line: 1, Column: 2}, End: lexer.Position{Offset: 1, Line: 1, Column: 1}},
 					eofAt(lexer.Position{Offset: 1, Line: 1, Column: 1}),
 				},
-				wantMessage: "token source coordinates move backward",
+				wantMessage:  "token source coordinates move backward",
 				wantPosition: lexer.Position{Offset: 1, Line: 1, Column: 1},
 			},
 			{
@@ -34437,7 +34437,7 @@ func TestParserValidationHelperContracts(t *testing.T) {
 					{Kind: lexer.Integer, Value: int64(2), Start: lexer.Position{Offset: 2, Line: 1, Column: 2}, End: position2},
 					eofAt(position2),
 				},
-				wantMessage: "token source coordinates move backward",
+				wantMessage:  "token source coordinates move backward",
 				wantPosition: lexer.Position{Offset: 2, Line: 1, Column: 2},
 			},
 			{
@@ -34446,7 +34446,7 @@ func TestParserValidationHelperContracts(t *testing.T) {
 					{Kind: lexer.Integer, Value: int64(1), Start: position0, End: lexer.Position{Offset: 2, Line: 1, Column: 2}},
 					eofAt(lexer.Position{Offset: 2, Line: 1, Column: 2}),
 				},
-				wantMessage: "byte offset delta 2 does not match same-line column delta 1",
+				wantMessage:  "byte offset delta 2 does not match same-line column delta 1",
 				wantPosition: lexer.Position{Offset: 2, Line: 1, Column: 2},
 			},
 			{
@@ -34456,7 +34456,7 @@ func TestParserValidationHelperContracts(t *testing.T) {
 					{Kind: lexer.Integer, Value: int64(2), Start: lexer.Position{Offset: 2, Line: 1, Column: 4}, End: lexer.Position{Offset: 3, Line: 1, Column: 5}},
 					eofAt(lexer.Position{Offset: 3, Line: 1, Column: 5}),
 				},
-				wantMessage: "byte offset delta 1 does not match same-line column delta 2",
+				wantMessage:  "byte offset delta 1 does not match same-line column delta 2",
 				wantPosition: lexer.Position{Offset: 2, Line: 1, Column: 4},
 			},
 		}
@@ -34675,8 +34675,6 @@ func TestParserValidationHelperContracts(t *testing.T) {
 	})
 }
 
-
-
 // TestParsePreservesCommentAndMixedNewlinePositions verifies that PostScript
 // line comments ending in CR, LF, and CRLF do not disturb subsequent token
 // spans, AST preservation, or the EOF location after a trailing comment.
@@ -34727,15 +34725,14 @@ func TestParsePreservesCommentAndMixedNewlinePositions(t *testing.T) {
 	}
 }
 
-
 // TestParseAcceptsEmptyAndCommentOnlySources verifies that sources which
 // contain no PostScript objects still produce a valid empty Program and that
 // the sole EOF token retains the exact source-end coordinates.
 func TestParseAcceptsEmptyAndCommentOnlySources(t *testing.T) {
 	tests := []struct {
-		name     string
-		source   string
-		eof      lexer.Position
+		name   string
+		source string
+		eof    lexer.Position
 	}{
 		{name: "empty", source: "", eof: lexer.Position{Offset: 0, Line: 1, Column: 1}},
 		{name: "whitespace only", source: " \t\f", eof: lexer.Position{Offset: 3, Line: 1, Column: 4}},
@@ -34773,7 +34770,6 @@ func TestParseAcceptsEmptyAndCommentOnlySources(t *testing.T) {
 	}
 }
 
-
 // TestParsePreservesFormFeedCommentBoundary verifies that Form Feed terminates
 // a PostScript comment, separates adjacent roots, and preserves byte-oriented
 // token and AST positions through a trailing comment.
@@ -34800,7 +34796,7 @@ func TestParsePreservesFormFeedCommentBoundary(t *testing.T) {
 			end:   lexer.Position{Offset: 12, Line: 1, Column: 13},
 		},
 		{
-			kind: lexer.EOF,
+			kind:  lexer.EOF,
 			start: lexer.Position{Offset: 22, Line: 1, Column: 23},
 			end:   lexer.Position{Offset: 22, Line: 1, Column: 23},
 		},
@@ -34834,7 +34830,6 @@ func TestParsePreservesFormFeedCommentBoundary(t *testing.T) {
 	}
 }
 
-
 // TestParsePreservesFormFeedCommentInsideComposite verifies that a Form Feed
 // comment terminator inside an Array does not consume the following operand or
 // disturb the closing delimiter and subsequent top-level roots.
@@ -34851,7 +34846,7 @@ func TestParsePreservesFormFeedCommentInsideComposite(t *testing.T) {
 		start, end lexer.Position
 	}{
 		{
-			kind: lexer.ArrayStart,
+			kind:  lexer.ArrayStart,
 			start: lexer.Position{Offset: 0, Line: 1, Column: 1},
 			end:   lexer.Position{Offset: 1, Line: 1, Column: 2},
 		},
@@ -34866,7 +34861,7 @@ func TestParsePreservesFormFeedCommentInsideComposite(t *testing.T) {
 			end:   lexer.Position{Offset: 13, Line: 1, Column: 14},
 		},
 		{
-			kind: lexer.ArrayEnd,
+			kind:  lexer.ArrayEnd,
 			start: lexer.Position{Offset: 13, Line: 1, Column: 14},
 			end:   lexer.Position{Offset: 14, Line: 1, Column: 15},
 		},
@@ -34876,7 +34871,7 @@ func TestParsePreservesFormFeedCommentInsideComposite(t *testing.T) {
 			end:   lexer.Position{Offset: 16, Line: 1, Column: 17},
 		},
 		{
-			kind: lexer.EOF,
+			kind:  lexer.EOF,
 			start: lexer.Position{Offset: 16, Line: 1, Column: 17},
 			end:   lexer.Position{Offset: 16, Line: 1, Column: 17},
 		},
@@ -34921,18 +34916,17 @@ func TestParsePreservesFormFeedCommentInsideComposite(t *testing.T) {
 	}
 }
 
-
 // TestParsePreservesFormFeedCommentsInsideDictionaryAndProcedure checks that
 // Form Feed terminates comments inside both operand-bearing composite kinds.
 func TestParsePreservesFormFeedCommentsInsideDictionaryAndProcedure(t *testing.T) {
 	tests := []struct {
-		name          string
-		source        string
-		rootKind      NodeKind
-		childKinds    []lexer.Kind
-		childValues   []any
-		tokenKinds    []lexer.Kind
-		tokenTexts    []string
+		name        string
+		source      string
+		rootKind    NodeKind
+		childKinds  []lexer.Kind
+		childValues []any
+		tokenKinds  []lexer.Kind
+		tokenTexts  []string
 	}{
 		{
 			name:        "dictionary operands",
@@ -35032,7 +35026,6 @@ func TestParsePreservesFormFeedCommentsInsideDictionaryAndProcedure(t *testing.T
 	}
 }
 
-
 // TestParsePreservesFormFeedCommentsAcrossMixedCompositeNesting verifies a
 // Form Feed comment boundary in a Procedure nested in a Dictionary in an Array.
 func TestParsePreservesFormFeedCommentsAcrossMixedCompositeNesting(t *testing.T) {
@@ -35122,7 +35115,6 @@ func TestParsePreservesFormFeedCommentsAcrossMixedCompositeNesting(t *testing.T)
 	}
 }
 
-
 // TestParsePreservesFormFeedAndMixedNewlinePositionsInNestedComposites checks
 // Form Feed comment termination together with CRLF and bare-CR line tracking.
 func TestParsePreservesFormFeedAndMixedNewlinePositionsInNestedComposites(t *testing.T) {
@@ -35191,7 +35183,6 @@ func TestParsePreservesFormFeedAndMixedNewlinePositionsInNestedComposites(t *tes
 	}
 }
 
-
 // TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState
 // ensures the FF comment boundary does not hide a crossed delimiter.
 func TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState(t *testing.T) {
@@ -35248,7 +35239,6 @@ func TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState(t 
 		t.Errorf("parser state after cached failure = cursor %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
-
 
 // TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed verifies
 // caller-directed recovery using a real source stream and an FF comment.
@@ -35334,7 +35324,6 @@ func TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed(t *testing.
 		t.Errorf("current token after recovery = %#v, %v; want EOF", current, ok)
 	}
 }
-
 
 // TestRepeatedSourceRecoveryAcrossCompositeKinds verifies caller-directed
 // recovery repeatedly alternates malformed source composites and valid roots.
@@ -35466,16 +35455,15 @@ func TestRepeatedSourceRecoveryAcrossCompositeKinds(t *testing.T) {
 	}
 }
 
-
 // TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary
 // verifies public Parse() never publishes a partial Program and retains the
 // failed top-level composite's rollback boundary after earlier roots succeed.
 func TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary(t *testing.T) {
 	tests := []struct {
-		name          string
-		source        string
-		closer        lexer.Kind
-		wantMessage   string
+		name           string
+		source         string
+		closer         lexer.Kind
+		wantMessage    string
 		failedRootKind lexer.Kind
 		failedRootText string
 	}{
@@ -35559,17 +35547,16 @@ func TestParseFailureAfterSuccessfulRootsPreservesFailedCompositeBoundary(t *tes
 	}
 }
 
-
 // TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor
 // verifies that whole-stream preflight failures consume nothing, while
 // runtime object failures stop at the offending token after valid roots.
 func TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor(t *testing.T) {
 	tests := []struct {
-		name          string
-		badKind       lexer.Kind
-		badValue      any
-		wantMessage   string
-		wantCursor    int
+		name        string
+		badKind     lexer.Kind
+		badValue    any
+		wantMessage string
+		wantCursor  int
 	}{
 		{
 			name:        "declared illegal token is runtime failure",
@@ -35642,7 +35629,6 @@ func TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor(t *te
 		})
 	}
 }
-
 
 // TestParserResolverCanParseIndependentParserReentrantly verifies that a
 // Resolver callback may parse a different Parser without blocking either parse.
