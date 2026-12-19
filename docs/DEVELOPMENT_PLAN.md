@@ -5517,3 +5517,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Verified repeated EOF diagnostics, zero partial node, rollback, and depth stability.
 - [x] Archived plan: `docs/plans/2026-12-19-valid-nested-closure-eof-increment-727.md`.
 - [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+
+
+### Increment 768 — BOS empty-reference parse failure atomicity fuzzing
+
+- [x] Planned and archived `docs/plans/2026-12-19-parser-bos-empty-reference-failure-atomicity-increment-768.md` before implementation.
+- [x] Added `FuzzParserBOSEmptyReferenceFailureAtomicity` to the existing `parser/parser_test.go`; no new test file and no production change.
+- [x] Covers multiple zero-length Type 9 roots, valid boundary offsets, one generated negative/out-of-range offset, and optional valid prefix tokens.
+- [x] Asserts nil partial Program, expected SyntaxError/source position, BOS cursor preservation, depth restoration, and cached error identity.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI result for implementation commit pending; CI failures do not block development.
