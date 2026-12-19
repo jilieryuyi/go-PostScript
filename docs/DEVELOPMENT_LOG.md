@@ -7679,3 +7679,10 @@ The push-workflow query and combined-status query returned no checks for this co
 
 
 Increment 981 CI update: test commit `842cb79e812e9bd0f219d497c8a9ed0af2001e72` triggered Go CI #3010 (Run `50502548361`) and Runner Diagnostic #2624 (Run `50502548346`). Both jobs were queued with no step summaries or logs at last inspection. Earlier Runner Diagnostic #2620 remains queued; Go CI #3006 is cancelled. No validation pass is claimed. Plan updated with these run IDs.
+
+
+## Increment 980 follow-up — Parser preflight boundary corrections
+
+Corrected the Parser failure-cache cursor matrix, unknown-token message expectation, reachable empty-array reference test fixture, shared-subgraph depth boundary, and synthetic EOF zero-width span. These changes remain in `parser/parser_test.go`.
+
+Clarification: Go CI coverage collection steps use `continue-on-error: true`; their green conclusion does not prove Parser tests passed. The 100% statement-coverage gate is distinct from the full test suite. Go CI #3011 and Runner Diagnostic #2625 are queued for current main.
