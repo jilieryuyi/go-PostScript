@@ -6100,3 +6100,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No push workflow runs were associated with test commit `136b012fe212c79b47ca49b5d1152eeb6353359c` at lookup time.
 - Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-exact-budget-boundary-increment-922.md`.
 - Test commit: `136b012fe212c79b47ca49b5d1152eeb6353359c`.
+
+
+### Increment 923 — Parser minimum cross-line source-coordinate deltas
+
+- [x] Archived `docs/plans/2026-12-19-parser-source-coordinate-minimum-line-delta-increment-923.md` before implementation.
+- [x] Added `TestParseAcceptsMinimumCrossLineOffsetDeltas` to existing `parser/parser_test.go`.
+- [x] Covered a token span whose byte-offset delta exactly equals a three-line transition.
+- [x] Covered adjacent token boundaries whose offset/line deltas are exactly equal for one-line and multi-line transitions.
+- [x] Asserted successful Parse, AST root count, and relevant token source spans.
+- [x] No production code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] No push workflow runs were associated with test commit `2da9490b34d218d6778f7dd11a23b06e630351d7` at lookup time.
+- Plan: `docs/plans/2026-12-19-parser-source-coordinate-minimum-line-delta-increment-923.md`.
+- Test commit: `2da9490b34d218d6778f7dd11a23b06e630351d7`.
