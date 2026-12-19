@@ -28316,3 +28316,51 @@ func TestParseSourceArrayDictionaryArrayMalformedBOSUnwindsThreeFrames(t *testin
 		t.Errorf("SyntaxError position = %+v, want innermost BOS start %+v", syntaxErr.Position, wantPosition)
 	}
 }
+
+
+// TestParseCachesDeepNestedBOSFailureAfterMultipleRoots verifies the combined
+// source case: prior roots are not published when a later deeply nested BOS
+// fails, and the parser caches that failure without advancing on retry.
+func TestParseCachesDeepNestedBOSFailureAfterMultipleRoots(t *testing.T) {
+	source := append([]byte("5\\n/ready\\n[<< /key [2\\n"), byte(128), 1, 0, 12)
+	bosStart := len(source)
+	source = append(source, bosParserObject(99, 0, 0, false)...)
+	source = append(source, []byte("\\n]>>]")...)
+
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatalf("lex source: %v", err)
+	}
+	p := New(tokens)
+	failingRootIndex := 2 // integer 5 and literal name /ready precede the composite.
+
+	program, parseErr := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil rather than partial earlier roots", program)
+	}
+	syntaxErr, ok := parseErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("Parse() error = %T (%v), want *SyntaxError", parseErr, parseErr)
+	}
+	if syntaxErr.Message != "unsupported binary object type 99" {
+		t.Errorf("SyntaxError message = %q, want unsupported binary object type 99", syntaxErr.Message)
+	}
+	wantPosition := lexer.Position{Offset: bosStart, Line: 4, Column: 1}
+	if syntaxErr.Position != wantPosition {
+		t.Errorf("SyntaxError position = %+v, want innermost BOS start %+v", syntaxErr.Position, wantPosition)
+	}
+	if p.pos != failingRootIndex || p.depth != 0 {
+		t.Fatalf("parser state after nested BOS failure = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+	}
+	if current, ok := p.current(); !ok || current.Kind != lexer.ArrayStart {
+		t.Fatalf("current token after rollback = %#v, ok=%v; want failing top-level array", current, ok)
+	}
+
+	again, repeatedErr := p.Parse()
+	if again != nil || repeatedErr != parseErr {
+		t.Fatalf("repeated Parse() = (%#v, %v), want nil Program and identical cached error %v", again, repeatedErr, parseErr)
+	}
+	if p.pos != failingRootIndex || p.depth != 0 {
+		t.Fatalf("parser state after cached failure = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+	}
+}
