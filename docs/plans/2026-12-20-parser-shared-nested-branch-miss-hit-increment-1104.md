@@ -12,10 +12,14 @@ Cover a repeated encoded system-name index reached through two shared sibling br
 - [x] Inspect shared-branch depth-first and all-miss Resolver tests.
 - [x] Confirm same-index miss-then-hit is not directly covered across shared sibling expansions.
 - [x] Archive this plan before implementation.
-- [ ] Add one focused test to existing `parser/parser_test.go`, reusing a shared nested branch referenced by two siblings.
-- [ ] Assert Resolver call order for the repeated index, preservation of the first unresolved encoded name, successful resolution of the second occurrence, branch AST independence, and final Parser state/cache behavior.
-- [ ] Keep tests grouped in the existing Parser test file; no production change or new test file unless a defect is found.
+- [x] Add one focused test to existing `parser/parser_test.go`, reusing a shared nested branch referenced by two siblings.
+- [x] Assert Resolver call order for the repeated index, preservation of the first unresolved encoded name, successful resolution of the second occurrence, branch AST independence, and final Parser state/cache behavior.
+- [x] Keep tests grouped in the existing Parser test file; no production change or new test file unless a defect is found.
 - [ ] Recheck CI and inspect real logs if runners start; do not claim unexecuted tests passed.
+
+## Implementation state
+- Test commit: `0e1faa3f208e61886a21e3e73f612f63000f9c39`.
+- Added `TestBOSSharedBranchesRepeatedIndexMissThenHit` to existing `parser/parser_test.go`; no production changes or new test file.
 
 ## Validation state
 - Branch: `main`.
