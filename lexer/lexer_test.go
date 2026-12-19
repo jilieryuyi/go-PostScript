@@ -11888,3 +11888,74 @@ func FuzzBOSStringAreaReferenceBoundaries(f *testing.F) {
 		check(1, offsetB, lengthB)
 	})
 }
+
+
+// FuzzBOSArrayReferenceGraphBoundaries checks that self-referential, cyclic,
+// nested, and shared BOS array ranges remain flat references into the object
+// table and that arbitrary offsets never escape the decoded record region.
+func FuzzBOSArrayReferenceGraphBoundaries(f *testing.F) {
+	f.Add(byte(128), uint32(0), uint16(1), uint32(0), uint16(1), uint32(8), uint16(1))
+	f.Add(byte(129), uint32(8), uint16(1), uint32(0), uint16(1), uint32(16), uint16(1))
+	f.Add(byte(130), uint32(8), uint16(2), uint32(16), uint16(1), uint32(0), uint16(3))
+	f.Add(byte(131), uint32(0), uint16(0), uint32(24), uint16(1), uint32(0), uint16(0))
+	f.Add(byte(128), uint32(24), uint16(1), uint32(32), uint16(1), uint32(40), uint16(1))
+	f.Add(byte(128), uint32(7), uint16(1), uint32(0), uint16(1), uint32(0), uint16(1))
+	f.Add(byte(128), uint32(0xfffffff8), uint16(2), uint32(0), uint16(1), uint32(0), uint16(1))
+
+	f.Fuzz(func(t *testing.T, tokenType byte, offsetA uint32, lengthA uint16, offsetB uint32, lengthB uint16, offsetC uint32, lengthC uint16) {
+		if tokenType < 128 || tokenType > 131 {
+			tokenType = 128 + tokenType%4
+		}
+		little := tokenType == 129 || tokenType == 131
+		payload := make([]byte, 32)
+		copy(payload[0:8], bosObject(9, lengthA, offsetA, little))
+		copy(payload[8:16], bosObject(9, lengthB, offsetB, little))
+		copy(payload[16:24], bosObject(9, lengthC, offsetC, little))
+		copy(payload[24:32], bosObject(1, 0, 123, little))
+
+		sequence, err := decodeBinaryObjectSequence(tokenType, 1, 4+len(payload), payload, little, nil)
+		if err != nil {
+			return
+		}
+		if sequence == nil || len(sequence.Objects) != 4 {
+			t.Fatalf("successful decode returned sequence with %d objects", func() int {
+				if sequence == nil { return 0 }
+				return len(sequence.Objects)
+			}())
+		}
+		wantOffsets := []uint32{offsetA, offsetB, offsetC}
+		wantLengths := []uint16{lengthA, lengthB, lengthC}
+		for i := 0; i < 3; i++ {
+			object := sequence.Objects[i]
+			if object.Type != 9 {
+				t.Fatalf("object %d type = %d, want array type 9", i, object.Type)
+			}
+			ref, ok := object.Value.(BinaryArrayReference)
+			if !ok {
+				t.Fatalf("object %d value type = %T, want BinaryArrayReference", i, object.Value)
+			}
+			if wantLengths[i] == 0 {
+				if ref != (BinaryArrayReference{}) {
+					t.Fatalf("empty array %d reference = %+v, want zero reference", i, ref)
+				}
+				continue
+			}
+			if wantOffsets[i]%8 != 0 {
+				t.Fatalf("decoder accepted unaligned reference for object %d: %#x", i, wantOffsets[i])
+			}
+			start := uint64(wantOffsets[i] / 8)
+			end := start + uint64(wantLengths[i])
+			if end > uint64(len(sequence.Objects)) {
+				t.Fatalf("decoder accepted out-of-range array %d: offset=%d length=%d objects=%d",
+					i, start, wantLengths[i], len(sequence.Objects))
+			}
+			if ref.Offset != int(start) || ref.Length != int(wantLengths[i]) {
+				t.Fatalf("array %d reference = %+v, want offset=%d length=%d",
+					i, ref, start, wantLengths[i])
+			}
+		}
+		if sequence.Objects[3].Value != int64(123) {
+			t.Fatalf("terminal scalar value = %#v, want 123", sequence.Objects[3].Value)
+		}
+	})
+}
