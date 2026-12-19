@@ -5922,6 +5922,6 @@
 - [x] Added seeds for valid name/string/array references, ignored empty offsets, out-of-range data offsets, unaligned array offsets, and record-overlap cases.
 - [x] No production changes or additional test files; target remains in `lexer/lexer_test.go`.
 - [ ] Local gofmt, `go test ./lexer`, `go test ./...`, active fuzzing, and coverage were not executed; no pass or coverage result is claimed.
-- [x] CI lookup for test commit `2f1b8c0b83a27464c5df9914b66fe59efa11bd0f` returned no push workflow runs or status checks; no CI pass is claimed.
+- [x] CI lookup for test commit `f81aa815dad8f66556f29835676f576764d81bdb` returned no push workflow runs or status checks; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-reference-field-fuzz-increment-659.md`.
-- Test commit: `2f1b8c0b83a27464c5df9914b66fe59efa11bd0f`.
+- Test commit: `f81aa815dad8f66556f29835676f576764d81bdb`.
