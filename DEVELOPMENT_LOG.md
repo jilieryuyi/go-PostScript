@@ -1412,3 +1412,13 @@
 - Lexer, Parser, and VM tests remain grouped in one test file per module. No new test files or speculative code edits.
 - Current CI gates remain unchanged: gofmt, `go test ./...`, strict 100.0% Lexer/Parser statement coverage, race, three fuzz targets, and vet.
 - No tests were executed in this environment and no passing result or coverage percentage is claimed.
+
+
+## 2026-12-20 — Increment 1210: VM execution-scope and marker lifecycle audit
+
+- Archived plan: `docs/plans/2026-12-20-vm-execution-scope-marker-audit-increment-1210.md`.
+- Go CI #3301 (`50551556109`) transitioned from Queued to In Progress. Runner setup and diagnostic steps succeeded; source checkout is in progress. Later validation steps are still pending.
+- Audited VM execution-stack slot clearing, batch scheduling capacity preflight/source order, procedure-scope reservation atomicity, marker metadata snapshots, nearest-marker cleanup, and Repeat/Loop/Stopped dispatch budget accounting.
+- No concrete defect was established by static review. No source/test edits and no new test files.
+- VM tests remain grouped in `vm/vm_test.go`.
+- CI results are pending; no test-pass or coverage claim is made.
