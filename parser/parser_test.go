@@ -23253,3 +23253,125 @@ func FuzzParserNestedEOFUnwindsCompositeFrames(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserMismatchedCompositeClosers checks that crossed delimiters are
+// diagnosed at the offending closer and unwind the complete top-level object.
+func FuzzParserMismatchedCompositeClosers(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2, 1}, {3, 2, 1}, {255, 254, 253}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		opens := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		openTexts := []string{"[", "{", "<<"}
+		closes := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		depth := int(byteAt(0)%7) + 1
+		tokens := []lexer.Token{{Kind: lexer.Integer, Text: "5", Value: int64(5), Start: lexer.Position{Offset: 1, Line: 1, Column: 1}}}
+		rootIndex := len(tokens)
+		for i := 0; i < depth; i++ {
+			choice := int(byteAt(i+1)) % len(opens)
+			pos := lexer.Position{Offset: 100 + i*10, Line: 10 + i, Column: 1}
+			tokens = append(tokens, lexer.Token{Kind: opens[choice], Text: openTexts[choice], Start: pos, End: pos})
+		}
+		innermost := tokens[len(tokens)-1].Kind
+		wrong := (int(byteAt(depth+1)) % (len(closes)-1))
+		correct := 0
+		switch innermost {
+		case lexer.ArrayStart:
+			correct = 0
+		case lexer.ProcedureStart:
+			correct = 1
+		case lexer.DictionaryStart:
+			correct = 2
+		}
+		if wrong >= correct {
+			wrong++
+		}
+		badKind := closes[wrong]
+		badPos := lexer.Position{Offset: 800, Line: 80, Column: 8}
+		tokens = append(tokens, lexer.Token{Kind: badKind, Text: badKind.String(), Start: badPos, End: badPos})
+		eof := lexer.Position{Offset: 900, Line: 90, Column: 9}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v for mismatched closer", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		want := "mismatched closing delimiter " + badKind.String()
+		if syntaxErr.Message != want || syntaxErr.Position != badPos {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, want, badPos)
+		}
+		if p.pos != rootIndex || p.depth != 0 {
+			t.Fatalf("parser state = pos %d depth %d, want %d/0", p.pos, p.depth, rootIndex)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want cached error %v", again, repeatedErr, err)
+		}
+	})
+}
+
+// FuzzParserAdjacentCompositeSequence verifies ordered parsing of empty and
+// populated adjacent composites without accidental frame or cursor leakage.
+func FuzzParserAdjacentCompositeSequence(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2, 1}, {3, 2, 1}, {255, 0, 255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		starts := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		ends := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		texts := []string{"[", "{", "<<"}
+		count := int(byteAt(0)%12) + 1
+		tokens := make([]lexer.Token, 0, count*4+1)
+		wantKinds := make([]NodeKind, 0, count)
+		for i := 0; i < count; i++ {
+			choice := int(byteAt(i+1)) % len(starts)
+			pos := lexer.Position{Offset: 10 + i*10, Line: 1, Column: i + 1}
+			tokens = append(tokens, lexer.Token{Kind: starts[choice], Text: texts[choice], Start: pos, End: pos})
+			want := []NodeKind{ArrayNode, ProcedureNode, DictionaryNode}[choice]
+			wantKinds = append(wantKinds, want)
+			if byteAt(i+count+1)%2 == 1 {
+				valuePos := lexer.Position{Offset: 11 + i*10, Line: 1, Column: i + 2}
+				tokens = append(tokens, lexer.Token{Kind: lexer.Integer, Text: "1", Value: int64(1), Start: valuePos, End: valuePos})
+			}
+			endPos := lexer.Position{Offset: 12 + i*10, Line: 1, Column: i + 3}
+			tokens = append(tokens, lexer.Token{Kind: ends[choice], Text: ends[choice].String(), Start: endPos, End: endPos})
+		}
+		eof := lexer.Position{Offset: 1000, Line: 100, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("Parse() rejected adjacent composites: %v", err)
+		}
+		if program == nil || len(program.Nodes) != count {
+			t.Fatalf("Parse() produced %d nodes, want %d", nodeCount(program), count)
+		}
+		for i, want := range wantKinds {
+			if program.Nodes[i].Kind != want {
+				t.Fatalf("node %d kind = %v, want %v", i, program.Nodes[i].Kind, want)
+			}
+		}
+	})
+}
