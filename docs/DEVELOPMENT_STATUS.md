@@ -6093,3 +6093,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, go test ./vm, and go test ./... remain unexecuted; no test pass is claimed.
 - [ ] CI result pending.
 - Increment 523 CI: Go CI Run 50416344310 and Runner Diagnostic Run 50416344220 failed; job steps unavailable (steps=null). Root cause unknown; local tests were not run.
+
+## Increment 524 — ExecuteOnly/NoAccess get and put
+- [x] Added ExecuteOnly/NoAccess get/put regression coverage for array, string, and dictionary.
+- [x] Asserted failure preserves operands and stack order.
+- [x] No production change; tests remain in vm/vm_test.go.
+- [ ] Local gofmt, go test ./vm, and go test ./... remain unexecuted; no test pass is claimed.
+- [ ] CI result pending.
