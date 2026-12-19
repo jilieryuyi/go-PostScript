@@ -4715,3 +4715,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused parser tests, and full Go tests; no executable test result is available yet.
 - [ ] Recheck Go CI and Runner Diagnostic jobs/logs for this increment.
 - Test commit: `1a522d4a6debcc530ee6dfec53a328bd779c0079`.
+
+
+### 2026-12-20 — Increment 1129: Resolver-time overlapping homogeneous-number array isolation
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-resolver-overlapping-number-arrays-increment-1129.md`.
+- [x] Add `TestParserResolverMutationOfCallerOverlappingNumberArraysDoesNotChangeActiveSnapshot` to the existing `parser/parser_test.go`.
+- [x] Use partially overlapping `[]any` views for later `HomogeneousNumberArray` tokens and mutate their shared caller-owned numeric slot from the preceding ASCII Resolver callback.
+- [x] Assert both materialized AST child arrays and retained token payloads preserve the original numeric snapshot; assert overlap identity, len/cap, and caller-storage isolation.
+- [x] Assert Resolver invocation count and cached Parse result stability.
+- [x] No new test file and no production changes.
+- [ ] Run gofmt, focused parser tests, and full Go tests; executable verification is not available yet.
+- [ ] Recheck Go CI and Runner Diagnostic jobs/logs.
+- Test commit: `015bfc165d348bda45dc55aa070e32d64c967919`.
