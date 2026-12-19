@@ -5935,3 +5935,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Last extended BOS helper count offset corrected to bytes [2:4].
 - [x] Full Lexer test source rechecked; no remaining [1:3] header slices.
 - [ ] CI #3324 pending.
+
+
+## Increment 1217 — CI queue follow-up and validation gate
+- [x] Main HEAD refreshed: `2e494925058409ff0f6ba6d9dfeeb4532e712a64`; CI source target is `01c1036c26115cce0eac75affe35d42da23102e3`.
+- [x] Go CI #3324 has one queued job (`155990900841`); no steps/logs/artifacts exist yet.
+- [x] Lexer, Parser, Object, and VM tests remain grouped in module-local files; no new test files.
+- [x] Older failed-run logs were treated as stale evidence, not as current-main test results.
+- [ ] Current-SHA gofmt and full tests remain unverified.
+- [ ] Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet remain unverified.
+- Status: queue and plan archive complete; no test-pass or coverage claim.
