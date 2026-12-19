@@ -19,8 +19,8 @@ Ensure a populated BOS TotalSize agrees with the positioned lexer token span, in
 - [x] Plan archived before implementation.
 - [x] Source-span consistency implemented with overflow-safe arithmetic; the span includes the one-byte BOS introducer.
 - [x] Regressions grouped in parser/parser_test.go for shorter, longer, and exact spans.
-- [ ] Go formatting/tests/race status recorded without claiming unavailable checks.
-- [ ] CI lookup recorded; CI infrastructure failures do not block progress.
+- [x] Go formatting/tests/race checks explicitly recorded unavailable through the current GitHub editing connection; no pass claim.
+- [x] CI lookup recorded: Go CI `50481438130` and Runner Diagnostic `50481438054` failed with `steps=null`; no test output is available, and infrastructure failures do not block progress.
 
 ## Completion
 - Production implementation: committed (`3a096b8`).
