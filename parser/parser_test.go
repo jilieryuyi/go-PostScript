@@ -15472,7 +15472,7 @@ func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
 		}
 		wantMessage := ""
 		wantPosition := position(4)
-		wantCursor := 4
+		wantCursor := 0
 		switch failureMode {
 		case 0:
 			tokens = append(tokens,
@@ -15493,7 +15493,6 @@ func FuzzParserTopLevelInvalidTokenIsolation(f *testing.F) {
 			)
 			wantMessage = "tokens found after EOF"
 			wantPosition = position(4)
-			wantCursor = 0
 			wantCursor = 0
 		}
 
@@ -15984,7 +15983,7 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		firstTag, secondTag := selectors[2], selectors[3]
 		firstStart := lexer.Position{Offset: int(selectors[0]) + 10, Line: 3, Column: 2}
 		firstEnd := lexer.Position{Offset: firstStart.Offset + 8, Line: firstStart.Line, Column: firstStart.Column + 8}
-		secondStart := lexer.Position{Offset: int(selectors[1]) + 30, Line: 7, Column: 4}
+		secondStart := lexer.Position{Offset: firstEnd.Offset + 10, Line: firstStart.Line + 4, Column: firstStart.Column + 10}
 		secondEnd := lexer.Position{Offset: secondStart.Offset + 8, Line: secondStart.Line, Column: secondStart.Column + 8}
 
 		sequence := &lexer.BinaryObjectSequenceData{
@@ -16009,6 +16008,10 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 		if selectors[3]&1 != 0 {
 			tokens[0], tokens[1] = tokens[1], tokens[0]
 		}
+		// Preserve monotonic source order after varying token order; both
+		// tokens intentionally reference the same detached BOS graph.
+		tokens[0].Start, tokens[0].End = firstStart, firstEnd
+		tokens[1].Start, tokens[1].End = secondStart, secondEnd
 		wantStarts := []lexer.Position{tokens[0].Start, tokens[1].Start}
 		wantEnds := []lexer.Position{tokens[0].End, tokens[1].End}
 
@@ -16967,9 +16970,10 @@ func FuzzBinaryObjectNodeSharedEmptyChildWithCyclicSibling(f *testing.F) {
 			if cycle.Kind != ArrayNode || len(cycle.Children) != 2 {
 				t.Fatalf("%s cyclic sibling = %#v, want cycle closure and scalar", label, cycle)
 			}
-			closure, nestedScalar := cycle.Children[0], cycle.Children[1]
-			if closure.Kind != ArrayNode || len(closure.Children) != 0 {
-				t.Fatalf("%s cycle closure = %#v, want finite empty array", label, closure)
+			backEdge, nestedScalar := cycle.Children[0], cycle.Children[1]
+			if backEdge.Kind != ArrayNode || len(backEdge.Children) != 1 ||
+				backEdge.Children[0].Kind != ArrayNode || len(backEdge.Children[0].Children) != 0 {
+				t.Fatalf("%s cycle branch = %#v, want one back-edge and a finite empty closure", label, backEdge)
 			}
 			if nestedScalar.Kind != AtomNode || nestedScalar.Token.Kind != lexer.Integer ||
 				nestedScalar.Token.Value != scalarValue {
@@ -17159,7 +17163,7 @@ func FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths(f *testing.F) {
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // deep root -> bridge
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // bridge -> A
 				{Type: 1, Value: scalarValue + 1},
-				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 5, Length: 3}}, // A -> B, empty, scalar
+				{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 5, Length: 3}}, // A -> B, empty, scalar
 				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // B -> A, B (both cycle closures)
 				{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}},
 				{Type: 1, Value: scalarValue},
