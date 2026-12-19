@@ -10064,7 +10064,6 @@ func TestLexBinaryObjectSequenceExtendedHeaderCRLFBoundaryPositions(t *testing.T
 	}
 }
 
-
 func FuzzLexerArbitraryByteInputDoesNotPanic(f *testing.F) {
 	seeds := [][]byte{
 		{},
@@ -10088,10 +10087,9 @@ func FuzzLexerArbitraryByteInputDoesNotPanic(f *testing.F) {
 			t.Skip()
 		}
 
-		if _, err := New(source).All(); err != nil {
-			// Lexical errors are expected for arbitrary byte sequences. The
-			// invariant under test is that malformed input never panics.
-		}
+		// Lexical errors are expected for arbitrary byte sequences; only
+		// unexpected panics violate this fuzz target's invariant.
+		_, _ = New(source).All()
 
 		lexer := New(source)
 		maxTokens := len(source) + 2
