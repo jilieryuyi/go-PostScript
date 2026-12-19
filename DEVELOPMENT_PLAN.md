@@ -2309,3 +2309,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused fuzz seeds, parser/full tests, race, and vet when available; no unexecuted check marked passed.
 - [x] Record CI result; CI failures do not block development.
 - CI: Go CI #2624 and Runner Diagnostic #2238 failed for implementation commit `80c2a2dd99baf60d246661413603552ee6fa239c`; both job-step queries returned empty arrays and logs were unavailable (BlobNotFound). Root cause unknown; CI failure does not block development. Runtime validation remains pending.
+
+
+### Increment 790 — Consecutive BOS sequences and mixed ASCII composites
+- [x] Archive plan at `docs/plans/2026-12-19-parser-consecutive-bos-mixed-ascii-increment-790.md`.
+- [ ] Add bounded end-to-end fuzz coverage in existing `parser/parser_test.go`.
+- [ ] Exercise sequential BOS encodings and ASCII composite interleaving.
+- [ ] Verify independent AST values, order, and source spans.
+- [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
+- [ ] Record CI result; failures do not block development.
