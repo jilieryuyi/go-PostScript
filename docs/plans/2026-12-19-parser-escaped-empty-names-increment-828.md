@@ -1,0 +1,21 @@
+# Increment 828 — escaped names, empty names, and lexical error propagation
+
+- Date: 2026-12-19
+- Branch: main
+- Status: Planned
+- Module: Lexer/Parser name boundary integration
+- Motivation: Extend name coverage from ordinary slash-prefixed spellings to PostScript hexadecimal name escapes, empty literal/immediately-evaluated names, and malformed escape propagation through the public Parser entry point.
+- Scope:
+  - Extend existing `parser/parser_test.go`; do not create another test file.
+  - Verify escaped bytes in executable, literal, and immediately evaluated names preserve source spelling and decode to expected values.
+  - Verify empty `/` and `//` names remain distinct token kinds with empty values.
+  - Verify escaped delimiter bytes (space, slash, hash) remain part of names and do not split tokens or composites.
+  - Verify malformed hexadecimal name escapes return the original Lexer error through `ParseSource`, including exact position.
+- Acceptance criteria:
+  - [ ] Add grouped valid escaped/empty name Parser regression.
+  - [ ] Add malformed name-escape propagation regression with exact lexical position.
+  - [ ] Assert token kinds, text, decoded values, executable flags, and AST ordering.
+  - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a runnable checkout/runner is available; do not claim unexecuted checks.
+  - [ ] Inspect CI evidence; distinguish empty-step/log infrastructure failures from code test failures; CI failures do not block progress.
+  - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
+- Test organization: keep Parser tests in `parser/parser_test.go`.
