@@ -11,13 +11,13 @@ Make the Binary Object Sequence declared-size/source-span validation contract ex
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Add one table-driven test beside the existing BOS metadata tests in `parser/parser_test.go`.
-- [ ] Verify exact declared-size/source-span match is accepted.
-- [ ] Verify short and long spans are rejected with the source-span diagnostic.
-- [ ] Verify negative start and reversed offsets are rejected.
-- [ ] Verify all-zero source positions remain accepted for legacy/synthetic tokens.
-- [ ] Recheck Go CI #3148 and Runner Diagnostic #2762; capture actual jobs/logs if available.
-- [ ] Update plan, development plan, status, and log with exact evidence.
+- [x] Added one table-driven test beside the existing BOS metadata tests in `parser/parser_test.go`.
+- [x] Verify exact declared-size/source-span match is accepted.
+- [x] Verify short and long spans are rejected with the source-span diagnostic.
+- [x] Verify negative start and reversed offsets are rejected.
+- [x] Verify all-zero source positions remain accepted for legacy/synthetic tokens.
+- [x] Rechecked Go CI #3148 (no allocated jobs) and Runner Diagnostic #2762 (queued, no steps/logs).
+- [x] Updated plan, development plan, status, and log with implementation and CI evidence.
 
 ## Guardrails
 
