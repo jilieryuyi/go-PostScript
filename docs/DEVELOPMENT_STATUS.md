@@ -7408,3 +7408,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Push workflow lookup for test commit `49c8104e8e523927c0cb2199c7e8072196699567` returned no workflow runs.
 - Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-depth-boundary-increment-917.md`.
+
+
+## 2026-12-19 — Increment 918: BOS shared cyclic subgraph across Parse roots
+
+- [x] Added `TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots` to the existing `parser/parser_test.go`.
+- [x] Two top-level roots share one subgraph containing a self-referential array and a resolver-backed encoded name.
+- [x] Both roots are asserted to materialize independent finite AST copies.
+- [x] Resolver call count is asserted to be exactly two, and both resolved executable-name atoms are checked.
+- [x] Parser state is asserted at pos 2, depth 0.
+- [x] No production code change and no new test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
+- [x] Runner Diagnostic run #2422 failed; its only job exposed `steps=null` and no logs URL. Root cause is unknown.
+- Plan: `docs/plans/2026-12-19-parser-bos-shared-cyclic-subgraph-roots-increment-918.md`.
