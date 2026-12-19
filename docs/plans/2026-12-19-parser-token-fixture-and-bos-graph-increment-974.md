@@ -14,7 +14,7 @@ Runner Diagnostic #2570 (commit `b0792eb6e4038627546086af17f0d5e780161857`) comp
 ## Checklist
 - [x] Inventory Parser tests that construct non-zero Start positions without a matching End.
 - [x] Repair targeted fixtures without weakening malformed-span coverage.
-- [ ] Re-run Runner Diagnostic and classify remaining Parser failures by root cause.
+- [x] Classify baseline Parser failures: source-span fixture errors, omitted BOS metadata handling, cycle-closure leaf depth, and BOS wrapper-vs-object AST shape.
 - [x] Align BOS preflight array-reference metadata validation with the established zero-means-omitted compatibility rule.
 - [ ] Update status, log, and development plan incrementally.
 - [ ] Record full-suite, coverage, race, fuzz, and formatting results independently.
@@ -35,3 +35,16 @@ Parser fixtures reach the behavior under test with valid source spans; deliberat
 
 - [ ] Fresh Runner Diagnostic #2581 for `b05e0e5a` pending; full-suite, coverage, race, fuzz, and formatting results are not yet available.
 - Baseline Runner Diagnostic #2570 failed the full suite (421 top-level failing tests across Lexer/Object/Parser) despite 100% Lexer/Parser statement coverage. Its Parser errors included stale source spans and BOS metadata compatibility failures; it predates the fixes above.
+
+
+## Additional BOS graph assertion corrections
+
+- `10070e63`: cycle tests now assert the explicit repeated-reference node as the finite leaf, one level below the final expanded record; the closing node retains its own array kind and executable metadata.
+- `7586a5af`: corrected shared cyclic sibling AST depth, independent expansion checks, and path-local depth-boundary assertions; corrected the declared length on the cyclic range fixture.
+- `6e6ef895`: resolver-order test now distinguishes the BOS token wrapper from its single top-level object before inspecting sibling branches.
+- `d356a958`: enclosing-composite depth test uses a valid one-record BOS envelope, isolating the envelope's depth contribution from a nested child array.
+
+## Verification update
+
+- [ ] Runner Diagnostic #2585 and later queued runs have not started; fresh full-suite, race, fuzz, and formatting evidence remains pending.
+- The earlier #2570 output predates the latest changes and must not be used as a result for the current HEAD.
