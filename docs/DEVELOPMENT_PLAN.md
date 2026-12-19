@@ -6086,3 +6086,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Go CI run #2812 and Runner Diagnostic run #2426 failed; their jobs returned `steps=null` and no logs URL. Root cause is unknown.
 - Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-preflight-budget-increment-921.md`.
 - Test commit: `53ceac6e7a39a8c109a2bd9fd0d1203b802cef4b`.
+
+
+### Increment 922 — BOS cycle-closure exact budget boundary
+
+- [x] Archived `docs/plans/2026-12-19-parser-bos-cycle-closure-exact-budget-boundary-increment-922.md` before implementation.
+- [x] Added `TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary` to existing `parser/parser_test.go`.
+- [x] Exact-boundary case starts with two slots remaining; root and cycle-closing child both materialize and the counter reaches exactly `maxBinaryMaterializedNodes`.
+- [x] One-slot case materializes the root, rejects the cycle-closing child, and leaves the counter at the limit.
+- [x] Both success and failure assert cycle-path cleanup.
+- [x] No production code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] No push workflow runs were associated with test commit `136b012fe212c79b47ca49b5d1152eeb6353359c` at lookup time.
+- Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-exact-budget-boundary-increment-922.md`.
+- Test commit: `136b012fe212c79b47ca49b5d1152eeb6353359c`.
