@@ -5756,3 +5756,7 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Static inventory of `parser/parser_test.go`: 545 named test functions; broad existing topic groups recorded in `docs/PARSER_COVERAGE.md`.
 - [x] Confirmed CI #3299 (`50550066755`) still has zero jobs and artifacts.
 - [ ] Runtime coverage evidence and coverage-driven code changes remain pending.
+## Increment 1197 — CI runner allocation
+- [x] Confirmed Go CI #3299 (`50550066755`) remains Pending, attempt 1, with zero jobs and artifacts; it is still the latest Actions run.
+- [x] Confirmed both CI workflows are enabled and manually dispatchable, but the connected GitHub action surface has no dispatch operation.
+- [ ] Await authorized manual dispatch and collect runner/test/coverage evidence.
