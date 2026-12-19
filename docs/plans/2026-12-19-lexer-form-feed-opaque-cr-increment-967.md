@@ -19,11 +19,19 @@
 ## Checklist
 
 - [x] Archive plan before implementation.
-- [ ] Correct Form Feed position accounting in ordinary and opaque advancement.
-- [ ] Correct pending-CR boundary state after opaque reads.
+- [x] Corrected Form Feed position accounting in ordinary and opaque advancement.
+- [x] Corrected pending-CR boundary state after opaque reads.
 - [ ] Run focused Lexer tests locally if repository execution is available; otherwise rely on fresh CI evidence.
-- [ ] Update plan, status, and development log incrementally.
+- [x] Updated plan, status, and development log incrementally.
 - [ ] Inspect fresh CI; keep unrelated Lexer/Parser/VM failures separate.
+
+## Implementation
+
+- `lexer/lexer.go`: ordinary `advance` now treats Form Feed like LF for line/column tracking.
+- `lexer/binary.go`: opaque advancement also treats Form Feed as a line ending. A CR ending an opaque chunk sets `pendingCR` whenever more source remains; the next advance resolves LF versus non-LF.
+- Added an opaque Form Feed position assertion inside the existing `TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes` in `lexer/lexer_test.go`.
+- Commits: `5cf82df` (ordinary advancement), `59657fa` (opaque advancement), `9c61d68` (test).
+- Fresh CI pending; focused local test execution was not available through the connected GitHub editing workflow.
 
 ## Acceptance
 
