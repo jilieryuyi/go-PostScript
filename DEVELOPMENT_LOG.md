@@ -1350,3 +1350,14 @@
 - Available GitHub connection exposes no workflow-dispatch operation. Failed-job reruns cannot apply to a run with no jobs.
 - No evidence points to a workflow YAML configuration defect. No speculative source/test changes were made. Coverage and test status remain unverified.
 - Next action requires manual workflow dispatch by an authorized repository operator or restored local/hosted execution; then use actual output to drive implementation.
+
+
+## 2026-12-20 — Increment 1204: current-main Lexer/Parser test compile repairs
+
+- Plan: `docs/plans/2026-12-20-lexer-test-fixture-compile-fix-increment-1204.md`.
+- Retrieved actual Runner Diagnostic logs for older queued source snapshots. They exposed a Lexer positional literal with a missing fourth field and a Parser nested composite literal missing its trailing comma. The Parser syntax error was located in the current main snapshot as well; the Lexer positional literal was also present in current main.
+- Corrected `lexer/lexer_test.go` by setting the encoded system-name index to 0 for the Type 145 fixture. Corrected `parser/parser_test.go` by adding the trailing comma after the nested `Objects` slice literal in the shared-BOS fixture.
+- Kept tests in existing module test files; no new test files. Both fixes are test-only; production behavior was not changed.
+- Canonical Go CI #3301 (`50551556109`) was created for fixed SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`; it remains Pending with no allocated jobs. The queue endpoint reports 61 queued runs, including old Runner Diagnostic entries.
+- Older diagnostic runs also report numerous Object/VM failures, but those runs tested commits hundreds of commits behind current main; these failures are not attributed to current main without fresh execution.
+- No current-main test pass or coverage percentage is claimed. 100.0% Lexer/Parser gates remain unchanged.
