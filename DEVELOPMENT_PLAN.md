@@ -3247,3 +3247,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
 - [ ] CI outcome pending; no test-pass claim.
 - Status: production validation and regression source committed; runtime validation pending.
+
+
+## 2026-12-19 — Increment 902: Token source-order preflight
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-token-order-validation-increment-902.md`.
+- [x] Removed the duplicate top-level span check and moved complete-stream span/order validation to a single preflight before parsing.
+- [x] Rejects positioned token intervals that overlap or move backward; adjacent intervals and zero-width positioned tokens are accepted.
+- [x] All-zero Position values remain unspecified synthetic metadata and do not constrain ordering.
+- [x] BOS tokens are validated as complete opaque source intervals, allowing immediately adjacent trailing text.
+- [x] Added grouped tests for overlapping atoms, backward top-level offsets, nested overlap, zero-width delimiter, BOS/text adjacency, and Resolver side-effect prevention.
+- [x] Regressions assert error position/message, parser state, and cached error identity where applicable.
+- [x] All Parser tests remain in `parser/parser_test.go`; no new test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: source implementation and regression source committed; runtime validation pending.
