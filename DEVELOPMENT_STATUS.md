@@ -1790,3 +1790,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Tests remain consolidated in parser/parser_test.go; no additional test file.
 - [ ] gofmt, fuzz seed execution, focused fuzzing, go test ./parser, full tests, race, vet, and coverage not executed in this environment; no pass is claimed.
 - [ ] CI result for the test and documentation commits remains to be reviewed independently.
+
+- Increment 738 CI follow-up: Go CI #2559/#2560 and Runner Diagnostic #2173/#2174 failed for the two Parser test commits. Job-step APIs returned empty lists and no log URLs; root cause remains unknown. Local formatting/tests/fuzzing are still unexecuted, so no test pass is claimed.
