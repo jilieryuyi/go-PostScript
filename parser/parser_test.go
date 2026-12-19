@@ -14719,7 +14719,7 @@ func FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths(f *testing.F) {
 		end := lexer.Position{Offset: start.Offset + 30, Line: start.Line, Column: start.Column + 30}
 		seq := &lexer.BinaryObjectSequence{
 			Objects: []lexer.BinaryObject{
-				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // shallow root -> A
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // shallow root -> A
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // deep root -> bridge
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // bridge -> A
 				{Type: 1, Value: scalarValue + 1},
@@ -14965,7 +14965,7 @@ func FuzzBinaryObjectNodeThreeDepthSharedCycleMaxDepthBoundary(f *testing.F) {
 
 
 // FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation ensures a
-//// depth failure in one branch cannot contaminate a later sibling traversal.
+// depth failure in one branch cannot contaminate a later sibling traversal.
 func FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation(f *testing.F) {
 	for _, seed := range [][]byte{{0, 0}, {1, 1}, {2, 2}, {3, 3}, {4, 4}, {5, 5}, {6, 6}} {
 		f.Add(seed)
