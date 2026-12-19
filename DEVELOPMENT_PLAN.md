@@ -259,3 +259,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-trigonometric-large-angle-increment-536.md`.
+
+
+### 2026-12-19 — Increment 537: exact decimal-string conversion for cvi
+- [x] Parse decimal strings exactly with `math/big`, truncate toward zero, and validate int64 range without float64 boundary rounding.
+- [x] Preserve the integer-string fast path and existing real-object conversion behavior.
+- [x] Add grouped success/failure boundary cases in `vm/vm_test.go`; verify out-of-range failures preserve operands.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-cvi-exact-decimal-boundaries-increment-537.md`.
