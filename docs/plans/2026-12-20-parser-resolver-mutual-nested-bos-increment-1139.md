@@ -1,0 +1,15 @@
+# Increment 1139 — Resolver isolation across mutually recursive nested BOS capacity tails
+
+- **Branch:** `main`
+- **Status:** plan archived; implementation pending.
+- **Prior coverage:** Increment 1138 combines two nested BOS nodes with a shared `[]any` cycle and transitive capacity-tail table views, but it only validates construction-time snapshot cloning. Existing resolver-mutation tests cover simpler nested graphs.
+- [ ] Add a regression in existing `parser/parser_test.go`, adjacent to the transitive nested BOS resolver/snapshot tests.
+- [ ] Construct two nested BOS nodes with mutual references through their object-table capacity tails and a shared `[]any` bridge that points to both nodes.
+- [ ] Make the graph reachable from distinct slots in a three-view A-B-C transitive object-table overlap; ensure A and C do not directly overlap.
+- [ ] Trigger exactly one resolver callback from the first visible record while the nested nodes and graph edges remain hidden in capacity tails / zero-visible nested tables.
+- [ ] In the callback mutate caller-owned outer table records, nested BOS object tables, and shared container entries.
+- [ ] Parse the snapshot and assert resolver result, later roots, mutually recursive identity, table overlap, unchanged snapshot values, one resolver call, and cached Parse behavior.
+- [ ] Update plan/status/log and record CI state.
+- **Test organization:** only append to `parser/parser_test.go`; no new test file.
+- **Production scope:** no production changes unless the regression exposes a defect.
+- **Validation:** record only checks actually executed by CI; queue/cancellation is not a passing test result.
