@@ -15818,3 +15818,81 @@ func TestExecuteRestoresInterpreterConfigurationAfterOperatorMutation(t *testing
 		t.Fatal("interpreter configuration changed during reuse")
 	}
 }
+
+// TestExecuteRejectsReentryAcrossInterpretersSharingContext verifies that the
+// execution lock belongs to the context, not to one Interpreter instance.
+func TestExecuteRejectsReentryAcrossInterpretersSharingContext(t *testing.T) {
+	for _, reuseSameInterpreter := range []bool{true, false} {
+		name := "different interpreter"
+		if reuseSameInterpreter {
+			name = "same interpreter"
+		}
+		t.Run(name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registry := NewOperatorRegistry()
+			var primary *Interpreter
+			var secondary *Interpreter
+			var nestedErr error
+			if err := registry.Register("increment-557-attempt-reentry", func(*ExecutionContext) error {
+				target := secondary
+				if reuseSameInterpreter {
+					target = primary
+				}
+				nestedErr = target.Execute(&object.Program{Objects: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(999)},
+				}})
+				return nil
+			}); err != nil {
+				t.Fatal(err)
+			}
+			primary, err = NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reuseSameInterpreter {
+				secondary, err = NewInterpreter(context, registry, 8)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			err = primary.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.OperatorKind, Value: "increment-557-attempt-reentry"},
+				{Kind: object.IntegerKind, Value: int64(557)},
+			}})
+			if err != nil {
+				t.Fatalf("outer Execute: %v", err)
+			}
+			if nestedErr == nil || nestedErr.Error() != "vm: execution already in progress" {
+				t.Fatalf("nested Execute error = %v, want execution-in-progress error", nestedErr)
+			}
+			if context.executing {
+				t.Fatal("execution-in-progress flag remained set after outer Execute")
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("operand stack depth = %d, want 1", context.OperandStack.Len())
+			}
+			if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(557) {
+				t.Fatalf("outer execution result = %#v, %v; want 557", got, err)
+			}
+			if primary.ExecutionStack.Len() != 0 {
+				t.Fatalf("primary execution stack retained %d objects", primary.ExecutionStack.Len())
+			}
+			if !reuseSameInterpreter && secondary.ExecutionStack.Len() != 0 {
+				t.Fatalf("secondary execution stack retained %d objects", secondary.ExecutionStack.Len())
+			}
+
+			if err := primary.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(558)},
+			}}); err != nil {
+				t.Fatalf("sequential Execute after reentry attempt: %v", err)
+			}
+			if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(558) {
+				t.Fatalf("sequential execution result = %#v, %v; want 558", got, err)
+			}
+		})
+	}
+}

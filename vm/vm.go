@@ -166,6 +166,7 @@ type ExecutionContext struct {
 	UserDictionary *object.Dictionary
 	budget          uint64
 	steps           uint64
+	executing       bool
 }
 
 func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*ExecutionContext, error) {

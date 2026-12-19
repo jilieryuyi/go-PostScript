@@ -5287,3 +5287,10 @@
 - Added `TestExecuteRestoresInterpreterConfigurationAfterOperatorMutation` to the existing vm/vm_test.go, covering all three replacements, stack cleanup, and successful interpreter reuse. No new test file.
 - Local gofmt and Go tests were not executed through the current GitHub connection; no pass is claimed. CI result pending.
 - Plan: docs/plans/2026-12-19-vm-interpreter-configuration-integrity-increment-556.md.
+
+## 2026-12-19 — Increment 557: execution-context reentrancy guard
+- ExecutionContext now owns an in-progress flag. Execute rejects nested calls against the same context, including calls through a different Interpreter, with `vm: execution already in progress` before changing the execution stack.
+- A deferred release clears the flag on all normal and panic exits.
+- Added `TestExecuteRejectsReentryAcrossInterpretersSharingContext` in the existing vm/vm_test.go. It exercises same-Interpreter and cross-Interpreter reentry, verifies outer execution remains intact, and confirms sequential reuse. No new test file.
+- Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
+- Plan: docs/plans/2026-12-19-vm-execution-context-reentrancy-increment-557.md.

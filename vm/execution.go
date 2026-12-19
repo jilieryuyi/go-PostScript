@@ -206,6 +206,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	context := i.Context
 	operatorRegistry := i.Operators
 	executionStack := i.ExecutionStack
+	if context.executing {
+		return fmt.Errorf("vm: execution already in progress")
+	}
 	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
 	if context.DictionaryStack == nil { return fmt.Errorf("vm: nil dictionary stack") }
 	if err := context.DictionaryStack.validateEntries(); err != nil {
@@ -218,6 +221,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		return fmt.Errorf("vm: interpreter execution stack is already attached to context")
 	}
 	if executionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
+	context.executing = true
+	defer func() { context.executing = false }()
 	defer executionStack.Clear()
 
 	// Preserve stack identities across arbitrary registered operator callbacks.
