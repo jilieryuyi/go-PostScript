@@ -34802,7 +34802,7 @@ func TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState(t 
 // TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed verifies
 // caller-directed recovery using a real source stream and an FF comment.
 func TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed(t *testing.T) {
-	source := "17 [{<< /k 1% comment\\f] >> }] [91]"
+	source := "17 [{<< /k 1% comment\f] >> }] [91]"
 	tokens, err := lexer.New([]byte(source)).All()
 	if err != nil {
 		t.Fatalf("lexer.All() error = %v", err)
