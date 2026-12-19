@@ -5623,3 +5623,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserts exact mismatch diagnostic, nil partial Program, rollback to the failing top-level opener while preserving the successful prefix, depth restoration, and cached error identity.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 778 — Nested composite EOF rollback fuzzing
+
+- [x] Archived the plan before implementation.
+- [x] Added `FuzzParserNestedCompositeEOFRollback` to the existing `parser/parser_test.go`; no new test file.
+- [x] Generated heterogeneous nested Array, Procedure, and Dictionary openers with EOF and varied nesting depth, rotation, and per-level operands.
+- [x] Asserted innermost expected-closing diagnostic and exact EOF position, nil partial Program, rollback to the failing top-level opener, depth restoration, and cached error identity.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block development.
