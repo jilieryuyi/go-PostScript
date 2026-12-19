@@ -5867,3 +5867,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] For successful decodes, verify record count, aligned boundary, and exact string bytes.
 - [ ] Run local gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage; runtime validation remains pending.
 - [x] Push CI runs created for implementation commit `cc735459ffad6b255c5484637b477a1629fe8783` (Go CI #2690 and Runner Diagnostic #2304); status was queued at inspection.
+
+ 
+### Increment 844 — BOS sequence framing and header-length fuzzing
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-bos-header-framing-increment-844.md`.
+- [x] Add `FuzzBOSSequenceHeaderAndPayloadFraming` to the existing `lexer/lexer_test.go`.
+- [x] Cover all four BOS token types, ordinary and extended headers, and matching byte orders.
+- [x] Vary top-level count, declared total size, bounded payload, and trailing bytes.
+- [x] Validate successful token spans, decoded total size, and source text boundaries.
+- [x] Validate lexical error and lexer positions remain within source bounds.
+- [ ] Run local gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage; runtime validation remains pending.
+- [x] Push workflow lookup for implementation commit `3a5f81fb88811cde6e13c9ee98b3d21bb5e6973d` returned no runs.
