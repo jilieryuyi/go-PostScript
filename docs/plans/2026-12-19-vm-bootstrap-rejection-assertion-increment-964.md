@@ -17,9 +17,16 @@
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Preserve the original empty-slice nilness in the bootstrap rejection test snapshot.
-- [ ] Update plan, status, and development log incrementally.
+- [x] Preserved the original empty-slice nilness in the bootstrap rejection test snapshot.
+- [x] Updated plan, status, and development log incrementally.
 - [ ] Observe fresh CI and separate this corrected assertion from the remaining VM failures.
+
+## Implementation
+
+- Test-only change committed as `efc6446` (`test(vm): preserve empty dictionary stack snapshot`).
+- The snapshot now allocates a non-nil empty copy only when the original stack slice is non-nil, retaining nil/empty distinction while detecting appended entries.
+- No production code changed and no new test file added.
+- Fresh CI pending.
 
 ## Acceptance
 
