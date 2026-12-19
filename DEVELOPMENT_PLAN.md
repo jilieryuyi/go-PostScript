@@ -2436,3 +2436,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet; not executed because source is not checked out in the local runtime.
 - [x] Record CI outcome; no push workflow run was returned for test commit `c11eca9`.
 - Implementation complete; runtime validation pending.
+
+
+### Increment 803 — Multi-root traversal permutations over overlapping BOS tables
+- [x] Archive plan at `docs/plans/2026-12-19-parser-multi-root-bos-overlap-permutations-increment-803.md` before implementation.
+- [ ] Add six-order multi-root regression to existing `parser/parser_test.go`; no new test file.
+- [ ] Verify overlapping object-table, nested any-slice, and byte-slice identities and source/Parser isolation.
+- [ ] Run gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet when source checkout is available; do not claim unexecuted checks passed.
+- [ ] Record CI outcome and update status.
+- Implementation and runtime validation pending.
