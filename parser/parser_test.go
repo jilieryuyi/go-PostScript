@@ -30394,10 +30394,9 @@ func TestParseSourceLateMalformedBOSDoesNotPublishEarlierRoots(t *testing.T) {
 	}
 }
 
-// TestParseSourceNestedMalformedBOSDoesNotPublishPartialComposite verifies a
-// malformed BOS inside an ASCII array aborts the complete source parse and
-// reports the binary envelope's source position.
-func TestParseSourceNestedMalformedBOSDoesNotPublishPartialComposite(t *testing.T) {
+// TestParseSourceRejectsMalformedBOSInsideArray verifies the lexer rejects a
+// malformed BOS envelope nested in an ASCII array and reports its source position.
+func TestParseSourceRejectsMalformedBOSInsideArray(t *testing.T) {
 	source := append([]byte("1\n[2\n"), byte(128), 1, 0, 12)
 	bosStart := len(source)
 	source = append(source, bosParserObject(99, 0, 0, false)...)
@@ -30420,9 +30419,9 @@ func TestParseSourceNestedMalformedBOSDoesNotPublishPartialComposite(t *testing.
 	}
 }
 
-// TestParseSourceArrayDictionaryNestedMalformedBOSRollsBackAllFrames verifies
-// a malformed BOS dictionary value unwinds both enclosing ASCII composites.
-func TestParseSourceArrayDictionaryNestedMalformedBOSRollsBackAllFrames(t *testing.T) {
+// TestParseSourceRejectsMalformedBOSInsideArrayDictionary verifies the lexer
+// rejects a malformed BOS dictionary value before Parser sees partial tokens.
+func TestParseSourceRejectsMalformedBOSInsideArrayDictionary(t *testing.T) {
 	source := append([]byte("1\n[<< /key\n"), byte(128), 1, 0, 12)
 	bosStart := len(source)
 	source = append(source, bosParserObject(99, 0, 0, false)...)
@@ -30445,10 +30444,9 @@ func TestParseSourceArrayDictionaryNestedMalformedBOSRollsBackAllFrames(t *testi
 	}
 }
 
-// TestParseSourceArrayDictionaryArrayMalformedBOSUnwindsThreeFrames verifies
-// that a malformed BOS inside an array-valued dictionary entry aborts all
-// three enclosing ASCII composite frames.
-func TestParseSourceArrayDictionaryArrayMalformedBOSUnwindsThreeFrames(t *testing.T) {
+// TestParseSourceRejectsMalformedBOSInsideNestedArrayDictionary verifies a
+// malformed BOS in a nested array-valued dictionary entry is rejected lexically.
+func TestParseSourceRejectsMalformedBOSInsideNestedArrayDictionary(t *testing.T) {
 	source := append([]byte("1\n[<< /key [2\n"), byte(128), 1, 0, 12)
 	bosStart := len(source)
 	source = append(source, bosParserObject(99, 0, 0, false)...)
