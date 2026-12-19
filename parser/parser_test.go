@@ -15507,7 +15507,6 @@ func FuzzBinaryObjectNodeSharedDeepBranchFailureIsolation(f *testing.F) {
 		var data [4]byte
 		copy(data[:], input)
 		deepValue := int64(data[0])*257 + int64(data[1])
-		shallowValue := int64(data[2])*263 + int64(data[3])
 		start := lexer.Position{Offset: 8500 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
 		end := lexer.Position{Offset: start.Offset + 43, Line: start.Line, Column: start.Column + 43}
 		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
@@ -15517,7 +15516,6 @@ func FuzzBinaryObjectNodeSharedDeepBranchFailureIsolation(f *testing.F) {
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // P -> X
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}}, // X -> deep scalar
 			{Type: 1, Value: deepValue},
-			{Type: 1, Value: shallowValue},
 		}}
 		newPath := func() map[int]bool {
 			return map[int]bool{0: false, 1: false, 2: false, 3: false, 4: false, 101: true, 102: false}
@@ -15602,6 +15600,5 @@ func FuzzBinaryObjectNodeSharedDeepBranchFailureIsolation(f *testing.F) {
 			}
 			assertPath(t, path, "after direct traversal")
 		}
-		_ = shallowValue // reserved for distinct branch-specific payload expansion in a later graph fixture
 	})
 }
