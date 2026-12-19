@@ -39118,9 +39118,13 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 			{Type: 1, Value: int64(42)},
 		},
 	}
-	nestedWrapper := make([]any, 2)
+	nestedWrapper := make([]any, 3)
+	siblingWrapper := make([]any, 2)
 	nestedWrapper[0] = nested
 	nestedWrapper[1] = nestedWrapper
+	nestedWrapper[2] = siblingWrapper
+	siblingWrapper[0] = nestedWrapper
+	siblingWrapper[1] = nested
 	first := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
@@ -39129,6 +39133,7 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 			// This record is unreachable from the first BOS root, but its
 			// payload graph is still part of the caller-owned token snapshot.
 			{Type: 1, Value: nestedWrapper},
+			{Type: 1, Value: siblingWrapper},
 		},
 	}
 	resolverCalls := 0
@@ -39140,6 +39145,9 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 		nested.Objects[0].Value = int64(99)
 		nestedWrapper[0] = nil
 		nestedWrapper[1] = nil
+		nestedWrapper[2] = nil
+		siblingWrapper[0] = nil
+		siblingWrapper[1] = nil
 		return "outer-resolved", true
 	})
 	p := NewWithSystemNameResolver([]lexer.Token{
@@ -39157,8 +39165,8 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 		t.Fatalf("second snapshot = %#v, want BOS sequence", p.tokens[1].Value)
 	}
 	nestedPayload, ok := firstSnapshot.Objects[1].Value.([]any)
-	if !ok || len(nestedPayload) != 2 {
-		t.Fatalf("nested payload = %#v, want two-element cyclic []any", firstSnapshot.Objects[1].Value)
+	if !ok || len(nestedPayload) != 3 {
+		t.Fatalf("nested payload = %#v, want three-element mutually recursive []any", firstSnapshot.Objects[1].Value)
 	}
 	nestedSnapshot, ok := nestedPayload[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || nestedSnapshot == nil {
@@ -39181,11 +39189,24 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	if nested.Objects[0].Value != int64(99) {
 		t.Fatalf("Resolver did not mutate caller-owned nested sequence: %#v", nested.Objects[0].Value)
 	}
-	if nestedWrapper[0] != nil || nestedWrapper[1] != nil {
-		t.Fatalf("Resolver did not mutate caller-owned wrapper: %#v", nestedWrapper)
+	if nestedWrapper[0] != nil || nestedWrapper[1] != nil || nestedWrapper[2] != nil {
+		t.Fatalf("Resolver did not mutate caller-owned primary wrapper: %#v", nestedWrapper)
+	}
+	if siblingWrapper[0] != nil || siblingWrapper[1] != nil {
+		t.Fatalf("Resolver did not mutate caller-owned sibling wrapper: %#v", siblingWrapper)
 	}
 	if nestedPayload[1] != nestedPayload {
-		t.Fatal("Parser snapshot did not preserve the nested wrapper's self-cycle")
+		t.Fatal("Parser snapshot did not preserve the primary wrapper's self-cycle")
+	}
+	siblingSnapshot, ok := nestedPayload[2].([]any)
+	if !ok || len(siblingSnapshot) != 2 {
+		t.Fatalf("sibling snapshot = %#v, want two-element []any", nestedPayload[2])
+	}
+	if siblingSnapshot[0] != nestedPayload || siblingSnapshot[1] != secondSnapshot {
+		t.Fatal("Parser snapshot did not preserve mutual wrapper cycle and shared nested BOS identity")
+	}
+	if firstSnapshot.Objects[2].Value.([]any)[0] != siblingSnapshot[0] {
+		t.Fatal("separate BOS payload path does not reuse the same cloned sibling wrapper")
 	}
 	if nestedPayload[0] != secondSnapshot {
 		t.Fatalf("caller wrapper mutation leaked into Parser snapshot: nested payload = %#v, later token snapshot = %p",
