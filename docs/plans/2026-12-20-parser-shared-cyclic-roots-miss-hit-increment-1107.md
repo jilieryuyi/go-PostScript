@@ -13,9 +13,16 @@ Cover the combination of a shared cyclic BOS subgraph, repeated top-level roots,
 - [x] Inspect shared-cycle, cycle-closure, and same-index miss/hit tests.
 - [x] Confirm this combined cycle + per-root Resolver outcome case is not directly covered.
 - [x] Archive plan before implementation.
-- [ ] Add focused regression to existing `parser/parser_test.go`.
-- [ ] Assert callback order, finite cycle closure per root, miss preservation, hit conversion, independent AST storage, Parser state and cached Parse behavior.
+- [x] Add focused regression to existing `parser/parser_test.go`.
+- [x] Assert callback order, finite cycle closure per root, miss preservation, hit conversion, independent AST storage, Parser state and cached Parse behavior.
 - [ ] Recheck CI and inspect runner logs if available; do not claim tests passed without execution evidence.
+
+## Implementation
+- Added `TestParseSharedCyclicBOSRootsRepeatedIndexMissThenHit` to existing `parser/parser_test.go`.
+- Both top-level roots reach one shared cyclic array. The first Resolver occurrence misses with a non-empty candidate; the second same-index occurrence resolves successfully.
+- Assertions cover per-root finite cycle closure, original encoded literal preservation, later LiteralName conversion, distinct AST storage, callback order, Parser state and cached Parse identity.
+- Test commit: `d2500490196e83f1dca24d7a20fe3a1f286d58d5`.
+- No production code change and no new test file.
 
 ## Validation baseline
 - Branch: `main`.
