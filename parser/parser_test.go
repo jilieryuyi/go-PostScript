@@ -12822,3 +12822,97 @@ func FuzzParserSequentialCompositeFailureIsolation(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserSequentialCompositeSuccessContinuation verifies that consecutive
+// top-level composites leave the parser positioned for subsequent objects.
+func FuzzParserSequentialCompositeSuccessContinuation(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0},
+		{1, 2},
+		{2, 1},
+		{255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 2 {
+			input = input[:2]
+		}
+		var selectors [2]byte
+		copy(selectors[:], input)
+
+		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		nodeKinds := [...]NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
+		position := func(index int) lexer.Position {
+			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
+		}
+		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			return lexer.Token{
+				Kind: kind, Text: fmt.Sprint(value), Value: value,
+				Start: position(index),
+				End: lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2},
+			}
+		}
+
+		firstKind := int(selectors[0] % 3)
+		secondKind := int(selectors[1] % 3)
+		tokens := []lexer.Token{
+			token(openKinds[firstKind], 0, nil),
+			token(lexer.Integer, 1, int64(101)),
+			token(closeKinds[firstKind], 2, nil),
+			token(openKinds[secondKind], 3, nil),
+			token(lexer.Integer, 4, int64(202)),
+			token(closeKinds[secondKind], 5, nil),
+			token(lexer.Integer, 6, int64(303)),
+			token(lexer.EOF, 7, nil),
+		}
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want success", err)
+		}
+		if program == nil || len(program.Nodes) != 3 {
+			t.Fatalf("program = %#v, want three top-level nodes", program)
+		}
+		for i, want := range []struct {
+			kind  NodeKind
+			value int64
+		}{
+			{nodeKinds[firstKind], 101},
+			{nodeKinds[secondKind], 202},
+		} {
+			node := program.Nodes[i]
+			if node.Kind != want.kind {
+				t.Errorf("node %d kind = %v, want %v", i, node.Kind, want.kind)
+			}
+			if len(node.Children) != 1 {
+				t.Errorf("node %d children = %d, want 1", i, len(node.Children))
+				continue
+			}
+			if got := node.Children[0].Token.Value; got != want.value {
+				t.Errorf("node %d child value = %#v, want %d", i, got, want.value)
+			}
+		}
+		if got := program.Nodes[2].Token.Value; got != int64(303) {
+			t.Fatalf("trailing top-level atom = %#v, want 303", got)
+		}
+		if p.pos != len(tokens) {
+			t.Fatalf("cursor after successful parse = %d, want %d", p.pos, len(tokens))
+		}
+		if p.depth != 0 {
+			t.Fatalf("depth after successful parse = %d, want 0", p.depth)
+		}
+
+		again, againErr := p.Parse()
+		if again != program || againErr != nil {
+			t.Fatalf("cached Parse() = (%p, %v), want (%p, nil)", again, againErr, program)
+		}
+		if p.pos != len(tokens) || p.depth != 0 {
+			t.Fatalf("parser state after cached success = (cursor %d, depth %d), want (%d, 0)", p.pos, p.depth, len(tokens))
+		}
+	})
+}
