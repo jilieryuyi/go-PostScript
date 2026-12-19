@@ -2884,6 +2884,25 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 			if node.Token.Start.Offset > node.Token.End.Offset {
 				t.Fatalf("AST node has inverted source span: start=%+v end=%+v", node.Token.Start, node.Token.End)
 			}
+			if node.Token.Kind == lexer.ArrayStart || node.Token.Kind == lexer.ProcedureStart || node.Token.Kind == lexer.DictionaryStart {
+				_, isBOSArrayReference := node.Token.Value.(lexer.BinaryArrayReference)
+				if !isBOSArrayReference {
+					foundOpeningToken := false
+					for _, sourceToken := range p.tokens {
+						if sourceToken.Kind != node.Token.Kind || sourceToken.Start.Offset != node.Token.Start.Offset {
+							continue
+						}
+						foundOpeningToken = true
+						if !reflect.DeepEqual(node.Token, sourceToken) {
+							t.Fatalf("composite node opening token = %#v, want exact parser input token %#v", node.Token, sourceToken)
+						}
+						break
+					}
+					if !foundOpeningToken {
+						t.Fatalf("composite node opening token %v at offset %d is absent from parser input snapshot", node.Token.Kind, node.Token.Start.Offset)
+					}
+				}
+			}
 			wantExecutable := false
 			switch node.Kind {
 			case AtomNode:
