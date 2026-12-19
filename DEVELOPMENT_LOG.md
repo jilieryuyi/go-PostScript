@@ -1531,3 +1531,11 @@
 - Confirmed the Increment 1221 concurrency correction cancels superseded same-ref runs, but does not cause GitHub to allocate a hosted runner.
 - Classified the remaining condition as runner scheduling/allocation, not a source test failure. Avoided changing runner labels or weakening CI without evidence.
 - Kept lexer, parser, object, and VM tests consolidated in their existing module files. Current-source test and coverage results remain unverified.
+
+
+## 2026-12-20 — Increment 1223: Lexer/Parser validation audit
+
+- Rechecked canonical Go CI #3351 at main SHA 7cb2be3614d68192646e3306847d71c0b6e90ee3; its sole job remains queued without steps, logs, or artifacts.
+- Audited existing lexer/parser tests for source APIs, token metadata, malformed payloads, scanner paths, system-name resolver behavior, binary object sequence parsing, and CR/LF/CRLF handling.
+- Verified the CI still enforces exactly 100.0% statement coverage for both Lexer and Parser, alongside full tests, race, fuzz, and vet.
+- Kept tests grouped in lexer/lexer_test.go and parser/parser_test.go. No speculative source changes were made without a reproducible defect or actual coverage report.
