@@ -7461,3 +7461,8 @@ Runner Diagnostic #2521 and Go CI #2907 confirm formatting, Parser source-gramma
 ## 2026-12-19 — Increment 960 implementation
 
 Updated the existing Parser test file only. Direct `binaryObjectNode` tests now assert its specific negative-offset diagnostic; top-level Parse fuzz cases assert the BOS preflight's combined out-of-sequence diagnostic. Nested Array/Procedure closer order, Dictionary opener spans, mixed-composite closer order, and BOS/ordinary-token interleaving coordinates were normalized to monotonic source positions. Commit: `f21ce23`. Fresh CI has not yet been observed. Plan: `docs/plans/2026-12-19-parser-bos-preflight-and-span-fixtures-increment-960.md`.
+
+
+## 2026-12-19 — Increment 959
+
+Corrected source-order fixtures for nested Array, Procedure, Dictionary and mixed BOS wrappers, made ordinary-token interleaving monotonically increasing, and separated deep nested BOS offsets from enclosing opener spans. Deep BOS overflow now asserts cursor 1 because the valid root BOS token precedes the failing nested composite. Updated direct-resolver vs sequence-preflight negative-offset diagnostic expectations. Commit: `9591c4d`; CI pending.
