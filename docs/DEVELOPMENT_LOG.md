@@ -5190,3 +5190,5 @@
 - Local gofmt and Go tests were not executed through this GitHub connection; no pass is claimed.
 - CI result is pending and will be recorded after the push.
 - Plan: docs/plans/2026-12-19-vm-operator-registry-missing-stack-preflight-increment-543.md.
+
+- CI follow-up: No Go CI or Runner Diagnostic workflow run was associated with commit dfd6dd41fa0689799520f7190ac54509c635ac61 when checked. The newest visible runs, 50421433849 and 50421433855, belong to earlier commit b0a833145dc7920b7aba047767c3b1df6f755ee9 and both failed without exposing test output; they are not results for Increment 543.

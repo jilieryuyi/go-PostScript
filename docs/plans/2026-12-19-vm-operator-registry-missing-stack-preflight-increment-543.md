@@ -17,11 +17,11 @@ Harden the shared operator dispatch boundary so a malformed execution context ca
 
 ### Validation
 - Local gofmt, go test ./vm, and go test ./... are not executable through the current GitHub connection; no local pass is claimed.
-- CI is triggered by the main-branch commit and will be recorded in the development status/log separately.
+- No Go CI or Runner Diagnostic workflow run was associated with commit dfd6dd41fa0689799520f7190ac54509c635ac61 when checked. The newest visible runs, 50421433849 and 50421433855, belong to earlier commit b0a833145dc7920b7aba047767c3b1df6f755ee9 and both failed without exposing test output; they are not results for Increment 543.
 
 ### Checklist
 - [x] Add shared operand-stack preflight.
 - [x] Add callback non-invocation regression test.
 - [x] Verify execution budget is unchanged on invalid dispatch.
 - [x] Keep tests in vm/vm_test.go.
-- [ ] Record CI result.
+- [x] Record CI result: no workflow run is associated with this commit; earlier failed runs belong to a different commit.
