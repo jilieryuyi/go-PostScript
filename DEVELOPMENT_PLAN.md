@@ -921,5 +921,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Copy marker metadata when scheduling, retaining procedure object and child-slice semantics.
 - [x] Verify marker kind/count remain stable and procedure identity remains shared.
 - [ ] Local formatting and Go tests unavailable through this GitHub connection; no pass claimed.
-- [ ] CI status unavailable for test commit `efc059e712fd464bff2d76b9b31e5b838cce7dd6`; no result claimed.
+- [x] Go validation check `155615231125` and test check `155615230916` both completed with failure. The check summaries contain no diagnostic text; annotation retrieval was unavailable, so the cause is unconfirmed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-marker-metadata-snapshot-increment-605.md`.
