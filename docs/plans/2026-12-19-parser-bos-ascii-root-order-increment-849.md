@@ -13,7 +13,7 @@ Add a source-level regression test for a Binary Object Sequence (BOS) between or
 - [x] Build a minimal valid BOS integer root between two ASCII roots.
 - [x] Assert top-level root order and BOS expansion semantics.
 - [x] Assert BOS root source anchor and following ASCII token's exact source span.
-- [ ] Incrementally update `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`.
+- [x] Incrementally updated `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`.
 - [ ] Report formatting/test/CI checks only when actually observed.
 
 ## Acceptance
