@@ -5981,3 +5981,6 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-resolver-bos-parity-fuzz-increment-663.md`.
 - Test commit: `595d07a1329ba63665a152be8ad2b980c16796fc`.
+
+- Increment 663 follow-up commit: `ab3543a1ae8be6307781febcbeea546284878d1d`; added assertions for the exact resolver call prefix on unresolved names and all indices on successful resolution.
+- Go CI (run 2466) and Runner Diagnostic (run 2080) failed; step metadata/logs were unavailable, so cause is unconfirmed. Local clone failed because `github.com` DNS resolution was unavailable; no test/coverage pass is claimed.
