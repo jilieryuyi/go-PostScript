@@ -3552,3 +3552,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - [x] Parser fuzz source spans, monotonic coordinates, EOF preflight cursor expectations, and malformed-reference diagnostics corrected.
 - [ ] CI pending for latest test commit `87b7acd`.
+
+
+## 2026-12-19 — Increment 956
+
+- [x] Nested-composite fuzz opener/closer spans and EOF boundary cursor expectation corrected.
+- [ ] CI pending for latest test commit `8cabe72`.
