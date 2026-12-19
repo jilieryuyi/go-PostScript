@@ -33467,7 +33467,7 @@ func TestParserCoverageEdgeCases(t *testing.T) {
 				End:   lexer.Position{Offset: 3, Line: 1, Column: 6},
 			},
 			{
-				Kind: lexer.EOF,
+				Kind:  lexer.EOF,
 				Start: lexer.Position{Offset: 3, Line: 1, Column: 6},
 				End:   lexer.Position{Offset: 3, Line: 1, Column: 6},
 			},
@@ -33490,7 +33490,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 			tokens: []lexer.Token{
 				{Kind: lexer.Integer, Value: int64(1), End: lexer.Position{Offset: 1}},
 			},
-			wantError: "token stream is missing EOF",
+			wantError:  "token stream is missing EOF",
 			wantCursor: 0,
 		},
 		{
@@ -33498,7 +33498,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 			tokens: []lexer.Token{
 				{Kind: lexer.EOF, Start: lexer.Position{Offset: 1}, End: lexer.Position{Offset: 2}},
 			},
-			wantError: "EOF token must have zero-width span",
+			wantError:  "EOF token must have zero-width span",
 			wantCursor: 1,
 		},
 		{
@@ -33506,7 +33506,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 			tokens: []lexer.Token{
 				{Kind: lexer.EOF, Value: int64(1)},
 			},
-			wantError: "invalid EOF token payload: int64",
+			wantError:  "invalid EOF token payload: int64",
 			wantCursor: 1,
 		},
 		{
@@ -33515,7 +33515,7 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 				{Kind: lexer.EOF},
 				{Kind: lexer.Integer, Value: int64(1)},
 			},
-			wantError: "tokens found after EOF",
+			wantError:  "tokens found after EOF",
 			wantCursor: 1,
 		},
 	}
