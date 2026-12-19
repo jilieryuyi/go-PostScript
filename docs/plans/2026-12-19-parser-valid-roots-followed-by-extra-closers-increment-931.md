@@ -11,8 +11,8 @@ Verify that a top-level closer appearing after multiple successfully parsed root
 
 ## Checklist
 - [x] Inspect existing top-level closer and parser failure-cache tests.
-- [ ] Add valid-roots-then-extra-closer matrix to `parser/parser_test.go`.
-- [ ] Verify fixture token ordering and expected first invalid token.
+- [x] Added `TestParseValidRootsThenExtraTopLevelClosersPreserveFailureBoundary` to `parser/parser_test.go`.
+- [x] Fixture matrix selects the second closer of each kind, after a valid matching composite root.
 - [ ] Update development plan, status, log, and this increment plan.
 - [ ] Check CI metadata; CI failure does not block progress.
 - [ ] Run Go formatting and tests when a Go runtime is available.
