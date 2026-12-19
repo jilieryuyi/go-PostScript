@@ -7814,3 +7814,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Updated shared BOS and envelope assertions for wrapper → root array → scalar structure.
 - [ ] CI pending for `6297380`.
 - CI #2509 for prior code `df6fad2` reported these remaining metadata and wrapper assertions plus CRLF split-boundary coordinates; those are now being addressed.
+
+
+## 2026-12-19 — Increment 954
+
+- [x] Parser accepts the valid CRLF continuation byte gap when CR ends an opaque BOS payload and LF is consumed before the next token.
+- [x] Added a focused Parser source-coordinate regression test.
+- [ ] CI pending for `5bad7d9` / `43bd6fb`.
