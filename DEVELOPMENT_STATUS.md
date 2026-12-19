@@ -1049,3 +1049,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
 - [x] Go CI run `50441857136` and Runner Diagnostic run `50441857183` failed; step lists empty and log download returned BlobNotFound, root cause unknown. CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-binary-token-boundaries-increment-651.md`.
+
+## Increment 652 — BOS object executable-attribute matrix
+- [x] Covered supported object codes 0, 1, 2, 3, 4, 5, 6, 9, and 10 with executable bit both clear and set.
+- [x] Ran all cases under BOS encodings 128, 129, 130, and 131.
+- [x] Verified type extraction, executable attributes, decoded values, and system-name literal semantics.
+- [x] Verified top-level count, record count, and first-object tag.
+- [x] Test remains in lexer/lexer_test.go; no production changes or additional test files.
+- [ ] Local formatting and Go tests were not executed; no pass is claimed.
+- [x] CI lookup returned no workflow runs for test commit a8ed8a5f640065ce7af6d6b71e946ee2f7868f5c; no pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-object-attribute-bit-increment-652.md.
