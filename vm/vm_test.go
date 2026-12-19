@@ -7904,6 +7904,60 @@ func TestExecutionStackRemoveNearestMarkerMissingScopeIsNonMutating(t *testing.T
 	}
 }
 
+func TestExecutionStackHasMarkerMatchesExactKindWithoutMutation(t *testing.T) {
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+	}}
+	repeat := &executionMarker{kind: markerRepeat, procedure: procedure, remaining: 2}
+	loop := &executionMarker{kind: markerLoop, procedure: procedure}
+	stopped := &executionMarker{kind: markerStopped, procedure: procedure}
+	unknown := &executionMarker{kind: executionMarkerKind(99), procedure: procedure}
+	misTagged := &executionMarker{kind: markerStopped, procedure: procedure}
+
+	stack, err := NewExecutionStack(10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values := []object.Object{
+		markerObject(repeat),
+		{Kind: object.IntegerKind, Value: int64(10)},
+		markerObject(loop),
+		markerObject(nil),
+		{Kind: object.IntegerKind, Value: int64(20)},
+		markerObject(stopped),
+		markerObject(unknown),
+		{Kind: object.IntegerKind, Value: misTagged},
+		{Kind: object.InvalidKind, Value: "not an execution marker"},
+	}
+	for _, value := range values {
+		if err := stack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before := append([]object.Object(nil), stack.values[:cap(stack.values)]...)
+
+	for _, tc := range []struct {
+		kind executionMarkerKind
+		want bool
+	}{
+		{kind: markerRepeat, want: true},
+		{kind: markerLoop, want: true},
+		{kind: markerStopped, want: true},
+		{kind: executionMarkerKind(99), want: true},
+		{kind: executionMarkerKind(100), want: false},
+	} {
+		if got := stack.hasMarker(tc.kind); got != tc.want {
+			t.Errorf("hasMarker(%d) = %v, want %v", tc.kind, got, tc.want)
+		}
+	}
+	if got := stack.Len(); got != len(values) {
+		t.Fatalf("stack depth after marker discovery = %d, want %d", got, len(values))
+	}
+	if !reflect.DeepEqual(stack.values[:cap(stack.values)], before) {
+		t.Fatalf("marker discovery mutated execution backing storage: got %#v, want %#v", stack.values[:cap(stack.values)], before)
+	}
+}
+
 func TestExecutionStackNilMarkerPayloadIsIgnoredSafely(t *testing.T) {
 	stack, err := NewExecutionStack(4)
 	if err != nil {
