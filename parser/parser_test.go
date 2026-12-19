@@ -12729,3 +12729,96 @@ func FuzzParserMixedCompositeDepthBoundaries(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserSequentialCompositeFailureIsolation checks that a malformed
+// composite after a valid top-level object rolls back only to its own opener.
+func FuzzParserSequentialCompositeFailureIsolation(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 0},
+		{1, 2, 1},
+		{2, 0, 0},
+		{2, 1, 1},
+		{255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var selectors [3]byte
+		copy(selectors[:], input)
+		firstKind := int(selectors[0] % 3)
+		secondKind := int(selectors[1] % 3)
+		failureMode := selectors[2] % 2
+
+		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		position := func(index int) lexer.Position {
+			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
+		}
+		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			return lexer.Token{
+				Kind:  kind,
+				Text:  fmt.Sprint(value),
+				Value: value,
+				Start: position(index),
+				End:   lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2},
+			}
+		}
+
+		tokens := []lexer.Token{
+			token(openKinds[firstKind], 0, nil),
+			token(lexer.Integer, 1, int64(41)),
+			token(closeKinds[firstKind], 2, nil),
+			token(openKinds[secondKind], 3, nil),
+		}
+		wantMessage := "illegal token"
+		if failureMode == 0 {
+			tokens = append(tokens, token(lexer.Illegal, 4, nil))
+		} else {
+			wrongCloser := closeKinds[(secondKind+1)%len(closeKinds)]
+			tokens = append(tokens, token(wrongCloser, 4, nil))
+			wantMessage = "mismatched closing delimiter " + wrongCloser.String()
+		}
+		tokens = append(tokens,
+			token(closeKinds[secondKind], 5, nil),
+			token(lexer.EOF, 6, nil),
+		)
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial program %#v after second composite failed", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+		}
+		if syntaxErr.Message != wantMessage {
+			t.Fatalf("error message = %q, want %q", syntaxErr.Message, wantMessage)
+		}
+		if syntaxErr.Position != position(4) {
+			t.Fatalf("error position = %+v, want second composite failure position %+v", syntaxErr.Position, position(4))
+		}
+		if p.pos != 3 {
+			t.Fatalf("cursor after second composite failure = %d, want second opener index 3", p.pos)
+		}
+		if p.depth != 0 {
+			t.Fatalf("depth after second composite failure = %d, want 0", p.depth)
+		}
+
+		_, repeatedErr := p.Parse()
+		if repeatedErr != err {
+			t.Fatalf("cached Parse() error = %p, want original error %p", repeatedErr, err)
+		}
+		if p.pos != 3 {
+			t.Fatalf("cursor after cached failure = %d, want 3", p.pos)
+		}
+		if p.depth != 0 {
+			t.Fatalf("depth after cached failure = %d, want 0", p.depth)
+		}
+	})
+}
