@@ -5521,3 +5521,13 @@
 - [ ] CI workflow status not yet available in the workflow-runs query at archive time; no pass claimed.
 - Plan archive: `docs/plans/2026-12-19-vm-concurrent-operator-registry-increment-609.md`.
 - Test commit: `2332452b63b44cb718bb62f4b9d6f61da05c8e37`.
+
+
+## Increment 610 — reentrant OperatorRegistry callbacks and panic-side effects
+- [x] Added `TestOperatorRegistryReentrantCallbackAndPanicSideEffects` to existing `vm/vm_test.go`; no new test file or production code change.
+- [x] Verified callback re-entry into `Has` and `Names`, nested registration, and nested `Execute` through the same registry.
+- [x] Verified nested result and step accounting (outer + nested = 2 steps).
+- [x] Verified panic recovery, persistence of registration completed before panic, and registry reuse afterward.
+- [ ] At archive time, GitHub Actions runs `50435369717` (Go CI) and `50435369708` (Runner Diagnostic) were queued; no CI result is claimed. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
+- Plan archive: `docs/plans/2026-12-19-vm-reentrant-operator-registry-increment-610.md`.
+- Test commit: `a437f6485f2a5354ecf25b0ab34fcd6fc170997f`.
