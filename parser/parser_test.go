@@ -12107,3 +12107,46 @@ func TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries(t *testing.T) {
 		}
 	})
 }
+
+func TestNewWithMaxDepthNonPositiveUsesDefaultBoundary(t *testing.T) {
+	const defaultDepth = 256
+	makeNestedSource := func(depth int) []byte {
+		source := make([]byte, 0, depth*2+1)
+		for i := 0; i < depth; i++ {
+			source = append(source, '[')
+		}
+		for i := 0; i < depth; i++ {
+			source = append(source, ']')
+		}
+		return source
+	}
+
+	for _, limit := range []int{0, -1, -256} {
+		t.Run(fmt.Sprintf("limit-%d", limit), func(t *testing.T) {
+			tokens, err := lexer.New(makeNestedSource(defaultDepth)).All()
+			if err != nil {
+				t.Fatalf("lex at default depth: %v", err)
+			}
+			program, err := NewWithMaxDepth(tokens, limit).Parse()
+			if err != nil {
+				t.Fatalf("non-positive max depth %d did not select default %d: %v", limit, defaultDepth, err)
+			}
+			if len(program.Nodes) != 1 {
+				t.Fatalf("top-level node count = %d, want 1", len(program.Nodes))
+			}
+		})
+	}
+
+	tokens, err := lexer.New(makeNestedSource(defaultDepth + 1)).All()
+	if err != nil {
+		t.Fatalf("lex beyond default depth: %v", err)
+	}
+	program, err := NewWithMaxDepth(tokens, 0).Parse()
+	if program != nil {
+		t.Fatalf("Parse() returned a program beyond default depth: %#v", program)
+	}
+	var syntaxErr *SyntaxError
+	if !errors.As(err, &syntaxErr) || syntaxErr.Message != "composite nesting depth exceeded" {
+		t.Fatalf("Parse() error = %#v, want default-depth SyntaxError", err)
+	}
+}
