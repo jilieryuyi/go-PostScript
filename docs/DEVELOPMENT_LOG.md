@@ -5022,3 +5022,10 @@
 - No production change or new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-store-effects-on-failure-increment-520.md`.
 - Increment 520 CI: Runner Diagnostic Run 50415705399 and Go CI Run 50415705381 both failed. Job step lists were unavailable (`steps=null`); log downloads returned `BlobNotFound`. Root cause unknown. CI failure does not block the next increment.
+
+## 2026-12-19 — Increment 521: composite put effects after later failure
+- Added `TestExecutePutMutationsSurviveLaterOperatorFailure` to existing `vm/vm_test.go`.
+- Covers successful `put` mutations to an array element, string byte, and dictionary entry, each followed by a sentinel operator error. The referenced composite mutation remains visible.
+- This documents the current partial-execution boundary; it does not add transactional rollback or change production code.
+- No new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
+- Plan: `docs/plans/2026-12-19-interpreter-put-composite-effects-on-failure-increment-521.md`.
