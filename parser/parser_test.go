@@ -22875,6 +22875,68 @@ func TestParserBOSMidResolutionPanicDoesNotReturnPartialProgram(t *testing.T) {
 	}
 }
 
+// TestParserBOSResolverPanicOnLaterTokenPreservesFailureBoundary verifies
+// that a later BOS Resolver panic discards earlier materialized roots while
+// preserving the cursor at the failing token and caching callback side effects.
+func TestParserBOSResolverPanicOnLaterTokenPreservesFailureBoundary(t *testing.T) {
+	panicValue := "second BOS token resolver panic"
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		if index == 202 {
+			panic(panicValue)
+		}
+		return fmt.Sprintf("resolved-%d", index), true
+	})
+	firstSequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: 201},
+		}},
+	}
+	secondSequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: 202},
+		}},
+	}
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: firstSequence},
+		{Kind: lexer.BinaryObjectSequence, Value: secondSequence},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	panicErr, ok := err.(*ResolverPanicError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *ResolverPanicError", program, err, err)
+	}
+	if panicErr.Value != panicValue {
+		t.Errorf("ResolverPanicError.Value = %#v, want %#v", panicErr.Value, panicValue)
+	}
+	if want := []uint32{201, 202}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want first-token success then second-token panic %v", calls, want)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Fatalf("Parser state after later-token panic = pos %d depth %d, want failing-token boundary 1/0", p.pos, p.depth)
+	}
+
+	// The first callback's external side effect is observable and cannot be
+	// rolled back, but no partial Program is published and Parse is cached.
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p", cachedProgram, cachedErr, err)
+	}
+	if want := []uint32{201, 202}; !reflect.DeepEqual(calls, want) {
+		t.Errorf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Errorf("Parser state after cached failure = pos %d depth %d, want 1/0", p.pos, p.depth)
+	}
+}
+
 // TestParserParseFailureCacheAndCursorMatrix verifies every major top-level
 // syntax failure is cached once and leaves a stable parser boundary.
 func TestParserParseFailureCacheAndCursorMatrix(t *testing.T) {
