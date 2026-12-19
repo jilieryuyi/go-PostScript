@@ -1437,5 +1437,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Exercise depth failure followed by retry/success using the same map; verify AST values and source positions.
 - [ ] Keep tests in the existing parser module test file; no extra test file.
 - [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing when a Go execution environment is available.
-- [ ] Record CI result separately; CI failure does not block independent work.
+- [x] Added bounded `FuzzBinaryObjectNodeCallerPathMarkRestoration` in `parser/parser_test.go`.
+- [x] Covered pre-existing false marks on root/nested indexes, unrelated true/false marks, depth-failure cleanup, retry success, direct nested traversal, AST values, and source positions.
+- [x] Kept tests in the existing parser test file; no new test file or production changes.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; not executed through the GitHub connection.
+- [x] Push workflow lookup for test commit `e402f01043d883cb216e63b6222700d7c226764b` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-caller-path-mark-restoration-increment-688.md`.
