@@ -6797,3 +6797,10 @@ Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...
 Added `FuzzDecodeBinaryObjectSequenceBounds` to the existing Lexer test file. It fuzzes BOS token type, top-level object count, header-size variant, and arbitrary object-record/string-area bytes with a 512-byte cap. The target covers big-endian, little-endian, and native-real token variants, and validates successful sequence metadata, top-level object bounds, and all array-reference ranges. Seeds include minimal valid null and array records, partial records, string-offset overlap candidates, and an invalid token type. No production code or new test file was added.
 
 Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain pending. The push workflow lookup for implementation commit `70b04af0c05cd1ee5deb24f755dd34554a34eeea` returned no runs. No passing result or coverage percentage is claimed.
+
+ 
+## 2026-12-19 — Increment 837: BOS system-name index and resolver fuzzing
+
+Added `FuzzBOSSystemNameIndexResolution` to the existing Lexer test file. It generates Type 3 and Type 6 BOS system-name records with arbitrary unsigned 32-bit indices, including high-bit and maximum values. It exercises unresolved descriptors, resolver hits and misses, executable-name flags, and arbitrary resolver-returned byte strings. Assertions cover exact unsigned-index preservation, Literal metadata, exact resolved values, and deterministic errors on resolver misses. No production code or new test file was added.
+
+Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain pending. The push workflow lookup for implementation commit `bdfa7714b41228e9d2e443809be797d754bebe28` returned no runs. No passing result or coverage percentage is claimed.
