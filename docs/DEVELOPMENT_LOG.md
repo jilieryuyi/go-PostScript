@@ -5487,3 +5487,15 @@
 - [x] CI checks `155615971772` (test) and `155615971448` (Go validation on ubuntu-slim) both completed with failure. Summaries contain no diagnostic text; root cause is unconfirmed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-panic-callback-recovery-increment-606.md`.
 - Test commit: `121ad96090dd5843ce1af2aac9b97c2dc0a6b8db`.
+
+
+## Increment 607 — compound dictionary-stack mutation during callback panic
+- [x] Added `TestExecuteRestoresOriginalDictionaryStackAfterCompoundPanicMutation` to existing `vm/vm_test.go`; no new test file.
+- [x] Combined replacement of `context.DictionaryStack`, mutation of the original stack, and callback panic.
+- [x] Verified original stack pointer, exact entries/order, and backing-storage cleanup after rollback.
+- [x] Verified execution-stack restoration, execution-guard release, and successful interpreter reuse.
+- [x] Reviewed production recovery path; no additional production defect reproduced, so this increment is test-only.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
+- [x] CI checks `155616605756` (test) and `155616605491` (Go validation on ubuntu-slim) completed with failure and no diagnostic summary; root cause remains unconfirmed. CI failure does not block development.
+- Plan archive: `docs/plans/2026-12-19-vm-compound-dictionary-panic-rollback-increment-607.md`.
+- Test commit: `e5d25fd2a41be3770f5e7f7aa2dce7c88c6c0257`.
