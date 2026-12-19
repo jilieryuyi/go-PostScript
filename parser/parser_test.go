@@ -28458,50 +28458,62 @@ func TestParseCachesMissingEOFAfterValidBOS(t *testing.T) {
 // TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss verifies the
 // public resolver pipeline for both resolved and unresolved BOS name records.
 func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
-	resolvedIndex := uint32(77)
+	executableIndex := uint32(77)
+	literalIndex := uint32(79)
 	unresolvedIndex := uint32(88)
 	payload := append(
-		bosParserObject(0x83, ^uint16(0), resolvedIndex, false),
-		bosParserObject(6, ^uint16(0), unresolvedIndex, false)...,
+		bosParserObject(0x83, ^uint16(0), executableIndex, false),
+		bosParserObject(3, ^uint16(0), literalIndex, false)...,
 	)
+	payload = append(payload, bosParserObject(0x86, ^uint16(0), unresolvedIndex, false)...)
 	totalLength := 4 + len(payload)
-	source := []byte{128, 2, byte(totalLength >> 8), byte(totalLength)}
+	source := []byte{128, 3, byte(totalLength >> 8), byte(totalLength)}
 	source = append(source, payload...)
 
 	var calls []uint32
 	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
 		calls = append(calls, index)
-		if index == resolvedIndex {
+		switch index {
+		case executableIndex:
 			return "system-add", true
+		case literalIndex:
+			return "literal-system-name", true
+		default:
+			return "", false
 		}
-		return "", false
 	})
 
 	program, err := ParseSourceWithSystemNameResolver(source, resolver)
 	if err != nil {
 		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
 	}
-	if !reflect.DeepEqual(calls, []uint32{resolvedIndex, unresolvedIndex}) {
-		t.Fatalf("resolver calls = %v, want [%d %d]", calls, resolvedIndex, unresolvedIndex)
+	if !reflect.DeepEqual(calls, []uint32{executableIndex, literalIndex, unresolvedIndex}) {
+		t.Fatalf("resolver calls = %v, want [%d %d %d]", calls, executableIndex, literalIndex, unresolvedIndex)
 	}
 	if program == nil || len(program.Nodes) != 1 {
 		t.Fatalf("program = %#v, want one BOS root", program)
 	}
 	root := program.Nodes[0]
-	if root.Kind != ArrayNode || !root.Executable || len(root.Children) != 2 {
-		t.Fatalf("BOS root = %#v, want executable array with two children", root)
+	if root.Kind != ArrayNode || !root.Executable || len(root.Children) != 3 {
+		t.Fatalf("BOS root = %#v, want executable array with three children", root)
 	}
 
-	resolved := root.Children[0]
-	if resolved.Kind != AtomNode || resolved.Token.Kind != lexer.Name ||
-		resolved.Token.Value != "system-add" || !resolved.Executable {
-		t.Errorf("resolved Type 3 name = %#v, want executable system-add name", resolved)
+	executable := root.Children[0]
+	if executable.Kind != AtomNode || executable.Token.Kind != lexer.Name ||
+		executable.Token.Value != "system-add" || !executable.Executable {
+		t.Errorf("resolved Type 3 executable name = %#v, want executable system-add name", executable)
 	}
 
-	unresolved := root.Children[1]
+	literal := root.Children[1]
+	if literal.Kind != AtomNode || literal.Token.Kind != lexer.LiteralName ||
+		literal.Token.Value != "literal-system-name" || literal.Executable {
+		t.Errorf("resolved Type 3 literal name = %#v, want literal-system-name with executable=false", literal)
+	}
+
+	unresolved := root.Children[2]
 	encoded, ok := unresolved.Token.Value.(lexer.EncodedSystemName)
 	if unresolved.Kind != AtomNode || unresolved.Token.Kind != lexer.ImmediatelyEvaluatedName ||
 		!ok || encoded.Index != unresolvedIndex || unresolved.Executable {
-		t.Errorf("unresolved Type 6 name = %#v executable=%t, want encoded immediately-evaluated name index %d", unresolved.Token, unresolved.Executable, unresolvedIndex)
+		t.Errorf("unresolved Type 6 name = %#v executable=%t, want encoded immediately-evaluated name index %d with executable=false", unresolved.Token, unresolved.Executable, unresolvedIndex)
 	}
 }
