@@ -5946,3 +5946,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
 - [x] Push workflow lookup for implementation commit `0dc51a575b83b8101860341ca8716dbbd8f88d49` returned no workflow runs.
 
+### Increment 891 — cyclic BOS inside nested ParseSource composites
+
+- [x] Archive `docs/plans/2026-12-19-parser-composite-source-cyclic-bos-increment-891.md` before implementation.
+- [x] Add `TestParseSourceNestedCompositesContainCyclicBOSRoots` to `parser/parser_test.go`.
+- [x] Verify procedure → dictionary → array nesting, dictionary key/value pairing, and both finite cyclic BOS expansions.
+- [x] Verify the binary envelope's source start and successful closure of all enclosing ASCII composites.
+- [x] Keep tests grouped; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
+- [x] Push workflow lookup for implementation commit `7dd351f6ae83ac883584c85dcc65e33293836e39` returned no workflow runs.
+
