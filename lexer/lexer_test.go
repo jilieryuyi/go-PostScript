@@ -1321,7 +1321,7 @@ func TestLexBinaryObjectSequenceNormalHeaderAndNestedArray(t *testing.T) {
 			if len(tokens) != 3 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != Name || tokens[1].Value != "x" {
 				t.Fatalf("unexpected tokens: %#v", tokens)
 			}
-			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 			if !ok || seq.TopLevelCount != 2 || len(seq.Objects) != 3 || seq.TotalSize != 28 {
 				t.Fatalf("sequence = %#v", tokens[0].Value)
 			}
@@ -1338,7 +1338,7 @@ func TestLexBinaryObjectSequenceExtendedHeader(t *testing.T) {
 	source = append(source, bosObject(4, 0, 1, true)...)
 	tokens, err := New(source).All()
 	if err != nil { t.Fatal(err) }
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.TopLevelCount != 1 || seq.TotalSize != 16 || seq.Objects[0].Value != true {
 		t.Fatalf("extended sequence = %#v", seq)
 	}
@@ -1354,7 +1354,7 @@ func TestLexBinaryObjectSequenceSharedNameAndStringStorage(t *testing.T) {
 	if err != nil {
 		t.Fatalf("shared name/string storage rejected: %v", err)
 	}
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if len(seq.Objects) != 2 || seq.Objects[0].Value != "foo" || seq.Objects[1].Value != "foo" {
 		t.Fatalf("shared name/string values = %#v", seq.Objects)
 	}
@@ -1375,7 +1375,7 @@ func TestLexBinaryObjectSequenceSharedNameStorage(t *testing.T) {
 		tokens[1].Kind != Integer || tokens[1].Value != int64(42) {
 		t.Fatalf("tokens after shared-name sequence = %#v", tokens)
 	}
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if len(seq.Objects) != 2 || seq.Objects[0].Value != "foo" || seq.Objects[1].Value != "foo" {
 		t.Fatalf("shared name values = %#v", seq.Objects)
 	}
@@ -1390,7 +1390,7 @@ func TestLexBinaryObjectSequenceStringAndNameOffsets(t *testing.T) {
 	payload = append(payload, 'o', 'k', 'n', 'm')
 	tokens, err := New(bosNormal(128, 2, payload, false)).All()
 	if err != nil { t.Fatal(err) }
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.Objects[0].Value != "ok" || seq.Objects[1].Value != "nm" {
 		t.Fatalf("string/name values = %#v, %#v", seq.Objects[0].Value, seq.Objects[1].Value)
 	}
@@ -1415,7 +1415,7 @@ func TestLexBinaryObjectSequenceOverlappingStringAndNameStorageAcrossEncodings(t
 			if err != nil {
 				t.Fatalf("decode overlapping string/name storage: %v", err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if len(seq.Objects) != 2 || seq.Objects[0].Value != "abcd" || seq.Objects[1].Value != "cd" {
 				t.Fatalf("overlapping data values = %#v, want string abcd and name cd", seq.Objects)
 			}
@@ -1445,7 +1445,7 @@ func TestLexBinaryObjectSequenceSharedStringStorageWithDifferentLengths(t *testi
 			if err != nil {
 				t.Fatalf("decode shared string storage: %v", err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if len(seq.Objects) != 2 || seq.Objects[0].Value != "abcd" || seq.Objects[1].Value != "cd" {
 				t.Fatalf("shared string values = %#v, want abcd and cd", seq.Objects)
 			}
@@ -1474,7 +1474,7 @@ func TestLexBinaryObjectSequenceFindsEarliestSharedDataOffset(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decode reverse-ordered shared data offsets: %v", err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if len(seq.Objects) != 2 {
 				t.Fatalf("decoded object count = %d, want 2", len(seq.Objects))
 			}
@@ -1602,7 +1602,7 @@ func TestLexBinaryObjectSequenceSystemNameIndex(t *testing.T) {
 	record := bosObject(3, 0xffff, 0x1234, false)
 	tokens, err := New(bosNormal(128, 1, record, false)).All()
 	if err != nil { t.Fatal(err) }
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	name, ok := seq.Objects[0].Value.(EncodedSystemName)
 	if !ok || name.Index != 0x1234 || !name.Literal {
 		t.Fatalf("system name = %#v", seq.Objects[0].Value)
@@ -1619,7 +1619,7 @@ func TestLexBOSImmediatelyEvaluatedSystemNameIgnoresAttribute(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	for i, obj := range seq.Objects[:2] {
 		name, ok := obj.Value.(EncodedSystemName)
 		if !ok || name.Index != 0x1234 || name.Literal {
@@ -1634,7 +1634,7 @@ func TestLexBOSImmediatelyEvaluatedSystemNameIgnoresAttribute(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resolvedSeq := resolved[0].Value.(*BinaryObjectSequence)
+	resolvedSeq := resolved[0].Value.(*BinaryObjectSequenceData)
 	for i, obj := range resolvedSeq.Objects[:2] {
 		if obj.Value != "resolvedName" {
 			t.Errorf("resolved Type 6 object %d = %#v, want resolvedName", i, obj.Value)
@@ -1741,7 +1741,7 @@ func TestLexBinaryObjectSequenceSharedNameTextReferences(t *testing.T) {
 			if err != nil {
 				t.Fatalf("lex shared name text: %v", err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if len(seq.Objects) != 3 {
 				t.Fatalf("decoded object count = %d, want 3", len(seq.Objects))
 			}
@@ -1781,9 +1781,9 @@ func TestLexBinaryObjectSequenceCrossTypeSharedPayload(t *testing.T) {
 				t.Fatalf("tokens = %#v, want BOS token followed by EOF", tokens)
 			}
 
-			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 			if !ok {
-				t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", tokens[0].Value)
+				t.Fatalf("BOS value type = %T, want *BinaryObjectSequenceData", tokens[0].Value)
 			}
 			if seq.TokenType != encoding.tokenType || seq.TopLevelCount != 2 || seq.TotalSize != len(payload)+4 {
 				t.Fatalf("sequence metadata = %#v", seq)
@@ -1826,7 +1826,7 @@ func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 			payload = append(payload, tt.data...)
 			tokens, err := New(bosNormal(128, 1, payload, false)).All()
 			if err != nil { t.Fatal(err) }
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			obj := seq.Objects[0]
 			if obj.Value != tt.want || obj.Type != tt.objectType {
 				t.Fatalf("object = %#v, want value %#v", obj, tt.want)
@@ -1853,7 +1853,7 @@ func TestLexBinaryObjectSequenceAccepts32BitFixedPointScaleBoundary(t *testing.T
 		source := bosNormal(128, 1, bosObject(2, scale, 7, false), false)
 		tokens, err := New(source).All()
 		if err != nil { t.Fatalf("scale %d: %v", scale, err) }
-		got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+		got := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value
 		want := math.Ldexp(7, -int(scale))
 		if got != want { t.Errorf("scale %d = %v, want %v", scale, got, want) }
 	}
@@ -1865,7 +1865,7 @@ func TestLexBinaryObjectSequenceParsesEntireRecordRegion(t *testing.T) {
 	payload := append(bosObject(1, 0, 7, false), bosObject(4, 0, 1, false)...)
 	tokens, err := New(bosNormal(128, 1, payload, false)).All()
 	if err != nil { t.Fatal(err) }
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if len(seq.Objects) != 2 || seq.Objects[1].Value != true {
 		t.Fatalf("decoded records = %#v", seq.Objects)
 	}
@@ -1892,7 +1892,7 @@ func TestLexBinaryObjectSequenceNativeRealUsesHostFormat(t *testing.T) {
 		binary.NativeEndian.PutUint32(record[4:], math.Float32bits(1.5))
 		tokens, err := New(bosNormal(tt.tokenType, 1, record, tt.little)).All()
 		if err != nil { t.Fatalf("type %d: %v", tt.tokenType, err) }
-		got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+		got := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value
 		if got != float64(1.5) { t.Errorf("type %d native real = %v, want 1.5", tt.tokenType, got) }
 	}
 }
@@ -1901,7 +1901,7 @@ func TestLexBinaryObjectSequenceImmediatelyEvaluatedSystemNameIgnoresAttribute(t
 	record := bosObject(6, 0xffff, 42, false)
 	tokens, err := New(bosNormal(128, 1, record, false)).All()
 	if err != nil { t.Fatal(err) }
-	name := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value.(EncodedSystemName)
+	name := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value.(EncodedSystemName)
 	if name.Index != 42 || name.Literal {
 		t.Fatalf("immediately evaluated system name = %#v; literal/executable attribute must be disregarded", name)
 	}
@@ -1917,7 +1917,7 @@ func TestLexBinaryObjectSequenceExtendedHeaderLargeTopLevelArray(t *testing.T) {
 	source = append(source, payload...)
 	tokens, err := New(source).All()
 	if err != nil { t.Fatal(err) }
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.TopLevelCount != count || len(seq.Objects) != count || seq.Objects[count-1].Value != int64(count-1) {
 		t.Fatalf("extended large sequence: top=%d records=%d last=%#v", seq.TopLevelCount, len(seq.Objects), seq.Objects[len(seq.Objects)-1])
 	}
@@ -1958,7 +1958,7 @@ func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
 	payload = append(payload, immediate...)
 	tokens, err := NewWithSystemNameResolver(bosNormal(128, 3, payload, false), resolver).All()
 	if err != nil { t.Fatal(err) }
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.Objects[0].Value != "add" || seq.Objects[1].Value != "currentfile" || seq.Objects[2].Value != "pop" {
 		t.Fatalf("resolved object values = %#v", seq.Objects)
 	}
@@ -1985,7 +1985,7 @@ func TestLexBinaryObjectSequenceResolverPreservesInt32IndexBoundary(t *testing.T
 			if !called {
 				t.Fatal("system-name resolver was not called")
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if seq.Objects[0].Value != "boundaryName" {
 				t.Fatalf("resolved value = %#v, want boundaryName", seq.Objects[0].Value)
 			}
@@ -2013,7 +2013,7 @@ func TestLexBinaryObjectSequenceResolvesFullUint32SystemNameIndices(t *testing.T
 				if !called {
 					t.Fatal("system-name resolver was not called")
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				if seq.Objects[0].Value != "highIndexName" {
 					t.Fatalf("resolved value = %#v, want highIndexName", seq.Objects[0].Value)
 				}
@@ -2051,7 +2051,7 @@ func TestLexBinaryObjectSequenceExtendedHeaderLargeByteLength(t *testing.T) {
 	source = append(source, payload...)
 	tokens, err := New(source).All()
 	if err != nil { t.Fatal(err) }
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.TotalSize != 65544 || seq.TopLevelCount != count || len(seq.Objects) != count {
 		t.Fatalf("extended sequence: size=%d top=%d records=%d", seq.TotalSize, seq.TopLevelCount, len(seq.Objects))
 	}
@@ -2069,7 +2069,7 @@ func TestLexBinaryObjectSequencePreservesTopLevelTag(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if seq.Tag != 250 {
 				t.Fatalf("sequence tag = %d, want 250", seq.Tag)
 			}
@@ -2128,7 +2128,7 @@ func TestLexBinaryObjectSequenceStringEndingAtSequenceBoundary(t *testing.T) {
 			if err != nil {
 				t.Fatalf("string ending at final sequence byte: %v", err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if len(seq.Objects) != 1 || seq.Objects[0].Value != "end" {
 				t.Fatalf("boundary string sequence = %#v", seq)
 			}
@@ -2145,7 +2145,7 @@ func TestLexBinaryObjectSequenceDisregardsEmptyCompositeOffsets(t *testing.T) {
 			record := bosObject(9, 0, value, false)
 			tokens, err := New(bosNormal(128, 1, record, false)).All()
 			if err != nil { t.Fatalf("empty array value field must be disregarded: %v", err) }
-			ref := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value.(BinaryArrayReference)
+			ref := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value.(BinaryArrayReference)
 			if ref.Offset != 0 || ref.Length != 0 {
 				t.Fatalf("empty array reference = %+v, want zero-value reference", ref)
 			}
@@ -2154,7 +2154,7 @@ func TestLexBinaryObjectSequenceDisregardsEmptyCompositeOffsets(t *testing.T) {
 			record := bosObject(5, 0, value, false)
 			tokens, err := New(bosNormal(128, 1, record, false)).All()
 			if err != nil { t.Fatalf("empty string value field must be disregarded: %v", err) }
-			if got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value; got != "" {
+			if got := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value; got != "" {
 				t.Fatalf("empty string value = %#v", got)
 			}
 		})
@@ -2536,9 +2536,9 @@ func TestLexBinaryObjectSequenceNormalHeaderMaximumByteLength(t *testing.T) {
 	if err != nil {
 		t.Fatalf("maximum-size normal sequence rejected: %v", err)
 	}
-	seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+	seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 	if !ok {
-		t.Fatalf("token value = %T, want *BinaryObjectSequence", tokens[0].Value)
+		t.Fatalf("token value = %T, want *BinaryObjectSequenceData", tokens[0].Value)
 	}
 	if seq.TotalSize != totalSize || seq.TopLevelCount != 1 || len(seq.Objects) != 1 {
 		t.Fatalf("sequence metadata = size %d, top %d, objects %d", seq.TotalSize, seq.TopLevelCount, len(seq.Objects))
@@ -2561,7 +2561,7 @@ func TestLexBinaryObjectSequenceNormalHeaderMaximumTopLevelCount(t *testing.T) {
 	if err != nil {
 		t.Fatalf("maximum normal-header top-level count rejected: %v", err)
 	}
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.TopLevelCount != count || len(seq.Objects) != count || seq.Objects[count-1].Value != int64(count-1) {
 		t.Fatalf("maximum normal sequence: top=%d records=%d last=%#v", seq.TopLevelCount, len(seq.Objects), seq.Objects[len(seq.Objects)-1])
 	}
@@ -2586,7 +2586,7 @@ func TestLexBinaryObjectSequenceExtendedHeaderAt65536Bytes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("minimum extended-header size above normal limit rejected: %v", err)
 	}
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	value := seq.Objects[0].Value.(string)
 	if seq.TotalSize != totalSize || seq.TopLevelCount != 1 || len(value) != stringSize || value[0] != 'z' || value[len(value)-1] != 'z' {
 		t.Fatalf("extended boundary sequence: size=%d top=%d string-len=%d", seq.TotalSize, seq.TopLevelCount, len(value))
@@ -2604,7 +2604,7 @@ func TestLexBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
 	if err != nil {
 		t.Fatalf("overlapping array ranges rejected: %v", err)
 	}
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if len(seq.Objects) != 4 || seq.Objects[0].Value != (BinaryArrayReference{Offset: 1, Length: 2}) ||
 		seq.Objects[1].Value != (BinaryArrayReference{Offset: 2, Length: 2}) {
 		t.Fatalf("overlapping array references = %#v", seq.Objects[:2])
@@ -3648,7 +3648,7 @@ func TestLexBinaryObjectSequenceResolvesPLRMSystemNames(t *testing.T) {
 		if err != nil {
 			t.Fatalf("object type %d: %v", objectType, err)
 		}
-		seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+		seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 		if !ok || len(seq.Objects) != 1 || seq.Objects[0].Value != "abs" {
 			t.Fatalf("object type %d resolved sequence = %#v", objectType, tokens[0].Value)
 		}
@@ -4459,7 +4459,7 @@ func TestLexBinaryObjectSequenceRealAcrossAllByteOrderVariants(t *testing.T) {
 			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence {
 				t.Fatalf("tokens = %#v, want BOS token and EOF", tokens)
 			}
-			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 			if !ok {
 				t.Fatalf("BOS value type = %T", tokens[0].Value)
 			}
@@ -4482,7 +4482,7 @@ func TestLexBinaryObjectSequenceImmediatelyEvaluatedNameObject(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decode immediately evaluated name object: %v", err)
 	}
-	seq := tokens[0].Value.(*BinaryObjectSequence)
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if len(seq.Objects) != 1 {
 		t.Fatalf("object count = %d, want 1", len(seq.Objects))
 	}
@@ -4505,7 +4505,7 @@ func TestLexBinaryObjectSequenceExtendedHeaderAndArrayReferenceBounds(t *testing
 		if err != nil {
 			t.Fatalf("decode extended BOS header: %v", err)
 		}
-		seq := tokens[0].Value.(*BinaryObjectSequence)
+		seq := tokens[0].Value.(*BinaryObjectSequenceData)
 		if seq.TopLevelCount != 1 || seq.TotalSize != 16 || len(seq.Objects) != 1 || seq.Objects[0].Value != int64(42) {
 			t.Fatalf("decoded extended BOS = %#v", seq)
 		}
@@ -4538,7 +4538,7 @@ func TestLexBinaryObjectSequenceEmptyStringAndArrayIgnoreValueField(t *testing.T
 			if err != nil {
 				t.Fatalf("decode empty object: %v", err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if len(seq.Objects) != 1 || !reflect.DeepEqual(seq.Objects[0].Value, tt.want) {
 				t.Fatalf("decoded value = %#v, want %#v", seq.Objects, tt.want)
 			}
@@ -4570,7 +4570,7 @@ func TestLexBinaryObjectSequenceNameExecutionAttributes(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decode name object: %v", err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			obj := seq.Objects[0]
 			if obj.Type != tt.code || obj.Executable != tt.executable || obj.Value != "foo" {
 				t.Fatalf("decoded name = %#v, want type %d executable %v value foo", obj, tt.code, tt.executable)
@@ -4595,7 +4595,7 @@ func TestLexBinaryObjectSequenceFixedPointSignedBoundaries(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decode fixed-point real: %v", err)
 			}
-			got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+			got := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value
 			want := math.Ldexp(float64(int32(tt.raw)), -int(tt.scale))
 			if got != want {
 				t.Fatalf("fixed-point value = %.17g, want %.17g", got, want)
@@ -5844,7 +5844,7 @@ func TestLexBOSArrayReferenceIntegerAndEmptyRangeBoundaries(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode empty array with ignored maximal value: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				if len(seq.Objects) != 1 || seq.Objects[0].Value != (BinaryArrayReference{}) {
 					t.Fatalf("empty array value = %#v, want zero BinaryArrayReference", seq.Objects)
 				}
@@ -5858,7 +5858,7 @@ func TestLexBOSArrayReferenceIntegerAndEmptyRangeBoundaries(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode mixed empty and non-empty arrays: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				if len(seq.Objects) != 3 ||
 					seq.Objects[0].Value != (BinaryArrayReference{}) ||
 					seq.Objects[1].Value != (BinaryArrayReference{Offset: 2, Length: 1}) ||
@@ -5910,7 +5910,7 @@ func TestLexBOSNestedAndCyclicArrayReferenceGraphs(t *testing.T) {
 				}
 				return out
 			}
-			decode := func(t *testing.T, topCount uint16, payload []byte) *BinaryObjectSequence {
+			decode := func(t *testing.T, topCount uint16, payload []byte) *BinaryObjectSequenceData {
 				t.Helper()
 				tokens, err := New(append(header(topCount, len(payload)), payload...)).All()
 				if err != nil {
@@ -5919,7 +5919,7 @@ func TestLexBOSNestedAndCyclicArrayReferenceGraphs(t *testing.T) {
 				if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 					t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
 				}
-				return tokens[0].Value.(*BinaryObjectSequence)
+				return tokens[0].Value.(*BinaryObjectSequenceData)
 			}
 			assertBadSubsidiaryReference := func(t *testing.T, payload []byte) {
 				t.Helper()
@@ -6035,7 +6035,7 @@ func TestLexBOSArrayReferenceBoundariesAcrossEncodings(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode exact-end array reference: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				if len(seq.Objects) != 3 || seq.Objects[0].Value != (BinaryArrayReference{Offset: 1, Length: 2}) {
 					t.Fatalf("decoded objects = %#v, want array reference [1,3)", seq.Objects)
 				}
@@ -6052,7 +6052,7 @@ func TestLexBOSArrayReferenceBoundariesAcrossEncodings(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode shared array target: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				want := BinaryArrayReference{Offset: 2, Length: 1}
 				if len(seq.Objects) != 3 || seq.Objects[0].Value != want || seq.Objects[1].Value != want {
 					t.Fatalf("shared references = %#v, want both %+v", seq.Objects, want)
@@ -6126,7 +6126,7 @@ func TestLexBOSSharedStringPayloadAndEmptyStringOffsets(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode shared string payload: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				if len(seq.Objects) != 2 || seq.Objects[0].Value != "shr" || seq.Objects[1].Value != "shr" {
 					t.Fatalf("shared strings = %#v, want two String(\"shr\") values", seq.Objects)
 				}
@@ -6143,7 +6143,7 @@ func TestLexBOSSharedStringPayloadAndEmptyStringOffsets(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode empty and non-empty strings: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				if len(seq.Objects) != 2 || seq.Objects[0].Value != "" || seq.Objects[1].Value != "z" {
 					t.Fatalf("empty/non-empty strings = %#v, want empty string and String(\"z\")", seq.Objects)
 				}
@@ -6211,7 +6211,7 @@ func TestLexBOSObjectRecordAndStringDataBoundaries(t *testing.T) {
 				if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 					t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
 				}
-				seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+				seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 				if !ok || len(seq.Objects) != 1 || seq.Objects[0].Value != "x" {
 					t.Errorf("decoded sequence = %#v, want one String(\"x\")", tokens[0].Value)
 				}
@@ -6310,7 +6310,7 @@ func TestLexBOSExtendedTotalLengthPayloadBoundaries(t *testing.T) {
 					tokens[0].End != (Position{Offset: 16, Line: 1, Column: 17}) {
 					t.Errorf("BOS span = %+v..%+v, want 0..16 at 1:1..1:17", tokens[0].Start, tokens[0].End)
 				}
-				seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+				seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 				if !ok || seq.TotalSize != 16 || seq.TopLevelCount != 1 || len(seq.Objects) != 1 || seq.Objects[0].Value != int64(42) {
 					t.Errorf("decoded sequence = %#v, want one Integer(42), total size 16", tokens[0].Value)
 				}
@@ -7173,9 +7173,9 @@ func TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountBoundaries(t *testing
 					if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 						t.Fatalf("tokens = %#v, want BOS sequence and EOF", tokens)
 					}
-					seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+					seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 					if !ok {
-						t.Fatalf("token value = %T, want *BinaryObjectSequence", tokens[0].Value)
+						t.Fatalf("token value = %T, want *BinaryObjectSequenceData", tokens[0].Value)
 					}
 					if seq.TokenType != encoding.tokenType || seq.TopLevelCount != count ||
 						len(seq.Objects) != count || seq.TotalSize != totalSize {
@@ -7242,7 +7242,7 @@ func TestLexBOSArrayReferenceExhaustiveSmallRangeMatrix(t *testing.T) {
 						if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 							t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
 						}
-						seq := tokens[0].Value.(*BinaryObjectSequence)
+						seq := tokens[0].Value.(*BinaryObjectSequenceData)
 						want := BinaryArrayReference{}
 						if length != 0 {
 							want = BinaryArrayReference{Offset: start, Length: length}
@@ -7318,7 +7318,7 @@ func TestLexBOSStringAndNamePayloadRangeLayouts(t *testing.T) {
 					if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 						t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
 					}
-					seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+					seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 					if !ok || len(seq.Objects) != 2 {
 						t.Fatalf("decoded sequence = %#v, want two records", tokens[0].Value)
 					}
@@ -7383,7 +7383,7 @@ func TestLexBOSExtremeStringAndNameLengthBoundaries(t *testing.T) {
 					if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 						t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
 					}
-					seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+					seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 					if !ok || len(seq.Objects) != 1 {
 						t.Fatalf("decoded sequence = %#v, want one object", tokens[0].Value)
 					}
@@ -7454,7 +7454,7 @@ func TestLexBOSSystemNameResolverEmptySuccessAndFailureMatrix(t *testing.T) {
 							if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 								t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
 							}
-							seq := tokens[0].Value.(*BinaryObjectSequence)
+							seq := tokens[0].Value.(*BinaryObjectSequenceData)
 							obj := seq.Objects[0]
 							if obj.Value != "" || obj.Type != objectType || obj.Executable != executable {
 								t.Errorf("resolved object = %#v, want empty name, type %d, executable %t", obj, objectType, executable)
@@ -7525,7 +7525,7 @@ func TestLexBOSRepeatedSystemNameResolutionIsPerObject(t *testing.T) {
 			if calls != 2 {
 				t.Fatalf("resolver calls = %d, want one call per system-name object", calls)
 			}
-			seq, ok := bosToken.Value.(*BinaryObjectSequence)
+			seq, ok := bosToken.Value.(*BinaryObjectSequenceData)
 			if !ok || len(seq.Objects) != 2 {
 				t.Fatalf("BOS value = %#v, want two objects", bosToken.Value)
 			}
@@ -7981,7 +7981,7 @@ func TestLexBinaryObjectSequenceCharacterDataExactEndBoundary(t *testing.T) {
 				if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence {
 					t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
 				}
-				seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+				seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 				if !ok || len(seq.Objects) != 1 || seq.Objects[0].Value != "z" {
 					t.Fatalf("decoded sequence = %#v, want one character-data object with value z", tokens[0].Value)
 				}
@@ -8039,7 +8039,7 @@ func TestLexBinaryObjectSequenceDeclaredSizeTokenBoundaries(t *testing.T) {
 				if token.Kind != BinaryObjectSequence {
 					t.Fatalf("first token kind = %v, want BinaryObjectSequence", token.Kind)
 				}
-				seq, ok := token.Value.(*BinaryObjectSequence)
+				seq, ok := token.Value.(*BinaryObjectSequenceData)
 				if !ok || seq.TotalSize != totalSize || seq.TopLevelCount != 1 || len(seq.Objects) != 1 {
 					t.Fatalf("sequence = %#v, want total size %d and one object", token.Value, totalSize)
 				}
@@ -8267,7 +8267,7 @@ func TestLexBinaryObjectSequenceRealIEEE754BitPatterns(t *testing.T) {
 					if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 						t.Fatalf("tokens = %#v, want binary object sequence and EOF", tokens)
 					}
-					sequence, ok := tokens[0].Value.(*BinaryObjectSequence)
+					sequence, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 					if !ok || len(sequence.Objects) != 1 {
 						t.Fatalf("decoded sequence = %#v, want one object", tokens[0].Value)
 					}
@@ -8676,9 +8676,9 @@ func TestLexBinaryObjectSequenceOverlappingCharacterDataBoundaries(t *testing.T)
 			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 				t.Fatalf("tokens = %#v, want BOS followed by EOF", tokens)
 			}
-			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 			if !ok {
-				t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", tokens[0].Value)
+				t.Fatalf("BOS value type = %T, want *BinaryObjectSequenceData", tokens[0].Value)
 			}
 			if len(seq.Objects) != 2 {
 				t.Fatalf("object count = %d, want 2", len(seq.Objects))
@@ -8723,7 +8723,7 @@ func TestLexBinaryObjectSequenceSharedArrayReferenceBoundary(t *testing.T) {
 			if len(tokens) != 3 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != Name || tokens[1].Value != "x" {
 				t.Fatalf("tokens = %#v, want BOS, name x, EOF", tokens)
 			}
-			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 			if !ok {
 				t.Fatalf("BOS value type = %T", tokens[0].Value)
 			}
@@ -8773,9 +8773,9 @@ func TestLexBinaryObjectSequenceRecursiveOverlappingArrayReferences(t *testing.T
 				tokens[1].Kind != Name || tokens[1].Value != "x" {
 				t.Fatalf("tokens = %#v, want BOS, name x, EOF", tokens)
 			}
-			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 			if !ok {
-				t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", tokens[0].Value)
+				t.Fatalf("BOS value type = %T, want *BinaryObjectSequenceData", tokens[0].Value)
 			}
 			if seq.TopLevelCount != 2 || len(seq.Objects) != 3 || seq.TotalSize != 28 {
 				t.Fatalf("sequence metadata = %#v, want top-level 2, 3 records, size 28", seq)
@@ -8839,7 +8839,7 @@ func TestLexBinaryObjectSequenceArrayReferenceValidationBoundaries(t *testing.T)
 				if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence {
 					t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
 				}
-				seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+				seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 				if !ok || len(seq.Objects) != 1 {
 					t.Fatalf("sequence = %#v, want one decoded object", tokens[0].Value)
 				}
@@ -8879,7 +8879,7 @@ func TestLexBinaryObjectSequenceSharedCharacterDataRanges(t *testing.T) {
 					tokens[1].Kind != Name || tokens[1].Value != "x" {
 					t.Fatalf("tokens = %#v, want BOS, name x, EOF", tokens)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				if seq.TopLevelCount != 2 || len(seq.Objects) != 2 || seq.TotalSize != 23 {
 					t.Fatalf("sequence metadata = %#v", seq)
 				}
@@ -8898,7 +8898,7 @@ func TestLexBinaryObjectSequenceSharedCharacterDataRanges(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode overlapping string ranges: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				if len(seq.Objects) != 2 || seq.Objects[0].Value != "foox" || seq.Objects[1].Value != "oox" {
 					t.Fatalf("decoded string objects = %#v, want foox and oox", seq.Objects)
 				}
@@ -8918,7 +8918,7 @@ func TestLexBinaryObjectSequenceSharedCharacterDataRanges(t *testing.T) {
 					tokens[1].Kind != Name || tokens[1].Value != "x" {
 					t.Fatalf("tokens = %#v, want BOS, name x, EOF", tokens)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				if seq.TopLevelCount != 1 || len(seq.Objects) != 1 || seq.Objects[0].Value != "" {
 					t.Fatalf("empty string sequence = %#v", seq)
 				}
@@ -8964,7 +8964,7 @@ func TestLexBinaryObjectSequenceExtendedHeaderAcrossEncodings(t *testing.T) {
 					tokens[1].Kind != Name || tokens[1].Value != "x" {
 					t.Fatalf("tokens = %#v, want BOS, name x, EOF", tokens)
 				}
-				seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+				seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 				if !ok || seq.TopLevelCount != 1 || seq.TotalSize != 16 ||
 					len(seq.Objects) != 1 || seq.Objects[0].Value != int64(77) {
 					t.Fatalf("extended sequence = %#v", tokens[0].Value)
@@ -9193,7 +9193,7 @@ func TestLexBinaryObjectSequenceValidMixedObjectTypes(t *testing.T) {
 			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 				t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if len(seq.Objects) != len(records) || seq.TopLevelCount != len(records) {
 				t.Fatalf("sequence metadata = %#v", seq)
 			}
@@ -9270,7 +9270,7 @@ func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decode resolved system name: %v", err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if seq.Objects[0].Value != "system-name" {
 				t.Fatalf("resolved name = %#v, want system-name", seq.Objects[0].Value)
 			}
@@ -9325,7 +9325,7 @@ func TestLexBinaryObjectSequenceArrayReferenceGraph(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decode array reference graph: %v", err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if len(seq.Objects) != len(records) {
 				t.Fatalf("decoded object count = %d, want %d", len(seq.Objects), len(records))
 			}
@@ -9370,7 +9370,7 @@ func TestLexBinaryObjectSequenceArraySelfReferenceAndOverlappingRanges(t *testin
 				if err != nil {
 					t.Fatalf("decode self-referencing array: %v", err)
 				}
-				ref := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value.(BinaryArrayReference)
+				ref := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value.(BinaryArrayReference)
 				if ref != (BinaryArrayReference{Offset: 0, Length: 1}) {
 					t.Fatalf("self reference = %#v", ref)
 				}
@@ -9391,7 +9391,7 @@ func TestLexBinaryObjectSequenceArraySelfReferenceAndOverlappingRanges(t *testin
 				if err != nil {
 					t.Fatalf("decode overlapping array ranges: %v", err)
 				}
-				objects := tokens[0].Value.(*BinaryObjectSequence).Objects
+				objects := tokens[0].Value.(*BinaryObjectSequenceData).Objects
 				if got := objects[0].Value.(BinaryArrayReference); got != (BinaryArrayReference{Offset: 1, Length: 3}) {
 					t.Errorf("outer range = %#v", got)
 				}
@@ -9467,7 +9467,7 @@ func TestLexBinaryObjectSequenceSharedAndOverlappingCharacterData(t *testing.T) 
 				if err != nil {
 					t.Fatalf("decode shared character data: %v", err)
 				}
-				objects := tokens[0].Value.(*BinaryObjectSequence).Objects
+				objects := tokens[0].Value.(*BinaryObjectSequenceData).Objects
 				if objects[0].Value != "same" || objects[1].Value != "same" {
 					t.Fatalf("shared values = %#v, %#v; want same", objects[0].Value, objects[1].Value)
 				}
@@ -9489,7 +9489,7 @@ func TestLexBinaryObjectSequenceSharedAndOverlappingCharacterData(t *testing.T) 
 				if err != nil {
 					t.Fatalf("decode overlapping character intervals: %v", err)
 				}
-				objects := tokens[0].Value.(*BinaryObjectSequence).Objects
+				objects := tokens[0].Value.(*BinaryObjectSequenceData).Objects
 				want := []string{"abcdef", "def", "cdef", "gh"}
 				for i, expected := range want {
 					if objects[i].Value != expected {
@@ -9539,7 +9539,7 @@ func TestLexBinaryObjectSequenceCharacterDataRegionBoundaries(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode empty string and array with ignored offsets: %v", err)
 				}
-				objects := tokens[0].Value.(*BinaryObjectSequence).Objects
+				objects := tokens[0].Value.(*BinaryObjectSequenceData).Objects
 				if objects[0].Value != "" || objects[1].Value != (BinaryArrayReference{}) {
 					t.Fatalf("empty values = %#v, %#v", objects[0].Value, objects[1].Value)
 				}
@@ -9604,7 +9604,7 @@ func TestLexBinaryObjectSequenceCharacterDataExtremeFields(t *testing.T) {
 						if err != nil {
 							t.Fatalf("decode boundary range: %v", err)
 						}
-						got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+						got := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value
 						if got != test.want {
 							t.Fatalf("character data = %#v, want %q", got, test.want)
 						}
@@ -9635,7 +9635,7 @@ func TestLexBinaryObjectSequenceCharacterDataExtremeFields(t *testing.T) {
 					if err != nil {
 						t.Fatalf("decode header variant: %v", err)
 					}
-					got := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+					got := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value
 					if got != "xyz" {
 						t.Fatalf("character data = %#v, want xyz", got)
 					}
@@ -9669,7 +9669,7 @@ func TestLexBinaryObjectSequenceMixedArrayAndCharacterDataGraph(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decode mixed array/character-data graph: %v", err)
 			}
-			seq := tokens[0].Value.(*BinaryObjectSequence)
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			if seq.TopLevelCount != 2 || len(seq.Objects) != 5 {
 				t.Fatalf("sequence shape: top=%d objects=%d, want top=2 objects=5", seq.TopLevelCount, len(seq.Objects))
 			}
@@ -9711,7 +9711,7 @@ func TestLexBinaryObjectSequenceValidatesUnreachableMixedRecords(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode unreachable subsidiary record: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				if len(seq.Objects) != 2 || seq.Objects[1].Value != "xyz" {
 					t.Fatalf("unreachable record not retained: %#v", seq.Objects)
 				}
@@ -9760,7 +9760,7 @@ func TestLexBinaryObjectSequenceArrayReferenceTargetInvariants(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode reference ending at record boundary: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				ref := seq.Objects[0].Value.(BinaryArrayReference)
 				if ref != (BinaryArrayReference{Offset: 1, Length: 2}) {
 					t.Fatalf("array reference = %#v", ref)
@@ -9775,7 +9775,7 @@ func TestLexBinaryObjectSequenceArrayReferenceTargetInvariants(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode shared subsidiary target: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				for i := 0; i < 2; i++ {
 					ref := seq.Objects[i].Value.(BinaryArrayReference)
 					if ref != (BinaryArrayReference{Offset: 2, Length: 1}) {
@@ -9791,7 +9791,7 @@ func TestLexBinaryObjectSequenceArrayReferenceTargetInvariants(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode cyclic array references: %v", err)
 				}
-				seq := tokens[0].Value.(*BinaryObjectSequence)
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
 				first := seq.Objects[0].Value.(BinaryArrayReference)
 				second := seq.Objects[1].Value.(BinaryArrayReference)
 				if first != (BinaryArrayReference{Offset: 0, Length: 2}) ||
@@ -9817,7 +9817,7 @@ func TestLexBinaryObjectSequenceArrayReferenceTargetInvariants(t *testing.T) {
 				if err != nil {
 					t.Fatalf("decode empty array: %v", err)
 				}
-				ref := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value.(BinaryArrayReference)
+				ref := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value.(BinaryArrayReference)
 				if ref != (BinaryArrayReference{}) {
 					t.Fatalf("empty array reference = %#v", ref)
 				}
@@ -10601,9 +10601,9 @@ func TestLexBOSObjectExecutableAttributeMatrix(t *testing.T) {
 			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
 				t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
 			}
-			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 			if !ok {
-				t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", tokens[0].Value)
+				t.Fatalf("BOS value type = %T, want *BinaryObjectSequenceData", tokens[0].Value)
 			}
 			if seq.TopLevelCount != len(expected) || len(seq.Objects) != len(expected) {
 				t.Fatalf("BOS counts = top-level %d, records %d; want %d", seq.TopLevelCount, len(seq.Objects), len(expected))
@@ -10658,7 +10658,7 @@ func TestLexBOSNonMonotonicCharacterDataOffsets(t *testing.T) {
 				tokens[0].End.Offset != len(bos) {
 				t.Fatalf("BOS token = %#v, want span 0..%d", tokens[0], len(bos))
 			}
-			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			seq, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 			if !ok {
 				t.Fatalf("BOS value type = %T", tokens[0].Value)
 			}
@@ -10686,7 +10686,7 @@ func TestLexBOSNonMonotonicCharacterDataOffsets(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decode character data ending at payload boundary: %v", err)
 			}
-			got := finalByteTokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+			got := finalByteTokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value
 			if got != "z" {
 				t.Fatalf("final-byte string = %#v, want z", got)
 			}
@@ -10725,9 +10725,9 @@ func TestLexBOSMultipleEmptyValuesWithPopulatedCharacterData(t *testing.T) {
 				t.Fatalf("All() tokens = %#v, want BOS followed by EOF", allTokens)
 			}
 
-			seq, ok := allTokens[0].Value.(*BinaryObjectSequence)
+			seq, ok := allTokens[0].Value.(*BinaryObjectSequenceData)
 			if !ok {
-				t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", allTokens[0].Value)
+				t.Fatalf("BOS value type = %T, want *BinaryObjectSequenceData", allTokens[0].Value)
 			}
 			if len(seq.Objects) != 5 || seq.TopLevelCount != 5 {
 				t.Fatalf("object counts = records %d, top-level %d; want 5 and 5", len(seq.Objects), seq.TopLevelCount)
@@ -10760,7 +10760,7 @@ func TestLexBOSMultipleEmptyValuesWithPopulatedCharacterData(t *testing.T) {
 				bosToken.End != allTokens[0].End {
 				t.Errorf("Next() BOS token boundaries differ from All(): %#v vs %#v", bosToken, allTokens[0])
 			}
-			nextSeq, ok := bosToken.Value.(*BinaryObjectSequence)
+			nextSeq, ok := bosToken.Value.(*BinaryObjectSequenceData)
 			if !ok || len(nextSeq.Objects) != len(seq.Objects) {
 				t.Fatalf("Next() BOS object sequence = %#v, want %d objects", bosToken.Value, len(seq.Objects))
 			}
@@ -11042,7 +11042,7 @@ func TestLexBOSValidCharacterDataIntervalMatrix(t *testing.T) {
 								allTokens[2].Kind != EOF {
 								t.Fatalf("All() tokens = %#v, want BOS, Integer(42), EOF", allTokens)
 							}
-							seq, ok := allTokens[0].Value.(*BinaryObjectSequence)
+							seq, ok := allTokens[0].Value.(*BinaryObjectSequenceData)
 							if !ok || len(seq.Objects) != len(tt.want) {
 								t.Fatalf("BOS value = %#v, want %d decoded objects", allTokens[0].Value, len(tt.want))
 							}
@@ -11124,9 +11124,9 @@ func TestLexBOSEmptyObjectSequenceHeaderBoundaries(t *testing.T) {
 					if bos.Kind != BinaryObjectSequence || bos.Start.Offset != 0 || bos.End.Offset != headerSize {
 						t.Fatalf("BOS token = %#v, want span [0,%d)", bos, headerSize)
 					}
-					sequence, ok := bos.Value.(*BinaryObjectSequence)
+					sequence, ok := bos.Value.(*BinaryObjectSequenceData)
 					if !ok {
-						t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", bos.Value)
+						t.Fatalf("BOS value type = %T, want *BinaryObjectSequenceData", bos.Value)
 					}
 					if sequence.TokenType != encoding.tokenType || sequence.TopLevelCount != 0 ||
 						sequence.TotalSize != headerSize || len(sequence.Objects) != 0 {
@@ -12451,9 +12451,9 @@ func FuzzBOSSequenceHeaderAndPayloadFraming(f *testing.F) {
 		if token.Value == nil {
 			t.Fatal("successful BOS token has nil value")
 		}
-		sequence, ok := token.Value.(*BinaryObjectSequence)
+		sequence, ok := token.Value.(*BinaryObjectSequenceData)
 		if !ok {
-			t.Fatalf("token value type %T, want *BinaryObjectSequence", token.Value)
+			t.Fatalf("token value type %T, want *BinaryObjectSequenceData", token.Value)
 		}
 		if sequence.TotalSize != token.End.Offset {
 			t.Fatalf("decoded total size %d, token span %d", sequence.TotalSize, token.End.Offset)
