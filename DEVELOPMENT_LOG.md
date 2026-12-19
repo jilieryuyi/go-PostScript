@@ -654,3 +654,11 @@
 - The shared assertions verify the negative-range diagnostic wins, the source position remains stable, and traversal path marks are not mutated.
 - No new test file and no production changes; test commit `b6cfa762662f1de9ee6b06f6d9c00c1daadaaed9`.
 - gofmt and Go test execution remain unverified; CI follow-up pending.
+
+
+## 2026-12-20 — Increment 1127: ASCII Resolver mutation isolation
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-ascii-resolver-token-snapshot-increment-1127.md`.
+- Added a focused regression for a Resolver callback mutating a later caller-owned Token while parsing an earlier ASCII EncodedName.
+- Verified the active Parser uses the original snapshotted integer token and source span, while the caller's slice reflects the mutation; repeated Parse remains cached.
+- No production change or new test file. Test commit: `efc6a90cac7fbf93defb2213401eaa23c61dd43b`.
+- gofmt and Go test execution remain unverified pending executable test access and CI.
