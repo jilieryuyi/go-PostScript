@@ -13263,3 +13263,87 @@ func TestExecuteOperatorErrorRollsBackDictionaryMutation(t *testing.T) {
 		t.Fatal("context stack identities changed during interpreter reuse")
 	}
 }
+
+// TestExecuteOperatorErrorRestoresReplacedOperandStackAndDictionaryEntries
+// verifies explicit operator errors retain precedence while deferred cleanup
+// restores replaced stack pointers and rolls back dictionary-stack mutations.
+func TestExecuteOperatorErrorRestoresReplacedOperandStackAndDictionaryEntries(t *testing.T) {
+	operatorErr := errors.New("increment 517 combined stack mutation")
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-517-mutate-both-stacks-then-fail", func(context *ExecutionContext) error {
+		if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(517)}); err != nil {
+			return err
+		}
+		if _, err := context.DictionaryStack.Pop(); err != nil {
+			return err
+		}
+		replacement, err := NewOperandStack(8)
+		if err != nil {
+			return err
+		}
+		context.OperandStack = replacement
+		return operatorErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(8, 4, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalOperands := context.OperandStack
+	originalDictionaries := context.DictionaryStack
+	previousExecution := context.ExecutionStack
+	interpreterExecution := interpreter.ExecutionStack
+	entrySnapshot := append([]*object.Dictionary(nil), originalDictionaries.values...)
+	systemDictionary, userDictionary := context.SystemDictionary, context.UserDictionary
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-517-mutate-both-stacks-then-fail"},
+	}})
+	if !errors.Is(err, operatorErr) {
+		t.Fatalf("Execute error = %v, want original operator error %v", err, operatorErr)
+	}
+	if !strings.Contains(err.Error(), "operator increment-517-mutate-both-stacks-then-fail") {
+		t.Fatalf("Execute error = %v, want operator context", err)
+	}
+	if context.OperandStack != originalOperands || context.DictionaryStack != originalDictionaries {
+		t.Fatal("original operand/dictionary stack pointers were not restored")
+	}
+	if context.ExecutionStack != previousExecution {
+		t.Fatal("previous context execution-stack pointer was not restored")
+	}
+	if interpreter.ExecutionStack != interpreterExecution || interpreterExecution.Len() != 0 {
+		t.Fatal("interpreter execution stack identity or cleanup changed")
+	}
+	if !reflect.DeepEqual(originalDictionaries.values, entrySnapshot) {
+		t.Fatalf("dictionary entries after operator error = %#v, want %#v", originalDictionaries.values, entrySnapshot)
+	}
+	if context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
+		t.Fatal("permanent dictionary metadata changed")
+	}
+	if current, err := originalDictionaries.Current(); err != nil || current != userDictionary {
+		t.Fatalf("Current after rollback = %p, %v; want userdict %p", current, err, userDictionary)
+	}
+	// Operand mutations made on the original stack are not transactional: only
+	// stack identity is restored, so the pushed value must remain observable.
+	if got, err := originalOperands.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(517) {
+		t.Fatalf("original operand stack after failure = %#v, %v; want retained value 517", got, err)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(518)},
+	}}); err != nil {
+		t.Fatalf("reuse interpreter after combined stack mutation error: %v", err)
+	}
+	if got, err := originalOperands.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(518) {
+		t.Fatalf("reused interpreter result = %#v, %v; want 518", got, err)
+	}
+	if context.OperandStack != originalOperands || context.DictionaryStack != originalDictionaries || context.ExecutionStack != previousExecution {
+		t.Fatal("context stack identities changed during interpreter reuse")
+	}
+}
