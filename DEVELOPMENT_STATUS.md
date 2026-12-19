@@ -1652,3 +1652,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-bos-homogeneous-array-value-fidelity-increment-714.md`.
 - Test commit: `d4fd85125a1411ac840d32fe84be5d604847f791`.
+
+
+## Increment 715 — BOS materialized token metadata invariants
+- [x] Extended the existing arbitrary-token-stream Fuzz validator to require every BOS descendant's source span to match its BOS root token exactly.
+- [x] BOS descendant Token.Text is checked against formatted source BinaryObject.Value.
+- [x] Retained recursive object mapping, Value, Token Kind, Executable, shared-reference, and cycle checks.
+- [x] No production changes and no new test file.
+- [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-bos-materialized-token-metadata-increment-715.md`.
+- Test commit: `fa126f5af2c1d99fb6f9697ae908f9859472e9f4`.
