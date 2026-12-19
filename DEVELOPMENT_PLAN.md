@@ -2291,10 +2291,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Runtime validation remains unexecuted; no pass is claimed.
 - [x] CI outcome recorded: Go CI #2581 and Runner Diagnostic #2195 failed without job steps/logs; cause unknown and not attributed to code.
 
-### Increment 788 — End-to-end BOS opaque-payload line-ending positions
+### Increment 788 — End-to-end BOS opaque-payload line-ending positions (implementation complete; validation pending)
 - [x] Archive the plan before implementation at `docs/plans/2026-12-19-parser-bos-opaque-payload-line-positions-increment-788.md`.
-- [ ] Add a bounded fuzz target to the existing `parser/parser_test.go`; no new test file.
-- [ ] Exercise inline binary String payloads containing CR, LF, CRLF, and a CR/LF pair split across the opaque payload boundary.
-- [ ] Verify following-token byte offset, line, column, BOS/root ordering, and AST source spans.
+- [x] Add a bounded fuzz target to the existing `parser/parser_test.go`; no new test file.
+- [x] Exercise inline binary String payloads containing CR, LF, CRLF, and a CR/LF pair split across the opaque payload boundary.
+- [x] Verify following-token byte offset, line, column, BOS/root ordering, and AST source spans.
 - [ ] Run gofmt, focused fuzz seeds, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; no unexecuted check may be marked passed.
-- [ ] Record CI outcome; failures do not block independent development.
+- [x] Record CI outcome; failures do not block independent development.
+- CI observation: no push workflow run was returned for implementation commit `fff273e74962e9c5ac00148ceb6e783f59136041`; runtime validation remains pending. Increment 787 Go CI and Runner Diagnostic failed without exposed job steps/logs; cause unknown.
