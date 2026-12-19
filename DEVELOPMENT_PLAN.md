@@ -3535,3 +3535,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Preserve explicit expectations: 147/148 unsupported; 150–159 unassigned.
 - [ ] Run focused Lexer tests and full CI; pending.
 - Test-only commit: `6764ae09af517101e18f4a48eb780ccf0798bfc9`.
+
+
+### 2026-12-19 — Increment 999: BOS malformed-record fixture correction
+- [x] Reproduced the historical #3046 failures in the old CI log and inspected the BOS decoder's first-record/tag semantics.
+- [x] Corrected the reserved-byte fixture: the first record's second byte is the BOS tag; only subsequent records require that byte to be zero. The malformed fixture now puts a non-zero byte in the second record.
+- [x] Removed the invalid assumption that a high-bit uint32 system-name index is a negative index. The BOS name-index value is unsigned; added a no-resolver regression asserting preservation of index `0xffffffff` as `EncodedSystemName`.
+- [x] Kept all coverage in `lexer/lexer_test.go`.
+- [ ] Run focused Lexer tests and fresh Go CI; pending.
+- Test commit: `1e2bd5c9f98458de7a6ee6787fc32cabc9b2f099`.
