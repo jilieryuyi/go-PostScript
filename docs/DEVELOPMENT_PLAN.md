@@ -4696,3 +4696,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Record CI outcome.
 - Plan: `docs/plans/2026-12-19-interpreter-putinterval-overlap-effects-increment-522.md`.
 - Source commit: `4ac998ca793c1ed427aaaba1f556bfce9ee2934a`.
+
+### Increment 523 — Read-only put atomicity
+- [x] Inspect access enforcement for arrays, strings, and dictionaries.
+- [x] Add grouped put regression coverage for all three read-only destination types.
+- [x] Verify failed writes preserve operand stack order and backing contents.
+- [x] Keep tests in existing vm/vm_test.go; no new test file or production change.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan: docs/plans/2026-12-19-interpreter-put-readonly-atomicity-increment-523.md.
+- Source commit: 6e95b92f153664c298e8a33ca59c3947a4578882.
