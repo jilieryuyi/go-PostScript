@@ -24,3 +24,6 @@
 - Checks successful AST values/count, exact failure message/position/cursor, cached error identity, and cursor stability after repeated calls.
 - Test commit: `2ed7a8744fd28213b883f7b474587fb2a4dc2a88`.
 - Local gofmt, focused/full tests, active fuzzing, race testing, and coverage have not been executed; no pass is claimed.
+
+- GitHub Actions for test commit `2ed7a8744fd28213b883f7b474587fb2a4dc2a88`: Go CI run 2469 and Runner Diagnostic run 2083 failed. Both job records have `steps=null` and no job log URL; cause is unconfirmed. No CI pass is claimed.
+- Local gofmt, tests, fuzz execution, race testing, and coverage remain unexecuted.
