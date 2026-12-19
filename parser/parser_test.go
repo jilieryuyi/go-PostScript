@@ -26466,3 +26466,95 @@ func TestParserRejectsNonFiniteRealPayloads(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseBinaryRealIEEE754BitPatternsEndToEnd checks raw BOS records across
+// all byte-order/native-real variants, including exceptional IEEE-754 values.
+func TestParseBinaryRealIEEE754BitPatternsEndToEnd(t *testing.T) {
+	encodings := []struct {
+		name       string
+		tokenType  byte
+		little     bool
+		nativeReal bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-header-native-real", tokenType: 130, nativeReal: true},
+		{name: "little-header-native-real", tokenType: 131, little: true, nativeReal: true},
+	}
+	patterns := []struct {
+		name      string
+		bits      uint32
+		wantFinite bool
+	}{
+		{name: "positive-zero", bits: 0x00000000, wantFinite: true},
+		{name: "negative-zero", bits: 0x80000000, wantFinite: true},
+		{name: "positive-infinity", bits: 0x7f800000},
+		{name: "negative-infinity", bits: 0xff800000},
+		{name: "quiet-nan", bits: 0x7fc12345},
+		{name: "minimum-positive-subnormal", bits: 0x00000001, wantFinite: true},
+		{name: "maximum-positive-subnormal", bits: 0x007fffff, wantFinite: true},
+		{name: "minimum-positive-normal", bits: 0x00800000, wantFinite: true},
+		{name: "minimum-negative-subnormal", bits: 0x80000001, wantFinite: true},
+		{name: "next-after-one", bits: 0x3f800001, wantFinite: true},
+		{name: "maximum-finite", bits: 0x7f7fffff, wantFinite: true},
+		{name: "negative-maximum-finite", bits: 0xff7fffff, wantFinite: true},
+	}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, pattern := range patterns {
+				t.Run(pattern.name, func(t *testing.T) {
+					record := make([]byte, 8)
+					record[0] = 2 // BOS real object
+					if encoding.nativeReal {
+						binary.NativeEndian.PutUint32(record[4:8], pattern.bits)
+					} else if encoding.little {
+						binary.LittleEndian.PutUint32(record[4:8], pattern.bits)
+					} else {
+						binary.BigEndian.PutUint32(record[4:8], pattern.bits)
+					}
+					source := []byte{encoding.tokenType, 1, 0, 12}
+					if encoding.little {
+						binary.LittleEndian.PutUint16(source[2:4], 12)
+					} else {
+						binary.BigEndian.PutUint16(source[2:4], 12)
+					}
+					source = append(source, record...)
+					tokens, err := lexer.New(source).All()
+					if err != nil {
+						t.Fatalf("decode BOS source: %v", err)
+					}
+					program, err := New(tokens).Parse()
+					if !pattern.wantFinite {
+						if program != nil {
+							t.Fatalf("program = %#v, want rejection of non-finite real", program)
+						}
+						syntaxErr, ok := err.(*SyntaxError)
+						if !ok {
+							t.Fatalf("parse error = %T (%v), want *SyntaxError", err, err)
+						}
+						if syntaxErr.Message != "binary real object has non-finite payload" {
+							t.Fatalf("error message = %q", syntaxErr.Message)
+						}
+						return
+					}
+					if err != nil {
+						t.Fatalf("parse finite IEEE-754 value: %v", err)
+					}
+					if len(program.Nodes) != 1 {
+						t.Fatalf("program has %d nodes, want 1", len(program.Nodes))
+					}
+					node := program.Nodes[0]
+					if node.Kind != AtomNode || node.Token.Kind != lexer.Real {
+						t.Fatalf("node = %#v, want Real atom", node)
+					}
+					got, ok := node.Token.Value.(float64)
+					want := float64(math.Float32frombits(pattern.bits))
+					if !ok || got != want || math.Signbit(got) != math.Signbit(want) {
+						t.Fatalf("real value = %#v (%T), want %.17g (signbit=%t)", node.Token.Value, node.Token.Value, want, math.Signbit(want))
+					}
+				})
+			}
+		})
+	}
+}
