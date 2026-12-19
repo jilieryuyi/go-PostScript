@@ -22918,3 +22918,102 @@ func FuzzParserNestedCompositeInvalidAtomRollback(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserNestedCompositeAtomPayloadMatrix exercises every atom payload
+// validator while propagating failures through mixed nested composites.
+func FuzzParserNestedCompositeAtomPayloadMatrix(f *testing.F) {
+	for _, seed := range [][]byte{
+		{}, {0}, {1, 1}, {2, 2, 2}, {3, 3, 3, 3}, {4, 4, 4, 4, 4},
+		{5, 5, 5, 5, 5, 5}, {6, 6, 6, 6, 6, 6}, {7, 7, 7, 7, 7, 7}, {8, 8, 8, 8, 8, 8},
+		{255, 254, 253, 252, 251, 250},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+		type invalidAtom struct {
+			kind lexer.Kind
+			value interface{}
+			want  string
+		}
+		atoms := []invalidAtom{
+			{lexer.Real, "bad-real", "invalid real token payload: string"},
+			{lexer.Name, int64(7), "invalid name token payload: int64"},
+			{lexer.LiteralName, false, "invalid literal-name token payload: bool"},
+			{lexer.ImmediatelyEvaluatedName, []byte("name"), "invalid immediately-evaluated-name token payload: []uint8"},
+			{lexer.String, int64(9), "invalid string token payload: int64"},
+			{lexer.Boolean, "true", "invalid boolean token payload: string"},
+			{lexer.EncodedName, "system-name", "invalid encoded system-name payload: string"},
+			{lexer.Null, "not-null", "invalid null token payload: string"},
+			{lexer.Mark, "not-mark", "invalid mark token payload: string"},
+		}
+		depth := int(byteAt(0)%6) + 1
+		failureLevel := int(byteAt(1) % byte(depth))
+		rotation := int(byteAt(2) % 3)
+		atom := atoms[int(byteAt(3))%len(atoms)]
+		prefixOperands := int(byteAt(4) % 4)
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		openTexts := []string{"[", "{", "<<"}
+		tokens := []lexer.Token{
+			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+		}
+		failingRootIndex := len(tokens)
+		for level := 0; level <= failureLevel; level++ {
+			kind := (rotation + level) % len(openKinds)
+			position := lexer.Position{Offset: 100 + level*20, Line: 10 + level, Column: 1 + level}
+			tokens = append(tokens, lexer.Token{
+				Kind: openKinds[kind], Text: openTexts[kind], Start: position, End: position,
+			})
+			if level != failureLevel {
+				continue
+			}
+			for operand := 0; operand < prefixOperands; operand++ {
+				operandPosition := lexer.Position{Offset: 500 + operand*3, Line: 50 + operand, Column: 4}
+				tokens = append(tokens, lexer.Token{
+					Kind: lexer.Integer, Text: fmt.Sprintf("%d", operand+1),
+					Value: int64(operand + 1), Start: operandPosition, End: operandPosition,
+				})
+			}
+		}
+		badPosition := lexer.Position{Offset: 900, Line: 90, Column: 7}
+		tokens = append(tokens, lexer.Token{
+			Kind: atom.kind, Text: "malformed", Value: atom.value,
+			Start: badPosition, End: badPosition,
+		})
+		eof := lexer.Position{Offset: 1200, Line: 120, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after invalid %s payload", program, atom.kind)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError for %s", err, atom.kind)
+		}
+		if syntaxErr.Message != atom.want || syntaxErr.Position != badPosition {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, atom.want, badPosition)
+		}
+		if p.pos != failingRootIndex || p.depth != 0 {
+			t.Fatalf("parser state after nested %s payload error = pos %d depth %d, want %d/0", atom.kind, p.pos, p.depth, failingRootIndex)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != failingRootIndex || p.depth != 0 {
+			t.Fatalf("parser state after cached %s payload error = pos %d depth %d, want %d/0", atom.kind, p.pos, p.depth, failingRootIndex)
+		}
+	})
+}
