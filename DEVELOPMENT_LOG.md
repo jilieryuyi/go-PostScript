@@ -1452,3 +1452,12 @@
 - Reworked Parser byte-clone test to exercise the supported clone helper directly and corrected cycle/precondition fixtures.
 - Extended VM callback integrity checks to include context stack/permanent dictionary pointers; corrected bind, alias, and stopped test scenarios.
 - No new test files. Latest CI #3319 pending; full tests, coverage, race, fuzz, and vet remain unverified.
+
+
+## 2026-12-20 — Increment 1214: BOS fixture and recovery audit
+
+- Archived plan `docs/plans/2026-12-20-bos-fixture-recovery-audit-increment-1214.md`.
+- Corrected extended BOS top-level-count fields to bytes [2:4] in all affected BE/LE/native-real fixture builders and fuzz source generation.
+- Fixed malformed truncation/recovery fixtures, whitespace-adjusted offsets, post-BOS LiteralName expectation, and references crossing the object-record region into string data.
+- Updated the extended sequence length preflight error expectation to match the scanner's explicit input-size validation.
+- Tests remain in `lexer/lexer_test.go`; no new test files. CI #3322 pending.
