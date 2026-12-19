@@ -16862,3 +16862,109 @@ func FuzzParserBOSFailureRollbackAcrossASCIIComposites(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserSequentialBOSFailureRecovery verifies that a malformed middle
+// BOS token neither consumes itself nor contaminates a later independent
+// BOS expansion after the caller explicitly skips the failed token.
+func FuzzParserSequentialBOSFailureRecovery(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 2, 3, 4},
+		{255, 0, 127, 64, 192},
+		{1, 255, 0, 255, 1},
+		{128, 2, 254, 3, 250},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 5 {
+			input = input[:5]
+		}
+		var selectors [5]byte
+		copy(selectors[:], input)
+		firstValue := int64(selectors[0])*257 + int64(selectors[1])
+		lastValue := int64(selectors[3])*257 + int64(selectors[4])
+		unsupportedType := byte(7)
+		switch selectors[2] % 3 {
+		case 1:
+			unsupportedType = 8
+		case 2:
+			unsupportedType = byte(11 + int(selectors[2])%245)
+		}
+
+		position := func(offset, line, column int) lexer.Position {
+			return lexer.Position{Offset: offset, Line: line, Column: column}
+		}
+		firstStart := position(int(selectors[0])+2, 1, int(selectors[1])+1)
+		firstEnd := position(firstStart.Offset+6, 1, firstStart.Column+6)
+		middleStart := position(int(selectors[2])+30, 3, int(selectors[2])+2)
+		middleEnd := position(middleStart.Offset+8, 3, middleStart.Column+8)
+		lastStart := position(int(selectors[3])+70, 6, int(selectors[4])+3)
+		lastEnd := position(lastStart.Offset+10, 6, lastStart.Column+10)
+
+		makeSequence := func(value any, objectType byte) *lexer.BinaryObjectSequence {
+			return &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: objectType, Value: value}},
+			}
+		}
+		tokens := []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: makeSequence(firstValue, 1), Start: firstStart, End: firstEnd},
+			{Kind: lexer.BinaryObjectSequence, Value: makeSequence(nil, unsupportedType), Start: middleStart, End: middleEnd},
+			{Kind: lexer.BinaryObjectSequence, Value: makeSequence(lastValue, 1), Start: lastStart, End: lastEnd},
+			{Kind: lexer.EOF},
+		}
+		p := New(tokens)
+
+		first, err := p.parseObject()
+		if err != nil {
+			t.Fatalf("first parseObject() error = %v, want success", err)
+		}
+		if p.pos != 1 || first.Kind != ArrayNode || len(first.Children) != 1 ||
+			first.Children[0].Kind != AtomNode || first.Children[0].Token.Value != firstValue {
+			t.Fatalf("first BOS result/state = %#v, cursor %d; want one integer %d and cursor 1", first, p.pos, firstValue)
+		}
+
+		failed, middleErr := p.parseObject()
+		wantMessage := fmt.Sprintf("unsupported binary object type %d", unsupportedType)
+		syntaxErr, ok := middleErr.(*SyntaxError)
+		if !ok || syntaxErr.Message != wantMessage || syntaxErr.Position != middleStart {
+			t.Fatalf("middle parseObject() = (%#v, %v), want zero Node and %q at %+v", failed, middleErr, wantMessage, middleStart)
+		}
+		if failed != (Node{}) {
+			t.Fatalf("failed middle node = %#v, want zero Node", failed)
+		}
+		if p.pos != 1 || p.depth != 0 {
+			t.Fatalf("state after middle failure = cursor %d depth %d, want 1/0", p.pos, p.depth)
+		}
+		if current, ok := p.current(); !ok || current.Kind != lexer.BinaryObjectSequence || current.Start != middleStart {
+			t.Fatalf("current token after middle failure = %#v, %v; want failed middle BOS at %+v", current, ok, middleStart)
+		}
+		if got := first.Children[0].Token.Value; got != firstValue {
+			t.Fatalf("middle failure mutated first AST leaf to %#v, want %d", got, firstValue)
+		}
+
+		// Recovery is explicit: skip the failed token, then ensure the
+		// independent third BOS token can still be materialized normally.
+		p.pos++
+		last, lastErr := p.parseObject()
+		if lastErr != nil {
+			t.Fatalf("third parseObject() after explicit skip: %v", lastErr)
+		}
+		if last.Kind != ArrayNode || len(last.Children) != 1 ||
+			last.Children[0].Kind != AtomNode || last.Children[0].Token.Kind != lexer.Integer ||
+			last.Children[0].Token.Value != lastValue {
+			t.Fatalf("third BOS result = %#v, want independent integer %d", last, lastValue)
+		}
+		if last.Token.Start != lastStart || last.Token.End != lastEnd {
+			t.Fatalf("third BOS span = %+v..%+v, want %+v..%+v", last.Token.Start, last.Token.End, lastStart, lastEnd)
+		}
+		if p.pos != 3 || p.depth != 0 {
+			t.Fatalf("final parser state = cursor %d depth %d, want 3/0", p.pos, p.depth)
+		}
+		if got := first.Children[0].Token.Value; got != firstValue {
+			t.Fatalf("third BOS expansion mutated first AST leaf to %#v, want %d", got, firstValue)
+		}
+	})
+}
