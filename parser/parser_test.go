@@ -31391,3 +31391,111 @@ func TestParseEncodedNameRejectsMalformedPayloadBeforeResolver(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParsePreflightsEOFFraming(t *testing.T) {
+	start := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	end := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	tests := []struct {
+		name         string
+		tokens       []lexer.Token
+		wantPosition lexer.Position
+		wantMessage  string
+	}{
+		{
+			name: "empty stream",
+			tokens: nil,
+			wantPosition: lexer.Position{},
+			wantMessage: "token stream is missing EOF",
+		},
+		{
+			name: "missing EOF",
+			tokens: []lexer.Token{
+				{Kind: lexer.Name, Text: "x", Value: "x", Start: start, End: end},
+			},
+			wantPosition: end,
+			wantMessage: "token stream is missing EOF",
+		},
+		{
+			name: "token after EOF",
+			tokens: []lexer.Token{
+				{Kind: lexer.EOF, Start: start, End: start},
+				{Kind: lexer.Name, Text: "x", Value: "x", Start: start, End: end},
+			},
+			wantPosition: start,
+			wantMessage: "tokens found after EOF",
+		},
+		{
+			name: "non-zero-width EOF",
+			tokens: []lexer.Token{
+				{Kind: lexer.EOF, Start: start, End: end},
+			},
+			wantPosition: start,
+			wantMessage: "EOF token must have zero-width span",
+		},
+		{
+			name: "malformed EOF payload",
+			tokens: []lexer.Token{
+				{Kind: lexer.EOF, Value: true, Start: start, End: start},
+			},
+			wantPosition: start,
+			wantMessage: "invalid EOF token payload: bool",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != tt.wantPosition {
+				t.Errorf("position = %+v, want %+v", syntaxErr.Position, tt.wantPosition)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != err {
+				t.Errorf("cached Parse() = (%#v, %v), want nil and original error %p", cachedProgram, cachedErr, err)
+			}
+		})
+	}
+}
+
+func TestParseRejectsMissingEOFBeforeResolverCallbacks(t *testing.T) {
+	const systemNameIndex uint32 = 9051
+	calls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls++
+		return "resolved", index == systemNameIndex
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{
+			Kind: lexer.EncodedName,
+			Value: lexer.EncodedSystemName{Index: systemNameIndex},
+		},
+	}, resolver)
+
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "token stream is missing EOF" {
+		t.Fatalf("Parse() error = %#v, want missing-EOF SyntaxError", err)
+	}
+	if calls != 0 {
+		t.Errorf("Resolver calls = %d, want 0 before EOF framing validation", calls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+}
