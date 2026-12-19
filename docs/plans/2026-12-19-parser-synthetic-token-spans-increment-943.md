@@ -20,7 +20,7 @@ Go CI #2881/#2882 logs still show:
 - [x] Archive plan before implementation.
 - [x] Fix the shared dictionary/BOS fuzz appendToken helper so EOF is zero-width and does not advance the source offset.
 - [x] Assign increasing source offsets to closing delimiters in actual token-stream order.
-- [x] Normalize nine additional malformed synthetic EOF fixtures in the existing Parser test file; latest CI #2885/#2886 queued or running.
+- [x] Normalize nine additional malformed synthetic EOF fixtures in the existing Parser test file; latest CI #2886 is running; formatting passed, test step failed, coverage gate failed, race/fuzz/vet steps are not yet complete.
 
 ## Acceptance
 
