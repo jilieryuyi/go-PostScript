@@ -730,3 +730,12 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] Go CI #2669 and Runner Diagnostic #2283 failed for test commit `a2f8335`, but both jobs had no steps and no logs URL; treat as infrastructure/diagnostic gap.
 
+
+
+## Increment 826 — lexical delimiters and adjacent token boundaries
+- [x] Added string-payload delimiter isolation coverage for parentheses, escaped delimiters, backslashes, composite delimiter spellings, and comment markers.
+- [x] Added adjacent composite/literal-name/immediately-evaluated-name/string boundary coverage.
+- [x] Checks AST ordering, token kinds, source spellings, decoded string/name values, and executable flags.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `da7e023`.
+
