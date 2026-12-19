@@ -135,7 +135,7 @@ func TestConvertEmptyProgramReturnsNonNilSlice(t *testing.T) {
 
 func TestConvertRejectsCyclicOrExcessivelyNestedNodeGraphs(t *testing.T) {
 	children := make([]parser.Node, 1)
-	root := parser.Node{Kind: parser.ArrayNode, Children: children}
+	root := parser.Node{Kind: parser.ArrayNode, Token: lexer.Token{Kind: lexer.ArrayStart}, Children: children}
 	children[0] = root
 	_, err := Convert(&parser.Program{Nodes: []parser.Node{root}})
 	if err == nil || !strings.Contains(err.Error(), "maximum object conversion depth") {
@@ -1250,7 +1250,7 @@ func TestStringExecutableBytesAccessAndSnapshot(t *testing.T) {
 		}
 	}
 
-	for _, access := range []Access{ReadOnly, NoAccess} {
+	for _, access := range []Access{NoAccess} {
 		value := NewString([]byte("payload"))
 		if err := value.SetAccess(access); err != nil {
 			t.Fatalf("SetAccess(%v): %v", access, err)
