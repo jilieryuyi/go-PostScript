@@ -14518,3 +14518,86 @@ func TestNestedCompositeAccessIsIndependentFromOwnerAccess(t *testing.T) {
 	if !reflect.DeepEqual(ctx.OperandStack.values, beforeStringPut) { t.Fatalf("failed string alias put changed operands: before=%#v after=%#v", beforeStringPut, ctx.OperandStack.values) }
 	if got, err := str.Text(); err != nil || got != "aXc" { t.Fatalf("failed string alias put changed nested string: %q err=%v", got, err) }
 }
+
+
+// TestExecuteOnlyCompositesExecuteWithoutAllowingContentReads verifies the
+// separate read and execute permissions for pointer-backed arrays and strings.
+func TestExecuteOnlyCompositesExecuteWithoutAllowingContentReads(t *testing.T) {
+	integer := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+	newInterpreter := func(t *testing.T) *Interpreter {
+		t.Helper()
+		context, err := NewExecutionContext(16, 8, 100)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 100)
+		if err != nil { t.Fatal(err) }
+		return interpreter
+	}
+
+	t.Run("execute-only array", func(t *testing.T) {
+		array, err := object.NewArray(1)
+		if err != nil { t.Fatal(err) }
+		if err := array.Put(0, integer(42)); err != nil { t.Fatal(err) }
+		if err := array.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+		if _, err := array.Values(); err == nil { t.Fatal("Values unexpectedly read ExecuteOnly array") }
+		values, err := array.ExecutableValues()
+		if err != nil || len(values) != 1 || values[0].Value != int64(42) {
+			t.Fatalf("ExecutableValues = %#v, err=%v", values, err)
+		}
+		interpreter := newInterpreter(t)
+		program := &object.Program{Objects: []object.Object{{Kind: object.ArrayKind, Value: array, Executable: true}}}
+		if err := interpreter.Execute(program); err != nil { t.Fatalf("execute ExecuteOnly array: %v", err) }
+		got, err := interpreter.Context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(42) {
+			t.Fatalf("executed array result = %#v, err=%v", got, err)
+		}
+	})
+
+	t.Run("noaccess array", func(t *testing.T) {
+		array, err := object.NewArray(1)
+		if err != nil { t.Fatal(err) }
+		if err := array.Put(0, integer(42)); err != nil { t.Fatal(err) }
+		if err := array.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+		if _, err := array.ExecutableValues(); err == nil { t.Fatal("ExecutableValues unexpectedly read NoAccess array") }
+		interpreter := newInterpreter(t)
+		program := &object.Program{Objects: []object.Object{{Kind: object.ArrayKind, Value: array, Executable: true}}}
+		if err := interpreter.Execute(program); err == nil { t.Fatal("interpreter unexpectedly executed NoAccess array") }
+		if interpreter.Context.OperandStack.Len() != 0 { t.Fatalf("failed array execution left operands: %#v", interpreter.Context.OperandStack.values) }
+	})
+
+	t.Run("execute-only string", func(t *testing.T) {
+		str := object.StringFromText("42")
+		if err := str.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
+		if _, err := str.Bytes(); err == nil { t.Fatal("Bytes unexpectedly read ExecuteOnly string") }
+		if _, err := str.Text(); err == nil { t.Fatal("Text unexpectedly read ExecuteOnly string") }
+		if data, err := str.ExecutableBytes(); err != nil || string(data) != "42" {
+			t.Fatalf("ExecutableBytes = %q, err=%v", data, err)
+		}
+		interpreter := newInterpreter(t)
+		program := &object.Program{Objects: []object.Object{
+			{Kind: object.StringKind, Value: str},
+			{Kind: object.OperatorKind, Value: "exec"},
+		}}
+		if err := interpreter.Execute(program); err != nil { t.Fatalf("exec ExecuteOnly string: %v", err) }
+		got, err := interpreter.Context.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(42) {
+			t.Fatalf("executed string result = %#v, err=%v", got, err)
+		}
+	})
+
+	t.Run("noaccess string", func(t *testing.T) {
+		str := object.StringFromText("42")
+		if err := str.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
+		if _, err := str.ExecutableBytes(); err == nil { t.Fatal("ExecutableBytes unexpectedly read NoAccess string") }
+		interpreter := newInterpreter(t)
+		program := &object.Program{Objects: []object.Object{
+			{Kind: object.StringKind, Value: str},
+			{Kind: object.OperatorKind, Value: "exec"},
+		}}
+		if err := interpreter.Execute(program); err == nil { t.Fatal("exec unexpectedly executed NoAccess string") }
+		if interpreter.Context.OperandStack.Len() != 1 {
+			t.Fatalf("failed string exec consumed its operand: %#v", interpreter.Context.OperandStack.values)
+		}
+		got, err := interpreter.Context.OperandStack.Peek(0)
+		if err != nil || got.Value != str { t.Fatalf("failed string exec changed operand: %#v err=%v", got, err) }
+	})
+}
