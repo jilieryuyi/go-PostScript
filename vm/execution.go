@@ -170,6 +170,7 @@ type Interpreter struct {
 	Context *ExecutionContext
 	Operators *OperatorRegistry
 	ExecutionStack *ExecutionStack
+	executionGuard *executionGuard
 }
 
 // NewInterpreter constructs an interpreter with bounded operand, dictionary,
@@ -190,7 +191,7 @@ func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, exec
 	if context.DictionaryStack.Len() == 0 && context.DictionaryStack.limit >= 2 {
 		if err := context.InitializeDictionaries(operators); err != nil { return nil, err }
 	}
-	return &Interpreter{Context: context, Operators: operators, ExecutionStack: stack}, nil
+	return &Interpreter{Context: context, Operators: operators, ExecutionStack: stack, executionGuard: context.executionGuard}, nil
 }
 
 // Execute runs a sequence of already-converted objects. Procedure literals are
@@ -206,7 +207,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	context := i.Context
 	operatorRegistry := i.Operators
 	executionStack := i.ExecutionStack
-	guard := context.executionGuard
+	guard := i.executionGuard
 	if guard == nil {
 		return fmt.Errorf("vm: execution context has no execution guard")
 	}
@@ -264,6 +265,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			i.ExecutionStack = executionStack
 			integrityChanged = true
 		}
+		if i.executionGuard != guard {
+			i.executionGuard = guard
+			integrityChanged = true
+		}
 		if context.OperandStack != operandStack {
 			context.OperandStack = operandStack
 			integrityChanged = true
@@ -318,7 +323,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		stepsBefore := context.steps
 		err := operatorRegistry.Execute(name, context)
 		integrityChanged := false
-		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack
+		configurationChanged := i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack || i.executionGuard != guard
 		if configurationChanged {
 			integrityChanged = true
 		}
