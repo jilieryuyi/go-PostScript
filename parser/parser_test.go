@@ -27832,3 +27832,101 @@ func TestParseMalformedEscapedNameReportsPositionAfterMixedLineEndings(t *testin
 		t.Errorf("LexError message = %q, want malformed hexadecimal name escape", lexErr.Message)
 	}
 }
+
+
+func TestParseEmptyNameBoundariesAcrossDelimitersAndComments(t *testing.T) {
+	source := "[/ /] //\n{ /%comment\n// [/] }"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lexer.All() error = %v", err)
+	}
+	wantKinds := []lexer.Kind{
+		lexer.ArrayStart, lexer.LiteralName, lexer.LiteralName, lexer.ArrayEnd,
+		lexer.ImmediatelyEvaluatedName, lexer.ProcedureStart,
+		lexer.LiteralName, lexer.ImmediatelyEvaluatedName,
+		lexer.ArrayStart, lexer.LiteralName, lexer.ArrayEnd, lexer.ProcedureEnd, lexer.EOF,
+	}
+	if len(tokens) != len(wantKinds) {
+		t.Fatalf("token count = %d, want %d: %#v", len(tokens), len(wantKinds), tokens)
+	}
+	for i, kind := range wantKinds {
+		if tokens[i].Kind != kind {
+			t.Errorf("token %d kind = %v, want %v (%#v)", i, tokens[i].Kind, kind, tokens[i])
+		}
+	}
+	for i, token := range tokens {
+		if token.Kind != lexer.LiteralName && token.Kind != lexer.ImmediatelyEvaluatedName {
+			continue
+		}
+		if token.Value != "" {
+			t.Errorf("empty name token %d value = %#v, want empty string", i, token.Value)
+		}
+		if token.Kind == lexer.LiteralName && token.Text != "/" {
+			t.Errorf("literal empty name token %d text = %q, want /", i, token.Text)
+		}
+		if token.Kind == lexer.ImmediatelyEvaluatedName && token.Text != "//" {
+			t.Errorf("immediately evaluated empty name token %d text = %q, want //", i, token.Text)
+		}
+		if token.End.Offset-token.Start.Offset != len(token.Text) ||
+			source[token.Start.Offset:token.End.Offset] != token.Text {
+			t.Errorf("name token %d span %+v..%+v does not match source spelling %q",
+				i, token.Start, token.End, token.Text)
+		}
+	}
+
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 3 || program.Nodes[0].Kind != ArrayNode ||
+		program.Nodes[1].Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		program.Nodes[2].Kind != ProcedureNode {
+		t.Fatalf("top-level AST = %#v, want array, empty immediate name, procedure", program.Nodes)
+	}
+	array := program.Nodes[0]
+	if len(array.Children) != 2 || array.Children[0].Token.Kind != lexer.LiteralName ||
+		array.Children[1].Token.Kind != lexer.LiteralName {
+		t.Fatalf("first array children = %#v, want two empty literal names", array.Children)
+	}
+	procedure := program.Nodes[2]
+	if len(procedure.Children) != 3 ||
+		procedure.Children[0].Token.Kind != lexer.LiteralName ||
+		procedure.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		procedure.Children[2].Kind != ArrayNode {
+		t.Fatalf("procedure children = %#v, want literal name, immediate name, array", procedure.Children)
+	}
+	nestedArray := procedure.Children[2]
+	if len(nestedArray.Children) != 1 || nestedArray.Children[0].Token.Kind != lexer.LiteralName {
+		t.Fatalf("nested array children = %#v, want one empty literal name", nestedArray.Children)
+	}
+}
+
+func TestParseMalformedEscapedNamesPreserveNestedContextErrorPosition(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		wantOffset int
+		wantLine   int
+		wantColumn int
+	}{
+		{name: "array", source: "/root [ /bad#G0 ]", wantOffset: 8, wantLine: 1, wantColumn: 9},
+		{name: "dictionary", source: "{ /root << /key /bad#G0 >> }", wantOffset: 16, wantLine: 1, wantColumn: 17},
+		{name: "procedure in array", source: "[ { /bad#G0 } ]", wantOffset: 4, wantLine: 1, wantColumn: 5},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ParseSource([]byte(tt.source))
+			lexErr, ok := err.(*lexer.LexError)
+			if !ok {
+				t.Fatalf("ParseSource() error type = %T, want *lexer.LexError (error=%v)", err, err)
+			}
+			want := lexer.Position{Offset: tt.wantOffset, Line: tt.wantLine, Column: tt.wantColumn}
+			if lexErr.Position != want {
+				t.Errorf("LexError position = %+v, want %+v (error=%v)", lexErr.Position, want, lexErr)
+			}
+			if !strings.Contains(lexErr.Message, "invalid hexadecimal escape in name") {
+				t.Errorf("LexError message = %q, want malformed name escape", lexErr.Message)
+			}
+		})
+	}
+}
