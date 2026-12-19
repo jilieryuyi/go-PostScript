@@ -12,9 +12,9 @@ Verify whole-stream preflight reaches into later BOS object graphs before invoki
 - [x] Refresh main, development records, parser implementation, and nearby whole-stream preflight tests.
 - [x] Identify missing case: earlier valid Resolver-backed BOS followed by later BOS with a malformed reachable object reference (not merely malformed token metadata).
 - [x] Archive plan before implementation.
-- [ ] Add regression in `parser/parser_test.go`.
-- [ ] Assert later reference error preempts earlier Resolver callback, with stable failure/cache state.
-- [ ] Update plan index, status, and log with commit and CI observations.
+- [x] Add regression in `parser/parser_test.go`.
+- [x] Assert later reference error preempts earlier Resolver callback, with stable failure/cache state.
+- [x] Update plan index, status, and log with commit and CI observations.
 - [ ] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
 
 ## Validation baseline
@@ -25,4 +25,11 @@ Verify whole-stream preflight reaches into later BOS object graphs before invoki
 - Focused/full tests, race, fuzz, coverage, and vet remain unverified.
 
 ## Implementation
-Pending.
+- Added `TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffects` to existing `parser/parser_test.go`.
+- The first BOS is valid and contains a Resolver-backed encoded name. The second BOS has valid token metadata but a reachable array reference outside its object table.
+- Asserts the later BOS `SyntaxError` and source position, zero Resolver calls, nil Program, parser cursor/depth rollback, and cached error identity.
+- Test commit: `2be6b4857ce651a8d1fe1aa06c9429c2c79edb52`.
+- No production code changes and no new test file.
+## CI observation
+- Initial workflow lookup for test commit `2be6b4857ce651a8d1fe1aa06c9429c2c79edb52` returned no runs. Recheck after docs commits; no executable test output is available.
+- Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
