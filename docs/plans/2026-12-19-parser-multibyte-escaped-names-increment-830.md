@@ -1,0 +1,21 @@
+# Increment 830 — multibyte and escaped delimiter name decoding
+
+- Date: 2026-12-19
+- Branch: main
+- Status: Planned
+- Module: Lexer/Parser name decoding
+- Motivation: Extend escaped-name coverage to multi-byte UTF-8 byte sequences, adjacent hexadecimal escapes, mixed literal/escaped bytes, and escaped PostScript delimiter bytes. The decoder operates on bytes, so tests must assert exact decoded byte sequences rather than assume Unicode normalization.
+- Scope:
+  - Extend existing `parser/parser_test.go`; do not create another test file.
+  - Cover UTF-8 names encoded as consecutive hexadecimal byte escapes in literal, immediately evaluated, and executable names.
+  - Cover consecutive escapes mixed with ordinary bytes and upper/lowercase hexadecimal digits.
+  - Cover escaped delimiter bytes such as parentheses, brackets, braces, angle brackets, percent, slash, and hash, ensuring they remain within one name token.
+  - Cover the same escaped names at multiple AST nesting levels.
+- Acceptance criteria:
+  - [ ] Add grouped multibyte/mixed-escape name decoding test.
+  - [ ] Add grouped escaped-delimiter name boundary test with nested AST placement.
+  - [ ] Assert exact token text, decoded byte/string value, token kind, AST order, and executable flags.
+  - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a runnable checkout/runner is available; do not claim unexecuted checks.
+  - [ ] Inspect CI evidence; distinguish empty-step/log infrastructure failures from code test failures; CI failures do not block progress.
+  - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
+- Test organization: keep Parser tests in `parser/parser_test.go`.
