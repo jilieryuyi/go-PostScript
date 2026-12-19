@@ -100,3 +100,13 @@
 - Added TestCompositeEntryGuardsPreserveNonZeroCallerState in parser/parser_test.go. Table-driven cases cover invalid node kind, invalid closing token contract, unexpected opener, and depth-limit rejection after a prefix is consumed. Assertions verify exact error message/position and that cursor 1 plus caller depth remain unchanged.
 - No production changes or new test files. Commit: c91cec5979e099bdd2878525faf162870cdb32c3.
 - Go CI #3153 (50521375356) has no allocated jobs; Runner Diagnostic #2768 (50521375361) remains queued without steps/logs. No test or coverage pass is claimed.
+
+
+## 2026-12-20 — Increment 1058: later-token payload preflight before Resolver callbacks
+
+- Archived plan: `docs/plans/2026-12-20-parser-later-token-payload-preflight-increment-1058.md`.
+- Added `TestParseLaterMalformedPayloadPreventsEarlierResolverSideEffects` to the existing `parser/parser_test.go`. The table covers a malformed integer payload, malformed structural delimiter payload, and malformed homogeneous-number-array element after an earlier encoded system-name token.
+- Each case asserts the exact SyntaxError message and source position, no Resolver callback, unchanged Parser cursor/depth, and stable cached failure identity.
+- No new test file and no production code change; the test protects the complete-token-snapshot preflight contract.
+- Test commit: `b59662d956e5e7708093cad22aaaacb274934a4a`.
+- gofmt, Go tests, race, fuzz, vet, coverage, and CI job logs are not yet verified; no pass is claimed.
