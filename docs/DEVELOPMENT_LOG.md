@@ -6220,3 +6220,15 @@
 - Plan: `docs/plans/2026-12-19-empty-range-shared-cycle-composition-fuzz-increment-682.md`.
 - Test commit: `d9f06366a81240144ee9da0c7247c8e22421fbde`.
 - CI workflow lookup pending; CI does not block continued development.
+
+
+## 2026-12-19 — Shared empty child with cyclic sibling graph fuzz increment 683
+- [x] Added bounded `FuzzBinaryObjectNodeSharedEmptyChildWithCyclicSibling` to existing `parser/parser_test.go`.
+- [x] Two distinct roots share the same zero-length Type 9 child and cyclic sibling; fuzz varies the empty reference offset over all legal sequence boundaries.
+- [x] Verifies empty child, finite cycle closure, nested scalar, independent root materialization, and preserved caller path marks.
+- [x] Verifies independent scalar parsing and token positions.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-shared-empty-child-cyclic-sibling-fuzz-increment-683.md`.
+- Test commit: `5cd7a0074381013b3473af03ddd6f46fdfc602c6`.
+- CI workflow lookup pending; CI does not block continued development.
