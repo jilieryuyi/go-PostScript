@@ -387,7 +387,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: docs/plans/2026-12-19-vm-interpreter-pinned-execution-guard-increment-563.md.
 
 ## Increment 564 — whole-context replacement integrity
-- [x] ExecutionContext now has a shared logical identity token; shallow copies retain it while new contexts get a distinct token.
+- [x] ExecutionContext now has a non-zero-sized shared logical identity token; shallow copies retain it while new contexts get a distinct token.
 - [x] Interpreter pins that identity and rejects callback-time whole-context replacement.
 - [x] Original identity is restored after callback mutation; deferred cleanup also restores it during panic unwinding.
 - [x] Added grouped regression coverage in vm/vm_test.go for replacement, nested execution rejection, runtime-state restoration, and interpreter reuse.
