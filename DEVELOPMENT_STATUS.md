@@ -2580,3 +2580,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No push workflow runs returned for test commit `2e463f7`.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 832: empty-name boundaries and nested errors
+- [x] Plan archived before implementation.
+- [x] Added two grouped tests to existing `parser/parser_test.go`; no new test file.
+- [x] Covers empty-name token boundaries, comment/delimiter adjacency, nested AST shape, and malformed-name error propagation in arrays, dictionaries, and procedures.
+- [ ] Runtime tests, race, vet, and coverage remain unexecuted/unverified.
+- [x] No push workflow runs returned for test commit `a17ba7a`.
+- Implementation complete; runtime validation pending.
