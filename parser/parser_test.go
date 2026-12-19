@@ -22105,3 +22105,119 @@ func FuzzParserNestedDictionaryBOSErrorRollback(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserMixedCompositeBOSErrorRollback verifies that BOS failures unwind
+// heterogeneous nested Array, Procedure, and Dictionary composites atomically.
+func FuzzParserMixedCompositeBOSErrorRollback(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1, 2, 3, 4, 5, 6, 7},
+		{255, 254, 253, 252, 251, 250, 249},
+		{0x40, 0x80, 0xc0, 0x20, 0x60, 0xa0, 0xe0},
+		{13, 13, 13, 13, 13, 13, 13, 13},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 64 {
+			input = input[:64]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+
+		nestedDepth := int(byteAt(0)%5) + 2
+		prefixCount := int(byteAt(1) % 3)
+		rotation := int(byteAt(2) % 3)
+		objectCount := int(byteAt(3)%5) + 2
+		failureIndex := int(byteAt(4)) % objectCount
+		negativeOffset := byteAt(5)&1 != 0
+
+		objects := make([]lexer.BinaryObject, objectCount)
+		for i := range objects {
+			offset := int(byteAt(i+6)) % (objectCount + 1)
+			if i == failureIndex {
+				if negativeOffset {
+					offset = -1
+				} else {
+					offset = objectCount + 1
+				}
+			}
+			objects[i] = lexer.BinaryObject{
+				Type: 9, Length: 0,
+				Value: lexer.BinaryArrayReference{Offset: offset, Length: 0},
+				Executable: byteAt(i+6)&0x80 != 0,
+			}
+		}
+
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		openTexts := []string{"[", "{", "<<"}
+		closeTexts := []string{"]", "}", ">>"}
+		wrappers := make([]int, nestedDepth)
+		for i := range wrappers {
+			wrappers[i] = (rotation + i) % len(openKinds)
+		}
+
+		tokens := make([]lexer.Token, 0, prefixCount+nestedDepth*2+2)
+		for i := 0; i < prefixCount; i++ {
+			position := lexer.Position{Offset: i + 1, Line: 1, Column: i + 2}
+			tokens = append(tokens, lexer.Token{
+				Kind: lexer.Integer, Text: fmt.Sprint(i), Value: int64(i),
+				Start: position, End: position,
+			})
+		}
+		for i, wrapper := range wrappers {
+			start := lexer.Position{Offset: 1300 + i*3, Line: 38, Column: 1 + i*3}
+			end := lexer.Position{Offset: 1301 + i*3, Line: 38, Column: 2 + i*3}
+			tokens = append(tokens, lexer.Token{Kind: openKinds[wrapper], Text: openTexts[wrapper], Start: start, End: end})
+		}
+
+		bosStart := lexer.Position{Offset: 1500, Line: 42, Column: 9}
+		bosEnd := lexer.Position{Offset: 1540, Line: 42, Column: 49}
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.BinaryObjectSequence, Text: "BOS",
+			Value: &lexer.BinaryObjectSequence{TopLevelCount: objectCount, Objects: objects},
+			Start: bosStart, End: bosEnd,
+		})
+		for i := len(wrappers) - 1; i >= 0; i-- {
+			wrapper := wrappers[i]
+			position := lexer.Position{Offset: 1600 + i*3, Line: 43, Column: 1 + i*3}
+			tokens = append(tokens, lexer.Token{Kind: closeKinds[wrapper], Text: closeTexts[wrapper], Start: position, End: position})
+		}
+		eof := lexer.Position{Offset: 1800, Line: 44, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after mixed-composite BOS failure", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		wantMessage := "binary array reference is outside sequence"
+		if negativeOffset {
+			wantMessage = "binary array reference has negative offset or length"
+		}
+		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
+		}
+		if p.pos != prefixCount || p.depth != 0 {
+			t.Fatalf("parser state after mixed-composite BOS failure = pos %d depth %d, want %d/0", p.pos, p.depth, prefixCount)
+		}
+
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != prefixCount || p.depth != 0 {
+			t.Fatalf("parser state after cached mixed-composite failure = pos %d depth %d, want %d/0", p.pos, p.depth, prefixCount)
+		}
+	})
+}
