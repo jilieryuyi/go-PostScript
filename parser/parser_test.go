@@ -8824,7 +8824,8 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 		{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
 		{Kind: lexer.EOF, Start: position, End: position},
 	}
-	program, err := NewWithSystemNameResolver(tokens, resolver).Parse()
+	p := NewWithSystemNameResolver(tokens, resolver)
+	program, err := p.Parse()
 	if program != nil {
 		t.Fatalf("Parse() program = %#v, want nil for malformed later BOS record", program)
 	}
@@ -8833,6 +8834,16 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 	}
 	if calls != 0 {
 		t.Fatalf("resolver calls = %d, want 0 when any BOS record is malformed", calls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("Parser state after BOS preflight failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("cached Parse() = (%p, %p), want (nil, original error %p)", cachedProgram, cachedErr, err)
+	}
+	if p.pos != 0 || p.depth != 0 || calls != 0 {
+		t.Fatalf("Parser state/callbacks after cached failure = pos %d depth %d calls %d, want 0/0/0", p.pos, p.depth, calls)
 	}
 
 	// A later top-level root that exceeds the nested-array depth budget must
