@@ -1872,3 +1872,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Reused parser/parser_test.go; no additional test file or production code change.
 - [ ] gofmt and benchmark execution not performed; no timing or allocation claims are made.
 - [ ] Review CI independently.
+
+- Increment 746 CI: Runner Diagnostic #2182 and Go CI #2568 failed for benchmark commit 25cd994. Both jobs exposed empty step lists and null log URLs; log downloads returned BlobNotFound (404); root cause unknown. No local benchmark or Go validation is claimed.
