@@ -3811,6 +3811,16 @@ CI for Increment 1020 test commit `0bee410a155eede46855f2d1acb1fd2f1c191d47` has
 - [x] Preserved first-error position, unconsumed cursor, zero depth, and cached repeated-error assertions.
 - [x] No production code change and no new test file.
 - [ ] gofmt and executable test suites remain unexecuted; no pass is claimed.
-CI for test commit `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`: Go CI #3087 (`50512718266`) is pending with zero jobs allocated; Runner Diagnostic #2701 (`50512718251`) is queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
+CI for test commit `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`: Go CI #3087 (`50512718266`) is pending with zero jobs allocated; Runner Diagnostic #2701 (`50512718251`) is queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed. Go CI remained pending without allocated jobs during this increment.
 - Plan: `docs/plans/2026-12-20-parser-consecutive-closers-newlines-increment-1021.md`.
 - Test commit: `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`.
+
+ 
+## Increment 1022 — Nested delimiter ownership after comments
+- [x] Added three nested mismatch fixtures placing comments and CRLF/CR/LF before the offending closer at different composite depths.
+- [x] Reused the existing exact source-position and diagnostic checks.
+- [x] No production code change and no new test file.
+- [ ] gofmt and executable tests remain unexecuted; no pass is claimed.
+- [ ] CI lookup for test commit `9d213e2863c66020b2603748396dc0fad6b1e5be` returned no runs at first inspection; recheck before final reporting.
+- Plan: `docs/plans/2026-12-20-parser-nested-delimiter-ownership-comments-increment-1022.md`.
+- Test commit: `9d213e2863c66020b2603748396dc0fad6b1e5be`.
