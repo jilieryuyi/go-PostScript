@@ -2515,3 +2515,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Go CI #2669 and Runner Diagnostic #2283 failed for commit `a2f8335`; both jobs returned `steps: null` and `logs_url: null`, leaving the cause undiagnosed. CI failure does not block development.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 826: lexical delimiters and adjacent token boundaries
+- [x] Plan archived before implementation.
+- [x] Added two focused tests to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies nested/escaped string delimiters and percent signs do not alter composite parsing.
+- [x] Verifies adjacent composite/name/string token ordering, token kinds, decoded values, spellings, and executable flags.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
+- [x] No push workflow runs returned for test commit `da7e023`.
+- Implementation complete; runtime validation pending.
+
