@@ -1527,3 +1527,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Plan archived at `docs/plans/2026-12-19-bos-failure-rollback-across-composites-increment-702.md`.
 - Test commit: `23f3fe25b026da04e4c7e148d26484f7d00bba1c`.
 - CI: no workflow run returned for the test commit at review time; no test result inferred.
+
+
+## Increment 703 — Sequential BOS failure isolation and trailing recovery
+- [x] Added bounded `FuzzParserSequentialBOSFailureRecovery` to `parser/parser_test.go`.
+- [x] Covers valid/malformed/valid sequential BOS tokens with varied integer payloads, unsupported object types, and source spans.
+- [x] Checks first success, middle error position/message, zero Node, cursor/depth preservation, and first AST stability.
+- [x] Explicitly skips the failed token and confirms the trailing BOS token remains independently parseable.
+- [x] No production changes and no new test file.
+- [ ] Formatting, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- [x] Plan archived at `docs/plans/2026-12-19-sequential-bos-failure-recovery-increment-703.md`.
+- Test commit: `3b1e00cc278ca787bb837d6ef625be9206a41ec6`; assertion correction: `650f744bbdaef0afa1b97d06969a4d2abb9360e3`.
+- CI: no workflow run returned for final test commit at review time; no test result inferred.
