@@ -18,7 +18,7 @@ Lock down the public Parse() cursor contract when a malformed token appears afte
 ## Checklist
 - [x] Inspect public Parse(), parse(), parseTokens(), parseObject(), and existing preflight/runtime error tests.
 - [x] Archive this increment plan before implementation.
-- [ ] Add table-driven regression in existing parser/parser_test.go.
-- [ ] Verify exact diagnostic positions, cursor distinction, zero depth, nil partial Program, and cached error identity.
-- [ ] Inspect CI and update plan/status.
-- [ ] Run gofmt and focused/full tests when a Go execution runner is available; do not claim unexecuted tests passed.
+- [x] Add `TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor` to existing `parser/parser_test.go`; three cases compare Illegal-token runtime failure, malformed Integer payload runtime failure, and unknown-kind preflight failure after a valid Integer and Array.
+- [x] Source-reviewed assertions for exact offending-token positions, runtime cursor 4 versus preflight cursor 0, zero depth, nil partial Program, and identical cached error on repeated calls.
+- [x] Inspect CI for test commit `694fb36f0b199efb3af4307dbcd953aa967517fb`; Go CI #3110 (`50516161204`) is pending; Runner Diagnostic #2724 (`50516161195`) is queued with validation job queued. No execution logs are available.
+- [ ] Run gofmt and focused/full tests when a Go execution runner is available; no local Go execution runner is exposed by the current GitHub editing connection, so no test pass is claimed.
