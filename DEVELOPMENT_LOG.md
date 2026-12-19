@@ -291,3 +291,10 @@
 
 - Increment 1077 post-cleanup verification: one original nil-SyntaxError Error() regression test remains. Go CI run `50525013431` is pending without jobs; diagnostic run `50525013482` has a queued validation job and no logs. Tests remain unverified.
 - Reviewed Parser dispatch, composite/dictionary paths, and token-stream preflight for the next coverage increment; no new production defect was established during this pass.
+
+
+## 2026-12-20 — Increment 1078: EOF framing resolver-side-effect coverage
+- Added table-driven regression cases for duplicate EOF and trailing tokens after EOF, each preceded by an EncodedName token.
+- The tests assert that complete EOF framing validation wins before resolver callbacks, that the callback count remains zero across repeated cached Parse calls, and that cursor/depth stay unchanged.
+- Test commit: `edfec9f9db39410c771f68814ca7bead8466568d`.
+- No production code changed; test execution remains unverified pending a runner.
