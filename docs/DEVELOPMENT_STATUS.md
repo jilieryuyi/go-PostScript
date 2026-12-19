@@ -7596,3 +7596,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Plan: `docs/plans/2026-12-19-parser-valid-roots-followed-by-extra-closers-increment-931.md`.
 
 - [x] Go CI #2825 and Runner Diagnostic #2439 for Increment 931 both failed; jobs exposed `steps=null` and `logs_url=null`, so root cause is unknown. CI failure did not block development.
+
+
+## 2026-12-19 — Increment 932: first of consecutive extra closers
+
+- [x] Added `TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots` to `parser/parser_test.go`.
+- [x] Covered all three composite closer kinds as first unexpected token, followed by two distinct closer kinds; fixtures include valid roots, comments, and CRLF.
+- [x] Asserted exact first-error diagnostic and position, unconsumed token/cursor, zero depth, nil partial Program, and cached failure stability.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim is made.
+- [ ] CI status has not yet been verified for test commit `46fc4b73dff26d3ce189d6530547fcb1dc72f381`.
+- Plan: `docs/plans/2026-12-19-parser-first-of-consecutive-extra-closers-increment-932.md`.
