@@ -8210,3 +8210,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Split malformed BOS source tests (Lexer LexError) from parser rollback/cache tests (synthetic token streams producing Parser SyntaxError).
 - [ ] Go CI #2986: formatting passed; full tests and coverage gate failed; race step still running at last observation.
 - [ ] Runner Diagnostic #2600 is queued; failure logs are not yet available.
+
+
+### Increment 976 — BOS resolver preflight regression consolidation
+
+- [x] Merged the unsupported-object-type-99 case into the existing `TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects` as a table-driven subtest.
+- [x] Retained the malformed integer-payload case; both cases assert no resolver callbacks, stable cursor/depth, and cached failure identity.
+- [x] Removed the duplicate standalone regression; no new test file or additional test function remains.
+- [ ] Go CI #2986 on the prior HEAD: format passed; tests, coverage gate, and race failed. Lexer fuzz passed; parser-source fuzz was still running at last inspection. Exact logs and Runner Diagnostic #2600 remain pending.
+- [ ] Validate current HEAD after consolidation and inspect actionable CI failures.
+- Commit: `384b8ccfc591f745a2dd9406b7444903704c7985`.
+- Plan: `docs/plans/2026-12-19-parser-bos-preflight-regression-consolidation-increment-976.md`.
