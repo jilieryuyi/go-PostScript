@@ -4100,3 +4100,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Normalized spacing before the concurrent BOS panic test (commit `b513707dbedfd0cbc1ce182d16ff27a531426bdf`).
 - [x] Retrieved the full Go CI #3132 job log. The two unused declarations caused Parser coverage compilation, race, Parser fuzz, and vet failures; the Lexer grammar fuzz ran successfully. Lexer coverage was 99.7%; ASCII85 scanning and validation functions remained below 100%.
 - [ ] Latest fix commit CI, gofmt, focused/full tests, race, fuzz, vet, and coverage are still pending; no pass is claimed.
+
+
+## Increment 1049 — ASCII85 partial tuple overflow coverage
+- [x] Archived the plan before implementation.
+- [x] Added `<~uu~>` to the existing ASCII85 overflow regression table in `lexer/lexer_test.go`; this exercises the partial tuple padding overflow check.
+- [ ] Focused Lexer tests and updated Lexer coverage remain pending CI evidence.
+- Test commit: `dbd1a4e66b7bcc6145ca49ab612db328ad3df508`.
