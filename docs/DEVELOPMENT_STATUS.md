@@ -7968,3 +7968,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Code commit: `3f3cd53`.
 - [ ] Go CI #2912 and Runner Diagnostic #2526 pending.
 - No production code changed; all Parser tests remain in `parser/parser_test.go`.
+
+
+## 2026-12-19 — Increment 962 validation follow-up
+
+- [x] Go CI #2912 / Runner Diagnostic #2526 found `wantCursor` declared but not used because the immediate and cached rollback assertions still referenced `failureStart`.
+- [x] Corrected both assertions to use `wantCursor` in follow-up commit `3997c7c`.
+- [ ] Fresh CI for `3997c7c` pending.
+- Other independent failures in #2526 include broad `object` package tests, Parser BOS resolver/cycle fixtures, and VM tests; these are not attributed to this focused patch.
