@@ -505,5 +505,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Preserve deferred guard release and execution-stack cleanup.
 - [x] Add grouped regression coverage for panic propagation, dictionary stack restoration, guard release, and interpreter reuse.
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
-- [x] Record CI outcome: Go CI runs `50428121078` / `50428137836` and Runner Diagnostic runs `50428121063` / `50428137865` failed; no job steps/logs were exposed and log retrieval returned `BlobNotFound`, so root cause and Go test result remain unknown.
+- [x] Record CI outcome: Go CI runs `50428121078` / `50428137836` / `50428160668` and Runner Diagnostic runs `50428121063` / `50428137865` / `50428160674` failed; no job steps/logs were exposed and log retrieval returned `BlobNotFound`, so root cause and Go test result remain unknown.
 - Plan archive: `docs/plans/2026-12-19-vm-panic-state-rollback-increment-565.md`.
