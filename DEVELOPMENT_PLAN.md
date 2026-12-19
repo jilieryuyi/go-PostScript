@@ -4904,3 +4904,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt、定向测试和全量测试尚无执行结果。
 - [ ] 检查本增量 CI / Runner Diagnostic。
 - 测试提交：`a231dc961dfa7fdd4a68dee3b3495e2865b872cd`；AST 断言修正：`00cd3ebe5a9603d6fed229685900cf05dbf6436b`；调用方图断言修正：`d6fe520ed98df3dc9c21f44283a157a9eec88321`。
+
+- CI snapshot for Increment 1141 test-fix commit `d6fe520ed98df3dc9c21f44283a157a9eec88321`: Go CI run `50538250512` remains pending with no jobs reported; Runner Diagnostic run `50538250452` is queued, job `155939946166` has not started. The previous Go CI run `50538215223` for the AST assertion commit was cancelled. No test execution result is available; gofmt and tests are not marked passed.
