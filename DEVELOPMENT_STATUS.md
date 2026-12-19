@@ -4983,3 +4983,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Increment 1119 Go CI run `50533804238` (#3226) completed as **cancelled** after the newer test commit superseded it; it produced no test result. Runner Diagnostic `50533804237` (#2840) remains queued; job `155926030406` has no steps/log URL. Attempting to fetch its log returned `BlobNotFound`.
 - Increment 1120 Go CI run `50533967604` (#3227) is pending with no jobs yet. Runner Diagnostic `50533967495` (#2841) remains queued; job `155926552744` has no steps/log URL.
 - These are runner/queue infrastructure states, not source test failures. No test pass is claimed; focused/full tests, race, fuzz, coverage, and vet remain unverified.
+
+
+## Increment 1121 — 跨 Token 的重叠 []byte payload 快照隔离
+- **状态：回归测试已提交；CI/执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-overlapping-byte-slice-views-increment-1121.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestNewPreservesOverlappingByteSliceViewsAcrossTokens`，没有新增测试文件。
+- [x] 两个 Token 分别持有同一调用方 byte backing 的不同起点、长度和容量视图。
+- [x] 验证快照保留 len/cap、重叠字节地址 identity，并与调用方 backing 脱离。
+- [x] 验证调用方修改不会污染快照；通过一个快照修改重叠字节会被另一个视图观察到，且不会反向修改调用方数据。
+- [x] 无生产代码修改；测试提交 `9fab21a1e8793362d95c3638e6e3c8bc455428b0`。
+- [ ] 执行 gofmt、`go test ./parser`、`go test ./...`；暂无执行结果，不宣称通过。
+- [ ] 检查本批 Go CI / Runner Diagnostic jobs 和日志。
