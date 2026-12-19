@@ -2217,6 +2217,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 795: BOS mixed-cycle clone invariance under token-root permutations
 - [x] Plan archived at `docs/plans/2026-12-19-parser-bos-graph-root-permutation-increment-795.md`.
-- [ ] Implementation pending in existing `parser/parser_test.go`.
+- [x] Added `FuzzParserBOSGraphCloneRootPermutationInvariance` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; no tests claimed as run.
-- [ ] CI outcome pending.
+- [x] CI checked: Go CI and Runner Diagnostic failed; steps empty and logs unavailable (BlobNotFound), root cause unknown.
