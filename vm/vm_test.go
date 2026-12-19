@@ -18844,3 +18844,89 @@ func TestRepeatNormalCompletionAllowsInterpreterReuse(t *testing.T) {
 		t.Fatalf("caller sentinel after second Execute = %#v, %v; want %#v", got, peekErr, sentinel)
 	}
 }
+
+
+func TestRecoverableOperatorErrorAllowsInterpreterReuse(t *testing.T) {
+	operatorErr := errors.New("increment 601 deliberate recoverable operator failure")
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-601-fail", func(*ExecutionContext) error {
+		return operatorErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(6010)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	firstProgram := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.OperatorKind, Value: "increment-601-fail"},
+	}}
+	if err := interpreter.Execute(firstProgram); !errors.Is(err, operatorErr) {
+		t.Fatalf("first Execute error = %v, want sentinel error %v", err, operatorErr)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after operator error = %d, want preserved value 41", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(41) {
+		t.Fatalf("operand after operator error = %#v, %v; want 41", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("private execution stack after operator error = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained failed-program state: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution stack identity was not restored after operator error")
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller sentinel after operator error = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+
+	stepsAfterError := context.Steps()
+	if stepsAfterError == 0 || stepsAfterError >= 40 {
+		t.Fatalf("steps after operator error = %d; want positive and below budget 40", stepsAfterError)
+	}
+	secondProgram := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.OperatorKind, Value: "add"},
+	}}
+	if err := interpreter.Execute(secondProgram); err != nil {
+		t.Fatalf("second Execute after recoverable operator error: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after recovery = %d, want 1", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(42) {
+		t.Fatalf("operand after recovery = %#v, %v; want 42", got, peekErr)
+	}
+	if context.Steps() <= stepsAfterError || context.RemainingBudget() <= 0 {
+		t.Fatalf("budget accounting after recovery: steps %d (before %d), remaining %d", context.Steps(), stepsAfterError, context.RemainingBudget())
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 || context.ExecutionStack != callerStack {
+		t.Fatalf("execution state after recovery: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller sentinel after recovery = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+}
