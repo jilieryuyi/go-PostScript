@@ -6004,3 +6004,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] CI #3351 remains queued with zero steps; no test or coverage success claimed.
 - [ ] Obtain actual CI execution and coverage profiles; resolve any reproduced failures/gaps.
 - Status: no concrete defect established by static review.
+
+
+## Increment 1225 — Lexer numeric grammar audit
+- [x] Reviewed numeric scanner, decimal/radix/real syntax, overflow handling, and name fallback.
+- [x] Cross-checked radix unsigned semantics against Adobe PLRM 3rd edition.
+- [x] Confirmed numeric tests remain grouped in lexer/lexer_test.go.
+- [x] CI #3351 remains queued with zero steps; no tests or coverage claimed.
+- [ ] Run current-main CI and address measured coverage gaps or reproduced failures.
+- Status: no concrete numeric grammar defect identified.

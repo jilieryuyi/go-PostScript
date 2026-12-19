@@ -5727,3 +5727,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archived the audit; no speculative parser source change made.
 - [ ] Run current-main tests and 100.0% coverage when CI obtains a runner.
 - Status: static review complete; runtime validation unavailable.
+
+
+### 2026-12-20 — Increment 1225: Lexer numeric grammar audit
+- [x] Rechecked canonical CI #3351; its only job remains queued with zero steps.
+- [x] Audited decimal integer, real, radix, overflow, and numeric-lookalike name classification.
+- [x] Compared radix unsigned/two's-complement semantics with Adobe PLRM 3rd edition; existing conversion strategy is consistent.
+- [x] Confirmed grouped regression tests cover grammar forms, range edges, overflow, and fallback names.
+- [x] Archived audit; no speculative source change made.
+- [ ] Obtain current-main test and exact coverage results from CI.
+- Status: static conformance review complete; runtime validation unavailable.
