@@ -17228,3 +17228,103 @@ func TestOperatorRegistryConcurrentDistinctNamesAndExecutionFailures(t *testing.
 		t.Fatalf("execution after failure result = %#v, %v", got, err)
 	}
 }
+
+func TestOperatorRegistryExecuteBudgetAndValidationBoundaries(t *testing.T) {
+	registry := NewOperatorRegistry()
+	called := false
+	if err := registry.Register("budget-probe-576", func(*ExecutionContext) error {
+		called = true
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	zeroBudget, err := NewExecutionContext(1, 1, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("missing-576", zeroBudget); err == nil || !strings.Contains(err.Error(), "unknown operator") {
+		t.Fatalf("unknown operator error = %v", err)
+	}
+	if got := zeroBudget.Steps(); got != 0 {
+		t.Fatalf("unknown operator consumed budget: steps = %d", got)
+	}
+	if called {
+		t.Fatal("unknown operator invoked a callback")
+	}
+
+	if err := registry.Execute("budget-probe-576", zeroBudget); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("zero-budget execution error = %v, want %v", err, ErrExecutionLimit)
+	}
+	if got := zeroBudget.Steps(); got != 0 {
+		t.Fatalf("exhausted budget changed steps: got %d, want 0", got)
+	}
+	if called {
+		t.Fatal("callback ran after budget exhaustion")
+	}
+
+	nilOperandContext, err := NewExecutionContext(1, 1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nilOperandContext.OperandStack = nil
+	if err := registry.Execute("budget-probe-576", nilOperandContext); err == nil || !strings.Contains(err.Error(), "nil operand stack") {
+		t.Fatalf("nil operand stack error = %v", err)
+	}
+	if got := nilOperandContext.Steps(); got != 0 {
+		t.Fatalf("nil operand stack consumed budget: steps = %d", got)
+	}
+	if called {
+		t.Fatal("callback ran with a nil operand stack")
+	}
+
+	validContext, err := NewExecutionContext(1, 1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("budget-probe-576", validContext); err != nil {
+		t.Fatal(err)
+	}
+	if !called {
+		t.Fatal("valid execution did not invoke callback")
+	}
+	if got := validContext.Steps(); got != 1 {
+		t.Fatalf("successful execution steps = %d, want 1", got)
+	}
+	if got := validContext.RemainingBudget(); got != 1 {
+		t.Fatalf("remaining budget = %d, want 1", got)
+	}
+
+	callbackFailure := errors.New("budget callback failure")
+	if err := registry.Register("budget-error-576", func(*ExecutionContext) error {
+		return callbackFailure
+	}); err != nil {
+		t.Fatal(err)
+	}
+	errorContext, err := NewExecutionContext(1, 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("budget-error-576", errorContext); !errors.Is(err, callbackFailure) {
+		t.Fatalf("callback error = %v, want %v", err, callbackFailure)
+	}
+	if got := errorContext.Steps(); got != 1 {
+		t.Fatalf("callback error steps = %d, want 1", got)
+	}
+	if got := errorContext.RemainingBudget(); got != 0 {
+		t.Fatalf("callback error remaining budget = %d, want 0", got)
+	}
+	if err := registry.Execute("budget-probe-576", errorContext); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("execution after exhausted callback budget = %v", err)
+	}
+	if got := errorContext.Steps(); got != 1 {
+		t.Fatalf("execution after exhaustion changed steps: %d", got)
+	}
+
+	if err := registry.Execute("budget-probe-576", nil); err == nil || !strings.Contains(err.Error(), "nil execution context") {
+		t.Fatalf("nil context error = %v", err)
+	}
+	if err := (*OperatorRegistry)(nil).Execute("budget-probe-576", validContext); err == nil || !strings.Contains(err.Error(), "nil operator registry") {
+		t.Fatalf("nil registry error = %v", err)
+	}
+}
