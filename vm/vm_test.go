@@ -7944,7 +7944,7 @@ func TestControlScopeExecutionBudgetExactBoundary(t *testing.T) {
 				{Kind: object.ProcedureKind},
 				{Kind: object.NameKind, Value: "repeat", Executable: true},
 			}},
-			exactSteps: 4, // count literal, procedure literal, and two marker dispatches
+			exactSteps: 5, // two literals, repeat operator dispatch, and two marker dispatches
 		},
 		{
 			name: "repeat zero iterations",
@@ -7953,7 +7953,7 @@ func TestControlScopeExecutionBudgetExactBoundary(t *testing.T) {
 				{Kind: object.ProcedureKind},
 				{Kind: object.NameKind, Value: "repeat", Executable: true},
 			}},
-			exactSteps: 2, // operands are evaluated; no iteration marker is scheduled
+			exactSteps: 3, // two literals and repeat operator dispatch; no iteration marker is scheduled
 		},
 		{
 			name: "stopped empty procedure",
@@ -7961,7 +7961,7 @@ func TestControlScopeExecutionBudgetExactBoundary(t *testing.T) {
 				{Kind: object.ProcedureKind},
 				{Kind: object.NameKind, Value: "stopped", Executable: true},
 			}},
-			exactSteps: 2, // procedure literal and normal-completion marker
+			exactSteps: 3, // procedure literal, stopped operator dispatch, and normal-completion marker
 		},
 	}
 
@@ -22705,7 +22705,7 @@ func TestRecoverableOperatorErrorAllowsInterpreterReuse(t *testing.T) {
 }
 
 func TestStoppedExactBudgetCompletionRejectsSubsequentWork(t *testing.T) {
-	const budget = uint64(2)
+	const budget = uint64(3)
 	context, err := NewExecutionContext(8, 4, budget)
 	if err != nil {
 		t.Fatal(err)
@@ -22799,8 +22799,9 @@ func TestStoppedCompletionStackOverflowPreservesOperandsAndCleansExecutionState(
 		t.Fatal(err)
 	}
 	program := &object.Program{Objects: []object.Object{
-		{Kind: object.IntegerKind, Value: int64(6030)},
-		{Kind: object.ProcedureKind},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(6030)},
+		}},
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 	}}
 	if err := interpreter.Execute(program); !errors.Is(err, ErrStackOverflow) {
@@ -22813,10 +22814,10 @@ func TestStoppedCompletionStackOverflowPreservesOperandsAndCleansExecutionState(
 		t.Fatalf("remaining budget after failed completion = %d, want 0", got)
 	}
 	if got := context.OperandStack.Len(); got != 1 {
-		t.Fatalf("operand depth after failed completion = %d, want preserved original operand only", got)
+		t.Fatalf("operand depth after failed completion = %d, want body value preserved after completion overflow", got)
 	}
 	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(6030) {
-		t.Fatalf("operand after failed Stopped completion = %#v, %v; want integer 6030", got, peekErr)
+		t.Fatalf("operand after failed Stopped completion = %#v, %v; want body integer 6030", got, peekErr)
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
 		t.Fatalf("private execution stack after failed completion = %d, want 0", got)
