@@ -6860,3 +6860,9 @@ Local gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser cover
 Added `FuzzBOSOpaquePayloadLineEndingContinuity` to `lexer/lexer_test.go`. It builds valid string-bearing BOS tokens containing arbitrary bounded CR/LF bytes, forces a terminal CR with an LF immediately outside the token, and parses ordinary integer text between two BOS tokens. The target covers all four BOS token types and matching byte orders, checking token spans and line/column positions against an independent CR/LF/CRLF position calculator, including EOF. No production changes or additional test files were introduced.
 
 Local gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted. Push workflow lookup returned Runner Diagnostic run #2306; no Go CI run was returned at inspection.
+
+## 2026-12-19 — Increment 856: top-level BOS failure cursor and cached-error boundary
+
+Added `TestParseCachesTopLevelBOSFailureAfterMultipleRoots` to the existing `parser/parser_test.go`. The test creates two valid ASCII roots followed by a malformed top-level BOS object sequence. It checks that no partial Program is published, the SyntaxError points to the BOS envelope, the parser cursor remains at the failing root with zero composite depth, and a repeated Parse call returns the identical cached error without changing state. No production code or additional test file was introduced.
+
+Runtime validation (gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage) remains pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block the next development increment.
