@@ -7995,3 +7995,54 @@ func TestLexBinaryObjectSequenceSharedArrayReferenceBoundary(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceRecursiveOverlappingArrayReferences(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// The first array references itself and the second top-level array.
+			// The second array references itself and the following integer.
+			// These ranges overlap at record 1 and must remain descriptors:
+			// expanding them recursively would never terminate.
+			payload := bosObject(9, 2, 0, encoding.little)
+			payload = append(payload, bosObject(9, 2, 8, encoding.little)...)
+			payload = append(payload, bosObject(1, 0, 31, encoding.little)...)
+			source := append(bosNormal(encoding.tokenType, 2, payload, encoding.little), 'x')
+
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("decode recursive/overlapping array references: %v", err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != BinaryObjectSequence ||
+				tokens[1].Kind != Name || tokens[1].Value != "x" {
+				t.Fatalf("tokens = %#v, want BOS, name x, EOF", tokens)
+			}
+			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			if !ok {
+				t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", tokens[0].Value)
+			}
+			if seq.TopLevelCount != 2 || len(seq.Objects) != 3 || seq.TotalSize != 28 {
+				t.Fatalf("sequence metadata = %#v, want top-level 2, 3 records, size 28", seq)
+			}
+			want := []BinaryArrayReference{{Offset: 0, Length: 2}, {Offset: 1, Length: 2}}
+			for i, expected := range want {
+				got, ok := seq.Objects[i].Value.(BinaryArrayReference)
+				if !ok || got != expected {
+					t.Errorf("array reference %d = %#v, want %#v", i, seq.Objects[i].Value, expected)
+				}
+			}
+			if seq.Objects[2].Type != 1 || seq.Objects[2].Value != int64(31) {
+				t.Errorf("overlapping subsidiary object = %#v, want integer 31", seq.Objects[2])
+			}
+		})
+	}
+}
