@@ -2449,3 +2449,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Checked push workflow runs for test commit `9a73944`; none returned. No CI failure is inferred.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 820: numeric token classes inside composite objects
+- [x] Plan archived before implementation.
+- [x] Added `TestParseNumericTokenClassesInsideCompositeObjects` to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies integer, decimal Real, exponent Real, literal numeric-looking Name, and malformed numeric-like executable Name classification in arrays, procedures, and dictionaries.
+- [x] Checks AST nesting/order, token kinds, source spellings, values, and executable attributes.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+- [x] Checked push workflow runs for test commit `84830a4`; none returned. No CI failure is inferred.
+- Implementation complete; runtime validation pending.
+
