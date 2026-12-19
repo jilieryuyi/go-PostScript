@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/jilieryuyi/go-PostScript/object"
 	"github.com/jilieryuyi/go-PostScript/parser"
@@ -19,7 +20,9 @@ import (
 type OperatorFunc func(*ExecutionContext) error
 
 // OperatorRegistry maps executable operator names to implementations.
+// Its methods are safe for concurrent registration, lookup, enumeration, and execution.
 type OperatorRegistry struct {
+	mu        sync.RWMutex
 	operators map[string]OperatorFunc
 }
 
@@ -28,42 +31,74 @@ func NewOperatorRegistry() *OperatorRegistry {
 }
 
 func (r *OperatorRegistry) Register(name string, operator OperatorFunc) error {
-	if r == nil { return fmt.Errorf("vm: nil operator registry") }
-	if name == "" { return fmt.Errorf("vm: empty operator name") }
-	if operator == nil { return fmt.Errorf("vm: nil operator implementation for %q", name) }
+	if r == nil {
+		return fmt.Errorf("vm: nil operator registry")
+	}
+	if name == "" {
+		return fmt.Errorf("vm: empty operator name")
+	}
+	if operator == nil {
+		return fmt.Errorf("vm: nil operator implementation for %q", name)
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	if r.operators == nil {
 		r.operators = make(map[string]OperatorFunc)
 	}
-	if _, exists := r.operators[name]; exists { return fmt.Errorf("vm: operator %q already registered", name) }
+	if _, exists := r.operators[name]; exists {
+		return fmt.Errorf("vm: operator %q already registered", name)
+	}
 	r.operators[name] = operator
 	return nil
 }
 
 func (r *OperatorRegistry) Has(name string) bool {
-	if r == nil { return false }
+	if r == nil {
+		return false
+	}
+	r.mu.RLock()
 	_, ok := r.operators[name]
+	r.mu.RUnlock()
 	return ok
 }
 
 // Names returns registered operator names in deterministic lexical order.
 func (r *OperatorRegistry) Names() []string {
-	if r == nil { return nil }
+	if r == nil {
+		return nil
+	}
+	r.mu.RLock()
 	names := make([]string, 0, len(r.operators))
-	for name := range r.operators { names = append(names, name) }
+	for name := range r.operators {
+		names = append(names, name)
+	}
+	r.mu.RUnlock()
 	sort.Strings(names)
 	return names
 }
 
 func (r *OperatorRegistry) Execute(name string, context *ExecutionContext) (err error) {
-	if r == nil { return fmt.Errorf("vm: nil operator registry") }
-	if context == nil { return fmt.Errorf("vm: nil execution context") }
+	if r == nil {
+		return fmt.Errorf("vm: nil operator registry")
+	}
+	if context == nil {
+		return fmt.Errorf("vm: nil execution context")
+	}
+	r.mu.RLock()
 	operator, ok := r.operators[name]
-	if !ok { return fmt.Errorf("vm: unknown operator %q", name) }
-	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
-	if err := context.Tick(); err != nil { return err }
+	r.mu.RUnlock()
+	if !ok {
+		return fmt.Errorf("vm: unknown operator %q", name)
+	}
+	if context.OperandStack == nil {
+		return fmt.Errorf("vm: nil operand stack")
+	}
+	if err := context.Tick(); err != nil {
+		return err
+	}
 
-	// Operator implementations are extension points. Convert a panic into an
-	// execution error so a faulty callback cannot crash the embedding process.
+	// Never hold the registry lock while invoking extension code: callbacks
+	// may register or inspect operators recursively.
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			err = fmt.Errorf("vm: operator %q panicked: %v", name, recovered)
