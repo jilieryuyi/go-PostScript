@@ -784,3 +784,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt and Go tests were not executed; no test pass is claimed.
 - Plan: `docs/plans/2026-12-19-vm-nested-stopped-error-propagation-and-reuse-increment-592.md`.
 - Test commit: `78e5841617b3bfbeda8ca9c6a10b370cda124413`.
+
+
+### 2026-12-19 — Increment 593: successful execution restores caller execution stack
+- [ ] Add a success-path regression test to the existing `vm/vm_test.go`.
+- [ ] Verify caller-owned stack identity and sentinel preservation, private stack cleanup, and operand result.
+- [ ] Run focused and full Go tests if execution is available; otherwise record as unexecuted.
+- [ ] Record CI status without blocking independent development.
+- Plan archive: `docs/plans/2026-12-19-vm-successful-execution-restores-caller-stack-increment-593.md`.
