@@ -31499,3 +31499,74 @@ func TestParseRejectsMissingEOFBeforeResolverCallbacks(t *testing.T) {
 		t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
+
+
+func TestParseRejectsUnknownTokenKindsDuringPreflight(t *testing.T) {
+	position := lexer.Position{Offset: 4, Line: 1, Column: 5}
+	tests := []struct {
+		name string
+		kind lexer.Kind
+	}{
+		{name: "first value above declared range", kind: lexer.Kind(uint16(lexer.Mark) + 1)},
+		{name: "maximum kind value", kind: lexer.Kind(255)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resolverCalls := 0
+			resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				resolverCalls++
+				return "unexpected", true
+			})
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 906}, Start: position, End: position},
+				{Kind: tt.kind, Start: position, End: position},
+				{Kind: lexer.EOF, Start: position, End: position},
+			}, resolver)
+
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			wantMessage := fmt.Sprintf("unknown token kind: %d", tt.kind)
+			if syntaxErr.Message != wantMessage {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, wantMessage)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if resolverCalls != 0 {
+				t.Errorf("Resolver calls = %d, want 0 during preflight", resolverCalls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != err {
+				t.Errorf("cached Parse() = (%#v, %v), want nil and original error %p", cachedProgram, cachedErr, err)
+			}
+			if resolverCalls != 0 || p.pos != 0 || p.depth != 0 {
+				t.Errorf("cached failure changed state/callbacks: calls=%d pos=%d depth=%d", resolverCalls, p.pos, p.depth)
+			}
+		})
+	}
+}
+
+func TestParseKeepsDeclaredIllegalKindAsSyntaxError(t *testing.T) {
+	position := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	p := New([]lexer.Token{
+		{Kind: lexer.Illegal, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	})
+	program, err := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "illegal token" {
+		t.Fatalf("Parse() error = %#v, want declared Illegal token syntax error", err)
+	}
+}
