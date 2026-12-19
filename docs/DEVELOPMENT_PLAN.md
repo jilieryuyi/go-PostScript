@@ -6323,3 +6323,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Full test suite and 100% lexer/parser coverage remain failing/unverified; do not claim success.
 - [x] CI confirmed formatting passes on commit `a96fe43db5d6b7ef528eb9fda49ac79be3abf4b3`; test/coverage failures remain. Lexer coverage was 99.4%, Parser coverage 0.0% at the earlier run due parser test build failures.
 - [ ] Latest repair commit `7a368da8a04861a3e7fb67d7d5e6883f224dedb8` awaits final CI validation (Go CI #2857, Runner Diagnostic #2471).
+
+
+### Increment 937 — Parser test compilation repair
+
+- [x] Archived the repair plan before changing code.
+- [x] Fixed two slice iterations in the concurrent Parser test to use index/value pairs.
+- [x] Fixed channel iteration to receive one value per iteration and maintain a separate caller index (Go 1.22 compatible).
+- [x] Confirmed the earlier VM stack accessor and Object Entry comparison diagnostics are already repaired on the newer main tree; no duplicate edits.
+- [ ] CI #2864 still reports the gofmt step failed and skips the main test step; exact current file list not yet available from the job log.
+- [ ] Full tests, race, vet, fuzz, and 100% lexer/parser coverage remain unverified or failing; do not claim success.
+- [ ] Local Go formatting/test execution not performed in this environment.
+- Parser test fix commit: `a2046dcb6eef2c41e2d4170d3943c730b775cf95`.
+- Follow-up Object test repair landed separately at `dd82945c2a0309af529c3a5067456f436e7245dc`.
+- Plan: `docs/plans/2026-12-19-parser-test-compilation-and-format-repair-increment-937.md`.
