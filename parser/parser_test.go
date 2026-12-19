@@ -33282,6 +33282,24 @@ func TestParserValidationHelperContracts(t *testing.T) {
 				wantMessage: "invalid EOF token payload: int64",
 			},
 			{
+				name: "EOF source span precedes malformed payload",
+				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: -1}, Value: int64(1)}},
+				wantMessage: "invalid token source span",
+				wantPosition: lexer.Position{Offset: -1},
+			},
+			{
+				name: "EOF coordinates precede malformed payload",
+				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: 1, Line: 1}, End: lexer.Position{Offset: 1, Line: 1}, Value: int64(1)}},
+				wantMessage: "invalid token source coordinates: line 1, column 0",
+				wantPosition: lexer.Position{Offset: 1, Line: 1},
+			},
+			{
+				name: "EOF width precedes malformed payload",
+				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: 0}, End: lexer.Position{Offset: 1}, Value: int64(1)}},
+				wantMessage: "EOF token must have zero-width span",
+				wantPosition: lexer.Position{Offset: 0},
+			},
+			{
 				name: "negative zero-width EOF source span",
 				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: -1}}},
 				wantMessage: "invalid token source span",
