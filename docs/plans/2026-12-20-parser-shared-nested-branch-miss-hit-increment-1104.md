@@ -26,3 +26,10 @@ Cover a repeated encoded system-name index reached through two shared sibling br
 - Starting HEAD: `8a320d858c3e3ccf9ba31581782fa95f641855e1`.
 - Go CI #3210 remains pending without jobs; Runner Diagnostic #2824 remains queued without steps/logs.
 - Test execution is unverified.
+
+
+## Post-commit CI observation
+- Go CI #3211: run `50530498540`, pending with an empty Jobs list.
+- Runner Diagnostic #2825: run `50530498530`, validation job `155915687911` queued without steps/logs.
+- Go CI #3210 was cancelled after this newer test commit superseded it.
+- No test/race/fuzz/coverage/vet pass is claimed; execution remains unverified.
