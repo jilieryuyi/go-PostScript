@@ -1515,3 +1515,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Plan archived at `docs/plans/2026-12-19-bos-inside-ascii-composites-increment-701.md`.
 - Test commit: `91fb5fc930c90372797e270e70b13534a6b94225`.
 - CI: no workflow run returned for the test commit at review time; no test result inferred.
+
+
+## Increment 702 — BOS failure rollback across ASCII composites
+- [x] Added bounded `FuzzParserBOSFailureRollbackAcrossASCIIComposites` to `parser/parser_test.go`.
+- [x] Covers Array, Procedure, Dictionary and nested/direct container layouts.
+- [x] Checks unsupported BOS object error, SyntaxError position/message, nil Program, non-zero cursor rollback, and depth restoration.
+- [x] Verifies repeated `Parse()` returns the identical cached error without changing parser state.
+- [x] No production changes and no new test file.
+- [ ] Formatting, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- [x] Plan archived at `docs/plans/2026-12-19-bos-failure-rollback-across-composites-increment-702.md`.
+- Test commit: `23f3fe25b026da04e4c7e148d26484f7d00bba1c`.
+- CI: no workflow run returned for the test commit at review time; no test result inferred.
