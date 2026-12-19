@@ -5225,3 +5225,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`aaf3d80f46367d7854858c193a4cd855a3b80c33`；修正提交：`881db0b54011fc7486dffcd50a848f596c32424e`。
 
 - CI snapshot for test-fix commit `881db0b54011fc7486dffcd50a848f596c32424e`: Go CI run `50537247187` is pending with no jobs reported; Runner Diagnostic run `50537246966` is queued with job `155936810363` queued and not started. The earlier Go CI run `50537217426` for the initial test commit was cancelled. No Go test execution result is available; formatting and tests are not marked passed.
+
+
+## Increment 1139 — Resolver 对互递归嵌套 BOS 容量尾部图的隔离
+- **状态：测试已提交，运行验证待完成**
+- [x] 计划归档。
+- [x] 增加互相递归的嵌套 BOS + 共享容器 + 传递重叠容量尾部测试。
+- [x] Resolver 修改 caller-owned 表、容器和字节载荷后，验证快照隔离。
+- [x] 验证 resolver 单次调用与 Parse 缓存。
+- [ ] 格式化、定向测试和全量测试待实际执行。
+- [ ] CI 待检查。
+- 测试提交：`d7e8c09c2c6ef73782ac1454467db190278c40cc`。

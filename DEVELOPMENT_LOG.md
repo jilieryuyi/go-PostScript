@@ -771,3 +771,12 @@
 - Formatting and test execution remain unverified pending runner availability.
 
 - CI snapshot for test-fix commit `881db0b54011fc7486dffcd50a848f596c32424e`: Go CI run `50537247187` is pending with no jobs reported; Runner Diagnostic run `50537246966` is queued with job `155936810363` queued and not started. The earlier Go CI run `50537217426` for the initial test commit was cancelled. No Go test execution result is available; formatting and tests are not marked passed.
+
+
+## 2026-12-20 — Increment 1139: Resolver isolation across mutually recursive nested BOS capacity tails
+- Archived the incremental plan before implementation.
+- Added `TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails` to existing `parser/parser_test.go`; no new test file.
+- The graph contains two mutually recursive nested BOS nodes, both sharing a `[]any` bridge with back-edges and a byte payload. They are reachable from a transitive A-B-C overlapping object-table chain through capacity-tail records.
+- A resolver callback corrupts caller-owned outer/nested tables, container entries, and bytes. Assertions verify detached snapshot identity/data, parse result, exactly one resolver call, and cached Parse behavior.
+- No production code changed. Test commit: `d7e8c09c2c6ef73782ac1454467db190278c40cc`.
+- Formatting and test execution remain unverified until CI runner execution is available.
