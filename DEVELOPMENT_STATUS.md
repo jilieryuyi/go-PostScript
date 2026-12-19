@@ -408,7 +408,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added grouped regression coverage proving an operator that consumes the remaining execution budget cannot allow later program objects to execute, even if it ignores a failed extra Tick.
 - [x] Verified test assertions cover exact step count, remaining budget, callback invocation counts, execution-stack cleanup, and guard release.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI check: no push workflow run was returned for implementation commit `fff273e74962e9c5ac00148ceb6e783f59136041`; Increment 787 CI failures had no exposed job steps/logs.
 - Plan: docs/plans/2026-12-19-vm-budget-admission-and-panic-test-correction-increment-566.md.
 
 ## Increment 567 — execution budget and stack identity boundaries
@@ -2168,6 +2168,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 788: End-to-end BOS opaque-payload line-ending positions
 - [x] Plan archived at `docs/plans/2026-12-19-parser-bos-opaque-payload-line-positions-increment-788.md`.
-- [ ] Implementation pending: add cross-layer fuzz coverage in `parser/parser_test.go` for binary String payload CR/LF handling and following-token positions.
-- [ ] Runtime validation pending; no tests have been run in this environment.
+- [x] Added `FuzzParseSourceBOSOpaquePayloadLineEndingPositions` to the existing `parser/parser_test.go`; no new test file.
+- [ ] Runtime validation pending: gofmt, fuzz seeds, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass claimed.
 - [ ] CI outcome pending.
