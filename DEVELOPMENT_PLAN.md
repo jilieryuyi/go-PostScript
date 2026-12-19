@@ -3743,3 +3743,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect CI: CI for test commit `9d213e2863c66020b2603748396dc0fad6b1e5be`: Go CI #3088 (`50512893408`) is pending with zero jobs allocated; Runner Diagnostic #2702 (`50512893436`) is queued. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-nested-delimiter-ownership-comments-increment-1022.md`.
 - Test commit: `9d213e2863c66020b2603748396dc0fad6b1e5be`.
+
+
+### 2026-12-20 — Increment 1023: Nested mismatch rollback and cached failure
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-nested-mismatch-rollback-increment-1023.md`.
+- [x] Extend `TestNestedDelimiterOwnershipAcrossCompositeLevels` to assert every nested mismatch restores cursor to token zero and depth to zero.
+- [x] Assert the current token remains the original first token after rollback.
+- [x] Assert repeated `Parse()` returns the identical cached error and leaves parser state unchanged.
+- [x] Preserve existing exact diagnostic and offending-closer position checks; no new test file or production change.
+- [ ] Execute gofmt and focused/full tests; no local Go execution output is available through the current GitHub editing connection.
+- [x] Inspect CI: workflow lookup for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec` returns no runs. Prior Increment 1022 Go CI #3088 (`50512893408`) remains pending with zero jobs; Runner Diagnostic #2702 (`50512893436`) has one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-nested-mismatch-rollback-increment-1023.md`.
+- Test commit: `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`.
