@@ -952,3 +952,5 @@
 - Test commit: `118506ac7bed1e4fc8f253bdcae1c89b14ff3108`.
 - Validation: gofmt and Go tests have not been executed through the available GitHub runner; focused/full tests, race, vet, and coverage are pending. No pass or coverage percentage is claimed.
 - CI: current-commit workflow state to be recorded after checking GitHub Actions.
+
+- CI follow-up: Go CI run `50541693367` remains pending with no jobs allocated. Runner Diagnostic run `50541693403` remains queued with job `155950772917` not started and no steps/logs exposed. Treat this as runner allocation/queue delay, not a test failure or pass.
