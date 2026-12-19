@@ -5060,3 +5060,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Follow-up cleanup: removed an unused local counter from the regression before validation. Corrected test commit: `214cc6e79df3803c60b84bff4b4725abb3d1753a`. CI for the earlier test commit `0bb50c92c00dde31479cfefea2899e5fe4bc9d04` is not evidence for this corrected commit; new commit workflow state is tracked separately.
 
 - Corrected test commit CI snapshot (`214cc6e79df3803c60b84bff4b4725abb3d1753a`): Go CI run `50541225334` is pending with no jobs allocated; Runner Diagnostic run `50541225373` is queued with job `155949304174` not started. No test runner execution evidence yet.
+
+
+## Increment 1154 — Preserve nil versus non-nil zero-capacity payload slices
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-empty-payload-slice-snapshot-increment-1154.md`.
+- [ ] Add grouped Parser snapshot regression coverage for nil and non-nil empty `[]any`, `[]byte`, and BOS object-table slices in the existing `parser/parser_test.go`.
+- [ ] Verify nilness and exact zero len/cap metadata are preserved.
+- [ ] Run gofmt, focused test, `go test ./...`, race, vet, and the Lexer/Parser coverage workflow; validation remains pending until actual runner output is available.
+- [ ] Record the implementation commit and inspect Go CI plus Runner Diagnostic; queued/pending/cancelled runs are not passes.
