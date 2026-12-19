@@ -16,12 +16,23 @@ Runner Diagnostic #2567 ran the complete suite and failed. Lexer and Parser stat
 - Record full-suite, coverage, and race status separately.
 
 ## Checklist
-- [ ] Restore `unknown token kind N` message.
-- [ ] Give the synthetic BOS token a valid zero-width or non-zero-width span consistent with its source fixture.
-- [ ] Reconcile missing-EOF and explicit-EOF composite assertions with preflight ordering.
-- [ ] Reconcile delimiter diagnostic assertions with actual public formatting.
+- [x] Restore `unknown token kind N` message.
+- [x] Give the synthetic BOS token a valid zero-width or non-zero-width span consistent with its source fixture.
+- [x] Reconcile missing-EOF and explicit-EOF composite assertions with preflight ordering.
+- [x] Reconcile delimiter diagnostic assertions with actual public formatting.
 - [ ] Update status, log, and development plan.
 - [ ] Validate with fresh CI; do not claim tests pass until the complete test step succeeds.
 
 ## Acceptance
 Focused Parser regressions no longer fail due to stale message/span expectations. Validation remains strict; invalid spans are not silently accepted. Full suite and coverage evidence are reported independently.
+
+
+## Implementation record
+
+- Commit `b0792eb6e4038627546086af17f0d5e780161857`: restored the established `unknown token kind N` diagnostic spelling.
+- Commit `e8c27f096df74050115968d982bb12634e273fdd`: corrected synthetic BOS and malformed-payload test spans, updated explicit/missing EOF expectations, and aligned delimiter diagnostics with the current glyph-based messages.
+- Parser tests remain in the existing `parser/parser_test.go`; no new test file was created.
+
+## Verification
+
+- [ ] Fresh full-suite, race, fuzz, and formatting validation pending. Runner Diagnostic #2571 is queued for the test-fixture commit. Earlier Runner Diagnostic #2567 showed 100% Lexer/Parser statement coverage but failed the full suite; the failure set included broad Lexer and Parser regressions.
