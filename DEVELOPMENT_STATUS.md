@@ -5375,3 +5375,5 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] Current-head Go CI and Runner Diagnostic pending.
 - Plan: `docs/plans/2026-12-20-parser-shared-identical-bos-table-increment-1151.md`.
 - Test commit: `6e02fd2362408a0755582517f4a76d9b7617646f`.
+
+- CI snapshot for Increment 1151 test commit `6e02fd2362408a0755582517f4a76d9b7617646f`: Go CI run `50540528598` is pending with no jobs allocated; Runner Diagnostic run `50540528627` is queued with job `155947132818` not started. Combined commit status reports no checks. Increment 1150 Go CI run `50540372420` has since been cancelled; its Runner Diagnostic run `50540372462` remains queued with job `155946620240` not started. No gofmt or Go test execution evidence is available; validation remains pending.
