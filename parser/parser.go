@@ -797,7 +797,7 @@ func (p *Parser) parseDictionary() (node Node, err error) {
 }
 
 func (p *Parser) current() (lexer.Token, bool) {
-	if p.pos < 0 || p.pos >= len(p.tokens) {
+	if p == nil || p.pos < 0 || p.pos >= len(p.tokens) {
 		return lexer.Token{}, false
 	}
 	return p.tokens[p.pos], true
@@ -1225,6 +1225,9 @@ func validateAtomPayload(tok lexer.Token) error {
 // endPosition returns the next token's start or, for a truncated token
 // stream, the end of the last available token.
 func (p *Parser) endPosition() lexer.Position {
+	if p == nil {
+		return lexer.Position{}
+	}
 	if tok, ok := p.current(); ok {
 		return tok.Start
 	}
