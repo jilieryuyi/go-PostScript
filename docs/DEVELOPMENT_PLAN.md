@@ -5222,3 +5222,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt, focused Lexer tests, and full Go suite were not executed; no pass is claimed.
 - [x] CI lookup returned no push workflow runs or status checks.
 - Test commit: `500aaa02e45ba041160f3e31101b4fb4406e2220`.
+
+
+### Increment 641 — independent binary Real float32 boundaries
+
+- [ ] Cover IEEE-754 special and finite float32 bit patterns for standalone binary Real tokens 138, 139, and 140.
+- [ ] Verify endian-specific payload encoding, decoded value/sign semantics, and following-token byte offset.
+- [ ] Extend existing `lexer/lexer_test.go`; do not create a new test file.
+- [ ] Run gofmt, focused Lexer tests, and full suite when a runner is available; do not claim unrun checks passed.
+- [ ] Archive result and CI evidence.
