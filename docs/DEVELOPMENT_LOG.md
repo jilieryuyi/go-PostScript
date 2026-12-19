@@ -7634,3 +7634,6 @@ Commit: `79ce9263831ee7c8003140b77083b1c6f735e627`. Fresh CI is pending; no cove
 Increment 974 follow-up: corrected three nested/shared BOS resolver tests to traverse the actual wrapper → top-level array → nested/shared array structure while preserving depth-first resolver call order and per-occurrence result checks. Commit: `f9ea3867`.
 
 Increment 978 follow-up: extended the consolidated Parser source-span guard test with invalid composite node-kind and invalid closing-token cases. Both assert a SyntaxError and unchanged parser state. Commit: `53fe6b51`. Fresh Go CI #2993 and Runner Diagnostic #2607 are pending; no coverage pass claim.
+
+
+Increment 978 follow-up: corrected the placement of the invalid composite-kind and invalid closing-token subtests. The initial edit had left them outside the grouped test function; commit `c31689a0a26afb2b9cb524d1971c22a7cc9c6e38` moves them inside. The updated function was fetched back from `main` and structurally inspected. Local Go tests were not run; CI for the correction commit is not yet visible.
