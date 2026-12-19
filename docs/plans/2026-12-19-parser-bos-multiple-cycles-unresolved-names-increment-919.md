@@ -25,7 +25,8 @@ Exercise multiple independent cycles inside a shared BOS subgraph while the syst
 - [x] Type 3 literal attribute and Type 6 immediate-name semantics are asserted after resolver misses.
 - [x] Parser state is asserted at pos 2, depth 0.
 - [x] Test remains in `parser/parser_test.go`; no additional test file.
-- [ ] Record CI and runtime validation honestly; CI failure does not block progress.
+- [x] Go CI run #2809 and Runner Diagnostic run #2423 failed; both jobs reported `steps=null` and no logs URL. Root cause is unknown; CI failure does not block progress.
+- [x] Local Go runtime validation remains unavailable; no test pass or coverage result is claimed.
 
 ## Validation
 - Run gofmt, focused Parser test, `go test ./...`, race, vet, and coverage when a Go runtime is available.
