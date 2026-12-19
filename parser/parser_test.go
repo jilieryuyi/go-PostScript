@@ -16662,3 +16662,101 @@ func FuzzParseBOSDeclaredRootReferencedTailIsolation(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBOSExpansionInsideASCIIComposite crosses each ASCII composite
+// kind with a nested BOS array expansion and checks local execution metadata.
+func FuzzParserBOSExpansionInsideASCIIComposite(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0},
+		{0, 1},
+		{1, 0},
+		{1, 1},
+		{2, 0},
+		{2, 1},
+		{255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 2 {
+			input = input[:2]
+		}
+		var selectors [2]byte
+		copy(selectors[:], input)
+		outerIndex := int(selectors[0] % 3)
+		bosArrayExecutable := selectors[1]&1 != 0
+
+		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		nodeKinds := [...]NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
+		position := func(index int) lexer.Position {
+			return lexer.Position{Offset: index * 4, Line: 3, Column: index*4 + 1}
+		}
+		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			return lexer.Token{
+				Kind: kind, Text: fmt.Sprint(value), Value: value,
+				Start: position(index),
+				End: lexer.Position{Offset: index*4 + 2, Line: 3, Column: index*4 + 3},
+			}
+		}
+
+		bosStart, bosEnd := position(1), lexer.Position{Offset: 6, Line: 3, Column: 7}
+		sequence := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Executable: bosArrayExecutable, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: 1, Value: int64(700 + selectors[0])},
+			},
+		}
+		bosToken := lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: bosStart, End: bosEnd}
+		tailValue := int64(900 + selectors[1])
+		tokens := []lexer.Token{
+			token(openKinds[outerIndex], 0, nil),
+			bosToken,
+			token(closeKinds[outerIndex], 2, nil),
+			token(lexer.Integer, 3, tailValue),
+			token(lexer.EOF, 4, nil),
+		}
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v", err)
+		}
+		if program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("program = %#v, want enclosing composite and following operand", program)
+		}
+		outer := program.Nodes[0]
+		wantOuterExecutable := outerIndex == 1
+		if outer.Kind != nodeKinds[outerIndex] || outer.Executable != wantOuterExecutable || len(outer.Children) != 1 {
+			t.Fatalf("outer node = %#v, want %v executable=%v with one BOS child", outer, nodeKinds[outerIndex], wantOuterExecutable)
+		}
+		wrapper := outer.Children[0]
+		if wrapper.Kind != ArrayNode || !wrapper.Executable || len(wrapper.Children) != 1 {
+			t.Fatalf("BOS wrapper = %#v, want executable array wrapper with one root", wrapper)
+		}
+		array := wrapper.Children[0]
+		if array.Kind != ArrayNode || array.Executable != bosArrayExecutable || len(array.Children) != 1 {
+			t.Fatalf("BOS array root = %#v, want executable=%v with one child", array, bosArrayExecutable)
+		}
+		leaf := array.Children[0]
+		wantLeaf := int64(700 + selectors[0])
+		if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != wantLeaf || leaf.Executable {
+			t.Fatalf("BOS leaf = %#v, want literal integer %d", leaf, wantLeaf)
+		}
+		if wrapper.Token.Start != bosStart || wrapper.Token.End != bosEnd ||
+			array.Token.Start != bosStart || array.Token.End != bosEnd ||
+			leaf.Token.Start != bosStart || leaf.Token.End != bosEnd {
+			t.Fatalf("BOS source spans not preserved: wrapper=%+v..%+v array=%+v..%+v leaf=%+v..%+v",
+				wrapper.Token.Start, wrapper.Token.End, array.Token.Start, array.Token.End, leaf.Token.Start, leaf.Token.End)
+		}
+		if got := program.Nodes[1].Token.Value; got != tailValue {
+			t.Fatalf("following top-level operand = %#v, want %d", got, tailValue)
+		}
+		if p.pos != len(tokens) || p.depth != 0 {
+			t.Fatalf("parser state after success = (cursor %d, depth %d), want (%d, 0)", p.pos, p.depth, len(tokens))
+		}
+	})
+}
