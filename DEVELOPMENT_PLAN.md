@@ -3025,3 +3025,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt and runtime tests remain unexecuted; no passing result or coverage percentage is claimed.
 - CI failure does not block continued development; runner status is recorded separately.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 872: stable shared malformed-root errors before Resolver side effects
+- [x] Archived and completed plan: `docs/plans/2026-12-19-parser-bos-shared-malformed-root-error-preflight-increment-872.md`.
+- [x] Strengthened `TestBinaryObjectNodeSharedMalformedLeafProducesStableErrors` to assert typed SyntaxError message and source position from both root entries.
+- [x] Added Parser-level coverage with a valid earlier Type 3 encoded name and two roots sharing a malformed Type 1 leaf.
+- [x] Verified preflight returns no Program, makes zero Resolver calls, and preserves Parser state at `0/0`.
+- [x] Verified repeated Parse returns the identical cached error without callbacks or state changes.
+- [x] Kept tests in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unexecuted; no pass or coverage percentage is claimed.
+- CI runner failures do not block development; latest run diagnostics recorded in status/log.
+- Implementation complete; runtime validation pending.
