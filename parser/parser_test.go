@@ -21289,3 +21289,157 @@ func FuzzParserDictionaryBOSOperandsPreserveOrder(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserMixedBOSPrimitiveAndCharacterRecordsPreserveOrder exercises the
+// interleaved materialization of all supported non-array BOS record types.
+func FuzzParserMixedBOSPrimitiveAndCharacterRecordsPreserveOrder(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{0, 1, 2, 3, 4, 5, 6, 7},
+		{7, 6, 5, 4, 3, 2, 1, 0},
+		{255, 128, 64, 32, 16, 8, 4, 2, 1},
+		{3, 3, 5, 5, 6, 6},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 64 {
+			input = input[:64]
+		}
+		objects := make([]lexer.BinaryObject, 0, len(input))
+		want := make([]struct {
+			kind       lexer.Kind
+			value      any
+			executable bool
+		}, 0, len(input))
+		for i, selector := range input {
+			executable := selector&0x40 != 0
+			switch selector % 8 {
+			case 0:
+				objects = append(objects, lexer.BinaryObject{Type: 0})
+				want = append(want, struct {
+					kind       lexer.Kind
+					value      any
+					executable bool
+				}{kind: lexer.Null})
+			case 1:
+				value := int64(int8(selector))*int64(i+1)
+				objects = append(objects, lexer.BinaryObject{Type: 1, Value: value})
+				want = append(want, struct {
+					kind       lexer.Kind
+					value      any
+					executable bool
+				}{kind: lexer.Integer, value: value})
+			case 2:
+				value := float64(int8(selector)) / float64(i+1)
+				scale := uint16(selector & 31)
+				objects = append(objects, lexer.BinaryObject{Type: 2, Length: scale, Value: value, Executable: executable})
+				want = append(want, struct {
+					kind       lexer.Kind
+					value      any
+					executable bool
+				}{kind: lexer.Real, value: value})
+			case 3:
+				if selector&0x80 != 0 {
+					encoded := lexer.EncodedSystemName{Index: uint32(selector) + uint32(i)*257, Literal: selector&0x20 != 0}
+					objects = append(objects, lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: encoded, Executable: executable})
+					want = append(want, struct {
+						kind       lexer.Kind
+						value      any
+						executable bool
+					}{kind: lexer.EncodedName, value: encoded, executable: !encoded.Literal})
+				} else {
+					value := fmt.Sprintf("name_%d_界", selector)
+					objects = append(objects, lexer.BinaryObject{Type: 3, Length: uint16(len(value)), Value: value, Executable: executable})
+					want = append(want, struct {
+						kind       lexer.Kind
+						value      any
+						executable bool
+					}{kind: func() lexer.Kind { if executable { return lexer.Name }; return lexer.LiteralName }(), value: value, executable: executable})
+				}
+			case 4:
+				value := selector&1 != 0
+				objects = append(objects, lexer.BinaryObject{Type: 4, Value: value, Executable: executable})
+				want = append(want, struct {
+					kind       lexer.Kind
+					value      any
+					executable bool
+				}{kind: lexer.Boolean, value: value})
+			case 5:
+				value := ""
+				if selector&1 != 0 {
+					value = fmt.Sprintf("text_%d_雪", selector)
+				}
+				objects = append(objects, lexer.BinaryObject{Type: 5, Length: uint16(len(value)), Value: value, Executable: executable})
+				want = append(want, struct {
+					kind       lexer.Kind
+					value      any
+					executable bool
+				}{kind: lexer.String, value: value, executable: executable})
+			case 6:
+				if selector&0x80 != 0 {
+					encoded := lexer.EncodedSystemName{Index: uint32(selector) + uint32(i)*131, Literal: selector&0x20 != 0}
+					objects = append(objects, lexer.BinaryObject{Type: 6, Length: ^uint16(0), Value: encoded, Executable: executable})
+					want = append(want, struct {
+						kind       lexer.Kind
+						value      any
+						executable bool
+					}{kind: lexer.ImmediatelyEvaluatedName, value: encoded})
+				} else {
+					value := fmt.Sprintf("immediate_%d_名", selector)
+					objects = append(objects, lexer.BinaryObject{Type: 6, Length: uint16(len(value)), Value: value, Executable: executable})
+					want = append(want, struct {
+						kind       lexer.Kind
+						value      any
+						executable bool
+					}{kind: lexer.ImmediatelyEvaluatedName, value: value})
+				}
+			case 7:
+				objects = append(objects, lexer.BinaryObject{Type: 10, Executable: executable})
+				want = append(want, struct {
+					kind       lexer.Kind
+					value      any
+					executable bool
+				}{kind: lexer.Mark})
+			}
+		}
+		sequence := &lexer.BinaryObjectSequence{TopLevelCount: len(objects), Objects: objects}
+		start := lexer.Position{Offset: 3, Line: 1, Column: 4}
+		end := lexer.Position{Offset: 9, Line: 1, Column: 10}
+		bosToken := lexer.Token{Kind: lexer.BinaryObjectSequence, Text: "BOS", Value: sequence, Start: start, End: end}
+		eofPosition := lexer.Position{Offset: 10, Line: 1, Column: 11}
+		tokens := []lexer.Token{bosToken, {Kind: lexer.EOF, Start: eofPosition, End: eofPosition}}
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() rejected generated valid mixed BOS records: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("Program = %#v, want one BOS root", program)
+		}
+		root := program.Nodes[0]
+		if root.Kind != ArrayNode || !root.Executable || !reflect.DeepEqual(root.Token, bosToken) {
+			t.Fatalf("BOS root = %#v, want executable array retaining source token", root)
+		}
+		if len(root.Children) != len(want) {
+			t.Fatalf("BOS child count = %d, want %d", len(root.Children), len(want))
+		}
+		for i, expected := range want {
+			got := root.Children[i]
+			if got.Kind != AtomNode || got.Token.Kind != expected.kind || got.Executable != expected.executable {
+				t.Fatalf("child %d kind/token/executable = %v/%v/%t, want AtomNode/%v/%t", i, got.Kind, got.Token.Kind, got.Executable, expected.kind, expected.executable)
+			}
+			if !reflect.DeepEqual(got.Token.Value, expected.value) {
+				t.Fatalf("child %d payload = %#v, want %#v", i, got.Token.Value, expected.value)
+			}
+			if got.Token.Start != start || got.Token.End != end {
+				t.Fatalf("child %d source span = %+v..%+v, want %+v..%+v", i, got.Token.Start, got.Token.End, start, end)
+			}
+		}
+		if p.pos != len(tokens) || p.depth != 0 {
+			t.Fatalf("final parser state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+		}
+	})
+}
