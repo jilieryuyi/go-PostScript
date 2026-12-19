@@ -3080,3 +3080,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 - CI recorded: Go CI run `50476081374` and Runner Diagnostic run `50476081351` both failed for test commit `c369f27a1e8fb535ea566940408a4b305127c713`. Both jobs reported `steps=[]` and `runner_id=0`; no test output or actionable root cause was exposed. This is not evidence of a code-test failure or pass.
 - Local `gofmt` and Go tests remain unexecuted because no repository checkout is available through this connection; no pass is claimed.
+
+### 2026-12-19 — Increment 877: BOS nested in Dictionary → Array → Procedure
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-nested-composite-order-increment-877.md`.
+- [x] Added `TestParseSourceBOSInsideNestedDictionaryArrayProcedure` beside the existing source-level BOS Parser regressions in `parser/parser_test.go`.
+- [x] Covered the three-level composite path Dictionary → Array → Procedure → BOS, with ordinary siblings before/after the nested value.
+- [x] Asserted the enclosing AST node kinds, child counts/order, and outer Dictionary siblings.
+- [x] Asserted Resolver order `[81, 82]`, Type 3 executable-name semantics, and Type 6 immediately-evaluated-name semantics.
+- [x] No new test file was created.
+- [ ] Runtime gofmt, focused Parser tests, and `go test ./...` not executed: no local Go checkout is exposed through this GitHub editing connection.
+- CI for this commit pending at documentation time; latest visible CI runs still target Increment 876 and fail before runner startup. CI failures do not block development.
+- Implementation/source assertions complete; runtime validation pending.
