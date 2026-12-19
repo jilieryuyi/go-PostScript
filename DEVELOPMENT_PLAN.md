@@ -364,3 +364,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through this GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-initial-batch-preflight-increment-547.md`.
+
+
+### 2026-12-19 — Increment 548: procedure scope single-batch scheduling
+- [x] Commit procedure children and trailing control marker through one preflighted batch.
+- [x] Add grouped tests for overflow atomicity and execution order in `vm/vm_test.go`.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through this GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-procedure-scope-single-batch-increment-548.md`.
