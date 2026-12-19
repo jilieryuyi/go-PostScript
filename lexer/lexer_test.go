@@ -10063,3 +10063,44 @@ func TestLexBinaryObjectSequenceExtendedHeaderCRLFBoundaryPositions(t *testing.T
 		})
 	}
 }
+
+
+func FuzzLexerArbitraryByteInputDoesNotPanic(f *testing.F) {
+	seeds := [][]byte{
+		{},
+		[]byte("42 /name [1 2] { add }"),
+		[]byte("(nested (string)) <4142> <~87cURD_*#TDfTZ)+T~>"),
+		[]byte(") (unterminated <414"),
+		[]byte{0x00, 0x09, 0x0a, 0x0c, 0x0d, 0x20, 0x7f, 0x80, 0xff},
+		{128, 0, 0, 1},
+		{129, 0, 0, 1},
+		{130, 0, 0, 1},
+		{131, 0, 0, 1},
+	}
+	for _, seed := range seeds {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, source []byte) {
+		// Keep each fuzz iteration bounded while still exercising malformed
+		// and binary inputs substantially larger than ordinary PostScript tokens.
+		if len(source) > 1<<16 {
+			t.Skip()
+		}
+
+		if _, err := New(source).All(); err != nil {
+			// Lexical errors are expected for arbitrary byte sequences. The
+			// invariant under test is that malformed input never panics.
+		}
+
+		lexer := New(source)
+		maxTokens := len(source) + 2
+		for i := 0; i < maxTokens; i++ {
+			token, err := lexer.Next()
+			if err != nil || token.Kind == EOF {
+				return
+			}
+		}
+		t.Fatalf("incremental lexer did not reach EOF or an error within %d calls", maxTokens)
+	})
+}
