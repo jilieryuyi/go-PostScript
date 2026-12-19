@@ -287,3 +287,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt and Go tests; not executed through current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-numeric-comparison-boundaries-increment-539.md`.
+
+
+### 2026-12-19 — Increment 540: finite arithmetic operands
+- [x] Reject NaN and positive/negative infinity in the shared binary numeric operand conversion.
+- [x] Add add/sub/mul/div rejection tests for all non-finite real operands and verify stack preservation.
+- [x] Add finite-input overflow tests for all four arithmetic operators and verify stack preservation.
+- [ ] Execute gofmt and Go tests; not executed through current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-finite-arithmetic-operands-increment-540.md`.
