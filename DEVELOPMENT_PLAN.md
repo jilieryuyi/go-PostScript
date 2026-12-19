@@ -4411,7 +4411,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect Parser preflight/materialization flow and existing Resolver panic boundary tests.
 - [x] Confirm the top-level ASCII EncodedName sequence is distinct from Increment 1095's later BOS-token case.
 - [x] Archive plan before test changes: `docs/plans/2026-12-20-parser-later-encoded-name-resolver-panic-increment-1100.md`.
-- [ ] Add grouped regression in existing `parser/parser_test.go`: first top-level EncodedName Resolver succeeds, second panics.
-- [ ] Assert callback order/indices, nil Program, original panic payload, failing-token cursor, zero depth, cached error identity, and no repeated callbacks.
+- [x] Add grouped regression in existing `parser/parser_test.go`: first top-level EncodedName Resolver succeeds, second panics.
+- [x] Assert callback order/indices, nil Program, original panic payload, failing-token cursor, zero depth, cached error identity, and no repeated callbacks.
+- [x] Keep the test in the existing Parser test file; no production code or new test file.
 - [ ] Inspect CI logs when runners start; no pass claim without execution evidence.
-- Current CI baseline: Go CI #3206 pending without jobs; Runner Diagnostic #2820 queued without steps/logs.
+- Test commit: `b8d0874dce3269310636223cc35fb40f2cb2847a`. Current CI baseline: Go CI #3206 pending without jobs; Runner Diagnostic #2820 queued without steps/logs. Test execution remains unverified.
