@@ -5734,3 +5734,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Final operands verify inner stop returns true and outer normal completion returns false.
 - [ ] Local gofmt and Go tests remain unexecuted; clone failed because github.com DNS resolution is unavailable.
 - [x] CI inspected: Go CI Run `50549783697` (#3298) is Pending with zero jobs and no logs; CI unconfirmed.
+
+
+## Increment 1194 — Parser Parse result/error memoization
+- [x] Reviewed Parser.Parse sync.Once implementation and existing concurrent Parse tests.
+- [x] Archived `docs/plans/2026-12-20-parser-parse-cache-increment-1194.md`.
+- [ ] Add sequential successful and failed Parse cache assertions in `parser/parser_test.go`.
+- [ ] Local formatting/tests and CI validation pending.
