@@ -2217,3 +2217,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-exhaustive-lexer-kind-dispatch-increment-762.md`.
 
 - CI result: Go CI #2588 and Runner Diagnostic #2202 failed; both jobs returned `steps=null` and `logs_url=null`, with no actionable diagnostic. CI failure does not block development.
+
+
+### Increment 763 — nested dictionary operands with multiple BOS values
+- [x] Add nested dictionary/array fixture containing multiple BOS token roots.
+- [x] Cover multi-root BOS expansion and referenced array records.
+- [x] Cover executable BOS name/string metadata in a second BOS value.
+- [x] Verify all dictionary operands and siblings preserve order around nested BOS expansions.
+- [x] Verify AST source spans and final parser cursor/depth.
+- [x] Keep test in `parser/parser_test.go`; no new test file or production change.
+- [ ] Execute gofmt, focused/parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-nested-dictionary-multiple-bos-increment-763.md`.
