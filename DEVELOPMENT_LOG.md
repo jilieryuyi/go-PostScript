@@ -423,4 +423,7 @@
 - Inspected shared-target different-depth success coverage and existing BOS Resolver panic/cache tests.
 - Confirmed missing direct case: first shallow occurrence resolves successfully, then a deeper occurrence of the same shared encoded-name target panics.
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-shared-target-depth-panic-increment-1106.md`.
-- Regression implementation and validation remain pending.
+- Added `TestParseSharedBOSTargetDifferentDepthResolverPanicRollsBackProgram` to existing `parser/parser_test.go`: the shallow occurrence resolves successfully, then the deeper repeated occurrence of the same index panics.
+- Assertions cover original panic payload, nil Program, in-token cursor/depth boundary, cached error identity, and no repeated Resolver callbacks.
+- Test commit: `d34b8175da81fabd89e40c5efb8aa80339f9b25a`.
+- No production code change and no new test file; CI execution remains pending.
