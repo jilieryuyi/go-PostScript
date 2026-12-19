@@ -6226,3 +6226,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
 - [x] Go CI #2825 and Runner Diagnostic #2439 failed; both jobs returned `steps=null` and `logs_url=null`; root cause unknown. Development continued.
 - Test commit: `be0b43f2cd0132a59f6061d4d27ee4c10e9048a8`.
+
+
+### Increment 932 — first of consecutive extra closers
+
+- [x] Archived `docs/plans/2026-12-19-parser-first-of-consecutive-extra-closers-increment-932.md` before implementation.
+- [x] Added `TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots` to existing `parser/parser_test.go`.
+- [x] Covered ArrayEnd, ProcedureEnd, and DictionaryEnd as the first extra closer, each followed by two different closer kinds.
+- [x] Placed valid roots before the error and a comment plus CRLF before the consecutive closer sequence.
+- [x] Asserted line, exact error/position, unconsumed first closer, cursor/depth, nil partial Program, and cached failure stability.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
+- [ ] CI status not yet checked.
+- Test commit: `46fc4b73dff26d3ce189d6530547fcb1dc72f381`.
