@@ -3995,3 +3995,16 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a`: Go CI #3117 (`50516733333`) is pending with zero jobs allocated; Runner Diagnostic #2731 (`50516733384`) has one validation job queued. No steps/logs are available, so no test pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-concurrent-resolver-preflight-failure-increment-1038.md`.
 - Implementation commits: `5a517ed822af4dfc32188ea33c6b98e444855c83` (test), `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a` (diagnostic assertion correction).
+
+
+## Increment 1039 — Resolver panic recovery and cached error consistency
+- [x] Added exported `ResolverPanicError` preserving the original panic value.
+- [x] Added `resolveSystemName`, which contains panics specifically around caller-provided Resolver callbacks and returns a typed error through the ordinary parser path.
+- [x] Routed both ordinary `EncodedName` token materialization and BOS Type 3/Type 6 name materialization through the guarded resolver helper.
+- [x] Added sequential/repeated and 64-caller concurrent tests for ordinary encoded-name Resolver panic behavior in existing `parser/parser_test.go`.
+- [x] Added BOS encoded system-name Resolver panic test in the same existing test file; no new test files.
+- [x] Asserted original panic value, nil Program, stable cached error identity, exactly one Resolver invocation, and unchanged Parser cursor/depth.
+- [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted because no Go execution runner is exposed by the current GitHub editing connection. No test pass is claimed.
+- CI for test commit `0a51650962f87ea16c5a0c2a2b566b8f2d4d5572`: Go CI #3120 (`50516984384`) is pending with zero jobs allocated; Runner Diagnostic #2734 (`50516984307`) has one validation job queued with no steps/logs. Execution remains unverified.
+- Plan: `docs/plans/2026-12-20-parser-resolver-panic-cache-increment-1039.md`.
+- Implementation commits: `392cbcc9f35da8c75642f7769d509ad0cad64d76` (production fix), `16628a2a76cf42f6fb890c3b5ccccb9390eca22f` (token panic tests), `0a51650962f87ea16c5a0c2a2b566b8f2d4d5572` (BOS panic test).
