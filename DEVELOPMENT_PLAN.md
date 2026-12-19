@@ -4591,3 +4591,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify detached snapshot preserves overlap identity and later BOS AST retains original value despite first Resolver mutating caller storage.
 - [x] No production changes and no new test file; test commit `652c64c78a9afcb90627c5de59bdbcc69e1afa84`.
 - [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
+
+### 2026-12-20 — Increment 1118: Nested BOS references inside token payload graphs
+- [x] Refresh main records, parser clone implementation, and adjacent nested/overlap/Resolver-mutation tests.
+- [x] Identify missing graph edge: BOS sequence reference nested inside a `BinaryObject.Value` `[]any` payload, shared with a later top-level BOS token.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-nested-bos-payload-graph-increment-1118.md`.
+- [x] Add `TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot` to existing `parser/parser_test.go`.
+- [x] Verify nested snapshot identity, caller-storage detachment, and later BOS AST stability under Resolver mutation.
+- [x] No production changes and no new test file; test commit `d46aba4654919de4f28c40341441f656fc20d127`.
+- [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
