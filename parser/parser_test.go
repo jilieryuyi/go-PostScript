@@ -13543,3 +13543,132 @@ func FuzzParserCrossTokenOverlappingPayloadViews(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserSharedCyclicBOSRootsAcrossTokens varies scalar metadata and token
+// order while multiple roots reference one mixed cyclic BOS/slice object graph.
+func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
+	for _, seed := range [][]byte{
+		{53, 11, 22, 0},
+		{0, 255, 1, 1},
+		{127, 64, 192, 0},
+		{255, 255, 255, 1},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 4 {
+			input = input[:4]
+		}
+		var selectors [4]byte
+		copy(selectors[:], input)
+		leafValue := int64(selectors[0])*257 + int64(selectors[1])
+		firstTag, secondTag := selectors[2], selectors[3]
+		firstStart := lexer.Position{Offset: int(selectors[0]) + 10, Line: 3, Column: 2}
+		secondStart := lexer.Position{Offset: int(selectors[1]) + 30, Line: 7, Column: 4}
+
+		sequence := &lexer.BinaryObjectSequence{
+			TopLevelCount: 2,
+			Tag:           firstTag,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: 1, Value: leafValue},
+			},
+		}
+		sequence.Objects[3].Length = uint32(secondTag)
+		mixedBytes := []byte{selectors[0], selectors[1], selectors[2], selectors[3]}
+		mixedPayload := []any{sequence, mixedBytes}
+		tokens := []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: firstStart},
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: secondStart},
+			{Kind: lexer.String, Value: mixedPayload},
+			{Kind: lexer.EOF},
+		}
+		if selectors[3]&1 != 0 {
+			tokens[0], tokens[1] = tokens[1], tokens[0]
+		}
+		wantStarts := []lexer.Position{tokens[0].Start, tokens[1].Start}
+
+		p := NewWithMaxDepth(tokens, 5)
+		clonedFirst := p.tokens[0].Value.(*lexer.BinaryObjectSequence)
+		clonedSecond := p.tokens[1].Value.(*lexer.BinaryObjectSequence)
+		if clonedFirst != clonedSecond {
+			t.Fatal("shared BOS token roots were cloned into distinct graph nodes")
+		}
+		if clonedFirst == sequence {
+			t.Fatal("parser snapshot retained caller-owned BOS sequence")
+		}
+		clonedMixed := p.tokens[2].Value.([]any)
+		if clonedMixed[0] != clonedFirst {
+			t.Fatal("ordinary token payload does not point to the shared BOS snapshot")
+		}
+		clonedMixedBytes := clonedMixed[1].([]byte)
+		mixedBytes[0] ^= 0xff
+		if clonedMixedBytes[0] != selectors[0] {
+			t.Fatal("ordinary nested byte payload aliases caller-owned storage")
+		}
+		sequence.Tag = firstTag ^ 0xff
+		sequence.Objects[3].Value = int64(-1)
+		if clonedFirst.Tag != firstTag || clonedFirst.Objects[3].Value != leafValue {
+			t.Fatal("mutating source BOS graph changed the detached parser snapshot")
+		}
+
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() shared cyclic BOS graph: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 3 {
+			t.Fatalf("program = %#v, want two BOS roots and one ordinary token", program)
+		}
+		for i := 0; i < 2; i++ {
+			wrapper := program.Nodes[i]
+			if wrapper.Kind != ArrayNode || len(wrapper.Children) != 2 {
+				t.Fatalf("BOS root %d = %#v, want two declared roots", i, wrapper)
+			}
+			outer, direct := wrapper.Children[0], wrapper.Children[1]
+			if outer.Kind != ArrayNode || len(outer.Children) != 1 ||
+				direct.Kind != ArrayNode || len(direct.Children) != 2 {
+				t.Fatalf("BOS root %d has unexpected outer/direct structure: %#v", i, wrapper)
+			}
+			shared := outer.Children[0]
+			if shared.Kind != ArrayNode || len(shared.Children) != 2 {
+				t.Fatalf("BOS root %d shared child = %#v, want cycle and scalar", i, shared)
+			}
+			cycle := shared.Children[0]
+			if cycle.Kind != ArrayNode || len(cycle.Children) != 1 ||
+				cycle.Children[0].Kind != ArrayNode || len(cycle.Children[0].Children) != 0 {
+				t.Fatalf("BOS root %d cycle closure = %#v, want finite cycle terminator", i, cycle)
+			}
+			leaf := shared.Children[1]
+			if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != leafValue {
+				t.Fatalf("BOS root %d leaf = %#v, want integer %d", i, leaf, leafValue)
+			}
+			if wrapper.Token.Start != wantStarts[i] {
+				t.Fatalf("BOS root %d start = %+v, want %+v", i, wrapper.Token.Start, wantStarts[i])
+			}
+		}
+		if program.Nodes[2].Token.Kind != lexer.String {
+			t.Fatalf("ordinary mixed-graph node token kind = %v, want String", program.Nodes[2].Token.Kind)
+		}
+		parsedMixed, ok := program.Nodes[2].Token.Value.([]any)
+		if !ok || len(parsedMixed) != 2 || parsedMixed[0] != clonedFirst {
+			t.Fatalf("ordinary token payload = %#v, want shared cloned graph and bytes", program.Nodes[2].Token.Value)
+		}
+		parsedBytes, ok := parsedMixed[1].([]byte)
+		if !ok || parsedBytes[0] != selectors[0] {
+			t.Fatalf("ordinary token nested bytes = %#v, want detached original bytes", parsedMixed[1])
+		}
+
+		program.Nodes[0].Children[0].Children[0].Children[1].Token.Value = int64(-2)
+		if got := program.Nodes[1].Children[0].Children[0].Children[1].Token.Value; got != leafValue {
+			t.Fatalf("ASTs for shared BOS roots alias: second leaf = %#v, want %d", got, leafValue)
+		}
+		cachedProgram, cachedErr := p.Parse()
+		if cachedProgram != program || cachedErr != nil {
+			t.Fatalf("cached Parse() = (%p, %v), want (%p, nil)", cachedProgram, cachedErr, program)
+		}
+	})
+}
