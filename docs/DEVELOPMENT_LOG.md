@@ -6323,3 +6323,16 @@
 - 测试提交：`863dc8f00420375aed1951843bafb8b1a6eb3c13`；边界修正：`8a801faf23b759188f0796e2e1f4a6314e57aba2`；错误结果断言强化：`40f267cc83ac082e0dc43c83a32c1c8faa7c41f5`。
 - Go CI `50449149783`、Runner Diagnostic `50449149826` 均失败，Jobs API 未提供 steps，原因未确认。
 - gofmt、Go tests、fuzz 执行、race、vet 和覆盖率尚未执行，不宣称通过。
+
+
+## 2026-12-19 — BOS expansion inside ASCII composites increment 701
+
+- 在现有 `parser/parser_test.go` 新增有界 Fuzz：`FuzzParserBOSExpansionInsideASCIIComposite`。
+- 对 Array、Procedure、Dictionary 三种 ASCII 容器分别嵌入 BOS 数组引用，交叉验证混合解析路径。
+- 检查外层节点类型与 Executable 属性、BOS 包装节点属性、内部数组属性及整数叶子节点。
+- 检查 BOS 源位置传播、后续顶层操作数不丢失、Parser cursor 到达 EOF、depth 恢复为零。
+- 无生产代码改动，无新增测试文件，继续集中维护 Parser 测试。
+- 计划：`docs/plans/2026-12-19-bos-inside-ascii-composites-increment-701.md`。
+- 测试提交：`91fb5fc930c90372797e270e70b13534a6b94225`。
+- 当前没有可用 Go 执行环境；gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
+- CI 查询未返回该提交的 workflow run，不推断测试结果。
