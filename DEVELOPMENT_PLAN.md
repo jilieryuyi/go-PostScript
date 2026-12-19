@@ -5528,3 +5528,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Audit workflow steps and confirm no CI configuration change is justified by the available evidence.
 - [ ] Obtain fresh current-main test/coverage logs; resume Lexer/Parser coverage-gap work after executable validation.
 - Status: code checkpoint preserved; CI execution remains blocked before job allocation. No test-pass or coverage claim.
+
+
+### 2026-12-20 — Increment 1206: validate Increment 1204 test fixes against fresh CI evidence
+- [x] Archive `docs/plans/2026-12-20-validate-increment-1204-fixes-increment-1206.md`.
+- [x] Recheck canonical Go CI #3301: it still targets fixed SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`, remains Pending with zero jobs and no artifacts.
+- [x] Inspect completed Runner Diagnostic #2832. It tested older SHA `34e25a219c9747291ddd2f069c26c6d237f69786` and reproduced the historical Lexer/Parser compile errors fixed in Increment 1204; it is not a validation run for the fixed SHA.
+- [x] Verify both corrected fixtures are present in current main: Lexer Type 145 index 0; Parser shared-BOS nested slice trailing comma.
+- [x] Keep unrelated Object/VM failures from the old SHA out of current-main defect scope.
+- [ ] Obtain fresh current-SHA test output and Lexer/Parser coverprofiles; resume evidence-based coverage work.
+- Status: source fixes confirmed present, but fresh compilation and test execution remain unverified.
