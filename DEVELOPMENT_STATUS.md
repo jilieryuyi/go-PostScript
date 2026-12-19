@@ -5729,6 +5729,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1193 — Nested Stopped cleanup preserves the live outer scope
 - [x] Reviewed existing nested control-flow tests; identified missing observation of the execution stack between inner stop capture and outer Stopped completion.
 - [x] Archived `docs/plans/2026-12-20-nested-stopped-cleanup-increment-1193.md`.
-- [ ] Add an identity-based observer test in `vm/vm_test.go`.
-- [ ] Verify discarded inner marker/work is absent while outer marker remains.
-- [ ] Local Go tests and CI validation pending.
+- [x] Added `TestNestedStoppedCleanupPreservesOnlyLiveOuterScope` to `vm/vm_test.go`.
+- [x] Observer verifies the inner marker and discarded inner work are absent while exactly the identity-matched outer Stopped marker and its continuation remain.
+- [x] Final operands verify inner stop returns true and outer normal completion returns false.
+- [ ] Local gofmt and Go tests remain unexecuted; clone failed because github.com DNS resolution is unavailable.
+- [x] CI inspected: Go CI Run `50549783697` (#3298) is Pending with zero jobs and no logs; CI unconfirmed.
