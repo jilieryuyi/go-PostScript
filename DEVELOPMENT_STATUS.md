@@ -3025,3 +3025,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Push workflow lookup for implementation commit `2d134d7ce98920ed2afd2fd380c2b0189742467d` returned no workflow runs.
 - Status: implementation/source assertions complete; runtime validation pending. No CI pass claim.
 
+## 2026-12-19 — Increment 889: shared cyclic BOS roots and Resolver ordering
+- [x] Archived the increment plan before implementation.
+- [x] Added `TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder` to `parser/parser_test.go`.
+- [x] Covered two BOS tokens sharing the same two branch records, encoded name leaves, and cycle-closing array records.
+- [x] Asserted each branch cycle closes locally and Resolver calls follow depth-first order `[931, 932, 931, 932]` for each token root.
+- [x] Asserted root source spans, AST mutation isolation, and final parser state `pos=2, depth=0`.
+- [x] Kept Parser tests grouped in the existing test file.
+- [ ] Runtime gofmt and Go tests not executed; no local Go checkout/runtime is exposed through the GitHub editing connection.
+- [x] Push workflow lookup for implementation commit `318c0b3f03e1e080665d520193f18ef7cbb17051` returned no workflow runs.
+- Status: implementation/source assertions complete; runtime validation pending. No CI pass claim.
+
