@@ -20,10 +20,10 @@ Go CI #2869 showed:
 
 - [x] Inspect latest main and CI failure details.
 - [x] Archive plan before implementation.
-- [ ] Normalize unknown token-kind message.
-- [ ] Correct synthetic token spans in mismatched-closer tests.
+- [x] Normalize unknown token-kind message in the token-stream validator to match the existing Parser diagnostic format.
+- [x] Correct synthetic token spans in mismatched-closer tests so validation reaches delimiter matching.
 - [ ] Verify formatting and latest CI result; no test-pass claim without successful execution.
-- [ ] Update incremental plan/status/log documents.
+- [x] Update incremental plan/status/log documents.
 
 ## Acceptance
 
