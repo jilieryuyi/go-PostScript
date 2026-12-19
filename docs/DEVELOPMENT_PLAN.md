@@ -6704,3 +6704,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Confirmed from source that `InitializeDictionaries` rejects insufficient capacity before stack mutation; this increment corrects the false-positive assertion only.
 - [x] No production code change and no new test file.
 - [ ] Fresh CI pending; many independent VM failures remain and are not considered fixed by this increment.
+
+
+### Increment 964 correction
+
+- [x] Corrected the first patch's overly broad text match: restored the unrelated earlier snapshot and applied the nil-preserving copy only inside `TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections`.
+- [x] Correction commit: `c3017af`; fresh CI pending.
