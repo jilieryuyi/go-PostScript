@@ -8033,7 +8033,7 @@ func TestCloneTokenValueKeepsAdjacentSliceRegionsSeparate(t *testing.T) {
 
 	t.Run("byte slices", func(t *testing.T) {
 		backing := []byte{1, 2, 3, 4}
-		first, second := backing[:2:2], backing[2:4:2]
+		first, second := backing[:2:2], backing[2:4:4]
 		cloned := cloneTokenValue([]any{first, second}).([]any)
 		clonedFirst, clonedSecond := cloned[0].([]byte), cloned[1].([]byte)
 		clonedFirst[1] = 20
@@ -15033,7 +15033,6 @@ func FuzzParserSequentialCompositeFailureIsolation(f *testing.F) {
 
 		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
 		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
-		nodeKinds := [...]NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
 		position := func(index int) lexer.Position {
 			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
 		}
@@ -19037,7 +19036,7 @@ func FuzzParserBOSExpansionInsideASCIIComposite(f *testing.F) {
 			t.Fatalf("BOS array root = %#v, want executable=%v with one child", array, bosArrayExecutable)
 		}
 		leaf := array.Children[0]
-		wantLeaf := int64(700 + selectors[0])
+		wantLeaf := int64(700) + int64(selectors[0])
 		if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != wantLeaf || leaf.Executable {
 			t.Fatalf("BOS leaf = %#v, want literal integer %d", leaf, wantLeaf)
 		}
@@ -19315,7 +19314,7 @@ func FuzzParserBOSMultiRootLateFailureAtomicity(f *testing.F) {
 		}
 		objects = append(objects, bad)
 		sequence := &lexer.BinaryObjectSequenceData{
-			TopLevelCount: uint16(prefixCount + 1),
+			TopLevelCount: prefixCount + 1,
 			Objects:       objects,
 		}
 		originalObjects := append([]lexer.BinaryObject(nil), objects...)
@@ -19531,7 +19530,7 @@ func FuzzParserAtomicPayloadLateFailure(f *testing.F) {
 			case lexer.Boolean:
 				prefixValue = i%2 == 0
 			case lexer.EncodedName:
-				prefixValue = lexer.EncodedSystemName{Index: uint16(i + 1), Literal: (i+int(selectors[1]))%2 == 0}
+				prefixValue = lexer.EncodedSystemName{Index: uint32(i + 1), Literal: (i+int(selectors[1]))%2 == 0}
 			case lexer.Null, lexer.Mark:
 				prefixValue = nil
 			}
@@ -19557,7 +19556,7 @@ func FuzzParserAtomicPayloadLateFailure(f *testing.F) {
 			case lexer.Boolean:
 				payload = selectors[3]%2 == 0
 			case lexer.EncodedName:
-				payload = lexer.EncodedSystemName{Index: uint16(selectors[3])}
+				payload = lexer.EncodedSystemName{Index: uint32(selectors[3])}
 			case lexer.Null, lexer.Mark:
 				payload = nil
 			}
@@ -21795,7 +21794,7 @@ func TestNewClonesNestedPayloadsInNewlyMergedAnySliceTail(t *testing.T) {
 			sharedBytes := []byte("newly-covered-tail")
 			backing[0], backing[1], backing[2], backing[3] = "head", "shared", sharedBytes, "tail"
 			prefix := backing[:2:2]
-			overlap := backing[1:4:3]
+			overlap := backing[1:4:4]
 
 			input := []lexer.Token{
 				{Kind: lexer.Null, Value: prefix},
@@ -21860,7 +21859,7 @@ func TestNewClonesNestedPayloadsInNewlyMergedObjectSliceTail(t *testing.T) {
 				{Type: 1, Value: int64(40)},
 			}
 			prefix := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[:2:2]}
-			overlap := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[1:4:3]}
+			overlap := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[1:4:4]}
 			input := []lexer.Token{
 				{Kind: lexer.BinaryObjectSequence, Value: prefix},
 				{Kind: lexer.BinaryObjectSequence, Value: overlap},
@@ -24617,7 +24616,7 @@ func FuzzParserSequentialCompositeDepthRecovery(f *testing.F) {
 			}
 
 			for sibling := 0; sibling < siblingCount; sibling++ {
-				depth := int(byteAt(3+sibling)%maxDepth) + 1
+				depth := int(byteAt(3+sibling))%maxDepth + 1
 				appendComposite(depth, rotation+sibling, 100+sibling*1000)
 			}
 			failureIndex := len(tokens)
@@ -25210,7 +25209,6 @@ func FuzzParserNestedEOFUnwindsCompositeFrames(f *testing.F) {
 		depth := int(byteAt(0)%8) + 1
 		kinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
 		texts := []string{"[", "{", "<<"}
-		closers := []string{"]", "}", ">>"}
 		tokens := []lexer.Token{
 			{Kind: lexer.Integer, Text: "99", Value: int64(99), Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
 		}
