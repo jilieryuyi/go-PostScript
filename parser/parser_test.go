@@ -18444,7 +18444,7 @@ func FuzzBinaryObjectNodeThreeNodeCrossCycleRetryIsolation(f *testing.F) {
 			checkC(node.Children[2], label+" C")
 		}
 		entries := []entryCase{
-			{0, 5, 6, "root", rootCheck},
+			{0, 5, 7, "root", rootCheck},
 			{1, 4, 5, "A", checkA},
 			{2, 5, 6, "B", checkB},
 			{3, 5, 6, "C", checkC},
@@ -24674,7 +24674,7 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 		appendBOS(0)
 		for i := 0; i < depth; i++ {
 			kind := (rotation + i) % len(openKinds)
-			openPosition := lexer.Position{Offset: 100 + i*50, Line: 2 + i*3, Column: 1}
+			openPosition := lexer.Position{Offset: 130 + i*50, Line: 5 + i*3, Column: 1}
 			tokens = append(tokens, lexer.Token{Kind: openKinds[kind], Text: openTexts[kind], Start: openPosition, End: openPosition})
 			if !overLimit || i < depth-1 {
 				appendBOS(i + 1)
