@@ -1687,3 +1687,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
 - Test commit: `3b4e900303e914346724229d1177a92650562529`.
 - Plan: `docs/plans/2026-12-19-atomic-token-payload-late-failure-increment-706.md`.
+
+
+### 2026-12-19 — Increment 707: atomic token prefix parity expansion
+- [x] Archived the incremental plan before implementation.
+- [x] Expanded existing `FuzzParserAtomicPayloadLateFailure` rather than adding a duplicate target.
+- [x] Valid prefixes now span all ten atomic kinds, including encoded system names with both Literal states.
+- [x] Successful parse controls assert every prefix/final node kind, payload, source span, and Executable attribute.
+- [x] Existing malformed late-atom diagnostics, nil Program, cursor/depth, and cached error identity assertions retained.
+- [x] No production changes and no new test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- Test commit: `e9420714dd3e619d1e7af11bd5a57e363256c304`.
+- Plan: `docs/plans/2026-12-19-atomic-token-prefix-parity-increment-707.md`.
