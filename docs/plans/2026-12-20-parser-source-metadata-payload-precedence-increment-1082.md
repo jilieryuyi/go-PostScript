@@ -1,0 +1,24 @@
+# Increment 1082 — Source metadata versus payload diagnostic precedence
+
+Date: 2026-12-20
+Branch: `main`
+
+## Goal
+Lock down deterministic preflight diagnostics when a token has both invalid source metadata and an invalid payload. Source span and coordinate validation must win before structural/atom payload validation.
+
+## Findings
+- `validateTokenStreamSourceOrder` checks token kind, source span, start/end coordinates, EOF width, then structural/atom/array payloads.
+- Existing tests validate malformed source metadata and malformed payloads separately; EOF-specific combinations exist, but ordinary atom tokens do not have a focused conflicting-fault precedence case.
+- Whole-stream preflight should reject before any earlier EncodedName resolver callback.
+
+## Tasks
+- [x] Inspect source metadata validation order and existing conflicting-fault coverage.
+- [x] Archive this plan before test edits.
+- [ ] Add table-driven atom-token cases combining invalid coordinates or source span with malformed integer payload.
+- [ ] Assert exact metadata error and position wins, zero resolver calls, unchanged parser state, and cached error stability.
+- [ ] Keep tests in existing `parser/parser_test.go`; no new test file.
+- [ ] Update development plan/status/log and inspect Actions.
+- [ ] Report tests as unverified unless actual execution logs are available.
+
+## Acceptance criteria
+For a token with both malformed source metadata and malformed atom payload, metadata validation wins deterministically and preflight causes no resolver side effects or parser-state mutation.
