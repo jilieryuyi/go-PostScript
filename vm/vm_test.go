@@ -16327,3 +16327,71 @@ func TestExecuteRejectsWholeExecutionContextReplacement(t *testing.T) {
 		t.Fatalf("reused execution result = %#v, %v; want 564", got, err)
 	}
 }
+
+func TestExecuteRollsBackDictionaryScopesDuringOperatorPanic(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	originalContextExecutionStack := context.ExecutionStack
+	temporary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	panicOnce := true
+	if err := registry.Register("increment-565-panic-after-dictionary-push", func(active *ExecutionContext) error {
+		if panicOnce {
+			panicOnce = false
+			if err := active.DictionaryStack.Push(temporary); err != nil {
+				return err
+			}
+			panic("increment-565-operator-panic")
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	var recovered any
+	func() {
+		defer func() { recovered = recover() }()
+		_ = interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-565-panic-after-dictionary-push"},
+		}})
+	}()
+	if recovered != "increment-565-operator-panic" {
+		t.Fatalf("recovered panic = %v, want original operator panic", recovered)
+	}
+	if context.DictionaryStack.Len() != len(originalDictionaries) {
+		t.Fatalf("dictionary stack depth after panic = %d, want %d", context.DictionaryStack.Len(), len(originalDictionaries))
+	}
+	for index, dictionary := range originalDictionaries {
+		if context.DictionaryStack.values[index] != dictionary {
+			t.Fatalf("dictionary stack entry %d was not restored", index)
+		}
+	}
+	if context.ExecutionStack != originalContextExecutionStack {
+		t.Fatal("context execution stack pointer was not restored after panic")
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack retained %d objects after panic", interpreter.ExecutionStack.Len())
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after panic")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(565)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after panic: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(565) {
+		t.Fatalf("reused execution result = %#v, %v; want 565", got, err)
+	}
+}
