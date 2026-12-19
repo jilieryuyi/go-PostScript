@@ -6446,3 +6446,16 @@
 - 计划：`docs/plans/2026-12-19-parser-arbitrary-stream-ast-executable-invariants-increment-710.md`。
 - 测试提交：`e968e256fcffd76afa8332723563ada0b78b37d9`。
 - gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Parser arbitrary token stream state convergence increment 711
+
+- 扩展既有 `FuzzParserArbitraryTokenStreams`，不新增 Fuzz 目标和测试文件。
+- 成功解析必须消费完整 Token 切片，包括末尾 EOF。
+- 成功和失败解析后 composite depth 均必须回退到 0，防止复合结构解析异常后深度状态泄漏。
+- 保留上一轮缓存结果身份和重复调用状态稳定性检查。
+- 避免重复覆盖已有的 `FuzzParserEOFBoundaryLayouts`。
+- 无生产代码改动。
+- 计划：`docs/plans/2026-12-19-parser-arbitrary-stream-state-convergence-increment-711.md`。
+- 测试提交：`e3f021bef12ac4665822104aa90e9d3869ec87da`。
+- gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
