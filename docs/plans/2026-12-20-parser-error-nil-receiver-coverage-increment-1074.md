@@ -15,10 +15,10 @@ Close the explicitly identified nil-receiver branch in `ResolverPanicError.Error
 ## Tasks
 - [x] Inspect current main head, recent Actions states, and the exact error method.
 - [x] Archive this incremental plan before code changes.
-- [ ] Add a focused nil-receiver regression test in existing `parser/parser_test.go`.
+- [x] Add a focused nil-receiver regression test in existing `parser/parser_test.go`.
 - [ ] Run focused Parser tests and coverage if execution becomes available; otherwise report pending, not passed.
 - [ ] Inspect fresh CI jobs/logs and fix any actual failures without splitting test files.
-- [ ] Update the master plan, status, and development log with exact commits and CI state.
+- [x] Update the master plan, status, and development log with exact commits and CI state.
 - [ ] Continue to the next uncovered Parser statement after this branch.
 
 ## Acceptance criteria
