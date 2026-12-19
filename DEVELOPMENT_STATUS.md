@@ -4518,3 +4518,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic #2807：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527409265 （queued，Job `Go validation on ubuntu-slim` 尚未分配 Runner）。
 - Go CI #3192（Increment 1087 测试提交）已被取消；当前待执行的是包含 Increment 1088 回归测试的 #3193。
 - [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
+
+## Increment 1089 — BOS nil-budget diagnostic precedence
+- **状态：回归测试已提交；CI 执行待 Runner**
+- [x] 检查 BOS 物化预算保护逻辑及已有 nil-budget 测试。
+- [x] 补齐 nil sequence、非法引用索引、有效引用但 nil budget 三种场景的错误优先级断言。
+- [x] 精确断言 `SyntaxError.Message` 与源码位置，测试继续集中在 `parser/parser_test.go`，没有新增测试文件或生产代码改动。
+- [x] 增量计划先行归档：`docs/plans/2026-12-20-parser-bos-nil-budget-diagnostic-precedence-increment-1089.md`。
+- 计划归档提交：`6fcf345d94b263cac8f492e6d0865d85301d4269`。
+- 测试提交：`77ae08cf2962cfcd63e213c21e2baffc95e5d50e`。
+- [ ] 尚未取得本轮实际 Go 测试执行结果；不标记测试通过。
+- 基线 Go CI #3193（run `50527409256`）检查时 pending 且无 jobs；Runner Diagnostic #2807（run `50527409265`）仍 queued，validation job 未分配 Runner。
