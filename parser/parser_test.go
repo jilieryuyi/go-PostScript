@@ -33307,7 +33307,7 @@ func TestParserValidationHelperContracts(t *testing.T) {
 					eofAt(lexer.Position{Offset: 1, Line: 1, Column: 1}),
 				},
 				wantMessage: "token source coordinates move backward",
-				wantPosition: position0,
+				wantPosition: lexer.Position{Offset: 1, Line: 1, Column: 1},
 			},
 			{
 				name: "backward coordinates between tokens",
