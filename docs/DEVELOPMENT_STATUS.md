@@ -8545,3 +8545,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Archived the reconciliation plan: `docs/plans/2026-12-19-ledger-reconciliation-increment-1003.md`.
 - [x] Confirmed Go CI #3057 still has no jobs and Runner Diagnostic #2671 still has one queued job; no test pass/fail result is available.
 - [ ] Obtain current-HEAD diagnostics and coverage; then continue evidence-based code fixes and full validation.
+
+### Increment 1004 — Parser validation helper contract tests
+
+- [x] Archived the plan before implementation: `docs/plans/2026-12-20-parser-validation-helper-contract-increment-1004.md`.
+- [x] Added consolidated table-driven tests for Parser validation helpers in the existing `parser/parser_test.go`; no new test file and no production-code changes.
+- [x] Test commit: `61175f5da8ed541cb1fe30a59544c7746c5de581`.
+- [ ] Focused Parser tests, full suite, 100% Parser/Lexer coverage, race, fuzz, and vet remain unverified pending runner execution.
+- [ ] Go CI #3057 / Runner Diagnostic #2671 were still pending/queued at the start of this increment; new source/test commit triggered Go CI run 50508572730 and Runner Diagnostic run 50508572705, both initially pending/queued.
