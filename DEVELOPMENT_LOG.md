@@ -934,7 +934,9 @@
 - Added `TestParserRepeatedBOSTokenRootsShareSnapshotDuringResolverMutation` to the existing Parser test file; no new test file and no production changes.
 - Exercises all four positions of the Resolver-triggering BOS token while three other Token roots reference the same exact caller-owned nested BOS node.
 - Resolver mutates every scalar header field, clears the source slice header, and overwrites visible plus capacity-only records. Assertions cover one shared detached clone, stable original metadata and records, repeated AST integer values, one Resolver invocation, and cached Parse identity.
-- Test commit: `0bb50c92c00dde31479cfefea2899e5fe4bc9d04`.
+- Test commit: `214cc6e79df3803c60b84bff4b4725abb3d1753a`.
 - gofmt and Go test execution remain unverified pending runner availability.
 
-- CI snapshot for Increment 1153 test commit `0bb50c92c00dde31479cfefea2899e5fe4bc9d04`: Go CI run `50541097958` is pending; Runner Diagnostic run `50541097934` is queued. Increment 1152 Go CI run `50540813929` has since completed as cancelled; its Runner Diagnostic run `50540813928` remains queued with job `155948022982` not started. No gofmt or test execution evidence is available; validation remains pending.
+- CI snapshot for Increment 1153 test commit `214cc6e79df3803c60b84bff4b4725abb3d1753a`: Go CI run `50541097958` is pending; Runner Diagnostic run `50541097934` is queued. Increment 1152 Go CI run `50540813929` has since completed as cancelled; its Runner Diagnostic run `50540813928` remains queued with job `155948022982` not started. No gofmt or test execution evidence is available; validation remains pending.
+
+- Follow-up cleanup: removed an unused local counter from the regression before validation. Corrected test commit: `214cc6e79df3803c60b84bff4b4725abb3d1753a`. CI for the earlier test commit `0bb50c92c00dde31479cfefea2899e5fe4bc9d04` is not evidence for this corrected commit; new commit workflow state is tracked separately.
