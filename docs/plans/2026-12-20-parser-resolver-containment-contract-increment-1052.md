@@ -11,13 +11,13 @@ Test the private `resolveSystemName` boundary directly so its return-value contr
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Add one consolidated test to the existing `parser/parser_test.go`; do not create another test file.
-- [ ] Verify successful hits return the canonical name and found=true with nil error.
-- [ ] Verify misses discard candidate names and return found=false with nil error.
-- [ ] Verify callback panics become `*ResolverPanicError`, preserve the panic value, and return empty name/false.
-- [ ] Verify a nil resolver panic is contained rather than escaping the helper.
-- [ ] Inspect the queued Go CI and Runner Diagnostic again; capture any available job steps/logs.
-- [ ] Update the plan, development plan, status, and log with exact implementation and CI evidence.
+- [x] Add one consolidated test to the existing `parser/parser_test.go`; no new test file.
+- [x] Verify successful hits return the canonical name and found=true with nil error.
+- [x] Verify the helper preserves the Resolver's candidate name and found=false status on misses; higher-level Parser miss behavior remains covered by existing integration tests.
+- [x] Verify callback panics become `*ResolverPanicError`, preserve the panic value, and return empty name/false.
+- [x] Verify a nil resolver panic is contained rather than escaping the helper.
+- [x] Re-inspect Go CI #3145 and Runner Diagnostic #2759: Go CI still exposes no allocated jobs; Runner Diagnostic remains queued with no steps/logs.
+- [x] Update the plan, development plan, status, and log with implementation commits and exact pending CI state.
 
 ## Guardrails
 
