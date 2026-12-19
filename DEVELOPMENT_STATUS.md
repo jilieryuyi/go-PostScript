@@ -4445,3 +4445,19 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 增量计划已先行归档：`docs/plans/2026-12-20-parser-coordinate-max-int-boundary-increment-1083.md`。
 - 代码提交：`205e35b31a01e74adac01588a48d2d5d67ff2ec8`。
 - [ ] 尚未取得实际 Go 测试执行结果；不标记通过。
+
+
+## Increment 1084 — BOS recursive depth counter overflow
+- **状态：生产代码修复与回归测试已提交；Go 测试/CI 待 Runner 实际执行**
+- [x] 修复 `binaryObjectNodeWithResolverBudget` 递归深度在平台最大 `int` 上递增时的溢出：通过内部深度传播函数显式传递溢出标记，避免计数回绕后绕过深度限制。
+- [x] 保持标量子节点在最大深度边界可正常物化。
+- [x] 保持子数组负引用元数据先于深度溢出诊断的错误优先级。
+- [x] 新增 `TestBinaryObjectNodeDepthCounterOverflow`，覆盖嵌套数组溢出、标量边界和 malformed child metadata 三个场景。
+- [x] 测试集中在现有 `parser/parser_test.go`，没有新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-depth-counter-overflow-increment-1084.md`。
+- 计划归档提交：`407b79979fff785f5accf368dae19abb35887c38`；计划索引提交：`e884d1c611516542478c5776d64be815cd311d86`。
+- 生产代码提交：`c32a72fee47eba09117546ce3536487e81474981`；回归测试提交：`f3d5eb6c0eca2a0a66a8a68769451b03f348a2ed`。
+- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
+- Go CI #3185：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526489517 （pending，无 job）。
+- Runner Diagnostic #2799：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526489559 （queued）。
+- 本地容器无法解析 github.com，不能通过 git clone 取得源码执行 Go 测试；不以此替代 CI 结果。
