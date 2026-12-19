@@ -33578,6 +33578,85 @@ func TestParseValidatesMixedCompleteAndUnspecifiedCoordinates(t *testing.T) {
 	}
 }
 
+func TestParsePreservesMixedNewlineLexerPositions(t *testing.T) {
+	source := []byte("1\\n\\n2\\r\\r3\\r\\n\\r\\n4")
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatalf("Lexer.All() error = %v", err)
+	}
+	want := []struct {
+		kind       lexer.Kind
+		value      any
+		start, end lexer.Position
+	}{
+		{lexer.Integer, int64(1), lexer.Position{Offset: 0, Line: 1, Column: 1}, lexer.Position{Offset: 1, Line: 1, Column: 2}},
+		{lexer.Integer, int64(2), lexer.Position{Offset: 3, Line: 3, Column: 1}, lexer.Position{Offset: 4, Line: 3, Column: 2}},
+		{lexer.Integer, int64(3), lexer.Position{Offset: 6, Line: 5, Column: 1}, lexer.Position{Offset: 7, Line: 5, Column: 2}},
+		{lexer.Integer, int64(4), lexer.Position{Offset: 12, Line: 7, Column: 1}, lexer.Position{Offset: 13, Line: 7, Column: 2}},
+		{lexer.EOF, nil, lexer.Position{Offset: 13, Line: 7, Column: 2}, lexer.Position{Offset: 13, Line: 7, Column: 2}},
+	}
+	if len(tokens) != len(want) {
+		t.Fatalf("Lexer.All() returned %d tokens, want %d: %#v", len(tokens), len(want), tokens)
+	}
+	for i, expected := range want {
+		got := tokens[i]
+		if got.Kind != expected.kind || !reflect.DeepEqual(got.Value, expected.value) ||
+			got.Start != expected.start || got.End != expected.end {
+			t.Errorf("lexer token %d = %#v, want kind=%s value=%#v span=%+v..%+v",
+				i, got, expected.kind, expected.value, expected.start, expected.end)
+		}
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parser rejected Lexer-produced mixed-newline stream: %v", err)
+	}
+	if program == nil || len(program.Nodes) != len(want)-1 {
+		t.Fatalf("Parse() program = %#v, want %d AST nodes", program, len(want)-1)
+	}
+	for i, expected := range want[:len(want)-1] {
+		got := program.Nodes[i].Token
+		if got.Kind != expected.kind || !reflect.DeepEqual(got.Value, expected.value) ||
+			got.Start != expected.start || got.End != expected.end {
+			t.Errorf("AST token %d = %#v, want kind=%s value=%#v span=%+v..%+v",
+				i, got, expected.kind, expected.value, expected.start, expected.end)
+		}
+	}
+}
+
+func TestParseRejectsImpossibleCrossLineOffsetDeltas(t *testing.T) {
+	tests := []struct {
+		name  string
+		start lexer.Position
+		end   lexer.Position
+	}{
+		{
+			name:  "token spans more lines than bytes",
+			start: lexer.Position{Offset: 4, Line: 2, Column: 1},
+			end:   lexer.Position{Offset: 5, Line: 4, Column: 1},
+		},
+		{
+			name:  "adjacent token starts more lines than bytes allow",
+			start: lexer.Position{Offset: 1, Line: 1, Column: 2},
+			end:   lexer.Position{Offset: 2, Line: 4, Column: 1},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: lexer.Integer, Value: int64(1), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}, End: tt.start},
+				{Kind: lexer.EOF, Start: tt.end, End: tt.end},
+			}
+			_, err := New(tokens).Parse()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || !strings.Contains(err.Error(), "inconsistent token source coordinates") ||
+				syntaxErr.Position != tt.end {
+				t.Fatalf("Parse() error = %v, want inconsistent coordinates at %+v", err, tt.end)
+			}
+		})
+	}
+}
+
 func TestParseRejectsSameOffsetEOFCoordinateMovement(t *testing.T) {
 	start := lexer.Position{Offset: 0, Line: 1, Column: 1}
 	end := lexer.Position{Offset: 1, Line: 1, Column: 2}
