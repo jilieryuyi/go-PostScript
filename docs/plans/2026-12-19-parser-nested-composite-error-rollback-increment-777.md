@@ -8,11 +8,11 @@
 - [ ] Assert composite depth returns to zero and repeated Parse returns the same cached error without changing state.
 - [ ] Keep production code unchanged unless a reproducible defect is found.
 - [ ] Run gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; do not claim unexecuted checks passed.
-- [ ] Record Actions results independently; CI failures must not block the next increment.
+- [x] Recorded Actions results independently; Go CI and Runner Diagnostic both failed, with no step details/logs exposed. CI failures do not block the next increment.
 
 ## Completion
 
 - Status: implemented; runtime verification pending.
 - Branch: main.
-- Runtime verification: pending; no local Go execution was available in this workflow.
+- Runtime verification: pending; no local Go execution was available in this workflow. Go CI and Runner Diagnostic both failed; job step details/logs were unavailable.
 - Implementation commits: `fe6e462d5fe4bfe541398a4243bb007c2db6f3f2` (initial test) and `e3a1d9f493c469631f229e1e9862b63cbd3a179e` (compile-time cleanup).
