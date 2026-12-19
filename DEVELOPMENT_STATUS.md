@@ -1364,5 +1364,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Exercised root, parent, and shared-node roots in differing orders; caller path marks remain unchanged.
 - [x] No production-code changes and no additional test file.
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
-- [x] Push-workflow lookup for test commit `ea1cc8a8db0186d4751d535fd3a44b57066f824a` returned no workflow runs; no CI pass is claimed.
+- [x] Push workflows were found for test commit `ea1cc8a8db0186d4751d535fd3a44b57066f824a`: Go CI run `50447557315` and Runner Diagnostic run `50447557305` both failed. Their job records exposed no step details/logs, so the failure cause is unconfirmed; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-multi-node-cross-linked-cycle-increment-690.md`.
