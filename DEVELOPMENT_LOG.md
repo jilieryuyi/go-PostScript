@@ -848,3 +848,5 @@
 - Assertions verify independent cloned storage, preserved capacity-tail values, caller-storage detachment, and no cross-boundary mutation. A separate overlapping control case confirms true overlaps still share cloned backing.
 - Test commit: `635776241bd72980f326e24ffdc80c510480d7c3`.
 - gofmt and Go test execution remain unverified pending runner availability.
+
+- CI snapshot for test commit `635776241bd72980f326e24ffdc80c510480d7c3`: Go CI run `50539414933` is pending with no jobs allocated; Runner Diagnostic run `50539415042` is queued with job `155943604525` not started. Combined commit status reports no checks. Previous Increment 1144 Go CI run `50539241841` remains pending with no jobs; its Runner Diagnostic run `50539241784` remains queued (job `155943054908` not started). No formatting or test execution evidence is available; do not mark validation passed.
