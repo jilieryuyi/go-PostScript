@@ -739,3 +739,11 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] No push workflow run was returned for test commit `da7e023`.
 
+
+
+## Increment 827 — executable and literal name attributes in nested contexts
+- [x] Added nested procedure and dictionary coverage for executable Name, LiteralName, and ImmediatelyEvaluatedName.
+- [x] Verifies AST order, original token spelling, decoded name values, token kinds, and executable flags.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `3b89452`.
+
