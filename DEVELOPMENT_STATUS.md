@@ -462,5 +462,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Each worker owns an independent ExecutionContext; assertions verify callback output and total registry size.
 - [x] Test remains in vm/vm_test.go.
 - [ ] Local gofmt, go test ./vm, go test ./..., and go test -race ./vm not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI outcome: Go CI run `50429293339` and Runner Diagnostic run `50429293346` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Plan: docs/plans/2026-12-19-vm-concurrent-register-execute-increment-572.md.
