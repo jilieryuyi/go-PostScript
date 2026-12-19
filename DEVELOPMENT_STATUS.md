@@ -1490,3 +1490,17 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Cleanup commit: `40561cf5e1d2b054ea5d183f438d821614943415`.
 
 - Increment 699 CI: Go CI run `50448970552` (#2516) and Runner Diagnostic run `50448970503` (#2130) failed; both job step arrays are empty, so cause remains unknown. No test pass is claimed; development continues.
+
+
+## Increment 700 — BOS declared-root and referenced-tail isolation
+- [x] Added bounded `FuzzParseBOSDeclaredRootReferencedTailIsolation` to `parser/parser_test.go`.
+- [x] Exercises a declared array root referencing valid records beyond the top-level root prefix.
+- [x] Confirms unsupported records beyond the referenced range remain unmaterialized and ignored.
+- [x] Checks AST shape, child order/value/kind, and shared BOS source positions.
+- [x] Checks out-of-range offset, overlong range, negative offset, and negative length diagnostics, zero Node, and cursor preservation.
+- [x] No production changes and no new test file.
+- [ ] Formatting, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- [x] Plan archived at `docs/plans/2026-12-19-bos-declared-root-tail-isolation-increment-700.md`.
+- Test commit: `863dc8f00420375aed1951843bafb8b1a6eb3c13`.
+- Follow-up corrections: `8a801faf23b759188f0796e2e1f4a6314e57aba2`, `40f267cc83ac082e0dc43c83a32c1c8faa7c41f5`.
+- CI Go run `50449149783` and Runner Diagnostic `50449149826` failed with empty job step arrays; cause unknown, no test pass claimed.
