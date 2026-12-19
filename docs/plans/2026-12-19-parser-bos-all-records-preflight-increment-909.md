@@ -20,8 +20,8 @@ Close a Parser validation gap where malformed records outside the top-level reac
 - [x] Every BOS record receives resolver-free direct validation before AST construction.
 - [x] Unreachable malformed atom and array records are rejected.
 - [x] Tests remain grouped in parser/parser_test.go; no new test file.
-- [ ] Go formatting/tests/race status recorded honestly.
-- [ ] CI outcome recorded; infrastructure failures do not block development.
+- [x] Go formatting/tests/race checks explicitly recorded unavailable through the current GitHub editing connection; no pass claim.
+- [x] CI outcome recorded: Go CI `50481593397` and Runner Diagnostic `50481593339` failed with `steps=null`; no test output is available, and infrastructure failures do not block development.
 
 ## Completion
 - Production implementation: committed (`2b82d2e`).
