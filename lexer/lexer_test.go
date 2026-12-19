@@ -10519,3 +10519,72 @@ func TestLexBOSObjectExecutableAttributeMatrix(t *testing.T) {
 	}
 }
 
+func TestLexBOSNonMonotonicCharacterDataOffsets(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// Record zero points to the later bytes ("cd"), while record one
+			// points backwards to the earlier bytes ("ab"). Record two is an
+			// ordinary integer and must still be included in the record area.
+			payload := bosObject(5, 2, 26, encoding.little)
+			payload = append(payload, bosObject(3, 2, 24, encoding.little)...)
+			payload = append(payload, bosObject(1, 0, 73, encoding.little)...)
+			payload = append(payload, []byte("abcd")...)
+
+			bos := bosNormal(encoding.tokenType, 3, payload, encoding.little)
+			source := append(append([]byte(nil), bos...), '4', '2')
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("decode non-monotonic character-data offsets: %v", err)
+			}
+			if len(tokens) != 3 {
+				t.Fatalf("token count = %d, want BOS, integer, EOF", len(tokens))
+			}
+			if tokens[0].Kind != BinaryObjectSequence || tokens[0].Start.Offset != 0 ||
+				tokens[0].End.Offset != len(bos) {
+				t.Fatalf("BOS token = %#v, want span 0..%d", tokens[0], len(bos))
+			}
+			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			if !ok {
+				t.Fatalf("BOS value type = %T", tokens[0].Value)
+			}
+			if len(seq.Objects) != 3 || seq.TopLevelCount != 3 {
+				t.Fatalf("BOS counts = records %d, top-level %d; want 3 and 3", len(seq.Objects), seq.TopLevelCount)
+			}
+			if seq.Objects[0].Value != "cd" || seq.Objects[1].Value != "ab" ||
+				seq.Objects[2].Value != int64(73) {
+				t.Fatalf("decoded objects = %#v, want cd, ab, 73", seq.Objects)
+			}
+			if tokens[1].Kind != Integer || tokens[1].Value != int64(42) ||
+				tokens[1].Start.Offset != len(bos) || tokens[1].End.Offset != len(source) {
+				t.Fatalf("following token = %#v, want integer 42 at %d..%d", tokens[1], len(bos), len(source))
+			}
+			if tokens[2].Kind != EOF || tokens[2].Start.Offset != len(source) {
+				t.Fatalf("EOF = %#v, want offset %d", tokens[2], len(source))
+			}
+
+			// The last referenced byte is exactly the final byte of the BOS
+			// payload. This confirms that no sentinel or trailing padding is
+			// required after character data.
+			finalBytePayload := bosObject(5, 1, 8, encoding.little)
+			finalBytePayload = append(finalBytePayload, []byte("z")...)
+			finalByteTokens, err := New(bosNormal(encoding.tokenType, 1, finalBytePayload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("decode character data ending at payload boundary: %v", err)
+			}
+			got := finalByteTokens[0].Value.(*BinaryObjectSequence).Objects[0].Value
+			if got != "z" {
+				t.Fatalf("final-byte string = %#v, want z", got)
+			}
+		})
+	}
+}
+
