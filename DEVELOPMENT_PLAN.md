@@ -969,3 +969,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] GitHub Actions runs `50435369717` (Go CI) and `50435369708` (Runner Diagnostic) completed with failure; the summaries do not establish an actionable test/formatting root cause. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed. CI failure does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-reentrant-operator-registry-increment-610.md`.
 - Test commit: `a437f6485f2a5354ecf25b0ab34fcd6fc170997f`.
+
+### 2026-12-19 — Increment 611: zero-value OperatorRegistry concurrency
+- [ ] Add zero-value first-registration concurrency coverage to existing `vm/vm_test.go`.
+- [ ] Exercise concurrent `Has`/`Names` readers during initialization and assert exactly one duplicate-registration winner.
+- [ ] Verify zero-value registry reuse after callback panic.
+- [ ] Run formatting and tests where possible; report validation accurately.
+- [ ] Record CI independently; CI failures do not block development.
+- Plan archive: `docs/plans/2026-12-19-vm-zero-value-operator-registry-increment-611.md`.
