@@ -21,10 +21,10 @@ Resolve the confirmed Parser test compile errors exposed by Go CI, preserve the 
 
 - [x] Archive this plan before code changes.
 - [x] Apply CI-reported gofmt changes to the consolidated Parser test file.
-- [ ] Remove the two unused `failingRootIndex` declarations while preserving the fuzz cases and their position-zero rollback assertions.
-- [ ] Run `gofmt` and verify no diff.
+- [x] Remove the two unused `failingRootIndex` declarations while preserving the fuzz cases and their position-zero rollback assertions (commit `9acb725b3d413c767c6b114c32d4fb3971648f32`).
+- [x] Apply the exact CI-reported gofmt diff (commit `d0659d6082dc084c24b383851ab25232d3a0ebdf`) and normalize spacing before the concurrent regression (`b513707dbedfd0cbc1ce182d16ff27a531426bdf`). Fresh CI gofmt verification is pending.
 - [ ] Run focused Parser tests, `go test ./...`, race, fuzz smoke tests, vet, and Lexer/Parser coverage through CI.
-- [ ] Inspect Go CI and Runner Diagnostic for the formatting/compile-fix commit; record exact results and repair any newly exposed failures.
+- [ ] Inspect Go CI #3137 (`50519355306`) and Runner Diagnostic #2751 (`50519355389`); both were pending/queued with no jobs allocated at the last check. The next Increment 1049 test commit is awaiting workflow association.
 - [ ] Update the plan, development plan, status, and log with completed items and verified CI state.
 
 ## Guardrails
