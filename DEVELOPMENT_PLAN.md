@@ -2924,3 +2924,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 862: BOS resolver and late-record failure recovery
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-bos-resolver-late-record-failure-recovery-increment-862.md`.
+- [x] Extended `TestLexBOSLateRecordDecodeErrorsRollbackPayload` in the existing `lexer/lexer_test.go`; no new test file or function.
+- [x] Added a valid Type 3 system-name record followed by an invalid boolean record.
+- [x] Asserts the resolver callback occurs once before the later-record error, while the error remains at BOS start and lexer cursor/payload remain at the payload boundary.
+- [x] Explicitly documents that user-supplied resolver side effects are not transactional, even though lexer payload consumption is rolled back.
+- [ ] gofmt and focused/full tests remain unexecuted; no passing result or coverage percentage is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
