@@ -3546,3 +3546,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - [x] CRLF split-boundary source-coordinate handling and regression test implemented.
 - [ ] CI pending for latest code commits.
+
+
+## 2026-12-19 — Increment 955
+
+- [x] Parser fuzz source spans, monotonic coordinates, EOF preflight cursor expectations, and malformed-reference diagnostics corrected.
+- [ ] CI pending for latest test commit `87b7acd`.
