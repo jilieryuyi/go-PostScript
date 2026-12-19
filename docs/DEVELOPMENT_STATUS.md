@@ -8151,3 +8151,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected the string-escape fixture and Form Feed EOF position expectation in the existing Lexer test file.
 - [ ] Fresh CI validation pending.
 - Plan: `docs/plans/2026-12-19-lexer-radix-lookalikes-increment-971.md`.
+
+
+## 2026-12-19 — Increment 972: BOS zero-length metadata compatibility
+
+- [x] Parser now treats zero `Length` as unspecified for manually constructed Type 3/6 names, Type 5 strings, and Type 9 array references.
+- [x] Non-zero metadata mismatch checks remain intact; on-disk BOS validation remains in the Lexer decoder.
+- [x] Added coverage in existing `parser/parser_test.go` for names, strings, and array-reference payloads with omitted metadata.
+- [ ] Fresh CI validation pending.
+- Plan: `docs/plans/2026-12-19-bos-zero-length-metadata-increment-972.md`.
