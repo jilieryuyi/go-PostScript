@@ -3582,6 +3582,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Move EOF zero-width validation into the common token loop after token kind, source-span, and coordinate validation; remove the early duplicate EOF payload check. Shared structural-payload validation remains in place.
 - [x] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local execution output is available through the current GitHub connection.
-- [ ] CI: Go CI #3066 (`50510100765`) pending with zero jobs at inspection; no test output or conclusion. Follow up on jobs/logs.
+- [ ] CI: Go CI #3066 (`50510100765`) pending with zero jobs; Runner Diagnostic #2680 (`50510100865`) queued with one queued job and no logs/steps. No test output or conclusion.
 - Test commit: `8fa8302c692a67c57ced26eeb73d877e02a98e56`.
 - Production commit: `4525cc18d6ca86ccc861e979c5f0a67866921de3`.
