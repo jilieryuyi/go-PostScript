@@ -8502,3 +8502,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Verify CI #3047 (Run 50505795532); run was queued after commit f829575.
 - [ ] Remaining Parser BOS/character/resolver failures and Lexer/Object/VM failures are still open.
 - Plan: docs/plans/2026-12-19-parser-coverage-and-preflight-increment-990.md; commit f829575; plan commit 6bd1299.
+
+### Increment 991 — BOS array-reference range validation
+
+- [x] Inspected the Parser failure diagnostics from Go CI #3045.
+- [x] Fixed Type 9 negative range validation to precede optional length-metadata comparison, cycle short-circuit, and depth handling.
+- [ ] Verify commit `88bae0d` in its CI run; CI #3047 for the previous test-only commit remained queued at the last status check.
+- [ ] Continue remaining BOS depth/path/resolver failures and independent Lexer/Object/VM failures.
+- Plan: `docs/plans/2026-12-19-bos-range-validation-increment-991.md`.
