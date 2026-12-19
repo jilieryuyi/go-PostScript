@@ -1110,3 +1110,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests were not executed; no pass is claimed.
 - [x] CI lookup returned no workflow runs for test commit eb3f687fac34e1889f67106d229b71ee633306f7; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-valid-character-data-intervals-increment-657.md.
+
+
+## Increment 658 — BOS empty object-sequence boundaries
+- [x] Covered zero-object payloads and zero top-level count for all four BOS encodings.
+- [x] Covered normal and extended headers.
+- [x] Verified sequence metadata and exact BOS token span.
+- [x] Verified trailing Integer(42), EOF positions, and All()/Next() parity.
+- [x] Tests remain in lexer/lexer_test.go; no production changes or new test files.
+- [ ] Local gofmt and Go tests were not executed; no pass is claimed.
+- [x] CI lookup returned no push workflow runs and no status checks for test commit 5ce0c155189439fc18cdd967ed78521578f6e3be; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-empty-object-sequence-increment-658.md.
