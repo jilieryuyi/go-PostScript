@@ -8491,3 +8491,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Remaining Parser BOS graph/materialization/character-data failures and `TestMixedCompositeBOSDepthBoundary` panic.
 - [ ] Verify the CI run triggered by commits 1926759 and 0c80d68; inspect diagnostics artifact.
 - Plan: docs/plans/2026-12-19-parser-coordinate-preflight-increment-989.md; code commit 1926759; test commit 0c80d68.
+
+### Increment 990 — Parser coverage/preflight test fixes
+
+- [x] Inspected Go CI #3045 artifacts: Lexer statement coverage 690/690 (100%); Parser 660/661 (99.8487%, rounded 99.8%).
+- [x] Identified the sole uncovered Parser statement at `parser/parser.go:539-541`: invalid structural token payload handling in `parseObject`.
+- [x] Added direct structural-token-payload regression coverage.
+- [x] Updated malformed late atom and nested atom tests to expect whole-stream preflight to leave the real parser cursor at zero.
+- [x] Repaired source coordinates in `FuzzParserConfiguredDepthBoundary`.
+- [ ] Verify CI #3047 (Run 50505795532); run was queued after commit f829575.
+- [ ] Remaining Parser BOS/character/resolver failures and Lexer/Object/VM failures are still open.
+- Plan: docs/plans/2026-12-19-parser-coverage-and-preflight-increment-990.md; commit f829575; plan commit 6bd1299.
