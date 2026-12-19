@@ -14128,3 +14128,104 @@ func FuzzBinaryObjectNodeSharedSentinelBooleanAndUnsupportedIsolation(f *testing
 		}
 	})
 }
+
+
+// FuzzBinaryObjectNodeSharedArrayRangeErrorIsolation checks that malformed
+// array-reference ranges do not leak traversal state between converging roots.
+func FuzzBinaryObjectNodeSharedArrayRangeErrorIsolation(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 1},
+		{1, 17, 29},
+		{2, 127, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var selectors [3]byte
+		copy(selectors[:], input)
+		validValue := int64(selectors[1])*256 + int64(selectors[2])
+		start := lexer.Position{
+			Offset: int(selectors[1]) + 1100,
+			Line:   int(selectors[2]) + 1,
+			Column: int(selectors[0]) + 1,
+		}
+		end := lexer.Position{Offset: start.Offset + 28, Line: start.Line, Column: start.Column + 28}
+
+		ref := lexer.BinaryArrayReference{Offset: -1, Length: 1}
+		wantMessage := "binary array reference has negative offset or length"
+		switch selectors[0] % 3 {
+		case 0:
+			ref = lexer.BinaryArrayReference{Offset: -1 - int(selectors[1]), Length: 1}
+			wantMessage = "binary array reference has negative offset or length"
+		case 1:
+			ref = lexer.BinaryArrayReference{Offset: 4 + int(selectors[1]), Length: 1}
+			wantMessage = "binary array reference is outside sequence"
+		case 2:
+			ref = lexer.BinaryArrayReference{Offset: 2, Length: 3 + int(selectors[1])}
+			wantMessage = "binary array reference is outside sequence"
+		}
+
+		seq := &lexer.BinaryObjectSequence{
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: uint16(ref.Length), Value: ref},
+				{Type: 1, Value: validValue},
+			},
+		}
+		path := map[int]bool{0: false, 77: true, 88: false}
+		assertPath := func(label string) {
+			t.Helper()
+			want := map[int]bool{0: false, 77: true, 88: false}
+			if len(path) != len(want) {
+				t.Fatalf("%s path = %#v, want caller marks only", label, path)
+			}
+			for key, value := range want {
+				if got, ok := path[key]; !ok || got != value {
+					t.Fatalf("%s path[%d] = %v (present %v), want %v", label, key, got, ok, value)
+				}
+			}
+		}
+		assertMalformed := func(root int, label string) string {
+			t.Helper()
+			_, err := binaryObjectNode(seq, root, path, 1, start, end, 8)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("%s error = %#v, want *SyntaxError", label, err)
+			}
+			if syntaxErr.Message != wantMessage {
+				t.Fatalf("%s message = %q, want %q", label, syntaxErr.Message, wantMessage)
+			}
+			if syntaxErr.Position != start {
+				t.Fatalf("%s position = %+v, want %+v", label, syntaxErr.Position, start)
+			}
+			assertPath(label)
+			return err.Error()
+		}
+
+		first := assertMalformed(0, "first root")
+		second := assertMalformed(1, "second root")
+		if first != second {
+			t.Fatalf("converging root errors differ: %q != %q", first, second)
+		}
+
+		valid, err := binaryObjectNode(seq, 3, path, 1, start, end, 8)
+		if err != nil {
+			t.Fatalf("independent valid scalar after malformed roots: %v", err)
+		}
+		if valid.Kind != AtomNode || valid.Token.Kind != lexer.Integer ||
+			valid.Token.Value != validValue || valid.Token.Start != start || valid.Token.End != end {
+			t.Fatalf("valid scalar = %#v, want integer %d with supplied positions", valid, validValue)
+		}
+		assertPath("after independent success")
+
+		retry := assertMalformed(0, "failed root retry")
+		if retry != first {
+			t.Fatalf("retry error = %q, want stable error %q", retry, first)
+		}
+	})
+}
