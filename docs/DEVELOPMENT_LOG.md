@@ -5220,3 +5220,10 @@
 - Added grouped regression tests to the existing `vm/vm_test.go`; no new test file.
 - Local gofmt and Go tests were not executed through the current GitHub connection; no pass is claimed. CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-stack-batch-atomicity-increment-546.md`.
+
+
+## 2026-12-19 — Increment 547: execution startup batch preflight
+- Replaced the initial per-object execution-stack Push loop with `pushExecutionObjects`, which checks the complete batch capacity before mutation.
+- Added `TestExecutePreflightsInitialProgramBatch` to the existing `vm/vm_test.go`; no new test file.
+- Local gofmt and Go tests were not executed through this GitHub connection; no pass is claimed. CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-execution-initial-batch-preflight-increment-547.md`.

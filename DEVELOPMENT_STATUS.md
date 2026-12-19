@@ -251,3 +251,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no passing result claimed.
 - [ ] CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-stack-batch-atomicity-increment-546.md`.
+
+
+## Increment 547 — execution startup batch preflight
+- [x] `Interpreter.Execute` schedules the initial program through the preflighted batch helper.
+- [x] Added regression coverage for stack overflow and unchanged operand state.
+- [ ] Local gofmt and Go tests not executed; no passing result claimed.
+- [ ] CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-execution-initial-batch-preflight-increment-547.md`.
