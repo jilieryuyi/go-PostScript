@@ -3831,6 +3831,6 @@ CI for test commit `9d213e2863c66020b2603748396dc0fad6b1e5be`: Go CI #3088 (`505
 - [x] Added repeated Parse assertions for identical cached error and stable state.
 - [x] Kept all cases in parser/parser_test.go; no production change and no new test file.
 - [ ] gofmt and executable test suites remain unexecuted; no pass is claimed.
-- [ ] CI for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec` has no workflow runs at inspection time. Increment 1022 CI remains blocked before execution: Go CI #3088 pending with zero jobs; Runner Diagnostic #2702 queued with one job and no logs/steps.
+CI for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`: Go CI #3089 (`50513069173`) is pending with zero jobs allocated; Runner Diagnostic #2703 (`50513069142`) is queued. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-nested-mismatch-rollback-increment-1023.md`.
 - Test commit: `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`.
