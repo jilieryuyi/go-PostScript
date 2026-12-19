@@ -6195,3 +6195,15 @@
 - Plan: `docs/plans/2026-12-19-shared-bos-array-range-isolation-fuzz-increment-680.md`.
 - Test commit: `751304409bc13897420e247107f454ffacaca241`.
 - Push workflow lookup returned no workflow runs; CI does not block continued development.
+
+
+## 2026-12-19 — Shared BOS cycle depth boundary fuzz increment 681
+- [x] Added bounded `FuzzBinaryObjectNodeSharedCycleDepthBoundary` to existing `parser/parser_test.go`.
+- [x] Two roots converge on a shared two-node cycle; maxDepth is varied immediately below, at, and above the cycle-closing boundary.
+- [x] Accepted depths assert finite cycle expansion for both roots; rejected depths assert exact depth SyntaxError and source position.
+- [x] Caller-owned path marks are checked after traversal, independent scalar parsing, and retry.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-shared-bos-cycle-depth-boundary-fuzz-increment-681.md`.
+- Test commit: `384a5b8925052351a326a6a2009464f2167c0c2e`.
+- Push workflow lookup returned no workflow runs; CI does not block continued development.
