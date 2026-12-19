@@ -54,7 +54,7 @@ func (e *ResolverPanicError) Error() string {
 	if e == nil {
 		return "parser: <nil resolver panic>"
 	}
-	return fmt.Sprintf("parser: system-name resolver panicked: %v", e.Value)
+	return fmt.Sprintf("parser: system-name resolver panicked (value type %T)", e.Value)
 }
 
 // resolveSystemName contains panics from caller-provided resolver code and
