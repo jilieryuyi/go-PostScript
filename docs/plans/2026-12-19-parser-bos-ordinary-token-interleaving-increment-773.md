@@ -7,11 +7,11 @@
 - [x] Assert valid preceding BOS tokens and ordinary tokens advance the cursor exactly once, the failing BOS leaves the cursor at its own index, Parse returns no partial Program, the SyntaxError points to the failing BOS, and repeated Parse returns the cached error without changing state.
 - [ ] Preserve production behavior unless a reproducible defect is found.
 - [ ] Run gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; do not claim unexecuted checks passed.
-- [ ] Record Actions results independently; CI failures must not block the next increment.
+- [x] Recorded Actions results independently; Go CI and Runner Diagnostic both failed, with no step details/logs exposed. CI failures do not block the next increment.
 
 ## Completion
 
 - Status: implemented; runtime verification pending.
 - Branch: main.
-- Runtime verification: pending; no local Go execution was available in this workflow.
+- Runtime verification: pending; no local Go execution was available in this workflow. Go CI and Runner Diagnostic both failed; job step details/logs were unavailable.
 - Implementation commit: `fb1506cee9e119649bcf79838972b3c4c86ee820`.
