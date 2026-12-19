@@ -7341,3 +7341,8 @@ Normalized the unknown-token-kind diagnostic in token-stream validation to the s
 ## 2026-12-19 — Increment 940: CI vet and Parser boundary panic repair
 
 CI #2876 exposed an out-of-scope `peekErr` identifier in an execution-stack test, causing vet failure, and a nil-receiver panic in Parser's `current()` boundary helper. Removed the invalid diagnostic reference, added nil guards to `current()` and `endPosition()`, and extended the existing Parser boundary test for nil endPosition. Changes remain in the existing module test file. Latest Go CI #2879 is queued. Other BOS fixture/metadata mismatches, EOF cursor assertions, delimiter diagnostic expectations, race/fuzz failures, and 100% coverage gaps remain follow-up work.
+
+
+## 2026-12-19 — Increments 941–942
+
+CI evidence identified a systemic BOS source-span off-by-one: BOS TotalSize includes its header, while Parser token spans are half-open. Changed validation from TotalSize+1 to TotalSize and updated the existing boundary regression test to reject spans one byte short or long. Also fixed a separate VM test compile error where a single slice element was incorrectly assigned to two variables. CI #2881/#2882 are running or queued; no test pass is claimed.
