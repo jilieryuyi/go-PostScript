@@ -5442,3 +5442,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Obtain real Parser/Lexer coverage profiles; CI #3299 has zero jobs/artifacts.
 - [ ] Choose next code changes from `go tool cover -func` output, preserving both 100.0% gates.
 - Status: static inventory archived; executable coverage remains blocked.
+### 2026-12-20 — Increment 1197: CI runner allocation recheck
+- [x] Recheck recent Actions runs, workflow enabled state, run metadata, jobs, and artifacts.
+- [x] Confirm the stall is before job allocation; no tests or coverage have executed.
+- [ ] Trigger a manual `workflow_dispatch` through an authorized Actions UI/API client.
+- [ ] Continue coverage-driven Parser/Lexer implementation after profiles or concrete failures become available.
+- Status: runner allocation blocked; no code/test changes justified by current evidence.
