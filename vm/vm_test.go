@@ -16784,3 +16784,87 @@ func TestOperatorRegistryCallbackCanRegisterOperator(t *testing.T) {
 		t.Fatal("operator registered from callback is not visible")
 	}
 }
+
+func TestInterpreterUsesLiveRegistryAfterDictionaryInitialization(t *testing.T) {
+	registry := NewOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const name = "increment-571-live-registry-operator"
+	const keyName = "increment-571-live-registry-value"
+	if err := registry.Register(name, func(active *ExecutionContext) error {
+		return active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(571)})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: name}
+	if _, found, err := context.SystemDictionary.Get(key); err != nil || found {
+		t.Fatalf("late operator systemdict entry found = %v, err = %v; want absent snapshot entry", found, err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: name, Executable: true}}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute late-registered operator through live registry fallback: %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(571) {
+		t.Fatalf("late operator result = %#v, err = %v", got, err)
+	}
+	_ = keyName
+}
+
+func TestInterpreterSeesOperatorRegisteredDuringExecution(t *testing.T) {
+	registry := NewOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	const first = "increment-571-registration-window"
+	const second = "increment-571-registered-mid-execution"
+	if err := registry.Register(first, func(*ExecutionContext) error {
+		close(entered)
+		<-release
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register(second, func(active *ExecutionContext) error {
+		return active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(572)})
+	}); err == nil {
+		t.Fatal("second operator must be registered by the concurrent goroutine")
+	}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: first, Executable: true},
+		{Kind: object.NameKind, Value: second, Executable: true},
+	}}
+	done := make(chan error, 1)
+	go func() { done <- interpreter.Execute(program) }()
+	<-entered
+	registerDone := make(chan error, 1)
+	go func() {
+		registerDone <- registry.Register(second, func(active *ExecutionContext) error {
+			return active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(572)})
+		})
+	}()
+	if err := <-registerDone; err != nil {
+		t.Fatalf("register operator while interpreter is executing: %v", err)
+	}
+	close(release)
+	if err := <-done; err != nil {
+		t.Fatalf("interpreter did not observe operator registered during execution: %v", err)
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(572) {
+		t.Fatalf("mid-execution registration result = %#v, err = %v", got, err)
+	}
+}
