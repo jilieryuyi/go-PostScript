@@ -4964,10 +4964,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 
 ### 2026-12-19 — Increment 603: Stopped completion operand-capacity failure
-- [ ] Add a focused regression test to existing `vm/vm_test.go` for a Stopped marker whose completion result cannot be pushed because the operand stack is full.
-- [ ] Verify the marker consumes its final budget tick, returns `ErrStackOverflow`, does not fabricate a Boolean result, and preserves the pre-existing operand.
-- [ ] Verify private execution storage/backing slots are cleared and caller execution-stack identity/sentinel are restored after the failed completion.
-- [ ] Keep the increment in the existing VM test module; do not add a new test file or production code unless the regression exposes a real defect.
-- [ ] Run gofmt and focused/full Go tests when an execution environment is available; do not claim tests passed without execution.
-- [ ] Record CI outcome independently; CI failure does not block the next increment.
+- [x] Added the focused regression test to existing `vm/vm_test.go`; no new test file.
+- [x] Verified exact four-step exhaustion at the Stopped completion marker, `ErrStackOverflow`, and preservation of the original operand without a Boolean result.
+- [x] Verified private execution backing storage cleanup and caller stack identity/sentinel restoration.
+- [ ] Local formatting and Go tests not executed through this GitHub connection; no pass claimed.
+- [x] CI queued at inspection (Go CI `50433907710`, Runner Diagnostic `50433907607`); failures will not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-completion-stack-overflow-increment-603.md`.
