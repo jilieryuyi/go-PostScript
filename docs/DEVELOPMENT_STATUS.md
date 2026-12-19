@@ -8119,3 +8119,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI run 2939 coverage artifact confirms 100.0% Lexer statement coverage; isolated `go test -coverprofile=lexer.cover ./lexer` succeeded.
 - [x] Lexer Form Feed and CRLF position semantics aligned with the repository's existing line-position invariants.
 - [ ] Full repository test suite remains failing in multiple packages; do not confuse package-specific coverage success with full-suite success.
+
+## 2026-12-19 — Increment 972
+
+- [x] Parser preflight validation errors no longer advance `pos`; nesting depth remains unchanged.
+- [x] Unknown token kind diagnostics use the stable `unknown token kind: N` form.
+- [x] EOF preflight regression expectations consolidated in `parser/parser_test.go` and aligned to failure-atomic cursor `0/0`.
+- [ ] Fresh Go test/race/fuzz validation pending.
+- CI #2950 format check failed and its full test step was skipped; Runner Diagnostic #2564 full suite failed, while Lexer and Parser statement coverage gates both reported 100.0%.
