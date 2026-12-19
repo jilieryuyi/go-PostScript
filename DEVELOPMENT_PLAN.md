@@ -3102,3 +3102,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Runtime gofmt, focused Parser tests, and `go test ./...` not executed through this GitHub-only editing connection; no pass or coverage percentage is claimed.
 - CI for this commit pending at documentation time; CI/runner failures do not block development.
 - Implementation/source assertions complete; runtime validation pending.
+
+### 2026-12-19 — Increment 879: BOS preflight side effects and nesting depth
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-preflight-side-effects-and-depth-boundary-increment-879.md`.
+- [x] Added `TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects`: a valid encoded Type 3 name precedes a malformed integer; verifies zero Resolver calls, exact SyntaxError message/position, and unchanged parser cursor/depth.
+- [x] Added `TestBOSNestedArrayDepthBoundaryEnforcesConfiguredLimit`: verifies nested BOS arrays succeed at max depth 3 and fail one level beyond at max depth 2, with cursor/depth rollback.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, and `go test ./...` not executed through this GitHub-only editing connection; no pass or coverage percentage is claimed.
+- CI for this commit pending at documentation time; runner failures do not block development.
+- Implementation/source assertions complete; runtime validation pending.
