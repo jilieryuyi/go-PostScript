@@ -4155,3 +4155,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Remove only the redundant appended declaration; preserve the original test and `TestSyntaxErrorNilReceiver`.
 - [x] Correct increment 1074 documentation to clarify the test pre-existed and duplicate cleanup occurred here.
 - [ ] Await actual CI/test execution; no pass claimed.
+
+
+### 2026-12-20 — Increment 1077: Parser SyntaxError duplicate test cleanup
+- [x] Confirm `TestNilSyntaxErrorErrorMethodIsSafe` already covers the nil `*SyntaxError` receiver branch.
+- [x] Archive `docs/plans/2026-12-20-parser-syntax-error-duplicate-cleanup-increment-1077.md` before source edits.
+- [x] Remove redundant `TestSyntaxErrorNilReceiver`; retain the original test.
+- [x] Correct increment 1075 documentation so it no longer claims unique coverage was added.
+- [ ] Await actual Go test execution and inspect resulting CI logs.
