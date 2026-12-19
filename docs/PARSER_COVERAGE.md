@@ -642,3 +642,5 @@ undefinedundefinedundefined
 - [x] Added exact float64 bit assertions around the 2^63 rounding tie and adjacent representable values for both signs.
 - [x] Added Parser source-to-AST checks proving promoted decimal integers and equivalent scientific-notation reals produce identical bits and Real token kinds.
 - [ ] Runtime tests and coverage not executed; no coverage percentage claimed.
+
+- [ ] CI execution not successful: Go CI #2659 and Runner Diagnostic #2273 failed with empty step lists; logs unavailable (`BlobNotFound`). Runtime validation remains pending.
