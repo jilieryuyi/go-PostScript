@@ -17,12 +17,12 @@ Complete adversarial coverage for array-reference records that are present in th
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Orphan array-reference validation cases are covered by grouped table-driven tests.
-- [ ] Valid overlapping/shared references remain accepted.
-- [ ] Resolver is not called for any malformed orphan record.
+- [x] Orphan array-reference table-driven regressions cover wrong payload type, declared-length mismatch, negative offset, and out-of-range reference.
+- [x] Existing grouped parser regressions continue to cover valid shared/overlapping ranges and cyclic references; no semantic change was made.
+- [x] The table-driven test asserts Resolver is not called and parser state remains unchanged for every malformed orphan record.
 - [ ] Runtime validation and CI status are recorded honestly.
 
 ## Completion
-- Production behavior: existing direct validation retained; no behavior change unless tests reveal a defect.
-- Regression source: pending.
+- Production behavior: existing direct validation retained; the expanded regressions close missing adversarial coverage without changing valid reference semantics.
+- Regression source: committed (`377e486`).
 - Runtime validation: pending.
