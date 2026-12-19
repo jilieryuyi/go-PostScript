@@ -241,3 +241,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: docs/plans/2026-12-19-vm-array-putinterval-type-errors-increment-494.md.
 
 - Batch 20 CI follow-up: Go CI #2229 and Runner Diagnostic #1843 failed. The job log was unavailable (BlobNotFound); root cause unknown. Local tests not run.
+
+
+### 2026-12-19 — Increment 535: VM bitshift missing-stack safety
+- [x] Guard `operatorBitshift` against nil execution context and nil operand stack.
+- [x] Add grouped regression coverage in existing `vm/vm_test.go` for nil context, missing stack, and insufficient operands.
+- [x] Verify insufficient-operand failure preserves the available operand.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; execution is unavailable through the current GitHub connection and no pass is claimed.
+- [ ] Record the new commit's CI outcome after workflow inspection.
+- Plan archive: `docs/plans/2026-12-19-vm-bitshift-missing-stack-safety-increment-535.md`.
