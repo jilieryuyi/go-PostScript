@@ -5190,10 +5190,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ### Increment 638 — extended BOS header CRLF boundary accounting
 
-- [ ] Exercise extended BOS headers for all four encodings.
-- [ ] Verify CRLF split across the payload boundary is counted once.
-- [ ] Verify CRLF fully inside the extended payload is counted once.
-- [ ] Assert BOS, trailing integer, and EOF source positions.
-- [ ] Extend `lexer/lexer_test.go`; no new test file.
-- [ ] Run formatting, focused Lexer tests, and full suite when execution is available; do not claim unrun checks passed.
-- [ ] Archive completion and CI evidence.
+- [x] Exercise extended BOS headers for all four encodings.
+- [x] Verify CRLF split across the payload boundary is counted once.
+- [x] Verify CRLF fully inside the extended payload is counted once.
+- [x] Assert BOS, trailing integer, and EOF source positions.
+- [x] Extend `lexer/lexer_test.go`; no new test file.
+- [ ] Local formatting, focused Lexer tests, and full suite were not executed; no pass is claimed.
+- [x] Archive completion and CI evidence.
+- Test commit: `0494ec3b964d449288aedcacd8abd1879ba386be`.
+- Go CI run `50439542689` remains queued; job `155632236303` has no steps/logs yet.
