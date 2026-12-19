@@ -369,3 +369,9 @@
 
 
 - Increment 1101 CI recheck: Go CI #3208 (run `50529863730`) pending with no jobs; Runner Diagnostic #2822 (run `50529863732`) has validation job `155913722826` queued without steps/logs. Go CI #3207 was cancelled after the newer test commit superseded it. No test/race/fuzz/coverage/vet pass is claimed.
+
+## 2026-12-20 — Increment 1102: Top-level ASCII Resolver miss then BOS hit
+- Inspected `parseObject` and existing Resolver miss/mixed-outcome tests.
+- Confirmed the cross-top-level combination (ASCII EncodedName miss followed by BOS EncodedName hit) lacks a direct regression.
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-top-level-ascii-miss-bos-hit-increment-1102.md`.
+- Test implementation and CI validation are pending; no production code or new test file is planned.
