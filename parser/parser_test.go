@@ -27649,3 +27649,88 @@ func TestParseDictionaryEscapedNamesInNestedValues(t *testing.T) {
 		t.Errorf("nested procedure name = %#v, want executable escaped name", executableName)
 	}
 }
+
+
+func TestParseMultibyteAndMixedEscapedNameBytes(t *testing.T) {
+	source := `[/caf#C3#A9 //caf#c3#a9 caf#C3#A9 /pre#20mid#2fpost#23]`
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+		t.Fatalf("program = %#v, want one array", program)
+	}
+	children := program.Nodes[0].Children
+	if len(children) != 4 {
+		t.Fatalf("array child count = %d, want 4", len(children))
+	}
+	want := []struct {
+		kind       lexer.Kind
+		text       string
+		value      string
+		executable bool
+	}{
+		{kind: lexer.LiteralName, text: "/caf#C3#A9", value: "café"},
+		{kind: lexer.ImmediatelyEvaluatedName, text: "//caf#c3#a9", value: "café"},
+		{kind: lexer.Name, text: "caf#C3#A9", value: "café", executable: true},
+		{kind: lexer.LiteralName, text: "/pre#20mid#2fpost#23", value: "pre mid/post#"},
+	}
+	for i, expected := range want {
+		node := children[i]
+		if node.Kind != AtomNode || node.Token.Kind != expected.kind ||
+			node.Token.Text != expected.text || node.Token.Value != expected.value ||
+			node.Executable != expected.executable {
+			t.Errorf("child %d = %#v, want kind=%s text=%q value=%q executable=%t",
+				i, node, expected.kind, expected.text, expected.value, expected.executable)
+		}
+	}
+}
+
+func TestParseEscapedNameDelimitersRemainWithinNestedNames(t *testing.T) {
+	source := `<< /delimiters [ /#28#29 /#5B#5D /#7B#7D /#3C#3E /#25 /#2F /#23 ] /procedure { #25name } >>`
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != DictionaryNode {
+		t.Fatalf("program = %#v, want one dictionary", program)
+	}
+	dictionary := program.Nodes[0]
+	if len(dictionary.Children) != 4 {
+		t.Fatalf("dictionary child count = %d, want two key/value pairs", len(dictionary.Children))
+	}
+	array := dictionary.Children[1]
+	if array.Kind != ArrayNode || len(array.Children) != 7 {
+		t.Fatalf("escaped delimiter array = %#v, want seven name children", array)
+	}
+	wantValues := []struct {
+		text  string
+		value string
+	}{
+		{text: "/#28#29", value: "()"},
+		{text: "/#5B#5D", value: "[]"},
+		{text: "/#7B#7D", value: "{}"},
+		{text: "/#3C#3E", value: "<>"},
+		{text: "/#25", value: "%"},
+		{text: "/#2F", value: "/"},
+		{text: "/#23", value: "#"},
+	}
+	for i, expected := range wantValues {
+		node := array.Children[i]
+		if node.Kind != AtomNode || node.Token.Kind != lexer.LiteralName ||
+			node.Token.Text != expected.text || node.Token.Value != expected.value || node.Executable {
+			t.Errorf("array child %d = %#v, want literal name %q decoded as %q",
+				i, node, expected.text, expected.value)
+		}
+	}
+
+	procedure := dictionary.Children[3]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 1 {
+		t.Fatalf("procedure value = %#v, want one child", procedure)
+	}
+	executable := procedure.Children[0]
+	if executable.Token.Kind != lexer.Name || executable.Token.Text != "#25name" ||
+		executable.Token.Value != "%name" || !executable.Executable {
+		t.Errorf("procedure name = %#v, want executable escaped-percent name", executable)
+	}
+}
