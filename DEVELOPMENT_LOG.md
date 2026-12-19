@@ -500,3 +500,5 @@
 - Added `TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary` to existing `parser/parser_test.go`; it verifies original panic payload, one Resolver call, exact budget rollback, caller-owned path restoration, and independent retry.
 - Test commit: `e5779ea0ae53f14bae55efcad004d5666e07ee52`. No production changes and no new test file.
 - Initial workflow lookup for the test commit returned no runs; recheck after documentation commits. No executable test output is available, so no pass is claimed.
+
+- CI follow-up: Go CI run `50532309307` (#3219) pending with no jobs. Runner Diagnostic `50532309334` (#2833) queued; job `155921350667` exposes no steps/log URL, and log retrieval returned `BlobNotFound`. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
