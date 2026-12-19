@@ -269,3 +269,5 @@
 - No production changes and no additional test file.
 - Plan: `docs/plans/2026-12-20-parser-syntax-error-nil-receiver-coverage-increment-1075.md`.
 - Focused/full test execution remains pending runner allocation; no pass is claimed.
+
+- Post-commit CI check for increment 1075: Go CI run `50524676594` is pending with no allocated jobs; Runner Diagnostic run `50524676595` is queued without logs. Prior run `50524535020` was cancelled after the subsequent push; this is not a test outcome.
