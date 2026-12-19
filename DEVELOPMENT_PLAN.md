@@ -387,3 +387,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through this GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-exec-procedure-capacity-regression-increment-550.md`.
+
+### 2026-12-19 — Increment 551: dynamic operator dispatch
+- [x] Cover callback-time operator registration followed by same-execution name dispatch.
+- [x] Assert result and execution-stack/context cleanup; retain tests in `vm/vm_test.go`.
+- [ ] Run gofmt and Go tests; not available through this GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-dynamic-operator-dispatch-increment-551.md`.

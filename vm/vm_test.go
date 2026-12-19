@@ -130,6 +130,34 @@ func TestZeroCapacityStacksRejectPush(t *testing.T) {
 }
 
 
+func TestInterpreterDispatchesOperatorRegisteredDuringExecution(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(4, 4, 20)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil { t.Fatal(err) }
+	registered := false
+	if err := registry.Register("register_late_operator", func(*ExecutionContext) error {
+		if err := registry.Register("late_runtime_operator", func(c *ExecutionContext) error {
+			return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(73)})
+		}); err != nil { return err }
+		registered = true
+		return nil
+	}); err != nil { t.Fatal(err) }
+
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "register_late_operator", Executable: true},
+		{Kind: object.NameKind, Value: "late_runtime_operator", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute dynamic registration program: %v", err) }
+	if !registered { t.Fatal("registration callback was not invoked") }
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(73) {
+		t.Fatalf("late operator result = %#v, %v; want integer 73", got, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 { t.Fatalf("execution stack retained %d objects", interpreter.ExecutionStack.Len()) }
+	if context.ExecutionStack != nil { t.Fatal("context retained interpreter execution stack") }
+}
 func TestOperatorRegistryAndStackOperators(t *testing.T) {
 	context, err := NewExecutionContext(8, 2, 20)
 	if err != nil { t.Fatal(err) }

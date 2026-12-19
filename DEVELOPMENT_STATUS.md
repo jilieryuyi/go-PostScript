@@ -282,3 +282,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no passing result claimed.
 - [ ] CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-exec-procedure-capacity-regression-increment-550.md`.
+
+## Increment 551 — dynamic operator dispatch
+- [x] Added a regression for registering an operator from a running callback and invoking it later in the same program.
+- [x] Asserted result and cleanup of execution state.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-dynamic-operator-dispatch-increment-551.md`.
