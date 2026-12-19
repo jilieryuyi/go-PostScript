@@ -2934,11 +2934,21 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 			if node.Executable != wantExecutable {
 				t.Fatalf("node kind/token %d/%v Executable = %t, want %t", node.Kind, node.Token.Kind, node.Executable, wantExecutable)
 			}
-			for _, child := range node.Children {
+			previousChildOffset := -1
+			for i, child := range node.Children {
+				if child.Token.Start.Offset < previousChildOffset {
+					t.Fatalf("node %v child %d starts at offset %d before previous sibling offset %d", node.Kind, i, child.Token.Start.Offset, previousChildOffset)
+				}
+				previousChildOffset = child.Token.Start.Offset
 				validate(child, compositeDepth)
 			}
 		}
-		for _, node := range program.Nodes {
+		previousTopLevelOffset := -1
+		for i, node := range program.Nodes {
+			if node.Token.Start.Offset < previousTopLevelOffset {
+				t.Fatalf("top-level node %d starts at offset %d before previous sibling offset %d", i, node.Token.Start.Offset, previousTopLevelOffset)
+			}
+			previousTopLevelOffset = node.Token.Start.Offset
 			validate(node, 0)
 		}
 	})
