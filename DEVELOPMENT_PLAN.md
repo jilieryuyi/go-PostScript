@@ -2771,3 +2771,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed through the current GitHub connection; no passing result is claimed.
 - CI: push workflow result not yet confirmed; CI failures do not block the next independent increment.
 - Implementation complete; runtime validation pending.
+
+
+### 2026-12-19 — Increment 847: top-level trivia and root source spans
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-top-level-trivia-increment-847.md`.
+- [x] Added `TestParseSourceTopLevelTriviaPreservesRootSpans` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers leading comment, inter-root comment, trailing comment, CRLF and LF; checks three roots' order, kinds, token spellings, byte offsets, and line/column spans.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
+- CI push workflow status pending; failures do not block independent development.
+- Implementation complete; runtime validation pending.
