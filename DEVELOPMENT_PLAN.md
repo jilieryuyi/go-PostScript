@@ -5135,3 +5135,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added docs/CI_RECOVERY.md with manual dispatch steps, artifact retrieval, evidence capture, and validation safeguards.
 - [ ] Authorized repository operator dispatches the workflows on main; obtain run IDs/logs and coverage profiles.
 - [ ] Resume implementation from concrete failures and actual coverage gaps.
+
+## Increment 1162 — Actions queue evidence and coverage-driven continuation
+- [x] Confirmed `main` baseline and repository write access.
+- [x] Inspected the latest 100 Actions runs: many Runner Diagnostic runs remain queued; no successful run appears in this recent window.
+- [x] Go CI run `50542294870` is pending with zero jobs; Runner Diagnostic `50542294853` has one `ubuntu-slim` job queued but not started.
+- [x] Confirmed manual dispatch is configured for Go CI and the focused coverage workflow; the connected GitHub tools do not expose dispatch.
+- [x] Local shallow clone/test attempt failed because `github.com` DNS resolution is unavailable.
+- [x] Kept Parser and Lexer tests consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`.
+- [ ] Obtain operator-dispatched runs and actual logs/profiles.
+- [ ] Continue from concrete failures or `go tool cover -func` output; retain both 100.0% gates.
+- [ ] Complete full runtime validation before claiming tests or coverage pass.
+
