@@ -7573,3 +7573,7 @@ Runner Diagnostic #2564 ran `go test ./...` and failed across Lexer, Object, and
 #### Increment 969 follow-up — EOF cursor contract and formatting
 
 Added explicit cursor expectations to malformed EOF cases: missing EOF leaves cursor zero; malformed or trailing EOF failures position the cursor immediately after the first EOF marker. Corrected gofmt alignment in the EOF test table and structural EOF token literal based on the CI formatting diff. Removed the temporary formatting-debug step from CI. Fresh CI run 2955 is queued; no full-suite pass claim.
+
+### Increment 973 — Parser preflight compatibility
+
+Runner Diagnostic #2567 showed 100% Lexer and Parser statement coverage but a failing full suite. Parser logs isolated stale expectations and invalid synthetic source spans. Restored the pre-existing `unknown token kind N` message. Updated Parser test fixtures with complete zero-width spans where a synthetic token had a non-zero Start but omitted End; adjusted explicit/missing EOF expectations and delimiter glyph diagnostics. All Parser tests remain grouped in `parser/parser_test.go`. Commits: `b0792eb6e4038627546086af17f0d5e780161857`, `e8c27f096df74050115968d982bb12634e273fdd`. Runner Diagnostic #2571 is queued; no pass claim yet.
