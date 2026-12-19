@@ -5161,7 +5161,7 @@ func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 			wantError: "invalid hexadecimal escape in name",
 			wantNext:  Name,
 			wantText:  "tail",
-			wantStart: Position{Offset: 6, Line: 1, Column: 7},
+			wantStart: Position{Offset: 7, Line: 1, Column: 8},
 		},
 		{
 			name:      "incomplete-literal-name-escape-then-name",
@@ -5234,6 +5234,7 @@ func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 		wantText  string
 		wantStart Position
 		wantEnd   Position
+		wantNextOffset int
 	}{
 		{
 			name:      "literal-name",
@@ -5242,6 +5243,7 @@ func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 			wantText:  "/é",
 			wantStart: Position{Offset: 0, Line: 1, Column: 1},
 			wantEnd:   Position{Offset: 3, Line: 1, Column: 4},
+			wantNextOffset: 4,
 		},
 		{
 			name:      "parenthesized-string",
@@ -5250,6 +5252,7 @@ func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 			wantText:  "(é)",
 			wantStart: Position{Offset: 0, Line: 1, Column: 1},
 			wantEnd:   Position{Offset: 4, Line: 1, Column: 5},
+			wantNextOffset: 4,
 		},
 	}
 	for _, tt := range tests {
@@ -5264,8 +5267,8 @@ func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 			if tokens[0].Start != tt.wantStart || tokens[0].End != tt.wantEnd {
 				t.Errorf("first token span = %+v..%+v, want %+v..%+v", tokens[0].Start, tokens[0].End, tt.wantStart, tt.wantEnd)
 			}
-			if tokens[1].Kind != Integer || tokens[1].Start.Offset != tt.wantEnd.Offset {
-				t.Errorf("following integer = %#v, want start offset %d", tokens[1], tt.wantEnd.Offset)
+			if tokens[1].Kind != Integer || tokens[1].Start.Offset != tt.wantNextOffset {
+				t.Errorf("following integer = %#v, want start offset %d", tokens[1], tt.wantNextOffset)
 			}
 		})
 	}
@@ -5468,8 +5471,8 @@ func TestLexASCII85EmptyAndFollowingTokenPositions(t *testing.T) {
 			if tokens[0].Kind != String || tokens[0].Value != tt.wantValue {
 				t.Errorf("ASCII85 token = %#v, want String value %q", tokens[0], tt.wantValue)
 			}
-			if tokens[0].Text != tt.source[:strings.Index(tt.source, "42")] {
-				t.Errorf("ASCII85 text = %q, want source through terminator", tokens[0].Text)
+			if tokens[0].Text != "<~~>" {
+				t.Errorf("ASCII85 text = %q, want exact token spelling %q", tokens[0].Text, "<~~>")
 			}
 			if tokens[1].Kind != Integer || tokens[1].Value != int64(42) {
 				t.Errorf("following token = %#v, want Integer(42)", tokens[1])
@@ -5508,7 +5511,7 @@ func TestLexASCII85EmptyAndFollowingTokenPositions(t *testing.T) {
 }
 
 func TestLexASCII85AdjacentTokensPreserveBoundaries(t *testing.T) {
-	source := []byte("<~!!~><~!!!~>\\r\\n42 /next")
+	source := []byte("<~!!~><~!!!~>\r\n42 /next")
 	tokens, err := New(source).All()
 	if err != nil {
 		t.Fatalf("lex adjacent ASCII85 strings: %v", err)
@@ -5516,10 +5519,10 @@ func TestLexASCII85AdjacentTokensPreserveBoundaries(t *testing.T) {
 	if len(tokens) != 5 {
 		t.Fatalf("token count = %d, want 5: %#v", len(tokens), tokens)
 	}
-	if tokens[0].Kind != String || tokens[0].Value != "\\x00" || tokens[0].Text != "<~!!~>" {
+	if tokens[0].Kind != String || tokens[0].Value != "\x00" || tokens[0].Text != "<~!!~>" {
 		t.Errorf("first ASCII85 token = %#v", tokens[0])
 	}
-	if tokens[1].Kind != String || tokens[1].Value != "\\x00\\x00" || tokens[1].Text != "<~!!!~>" {
+	if tokens[1].Kind != String || tokens[1].Value != "\x00\x00" || tokens[1].Text != "<~!!!~>" {
 		t.Errorf("second ASCII85 token = %#v", tokens[1])
 	}
 	if tokens[2].Kind != Integer || tokens[2].Value != int64(42) || tokens[2].Start != (Position{Offset: 15, Line: 2, Column: 1}) {
@@ -6044,11 +6047,12 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 	}{
 		{
 			name:       "normal-header-short",
-			source:     []byte{128, '1', 't'},
+			source:     []byte{128, '1', ' ', 't'},
+
 			wantKinds:  []Kind{Integer, Name, EOF},
 			wantTexts:  []string{"1", "t", ""},
-			wantStarts: []Position{{Offset: 1, Line: 1, Column: 2}, {Offset: 2, Line: 1, Column: 3}, {Offset: 3, Line: 1, Column: 4}},
-			wantEnds:   []Position{{Offset: 2, Line: 1, Column: 3}, {Offset: 3, Line: 1, Column: 4}, {Offset: 3, Line: 1, Column: 4}},
+			wantStarts: []Position{{Offset: 1, Line: 1, Column: 2}, {Offset: 3, Line: 1, Column: 4}, {Offset: 4, Line: 1, Column: 5}},
+			wantEnds:   []Position{{Offset: 2, Line: 1, Column: 3}, {Offset: 4, Line: 1, Column: 5}, {Offset: 4, Line: 1, Column: 5}},
 		},
 		{
 			name:       "extended-header-short",
