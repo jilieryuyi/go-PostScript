@@ -6725,3 +6725,6 @@ CI for increment 781 implementation commit `21fa52ae1d1b00633e2f32490fcb4a4b0e13
 ## 2026-12-19 — Increment 782: Dictionary parity and nested EOF recovery
 
 Added two fuzz targets to the existing parser test file. Dictionary parity fuzzing confirms that the parser preserves dictionary operands structurally for both odd and even counts; pair/key validation remains an execution concern. Nested EOF fuzzing varies Array, Procedure, and Dictionary frames and checks the innermost unterminated-structure diagnostic, source position, nil partial program, rollback to the top-level composite opener, zero depth, and cached error identity. No production code or additional test file was introduced. Runtime verification remains pending.
+
+
+CI for increment 782 implementation commit `da6cd3ea5e644fdb38969cf6a6853f10620fee53` failed in Go CI (run `50460589210`) and Runner Diagnostic (run `50460589102`). Both job records contain no steps or logs URL, so the failure cannot be attributed to the code. A follow-up test-only correction removes reliance on numeric ordering of lexer token kinds (commit `9f8e85f000d49180d181a69d8f6d725a21b2c7ec`). Runtime validation remains pending; CI failure does not block subsequent work.
