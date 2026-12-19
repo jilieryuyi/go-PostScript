@@ -28242,10 +28242,10 @@ func TestParseSourceLateMalformedBOSDoesNotPublishEarlierRoots(t *testing.T) {
 // malformed BOS inside an ASCII array aborts the complete source parse and
 // reports the binary envelope's source position.
 func TestParseSourceNestedMalformedBOSDoesNotPublishPartialComposite(t *testing.T) {
-	source := append([]byte("1\\n[2\\n"), byte(128), 1, 0, 12)
+	source := append([]byte("1\n[2\n"), byte(128), 1, 0, 12)
 	bosStart := len(source)
 	source = append(source, bosParserObject(99, 0, 0, false)...)
-	source = append(source, []byte("\\n]")...)
+	source = append(source, []byte("\n]")...)
 
 	program, err := ParseSource(source)
 	if program != nil {
