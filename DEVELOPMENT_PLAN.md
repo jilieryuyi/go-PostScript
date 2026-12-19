@@ -2897,3 +2897,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 859: BOS name execution-attribute edge cases
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-bos-name-execution-attributes-increment-859.md`.
+- [x] Extended the existing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` in place; no additional test function or file.
+- [x] Added a resolved literal Type 3 system name and a Type 6 record with its executable bit set.
+- [x] Verifies resolver order, executable Type 3 name, literal Type 3 name, and Type 6 immediate-name semantics with AST executable=false.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
