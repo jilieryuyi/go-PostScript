@@ -11,8 +11,8 @@
 ## Checklist
 
 - [x] Archive plan before implementation.
-- [ ] Add append-isolation and repeated-root identity regression.
-- [ ] Exercise both root orders and verify source/other-parser isolation.
+- [x] Add append-isolation and repeated-root identity regression.
+- [x] Exercise both root orders and verify source/other-parser isolation.
 - [ ] Run gofmt, focused/parser/full tests, race, and vet when source checkout is available.
-- [ ] Check CI and archive exact outcome.
-- [ ] Mark implementation complete separately from runtime validation.
+- [x] Check CI for test commit `cd6c2fe`; no push workflow runs were returned.
+- [x] Mark implementation complete separately from runtime validation.
