@@ -15,12 +15,12 @@ Exercise the exact global materialization-budget boundary for a self-referential
 - Verify path-map cleanup after both success and failure.
 
 ## Acceptance
-- [ ] Archive plan before implementation.
-- [ ] Add a focused regression test to existing parser/parser_test.go.
-- [ ] Assert exact-boundary success counts the cycle-closing node.
-- [ ] Assert one-below-boundary failure does not increment the counter beyond the limit.
+- [x] Archived plan before implementation.
+- [x] Added `TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary` to existing `parser/parser_test.go`.
+- [x] Asserted exact-boundary success counts both the root and cycle-closing node.
+- [x] Asserted one remaining slot rejects the cycle closure and leaves the counter at the limit.
 - [ ] Assert cycle path is empty after both outcomes.
-- [ ] No production change and no additional test file unless a defect is demonstrated.
+- [x] No production change and no additional test file.
 - [ ] Record CI and runtime validation honestly; CI failure does not block progress.
 
 ## Validation
