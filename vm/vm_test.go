@@ -17490,7 +17490,7 @@ func TestInterpreterExecutableArrayExpansionBoundaries(t *testing.T) {
 	t.Run("empty executable array", func(t *testing.T) {
 		context, err := NewExecutionContext(4, 4, 8)
 		if err != nil { t.Fatal(err) }
-		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1)
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 2)
 		if err != nil { t.Fatal(err) }
 		executable := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil), Executable: true}
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{executable, exec}}); err != nil { t.Fatalf("execute empty array: %v", err) }
