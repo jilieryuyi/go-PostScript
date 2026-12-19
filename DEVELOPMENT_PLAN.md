@@ -1967,3 +1967,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Review CI independently; CI failures do not block subsequent development.
 - Commit: 9043bb9.
 - Increment 742 CI follow-up: Runner Diagnostic #2178 and Go CI #2564 failed on test commit 9043bb9. Both jobs returned null steps/log URLs; log downloads returned BlobNotFound (404). Root cause unavailable; CI failure does not block development.
+
+### 2026-12-19 — Increment 743: BOS identity across nested and direct token roots
+- [x] Audit clone graph traversal for the same BOS pointer reached through different token-root paths.
+- [x] Add TestNewPreservesBOSIdentityAcrossNestedAndDirectTokenRoots to parser/parser_test.go.
+- [x] Verify a BOS sequence reachable through []any and as a direct token root maps to one cloned sequence pointer.
+- [x] Verify nested mutable byte payload is cloned once, remains shared through both paths, and is detached from caller storage.
+- [x] Keep tests grouped in parser/parser_test.go; no new test file and no production change.
+- [ ] Run gofmt, focused test, go test ./parser, full tests, race, vet, and coverage; runtime validation pending.
+- [ ] Review CI independently; CI failures do not block subsequent development.
+- Commit: 23ef203.
