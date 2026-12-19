@@ -5568,3 +5568,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserts no partial Program, exact BOS SyntaxError/source position, rollback to the outermost composite opener, depth restoration, and cached error identity.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 773 — BOS and ordinary-token interleaving consistency fuzzing
+
+- [x] Archived the increment plan before implementation.
+- [x] Added `FuzzParserBOSOrdinaryTokenInterleaving` to the existing `parser/parser_test.go`; no new test file.
+- [x] Generates one to three successful BOS tokens interleaved with ordinary Name operands, optional leading Integer operands, then a malformed BOS and a trailing Integer.
+- [x] Varies valid BOS count, ordinary prefix count, malformed root index, and negative or beyond-end zero-length Type 9 offsets.
+- [x] Asserts no partial Program, exact malformed-BOS diagnostic position, cursor advancement through every preceding token exactly once, cursor preservation at the failing BOS, depth restoration, and cached error identity.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
