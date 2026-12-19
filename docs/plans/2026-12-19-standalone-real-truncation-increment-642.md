@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: `main`
-- Status: Implemented; static review complete; CI queued; local runtime tests not executed
+- Status: Implemented; static review complete; CI failed without accessible diagnostics; local runtime tests not executed
 - Module: `lexer`
 - Scope: lock down truncated four-byte payload behavior for standalone binary Real token codes 138, 139, and 140.
 - Test placement: extend `lexer/lexer_test.go`; no new test file.
@@ -16,5 +16,5 @@
   - [x] Archive implementation and current CI evidence in plan, development plan, status, and log.
 
 - Test commit: `13d7a78883ee3d8117c1b71157f65511ad473693`.
-- CI push runs: Runner Diagnostic #2052 and Go CI #2438 were queued at archival time; no conclusion is available yet.
+- CI runs `50440257706` (Go CI) and `50440257701` (Runner Diagnostic) completed with failure; both jobs exposed no step summaries, and job-log retrieval returned 404 BlobNotFound, so the failure cause is undetermined.
 - Local gofmt and Go tests were not executed.
