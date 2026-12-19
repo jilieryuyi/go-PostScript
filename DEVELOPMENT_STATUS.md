@@ -2938,3 +2938,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Status: implementation/source assertions complete; runtime validation pending.
 
 - Increment 880 CI result: runner startup failed before any steps (`runner_id=0`, zero steps); this is not a code-level test result.
+
+## 2026-12-19 — Increment 881: shared BOS branches and Resolver traversal order
+- [x] Plan archived before implementation.
+- [x] Added a shared-range test with two sibling nested arrays referencing the same BOS objects.
+- [x] Asserted independent AST branches, deterministic depth-first Resolver call order/count `[821, 822, 821, 822]`, Type 3 executable-name behavior, and Type 6 immediately-evaluated-name behavior.
+- [x] Kept the test in `parser/parser_test.go`.
+- [ ] Runtime gofmt and Go tests not executed through current GitHub-only editing connection.
+- CI pending at documentation time; no pass claim.
+- Status: implementation/source assertions complete; runtime validation pending.
