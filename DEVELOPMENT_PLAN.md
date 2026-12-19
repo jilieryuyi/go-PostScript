@@ -2445,3 +2445,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet; not executed because source is not checked out in the local runtime.
 - [x] Record CI outcome; no push workflow run was returned for final test commit `ebfa779`.
 - Implementation complete; runtime validation pending.
+
+
+### Increment 804 — Cross-overlapping BOS tables and any-slice views
+- [x] Archive plan before implementation: `docs/plans/2026-12-19-parser-cross-overlapping-bos-any-views-increment-804.md`.
+- [ ] Add one regression to existing `parser/parser_test.go` for three overlapping BOS table views with distinct entries pointing into overlapping `[]any` views.
+- [ ] Verify six root permutations preserve table/slice aliases, element identity, cycles, and caller isolation.
+- [ ] Run formatting, focused/full tests, race, and vet when source checkout is available; never claim unexecuted checks passed.
+- [ ] Record CI outcome and completion status.
+- Implementation and runtime validation pending.
