@@ -3976,8 +3976,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1045: Resolver panic isolation across Parser instances
 - [x] Inspect existing Resolver panic caching and shared-Resolver concurrency coverage.
 - [x] Archive `docs/plans/2026-12-20-parser-resolver-panic-isolation-increment-1045.md` before implementation.
-- [ ] Add concurrent mixed panic/success test to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify per-Parser error/result cache isolation and exactly-once Resolver invocation.
+- [x] Add `TestParsersSharedResolverPanicIsIsolated` to existing `parser/parser_test.go`; no new test file.
+- [x] Verify original panic value and error identity remain cached only on the failing Parser, the other Parser retains its resolved AST and cached Program, and each Resolver index is invoked exactly once.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record exact status.
 - Plan archive commit: `85169cbdc12698d5829d9117a52781595bcc1386`.
