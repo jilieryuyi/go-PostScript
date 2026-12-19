@@ -2515,3 +2515,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 810 — CI diagnostics
 - Go CI #2650 and Runner Diagnostic #2264 failed; both job step lists were empty and log downloads returned `BlobNotFound`. No actionable failure detail is available; CI failure does not block the next increment.
+
+### Increment 811 — reject non-finite real payloads
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-finite-real-validation-increment-811.md`.
+- [x] Parser now rejects NaN and ±Inf in caller-supplied ASCII Real tokens, BOS type-2 real objects, and homogeneous number-array real elements.
+- [x] Added `TestParserRejectsNonFiniteRealPayloads` to existing `parser/parser_test.go`; no new test file.
+- [x] Retained acceptance checks for zero, maximum finite float64, and positive/negative smallest subnormal across all three input forms.
+- [ ] Run gofmt, focused parser tests, `go test ./...`, race, vet, and coverage; not executed in this GitHub-only session.
+- [ ] Check and record CI diagnostics; CI failures do not block development.
+- Implementation complete; runtime validation pending.
