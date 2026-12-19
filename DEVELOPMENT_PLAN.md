@@ -4171,4 +4171,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add duplicate EOF and token-after-EOF cases proving earlier EncodedName resolver callbacks are suppressed.
 - [x] Assert cached error stability and unchanged cursor/depth in both cases.
 - [x] Keep coverage in `parser/parser_test.go`; no production code or new test file.
-- [ ] Obtain actual CI/test execution result.
+- [ ] Obtain actual CI/test execution result (Go CI run 50525263151 pending; diagnostic validation job queued).
