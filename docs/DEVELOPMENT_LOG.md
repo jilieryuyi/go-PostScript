@@ -5046,3 +5046,10 @@
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: docs/plans/2026-12-19-interpreter-put-readonly-atomicity-increment-523.md.
 - Increment 523 CI: Go CI Run 50416344310 and Runner Diagnostic Run 50416344220 both failed. Job step details were unavailable (steps=null); root cause unknown. CI failure does not block the next increment.
+
+## 2026-12-19 — Increment 524: ExecuteOnly/NoAccess get and put
+- Added TestPutAndGetRestrictedAccessModesPreserveOperands to existing vm/vm_test.go.
+- Covers ExecuteOnly and NoAccess arrays, strings, and dictionaries for ordinary get and put. Failed operations must preserve operand stack length, order, and references.
+- Inspection found the managed composite access checks and operator operand-consumption order consistent; no production change or new test file.
+- Local gofmt and Go tests have not been executed; no passing result is claimed.
+- Plan: docs/plans/2026-12-19-interpreter-executeonly-noaccess-get-put-increment-524.md.
