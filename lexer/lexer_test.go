@@ -7487,3 +7487,59 @@ func TestLexBOSRepeatedSystemNameResolutionIsPerObject(t *testing.T) {
 		})
 	}
 }
+
+func TestLexBinaryObjectSequenceRealIEEE754BitPatterns(t *testing.T) {
+	encodings := []struct {
+		name   string
+		typ    byte
+		little bool
+		native bool
+	}{
+		{name: "big-endian", typ: 128},
+		{name: "little-endian", typ: 129, little: true},
+		{name: "big-header-native-real", typ: 130, native: true},
+		{name: "little-header-native-real", typ: 131, little: true, native: true},
+	}
+	patterns := []struct {
+		name string
+		bits uint32
+		check func(float64) bool
+	}{
+		{name: "positive-zero", bits: 0x00000000, check: func(v float64) bool { return v == 0 && !math.Signbit(v) }},
+		{name: "negative-zero", bits: 0x80000000, check: func(v float64) bool { return v == 0 && math.Signbit(v) }},
+		{name: "positive-infinity", bits: 0x7f800000, check: func(v float64) bool { return math.IsInf(v, 1) }},
+		{name: "negative-infinity", bits: 0xff800000, check: func(v float64) bool { return math.IsInf(v, -1) }},
+		{name: "quiet-nan", bits: 0x7fc12345, check: math.IsNaN},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, pattern := range patterns {
+				t.Run(pattern.name, func(t *testing.T) {
+					record := bosObject(2, 0, pattern.bits, encoding.little)
+					if encoding.native {
+						binary.NativeEndian.PutUint32(record[4:8], pattern.bits)
+					}
+					tokens, err := New(bosNormal(encoding.typ, 1, record, encoding.little)).All()
+					if err != nil {
+						t.Fatalf("decode binary real bits %#08x: %v", pattern.bits, err)
+					}
+					if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+						t.Fatalf("tokens = %#v, want binary object sequence and EOF", tokens)
+					}
+					sequence, ok := tokens[0].Value.(*BinaryObjectSequence)
+					if !ok || len(sequence.Objects) != 1 {
+						t.Fatalf("decoded sequence = %#v, want one object", tokens[0].Value)
+					}
+					got, ok := sequence.Objects[0].Value.(float64)
+					if !ok {
+						t.Fatalf("decoded value = %#v (%T), want float64", sequence.Objects[0].Value, sequence.Objects[0].Value)
+					}
+					if !pattern.check(got) {
+						t.Errorf("decoded bits %#08x as %.17g (signbit=%t), unexpected IEEE-754 value", pattern.bits, got, math.Signbit(got))
+					}
+				})
+			}
+		})
+	}
+}
