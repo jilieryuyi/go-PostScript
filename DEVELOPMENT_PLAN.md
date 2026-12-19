@@ -994,3 +994,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - CI: no workflow run was returned for test commit `e5793aa6acb28fc0a07229a724995858dccbf6ca`; no pass is claimed. CI availability does not block subsequent increments.
 - Plan archive: `docs/plans/2026-12-19-bos-recursive-overlapping-array-references-increment-623.md`.
 - Test commit: `e5793aa6acb28fc0a07229a724995858dccbf6ca`.
+
+### 2026-12-19 — Increment 624: BOS array-reference validation boundaries
+- [x] Archived the increment plan before implementation.
+- [x] Added grouped cases to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Verified unaligned non-empty offsets and references into character data are rejected; verified empty arrays disregard their offset field.
+- [x] Exercised all three cases across all four BOS encodings.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed through this GitHub connection; no pass is claimed.
+- CI lookup for test commit `53e92d03987d9d0ced7e7eb0e017b3458d939886` returned no workflow runs or status checks. No pass is claimed; CI availability does not block subsequent work.
+- Plan archive: `docs/plans/2026-12-19-bos-array-reference-validation-increment-624.md`.
+- Test commit: `53e92d03987d9d0ced7e7eb0e017b3458d939886`.
