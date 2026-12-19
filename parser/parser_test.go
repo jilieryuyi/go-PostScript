@@ -12845,7 +12845,6 @@ func FuzzParserSequentialCompositeSuccessContinuation(f *testing.F) {
 
 		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
 		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
-		nodeKinds := [...]NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
 		position := func(index int) lexer.Position {
 			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
 		}
@@ -13285,7 +13284,7 @@ func FuzzParserNestedFailureStateConsistency(f *testing.F) {
 		tokens := []lexer.Token{token(lexer.Integer, 0, int64(900))}
 		kinds := make([]int, nesting)
 		for i := 0; i < nesting; i++ {
-			kinds[i] = int(selectors[(i+1)%5] % 3)
+			kinds[i] = (int(selectors[(i+1)%5]) + i) % 3
 			tokens = append(tokens, token(openKinds[kinds[i]], len(tokens), nil))
 		}
 
@@ -13348,18 +13347,5 @@ func FuzzParserNestedFailureStateConsistency(f *testing.F) {
 			t.Fatalf("state after cached nested failure = (cursor %d, depth %d), want (%d, 0)", p.pos, p.depth, wantCursor)
 		}
 
-		// Ensure the chosen nested structure is genuinely mixed when the
-		// generated depth permits it, rather than only testing one delimiter.
-		if nesting > 1 {
-			allSame := true
-			for i := 1; i < nesting; i++ {
-				if kinds[i] != kinds[0] {
-					allSame = false
-					break
-				}
-			}
-			_ = nodeKinds
-			_ = allSame
-		}
 	})
 }
