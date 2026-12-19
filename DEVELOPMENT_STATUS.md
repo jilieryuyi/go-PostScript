@@ -894,6 +894,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] 16 concurrent workers registered 32 distinct operators and concurrently observed/used the registry for 24 iterations each.
 - [x] Each worker used a private ExecutionContext, avoiding unsupported concurrent mutation of one context.
 - [x] Verified ordinary callback error identity, execution-step accounting, subsequent successful dispatch, and sorted complete final enumeration.
-- [ ] GitHub Actions runs `50435922025` (Go CI) and `50435921964` (Runner Diagnostic) were queued at archive time. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
+- [ ] GitHub Actions runs `50435922025` (Go CI) and `50435921964` (Runner Diagnostic) completed with failure; their summaries provide no actionable root cause. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-registry-stress-increment-612.md`.
 - Test commit: `eddeaea1b851596573aaa035e1e58e1e16c8dc47`.
