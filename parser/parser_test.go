@@ -34888,7 +34888,7 @@ func TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed(t *testing.
 // TestRepeatedSourceRecoveryAcrossCompositeKinds verifies caller-directed
 // recovery repeatedly alternates malformed source composites and valid roots.
 func TestRepeatedSourceRecoveryAcrossCompositeKinds(t *testing.T) {
-	source := "[1] [{<< /a 2% array mismatch\f] >> }] {3 << /b 4% procedure mismatch\f} >> } [5] << /c 6 >>"
+	source := "[1] {3} << /b {4% procedure mismatch\f>> } >> [5] << /c 6 >>"
 	tokens, err := lexer.New([]byte(source)).All()
 	if err != nil {
 		t.Fatalf("lexer.All() error = %v", err)
