@@ -877,3 +877,10 @@ undefinedundefinedundefined
 - [x] Covers multiple strings, aligned/unaligned boundaries, shared/overlapping references, empty strings, and invalid ranges.
 - [ ] Runtime tests and Lexer/Parser coverage measurement remain pending; no pass or percentage is claimed.
 - [x] CI runs Go CI #2690 and Runner Diagnostic #2304 were created and queued at inspection.
+
+ 
+## Increment 844 — BOS sequence framing and header-length fuzzing
+- [x] Added normal/extended BOS header and payload framing fuzz coverage.
+- [x] Covers all four BOS token types, declared lengths, truncation, and trailing-source boundaries.
+- [ ] Runtime tests and Lexer/Parser coverage measurement remain pending; no pass or percentage is claimed.
+- [x] No push workflow run was returned for implementation commit `3a5f81fb88811cde6e13c9ee98b3d21bb5e6973d`.
