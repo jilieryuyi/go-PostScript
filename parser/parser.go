@@ -859,7 +859,22 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 	return binaryObjectNodeWithResolverBudgetDepth(seq, index, path, depth, start, end, maxDepth, resolver, nodes, false)
 }
 
+// binaryObjectNodeWithResolverBudgetDepth treats each root expansion as a
+// transaction: failed materialization returns the caller's node budget to its
+// entry value, just as the traversal-path marks are restored by the recursion.
 func binaryObjectNodeWithResolverBudgetDepth(seq *lexer.BinaryObjectSequenceData, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver, nodes *int, depthOverflow bool) (Node, error) {
+	if nodes == nil {
+		return binaryObjectNodeWithResolverBudgetDepthImpl(seq, index, path, depth, start, end, maxDepth, resolver, nodes, depthOverflow)
+	}
+	initialNodes := *nodes
+	node, err := binaryObjectNodeWithResolverBudgetDepthImpl(seq, index, path, depth, start, end, maxDepth, resolver, nodes, depthOverflow)
+	if err != nil {
+		*nodes = initialNodes
+	}
+	return node, err
+}
+
+func binaryObjectNodeWithResolverBudgetDepthImpl(seq *lexer.BinaryObjectSequenceData, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver, nodes *int, depthOverflow bool) (Node, error) {
 	syntaxError := func(message string) error {
 		return &SyntaxError{Position: start, Message: message}
 	}
