@@ -6377,3 +6377,15 @@
 - 计划：`docs/plans/2026-12-19-bos-multi-root-late-failure-fuzz-increment-704.md`。
 - 测试提交：`08d90dcffc6cea49c92e9ff61ef4a3b99582ac25`。
 - gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
+
+
+## 2026-12-19 — Homogeneous numeric array late-element failure fuzz increment 705
+
+- 在既有 `parser/parser_test.go` 新增有界 Fuzz：`FuzzParserHomogeneousArrayLateElementFailureAtomicity`。
+- 覆盖可变长度的整数/实数合法前缀，以及 nil、字符串、布尔值、字节切片等非法元素。
+- 失败路径检查精确 SyntaxError、源位置、零值 Node、游标/深度不变、重复错误稳定和 Parser 快照不变。
+- 成功路径检查全部数值子节点、源位置及恰好消费一个 Token。
+- 无生产代码改动，无新增测试文件。
+- 计划：`docs/plans/2026-12-19-homogeneous-array-late-element-failure-increment-705.md`。
+- 测试提交：`43038daaf82489b726e9c13d2204f7775dcf803a`。
+- gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
