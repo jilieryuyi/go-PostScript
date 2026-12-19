@@ -2820,3 +2820,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+
+### 2026-12-19 — Increment 851: late malformed BOS source atomicity
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-late-malformed-bos-source-atomicity-increment-851.md`.
+- [x] Added `TestParseSourceLateMalformedBOSDoesNotPublishEarlierRoots` to existing `parser/parser_test.go`; no new test file.
+- [x] Source fixture places a valid BOS root and ASCII root before a second BOS with unsupported record type 99, followed by trailing ASCII.
+- [x] Asserts `ParseSource` returns no partial Program and reports the malformed BOS envelope's source position and expected SyntaxError message.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
