@@ -32,3 +32,11 @@ Increment 985 changed the failure-side-effect contract for Parser instances conf
 - Runner Diagnostic #2647 (Run 50503908410) remained queued at last check.
 - Test commit eb39a576892b0a264d45085cf8ce214457a85595 triggered Go CI #3036 (Run 50504266794, pending) and Runner Diagnostic #2650 (Run 50504266751, queued). No test output is available yet.
 - Follow-up: Go CI #3036 (Run 50504266794) was cancelled without logs; its test job rerun request was accepted. The newest main-line code commit 8ee3fae880f14b44d1cf1f465427f290f53e066e triggered Go CI #3037 (Run 50504332832, in progress) and Runner Diagnostic #2651 (Run 50504332759, queued).
+## CI #3037 evidence (Run 50504332832, commit 8ee3fae)
+
+- Formatting step passed.
+- Main `go test` step was cancelled; this is not a passing or failing test result.
+- Coverage collection steps completed, but the uploaded `parser.cover` contains only `mode: set` (no Parser statement entries), so Parser coverage is unavailable from this run and the 100% coverage enforcement step failed.
+- Race detector step failed; its log endpoint returned BlobNotFound, so the cause is not established.
+- Lexer grammar fuzz, Parser source grammar fuzz, Parser arbitrary-token-stream fuzz, and `go vet` all completed successfully.
+- Runner Diagnostic #2651 remains queued without logs. A rerun of the Go CI test job was accepted; outcome pending.
