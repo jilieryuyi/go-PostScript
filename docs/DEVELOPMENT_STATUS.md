@@ -8626,3 +8626,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Parser nil-receiver test is present in the aggregated Parser test file; test grouping remains intact.
 - Current-main test outcomes and 100% coverage remain unverified.
 
+
+## Increment 1171 — Current-main runner evidence
+- Current HEAD: `d1960025ef50494e6211325f1f72512905bbc9ba` on `main`.
+- Push workflow lookup returned no run; combined commit status returned no checks.
+- Go CI `50544920179` has zero jobs and no logs/artifacts.
+- Parser nil-receiver regression remains in `parser/parser_test.go`; Lexer and Parser test files remain consolidated.
+- No tests or coverage were executed/verified in this increment. Both 100.0% coverage gates remain unverified.
+- Next: inspect real current-main runner output, then address concrete failures or uncovered statements.
