@@ -7003,3 +7003,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for implementation commit `d8e08bd12226c8babd890b9df8572771df4c062f`: Go CI failed (run `50459027014`); Runner Diagnostic failed (run `50459027012`). Both job responses omitted step details/logs, so root cause is not established. Development continues independently.
+
+
+## 2026-12-19 — Increment 773: BOS and ordinary-token interleaving consistency fuzzing
+
+- [x] Added `FuzzParserBOSOrdinaryTokenInterleaving` in the existing `parser/parser_test.go`.
+- [x] Generated one to three valid BOS objects interleaved with ordinary Name operands, optional leading Integer operands, followed by a malformed BOS and a trailing Integer.
+- [x] Varied valid BOS count, ordinary prefix count, failing Type 9 root index, and negative/beyond-end zero-length reference offset.
+- [x] Verified valid preceding BOS and ordinary tokens are consumed, malformed BOS remains at the cursor, nil partial Program, exact diagnostic position, depth restoration, and cached error identity.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for commit `fb1506cee9e119649bcf79838972b3c4c86ee820` pending.
+- Plan: `docs/plans/2026-12-19-parser-bos-ordinary-token-interleaving-increment-773.md`.
