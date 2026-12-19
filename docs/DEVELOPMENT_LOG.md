@@ -7476,3 +7476,8 @@ Updated only the existing Parser test file to normalize EOF fixtures and prevali
 ## 2026-12-19 — Increment 961 validation and follow-up
 
 The CI run after the first EOF fixture patch showed the selected EOF span/prevalidation cases were repaired. One remaining top-level invalid-token cursor assertion had over-applied the prevalidation rule: illegal/unknown token errors are reached during parsing and correctly roll back to the second composite's opener at cursor 4, while only tokens-after-EOF is rejected at cursor zero. Corrected this distinction in commit `2552c87`. Runner Diagnostic #2525 / Go CI #2911 are running for the follow-up. Previous measured coverage: Lexer 99.4%, Parser 97.5%. Plan: `docs/plans/2026-12-19-parser-eof-preflight-fuzz-contracts-increment-961.md`.
+
+
+## 2026-12-19 — Increment 962 implementation
+
+Corrected `FuzzParserManyRootFailureAtomicity`: dictionary root construction previously evaluated `len(tokens)` for two tokens in one append, giving the literal name and integer identical source spans. They are now appended sequentially. The deliberately missing-EOF case now asserts the prevalidation diagnostic at the last token End and cursor zero. Commit: `3f3cd53`; Go CI #2912 / Runner Diagnostic #2526 are pending. Plan: `docs/plans/2026-12-19-parser-many-root-failure-atomicity-increment-962.md`.
