@@ -29939,3 +29939,68 @@ func TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss(t *testing.T) {
 		t.Errorf("resolved Type 6 name = %#v, want immediately-evaluated immediate-system-name with executable=false", resolvedImmediate)
 	}
 }
+
+// TestTopLevelBOSRootsPreserveResolverSourceOrder verifies that independent
+// top-level BOS roots invoke the shared Resolver in source order and retain
+// their distinct executable/literal Type 3 name semantics.
+func TestTopLevelBOSRootsPreserveResolverSourceOrder(t *testing.T) {
+	pos1 := lexer.Position{Offset: 10, Line: 2, Column: 1}
+	pos2 := lexer.Position{Offset: 30, Line: 4, Column: 1}
+	sequence := func(index uint32, literal bool) *lexer.BinaryObjectSequence {
+		return &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{{
+				Type: 3, Length: ^uint16(0), Executable: !literal,
+				Value: lexer.EncodedSystemName{Index: index, Literal: literal},
+			}},
+		}
+	}
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		switch index {
+		case 401:
+			return "first-root-name", true
+		case 402:
+			return "second-root-name", true
+		default:
+			return "", false
+		}
+	})
+	tokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence(401, false), Start: pos1, End: pos1},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence(402, true), Start: pos2, End: pos2},
+		{Kind: lexer.EOF, Start: pos2, End: pos2},
+	}
+
+	program, err := NewWithSystemNameResolver(tokens, resolver).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{401, 402}) {
+		t.Fatalf("Resolver calls = %v, want source order [401 402]", calls)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Program = %#v, want two independent top-level BOS roots", program)
+	}
+	for i, want := range []struct {
+		value string
+		kind lexer.Kind
+		executable bool
+	}{
+		{value: "first-root-name", kind: lexer.Name, executable: true},
+		{value: "second-root-name", kind: lexer.LiteralName, executable: false},
+	} {
+		root := program.Nodes[i]
+		if root.Kind != ArrayNode || !root.Executable || len(root.Children) != 1 {
+			t.Fatalf("root %d = %#v, want executable BOS array with one child", i, root)
+		}
+		child := root.Children[0]
+		if child.Kind != AtomNode || child.Token.Kind != want.kind ||
+			child.Token.Value != want.value || child.Executable != want.executable {
+			t.Errorf("root %d child = %#v executable=%t, want kind=%s value=%q executable=%t",
+				i, child.Token, child.Executable, want.kind, want.value, want.executable)
+		}
+	}
+}
