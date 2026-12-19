@@ -15,7 +15,7 @@ Verify whole-stream preflight reaches into later BOS object graphs before invoki
 - [x] Add regression in `parser/parser_test.go`.
 - [x] Assert later reference error preempts earlier Resolver callback, with stable failure/cache state.
 - [x] Update plan index, status, and log with commit and CI observations.
-- [ ] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
+- [x] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
 
 ## Validation baseline
 - Branch: `main`.
@@ -32,4 +32,9 @@ Verify whole-stream preflight reaches into later BOS object graphs before invoki
 - No production code changes and no new test file.
 ## CI observation
 - Initial workflow lookup for test commit `2be6b4857ce651a8d1fe1aa06c9429c2c79edb52` returned no runs. Recheck after docs commits; no executable test output is available.
+- Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
+
+## CI follow-up
+- Go CI run `50532530664` (#3220): pending; Jobs list empty.
+- Runner Diagnostic run `50532530695` (#2834): queued; job `155922052962` has no steps/log URL. No executable test output is available.
 - Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
