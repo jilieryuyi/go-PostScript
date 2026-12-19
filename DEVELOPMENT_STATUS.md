@@ -3834,3 +3834,14 @@ CI for test commit `9d213e2863c66020b2603748396dc0fad6b1e5be`: Go CI #3088 (`505
 CI for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`: Go CI #3089 (`50513069173`) is pending with zero jobs allocated; Runner Diagnostic #2703 (`50513069142`) is queued. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-nested-mismatch-rollback-increment-1023.md`.
 - Test commit: `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`.
+
+
+## Increment 1024 — Retry stability before caller-directed recovery
+- [x] Repeated low-level parse attempts for both malformed composites in the existing recovery sequence.
+- [x] Assert same error message and position, zero node, cursor/depth rollback, and unchanged current token on retry.
+- [x] Caller-directed skip and subsequent valid composite parsing remain in the existing sequence.
+- [x] No new test file or production change.
+- [ ] gofmt and executable tests remain unexecuted; no pass is claimed.
+- [ ] Initial CI lookup for `f51f6596884b0f02f5a4f05c5b091fe242e3e23c` returned no workflow runs; combined status empty.
+- Plan: `docs/plans/2026-12-20-parser-retry-recovery-increment-1024.md`.
+- Test commit: `f51f6596884b0f02f5a4f05c5b091fe242e3e23c`.
