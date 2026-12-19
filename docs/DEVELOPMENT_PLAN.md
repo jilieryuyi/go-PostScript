@@ -5833,3 +5833,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Verify decoded metadata and semantic values for successful records.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; runtime validation remains pending.
 - [x] Inspect CI run/job metadata; both runs failed without step summaries, and downloadable job logs were unavailable. Root cause remains undetermined.
+
+ 
+### Increment 841 — BOS undefined object type rejection
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-bos-undefined-object-types-increment-841.md`.
+- [x] Add `FuzzBOSUndefinedObjectTypeCodes` to the existing `lexer/lexer_test.go`.
+- [x] Cover undefined codes 7, 8, and 11–127, including high-bit executable variants.
+- [x] Vary token type, byte order, length, and value fields.
+- [x] Assert undefined object codes are rejected.
+- [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; runtime validation remains pending.
+- [x] Push workflow lookup for implementation commit `c37bc01001cdd2f04bfbb91a3806ffa9dd1b5e6f` returned no runs.
