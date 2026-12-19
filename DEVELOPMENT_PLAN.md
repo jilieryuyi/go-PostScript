@@ -5292,3 +5292,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### Increment 1181 CI follow-up
 - Actions run `50547709793` exists for code commit `d69c5a282dc0ea3bc8e020163ca65e160a7d17f0`, status `pending`, with zero jobs. Runner execution has not begun.
 - Current main combined status is pending with zero checks; no validation result is available.
+
+## Increment 1182 — ExecutionStack.Pop backing-slot cleanup
+- [x] Archived plan before implementation: `docs/plans/2026-12-20-execution-stack-pop-release-increment-1182.md`.
+- [x] Extended the existing consolidated `vm/vm_test.go` execution-stack reference-release test.
+- [x] Asserted all backing-array capacity slots are zero after successful batch items are popped; no new test file or production change.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` remain unexecuted/unverified.
+- [x] Go CI run `50547917639` targets corrected code commit `39d94be443d930a6bbfaf8defc0b828ef2bf9936` and is pending. Intermediate run `50547901362` was cancelled after immediate test assertion correction.
+- [ ] Inspect hosted runner logs and artifacts once jobs start.
+- Code commit: `39d94be443d930a6bbfaf8defc0b828ef2bf9936`.
+- Status: implementation complete; runtime validation pending.
