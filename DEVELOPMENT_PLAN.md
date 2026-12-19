@@ -4035,3 +4035,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive `docs/plans/2026-12-20-parser-bos-empty-reference-error-classification-increment-1062.md`.
 - [x] Split invalid offset cases into exact expected diagnostics in the existing `parser/parser_test.go`; preserve the caller path-state assertion.
 - [ ] Re-run Parser tests and CI when a runner is available.
+
+
+### 2026-12-20 — Increment 1063: mixed ASCII/binary Lexer EOF contract
+- [x] Inspect archived Go CI #3155 race log and isolate `TestLexMixedASCIIAndBinaryToken`.
+- [x] Confirm `Lexer.All()` returns a terminal EOF token, in addition to the four decoded payload tokens.
+- [x] Archive `docs/plans/2026-12-20-lexer-mixed-ascii-binary-eof-contract-increment-1063.md`.
+- [ ] Update the existing consolidated `lexer/lexer_test.go` assertion to check all five tokens.
+- [ ] Verify the focused and full Lexer tests in CI; other Lexer failures remain open.
