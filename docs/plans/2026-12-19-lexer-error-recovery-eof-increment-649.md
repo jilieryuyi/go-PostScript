@@ -19,4 +19,4 @@
 
 - Implementation: `lexer/lexer_test.go`, `TestLexerErrorRecoveryAndEOFState`.
 - Test commit: `cc99ac713023c626fd78aa78ed08109530575406`.
-- CI: push workflow lookup returned no runs for the test commit; no CI pass is claimed.
+- CI: Go CI run `50441533534` and Runner Diagnostic run `50441533570` both failed. Their job records expose no steps or log URLs, so the root cause is unconfirmed; no test pass is claimed and this does not block further work.
