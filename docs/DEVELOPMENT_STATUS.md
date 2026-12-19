@@ -7951,3 +7951,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Code commit: `1c099cd`.
 - [ ] Go CI #2910 pending; Runner Diagnostic #2524 queued.
 - Baseline before this patch (Go CI #2908): Lexer 99.4%, Parser 97.6%; selected EOF tests still failed. Fresh validation pending.
+
+
+## 2026-12-19 — Increment 961 validation and follow-up
+
+- [x] Runner Diagnostic #2524 / Go CI #2910 reported Lexer 99.4%, Parser 97.5%; delimiter matrix, nested failure consistency, EOF layouts, sequential failure isolation, and mixed-composite nesting EOF cases no longer appeared in the failure list.
+- [x] One remaining `FuzzParserTopLevelInvalidTokenIsolation` assertion showed parsed illegal/unknown-token failures still roll back to cursor 4; only tokens-after-EOF prevalidation should expect cursor zero. Corrected in commit `2552c87`.
+- [ ] Runner Diagnostic #2525 and Go CI #2911 are running for the follow-up commit.
+- [ ] Parser coverage target remains 100%; last measured Parser 97.5%, Lexer 99.4%.
