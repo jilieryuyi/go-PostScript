@@ -2,15 +2,19 @@
 
 - Date: 2026-12-19
 - Branch: `main`
-- Status: Planned
+- Status: Implemented; static review complete; CI queued; local runtime tests not executed
 - Module: `lexer`
 - Scope: lock down truncated four-byte payload behavior for standalone binary Real token codes 138, 139, and 140.
 - Test placement: extend `lexer/lexer_test.go`; no new test file.
 - Production changes: only if tests expose a concrete defect.
 - Acceptance criteria:
-  - [ ] Cover payload lengths 0, 1, 2, and 3 for each token code.
-  - [ ] Assert the exact truncation error and its source position.
-  - [ ] Assert the lexer cursor remains immediately after the introducer; incomplete payload bytes are not partially consumed.
-  - [ ] Assert complete four-byte payloads remain accepted and preserve the following token boundary (existing boundary matrix remains in place).
+  - [x] Cover payload lengths 0, 1, 2, and 3 for each token code.
+  - [x] Assert the exact truncation error and its source position.
+  - [x] Assert the lexer cursor remains immediately after the introducer; incomplete payload bytes are not partially consumed.
+  - [x] Retain the complete-payload and following-token boundary assertions from Increment 641.
   - [ ] Run gofmt, focused Lexer tests, and full suite when a Go runner is available; report unexecuted checks honestly.
-  - [ ] Archive completion in plan, development plan, status, and log.
+  - [x] Archive implementation and current CI evidence in plan, development plan, status, and log.
+
+- Test commit: `13d7a78883ee3d8117c1b71157f65511ad473693`.
+- CI push runs: Runner Diagnostic #2052 and Go CI #2438 were queued at archival time; no conclusion is available yet.
+- Local gofmt and Go tests were not executed.
