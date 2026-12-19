@@ -19,7 +19,7 @@ Lock down the empty-array reference boundary contract: zero-length ranges are va
 - [x] Empty references at offsets 0, an interior insertion point, and exactly len(Objects) are accepted by regression cases.
 - [x] Empty reference at len(Objects)+1 is rejected.
 - [x] Existing shared-reference, cycle, and nesting-depth behavior is untouched; no production change was required.
-- [ ] Runtime validation and CI status recorded honestly.
+- [x] Runtime validation and CI status recorded honestly: local Go tools unavailable; Go CI `50481847334` and Runner Diagnostic `50481847366` failed with `steps=null`, so no test output is available.
 
 ## Completion
 - Production behavior: existing bounds check already correctly treats zero-length references as insertion points; regression coverage now locks down this boundary contract.
