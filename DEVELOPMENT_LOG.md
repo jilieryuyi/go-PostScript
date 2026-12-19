@@ -524,3 +524,12 @@
 - Initial workflow lookup and subsequent CI inspection pending.
 
 - CI follow-up: Go CI run `50532748466` (#3221) pending with no jobs. Runner Diagnostic `50532748463` (#2835) queued; job `155922741328` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
+
+
+## 2026-12-20 — Increment 1115: Multiple shared BOS occurrences within one dictionary
+- Reviewed current shared-BOS depth tests and parser dictionary/composite depth accounting.
+- Identified the uncovered same-container case: direct dictionary BOS followed by nested-procedure BOS, both sharing one cyclic payload pointer.
+- Archived plan before implementation: `docs/plans/2026-12-20-parser-multiple-bos-within-dictionary-increment-1115.md`.
+- Added `TestParseMultipleSharedCyclicBOSPayloadsWithinDictionaryDepths` to existing `parser/parser_test.go`; verifies exact payload sharing, one Resolver callback at the direct occurrence, later depth preflight failure, error position, nil Program, rollback, and cached error identity.
+- Test commit: `48c34fc39c2b18e9437244595037a29557b29392`. No production changes and no new test file.
+- CI inspection pending.
