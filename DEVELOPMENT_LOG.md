@@ -1253,7 +1253,10 @@
 
 ## Increment 1193 — Nested Stopped cleanup preserves the live outer scope
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-nested-stopped-cleanup-increment-1193.md`.
-- The existing suite covers nested Stopped outcomes, but this increment targets the intermediate execution-stack state immediately after the inner stop is caught.
-- Planned observer asserts that only the outer Stopped marker remains and inner pending work has been discarded; final operands must preserve inner true and outer false results.
-- Keep all coverage grouped in `vm/vm_test.go`; no new test file.
-- Runtime and CI results pending; no pass is claimed.
+- Added `TestNestedStoppedCleanupPreservesOnlyLiveOuterScope` to `vm/vm_test.go`.
+- The observer runs after inner stop capture but before outer completion; it asserts exactly the identity-matched outer Stopped marker remains, the discarded inner marker/work is absent, and the outer continuation is still pending.
+- Final operands assert inner true, outer normal-completion false, and both subsequent continuation values.
+- All coverage remains grouped in `vm/vm_test.go`; no new test file.
+- Code commit: `847dfe68933994a3e5cff9975bd1aea7ef6b0461`.
+- Local gofmt and Go tests remain unexecuted because the clone attempt failed on unavailable github.com DNS resolution.
+- Go CI Run `50549783697` (#3298) is Pending with zero jobs and no logs; no pass is claimed.
