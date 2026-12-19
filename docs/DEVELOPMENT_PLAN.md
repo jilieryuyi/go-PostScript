@@ -5741,3 +5741,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Kept production code unchanged; tests only.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+ 
+### Increment 833 — Escaped-name arbitrary-byte round-trip fuzzing
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-parser-escaped-name-byte-roundtrip-increment-833.md`.
+- [x] Add `FuzzParserEscapedNameByteRoundTrip` to the existing `parser/parser_test.go`; no new test file.
+- [x] Encode arbitrary bytes as PostScript `#XX` escapes and parse through public `ParseSource`.
+- [x] Assert byte-exact decoded value, LiteralName kind, original spelling, AST placement, and exact source span.
+- [ ] Run gofmt, fuzz seeds/focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage gate; no runtime result is claimed.
+- [x] Check push workflow availability: no workflow runs were returned for implementation commit `0ff53d48ee898e9980e152e729fa9684fb84620c`.
+- [ ] Continue coverage-gap audit after executable runtime validation becomes available.
+
