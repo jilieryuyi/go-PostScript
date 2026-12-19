@@ -30962,6 +30962,16 @@ func TestParseBinaryObjectSequenceIgnoresUnreachableRecordsDuringPreflight(t *te
 			wantResolver: 1,
 		},
 		{
+			name: "unreachable unsupported object type",
+			seq: &lexer.BinaryObjectSequenceData{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 1, Value: int64(7)},
+					{Type: 99},
+				},
+			},
+		},
+		{
 			name: "unreachable out-of-range array",
 			seq: &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
