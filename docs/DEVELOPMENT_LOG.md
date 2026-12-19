@@ -5659,3 +5659,4 @@
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-bos-array-shared-reference-increment-622.md`.
 - Test commit: `3c3b93d437c4f7060b3ab5423724f01b7860ff5b`.
+- [x] CI runs `50437414987` (Go CI) and `50437414953` (Runner Diagnostic) completed with failure; both Jobs API responses had `steps=null` and `logs_url=null`, so no actionable diagnostics were available. Local gofmt/tests were not executed; no test-pass claim is made.
