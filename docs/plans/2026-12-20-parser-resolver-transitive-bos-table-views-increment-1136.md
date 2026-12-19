@@ -1,0 +1,16 @@
+# Increment 1136 — Resolver mutation across transitive BOS object-table views
+
+- **Branch:** `main`
+- **Status:** plan archived; implementation pending.
+- **Gap:** Existing coverage separately tests transitive BOS object-table overlap and Resolver-time mutation of pairwise-overlapping tables. It does not combine a transitive A-B-C object-table region with Resolver mutation of records visible only through later BOS roots.
+- [ ] Add one focused regression to existing `parser/parser_test.go`; no new test file.
+- [ ] Build three BOS object-table views with A overlapping B, B overlapping C, and A not directly overlapping C.
+- [ ] Put an encoded system name in A and visible integer records in B and C; make the shared overlap include capacity-tail records outside A's visible length.
+- [ ] Mutate the caller-owned B/C records during the Resolver callback.
+- [ ] Assert the Parser snapshot retains transitive shared offsets, detached storage, original record values, and correct AST values for all roots.
+- [ ] Assert Resolver invocation count and cached Parse behavior.
+- [ ] Run gofmt, focused test, and `go test ./...` when executable CI/runner is available; do not claim unexecuted checks passed.
+- [ ] Inspect Go CI and Runner Diagnostic for the commit; separate runner/queue cancellation from source test failures.
+- [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
+- **Test organization:** append the regression beside Parser snapshot/Resolver tests in `parser/parser_test.go`.
+- **Production scope:** no production code change unless regression exposes a defect.
