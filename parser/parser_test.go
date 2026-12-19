@@ -4589,7 +4589,7 @@ func TestBinaryObjectNodeRestoresReferencePathAfterChildFailure(t *testing.T) {
 	position := lexer.Position{Offset: 2, Line: 1, Column: 3}
 	seq := &lexer.BinaryObjectSequenceData{
 		Objects: []lexer.BinaryObject{
-			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 3}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
 			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
 			{Type: 1, Value: int64(7)},
