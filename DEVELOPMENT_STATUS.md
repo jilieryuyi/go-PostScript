@@ -5705,3 +5705,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Local `gofmt`, focused VM tests, and `go test ./...` remain unexecuted; no passing result is claimed.
 - [x] CI inspected: Go CI Run `50549065721` (#3294) targets code commit `759f52976c1a04d9636e8473eb4f77d57ec4ab74`; it is Pending with zero jobs and no logs/test output. No pass is claimed.
 - Status: test implementation complete; runtime validation pending; CI unconfirmed.
+
+
+## Increment 1191 — Execution marker validation and atomic rejection
+- [x] Confirmed `validateExecutionMarker` is called before capacity reservation or stack mutation in `pushProcedureScope`.
+- [x] Archived the plan at `docs/plans/2026-12-20-execution-marker-validation-increment-1191.md`.
+- [ ] Add table-driven invalid-marker and stack-preservation coverage to the existing `vm/vm_test.go`.
+- [ ] Local formatting and Go tests pending; no pass is claimed.
+- [ ] CI validation pending.
