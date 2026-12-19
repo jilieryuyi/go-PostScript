@@ -6150,3 +6150,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI checked: Go CI Run 50417858026 and Runner Diagnostic Run 50417858029 failed; both job step lists were empty and log retrieval returned BlobNotFound. Root cause unknown.
 - Plan: docs/plans/2026-12-19-dictionary-copy-alias-merge-increment-528.md.
 - Test commit: d1c2216ac16dceeaca9f16608ea1ffdcced7fd57.
+
+
+## Increment 529 — dictionary nested composite value aliasing
+- [x] Added TestDictionaryNestedCompositeValuesPreserveSharedAliases to vm/vm_test.go.
+- [x] Verified two independent dictionaries return the same array, string, and nested dictionary pointers.
+- [x] Verified nested mutations are visible through the shared objects and alternate dictionary bindings.
+- [x] Verified undef removes only one owner binding and leaves other aliases usable.
+- [x] Verified ReadOnly nested array put failure preserves operand references/order and array contents.
+- [x] No production changes or additional test files.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [x] Push workflow lookup for test commit 4363b724756430823f5386bb0b2ba191a6c19b54 returned no runs at check time; CI status unavailable.
+- Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
+- Test commit: 4363b724756430823f5386bb0b2ba191a6c19b54.
