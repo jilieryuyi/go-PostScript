@@ -14405,3 +14405,106 @@ func TestDictionaryNestedCompositeValuesPreserveSharedAliases(t *testing.T) {
 	if !reflect.DeepEqual(ctx.OperandStack.values, beforeUndef) { t.Fatalf("failed nested undef changed operands: before=%#v after=%#v", beforeUndef, ctx.OperandStack.values) }
 	if got, found, err := ownerB.Get(key("string")); err != nil || !found || got.Value != str { t.Fatalf("failed undef changed shared binding: %#v found=%v err=%v", got, found, err) }
 }
+
+
+// TestNestedCompositeAccessIsIndependentFromOwnerAccess verifies that access
+// restrictions are local to each composite object, but shared by all aliases
+// to that same object.
+func TestNestedCompositeAccessIsIndependentFromOwnerAccess(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := func(name string) object.Object { return object.Object{Kind: object.LiteralNameKind, Value: name} }
+	integer := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
+
+	owner, err := object.NewDictionary(3)
+	if err != nil { t.Fatal(err) }
+	array, err := object.NewArray(1)
+	if err != nil { t.Fatal(err) }
+	if err := array.Put(0, integer(1)); err != nil { t.Fatal(err) }
+	str := object.StringFromText("abc")
+	child, err := object.NewDictionary(2)
+	if err != nil { t.Fatal(err) }
+	if err := child.Put(key("initial"), integer(5)); err != nil { t.Fatal(err) }
+	for _, entry := range []struct{name string; value object.Object}{
+		{"array", {Kind: object.ArrayKind, Value: array}},
+		{"string", {Kind: object.StringKind, Value: str}},
+		{"child", {Kind: object.DictionaryKind, Value: child}},
+	} {
+		if err := owner.Put(key(entry.name), entry.value); err != nil { t.Fatal(err) }
+	}
+	ctx, err := NewExecutionContext(8, 2, 50)
+	if err != nil { t.Fatal(err) }
+	get := func(dictionary *object.Dictionary, name string) object.Object {
+		t.Helper()
+		if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(key(name)); err != nil { t.Fatal(err) }
+		if err := registry.Execute("get", ctx); err != nil { t.Fatalf("get %s: %v", name, err) }
+		got, err := ctx.OperandStack.Pop()
+		if err != nil { t.Fatal(err) }
+		return got
+	}
+	put := func(container, index, value object.Object) error {
+		t.Helper()
+		if err := ctx.OperandStack.Push(container); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(index); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) }
+		return registry.Execute("put", ctx)
+	}
+
+	arrayA, stringA, childA := get(owner, "array"), get(owner, "string"), get(owner, "child")
+	arrayB, stringB, childB := get(owner, "array"), get(owner, "string"), get(owner, "child")
+	if arrayA.Value != arrayB.Value || stringA.Value != stringB.Value || childA.Value != childB.Value {
+		t.Fatal("get did not preserve shared nested composite identities")
+	}
+
+	// readonly applies only to owner, not recursively to its values.
+	if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: owner}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("readonly", ctx); err != nil { t.Fatalf("readonly owner: %v", err) }
+	if owner.Access() != object.ReadOnly || array.Access() != object.ReadWrite || str.Access() != object.ReadWrite || child.Access() != object.ReadWrite {
+		t.Fatalf("owner readonly cascaded unexpectedly: owner=%v array=%v string=%v child=%v", owner.Access(), array.Access(), str.Access(), child.Access())
+	}
+	if err := put(arrayA, integer(0), integer(11)); err != nil { t.Fatalf("nested array should remain writable: %v", err) }
+	if err := put(stringA, integer(1), integer(int64('X'))); err != nil { t.Fatalf("nested string should remain writable: %v", err) }
+	if err := ctx.OperandStack.Push(childA); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(key("nested")); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(integer(12)); err != nil { t.Fatal(err) }
+	if err := registry.Execute("put", ctx); err != nil { t.Fatalf("nested dictionary should remain writable: %v", err) }
+	if got, err := array.Get(0); err != nil || got.Value != int64(11) { t.Fatalf("nested array value = %#v err=%v", got, err) }
+	if got, err := str.Text(); err != nil || got != "aXc" { t.Fatalf("nested string value = %q err=%v", got, err) }
+	if got, found, err := child.Get(key("nested")); err != nil || !found || got.Value != int64(12) { t.Fatalf("nested dictionary value = %#v found=%v err=%v", got, found, err) }
+
+	// noaccess on owner blocks future lookup but does not revoke existing aliases.
+	if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: owner}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("noaccess", ctx); err != nil { t.Fatalf("noaccess owner: %v", err) }
+	if owner.Access() != object.NoAccess || array.Access() != object.ReadWrite || str.Access() != object.ReadWrite || child.Access() != object.ReadWrite {
+		t.Fatalf("owner noaccess cascaded unexpectedly: owner=%v array=%v string=%v child=%v", owner.Access(), array.Access(), str.Access(), child.Access())
+	}
+	if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: owner}); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(key("array")); err != nil { t.Fatal(err) }
+	beforeGet := append([]object.Object(nil), ctx.OperandStack.values...)
+	if err := registry.Execute("get", ctx); err == nil { t.Fatal("get unexpectedly read NoAccess owner") }
+	if !reflect.DeepEqual(ctx.OperandStack.values, beforeGet) { t.Fatalf("failed owner get changed operands: before=%#v after=%#v", beforeGet, ctx.OperandStack.values) }
+	if err := put(arrayB, integer(0), integer(21)); err != nil { t.Fatalf("held nested alias should remain writable after owner noaccess: %v", err) }
+	if got, err := array.Get(0); err != nil || got.Value != int64(21) { t.Fatalf("held alias mutation not visible: %#v err=%v", got, err) }
+
+	// Restricting the child itself through one alias affects all aliases.
+	if err := ctx.OperandStack.Push(arrayA); err != nil { t.Fatal(err) }
+	if err := registry.Execute("readonly", ctx); err != nil { t.Fatalf("readonly nested array: %v", err) }
+	if array.Access() != object.ReadOnly { t.Fatalf("nested array access = %v; want ReadOnly", array.Access()) }
+	beforePut := []object.Object{arrayB, integer(0), integer(99)}
+	for _, operand := range beforePut { if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
+	beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+	if err := registry.Execute("put", ctx); err == nil { t.Fatal("put through second alias unexpectedly modified ReadOnly nested array") }
+	if !reflect.DeepEqual(ctx.OperandStack.values, beforeStack) { t.Fatalf("failed alias put changed operands: before=%#v after=%#v", beforeStack, ctx.OperandStack.values) }
+	if got, err := array.Get(0); err != nil || got.Value != int64(21) { t.Fatalf("failed alias put changed nested array: %#v err=%v", got, err) }
+
+	// A separately restricted child dictionary also blocks writes through its other alias.
+	if err := ctx.OperandStack.Push(childA); err != nil { t.Fatal(err) }
+	if err := registry.Execute("readonly", ctx); err != nil { t.Fatalf("readonly nested dictionary: %v", err) }
+	if err := ctx.OperandStack.Push(childB); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(key("nested")); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(integer(100)); err != nil { t.Fatal(err) }
+	beforeChildPut := append([]object.Object(nil), ctx.OperandStack.values...)
+	if err := registry.Execute("put", ctx); err == nil { t.Fatal("put through second child alias unexpectedly succeeded") }
+	if !reflect.DeepEqual(ctx.OperandStack.values, beforeChildPut) { t.Fatalf("failed child alias put changed operands: before=%#v after=%#v", beforeChildPut, ctx.OperandStack.values) }
+	if got, found, err := child.Get(key("nested")); err != nil || !found || got.Value != int64(12) { t.Fatalf("failed child alias put changed nested dictionary: %#v found=%v err=%v", got, found, err) }
+}
