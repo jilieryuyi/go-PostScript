@@ -21,9 +21,9 @@ CI #2510/#2512 (pre- and post-CRLF fix) exposes several deterministic Parser tes
 
 - [x] Inspect CI #2510/#2512 and locate source-span/cursor expectation defects.
 - [x] Archive plan before implementation.
-- [ ] Fix initial token spans and monotonic composite source positions.
-- [ ] Fix EOF preflight cursor expectations and negative-offset diagnostic expectation.
-- [ ] Update plan/status/log and inspect next CI.
+- [x] Added zero-width End positions to the initial integer fixtures; corrected adjacent-composite columns, configured-depth closing-token offsets, and failure-rollback EOF coordinates.
+- [x] Updated non-final EOF cursor expectations to reflect preflight rejection before parsing; aligned negative-offset case with the actual range-validation diagnostic.
+- [x] Updated development plan/status/log; CI is triggered by the new Parser test commit.
 
 ## Acceptance
 
