@@ -5856,3 +5856,14 @@
 - [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-nonmonotonic-data-offsets-increment-653.md.
 - Test commit: 5a7b7b9615cbb1c7a82b2d49741c4c3ca6780d1b.
+
+## 2026-12-19 — BOS mixed empty and populated character data increment 654
+- [x] Added four BOS encoding variants with multiple zero-length values and non-empty name/string ranges.
+- [x] Verified empty-value offsets are ignored and the earliest non-empty range defines the character-data boundary.
+- [x] Verified shared contiguous character-data storage yields the expected distinct name/string values.
+- [x] Checked record/top-level counts, token span, EOF, and parity between All() and repeated Next().
+- [x] No production changes or additional test files; test remains in lexer/lexer_test.go.
+- [ ] Local gofmt and Go tests were not run; no pass is claimed.
+- [x] CI lookup returned no workflow runs for the test commit; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-mixed-empty-populated-data-increment-654.md.
+- Test commit: c1580f4982e7ecaff3651193275eabd0ab889cf3.
