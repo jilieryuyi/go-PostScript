@@ -4283,3 +4283,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Corrected five nested/shared BOS Type 3 name fixtures in `parser/parser_test.go`: set `type3[0] |= 0x80` to encode executability and leave `type3[1]` as the required zero subsidiary Tag byte.
 - [x] Existing resolver call ordering and AST expectations are unchanged. No production code change and no new test file.
 - [ ] Focused/full Parser tests and CI verification remain pending; no pass is claimed.
+
+
+## Increment 1071 — BOS character-data end-to-end fixture offsets
+- <badge color="success">Code and fixture corrections complete</badge> Historical CI #3155 identified malformed test inputs, not a confirmed production decoder defect.
+- [x] Added `bosParserSource` in existing `parser/parser_test.go` to encode the total BOS size (header + payload) using the selected token encoding's byte order.
+- [x] Corrected payload-relative character offsets in shared-storage, mixed-range, mixed-empty/non-empty, and identical/contained/reverse-range fixtures.
+- [x] Migrated related composite, empty-character, shared-storage, mixed-range, cross-type-alias, and range-alias fixtures to the shared source builder.
+- [x] Kept all changes in the existing Parser test file; no production code changes and no new test files.
+- [ ] Focused/full Parser tests and CI verification pending. The current CI runner backlog has not produced a fresh test result; no pass is claimed.
+- Code commit: `87f93554017991dd9c496a7144fc730ed0ada7b7`.
+- Plan archive: `docs/plans/2026-12-20-parser-bos-character-data-fixtures-increment-1071.md`.
