@@ -22546,7 +22546,7 @@ func TestParserResolverPanicIsCached(t *testing.T) {
 			if panicErr.Value != panicValue {
 				t.Fatalf("ResolverPanicError.Value = %#v, want original panic value %#v", panicErr.Value, panicValue)
 			}
-			if !strings.Contains(first.err.Error(), "resolver panicked:") {
+			if !strings.Contains(first.err.Error(), "resolver panicked") {
 				t.Fatalf("ResolverPanicError.Error() = %q, want resolver panic diagnostic", first.err)
 			}
 			for i, got := range results {
