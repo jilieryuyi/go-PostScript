@@ -4947,3 +4947,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `90be26423cdcfe4b444b70c502c8ba081adc9f09`.
 
 - CI snapshot for test commit `90be26423cdcfe4b444b70c502c8ba081adc9f09`: Go CI run `50539241841` is pending with no jobs allocated; Runner Diagnostic run `50539241784` is queued with job `155943054908` not started. Combined status has no checks. Previous increment 1143 Go CI run `50539034351` is now `cancelled`; its Runner Diagnostic run `50539034314` remains queued. No gofmt/test execution evidence is available; both increments remain unverified.
+
+
+## Increment 1145 — Adjacent but non-overlapping []any capacity views
+- [x] Archive the plan before implementation: `docs/plans/2026-12-20-parser-adjacent-any-capacity-views-increment-1145.md`.
+- [x] Add `TestNewKeepsAdjacentZeroLengthAnyCapacityViewsSeparateAcrossRootOrders` to `parser/parser_test.go`; no additional test file.
+- [x] Cover exactly adjacent capacity intervals in both Token discovery orders; assert independent cloned storage, preserved capacity tails, and mutation isolation.
+- [x] Include a true-overlap control case to verify overlapping ranges still share cloned backing.
+- [ ] Run gofmt, focused test, `go test ./...`, race/fuzz/vet, and coverage; execution evidence pending.
+- [ ] Inspect Go CI and Runner Diagnostic results; queued/cancelled jobs are not passes.
+- Test commit: `635776241bd72980f326e24ffdc80c510480d7c3`.
