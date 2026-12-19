@@ -7326,3 +7326,8 @@ A temporary one-time main workflow ran gofmt over all Go files and committed the
 CI logs for Go CI #2858 exposed two invalid concurrent-test iteration forms in `parser/parser_test.go`: a result slice was iterated without an index while the body accessed result fields, and a channel was iterated with two variables (unsupported by Go 1.22). Both forms were corrected in the existing Parser test file. Existing VM accessor and Object Entry comparability issues were found already fixed in later main commits, so no duplicate changes were made.
 
 Parser fix commit: `a2046dcb6eef2c41e2d4170d3943c730b775cf95`. A separate subsequent Object test cleanup is at `dd82945c2a0309af529c3a5067456f436e7245dc`. Go CI #2864 still reports gofmt failure and skipped the main test step; exact file list is not yet available. The previous CI run also showed independent lexer behavior failures and parser coverage below the required 100% gate. Local Go tests were not run; no pass claim is made.
+
+
+## 2026-12-19 — Increment 938: CI formatting and package compile repair
+
+Fixed the VM test's invalid two-value assignment from a slice element and the Object test's undefined `view` variable. A temporary one-shot workflow ran repository-wide gofmt; it reported that the source tree was already formatted after those source fixes, and the temporary workflow was removed immediately. Go CI #2869 confirmed the formatting gate passes. Package tests, race, and 100% lexer/parser coverage still fail, so parser/lexer semantic and fixture issues remain active follow-up work. Fix commits: `623d14545d213468b0f7cd7aeddb6c1c66759b13`, `23abe4219b73da7e9bcef641c970dd8e06144932`.
