@@ -34112,3 +34112,54 @@ func TestParserValidationHelperContracts(t *testing.T) {
 	})
 }
 
+
+
+// TestParsePreservesCommentAndMixedNewlinePositions verifies that PostScript
+// line comments ending in CR, LF, and CRLF do not disturb subsequent token
+// spans, AST preservation, or the EOF location after a trailing comment.
+func TestParsePreservesCommentAndMixedNewlinePositions(t *testing.T) {
+	source := []byte("1% first comment\\r2% second comment\\n3% third comment\\r\\n4% trailing comment")
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatalf("Lexer.All() error = %v", err)
+	}
+
+	want := []struct {
+		kind       lexer.Kind
+		value      any
+		start, end lexer.Position
+	}{
+		{lexer.Integer, int64(1), lexer.Position{Offset: 0, Line: 1, Column: 1}, lexer.Position{Offset: 1, Line: 1, Column: 2}},
+		{lexer.Integer, int64(2), lexer.Position{Offset: 17, Line: 2, Column: 1}, lexer.Position{Offset: 18, Line: 2, Column: 2}},
+		{lexer.Integer, int64(3), lexer.Position{Offset: 35, Line: 3, Column: 1}, lexer.Position{Offset: 36, Line: 3, Column: 2}},
+		{lexer.Integer, int64(4), lexer.Position{Offset: 53, Line: 4, Column: 1}, lexer.Position{Offset: 54, Line: 4, Column: 2}},
+		{lexer.EOF, nil, lexer.Position{Offset: 72, Line: 4, Column: 20}, lexer.Position{Offset: 72, Line: 4, Column: 20}},
+	}
+	if len(tokens) != len(want) {
+		t.Fatalf("Lexer.All() returned %d tokens, want %d: %#v", len(tokens), len(want), tokens)
+	}
+	for i, expected := range want {
+		got := tokens[i]
+		if got.Kind != expected.kind || !reflect.DeepEqual(got.Value, expected.value) ||
+			got.Start != expected.start || got.End != expected.end {
+			t.Errorf("lexer token %d = %#v, want kind=%s value=%#v span=%+v..%+v",
+				i, got, expected.kind, expected.value, expected.start, expected.end)
+		}
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parser rejected comment/mixed-newline stream: %v", err)
+	}
+	if program == nil || len(program.Nodes) != len(want)-1 {
+		t.Fatalf("Parse() program = %#v, want %d AST nodes", program, len(want)-1)
+	}
+	for i, expected := range want[:len(want)-1] {
+		got := program.Nodes[i].Token
+		if got.Kind != expected.kind || !reflect.DeepEqual(got.Value, expected.value) ||
+			got.Start != expected.start || got.End != expected.end {
+			t.Errorf("AST token %d = %#v, want kind=%s value=%#v span=%+v..%+v",
+				i, got, expected.kind, expected.value, expected.start, expected.end)
+		}
+	}
+}
