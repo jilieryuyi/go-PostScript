@@ -325,3 +325,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed through the current GitHub connection.
 - [ ] Record CI outcome after the commit triggers workflows.
 - Plan archive: docs/plans/2026-12-19-vm-operator-registry-missing-stack-preflight-increment-543.md.
+
+- Increment 543 CI follow-up: No Go CI or Runner Diagnostic workflow run was associated with commit dfd6dd41fa0689799520f7190ac54509c635ac61 when checked. The newest visible runs, 50421433849 and 50421433855, belong to earlier commit b0a833145dc7920b7aba047767c3b1df6f755ee9 and both failed without exposing test output; they are not results for Increment 543.
