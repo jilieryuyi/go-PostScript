@@ -16358,15 +16358,11 @@ func TestExecuteRollsBackDictionaryScopesDuringOperatorPanic(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var recovered interface{}
-	func() {
-		defer func() { recovered = recover() }()
-		_ = interpreter.Execute(&object.Program{Objects: []object.Object{
-			{Kind: object.OperatorKind, Value: "increment-565-panic-after-dictionary-push"},
-		}})
-	}()
-	if recovered != "increment-565-operator-panic" {
-		t.Fatalf("recovered panic = %v, want original operator panic", recovered)
+	executeErr := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-565-panic-after-dictionary-push"},
+	}})
+	if executeErr == nil || !strings.Contains(executeErr.Error(), "operator panic") {
+		t.Fatalf("Execute error = %v, want recovered operator panic error", executeErr)
 	}
 	if context.DictionaryStack.Len() != len(originalDictionaries) {
 		t.Fatalf("dictionary stack depth after panic = %d, want %d", context.DictionaryStack.Len(), len(originalDictionaries))
@@ -16393,5 +16389,59 @@ func TestExecuteRollsBackDictionaryScopesDuringOperatorPanic(t *testing.T) {
 	}
 	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(565) {
 		t.Fatalf("reused execution result = %#v, %v; want 565", got, err)
+	}
+}
+
+func TestExecuteOperatorCannotContinuePastExecutionBudget(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	firstCalls := 0
+	secondCalls := 0
+	if err := registry.Register("increment-566-consume-remaining-budget", func(active *ExecutionContext) error {
+		firstCalls++
+		if err := active.Tick(); err != nil {
+			t.Fatalf("operator's final permitted Tick: %v", err)
+		}
+		// An extension may accidentally ignore a failed Tick. The VM must
+		// still prevent subsequent program objects from executing.
+		if err := active.Tick(); !errors.Is(err, ErrExecutionLimit) {
+			t.Fatalf("Tick beyond budget = %v, want ErrExecutionLimit", err)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-566-must-not-run-after-budget", func(*ExecutionContext) error {
+		secondCalls++
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-566-consume-remaining-budget"},
+		{Kind: object.OperatorKind, Value: "increment-566-must-not-run-after-budget"},
+	}})
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute error = %v, want ErrExecutionLimit", err)
+	}
+	if firstCalls != 1 || secondCalls != 0 {
+		t.Fatalf("operator calls = first %d, second %d; want 1, 0", firstCalls, secondCalls)
+	}
+	if context.Steps() != 2 || context.RemainingBudget() != 0 {
+		t.Fatalf("budget state = steps %d, remaining %d; want 2, 0", context.Steps(), context.RemainingBudget())
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack retained %d objects", interpreter.ExecutionStack.Len())
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after budget exhaustion")
 	}
 }
