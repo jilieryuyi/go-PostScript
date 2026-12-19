@@ -12,7 +12,7 @@ The current fixture's root references records 1 and 2. Those two records form th
 ## Tasks
 - [x] Inspect `binaryObjectNodeWithResolverBudget` traversal semantics and the current fixture graph.
 - [x] Archive this incremental plan.
-- [ ] Rewire only the existing fixture edges: first branch 1 -> 3 -> 1; second branch 2 -> 4 (malformed integer).
-- [ ] Preserve retry assertions, cycle-closure shape, and test-file grouping.
-- [ ] Update development plan/status/log.
+- [x] Rewire only the existing fixture edges: first branch 1 -> 3 -> 1; second branch 2 -> 4 (malformed integer).
+- [x] Preserve retry assertions, cycle-closure shape, and test-file grouping.
+- [x] Update development plan/status/log.
 - [ ] Observe fresh CI; do not claim test success until a run executes.
