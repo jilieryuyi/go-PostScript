@@ -32674,3 +32674,93 @@ func TestParseEOFPositionFollowsTrailingTrivia(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseEmptyDictionaryTriviaPreservesDelimiterAndRootBoundaries(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		dictionaryRoot int
+		wantRootValues []int64
+	}{
+		{
+			name: "adjacent delimiters",
+			source: "<<>> 9",
+			dictionaryRoot: 0,
+			wantRootValues: []int64{9},
+		},
+		{
+			name: "comment and LF between delimiters",
+			source: "<< % between delimiters\\n >> 9",
+			dictionaryRoot: 0,
+			wantRootValues: []int64{9},
+		},
+		{
+			name: "CRLF between delimiters with surrounding roots",
+			source: "7 <<\\r\\n>>\\r\\n9",
+			dictionaryRoot: 1,
+			wantRootValues: []int64{7, 9},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lexer.All() error = %v", err)
+			}
+			openIndex := -1
+			for i, tok := range tokens {
+				if tok.Kind == lexer.DictionaryStart {
+					openIndex = i
+					break
+				}
+			}
+			if openIndex < 0 {
+				t.Fatal("token stream has no DictionaryStart")
+			}
+
+			p := New(tokens)
+			program, err := p.Parse()
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			wantRoots := len(tt.wantRootValues) + 1
+			if program == nil || len(program.Nodes) != wantRoots {
+				t.Fatalf("top-level nodes = %#v, want %d roots", program, wantRoots)
+			}
+
+			dictionary := program.Nodes[tt.dictionaryRoot]
+			if dictionary.Kind != DictionaryNode || dictionary.Executable || len(dictionary.Children) != 0 {
+				t.Fatalf("dictionary root = %#v, want empty literal DictionaryNode", dictionary)
+			}
+			if dictionary.Token != tokens[openIndex] {
+				t.Errorf("dictionary opening token = %+v, want exact lexer token %+v", dictionary.Token, tokens[openIndex])
+			}
+			if tokens[openIndex].Start.Offset < 0 || tokens[openIndex].End.Offset-tokens[openIndex].Start.Offset != 2 {
+				t.Errorf("dictionary opening span = %+v..%+v, want two-byte << span", tokens[openIndex].Start, tokens[openIndex].End)
+			}
+
+			valueIndex := 0
+			for rootIndex, node := range program.Nodes {
+				if rootIndex == tt.dictionaryRoot {
+					continue
+				}
+				if node.Kind != AtomNode || node.Token.Kind != lexer.Integer {
+					t.Errorf("root %d = %#v, want integer atom", rootIndex, node)
+					continue
+				}
+				if valueIndex >= len(tt.wantRootValues) || node.Token.Value != tt.wantRootValues[valueIndex] {
+					t.Errorf("root %d value = %#v, want %v", rootIndex, node.Token.Value, tt.wantRootValues)
+				}
+				valueIndex++
+			}
+			if valueIndex != len(tt.wantRootValues) {
+				t.Errorf("following/preceding integer roots = %d, want %d", valueIndex, len(tt.wantRootValues))
+			}
+			if p.pos != len(tokens) || p.depth != 0 {
+				t.Errorf("parser state after complete stream = cursor %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+			}
+		})
+	}
+}
