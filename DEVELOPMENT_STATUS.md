@@ -4706,7 +4706,9 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`fe5fb88977db86e18c8579e014cd89704c26e8a6`。
 - 测试提交：`182df370fe46437de17073df4a462f1f85fe3730`。
 - 测试提交：`0e1faa3f208e61886a21e3e73f612f63000f9c39`。
+- 测试提交：`50a4671413c8b9350583b5c9449e4fb4d838d370`。
 - 不修改生产代码；不新增测试文件。
+- [ ] 等待实际 Go 测试执行日志；当前不标记通过。
 - [ ] 等待实际 Go 测试执行日志；当前不标记通过。
 - [ ] 等待实际 Go 测试执行日志；当前不标记通过。
 - [ ] 等待实际 Go 测试执行日志；当前不标记通过。
@@ -4753,11 +4755,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、100% coverage、vet 均无执行证据，不标记通过。
 
 ## Increment 1105 — 不同嵌套深度访问共享 BOS 目标
-- **状态：计划已归档；回归测试待实现**
+- **状态：回归测试已提交；CI 执行待 Runner**
 - [x] 检查共享深层混合结果及不同深度循环路径覆盖。
 - [x] 确认不同嵌套深度访问同一目标时，同索引 miss 后 hit 尚无直接覆盖。
 - [x] 增量计划先行归档：`docs/plans/2026-12-20-parser-shared-target-depth-miss-hit-increment-1105.md`。
-- [ ] 在现有 `parser/parser_test.go` 增加浅层后深层访问共享目标的回归测试。
-- [ ] 验证同索引 miss/hit、AST 结构、Parser 状态及缓存行为。
+- [x] 在现有 `parser/parser_test.go` 增加浅层后深层访问共享目标的回归测试。
+- [x] 验证同索引 miss/hit、AST 结构、Parser 状态及缓存行为。
 - [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
 - 不修改生产代码；不新增测试文件。
