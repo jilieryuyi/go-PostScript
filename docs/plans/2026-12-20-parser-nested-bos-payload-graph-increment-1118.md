@@ -17,7 +17,7 @@ Cover a BOS object record whose opaque `Value` contains a `[]any` payload refere
 - [x] Add focused test to `parser/parser_test.go`.
 - [x] Verify nested snapshot identity, caller-storage detachment, and later BOS AST stability under Resolver mutation.
 - [x] Update plan index, status, and log with commit and CI observations.
-- [ ] Inspect CI jobs/logs; no tests may be marked passed without execution evidence.
+- [x] Inspect CI jobs/logs; no tests may be marked passed without execution evidence.
 
 ## Validation baseline
 - Branch: `main`.
@@ -32,3 +32,7 @@ Cover a BOS object record whose opaque `Value` contains a `[]any` payload refere
 - Also verifies the resolved first root, one Resolver callback, and cached Program identity.
 - Test commit: `d46aba4654919de4f28c40341441f656fc20d127`.
 - No production changes and no new test file.
+## CI observation
+- Go CI run `50533605346` (#3225): pending with an empty Jobs list.
+- Runner Diagnostic run `50533605418` (#2839): queued; validation job `155925406346` has no steps/log URL.
+- No executable test output is available. Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
