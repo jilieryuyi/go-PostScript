@@ -3369,3 +3369,16 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 913 CI observation: Go CI run `50482152721` and Runner Diagnostic run `50482152751` both failed; jobs expose `steps=null` with no test output. This does not establish a code-level test failure. Local Go validation remains unavailable; development continues.
+
+
+## 2026-12-19 — Increment 914: BOS materialization budget boundaries
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-budget-boundaries-increment-914.md`.
+- [x] Added exact-boundary regression: node `1,048,576` succeeds; the next node returns the budget SyntaxError and does not increment the counter.
+- [x] Separated orphan atomic-record validation counters from the shared reachable-tree preflight budget; orphan validation is not part of AST expansion.
+- [x] Preserved one shared budget across reachable roots in preflight and one shared budget across roots during final AST construction.
+- [x] Existing compact shared-DAG expansion regression and Resolver preflight protections remain in place.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- [ ] CI outcome pending; no test-pass claim.
+- Status: implementation and exact-boundary regression committed; runtime validation pending.
+- Commits: `e570c0a` (orphan budget isolation), `696c9b0` (exact boundary regression).
