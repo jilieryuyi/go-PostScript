@@ -3392,3 +3392,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] CI #2888 running; #2889 queued.
 - Commits: `407af6f`, `3111483`, `155f39d`.
 - Plans: `docs/plans/2026-12-19-vm-vet-parser-depth-fuzz-increment-946.md`; `docs/plans/2026-12-19-parser-fuzz-eof-fixtures-increment-947.md`.
+
+
+## 2026-12-19 — Increments 948–949
+
+- [x] Increment 948: fixed reverse source offsets in mixed ASCII/BOS fuzz delimiter streams.
+- [x] Increment 949: corrected BOS metadata, reference Length, AST wrapper and ASCII composite span test contracts.
+- [ ] CI #2890 running; #2891 pending.
+- Commits: `3051455`, `29a4e5d`.
+- Plans: `docs/plans/2026-12-19-bos-mixed-ascii-source-order-increment-948.md`; `docs/plans/2026-12-19-bos-metadata-ast-fixtures-increment-949.md`.
