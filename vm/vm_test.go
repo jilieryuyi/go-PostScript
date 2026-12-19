@@ -18194,3 +18194,50 @@ func TestNestedStoppedErrorPropagatesAndInterpreterCanBeReused(t *testing.T) {
 		t.Fatalf("execution stack after interpreter reuse = %d, want 0", got)
 	}
 }
+
+
+func TestInterpreterSuccessfulExecutionRestoresCallerExecutionStack(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(5930)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5931)},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("successful execution: %v", err)
+	}
+
+	if context.ExecutionStack != callerStack {
+		t.Fatal("context execution stack was not restored after successful execution")
+	}
+	if got := callerStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution stack retained %d entries after success", got)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand stack depth = %d, want 1", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(5931) {
+		t.Fatalf("successful execution result = %#v, %v; want 5931", got, peekErr)
+	}
+}
