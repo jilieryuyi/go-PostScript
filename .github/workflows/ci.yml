@@ -160,6 +160,15 @@ jobs:
           echo "parser token fuzz exit code: ${fuzz_status}"
           exit "${fuzz_status}"
 
+      - name: Run go vet
+        if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
+        run: |
+          set +e
+          go vet ./... 2>&1 | tee vet.log
+          vet_status=${PIPESTATUS[0]}
+          echo "go vet exit code: ${vet_status}"
+          exit "${vet_status}"
+
       - name: Upload test and race diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -174,13 +183,4 @@ jobs:
             parser-token-fuzz.log
             vet.log
           if-no-files-found: warn
-
-      - name: Run go vet
-        if: always() && steps.checkout_source.outcome == 'success' && steps.setup_go.outcome == 'success'
-        run: |
-          set +e
-          go vet ./... 2>&1 | tee vet.log
-          vet_status=${PIPESTATUS[0]}
-          echo "go vet exit code: ${vet_status}"
-          exit "${vet_status}"
 
