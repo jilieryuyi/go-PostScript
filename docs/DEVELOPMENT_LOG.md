@@ -7118,3 +7118,9 @@ Archived the plan before implementation. Added `TestDictionaryBOSOperandsResolve
 
 Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local Go runtime. Push workflow lookup for implementation commit `5d64fea2cc91317ea80792b7fbc86bffae035c2d` returned no workflow runs. No test-pass or coverage claim is made.
 
+## 2026-12-19 — Increment 894: Late malformed BOS in dictionary
+
+Archived the increment plan before implementation. Added `TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects` to `parser/parser_test.go`. The test constructs a dictionary with a valid Type 3 encoded system-name BOS operand followed by an unsupported Type 99 BOS operand. It asserts the first operand's Resolver callback occurs exactly once, the malformed operand fails at its own BOS source position without another callback, the Program remains nil, and the dictionary parser rolls cursor/depth back to 0/0. A repeated Parse call must return the identical cached error and leave Resolver history unchanged. No new test file was added.
+
+Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local Go runtime. Push workflow lookup for implementation commit `f276d6bc3e7f48d9a39be373cbe44d2cf6501dd3` returned no workflow runs. No test-pass or coverage claim is made.
+
