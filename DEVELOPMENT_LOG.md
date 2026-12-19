@@ -546,3 +546,12 @@
 - CI inspection pending.
 
 - CI follow-up: Go CI run `50533102928` (#3223) pending with no jobs. Runner Diagnostic `50533102934` (#2837) queued; job `155923853827` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
+
+
+## 2026-12-20 — Increment 1117: Resolver mutation isolation across overlapping BOS tables
+- Reviewed parser snapshot cloning and existing overlapping BOS backing-array / Resolver-mutation tests.
+- Identified the missing combined case: the first BOS Resolver mutates caller-owned backing storage that is also visible through a later BOS token's overlapping object-table view.
+- Archived plan before implementation: `docs/plans/2026-12-20-parser-resolver-mutation-overlapping-bos-snapshot-increment-1117.md`.
+- Added `TestParserResolverMutationOfCallerOverlappingBOSTablesDoesNotChangeLaterSnapshot` to existing `parser/parser_test.go`; verifies internal overlap identity, detachment from caller storage, original later BOS AST value, Resolver call count, and cached Program identity.
+- Test commit: `652c64c78a9afcb90627c5de59bdbcc69e1afa84`. No production changes and no new test file.
+- CI inspection pending.
