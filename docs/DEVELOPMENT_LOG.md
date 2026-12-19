@@ -5622,3 +5622,4 @@
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-binary-object-sequence-truncation-increment-619.md`.
 - Test commit: `e9cf43b51d9318ce9f0c62add13d905e5bff6c22`.
+- [x] CI runs `50437004109` (Go CI) and `50437004103` (Runner Diagnostic) were queued at inspection; no completion or test-pass claim. Local gofmt and Go tests were not executed through this GitHub connection.
