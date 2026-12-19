@@ -18274,3 +18274,102 @@ func TestRepeatedDeepDictionaryFailureKeepsRollbackStateStable(t *testing.T) {
 		t.Fatalf("depth after recovery = %d, want 0", p.depth)
 	}
 }
+
+
+// TestValidNestedCompositeClosureOrdersPreserveTopLevelCursor verifies several
+// legal interleavings of Dictionary, Array, and Procedure delimiters and checks
+// that parsing stops at the exact following top-level object and EOF boundary.
+func TestValidNestedCompositeClosureOrdersPreserveTopLevelCursor(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{
+			name: "dictionary array procedure dictionary",
+			source: "7\r\n<< /a [ { << /x 1 >> } ] >>\n42",
+		},
+		{
+			name: "dictionary procedure array dictionary",
+			source: "7\n<< /a { [ << /x 1 >> ] } >>\r\n42",
+		},
+		{
+			name: "dictionary nested dictionary array procedure",
+			source: "7\r\n<< /a << /b [ { 1 } ] >> >>\n42",
+		},
+		{
+			name: "alternating nested composites",
+			source: "7\n<< /a [ << /b { [ 1 ] } >> ] >>\r\n42",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			p := New(tokens)
+			prefix, err := p.parseObject()
+			if err != nil || prefix.Kind != AtomNode || prefix.Token.Value != int64(7) {
+				t.Fatalf("prefix = (%#v, %v), want integer 7", prefix, err)
+			}
+			composite, err := p.parseObject()
+			if err != nil {
+				t.Fatalf("parse composite: %v", err)
+			}
+			if composite.Kind != DictionaryNode {
+				t.Fatalf("composite kind = %v, want DictionaryNode", composite.Kind)
+			}
+			if len(composite.Children) != 2 {
+				t.Fatalf("dictionary has %d operands, want 2: %#v", len(composite.Children), composite.Children)
+			}
+			following, err := p.parseObject()
+			if err != nil || following.Kind != AtomNode || following.Token.Value != int64(42) {
+				t.Fatalf("following object = (%#v, %v), want integer 42", following, err)
+			}
+			if p.pos != len(tokens)-1 {
+				t.Fatalf("cursor after final object = %d, want EOF index %d", p.pos, len(tokens)-1)
+			}
+			if eof, ok := p.current(); !ok || eof.Kind != lexer.EOF {
+				t.Fatalf("current token = %#v, %v; want EOF", eof, ok)
+			}
+			if p.depth != 0 {
+				t.Fatalf("depth after successful sequence = %d, want 0", p.depth)
+			}
+		})
+	}
+}
+
+// TestNestedCompositeEOFAfterClosedChildrenReportsOuterBoundary verifies that
+// fully closed inner composites do not hide a missing outer Dictionary closer.
+func TestNestedCompositeEOFAfterClosedChildrenReportsOuterBoundary(t *testing.T) {
+	source := "5\r\n<< /a [ { << /x 1 >> } ]"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lex source: %v", err)
+	}
+	p := New(tokens)
+	if prefix, err := p.parseObject(); err != nil || prefix.Kind != AtomNode || prefix.Token.Value != int64(5) {
+		t.Fatalf("prefix = (%#v, %v), want integer 5", prefix, err)
+	}
+	entry := p.pos
+	wantPosition := tokens[len(tokens)-1].Start
+	for attempt := 1; attempt <= 2; attempt++ {
+		node, parseErr := p.parseObject()
+		if node.Kind != 0 {
+			t.Errorf("attempt %d returned partial node %#v, want zero node", attempt, node)
+		}
+		syntaxErr, ok := parseErr.(*SyntaxError)
+		if !ok {
+			t.Fatalf("attempt %d error = %T (%v), want *SyntaxError", attempt, parseErr, parseErr)
+		}
+		if syntaxErr.Message != "unterminated dictionary; expected >>" {
+			t.Errorf("attempt %d message = %q, want unterminated dictionary", attempt, syntaxErr.Message)
+		}
+		if syntaxErr.Position != wantPosition {
+			t.Errorf("attempt %d position = %+v, want EOF %+v", attempt, syntaxErr.Position, wantPosition)
+		}
+		if p.pos != entry || p.depth != 0 {
+			t.Fatalf("attempt %d state = cursor %d depth %d, want %d/0", attempt, p.pos, p.depth, entry)
+		}
+	}
+}
