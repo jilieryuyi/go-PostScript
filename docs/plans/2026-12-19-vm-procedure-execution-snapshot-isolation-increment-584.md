@@ -9,6 +9,6 @@
 - [x] Assert both operand and execution stacks are clean after successful execution.
 - [x] Keep the regression in the existing VM test file; no new test file and no production change without a demonstrated defect.
 - [ ] Local `gofmt`, `go test ./vm`, `go test ./...`, and `go test -race ./vm` remain unexecuted; no pass is claimed.
-- [x] Checked CI status after test commit: `state=pending`, `total_count=0`; no workflow runs or status checks are visible yet.
+- [x] CI checked: Go CI run `50431159429` and Runner Diagnostic run `50431159380` both failed; both job records expose `steps=null` and `logs_url=null`. No Go test output or actionable root cause is available; CI failure does not block continued development.
 
 - Test commit: `3f8fe6646c38c61af4627c4484d384c65ed13d87`.
