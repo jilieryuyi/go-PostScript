@@ -555,3 +555,5 @@
 - Added `TestParserResolverMutationOfCallerOverlappingBOSTablesDoesNotChangeLaterSnapshot` to existing `parser/parser_test.go`; verifies internal overlap identity, detachment from caller storage, original later BOS AST value, Resolver call count, and cached Program identity.
 - Test commit: `652c64c78a9afcb90627c5de59bdbcc69e1afa84`. No production changes and no new test file.
 - CI inspection pending.
+
+- CI follow-up: Go CI run `50533364826` (#3224) pending with no jobs. Runner Diagnostic `50533364842` (#2838) queued; job `155924661102` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
