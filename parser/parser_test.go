@@ -8018,7 +8018,7 @@ func TestCloneTokenValueKeepsDisjointSliceRegionsSeparate(t *testing.T) {
 func TestCloneTokenValueKeepsAdjacentSliceRegionsSeparate(t *testing.T) {
 	t.Run("any slices", func(t *testing.T) {
 		backing := []any{int64(1), int64(2), int64(3), int64(4)}
-		first, second := backing[:2:2], backing[2:4:2]
+		first, second := backing[:2:2], backing[2:4:4]
 		cloned := cloneTokenValue([]any{first, second}).([]any)
 		clonedFirst, clonedSecond := cloned[0].([]any), cloned[1].([]any)
 		clonedFirst[1] = int64(20)
@@ -15033,6 +15033,7 @@ func FuzzParserSequentialCompositeFailureIsolation(f *testing.F) {
 
 		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
 		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		nodeKinds := [...]NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
 		position := func(index int) lexer.Position {
 			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
 		}
@@ -15228,8 +15229,8 @@ func FuzzParserMixedCompositeNestingSuccess(f *testing.F) {
 		outerKind := int(selectors[0] % 3)
 		innerKind := int(selectors[1] % 3)
 		secondKind := int(selectors[2] % 3)
-		leafValue := int64(410 + selectors[3])
-		tailValue := int64(510 + selectors[0])
+		leafValue := int64(410) + int64(selectors[3])
+		tailValue := int64(510) + int64(selectors[0])
 		tokens := []lexer.Token{
 			token(openKinds[outerKind], 0, nil),
 			token(openKinds[innerKind], 1, nil),
@@ -15536,7 +15537,6 @@ func FuzzParserNestedFailureStateConsistency(f *testing.F) {
 
 		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
 		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
-		nodeKinds := [...]NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
 		nesting := 1 + int(selectors[0]%4)
 		failureMode := selectors[5] % 4
 
@@ -15849,7 +15849,7 @@ func FuzzParserSharedCyclicBOSRootsAcrossTokens(f *testing.F) {
 				{Type: 1, Value: leafValue},
 			},
 		}
-		sequence.Objects[3].Length = uint32(secondTag)
+		sequence.Objects[3].Length = uint16(secondTag)
 		mixedBytes := []byte{selectors[0], selectors[1], selectors[2], selectors[3]}
 		mixedPayload := []any{sequence, mixedBytes}
 		tokens := []lexer.Token{
@@ -16355,7 +16355,7 @@ func FuzzBinaryObjectNodeSharedSentinelBooleanAndUnsupportedIsolation(f *testing
 			malformed = lexer.BinaryObject{Type: 4, Value: int64(validValue)}
 			wantMessage = "binary boolean object has invalid payload"
 		case 4:
-			malformed = lexer.BinaryObject{Type: 6, Length: 1, Value: lexer.EncodedSystemName{Index: uint16(selectors[1])}}
+			malformed = lexer.BinaryObject{Type: 6, Length: 1, Value: lexer.EncodedSystemName{Index: uint32(selectors[1])}}
 			wantMessage = "binary name object type 6 has invalid system-name metadata"
 		case 5:
 			malformed = lexer.BinaryObject{Type: 7}
@@ -19001,11 +19001,11 @@ func FuzzParserBOSExpansionInsideASCIIComposite(f *testing.F) {
 			TopLevelCount: 1,
 			Objects: []lexer.BinaryObject{
 				{Type: 9, Length: 1, Executable: bosArrayExecutable, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
-				{Type: 1, Value: int64(700 + selectors[0])},
+				{Type: 1, Value: int64(700) + int64(selectors[0])},
 			},
 		}
 		bosToken := lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: bosStart, End: bosEnd}
-		tailValue := int64(900 + selectors[1])
+		tailValue := int64(900) + int64(selectors[1])
 		tokens := []lexer.Token{
 			token(openKinds[outerIndex], 0, nil),
 			bosToken,
