@@ -15399,16 +15399,15 @@ func FuzzBinaryObjectNodeCycleDepthBoundaryRetryParity(f *testing.F) {
 		end := lexer.Position{Offset: start.Offset + 41, Line: start.Line, Column: start.Column + 41}
 		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}}, // root -> A
-			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // A -> B
+			{Type: 1, Value: value}, // scalar, placed adjacent to A for B's reference span
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}}, // B -> A, scalar
-			{Type: 1, Value: value},
 		}}
 		newPath := func() map[int]bool {
-			return map[int]bool{0: false, 1: false, 2: false, 101: true, 102: false}
+			return map[int]bool{0: false, 1: false, 3: false, 101: true, 102: false}
 		}
 		assertPath := func(t *testing.T, path map[int]bool, label string) {
 			t.Helper()
-			if len(path) != 5 || path[0] || path[1] || path[2] || !path[101] || path[102] {
+			if len(path) != 5 || path[0] || path[1] || path[3] || !path[101] || path[102] {
 				t.Fatalf("%s path = %#v, want caller marks unchanged", label, path)
 			}
 		}
@@ -15468,7 +15467,7 @@ func FuzzBinaryObjectNodeCycleDepthBoundaryRetryParity(f *testing.F) {
 		entries := []entryCase{
 			{index: 0, failDepth: 3, successDepth: 4, assert: assertRootEntry, label: "root"},
 			{index: 1, failDepth: 2, successDepth: 3, assert: assertAEntry, label: "A"},
-			{index: 2, failDepth: 2, successDepth: 3, assert: assertBEntry, label: "B"},
+			{index: 3, failDepth: 2, successDepth: 3, assert: assertBEntry, label: "B"},
 		}
 		if data[0]&1 != 0 {
 			entries[0], entries[2] = entries[2], entries[0]
@@ -15477,7 +15476,7 @@ func FuzzBinaryObjectNodeCycleDepthBoundaryRetryParity(f *testing.F) {
 			path := newPath()
 			_, limitedErr := binaryObjectNode(seq, entry.index, path, 1, start, end, entry.failDepth)
 			if limitedErr == nil || !strings.Contains(limitedErr.Error(), "binary object nesting depth exceeded") ||
-				!strings.Contains(limitedErr.Error(), start.String()) {
+				!strings.Contains(limitedErr.Error(), fmt.Sprintf("at %d:%d", start.Line, start.Column)) {
 				t.Fatalf("%s limited error = %v, want nesting-depth error at %v", entry.label, limitedErr, start)
 			}
 			assertPath(t, path, entry.label+" after depth failure")
