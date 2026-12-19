@@ -8616,3 +8616,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added nil-receiver coverage for `(*SyntaxError).Error` in `parser/parser_test.go`.
 - [ ] Current-main test suite and 100.0% Parser coverage are not yet confirmed.
 
+## Increment 1169 — Hosted-runner backlog
+- Go CI `50544920179` is pending with zero jobs; no current-main tests have executed.
+- 131 legacy diagnostic runs remain queued; this integration cannot cancel them. The manual-only trigger prevents new automatic diagnostic queue entries.
+- Local Go test execution is unavailable due to GitHub DNS resolution failure. Parser coverage remains unverified on current main.
+
