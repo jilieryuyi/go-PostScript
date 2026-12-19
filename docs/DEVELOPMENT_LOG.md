@@ -7421,3 +7421,8 @@ Corrected the arbitrary-token fuzz helper's non-final EOF assumption without rel
 ## 2026-12-19 — Increment 957
 
 Archived a focused plan to repair three early Parser test groups whose synthetic token spans or expectations are inconsistent with the current prevalidation contract. Changes will remain in `parser/parser_test.go`; no new test file or production validation relaxation is planned. Plan: `docs/plans/2026-12-19-parser-prevalidation-fixtures-increment-957.md`.
+
+
+## 2026-12-19 — Increment 956
+
+Added valid zero-width End positions to five shared nested-composite fuzz opener/closer fixture pairs, allowing the tests to reach their intended mismatch, EOF, and malformed-atom branches. Corrected EOF boundary rollback's default cursor expectation to 0 for structural preflight failures. Commit: `8cabe72`; CI pending.
