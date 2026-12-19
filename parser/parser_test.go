@@ -25566,3 +25566,82 @@ func FuzzParserSameStartBOSViewsPreserveEmptyHeadersAndAliases(f *testing.F) {
 		}
 	})
 }
+
+
+// TestCloneTokenValuePreservesCrossTypeAnyBOSCycles verifies that a BOS
+// object can point back into its owning []any graph while overlapping []any
+// views retain their shared detached backing array.
+func TestCloneTokenValuePreservesCrossTypeAnyBOSCycles(t *testing.T) {
+	rootBacking := make([]any, 4)
+	root := rootBacking[:2:4]
+	sequence := &lexer.BinaryObjectSequence{
+		TokenType:      129,
+		TopLevelCount:  1,
+		Objects:        make([]lexer.BinaryObject, 1, 2),
+	}
+	root[0] = sequence
+	alias := rootBacking[0:2:4]
+	root[1] = alias
+	sequence.Objects[0].Value = root
+
+	first := cloneTokenValue(root).([]any)
+	second := cloneTokenValue(root).([]any)
+	firstSequence, ok := first[0].(*lexer.BinaryObjectSequence)
+	if !ok || firstSequence == sequence {
+		t.Fatalf("first cloned sequence = %#v; want detached BOS sequence", first[0])
+	}
+	secondSequence, ok := second[0].(*lexer.BinaryObjectSequence)
+	if !ok || secondSequence == sequence {
+		t.Fatalf("second cloned sequence = %#v; want detached BOS sequence", second[0])
+	}
+	if firstSequence == secondSequence {
+		t.Fatal("independent clone calls share BOS sequence identity")
+	}
+	if len(first) != 2 || cap(first) != 4 {
+		t.Fatalf("first root header = len %d cap %d, want 2/4", len(first), cap(first))
+	}
+	firstAlias, ok := first[1].([]any)
+	if !ok {
+		t.Fatalf("first alias type = %T, want []any", first[1])
+	}
+	secondAlias, ok := second[1].([]any)
+	if !ok {
+		t.Fatalf("second alias type = %T, want []any", second[1])
+	}
+	if len(firstAlias) != 2 || cap(firstAlias) != 4 ||
+		len(secondAlias) != 2 || cap(secondAlias) != 4 {
+		t.Fatalf("alias headers first=%d/%d second=%d/%d; want 2/4",
+			len(firstAlias), cap(firstAlias), len(secondAlias), cap(secondAlias))
+	}
+	if &firstAlias[0] != &first[0] || &secondAlias[0] != &second[0] {
+		t.Fatal("overlapping []any view does not share the cloned root backing")
+	}
+
+	firstBackReference, ok := firstSequence.Objects[0].Value.([]any)
+	if !ok {
+		t.Fatalf("first BOS back-reference type = %T, want []any", firstSequence.Objects[0].Value)
+	}
+	secondBackReference, ok := secondSequence.Objects[0].Value.([]any)
+	if !ok {
+		t.Fatalf("second BOS back-reference type = %T, want []any", secondSequence.Objects[0].Value)
+	}
+	if &firstBackReference[0] != &first[0] || &secondBackReference[0] != &second[0] {
+		t.Fatal("BOS back-reference does not resolve to its cloned root slice")
+	}
+	if &firstBackReference[0] == &secondBackReference[0] ||
+		&firstBackReference[0] == &root[0] {
+		t.Fatal("cross-type graph clones share source or sibling backing storage")
+	}
+
+	marker := "mutated clone"
+	first[0] = marker
+	if firstAlias[0] != marker || firstBackReference[0] != marker {
+		t.Fatal("mutation through cloned root was not visible through aliases and BOS back-reference")
+	}
+	if second[0] == marker || secondAlias[0] == marker || secondBackReference[0] == marker {
+		t.Fatal("mutation leaked into independent clone")
+	}
+	if root[0] != sequence || alias[0] != sequence {
+		t.Fatal("mutation leaked into caller-owned graph")
+	}
+}
