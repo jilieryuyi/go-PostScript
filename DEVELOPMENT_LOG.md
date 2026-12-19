@@ -780,3 +780,5 @@
 - A resolver callback corrupts caller-owned outer/nested tables, container entries, and bytes. Assertions verify detached snapshot identity/data, parse result, exactly one resolver call, and cached Parse behavior.
 - No production code changed. Test commit: `d7e8c09c2c6ef73782ac1454467db190278c40cc`.
 - Formatting and test execution remain unverified until CI runner execution is available.
+
+- CI snapshot for test commit `d7e8c09c2c6ef73782ac1454467db190278c40cc`: Go CI run `50537538247` is pending with no jobs reported; Runner Diagnostic run `50537538291` is queued, job `155937717773` remains queued and has not started. Prior Go CI run `50537247187` for the previous increment was cancelled. No test execution result is available; formatting and tests remain unverified.

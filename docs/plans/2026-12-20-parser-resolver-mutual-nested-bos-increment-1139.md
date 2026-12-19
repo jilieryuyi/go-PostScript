@@ -13,3 +13,5 @@
 - **Test organization:** only append to `parser/parser_test.go`; no new test file.
 - **Production scope:** no production changes unless the regression exposes a defect.
 - **Validation:** record only checks actually executed by CI; queue/cancellation is not a passing test result.
+
+- CI snapshot for test commit `d7e8c09c2c6ef73782ac1454467db190278c40cc`: Go CI run `50537538247` is pending with no jobs reported; Runner Diagnostic run `50537538291` is queued, job `155937717773` remains queued and has not started. Prior Go CI run `50537247187` for the previous increment was cancelled. No test execution result is available; formatting and tests remain unverified.
