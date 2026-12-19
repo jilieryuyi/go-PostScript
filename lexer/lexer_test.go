@@ -7800,7 +7800,7 @@ func TestLexHomogeneousNumberArrayInvalidRepresentationAndEmptyPayload(t *testin
 			t.Fatalf("Next() error = %v, want empty homogeneous array", err)
 		}
 		if token.Kind != HomogeneousNumberArray {
-			t.Errorf("token type = %v, want HomogeneousNumberArray", token.Type)
+			t.Errorf("token type = %v, want HomogeneousNumberArray", token.Kind)
 		}
 		values, ok := token.Value.([]any)
 		if !ok || len(values) != 0 {
