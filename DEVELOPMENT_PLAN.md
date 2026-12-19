@@ -5147,3 +5147,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Continue from concrete failures or `go tool cover -func` output; retain both 100.0% gates.
 - [ ] Complete full runtime validation before claiming tests or coverage pass.
 
+## Increment 1163 — Runner allocation recheck
+- [x] Rechecked pending/queued runs and recent cancelled Go CI runs; cancelled runs expose zero jobs, so no job can be rerun or logged.
+- [x] Confirmed the GitHub integration offers rerun actions but no workflow-dispatch action.
+- [x] Reconfirmed CI retains full tests, race, fuzz, vet, gofmt, and both 100.0% coverage gates.
+- [x] Preserved consolidated Lexer/Parser test files.
+- [ ] Authorized operator dispatch and actual runner logs/profiles.
+- [ ] Resume code/test implementation from reproducible failures or concrete uncovered statements.
+- [ ] Complete all runtime gates before marking validation complete.
+
