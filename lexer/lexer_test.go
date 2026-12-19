@@ -9457,7 +9457,7 @@ func TestLexBinaryObjectSequenceValidMixedObjectTypes(t *testing.T) {
 				bosObject(0, 0, 0, encoding.little),          // null
 				bosObject(1, 0, 42, encoding.little),         // integer
 				bosObject(2, 1, 6, encoding.little),          // fixed-point real: 3
-				bosObject(3, 0xffff, 7, encoding.little),     // system name
+				bosObject(0x80|3, 0xffff, 7, encoding.little), // executable system name
 				bosObject(4, 0, 1, encoding.little),          // true
 				bosObject(5, 0, 0xffffffff, encoding.little), // empty string
 				bosObject(9, 0, 0xffffffff, encoding.little), // empty array
