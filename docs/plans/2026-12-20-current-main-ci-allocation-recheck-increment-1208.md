@@ -29,3 +29,9 @@
 
 ## Next
 Increment 1209: inspect the newest Runner Diagnostic and Go CI queue metadata, identify whether the hosted runner has started, and collect job logs immediately if available. If no runner is allocated, continue a bounded static audit of the Parser composite-delimiter recovery paths while explicitly leaving execution/coverage status unverified.
+
+
+## Post-archive CI recheck
+- The workflow run subsequently moved from Pending with zero jobs to Queued with one allocated `test` job (`155983250807`).
+- The job has not started: `steps=[]`, no completion timestamp, no logs, and no artifacts. This is runner queue allocation, not test execution.
+- Keep validation incomplete until the job starts and produces actual output.
