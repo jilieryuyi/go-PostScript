@@ -35591,8 +35591,8 @@ func TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor(t *te
 }
 
 
-// TestParserConcurrentParseResolverSingleFlight verifies that concurrent
-// callers share one Parse traversal and do not multiply Resolver side effects.
+// TestParserResolverCanParseIndependentParserReentrantly verifies that a
+// Resolver callback may parse a different Parser without blocking either parse.
 func TestParserResolverCanParseIndependentParserReentrantly(t *testing.T) {
 	var callbackOrder []string
 	innerResolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
@@ -35654,6 +35654,8 @@ func TestParserResolverCanParseIndependentParserReentrantly(t *testing.T) {
 	}
 }
 
+// TestParserConcurrentParseResolverSingleFlight verifies that concurrent
+// callers share one Parse traversal and do not multiply Resolver side effects.
 func TestParserConcurrentParseResolverSingleFlight(t *testing.T) {
 	const callers = 64
 	var resolverCalls []uint32
