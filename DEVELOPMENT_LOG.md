@@ -1093,3 +1093,9 @@
 - Plan archived at `docs/plans/2026-12-20-go-ci-runner-backlog-increment-1172.md`.
 - Latest main HEAD and Go CI rechecked: no push workflow/status for HEAD; run `50544920179` still has zero jobs/artifacts.
 - No runtime evidence is available; no source change was made without a reproducible failure or coverage profile. Parser/Lexer test grouping remains intact; full validation remains outstanding.
+
+## Increment 1173 — nil LexError receiver safety
+- Archived plan at `docs/plans/2026-12-20-nil-lexerror-receiver-increment-1173.md`.
+- Implemented nil-safe `LexError.Error` and added a regression assertion to the consolidated Lexer test file.
+- CI run `50545815023` was triggered by the Go source/test commits but remains Pending with no jobs/artifacts. No local tests or formatting were claimed.
+- All runtime validation and coverage gates remain outstanding.
