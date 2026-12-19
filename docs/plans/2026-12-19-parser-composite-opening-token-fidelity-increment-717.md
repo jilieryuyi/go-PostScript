@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 Branch: main
-Status: In progress
+Status: Completed — implementation committed; execution validation pending
 
 ## Objective
 Strengthen the existing arbitrary-token-stream Parser fuzz target to ensure ordinary composite AST nodes preserve the exact opening lexer.Token metadata.
@@ -13,11 +13,11 @@ Strengthen the existing arbitrary-token-stream Parser fuzz target to ensure ordi
 
 ## Work
 - [x] Archive this incremental plan before implementation.
-- [ ] For ordinary array, procedure, and dictionary nodes, locate the corresponding opening token in the parser snapshot by kind and source offset.
-- [ ] Require exact Token equality, including Text, Value, Start, and End.
-- [ ] Exclude BOS-materialized ArrayStart reference nodes, which are synthetic descendants and intentionally carry BOS metadata.
-- [ ] Update development plan, status, and log.
-- [ ] Record actual test/CI status; do not claim unexecuted validation.
+- [x] For ordinary array, procedure, and dictionary nodes, locate the corresponding opening token in the parser snapshot by kind and source offset.
+- [x] Require exact Token equality, including Text, Value, Start, and End.
+- [x] Exclude BOS-materialized ArrayStart reference nodes, which are synthetic descendants and intentionally carry BOS metadata.
+- [x] Updated development plan, status, and log.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet were not executed; no pass is claimed.
 
 ## Constraints
 - Reuse `parser/parser_test.go` and `FuzzParserArbitraryTokenStreams`.
