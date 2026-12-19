@@ -427,7 +427,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added coverage proving dictionary contents already modified by an operator remain visible after temporary dictionary scopes are rolled back on a later error.
 - [x] Tests remain grouped in vm/vm_test.go.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI checked: Runner Diagnostic run #2238 queued for implementation commit `80c2a2dd99baf60d246661413603552ee6fa239c`; result pending.
 - Plan: docs/plans/2026-12-19-vm-dictionary-scope-and-shallow-context-increment-568.md.
 
 ## Increment 569 — dictionary initialization boundaries
@@ -2175,6 +2175,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 789: Adjacent binary token source-position continuity
 - [x] Plan archived at `docs/plans/2026-12-19-parser-adjacent-binary-token-position-increment-789.md`.
-- [ ] Implementation pending: add fuzz coverage to existing `parser/parser_test.go`.
+- [x] Added `FuzzParseSourceAdjacentBinaryTokensPreservePositions` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; no tests claimed as run.
 - [ ] CI outcome pending.
