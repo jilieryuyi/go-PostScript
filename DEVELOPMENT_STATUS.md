@@ -5448,3 +5448,5 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Avoided speculative or duplicate test additions; no source change justified without an actual coverage profile.
 - [ ] gofmt, full tests, race, vet and Lexer/Parser coverage remain unverified.
 - CI remains blocked before job allocation: Go run 50542294870 pending; Runner Diagnostic 50542294853 queued.
+
+- Follow-up: confirmed CI runs still target code commit `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`; later commits were documentation-only and do not match the workflow path filters. No coverage artifacts exist. A local shallow-clone fallback also failed because this environment could not resolve `github.com`; no local Go validation was run.
