@@ -5312,3 +5312,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect runner output when available.
 - Code commit: `35c260111a1b87662a52808f590e2bdd4801ab25`.
 - Status: implementation complete; runtime validation pending.
+
+## Increment 1184 — ExecutionStack.Clear idempotence and reuse
+- [x] Archived plan before implementation: `docs/plans/2026-12-20-execution-stack-clear-reuse-increment-1184.md`.
+- [x] Extended existing `vm/vm_test.go` reference-release test with partially-filled composite-object Clear, zeroed backing slots, repeated Clear, preserved capacity, and Push/Pop reuse.
+- [x] No production code change and no extra test file.
+- [ ] Local formatting, focused VM tests, and full suite remain unexecuted/unverified.
+- [x] Go CI run `50548179767` targets code commit `d377932eb6f9b3cc4b4cfe093d7962dfd756b00d` and is pending.
+- [ ] Inspect hosted runner logs when jobs start.
+- Code commit: `d377932eb6f9b3cc4b4cfe093d7962dfd756b00d`.
+- Status: implementation complete; runtime validation pending.
