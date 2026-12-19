@@ -12399,3 +12399,107 @@ func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
 		}
 	})
 }
+
+
+func TestParseConcurrentCallsShareCachedResultAndError(t *testing.T) {
+	const callers = 32
+
+	runConcurrent := func(p *Parser) []struct {
+		program *Program
+		err     error
+	} {
+		t.Helper()
+		type outcome struct {
+			program *Program
+			err     error
+		}
+		results := make(chan outcome, callers)
+		start := make(chan struct{})
+		var wg sync.WaitGroup
+		wg.Add(callers)
+		for i := 0; i < callers; i++ {
+			go func() {
+				defer wg.Done()
+				<-start
+				program, err := p.Parse()
+				results <- outcome{program: program, err: err}
+			}()
+		}
+		close(start)
+		wg.Wait()
+		close(results)
+		collected := make([]outcome, 0, callers)
+		for result := range results {
+			collected = append(collected, result)
+		}
+		return collected
+	}
+
+	t.Run("successful parse publishes one program", func(t *testing.T) {
+		tokens, err := lexer.New([]byte("[1 {add}] 42")).All()
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := New(tokens)
+		results := runConcurrent(p)
+		if len(results) != callers {
+			t.Fatalf("received %d results, want %d", len(results), callers)
+		}
+		first := results[0].program
+		if first == nil {
+			t.Fatal("concurrent Parse() returned nil program")
+		}
+		if results[0].err != nil {
+			t.Fatalf("concurrent Parse() error = %v, want nil", results[0].err)
+		}
+		for i, result := range results {
+			if result.program != first {
+				t.Errorf("caller %d received Program %p, want shared Program %p", i, result.program, first)
+			}
+			if result.err != nil {
+				t.Errorf("caller %d error = %v, want nil", i, result.err)
+			}
+		}
+		if len(first.Nodes) != 2 || first.Nodes[0].Kind != ArrayNode || first.Nodes[1].Token.Value != int64(42) {
+			t.Fatalf("cached program has unexpected AST: %#v", first)
+		}
+		again, againErr := p.Parse()
+		if again != first || againErr != nil {
+			t.Fatalf("post-concurrency Parse() = (%p, %v), want (%p, nil)", again, againErr, first)
+		}
+	})
+
+	t.Run("failed parse publishes one syntax error", func(t *testing.T) {
+		position := lexer.Position{Offset: 2, Line: 1, Column: 3}
+		tokens := []lexer.Token{
+			{Kind: lexer.Integer, Value: int64(7)},
+			{Kind: lexer.Illegal, Start: position},
+			{Kind: lexer.EOF},
+		}
+		p := New(tokens)
+		results := runConcurrent(p)
+		if len(results) != callers {
+			t.Fatalf("received %d results, want %d", len(results), callers)
+		}
+		firstErr := results[0].err
+		syntaxErr, ok := firstErr.(*SyntaxError)
+		if !ok {
+			t.Fatalf("concurrent Parse() error = %#v, want *SyntaxError", firstErr)
+		}
+		if syntaxErr.Message != "illegal token" || syntaxErr.Position != position {
+			t.Fatalf("cached syntax error = %+v, want illegal token at %+v", syntaxErr, position)
+		}
+		for i, result := range results {
+			if result.program != nil {
+				t.Errorf("caller %d received partial program %#v, want nil", i, result.program)
+			}
+			if result.err != firstErr {
+				t.Errorf("caller %d received error %p, want shared error %p", i, result.err, firstErr)
+			}
+		}
+		again, againErr := p.Parse()
+		if again != nil || againErr != firstErr {
+			t.Fatalf("post-concurrency Parse() = (%p, %p), want (nil, %p)", again, againErr, firstErr)
+		}
+	})
+}
