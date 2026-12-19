@@ -5280,3 +5280,10 @@
 - Added `TestExecuteRejectsOperatorMutationOfExecutionBudgetState` to the existing vm/vm_test.go, verifying budget restoration, preservation of the dispatch tick, execution-stack cleanup, and successful interpreter reuse.
 - No new test file. Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-execution-budget-state-integrity-increment-555.md`.
+
+## 2026-12-19 — Increment 556: interpreter configuration integrity
+- Execute now captures and consistently uses the entry-time Context, Operators, and ExecutionStack references instead of rereading mutable Interpreter fields during dispatch.
+- Callback-time replacement of any of those fields is detected; deferred cleanup restores the original references, and Execute returns `vm: operator modified interpreter configuration`.
+- Added `TestExecuteRestoresInterpreterConfigurationAfterOperatorMutation` to the existing vm/vm_test.go, covering all three replacements, stack cleanup, and successful interpreter reuse. No new test file.
+- Local gofmt and Go tests were not executed through the current GitHub connection; no pass is claimed. CI result pending.
+- Plan: docs/plans/2026-12-19-vm-interpreter-configuration-integrity-increment-556.md.

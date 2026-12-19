@@ -204,6 +204,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	}
 	if program == nil { return fmt.Errorf("vm: nil object program") }
 	context := i.Context
+	operatorRegistry := i.Operators
+	executionStack := i.ExecutionStack
 	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
 	if context.DictionaryStack == nil { return fmt.Errorf("vm: nil dictionary stack") }
 	if err := context.DictionaryStack.validateEntries(); err != nil {
@@ -215,8 +217,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	if context.ExecutionStack == i.ExecutionStack {
 		return fmt.Errorf("vm: interpreter execution stack is already attached to context")
 	}
-	if i.ExecutionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
-	defer i.ExecutionStack.Clear()
+	if executionStack.Len() != 0 { return fmt.Errorf("vm: execution stack is not empty") }
+	defer executionStack.Clear()
 
 	// Preserve stack identities across arbitrary registered operator callbacks.
 	// Dictionary entries are additionally rolled back on failure, because an
@@ -231,6 +233,18 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	dictionariesAtEntry := append([]*object.Dictionary(nil), dictionaryStack.values...)
 	defer func() {
 		integrityChanged := false
+		if i.Context != context {
+			i.Context = context
+			integrityChanged = true
+		}
+		if i.Operators != operatorRegistry {
+			i.Operators = operatorRegistry
+			integrityChanged = true
+		}
+		if i.ExecutionStack != executionStack {
+			i.ExecutionStack = executionStack
+			integrityChanged = true
+		}
 		if context.OperandStack != operandStack {
 			context.OperandStack = operandStack
 			integrityChanged = true
@@ -239,7 +253,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.DictionaryStack = dictionaryStack
 			integrityChanged = true
 		}
-		if context.ExecutionStack != i.ExecutionStack {
+		if context.ExecutionStack != executionStack {
 			integrityChanged = true
 		}
 		context.ExecutionStack = previousExecutionStack
@@ -275,11 +289,14 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 	}()
 
-	context.ExecutionStack = i.ExecutionStack
+	context.ExecutionStack = executionStack
 	executeOperator := func(name string) error {
 		stepsBefore := context.steps
-		err := i.Operators.Execute(name, context)
+		err := operatorRegistry.Execute(name, context)
 		integrityChanged := false
+		if i.Context != context || i.Operators != operatorRegistry || i.ExecutionStack != executionStack {
+			integrityChanged = true
+		}
 		if context.budget != executionBudget {
 			context.budget = executionBudget
 			integrityChanged = true
@@ -304,30 +321,30 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		return nil
 	}
-	if err := pushExecutionObjects(i.ExecutionStack, program.Objects); err != nil {
+	if err := pushExecutionObjects(executionStack, program.Objects); err != nil {
 		return err
 	}
-	for i.ExecutionStack.Len() > 0 {
-		if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != i.ExecutionStack ||
+	for executionStack.Len() > 0 {
+		if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != executionStack ||
 			context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
 			return fmt.Errorf("vm: operator replaced an execution context stack")
 		}
-		current, err := i.ExecutionStack.Pop()
+		current, err := executionStack.Pop()
 		if err != nil { return err }
 		if current.Kind == object.InvalidKind {
 			if marker, ok := current.Value.(*executionMarker); ok {
 				if err := validateExecutionMarker(marker); err != nil { return err }
-				if err := i.Context.Tick(); err != nil { return err }
+				if err := context.Tick(); err != nil { return err }
 				switch marker.kind {
 				case markerRepeat:
 					if marker.remaining > 1 {
 						marker.remaining--
-						if err := i.ExecutionStack.pushProcedureScope(marker); err != nil { return err }
+						if err := executionStack.pushProcedureScope(marker); err != nil { return err }
 					}
 				case markerLoop:
-					if err := i.ExecutionStack.pushProcedureScope(marker); err != nil { return err }
+					if err := executionStack.pushProcedureScope(marker); err != nil { return err }
 				case markerStopped:
-					if err := i.Context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false}); err != nil { return err }
+					if err := context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false}); err != nil { return err }
 				default:
 					return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
 				}
@@ -344,7 +361,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			name, ok := current.Value.(string)
 			if !ok { return fmt.Errorf("vm: executable name has malformed payload %T", current.Value) }
 			key := object.Object{Kind: object.LiteralNameKind, Value: name}
-			resolved, found, err := i.Context.DictionaryStack.Lookup(key)
+			resolved, found, err := context.DictionaryStack.Lookup(key)
 			if err != nil { return err }
 			// Dictionary definitions take precedence over built-ins, matching
 			// PostScript's dictionary-based dynamic name lookup.
@@ -355,24 +372,24 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 					if err := executeOperator(operatorName); err != nil { return err }
 					continue
 				}
-				if err := i.Context.Tick(); err != nil { return err }
-				if err := scheduleObject(i.ExecutionStack, resolved); err != nil { return err }
+				if err := context.Tick(); err != nil { return err }
+				if err := scheduleObject(executionStack, resolved); err != nil { return err }
 				continue
 			}
-			if i.Operators.Has(name) {
+			if operatorRegistry.Has(name) {
 				if err := executeOperator(name); err != nil { return err }
 				continue
 			}
 			return fmt.Errorf("%w: %s", ErrUndefinedName, name)
 		}
-		if err := i.Context.Tick(); err != nil { return err }
+		if err := context.Tick(); err != nil { return err }
 		if current.Kind == object.ArrayKind && current.Executable {
-			if err := scheduleObject(i.ExecutionStack, current); err != nil { return err }
+			if err := scheduleObject(executionStack, current); err != nil { return err }
 			continue
 		}
 		// Procedure syntax constructs an executable procedure object; it does
 		// not invoke it. Invocation is explicit via exec or a resolved name.
-		if err := i.Context.OperandStack.Push(normalizeRuntimeObject(current)); err != nil { return err }
+		if err := context.OperandStack.Push(normalizeRuntimeObject(current)); err != nil { return err }
 	}
 	return nil
 }

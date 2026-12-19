@@ -319,3 +319,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-vm-execution-budget-state-integrity-increment-555.md`.
+
+## Increment 556 — interpreter configuration integrity
+- [x] Execute uses stable entry references for Context, Operators, and ExecutionStack.
+- [x] Callback-time replacement of interpreter dependencies is rejected and original references are restored.
+- [x] Added grouped regression coverage in vm/vm_test.go, including cleanup and interpreter reuse.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-interpreter-configuration-integrity-increment-556.md`.

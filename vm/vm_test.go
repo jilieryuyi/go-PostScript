@@ -15745,3 +15745,76 @@ func TestExecuteRejectsOperatorMutationOfExecutionBudgetState(t *testing.T) {
 		t.Fatalf("budget accounting after reuse = budget %d, steps %d; want %d, 2", context.budget, context.steps, budget)
 	}
 }
+
+// TestExecuteRestoresInterpreterConfigurationAfterOperatorMutation verifies
+// callbacks cannot replace the interpreter context, registry, or execution stack.
+func TestExecuteRestoresInterpreterConfigurationAfterOperatorMutation(t *testing.T) {
+	var interpreter *Interpreter
+	originalRegistry := NewOperatorRegistry()
+	replacementRegistry := NewOperatorRegistry()
+	if err := originalRegistry.Register("increment-556-replace-interpreter-fields", func(context *ExecutionContext) error {
+		replacementContext, err := NewExecutionContext(4, 4, 20)
+		if err != nil {
+			return err
+		}
+		replacementStack, err := NewExecutionStack(4)
+		if err != nil {
+			return err
+		}
+		interpreter.Context = replacementContext
+		interpreter.Operators = replacementRegistry
+		interpreter.ExecutionStack = replacementStack
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := replacementRegistry.Register("increment-556-unexpected", func(*ExecutionContext) error {
+		t.Fatal("replacement operator registry was unexpectedly used")
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(8, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err = NewInterpreter(context, originalRegistry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalExecutionStack := interpreter.ExecutionStack
+	originalContextStack := context.ExecutionStack
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-556-replace-interpreter-fields"},
+		{Kind: object.IntegerKind, Value: int64(556)},
+	}})
+	if err == nil || err.Error() != "vm: operator modified interpreter configuration" {
+		t.Fatalf("Execute error = %v, want interpreter-configuration integrity error", err)
+	}
+	if interpreter.Context != context || interpreter.Operators != originalRegistry || interpreter.ExecutionStack != originalExecutionStack {
+		t.Fatal("interpreter configuration pointers were not restored")
+	}
+	if context.ExecutionStack != originalContextStack {
+		t.Fatal("execution context's previous execution-stack pointer was not restored")
+	}
+	if originalExecutionStack.Len() != 0 {
+		t.Fatalf("original execution stack retained %d objects", originalExecutionStack.Len())
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("original operand stack depth = %d, want 0", context.OperandStack.Len())
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(557)},
+	}}); err != nil {
+		t.Fatalf("reuse interpreter after configuration mutation: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(557) {
+		t.Fatalf("reused interpreter result = %#v, %v; want 557", got, err)
+	}
+	if interpreter.Context != context || interpreter.Operators != originalRegistry || interpreter.ExecutionStack != originalExecutionStack {
+		t.Fatal("interpreter configuration changed during reuse")
+	}
+}
