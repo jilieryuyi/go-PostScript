@@ -6803,3 +6803,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 - [x] Increment 974: preflight only reachable BOS records; correct nested reference-graph fixtures and EOF token contract.
 - [ ] Await current-HEAD CI to determine remaining real Lexer/Object/Parser failures and update plan with fresh evidence.
+
+
+## 2026-12-19 — Increment 975: BOS resolver preflight isolation
+
+- [x] Add a consolidated Parser regression proving a malformed later top-level BOS record is rejected during resolver-free preflight.
+- [x] Assert that an earlier valid encoded-name root does not invoke the caller resolver before all declared roots pass validation.
+- [x] Assert preflight failure preserves Parser cursor and nesting depth.
+- [x] Keep the regression in the existing `parser/parser_test.go`; no new test file.
+- [ ] Run gofmt, focused Parser tests, full tests, race, fuzz, and coverage; execution remains unavailable through the GitHub editing connection.
+- [ ] Inspect current-HEAD Go CI and Runner Diagnostic output; fix actionable code/test failures and update this record.
+- Plan: `docs/plans/2026-12-19-parser-bos-resolver-preflight-isolation-increment-975.md`.
+- Test commit: `2d80c6f39be690297ecb2e2f1570211ec4d1dc41`.
