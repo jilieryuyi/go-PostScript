@@ -26,5 +26,6 @@ Verify that repeated/shared BOS array expansions consume one aggregate node budg
 - Runner Diagnostic #2810 (run `50527946625`) had validation job `155907734569` queued without logs.
 - Test commit: `e6aa7f88cf45bb3699175dcb542ebb09c3b97e8b`.
 - The test diff confirms both the new shared-root transaction case and the corrected cycle-closure expectation.
-- Workflow lookup immediately after the test commit returned no run records; check again after documentation commits.
+- Go CI #3197 (run `50528113251`) is pending and currently has no jobs.
+- Runner Diagnostic #2811 (run `50528113225`) has validation job `155908241921` queued without logs.
 - No local test execution evidence is available; no passing test result is claimed.
