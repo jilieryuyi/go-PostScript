@@ -1213,3 +1213,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production changes and no extra test files.
 - [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-mixed-composite-depth-fuzz-increment-666.md`.
+
+- CI runs 2470/2084 failed with no step metadata or job logs; cause unconfirmed. No local gofmt, focused/full tests, fuzz, race, or coverage run is claimed.
