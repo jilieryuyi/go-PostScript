@@ -31095,9 +31095,9 @@ func TestParseBinaryObjectSequenceChecksDeclaredSizeAgainstSourceSpan(t *testing
 
 func TestParseBinaryObjectSequenceIgnoresUnreachableRecordsDuringPreflight(t *testing.T) {
 	tests := []struct {
-		name           string
-		seq            *lexer.BinaryObjectSequenceData
-		wantResolver   int
+		name         string
+		seq          *lexer.BinaryObjectSequenceData
+		wantResolver int
 	}{
 		{
 			name: "unreachable malformed integer",
