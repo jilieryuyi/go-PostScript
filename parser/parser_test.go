@@ -26198,3 +26198,117 @@ func indexOfRoot(order [4]int) int {
 	}
 	return -1
 }
+
+
+// TestNewAppendIsolationForEmptyPayloadsAndRepeatedBOSRoots verifies that
+// appending to cloned empty payloads is isolated and repeated roots share one
+// cloned BinaryObjectSequence identity within a Parser snapshot.
+func TestNewAppendIsolationForEmptyPayloadsAndRepeatedBOSRoots(t *testing.T) {
+	root := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1}
+	cycle := &lexer.BinaryObjectSequence{TokenType: 129, TopLevelCount: 1}
+	emptyTable := &lexer.BinaryObjectSequence{
+		TokenType: 129, TopLevelCount: 1, Objects: make([]lexer.BinaryObject, 0),
+	}
+	emptyAny := make([]any, 0)
+	emptyBytes := make([]byte, 0)
+	root.Objects = []lexer.BinaryObject{{
+		Type: 1,
+		Value: []any{emptyAny, emptyBytes, cycle, emptyTable, root},
+	}}
+	cycle.Objects = []lexer.BinaryObject{{Type: 1, Value: root}}
+
+	tokenOrders := [][]*lexer.BinaryObjectSequence{
+		{root, cycle, root, emptyTable},
+		{emptyTable, root, cycle, root},
+	}
+	for _, sources := range tokenOrders {
+		tokens := make([]lexer.Token, len(sources))
+		for i, sequence := range sources {
+			tokens[i] = lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence}
+		}
+		p := New(tokens)
+		other := New(tokens)
+
+		clonedRoots := make([]*lexer.BinaryObjectSequence, len(sources))
+		otherRoots := make([]*lexer.BinaryObjectSequence, len(sources))
+		for i := range sources {
+			clonedRoots[i], _ = p.tokens[i].Value.(*lexer.BinaryObjectSequence)
+			otherRoots[i], _ = other.tokens[i].Value.(*lexer.BinaryObjectSequence)
+			if clonedRoots[i] == nil || clonedRoots[i] == sources[i] {
+				t.Fatalf("source order %p: token %d was not detached", sources[0], i)
+			}
+		}
+		var clonedRoot, clonedCycle, clonedEmptyTable *lexer.BinaryObjectSequence
+		for i, source := range sources {
+			switch source {
+			case root:
+				if clonedRoot != nil && clonedRoot != clonedRoots[i] {
+					t.Fatal("repeated root tokens produced distinct clones")
+				}
+				clonedRoot = clonedRoots[i]
+			case cycle:
+				clonedCycle = clonedRoots[i]
+			case emptyTable:
+				clonedEmptyTable = clonedRoots[i]
+			}
+		}
+		if clonedRoot == nil || clonedCycle == nil || clonedEmptyTable == nil {
+			t.Fatal("one or more expected BOS roots were not cloned")
+		}
+		values, ok := clonedRoot.Objects[0].Value.([]any)
+		if !ok || len(values) != 5 {
+			t.Fatalf("cloned root payload = %#v", clonedRoot.Objects[0].Value)
+		}
+		clonedAny, ok := values[0].([]any)
+		if !ok || clonedAny == nil || len(clonedAny) != 0 || cap(clonedAny) != 0 {
+			t.Fatalf("cloned empty []any = %#v", values[0])
+		}
+		clonedBytes, ok := values[1].([]byte)
+		if !ok || clonedBytes == nil || len(clonedBytes) != 0 || cap(clonedBytes) != 0 {
+			t.Fatalf("cloned empty []byte = %#v", values[1])
+		}
+		if values[2] != clonedCycle || values[3] != clonedEmptyTable || values[4] != clonedRoot {
+			t.Fatalf("nested BOS references do not reuse root clones: %#v", values[2:])
+		}
+		if clonedCycle.Objects[0].Value != clonedRoot {
+			t.Fatal("BOS cycle does not close on the shared cloned root")
+		}
+		for i, source := range sources {
+			if source == root && clonedRoots[i] != clonedRoot {
+				t.Fatal("duplicate root token does not share cloned identity")
+			}
+		}
+
+		clonedAny = append(clonedAny, "appended")
+		clonedBytes = append(clonedBytes, 0x7f)
+		clonedEmptyTable.Objects = append(clonedEmptyTable.Objects, lexer.BinaryObject{Type: 1, Value: "appended"})
+		if len(clonedAny) != 1 || clonedAny[0] != "appended" ||
+			len(clonedBytes) != 1 || clonedBytes[0] != 0x7f ||
+			len(clonedEmptyTable.Objects) != 1 {
+			t.Fatal("append did not populate cloned empty payloads")
+		}
+		if len(emptyAny) != 0 || len(emptyBytes) != 0 || len(emptyTable.Objects) != 0 {
+			t.Fatal("append to cloned empty payload mutated source")
+		}
+		for i, source := range sources {
+			if source == root && otherRoots[i] == clonedRoot {
+				t.Fatal("independent Parser reused another Parser's root clone")
+			}
+			if source == emptyTable && (otherRoots[i].Objects == nil || len(otherRoots[i].Objects) != 0) {
+				t.Fatal("append to one Parser's empty BOS table affected another Parser")
+			}
+		}
+		otherRoot := otherRoots[0]
+		for i, source := range sources {
+			if source == root {
+				otherRoot = otherRoots[i]
+				break
+			}
+		}
+		otherValues := otherRoot.Objects[0].Value.([]any)
+		if otherValues[0].([]any) == nil || len(otherValues[0].([]any)) != 0 ||
+			otherValues[1].([]byte) == nil || len(otherValues[1].([]byte)) != 0 {
+			t.Fatal("append to one Parser's empty slices affected another Parser")
+		}
+	}
+}
