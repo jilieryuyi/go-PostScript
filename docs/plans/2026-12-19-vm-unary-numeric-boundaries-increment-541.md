@@ -25,7 +25,7 @@ Lock down integer overflow and floating-point boundary behavior for neg, abs, ce
 - Added NaN and ±Inf rejection/stack-preservation tests for `neg`, `abs`, `ceiling`, `floor`, `round`, and `truncate`.
 - Tests remain in `vm/vm_test.go`.
 - Local gofmt and Go tests have not been executed through this GitHub connection; no pass is claimed.
-- CI result pending.
+- Go CI Run `50421302154` and Runner Diagnostic Run `50421302202` are pending/queued for test commit `82f6138`; both jobs currently have zero steps. Previous CI failures/cancellations in this runner environment have not exposed actual Go test output.
 
 ## Validation policy
 Only executed checks may be marked passed. CI failures do not block continued development.
