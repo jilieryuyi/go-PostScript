@@ -4528,6 +4528,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Refresh main, development records, parser implementation, and existing depth/cycle tests.
 - [x] Identify repeated payload pointer + varying enclosing depth + Resolver preflight suppression as uncovered.
 - [x] Archive plan before test changes: `docs/plans/2026-12-20-parser-reused-cyclic-bos-different-enclosing-depth-increment-1111.md`.
-- [ ] Add regression in existing `parser/parser_test.go`.
-- [ ] Assert first exact-boundary occurrence succeeds internally, second occurrence fails at its BOS source position, Resolver called only once, Program is nil, and Parser cursor/depth roll back.
+- [x] Add regression in existing `parser/parser_test.go`.
+- [x] Assert first exact-boundary occurrence succeeds internally, second occurrence fails at its BOS source position, Resolver called only once, Program is nil, and Parser cursor/depth roll back.
 - [ ] Update status/log and inspect CI jobs/logs; no unexecuted tests may be marked passed.
+- [x] Add `TestParseReusedCyclicBOSPayloadAcrossEnclosingDepths` to existing `parser/parser_test.go`.
+- [x] Verify exact-boundary shallow success, deeper shared-cycle preflight failure, single Resolver callback, nil Program, rollback, and cached error identity.
+- Test commit: `34e25a219c9747291ddd2f069c26c6d237f69786`; no production code changes and no new test file.
+- [x] Inspect post-commit CI metadata: Go CI run `50532096962` (#3218) pending with no jobs.
+- [ ] Obtain focused/full test execution evidence; race, fuzz, coverage, and vet remain unverified.
