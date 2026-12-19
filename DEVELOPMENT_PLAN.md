@@ -2280,3 +2280,21 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-bos-empty-reference-boundary-fuzz-increment-767.md`.
 
 - CI result: Go CI #2595 and Runner Diagnostic #2209 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+### Increment 787 — Binary executable flags, overlapping references, and envelope metadata
+- [x] Archive the plan at `docs/plans/2026-12-19-parser-binary-executable-overlap-metadata-increment-787.md`.
+- [x] Add three fuzz targets to `parser/parser_test.go`; no new test file.
+- [x] Cover Name/String/ImmediatelyEvaluatedName/Array executable semantics and encoded system-name literalness.
+- [x] Cover partially overlapping array references and BOS envelope metadata.
+- [x] Keep production code unchanged.
+- [ ] Runtime validation remains unexecuted; no pass is claimed.
+- [x] CI outcome recorded: Go CI #2581 and Runner Diagnostic #2195 failed without job steps/logs; cause unknown and not attributed to code.
+
+### Increment 788 — End-to-end BOS opaque-payload line-ending positions
+- [x] Archive the plan before implementation at `docs/plans/2026-12-19-parser-bos-opaque-payload-line-positions-increment-788.md`.
+- [ ] Add a bounded fuzz target to the existing `parser/parser_test.go`; no new test file.
+- [ ] Exercise inline binary String payloads containing CR, LF, CRLF, and a CR/LF pair split across the opaque payload boundary.
+- [ ] Verify following-token byte offset, line, column, BOS/root ordering, and AST source spans.
+- [ ] Run gofmt, focused fuzz seeds, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; no unexecuted check may be marked passed.
+- [ ] Record CI outcome; failures do not block independent development.
