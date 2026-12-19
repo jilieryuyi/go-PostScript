@@ -5381,3 +5381,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused VM tests, and the full suite; no local Go checkout/runtime is available through this connection.
 - [x] Inspect CI: Go CI Run `50549065721` (#3294) targets code commit `759f52976c1a04d9636e8473eb4f77d57ec4ab74`; it is Pending with zero jobs and no logs/test output. No pass is claimed.
 - Status: test implementation complete; runtime validation pending; CI unconfirmed.
+
+
+### 2026-12-20 — Increment 1191: execution marker validation and atomic rejection
+- [x] Inspect marker validation and scope scheduling order.
+- [x] Archive `docs/plans/2026-12-20-execution-marker-validation-increment-1191.md` before test changes.
+- [ ] Add invalid-marker table tests (nil, unknown kind, non-positive repeat count, wrong procedure kind) to existing `vm/vm_test.go`.
+- [ ] Assert each rejection preserves pre-existing execution work.
+- [ ] Keep tests consolidated; no new test file.
+- [ ] Run formatting, focused VM tests, and full Go suite when possible.
+- [ ] Inspect CI run/jobs/logs for the code commit.
+- Status: plan archived; test implementation pending.
