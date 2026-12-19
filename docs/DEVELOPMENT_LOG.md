@@ -6024,3 +6024,5 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-mixed-composite-depth-fuzz-increment-666.md`.
 - Test commit: `2cc60c1f7a8ddd1da5b385630204b860b1e3ce4b`.
+
+- Increment 666 CI for commit `2cc60c1f7a8ddd1da5b385630204b860b1e3ce4b`: Go CI run 2470 and Runner Diagnostic run 2084 failed; both exposed no steps/logs, so cause is unconfirmed. Local formatting, focused/full tests, active fuzzing, race testing, and coverage remain unexecuted.
