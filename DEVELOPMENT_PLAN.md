@@ -1058,3 +1058,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
 - CI lookup for test commit `500fcb9063d93cc2b27a7d6878933501bf74c5e9` returned no workflow runs; no pass is claimed and this does not block further development.
 - Plan: `docs/plans/2026-12-19-bos-array-reference-graph-increment-630.md`; test commit `500fcb9063d93cc2b27a7d6878933501bf74c5e9`.
+
+### 2026-12-19 — Increment 631: BOS character-data interval boundaries
+- [x] Archived the plan before implementation; all cases are appended to `lexer/lexer_test.go`.
+- [x] Covered shared Name/String bytes, adjacent intervals, overlapping intervals, and contained intervals.
+- [x] Covered unaligned object/data boundary and character data overlapping an object record.
+- [x] Covered empty String offset disregard; zero-length Name is reserved and remains rejected (Increment 629).
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- CI lookup for test commit `ed2cc3d9754c0eb4a0121d4c45ea4b16f2525215` returned no workflow runs; no pass is claimed and this does not block further development.
+- Plan: `docs/plans/2026-12-19-bos-character-data-intervals-increment-631.md`; test commit `ed2cc3d9754c0eb4a0121d4c45ea4b16f2525215`.
