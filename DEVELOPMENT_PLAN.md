@@ -4858,3 +4858,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - 测试提交：`aaf3d80f46367d7854858c193a4cd855a3b80c33`；比较修正：`881db0b54011fc7486dffcd50a848f596c32424e`。
 
 - CI snapshot for test-fix commit `881db0b54011fc7486dffcd50a848f596c32424e`: Go CI run `50537247187` is pending with no jobs reported; Runner Diagnostic run `50537246966` is queued with job `155936810363` queued and not started. The earlier Go CI run `50537217426` for the initial test commit was cancelled. No Go test execution result is available; formatting and tests are not marked passed.
+
+
+## Increment 1139 — Resolver isolation across mutually recursive nested BOS capacity tails
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-resolver-mutual-nested-bos-increment-1139.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParserResolverMutationOfMutuallyRecursiveNestedBOSCapacityTails`，无新增测试文件。
+- [x] 构造两个互相引用的嵌套 BOS，并通过共享 `[]any` 容器形成回边；嵌套 BOS 的对象引用位于容量尾部。
+- [x] 通过 A/B/C 三个传递重叠对象表容量尾部暴露两个嵌套节点，A 与 C 不直接重叠。
+- [x] Resolver 在第一次解析时修改调用方对象表、嵌套表、容器和字节载荷；测试检查快照仍保持原始循环、共享身份和数据。
+- [x] 检查 resolver 调用次数、解析结果以及 Parse 缓存结果。
+- [x] 无生产代码修改，测试集中于 Parser 测试文件。
+- [ ] gofmt、定向测试和全量测试尚未取得执行结果。
+- [ ] 检查本增量 CI / Runner Diagnostic。
+- 测试提交：`d7e8c09c2c6ef73782ac1454467db190278c40cc`。
