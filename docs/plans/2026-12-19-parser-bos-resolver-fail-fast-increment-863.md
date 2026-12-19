@@ -13,7 +13,7 @@ Specify and regress the fail-fast contract for BOS system-name resolution: once 
 - [x] Construct a mixed Type 3 / Type 6 / Type 3 record sequence, with the second resolver lookup returning false.
 - [x] Assert resolver order includes only the first successful and second failing indices, and never the third.
 - [x] Assert the error identifies the failing object/index and the lexer cursor remains at the BOS payload boundary.
-- [ ] Update cumulative development plan, status, and development log.
+- [x] Update cumulative development plan, status, and development log.
 - [ ] Run formatting/tests if repository execution is available; report actual validation status.
 
 ## Acceptance
