@@ -11081,8 +11081,6 @@ func FuzzBOSReferenceFieldsDoNotPanic(f *testing.F) {
 			length = 0
 		}
 		data := []byte("abcdefgh")
-		payload := bosObject(kind, length, offset, false)
-		payload = append(payload, data...)
 
 		for _, encoding := range []struct {
 			tokenType byte
@@ -11093,6 +11091,8 @@ func FuzzBOSReferenceFieldsDoNotPanic(f *testing.F) {
 			{tokenType: 130},
 			{tokenType: 131, little: true},
 		} {
+			payload := bosObject(kind, length, offset, encoding.little)
+			payload = append(payload, data...)
 			for _, extended := range []bool{false, true} {
 				var source []byte
 				if extended {
