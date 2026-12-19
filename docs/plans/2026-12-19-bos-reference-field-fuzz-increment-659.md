@@ -21,5 +21,5 @@
 - Implementation: `lexer/lexer_test.go`, `FuzzBOSReferenceFieldsDoNotPanic`.
 - Fuzz target exercises the three reference-bearing object kinds, all four BOS encodings, and normal/extended headers with bounded payloads.
 - Test commit: `f81aa815dad8f66556f29835676f576764d81bdb`.
-- CI lookup returned no push workflow runs or status checks; no CI pass is claimed.
+- GitHub Actions ran for the test commit: Go CI (run 2460) and Runner Diagnostic (run 2074) both concluded failure. Job-log retrieval returned 404, so the failure cause could not be confirmed; no CI pass is claimed.
 - Local gofmt, `go test ./lexer`, `go test ./...`, active fuzzing, and coverage were not executed; no pass or coverage result is claimed.
