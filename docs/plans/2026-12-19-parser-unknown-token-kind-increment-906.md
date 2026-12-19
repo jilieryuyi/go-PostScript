@@ -16,12 +16,12 @@ Reject externally constructed Token values whose Kind is outside the lexer's dec
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Unknown token kinds rejected before parsing or Resolver callbacks.
-- [ ] Tests remain grouped in parser/parser_test.go.
+- [x] Unknown token kinds rejected during complete-stream preflight before parsing or Resolver callbacks.
+- [x] Tests remain grouped in parser/parser_test.go; no new test file.
 - [ ] Focused/full Go tests and race tests executed, or explicitly recorded unavailable.
 - [ ] CI outcome recorded without blocking independent work.
 
 ## Completion
-- Production implementation: pending.
-- Regression source: pending.
-- Runtime validation: pending.
+- Production implementation: committed (`50fcdac`).
+- Regression source: committed (`e740ce8`).
+- Runtime validation: pending; no local Go runtime is exposed through the GitHub editing connection.
