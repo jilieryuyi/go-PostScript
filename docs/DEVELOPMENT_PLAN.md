@@ -6720,3 +6720,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reused `vm/vm_test.go`; no production code or new test file.
 - [x] Archived plan and updated status/log.
 - [ ] Fresh CI validation pending; no test pass claimed.
+
+
+### Increment 966 — VM nested repeat fixture stack discipline
+
+- [x] Removed the unintended leading integer from the outer repeat body in `TestNestedRepeatExecutesDynamicExecutableArraysInOrder`.
+- [x] The nested dynamic array now performs two increments per outer iteration, twice, preserving a single accumulator and expected result 4.
+- [x] Test remains in `vm/vm_test.go`; no production change or additional test file.
+- [x] Archived plan and updated status/log.
+- [ ] Fresh CI pending.
