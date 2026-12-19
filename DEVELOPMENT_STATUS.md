@@ -4436,3 +4436,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Increment 1082 Actions：Go CI run `50526068029` pending、暂无 jobs；Runner Diagnostic run `50526067977` 的 validation job `155901873750` queued、暂无日志。测试仍未获得实际执行结果。
 - Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50526068029
 - Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50526067977
+
+
+## Increment 1083 — Parser maximum coordinate delta boundary
+- **状态：回归测试已提交；执行结果待 CI Runner**
+- [x] 新增 `TestParseAcceptsMaximumMonotonicCoordinateDeltas`，使用平台最大非负 `int` 作为字节偏移与行号，验证合法单调坐标差值可被解析器接受。
+- [x] 测试放在既有 `parser/parser_test.go`，未新增测试文件。
+- [x] 增量计划已先行归档：`docs/plans/2026-12-20-parser-coordinate-max-int-boundary-increment-1083.md`。
+- 代码提交：`205e35b31a01e74adac01588a48d2d5d67ff2ec8`。
+- [ ] 尚未取得实际 Go 测试执行结果；不标记通过。
