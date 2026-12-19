@@ -20315,6 +20315,79 @@ func FuzzParserValidCompositeStreamsMatchGeneratedAST(f *testing.F) {
 		if gotObjects != totalObjects {
 			t.Fatalf("recursive AST object count = %d, want %d", gotObjects, totalObjects)
 		}
+
+		// Walk the generated token stream and AST in lockstep. This checks
+		// exact token provenance, source order, matching delimiters, and
+		// complete consumption rather than relying only on aggregate counts.
+		cursor := 0
+		var assertNodeMatches func(Node)
+		assertNodeMatches = func(node Node) {
+			t.Helper()
+			if cursor >= len(tokens)-1 {
+				t.Fatalf("AST contains more nodes than source tokens at cursor %d", cursor)
+			}
+			origin := tokens[cursor]
+			if !reflect.DeepEqual(node.Token, origin) {
+				t.Fatalf("AST token at cursor %d = %#v, want exact source token %#v", cursor, node.Token, origin)
+			}
+			cursor++
+			var closing lexer.Kind
+			switch origin.Kind {
+			case lexer.ArrayStart:
+				closing = lexer.ArrayEnd
+				if node.Kind != ArrayNode || node.Executable {
+					t.Fatalf("array opener produced node kind %v executable=%t", node.Kind, node.Executable)
+				}
+			case lexer.ProcedureStart:
+				closing = lexer.ProcedureEnd
+				if node.Kind != ProcedureNode || !node.Executable {
+					t.Fatalf("procedure opener produced node kind %v executable=%t", node.Kind, node.Executable)
+				}
+			case lexer.DictionaryStart:
+				closing = lexer.DictionaryEnd
+				if node.Kind != DictionaryNode || node.Executable {
+					t.Fatalf("dictionary opener produced node kind %v executable=%t", node.Kind, node.Executable)
+				}
+			default:
+				if node.Kind != AtomNode || len(node.Children) != 0 {
+					t.Fatalf("atomic token %s produced non-atomic AST node %#v", origin.Kind, node)
+				}
+				if !reflect.DeepEqual(node.Token.Value, origin.Value) {
+					t.Fatalf("atomic AST value = %#v, want %#v", node.Token.Value, origin.Value)
+				}
+				return
+			}
+
+			childIndex := 0
+			for {
+				if cursor >= len(tokens) {
+					t.Fatalf("composite %s has no closing token", origin.Kind)
+				}
+				next := tokens[cursor]
+				if next.Kind == closing {
+					cursor++
+					break
+				}
+				if next.Kind == lexer.EOF || next.Kind == lexer.ArrayEnd ||
+					next.Kind == lexer.ProcedureEnd || next.Kind == lexer.DictionaryEnd {
+					t.Fatalf("composite %s encountered mismatched token %s at cursor %d", origin.Kind, next.Kind, cursor)
+				}
+				if childIndex >= len(node.Children) {
+					t.Fatalf("composite %s has extra source child %s at cursor %d", origin.Kind, next.Kind, cursor)
+				}
+				assertNodeMatches(node.Children[childIndex])
+				childIndex++
+			}
+			if childIndex != len(node.Children) {
+				t.Fatalf("composite %s AST has %d children but source has %d", origin.Kind, len(node.Children), childIndex)
+			}
+		}
+		for _, node := range program.Nodes {
+			assertNodeMatches(node)
+		}
+		if cursor != len(tokens)-1 || tokens[cursor].Kind != lexer.EOF {
+			t.Fatalf("AST consumed through token %d of %d; expected terminal EOF at %d", cursor, len(tokens), len(tokens)-1)
+		}
 	})
 }
 
