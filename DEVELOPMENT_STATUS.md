@@ -5703,5 +5703,5 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Added regression checks for metadata snapshot isolation after caller mutation and shared procedure-child backing storage.
 - [x] Kept all related tests in `vm/vm_test.go`; no additional test file.
 - [ ] Local `gofmt`, focused VM tests, and `go test ./...` remain unexecuted; no passing result is claimed.
-- [x] CI inspected: code commit `759f52976c1a04d9636e8473eb4f77d57ec4ab74` has no returned push workflow run/status; prior Go CI Run `50548820325` remains Pending with zero jobs and no logs.
+- [x] CI inspected: Go CI Run `50549065721` (#3294) targets code commit `759f52976c1a04d9636e8473eb4f77d57ec4ab74`; it is Pending with zero jobs and no logs/test output. No pass is claimed.
 - Status: test implementation complete; runtime validation pending; CI unconfirmed.
