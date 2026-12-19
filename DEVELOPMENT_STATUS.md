@@ -2872,3 +2872,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
 - [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 875: BOS in Procedure preserves sibling order
+- [x] Plan archived and completed: `docs/plans/2026-12-19-parser-bos-procedure-resolver-sibling-order-increment-875.md`.
+- [x] Embedded a two-name BOS array inside a source-level Procedure between ordinary ASCII operands.
+- [x] Verified ProcedureNode shape, sibling ordering, and the single-array BOS representation.
+- [x] Verified Type 3/Type 6 AST semantics and Resolver order `[71, 72]`.
+- [x] Confirmed the Procedure node is executable; no test file proliferation.
+- [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
+- Status: implementation complete; runtime validation pending.
