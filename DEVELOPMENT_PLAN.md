@@ -5408,9 +5408,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1193: nested Stopped cleanup preserves the live outer scope
 - [x] Inspect existing nested Repeat/Loop/Stopped integration coverage and identify the missing intermediate-state assertion.
 - [x] Archive `docs/plans/2026-12-20-nested-stopped-cleanup-increment-1193.md` before test changes.
-- [ ] Add an observer inside the outer Stopped body after the inner stop is caught; assert only the outer marker and no discarded inner work remain.
-- [ ] Assert inner true and outer normal-completion false results are preserved in order.
-- [ ] Keep the regression in `vm/vm_test.go`; no new test file.
-- [ ] Run formatting, focused VM tests, and full suite when a Go checkout is available.
-- [ ] Inspect CI run/jobs/logs for the code commit.
-- Status: plan archived; test implementation pending.
+- [x] Add an observer inside the outer Stopped body after the inner stop is caught; assert only the outer marker and no discarded inner work remain.
+- [x] Assert inner true and outer normal-completion false results are preserved in order.
+- [x] Keep the regression in `vm/vm_test.go`; no new test file.
+- [ ] Run formatting, focused VM tests, and full suite; local clone failed because github.com DNS resolution is unavailable.
+- [x] Inspect CI: Go CI Run `50549783697` (#3298) for code commit `847dfe68933994a3e5cff9975bd1aea7ef6b0461` is Pending with zero jobs and no logs.
+- Status: test implementation complete; runtime validation pending; CI unconfirmed.
