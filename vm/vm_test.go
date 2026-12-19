@@ -2871,6 +2871,91 @@ func TestUnaryNumericOperators(t *testing.T) {
 }
 
 
+func TestUnaryIntegerBoundaryOperatorsPreserveExactValues(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, operator := range []string{"ceiling", "floor", "round", "truncate"} {
+		for _, number := range []int64{math.MinInt64, math.MaxInt64} {
+			t.Run(fmt.Sprintf("%s/%d", operator, number), func(t *testing.T) {
+				context, _ := NewExecutionContext(2, 1, 20)
+				_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: number})
+				if err := registry.Execute(operator, context); err != nil {
+					t.Fatalf("%s rejected integer %d: %v", operator, number, err)
+				}
+				got, err := context.OperandStack.Peek(0)
+				if err != nil || got.Kind != object.IntegerKind || got.Value != number {
+					t.Fatalf("%s(%d) = %#v, %v", operator, number, got, err)
+				}
+			})
+		}
+	}
+}
+
+func TestUnaryNegAbsIntegerOverflowPreservesOperand(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, operator := range []string{"neg", "abs"} {
+		context, _ := NewExecutionContext(2, 1, 20)
+		input := object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}
+		_ = context.OperandStack.Push(input)
+		if err := registry.Execute(operator, context); err == nil {
+			t.Errorf("%s accepted MinInt64", operator)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Errorf("%s consumed MinInt64 on overflow", operator)
+		}
+		got, _ := context.OperandStack.Peek(0)
+		if got.Kind != input.Kind || got.Value != input.Value {
+			t.Errorf("%s changed operand on overflow: %#v", operator, got)
+		}
+	}
+}
+
+func TestUnaryRealRoundingAtLargeFiniteBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	values := []float64{math.MaxFloat64, -math.MaxFloat64, 0x1p63, -0x1p63, math.Nextafter(0x1p63, 0), math.Nextafter(-0x1p63, math.Inf(-1))}
+	for _, operator := range []string{"ceiling", "floor", "round", "truncate", "neg", "abs"} {
+		for _, number := range values {
+			t.Run(fmt.Sprintf("%s/%g", operator, number), func(t *testing.T) {
+				context, _ := NewExecutionContext(2, 1, 20)
+				_ = context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: number})
+				if err := registry.Execute(operator, context); err != nil {
+					t.Fatalf("%s(%g) failed: %v", operator, number, err)
+				}
+				got, err := context.OperandStack.Peek(0)
+				if err != nil || got.Kind != object.RealKind {
+					t.Fatalf("%s(%g) = %#v, %v", operator, number, got, err)
+				}
+				result, ok := got.Value.(float64)
+				if !ok || math.IsNaN(result) || math.IsInf(result, 0) {
+					t.Fatalf("%s(%g) produced non-finite result %#v", operator, number, got.Value)
+				}
+			})
+		}
+	}
+}
+
+func TestUnaryNumericOperatorsRejectNonFiniteInputsWithoutMutation(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, operator := range []string{"neg", "abs", "ceiling", "floor", "round", "truncate"} {
+		for _, number := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+			t.Run(fmt.Sprintf("%s/%v", operator, number), func(t *testing.T) {
+				context, _ := NewExecutionContext(2, 1, 20)
+				input := object.Object{Kind: object.RealKind, Value: number}
+				_ = context.OperandStack.Push(input)
+				if err := registry.Execute(operator, context); err == nil {
+					t.Fatalf("%s accepted non-finite input %v", operator, number)
+				}
+				if context.OperandStack.Len() != 1 {
+					t.Fatalf("%s consumed non-finite input", operator)
+				}
+				got, _ := context.OperandStack.Peek(0)
+				if got.Kind != input.Kind {
+					t.Fatalf("%s changed input kind: %#v", operator, got)
+				}
+			})
+		}
+	}
+}
+
 func TestUnaryTrigonometricOperatorsHandleLargeFiniteAngles(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	angles := []float64{math.MaxFloat64, -math.MaxFloat64, 1e300, -1e300}
