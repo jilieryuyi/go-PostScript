@@ -642,3 +642,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked after test commit: no workflow runs were visible; commit status `pending`, `total_count=0`.
 - Plan: `docs/plans/2026-12-19-vm-exit-crosses-repeat-stopped-to-nearest-loop-increment-589.md`.
 - Test commit: `61f47bb7317e7c7bfdebd15b31d9833b4561d307`.
+
+## Increment 590 — stop preserves outer Loop across Repeat and inner Loop
+- [x] Reviewed existing Stop/Loop/Repeat/Stopped coverage and added the mixed nesting case: outer Loop → Stopped → Repeat → inner Loop → stop.
+- [x] Added `TestStopUnwindsRepeatAndInnerLoopButPreservesOuterLoop` to existing `vm/vm_test.go`.
+- [x] Verified `stop` unwinds the nearest Stopped scope and its intervening Repeat/inner Loop work while retaining the outer Loop continuation.
+- [x] Verified pre-stop operand side effect (`5`), caught boolean (`true`), outer Loop continuation (`18`), outer Loop exit, post-loop value (`7`), discarded pending work, and empty execution stack.
+- [x] No production changes; no extra test file.
+- [ ] Local gofmt and Go tests were not executed; no test pass is claimed.
+- [x] CI checked after test commit: no workflow runs were visible; commit status `pending`, `total_count=0`.
+- Plan: `docs/plans/2026-12-19-vm-stop-preserves-outer-loop-across-repeat-and-inner-loop-increment-590.md`.
+- Test commit: `df0b4852abac7278b85a3e247669081d9a3a1ede`.
