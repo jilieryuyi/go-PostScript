@@ -6943,3 +6943,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Move the decode error conversion into the independently testable decodeASCII85Token method; scanASCII85 now delegates after prevalidation and no longer owns an unreachable error branch. Commit: fa3aad785671e89ca01c8c16eadd514393c3a2eb.
 - [x] Test empty input, successful payload decoding, and malformed decoder input with the original LexError source position in lexer/lexer_test.go. Commits: de8c179ee9f7fe3346868431ada91e0b5745a806, e97c52322308cfc60b880b69103dbef3a5e36b3f.
 - [ ] Validate with fresh Go CI; #3142 was associated with the earlier helper commit and remained queued, while the latest follow-up commit has no visible workflow association yet.
+
+
+## 2026-12-20 — Increment 1051: ASCII85 validator branch contract
+
+- [x] Archived plan before implementation: docs/plans/2026-12-20-lexer-ascii85-validator-contract-increment-1051.md.
+- [x] Added TestValidateASCII85Contract in the existing lexer/lexer_test.go. It covers empty input, full/partial tuples, zero shorthand at/inside tuple boundaries, alphabet bounds, full tuple overflow, one-digit suffix, and partial tuple overflow.
+- [x] Error cases assert their specific validator error categories; valid cases require nil errors.
+- Test commit: bb823ec01b4d3338fe3cc380488488724d477045.
+- [ ] CI validation remains pending: Go CI #3145 (50519855924) has no jobs allocated; Runner Diagnostic #2759 (50519855929) remains queued without steps/logs. The latest test commit has no associated workflow run or combined status yet.
