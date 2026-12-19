@@ -3801,6 +3801,6 @@ CI for test commit `46682fd3b14a2e267117d14e3d945a61fb610b33`: Go CI #3084 (`505
 - [x] Reused existing assertions for offending-token position, error text, full rollback, and cached error behavior.
 - [x] No production code change and no new test file.
 - [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
-- [ ] CI for test commit `0bee410a155eede46855f2d1acb1fd2f1c191d47` pending inspection.
+CI for test commit `0bee410a155eede46855f2d1acb1fd2f1c191d47`: Go CI #3086 (`50512574011`) is pending with zero jobs allocated; Runner Diagnostic #2700 (`50512573977`) is queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-nested-mismatch-comments-increment-1020.md`.
 - Test commit: `0bee410a155eede46855f2d1acb1fd2f1c191d47`.
