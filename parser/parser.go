@@ -558,7 +558,9 @@ func (p *Parser) parseObject() (Node, error) {
 		}
 		// Preflight every record without a resolver before allowing
 		// caller-controlled callbacks. This also validates orphan records that
-		// are not reachable from the top-level array.
+		// are not reachable from the top-level array. One shared budget covers
+		// all preflight work so repeated references cannot amplify traversal.
+		preflightNodes := 0
 		for i, obj := range seq.Objects {
 			if obj.Type == 9 {
 				ref, ok := obj.Value.(lexer.BinaryArrayReference)
@@ -573,7 +575,7 @@ func (p *Parser) parseObject() (Node, error) {
 				}
 				continue
 			}
-			if _, err := binaryObjectNodeWithResolver(seq, i, nil, p.depth+2, tok.Start, tok.End, p.maxDepth, nil); err != nil {
+			if _, err := binaryObjectNodeWithResolverBudget(seq, i, nil, p.depth+2, tok.Start, tok.End, p.maxDepth, nil, &preflightNodes); err != nil {
 				return Node{}, err
 			}
 		}
@@ -581,14 +583,15 @@ func (p *Parser) parseObject() (Node, error) {
 		// configured nesting-depth limit and validate cycle-closing paths.
 		preflightPath := make(map[int]bool)
 		for i := 0; i < seq.TopLevelCount; i++ {
-			if _, err := binaryObjectNodeWithResolver(seq, i, preflightPath, p.depth+2, tok.Start, tok.End, p.maxDepth, nil); err != nil {
+			if _, err := binaryObjectNodeWithResolverBudget(seq, i, preflightPath, p.depth+2, tok.Start, tok.End, p.maxDepth, nil, &preflightNodes); err != nil {
 				return Node{}, err
 			}
 		}
 		node := Node{Kind: ArrayNode, Token: tok, Executable: true}
 		path := make(map[int]bool)
+		materializedNodes := 0
 		for i := 0; i < seq.TopLevelCount; i++ {
-			child, err := binaryObjectNodeWithResolver(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth, p.resolver)
+			child, err := binaryObjectNodeWithResolverBudget(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth, p.resolver, &materializedNodes)
 			if err != nil {
 				return Node{}, err
 			}
@@ -828,11 +831,21 @@ func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequence, start, end 
 // binaryObjectNode materializes one object record while retaining the flat
 // sequence in the root token. A recursive array reference is kept as a
 // reference-bearing leaf to avoid infinite AST expansion.
+// maxBinaryMaterializedNodes bounds the AST expansion of one BOS sequence.
+// Shared references are expanded into independent Node values, so a compact
+// DAG can otherwise produce exponentially many nodes even at shallow depth.
+const maxBinaryMaterializedNodes = 1 << 20
+
 func binaryObjectNode(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int) (Node, error) {
 	return binaryObjectNodeWithResolver(seq, index, path, depth, start, end, maxDepth, nil)
 }
 
 func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver) (Node, error) {
+	nodes := 0
+	return binaryObjectNodeWithResolverBudget(seq, index, path, depth, start, end, maxDepth, resolver, &nodes)
+}
+
+func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequence, index int, path map[int]bool, depth int, start, end lexer.Position, maxDepth int, resolver lexer.SystemNameResolver, nodes *int) (Node, error) {
 	syntaxError := func(message string) error {
 		return &SyntaxError{Position: start, Message: message}
 	}
@@ -845,6 +858,13 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 	if index < 0 || index >= len(seq.Objects) {
 		return Node{}, syntaxError("binary object reference is outside sequence")
 	}
+	if nodes == nil {
+		return Node{}, syntaxError("invalid binary object materialization budget")
+	}
+	if *nodes >= maxBinaryMaterializedNodes {
+		return Node{}, syntaxError("binary object materialization node limit exceeded")
+	}
+	*nodes++
 	obj := seq.Objects[index]
 	kind := lexer.Null
 	var arrayReference lexer.BinaryArrayReference
@@ -980,7 +1000,7 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 			}
 		}()
 		for i := 0; i < ref.Length; i++ {
-			child, err := binaryObjectNodeWithResolver(seq, ref.Offset+i, path, depth+1, start, end, maxDepth, resolver)
+			child, err := binaryObjectNodeWithResolverBudget(seq, ref.Offset+i, path, depth+1, start, end, maxDepth, resolver, nodes)
 			if err != nil {
 				return Node{}, err
 			}
