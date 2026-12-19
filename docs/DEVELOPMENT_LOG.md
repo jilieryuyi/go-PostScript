@@ -6121,3 +6121,5 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-cross-token-overlapping-view-fuzz-increment-674.md`.
 - Test commit: `74855a1f00f5df9f3f00d2a1e26bb761d1200cb5`.
+
+- Increment 674 CI for test commit `74855a1f00f5df9f3f00d2a1e26bb761d1200cb5`: Go CI run 50445479480 and Runner Diagnostic run 50445479444 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
