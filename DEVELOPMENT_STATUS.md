@@ -3692,3 +3692,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI: Go CI #3069 (`50510647193`) pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) queued without logs/steps. No test execution output. Earlier runs #3068/#2682 and #3067/#2681 are also stalled.
 - Plan: `docs/plans/2026-12-20-parser-bos-crlf-boundary-increment-1010.md`.
 - Test commits: `25a4963e04080153fcca0f778987d803dbf7d2c0`, `38f1bd135da7372171f64e4afb23876317103377`.
+
+
+
+## Increment 1011 — Mixed synthetic and positioned token AST preservation
+- [x] Added a grouped Parser regression in `parser/parser_test.go` with a positioned integer, two source-less synthetic tokens, another positioned integer, and EOF.
+- [x] Verified successful AST construction preserves node ordering, kinds, values, exact source spans, and zero-valued positions on synthetic tokens.
+- [x] Added a negative case confirming that multiple synthetic tokens do not reset the previous positioned end or mask a later overlapping span.
+- [x] No production change and no new test file.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI: no workflow run returned for final test commit `659b24d6e1fc0cd88c75c934e7757e7639deeda5`. Go CI #3069 (`50510647193`) is still pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) is queued without logs/steps.
+- Plan: `docs/plans/2026-12-20-parser-mixed-synthetic-token-increment-1011.md`.
+- Test commits: `0f519c1ff9a5c9b6fa299b70759e1c30ebcbc453`, `659b24d6e1fc0cd88c75c934e7757e7639deeda5`.
