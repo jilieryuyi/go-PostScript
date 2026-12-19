@@ -17,8 +17,8 @@ Specify the parser's deterministic error precedence when an EOF token is followe
 - [x] Add table-driven precedence cases for unknown token kind and malformed atom payload after EOF.
 - [x] Assert the first EOF location and exact framing error, zero resolver calls, unchanged parser state, and cached error.
 - [x] Keep tests in existing `parser/parser_test.go`; no new test file.
-- [ ] Update plan/status/log and inspect Actions.
-- [ ] Do not claim tests pass without execution logs.
+- [x] Update plan/status/log and inspect Actions.
+- [x] Report test execution as unverified because CI has no runnable jobs/logs; do not claim tests pass.
 
 ## Acceptance criteria
 An earlier EOF framing violation wins over validation errors in trailing tokens; malformed streams cause no resolver side effects or parser-state mutation.
