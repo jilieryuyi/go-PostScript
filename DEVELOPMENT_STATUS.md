@@ -5710,6 +5710,7 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## Increment 1191 — Execution marker validation and atomic rejection
 - [x] Confirmed `validateExecutionMarker` is called before capacity reservation or stack mutation in `pushProcedureScope`.
 - [x] Archived the plan at `docs/plans/2026-12-20-execution-marker-validation-increment-1191.md`.
-- [ ] Add table-driven invalid-marker and stack-preservation coverage to the existing `vm/vm_test.go`.
-- [ ] Local formatting and Go tests pending; no pass is claimed.
-- [ ] CI validation pending.
+- [x] Added table-driven coverage for nil marker, unknown kind, zero/negative repeat count, and non-procedure payload; each case verifies pre-existing execution work is unchanged.
+- [x] Kept all coverage in `vm/vm_test.go`; no new test file.
+- [ ] Local formatting and Go tests remain unexecuted; no pass is claimed.
+- [x] CI lookup for code commit `05d02998c3a5a581dc90198ae7344bd972ccaa6c` returned no workflow run or status; CI unconfirmed.
