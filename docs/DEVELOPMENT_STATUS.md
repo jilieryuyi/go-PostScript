@@ -8066,3 +8066,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Removed that unreachable branch; valid hex bytes are decoded directly after validation (`ad173a9`).
 - [x] Updated tests for valid hex, odd-digit padding, invalid-digit rejection, and stable EOF advancement (`52819a6`).
 - [ ] CI formatting, full suite, and coverage gate pending; no 100% claim yet.
+
+
+### Increment 967 semantic correction
+
+- [x] Form Feed is a comment terminator and whitespace separator, but does not advance the physical line; ordinary and opaque scanning now retain same-line column semantics.
+- [x] Opaque CR sets `pendingCR` only when the next byte is LF; non-LF continuation is counted normally.
+- [x] Updated conflicting test expectations in the existing Lexer test group.
+- [ ] Fresh CI validation pending.
+
+### Increment 968 validation correction
+
+- [x] Removed unreachable scanner-level hex error branch while retaining `hexDecode` helper used by existing tests.
+- [x] Added valid/odd-length/invalid-digit hex scanner cases and EOF advancement coverage.
+- [x] Corrected extra blank line in `lexer/lexer_test.go` reported by gofmt.
+- [ ] Full tests and 100% Lexer/Parser coverage gate pending.
