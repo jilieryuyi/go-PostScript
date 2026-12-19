@@ -2156,3 +2156,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - CI result: Go CI #2583 and Runner Diagnostic #2197 failed. Both jobs returned `steps=null` and `logs_url=null`; no actionable failure details were exposed. CI failure does not block development.
 
 - CI result: Go CI #2583 and Runner Diagnostic #2197 failed; both jobs had `steps=null` and `logs_url=null`, so no actionable diagnostics were available. CI failure does not block development.
+
+
+### Increment 758 — generated composite AST/token-stream correspondence
+- [x] Strengthen valid composite fuzzing with recursive AST/token lockstep validation.
+- [x] Assert exact token provenance including source spans and payload values.
+- [x] Assert ordered children and correctly paired closing delimiters.
+- [x] Assert every generated source object token is consumed once and EOF remains terminal.
+- [x] Keep fuzz coverage in `parser/parser_test.go`; no new test file.
+- [ ] Execute gofmt, fuzz seeds/focused fuzz, parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-generated-ast-token-correspondence-increment-758.md`.
