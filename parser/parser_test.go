@@ -39118,7 +39118,9 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 			{Type: 1, Value: int64(42)},
 		},
 	}
-	nestedWrapper := []any{nested}
+	nestedWrapper := make([]any, 2)
+	nestedWrapper[0] = nested
+	nestedWrapper[1] = nestedWrapper
 	first := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{
@@ -39137,6 +39139,7 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 		}
 		nested.Objects[0].Value = int64(99)
 		nestedWrapper[0] = nil
+		nestedWrapper[1] = nil
 		return "outer-resolved", true
 	})
 	p := NewWithSystemNameResolver([]lexer.Token{
@@ -39154,8 +39157,8 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 		t.Fatalf("second snapshot = %#v, want BOS sequence", p.tokens[1].Value)
 	}
 	nestedPayload, ok := firstSnapshot.Objects[1].Value.([]any)
-	if !ok || len(nestedPayload) != 1 {
-		t.Fatalf("nested payload = %#v, want one-element []any", firstSnapshot.Objects[1].Value)
+	if !ok || len(nestedPayload) != 2 {
+		t.Fatalf("nested payload = %#v, want two-element cyclic []any", firstSnapshot.Objects[1].Value)
 	}
 	nestedSnapshot, ok := nestedPayload[0].(*lexer.BinaryObjectSequenceData)
 	if !ok || nestedSnapshot == nil {
@@ -39178,8 +39181,11 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	if nested.Objects[0].Value != int64(99) {
 		t.Fatalf("Resolver did not mutate caller-owned nested sequence: %#v", nested.Objects[0].Value)
 	}
-	if nestedWrapper[0] != nil {
+	if nestedWrapper[0] != nil || nestedWrapper[1] != nil {
 		t.Fatalf("Resolver did not mutate caller-owned wrapper: %#v", nestedWrapper)
+	}
+	if nestedPayload[1] != nestedPayload {
+		t.Fatal("Parser snapshot did not preserve the nested wrapper's self-cycle")
 	}
 	if nestedPayload[0] != secondSnapshot {
 		t.Fatalf("caller wrapper mutation leaked into Parser snapshot: nested payload = %#v, later token snapshot = %p",
