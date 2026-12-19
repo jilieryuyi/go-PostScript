@@ -11206,10 +11206,12 @@ func TestLexBOSEmptyArrayObjectSequenceHeaderBoundaries(t *testing.T) {
 				if extended {
 					headerName = "extended-header"
 					headerSize = 8
-					source = []byte{encoding.tokenType, 0, 1, 0, 0, 0, 0, 0}
+					source = []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
 					if encoding.little {
+						binary.LittleEndian.PutUint16(source[2:4], 1)
 						binary.LittleEndian.PutUint32(source[4:8], 16)
 					} else {
+						binary.BigEndian.PutUint16(source[2:4], 1)
 						binary.BigEndian.PutUint32(source[4:8], 16)
 					}
 				} else {
@@ -11540,8 +11542,8 @@ func TestLexEveryRadixDigitBoundary(t *testing.T) {
 			if base <= 35 {
 				invalidDigit = digit(base)
 			}
-			invalid := fmt.Sprintf("%d#%02x", base, invalidDigit)
-			wantName := fmt.Sprintf("%d%c", base, invalidDigit)
+			invalid := fmt.Sprintf("%d#%02x%c", base, invalidDigit, invalidDigit)
+			wantName := fmt.Sprintf("%d%c%c", base, invalidDigit, invalidDigit)
 			if numericSyntax(invalid) {
 				t.Fatalf("numericSyntax(%q) = true, want false", invalid)
 			}
