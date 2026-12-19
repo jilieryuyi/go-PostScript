@@ -29,5 +29,5 @@ A checklist item for executed tests is complete only after the command has actua
 - Array/string `copy`: ReadOnly sources copy successfully and the resulting destination is compared with a source snapshot; ExecuteOnly/NoAccess sources reject reads. ReadOnly/ExecuteOnly/NoAccess destinations reject writes, preserve operands, and retain their access mode; ReadOnly contents are checked unchanged.
 - No production changes and no new test files. Tests remain grouped in `vm/vm_test.go`.
 - Local gofmt and Go test commands were not executed in the current environment; no test pass is claimed.
-- Workflow lookup for test commit `115faf31ba2e8259af6c1a94347ef6127646c4c2` returned no associated push runs; no CI pass is claimed.
+- Go CI Runs `50417544318` and `50417567799`, and Runner Diagnostic Runs `50417544333` and `50417567823`, all failed. Job steps and logs were unavailable (`steps=null`, `logs_url=null`); root cause unknown. CI failure does not block further development.
 - Test commits: `e0445e4dbd0f8de6ee11958175d397e36c98a7b5`, `115faf31ba2e8259af6c1a94347ef6127646c4c2`.
