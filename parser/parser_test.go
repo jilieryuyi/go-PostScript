@@ -14229,3 +14229,127 @@ func FuzzBinaryObjectNodeSharedArrayRangeErrorIsolation(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBinaryObjectNodeSharedCycleDepthBoundary isolates the exact depth limit
+// for two roots that enter the same two-node cycle.
+func FuzzBinaryObjectNodeSharedCycleDepthBoundary(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0},
+		{1, 1, 1},
+		{2, 7, 2},
+		{3, 255, 0},
+		{4, 31, 1},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var selectors [3]byte
+		copy(selectors[:], input)
+		startDepth := 1 + int(selectors[1]%8)
+		// The closing reference is visited at startDepth+3. Exercise the
+		// immediately-below, exact, and immediately-above maxDepth values.
+		maxDepth := startDepth + 2 + int(selectors[0]%3)
+		start := lexer.Position{
+			Offset: int(selectors[1]) + 1300,
+			Line:   int(selectors[2]) + 1,
+			Column: int(selectors[0]) + 1,
+		}
+		end := lexer.Position{Offset: start.Offset + 30, Line: start.Line, Column: start.Column + 30}
+		validValue := int64(selectors[1])*256 + int64(selectors[2])
+		seq := &lexer.BinaryObjectSequence{
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+				{Type: 1, Value: validValue},
+			},
+		}
+		path := map[int]bool{77: true, 88: false}
+		assertPath := func(label string) {
+			t.Helper()
+			if len(path) != 2 || !path[77] || path[88] {
+				t.Fatalf("%s path = %#v, want preserved caller marks {77:true, 88:false}", label, path)
+			}
+		}
+		assertDepthError := func(err error, label string) {
+			t.Helper()
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "binary object nesting depth exceeded" {
+				t.Fatalf("%s error = %#v, want binary object nesting depth SyntaxError", label, err)
+			}
+			if syntaxErr.Position != start {
+				t.Fatalf("%s position = %+v, want %+v", label, syntaxErr.Position, start)
+			}
+		}
+		assertCycleTree := func(node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 {
+				t.Fatalf("%s root = %#v, want one child", label, node)
+			}
+			first := node.Children[0]
+			if first.Kind != ArrayNode || len(first.Children) != 1 {
+				t.Fatalf("%s first shared node = %#v, want one child", label, first)
+			}
+			second := first.Children[0]
+			if second.Kind != ArrayNode || len(second.Children) != 1 {
+				t.Fatalf("%s second shared node = %#v, want cycle-closing child", label, second)
+			}
+			closing := second.Children[0]
+			if closing.Kind != ArrayNode || len(closing.Children) != 0 {
+				t.Fatalf("%s cycle closure = %#v, want finite leaf array", label, closing)
+			}
+		}
+		parseRoot := func(root int, label string) (Node, error) {
+			t.Helper()
+			node, err := binaryObjectNode(seq, root, path, startDepth, start, end, maxDepth)
+			assertPath(label)
+			return node, err
+		}
+
+		shouldSucceed := maxDepth >= startDepth+3
+		first, firstErr := parseRoot(0, "first root")
+		second, secondErr := parseRoot(1, "second root")
+		if shouldSucceed {
+			if firstErr != nil || secondErr != nil {
+				t.Fatalf("roots at maxDepth %d should succeed: first=%v second=%v", maxDepth, firstErr, secondErr)
+			}
+			assertCycleTree(first, "first root")
+			assertCycleTree(second, "second root")
+		} else {
+			assertDepthError(firstErr, "first root")
+			assertDepthError(secondErr, "second root")
+			if firstErr.Error() != secondErr.Error() {
+				t.Fatalf("shared-cycle errors differ: %q != %q", firstErr, secondErr)
+			}
+		}
+
+		scalar, scalarErr := binaryObjectNode(seq, 4, path, startDepth, start, end, maxDepth)
+		if scalarErr != nil {
+			t.Fatalf("independent scalar after cycle traversal: %v", scalarErr)
+		}
+		if scalar.Kind != AtomNode || scalar.Token.Kind != lexer.Integer ||
+			scalar.Token.Value != validValue || scalar.Token.Start != start || scalar.Token.End != end {
+			t.Fatalf("independent scalar = %#v, want integer %d", scalar, validValue)
+		}
+		assertPath("after independent scalar")
+
+		retry, retryErr := parseRoot(0, "first root retry")
+		if shouldSucceed {
+			if retryErr != nil {
+				t.Fatalf("successful root retry: %v", retryErr)
+			}
+			assertCycleTree(retry, "first root retry")
+		} else {
+			assertDepthError(retryErr, "first root retry")
+			if retryErr.Error() != firstErr.Error() {
+				t.Fatalf("retry error = %q, want %q", retryErr, firstErr)
+			}
+		}
+	})
+}
