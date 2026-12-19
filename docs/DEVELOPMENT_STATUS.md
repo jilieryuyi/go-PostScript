@@ -6189,3 +6189,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI runs 50418915566 (Go CI) and 50418915814 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-executeonly-execution-boundaries-increment-531.md.
 - Test commit: 6dcd9cdbd91de96bbfbdc317410190e22d20c5f7.
+
+
+## Increment 532 — dictionary access metadata and dictionary-stack boundaries
+- [x] Added TestDictionaryAccessMetadataAndLiveDictionaryStackRestrictions to vm/vm_test.go.
+- [x] maxlength continues to expose capacity metadata for ReadOnly, ExecuteOnly, and NoAccess dictionaries, matching the established array length metadata rule.
+- [x] known and dictionary Get reject NoAccess content access; failed known preserves operands.
+- [x] Existing begin matrix confirms ReadOnly acceptance and ExecuteOnly/NoAccess rejection.
+- [x] A dictionary already on the dictionary stack immediately becomes unreadable to load after tightening to ExecuteOnly or NoAccess.
+- [x] Failed lookup preserves operands and dictionary-stack identity; permission escalation is rejected.
+- [x] No production changes or additional test files.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [x] CI runs 50419181706 (Go CI) and 50419181830 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
+- Plan: docs/plans/2026-12-19-dictionary-access-stack-boundaries-increment-532.md.
+- Test commit: edefad7db298d7c97747881e29fe54ac76848586.
