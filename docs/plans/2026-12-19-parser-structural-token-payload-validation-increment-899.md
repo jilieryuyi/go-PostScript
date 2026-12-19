@@ -16,13 +16,13 @@ The lexer emits EOF and all structural delimiters (array, procedure, dictionary 
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Non-nil payloads on EOF, ArrayStart/End, ProcedureStart/End, DictionaryStart/End return positioned SyntaxError.
-- [ ] Nil payload structural tokens continue to parse.
-- [ ] Error cursor/depth behavior and cached error identity are asserted.
+- [x] Non-nil payloads on EOF, ArrayStart/End, ProcedureStart/End, DictionaryStart/End return positioned SyntaxError.
+- [x] Added a positive parse regression for nil-payload array, procedure, and dictionary delimiters.
+- [x] Asserted cursor/depth rollback and cached error identity for all seven malformed structural token kinds.
 - [ ] gofmt, focused/full Go tests and race tests run when Go runtime is available.
 - [ ] CI result recorded separately; runner failures do not block development.
 
 ## Completion
-- Production implementation: pending.
-- Regression source: pending.
+- Production implementation: **completed**.
+- Regression source: **completed**.
 - Runtime validation: pending; no test-pass claim until actually executed.
