@@ -5752,3 +5752,14 @@
 - [x] CI lookup returned no push workflow runs or status checks for test commit `89717fd5ef83af5a5e91b97ca7eb598fc468f007`.
 - Plan: `docs/plans/2026-12-19-binary-integer-fixed-truncation-increment-643.md`.
 - Test commit: `89717fd5ef83af5a5e91b97ca7eb598fc468f007`.
+
+
+## 2026-12-19 — homogeneous number-array truncation increment 644
+- [x] Added three-byte header truncation tests for token 149.
+- [x] Added 34 incomplete payload cases across big/little-endian 16-/32-bit integer/fixed-point and float32 representations.
+- [x] Added invalid representation and zero-element array cases.
+- [x] Verified little-endian representation fixtures encode the element count little-endian; no production code changes or new test files.
+- [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and coverage were not executed; no pass or coverage figure is claimed.
+- [x] CI lookup returned no push workflow runs or status checks for final test commit `bcb64101dab62ca5a5486d576f0aff0a4844cd71`.
+- Plan: `docs/plans/2026-12-19-homogeneous-array-truncation-increment-644.md`.
+- Test commits: `a6e327a2fbc5360f75ca6b20b0b300127a485671`, `bcb64101dab62ca5a5486d576f0aff0a4844cd71`.
