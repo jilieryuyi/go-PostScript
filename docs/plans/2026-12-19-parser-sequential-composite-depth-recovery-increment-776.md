@@ -8,11 +8,11 @@
 - [x] Construct a fresh Parser after the failure and verify an equivalent within-limit stream parses successfully, proving no depth state leaks between parser instances.
 - [ ] Keep production code unchanged unless a reproducible defect is found.
 - [ ] Run gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; do not claim unexecuted checks passed.
-- [ ] Record Actions results independently; CI failures must not block the next increment.
+- [x] Recorded Actions results independently; Go CI and Runner Diagnostic both failed, with no step details/logs exposed. CI failures do not block the next increment.
 
 ## Completion
 
 - Status: implemented; runtime verification pending.
 - Branch: main.
-- Runtime verification: pending; no local Go execution was available in this workflow.
+- Runtime verification: pending; no local Go execution was available in this workflow. Go CI and Runner Diagnostic both failed; job step details/logs were unavailable.
 - Implementation commit: `518753913edc0fec562407a03c4ec4e07e670497`.
