@@ -7163,3 +7163,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
 - [ ] CI for implementation commit pending.
 - Plan: `docs/plans/2026-12-19-parser-composite-delimiter-mismatch-increment-783.md`.
+
+
+- CI outcome for increment 783 test commit `74c7138f57ae769a740141e504d9d97a4c7a2750`: Go CI failed (run `50460767739`); Runner Diagnostic failed (run `50460767703`). Both job records have `steps: null` and no logs URL. Root cause is not established. Runtime validation remains pending.
