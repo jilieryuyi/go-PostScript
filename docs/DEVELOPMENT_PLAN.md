@@ -6756,3 +6756,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Remove or test duplicate EOF validation paths in `Parser.parse` after confirming the preflight invariant.
 - [ ] Inspect fresh coverage artifact and close remaining Parser statement gaps.
 - [ ] Run complete tests and keep unrelated package failures separately tracked.
+
+## 2026-12-19 — Increment 970
+
+- [x] Add malformed EOF stream contract tests in `parser/parser_test.go`.
+- [x] Assert diagnostics and cached parser failure-state invariants.
+- [ ] CI/coverage confirmation pending.
+- Plan: `docs/plans/2026-12-19-parser-eof-stream-contracts-increment-970.md`.
