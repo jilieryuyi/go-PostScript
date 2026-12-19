@@ -1630,3 +1630,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-ast-source-order-increment-712.md`.
 - Test commit: `9e3d3f5e7d424eea482836e5282e27d53cce6443`.
+
+
+## Increment 713 — Arbitrary token stream array AST shape invariants
+- [x] Audited existing empty-composite, BOS root/reference, and homogeneous-array focused tests; avoided duplicates.
+- [x] Fuzz AST validator checks BOS root child count against `TopLevelCount`.
+- [x] BOS array-reference child count is checked against reference length.
+- [x] Homogeneous-array child count is checked against payload length, and children must be numeric Integer/Real AtomNodes.
+- [x] Empty arrays remain valid; no production changes or new test file.
+- [ ] Formatting, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-array-ast-shapes-increment-713.md`.
+- Test commit: `bdcf11e775e6294e6930776667795713391c0413`.
