@@ -17,8 +17,8 @@ Increment 949 changed the composite AST span expectation to the opening delimite
 
 - [x] Inspect CI #2507 and confirm earlier BOS fixture failures are absent while the unused variable blocks Vet.
 - [x] Archive plan before implementation.
-- [ ] Remove stale local and update records.
-- [ ] Inspect CI for latest main.
+- [x] Removed the obsolete `asciiEnd` local after the expected composite span was narrowed to the opening-token span.
+- [x] Updated plan/status/log; CI will run against the new code commit.
 
 ## Acceptance
 
