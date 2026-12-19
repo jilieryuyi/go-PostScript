@@ -23017,3 +23017,130 @@ func FuzzParserNestedCompositeAtomPayloadMatrix(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserNestedUnknownTokenKindRollback verifies that unknown token kinds
+// fail deterministically inside heterogeneous composites and unwind all frames.
+func FuzzParserNestedUnknownTokenKindRollback(f *testing.F) {
+	for _, seed := range [][]byte{
+		{}, {1}, {2, 1}, {3, 2, 1}, {7, 6, 5, 4}, {255, 254, 253, 252},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+		depth := int(byteAt(0)%6) + 1
+		failureLevel := int(byteAt(1) % byte(depth))
+		rotation := int(byteAt(2) % 3)
+		prefixCount := int(byteAt(3) % 4)
+		unknownKind := lexer.Kind(200 + byteAt(4))
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		openTexts := []string{"[", "{", "<<"}
+		tokens := []lexer.Token{
+			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+		}
+		failingRootIndex := len(tokens)
+		for level := 0; level <= failureLevel; level++ {
+			kind := (rotation + level) % len(openKinds)
+			position := lexer.Position{Offset: 100 + level*20, Line: 10 + level, Column: 1 + level}
+			tokens = append(tokens, lexer.Token{Kind: openKinds[kind], Text: openTexts[kind], Start: position, End: position})
+			if level != failureLevel {
+				continue
+			}
+			for i := 0; i < prefixCount; i++ {
+				pos := lexer.Position{Offset: 500 + i, Line: 50 + i, Column: 3}
+				tokens = append(tokens, lexer.Token{Kind: lexer.Integer, Text: fmt.Sprintf("%d", i), Value: int64(i), Start: pos, End: pos})
+			}
+		}
+		badPosition := lexer.Position{Offset: 900, Line: 90, Column: 9}
+		tokens = append(tokens, lexer.Token{Kind: unknownKind, Text: "unknown", Start: badPosition, End: badPosition})
+		eof := lexer.Position{Offset: 1200, Line: 120, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v for unknown token kind %d", program, unknownKind)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		want := fmt.Sprintf("unknown token kind %d", unknownKind)
+		if syntaxErr.Message != want || syntaxErr.Position != badPosition {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, want, badPosition)
+		}
+		if p.pos != failingRootIndex || p.depth != 0 {
+			t.Fatalf("parser state after unknown token = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+	})
+}
+
+// FuzzParserEOFBoundaryRollback covers missing EOF and tokens following EOF.
+func FuzzParserEOFBoundaryRollback(f *testing.F) {
+	for _, seed := range [][]byte{{}, {0}, {1}, {2, 3}, {255, 0, 255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+		position := lexer.Position{Offset: 700, Line: 70, Column: 7}
+		eof := lexer.Position{Offset: 800, Line: 80, Column: 8}
+		valid := lexer.Token{Kind: lexer.Integer, Text: "42", Value: int64(42), Start: position, End: position}
+		mode := byteAt(0) % 2
+		var tokens []lexer.Token
+		wantMessage := ""
+		wantPosition := position
+		wantPos := 1
+		if mode == 0 {
+			// A valid top-level object without the required EOF sentinel.
+			tokens = []lexer.Token{valid}
+			wantMessage = "token stream is missing EOF"
+		} else {
+			// EOF is terminal: any subsequent token is rejected at EOF.
+			tokens = []lexer.Token{{Kind: lexer.EOF, Start: eof, End: eof}, valid}
+			wantMessage = "tokens found after EOF"
+			wantPosition = eof
+			wantPos = 1
+		}
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v for EOF boundary mode %d", program, mode)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		if syntaxErr.Message != wantMessage || syntaxErr.Position != wantPosition {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, wantPosition)
+		}
+		if p.pos != wantPos || p.depth != 0 {
+			t.Fatalf("parser state after EOF boundary error = pos %d depth %d, want %d/0", p.pos, p.depth, wantPos)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+	})
+}
