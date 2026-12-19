@@ -17,9 +17,9 @@ Increment 970 added malformed EOF stream regressions. Continue Parser coverage w
 - [x] Test extended header threshold at count 256.
 - [x] Test total-size below header and exact header-only boundaries.
 - [x] Test exact maximum record count and one-record overflow.
-- [ ] Test source-span matching and mismatch with non-zero offsets.
-- [ ] Update development plan, status, and log.
-- [ ] Inspect CI evidence; do not claim tests ran unless logs show Go test output.
+- [x] Existing source-span matching/mismatch cases were reviewed; no duplicate regression added.
+- [x] Update development plan, status, and log.
+- [x] Inspect CI evidence; format check failure on #2948 skipped normal tests; corrected field alignment in follow-up commit #058f268; new CI run pending.
 
 ## Acceptance
 All matrix cases are grouped in `parser/parser_test.go`, diagnostics match current validator contracts, and changes are committed to `main`. Test execution and coverage remain unverified until supported by actual runner output.
@@ -33,3 +33,8 @@ Added `TestValidateBinarySequenceMetadataHeaderAndRecordBoundaries` to the exist
 
 - [ ] Go test execution and coverage profile pending; no local Go command output is available.
 - CI for the test commit is queued/pending (Go CI #2948, Runner Diagnostic #2562). No test-pass claim.
+
+
+## CI follow-up
+
+Go CI #2948 reported a gofmt check failure before the normal test step, so the test step was skipped. The 100% Lexer/Parser coverage gate passed on the coverage-only run, but that is not a test pass. The field alignment was corrected in commit `058f2687d33d27fb682ea64ad03abaa927b41f56`; fresh CI is pending.
