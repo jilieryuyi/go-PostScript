@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Planned
+- Status: Implemented; runtime validation and CI pending
 - Module: Parser nested composite source positions
 - Motivation: Increments 822–823 cover mixed nesting structure and depth boundaries. Confirm that comments and mixed line endings inside nested composites do not shift the token spans retained in the AST.
 - Scope:
@@ -11,10 +11,10 @@
   - Verify composite opener token spans and selected nested atom spans against source byte offsets and line/column positions.
   - Verify the AST nesting and dictionary key/value ordering remain unchanged by trivia.
 - Acceptance criteria:
-  - [ ] Add one focused nested-trivia/source-span regression to existing Parser tests.
-  - [ ] Verify AST nesting and key/value order.
-  - [ ] Verify exact Start/End positions for nested composite openers and leaf atoms across CRLF/LF comments and tabs.
+  - [x] Add one focused nested-trivia/source-span regression to existing Parser tests.
+  - [x] Verify AST nesting and key/value order.
+  - [x] Verify exact Start/End positions for nested composite openers and leaf atoms across CRLF/LF comments and tabs.
   - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a runnable checkout/runner is available; do not claim unexecuted checks.
-  - [ ] Inspect CI evidence; distinguish empty-step/log infrastructure failures from code test failures; CI failures do not block progress.
+  - [x] Push workflows Go CI #2668 and Runner Diagnostic #2282 were queued for test commit `2f9157c`; results pending. CI does not block progress.
   - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
 - Test organization: keep Parser tests in `parser/parser_test.go`.
