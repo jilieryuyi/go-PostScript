@@ -8,6 +8,7 @@
 - [x] Keep the test in `parser/parser_test.go`; do not add a new test file.
 - [ ] Inspect fresh Go CI #2990 and Runner Diagnostic #2604; distinguish remaining test failures from coverage-only failures.
 - [ ] Re-run current-HEAD CI and confirm Parser statement coverage reaches 100% before marking complete.
+- [x] Keep invalid composite kind and closing-token subtests inside the grouped test function; corrected the initial placement before verification.
 
 ## Evidence
 
@@ -27,3 +28,8 @@ Boundary regression committed in `79ce926`. Go CI #2990 and Runner Diagnostic #2
 
 - `53fe6b51`: extended the same grouped boundary test with invalid composite node-kind and invalid closing-token cases. Both assert a positioned SyntaxError and unchanged cursor/depth.
 - [ ] Current-HEAD Go CI #2993 / Runner Diagnostic #2607 remain pending; no fresh coverage result yet.
+
+
+## Latest correction
+
+- `c31689a0`: moved the two additional composite-guard subtests inside `TestParserInternalEntryPointsRejectInvalidSourceSpans`; the preceding edit had placed them outside the function. The corrected source was fetched back from `main` and the function structure inspected. No local Go test has been run in this environment.
