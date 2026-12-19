@@ -556,3 +556,12 @@ undefinedundefinedundefined
 - Covers multiple valid BOS objects interleaved with ordinary operands before a malformed BOS sequence, plus an unreachable trailing operand.
 - Verifies successful-prefix cursor advancement, failing-token cursor preservation, exact diagnostic position, no partial Program, and cached error stability.
 - Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
+
+
+### Increment 774 — Composite and BOS maximum-depth boundaries
+
+- Added `FuzzParserCompositeDepthBoundaries` to `parser/parser_test.go`.
+- Covers heterogeneous Array, Procedure, and Dictionary nesting at the exact configured depth and one level beyond.
+- Covers BOS child acceptance below the limit and rejection at the limit.
+- Verifies exact diagnostics, outermost cursor rollback, no partial Program, depth restoration, and cached error stability.
+- Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
