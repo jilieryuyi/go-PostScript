@@ -34382,3 +34382,90 @@ func TestParsePreservesFormFeedCommentBoundary(t *testing.T) {
 		}
 	}
 }
+
+
+// TestParsePreservesFormFeedCommentInsideComposite verifies that a Form Feed
+// comment terminator inside an Array does not consume the following operand or
+// disturb the closing delimiter and subsequent top-level roots.
+func TestParsePreservesFormFeedCommentInsideComposite(t *testing.T) {
+	source := []byte("[1% comment\\f2] 3")
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatalf("Lexer.All() error = %v", err)
+	}
+
+	want := []struct {
+		kind       lexer.Kind
+		value      any
+		start, end lexer.Position
+	}{
+		{
+			kind: lexer.ArrayStart,
+			start: lexer.Position{Offset: 0, Line: 1, Column: 1},
+			end:   lexer.Position{Offset: 1, Line: 1, Column: 2},
+		},
+		{
+			kind: lexer.Integer, value: int64(1),
+			start: lexer.Position{Offset: 1, Line: 1, Column: 2},
+			end:   lexer.Position{Offset: 2, Line: 1, Column: 3},
+		},
+		{
+			kind: lexer.Integer, value: int64(2),
+			start: lexer.Position{Offset: 12, Line: 1, Column: 13},
+			end:   lexer.Position{Offset: 13, Line: 1, Column: 14},
+		},
+		{
+			kind: lexer.ArrayEnd,
+			start: lexer.Position{Offset: 13, Line: 1, Column: 14},
+			end:   lexer.Position{Offset: 14, Line: 1, Column: 15},
+		},
+		{
+			kind: lexer.Integer, value: int64(3),
+			start: lexer.Position{Offset: 15, Line: 1, Column: 16},
+			end:   lexer.Position{Offset: 16, Line: 1, Column: 17},
+		},
+		{
+			kind: lexer.EOF,
+			start: lexer.Position{Offset: 16, Line: 1, Column: 17},
+			end:   lexer.Position{Offset: 16, Line: 1, Column: 17},
+		},
+	}
+	if len(tokens) != len(want) {
+		t.Fatalf("Lexer.All() returned %d tokens, want %d: %#v", len(tokens), len(want), tokens)
+	}
+	for i, expected := range want {
+		got := tokens[i]
+		if got.Kind != expected.kind || !reflect.DeepEqual(got.Value, expected.value) ||
+			got.Start != expected.start || got.End != expected.end {
+			t.Errorf("lexer token %d = %#v, want kind=%s value=%#v span=%+v..%+v",
+				i, got, expected.kind, expected.value, expected.start, expected.end)
+		}
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parser rejected Form Feed comment inside Array: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Parse() program = %#v, want Array and trailing integer roots", program)
+	}
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || array.Executable || len(array.Children) != 2 {
+		t.Fatalf("first root = %#v, want literal Array with two children", array)
+	}
+	for i, expected := range want[1:3] {
+		got := array.Children[i].Token
+		if array.Children[i].Kind != AtomNode || got.Kind != expected.kind ||
+			!reflect.DeepEqual(got.Value, expected.value) ||
+			got.Start != expected.start || got.End != expected.end {
+			t.Errorf("Array child %d = %#v, want atom token kind=%s value=%#v span=%+v..%+v",
+				i, array.Children[i], expected.kind, expected.value, expected.start, expected.end)
+		}
+	}
+	if array.Token != tokens[0] {
+		t.Errorf("Array opening token = %#v, want exact Lexer token %#v", array.Token, tokens[0])
+	}
+	if program.Nodes[1].Kind != AtomNode || program.Nodes[1].Token != tokens[4] {
+		t.Errorf("trailing root = %#v, want integer token %#v", program.Nodes[1], tokens[4])
+	}
+}
