@@ -1408,3 +1408,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the parser test file; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-cross-token-mixed-cyclic-bos-fuzz-increment-675.md`.
+
+
+### 2026-12-19 — Increment 676: Shared cyclic BOS depth-failure isolation fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added `FuzzBinaryObjectNodeSharedCycleDepthIsolation` to `parser/parser_test.go`.
+- [x] Varies depth limits, source positions, caller path sentinel, and deep/shallow root traversal order.
+- [x] Checks depth failure/success boundaries, finite cycle expansion, retry behavior, and path-map cleanup.
+- [x] Reused the parser test file; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-shared-cyclic-bos-depth-isolation-fuzz-increment-676.md`.
