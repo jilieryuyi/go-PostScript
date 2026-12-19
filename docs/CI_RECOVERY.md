@@ -77,3 +77,9 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - The upload remains guarded by `if: always()` and includes all existing diagnostics.
 - Verify the downloaded `go-ci-diagnostics` artifact contains `vet.log` when a runner successfully executes the workflow.
 
+## Increment 1167 — prevent diagnostic queue amplification
+- Actions reported 131 queued runs, dominated by the auxiliary Runner Diagnostic workflow, which previously ran on every relevant push/PR in parallel with canonical Go CI.
+- Runner Diagnostic now uses only `workflow_dispatch`; invoke it manually when runner allocation needs isolated diagnosis.
+- Canonical Go CI remains the automatic validation path. No quality gate was removed.
+- This stops future automatic diagnostic enqueues but does not cancel the pre-existing backlog. Monitor queued/in-progress runs and require actual logs/artifacts before claiming validation.
+
