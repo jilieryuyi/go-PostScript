@@ -3620,3 +3620,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Kept the regression in the existing `lexer/lexer_test.go` module test file.
 - [ ] Focused and full CI validation pending; no test pass claimed.
 - Test commit: `6764ae09af517101e18f4a48eb780ccf0798bfc9`.
+
+
+## Increment 999 — BOS malformed-record fixture correction
+- [x] Fixed reserved-byte fixture to target a subsequent BOS record rather than the first record's BOS tag byte.
+- [x] Replaced the incorrect negative-uint32-index assumption with explicit coverage that unresolved system-name index `0xffffffff` remains unsigned and preserved.
+- [x] Reused `lexer/lexer_test.go`; no new test file.
+- [ ] Focused and fresh CI validation pending; no test pass claimed.
+- Test commit: `1e2bd5c9f98458de7a6ee6787fc32cabc9b2f099`.
