@@ -157,3 +157,12 @@
 - Updated the existing `TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries` in `parser/parser_test.go` with table-driven exact expectations for negative offset versus non-negative out-of-sequence offset. Caller path-state preservation remains asserted.
 - No production change and no new test file. Commits: `041fb01df34a5e5e8587d45ebe584586b989212c`, `4bc5cb824ddeba071e4e31f3e573eff14795bbca`.
 - Formatting and tests remain unverified; no pass is claimed.
+
+
+## 2026-12-20 — Increment 1063: mixed ASCII/binary Lexer EOF contract
+
+- Archived plan: `docs/plans/2026-12-20-lexer-mixed-ascii-binary-eof-contract-increment-1063.md`.
+- The archived Go CI #3155 race log showed `TestLexMixedASCIIAndBinaryToken` failing because it expected four tokens, while the `Lexer.All()` contract includes a terminal EOF token.
+- Updated the existing `lexer/lexer_test.go` test to assert Name(add), Integer(7), Integer(123), Integer(8), and EOF in order.
+- No production code change and no new test file. Test commit: `e35ebb2c812677eac2004dca272a16e0b0071dca`.
+- Focused/full test execution and CI verification remain pending; no pass is claimed.
