@@ -5976,3 +5976,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Runtime gofmt, focused tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass/coverage claim.
 - [x] Push workflow lookup for implementation commit `5d64fea2cc91317ea80792b7fbc86bffae035c2d` returned no workflow runs.
 
+### Increment 894 — Late malformed BOS in dictionary
+
+- [x] Archive `docs/plans/2026-12-19-parser-dictionary-late-bos-failure-increment-894.md` before implementation.
+- [x] Add `TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects` to the existing Parser test file.
+- [x] Cover a successful Type 3 BOS dictionary operand followed by an unsupported Type 99 BOS operand.
+- [x] Assert Resolver side effects from the earlier valid operand occur once and the malformed operand triggers no extra callback.
+- [x] Assert nil Program, exact error position, cursor/depth rollback, cached error identity, and stable callback history after repeated Parse.
+- [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass/coverage claim.
+- [x] Push workflow lookup for implementation commit `f276d6bc3e7f48d9a39be373cbe44d2cf6501dd3` returned no workflow runs.
+
