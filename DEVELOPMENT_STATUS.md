@@ -1376,5 +1376,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Asserted finite entry-specific AST cycle closure and scalar payload/source positions.
 - [x] No production-code changes and no additional test file.
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
-- [ ] CI result for final test correction commit `5f9028590d1a49267c2f0579e16fbd0fb569935c` pending lookup.
+- [x] Go CI run `50447709188` and Runner Diagnostic run `50447709198` both failed for final test correction commit `5f9028590d1a49267c2f0579e16fbd0fb569935c`; job records exposed no step details/logs, cause unconfirmed. No CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-cycle-depth-boundary-retry-increment-691.md`.
