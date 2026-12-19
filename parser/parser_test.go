@@ -12409,11 +12409,10 @@ func TestParseConcurrentCallsShareCachedResultAndError(t *testing.T) {
 		err     error
 	} {
 		t.Helper()
-		type outcome struct {
+		results := make(chan struct {
 			program *Program
 			err     error
-		}
-		results := make(chan outcome, callers)
+		}, callers)
 		start := make(chan struct{})
 		var wg sync.WaitGroup
 		wg.Add(callers)
@@ -12422,13 +12421,19 @@ func TestParseConcurrentCallsShareCachedResultAndError(t *testing.T) {
 				defer wg.Done()
 				<-start
 				program, err := p.Parse()
-				results <- outcome{program: program, err: err}
+				results <- struct {
+					program *Program
+					err     error
+				}{program: program, err: err}
 			}()
 		}
 		close(start)
 		wg.Wait()
 		close(results)
-		collected := make([]outcome, 0, callers)
+		collected := make([]struct {
+			program *Program
+			err     error
+		}, 0, callers)
 		for result := range results {
 			collected = append(collected, result)
 		}
