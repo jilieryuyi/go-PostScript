@@ -6795,3 +6795,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
 - [ ] CI workflow 结果待查询；CI 不阻塞开发。
 - 测试提交：`9bbd83c3d1b3fa2215b6211e98aebbd00c127df0`。
+
+
+## 2026-12-19 — Increment 685: Shared cycle entered from roots at different depths
+- [x] 在既有 `parser/parser_test.go` 新增 `FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths`。
+- [x] 浅层根直接进入循环节点 A，深层根经 bridge 数组进入同一节点 A。
+- [x] 循环中包含 Fuzz 空数组和标量兄弟节点，验证有限闭合及正反遍历。
+- [x] 验证调用方 path 恢复和独立标量源位置。
+- [x] 无生产代码修改，无新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-shared-cycle-different-entry-depths-fuzz-increment-685.md`。
+- [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
+- [ ] CI workflow 结果待查询；CI 不阻塞开发。
+- 测试提交：`5e972a9b80756f487d14d2bf596254c653981def`。
