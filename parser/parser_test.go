@@ -21696,3 +21696,97 @@ func FuzzParserBOSEmptyArrayReferenceBoundariesPreserveMetadata(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBOSEmptyReferenceFailureAtomicity verifies that a malformed
+// zero-length array reference cannot expose a partially materialized BOS node.
+func FuzzParserBOSEmptyReferenceFailureAtomicity(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1},
+		{2, 3, 4, 5, 6},
+		{255, 128, 64, 32, 16, 8},
+		{7, 7, 7, 7, 7, 7, 7, 7},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+		count := len(input)%16 + 1
+		failureIndex := int(byteAt(1)) % count
+		prefixCount := int(byteAt(2) % 3)
+		negativeOffset := byteAt(3)&1 != 0
+
+		objects := make([]lexer.BinaryObject, count)
+		for i := range objects {
+			selector := byteAt(i + 4)
+			offset := int(selector) % (count + 1)
+			if i == failureIndex {
+				if negativeOffset {
+					offset = -1
+				} else {
+					offset = count + 1
+				}
+			}
+			objects[i] = lexer.BinaryObject{
+				Type: 9, Length: 0,
+				Value: lexer.BinaryArrayReference{Offset: offset, Length: 0},
+				Executable: selector&0x80 != 0,
+			}
+		}
+
+		start := lexer.Position{Offset: 301, Line: 31, Column: 2}
+		end := lexer.Position{Offset: 349, Line: 31, Column: 50}
+		tokens := make([]lexer.Token, 0, prefixCount+2)
+		for i := 0; i < prefixCount; i++ {
+			position := lexer.Position{Offset: i, Line: 1, Column: i + 1}
+			tokens = append(tokens, lexer.Token{
+				Kind: lexer.Integer, Text: fmt.Sprint(i), Value: int64(i),
+				Start: position, End: position,
+			})
+		}
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.BinaryObjectSequence, Text: "BOS",
+			Value: &lexer.BinaryObjectSequence{TopLevelCount: count, Objects: objects},
+			Start: start, End: end,
+		})
+		eof := lexer.Position{Offset: 350, Line: 31, Column: 51}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after malformed BOS root %d", program, failureIndex)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		wantMessage := "binary array reference is outside sequence"
+		if negativeOffset {
+			wantMessage = "binary array reference has negative offset or length"
+		}
+		if syntaxErr.Message != wantMessage || syntaxErr.Position != start {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, start)
+		}
+		if p.pos != prefixCount || p.depth != 0 {
+			t.Fatalf("parser state after BOS failure = pos %d depth %d, want %d/0", p.pos, p.depth, prefixCount)
+		}
+
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != prefixCount || p.depth != 0 {
+			t.Fatalf("parser state after cached failure = pos %d depth %d, want %d/0", p.pos, p.depth, prefixCount)
+		}
+	})
+}
