@@ -4573,3 +4573,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify direct dictionary occurrence resolves once and nested occurrence fails preflight before a second callback; assert error position, nil Program, rollback, and cached error identity.
 - [x] No production changes and no new test file; test commit `48c34fc39c2b18e9437244595037a29557b29392`.
 - [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
+
+### 2026-12-20 — Increment 1116: Later BOS expansion-budget preflight
+- [x] Refresh main records, parser implementation, and existing aggregate-budget / later-BOS preflight tests.
+- [x] Identify missing case: a later BOS expansion-budget failure must suppress Resolver effects from an earlier valid BOS.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-later-bos-expansion-budget-preflight-increment-1116.md`.
+- [x] Add `TestParseLaterBOSExpansionBudgetFailurePreventsEarlierResolverSideEffects` to existing `parser/parser_test.go`.
+- [x] Verify later BOS budget error/position, zero Resolver calls, nil Program, rollback, and cached error identity.
+- [x] No production changes and no new test file; test commit `4f8218f6af956eaa9fb5d32383b135348f68ba22`.
+- [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
