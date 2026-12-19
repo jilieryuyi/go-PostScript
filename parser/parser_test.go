@@ -18716,6 +18716,61 @@ func TestParseUnterminatedCompositeKindsReportTheirOwnBoundary(t *testing.T) {
 // TestParseDiscardsPartialProgramAfterCompositePrefixFailure verifies that
 // successfully built composite roots are not exposed when a later top-level
 // token makes the complete Program invalid.
+
+// BenchmarkNewTokenSnapshot provides allocation and throughput baselines for
+// the three payload shapes that dominate Parser snapshot construction.
+func BenchmarkNewTokenSnapshot(b *testing.B) {
+	b.Run("scalar-1024", func(b *testing.B) {
+		tokens := make([]lexer.Token, 1024)
+		for i := range tokens {
+			tokens[i] = lexer.Token{Kind: lexer.Integer, Value: int64(i)}
+		}
+		b.ReportAllocs()
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			_ = New(tokens)
+		}
+	})
+
+	b.Run("overlapping-any-slice-views", func(b *testing.B) {
+		backing := make([]any, 64)
+		for i := range backing {
+			backing[i] = []byte{byte(i), byte(i >> 1), byte(i >> 2)}
+		}
+		tokens := make([]lexer.Token, len(backing))
+		for i := range backing {
+			// Each token exposes a suffix view into the same backing array.
+			tokens[i] = lexer.Token{Kind: lexer.ArrayStart, Value: backing[i : i+1]}
+		}
+		b.ReportAllocs()
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			_ = New(tokens)
+		}
+	})
+
+	b.Run("shared-binary-object-sequence", func(b *testing.B) {
+		sequence := &lexer.BinaryObjectSequence{
+			TokenType: 128, TopLevelCount: 128, TotalSize: 128,
+			Objects: make([]lexer.BinaryObject, 128),
+		}
+		for i := range sequence.Objects {
+			sequence.Objects[i] = lexer.BinaryObject{
+				Type: 2, Length: 3, Value: []byte{byte(i), byte(i >> 1), byte(i >> 2)},
+			}
+		}
+		tokens := make([]lexer.Token, 64)
+		for i := range tokens {
+			tokens[i] = lexer.Token{Kind: lexer.ArrayStart, Value: sequence}
+		}
+		b.ReportAllocs()
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			_ = New(tokens)
+		}
+	})
+}
+
 func TestParseDiscardsPartialProgramAfterCompositePrefixFailure(t *testing.T) {
 	tests := []struct {
 		name   string
