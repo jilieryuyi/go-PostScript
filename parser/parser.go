@@ -778,7 +778,7 @@ func (p *Parser) parseDictionary() (node Node, err error) {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
 		if tok.Kind == lexer.EOF {
-			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated dictionary; expected >>"
+			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated dictionary; expected >>"}
 		}
 		if tok.Kind == lexer.DictionaryEnd {
 			p.pos++
