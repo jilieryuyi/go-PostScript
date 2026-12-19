@@ -14644,6 +14644,28 @@ func TestBinaryObjectNodeSharedCycleDepthFailureDoesNotContaminateOtherRoot(t *t
 			t.Fatalf("path after deep failure = %#v, want empty", path)
 		}
 	})
+	t.Run("pre-existing nested cycle mark is restored", func(t *testing.T) {
+		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 1, Value: int64(23)},
+		}}
+		path := map[int]bool{2: true}
+		node, err := binaryObjectNode(seq, 0, path, 1, start, end, 3)
+		if err != nil {
+			t.Fatalf("binaryObjectNode() with caller-owned nested cycle mark: %v", err)
+		}
+		if node.Kind != ArrayNode || len(node.Children) != 1 ||
+			node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 1 ||
+			node.Children[0].Children[0].Kind != ArrayNode || len(node.Children[0].Children[0].Children) != 0 {
+			t.Fatalf("node = %#v, want two expanded arrays followed by a cycle-closing array", node)
+		}
+		if len(path) != 1 || !path[2] {
+			t.Fatalf("path after successful expansion = %#v, want original caller mark {2:true}", path)
+		}
+	})
+
 }
 
 // TestBinaryObjectNodeEmptyAdjacentRangesAroundSharedCycle verifies empty
