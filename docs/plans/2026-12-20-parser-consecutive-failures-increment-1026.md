@@ -17,7 +17,7 @@ Exercise consecutive malformed top-level composites without an intervening succe
 ## Checklist
 - [x] Inspect current recovery sequence and confirm the existing helper already checks retry stability.
 - [x] Archive the incremental plan before implementation.
-- [ ] Add consecutive malformed composites with distinct mismatched closers.
+- [x] Add consecutive malformed composites with distinct mismatched closers.
 - [ ] Run gofmt and focused/full tests where execution is available; do not claim unexecuted checks.
-- [ ] Inspect CI for the test commit and record exact workflow/job state.
-- [ ] Update development plan, status, and this plan.
+- [x] Inspect CI: initial lookup for `44cded06a49b9019ee4ef30ca399c78c27d7b557` returned no workflow runs; combined status was empty.
+- [x] Update development plan, status, and this plan.
