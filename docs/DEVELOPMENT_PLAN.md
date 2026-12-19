@@ -5787,3 +5787,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Seed empty/partial records, minimal valid null and array records, string-overlap candidate, and invalid token type.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
 - [x] Push workflow lookup for implementation commit `70b04af0c05cd1ee5deb24f755dd34554a34eeea` returned no runs.
+
+ 
+### Increment 837 — BOS system-name index and resolver fuzzing
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-bos-system-name-index-increment-837.md`.
+- [x] Add `FuzzBOSSystemNameIndexResolution` to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Generate Type 3 and Type 6 system-name records with arbitrary unsigned 32-bit indices.
+- [x] Exercise unresolved descriptors, resolver hits, resolver misses, executable flags, and arbitrary resolver-returned bytes.
+- [x] Assert exact unsigned-index preservation and Literal metadata for unresolved references; assert exact resolved names and miss errors.
+- [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
+- [x] Push workflow lookup for implementation commit `bdfa7714b41228e9d2e443809be797d754bebe28` returned no runs.
