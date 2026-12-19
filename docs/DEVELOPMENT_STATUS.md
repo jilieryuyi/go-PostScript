@@ -8104,3 +8104,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Parser tests remain consolidated in one module test file; CI failures do not block the next increment.
 
 - Increment 971 follow-up: corrected gofmt field alignment in `parser/parser_test.go` (commit `058f2687d33d27fb682ea64ad03abaa927b41f56`). Go CI #2948 skipped tests after formatting failure; fresh validation pending.
+
+
+### Increment 969 coverage result
+
+- [x] Parser EOF validation is now centralized in `validateTokenStreamSourceOrder`; `Parser.parse` consumes the validated terminal EOF exactly once and preserves cursor position on malformed-EOF errors.
+- [x] Added resolver-callback mutation test to exercise BOS materialization error propagation after preflight.
+- [x] CI run 2946 coverage artifact confirms 100.0% statement coverage for both Lexer and Parser; package-specific coverage test steps succeeded.
+- [ ] Full `go test ./...` remains unverified in that run because formatting gate failed and skipped the full-suite step; other packages have known failures from earlier runs.
