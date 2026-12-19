@@ -6026,3 +6026,16 @@
 - Test commit: `2cc60c1f7a8ddd1da5b385630204b860b1e3ce4b`.
 
 - Increment 666 CI for commit `2cc60c1f7a8ddd1da5b385630204b860b1e3ce4b`: Go CI run 2470 and Runner Diagnostic run 2084 failed; both exposed no steps/logs, so cause is unconfirmed. Local formatting, focused/full tests, active fuzzing, race testing, and coverage remain unexecuted.
+
+
+## 2026-12-19 — Sequential composite failure isolation fuzz increment 667
+- [x] Added `FuzzParserSequentialCompositeFailureIsolation` to `parser/parser_test.go`.
+- [x] Generated a valid first top-level composite and a malformed second top-level composite across Array, Procedure, and Dictionary.
+- [x] Covered illegal-token and mismatched-closer failure modes.
+- [x] Verified error location points at the offending token in the second composite.
+- [x] Verified rollback preserves the first composite's consumption and returns cursor to the second opener; nesting depth returns to zero.
+- [x] Verified repeated Parse returns the same cached error without changing cursor/depth.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-sequential-composite-failure-fuzz-increment-667.md`.
+- Test commit: `f84a5473d1df8192095340b377f3299d9b12427c`.
