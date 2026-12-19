@@ -1277,3 +1277,9 @@
 - Rechecked Go CI #3299 (`50550066755`): Pending, zero jobs, no artifacts. No test or coverage step has executed.
 - The connected GitHub integration cannot dispatch workflows; because no job exists, there is no failed job to rerun. An authorized operator must manually dispatch Go CI on `main`.
 - No speculative parser/lexer tests or production changes were made. The next code increment must be selected from actual `go tool cover -func` output or a concrete test failure. Both 100.0% coverage gates remain intact.
+
+## Increment 1196 — Parser test inventory
+- Archived `docs/plans/2026-12-20-parser-test-inventory-increment-1196.md`.
+- Counted 545 named test functions in `parser/parser_test.go` and recorded their existing topic groups in `docs/PARSER_COVERAGE.md` to avoid redundant tests.
+- This static inventory is not a coverage measurement. No source/tests changed because no uncovered statement evidence is available.
+- Go CI #3299 (`50550066755`) remains Pending with zero jobs/artifacts; runtime tests and coverage are unverified.
