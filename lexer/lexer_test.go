@@ -12682,3 +12682,33 @@ func FuzzBOSOpaquePayloadLineEndingContinuity(f *testing.F) {
 		assertPosition(eof.Start, len(source), "EOF")
 	})
 }
+
+
+func TestLexerInternalInvariantEdges(t *testing.T) {
+	t.Run("hex decode valid payload", func(t *testing.T) {
+		got, err := decodeHexString([]byte("aF10"))
+		if err != nil {
+			t.Fatalf("decodeHexString() error = %v", err)
+		}
+		if !bytes.Equal(got, []byte{0xaf, 0x10}) {
+			t.Fatalf("decodeHexString() = %x, want af10", got)
+		}
+	})
+
+	t.Run("hex decode rejects malformed payload", func(t *testing.T) {
+		for _, input := range [][]byte{[]byte("abc"), []byte("g0")} {
+			if _, err := decodeHexString(input); err == nil {
+				t.Errorf("decodeHexString(%q) error = nil, want error", input)
+			}
+		}
+	})
+
+	t.Run("advance at EOF is stable", func(t *testing.T) {
+		l := New(nil)
+		before := l.position()
+		l.advance()
+		if got := l.position(); got != before {
+			t.Fatalf("position after advance at EOF = %+v, want %+v", got, before)
+		}
+	})
+}
