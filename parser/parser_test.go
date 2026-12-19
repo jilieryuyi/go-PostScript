@@ -40103,3 +40103,124 @@ func TestNewPreservesNestedBOSIdentityAcrossTransitiveCapacityTailViews(t *testi
 		t.Fatalf("trailing token kind = %v, want EOF", p.tokens[4].Kind)
 	}
 }
+
+
+// TestNewPreservesMultipleNestedBOSCyclesAcrossTransitiveCapacityTails
+// combines transitive BOS table overlap with a mutual []any/BOS cycle.
+func TestNewPreservesMultipleNestedBOSCyclesAcrossTransitiveCapacityTails(t *testing.T) {
+	sharedBytes := []byte("multi-root nested cycle")
+	container := make([]any, 3)
+	nestedA := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
+	nestedB := &lexer.BinaryObjectSequenceData{TopLevelCount: 1}
+	nestedA.Objects = []lexer.BinaryObject{{Type: 9, Value: container}}
+	nestedB.Objects = []lexer.BinaryObject{{Type: 9, Value: container}}
+	container[0], container[1], container[2] = nestedA, nestedB, sharedBytes
+
+	backing := make([]lexer.BinaryObject, 6)
+	backing[0] = lexer.BinaryObject{Type: 1, Value: int64(10)}
+	backing[1] = lexer.BinaryObject{Type: 1, Value: int64(20)}
+	backing[2] = lexer.BinaryObject{Type: 1, Value: nestedA}
+	backing[3] = lexer.BinaryObject{Type: 1, Value: int64(40)}
+	backing[4] = lexer.BinaryObject{Type: 1, Value: nestedB}
+	backing[5] = lexer.BinaryObject{Type: 1, Value: int64(60)}
+
+	first := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[0:1:3]}
+	middle := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[2:3:5]}
+	last := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: backing[4:5:6]}
+
+	// The shared container is visited first; table roots then discover both
+	// nested BOS values through distinct hidden capacity-tail slots.
+	p := New([]lexer.Token{
+		{Kind: lexer.Null, Value: container},
+		{Kind: lexer.BinaryObjectSequence, Value: last},
+		{Kind: lexer.BinaryObjectSequence, Value: middle},
+		{Kind: lexer.BinaryObjectSequence, Value: first},
+		{Kind: lexer.String, Value: sharedBytes},
+		{Kind: lexer.EOF},
+	})
+	clonedContainer, ok := p.tokens[0].Value.([]any)
+	if !ok || len(clonedContainer) != 3 {
+		t.Fatalf("container snapshot = %#v, want three entries", p.tokens[0].Value)
+	}
+	lastClone, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || lastClone == nil {
+		t.Fatalf("last table clone = %#v, want BOS", p.tokens[1].Value)
+	}
+	middleClone, ok := p.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || middleClone == nil {
+		t.Fatalf("middle table clone = %#v, want BOS", p.tokens[2].Value)
+	}
+	firstClone, ok := p.tokens[3].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || firstClone == nil {
+		t.Fatalf("first table clone = %#v, want BOS", p.tokens[3].Value)
+	}
+	clonedBytes, ok := p.tokens[4].Value.([]byte)
+	if !ok || len(clonedBytes) == 0 {
+		t.Fatalf("byte snapshot = %#v, want non-empty []byte", p.tokens[4].Value)
+	}
+
+	firstFull := firstClone.Objects[:cap(firstClone.Objects)]
+	middleFull := middleClone.Objects[:cap(middleClone.Objects)]
+	lastFull := lastClone.Objects[:cap(lastClone.Objects)]
+	if &firstFull[2] != &middleFull[0] || &middleFull[2] != &lastFull[0] {
+		t.Fatal("transitive object-table overlap was not preserved")
+	}
+	if firstFull[2].Value != clonedContainer[0] || middleFull[0].Value != clonedContainer[0] {
+		t.Fatal("first nested BOS identity differs across table and container paths")
+	}
+	if middleFull[2].Value != clonedContainer[1] || lastFull[0].Value != clonedContainer[1] {
+		t.Fatal("second nested BOS identity differs across table and container paths")
+	}
+	clonedA, ok := clonedContainer[0].(*lexer.BinaryObjectSequenceData)
+	if !ok || clonedA == nil {
+		t.Fatalf("container first BOS = %#v, want BOS", clonedContainer[0])
+	}
+	clonedB, ok := clonedContainer[1].(*lexer.BinaryObjectSequenceData)
+	if !ok || clonedB == nil {
+		t.Fatalf("container second BOS = %#v, want BOS", clonedContainer[1])
+	}
+	if clonedA == clonedB || clonedA == nestedA || clonedB == nestedB {
+		t.Fatal("distinct nested BOS nodes were merged or caller-owned nodes were retained")
+	}
+	for name, sequence := range map[string]*lexer.BinaryObjectSequenceData{"A": clonedA, "B": clonedB} {
+		edge, ok := sequence.Objects[0].Value.([]any)
+		if !ok || reflect.ValueOf(edge).Pointer() != reflect.ValueOf(clonedContainer).Pointer() {
+			t.Fatalf("nested BOS %s back-edge = %#v, want shared cloned container", name, sequence.Objects[0].Value)
+		}
+	}
+	if clonedContainer[0] != clonedA || clonedContainer[1] != clonedB {
+		t.Fatal("container cycle edges do not point back to their cloned BOS roots")
+	}
+	containerBytes, ok := clonedContainer[2].([]byte)
+	if !ok || len(containerBytes) == 0 || &containerBytes[0] != &clonedBytes[0] {
+		t.Fatal("shared bytes lost identity between container and direct token root")
+	}
+	for name, sequence := range map[string]*lexer.BinaryObjectSequenceData{"A": clonedA, "B": clonedB} {
+		edge := sequence.Objects[0].Value.([]any)
+		bytes, ok := edge[2].([]byte)
+		if !ok || &bytes[0] != &clonedBytes[0] {
+			t.Fatalf("nested BOS %s shared byte edge lost alias identity", name)
+		}
+	}
+	if &firstFull[0] == &backing[0] || &middleFull[0] == &backing[2] || &lastFull[0] == &backing[4] {
+		t.Fatal("transitive BOS table snapshot aliases caller-owned backing")
+	}
+	containerBytes[0] = 'M'
+	if clonedBytes[0] != 'M' || clonedA.Objects[0].Value.([]any)[2].([]byte)[0] != 'M' ||
+		clonedB.Objects[0].Value.([]any)[2].([]byte)[0] != 'M' {
+		t.Fatal("shared snapshot byte mutation did not propagate through all graph paths")
+	}
+	sharedBytes[0] = 'X'
+	if clonedBytes[0] != 'M' {
+		t.Fatal("snapshot byte payload still aliases caller storage")
+	}
+	backing[2].Value, backing[4].Value = nil, nil
+	container[0], container[1] = nil, nil
+	if firstFull[2].Value != clonedA || lastFull[0].Value != clonedB ||
+		clonedA.Objects[0].Value != clonedContainer || clonedB.Objects[0].Value != clonedContainer {
+		t.Fatal("caller graph mutation changed the detached nested BOS snapshot")
+	}
+	if p.tokens[5].Kind != lexer.EOF {
+		t.Fatalf("trailing token kind = %v, want EOF", p.tokens[5].Kind)
+	}
+}
