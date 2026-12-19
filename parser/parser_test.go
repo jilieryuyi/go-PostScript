@@ -19241,6 +19241,176 @@ func FuzzPrepareTokenSliceCloneRegionsMatchIntervalUnion(f *testing.F) {
 	})
 }
 
+// FuzzNewPreservesSnapshotAliasTopologyAcrossSliceViews generates bounded
+// overlapping, nested, adjacent, and disjoint views and checks that snapshots
+// preserve exactly the source alias topology for all mutable slice families.
+func FuzzNewPreservesSnapshotAliasTopologyAcrossSliceViews(f *testing.F) {
+	for _, seed := range [][]byte{
+		{1, 0, 4, 4, 2, 4, 4, 2, 9, 2, 2, 1, 12, 2, 2, 1, 16, 2, 2, 1},
+		{6, 0, 8, 8, 0, 2, 6, 6, 1, 3, 5, 5, 9, 3, 3, 2, 15, 2, 2, 2},
+		{3, 0, 1, 1, 4, 1, 1, 1, 8, 2, 2, 1, 12, 3, 3, 2, 18, 2, 2, 1},
+		{255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) == 0 {
+			input = []byte{0}
+		}
+		if len(input) > 96 {
+			input = input[:96]
+		}
+		const backingSize = 24
+		count := 1 + int(input[0]%6)
+		type view struct {
+			start, length, capacity int
+		}
+		views := make([]view, count)
+		for i := range views {
+			at := (1 + i*3) % len(input)
+			start := int(input[at] % backingSize)
+			capacity := 1 + int(input[(at+1)%len(input)])%(backingSize-start)
+			length := int(input[(at+2)%len(input)]) % (capacity + 1)
+			views[i] = view{start: start, length: length, capacity: capacity}
+		}
+
+		anyBacking := make([]any, backingSize)
+		byteBacking := make([]byte, backingSize)
+		objectBacking := make([]lexer.BinaryObject, backingSize)
+		for i := 0; i < backingSize; i++ {
+			anyBacking[i] = int64(i + 100)
+			byteBacking[i] = byte(i + 1)
+			objectBacking[i] = lexer.BinaryObject{Type: 1, Value: int64(i + 200)}
+		}
+
+		tokens := make([]lexer.Token, 0, count*3)
+		for _, v := range views {
+			tokens = append(tokens,
+				lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: anyBacking[v.start : v.start+v.length : v.start+v.capacity]},
+				lexer.Token{Kind: lexer.String, Value: byteBacking[v.start : v.start+v.length : v.start+v.capacity]},
+				lexer.Token{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{
+					TopLevelCount: 1,
+					Objects:       objectBacking[v.start : v.start+v.length : v.start+v.capacity],
+				}},
+			)
+		}
+		snapshot := New(tokens)
+
+		anyPointers := make([]uintptr, count)
+		bytePointers := make([]uintptr, count)
+		objectPointers := make([]uintptr, count)
+		anySize := reflect.TypeOf((*any)(nil)).Elem().Size()
+		objectSize := reflect.TypeOf(lexer.BinaryObject{}).Size()
+		for i, v := range views {
+			clonedAny, ok := snapshot.tokens[i*3].Value.([]any)
+			if !ok || len(clonedAny) != v.length || cap(clonedAny) != v.capacity {
+				t.Fatalf("any view %d len/cap = %d/%d, want %d/%d", i, len(clonedAny), cap(clonedAny), v.length, v.capacity)
+			}
+			clonedBytes, ok := snapshot.tokens[i*3+1].Value.([]byte)
+			if !ok || len(clonedBytes) != v.length || cap(clonedBytes) != v.capacity {
+				t.Fatalf("byte view %d len/cap = %d/%d, want %d/%d", i, len(clonedBytes), cap(clonedBytes), v.length, v.capacity)
+			}
+			clonedSequence, ok := snapshot.tokens[i*3+2].Value.(*lexer.BinaryObjectSequence)
+			if !ok || clonedSequence == nil || len(clonedSequence.Objects) != v.length || cap(clonedSequence.Objects) != v.capacity {
+				if ok && clonedSequence != nil {
+					t.Fatalf("object view %d len/cap = %d/%d, want %d/%d", i, len(clonedSequence.Objects), cap(clonedSequence.Objects), v.length, v.capacity)
+				}
+				t.Fatalf("object view %d = %#v, want sequence", i, snapshot.tokens[i*3+2].Value)
+			}
+			anyFull := clonedAny[:cap(clonedAny)]
+			byteFull := clonedBytes[:cap(clonedBytes)]
+			objectFull := clonedSequence.Objects[:cap(clonedSequence.Objects)]
+			anyPointers[i] = reflect.ValueOf(anyFull).Pointer()
+			bytePointers[i] = reflect.ValueOf(byteFull).Pointer()
+			objectPointers[i] = reflect.ValueOf(objectFull).Pointer()
+			for j := 0; j < v.capacity; j++ {
+				if anyFull[j] != int64(v.start+j+100) {
+					t.Fatalf("any view %d element %d = %#v, want %d", i, j, anyFull[j], v.start+j+100)
+				}
+				if byteFull[j] != byte(v.start+j+1) {
+					t.Fatalf("byte view %d element %d = %d, want %d", i, j, byteFull[j], byte(v.start+j+1))
+				}
+				if got := objectFull[j]; got.Type != 1 || got.Value != int64(v.start+j+200) {
+					t.Fatalf("object view %d element %d = %#v, want source record %d", i, j, got, v.start+j+200)
+				}
+			}
+			if anyPointers[i] == reflect.ValueOf(anyBacking[v.start:v.start+v.capacity]).Pointer() ||
+				bytePointers[i] == reflect.ValueOf(byteBacking[v.start:v.start+v.capacity]).Pointer() ||
+				objectPointers[i] == reflect.ValueOf(objectBacking[v.start:v.start+v.capacity]).Pointer() {
+				t.Fatalf("view %d still aliases caller-owned storage", i)
+			}
+		}
+
+		checkTopology := func(name string, pointers []uintptr, elementSize uintptr) {
+			t.Helper()
+			for i := 0; i < count; i++ {
+				for j := i + 1; j < count; j++ {
+					a, b := views[i], views[j]
+					overlapStart := a.start
+					if b.start > overlapStart {
+						overlapStart = b.start
+					}
+					overlapEnd := a.start + a.capacity
+					if end := b.start + b.capacity; end < overlapEnd {
+						overlapEnd = end
+					}
+					if overlapStart < overlapEnd {
+						wantDelta := uintptr(b.start-a.start) * elementSize
+						if pointers[j] < pointers[i] {
+							wantDelta = uintptr(a.start-b.start) * elementSize
+							if pointers[i]-pointers[j] != wantDelta {
+								t.Fatalf("%s views %d/%d overlap but cloned pointers differ by %d, want %d", name, i, j, pointers[i]-pointers[j], wantDelta)
+							}
+						} else if pointers[j]-pointers[i] != wantDelta {
+							t.Fatalf("%s views %d/%d overlap but cloned pointers differ by %d, want %d", name, i, j, pointers[j]-pointers[i], wantDelta)
+						}
+					} else if pointers[i] == pointers[j] {
+						t.Fatalf("%s disjoint views %d/%d unexpectedly share their first element", name, i, j)
+					}
+				}
+			}
+		}
+		checkTopology("[]any", anyPointers, anySize)
+		checkTopology("[]byte", bytePointers, 1)
+		checkTopology("[]lexer.BinaryObject", objectPointers, objectSize)
+
+		// Mutate a cell covered by every view that contains it. All aliases in
+		// the snapshot must observe the write, while the original backing stays
+		// unchanged.
+		for i, a := range views {
+			for j, b := range views {
+				if i == j {
+					continue
+				}
+				cell := a.start
+				if cell < b.start || cell >= b.start+b.capacity {
+					continue
+				}
+				anyA := snapshot.tokens[i*3].Value.([]any)[:a.capacity]
+				anyB := snapshot.tokens[j*3].Value.([]any)[:b.capacity]
+				byteA := snapshot.tokens[i*3+1].Value.([]byte)[:a.capacity]
+				byteB := snapshot.tokens[j*3+1].Value.([]byte)[:b.capacity]
+				objectA := snapshot.tokens[i*3+2].Value.(*lexer.BinaryObjectSequence).Objects[:a.capacity]
+				objectB := snapshot.tokens[j*3+2].Value.(*lexer.BinaryObjectSequence).Objects[:b.capacity]
+				ai, bi := cell-a.start, cell-b.start
+				anyA[ai] = int64(999)
+				byteA[ai] = 250
+				objectA[ai] = lexer.BinaryObject{Type: 2, Value: "mutated"}
+				if anyB[bi] != int64(999) || byteB[bi] != 250 ||
+					objectB[bi].Type != 2 || objectB[bi].Value != "mutated" {
+					t.Fatalf("overlapping view mutation was not shared for views %d/%d at source cell %d", i, j, cell)
+				}
+				if anyBacking[cell] != int64(cell+100) || byteBacking[cell] != byte(cell+1) ||
+					objectBacking[cell].Type != 1 || objectBacking[cell].Value != int64(cell+200) {
+					t.Fatalf("snapshot mutation leaked into caller storage at cell %d", cell)
+				}
+				return
+			}
+		}
+	})
+}
+
 // TestNewPreservesReverseOrderOverlappingBOSObjectSlicesAcrossTokens verifies
 // reverse-order discovery retains shared, detached object-table storage.
 func TestNewPreservesReverseOrderOverlappingBOSObjectSlicesAcrossTokens(t *testing.T) {
