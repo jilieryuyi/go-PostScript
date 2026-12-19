@@ -7311,3 +7311,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] Push workflow lookup for implementation commit `1ebdea893ca385d5d6a4a7645f48c0d0b7142e83` returned no runs.
 - Plan: `docs/plans/2026-12-19-bos-array-graph-increment-839.md`.
+
+ 
+## 2026-12-19 — Increment 840: BOS scalar object field invariants
+
+- [x] Added `FuzzBOSScalarObjectFieldInvariants` to `lexer/lexer_test.go`.
+- [x] Covers null, signed integer, real/fixed-point, boolean, and mark scalar encodings.
+- [x] Covers executable metadata, all four BOS token types, and matching byte orders.
+- [x] Validates reserved fields, boolean domain, fixed-point scale range, IEEE special values, and decoded values.
+- [ ] Runtime tests and coverage measurements remain unexecuted; no passing result or coverage percentage is claimed.
+- [x] CI Go CI run 2686 and Runner Diagnostic run 2300 both failed; job step summaries were empty and job logs unavailable, so failure cause is undetermined and does not block development.
+- Plan: `docs/plans/2026-12-19-bos-scalar-field-invariants-increment-840.md`.
