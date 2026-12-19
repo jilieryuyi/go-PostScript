@@ -1118,3 +1118,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, focused Lexer tests, and full `go test ./...` were not executed through the GitHub connection; no pass is claimed.
 - CI lookup for test commit `cc99ac713023c626fd78aa78ed08109530575406` returned no push workflow runs; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-lexer-error-recovery-eof-increment-649.md`.
+
+### 2026-12-19 — Increment 650: Lexer physical line-ending position invariants
+- [x] Added CR, LF, and CRLF token-separator position cases.
+- [x] Added comment terminator cases for CR, LF, CRLF, and form feed.
+- [x] Added literal-string position and decoded-value checks for raw and escaped CR/LF/CRLF.
+- [x] Added binary string payload position cases, including CRLF split at the opaque payload boundary.
+- [x] Kept all tests in `lexer/lexer_test.go`; no production changes or new test files.
+- [ ] Local gofmt, focused Lexer tests, and full `go test ./...` were not executed through the GitHub connection; no pass is claimed.
+- CI Go run `50441702867` and Runner Diagnostic run `50441702934` failed with no step details/log URLs; root cause is unconfirmed. CI failure does not block development.
+- Plan: `docs/plans/2026-12-19-lexer-line-ending-positions-increment-650.md`.
