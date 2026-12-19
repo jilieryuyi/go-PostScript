@@ -8704,3 +8704,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] VM tests remain grouped in `vm/vm_test.go`.
 - [ ] CI test, coverage, race, fuzz, and vet results pending.
 - Status: CI not yet passing.
+
+
+## Increment 1211 — CI compile and formatting remediation
+- [x] Parser slice comparison compile errors fixed in existing test file.
+- [x] Existing Lexer, Parser, VM test files formatting normalized.
+- [x] CI #3301 diagnostics recorded; no new test files.
+- [ ] CI #3304 validation pending.
