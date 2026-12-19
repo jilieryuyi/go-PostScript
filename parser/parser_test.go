@@ -10939,7 +10939,7 @@ func TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently(t *testing.T
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},
 			{Type: 1, Value: int64(53)},
-		}
+		},
 	}
 	program, err := New([]lexer.Token{
 		{Kind: lexer.BinaryObjectSequence, Value: seq},
@@ -10992,7 +10992,7 @@ func TestParseBOSRepeatedCyclicSiblingsShareDepthBoundary(t *testing.T) {
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
-			}
+			},
 		}
 		return []lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq}, {Kind: lexer.EOF}}
 	}
