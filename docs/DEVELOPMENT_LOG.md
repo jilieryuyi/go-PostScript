@@ -6255,3 +6255,15 @@
 - Plan: `docs/plans/2026-12-19-shared-cycle-different-entry-depths-fuzz-increment-685.md`.
 - Test commits: `0a69e339bbdc92fbc376db8c08499e31a67b42fb`, `5a68b2fb0352ff4ab38f8c9279fa910b3230662e`, `5e972a9b80756f487d14d2bf596254c653981def`.
 - CI workflow lookup pending; CI does not block development.
+
+
+## 2026-12-19 — Three-depth shared cycle and max-depth boundary fuzz increment 686
+- [x] Added `FuzzBinaryObjectNodeThreeDepthSharedCycleMaxDepthBoundary` to existing `parser/parser_test.go`.
+- [x] Three independent roots reach one shared cycle at depths 2, 3, and 4.
+- [x] Fuzzes maxDepth 2..6 and empty-array reference offsets 0..10; validates cycle-closing depth boundaries.
+- [x] Checks success/failure, finite cycle closure, empty/scalar siblings, forward/reverse root orders, caller path restoration, and independent scalar positions.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-three-depth-shared-cycle-max-depth-fuzz-increment-686.md`.
+- Test commit: `ac8ef4194d44013901c861d05374075ef783ca62`.
+- CI workflow lookup pending; CI does not block development.
