@@ -1291,3 +1291,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-concurrent-parser-cache-increment-664.md`.
 
 - Increment 664 CI: Go CI (2468) and Runner Diagnostic (2082) failed with no available step metadata/logs; cause unconfirmed. Local formatting/tests/race detection were not run.
+
+
+### 2026-12-19 — Increment 665: Parser EOF boundary state fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserEOFBoundaryLayouts` in `parser/parser_test.go`.
+- [x] Covers terminal EOF, missing EOF, duplicate EOF, and trailing non-EOF token layouts.
+- [x] Verifies AST values/count, exact errors/positions/cursors, and cached error stability.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-increment-665.md`.
