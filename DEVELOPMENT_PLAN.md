@@ -3157,3 +3157,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Implementation/source assertions complete; runtime validation pending.
 
 - Increment 883 CI observation: Go CI `50477178075` and Runner Diagnostic `50477178097` failed before runner startup (`runner_id=0`, zero steps); no test output was produced.
+
+### 2026-12-19 — Increment 884: mixed Procedure/Dictionary/Array BOS nesting
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-procedure-dictionary-array-mixed-nesting-increment-884.md`.
+- [x] Added `TestProcedureDictionaryArrayNestedBOSResolverOrder`: exercises Procedure → Dictionary → Array → BOS → nested BOS arrays, asserts AST structure, Resolver order, and Type 3/Type 6 execution semantics.
+- [x] Added `TestProcedureDictionaryArrayNestedBOSFailureRollsBackWithoutResolverCalls`: malformed later BOS reference is rejected in preflight, Resolver remains untouched, and enclosing parser state rolls back to cursor/depth 0/0.
+- [x] Both tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, and `go test ./...` not executed through the GitHub-only editing connection; no pass or coverage percentage is claimed.
+- CI status pending at documentation time; runner failures do not block development.
+- Implementation/source assertions complete; runtime validation pending.
