@@ -13163,9 +13163,9 @@ func TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder(t *test
 // BOS expansion has passed structural validation.
 func TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects(t *testing.T) {
 	tests := []struct {
-		name       string
-		later      lexer.BinaryObject
-		wantError  string
+		name      string
+		later     lexer.BinaryObject
+		wantError string
 	}{
 		{
 			name:      "malformed integer payload",
