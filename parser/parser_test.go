@@ -36336,7 +36336,6 @@ func TestCompositeEntryGuardsPreserveNonZeroCallerState(t *testing.T) {
 	}
 }
 
-
 func TestParseLaterMalformedPayloadPreventsEarlierResolverSideEffects(t *testing.T) {
 	position := lexer.Position{Offset: 0, Line: 1, Column: 1}
 	tests := []struct {
