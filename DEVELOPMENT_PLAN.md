@@ -2074,3 +2074,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Run gofmt, focused/full tests, race, and vet; runtime validation pending.
 - Plan: `docs/plans/2026-12-19-snapshot-nil-empty-payloads-increment-751.md`.
+
+- CI follow-up: Increment 750 Go CI #2575 and Runner Diagnostic #2189 failed; Increment 751 Go CI #2576 and Runner Diagnostic #2190 failed. All four jobs returned `steps=null` and `logs_url=null`, so the root cause remains unavailable. These failures do not block development.
