@@ -5031,6 +5031,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 ### 2026-12-19 — Increment 610: reentrant OperatorRegistry callbacks and panic-side effects
 - [x] Added registry reentrancy/panic regression to existing `vm/vm_test.go`.
 - [x] Verified callback `Has`/`Names`, nested Register/Execute, result and budget accounting, panic recovery, retained registration, and registry reuse.
-- [ ] At archive time, GitHub Actions runs `50435369717` (Go CI) and `50435369708` (Runner Diagnostic) were queued; no CI result is claimed. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
+- [ ] GitHub Actions runs `50435369717` (Go CI) and `50435369708` (Runner Diagnostic) completed with failure; the summaries do not establish an actionable test/formatting root cause. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed. CI failure does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-reentrant-operator-registry-increment-610.md`.
 - Test commit: `a437f6485f2a5354ecf25b0ab34fcd6fc170997f`.
