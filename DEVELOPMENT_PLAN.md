@@ -1049,3 +1049,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
 - CI Go run `50438221466` and Runner Diagnostic run `50438221422` failed; Go job `test` reports `steps=[]`, so no test output or root cause is available. No pass is claimed; CI failure does not block further work.
 - Plan: `docs/plans/2026-12-19-bos-object-type-field-validation-increment-629.md`; final test commit `c7816601c31460e588bf70a09c7933ad2ad0c9a7`.
+
+### 2026-12-19 — Increment 630: BOS array-reference graph boundaries
+- [x] Archived plan before implementation; all new cases remain in `lexer/lexer_test.go`.
+- [x] Added multi-level references, shared target ranges, a cyclic graph, self-reference, and overlapping ranges; assertions verify exact descriptors.
+- [x] Added array ranges beginning in character data and crossing the object-record boundary; both must be rejected.
+- [x] Reused Increment 629 coverage for empty-array offset disregard and non-empty array alignment/range constraints.
+- [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- CI lookup for test commit `500fcb9063d93cc2b27a7d6878933501bf74c5e9` returned no workflow runs; no pass is claimed and this does not block further development.
+- Plan: `docs/plans/2026-12-19-bos-array-reference-graph-increment-630.md`; test commit `500fcb9063d93cc2b27a7d6878933501bf74c5e9`.
