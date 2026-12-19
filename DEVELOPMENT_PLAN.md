@@ -3364,3 +3364,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] BOS fixtures/metadata, EOF cursor semantics, delimiter messages, race/fuzz, and 100% coverage remain follow-up work.
 - Fix commits: `dc81dd4`, `28b8bd1`, `37f2dc5`.
 - Plan: `docs/plans/2026-12-19-ci-vet-and-parser-boundary-panic-increment-940.md`.
+
+
+## 2026-12-19 — Increments 941–942
+
+- [x] Increment 941: BOS half-open source span must equal TotalSize; updated existing regression cases.
+- [x] Increment 942: fixed VM test's invalid two-value slice assignment.
+- [ ] CI #2881 running and #2882 queued; verification pending.
+- Commits: `7fbd03f`, `1960c28`, `520f75b`.
+- Plans: `docs/plans/2026-12-19-bos-source-span-contract-increment-941.md`; `docs/plans/2026-12-19-vm-test-assignment-mismatch-increment-942.md`.
