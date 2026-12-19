@@ -6351,3 +6351,17 @@
 - 测试提交：`23f3fe25b026da04e4c7e148d26484f7d00bba1c`。
 - gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
 - CI 查询未返回该提交的 workflow run，不推断测试结果。
+
+
+## 2026-12-19 — Sequential BOS failure isolation and trailing recovery increment 703
+
+- 在现有 `parser/parser_test.go` 新增有界 Fuzz：`FuzzParserSequentialBOSFailureRecovery`。
+- 构造有效 BOS、失败 BOS、后续有效 BOS 的连续序列，随机化两侧整数值、中间不支持对象类型和三个 Token 的源位置。
+- 验证第一个 BOS 成功解析；中间 BOS 返回精确位置的 SyntaxError、零值 Node，且游标和深度保持不变。
+- 验证失败后 current token 仍指向中间 BOS，先前 AST 不受污染。
+- 显式跳过失败 Token 后，验证第三个 BOS 能独立解析，源位置正确，最终游标与深度正确。
+- 无生产代码改动，无新增测试文件。
+- 计划：`docs/plans/2026-12-19-sequential-bos-failure-recovery-increment-703.md`。
+- 测试提交：`3b1e00cc278ca787bb837d6ef625be9206a41ec6`；零值 Node 断言修正：`650f744bbdaef0afa1b97d06969a4d2abb9360e3`。
+- gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
+- CI 查询未返回最终测试提交的 workflow run，不推断测试结果。
