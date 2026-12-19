@@ -2128,3 +2128,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for final test commit `ffcba62`.
 
 - CI result: Runner Diagnostic #2206 and Go CI #2592 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 766: overlapping BOS array-reference graph fuzzing
+- [x] Archived plan at `docs/plans/2026-12-19-parser-overlapping-bos-array-graph-fuzz-increment-766.md`.
+- [x] Added `FuzzParserOverlappingBOSArrayGraphsExpandRootsIndependently` to `parser/parser_test.go`.
+- [x] Generates two overlapping top-level array roots, nested references, shared ranges, and a cycle-closing array reference.
+- [x] Mixes integer, real, name, boolean, and string leaf records with varying payloads and executable metadata.
+- [x] Verifies exact root/nested AST shape, child order, token values/kinds, executable attributes, source spans, and independent expansion across roots.
+- [x] Verifies EOF exclusion, final cursor, and depth restoration.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for latest implementation commit `143ca99`.
