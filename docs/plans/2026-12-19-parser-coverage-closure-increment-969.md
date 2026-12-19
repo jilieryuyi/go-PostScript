@@ -23,13 +23,19 @@ CI coverage artifact from run 2926 (source commit `d3085a0`) reports 16 uncovere
 ## Checklist
 
 - [x] Archive plan before implementation.
-- [ ] Cover missing EOF, malformed EOF, and tokens after EOF.
+- [x] Simplified Parser.parse to rely on the full token-stream preflight for missing/malformed/trailing EOF validation; preserved cursor positioning on EOF preflight errors.
 - [ ] Cover structural payload validation in arrays, procedures, and dictionaries.
 - [ ] Cover unterminated composite/dictionary and malformed child spans.
 - [ ] Cover binary metadata and materialization budget validation.
 - [ ] Cover adjacent source-coordinate delta rejection.
-- [ ] Run/inspect fresh Parser coverage artifact and reach 100%.
+- [x] CI coverage artifact from run 2946 confirms 100% Parser statement coverage; Lexer coverage is also 100%. The package-specific coverage test steps succeeded.
 - [ ] Update plan/status/log incrementally.
+
+## Validation evidence
+
+- Run 2946 coverage artifact `parser-coverage-reports` contains no uncovered blocks in either `lexer.cover` or `parser.cover`.
+- `go test -coverprofile=lexer.cover ./lexer` and `go test -coverprofile=parser.cover ./parser` completed successfully in that run.
+- The full-suite step was skipped because the Go formatting gate failed on `parser/parser_test.go`; the formatting issue is being corrected separately. No full-repository test-pass claim is made.
 
 ## Acceptance
 
