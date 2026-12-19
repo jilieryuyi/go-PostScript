@@ -1,12 +1,20 @@
 # Increment 983 — Parser token-payload preflight and resolver isolation
 
-- [ ] Reproduce resolver side effects when a valid early EncodedName precedes a malformed later structural or atom token.
-- [ ] Extend the existing complete-token preflight to validate structural delimiter payloads and ordinary atom payloads before parsing begins.
-- [ ] Preserve existing source-order/span diagnostic precedence and zero-position synthetic-token compatibility.
-- [ ] Keep regression cases in `parser/parser_test.go`; avoid new test files and group related cases in the existing resolver-preflight test.
+- [x] Added regression subcases for an early valid EncodedName followed by a malformed structural delimiter or integer payload; both assert zero resolver calls.
+- [x] Extended `validateTokenStreamSourceOrder` to validate structural delimiter payloads and ordinary atom payloads before parsing begins.
+- [x] Kept token-kind/span/coordinate checks ahead of payload validation, preserving existing source-order diagnostics; all-zero synthetic tokens continue through the same payload contract.
+- [x] Kept both regression subcases inside the existing resolver-preflight test in `parser/parser_test.go`; no new test file.
 - [ ] Review whether homogeneous arrays and BOS payloads require a separate depth-aware preflight pass; do not duplicate complex materialization validation without evidence.
 - [ ] Inspect queued/cancelled CI and obtain real validation output if available; CI runner outages must not block independent work.
 - [ ] Incrementally update this plan, DEVELOPMENT_STATUS, and DEVELOPMENT_LOG with exact evidence.
+
+## Evidence-backed progress
+
+- Test commit: `be226dce25867c085860dfc349cc0b7a2a38a9ae`.
+- Parser change: `5757d12b522277435145a6c751eeae7bcc2f5905`.
+- A later malformed `ArrayStart` payload now fails during preflight with `invalid [ token payload: string`; a later malformed Integer payload fails with `invalid integer token payload: string`. In both regressions the earlier EncodedName resolver remains uncalled, cursor/depth remain zero, and no AST is returned.
+- The preflight still checks token kind, byte span, and coordinates before the payload checks, so existing source-order/span error precedence is retained.
+- Homogeneous-number-array and BOS deep payload validation are deliberately left for a separate depth-aware audit; this increment does not claim complete payload preflight for those token families.
 
 ## Baseline
 
