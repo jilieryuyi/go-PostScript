@@ -4385,3 +4385,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 本轮 Actions：Go CI run `50525263151` pending，暂无 jobs；Runner Diagnostic run `50525263190` 的 validation job `155899372942` queued，无日志。尚无实际测试结果。
 - Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525263151
 - Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525263190
+
+
+## Increment 1079 — Parser 内部入口 nil receiver 防御
+- **状态：测试已提交；CI 执行结果待确认**
+- [x] 新增 `TestParserInternalEntryPointsRejectNilReceiver`，覆盖 `parseObject`、`parseComposite`、`parseDictionary` 三个内部入口。
+- [x] 验证 nil receiver 返回零值 Node、`*SyntaxError`、`nil parser` 消息和零位置，不发生 panic。
+- [x] 测试集中在现有 `parser/parser_test.go`，未增加测试文件，未修改生产代码。
+- 测试提交：`36124cc7967139f698b0e6b052fefeda4b2f1c32`；断言修正：`1fdac7a77e4670a3796b281cb16c10f569f712f3`。
+- [ ] 尚未取得实际 Go 测试日志，不标记通过。
