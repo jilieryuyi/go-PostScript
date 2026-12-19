@@ -4231,3 +4231,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Inspected Go CI #3155 diagnostic output: `TestLexMixedASCIIAndBinaryToken` expected four tokens, but `Lexer.All()` returns the four decoded tokens followed by EOF.
 - [x] Updated the existing `lexer/lexer_test.go` test to assert five tokens and each token kind/value in order, including EOF; no production change and no new test file.
 - [ ] Focused/full Lexer tests and the broader CI suite remain unverified because the latest Go CI run has no allocated jobs.
+
+
+## Increment 1064 — Encoded system-name resolver index fixture
+- [x] Archived plan: `docs/plans/2026-12-20-lexer-system-name-resolver-index-increment-1064.md`.
+- [x] Corrected `TestLexEncodedSystemNamesWithResolver` in existing `lexer/lexer_test.go`: literal token 145 uses resolver index 0 (`add`), executable token 146 uses resolver index 1 (`currentfile`).
+- [x] No production change and no new test file.
+- [ ] Focused/full Lexer test and CI verification remain pending; no pass is claimed.
