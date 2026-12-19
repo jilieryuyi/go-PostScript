@@ -5333,3 +5333,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Test commit: `f46b2fa4e49e6d049a27dbe298b5bdae2e0e04a3`.
 
 - CI snapshot for Increment 1147 test commit `f46b2fa4e49e6d049a27dbe298b5bdae2e0e04a3`: Go CI run `50539734636` is pending with no jobs allocated; Runner Diagnostic run `50539734728` is queued with job `155944611309` not started. Combined commit status reports no checks. Increment 1146 Go CI run `50539529476` has since been cancelled; its Runner Diagnostic run `50539529609` remains queued (job `155943968838` not started). No gofmt or Go test execution evidence is available; validation remains pending.
+
+
+## Increment 1148 — Parser same-start BOS capacity views
+- [x] Regression committed to existing `parser/parser_test.go`; no new test file or production changes.
+- [x] Verifies same-start zero-length BOS object tables with different capacities retain shared cloned backing and cloned cyclic references in both root orders.
+- [ ] gofmt, focused tests, and full Go suite not yet executed/verified.
+- [ ] Current-head Go CI and Runner Diagnostic pending.
+- Plan: `docs/plans/2026-12-20-parser-same-start-bos-capacity-views-increment-1148.md`.
+- Test commit: `ed63837e3fc8b971c993e0b82125572776e69b81`.
