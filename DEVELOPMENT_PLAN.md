@@ -2464,3 +2464,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused/parser/full tests, race, and vet not executed because local source checkout is unavailable; no pass claimed.
 - [x] CI checked for test commit `a736f10`; no push workflow runs were returned.
 - Implementation complete; runtime validation pending.
+
+
+### Increment 806 — Nil versus non-nil zero-capacity payloads
+- [x] Archive plan before implementation: `docs/plans/2026-12-19-parser-nil-zero-capacity-payloads-increment-806.md`.
+- [ ] Add regression for nil/non-nil empty `[]any`, `[]byte`, and BOS `Objects` payloads.
+- [ ] Verify nilness and zero len/cap across root orders and independent Parser snapshots; do not assert zero-capacity backing pointer identity.
+- [ ] Run gofmt and Go focused/full tests, race, and vet when source checkout is available.
+- [ ] Check CI and archive its outcome.
+- Implementation and runtime validation pending.
