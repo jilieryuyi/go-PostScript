@@ -4397,3 +4397,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: docs/plans/2026-12-20-parser-bos-cycle-closure-ast-ownership-increment-1098.md.
 - Test commits: 77862a4f (initial), fa781ace (assertion compatibility adjustment).
 - [ ] Await CI logs; do not mark tests passed without execution evidence.
+
+### 2026-12-20 — Increment 1099: Resolver panic(nil) containment
+- [x] Increment 1098 completed; Increment 1099 plan archived before implementation.
+- [ ] Add a table-driven regression in the existing `parser/parser_test.go` for `panic(nil)` from ASCII and BOS Resolver callbacks.
+- [ ] Verify both paths return nil Program and a non-nil `*ResolverPanicError` containing a non-nil recovered value.
+- [ ] Verify repeated Parse returns the same cached error, Resolver executes once, and parser cursor/depth are restored.
+- [ ] Obtain CI execution evidence for focused/full tests, coverage, race, fuzz, and vet; do not infer a pass from queued or cancelled runs.
+- CI at planning time: Go CI #3205 had no jobs; Runner Diagnostic #2819 was queued without logs.
