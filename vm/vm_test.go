@@ -16947,3 +16947,99 @@ func TestOperatorRegistryConcurrentRegisterAndExecute(t *testing.T) {
 		t.Fatalf("registered operator count = %d, want %d", got, want)
 	}
 }
+
+func TestOperatorRegistryConcurrentObservationAndCallbackReentry(t *testing.T) {
+	registry := NewOperatorRegistry()
+	const writers = 6
+	const registrationsPerWriter = 24
+	const total = writers * registrationsPerWriter
+
+	start := make(chan struct{})
+	var workers sync.WaitGroup
+	var reader sync.WaitGroup
+
+	// Readers continuously exercise the read-locked APIs while writers add
+	// unique operators. Names must always be a sorted, detached snapshot.
+	reader.Add(1)
+	go func() {
+		defer reader.Done()
+		<-start
+		for {
+			names := registry.Names()
+			if !sort.StringsAreSorted(names) {
+				t.Errorf("Names returned an unsorted snapshot: %v", names)
+				return
+			}
+			if len(names) > 0 {
+				names[0] = "mutated-snapshot"
+			}
+			registry.Has("registry-observation-never-registered")
+			if len(names) >= total {
+				return
+			}
+		}
+	}()
+
+	for writer := 0; writer < writers; writer++ {
+		writer := writer
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			<-start
+			for index := 0; index < registrationsPerWriter; index++ {
+				name := fmt.Sprintf("observe-573-%d-%d", writer, index)
+				if err := registry.Register(name, func(*ExecutionContext) error { return nil }); err != nil {
+					t.Errorf("Register(%q): %v", name, err)
+					return
+				}
+				if !registry.Has(name) {
+					t.Errorf("Has(%q) did not observe completed registration", name)
+					return
+				}
+			}
+		}()
+	}
+
+	close(start)
+	workers.Wait()
+	reader.Wait()
+
+	names := registry.Names()
+	if len(names) != total {
+		t.Fatalf("registered operator count = %d, want %d", len(names), total)
+	}
+	if !sort.StringsAreSorted(names) {
+		t.Fatalf("final Names result is not sorted: %v", names)
+	}
+	if names[0] == "mutated-snapshot" {
+		t.Fatal("mutating a Names result changed registry-owned state")
+	}
+
+	// A callback may safely call all public registry inspection methods and
+	// register another operator because Execute releases its read lock first.
+	if err := registry.Register("callback-573", func(*ExecutionContext) error {
+		if !registry.Has("callback-573") {
+			return fmt.Errorf("callback operator is not visible")
+		}
+		if err := registry.Register("callback-child-573", func(*ExecutionContext) error { return nil }); err != nil {
+			return err
+		}
+		if !sort.StringsAreSorted(registry.Names()) {
+			return fmt.Errorf("callback observed unsorted registry names")
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(1, 1, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("callback-573", context); err != nil {
+		t.Fatalf("callback registry reentry: %v", err)
+	}
+	if !registry.Has("callback-child-573") {
+		t.Fatal("callback-registered operator is not visible")
+	}
+}
