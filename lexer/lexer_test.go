@@ -8768,14 +8768,15 @@ func TestLexBinaryObjectSequenceCharacterDataRegionBoundaries(t *testing.T) {
 		t.Run(encoding.name, func(t *testing.T) {
 			t.Run("unaligned earliest offset", func(t *testing.T) {
 				record := bosObject(5, 1, 9, encoding.little)
-				_, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).Next()
-				if err == nil || !strings.Contains(err.Error(), "outside sequence bounds") {
-					t.Fatalf("Next() error = %v, want out-of-bounds string data", err)
+				payload := append(record, byte(120))
+				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "object-record region boundary is not 8-byte aligned") {
+					t.Fatalf("Next() error = %v, want unaligned object/data boundary", err)
 				}
 			})
 
 			t.Run("character data overlaps record", func(t *testing.T) {
-				record := bosObject(5, 1, 7, encoding.little)
+				record := bosObject(5, 1, 0, encoding.little)
 				_, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).Next()
 				if err == nil || !strings.Contains(err.Error(), "overlaps string or name data") {
 					t.Fatalf("Next() error = %v, want record/data overlap", err)
@@ -8783,10 +8784,6 @@ func TestLexBinaryObjectSequenceCharacterDataRegionBoundaries(t *testing.T) {
 			})
 
 			t.Run("empty values ignore offsets", func(t *testing.T) {
-				records := [][]byte{
-					bosObject(3, 0xffff, 0xffffffff, encoding.little), // system-name index sentinel, resolved below
-				}
-				_ = records
 				payload := append(
 					bosObject(5, 0, 0xffffffff, encoding.little),
 					bosObject(9, 0, 0xffffffff, encoding.little)...,
