@@ -1944,3 +1944,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused test, go test ./parser, full tests, race, vet, and coverage; runtime validation pending.
 - [ ] Review CI independently; CI failures do not block subsequent development.
 - Commit: 7a02ab2.
+- Increment 740 CI follow-up: Go CI #2562 and Runner Diagnostic #2176 failed on test commit 7a02ab2. Both jobs exposed null step lists/log URLs; fetching both job logs returned BlobNotFound (404). Root cause remains unavailable; this does not block the next increment.
