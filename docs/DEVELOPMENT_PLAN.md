@@ -6190,3 +6190,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
 - [x] Go CI #2821 and Runner Diagnostic #2435 failed; both jobs returned `steps=null` and `logs_url=null`; root cause unknown. Development continued.
 - Test commit: `a2c2fe1afec90f5aae4470cea3663b7543e91631`.
+
+
+### Increment 929 — mixed composite EOF diagnostic matrix
+
+- [x] Archived `docs/plans/2026-12-19-parser-mixed-composite-eof-diagnostics-increment-929.md` before implementation.
+- [x] Extended existing `TestParseNestedCompositeEOFDiagnostics` in `parser/parser_test.go` with six mixed nesting/newline fixtures.
+- [x] Covered each composite kind as the innermost unclosed structure across LF and CRLF cases; expected EOF line/column values were independently checked against source bytes.
+- [x] Existing test harness asserts the innermost expected closer and exact EOF offset/line/column.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [ ] CI status not yet checked.
+- Test commits: `e282d30a06c1ce205c0b39806d879299dc254d7c`, `08079a0b6953115a963e3783db183ef24685b110`.
