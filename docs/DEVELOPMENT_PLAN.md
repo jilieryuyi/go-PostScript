@@ -5774,4 +5774,4 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Assert typed lexical errors and valid error positions.
 - [x] Assert successful token spans, consumed source text, and lexer offset/line/column bounds.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
-- [x] Push workflow lookup for implementation commit `ddaeda84d721a9d26a4a3cfaffe51d74440d7b2d` returned no runs.
+- [x] Push workflows were created for implementation commit `ddaeda84d721a9d26a4a3cfaffe51d74440d7b2d`; Go CI run `50469503189` and Runner Diagnostic run `50469503158` failed, but both jobs returned no steps. Root cause is undetermined; runtime validation remains pending.
