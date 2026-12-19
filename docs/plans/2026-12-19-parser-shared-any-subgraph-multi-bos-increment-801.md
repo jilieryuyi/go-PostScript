@@ -15,5 +15,5 @@
 - [x] Add shared-subgraph graph regression in existing parser test file.
 - [x] Review alias identity through both BOS paths and cycle closure.
 - [ ] Run formatting and Go validation; repository source is not checked out in the local runtime, so runtime validation remains pending.
-- [x] Record CI outcome and update plan/status; no push workflow run was returned for test commit `9744651`.
+- [x] Record CI outcome and update plan/status: Go CI run #50464236097 failed in job `test` (no step summaries; log download returned BlobNotFound); Runner Diagnostic #50464236113 was queued when inspected.
 - [x] Mark implementation complete separately from runtime validation.
