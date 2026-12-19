@@ -10177,3 +10177,132 @@ func TestLexerErrorRecoveryAndEOFState(t *testing.T) {
 	})
 }
 
+func TestLexerLineEndingPositionInvariants(t *testing.T) {
+	t.Run("standalone separators", func(t *testing.T) {
+		tests := []struct {
+			name       string
+			source     string
+			secondStart Position
+			secondEnd   Position
+		}{
+			{name: "CR", source: "1\\r2", secondStart: Position{Offset: 2, Line: 2, Column: 1}, secondEnd: Position{Offset: 3, Line: 2, Column: 2}},
+			{name: "LF", source: "1\\n2", secondStart: Position{Offset: 2, Line: 2, Column: 1}, secondEnd: Position{Offset: 3, Line: 2, Column: 2}},
+			{name: "CRLF", source: "1\\r\\n2", secondStart: Position{Offset: 3, Line: 2, Column: 1}, secondEnd: Position{Offset: 4, Line: 2, Column: 2}},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				tokens, err := New([]byte(tt.source)).All()
+				if err != nil {
+					t.Fatalf("All(): %v", err)
+				}
+				if len(tokens) != 3 || tokens[0].Kind != Integer || tokens[1].Kind != Integer {
+					t.Fatalf("tokens = %#v, want two integers and EOF", tokens)
+				}
+				if tokens[1].Start != tt.secondStart || tokens[1].End != tt.secondEnd {
+					t.Fatalf("second token positions = %#v..%#v, want %#v..%#v", tokens[1].Start, tokens[1].End, tt.secondStart, tt.secondEnd)
+				}
+			})
+		}
+	})
+
+	t.Run("comment terminators", func(t *testing.T) {
+		tests := []struct {
+			name  string
+			source string
+			want  Position
+			end   Position
+		}{
+			{name: "CR", source: "%x\\r7", want: Position{Offset: 3, Line: 2, Column: 1}, end: Position{Offset: 4, Line: 2, Column: 2}},
+			{name: "LF", source: "%x\\n7", want: Position{Offset: 3, Line: 2, Column: 1}, end: Position{Offset: 4, Line: 2, Column: 2}},
+			{name: "CRLF", source: "%x\\r\\n7", want: Position{Offset: 4, Line: 2, Column: 1}, end: Position{Offset: 5, Line: 2, Column: 2}},
+			{name: "form feed", source: "%x\\f7", want: Position{Offset: 3, Line: 1, Column: 4}, end: Position{Offset: 4, Line: 1, Column: 5}},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				token, err := New([]byte(tt.source)).Next()
+				if err != nil {
+					t.Fatalf("Next(): %v", err)
+				}
+				if token.Kind != Integer || token.Value != int64(7) || token.Start != tt.want || token.End != tt.end {
+					t.Fatalf("token = %#v, want integer 7 at %#v..%#v", token, tt.want, tt.end)
+				}
+			})
+		}
+	})
+
+	t.Run("literal string line endings", func(t *testing.T) {
+		tests := []struct {
+			name       string
+			source     string
+			value      string
+			stringEnd  Position
+			numberStart Position
+		}{
+			{name: "CR", source: "(a\\rb) 7", value: "a\\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
+			{name: "LF", source: "(a\\nb) 7", value: "a\\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
+			{name: "CRLF", source: "(a\\r\\nb) 7", value: "a\\nb", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
+			{name: "escaped CRLF continuation", source: "(a\\\\\\r\\nb) 7", value: "ab", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
+			{name: "escaped LF continuation", source: "(a\\\\\\nb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				l := New([]byte(tt.source))
+				str, err := l.Next()
+				if err != nil {
+					t.Fatalf("string Next(): %v", err)
+				}
+				if str.Kind != String || str.Value != tt.value || str.End != tt.stringEnd {
+					t.Fatalf("string token = %#v, want value %q and end %#v", str, tt.value, tt.stringEnd)
+				}
+				number, err := l.Next()
+				if err != nil {
+					t.Fatalf("trailing integer Next(): %v", err)
+				}
+				if number.Kind != Integer || number.Value != int64(7) || number.Start != tt.numberStart {
+					t.Fatalf("trailing token = %#v, want integer 7 at %#v", number, tt.numberStart)
+				}
+			})
+		}
+	})
+
+	t.Run("binary string payload line endings", func(t *testing.T) {
+		tests := []struct {
+			name        string
+			payload     []byte
+			wantEnd     Position
+			numberStart Position
+		}{
+			{name: "CR", payload: []byte{'a', '\\r'}, wantEnd: Position{Offset: 4, Line: 2, Column: 1}, numberStart: Position{Offset: 4, Line: 2, Column: 1}},
+			{name: "LF", payload: []byte{'a', '\\n'}, wantEnd: Position{Offset: 4, Line: 2, Column: 1}, numberStart: Position{Offset: 4, Line: 2, Column: 1}},
+			{name: "CRLF within payload", payload: []byte{'a', '\\r', '\\n', 'b'}, wantEnd: Position{Offset: 6, Line: 2, Column: 2}, numberStart: Position{Offset: 6, Line: 2, Column: 2}},
+			{name: "CRLF split at payload boundary", payload: []byte{'a', '\\r'}, wantEnd: Position{Offset: 4, Line: 2, Column: 1}, numberStart: Position{Offset: 5, Line: 2, Column: 1}},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				source := []byte{142, byte(len(tt.payload))}
+				source = append(source, tt.payload...)
+				if tt.name == "CRLF split at payload boundary" {
+					source = append(source, '\\n')
+				}
+				source = append(source, '7')
+
+				l := New(source)
+				binaryToken, err := l.Next()
+				if err != nil {
+					t.Fatalf("binary string Next(): %v", err)
+				}
+				if binaryToken.Kind != String || binaryToken.End != tt.wantEnd {
+					t.Fatalf("binary token = %#v, want String ending at %#v", binaryToken, tt.wantEnd)
+				}
+				number, err := l.Next()
+				if err != nil {
+					t.Fatalf("trailing integer Next(): %v", err)
+				}
+				if number.Kind != Integer || number.Value != int64(7) || number.Start != tt.numberStart {
+					t.Fatalf("trailing token = %#v, want integer 7 at %#v", number, tt.numberStart)
+				}
+			})
+		}
+	})
+}
+
