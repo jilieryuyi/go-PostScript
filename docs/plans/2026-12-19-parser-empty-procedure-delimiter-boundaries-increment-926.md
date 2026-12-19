@@ -11,8 +11,8 @@ Close the source-level boundary-assertion gap for empty Procedure composites, co
 
 ## Checklist
 - [x] Inspect existing empty-composite tests and Increment 925 boundary coverage; confirm the missing assertion is source-level Procedure delimiter identity/trivia/root boundaries.
-- [ ] Add a focused table-driven regression to existing `parser/parser_test.go`; do not create a new test file.
-- [ ] Review fixture bytes and expected source spans/roots.
+- [x] Add `TestParseEmptyProcedureTriviaPreservesDelimiterAndRootBoundaries` to existing `parser/parser_test.go`; no new test file or production-code change.
+- [x] Review fixture bytes and expected source spans/roots: adjacent braces, comment/LF, CRLF with surrounding integer roots; assert exact opening-token identity, one-byte span, executable empty Procedure, root order, and cursor/depth.
 - [ ] Archive plan, development status, and development log incrementally.
 - [ ] Run gofmt, focused Parser test, `go test ./...`, race, vet, and independent Lexer/Parser coverage when an executable Go environment is available.
 - [ ] Record only observed test/CI results; 100% statement coverage remains unclaimed until measured.
