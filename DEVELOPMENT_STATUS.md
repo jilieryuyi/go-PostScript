@@ -4238,3 +4238,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Corrected `TestLexEncodedSystemNamesWithResolver` in existing `lexer/lexer_test.go`: literal token 145 uses resolver index 0 (`add`), executable token 146 uses resolver index 1 (`currentfile`).
 - [x] No production change and no new test file.
 - [ ] Focused/full Lexer test and CI verification remain pending; no pass is claimed.
+
+
+## Increment 1065 — Homogeneous native-real array count byte order
+- [x] Archived plan: `docs/plans/2026-12-20-lexer-homogeneous-native-real-count-endian-increment-1065.md`.
+- [x] Corrected `TestLexHomogeneousNativeRealIgnoresIntegerByteOrder`: representation 49 now encodes count 1 big-endian; representation 177 encodes count 1 little-endian; float32 payload remains native-endian.
+- [x] No production change and no new test file.
+- [ ] Focused/full Lexer tests and CI verification remain pending; no pass is claimed.
