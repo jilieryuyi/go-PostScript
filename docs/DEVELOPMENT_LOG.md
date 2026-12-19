@@ -6916,3 +6916,9 @@ Fixed the Parser integration boundary for system-name resolution. Previously, `P
 Extended the existing `TestParseSourceWithSystemNameResolverSharedNestedBOSReference` in `parser/parser_test.go` to share both Type 3 and Type 6 records across two paths and assert independent resolver results in traversal order. No additional test file was created.
 
 Formatting and tests remain unexecuted because the current GitHub connection does not provide a repository runtime. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 865: validate BOS name metadata before resolver callbacks
+
+Moved Parser-side Type 3/6 resolver invocation from the start of binary-object materialization to after the record metadata/payload validation switch. This prevents caller-controlled resolver side effects for malformed name records while retaining the prior per-expanded-occurrence behavior for valid shared Type 9 references. Added `TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver` to the existing `parser/parser_test.go`, covering both Type 3 and Type 6 malformed metadata and asserting that the resolver is not called. No new test file was added.
+
+Formatting and tests remain unexecuted because the current GitHub connection does not provide a repository runtime. No passing result or coverage percentage is claimed; CI failure does not block continued development.
