@@ -13702,3 +13702,92 @@ func TestExecutePutIntervalOverlappingViewsSurviveLaterOperatorFailure(t *testin
 		if err != nil || got != "aabc" { t.Fatalf("base string = %q, err=%v; want %q", got, err, "aabc") }
 	})
 }
+
+// TestPutReadOnlyDestinationsPreserveOperandsAndContents verifies put rejects
+// read-only dictionaries, arrays, and strings without consuming operands or
+// mutating either the object or its shared backing storage.
+func TestPutReadOnlyDestinationsPreserveOperandsAndContents(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		prepare func(t *testing.T) ([]object.Object, func(t *testing.T))
+	}{
+		{
+			name: "array",
+			prepare: func(t *testing.T) ([]object.Object, func(t *testing.T)) {
+				backing := object.ArrayFrom([]object.Object{
+					{Kind: object.IntegerKind, Value: int64(11)},
+				})
+				alias, err := backing.Slice(0, 1)
+				if err != nil { t.Fatal(err) }
+				if err := backing.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+				return []object.Object{
+					{Kind: object.ArrayKind, Value: backing},
+					{Kind: object.IntegerKind, Value: int64(0)},
+					{Kind: object.IntegerKind, Value: int64(99)},
+				}, func(t *testing.T) {
+					got, err := alias.Get(0)
+					if err != nil || got.Value != int64(11) { t.Fatalf("array backing = %#v, %v; want 11", got, err) }
+				}
+			},
+		},
+		{
+			name: "string",
+			prepare: func(t *testing.T) ([]object.Object, func(t *testing.T)) {
+				backing := object.StringFromText("a")
+				alias, err := backing.Slice(0, 1)
+				if err != nil { t.Fatal(err) }
+				if err := backing.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+				return []object.Object{
+					{Kind: object.StringKind, Value: backing},
+					{Kind: object.IntegerKind, Value: int64(0)},
+					{Kind: object.IntegerKind, Value: int64('z')},
+				}, func(t *testing.T) {
+					got, err := alias.Text()
+					if err != nil || got != "a" { t.Fatalf("string backing = %q, %v; want a", got, err) }
+				}
+			},
+		},
+		{
+			name: "dictionary",
+			prepare: func(t *testing.T) ([]object.Object, func(t *testing.T)) {
+				dictionary, err := object.NewDictionary(4)
+				if err != nil { t.Fatal(err) }
+				key := object.Object{Kind: object.NameKind, Value: "key"}
+				if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(11)}); err != nil { t.Fatal(err) }
+				if err := dictionary.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+				return []object.Object{
+					{Kind: object.DictionaryKind, Value: dictionary},
+					key,
+					{Kind: object.IntegerKind, Value: int64(99)},
+				}, func(t *testing.T) {
+					got, ok, err := dictionary.Get(key)
+					if err != nil || !ok || got.Value != int64(11) { t.Fatalf("dictionary value = %#v, %v, %v; want 11", got, ok, err) }
+				}
+			},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			operands, verify := tc.prepare(t)
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil { t.Fatal(err) }
+			for _, operand := range operands {
+				if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute("put", context); err == nil {
+				t.Fatal("put unexpectedly succeeded on read-only destination")
+			}
+			if context.OperandStack.Len() != len(operands) {
+				t.Fatalf("failed put left %d operands; want %d", context.OperandStack.Len(), len(operands))
+			}
+			for i, want := range []object.Object{operands[2], operands[1], operands[0]} {
+				got, peekErr := context.OperandStack.Peek(i)
+				if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("operand %d = %#v, %v; want %#v", i, got, peekErr, want)
+				}
+			}
+			verify(t)
+		})
+	}
+}
