@@ -1620,3 +1620,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - CI review returned no workflow run for commit `91fb5fc930c90372797e270e70b13534a6b94225`; no test result inferred.
 - Test commit: `91fb5fc930c90372797e270e70b13534a6b94225`.
 - Plan: `docs/plans/2026-12-19-bos-inside-ascii-composites-increment-701.md`.
+
+
+### 2026-12-19 — Increment 702: BOS failure rollback across ASCII composite kinds
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserBOSFailureRollbackAcrossASCIIComposites` to existing `parser/parser_test.go`.
+- [x] Covers Array, Procedure, and Dictionary, both direct and nested container layouts.
+- [x] Builds a BOS array root that references an unsupported object type to trigger deterministic materialization failure.
+- [x] Checks positioned SyntaxError, exact message, nil Program, non-zero cursor rollback, and depth restoration.
+- [x] Repeats `Parse()` and verifies the identical cached error and unchanged state.
+- [x] No production changes and no new test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- CI review returned no workflow run for commit `23f3fe25b026da04e4c7e148d26484f7d00bba1c`; no test result inferred.
+- Test commit: `23f3fe25b026da04e4c7e148d26484f7d00bba1c`.
+- Plan: `docs/plans/2026-12-19-bos-failure-rollback-across-composites-increment-702.md`.
