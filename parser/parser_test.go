@@ -15079,3 +15079,71 @@ func FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation(f *testing.F) 
 		}
 	})
 }
+
+
+// FuzzBinaryObjectNodeCallerPathMarkRestoration verifies that traversals restore
+// caller-owned path entries even when those entries overlap actual object indexes.
+func FuzzBinaryObjectNodeCallerPathMarkRestoration(f *testing.F) {
+	for _, seed := range [][]byte{{0, 0}, {1, 1}, {2, 2}, {127, 255}, {255, 127}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 2 {
+			input = input[:2]
+		}
+		var data [2]byte
+		copy(data[:], input)
+		value := int64(data[0])*257 + int64(data[1])
+		start := lexer.Position{Offset: 4100 + int(data[0]), Line: 1 + int(data[1]), Column: 2 + int(data[0])}
+		end := lexer.Position{Offset: start.Offset + 23, Line: start.Line, Column: start.Column + 23}
+		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}}, // root -> child, scalar
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}}, // child -> scalar
+			{Type: 1, Value: value},
+			{Type: 1, Value: value + 1},
+		}}
+		path := map[int]bool{0: false, 1: false, 77: true, 78: false}
+		assertPath := func(label string) {
+			t.Helper()
+			if len(path) != 4 || path[0] || path[1] || !path[77] || path[78] {
+				t.Fatalf("%s path = %#v, want caller marks {0:false, 1:false, 77:true, 78:false}", label, path)
+			}
+		}
+
+		// The first traversal fails after entering the root because its child
+		// array would exceed the depth limit. Both overlapping false marks must
+		// be restored before the same map is reused.
+		if _, err := binaryObjectNode(seq, 0, path, 1, start, end, 1); err == nil ||
+			!strings.Contains(err.Error(), "binary object nesting depth exceeded") {
+			t.Fatalf("limited traversal error = %v, want nesting-depth error", err)
+		}
+		assertPath("after depth failure")
+
+		root, err := binaryObjectNode(seq, 0, path, 1, start, end, 2)
+		if err != nil {
+			t.Fatalf("retry after depth failure: %v", err)
+		}
+		if root.Kind != ArrayNode || len(root.Children) != 2 {
+			t.Fatalf("root = %#v, want child array and scalar", root)
+		}
+		child, sibling := root.Children[0], root.Children[1]
+		if child.Kind != ArrayNode || len(child.Children) != 1 ||
+			child.Children[0].Kind != AtomNode || child.Children[0].Token.Value != value+1 {
+			t.Fatalf("nested child = %#v, want integer %d", child, value+1)
+		}
+		if sibling.Kind != AtomNode || sibling.Token.Kind != lexer.Integer ||
+			sibling.Token.Value != value || sibling.Token.Start != start || sibling.Token.End != end {
+			t.Fatalf("sibling = %#v, want integer %d with supplied positions", sibling, value)
+		}
+		assertPath("after successful retry")
+
+		// Re-enter the nested object directly: its pre-existing false mark
+		// must still permit traversal and remain false afterward.
+		direct, err := binaryObjectNode(seq, 1, path, 1, start, end, 1)
+		if err != nil || direct.Kind != ArrayNode || len(direct.Children) != 1 ||
+			direct.Children[0].Kind != AtomNode || direct.Children[0].Token.Value != value+1 {
+			t.Fatalf("direct nested traversal = %#v, error %v", direct, err)
+		}
+		assertPath("after direct nested traversal")
+	})
+}
