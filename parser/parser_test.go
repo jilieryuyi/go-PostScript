@@ -33223,6 +33223,14 @@ func TestParserValidationHelperContracts(t *testing.T) {
 			wantPosition lexer.Position
 		}{
 			{
+				name: "empty stream",
+				wantMessage: "token stream is missing EOF",
+			},
+			{
+				name: "EOF-only stream",
+				tokens: []lexer.Token{eofAt(lexer.Position{})},
+			},
+			{
 				name: "accept synthetic stream",
 				tokens: []lexer.Token{{Kind: lexer.Integer, Value: int64(1)}, eofAt(lexer.Position{})},
 			},
