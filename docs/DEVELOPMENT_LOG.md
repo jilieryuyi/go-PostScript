@@ -6696,3 +6696,8 @@ Added a parser fuzz target that builds a valid top-level prefix followed by a he
 
 
 CI for increment 778 commit `40716b358b59172d0a18ff6ac072060e8aaf8488` reported immediate failures in Go CI (run `50460015224`) and Runner Diagnostic (run `50460015339`). The GitHub job responses exposed no steps or logs, so no source-level failure is established. Continue development independently, while retaining runtime verification as pending.
+
+
+## 2026-12-19 — Increment 779: Nested composite invalid-atom rollback fuzzing
+
+Added a fuzz target that constructs a valid top-level Array prefix followed by mixed nested Array, Procedure, and Dictionary composites. At a generated nesting level, an Integer token deliberately carries a string payload, exercising parser atom-payload validation and error propagation through enclosing composite frames. Assertions cover the exact diagnostic and source position, nil partial Program, rollback to the failing top-level opener without rewinding the valid prefix, zero restored depth, and cached error identity. The existing parser test file was extended; no production code or additional test file was introduced. Runtime verification remains pending.
