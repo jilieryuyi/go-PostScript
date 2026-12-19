@@ -36133,3 +36133,50 @@ func TestResolveSystemNameContainmentContract(t *testing.T) {
 		})
 	}
 }
+
+func TestParseBOSSourceSpanMismatchPreventsResolverSideEffects(t *testing.T) {
+	position := lexer.Position{Offset: 20, Line: 3, Column: 5}
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		TotalSize:     5,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: 1054},
+		}},
+	}
+	resolverCalls := 0
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: lexer.Position{
+			Offset: position.Offset + 4, Line: position.Line, Column: position.Column + 4,
+		}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 24, Line: 3, Column: 9}, End: lexer.Position{Offset: 24, Line: 3, Column: 9}},
+	}, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+		resolverCalls++
+		return "must-not-resolve", true
+	}))
+
+	program, err := p.Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *SyntaxError", program, err, err)
+	}
+	if !strings.Contains(syntaxErr.Message, "source span does not match declared total size 5") {
+		t.Fatalf("SyntaxError message = %q, want declared-size/source-span mismatch", syntaxErr.Message)
+	}
+	if syntaxErr.Position != position {
+		t.Errorf("SyntaxError position = %+v, want BOS token position %+v", syntaxErr.Position, position)
+	}
+	if resolverCalls != 0 {
+		t.Errorf("Resolver calls = %d, want 0 before BOS metadata preflight succeeds", resolverCalls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("Parser state = pos %d depth %d, want 0/0 after preflight failure", p.pos, p.depth)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Errorf("repeated Parse() = (%#v, %v), want nil and cached error %p", cachedProgram, cachedErr, err)
+	}
+	if resolverCalls != 0 || p.pos != 0 || p.depth != 0 {
+		t.Errorf("state after cached failure: resolver calls=%d pos=%d depth=%d, want 0/0/0", resolverCalls, p.pos, p.depth)
+	}
+}
