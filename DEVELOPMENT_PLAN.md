@@ -3468,3 +3468,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Removed stale unknown-token cursor local.
 - [ ] CI pending for `298f917`.
 - Plan: `docs/plans/2026-12-19-parser-unknown-token-unused-local-increment-958.md`.
+
+
+## 2026-12-19 — Increment 959
+
+- [x] Corrected BOS nested source positions, interleaving, deep BOS offsets, and reference diagnostics.
+- [ ] CI pending for `9591c4d`.
+- Plan: `docs/plans/2026-12-19-bos-nested-source-order-increment-959.md`.
