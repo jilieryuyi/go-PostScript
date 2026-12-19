@@ -5150,7 +5150,7 @@
 - Verified a dictionary already on the dictionary stack immediately rejects load after its access is tightened to ExecuteOnly or NoAccess; failed lookups preserve operands and stack identity.
 - Verified access escalation is rejected. No production changes and no new test files.
 - Local gofmt and Go tests were not executed through this environment; no pass is claimed.
-- Go CI Run 50419181706 and Runner Diagnostic Run 50419181830 failed with empty job step lists. Final test commit triggered Go CI 50419298656 and Runner Diagnostic 50419298687, queued at last check. CI failure does not block further development.
+- Go CI Run 50419181706 and Runner Diagnostic Run 50419181830 failed with empty job step lists. Final test commit runs 50419298656 (Go CI) and 50419298687 (Runner Diagnostic) also failed with empty step lists; root cause remains unavailable. CI failure does not block further development.
 - Plan: docs/plans/2026-12-19-dictionary-access-stack-boundaries-increment-532.md.
 - Test commit: 8ddc1cae837e2c345b6258f5390ca263306e29e2.
 
