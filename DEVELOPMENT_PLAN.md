@@ -5480,3 +5480,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Obtain authorized manual workflow dispatch or a working local Go execution environment.
 - [ ] Collect actual test output and Parser/Lexer coverage profiles; then resume evidence-based fixes.
 - Status: CI queue diagnostic complete; no code edits or test-pass claims.
+
+
+### 2026-12-20 — Increment 1201: Lexer edge-contract audit and execution-environment retry
+- [x] Archive `docs/plans/2026-12-20-lexer-contract-audit-execution-retry-increment-1201.md`.
+- [x] Recheck Go CI #3299: Pending, zero jobs/artifacts; verify strict test and coverage gates remain active.
+- [x] Review latest Parser memoization test change and retain single module test file organization.
+- [x] Audit existing Lexer ASCII85, numeric grammar, and CRLF/opaque-boundary contracts against source and grouped regression/fuzz tests.
+- [x] Retry shallow clone; DNS resolution for github.com still fails.
+- [ ] Obtain an executing runner/local checkout, then collect actual Parser/Lexer coverage profiles and fix evidence-backed gaps.
+- Status: static audit complete; no concrete new defect established; no source/test edits or passing test claims.
