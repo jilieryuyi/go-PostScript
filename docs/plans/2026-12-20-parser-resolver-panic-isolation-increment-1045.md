@@ -20,4 +20,4 @@ Verify that a panic raised by a shared Resolver during one Parser's parse is cap
 - [x] Add `TestParsersSharedResolverPanicIsIsolated` to existing `parser/parser_test.go`; no new test file.
 - [x] Verify original panic value and error identity remain cached only on the failing Parser, the other Parser retains its resolved AST and cached Program, and each Resolver index is invoked exactly once.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record exact status.
+- [x] Inspect CI for test commit `e14312f7f2b95631197adb7356d955d3ffb1e1de`: Go CI #3131 (`50518452187`) is pending with zero jobs allocated; Runner Diagnostic #2745 (`50518452161`) has one validation job queued without steps/logs.
