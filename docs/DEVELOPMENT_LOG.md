@@ -7193,3 +7193,10 @@ No push workflow runs were associated with test commit `2da9490b34d218d6778f7dd1
 Archived the Increment 924 plan before implementation. Added `TestParseEOFPositionFollowsTrailingTrivia` to the existing `parser/parser_test.go`. The end-to-end cases cover trailing LF, CRLF, a PostScript comment, and a mixed whitespace/comment suffix. Each case checks that EOF is zero-width at the exact physical source end (byte offset, line, and column), that parsing succeeds, and that the final integer AST token retains its lexical span before trailing trivia. No production code or additional test file was added.
 
 Go CI run #2816 and Runner Diagnostic #2430 both completed as failures, but the job responses contained no step summaries or log URLs; the root cause is therefore unknown. Per project requirements, CI failure did not block progress. Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no test-pass or coverage claim is made.
+
+
+## 2026-12-19 — Increment 925: empty Dictionary delimiter and following-root boundaries
+
+Archived the Increment 925 plan before implementation. Added `TestParseEmptyDictionaryTriviaPreservesDelimiterAndRootBoundaries` to the existing `parser/parser_test.go`. The cases cover adjacent empty Dictionary delimiters, a PostScript comment and LF between delimiters, and CRLF-separated delimiters surrounded by top-level integer roots. The test asserts an empty literal DictionaryNode, exact opening-token identity and span, preservation of preceding/following root order, and parser cursor/depth after the full stream. No production code or additional test file was added.
+
+Go CI run #2817 and Runner Diagnostic #2431 both completed with failure, but returned no step summaries or job log URLs; root cause is unknown. Per project requirements, development continued. Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no passing-test or coverage claim is made.
