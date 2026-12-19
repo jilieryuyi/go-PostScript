@@ -1013,3 +1013,11 @@
 - Rechecked job allocation and artifacts; no logs or coverage profiles are available.
 - Re-fetched the grouped Lexer and Parser test sources. Kept the existing module-level test-file organization and did not add speculative tests without coverage evidence.
 - No source or workflow changes were made. All runtime checks remain unverified; the 100% coverage gates remain intact.
+
+
+## 2026-12-20 — Increment 1161: CI manual-dispatch recovery runbook
+- Archived a plan before adding the runbook.
+- Rechecked all workflow definitions: Go CI, Runner Diagnostic, and Parser and Lexer Coverage each declare workflow_dispatch. The focused coverage workflow produces lexer.cover and parser.cover and enforces both 100.0% statement-coverage gates.
+- Checked the public GitHub status page, which currently reports Actions operational; therefore the repository's queued runs are not attributed to a confirmed platform-wide incident.
+- Added docs/CI_RECOVERY.md with exact Actions UI steps, artifact retrieval instructions, required queue evidence, and safeguards against false pass claims or weakening coverage gates.
+- Manual dispatch is not exposed by the connected GitHub actions tool set, so a repository-authorized operator must perform it. No source/test change was made without runner evidence.
