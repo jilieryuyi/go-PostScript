@@ -12268,6 +12268,69 @@ func TestParseSourceBOSInsideDictionaryPreservesFollowingOperands(t *testing.T) 
 }
 
 
+
+// TestParseSourceBOSInsideNestedDictionaryArrayProcedure preserves composite
+// boundaries, sibling order, and resolver order through three nesting levels.
+func TestParseSourceBOSInsideNestedDictionaryArrayProcedure(t *testing.T) {
+	source := append([]byte("<< /outer [ { /before "), byte(128), 1, 0, 20)
+	source = append(source, bosParserObject(3, ^uint16(0), 81, true)...)
+	source = append(source, bosParserObject(6, ^uint16(0), 82, false)...)
+	source = append(source, []byte(" /after } ] /tail 9 >>")...)
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return fmt.Sprintf("nested-%d", index), true
+	})
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{81, 82}) {
+		t.Fatalf("Resolver calls = %v, want [81 82] in nested source order", calls)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != DictionaryNode {
+		t.Fatalf("Program = %#v, want one DictionaryNode", program)
+	}
+	dict := program.Nodes[0]
+	if len(dict.Children) != 4 {
+		t.Fatalf("Dictionary children = %d, want four ordered operands: %#v", len(dict.Children), dict.Children)
+	}
+	if dict.Children[0].Token.Kind != lexer.LiteralName || dict.Children[0].Token.Value != "outer" {
+		t.Errorf("first Dictionary child = %#v, want literal name outer", dict.Children[0])
+	}
+	array := dict.Children[1]
+	if array.Kind != ArrayNode || len(array.Children) != 1 {
+		t.Fatalf("outer value = %#v, want ArrayNode containing one Procedure", array)
+	}
+	procedure := array.Children[0]
+	if procedure.Kind != ProcedureNode || len(procedure.Children) != 3 || !procedure.Executable {
+		t.Fatalf("nested Procedure = %#v, want executable ProcedureNode with three children", procedure)
+	}
+	if procedure.Children[0].Token.Kind != lexer.LiteralName || procedure.Children[0].Token.Value != "before" {
+		t.Errorf("first Procedure child = %#v, want literal name before", procedure.Children[0])
+	}
+	bos := procedure.Children[1]
+	if bos.Kind != ArrayNode || len(bos.Children) != 2 {
+		t.Fatalf("nested BOS = %#v, want ArrayNode with two names", bos)
+	}
+	if bos.Children[0].Token.Kind != lexer.Name || bos.Children[0].Token.Value != "nested-81" || !bos.Children[0].Executable {
+		t.Errorf("Type 3 BOS name = %#v, want executable resolved name nested-81", bos.Children[0])
+	}
+	if bos.Children[1].Token.Kind != lexer.ImmediatelyEvaluatedName || bos.Children[1].Token.Value != "nested-82" || bos.Children[1].Executable {
+		t.Errorf("Type 6 BOS name = %#v, want immediately-evaluated resolved name nested-82", bos.Children[1])
+	}
+	if procedure.Children[2].Token.Kind != lexer.LiteralName || procedure.Children[2].Token.Value != "after" {
+		t.Errorf("last Procedure child = %#v, want literal name after", procedure.Children[2])
+	}
+	if dict.Children[2].Token.Kind != lexer.LiteralName || dict.Children[2].Token.Value != "tail" {
+		t.Errorf("third Dictionary child = %#v, want literal name tail", dict.Children[2])
+	}
+	if dict.Children[3].Kind != AtomNode || dict.Children[3].Token.Kind != lexer.Integer || dict.Children[3].Token.Value != int64(9) {
+		t.Errorf("last Dictionary child = %#v, want integer 9", dict.Children[3])
+	}
+}
+
 // TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState verifies a
 // malformed BOS deep inside a Dictionary restores every enclosing frame to
 // the caller's non-zero cursor and depth.
