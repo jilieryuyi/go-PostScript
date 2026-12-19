@@ -9419,7 +9419,7 @@ func TestParseDictionaryFailuresRestoreCursorAndDepth(t *testing.T) {
 			name: "missing EOF inside dictionary",
 			tokens: []lexer.Token{
 				{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
-				{Kind: lexer.Integer, Value: int64(9), Start: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+				{Kind: lexer.Integer, Value: int64(9), Start: lexer.Position{Offset: 2, Line: 1, Column: 3}, End: lexer.Position{Offset: 2, Line: 1, Column: 3}},
 			},
 		},
 	}
