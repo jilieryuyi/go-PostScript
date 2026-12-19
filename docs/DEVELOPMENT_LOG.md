@@ -5053,3 +5053,15 @@
 - Inspection found the managed composite access checks and operator operand-consumption order consistent; no production change or new test file.
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: docs/plans/2026-12-19-interpreter-executeonly-noaccess-get-put-increment-524.md.
+
+
+## 2026-12-19 — Increment 525: ReadOnly composite execution permission
+- Corrected the PostScript access model: ReadOnly arrays and strings preserve execute permission; ExecuteOnly remains executable; NoAccess is not executable.
+- Updated monotonic access validation to permit ReadWrite -> ReadOnly -> ExecuteOnly without allowing permissions to be restored.
+- Fixed an existing object-layer test that expected ReadOnly to reject reads, contrary to the r/w/x permission model.
+- Added table-driven permission-matrix and access-transition tests in object/object_test.go.
+- Added interpreter-level ReadOnly array/string execution and NoAccess rejection tests in vm/vm_test.go.
+- No new test files; tests remain grouped by module.
+- Local gofmt and Go test commands were not run in this environment. No local test pass is claimed.
+- CI Go CI runs 50416890076, 50416901998, 50416914140, 50416933996 and Runner Diagnostic runs 50416889924, 50416901967, 50416914180, 50416933941 failed. Job steps were empty and log downloads returned BlobNotFound; root cause unknown. This does not block subsequent development.
+- Plan: docs/plans/2026-12-19-object-readonly-execution-permission-increment-525.md.
