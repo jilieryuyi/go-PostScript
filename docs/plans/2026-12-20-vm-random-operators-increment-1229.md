@@ -25,7 +25,8 @@ Add the standard PostScript `rand`, `srand`, and `rrand` operators with interpre
 ## Validation
 - [x] Source and tests committed directly to `main`.
 - [x] Push-triggered Go CI #3332 observed for current test commit `6aad957c00879aa818bb8a689aa5837980692d62`.
-- [ ] Obtain runner allocation and verify gofmt/full tests.
+- [x] CI #3335 later exposed gofmt violations in compact inline conditionals in the new grouped tests; these were expanded in `vm/vm_test.go` by commit `61e696f7cefe4db296aedb2dcd461cc6a50da0d2`.
+- [ ] Obtain current-HEAD runner validation for gofmt/full tests.
 - [ ] Verify exact 100.0% Lexer/Parser coverage, race, all fuzz targets, and vet.
 - [ ] Fix reproducible CI failures without weakening quality gates.
 
