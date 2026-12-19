@@ -7858,3 +7858,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Fresh CI for these two commits has not yet been observed. Runner Diagnostic #2513 was against earlier commit `87b7acd` and therefore does not validate these fixes.
 - [ ] Current prior-run baseline: Lexer 99.4%, Parser 97.2%; both below the 100% target. The prior run still contains extensive Parser fixture and Lexer behavior/BOS test failures.
 - Plan: `docs/plans/2026-12-19-parser-arbitrary-token-fuzz-and-vet-increment-956.md`.
+
+
+## 2026-12-19 — Increment 957
+
+- [x] Archived a focused Parser prevalidation fixture plan.
+- [ ] Repair only the structural-payload, token-stream-boundary, and top-level illegal-token fixtures in `parser/parser_test.go`.
+- [ ] Preserve production prevalidation; do not relax source-span or EOF checks.
