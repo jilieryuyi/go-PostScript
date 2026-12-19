@@ -5087,6 +5087,6 @@
 - Array/string copy verifies ReadOnly sources can be copied and destination contents match a captured source snapshot. ExecuteOnly/NoAccess sources and ReadOnly/ExecuteOnly/NoAccess destinations are rejected with operand preservation; ReadOnly destination contents and all destination access modes are checked.
 - No production code change and no new test file; related VM tests remain together in vm/vm_test.go.
 - Local gofmt and Go tests were not executed; no passing result is claimed.
-- Workflow association lookup for test commit 115faf31ba2e8259af6c1a94347ef6127646c4c2 returned no push runs. CI status is unavailable; this does not block the next increment.
+- Go CI Runs 50417544318/50417567799 and Runner Diagnostic Runs 50417544333/50417567823 all failed. Job steps and logs were unavailable (steps=null, logs_url=null); root cause unknown. CI failure does not block the next increment.
 - Plan: docs/plans/2026-12-19-vm-aload-astore-copy-access-increment-527.md.
 - Test commits: e0445e4dbd0f8de6ee11958175d397e36c98a7b5, 115faf31ba2e8259af6c1a94347ef6127646c4c2.
