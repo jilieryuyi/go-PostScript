@@ -21,4 +21,4 @@ Guarantee that `ResolveSystemName(index)` results are consumed only when `found 
 - [x] Add `TestParserResolverMissIgnoresNonEmptyCandidate` to existing `parser/parser_test.go`, covering ordinary EncodedName plus BOS Type 3 executable/literal and Type 6 names.
 - [x] Assert Resolver call order/count, original encoded indices and literal flags, ordinary source text, token kinds, executable attributes, and absence of rejected candidate-name leakage.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record actual status.
+- [x] Inspect CI for test commit `8ba2415b639df6489062778a3f831dec3f1ab573`: Go CI #3125 (`50517772908`) is pending with zero jobs allocated; Runner Diagnostic #2739 (`50517772840`) has one validation job queued without steps/logs.
