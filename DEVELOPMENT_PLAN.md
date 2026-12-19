@@ -1337,3 +1337,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the existing parser test file; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-sequential-composite-success-fuzz-increment-668.md`.
+
+
+### 2026-12-19 — Increment 669: Mixed composite nesting success fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserMixedCompositeNestingSuccess` to `parser/parser_test.go`.
+- [x] Covered all nine outer/inner Array, Procedure, and Dictionary combinations.
+- [x] Added a second top-level composite and trailing atom to verify parser continuation.
+- [x] Checked recursive AST kinds/values, top-level order, full cursor consumption, zero depth, and cached Program identity.
+- [x] Reused the existing parser test file; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-mixed-composite-nesting-success-fuzz-increment-669.md`.
