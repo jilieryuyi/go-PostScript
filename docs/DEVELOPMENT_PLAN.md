@@ -6970,3 +6970,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Error cases assert the source-span diagnostic; no production change and no new test file.
 - Test commit: 607c9161b3e3be28cf0bc22bc5f7060549232f59.
 - [ ] CI validation remains pending: Go CI #3148 (50520255171) has no allocated jobs; Runner Diagnostic #2762 (50520255147) remains queued without steps/logs. The new test commit has no visible workflow run yet.
+
+
+## 2026-12-20 — Increment 1054: BOS source-span preflight side-effect guard
+
+- [x] Archived plan before implementation: docs/plans/2026-12-20-parser-bos-preflight-side-effect-increment-1054.md.
+- [x] Added TestParseBOSSourceSpanMismatchPreventsResolverSideEffects to parser/parser_test.go. It verifies the public Parse path rejects a declared TotalSize/source-span mismatch before invoking Resolver, reports the BOS token position, preserves cursor/depth, and caches the failure.
+- [x] Kept tests consolidated; no production change and no new test file.
+- Test commits: f37e0ae8cdfd50a2c0069b68f36c31cf1f7adef6, 1f61e729924eb2c841600f7b60f0f62aeb2c9bf7.
+- [ ] CI validation pending; latest Go CI #3149 and Runner Diagnostic #2763 have not provided runnable logs. No test/coverage pass is claimed.
