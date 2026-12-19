@@ -41816,3 +41816,10 @@ func TestParserRepeatedBOSTokenRootsShareSnapshotDuringResolverMutation(t *testi
 		}
 	}
 }
+
+func TestSyntaxErrorNilReceiverError(t *testing.T) {
+	var syntaxErr *SyntaxError
+	if got, want := syntaxErr.Error(), "parser: <nil>"; got != want {
+		t.Fatalf("nil SyntaxError.Error() = %q, want %q", got, want)
+	}
+}
