@@ -6507,3 +6507,15 @@
 - 计划：`docs/plans/2026-12-19-parser-bos-materialized-token-metadata-increment-715.md`。
 - 测试提交：`fa126f5af2c1d99fb6f9697ae908f9859472e9f4`。
 - gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Parser cross-token BOS AST metadata isolation increment 716
+
+- 扩展既有 `FuzzParserSharedCyclicBOSRootsAcrossTokens`，未增加重复测试或新文件。
+- 为共享 BOS 图的两个 Token 根设置不同 Start/End，递归检查各自所有物化后代都保留所属根的源跨度。
+- 检查后代 Token.Text 与 Token.Value 格式化结果一致。
+- 修改第一个根的后代 Value、Text、Start 后，验证第二个根及 Parser 脱离调用方数据的 BOS 快照不受影响。
+- 保留共享对象图、循环展开及 AST 独立性检查；无生产代码改动。
+- 计划：`docs/plans/2026-12-19-parser-cross-token-bos-ast-metadata-isolation-increment-716.md`。
+- 测试提交：`524e428ff9f125576d5242ba98f475419393a3fc`。
+- gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
