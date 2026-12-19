@@ -3676,3 +3676,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
 - [x] Inspect CI: no workflow run or combined-status entry returned for test commit `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`.
 - Test commit: `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`.
+
+
+### 2026-12-20 — Increment 1017: Parser comments across mixed newlines
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-comments-mixed-newlines-increment-1017.md`.
+- [x] Add one grouped Lexer-to-Parser integration test for comments terminated by CR, LF, and CRLF, including a trailing comment without a final line ending.
+- [x] Assert exact token and EOF byte offsets, line/column coordinates, AST values, and source-span preservation.
+- [x] Keep all cases in the existing `parser/parser_test.go`; no production change and no new test file.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub editing connection.
+- [ ] Inspect CI for the resulting main-branch commit and record exact run/status evidence.
+- Plan: `docs/plans/2026-12-20-parser-comments-mixed-newlines-increment-1017.md`.
+- Test commit: `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`.
