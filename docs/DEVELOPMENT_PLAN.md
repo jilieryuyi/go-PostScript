@@ -6729,3 +6729,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Test remains in `vm/vm_test.go`; no production change or additional test file.
 - [x] Archived plan and updated status/log.
 - [ ] Fresh CI pending.
+
+
+### Increment 967 — Lexer Form Feed and opaque CR accounting
+
+- [x] Ordinary and opaque byte advancement treat Form Feed as a line ending (line +1, column reset to 1).
+- [x] Opaque CR at a chunk boundary sets pending state whenever source remains, including when the next byte is not LF.
+- [x] Added opaque Form Feed position coverage in the existing `lexer/lexer_test.go` test group.
+- [x] No new test file; updated plan/status/log.
+- [ ] Fresh CI validation pending.
