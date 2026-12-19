@@ -21,4 +21,4 @@ Ensure reporting a Resolver panic cannot itself panic when the recovered value i
 - [x] Add grouped Stringer and error-like hostile payload subtests to existing `parser/parser_test.go`; no new test file.
 - [x] Verify the original panic value is preserved and repeated `Error()` calls produce stable output without invoking the hostile `String()` or `Error()` methods.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record actual status.
+- [x] Inspect CI for test commit `bae26f97f8ce973ddfd8966245da57fd2ea4a1fe`: Go CI #3123 (`50517224985`) is pending with zero jobs allocated; Runner Diagnostic #2737 (`50517224935`) has one validation job queued with no steps/logs.
