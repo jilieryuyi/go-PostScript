@@ -7125,3 +7125,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Confirmed the new run has a job, unlike old zero-job Pending run `50545815023`.
 - [ ] New job remains Queued with no logs, steps, or artifacts; wait for runner allocation and inspect actual validation output.
 - [ ] If queue remains blocked, do not keep renaming concurrency groups; continue runner/service diagnosis and retain both 100.0% coverage gates.
+
+## Increment 1177 — PLRM numeric and ASCII85 grammar audit
+- [x] Archived `docs/plans/2026-12-20-plrm-numeric-ascii85-audit-increment-1177.md`.
+- [x] Compared exponent-form real, decimal integer, and radix-number grammar against PLRM; implementation and existing tests agree on the reviewed forms.
+- [x] Audited ASCII85 delimiters, whitespace, alphabet, `z` shorthand, tuple overflow, and partial tuples.
+- [x] Kept module tests consolidated in `lexer/lexer_test.go`; no concrete defect justified a speculative change.
+- [ ] Run CI when hosted runner allocation recovers; use actual coverage output to drive further implementation.
