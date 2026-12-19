@@ -7446,5 +7446,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] maxDepth 6 rejects the later deeper root during preflight before any resolver callback; nil Program and parser rollback/cache state are asserted.
 - [x] No production code change and no new test file.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
-- [x] No push workflow runs were associated with test commit `b0b35bcf216de119d0d702e23dcbeb2217cac36d` at lookup time; CI result unavailable.
+- [x] No push workflow runs were associated with test commit `eb5ba17c1945e471c72203be643c643a450d82ce` at lookup time; CI result unavailable.
 - Plan: `docs/plans/2026-12-19-parser-bos-nested-cycles-mixed-resolver-depth-increment-920.md`.
