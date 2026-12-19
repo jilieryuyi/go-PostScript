@@ -16710,3 +16710,76 @@ func TestInitializeDictionariesUsesRegistrySnapshot(t *testing.T) {
 		t.Fatal("registry did not retain operator registered after dictionary initialization")
 	}
 }
+
+func TestOperatorRegistryConcurrentRegistrationAndLookup(t *testing.T) {
+	registry := NewOperatorRegistry()
+	const workers = 8
+	const registrationsPerWorker = 40
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	for worker := 0; worker < workers; worker++ {
+		worker := worker
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			for index := 0; index < registrationsPerWorker; index++ {
+				name := fmt.Sprintf("increment-570-%d-%d", worker, index)
+				if err := registry.Register(name, func(*ExecutionContext) error { return nil }); err != nil {
+					t.Errorf("Register(%q): %v", name, err)
+					return
+				}
+			}
+		}()
+	}
+	for reader := 0; reader < 4; reader++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			for index := 0; index < 250; index++ {
+				_ = registry.Has(fmt.Sprintf("increment-570-%d", index))
+				names := registry.Names()
+				if !sort.StringsAreSorted(names) {
+					t.Error("Names returned operators in non-deterministic order")
+					return
+				}
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
+
+	want := workers * registrationsPerWorker
+	names := registry.Names()
+	if len(names) != want {
+		t.Fatalf("registered operator count = %d, want %d", len(names), want)
+	}
+	for worker := 0; worker < workers; worker++ {
+		for index := 0; index < registrationsPerWorker; index++ {
+			name := fmt.Sprintf("increment-570-%d-%d", worker, index)
+			if !registry.Has(name) {
+				t.Errorf("registered operator %q is missing", name)
+			}
+		}
+	}
+}
+
+func TestOperatorRegistryCallbackCanRegisterOperator(t *testing.T) {
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-570-register-from-callback", func(*ExecutionContext) error {
+		return registry.Register("increment-570-registered-by-callback", func(*ExecutionContext) error { return nil })
+	}); err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("increment-570-register-from-callback", context); err != nil {
+		t.Fatalf("Execute callback that registers another operator: %v", err)
+	}
+	if !registry.Has("increment-570-registered-by-callback") {
+		t.Fatal("operator registered from callback is not visible")
+	}
+}
