@@ -6853,3 +6853,10 @@ Local gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser cover
 Added `FuzzBOSSequenceHeaderAndPayloadFraming` to `lexer/lexer_test.go`. The target generates all four BOS token types with ordinary and extended headers, matching byte order, variable top-level counts and declared sizes, bounded payloads, and trailing bytes. It verifies successful token spans and decoded total sizes, and checks lexer/error positions remain within source bounds. No production changes or additional test files were introduced.
 
 Local gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted. Push workflow lookup for implementation commit `3a5f81fb88811cde6e13c9ee98b3d21bb5e6973d` returned no runs.
+
+ 
+## 2026-12-19 — Increment 845: BOS opaque payload line-ending continuity
+
+Added `FuzzBOSOpaquePayloadLineEndingContinuity` to `lexer/lexer_test.go`. It builds valid string-bearing BOS tokens containing arbitrary bounded CR/LF bytes, forces a terminal CR with an LF immediately outside the token, and parses ordinary integer text between two BOS tokens. The target covers all four BOS token types and matching byte orders, checking token spans and line/column positions against an independent CR/LF/CRLF position calculator, including EOF. No production changes or additional test files were introduced.
+
+Local gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted. Push workflow lookup returned Runner Diagnostic run #2306; no Go CI run was returned at inspection.
