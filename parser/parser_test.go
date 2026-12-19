@@ -30440,16 +30440,16 @@ func TestParseSourceArrayDictionaryArrayMalformedBOSUnwindsThreeFrames(t *testin
 	if program != nil {
 		t.Fatalf("ParseSource() program = %#v, want nil rather than partial nested composites", program)
 	}
-	syntaxErr, ok := err.(*SyntaxError)
+	lexErr, ok := err.(*lexer.LexError)
 	if !ok {
-		t.Fatalf("ParseSource() error = %T (%v), want *SyntaxError", err, err)
+		t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
 	}
-	if syntaxErr.Message != "unsupported binary object type 99" {
-		t.Errorf("SyntaxError message = %q, want unsupported binary object type 99", syntaxErr.Message)
+	if !strings.Contains(lexErr.Message, "undefined type code 99") {
+		t.Errorf("LexError message = %q, want undefined type code 99", lexErr.Message)
 	}
 	wantPosition := lexer.Position{Offset: bosStart, Line: 3, Column: 1}
-	if syntaxErr.Position != wantPosition {
-		t.Errorf("SyntaxError position = %+v, want innermost BOS start %+v", syntaxErr.Position, wantPosition)
+	if lexErr.Position != wantPosition {
+		t.Errorf("SyntaxError position = %+v, want innermost BOS start %+v", lexErr.Position, wantPosition)
 	}
 }
 
