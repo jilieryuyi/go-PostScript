@@ -394,3 +394,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
 - [x] CI recorded: Go CI `50427925728` / `50428002387` and Runner Diagnostic `50427925677` / `50428002474` failed; job records had `steps=null` and `logs_url=null`, and log retrieval returned `BlobNotFound`. Root cause and Go test result remain unknown.
 - Plan: docs/plans/2026-12-19-vm-whole-context-replacement-integrity-increment-564.md.
+
+## Increment 565 — panic-time execution state rollback
+- [x] Execute cleanup now detects panic unwinding and restores the original dictionary stack entries even when the named return error is nil.
+- [x] The original panic value is rethrown after rollback; previously registered cleanup still releases the shared execution guard and clears the execution stack.
+- [x] Added grouped regression coverage in vm/vm_test.go for temporary dictionary push followed by panic, stack restoration, panic propagation, guard release, and interpreter reuse.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: docs/plans/2026-12-19-vm-panic-state-rollback-increment-565.md.
