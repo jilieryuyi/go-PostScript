@@ -7426,3 +7426,8 @@ Archived a focused plan to repair three early Parser test groups whose synthetic
 ## 2026-12-19 — Increment 956
 
 Added valid zero-width End positions to five shared nested-composite fuzz opener/closer fixture pairs, allowing the tests to reach their intended mismatch, EOF, and malformed-atom branches. Corrected EOF boundary rollback's default cursor expectation to 0 for structural preflight failures. Commit: `8cabe72`; CI pending.
+
+
+## 2026-12-19 — Increment 957 implementation
+
+Updated existing Parser tests only: malformed structural-token payload fixtures now have valid zero-width spans; missing-EOF and tokens-after-EOF cases expect prevalidation to reject before traversal with cursor zero; composite streams without EOF expect the stream-level missing-EOF error; and the top-level illegal-token fixture now has monotonic valid spans. Commit: `6d75b08`. No production code or new test files. CI result is pending/not yet returned. Plan: `docs/plans/2026-12-19-parser-prevalidation-fixtures-increment-957.md`.
