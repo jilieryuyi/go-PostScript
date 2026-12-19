@@ -3593,5 +3593,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add table-driven Lexer-to-Parser integration coverage in `parser/parser_test.go` for UTF-8 byte-based columns and LF, CR, CRLF source boundaries; assert exact token/EOF spans and AST span preservation.
 - [x] No production change: existing Lexer byte-oriented position updates and Parser validation accept the valid fixtures by inspection.
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
-- [ ] CI: no workflow run associated with test commit `4ee00c4ac09011fd5842ff35b8e04640859a851b` at inspection. Previous Go CI #3066 (`50510100765`) still has zero jobs; Runner Diagnostic #2680 (`50510100865`) remains queued with one job and no logs/steps.
+- [ ] CI: test commit `4ee00c4ac09011fd5842ff35b8e04640859a851b` triggered Go CI #3067 (`50510336125`, pending) and Runner Diagnostic #2681 (`50510336133`, queued); neither has test logs/output yet. Previous Go CI #3066 (`50510100765`) still has zero jobs; Runner Diagnostic #2680 (`50510100865`) remains queued.
 - Test commit: `4ee00c4ac09011fd5842ff35b8e04640859a851b`.
