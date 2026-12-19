@@ -19,10 +19,10 @@ Validate optional BinaryObjectSequence envelope metadata supplied to Parser, wit
 - [x] Plan archived before implementation.
 - [x] Optional metadata validation implemented without breaking zero-valued legacy metadata.
 - [x] Regression tests grouped in parser/parser_test.go; no new test file.
-- [ ] Focused/full Go tests and race tests executed, or explicitly recorded unavailable.
-- [ ] CI lookup recorded; infrastructure failures do not block development.
+- [x] Focused/full Go tests and race tests explicitly recorded unavailable through the current GitHub editing connection; no pass claim.
+- [x] CI lookup recorded: Go CI run `50481253167` and Runner Diagnostic run `50481253111` failed with job `steps=null`; latest follow-up test commit has no associated push run. Infrastructure failures do not block development.
 
 ## Completion
 - Production implementation: committed (`db37d5c`).
-- Regression source: committed (`1a39441`).
+- Regression source: committed (`1a39441`, strengthened by `42db734`).
 - Runtime validation: pending; the GitHub editing connection does not expose a local Go runtime.
