@@ -7577,3 +7577,8 @@ Added explicit cursor expectations to malformed EOF cases: missing EOF leaves cu
 ### Increment 973 — Parser preflight compatibility
 
 Runner Diagnostic #2567 showed 100% Lexer and Parser statement coverage but a failing full suite. Parser logs isolated stale expectations and invalid synthetic source spans. Restored the pre-existing `unknown token kind N` message. Updated Parser test fixtures with complete zero-width spans where a synthetic token had a non-zero Start but omitted End; adjusted explicit/missing EOF expectations and delimiter glyph diagnostics. All Parser tests remain grouped in `parser/parser_test.go`. Commits: `b0792eb6e4038627546086af17f0d5e780161857`, `e8c27f096df74050115968d982bb12634e273fdd`. Runner Diagnostic #2571 is queued; no pass claim yet.
+
+
+### Increment 971 — Lexer radix-lookalike disambiguation
+
+CI run 2955 showed invalid decimal-prefix radix forms being sent through generic name escape decoding, producing malformed-escape errors where the Lexer tests require ordinary executable names. Added `hasDecimalRadixPrefix` and a post-numeric/pre-name-escape branch in `scanWord`: valid radix numbers and numeric overflow errors still win; failed decimal-prefix candidates remain names; other malformed `#` name escapes still fail. Also corrected the existing string-escape fixture and Form Feed EOF position expectation. Commit: `b87d2be`. Fresh CI pending.
