@@ -711,3 +711,15 @@
 - gofmt and Go test execution remain unverified; CI follow-up pending.
 
 - Follow-up correction commit: `3fe5bed83f7e097f0d758b0c2aaa9ef900af0c93` scopes the peer BOS fixture to the intended Resolver regression; the test file was re-fetched and checked after correction.
+
+
+### 2026-12-20 — Increment 1134: Resolver mutation across overlapping nested payload views
+- Archived the plan before implementation: `docs/plans/2026-12-20-parser-resolver-overlapping-nested-payload-views-increment-1134.md`.
+- Added `TestParserResolverMutationOfCallerOverlappingNestedPayloadViewsDoesNotChangeLaterSnapshot` to the existing `parser/parser_test.go`; no new test file.
+- The fixture uses overlapping `[]any` views shared by multiple BOS payload paths and a peer top-level BOS root, including a self-cycle and a shared nested BOS sequence.
+- The Resolver mutates the caller-owned nested BOS scalar and clears the shared backing. Assertions cover overlap identity, len/cap, snapshot detachment, preserved graph identity, original AST value, and cached Parse behavior.
+- No production code changes.
+- Commit: `2787d4700e171192c4eabf476b33a78fc4ca29b6`.
+- Execution verification is pending: no gofmt, focused test, or full-suite pass is claimed.
+- CI follow-up is pending; distinguish runner queue failures from source test failures.
+

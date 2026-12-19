@@ -5154,3 +5154,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`d4b527b4f6891420c520b9f416ecbe816e6331e2`。
 
 - Follow-up correction commit: `3fe5bed83f7e097f0d758b0c2aaa9ef900af0c93` scopes the peer BOS fixture to the intended Resolver regression; the test file was re-fetched and checked after correction.
+
+
+## Increment 1134 — Resolver mutation across overlapping nested payload views
+- **状态：测试已提交；运行验证与 CI 待完成**
+- [x] 计划先行归档，增量计划编号 1134。
+- [x] 扩展 Parser snapshot/Resolver 回归覆盖，保持同模块测试集中于 `parser/parser_test.go`。
+- [x] 覆盖重叠 `[]any` payload views 在 Resolver 修改调用方 backing 时的快照隔离、递归引用和跨 BOS 根共享。
+- [x] 生产代码未修改；本轮新增的是回归测试。
+- [ ] gofmt、定向 Parser 测试、全量测试尚未执行，不能标记通过。
+- [ ] CI 尚待本提交触发后的 Go CI / Runner Diagnostic 结果。
+- 最近提交：`2787d4700e171192c4eabf476b33a78fc4ca29b6`。
+

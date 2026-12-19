@@ -4779,3 +4779,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `d4b527b4f6891420c520b9f416ecbe816e6331e2`.
 
 - Follow-up correction commit: `3fe5bed83f7e097f0d758b0c2aaa9ef900af0c93` scopes the peer BOS fixture to the intended Resolver regression; the test file was re-fetched and checked after correction.
+
+
+## Increment 1134 — Resolver mutation over overlapping nested payload views
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-resolver-overlapping-nested-payload-views-increment-1134.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParserResolverMutationOfCallerOverlappingNestedPayloadViewsDoesNotChangeLaterSnapshot`，未新增测试文件。
+- [x] 使用两个不同起点的重叠 `[]any` 视图，经多个 BOS payload 路径及 peer BOS 根共享同一快照图。
+- [x] 覆盖主视图自循环、重叠槽位、嵌套 BOS 对象 identity、len/cap 和调用方 backing 隔离。
+- [x] 在 Resolver 回调中修改调用方嵌套 BOS 标量并清空共享 backing；断言后续 AST 仍读取原始快照值，且 Parse 缓存不重复调用 Resolver。
+- [x] 无生产代码修改；测试集中在既有 Parser 测试文件。
+- [ ] 执行 gofmt、Parser 定向测试及 `go test ./...`；当前没有本地可执行验证结果，不标记通过。
+- [ ] 检查本增量 Go CI / Runner Diagnostic jobs 和日志。
+- 测试提交：`2787d4700e171192c4eabf476b33a78fc4ca29b6`。
+
