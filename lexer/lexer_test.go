@@ -12696,7 +12696,6 @@ func FuzzBOSOpaquePayloadLineEndingContinuity(f *testing.F) {
 	})
 }
 
-
 func TestLexerInternalInvariantEdges(t *testing.T) {
 	t.Run("hex scanner decodes valid payload", func(t *testing.T) {
 		tok, err := New([]byte("<aF10>")).Next()
