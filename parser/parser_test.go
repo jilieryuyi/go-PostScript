@@ -6616,7 +6616,7 @@ func TestNewPreservesMultiRegionBOSCrossGraphIdentity(t *testing.T) {
 	if clonedShared[0] != cloneFirst || clonedShared[1] != cloneSecond || clonedShared[2] != cloneThird {
 		t.Fatal("source payload mutation leaked into cloned graph")
 	}
-	cloneThird.Tag = 999
+	cloneThird.Tag = 231
 	if clonedInner[0].(*lexer.BinaryObjectSequenceData).Tag != 42 {
 		t.Fatal("cross-region sequence identity changed after source mutation")
 	}
@@ -6657,9 +6657,9 @@ func TestNewPreservesCrossTypePayloadCycle(t *testing.T) {
 		t.Fatalf("cloned BOS edge = %#v, want the token's cloned []any payload", clonedSequence.Objects[0].Value)
 	}
 
-	sequence.Tag = 999
+	sequence.Tag = 231
 	payload[0] = nil
-	if clonedSequence.Tag == 999 || clonedPayload[0] != clonedSequence ||
+	if clonedSequence.Tag == 231 || clonedPayload[0] != clonedSequence ||
 		reflect.ValueOf(clonedSequence.Objects[0].Value.([]any)).Pointer() != reflect.ValueOf(clonedPayload).Pointer() {
 		t.Fatal("source mutation changed the detached cyclic snapshot")
 	}
@@ -7027,7 +7027,7 @@ func TestBinaryObjectNodeAcceptsEmptyNamePayloadBoundaries(t *testing.T) {
 					t.Errorf("resolved name payload = %q, want empty string", value)
 				}
 			case lexer.EncodedSystemName:
-				if value.Name != "" || value.Literal {
+				if value.Index != 0 || value.Literal {
 					t.Errorf("encoded name payload = %#v, want empty executable system name", value)
 				}
 			default:
@@ -7154,10 +7154,10 @@ func TestBinaryObjectNodeExecutableAttributeMatrix(t *testing.T) {
 		{name: "literal string", object: lexer.BinaryObject{Type: 5, Value: "text"}, wantKind: lexer.String},
 		{name: "immediately evaluated name ignores executable bit", object: lexer.BinaryObject{Type: 6, Value: "add", Executable: true}, wantKind: lexer.ImmediatelyEvaluatedName},
 		{name: "mark ignores executable bit", object: lexer.BinaryObject{Type: 10, Executable: true}, wantKind: lexer.Mark},
-		{name: "encoded ordinary name literal", object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add", Literal: true}, Executable: true}, wantKind: lexer.EncodedName},
-		{name: "encoded ordinary name executable", object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add"}, Executable: false}, wantKind: lexer.EncodedName, wantExec: true},
-		{name: "encoded immediately evaluated name ignores encoded bit", object: lexer.BinaryObject{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add"}, Executable: true}, wantKind: lexer.ImmediatelyEvaluatedName},
-		{name: "encoded immediately evaluated name ignores literal bit", object: lexer.BinaryObject{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Name: "add", Literal: true}}, wantKind: lexer.ImmediatelyEvaluatedName},
+		{name: "encoded ordinary name literal", object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7, Literal: true}, Executable: true}, wantKind: lexer.EncodedName},
+		{name: "encoded ordinary name executable", object: lexer.BinaryObject{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7}, Executable: false}, wantKind: lexer.EncodedName, wantExec: true},
+		{name: "encoded immediately evaluated name ignores encoded bit", object: lexer.BinaryObject{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7}, Executable: true}, wantKind: lexer.ImmediatelyEvaluatedName},
+		{name: "encoded immediately evaluated name ignores literal bit", object: lexer.BinaryObject{Type: 6, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 7, Literal: true}}, wantKind: lexer.ImmediatelyEvaluatedName},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -7986,7 +7986,7 @@ func TestCloneTokenValueNilAndZeroCapacityPayloads(t *testing.T) {
 func TestCloneTokenValueKeepsDisjointSliceRegionsSeparate(t *testing.T) {
 	t.Run("any slices", func(t *testing.T) {
 		backing := []any{int64(1), int64(2), int64(3), int64(4), int64(5)}
-		first, second := backing[:1:1], backing[3:4:1]
+		first, second := backing[:1:1], backing[3:4:4]
 		cloned := cloneTokenValue([]any{first, second}).([]any)
 		clonedFirst, clonedSecond := cloned[0].([]any), cloned[1].([]any)
 		clonedFirst[0] = int64(10)
@@ -8001,7 +8001,7 @@ func TestCloneTokenValueKeepsDisjointSliceRegionsSeparate(t *testing.T) {
 
 	t.Run("byte slices", func(t *testing.T) {
 		backing := []byte{1, 2, 3, 4, 5}
-		first, second := backing[:1:1], backing[3:4:1]
+		first, second := backing[:1:1], backing[3:4:4]
 		cloned := cloneTokenValue([]any{first, second}).([]any)
 		clonedFirst, clonedSecond := cloned[0].([]byte), cloned[1].([]byte)
 		clonedFirst[0] = 10
