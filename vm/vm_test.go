@@ -17821,3 +17821,59 @@ func TestRepeatExecutionErrorClearsControlScopeAndAllowsInterpreterReuse(t *test
 		t.Fatal("interpreter reuse did not preserve the previous execution stack")
 	}
 }
+
+func TestNestedRepeatExitTargetsInnermostRepeatAndPreservesOuterIteration(t *testing.T) {
+	context, err := NewExecutionContext(12, 4, 160)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(100)}, // Discarded by the inner repeat exit.
+		{Kind: object.NameKind, Value: "add", Executable: true},
+	}}
+	outer := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		inner,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(1000)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		outer,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("nested repeat execution: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth = %d, want 1", context.OperandStack.Len())
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(2022) {
+		t.Fatalf("nested repeat result = %#v, %v; want 2022", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack retained %d entries after nested repeat exit", got)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5871)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after nested repeat exit: %v", err)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(5871) {
+		t.Fatalf("interpreter reuse result = %#v, %v; want 5871", got, peekErr)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after reuse = %d, want 0", got)
+	}
+}
