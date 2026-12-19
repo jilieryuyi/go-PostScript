@@ -6908,3 +6908,11 @@ Runtime formatting and tests remain pending because no repository execution envi
 Added `TestLexBOSSystemNameResolverMissStopsLaterResolution` to the existing lexer test module. Across all four BOS token encoding variants, the test builds a Type 3 successful name, a Type 6 unresolved name, and a later Type 3 name. It verifies that the resolver receives only the first two indices, the error identifies the failing object and index, and the lexer cursor remains at the BOS payload boundary with all payload bytes intact. No production change or new test file was needed: the current decoder already stops immediately on a resolver miss.
 
 Formatting and tests remain unexecuted because the current GitHub connection does not provide a repository runtime. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 864: shared BOS references resolve per AST occurrence
+
+Fixed the Parser integration boundary for system-name resolution. Previously, `ParseSourceWithSystemNameResolver` delegated resolution to the lexer, which visits each physical BOS record once; consequently a Type 9 graph that referenced the same name record through multiple paths could not produce per-expanded-occurrence resolver results. The parser now receives unresolved encoded descriptors and retains the optional resolver, resolving Type 3/6 names as each AST occurrence is materialized. Resolver misses remain encoded descriptors; Type 3 literal/executable attributes and Type 6 immediately-evaluated semantics are preserved. The direct Lexer resolver API is unchanged.
+
+Extended the existing `TestParseSourceWithSystemNameResolverSharedNestedBOSReference` in `parser/parser_test.go` to share both Type 3 and Type 6 records across two paths and assert independent resolver results in traversal order. No additional test file was created.
+
+Formatting and tests remain unexecuted because the current GitHub connection does not provide a repository runtime. No passing result or coverage percentage is claimed; CI failure does not block continued development.
