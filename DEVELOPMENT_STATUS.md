@@ -5601,3 +5601,7 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Push-triggered Actions and combined status lookup returned no run/status entries for the code commit. CI remains unconfirmed.
 - Plan: `docs/plans/2026-12-20-operand-stack-at-negative-index-increment-1181.md`.
 - Status: implementation complete; runtime/CI validation pending.
+
+### Increment 1181 CI follow-up
+- Go CI run `50547709793` targets the VM test commit and is pending with zero jobs; no runner output or test result exists yet.
+- Current main combined status is pending with zero status checks. CI is triggered but unexecuted, not passing.
