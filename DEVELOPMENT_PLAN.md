@@ -5071,3 +5071,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 - Increment 1154 CI snapshot for test commit `118506ac7bed1e4fc8f253bdcae1c89b14ff3108`: Go CI run `50541693367` is pending and returns zero jobs; Runner Diagnostic run `50541693403` is queued and returns zero jobs. No test step or runner log is available. This is an allocation/queue limitation; it is not evidence of a code failure or a passing test run.
+
+
+## Increment 1154 reconciliation
+- The extra test `TestNewPreservesNilAndNonNilZeroCapacityPayloadSlices` was removed in commit `75e2d383e1135f1262afd9fe1c9e6b79c3fe6ba9` after review found existing broader tests `TestNewPreservesNilEmptyAndZeroLengthPayloadSemantics`, `TestNewPreservesNilnessOfZeroCapacityPayloads`, and `TestCloneTokenValueNilAndZeroCapacityPayloads` already cover the same semantics. This supersedes the stale unchecked implementation items above; no duplicate regression remains.
+
+## Increment 1155 — Parser source-position helper boundary matrix
+- [x] Archive plan: `docs/plans/2026-12-20-parser-source-position-helper-matrix-increment-1155.md`.
+- [x] Add `TestParserSourcePositionHelperBoundaryMatrix` to existing `parser/parser_test.go`.
+- [x] Cover coordinate validation, same-line/multiline byte-coordinate deltas, the CRLF split-boundary exception, source-coordinate presence, and position ordering.
+- [ ] Run gofmt, focused/full tests, race, vet, and 100% Lexer/Parser coverage; execution pending.
+- [ ] Inspect CI completion and repair any code-level failure.
+- Test commit: `e7f6f553ea837615cb1318a6ad8f489cc829684a`.
+- Go CI run `50541959233`: pending, no runner execution evidence yet.
+- Runner Diagnostic run `50541959264`: queued, no execution evidence yet.
