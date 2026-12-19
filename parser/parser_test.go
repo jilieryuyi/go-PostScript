@@ -18783,6 +18783,37 @@ func BenchmarkNewTokenSnapshot(b *testing.B) {
 		}
 	})
 
+	b.Run("overlapping-any-slice-suffix-views-512", func(b *testing.B) {
+		backing := make([]any, 512)
+		for i := range backing {
+			backing[i] = int64(i)
+		}
+		tokens := make([]lexer.Token, len(backing))
+		for i := range backing {
+			tokens[i] = lexer.Token{Kind: lexer.ArrayStart, Value: backing[i : i+1]}
+		}
+		b.ReportAllocs()
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			_ = New(tokens)
+		}
+	})
+	b.Run("overlapping-any-slice-suffix-views-2048", func(b *testing.B) {
+		backing := make([]any, 2048)
+		for i := range backing {
+			backing[i] = int64(i)
+		}
+		tokens := make([]lexer.Token, len(backing))
+		for i := range backing {
+			tokens[i] = lexer.Token{Kind: lexer.ArrayStart, Value: backing[i : i+1]}
+		}
+		b.ReportAllocs()
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			_ = New(tokens)
+		}
+	})
+
 	b.Run("many-disjoint-byte-slices", func(b *testing.B) {
 		tokens := make([]lexer.Token, 512)
 		for i := range tokens {
