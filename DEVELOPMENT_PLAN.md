@@ -3665,3 +3665,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
 - [x] Inspect CI: no workflow run or combined-status entry returned for test commit `08e923c32ac9de90e35eda74233955f0f6e38c97`; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - Test commit: `08e923c32ac9de90e35eda74233955f0f6e38c97`.
+
+
+
+### 2026-12-20 — Increment 1016: Mixed-newline Parser integration
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-mixed-newlines-increment-1016.md`.
+- [x] Add Lexer-to-Parser integration coverage for repeated LF, lone CR, and CRLF line endings, asserting exact byte offsets, one-based line/column positions, AST spans, and EOF.
+- [x] Add negative tests for within-token and inter-token line deltas that exceed the available byte-offset delta.
+- [x] No production change: the existing offset-versus-line-delta validation rejects impossible transitions.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
+- [x] Inspect CI: no workflow run or combined-status entry returned for test commit `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`.
+- Test commit: `76b8aa8a02a4dfd49ecaa78c60b0d46a87abbcae`.
