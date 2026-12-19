@@ -6134,8 +6134,8 @@ func TestNewPreservesCrossTokenOverlappingBOSCycle(t *testing.T) {
 	if clonedFirst.Objects[0].Value != clonedSecond || clonedSecond.Objects[0].Value != clonedFirst {
 		t.Fatal("source object-table mutation changed the cloned cycle")
 	}
-	clonedSecond.Tag = 303
-	if firstEdge.Tag != 303 || repeatedEdge.Tag != 303 {
+	clonedSecond.Tag = 203
+	if firstEdge.Tag != 203 || repeatedEdge.Tag != 203 {
 		t.Fatal("repeated references do not observe mutation of the shared cloned sequence")
 	}
 }
@@ -6337,7 +6337,7 @@ func TestNewPreservesSharedPayloadIdentityAcrossTokens(t *testing.T) {
 	payload := []any{[]byte("shared across tokens")}
 	parser := New([]lexer.Token{
 		{Value: payload},
-		{Kind: lexer.Array, Value: payload},
+		{Kind: lexer.ArrayStart, Value: payload},
 	})
 	first, ok := parser.tokens[0].Value.([]any)
 	if !ok {
@@ -6534,7 +6534,7 @@ func TestNewPreservesCrossTypePayloadCycle(t *testing.T) {
 	sequence.Objects[0] = lexer.BinaryObject{Type: 4, Value: payload}
 
 	parser := New([]lexer.Token{
-		{Kind: lexer.Array, Value: payload},
+		{Kind: lexer.ArrayStart, Value: payload},
 		{Kind: lexer.BinaryObjectSequence, Value: sequence},
 	})
 	clonedPayload, ok := parser.tokens[0].Value.([]any)
