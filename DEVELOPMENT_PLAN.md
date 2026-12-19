@@ -2584,3 +2584,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused Lexer tests, `go test ./...`, race, vet, and coverage; not executed in this GitHub-only session.
 - [ ] Check and record CI diagnostics; CI failures do not block development.
 - Implementation complete; runtime validation pending.
+
+### Increment 816 — CI diagnostics
+- Go CI #2660 and Runner Diagnostic #2274 failed; both job step lists were empty and log downloads returned `BlobNotFound`. Root cause unavailable; continue development.
