@@ -3576,3 +3576,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - [x] BOS nested source positions, deep BOS level offsets, and reference diagnostic expectations corrected.
 - [ ] CI pending for latest code commit `9591c4d`.
+
+
+## Increment 993 — BOS reference-path retry fixture correction
+- [x] Corrected the root BOS array-reference length in `TestBinaryObjectNodeRestoresReferencePathAfterChildFailure`: the fixture now selects exactly the two nested branches asserted by the test.
+- [x] Kept the regression grouped in `parser/parser_test.go`; no new test file and no production code changed.
+- [ ] Formatting and Go tests are awaiting CI; no local test pass is claimed.
+- CI baseline: Go CI #3046 exposed the mismatched fixture range. Follow-up validation is pending for commit `cbdd4c8` and subsequent main-branch commits.
