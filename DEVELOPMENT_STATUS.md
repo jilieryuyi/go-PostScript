@@ -3036,3 +3036,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Push workflow lookup for implementation commit `318c0b3f03e1e080665d520193f18ef7cbb17051` returned no workflow runs.
 - Status: implementation/source assertions complete; runtime validation pending. No CI pass claim.
 
+## 2026-12-19 — Increment 890: ParseSource with interleaved cyclic BOS roots
+- [x] Archived the increment plan before implementation.
+- [x] Added `TestParseSourceInterleavesASCIIWithSharedCyclicBOSRoots` to `parser/parser_test.go`.
+- [x] Covered leading/trailing ASCII tokens around a BOS envelope with two mutually cyclic top-level array roots.
+- [x] Asserted source-order AST publication and finite independent cycle closures for both BOS roots.
+- [x] Asserted the BOS envelope start and trailing ASCII token span after the complete binary payload and newline.
+- [x] Kept all Parser tests in the existing module test file.
+- [ ] Runtime gofmt and Go tests not executed; no local Go checkout/runtime is exposed through the GitHub editing connection.
+- [x] Push workflow lookup for implementation commit `0dc51a575b83b8101860341ca8716dbbd8f88d49` returned no workflow runs.
+- Status: source-level regression added; runtime validation pending. No test-pass claim.
+
