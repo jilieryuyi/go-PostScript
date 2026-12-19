@@ -7101,3 +7101,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Confirmed Lexer and Parser tests remain in one file per module.
 - [ ] Run local formatting/tests or obtain actual GitHub CI execution; CI `50545815023` is Pending with zero jobs/artifacts.
 - [ ] Verify Race, Fuzz, Vet, and both 100.0% statement coverage gates from real logs/artifacts.
+
+## Increment 1174 — CI validation contract audit
+- [x] Archived `docs/plans/2026-12-20-ci-validation-contract-audit-increment-1174.md`.
+- [x] Audited CI workflow commands against real fuzz function declarations; all three configured fuzz targets exist.
+- [x] Confirmed CI Go 1.22.x matches `go.mod` Go 1.22 and Parser/Lexer tests remain consolidated.
+- [x] Rechecked blocked Go CI `50545815023` (Pending, zero jobs/artifacts) and Runner Diagnostic `50544561171` (Queued, no step output).
+- [ ] Obtain actual runner execution; verify full tests, race, fuzz, vet, and both 100.0% coverage gates.
