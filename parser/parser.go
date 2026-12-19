@@ -587,11 +587,10 @@ func (p *Parser) parseObject() (Node, error) {
 		path := make(map[int]bool)
 		materializedNodes := 0
 		for i := 0; i < seq.TopLevelCount; i++ {
-			// The complete reachable graph and shared expansion budget were
-			// validated before invoking the resolver. Resolver substitution only
-			// changes encoded-name payloads to strings, so this pass cannot fail
-			// unless the resolver mutates the parser's private token snapshot.
-			child, _ := binaryObjectNodeWithResolverBudget(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth, p.resolver, &materializedNodes)
+			child, err := binaryObjectNodeWithResolverBudget(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth, p.resolver, &materializedNodes)
+			if err != nil {
+				return Node{}, err
+			}
 			node.Children = append(node.Children, child)
 		}
 		p.pos++
