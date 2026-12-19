@@ -347,6 +347,12 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("cos", operatorCos); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("atan", operatorAtan); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("exp", operatorExp); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("type", operatorType); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -2948,6 +2954,59 @@ func operatorLn(c *ExecutionContext) error       { return unaryNumericOperator(c
 func operatorLog(c *ExecutionContext) error      { return unaryNumericOperator(c, "log") }
 func operatorSin(c *ExecutionContext) error      { return unaryNumericOperator(c, "sin") }
 func operatorCos(c *ExecutionContext) error      { return unaryNumericOperator(c, "cos") }
+
+// binaryNumericMathOperator implements PostScript binary numeric functions.
+ // It validates both operands and the result before changing the operand stack.
+func binaryNumericMathOperator(c *ExecutionContext, operator string) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: %s requires an available execution context and operand stack", operator)
+	}
+	rightObject, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	leftObject, err := c.OperandStack.Peek(1)
+	if err != nil {
+		return err
+	}
+	if (leftObject.Kind != object.IntegerKind && leftObject.Kind != object.RealKind) ||
+		(rightObject.Kind != object.IntegerKind && rightObject.Kind != object.RealKind) {
+		return fmt.Errorf("vm: %s requires two numeric operands", operator)
+	}
+	left, leftOK := numeric(leftObject)
+	right, rightOK := numeric(rightObject)
+	if !leftOK || !rightOK {
+		return fmt.Errorf("vm: %s requires finite numeric operands", operator)
+	}
+
+	var result float64
+	switch operator {
+	case "atan":
+		// PostScript stack order is num den atan. atan2 preserves the
+		// quadrant and the result is expressed in degrees, not radians.
+		result = math.Atan2(left, right) * 180 / math.Pi
+		if result < 0 {
+			result += 360
+		}
+	case "exp":
+		result = math.Pow(left, right)
+	default:
+		return fmt.Errorf("vm: unsupported binary numeric operator %q", operator)
+	}
+	if math.IsNaN(result) || math.IsInf(result, 0) {
+		return fmt.Errorf("vm: %s domain or range error", operator)
+	}
+	if _, err := c.OperandStack.Pop(); err != nil {
+		return err
+	}
+	if _, err := c.OperandStack.Pop(); err != nil {
+		return err
+	}
+	return c.OperandStack.Push(object.Object{Kind: object.RealKind, Value: result})
+}
+
+func operatorAtan(c *ExecutionContext) error { return binaryNumericMathOperator(c, "atan") }
+func operatorExp(c *ExecutionContext) error  { return binaryNumericMathOperator(c, "exp") }
 
 // integerDivisionOperator implements PostScript integer quotient and remainder.
 // Operands are inspected and validated before either is consumed.
