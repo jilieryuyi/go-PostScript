@@ -221,7 +221,11 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 			j++
 		}
 		capacity := int((end - start) / elementSize)
-		source := make([]any, capacity)
+		source := anyViews[i].source
+		if capacity != anyViews[i].capacity {
+			source = make([]any, capacity)
+			copiedEnd := start
+			for k := i; k < j; k++ {		source := make([]any, capacity)
 		copiedEnd := start
 		for k := i; k < j; k++ {
 			view := anyViews[k]
@@ -262,7 +266,11 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 			j++
 		}
 		capacity := int(end - start)
-		source := make([]byte, capacity)
+		source := byteViews[i].source
+		if capacity != byteViews[i].capacity {
+			source = make([]byte, capacity)
+			copiedEnd := start
+			for k := i; k < j; k++ {		source := make([]byte, capacity)
 		copiedEnd := start
 		for k := i; k < j; k++ {
 			view := byteViews[k]
@@ -304,7 +312,11 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 			j++
 		}
 		capacity := int((end - start) / objectSize)
-		source := make([]lexer.BinaryObject, capacity)
+		source := objectViews[i].source
+		if capacity != objectViews[i].capacity {
+			source = make([]lexer.BinaryObject, capacity)
+			copiedEnd := start
+			for k := i; k < j; k++ {		source := make([]lexer.BinaryObject, capacity)
 		copiedEnd := start
 		for k := i; k < j; k++ {
 			view := objectViews[k]
