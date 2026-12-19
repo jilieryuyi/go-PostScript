@@ -14754,24 +14754,40 @@ func TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries(t *testing.T) {
 	})
 
 	t.Run("invalid empty range offsets", func(t *testing.T) {
-		for _, offset := range []int{-1, len(seq.Objects) + 1} {
-			obj := lexer.BinaryObject{
-				Type: 9, Length: 0,
-				Value: lexer.BinaryArrayReference{Offset: offset, Length: 0},
-			}
-			invalid := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{obj}}
-			path := map[int]bool{91: true}
-			_, err := binaryObjectNode(invalid, 0, path, 1, start, end, 4)
-			syntaxErr, ok := err.(*SyntaxError)
-			if !ok || syntaxErr.Message != "binary array reference has negative offset or length" {
-				t.Errorf("offset %d error = %#v, want out-of-sequence SyntaxError", offset, err)
-			}
-			if len(path) != 1 || !path[91] {
-				t.Errorf("path after invalid offset %d = %#v, want preserved caller mark 91", offset, path)
-			}
+		for _, tc := range []struct {
+			name        string
+			offset      int
+			wantMessage string
+		}{
+			{
+				name:        "negative offset",
+				offset:      -1,
+				wantMessage: "binary array reference has negative offset or length",
+			},
+			{
+				name:        "offset beyond sequence",
+				offset:      len(seq.Objects) + 1,
+				wantMessage: "binary array reference is outside sequence",
+			},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				obj := lexer.BinaryObject{
+					Type: 9, Length: 0,
+					Value: lexer.BinaryArrayReference{Offset: tc.offset, Length: 0},
+				}
+				invalid := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{obj}}
+				path := map[int]bool{91: true}
+				_, err := binaryObjectNode(invalid, 0, path, 1, start, end, 4)
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok || syntaxErr.Message != tc.wantMessage {
+					t.Errorf("offset %d error = %#v, want SyntaxError %q", tc.offset, err, tc.wantMessage)
+				}
+				if len(path) != 1 || !path[91] {
+					t.Errorf("path after invalid offset %d = %#v, want preserved caller mark 91", tc.offset, path)
+				}
+			})
 		}
-	})
-}
+	})}
 
 func TestNewWithMaxDepthNonPositiveUsesDefaultBoundary(t *testing.T) {
 	const defaultDepth = 256
