@@ -5251,3 +5251,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Changed only the Go CI concurrency group identifier; retained all quality gates.
 - [x] Verified new Go CI run `50546517568` has one queued test job.
 - [ ] Wait for runner startup and inspect actual logs and coverage artifacts.
+
+## Increment 1177 — PLRM numeric/ASCII85 audit
+- [x] Archived the incremental audit plan.
+- [x] Audited numeric grammar and ASCII85 boundary handling against PLRM and existing consolidated tests.
+- [x] No demonstrated defect; no speculative code change.
+- [ ] Resume coverage-driven development after a runner provides real test/coverage results.
