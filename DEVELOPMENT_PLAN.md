@@ -3432,3 +3432,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected BOS graph reference Length metadata and wrapper traversal assertions.
 - [ ] CI pending for `6297380`.
 - Plan: `docs/plans/2026-12-19-bos-graph-reference-fixtures-increment-953.md`.
+
+
+## 2026-12-19 — Increment 954
+
+- [x] Added narrowly scoped CRLF continuation allowance to Parser coordinate validation.
+- [x] Added Parser regression coverage in the existing test file.
+- [ ] CI pending for `5bad7d9` / `43bd6fb`.
+- Plan: `docs/plans/2026-12-19-parser-crlf-coordinate-validation-increment-954.md`.
