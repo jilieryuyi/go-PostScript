@@ -16760,3 +16760,105 @@ func FuzzParserBOSExpansionInsideASCIIComposite(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBOSFailureRollbackAcrossASCIIComposites verifies that a failed
+// BOS expansion cannot leak nested cursor/depth state through any ASCII
+// composite kind, and that Parse caches the original failure.
+func FuzzParserBOSFailureRollbackAcrossASCIIComposites(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0},
+		{1, 0, 1},
+		{2, 1, 0},
+		{0, 1, 244},
+		{1, 1, 128},
+		{2, 0, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 3 {
+			input = input[:3]
+		}
+		var selectors [3]byte
+		copy(selectors[:], input)
+		outerIndex := int(selectors[0] % 3)
+		nested := selectors[1]&1 != 0
+		unsupportedType := byte(11 + int(selectors[2])%245)
+
+		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		position := func(index int) lexer.Position {
+			return lexer.Position{Offset: index * 3, Line: 4, Column: index*3 + 1}
+		}
+		token := func(kind lexer.Kind, index int, value any) lexer.Token {
+			return lexer.Token{
+				Kind: kind, Text: fmt.Sprint(value), Value: value,
+				Start: position(index),
+				End: lexer.Position{Offset: index*3 + 2, Line: 4, Column: index*3 + 3},
+			}
+		}
+
+		bosIndex := 2
+		if nested {
+			bosIndex = 3
+		}
+		bosStart := position(bosIndex)
+		bosEnd := lexer.Position{Offset: bosIndex*3 + 2, Line: 4, Column: bosIndex*3 + 3}
+		sequence := &lexer.BinaryObjectSequence{
+			TopLevelCount: 1,
+			Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+				{Type: unsupportedType},
+			},
+		}
+		bosToken := lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: bosStart, End: bosEnd}
+
+		// Start parsing after a valid prefix token so rollback is checked
+		// against a non-zero entry cursor, not merely the zero value.
+		tokens := []lexer.Token{token(lexer.Integer, 0, int64(17))}
+		tokens = append(tokens, token(openKinds[outerIndex], 1, nil))
+		if nested {
+			tokens = append(tokens, token(openKinds[outerIndex], 2, nil))
+		}
+		tokens = append(tokens, bosToken)
+		if nested {
+			tokens = append(tokens, token(closeKinds[outerIndex], bosIndex+1, nil))
+		}
+		tokens = append(tokens,
+			token(closeKinds[outerIndex], len(tokens), nil),
+			token(lexer.Integer, len(tokens)+1, int64(91)),
+			token(lexer.EOF, len(tokens)+2, nil),
+		)
+
+		p := New(tokens)
+		p.pos = 1
+		program, firstErr := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() program = %#v, want nil on BOS expansion failure", program)
+		}
+		if firstErr == nil {
+			t.Fatal("Parse() error = nil, want unsupported BOS object error")
+		}
+		syntaxErr, ok := firstErr.(*SyntaxError)
+		wantMessage := fmt.Sprintf("unsupported binary object type %d", unsupportedType)
+		if !ok || syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
+			t.Fatalf("Parse() error = %#v, want positioned SyntaxError %q at %+v", firstErr, wantMessage, bosStart)
+		}
+		if p.pos != 1 || p.depth != 0 {
+			t.Fatalf("parser state after failure = (cursor %d, depth %d), want (1, 0)", p.pos, p.depth)
+		}
+		if current, ok := p.current(); !ok || current.Kind != openKinds[outerIndex] {
+			t.Fatalf("current token after rollback = %#v, %v; want original outer opener", current, ok)
+		}
+
+		secondProgram, secondErr := p.Parse()
+		if secondProgram != nil || secondErr != firstErr {
+			t.Fatalf("cached Parse() = (%#v, %v), want (nil, original error %v)", secondProgram, secondErr, firstErr)
+		}
+		if p.pos != 1 || p.depth != 0 {
+			t.Fatalf("parser state after cached failure = (cursor %d, depth %d), want (1, 0)", p.pos, p.depth)
+		}
+	})
+}
