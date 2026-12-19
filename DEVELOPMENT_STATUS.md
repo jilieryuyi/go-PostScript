@@ -4342,3 +4342,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 最新提交触发 Go CI #3174（run ID `50524676594`，当前 pending，暂无 job）；Runner Diagnostic #2788（run ID `50524676595`）仍 queued。上一轮 Go CI #3173 已被取消，不代表测试失败或通过。
 - Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524676594
 - Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524676595
+
+
+## Increment 1076 — Parser duplicate test cleanup
+- **状态：重复声明已修复；测试执行待 CI**
+- 检查发现 `TestResolverPanicErrorNilReceiver` 在原文件中本来就存在；增量 1074 又追加了一份同名函数，造成 Go 编译级重复声明风险。
+- [x] 删除后追加的重复声明，保留原有测试。
+- [x] 保留唯一的 `TestSyntaxErrorNilReceiver`。
+- [x] 修正增量 1074 计划描述，明确该测试原本已存在。
+- 代码清理提交：`afe0cdddc901a09617db10939a1cec20cd9c73d7`。
+- [ ] 尚未获得实际 Go 测试执行日志，不宣称通过。
