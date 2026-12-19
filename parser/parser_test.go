@@ -32341,12 +32341,15 @@ func TestParseBinaryObjectSequenceNestedSharedCycleMixedResolverDepthPaths(t *te
 			t.Fatalf("program = %#v, want two BOS roots", program)
 		}
 		for rootIndex, root := range program.Nodes[0].Children {
-			shared := root
+			if root.Kind != ArrayNode || len(root.Children) != 1 {
+				t.Fatalf("root %d = %#v, want one child array", rootIndex, root)
+			}
+			shared := root.Children[0]
 			if rootIndex == 1 {
-				if root.Kind != ArrayNode || len(root.Children) != 1 {
-					t.Fatalf("deeper root = %#v, want wrapper around shared graph", root)
+				if shared.Kind != ArrayNode || len(shared.Children) != 1 {
+					t.Fatalf("deeper root wrapper = %#v, want one shared-graph child", shared)
 				}
-				shared = root.Children[0]
+				shared = shared.Children[0]
 			}
 			if shared.Kind != ArrayNode || len(shared.Children) != 3 {
 				t.Fatalf("root %d shared node = %#v, want cycle and two names", rootIndex, shared)
