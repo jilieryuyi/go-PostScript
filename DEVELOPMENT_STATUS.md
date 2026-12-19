@@ -4178,3 +4178,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] No production changes or new test files.
 - [ ] CI validation pending: Go CI #3153 has no allocated jobs; Runner Diagnostic #2768 remains queued without steps/logs.
 - Test commit: c91cec5979e099bdd2878525faf162870cdb32c3.
+
+
+## Increment 1058 — Later-token payload preflight before Resolver callbacks
+- [x] Archived plan: `docs/plans/2026-12-20-parser-later-token-payload-preflight-increment-1058.md`.
+- [x] Added `TestParseLaterMalformedPayloadPreventsEarlierResolverSideEffects` to the existing `parser/parser_test.go`.
+- [x] Covered malformed later integer, structural delimiter, and homogeneous-number-array payloads after a valid encoded system name.
+- [x] Asserted exact SyntaxError message/position, zero Resolver calls, unchanged cursor/depth, and cached failure identity.
+- [ ] gofmt and Go tests (focused/full), race, fuzz, vet, and coverage remain pending execution; no pass is claimed.
+- [ ] CI job allocation and logs remain to be checked for test commit `b59662d956e5e7708093cad22aaaacb274934a4a`.
