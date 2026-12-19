@@ -3920,3 +3920,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `2827f9d8a3d8d83b6cc2a97746ef104907cab8f0`: Go CI #3100 (`50514597534`) is pending with no jobs allocated; Runner Diagnostic #2714 (`50514597569`) is queued with one queued job and no steps/logs. No test result is available.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-mixed-newlines-increment-1031.md`.
 - Test commit: `2827f9d8a3d8d83b6cc2a97746ef104907cab8f0`.
+
+
+## Increment 1032 — Nested mismatched closer after Form Feed comment
+- [x] Added `TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState` in existing `parser/parser_test.go`: Array → Procedure → Dictionary nesting; an FF-terminated comment is followed by an Array closer while Dictionary is innermost.
+- [x] Asserted lexer exposes the first ArrayEnd token after the Form Feed, parser returns the exact mismatched-delimiter diagnostic at that token's source position, returns no partial Program, rolls cursor/depth back to 0, and returns the cached error on repeated Parse.
+- [x] Corrected the Go fixture during review to encode actual Form Feed byte `0x0c`, not literal backslash-plus-f.
+- [ ] gofmt and focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
+- CI: no workflow run is currently returned for corrected test commit `3aa5a21fe22bbed7973675825cd2a2a1c9b65472`; this is not evidence of test success. Prior Runner Diagnostic queue remains an environment issue.
+- Plan: `docs/plans/2026-12-20-parser-formfeed-nested-mismatch-increment-1032.md`.
+- Test commits: `df130d120c6e3f7233c1a6d4613a58b9e3f9a48d` (initial fixture) and `3aa5a21fe22bbed7973675825cd2a2a1c9b65472` (actual Form Feed byte correction).
