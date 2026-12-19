@@ -8048,3 +8048,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Follow-up source review found the new opaque Form Feed test fixture encoded the two-character sequence backslash + `f`, not byte 0x0C.
 - [x] Corrected the fixture to use an actual Form Feed byte in `lexer/lexer_test.go` (commit `cfa8350`).
 - [ ] CI for `9c61d68` failed the full test suite and 100% Lexer/Parser coverage gate; CI for `cfa8350` is pending. No pass claim made.
+
+
+## 2026-12-19 — Increment 968: Lexer coverage closure
+
+- [x] Homogeneous binary payload uses the prevalidated exact slice range; redundant unreachable read-error branch removed.
+- [x] Hex decode helper extracted and its success/error paths covered directly.
+- [x] Removed unreachable ASCII85 partial-consumption branch after successful flush decoding.
+- [x] Added EOF advancement and malformed hex helper tests to existing `lexer/lexer_test.go`.
+- [ ] CI validation pending; 100% coverage not yet claimed.
+- Plan: `docs/plans/2026-12-19-lexer-coverage-closure-increment-968.md`.
