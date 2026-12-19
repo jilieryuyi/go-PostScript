@@ -13,8 +13,8 @@
 ## Checklist
 
 - [x] Archive plan before implementation.
-- [ ] Add nested mixed-graph regression to existing parser test file.
-- [ ] Verify overlapping byte views and cross-type cycle through both graph paths.
-- [ ] Run formatting and Go validation when a runnable source checkout is available.
-- [ ] Record CI outcome and update plan/status.
-- [ ] Mark implementation complete separately from runtime validation.
+- [x] Add nested mixed-graph regression to existing parser test file.
+- [x] Verify overlapping byte views and cross-type cycle through both graph paths.
+- [ ] Run formatting and Go validation; source is not checked out in the local runtime, so runtime validation remains pending.
+- [x] Record CI outcome and update plan/status; no push workflow run was returned for test commit `c11eca9`.
+- [x] Mark implementation complete separately from runtime validation.
