@@ -5769,3 +5769,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Tests remain consolidated in `parser/parser_test.go` and `lexer/lexer_test.go`.
 - [ ] Local validation remains unavailable: shallow clone failed due to github.com DNS resolution. No passing test result or coverage percentage is claimed.
 - Next: obtain a runner execution and real `parser.cover` / `lexer.cover` profiles, then target only evidenced uncovered statements.
+
+
+## Increment 1199 — CI execution recovery checkpoint
+- [x] Confirmed main HEAD before this documentation increment: `ea124cc59585a600e903a8abb6d0856e25243ec2`.
+- [x] Go CI #3299 (`50550066755`) remains Pending with zero jobs and zero artifacts; direct jobs/artifacts queries are empty.
+- [x] Inspected canonical and focused workflow definitions; gofmt, full tests, Parser/Lexer coverage, strict 100.0% gates, race, fuzz, and vet remain configured.
+- [x] Confirmed no workflow-dispatch operation is exposed by the connected GitHub integration; manual dispatch requires an authorized Actions client.
+- [x] Existing module test files remain consolidated; no new test files.
+- [ ] Obtain real CI execution, logs, and `parser.cover` / `lexer.cover` profiles before making coverage-driven changes.
+- [ ] No test pass or coverage percentage is claimed.
