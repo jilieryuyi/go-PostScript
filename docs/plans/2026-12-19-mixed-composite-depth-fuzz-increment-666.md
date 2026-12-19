@@ -24,3 +24,6 @@
 - Checks success at/below the limit; overflow error position at the first disallowed opener; outer cursor/depth rollback; and successful full consumption/depth restoration.
 - Test commit: `2cc60c1f7a8ddd1da5b385630204b860b1e3ce4b`.
 - Local gofmt, focused/full tests, active fuzzing, race testing, and coverage have not been executed; no pass is claimed.
+
+- GitHub Actions for test commit `2cc60c1f7a8ddd1da5b385630204b860b1e3ce4b`: Go CI run 2470 and Runner Diagnostic run 2084 failed. Both job records have `steps=null` and no job log URL; failure cause is unconfirmed. No CI pass is claimed.
+- Local gofmt, tests, active fuzzing, race testing, and coverage remain unexecuted.
