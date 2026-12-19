@@ -8426,3 +8426,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Focused/full tests, gofmt, race, fuzz, Vet, and coverage remain unverified.
 - Commits: 7c77535, eb39a57; plan archive b40288b.
 - Plan: docs/plans/2026-12-19-resolver-preflight-side-effect-tests-increment-986.md.
+
+- CI follow-up: Go CI #3036 was cancelled without logs; a test-job rerun was accepted. Newest main-line code commit 8ee3fae triggered Go CI #3037 (in progress) and Runner Diagnostic #2651 (queued). No test result is available yet.
