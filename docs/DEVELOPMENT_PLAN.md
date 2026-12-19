@@ -5257,3 +5257,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] CI lookup returned no push workflow runs or status checks.
 - [x] Archived result in plan, status, and log.
 - Test commit: `89717fd5ef83af5a5e91b97ca7eb598fc468f007`.
+
+
+### Increment 644 — homogeneous number-array truncation boundaries
+
+- [ ] Cover incomplete lengths of token 149's three-byte header.
+- [ ] Cover truncated payloads for 16-/32-bit integer/fixed-point and float32 representations, including both byte orders.
+- [ ] Assert diagnostics, error positions, and cursor offsets after complete header consumption.
+- [ ] Cover invalid representation and zero-element array boundaries.
+- [ ] Extend `lexer/lexer_test.go`; no additional test file.
+- [ ] Run gofmt and Go tests when a runner is available; report unexecuted checks honestly.
+- [ ] Archive implementation and CI evidence.
