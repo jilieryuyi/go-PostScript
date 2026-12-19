@@ -3785,6 +3785,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Explicitly skip each malformed range, then parse valid Procedure and Dictionary roots and reach EOF.
 - [x] Keep coverage in `parser/parser_test.go`; no new test file or production change.
 - [ ] Execute gofmt and focused/full tests; no local Go execution output is available through the current GitHub editing connection.
-- [ ] Inspect CI for the test commit; initial lookup returned no workflow runs and combined status had no entries. No executable test output is available; no pass is claimed.
+- [x] Inspect CI: CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`50513541992`) is pending with zero jobs allocated; Runner Diagnostic #2706 (`50513542111`) is queued with one job (`Go validation on ubuntu-slim`) also queued. Combined status has no entries and no job logs are available. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-consecutive-failures-increment-1026.md`.
 - Test commit: `44cded06a49b9019ee4ef30ca399c78c27d7b557`.
