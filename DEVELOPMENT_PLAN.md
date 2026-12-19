@@ -4600,3 +4600,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify nested snapshot identity, caller-storage detachment, and later BOS AST stability under Resolver mutation.
 - [x] No production changes and no new test file; test commit `d46aba4654919de4f28c40341441f656fc20d127`.
 - [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
+
+
+### 2026-12-20 — Increment 1119: overlapping nested payload slice snapshot isolation
+- [x] Refresh main, parser clone implementation, and Increment 1118 nested payload graph coverage.
+- [x] Identify uncovered overlap edge: partially overlapping `[]any` views reachable through separate nested/top-level token payload paths.
+- [x] Archive the incremental plan before test changes: `docs/plans/2026-12-20-parser-overlapping-nested-payload-slice-snapshot-increment-1119.md`.
+- [x] Add `TestParserSnapshotPreservesOverlappingNestedPayloadSliceViews` to existing `parser/parser_test.go`.
+- [x] Verify shared cloned backing-slot identity, exact view lengths/capacities, caller-storage detachment, caller-mutation isolation, and cross-view snapshot mutation visibility.
+- [x] No production changes and no new test file; test commit `34bf5d3b5a4889a8f13bba0c33a0b0e175c4a247`.
+- [ ] Run gofmt, `go test ./parser`, and `go test ./...`; execution unavailable through the current GitHub connection, so no pass is claimed.
+- [ ] Inspect Go CI and Runner Diagnostic jobs/logs; current runs are pending/queued and have no execution output.
