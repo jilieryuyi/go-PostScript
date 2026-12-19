@@ -1108,3 +1108,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - CI outcome: Go CI run `50441304575` and Runner Diagnostic run `50441304667` failed; both job records expose no steps/log URLs, so the cause is unknown. This does not block further work.
 - Plan: `docs/plans/2026-12-19-lexer-arbitrary-byte-fuzz-increment-648.md`.
 - Follow-up cleanup commit: `fdbda699ef2519f1549b42705f6babbbf5bd40aa`; no push workflow run was returned for this commit.
+
+### 2026-12-19 — Increment 649: Lexer error recovery and EOF state invariants
+- [x] Archived the incremental plan before implementation.
+- [x] Added table-driven delimiter, malformed-name, hex-string, literal-string, and ASCII85 error cases in the existing `lexer/lexer_test.go`.
+- [x] Verified recoverable delimiter errors allow the following integer token to be read at a later source offset.
+- [x] Verified repeated EOF tokens remain identical after recoverable and terminal lexical errors.
+- [x] Compared first `LexError` position and message from `All()` and `Next()`.
+- [ ] Local gofmt, focused Lexer tests, and full `go test ./...` were not executed through the GitHub connection; no pass is claimed.
+- CI lookup for test commit `cc99ac713023c626fd78aa78ed08109530575406` returned no push workflow runs; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-lexer-error-recovery-eof-increment-649.md`.
