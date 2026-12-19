@@ -1299,7 +1299,7 @@ func operatorAstore(c *ExecutionContext) error {
 	}
 	if array != nil {
 		if array.Access() != object.ReadWrite { return fmt.Errorf("vm: astore destination array is not writable") }
-		for i, item := range items { if err := array.Put(i, item); err != nil { return err } }
+		if err := array.PutRange(0, items); err != nil { return err }
 	} else {
 		copy(arrayValue.Children, items)
 		c.OperandStack.values[c.OperandStack.Len()-1] = arrayValue
@@ -1354,9 +1354,7 @@ func operatorCopy(c *ExecutionContext) error {
 			return fmt.Errorf("vm: copy destination string is not writable")
 		}
 		// Bytes returns a detached snapshot, making overlapping string views safe.
-		for i, value := range sourceBytes {
-			if err := destinationString.Put(i, value); err != nil { return err }
-		}
+		if err := destinationString.PutRange(0, sourceBytes); err != nil { return err }
 		_, _ = c.OperandStack.Pop()
 		_, _ = c.OperandStack.Pop()
 		return c.OperandStack.Push(top)
@@ -1368,7 +1366,7 @@ func operatorCopy(c *ExecutionContext) error {
 	if len(source) > len(destinationContents) { return fmt.Errorf("vm: copy source length %d exceeds destination length %d", len(source), len(destinationContents)) }
 	if destination != nil {
 		if destination.Access() != object.ReadWrite { return fmt.Errorf("vm: copy destination array is not writable") }
-		for i, item := range source { if err := destination.Put(i, item); err != nil { return err } }
+		if err := destination.PutRange(0, source); err != nil { return err }
 	} else {
 		copy(top.Children, source)
 		c.OperandStack.values[c.OperandStack.Len()-1] = top

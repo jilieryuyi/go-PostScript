@@ -338,3 +338,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, go test ./vm, and go test ./...; unavailable through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-operator-callback-panic-containment-increment-544.md`.
+
+
+### 2026-12-19 — Increment 545: VM composite bulk-write atomicity
+- [x] Audit bulk array/string writes in `astore` and composite `copy`.
+- [x] Replace per-element writes with validated `Array.PutRange` / `String.PutRange` operations.
+- [x] Add grouped regression coverage for overlapping array and string views in `vm/vm_test.go`.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-composite-copy-range-atomicity-increment-545.md`.

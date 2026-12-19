@@ -234,3 +234,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed through the current GitHub connection; no pass is claimed.
 - [ ] CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-operator-callback-panic-containment-increment-544.md`.
+
+
+## Increment 545 — VM composite bulk-write atomicity
+- [x] `astore` and composite `copy` now use validated bulk range writes for object-backed arrays and strings.
+- [x] Added overlapping array/string view regression coverage to `vm/vm_test.go`.
+- [ ] Local gofmt and Go tests not executed through the current GitHub connection; no pass is claimed.
+- [ ] CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-composite-copy-range-atomicity-increment-545.md`.
