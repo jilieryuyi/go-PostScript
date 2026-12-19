@@ -6023,3 +6023,18 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Push workflow lookup for test commit `49c8104e8e523927c0cb2199c7e8072196699567` returned no workflow runs; no CI result is claimed.
 - Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-depth-boundary-increment-917.md`.
 - Test commit: `49c8104e8e523927c0cb2199c7e8072196699567`.
+
+
+### Increment 918 — BOS shared cyclic subgraph across Parse roots
+
+- [x] Archive `docs/plans/2026-12-19-parser-bos-shared-cyclic-subgraph-roots-increment-918.md` before implementation.
+- [x] Add `TestParseBinaryObjectSequenceSharedCyclicSubgraphAcrossRoots` to the existing `parser/parser_test.go`.
+- [x] Cover two top-level roots referencing one shared array subgraph containing a self-cycle and an encoded system name.
+- [x] Assert both roots materialize independent finite AST copies with cycle closures.
+- [x] Assert Resolver runs exactly twice (once per materialized root), with both resolved executable names present.
+- [x] Assert parser state ends at pos 2, depth 0.
+- [x] No production code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Runner Diagnostic run #2422 failed; its only job exposed `steps=null` and no logs URL. Root cause is unknown; CI failure does not block development.
+- Plan: `docs/plans/2026-12-19-parser-bos-shared-cyclic-subgraph-roots-increment-918.md`.
+- Test commit: `481fddccdcab5e4b903ea0faa56475d309f0fc2e`.
