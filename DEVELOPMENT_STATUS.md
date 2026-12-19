@@ -4261,3 +4261,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Corrected the existing `TestLexerGrammarHelperBoundaries` test: ordinary PostScript delimiters remain under `isDelimiterOrSpace`; bytes 128, 129, 158, and 159 are checked with `isBinaryTokenIntroducer`; 127 and 160 are checked as outside its range.
 - [x] Asserted binary introducers are not ordinary delimiters; no production change and no new test file.
 - [ ] Focused/full Lexer tests and CI verification remain pending; no pass is claimed.
+
+
+## Increment 1068 — BOS extended-header and record-tag fixtures
+- [x] Archived plan: `docs/plans/2026-12-20-lexer-bos-header-and-tag-fixtures-increment-1068.md`.
+- [x] Corrected the two extended-header malformed-size fixtures to encode top-level count 1 in the 16-bit extended count field. The cases now reach the intended declared-size validation instead of failing early on a zero count.
+- [x] Corrected the malformed unused-tag fixture to set the second object record's tag byte non-zero; the first record's byte remains the valid sequence tag.
+- [x] Changes are grouped in existing `lexer/lexer_test.go`; no production code change and no new test file.
+- [ ] Focused/full Lexer tests and CI verification remain pending; no pass is claimed.
