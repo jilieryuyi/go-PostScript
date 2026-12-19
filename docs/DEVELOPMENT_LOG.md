@@ -7031,3 +7031,9 @@ Archived the plan before implementation. Added `TestBOSSharedBranchesPreserveRes
 Runtime gofmt and Go tests were not executed because this GitHub editing connection does not expose a local checkout. No passing result or coverage percentage is claimed. CI status pending at the time of this entry.
 
 CI follow-up: Go CI `50476848902` and Runner Diagnostic `50476848848` failed on implementation commit `916c68e1d69db5a35a41ddf4812343d24ec5b475`. The Go CI job reported `runner_id=0` and zero steps; no test process ran. Recorded as infrastructure failure, not as a test pass or code-level failure.
+
+## 2026-12-19 — Increment 882: shared BOS cycles, depth isolation, and Resolver fallback
+
+Archived the increment plan before implementation. Added three regression tests to `parser/parser_test.go`: sibling shared branches each close a self-cycle finitely; a common nested array reached at different depths is accepted on the shallower path but rejected beyond the configured limit on the deeper path (with parser rollback); and Resolver misses are invoked once per encountered name in deterministic depth-first branch order while preserving Type 3 literal encoded-name and Type 6 immediately-evaluated-name semantics. No new test file was created.
+
+Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local checkout. No test pass or coverage percentage is claimed.
