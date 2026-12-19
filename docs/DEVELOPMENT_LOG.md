@@ -7072,3 +7072,11 @@ The GitHub-only editing connection does not expose a local Go checkout/runtime, 
 
 CI follow-up: Runner Diagnostic #2367 (run `50477778912`) and Go CI #2753 (run `50477778942`) both failed for implementation commit `e2c516327e5c8353748b6f2e17a4afe5088608cc`. The returned job summaries had `steps=null` and no logs; no test output was available. Classified as CI/runner infrastructure failure, not a code-level test result. Development continues.
 
+## 2026-12-19 — Increment 887: top-level BOS failure and Parse cache consistency
+
+Archived the plan before implementation. Added `TestTopLevelBOSFailureCachesErrorAfterEarlierRoot` to the existing `parser/parser_test.go`. The test places a valid BOS root with encoded Type 3 name before a malformed BOS root containing an out-of-sequence array reference. It verifies the first root invokes Resolver exactly once, while preflight rejects the second root before invoking its Resolver callback. It checks the nil Program, exact SyntaxError location/message, parser cursor/depth state `1/0`, and that a repeated Parse returns the identical cached error without repeating Resolver side effects. No new test file was added.
+
+The GitHub-only editing connection does not expose a local Go checkout/runtime, so gofmt, focused Parser tests, and `go test ./...` remain unexecuted. No test-pass or coverage claim is made.
+
+CI follow-up: Go CI #2754 (run `50477929290`) and Runner Diagnostic #2368 (run `50477929185`) failed for implementation commit `0261fcc645cc7706060bf450e0250da82d434059`. Both job summaries returned `steps=null` and no logs; no test output was available. Classified as CI/runner infrastructure failure, not a code-level test result. Development continues.
+
