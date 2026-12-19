@@ -559,19 +559,22 @@ func TestParseMixedCompositeEOFUnwindsAndCachesError(t *testing.T) {
 	}
 
 	tests := []struct {
-		name   string
-		tokens []lexer.Token
-		want   lexer.Position
+		name        string
+		tokens      []lexer.Token
+		want        lexer.Position
+		wantMessage string
 	}{
 		{
-			name:   "explicit EOF token",
-			tokens: tokensWithEOF,
-			want:   tokensWithEOF[len(tokensWithEOF)-1].Start,
+			name:        "explicit EOF token",
+			tokens:      tokensWithEOF,
+			want:        tokensWithEOF[len(tokensWithEOF)-1].Start,
+			wantMessage: "unterminated composite; expected ]",
 		},
 		{
-			name:   "token stream ends without EOF",
-			tokens: tokensWithEOF[:len(tokensWithEOF)-1],
-			want:   tokensWithEOF[len(tokensWithEOF)-2].End,
+			name:        "token stream ends without EOF",
+			tokens:      tokensWithEOF[:len(tokensWithEOF)-1],
+			want:        tokensWithEOF[len(tokensWithEOF)-2].End,
+			wantMessage: "token stream is missing EOF",
 		},
 	}
 	for _, tt := range tests {
@@ -588,8 +591,8 @@ func TestParseMixedCompositeEOFUnwindsAndCachesError(t *testing.T) {
 			if syntaxErr.Position != tt.want {
 				t.Errorf("error position = %+v, want stream end %+v", syntaxErr.Position, tt.want)
 			}
-			if syntaxErr.Message != "unterminated composite; expected ArrayEnd" {
-				t.Errorf("error message = %q", syntaxErr.Message)
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantMessage)
 			}
 			if p.pos != 0 {
 				t.Errorf("cursor after mixed EOF failure = %d, want top-level start 0", p.pos)
@@ -641,7 +644,7 @@ func TestParseMixedCompositeFailureRollsBackAndCachesError(t *testing.T) {
 	if syntaxErr.Position != failure.Start {
 		t.Errorf("error position = %+v, want mismatched delimiter %+v", syntaxErr.Position, failure.Start)
 	}
-	if syntaxErr.Message != "mismatched closing delimiter ProcedureEnd" {
+	if syntaxErr.Message != "mismatched closing delimiter }" {
 		t.Errorf("error message = %q", syntaxErr.Message)
 	}
 	if p.pos != 0 {
@@ -691,7 +694,7 @@ func TestParseNestedDictionaryFailureRollsBackAndCachesError(t *testing.T) {
 	if syntaxErr.Position != failure.Start {
 		t.Errorf("error position = %+v, want mismatched delimiter %+v", syntaxErr.Position, failure.Start)
 	}
-	if syntaxErr.Message != "mismatched closing delimiter ArrayEnd" {
+	if syntaxErr.Message != "mismatched closing delimiter ]" {
 		t.Errorf("error message = %q", syntaxErr.Message)
 	}
 	if p.pos != 0 {
@@ -2360,7 +2363,7 @@ func TestParseBinaryObjectSequenceRejectsMismatchedObjectPayloadTypes(t *testing
 		t.Run(tt.name, func(t *testing.T) {
 			seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: []lexer.BinaryObject{tt.obj}}
 			tokens := []lexer.Token{
-				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position},
+				{Kind: lexer.BinaryObjectSequence, Value: seq, Start: position, End: position},
 				{Kind: lexer.EOF},
 			}
 			_, err := New(tokens).Parse()
@@ -2707,7 +2710,7 @@ func TestParseBinaryObjectSequenceRejectsMalformedPayloads(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tokens := []lexer.Token{
-				{Kind: lexer.BinaryObjectSequence, Value: tt.value, Start: lexer.Position{Offset: 4, Line: 2, Column: 3}},
+				{Kind: lexer.BinaryObjectSequence, Value: tt.value, Start: lexer.Position{Offset: 4, Line: 2, Column: 3}, End: lexer.Position{Offset: 4, Line: 2, Column: 3}},
 				{Kind: lexer.EOF},
 			}
 			_, err := New(tokens).Parse()
@@ -6907,7 +6910,7 @@ func TestParseDictionaryPreconditionErrors(t *testing.T) {
 		{name: "nil parser", parser: nil, want: "nil parser"},
 		{name: "empty stream", parser: &Parser{}, want: "unexpected end of token stream"},
 		{name: "unexpected opening token", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.Integer, Start: position, End: position}}}, want: "unexpected dictionary opening token"},
-		{name: "depth limit", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Start: position}}, depth: 1, maxDepth: 1}, want: "maximum composite nesting depth exceeded"},
+		{name: "depth limit", parser: &Parser{tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Start: position, End: position}}, depth: 1, maxDepth: 1}, want: "maximum composite nesting depth exceeded"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -13509,10 +13512,10 @@ func TestNestedDictionaryArrayBOSFailureRestoresNonZeroEntryState(t *testing.T) 
 	bosPosition := lexer.Position{Offset: 23, Line: 2, Column: 8}
 	tokens := []lexer.Token{
 		{Kind: lexer.Integer, Value: int64(99)}, // already-consumed prefix
-		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 1, Line: 1, Column: 2}},
-		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
-		{Kind: lexer.LiteralName, Text: "/before", Value: "before", Start: lexer.Position{Offset: 4, Line: 1, Column: 5}},
-		{Kind: lexer.BinaryObjectSequence, Start: bosPosition, Value: &lexer.BinaryObjectSequenceData{
+		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 1, Line: 1, Column: 2}, End: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}, End: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+		{Kind: lexer.LiteralName, Text: "/before", Value: "before", Start: lexer.Position{Offset: 4, Line: 1, Column: 5}, End: lexer.Position{Offset: 4, Line: 1, Column: 5}},
+		{Kind: lexer.BinaryObjectSequence, Start: bosPosition, End: bosPosition, Value: &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1,
 			Objects:       []lexer.BinaryObject{{Type: 1, Value: "malformed integer payload"}},
 		}},
@@ -14786,7 +14789,7 @@ func TestParseConcurrentCallsShareCachedResultAndError(t *testing.T) {
 		position := lexer.Position{Offset: 2, Line: 1, Column: 3}
 		tokens := []lexer.Token{
 			{Kind: lexer.Integer, Value: int64(7)},
-			{Kind: lexer.Illegal, Start: position},
+			{Kind: lexer.Illegal, Start: position, End: position},
 			{Kind: lexer.EOF},
 		}
 		p := New(tokens)
@@ -19892,10 +19895,10 @@ func TestNestedCompositeErrorPositionIsIndependentOfRollbackCursor(t *testing.T)
 		for _, failure := range errorKinds {
 			t.Run(outer.name+"/"+failure.name, func(t *testing.T) {
 				tokens := []lexer.Token{
-					{Kind: lexer.Integer, Value: int64(5), Start: prefixPosition},
-					{Kind: outer.open, Start: outerPosition},
-					{Kind: lexer.ArrayStart, Start: innerPosition},
-					{Kind: failure.kind, Start: failurePosition},
+					{Kind: lexer.Integer, Value: int64(5), Start: prefixPosition, End: prefixPosition},
+					{Kind: outer.open, Start: outerPosition, End: outerPosition},
+					{Kind: lexer.ArrayStart, Start: innerPosition, End: innerPosition},
+					{Kind: failure.kind, Start: failurePosition, End: failurePosition},
 					{Kind: lexer.ArrayEnd},
 					{Kind: outer.close},
 					{Kind: lexer.EOF},
@@ -28444,7 +28447,7 @@ func TestParserRejectsNonFiniteRealPayloads(t *testing.T) {
 		t.Run("ASCII real/"+tt.name, func(t *testing.T) {
 			position := lexer.Position{Offset: 7, Line: 2, Column: 3}
 			tokens := []lexer.Token{
-				{Kind: lexer.Real, Value: tt.value, Start: position},
+				{Kind: lexer.Real, Value: tt.value, Start: position, End: position},
 				{Kind: lexer.EOF, Start: position, End: position},
 			}
 			program, err := New(tokens).Parse()
