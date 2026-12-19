@@ -8010,3 +8010,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Corrected Parser clone helper, cycle AST, and precondition assertions.
 - Strengthened VM operator callback stack-integrity checks; corrected VM bind/alias/stopped test fixtures.
 - No new test files. CI #3319 is pending; no tests or coverage are claimed passing.
+
+
+## 2026-12-20 — Increment 1214: BOS fixture and recovery audit
+- Fixed extended BOS count offsets, truncation fixtures, recovery token positions, and record/string boundary test data in the existing Lexer suite.
+- Plan archived at `docs/plans/2026-12-20-bos-fixture-recovery-audit-increment-1214.md`.
+- CI #3322 pending; no test-pass claim.
