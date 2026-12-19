@@ -733,3 +733,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked for test commit `ebf6da9f17ebb38694c526b6cc0605a2a8b91649`: Go CI run `50433064697` failed and Runner Diagnostic run `50433064661` failed. Combined status returned no checks. Job log details are not yet available from this query; the failure root cause is unconfirmed. CI failure does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-nested-repeat-loop-budget-exhaustion-increment-597.md`.
 - Test commit: `ebf6da9f17ebb38694c526b6cc0605a2a8b91649`.
+
+
+## Increment 598 — Stopped scope budget exhaustion
+- [x] Added `TestStoppedBudgetExhaustionBeforeStopDoesNotEmitResult` to existing `vm/vm_test.go`; no new test file.
+- [x] Three-step budget expires immediately before the body `stop` operator executes.
+- [x] Verified completed body side effect 7 remains, while neither the true stop result nor false Stopped completion result is emitted; trailing body value 8 does not execute.
+- [x] Verified exact steps, zero remaining budget, private execution-stack/backing-slot cleanup, caller stack restoration, and exhausted-context reuse.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
+- Plan archive: `docs/plans/2026-12-19-vm-stopped-budget-exhaustion-increment-598.md`.
+- Test commit: `a384777df7e645cc3d4d1a028ebe5e8e88315098`.
