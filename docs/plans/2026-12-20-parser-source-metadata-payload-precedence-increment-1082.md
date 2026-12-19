@@ -14,11 +14,18 @@ Lock down deterministic preflight diagnostics when a token has both invalid sour
 ## Tasks
 - [x] Inspect source metadata validation order and existing conflicting-fault coverage.
 - [x] Archive this plan before test edits.
-- [ ] Add table-driven atom-token cases combining invalid coordinates or source span with malformed integer payload.
-- [ ] Assert exact metadata error and position wins, zero resolver calls, unchanged parser state, and cached error stability.
-- [ ] Keep tests in existing `parser/parser_test.go`; no new test file.
+- [x] Add table-driven atom-token cases combining invalid coordinates or source span with malformed integer payload.
+- [x] Assert exact metadata error and position wins, zero resolver calls, unchanged parser state, and cached error stability.
+- [x] Keep tests in existing `parser/parser_test.go`; no new test file.
 - [ ] Update development plan/status/log and inspect Actions.
 - [ ] Report tests as unverified unless actual execution logs are available.
 
 ## Acceptance criteria
 For a token with both malformed source metadata and malformed atom payload, metadata validation wins deterministically and preflight causes no resolver side effects or parser-state mutation.
+
+
+## Implementation
+- Test commit: `70049644cac6329bef6534d409997285ce6a922e`.
+- Added `TestParseSourceMetadataErrorsPrecedeAtomPayloadErrors` with negative source span, partial start coordinates, and partial end coordinates paired with an invalid integer payload.
+- Asserted exact metadata diagnostic/location, resolver suppression, state rollback, and cached error stability.
+- No production change; current preflight order already implements the intended contract.
