@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"sync"
 	"bytes"
 	"reflect"
 	"errors"
