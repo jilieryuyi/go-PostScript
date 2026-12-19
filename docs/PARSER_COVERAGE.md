@@ -932,3 +932,10 @@ undefinedundefinedundefined
 - [x] Increment 1156 adds focused Lexer prefix-classification cases in the existing lexer/lexer_test.go.
 - [ ] Runtime statement-coverage profiles remain unavailable. Go CI `50542294870` is pending without jobs; Runner Diagnostic `50542294853` is queued without started steps.
 - No 100% coverage claim is made until actual `go tool cover` output is available.
+
+
+## Increment 1158 — pre-coverage audit
+- [x] Reviewed Lexer numeric grammar, string/name scanners, ASCII85, whitespace/comments, CRLF and binary token boundary tests; no distinct untested contract was established from source review.
+- [x] Reviewed Parser token traversal and binary object materialization wrapper paths against existing grouped tests.
+- [ ] Coverage profiles are still unavailable. Go CI 50542294870 has no allocated jobs; Runner Diagnostic 50542294853 has not started.
+- No statement-coverage percentage is inferred from static inspection. Use actual `go tool cover -func` output to drive the next test increment.
