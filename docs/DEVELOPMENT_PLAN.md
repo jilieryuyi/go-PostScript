@@ -6486,3 +6486,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI pending for code commit `6297380`.
 - Commit: `6297380`.
 - Plan: `docs/plans/2026-12-19-bos-graph-reference-fixtures-increment-953.md`.
+
+
+### Increment 954 — CRLF continuation across opaque BOS boundary
+
+- [x] Updated Parser coordinate validation to allow exactly one extra byte over the same-line column delta, representing the LF half of CRLF when CR ended the preceding opaque BOS payload.
+- [x] Kept other same-line coordinate mismatches rejected.
+- [x] Added a focused regression subtest to existing Parser source-coordinate tests.
+- [ ] CI pending for production/test commits `5bad7d9` and `43bd6fb`.
+- Plans: `docs/plans/2026-12-19-parser-crlf-coordinate-validation-increment-954.md`.
