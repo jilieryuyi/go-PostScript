@@ -4002,6 +4002,32 @@ func TestLexStringOctalEscapeConsumesAtMostThreeDigits(t *testing.T) {
 	}
 }
 
+// TestDecodeASCII85PreservesDecoderErrors covers the defensive decoder error
+// path independently of scanASCII85, whose prevalidation rejects malformed data.
+func TestDecodeASCII85PreservesDecoderErrors(t *testing.T) {
+	tests := []struct {
+		name    string
+		source  []byte
+		wantErr bool
+		want    []byte
+	}{
+		{name: "empty payload", source: nil, want: []byte{}},
+		{name: "valid payload", source: []byte("87cURD_*#TDfTZ)+T"), want: []byte("Hello, world!")},
+		{name: "invalid alphabet byte", source: []byte("v"), wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := decodeASCII85(tt.source)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("decodeASCII85(%q) error = %v, wantErr %v", tt.source, err, tt.wantErr)
+			}
+			if err == nil && !bytes.Equal(got, tt.want) {
+				t.Fatalf("decodeASCII85(%q) = %x, want %x", tt.source, got, tt.want)
+			}
+		})
+	}
+}
+
 // TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples exercises the
 // character and 32-bit tuple limits of the ASCII85 alphabet.
 func TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples(t *testing.T) {
