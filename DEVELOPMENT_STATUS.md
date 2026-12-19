@@ -4016,6 +4016,6 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Added grouped hostile Stringer and hostile error-like panic payload regressions to existing `parser/parser_test.go`; no new test file.
 - [x] Verified in test assertions that both panic payloads are preserved and repeated `Error()` calls are stable and non-panicking.
 - [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted because no Go execution runner is exposed by the current GitHub editing connection. No test pass is claimed.
-- CI lookup for test commit `bae26f97f8ce973ddfd8966245da57fd2ea4a1fe` currently returns no push workflow run; execution status is unverified.
+- CI for test commit `bae26f97f8ce973ddfd8966245da57fd2ea4a1fe`: Go CI #3123 (`50517224985`) is pending with zero jobs allocated; Runner Diagnostic #2737 (`50517224935`) has one validation job queued with no steps/logs. No test execution is confirmed.
 - Plan: `docs/plans/2026-12-20-parser-safe-resolver-panic-error-format-increment-1040.md`.
 - Implementation commits: `401bb5889908380452ae8934282fc09d1a33adfc` (safe error formatting), `4efef7151cd91a679d651f5943bf41baba76dfab` and `bae26f97f8ce973ddfd8966245da57fd2ea4a1fe` (hostile panic payload tests).
