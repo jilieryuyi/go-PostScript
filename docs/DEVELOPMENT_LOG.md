@@ -7456,3 +7456,8 @@ CI for `2c19cd6` found a compile-time unused local in the adjacent `FuzzParserNe
 ## 2026-12-19 — Increment 960
 
 Runner Diagnostic #2521 and Go CI #2907 confirm formatting, Parser source-grammar Fuzz, arbitrary-token Fuzz, and Vet pass after the recent fixes. Lexer coverage is 99.4% and Parser coverage is 97.6%. Remaining Parser evidence points to BOS preflight diagnostic expectations and synthetic token source-span ordering. The production preflight intentionally reports negative and out-of-sequence BOS references under the same range diagnostic, while direct `binaryObjectNode` calls preserve the more specific negative-offset message. This increment will correct tests at the appropriate layer and normalize nested BOS spans; VM test and Race failures remain separate. Plan: `docs/plans/2026-12-19-parser-bos-preflight-and-span-fixtures-increment-960.md`.
+
+
+## 2026-12-19 — Increment 960 implementation
+
+Updated the existing Parser test file only. Direct `binaryObjectNode` tests now assert its specific negative-offset diagnostic; top-level Parse fuzz cases assert the BOS preflight's combined out-of-sequence diagnostic. Nested Array/Procedure closer order, Dictionary opener spans, mixed-composite closer order, and BOS/ordinary-token interleaving coordinates were normalized to monotonic source positions. Commit: `f21ce23`. Fresh CI has not yet been observed. Plan: `docs/plans/2026-12-19-parser-bos-preflight-and-span-fixtures-increment-960.md`.
