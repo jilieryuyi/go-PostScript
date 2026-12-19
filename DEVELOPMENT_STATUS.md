@@ -5807,3 +5807,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Local shallow clone retried but failed because github.com DNS cannot be resolved.
 - [ ] Restore executable validation path and collect actual test logs/coverage profiles before further code changes.
 - Status: no source/test change; no test-pass or coverage percentage claimed.
+
+
+## Increment 1203 — Hosted Runner allocation diagnosis
+- [x] Go CI #3299 remains Pending; no jobs or artifacts; it has not reached its first diagnostic step.
+- [x] Canonical CI uses hosted `ubuntu-24.04`, starts with runner metadata diagnostics, and has `cancel-in-progress: false`.
+- [x] Focused Parser/Lexer workflow is active and manual-dispatch only.
+- [x] Current GitHub connection has no workflow-dispatch action; rerun operations require existing failed jobs, but this run has none.
+- [ ] Manually dispatch CI or restore runner/local execution; obtain test logs and Lexer/Parser coverage profiles.
+- Status: infrastructure allocation issue not explained by workflow YAML; no source/test edits or passing-test claims.
