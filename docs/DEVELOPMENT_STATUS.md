@@ -8571,4 +8571,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added two direct preflight cases to `parser/parser_test.go`: valid positioned tokens around a synthetic token, and an overlap rejection proving the synthetic token does not clear the previous positioned end.
 - [x] Test commit: `b7be6e77c560c89470c6861aaa4588e4f287b8b5`. No production code changed; no new test file.
 - [ ] Focused tests, full suite, coverage, race, fuzz, and vet remain unverified pending runner execution.
-- [ ] CI for this source commit has not yet been inspected in this status entry.
+- [ ] Go CI #3063 (`50509516544`) is pending with no jobs; Runner Diagnostic #2677 (`50509516418`) is queued with one queued job and no logs/steps/artifacts. Focused/full tests and all coverage, race, fuzz, vet outcomes remain unverified.
