@@ -16,10 +16,18 @@ The Lexer BOS decoder already validates on-disk record metadata and constructs t
 ## Checklist
 
 - [x] Archive plan before implementation.
-- [ ] Relax only the redundant zero-value metadata checks described above.
+- [x] Relaxed only the redundant zero-value metadata checks for Type 3/6 names, Type 5 strings, and Type 9 array references; explicit non-zero mismatches still error.
 - [ ] Run Parser coverage tests and inspect the full-suite failure delta.
 - [ ] Preserve negative tests for non-zero mismatched metadata.
-- [ ] Update plan/status/log.
+- [x] Updated plan/status/log.
+
+## Implementation
+
+- `parser.go` now treats `Length == 0` as omitted metadata for manually constructed Type 3/6 name payloads, Type 5 strings, and Type 9 references. Non-zero values still undergo exact consistency validation.
+- The Lexer decoder remains responsible for validating actual on-disk BOS fields before creating `BinaryObjectSequenceData`.
+- Added `TestBinaryObjectNodeAcceptsZeroAsUnspecifiedLengthMetadata` to existing `parser/parser_test.go`; no new test file.
+- Commits: `d28fa9e`, `c2bca0d`, `45c0dfa`.
+- Fresh CI pending.
 
 ## Acceptance
 
