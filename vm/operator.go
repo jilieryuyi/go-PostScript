@@ -1795,7 +1795,7 @@ func parseNumericText(value object.Object, operator string) (float64, error) {
 
 // parseDecimalInteger truncates a decimal string toward zero without first
 // rounding it through float64, preserving values near the int64 boundaries.
-var decimalIntegerPattern = regexp.MustCompile("^[+-]?(?:[0-9]+(?:\\\\.[0-9]*)?|\\\\.[0-9]+)(?:[eE][+-]?[0-9]+)?$")
+var decimalIntegerPattern = regexp.MustCompile("^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?$")
 
 func parseDecimalInteger(text string) (int64, error) {
 	text = strings.TrimSpace(text)
