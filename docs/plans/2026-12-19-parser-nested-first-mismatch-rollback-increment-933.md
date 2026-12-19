@@ -11,7 +11,7 @@ Exercise crossed composite closers at multiple nesting depths and ensure the fir
 
 ## Checklist
 - [x] Inspect current crossed-closer tests and parser rollback expectations.
-- [ ] Add table-driven nested mismatch regression cases.
+- [x] Added `TestParseNestedFirstMismatchedCloserWinsAndRollsBack` to `parser/parser_test.go`.
 - [ ] Update development plan, status, log, and this increment plan.
 - [ ] Check CI metadata; CI failure does not block progress.
 - [ ] Run Go formatting/tests only if a Go runtime is available.
