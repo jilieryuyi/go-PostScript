@@ -6034,20 +6034,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 
 
 ## Increment 1228 — VM atan/exp operator implementation
-- [ ] Register and implement PostScript `atan` and `exp` operators.
-- [ ] Add consolidated VM tests for operand order, degree normalization, mixed numeric types, domain/overflow failures, and stack preservation.
-- [x] Plan archived before implementation: `docs/plans/2026-12-20-vm-atan-exp-operators-increment-1228.md`.
-- [x] No new test files planned; all regressions remain in `vm/vm_test.go`.
-- [ ] Verify full CI, race, fuzz, vet, and 100.0% Lexer/Parser statement coverage.
-- Status: planned; implementation and validation pending.
-
-
-## Increment 1228 — VM atan/exp operator implementation
 - [x] Added and registered PostScript `atan` and `exp`; standard operator count is now 90.
 - [x] `atan` uses `num den atan` operand order and returns normalized degrees in [0, 360).
 - [x] `exp` computes base raised to exponent; invalid domains, overflow, and non-finite operands/results return errors without consuming operands.
 - [x] Added quadrant, axis, mixed-type, power, invalid-domain, overflow, non-finite, and insufficient-stack regression tests.
 - [x] Tests remain consolidated in `vm/vm_test.go`; no new test files.
 - [x] Archived plan: `docs/plans/2026-12-20-vm-atan-exp-operators-increment-1228.md`.
-- [ ] Verify Go CI #3328 against test commit `8f901bbf9e9ed32d0346714dee0196810211e4c4`, including gofmt, full tests, exact Lexer/Parser coverage, race, fuzz, and vet.
-- Status: implementation committed; runtime validation pending.
+- [x] Corrected the inserted helper comment's leading whitespace before CI formatting validation.
+- [x] Confirmed push-triggered Go CI #3328 was superseded/cancelled before execution by the follow-up formatting commit.
+- [x] Confirmed Go CI #3329 targets current source commit `e86242b430d9b3c0ea5bf150be5bbd23b0b14a90`; its job `155995704665` is queued and has no executed steps.
+- [ ] Verify gofmt, full tests, exact Lexer/Parser coverage, race, three fuzz targets, and vet from CI #3329.
+- Status: implementation committed; runner validation pending.
