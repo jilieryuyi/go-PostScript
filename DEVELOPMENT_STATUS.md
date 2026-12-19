@@ -3864,6 +3864,6 @@ CI for test commit `c758bba6be7e21838246919c74c89f0d5b0ab8f6`: Go CI #3091 (`505
 - [x] Caller-directed skips isolate all three failures; valid Procedure and Dictionary roots parse afterward through EOF.
 - [x] Tests remain grouped in parser/parser_test.go; no production change or new test file.
 - [ ] gofmt and executable tests remain unexecuted; no pass is claimed.
-- [ ] Initial CI lookup for `44cded06a49b9019ee4ef30ca399c78c27d7b557` returned no workflow runs; combined status empty.
+CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`50513541992`) is pending with zero jobs allocated; Runner Diagnostic #2706 (`50513542111`) is queued with one job (`Go validation on ubuntu-slim`) also queued. Combined status has no entries and no job logs are available. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-consecutive-failures-increment-1026.md`.
 - Test commit: `44cded06a49b9019ee4ef30ca399c78c27d7b557`.
