@@ -1597,7 +1597,12 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		{"size-smaller-than-header", []byte{128, 1, 0, 3}},
 		{"truncated-payload", []byte{128, 1, 0, 12, 1, 0, 0, 0}},
 		{"top-level-count-too-large", bosNormal(128, 2, bosObject(1, 0, 7, false), false)},
-		{"reserved-byte", bosNormal(128, 1, append([]byte{1, 1, 0, 0, 0, 0, 0, 7}, nil...), false)},
+		{"reserved-byte", func() []byte {
+			first := bosObject(1, 0, 7, false)
+			second := bosObject(1, 0, 8, false)
+			second[1] = 1 // Only the first record's second byte is the BOS tag.
+			return bosNormal(128, 1, append(first, second...), false)
+		}()},
 		{"unknown-object-type", bosNormal(128, 1, []byte{11, 0, 0, 0, 0, 0, 0, 0}, false)},
 		{"integer-unused-length", bosNormal(128, 1, bosObject(1, 1, 7, false), false)},
 		{"real-scale-32-out-of-range", bosNormal(128, 1, bosObject(2, 32, 7, false), false)},
@@ -1617,7 +1622,7 @@ func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
 		{"negative-name-length", bosNormal(128, 1, bosObject(3, 0x8000, 0, false), false)},
 		{"reserved-zero-name-length", bosNormal(128, 1, bosObject(3, 0, 42, false), false)},
 		{"reserved-zero-immediately-evaluated-name-length", bosNormal(128, 1, bosObject(6, 0, 42, false), false)},
-		{"negative-system-name-index", bosNormal(128, 1, bosObject(3, 0xffff, 0xffffffff, false), false)},
+
 		{"nonzero-null-unused", bosNormal(128, 1, bosObject(0, 0, 1, false), false)},
 		{"nonzero-mark-unused", bosNormal(128, 1, bosObject(10, 0, 1, false), false)},
 	}
@@ -2152,6 +2157,19 @@ func TestLexBinaryObjectSequenceResolverPreservesInt32IndexBoundary(t *testing.T
 				t.Fatalf("resolved value = %#v, want boundaryName", seq.Objects[0].Value)
 			}
 		})
+	}
+}
+
+func TestLexBinaryObjectSequencePreservesUnresolvedUnsignedSystemNameIndex(t *testing.T) {
+	const index = uint32(0xffffffff)
+	tokens, err := New(bosNormal(128, 1, bosObject(3, 0xffff, index, false), false)).All()
+	if err != nil {
+		t.Fatalf("decode unresolved unsigned system-name index: %v", err)
+	}
+	seq := tokens[0].Value.(*BinaryObjectSequenceData)
+	want := EncodedSystemName{Index: index, Literal: true}
+	if got := seq.Objects[0].Value; got != want {
+		t.Fatalf("unresolved system-name value = %#v, want %#v", got, want)
 	}
 }
 
