@@ -4615,3 +4615,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ## Validation policy
 未实际执行不得标记测试通过；本地测试与 CI 状态分别记录。
+
+### Increment 515 — Deferred execution-stack integrity rollback
+- [x] Inspect deferred cleanup and the Increment 514 terminal-operator regression.
+- [x] Add a focused test for mutation of the original dictionary stack combined with replacement of only the execution-stack pointer.
+- [x] Assert deferred error synthesis, restoration of the prior context execution-stack pointer, dictionary-entry rollback, permanent dictionary identity, interpreter execution-stack cleanup, and successful interpreter reuse.
+- [x] Keep the regression in the existing `vm/vm_test.go`; no new test file and no production change.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
+- [ ] Record CI outcome after the source commit.
+- Plan: `docs/plans/2026-12-19-interpreter-deferred-execution-stack-integrity-rollback-increment-515.md`.
+- Source commit: `b52f0638e8ee10dfa53ade26c48f9e77a31f3cea`.
