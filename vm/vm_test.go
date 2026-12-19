@@ -15896,3 +15896,63 @@ func TestExecuteRejectsReentryAcrossInterpretersSharingContext(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteReleasesReentrancyGuardAfterOperatorFailure(t *testing.T) {
+	for _, panicCallback := range []bool{false, true} {
+		name := "operator error"
+		if panicCallback {
+			name = "operator panic"
+		}
+		t.Run(name, func(t *testing.T) {
+			registry := NewOperatorRegistry()
+			operatorName := "increment-558-fail"
+			if err := registry.Register(operatorName, func(*ExecutionContext) error {
+				if panicCallback {
+					panic("increment 558 panic")
+				}
+				return errors.New("increment 558 error")
+			}); err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.OperatorKind, Value: operatorName},
+			}})
+			if err == nil {
+				t.Fatal("Execute unexpectedly succeeded")
+			}
+			if panicCallback && !strings.Contains(err.Error(), "increment 558 panic") {
+				t.Fatalf("panic error = %v, want callback panic context", err)
+			}
+			if !panicCallback && !strings.Contains(err.Error(), "increment 558 error") {
+				t.Fatalf("operator error = %v, want callback error context", err)
+			}
+			if context.executing {
+				t.Fatal("execution-in-progress flag remained set after callback failure")
+			}
+			if interpreter.ExecutionStack.Len() != 0 {
+				t.Fatalf("execution stack retained %d objects after callback failure", interpreter.ExecutionStack.Len())
+			}
+
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(558)},
+			}}); err != nil {
+				t.Fatalf("Execute after callback failure: %v", err)
+			}
+			if context.executing {
+				t.Fatal("execution-in-progress flag remained set after successful reuse")
+			}
+			if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(558) {
+				t.Fatalf("reused execution result = %#v, %v; want 558", got, err)
+			}
+		})
+	}
+}

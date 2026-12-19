@@ -5294,3 +5294,10 @@
 - Added `TestExecuteRejectsReentryAcrossInterpretersSharingContext` in the existing vm/vm_test.go. It exercises same-Interpreter and cross-Interpreter reentry, verifies outer execution remains intact, and confirms sequential reuse. No new test file.
 - Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
 - Plan: docs/plans/2026-12-19-vm-execution-context-reentrancy-increment-557.md.
+
+## 2026-12-19 — Increment 558: reentrancy guard lifecycle regression coverage
+- Reviewed Execute's defer order: integrity restoration runs first, the interpreter execution stack is cleared next, and the context-owned in-progress flag is released last. Operator panics are converted into errors by OperatorRegistry.Execute, so they follow the same cleanup path.
+- Added `TestExecuteReleasesReentrancyGuardAfterOperatorFailure` in the existing vm/vm_test.go. Both callback-returned errors and recovered panics assert that the guard is cleared, the execution stack is empty, and the same Interpreter can execute a subsequent program.
+- No production-code change was needed; this increment hardens regression coverage for the lifecycle introduced in Increment 557. No new test file.
+- Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
+- Plan: docs/plans/2026-12-19-vm-reentrancy-guard-lifecycle-increment-558.md.
