@@ -3312,9 +3312,22 @@ func TestLexerGrammarHelperBoundaries(t *testing.T) {
 				t.Errorf("isWhite(0x%02x) = false", b)
 			}
 		}
-		for _, b := range []byte{'(', ')', '<', '>', '[', ']', '{', '}', '/', '%', 128, 159} {
+		for _, b := range []byte{'(', ')', '<', '>', '[', ']', '{', '}', '/', '%'} {
 			if !isDelimiterOrSpace(b) {
 				t.Errorf("isDelimiterOrSpace(0x%02x) = false", b)
+			}
+		}
+		for _, b := range []byte{128, 129, 158, 159} {
+			if !isBinaryTokenIntroducer(b) {
+				t.Errorf("isBinaryTokenIntroducer(0x%02x) = false", b)
+			}
+			if isDelimiterOrSpace(b) {
+				t.Errorf("isDelimiterOrSpace(0x%02x) = true for binary introducer", b)
+			}
+		}
+		for _, b := range []byte{127, 160} {
+			if isBinaryTokenIntroducer(b) {
+				t.Errorf("isBinaryTokenIntroducer(0x%02x) = true outside range", b)
 			}
 		}
 		for _, b := range []byte{'a', 'f', 'A', 'F', '0', '9'} {
