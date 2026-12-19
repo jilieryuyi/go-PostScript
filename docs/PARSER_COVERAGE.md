@@ -960,3 +960,10 @@ undefinedundefinedundefined
 - Added `docs/CI_RECOVERY.md` documenting how an authorized operator can manually dispatch Go CI, Runner Diagnostic, or the focused Parser and Lexer Coverage workflow on `main`.
 - The focused workflow uploads `lexer.cover` and `parser.cover`; use `go tool cover -func` output to select follow-up tests.
 - No coverage result is available yet. Keep both 100.0% statement-coverage gates unchanged.
+
+## Increment 1162 — coverage evidence status
+- No new Lexer or Parser coverage profile was produced in this increment.
+- Go CI `50542294870` remains pending with zero jobs; Runner Diagnostic `50542294853` has a queued job with no started steps.
+- Local clone/test execution was unavailable because `github.com` DNS resolution failed.
+- Both package coverage percentages therefore remain unknown in this increment. The 100.0% statement-coverage gates are unchanged; do not infer a result from static review.
+
