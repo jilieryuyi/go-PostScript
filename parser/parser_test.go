@@ -25309,3 +25309,132 @@ func FuzzParserZeroLengthBOSViewBridgesTransitiveCycle(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserMultipleZeroLengthBOSViewsBridgeTransitiveChain verifies that
+// consecutive empty BOS views with spare capacity participate in transitive
+// overlap discovery regardless of token-root order.
+func FuzzParserMultipleZeroLengthBOSViewsBridgeTransitiveChain(f *testing.F) {
+	for i := byte(0); i < 24; i++ {
+		f.Add([]byte{i, i + 1, i + 2})
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+
+		backing := make([]lexer.BinaryObject, 5)
+		a := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[0:1:3]}
+		bridge1 := &lexer.BinaryObjectSequence{TopLevelCount: 0, Objects: backing[2:2:4]}
+		bridge2 := &lexer.BinaryObjectSequence{TopLevelCount: 0, Objects: backing[3:3:5]}
+		c := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: backing[4:5:5]}
+		backing[0] = lexer.BinaryObject{Type: 1, Value: bridge1}
+		backing[1] = lexer.BinaryObject{Type: 1, Value: int64(byteAt(1))}
+		backing[2] = lexer.BinaryObject{Type: 1, Value: bridge2}
+		backing[3] = lexer.BinaryObject{Type: 1, Value: c}
+		backing[4] = lexer.BinaryObject{Type: 1, Value: a}
+
+		roots := []lexer.Token{
+			{Kind: lexer.Null, Value: a},
+			{Kind: lexer.Boolean, Value: bridge1},
+			{Kind: lexer.Integer, Value: bridge2},
+			{Kind: lexer.Real, Value: c},
+		}
+		permutations := [24][4]int{
+			{0, 1, 2, 3}, {0, 1, 3, 2}, {0, 2, 1, 3}, {0, 2, 3, 1},
+			{0, 3, 1, 2}, {0, 3, 2, 1}, {1, 0, 2, 3}, {1, 0, 3, 2},
+			{1, 2, 0, 3}, {1, 2, 3, 0}, {1, 3, 0, 2}, {1, 3, 2, 0},
+			{2, 0, 1, 3}, {2, 0, 3, 1}, {2, 1, 0, 3}, {2, 1, 3, 0},
+			{2, 3, 0, 1}, {2, 3, 1, 0}, {3, 0, 1, 2}, {3, 0, 2, 1},
+			{3, 1, 0, 2}, {3, 1, 2, 0}, {3, 2, 0, 1}, {3, 2, 1, 0},
+		}
+		order := permutations[int(byteAt(0))%len(permutations)]
+		tokens := make([]lexer.Token, len(roots))
+		for i, rootIndex := range order {
+			tokens[i] = roots[rootIndex]
+		}
+
+		type snapshot struct {
+			a, bridge1, bridge2, c *lexer.BinaryObjectSequence
+		}
+		verify := func(label string, p *Parser) snapshot {
+			t.Helper()
+			var got snapshot
+			for _, token := range p.tokens {
+				switch token.Kind {
+				case lexer.Null:
+					got.a, _ = token.Value.(*lexer.BinaryObjectSequence)
+				case lexer.Boolean:
+					got.bridge1, _ = token.Value.(*lexer.BinaryObjectSequence)
+				case lexer.Integer:
+					got.bridge2, _ = token.Value.(*lexer.BinaryObjectSequence)
+				case lexer.Real:
+					got.c, _ = token.Value.(*lexer.BinaryObjectSequence)
+				}
+			}
+			if got.a == nil || got.bridge1 == nil || got.bridge2 == nil || got.c == nil {
+				t.Fatalf("%s: missing cloned BOS root", label)
+			}
+			if got.a == a || got.bridge1 == bridge1 || got.bridge2 == bridge2 || got.c == c {
+				t.Fatalf("%s: cloned BOS root aliases caller-owned sequence", label)
+			}
+			if len(got.a.Objects) != 1 || cap(got.a.Objects) != 3 ||
+				len(got.bridge1.Objects) != 0 || cap(got.bridge1.Objects) != 2 ||
+				len(got.bridge2.Objects) != 0 || cap(got.bridge2.Objects) != 2 ||
+				len(got.c.Objects) != 1 || cap(got.c.Objects) != 1 {
+				t.Fatalf("%s: view headers = A %d/%d, bridge1 %d/%d, bridge2 %d/%d, C %d/%d",
+					label,
+					len(got.a.Objects), cap(got.a.Objects),
+					len(got.bridge1.Objects), cap(got.bridge1.Objects),
+					len(got.bridge2.Objects), cap(got.bridge2.Objects),
+					len(got.c.Objects), cap(got.c.Objects))
+			}
+
+			fullA := got.a.Objects[:cap(got.a.Objects)]
+			fullBridge1 := got.bridge1.Objects[:cap(got.bridge1.Objects)]
+			fullBridge2 := got.bridge2.Objects[:cap(got.bridge2.Objects)]
+			fullC := got.c.Objects[:cap(got.c.Objects)]
+			if &fullA[2] != &fullBridge1[0] ||
+				&fullBridge1[1] != &fullBridge2[0] ||
+				&fullBridge2[1] != &fullC[0] {
+				t.Fatalf("%s: consecutive empty views did not preserve the transitive backing chain", label)
+			}
+			if fullA[0].Value != got.bridge1 ||
+				fullBridge1[0].Value != got.bridge2 ||
+				fullBridge2[0].Value != got.c ||
+				fullC[0].Value != got.a {
+				t.Fatalf("%s: A→bridge1→bridge2→C→A cycle was not preserved", label)
+			}
+			if fullA[1].Value != int64(byteAt(1)) {
+				t.Fatalf("%s: middle backing record = %#v, want %d", label, fullA[1].Value, byteAt(1))
+			}
+			return got
+		}
+
+		first := verify("first Parser", New(tokens))
+		second := verify("second Parser", New(tokens))
+		if first.a == second.a || first.bridge1 == second.bridge1 ||
+			first.bridge2 == second.bridge2 || first.c == second.c ||
+			&first.bridge1.Objects[:cap(first.bridge1.Objects)][0] ==
+				&second.bridge1.Objects[:cap(second.bridge1.Objects)][0] {
+			t.Fatal("independent Parser snapshots share cloned BOS storage")
+		}
+
+		firstBridge1 := first.bridge1.Objects[:cap(first.bridge1.Objects)]
+		firstBridge2 := first.bridge2.Objects[:cap(first.bridge2.Objects)]
+		secondBridge2 := second.bridge2.Objects[:cap(second.bridge2.Objects)]
+		firstBridge1[1].Type = 77
+		if firstBridge2[0].Type != 77 {
+			t.Fatal("mutation through first empty view was not visible through second empty view")
+		}
+		if secondBridge2[0].Type == 77 || backing[3].Type == 77 {
+			t.Fatal("overlap-chain mutation leaked to another Parser or caller storage")
+		}
+	})
+}
