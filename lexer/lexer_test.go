@@ -8104,3 +8104,81 @@ func TestLexBinaryObjectSequenceArrayReferenceValidationBoundaries(t *testing.T)
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceSharedCharacterDataRanges(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("identical string ranges", func(t *testing.T) {
+				payload := bosObject(5, 3, 16, encoding.little)
+				payload = append(payload, bosObject(5, 3, 16, encoding.little)...)
+				payload = append(payload, []byte("foo")...)
+				source := append(bosNormal(encoding.tokenType, 2, payload, encoding.little), 'x')
+
+				tokens, err := New(source).All()
+				if err != nil {
+					t.Fatalf("decode shared string range: %v", err)
+				}
+				if len(tokens) != 3 || tokens[0].Kind != BinaryObjectSequence ||
+					tokens[1].Kind != Name || tokens[1].Value != "x" {
+					t.Fatalf("tokens = %#v, want BOS, name x, EOF", tokens)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				if seq.TopLevelCount != 2 || len(seq.Objects) != 2 || seq.TotalSize != 23 {
+					t.Fatalf("sequence metadata = %#v", seq)
+				}
+				for i, obj := range seq.Objects {
+					if obj.Value != "foo" {
+						t.Errorf("string object %d = %#v, want foo", i, obj.Value)
+					}
+				}
+			})
+
+			t.Run("partially overlapping string ranges", func(t *testing.T) {
+				payload := bosObject(5, 4, 16, encoding.little)
+				payload = append(payload, bosObject(5, 3, 17, encoding.little)...)
+				payload = append(payload, []byte("foox")...)
+				tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode overlapping string ranges: %v", err)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				if len(seq.Objects) != 2 || seq.Objects[0].Value != "foox" || seq.Objects[1].Value != "oox" {
+					t.Fatalf("decoded string objects = %#v, want foox and oox", seq.Objects)
+				}
+				if seq.TotalSize != 24 {
+					t.Errorf("sequence size = %d, want 24", seq.TotalSize)
+				}
+			})
+
+			t.Run("empty string ignores offset", func(t *testing.T) {
+				payload := bosObject(5, 0, 0xffffffff, encoding.little)
+				source := append(bosNormal(encoding.tokenType, 1, payload, encoding.little), 'x')
+				tokens, err := New(source).All()
+				if err != nil {
+					t.Fatalf("decode empty string with disregarded offset: %v", err)
+				}
+				if len(tokens) != 3 || tokens[0].Kind != BinaryObjectSequence ||
+					tokens[1].Kind != Name || tokens[1].Value != "x" {
+					t.Fatalf("tokens = %#v, want BOS, name x, EOF", tokens)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequence)
+				if seq.TopLevelCount != 1 || len(seq.Objects) != 1 || seq.Objects[0].Value != "" {
+					t.Fatalf("empty string sequence = %#v", seq)
+				}
+				if seq.TotalSize != 12 {
+					t.Errorf("sequence size = %d, want 12", seq.TotalSize)
+				}
+			})
+		})
+	}
+}
