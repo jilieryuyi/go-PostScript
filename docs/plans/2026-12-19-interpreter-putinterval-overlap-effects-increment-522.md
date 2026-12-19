@@ -11,7 +11,7 @@ Verify overlapping array/string views are copied safely by `putinterval`, and su
 - [x] Keep tests grouped in the existing VM test file; no new test file.
 - [x] No production change.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Runner Diagnostic Run 50416125831 and Go CI Run 50416125735 failed; job records expose `steps=null`. Root cause unknown.
 
 ## Findings
 - Array and string `PutRange` copy input into the destination after validation; this supports overlapping views because the source values/bytes are detached before the write.
@@ -22,4 +22,4 @@ Verify overlapping array/string views are copied safely by `putinterval`, and su
 - Added `TestExecutePutIntervalOverlappingViewsSurviveLaterOperatorFailure` with overlapping array and string view cases.
 - Source commit: `4ac998ca793c1ed427aaaba1f556bfce9ee2934a`.
 - Local formatting and Go tests: not executed; no passing result is claimed.
-- CI: pending.
+- CI: Runner Diagnostic Run 50416125831 and Go CI Run 50416125735 both failed; job steps were unavailable (`steps=null`). Root cause unknown; CI failure does not block further development.
