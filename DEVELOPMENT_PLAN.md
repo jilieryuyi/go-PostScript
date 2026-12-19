@@ -5777,3 +5777,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add grouped regression tests to existing `vm/vm_test.go`; no new test files.
 - [ ] Verify Go CI #3332: gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, fuzz, and vet.
 - Status: implementation committed; CI validation pending.
+
+
+### 2026-12-20 — Increment 1230: PostScript round tie semantics
+- [x] Archive `docs/plans/2026-12-20-vm-round-tie-semantics-increment-1230.md` before source modification.
+- [ ] Implement ties toward the greater integer for real operands (`-6.5 round` → `-6.0`).
+- [ ] Add grouped boundary tests to existing `vm/vm_test.go`; no new test file.
+- [ ] Verify formatting, full tests, exact Lexer/Parser 100.0% coverage, race, fuzz, and vet.
+- Status: plan archived; implementation pending.
