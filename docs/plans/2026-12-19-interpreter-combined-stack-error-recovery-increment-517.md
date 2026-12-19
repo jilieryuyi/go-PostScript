@@ -13,7 +13,7 @@ Exercise the explicit-error path when a registered operator mutates the original
 - [x] Verify interpreter execution-stack cleanup and successful reuse.
 - [x] No production code change and no new test file.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
-- [ ] Record CI outcome after the source commit.
+- [x] Record CI outcome after the source commit: Go CI Run 50415115043 and Runner Diagnostic Run 50415115114 both failed; job records expose `steps=null`, and log retrieval returned `BlobNotFound`. Root cause unknown.
 
 ## Implementation
 - Added `TestExecuteOperatorErrorRestoresReplacedOperandStackAndDictionaryEntries`.
@@ -24,4 +24,4 @@ Exercise the explicit-error path when a registered operator mutates the original
 ## Validation
 - Source commit: `a9590514bfa9a8926ff9fa8fa997b5178909d690`.
 - Local formatting and Go tests: not executed; no passing result is claimed.
-- CI: pending.
+- CI: Go CI Run 50415115043 and Runner Diagnostic Run 50415115114 both failed; job steps were unavailable (`steps=null`) and logs returned `BlobNotFound`. Root cause unknown; this does not block further development.
