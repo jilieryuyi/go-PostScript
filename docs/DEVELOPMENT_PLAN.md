@@ -5163,3 +5163,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local `gofmt`, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
 - CI lookup for test commit `27fad47e3cac9aac43bc2c634f7758f74f44e0d1` returned no workflow runs; no pass is claimed. CI absence does not block development.
 - Plan: `docs/plans/2026-12-19-bos-header-length-boundaries-increment-635.md`; test commit `27fad47e3cac9aac43bc2c634f7758f74f44e0d1`.
+
+
+### Increment 636 — BOS payload CRLF boundary accounting
+
+- [ ] Exercise CRLF split across the BOS payload boundary for all four encodings.
+- [ ] Exercise CRLF fully inside the opaque payload for all four encodings.
+- [ ] Assert token start/end positions, following-token alignment, and stable EOF.
+- [ ] Extend `lexer/lexer_test.go`; no new test file.
+- [ ] Run formatting, focused Lexer tests, full suite, and independent coverage when execution is available; do not claim unrun checks passed.
+- [ ] Archive completion and CI evidence in plan, status, log, and coverage notes.
