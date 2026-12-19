@@ -6661,8 +6661,8 @@ func TestLexBOSExtendedTotalLengthPayloadBoundaries(t *testing.T) {
 				lexer := New(source)
 				_, err := lexer.Next()
 				var lexErr *LexError
-				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "truncated sequence payload") {
-					t.Fatalf("Next() error = %v, want truncated sequence payload", err)
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "extended sequence length exceeds input size") {
+					t.Fatalf("Next() error = %v, want extended sequence length exceeds input size", err)
 				}
 				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
 					t.Errorf("error position = %+v, want BOS introducer", lexErr.Position)
