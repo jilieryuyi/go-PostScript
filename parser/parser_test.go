@@ -33480,8 +33480,8 @@ func TestParserCoverageEdgeCases(t *testing.T) {
 
 func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 	tests := []struct {
-		name      string
-		tokens    []lexer.Token
+		name       string
+		tokens     []lexer.Token
 		wantError  string
 		wantCursor int
 	}{
