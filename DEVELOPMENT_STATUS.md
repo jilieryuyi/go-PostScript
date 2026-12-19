@@ -2311,5 +2311,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 806: nil versus non-nil zero-capacity payloads
 - [x] Plan archived before implementation.
-- [ ] Add nilness/len/cap regression for `[]any`, `[]byte`, and BOS `Objects`.
-- [ ] Runtime validation and CI outcome pending.
+- [x] Added `TestNewPreservesNilnessOfZeroCapacityPayloads` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers nil/non-nil zero-capacity `[]any`, `[]byte`, and BOS object tables; six root orders; cyclic BOS back-references; independent Parser snapshots.
+- [ ] gofmt, focused/parser/full Go tests, race, and vet not executed locally because source checkout is unavailable. No test pass claimed.
+- [x] CI checked for final test commit `c5aa54e`; no push workflow runs were returned.
+- Implementation complete; runtime validation pending.
