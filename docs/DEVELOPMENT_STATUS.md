@@ -6617,3 +6617,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected six CR and six LF rune literals in the Increment 636/638 additions; static source audit confirms no doubled-backslash CR/LF rune literals remain.
 - [ ] The corrected test file has not been compiled or run locally; no syntax/test pass is claimed.
 - Fix commit: `b02623341d87fc96d987d94943f952e2ca97f30d`.
+
+
+## Increment 640 — float32 finite and subnormal boundary matrix
+- [x] Extended existing `TestLexBinaryObjectSequenceRealIEEE754BitPatterns` and `TestLexHomogeneousNumberArrayRealIEEE754BitPatterns` in `lexer/lexer_test.go`.
+- [x] Added positive/negative minimum subnormal, maximum positive subnormal, minimum positive normal, next representable float32 above 1.0, and positive/negative maximum finite cases.
+- [x] Covered all four BOS encodings and all four homogeneous real representations; exact float32-to-float64 values are asserted.
+- [x] Existing positive/negative zero, positive/negative infinity, and quiet NaN cases remain intact.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no test pass is claimed.
+- [x] CI lookup for test commit `500aaa02e45ba041160f3e31101b4fb4406e2220` returned no push workflow runs or status checks.
+- Plan: `docs/plans/2026-12-19-real-float32-finite-boundaries-increment-640.md`.
+- Test commit: `500aaa02e45ba041160f3e31101b4fb4406e2220`.
