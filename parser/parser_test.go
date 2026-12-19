@@ -19816,6 +19816,19 @@ func TestNestedDelimiterOwnershipAcrossCompositeLevels(t *testing.T) {
 			if syntaxErr.Position != wantPosition {
 				t.Errorf("error position = %+v, want offending closer %+v", syntaxErr.Position, wantPosition)
 			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state after nested mismatch = cursor %d depth %d, want 0/0", p.pos, p.depth)
+			}
+			if current, ok := p.current(); !ok || current != tokens[0] {
+				t.Errorf("current token after rollback = %#v, %v; want initial token %#v", current, ok, tokens[0])
+			}
+			repeatedProgram, repeatedErr := p.Parse()
+			if repeatedProgram != nil || repeatedErr != err {
+				t.Errorf("repeated Parse() = (%#v, %v), want nil and identical cached error %p", repeatedProgram, repeatedErr, err)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("repeated Parse() changed parser state to cursor %d depth %d", p.pos, p.depth)
+			}
 		})
 	}
 }
