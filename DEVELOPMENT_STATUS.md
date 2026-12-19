@@ -4953,3 +4953,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
 
 - CI follow-up for Increment 1118: Go CI `50533605346` (#3225) pending with no jobs; Runner Diagnostic `50533605418` (#2839) queued, job `155925406346` has no steps/log URL. No executable test output; no pass claimed.
+
+
+## Increment 1119 — 嵌套 payload 中重叠 []any 视图的快照隔离
+- **状态：回归测试已提交；CI/本地执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-overlapping-nested-payload-slice-snapshot-increment-1119.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParserSnapshotPreservesOverlappingNestedPayloadSliceViews`，没有新增测试文件。
+- [x] 两条不同 Token/payload 路径分别引用同一调用方 `[]any` backing 的重叠视图，覆盖不同起始偏移和容量。
+- [x] 验证 Parser snapshot 中重叠位置仍共享同一克隆槽位，同时与调用方 backing 脱离。
+- [x] 验证构造 Parser 后修改调用方 backing 不会污染快照；修改一个快照视图的重叠位置会被另一个视图观察到，且不会反向修改调用方数据。
+- [x] 无生产代码修改；测试提交 `34bf5d3b5a4889a8f13bba0c33a0b0e175c4a247`。
+- [ ] 执行 gofmt、`go test ./parser`、`go test ./...`；当前 GitHub 连接不提供本地执行环境，未宣称通过。
+- [ ] 检查 Go CI / Runner Diagnostic 实际 job 和日志；当前新提交对应 Go CI #3226 pending、Runner Diagnostic #2840 queued，尚无执行结果。
