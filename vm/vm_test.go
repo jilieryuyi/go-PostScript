@@ -13189,3 +13189,77 @@ func TestExecuteDeferredExecutionStackIntegrityFailureRollsBackDictionaryEntries
 		t.Fatal("context stack identities changed during interpreter reuse")
 	}
 }
+
+// TestExecuteOperatorErrorRollsBackDictionaryMutation verifies that an
+// explicit operator error still triggers dictionary-stack rollback when the
+// operator has already removed a caller-owned dictionary scope.
+func TestExecuteOperatorErrorRollsBackDictionaryMutation(t *testing.T) {
+	operatorErr := errors.New("increment 516 operator failure")
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-516-pop-then-fail", func(context *ExecutionContext) error {
+		if _, err := context.DictionaryStack.Pop(); err != nil {
+			return err
+		}
+		return operatorErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(8, 4, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	operandStack := context.OperandStack
+	dictionaryStack := context.DictionaryStack
+	previousExecutionStack := context.ExecutionStack
+	interpreterExecutionStack := interpreter.ExecutionStack
+	dictionarySnapshot := append([]*object.Dictionary(nil), dictionaryStack.values...)
+	systemDictionary, userDictionary := context.SystemDictionary, context.UserDictionary
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-516-pop-then-fail"},
+	}})
+	if !errors.Is(err, operatorErr) {
+		t.Fatalf("Execute error = %v, want wrapped operator error %v", err, operatorErr)
+	}
+	if !strings.Contains(err.Error(), "operator increment-516-pop-then-fail") {
+		t.Fatalf("Execute error = %v, want operator context", err)
+	}
+	if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack {
+		t.Fatal("original operand/dictionary stack pointers were not preserved")
+	}
+	if context.ExecutionStack != previousExecutionStack {
+		t.Fatal("previous context execution-stack pointer was not restored")
+	}
+	if interpreter.ExecutionStack != interpreterExecutionStack || interpreterExecutionStack.Len() != 0 {
+		t.Fatal("interpreter execution stack was not preserved and cleared")
+	}
+	if !reflect.DeepEqual(dictionaryStack.values, dictionarySnapshot) {
+		t.Fatalf("dictionary entries after explicit operator error = %#v, want %#v", dictionaryStack.values, dictionarySnapshot)
+	}
+	if context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
+		t.Fatal("permanent dictionary metadata changed")
+	}
+	if current, err := dictionaryStack.Current(); err != nil || current != userDictionary {
+		t.Fatalf("Current after rollback = %p, %v; want userdict %p", current, err, userDictionary)
+	}
+	if found, ok, err := dictionaryStack.Find(object.Object{Kind: object.LiteralNameKind, Value: "def"}); err != nil || !ok || found != systemDictionary {
+		t.Fatalf("Find system operator after rollback = %p, found=%v err=%v; want systemdict %p", found, ok, err, systemDictionary)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(516)},
+	}}); err != nil {
+		t.Fatalf("reuse interpreter after explicit operator error: %v", err)
+	}
+	if got, err := operandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(516) {
+		t.Fatalf("reused interpreter result = %#v, %v; want 516", got, err)
+	}
+	if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != previousExecutionStack {
+		t.Fatal("context stack identities changed during interpreter reuse")
+	}
+}
