@@ -1541,3 +1541,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; not executed through GitHub file operations.
 - [x] Initial test commit CI runs failed; job metadata exposed no steps/logs, so causes are unknown. Follow-up correction commit also has failed Go CI and Runner Diagnostic runs; job metadata exposed no steps/logs, so causes remain unknown. No CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-four-node-cycle-increment-696.md`.
+
+
+### 2026-12-19 — Increment 697: Shared-node dual-cycle traversal and retry parity
+- [x] Archived the incremental plan before implementation.
+- [ ] Add bounded `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity` to `parser/parser_test.go`.
+- [ ] Cover two cycles sharing X: X→Y→X and X→Z→W→X, with root/wrapper entry paths.
+- [ ] Verify both cycle closures and exact depth boundaries from all relevant roots.
+- [ ] Reuse a caller-owned path map across failure/retry and alternate entry order.
+- [ ] Keep tests consolidated; no extra test files or production changes unless a defect is demonstrated.
+- [ ] Record Go validation and CI state accurately; CI failures do not block development.
+- Plan: `docs/plans/2026-12-19-shared-node-dual-cycle-increment-697.md`.
