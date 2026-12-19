@@ -2919,7 +2919,9 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 	case "floor":
 		result = math.Floor(n)
 	case "round":
-		result = math.Round(n)
+		// PostScript resolves exact half-way cases toward the greater
+		// integer: -6.5 becomes -6.0, not -7.0.
+		result = math.Floor(n + 0.5)
 	case "truncate":
 		result = math.Trunc(n)
 	case "sqrt":
