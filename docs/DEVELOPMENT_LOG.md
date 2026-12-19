@@ -7272,3 +7272,10 @@ Archived the Increment 932 plan before implementation. Added `TestParseFirstOfCo
 Local Go formatting and tests remain unexecuted because a local Go runtime is unavailable through this connection; no passing-test or coverage claim is made. CI status remains to be checked.
 
 Go CI run #2826 and Runner Diagnostic #2440 for test commit `46fc4b73dff26d3ce189d6530547fcb1dc72f381` completed with failure. Both job records exposed `steps=null` and `logs_url=null`, so the root cause cannot be determined from available metadata. This did not block progress. Local Go execution remains unavailable; no passing-test or coverage claim is made.
+
+
+## 2026-12-19 — Increment 933: nested first-mismatch precedence and rollback
+
+Archived the Increment 933 plan before implementation. Added `TestParseNestedFirstMismatchedCloserWinsAndRollsBack` to the existing `parser/parser_test.go`. The fixtures exercise nested array/procedure/dictionary combinations where ArrayEnd or ProcedureEnd appears while a Dictionary is innermost, and DictionaryEnd appears while a Procedure is innermost. Each source continues with additional closing delimiters after the first mismatch. The test asserts the exact mismatch kind and source position, nil partial Program, full parser cursor/depth rollback, and cached error stability. No production code or additional test file was added.
+
+Local Go formatting and tests remain unexecuted because a local Go runtime is unavailable through this connection; no passing-test or coverage claim is made. CI status remains to be checked.
