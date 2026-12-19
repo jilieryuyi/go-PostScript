@@ -1193,3 +1193,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-concurrent-parser-cache-increment-664.md`.
 
 - CI runs 2468/2082 failed; job steps/logs unavailable and cause unconfirmed. Local gofmt, focused/full tests, and race tests remain unexecuted.
+
+
+## Increment 665 — Parser EOF boundary state fuzzing
+- [x] Added `FuzzParserEOFBoundaryLayouts` to `parser/parser_test.go`.
+- [x] Generates up to 64 integer tokens and four EOF arrangements: valid terminal EOF, missing EOF, duplicate EOF, and trailing token after EOF.
+- [x] Asserts successful AST contents, exact syntax-error message/position/cursor, and repeated-call cache identity.
+- [x] No production changes and no extra test files.
+- [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-increment-665.md`.
