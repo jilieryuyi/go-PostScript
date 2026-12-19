@@ -15,6 +15,6 @@
   - [x] Assert private execution stack and backing slots are cleared and caller stack identity/sentinel are restored.
   - [x] Assert exhausted-context reuse is rejected without changing operands or steps.
   - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through current GitHub connection, no pass claimed.
-  - [ ] Record CI independently; CI failure/unavailability does not block subsequent work.
+  - [x] CI checked for test commit `7b790541f433424a8853a5a64750a7fcc1360024`: Go CI run `50433345414` failed and Runner Diagnostic run `50433345357` failed. Job-level diagnostics/logs have not been retrieved; root cause remains unknown. CI failure is recorded and does not block the next independent increment.
 
 - Test commit: `7b790541f433424a8853a5a64750a7fcc1360024`.
