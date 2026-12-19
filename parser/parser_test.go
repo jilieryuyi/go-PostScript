@@ -39119,3 +39119,57 @@ func TestNewPreservesOverlappingCyclicAnySliceViewsAcrossTokens(t *testing.T) {
 		t.Fatalf("snapshot mutation escaped into caller backing: %#v", backing[1])
 	}
 }
+
+
+// TestNewPreservesOverlappingByteSliceViewsAcrossTokens verifies that
+// partially overlapping []byte token payloads retain their shared offsets
+// while being detached from caller-owned storage.
+func TestNewPreservesOverlappingByteSliceViewsAcrossTokens(t *testing.T) {
+	backing := []byte{'a', 'b', 'c', 'd'}
+	first := backing[0:2:4]
+	second := backing[1:3:4]
+
+	p := New([]lexer.Token{
+		{Kind: lexer.String, Value: first},
+		{Kind: lexer.String, Value: second},
+		{Kind: lexer.EOF},
+	})
+	firstSnapshot, ok := p.tokens[0].Value.([]byte)
+	if !ok {
+		t.Fatalf("first token snapshot type = %T, want []byte", p.tokens[0].Value)
+	}
+	secondSnapshot, ok := p.tokens[1].Value.([]byte)
+	if !ok {
+		t.Fatalf("second token snapshot type = %T, want []byte", p.tokens[1].Value)
+	}
+	if len(firstSnapshot) != 2 || cap(firstSnapshot) != 4 ||
+		len(secondSnapshot) != 2 || cap(secondSnapshot) != 3 {
+		t.Fatalf("snapshot len/cap = %d/%d and %d/%d, want 2/4 and 2/3",
+			len(firstSnapshot), cap(firstSnapshot), len(secondSnapshot), cap(secondSnapshot))
+	}
+	if &firstSnapshot[1] != &secondSnapshot[0] {
+		t.Fatal("overlapping byte payload views do not share the same cloned backing byte")
+	}
+	if &firstSnapshot[0] == &backing[0] || &secondSnapshot[0] == &backing[1] {
+		t.Fatal("byte payload snapshots still alias caller-owned backing storage")
+	}
+	if got := string(firstSnapshot[:cap(firstSnapshot)]); got != "abcd" {
+		t.Fatalf("first snapshot full capacity = %q, want %q", got, "abcd")
+	}
+
+	backing[0], backing[1], backing[2], backing[3] = 'w', 'x', 'y', 'z'
+	if got := string(firstSnapshot[:cap(firstSnapshot)]); got != "abcd" {
+		t.Fatalf("caller mutation leaked into first byte snapshot: %q", got)
+	}
+	if got := string(secondSnapshot[:cap(secondSnapshot)]); got != "bcd" {
+		t.Fatalf("caller mutation leaked into second byte snapshot: %q", got)
+	}
+
+	secondSnapshot[0] = 'X'
+	if firstSnapshot[1] != 'X' {
+		t.Fatalf("overlap mutation not visible through first view: %q", firstSnapshot[1])
+	}
+	if backing[1] != 'x' {
+		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing[1])
+	}
+}
