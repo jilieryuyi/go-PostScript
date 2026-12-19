@@ -4460,4 +4460,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
 - Go CI #3187：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526622003 （pending，查询时无 job）。
 - Runner Diagnostic #2801：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526622052 （queued，validation job `155903604583` 尚未分配 Runner）。
-- 本地环境有 Go 1.23.2，但容器 DNS 无法解析 github.com，git clone 未能取得源码，因此未执行本地测试；不以此替代 CI 结果。\n\n## Increment 1085 — BOS depth-overflow metadata precedence matrix\n- **状态：回归测试已提交；Go 测试/CI 待 Runner 实际执行**\n- [x] 扩展既有 `TestBinaryObjectNodeDepthCounterOverflow`，在递归深度溢出边界验证子对象非法 payload 类型、负引用长度、长度元数据不匹配、end-exclusive 范围越界均先返回各自具体诊断。\n- [x] 校验错误位置仍指向 BOS 源位置；不把具体元数据错误错误折叠为深度溢出。\n- [x] 测试仍集中在 `parser/parser_test.go`，未新增测试文件，生产代码未改动。\n- [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-overflow-metadata-precedence-increment-1085.md`。\n- 计划归档提交：`593610981b827565662eddc49dfe5ae3bffd3038`；计划索引提交：`66dfd44a05d6a2fb749accda1fde12df4b64afc2`。\n- 测试提交：`97d1aaf52662df55295a63f47bfd760ccb6542a5`。\n- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
+- 本地环境有 Go 1.23.2，但容器 DNS 无法解析 github.com，git clone 未能取得源码，因此未执行本地测试；不以此替代 CI 结果。
+
+## Increment 1085 — BOS depth-overflow metadata precedence matrix
+- **状态：回归测试已提交；Go 测试/CI 待 Runner 实际执行**
+- [x] 扩展既有 `TestBinaryObjectNodeDepthCounterOverflow`，在递归深度溢出边界验证子对象非法 payload 类型、负引用长度、长度元数据不匹配、end-exclusive 范围越界均先返回各自具体诊断。
+- [x] 校验错误位置仍指向 BOS 源位置；不把具体元数据错误错误折叠为深度溢出。
+- [x] 测试仍集中在 `parser/parser_test.go`，未新增测试文件，生产代码未改动。
+- [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-overflow-metadata-precedence-increment-1085.md`。
+- 计划归档提交：`593610981b827565662eddc49dfe5ae3bffd3038`；计划索引提交：`66dfd44a05d6a2fb749accda1fde12df4b64afc2`。
+- 测试提交：`97d1aaf52662df55295a63f47bfd760ccb6542a5`。
+- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
