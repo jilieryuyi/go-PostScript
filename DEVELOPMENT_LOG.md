@@ -1130,3 +1130,12 @@
 - Archived plan: `docs/plans/2026-12-20-lexer-parser-position-contract-audit-increment-1179.md`.
 - Completed static review of the source-position contract across Lexer and Parser; retained consolidated test-file organization.
 - No speculative source changes. Hosted CI remains queued and no runtime pass is claimed.
+
+## Increment 1181 — OperandStack.At negative-index boundary
+- Archived the plan before implementation.
+- Added a negative bottom-index boundary assertion to the existing VM stack test. `At(-1)` must return `ErrStackUnderflow` and leave the top item unchanged.
+- No production code change was needed because the implementation already rejects negative indices.
+- Kept tests consolidated in `vm/vm_test.go`.
+- Code commit: `d69c5a282dc0ea3bc8e020163ca65e160a7d17f0`.
+- No local checkout/runtime execution was available; `gofmt`, focused VM tests, and full suite remain unverified.
+- Push-triggered Actions and combined status checks returned no entries for the code commit; CI is not confirmed passing.
