@@ -7366,3 +7366,8 @@ Increment 946 fixed the VM test's Vet type mismatch and a deterministic out-of-r
 ## 2026-12-19 — Increments 948–949
 
 Increment 948 fixed three reverse-offset fixture loops that appended inner-to-outer delimiters with descending source positions. Increment 949 aligned four BOS-related fuzz fixtures with actual Parser contracts: the BOS wrapper contains its top-level roots, sequence TotalSize includes the 4-byte header and record table and matches the source span, malformed references carry consistent Length metadata, and ASCII composite node tokens retain the opening delimiter span. No production parser validation was relaxed. CI #2890 is running and #2891 is pending; previous CI #2503 remained at 97.0% statement coverage and failed tests.
+
+
+## 2026-12-19 — Increment 950
+
+Corrected gofmt indentation in the four Parser fuzz helpers, fixed missing End positions in the malformed-atom test's synthetic prefix/target tokens, and fixed the second VM uint64/int comparison reported by Vet. CI #2892 is running and #2893 is queued. CI #2505 still reports additional Lexer behavior/expectation failures (comment form-feed handling, escape/name decoding, binary numeric representations, binary record validation, ASCII85, and coverage), plus Parser BOS fixtures. These are tracked separately.
