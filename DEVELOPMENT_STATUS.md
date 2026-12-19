@@ -3513,3 +3513,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] VM Vet recovery-step type mismatch corrected.
 - [ ] CI #2892 running; #2893 queued.
 - Remaining Lexer failures: form-feed whitespace/comments, escape/name parsing, binary token/record boundaries and payload validation, ASCII85 invalid input; Parser BOS fixture contracts and 100% coverage.
+
+
+## 2026-12-19 — Increment 951
+
+- [x] Removed unused Parser test local flagged by Vet.
+- [ ] CI pending for latest code.
+- Remaining: Lexer binary-record/line-ending/ASCII85 issues and 100% Lexer/Parser coverage.
