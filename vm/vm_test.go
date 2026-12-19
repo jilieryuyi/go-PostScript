@@ -17362,13 +17362,13 @@ func TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences(t *testing.T
 	if !stack.removeThroughMarker(markerLoop) { t.Fatal("procedure scope marker was not removed") }
 	if stack.Len() != 0 { t.Fatalf("stack length after marker removal = %d, want 0", stack.Len()) }
 	for index, value := range stack.values[:cap(stack.values)] {
-		if value != (object.Object{}) { t.Fatalf("backing slot %d retained reference: %#v", index, value) }
+		if value.Kind != object.InvalidKind || value.Value != nil || value.Executable || value.Identity != nil || value.Children != nil { t.Fatalf("backing slot %d retained reference: %#v", index, value) }
 	}
 
 	if err := stack.Push(first); err != nil { t.Fatal(err) }
 	stack.Clear()
 	if stack.Len() != 0 { t.Fatalf("stack length after Clear = %d, want 0", stack.Len()) }
 	for index, value := range stack.values[:cap(stack.values)] {
-		if value != (object.Object{}) { t.Fatalf("backing slot %d retained reference after Clear: %#v", index, value) }
+		if value.Kind != object.InvalidKind || value.Value != nil || value.Executable || value.Identity != nil || value.Children != nil { t.Fatalf("backing slot %d retained reference after Clear: %#v", index, value) }
 	}
 }
