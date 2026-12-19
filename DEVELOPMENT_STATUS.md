@@ -5503,3 +5503,5 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Both 100.0% Lexer/Parser coverage gates remain unchanged.
 - [ ] Runtime execution remains pending; queued/pending workflows are not treated as successful validation.
 
+- Latest push-triggered Go CI run `50544361661` is pending with zero jobs; Runner Diagnostic `50544361663` has one queued job and no steps/logs. Workflow hardening is committed, but runtime validation remains blocked.
+
