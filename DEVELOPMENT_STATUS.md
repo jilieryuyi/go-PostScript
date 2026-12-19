@@ -427,7 +427,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added coverage proving dictionary contents already modified by an operator remain visible after temporary dictionary scopes are rolled back on a later error.
 - [x] Tests remain grouped in vm/vm_test.go.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [x] CI checked: Runner Diagnostic run #2238 queued for implementation commit `80c2a2dd99baf60d246661413603552ee6fa239c`; result pending.
+- [x] CI checked: Go CI #2624 and Runner Diagnostic #2238 failed for implementation commit `80c2a2dd99baf60d246661413603552ee6fa239c`; job-step queries were empty and logs unavailable (BlobNotFound), so root cause is unknown.
 - Plan: docs/plans/2026-12-19-vm-dictionary-scope-and-shallow-context-increment-568.md.
 
 ## Increment 569 — dictionary initialization boundaries
