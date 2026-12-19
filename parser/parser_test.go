@@ -34163,3 +34163,49 @@ func TestParsePreservesCommentAndMixedNewlinePositions(t *testing.T) {
 		}
 	}
 }
+
+
+// TestParseAcceptsEmptyAndCommentOnlySources verifies that sources which
+// contain no PostScript objects still produce a valid empty Program and that
+// the sole EOF token retains the exact source-end coordinates.
+func TestParseAcceptsEmptyAndCommentOnlySources(t *testing.T) {
+	tests := []struct {
+		name     string
+		source   string
+		eof      lexer.Position
+	}{
+		{name: "empty", source: "", eof: lexer.Position{Offset: 0, Line: 1, Column: 1}},
+		{name: "whitespace only", source: " \\t\\f", eof: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+		{name: "comment only without line ending", source: "% only", eof: lexer.Position{Offset: 6, Line: 1, Column: 7}},
+		{name: "comment only with CRLF and CR", source: "% first\\r\\n% second\\r", eof: lexer.Position{Offset: 18, Line: 3, Column: 1}},
+		{name: "multiple comments with LF", source: "% first\\n% second\\n", eof: lexer.Position{Offset: 17, Line: 3, Column: 1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("Lexer.All() error = %v", err)
+			}
+			if len(tokens) != 1 || tokens[0].Kind != lexer.EOF {
+				t.Fatalf("Lexer.All() tokens = %#v, want only EOF", tokens)
+			}
+			if got := tokens[0].Start; got != tt.eof {
+				t.Errorf("EOF start = %+v, want %+v", got, tt.eof)
+			}
+			if got := tokens[0].End; got != tt.eof {
+				t.Errorf("EOF end = %+v, want %+v", got, tt.eof)
+			}
+
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			if program == nil {
+				t.Fatal("Parse() returned nil Program for empty source")
+			}
+			if len(program.Nodes) != 0 {
+				t.Fatalf("Parse() produced %d nodes, want empty Program: %#v", len(program.Nodes), program.Nodes)
+			}
+		})
+	}
+}
