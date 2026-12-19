@@ -2055,3 +2055,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Keep the fuzz target in `parser/parser_test.go`; no new test file.
 - [ ] Run fuzz seeds, focused fuzzing, Parser/full tests, race, and vet when execution is available.
 - Plan archive: `docs/plans/2026-12-19-snapshot-overlap-alias-fuzz-increment-750.md`.
+
+
+### Increment 750 — snapshot alias-topology fuzzing
+- [x] Audit existing interval-union fuzzing and deterministic snapshot tests.
+- [x] Add bounded alias-topology fuzzing for `[]any`, `[]byte`, and `[]lexer.BinaryObject` views.
+- [x] Assert values, lengths/capacities, overlapping pointer offsets, disjoint independence, and source isolation.
+- [x] Keep the fuzz target in `parser/parser_test.go`; no new test file.
+- [ ] Execute fuzz seeds/fuzzing, Parser/full tests, race, and vet; runtime validation pending.
+- [ ] Review CI independently; no workflow runs were returned for `d99be54` at archival time.
+- Plan: `docs/plans/2026-12-19-snapshot-overlap-alias-fuzz-increment-750.md`.
