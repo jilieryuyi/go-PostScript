@@ -397,7 +397,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## Increment 565 — panic-time execution state rollback
 - [x] Execute cleanup now detects panic unwinding and restores the original dictionary stack entries even when the named return error is nil.
-- [x] The original panic value is rethrown after rollback; previously registered cleanup still releases the shared execution guard and clears the execution stack.
+- [x] OperatorRegistry converts callback panics into operator errors; Execute's error path rolls back dictionary scopes while deferred cleanup releases the shared guard and clears the execution stack.
 - [x] Added grouped regression coverage in vm/vm_test.go for temporary dictionary push followed by panic, stack restoration, panic propagation, guard release, and interpreter reuse.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
 - [x] CI recorded: Go CI `50428121078` / `50428137836` / `50428160668` and Runner Diagnostic `50428121063` / `50428137865` / `50428160674` failed; jobs exposed no steps or logs, and log retrieval returned `BlobNotFound`. Root cause and Go test result remain unknown.
