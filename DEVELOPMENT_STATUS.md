@@ -5788,3 +5788,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Test files remain grouped by module; no new test files.
 - [ ] Authorized workflow dispatch or local Go execution is required to obtain real test and coverage evidence.
 - [ ] Strict 100.0% Lexer/Parser statement coverage gates remain in force; no pass/coverage claim is made.
+
+
+## Increment 1201 — Lexer edge-contract audit and execution-environment retry
+- [x] Go CI #3299 (`50550066755`) remains Pending; jobs=[] and artifacts=[] for source SHA `94c3ac935d65a85be86b5f66ad2229230d21f9f6`.
+- [x] Reconfirmed gofmt, full tests, strict 100.0% Parser/Lexer coverage, race, fuzz, and vet gates.
+- [x] Reviewed Parser sequential Parse() memoization test and existing Lexer ASCII85/numeric/CRLF edge coverage; tests remain consolidated by module.
+- [x] Retried shallow clone; github.com DNS resolution failed.
+- [ ] Executable validation and fresh coverage profiles remain outstanding; no test pass or coverage percentage is claimed.
+- Status: static audit only; no new source/test change was justified by available evidence.
