@@ -2,19 +2,19 @@
 
 Date: 2026-12-19
 Branch: main
-Status: In progress
+Status: Completed — implementation committed; execution validation pending
 
 ## Objective
 Strengthen the existing arbitrary-token-stream fuzz target with public Parse() cache invariants. Existing fuzzing validates no panic and AST shape for successful parses, while specialized fuzzers cover selected malformed payloads. This increment checks repeated calls for every generated stream without adding another fuzz target or test file.
 
 ## Work
 - [x] Archive this incremental plan before implementation.
-- [ ] Extend existing FuzzParserArbitraryTokenStreams in parser/parser_test.go.
-- [ ] For successful input, require repeated Parse() to return the same Program pointer and same nil error.
-- [ ] For failed input, require repeated Parse() to return nil Program and the identical cached error object.
-- [ ] Snapshot parser cursor/depth after first call and require repeated call not to mutate them.
-- [ ] Update plan, DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
-- [ ] Execute gofmt and focused fuzz seed tests / go test ./parser / go test ./... / race / vet if an execution environment is available; report only observed results.
+- [x] Extended existing FuzzParserArbitraryTokenStreams in parser/parser_test.go.
+- [x] Successful input requires repeated Parse() to return the same Program pointer and nil error.
+- [x] Failed input requires repeated Parse() to return nil Program and the identical cached error object.
+- [x] Snapshot parser cursor/depth after first call and require repeated call not to mutate them.
+- [x] Updated plan, DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md.
+- [ ] gofmt and Go tests / fuzz / race / vet were not executed in this environment; no pass is claimed.
 
 ## Constraints
 - Reuse the existing fuzz target and existing parser/parser_test.go.
