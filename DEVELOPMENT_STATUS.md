@@ -1130,5 +1130,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added valid, empty, out-of-range, unaligned, and overlap seeds.
 - [x] Kept the target in lexer/lexer_test.go; no production changes or extra test files.
 - [ ] Local formatting, Go tests, active fuzzing, and coverage were not executed; no pass is claimed.
-- [x] CI lookup returned no push workflow runs or status checks for test commit 2f1b8c0b83a27464c5df9914b66fe59efa11bd0f; no CI pass is claimed.
+- [x] CI lookup returned no push workflow runs or status checks for test commit f81aa815dad8f66556f29835676f576764d81bdb; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-reference-field-fuzz-increment-659.md.
