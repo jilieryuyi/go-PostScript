@@ -41347,3 +41347,71 @@ func TestNewPreservesSameStartZeroLengthBOSTablesWithDifferentCapacitiesAcrossRo
 		}
 	}
 }
+
+
+func TestNewPreservesSameStartNonEmptyBOSTablesWithDifferentLengthsAndCapacitiesAcrossRootOrders(t *testing.T) {
+	for _, order := range [][2]int{{0, 1}, {1, 0}} {
+		backing := make([]lexer.BinaryObject, 5)
+		first := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1}
+		second := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1}
+		first.Objects = backing[0:1:2]
+		second.Objects = backing[0:3:5]
+		backing[0] = lexer.BinaryObject{Type: 1, Value: second}
+		backing[1] = lexer.BinaryObject{Type: 1, Value: first}
+		backing[2] = lexer.BinaryObject{Type: 2, Value: int64(30)}
+		backing[3] = lexer.BinaryObject{Type: 3, Value: second}
+		backing[4] = lexer.BinaryObject{Type: 4, Value: first}
+
+		sources := [2]*lexer.BinaryObjectSequenceData{first, second}
+		tokens := make([]lexer.Token, 0, 3)
+		for _, root := range order {
+			tokens = append(tokens, lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sources[root]})
+		}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
+		p := New(tokens)
+
+		var clones [2]*lexer.BinaryObjectSequenceData
+		for i, root := range order {
+			cloned, ok := p.tokens[i].Value.(*lexer.BinaryObjectSequenceData)
+			if !ok || cloned == nil {
+				t.Fatalf("order %v root %d clone = %#v, want BOS", order, root, p.tokens[i].Value)
+			}
+			clones[root] = cloned
+		}
+		if len(clones[0].Objects) != 1 || cap(clones[0].Objects) != 2 ||
+			len(clones[1].Objects) != 3 || cap(clones[1].Objects) != 5 {
+			t.Fatalf("order %v table headers = %d/%d and %d/%d, want 1/2 and 3/5",
+				order, len(clones[0].Objects), cap(clones[0].Objects),
+				len(clones[1].Objects), cap(clones[1].Objects))
+		}
+
+		shortFull := clones[0].Objects[:cap(clones[0].Objects)]
+		longFull := clones[1].Objects[:cap(clones[1].Objects)]
+		for i := range shortFull {
+			if &shortFull[i] != &longFull[i] {
+				t.Fatalf("order %v shared table slot %d lost common backing identity", order, i)
+			}
+		}
+		if &longFull[0] == &backing[0] {
+			t.Fatalf("order %v cloned table still aliases caller backing", order)
+		}
+		if clones[0].Objects[0].Value != clones[1] ||
+			clones[1].Objects[0].Value != clones[1] ||
+			clones[1].Objects[1].Value != clones[0] ||
+			longFull[3].Value != clones[1] || longFull[4].Value != clones[0] {
+			t.Fatalf("order %v visible/capacity-only references do not target cloned BOS roots", order)
+		}
+		if longFull[2].Value != int64(30) {
+			t.Fatalf("order %v visible payload = %#v, want 30", order, longFull[2].Value)
+		}
+
+		longFull[1] = lexer.BinaryObject{Type: 9, Value: "shared-mutated"}
+		if shortFull[1].Value != "shared-mutated" || backing[1].Value != first {
+			t.Fatalf("order %v shared visible slot mutation was not isolated and shared correctly", order)
+		}
+		longFull[4] = lexer.BinaryObject{Type: 8, Value: "tail-mutated"}
+		if backing[4].Value != first {
+			t.Fatalf("order %v capacity-only slot mutation leaked into caller backing", order)
+		}
+	}
+}
