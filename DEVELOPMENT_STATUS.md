@@ -5743,3 +5743,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Verified repeated success returns the same Program pointer and stable parser cursor; repeated failure returns the same SyntaxError instance and stable cursor.
 - [ ] Local gofmt and focused Parser tests remain unexecuted; no pass is claimed.
 - [x] CI inspected: Go CI Run `50550066755` (#3299) is Pending with zero jobs and no logs; CI unconfirmed.
+
+
+## Increment 1195 — Parser/Lexer coverage evidence recovery
+- [x] Rechecked Go CI #3299 (`50550066755`): Pending, zero jobs, no artifacts.
+- [x] Confirmed no workflow-dispatch action is exposed through the connected GitHub integration; no failed job exists to rerun.
+- [ ] Await authorized manual dispatch and real coverage artifacts.
+- [ ] Coverage-driven Parser/Lexer changes remain pending; both 100.0% gates are unchanged.
+- No code or tests changed in this increment because no uncovered statement evidence is available.
