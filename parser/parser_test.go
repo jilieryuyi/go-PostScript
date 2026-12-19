@@ -26007,3 +26007,98 @@ func TestNewPreservesCrossOverlappingBOSTablesAndAnyViews(t *testing.T) {
 		}
 	}
 }
+
+
+// TestNewPreservesZeroLengthAnyViewsInsideCyclicBOSGraphs checks empty slice
+// headers that still expose shared backing storage through positive capacity.
+func TestNewPreservesZeroLengthAnyViewsInsideCyclicBOSGraphs(t *testing.T) {
+	backing := make([]any, 4)
+	emptyAtStart := backing[0:0:4]
+	emptyAtMiddle := backing[1:1:3]
+	populatedAtMiddle := backing[1:3:3]
+	fullView := backing[0:4:4]
+
+	first := &lexer.BinaryObjectSequence{
+		TokenType: 129, TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: emptyAtStart},
+			{Type: 1, Value: emptyAtMiddle},
+		},
+	}
+	second := &lexer.BinaryObjectSequence{
+		TokenType: 129, TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: populatedAtMiddle},
+			{Type: 1, Value: fullView},
+		},
+	}
+	backing[0], backing[1], backing[2], backing[3] = first, second, emptyAtMiddle, "tail"
+
+	sourceTokens := []lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first},
+		{Kind: lexer.BinaryObjectSequence, Value: second},
+	}
+	for _, order := range [][2]int{{0, 1}, {1, 0}} {
+		p := New([]lexer.Token{sourceTokens[order[0]], sourceTokens[order[1]]})
+		var clones [2]*lexer.BinaryObjectSequence
+		for i, token := range p.tokens {
+			clones[order[i]], _ = token.Value.(*lexer.BinaryObjectSequence)
+		}
+		a, b := clones[0], clones[1]
+		if a == nil || b == nil || a == first || b == second {
+			t.Fatalf("order %v did not detach both BOS roots", order)
+		}
+
+		emptyStartClone, ok := a.Objects[0].Value.([]any)
+		if !ok || len(emptyStartClone) != 0 || cap(emptyStartClone) != 4 {
+			t.Fatalf("order %v empty-at-start header = %#v (%d/%d), want 0/4",
+				order, a.Objects[0].Value, len(emptyStartClone), cap(emptyStartClone))
+		}
+		emptyMiddleClone, ok := a.Objects[1].Value.([]any)
+		if !ok || len(emptyMiddleClone) != 0 || cap(emptyMiddleClone) != 3 {
+			t.Fatalf("order %v empty-at-middle header = %#v, want 0/3",
+				order, a.Objects[1].Value)
+		}
+		populatedClone, ok := b.Objects[0].Value.([]any)
+		if !ok || len(populatedClone) != 2 || cap(populatedClone) != 2 {
+			t.Fatalf("order %v populated-at-middle header = %#v, want 2/2",
+				order, b.Objects[0].Value)
+		}
+		fullClone, ok := b.Objects[1].Value.([]any)
+		if !ok || len(fullClone) != 4 || cap(fullClone) != 4 {
+			t.Fatalf("order %v full-view header = %#v, want 4/4", order, b.Objects[1].Value)
+		}
+
+		emptyStartStorage := emptyStartClone[:cap(emptyStartClone)]
+		emptyMiddleStorage := emptyMiddleClone[:cap(emptyMiddleClone)]
+		if &emptyStartStorage[0] != &fullClone[0] ||
+			&emptyMiddleStorage[0] != &fullClone[1] ||
+			&populatedClone[0] != &fullClone[1] {
+			t.Fatalf("order %v lost zero-length/populated view backing identity", order)
+		}
+		if &fullClone[0] == &backing[0] {
+			t.Fatalf("order %v cloned views still alias caller backing", order)
+		}
+		if fullClone[0] != a || fullClone[1] != b || fullClone[3] != "tail" {
+			t.Fatalf("order %v cycle roots/tail = %#v", order, fullClone)
+		}
+		embeddedEmpty, ok := fullClone[2].([]any)
+		if !ok || len(embeddedEmpty) != 0 || cap(embeddedEmpty) != 3 ||
+			&embeddedEmpty[:cap(embeddedEmpty)][0] != &fullClone[1] {
+			t.Fatalf("order %v embedded empty view = %#v, want 0/3 at backing offset 1", order, fullClone[2])
+		}
+
+		// A second Parser must receive a separate detached backing region.
+		other := New(sourceTokens)
+		otherSecond := other.tokens[1].Value.(*lexer.BinaryObjectSequence)
+		otherFull := otherSecond.Objects[1].Value.([]any)
+		if &otherFull[0] == &fullClone[0] || otherFull[0] != other.tokens[0].Value {
+			t.Fatalf("order %v independent Parser snapshot shares or misresolves graph storage", order)
+		}
+
+		fullClone[1] = "changed"
+		if populatedClone[0] != "changed" || backing[1] != second || otherFull[1] != other.tokens[1].Value {
+			t.Fatalf("order %v alias mutation escaped clone or crossed Parser/source boundary", order)
+		}
+	}
+}
