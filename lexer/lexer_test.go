@@ -8982,7 +8982,7 @@ func TestLexBinaryObjectSequenceValidatesUnreachableMixedRecords(t *testing.T) {
 			t.Run("top-level count cannot include character data", func(t *testing.T) {
 				payload := bosObject(5, 1, 16, encoding.little)
 				payload = append(payload, bosObject(1, 0, 0, encoding.little)...)
-				payload = append(payload, byte('x'))
+				payload = append(payload, []byte("abcdefgh")...)
 				_, err := New(bosNormal(encoding.tokenType, 3, payload, encoding.little)).Next()
 				if err == nil || !strings.Contains(err.Error(), "top-level object count exceeds object-record region") {
 					t.Fatalf("Next() error = %v, want top-level count/record boundary rejection", err)
