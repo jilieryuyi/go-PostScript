@@ -334,7 +334,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Deferred release restores availability after normal return, error, or panic.
 - [x] Added grouped regression tests in vm/vm_test.go for both reentry modes and sequential reuse.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI recorded: Go CI `50428675480` and Runner Diagnostic `50428675534` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable root cause is available.
 - Plan: `docs/plans/2026-12-19-vm-execution-context-reentrancy-increment-557.md`.
 
 ## Increment 558 — reentrancy guard lifecycle regression coverage
