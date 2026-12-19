@@ -1,20 +1,19 @@
 package vm
 
 import (
-	"sync"
 	"bytes"
-	"reflect"
 	"errors"
 	"fmt"
 	"math"
+	"reflect"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/object"
 )
-
 func TestOperandStackBoundariesAndOrder(t *testing.T) {
 	stack, err := NewOperandStack(2)
 	if err != nil { t.Fatal(err) }
