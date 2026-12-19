@@ -24437,9 +24437,9 @@ func FuzzParserCompositeDepthBoundaries(f *testing.F) {
 		if !ok {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
-		wantPosition := positions[maxDepth]
-		if bosMode {
-			wantPosition = bosPosition
+		wantPosition := bosPosition
+		if !bosMode {
+			wantPosition = positions[maxDepth]
 		}
 		if syntaxErr.Message != "maximum composite nesting depth exceeded" || syntaxErr.Position != wantPosition {
 			t.Fatalf("Parse() error = %#v, want depth error at %+v", syntaxErr, wantPosition)
