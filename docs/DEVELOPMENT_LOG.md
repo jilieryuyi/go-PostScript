@@ -5806,3 +5806,11 @@
 - [x] CI Go run `50441304575` and Runner Diagnostic run `50441304667` failed without step details or log URLs; root cause is unknown and does not block independent development.
 - Plan: `docs/plans/2026-12-19-lexer-arbitrary-byte-fuzz-increment-648.md`.
 - Follow-up cleanup commit: `fdbda699ef2519f1549b42705f6babbbf5bd40aa`; CI lookup returned no push run.
+
+## 2026-12-19 — Lexer error recovery and EOF state invariants increment 649
+- [x] Added table-driven malformed delimiter/name/string inputs to `lexer/lexer_test.go`; no new test file.
+- [x] Checked forward progress after recoverable delimiter errors and stable repeated EOF after both recoverable and terminal errors.
+- [x] Confirmed `All()` and `Next()` expose identical first lexical error position/message for malformed cases.
+- [ ] Local formatting and Go tests were not run through the GitHub connection; no test pass is claimed.
+- [x] CI lookup for test commit `cc99ac713023c626fd78aa78ed08109530575406` returned no push runs.
+- Plan: `docs/plans/2026-12-19-lexer-error-recovery-eof-increment-649.md`.
