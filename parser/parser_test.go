@@ -38702,3 +38702,89 @@ func TestParseMultipleSharedCyclicBOSPayloadsWithinDictionaryDepths(t *testing.T
 		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
+
+
+// TestParseLaterBOSExpansionBudgetFailurePreventsEarlierResolverSideEffects
+// ensures whole-stream preflight catches a later BOS resource-limit error
+// before resolving names from an earlier otherwise-valid BOS token.
+func TestParseLaterBOSExpansionBudgetFailurePreventsEarlierResolverSideEffects(t *testing.T) {
+	const resolverIndex uint32 = 1116
+	firstPosition := lexer.Position{Offset: 901, Line: 71, Column: 2}
+	laterPosition := lexer.Position{Offset: 941, Line: 73, Column: 2}
+
+	firstSequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Executable: true,
+				Value: lexer.EncodedSystemName{Index: resolverIndex, Literal: true}},
+		},
+	}
+
+	// This compact DAG expands exponentially. Its declared roots and all
+	// reachable records are valid, but their aggregate materialized node count
+	// exceeds the parser's per-BOS safety budget during preflight.
+	const levels = 18
+	objects := make([]lexer.BinaryObject, 2+2*levels+2)
+	for root := 0; root < 2; root++ {
+		objects[root] = lexer.BinaryObject{
+			Type: 9, Length: 2,
+			Value: lexer.BinaryArrayReference{Offset: 2, Length: 2},
+		}
+	}
+	for level := 0; level < levels; level++ {
+		base := 2 + 2*level
+		childBase := base + 2
+		objects[base] = lexer.BinaryObject{
+			Type: 9, Length: 2,
+			Value: lexer.BinaryArrayReference{Offset: childBase, Length: 2},
+		}
+		objects[base+1] = lexer.BinaryObject{
+			Type: 9, Length: 2,
+			Value: lexer.BinaryArrayReference{Offset: childBase, Length: 2},
+		}
+	}
+	leafBase := 2 + 2*levels
+	objects[leafBase] = lexer.BinaryObject{
+		Type: 3, Length: ^uint16(0),
+		Value: lexer.EncodedSystemName{Index: 81},
+	}
+	objects[leafBase+1] = lexer.BinaryObject{
+		Type: 3, Length: ^uint16(0),
+		Value: lexer.EncodedSystemName{Index: 82},
+	}
+	laterSequence := &lexer.BinaryObjectSequenceData{TopLevelCount: 2, Objects: objects}
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		return "resolved-too-early", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: firstSequence, Start: firstPosition, End: firstPosition},
+		{Kind: lexer.BinaryObjectSequence, Value: laterSequence, Start: laterPosition, End: laterPosition},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 980, Line: 75, Column: 1}, End: lexer.Position{Offset: 980, Line: 75, Column: 1}},
+	}, resolver)
+
+	program, err := p.Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *SyntaxError", program, err, err)
+	}
+	if syntaxErr.Message != "binary object materialization node limit exceeded" || syntaxErr.Position != laterPosition {
+		t.Fatalf("later BOS error = %#v, want materialization-budget error at %+v", syntaxErr, laterPosition)
+	}
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls = %v, want none before later BOS budget preflight succeeds", calls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("Parser state after later BOS budget failure = pos %d depth %d, want rollback to 0/0", p.pos, p.depth)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p", cachedProgram, cachedErr, err)
+	}
+	if len(calls) != 0 || p.pos != 0 || p.depth != 0 {
+		t.Errorf("state after cached failure: Resolver calls=%v pos=%d depth=%d, want none/0/0", calls, p.pos, p.depth)
+	}
+}
