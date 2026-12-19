@@ -2009,3 +2009,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - Increment 755 CI: Go CI #2581 and Runner Diagnostic #2195 failed without job steps/logs (`steps=null`, `logs_url=null`).
 - Increment 756 CI: Go CI #2582 and Runner Diagnostic #2196 failed without job steps/logs (`steps=null`, `logs_url=null`). CI failures do not block development.
+
+
+## 2026-12-19 — Increment 757: concurrent Parse single-flight semantics
+- [x] Archived plan at `docs/plans/2026-12-19-parser-concurrent-parse-singleflight-increment-757.md`.
+- [x] Added `TestParserConcurrentParseSingleFlight` in `parser/parser_test.go`.
+- [x] Uses 64 simultaneous callers for both a successful parse and a malformed unterminated-composite parse.
+- [x] Verifies all successful callers receive the identical Program pointer; all failing callers receive the identical cached error instance.
+- [x] Verifies final parser cursor and nesting depth.
+- [x] Reuses existing `sync` import; no new test file and no production-code change.
+- [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for commit `c9ed089`.
