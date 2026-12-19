@@ -1182,3 +1182,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
 - CI lookup for test commit 2c18f858a89f72b4b3736a5bb1ccf99ee7a026dc returned no workflow runs; no CI pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-character-data-error-parity-increment-655.md.
+
+### 2026-12-19 — Increment 656: BOS partial record boundary and All/Next parity
+- [x] Added a malformed overlapping string/name reference case whose earliest character-data offset splits an 8-byte object record.
+- [x] Covered BOS encodings 128–131 and normal/extended headers.
+- [x] Compared Next() and All() error type, message, and BOS-start position.
+- [x] Verified both APIs preserve the cursor at the header boundary and All() discards partial tokens.
+- [x] Kept the test in lexer/lexer_test.go; no production changes or extra test files.
+- [ ] Local gofmt, go test ./lexer, and go test ./... were not executed; no pass is claimed.
+- CI lookup for test commit 724134acfd7efeef9d0ad506f372709eb97b6301 returned no workflow runs; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-partial-record-all-next-parity-increment-656.md.
