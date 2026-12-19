@@ -5690,3 +5690,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests in `parser/parser_test.go`; no new test files.
 - [ ] Current-main gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, and vet.
 - Status: public API contract documented; runtime validation remains pending because canonical CI #3324 has not started.
+
+
+### 2026-12-20 — Increment 1221: CI concurrency queue recovery
+- [x] Archive `docs/plans/2026-12-20-ci-concurrency-queue-recovery-increment-1221.md`.
+- [x] Inspect current main CI runs: #3324 remained queued with no steps; run #3350 for current SHA was pending without allocated jobs.
+- [x] Identify that per-ref concurrency plus `cancel-in-progress: false` lets an obsolete queued run block newer main validation.
+- [x] Change CI concurrency to `cancel-in-progress: true`; test and validation steps are otherwise unchanged.
+- [ ] Confirm replacement run starts and current-main checks complete.
+- Status: CI queue policy corrected and archived; test results remain pending.
