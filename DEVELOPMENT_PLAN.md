@@ -5737,3 +5737,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archived audit; no speculative source change made.
 - [ ] Obtain current-main test and exact coverage results from CI.
 - Status: static conformance review complete; runtime validation unavailable.
+
+
+### 2026-12-20 — Increment 1226: Lexer token-boundary audit
+- [x] Rechecked main HEAD and canonical CI #3351; its only job remains queued with zero steps.
+- [x] Audited whitespace, comments, CR/LF/CRLF/Form Feed, and PostScript delimiter classification.
+- [x] Audited executable/literal/immediately-evaluated name boundaries and all binary-token introducer bytes.
+- [x] Confirmed grouped regression tests cover delimiter/comment boundaries, all introducer values, high-byte names, and token offsets.
+- [x] Archived findings; no reproducible boundary defect found, so no speculative source change.
+- [ ] Run current-main tests and coverage when a hosted runner is available.
+- Status: static audit complete; runtime validation remains unavailable.

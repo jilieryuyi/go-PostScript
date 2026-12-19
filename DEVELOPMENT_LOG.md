@@ -1556,3 +1556,11 @@
 - Cross-checked radix unsigned and two's-complement semantics with Adobe PLRM 3rd edition; existing implementation behavior is consistent with the reference.
 - Confirmed focused numeric boundary tests are grouped in lexer/lexer_test.go.
 - No reproducible grammar defect justified a source change. Runtime tests and coverage remain unverified due to the queued runner.
+
+
+## 2026-12-20 — Increment 1226: Lexer token-boundary audit
+
+- Rechecked Go CI #3351: run queued; job 155992811266 remains queued with 0 steps.
+- Audited whitespace, comments, CR/LF/CRLF/Form Feed, delimiter boundaries, slash-prefixed names, and binary-token introducers.
+- Confirmed existing grouped tests cover all binary introducer bytes, high-byte names, comments, delimiters, malformed escapes, and token offsets.
+- No reproducible defect justified a source change; CI has not executed tests or generated coverage.
