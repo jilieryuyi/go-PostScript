@@ -10653,12 +10653,21 @@ func TestLexBinaryTokenTruncationAndStreamContinuity(t *testing.T) {
 				if allLexErr.Position.Offset != 0 {
 					t.Fatalf("type %d: error position = %#v, want offset 0", typ, allLexErr.Position)
 				}
-				if typ == 147 || typ == 148 {
+				switch typ {
+				case 147, 148:
 					if !strings.Contains(allLexErr.Message, "unsupported") {
 						t.Fatalf("type %d: message = %q, want unsupported marker", typ, allLexErr.Message)
 					}
-				} else if !strings.Contains(allLexErr.Message, "unassigned") {
-					t.Fatalf("type %d: message = %q, want unassigned marker", typ, allLexErr.Message)
+				case 149:
+					// Type 149 is the supported homogeneous-number-array token.
+					// A one-byte input is a truncated header, not an unassigned type.
+					if !strings.Contains(allLexErr.Message, "truncated") {
+						t.Fatalf("type %d: message = %q, want truncated-header marker", typ, allLexErr.Message)
+					}
+				default:
+					if !strings.Contains(allLexErr.Message, "unassigned") {
+						t.Fatalf("type %d: message = %q, want unassigned marker", typ, allLexErr.Message)
+					}
 				}
 			})
 		}
