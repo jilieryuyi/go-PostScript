@@ -6807,3 +6807,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
 - [ ] CI workflow 结果待查询；CI 不阻塞开发。
 - 测试提交：`5e972a9b80756f487d14d2bf596254c653981def`。
+
+
+## 2026-12-19 — Increment 686: Three-depth shared cycle and max-depth boundary fuzz
+- [x] 在既有 `parser/parser_test.go` 新增 `FuzzBinaryObjectNodeThreeDepthSharedCycleMaxDepthBoundary`。
+- [x] 三个根节点分别以深度 2、3、4 进入同一共享循环。
+- [x] Fuzz maxDepth 2..6 及空数组引用 offset 0..10，验证循环闭合深度边界。
+- [x] 验证成功/失败结果、有限循环闭合、空数组/标量兄弟节点、正反遍历、path 恢复和独立标量源位置。
+- [x] 无生产代码修改，无新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-three-depth-shared-cycle-max-depth-fuzz-increment-686.md`。
+- [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
+- [ ] CI workflow 结果待查询；CI 不阻塞开发。
+- 测试提交：`ac8ef4194d44013901c861d05374075ef783ca62`。
