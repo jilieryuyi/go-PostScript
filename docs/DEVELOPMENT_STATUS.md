@@ -8112,3 +8112,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added resolver-callback mutation test to exercise BOS materialization error propagation after preflight.
 - [x] CI run 2946 coverage artifact confirms 100.0% statement coverage for both Lexer and Parser; package-specific coverage test steps succeeded.
 - [ ] Full `go test ./...` remains unverified in that run because formatting gate failed and skipped the full-suite step; other packages have known failures from earlier runs.
+
+
+### Increment 968 coverage result
+
+- [x] CI run 2939 coverage artifact confirms 100.0% Lexer statement coverage; isolated `go test -coverprofile=lexer.cover ./lexer` succeeded.
+- [x] Lexer Form Feed and CRLF position semantics aligned with the repository's existing line-position invariants.
+- [ ] Full repository test suite remains failing in multiple packages; do not confuse package-specific coverage success with full-suite success.
