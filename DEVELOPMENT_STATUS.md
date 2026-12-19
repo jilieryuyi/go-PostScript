@@ -287,7 +287,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added a regression for registering an operator from a running callback and invoking it later in the same program.
 - [x] Asserted result and cleanup of execution state.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI failure recorded: Go CI `50427083702` and Runner Diagnostic `50427083691` failed; job records expose no steps or log URLs, so root cause and test outcome remain unknown.
 - Plan: `docs/plans/2026-12-19-vm-dynamic-operator-dispatch-increment-551.md`.
 
 ## Increment 552 — operator dispatch budget accounting
