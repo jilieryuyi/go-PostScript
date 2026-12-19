@@ -1539,3 +1539,11 @@
 - Audited existing lexer/parser tests for source APIs, token metadata, malformed payloads, scanner paths, system-name resolver behavior, binary object sequence parsing, and CR/LF/CRLF handling.
 - Verified the CI still enforces exactly 100.0% statement coverage for both Lexer and Parser, alongside full tests, race, fuzz, and vet.
 - Kept tests grouped in lexer/lexer_test.go and parser/parser_test.go. No speculative source changes were made without a reproducible defect or actual coverage report.
+
+
+## 2026-12-20 — Increment 1224: Parser transactional/composite audit
+
+- Rechecked canonical CI #3351 for SHA a4516838dff463e1bc3b00c1c4806b2e35cf6c06: run remains queued; job 155992811266 has 0 steps.
+- Reviewed Parser.Parse single-flight behavior, resolver side-effect preflight, AST construction, composite rollback, depth accounting, and BOS shared/cyclic traversal.
+- Confirmed regression tests for rollback, resolver side-effect ordering, panic handling, and depth boundaries remain in parser/parser_test.go.
+- No reproducible parser defect was identified, so no speculative source change was made. Runtime tests and coverage remain unverified.
