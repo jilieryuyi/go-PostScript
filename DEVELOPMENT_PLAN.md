@@ -2906,3 +2906,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 860: resolved BOS immediately-evaluated names
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-bos-resolved-immediately-evaluated-name-increment-860.md`.
+- [x] Extended the existing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` in place; no new test function or file.
+- [x] Added a resolver-hit Type 6 record with its encoded executable bit set.
+- [x] Verifies resolver invocation order, canonical resolved string, `lexer.ImmediatelyEvaluatedName` token kind, and AST `Executable=false`.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing result or coverage percentage is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
