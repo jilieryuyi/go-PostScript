@@ -2334,3 +2334,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Implementation complete; runtime validation pending.
 
 - [x] CI checked for test commit `22d5b3c`; Go CI #2648 and Runner Diagnostic #2262 failed. Both jobs had empty step lists and log downloads returned `BlobNotFound`; root cause unavailable.
+
+## 2026-12-19 — Increment 809: complete per-radix digit-value matrix
+- [x] Archived plan before implementation.
+- [x] Added `TestLexEveryLegalRadixDigitValue` to existing `lexer/lexer_test.go`; no new test file.
+- [x] Covers all 665 legal digit/base combinations across bases 2..36, uppercase alphabetic spellings, and positional accumulation.
+- [x] Retained Increment 808 boundary and invalid-name checks.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+- [ ] CI status pending.
+- Implementation complete; runtime validation pending.
