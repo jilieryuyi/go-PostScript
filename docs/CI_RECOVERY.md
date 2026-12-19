@@ -103,3 +103,8 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - Concurrency-group isolation created a real queued job but has not produced runner allocation. Do not keep changing group identifiers without new evidence.
 - While waiting, increment 1177 completed a static PLRM audit of numeric and ASCII85 lexical rules; no concrete mismatch justified source changes.
 - Full tests, race, fuzz, vet, and both 100.0% coverage gates remain unverified until a runner starts.
+
+## Increment 1178 — runner status and Parser validation fallback
+- Go CI `50546517568` remains Queued with job `155965810905` unstarted; older Go CI `50545815023` remains Pending; Runner Diagnostic `50544561171` remains Queued. No logs, steps, or artifacts are available.
+- Increment 1178 continued Parser work through a static review of composite/dictionary grammar and BOS graph materialization. Existing `parser/parser_test.go` already has focused regression coverage for the reviewed boundaries.
+- Do not report tests or coverage as passing without runner output. Preserve the 100.0% gates and use actual coverage data when execution becomes available.
