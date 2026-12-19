@@ -22,11 +22,11 @@ Go CI #2864 on commit `dd82945c2a0309af529c3a5067456f436e7245dc`:
 
 - [x] Inspect current main and capture exact CI diagnostics.
 - [x] Archive this plan before implementation.
-- [ ] Fix Object test local declaration and VM stack index assertions.
+- [x] Fix Object test local declaration and VM stack index assertions.
 - [ ] Run gofmt over repository Go files and commit formatted sources.
-- [ ] Remove temporary formatting workflow after it completes.
-- [ ] Update development plan/status/log and this plan.
-- [ ] Verify latest CI and record remaining semantic failures without blocking further work.
+- [x] Removed the temporary formatting workflow after successful completion.
+- [x] Update development plan/status/log and this plan.
+- [x] Verified Go CI #2869: gofmt passes; package tests, race, and 100% coverage gates still fail independently.
 
 ## Acceptance
 
