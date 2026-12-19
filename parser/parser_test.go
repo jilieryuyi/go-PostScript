@@ -12766,7 +12766,11 @@ func TestParseSourceWithSystemNameResolverNestedBOSArrays(t *testing.T) {
 	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 1 {
 		t.Fatalf("program = %#v, want one root array with one nested array", program)
 	}
-	nested := program.Nodes[0].Children[0]
+	root := program.Nodes[0].Children[0]
+	if root.Kind != ArrayNode || len(root.Children) != 1 {
+		t.Fatalf("top-level BOS object = %#v, want one nested array", root)
+	}
+	nested := root.Children[0]
 	if nested.Kind != ArrayNode || len(nested.Children) != 3 {
 		t.Fatalf("nested node = %#v, want three resolved name children", nested)
 	}
@@ -12806,10 +12810,14 @@ func TestParseSourceWithSystemNameResolverSharedNestedBOSReference(t *testing.T)
 	if !reflect.DeepEqual(calls, []uint32{77, 78, 77, 78}) {
 		t.Fatalf("resolver calls = %v, want [77 78 77 78] for each shared expanded occurrence", calls)
 	}
-	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 2 {
-		t.Fatalf("program = %#v, want root array with two nested paths", program)
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("program = %#v, want BOS wrapper with one top-level array", program)
 	}
-	first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+	root := program.Nodes[0].Children[0]
+	if root.Kind != ArrayNode || len(root.Children) != 2 {
+		t.Fatalf("top-level BOS object = %#v, want two nested paths", root)
+	}
+	first, second := root.Children[0], root.Children[1]
 	for i, nested := range []Node{first, second} {
 		if nested.Kind != ArrayNode || len(nested.Children) != 2 {
 			t.Fatalf("nested path %d = %#v, want Type 3 and Type 6 names", i, nested)
@@ -12867,10 +12875,14 @@ func TestParseSourceWithSystemNameResolverSharedDeepMixedOutcomes(t *testing.T) 
 		t.Fatalf("Resolver calls = %v, want four independent depth-first calls for index 55", calls)
 	}
 	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
-		len(program.Nodes[0].Children) != 2 {
-		t.Fatalf("Program = %#v, want root array with two parent paths", program)
+		len(program.Nodes[0].Children) != 1 {
+		t.Fatalf("Program = %#v, want BOS wrapper with one top-level array", program)
 	}
-	for pathIndex, parent := range program.Nodes[0].Children {
+	root := program.Nodes[0].Children[0]
+	if root.Kind != ArrayNode || len(root.Children) != 2 {
+		t.Fatalf("top-level BOS object = %#v, want two parent paths", root)
+	}
+	for pathIndex, parent := range root.Children {
 		if parent.Kind != ArrayNode || len(parent.Children) != 1 {
 			t.Fatalf("parent path %d = %#v, want one shared nested array", pathIndex, parent)
 		}
@@ -12879,8 +12891,8 @@ func TestParseSourceWithSystemNameResolverSharedDeepMixedOutcomes(t *testing.T) 
 			t.Fatalf("shared path %d = %#v, want Type 3 and Type 6 leaves", pathIndex, shared)
 		}
 	}
-	first := program.Nodes[0].Children[0].Children[0].Children
-	second := program.Nodes[0].Children[1].Children[0].Children
+	first := root.Children[0].Children[0].Children
+	second := root.Children[1].Children[0].Children
 	if first[0].Token.Kind != lexer.Name || first[0].Token.Value != "" || !first[0].Executable {
 		t.Errorf("first Type 3 hit = %#v, want executable empty name", first[0])
 	}
