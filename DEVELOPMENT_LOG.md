@@ -229,3 +229,12 @@
 - Corrected all five fixtures in existing `parser/parser_test.go` to set `type3[0] |= 0x80`, preserving zero in the subsidiary Tag byte. No production code change and no new test file.
 - Test commit: `f7e350f1ff3e4c11827483690a4c5790307302c9`.
 - CI verification remains pending; no test pass is claimed.
+
+
+## 2026-12-20 — Increment 1071: BOS character-data end-to-end fixture offsets
+- Inspected historical Go CI #3155 Race failures and verified the decoder's format contract: header total-size includes the four-byte header; object character-data offsets are relative to the payload.
+- Added a shared `bosParserSource` test helper that encodes header length according to big-/little-endian token type.
+- Corrected character-data offsets that incorrectly included the header in four end-to-end fixture groups; migrated six related fixture groups to the helper.
+- No production code changed; all tests remain grouped in `parser/parser_test.go`.
+- Commit: `87f93554017991dd9c496a7144fc730ed0ada7b7`.
+- Verification: pending fresh CI; historical diagnostics are not treated as current pass/fail evidence.
