@@ -5338,3 +5338,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Every successful AST node must have a non-inverted token source span.
 - [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-ast-executable-invariants-increment-710.md`.
 - [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
+
+
+### Increment 711 — arbitrary token stream parser state convergence
+
+- [x] Extended existing `FuzzParserArbitraryTokenStreams`; reused current test file and fuzz target.
+- [x] Successful parses must consume the complete token slice, including EOF.
+- [x] Successful and failed parses must unwind composite depth to zero.
+- [x] Existing cache identity and repeated-call state stability assertions remain in place.
+- [x] Avoided duplicating the dedicated `FuzzParserEOFBoundaryLayouts` target.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-state-convergence-increment-711.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet were not executed; no pass is claimed.
