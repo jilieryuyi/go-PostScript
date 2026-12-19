@@ -7,7 +7,7 @@
 - [x] Assert the exact atom-payload diagnostic and source position, nil partial Program, rollback to the failing top-level composite opener while preserving the successful prefix, zero composite depth, and stable cached error identity.
 - [ ] Keep production code unchanged unless a reproducible defect is found.
 - [ ] Run gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available; do not claim unexecuted checks passed.
-- [ ] Record CI results independently; CI failures do not block the next increment.
+- [x] Record CI results independently; CI failures do not block the next increment. Go CI (run `50460155667`) and Runner Diagnostic (run `50460155668`) both failed; job records contain no steps or logs, so the cause is unverified.
 
 ## Completion
 
