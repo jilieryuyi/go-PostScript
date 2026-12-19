@@ -21,6 +21,7 @@ CI run 2955 confirms:
 
 - [x] Archive plan before implementation.
 - [x] Correct the string escape fixture to test a single unknown escape.
+- [x] Corrected line-ending invariant fixtures that encoded literal backslash-plus-letter pairs instead of CR/LF/CRLF bytes.
 - [x] Align Form Feed EOF position with same-line whitespace semantics.
 - [x] Added decimal radix-prefix disambiguation in executable word scanning; invalid numeric-looking radix words bypass name-escape decoding while ordinary malformed name escapes still error.
 - [ ] Run focused Lexer tests through CI and inspect failures.
@@ -30,8 +31,8 @@ CI run 2955 confirms:
 
 - `hasDecimalRadixPrefix` recognizes a decimal base prefix before `#` independent of numeric validity.
 - `scanWord` still parses valid radix integers first and still reports out-of-range valid numeric syntax; only failed decimal-prefix candidates are preserved as executable names.
-- Existing tests in `lexer/lexer_test.go` cover numeric lookalikes and malformed non-numeric name escapes.
-- Production commit: `b87d2be`.
+- Existing tests in `lexer/lexer_test.go` cover numeric lookalikes, malformed non-numeric name escapes, actual line-ending bytes, and string continuation boundaries.
+- Production commit: `b87d2be`. Test fixture corrections: `30b9e8a`, `97dbd36`.
 - Fresh CI pending.
 
 ## Acceptance
