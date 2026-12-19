@@ -17,13 +17,13 @@ The parser validates byte offsets and byte-span ordering, but does not validate 
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] Coordinate metadata validity enforced without requiring metadata on synthetic tokens.
-- [ ] Token-local and cross-token coordinate progression validated.
-- [ ] Byte-offset-only and all-zero synthetic streams remain accepted.
+- [x] Coordinate metadata validity enforced without requiring metadata on synthetic tokens.
+- [x] Token-local and cross-token coordinate progression validated.
+- [x] Byte-offset-only and all-zero synthetic streams remain accepted.
 - [ ] Tests remain grouped in `parser/parser_test.go`.
 - [ ] CI outcome recorded; runtime test status stated accurately.
 
 ## Completion
-- Production implementation: pending.
-- Regression source: pending.
+- Production implementation: **completed**.
+- Regression source: **completed**.
 - Runtime validation: pending.
