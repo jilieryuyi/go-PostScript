@@ -7291,3 +7291,10 @@ CI job logs for Increment 933 were retrieved. Go CI #2827 reported a parser test
 Archived the Increment 934 plan before implementation. Resolved the Go package identifier collision by renaming the decoded binary object sequence payload type to `BinaryObjectSequenceData`, while retaining `BinaryObjectSequence` as the public token kind. Updated the decoder, lexer tests, parser implementation, and parser tests accordingly. Fixed malformed tab and form-feed rune escapes and the expected hex-string byte escape in the existing lexer whitespace test table. No new test files were added.
 
 Local Go formatting and test execution remain unavailable through this connection; no test-pass or coverage claim is made. CI status is pending.
+
+
+## 2026-12-19 — Increment 934: lexer compile repairs and CI follow-up
+
+Renamed the decoded BOS payload type to `BinaryObjectSequenceData`, keeping the public `BinaryObjectSequence` token kind unchanged. Corrected the malformed tab/form-feed rune literals and expected hex-string byte in the lexer whitespace test. CI logs then revealed more pre-existing compile blockers: missing commas in parser composite literals, invalid constant conversions from negative values to unsigned integer types, two references to nonexistent `Token.Type`, and a duplicate test function name. Follow-up commits corrected those issues. Existing lexer/parser test files were reused; no new test file was added.
+
+Go CI #2835 and Runner Diagnostic #2453 reported the initial compile blockers and 0.0% coverage because packages did not build. A newer Go CI #2840 still fails its formatting check and skips the baseline test step. Runner Diagnostic #2454 was in progress at the last poll. The formatting check's file list and final Runner outcome remain to be retrieved. Local tests were not executed because a GitHub checkout could not be obtained in the local environment; no pass or coverage claim is made.
