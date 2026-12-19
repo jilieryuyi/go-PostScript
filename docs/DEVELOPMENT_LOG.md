@@ -5021,3 +5021,4 @@
 - Code inspection: `operatorStore` finds the nearest dictionary containing the key, falling back to the current dictionary when absent, and calls `Dictionary.Put`. Execute does not snapshot dictionary object contents.
 - No production change or new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-store-effects-on-failure-increment-520.md`.
+- Increment 520 CI: Runner Diagnostic Run 50415705399 and Go CI Run 50415705381 both failed. Job step lists were unavailable (`steps=null`); log downloads returned `BlobNotFound`. Root cause unknown. CI failure does not block the next increment.
