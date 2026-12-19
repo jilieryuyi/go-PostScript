@@ -6839,3 +6839,10 @@ Runtime validation (gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/P
 Added `FuzzBOSNameAndStringReferenceBoundaries` to `lexer/lexer_test.go`. It generates two name/string records with bounded arbitrary data and exercises literal names, immediately evaluated names, strings, empty strings, reserved zero-length names, and unsigned system-name indexes. Seeds include shared and overlapping ranges, exact-end references, unaligned offsets, out-of-range offsets, and large length/offset combinations. Successful ordinary references must reproduce the exact referenced bytes. No production code or additional test file was added.
 
 Runtime validation (gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage) remains pending. Push workflow lookup for implementation commit `bc5aa5f5c6e7edc667dc400d1e6705f136898ea4` returned no runs.
+
+ 
+## 2026-12-19 — Increment 843: BOS object/data region boundary fuzzing
+
+Added `FuzzBOSObjectAndStringDataRegionBoundaries` to `lexer/lexer_test.go`. The target constructs bounded BOS payloads with multiple string objects and arbitrary data bytes. It exercises aligned and unaligned data-region boundaries, shared and overlapping references, empty-string offsets, exact-end ranges, and invalid offsets/lengths. Successful decodes are checked for the implied object-record count, aligned boundary, and exact referenced string bytes. No production changes or new test files were added.
+
+Local gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser coverage remain unexecuted. Push created Go CI run #2690 and Runner Diagnostic run #2304; both were queued at inspection. No test pass or coverage percentage is claimed.
