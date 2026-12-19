@@ -4750,6 +4750,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Add array/string copy matrix for restricted sources and destinations, including successful ReadOnly-source copies and failure atomicity.
 - [x] Keep all tests in existing vm/vm_test.go; no new test file and no production changes.
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
-- [x] Check workflow association; test commit 115faf31ba2e8259af6c1a94347ef6127646c4c2 returned no push runs; no CI pass claimed.
+- [x] Check CI; Go CI Runs 50417544318/50417567799 and Runner Diagnostic Runs 50417544333/50417567823 failed with steps=null/logs_url=null. Root cause unknown; no CI pass claimed.
 - Plan: docs/plans/2026-12-19-vm-aload-astore-copy-access-increment-527.md.
 - Test commits: e0445e4dbd0f8de6ee11958175d397e36c98a7b5, 115faf31ba2e8259af6c1a94347ef6127646c4c2.
