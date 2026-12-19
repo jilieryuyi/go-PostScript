@@ -4816,3 +4816,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] CI checked: Go CI Run 50419181706 and Runner Diagnostic Run 50419181830 failed with empty job step lists. Final test commit runs 50419298656 (Go CI) and 50419298687 (Runner Diagnostic) also failed with empty step lists; root cause remains unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-access-stack-boundaries-increment-532.md.
 - Test commit: 8ddc1cae837e2c345b6258f5390ca263306e29e2.
+
+
+### Increment 533 — dictionary-stack lookup barriers and lower-scope updates
+- [x] Verify load finds a lower definition through a ReadOnly upper dictionary that lacks the key.
+- [x] Verify where returns the lower dictionary in the same condition.
+- [x] Verify store updates the nearest lower definition without creating an upper shadow.
+- [x] Verify ExecuteOnly and NoAccess upper dictionaries block load, where, and store instead of falling through.
+- [x] Verify blocked operations preserve operands, dictionary-stack depth, and lower dictionary contents.
+- [x] Keep tests in existing vm/vm_test.go; no new test files and no production changes.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
+- [x] CI checked: Go CI Run 50419610852 and Runner Diagnostic Run 50419610853 both failed with empty job step lists; root cause unavailable.
+- Plan: docs/plans/2026-12-19-dictionary-stack-lookup-barriers-increment-533.md.
+- Test commit: f14146859cbcbdb2518d8bfec0a9ce5cc7f034c3.
