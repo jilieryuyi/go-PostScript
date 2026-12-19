@@ -13,11 +13,15 @@ Verify that a Resolver panic on a later top-level ASCII `EncodedName` does not p
 - [x] Inspect Parser preflight/materialization flow and existing Resolver panic boundary tests.
 - [x] Confirm the top-level ASCII EncodedName sequence is not covered by the BOS later-token regression.
 - [x] Archive this plan before changing tests.
-- [ ] Add one grouped regression to the existing `parser/parser_test.go` with two top-level EncodedName tokens; first callback succeeds, second panics.
-- [ ] Assert callback order and exact indices, nil Program, original panic payload, failing-token cursor boundary, zero depth, cached error identity, and no repeated callbacks.
-- [ ] Keep the test in the existing Parser test file; no production code change and no new test file.
+- [x] Add one grouped regression to the existing `parser/parser_test.go` with two top-level EncodedName tokens; first callback succeeds, second panics.
+- [x] Assert callback order and exact indices, nil Program, original panic payload, failing-token cursor boundary, zero depth, cached error identity, and no repeated callbacks.
+- [x] Keep the test in the existing Parser test file; no production code change and no new test file.
 - [ ] Recheck Go CI and Runner Diagnostic; inspect logs if a runner starts.
 - [ ] Do not claim test success without actual execution logs.
+
+## Implementation state
+- Test commit: `b8d0874dce3269310636223cc35fb40f2cb2847a`.
+- Added `TestParserResolverPanicOnLaterEncodedNamePreservesFailureBoundary` to existing `parser/parser_test.go`; no production code or new test file.
 
 ## Validation state
 - Branch: `main`.
