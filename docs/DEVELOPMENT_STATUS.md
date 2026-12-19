@@ -6784,3 +6784,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
 - [ ] CI workflow 结果待查询；CI 不阻塞开发。
 - 测试提交：`5cd7a0074381013b3473af03ddd6f46fdfc602c6`。
+
+
+## 2026-12-19 — Increment 684: Multiple shared empty nodes nested in a cyclic graph
+- [x] 在既有 `parser/parser_test.go` 新增 `FuzzBinaryObjectNodeMultipleSharedEmptyNodesNestedCycle`。
+- [x] 两个根节点共享两个不同的零长度数组；第二个空数组位于循环闭合边的前后两侧。
+- [x] 验证循环有限闭合、重复空节点、正向/反向根遍历、调用方 path marks 和独立标量源位置。
+- [x] 无生产代码修改，无新增测试文件。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-multiple-shared-empty-nodes-nested-cycle-fuzz-increment-684.md`。
+- [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
+- [ ] CI workflow 结果待查询；CI 不阻塞开发。
+- 测试提交：`9bbd83c3d1b3fa2215b6211e98aebbd00c127df0`。
