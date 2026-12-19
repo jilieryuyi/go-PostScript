@@ -6513,3 +6513,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI lookup returned no workflow run for test commit `88be7be8881f3ee18a6b786b8b8d04a4526543b7`; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-truncation-recovery-increment-628.md`.
 
+## Increment 629 — BOS object type and field validation
+- [x] Valid mixed-type BOS sequence coverage added.
+- [x] Invalid and valid field combinations covered across all four BOS encodings.
+- [x] System-name resolver success and failure cases covered.
+- [x] String/Name data range and Array alignment/range boundaries covered.
+- [ ] Local formatting and Go tests not executed; no pass is claimed.
+- [x] CI Go run `50438221466` remains queued; job `test` has not started. No pass is claimed.
+- Plan: `docs/plans/2026-12-19-bos-object-type-field-validation-increment-629.md`.
