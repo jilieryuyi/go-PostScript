@@ -4426,3 +4426,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep the test in existing Parser test file; no production code or new test file.
 - [ ] Inspect CI logs if Runner starts; do not claim test success without execution evidence.
 - Test commit: `2be31f4c7724c732a9c41c07b4102b71292438a4`. CI baseline: Go CI #3207 pending with no jobs; Runner Diagnostic #2821 queued without steps/logs. Test execution remains unverified.
+
+### 2026-12-20 — Increment 1102: Top-level ASCII Resolver miss then BOS hit
+- [x] Inspect ASCII miss behavior and existing mixed ASCII/BOS Resolver coverage.
+- [x] Confirm top-level ASCII miss followed by BOS hit is not directly asserted.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-top-level-ascii-miss-bos-hit-increment-1102.md`.
+- [ ] Add a regression to existing `parser/parser_test.go`: ASCII EncodedName misses with a non-empty candidate, then a BOS EncodedName resolves.
+- [ ] Assert Resolver order, preserved encoded payload/semantics, resolved BOS AST, successful Program, and cached Parse identity.
+- [ ] Recheck CI logs; do not claim tests passed without execution evidence.
+- CI baseline: Go CI #3208 pending with no jobs; Runner Diagnostic #2822 queued without steps/logs.
