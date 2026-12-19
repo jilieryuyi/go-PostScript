@@ -3401,3 +3401,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 
 - Increment 915 CI observation: Go CI run `50482436615` and Runner Diagnostic run `50482436689` both failed; each job exposes `steps=null` with no test output. This does not establish a code-level test failure. Local Go validation remains unavailable; development continues.
+
+
+## 2026-12-19 — Increment 935: VM rejected-tick budget invariance
+
+- [x] Added `TestExecutionContextRejectedTicksPreserveBudgetAccounting` to existing `vm/vm_test.go`.
+- [x] Covered zero-budget and fully exhausted contexts; three rejected ticks per case.
+- [x] Asserted `ErrExecutionLimit` and unchanged Steps/RemainingBudget for every rejected call.
+- [x] No production change and no additional test file.
+- [ ] Local gofmt, focused VM tests, full tests, race, vet, and coverage remain unexecuted; no pass/coverage claim.
+- [ ] CI status pending for `28646062b24e9713914f28b1cc4b0d69669358fc`.
+- Plan: `docs/plans/2026-12-19-vm-execution-budget-rejected-tick-invariance-increment-935.md`.
