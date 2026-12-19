@@ -5103,3 +5103,16 @@
 - Go CI Run 50417858026 and Runner Diagnostic Run 50417858029 failed. Both jobs returned empty step lists; log retrieval returned BlobNotFound, leaving the root cause unknown. CI failure does not block further development.
 - Plan: docs/plans/2026-12-19-dictionary-copy-alias-merge-increment-528.md.
 - Test commit: d1c2216ac16dceeaca9f16608ea1ffdcced7fd57.
+
+
+## 2026-12-19 — Increment 529: dictionary nested composite value aliasing
+- Added TestDictionaryNestedCompositeValuesPreserveSharedAliases to the existing vm/vm_test.go.
+- Stores a shared array, string, and nested dictionary in two owner dictionaries; VM get returns the same underlying composite pointers from both owners.
+- Mutates each composite through one retrieved alias and verifies the mutation remains visible through the shared object.
+- Undef removes one owner's array binding without invalidating the other owner or changing the still-referenced array, string, or child dictionary.
+- A failed put against a ReadOnly nested array leaves operand references/order and array contents unchanged.
+- No production changes and no new test files.
+- Local gofmt and Go tests were not executed through this environment; no pass is claimed.
+- Push workflow lookup for test commit 4363b724756430823f5386bb0b2ba191a6c19b54 returned no runs at check time; CI status unavailable. This does not block further development.
+- Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
+- Test commit: 4363b724756430823f5386bb0b2ba191a6c19b54.
