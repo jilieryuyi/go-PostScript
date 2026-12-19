@@ -4838,6 +4838,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Keep tests in existing vm/vm_test.go; no new test files.
 - [x] Reuse existing store, where, and load atomicity tests; no duplicate tests added.
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
-- [ ] CI final test commit runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) queued at last check.
+- [ ] CI final test commit runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-put-capacity-atomicity-increment-534.md.
 - Test commit: ec878ded66dbcb1077a515ab747f7c2782e0b3f7.
