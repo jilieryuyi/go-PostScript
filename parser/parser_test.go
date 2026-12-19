@@ -38788,3 +38788,103 @@ func TestParseLaterBOSExpansionBudgetFailurePreventsEarlierResolverSideEffects(t
 		t.Errorf("state after cached failure: Resolver calls=%v pos=%d depth=%d, want none/0/0", calls, p.pos, p.depth)
 	}
 }
+
+
+// TestParserResolverMutationOfCallerOverlappingBOSTablesDoesNotChangeLaterSnapshot
+// verifies that distinct BOS tokens retain one detached overlapping object-table
+// snapshot even when the first token's Resolver mutates the caller's backing array.
+func TestParserResolverMutationOfCallerOverlappingBOSTablesDoesNotChangeLaterSnapshot(t *testing.T) {
+	firstStart := lexer.Position{Offset: 10, Line: 1, Column: 11}
+	firstEnd := lexer.Position{Offset: 20, Line: 1, Column: 21}
+	secondStart := firstEnd
+	secondEnd := lexer.Position{Offset: 30, Line: 1, Column: 31}
+	backing := []lexer.BinaryObject{
+		{Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: 1117}},
+		{Type: 1, Value: int64(42)},
+		{Type: 1, Value: int64(84)},
+	}
+	first := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects:       backing[0:1:3],
+	}
+	second := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects:       backing[1:2:2],
+	}
+
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != 1117 {
+			t.Errorf("Resolver index = %d, want 1117", index)
+		}
+		// This record is outside the first sequence's visible length, but is
+		// visible through both its capacity tail and the second BOS table.
+		backing[1].Type = 99
+		backing[1].Value = "mutated by first Resolver"
+		return "first-bos-resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first, Start: firstStart, End: firstEnd},
+		{Kind: lexer.BinaryObjectSequence, Value: second, Start: secondStart, End: secondEnd},
+		{Kind: lexer.EOF, Start: secondEnd, End: secondEnd},
+	}, resolver)
+
+	firstSnapshot, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || firstSnapshot == nil {
+		t.Fatalf("first parser snapshot = %#v, want BOS sequence", p.tokens[0].Value)
+	}
+	secondSnapshot, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || secondSnapshot == nil {
+		t.Fatalf("second parser snapshot = %#v, want BOS sequence", p.tokens[1].Value)
+	}
+	firstCapacity := firstSnapshot.Objects[:cap(firstSnapshot.Objects)]
+	if &firstCapacity[1] != &secondSnapshot.Objects[0] {
+		t.Fatal("parser snapshot did not preserve overlapping BOS object-table identity")
+	}
+	if &firstCapacity[1] == &backing[1] {
+		t.Fatal("overlapping parser snapshot still aliases caller-owned object backing")
+	}
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want detached overlapping snapshot to remain valid", err)
+	}
+	if backing[1].Type != 99 || backing[1].Value != "mutated by first Resolver" {
+		t.Fatalf("Resolver did not mutate caller-owned shared record: %#v", backing[1])
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Program = %#v, want two BOS token nodes", program)
+	}
+	firstNode := program.Nodes[0]
+	if firstNode.Kind != ArrayNode || len(firstNode.Children) != 1 {
+		t.Fatalf("first BOS node = %#v, want one child", firstNode)
+	}
+	resolved := firstNode.Children[0]
+	if resolved.Kind != AtomNode || resolved.Token.Kind != lexer.Name ||
+		resolved.Token.Value != "first-bos-resolved" || !resolved.Executable {
+		t.Errorf("first BOS child = %#v, want resolved executable name", resolved)
+	}
+	secondNode := program.Nodes[1]
+	if secondNode.Kind != ArrayNode || len(secondNode.Children) != 1 {
+		t.Fatalf("second BOS node = %#v, want one child", secondNode)
+	}
+	later := secondNode.Children[0]
+	if later.Kind != AtomNode || later.Token.Kind != lexer.Integer || later.Token.Value != int64(42) {
+		t.Errorf("later BOS child = %#v, want original snapshotted integer 42", later)
+	}
+	if resolverCalls != 1 {
+		t.Errorf("Resolver calls = %d, want exactly one", resolverCalls)
+	}
+	if p.pos != 3 || p.depth != 0 {
+		t.Errorf("Parser state = pos %d depth %d, want 3/0", p.pos, p.depth)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
+	}
+	if resolverCalls != 1 {
+		t.Errorf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
+	}
+}
