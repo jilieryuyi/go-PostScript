@@ -30,3 +30,12 @@ Pending. Go CI #3013 run `50502816315` did not execute the baseline test step du
 - Fixed nested BOS path AST assertions to unwrap the intermediate shared array and fixed Type 3 record fixtures to use the correct byte order and envelope length.
 - Corrected shared subgraph depth fixtures and the transitive overlapping object-table views.
 - Current CI #3030 was cancelled while queued; Runner Diagnostic #2644 remains queued. A fresh successful baseline run is still required.
+
+
+## Follow-up fixes
+
+- `7208f24`: corrected the mixed composite/BOS AST walk to reach the actual executable name leaf and updated the successful cursor to include EOF.
+- `8ee3fae`: aligned the non-positive max-depth test with the actual `maximum composite nesting depth exceeded` diagnostic.
+- `2a1d0f6`: selects the final unmatched array closer in the trailing-trivia atomicity test, not the earlier balanced composite closer.
+- Additional current-main fixes from concurrent increments: shared nested BOS view-relative leaf expectations and zero-length slice capacity; resolver preflight error precedence; no resolver callbacks on lexical failure; Type 3 byte order and BOS record lengths.
+- Go CI #3036 is pending; Runner Diagnostic #2650 is queued. Mixed-newline position cases and full suite/race/fuzz/Vet remain open.
