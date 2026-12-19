@@ -17,7 +17,7 @@ Strengthen the nested delimiter ownership test so every mixed-newline mismatch a
 ## Checklist
 - [x] Inspect main, parser rollback implementation, existing nested delimiter tests, and prior CI state.
 - [x] Archive plan before implementation.
-- [ ] Add rollback and repeated-Parse assertions to the existing test.
+- [x] Add rollback and repeated-Parse assertions to the existing test.
 - [ ] Run gofmt and focused/full tests where execution is available; no unsupported pass claims.
-- [ ] Inspect CI for the test commit and record exact workflow/job state.
-- [ ] Update development plan, status, and this plan.
+- [x] Inspect CI: no workflow runs exist yet for test commit `5ec66ba5710c781af49ed8bcaf26445eeb6477ec`; prior Increment 1022 Go CI #3088 is pending with zero jobs and Runner Diagnostic #2702 is queued with one job but no logs/steps.
+- [x] Update development plan, status, and this plan.
