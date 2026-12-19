@@ -1196,3 +1196,11 @@
 
 ## CI snapshot: 50548561880
 - CI Run `50548561880` for the code commit is still `pending` with zero jobs; no runner logs or test result are available. Increment 1186 Run `50548442285` is now `completed/cancelled`, also with zero jobs. No CI pass is claimed.
+
+## Increment 1188 — Marker candidate precedence and malformed-marker skipping
+- Added a test in existing `vm/vm_test.go` proving stack position, not candidate-kind argument order, determines the nearest matching marker.
+- Included nil and unknown-kind marker entries to verify they are ignored while a valid marker is still found.
+- Verified outer-scope preservation and backing-array reference cleanup.
+- No production change and no new test file.
+- Code commit: `12455c8c6a2d12ff1b7813c73bc9b5dfd0f65ae2`.
+- Local formatting and Go tests have not been executed; CI status pending.
