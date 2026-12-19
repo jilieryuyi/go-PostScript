@@ -8428,3 +8428,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Plan: docs/plans/2026-12-19-resolver-preflight-side-effect-tests-increment-986.md.
 
 - CI follow-up: Go CI #3036 was cancelled without logs; a test-job rerun was accepted. Newest main-line code commit 8ee3fae triggered Go CI #3037 (in progress) and Runner Diagnostic #2651 (queued). No test result is available yet.
+
+### Increment 983 follow-up — additional Parser fixture corrections
+
+- [x] Corrected mixed composite/BOS AST traversal to reach the executable name leaf and successful EOF cursor.
+- [x] Corrected the default max-depth diagnostic expectation.
+- [x] Corrected trailing-trivia failure atomicity to select the final unmatched closer.
+- [x] Current main also includes view-relative BOS leaf and zero-length slice-capacity corrections, plus resolver preflight precedence and lexical-failure callback isolation from concurrent increments.
+- [ ] Mixed-newline source-position expectations and full suite/race/fuzz/Vet remain open.
+- Go CI #3036 pending; Runner Diagnostic #2650 queued.
