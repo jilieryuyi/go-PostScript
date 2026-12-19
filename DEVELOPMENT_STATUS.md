@@ -2252,3 +2252,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, fuzz execution, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
 - [x] CI checked: Go CI #2636 and Runner Diagnostic #2250 failed. Both jobs returned empty step summaries; log retrieval returned BlobNotFound, so root cause is unavailable.
 - Implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 800: cross-type cycles between []any and BOS object tables
+- [x] Plan archived before implementation at `docs/plans/2026-12-19-parser-cross-type-any-bos-cycle-increment-800.md`.
+- [ ] Add focused test to existing `parser/parser_test.go`; no new test file.
+- [ ] Validate cross-type back-reference, overlapping aliases, source detachment, and clone isolation.
+- [ ] Runtime validation and CI outcome pending; no tests claimed as run.
