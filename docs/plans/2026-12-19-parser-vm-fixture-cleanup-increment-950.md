@@ -18,9 +18,9 @@ CI #2889 (commit `155f39d`) identifies:
 
 - [x] Inspect CI #2889 formatting, test, and Vet diagnostics.
 - [x] Archive plan before implementation.
-- [ ] Correct Parser test formatting and malformed-atom token spans.
-- [ ] Correct remaining VM Vet comparison.
-- [ ] Update plan/status/log and inspect subsequent CI.
+- [x] Corrected indentation in all four targeted fuzz token factories and added zero-width End spans to both synthetic atoms in the malformed-payload test.
+- [x] Converted the remaining recovery-step expectation to uint64.
+- [x] Updated development plan/status/log; CI #2892/#2893 is running or queued for the code fixes.
 
 ## Acceptance
 
