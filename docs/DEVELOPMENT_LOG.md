@@ -6896,3 +6896,9 @@ Runtime formatting and tests remain pending because no repository execution envi
 Extended the existing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` in `parser/parser_test.go` so its four Type 3/Type 6 name records are reached through a Type 9 nested array reference. The test now asserts the outer BOS root and nested array structure while retaining resolver call-order, canonical name, unresolved descriptor, and execution-attribute assertions. This closes the gap between direct-record resolver coverage and nested AST materialization. No production code or additional test file was introduced.
 
 Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 862: BOS resolver and late-record failure recovery
+
+Extended `TestLexBOSLateRecordDecodeErrorsRollbackPayload` in `lexer/lexer_test.go` with a resolver-specific late-failure scenario. The first Type 3 system-name record resolves successfully; a later malformed boolean record then rejects the BOS sequence. The regression asserts one resolver callback occurred, the lexical error points to the BOS introducer, and the lexer remains at the payload boundary with the full payload byte-for-byte intact and no pending CR. This explicitly distinguishes lexer cursor rollback from external callback side effects, which cannot be transactionally undone. No production code or additional test file was introduced.
+
+Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
