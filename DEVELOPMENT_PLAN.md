@@ -3847,3 +3847,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go runner is exposed by the current GitHub editing connection.
 - [x] Inspect CI for corrected commit `3aa5a21fe22bbed7973675825cd2a2a1c9b65472`; no workflow run is currently returned. Do not treat missing workflow metadata as a pass.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-nested-mismatch-increment-1032.md`.
+
+
+### 2026-12-20 — Increment 1033: Source-based recovery after Form Feed nested-delimiter failure
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-formfeed-recovery-increment-1033.md`.
+- [x] Add real-source parser recovery regression with a successful prefix, malformed nested composite and Form Feed comment, followed by an independent valid Array.
+- [x] Assert tokenization, actual Form Feed byte, exact offending delimiter position, failure diagnostic, cursor/depth rollback, explicit caller-directed skip, recovered AST, and EOF.
+- [x] Correct fixture and byte-count assertion to use actual Form Feed byte `0x0c`; tests remain in existing parser test file; no production code change.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go runner is exposed by current GitHub editing connection.
+- [x] Inspect CI for corrected commit `2e093daa45cc3d18ade5bf5b813fa5b39c4c2b99`: no new workflow run returned; prior Go CI #3102 (`50514825579`) remains pending without jobs and Runner Diagnostic #2716 (`50514825549`) remains queued. No pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-formfeed-recovery-increment-1033.md`.
