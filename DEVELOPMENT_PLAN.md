@@ -870,6 +870,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the same Interpreter and ExecutionContext for a second top-level Execute; verified 99 is appended above 2.
 - [x] Verified cumulative steps advance within the configured 64-step budget and caller execution-stack identity/sentinel survive both executions.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
-- [ ] CI status pending verification.
+- [x] CI checked for test commit `b279bda36dfef4c7b08c6f805345b45babb26a77`: Go CI run `50433475999` failed and Runner Diagnostic run `50433475938` failed. Job-level details are unavailable in this result; root cause remains unconfirmed. CI failure is recorded and does not block subsequent work.
 - Plan archive: `docs/plans/2026-12-19-vm-control-flow-lifecycle-integration-increment-600.md`.
 - Test commit: `b279bda36dfef4c7b08c6f805345b45babb26a77`.
