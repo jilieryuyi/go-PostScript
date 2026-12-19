@@ -31,3 +31,9 @@ Extend Resolver failure-atomicity coverage to three token roots that all reuse t
 - Assertions cover same-index callback order, original panic payload, nil partial Program, failing-token cursor 2, depth cleanup, cached error identity, and no repeated callbacks.
 - Test commit: `eacc66f95f44665cabcc333c9436d6493f40e8f1`.
 - No production code changes and no new test file.
+
+## Post-commit CI observation
+- Go CI run `50531857206` (#3217) is pending with an empty Jobs list.
+- Runner Diagnostic run `50531857185` (#2831) is queued; validation job `155919938979` has no steps or log URL.
+- Fetching the queued job log returned `BlobNotFound`; this is unavailable runner output, not evidence of a test/source failure.
+- Focused/full tests, race, fuzz, coverage and vet remain unverified; no pass is claimed.
