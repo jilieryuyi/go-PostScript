@@ -16968,3 +16968,99 @@ func FuzzParserSequentialBOSFailureRecovery(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBOSMultiRootLateFailureAtomicity verifies that a BOS token with a
+// variable-length valid declared-root prefix followed by one malformed root
+// fails atomically without exposing a partial Program or consuming the token.
+func FuzzParserBOSMultiRootLateFailureAtomicity(f *testing.F) {
+	for _, seed := range [][]byte{
+		{1, 0, 0, 0},
+		{2, 1, 1, 0},
+		{5, 2, 2, 1},
+		{8, 3, 3, 2},
+		{13, 4, 0, 3},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 4 {
+			input = input[:4]
+		}
+		var selectors [4]byte
+		copy(selectors[:], input)
+		prefixCount := int(selectors[0]%6) + 1
+		malformedKind := selectors[1] % 4
+		position := lexer.Position{
+			Offset: int(selectors[2])*3 + 17,
+			Line:   int(selectors[3]) + 2,
+			Column: int(selectors[1]) + 5,
+		}
+
+		objects := make([]lexer.BinaryObject, 0, prefixCount+1)
+		wantValues := make([]int64, prefixCount)
+		for i := 0; i < prefixCount; i++ {
+			value := int64(selectors[(i+2)%len(selectors)])*257 + int64(i)
+			wantValues[i] = value
+			objects = append(objects, lexer.BinaryObject{Type: 1, Value: value})
+		}
+		bad := lexer.BinaryObject{}
+		wantMessage := ""
+		switch malformedKind {
+		case 0:
+			bad = lexer.BinaryObject{Type: 1, Value: "invalid late integer"}
+			wantMessage = "binary integer object has invalid payload"
+		case 1:
+			bad = lexer.BinaryObject{Type: 5, Length: 9, Value: "x"}
+			wantMessage = "binary string object has inconsistent length metadata"
+		case 2:
+			bad = lexer.BinaryObject{Type: 9, Length: 1, Value: "not an array reference"}
+			wantMessage = "invalid binary array reference"
+		case 3:
+			bad = lexer.BinaryObject{Type: 7, Value: "reserved"}
+			wantMessage = "unsupported binary object type 7"
+		}
+		objects = append(objects, bad)
+		sequence := &lexer.BinaryObjectSequence{
+			TopLevelCount: uint16(prefixCount + 1),
+			Objects:       objects,
+		}
+		originalObjects := append([]lexer.BinaryObject(nil), objects...)
+		p := New([]lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: position},
+			{Kind: lexer.EOF},
+		})
+
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after %d valid roots", program, prefixCount)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != wantMessage || syntaxErr.Position != position {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", err, wantMessage, position)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after late root failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+		if current, ok := p.current(); !ok || current.Kind != lexer.BinaryObjectSequence || current.Start != position {
+			t.Fatalf("current token after failure = %#v, %v; want original BOS token", current, ok)
+		}
+		if !reflect.DeepEqual(sequence.Objects, originalObjects) {
+			t.Fatalf("Parse() mutated caller-owned BOS objects: got %#v, want %#v", sequence.Objects, originalObjects)
+		}
+
+		cachedProgram, cachedErr := p.Parse()
+		if cachedProgram != nil || cachedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want nil Program and identical cached error %v", cachedProgram, cachedErr, err)
+		}
+		if p.pos != 0 || p.depth != 0 {
+			t.Fatalf("parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+		}
+		for i, want := range wantValues {
+			if got := sequence.Objects[i].Value; got != want {
+				t.Fatalf("caller-owned valid root %d changed to %#v, want %d", i, got, want)
+			}
+		}
+	})
+}
