@@ -13,8 +13,10 @@ Exercise crossed composite closers at multiple nesting depths and ensure the fir
 - [x] Inspect current crossed-closer tests and parser rollback expectations.
 - [x] Added `TestParseNestedFirstMismatchedCloserWinsAndRollsBack` to `parser/parser_test.go`.
 - [ ] Update development plan, status, log, and this increment plan.
-- [x] Checked Go CI #2827: formatting failed, so test execution was skipped; coverage gate, race, fuzz, and vet steps also failed. Runner Diagnostic #2441 completed with test-suite failure and 100% lexer/parser coverage-gate failure. Logs were unavailable; root cause remains undetermined.
-- [x] Normalized repeated blank lines before test functions in `parser/parser_test.go` in follow-up commit `c1d4ce4aee3ceb58953be82eef2d90a0c30caddd`; no rerun was reported for this follow-up commit.
+- [x] - [x] Retrieved workflow job logs: Go CI #2827 exposed a parser test composite-literal syntax error at `parser/parser_test.go:5184` and an independent lexer test illegal rune literal at `lexer/lexer_test.go:4718`; build also reports `BinaryObjectSequence` redeclared between `lexer/lexer.go` and `lexer/binary.go`. Runner Diagnostic #2441 confirms the same parser/lexer compile blockers; lexer coverage profile was 0.0% because package setup failed.
+- [x] Fixed the two missing trailing commas in the existing binary-object parser test composite literals; follow-up commit `9f4a9fbdccd9614fb392415302a92c118b9d76b0`.
+- [x] Normalized repeated blank lines before test functions in follow-up commit `c1d4ce4aee3ceb58953be82eef2d90a0c30caddd`.
+- [ ] No CI rerun was reported for the follow-up fixes.
 - [ ] Run Go formatting/tests only if a Go runtime is available.
 
 ## Validation
