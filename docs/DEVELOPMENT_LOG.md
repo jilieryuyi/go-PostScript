@@ -6884,3 +6884,9 @@ Runtime formatting and tests remain pending because no repository execution envi
 Extended the existing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` in `parser/parser_test.go` rather than adding another test. The BOS payload now covers a resolver hit for an executable Type 3 name, a resolver hit for a literal Type 3 name, and an unresolved Type 6 immediately evaluated name whose encoded executable bit is set. Assertions verify resolver call order and the resulting AST name kinds and execution attributes. No production code or additional test file was introduced.
 
 Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 860: resolved BOS immediately-evaluated names
+
+Extended the existing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` in `parser/parser_test.go` with a Type 6 BOS record whose system-name resolver lookup succeeds. The regression verifies that the canonical name value is retained, the AST token remains `lexer.ImmediatelyEvaluatedName`, and the AST executable flag remains false even though the record's encoded executable bit is set. Existing Type 3 hit/literal and Type 6 miss assertions remain in the same test. No production code or additional test file was introduced.
+
+Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
