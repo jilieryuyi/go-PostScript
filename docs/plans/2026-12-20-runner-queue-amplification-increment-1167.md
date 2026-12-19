@@ -9,11 +9,11 @@
 - [x] Runner Diagnostic currently triggers on every push and pull request touching Go/workflow files, while the canonical Go CI already runs automatically.
 
 ## Plan
-- [ ] Change Runner Diagnostic to manual dispatch only, retaining it as an on-demand runner-pool diagnostic.
-- [ ] Keep canonical Go CI automatic on push/PR and preserve all test, race, fuzz, vet, and 100.0% coverage gates.
-- [ ] Verify workflow YAML and trigger configuration after commit.
+- [x] Changed Runner Diagnostic to manual dispatch only, retaining it as an on-demand runner-pool diagnostic.
+- [x] Kept canonical Go CI automatic on push/PR; its tests, race, fuzz, vet, and 100.0% coverage gates are unchanged.
+- [x] Re-read the committed workflow and verified `workflow_dispatch` is its only trigger.
 - [ ] Recheck Actions queue counts and latest run states.
-- [ ] Record evidence and status in development docs.
+- [x] Recorded the queue evidence and mitigation in the development docs.
 
 ## Rationale
 The diagnostic workflow duplicates automatic execution triggers already covered by canonical Go CI. Under sustained runner starvation, each development push adds another queued diagnostic run. Making the auxiliary diagnostic opt-in prevents further queue amplification while preserving the ability to dispatch it manually when needed.
