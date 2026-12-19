@@ -4065,6 +4065,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect Go CI #3155 diagnostics and confirm `Lexer.All()` returns EOF after successful tokens.
 - [x] Trace the two big-endian 32-bit fixed-point boundary cases to three-byte payload fixtures, although representation 137 requires four payload bytes.
 - [x] Archive `docs/plans/2026-12-20-lexer-fixed-point-and-homogeneous-eof-fixtures-increment-1066.md`.
-- [ ] Correct fixed-point payload widths and EOF assertions in existing `lexer/lexer_test.go`.
-- [ ] Correct homogeneous-array boundary and zero-length/trailing-token EOF assertions in the same test file.
+- [x] Corrected both truncated 32-bit big-endian fixed-point fixtures and updated fixed-point boundary assertions to require the value token followed by EOF in existing `lexer/lexer_test.go`.
+- [x] Updated homogeneous-array boundary assertions to require array plus EOF, and zero-length/trailing-token coverage to require array, integer 7, plus EOF in the same test file.
 - [ ] Verify focused/full Lexer tests on CI.
