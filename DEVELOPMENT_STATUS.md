@@ -3961,3 +3961,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] gofmt and focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no local Go execution runner is exposed by the current GitHub editing connection.
 - CI for test commit `61abcee6131b886c7febdb50284ce29583110991`: Go CI #3108 (`50515848419`) is pending; Runner Diagnostic #2722 (`50515848405`) is queued with its validation job queued. No execution logs are available and no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-public-failure-boundary-increment-1035.md`.
+
+
+## Increment 1036 — Parse preflight versus runtime failure cursor boundary
+- [x] Added table-driven `TestParseFailureAfterValidRootsDistinguishesPreflightAndRuntimeCursor` in existing `parser/parser_test.go`.
+- [x] Covered declared Illegal token and malformed Integer payload as runtime failures after a valid Integer and Array, plus an unknown token kind as a whole-stream preflight failure after those same valid roots.
+- [x] Asserted nil partial Program, exact offending token position, cursor 4 for runtime failures versus cursor 0 for preflight failure, depth zero, and stable cached error identity/state on repeated public `Parse()`.
+- [x] No production code changes and no new test file.
+- [ ] gofmt and focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no local Go execution runner is exposed by the current GitHub editing connection.
+- CI for test commit `694fb36f0b199efb3af4307dbcd953aa967517fb`: Go CI #3110 (`50516161204`) is pending; Runner Diagnostic #2724 (`50516161195`) is queued with its validation job queued. No execution logs are available and no pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-preflight-runtime-cursor-increment-1036.md`.
