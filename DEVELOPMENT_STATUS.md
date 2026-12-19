@@ -3434,3 +3434,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt/tests not executed.
 - Parser fix: `a2046dcb6eef2c41e2d4170d3943c730b775cf95`.
 - Plan: `docs/plans/2026-12-19-parser-test-compilation-and-format-repair-increment-937.md`.
+
+
+## 2026-12-19 — Increment 938: CI formatting and package compile repair
+
+- [x] Fixed VM/Object test compilation blockers.
+- [x] Confirmed repository Go files are gofmt-clean; temporary formatting workflow removed.
+- [x] Go CI #2869 formatting gate passed.
+- [ ] Package tests, race, and 100% coverage gates still fail; semantic issues remain.
+- [ ] Go CI #2870 pending.
+- Plan: `docs/plans/2026-12-19-ci-formatting-and-package-compile-repair-increment-938.md`.
