@@ -5611,3 +5611,4 @@
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-lexer-homogeneous-array-error-recovery-increment-618.md`.
 - Test commit: `c740cfd78110d6bc25ce6c2d47adcede2b9d2b7c`.
+- [x] CI runs `50436871744` (Go CI) and `50436871771` (Runner Diagnostic) were queued at inspection; both jobs remained queued. Local gofmt/tests were not run; no test-pass claim.
