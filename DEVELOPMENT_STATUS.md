@@ -4528,4 +4528,4 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 计划归档提交：`6fcf345d94b263cac8f492e6d0865d85301d4269`。
 - 测试提交：`77ae08cf2962cfcd63e213c21e2baffc95e5d50e`。
 - [ ] 尚未取得本轮实际 Go 测试执行结果；不标记测试通过。
-- 基线 Go CI #3193（run `50527409256`）检查时 pending 且无 jobs；Runner Diagnostic #2807（run `50527409265`）仍 queued，validation job 未分配 Runner。
+- 最新 Go CI #3194（run `50527630357`）pending，当前无 jobs；Runner Diagnostic #2808（run `50527630395`）queued，validation job `155906725659` 尚未分配 Runner。
