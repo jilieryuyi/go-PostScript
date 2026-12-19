@@ -23,7 +23,11 @@ Runner Diagnostic #2525 for the EOF follow-up:
 - [x] Archive this plan before implementation.
 - [x] Changed dictionary-root fixture construction to append the literal name and integer sequentially, avoiding duplicate source positions and reaching the mismatched-closer branch.
 - [x] Changed the deliberately missing-EOF case to expect prevalidation's missing-EOF diagnostic at the final token End with cursor zero.
-- [ ] Update plan/status/log and inspect fresh CI.
+- [x] Recorded the first CI finding: `wantCursor` was introduced but the two cursor assertions still referenced `failureStart`; corrected both assertions in follow-up commit `3997c7c`.
+
+## Validation note
+
+Go CI #2912 / Runner Diagnostic #2526 exposed a compile error (`wantCursor` declared but unused), so that run does not validate the fixture behavior. Follow-up commit `3997c7c` wires both immediate and cached rollback assertions to `wantCursor`; fresh CI is pending.
 
 ## Acceptance
 
