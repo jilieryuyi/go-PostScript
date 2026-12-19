@@ -3918,3 +3918,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record actual status.
 - Plan archive commit: `fe4d3bd19450d71bad8bbf401a00133abb54c5e2`.
+
+
+### 2026-12-20 — Increment 1040: safe formatting of arbitrary Resolver panic values
+- [x] Inspect `ResolverPanicError.Error()` and existing panic-value preservation tests.
+- [x] Archive `docs/plans/2026-12-20-parser-safe-resolver-panic-error-format-increment-1040.md` before implementation.
+- [ ] Avoid invoking arbitrary `String()` / `Error()` methods while formatting recovered panic values.
+- [ ] Add hostile-Stringer regression coverage to existing `parser/parser_test.go`; no new test file.
+- [ ] Verify panic value identity is preserved and repeated Error() calls are safe.
+- [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
+- [ ] Inspect CI jobs/logs and record actual status.
+- Plan archive commit: `e65bd6d02ada89cf17ee6587a8f3b55d3fa01c6e`.
