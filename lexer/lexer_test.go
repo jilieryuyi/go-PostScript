@@ -10588,3 +10588,88 @@ func TestLexBOSNonMonotonicCharacterDataOffsets(t *testing.T) {
 	}
 }
 
+func TestLexBOSMultipleEmptyValuesWithPopulatedCharacterData(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// The first three records carry no character data. Their offsets
+			// must not move the record/data boundary or constrain the later
+			// non-empty name and string records.
+			payload := bosObject(5, 0, 0xffffffff, encoding.little)
+			payload = append(payload, bosObject(5, 0, 1, encoding.little)...)
+			payload = append(payload, bosObject(9, 0, 0xfffffffe, encoding.little)...)
+			payload = append(payload, bosObject(3, 2, 40, encoding.little)...)
+			payload = append(payload, bosObject(5, 3, 42, encoding.little)...)
+			payload = append(payload, []byte("abcde")...)
+
+			source := bosNormal(encoding.tokenType, 5, payload, encoding.little)
+			allTokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("All() mixed empty/populated values: %v", err)
+			}
+			if len(allTokens) != 2 || allTokens[0].Kind != BinaryObjectSequence || allTokens[1].Kind != EOF {
+				t.Fatalf("All() tokens = %#v, want BOS followed by EOF", allTokens)
+			}
+
+			seq, ok := allTokens[0].Value.(*BinaryObjectSequence)
+			if !ok {
+				t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", allTokens[0].Value)
+			}
+			if len(seq.Objects) != 5 || seq.TopLevelCount != 5 {
+				t.Fatalf("object counts = records %d, top-level %d; want 5 and 5", len(seq.Objects), seq.TopLevelCount)
+			}
+			if seq.Objects[0].Value != "" || seq.Objects[1].Value != "" {
+				t.Errorf("empty strings = %#v and %#v; want empty strings", seq.Objects[0].Value, seq.Objects[1].Value)
+			}
+			if got, ok := seq.Objects[2].Value.(BinaryArrayReference); !ok || got != (BinaryArrayReference{}) {
+				t.Errorf("empty array = %#v, want zero-value BinaryArrayReference", seq.Objects[2].Value)
+			}
+			if seq.Objects[3].Value != "ab" || seq.Objects[4].Value != "cde" {
+				t.Errorf("populated values = %#v and %#v, want ab and cde", seq.Objects[3].Value, seq.Objects[4].Value)
+			}
+			if allTokens[0].Start.Offset != 0 || allTokens[0].End.Offset != len(source) ||
+				allTokens[1].Start.Offset != len(source) {
+				t.Errorf("All() token boundaries = BOS %d..%d, EOF %d; want 0..%d and %d",
+					allTokens[0].Start.Offset, allTokens[0].End.Offset, allTokens[1].Start.Offset, len(source), len(source))
+			}
+
+			lexer := New(source)
+			bosToken, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("first Next(): %v", err)
+			}
+			nextEOF, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("second Next(): %v", err)
+			}
+			if bosToken.Kind != allTokens[0].Kind || bosToken.Start != allTokens[0].Start ||
+				bosToken.End != allTokens[0].End {
+				t.Errorf("Next() BOS token boundaries differ from All(): %#v vs %#v", bosToken, allTokens[0])
+			}
+			nextSeq, ok := bosToken.Value.(*BinaryObjectSequence)
+			if !ok || len(nextSeq.Objects) != len(seq.Objects) {
+				t.Fatalf("Next() BOS object sequence = %#v, want %d objects", bosToken.Value, len(seq.Objects))
+			}
+			for i := range seq.Objects {
+				if nextSeq.Objects[i].Type != seq.Objects[i].Type ||
+					nextSeq.Objects[i].Length != seq.Objects[i].Length ||
+					fmt.Sprint(nextSeq.Objects[i].Value) != fmt.Sprint(seq.Objects[i].Value) {
+					t.Errorf("object %d differs between All() and Next(): %#v vs %#v",
+						i, seq.Objects[i], nextSeq.Objects[i])
+				}
+			}
+			if nextEOF.Kind != EOF || nextEOF.Start.Offset != allTokens[1].Start.Offset {
+				t.Errorf("Next() EOF = %#v, want EOF at offset %d", nextEOF, allTokens[1].Start.Offset)
+			}
+		})
+	}
+}
+
