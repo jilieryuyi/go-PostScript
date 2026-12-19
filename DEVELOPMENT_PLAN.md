@@ -3332,3 +3332,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local gofmt/test execution not performed.
 - Parser fix: `a2046dcb6eef2c41e2d4170d3943c730b775cf95`.
 - Plan: `docs/plans/2026-12-19-parser-test-compilation-and-format-repair-increment-937.md`.
+
+
+## 2026-12-19 — Increment 938: CI formatting and package compile repair
+
+- [x] Fixed VM and Object test compile blockers.
+- [x] Verified repository-wide gofmt through a temporary one-shot workflow; no formatting changes remained.
+- [x] Removed the temporary workflow.
+- [x] Go CI #2869 formatting gate passes.
+- [ ] Full tests, race, and 100% lexer/parser coverage still fail; no pass claim.
+- [ ] Go CI #2870 pending.
+- Fix commits: `623d14545d213468b0f7cd7aeddb6c1c66759b13`, `23abe4219b73da7e9bcef641c970dd8e06144932`.
+- Plan: `docs/plans/2026-12-19-ci-formatting-and-package-compile-repair-increment-938.md`.
