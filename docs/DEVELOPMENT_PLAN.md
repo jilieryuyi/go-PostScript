@@ -5844,3 +5844,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Assert undefined object codes are rejected.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; runtime validation remains pending.
 - [x] Push workflow lookup for implementation commit `c37bc01001cdd2f04bfbb91a3806ffa9dd1b5e6f` returned no runs.
+
+ 
+### Increment 842 — BOS name/string reference boundary fuzzing
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-bos-name-string-boundaries-increment-842.md`.
+- [x] Add `FuzzBOSNameAndStringReferenceBoundaries` to the existing `lexer/lexer_test.go`.
+- [x] Cover name, immediately evaluated name, and string object references.
+- [x] Cover empty strings, reserved zero-length names, and system-name index encoding.
+- [x] Seed shared/overlapping ranges, exact-end references, unaligned offsets, and out-of-range/overflow candidates.
+- [x] Verify exact referenced bytes and encoded system-name index semantics for successful decodes.
+- [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; runtime validation remains pending.
+- [x] Push workflow lookup for implementation commit `bc5aa5f5c6e7edc667dc400d1e6705f136898ea4` returned no runs.
