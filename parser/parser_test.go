@@ -3,6 +3,7 @@ package parser
 import (
 	"encoding/binary"
 	"fmt"
+	"math"
 	"reflect"
 	"sort"
 	"strings"
@@ -26363,6 +26364,96 @@ func TestParseSourceEveryRadixDigitValue(t *testing.T) {
 		multiDigit := fmt.Sprintf("%d#%c0", base, digit(base-1, false))
 		t.Run(fmt.Sprintf("base-%02d/multi-digit", base), func(t *testing.T) {
 			assertInteger(multiDigit, int64((base-1)*base))
+		})
+	}
+}
+
+
+// TestParserRejectsNonFiniteRealPayloads keeps the public token, BOS, and
+// homogeneous-array entry paths aligned with PostScript's finite real domain.
+func TestParserRejectsNonFiniteRealPayloads(t *testing.T) {
+	nonFinite := []struct {
+		name  string
+		value float64
+	}{
+		{name: "NaN", value: math.NaN()},
+		{name: "positive infinity", value: math.Inf(1)},
+		{name: "negative infinity", value: math.Inf(-1)},
+	}
+	for _, tt := range nonFinite {
+		t.Run("ASCII real/"+tt.name, func(t *testing.T) {
+			position := lexer.Position{Offset: 7, Line: 2, Column: 3}
+			tokens := []lexer.Token{
+				{Kind: lexer.Real, Value: tt.value, Start: position},
+				{Kind: lexer.EOF, Start: position},
+			}
+			program, err := New(tokens).Parse()
+			if program != nil {
+				t.Fatalf("program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != "invalid real token payload: non-finite float64" || syntaxErr.Position != position {
+				t.Fatalf("error = %+v, want non-finite real at %+v", syntaxErr, position)
+			}
+		})
+		t.Run("BOS real/"+tt.name, func(t *testing.T) {
+			position := lexer.Position{Offset: 11, Line: 3, Column: 2}
+			sequence := &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects:       []lexer.BinaryObject{{Type: 2, Value: tt.value}},
+			}
+			tokens := []lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: position},
+				{Kind: lexer.EOF, Start: position, End: position},
+			}
+			program, err := New(tokens).Parse()
+			if program != nil {
+				t.Fatalf("program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != "binary real object has non-finite payload" || syntaxErr.Position != position {
+				t.Fatalf("error = %+v, want non-finite BOS real at %+v", syntaxErr, position)
+			}
+		})
+		t.Run("homogeneous real/"+tt.name, func(t *testing.T) {
+			position := lexer.Position{Offset: 17, Line: 4, Column: 6}
+			tokens := []lexer.Token{
+				{Kind: lexer.HomogeneousNumberArray, Value: []any{tt.value}, Start: position, End: position},
+				{Kind: lexer.EOF, Start: position, End: position},
+			}
+			program, err := New(tokens).Parse()
+			if program != nil {
+				t.Fatalf("program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != "invalid homogeneous number array element: non-finite real" || syntaxErr.Position != position {
+				t.Fatalf("error = %+v, want non-finite homogeneous real at %+v", syntaxErr, position)
+			}
+		})
+	}
+
+	for _, value := range []float64{0, math.MaxFloat64, math.SmallestNonzeroFloat64, -math.SmallestNonzeroFloat64} {
+		t.Run(fmt.Sprintf("finite real %.17g", value), func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: lexer.Real, Value: value},
+				{Kind: lexer.EOF},
+			}
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("finite real %v rejected: %v", value, err)
+			}
+			if len(program.Nodes) != 1 || program.Nodes[0].Token.Value != value {
+				t.Fatalf("program = %#v, want finite real %v", program, value)
+			}
 		})
 	}
 }
