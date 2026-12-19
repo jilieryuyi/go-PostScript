@@ -6745,7 +6745,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无生产代码修改，无新增测试文件。
 - [x] 增量计划已归档：`docs/plans/2026-12-19-shared-bos-array-range-isolation-fuzz-increment-680.md`。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
-- [x] Push workflow 查询未返回运行记录；CI 不阻塞开发。
+- [x] Go CI run 2487 的 test job 失败；日志接口返回 404，失败原因未知。Runner Diagnostic run 2101 查询时处于 queued；CI 失败不阻塞开发。
 - 测试提交：`751304409bc13897420e247107f454ffacaca241`。
 
 
