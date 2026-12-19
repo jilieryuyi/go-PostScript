@@ -6215,3 +6215,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI runs 50419610852 (Go CI) and 50419610853 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-stack-lookup-barriers-increment-533.md.
 - Test commit: f14146859cbcbdb2518d8bfec0a9ce5cc7f034c3.
+
+
+## Increment 534 — dictionary put capacity and replacement atomicity
+- [x] Added TestDictionaryPutCapacityReplacementAndFailureAreAtomic to vm/vm_test.go.
+- [x] Existing-key replacement succeeds at full capacity while retaining insertion order and dictionary length.
+- [x] New-key insertion fails at full capacity while preserving all operands and dictionary entries/order.
+- [x] A subsequent replacement succeeds after the failed insertion.
+- [x] Existing store-capacity, where-overflow, and load-failure tests reused; no duplicate tests.
+- [x] No production changes or additional test files.
+- [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
+- [ ] CI runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) were queued at last check.
+- Plan: docs/plans/2026-12-19-dictionary-put-capacity-atomicity-increment-534.md.
+- Test commit: ec878ded66dbcb1077a515ab747f7c2782e0b3f7.
