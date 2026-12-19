@@ -698,3 +698,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked for test commit `f7ce056eec554e154eacd717b469af1db7b9888c`: Go CI run `50432649245` completed with `failure`; its job log endpoint returned BlobNotFound, so the underlying failure cause is unavailable. Runner Diagnostic run `50432649165` was still in progress at check time. CI failure is recorded and does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-budget-exhaustion-cleanup-increment-594.md`.
 - Test commit: `f7ce056eec554e154eacd717b469af1db7b9888c`.
+
+
+## Increment 595 — Repeat continuation marker budget exhaustion
+- [x] Added `TestRepeatContinuationMarkerBudgetExhaustionDoesNotStartNextIteration` to existing `vm/vm_test.go`; no new test file.
+- [x] Three-iteration Repeat uses a five-step budget: setup plus both body literals consume all five steps, so the continuation marker cannot schedule the next iteration.
+- [x] Verified exactly two first-iteration values remain; no later iteration side effects occur.
+- [x] Verified execution stack and backing references are cleared, caller execution stack identity/sentinel are restored, and the interpreter's exhausted-budget reuse is clean.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
+- Plan archive: `docs/plans/2026-12-19-vm-repeat-marker-budget-exhaustion-increment-595.md`.
+- Test commit: `66002e8ef2b94885140c1761ca8eedcc6878accf`.
