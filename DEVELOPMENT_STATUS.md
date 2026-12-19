@@ -5572,3 +5572,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Numeric exponent grammar and the reviewed ASCII85 boundaries are consistent with the PLRM reference checked; existing Lexer tests already cover these cases.
 - No source change was justified by the audit.
 - CI runs remain Queued without runner steps or logs; test, race, fuzz, vet, and 100.0% coverage are not verified.
+
+## Increment 1178 — Parser boundary review
+- Composite/dictionary delimiter, EOF, depth, and rollback paths reviewed.
+- BOS reference graphs, range bounds, cycle/depth handling, and expansion-budget rollback reviewed.
+- Existing Parser test matrix covers these cases; no concrete defect found by static inspection.
+- Actions remain queued without runner logs; tests and 100.0% coverage remain unverified.
