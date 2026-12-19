@@ -288,3 +288,6 @@
 - Corrected increment 1075 documentation to avoid overstating newly added coverage.
 - Source commit: `d54d7ac6b5b265a3008b7235c7dccaa69d1760f6`.
 - Test execution remains pending; no successful test claim is made.
+
+- Increment 1077 post-cleanup verification: one original nil-SyntaxError Error() regression test remains. Go CI run `50525013431` is pending without jobs; diagnostic run `50525013482` has a queued validation job and no logs. Tests remain unverified.
+- Reviewed Parser dispatch, composite/dictionary paths, and token-stream preflight for the next coverage increment; no new production defect was established during this pass.
