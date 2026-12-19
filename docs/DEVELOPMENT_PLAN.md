@@ -4778,3 +4778,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Check CI for test commit e94ac09fc2beed08563ac4c6644cf70ec48de820: Go CI Run 50418247955 and Runner Diagnostic Run 50418247998 failed; jobs exposed empty step lists, root cause unknown.
 - Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
 - Test commit: e94ac09fc2beed08563ac4c6644cf70ec48de820.
+
+
+### Increment 530 — composite access isolation across nested references
+- [x] Inspect operator access restriction behavior and existing nested composite alias coverage.
+- [x] Add grouped VM test proving owner ReadOnly does not cascade to nested array/string/dictionary values.
+- [x] Prove owner NoAccess blocks new get calls without invalidating previously acquired nested aliases.
+- [x] Prove restricting an array, string, or child dictionary through one alias is enforced through other aliases.
+- [x] Assert failed writes preserve operand references/order and nested object contents.
+- [x] Keep tests in existing vm/vm_test.go; no new test file and no production changes.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
+- [ ] Recheck CI after queued runs 50418581850 (Go CI) and 50418581896 (Runner Diagnostic).
+- Plan: docs/plans/2026-12-19-composite-access-isolation-increment-530.md.
+- Test commit: 3668a5b002830bc25879268feef1fa512a614789.
