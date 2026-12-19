@@ -14190,3 +14190,111 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 		})
 	}
 }
+
+
+// TestDictionaryCopyAliasAndExactCapacityMergeBoundaries covers self-copy,
+// full-capacity replacement-only merges, and capacity failure after an
+// overlapping key has already been considered by the merge algorithm.
+func TestDictionaryCopyAliasAndExactCapacityMergeBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	key := func(name string) object.Object {
+		return object.Object{Kind: object.LiteralNameKind, Value: name}
+	}
+	value := func(n int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: n}
+	}
+	assertEntry := func(t *testing.T, dictionary *object.Dictionary, k object.Object, want int64) {
+		t.Helper()
+		got, found, err := dictionary.Get(k)
+		if err != nil || !found || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("dictionary[%v] = %#v found=%v err=%v; want %d", k.Value, got, found, err, want)
+		}
+	}
+
+	t.Run("same dictionary through two aliases", func(t *testing.T) {
+		dictionary, err := object.NewDictionary(3)
+		if err != nil { t.Fatal(err) }
+		firstKey, secondKey := key("first"), key("second")
+		if err := dictionary.Put(firstKey, value(1)); err != nil { t.Fatal(err) }
+		if err := dictionary.Put(secondKey, value(2)); err != nil { t.Fatal(err) }
+		beforeEntries := dictionary.Entries()
+		aliasA := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+		aliasB := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+		ctx, err := NewExecutionContext(4, 2, 30)
+		if err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(aliasA); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(aliasB); err != nil { t.Fatal(err) }
+
+		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("self copy: %v", err) }
+		if ctx.OperandStack.Len() != 1 { t.Fatalf("self copy left %d operands; want one result", ctx.OperandStack.Len()) }
+		result, err := ctx.OperandStack.Pop()
+		if err != nil || result.Value != dictionary { t.Fatalf("self copy result = %#v err=%v; want same dictionary", result, err) }
+		if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) {
+			t.Fatalf("self copy changed entries/order: before=%#v after=%#v", beforeEntries, dictionary.Entries())
+		}
+	})
+
+	t.Run("full destination replacement-only merge", func(t *testing.T) {
+		source, err := object.NewDictionary(2)
+		if err != nil { t.Fatal(err) }
+		destination, err := object.NewDictionary(2)
+		if err != nil { t.Fatal(err) }
+		sharedKey, keepKey := key("shared"), key("destination-only")
+		if err := source.Put(sharedKey, value(20)); err != nil { t.Fatal(err) }
+		if err := source.Put(keepKey, value(30)); err != nil { t.Fatal(err) }
+		if err := destination.Put(sharedKey, value(10)); err != nil { t.Fatal(err) }
+		if err := destination.Put(keepKey, value(7)); err != nil { t.Fatal(err) }
+		beforeOrder := destination.Entries()
+		ctx, err := NewExecutionContext(4, 2, 30)
+		if err != nil { t.Fatal(err) }
+		sourceOperand := object.Object{Kind: object.DictionaryKind, Value: source}
+		destinationOperand := object.Object{Kind: object.DictionaryKind, Value: destination}
+		if err := ctx.OperandStack.Push(sourceOperand); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(destinationOperand); err != nil { t.Fatal(err) }
+
+		if err := registry.Execute("copy", ctx); err != nil { t.Fatalf("replacement-only copy at capacity: %v", err) }
+		if ctx.OperandStack.Len() != 1 { t.Fatalf("copy left %d operands; want one result", ctx.OperandStack.Len()) }
+		result, err := ctx.OperandStack.Pop()
+		if err != nil || result.Value != destination { t.Fatalf("copy result = %#v err=%v; want destination", result, err) }
+		entries := destination.Entries()
+		if len(entries) != 2 || !reflect.DeepEqual([]object.Object{entries[0].Key, entries[1].Key}, []object.Object{beforeOrder[0].Key, beforeOrder[1].Key}) {
+			t.Fatalf("replacement-only copy changed insertion order: before=%#v after=%#v", beforeOrder, entries)
+		}
+		assertEntry(t, destination, sharedKey, 20)
+		assertEntry(t, destination, keepKey, 30)
+		if destination.Len() != destination.Capacity() { t.Fatalf("destination len/capacity = %d/%d; want full capacity", destination.Len(), destination.Capacity()) }
+	})
+
+	t.Run("new key over capacity is atomic", func(t *testing.T) {
+		source, err := object.NewDictionary(2)
+		if err != nil { t.Fatal(err) }
+		destination, err := object.NewDictionary(2)
+		if err != nil { t.Fatal(err) }
+		sharedKey, destinationOnlyKey, sourceOnlyKey := key("shared"), key("destination-only"), key("source-only")
+		if err := source.Put(sharedKey, value(99)); err != nil { t.Fatal(err) }
+		if err := source.Put(sourceOnlyKey, value(3)); err != nil { t.Fatal(err) }
+		if err := destination.Put(sharedKey, value(1)); err != nil { t.Fatal(err) }
+		if err := destination.Put(destinationOnlyKey, value(2)); err != nil { t.Fatal(err) }
+		beforeEntries := destination.Entries()
+		sourceOperand := object.Object{Kind: object.DictionaryKind, Value: source}
+		destinationOperand := object.Object{Kind: object.DictionaryKind, Value: destination}
+		ctx, err := NewExecutionContext(4, 2, 30)
+		if err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(sourceOperand); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(destinationOperand); err != nil { t.Fatal(err) }
+		beforeOperands := append([]object.Object(nil), ctx.OperandStack.values...)
+
+		if err := registry.Execute("copy", ctx); err == nil { t.Fatal("copy unexpectedly succeeded with a new key beyond capacity") }
+		if !reflect.DeepEqual(ctx.OperandStack.values, beforeOperands) {
+			t.Fatalf("failed copy changed operand references/order: before=%#v after=%#v", beforeOperands, ctx.OperandStack.values)
+		}
+		if !reflect.DeepEqual(destination.Entries(), beforeEntries) {
+			t.Fatalf("failed copy partially changed entries/order: before=%#v after=%#v", beforeEntries, destination.Entries())
+		}
+		assertEntry(t, destination, sharedKey, 1)
+		assertEntry(t, destination, destinationOnlyKey, 2)
+		if _, found, err := destination.Get(sourceOnlyKey); err != nil || found {
+			t.Fatalf("source-only key appeared after failed copy: found=%v err=%v", found, err)
+		}
+	})
+}
