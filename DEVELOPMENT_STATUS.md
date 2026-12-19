@@ -3570,3 +3570,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 - [x] Removed unused Parser fuzz variable flagged by Vet.
 - [ ] CI pending for latest code commit `298f917`.
+
+
+## 2026-12-19 — Increment 959
+
+- [x] BOS nested source positions, deep BOS level offsets, and reference diagnostic expectations corrected.
+- [ ] CI pending for latest code commit `9591c4d`.
