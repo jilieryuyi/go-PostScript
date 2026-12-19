@@ -12,8 +12,8 @@
 ## Checklist
 
 - [x] Archive plan before implementation.
-- [ ] Add shared-subgraph graph regression in existing parser test file.
-- [ ] Review alias identity through both BOS paths and cycle closure.
-- [ ] Run formatting and Go validation when a runnable source checkout is available.
-- [ ] Record CI outcome and update plan/status.
-- [ ] Mark implementation complete separately from runtime validation.
+- [x] Add shared-subgraph graph regression in existing parser test file.
+- [x] Review alias identity through both BOS paths and cycle closure.
+- [ ] Run formatting and Go validation; repository source is not checked out in the local runtime, so runtime validation remains pending.
+- [x] Record CI outcome and update plan/status; no push workflow run was returned for test commit `9744651`.
+- [x] Mark implementation complete separately from runtime validation.
