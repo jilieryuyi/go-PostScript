@@ -4989,3 +4989,11 @@
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-explicit-operator-error-dictionary-rollback-increment-516.md`.
 - Increment 516 CI: Go CI Run 50414940859 and Runner Diagnostic Run 50414940886 both failed. Both job records expose `steps=null`; root cause unknown. CI failure does not block independent development.
+
+## 2026-12-19 — Increment 517: combined stack mutation on explicit operator error
+- Added `TestExecuteOperatorErrorRestoresReplacedOperandStackAndDictionaryEntries` to the existing `vm/vm_test.go`.
+- The operator pushes onto the original operand stack, pops the current dictionary, replaces the operand-stack pointer, then returns a sentinel error.
+- The regression checks error identity/context, restoration of stack pointers, dictionary-entry rollback, permanent dictionary metadata, execution-stack cleanup, and interpreter reuse.
+- It also records the current non-transactional operand-content behavior: a push to the original operand stack remains after failure; pointer restoration is not content rollback.
+- No production change and no additional test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
+- Plan: `docs/plans/2026-12-19-interpreter-combined-stack-error-recovery-increment-517.md`.
