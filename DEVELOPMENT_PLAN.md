@@ -852,9 +852,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-19 — Increment 599: mixed Repeat/Stopped/Loop exhaustion cleanup
-- [ ] Add a focused test to `vm/vm_test.go` with outer Repeat, middle Stopped, and inner Loop scopes active together.
-- [ ] Exhaust the budget at the inner Loop continuation marker after one complete body iteration.
-- [ ] Verify exact budget, single accumulator side effect, absence of boolean/outer-loop effects, full marker cleanup, caller stack restoration, and exhausted-context reuse.
-- [ ] Run Go formatting/tests when available; record unexecuted validation honestly.
-- [ ] Record CI independently.
+- [x] Added `TestMixedRepeatStoppedLoopBudgetExhaustionClearsAllScopes` to existing `vm/vm_test.go`; no additional test file.
+- [x] The test nests outer two-iteration Repeat, middle Stopped, and inner infinite Loop with an accumulator side effect.
+- [x] A 13-step budget is asserted to complete exactly one inner integer-add body before the inner Loop continuation boundary exhausts.
+- [x] Verified `ErrExecutionLimit`, exact steps, zero remaining budget, and accumulator value 1 without a Stopped boolean or outer Repeat continuation.
+- [x] Verified private execution stack/backing slots are cleared, caller stack identity/sentinel are restored, and exhausted-context reuse is rejected without further side effects.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
 - Plan archive: `docs/plans/2026-12-19-vm-mixed-repeat-stopped-loop-exhaustion-increment-599.md`.
+- Test commit: `7b790541f433424a8853a5a64750a7fcc1360024`.
