@@ -4398,3 +4398,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 本轮 Actions：Go CI run `50525511094` pending、暂无 jobs；Runner Diagnostic run `50525511207` 的 validation job `155900143370` queued、暂无日志。尚无实际测试结果。
 - Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525511094
 - Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525511207
+
+
+## Increment 1080 — 未知 Token Kind 的 Resolver 预检隔离
+- **状态：回归测试已提交；CI 执行结果待确认**
+- [x] 新增 `TestParseUnknownTokenKindPreflightPreventsEarlierResolverSideEffects`。
+- [x] 覆盖前置 EncodedName + 后置未知 Token Kind，验证错误消息及位置准确。
+- [x] 验证 Resolver 调用次数为 0、Parser cursor/depth 不变、重复 Parse 返回缓存错误。
+- [x] 测试仍集中在 `parser/parser_test.go`，未新增测试文件；现有预检实现已满足契约，因此没有生产代码改动。
+- 测试提交：`398142ec885319d6cc10addf115efa66c94ab7c5`。
+- [ ] 尚未取得实际 Go 测试执行日志，不标记通过。
