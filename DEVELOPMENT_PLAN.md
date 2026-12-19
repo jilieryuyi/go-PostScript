@@ -5509,3 +5509,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify focused coverage workflow is manual-dispatch only; current GitHub connection exposes no workflow-dispatch action.
 - [ ] Manually dispatch a workflow from GitHub Actions or restore runner/local execution; collect real tests and coverage profiles.
 - Status: no source/test changes; no test-pass or coverage claim. Do not create speculative commits just to enqueue another run.
+
+
+### 2026-12-20 — Increment 1204: current-main Lexer/Parser test compile repairs
+- [x] Archive `docs/plans/2026-12-20-lexer-test-fixture-compile-fix-increment-1204.md`.
+- [x] Fix Lexer resolver fixture's missing fourth positional field by supplying index 0 in `lexer/lexer_test.go`.
+- [x] Fix Parser shared-BOS fixture's missing trailing comma after the nested object slice in `parser/parser_test.go`.
+- [x] Keep tests grouped in their existing module files; no new test files.
+- [x] Push current-main test fixes; Go CI #3301 (`50551556109`) targets the exact fixed SHA but remains Pending with zero jobs.
+- [ ] Confirm compilation and full tests with fresh CI logs; obtain actual Lexer/Parser coverprofiles and preserve 100.0% gates.
+- Status: two source-level test compilation defects corrected; execution remains unverified due Actions backlog.
