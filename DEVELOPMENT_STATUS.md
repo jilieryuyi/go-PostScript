@@ -6056,3 +6056,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] Current Go CI #3332 targets test commit `6aad957c00879aa818bb8a689aa5837980692d62`.
 - [ ] Verify gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, three fuzz targets, and vet.
 - Status: implementation committed; runner validation pending.
+
+
+## Increment 1230 — PostScript round tie semantics
+- [x] Archived plan: `docs/plans/2026-12-20-vm-round-tie-semantics-increment-1230.md`.
+- [x] Confirmed current real-number implementation uses Go `math.Round`, which rounds negative ties away from zero and conflicts with PostScript.
+- [ ] Implement PostScript tie rule and add grouped regression tests.
+- [ ] Verify CI and all quality gates.
+- Status: planned; implementation pending.
