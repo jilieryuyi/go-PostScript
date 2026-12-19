@@ -1,10 +1,10 @@
 # Increment 978 — close Parser 100% statement coverage gaps
 
-- [ ] Add one consolidated Parser boundary test covering the three zero-count blocks identified by the uploaded CI coverage profile.
-- [ ] Exercise `parseObject` directly with a reversed token source span.
-- [ ] Exercise `parseComposite` directly with a reversed opening-token source span.
-- [ ] Exercise `parseDictionary` directly with a reversed opening-token source span.
-- [ ] Assert each internal entry point returns a positioned `SyntaxError` without advancing the cursor or changing nesting depth.
+- [x] Add one consolidated Parser boundary test covering the three zero-count blocks identified by the uploaded CI coverage profile.
+- [x] Exercise `parseObject` directly with a reversed token source span.
+- [x] Exercise `parseComposite` directly with a reversed opening-token source span.
+- [x] Exercise `parseDictionary` directly with a reversed opening-token source span.
+- [x] Assert each internal entry point returns a positioned `SyntaxError` without advancing the cursor or changing nesting depth.
 - [ ] Keep the test in `parser/parser_test.go`; do not add a new test file.
 - [ ] Inspect fresh Go CI #2990 and Runner Diagnostic #2604; distinguish remaining test failures from coverage-only failures.
 - [ ] Re-run current-HEAD CI and confirm Parser statement coverage reaches 100% before marking complete.
@@ -20,4 +20,4 @@ These are intentional internal defensive guards bypassed by the public `Parse()`
 
 ## Verification
 
-Pending test addition and fresh CI.
+Boundary regression committed in `79ce926`. Go CI #2990 and Runner Diagnostic #2604 are still queued; fresh CI for the boundary-test commit is pending.
