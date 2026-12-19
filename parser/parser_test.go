@@ -25010,7 +25010,8 @@ func FuzzParserBOSGraphCloneRootPermutationInvariance(f *testing.F) {
 		// The same []any alias is reachable through the nested root and BOS
 		// object table. Mutation must propagate within this snapshot only.
 		clonedInner[0] = nil
-		if clonedShared[0] != nil || firstEdge[0] != nil {
+		if clonedShared[0] != nil || secondEdge[0] != nil ||
+			firstEdge[0].([]any)[0] != nil {
 			t.Fatal("mutation through one shared-slice edge was not visible through aliases")
 		}
 		if shared[0] != first || otherShared[0] != otherFirst {
