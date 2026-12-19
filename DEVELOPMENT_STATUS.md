@@ -3082,3 +3082,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Push workflow lookup for implementation commit `5d64fea2cc91317ea80792b7fbc86bffae035c2d` returned no workflow runs.
 - Status: regression source committed; runtime validation pending; no test-pass claim.
 
+## 2026-12-19 — Increment 894: Late malformed BOS in dictionary
+- [x] Archived the increment plan before implementation.
+- [x] Added `TestDictionaryLateMalformedBOSRollsBackAndCachesResolverSideEffects` to `parser/parser_test.go`.
+- [x] First dictionary BOS operand resolves a Type 3 system name; the later BOS operand contains unsupported object type 99.
+- [x] Asserted only the earlier valid operand triggers Resolver, exactly once.
+- [x] Asserted nil Program, precise failing BOS position, and dictionary cursor/depth rollback to 0/0.
+- [x] Asserted repeated Parse returns the identical cached error and does not repeat Resolver side effects.
+- [x] Kept Parser tests grouped; no new test file.
+- [ ] gofmt and Go tests not executed; GitHub editing connection exposes no local Go runtime.
+- [x] Push workflow lookup for implementation commit `f276d6bc3e7f48d9a39be373cbe44d2cf6501dd3` returned no workflow runs.
+- Status: regression source committed; runtime validation pending; no test-pass claim.
+
