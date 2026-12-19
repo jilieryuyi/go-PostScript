@@ -1691,3 +1691,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production code changes and no additional test file.
 - [ ] gofmt, focused tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage have not been executed; no pass or coverage claim is made.
 - [ ] CI result for the resulting commit remains to be reviewed independently.
+
+
+## 2026-12-19 — Increment 729: mixed-newline composite opener token fidelity
+- [x] Plan archived in docs/plans/2026-12-19-mixed-newline-composite-opener-fidelity-increment-729.md.
+- [x] Added recursive source-driven opener-token fidelity coverage to parser/parser_test.go.
+- [x] Mixed CRLF/LF nested Array, Procedure, and Dictionary tokens are compared against exact lexer tokens.
+- [x] Source slice/text agreement and top-level/composite counts are asserted.
+- [x] No production changes and no additional test file.
+- [ ] gofmt, focused tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage not executed; no pass or coverage claim is made.
+- [ ] CI result for the resulting commit remains to be reviewed independently.

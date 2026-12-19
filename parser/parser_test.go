@@ -18485,3 +18485,61 @@ func TestValidMixedCompositeRootsPreserveRecursiveASTShape(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseMixedCompositeOpeningTokensMatchLexerSourcePositions verifies that
+// every ASCII composite node retains the exact lexer token for its own opener,
+// even when nested composites and mixed newline conventions are interleaved.
+func TestParseMixedCompositeOpeningTokensMatchLexerSourcePositions(t *testing.T) {
+	source := "11\r\n[ /array {\n << /dictionary [ (value) ] >>\r\n} ]\n<< /tail { 22 } >>"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lex source: %v", err)
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+
+	openers := make(map[int]lexer.Token)
+	for _, token := range tokens {
+		switch token.Kind {
+		case lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart:
+			openers[token.Start.Offset] = token
+		}
+	}
+	var visit func(Node, string)
+	visit = func(node Node, path string) {
+		t.Helper()
+		if node.Kind == AtomNode {
+			return
+		}
+		if node.Kind != ArrayNode && node.Kind != ProcedureNode && node.Kind != DictionaryNode {
+			t.Fatalf("%s has unexpected node kind %v", path, node.Kind)
+		}
+		want, ok := openers[node.Token.Start.Offset]
+		if !ok {
+			t.Fatalf("%s opener at offset %d is absent from lexer stream", path, node.Token.Start.Offset)
+		}
+		if !reflect.DeepEqual(node.Token, want) {
+			t.Errorf("%s opening token = %#v, want exact lexer token %#v", path, node.Token, want)
+		}
+		if node.Token.End.Offset > len(source) ||
+			source[node.Token.Start.Offset:node.Token.End.Offset] != node.Token.Text {
+			t.Errorf("%s opener source slice does not match token text %q", path, node.Token.Text)
+		}
+		for i, child := range node.Children {
+			visit(child, fmt.Sprintf("%s/%d", path, i))
+		}
+	}
+
+	if len(program.Nodes) != 3 {
+		t.Fatalf("top-level node count = %d, want 3", len(program.Nodes))
+	}
+	for i, node := range program.Nodes {
+		visit(node, fmt.Sprintf("root[%d]", i))
+	}
+	if got := len(openers); got != 6 {
+		t.Errorf("lexer composite opener count = %d, want 6", got)
+	}
+}
