@@ -1699,3 +1699,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
 - Test commit: `e9420714dd3e619d1e7af11bd5a57e363256c304`.
 - Plan: `docs/plans/2026-12-19-atomic-token-prefix-parity-increment-707.md`.
+
+
+### Increment 718 — arbitrary token stream failure cursor convergence
+
+- [x] Reused `FuzzParserArbitraryTokenStreams`; no new fuzz target or test file.
+- [x] Every failed Parse asserts composite depth returns to zero.
+- [x] Every failed Parse asserts the cursor remains within the token snapshot and the current token is non-EOF, preserving the failure position.
+- [x] Retained partial-Program rejection, cached error identity, and repeated-call state stability checks.
+- [x] No production changes; tests remain grouped in `parser/parser_test.go`.
+- [x] Plan archived at `docs/plans/2026-12-19-parser-arbitrary-stream-failure-cursor-convergence-increment-718.md`.
+- [ ] gofmt, focused fuzz, `go test ./parser`, `go test ./...`, race, and vet have not been executed; no pass is claimed.

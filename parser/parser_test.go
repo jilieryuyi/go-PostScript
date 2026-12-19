@@ -2852,6 +2852,15 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 			t.Fatalf("repeated Parse() changed parser state: pos/depth = %d/%d, want %d/%d", p.pos, p.depth, firstPos, firstDepth)
 		}
 		if err != nil {
+			if p.depth != 0 {
+				t.Fatalf("parser composite depth after failed Parse() = %d, want 0 (err=%v)", p.depth, err)
+			}
+			if p.pos < 0 || p.pos >= len(p.tokens) {
+				t.Fatalf("parser cursor after failed Parse() = %d, want a valid unconsumed failure token within %d tokens", p.pos, len(p.tokens))
+			}
+			if current, ok := p.current(); !ok || current.Kind == lexer.EOF {
+				t.Fatalf("current token after failed Parse() = %#v, %v; want the token where parsing stopped", current, ok)
+			}
 			if program != nil {
 				t.Fatalf("failed Parse() returned partial program %#v", program)
 			}

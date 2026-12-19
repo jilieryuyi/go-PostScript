@@ -6831,3 +6831,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 未执行；不声明通过。
 - [ ] CI 查询待完成；CI 失败不阻塞开发。
 - 最终测试提交：`0eba973ad9d36538fef73cbf8e96f553a1a3dd74`。
+
+
+## Increment 718 — Parser failure cursor convergence
+- [x] Extended the existing arbitrary-token-stream fuzz target to assert failed Parse calls unwind composite depth to zero.
+- [x] Failed Parse calls must leave the cursor on a valid non-EOF token in the parser snapshot.
+- [x] No new test file or production change; grouped in `parser/parser_test.go`.
+- [ ] Local formatting, focused fuzz, package/full tests, race, and vet remain unexecuted; no passing result is claimed.
+- CI outcome: pending; failures do not block independent development.
+- Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-failure-cursor-convergence-increment-718.md`.
