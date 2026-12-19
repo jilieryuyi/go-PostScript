@@ -1020,3 +1020,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI Go run `50441304575` and Runner Diagnostic run `50441304667` both failed; job records expose no steps or log URLs, so root cause is unconfirmed. No test pass is claimed; CI failure does not block the next increment.
 - Plan: `docs/plans/2026-12-19-lexer-arbitrary-byte-fuzz-increment-648.md`.
 - Follow-up cleanup commit `fdbda699ef2519f1549b42705f6babbbf5bd40aa` received no push workflow run; no pass is claimed.
+
+## Increment 649 — Lexer error recovery and EOF state invariants
+- [x] Added table-driven malformed-input cases to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Recoverable delimiter errors permit reading the following integer token at a later source offset.
+- [x] Repeated EOF tokens are identical after recoverable and terminal lexical errors.
+- [x] `All()` and `Next()` report the same first `LexError` position and message.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- [x] CI lookup returned no push workflow runs for test commit `cc99ac713023c626fd78aa78ed08109530575406`; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-lexer-error-recovery-eof-increment-649.md`.
