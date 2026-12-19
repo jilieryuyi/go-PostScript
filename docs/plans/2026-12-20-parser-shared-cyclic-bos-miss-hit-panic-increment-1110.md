@@ -13,10 +13,10 @@ Extend Resolver failure-atomicity coverage to three token roots that all reuse t
 - [x] Refresh main files and inspect Increment 1108/1109 tests.
 - [x] Identify shared cyclic pointer + miss-hit-panic as an uncovered combination.
 - [x] Archive this plan before implementation.
-- [ ] Add focused regression in parser/parser_test.go.
-- [ ] Assert three same-index calls, original panic value, nil partial Program, cursor at third token, zero depth, and cached error identity.
-- [ ] Correct Increment 1109 plan-index checkbox drift discovered during review.
-- [ ] Update plan/status/log with commit IDs and current CI state.
+- [x] Add focused regression in parser/parser_test.go.
+- [x] Assert three same-index calls, original panic value, nil partial Program, cursor at third token, zero depth, and cached error identity.
+- [x] Correct Increment 1109 plan-index checkbox drift discovered during review.
+- [x] Update plan/status/log with commit IDs and current CI state.
 - [ ] Inspect post-commit CI jobs and logs; do not claim unexecuted tests passed.
 
 ## Validation baseline
@@ -26,4 +26,8 @@ Extend Resolver failure-atomicity coverage to three token roots that all reuse t
 - Focused/full tests, race, fuzz, coverage, and vet remain unverified until execution logs are available.
 
 ## Implementation
-Pending.
+- Added `TestParserSharedCyclicBOSTokensResolverMissHitPanicRollsBackProgram` to existing `parser/parser_test.go`.
+- Three token roots reuse the exact same cyclic `BinaryObjectSequenceData` pointer. Resolver outcomes are miss, hit, then panic for one encoded-name index.
+- Assertions cover same-index callback order, original panic payload, nil partial Program, failing-token cursor 2, depth cleanup, cached error identity, and no repeated callbacks.
+- Test commit: `eacc66f95f44665cabcc333c9436d6493f40e8f1`.
+- No production code changes and no new test file.
