@@ -317,7 +317,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Operator callbacks that inflate the budget or roll back accounted steps are rejected; valid accounting is restored.
 - [x] Added grouped regression coverage in vm/vm_test.go, including interpreter reuse.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI recorded: Go CI `50428372234` and Runner Diagnostic `50428372244` failed; job records expose `steps=null` and `logs_url=null`, and no test output or actionable root cause is available.
 - Plan: `docs/plans/2026-12-19-vm-execution-budget-state-integrity-increment-555.md`.
 
 ## Increment 556 — interpreter configuration integrity
