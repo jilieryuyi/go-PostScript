@@ -7088,3 +7088,9 @@ Archived the plan before implementation. Added `TestParseSharedBOSSequenceRootsR
 
 Runtime gofmt and Go tests remain unexecuted because the GitHub-only editing connection does not expose a local Go checkout/runtime. The push workflow lookup for implementation commit `2d134d7ce98920ed2afd2fd380c2b0189742467d` returned no workflow runs. No test-pass or coverage claim is made.
 
+## 2026-12-19 — Increment 889: shared cyclic BOS roots and Resolver ordering
+
+Archived the plan before implementation. Added `TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder` to the existing `parser/parser_test.go`. Two top-level BOS tokens share the same underlying sequence, two branch records, encoded Type 3 name leaves, and self-cycle-closing Type 9 arrays. The test verifies each root independently materializes both branches and finite cycle closures, and Resolver is invoked depth-first in the order `[931, 932, 931, 932]` for each root. It also verifies each token root keeps its own source span, mutating the first root's AST does not affect the second, and Parser finishes at `pos=2, depth=0`. No new test file was added.
+
+Runtime gofmt and Go tests remain unexecuted because the GitHub-only editing connection does not expose a local Go checkout/runtime. Push workflow lookup for implementation commit `318c0b3f03e1e080665d520193f18ef7cbb17051` returned no workflow runs. No test-pass or coverage claim is made.
+
