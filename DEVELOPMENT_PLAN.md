@@ -5397,9 +5397,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1192: execution stack marker discovery semantics
 - [x] Review existing marker cleanup/discovery tests and avoid duplicating missing-scope and nil-payload cases.
 - [x] Archive `docs/plans/2026-12-20-execution-stack-marker-discovery-increment-1192.md` before test changes.
-- [ ] Add exact-kind `hasMarker` coverage for Repeat, Loop, Stopped, unknown kind, nil marker, and non-marker values carrying marker-like payloads.
-- [ ] Verify discovery does not mutate the complete backing array.
-- [ ] Keep all tests in `vm/vm_test.go`; no new test file.
-- [ ] Run formatting, focused VM tests, and full suite when a Go checkout is available.
-- [ ] Inspect CI run/jobs/logs for the code commit.
-- Status: plan archived; test implementation pending.
+- [x] Add exact-kind `hasMarker` coverage for Repeat, Loop, Stopped, unknown kind, nil marker, and non-marker values carrying marker-like payloads.
+- [x] Verify discovery does not mutate the complete backing array and malformed-only values do not report supported scopes.
+- [x] Keep all tests in `vm/vm_test.go`; no new test file.
+- [ ] Run formatting, focused VM tests, and full suite; no local Go checkout/runtime is available through this connection.
+- [x] Inspect CI for code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2`: no push workflow run/status was returned; no pass is claimed.
+- Status: test implementation complete; runtime validation pending; CI unconfirmed.
