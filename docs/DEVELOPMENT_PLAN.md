@@ -6175,5 +6175,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserted composite AST preorder matches Lexer opening-token preorder; token identity, byte spans and source slices match; node kinds/executable flags/empty children and parser cursor/depth are checked.
 - [x] No production-code change and no additional test file.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
-- [ ] CI status not yet checked.
+- [x] Go CI #2820 and Runner Diagnostic #2434 failed; both jobs returned `steps=null` and `logs_url=null`; root cause unknown. Development continued.
 - Test commit: `2c0e6adbc4a132542a6fe661473c133f63bb8ce1`.
