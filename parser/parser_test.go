@@ -37707,3 +37707,84 @@ func TestParserTopLevelASCIIMissDoesNotBlockLaterBOSHit(t *testing.T) {
 		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
 	}
 }
+
+// TestParseSharedBOSRootsRepeatedIndexMissThenHit verifies Resolver outcomes
+// are evaluated independently for the same encoded index across token roots.
+func TestParseSharedBOSRootsRepeatedIndexMissThenHit(t *testing.T) {
+	const index uint32 = 951
+	encoded := lexer.EncodedSystemName{Index: index, Literal: true}
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true, Value: encoded,
+		}},
+	}
+	firstStart := lexer.Position{Offset: 101, Line: 7, Column: 2}
+	firstEnd := lexer.Position{Offset: 111, Line: 7, Column: 12}
+	secondStart := lexer.Position{Offset: 201, Line: 13, Column: 2}
+	secondEnd := lexer.Position{Offset: 211, Line: 13, Column: 12}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		calls = append(calls, got)
+		switch len(calls) {
+		case 1:
+			return "ignored-first-candidate", false
+		case 2:
+			return "resolved-second-occurrence", true
+		default:
+			t.Fatalf("unexpected Resolver call %d for index %d", len(calls), got)
+			return "", false
+		}
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: firstStart, End: firstEnd},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: secondStart, End: secondEnd},
+		{Kind: lexer.EOF, Start: secondEnd, End: secondEnd},
+	}, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Parse() Program = %#v, want two BOS token roots", program)
+	}
+	if want := []uint32{index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want independent same-index calls %v", calls, want)
+	}
+
+	first, second := program.Nodes[0], program.Nodes[1]
+	if first.Kind != ArrayNode || len(first.Children) != 1 ||
+		second.Kind != ArrayNode || len(second.Children) != 1 {
+		t.Fatalf("BOS roots = (%#v, %#v), want two one-child arrays", first, second)
+	}
+	if first.Token.Start != firstStart || first.Token.End != firstEnd ||
+		second.Token.Start != secondStart || second.Token.End != secondEnd {
+		t.Errorf("root spans = [%+v..%+v, %+v..%+v], want [%+v..%+v, %+v..%+v]",
+			first.Token.Start, first.Token.End, second.Token.Start, second.Token.End,
+			firstStart, firstEnd, secondStart, secondEnd)
+	}
+	firstChild, secondChild := first.Children[0], second.Children[0]
+	if firstChild.Token.Kind != lexer.EncodedName || firstChild.Token.Value != encoded || firstChild.Executable {
+		t.Errorf("first miss child = %#v, want original non-executable encoded literal %#v",
+			firstChild, encoded)
+	}
+	if secondChild.Token.Kind != lexer.LiteralName ||
+		secondChild.Token.Value != "resolved-second-occurrence" || secondChild.Executable {
+		t.Errorf("second hit child = %#v, want resolved non-executable literal name", secondChild)
+	}
+	if &first.Children[0] == &second.Children[0] {
+		t.Fatal("distinct top-level roots unexpectedly share AST child storage")
+	}
+	if p.pos != 3 || p.depth != 0 {
+		t.Errorf("Parser state = pos %d depth %d, want 3/0", p.pos, p.depth)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
+	}
+	if want := []uint32{index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
+	}
+}
