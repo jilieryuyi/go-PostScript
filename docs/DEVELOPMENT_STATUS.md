@@ -6629,3 +6629,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI lookup for test commit `500aaa02e45ba041160f3e31101b4fb4406e2220` returned no push workflow runs or status checks.
 - Plan: `docs/plans/2026-12-19-real-float32-finite-boundaries-increment-640.md`.
 - Test commit: `500aaa02e45ba041160f3e31101b4fb4406e2220`.
+
+
+## Increment 641 — independent binary Real float32 boundaries
+- [x] Added `TestLexStandaloneBinaryRealIEEE754Boundaries` to existing `lexer/lexer_test.go`.
+- [x] Covered token codes 138 (big-endian), 139 (little-endian), and 140 (native-endian).
+- [x] Covered 12 bit patterns per encoding: signed zeros, signed infinities, quiet NaN, positive/negative minimum subnormal, maximum positive subnormal, minimum positive normal, next-after-one, and signed maximum finite.
+- [x] Asserted Real token type/span, exact finite float32-to-float64 conversion, special-value semantics, and following integer 42 at byte offset 6.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no test pass is claimed.
+- [x] CI lookup for test commit `df7392ce34833d749c9c8a623b2fc352aaa5214b` returned no push workflow runs or status checks.
+- Plan: `docs/plans/2026-12-19-independent-real-float32-boundaries-increment-641.md`.
+- Test commit: `df7392ce34833d749c9c8a623b2fc352aaa5214b`.
