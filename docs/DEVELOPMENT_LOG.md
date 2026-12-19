@@ -6207,3 +6207,16 @@
 - Plan: `docs/plans/2026-12-19-shared-bos-cycle-depth-boundary-fuzz-increment-681.md`.
 - Test commit: `384a5b8925052351a326a6a2009464f2167c0c2e`.
 - Push workflow lookup returned no workflow runs; CI does not block continued development.
+
+
+## 2026-12-19 — Empty-range and shared-cycle composition fuzz increment 682
+- [x] Added bounded `FuzzBinaryObjectNodeEmptyRangeSharedCycleComposition` to existing `parser/parser_test.go`.
+- [x] Varies valid empty Type 9 range offsets from sequence start through sequence end.
+- [x] Verifies an empty root does not contaminate later traversal through a shared cyclic subgraph.
+- [x] Two roots independently materialize finite cycle structures with scalar siblings; caller-owned path marks remain unchanged.
+- [x] Verifies an independent scalar and source positions.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-empty-range-shared-cycle-composition-fuzz-increment-682.md`.
+- Test commit: `d9f06366a81240144ee9da0c7247c8e22421fbde`.
+- CI workflow lookup pending; CI does not block continued development.
