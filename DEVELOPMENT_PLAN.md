@@ -1532,11 +1532,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-19 — Increment 696: Four-node cycle entry and traversal-order parity
 - [x] Archived the incremental plan before implementation.
 - [x] Added bounded `FuzzBinaryObjectNodeFourNodeCycleEntryOrderParity` to `parser/parser_test.go`.
-- [x] Covered root→A/B/C/D, wrapper entries at X/Y/Z/W, and the four-node cycle X→Y→Z→W→X with a scalar sibling under X.
+- [x] Covered root→A/B/C/D and the four-node cycle X→Y→Z→W→X, with scalar sibling under X.
 - [x] Verified fail/pass depth boundaries: root 7/8; A 5/6; B/C/D 6/7; X/Y/Z/W 4/5.
-- [x] Asserted finite cycle closures, scalar payload/source positions, and wrapper AST structure from each entry.
+- [x] Asserted finite cycle closures, scalar payload/source positions, and complete nested wrapper structure.
 - [x] Reused one caller-owned path map through failure/retry and alternate traversal orders; checked caller marks and sentinels.
+- [x] Corrected wrapper assertions to account for intermediate P/Q/R arrays.
 - [x] Kept tests consolidated in `parser/parser_test.go`; no production changes or extra test files.
 - [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; not executed through GitHub file operations.
-- [x] Push-workflow lookup for test commit `6b63484cd83b119775e3279feaa8648b17fd8467` returned no workflow runs; no CI pass is claimed.
+- [x] Initial test commit CI runs failed; job metadata exposed no steps/logs, so causes are unknown. Follow-up correction commit has no reported workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-four-node-cycle-increment-696.md`.
