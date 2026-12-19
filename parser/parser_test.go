@@ -31213,6 +31213,10 @@ func TestTopLevelBOSRootsPreserveResolverSourceOrder(t *testing.T) {
 func TestTopLevelBOSPreflightFailurePreventsEarlierRootResolver(t *testing.T) {
 	firstPos := lexer.Position{Offset: 12, Line: 2, Column: 3}
 	secondPos := lexer.Position{Offset: 36, Line: 4, Column: 7}
+	peer := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{Type: 1, Value: siblingWrapper}},
+	}
 	first := &lexer.BinaryObjectSequenceData{
 		TopLevelCount: 1,
 		Objects: []lexer.BinaryObject{{
@@ -39153,6 +39157,7 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	p := NewWithSystemNameResolver([]lexer.Token{
 		{Kind: lexer.BinaryObjectSequence, Value: first, Start: firstPosition, End: firstPosition},
 		{Kind: lexer.BinaryObjectSequence, Value: nested, Start: secondPosition, End: secondPosition},
+		{Kind: lexer.BinaryObjectSequence, Value: peer, Start: lexer.Position{Offset: 1061, Line: 84, Column: 1}, End: lexer.Position{Offset: 1061, Line: 84, Column: 1}},
 		{Kind: lexer.EOF, Start: lexer.Position{Offset: 1080, Line: 85, Column: 1}, End: lexer.Position{Offset: 1080, Line: 85, Column: 1}},
 	}, resolver)
 
@@ -39164,6 +39169,10 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	if !ok || secondSnapshot == nil {
 		t.Fatalf("second snapshot = %#v, want BOS sequence", p.tokens[1].Value)
 	}
+	peerSnapshot, ok := p.tokens[2].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || peerSnapshot == nil {
+		t.Fatalf("peer snapshot = %#v, want independent BOS sequence", p.tokens[2].Value)
+	}
 	nestedPayload, ok := firstSnapshot.Objects[1].Value.([]any)
 	if !ok || len(nestedPayload) != 3 {
 		t.Fatalf("nested payload = %#v, want three-element mutually recursive []any", firstSnapshot.Objects[1].Value)
@@ -39174,6 +39183,10 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	}
 	if nestedSnapshot != secondSnapshot {
 		t.Fatal("nested payload and later token do not share the same cloned BOS sequence identity")
+	}
+	peerPayload, ok := peerSnapshot.Objects[0].Value.([]any)
+	if !ok || len(peerPayload) != 2 {
+		t.Fatalf("peer payload = %#v, want shared sibling wrapper", peerSnapshot.Objects[0].Value)
 	}
 	if nestedSnapshot == nested {
 		t.Fatal("nested BOS snapshot still aliases caller-owned sequence")
@@ -39212,12 +39225,15 @@ func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
 	if secondPathSnapshot[0] != nestedPayload || secondPathSnapshot[1] != secondSnapshot {
 		t.Fatal("separate BOS payload path does not reuse the same cloned wrapper and BOS objects")
 	}
+	if peerPayload[0] != nestedPayload || peerPayload[1] != secondSnapshot {
+		t.Fatal("independent peer BOS token does not reuse the shared cloned wrapper graph")
+	}
 	if nestedPayload[0] != secondSnapshot {
 		t.Fatalf("caller wrapper mutation leaked into Parser snapshot: nested payload = %#v, later token snapshot = %p",
 			nestedPayload[0], secondSnapshot)
 	}
-	if program == nil || len(program.Nodes) != 2 {
-		t.Fatalf("Program = %#v, want two BOS roots", program)
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("Program = %#v, want three top-level BOS roots", program)
 	}
 	resolved := program.Nodes[0].Children[0]
 	if resolved.Token.Kind != lexer.Name || resolved.Token.Value != "outer-resolved" || !resolved.Executable {
