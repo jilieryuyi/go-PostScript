@@ -5567,3 +5567,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Go CI concurrency group changed to `go-postscript-ci-v2-${{ github.ref }}`; no validation step or gate changed.
 - New run `50546517568` has one queued `test` job; no runner steps, logs, or artifacts exist yet.
 - Old run `50545815023` remains Pending with zero jobs. Tests and coverage remain unverified.
+
+## Increment 1177 — language grammar audit
+- Numeric exponent grammar and the reviewed ASCII85 boundaries are consistent with the PLRM reference checked; existing Lexer tests already cover these cases.
+- No source change was justified by the audit.
+- CI runs remain Queued without runner steps or logs; test, race, fuzz, vet, and 100.0% coverage are not verified.
