@@ -4645,3 +4645,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Record CI outcome after the source commit.
 - Plan: `docs/plans/2026-12-19-interpreter-combined-stack-error-recovery-increment-517.md`.
 - Source commit: `a9590514bfa9a8926ff9fa8fa997b5178909d690`.
+
+### Increment 518 — Operand effects from earlier operators survive later failure
+- [x] Inspect Execute deferred cleanup and built-in arithmetic behavior.
+- [x] Add one regression to existing `vm/vm_test.go`: successful `20 22 add` followed by a sentinel-failing operator.
+- [x] Assert the later error, stable stack identities, unchanged dictionary entries, cleared execution stack, and interpreter reuse.
+- [x] Assert the successful arithmetic result `42` remains on the operand stack after the later failure; whole-program operand rollback is not part of the current contract.
+- [x] No production code change and no new test file.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
+- [ ] Record CI outcome after the source commit.
+- Plan: `docs/plans/2026-12-19-interpreter-partial-operand-effects-on-failure-increment-518.md`.
+- Source commit: `0c5e6a5675c73f455222c2e0c43464e34400939b`.
