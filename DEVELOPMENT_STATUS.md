@@ -2482,3 +2482,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Checked push workflow runs for test commit `73f8115`; none returned. No CI failure is inferred.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 823: default composite nesting limit boundary
+- [x] Plan archived before implementation.
+- [x] Added `TestParseDefaultCompositeNestingDepthBoundary` to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies 256-level nested arrays parse and preserve the AST chain.
+- [x] Verifies 257-level nesting fails at the 257th opener (offset 256, line 1, column 257).
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+- [x] Checked push workflow runs for test commit `d00c9cf`; none returned.
+- Implementation complete; runtime validation pending.
+
