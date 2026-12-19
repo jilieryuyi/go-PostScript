@@ -5590,3 +5590,4 @@
 - [ ] CI outcome pending.
 - Plan archive: `docs/plans/2026-12-19-lexer-homogeneous-real-ieee754-increment-616.md`.
 - Test commit: `669971cc3161e4ad2dc36fff6daa534a93ce9e24`.
+- [x] Go CI run `50436661408` and Runner Diagnostic run `50436661437` both failed; Jobs API returned `steps=null` and `logs_url=null`, leaving no actionable test diagnostics. Local gofmt and Go tests were not executed through this GitHub connection; no test pass is claimed. CI failure does not block subsequent work.
