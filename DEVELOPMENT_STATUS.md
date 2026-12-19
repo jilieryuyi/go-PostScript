@@ -1059,3 +1059,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting and Go tests were not executed; no pass is claimed.
 - [x] CI lookup returned no workflow runs for test commit a8ed8a5f640065ce7af6d6b71e946ee2f7868f5c; no pass is claimed.
 - Plan: docs/plans/2026-12-19-bos-object-attribute-bit-increment-652.md.
+
+## Increment 653 — BOS non-monotonic character-data offsets
+- [x] Covered BOS encodings 128–131.
+- [x] Added a non-monotonic offset fixture: later string bytes referenced before an earlier name range.
+- [x] Included a trailing integer object and checked record counts, decoded values, BOS byte span, and subsequent PostScript token offsets.
+- [x] Verified exact payload-end string range acceptance.
+- [x] Reused lexer/lexer_test.go; no production changes or additional test files.
+- [ ] Local formatting and Go tests were not executed; no pass is claimed.
+- [x] CI lookup returned no workflow runs for test commit 5a7b7b9615cbb1c7a82b2d49741c4c3ca6780d1b; no CI pass is claimed.
+- Plan: docs/plans/2026-12-19-bos-nonmonotonic-data-offsets-increment-653.md.
