@@ -582,3 +582,11 @@ undefinedundefinedundefined
 - Covers multiple successful top-level composite siblings before a later over-depth sibling, with mixed Array, Procedure, and Dictionary nesting.
 - Verifies successful-prefix consumption, rollback only to the failing sibling opener, exact overflow location, no partial Program, depth restoration, cached error identity, and isolation of a fresh Parser instance.
 - Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
+
+
+### Increment 777 — Nested composite syntax-error rollback
+
+- Added `FuzzParserNestedCompositeErrorRollback` to `parser/parser_test.go`.
+- Covers malformed closing delimiters at variable levels of mixed Array, Procedure, and Dictionary nesting after a valid top-level prefix.
+- Verifies exact error location/message, no partial Program, rollback to the failing top-level opener, successful-prefix cursor preservation, depth restoration, and cached error stability.
+- Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
