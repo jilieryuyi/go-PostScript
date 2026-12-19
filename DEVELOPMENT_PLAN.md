@@ -816,8 +816,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-19 — Increment 596: Loop continuation marker budget exhaustion
-- [ ] Add a focused regression to existing `vm/vm_test.go` for exhaustion at the infinite Loop continuation marker.
-- [ ] Verify first-iteration-only accumulator effects, exact budget, full marker cleanup, caller stack restoration, and exhausted-context reuse.
-- [ ] Run Go formatting and tests when available; record unexecuted validation honestly.
-- [ ] Record CI independently.
+- [x] Added `TestLoopContinuationMarkerBudgetExhaustionDoesNotStartNextIteration` to existing `vm/vm_test.go`; no extra test file.
+- [x] The five-step budget permits initial accumulator setup, Loop setup, and exactly one complete two-object body iteration; the continuation marker then exhausts the budget.
+- [x] Verified accumulator remains exactly `1`, so no second iteration starts; verified exact steps and zero remaining budget.
+- [x] Verified private execution stack/backing slots are cleared and caller-owned stack identity/sentinel are restored.
+- [x] Verified another Execute is rejected without changing the accumulator, step count, or leaving stale Loop markers.
+- [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; not executable through the current GitHub connection, no pass claimed.
+- [ ] Record CI outcome separately.
 - Plan archive: `docs/plans/2026-12-19-vm-loop-marker-budget-exhaustion-increment-596.md`.
+- Test commit: `5a0a4d8a7ed080e4e757b29a2e1599c270b4a88b`.
