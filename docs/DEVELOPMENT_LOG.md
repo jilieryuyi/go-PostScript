@@ -5330,3 +5330,4 @@
 - Tests remain grouped in `vm/vm_test.go`; no production code or additional test file.
 - Local gofmt and Go tests have not been executed through the current GitHub connection; no pass is claimed. CI outcome pending.
 - Plan: `docs/plans/2026-12-19-vm-executable-string-snapshot-isolation-increment-582.md`.
+- CI runs `50430741925` (Go CI) and `50430741727` (Runner Diagnostic) both failed with `steps=null` and `logs_url=null`; no test output or actionable root cause is available. Local Go tests remain unexecuted; no pass is claimed.
