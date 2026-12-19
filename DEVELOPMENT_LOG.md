@@ -456,3 +456,13 @@
 
 
 - Increment 1108 CI recheck: Go CI run `50531434266` is pending with no jobs; Runner Diagnostic run `50531434252` has validation job `155918612882` queued without steps/logs. The previous Go CI run was cancelled after the newer test commit superseded it. No focused/full test, race, fuzz, coverage, or vet pass is claimed.
+
+
+## 2026-12-20 — Increment 1109: Repeated BOS Resolver miss-hit-panic rollback
+- Refreshed main and reviewed the latest plan, parser tests, and Actions baseline.
+- Confirmed existing coverage separately exercised three-token miss-hit-miss and later-token success-then-panic, but not their combined miss-hit-panic failure-atomicity sequence.
+- Archived the incremental plan before test changes: `docs/plans/2026-12-20-parser-repeated-bos-miss-hit-panic-increment-1109.md`.
+- Added `TestParserRepeatedBOSResolverMissHitPanicRollsBackProgram` to existing `parser/parser_test.go`: three independent BOS roots reuse one encoded-name index; Resolver returns miss, then hit, then panics.
+- Assertions cover same-index callback order, nil partial Program, original panic payload, failing-token cursor 2, depth cleanup, cached error identity, and no repeated callbacks.
+- Test commit: `7b9f1f6c48fbcdfe9a3d4e2b4939a9bfbccf4f0b`. No production changes and no new test file.
+- [ ] Focused/full tests, race, fuzz, coverage, and vet remain unverified until CI provides execution logs; no pass is claimed.
