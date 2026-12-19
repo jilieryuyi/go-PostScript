@@ -21,7 +21,7 @@ The lexer advances columns once per source byte on a line. A CRLF pair consumes 
 - [x] Adjacent token boundary deltas validated.
 - [x] Synthetic and unspecified metadata compatibility retained.
 - [ ] Tests remain grouped in `parser/parser_test.go`.
-- [ ] CI outcome recorded; runtime test status stated accurately.
+- [x] CI outcome recorded: Go CI run `50480679601` and Runner Diagnostic run `50480679594` failed with `steps=null`; no test execution logs were exposed.
 
 ## Completion
 - Production implementation: pending.
