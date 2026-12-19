@@ -16,7 +16,13 @@ Exercise three consecutive top-level BOS tokens that reuse the same encoded syst
 - [x] Add a grouped regression to parser/parser_test.go.
 - [x] Assert Resolver call order and same-index reuse, nil partial Program, original panic payload, failing-token cursor, depth cleanup, and cached error identity.
 - [x] Update DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md, and DEVELOPMENT_LOG.md with completion state and commit IDs.
-- [ ] Inspect the new CI runs and logs; do not claim tests passed without execution evidence.
+- [x] Inspect the new CI runs and attempt to retrieve job steps/logs; no executable job output is available yet.
+
+## Post-commit CI observation
+- Go CI run `50531673312` (#3216) is pending with an empty Jobs list.
+- Runner Diagnostic run `50531673326` (#2830) is queued; validation job `155919352227` has no steps and no log URL.
+- Fetching the queued job log returned `BlobNotFound`; this is an unavailable runner log, not evidence of a source/test failure.
+- Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
 
 ## Implementation
 - Added `TestParserRepeatedBOSResolverMissHitPanicRollsBackProgram` to the existing `parser/parser_test.go`.
