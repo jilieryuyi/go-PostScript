@@ -17,12 +17,12 @@ Prevent a compact, deeply shared BOS DAG from causing unbounded repeated AST exp
 
 ## Acceptance
 - [x] Plan archived before implementation.
-- [ ] A compact layered DAG that expands beyond the budget is rejected promptly.
-- [ ] Budget rejection occurs before Resolver callbacks and leaves parser state unchanged.
-- [ ] Existing cycle and shared-reference semantics remain intact.
+- [x] A compact 21-layer, two-way shared DAG is rejected at the 1,048,576-node budget.
+- [x] Budget rejection occurs during resolver-free preflight; the test asserts zero Resolver calls and unchanged parser state.
+- [x] Existing cycle/shared-reference behavior remains covered by prior grouped tests; budget is shared across roots and counts cycle-closing nodes.
 - [ ] Runtime validation and CI outcome recorded honestly.
 
 ## Completion
-- Production implementation: pending.
-- Regression source: pending.
+- Production implementation: added a 1,048,576-node per-BOS budget shared across all roots in preflight and final AST materialization.
+- Regression source: committed (`d2b5976`).
 - Runtime validation: pending.
