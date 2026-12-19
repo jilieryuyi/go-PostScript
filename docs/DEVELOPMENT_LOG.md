@@ -5510,3 +5510,14 @@
 - [x] GitHub Actions runs `50434952671` (Go CI) and `50434952632` (Runner Diagnostic) both completed with failure. No actionable test/formatting diagnostic was available in the run summary; root cause is unconfirmed. CI failure does not block subsequent increments.
 - Plan archive: `docs/plans/2026-12-19-vm-same-interpreter-concurrency-increment-608.md`.
 - Test commit: `d34bf9e565242abb82fd1b399cf062c3d4ae228d`.
+
+
+## Increment 609 — concurrent OperatorRegistry registration and lookup
+- [x] Added `TestOperatorRegistryConcurrentRegistrationAndReaders` to existing `vm/vm_test.go`; no new test file or production code change.
+- [x] Raced 24 writers registering the same operator name and verified exactly one successful registration.
+- [x] Ran eight concurrent readers repeatedly invoking `Has`, `Names`, and `Execute` during registration.
+- [x] Verified sorted, duplicate-free enumeration, callable winner, and rejection of duplicate replacement.
+- [ ] GitHub Actions runs for this commit were not yet returned by the workflow-runs query at archive time; CI status is therefore pending/unavailable, not treated as passing. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
+- [ ] CI workflow status not yet available in the workflow-runs query at archive time; no pass claimed.
+- Plan archive: `docs/plans/2026-12-19-vm-concurrent-operator-registry-increment-609.md`.
+- Test commit: `2332452b63b44cb718bb62f4b9d6f61da05c8e37`.
