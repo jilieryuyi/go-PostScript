@@ -5126,6 +5126,6 @@
 - Failed owner get and nested put operations preserve operand references/order and shared object state.
 - No production changes and no new test files.
 - Local gofmt and Go tests were not executed through this environment; no pass is claimed.
-- CI runs 50418581850 (Go CI) and 50418581896 (Runner Diagnostic) were queued at last check; final status pending refresh.
+- Go CI Run 50418581850 and Runner Diagnostic Run 50418581896 both failed; both jobs exposed empty step lists, so root cause remains unavailable. CI failure does not block further development.
 - Plan: docs/plans/2026-12-19-composite-access-isolation-increment-530.md.
 - Test commit: 3668a5b002830bc25879268feef1fa512a614789.
