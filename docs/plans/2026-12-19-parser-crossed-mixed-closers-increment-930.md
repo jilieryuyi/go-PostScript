@@ -12,8 +12,8 @@ Verify that crossed closing delimiters are diagnosed at the exact offending toke
 
 ## Checklist
 - [x] Inspect current mixed-composite rollback and delimiter diagnostics tests.
-- [ ] Add crossed-closer matrix to `parser/parser_test.go`.
-- [ ] Verify each fixture's intended nesting and offending token.
+- [x] Added `TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback` to `parser/parser_test.go`.
+- [x] Verified each fixture's intended nesting and selected the first mismatched closing token from Lexer output.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, this plan, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
 - [ ] Check CI metadata and record results without blocking development.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a Go runtime is available.
