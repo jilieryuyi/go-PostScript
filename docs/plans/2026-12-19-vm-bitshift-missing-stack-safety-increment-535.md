@@ -14,7 +14,7 @@ Bring the `bitshift` VM operator's defensive entry contract in line with the oth
 - [x] Add colocated regression cases for nil context, nil operand stack, and insufficient operands.
 - [x] Assert insufficient-operand failure leaves the available operand unchanged.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...` if an execution environment is available; never claim unrun tests passed.
-- [ ] Record CI run IDs and actual outcomes; CI failures do not block the next independent increment.
+- [x] Record CI run IDs and actual outcomes; CI failures do not block the next independent increment.
 - [ ] Update `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`.
 
 ## Implementation and validation
@@ -26,3 +26,5 @@ Bring the `bitshift` VM operator's defensive entry contract in line with the oth
 
 ## Validation policy
 Only commands actually executed may be marked passed. Distinguish source/test additions from executed validation and report CI runner failures without attributing an unverified root cause.
+
+- Go CI Run `50420232699` and Runner Diagnostic Run `50420232658` both failed. Their jobs reported empty `steps` arrays, runner ID 0, and no runner name; no test output was exposed, so the cause is unknown.
