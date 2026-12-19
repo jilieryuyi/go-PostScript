@@ -2127,3 +2127,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Execute gofmt, focused/parser/full tests, race, and vet; runtime verification pending.
 - Plan: `docs/plans/2026-12-19-parser-atomic-payload-fuzz-increment-755.md`.
+
+- CI result: Go CI #2581 and Runner Diagnostic #2195 failed. Both jobs returned `steps=null` and `logs_url=null`; no actionable failure detail was exposed. CI failure does not block development.
