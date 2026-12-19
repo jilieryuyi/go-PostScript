@@ -5450,3 +5450,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - CI remains blocked before job allocation: Go run 50542294870 pending; Runner Diagnostic 50542294853 queued.
 
 - Follow-up: confirmed CI runs still target code commit `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`; later commits were documentation-only and do not match the workflow path filters. No coverage artifacts exist. A local shallow-clone fallback also failed because this environment could not resolve `github.com`; no local Go validation was run.
+
+
+## Increment 1159 — Hosted Actions runner backlog investigation
+- [x] Archived and completed the infrastructure investigation.
+- [x] Go CI run 50542294870 is still pending with zero jobs; Runner Diagnostic 50542294853 is queued with no steps/logs. Multiple earlier diagnostic runs are queued across both runner labels.
+- [x] Available GitHub tools expose no workflow-dispatch action; retry tools do not support a pending run without jobs.
+- [x] Local clone fallback failed due to github.com DNS resolution.
+- [x] No runner-label or coverage-gate changes made because evidence does not isolate a runner-image problem.
+- [ ] Runtime tests, race, fuzz, vet, gofmt and actual coverage profiles remain unverified.
