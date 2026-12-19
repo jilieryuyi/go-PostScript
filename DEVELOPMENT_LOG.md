@@ -278,3 +278,5 @@
 - Removed only the redundant second declaration, retaining the original test and the single new `TestSyntaxErrorNilReceiver` assertion.
 - Cleanup commit: `afe0cdddc901a09617db10939a1cec20cd9c73d7`.
 - This was a compile-risk correction discovered by source inspection; CI still has not supplied an executed test result.
+
+- Post-cleanup Actions check: Go CI run `50524840049` has a queued `test` job; diagnostic run `50524839986` has a queued validation job. No logs are available, so compile/test status remains unverified.
