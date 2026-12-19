@@ -1634,3 +1634,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - CI review returned no workflow run for commit `23f3fe25b026da04e4c7e148d26484f7d00bba1c`; no test result inferred.
 - Test commit: `23f3fe25b026da04e4c7e148d26484f7d00bba1c`.
 - Plan: `docs/plans/2026-12-19-bos-failure-rollback-across-composites-increment-702.md`.
+
+
+### 2026-12-19 — Increment 703: sequential BOS failure isolation and trailing recovery
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserSequentialBOSFailureRecovery` to existing `parser/parser_test.go`.
+- [x] Varies first/last valid integer values, unsupported middle object type, and token source spans.
+- [x] Parses valid first BOS, malformed middle BOS, then valid trailing BOS.
+- [x] Checks first success AST/cursor, exact positioned middle SyntaxError, zero Node, and unchanged cursor/depth.
+- [x] Confirms the failed middle token remains current and the first AST remains unchanged.
+- [x] Explicitly skips the failed token and verifies the trailing BOS parses independently with its own source span.
+- [x] No production changes and no new test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- CI review returned no workflow run for final test commit `650f744bbdaef0afa1b97d06969a4d2abb9360e3`; no test result inferred.
+- Test commit: `3b1e00cc278ca787bb837d6ef625be9206a41ec6`; assertion correction: `650f744bbdaef0afa1b97d06969a4d2abb9360e3`.
+- Plan: `docs/plans/2026-12-19-sequential-bos-failure-recovery-increment-703.md`.
