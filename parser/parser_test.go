@@ -33282,6 +33282,18 @@ func TestParserValidationHelperContracts(t *testing.T) {
 				wantMessage: "invalid EOF token payload: int64",
 			},
 			{
+				name: "negative zero-width EOF source span",
+				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: -1}, End: lexer.Position{Offset: -1}}},
+				wantMessage: "invalid token source span",
+				wantPosition: lexer.Position{Offset: -1},
+			},
+			{
+				name: "partial EOF source coordinates",
+				tokens: []lexer.Token{{Kind: lexer.EOF, Start: lexer.Position{Offset: 1, Line: 1}, End: lexer.Position{Offset: 1, Line: 1}}},
+				wantMessage: "invalid token source coordinates: line 1, column 0",
+				wantPosition: lexer.Position{Offset: 1, Line: 1},
+			},
+			{
 				name: "unknown token kind",
 				tokens: []lexer.Token{{Kind: lexer.Kind(255)}, eofAt(lexer.Position{})},
 				wantMessage: "unknown token kind 255",
