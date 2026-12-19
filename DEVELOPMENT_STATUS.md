@@ -1992,3 +1992,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No new test file and no production-code change.
 - [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
 - [ ] CI status pending for commit `0fae661`.
+
+- CI result: Go CI #2581 and Runner Diagnostic #2195 failed. Both jobs returned `steps=null` and `logs_url=null`; no actionable failure detail was exposed. CI failure does not block development.
