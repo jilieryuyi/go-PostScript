@@ -6874,3 +6874,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Fix only reproducible failures and update this plan with verified outcomes.
 - Plan: `docs/plans/2026-12-20-parser-validation-helper-contract-increment-1004.md`.
 - Test commit: `61175f5da8ed541cb1fe30a59544c7746c5de581`.
+
+## 2026-12-20 — Increment 1005: Parser token-stream preflight contracts
+
+- [x] Inspect the preflight validator and existing tests; identify the lack of direct coverage for `validateTokenStreamSourceOrder`.
+- [x] Add direct table-driven cases for accepted synthetic/positioned streams and rejection of missing/late/non-zero-width/malformed EOF, unknown kinds, invalid spans/coordinates/payloads, overlaps, backward coordinates, and offset-coordinate mismatches.
+- [x] Keep all Parser tests in `parser/parser_test.go`; make no production-code changes.
+- [ ] Run focused Parser tests and the full suite; inspect coverage, race, fuzz, and vet evidence.
+- [ ] Fix only confirmed failures and update the development record with runner evidence.
+- Plan: `docs/plans/2026-12-20-parser-token-stream-preflight-increment-1005.md`.
+- Test commits: `4b44e7c6dcc222ea2c9c488ec1ff029fbbc1d96c`, `10776b2a64781eb1ba15537a2e943b675308467e`, `3e9e9cfc6d514dd3b299fb5c2a539df64f0f929b`.
