@@ -2085,3 +2085,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests in `parser/parser_test.go`; no new test file.
 - [ ] Execute gofmt, focused/full tests, race, and vet; runtime verification pending because a local checkout could not be fetched.
 - Plan: `docs/plans/2026-12-19-snapshot-same-start-capacity-root-order-increment-752.md`.
+
+
+### Increment 753 — malformed delimiter-stream parser fuzzing
+- [x] Audit parser fuzz and delimiter error-cache coverage.
+- [x] Add bounded fuzz generation for composite delimiters, atomic tokens, invalid kinds, and EOF placement variants.
+- [x] Assert cached Parse result/error identity and stable cursor across repeated calls.
+- [x] Keep the fuzz target in `parser/parser_test.go`; no new test file.
+- [ ] Execute fuzz seeds/fuzzing, parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-delimiter-stream-fuzz-increment-753.md`.
