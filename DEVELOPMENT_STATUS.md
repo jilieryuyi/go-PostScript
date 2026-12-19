@@ -4019,3 +4019,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `bae26f97f8ce973ddfd8966245da57fd2ea4a1fe`: Go CI #3123 (`50517224985`) is pending with zero jobs allocated; Runner Diagnostic #2737 (`50517224935`) has one validation job queued with no steps/logs. No test execution is confirmed.
 - Plan: `docs/plans/2026-12-20-parser-safe-resolver-panic-error-format-increment-1040.md`.
 - Implementation commits: `401bb5889908380452ae8934282fc09d1a33adfc` (safe error formatting), `4efef7151cd91a679d651f5943bf41baba76dfab` and `bae26f97f8ce973ddfd8966245da57fd2ea4a1fe` (hostile panic payload tests).
+
+
+## Increment 1041 — Empty Resolver results and name-attribute consistency
+- [x] Added `TestParserResolverEmptyNamePreservesNameAttributes` to existing `parser/parser_test.go`; no new test file.
+- [x] Covered successful Resolver result `("", true)` for ordinary executable and literal EncodedName tokens.
+- [x] Covered BOS Type 3 executable/literal names and Type 6 immediately-evaluated names with the same empty canonical result.
+- [x] Asserted AST node kind, token kind, empty token text/value, and executable flag; Type 6 remains non-executable.
+- [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted because no Go execution runner is exposed by the current GitHub editing connection. No test pass is claimed.
+- CI for test commit `c21051d1d8027aa04af960dccf7af1c0cc0a7364`: Go CI #3124 (`50517486112`) is pending with zero jobs allocated; Runner Diagnostic #2738 (`50517486214`) has one validation job queued with no steps/logs. No test execution is confirmed.
+- Plan: `docs/plans/2026-12-20-parser-empty-resolver-name-attributes-increment-1041.md`.
+- Implementation commit: `c21051d1d8027aa04af960dccf7af1c0cc0a7364` (grouped regression coverage).
