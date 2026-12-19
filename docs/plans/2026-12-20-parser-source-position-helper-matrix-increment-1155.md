@@ -11,7 +11,7 @@
 - [x] Cover complete versus incomplete source-coordinate detection and same-line/cross-line ordering.
 - [ ] Run gofmt, focused test, `go test ./...`, race, vet, and coverage; only record results actually observed.
 - [x] Removed the redundant Increment 1154 test and documented that the repository's existing tests already provide broader coverage.
-- [ ] Inspect latest Go CI and Runner Diagnostic state; do not treat queued/cancelled runs as passes.
+- [x] Inspected Go CI run `50541959233` (pending, no jobs) and Runner Diagnostic `50541959264` (queued, job `155951619721` not started); neither is a pass.
 
 ## Acceptance criteria
 All cases assert exact error/non-error outcomes; test remains grouped in `parser/parser_test.go`; no coverage percentage or test pass is claimed without execution evidence.
