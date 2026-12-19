@@ -3595,3 +3595,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
 - [ ] CI: test commit `4ee00c4ac09011fd5842ff35b8e04640859a851b` triggered Go CI #3067 (`50510336125`, pending) and Runner Diagnostic #2681 (`50510336133`, queued); neither has test logs/output yet. Previous Go CI #3066 (`50510100765`) still has zero jobs; Runner Diagnostic #2680 (`50510100865`) remains queued.
 - Test commit: `4ee00c4ac09011fd5842ff35b8e04640859a851b`.
+
+
+
+### 2026-12-20 — Increment 1010: BOS opaque payload CRLF boundary integration
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-bos-crlf-boundary-increment-1010.md`.
+- [x] Add a deterministic integration regression in `parser/parser_test.go` for an inline BOS String ending in CR followed by LF and integer source text.
+- [x] Assert exact Lexer spans for the prefix integer, BOS envelope, following integer, and EOF; assert parsed BOS payload, root ordering, and AST span preservation.
+- [x] Correct the fixture's inline string offset to byte 8 relative to the BOS payload. No production change; existing CRLF boundary allowance is exercised.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
+- [ ] CI: final test commit `38f1bd135da7372171f64e4afb23876317103377` triggered Go CI #3069 (`50510647193`, pending with zero jobs) and Runner Diagnostic #2683 (`50510647179`, queued); no logs or test output. Earlier #3068/#2682 and #3067/#2681 remain stalled without test output.
+- Test commits: initial regression `25a4963e04080153fcca0f778987d803dbf7d2c0`; fixture offset correction `38f1bd135da7372171f64e4afb23876317103377`.
