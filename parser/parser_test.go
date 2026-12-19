@@ -31709,3 +31709,61 @@ func TestParseBinaryObjectSequenceChecksDeclaredSizeAgainstSourceSpan(t *testing
 		})
 	}
 }
+
+
+func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
+	tests := []struct {
+		name string
+		seq  *lexer.BinaryObjectSequence
+		want string
+	}{
+		{
+			name: "unreachable malformed integer",
+			seq: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 9}},
+					{Type: 1, Value: "not an integer"},
+				},
+			},
+			want: "binary integer object has invalid payload",
+		},
+		{
+			name: "unreachable out-of-range array",
+			seq: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 1, Value: int64(7)},
+					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+				},
+			},
+			want: "binary array reference is outside sequence",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resolverCalls := 0
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: tt.seq},
+				{Kind: lexer.EOF},
+			}, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				resolverCalls++
+				return "resolved", true
+			}))
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != tt.want {
+				t.Fatalf("Parse() error = %#v, want SyntaxError %q", err, tt.want)
+			}
+			if resolverCalls != 0 {
+				t.Errorf("Resolver calls = %d, want 0", resolverCalls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+	}
+}
