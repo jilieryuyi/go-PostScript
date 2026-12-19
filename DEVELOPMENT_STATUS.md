@@ -5085,3 +5085,16 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；尚无执行结果，不标记通过。
 - [ ] 检查本轮 Go CI / Runner Diagnostic jobs 与日志。
 - 测试提交：`1a522d4a6debcc530ee6dfec53a328bd779c0079`。
+
+
+## Increment 1129 — Resolver 回调期间重叠 HomogeneousNumberArray 快照隔离
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-resolver-overlapping-number-arrays-increment-1129.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParserResolverMutationOfCallerOverlappingNumberArraysDoesNotChangeActiveSnapshot`。
+- [x] 两个 HomogeneousNumberArray Token 使用重叠的 `[]any` 视图；前置 ASCII Resolver 回调修改调用方共享数字槽。
+- [x] 验证两个 AST 数组子节点及保留的 Token Payload 仍为原始快照值，并保持重叠别名、len/cap 与调用方存储隔离。
+- [x] 验证 Resolver 调用次数和 Parse 缓存稳定性。
+- [x] 无新增测试文件，无生产代码修改。
+- [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；尚无执行结果，不标记通过。
+- [ ] 检查 Go CI / Runner Diagnostic jobs 与日志。
+- 测试提交：`015bfc165d348bda45dc55aa070e32d64c967919`。
