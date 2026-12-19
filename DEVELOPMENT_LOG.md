@@ -381,3 +381,9 @@
 
 
 - Increment 1102 CI recheck: Go CI #3209 (run `50530068778`) pending with no jobs; Runner Diagnostic #2823 (run `50530068754`) has validation job `155914366049` queued without steps/logs. Go CI #3208 was cancelled after the newer test commit superseded it. No test/race/fuzz/coverage/vet pass is claimed.
+
+## 2026-12-20 — Increment 1103: Repeated BOS index miss then hit across roots
+- Inspected repeated-index Resolver coverage and shared BOS token-root tests.
+- Confirmed the cross-root same-index miss-then-hit outcome is not directly covered.
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-repeated-bos-index-miss-hit-increment-1103.md`.
+- Test implementation and CI validation are pending; no production code or new test file is planned.
