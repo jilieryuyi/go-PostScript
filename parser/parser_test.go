@@ -34321,3 +34321,64 @@ func TestParseAcceptsEmptyAndCommentOnlySources(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParsePreservesFormFeedCommentBoundary verifies that Form Feed terminates
+// a PostScript comment, separates adjacent roots, and preserves byte-oriented
+// token and AST positions through a trailing comment.
+func TestParsePreservesFormFeedCommentBoundary(t *testing.T) {
+	source := []byte("1% comment\\f2% trailing")
+	tokens, err := lexer.New(source).All()
+	if err != nil {
+		t.Fatalf("Lexer.All() error = %v", err)
+	}
+
+	want := []struct {
+		kind       lexer.Kind
+		value      any
+		start, end lexer.Position
+	}{
+		{
+			kind: lexer.Integer, value: int64(1),
+			start: lexer.Position{Offset: 0, Line: 1, Column: 1},
+			end:   lexer.Position{Offset: 1, Line: 1, Column: 2},
+		},
+		{
+			kind: lexer.Integer, value: int64(2),
+			start: lexer.Position{Offset: 11, Line: 1, Column: 12},
+			end:   lexer.Position{Offset: 12, Line: 1, Column: 13},
+		},
+		{
+			kind: lexer.EOF,
+			start: lexer.Position{Offset: 22, Line: 1, Column: 23},
+			end:   lexer.Position{Offset: 22, Line: 1, Column: 23},
+		},
+	}
+	if len(tokens) != len(want) {
+		t.Fatalf("Lexer.All() returned %d tokens, want %d: %#v", len(tokens), len(want), tokens)
+	}
+	for i, expected := range want {
+		got := tokens[i]
+		if got.Kind != expected.kind || !reflect.DeepEqual(got.Value, expected.value) ||
+			got.Start != expected.start || got.End != expected.end {
+			t.Errorf("lexer token %d = %#v, want kind=%s value=%#v span=%+v..%+v",
+				i, got, expected.kind, expected.value, expected.start, expected.end)
+		}
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parser rejected Form Feed comment boundary: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Parse() program = %#v, want two AST nodes", program)
+	}
+	for i, expected := range want[:2] {
+		got := program.Nodes[i].Token
+		if got.Kind != expected.kind || !reflect.DeepEqual(got.Value, expected.value) ||
+			got.Start != expected.start || got.End != expected.end {
+			t.Errorf("AST token %d = %#v, want kind=%s value=%#v span=%+v..%+v",
+				i, got, expected.kind, expected.value, expected.start, expected.end)
+		}
+	}
+}
