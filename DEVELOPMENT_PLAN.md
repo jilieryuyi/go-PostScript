@@ -2383,8 +2383,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 797 — Zero-length BOS view as a transitive overlap bridge
 - [x] Archive plan at `docs/plans/2026-12-19-parser-zero-length-bos-transitive-bridge-increment-797.md`.
-- [ ] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
-- [ ] Exercise all six discovery orders for three BOS views, with a zero-length/non-zero-capacity middle view.
-- [ ] Verify transitive backing identity, three-sequence cycle, capacity-tail mutation visibility, nested payload aliases, and cross-Parser isolation.
+- [x] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
+- [x] Exercise all six discovery orders for three BOS views, with a zero-length/non-zero-capacity middle view.
+- [x] Verify transitive backing identity, three-sequence cycle, capacity-tail mutation visibility, nested payload aliases, and cross-Parser isolation.
 - [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
 - [ ] Record CI result; failures do not block development.
+- CI: Go CI and Runner Diagnostic failed; job step lists were empty and logs unavailable, root cause unknown. Local runtime validation unavailable because the environment cannot resolve github.com. Runtime validation pending; CI failure does not block development.
