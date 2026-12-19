@@ -1926,3 +1926,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Fuzz seeds, focused fuzzing, `go test ./parser`, `go test ./...`, race, vet, and gofmt have not been executed; no pass claimed.
 - [ ] CI status pending; no workflow runs returned for commit `d99be54` at archive time.
 - Commit: `d99be54ad7d451b41f88d5d4439e54807bf6e22f`.
+
+
+## 2026-12-19 — Increment 751: nil and empty snapshot payload semantics
+- [x] Archived plan at `docs/plans/2026-12-19-snapshot-nil-empty-payloads-increment-751.md`.
+- [x] Added `TestNewPreservesNilEmptyAndZeroLengthPayloadSemantics` in `parser/parser_test.go`.
+- [x] Covers nil vs non-nil empty `[]any`, `[]byte`, and BOS Objects slices.
+- [x] Covers zero-length views with capacity 3, verifies capacity preservation, detached storage, and mutation isolation for all three mutable slice families.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for test commit `4153c9f`.
