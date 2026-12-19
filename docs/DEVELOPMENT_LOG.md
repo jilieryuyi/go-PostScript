@@ -7391,3 +7391,8 @@ Aligned three BOS fuzz matrices with the parser's wrapper AST (one BOS ArrayNode
 ## 2026-12-19 — Increment 953
 
 Fixed remaining BOS graph fixtures by supplying matching Type 9 Length metadata, including mixed roots, shared roots, and cycle roots; preserved the intentionally mismatched metadata test case. Updated shared-reference and envelope AST assertions to follow the BOS wrapper, root array, and scalar nesting. Commit: `6297380`. CI pending.
+
+
+## 2026-12-19 — Increment 954
+
+Fixed Parser source-coordinate validation for a CRLF pair split across an opaque BOS payload boundary: the byte offset can advance by one while line/column remain unchanged because CR already advanced the line and the following LF is consumed as its continuation. The exception is limited to the one-byte offset-vs-column delta; other inconsistencies remain rejected. Added a focused regression in the existing Parser test group. Commits: `5bad7d9`, `43bd6fb`; CI pending.
