@@ -34469,3 +34469,114 @@ func TestParsePreservesFormFeedCommentInsideComposite(t *testing.T) {
 		t.Errorf("trailing root = %#v, want integer token %#v", program.Nodes[1], tokens[4])
 	}
 }
+
+
+// TestParsePreservesFormFeedCommentsInsideDictionaryAndProcedure checks that
+// Form Feed terminates comments inside both operand-bearing composite kinds.
+func TestParsePreservesFormFeedCommentsInsideDictionaryAndProcedure(t *testing.T) {
+	tests := []struct {
+		name          string
+		source        string
+		rootKind      NodeKind
+		childKinds    []lexer.Kind
+		childValues   []any
+		tokenKinds    []lexer.Kind
+		tokenTexts    []string
+	}{
+		{
+			name:        "dictionary operands",
+			source:      "<< /k 1% comment\\f2 >> 3",
+			rootKind:    DictionaryNode,
+			childKinds:  []lexer.Kind{lexer.LiteralName, lexer.Integer, lexer.Integer},
+			childValues: []any{"k", int64(1), int64(2)},
+			tokenKinds: []lexer.Kind{
+				lexer.DictionaryStart, lexer.LiteralName, lexer.Integer,
+				lexer.Integer, lexer.DictionaryEnd, lexer.Integer, lexer.EOF,
+			},
+			tokenTexts: []string{"<<", "/k", "1", "2", ">>", "3", ""},
+		},
+		{
+			name:        "procedure operands",
+			source:      "{1% comment\\f2} 3",
+			rootKind:    ProcedureNode,
+			childKinds:  []lexer.Kind{lexer.Integer, lexer.Integer},
+			childValues: []any{int64(1), int64(2)},
+			tokenKinds: []lexer.Kind{
+				lexer.ProcedureStart, lexer.Integer, lexer.Integer,
+				lexer.ProcedureEnd, lexer.Integer, lexer.EOF,
+			},
+			tokenTexts: []string{"{", "1", "2", "}", "3", ""},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("Lexer.All() error = %v", err)
+			}
+			if len(tokens) != len(tt.tokenKinds) {
+				t.Fatalf("token count = %d, want %d: %#v", len(tokens), len(tt.tokenKinds), tokens)
+			}
+
+			searchFrom := 0
+			for i, token := range tokens {
+				if token.Kind != tt.tokenKinds[i] || token.Text != tt.tokenTexts[i] {
+					t.Errorf("token %d = (%s, %q), want (%s, %q)",
+						i, token.Kind, token.Text, tt.tokenKinds[i], tt.tokenTexts[i])
+				}
+				if token.Kind == lexer.EOF {
+					want := lexer.Position{Offset: len(tt.source), Line: 1, Column: len(tt.source) + 1}
+					if token.Start != want || token.End != want {
+						t.Errorf("EOF span = %+v..%+v, want %+v", token.Start, token.End, want)
+					}
+					continue
+				}
+				relative := strings.Index(tt.source[searchFrom:], tt.tokenTexts[i])
+				if relative < 0 {
+					t.Fatalf("source does not contain token %d spelling %q after offset %d", i, tt.tokenTexts[i], searchFrom)
+				}
+				offset := searchFrom + relative
+				searchFrom = offset + len(tt.tokenTexts[i])
+				wantStart := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+				wantEnd := lexer.Position{Offset: searchFrom, Line: 1, Column: searchFrom + 1}
+				if token.Start != wantStart || token.End != wantEnd {
+					t.Errorf("token %d span = %+v..%+v, want %+v..%+v",
+						i, token.Start, token.End, wantStart, wantEnd)
+				}
+			}
+
+			program, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("Parser rejected Form Feed comment: %v", err)
+			}
+			if program == nil || len(program.Nodes) != 2 {
+				t.Fatalf("program = %#v, want composite and trailing integer roots", program)
+			}
+			composite := program.Nodes[0]
+			if composite.Kind != tt.rootKind || composite.Token != tokens[0] ||
+				len(composite.Children) != len(tt.childKinds) {
+				t.Fatalf("composite = %#v, want %v with %d operands", composite, tt.rootKind, len(tt.childKinds))
+			}
+			if composite.Kind == ProcedureNode && !composite.Executable {
+				t.Error("ProcedureNode must remain executable")
+			}
+			if composite.Kind == DictionaryNode && composite.Executable {
+				t.Error("DictionaryNode must remain literal")
+			}
+			for i, child := range composite.Children {
+				if child.Kind != AtomNode || child.Token.Kind != tt.childKinds[i] ||
+					!reflect.DeepEqual(child.Token.Value, tt.childValues[i]) ||
+					child.Token != tokens[i+1] {
+					t.Errorf("composite child %d = %#v, want atom %s value %#v from token %d",
+						i, child, tt.childKinds[i], tt.childValues[i], i+1)
+				}
+			}
+			trailing := program.Nodes[1]
+			if trailing.Kind != AtomNode || trailing.Token.Kind != lexer.Integer ||
+				trailing.Token.Value != int64(3) || trailing.Token != tokens[len(tokens)-2] {
+				t.Errorf("trailing root = %#v, want integer 3 from final source token", trailing)
+			}
+		})
+	}
+}
