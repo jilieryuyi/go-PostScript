@@ -2399,3 +2399,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet; runtime validation not executed.
 - [x] Record CI lookup; no push workflow run was returned for the test commit. CI failures/missing runs do not block development.
 - Implementation complete; runtime validation pending.
+
+
+### Increment 799 — Same-start BOS views with mixed zero lengths and capacities
+- [x] Archive plan at `docs/plans/2026-12-19-parser-same-start-bos-zero-length-views-increment-799.md` before implementation.
+- [ ] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
+- [ ] Verify same-start zero-length views with differing capacities and a populated view preserve each header and shared backing identity under every token-root order.
+- [ ] Verify source detachment and independent Parser snapshot isolation.
+- [ ] Run gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet when a runnable Go environment is available.
+- [ ] Record CI outcome; failures do not block development.
+- Implementation and runtime validation pending.
