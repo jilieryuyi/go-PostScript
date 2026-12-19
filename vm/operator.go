@@ -1805,6 +1805,9 @@ func parseDecimalInteger(text string) (int64, error) {
 	}
 	digits := parts[2] + parts[3]
 	negative := parts[1] == "-"
+	if strings.Trim(digits, "0") == "" {
+		return 0, nil
+	}
 	exponent := 0
 	if parts[4] != "" {
 		parsed, err := strconv.Atoi(parts[4])
@@ -1812,6 +1815,12 @@ func parseDecimalInteger(text string) (int64, error) {
 			if strings.HasPrefix(parts[4], "-") {
 				return 0, nil
 			}
+			return 0, fmt.Errorf("decimal integer is outside int64 range")
+		}
+		if parsed < -len(digits) {
+			return 0, nil
+		}
+		if parsed > len(digits)+20 {
 			return 0, fmt.Errorf("decimal integer is outside int64 range")
 		}
 		exponent = parsed
