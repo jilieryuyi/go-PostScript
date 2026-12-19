@@ -3797,3 +3797,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; execution is not available through the current GitHub editing connection.
 - [x] Inspect CI for test commit `536402e52c253fda527cfc67ca40db0477771693`: Go CI #3093 (`50513827783`) is pending with zero jobs allocated; Runner Diagnostic #2707 (`50513827737`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. No pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-comment-integration-increment-1027.md`.
+
+
+### 2026-12-20 — Increment 1028: Form-feed comments inside composite objects
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-formfeed-composite-increment-1028.md`.
+- [x] Add a Parser integration test for an FF-terminated comment between operands inside an Array, followed by its closing delimiter and a subsequent top-level integer.
+- [x] Assert exact token/EOF source positions, Array child values/order, and AST source-token preservation.
+- [x] Keep the test in `parser/parser_test.go`; no new test file or production change.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; execution is unavailable through the current GitHub editing connection.
+- [x] Inspect CI for test commit `dbd3b99f217e77ad62278f6bd2f3ac9f18d8c16b`: Go CI #3094 (`50514022701`) is pending with zero jobs allocated; Runner Diagnostic #2708 (`50514022669`) is queued with one queued job (`Go validation on ubuntu-slim`) and no logs/steps. Combined status has no entries. No pass is claimed.
+- Plan: `docs/plans/2026-12-20-parser-formfeed-composite-increment-1028.md`.
