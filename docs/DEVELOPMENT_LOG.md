@@ -7080,3 +7080,4 @@ The GitHub-only editing connection does not expose a local Go checkout/runtime, 
 
 CI follow-up: Go CI #2754 (run `50477929290`) and Runner Diagnostic #2368 (run `50477929185`) failed for implementation commit `0261fcc645cc7706060bf450e0250da82d434059`. Both job summaries returned `steps=null` and no logs; no test output was available. Classified as CI/runner infrastructure failure, not a code-level test result. Development continues.
 
+Increment 887 fixture correction: after source review, adjusted the malformed second BOS fixture so its out-of-sequence Type 9 reference is reachable through a nested Type 9 array reference (rather than sitting outside the top-level object range). Correction commit: `583df1e4d558df240bbfed7838e443cf324362a1`. The push workflow lookup for this correction returned no runs. Runtime test execution remains pending.
