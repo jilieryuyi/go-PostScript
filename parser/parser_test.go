@@ -34893,6 +34893,9 @@ func TestRepeatedSourceRecoveryAcrossCompositeKinds(t *testing.T) {
 	if err != nil {
 		t.Fatalf("lexer.All() error = %v", err)
 	}
+	if strings.Count(source, "\f") != 2 {
+		t.Fatalf("source Form Feed count = %d, want 2", strings.Count(source, "\f"))
+	}
 	p := New(tokens)
 
 	assertSuccess := func(wantKind NodeKind, wantValue int64) {
@@ -34925,6 +34928,19 @@ func TestRepeatedSourceRecoveryAcrossCompositeKinds(t *testing.T) {
 		wantMessage := "mismatched closing delimiter " + wantCloser.String()
 		if syntaxErr.Message != wantMessage {
 			t.Fatalf("error message = %q, want %q", syntaxErr.Message, wantMessage)
+		}
+		var wantPosition lexer.Position
+		foundOffendingCloser := false
+		for i := start + 1; i < len(tokens); i++ {
+			if tokens[i].Kind == wantCloser {
+				wantPosition = tokens[i].Start
+				foundOffendingCloser = true
+				break
+			}
+		}
+		if !foundOffendingCloser || syntaxErr.Position != wantPosition {
+			t.Fatalf("diagnostic position = %+v, want first %s closer at %+v",
+				syntaxErr.Position, wantCloser, wantPosition)
 		}
 		if p.pos != start || p.depth != 0 {
 			t.Fatalf("state after failure = cursor %d depth %d, want %d/0", p.pos, p.depth, start)
