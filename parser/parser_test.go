@@ -15239,3 +15239,144 @@ func FuzzBinaryObjectNodeMixedSharedDAGCycleParity(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBinaryObjectNodeMultiNodeCycleEntryParity checks cycle closure from
+// different entry points into a shared, mutually recursive BOS subgraph.
+func FuzzBinaryObjectNodeMultiNodeCycleEntryParity(f *testing.F) {
+	for _, seed := range [][]byte{{0, 0, 0, 0}, {1, 2, 3, 4}, {17, 91, 203, 255}, {255, 127, 64, 32}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 4 {
+			input = input[:4]
+		}
+		var data [4]byte
+		copy(data[:], input)
+		values := [4]int64{
+			int64(data[0])*257 + int64(data[1]),
+			int64(data[1])*263 + int64(data[2]),
+			int64(data[2])*269 + int64(data[3]),
+			int64(data[3])*271 + int64(data[0]),
+		}
+		start := lexer.Position{Offset: 6300 + int(data[0]), Line: 1 + int(data[1]), Column: 1 + int(data[2])}
+		end := lexer.Position{Offset: start.Offset + 37, Line: start.Line, Column: start.Column + 37}
+		seq := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}}, // root -> A, B
+			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 3, Length: 3}}, // A -> X, Y, scalar A
+			{Type: 9, Length: 3, Value: lexer.BinaryArrayReference{Offset: 4, Length: 3}}, // B -> Y, X, scalar B
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // X -> Y, scalar X
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}}, // Y -> X, scalar Y
+			{Type: 1, Value: values[0]},
+			{Type: 1, Value: values[1]},
+			{Type: 1, Value: values[2]},
+			{Type: 1, Value: values[3]},
+		}}
+		newPath := func() map[int]bool {
+			return map[int]bool{0: false, 1: false, 2: false, 3: false, 4: false, 91: true, 92: false}
+		}
+		assertPath := func(t *testing.T, path map[int]bool, label string) {
+			t.Helper()
+			if len(path) != 7 || path[0] || path[1] || path[2] || path[3] || path[4] || !path[91] || path[92] {
+				t.Fatalf("%s path = %#v, want caller marks unchanged", label, path)
+			}
+		}
+		assertLeaf := func(t *testing.T, node Node, value int64, label string) {
+			t.Helper()
+			if node.Kind != AtomNode || node.Token.Kind != lexer.Integer || node.Token.Value != value ||
+				node.Token.Start != start || node.Token.End != end {
+				t.Fatalf("%s = %#v, want integer %d with source positions", label, node, value)
+			}
+		}
+		assertXEntry := func(t *testing.T, node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 2 {
+				t.Fatalf("%s = %#v, want X with Y and scalar children", label, node)
+			}
+			y := node.Children[0]
+			if y.Kind != ArrayNode || len(y.Children) != 2 ||
+				y.Children[0].Kind != ArrayNode || len(y.Children[0].Children) != 0 {
+				t.Fatalf("%s Y branch = %#v, want Y -> empty X cycle closure", label, y)
+			}
+			assertLeaf(t, y.Children[1], values[3], label+" Y leaf")
+			assertLeaf(t, node.Children[1], values[2], label+" X leaf")
+		}
+		assertYEntry := func(t *testing.T, node Node, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 2 {
+				t.Fatalf("%s = %#v, want Y with X and scalar children", label, node)
+			}
+			x := node.Children[0]
+			if x.Kind != ArrayNode || len(x.Children) != 2 ||
+				x.Children[0].Kind != ArrayNode || len(x.Children[0].Children) != 0 {
+				t.Fatalf("%s X branch = %#v, want X -> empty Y cycle closure", label, x)
+			}
+			assertLeaf(t, x.Children[1], values[2], label+" X leaf")
+			assertLeaf(t, node.Children[1], values[3], label+" Y leaf")
+		}
+		assertParent := func(t *testing.T, node Node, first, second int64, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 2 {
+				t.Fatalf("%s = %#v, want two sibling branches", label, node)
+			}
+			for i, child := range node.Children {
+				if child.Kind != ArrayNode || len(child.Children) != 3 {
+					t.Fatalf("%s child %d = %#v, want two shared nodes and scalar", label, i, child)
+				}
+				if i == 0 {
+					assertXEntry(t, child.Children[0], label+" first X entry")
+					assertYEntry(t, child.Children[1], label+" first Y entry")
+					assertLeaf(t, child.Children[2], first, label+" first scalar")
+				} else {
+					assertYEntry(t, child.Children[0], label+" second Y entry")
+					assertXEntry(t, child.Children[1], label+" second X entry")
+					assertLeaf(t, child.Children[2], second, label+" second scalar")
+				}
+			}
+		}
+
+		path := newPath()
+		root, err := binaryObjectNode(seq, 0, path, 1, start, end, 12)
+		if err != nil {
+			t.Fatalf("root traversal: %v", err)
+		}
+		assertParent(t, root, values[0], values[1], "root")
+		assertPath(t, path, "after root")
+
+		// Re-enter the two parent branches in reverse order, then enter X/Y
+		// directly in both orders to detect leaked recursion-path state.
+		for _, index := range []int{2, 1} {
+			directPath := newPath()
+			direct, directErr := binaryObjectNode(seq, index, directPath, 1, start, end, 12)
+			if directErr != nil {
+				t.Fatalf("direct parent %d: %v", index, directErr)
+			}
+			if direct.Kind != ArrayNode || len(direct.Children) != 3 {
+				t.Fatalf("direct parent %d = %#v, want three children", index, direct)
+			}
+			if index == 1 {
+				assertXEntry(t, direct.Children[0], "direct A X")
+				assertYEntry(t, direct.Children[1], "direct A Y")
+				assertLeaf(t, direct.Children[2], values[0], "direct A scalar")
+			} else {
+				assertYEntry(t, direct.Children[0], "direct B Y")
+				assertXEntry(t, direct.Children[1], "direct B X")
+				assertLeaf(t, direct.Children[2], values[1], "direct B scalar")
+			}
+			assertPath(t, directPath, "after direct parent")
+		}
+		for _, index := range []int{4, 3} {
+			directPath := newPath()
+			direct, directErr := binaryObjectNode(seq, index, directPath, 1, start, end, 12)
+			if directErr != nil {
+				t.Fatalf("direct shared node %d: %v", index, directErr)
+			}
+			if index == 3 {
+				assertXEntry(t, direct, "direct X")
+			} else {
+				assertYEntry(t, direct, "direct Y")
+			}
+			assertPath(t, directPath, "after direct shared node")
+		}
+	})
+}
