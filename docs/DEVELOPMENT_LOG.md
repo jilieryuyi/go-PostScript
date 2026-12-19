@@ -7696,3 +7696,10 @@ CI follow-up: Go CI #3010 (Run `50502548361`) is now cancelled with no steps/log
 
 
 Increment 982 CI recovery: Go CI #3010 (Run `50502548361`) had been cancelled without steps/logs. Requested a rerun of its cancelled test job; GitHub accepted the request, but the rerun result is not yet visible. This rerun is for the earlier BOS test commit, not the later source-span matrix commits, so it cannot validate increment 982. Runner Diagnostic #2624 (Run `50502548346`) remains queued without steps. No validation pass is claimed.
+
+
+### Increment 983 — Parser payload preflight and resolver isolation
+
+Added two cases to the existing `TestParseTokenOrderPreflightPreventsResolverSideEffects`: an early valid EncodedName followed by a malformed structural delimiter payload, and the same arrangement followed by a malformed Integer payload. Both require preflight rejection before the resolver is called, with no AST and unchanged parser cursor/depth. Updated `validateTokenStreamSourceOrder` to validate structural delimiter payloads and ordinary atom payloads after token kind/span/coordinate checks, preserving the existing diagnostic precedence. Tests remain in `parser/parser_test.go`. Test commit: `be226dce25867c085860dfc349cc0b7a2a38a9ae`; implementation commit: `5757d12b522277435145a6c751eeae7bcc2f5905`.
+
+The audit intentionally leaves homogeneous-number-array and deep BOS payload validation for a separate depth-aware review; this change does not claim all token payloads are preflighted. Go CI #3016 (Run `50503147832`) and Runner Diagnostic #2630 (Run `50503147719`) were queued without step output at last inspection. No local Go execution is available; formatting, tests, race, fuzz, Vet, and coverage remain unverified.
