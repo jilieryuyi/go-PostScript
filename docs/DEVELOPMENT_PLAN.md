@@ -6936,3 +6936,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Added consolidated Lexer tests for empty payload, valid “Hello, world!” payload, and invalid alphabet decoder error. Test commit: 5e0fc81bee5391ae308a74e2faa7d42fd2d6466f.
 - [ ] Verify gofmt, focused/full tests, Race, Fuzz, Vet, and package coverage through CI. No fresh coverage report is available yet.
 - [ ] Confirm the partial tuple overflow test in CI; the original Go CI #3138 (50519453924) remained queued at last check.
+
+
+## Increment 1050 follow-up — positioned ASCII85 decoder errors
+
+- [x] Move the decode error conversion into the independently testable decodeASCII85Token method; scanASCII85 now delegates after prevalidation and no longer owns an unreachable error branch. Commit: fa3aad785671e89ca01c8c16eadd514393c3a2eb.
+- [x] Test empty input, successful payload decoding, and malformed decoder input with the original LexError source position in lexer/lexer_test.go. Commits: de8c179ee9f7fe3346868431ada91e0b5745a806, e97c52322308cfc60b880b69103dbef3a5e36b3f.
+- [ ] Validate with fresh Go CI; #3142 was associated with the earlier helper commit and remained queued, while the latest follow-up commit has no visible workflow association yet.
