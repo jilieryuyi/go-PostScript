@@ -41415,3 +41415,81 @@ func TestNewPreservesSameStartNonEmptyBOSTablesWithDifferentLengthsAndCapacities
 		}
 	}
 }
+
+
+func TestNewPreservesCrossLinkedZeroLengthBOSAndAnyCapacityViewsAcrossRootOrders(t *testing.T) {
+	for _, order := range [][2]int{{0, 1}, {1, 0}} {
+		objectBacking := make([]lexer.BinaryObject, 3)
+		anyBacking := make([]any, 3)
+		first := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1}
+		second := &lexer.BinaryObjectSequenceData{TokenType: 129, TopLevelCount: 1}
+		first.Objects = objectBacking[0:0:2]
+		second.Objects = objectBacking[0:0:3]
+
+		viewA := anyBacking[0:0:3]
+		viewB := anyBacking[1:1:2]
+		anyBacking[0], anyBacking[1], anyBacking[2] = first, second, first
+		objectBacking[0] = lexer.BinaryObject{Type: 5, Value: viewA}
+		objectBacking[1] = lexer.BinaryObject{Type: 5, Value: viewB}
+		objectBacking[2] = lexer.BinaryObject{Type: 1, Value: second}
+
+		sources := [2]*lexer.BinaryObjectSequenceData{first, second}
+		tokens := make([]lexer.Token, 0, 3)
+		for _, root := range order {
+			tokens = append(tokens, lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sources[root]})
+		}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
+		p := New(tokens)
+
+		var clones [2]*lexer.BinaryObjectSequenceData
+		for i, root := range order {
+			cloned, ok := p.tokens[i].Value.(*lexer.BinaryObjectSequenceData)
+			if !ok || cloned == nil || cloned == sources[root] {
+				t.Fatalf("order %v root %d clone = %#v, want detached BOS", order, root, p.tokens[i].Value)
+			}
+			clones[root] = cloned
+		}
+		if len(clones[0].Objects) != 0 || cap(clones[0].Objects) != 2 ||
+			len(clones[1].Objects) != 0 || cap(clones[1].Objects) != 3 {
+			t.Fatalf("order %v BOS table headers = %d/%d and %d/%d, want 0/2 and 0/3",
+				order, len(clones[0].Objects), cap(clones[0].Objects),
+				len(clones[1].Objects), cap(clones[1].Objects))
+		}
+
+		firstFull := clones[0].Objects[:cap(clones[0].Objects)]
+		secondFull := clones[1].Objects[:cap(clones[1].Objects)]
+		if &firstFull[0] != &secondFull[0] || &firstFull[0] == &objectBacking[0] {
+			t.Fatalf("order %v BOS views lost shared cloned backing or still alias caller memory", order)
+		}
+		viewAClone, ok := secondFull[0].Value.([]any)
+		if !ok || len(viewAClone) != 0 || cap(viewAClone) != 3 {
+			t.Fatalf("order %v first nested view = %#v, want []any len/cap 0/3", order, secondFull[0].Value)
+		}
+		viewBClone, ok := secondFull[1].Value.([]any)
+		if !ok || len(viewBClone) != 0 || cap(viewBClone) != 2 {
+			t.Fatalf("order %v second nested view = %#v, want []any len/cap 0/2", order, secondFull[1].Value)
+		}
+		if secondFull[2].Value != clones[1] {
+			t.Fatalf("order %v BOS capacity-tail reference = %#v, want second clone", order, secondFull[2].Value)
+		}
+
+		a := viewAClone[:cap(viewAClone)]
+		b := viewBClone[:cap(viewBClone)]
+		if &a[1] != &b[0] || &a[0] == &anyBacking[0] {
+			t.Fatalf("order %v nested []any overlap or caller-storage isolation was not preserved", order)
+		}
+		if a[0] != clones[0] || a[1] != clones[1] || a[2] != clones[0] ||
+			b[0] != clones[1] || b[1] != clones[0] {
+			t.Fatalf("order %v cross-type capacity-tail references do not target cloned BOS roots", order)
+		}
+
+		a[1] = "shared-any-slot-mutated"
+		if b[0] != "shared-any-slot-mutated" || anyBacking[1] != second {
+			t.Fatalf("order %v overlapping []any mutation was not shared and isolated", order)
+		}
+		firstFull[1] = lexer.BinaryObject{Type: 9, Value: "shared-BOS-slot-mutated"}
+		if secondFull[1].Value != "shared-BOS-slot-mutated" || objectBacking[1].Value != viewB {
+			t.Fatalf("order %v overlapping BOS table mutation was not shared and isolated", order)
+		}
+	}
+}
