@@ -3019,6 +3019,12 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 					if !reflect.DeepEqual(materialized.Token.Value, object.Value) {
 						t.Fatalf("BOS object %d AST Value = %#v, want source payload %#v", objectIndex, materialized.Token.Value, object.Value)
 					}
+					if materialized.Token.Text != fmt.Sprint(object.Value) {
+						t.Fatalf("BOS object %d AST Text = %q, want formatted source payload %q", objectIndex, materialized.Token.Text, fmt.Sprint(object.Value))
+					}
+					if !reflect.DeepEqual(materialized.Token.Start, node.Token.Start) || !reflect.DeepEqual(materialized.Token.End, node.Token.End) {
+						t.Fatalf("BOS object %d source span = %+v..%+v, want BOS root span %+v..%+v", objectIndex, materialized.Token.Start, materialized.Token.End, node.Token.Start, node.Token.End)
+					}
 					if materialized.Token.Kind != wantKind {
 						t.Fatalf("BOS object %d AST token kind = %v, want %v", objectIndex, materialized.Token.Kind, wantKind)
 					}
