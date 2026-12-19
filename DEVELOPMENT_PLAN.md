@@ -4476,3 +4476,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert panic payload, nil Program, cursor/depth boundary, cached error identity and callback count.
 - [ ] Recheck CI; no pass claims without actual execution logs.
 - Baseline: Go CI #3212 pending without jobs; Runner Diagnostic #2826 queued without steps/logs.
+
+### 2026-12-20 — Increment 1107: Shared cyclic roots with repeated-index miss then hit
+- [x] Refresh main/Actions and inspect shared-cycle plus same-index Resolver tests.
+- [x] Confirm no direct test combines shared cyclic roots with same-index miss-then-hit outcomes.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-shared-cyclic-roots-miss-hit-increment-1107.md`.
+- [ ] Add regression to existing `parser/parser_test.go`.
+- [ ] Assert per-root cycle closure, miss preservation, later hit, AST independence, Parser state and cached Parse.
+- [ ] Recheck CI; no pass claims without execution logs.
+- Baseline: Go CI run `50530923755` pending without jobs; Runner Diagnostic `50530923787` queued without steps/logs.
