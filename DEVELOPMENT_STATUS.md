@@ -2283,6 +2283,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 803: multi-root traversal permutations over overlapping BOS tables
 - [x] Plan archived before implementation at `docs/plans/2026-12-19-parser-multi-root-bos-overlap-permutations-increment-803.md`.
-- [ ] Add six-order multi-root regression to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify overlapping object-table, nested any-slice, and byte-slice identities plus source/Parser isolation.
-- [ ] Runtime validation and CI outcome pending; no tests claimed as run.
+- [x] Added `TestNewPreservesMultiRootBOSOverlapAcrossTraversalOrders` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers all six token-root orders, three transitive overlapping BOS object-table views, shared nested []any identity, cross-type BOS back-references, overlapping []byte views, and source detachment.
+- [ ] gofmt and Go test/race/vet commands not executed locally; repository source is not checked out. No pass claimed.
+- [x] CI checked for final test commit `ebfa779`; no push workflow runs were returned.
+- Implementation complete; runtime validation pending.
