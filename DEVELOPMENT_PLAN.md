@@ -2944,3 +2944,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt and focused/full tests remain unexecuted; no passing result or coverage percentage is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 864: shared BOS references resolve per AST occurrence
+- [x] Archived plan: `docs/plans/2026-12-19-parser-bos-shared-reference-resolver-occurrences-increment-864.md`.
+- [x] Added `Parser.resolver` and `NewWithSystemNameResolver`; `ParseSourceWithSystemNameResolver` now tokenizes unresolved descriptors before parser expansion.
+- [x] Resolve Type 3/6 BOS system-name references during AST materialization, so a shared physical record is resolved independently along each expanded Type 9 path.
+- [x] Preserve unresolved descriptors when the parser resolver returns false; direct Lexer resolver API remains unchanged.
+- [x] Preserve Type 3 literal/executable attributes and Type 6 immediate-name token semantics.
+- [x] Extended the existing shared nested BOS resolver test to cover both Type 3 and Type 6 records referenced by two paths; no new test file.
+- [ ] gofmt and focused/full tests remain unexecuted; no passing result or coverage percentage is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
