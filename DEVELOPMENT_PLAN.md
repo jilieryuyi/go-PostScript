@@ -4086,3 +4086,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Corrected both extended-size fixtures to encode top-level count 1, allowing the intended length validations to execute.
 - [x] Corrected malformed-tag fixture to corrupt the second record's unused tag byte while preserving the first record's sequence tag.
 - [ ] Verify focused/full Lexer tests in CI.
+
+
+### 2026-12-20 — Increment 1069: BOS executable system-name fixture
+- [x] Inspect exact CI #3155 failure for `TestLexBinaryObjectSequenceValidMixedObjectTypes` across all four BOS encodings.
+- [x] Confirm the decoder sets `EncodedSystemName.Literal` from the object record's executable attribute.
+- [x] Archive `docs/plans/2026-12-20-lexer-bos-executable-system-name-fixture-increment-1069.md`.
+- [ ] Set the executable bit on the system-name fixture in the existing mixed-object test.
+- [ ] Verify focused/full Lexer tests in CI.
