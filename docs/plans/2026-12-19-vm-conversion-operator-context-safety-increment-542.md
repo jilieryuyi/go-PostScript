@@ -8,9 +8,15 @@ Audit cvi/cvr/cvn conversion boundaries and make conversion operators consistent
 - cvn dereferences c.OperandStack without either guard, so direct invocation with a nil context or stack panics instead of returning a VM error.
 - Numeric conversion range handling and decimal parsing have dedicated coverage from prior increments; this increment focuses on the concrete context-safety defect and regression coverage.
 
+## Implementation record
+- Added an early nil execution context / nil operand stack guard to `operatorCvn`, matching `cvi` and `cvr`.
+- Added direct nil-state regression tests and a conversion-failure stack-preservation test.
+- All tests remain grouped in `vm/vm_test.go`.
+- Local gofmt and Go tests have not been executed through this GitHub connection.
+
 ## Checklist
-- [ ] Add the same nil-context and nil-stack validation to cvn.
-- [ ] Test cvn nil context and nil operand stack return errors without panic.
-- [ ] Test cvi/cvr/cvn conversion failures preserve their operands.
-- [ ] Keep tests grouped in vm/vm_test.go.
+- [x] Add the same nil-context and nil-stack validation to cvn.
+- [x] Test cvn nil context and nil operand stack return errors without panic.
+- [x] Test cvi/cvr/cvn conversion failures preserve their operands.
+- [x] Keep tests grouped in vm/vm_test.go.
 - [ ] Record CI and validation state.
