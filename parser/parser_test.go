@@ -38496,3 +38496,71 @@ func TestBinaryObjectMaterializationBudgetRollsBackAtResolverPanicBoundary(t *te
 		t.Errorf("Resolver calls after independent retry = %v, want unchanged %v", calls, want)
 	}
 }
+
+
+// TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffects
+// verifies that whole-stream preflight inspects later BOS object graphs before
+// invoking Resolver callbacks for earlier, otherwise-valid BOS roots.
+func TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffects(t *testing.T) {
+	firstStart := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	firstEnd := lexer.Position{Offset: 10, Line: 1, Column: 11}
+	laterStart := firstEnd
+	laterEnd := lexer.Position{Offset: 20, Line: 1, Column: 21}
+	const index uint32 = 1113
+	first := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: index},
+		}},
+	}
+	later := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 9, Length: 1,
+			Value: lexer.BinaryArrayReference{Offset: 99, Length: 1},
+		}},
+	}
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		resolverCalls++
+		if got != index {
+			t.Fatalf("Resolver index = %d, want %d", got, index)
+		}
+		return "must-not-be-resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first, Start: firstStart, End: firstEnd},
+		{Kind: lexer.BinaryObjectSequence, Value: later, Start: laterStart, End: laterEnd},
+		{Kind: lexer.EOF, Start: laterEnd, End: laterEnd},
+	}, resolver)
+
+	program, err := p.Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *SyntaxError", program, err, err)
+	}
+	if syntaxErr.Message != "binary object reference is outside sequence" {
+		t.Fatalf("SyntaxError message = %q, want invalid reachable reference", syntaxErr.Message)
+	}
+	if syntaxErr.Position != laterStart {
+		t.Errorf("SyntaxError position = %+v, want later BOS token position %+v", syntaxErr.Position, laterStart)
+	}
+	if resolverCalls != 0 {
+		t.Errorf("Resolver calls = %d, want 0 until every BOS reachable graph passes preflight", resolverCalls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("Parser state after later BOS graph failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p", cachedProgram, cachedErr, err)
+	}
+	if resolverCalls != 0 {
+		t.Errorf("Resolver calls after cached failure = %d, want 0", resolverCalls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+}
