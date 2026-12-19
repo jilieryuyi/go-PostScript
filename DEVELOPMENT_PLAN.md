@@ -5172,3 +5172,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Confirm the new Actions run starts and inspect its actual logs/artifacts.
 - [ ] Complete runtime test, race, fuzz, vet, and coverage validation when a runner is available.
 
+## Increment 1166 — Vet artifact ordering correction
+- [x] Found that the Increment 1165 diagnostics upload preceded `go vet`, preventing `vet.log` from being included.
+- [x] Moved the existing artifact upload after `go vet`; preserved `if: always()`, all log paths, and exit-code propagation.
+- [x] Re-read the workflow and verified Vet precedes upload.
+- [ ] Confirm runtime artifact contents after a hosted runner starts.
+
