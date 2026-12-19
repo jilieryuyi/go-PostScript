@@ -2096,3 +2096,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-delimiter-stream-fuzz-increment-753.md`.
 
 - CI follow-up: Increment 752 Go CI #2577 and Runner Diagnostic #2191 failed; Increment 753 Go CI #2578 and Runner Diagnostic #2192 failed. All jobs returned `steps=null` and `logs_url=null`; root cause unavailable. CI failures do not block development.
+
+
+### Increment 754 — valid nested composite-stream fuzzing
+- [x] Add bounded generator for valid balanced arrays, procedures, dictionaries, and atomic operands.
+- [x] Guarantee balanced closers and EOF while limiting nesting depth.
+- [x] Assert parser success, top-level count, recursive AST object count, node kinds, and execution attributes.
+- [x] Keep fuzz target in `parser/parser_test.go`; no new test file.
+- [ ] Execute fuzz seeds/fuzzing, parser/full tests, race, and vet; runtime validation pending.
+- Plan: `docs/plans/2026-12-19-parser-valid-composite-stream-fuzz-increment-754.md`.
