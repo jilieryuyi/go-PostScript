@@ -4694,3 +4694,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic #2822：run `50529863732`，validation job `155913722826` queued，尚无执行步骤或日志。
 - Go CI #3207 因新测试提交而 cancelled，不代表测试失败。
 - [ ] 等待 Runner 实际启动；focused/full tests、race、fuzz、100% coverage、vet 均无执行证据，不标记通过。
+
+## Increment 1102 — 顶层 ASCII Resolver miss 后续 BOS hit
+- **状态：计划已归档；回归测试待实现**
+- [x] 检查 ASCII miss 的解析逻辑及现有混合 Resolver 覆盖。
+- [x] 确认缺少“顶层 ASCII miss 后，后续 BOS 根节点 hit”的直接回归测试。
+- [x] 增量计划先行归档：`docs/plans/2026-12-20-parser-top-level-ascii-miss-bos-hit-increment-1102.md`。
+- [ ] 在现有 `parser/parser_test.go` 增加跨顶层表示的 Resolver miss/hit 测试。
+- [ ] 验证回调顺序、miss 后编码值保留、BOS AST 解析、成功 Program 与 Parse 缓存。
+- [ ] 跟踪 CI 实际日志；无执行证据不标记通过。
+- 不修改生产代码；不新增测试文件。
