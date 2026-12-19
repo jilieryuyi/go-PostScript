@@ -5956,3 +5956,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
 - [x] Push workflow lookup for implementation commit `7dd351f6ae83ac883584c85dcc65e33293836e39` returned no workflow runs.
 
+### Increment 892 — BOS operands in dictionary key and value positions
+
+- [x] Archive `docs/plans/2026-12-19-parser-dictionary-key-value-bos-increment-892.md` before implementation.
+- [x] Add `TestParseSourceBOSInDictionaryKeyAndValuePositions` to `parser/parser_test.go`.
+- [x] Verify separate BOS envelopes are preserved as ordered dictionary operands and decode distinct integer payloads.
+- [x] Verify each BOS envelope's start offset, dictionary closure, and trailing ASCII sibling span.
+- [x] Keep tests grouped; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
+- [x] Push workflow lookup for implementation commit `e405ff4fba02dc6e3301cbbbeae4ee6b9f0e69b8` returned no workflow runs.
+
