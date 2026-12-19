@@ -4337,6 +4337,7 @@ func TestBinaryNumericMathOperators(t *testing.T) {
 		{"atan fourth quadrant", "atan", object.Object{Kind: object.IntegerKind, Value: int64(-1)}, object.Object{Kind: object.IntegerKind, Value: int64(1)}, 315},
 		{"atan positive vertical axis", "atan", object.Object{Kind: object.IntegerKind, Value: int64(1)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}, 90},
 		{"atan negative horizontal axis", "atan", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}, 180},
+		{"atan negative vertical axis", "atan", object.Object{Kind: object.IntegerKind, Value: int64(-1)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}, 270},
 		{"atan mixed numeric operands", "atan", object.Object{Kind: object.RealKind, Value: 1.0}, object.Object{Kind: object.IntegerKind, Value: int64(0)}, 90},
 		{"exp integer power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(2)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, 8},
 		{"exp fractional power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(9)}, object.Object{Kind: object.RealKind, Value: 0.5}, 3},
@@ -4381,6 +4382,8 @@ func TestBinaryNumericMathOperatorsRejectInvalidInputsAtomically(t *testing.T) {
 		left, right    object.Object
 	}{
 		{"atan nonnumeric operand", "atan", object.Object{Kind: object.StringKind, Value: "x"}, object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{"atan integer zero over integer zero", "atan", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}},
+		{"atan real negative zero over integer zero", "atan", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}},
 		{"exp negative base fractional exponent", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-2)}, object.Object{Kind: object.RealKind, Value: 0.5}},
 		{"exp zero negative exponent", "exp", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.IntegerKind, Value: int64(-1)}},
 		{"exp overflow", "exp", object.Object{Kind: object.IntegerKind, Value: int64(10)}, object.Object{Kind: object.IntegerKind, Value: int64(10000)}},
