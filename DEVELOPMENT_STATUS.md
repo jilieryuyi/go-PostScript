@@ -3497,3 +3497,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] EOF span metadata normalized in four Parser fuzz helpers.
 - [ ] CI #2888 in progress; #2889 queued.
 - Remaining: BOS reference validation/fixture contracts, source-span ordering, graph/cycle expected structure, arbitrary token stream EOF placement, and 100% Lexer/Parser coverage.
+
+
+## 2026-12-19 — Increments 948–949
+
+- [x] Mixed ASCII/BOS nested delimiter source positions corrected.
+- [x] BOS wrapper, metadata envelope, reference-length, and ASCII composite span test contracts corrected.
+- [ ] CI #2890 running; #2891 pending.
+- Remaining: CR-only opaque payload position semantics, Lexer uncovered branches (hex string, ASCII85, advance), further BOS reference and graph fuzz failures, Parser statement coverage at 97.0% on the prior run.
