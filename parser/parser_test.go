@@ -28411,3 +28411,46 @@ func TestParseCachesTopLevelBOSFailureAfterMultipleRoots(t *testing.T) {
 		t.Fatalf("parser state after cached failure = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
 	}
 }
+
+// TestParseCachesMissingEOFAfterValidBOS verifies that a valid top-level BOS
+// object is accepted before a truncated token stream reports its EOF boundary.
+func TestParseCachesMissingEOFAfterValidBOS(t *testing.T) {
+	start := lexer.Position{Offset: 12, Line: 2, Column: 1}
+	end := lexer.Position{Offset: 24, Line: 2, Column: 13}
+	sequence := &lexer.BinaryObjectSequence{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{Type: 1, Value: int64(42)}},
+	}
+	p := New([]lexer.Token{{
+		Kind: lexer.BinaryObjectSequence,
+		Value: sequence,
+		Start: start,
+		End: end,
+	}})
+
+	program, parseErr := p.Parse()
+	if program != nil {
+		t.Fatalf("Parse() program = %#v, want nil for missing EOF", program)
+	}
+	syntaxErr, ok := parseErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("Parse() error = %T (%v), want *SyntaxError", parseErr, parseErr)
+	}
+	if syntaxErr.Message != "token stream is missing EOF" {
+		t.Errorf("SyntaxError message = %q, want token stream is missing EOF", syntaxErr.Message)
+	}
+	if syntaxErr.Position != end {
+		t.Errorf("SyntaxError position = %+v, want final token end %+v", syntaxErr.Position, end)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Fatalf("parser state after missing EOF = pos %d depth %d, want 1/0", p.pos, p.depth)
+	}
+
+	again, repeatedErr := p.Parse()
+	if again != nil || repeatedErr != parseErr {
+		t.Fatalf("repeated Parse() = (%#v, %v), want nil Program and identical cached error %v", again, repeatedErr, parseErr)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Fatalf("parser state after cached missing-EOF error = pos %d depth %d, want 1/0", p.pos, p.depth)
+	}
+}
