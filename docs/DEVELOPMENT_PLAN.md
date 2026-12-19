@@ -6612,3 +6612,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Repair nested Array/Procedure/Dictionary and mixed-composite source span ordering.
 - [ ] Repair BOS ordinary-token interleaving coordinates.
 - [ ] Keep VM failures and Race failure tracked separately.
+
+
+### Increment 960 — Parser BOS preflight and source-span fixtures
+
+- [x] Aligned direct-helper negative-offset diagnostics and Parse-level BOS preflight diagnostics.
+- [x] Normalized nested Array/Procedure/Dictionary closer order and Dictionary opener spans.
+- [x] Normalized mixed-composite closer order and BOS ordinary-token interleaving coordinates.
+- [x] Code commit: `f21ce23`.
+- [ ] Fresh CI pending.
+- Plan: `docs/plans/2026-12-19-parser-bos-preflight-and-span-fixtures-increment-960.md`.
