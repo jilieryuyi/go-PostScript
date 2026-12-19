@@ -17,10 +17,10 @@ Exercise positioned zero-width non-EOF tokens as first-class source spans. Confi
 ## Checklist
 - [x] Inspect token source-order validation and atom payload semantics for Mark tokens.
 - [x] Archive plan before implementation.
-- [ ] Add positive and negative zero-width positioned token regressions in `parser/parser_test.go`.
-- [ ] Apply production correction only if tests expose a reproducible defect.
+- [x] Add positive and negative zero-width positioned token regressions in `parser/parser_test.go`: repeated Mark tokens at one boundary preserve zero-width spans in the AST; a later token returning to an earlier line/column at the same byte offset is rejected.
+- [x] No production correction: code inspection shows zero-width positioned tokens participate in monotonic offset/coordinate validation and preserve the previous end position; both valid and invalid paths are covered.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
-- [ ] Inspect current Go CI and Runner Diagnostic jobs/logs.
+- [x] Inspect CI: no workflow run returned for test commit `5d674d9a27979c8c6a8aab295df51c10d82acbe8`; Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
 
 ## Guardrails
