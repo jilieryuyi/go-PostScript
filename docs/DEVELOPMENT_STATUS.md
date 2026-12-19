@@ -7821,3 +7821,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Parser accepts the valid CRLF continuation byte gap when CR ends an opaque BOS payload and LF is consumed before the next token.
 - [x] Added a focused Parser source-coordinate regression test.
 - [ ] CI pending for `5bad7d9` / `43bd6fb`.
+
+
+## 2026-12-19 — Increment 955
+
+- [x] Archived the CI triage plan before further implementation.
+- [x] Go CI #2898: formatting step failed; normal tests were skipped; coverage gate failure is not a meaningful source coverage result while tests are skipped.
+- [x] Runner Diagnostic #2512 had set up Go and was still running the full test suite at the time of this status update.
+- [ ] Exact formatting diagnostic unavailable (job log endpoint returned BlobNotFound); no speculative formatting edits made.
+- [ ] Inspect completed test and coverage results, repair only verified issues, then proceed with the next parser/lexer coverage item.
+- [ ] No local gofmt/test execution is claimed.
+- Plan: `docs/plans/2026-12-19-ci-formatting-and-validation-triage-increment-955.md`.
