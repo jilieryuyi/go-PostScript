@@ -7501,3 +7501,6 @@ Runner Diagnostic #2529 confirms the mixed-composite depth-boundary closer-order
 ## 2026-12-19 — Increment 964 implementation
 
 CI logs for commit `ed27044` showed the bootstrap-rejection subtest failing because its snapshot used `append([]*object.Dictionary(nil), empty...)`, converting a non-nil empty stack slice into nil. Source inspection confirmed `InitializeDictionaries` checks insufficient capacity before pushing or assigning metadata. Corrected the test snapshot to preserve nil-versus-empty identity and still detect mutation. Test-only change in existing `vm/vm_test.go`; no production code change or new test file. Commit: `efc6446`. Fresh CI pending. Plan: `docs/plans/2026-12-19-vm-bootstrap-rejection-assertion-increment-964.md`.
+
+
+Increment 964 correction: CI caught a formatting failure because the first identical snapshot expression in `vm/vm_test.go` was changed instead of the expression in the intended bootstrap test. Restored the unrelated expression and applied the nil-preserving copy only within `TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections`. Correction commit: `c3017af`. Fresh CI pending.
