@@ -3047,3 +3047,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Push workflow lookup for implementation commit `0dc51a575b83b8101860341ca8716dbbd8f88d49` returned no workflow runs.
 - Status: source-level regression added; runtime validation pending. No test-pass claim.
 
+## 2026-12-19 — Increment 891: nested composites containing cyclic BOS
+- [x] Archived the increment plan before implementation.
+- [x] Added `TestParseSourceNestedCompositesContainCyclicBOSRoots` to `parser/parser_test.go`.
+- [x] Covered a binary BOS envelope inside procedure → dictionary → array source nesting.
+- [x] Asserted dictionary key/value structure and independent finite cycle materialization for both BOS roots.
+- [x] Asserted the BOS token begins at the expected binary-envelope source position.
+- [x] Successful source parsing verifies all trailing delimiters close the nested composites.
+- [x] Kept Parser tests grouped in the existing test file.
+- [ ] Runtime gofmt and Go tests not executed; no local Go checkout/runtime is exposed through the GitHub editing connection.
+- [x] Push workflow lookup for implementation commit `7dd351f6ae83ac883584c85dcc65e33293836e39` returned no workflow runs.
+- Status: source-level regression added; runtime validation pending. No test-pass claim.
+
