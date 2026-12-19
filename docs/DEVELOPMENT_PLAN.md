@@ -5716,3 +5716,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production code changes.
 - [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
 - [ ] CI outcome pending; failures do not block the next increment.
+
+
+### Increment 786 — Binary object payload matrix and top-level count validation
+
+- [x] Archived the plan before implementation.
+- [x] Added three fuzz targets to existing `parser/parser_test.go`; no new test file.
+- [x] Covered valid Null, Integer, Real, Name, Boolean, String, ImmediatelyEvaluatedName, and Mark payload representations and metadata.
+- [x] Asserted materialized atom kinds, values, order, and executable flags.
+- [x] Covered negative, zero, greater-than-length, and exact-length TopLevelCount cases.
+- [x] Covered nested binary array chains at the maxDepth boundary and beyond, including rollback and error position.
+- [x] No production code changes.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet remain unexecuted; no pass is claimed.
+- [ ] CI outcome pending; failures do not block the next increment.
