@@ -7618,5 +7618,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Asserted exact diagnostic and position, nil partial Program, full cursor/depth rollback, and cached error stability.
 - [x] No production-code change and no additional test file.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim is made.
-- [ ] CI status has not yet been verified for test commit `f2af246fc7c9888f2342afb5783d75a412ccf994`.
+- [x] Go CI #2827 formatting failed and skipped tests; coverage gate, race, fuzz, and vet failed. Runner Diagnostic #2441 reported test-suite and 100% coverage-gate failures. Logs unavailable; causes undetermined.
+- [x] Follow-up formatting cleanup: `c1d4ce4aee3ceb58953be82eef2d90a0c30caddd`; no rerun reported.
 - Plan: `docs/plans/2026-12-19-parser-nested-first-mismatch-rollback-increment-933.md`.
