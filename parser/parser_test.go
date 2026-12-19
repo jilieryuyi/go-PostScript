@@ -33411,6 +33411,57 @@ func TestParsePreservesSyntheticTokensBetweenPositionedTokens(t *testing.T) {
 	}
 }
 
+func TestParsePreservesPositionedZeroWidthTokenBoundaries(t *testing.T) {
+	start := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	boundary := lexer.Position{Offset: 1, Line: 1, Column: 2}
+	end := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(7), Start: start, End: boundary},
+		{Kind: lexer.Mark, Start: boundary, End: boundary},
+		{Kind: lexer.Mark, Start: boundary, End: boundary},
+		{Kind: lexer.Integer, Value: int64(8), Start: boundary, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want nil", err)
+	}
+	if program == nil || len(program.Nodes) != 4 {
+		t.Fatalf("Parse() program = %#v, want four nodes", program)
+	}
+	for i, token := range tokens[:4] {
+		got := program.Nodes[i].Token
+		if got.Kind != token.Kind || !reflect.DeepEqual(got.Value, token.Value) {
+			t.Errorf("node %d token = %#v, want kind %s and value %#v", i, got, token.Kind, token.Value)
+		}
+		if got.Start != token.Start || got.End != token.End {
+			t.Errorf("node %d span = %+v..%+v, want %+v..%+v",
+				i, got.Start, got.End, token.Start, token.End)
+		}
+	}
+	if program.Nodes[1].Token.Start != program.Nodes[1].Token.End ||
+		program.Nodes[2].Token.Start != program.Nodes[2].Token.End {
+		t.Fatal("zero-width Mark tokens did not retain zero-width spans")
+	}
+
+	// A later token cannot move back to an earlier line/column at the same
+	// byte offset after a positioned zero-width token has advanced coordinates.
+	laterLine := lexer.Position{Offset: 2, Line: 2, Column: 1}
+	backward := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	overlappingCoordinates := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(7), Start: start, End: boundary},
+		{Kind: lexer.Mark, Start: laterLine, End: laterLine},
+		{Kind: lexer.Integer, Value: int64(8), Start: backward, End: lexer.Position{Offset: 3, Line: 2, Column: 2}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 3, Line: 2, Column: 2}, End: lexer.Position{Offset: 3, Line: 2, Column: 2}},
+	}
+	_, err = New(overlappingCoordinates).Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || !strings.Contains(err.Error(), "token source coordinates move backward") ||
+		syntaxErr.Position != backward {
+		t.Fatalf("Parse() error = %v, want backward-coordinate error at %+v", err, backward)
+	}
+}
+
 func TestParserValidationHelperContracts(t *testing.T) {
 	t.Run("token stream preflight", func(t *testing.T) {
 		eofAt := func(position lexer.Position) lexer.Token {
