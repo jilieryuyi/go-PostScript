@@ -16,8 +16,8 @@ Increment 957 changed the unknown-token expected cursor to 0 because whole-strea
 
 - [x] Inspect CI #2519 and confirm Increment 957's targeted Parser failures are no longer reported.
 - [x] Archive plan before implementation.
-- [ ] Remove the obsolete local.
-- [ ] Update plan/status/log and inspect next CI.
+- [x] Removed the obsolete `failingRootIndex` local from `FuzzParserNestedUnknownTokenKindRollback`.
+- [x] Updated development plan/status/log; CI is triggered by the code commit.
 
 ## Acceptance
 
