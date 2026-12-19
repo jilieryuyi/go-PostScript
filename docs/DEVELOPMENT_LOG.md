@@ -7356,3 +7356,8 @@ Increment 943 fixed deterministic Parser test-fixture defects: generated EOF tok
 ### CI refresh — Go CI #2886
 
 The workflow for code commit `a9f25dc` has passed formatting but the test step and 100% Lexer/Parser coverage gate have failed. The job remains in progress with race detection running and fuzz/Vet pending. Its log artifact was not yet retrievable during this update. Continue development; do not mark validation as passed.
+
+
+## 2026-12-19 — Increments 946–947
+
+Increment 946 fixed the VM test's Vet type mismatch and a deterministic out-of-range access in Parser composite-depth fuzz coverage. Increment 947 corrected EOF token spans in four Parser fuzz token factories, preventing malformed EOF metadata from masking the intended parser error paths. CI #2888 is running and #2889 is queued. Previous CI #2886 failed, including the 100% Lexer/Parser coverage gate; remaining BOS reference validation, source-span fixture consistency, graph traversal expectations, arbitrary-token EOF placement, and coverage gaps remain open.
