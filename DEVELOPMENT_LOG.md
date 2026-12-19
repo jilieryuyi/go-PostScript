@@ -393,3 +393,9 @@
 
 
 - Increment 1103 CI recheck: Go CI #3210 (run `50530300430`) pending with no jobs; Runner Diagnostic #2824 (run `50530300455`) has validation job `155915063571` queued without steps/logs. Go CI #3209 was cancelled after the newer test commit superseded it. No test/race/fuzz/coverage/vet pass is claimed.
+
+## 2026-12-20 — Increment 1104: Shared nested branch miss then hit
+- Inspected shared sibling branch depth-first traversal and Resolver all-miss coverage.
+- Confirmed same-index miss-then-hit across repeated expansions of one shared nested branch is not directly asserted.
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-shared-nested-branch-miss-hit-increment-1104.md`.
+- Test implementation and CI validation remain pending.
