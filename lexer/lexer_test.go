@@ -6520,6 +6520,51 @@ func TestLexBOSLateRecordDecodeErrorsRollbackPayload(t *testing.T) {
 			}
 		})
 	}
+	// A successful resolver callback may have an external side effect before
+	// a later record invalidates the BOS sequence. The lexer must nevertheless
+	// keep the complete object payload unconsumed so callers can recover.
+	t.Run("resolver-success-before-late-record-error", func(t *testing.T) {
+		const systemNameIndex = uint32(0xfedcba98)
+		payload := append(
+			bosObject(3, ^uint16(0), systemNameIndex, false),
+			bosObject(4, 0, 2, false)...,
+		)
+		source := bosNormal(128, 2, payload, false)
+		resolverCalls := 0
+		resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+			resolverCalls++
+			if index != systemNameIndex {
+				t.Fatalf("resolver index = %#08x, want %#08x", index, systemNameIndex)
+			}
+			return "resolved-before-error", true
+		})
+		l := NewWithSystemNameResolver(source, resolver)
+
+		_, err := l.Next()
+		var lexErr *LexError
+		if !errors.As(err, &lexErr) {
+			t.Fatalf("Next() error = %T (%v), want *LexError", err, err)
+		}
+		if !strings.Contains(lexErr.Message, "invalid boolean fields") {
+			t.Fatalf("error message = %q, want late boolean-record error", lexErr.Message)
+		}
+		if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+			t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+		}
+		if resolverCalls != 1 {
+			t.Errorf("resolver calls = %d, want 1 successful callback before later record failure", resolverCalls)
+		}
+		if l.off != 4 || l.position() != (Position{Offset: 4, Line: 1, Column: 5}) {
+			t.Errorf("cursor after late-record error = %d / %+v, want payload boundary 4", l.off, l.position())
+		}
+		if l.pendingCR {
+			t.Error("pendingCR = true after late-record error; payload must remain unconsumed")
+		}
+		if !bytes.Equal(l.src[l.off:], payload) {
+			t.Errorf("remaining source = %v, want untouched payload %v", l.src[l.off:], payload)
+		}
+	})
+
 }
 
 func TestLexBOSDecodeErrorsPreservePayloadForRecovery(t *testing.T) {
