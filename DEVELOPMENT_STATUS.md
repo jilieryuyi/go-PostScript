@@ -4575,3 +4575,17 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 
 - Go CI #3197: run 50528113251，pending，检查时尚无 jobs。
 - Runner Diagnostic #2811: run 50528113225，validation job 155908241921 queued，暂无日志。
+
+
+## Increment 1093 — repeated sibling references to shared BOS subtree
+- **状态：回归测试已提交；CI 待 Runner 执行**
+- [x] 新增 TestParseBOSSharedSiblingReferencesExpandIndependently，验证同一父数组的两个兄弟项引用同一个共享子数组时，两个分支均独立展开。
+- [x] 验证共享子数组中的 EncodedSystemName 对应 Resolver 按深度优先顺序调用两次。
+- [x] 验证修改第一个兄弟分支的 AST 不会影响第二个兄弟分支。
+- [x] 测试集中于 parser/parser_test.go，无新增测试文件、无生产代码改动。
+- [x] 增量计划归档：docs/plans/2026-12-20-parser-bos-shared-sibling-reference-increment-1093.md。
+- 计划归档提交：ba41ae16b954f2ea5e67bf189bb6857f98d4da21。
+- 测试实现提交：98515c6e0952f4345911ee018e82988db73c9240；AST 隔离断言提交：ae8196f1f506376324348313a89f556c8307d36d。
+- Go CI #3198（run 50528289445）已因后续 push 被取消；Go CI #3199（run 50528308164）pending，尚无 jobs。
+- Runner Diagnostic #2813（run 50528308133）queued，暂无日志。
+- [ ] 尚未取得实际测试执行日志，不标记通过。
