@@ -3606,3 +3606,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
 - [ ] CI: final test commit `38f1bd135da7372171f64e4afb23876317103377` triggered Go CI #3069 (`50510647193`, pending with zero jobs) and Runner Diagnostic #2683 (`50510647179`, queued); no logs or test output. Earlier #3068/#2682 and #3067/#2681 remain stalled without test output.
 - Test commits: initial regression `25a4963e04080153fcca0f778987d803dbf7d2c0`; fixture offset correction `38f1bd135da7372171f64e4afb23876317103377`.
+
+
+
+### 2026-12-20 — Increment 1011: Mixed synthetic and positioned token AST preservation
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-mixed-synthetic-token-increment-1011.md`.
+- [x] Add one grouped regression in `parser/parser_test.go` for a positioned integer, two source-less synthetic tokens, a following positioned integer, and EOF.
+- [x] Assert AST node count/order, token kinds/values, exact source spans for positioned nodes, and unchanged all-zero source metadata for synthetic nodes.
+- [x] Add a negative companion stream proving synthetic tokens do not reset the prior positioned end and therefore cannot hide a subsequent overlapping token span.
+- [x] No production code change; existing preflight logic skips unpositioned tokens without changing the previous positioned end.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub connection.
+- [x] Inspect CI: no workflow run returned for final test commit `659b24d6e1fc0cd88c75c934e7757e7639deeda5`. Latest available Go CI #3069 (`50510647193`) remains pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
+- Test commits: `0f519c1ff9a5c9b6fa299b70759e1c30ebcbc453`; type correction `659b24d6e1fc0cd88c75c934e7757e7639deeda5`.
