@@ -5027,3 +5027,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI status pending/unavailable at archive time; no pass claimed.
 - Plan archive: `docs/plans/2026-12-19-vm-concurrent-operator-registry-increment-609.md`.
 - Test commit: `2332452b63b44cb718bb62f4b9d6f61da05c8e37`.
+
+### 2026-12-19 — Increment 610: reentrant OperatorRegistry callbacks and panic-side effects
+- [ ] Add regression coverage in existing `vm/vm_test.go` for callback-driven Has/Names, nested Register/Execute, and panic after registration.
+- [ ] Verify nested result and execution-budget accounting.
+- [ ] Verify a registration made before panic remains available and registry remains usable.
+- [ ] Run formatting and Go tests where possible; report unavailable validation honestly.
+- [ ] Record CI independently; CI failures do not block subsequent increments.
+- Plan archive: `docs/plans/2026-12-19-vm-reentrant-operator-registry-increment-610.md`.
