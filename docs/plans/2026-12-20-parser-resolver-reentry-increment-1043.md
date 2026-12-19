@@ -1,6 +1,7 @@
 # Increment 1043 — Define Resolver callback re-entry boundary
 
 Date: 2026-12-20
+Implementation commits: `d9286524849403792c93647aa046a5c6d0b7dcfc` (API contract), `21722fb1ed6b7da88c76914f2b1acf42897f5757` (nested Parser regression)
 Branch: `main`
 
 ## Goal
@@ -17,7 +18,7 @@ Make the Parser's Resolver callback re-entry contract explicit and protect the s
 - [x] Inspect Parse single-flight implementation and existing Resolver/concurrency tests.
 - [x] Archive this plan before implementation.
 - [ ] Document the same-Parser re-entry restriction.
-- [ ] Add nested independent-Parser regression in existing `parser/parser_test.go`; no new test file.
-- [ ] Verify nested parse results, Resolver invocation count/order, and outer AST.
+- [x] Add `TestParserResolverCanParseIndependentParserReentrantly` to existing `parser/parser_test.go`; no new test file.
+- [x] Verify nested and outer AST values, callback nesting order, and independent cached results with no repeated Resolver calls.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record exact status.
