@@ -449,3 +449,7 @@
 - Inspected repeated-token cycle-reset and shared cyclic Resolver tests.
 - Confirmed the three-token same-index miss-hit-miss sequence over one reused cyclic payload was not directly covered.
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-repeated-cyclic-bos-tokens-miss-hit-miss-increment-1108.md`.
+
+
+- Implemented Increment 1108: added `TestParseRepeatedCyclicBOSTokensResolverMissHitMiss` to existing `parser/parser_test.go`. Three token roots reuse one cyclic BOS sequence and one encoded-name index; Resolver outcomes are miss, hit, miss. Assertions cover finite cycle closure per token, AST independence, per-token spans, unresolved-name preservation around the middle hit, callback order, Parser state and cached Parse identity.
+- Test commit: `68451fc7a83a56b95b470c028ea63250906e4a7d`. No production change and no new test file.
