@@ -503,9 +503,6 @@ func (p *Parser) parse() (*Program, error) {
 			}
 			return nil, &SyntaxError{Position: position, Message: "token stream is missing EOF"}
 		}
-		if err := validateTokenSourceSpan(tok); err != nil {
-			return nil, &SyntaxError{Position: tok.Start, Message: err.Error()}
-		}
 		if tok.Kind == lexer.EOF {
 			if tok.Start != tok.End {
 				return nil, &SyntaxError{Position: tok.Start, Message: "EOF token must have zero-width span"}
@@ -956,6 +953,8 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 // validateTokenStreamSourceOrder rejects overlapping or backward source
 // intervals before parsing can publish nodes or invoke a system-name resolver.
 // All-zero Position values represent synthetic tokens without source metadata.
+// validateTokenStreamSourceOrder validates all supplied spans before any AST or
+// Resolver side effects can occur.
 func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 	var previousEnd lexer.Position
 	hasPrevious := false
