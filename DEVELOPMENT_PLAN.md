@@ -522,5 +522,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Confirm existing built-in numeric operators validate operands before mutation; avoid imposing an unverified global operand-stack rollback policy.
 - [x] Keep tests grouped in `vm/vm_test.go`.
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI `50428558844` and Runner Diagnostic `50428558864` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable failure cause is available..
 - Plan archive: `docs/plans/2026-12-19-vm-execution-budget-and-stack-identity-increment-567.md`.
