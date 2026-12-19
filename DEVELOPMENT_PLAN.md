@@ -1278,3 +1278,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 - Increment 663 follow-up commit: `ab3543a1ae8be6307781febcbeea546284878d1d`; asserts exact resolver invocation prefixes/all indices and ignores incomplete fuzz record fragments.
 - CI for that commit: Go CI (2466) and Runner Diagnostic (2080) failed with unavailable step metadata/logs; cause unconfirmed. Local clone was blocked by DNS resolution failure for `github.com`; no tests or coverage are claimed.
+
+
+### 2026-12-19 — Increment 664: Concurrent Parse result and error cache guarantees
+- [x] Archived the incremental plan before implementation.
+- [x] Added 32-caller concurrent success and failure cases using a synchronization barrier.
+- [x] Verified all successful callers receive the same Program pointer.
+- [x] Verified all failing callers receive the same SyntaxError pointer and no partial Program.
+- [x] Verified AST/error details and post-concurrency cached results.
+- [x] Reused `parser/parser_test.go`; no production changes or additional test files.
+- [ ] Local gofmt, focused/full Go tests, race tests, fuzzing, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-concurrent-parser-cache-increment-664.md`.
