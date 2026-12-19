@@ -15122,6 +15122,7 @@ func FuzzParserSequentialCompositeSuccessContinuation(f *testing.F) {
 
 		openKinds := [...]lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
 		closeKinds := [...]lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		nodeKinds := [...]NodeKind{ArrayNode, ProcedureNode, DictionaryNode}
 		position := func(index int) lexer.Position {
 			return lexer.Position{Offset: index * 2, Line: 1, Column: index*2 + 1}
 		}
