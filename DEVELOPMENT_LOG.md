@@ -1229,3 +1229,11 @@
 - Code commit: `759f52976c1a04d9636e8473eb4f77d57ec4ab74`.
 - Local formatting and Go tests remain unexecuted; no passing result is claimed.
 - Go CI Run `50549065721` (#3294) targets the code commit and remains Pending with zero jobs; no logs or test output are available. No CI pass is claimed.
+
+
+## Increment 1191 — Execution marker validation and atomic rejection
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-execution-marker-validation-increment-1191.md`.
+- Review confirmed marker validation precedes execution-stack reservation and mutation; this increment adds regression coverage for that contract.
+- Planned invalid inputs: nil marker, unknown kind, repeat count zero/negative, and non-procedure payload. Each case must preserve sentinel execution work.
+- Tests will remain in `vm/vm_test.go`; no new test file.
+- Runtime and CI results pending; no pass is claimed.
