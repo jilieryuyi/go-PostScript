@@ -16,9 +16,9 @@ CI #2513 (commit `87b7acd`) confirms Increment 955 fixed the nested EOF/mismatch
 
 - [x] Inspect CI #2513 and confirm the prior Increment 955 failures are absent.
 - [x] Archive plan before implementation.
-- [ ] Normalize the shared nested-composite opener/closer spans.
-- [ ] Correct EOF boundary preflight cursor expectation.
-- [ ] Update plan/status/log and inspect next CI.
+- [x] Added zero-width End spans to all five repeated initial ArrayStart/ArrayEnd fixture pairs across the nested-composite fuzz families.
+- [x] Changed the missing/non-final EOF boundary rollback default cursor expectation to 0, matching structural preflight behavior.
+- [x] Updated development plan/status/log; CI is triggered by the new Parser test commit.
 
 ## Acceptance
 
