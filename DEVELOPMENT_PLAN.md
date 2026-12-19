@@ -2742,3 +2742,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `aeb785b`; no runs were returned.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 831 — escaped-name source positions and error propagation
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-source-spans-escaped-names-increment-831.md`.
+- [x] Added `TestParseEscapedNameSourceSpansAcrossLineEndings` to existing `parser/parser_test.go`; checks LF, CRLF, CR, comments, escaped names, exact byte offsets, line/column, source slices, and AST nested spans.
+- [x] Added `TestParseMalformedEscapedNameReportsPositionAfterMixedLineEndings`; checks malformed escape error type, message, and exact location propagated by ParseSource.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no passing result or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `2e463f7`; no runs were returned.
+- Implementation complete; runtime validation pending.
+
