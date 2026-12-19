@@ -1531,11 +1531,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-19 — Increment 696: Four-node cycle entry and traversal-order parity
 - [x] Archived the incremental plan before implementation.
-- [ ] Add bounded `FuzzBinaryObjectNodeFourNodeCycleEntryOrderParity` to `parser/parser_test.go`.
-- [ ] Cover root branches A/B/C/D entering X/Y/Z/W in the shared cycle X→Y→Z→W→X.
-- [ ] Verify exact depth boundaries from root, wrappers, and each cycle node.
-- [ ] Assert finite cycle AST closure and scalar/source-position parity from all entry points.
-- [ ] Alternate failures, successes, and traversal orders with one caller-owned path map.
-- [ ] Keep tests in the existing parser test file; no unnecessary test-file proliferation.
-- [ ] Record Go and CI validation accurately; CI issues do not block development.
+- [x] Added bounded `FuzzBinaryObjectNodeFourNodeCycleEntryOrderParity` to `parser/parser_test.go`.
+- [x] Covered root→A/B/C/D, wrapper entries at X/Y/Z/W, and the four-node cycle X→Y→Z→W→X with a scalar sibling under X.
+- [x] Verified fail/pass depth boundaries: root 7/8; A 5/6; B/C/D 6/7; X/Y/Z/W 4/5.
+- [x] Asserted finite cycle closures, scalar payload/source positions, and wrapper AST structure from each entry.
+- [x] Reused one caller-owned path map through failure/retry and alternate traversal orders; checked caller marks and sentinels.
+- [x] Kept tests consolidated in `parser/parser_test.go`; no production changes or extra test files.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; not executed through GitHub file operations.
+- [x] Push-workflow lookup for test commit `6b63484cd83b119775e3279feaa8648b17fd8467` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-four-node-cycle-increment-696.md`.
