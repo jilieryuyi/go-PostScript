@@ -2871,6 +2871,36 @@ func TestUnaryNumericOperators(t *testing.T) {
 }
 
 
+func TestCvnRejectsMissingExecutionState(t *testing.T) {
+	if err := operatorCvn(nil); err == nil {
+		t.Fatal("cvn accepted nil execution context")
+	}
+	context, err := NewExecutionContext(2, 1, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.OperandStack = nil
+	if err := operatorCvn(context); err == nil {
+		t.Fatal("cvn accepted nil operand stack")
+	}
+}
+
+func TestCvnFailurePreservesOperand(t *testing.T) {
+	context, _ := NewExecutionContext(2, 1, 20)
+	input := object.Object{Kind: object.IntegerKind, Value: int64(42)}
+	_ = context.OperandStack.Push(input)
+	if err := operatorCvn(context); err == nil {
+		t.Fatal("cvn accepted integer operand")
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatal("cvn consumed operand after conversion failure")
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != input.Kind || got.Value != input.Value {
+		t.Fatalf("cvn changed operand after failure: %#v, %v", got, err)
+	}
+}
+
 func TestUnaryIntegerBoundaryOperatorsPreserveExactValues(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	for _, operator := range []string{"ceiling", "floor", "round", "truncate"} {
