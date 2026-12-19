@@ -1962,3 +1962,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for commit `fdb022a`.
 
 - CI follow-up: Increment 752 Go CI #2577 and Runner Diagnostic #2191 failed; Increment 753 Go CI #2578 and Runner Diagnostic #2192 failed. All jobs returned `steps=null` and `logs_url=null`; root cause unavailable. CI failures do not block development.
+
+
+## 2026-12-19 — Increment 754: valid nested composite-stream fuzzing
+- [x] Archived plan at `docs/plans/2026-12-19-parser-valid-composite-stream-fuzz-increment-754.md`.
+- [x] Added `FuzzParserValidCompositeStreamsMatchGeneratedAST` to `parser/parser_test.go`.
+- [x] Generates bounded balanced arrays, procedures, and dictionaries, with mixed integer/name/boolean/string atoms and guaranteed EOF.
+- [x] Checks parse success, generated top-level root count, recursive AST object count, node kind/token agreement, and procedure executable attributes.
+- [x] Maximum generated nesting depth is eight; no new test file.
+- [ ] gofmt, fuzz seeds, focused fuzzing, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for commit `90e8970`.
