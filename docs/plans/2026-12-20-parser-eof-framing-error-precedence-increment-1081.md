@@ -14,11 +14,18 @@ Specify the parser's deterministic error precedence when an EOF token is followe
 ## Tasks
 - [x] Inspect EOF framing scan and existing malformed EOF / unknown-kind / payload tests.
 - [x] Archive this plan before test edits.
-- [ ] Add table-driven precedence cases for unknown token kind and malformed atom payload after EOF.
-- [ ] Assert the first EOF location and exact framing error, zero resolver calls, unchanged parser state, and cached error.
-- [ ] Keep tests in existing `parser/parser_test.go`; no new test file.
+- [x] Add table-driven precedence cases for unknown token kind and malformed atom payload after EOF.
+- [x] Assert the first EOF location and exact framing error, zero resolver calls, unchanged parser state, and cached error.
+- [x] Keep tests in existing `parser/parser_test.go`; no new test file.
 - [ ] Update plan/status/log and inspect Actions.
 - [ ] Do not claim tests pass without execution logs.
 
 ## Acceptance criteria
 An earlier EOF framing violation wins over validation errors in trailing tokens; malformed streams cause no resolver side effects or parser-state mutation.
+
+
+## Implementation
+- Test commit: `e515f7b5c3a1ff8701a3cadd90098b81542b0286`.
+- Added `TestParseEOFFramingPrecedesTrailingTokenValidation` to the existing parser test file.
+- Covered unknown token kind and malformed integer payload after EOF, while a preceding EncodedName proves resolver suppression.
+- No production change; the existing EOF-first framing scan implements the intended precedence.
