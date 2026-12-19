@@ -4295,3 +4295,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect Go CI and Runner Diagnostic jobs/logs; record actual results and repair confirmed failures.
 - Test commit: `e2d4e968380b8cf28637e25b2ccca1b3cdff0407`.
 - [ ] No passing test result is claimed until execution evidence is available.
+
+
+### 2026-12-20 — Increment 1091: BOS Resolver miss preserves encoded-name semantics
+- [x] Inspect Resolver containment tests and BOS materialization behavior.
+- [x] Confirm missing coverage: Parse-level behavior when Resolver returns candidate with `found=false`.
+- [x] Archive the incremental plan before modifying tests.
+- [x] Add grouped Parse-level cases for executable Type 3, literal Type 3, and Type 6 encoded system names.
+- [x] Assert candidate string is not substituted, original `EncodedSystemName` payload remains, token kinds/executable flags are correct, and each occurrence calls Resolver once.
+- [x] Keep tests in `parser/parser_test.go`; no new test file or production code change.
+- [ ] Run focused Parser tests and `go test ./...` when a runner is available.
+- [ ] Inspect CI/Runner Diagnostic logs and repair confirmed failures.
+- Test commit: `f78ef81967c5c30ade8f7bc21eea8f43b397c0ab`.
+- CI: Go CI #3196 pending (run `50527946674`); Runner Diagnostic #2810 queued (run `50527946625`). No execution logs; no pass claimed.
