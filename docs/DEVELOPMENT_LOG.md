@@ -5966,3 +5966,5 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-public-api-parity-fuzz-increment-662.md`.
 - Test commit: `c2fc444bb73ca28bf5c7f71e4aa7a027a6cc3ced`.
+
+- GitHub Actions for test commit `c2fc444bb73ca28bf5c7f71e4aa7a027a6cc3ced`: Go CI (run 2464) and Runner Diagnostic (run 2078) both failed; job-log retrieval returned 404, so the cause is unconfirmed. No CI pass is claimed.
