@@ -296,3 +296,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt and Go tests; not executed through current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-finite-arithmetic-operands-increment-540.md`.
+
+
+### 2026-12-19 — Increment 541: unary numeric boundaries
+- [x] Audit integer neg/abs overflow and integer rounding identity; existing guards are correct.
+- [x] Add MinInt64 neg/abs failure and operand-preservation coverage.
+- [x] Add exact MinInt64/MaxInt64 integer rounding coverage.
+- [x] Add large finite real boundary coverage around ±2^63 and ±MaxFloat64.
+- [x] Add NaN/±Inf rejection and stack-preservation coverage for six unary operators.
+- [ ] Execute gofmt and Go tests; not executed through current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-unary-numeric-boundaries-increment-541.md`.
