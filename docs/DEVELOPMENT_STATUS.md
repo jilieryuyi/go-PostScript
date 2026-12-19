@@ -7018,3 +7018,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for implementation commit `fb1506cee9e119649bcf79838972b3c4c86ee820`: Go CI failed (run `50459169751`); Runner Diagnostic failed (run `50459169831`). Both job responses omitted step details/logs, so root cause is not established. Development continues independently.
+
+
+## 2026-12-19 — Increment 774: Composite and BOS maximum-depth boundary fuzzing
+
+- [x] Added `FuzzParserCompositeDepthBoundaries` in the existing `parser/parser_test.go`.
+- [x] Generated mixed Array, Procedure, and Dictionary nesting at exactly `maxDepth` and at `maxDepth+1`.
+- [x] Covered BOS child parsing at `maxDepth-1` (accepted) and `maxDepth` (rejected).
+- [x] Verified successful boundary consumption; overflow diagnostic and rejected-token position; nil partial Program; rollback to outermost opener; depth restoration; cached error identity.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for commit `9aa18908fe370c095ed6e334a0f4796273cd7f30` pending.
+- Plan: `docs/plans/2026-12-19-parser-composite-depth-boundary-increment-774.md`.
