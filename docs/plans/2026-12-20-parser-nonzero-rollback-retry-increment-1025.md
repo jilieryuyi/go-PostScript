@@ -16,7 +16,7 @@ Strengthen the caller-directed recovery matrix for all three outer composite typ
 ## Checklist
 - [x] Inspect main, existing recovery matrix, and parser error position behavior.
 - [x] Archive plan before implementation.
-- [ ] Add retry diagnostic assertions for Array, Procedure, and Dictionary outer composites.
+- [x] Add retry diagnostic assertions for Array, Procedure, and Dictionary outer composites.
 - [ ] Run gofmt and focused/full tests where execution is available; do not claim unexecuted checks.
-- [ ] Inspect CI for the test commit and record exact workflow/job state.
-- [ ] Update development plan, status, and this plan.
+- [x] Inspect CI: initial lookup for test commit `c758bba6be7e21838246919c74c89f0d5b0ab8f6` returned no workflow runs; combined status was empty.
+- [x] Update development plan, status, and this plan.
