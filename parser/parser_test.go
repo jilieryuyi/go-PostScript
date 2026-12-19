@@ -38564,3 +38564,73 @@ func TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffect
 		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
+
+
+// TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths verifies that
+// a shared cyclic BOS payload is preflighted at the actual enclosing depth
+// when reused first in a procedure and then in a deeper dictionary/procedure.
+func TestParseSharedCyclicBOSPayloadAcrossProcedureDictionaryDepths(t *testing.T) {
+	const index uint32 = 1114
+	firstBOSPosition := lexer.Position{Offset: 701, Line: 51, Column: 2}
+	secondBOSPosition := lexer.Position{Offset: 741, Line: 53, Column: 3}
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 3, Length: ^uint16(0), Executable: true,
+				Value: lexer.EncodedSystemName{Index: index, Literal: true}},
+		},
+	}
+	tokens := []lexer.Token{
+		{Kind: lexer.ProcedureStart, Start: lexer.Position{Offset: 700, Line: 51, Column: 1}, End: firstBOSPosition},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: firstBOSPosition, End: firstBOSPosition},
+		{Kind: lexer.ProcedureEnd, Start: lexer.Position{Offset: 720, Line: 51, Column: 22}, End: lexer.Position{Offset: 721, Line: 51, Column: 23}},
+		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 730, Line: 52, Column: 1}, End: lexer.Position{Offset: 730, Line: 52, Column: 1}},
+		{Kind: lexer.ProcedureStart, Start: lexer.Position{Offset: 740, Line: 53, Column: 2}, End: secondBOSPosition},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: secondBOSPosition, End: secondBOSPosition},
+		{Kind: lexer.ProcedureEnd, Start: lexer.Position{Offset: 760, Line: 53, Column: 22}, End: lexer.Position{Offset: 761, Line: 53, Column: 23}},
+		{Kind: lexer.DictionaryEnd, Start: lexer.Position{Offset: 770, Line: 54, Column: 1}, End: lexer.Position{Offset: 771, Line: 54, Column: 2}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 772, Line: 54, Column: 3}, End: lexer.Position{Offset: 772, Line: 54, Column: 3}},
+	}
+	if tokens[1].Value != tokens[5].Value {
+		t.Fatal("procedure and dictionary/procedure BOS tokens do not share the exact sequence pointer")
+	}
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		calls = append(calls, got)
+		if got != index {
+			t.Fatalf("Resolver index = %d, want %d", got, index)
+		}
+		return "resolved-at-procedure-boundary", true
+	})
+	p := NewWithMaxDepth(tokens, 5)
+	p.resolver = resolver
+
+	program, err := p.Parse()
+	syntaxErr, ok := err.(*SyntaxError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *SyntaxError", program, err, err)
+	}
+	if syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != secondBOSPosition {
+		t.Fatalf("depth error = %#v, want nesting-depth error at second BOS token %+v", syntaxErr, secondBOSPosition)
+	}
+	if want := []uint32{index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want only first procedure occurrence %v", calls, want)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("Parser state after dictionary/procedure depth failure = pos %d depth %d, want rollback to 0/0", p.pos, p.depth)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p", cachedProgram, cachedErr, err)
+	}
+	if want := []uint32{index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls after cached failure = %v, want unchanged %v", calls, want)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+}
