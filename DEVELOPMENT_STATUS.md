@@ -4977,3 +4977,9 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 无生产代码修改；测试提交 `3fdcd3fb8d15a880ac7ebaef7e17271bcbe452b3`。
 - [ ] 执行 gofmt、`go test ./parser`、`go test ./...`；尚无实际执行结果，不宣称通过。
 - [ ] 复查 Increment 1119 / 1120 CI jobs 和日志，区分 Runner 队列问题与代码失败。
+
+
+### CI follow-up — Increment 1119 / 1120
+- Increment 1119 Go CI run `50533804238` (#3226) completed as **cancelled** after the newer test commit superseded it; it produced no test result. Runner Diagnostic `50533804237` (#2840) remains queued; job `155926030406` has no steps/log URL. Attempting to fetch its log returned `BlobNotFound`.
+- Increment 1120 Go CI run `50533967604` (#3227) is pending with no jobs yet. Runner Diagnostic `50533967495` (#2841) remains queued; job `155926552744` has no steps/log URL.
+- These are runner/queue infrastructure states, not source test failures. No test pass is claimed; focused/full tests, race, fuzz, coverage, and vet remain unverified.
