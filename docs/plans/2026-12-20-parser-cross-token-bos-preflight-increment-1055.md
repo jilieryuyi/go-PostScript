@@ -11,11 +11,11 @@ Prove that a malformed BOS envelope in a later token is rejected during the whol
 ## Checklist
 
 - [x] Archive this plan before implementation.
-- [ ] Add a focused integration test to `parser/parser_test.go`.
-- [ ] Verify the later BOS source-span mismatch and exact error position.
-- [ ] Verify zero Resolver calls and unchanged Parser cursor/depth.
-- [ ] Recheck Go CI #3151 and Runner Diagnostic #2765; capture logs if available.
-- [ ] Update plan, development plan, status, and log.
+- [x] Added a focused integration test to `parser/parser_test.go`.
+- [x] Verified the later BOS source-span mismatch diagnostic and exact error position in the test assertions.
+- [x] Added assertions for zero Resolver calls, unchanged Parser cursor/depth, and cached failure.
+- [x] Rechecked Go CI #3151 (no allocated jobs) and Runner Diagnostic #2765 (queued, no steps/logs).
+- [x] Updated plan, development plan, status, and log.
 
 ## Guardrails
 
