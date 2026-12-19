@@ -3373,3 +3373,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] CI #2881 running and #2882 queued; verification pending.
 - Commits: `7fbd03f`, `1960c28`, `520f75b`.
 - Plans: `docs/plans/2026-12-19-bos-source-span-contract-increment-941.md`; `docs/plans/2026-12-19-vm-test-assignment-mismatch-increment-942.md`.
+
+
+## 2026-12-19 — Increments 943–945
+
+- [x] Increment 943: fixed Parser synthetic EOF and source-order fixtures.
+- [x] Increment 944: fixed all 13 remaining VM caller-stack slice assertions.
+- [x] Increment 945: fixed four Dictionary.Delete backing-slot assertions.
+- [ ] CI #2884 running; #2886 queued.
+- Commits: `7c9c3b0`, `52c43ed`, `557285d`, `a9f25dc`.
+- Plans: `docs/plans/2026-12-19-parser-synthetic-token-spans-increment-943.md`; `docs/plans/2026-12-19-vm-execution-stack-test-compile-increment-944.md`; `docs/plans/2026-12-19-dictionary-delete-backing-slot-test-increment-945.md`.
