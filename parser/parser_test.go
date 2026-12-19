@@ -25797,25 +25797,29 @@ func FuzzParserBinaryObjectPayloadMatrix(f *testing.F) {
 		if err != nil {
 			t.Fatalf("valid scalar matrix rejected: %v", err)
 		}
-		if program == nil || len(program.Nodes) != count {
-			t.Fatalf("matrix Parse() returned %#v, want %d nodes", program, count)
+		if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Token.Kind != lexer.BinaryObjectSequence {
+			t.Fatalf("matrix Parse() returned %#v, want one BOS wrapper", program)
+		}
+		nodes := program.Nodes[0].Children
+		if len(nodes) != count {
+			t.Fatalf("BOS wrapper has %d roots, want %d", len(nodes), count)
 		}
 		wantKinds := []lexer.Kind{lexer.Null, lexer.Integer, lexer.Real, lexer.Name, lexer.Boolean, lexer.String, lexer.ImmediatelyEvaluatedName, lexer.Mark}
 		for i, wantKind := range wantKinds {
-			if program.Nodes[i].Kind != AtomNode || program.Nodes[i].Token.Kind != wantKind {
-				t.Fatalf("node %d = %#v, want AtomNode token kind %v", i, program.Nodes[i], wantKind)
+			if nodes[i].Kind != AtomNode || nodes[i].Token.Kind != wantKind {
+				t.Fatalf("node %d = %#v, want AtomNode token kind %v", i, nodes[i], wantKind)
 			}
 		}
-		if program.Nodes[1].Token.Value != objects[1].Value ||
-			program.Nodes[2].Token.Value != objects[2].Value ||
-			program.Nodes[3].Token.Value != "name" ||
-			program.Nodes[4].Token.Value != objects[4].Value ||
-			program.Nodes[5].Token.Value != "text" ||
-			program.Nodes[6].Token.Value != "eval" {
-			t.Fatalf("materialized scalar values do not match source objects: %#v", program.Nodes)
+		if nodes[1].Token.Value != objects[1].Value ||
+			nodes[2].Token.Value != objects[2].Value ||
+			nodes[3].Token.Value != "name" ||
+			nodes[4].Token.Value != objects[4].Value ||
+			nodes[5].Token.Value != "text" ||
+			nodes[6].Token.Value != "eval" {
+			t.Fatalf("materialized scalar values do not match source objects: %#v", nodes)
 		}
-		if !program.Nodes[3].Executable || program.Nodes[6].Executable {
-			t.Fatalf("name executable flags = %v/%v, want true/false", program.Nodes[3].Executable, program.Nodes[6].Executable)
+		if !nodes[3].Executable || nodes[6].Executable {
+			t.Fatalf("name executable flags = %v/%v, want true/false", nodes[3].Executable, nodes[6].Executable)
 		}
 	})
 }
@@ -25856,10 +25860,14 @@ func FuzzParserBinaryTopLevelCountBoundaries(f *testing.F) {
 		p := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}})
 		program, err := p.Parse()
 		if mode == 3 {
-			if err != nil || program == nil || len(program.Nodes) != objectCount {
-				t.Fatalf("valid top-level count %d/%d = (%#v, %v)", topCount, objectCount, program, err)
+			if err != nil || program == nil || len(program.Nodes) != 1 || program.Nodes[0].Token.Kind != lexer.BinaryObjectSequence {
+				t.Fatalf("valid top-level count %d/%d = (%#v, %v), want one BOS wrapper", topCount, objectCount, program, err)
 			}
-			for i, node := range program.Nodes {
+			nodes := program.Nodes[0].Children
+			if len(nodes) != objectCount {
+				t.Fatalf("BOS root count = %d, want %d", len(nodes), objectCount)
+			}
+			for i, node := range nodes {
 				if node.Token.Value != int64(i) {
 					t.Fatalf("node %d value = %#v, want %d", i, node.Token.Value, i)
 				}
@@ -25899,7 +25907,7 @@ func FuzzParserBinaryNestedArrayDepthBoundary(f *testing.F) {
 		maxDepth := 2 + arrayCount - 1 + int(byteAt(1)%2)
 		objects := make([]lexer.BinaryObject, arrayCount+1)
 		for i := 0; i < arrayCount; i++ {
-			objects[i] = lexer.BinaryObject{Type: 9, Value: lexer.BinaryArrayReference{Offset: i + 1, Length: 1}}
+			objects[i] = lexer.BinaryObject{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: i + 1, Length: 1}}
 		}
 		objects[arrayCount] = lexer.BinaryObject{Type: 1, Value: int64(byteAt(2))}
 		seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 1, Objects: objects}
@@ -25959,21 +25967,22 @@ func FuzzParserBinaryExecutableFlagMatrix(f *testing.F) {
 		seq := &lexer.BinaryObjectSequenceData{TopLevelCount: 4, Objects: objects}
 		pos := lexer.Position{Offset: 140, Line: 14, Column: 1}
 		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
-		if err != nil || program == nil || len(program.Nodes) != 4 {
-			t.Fatalf("executable matrix Parse() = (%#v, %v)", program, err)
+		if err != nil || program == nil || len(program.Nodes) != 1 || program.Nodes[0].Token.Kind != lexer.BinaryObjectSequence || len(program.Nodes[0].Children) != 4 {
+			t.Fatalf("executable matrix Parse() = (%#v, %v), want one BOS wrapper with four roots", program, err)
 		}
+		nodes := program.Nodes[0].Children
 		want := []bool{nameExec, stringExec, false, arrayExec}
 		for i, expected := range want {
-			if program.Nodes[i].Executable != expected {
-				t.Fatalf("node %d executable = %v, want %v", i, program.Nodes[i].Executable, expected)
+			if nodes[i].Executable != expected {
+				t.Fatalf("node %d executable = %v, want %v", i, nodes[i].Executable, expected)
 			}
 		}
 		wantNameKind := lexer.LiteralName
 		if nameExec {
 			wantNameKind = lexer.Name
 		}
-		if program.Nodes[0].Token.Kind != wantNameKind || program.Nodes[1].Token.Kind != lexer.String || program.Nodes[2].Token.Kind != lexer.ImmediatelyEvaluatedName || program.Nodes[3].Kind != ArrayNode {
-			t.Fatalf("unexpected node/token kinds: %#v", program.Nodes)
+		if nodes[0].Token.Kind != wantNameKind || nodes[1].Token.Kind != lexer.String || nodes[2].Token.Kind != lexer.ImmediatelyEvaluatedName || nodes[3].Kind != ArrayNode {
+			t.Fatalf("unexpected node/token kinds: %#v", nodes)
 		}
 		// An unresolved encoded system name stores literalness separately;
 		// its executable flag is derived from that encoded attribute.
@@ -25986,7 +25995,7 @@ func FuzzParserBinaryExecutableFlagMatrix(f *testing.F) {
 		if encodedErr != nil || encodedProgram == nil {
 			t.Fatalf("encoded-name Parse() = (%#v, %v)", encodedProgram, encodedErr)
 		}
-		if encodedProgram.Nodes[0].Executable != !encodedObjects[0].Value.(lexer.EncodedSystemName).Literal || encodedProgram.Nodes[1].Executable {
+		if len(encodedProgram.Nodes) != 1 || len(encodedProgram.Nodes[0].Children) != 2 || encodedProgram.Nodes[0].Children[0].Executable != !encodedObjects[0].Value.(lexer.EncodedSystemName).Literal || encodedProgram.Nodes[0].Children[1].Executable {
 			t.Fatalf("encoded-name executable flags = %v/%v", encodedProgram.Nodes[0].Executable, encodedProgram.Nodes[1].Executable)
 		}
 	})
@@ -26073,7 +26082,7 @@ func FuzzParserBinarySequenceEnvelopeMetadata(f *testing.F) {
 			t.Fatalf("metadata sequence Parse() = (%#v, %v)", program, err)
 		}
 		got, ok := program.Nodes[0].Token.Value.(*lexer.BinaryObjectSequenceData)
-		if !ok || got != seq {
+		if !ok || !reflect.DeepEqual(got, seq) {
 			t.Fatalf("binary token payload = %#v, want original sequence pointer", program.Nodes[0].Token.Value)
 		}
 		if got.TokenType != tokenType || got.Tag != tag || got.Executable != executable || got.TotalSize != totalSize {
@@ -26784,7 +26793,8 @@ func FuzzParserBOSSharedReferencesInsideASCIIComposites(f *testing.F) {
 				Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position,
 			})
 		}
-		cycleTokens = append(cycleTokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+		cycleEOF := lexer.Position{Offset: 1100 + asciiDepth*20, Line: 60 + asciiDepth, Column: 2}
+		cycleTokens = append(cycleTokens, lexer.Token{Kind: lexer.EOF, Start: cycleEOF, End: cycleEOF})
 		cycleAtBoundary, cycleErr := NewWithMaxDepth(cycleTokens, asciiDepth+3).Parse()
 		if cycleErr != nil || cycleAtBoundary == nil {
 			t.Fatalf("cycle at closing-reference boundary = (%#v, %v), want finite success", cycleAtBoundary, cycleErr)
