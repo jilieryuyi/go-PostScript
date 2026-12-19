@@ -20720,3 +20720,73 @@ func TestParserConcurrentParseSingleFlight(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParserParseFailureCacheAndCursorMatrix verifies every major top-level
+// syntax failure is cached once and leaves a stable parser boundary.
+func TestParserParseFailureCacheAndCursorMatrix(t *testing.T) {
+	tests := []struct {
+		name      string
+		tokens    []lexer.Token
+		maxDepth  int
+		wantCursor int
+	}{
+		{name: "missing EOF"},
+		{name: "tokens after EOF", tokens: []lexer.Token{
+			{Kind: lexer.EOF},
+			{Kind: lexer.Integer, Value: int64(1)},
+			{Kind: lexer.EOF},
+		}, wantCursor: 1},
+		{name: "unexpected closing delimiter", tokens: []lexer.Token{
+			{Kind: lexer.ArrayEnd}, {Kind: lexer.EOF},
+		}},
+		{name: "illegal token", tokens: []lexer.Token{
+			{Kind: lexer.Illegal}, {Kind: lexer.EOF},
+		}},
+		{name: "unknown token kind", tokens: []lexer.Token{
+			{Kind: lexer.Kind(255)}, {Kind: lexer.EOF},
+		}},
+		{name: "invalid atomic payload", tokens: []lexer.Token{
+			{Kind: lexer.Integer, Value: "not-an-integer"}, {Kind: lexer.EOF},
+		}},
+		{name: "invalid binary object sequence", tokens: []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Value: nil}, {Kind: lexer.EOF},
+		}},
+		{name: "invalid homogeneous array element", tokens: []lexer.Token{
+			{Kind: lexer.HomogeneousNumberArray, Value: []any{int(7)}}, {Kind: lexer.EOF},
+		}},
+		{name: "mismatched composite closer", tokens: []lexer.Token{
+			{Kind: lexer.ArrayStart}, {Kind: lexer.DictionaryEnd}, {Kind: lexer.EOF},
+		}},
+		{name: "unterminated dictionary", tokens: []lexer.Token{
+			{Kind: lexer.DictionaryStart}, {Kind: lexer.EOF},
+		}},
+		{name: "nested composite depth overflow", tokens: []lexer.Token{
+			{Kind: lexer.ArrayStart}, {Kind: lexer.ArrayStart},
+			{Kind: lexer.ArrayEnd}, {Kind: lexer.ArrayEnd}, {Kind: lexer.EOF},
+		}, maxDepth: 1},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			p := NewWithMaxDepth(tc.tokens, tc.maxDepth)
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() returned partial Program %#v", program)
+			}
+			if _, ok := err.(*SyntaxError); !ok {
+				t.Fatalf("Parse() error = %T %v, want *SyntaxError", err, err)
+			}
+			if p.pos != tc.wantCursor || p.depth != 0 {
+				t.Fatalf("state after failure = pos %d depth %d, want %d/0", p.pos, p.depth, tc.wantCursor)
+			}
+			again, againErr := p.Parse()
+			if again != nil || againErr != err {
+				t.Fatalf("cached Parse() = (%p, %p), want (nil, %p)", again, againErr, err)
+			}
+			if p.pos != tc.wantCursor || p.depth != 0 {
+				t.Fatalf("state after cached failure = pos %d depth %d, want %d/0", p.pos, p.depth, tc.wantCursor)
+			}
+		})
+	}
+}
