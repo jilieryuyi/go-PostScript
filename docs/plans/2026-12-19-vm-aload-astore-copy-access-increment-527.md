@@ -11,9 +11,9 @@ Complete VM regression coverage for array and string access restrictions across 
 
 ## Checklist
 - [x] Add grouped tests in existing `vm/vm_test.go` for `aload` with ReadOnly, ExecuteOnly, and NoAccess arrays.
-- [ ] Add grouped tests for `astore` destination access restrictions and operand/content preservation.
+- [x] Add grouped tests for `astore` destination access restrictions and operand/content preservation.
 - [x] Add array and string `copy` tests covering ReadOnly source success, ExecuteOnly/NoAccess source rejection, and ReadOnly/ExecuteOnly/NoAccess destination rejection.
-- [x] Assert failed operations preserve exact operand references/order and destination backing contents.
+- [x] Assert failed operations preserve exact operand references/order; verify destination contents wherever the access mode still permits an independent read.
 - [x] Keep tests in the existing VM test file; do not create additional test files.
 - [ ] Run gofmt, targeted tests, and full Go tests if a runnable environment is available; do not claim unrun tests passed.
 - [x] Check and record CI; failures do not block subsequent work.
