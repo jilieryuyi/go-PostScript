@@ -1348,3 +1348,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the existing parser test file; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-mixed-composite-nesting-success-fuzz-increment-669.md`.
+
+
+### 2026-12-19 — Increment 670: Top-level invalid token isolation fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserTopLevelInvalidTokenIsolation` to `parser/parser_test.go`.
+- [x] Covers illegal tokens, unknown token kinds, and tokens after EOF following valid prefix objects.
+- [x] Verifies exact error message/position, nil partial Program, cursor/depth, and cached error identity.
+- [x] Reused the existing parser test file; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-top-level-invalid-token-isolation-increment-670.md`.
