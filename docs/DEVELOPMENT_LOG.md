@@ -5774,3 +5774,14 @@
 - [x] CI lookup returned no push workflow runs or status checks for test commit `7499cd585923ebcbcbdae1fa36283e765d64afbc`.
 - Plan: `docs/plans/2026-12-19-bos-semantic-error-cursor-recovery-increment-645.md`.
 - Test commit: `7499cd585923ebcbcbdae1fa36283e765d64afbc`.
+
+
+## 2026-12-19 — BOS declared-size boundaries increment 646
+- [x] Added valid declared-size boundary coverage for all four BOS token encodings with normal and extended headers.
+- [x] Verified exact sequence end, cursor position, preservation of trailing PostScript token, and EOF position.
+- [x] Added matching truncated-payload cases (one byte short) and asserted error position and header-boundary cursor.
+- [x] No production changes or new test files; tests remain grouped in `lexer/lexer_test.go`.
+- [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and coverage were not executed; no pass or coverage figure is claimed.
+- [x] CI lookup returned no push workflow runs or status checks for test commit `6d53d1291a5f24825778fb7993281791c727def6`.
+- Plan: `docs/plans/2026-12-19-bos-declared-size-boundaries-increment-646.md`.
+- Test commit: `6d53d1291a5f24825778fb7993281791c727def6`.
