@@ -8518,8 +8518,7 @@ func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
 	} {
 		t.Run(encoding.name, func(t *testing.T) {
 			record := bosObject(3, 0xffff, 17, encoding.little)
-			lexer := New(bosNormal(encoding.tokenType, 1, record, encoding.little))
-			lexer.SetSystemNameResolver(testSystemNameResolver{names: map[uint32]string{17: "system-name"}})
+			lexer := NewWithSystemNameResolver(bosNormal(encoding.tokenType, 1, record, encoding.little), testSystemNameResolver{names: map[uint32]string{17: "system-name"}})
 			tokens, err := lexer.All()
 			if err != nil {
 				t.Fatalf("decode resolved system name: %v", err)
@@ -8529,8 +8528,7 @@ func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
 				t.Fatalf("resolved name = %#v, want system-name", seq.Objects[0].Value)
 			}
 
-			lexer = New(bosNormal(encoding.tokenType, 1, record, encoding.little))
-			lexer.SetSystemNameResolver(testSystemNameResolver{names: map[uint32]string{}})
+			lexer = NewWithSystemNameResolver(bosNormal(encoding.tokenType, 1, record, encoding.little), testSystemNameResolver{names: map[uint32]string{}})
 			_, err = lexer.Next()
 			if err == nil || !strings.Contains(err.Error(), "undefined system name index 17") {
 				t.Fatalf("unresolved system name error = %v", err)
