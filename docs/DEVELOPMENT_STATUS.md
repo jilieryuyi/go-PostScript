@@ -7344,3 +7344,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Runtime validation and Lexer/Parser coverage measurements remain pending; no passing result or coverage percentage is claimed.
 - [x] Push workflow lookup returned no runs for implementation commit `bc5aa5f5c6e7edc667dc400d1e6705f136898ea4`.
 - Plan: `docs/plans/2026-12-19-bos-name-string-boundaries-increment-842.md`.
+
+ 
+## 2026-12-19 — Increment 843: BOS object/data region boundary fuzzing
+
+- [x] Added `FuzzBOSObjectAndStringDataRegionBoundaries` to the existing Lexer test file.
+- [x] Covers multiple string records, data-region boundary alignment, shared/overlapping references, empty-string offsets, exact-end and invalid range candidates.
+- [x] Successful decodes are checked for object count, aligned region boundary, and exact referenced bytes.
+- [ ] Local runtime validation and Lexer/Parser coverage measurements remain pending; no passing result or percentage is claimed.
+- [x] Push created Go CI run #2690 and Runner Diagnostic run #2304; both were queued when inspected.
+- Plan: `docs/plans/2026-12-19-bos-object-data-boundaries-increment-843.md`.
