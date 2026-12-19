@@ -2635,3 +2635,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage are not executed/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 850: multiple BOS envelopes interleaved with ASCII roots
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-multiple-bos-envelope-interleaving-increment-850.md`.
+- [x] Added one deterministic source-level integration test to existing `parser/parser_test.go`; test files remain grouped by module.
+- [x] Confirms two independent BOS expansions remain in-place among ASCII roots, both retain their BOS source anchors, and final ASCII location accounts for all binary bytes.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
