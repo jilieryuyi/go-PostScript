@@ -5072,3 +5072,16 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；当前无执行结果，不标记通过。
 - [ ] 检查本轮 Go CI / Runner Diagnostic jobs 与日志。
 - 测试提交：`efc6a90cac7fbf93defb2213401eaa23c61dd43b`。
+
+
+## Increment 1128 — Resolver 回调期间共享 byte payload 快照隔离
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-resolver-shared-byte-payload-snapshot-increment-1128.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParserResolverMutationOfCallerSharedBytePayloadDoesNotChangeActiveSnapshot`。
+- [x] 两个 String Token 使用同一调用方 byte backing array 的部分重叠视图；前置 ASCII EncodedName 的 Resolver 回调修改其共享字节。
+- [x] 验证调用方数据发生修改，但 AST 两个 payload 保留原始字节、len/cap、重叠关系，并与调用方存储隔离。
+- [x] 验证节点顺序、Resolver 单次调用及 Parse 缓存稳定性。
+- [x] 无新增测试文件，无生产代码修改。
+- [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；尚无执行结果，不标记通过。
+- [ ] 检查本轮 Go CI / Runner Diagnostic jobs 与日志。
+- 测试提交：`1a522d4a6debcc530ee6dfec53a328bd779c0079`。
