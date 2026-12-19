@@ -1,6 +1,7 @@
 # Increment 1038 — Concurrent resolver suppression on preflight failure
 
 Date: 2026-12-20
+Implementation commits: `5a517ed822af4dfc32188ea33c6b98e444855c83` (test), `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a` (diagnostic assertion correction)
 Branch: `main`
 
 ## Goal
@@ -17,7 +18,7 @@ Prove that malformed token streams are rejected by the side-effect-free Parser p
 ## Checklist
 - [x] Inspect the Parser preflight path and existing concurrent Parse tests.
 - [x] Archive this incremental plan before implementation.
-- [ ] Add grouped concurrent resolver/preflight-failure regression to `parser/parser_test.go`.
-- [ ] Review exact error, cached identity, callback count, and parser state assertions.
+- [x] Add `TestParserConcurrentParseSuppressesResolverOnPreflightFailure` beside the existing Parser concurrency tests in `parser/parser_test.go`; no new test file.
+- [x] Review the exact unterminated-array diagnostic against `parseComposite`; assert cached error identity, zero Resolver calls, nil Program, and unchanged original cursor/depth.
 - [ ] Run gofmt, focused parser tests, full tests, race, and vet when an execution runner is available; do not claim unexecuted checks.
-- [ ] Inspect GitHub Actions for the test commit and record job/log evidence.
+- [x] Query GitHub Actions for test commit `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a`; no workflow run is currently returned for the push event.
