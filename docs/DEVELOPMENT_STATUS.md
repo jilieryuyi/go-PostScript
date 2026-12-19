@@ -6870,3 +6870,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused test, package/full tests, race, and vet remain unexecuted; no pass claimed.
 - CI pending; failures do not block independent development.
 - Plan: `docs/plans/2026-12-19-repeated-composite-failure-isolation-increment-721.md`.
+
+
+## Increment 722 — nested diagnostic position and rollback independence
+- [x] Added nested source-position vs rollback-cursor tests for all three outer composite kinds.
+- [x] Covered illegal token and mismatched closer diagnostics.
+- [x] Verified non-zero outer entry cursor, exact offending-token position, zero partial node, and depth unwind.
+- [x] No production changes or new test files.
+- [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
+- CI pending; independent development continues.
+- Plan: `docs/plans/2026-12-19-nested-diagnostic-position-rollback-increment-722.md`.

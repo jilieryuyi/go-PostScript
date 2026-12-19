@@ -17751,3 +17751,76 @@ func TestRepeatedCompositeFailuresDoNotContaminateLaterParsing(t *testing.T) {
 		t.Fatalf("final current token = %#v, %v; want EOF", current, ok)
 	}
 }
+
+
+// TestNestedCompositeErrorPositionIsIndependentOfRollbackCursor ensures
+// diagnostics retain the offending token position even when nested parsing
+// rolls the cursor back to a non-zero outer composite opener.
+func TestNestedCompositeErrorPositionIsIndependentOfRollbackCursor(t *testing.T) {
+	outerKinds := []struct {
+		name  string
+		open  lexer.Kind
+		close lexer.Kind
+	}{
+		{name: "array", open: lexer.ArrayStart, close: lexer.ArrayEnd},
+		{name: "procedure", open: lexer.ProcedureStart, close: lexer.ProcedureEnd},
+		{name: "dictionary", open: lexer.DictionaryStart, close: lexer.DictionaryEnd},
+	}
+	errorKinds := []struct {
+		name    string
+		kind    lexer.Kind
+		message string
+	}{
+		{name: "illegal-token", kind: lexer.Illegal, message: "illegal token"},
+		{name: "mismatched-closer", kind: lexer.ProcedureEnd, message: "mismatched closing delimiter ProcedureEnd"},
+	}
+	prefixPosition := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	outerPosition := lexer.Position{Offset: 7, Line: 2, Column: 1}
+	innerPosition := lexer.Position{Offset: 11, Line: 2, Column: 5}
+	failurePosition := lexer.Position{Offset: 19, Line: 3, Column: 4}
+
+	for _, outer := range outerKinds {
+		for _, failure := range errorKinds {
+			t.Run(outer.name+"/"+failure.name, func(t *testing.T) {
+				tokens := []lexer.Token{
+					{Kind: lexer.Integer, Value: int64(5), Start: prefixPosition},
+					{Kind: outer.open, Start: outerPosition},
+					{Kind: lexer.ArrayStart, Start: innerPosition},
+					{Kind: failure.kind, Start: failurePosition},
+					{Kind: lexer.ArrayEnd},
+					{Kind: outer.close},
+					{Kind: lexer.EOF},
+				}
+				p := New(tokens)
+				prefix, err := p.parseObject()
+				if err != nil || prefix.Kind != AtomNode || p.pos != 1 {
+					t.Fatalf("prefix parse = (%#v, %v), cursor %d; want integer and cursor 1", prefix, err, p.pos)
+				}
+
+				node, err := p.parseObject()
+				if err == nil {
+					t.Fatalf("malformed nested composite returned node %#v without error", node)
+				}
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok {
+					t.Fatalf("error = %T (%v), want *SyntaxError", err, err)
+				}
+				if syntaxErr.Message != failure.message {
+					t.Errorf("error message = %q, want %q", syntaxErr.Message, failure.message)
+				}
+				if syntaxErr.Position != failurePosition {
+					t.Errorf("diagnostic position = %+v, want offending token position %+v", syntaxErr.Position, failurePosition)
+				}
+				if !reflect.DeepEqual(node, Node{}) {
+					t.Errorf("failed parse node = %#v, want zero Node", node)
+				}
+				if p.pos != 1 || p.depth != 0 {
+					t.Errorf("state after rollback = cursor %d depth %d, want 1/0", p.pos, p.depth)
+				}
+				if current, ok := p.current(); !ok || current.Kind != outer.open {
+					t.Errorf("current token after rollback = %#v, %v; want outer opener %v", current, ok, outer.open)
+				}
+			})
+		}
+	}
+}

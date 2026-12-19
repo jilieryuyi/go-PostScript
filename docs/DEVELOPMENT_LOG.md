@@ -6574,3 +6574,13 @@
 - 测试仍集中于 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
 - 计划：`docs/plans/2026-12-19-repeated-composite-failure-isolation-increment-721.md`。
 - gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Increment 722: nested diagnostic position and rollback independence
+
+- 审计发现：已有用例分别覆盖顶层错误位置与嵌套失败回滚，但缺少二者同时成立的明确断言。
+- 新增 `TestNestedCompositeErrorPositionIsIndependentOfRollbackCursor`，覆盖 Array、Procedure、Dictionary 外层结构，以及嵌套非法 Token、错误闭合符两类失败。
+- 为前置 Token、外层 opener、内层 opener、失败 Token 设置不同源码位置，验证 SyntaxError.Position 指向真正失败 Token，而 Cursor 回滚到非零外层 opener。
+- 同时断言无部分 Node、Depth 恢复为 0；测试仍集中在 `parser/parser_test.go`，无生产代码修改和新增测试文件。
+- 计划：`docs/plans/2026-12-19-nested-diagnostic-position-rollback-increment-722.md`。
+- gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
