@@ -7124,3 +7124,9 @@ Archived the increment plan before implementation. Added `TestDictionaryLateMalf
 
 Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local Go runtime. Push workflow lookup for implementation commit `f276d6bc3e7f48d9a39be373cbe44d2cf6501dd3` returned no workflow runs. No test-pass or coverage claim is made.
 
+## 2026-12-19 — Increment 895: Dictionary EOF after nested BOS resolution
+
+Archived the plan before implementation. Added `TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError` to `parser/parser_test.go`. The regression builds a dictionary containing an array with a valid Type 3 encoded system-name BOS operand, then reaches EOF without the dictionary's closing delimiter. It asserts the nested Resolver callback occurs exactly once, the Program is nil, the parser reports `unterminated dictionary; expected >>` at the EOF position, and the dictionary restores cursor/depth to 0/0. Repeated Parse must return the identical cached error without repeating the Resolver callback. No new test file was added.
+
+Runtime gofmt and Go tests were not executed because the GitHub editing connection does not expose a local Go runtime. Push workflow lookup for implementation commit `ac00583c2a80bb9ce00a16fe8cdb629ea5a8f276` returned no workflow runs. No test-pass or coverage claim is made.
+
