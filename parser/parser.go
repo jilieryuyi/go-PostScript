@@ -955,9 +955,8 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 		node := Node{Kind: ArrayNode, Token: token, Executable: obj.Executable}
 		// Type 9 payloads were validated and captured above.
 		ref := arrayReference
-		if ref.Offset < 0 || ref.Length < 0 {
-			return Node{}, syntaxError("binary array reference has negative offset or length")
-		}
+		// Negative components were rejected before metadata comparison above.
+		// Keep the remaining range check subtraction-based to avoid overflow.
 		if ref.Offset > len(seq.Objects) || ref.Length > len(seq.Objects)-ref.Offset {
 			return Node{}, syntaxError("binary array reference is outside sequence")
 		}
