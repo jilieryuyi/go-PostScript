@@ -16,3 +16,5 @@
 
 - Implementation commit: `a67a3daa43715eba4d70798217f05d5627b7b56e`.
 - Runtime verification: pending; no test pass claimed.
+
+- CI result: Go CI #2595 and Runner Diagnostic #2209 failed; both jobs returned `steps=null` and `logs_url=null`, so no actionable diagnostic was exposed. CI failure does not block development.
