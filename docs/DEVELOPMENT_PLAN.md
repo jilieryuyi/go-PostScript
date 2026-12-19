@@ -5274,9 +5274,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ### Increment 645 — BOS semantic-error cursor recovery
 
-- [ ] Cover semantic object-record decode failures after normal and extended headers for BOS token types 128–131.
-- [ ] Assert error context, token-start Position, and cursor offset after the complete header.
-- [ ] Verify subsequent calls recover ordinary tokens from untouched payload bytes.
-- [ ] Extend existing `lexer/lexer_test.go`; no new test file.
-- [ ] Run gofmt and Go tests when a runner is available; report unexecuted checks honestly.
-- [ ] Archive implementation and CI evidence.
+- [x] Added `TestLexBinaryObjectSequenceSemanticErrorCursorRecovery`: all four BOS token encodings with normal and extended headers (8 combinations).
+- [x] Each case forces semantic object-record decode failure after a complete header and checks BOS error context and token-start Position.
+- [x] Asserted cursor remains at offset 4 or 8 (header boundary), with payload bytes untouched.
+- [x] Verified subsequent `Next` calls recover Integer(42), Name(`xxxxx`), and EOF at expected offsets.
+- [x] Extended existing `lexer/lexer_test.go`; no new test file or production changes.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- [x] CI lookup returned no push workflow runs or status checks.
+- [x] Archived result in plan, status, and log.
+- Test commit: `7499cd585923ebcbcbdae1fa36283e765d64afbc`.
