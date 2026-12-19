@@ -15,6 +15,6 @@
   - [x] Assert pending execution objects are cleared and caller-owned execution stack identity/content are restored.
   - [x] Assert a subsequent Execute cannot exceed the already-consumed context budget and leaves no stale work.
   - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through current GitHub connection, no pass claimed.
-  - [ ] Record CI separately; CI result pending check, does not block next independent increment.
+  - [x] CI checked for test commit `f7ce056eec554e154eacd717b469af1db7b9888c`: Go CI run `50432649245` completed with `failure`; its job log endpoint returned BlobNotFound, so the underlying failure cause is unavailable. Runner Diagnostic run `50432649165` was still in progress at check time. CI failure is recorded and does not block the next increment.
 
 - Test commit: `f7ce056eec554e154eacd717b469af1db7b9888c`.
