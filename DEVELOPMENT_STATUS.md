@@ -676,3 +676,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests were not executed; no test pass is claimed.
 - Plan: `docs/plans/2026-12-19-vm-nested-stopped-error-propagation-and-reuse-increment-592.md`.
 - Test commit: `78e5841617b3bfbeda8ca9c6a10b370cda124413`.
+
+
+## Increment 593 — successful interpreter execution restores caller execution stack
+- [x] Added `TestInterpreterSuccessfulExecutionRestoresCallerExecutionStack` to the existing `vm/vm_test.go`; no new test file.
+- [x] The test seeds a caller-owned execution stack with a sentinel, runs a successful one-object program, and asserts the exact stack pointer and sentinel are restored.
+- [x] The test verifies the interpreter's private execution stack is empty and the operand result remains available.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [x] CI checked for test commit `1ff558f250b9d47dc3d6b50550d4a324ca260f03`: no push workflow runs or combined status checks are visible at check time. This is recorded as unavailable, not as a passing result; it does not block the next independent batch.
+- Plan archive: `docs/plans/2026-12-19-vm-successful-execution-restores-caller-stack-increment-593.md`.
+- Test commit: `1ff558f250b9d47dc3d6b50550d4a324ca260f03`.
