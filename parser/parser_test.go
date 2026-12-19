@@ -34797,3 +34797,89 @@ func TestParseNestedMismatchedCloserAfterFormFeedCommentPreservesFailureState(t 
 		t.Errorf("parser state after cached failure = cursor %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
+
+
+// TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed verifies
+// caller-directed recovery using a real source stream and an FF comment.
+func TestParseCompositeFailureAllowsSourceBasedRecoveryAfterFormFeed(t *testing.T) {
+	source := "17 [{<< /k 1% comment\\f] >> }] [91]"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("lexer.All() error = %v", err)
+	}
+	wantKinds := []lexer.Kind{
+		lexer.Integer,
+		lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart,
+		lexer.LiteralName, lexer.Integer, lexer.ArrayEnd,
+		lexer.DictionaryEnd, lexer.ProcedureEnd, lexer.ArrayEnd,
+		lexer.ArrayStart, lexer.Integer, lexer.ArrayEnd, lexer.EOF,
+	}
+	if len(tokens) != len(wantKinds) {
+		t.Fatalf("token count = %d, want %d: %#v", len(tokens), len(wantKinds), tokens)
+	}
+	for i, kind := range wantKinds {
+		if tokens[i].Kind != kind {
+			t.Errorf("token %d kind = %s, want %s", i, tokens[i].Kind, kind)
+		}
+	}
+	if strings.Count(source, "\\f") != 1 {
+		t.Fatalf("fixture must contain one Go Form Feed escape")
+	}
+	ffOffset := strings.Index(source, "% comment") + len("% comment")
+	if source[ffOffset] != '\f' {
+		t.Fatalf("fixture byte at comment boundary = 0x%02x, want Form Feed 0x0c", source[ffOffset])
+	}
+	offending := tokens[6]
+	if offending.Kind != lexer.ArrayEnd || offending.Text != "]" {
+		t.Fatalf("offending token = %#v, want ArrayEnd ] at token index 6", offending)
+	}
+	if offending.Start.Offset != ffOffset+1 {
+		t.Errorf("offending closer offset = %d, want %d immediately after Form Feed",
+			offending.Start.Offset, ffOffset+1)
+	}
+
+	p := New(tokens)
+	prefix, err := p.parseObject()
+	if err != nil || prefix.Kind != AtomNode || prefix.Token.Value != int64(17) || p.pos != 1 {
+		t.Fatalf("prefix parse = (%#v, %v), cursor %d; want integer 17 and cursor 1",
+			prefix, err, p.pos)
+	}
+	failed, firstErr := p.parseObject()
+	if firstErr == nil || !reflect.DeepEqual(failed, Node{}) {
+		t.Fatalf("malformed composite parse = (%#v, %v), want zero Node and syntax error", failed, firstErr)
+	}
+	syntaxErr, ok := firstErr.(*SyntaxError)
+	if !ok {
+		t.Fatalf("failure = %T (%v), want *SyntaxError", firstErr, firstErr)
+	}
+	if syntaxErr.Message != "mismatched closing delimiter ]" || syntaxErr.Position != offending.Start {
+		t.Errorf("failure = %q at %+v, want mismatched ] at %+v",
+			syntaxErr.Message, syntaxErr.Position, offending.Start)
+	}
+	if p.pos != 1 || p.depth != 0 {
+		t.Fatalf("state after failure = cursor %d depth %d, want 1/0", p.pos, p.depth)
+	}
+	if current, ok := p.current(); !ok || current != tokens[1] {
+		t.Fatalf("current token after rollback = %#v, %v; want malformed Array opener", current, ok)
+	}
+
+	// Recovery is explicitly caller-directed: skip the malformed range [1,10).
+	p.pos = 10
+	recovered, err := p.parseObject()
+	if err != nil {
+		t.Fatalf("parseObject() after caller skip: %v", err)
+	}
+	if recovered.Kind != ArrayNode || recovered.Token != tokens[10] || len(recovered.Children) != 1 {
+		t.Fatalf("recovered node = %#v, want Array containing one integer", recovered)
+	}
+	child := recovered.Children[0]
+	if child.Kind != AtomNode || child.Token != tokens[11] || child.Token.Value != int64(91) {
+		t.Errorf("recovered Array child = %#v, want integer 91", child)
+	}
+	if p.pos != 13 || p.depth != 0 {
+		t.Errorf("state after recovery = cursor %d depth %d, want 13/0", p.pos, p.depth)
+	}
+	if current, ok := p.current(); !ok || current.Kind != lexer.EOF {
+		t.Errorf("current token after recovery = %#v, %v; want EOF", current, ok)
+	}
+}
