@@ -3944,8 +3944,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1042: ignore candidate names on Resolver misses
 - [x] Inspect existing miss, repeated-index, shared-branch, nested-structure, and rollback coverage to avoid duplicating tests.
 - [x] Archive `docs/plans/2026-12-20-parser-resolver-miss-candidate-increment-1042.md` before implementation.
-- [ ] Add one grouped regression in existing `parser/parser_test.go` where Resolver returns a non-empty candidate with `found=false` for ordinary EncodedName and BOS Type 3/Type 6 records.
-- [ ] Assert callback order/count, encoded payload preservation, original ordinary token text, token kinds, and executable attributes; candidate names must not leak into AST.
+- [x] Add `TestParserResolverMissIgnoresNonEmptyCandidate` in existing `parser/parser_test.go`, covering ordinary EncodedName and BOS Type 3 executable/literal plus Type 6 records; no new test file.
+- [x] Assert callback order/count, encoded payload/index/literal preservation, original ordinary token text, token kinds, executable attributes, and no rejected candidate leakage.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record actual status.
 - Plan archive commit: `a2c391fcb8f2e4398824828b0810227689ef8932`.
