@@ -6555,3 +6555,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Align missing-EOF/token-after-EOF cursor and diagnostic expectations with prevalidation.
 - [ ] Normalize the top-level illegal-token fixture so its intended error is reached.
 - Plan: `docs/plans/2026-12-19-parser-prevalidation-fixtures-increment-957.md`.
+
+
+### Increment 956 — Nested composite fuzz spans and EOF cursor
+
+- [x] Added zero-width End positions to five shared synthetic ArrayStart/ArrayEnd fixture pairs used by nested-composite error, EOF, invalid-atom, atom-payload and unknown-token fuzz tests.
+- [x] Corrected EOF boundary rollback default cursor expectation to 0 because structural preflight rejects before parsing.
+- [ ] CI pending for code commit `8cabe72`.
+- Commit: `8cabe72`.
+- Plan: `docs/plans/2026-12-19-nested-composite-fuzz-spans-increment-956.md`.
