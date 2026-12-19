@@ -17,8 +17,9 @@ var (
 
 // OperandStack stores operands in bottom-to-top order.
 type OperandStack struct {
-	values []object.Object
-	limit  int
+	values    []object.Object
+	limit     int
+	executing bool
 }
 
 // NewOperandStack creates a bounded operand stack.
@@ -78,8 +79,9 @@ func (s *OperandStack) Clear() {
 
 // DictionaryStack searches dictionaries from top to bottom.
 type DictionaryStack struct {
-	values []*object.Dictionary
-	limit  int
+	values    []*object.Dictionary
+	limit     int
+	executing bool
 }
 
 func NewDictionaryStack(limit int) (*DictionaryStack, error) {
@@ -166,7 +168,6 @@ type ExecutionContext struct {
 	UserDictionary *object.Dictionary
 	budget          uint64
 	steps           uint64
-	executing       bool
 }
 
 func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*ExecutionContext, error) {

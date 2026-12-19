@@ -5301,3 +5301,10 @@
 - No production-code change was needed; this increment hardens regression coverage for the lifecycle introduced in Increment 557. No new test file.
 - Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
 - Plan: docs/plans/2026-12-19-vm-reentrancy-guard-lifecycle-increment-558.md.
+
+## 2026-12-19 — Increment 559: shallow-copy-safe execution guard
+- Review found that an ExecutionContext value copy duplicates an embedded boolean while retaining shared stack pointers, allowing a copied context to bypass the previous guard.
+- Moved the active-execution flags onto OperandStack and DictionaryStack. Execute checks both shared resources and marks both active until deferred cleanup, so shallow copies sharing either stack cannot reenter the same mutable runtime state.
+- Added `TestExecuteRejectsShallowCopiedContextSharingRuntimeStacks` to the existing vm/vm_test.go. It tests copies sharing only the operand stack and copies sharing only the dictionary stack, verifies rejection and cleanup, and confirms the original interpreter remains reusable.
+- Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
+- Plan: docs/plans/2026-12-19-vm-shallow-copy-safe-execution-guard-increment-559.md.

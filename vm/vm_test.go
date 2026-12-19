@@ -15869,7 +15869,7 @@ func TestExecuteRejectsReentryAcrossInterpretersSharingContext(t *testing.T) {
 			if nestedErr == nil || nestedErr.Error() != "vm: execution already in progress" {
 				t.Fatalf("nested Execute error = %v, want execution-in-progress error", nestedErr)
 			}
-			if context.executing {
+			if (context.OperandStack.executing || context.DictionaryStack.executing) {
 				t.Fatal("execution-in-progress flag remained set after outer Execute")
 			}
 			if context.OperandStack.Len() != 1 {
@@ -15935,7 +15935,7 @@ func TestExecuteReleasesReentrancyGuardAfterOperatorFailure(t *testing.T) {
 			if !panicCallback && !strings.Contains(err.Error(), "increment 558 error") {
 				t.Fatalf("operator error = %v, want callback error context", err)
 			}
-			if context.executing {
+			if (context.OperandStack.executing || context.DictionaryStack.executing) {
 				t.Fatal("execution-in-progress flag remained set after callback failure")
 			}
 			if interpreter.ExecutionStack.Len() != 0 {
@@ -15947,11 +15947,81 @@ func TestExecuteReleasesReentrancyGuardAfterOperatorFailure(t *testing.T) {
 			}}); err != nil {
 				t.Fatalf("Execute after callback failure: %v", err)
 			}
-			if context.executing {
+			if (context.OperandStack.executing || context.DictionaryStack.executing) {
 				t.Fatal("execution-in-progress flag remained set after successful reuse")
 			}
 			if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(558) {
 				t.Fatalf("reused execution result = %#v, %v; want 558", got, err)
+			}
+		})
+	}
+}
+
+func TestExecuteRejectsShallowCopiedContextSharingRuntimeStacks(t *testing.T) {
+	for _, shareOperandStack := range []bool{true, false} {
+		name := "shared dictionary stack"
+		if shareOperandStack {
+			name = "shared operand stack"
+		}
+		t.Run(name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registry := NewOperatorRegistry()
+			var nestedErr error
+			var nested *Interpreter
+			if err := registry.Register("increment-559-copy-context-reentry", func(*ExecutionContext) error {
+				nestedErr = nested.Execute(&object.Program{Objects: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(999)},
+				}})
+				return nil
+			}); err != nil {
+				t.Fatal(err)
+			}
+			primary, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			copiedContext := *context
+			if !shareOperandStack {
+				copiedContext.OperandStack, err = NewOperandStack(8)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			nested, err = NewInterpreter(&copiedContext, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = primary.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.OperatorKind, Value: "increment-559-copy-context-reentry"},
+				{Kind: object.IntegerKind, Value: int64(559)},
+			}})
+			if err != nil {
+				t.Fatalf("outer Execute: %v", err)
+			}
+			if nestedErr == nil || nestedErr.Error() != "vm: execution already in progress" {
+				t.Fatalf("nested Execute error = %v, want execution-in-progress error", nestedErr)
+			}
+			if context.OperandStack.executing || context.DictionaryStack.executing {
+				t.Fatal("shared runtime stack guard remained set")
+			}
+			if primary.ExecutionStack.Len() != 0 || nested.ExecutionStack.Len() != 0 {
+				t.Fatal("execution stack was not cleared after copied-context reentry")
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("outer operand stack depth = %d, want 1", context.OperandStack.Len())
+			}
+			if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(559) {
+				t.Fatalf("outer execution result = %#v, %v; want 559", got, err)
+			}
+			if err := primary.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(560)},
+			}}); err != nil {
+				t.Fatalf("primary reuse after copied-context reentry: %v", err)
 			}
 		})
 	}
