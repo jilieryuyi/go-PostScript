@@ -19717,3 +19717,96 @@ func TestZeroValueOperatorRegistryConcurrentInitializationAndReuse(t *testing.T)
 		t.Fatalf("zero-value registry result after panic = %#v, %v; want integer 611", got, err)
 	}
 }
+
+
+func TestOperatorRegistryConcurrentStressAndCallbackErrorIsolation(t *testing.T) {
+	registry := NewOperatorRegistry()
+	const workers = 16
+	const iterations = 24
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+
+	for worker := 0; worker < workers; worker++ {
+		worker := worker
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+
+			errorName := fmt.Sprintf("stress-error-612-%02d", worker)
+			successName := fmt.Sprintf("stress-success-612-%02d", worker)
+			callbackErr := fmt.Errorf("stress callback error %d", worker)
+			if err := registry.Register(errorName, func(*ExecutionContext) error {
+				return callbackErr
+			}); err != nil {
+				t.Errorf("Register(%q): %v", errorName, err)
+				return
+			}
+			if err := registry.Register(successName, func(c *ExecutionContext) error {
+				return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(worker)})
+			}); err != nil {
+				t.Errorf("Register(%q): %v", successName, err)
+				return
+			}
+
+			context, err := NewExecutionContext(2, 1, iterations*2+1)
+			if err != nil {
+				t.Errorf("NewExecutionContext: %v", err)
+				return
+			}
+			for iteration := 0; iteration < iterations; iteration++ {
+				if !registry.Has(errorName) || !registry.Has(successName) {
+					t.Errorf("worker %d lost its registered operators at iteration %d", worker, iteration)
+					return
+				}
+				names := registry.Names()
+				if !sort.StringsAreSorted(names) {
+					t.Errorf("worker %d observed unsorted registry names", worker)
+					return
+				}
+
+				if err := registry.Execute(errorName, context); !errors.Is(err, callbackErr) {
+					t.Errorf("worker %d callback error = %v, want identity %v", worker, err, callbackErr)
+					return
+				}
+				if got := context.Steps(); got != (iteration+1)*2-1 {
+					t.Errorf("worker %d steps after error = %d, want %d", worker, got, (iteration+1)*2-1)
+					return
+				}
+
+				if err := registry.Execute(successName, context); err != nil {
+					t.Errorf("worker %d successful dispatch after callback error: %v", worker, err)
+					return
+				}
+				got, err := context.OperandStack.Pop()
+				if err != nil || got.Kind != object.IntegerKind || got.Value != int64(worker) {
+					t.Errorf("worker %d result = %#v, %v; want integer %d", worker, got, err, worker)
+					return
+				}
+				if gotSteps := context.Steps(); gotSteps != (iteration+1)*2 {
+					t.Errorf("worker %d steps after recovery = %d, want %d", worker, gotSteps, (iteration+1)*2)
+					return
+				}
+			}
+		}()
+	}
+	close(start)
+	wg.Wait()
+
+	names := registry.Names()
+	wantCount := workers * 2
+	if len(names) != wantCount {
+		t.Fatalf("registered stress operators = %d, want %d", len(names), wantCount)
+	}
+	if !sort.StringsAreSorted(names) {
+		t.Fatalf("final registry names are not sorted: %v", names)
+	}
+	for worker := 0; worker < workers; worker++ {
+		for _, suffix := range []string{"error", "success"} {
+			name := fmt.Sprintf("stress-%s-612-%02d", suffix, worker)
+			if !registry.Has(name) {
+				t.Errorf("final registry is missing %q", name)
+			}
+		}
+	}
+}
