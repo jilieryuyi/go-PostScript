@@ -2366,3 +2366,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Implementation complete; runtime validation pending.
 
 - [x] CI checked for implementation test commit `306c4de`; Go CI #2653 and Runner Diagnostic #2267 failed with empty step lists; logs unavailable (`BlobNotFound`). Root cause unavailable.
+
+## 2026-12-19 — Increment 812: raw BOS IEEE-754 parser integration
+- [x] Plan archived before implementation.
+- [x] Added `TestParseBinaryRealIEEE754BitPatternsEndToEnd` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers four BOS endian/native-real variants and 12 IEEE-754 patterns, including rejection of NaN/±Inf and preservation of finite signed zero/subnormal/normal/max-finite values.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+- [ ] CI status pending.
+- Implementation complete; runtime validation pending.
