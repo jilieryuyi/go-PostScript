@@ -8711,3 +8711,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Existing Lexer, Parser, VM test files formatting normalized.
 - [x] CI #3301 diagnostics recorded; no new test files.
 - [ ] CI #3304 validation pending.
+
+
+## Increment 1212 — concrete CI test defects
+- [x] Parser overlap test no longer indexes beyond len; full-capacity views used for overlap assertions.
+- [x] VM bottom-index assertion corrected to `At(0)`.
+- [ ] Fresh CI validation pending.
