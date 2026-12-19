@@ -4198,7 +4198,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add table-driven cases proving EOF framing errors precede unknown Token Kind and malformed atom payload errors after EOF.
 - [x] Assert exact first-EOF diagnostic location, no Resolver callbacks, unchanged parser state, and cached error stability.
 - [x] Keep tests in `parser/parser_test.go`; no new file or production change.
-- [ ] Obtain actual Go test/CI execution result.
+- [ ] Obtain actual Go test/CI execution result (latest: Go CI run 50526068029 pending without jobs; diagnostic validation job queued).
 
 
 ### 2026-12-20 — Increment 1082: Source metadata versus payload precedence
