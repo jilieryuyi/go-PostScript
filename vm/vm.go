@@ -3,6 +3,7 @@ package vm
 import (
 	"errors"
 	"fmt"
+	"sync"
 
 	"github.com/jilieryuyi/go-PostScript/object"
 )
@@ -17,9 +18,8 @@ var (
 
 // OperandStack stores operands in bottom-to-top order.
 type OperandStack struct {
-	values    []object.Object
-	limit     int
-	executing bool
+	values []object.Object
+	limit  int
 }
 
 // NewOperandStack creates a bounded operand stack.
@@ -79,9 +79,8 @@ func (s *OperandStack) Clear() {
 
 // DictionaryStack searches dictionaries from top to bottom.
 type DictionaryStack struct {
-	values    []*object.Dictionary
-	limit     int
-	executing bool
+	values []*object.Dictionary
+	limit  int
 }
 
 func NewDictionaryStack(limit int) (*DictionaryStack, error) {
@@ -159,6 +158,23 @@ func (s *DictionaryStack) Find(name object.Object) (*object.Dictionary, bool, er
 	return nil, false, nil
 }
 
+// executionGuard is shared by shallow copies of an ExecutionContext.
+// It serializes admission to the mutable runtime state without making the
+// operand or dictionary stacks independently responsible for execution.
+type executionGuard struct {
+	mu     sync.Mutex
+	active bool
+}
+
+func (g *executionGuard) isActive() bool {
+	if g == nil {
+		return false
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.active
+}
+
 // ExecutionContext owns the mutable state of one interpreter execution.
 type ExecutionContext struct {
 	OperandStack    *OperandStack
@@ -168,6 +184,7 @@ type ExecutionContext struct {
 	UserDictionary *object.Dictionary
 	budget          uint64
 	steps           uint64
+	executionGuard  *executionGuard
 }
 
 func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*ExecutionContext, error) {
@@ -175,7 +192,7 @@ func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*Exe
 	if err != nil { return nil, err }
 	dictionaries, err := NewDictionaryStack(dictionaryLimit)
 	if err != nil { return nil, err }
-	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget}, nil
+	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget, executionGuard: &executionGuard{}}, nil
 }
 
 func (c *ExecutionContext) Steps() uint64 {

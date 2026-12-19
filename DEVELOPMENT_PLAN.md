@@ -456,3 +456,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-shallow-copy-safe-execution-guard-increment-559.md`.
+
+### 2026-12-19 — Increment 560: shared execution guard identity and stack replacement
+- [x] Replace per-stack flags with a mutex-protected executionGuard pointer shared by shallow ExecutionContext copies.
+- [x] Ensure reentrancy protection survives replacement of both stack pointers during an operator callback.
+- [x] Add regression test for nested Execute attempted after both stack replacements; verify outer rollback and later reuse.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-shared-execution-guard-increment-560.md`.

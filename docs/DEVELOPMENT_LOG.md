@@ -5308,3 +5308,11 @@
 - Added `TestExecuteRejectsShallowCopiedContextSharingRuntimeStacks` to the existing vm/vm_test.go. It tests copies sharing only the operand stack and copies sharing only the dictionary stack, verifies rejection and cleanup, and confirms the original interpreter remains reusable.
 - Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
 - Plan: docs/plans/2026-12-19-vm-shallow-copy-safe-execution-guard-increment-559.md.
+
+## 2026-12-19 — Increment 560: shared execution guard identity and stack replacement
+- Further review identified a bypass: a callback could replace both stack pointers in an active context before making a nested Execute call, so stack-resident flags alone were insufficient.
+- Replaced the two stack flags with an `executionGuard` pointer stored on ExecutionContext. The pointer is copied by shallow context copies and remains stable if stack fields are replaced. A mutex protects admission and release so two goroutines cannot both pass the active check simultaneously.
+- Execute rejects contexts lacking an initialized guard, which are not produced by NewExecutionContext. Deferred release runs on success, error, and panic unwinding.
+- Added `TestExecuteRejectsReentryAfterBothRuntimeStacksAreReplaced` in the existing vm/vm_test.go. It verifies nested rejection before outer integrity validation, restoration of original stack identities, guard release, stack cleanup, and subsequent execution through a second Interpreter.
+- Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
+- Plan: docs/plans/2026-12-19-vm-shared-execution-guard-increment-560.md.

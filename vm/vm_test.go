@@ -15869,7 +15869,7 @@ func TestExecuteRejectsReentryAcrossInterpretersSharingContext(t *testing.T) {
 			if nestedErr == nil || nestedErr.Error() != "vm: execution already in progress" {
 				t.Fatalf("nested Execute error = %v, want execution-in-progress error", nestedErr)
 			}
-			if (context.OperandStack.executing || context.DictionaryStack.executing) {
+			if (context.executionGuard.isActive()) {
 				t.Fatal("execution-in-progress flag remained set after outer Execute")
 			}
 			if context.OperandStack.Len() != 1 {
@@ -15935,7 +15935,7 @@ func TestExecuteReleasesReentrancyGuardAfterOperatorFailure(t *testing.T) {
 			if !panicCallback && !strings.Contains(err.Error(), "increment 558 error") {
 				t.Fatalf("operator error = %v, want callback error context", err)
 			}
-			if (context.OperandStack.executing || context.DictionaryStack.executing) {
+			if (context.executionGuard.isActive()) {
 				t.Fatal("execution-in-progress flag remained set after callback failure")
 			}
 			if interpreter.ExecutionStack.Len() != 0 {
@@ -15947,7 +15947,7 @@ func TestExecuteReleasesReentrancyGuardAfterOperatorFailure(t *testing.T) {
 			}}); err != nil {
 				t.Fatalf("Execute after callback failure: %v", err)
 			}
-			if (context.OperandStack.executing || context.DictionaryStack.executing) {
+			if (context.executionGuard.isActive()) {
 				t.Fatal("execution-in-progress flag remained set after successful reuse")
 			}
 			if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(558) {
@@ -16006,7 +16006,7 @@ func TestExecuteRejectsShallowCopiedContextSharingRuntimeStacks(t *testing.T) {
 			if nestedErr == nil || nestedErr.Error() != "vm: execution already in progress" {
 				t.Fatalf("nested Execute error = %v, want execution-in-progress error", nestedErr)
 			}
-			if context.OperandStack.executing || context.DictionaryStack.executing {
+			if context.executionGuard.isActive() {
 				t.Fatal("shared runtime stack guard remained set")
 			}
 			if primary.ExecutionStack.Len() != 0 || nested.ExecutionStack.Len() != 0 {
@@ -16024,5 +16024,69 @@ func TestExecuteRejectsShallowCopiedContextSharingRuntimeStacks(t *testing.T) {
 				t.Fatalf("primary reuse after copied-context reentry: %v", err)
 			}
 		})
+	}
+}
+
+func TestExecuteRejectsReentryAfterBothRuntimeStacksAreReplaced(t *testing.T) {
+	registry := NewOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	primary, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalOperandStack := context.OperandStack
+	originalDictionaryStack := context.DictionaryStack
+	var nestedErr error
+	if err := registry.Register("increment-560-replace-stacks-and-reenter", func(active *ExecutionContext) error {
+		replacementOperands, err := NewOperandStack(8)
+		if err != nil {
+			return err
+		}
+		replacementDictionaries, err := NewDictionaryStack(4)
+		if err != nil {
+			return err
+		}
+		active.OperandStack = replacementOperands
+		active.DictionaryStack = replacementDictionaries
+		nestedErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(999)},
+		}})
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	err = primary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-560-replace-stacks-and-reenter"},
+	}})
+	if err == nil || err.Error() != "vm: operator replaced an execution context stack" {
+		t.Fatalf("outer Execute error = %v, want context-stack integrity error", err)
+	}
+	if nestedErr == nil || nestedErr.Error() != "vm: execution already in progress" {
+		t.Fatalf("nested Execute error = %v, want execution-in-progress error", nestedErr)
+	}
+	if context.OperandStack != originalOperandStack || context.DictionaryStack != originalDictionaryStack {
+		t.Fatal("original runtime stack identities were not restored")
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after stack replacement failure")
+	}
+	if primary.ExecutionStack.Len() != 0 || secondary.ExecutionStack.Len() != 0 {
+		t.Fatal("execution stack was not cleared after stack replacement failure")
+	}
+	if err := secondary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(560)},
+	}}); err != nil {
+		t.Fatalf("secondary interpreter could not execute after guard release: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(560) {
+		t.Fatalf("secondary execution result = %#v, %v; want 560", got, err)
 	}
 }
