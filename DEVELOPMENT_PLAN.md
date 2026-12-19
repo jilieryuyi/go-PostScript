@@ -933,3 +933,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local formatting and Go tests unavailable through this GitHub connection; no pass claimed.
 - [x] CI checks `155615971772` (test) and `155615971448` (Go validation on ubuntu-slim) both completed with failure. Summaries contain no diagnostic text; root cause is unconfirmed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-panic-callback-recovery-increment-606.md`.
+
+
+### 2026-12-19 — Increment 607: compound dictionary-stack mutation during callback panic
+- [ ] Add one focused regression test to the existing VM test file combining dictionary-stack pointer replacement, mutation of the original dictionary stack, and callback panic.
+- [ ] Verify Execute restores the original context stack pointer and the exact original dictionary-stack entries in their original order.
+- [ ] Verify temporary/replacement dictionary references do not remain in the original stack's active range or backing storage.
+- [ ] Verify the interpreter and a second interpreter sharing the restored context can execute valid work after recovery, if context ownership rules permit.
+- [ ] Inspect the existing recovery implementation for any production defect exposed by the combined case; fix only if reproduced.
+- [ ] Run formatting and Go tests where possible; report unavailable validation honestly.
+- [ ] Record CI independently; CI failure does not block subsequent increments.
+- Plan archive: `docs/plans/2026-12-19-vm-compound-dictionary-panic-rollback-increment-607.md`.
