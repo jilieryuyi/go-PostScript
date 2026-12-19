@@ -6804,3 +6804,10 @@ Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...
 Added `FuzzBOSSystemNameIndexResolution` to the existing Lexer test file. It generates Type 3 and Type 6 BOS system-name records with arbitrary unsigned 32-bit indices, including high-bit and maximum values. It exercises unresolved descriptors, resolver hits and misses, executable-name flags, and arbitrary resolver-returned byte strings. Assertions cover exact unsigned-index preservation, Literal metadata, exact resolved values, and deterministic errors on resolver misses. No production code or new test file was added.
 
 Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain pending. The push workflow lookup for implementation commit `bdfa7714b41228e9d2e443809be797d754bebe28` returned no runs. No passing result or coverage percentage is claimed.
+
+ 
+## 2026-12-19 — Increment 838: BOS shared and overlapping string-area fuzzing
+
+Added `FuzzBOSStringAreaReferenceBoundaries` to the existing Lexer test file. The target constructs BOS string/name records with arbitrary offsets and lengths, bounded source data, and seed cases for shared identical ranges, partial overlap, exact-end and out-of-range references, empty strings, unaligned offsets, and record-area overlap. Successful decodes must reproduce the exact referenced source slices. Zero-length name encodings are treated as reserved and the generator uses an empty string record for zero-length coverage. No production code or new test file was added.
+
+Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain pending. The push workflow lookup for implementation commit `9bba12b5283dc9ad5cf70e770ce17c400370d59a` returned no runs. No passing result or coverage percentage is claimed.
