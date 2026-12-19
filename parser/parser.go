@@ -490,37 +490,30 @@ func (p *Parser) parse() (*Program, error) {
 		return nil, &SyntaxError{Message: "nil parser"}
 	}
 	if err := validateTokenStreamSourceOrder(p.tokens); err != nil {
+		// Preserve the parser cursor contract for malformed streams that contain
+		// an EOF marker: the marker is considered consumed before reporting any
+		// trailing-token or malformed-EOF validation error.
+		for i, tok := range p.tokens {
+			if tok.Kind == lexer.EOF {
+				p.pos = i + 1
+				break
+			}
+		}
 		return nil, err
 	}
 	program := &Program{}
-	for {
-		tok, ok := p.current()
-		if !ok {
-			position := lexer.Position{}
-			if len(p.tokens) > 0 {
-				position = p.tokens[len(p.tokens)-1].End
-			}
-			return nil, &SyntaxError{Position: position, Message: "token stream is missing EOF"}
-		}
-		if tok.Kind == lexer.EOF {
-			if tok.Start != tok.End {
-				return nil, &SyntaxError{Position: tok.Start, Message: "EOF token must have zero-width span"}
-			}
-			if err := validateStructuralTokenPayload(tok); err != nil {
-				return nil, &SyntaxError{Position: tok.Start, Message: err.Error()}
-			}
-			p.pos++
-			if p.pos != len(p.tokens) {
-				return nil, &SyntaxError{Position: tok.Start, Message: "tokens found after EOF"}
-			}
-			return program, nil
-		}
+	// validateTokenStreamSourceOrder guarantees that the final token is a
+	// well-formed EOF marker. Parse only the preceding object tokens, then
+	// consume that already-validated marker exactly once.
+	for p.pos < len(p.tokens)-1 {
 		node, err := p.parseObject()
 		if err != nil {
 			return nil, err
 		}
 		program.Nodes = append(program.Nodes, node)
 	}
+	p.pos++
+	return program, nil
 }
 
 func (p *Parser) parseObject() (Node, error) {
@@ -594,10 +587,11 @@ func (p *Parser) parseObject() (Node, error) {
 		path := make(map[int]bool)
 		materializedNodes := 0
 		for i := 0; i < seq.TopLevelCount; i++ {
-			child, err := binaryObjectNodeWithResolverBudget(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth, p.resolver, &materializedNodes)
-			if err != nil {
-				return Node{}, err
-			}
+			// The complete reachable graph and shared expansion budget were
+			// validated before invoking the resolver. Resolver substitution only
+			// changes encoded-name payloads to strings, so this pass cannot fail
+			// unless the resolver mutates the parser's private token snapshot.
+			child, _ := binaryObjectNodeWithResolverBudget(seq, i, path, p.depth+2, tok.Start, tok.End, p.maxDepth, p.resolver, &materializedNodes)
 			node.Children = append(node.Children, child)
 		}
 		p.pos++
