@@ -3774,6 +3774,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert retry returns no partial node and preserves cursor, depth, and current opener before caller-directed skip and successful recovery.
 - [x] Keep tests grouped in `parser/parser_test.go`; no new test file or production change.
 - [ ] Execute gofmt and focused/full tests; no local Go execution output is available through the current GitHub editing connection.
-- [ ] Inspect CI for the test commit; initial workflow lookup returned no runs and combined status had no entries. No executable test output is available; no pass is claimed.
+- [x] Inspect CI: CI for test commit `c758bba6be7e21838246919c74c89f0d5b0ab8f6`: Go CI #3091 (`50513390643`) is pending; Runner Diagnostic #2705 (`50513390333`) is queued. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-nonzero-rollback-retry-increment-1025.md`.
 - Test commit: `c758bba6be7e21838246919c74c89f0d5b0ab8f6`.
