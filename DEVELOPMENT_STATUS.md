@@ -5467,3 +5467,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No newer run for current documentation HEAD; no coverage artifacts or actionable logs.
 - [x] Reconfirmed test organization; no speculative or duplicate tests added.
 - [ ] Runtime validation and actual Lexer/Parser coverage remain blocked and unverified.
+
+
+## Increment 1161 — CI manual-dispatch recovery runbook
+- [x] Added docs/CI_RECOVERY.md documenting manual recovery for Go CI, Runner Diagnostic, and focused Parser/Lexer Coverage workflows.
+- [x] Confirmed all three workflows support workflow_dispatch; the connected GitHub tool set does not expose a dispatch action.
+- [x] Public GitHub Status currently reports Actions operational; repository run records remain stalled.
+- [ ] Manual dispatch by an authorized operator and runtime validation remain pending.
