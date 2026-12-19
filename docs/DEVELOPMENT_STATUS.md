@@ -8262,3 +8262,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected the placement of the invalid composite-kind and invalid closing-token subtests so both remain inside `TestParserInternalEntryPointsRejectInvalidSourceSpans`.
 - [x] Re-fetched the updated function from `main` and inspected its structure.
 - [ ] Go CI for correction commit `c31689a0a26afb2b9cb524d1971c22a7cc9c6e38` not yet visible; no local Go execution available.
+
+
+### Increment 979 — Parser BOS fuzz fixture repair
+
+- [x] Corrected top-level invalid-token failure cursor expectation to preserve preflight atomicity (cursor remains 0).
+- [x] Made shared BOS token-root spans monotonic and non-overlapping after token-order permutation.
+- [x] Corrected shared empty/cyclic sibling AST assertion to include the intermediate back-edge array.
+- [x] Corrected shared-cycle-depth Type 9 metadata to match its three-record reference payload.
+- [ ] Remaining cross-cycle/multi-node cycle fixtures, gofmt, race and fresh CI remain pending.
+- Commit: `212d3c28cd62298e99c605f917991e9226ccec3f`.
+- Plan: `docs/plans/2026-12-19-parser-bos-fuzz-fixture-repair-increment-979.md`.
