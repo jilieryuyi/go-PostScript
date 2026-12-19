@@ -48,3 +48,19 @@ Parser fixtures reach the behavior under test with valid source spans; deliberat
 
 - [ ] Runner Diagnostic #2585 and later queued runs have not started; fresh full-suite, race, fuzz, and formatting evidence remains pending.
 - The earlier #2570 output predates the latest changes and must not be used as a result for the current HEAD.
+
+
+## Reachability preflight correction
+
+- `7b88452e`: removed eager validation of every object-table record. Preflight now walks only declared top-level roots and their reachable references, using the shared traversal budget and no caller resolver. Unreferenced tail records are not materialized and therefore cannot invalidate an otherwise valid sequence. Referenced tail records remain validated by the same recursive preflight.
+- `bb8bc511`: added the missing EOF marker to the shared-sequence identity test; parser input contract requires a terminated token stream.
+- `92c5c7f6`: corrected the reference-graph traversal tests to inspect the BOS wrapper separately from its single top-level array object, and to follow the explicit cycle-closing leaf node.
+
+## Cycle and graph test corrections already recorded
+
+- `10070e63`, `7586a5af`, `6e6ef895`, `d356a958`, `b07617d2`, `111720bf`: mutual/self-cycle closure, repeated cyclic siblings, BOS root wrapper, resolver branches, and depth fixtures now assert the actual materialized tree shape. No production cycle traversal limit or malformed-span check was relaxed.
+
+## Verification
+
+- [ ] Runner Diagnostic #2587 and subsequent current-HEAD runs remain queued. The latest full-suite result, coverage, race, fuzz, and formatting checks are pending.
+- Previous #2570 result (421 top-level failures, despite 100% Lexer/Parser statement coverage) is baseline evidence only and predates the fixes in this increment.
