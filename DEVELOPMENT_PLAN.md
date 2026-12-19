@@ -2619,3 +2619,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `9a73944`; no runs were returned. No CI failure is inferred.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 820 — numeric token classes inside composite objects
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-composite-numeric-classes-increment-820.md`.
+- [x] Added `TestParseNumericTokenClassesInsideCompositeObjects` to existing `parser/parser_test.go`; no new test file.
+- [x] Exercises mixed integer, decimal real, exponent real, literal numeric-looking name, and malformed numeric-like executable name inside array, procedure, and dictionary contexts.
+- [x] Verifies node kinds, child ordering, token kinds, original spellings, values, and executable flags.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `84830a4`; no runs were returned. No CI failure is inferred.
+- Implementation complete; runtime validation pending.
+
