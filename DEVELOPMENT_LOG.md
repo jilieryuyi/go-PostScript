@@ -757,3 +757,5 @@
 - Assertions cover table overlap offsets, nested sequence identity, cycle preservation, capacity-tail reference isolation, and caller detachment.
 - No production changes. Test commit: `6ccde8705604ad2fb10efcfeecc2d45370c3407e`.
 - Formatting and test execution remain unverified pending an available runner.
+
+- CI snapshot for test commit `6ccde8705604ad2fb10efcfeecc2d45370c3407e`: Go CI run `50537007758` is pending with no jobs reported; Runner Diagnostic run `50537007807` is queued with job `155936069025` queued and not started. Prior Go CI run `50536823338` for Increment 1136 completed as cancelled. No source test result is available; runner queue/cancellation is not evidence of a test failure or pass.

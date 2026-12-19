@@ -13,3 +13,5 @@
 - [ ] Run gofmt, focused Parser test, and `go test ./...` when a runner is available.
 - **Test organization:** append to `parser/parser_test.go` near BOS snapshot identity/capacity-tail tests.
 - **Production scope:** no production change unless the regression demonstrates a defect.
+
+- CI snapshot for test commit `6ccde8705604ad2fb10efcfeecc2d45370c3407e`: Go CI run `50537007758` is pending with no jobs reported; Runner Diagnostic run `50537007807` is queued with job `155936069025` queued and not started. Prior Go CI run `50536823338` for Increment 1136 completed as cancelled. No source test result is available; runner queue/cancellation is not evidence of a test failure or pass.
