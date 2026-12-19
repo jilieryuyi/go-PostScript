@@ -4116,6 +4116,38 @@ func TestParseTokenOrderPreflightPreventsResolverSideEffects(t *testing.T) {
 			t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
 		}
 	})
+
+	t.Run("earlier syntax error keeps precedence over later malformed BOS", func(t *testing.T) {
+		var calls []uint32
+		resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+			calls = append(calls, got)
+			return "must-not-resolve", true
+		})
+		sequence := &lexer.BinaryObjectSequenceData{
+			TopLevelCount: 1,
+			Objects:       []lexer.BinaryObject{{Type: 1, Value: "malformed integer"}},
+		}
+		p := NewWithSystemNameResolver([]lexer.Token{
+			{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: index}, Start: position(0), End: position(1)},
+			{Kind: lexer.ArrayEnd, Start: position(1), End: position(2)},
+			{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position(2), End: position(14)},
+			{Kind: lexer.EOF, Start: position(14), End: position(14)},
+		}, resolver)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() program = %#v, want nil", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "unexpected closing delimiter ]" {
+			t.Fatalf("Parse() error = %#v, want earlier unexpected closing delimiter", err)
+		}
+		if syntaxErr.Position != position(1) {
+			t.Errorf("error position = %+v, want earlier closer %+v", syntaxErr.Position, position(1))
+		}
+		if len(calls) != 0 {
+			t.Errorf("Resolver calls = %v, want none", calls)
+		}
+	})
 }
 
 func TestParseRejectsInvalidOrBackwardSourceCoordinates(t *testing.T) {
