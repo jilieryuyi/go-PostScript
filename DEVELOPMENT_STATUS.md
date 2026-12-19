@@ -686,3 +686,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked for test commit `1ff558f250b9d47dc3d6b50550d4a324ca260f03`: no push workflow runs or combined status checks are visible at check time. This is recorded as unavailable, not as a passing result; it does not block the next independent batch.
 - Plan archive: `docs/plans/2026-12-19-vm-successful-execution-restores-caller-stack-increment-593.md`.
 - Test commit: `1ff558f250b9d47dc3d6b50550d4a324ca260f03`.
+
+
+## Increment 594 — execution budget exhaustion cleanup boundary
+- [x] Added `TestInterpreterExecutionBudgetExhaustionCleansPendingWorkAndRestoresContext` to existing `vm/vm_test.go`; no additional test file.
+- [x] A 2-step budget is exhausted by a 3-literal program; the test checks that only the first two literals remain on the operand stack.
+- [x] Verified `Steps()==2`, `RemainingBudget()==0`, execution stack length zero, and every backing slot cleared.
+- [x] Verified the caller-owned execution stack and sentinel survive cleanup.
+- [x] Verified another Execute cannot exceed the already-consumed context budget and leaves no pending execution work.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
+- Plan archive: `docs/plans/2026-12-19-vm-execution-budget-exhaustion-cleanup-increment-594.md`.
+- Test commit: `f7ce056eec554e154eacd717b469af1db7b9888c`.
