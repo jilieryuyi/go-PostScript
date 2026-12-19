@@ -8860,7 +8860,9 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 				calls++
 				return "resolved", true
 			})
-			program, err := NewWithMaxDepthAndSystemNameResolver(makeTokens(), 2, resolver).Parse()
+			p := NewWithSystemNameResolver(makeTokens(), resolver)
+			p.maxDepth = 2
+			program, err := p.Parse()
 			if program != nil {
 				t.Fatalf("Parse() program = %#v, want nil for depth failure", program)
 			}
@@ -8878,7 +8880,9 @@ func TestBinaryObjectNodeValidatesSystemNameMetadataBeforeResolver(t *testing.T)
 				resolved = append(resolved, index)
 				return "resolved", true
 			})
-			program, err := NewWithMaxDepthAndSystemNameResolver(makeTokens(), 3, resolver).Parse()
+			p := NewWithSystemNameResolver(makeTokens(), resolver)
+			p.maxDepth = 3
+			program, err := p.Parse()
 			if err != nil {
 				t.Fatalf("Parse() at exact depth boundary: %v", err)
 			}
