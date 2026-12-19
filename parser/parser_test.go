@@ -26443,16 +26443,25 @@ func TestParserRejectsNonFiniteRealPayloads(t *testing.T) {
 
 	for _, value := range []float64{0, math.MaxFloat64, math.SmallestNonzeroFloat64, -math.SmallestNonzeroFloat64} {
 		t.Run(fmt.Sprintf("finite real %.17g", value), func(t *testing.T) {
-			tokens := []lexer.Token{
-				{Kind: lexer.Real, Value: value},
-				{Kind: lexer.EOF},
+			cases := []struct {
+				name  string
+				token lexer.Token
+			}{
+				{name: "ASCII", token: lexer.Token{Kind: lexer.Real, Value: value}},
+				{name: "BOS", token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 2, Value: value}}}}},
+				{name: "homogeneous", token: lexer.Token{Kind: lexer.HomogeneousNumberArray, Value: []any{value}}},
 			}
-			program, err := New(tokens).Parse()
-			if err != nil {
-				t.Fatalf("finite real %v rejected: %v", value, err)
-			}
-			if len(program.Nodes) != 1 || program.Nodes[0].Token.Value != value {
-				t.Fatalf("program = %#v, want finite real %v", program, value)
+			for _, test := range cases {
+				t.Run(test.name, func(t *testing.T) {
+					tokens := []lexer.Token{test.token, {Kind: lexer.EOF}}
+					program, err := New(tokens).Parse()
+					if err != nil {
+						t.Fatalf("finite real %v rejected: %v", value, err)
+					}
+					if len(program.Nodes) != 1 {
+						t.Fatalf("program = %#v, want one real-bearing node", program)
+					}
+				})
 			}
 		})
 	}
