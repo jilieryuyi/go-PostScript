@@ -7790,3 +7790,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] New CI is pending for commit `d1701e2`.
 - CI #2507 no longer reported the prior BOS AST wrapper, malformed reference Length, mixed-depth source-order, or EOF fixture failures in its Parser test diagnostics.
 - Remaining CI #2507 failures include Lexer behavior/binary record tests and coverage gate; Parser still has further work toward 100% coverage.
+
+
+### Latest CI — commit `d1701e2`
+
+- [ ] CI run #2508 and #2894 are currently in progress.
+- No test/coverage pass is claimed until both runs complete.
