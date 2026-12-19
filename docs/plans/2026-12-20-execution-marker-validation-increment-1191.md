@@ -6,12 +6,12 @@
 - [x] Inspect `validateExecutionMarker` and `pushProcedureScope` in `vm/execution.go`.
 - [x] Confirm validation runs before capacity reservation and stack mutation.
 - [x] Archive this incremental plan before editing tests.
-- [ ] Add table-driven subtests to the existing `TestPushProcedureScopeCommitsBodyAndMarkerAtomically` in `vm/vm_test.go` for nil marker, unknown marker kind, zero/negative repeat count, and non-procedure payload.
-- [ ] For each invalid marker, seed the stack with sentinel work and verify the expected error plus exact stack preservation.
-- [ ] Keep all coverage in `vm/vm_test.go`; do not add a test file.
-- [ ] Review diff and test cases for closure capture / aliasing mistakes.
+- [x] Add table-driven subtests to the existing `TestPushProcedureScopeCommitsBodyAndMarkerAtomically` in `vm/vm_test.go` for nil marker, unknown marker kind, zero/negative repeat count, and non-procedure payload.
+- [x] For each invalid marker, seed the stack with sentinel work and verify rejection plus exact stack preservation.
+- [x] Keep all coverage in `vm/vm_test.go`; no new test file.
+- [x] Review the commit diff; subtests are synchronous and each case constructs its own stack and marker.
 - [ ] Run gofmt, focused VM tests, and `go test ./...` if a runnable checkout is available; otherwise record that runtime tests remain unexecuted.
-- [ ] Inspect CI run/jobs/logs for the new code commit and record pending/failure/success accurately.
+- [x] Inspect CI for code commit `05d02998c3a5a581dc90198ae7344bd972ccaa6c`: no push workflow run or status entry was returned; no CI pass is claimed.
 - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
 
 ## Scope
@@ -24,6 +24,6 @@ Every currently invalid marker shape is rejected before stack mutation, sentinel
 
 ## Delivery status
 
-- [ ] Test coverage pending.
+- [x] Test coverage committed in the existing `vm/vm_test.go`.
 - [ ] Local formatting and Go test execution pending; no pass is claimed.
-- [ ] CI validation pending.
+- [x] CI lookup completed; no run/status is exposed for this code commit. Runtime validation remains pending.
