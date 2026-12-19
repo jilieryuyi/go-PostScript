@@ -22709,7 +22709,7 @@ func TestParserConcurrentParseSingleFlight(t *testing.T) {
 				if first.err == nil {
 					t.Fatal("failed Parse returned nil error")
 				}
-			for i, got := range results {
+				for i, got := range results {
 					if got.program != nil || got.err != first.err {
 						t.Fatalf("caller %d received (%p, %p), want (nil, %p)", i, got.program, got.err, first.err)
 					}
