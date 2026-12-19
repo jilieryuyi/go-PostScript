@@ -713,3 +713,11 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] No push workflow run was returned for test commit `d00c9cf`.
 
+
+
+## Increment 824 — nested composite trivia and source-position preservation
+- [x] Added nested mixed-composite coverage with comments and mixed CRLF/LF line endings.
+- [x] Verifies exact token spans for nested array/procedure/dictionary openers and leaf atoms, plus AST key/value order.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [ ] Go CI #2668 and Runner Diagnostic #2282 queued for test commit `2f9157c`; results pending.
+
