@@ -7995,3 +7995,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] The declared-root referenced-tail fixture change in `ed27044` removed its prior unsupported-Type-7 failures; one direct `parseObject()` negative-offset expectation remains mismatched with the current combined range diagnostic.
 - [ ] Full suite and 100% coverage remain incomplete. Latest measured Lexer 99.4%, Parser 97.5%.
 - Remaining Parser failures cluster around shared/cyclic BOS graph parity and deep BOS source-span/cursor expectations. Object and VM package tests also fail.
+
+
+## 2026-12-19 — Increment 964 — VM bootstrap rejection assertion correction
+
+- [x] Archived plan: `docs/plans/2026-12-19-vm-bootstrap-rejection-assertion-increment-964.md`.
+- [x] Fixed the nil-versus-empty slice snapshot in the existing `vm/vm_test.go` bootstrap rejection test.
+- [x] Confirmed from source that `InitializeDictionaries` rejects insufficient capacity before stack mutation; this increment corrects the false-positive assertion only.
+- [x] No production code change and no new test file.
+- [ ] Fresh CI pending; many independent VM failures remain and are not considered fixed by this increment.
