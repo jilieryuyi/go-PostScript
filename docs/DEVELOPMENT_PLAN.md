@@ -6212,5 +6212,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Asserted exact diagnostic and offending-token source position, nil partial Program, cursor/depth rollback to 0/0, and cached error identity.
 - [x] No production-code change and no additional test file.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
-- [ ] CI status not yet checked.
+- [x] Go CI #2824 and Runner Diagnostic #2438 failed; both jobs returned `steps=null` and `logs_url=null`; root cause unknown. Development continued.
 - Test commit: `227f0da4a995312c12dd4bc47a0585b3ee8941cc`.
