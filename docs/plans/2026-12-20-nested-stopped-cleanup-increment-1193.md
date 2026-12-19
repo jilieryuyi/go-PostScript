@@ -1,7 +1,7 @@
 # Increment 1193 — Nested Stopped cleanup preserves the live outer scope
 
 - Branch: `main`
-- Status: In progress
+- Status: Test implementation complete; runtime validation pending
 - Goal: verify the intermediate execution-stack state immediately after an inner `stop` is caught by its nearest `stopped` scope, while an outer `stopped` scope is still active.
 - [x] Inspect existing nested Repeat/Loop/Stopped integration coverage and identify the missing intermediate-state assertion.
 - [x] Archive this incremental plan before editing tests.
