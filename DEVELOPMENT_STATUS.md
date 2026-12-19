@@ -2427,3 +2427,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Checked push workflow runs for test commit `31f5645`; none returned. No CI failure is inferred.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 818: decimal exponent source-to-AST integration
+- [x] Plan archived before implementation.
+- [x] Added `TestParseDecimalExponentSourceToAST` to existing `parser/parser_test.go`; no new test file.
+- [x] Exercises `ParseSource` end-to-end for six exponent-form Real atoms, including signed values, leading-dot mantissa, minimum subnormal, negative underflow-to-zero, and maximum finite float64.
+- [x] Checks AST node/token kinds, original source spelling, exact float64 bit patterns, and Start/End positions with CRLF/LF handling.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+- [x] Checked push workflow runs for test commit `d6c1cba`; none returned. No CI failure is inferred.
+- Implementation complete; runtime validation pending.
+
