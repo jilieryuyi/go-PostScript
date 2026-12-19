@@ -8256,3 +8256,107 @@ func TestLexBinaryObjectSequenceExtendedHeaderAcrossEncodings(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceTruncatedHeaderBoundaries(t *testing.T) {
+	assertBOSLexError := func(t *testing.T, source []byte, want string) {
+		t.Helper()
+		_, err := New(source).Next()
+		if err == nil {
+			t.Fatal("Next() error = nil, want truncated BOS error")
+		}
+		lexErr, ok := err.(*LexError)
+		if !ok {
+			t.Fatalf("Next() error type = %T, want *LexError: %v", err, err)
+		}
+		if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+			t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+		}
+		if !strings.Contains(lexErr.Message, "binary object sequence:") ||
+			!strings.Contains(lexErr.Message, want) {
+			t.Errorf("error message = %q, want BOS context and %q", lexErr.Message, want)
+		}
+	}
+
+	for _, tokenType := range []byte{128, 129, 130, 131} {
+		t.Run(fmt.Sprintf("token-%d", tokenType), func(t *testing.T) {
+			for available := 0; available < 3; available++ {
+				source := []byte{tokenType}
+				source = append(source, make([]byte, available)...)
+				t.Run(fmt.Sprintf("normal-header-%d-bytes", available), func(t *testing.T) {
+					assertBOSLexError(t, source, "truncated header")
+				})
+			}
+
+			little := tokenType == 129 || tokenType == 131
+			for available := 0; available < 4; available++ {
+				header := []byte{tokenType, 0, 0, 0}
+				if little {
+					binary.LittleEndian.PutUint16(header[2:4], 1)
+				} else {
+					binary.BigEndian.PutUint16(header[2:4], 1)
+				}
+				header = append(header, make([]byte, available)...)
+				t.Run(fmt.Sprintf("extended-header-extra-%d-bytes", available), func(t *testing.T) {
+					assertBOSLexError(t, header, "truncated header")
+				})
+			}
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceTruncatedPayloadBoundaries(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("partial object record", func(t *testing.T) {
+				// Header declares one complete eight-byte object record,
+				// but only seven record bytes are present in the input.
+				header := []byte{encoding.tokenType, 1, 0, 12}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(header[2:4], 12)
+				}
+				source := append(header, make([]byte, 7)...)
+				_, err := New(source).Next()
+				lexErr, ok := err.(*LexError)
+				if !ok || !strings.Contains(lexErr.Message, "truncated sequence payload") {
+					t.Fatalf("Next() error = %T %v, want truncated sequence payload", err, err)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+				}
+			})
+
+			t.Run("partial character data", func(t *testing.T) {
+				// The complete object record references four bytes, while
+				// only two bytes of the declared sequence payload exist.
+				payload := bosObject(5, 4, 8, encoding.little)
+				payload = append(payload, 'o', 'k')
+				total := uint16(4 + 12)
+				header := []byte{encoding.tokenType, 1, 0, 0}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(header[2:4], total)
+				} else {
+					binary.BigEndian.PutUint16(header[2:4], total)
+				}
+				source := append(header, payload...)
+				_, err := New(source).Next()
+				lexErr, ok := err.(*LexError)
+				if !ok || !strings.Contains(lexErr.Message, "truncated sequence payload") {
+					t.Fatalf("Next() error = %T %v, want truncated sequence payload", err, err)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want BOS token start", lexErr.Position)
+				}
+			})
+		})
+	}
+}
