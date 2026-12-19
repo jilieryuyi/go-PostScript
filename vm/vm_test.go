@@ -14595,6 +14595,30 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 // TestInspectionStackOperatorsUseValidatedBulkWrites checks execstack and
 // dictstack replace their destination range only after validating the complete
 // source and leave the operand stack unchanged when validation fails.
+// TestExecutePreflightsInitialProgramBatch verifies a program that exceeds
+// the execution-stack limit is rejected before any object is scheduled.
+func TestExecutePreflightsInitialProgramBatch(t *testing.T) {
+	context, err := NewExecutionContext(4, 2, 20)
+	if err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	interpreter, err := NewInterpreter(context, registry, 1)
+	if err != nil { t.Fatal(err) }
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("Execute error = %v, want ErrStackOverflow", err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack retained %d objects after rejected batch", interpreter.ExecutionStack.Len())
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack changed after rejected initial batch: %#v", context.OperandStack.values)
+	}
+}
+
 func TestInspectionStackOperatorsUseValidatedBulkWrites(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	t.Run("execstack", func(t *testing.T) {

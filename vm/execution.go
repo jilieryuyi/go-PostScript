@@ -244,8 +244,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	}()
 
 	context.ExecutionStack = i.ExecutionStack
-	for n := len(program.Objects)-1; n >= 0; n-- {
-		if err := i.ExecutionStack.Push(program.Objects[n]); err != nil { i.ExecutionStack.Clear(); return err }
+	if err := pushExecutionObjects(i.ExecutionStack, program.Objects); err != nil {
+		return err
 	}
 	for i.ExecutionStack.Len() > 0 {
 		if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != i.ExecutionStack {

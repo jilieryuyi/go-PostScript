@@ -356,3 +356,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-stack-batch-atomicity-increment-546.md`.
+
+
+### 2026-12-19 — Increment 547: execution startup batch preflight
+- [x] Replace repeated initial execution-stack pushes with the capacity-preflighted batch scheduler.
+- [x] Add `TestExecutePreflightsInitialProgramBatch` to `vm/vm_test.go`.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; unavailable through this GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-execution-initial-batch-preflight-increment-547.md`.
