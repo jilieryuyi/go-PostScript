@@ -6674,3 +6674,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI lookup for final test commit `bcb64101dab62ca5a5486d576f0aff0a4844cd71` returned no push workflow runs or status checks.
 - Plan: `docs/plans/2026-12-19-homogeneous-array-truncation-increment-644.md`.
 - Test commits: `a6e327a2fbc5360f75ca6b20b0b300127a485671`, `bcb64101dab62ca5a5486d576f0aff0a4844cd71`.
+
+
+## Increment 645 — BOS semantic-error cursor recovery
+- [x] Added `TestLexBinaryObjectSequenceSemanticErrorCursorRecovery` covering token types 128–131 with normal and extended headers (8 combinations).
+- [x] Uses a complete header with a semantically invalid object-record payload to ensure decoder failure happens after header consumption.
+- [x] Verifies `LexError` BOS context, source Position `0:1:1`, and cursor offsets 4/8 exactly at the normal/extended header boundary.
+- [x] Verifies the unconsumed payload is subsequently tokenized as Integer(42), Name(`xxxxx`), then EOF with expected offsets.
+- [x] Test remains in `lexer/lexer_test.go`; no production changes or additional test files.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- [x] CI lookup for test commit `7499cd585923ebcbcbdae1fa36283e765d64afbc` returned no push workflow runs or status checks.
+- Plan: `docs/plans/2026-12-19-bos-semantic-error-cursor-recovery-increment-645.md`.
+- Test commit: `7499cd585923ebcbcbdae1fa36283e765d64afbc`.
