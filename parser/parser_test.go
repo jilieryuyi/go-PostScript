@@ -17695,8 +17695,8 @@ func FuzzBinaryObjectNodeMultiNodeCycleEntryParity(f *testing.F) {
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}},  // X -> Y, scalar X
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},  // Y -> X, scalar Y
 			{Type: 1, Value: values[0]},                                                  // scalar A
-			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}},  // B's Y entry
-			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}},  // B's X entry
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},  // B's Y entry wrapper
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},  // B's X entry wrapper
 			{Type: 1, Value: values[1]},                                                  // scalar B
 			{Type: 1, Value: values[2]},                                                  // scalar X
 			{Type: 1, Value: values[3]},                                                  // scalar Y
@@ -17758,8 +17758,13 @@ func FuzzBinaryObjectNodeMultiNodeCycleEntryParity(f *testing.F) {
 					assertYEntry(t, child.Children[1], label+" first Y entry")
 					assertLeaf(t, child.Children[2], first, label+" first scalar")
 				} else {
-					assertYEntry(t, child.Children[0], label+" second Y entry")
-					assertXEntry(t, child.Children[1], label+" second X entry")
+					yWrapper, xWrapper := child.Children[0], child.Children[1]
+					if yWrapper.Kind != ArrayNode || len(yWrapper.Children) != 1 ||
+						xWrapper.Kind != ArrayNode || len(xWrapper.Children) != 1 {
+						t.Fatalf("%s B wrappers = %#v/%#v, want one Y and one X child", label, yWrapper, xWrapper)
+					}
+					assertYEntry(t, yWrapper.Children[0], label+" second Y entry")
+					assertXEntry(t, xWrapper.Children[0], label+" second X entry")
 					assertLeaf(t, child.Children[2], second, label+" second scalar")
 				}
 			}
