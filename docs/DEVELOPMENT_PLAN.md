@@ -7117,3 +7117,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Confirmed local Go 1.23.2 exists but no checkout; shallow clone failed on GitHub DNS resolution.
 - [ ] Authorized operator must manually dispatch Go CI on `main`; connected integration has no workflow-dispatch action.
 - [ ] Use real test/coverage output to drive code changes and verify both 100.0% coverage gates.
+
+## Increment 1176 — isolate Go CI from stale concurrency group
+- [x] Archived `docs/plans/2026-12-20-ci-concurrency-isolation-increment-1176.md`.
+- [x] Changed only the Go CI concurrency group to `go-postscript-ci-v2-${{ github.ref }}`; all validation steps and quality gates are unchanged.
+- [x] New workflow run `50546517568` was created for commit `40e489e8bf5492648f78b8ed7a5dfb1199709846` with one `test` job (`155965810905`).
+- [x] Confirmed the new run has a job, unlike old zero-job Pending run `50545815023`.
+- [ ] New job remains Queued with no logs, steps, or artifacts; wait for runner allocation and inspect actual validation output.
+- [ ] If queue remains blocked, do not keep renaming concurrency groups; continue runner/service diagnosis and retain both 100.0% coverage gates.
