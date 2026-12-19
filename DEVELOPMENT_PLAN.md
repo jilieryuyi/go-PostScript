@@ -4661,3 +4661,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No production changes and no new test file; test commit `cfc724f5f4d5acfc5952a0dcc78f4735c55063be`.
 - [ ] Run gofmt, `go test ./parser`, and `go test ./...`; no execution evidence yet, so no pass is claimed.
 - [ ] Inspect Go CI and Runner Diagnostic jobs/logs for this increment.
+
+
+### 2026-12-20 — Increment 1124: zero-length overlapping byte views across Token and BOS roots
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-zero-length-overlapping-byte-views-increment-1124.md`.
+- [x] Add `TestNewPreservesZeroLengthOverlappingByteViewsAcrossTokenAndBOSRoots` to the existing `parser/parser_test.go`; no new test file and no production change.
+- [x] Cover zero-length byte slices with positive capacity at distinct offsets, rooted through a direct Token and a BOS object payload.
+- [x] Assert len/cap, overlap identity after capacity reslicing, caller-storage detachment, caller-mutation isolation, and shared snapshot mutation.
+- [ ] Run gofmt, `go test ./parser`, and `go test ./...`; no executable test environment/result is available, so no pass is claimed.
+- [ ] Inspect Go CI / Runner Diagnostic jobs and logs for the test commit.
+- Test commit: `2ea4b873f5ef314ad266da80f5547ff98ff24e49`.
