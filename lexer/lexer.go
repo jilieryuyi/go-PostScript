@@ -390,12 +390,56 @@ func (l *Lexer) scanASCII85(start Position) (Token, error) {
 			compact = append(compact, b)
 		}
 	}
+	if err := validateASCII85(compact); err != nil {
+		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()}
+	}
 	decoded := make([]byte, len(compact)*4/5+8)
 	n, _, err := ascii85.Decode(decoded, compact, true)
 	if err != nil {
 		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()}
 	}
 	return l.token(String, start, string(decoded[:n])), nil
+}
+
+// validateASCII85 enforces PostScript ASCII85 alphabet, tuple placement,
+// zero-shorthand boundaries, and the 32-bit tuple limit before decoding.
+// The standard library decoder is intentionally permissive about bytes that
+// are not part of the ASCII85 alphabet, so validation must happen first.
+func validateASCII85(src []byte) error {
+	var tuple uint64
+	digits := 0
+	for _, b := range src {
+		switch {
+		case b == 'z':
+			if digits != 0 {
+				return fmt.Errorf("zero shorthand inside an ASCII85 tuple")
+			}
+			continue
+		case b < '!' || b > 'u':
+			return fmt.Errorf("byte 0x%02x is outside the ASCII85 alphabet", b)
+		}
+		tuple = tuple*85 + uint64(b-'!')
+		digits++
+		if digits == 5 {
+			if tuple > 0xffffffff {
+				return fmt.Errorf("ASCII85 tuple exceeds 32-bit range")
+			}
+			tuple = 0
+			digits = 0
+		}
+	}
+	if digits == 1 {
+		return fmt.Errorf("incomplete one-digit ASCII85 tuple")
+	}
+	if digits > 1 {
+		for i := digits; i < 5; i++ {
+			tuple = tuple*85 + 84
+		}
+		if tuple > 0xffffffff {
+			return fmt.Errorf("partial ASCII85 tuple exceeds 32-bit range")
+		}
+	}
+	return nil
 }
 
 func (l *Lexer) skipSpaceAndComments() {
