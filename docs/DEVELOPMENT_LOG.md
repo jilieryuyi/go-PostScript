@@ -6658,3 +6658,8 @@ Added `FuzzParserNestedProcedureBOSErrorRollback` to the existing Parser test fi
 ## 2026-12-19 — Increment 771: Dictionary BOS failure rollback fuzzing
 
 Added `FuzzParserNestedDictionaryBOSErrorRollback` to the existing Parser test file. Fuzz cases construct one to four nested Dictionaries, optionally preceded by valid scalar operands, and a BOS sequence with several zero-length Type 9 references plus one selected malformed negative or beyond-end offset. Assertions verify that Dictionary failures preserve the BOS diagnostic source position while all enclosing Dictionaries roll the cursor back to the outermost opener, restore depth, expose no partial Program, and retain cached error identity on repeated Parse. No production code or new test file was added. Runtime verification remains pending.
+
+
+## 2026-12-19 — Increment 772: Mixed composite BOS failure rollback fuzzing
+
+Added `FuzzParserMixedCompositeBOSErrorRollback` to the existing Parser test file. Each generated case nests two to six wrappers cycling through Array, Procedure, and Dictionary, ensuring heterogeneous composite nesting, with optional valid scalar prefixes and a BOS sequence containing several zero-length Type 9 references plus one malformed negative or beyond-end offset. Assertions verify the BOS diagnostic position, rollback to the outermost composite opener, complete depth unwind, absence of a partial Program, and cached error identity on retry. No production code or new test file was added. Runtime verification remains pending.
