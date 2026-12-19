@@ -4244,8 +4244,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect shared-reference, cycle-closure, failure rollback, and caller path restoration tests.
 - [x] Confirm recursive materialization saves and restores pre-existing marks for each expanded index.
 - [x] Archive the incremental plan before test edits.
-- [ ] Add a regression case where a caller-pre-marked nested index closes a cycle while its parent is expanded.
-- [ ] Assert the returned structure reflects cycle closure and the caller's original path map remains unchanged.
-- [ ] Keep the test in the existing BOS path/cycle section of parser/parser_test.go; no new test file.
+- [x] Add a regression case where a caller-pre-marked nested index closes a cycle while its parent is expanded.
+- [x] Assert the returned structure reflects cycle closure and the caller's original path map remains unchanged.
+- [x] Keep the test in the existing BOS path/cycle section of parser/parser_test.go; no new test file.
 - [ ] Run focused Parser tests and full go test ./... when a runner is available.
 - [ ] Inspect Actions jobs/logs and fix concrete failures.
