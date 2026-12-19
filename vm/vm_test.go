@@ -13901,7 +13901,7 @@ func TestReadOnlyCompositesRemainExecutable(t *testing.T) {
 		},
 		{
 			name: "string",
-			makeObject: func(access object.Access) object.Object {
+			makeObject: func(t *testing.T, access object.Access) object.Object {
 				str := object.StringFromText("2 3 add")
 				if err := str.SetAccess(access); err != nil { t.Fatal(err) }
 				return object.Object{Kind: object.StringKind, Value: str}
