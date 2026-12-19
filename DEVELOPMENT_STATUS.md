@@ -1002,3 +1002,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local formatting and Go tests not executed; no pass is claimed.
 - [x] CI lookup returned no workflow runs for the test commit; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-array-target-invariants-increment-634.md`.
+
+## Increment 635 — BOS header length and cursor boundaries
+- [x] Normal/extended headers tested across all four BOS encodings.
+- [x] Header-size equality/underflow, truncated header/payload, cursor boundaries, and exact payload consumption covered.
+- [x] Confirmed trailing token remains available after BOS decode.
+- [ ] Local formatting and Go tests not executed; no pass is claimed.
+- [x] CI lookup returned no workflow runs for the test commit; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-bos-header-length-boundaries-increment-635.md`.
