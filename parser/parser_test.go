@@ -33779,6 +33779,68 @@ func TestValidateBinarySequenceMetadataHeaderAndRecordBoundaries(t *testing.T) {
 	}
 }
 
+func TestValidateBinarySequenceMetadataSourceSpan(t *testing.T) {
+	base := lexer.Position{Offset: 2, Line: 1, Column: 3}
+	tests := []struct {
+		name      string
+		start     lexer.Position
+		end       lexer.Position
+		totalSize int
+		wantError bool
+	}{
+		{
+			name:      "exact declared size",
+			start:     base,
+			end:       lexer.Position{Offset: 6, Line: 1, Column: 7},
+			totalSize: 4,
+		},
+		{
+			name:      "source span shorter than declared size",
+			start:     base,
+			end:       lexer.Position{Offset: 5, Line: 1, Column: 6},
+			totalSize: 4,
+			wantError: true,
+		},
+		{
+			name:      "source span longer than declared size",
+			start:     base,
+			end:       lexer.Position{Offset: 7, Line: 1, Column: 8},
+			totalSize: 4,
+			wantError: true,
+		},
+		{
+			name:      "negative start offset",
+			start:     lexer.Position{Offset: -1, Line: 1, Column: 1},
+			end:       lexer.Position{Offset: 3, Line: 1, Column: 5},
+			totalSize: 4,
+			wantError: true,
+		},
+		{
+			name:      "reversed offsets",
+			start:     lexer.Position{Offset: 6, Line: 1, Column: 7},
+			end:       lexer.Position{Offset: 5, Line: 1, Column: 6},
+			totalSize: 4,
+			wantError: true,
+		},
+		{
+			name:      "unspecified synthetic positions",
+			totalSize: 4,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequenceData{TotalSize: tt.totalSize}
+			err := validateBinarySequenceMetadata(seq, tt.start, tt.end)
+			if (err != nil) != tt.wantError {
+				t.Fatalf("validateBinarySequenceMetadata() error = %v, want error %t", err, tt.wantError)
+			}
+			if tt.wantError && !strings.Contains(err.Error(), "source span does not match declared total size") {
+				t.Fatalf("error = %q, want source-span diagnostic", err)
+			}
+		})
+	}
+}
+
 func TestBinaryObjectNodeAcceptsZeroAsUnspecifiedLengthMetadata(t *testing.T) {
 	position := lexer.Position{Offset: 1, Line: 1, Column: 2}
 	tests := []struct {
