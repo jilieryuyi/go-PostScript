@@ -4016,5 +4016,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect CI coverage artifact from Go CI #3155: Lexer 716/716 (100%); Parser 673/674 (99.8516%).
 - [x] Identify the sole uncovered statement as the nil-receiver branch in `(*ResolverPanicError).Error()` at `parser/parser.go`.
 - [x] Archive `docs/plans/2026-12-20-parser-resolver-panic-nil-receiver-coverage-increment-1060.md`.
-- [ ] Add an exact-message nil-receiver regression to existing `parser/parser_test.go`.
+- [x] Add `TestResolverPanicErrorNilReceiver` beside existing ResolverPanicError formatting tests in `parser/parser_test.go`; no new test file.
 - [ ] Recheck formatting and coverage in CI; investigate prior format/race failures from run #3155.
