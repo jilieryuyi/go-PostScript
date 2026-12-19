@@ -36282,3 +36282,49 @@ func TestCompositeParserFailureRestoresNonZeroEntryState(t *testing.T) {
 		})
 	}
 }
+
+func TestCompositeEntryGuardsPreserveNonZeroCallerState(t *testing.T) {
+	position := lexer.Position{Offset: 52, Line: 5, Column: 3}
+	tests := []struct {
+		name    string
+		open    lexer.Kind
+		node    NodeKind
+		closing lexer.Kind
+		depth   int
+		max     int
+		want    string
+	}{
+		{name: "invalid node kind", open: lexer.ArrayStart, node: NodeKind(255), closing: lexer.ArrayEnd, depth: 2, max: 8, want: "invalid composite node kind"},
+		{name: "invalid closing contract", open: lexer.ArrayStart, node: ArrayNode, closing: lexer.ProcedureEnd, depth: 2, max: 8, want: "invalid composite closing token }"},
+		{name: "unexpected opener", open: lexer.ProcedureStart, node: ArrayNode, closing: lexer.ArrayEnd, depth: 2, max: 8, want: "unexpected composite opening token {"},
+		{name: "depth limit", open: lexer.ArrayStart, node: ArrayNode, closing: lexer.ArrayEnd, depth: 3, max: 3, want: "maximum composite nesting depth exceeded"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New([]lexer.Token{
+				{Kind: lexer.Integer, Value: int64(23), Start: position, End: position},
+				{Kind: tt.open, Start: position, End: position},
+				{Kind: lexer.EOF, Start: position, End: position},
+			})
+			if prefix, err := p.parseObject(); err != nil || prefix.Kind != AtomNode || p.pos != 1 {
+				t.Fatalf("prefix parse = (%#v, %v), cursor %d; want integer and cursor 1", prefix, err, p.pos)
+			}
+			p.depth, p.maxDepth = tt.depth, tt.max
+			node, err := p.parseComposite(tt.node, tt.closing)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != tt.want || syntaxErr.Position != position {
+				t.Fatalf("parseComposite() = (%#v, %#v), want SyntaxError %q at %+v", node, err, tt.want, position)
+			}
+			if !reflect.DeepEqual(node, Node{}) {
+				t.Errorf("rejected composite node = %#v, want zero Node", node)
+			}
+			if p.pos != 1 || p.depth != tt.depth {
+				t.Errorf("state after %s guard = cursor %d depth %d, want 1/%d", tt.name, p.pos, p.depth, tt.depth)
+			}
+			if current, ok := p.current(); !ok || current.Kind != tt.open {
+				t.Errorf("current token after guard = %#v, ok=%v; want opener %v", current, ok, tt.open)
+			}
+		})
+	}
+}
