@@ -4498,4 +4498,7 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-node-budget-rollback-increment-1087.md`。
 - 计划归档提交：`b60838d4dbf52858af21b936630c65af9ee2dee8`；计划索引提交：`06c0df3bcc238fd400355a98f672ac1562fa2e87`。
 - 生产修复提交：`4a7844509fdaeca035a3b6cb19c35ed4ebc6ef42`；回归测试提交：`3659eba67f153582efcd99339458247b63fe18c5`。
+- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。- Go CI #3192：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527225217 （pending，查询时尚无 job）。
+- Runner Diagnostic #2806：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527225192 （queued，Job `Go validation on ubuntu-slim` 尚未分配 Runner）。
+- 之前的 Go CI #3191（生产修复提交触发）已被取消；当前以包含回归测试的 #3192 为准。
 - [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
