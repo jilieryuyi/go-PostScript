@@ -28107,3 +28107,45 @@ func TestParseSourceTopLevelTriviaPreservesFailureAtomicity(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseSourceInterleavesBOSAndASCIIRoots verifies a binary object sequence
+// between ASCII roots preserves AST order and the following source position.
+func TestParseSourceInterleavesBOSAndASCIIRoots(t *testing.T) {
+	bos := append([]byte{128, 2, 0, 12}, byte(1), 0, 0, 0, 0, 0, 0, 42)
+	source := append([]byte("17\\n"), bos...)
+	source = append(source, []byte("\\n/after")...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("program roots = %#v, want three roots", program)
+	}
+
+	first := program.Nodes[0]
+	if first.Kind != AtomNode || first.Token.Kind != lexer.Integer || first.Token.Value != int64(17) {
+		t.Errorf("first root = %#v, want ASCII integer 17", first)
+	}
+
+	binaryRoot := program.Nodes[1]
+	if binaryRoot.Kind != AtomNode || binaryRoot.Token.Kind != lexer.Integer || binaryRoot.Token.Value != int64(42) {
+		t.Errorf("BOS root = %#v, want integer 42", binaryRoot)
+	}
+	bosStart := lexer.Position{Offset: 3, Line: 2, Column: 1}
+	if binaryRoot.Token.Start != bosStart {
+		t.Errorf("BOS root start = %+v, want BOS envelope start %+v", binaryRoot.Token.Start, bosStart)
+	}
+
+	last := program.Nodes[2]
+	if last.Kind != AtomNode || last.Token.Kind != lexer.LiteralName || last.Token.Value != "after" {
+		t.Errorf("last root = %#v, want literal name /after", last)
+	}
+	wantStart := lexer.Position{Offset: 16, Line: 3, Column: 1}
+	wantEnd := lexer.Position{Offset: 22, Line: 3, Column: 7}
+	if last.Token.Start != wantStart || last.Token.End != wantEnd {
+		t.Errorf("post-BOS token span = [%+v, %+v), want [%+v, %+v)",
+			last.Token.Start, last.Token.End, wantStart, wantEnd)
+	}
+}
