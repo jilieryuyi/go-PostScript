@@ -13791,3 +13791,87 @@ func TestPutReadOnlyDestinationsPreserveOperandsAndContents(t *testing.T) {
 		})
 	}
 }
+
+// TestPutAndGetRestrictedAccessModesPreserveOperands verifies execute-only and
+// no-access composites reject ordinary get/put without consuming operands.
+func TestPutAndGetRestrictedAccessModesPreserveOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, mode := range []struct {
+		name string
+		access object.Access
+	}{
+		{name: "execute-only", access: object.ExecuteOnly},
+		{name: "no-access", access: object.NoAccess},
+	} {
+		t.Run(mode.name, func(t *testing.T) {
+			for _, kind := range []string{"array", "string", "dictionary"} {
+				t.Run(kind+" put", func(t *testing.T) {
+					var container object.Object
+					switch kind {
+					case "array":
+						a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(5)}})
+						if err := a.SetAccess(mode.access); err != nil { t.Fatal(err) }
+						container = object.Object{Kind: object.ArrayKind, Value: a}
+					case "string":
+						s := object.StringFromText("a")
+						if err := s.SetAccess(mode.access); err != nil { t.Fatal(err) }
+						container = object.Object{Kind: object.StringKind, Value: s}
+					case "dictionary":
+						d, err := object.NewDictionary(2)
+						if err != nil { t.Fatal(err) }
+						if err := d.Put(object.Object{Kind: object.NameKind, Value: "k"}, object.Object{Kind: object.IntegerKind, Value: int64(5)}); err != nil { t.Fatal(err) }
+						if err := d.SetAccess(mode.access); err != nil { t.Fatal(err) }
+						container = object.Object{Kind: object.DictionaryKind, Value: d}
+					}
+					key := object.Object{Kind: object.IntegerKind, Value: int64(0)}
+					if kind == "dictionary" { key = object.Object{Kind: object.NameKind, Value: "k"} }
+					operands := []object.Object{container, key, {Kind: object.IntegerKind, Value: int64(9)}}
+					context, err := NewExecutionContext(4, 2, 20)
+					if err != nil { t.Fatal(err) }
+					for _, operand := range operands { if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
+					if err := registry.Execute("put", context); err == nil { t.Fatal("put unexpectedly succeeded") }
+					assertOperandsPreserved := func() {
+						t.Helper()
+						if context.OperandStack.Len() != len(operands) { t.Fatalf("stack len = %d; want %d", context.OperandStack.Len(), len(operands)) }
+						for i, want := range []object.Object{operands[2], operands[1], operands[0]} {
+							got, peekErr := context.OperandStack.Peek(i)
+							if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value { t.Fatalf("stack[%d] = %#v, %v; want %#v", i, got, peekErr, want) }
+						}
+					}
+					assertOperandsPreserved()
+				})
+				t.Run(kind+" get", func(t *testing.T) {
+					var container object.Object
+					switch kind {
+					case "array":
+						a := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(5)}})
+						if err := a.SetAccess(mode.access); err != nil { t.Fatal(err) }
+						container = object.Object{Kind: object.ArrayKind, Value: a}
+					case "string":
+						s := object.StringFromText("a")
+						if err := s.SetAccess(mode.access); err != nil { t.Fatal(err) }
+						container = object.Object{Kind: object.StringKind, Value: s}
+					case "dictionary":
+						d, err := object.NewDictionary(2)
+						if err != nil { t.Fatal(err) }
+						if err := d.Put(object.Object{Kind: object.NameKind, Value: "k"}, object.Object{Kind: object.IntegerKind, Value: int64(5)}); err != nil { t.Fatal(err) }
+						if err := d.SetAccess(mode.access); err != nil { t.Fatal(err) }
+						container = object.Object{Kind: object.DictionaryKind, Value: d}
+					}
+					key := object.Object{Kind: object.IntegerKind, Value: int64(0)}
+					if kind == "dictionary" { key = object.Object{Kind: object.NameKind, Value: "k"} }
+					operands := []object.Object{container, key}
+					context, err := NewExecutionContext(4, 2, 20)
+					if err != nil { t.Fatal(err) }
+					for _, operand := range operands { if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
+					if err := registry.Execute("get", context); err == nil { t.Fatal("get unexpectedly succeeded") }
+					if context.OperandStack.Len() != len(operands) { t.Fatalf("failed get consumed operands: len=%d want=%d", context.OperandStack.Len(), len(operands)) }
+					for i, want := range []object.Object{operands[1], operands[0]} {
+						got, peekErr := context.OperandStack.Peek(i)
+						if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value { t.Fatalf("stack[%d] = %#v, %v; want %#v", i, got, peekErr, want) }
+					}
+				})
+			}
+		})
+	}
+}
