@@ -14722,11 +14722,11 @@ func FuzzBinaryObjectNodeSharedCycleDifferentEntryDepths(f *testing.F) {
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // shallow root -> A
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // deep root -> bridge
 				{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // bridge -> A
-				{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}},
+				{Type: 1, Value: scalarValue + 1},
 				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 5, Length: 3}}, // A -> B, empty, scalar
 				{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 4, Length: 2}}, // B -> A, B (both cycle closures)
+				{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: emptyOffset, Length: 0}},
 				{Type: 1, Value: scalarValue},
-				{Type: 1, Value: scalarValue + 1},
 			},
 		}
 		newPath := func() map[int]bool {
