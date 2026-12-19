@@ -15,7 +15,7 @@ Cover sequential BOS tokens in a single dictionary where the first occurrence is
 - [x] Add focused test in `parser/parser_test.go`.
 - [x] Verify the shallow direct dictionary occurrence resolves once and nested occurrence fails before a second callback.
 - [x] Update plan index, status, and log with commit and CI observations.
-- [ ] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
+- [x] Inspect CI jobs/logs; do not claim tests passed without execution evidence.
 
 ## Validation baseline
 - Branch: `main`.
@@ -30,3 +30,7 @@ Cover sequential BOS tokens in a single dictionary where the first occurrence is
 - Asserts nil Program, error position/message, parser cursor/depth rollback, and cached error identity.
 - Test commit: `48c34fc39c2b18e9437244595037a29557b29392`.
 - No production changes and no new test file.
+## CI observation
+- Go CI run `50532914207` (#3222): pending with an empty Jobs list.
+- Runner Diagnostic run `50532914219` (#2836): queued; validation job `155923279633` has no steps/log URL.
+- No executable test output is available. Focused/full tests, race, fuzz, coverage, and vet remain unverified; no pass is claimed.
