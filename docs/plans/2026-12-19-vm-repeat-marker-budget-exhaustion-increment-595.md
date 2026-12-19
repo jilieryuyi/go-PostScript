@@ -15,6 +15,6 @@
   - [x] Assert caller-owned execution stack and sentinel are restored.
   - [x] Assert subsequent Execute cannot proceed with exhausted budget and does not leave stale markers.
   - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through current GitHub connection, no pass claimed.
-  - [ ] Record CI independently; CI failure/unavailability does not block the next independent increment.
+  - [x] CI checked for test commit `66002e8ef2b94885140c1761ca8eedcc6878accf`: Go CI run `50432814014` failed; Runner Diagnostic run `50432813917` also failed. Both jobs expose `steps=null`/`logs_url=null`, and fetching the Go job log returned BlobNotFound, so the root cause is unavailable. No combined status checks were reported. CI failure is recorded and does not block the next increment.
 
 - Test commit: `66002e8ef2b94885140c1761ca8eedcc6878accf`.
