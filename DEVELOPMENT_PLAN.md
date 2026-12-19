@@ -3837,3 +3837,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; execution is unavailable through the current GitHub editing connection.
 - [x] Inspect CI for `2827f9d8a3d8d83b6cc2a97746ef104907cab8f0`: Go CI #3100 (`50514597534`) is pending with no jobs allocated; Runner Diagnostic #2714 (`50514597569`) is queued with one queued job and no logs/steps. No pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-formfeed-mixed-newlines-increment-1031.md`.
+
+
+### 2026-12-20 — Increment 1032: Nested mismatched closer after Form Feed comment
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-formfeed-nested-mismatch-increment-1032.md`.
+- [x] Add a nested Array → Procedure → Dictionary mismatch case where an FF-terminated comment is followed by an Array closer at the innermost Dictionary level.
+- [x] Assert token visibility, exact syntax diagnostic and offending-token position, nil partial Program, rollback of cursor/depth, and cached repeated Parse error.
+- [x] Review fixture escaping and correct it to encode actual Form Feed byte `0x0c`; no production change and no new test file.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go runner is exposed by the current GitHub editing connection.
+- [x] Inspect CI for corrected commit `3aa5a21fe22bbed7973675825cd2a2a1c9b65472`; no workflow run is currently returned. Do not treat missing workflow metadata as a pass.
+- Plan: `docs/plans/2026-12-20-parser-formfeed-nested-mismatch-increment-1032.md`.
