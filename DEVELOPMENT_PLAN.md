@@ -5096,3 +5096,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Audited recent Parser depth, binary-array-range, nil-budget and Lexer radix-prefix cases; existing tests already cover the nearby branches, so no duplicate test was added.
 - [x] Corrected the 1155/1156 history so removed tests are not counted as coverage.
 - [ ] Runtime validation remains blocked on hosted-runner allocation; do not mark tests, race, vet, or 100% coverage passed.
+
+
+## Increment 1158 — Lexer and Parser pre-coverage audit
+- [x] Archived plan: docs/plans/2026-12-20-lexer-parser-precoverage-audit-increment-1158.md.
+- [x] Re-audited Lexer numeric grammar, names, strings, ASCII85, whitespace/comments, CRLF and binary-token tests in the existing lexer/lexer_test.go.
+- [x] Re-audited Parser parseTokens and binary materialization call paths against existing parser/parser_test.go integration/helper tests.
+- [x] No distinct missing contract was justified by source review alone; no duplicate test or speculative production change was added.
+- [ ] Run gofmt, go test ./..., race, vet and collect real Lexer/Parser coverage when hosted runner execution becomes available.
+- [ ] Select the next test/code increment from actual go tool cover output; do not infer coverage from static test-name searches.
+- Go CI run 50542294870 remains pending without allocated jobs; Runner Diagnostic 50542294853 remains queued without started steps.
