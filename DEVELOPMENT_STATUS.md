@@ -1960,3 +1960,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No new test file; no production-code change.
 - [ ] gofmt, fuzz seeds, focused fuzzing, `go test ./parser`, `go test ./...`, race, and vet not executed; local checkout unavailable due GitHub DNS/network failure; no pass claimed.
 - [ ] CI status pending for commit `fdb022a`.
+
+- CI follow-up: Increment 752 Go CI #2577 and Runner Diagnostic #2191 failed; Increment 753 Go CI #2578 and Runner Diagnostic #2192 failed. All jobs returned `steps=null` and `logs_url=null`; root cause unavailable. CI failures do not block development.
