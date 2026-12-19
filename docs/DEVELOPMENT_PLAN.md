@@ -5879,3 +5879,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Validate lexical error and lexer positions remain within source bounds.
 - [ ] Run local gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage; runtime validation remains pending.
 - [x] Push workflow lookup for implementation commit `3a5f81fb88811cde6e13c9ee98b3d21bb5e6973d` returned no runs.
+
+ 
+### Increment 845 — BOS opaque payload line-ending continuity
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-bos-opaque-line-endings-increment-845.md`.
+- [x] Add `FuzzBOSOpaquePayloadLineEndingContinuity` to the existing `lexer/lexer_test.go`.
+- [x] Generate valid string-bearing BOS tokens with arbitrary bounded CR/LF payload bytes.
+- [x] Force terminal CR bytes and LF immediately outside each BOS token to exercise pending-CR continuity.
+- [x] Parse ordinary integer tokens between two BOS tokens and verify source spans.
+- [x] Cover all four BOS token types with matching byte orders.
+- [x] Compare token positions against an independent CR/LF/CRLF position calculator.
+- [ ] Run local gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage; runtime validation remains pending.
+- [x] Push workflow lookup returned Runner Diagnostic run #2306; no Go CI run was returned at inspection.
