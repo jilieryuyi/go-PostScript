@@ -5581,3 +5581,12 @@
 - Plan archive: `docs/plans/2026-12-19-lexer-binary-real-ieee754-increment-615.md`.
 - Test commit: `8d875832575537390f3dee47f5a9c9dff65852e3`.
 - [x] Go CI run `50436537977` and Runner Diagnostic run `50436538141` both failed; Jobs API returned `steps=null` and `logs_url=null`, so no actionable test diagnostics are available. Local gofmt and Go tests were not executed through this GitHub connection; no test pass is claimed. CI failure does not block subsequent increments.
+
+## 2026-12-19 — Lexer homogeneous-array IEEE-754 edge semantics increment 616
+- [x] Added `TestLexHomogeneousNumberArrayRealIEEE754BitPatterns` to existing `lexer/lexer_test.go`; no new test file or production code change.
+- [x] Covered positive/negative zero, positive/negative infinity, and quiet NaN for representations 48, 176, 49, and 177.
+- [x] Checked sign bits and NaN classification, and verified the following ASCII integer token begins exactly after the homogeneous-array payload.
+- [ ] Local gofmt and Go tests have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI outcome pending.
+- Plan archive: `docs/plans/2026-12-19-lexer-homogeneous-real-ieee754-increment-616.md`.
+- Test commit: `669971cc3161e4ad2dc36fff6daa534a93ce9e24`.
