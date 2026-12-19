@@ -2698,3 +2698,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 857: BOS success followed by missing EOF boundary
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-bos-missing-eof-increment-857.md`.
+- [x] Added a regression to the existing Parser test file; no additional test file.
+- [x] Checks a valid BOS root followed by token-stream truncation without EOF.
+- [x] Confirms failure atomicity, final-token End position, cursor/depth boundary, and stable cached error on retry.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
