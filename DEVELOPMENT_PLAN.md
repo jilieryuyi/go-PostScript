@@ -4033,5 +4033,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect CI #3155 Parser diagnostics and trace the mismatch to `TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries`.
 - [x] Confirm production validation distinguishes negative offset/length from a non-negative offset beyond the sequence.
 - [x] Archive `docs/plans/2026-12-20-parser-bos-empty-reference-error-classification-increment-1062.md`.
-- [ ] Split invalid offset cases into exact expected diagnostics in the existing `parser/parser_test.go`.
+- [x] Split invalid offset cases into exact expected diagnostics in the existing `parser/parser_test.go`; preserve the caller path-state assertion.
 - [ ] Re-run Parser tests and CI when a runner is available.
