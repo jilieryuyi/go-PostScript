@@ -32,7 +32,7 @@ func TestOperandStackBoundariesAndOrder(t *testing.T) {
 	if err := stack.Push(first); !errors.Is(err, ErrStackOverflow) {
 		t.Fatalf("Push overflow = %v", err)
 	}
-	if got, err := stack.Peek(0); err != nil || got.Value != int64(2) {
+	if got, err := stack.At(0); err != nil || got.Value != int64(2) {
 		t.Fatalf("Peek top = %#v, %v", got, err)
 	}
 	if got, err := stack.Peek(1); err != nil || got.Value != int64(1) {
@@ -7976,7 +7976,7 @@ func TestControlScopeExecutionBudgetExactBoundary(t *testing.T) {
 				{name: "one below", budget: tt.exactSteps - 1, wantErr: ErrExecutionLimit},
 			} {
 				t.Run(test.name, func(t *testing.T) {
-					context, err := NewExecutionContext(8, 2, test.budget)
+					context, err := NewExecutionContext(8, 2, uint64(test.budget))
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -7992,7 +7992,7 @@ func TestControlScopeExecutionBudgetExactBoundary(t *testing.T) {
 					if test.wantErr != nil && !errors.Is(err, test.wantErr) {
 						t.Fatalf("Execute() error = %v, want %v", err, test.wantErr)
 					}
-					if got := context.Steps(); got != test.budget {
+					if got := context.Steps(); got != uint64(test.budget) {
 						t.Fatalf("execution steps = %d, want %d", got, test.budget)
 					}
 					if got := interpreter.ExecutionStack.Len(); got != 0 {
@@ -11841,7 +11841,6 @@ func TestInterpreterDeepMixedScopesUndefRedefineAndRollback(t *testing.T) {
 	key := object.Object{Kind: object.LiteralNameKind, Value: "increment_321_nested_name"}
 	value := func(n int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: n} }
 	name := func(s string) object.Object { return object.Object{Kind: object.NameKind, Value: s, Executable: true} }
-	literal := func(s string) object.Object { return object.Object{Kind: object.LiteralNameKind, Value: s} }
 	dictObject := func(d *object.Dictionary) object.Object { return object.Object{Kind: object.DictionaryKind, Value: d} }
 
 	a, err := object.NewDictionary(2)
@@ -15154,9 +15153,9 @@ func TestArrayPutIntervalTypeErrorsPreserveOperandsAndStorage(t *testing.T) {
 				start  object.Object
 				source object.Object
 			}{
-				{name: "invalid destination type", dest: {Kind: object.IntegerKind, Value: int64(9)}, start: {Kind: object.IntegerKind, Value: int64(0)}, source: validSource},
-				{name: "invalid index type", dest: destination, start: {Kind: object.BooleanKind, Value: true}, source: validSource},
-				{name: "invalid source type", dest: destination, start: {Kind: object.IntegerKind, Value: int64(0)}, source: {Kind: object.IntegerKind, Value: int64(7)}},
+				{name: "invalid destination type", dest: object.Object{Kind: object.IntegerKind, Value: int64(9)}, start: object.Object{Kind: object.IntegerKind, Value: int64(0)}, source: validSource},
+				{name: "invalid index type", dest: destination, start: object.Object{Kind: object.BooleanKind, Value: true}, source: validSource},
+				{name: "invalid source type", dest: destination, start: object.Object{Kind: object.IntegerKind, Value: int64(0)}, source: object.Object{Kind: object.IntegerKind, Value: int64(7)}},
 			}
 			for _, tc := range tests {
 				t.Run(tc.name, func(t *testing.T) {
@@ -18464,9 +18463,9 @@ func TestNestedCompositeAccessIsIndependentFromOwnerAccess(t *testing.T) {
 		name  string
 		value object.Object
 	}{
-		{"array", {Kind: object.ArrayKind, Value: array}},
-		{"string", {Kind: object.StringKind, Value: str}},
-		{"child", {Kind: object.DictionaryKind, Value: child}},
+		{"array", object.Object{Kind: object.ArrayKind, Value: array}},
+		{"string", object.Object{Kind: object.StringKind, Value: str}},
+		{"child", object.Object{Kind: object.DictionaryKind, Value: child}},
 	} {
 		if err := owner.Put(key(entry.name), entry.value); err != nil {
 			t.Fatal(err)
