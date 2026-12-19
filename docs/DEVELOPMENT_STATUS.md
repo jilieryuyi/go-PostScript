@@ -6037,3 +6037,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, `go test ./vm`, and `go test ./...` remain unexecuted; no test pass is claimed.
 - [ ] CI result pending.
 - Increment 516 CI: Go CI Run 50414940859 and Runner Diagnostic Run 50414940886 failed; job steps were unavailable (`steps=null`). Root cause unknown; no local test pass is claimed.
+
+## Increment 517 — Combined stack mutation on explicit operator error
+- [x] Added combined operand/dictionary stack mutation regression in existing `vm/vm_test.go`.
+- [x] Covered explicit error precedence, pointer restoration, dictionary rollback, retained original operand mutation, execution-stack cleanup, and interpreter reuse.
+- [x] No production code change; no new test file.
+- [ ] Local gofmt, `go test ./vm`, and `go test ./...` remain unexecuted; no test pass is claimed.
+- [ ] CI result pending.
