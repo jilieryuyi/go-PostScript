@@ -8563,3 +8563,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Latest source commit `4205c2e82c3d8acb6c87681beb57187eef1051ba` triggered Go CI run `50509240993` (pending, no jobs) and Runner Diagnostic run `50509241004` (queued, no logs/artifacts); tests remain unverified.
 
 - [ ] Follow-up CI inspection after the empty/EOF-only cases: Go CI #3062 (`50509240993`) is pending with no jobs; Runner Diagnostic #2676 (`50509241004`) is queued with no logs or artifacts. Earlier runs #3060 (`50508952732`) and #2674 (`50508952766`) remain without usable runner evidence. Tests and coverage remain unverified.
+
+
+### Increment 1006 — Parser mixed synthetic/positioned stream continuity
+
+- [x] Archived plan: `docs/plans/2026-12-20-parser-preflight-interleaved-stream-increment-1006.md`.
+- [x] Added two direct preflight cases to `parser/parser_test.go`: valid positioned tokens around a synthetic token, and an overlap rejection proving the synthetic token does not clear the previous positioned end.
+- [x] Test commit: `b7be6e77c560c89470c6861aaa4588e4f287b8b5`. No production code changed; no new test file.
+- [ ] Focused tests, full suite, coverage, race, fuzz, and vet remain unverified pending runner execution.
+- [ ] CI for this source commit has not yet been inspected in this status entry.
