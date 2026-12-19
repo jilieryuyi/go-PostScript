@@ -6643,3 +6643,8 @@
 ## 2026-12-19 — Increment 768: BOS empty-reference parse failure atomicity fuzzing
 
 Extended the existing Parser fuzz suite to exercise parse-level failure atomicity for BOS tables containing multiple zero-length array references. Each generated case selects one malformed negative or beyond-end offset while keeping the other empty references valid, and may prepend valid scalar tokens to exercise a non-zero parser cursor. Assertions cover nil partial Program, exact SyntaxError/source span, cursor preservation at the BOS token, depth restoration, and stable cached error identity. Tests remain grouped in `parser/parser_test.go`; no production code or extra test file was added. Runtime verification remains pending.
+
+
+## 2026-12-19 — Increment 769: Nested Array BOS failure rollback fuzzing
+
+Added `FuzzParserNestedArrayBOSErrorRollback` to the existing Parser test file. Fuzz cases construct one to four nested ordinary Arrays, optionally preceded by valid scalar operands, and a BOS sequence with several zero-length Type 9 references plus one selected malformed negative or beyond-end offset. The assertions verify that nested BOS materialization errors preserve the BOS diagnostic source position while all enclosing Arrays roll the cursor back to the outermost opener, restore depth, expose no partial Program, and retain cached error identity on repeated Parse. No production code or new test file was added. Runtime verification remains pending.
