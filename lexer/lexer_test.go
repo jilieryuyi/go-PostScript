@@ -11825,3 +11825,62 @@ func FuzzBOSSystemNameIndexResolution(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzBOSStringAreaReferenceBoundaries exercises shared, overlapping, empty,
+// aligned, and out-of-range BOS string/name references without copying the
+// referenced bytes into the object-record area.
+func FuzzBOSStringAreaReferenceBoundaries(f *testing.F) {
+	f.Add(uint32(16), uint16(4), uint32(16), uint16(4), []byte("same"))
+	f.Add(uint32(16), uint16(5), uint32(18), uint16(3), []byte("abcdef"))
+	f.Add(uint32(16), uint16(6), uint32(22), uint16(2), []byte("abcdefgh"))
+	f.Add(uint32(16), uint16(0), uint32(16), uint16(3), []byte("abc"))
+	f.Add(uint32(16), uint16(4), uint32(20), uint16(0), []byte("data"))
+	f.Add(uint32(15), uint16(2), uint32(16), uint16(2), []byte("abcd"))
+	f.Add(uint32(16), uint16(8), uint32(0xffffffff), uint16(1), []byte("abcd"))
+	f.Add(uint32(16), uint16(8), uint32(16), uint16(9), []byte("12345678"))
+
+	f.Fuzz(func(t *testing.T, offsetA uint32, lengthA uint16, offsetB uint32, lengthB uint16, data []byte) {
+		if len(data) > 256 {
+			data = data[:256]
+		}
+		// Keep enough source bytes for useful valid and invalid ranges while
+		// varying the actual string-area length independently of descriptors.
+		payload := make([]byte, 16+len(data))
+		copy(payload[0:8], bosObject(5, lengthA, offsetA, false))
+		copy(payload[8:16], bosObject(3, lengthB, offsetB, false))
+		copy(payload[16:], data)
+
+		sequence, err := decodeBinaryObjectSequence(128, 2, 4+len(payload), payload, false, nil)
+		if err != nil {
+			return
+		}
+		if sequence == nil || len(sequence.Objects) < 2 {
+			t.Fatal("successful decode returned an incomplete object sequence")
+		}
+		check := func(index int, offset uint32, length uint16) {
+			t.Helper()
+			if length == 0 {
+				want := ""
+				if got, ok := sequence.Objects[index].Value.(string); !ok || got != want {
+					t.Fatalf("object %d empty value = %#v, want empty string", index, sequence.Objects[index].Value)
+				}
+				return
+			}
+			if uint64(offset)+uint64(length) > uint64(len(payload)) {
+				t.Fatalf("decoder accepted out-of-bounds range offset=%d length=%d payload=%d",
+					offset, length, len(payload))
+			}
+			want := string(payload[int(offset):int(offset)+int(length)])
+			got, ok := sequence.Objects[index].Value.(string)
+			if !ok {
+				t.Fatalf("object %d value type = %T, want string", index, sequence.Objects[index].Value)
+			}
+			if got != want {
+				t.Fatalf("object %d decoded %q, want exact source slice %q", index, got, want)
+			}
+		}
+		check(0, offsetA, lengthA)
+		check(1, offsetB, lengthB)
+	})
+}
