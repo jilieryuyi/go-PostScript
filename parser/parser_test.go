@@ -29439,6 +29439,42 @@ func TestParseNestedCompositeEOFDiagnostics(t *testing.T) {
 			message: "unterminated composite; expected ]",
 			line: 1, column: 9,
 		},
+		{
+			name: "dictionary-nested-in-array-and-procedure-after-lf",
+			source: "[{\\n<< /k 1",
+			message: "unterminated dictionary; expected >>",
+			line: 2, column: 8,
+		},
+		{
+			name: "procedure-nested-in-array-and-dictionary-after-crlf",
+			source: "<< [\\r\\n{1",
+			message: "unterminated composite; expected }",
+			line: 2, column: 3,
+		},
+		{
+			name: "array-nested-in-dictionary-and-procedure-after-lf",
+			source: "{ << [\\n1",
+			message: "unterminated composite; expected ]",
+			line: 2, column: 2,
+		},
+		{
+			name: "procedure-nested-in-array-and-dictionary-after-crlf",
+			source: "[ << {\\r\\n1",
+			message: "unterminated composite; expected }",
+			line: 2, column: 2,
+		},
+		{
+			name: "array-nested-in-procedure-and-dictionary-after-crlf",
+			source: "{ << [\\r\\n1",
+			message: "unterminated composite; expected ]",
+			line: 2, column: 2,
+		},
+		{
+			name: "dictionary-nested-in-procedure-and-array-after-lf",
+			source: "{ [ <<\\n/k 1",
+			message: "unterminated dictionary; expected >>",
+			line: 2, column: 5,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
