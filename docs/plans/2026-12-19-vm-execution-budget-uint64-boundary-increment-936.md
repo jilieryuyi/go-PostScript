@@ -15,11 +15,11 @@ Verify that ExecutionContext budget accounting remains correct at the maximum ui
 
 - [x] Inspect current main and existing budget accounting coverage.
 - [x] Archive this plan before implementation.
-- [ ] Add a uint64 maximum-boundary regression in `vm/vm_test.go`.
-- [ ] Assert the final permitted Tick succeeds and does not wrap.
-- [ ] Assert subsequent Tick returns `ErrExecutionLimit` and leaves Steps/RemainingBudget unchanged.
-- [ ] Update both development-plan/status/log documents and this plan's completion state.
-- [ ] Record local validation limitations honestly; do not claim tests pass without execution.
+- [x] Add a uint64 maximum-boundary regression in `vm/vm_test.go`.
+- [x] Assert the final permitted Tick succeeds and does not wrap.
+- [x] Assert subsequent Tick returns `ErrExecutionLimit` and leaves Steps/RemainingBudget unchanged.
+- [x] Update both development-plan/status/log documents and this plan's completion state.
+- [x] Record local validation limitations honestly; no test-pass claim is made.
 
 ## Acceptance
 
