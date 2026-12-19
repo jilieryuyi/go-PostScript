@@ -7679,3 +7679,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Formatting check passed on the formatted tree (`a96fe43db5d6b7ef528eb9fda49ac79be3abf4b3`).
 - [ ] Full suite still fails at latest verified CI; Lexer statement coverage 99.4%, Parser 0.0% on the earlier run because parser test compilation failed.
 - [ ] Latest repairs `7a368da8a04861a3e7fb67d7d5e6883f224dedb8` await Go CI #2857 and Runner Diagnostic #2471.
+
+
+## 2026-12-19 — Increment 937: Parser test compilation repair
+
+- [x] Fixed the concurrent Parser test's slice iteration to use index/value pairs.
+- [x] Fixed the channel iteration to use one received value and a separate caller counter, compatible with Go 1.22.
+- [x] Existing VM accessor and Object Entry comparability issues from older CI diagnostics were already repaired by subsequent main commits; avoided duplicate changes.
+- [ ] Go CI #2864 for the latest follow-up commit reports formatting failure; the test step was skipped. Exact gofmt file list is not yet retrievable.
+- [ ] Full test suite, race, vet, fuzz, and 100% lexer/parser coverage are not green/verified. No pass claim.
+- [ ] Local gofmt and Go test execution not performed.
+- Parser fix: `a2046dcb6eef2c41e2d4170d3943c730b775cf95`; later Object test fix: `dd82945c2a0309af529c3a5067456f436e7245dc`.
+- Plan: `docs/plans/2026-12-19-parser-test-compilation-and-format-repair-increment-937.md`.
