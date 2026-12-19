@@ -6250,7 +6250,7 @@ func TestCompositeSnapshotsRemainDetachedAcrossRepeatedMutations(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(3)},
 			{Kind: IntegerKind, Value: int64(4)},
 		})
-		view, err := root.Slice(1, 3)
+		view, err = root.Slice(1, 3)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -7317,8 +7317,8 @@ func TestDictionaryCopyFromSharedCycleAliasesDeleteReinsertAndReconcile(t *testi
 	if err != nil || !found {
 		t.Fatalf("remaining right alias after delete: found=%v err=%v", found, err)
 	}
-	rightShared, ok := right.Value.(*Dictionary)
-	if !ok || rightShared != shared {
+	rightShared, rightOK = right.Value.(*Dictionary)
+	if !rightOK || rightShared != shared {
 		t.Fatalf("remaining alias changed identity: %p (%T), want %p", rightShared, right.Value, shared)
 	}
 	if err := rightShared.Put(stateKey, value(42)); err != nil {
