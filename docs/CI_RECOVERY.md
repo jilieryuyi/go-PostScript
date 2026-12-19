@@ -65,3 +65,8 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - Authorized repository operator action is still required: manually dispatch Go CI and Runner Diagnostic on `main`; dispatch focused Parser and Lexer Coverage if profiles are not produced by Go CI.
 - Capture run IDs, runner startup output, test logs, and both coverage profiles. Preserve the 100.0% gates.
 
+## Increment 1165 — improved failure evidence
+- The canonical `go-ci-diagnostics` artifact now includes logs for all three fuzz targets and `go vet`, in addition to baseline tests, parser coverage, and race output.
+- Each logged Fuzz/Vet command exits with the underlying Go command status captured from `PIPESTATUS[0]`; piping through `tee` does not suppress failures.
+- After a runner starts, download this artifact to inspect complete Fuzz/Vet output even when later workflow steps fail.
+
