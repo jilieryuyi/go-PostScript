@@ -5809,3 +5809,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] For successful decodes, assert byte-exact source-slice equality for each decoded string/name.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
 - [x] Push workflow lookup for implementation commit `9bba12b5283dc9ad5cf70e770ce17c400370d59a` returned no runs.
+
+ 
+### Increment 839 — BOS array graph and cyclic-reference fuzzing
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-bos-array-graph-increment-839.md`.
+- [x] Add `FuzzBOSArrayReferenceGraphBoundaries` to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Generate bounded BOS payloads containing three array records and a scalar record.
+- [x] Seed self-reference, mutual cycles, nested/shared subranges, empty arrays, last-record references, unaligned offsets, and out-of-range ranges.
+- [x] For successful decodes, validate flat `BinaryArrayReference` values and exact in-range offsets/lengths.
+- [x] Validate empty arrays remain zero references and scalar records remain intact.
+- [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; no runtime result is claimed.
+- [x] Push workflow lookup for implementation commit `1ebdea893ca385d5d6a4a7645f48c0d0b7142e83` returned no runs.
