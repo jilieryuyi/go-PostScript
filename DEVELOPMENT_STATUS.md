@@ -4482,4 +4482,6 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-preexisting-path-mark-restoration-increment-1086.md`。
 - 计划归档提交：`c8d65784ca9fa0b7124ffde467a219504ae4e8ad`；计划索引提交：`90d3dfb94350adada498c21c3b53b90b88532fb8`。
 - 回归测试提交：`57fe2a067315c9a8fb95679c4a597057a026088b`。
-- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。
+- [ ] 尚未取得实际 Go 测试执行日志；不标记测试通过。- 递归代码缩进规范化提交：`d02f053a0e132b0996e98e9978c80505fe2b5619`。
+- Go CI #3189：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526989058 （pending，查询时无 job）。
+- Runner Diagnostic #2803：https://github.com/jilieryuyi/go-PostScript/actions/runs/50526989049 （queued，尚未分配 Runner）。
