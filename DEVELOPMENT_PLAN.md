@@ -4564,3 +4564,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify shallow exact-boundary Resolver call, deeper BOS preflight failure, error position, nil Program, rollback, and cached error identity.
 - [x] No production changes and no new test file; test commit `36e9d43189cd06551e29f56e0bde32838a8cf0e7`.
 - [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
+
+### 2026-12-20 — Increment 1115: Multiple shared BOS occurrences within one dictionary
+- [x] Refresh main development records, parser code, and adjacent depth/preflight tests.
+- [x] Identify missing case: two BOS occurrences in one dictionary at different enclosing depths.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-multiple-bos-within-dictionary-increment-1115.md`.
+- [x] Add `TestParseMultipleSharedCyclicBOSPayloadsWithinDictionaryDepths` to existing `parser/parser_test.go`.
+- [x] Verify direct dictionary occurrence resolves once and nested occurrence fails preflight before a second callback; assert error position, nil Program, rollback, and cached error identity.
+- [x] No production changes and no new test file; test commit `48c34fc39c2b18e9437244595037a29557b29392`.
+- [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
