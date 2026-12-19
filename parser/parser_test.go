@@ -19316,6 +19316,21 @@ func TestRepeatedCompositeFailuresDoNotContaminateLaterParsing(t *testing.T) {
 		if current, ok := p.current(); !ok || current.Kind != tokens[wantCursor].Kind {
 			t.Fatalf("current token after failure = %#v, %v; want opener %v", current, ok, tokens[wantCursor].Kind)
 		}
+		firstPosition := syntaxErr.Position
+		retried, retryErr := p.parseObject()
+		if retryErr == nil || !reflect.DeepEqual(retried, Node{}) {
+			t.Fatalf("retry parseObject() = (%#v, %v), want zero node and same syntax failure", retried, retryErr)
+		}
+		retrySyntaxErr, ok := retryErr.(*SyntaxError)
+		if !ok || retrySyntaxErr.Message != wantMessage || retrySyntaxErr.Position != firstPosition {
+			t.Fatalf("retry error = %#v, want %q at %+v", retryErr, wantMessage, firstPosition)
+		}
+		if p.pos != wantCursor || p.depth != 0 {
+			t.Fatalf("state after retry = cursor %d depth %d, want %d/0", p.pos, p.depth, wantCursor)
+		}
+		if current, ok := p.current(); !ok || current != tokens[wantCursor] {
+			t.Fatalf("current token after retry = %#v, %v; want original opener token %#v", current, ok, tokens[wantCursor])
+		}
 	}
 
 	assertSuccess(ArrayNode, int64(1), 3)
