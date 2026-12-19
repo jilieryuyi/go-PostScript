@@ -950,6 +950,15 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 	return Node{Kind: AtomNode, Token: token, Executable: executable}, nil
 }
 
+// validateTokenKind rejects values outside the lexer's declared token-kind range.
+// Illegal is a declared token kind and is reported later as a normal syntax error.
+func validateTokenKind(tok lexer.Token) error {
+	if tok.Kind > lexer.Mark {
+		return fmt.Errorf("unknown token kind: %d", tok.Kind)
+	}
+	return nil
+}
+
 // validateTokenStreamSourceOrder rejects overlapping or backward source
 // intervals before parsing can publish nodes or invoke a system-name resolver.
 // All-zero Position values represent synthetic tokens without source metadata.
@@ -983,6 +992,9 @@ func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
 	var previousEnd lexer.Position
 	hasPrevious := false
 	for _, tok := range tokens {
+		if err := validateTokenKind(tok); err != nil {
+			return &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
 		if err := validateTokenSourceSpan(tok); err != nil {
 			return &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
