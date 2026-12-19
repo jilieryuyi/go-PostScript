@@ -14,7 +14,7 @@ Prevent float64 rounding from rejecting valid decimal strings near the signed in
 - [x] Add boundary tests for fractional strings near MaxInt64 and MinInt64, plus out-of-range values.
 - [x] Assert rejected conversions preserve the original operand.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...` when an execution environment is available; never claim unrun tests passed.
-- [ ] Record CI run IDs and actual outcomes. CI failures do not block independent work.
+- [x] Record current CI run IDs and observed states; append final outcomes when runs complete. CI failures do not block independent work.
 
 ## Implementation record
 - Added `parseDecimalInteger`, which validates decimal syntax and uses `big.Rat` / `big.Int` to truncate toward zero without float64 rounding.
@@ -22,7 +22,7 @@ Prevent float64 rounding from rejecting valid decimal strings near the signed in
 - Added successful MaxInt64/MinInt64 fractional-boundary cases and rejected out-of-range decimal cases to the existing conversion test group.
 - Added rejected-conversion stack-preservation coverage through the existing shared failure table.
 - Local gofmt and Go tests have not been executed through this GitHub connection; no pass is claimed.
-- CI result pending.
+- Go CI Run `50420702667` and Runner Diagnostic Run `50420702742` are queued for code/test commit `6bd206a`; no test result is available yet. Increment 536's Go CI Run `50420417527` failed with an empty job-step list (`steps=[]`), so no Go test result or root cause was exposed.
 
 ## Validation policy
 Only commands actually executed may be marked passed. Keep tests grouped in `vm/vm_test.go`; do not create a separate test file for this operator.
