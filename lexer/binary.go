@@ -297,7 +297,7 @@ func (l *Lexer) advanceOpaque(n int) {
 			}
 			l.line++
 			l.col = 1
-		case '\n', '\f':
+		case '\n':
 			l.line++
 			l.col = 1
 		default:
