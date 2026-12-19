@@ -1551,3 +1551,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Plan archived at `docs/plans/2026-12-19-bos-multi-root-late-failure-fuzz-increment-704.md`.
 - Test commit: `08d90dcffc6cea49c92e9ff61ef4a3b99582ac25`.
 - CI: review pending.
+
+
+## Increment 705 — Homogeneous numeric array late-element failure fuzz
+- [x] Added bounded `FuzzParserHomogeneousArrayLateElementFailureAtomicity` to `parser/parser_test.go`.
+- [x] Covers variable-length numeric prefixes followed by invalid nil/string/bool/byte-slice elements.
+- [x] Checks positioned errors, zero Node, cursor/depth stability, repeated error consistency, and snapshot immutability.
+- [x] Valid counterpart checks numeric children, source spans, and cursor advancement.
+- [x] No production changes and no new test file.
+- [ ] Formatting, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- [x] Plan archived at `docs/plans/2026-12-19-homogeneous-array-late-element-failure-increment-705.md`.
+- Test commit: `43038daaf82489b726e9c13d2204f7775dcf803a`.
