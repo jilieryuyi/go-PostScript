@@ -4199,3 +4199,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert exact first-EOF diagnostic location, no Resolver callbacks, unchanged parser state, and cached error stability.
 - [x] Keep tests in `parser/parser_test.go`; no new file or production change.
 - [ ] Obtain actual Go test/CI execution result.
+
+
+### 2026-12-20 — Increment 1082: Source metadata versus payload precedence
+- [x] Inspect source span/coordinate and atom payload validation order.
+- [x] Archive `docs/plans/2026-12-20-parser-source-metadata-payload-precedence-increment-1082.md` before test edits.
+- [x] Add conflicting-fault tests for negative span, partial start coordinates, and partial end coordinates paired with malformed integer payloads.
+- [x] Assert metadata diagnostics win, with exact positions, no Resolver callbacks, unchanged parser state, and cached error stability.
+- [x] Keep tests in `parser/parser_test.go`; no new test file or production change.
+- [ ] Obtain actual Go test/CI execution result.
