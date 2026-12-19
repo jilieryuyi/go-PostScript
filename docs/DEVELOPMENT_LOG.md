@@ -6495,3 +6495,15 @@
 - 计划：`docs/plans/2026-12-19-parser-bos-homogeneous-array-value-fidelity-increment-714.md`。
 - 测试提交：`d4fd85125a1411ac840d32fe84be5d604847f791`。
 - gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Parser BOS materialized token metadata increment 715
+
+- 审查现有 BOS 源跨度专项测试，在既有任意 Token 流 Fuzz 中补充通用断言，避免重复新增测试。
+- 每个递归物化的 BOS AST 节点，其 Token.Start/End 必须与 BOS 根 Token 的源跨度完全一致。
+- 每个物化节点的 Token.Text 必须等于对应 BinaryObject.Value 的格式化文本。
+- 保留既有递归对象映射、Value、Token Kind、Executable、共享引用和循环引用校验。
+- 无生产代码改动，无新增测试文件。
+- 计划：`docs/plans/2026-12-19-parser-bos-materialized-token-metadata-increment-715.md`。
+- 测试提交：`fa126f5af2c1d99fb6f9697ae908f9859472e9f4`。
+- gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
