@@ -7446,3 +7446,8 @@ Updated only the existing Parser fuzz test file. The delimiter-boundary matrix n
 ## 2026-12-19 — Increment 958
 
 Removed the now-unused `failingRootIndex` variable from `FuzzParserNestedUnknownTokenKindRollback` after the expected cursor was corrected to zero for preflight rejection. CI #2519 no longer reported the earlier nested-composite Parser fixture failures but did identify this Vet error and continued Lexer failures/coverage gaps. Commit: `298f917`; CI pending.
+
+
+## 2026-12-19 — Increment 958 validation update
+
+CI for `2c19cd6` found a compile-time unused local in the adjacent `FuzzParserNestedUnknownTokenKindRollback` helper; this was removed in the separately archived Increment 959 (commit `298f917`). Runner Diagnostic #2521 for the cleanup commit remains in progress. Go CI #2907 failed, but its job-log endpoint returned BlobNotFound, so the failure details are unavailable and are not guessed. Increment 958's targeted EOF corrections are committed; final validation awaits #2521. Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-fixtures-increment-958.md`.
