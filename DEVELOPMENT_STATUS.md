@@ -2512,6 +2512,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Verifies empty array/procedure/dictionary nodes and mixed nested empty composites.
 - [x] Verifies innermost expected delimiter and exact EOF position across array, procedure, dictionary, and CRLF cases.
 - [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
-- [x] No push workflow runs returned for test commit `a2f8335`.
+- [x] Go CI #2669 and Runner Diagnostic #2283 failed for commit `a2f8335`; both jobs returned `steps: null` and `logs_url: null`, leaving the cause undiagnosed. CI failure does not block development.
 - Implementation complete; runtime validation pending.
 
