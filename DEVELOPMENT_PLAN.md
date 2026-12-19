@@ -5076,24 +5076,23 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ## Increment 1154 reconciliation
 - The extra test `TestNewPreservesNilAndNonNilZeroCapacityPayloadSlices` was removed in commit `75e2d383e1135f1262afd9fe1c9e6b79c3fe6ba9` after review found existing broader tests `TestNewPreservesNilEmptyAndZeroLengthPayloadSemantics`, `TestNewPreservesNilnessOfZeroCapacityPayloads`, and `TestCloneTokenValueNilAndZeroCapacityPayloads` already cover the same semantics. This supersedes the stale unchecked implementation items above; no duplicate regression remains.
 
-## Increment 1155 — Parser source-position helper boundary matrix
-- [x] Archive plan: `docs/plans/2026-12-20-parser-source-position-helper-matrix-increment-1155.md`.
-- [x] Add `TestParserSourcePositionHelperBoundaryMatrix` to existing `parser/parser_test.go`.
-- [x] Cover coordinate validation, same-line/multiline byte-coordinate deltas, the CRLF split-boundary exception, source-coordinate presence, and position ordering.
-- [ ] Run gofmt, focused/full tests, race, vet, and 100% Lexer/Parser coverage; execution pending.
-- [ ] Inspect CI completion and repair any code-level failure.
-- Test commit: `e7f6f553ea837615cb1318a6ad8f489cc829684a`.
-- Go CI run `50541959233`: pending, no runner execution evidence yet.
-- Runner Diagnostic run `50541959264`: queued, no execution evidence yet.
-
-
-## Increment 1155 correction
-- The added `TestParserSourcePositionHelperBoundaryMatrix` was removed in commit `c8ba1af5d49362f237151fae16055b714448ba9d` after checking the full existing `TestParserValidationHelperContracts` body; it already covers the same coordinate, delta, CRLF, predicate, and span contracts. Do not count Increment 1155 as new Parser coverage. The earlier CI run `50541959233` ended `cancelled`, not pending.
+## Increment 1155 — Parser helper-test audit correction
+- [x] The attempted TestParserSourcePositionHelperBoundaryMatrix was removed in commit c8ba1af5d49362f237151fae16055b714448ba9d.
+- [x] Confirmed existing TestParserValidationHelperContracts already covers the same coordinate, delta, CRLF, completeness, and ordering contracts; no new Parser coverage is attributed to 1155.
+- [ ] Runtime validation remains unverified. Go CI run 50541959233 was cancelled before job allocation; its diagnostic run remained queued.
 
 ## Increment 1156 — Lexer decimal-radix prefix classifier boundaries
-- [x] Archived plan: `docs/plans/2026-12-20-lexer-decimal-radix-prefix-increment-1156.md`.
-- [x] Added `TestHasDecimalRadixPrefixBoundaries` to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Archived plan: docs/plans/2026-12-20-lexer-decimal-radix-prefix-increment-1156.md.
+- [x] Added TestHasDecimalRadixPrefixBoundaries to existing lexer/lexer_test.go.
 - [x] Covered decimal prefixes, leading zeroes, empty/malformed suffixes, invalid radix candidates, signs, missing markers, non-decimal and Unicode prefixes.
-- [ ] Run gofmt, focused Lexer test, `go test ./...`, race, vet, and Lexer/Parser coverage; runner execution pending.
-- Test commit: `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`.
-- Go CI run `50542294870`: pending with no jobs allocated. Runner Diagnostic run `50542294853`: queued with job `155952632905` not started and no steps/logs.
+- [ ] gofmt, focused Lexer test, go test ./..., race, vet, and Lexer/Parser coverage remain unverified.
+- Test commit: 8c04d8af5ee559a431cdc8b064c87ffb6f9102c5.
+- Go CI run 50542294870: pending, zero jobs allocated. Runner Diagnostic 50542294853: queued, job 155952632905 has not started.
+
+## Increment 1157 — CI queue diagnosis and increment ledger reconciliation
+- [x] Archived plan before reconciliation: docs/plans/2026-12-20-ci-queue-and-ledger-reconciliation-increment-1157.md.
+- [x] Re-queried Go CI and Runner Diagnostic; both remain unstarted, with no test output or coverage artifact.
+- [x] Audited workflow definitions: Go CI supports workflow_dispatch, but available GitHub actions do not expose workflow dispatch. Retry tools only rerun failed/cancelled jobs; current Go CI has no allocated jobs to retry.
+- [x] Audited recent Parser depth, binary-array-range, nil-budget and Lexer radix-prefix cases; existing tests already cover the nearby branches, so no duplicate test was added.
+- [x] Corrected the 1155/1156 history so removed tests are not counted as coverage.
+- [ ] Runtime validation remains blocked on hosted-runner allocation; do not mark tests, race, vet, or 100% coverage passed.
