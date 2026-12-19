@@ -501,9 +501,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan archive: `docs/plans/2026-12-19-vm-whole-context-replacement-integrity-increment-564.md`.
 
 ### 2026-12-19 — Increment 565: panic-time execution state rollback
-- [x] Fix panic unwinding so operator panics trigger dictionary-scope rollback before the original panic is rethrown.
-- [x] Preserve deferred guard release and execution-stack cleanup.
+- [x] Ensure callback panics, converted by OperatorRegistry into operator errors, trigger dictionary-scope rollback.
+- [x] Preserve deferred guard release and execution-stack cleanup after operator errors.
 - [x] Add grouped regression coverage for panic propagation, dictionary stack restoration, guard release, and interpreter reuse.
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [x] Record CI outcome: Go CI runs `50428121078` / `50428137836` / `50428160668` and Runner Diagnostic runs `50428121063` / `50428137865` / `50428160674` failed; no job steps/logs were exposed and log retrieval returned `BlobNotFound`, so root cause and Go test result remain unknown.
 - Plan archive: `docs/plans/2026-12-19-vm-panic-state-rollback-increment-565.md`.
+
+### 2026-12-19 — Increment 566: budget admission and panic-test correction
+- [x] Correct Increment 565's regression expectation to match OperatorRegistry's panic-to-error contract and verify dictionary rollback on the resulting operator error.
+- [x] Add grouped coverage proving budget exhaustion prevents later program operators from running, even when a callback ignores a failed extra Tick.
+- [x] Keep regression tests grouped in `vm/vm_test.go`.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-budget-admission-and-panic-test-correction-increment-566.md`.
