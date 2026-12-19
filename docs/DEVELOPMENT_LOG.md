@@ -5140,3 +5140,16 @@
 - Go CI Run 50418915566 and Runner Diagnostic Run 50418915814 both failed; both jobs exposed empty step lists, so root cause remains unavailable. CI failure does not block further development.
 - Plan: docs/plans/2026-12-19-executeonly-execution-boundaries-increment-531.md.
 - Test commit: 6dcd9cdbd91de96bbfbdc317410190e22d20c5f7.
+
+
+## 2026-12-19 — Increment 532: dictionary access metadata and dictionary-stack boundaries
+- Added TestDictionaryAccessMetadataAndLiveDictionaryStackRestrictions to existing vm/vm_test.go.
+- Verified maxlength capacity metadata remains available for ReadOnly, ExecuteOnly, and NoAccess dictionaries, consistent with the existing array length metadata behavior.
+- Verified NoAccess dictionary content access is rejected and failed known preserves operands.
+- Reused existing begin access-matrix coverage for ReadWrite/ReadOnly acceptance and ExecuteOnly/NoAccess rejection.
+- Verified a dictionary already on the dictionary stack immediately rejects load after its access is tightened to ExecuteOnly or NoAccess; failed lookups preserve operands and stack identity.
+- Verified access escalation is rejected. No production changes and no new test files.
+- Local gofmt and Go tests were not executed through this environment; no pass is claimed.
+- Go CI Run 50419181706 and Runner Diagnostic Run 50419181830 both failed; both jobs exposed empty step lists, so root cause remains unavailable. CI failure does not block further development.
+- Plan: docs/plans/2026-12-19-dictionary-access-stack-boundaries-increment-532.md.
+- Test commit: edefad7db298d7c97747881e29fe54ac76848586.
