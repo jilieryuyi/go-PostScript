@@ -81,3 +81,9 @@ Parser fixtures reach the behavior under test with valid source spans; deliberat
 - Go CI #2986 on `80e132474cd23502ffae898cb12ef5c493ea7f3f`: Go formatting passed; full `go test` step failed; 100% Lexer/Parser coverage gate failed. Coverage reports uploaded. Race step was still running at last check.
 - Runner Diagnostic #2600 for the same SHA is queued. Job log retrieval currently returns a transient BlobNotFound/404, so exact failure names remain pending.
 - [ ] Triage current-HEAD test failures once Runner Diagnostic #2600 or Go CI logs become available.
+
+
+## Nested resolver path assertion follow-up
+
+- `f9ea3867`: corrected three ParseSource resolver tests to distinguish the BOS token wrapper, its top-level object array, and nested/shared array nodes. The expected resolver occurrence order and resolved-name attributes are unchanged; only the AST traversal depth in the assertions was corrected.
+- All changes remain in `parser/parser_test.go`.
