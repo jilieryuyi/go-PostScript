@@ -24162,13 +24162,13 @@ func FuzzParseSourceBOSOpaquePayloadLineEndingPositions(f *testing.F) {
 func FuzzParseSourceAdjacentBinaryTokensPreservePositions(f *testing.F) {
 	for _, seed := range [][]byte{
 		{},
-		{'\\r'},
-		{'\\n'},
-		{'\\r', '\\n'},
-		{'x', '\\r'},
-		{'x', '\\r', '\\n'},
-		{'\\r', 'x', '\\n'},
-		{0, 127, 128, 255, '\\r', '\\n'},
+		{'\r'},
+		{'\n'},
+		{'\r', '\n'},
+		{'x', '\r'},
+		{'x', '\r', '\n'},
+		{'\r', 'x', '\n'},
+		{0, 127, 128, 255, '\r', '\n'},
 	} {
 		f.Add(seed)
 	}
@@ -24200,13 +24200,13 @@ func FuzzParseSourceAdjacentBinaryTokensPreservePositions(f *testing.F) {
 			position := lexer.Position{Line: 1, Column: 1}
 			for i := 0; i < offset; i++ {
 				switch source[i] {
-				case '\\r':
-					if i+1 < offset && source[i+1] == '\\n' {
+				case '\r':
+					if i+1 < offset && source[i+1] == '\n' {
 						i++
 					}
 					position.Line++
 					position.Column = 1
-				case '\\n':
+				case '\n':
 					position.Line++
 					position.Column = 1
 				default:
