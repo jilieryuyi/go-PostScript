@@ -2329,3 +2329,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
 - [x] Record CI result; failures do not block development.
 - CI: Go CI #2626 and Runner Diagnostic #2240 failed for implementation commit `c3d52e49febeb9c18babe4e43aea0fbbb428f76d`; both job-step lists were empty and logs returned BlobNotFound. Root cause unknown; CI failure does not block development. Runtime validation pending.
+
+
+### Increment 792 — Mixed ASCII/BOS composite depth accounting
+- [x] Archive plan at `docs/plans/2026-12-19-parser-mixed-ascii-bos-depth-increment-792.md`.
+- [ ] Add bounded fuzz coverage to existing `parser/parser_test.go`; no new test file.
+- [ ] Exercise exact max-depth success and one-level-over failure for nested ASCII composites containing BOS array-reference chains.
+- [ ] Verify AST nesting/order, source position, cursor/depth restoration, no partial Program, and cached repeated errors.
+- [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
+- [ ] Record CI result; failures do not block development.
