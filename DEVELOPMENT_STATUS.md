@@ -4857,3 +4857,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Runner Diagnostic run `50531857185`（#2831）：queued；validation job `155919938979` 尚无 steps/logs。
 - 拉取 queued job 日志返回 `BlobNotFound`；没有实际测试输出，不能据此认定源码失败，也不能标记通过。
 - [ ] 等待 Runner 执行；focused/full tests、race、fuzz、coverage、vet 尚无通过证据。
+
+## Increment 1111 — 同一循环 BOS Payload 在不同 ASCII 深度复用
+- **状态：回归测试已提交；CI 执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-reused-cyclic-bos-different-enclosing-depth-increment-1111.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParseReusedCyclicBOSPayloadAcrossEnclosingDepths`。
+- [x] 两个 BOS Token 复用同一个循环 `BinaryObjectSequenceData` 指针；浅层上下文在 maxDepth=5 精确边界完成，较深上下文在 preflight 阶段失败。
+- [x] 验证 Resolver 只为第一个 Token 调用一次，第二次深度失败不触发回调；验证 nil Program、游标/深度回滚及缓存错误 identity。
+- [x] 无生产代码修改、无新增测试文件；测试提交 `34e25a219c9747291ddd2f069c26c6d237f69786`。
+- Go CI run `50532096962`（#3218）：pending，Jobs 列表为空。
+- [ ] 获取实际 Go 测试日志；当前不宣称测试通过。
