@@ -993,3 +993,5 @@
 - Rechecked Parser token traversal and binary materialization call paths against existing parser/parser_test.go integration/helper tests.
 - Did not add speculative tests or production changes: the actual coverage profile is unavailable, so static name-reference checks cannot identify reliable uncovered statements.
 - Go CI run 50542294870 remains pending without jobs; Runner Diagnostic 50542294853 remains queued without steps/logs. gofmt, full tests, race, vet and coverage remain unverified.
+
+- Follow-up validation attempt: the pending Go CI and queued diagnostic still target code commit `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`; later docs-only commits do not trigger the workflow path filters. No jobs/steps or coverage artifacts are available. Retried a local shallow clone of `main`, but DNS resolution for `github.com` failed; therefore no local gofmt/tests/race/vet/coverage command was run.
