@@ -8545,3 +8545,149 @@ func (r testSystemNameResolver) ResolveSystemName(index uint32) (string, bool) {
 	name, ok := r.names[index]
 	return name, ok
 }
+
+
+func TestLexBinaryObjectSequenceArrayReferenceGraph(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			// Record 0 references records 1-2. Records 1 and 2 share
+			// records 3-4. Record 4 points back to record 0, forming
+			// a cycle. References remain descriptors; decoding must
+			// not recursively walk the graph.
+			records := [][]byte{
+				bosObject(9, 2, 8, encoding.little),
+				bosObject(9, 2, 24, encoding.little),
+				bosObject(9, 2, 24, encoding.little),
+				bosObject(1, 0, 33, encoding.little),
+				bosObject(9, 1, 0, encoding.little),
+			}
+			payload := make([]byte, 0, len(records)*8)
+			for _, record := range records {
+				payload = append(payload, record...)
+			}
+			tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("decode array reference graph: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequence)
+			if len(seq.Objects) != len(records) {
+				t.Fatalf("decoded object count = %d, want %d", len(seq.Objects), len(records))
+			}
+			want := []BinaryArrayReference{
+				{Offset: 1, Length: 2},
+				{Offset: 3, Length: 2},
+				{Offset: 3, Length: 2},
+				{},
+				{Offset: 0, Length: 1},
+			}
+			for i, expected := range want {
+				if ref, ok := seq.Objects[i].Value.(BinaryArrayReference); ok {
+					if ref != expected {
+						t.Errorf("array reference %d = %#v, want %#v", i, ref, expected)
+					}
+				} else if i != 3 {
+					t.Errorf("object %d value = %#v, want array reference %#v", i, seq.Objects[i].Value, expected)
+				}
+			}
+			if seq.Objects[1].Value != seq.Objects[2].Value {
+				t.Errorf("shared target references differ: %#v vs %#v", seq.Objects[1].Value, seq.Objects[2].Value)
+			}
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceArraySelfReferenceAndOverlappingRanges(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("self reference", func(t *testing.T) {
+				record := bosObject(9, 1, 0, encoding.little)
+				tokens, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode self-referencing array: %v", err)
+				}
+				ref := tokens[0].Value.(*BinaryObjectSequence).Objects[0].Value.(BinaryArrayReference)
+				if ref != (BinaryArrayReference{Offset: 0, Length: 1}) {
+					t.Fatalf("self reference = %#v", ref)
+				}
+			})
+
+			t.Run("overlapping ranges", func(t *testing.T) {
+				records := [][]byte{
+					bosObject(9, 3, 8, encoding.little),  // records 1, 2, 3
+					bosObject(9, 2, 16, encoding.little), // records 2, 3
+					bosObject(1, 0, 2, encoding.little),
+					bosObject(1, 0, 3, encoding.little),
+				}
+				payload := make([]byte, 0, len(records)*8)
+				for _, record := range records {
+					payload = append(payload, record...)
+				}
+				tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode overlapping array ranges: %v", err)
+				}
+				objects := tokens[0].Value.(*BinaryObjectSequence).Objects
+				if got := objects[0].Value.(BinaryArrayReference); got != (BinaryArrayReference{Offset: 1, Length: 3}) {
+					t.Errorf("outer range = %#v", got)
+				}
+				if got := objects[1].Value.(BinaryArrayReference); got != (BinaryArrayReference{Offset: 2, Length: 2}) {
+					t.Errorf("overlapping range = %#v", got)
+				}
+			})
+		})
+	}
+}
+
+func TestLexBinaryObjectSequenceArrayReferenceCannotEnterStringData(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("starts in character data", func(t *testing.T) {
+				payload := bosObject(9, 1, 32, encoding.little)
+				payload = append(payload, bosObject(5, 4, 32, encoding.little)...)
+				payload = append(payload, []byte("data")...)
+				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "extends beyond the object-record region") {
+					t.Fatalf("Next() error = %v, want array reference outside object-record region", err)
+				}
+			})
+
+			t.Run("crosses record boundary into character data", func(t *testing.T) {
+				payload := bosObject(9, 2, 24, encoding.little)
+				payload = append(payload, bosObject(1, 0, 11, encoding.little)...)
+				payload = append(payload, bosObject(5, 4, 32, encoding.little)...)
+				payload = append(payload, []byte("data")...)
+				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "extends beyond the object-record region") {
+					t.Fatalf("Next() error = %v, want array range crossing record boundary", err)
+				}
+			})
+		})
+	}
+}
