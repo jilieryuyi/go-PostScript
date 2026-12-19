@@ -6776,3 +6776,10 @@ Added `FuzzParserEscapedNameByteRoundTrip` to the existing Parser module test fi
 
 Runtime validation has not been executed: gofmt, focused fuzzing, package/full tests, race, vet, and independent Lexer/Parser coverage remain pending. The push workflow lookup for implementation commit `0ff53d48ee898e9980e152e729fa9684fb84620c` returned no runs. No test pass or coverage percentage is claimed; this does not block the next increment.
 
+
+ 
+## 2026-12-19 — Increment 834: Opaque binary payload CRLF boundary fuzzing
+
+Added `FuzzLexerAdvanceOpaqueCRLFBoundarySplits` to the existing Lexer test module. The fuzz target tests every possible split point in arbitrary byte streams, including boundaries immediately before and after CR and LF. It verifies the intermediate byte offset, physical line/column, and pendingCR state, then consumes the remainder and compares the final state against an independent CRLF reference model. Seeds cover empty input, CRLF, mixed CR/LF sequences, and arbitrary binary bytes. No production code or new test file was added.
+
+Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain pending. The push workflow lookup for implementation commit `3c979284b7d5191c3bed0a07d188976dd6e690b5` returned no runs. No passing result or coverage percentage is claimed; infrastructure gaps do not block further development.
