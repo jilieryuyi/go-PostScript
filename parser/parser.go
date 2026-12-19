@@ -823,7 +823,7 @@ func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequenceData, start, 
 		}
 	}
 	if seq.TotalSize != 0 && (start != (lexer.Position{}) || end != (lexer.Position{})) {
-		if start.Offset < 0 || end.Offset < start.Offset || uint64(end.Offset-start.Offset) != uint64(seq.TotalSize)+1 {
+		if start.Offset < 0 || end.Offset < start.Offset || uint64(end.Offset-start.Offset) != uint64(seq.TotalSize) {
 			return fmt.Errorf("binary object sequence source span does not match declared total size %d", seq.TotalSize)
 		}
 	}
