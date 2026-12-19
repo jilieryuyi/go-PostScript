@@ -41103,3 +41103,77 @@ func TestNewKeepsAdjacentZeroLengthAnyCapacityViewsSeparateAcrossRootOrders(t *t
 		}
 	}
 }
+
+
+func TestNewKeepsAdjacentZeroLengthByteCapacityViewsSeparateAcrossRootOrders(t *testing.T) {
+	for _, order := range [][2]int{{0, 1}, {1, 0}} {
+		backing := []byte{'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'}
+		views := [2][]byte{backing[0:0:4], backing[4:4:8]}
+		tokens := make([]lexer.Token, 0, 3)
+		for _, root := range order {
+			tokens = append(tokens, lexer.Token{Kind: lexer.Null, Value: views[root]})
+		}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
+		p := New(tokens)
+
+		clones := [2][]byte{}
+		for i, root := range order {
+			cloned, ok := p.tokens[i].Value.([]byte)
+			if !ok {
+				t.Fatalf("order %v root %d payload = %T, want []byte", order, root, p.tokens[i].Value)
+			}
+			clones[root] = cloned
+		}
+		for i, cloned := range clones {
+			if len(cloned) != 0 || cap(cloned) != 4 {
+				t.Fatalf("order %v root %d len/cap = %d/%d, want 0/4",
+					order, i, len(cloned), cap(cloned))
+			}
+		}
+		a := clones[0][:cap(clones[0])]
+		b := clones[1][:cap(clones[1])]
+		if &a[0] == &b[0] {
+			t.Fatalf("order %v adjacent byte capacity ranges were incorrectly coalesced", order)
+		}
+		if &a[0] == &backing[0] || &b[0] == &backing[4] {
+			t.Fatalf("order %v cloned byte ranges still alias caller backing", order)
+		}
+		if string(a) != "abcd" || string(b) != "efgh" {
+			t.Fatalf("order %v capacity-tail bytes = %q/%q, want abcd/efgh", order, a, b)
+		}
+		a[3] = 'X'
+		if b[0] != 'e' || backing[3] != 'd' {
+			t.Fatalf("order %v first byte range mutation crossed boundary or leaked", order)
+		}
+		b[0] = 'Y'
+		if a[3] != 'X' || backing[4] != 'e' {
+			t.Fatalf("order %v second byte range mutation crossed boundary or leaked", order)
+		}
+
+		overlapBacking := []byte("abcXYZ")
+		left := overlapBacking[0:0:4]
+		right := overlapBacking[3:3:6]
+		overlapTokens := []lexer.Token{
+			{Kind: lexer.Null, Value: left},
+			{Kind: lexer.Null, Value: right},
+			{Kind: lexer.EOF},
+		}
+		if order[0] == 1 {
+			overlapTokens[0], overlapTokens[1] = overlapTokens[1], overlapTokens[0]
+		}
+		overlapParser := New(overlapTokens)
+		clonedLeft, clonedRight := overlapParser.tokens[0].Value.([]byte), overlapParser.tokens[1].Value.([]byte)
+		if order[0] == 1 {
+			clonedLeft, clonedRight = clonedRight, clonedLeft
+		}
+		leftFull := clonedLeft[:cap(clonedLeft)]
+		rightFull := clonedRight[:cap(clonedRight)]
+		if &leftFull[3] != &rightFull[0] {
+			t.Fatalf("order %v genuine overlapping byte ranges lost shared backing", order)
+		}
+		leftFull[3] = '!'
+		if rightFull[0] != '!' || overlapBacking[3] != 'X' {
+			t.Fatalf("order %v overlapping byte clone mutation was not isolated", order)
+		}
+	}
+}
