@@ -1162,3 +1162,11 @@
 - Code commit: `35c260111a1b87662a52808f590e2bdd4801ab25`.
 - Local formatting and tests have not been run; no test pass is claimed.
 - Go CI run `50548037833` is pending for this commit. Prior run `50547917639` remains pending with zero jobs.
+
+## Increment 1184 — ExecutionStack.Clear idempotence and reuse
+- Archived the increment plan before editing tests.
+- Extended the existing VM execution-stack lifecycle test with a partially-filled composite object, verified Clear zeros all backing-capacity slots, and covered repeated Clear plus capacity-preserving Push/Pop reuse.
+- Kept the change in `vm/vm_test.go`; no production code change and no new test file.
+- Code commit: `d377932eb6f9b3cc4b4cfe093d7962dfd756b00d`.
+- Local formatting and Go tests have not been executed; no pass is claimed.
+- Go CI run `50548179767` is pending. The previous Increment 1183 run `50548037833` was cancelled with no jobs; runner logs are unavailable.
