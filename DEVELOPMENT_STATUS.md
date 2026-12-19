@@ -5059,3 +5059,16 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 执行 gofmt、Parser 定向测试及全量测试；当前无实际执行结果，不标记通过。
 - [ ] 复查 Increment 1125 CI / Runner Diagnostic。
 - 测试提交：`b6cfa762662f1de9ee6b06f6d9c00c1daadaaed9`。
+
+
+## Increment 1127 — ASCII Resolver 回调期间的 Token 快照隔离
+- **状态：回归测试已提交；执行验证和 CI 待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-ascii-resolver-token-snapshot-increment-1127.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParserResolverMutationOfCallerTokensDoesNotChangeActiveSnapshot`。
+- [x] Resolver 处理第一个 ASCII EncodedName 时，修改调用方 Token 切片中的后续 Token kind/text/value。
+- [x] 验证当前 Parse 仍读取构造 Parser 时的整数 Token 与原始 source span；调用方切片确实发生修改。
+- [x] 验证 Resolver 只调用一次，重复 Parse 返回缓存 Program。
+- [x] 无新增测试文件，无生产代码修改。
+- [ ] 执行 gofmt、Parser 定向测试及全量 Go 测试；当前无执行结果，不标记通过。
+- [ ] 检查本轮 Go CI / Runner Diagnostic jobs 与日志。
+- 测试提交：`efc6a90cac7fbf93defb2213401eaa23c61dd43b`。
