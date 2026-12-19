@@ -1438,3 +1438,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
 - [x] Push-workflow lookup for test commit `6b63484cd83b119775e3279feaa8648b17fd8467` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-four-node-cycle-increment-696.md`.
+
+
+### Increment 696 follow-up — nested wrapper assertion correction
+- [x] Corrected B/C/D branch checks to traverse the intermediate P/Q/R array before validating Y/Z/W cycle entry.
+- [x] Applied the same nested-shape assertions to root traversal and alternate branch entry checks.
+- [ ] Go formatting and test execution remain pending.
+- [x] Initial CI runs failed with unavailable job-step/log metadata; follow-up correction commit has no reported workflow runs.
+- Correction commit: `11ca32ce7c69bb1f32ed4c5bf0c53fa40dee22b2`.
