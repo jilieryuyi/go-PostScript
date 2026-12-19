@@ -548,3 +548,11 @@ undefinedundefinedundefined
 - Covers BOS materialization failures nested within two to six heterogeneous Array, Procedure, and Dictionary wrappers.
 - Verifies diagnostic-position/rollback-cursor independence, no partial Program, complete depth unwind, and cached error stability.
 - Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
+
+
+### Increment 773 — BOS and ordinary-token interleaving consistency
+
+- Added `FuzzParserBOSOrdinaryTokenInterleaving` to `parser/parser_test.go`.
+- Covers multiple valid BOS objects interleaved with ordinary operands before a malformed BOS sequence, plus an unreachable trailing operand.
+- Verifies successful-prefix cursor advancement, failing-token cursor preservation, exact diagnostic position, no partial Program, and cached error stability.
+- Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
