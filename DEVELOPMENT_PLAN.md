@@ -5538,3 +5538,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep unrelated Object/VM failures from the old SHA out of current-main defect scope.
 - [ ] Obtain fresh current-SHA test output and Lexer/Parser coverprofiles; resume evidence-based coverage work.
 - Status: source fixes confirmed present, but fresh compilation and test execution remain unverified.
+
+
+### 2026-12-20 — Increment 1207: current-source CI allocation and module test-layout audit
+- [x] Archive `docs/plans/2026-12-20-current-source-ci-and-test-layout-audit-increment-1207.md`.
+- [x] Refresh main and CI #3301: current main is `5b57758b165abef9e9abe7ddc35f451ca0e66cac`; Go CI #3301 still targets Go-source SHA `8a9175c6f479dbc7e942141ac57b1963eddcae8e`, Pending, zero jobs/artifacts.
+- [x] Confirm 12 commits after the CI target are documentation-only; no Go source or workflow changes were introduced after the tested source snapshot.
+- [x] Confirm Lexer and Parser each retain one consolidated test file (`lexer/lexer_test.go`, `parser/parser_test.go`); `go.mod` and CI both target Go 1.22.
+- [x] Reconcile queue: 56 queued runs, none in progress; available GitHub actions do not expose workflow dispatch.
+- [ ] Obtain fresh test/coverage logs and address only current-source failures or uncovered statements.
+- Status: source snapshot and test-file organization verified; execution and 100.0% coverage remain unverified.
