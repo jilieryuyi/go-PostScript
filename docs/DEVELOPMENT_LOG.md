@@ -5331,3 +5331,13 @@
 - Local gofmt and Go tests have not been executed through the current GitHub connection; no pass is claimed. CI outcome pending.
 - Plan: `docs/plans/2026-12-19-vm-executable-string-snapshot-isolation-increment-582.md`.
 - CI runs `50430741925` (Go CI) and `50430741727` (Runner Diagnostic) both failed with `steps=null` and `logs_url=null`; no test output or actionable root cause is available. Local Go tests remain unexecuted; no pass is claimed.
+
+## Increment 583 — exec string expansion capacity atomicity
+- [x] Added `TestExecStringExpansionCapacityFailureIsAtomic` to the existing `vm/vm_test.go`.
+- [x] A valid three-object executable string exceeds the two-slot execution-stack capacity after the initial `exec` program is accepted.
+- [x] Verified `ErrStackOverflow`, no partial scheduled prefix, preservation of the original source-string operand and bytes, and execution-guard release.
+- [x] No production changes and no additional test file.
+- [ ] Local gofmt, `go test ./vm`, `go test ./...`, and `go test -race ./vm` remain unexecuted; no pass is claimed.
+- [ ] CI pending: commit status reports `state=pending`, `total_count=0`; no workflow runs were visible at check time.
+- Plan: `docs/plans/2026-12-19-vm-exec-string-stack-capacity-atomicity-increment-583.md`.
+- Test commit: `019e3c5b77e4520da8d9e7a2dd5dddd83629572d`.
