@@ -2671,3 +2671,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 854: malformed BOS across three ASCII composite frames
+- [x] Plan archived before implementation: `docs/plans/2026-12-19-parser-deep-array-dictionary-array-bos-increment-854.md`.
+- [x] Added a source-level regression in the existing Parser test file.
+- [x] Covers outer array → dictionary → inner array → malformed BOS and verifies that no partial Program escapes and the error points to the inner BOS envelope.
+- [ ] Runtime formatting, focused/full tests, race, vet, and coverage remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
