@@ -24,7 +24,7 @@ Combine nested mutual-cycle materialization, two roots reaching a shared graph a
 - [x] Asserted exact depth 7 succeeds and depth 6 fails before Resolver callbacks.
 - [x] Asserted failed Parse returns nil Program, caches the error, and leaves parser at pos 0/depth 0.
 - [x] Test is in existing `parser/parser_test.go`; no extra test file or production changes.
-- [x] At workflow lookup, no push workflow runs were associated with test commit `eb5ba17c1945e471c72203be643c643a450d82ce`; no CI result is available yet. CI does not block progress.
+- [x] Go CI run #2811 and Runner Diagnostic run #2425 failed; both jobs returned `steps=null` and no logs URL, so root cause is unknown. CI failure does not block progress.
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 
 ## Validation
