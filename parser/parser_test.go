@@ -34670,3 +34670,72 @@ func TestParsePreservesFormFeedCommentsAcrossMixedCompositeNesting(t *testing.T)
 		t.Errorf("trailing root = %#v, want integer 3 from token 9", trailing)
 	}
 }
+
+
+// TestParsePreservesFormFeedAndMixedNewlinePositionsInNestedComposites checks
+// Form Feed comment termination together with CRLF and bare-CR line tracking.
+func TestParsePreservesFormFeedAndMixedNewlinePositionsInNestedComposites(t *testing.T) {
+	source := "[\r\n{1% comment\f2\r\n3}]\r4"
+	tokens, err := lexer.New([]byte(source)).All()
+	if err != nil {
+		t.Fatalf("Lexer.All() error = %v", err)
+	}
+
+	want := []struct {
+		kind       lexer.Kind
+		text       string
+		start, end lexer.Position
+	}{
+		{lexer.ArrayStart, "[", lexer.Position{Offset: 0, Line: 1, Column: 1}, lexer.Position{Offset: 1, Line: 1, Column: 2}},
+		{lexer.ProcedureStart, "{", lexer.Position{Offset: 3, Line: 2, Column: 1}, lexer.Position{Offset: 4, Line: 2, Column: 2}},
+		{lexer.Integer, "1", lexer.Position{Offset: 4, Line: 2, Column: 2}, lexer.Position{Offset: 5, Line: 2, Column: 3}},
+		{lexer.Integer, "2", lexer.Position{Offset: 15, Line: 2, Column: 13}, lexer.Position{Offset: 16, Line: 2, Column: 14}},
+		{lexer.Integer, "3", lexer.Position{Offset: 18, Line: 3, Column: 1}, lexer.Position{Offset: 19, Line: 3, Column: 2}},
+		{lexer.ProcedureEnd, "}", lexer.Position{Offset: 19, Line: 3, Column: 2}, lexer.Position{Offset: 20, Line: 3, Column: 3}},
+		{lexer.ArrayEnd, "]", lexer.Position{Offset: 20, Line: 3, Column: 3}, lexer.Position{Offset: 21, Line: 3, Column: 4}},
+		{lexer.Integer, "4", lexer.Position{Offset: 22, Line: 4, Column: 1}, lexer.Position{Offset: 23, Line: 4, Column: 2}},
+		{lexer.EOF, "", lexer.Position{Offset: 23, Line: 4, Column: 2}, lexer.Position{Offset: 23, Line: 4, Column: 2}},
+	}
+	if len(tokens) != len(want) {
+		t.Fatalf("Lexer.All() returned %d tokens, want %d: %#v", len(tokens), len(want), tokens)
+	}
+	for i, expected := range want {
+		got := tokens[i]
+		if got.Kind != expected.kind || got.Text != expected.text ||
+			got.Start != expected.start || got.End != expected.end {
+			t.Errorf("token %d = (%s, %q, %+v..%+v), want (%s, %q, %+v..%+v)",
+				i, got.Kind, got.Text, got.Start, got.End,
+				expected.kind, expected.text, expected.start, expected.end)
+		}
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parser rejected nested mixed-newline source: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("program = %#v, want Array and trailing integer roots", program)
+	}
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || array.Token != tokens[0] || len(array.Children) != 1 {
+		t.Fatalf("Array root = %#v, want one Procedure child", array)
+	}
+	procedure := array.Children[0]
+	if procedure.Kind != ProcedureNode || !procedure.Executable ||
+		procedure.Token != tokens[1] || len(procedure.Children) != 3 {
+		t.Fatalf("Array child = %#v, want executable Procedure with three operands", procedure)
+	}
+	for i, value := range []int64{1, 2, 3} {
+		child := procedure.Children[i]
+		if child.Kind != AtomNode || child.Token != tokens[i+2] ||
+			child.Token.Kind != lexer.Integer || child.Token.Value != value {
+			t.Errorf("Procedure operand %d = %#v, want integer %d from token %d",
+				i, child, value, i+2)
+		}
+	}
+	trailing := program.Nodes[1]
+	if trailing.Kind != AtomNode || trailing.Token != tokens[7] ||
+		trailing.Token.Kind != lexer.Integer || trailing.Token.Value != int64(4) {
+		t.Errorf("trailing root = %#v, want integer 4 from token 7", trailing)
+	}
+}
