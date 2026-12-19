@@ -373,14 +373,15 @@ func TestLexAllWhitespaceAndCommentLineEndings(t *testing.T) {
 	// Comment termination remains consistent for all four PostScript line
 	// endings, and a comment at EOF does not manufacture an extra token.
 	for _, tt := range []struct {
-		name string
-		end  string
-		line int
+		name   string
+		end    string
+		line   int
+		column int
 	}{
-		{name: "LF", end: "\n", line: 2},
-		{name: "CR", end: "\r", line: 2},
-		{name: "CRLF", end: "\r\n", line: 2},
-		{name: "Form Feed", end: "\f", line: 1},
+		{name: "LF", end: "\n", line: 2, column: 1},
+		{name: "CR", end: "\r", line: 2, column: 1},
+		{name: "CRLF", end: "\r\n", line: 2, column: 1},
+		{name: "Form Feed", end: "\f", line: 1, column: 11},
 	} {
 		t.Run("comment/"+tt.name, func(t *testing.T) {
 			source := []byte("% ignored" + tt.end + "42")
@@ -392,7 +393,7 @@ func TestLexAllWhitespaceAndCommentLineEndings(t *testing.T) {
 				t.Fatalf("tokens = %#v, want integer 42 and EOF", tokens)
 			}
 			wantOffset := len("% ignored" + tt.end)
-			if got, want := tokens[0].Start, (Position{Offset: wantOffset, Line: tt.line, Column: 1}); got != want {
+			if got, want := tokens[0].Start, (Position{Offset: wantOffset, Line: tt.line, Column: tt.column}); got != want {
 				t.Errorf("post-comment token start = %+v, want %+v", got, want)
 			}
 		})
