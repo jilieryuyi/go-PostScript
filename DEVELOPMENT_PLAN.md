@@ -2642,3 +2642,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `11b3c10`; no runs were returned. No CI failure is inferred.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 822 — mixed nested composites and depth boundaries
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-mixed-nesting-depth-increment-822.md`.
+- [x] Added `TestParseMixedNestedCompositeDepthBoundaries` to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies array → procedure → dictionary → array nesting succeeds at the exact configured depth and preserves child structure/order.
+- [x] Verifies one additional nesting level fails at the rejected opener with the maximum-depth diagnostic.
+- [x] Verifies a mismatched closer inside the nested array reports the closer's exact source position.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `73f8115`; no runs were returned. No CI failure is inferred.
+- Implementation complete; runtime validation pending.
+
