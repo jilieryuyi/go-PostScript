@@ -5615,3 +5615,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Go CI run `50547917639` is pending for the corrected commit. The intermediate run for the first assertion draft was cancelled before execution.
 - Plan: `docs/plans/2026-12-20-execution-stack-pop-release-increment-1182.md`.
 - Status: implementation complete; runtime/CI validation pending.
+
+## Increment 1183 — ExecutionStack.Pop composite ownership
+- Extended the existing consolidated VM reference-release test with a composite procedure object carrying Identity and Children references.
+- Asserted the returned Pop value retains the composite payload and all backing-array capacity slots are cleared.
+- No production code change; no new test file.
+- Code commit: `35c260111a1b87662a52808f590e2bdd4801ab25`.
+- Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed.
+- Go CI run `50548037833` is pending for this commit. Previous Increment 1182 run `50547917639` remains pending with zero jobs; no validation pass is claimed.
+- Plan: `docs/plans/2026-12-20-execution-stack-pop-composite-ownership-increment-1183.md`.
+- Status: implementation complete; runtime/CI validation pending.
