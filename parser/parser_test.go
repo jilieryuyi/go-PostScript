@@ -37864,3 +37864,79 @@ func TestBOSSharedBranchesRepeatedIndexMissThenHit(t *testing.T) {
 		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
 	}
 }
+
+// TestParseSharedBOSTargetDifferentDepthMissThenHit verifies that reaching
+// one shared encoded-name target through paths of different depths still
+// invokes the Resolver independently for each materialized occurrence.
+func TestParseSharedBOSTargetDifferentDepthMissThenHit(t *testing.T) {
+	const index uint32 = 871
+	position := lexer.Position{Offset: 317, Line: 21, Column: 4}
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: index, Literal: true}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		calls = append(calls, got)
+		switch len(calls) {
+		case 1:
+			return "ignored-shallow-candidate", false
+		case 2:
+			return "resolved-deep-occurrence", true
+		default:
+			t.Fatalf("unexpected Resolver call %d for index %d", len(calls), got)
+			return "", false
+		}
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("Program = %#v, want BOS wrapper with two top-level roots", program)
+	}
+	if want := []uint32{index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want shallow-then-deep same-index calls %v", calls, want)
+	}
+
+	shallowRoot, deepRoot := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+	if shallowRoot.Kind != ArrayNode || len(shallowRoot.Children) != 1 {
+		t.Fatalf("shallow root = %#v, want one shared-target child", shallowRoot)
+	}
+	if deepRoot.Kind != ArrayNode || len(deepRoot.Children) != 1 ||
+		deepRoot.Children[0].Kind != ArrayNode || len(deepRoot.Children[0].Children) != 1 {
+		t.Fatalf("deep root = %#v, want wrapper -> shared-target path", deepRoot)
+	}
+	shallowName := shallowRoot.Children[0].Children[0]
+	deepName := deepRoot.Children[0].Children[0].Children[0]
+	encoded, ok := shallowName.Token.Value.(lexer.EncodedSystemName)
+	if shallowName.Token.Kind != lexer.EncodedName || !ok ||
+		encoded.Index != index || !encoded.Literal || shallowName.Executable {
+		t.Errorf("shallow miss = %#v, want original non-executable literal EncodedName index %d", shallowName, index)
+	}
+	if deepName.Token.Kind != lexer.LiteralName ||
+		deepName.Token.Value != "resolved-deep-occurrence" || deepName.Executable {
+		t.Errorf("deep hit = %#v, want resolved non-executable LiteralName", deepName)
+	}
+	if p.pos != 2 || p.depth != 0 {
+		t.Errorf("Parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
+	}
+	if want := []uint32{index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
+	}
+}
