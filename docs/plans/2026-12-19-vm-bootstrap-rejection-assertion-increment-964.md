@@ -23,10 +23,10 @@
 
 ## Implementation
 
-- Test-only change committed as `efc6446` (`test(vm): preserve empty dictionary stack snapshot`).
+- The initial patch `efc6446` matched an earlier identical expression and failed `gofmt`; corrected the target to the intended test function in `c3017af` (`test(vm): scope empty stack snapshot fix`).
 - The snapshot now allocates a non-nil empty copy only when the original stack slice is non-nil, retaining nil/empty distinction while detecting appended entries.
 - No production code changed and no new test file added.
-- Fresh CI pending.
+- Fresh CI for the corrected target pending; the earlier formatting failure is superseded by `c3017af`.
 
 ## Acceptance
 
