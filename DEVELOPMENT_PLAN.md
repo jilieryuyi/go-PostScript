@@ -490,3 +490,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-interpreter-pinned-execution-guard-increment-563.md`.
+
+### 2026-12-19 — Increment 564: whole-context replacement integrity
+- [x] Add a shared logical identity token to ExecutionContext; shallow copies preserve identity, newly created contexts do not.
+- [x] Pin and validate context identity in Interpreter construction and Execute admission.
+- [x] Detect and restore callback-time whole-context replacement; return a dedicated integrity error.
+- [x] Add grouped regression coverage for whole-context replacement, nested admission rejection, cleanup, and reuse.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-whole-context-replacement-integrity-increment-564.md`.
