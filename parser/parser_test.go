@@ -37940,3 +37940,70 @@ func TestParseSharedBOSTargetDifferentDepthMissThenHit(t *testing.T) {
 		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
 	}
 }
+
+// TestParseSharedBOSTargetDifferentDepthResolverPanicRollsBackProgram verifies
+// a deeper repeated expansion cannot publish a Program after the shallow
+// occurrence of the same shared target has already resolved successfully.
+func TestParseSharedBOSTargetDifferentDepthResolverPanicRollsBackProgram(t *testing.T) {
+	const index uint32 = 872
+	panicValue := &struct{ reason string }{reason: "deep shared BOS occurrence failed"}
+	position := lexer.Position{Offset: 329, Line: 22, Column: 7}
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 2,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: index, Literal: true}},
+		},
+	}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		calls = append(calls, got)
+		if got != index {
+			t.Fatalf("Resolver index = %d, want %d", got, index)
+		}
+		if len(calls) == 1 {
+			return "resolved-shallow-occurrence", true
+		}
+		if len(calls) == 2 {
+			panic(panicValue)
+		}
+		t.Fatalf("unexpected Resolver invocation %d", len(calls))
+		return "", false
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: sequence, Start: position, End: position},
+		{Kind: lexer.EOF, Start: position, End: position},
+	}, resolver)
+
+	program, err := p.Parse()
+	panicErr, ok := err.(*ResolverPanicError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *ResolverPanicError", program, err, err)
+	}
+	if panicErr.Value != panicValue {
+		t.Fatalf("ResolverPanicError.Value = %#v, want original panic payload %#v", panicErr.Value, panicValue)
+	}
+	if want := []uint32{index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want shallow success then deep panic %v", calls, want)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("Parser state after in-token BOS panic = pos %d depth %d, want token boundary 0/0", p.pos, p.depth)
+	}
+
+	// The successful first callback is an external side effect, but the
+	// partial AST is never published and the panic error is cached by identity.
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p",
+			cachedProgram, cachedErr, err)
+	}
+	if want := []uint32{index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Errorf("Parser state after cached failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+	}
+}
