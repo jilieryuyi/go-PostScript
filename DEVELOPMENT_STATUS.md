@@ -1156,3 +1156,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-19-lexer-forward-progress-fuzz-increment-661.md`.
 
 - GitHub Actions: Go CI (run 2463) and Runner Diagnostic (run 2077) failed for test commit `124c2b9a3186ba5c8c2700d8ab5adbe696c47946`; logs returned 404 and cause is unconfirmed. No pass is claimed.
+
+
+## Increment 662 — Parser public API end-to-end parity fuzzing
+- [x] Added `FuzzParseSourcePublicAPIParity` in `parser/parser_test.go`.
+- [x] Bounded fuzz input to 512 bytes.
+- [x] Compared `ParseSource` with explicit Lexer → Parser calls.
+- [x] Checked lexical-error preservation, SyntaxError consistency, nil-on-failure behavior, successful AST equality, AST node/token kinds, and depth.
+- [x] Centralized tests; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-public-api-parity-fuzz-increment-662.md`.
