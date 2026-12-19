@@ -4281,3 +4281,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run focused Parser tests and `go test ./...` when a runner is available.
 - [ ] Inspect Go CI and Runner Diagnostic jobs/logs; repair only confirmed failures.
 - [ ] Record observed test/CI results; no pass is claimed while jobs remain queued.
+
+
+### 2026-12-20 — Increment 1090: BOS node-budget rollback on Resolver panic
+- [x] Inspect Resolver panic normalization and BOS root-transaction behavior.
+- [x] Confirm missing case: Resolver panic after partial sibling expansion.
+- [x] Archive the incremental plan before source/test changes.
+- [x] Add a grouped regression test adjacent to existing BOS budget rollback tests in `parser/parser_test.go`.
+- [x] Assert `*ResolverPanicError`, original panic value, exact node-budget rollback, and caller-owned path mark preservation.
+- [x] Retry an independent valid root with the restored budget/path and assert successful materialization.
+- [x] Keep the change test-only; no new test file or production code changes.
+- [ ] Run focused Parser tests and `go test ./...` when a runner is available.
+- [ ] Inspect Go CI and Runner Diagnostic jobs/logs; record actual results and repair confirmed failures.
+- Test commit: `e2d4e968380b8cf28637e25b2ccca1b3cdff0407`.
+- [ ] No passing test result is claimed until execution evidence is available.
