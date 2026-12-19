@@ -5605,3 +5605,13 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ### Increment 1181 CI follow-up
 - Go CI run `50547709793` targets the VM test commit and is pending with zero jobs; no runner output or test result exists yet.
 - Current main combined status is pending with zero status checks. CI is triggered but unexecuted, not passing.
+
+## Increment 1182 — ExecutionStack.Pop backing-slot cleanup
+- Added backing-array release coverage to the existing `TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences` in `vm/vm_test.go`.
+- After successful batch Pop operations, every capacity slot must equal the zero `object.Object`; comparison uses `reflect.DeepEqual` because Object contains slices.
+- No production code change; no extra test file.
+- Code commit: `39d94be443d930a6bbfaf8defc0b828ef2bf9936`.
+- Local formatting and tests have not been run.
+- Go CI run `50547917639` is pending for the corrected commit. The intermediate run for the first assertion draft was cancelled before execution.
+- Plan: `docs/plans/2026-12-20-execution-stack-pop-release-increment-1182.md`.
+- Status: implementation complete; runtime/CI validation pending.
