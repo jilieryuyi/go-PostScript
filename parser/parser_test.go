@@ -22439,6 +22439,13 @@ func (parserPanicError) Error() string {
 	panic("Error method must not be called while formatting ResolverPanicError")
 }
 
+func TestResolverPanicErrorNilReceiver(t *testing.T) {
+	var panicErr *ResolverPanicError
+	if got, want := panicErr.Error(), "parser: <nil resolver panic>"; got != want {
+		t.Fatalf("nil ResolverPanicError.Error() = %q, want %q", got, want)
+	}
+}
+
 // TestResolverPanicErrorFormattingDoesNotInvokePayloadMethods verifies error
 // reporting does not call arbitrary Stringer or error methods on panic values.
 func TestResolverPanicErrorFormattingDoesNotInvokePayloadMethods(t *testing.T) {
