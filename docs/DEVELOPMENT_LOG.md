@@ -6627,3 +6627,14 @@
 - 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
 - 计划：`docs/plans/2026-12-19-nested-delimiter-ownership-increment-726.md`。
 - gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Increment 727: valid closure permutations and outer EOF boundary
+
+- 新增表驱动合法闭合顺序测试，覆盖 Dictionary、Array、Procedure 多种交错嵌套。
+- 验证前置对象、复合对象、后续顶层对象的解析顺序，并精确检查 EOF Cursor 与 Depth。
+- 补充内层复合对象均已闭合、仅外层 Dictionary 缺少闭合符的 EOF 边界测试。
+- 重复触发 EOF 失败，检查错误消息/位置稳定、零值节点、入口 Cursor 回滚及 Depth 恢复。
+- 测试集中在 `parser/parser_test.go`，无生产代码修改、无新增测试文件。
+- 计划：`docs/plans/2026-12-19-valid-nested-closure-eof-increment-727.md`。
+- gofmt、focused test、Go tests、race、vet 尚未执行，不声明通过。

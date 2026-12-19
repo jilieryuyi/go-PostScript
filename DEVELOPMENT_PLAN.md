@@ -1791,3 +1791,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified caller-directed recovery to the following top-level object.
 - [x] Archived plan: `docs/plans/2026-12-19-nested-delimiter-ownership-increment-726.md`.
 - [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+
+
+### Increment 727 — valid closure permutations and outer EOF boundary
+
+- [x] Added legal Dictionary/Array/Procedure closure permutations.
+- [x] Verified prefix/composite/following-object order, exact EOF cursor, and depth restoration.
+- [x] Added outer Dictionary EOF failure after all nested children have closed.
+- [x] Verified repeated EOF diagnostics, zero partial node, rollback, and depth stability.
+- [x] Archived plan: `docs/plans/2026-12-19-valid-nested-closure-eof-increment-727.md`.
+- [ ] gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.

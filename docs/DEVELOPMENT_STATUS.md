@@ -6921,3 +6921,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
 - CI failures on prior increment recorded; independent development continues.
 - Plan: `docs/plans/2026-12-19-nested-delimiter-ownership-increment-726.md`.
+
+
+## Increment 727 — valid closure permutations and outer EOF boundary
+- [x] Added valid nested closure-order cases across Dictionary, Array, and Procedure.
+- [x] Verified subsequent top-level object and exact EOF cursor/depth.
+- [x] Verified outer Dictionary EOF error after all inner composites close, including repeated rollback stability.
+- [x] No production changes or new test files.
+- [ ] Formatting, focused/package/full tests, race, and vet remain unexecuted; no pass claimed.
+- CI failures from earlier run do not block independent development.
+- Plan: `docs/plans/2026-12-19-valid-nested-closure-eof-increment-727.md`.
