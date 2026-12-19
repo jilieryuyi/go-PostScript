@@ -15,7 +15,7 @@ Exercise the configured Parser nesting limit across mixed Array, Procedure, and 
 - [x] Add `TestParseMixedCompositeNestingLimitReportsDeepestOpeningAndRollsBack` to `parser/parser_test.go`.
 - [x] Review token indices and expected depth transitions for each fixture; three permutations exercise each composite kind at the over-limit nesting level.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, this plan, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md`.
-- [ ] Check CI metadata and record results without blocking development.
+- [x] Checked push CI: Go CI #2821 and Runner Diagnostic #2435 failed; both jobs returned `steps=null` and `logs_url=null`, so root cause is unknown. CI failure did not block progress.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a Go runtime is available.
 
 ## Validation constraints
