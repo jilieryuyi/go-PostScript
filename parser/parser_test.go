@@ -16398,7 +16398,7 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 			{3, 5, 6, "C", checkC},
 			{4, 3, 4, "X", assertFullX},
 			{5, 4, 5, "Y", assertFromY},
-			{6, 4, 5, "Z", assertFromZ},
+			{6, 3, 4, "Z", assertFromZ},
 			{7, 3, 4, "W", assertFromW},
 		}
 		if data[0]&1 != 0 {
@@ -16432,8 +16432,10 @@ func FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity(f *testing.F) {
 				depth = 6
 			case 4, 7:
 				depth = 4
-			case 5, 6:
+			case 5:
 				depth = 5
+			case 6:
+				depth = 4
 			}
 			node, err := binaryObjectNode(seq, index, path, 1, start, end, depth)
 			if err != nil {
