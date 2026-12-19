@@ -5728,7 +5728,7 @@ func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 			t.Fatalf("second snapshot aliases first snapshot: %#v", second)
 		}
 
-		view, err = root.Slice(1, 3)
+		view, err := root.Slice(1, 3)
 		if err != nil {
 			t.Fatal(err)
 		}
