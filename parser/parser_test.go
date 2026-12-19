@@ -1477,12 +1477,13 @@ func TestParseBinaryObjectSequenceSupportsSharedAndMutualArrayReferences(t *test
 			t.Fatalf("first referenced array = %#v", first)
 		}
 		second := first.Children[0]
-		if second.Kind != ArrayNode || len(second.Children) != 0 {
-			t.Fatalf("cycle-closing reference = %#v; want bounded leaf array", second)
+		if second.Kind != ArrayNode || len(second.Children) != 1 ||
+			second.Children[0].Kind != ArrayNode || len(second.Children[0].Children) != 0 {
+			t.Fatalf("mutual reference expansion = %#v; want a finite cycle-closing leaf", second)
 		}
-		ref, ok := second.Token.Value.(lexer.BinaryArrayReference)
+		ref, ok := second.Children[0].Token.Value.(lexer.BinaryArrayReference)
 		if !ok || ref.Offset != 0 || ref.Length != 1 {
-			t.Fatalf("cycle-closing reference metadata = %#v", second.Token.Value)
+			t.Fatalf("cycle-closing reference metadata = %#v", second.Children[0].Token.Value)
 		}
 	})
 }
@@ -1498,12 +1499,14 @@ func TestParseBinaryObjectSequenceRecursiveArrayReference(t *testing.T) {
 		t.Fatal(err)
 	}
 	root := program.Nodes[0]
-	if len(root.Children) != 1 || root.Children[0].Kind != ArrayNode || len(root.Children[0].Children) != 0 {
-		t.Fatalf("recursive array AST = %#v", root)
+	if len(root.Children) != 1 || root.Children[0].Kind != ArrayNode ||
+		len(root.Children[0].Children) != 1 || root.Children[0].Children[0].Kind != ArrayNode ||
+		len(root.Children[0].Children[0].Children) != 0 {
+		t.Fatalf("recursive array AST = %#v; want a reference-bearing cycle leaf", root)
 	}
-	ref, ok := root.Children[0].Token.Value.(lexer.BinaryArrayReference)
+	ref, ok := root.Children[0].Children[0].Token.Value.(lexer.BinaryArrayReference)
 	if !ok || ref.Offset != 0 || ref.Length != 1 {
-		t.Fatalf("recursive array reference = %#v", root.Children[0].Token.Value)
+		t.Fatalf("recursive array reference = %#v", root.Children[0].Children[0].Token.Value)
 	}
 }
 
@@ -10523,9 +10526,13 @@ func TestBinaryObjectNodeCycleClosurePreservesArrayExecutableAttribute(t *testin
 	if root.Kind != ArrayNode || root.Executable || len(root.Children) != 1 {
 		t.Fatalf("root array = %#v, want literal array with one child", root)
 	}
-	closing := root.Children[0]
-	if closing.Kind != ArrayNode || !closing.Executable || len(closing.Children) != 0 {
-		t.Fatalf("cycle-closing array = %#v, want executable finite leaf array", closing)
+	branch := root.Children[0]
+	if branch.Kind != ArrayNode || !branch.Executable || len(branch.Children) != 1 {
+		t.Fatalf("mutual-reference branch = %#v, want executable array with one child", branch)
+	}
+	closing := branch.Children[0]
+	if closing.Kind != ArrayNode || closing.Executable || len(closing.Children) != 0 {
+		t.Fatalf("cycle-closing array = %#v, want literal finite leaf array", closing)
 	}
 	if len(path) != 0 {
 		t.Fatalf("reference path after successful cycle closure = %#v, want empty path", path)
