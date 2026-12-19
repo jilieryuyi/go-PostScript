@@ -2819,3 +2819,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
 - CI failures do not block the next increment.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 870: BOS preflight failure state and Parse cache invariants
+- [x] Plan archived and marked complete: `docs/plans/2026-12-19-parser-bos-failure-state-cache-invariants-increment-870.md`.
+- [x] Malformed later BOS record now verifies no partial Program and unchanged Parser cursor/depth (`0/0`).
+- [x] Repeated Parse verifies identical cached error, unchanged state, and zero Resolver callbacks.
+- [x] Test remains grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
+- CI failures do not block the next increment.
+- Status: implementation complete; runtime validation pending.
