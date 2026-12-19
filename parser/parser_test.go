@@ -19076,7 +19076,6 @@ func FuzzPrepareTokenSliceCloneRegionsMatchIntervalUnion(f *testing.F) {
 		count := 1 + int(input[0]%8)
 		starts := make([]int, count)
 		capacities := make([]int, count)
-		lengths := make([]int, count)
 
 		anyBacking := make([]any, 16)
 		byteBacking := make([]byte, 16)
@@ -19087,7 +19086,7 @@ func FuzzPrepareTokenSliceCloneRegionsMatchIntervalUnion(f *testing.F) {
 			start := int(input[at] % 16)
 			capacity := 1 + int(input[(at+1)%len(input)])%(16-start)
 			length := int(input[(at+2)%len(input)]) % (capacity + 1)
-			starts[i], capacities[i], lengths[i] = start, capacity, length
+			starts[i], capacities[i] = start, capacity
 
 			values = append(values, anyBacking[start:start+length:start+capacity])
 			values = append(values, byteBacking[start:start+length:start+capacity])
@@ -19124,6 +19123,7 @@ func FuzzPrepareTokenSliceCloneRegionsMatchIntervalUnion(f *testing.F) {
 		}
 
 		anyRegions, byteRegions, objectRegions := prepareTokenSliceClones(values)
+		baseStart := intervals[0].start
 		check := func(name string, got []interval) {
 			t.Helper()
 			if len(got) != wantCount {
@@ -19131,7 +19131,11 @@ func FuzzPrepareTokenSliceCloneRegionsMatchIntervalUnion(f *testing.F) {
 			}
 			total := 0
 			for i, region := range got {
-				if region.start < 0 || region.end <= region.start {
+				want := interval{start: intervals[i].start - baseStart, end: intervals[i].end - baseStart}
+				if region != want {
+					t.Fatalf("%s region %d = %+v, want relative interval %+v", name, i, region, want)
+				}
+				if region.end <= region.start {
 					t.Fatalf("%s region %d is invalid: %+v", name, i, region)
 				}
 				if i > 0 && region.start <= got[i-1].start {
