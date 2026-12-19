@@ -6553,3 +6553,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local formatting and Go tests not executed; no pass is claimed.
 - [x] CI lookup returned no workflow runs for the test commit; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-mixed-object-graph-increment-633.md`.
+
+## Increment 634 — BOS array-reference target invariants
+- [x] Exact-end array ranges and shared subsidiary targets covered.
+- [x] Self-containing/cyclic references remain representable.
+- [x] Character-data targets rejected; zero-length arrays disregard extreme offsets.
+- [ ] Local formatting and Go tests not executed; no pass is claimed.
+- [x] CI lookup returned no workflow runs for the test commit; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-bos-array-target-invariants-increment-634.md`.
