@@ -7200,3 +7200,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Correct BOS truncation/recovery and object-record/string-data boundary cases.
 - [x] Correct homogeneous array offsets and post-BOS LiteralName expectation.
 - [ ] Verify CI #3322 and remaining Lexer failures.
+
+
+### 2026-12-20 — Increment 1215: CI #3308 Parser gofmt follow-up
+- [x] Archive incremental plan.
+- [x] Fix the two Parser gofmt diffs identified by CI #3308.
+- [x] Record old-run diagnostics: all three fuzz targets and vet passed; Lexer coverage 100.0%; Parser coverage blocked.
+- [ ] Verify latest CI #3323 and continue with remaining failures.
