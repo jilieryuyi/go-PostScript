@@ -2909,13 +2909,35 @@ func FuzzParserArbitraryTokenStreams(f *testing.F) {
 				switch node.Token.Kind {
 				case lexer.ArrayStart:
 					// ASCII bracket arrays and generated BOS array references are literal.
-					if _, isBOSReference := node.Token.Value.(lexer.BinaryArrayReference); isBOSReference {
+					if reference, isBOSReference := node.Token.Value.(lexer.BinaryArrayReference); isBOSReference {
 						wantExecutable = false
+						if len(node.Children) != reference.Length {
+							t.Fatalf("BOS array-reference child count = %d, want reference length %d", len(node.Children), reference.Length)
+						}
 					}
 				case lexer.BinaryObjectSequence:
 					wantExecutable = true
+					sequence, ok := node.Token.Value.(*lexer.BinaryObjectSequence)
+					if !ok || sequence == nil {
+						t.Fatalf("BOS root array payload = %T, want non-nil *lexer.BinaryObjectSequence", node.Token.Value)
+					}
+					if len(node.Children) != sequence.TopLevelCount {
+						t.Fatalf("BOS root array child count = %d, want declared top-level count %d", len(node.Children), sequence.TopLevelCount)
+					}
 				case lexer.HomogeneousNumberArray:
 					wantExecutable = false
+					values, ok := node.Token.Value.([]any)
+					if !ok {
+						t.Fatalf("homogeneous array payload = %T, want []any", node.Token.Value)
+					}
+					if len(node.Children) != len(values) {
+						t.Fatalf("homogeneous array child count = %d, want payload length %d", len(node.Children), len(values))
+					}
+					for i, child := range node.Children {
+						if child.Kind != AtomNode || (child.Token.Kind != lexer.Integer && child.Token.Kind != lexer.Real) {
+							t.Fatalf("homogeneous array child %d = %#v, want numeric AtomNode", i, child)
+						}
+					}
 				default:
 					t.Fatalf("array node has invalid opening token kind %v", node.Token.Kind)
 				}
