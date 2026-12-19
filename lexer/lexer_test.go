@@ -3992,9 +3992,9 @@ func TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive(t *testing.T
 			if tt.real {
 				tt.order.PutUint32(src[4:], math.Float32bits(-1.25))
 			} else if tt.size == 4 {
-				tt.order.PutUint32(src[4:], uint32(int32(-2)))
+				tt.order.PutUint32(src[4:], uint32(0xfffffffe))
 			} else {
-				tt.order.PutUint16(src[4:], uint16(int16(-2)))
+				tt.order.PutUint16(src[4:], uint16(0xfffe))
 			}
 
 			lexer := New(src)
@@ -7799,7 +7799,7 @@ func TestLexHomogeneousNumberArrayInvalidRepresentationAndEmptyPayload(t *testin
 		if err != nil {
 			t.Fatalf("Next() error = %v, want empty homogeneous array", err)
 		}
-		if token.Type != HomogeneousNumberArray {
+		if token.Kind != HomogeneousNumberArray {
 			t.Errorf("token type = %v, want HomogeneousNumberArray", token.Type)
 		}
 		values, ok := token.Value.([]any)
