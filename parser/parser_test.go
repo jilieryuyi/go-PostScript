@@ -23225,8 +23225,11 @@ func FuzzParserDictionaryBOSOperandsPreserveOrder(f *testing.F) {
 		offset := 0
 		appendToken := func(kind lexer.Kind, text string, value any) {
 			start := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
-			offset += len(text) + 1
-			end := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+			end := start
+			if kind != lexer.EOF {
+				offset += len(text) + 1
+				end = lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+			}
 			tokens = append(tokens, lexer.Token{Kind: kind, Text: text, Value: value, Start: start, End: end})
 		}
 		appendToken(lexer.DictionaryStart, "<<", nil)
@@ -24404,7 +24407,8 @@ func FuzzParserCompositeDepthBoundaries(f *testing.F) {
 		}
 		for i := depth - 1; i >= 0; i-- {
 			kind := (rotation + i) % len(closeKinds)
-			position := lexer.Position{Offset: 600 + i*10, Line: 40 + i, Column: 2 + i}
+			streamIndex := depth - 1 - i
+			position := lexer.Position{Offset: 600 + streamIndex*10, Line: 40 + streamIndex, Column: 2 + streamIndex}
 			tokens = append(tokens, lexer.Token{Kind: closeKinds[kind], Text: closeTexts[kind], Start: position, End: position})
 		}
 		eof := lexer.Position{Offset: 900, Line: 60, Column: 1}
