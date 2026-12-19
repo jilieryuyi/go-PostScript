@@ -13347,3 +13347,67 @@ func TestExecuteOperatorErrorRestoresReplacedOperandStackAndDictionaryEntries(t 
 		t.Fatal("context stack identities changed during interpreter reuse")
 	}
 }
+
+// TestExecuteKeepsEarlierOperatorResultsWhenLaterOperatorFails documents that
+// Execute rolls back dictionary-stack structure on failure, but does not
+// transactionally rewind successful operand-stack operations from earlier
+// operators in the same program.
+func TestExecuteKeepsEarlierOperatorResultsWhenLaterOperatorFails(t *testing.T) {
+	operatorErr := errors.New("increment 518 deliberate later failure")
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-518-fail", func(*ExecutionContext) error {
+		return operatorErr
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(8, 4, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalOperands := context.OperandStack
+	originalDictionaries := context.DictionaryStack
+	previousExecution := context.ExecutionStack
+	entrySnapshot := append([]*object.Dictionary(nil), originalDictionaries.values...)
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(20)},
+		{Kind: object.IntegerKind, Value: int64(22)},
+		{Kind: object.OperatorKind, Value: "add"},
+		{Kind: object.OperatorKind, Value: "increment-518-fail"},
+	}})
+	if !errors.Is(err, operatorErr) {
+		t.Fatalf("Execute error = %v, want deliberate operator error %v", err, operatorErr)
+	}
+	if context.OperandStack != originalOperands || context.DictionaryStack != originalDictionaries || context.ExecutionStack != previousExecution {
+		t.Fatal("context stack identities changed after later operator failure")
+	}
+	if !reflect.DeepEqual(originalDictionaries.values, entrySnapshot) {
+		t.Fatalf("dictionary entries after failure = %#v, want %#v", originalDictionaries.values, entrySnapshot)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after failure = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+	if originalOperands.Len() != 1 {
+		t.Fatalf("operand stack length after failure = %d, want 1 (successful add result)", originalOperands.Len())
+	}
+	if got, err := originalOperands.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(42) {
+		t.Fatalf("operand stack after later failure = %#v, %v; want integer 42", got, err)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(518)},
+	}}); err != nil {
+		t.Fatalf("reuse interpreter after later operator failure: %v", err)
+	}
+	if got, err := originalOperands.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(518) {
+		t.Fatalf("reused interpreter result = %#v, %v; want 518", got, err)
+	}
+}
