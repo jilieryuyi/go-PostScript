@@ -5561,3 +5561,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 - [x] Follow-up CI poll: Go CI #3301 now has one `test` job (`155983250807`) in Queued state; it has no steps/logs yet and has not started.
 - [ ] Await runner start and inspect test/coverage/race/fuzz/vet output; do not treat job creation as a pass.
+
+
+### 2026-12-20 — Increment 1209: Parser recovery audit and queued-runner follow-up
+- [x] Archive `docs/plans/2026-12-20-parser-recovery-runner-queue-increment-1209.md`.
+- [x] Refresh `main` HEAD: `1ae9942549f8af5a5453fc5a63e0a5c8482450f7`; latest commit remains documentation-only.
+- [x] Recheck Go CI #3301 (`50551556109`): the `test` job (`155983250807`) is Queued, with no started steps, logs, or artifacts.
+- [x] Audit Parser's complete-stream preflight, resolver side-effect barrier, BOS root traversal, and cached Parse success/failure behavior against the existing consolidated `parser/parser_test.go`.
+- [x] Confirm no concrete new parser defect from this bounded static audit; avoid speculative code/test changes without executable evidence.
+- [x] Preserve one consolidated test file per Lexer/Parser/VM module; no test files added.
+- [ ] Obtain actual runner execution and inspect gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, and vet outputs.
+- [ ] Resume implementation against reproducible failures or actual uncovered statements; CI queue delay does not block planning or independent development.
+- Status: audit and plan archive complete; CI is queued but has not started. No test-pass or coverage claim.
