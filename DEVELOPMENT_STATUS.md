@@ -5048,3 +5048,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Parser defensive precondition regression tests are committed on `main` in `parser/parser_test.go`.
 - Go CI run `50534810269` is pending with no jobs yet; Runner Diagnostic run `50534810200` is queued. No source failure is currently visible.
 - Local clone for gofmt and Go test execution could not proceed because this environment could not resolve `github.com`; test execution remains pending and is not marked passed.
+
+
+## Increment 1126 — BOS 负数组引用范围校验优先级
+- **状态：回归测试已提交；执行验证和 CI 待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-negative-bos-range-precedence-increment-1126.md`。
+- [x] 扩展现有 `TestBinaryObjectNodeRejectsNegativeRangesBeforeCycleAndDepthShortcuts`，增加负 offset / 负 length 与非零且不匹配的 BOS length metadata 组合。
+- [x] 验证负范围诊断优先于 metadata mismatch，并保留原始 source position 与 traversal path。
+- [x] 测试继续集中在 `parser/parser_test.go`，没有新增文件、没有修改生产代码。
+- [ ] 执行 gofmt、Parser 定向测试及全量测试；当前无实际执行结果，不标记通过。
+- [ ] 复查 Increment 1125 CI / Runner Diagnostic。
+- 测试提交：`b6cfa762662f1de9ee6b06f6d9c00c1daadaaed9`。
