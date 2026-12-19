@@ -6603,3 +6603,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI pending for code commit `298f917`.
 - Commit: `298f917`.
 - Plan: `docs/plans/2026-12-19-parser-unknown-token-unused-local-increment-958.md`.
+
+
+### Increment 960 — Parser BOS preflight and source-span fixtures
+
+- [x] Archived `docs/plans/2026-12-19-parser-bos-preflight-and-span-fixtures-increment-960.md` before implementation.
+- [ ] Align direct-helper vs Parse-level negative-reference diagnostics with their respective validation layers.
+- [ ] Repair nested Array/Procedure/Dictionary and mixed-composite source span ordering.
+- [ ] Repair BOS ordinary-token interleaving coordinates.
+- [ ] Keep VM failures and Race failure tracked separately.
