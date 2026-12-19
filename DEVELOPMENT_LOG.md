@@ -307,3 +307,5 @@
 - The test checks zero-value Node output, *SyntaxError type, exact `nil parser` message, and zero source position.
 - Test commit: `36124cc7967139f698b0e6b052fefeda4b2f1c32`; follow-up assertion fix: `1fdac7a77e4670a3796b281cb16c10f569f712f3`.
 - No production changes; actual test execution is still pending CI runner availability.
+
+- CI observation for increment 1079: Go CI run `50525511094` is pending without reported jobs; diagnostic run `50525511207` has validation job `155900143370` queued without logs. No test result is available.
