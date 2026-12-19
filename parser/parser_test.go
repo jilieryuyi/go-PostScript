@@ -162,8 +162,8 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tokens := []lexer.Token{
-				{Kind: lexer.Integer, Value: int64(5), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
-				{Kind: tt.kind, Value: tt.value, Start: position},
+				{Kind: lexer.Integer, Value: int64(5), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}, End: lexer.Position{Offset: 0, Line: 1, Column: 1}},
+				{Kind: tt.kind, Value: tt.value, Start: position, End: position},
 				{Kind: lexer.EOF, Start: position, End: position},
 			}
 			p := New(tokens)
@@ -15551,11 +15551,11 @@ func FuzzParserNestedFailureStateConsistency(f *testing.F) {
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
 			start := position(index)
-				end := start
-				if kind != lexer.EOF {
-					end = lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2}
-				}
-				return lexer.Token{
+			end := start
+			if kind != lexer.EOF {
+				end = lexer.Position{Offset: index*2 + 1, Line: 1, Column: index*2 + 2}
+			}
+			return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
 				Start: start,
 				End:   end,
@@ -19001,11 +19001,11 @@ func FuzzParserBOSExpansionInsideASCIIComposite(f *testing.F) {
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
 			start := position(index)
-				end := start
-				if kind != lexer.EOF {
-					end = lexer.Position{Offset: index*4 + 2, Line: 3, Column: index*4 + 3}
-				}
-				return lexer.Token{
+			end := start
+			if kind != lexer.EOF {
+				end = lexer.Position{Offset: index*4 + 2, Line: 3, Column: index*4 + 3}
+			}
+			return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
 				Start: start,
 				End:   end,
@@ -19103,11 +19103,11 @@ func FuzzParserBOSFailureRollbackAcrossASCIIComposites(f *testing.F) {
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
 			start := position(index)
-				end := start
-				if kind != lexer.EOF {
-					end = lexer.Position{Offset: index*3 + 2, Line: 4, Column: index*3 + 3}
-				}
-				return lexer.Token{
+			end := start
+			if kind != lexer.EOF {
+				end = lexer.Position{Offset: index*3 + 2, Line: 4, Column: index*3 + 3}
+			}
+			return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
 				Start: start,
 				End:   end,
@@ -20983,11 +20983,11 @@ func FuzzParserManyRootFailureAtomicity(f *testing.F) {
 		}
 		token := func(kind lexer.Kind, index int, value any) lexer.Token {
 			start := position(index)
-				end := start
-				if kind != lexer.EOF {
-					end = lexer.Position{Offset: index*3 + 2, Line: 1, Column: index*3 + 3}
-				}
-				return lexer.Token{
+			end := start
+			if kind != lexer.EOF {
+				end = lexer.Position{Offset: index*3 + 2, Line: 1, Column: index*3 + 3}
+			}
+			return lexer.Token{
 				Kind: kind, Text: fmt.Sprint(value), Value: value,
 				Start: start,
 				End:   end,
