@@ -5998,3 +5998,15 @@
 - Test commits: `7738d677e63f598d5439f2541a31a7b9b19417bb`, `fe63dbcff47e3e4655e1697d814ba37ad10694ff`.
 
 - CI for Increment 664 implementation commit `fe63dbcff47e3e4655e1697d814ba37ad10694ff`: Go CI run 2468 and Runner Diagnostic run 2082 failed. Job metadata had no steps/log URLs; cause unconfirmed. Local formatting, tests, race detection, fuzzing, and coverage remain unexecuted.
+
+
+## 2026-12-19 — Parser EOF boundary fuzz increment 665
+- [x] Added `FuzzParserEOFBoundaryLayouts` to `parser/parser_test.go`.
+- [x] Bounded input to one mode selector plus at most 64 integer values with deterministic positions.
+- [x] Covered exactly one terminal EOF, missing EOF, duplicate EOF, and a non-EOF token after EOF.
+- [x] Validated AST count and values for success; validated error type/message/position/cursor for invalid layouts.
+- [x] Confirmed repeated Parse expectations by asserting identical cached error and unchanged cursor in the fuzz target.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-increment-665.md`.
+- Test commit: `2ed7a8744fd28213b883f7b474587fb2a4dc2a88`.
