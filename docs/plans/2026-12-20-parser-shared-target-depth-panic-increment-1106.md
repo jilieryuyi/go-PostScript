@@ -13,9 +13,15 @@ Cover a Resolver panic on the second occurrence of one shared encoded-name targe
 - [x] Inspect existing BOS panic, shared-target, and parser failure-cache tests.
 - [x] Confirm shallow-success/deep-panic on the same shared target is not directly covered.
 - [x] Archive this plan before implementation.
-- [ ] Add regression to existing `parser/parser_test.go` only.
-- [ ] Assert same-index Resolver order, original panic payload, nil Program, cursor/depth failure boundary, cached error identity, and no repeated callbacks.
+- [x] Add regression to existing `parser/parser_test.go` only.
+- [x] Assert same-index Resolver order, original panic payload, nil Program, cursor/depth failure boundary, cached error identity, and no repeated callbacks.
 - [ ] Recheck CI and inspect runner logs if available; do not claim test success without execution evidence.
+
+## Implementation
+- Added `TestParseSharedBOSTargetDifferentDepthResolverPanicRollsBackProgram` to existing `parser/parser_test.go`.
+- The first shallow occurrence resolves successfully; the deeper occurrence of the same index panics. Assertions cover the original panic payload, nil Program, token-boundary cursor/depth, cached error identity, and no repeated callbacks.
+- Test commit: `d34b8175da81fabd89e40c5efb8aa80339f9b25a`.
+- No production code change and no new test file.
 
 ## Validation baseline
 - Branch: `main`.
