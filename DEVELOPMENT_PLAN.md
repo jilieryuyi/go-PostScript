@@ -3401,3 +3401,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] CI #2890 running; #2891 pending.
 - Commits: `3051455`, `29a4e5d`.
 - Plans: `docs/plans/2026-12-19-bos-mixed-ascii-source-order-increment-948.md`; `docs/plans/2026-12-19-bos-metadata-ast-fixtures-increment-949.md`.
+
+
+## 2026-12-19 — Increment 950
+
+- [x] Corrected Parser fuzz helper formatting and malformed-atom token spans.
+- [x] Corrected remaining VM Vet uint64/int mismatch.
+- [ ] CI #2892 running; #2893 queued.
+- Commits: `3b5243f`, `21d9f1f`.
+- Plan: `docs/plans/2026-12-19-parser-vm-fixture-cleanup-increment-950.md`.
