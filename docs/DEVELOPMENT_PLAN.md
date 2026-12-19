@@ -6456,3 +6456,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI #2892 is running; #2893 queued for the final combined code commit.
 - Commits: `3b5243f`, `21d9f1f`.
 - Plan: `docs/plans/2026-12-19-parser-vm-fixture-cleanup-increment-950.md`.
+
+
+### Increment 951 — Remove obsolete ASCII span local
+
+- [x] Removed unused `asciiEnd` from `FuzzParseSourceConsecutiveBOSAndASCIIMixedRoots`; the AST span assertion now correctly uses the opening-token span only.
+- CI #2507 had already stopped reporting the earlier BOS wrapper, reference-length, late-malformed-reference and mixed-offset fixture failures; it did report this stale local and remaining Lexer failures.
+- Commit: `d1701e2`.
+- Plan: `docs/plans/2026-12-19-parser-stale-span-variable-increment-951.md`.
