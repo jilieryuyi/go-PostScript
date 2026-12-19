@@ -17760,3 +17760,64 @@ func TestRepeatResnapshotsMutableProcedureForEachIteration(t *testing.T) {
 		t.Fatalf("execution stack length = %d, want 0", interpreter.ExecutionStack.Len())
 	}
 }
+
+func TestRepeatExecutionErrorClearsControlScopeAndAllowsInterpreterReuse(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previousStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = previousStack
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5861)},
+		{Kind: object.NameKind, Value: "undefined_inside_repeat", Executable: true},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(3)},
+		procedure,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("repeat body error = %v, want ErrUndefinedName", err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack retained pending repeat work: depth %d", interpreter.ExecutionStack.Len())
+	}
+	if context.ExecutionStack != previousStack {
+		t.Fatal("context did not restore its previous execution stack")
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth after repeat error = %d, want 1", context.OperandStack.Len())
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(5861) {
+		t.Fatalf("operand side effect before repeat error = %#v, %v; want 5861", got, peekErr)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5862)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after repeat error: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack depth after interpreter reuse = %d, want 2", context.OperandStack.Len())
+	}
+	for depth, want := range []int64{5862, 5861} {
+		got, peekErr := context.OperandStack.Peek(depth)
+		if peekErr != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("operand at depth %d after reuse = %#v, %v; want %d", depth, got, peekErr, want)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after interpreter reuse = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+	if context.ExecutionStack != previousStack {
+		t.Fatal("interpreter reuse did not preserve the previous execution stack")
+	}
+}
