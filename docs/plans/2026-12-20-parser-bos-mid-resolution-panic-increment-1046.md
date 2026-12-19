@@ -19,4 +19,4 @@ Exercise a Resolver panic after an earlier BOS name has resolved, proving that a
 - [x] Add `TestParserBOSMidResolutionPanicDoesNotReturnPartialProgram` beside existing BOS Resolver panic coverage in `parser/parser_test.go`; no new file.
 - [x] Verify first BOS name resolves before the second callback panics, no partial Program escapes, the original panic value and cached error identity are preserved, callbacks are not repeated, and nesting depth returns to zero.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record exact status.
+- [x] Inspect CI for test commit `b93d13eb89b8dda01c95b3700bfd4d00e92121b4`: Go CI #3132 (`50518636073`) is pending; its `test` job is queued with no steps/logs yet.
