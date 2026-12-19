@@ -21594,3 +21594,105 @@ func FuzzParserOverlappingBOSArrayGraphsExpandRootsIndependently(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBOSEmptyArrayReferenceBoundariesPreserveMetadata checks every
+// generated zero-length reference at object-table boundaries and nearby errors.
+func FuzzParserBOSEmptyArrayReferenceBoundariesPreserveMetadata(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0},
+		{1, 2, 3, 4, 5, 6, 7, 8},
+		{255, 254, 253, 252, 251, 250},
+		{0x40, 0x41, 0x42, 0x43},
+		{},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 64 {
+			input = input[:64]
+		}
+		count := len(input)
+		if count == 0 {
+			count = 1
+		}
+		objects := make([]lexer.BinaryObject, count)
+		wantOffsets := make([]int, count)
+		wantExecutable := make([]bool, count)
+		for i := range objects {
+			var selector byte
+			if len(input) > 0 {
+				selector = input[i]
+			}
+			offset := int(selector) % (count + 1)
+			executable := selector&0x80 != 0
+			wantOffsets[i] = offset
+			wantExecutable[i] = executable
+			objects[i] = lexer.BinaryObject{
+				Type: 9, Length: 0,
+				Value: lexer.BinaryArrayReference{Offset: offset, Length: 0},
+				Executable: executable,
+			}
+		}
+		sequence := &lexer.BinaryObjectSequence{TopLevelCount: count, Objects: objects}
+		start := lexer.Position{Offset: 211, Line: 21, Column: 2}
+		end := lexer.Position{Offset: 239, Line: 21, Column: 30}
+		eof := lexer.Position{Offset: 240, Line: 21, Column: 31}
+		tokens := []lexer.Token{
+			{Kind: lexer.BinaryObjectSequence, Text: "BOS", Value: sequence, Start: start, End: end},
+			{Kind: lexer.EOF, Start: eof, End: eof},
+		}
+		p := New(tokens)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() rejected valid empty reference boundary graph: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("Program = %#v, want one BOS root", program)
+		}
+		root := program.Nodes[0]
+		if root.Kind != ArrayNode || !root.Executable || len(root.Children) != count {
+			t.Fatalf("BOS root = kind %v executable %t children %d, want ArrayNode/true/%d", root.Kind, root.Executable, len(root.Children), count)
+		}
+		for i, child := range root.Children {
+			want := lexer.BinaryArrayReference{Offset: wantOffsets[i], Length: 0}
+			got, ok := child.Token.Value.(lexer.BinaryArrayReference)
+			if child.Kind != ArrayNode || child.Token.Kind != lexer.ArrayStart || len(child.Children) != 0 ||
+				!ok || got != want || child.Executable != wantExecutable[i] {
+				t.Errorf("empty reference %d = %#v, want empty array ref %+v executable %t", i, child, want, wantExecutable[i])
+			}
+			if child.Token.Start != start || child.Token.End != end {
+				t.Errorf("empty reference %d span = %+v..%+v, want %+v..%+v", i, child.Token.Start, child.Token.End, start, end)
+			}
+			for j := 0; j < i; j++ {
+				if &root.Children[j] == &root.Children[i] {
+					t.Fatalf("empty references %d and %d unexpectedly share a node slot", j, i)
+				}
+			}
+		}
+		if p.pos != len(tokens) || p.depth != 0 {
+			t.Fatalf("final parser state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+		}
+
+		// Empty ranges permit the exact object-table end, but not negative
+		// offsets or the first position beyond that boundary.
+		position := lexer.Position{Offset: 247, Line: 22, Column: 8}
+		for _, invalidOffset := range []int{-1, count + 1} {
+			invalidSequence := &lexer.BinaryObjectSequence{Objects: []lexer.BinaryObject{
+				{Type: 9, Length: 0, Value: lexer.BinaryArrayReference{Offset: invalidOffset, Length: 0}},
+			}}
+			path := map[int]bool{91: true}
+			_, err := binaryObjectNode(invalidSequence, 0, path, 1, position, position, 8)
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+				t.Errorf("invalid empty offset %d error = %#v, want out-of-sequence SyntaxError", invalidOffset, err)
+			}
+			if ok && syntaxErr.Position != position {
+				t.Errorf("invalid empty offset %d position = %+v, want %+v", invalidOffset, syntaxErr.Position, position)
+			}
+			if len(path) != 1 || !path[91] {
+				t.Errorf("invalid empty offset %d changed caller path: %#v", invalidOffset, path)
+			}
+		}
+	})
+}
