@@ -21106,8 +21106,8 @@ func FuzzParserManyRootFailureAtomicity(f *testing.F) {
 		if syntaxErr.Position != wantPosition {
 			t.Fatalf("error position = %+v, want %+v", syntaxErr.Position, wantPosition)
 		}
-		if p.pos != failureStart {
-			t.Fatalf("cursor after failed root = %d, want failed root opener %d", p.pos, failureStart)
+		if p.pos != wantCursor {
+			t.Fatalf("cursor after failed root = %d, want %d", p.pos, wantCursor)
 		}
 		if p.depth != 0 {
 			t.Fatalf("depth after failed root = %d, want 0", p.depth)
@@ -21117,8 +21117,8 @@ func FuzzParserManyRootFailureAtomicity(f *testing.F) {
 		if cachedProgram != nil || cachedErr != firstErr {
 			t.Fatalf("cached Parse() = (%#v, %p), want (nil, %p)", cachedProgram, cachedErr, firstErr)
 		}
-		if p.pos != failureStart || p.depth != 0 {
-			t.Fatalf("state after cached failure = cursor %d depth %d, want %d/0", p.pos, p.depth, failureStart)
+		if p.pos != wantCursor || p.depth != 0 {
+			t.Fatalf("state after cached failure = cursor %d depth %d, want %d/0", p.pos, p.depth, wantCursor)
 		}
 	})
 }
