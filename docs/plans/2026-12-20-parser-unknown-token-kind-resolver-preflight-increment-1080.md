@@ -15,11 +15,18 @@ Lock down the contract that an unknown externally supplied lexer token kind is r
 ## Tasks
 - [x] Inspect token-kind preflight and existing unknown-kind / resolver-side-effect tests.
 - [x] Archive this plan before test edits.
-- [ ] Add a focused test with EncodedName followed by unknown token kind and EOF.
-- [ ] Assert exact SyntaxError message and position, zero resolver calls, parser state rollback, and cached-error stability.
-- [ ] Keep the test in existing `parser/parser_test.go`; no new test file.
+- [x] Add a focused test with EncodedName followed by unknown token kind and EOF.
+- [x] Assert exact SyntaxError message and position, zero resolver calls, parser state rollback, and cached-error stability.
+- [x] Keep the test in existing `parser/parser_test.go`; no new test file.
 - [ ] Update development plan/status/log and this increment.
 - [ ] Inspect Actions and report actual CI state; do not claim tests passed without logs.
 
 ## Acceptance criteria
 Unknown token kinds are rejected before resolver invocation, with exact error location, no cursor/depth mutation, and stable cached error on repeated Parse.
+
+
+## Implementation
+- Test commit: `398142ec885319d6cc10addf115efa66c94ab7c5`.
+- Added `TestParseUnknownTokenKindPreflightPreventsEarlierResolverSideEffects` to the existing parser test file.
+- The test verifies exact error text/position, zero resolver calls, cursor/depth rollback, and repeated-Parse error caching.
+- No production code changed; the current full-stream preflight already enforces the contract.
