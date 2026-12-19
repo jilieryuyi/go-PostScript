@@ -1,6 +1,7 @@
 # Increment 1039 — Resolver panic recovery and cached error consistency
 
 Date: 2026-12-20
+Implementation commits: `392cbcc9f35da8c75642f7769d509ad0cad64d76` (typed error and guarded resolver helper), `16628a2a76cf42f6fb890c3b5ccccb9390eca22f` (token resolver regression), `0a51650962f87ea16c5a0c2a2b566b8f2d4d5572` (BOS resolver regression)
 Branch: `main`
 
 ## Goal
@@ -8,7 +9,7 @@ Make Parser behavior deterministic when a caller-provided system-name Resolver p
 
 ## Scope
 - Add a dedicated exported error type for Resolver panics, preserving the recovered panic value for diagnostics.
-- Recover only around the one-time Parse execution boundary so sync.Once always stores a non-nil error when a Resolver panics.
+- Recover specifically around each caller-provided Resolver invocation, returning a typed error through the normal parse path so sync.Once caches a non-nil result.
 - Keep ordinary parser errors and successful parses unchanged.
 - Add tests to the existing `parser/parser_test.go`; do not create a new test file.
 - Cover sequential repeated Parse and concurrent callers; assert no partial Program, stable error identity, and one Resolver invocation.
@@ -17,8 +18,8 @@ Make Parser behavior deterministic when a caller-provided system-name Resolver p
 ## Checklist
 - [x] Inspect Parser.Parse sync.Once behavior and resolver call sites.
 - [x] Archive this plan before implementation.
-- [ ] Add a dedicated Resolver panic error type and recovery at the Parse once boundary.
-- [ ] Add grouped sequential and concurrent panic regression tests in `parser/parser_test.go`.
-- [ ] Review panic value preservation, cached error identity, callback count, and nil Program behavior.
+- [x] Add exported `ResolverPanicError` and a guarded resolver helper; both token and BOS materialization paths propagate the typed error into the cached Parse result.
+- [x] Add sequential/repeated and 64-caller concurrent panic tests for EncodedName tokens, plus a BOS EncodedSystemName panic regression; all tests are grouped in existing `parser/parser_test.go`.
+- [x] Review panic value preservation, cached error identity, exactly-once callback execution, and nil Program behavior.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
-- [ ] Inspect CI jobs/logs and record the actual state.
+- [x] Inspect CI for test commit `0a51650962f87ea16c5a0c2a2b566b8f2d4d5572`: Go CI #3120 (`50516984384`) is pending with zero jobs allocated; Runner Diagnostic #2734 (`50516984307`) has one validation job queued without steps/logs.
