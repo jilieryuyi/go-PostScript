@@ -7043,3 +7043,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Confirm the new Actions run starts and inspect its actual logs/artifacts.
 - [ ] Complete runtime test, race, fuzz, vet, and coverage validation when a runner is available.
 
+## Increment 1166 — Vet artifact ordering correction
+- [x] Identified artifact upload occurring before `go vet`, which omitted `vet.log`.
+- [x] Moved artifact upload after Vet without changing any quality gates or diagnostic paths.
+- [x] Verified committed workflow ordering.
+- [ ] Verify real artifact contents once CI obtains a runner.
+
