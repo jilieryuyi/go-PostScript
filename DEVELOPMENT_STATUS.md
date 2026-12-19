@@ -3652,3 +3652,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass or coverage claim.
 - CI: workflow lookup for test commit `0e5497ee993056419f07cf112af989fcd415c38e` returned no run records. Go CI #3063 (`50509516544`) has zero jobs; Runner Diagnostic #2677 (`50509516418`) has one queued job with no logs/steps. No validation evidence.
 - Plan: `docs/plans/2026-12-20-parser-eof-source-metadata-increment-1007.md`.
+
+- Increment 1007 CI refresh: Go CI #3064 (`50509850652`) is pending with zero jobs; Runner Diagnostic #2678 (`50509850632`) is queued with one queued job and no logs/steps. No test output or conclusion is available.
