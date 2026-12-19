@@ -775,7 +775,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Reused the same Interpreter/ExecutionContext successfully; preserved 41 plus 1 yields 42.
 - [x] Verified cumulative steps advance and remaining budget stays positive.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
-- [ ] CI checked for test commit `05bbcb4e5a6b1443f483ad1e3d9f5c0b8cc8bba0`: Go CI run `50433622697` and Runner Diagnostic run `50433622698` were queued at the time of inspection; final outcomes pending. CI status does not block subsequent independent work.
+- [x] CI checked for test commit `05bbcb4e5a6b1443f483ad1e3d9f5c0b8cc8bba0`: Go CI run `50433622697` failed and Runner Diagnostic run `50433622698` failed. Both jobs report `steps=null` and `logs_url=null`; root cause cannot be confirmed from available metadata. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-recoverable-error-interpreter-reuse-increment-601.md`.
 - Test commit: `05bbcb4e5a6b1443f483ad1e3d9f5c0b8cc8bba0`.
 
@@ -786,6 +786,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Verified private execution storage/backing slots are cleared and caller stack identity/sentinel are restored.
 - [x] A later Execute is rejected with `ErrExecutionLimit`; steps, remaining budget, and operand result remain unchanged.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
-- [ ] CI status pending verification.
+- [x] CI checked for test commit `40e986d252ee7327765b3c90200936ad843f633b`: Go CI run `50433750556` failed and Runner Diagnostic run `50433750510` failed. Job-level logs/steps are unavailable in returned metadata; root cause remains unknown. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-exact-budget-completion-increment-602.md`.
 - Test commit: `40e986d252ee7327765b3c90200936ad843f633b`.
