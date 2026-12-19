@@ -2267,6 +2267,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Plan archived before implementation at `docs/plans/2026-12-19-parser-shared-any-subgraph-multi-bos-increment-801.md`.
 - [x] Added `TestCloneTokenValueReusesSharedAnySubgraphAcrossBOSSequences` to existing `parser/parser_test.go`; no new test file.
 - [x] Covers two distinct BOS sequences referencing one shared `[]any` child, child self-cycle, BOS back-references, caller storage detachment, and independent clone isolation.
-- [ ] gofmt and Go test/race/vet commands not executed; repository source is not checked out in the local runtime. No pass claimed.
-- [x] CI checked for test commit `9744651`; no push workflow runs were returned.
+- [ ] gofmt and Go test/race/vet commands not executed locally; repository source is not checked out. No pass claimed.
+- [x] CI: Go CI #50464236097 failed in job `test`; steps empty and log download returned BlobNotFound. Runner Diagnostic #50464236113 was queued at inspection.
 - Implementation complete; runtime validation pending.
