@@ -12086,6 +12086,75 @@ func TestParseSourceWithSystemNameResolverSharedNestedBOSReference(t *testing.T)
 }
 
 
+// TestParseSourceWithSystemNameResolverSharedDeepMixedOutcomes verifies
+// per-occurrence hit/miss results for mixed Type 3 and Type 6 names in a
+// nested BOS subgraph expanded through multiple parent paths.
+func TestParseSourceWithSystemNameResolverSharedDeepMixedOutcomes(t *testing.T) {
+	payload := bosParserObject(9, 2, 8, false)  // root -> parent arrays 1 and 2
+	payload = append(payload, bosParserObject(9, 1, 24, false)...) // parent 1 -> shared array 3
+	payload = append(payload, bosParserObject(9, 1, 24, false)...) // parent 2 -> shared array 3
+	payload = append(payload, bosParserObject(9, 2, 32, false)...) // shared array 3 -> names 4 and 5
+	payload = append(payload, bosParserObject(0x83, ^uint16(0), 55, false)...)
+	payload = append(payload, bosParserObject(6, ^uint16(0), 55, false)...)
+	source := []byte{128, 1, 0, 0}
+	binary.BigEndian.PutUint16(source[2:4], uint16(4+len(payload)))
+	source = append(source, payload...)
+
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		calls = append(calls, index)
+		switch len(calls) {
+		case 1:
+			return "", true // empty string is a successful Type 3 hit
+		case 2:
+			return "", false // Type 6 miss retains its encoded reference
+		case 3:
+			return "third-hit", true
+		case 4:
+			return "fourth-hit", true
+		default:
+			return "unexpected", true
+		}
+	})
+	program, err := ParseSourceWithSystemNameResolver(source, resolver)
+	if err != nil {
+		t.Fatalf("ParseSourceWithSystemNameResolver() error = %v", err)
+	}
+	if !reflect.DeepEqual(calls, []uint32{55, 55, 55, 55}) {
+		t.Fatalf("Resolver calls = %v, want four independent depth-first calls for index 55", calls)
+	}
+	if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
+		len(program.Nodes[0].Children) != 2 {
+		t.Fatalf("Program = %#v, want root array with two parent paths", program)
+	}
+	for pathIndex, parent := range program.Nodes[0].Children {
+		if parent.Kind != ArrayNode || len(parent.Children) != 1 {
+			t.Fatalf("parent path %d = %#v, want one shared nested array", pathIndex, parent)
+		}
+		shared := parent.Children[0]
+		if shared.Kind != ArrayNode || len(shared.Children) != 2 {
+			t.Fatalf("shared path %d = %#v, want Type 3 and Type 6 leaves", pathIndex, shared)
+		}
+	}
+	first := program.Nodes[0].Children[0].Children[0].Children
+	second := program.Nodes[0].Children[1].Children[0].Children
+	if first[0].Token.Kind != lexer.Name || first[0].Token.Value != "" || !first[0].Executable {
+		t.Errorf("first Type 3 hit = %#v, want executable empty name", first[0])
+	}
+	unresolved, ok := first[1].Token.Value.(lexer.EncodedSystemName)
+	if first[1].Token.Kind != lexer.ImmediatelyEvaluatedName || !ok ||
+		unresolved.Index != 55 || first[1].Executable {
+		t.Errorf("first Type 6 miss = %#v, want unresolved immediately-evaluated index 55", first[1])
+	}
+	if second[0].Token.Kind != lexer.Name || second[0].Token.Value != "third-hit" || !second[0].Executable {
+		t.Errorf("second Type 3 hit = %#v, want executable third-hit", second[0])
+	}
+	if second[1].Token.Kind != lexer.ImmediatelyEvaluatedName ||
+		second[1].Token.Value != "fourth-hit" || second[1].Executable {
+		t.Errorf("second Type 6 hit = %#v, want immediately-evaluated fourth-hit", second[1])
+	}
+}
+
 // TestParseSourceBOSInsideDictionaryPreservesFollowingOperands verifies a
 // source-level BOS value does not disturb dictionary operand ordering or siblings.
 func TestParseSourceBOSInsideDictionaryPreservesFollowingOperands(t *testing.T) {
