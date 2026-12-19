@@ -5009,3 +5009,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] CI checks `155616605756` (test) and `155616605491` (Go validation on ubuntu-slim) completed with failure and no diagnostic summary; root cause remains unconfirmed. CI failure does not block development.
 - Plan archive: `docs/plans/2026-12-19-vm-compound-dictionary-panic-rollback-increment-607.md`.
 - Test commit: `e5d25fd2a41be3770f5e7f7aa2dce7c88c6c0257`.
+
+### 2026-12-19 — Increment 608: same-interpreter concurrent execution isolation
+- [ ] Add a focused regression beside existing shared-context execution guard tests in `vm/vm_test.go`.
+- [ ] Hold one Execute inside an operator while later work remains pending; invoke Execute concurrently on the same Interpreter.
+- [ ] Verify the rejected call leaves the active execution stack and operand state untouched.
+- [ ] Verify normal completion, stack cleanup, and interpreter reuse after releasing the first call.
+- [ ] Run formatting and Go tests where possible; report unavailable validation honestly.
+- [ ] Record CI independently; CI failures do not block subsequent increments.
+- Plan archive: `docs/plans/2026-12-19-vm-same-interpreter-concurrency-increment-608.md`.
