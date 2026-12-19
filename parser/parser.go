@@ -503,6 +503,9 @@ func (p *Parser) parse() (*Program, error) {
 		if err := validateTokenSourceSpan(tok); err != nil {
 			return nil, &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
+		if err := validateTokenSourceSpan(tok); err != nil {
+			return nil, &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
 		if tok.Kind == lexer.EOF {
 			if tok.Start != tok.End {
 				return nil, &SyntaxError{Position: tok.Start, Message: "EOF token must have zero-width span"}
@@ -714,6 +717,9 @@ func (p *Parser) parseDictionary() (node Node, err error) {
 	if !ok {
 		return Node{}, &SyntaxError{Message: "unexpected end of token stream"}
 	}
+	if err := validateTokenSourceSpan(open); err != nil {
+		return Node{}, &SyntaxError{Position: open.Start, Message: err.Error()}
+	}
 	if err := validateStructuralTokenPayload(open); err != nil {
 		return Node{}, &SyntaxError{Position: open.Start, Message: err.Error()}
 	}
@@ -738,11 +744,14 @@ func (p *Parser) parseDictionary() (node Node, err error) {
 		if !ok {
 			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated dictionary; expected >>"}
 		}
+		if err := validateTokenSourceSpan(tok); err != nil {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
 		if err := validateStructuralTokenPayload(tok); err != nil {
 			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
 		}
 		if tok.Kind == lexer.EOF {
-			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated dictionary; expected >>"}
+			return Node{}, &SyntaxError{Position: p.endPosition(), Message: "unterminated dictionary; expected >>"
 		}
 		if tok.Kind == lexer.DictionaryEnd {
 			p.pos++
