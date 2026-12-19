@@ -17,12 +17,15 @@ Cover the Parser's empty-program boundary when the Lexer receives empty input, w
 ## Checklist
 - [x] Inspect current main, Increment 1017 status/CI, Lexer comment-ending behavior, and Parser empty-stream traversal.
 - [x] Archive plan before implementation.
-- [ ] Add table-driven empty/whitespace/comment-only integration coverage.
+- [x] Add table-driven empty/whitespace/comment-only integration coverage.
 - [ ] Run gofmt, focused Parser tests, full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
 - [ ] Inspect CI for the resulting commit and record exact run/status evidence.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan.
+- [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan with implementation outcome.
 
 ## Guardrails
 - Preserve existing PostScript whitespace/comment semantics.
 - EOF positions are checked against exact source byte length and one-based coordinates.
 - No unrelated Lexer or Parser changes.
+
+Test commit: `e1d2766c233877bce3b6049ceda3c4bdf6915281`.
+- [ ] Executable validation and CI confirmation pending; no test pass is claimed.
