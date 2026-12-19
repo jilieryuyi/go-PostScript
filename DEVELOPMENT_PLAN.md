@@ -5257,3 +5257,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Audited numeric grammar and ASCII85 boundary handling against PLRM and existing consolidated tests.
 - [x] No demonstrated defect; no speculative code change.
 - [ ] Resume coverage-driven development after a runner provides real test/coverage results.
+
+## Increment 1178 — Parser composite/BOS audit
+- [x] Archived incremental plan.
+- [x] Audited composite and BOS parsing boundaries against existing consolidated regression tests.
+- [x] No proven defect; avoided speculative changes and extra test files.
+- [ ] Continue with executable CI/coverage results when a hosted runner is allocated.
