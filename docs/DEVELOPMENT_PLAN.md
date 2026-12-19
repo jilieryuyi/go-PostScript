@@ -5249,9 +5249,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ### Increment 643 — binary integer and fixed-point truncation matrix
 
-- [ ] Cover incomplete payload lengths for binary Integer token codes 132–136.
-- [ ] Cover missing fixed-point header and incomplete 16-/32-bit big/little-endian payloads for token 137.
-- [ ] Assert exact diagnostics, error positions, and cursor offsets; include invalid representation header.
-- [ ] Extend existing `lexer/lexer_test.go`; no new test file.
-- [ ] Run gofmt, focused Lexer tests, and full suite when a Go runner is available; do not claim unrun checks passed.
-- [ ] Archive result and CI evidence.
+- [x] Added `TestLexBinaryIntegerTruncatedPayloadCursor`: 13 cases across token codes 132–136, covering every incomplete payload length.
+- [x] Added `TestLexBinaryFixedPointTruncatedPayloadCursor`: missing representation header, 12 incomplete payload cases across big/little-endian 16-/32-bit representations, and invalid representation header.
+- [x] Asserted diagnostic requirement, source position, and cursor after the last fully consumed field.
+- [x] Extended existing `lexer/lexer_test.go`; no new test file or production code changes.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no pass is claimed.
+- [x] CI lookup returned no push workflow runs or status checks.
+- [x] Archived result in plan, status, and log.
+- Test commit: `89717fd5ef83af5a5e91b97ca7eb598fc468f007`.
