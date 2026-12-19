@@ -1,0 +1,15 @@
+# Increment 1142 — Overlapping []any views across nested BOS roots and Resolver mutation
+
+- **Branch:** `main`
+- **Status:** plan archived; implementation pending.
+- **Context:** Existing tests cover overlapping cyclic `[]any` slices as direct Token roots, and separately cover nested BOS object-table overlap. This increment composes overlapping `[]any` views stored in nested BOS capacity tails, mutual BOS references, and Resolver-time caller mutation.
+- [ ] Add one focused regression test to existing `parser/parser_test.go`; no new test file.
+- [ ] Create three overlapping `[]any` views over one backing array, with a transitive overlap chain and distinct capacities.
+- [ ] Store the views in capacity-tail records of three BOS roots; make the views themselves point back to the three BOS roots and make BOS table capacity tails mutually reference peer BOS nodes.
+- [ ] Trigger Resolver from an earlier outer BOS root and mutate caller-owned `[]any` backing and all BOS table backing records in the callback.
+- [ ] Assert cloned views preserve exact len/cap, overlapping element addresses, transitive alias topology, root references, BOS cycles, and detachment.
+- [ ] Parse and assert Resolver output, subsequent BOS roots, exactly-once Resolver invocation, and cached Parse result.
+- [ ] Update development plan/status/log and inspect CI state.
+- **Test organization:** append beside the nested BOS Resolver mutation tests in `parser/parser_test.go`.
+- **Production scope:** no production changes unless a concrete regression is demonstrated.
+- **Validation:** record gofmt/test/CI results only with execution evidence; queued or cancelled Actions are not passes.
