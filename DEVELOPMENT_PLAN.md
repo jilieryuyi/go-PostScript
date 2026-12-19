@@ -4320,3 +4320,18 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run focused Parser tests and go test ./... when a runner is available.
 - [ ] Inspect CI/Runner Diagnostic logs and repair confirmed failures.
 - No test pass is claimed; workflow run lookup immediately after the test commit returned no records.
+
+
+### 2026-12-20 — Increment 1093: repeated sibling references to shared BOS subtree
+- [x] Review existing shared/cyclic BOS and Resolver traversal-order coverage.
+- [x] Identify missing same-parent sibling alias case: two siblings point to the same shared array index.
+- [x] Archive incremental plan before test changes.
+- [x] Add TestParseBOSSharedSiblingReferencesExpandIndependently in parser/parser_test.go.
+- [x] Assert both sibling branches independently expand the encoded-name child, Resolver is called twice in source order, and mutating one branch does not affect the other branch's AST.
+- [x] Keep change in parser/parser_test.go; no new test file or production code changes.
+- Test implementation commit: 98515c6e0952f4345911ee018e82988db73c9240; AST isolation assertion: ae8196f1f506376324348313a89f556c8307d36d.
+- [ ] Run focused Parser tests and go test ./... when runner is available.
+- [ ] Inspect CI/Runner Diagnostic logs and repair confirmed failures.
+- Go CI #3198 (run 50528289445) cancelled after superseding push; Go CI #3199 (run 50528308164) pending with no jobs.
+- Runner Diagnostic #2813 (run 50528308133) queued; no logs.
+- No test pass is claimed.
