@@ -904,6 +904,12 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 		if !ok {
 			return Node{}, syntaxError("invalid binary array reference")
 		}
+		// Reject impossible ranges before comparing the optional uint16
+		// metadata. A negative payload length is malformed regardless of
+		// whether the metadata also happens to disagree.
+		if ref.Offset < 0 || ref.Length < 0 {
+			return Node{}, syntaxError("binary array reference has negative offset or length")
+		}
 		if obj.Length != 0 && int(obj.Length) != ref.Length {
 			return Node{}, syntaxError("binary array reference length metadata does not match payload")
 		}
