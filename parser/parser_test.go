@@ -38888,3 +38888,96 @@ func TestParserResolverMutationOfCallerOverlappingBOSTablesDoesNotChangeLaterSna
 		t.Errorf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
 	}
 }
+
+
+// TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot
+// verifies a BOS sequence reachable through an opaque nested payload is cloned
+// once and shared with a later top-level BOS token, detached from caller data.
+func TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot(t *testing.T) {
+	const resolverIndex uint32 = 1118
+	firstPosition := lexer.Position{Offset: 1001, Line: 81, Column: 2}
+	secondPosition := lexer.Position{Offset: 1041, Line: 83, Column: 2}
+	nested := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 1, Value: int64(42)},
+		},
+	}
+	first := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 3, Length: ^uint16(0), Executable: true,
+				Value: lexer.EncodedSystemName{Index: resolverIndex}},
+			// This record is unreachable from the first BOS root, but its
+			// payload graph is still part of the caller-owned token snapshot.
+			{Type: 1, Value: []any{nested}},
+		},
+	}
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != resolverIndex {
+			t.Errorf("Resolver index = %d, want %d", index, resolverIndex)
+		}
+		nested.Objects[0].Value = int64(99)
+		return "outer-resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: first, Start: firstPosition, End: firstPosition},
+		{Kind: lexer.BinaryObjectSequence, Value: nested, Start: secondPosition, End: secondPosition},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 1080, Line: 85, Column: 1}, End: lexer.Position{Offset: 1080, Line: 85, Column: 1}},
+	}, resolver)
+
+	firstSnapshot, ok := p.tokens[0].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || firstSnapshot == nil {
+		t.Fatalf("first snapshot = %#v, want BOS sequence", p.tokens[0].Value)
+	}
+	secondSnapshot, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || secondSnapshot == nil {
+		t.Fatalf("second snapshot = %#v, want BOS sequence", p.tokens[1].Value)
+	}
+	nestedPayload, ok := firstSnapshot.Objects[1].Value.([]any)
+	if !ok || len(nestedPayload) != 1 {
+		t.Fatalf("nested payload = %#v, want one-element []any", firstSnapshot.Objects[1].Value)
+	}
+	nestedSnapshot, ok := nestedPayload[0].(*lexer.BinaryObjectSequenceData)
+	if !ok || nestedSnapshot == nil {
+		t.Fatalf("nested payload sequence = %#v, want BOS snapshot", nestedPayload[0])
+	}
+	if nestedSnapshot != secondSnapshot {
+		t.Fatal("nested payload and later token do not share the same cloned BOS sequence identity")
+	}
+	if nestedSnapshot == nested {
+		t.Fatal("nested BOS snapshot still aliases caller-owned sequence")
+	}
+	if got := nestedSnapshot.Objects[0].Value; got != int64(42) {
+		t.Fatalf("nested snapshot value before Parse = %#v, want 42", got)
+	}
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if nested.Objects[0].Value != int64(99) {
+		t.Fatalf("Resolver did not mutate caller-owned nested sequence: %#v", nested.Objects[0].Value)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Program = %#v, want two BOS roots", program)
+	}
+	resolved := program.Nodes[0].Children[0]
+	if resolved.Token.Kind != lexer.Name || resolved.Token.Value != "outer-resolved" || !resolved.Executable {
+		t.Errorf("first BOS child = %#v, want resolved executable name", resolved)
+	}
+	later := program.Nodes[1].Children[0]
+	if later.Kind != AtomNode || later.Token.Kind != lexer.Integer || later.Token.Value != int64(42) {
+		t.Errorf("later BOS child = %#v, want snapshotted integer 42", later)
+	}
+	if resolverCalls != 1 {
+		t.Errorf("Resolver calls = %d, want 1", resolverCalls)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program || resolverCalls != 1 {
+		t.Errorf("cached Parse() = (%p, %v), Resolver calls %d; want same Program, nil error, one callback",
+			cachedProgram, cachedErr, resolverCalls)
+	}
+}
