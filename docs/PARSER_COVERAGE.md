@@ -565,3 +565,12 @@ undefinedundefinedundefined
 - Covers BOS child acceptance below the limit and rejection at the limit.
 - Verifies exact diagnostics, outermost cursor rollback, no partial Program, depth restoration, and cached error stability.
 - Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
+
+
+### Increment 775 — Deep mixed-composite BOS levels
+
+- Added `FuzzParserDeepCompositeBOSLevels` to `parser/parser_test.go`.
+- Covers BOS tokens at root and successive nested Array, Procedure, and Dictionary levels.
+- Exercises the deepest allowed BOS depth and the first rejected depth.
+- Verifies successful consumption, exact overflow position, outermost rollback, nil partial Program, depth restoration, and cached error stability.
+- Runtime execution and coverage measurement remain pending; no coverage percentage or passing test result is claimed.
