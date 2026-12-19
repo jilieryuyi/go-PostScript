@@ -16257,3 +16257,73 @@ func TestExecuteGuardMutationCannotBypassAdmissionThroughAnotherInterpreter(t *t
 		t.Fatal("execution stack was not cleared after guard mutation")
 	}
 }
+
+func TestExecuteRejectsWholeExecutionContextReplacement(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	primary, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replacement, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalOperandStack := context.OperandStack
+	originalDictionaryStack := context.DictionaryStack
+	originalExecutionGuard := context.executionGuard
+	originalIdentity := context.identity
+	var nestedErr error
+	if err := registry.Register("increment-564-replace-entire-context", func(active *ExecutionContext) error {
+		*active = *replacement
+		nestedErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(999)},
+		}})
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	err = primary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-564-replace-entire-context"},
+	}})
+	if err == nil || err.Error() != "vm: operator replaced execution context identity" {
+		t.Fatalf("outer Execute error = %v, want context-identity integrity error", err)
+	}
+	if nestedErr == nil || nestedErr.Error() != "vm: execution already in progress" {
+		t.Fatalf("nested Execute error = %v, want execution-in-progress error", nestedErr)
+	}
+	if context.OperandStack != originalOperandStack || context.DictionaryStack != originalDictionaryStack {
+		t.Fatal("original runtime stack identities were not restored")
+	}
+	if context.executionGuard != originalExecutionGuard || context.identity != originalIdentity {
+		t.Fatal("original context identity or execution guard was not restored")
+	}
+	if primary.contextIdentity != originalIdentity || secondary.contextIdentity != originalIdentity {
+		t.Fatal("an Interpreter lost the pinned context identity")
+	}
+	if originalExecutionGuard.isActive() {
+		t.Fatal("original execution guard remained active after context replacement")
+	}
+	if primary.ExecutionStack.Len() != 0 || secondary.ExecutionStack.Len() != 0 {
+		t.Fatal("execution stack was not cleared after context replacement")
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("replacement context leaked operands: depth %d", context.OperandStack.Len())
+	}
+	if err := secondary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(564)},
+	}}); err != nil {
+		t.Fatalf("secondary interpreter reuse after context restoration: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(564) {
+		t.Fatalf("reused execution result = %#v, %v; want 564", got, err)
+	}
+}
