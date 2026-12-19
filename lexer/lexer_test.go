@@ -12882,3 +12882,34 @@ func TestLexerInternalInvariantEdges(t *testing.T) {
 		}
 	})
 }
+
+func TestHasDecimalRadixPrefixBoundaries(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   bool
+	}{
+		{name: "ordinary decimal prefix", source: "16#FF", want: true},
+		{name: "single digit prefix", source: "2#1", want: true},
+		{name: "leading zeroes", source: "0016#FF", want: true},
+		{name: "empty suffix", source: "16#", want: true},
+		{name: "invalid radix remains a candidate", source: "37#0", want: true},
+		{name: "invalid suffix remains a candidate", source: "16#GG", want: true},
+		{name: "multiple markers remain a candidate", source: "16##", want: true},
+		{name: "marker at beginning", source: "#1"},
+		{name: "missing marker", source: "16"},
+		{name: "non-decimal prefix", source: "A16#FF"},
+		{name: "signed prefix", source: "+16#FF"},
+		{name: "negative prefix", source: "-16#FF"},
+		{name: "fractional prefix", source: "1.6#FF"},
+		{name: "unicode digits are not ASCII decimal", source: "１２#FF"},
+		{name: "empty input", source: ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := hasDecimalRadixPrefix(tt.source); got != tt.want {
+				t.Fatalf("hasDecimalRadixPrefix(%q) = %t, want %t", tt.source, got, tt.want)
+			}
+		})
+	}
+}
