@@ -7544,3 +7544,7 @@ CI evidence showed the first Form Feed change incorrectly advanced physical line
 ### Increment 969 — Parser coverage closure started
 
 Archived the Parser coverage plan and added focused tests to the existing Parser test file. The new cases target structural payload/span validation at composite and dictionary boundaries, unterminated composite paths, binary sequence metadata branches, nil materialization budget, a resolver callback that changes the depth limit between preflight and materialization to exercise error propagation, and adjacent-token coordinate delta validation. The initial test append needed a gofmt spacing correction, committed as `8d4dff9`. CI validation is pending; the full suite remains known to have failures in several packages.
+
+### Increment 970 — Parser EOF stream contracts
+
+Added table-driven cases to the existing `parser/parser_test.go` for missing EOF, non-zero-width EOF, malformed EOF payload, and tokens after EOF. Each case checks the exact syntax diagnostic, parser cursor/depth stability, and cached error identity on repeated Parse calls. No production code or new test file was added. CI and coverage validation are pending; local Go tests were not run. Plan: `docs/plans/2026-12-19-parser-eof-stream-contracts-increment-970.md`.
