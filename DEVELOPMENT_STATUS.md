@@ -2034,3 +2034,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Existing fuzz generator remains bounded to 64 input bytes and nesting depth 8; no new test file.
 - [ ] gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
 - [ ] CI status pending for commit `1c0829a`.
+
+- CI result: Go CI #2584 and Runner Diagnostic #2198 failed; both jobs returned `steps=null` and `logs_url=null`, leaving no actionable diagnostics. CI failure does not block development.
