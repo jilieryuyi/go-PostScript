@@ -59,6 +59,7 @@ func (r *OperatorRegistry) Execute(name string, context *ExecutionContext) error
 	if context == nil { return fmt.Errorf("vm: nil execution context") }
 	operator, ok := r.operators[name]
 	if !ok { return fmt.Errorf("vm: unknown operator %q", name) }
+	if context.OperandStack == nil { return fmt.Errorf("vm: nil operand stack") }
 	if err := context.Tick(); err != nil { return err }
 	return operator(context)
 }

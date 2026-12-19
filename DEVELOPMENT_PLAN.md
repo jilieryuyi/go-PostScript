@@ -316,3 +316,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Execute local gofmt and Go tests; unavailable through current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-conversion-operator-context-safety-increment-542.md`.
+
+
+### 2026-12-19 — Increment 543: operator registry missing-stack preflight
+- [x] Audit the shared operator dispatch boundary after the direct conversion-operator context-safety work.
+- [x] Reject a nil operand stack in OperatorRegistry.Execute before consuming execution budget or invoking registered callbacks.
+- [x] Add a grouped regression test in the existing vm/vm_test.go asserting error return, callback non-execution, and unchanged budget.
+- [ ] Run gofmt, go test ./vm, and go test ./...; not executed through the current GitHub connection.
+- [ ] Record CI outcome after the commit triggers workflows.
+- Plan archive: docs/plans/2026-12-19-vm-operator-registry-missing-stack-preflight-increment-543.md.
