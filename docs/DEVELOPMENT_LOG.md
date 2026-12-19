@@ -6434,3 +6434,15 @@
 - 计划：`docs/plans/2026-12-19-parser-arbitrary-stream-cache-invariants-increment-709.md`。
 - 测试提交：`d5c2b86c5c95834557787dd69029b28d6e4568e6`。
 - gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
+
+
+## 2026-12-19 — Parser arbitrary token stream AST executable invariants increment 710
+
+- 扩展既有 `FuzzParserArbitraryTokenStreams` 的 AST 校验，不新增 Fuzz 目标或测试文件。
+- 对 Atom 节点校验 Executable 属性：普通 Name 可执行、LiteralName 等字面对象不可执行；EncodedName 按 EncodedSystemName.Literal 位判断。
+- 对 ASCII 数组、Procedure、Dictionary、BOS 根数组、HomogeneousNumberArray 及生成的 BOS 数组引用节点校验 Executable 属性。
+- 增加每个成功 AST 节点 Token.Start/End 不倒置的检查。
+- 无生产代码改动。
+- 计划：`docs/plans/2026-12-19-parser-arbitrary-stream-ast-executable-invariants-increment-710.md`。
+- 测试提交：`e968e256fcffd76afa8332723563ada0b78b37d9`。
+- gofmt、focused fuzz、Go tests、race、vet 尚未执行，不声明通过。
