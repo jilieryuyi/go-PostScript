@@ -826,3 +826,5 @@
 - No production changes; tests remain grouped in `parser/parser_test.go`.
 - Test commit: `a5ff8c88b2649db1dfe25b6da900bc4f750ab63e`.
 - gofmt and Go test execution remain unverified; CI association/result is pending.
+
+- CI snapshot for test commit `a5ff8c88b2649db1dfe25b6da900bc4f750ab63e`: Go CI run `50539034351` is pending with no jobs allocated; Runner Diagnostic run `50539034314` is queued with job `155942440860` not yet started. Combined commit status currently has no reported checks. No gofmt or Go test result is available; do not mark validation passed.
