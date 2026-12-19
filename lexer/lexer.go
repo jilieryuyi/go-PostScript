@@ -393,22 +393,18 @@ func (l *Lexer) scanASCII85(start Position) (Token, error) {
 	if err := validateASCII85(compact); err != nil {
 		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()}
 	}
-	decoded, err := decodeASCII85(compact)
-	if err != nil {
-		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()}
-	}
-	return l.token(String, start, string(decoded)), nil
+	return l.decodeASCII85Token(start, compact)
 }
 
-// decodeASCII85 decodes a compact ASCII85 payload and preserves decoder errors.
-// Callers that accept untrusted PostScript input must validate the payload first.
-func decodeASCII85(src []byte) ([]byte, error) {
+// decodeASCII85Token decodes an already validated compact payload and preserves
+// the source position when the standard-library decoder reports an error.
+func (l *Lexer) decodeASCII85Token(start Position, src []byte) (Token, error) {
 	decoded := make([]byte, len(src)*4/5+8)
 	n, _, err := ascii85.Decode(decoded, src, true)
 	if err != nil {
-		return nil, err
+		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()}
 	}
-	return decoded[:n], nil
+	return l.token(String, start, string(decoded[:n])), nil
 }
 
 // validateASCII85 enforces PostScript ASCII85 alphabet, tuple placement,
