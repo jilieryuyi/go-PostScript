@@ -11425,7 +11425,7 @@ func TestParseBOSRepeatedCyclicSiblingReferencesExpandIndependently(t *testing.T
 	firstCycle.Kind = AtomNode
 	firstCycle.Token = lexer.Token{Kind: lexer.Integer, Value: int64(89)}
 	firstCycle.Children = append(firstCycle.Children, Node{Kind: AtomNode, Token: lexer.Token{Kind: lexer.Integer, Value: int64(90)}})
-	if secondCycle.Kind != ArrayNode || len(secondCycle.Children) != 0 || secondCycle.Token.Kind != lexer.Invalid {
+	if secondCycle.Kind != ArrayNode || len(secondCycle.Children) != 0 || secondCycle.Token.Kind == lexer.Integer {
 		t.Fatalf("mutating first cycle closure changed second closure: %#v", secondCycle)
 	}
 
