@@ -495,13 +495,22 @@ func (p *Parser) parse() (*Program, error) {
 		// parser nesting state.
 		return nil, err
 	}
-	if err := validateBOSTokensBeforeResolver(p.tokens, p.maxDepth); err != nil {
+	// Run the complete grammar and payload traversal once without a Resolver.
+	// This preserves normal parser error precedence and exact depth semantics,
+	// while ensuring a malformed later BOS/composite cannot follow an earlier
+	// caller-controlled EncodedName callback.
+	preflight := &Parser{tokens: p.tokens, maxDepth: p.maxDepth}
+	if _, err := preflight.parseTokens(); err != nil {
 		return nil, err
 	}
+	return p.parseTokens()
+}
+
+// parseTokens traverses the already token-order-validated immutable snapshot.
+// It is used once as a side-effect-free preflight and once for final AST
+// materialization with the configured Resolver.
+func (p *Parser) parseTokens() (*Program, error) {
 	program := &Program{}
-	// validateTokenStreamSourceOrder guarantees that the final token is a
-	// well-formed EOF marker. Parse only the preceding object tokens, then
-	// consume that already-validated marker exactly once.
 	for p.pos < len(p.tokens)-1 {
 		node, err := p.parseObject()
 		if err != nil {
@@ -766,54 +775,6 @@ func (p *Parser) current() (lexer.Token, bool) {
 // validateBinarySequenceMetadata checks envelope fields when callers provide
 // them. Zero values remain accepted for compatibility with manually constructed
 // BinaryObjectSequence values predating these metadata fields.
-// validateBinaryObjectSequenceForPreflight validates one BOS token without
-// invoking a Resolver. The same graph walk and budgets are used by parsing.
-func validateBinaryObjectSequenceForPreflight(tok lexer.Token, enclosingDepth, maxDepth int) error {
-	syntaxError := func(message string) error {
-		return &SyntaxError{Position: tok.Start, Message: message}
-	}
-	if enclosingDepth >= maxDepth {
-		return syntaxError("maximum composite nesting depth exceeded")
-	}
-	seq, ok := tok.Value.(*lexer.BinaryObjectSequenceData)
-	if !ok || seq == nil || seq.TopLevelCount < 1 || seq.TopLevelCount > len(seq.Objects) {
-		return syntaxError("invalid binary object sequence payload")
-	}
-	if err := validateBinarySequenceMetadata(seq, tok.Start, tok.End); err != nil {
-		return syntaxError(err.Error())
-	}
-	nodes := 0
-	path := make(map[int]bool)
-	for i := 0; i < seq.TopLevelCount; i++ {
-		if _, err := binaryObjectNodeWithResolverBudget(seq, i, path, enclosingDepth+2, tok.Start, tok.End, maxDepth, nil, &nodes); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// validateBOSTokensBeforeResolver validates every BOS graph in the immutable
-// token snapshot before any ordinary EncodedName can call user code.
-func validateBOSTokensBeforeResolver(tokens []lexer.Token, maxDepth int) error {
-	depth := 0
-	for _, tok := range tokens {
-		if tok.Kind == lexer.BinaryObjectSequence {
-			if err := validateBinaryObjectSequenceForPreflight(tok, depth, maxDepth); err != nil {
-				return err
-			}
-		}
-		switch tok.Kind {
-		case lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart:
-			depth++
-		case lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd:
-			if depth > 0 {
-				depth--
-			}
-		}
-	}
-	return nil
-}
-
 func validateBinarySequenceMetadata(seq *lexer.BinaryObjectSequenceData, start, end lexer.Position) error {
 	if seq == nil {
 		return fmt.Errorf("invalid binary object sequence payload")
