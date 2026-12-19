@@ -28236,3 +28236,30 @@ func TestParseSourceLateMalformedBOSDoesNotPublishEarlierRoots(t *testing.T) {
 		t.Errorf("SyntaxError position = %+v, want malformed BOS start %+v", syntaxErr.Position, wantPosition)
 	}
 }
+
+
+// TestParseSourceNestedMalformedBOSDoesNotPublishPartialComposite verifies a
+// malformed BOS inside an ASCII array aborts the complete source parse and
+// reports the binary envelope's source position.
+func TestParseSourceNestedMalformedBOSDoesNotPublishPartialComposite(t *testing.T) {
+	source := append([]byte("1\\n[2\\n"), byte(128), 1, 0, 12)
+	bosStart := len(source)
+	source = append(source, bosParserObject(99, 0, 0, false)...)
+	source = append(source, []byte("\\n]")...)
+
+	program, err := ParseSource(source)
+	if program != nil {
+		t.Fatalf("ParseSource() program = %#v, want nil rather than partial root/composite", program)
+	}
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok {
+		t.Fatalf("ParseSource() error = %T (%v), want *SyntaxError", err, err)
+	}
+	if syntaxErr.Message != "unsupported binary object type 99" {
+		t.Errorf("SyntaxError message = %q, want unsupported binary object type 99", syntaxErr.Message)
+	}
+	wantPosition := lexer.Position{Offset: bosStart, Line: 3, Column: 1}
+	if syntaxErr.Position != wantPosition {
+		t.Errorf("SyntaxError position = %+v, want nested BOS start %+v", syntaxErr.Position, wantPosition)
+	}
+}
