@@ -18322,3 +18322,87 @@ func TestInterpreterExecutionBudgetExhaustionCleansPendingWorkAndRestoresContext
 		t.Fatalf("steps after repeated exhausted execution = %d, want 2", got)
 	}
 }
+
+
+func TestRepeatContinuationMarkerBudgetExhaustionDoesNotStartNextIteration(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(5950)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5951)},
+		{Kind: object.IntegerKind, Value: int64(5952)},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(3)},
+		body,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Repeat execution error = %v, want ErrExecutionLimit", err)
+	}
+
+	// Two setup objects, the Repeat operator, and both body objects consume
+	// the complete budget. The next Repeat marker cannot schedule iteration 2.
+	if got := context.Steps(); got != 5 {
+		t.Fatalf("steps after Repeat marker exhaustion = %d, want 5", got)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("remaining budget = %d, want 0", got)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth = %d, want exactly one completed body iteration (2 values)", got)
+	}
+	for depth, want := range []int64{5952, 5951} {
+		got, peekErr := context.OperandStack.Peek(depth)
+		if peekErr != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("operand at depth %d = %#v, %v; want %d", depth, got, peekErr, want)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack retained %d Repeat continuation entries", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained a Repeat marker or body object: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution stack was not restored after Repeat marker exhaustion")
+	}
+	if got := callerStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got, peekErr := callerStack.Peek(0); peekErr != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, peekErr, sentinel)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5953)},
+	}}); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute after exhausted Repeat budget = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != 5 {
+		t.Fatalf("steps after exhausted-budget reuse = %d, want 5", got)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth after exhausted-budget reuse = %d, want 2", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 || context.ExecutionStack != callerStack {
+		t.Fatalf("execution cleanup after reuse: private depth %d, caller stack restored %t", got, context.ExecutionStack == callerStack)
+	}
+}
