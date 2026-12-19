@@ -294,7 +294,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added paired dispatch-path budget regression tests for exact and insufficient budget.
 - [x] Verified callback count, consumed steps, remaining budget, and execution-state cleanup in test assertions.
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [ ] CI outcome pending (Go CI `50427368533` and Runner Diagnostic `50427368495` were queued at the time of this update).
 - Plan: `docs/plans/2026-12-19-vm-operator-dispatch-budget-increment-552.md`.
 
 ## Increment 553 — callback panic context rollback integration
