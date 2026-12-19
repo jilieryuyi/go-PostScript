@@ -3665,3 +3665,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - CI: Go CI #3066 (`50510100765`) pending with zero jobs at inspection. Await job allocation and inspect logs.
 - Plan: `docs/plans/2026-12-20-parser-eof-validation-precedence-increment-1008.md`.
 - Test commit: `8fa8302c692a67c57ced26eeb73d877e02a98e56`; production commit: `4525cc18d6ca86ccc861e979c5f0a67866921de3`.
+
+- Increment 1008 CI refresh: Go CI #3066 (`50510100765`) pending with zero jobs; Runner Diagnostic #2680 (`50510100865`) queued with one queued job and no logs/steps. No test output or conclusion.
