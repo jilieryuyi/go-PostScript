@@ -5296,3 +5296,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] CI lookup returned no push workflow runs or status checks.
 - [x] Archived result in plan, status, and log.
 - Test commit: `6d53d1291a5f24825778fb7993281791c727def6`.
+
+
+### Increment 647 — BOS offset arithmetic and integer-boundary validation
+
+- [ ] Test maximum unsigned 32-bit name/string offsets with non-empty data lengths.
+- [ ] Test maximum positive signed name length and maximum unsigned string length.
+- [ ] Test maximum aligned array offset and maximum array length.
+- [ ] Cover four BOS encodings with normal and extended headers.
+- [ ] Assert stable error positions and header-boundary cursor recovery; reject overflow/wraparound.
+- [ ] Preserve exact end-exclusive character-data boundaries.
+- [ ] Extend `lexer/lexer_test.go` only; no new test file unless a production defect requires a separate fixture.
+- [ ] Run gofmt and Go tests if a runner is available; report unexecuted checks honestly.
