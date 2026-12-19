@@ -7254,3 +7254,10 @@ Archived the Increment 930 plan before implementation. Added `TestParseCrossedMi
 Local Go formatting and tests remain unexecuted because a local Go runtime is unavailable through this connection; no passing-test or coverage claim is made. CI status remains to be checked.
 
 Go CI run #2824 and Runner Diagnostic #2438 for test commit `227f0da4a995312c12dd4bc47a0585b3ee8941cc` completed with failure. Both job records contained `steps=null` and `logs_url=null`, so the root cause cannot be determined from available metadata. This did not block subsequent development. Local Go execution remains unavailable; no passing-test or coverage claim is made.
+
+
+## 2026-12-19 — Increment 931: valid roots followed by extra top-level closers
+
+Archived the Increment 931 plan before implementation. Added `TestParseValidRootsThenExtraTopLevelClosersPreserveFailureBoundary` to the existing `parser/parser_test.go`. The table covers an extra ArrayEnd after a valid Array root, an extra ProcedureEnd after a valid Procedure root, and an extra DictionaryEnd after a valid Dictionary root, with earlier valid roots in each stream. It checks exact error text and source position, confirms the offending token remains current and unconsumed, verifies zero parser depth and no partial Program, and checks cached error stability. No production code or additional test file was added.
+
+Local Go formatting and tests remain unexecuted because a local Go runtime is unavailable through this connection; no passing-test or coverage claim is made. CI status remains to be checked.
