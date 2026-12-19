@@ -23643,3 +23643,45 @@ func TestExecutionContextRejectedTicksPreserveBudgetAccounting(t *testing.T) {
 		})
 	}
 }
+
+
+func TestExecutionContextBudgetUint64MaximumBoundary(t *testing.T) {
+	const maxUint64 = ^uint64(0)
+	context, err := NewExecutionContext(1, 1, maxUint64)
+	if err != nil {
+		t.Fatalf("NewExecutionContext: %v", err)
+	}
+
+	// Place the context immediately before its final permitted step. This
+	// exercises the integer boundary without iterating an impractical number
+	// of times.
+	context.steps = maxUint64 - 1
+	if got := context.Steps(); got != maxUint64-1 {
+		t.Fatalf("initial Steps = %d, want %d", got, maxUint64-1)
+	}
+	if got := context.RemainingBudget(); got != 1 {
+		t.Fatalf("initial RemainingBudget = %d, want 1", got)
+	}
+
+	if err := context.Tick(); err != nil {
+		t.Fatalf("final permitted Tick: %v", err)
+	}
+	if got := context.Steps(); got != maxUint64 {
+		t.Fatalf("Steps after final permitted Tick = %d, want %d", got, maxUint64)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("RemainingBudget after final permitted Tick = %d, want 0", got)
+	}
+
+	for attempt := 0; attempt < 2; attempt++ {
+		if err := context.Tick(); !errors.Is(err, ErrExecutionLimit) {
+			t.Fatalf("Tick after uint64 exhaustion %d = %v, want ErrExecutionLimit", attempt+1, err)
+		}
+		if got := context.Steps(); got != maxUint64 {
+			t.Errorf("Steps after rejected Tick %d = %d, want saturated %d", attempt+1, got, maxUint64)
+		}
+		if got := context.RemainingBudget(); got != 0 {
+			t.Errorf("RemainingBudget after rejected Tick %d = %d, want 0", attempt+1, got)
+		}
+	}
+}
