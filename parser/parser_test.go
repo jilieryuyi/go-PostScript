@@ -27525,3 +27525,71 @@ func TestParseNameExecutionAttributesInNestedContexts(t *testing.T) {
 		}
 	}
 }
+
+
+func TestParseEscapedAndEmptyNamesPreserveTokenIdentity(t *testing.T) {
+	source := `[/A#20B /#23 /#2F //A#2FB A#20B / //]`
+	program, err := ParseSource([]byte(source))
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode {
+		t.Fatalf("program = %#v, want one array", program)
+	}
+	children := program.Nodes[0].Children
+	if len(children) != 7 {
+		t.Fatalf("array child count = %d, want 7", len(children))
+	}
+	want := []struct {
+		kind       lexer.Kind
+		text       string
+		value      string
+		executable bool
+	}{
+		{kind: lexer.LiteralName, text: "/A#20B", value: "A B"},
+		{kind: lexer.LiteralName, text: "/#23", value: "#"},
+		{kind: lexer.LiteralName, text: "/#2F", value: "/"},
+		{kind: lexer.ImmediatelyEvaluatedName, text: "//A#2FB", value: "A/B"},
+		{kind: lexer.Name, text: "A#20B", value: "A B", executable: true},
+		{kind: lexer.LiteralName, text: "/", value: ""},
+		{kind: lexer.ImmediatelyEvaluatedName, text: "//", value: ""},
+	}
+	for i, expected := range want {
+		node := children[i]
+		if node.Kind != AtomNode || node.Token.Kind != expected.kind ||
+			node.Token.Text != expected.text || node.Token.Value != expected.value ||
+			node.Executable != expected.executable {
+			t.Errorf("child %d = %#v, want kind=%s text=%q value=%q executable=%t",
+				i, node, expected.kind, expected.text, expected.value, expected.executable)
+		}
+	}
+}
+
+func TestParseMalformedNameEscapePropagatesLexerPosition(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		offset int
+		column int
+	}{
+		{name: "non-hex-digit", source: `[/bad#G0]`, offset: 1, column: 2},
+		{name: "incomplete-escape", source: `[/bad#2]`, offset: 1, column: 2},
+		{name: "invalid-immediately-evaluated-name", source: `[//bad#0Z]`, offset: 1, column: 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ParseSource([]byte(tt.source))
+			lexErr, ok := err.(*lexer.LexError)
+			if !ok {
+				t.Fatalf("ParseSource() error = %T (%v), want *lexer.LexError", err, err)
+			}
+			if lexErr.Message != "invalid hexadecimal escape in name" {
+				t.Fatalf("lexer error message = %q", lexErr.Message)
+			}
+			want := lexer.Position{Offset: tt.offset, Line: 1, Column: tt.column}
+			if lexErr.Position != want {
+				t.Fatalf("lexer error position = %+v, want %+v", lexErr.Position, want)
+			}
+		})
+	}
+}
