@@ -8465,3 +8465,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Downloaded and inspected `parser-coverage-reports`; `lexer.cover` has statement records, but `parser.cover` is empty apart from its mode header. The exact test and race failure diagnostics remain unknown because GitHub's job-log endpoint returned BlobNotFound.
 - A rerun of the failed Go CI #3038 test job was accepted and queued. Go CI #3039 (Run 50504714337) and Runner Diagnostic #2653 (Run 50504714339) are queued.
 - [ ] Exact failing test and race cause; [ ] completed CI run under the new queue policy; [ ] Parser coverage.
+### Increment 988 — Persist CI diagnostics
+
+- [x] Captured `go test ./...` output to `go-test.log` while preserving its exit status.
+- [x] Captured Parser coverage command output to `parser-coverage.log` while preserving its exit status.
+- [x] Captured `go test -race ./...` output to `race-test.log` while preserving its exit status.
+- [x] Added an always-run `go-ci-diagnostics` artifact containing those logs.
+- [ ] Inspect the next CI artifact and fix confirmed test/race failures.
+- [ ] Validate workflow YAML and queued-run policy from a completed new workflow run.
+- Plan: docs/plans/2026-12-19-ci-diagnostic-artifacts-increment-988.md; commit ea29eaa.
