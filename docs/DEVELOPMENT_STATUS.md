@@ -8603,3 +8603,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Latest push-triggered Go CI run `50544361661` is pending with zero jobs; Runner Diagnostic `50544361663` has one queued job and no steps/logs. Workflow hardening is committed, but runtime validation remains blocked.
 
+## Increment 1166 — Vet artifact ordering
+- [x] CI artifact upload now occurs after `go vet`, so `vet.log` can be collected.
+- [ ] Hosted runner execution and actual artifact verification remain pending.
+
