@@ -4224,3 +4224,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Corrected `TestBinaryObjectNodeEmptyArrayReferenceOffsetBoundaries` in `parser/parser_test.go`: negative offsets assert the negative-component diagnostic; offsets beyond the sequence assert the out-of-sequence diagnostic.
 - [x] Kept both cases in the existing consolidated Parser test file and preserved the path rollback assertion; no production change and no new test file.
 - [ ] gofmt, focused/full Parser tests, race, fuzz, vet, and coverage remain unverified pending a runnable CI job.
+
+
+## Increment 1063 — Mixed ASCII/binary Lexer EOF contract
+- [x] Archived plan: `docs/plans/2026-12-20-lexer-mixed-ascii-binary-eof-contract-increment-1063.md`.
+- [x] Inspected Go CI #3155 diagnostic output: `TestLexMixedASCIIAndBinaryToken` expected four tokens, but `Lexer.All()` returns the four decoded tokens followed by EOF.
+- [x] Updated the existing `lexer/lexer_test.go` test to assert five tokens and each token kind/value in order, including EOF; no production change and no new test file.
+- [ ] Focused/full Lexer tests and the broader CI suite remain unverified because the latest Go CI run has no allocated jobs.
