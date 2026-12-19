@@ -7,5 +7,5 @@
 - [x] Verify each callback result and the final registry size.
 - [x] Keep the test in the existing `vm/vm_test.go`; avoid creating multiple small test files.
 - [ ] Run gofmt, go test ./vm, go test ./..., and go test -race ./vm; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] CI outcome: Go CI run `50429293339` and Runner Diagnostic run `50429293346` failed; both job records expose `steps=null` and `logs_url=null`, so no Go test output or actionable root cause is available. Local tests remain unexecuted; no pass is claimed.
 - Implementation commit: `9924373cf3345b3e74b25dc7e7d8f1df97bd91a3`.
