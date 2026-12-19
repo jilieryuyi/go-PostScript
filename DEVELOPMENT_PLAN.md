@@ -828,9 +828,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-19 — Increment 597: nested Repeat and Loop budget exhaustion
-- [ ] Add a regression to existing `vm/vm_test.go` with an outer Repeat containing an inner infinite Loop.
-- [ ] Exhaust the budget at the inner Loop continuation marker after exactly one completed inner body; assert the outer Repeat does not resume.
-- [ ] Verify exact budget, retained accumulator, execution-stack/backing-slot cleanup, caller stack restoration, and exhausted-context reuse.
-- [ ] Run Go formatting/tests when available; record unexecuted validation honestly.
-- [ ] Record CI independently.
+- [x] Added `TestNestedRepeatLoopBudgetExhaustionAbortsBothContinuations` to existing `vm/vm_test.go`; no additional test file.
+- [x] An outer two-iteration Repeat enters an inner infinite Loop; an eight-step budget permits setup and exactly one inner body iteration, then exhausts at the inner Loop continuation.
+- [x] Verified the accumulator remains exactly 1, proving neither another inner iteration nor the outer Repeat continuation ran.
+- [x] Verified exact step count (8), zero remaining budget, private execution-stack/backing-slot cleanup, and caller stack identity/sentinel restoration.
+- [x] Verified a subsequent Execute is rejected without changing the accumulator or step count and without leaving pending work.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
 - Plan archive: `docs/plans/2026-12-19-vm-nested-repeat-loop-budget-exhaustion-increment-597.md`.
+- Test commit: `ebf6da9f17ebb38694c526b6cc0605a2a8b91649`.
