@@ -8589,3 +8589,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Runtime tests, race, fuzz, vet, formatting, and 100.0% Lexer/Parser coverage remain unverified.
 - [x] No speculative code/test edits; module tests remain grouped.
 
+## Increment 1164 — CI queue persistence
+- [x] Diagnostic job `155952632905` is still queued; no steps or logs are available.
+- [x] Go CI `50542294870` has zero jobs and no artifacts.
+- [x] Parser/Lexer test suites remain consolidated; no speculative source change was made without a concrete uncovered line or failure.
+- [ ] Runner execution, tests, coverage profiles, race, fuzz, vet, and formatting remain unverified.
+
