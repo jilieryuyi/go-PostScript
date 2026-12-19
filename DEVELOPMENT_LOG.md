@@ -588,3 +588,9 @@
 - The regression verifies exact view lengths/capacities, both cycle edges closing onto cloned token views, shared overlap identity, caller-storage detachment, caller mutation isolation, and cross-view snapshot mutation visibility.
 - Test commit: `3fdcd3fb8d15a880ac7ebaef7e17271bcbe452b3`.
 - CI and executable test verification are pending; no gofmt, focused/full test, race, fuzz, coverage, or vet pass is claimed.
+
+
+### CI follow-up — Increment 1119 / 1120
+- Increment 1119 Go CI run `50533804238` (#3226) completed as **cancelled** after the newer test commit superseded it; it produced no test result. Runner Diagnostic `50533804237` (#2840) remains queued; job `155926030406` has no steps/log URL. Attempting to fetch its log returned `BlobNotFound`.
+- Increment 1120 Go CI run `50533967604` (#3227) is pending with no jobs yet. Runner Diagnostic `50533967495` (#2841) remains queued; job `155926552744` has no steps/log URL.
+- These are runner/queue infrastructure states, not source test failures. No test pass is claimed; focused/full tests, race, fuzz, coverage, and vet remain unverified.
