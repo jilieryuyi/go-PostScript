@@ -1,6 +1,7 @@
 package object
 
 import (
+	"bytes"
 	"fmt"
 	"math"
 	"reflect"
@@ -8319,7 +8320,7 @@ func TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder(t *te
 	}
 	assertEntries("after mixed alias deletes",
 		entry(markerKey, value(3)),
-		entry(literalAlphaForBeta(), value(30)),
+		entry(literalBeta, value(30)),
 	)
 
 	// Reinsert through yet other name/numeric representations. Reinserted
@@ -8332,7 +8333,7 @@ func TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder(t *te
 	}
 	assertEntries("after mixed alias reinsertion",
 		entry(markerKey, value(3)),
-		entry(literalAlphaForBeta(), value(30)),
+		entry(literalBeta, value(30)),
 		entry(literalAlpha, value(11)),
 		entry(integerKey, value(21)),
 	)
@@ -11759,9 +11760,17 @@ func TestDictionaryCopyFromMixedCompositeCyclesAndAccess(t *testing.T) {
 	if err := peer.Put(markerKey, Object{Kind: IntegerKind, Value: int64(450)}); err != nil {
 		t.Fatalf("mutate peer: %v", err)
 	}
+	arrayPeer, err := copiedArray.Value.(*Array).Get(1)
+	if err != nil || arrayPeer.Kind != DictionaryKind {
+		t.Fatalf("array peer route = %#v, err=%v; want dictionary", arrayPeer, err)
+	}
+	arrayPeerDictionary, ok := arrayPeer.Value.(*Dictionary)
+	if !ok {
+		t.Fatalf("array peer value = %T, want *Dictionary", arrayPeer.Value)
+	}
 	peerRoutes := map[string]*Dictionary{
 		"direct":    copiedDirect.Value.(*Dictionary),
-		"array":     copiedArray.Value.(*Array),
+		"array":     arrayPeerDictionary,
 		"procedure": copiedProcedure.Children[0].Value.(*Dictionary),
 	}
 	for label, reference := range peerRoutes {
