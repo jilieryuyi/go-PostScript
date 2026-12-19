@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"reflect"
+	"sort"
 	"strings"
 	"sync"
 	"testing"
@@ -19049,4 +19050,124 @@ func TestPrepareTokenSliceClonesProducesSortedDisjointRegions(t *testing.T) {
 		objectPointers[i], objectCapacities[i] = region.pointer, region.capacity
 	}
 	assertSortedDisjoint("[]lexer.BinaryObject", objectPointers, objectCapacities, reflect.TypeOf(lexer.BinaryObject{}).Size())
+}
+
+
+// FuzzPrepareTokenSliceCloneRegionsMatchIntervalUnion checks that arbitrary
+// overlapping and adjacent views produce the exact sorted interval union for
+// every mutable slice payload type used by Parser snapshots.
+func FuzzPrepareTokenSliceCloneRegionsMatchIntervalUnion(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0},
+		{1, 0, 15, 15, 0, 1, 14, 15, 0, 2, 13, 15},
+		{7, 15, 0, 0, 8, 0, 0, 15, 0, 1, 0, 0, 0, 15, 0, 0, 8, 0, 0, 0, 15, 0, 1, 0, 0},
+		{255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255},
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) == 0 {
+			input = []byte{0}
+		}
+		if len(input) > 128 {
+			input = input[:128]
+		}
+		count := 1 + int(input[0]%8)
+		starts := make([]int, count)
+		capacities := make([]int, count)
+		lengths := make([]int, count)
+
+		anyBacking := make([]any, 16)
+		byteBacking := make([]byte, 16)
+		objectBacking := make([]lexer.BinaryObject, 16)
+		values := make([]any, 0, count*3)
+		for i := 0; i < count; i++ {
+			at := (1 + i*3) % len(input)
+			start := int(input[at] % 16)
+			capacity := 1 + int(input[(at+1)%len(input)])%(16-start)
+			length := int(input[(at+2)%len(input)]) % (capacity + 1)
+			starts[i], capacities[i], lengths[i] = start, capacity, length
+
+			values = append(values, anyBacking[start:start+length:start+capacity])
+			values = append(values, byteBacking[start:start+length:start+capacity])
+			values = append(values, &lexer.BinaryObjectSequence{
+				Objects: objectBacking[start : start+length : start+capacity],
+			})
+		}
+
+		type interval struct {
+			start int
+			end   int
+		}
+		intervals := make([]interval, count)
+		for i := range intervals {
+			intervals[i] = interval{start: starts[i], end: starts[i] + capacities[i]}
+		}
+		sort.Slice(intervals, func(i, j int) bool {
+			return intervals[i].start < intervals[j].start
+		})
+		wantCount := 0
+		wantCapacity := 0
+		for _, current := range intervals {
+			if wantCount == 0 || current.start >= intervals[wantCount-1].end {
+				intervals[wantCount] = current
+				wantCount++
+				wantCapacity += current.end - current.start
+				continue
+			}
+			last := &intervals[wantCount-1]
+			if current.end > last.end {
+				wantCapacity += current.end - last.end
+				last.end = current.end
+			}
+		}
+
+		anyRegions, byteRegions, objectRegions := prepareTokenSliceClones(values)
+		check := func(name string, got []interval) {
+			t.Helper()
+			if len(got) != wantCount {
+				t.Fatalf("%s region count = %d, want %d", name, len(got), wantCount)
+			}
+			total := 0
+			for i, region := range got {
+				if region.start < 0 || region.end <= region.start {
+					t.Fatalf("%s region %d is invalid: %+v", name, i, region)
+				}
+				if i > 0 && region.start <= got[i-1].start {
+					t.Fatalf("%s starts are not strictly increasing: %+v", name, got)
+				}
+				if i > 0 && region.start < got[i-1].end {
+					t.Fatalf("%s regions overlap: %+v", name, got)
+				}
+				total += region.end - region.start
+			}
+			if total != wantCapacity {
+				t.Fatalf("%s total capacity = %d, want interval union capacity %d", name, total, wantCapacity)
+			}
+		}
+
+		anyIntervals := make([]interval, len(anyRegions))
+		for i, region := range anyRegions {
+			anyIntervals[i] = interval{start: int((region.pointer - anyRegions[0].pointer) / reflect.TypeOf((*any)(nil)).Elem().Size()), end: 0}
+			anyIntervals[i].end = anyIntervals[i].start + region.capacity
+		}
+		byteIntervals := make([]interval, len(byteRegions))
+		for i, region := range byteRegions {
+			byteIntervals[i] = interval{start: int(region.pointer - byteRegions[0].pointer), end: 0}
+			byteIntervals[i].end = byteIntervals[i].start + region.capacity
+		}
+		objectIntervals := make([]interval, len(objectRegions))
+		objectSize := reflect.TypeOf(lexer.BinaryObject{}).Size()
+		for i, region := range objectRegions {
+			objectIntervals[i] = interval{start: int((region.pointer - objectRegions[0].pointer) / objectSize), end: 0}
+			objectIntervals[i].end = objectIntervals[i].start + region.capacity
+		}
+
+		// Compare the three independently discovered region unions. Absolute
+		// addresses differ by backing allocation, so compare relative offsets.
+		check("[]any", anyIntervals)
+		check("[]byte", byteIntervals)
+		check("[]lexer.BinaryObject", objectIntervals)
+	})
 }
