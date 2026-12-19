@@ -206,3 +206,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
 - CI outcome: Go CI Run `50421302154` and Runner Diagnostic Run `50421302202` are pending/queued for test commit `82f6138`; both jobs have zero steps. No actual Go test output is available.
 - Plan: `docs/plans/2026-12-19-vm-unary-numeric-boundaries-increment-541.md`.
+
+
+## Increment 542 — conversion operator context safety
+- [x] Fixed cvn panic on nil execution context or nil operand stack.
+- [x] Added regression tests and operand-preservation assertion in vm/vm_test.go.
+- [ ] Local gofmt / go test not executed through this connection.
+- CI: pending inspection.
+- Plan: `docs/plans/2026-12-19-vm-conversion-operator-context-safety-increment-542.md`.
