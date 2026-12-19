@@ -14,5 +14,5 @@ Restore package compilation by resolving the Go package-level identifier collisi
 - [x] Renamed the decoded payload type to `BinaryObjectSequenceData` while preserving the `BinaryObjectSequence` token kind; updated lexer and parser production/tests.
 - [x] Corrected tab/form-feed rune literals and the hex-string expected byte escape in `lexer/lexer_test.go`.
 - [x] Updated development plan, status, log, and this plan.
-- [ ] Check CI after fixes; failure does not block subsequent development.
+- [x] Inspected Go CI #2835 and Runner Diagnostic #2453 logs. Fixed parser composite-literal syntax errors, lexer test integer conversions and token-kind field, and duplicate test name. A newer Go CI #2840 still fails its formatting step; its detailed gofmt file list is not yet available. Runner Diagnostic #2454 is still running at last check.
 - [ ] Do not claim local tests or formatting ran unless actually executed.
