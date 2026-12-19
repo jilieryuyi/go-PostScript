@@ -38281,3 +38281,83 @@ func TestParserRepeatedBOSResolverMissHitPanicRollsBackProgram(t *testing.T) {
 		t.Errorf("Parser state after cached failure = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
+
+
+// TestParserSharedCyclicBOSTokensResolverMissHitPanicRollsBackProgram verifies
+// that repeated materialization of one shared cyclic BOS payload remains
+// failure-atomic when the third token's Resolver callback panics.
+func TestParserSharedCyclicBOSTokensResolverMissHitPanicRollsBackProgram(t *testing.T) {
+	const index uint32 = 876
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 2, Length: 2}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 3, Length: ^uint16(0), Executable: true,
+				Value: lexer.EncodedSystemName{Index: index, Literal: true}},
+		},
+	}
+	positions := []lexer.Position{
+		{Offset: 451, Line: 31, Column: 1},
+		{Offset: 481, Line: 32, Column: 1},
+		{Offset: 511, Line: 33, Column: 1},
+	}
+	tokens := make([]lexer.Token, 0, len(positions)+1)
+	for _, position := range positions {
+		tokens = append(tokens, lexer.Token{
+			Kind: lexer.BinaryObjectSequence, Value: sequence,
+			Start: position, End: position,
+		})
+	}
+	tokens = append(tokens, lexer.Token{
+		Kind: lexer.EOF, Start: positions[2], End: positions[2],
+	})
+
+	panicValue := &struct{ reason string }{reason: "shared cyclic third BOS token failed"}
+	var calls []uint32
+	resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+		calls = append(calls, got)
+		if got != index {
+			t.Fatalf("Resolver index = %d, want shared index %d", got, index)
+		}
+		switch len(calls) {
+		case 1:
+			return "ignored-first-cyclic-token-candidate", false
+		case 2:
+			return "resolved-middle-cyclic-token", true
+		case 3:
+			panic(panicValue)
+		default:
+			t.Fatalf("unexpected Resolver invocation %d", len(calls))
+			return "", false
+		}
+	})
+
+	p := NewWithSystemNameResolver(tokens, resolver)
+	program, err := p.Parse()
+	panicErr, ok := err.(*ResolverPanicError)
+	if program != nil || !ok {
+		t.Fatalf("Parse() = (%#v, %T %v), want nil Program and *ResolverPanicError", program, err, err)
+	}
+	if panicErr.Value != panicValue {
+		t.Fatalf("ResolverPanicError.Value = %#v, want original panic payload %#v", panicErr.Value, panicValue)
+	}
+	if want := []uint32{index, index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls = %v, want same-index cyclic miss-hit-panic %v", calls, want)
+	}
+	if p.pos != 2 || p.depth != 0 {
+		t.Fatalf("Parser state after third cyclic token panic = pos %d depth %d, want 2/0", p.pos, p.depth)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedProgram != nil || cachedErr != err {
+		t.Fatalf("repeated Parse() = (%#v, %p), want nil and identical cached error %p", cachedProgram, cachedErr, err)
+	}
+	if want := []uint32{index, index, index}; !reflect.DeepEqual(calls, want) {
+		t.Fatalf("Resolver calls after cached Parse = %v, want unchanged %v", calls, want)
+	}
+	if p.pos != 2 || p.depth != 0 {
+		t.Errorf("Parser state after cached failure = pos %d depth %d, want 2/0", p.pos, p.depth)
+	}
+}
