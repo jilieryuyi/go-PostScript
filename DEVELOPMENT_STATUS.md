@@ -2829,3 +2829,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
 - CI failures do not block the next increment.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 871: cycle-closure depth preflight before Resolver callbacks
+- [x] Plan archived and marked complete: `docs/plans/2026-12-19-parser-bos-cycle-closure-resolver-depth-increment-871.md`.
+- [x] Later self-referential Type 9 root at maxDepth 2 fails before earlier Type 3 Resolver callback; Parser state remains `0/0`.
+- [x] At maxDepth 3, cycle closure succeeds; Resolver is called once with index 7.
+- [x] AST checks cover resolved Type 3 name and finite cycle-closure child.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
+- CI failures do not block the next increment.
+- Status: implementation complete; runtime validation pending.
