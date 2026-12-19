@@ -3986,8 +3986,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1046: BOS mid-resolution panic and partial-AST isolation
 - [x] Inspect BOS panic caching, nested BOS rollback tests, and parser preflight/materialization flow.
 - [x] Archive `docs/plans/2026-12-20-parser-bos-mid-resolution-panic-increment-1046.md` before implementation.
-- [ ] Add mid-BOS panic/partial-Program regression to existing `parser/parser_test.go`; no new file.
-- [ ] Verify callback order, nil Program, cached panic error, exactly-once callbacks, and depth restoration.
+- [x] Add `TestParserBOSMidResolutionPanicDoesNotReturnPartialProgram` beside existing BOS Resolver panic coverage in `parser/parser_test.go`; no new file.
+- [x] Verify first BOS name resolves before the second callback panics, no partial Program escapes, the original panic value and cached error identity are preserved, callbacks are not repeated, and nesting depth returns to zero.
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go runner is available.
 - [ ] Inspect CI jobs/logs and record exact status.
 - Plan archive commit: `9d374d1b17900c51f4d68a22985dc1993faf3038`.
