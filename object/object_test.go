@@ -6250,7 +6250,7 @@ func TestCompositeSnapshotsRemainDetachedAcrossRepeatedMutations(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(3)},
 			{Kind: IntegerKind, Value: int64(4)},
 		})
-		view, err = root.Slice(1, 3)
+		view, err := root.Slice(1, 3)
 		if err != nil {
 			t.Fatal(err)
 		}
