@@ -2,21 +2,29 @@
 
 Date: 2026-12-19
 Branch: main
-Status: Planned
+Status: Implemented; Go validation pending
 
 ## Objective
 Exercise a strongly connected two-node BOS subgraph referenced by multiple sibling arrays. Verify each entry path closes only its active recursion cycle, preserves scalar siblings, and leaves caller-owned path marks intact.
 
-## Planned work
-- [ ] Add bounded `FuzzBinaryObjectNodeMultiNodeCycleEntryParity` to existing `parser/parser_test.go`.
-- [ ] Construct root siblings A/B that reference shared X/Y nodes in opposite order; X and Y reference each other.
-- [ ] Check finite AST shape from A and B entry paths, including the correct cycle-closing node at each entry.
-- [ ] Vary scalar payloads and source positions; verify each branch's distinct leaves.
-- [ ] Exercise independent X/Y root traversals in both orders and preserve caller path marks.
-- [ ] Keep tests in `parser/parser_test.go`; no extra test file or production change unless a reproducible defect is exposed.
-- [ ] Update the development plan, status, and this archive incrementally.
-- [ ] Record Go/CI validation honestly; CI failure does not block progress.
+## Completed work
+- [x] Added bounded `FuzzBinaryObjectNodeMultiNodeCycleEntryParity` to existing `parser/parser_test.go`.
+- [x] Constructed root siblings A/B that reference shared X/Y nodes in opposite order; X and Y reference each other.
+- [x] Asserted finite AST shape for X-entry and Y-entry paths, including the distinct cycle-closing node.
+- [x] Varied four scalar payloads and source positions; verified distinct A/B/X/Y leaves.
+- [x] Exercised root, parent, X, and Y entry points in differing orders.
+- [x] Verified caller path marks remain unchanged after each traversal.
+- [x] Kept tests in `parser/parser_test.go`; no extra test file or production change.
 
 ## Validation
-- Intended: `gofmt -w parser/parser_test.go`, `go test ./parser`, `go test ./...`, focused fuzzing.
-- Limitation: GitHub file operations do not execute Go commands; no pass is claimed without observed execution.
+- [ ] `gofmt -w parser/parser_test.go` — not executed; GitHub file operations do not run Go tools.
+- [ ] `go test ./parser` — not executed.
+- [ ] `go test ./...` — not executed.
+- [ ] Focused fuzzing — not executed.
+- [x] Push-workflow lookup for test commit `ea1cc8a8db0186d4751d535fd3a44b57066f824a` returned no workflow runs; no CI pass is claimed.
+- CI failure/unavailability does not block independent development.
+
+## Commits
+- Plan archive: `55c746282c631ecca7810749d3822635bfee7553`
+- Plan index: `4cc6284c9d741fcd4b09eef2d402bb00f29463cb`
+- Fuzz test: `ea1cc8a8db0186d4751d535fd3a44b57066f824a`
