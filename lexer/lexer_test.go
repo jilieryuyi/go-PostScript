@@ -10102,3 +10102,78 @@ func FuzzLexerArbitraryByteInputDoesNotPanic(f *testing.F) {
 		t.Fatalf("incremental lexer did not reach EOF or an error within %d calls", maxTokens)
 	})
 }
+
+func TestLexerErrorRecoveryAndEOFState(t *testing.T) {
+	t.Run("recoverable delimiter errors make forward progress", func(t *testing.T) {
+		for _, source := range []string{") 7", "> 8"} {
+			t.Run(source, func(t *testing.T) {
+				l := New([]byte(source))
+				_, err := l.Next()
+				if err == nil {
+					t.Fatal("Next() error = nil, want delimiter error")
+				}
+
+				token, err := l.Next()
+				if err != nil {
+					t.Fatalf("Next() after delimiter error: %v", err)
+				}
+				if token.Kind != Integer || token.Value != int64(source[len(source)-1]-'0') {
+					t.Fatalf("token after error = %#v, want trailing integer", token)
+				}
+				if token.Start.Offset <= 0 || token.End.Offset <= token.Start.Offset {
+					t.Fatalf("token positions after error = %#v, want forward progress", token)
+				}
+
+				firstEOF, err := l.Next()
+				if err != nil || firstEOF.Kind != EOF {
+					t.Fatalf("first EOF = %#v, %v", firstEOF, err)
+				}
+				secondEOF, err := l.Next()
+				if err != nil || secondEOF != firstEOF {
+					t.Fatalf("repeated EOF = %#v, %v; want stable %#v", secondEOF, err, firstEOF)
+				}
+			})
+		}
+	})
+
+	t.Run("terminal malformed constructs leave stable EOF", func(t *testing.T) {
+		for _, source := range []string{"(unterminated", "<414", "<~87cURD"} {
+			t.Run(source, func(t *testing.T) {
+				l := New([]byte(source))
+				_, firstErr := l.Next()
+				if firstErr == nil {
+					t.Fatal("Next() error = nil, want unterminated construct error")
+				}
+				firstEOF, err := l.Next()
+				if err != nil || firstEOF.Kind != EOF {
+					t.Fatalf("Next() after terminal error = %#v, %v", firstEOF, err)
+				}
+				secondEOF, err := l.Next()
+				if err != nil || secondEOF != firstEOF {
+					t.Fatalf("repeated EOF = %#v, %v; want stable %#v", secondEOF, err, firstEOF)
+				}
+			})
+		}
+	})
+
+	t.Run("All and Next report the same first error", func(t *testing.T) {
+		for _, source := range []string{") 1", "> 2", "/bad#Q0", "<G>", "(unterminated", "<~87cURD"} {
+			t.Run(source, func(t *testing.T) {
+				_, allErr := New([]byte(source)).All()
+				_, nextErr := New([]byte(source)).Next()
+				if allErr == nil || nextErr == nil {
+					t.Fatalf("All() error = %v, Next() error = %v; both want errors", allErr, nextErr)
+				}
+				allLexErr, allOK := allErr.(*LexError)
+				nextLexErr, nextOK := nextErr.(*LexError)
+				if !allOK || !nextOK {
+					t.Fatalf("error types: All() %T, Next() %T; want *LexError", allErr, nextErr)
+				}
+				if *allLexErr != *nextLexErr {
+					t.Fatalf("All() error = %#v, Next() error = %#v; want equal first errors", allLexErr, nextLexErr)
+				}
+			})
+		}
+	})
+}
+
