@@ -14,12 +14,12 @@ Strengthen the parser boundary coverage for empty literal dictionaries when triv
 - Assert dictionary is literal and empty, root ordering/value preservation, and EOF cursor behavior where directly observable via Parser.
 
 ## Acceptance
-- [ ] Archive plan before implementation.
-- [ ] Keep test in existing parser/parser_test.go.
-- [ ] Cover adjacent empty dictionary delimiters.
-- [ ] Cover comment/LF trivia and CRLF trivia between delimiters.
-- [ ] Assert empty DictionaryNode, literal execution flag, opening-token span, root ordering, and following atom.
-- [ ] No production changes and no additional test file unless a defect is exposed.
+- [x] Archived plan before implementation.
+- [x] Test remains in existing `parser/parser_test.go`.
+- [x] Covered adjacent `<<>>` delimiters.
+- [x] Covered comment/LF and CRLF trivia between delimiters.
+- [x] Asserted empty literal DictionaryNode, exact opening-token span, root ordering, preceding/following integer atoms, and final parser cursor/depth.
+- [x] No production changes and no additional test file.
 - [ ] Record CI/runtime validation honestly; CI failures do not block development.
 
 ## Validation
