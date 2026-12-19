@@ -12,8 +12,8 @@ Strengthen Parser source-span invariants for empty Array, Procedure, and Diction
 
 ## Checklist
 - [x] Inspect Increment 926 and existing empty nested composite coverage.
-- [ ] Add the mixed nested empty-composite source-span regression to `parser/parser_test.go`.
-- [ ] Review expected preorder delimiter mapping and byte offsets.
+- [x] Add `TestParseMixedEmptyCompositeSourceSpansAcrossNesting` to `parser/parser_test.go`; no new test file or production-code change.
+- [x] Review expected preorder delimiter mapping and byte offsets; compare AST preorder with Lexer opening tokens and verify exact source slices.
 - [ ] Update `docs/DEVELOPMENT_PLAN.md`, this plan, `docs/DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` incrementally.
 - [ ] Check push CI metadata and record outcomes without blocking progress.
 - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a Go execution environment is available.
