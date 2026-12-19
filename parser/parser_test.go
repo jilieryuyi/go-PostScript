@@ -3991,8 +3991,53 @@ func TestParseTokenOrderPreflightPreventsResolverSideEffects(t *testing.T) {
 	if repeatedErr != firstErr {
 		t.Errorf("repeated Parse() error = %p, want cached error %p", repeatedErr, firstErr)
 	}
-	if len(calls) != 0 {
-		t.Errorf("Resolver calls after repeated Parse() = %v, want none", calls)
+	// Payload validation must also finish before any resolver callback. A
+	// malformed token later in the stream must not expose partial side effects.
+	for _, tt := range []struct {
+		name  string
+		token lexer.Token
+		want  string
+	}{
+		{
+			name:  "malformed structural payload",
+			token: lexer.Token{Kind: lexer.ArrayStart, Value: "not nil"},
+			want:  "invalid [ token payload: string",
+		},
+		{
+			name:  "malformed atom payload",
+			token: lexer.Token{Kind: lexer.Integer, Value: "not int"},
+			want:  "invalid integer token payload: string",
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var sideEffects []uint32
+			resolver := lexer.SystemNameResolverFunc(func(got uint32) (string, bool) {
+				sideEffects = append(sideEffects, got)
+				return "resolved", true
+			})
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: index}, Start: position(0), End: position(1)},
+				{Kind: tt.token.Kind, Value: tt.token.Value, Start: position(1), End: position(2)},
+				{Kind: lexer.EOF, Start: position(2), End: position(2)},
+			}, resolver)
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != tt.want {
+				t.Fatalf("Parse() error = %#v, want SyntaxError %q", err, tt.want)
+			}
+			if syntaxErr.Position != position(1) {
+				t.Errorf("error position = %+v, want malformed token start %+v", syntaxErr.Position, position(1))
+			}
+			if len(sideEffects) != 0 {
+				t.Errorf("Resolver calls = %v, want none before payload preflight completes", sideEffects)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
 	}
 }
 
