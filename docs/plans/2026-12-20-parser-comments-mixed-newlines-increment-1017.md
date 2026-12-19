@@ -17,10 +17,13 @@ Verify that line comments are skipped without corrupting Lexer token positions, 
 ## Checklist
 - [x] Inspect current main, Increment 1016 plan, Parser source-order validation, and grouped Parser integration tests.
 - [x] Archive this plan before implementation.
-- [ ] Add comment/newline/EOF integration coverage in `parser/parser_test.go`.
+- [x] Add comment/newline/EOF integration coverage in `parser/parser_test.go`.
 - [ ] Run gofmt, focused Parser tests, full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
 - [ ] Inspect CI for the resulting commit and record exact run/status evidence.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan with completion and validation outcomes.
+- [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan with implementation outcome; CI and executable validation remain pending.
+
+- Test commit: `8c7fff437d4ab986f666aa6dcf5752f2fda7cda8`.
+- [ ] Executable validation and CI confirmation pending; no test pass is claimed.
 
 ## Guardrails
 - Preserve PostScript line-comment semantics: comments end at CR, LF, or CRLF.
