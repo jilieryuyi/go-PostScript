@@ -3036,3 +3036,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Runtime gofmt/tests remain unexecuted; no pass or coverage percentage is claimed.
 - CI runner failures do not block development; latest run diagnostics recorded in status/log.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 873: Type 6-before-Type 3 preflight and Resolver isolation
+- [x] Archived and completed plan: `docs/plans/2026-12-19-parser-bos-type6-before-type3-preflight-order-increment-873.md`.
+- [x] Added a reverse-order mixed-name test: valid Type 6 encoded name precedes malformed Type 3 metadata.
+- [x] Verified preflight reports the Type 3 metadata SyntaxError at the BOS token position before any Type 6 Resolver callback.
+- [x] Verified no partial Program, Parser state `0/0`, and identical cached error on repeated Parse.
+- [x] Added valid reverse-order control: Resolver calls occur as `[31, 32]`; Type 6 remains immediately-evaluated and Type 3 remains executable.
+- [x] Kept tests in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unexecuted; no pass or coverage percentage is claimed.
+- CI runner startup failures do not block development; latest diagnostics recorded separately.
+- Implementation complete; runtime validation pending.
