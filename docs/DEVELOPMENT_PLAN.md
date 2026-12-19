@@ -6337,3 +6337,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Parser test fix commit: `a2046dcb6eef2c41e2d4170d3943c730b775cf95`.
 - Follow-up Object test repair landed separately at `dd82945c2a0309af529c3a5067456f436e7245dc`.
 - Plan: `docs/plans/2026-12-19-parser-test-compilation-and-format-repair-increment-937.md`.
+
+
+### Increment 938 — CI formatting and package compile repair
+
+- [x] Archived the repair plan before implementation.
+- [x] Fixed VM test's invalid two-value assignment from a slice element in `vm/vm_test.go`.
+- [x] Fixed Object test's missing local `view` declaration in `object/object_test.go`.
+- [x] Used a temporary one-shot workflow to run `gofmt -w` across Go sources; it confirmed the tree already had no remaining formatting changes after the compile fixes.
+- [x] Removed the temporary workflow immediately after successful completion.
+- [x] Go CI #2869 confirmed `Check Go formatting` passes.
+- [ ] Package tests, race, and 100% lexer/parser coverage gates still fail; semantic failures are being triaged separately. Do not claim test success.
+- [ ] Latest full CI after workflow removal (#2870) pending.
+- Fix commits: `623d14545d213468b0f7cd7aeddb6c1c66759b13`, `23abe4219b73da7e9bcef641c970dd8e06144932`.
