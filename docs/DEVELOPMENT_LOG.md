@@ -5227,3 +5227,10 @@
 - Added `TestExecutePreflightsInitialProgramBatch` to the existing `vm/vm_test.go`; no new test file.
 - Local gofmt and Go tests were not executed through this GitHub connection; no pass is claimed. CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-execution-initial-batch-preflight-increment-547.md`.
+
+
+## 2026-12-19 — Increment 548: procedure scope single-batch scheduling
+- Consolidated procedure children and their trailing control marker into one `pushExecutionObjects` batch, preserving body-first execution order and checking capacity once before mutation.
+- Added `TestPushProcedureScopeCommitsBodyAndMarkerAtomically` to the existing `vm/vm_test.go`; no new test file.
+- Local gofmt and Go tests were not executed through this GitHub connection; no pass is claimed. CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-procedure-scope-single-batch-increment-548.md`.

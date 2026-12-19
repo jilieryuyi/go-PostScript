@@ -14597,6 +14597,51 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 // source and leave the operand stack unchanged when validation fails.
 // TestExecutePreflightsInitialProgramBatch verifies a program that exceeds
 // the execution-stack limit is rejected before any object is scheduled.
+
+// TestPushProcedureScopeCommitsBodyAndMarkerAtomically verifies scope
+// scheduling performs one capacity-checked batch and preserves execution order.
+func TestPushProcedureScopeCommitsBodyAndMarkerAtomically(t *testing.T) {
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(31)},
+		{Kind: object.IntegerKind, Value: int64(32)},
+	}}
+	marker := &executionMarker{kind: markerRepeat, procedure: procedure, remaining: 2}
+
+	t.Run("overflow leaves existing work unchanged", func(t *testing.T) {
+		stack, err := NewExecutionStack(3)
+		if err != nil { t.Fatal(err) }
+		existing := object.Object{Kind: object.IntegerKind, Value: int64(99)}
+		if err := stack.Push(existing); err != nil { t.Fatal(err) }
+		before := append([]object.Object(nil), stack.values...)
+		if err := stack.pushProcedureScope(marker); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("pushProcedureScope error = %v, want ErrStackOverflow", err)
+		}
+		if !reflect.DeepEqual(stack.values, before) {
+			t.Fatalf("failed scope scheduling changed stack: before=%#v after=%#v", before, stack.values)
+		}
+	})
+
+	t.Run("body executes before marker", func(t *testing.T) {
+		stack, err := NewExecutionStack(4)
+		if err != nil { t.Fatal(err) }
+		if err := stack.pushProcedureScope(marker); err != nil { t.Fatal(err) }
+		for _, want := range []int64{31, 32} {
+			got, err := stack.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+				t.Fatalf("scheduled body object = %#v, %v; want %d", got, err, want)
+			}
+		}
+		got, err := stack.Pop()
+		if err != nil || got.Kind != object.InvalidKind {
+			t.Fatalf("scope marker = %#v, %v; want marker object", got, err)
+		}
+		if actual, ok := got.Value.(*executionMarker); !ok || actual != marker {
+			t.Fatalf("scope marker payload = %#v; want original marker", got.Value)
+		}
+		if stack.Len() != 0 { t.Fatalf("stack length = %d, want 0", stack.Len()) }
+	})
+}
+
 func TestExecutePreflightsInitialProgramBatch(t *testing.T) {
 	context, err := NewExecutionContext(4, 2, 20)
 	if err != nil { t.Fatal(err) }

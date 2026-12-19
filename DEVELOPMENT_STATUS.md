@@ -259,3 +259,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no passing result claimed.
 - [ ] CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-execution-initial-batch-preflight-increment-547.md`.
+
+
+## Increment 548 — procedure scope single-batch scheduling
+- [x] Procedure body and trailing control marker now commit through one capacity-preflighted batch.
+- [x] Added grouped tests for unchanged state on overflow and body-before-marker ordering.
+- [ ] Local gofmt and Go tests not executed; no passing result claimed.
+- [ ] CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-procedure-scope-single-batch-increment-548.md`.
