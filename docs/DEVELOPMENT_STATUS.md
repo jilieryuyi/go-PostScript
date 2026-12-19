@@ -6943,3 +6943,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
 - [ ] CI for commit `df33357c632a5dca7aeadea3589a73afa944042c` pending.
 - Plan: `docs/plans/2026-12-19-parser-bos-empty-reference-failure-atomicity-increment-768.md`.
+
+
+## 2026-12-19 — Increment 769: Nested Array BOS failure rollback fuzzing
+
+- [x] Added `FuzzParserNestedArrayBOSErrorRollback` in the existing `parser/parser_test.go`.
+- [x] Generated one to four nested ordinary Arrays containing a BOS object table with multiple zero-length Type 9 references and one malformed reference.
+- [x] Varied failing BOS record index, negative/beyond-end offset, and optional valid scalar prefixes.
+- [x] Verified nil partial Program, exact BOS diagnostic position, cursor rollback to the outermost Array opener, depth restoration, and cached error identity.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for commit `ea6f21c778753c61ff98eea0bb5394bb65bf9e2e` pending.
+- Plan: `docs/plans/2026-12-19-parser-nested-array-bos-failure-rollback-increment-769.md`.
