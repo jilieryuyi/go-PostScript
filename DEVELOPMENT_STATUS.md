@@ -1378,3 +1378,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
 - [x] Go CI run `50447709188` and Runner Diagnostic run `50447709198` both failed for final test correction commit `5f9028590d1a49267c2f0579e16fbd0fb569935c`; job records exposed no step details/logs, cause unconfirmed. No CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-cycle-depth-boundary-retry-increment-691.md`.
+
+
+## Increment 692 — Shared deep-node branches and failure isolation
+- [x] Corrected Increment 691's BOS fixture: root=0, A=1, scalar=2, B=3; contiguous references now form root→A→B→A with B's scalar sibling.
+- [x] Added bounded `FuzzBinaryObjectNodeSharedDeepBranchFailureIsolation` in `parser/parser_test.go`.
+- [x] Covered A→P→X and B→X converging on shared X; verified deep branch failure does not leak path state into shallow B traversal.
+- [x] Reused the same path map for shallow traversal and full-root retry; checked independent A/P/X roots.
+- [x] Verified shared AST/value/source-position parity and caller sentinel restoration.
+- [x] No production changes and no additional test file.
+- [ ] `gofmt`, `go test ./parser`, `go test ./...`, focused fuzzing, race tests, and coverage remain unexecuted; no pass is claimed.
+- [x] Push-workflow lookup for final test commit `228a78008c4b5f11570df8353e662404299dea65` returned no workflow runs; no CI pass is claimed.
+- Plan: `docs/plans/2026-12-19-shared-deep-branch-isolation-increment-692.md`.
