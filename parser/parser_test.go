@@ -20886,3 +20886,98 @@ func TestParserTopLevelRootsPreserveAtomicKindsOrderAndSourceSpans(t *testing.T)
 		t.Fatalf("final parser state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
 	}
 }
+
+
+// FuzzParserTopLevelAtomicStreamsPreserveRootOrder generates valid atomic
+// token streams and checks their Program roots retain exact source metadata.
+func FuzzParserTopLevelAtomicStreamsPreserveRootOrder(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
+		{9, 8, 7, 6, 5, 4, 3, 2, 1, 0},
+		{2, 2, 7, 7, 8, 8, 0, 0},
+		{255, 254, 253, 252, 251, 250},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 128 {
+			input = input[:128]
+		}
+		tokens := make([]lexer.Token, 0, len(input)+1)
+		wantExecutable := make([]bool, 0, len(input))
+		offset := 0
+		for i, selector := range input {
+			var kind lexer.Kind
+			var value any
+			var tokenText string
+			executable := false
+			switch selector % 10 {
+			case 0:
+				kind, value = lexer.Integer, int64(int8(selector))*int64(i+1)
+				tokenText = fmt.Sprintf("%d", value)
+			case 1:
+				kind, value = lexer.Real, float64(int8(selector))/float64(i+1)
+				tokenText = fmt.Sprintf("%g", value)
+			case 2:
+				kind, value, executable = lexer.Name, fmt.Sprintf("name_%d", selector), true
+				tokenText = value.(string)
+			case 3:
+				kind, value = lexer.LiteralName, fmt.Sprintf("literal_%d", selector)
+				tokenText = "/" + value.(string)
+			case 4:
+				kind, value = lexer.ImmediatelyEvaluatedName, fmt.Sprintf("immediate_%d", selector)
+				tokenText = "//" + value.(string)
+			case 5:
+				kind, value = lexer.String, fmt.Sprintf("string_%d", selector)
+				tokenText = "(" + value.(string) + ")"
+			case 6:
+				kind, value = lexer.Boolean, selector&1 != 0
+				tokenText = fmt.Sprint(value)
+			case 7:
+				literal := selector&0x80 != 0
+				kind, value = lexer.EncodedName, lexer.EncodedSystemName{Index: uint32(selector) + uint32(i)*257, Literal: literal}
+				executable = !literal
+				tokenText = fmt.Sprintf("encoded_%d", selector)
+			case 8:
+				kind, value, tokenText = lexer.Null, nil, "null"
+			default:
+				kind, value, tokenText = lexer.Mark, nil, "mark"
+			}
+			start := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+			offset += len(tokenText) + 1
+			end := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+			tokens = append(tokens, lexer.Token{
+				Kind: kind, Text: tokenText, Value: value, Start: start, End: end,
+			})
+			wantExecutable = append(wantExecutable, executable)
+		}
+		eofStart := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eofStart, End: eofStart})
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() rejected generated valid atomic stream: %v", err)
+		}
+		if program == nil || len(program.Nodes) != len(input) {
+			got := -1
+			if program != nil {
+				got = len(program.Nodes)
+			}
+			t.Fatalf("Program root count = %d, want %d", got, len(input))
+		}
+		for i, expected := range tokens[:len(input)] {
+			got := program.Nodes[i]
+			if got.Kind != AtomNode || got.Executable != wantExecutable[i] {
+				t.Fatalf("root %d = kind %v executable=%t, want AtomNode/%t", i, got.Kind, got.Executable, wantExecutable[i])
+			}
+			if !reflect.DeepEqual(got.Token, expected) {
+				t.Fatalf("root %d token = %#v, want exact source token %#v", i, got.Token, expected)
+			}
+		}
+		if p.pos != len(tokens) || p.depth != 0 {
+			t.Fatalf("parser state = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+		}
+	})
+}
