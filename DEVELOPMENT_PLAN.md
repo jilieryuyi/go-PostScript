@@ -3410,3 +3410,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] CI #2892 running; #2893 queued.
 - Commits: `3b5243f`, `21d9f1f`.
 - Plan: `docs/plans/2026-12-19-parser-vm-fixture-cleanup-increment-950.md`.
+
+
+## 2026-12-19 — Increment 951
+
+- [x] Removed stale `asciiEnd` local in Parser test.
+- Commit: `d1701e2`.
+- Plan: `docs/plans/2026-12-19-parser-stale-span-variable-increment-951.md`.
