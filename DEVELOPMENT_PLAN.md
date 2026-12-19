@@ -1439,3 +1439,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; unavailable through the current GitHub connection.
 - [x] Recorded CI lookup separately; no push workflow runs were returned for the test commit.
 - Plan: `docs/plans/2026-12-19-caller-path-mark-restoration-increment-688.md`.
+
+
+### 2026-12-19 — Increment 689: Mixed shared DAG and cycle traversal parity
+- [x] Archived the incremental plan before implementation.
+- [ ] Add bounded `FuzzBinaryObjectNodeMixedSharedDAGCycleParity` to `parser/parser_test.go`.
+- [ ] Cover two sibling arrays converging on a shared nested node with a cycle-closing back-edge.
+- [ ] Verify finite AST expansion, sibling scalar preservation, and traversal-order parity.
+- [ ] Verify caller path-map restoration and source-position preservation.
+- [ ] Keep tests consolidated in the existing parser test file; no extra test file.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing when an execution environment is available.
+- [ ] Record CI result separately; CI failure does not block independent development.
+- Plan: `docs/plans/2026-12-19-mixed-shared-dag-cycle-parity-increment-689.md`.
