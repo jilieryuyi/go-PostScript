@@ -6663,3 +6663,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI lookup for test commit `89717fd5ef83af5a5e91b97ca7eb598fc468f007` returned no push workflow runs or status checks.
 - Plan: `docs/plans/2026-12-19-binary-integer-fixed-truncation-increment-643.md`.
 - Test commit: `89717fd5ef83af5a5e91b97ca7eb598fc468f007`.
+
+
+## Increment 644 — homogeneous number-array truncation boundaries
+- [x] Added `TestLexHomogeneousNumberArrayHeaderTruncationCursor` covering all three incomplete lengths of token 149's three-byte header.
+- [x] Added `TestLexHomogeneousNumberArrayPayloadTruncationCursor` covering 34 truncated payload lengths across big/little-endian 16-/32-bit integer/fixed-point and float32 formats. Little-endian fixtures encode the element count in little-endian order.
+- [x] Added `TestLexHomogeneousNumberArrayInvalidRepresentationAndEmptyPayload` for invalid representation 50 and zero-element array behavior.
+- [x] Verified test placement and assertions statically; tests remain in `lexer/lexer_test.go`, with no production changes or extra test files.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no test pass is claimed.
+- [x] CI lookup for final test commit `bcb64101dab62ca5a5486d576f0aff0a4844cd71` returned no push workflow runs or status checks.
+- Plan: `docs/plans/2026-12-19-homogeneous-array-truncation-increment-644.md`.
+- Test commits: `a6e327a2fbc5360f75ca6b20b0b300127a485671`, `bcb64101dab62ca5a5486d576f0aff0a4844cd71`.
