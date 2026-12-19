@@ -32883,64 +32883,74 @@ func TestBinaryObjectNodeAcceptsZeroAsUnspecifiedLengthMetadata(t *testing.T) {
 // TestParserInternalEntryPointsRejectInvalidSourceSpans covers defensive
 // source-span guards that the public Parse preflight normally rejects first.
 func TestParserInternalEntryPointsRejectInvalidSourceSpans(t *testing.T) {
-	start := lexer.Position{Offset: 2, Line: 1, Column: 3}
-	end := lexer.Position{Offset: 1, Line: 1, Column: 2}
-	tests := []struct {
+	spanCases := []struct {
+		name  string
+		start lexer.Position
+		end   lexer.Position
+	}{
+		{name: "negative start offset", start: lexer.Position{Offset: -1, Line: 1, Column: 1}, end: lexer.Position{Offset: 0, Line: 1, Column: 2}},
+		{name: "negative end offset", start: lexer.Position{Offset: 0, Line: 1, Column: 1}, end: lexer.Position{Offset: -1, Line: 1, Column: 0}},
+		{name: "reversed offsets", start: lexer.Position{Offset: 2, Line: 1, Column: 3}, end: lexer.Position{Offset: 1, Line: 1, Column: 2}},
+	}
+	entrypoints := []struct {
 		name   string
-		parser func() *Parser
+		parser func(lexer.Position, lexer.Position) *Parser
 		invoke func(*Parser) error
 	}{
 		{
 			name: "parse object",
-			parser: func() *Parser {
+			parser: func(start, end lexer.Position) *Parser {
 				return New([]lexer.Token{{Kind: lexer.Integer, Value: int64(1), Start: start, End: end}})
 			},
-			invoke: func(p *Parser) error {
-				_, err := p.parseObject()
-				return err
-			},
+			invoke: func(p *Parser) error { _, err := p.parseObject(); return err },
 		},
 		{
 			name: "parse composite",
-			parser: func() *Parser {
+			parser: func(start, end lexer.Position) *Parser {
 				return New([]lexer.Token{{Kind: lexer.ArrayStart, Start: start, End: end}})
 			},
-			invoke: func(p *Parser) error {
-				_, err := p.parseComposite(ArrayNode, lexer.ArrayEnd)
-				return err
-			},
+			invoke: func(p *Parser) error { _, err := p.parseComposite(ArrayNode, lexer.ArrayEnd); return err },
 		},
 		{
 			name: "parse dictionary",
-			parser: func() *Parser {
+			parser: func(start, end lexer.Position) *Parser {
 				return New([]lexer.Token{{Kind: lexer.DictionaryStart, Start: start, End: end}})
 			},
-			invoke: func(p *Parser) error {
-				_, err := p.parseDictionary()
-				return err
-			},
+			invoke: func(p *Parser) error { _, err := p.parseDictionary(); return err },
 		},
 	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			p := tt.parser()
-			err := tt.invoke(p)
-			syntaxErr, ok := err.(*SyntaxError)
-			if !ok {
-				t.Fatalf("internal parser call error = %T (%v), want *SyntaxError", err, err)
-			}
-			if !strings.Contains(syntaxErr.Message, "invalid token source span") {
-				t.Errorf("SyntaxError message = %q, want invalid token source span", syntaxErr.Message)
-			}
-			if syntaxErr.Position != start {
-				t.Errorf("SyntaxError position = %+v, want %+v", syntaxErr.Position, start)
-			}
-			if p.pos != 0 || p.depth != 0 {
-				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
-			}
-		})
+	for _, entrypoint := range entrypoints {
+		for _, span := range spanCases {
+			t.Run(entrypoint.name+"/"+span.name, func(t *testing.T) {
+				p := entrypoint.parser(span.start, span.end)
+				err := entrypoint.invoke(p)
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok {
+					t.Fatalf("internal parser call error = %T (%v), want *SyntaxError", err, err)
+				}
+				if !strings.Contains(syntaxErr.Message, "invalid token source span") {
+					t.Errorf("SyntaxError message = %q, want invalid token source span", syntaxErr.Message)
+				}
+				if syntaxErr.Position != span.start {
+					t.Errorf("SyntaxError position = %+v, want offending token start %+v", syntaxErr.Position, span.start)
+				}
+				if p.pos != 0 || p.depth != 0 {
+					t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+				}
+			})
+		}
 	}
-
+	t.Run("zero-width span remains valid", func(t *testing.T) {
+		position := lexer.Position{Offset: 4, Line: 2, Column: 3}
+		p := New([]lexer.Token{{Kind: lexer.Integer, Value: int64(7), Start: position, End: position}})
+		node, err := p.parseObject()
+		if err != nil {
+			t.Fatalf("parseObject() error = %v, want zero-width span accepted", err)
+		}
+		if node.Value != int64(7) || p.pos != 1 || p.depth != 0 {
+			t.Errorf("parseObject() = node %#v, pos %d depth %d; want integer 7 and state 1/0", node, p.pos, p.depth)
+		}
+	})
 	t.Run("invalid composite kind", func(t *testing.T) {
 		p := New([]lexer.Token{{Kind: lexer.ArrayStart}})
 		_, err := p.parseComposite(NodeKind(255), lexer.ArrayEnd)
@@ -32952,7 +32962,6 @@ func TestParserInternalEntryPointsRejectInvalidSourceSpans(t *testing.T) {
 			t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
 		}
 	})
-
 	t.Run("invalid composite closing token", func(t *testing.T) {
 		p := New([]lexer.Token{{Kind: lexer.ArrayStart}})
 		_, err := p.parseComposite(ArrayNode, lexer.ProcedureEnd)
