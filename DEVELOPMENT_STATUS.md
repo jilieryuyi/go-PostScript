@@ -2753,3 +2753,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Runtime formatting and tests remain unexecuted/unverified; no pass claimed.
 - CI status pending; CI failure does not block independent development.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 863: BOS resolver miss fail-fast semantics
+- [x] Plan archived: `docs/plans/2026-12-19-parser-bos-resolver-fail-fast-increment-863.md`.
+- [x] Added one grouped lexer regression test; no new test file.
+- [x] Tests Type 3 success → Type 6 miss → Type 3 later record across four encodings.
+- [x] Confirms resolver calls stop at the first miss, diagnostics identify object/index, and the BOS payload remains unconsumed.
+- [ ] Runtime formatting and tests remain unexecuted/unverified; no pass claimed.
+- CI status pending; CI failure does not block independent development.
+- Status: implementation complete; runtime validation pending.
