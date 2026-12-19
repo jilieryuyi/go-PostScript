@@ -6954,3 +6954,9 @@ No new test file was added. Runtime gofmt and tests remain unexecuted; no passin
 Extended the existing Resolver/preflight regression in `parser/parser_test.go`. For a BOS sequence with an early valid encoded Type 3 name and a later malformed nested Type 6 record, the test now verifies that parsing returns no partial Program and leaves Parser cursor/depth unchanged at `0/0`. A repeated Parse call must return the exact same cached error object, leave state unchanged, and keep Resolver callback count at zero. This checks that preflight failures are transactional from the Parser's observable state perspective and are not retried by the once-cached Parse API.
 
 No new test file was added. Runtime gofmt and tests remain unexecuted; no passing result or coverage percentage is claimed. Latest Go CI and Runner Diagnostic jobs for commit `e8bd171` failed before runner startup (`runner_id=0`, empty runner name, no steps); no test command ran and root cause remains unconfirmed. CI failures do not block development.
+
+## 2026-12-19 — Increment 871: cycle-closure depth preflight before Resolver callbacks
+
+Extended the existing grouped Resolver regression in `parser/parser_test.go` with two BOS roots: an encoded Type 3 name and a Type 9 array that references itself. At maxDepth 2, the self-reference's cycle-closing array node exceeds the limit; preflight must reject the sequence before invoking the Resolver for the earlier name, and Parser cursor/depth remain `0/0`. At maxDepth 3, the same graph succeeds, invokes Resolver exactly once for index 7 during materialization, and produces a finite AST whose cycle-closing child is an empty ArrayNode. The test also checks the resolved Type 3 value and final Parser state.
+
+No new test file was added. Runtime gofmt and tests remain unexecuted; no passing result or coverage percentage is claimed. CI/runner failures do not block development.
