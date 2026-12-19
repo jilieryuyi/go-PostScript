@@ -13,7 +13,7 @@ Add a deterministic public-API regression for BOS system-name resolution. Cover 
 - [x] Build a two-record BOS source: executable Type 3 system name and Type 6 immediately evaluated system name.
 - [x] Resolve the Type 3 index and leave the Type 6 index unresolved.
 - [x] Assert resolved name kind/value/executable flag and unresolved encoded-name kind/value/executable flag.
-- [ ] Update cumulative development plan, development status, and development log.
+- [x] Update cumulative development plan, development status, and development log.
 - [ ] Runtime formatting and tests remain pending; no pass or coverage result is claimed.
 
 ## Acceptance
