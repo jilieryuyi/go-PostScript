@@ -3721,3 +3721,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Inspect CI for the resulting test commit and record exact workflow/job state.
 - Plan: `docs/plans/2026-12-20-parser-nested-mismatch-comments-increment-1020.md`.
 - Test commit: `0bee410a155eede46855f2d1acb1fd2f1c191d47`.
+
+
+### 2026-12-20 — Increment 1021: Consecutive top-level closers across newline styles
+- [x] Archive the incremental plan before implementation: `docs/plans/2026-12-20-parser-consecutive-closers-newlines-increment-1021.md`.
+- [x] Extend `TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots`: Array case retains CRLF, Procedure case uses CR, and Dictionary case uses LF after the comment.
+- [x] Retain assertions that the first extra closer wins, exact source position is reported, cursor remains at that token, depth is zero, and repeated Parse returns the cached failure.
+- [x] Keep changes in `parser/parser_test.go`; no new test file or production change.
+- [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub editing connection.
+- [ ] Inspect CI for test commit `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`; workflow lookup currently returns no runs.
+- Plan: `docs/plans/2026-12-20-parser-consecutive-closers-newlines-increment-1021.md`.
+- Test commit: `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`.
