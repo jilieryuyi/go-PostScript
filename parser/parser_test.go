@@ -31800,3 +31800,62 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseBinaryObjectSequenceEmptyArrayReferenceBoundaries(t *testing.T) {
+	tests := []struct {
+		name      string
+		offset    int
+		wantError bool
+	}{
+		{name: "empty reference at start", offset: 0},
+		{name: "empty reference between records", offset: 1},
+		{name: "empty reference at end boundary", offset: 2},
+		{name: "empty reference beyond end boundary", offset: 3, wantError: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			seq := &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 1, Value: int64(7)},
+					{Type: 9, Value: lexer.BinaryArrayReference{Offset: tt.offset, Length: 0}},
+				},
+			}
+			resolverCalls := 0
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.BinaryObjectSequence, Value: seq},
+				{Kind: lexer.EOF},
+			}, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				resolverCalls++
+				return "resolved", true
+			}))
+			program, err := p.Parse()
+			if tt.wantError {
+				if program != nil {
+					t.Fatalf("Parse() program = %#v, want nil", program)
+				}
+				syntaxErr, ok := err.(*SyntaxError)
+				if !ok || syntaxErr.Message != "binary array reference is outside sequence" {
+					t.Fatalf("Parse() error = %#v, want out-of-sequence SyntaxError", err)
+				}
+				if resolverCalls != 0 {
+					t.Errorf("Resolver calls = %d, want 0", resolverCalls)
+				}
+				if p.pos != 0 || p.depth != 0 {
+					t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+				t.Fatalf("Parse() program = %#v, want one top-level integer node", program)
+			}
+			if resolverCalls != 0 {
+				t.Errorf("Resolver calls = %d, want 0", resolverCalls)
+			}
+		})
+	}
+}
