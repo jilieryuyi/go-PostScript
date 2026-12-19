@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 Branch: main
-Status: In progress
+Status: Completed — implementation committed; execution validation pending
 
 ## Objective
 Strengthen the existing arbitrary-token-stream AST validator with source-specific array shape invariants.
@@ -14,12 +14,12 @@ Strengthen the existing arbitrary-token-stream AST validator with source-specifi
 
 ## Work
 - [x] Archive this incremental plan before implementation.
-- [ ] For BOS root arrays, assert child count equals TopLevelCount.
-- [ ] For BOS array-reference nodes, assert child count equals reference Length.
-- [ ] For homogeneous arrays, assert child count equals payload length and all children are numeric AtomNodes (Integer or Real).
+- [x] For BOS root arrays, assert child count equals TopLevelCount.
+- [x] For BOS array-reference nodes, assert child count equals reference Length.
+- [x] For homogeneous arrays, assert child count equals payload length and all children are numeric AtomNodes (Integer or Real).
 - [ ] Preserve empty-array validity and existing generic recursive checks.
-- [ ] Update development plan, status, and log.
-- [ ] Execute gofmt/tests/fuzz only when an execution environment is available; report actual status.
+- [x] Updated development plan, status, and log.
+- [ ] gofmt, focused fuzz, package/full tests, race, and vet were not executed; no pass is claimed.
 
 ## Constraints
 - Reuse parser/parser_test.go and FuzzParserArbitraryTokenStreams.
