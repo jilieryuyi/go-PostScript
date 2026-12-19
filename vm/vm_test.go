@@ -17877,3 +17877,52 @@ func TestNestedRepeatExitTargetsInnermostRepeatAndPreservesOuterIteration(t *tes
 		t.Fatalf("execution stack after reuse = %d, want 0", got)
 	}
 }
+
+func TestStopCrossesRepeatAndTargetsNearestEnclosingStoppedScope(t *testing.T) {
+	context, err := NewExecutionContext(12, 4, 120)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.NameKind, Value: "stop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(100)}, // Discarded by stop.
+	}}
+	stoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(3)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(200)}, // Discarded with the enclosing stopped scope.
+	}}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		stoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(5871)}, // Runs after stopped catches stop.
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("stop inside repeat/stopped: %v", err)
+	}
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(5871)},
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand depth = %d, want %d", context.OperandStack.Len(), len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.Peek(len(want) - 1 - index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack retained %d entries after stop crossed Repeat", got)
+	}
+}
