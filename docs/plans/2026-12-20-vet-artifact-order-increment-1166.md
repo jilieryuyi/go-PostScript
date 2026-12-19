@@ -12,7 +12,8 @@
 - [x] Kept all current log paths, commands, and exit-code handling unchanged.
 - [x] Re-read the resulting workflow; confirmed the Vet step precedes artifact upload and `vet.log` remains listed.
 - [x] Recorded the correction in the development plan, status, log, and CI recovery notes.
-- [ ] Inspect the new Actions run; runtime validation remains pending runner allocation.
+- [x] Confirmed push-triggered runs were created after the workflow correction: Go CI `50544561167` and Runner Diagnostic `50544561171`.
+- [ ] Inspect actual job logs/artifacts after runner allocation; Go CI is pending with zero jobs and Runner Diagnostic is queued.
 
 ## Validation
 - Artifact upload must execute after all logged commands, including `go vet`.
