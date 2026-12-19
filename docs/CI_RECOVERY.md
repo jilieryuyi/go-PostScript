@@ -70,3 +70,5 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - Each logged Fuzz/Vet command exits with the underlying Go command status captured from `PIPESTATUS[0]`; piping through `tee` does not suppress failures.
 - After a runner starts, download this artifact to inspect complete Fuzz/Vet output even when later workflow steps fail.
 
+- Increment 1165 workflow change triggered Go CI `50544361661` (pending, zero jobs) and Runner Diagnostic `50544361663` (job `155959082463` queued). The updated logging has not executed yet; check these runs for runner startup and artifact upload once allocation recovers.
+
