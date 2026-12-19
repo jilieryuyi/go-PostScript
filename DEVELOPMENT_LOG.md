@@ -20,3 +20,11 @@
 - CI #3132 showed the same unused locals as the cause of Parser package build failures, which cascaded into Parser coverage, race, Parser fuzz, and vet failures. Lexer grammar fuzz itself passed. Lexer coverage was 99.7%; ASCII85 scanner and validation functions were below 100%.
 - Latest commit workflow runs: Runner Diagnostic #2751 (50519355389, queued); Go CI #3137 (50519355306, pending).
 - No local tests were run; CI validation is pending. Next: inspect fresh CI, then address independent ASCII85 coverage gaps after compile/test gates are green.
+
+
+## 2026-12-20 — Increment 1049: ASCII85 partial tuple overflow coverage
+
+- Archived plan: `docs/plans/2026-12-20-lexer-ascii85-partial-overflow-increment-1049.md`.
+- Added `<~uu~>` to the existing ASCII85 overflow test table in `lexer/lexer_test.go`. Its two digits are padded to a five-digit tuple and exceed the 32-bit maximum.
+- Test commit: `dbd1a4e66b7bcc6145ca49ab612db328ad3df508`.
+- Focused test and coverage results are pending CI; no result is claimed.
