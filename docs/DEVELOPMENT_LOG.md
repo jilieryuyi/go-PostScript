@@ -6878,3 +6878,9 @@ Runtime formatting and tests remain pending because no repository execution envi
 Added `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` to the existing `parser/parser_test.go`. It exercises the public `ParseSourceWithSystemNameResolver` entry point with a single BOS root containing an executable Type 3 system-name record resolved to a canonical name and a Type 6 immediately evaluated name record deliberately left unresolved. Assertions cover resolver call order, AST structure, name representation, value/index, and executable semantics. No production code or additional test file was introduced.
 
 Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 859: BOS name execution-attribute edge cases
+
+Extended the existing `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` in `parser/parser_test.go` rather than adding another test. The BOS payload now covers a resolver hit for an executable Type 3 name, a resolver hit for a literal Type 3 name, and an unresolved Type 6 immediately evaluated name whose encoded executable bit is set. Assertions verify resolver call order and the resulting AST name kinds and execution attributes. No production code or additional test file was introduced.
+
+Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
