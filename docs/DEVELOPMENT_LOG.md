@@ -7916,3 +7916,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Rechecked main HEAD, workflow lookup, combined status, and Go CI run `50544920179`; no current-main workflow run/checks were returned and the known Go CI run has zero jobs.
 - Re-read Parser source/test and confirmed the nil-receiver regression is present. Tests remain grouped in `parser/parser_test.go` and `lexer/lexer_test.go`.
 - No source changes were made because no reproducible defect or coverage profile is available. Tests, race, fuzz, vet, and 100.0% Lexer/Parser coverage remain unverified.
+
+## Increment 1172 — Go CI runner backlog follow-up
+- Archived plan: `docs/plans/2026-12-20-go-ci-runner-backlog-increment-1172.md`.
+- Rechecked latest main HEAD `50ad2f6b51c412ae5db55fcadb30ae017c627c85`, push-triggered workflow lookup, combined status, and Go CI `50544920179`.
+- No workflow run/checks were returned for HEAD; the known Go CI run still has zero jobs and artifacts. No logs or test output exist.
+- No speculative production/test changes were made. Parser/Lexer test grouping is preserved. Runtime validation and 100.0% coverage remain unverified.
