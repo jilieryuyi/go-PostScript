@@ -1301,3 +1301,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No production changes and no additional test files.
 - [ ] Local gofmt, focused/full tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-eof-boundary-fuzz-increment-665.md`.
+
+- Increment 665 CI: Go CI (2469) and Runner Diagnostic (2083) failed; step metadata/logs unavailable and cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
