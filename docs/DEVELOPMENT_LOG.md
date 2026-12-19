@@ -5155,3 +5155,15 @@
 - Test commit: 8ddc1cae837e2c345b6258f5390ca263306e29e2.
 
 - Extended `known` coverage to both ExecuteOnly and NoAccess dictionaries, preserving operands on rejection.
+
+
+## 2026-12-19 — Increment 533: dictionary-stack lookup barriers and lower-scope updates
+- Added TestDictionaryStackLookupBarriersAreConsistentAcrossLoadWhereAndStore to existing vm/vm_test.go.
+- Verified ReadOnly upper dictionary with missing key allows load/where to find lower scope; store updates the nearest lower definition without adding an upper shadow.
+- Verified ExecuteOnly and NoAccess upper dictionaries block load, where, and store instead of falling through to lower scopes.
+- Verified blocked operations preserve operand order/content, dictionary-stack depth, and lower dictionary contents.
+- No production changes and no new test files.
+- Local gofmt and Go tests were not executed through this environment; no pass is claimed.
+- Go CI Run 50419610852 and Runner Diagnostic Run 50419610853 both failed; jobs exposed empty step lists, so root cause remains unavailable. CI failure does not block further development.
+- Plan: docs/plans/2026-12-19-dictionary-stack-lookup-barriers-increment-533.md.
+- Test commit: f14146859cbcbdb2518d8bfec0a9ce5cc7f034c3.
