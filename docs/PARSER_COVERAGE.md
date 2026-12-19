@@ -825,3 +825,11 @@ undefinedundefinedundefined
 - [x] Validates successful sequence metadata, top-level bounds, and all array-reference ranges.
 - [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
 - [x] No push workflow run was returned for implementation commit `70b04af0c05cd1ee5deb24f755dd34554a34eeea`.
+
+ 
+## Increment 837 — BOS system-name index and resolver fuzzing
+- [x] Added `FuzzBOSSystemNameIndexResolution` to the existing `lexer/lexer_test.go`.
+- [x] Exercises Type 3/6 records with arbitrary unsigned 32-bit indices and resolver hit/miss behavior.
+- [x] Verifies unresolved descriptor metadata, literal semantics, and exact resolver-returned bytes.
+- [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
+- [x] No push workflow run was returned for implementation commit `bdfa7714b41228e9d2e443809be797d754bebe28`.
