@@ -695,6 +695,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Verified the caller-owned execution stack and sentinel survive cleanup.
 - [x] Verified another Execute cannot exceed the already-consumed context budget and leaves no pending execution work.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
-- [ ] CI status pending verification.
+- [x] CI checked for test commit `f7ce056eec554e154eacd717b469af1db7b9888c`: Go CI run `50432649245` completed with `failure`; its job log endpoint returned BlobNotFound, so the underlying failure cause is unavailable. Runner Diagnostic run `50432649165` was still in progress at check time. CI failure is recorded and does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-budget-exhaustion-cleanup-increment-594.md`.
 - Test commit: `f7ce056eec554e154eacd717b469af1db7b9888c`.
