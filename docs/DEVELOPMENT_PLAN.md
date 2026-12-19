@@ -6413,3 +6413,18 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] CI #2886 queued.
 - Commit: `a9f25dc`.
 - Plan: `docs/plans/2026-12-19-dictionary-delete-backing-slot-test-increment-945.md`.
+
+
+### Increment 946 — VM Vet and Parser depth fuzz panic
+
+- [x] Fixed `vm/vm_test.go` uint64/int comparison flagged by `go vet`. Commit: `407af6f`.
+- [x] Fixed `FuzzParserCompositeDepthBoundaries` indexing panic by selecting the BOS error position before accessing composite positions. Commit: `3111483`.
+- [ ] CI #2888 is in progress; #2889 queued after the next Parser fixture commit.
+- Plan: `docs/plans/2026-12-19-vm-vet-parser-depth-fuzz-increment-946.md`.
+
+### Increment 947 — Parser fuzz EOF fixture normalization
+
+- [x] Normalized EOF spans in `FuzzParserNestedFailureStateConsistency`, `FuzzParserBOSExpansionInsideASCIIComposite`, `FuzzParserBOSFailureRollbackAcrossASCIIComposites`, and `FuzzParserManyRootFailureAtomicity`.
+- [ ] CI #2889 queued.
+- Commit: `155f39d`.
+- Plan: `docs/plans/2026-12-19-parser-fuzz-eof-fixtures-increment-947.md`.
