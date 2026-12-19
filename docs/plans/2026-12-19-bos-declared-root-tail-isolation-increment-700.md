@@ -2,7 +2,7 @@
 
 Date: 2026-12-19
 Branch: main
-Status: Planned
+Status: Implementation complete; validation pending
 
 ## Objective
 Add a focused property test for the interaction between the BinaryObjectSequence declared top-level root count, array references into the object-table tail, and malformed records that are present but unreachable. Existing table-driven tests cover these behaviors independently; this increment checks their composition.
