@@ -1,7 +1,7 @@
 # Increment 1192 — Execution stack marker discovery semantics
 
 - Branch: `main`
-- Status: In progress
+- Status: Test implementation complete; runtime validation pending
 - Goal: strengthen regression coverage for `ExecutionStack.hasMarker` so nested scope discovery is exact, ignores malformed/non-marker values, and never mutates pending work.
 - [x] Review existing marker cleanup and discovery tests in `vm/vm_test.go`.
 - [x] Confirm missing-scope cleanup and nil marker payload are already covered; avoid duplicating those cases.
@@ -11,8 +11,8 @@
 - [x] Snapshot the full backing array and assert discovery is read-only.
 - [x] Keep all coverage in `vm/vm_test.go`; no new test file.
 - [x] Review diff: malformed marker-like values are isolated in a separate stack so valid markers cannot mask false positives.
-- [ ] Run gofmt, focused VM tests, and `go test ./...` if a runnable checkout is available; otherwise state clearly that runtime tests remain unexecuted.
-- [x] Inspect CI for code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2`: no push workflow run or status entry returned; no CI pass is claimed.
+- [ ] Run gofmt, focused VM tests, and `go test ./...`; no local Go checkout/runtime is available through this connection, so runtime tests remain unexecuted.
+- [x] Inspect CI: Go CI Run `50549503993` (#3297) targets code commit `4a93eed24906d1c3ffda014d4d3c8548088745f2`; it is Pending with zero jobs and no logs/test output.
 
 ## Scope
 
@@ -26,4 +26,4 @@ The test proves exact-kind discovery, rejection of malformed/non-marker values, 
 
 - [x] Test coverage committed in the existing `vm/vm_test.go`.
 - [ ] Local formatting and Go test execution pending; no pass is claimed.
-- [x] CI lookup completed; no run/status is exposed for this code commit. Runtime validation remains pending.
+- [x] CI inspected: Go CI Run `50549503993` (#3297) is Pending with zero jobs and no logs. Runtime validation remains pending.
