@@ -10673,3 +10673,86 @@ func TestLexBOSMultipleEmptyValuesWithPopulatedCharacterData(t *testing.T) {
 	}
 }
 
+func TestLexBOSCharacterDataErrorsPreserveHeaderCursorAcrossVariants(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, invalid := range []struct {
+				name       string
+				recordCode byte
+				want       string
+			}{
+				{name: "string-offset", recordCode: 5, want: "string offset is outside sequence bounds"},
+				{name: "name-offset", recordCode: 3, want: "name offset is outside sequence bounds"},
+			} {
+				t.Run(invalid.name, func(t *testing.T) {
+					var messages []string
+					for _, extended := range []bool{false, true} {
+						headerName := "normal"
+						headerSize := 4
+						payload := bosObject(invalid.recordCode, 1, 0xffffffff, encoding.little)
+						var source []byte
+						if !extended {
+							source = bosNormal(encoding.tokenType, 1, payload, encoding.little)
+						} else {
+							headerName = "extended"
+							headerSize = 8
+							source = []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
+							if encoding.little {
+								binary.LittleEndian.PutUint16(source[2:4], 1)
+								binary.LittleEndian.PutUint32(source[4:8], uint32(headerSize+len(payload)))
+							} else {
+								binary.BigEndian.PutUint16(source[2:4], 1)
+								binary.BigEndian.PutUint32(source[4:8], uint32(headerSize+len(payload)))
+							}
+							source = append(source, payload...)
+						}
+						t.Run(headerName, func(t *testing.T) {
+							lexer := New(source)
+							_, err := lexer.Next()
+							lexErr, ok := err.(*LexError)
+							if !ok {
+								t.Fatalf("Next() error = %T %v, want *LexError", err, err)
+							}
+							if !strings.Contains(lexErr.Message, invalid.want) {
+								t.Fatalf("error message = %q, want %q", lexErr.Message, invalid.want)
+							}
+							if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+								t.Errorf("error position = %+v, want BOS start", lexErr.Position)
+							}
+							if lexer.off != headerSize ||
+								lexer.position() != (Position{Offset: headerSize, Line: 1, Column: headerSize + 1}) {
+								t.Fatalf("cursor after failure = %d / %+v, want header boundary %d",
+									lexer.off, lexer.position(), headerSize)
+							}
+							messages = append(messages, lexErr.Message)
+
+							// A subsequent read must start at the preserved payload
+							// boundary, not after the malformed BOS payload.
+							_, nextErr := lexer.Next()
+							if nextErr != nil {
+								var nextLexErr *LexError
+								if errors.As(nextErr, &nextLexErr) && nextLexErr.Position.Offset != headerSize {
+									t.Errorf("next error position = %+v, want payload boundary %d",
+										nextLexErr.Position, headerSize)
+								}
+							}
+						})
+					}
+					if len(messages) == 2 && messages[0] != messages[1] {
+						t.Errorf("normal/extended diagnostics differ: %q vs %q", messages[0], messages[1])
+					}
+				})
+			}
+		})
+	}
+}
+
