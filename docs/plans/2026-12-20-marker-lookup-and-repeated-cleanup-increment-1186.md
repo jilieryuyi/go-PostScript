@@ -17,3 +17,13 @@ Test-only work in existing tests in `vm/vm_test.go`; no new test file. Do not ch
 
 ## Completion criteria
 A failed marker search leaves stack length, live values, and backing slots unchanged. Consecutive scope removals clear each discarded suffix, preserve outer values until their marker is selected, and leave no stale references in released slots. Report local tests and CI independently.
+
+## Delivery status
+- [x] Strengthened `TestExecutionStackRemoveNearestMarkerMissingScopeIsNonMutating` with a composite procedure object and a second live stack value.
+- [x] Captured the entire backing-capacity slice before an unsuccessful lookup and asserted it remains deeply equal afterwards.
+- [x] Extended `TestExecutionStackRemoveNearestMarkerClearsOnlyInnerScope` to remove the outer loop marker in a second operation and verify all backing slots remain zero.
+- [x] No production code change and no new test file.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed.
+- [ ] No CI run has yet been returned for code commit `74b3095b838570ef57d295c1aeade988060f20d5`; previous run `50548304319` remains pending with zero jobs.
+- [ ] Recheck workflow run creation and inspect jobs/logs when available.
+- Status: implementation complete; runtime/CI validation pending.
