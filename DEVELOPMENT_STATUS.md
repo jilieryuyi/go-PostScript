@@ -4656,3 +4656,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Go CI #3206：run `50529473239`，pending，Jobs 列表为空。
 - Runner Diagnostic #2820：run `50529472918`，validation job `155912477657` queued，尚无执行步骤或日志。
 - [ ] 等待 Runner 分配并检查实际日志；当前 focused/full tests、race、fuzz、100% coverage、vet 均未得到执行证据，不标记通过。
+
+## Increment 1100 — 后续顶层 EncodedName Resolver panic
+- **状态：计划已归档；回归测试待实现**
+- [x] 检查 Parser 的无 Resolver 预检与正式 AST 物化流程。
+- [x] 确认此前 Increment 1095 覆盖的是后续 BOS token，本轮补充不同的顶层 ASCII EncodedName 路径。
+- [x] 增量计划先行归档：`docs/plans/2026-12-20-parser-later-encoded-name-resolver-panic-increment-1100.md`。
+- [ ] 在现有 `parser/parser_test.go` 增加两个连续顶层 EncodedName 的 Resolver 后续失败测试。
+- [ ] 验证不返回部分 Program、回调顺序、失败游标、缓存错误身份及重复调用不产生副作用。
+- [ ] 检查 Go CI / Runner Diagnostic 实际日志；没有执行证据不标记通过。
+- 无生产代码改动计划；不新增测试文件。
