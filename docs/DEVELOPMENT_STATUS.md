@@ -6569,3 +6569,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local formatting and Go tests not executed; no pass is claimed.
 - [x] CI lookup returned no workflow runs for the test commit; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-header-length-boundaries-increment-635.md`.
+
+
+## Increment 636 — BOS payload CRLF boundary accounting
+- [x] Added `TestLexBinaryObjectSequenceCRLFBoundaryPositions` to existing `lexer/lexer_test.go`; no new test file or production change.
+- [x] Covered CRLF split between the opaque BOS payload and following source bytes for all four encodings.
+- [x] Covered CRLF fully inside BOS character data for all four encodings.
+- [x] Asserted BOS end positions, trailing integer positions, and stable EOF positions.
+- [ ] Local gofmt, focused Lexer tests, full Go suite, and coverage were not executed; no test pass is claimed.
+- [x] CI lookup for test commit `e907386998031ecda08352ce7be29309cd37e358` returned no push workflow runs or status checks. CI failure/absence does not block the next increment.
+- Plan: `docs/plans/2026-12-19-bos-header-crlf-boundary-increment-636.md`.
+- Test commit: `e907386998031ecda08352ce7be29309cd37e358`.
