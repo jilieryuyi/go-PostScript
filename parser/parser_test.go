@@ -33477,3 +33477,69 @@ func TestParserCoverageEdgeCases(t *testing.T) {
 		}
 	})
 }
+
+func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
+	tests := []struct {
+		name      string
+		tokens    []lexer.Token
+		wantError string
+	}{
+		{
+			name: "missing EOF",
+			tokens: []lexer.Token{
+				{Kind: lexer.Integer, Value: int64(1), End: lexer.Position{Offset: 1}},
+			},
+			wantError: "token stream is missing EOF",
+		},
+		{
+			name: "non-zero-width EOF",
+			tokens: []lexer.Token{
+				{Kind: lexer.EOF, Start: lexer.Position{Offset: 1}, End: lexer.Position{Offset: 2}},
+			},
+			wantError: "EOF token must have zero-width span",
+		},
+		{
+			name: "malformed EOF payload",
+			tokens: []lexer.Token{
+				{Kind: lexer.EOF, Value: int64(1)},
+			},
+			wantError: "invalid EOF token payload: int64",
+		},
+		{
+			name: "token after EOF",
+			tokens: []lexer.Token{
+				{Kind: lexer.EOF},
+				{Kind: lexer.Integer, Value: int64(1)},
+			},
+			wantError: "tokens found after EOF",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != tt.wantError {
+				t.Errorf("Parse() error message = %q, want %q", syntaxErr.Message, tt.wantError)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state after invalid EOF stream = cursor %d depth %d, want 0/0", p.pos, p.depth)
+			}
+
+			repeatedProgram, repeatedErr := p.Parse()
+			if repeatedProgram != nil || repeatedErr != firstErr {
+				t.Errorf("repeated Parse() = (%#v, %v), want cached error %p", repeatedProgram, repeatedErr, firstErr)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("cached EOF failure changed parser state to cursor %d depth %d", p.pos, p.depth)
+			}
+		})
+	}
+}
