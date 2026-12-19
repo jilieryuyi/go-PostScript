@@ -5629,3 +5629,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Keep tests in `lexer/lexer_test.go`; no new files.
 - [ ] Verify latest CI #3322 and continue with remaining failures.
 - Status: test fixture corrections committed; CI pending.
+
+
+### 2026-12-20 — Increment 1215: CI #3308 Parser gofmt follow-up
+- [x] Archive `docs/plans/2026-12-20-ci-3308-parser-gofmt-followup-increment-1215.md`.
+- [x] Inspect full CI #3308 logs: exactly two remaining gofmt deviations in `parser/parser_test.go`.
+- [x] Correct both Parser test composite-literal alignments.
+- [x] Record #3308: Lexer coverage 100.0%; Parser coverage blocked at 0.0%; all three fuzz targets and vet passed; race failed on older test cases.
+- [ ] Verify CI #3323 formatting, full tests, coverage, race, fuzz, and vet.
+- Status: formatting fixes committed; fresh validation pending.
