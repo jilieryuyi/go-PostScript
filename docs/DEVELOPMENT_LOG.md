@@ -5984,3 +5984,15 @@
 
 - Increment 663 follow-up commit: `ab3543a1ae8be6307781febcbeea546284878d1d`; added assertions for the exact resolver call prefix on unresolved names and all indices on successful resolution.
 - Go CI (run 2466) and Runner Diagnostic (run 2080) failed; step metadata/logs were unavailable, so cause is unconfirmed. Local clone failed because `github.com` DNS resolution was unavailable; no test/coverage pass is claimed.
+
+
+## 2026-12-19 — Concurrent Parse cache increment 664
+- [x] Added a focused concurrent cache test to `parser/parser_test.go`.
+- [x] Started 32 callers behind a common channel barrier for both a successful parse and an illegal-token failure.
+- [x] Verified every successful caller receives the exact same non-nil Program pointer and nil error.
+- [x] Verified every failing caller receives nil Program and the exact same `*SyntaxError` pointer.
+- [x] Checked successful AST structure, error message/position, and post-concurrency cache stability.
+- [x] Avoided sleeps and timing-dependent assertions; no production changes or additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, `go test -race ./parser`, fuzzing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-concurrent-parser-cache-increment-664.md`.
+- Test commits: `7738d677e63f598d5439f2541a31a7b9b19417bb`, `fe63dbcff47e3e4655e1697d814ba37ad10694ff`.
