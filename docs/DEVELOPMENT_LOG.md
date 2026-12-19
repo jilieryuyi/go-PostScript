@@ -6099,3 +6099,13 @@
 - Test commit: `8431e443ffba69f413eab172337b61c4068a081d`.
 
 - Increment 672 CI for test commit `8431e443ffba69f413eab172337b61c4068a081d`: Go CI run 50445226581 and Runner Diagnostic run 50445226511 failed with empty job step lists; cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
+
+
+## 2026-12-19 — Token header snapshot isolation fuzz increment 673
+- [x] Added bounded `FuzzParserTokenHeaderSnapshotIsolation` in `parser/parser_test.go`.
+- [x] Covers valid and invalid initial streams, then mutates every caller-owned token header field, EOF token metadata, and the original slice length.
+- [x] Checks parsed token Kind/Text/Value/Start/End against the construction-time snapshot; invalid cases retain exact SyntaxError message/position; repeated Parse retains cached result/error identity.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-token-header-snapshot-isolation-increment-673.md`.
+- Test commit: `41f550a50d0247b1d5a2c00820a8b20ad074c312`.
