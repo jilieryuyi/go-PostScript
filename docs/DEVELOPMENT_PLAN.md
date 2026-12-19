@@ -4666,3 +4666,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Record CI outcome after the source commit.
 - Plan: `docs/plans/2026-12-19-interpreter-dictionary-content-effects-on-failure-increment-519.md`.
 - Source commit: `12b14bed9707c97bd31b9f10cd810c06431234be`.
+
+### Increment 520 — Store effects after a later execution failure
+- [x] Inspect `operatorStore` and Execute's rollback boundary.
+- [x] Add table-driven coverage in existing `vm/vm_test.go` for `store` inserting an absent key and replacing an existing key.
+- [x] Assert dictionary-stack structure is restored but dictionary object content mutations survive a later sentinel operator error.
+- [x] No production change and no new test file.
+- [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
+- [ ] Record CI outcome after the source commit.
+- Plan: `docs/plans/2026-12-19-interpreter-store-effects-on-failure-increment-520.md`.
+- Source commit: `3977aad433ceb30044a55874faf338b5f83454ac`.
