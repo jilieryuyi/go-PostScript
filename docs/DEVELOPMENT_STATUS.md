@@ -8021,3 +8021,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Fresh CI pending.
 - Plan: `docs/plans/2026-12-19-vm-control-scope-step-accounting-increment-965.md`.
 - Test commit: `1ed484d856f1c4fe95c263fea00be4e8dd20aed8`.
+
+
+## 2026-12-19 — Increment 966: VM nested repeat fixture
+
+- [x] Corrected the outer procedure in `TestNestedRepeatExecutesDynamicExecutableArraysInOrder`: removed a stray literal that was intentionally not consumed by the inner `[1 add]` procedure.
+- [x] Expected semantics remain two outer iterations × two inner increments = accumulator 4, with one final operand.
+- [x] Test grouped in `vm/vm_test.go`; no production code/new test file.
+- [ ] Fresh CI pending.
+- Plan: `docs/plans/2026-12-19-vm-nested-repeat-fixture-increment-966.md`.
+- Test commit: `e8fc228b397e28f56d16a1ed454af7a8e41773be`.
