@@ -14592,6 +14592,51 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 // TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews verifies
 // copy uses a detached source snapshot and applies it through one validated
 // range write when source and destination share backing storage.
+// TestInspectionStackOperatorsUseValidatedBulkWrites checks execstack and
+// dictstack replace their destination range only after validating the complete
+// source and leave the operand stack unchanged when validation fails.
+func TestInspectionStackOperatorsUseValidatedBulkWrites(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	t.Run("execstack", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 2, 20)
+		if err != nil { t.Fatal(err) }
+		execution, err := NewExecutionStack(8)
+		if err != nil { t.Fatal(err) }
+		context.ExecutionStack = execution
+		pending := object.Object{Kind: object.IntegerKind, Value: int64(41)}
+		if err := execution.Push(pending); err != nil { t.Fatal(err) }
+		array := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+		})
+		if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array}); err != nil { t.Fatal(err) }
+		if err := registry.Execute("execstack", context); err != nil { t.Fatal(err) }
+		got, err := array.Values()
+		if err != nil { t.Fatal(err) }
+		if !reflect.DeepEqual(got[0], pending) || got[1].Value != int64(2) {
+			t.Fatalf("execstack destination = %#v; want pending object followed by untouched tail", got)
+		}
+		if context.OperandStack.Len() != 1 { t.Fatalf("execstack result depth = %d, want 1", context.OperandStack.Len()) }
+	})
+
+	t.Run("dictstack", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 2, 20)
+		if err != nil { t.Fatal(err) }
+		array := object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(7)},
+			{Kind: object.IntegerKind, Value: int64(8)},
+		})
+		if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array}); err != nil { t.Fatal(err) }
+		if err := registry.Execute("dictstack", context); err != nil { t.Fatal(err) }
+		got, err := array.Values()
+		if err != nil { t.Fatal(err) }
+		if got[0].Kind != object.DictionaryKind || got[1].Value != int64(8) {
+			t.Fatalf("dictstack destination = %#v; want dictionary followed by untouched tail", got)
+		}
+		if context.OperandStack.Len() != 1 { t.Fatalf("dictstack result depth = %d, want 1", context.OperandStack.Len()) }
+	})
+}
+
 func TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 

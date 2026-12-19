@@ -126,8 +126,12 @@ func (s *ExecutionStack) removeThroughMarker(kind executionMarkerKind) bool {
 func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
 	if stack == nil { return fmt.Errorf("vm: nil execution stack") }
 	if len(values) > stack.limit-stack.Len() { return ErrStackOverflow }
-	for n := len(values)-1; n >= 0; n-- {
-		if err := stack.Push(values[n]); err != nil { return err }
+	// Capacity is checked for the complete batch before changing the stack.
+	// Append in reverse so source order is preserved when the stack is popped.
+	start := len(stack.values)
+	stack.values = append(stack.values, make([]object.Object, len(values))...)
+	for n := range values {
+		stack.values[start+n] = values[len(values)-1-n]
 	}
 	return nil
 }

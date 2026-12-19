@@ -436,10 +436,8 @@ func operatorDictStack(context *ExecutionContext) error {
 		}
 		pending[index] = object.Object{Kind: object.DictionaryKind, Value: dictionary}
 	}
-	for index, value := range pending {
-		if err := array.Put(index, value); err != nil {
-			return err
-		}
+	if err := array.PutRange(0, pending); err != nil {
+		return err
 	}
 	subarray, err := array.Slice(0, depth)
 	if err != nil {
