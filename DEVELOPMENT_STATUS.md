@@ -5539,3 +5539,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - No push workflow run or combined status checks were returned. Go CI `50544920179` has zero jobs and no logs/artifacts.
 - Parser nil-receiver regression remains in `parser/parser_test.go`; Parser and Lexer tests remain grouped.
 - Tests, race, fuzz, vet, and both 100.0% coverage gates remain unverified; no pass is claimed.
+
+## Increment 1172 — Go CI runner follow-up
+- Latest checked main HEAD: `50ad2f6b51c412ae5db55fcadb30ae017c627c85`; no push workflow run or combined status checks were returned.
+- Go CI `50544920179` has zero jobs and zero artifacts. No test logs/output are available.
+- Parser/Lexer tests remain grouped by module. No speculative source changes were made.
+- All runtime validation and both 100.0% coverage gates remain unverified.
