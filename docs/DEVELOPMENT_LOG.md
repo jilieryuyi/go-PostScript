@@ -5612,3 +5612,13 @@
 - Plan: `docs/plans/2026-12-19-lexer-homogeneous-array-error-recovery-increment-618.md`.
 - Test commit: `c740cfd78110d6bc25ce6c2d47adcede2b9d2b7c`.
 - [x] CI runs `50436871744` (Go CI) and `50436871771` (Runner Diagnostic) were queued at inspection; both jobs remained queued. Local gofmt/tests were not run; no test-pass claim.
+
+## 2026-12-19 — Lexer Binary Object Sequence truncation and recovery increment 619
+- [x] Added `TestLexBinaryObjectSequenceTruncationRecovery` to existing `lexer/lexer_test.go`.
+- [x] Covered incomplete normal/extended headers, undersized declared sequence length, and truncated declared payload for big- and little-endian sequence tokens.
+- [x] Verified token-start error positions and deterministic incremental recovery to the remaining ASCII integer 42, then EOF.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt and Go tests were not executed through this GitHub connection; no test pass is claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-binary-object-sequence-truncation-increment-619.md`.
+- Test commit: `e9cf43b51d9318ce9f0c62add13d905e5bff6c22`.
