@@ -21242,6 +21242,70 @@ func TestExecutionStackBatchOperationsAreAtomicAndReleaseReferences(t *testing.T
 			t.Fatalf("backing slot %d retained reference after Clear reuse: %#v", index, value)
 		}
 	}
+
+	// Reuse the same backing array for a composite procedure scope, remove it,
+	// then schedule unrelated composite data in the released slots.
+	reuseCapacity := cap(stack.values)
+	scopeProcedure := object.Object{
+		Kind:     object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{
+			{Kind: object.StringKind, Value: "scope child one"},
+			{Kind: object.StringKind, Value: "scope child two"},
+		},
+	}
+	scopeMarker := &executionMarker{kind: markerLoop, procedure: scopeProcedure}
+	if err := stack.pushProcedureScope(scopeMarker); err != nil {
+		t.Fatalf("push procedure scope after Clear reuse: %v", err)
+	}
+	if cap(stack.values) != reuseCapacity {
+		t.Fatalf("capacity after scheduling reused scope = %d, want %d", cap(stack.values), reuseCapacity)
+	}
+	if !stack.removeThroughMarker(markerLoop) {
+		t.Fatal("remove reused procedure scope marker")
+	}
+	if stack.Len() != 0 {
+		t.Fatalf("stack length after reused scope removal = %d, want 0", stack.Len())
+	}
+	for index, value := range stack.values[:cap(stack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("backing slot %d retained first reused scope references: %#v", index, value)
+		}
+	}
+
+	nextIdentity := &object.Identity{}
+	nextComposite := object.Object{
+		Kind:     object.ProcedureKind,
+		Identity: nextIdentity,
+		Children: []object.Object{{Kind: object.StringKind, Value: "next generation"}},
+	}
+	if err := stack.Push(nextComposite); err != nil {
+		t.Fatalf("push next-generation composite: %v", err)
+	}
+	if err := stack.Push(object.Object{Kind: object.IntegerKind, Value: int64(99)}); err != nil {
+		t.Fatalf("push next-generation scalar: %v", err)
+	}
+	if cap(stack.values) != reuseCapacity {
+		t.Fatalf("capacity after second reuse = %d, want %d", cap(stack.values), reuseCapacity)
+	}
+	if got, err := stack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(99) {
+		t.Fatalf("next-generation scalar pop = %#v, %v", got, err)
+	}
+	gotComposite, err := stack.Pop()
+	if err != nil {
+		t.Fatalf("next-generation composite pop: %v", err)
+	}
+	if gotComposite.Identity != nextIdentity || len(gotComposite.Children) != 1 || gotComposite.Children[0].Value != "next generation" {
+		t.Fatalf("next-generation composite was corrupted by prior scope: %#v", gotComposite)
+	}
+	if cap(stack.values) != reuseCapacity {
+		t.Fatalf("capacity after second reuse drain = %d, want %d", cap(stack.values), reuseCapacity)
+	}
+	for index, value := range stack.values[:cap(stack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("backing slot %d retained stale reference after repeated reuse: %#v", index, value)
+		}
+	}
 }
 
 func TestInterpreterZeroCapacityExecutionStackBoundary(t *testing.T) {
