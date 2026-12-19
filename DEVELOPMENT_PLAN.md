@@ -4248,4 +4248,4 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Assert the returned structure reflects cycle closure and the caller's original path map remains unchanged.
 - [x] Keep the test in the existing BOS path/cycle section of parser/parser_test.go; no new test file.
 - [ ] Run focused Parser tests and full go test ./... when a runner is available.
-- [ ] Inspect Actions jobs/logs and fix concrete failures.
+- [ ] Inspect Actions jobs/logs and fix concrete failures; Runner Diagnostic #2803 is queued and Go CI #3189 is pending without jobs.
