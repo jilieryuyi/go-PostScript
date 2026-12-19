@@ -4622,3 +4622,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] No production change and no new test file; test commit `3fdcd3fb8d15a880ac7ebaef7e17271bcbe452b3`.
 - [ ] Run gofmt, `go test ./parser`, and `go test ./...`; no execution result is available yet, so no pass is claimed.
 - [ ] Inspect CI jobs/logs for Increment 1119 and 1120; classify infrastructure queue issues separately from code failures.
+
+
+### CI follow-up — Increment 1119 / 1120
+- Increment 1119 Go CI run `50533804238` (#3226) completed as **cancelled** after the newer test commit superseded it; it produced no test result. Runner Diagnostic `50533804237` (#2840) remains queued; job `155926030406` has no steps/log URL. Attempting to fetch its log returned `BlobNotFound`.
+- Increment 1120 Go CI run `50533967604` (#3227) is pending with no jobs yet. Runner Diagnostic `50533967495` (#2841) remains queued; job `155926552744` has no steps/log URL.
+- These are runner/queue infrastructure states, not source test failures. No test pass is claimed; focused/full tests, race, fuzz, coverage, and vet remain unverified.
