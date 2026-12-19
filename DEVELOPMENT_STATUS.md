@@ -2036,3 +2036,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for commit `1c0829a`.
 
 - CI result: Go CI #2584 and Runner Diagnostic #2198 failed; both jobs returned `steps=null` and `logs_url=null`, leaving no actionable diagnostics. CI failure does not block development.
+
+
+## 2026-12-19 — Increment 759: Parse failure cache and cursor invariants
+- [x] Archived plan at `docs/plans/2026-12-19-parser-parse-failure-cache-invariants-increment-759.md`.
+- [x] Added `TestParserParseFailureCacheAndCursorMatrix` to `parser/parser_test.go`.
+- [x] Covers missing EOF, trailing tokens, unexpected closer, illegal/unknown token, malformed atom, malformed BOS/homogeneous array, mismatched composite, unterminated dictionary, and nested depth overflow.
+- [x] Verifies nil Program, `*SyntaxError`, cached error pointer identity, expected cursor boundary, and zero depth.
+- [x] No new test file and no production-code change.
+- [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; no pass claimed.
+- [ ] CI status pending for commit `f155d50`.
