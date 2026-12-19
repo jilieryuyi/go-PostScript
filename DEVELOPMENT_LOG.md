@@ -694,3 +694,11 @@
 - Assertions verify the Parser snapshot remains detached, preserves the self-cycle and shared BOS identity with the later Token, and materializes the original scalar.
 - No production change or new test file. Test commit: `b63d0723e60c890d8956aa4f78dd77d79076fea1`.
 - gofmt and Go test execution remain unverified; CI follow-up pending.
+
+
+## 2026-12-20 — Increment 1132: Resolver isolation for mutually recursive shared payload containers
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-resolver-mutual-any-payload-increment-1132.md`.
+- Extended the existing nested-BOS Resolver regression with a sibling `[]any` wrapper. The two wrappers form a mutual cycle, share the same nested BOS pointer, and are reachable through separate BOS payload paths.
+- The Resolver callback mutates the nested scalar and clears caller-owned slots in both wrappers. Assertions verify the detached Parser snapshot preserves the cycles and shared identities, and the later AST retains the original scalar.
+- No production change or new test file. Test commits: `13f681396f13b9b23ca973b3cc503850d2fc0c08`, `ad483ad344a1c2bfcbf9745a1cf9751999c4c416`.
+- gofmt and Go test execution remain unverified; CI follow-up pending.
