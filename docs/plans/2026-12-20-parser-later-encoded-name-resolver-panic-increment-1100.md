@@ -1,0 +1,27 @@
+# Increment 1100 — Later top-level EncodedName Resolver panic boundary
+
+## Goal
+Verify that a Resolver panic on a later top-level ASCII `EncodedName` does not publish the already materialized earlier AST nodes, does not repeat earlier callback side effects on cached Parse, and leaves the parser at the failing-token boundary.
+
+## Findings
+- `Parser.parse()` performs a resolver-free preflight, then materializes the AST with the configured Resolver.
+- `parseTokens()` builds a local Program and returns nil on any later object error; the earlier node is therefore not published.
+- Existing Increment 1095 covers the analogous later-token failure for separate BOS tokens. Increment 1100 covers the distinct top-level ASCII EncodedName path.
+- Existing tests already cover one-token Resolver panic, BOS later-token panic, error caching, and repeated calls; this increment should not duplicate those cases.
+
+## Incremental checklist
+- [x] Inspect Parser preflight/materialization flow and existing Resolver panic boundary tests.
+- [x] Confirm the top-level ASCII EncodedName sequence is not covered by the BOS later-token regression.
+- [x] Archive this plan before changing tests.
+- [ ] Add one grouped regression to the existing `parser/parser_test.go` with two top-level EncodedName tokens; first callback succeeds, second panics.
+- [ ] Assert callback order and exact indices, nil Program, original panic payload, failing-token cursor boundary, zero depth, cached error identity, and no repeated callbacks.
+- [ ] Keep the test in the existing Parser test file; no production code change and no new test file.
+- [ ] Recheck Go CI and Runner Diagnostic; inspect logs if a runner starts.
+- [ ] Do not claim test success without actual execution logs.
+
+## Validation state
+- Branch: `main`.
+- Starting HEAD: `2e322d7fa17e33a9994479d4e853957e1da0fa33`.
+- Go CI #3206 (run `50529473239`) remained pending with no jobs.
+- Runner Diagnostic #2820 (run `50529472918`) remained queued without execution steps or logs.
+- Local Go execution is unavailable through the connected repository operations; all test execution remains unverified.
