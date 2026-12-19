@@ -5596,3 +5596,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Verify fresh CI #3304 and classify remaining test failures.
 - [ ] Repair any reproducible runtime or coverage defects without weakening tests.
 - Status: remediation committed; CI #3304 pending.
+
+
+### 2026-12-20 — Increment 1212: concrete test defects from CI diagnostics
+- [x] Archive `docs/plans/2026-12-20-ci-test-defect-fixes-increment-1212.md`.
+- [x] Fix Parser overlap test to reslice views to capacity before indexing overlap positions beyond len.
+- [x] Fix VM bottom-index test to query `At(0)` for the first pushed item.
+- [x] Keep tests in existing `parser/parser_test.go` and `vm/vm_test.go`.
+- [ ] Verify latest CI gofmt/full tests/coverage/race/fuzz/vet.
+- [ ] Classify and fix remaining reproducible Lexer/Parser/VM failures.
