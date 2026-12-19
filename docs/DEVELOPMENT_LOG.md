@@ -7892,3 +7892,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Confirmed the upload still contains baseline test, coverage, race, three Fuzz, and Vet logs.
 - No runtime pass is claimed; latest known Go CI and diagnostic runs remain unexecuted.
 
+## Increment 1167 — Runner queue amplification mitigation
+- Reduced duplicate hosted-runner demand by making the auxiliary Runner Diagnostic workflow manual-only. The canonical Go CI continues to validate relevant pushes and pull requests.
+- The change does not clear existing queued runs or establish that the hosted runner pool is healthy; continue checking queue and job allocation.
+
