@@ -2973,3 +2973,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt and focused/full tests remain unexecuted through the available GitHub connection; no passing result or coverage percentage is claimed.
 - Latest observed Go CI and Runner Diagnostic runs failed before exposing any job steps (runner_id=0); root cause is not established. CI failure does not block independent development.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 867: preflight complete BOS sequence before Resolver callbacks
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-sequence-preflight-before-resolver-increment-867.md`.
+- [x] Added a callback-free preflight over every top-level BOS object and its expanded Type 9 descendants, reusing existing validation, cycle, reference-range, and depth rules.
+- [x] Resolver-enabled AST materialization now begins only after the entire BOS graph passes preflight.
+- [x] Extended the existing grouped Parser resolver regression: valid early Type 3 followed by malformed nested Type 6 must return an error with zero Resolver calls.
+- [x] Existing shared-reference per-expanded-occurrence semantics remain in the Resolver-enabled materialization pass.
+- [x] No new test file was added.
+- [ ] gofmt and focused/full tests remain unexecuted; the available environment has Go installed but no repository checkout or network access to obtain one. No pass or coverage percentage is claimed.
+- Latest Go CI and Runner Diagnostic runs for this increment failed; prior jobs showed runner_id=0 and no steps. Failure does not block development; root cause remains unconfirmed.
+- Implementation complete; runtime validation pending.
