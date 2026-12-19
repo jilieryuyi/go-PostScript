@@ -7739,3 +7739,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected the single-value slice assertion in `vm/vm_test.go`.
 - [ ] CI #2882 queued.
 - Commit: `520f75b551845c4013d75e6982116ecfe9835466`.
+
+
+## 2026-12-19 — Increments 943–945
+
+- [x] Increment 943: corrected EOF span and close-token source-order fixtures in existing Parser tests; nine other synthetic EOF fixtures now use zero-width spans. Commits `7c9c3b0`, `52c43ed`.
+- [x] Increment 944: corrected 13 remaining invalid caller execution-stack slice assertions in VM tests. Commit `557285d`.
+- [x] Increment 945: corrected four Dictionary.Delete backing-slot assertions to inspect the backing array within capacity. Commit `a9f25dc`.
+- [ ] CI #2884 is running; #2886 is queued for the latest main commit.
+- Remaining CI concerns: malformed BOS reference error precedence, unsupported BOS object types in fuzz fixtures, remaining source-span ordering cases, Parser depth fuzz panic/assertions, Lexer coverage gaps, and any new Vet/race failures.
