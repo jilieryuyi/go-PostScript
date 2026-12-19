@@ -5483,3 +5483,11 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [ ] Lexer/Parser profiles, full test suite, race, fuzz, vet, and formatting remain unverified; no passing result or coverage percentage is claimed.
 - [x] Tests remain grouped in the existing module test files.
 
+## Increment 1163 — Runner allocation recheck
+- [x] Rechecked pending Go CI `50542294870` (zero jobs) and queued Runner Diagnostic `50542294853`.
+- [x] Checked five recent cancelled Go CI runs; each exposes zero jobs, leaving no job to rerun or inspect.
+- [x] Confirmed workflow rerun tools cannot substitute for manual dispatch when a run has no job.
+- [ ] Authorized manual dispatch, runner logs, test output, and coverage profiles remain pending.
+- [ ] Runtime tests, race, fuzz, vet, formatting, and 100.0% Lexer/Parser coverage remain unverified.
+- [x] No speculative code/test edits; module tests remain grouped.
+
