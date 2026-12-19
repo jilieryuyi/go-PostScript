@@ -6051,3 +6051,13 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-sequential-composite-success-fuzz-increment-668.md`.
 - Test commit: `30e69be0ddf28facb8c420daefe63a880c78c17b`.
+
+
+## 2026-12-19 — Mixed composite nesting success fuzz increment 669
+- [x] Added `FuzzParserMixedCompositeNestingSuccess` to `parser/parser_test.go`.
+- [x] Generated all nine outer/inner composite kind combinations, followed by a second composite and a top-level atom.
+- [x] Validated recursive AST kinds and values, top-level order, complete token consumption, depth restoration, and cached Program identity.
+- [x] No production changes and no additional test files.
+- [ ] Local gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race testing, and coverage have not been executed; no pass or coverage result is claimed.
+- Plan: `docs/plans/2026-12-19-mixed-composite-nesting-success-fuzz-increment-669.md`.
+- Test commit: `75b2f24d0fe2ea40aa6ebd26380431945568e2e4`.
