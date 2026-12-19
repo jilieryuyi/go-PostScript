@@ -5558,3 +5558,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Re-audit canonical CI gates: gofmt, full tests, 100.0% Lexer/Parser coverage, race, fuzz, vet, and diagnostics remain configured.
 - [ ] Obtain runner allocation or authorized manual dispatch; collect actual tests and coverage reports.
 - Status: CI allocation remains blocked before job startup. No source/test edits, test-pass claims, or coverage claims. Increment 1209 will inspect the runner queue and continue bounded Parser recovery audit.
+
+- [x] Follow-up CI poll: Go CI #3301 now has one `test` job (`155983250807`) in Queued state; it has no steps/logs yet and has not started.
+- [ ] Await runner start and inspect test/coverage/race/fuzz/vet output; do not treat job creation as a pass.
