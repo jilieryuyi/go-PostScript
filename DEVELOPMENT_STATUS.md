@@ -2949,3 +2949,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Status: implementation/source assertions complete; runtime validation pending.
 
 - Increment 881 CI result: runner startup failed before any steps (`runner_id=0`, zero steps); runtime validation remains pending.
+
+## 2026-12-19 — Increment 882: shared BOS cycles, depth isolation, and Resolver fallback
+- [x] Plan archived before implementation.
+- [x] Added shared-branch cyclic-reference closure and branch-state isolation coverage.
+- [x] Added a shared nested target test proving depth is evaluated independently along each traversal path, including failure rollback.
+- [x] Added repeated Resolver-miss coverage, checking callback order and preservation of Type 3 literal and Type 6 immediately-evaluated encoded names.
+- [x] Tests remain grouped in `parser/parser_test.go`.
+- [ ] Runtime gofmt and Go tests not executed through current GitHub-only editing connection.
+- CI diagnostics pending; no pass claim.
+- Status: implementation/source assertions complete; runtime validation pending.
