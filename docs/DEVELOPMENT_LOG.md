@@ -7209,3 +7209,10 @@ Archived the Increment 925 plan before implementation. Added `TestParseEmptyDict
 During fixture review, corrected the Go string escapes so the new LF/CRLF cases pass actual line-ending bytes to the lexer. The same correction was applied to Increment 924's trailing-trivia fixtures, which otherwise represented literal backslash sequences instead of line endings.
 
 Go CI #2817 / Runner Diagnostic #2431 (initial test commit) and Go CI #2818 / Runner Diagnostic #2432 (corrected test commit `1851303b3664b5aff85507bf30971aa5754f1fc1`) all completed with failure but returned no step summaries or job log URLs; root cause is unknown. Per project requirements, development continued. Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no passing-test or coverage claim is made.
+
+
+## 2026-12-19 — Increment 926: empty Procedure delimiter and following-root boundaries
+
+Archived the Increment 926 plan before implementation. Added `TestParseEmptyProcedureTriviaPreservesDelimiterAndRootBoundaries` to the existing `parser/parser_test.go`. The table covers adjacent empty Procedure delimiters, a PostScript comment and LF between braces, and CRLF-separated braces surrounded by top-level integer roots. It asserts an empty executable ProcedureNode, exact opening-token identity and one-byte span, preservation of preceding/following root order, and parser cursor/depth after the full stream. No production code or additional test file was added.
+
+Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no passing-test or coverage claim is made. CI status for the test commit has not yet been checked. Per project requirements, this does not block the next increment.
