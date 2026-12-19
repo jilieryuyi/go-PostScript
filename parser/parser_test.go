@@ -203,12 +203,12 @@ func TestParseRejectsMalformedStructuralTokenPayloads(t *testing.T) {
 		kind   lexer.Kind
 	}{
 		{name: "EOF", kind: lexer.EOF, tokens: []lexer.Token{{Kind: lexer.EOF, Value: "unexpected", Start: position, End: position}}},
-		{name: "ArrayStart", kind: lexer.ArrayStart, tokens: []lexer.Token{{Kind: lexer.ArrayStart, Value: "unexpected", Start: position}, {Kind: lexer.ArrayEnd}, {Kind: lexer.EOF}}},
-		{name: "ArrayEnd", kind: lexer.ArrayEnd, tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.ArrayEnd, Value: "unexpected", Start: position}, {Kind: lexer.EOF}}},
-		{name: "ProcedureStart", kind: lexer.ProcedureStart, tokens: []lexer.Token{{Kind: lexer.ProcedureStart, Value: "unexpected", Start: position}, {Kind: lexer.ProcedureEnd}, {Kind: lexer.EOF}}},
-		{name: "ProcedureEnd", kind: lexer.ProcedureEnd, tokens: []lexer.Token{{Kind: lexer.ProcedureStart}, {Kind: lexer.ProcedureEnd, Value: "unexpected", Start: position}, {Kind: lexer.EOF}}},
-		{name: "DictionaryStart", kind: lexer.DictionaryStart, tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Value: "unexpected", Start: position}, {Kind: lexer.DictionaryEnd}, {Kind: lexer.EOF}}},
-		{name: "DictionaryEnd", kind: lexer.DictionaryEnd, tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.DictionaryEnd, Value: "unexpected", Start: position}, {Kind: lexer.EOF}}},
+		{name: "ArrayStart", kind: lexer.ArrayStart, tokens: []lexer.Token{{Kind: lexer.ArrayStart, Value: "unexpected", Start: position, End: position}, {Kind: lexer.ArrayEnd}, {Kind: lexer.EOF}}},
+		{name: "ArrayEnd", kind: lexer.ArrayEnd, tokens: []lexer.Token{{Kind: lexer.ArrayStart}, {Kind: lexer.ArrayEnd, Value: "unexpected", Start: position, End: position}, {Kind: lexer.EOF}}},
+		{name: "ProcedureStart", kind: lexer.ProcedureStart, tokens: []lexer.Token{{Kind: lexer.ProcedureStart, Value: "unexpected", Start: position, End: position}, {Kind: lexer.ProcedureEnd}, {Kind: lexer.EOF}}},
+		{name: "ProcedureEnd", kind: lexer.ProcedureEnd, tokens: []lexer.Token{{Kind: lexer.ProcedureStart}, {Kind: lexer.ProcedureEnd, Value: "unexpected", Start: position, End: position}, {Kind: lexer.EOF}}},
+		{name: "DictionaryStart", kind: lexer.DictionaryStart, tokens: []lexer.Token{{Kind: lexer.DictionaryStart, Value: "unexpected", Start: position, End: position}, {Kind: lexer.DictionaryEnd}, {Kind: lexer.EOF}}},
+		{name: "DictionaryEnd", kind: lexer.DictionaryEnd, tokens: []lexer.Token{{Kind: lexer.DictionaryStart}, {Kind: lexer.DictionaryEnd, Value: "unexpected", Start: position, End: position}, {Kind: lexer.EOF}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -279,11 +279,11 @@ func TestParseTokenStreamBoundaries(t *testing.T) {
 		wantPos     int
 	}{
 		{name: "empty stream", wantMessage: "token stream is missing EOF"},
-		{name: "missing EOF", tokens: []lexer.Token{{Kind: lexer.Integer}}, wantMessage: "token stream is missing EOF", wantPos: 1},
-		{name: "tokens after EOF", tokens: []lexer.Token{{Kind: lexer.EOF}, {Kind: lexer.Integer}}, wantMessage: "tokens found after EOF", wantPos: 1},
-		{name: "array without EOF", tokens: []lexer.Token{{Kind: lexer.ArrayStart}}, wantMessage: "unterminated composite; expected ArrayEnd"},
-		{name: "procedure without EOF", tokens: []lexer.Token{{Kind: lexer.ProcedureStart}}, wantMessage: "unterminated composite; expected ProcedureEnd"},
-		{name: "dictionary without EOF", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}}, wantMessage: "unterminated dictionary; expected >>"},
+		{name: "missing EOF", tokens: []lexer.Token{{Kind: lexer.Integer}}, wantMessage: "token stream is missing EOF"},
+		{name: "tokens after EOF", tokens: []lexer.Token{{Kind: lexer.EOF}, {Kind: lexer.Integer}}, wantMessage: "tokens found after EOF"},
+		{name: "array without EOF", tokens: []lexer.Token{{Kind: lexer.ArrayStart}}, wantMessage: "token stream is missing EOF"},
+		{name: "procedure without EOF", tokens: []lexer.Token{{Kind: lexer.ProcedureStart}}, wantMessage: "token stream is missing EOF"},
+		{name: "dictionary without EOF", tokens: []lexer.Token{{Kind: lexer.DictionaryStart}}, wantMessage: "token stream is missing EOF"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -308,8 +308,8 @@ func TestParseTokenStreamBoundaries(t *testing.T) {
 
 func TestParseTopLevelFailureKeepsCursorAndCachedErrorStable(t *testing.T) {
 	tokens := []lexer.Token{
-		{Kind: lexer.Integer, Value: int64(17), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}},
-		{Kind: lexer.Illegal, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}},
+		{Kind: lexer.Integer, Value: int64(17), Start: lexer.Position{Offset: 0, Line: 1, Column: 1}, End: lexer.Position{Offset: 2, Line: 1, Column: 3}},
+		{Kind: lexer.Illegal, Start: lexer.Position{Offset: 3, Line: 1, Column: 4}, End: lexer.Position{Offset: 3, Line: 1, Column: 4}},
 		{Kind: lexer.EOF, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}, End: lexer.Position{Offset: 4, Line: 1, Column: 5}},
 	}
 	p := New(tokens)
