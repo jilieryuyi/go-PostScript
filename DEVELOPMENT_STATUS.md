@@ -5298,3 +5298,5 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] Current-head Go CI and Runner Diagnostic results pending.
 - Plan: `docs/plans/2026-12-20-parser-same-start-any-views-different-capacities-increment-1144.md`.
 - Test commit: `90be26423cdcfe4b444b70c502c8ba081adc9f09`.
+
+- CI snapshot for test commit `90be26423cdcfe4b444b70c502c8ba081adc9f09`: Go CI run `50539241841` is pending with no jobs allocated; Runner Diagnostic run `50539241784` is queued with job `155943054908` not started. Combined status has no checks. Previous increment 1143 Go CI run `50539034351` is now `cancelled`; its Runner Diagnostic run `50539034314` remains queued. No gofmt/test execution evidence is available; both increments remain unverified.
