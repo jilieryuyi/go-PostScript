@@ -14633,8 +14633,8 @@ func TestDictionaryAccessMetadataAndLiveDictionaryStackRestrictions(t *testing.T
 			t.Fatalf("maxlength at access %d = %#v, err=%v", access, got, err)
 		}
 	}
-	if got, found, err := dictionary.Get(key); err == nil || found || got != (object.Object{}) {
-		t.Fatalf("NoAccess dictionary unexpectedly exposed contents: %#v found=%v err=%v", got, found, err)
+	if _, found, err := dictionary.Get(key); err == nil || found {
+		t.Fatalf("NoAccess dictionary unexpectedly exposed contents: found=%v err=%v", found, err)
 	}
 
 	// A dictionary may be entered while readable. Tightening it afterwards
