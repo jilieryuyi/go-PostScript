@@ -591,16 +591,23 @@ func (p *Parser) parseObject() (Node, error) {
 	case lexer.Illegal:
 		return Node{}, &SyntaxError{Position: tok.Start, Message: "illegal token"}
 	case lexer.Integer, lexer.Real, lexer.Name, lexer.LiteralName, lexer.ImmediatelyEvaluatedName, lexer.String, lexer.Boolean, lexer.EncodedName, lexer.Null, lexer.Mark:
+		// Validate externally supplied token payloads before any type assertion
+		// or caller-controlled Resolver callback. Malformed EncodedName values
+		// must be reported as SyntaxError rather than triggering a panic.
+		if err := validateAtomPayload(tok); err != nil {
+			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
+		}
 		if tok.Kind == lexer.EncodedName && p.resolver != nil {
 			encoded := tok.Value.(lexer.EncodedSystemName)
 			if name, found := p.resolver.ResolveSystemName(encoded.Index); found {
 				tok.Value = name
 				tok.Text = name
-					if encoded.Literal { tok.Kind = lexer.LiteralName } else { tok.Kind = lexer.Name }
+				if encoded.Literal {
+					tok.Kind = lexer.LiteralName
+				} else {
+					tok.Kind = lexer.Name
 				}
-		}
-		if err := validateAtomPayload(tok); err != nil {
-			return Node{}, &SyntaxError{Position: tok.Start, Message: err.Error()}
+			}
 		}
 		p.pos++
 		executable := tok.Kind == lexer.Name
