@@ -300,3 +300,10 @@
 - No production code changed; test execution remains unverified pending a runner.
 
 - CI observation for increment 1078: Go CI run `50525263151` is pending with no jobs; diagnostic run `50525263190` has validation job `155899372942` queued without logs. No test result is available yet.
+
+
+## 2026-12-20 — Increment 1079: Internal Parser nil-receiver guards
+- Added a table-driven regression test for the nil-receiver guards in `parseObject`, `parseComposite`, and `parseDictionary`.
+- The test checks zero-value Node output, *SyntaxError type, exact `nil parser` message, and zero source position.
+- Test commit: `36124cc7967139f698b0e6b052fefeda4b2f1c32`; follow-up assertion fix: `1fdac7a77e4670a3796b281cb16c10f569f712f3`.
+- No production changes; actual test execution is still pending CI runner availability.
