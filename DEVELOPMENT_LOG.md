@@ -748,3 +748,12 @@
 - gofmt, focused tests, and full-suite execution are not verified; CI follow-up remains pending.
 
 - CI snapshot for test commit `f31a5eaee382a17438b8a4c2171c5c302f0a111e`: Go CI run `50536823338` is pending with no jobs reported yet; Runner Diagnostic run `50536823425` is queued with job `155935481771` queued and not started. No test execution result is available; neither pass nor source failure is claimed.
+
+
+## 2026-12-20 — Increment 1137: Nested BOS identity in transitive object-table capacity tails
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-nested-bos-transitive-capacity-tail-increment-1137.md`.
+- Added `TestNewPreservesNestedBOSIdentityAcrossTransitiveCapacityTailViews` to existing `parser/parser_test.go`; no additional test file.
+- The regression combines A-B/B-C transitive BOS table overlap, references hidden in capacity tails, reverse root discovery order, a direct token root, and a self-cyclic nested BOS object.
+- Assertions cover table overlap offsets, nested sequence identity, cycle preservation, capacity-tail reference isolation, and caller detachment.
+- No production changes. Test commit: `6ccde8705604ad2fb10efcfeecc2d45370c3407e`.
+- Formatting and test execution remain unverified pending an available runner.

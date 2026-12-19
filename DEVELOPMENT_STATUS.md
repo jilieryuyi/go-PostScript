@@ -5197,3 +5197,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`f31a5eaee382a17438b8a4c2171c5c302f0a111e`。
 
 - CI snapshot for test commit `f31a5eaee382a17438b8a4c2171c5c302f0a111e`: Go CI run `50536823338` is pending with no jobs reported yet; Runner Diagnostic run `50536823425` is queued with job `155935481771` queued and not started. No test execution result is available; neither pass nor source failure is claimed.
+
+
+## Increment 1137 — 传递重叠容量尾部中的嵌套 BOS 身份
+- **状态：回归测试已提交；运行验证与 CI 待完成**
+- [x] 计划先行归档，增量计划编号 1137。
+- [x] 在 `parser/parser_test.go` 增加容量尾部嵌套 BOS 图的回归测试。
+- [x] 覆盖 A-B/B-C 传递重叠、A-C 不直接重叠、反向根顺序、共享嵌套 BOS 和自循环。
+- [x] 验证容量尾部引用的克隆身份、调用方隔离和循环引用完整性。
+- [x] 未修改生产代码，未增加测试文件。
+- [ ] gofmt、定向测试和全量测试未取得执行结果，不标记通过。
+- [ ] CI / Runner Diagnostic 待检查。
+- 测试提交：`6ccde8705604ad2fb10efcfeecc2d45370c3407e`。
