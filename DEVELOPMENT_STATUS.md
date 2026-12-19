@@ -1938,3 +1938,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI status pending for test commit `4153c9f`.
 
 - CI follow-up: Increment 750 Go CI #2575 and Runner Diagnostic #2189 failed; Increment 751 Go CI #2576 and Runner Diagnostic #2190 failed. All four jobs returned `steps=null` and `logs_url=null`, so the root cause remains unavailable. These failures do not block development.
+
+
+## 2026-12-19 — Increment 752: same-start capacity and root-order invariance
+- [x] Archived plan at `docs/plans/2026-12-19-snapshot-same-start-capacity-root-order-increment-752.md`.
+- [x] Added `TestNewPreservesSameStartCapacityViewsAcrossTokenRootOrders` to `parser/parser_test.go`.
+- [x] Tests narrow-first and wide-first root order for `[]any`, `[]byte`, and BOS Objects views sharing a start address but carrying different capacities.
+- [x] Verifies per-view length/capacity, shared capacity slots, writes through narrow views visible in wide views, and caller storage isolation.
+- [x] Verifies a nested byte payload reachable only through wide-view capacity tails is cloned once and shared across `[]any` and BOS roots.
+- [x] No new test file; no production-code change.
+- [ ] gofmt, focused tests, `go test ./parser`, `go test ./...`, race, and vet not executed; local checkout unavailable because GitHub DNS/network access failed; no pass claimed.
+- [ ] CI status pending for commit `a2c8543`.
