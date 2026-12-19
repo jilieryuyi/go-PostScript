@@ -3180,3 +3180,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Status: implementation/source assertions complete; runtime validation pending.
 
 - Increment 885 CI observation: Go CI `50477541479` and Runner Diagnostic `50477541490` failed before runner startup (`runner_id=0`, zero steps); no test output was produced.
+
+
+### 2026-12-19 — Increment 896: concurrent Parser.Parse cache consistency
+- [x] Archived plan: `docs/plans/2026-12-19-parser-concurrent-parse-cache-increment-896.md`.
+- [x] Added `TestParseConcurrentCallsShareCachedOutcome` to the existing `parser/parser_test.go`.
+- [x] Covered 32 concurrent callers for both a successful nested Program and an unterminated-composite SyntaxError.
+- [x] Asserted all callers receive the identical Program pointer or identical cached error, and that parser cursor/depth finish in the expected state.
+- [x] No production changes and no additional test file.
+- [ ] Runtime gofmt, `go test ./parser`, `go test ./...`, and race tests not executed; no local Go runtime is exposed through the GitHub editing connection.
+- Status: test source and plan archive complete; runtime validation pending. CI failures do not block the next increment.
