@@ -11549,3 +11549,67 @@ func TestLexDecimalExponentTokenSpansAcrossSeparators(t *testing.T) {
 		t.Fatalf("EOF token = %#v, want stable EOF at %+v", eof, wantEOF)
 	}
 }
+
+
+// FuzzLexerAdvanceOpaqueCRLFBoundarySplits verifies that consuming an opaque
+// payload in two chunks produces the same physical source position as one
+// uninterrupted consume, including a CRLF pair split across the chunk edge.
+func FuzzLexerAdvanceOpaqueCRLFBoundarySplits(f *testing.F) {
+	f.Add([]byte{})
+	f.Add([]byte("\r\n"))
+	f.Add([]byte("a\r\nb\rc\nd"))
+	f.Add([]byte{0x00, '\r', '\n', 0xff, '\r', 0x80, '\n'})
+	f.Add([]byte("\r\r\n\n\r"))
+
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 4096 {
+			data = data[:4096]
+		}
+
+		positionAfter := func(src []byte) (line, column int) {
+			line, column = 1, 1
+			for i := 0; i < len(src); i++ {
+				switch src[i] {
+				case '\r':
+					if i+1 < len(src) && src[i+1] == '\n' {
+						i++
+					}
+					line++
+					column = 1
+				case '\n':
+					line++
+					column = 1
+				default:
+					column++
+				}
+			}
+			return line, column
+		}
+
+		wantLine, wantColumn := positionAfter(data)
+		for split := 0; split <= len(data); split++ {
+			lexer := &Lexer{src: data, line: 1, col: 1}
+			lexer.advanceOpaque(split)
+
+			prefixLine, prefixColumn := positionAfter(data[:split])
+			if lexer.off != split || lexer.line != prefixLine || lexer.col != prefixColumn {
+				t.Fatalf("split %d first segment = offset %d position %d:%d, want offset %d position %d:%d",
+					split, lexer.off, lexer.line, lexer.col, split, prefixLine, prefixColumn)
+			}
+			wantPendingCR := split > 0 && split < len(data) &&
+				data[split-1] == '\r' && data[split] == '\n'
+			if lexer.pendingCR != wantPendingCR {
+				t.Fatalf("split %d pendingCR = %v, want %v", split, lexer.pendingCR, wantPendingCR)
+			}
+
+			lexer.advanceOpaque(len(data) - split)
+			if lexer.off != len(data) || lexer.line != wantLine || lexer.col != wantColumn {
+				t.Fatalf("split %d final state = offset %d position %d:%d, want offset %d position %d:%d",
+					split, lexer.off, lexer.line, lexer.col, len(data), wantLine, wantColumn)
+			}
+			if lexer.pendingCR {
+				t.Fatalf("split %d left pendingCR set after consuming complete input", split)
+			}
+		}
+	})
+}
