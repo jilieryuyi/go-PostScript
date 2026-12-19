@@ -7472,3 +7472,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 - [x] No push workflow runs were associated with test commit `136b012fe212c79b47ca49b5d1152eeb6353359c` at lookup time.
 - Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-exact-budget-boundary-increment-922.md`.
+
+
+## 2026-12-19 — Increment 923: Parser minimum cross-line source-coordinate deltas
+
+- [x] Added `TestParseAcceptsMinimumCrossLineOffsetDeltas` to `parser/parser_test.go`.
+- [x] Exact minimum offset/line delta is covered inside a token span across multiple lines.
+- [x] Exact minimum offset/line delta is covered between adjacent tokens across one and multiple line transitions.
+- [x] Successful Parse and AST source spans are asserted.
+- [x] No production code change and no new test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] No push workflow runs were associated with test commit `2da9490b34d218d6778f7dd11a23b06e630351d7` at lookup time.
+- Plan: `docs/plans/2026-12-19-parser-source-coordinate-minimum-line-delta-increment-923.md`.
