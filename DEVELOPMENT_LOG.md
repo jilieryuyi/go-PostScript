@@ -568,3 +568,13 @@
 - CI inspection pending.
 
 - CI follow-up: Go CI run `50533605346` (#3225) pending with no jobs. Runner Diagnostic `50533605418` (#2839) queued; job `155925406346` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
+
+
+## 2026-12-20 — Increment 1119: Overlapping nested payload slice snapshot isolation
+- Refreshed `main`, parser snapshot-clone logic, and Increment 1118's nested BOS payload graph regression.
+- Identified a remaining aliasing dimension not directly asserted: overlapping `[]any` views reached through separate token/payload paths, with different offsets and capacities.
+- Archived the plan before test changes: `docs/plans/2026-12-20-parser-overlapping-nested-payload-slice-snapshot-increment-1119.md`.
+- Added `TestParserSnapshotPreservesOverlappingNestedPayloadSliceViews` to the existing `parser/parser_test.go`; no new test file and no production change.
+- The test checks shared cloned slot identity, view lengths/capacities, caller-storage detachment, isolation from later caller mutation, and shared mutation semantics between cloned views.
+- Test commit: `34bf5d3b5a4889a8f13bba0c33a0b0e175c4a247`.
+- GitHub Actions lookup for the test commit returned Go CI run `50533804238` (#3226, pending) and Runner Diagnostic run `50533804237` (#2840, queued). No job execution output is available; gofmt, focused/full tests, race, fuzz, coverage, and vet remain unverified. No pass is claimed.
