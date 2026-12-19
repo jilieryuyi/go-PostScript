@@ -7121,3 +7121,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for increment 780 implementation commit `da6be327a949cbf43c4095f7582ed4a920938d97`: Go CI failed (run `50460300073`); Runner Diagnostic failed (run `50460300068`). Both job records have `steps: null` and no logs URL. Root cause is not established; development continues independently.
+
+
+## 2026-12-19 — Increment 781: Unknown token kind and EOF boundary fuzzing
+
+- [x] Added nested unknown-token-kind fuzzing and EOF-boundary fuzzing to the existing parser test file.
+- [x] Covered unknown token kinds across variable mixed composite nesting with a successful top-level prefix.
+- [x] Asserted exact diagnostics, source positions, nil partial Program, rollback, depth restoration, and cached error identity.
+- [x] Covered missing EOF and non-terminal EOF sentinel cases.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for implementation commit pending.
+- Plan: `docs/plans/2026-12-19-parser-unknown-token-eof-boundary-increment-781.md`.
