@@ -30484,6 +30484,7 @@ func TestParseCachesDeepNestedBOSFailureAfterMultipleRoots(t *testing.T) {
 		{Kind: lexer.DictionaryStart, Start: lexer.Position{Offset: 10, Line: 3, Column: 2}, End: lexer.Position{Offset: 12, Line: 3, Column: 4}},
 		{Kind: lexer.LiteralName, Text: "/key", Value: "key", Start: lexer.Position{Offset: 13, Line: 3, Column: 5}, End: lexer.Position{Offset: 17, Line: 3, Column: 9}},
 		{Kind: lexer.ArrayStart, Start: lexer.Position{Offset: 18, Line: 3, Column: 10}, End: lexer.Position{Offset: 19, Line: 3, Column: 11}},
+		{Kind: lexer.Integer, Value: int64(2), Start: lexer.Position{Offset: 19, Line: 3, Column: 11}, End: lexer.Position{Offset: 20, Line: 3, Column: 12}},
 		{Kind: lexer.BinaryObjectSequence, Value: &lexer.BinaryObjectSequenceData{
 			TopLevelCount: 1, Objects: []lexer.BinaryObject{{Type: 99}},
 		}, Start: bosStart, End: bosEnd},
