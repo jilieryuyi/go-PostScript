@@ -5560,3 +5560,12 @@
 - Plan archive: `docs/plans/2026-12-19-vm-registry-names-snapshot-increment-613.md`.
 - Test commit: `a3640120dc334d4ed6d1aec776c8b73867dfea6d`.
 - [ ] GitHub Actions Go CI run `50436205936` and Runner Diagnostic run `50436205866` both failed with job `steps=null`; no actionable failure cause or test execution evidence was available. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection. No test pass is claimed; CI failure does not block subsequent development.
+
+## Increment 614 — parser non-positive depth fallback
+- [x] Added `TestNewWithMaxDepthNonPositiveUsesDefaultBoundary` to existing `parser/parser_test.go`; no new test file or production code change.
+- [x] Verified limits 0, -1, and -256 all select the documented default depth of 256.
+- [x] Verified 256 nested arrays parse and 257 nested arrays fail with the default-depth SyntaxError.
+- [ ] Local `gofmt`, `go test ./parser`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending at archive time; CI failure will not block subsequent development.
+- Plan archive: `docs/plans/2026-12-19-parser-zero-depth-default-increment-614.md`.
+- Test commit: `22846bcd36b35dd89be9f974af83150c6615e327`.
