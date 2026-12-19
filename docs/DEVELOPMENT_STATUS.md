@@ -8182,3 +8182,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected BOS resolver-order test to inspect the single top-level object beneath the BOS token wrapper.
 - [x] Replaced an invalid zero-top-level-count BOS depth fixture with a valid one-record BOS envelope.
 - [ ] Runner Diagnostic #2585 and subsequent validation runs remain queued; no fresh test-pass claim.
+
+### Increment 974 — reachable BOS preflight and graph assertions
+
+- [x] Parse preflight now validates declared top-level roots and recursively reachable records only; unreachable object-table tail records no longer cause false failures.
+- [x] Referenced tail records remain subject to payload, reference-range, cycle, depth, and node-budget validation before resolver callbacks.
+- [x] Corrected reference-graph tests for BOS wrapper depth, nested empty references, diamond/cyclic branches, and detached shared-sequence snapshots.
+- [x] Added EOF to the shared-sequence Parser test fixture.
+- [ ] Runner Diagnostic #2587 and later current-HEAD runs are queued; fresh test, race, fuzz, coverage, and formatting results are pending.
