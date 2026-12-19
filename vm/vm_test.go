@@ -16205,3 +16205,55 @@ func TestExecuteRestoresExecutionGuardIdentityAfterOperatorMutation(t *testing.T
 		t.Fatalf("reused execution result = %#v, %v; want 562", got, err)
 	}
 }
+
+func TestExecuteGuardMutationCannotBypassAdmissionThroughAnotherInterpreter(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	primary, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalGuard := context.executionGuard
+	var nestedErr error
+	if err := registry.Register("increment-563-replace-guard-and-reenter", func(active *ExecutionContext) error {
+		active.executionGuard = &executionGuard{}
+		nestedErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(999)},
+		}})
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	err = primary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-563-replace-guard-and-reenter"},
+	}})
+	if err == nil || err.Error() != "vm: operator modified execution context guard" {
+		t.Fatalf("outer Execute error = %v, want execution-guard integrity error", err)
+	}
+	if nestedErr == nil || nestedErr.Error() != "vm: execution already in progress" {
+		t.Fatalf("nested Execute error = %v, want execution-in-progress error", nestedErr)
+	}
+	if context.executionGuard != originalGuard {
+		t.Fatal("original context execution guard was not restored")
+	}
+	if primary.executionGuard != originalGuard || secondary.executionGuard != originalGuard {
+		t.Fatal("an Interpreter lost the shared execution guard identity")
+	}
+	if originalGuard.isActive() {
+		t.Fatal("original execution guard remained active after outer Execute")
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("nested execution modified operand stack: depth %d", context.OperandStack.Len())
+	}
+	if primary.ExecutionStack.Len() != 0 || secondary.ExecutionStack.Len() != 0 {
+		t.Fatal("execution stack was not cleared after guard mutation")
+	}
+}
