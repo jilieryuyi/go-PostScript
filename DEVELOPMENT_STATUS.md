@@ -4138,3 +4138,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] No production changes or new test files.
 - [ ] CI validation pending: Go CI #3145 has no allocated jobs; Runner Diagnostic #2759 remains queued without steps/logs.
 - Test commits: 36dd52ac6de701adf8ea7e7a7b53ba004fda8e9d, 3445848daa4a1b58bf02f08f26bfe2cdad8f5cac.
+
+
+## Increment 1053 — BOS declared-size/source-span contract
+- [x] Archived plan before implementation.
+- [x] Added table-driven coverage for exact size, shorter/longer source spans, negative start offsets, reversed offsets, and unspecified synthetic positions in parser/parser_test.go.
+- [x] No production changes or new test files.
+- [ ] CI validation pending: Go CI #3148 has no allocated jobs; Runner Diagnostic #2762 remains queued without steps/logs.
+- Test commit: 607c9161b3e3be28cf0bc22bc5f7060549232f59.
