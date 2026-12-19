@@ -974,6 +974,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added `TestZeroValueOperatorRegistryConcurrentInitializationAndReuse` to existing `vm/vm_test.go`; no new test file or production code change.
 - [x] Verified concurrent first-registration attempts and concurrent `Has`/`Names` readers against a zero-value registry.
 - [x] Verified exactly one duplicate-registration winner, sorted unique enumeration, panic recovery, and successful registration/execution after panic.
-- [ ] GitHub Actions runs `50435631285` (Go CI) and `50435631288` (Runner Diagnostic) were queued when archived; no CI pass is claimed. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection.
+- [ ] GitHub Actions runs `50435631285` (Go CI) and `50435631288` (Runner Diagnostic) completed with failure; summaries do not provide an actionable root cause. Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed. CI failure does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-zero-value-operator-registry-increment-611.md`.
 - Test commit: `20510a72a791f7a750ff5d6c4a578a11ee496988`.
