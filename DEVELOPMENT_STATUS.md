@@ -3583,3 +3583,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Kept the regression grouped in `parser/parser_test.go`; no new test file and no production code changed.
 - [ ] Formatting and Go tests are awaiting CI; no local test pass is claimed.
 - CI baseline: Go CI #3046 exposed the mismatched fixture range. Follow-up validation is pending for commit `cbdd4c8` and subsequent main-branch commits.
+
+
+## Increment 994 — Strict PostScript ASCII85 validation
+- [x] Added strict ASCII85 pre-validation before the standard decoder, covering alphabet membership, zero shorthand placement, one-digit tails, and 32-bit tuple overflow.
+- [x] Kept lexer tests consolidated in `lexer/lexer_test.go`; no extra test file created.
+- [ ] Focused and full Go tests pending CI execution; no pass is claimed yet.
+- CI runner: latest Go CI #3050 was pending without jobs when checked; last completed Go CI #3046 failed and supplied the ASCII85 diagnostics.
