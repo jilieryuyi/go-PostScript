@@ -2,7 +2,7 @@
 
 Date: 2026-12-19  
 Branch: `main`  
-Status: **In progress**
+Status: **Implementation complete; runtime validation pending**
 
 ## Goal
 
@@ -10,14 +10,14 @@ Stress the binary object sequence decoder with arbitrary object-record and strin
 
 ## Plan
 
-- [ ] Archive this plan before implementation.
-- [ ] Add `FuzzDecodeBinaryObjectSequenceBounds` to the existing `lexer/lexer_test.go`; do not create a new test file.
-- [ ] Fuzz token type, top-level count, header size, and arbitrary payload bytes with a strict payload cap.
-- [ ] Exercise both byte orders and native-real variants while keeping the byte-order argument consistent with the token type.
-- [ ] For successful decodes, assert sequence metadata, top-level bounds, and every array reference range.
-- [ ] Let Go fuzzing detect panics; ensure seeds cover short headers, partial records, invalid offsets, overlapping record/string areas, and valid minimal records.
+- [x] Archive this plan before implementation.
+- [x] Add `FuzzDecodeBinaryObjectSequenceBounds` to the existing `lexer/lexer_test.go`; do not create a new test file.
+- [x] Fuzz token type, top-level count, header size, and arbitrary payload bytes with a strict payload cap.
+- [x] Exercise both byte orders and native-real variants while keeping the byte-order argument consistent with the token type.
+- [x] For successful decodes, assert sequence metadata, top-level bounds, and every array reference range.
+- [x] Let Go fuzzing detect panics; ensure seeds cover short headers, partial records, invalid offsets, overlapping record/string areas, and valid minimal records.
 - [ ] Run gofmt, focused fuzz seeds, `go test ./...`, race, vet, and independent Lexer/Parser coverage where executable runtime is available.
-- [ ] Update development plan, status, log, and coverage records with actual outcomes only.
+- [x] Update development plan, status, log, and coverage records with actual outcomes only.
 
 ## Acceptance
 
