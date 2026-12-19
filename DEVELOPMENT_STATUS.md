@@ -5545,3 +5545,9 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Go CI `50544920179` has zero jobs and zero artifacts. No test logs/output are available.
 - Parser/Lexer tests remain grouped by module. No speculative source changes were made.
 - All runtime validation and both 100.0% coverage gates remain unverified.
+
+## Increment 1173 — nil LexError receiver
+- Added a nil receiver guard to `(*LexError).Error`, returning `lexer: <nil>` without changing non-nil formatting.
+- Added a regression assertion to the existing `lexer/lexer_test.go`; no new test file.
+- Go CI `50545815023` is Pending with zero jobs/artifacts. Local formatting and tests were not run because the container has no repository checkout.
+- Race/Fuzz/Vet and Lexer/Parser 100.0% coverage remain unverified.
