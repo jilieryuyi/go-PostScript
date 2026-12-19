@@ -1144,3 +1144,12 @@
 - A direct Actions run-list check found Go CI run `50547709793` for the test commit. It remains pending and currently has zero jobs; no runner logs or artifacts can be inspected.
 - The earlier per-commit run lookup returned no entries, but the repository run-list endpoint confirms the pending run. CI state is therefore triggered/unexecuted rather than absent or passing.
 - Current main combined status is pending with zero status checks.
+
+## Increment 1182 — ExecutionStack.Pop backing-slot cleanup
+- Archived the increment plan before changing tests.
+- Extended the existing VM execution-stack batch/reference-release test to verify that Pop clears every backing-array slot after the batch has been drained.
+- Used `reflect.DeepEqual` for the zero-object assertion because `object.Object` contains slice fields and is not comparable.
+- No production code change; kept all VM tests in `vm/vm_test.go`.
+- Code commit: `39d94be443d930a6bbfaf8defc0b828ef2bf9936`.
+- Local `gofmt`, focused VM tests, and full suite have not been executed.
+- Go CI run `50547917639` is pending; the preceding intermediate run was cancelled after correcting the assertion implementation. No runtime result is claimed.
