@@ -7331,3 +7331,8 @@ Parser fix commit: `a2046dcb6eef2c41e2d4170d3943c730b775cf95`. A separate subseq
 ## 2026-12-19 — Increment 938: CI formatting and package compile repair
 
 Fixed the VM test's invalid two-value assignment from a slice element and the Object test's undefined `view` variable. A temporary one-shot workflow ran repository-wide gofmt; it reported that the source tree was already formatted after those source fixes, and the temporary workflow was removed immediately. Go CI #2869 confirmed the formatting gate passes. Package tests, race, and 100% lexer/parser coverage still fail, so parser/lexer semantic and fixture issues remain active follow-up work. Fix commits: `623d14545d213468b0f7cd7aeddb6c1c66759b13`, `23abe4219b73da7e9bcef641c970dd8e06144932`.
+
+
+## 2026-12-19 — Increment 939: Parser diagnostics and span fixtures
+
+Normalized the unknown-token-kind diagnostic in token-stream validation to the same wording used by the Parser's object-level branch. Corrected the mismatched-delimiter regression fixture to use valid monotonic source spans for opener, closer, and EOF; this ensures source-span validation does not mask the delimiter-specific error being tested. Changes are limited to existing Parser source/test files. CI #2874 is pending; broader Parser/BOS and Lexer behavior failures remain separate follow-up work. Local tests were not run.
