@@ -18,5 +18,5 @@ Strengthen first-error boundary coverage when valid roots are followed by commen
 - [x] Archive this plan before implementation.
 - [ ] Update table fixtures to cover CRLF, CR, and LF.
 - [ ] Run gofmt and executable tests where available; report unavailable checks honestly.
-- [x] Inspect CI: workflow lookup for test commit `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f` currently returns no runs; recheck next increment.
+- [x] Inspect CI: CI for test commit `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`: Go CI #3087 (`50512718266`) is pending with zero jobs allocated; Runner Diagnostic #2701 (`50512718251`) is queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
 - [x] Update development plan, status, and this plan.
