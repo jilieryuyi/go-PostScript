@@ -6114,3 +6114,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No push workflow runs were associated with test commit `2da9490b34d218d6778f7dd11a23b06e630351d7` at lookup time.
 - Plan: `docs/plans/2026-12-19-parser-source-coordinate-minimum-line-delta-increment-923.md`.
 - Test commit: `2da9490b34d218d6778f7dd11a23b06e630351d7`.
+
+
+### Increment 924 — EOF source positions after trailing trivia
+
+- [x] Archived `docs/plans/2026-12-19-parser-eof-trailing-trivia-source-position-increment-924.md` before implementation.
+- [x] Added `TestParseEOFPositionFollowsTrailingTrivia` to existing `parser/parser_test.go`.
+- [x] Covered trailing LF, trailing CRLF, a trailing PostScript comment, and mixed tab/comment/CRLF/spaces.
+- [x] Asserted EOF is zero-width and located at the exact source byte length, line, and column.
+- [x] Asserted the final integer AST token retains its lexical span before trailing trivia.
+- [x] No production code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Go CI run #2816 and Runner Diagnostic #2430 were created for test commit `9de63c083de59cbe7abd02719c48735fd47b4bdf`; both jobs completed with failure, but `steps=null` and `logs_url=null`, so the root cause is unknown. CI failure did not block progress.
+- Plan: `docs/plans/2026-12-19-parser-eof-trailing-trivia-source-position-increment-924.md`.
+- Test commit: `9de63c083de59cbe7abd02719c48735fd47b4bdf`.
