@@ -26,3 +26,8 @@ GitHub's workflow job log endpoint repeatedly returned BlobNotFound for complete
 - Workflow YAML syntax and shell behavior await the new GitHub Actions run.
 - Earlier Go CI #3038 (Run 50504582293) failed main tests and race; Parser coverage profile was only `mode: set`; three fuzz jobs and Vet passed. The rerun of that historical commit also failed main tests and race, but job logs remain unavailable.
 - The updated workflow commit triggers a new Go CI run; result pending.
+## First run with diagnostic-artifact workflow (Go CI #3040, Run 50504957088)
+
+- Workflow was parsed and executed; hosted runner setup, checkout, Go setup, and gofmt all passed.
+- `go test ./...` failed again; Parser coverage gate failed; race detector failed. Lexer grammar fuzz passed. Parser source fuzz is still running; arbitrary-token fuzz, diagnostics upload, and Vet have not run yet.
+- The new `go-ci-diagnostics` artifact is not available until the workflow reaches the upload step. Exact failing test/race output remains pending.
