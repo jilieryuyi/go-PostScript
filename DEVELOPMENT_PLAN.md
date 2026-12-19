@@ -2409,3 +2409,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, fuzz seeds/focused fuzz, `go test ./parser`, `go test ./...`, race, and vet; runtime validation not executed.
 - [x] Record CI outcome: Go CI #2636 and Runner Diagnostic #2250 failed; both jobs returned empty step summaries and log retrieval failed with BlobNotFound, so root cause is unavailable. CI failure does not block development.
 - Implementation complete; runtime validation pending.
+
+
+### Increment 800 — Cross-type cycles between []any and BOS object tables
+- [x] Archive plan at `docs/plans/2026-12-19-parser-cross-type-any-bos-cycle-increment-800.md` before implementation.
+- [ ] Add focused cross-type cyclic graph test to existing `parser/parser_test.go`; no new test file.
+- [ ] Verify root back-reference, overlapping `[]any` aliases, len/cap, source detachment, and independent clone isolation.
+- [ ] Run gofmt, focused test, `go test ./parser`, `go test ./...`, race, and vet; do not claim unexecuted tests passed.
+- [ ] Record CI outcome and update status.
+- Implementation and runtime validation pending.
