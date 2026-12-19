@@ -374,4 +374,7 @@
 - Inspected `parseObject` and existing Resolver miss/mixed-outcome tests.
 - Confirmed the cross-top-level combination (ASCII EncodedName miss followed by BOS EncodedName hit) lacks a direct regression.
 - Archived the incremental plan before implementation: `docs/plans/2026-12-20-parser-top-level-ascii-miss-bos-hit-increment-1102.md`.
-- Test implementation and CI validation are pending; no production code or new test file is planned.
+- Added `TestParserTopLevelASCIIMissDoesNotBlockLaterBOSHit` to existing `parser/parser_test.go`: ASCII EncodedName miss with a non-empty candidate, followed by successful BOS EncodedName resolution.
+- Assertions cover source-order callback indices, preservation of the original unresolved encoded literal, resolved BOS child semantics, successful Program shape, cached Program identity, and no repeated callbacks.
+- Test commit: `fe5fb88977db86e18c8579e014cd89704c26e8a6`.
+- No production code change and no new test file; CI execution remains pending.
