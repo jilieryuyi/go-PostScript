@@ -11,8 +11,8 @@
 ## Checklist
 
 - [x] Archive plan before implementation.
-- [ ] Add cross-overlap regression to existing parser tests.
-- [ ] Verify all six root orders preserve the same alias topology and cycles.
-- [ ] Run gofmt, focused test, parser/full tests, race, and vet when a runnable checkout is available.
-- [ ] Check CI and archive the result.
-- [ ] Mark implementation complete separately from runtime validation.
+- [x] Add cross-overlap regression to existing parser tests.
+- [x] Verify all six root orders preserve the same alias topology and cycles.
+- [ ] Run gofmt, focused test, parser/full tests, race, and vet; local source checkout is unavailable, so runtime validation remains pending.
+- [x] Check CI and archive the result; no push workflow runs returned for final test commit `994cc8e`.
+- [x] Mark implementation complete separately from runtime validation.
