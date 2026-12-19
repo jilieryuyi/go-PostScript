@@ -6,15 +6,15 @@
 - Test organization: preserve existing `lexer/lexer_test.go` and `parser/parser_test.go`; no new test file.
 
 ## Tasks
-- [ ] Re-query both latest workflow runs and their job allocation state.
-- [ ] Reconcile Increment 1155 historical checkboxes so the ledger does not claim a removed test as current coverage.
-- [ ] Keep Increment 1156 implementation and runtime-validation states separate.
-- [ ] Record CI queue evidence in development status/log and parser coverage notes.
-- [ ] Record whether a supported workflow-dispatch/retry operation is available; do not fabricate a run or claim tests passed.
-- [ ] Audit current main HEAD and ensure the documentation commits are present.
+- [x] Re-queried Go CI run 50542294870 (pending, zero jobs) and Runner Diagnostic 50542294853 (queued; job 155952632905 not started).
+- [x] Reconciled Increment 1155 plan and development ledger; the removed helper-matrix test is no longer claimed as current coverage.
+- [x] Kept Increment 1156 implementation committed while leaving runtime validation explicitly pending.
+- [x] Recorded CI queue evidence in development status, log, and Parser coverage notes.
+- [x] Confirmed the CI YAML supports workflow_dispatch, but no dispatch action is available; retry actions cannot target a run with zero jobs.
+- [x] Rechecked main branch and verified the ledger updates are committed.
 
 ## Acceptance criteria
 The development ledger is internally consistent; CI queue state is accurately recorded; no redundant tests or source changes are added without an identified coverage gap.
 
 ## Status
-Plan archived before reconciliation; implementation pending.
+Reconciliation completed. Runtime validation remains pending because hosted runner allocation has not started.
