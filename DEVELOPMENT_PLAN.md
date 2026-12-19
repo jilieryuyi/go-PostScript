@@ -953,3 +953,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] GitHub Actions runs `50434952671` (Go CI) and `50434952632` (Runner Diagnostic) both completed with failure. No actionable test/formatting diagnostic was available in the run summary; root cause is unconfirmed. CI failure does not block subsequent increments.
 - Plan archive: `docs/plans/2026-12-19-vm-same-interpreter-concurrency-increment-608.md`.
 - Test commit: `d34bf9e565242abb82fd1b399cf062c3d4ae228d`.
+
+### 2026-12-19 — Increment 609: concurrent OperatorRegistry registration and lookup
+- [ ] Add focused concurrent writer/reader coverage beside registry tests in `vm/vm_test.go`.
+- [ ] Assert one winner for concurrent registrations of the same operator name.
+- [ ] Exercise concurrent Has, Names, and Execute calls while registration proceeds.
+- [ ] Verify deterministic, duplicate-free enumeration and that failed duplicate registration cannot replace the winner.
+- [ ] Run formatting and Go tests where possible; report unavailable validation honestly.
+- [ ] Record CI independently; CI failures do not block subsequent increments.
+- Plan archive: `docs/plans/2026-12-19-vm-concurrent-operator-registry-increment-609.md`.
