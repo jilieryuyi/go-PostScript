@@ -8,10 +8,10 @@
 - [x] Audited Increment 1165 workflow ordering and found a concrete artifact-order defect: `go-ci-diagnostics` upload occurs before the `go vet` step, so `vet.log` cannot be included by that upload.
 
 ## Tasks
-- [ ] Move the existing diagnostics upload step after `go vet`, preserving `if: always()`.
-- [ ] Keep all current log paths, commands, and exit-code handling unchanged.
-- [ ] Re-read the resulting workflow to verify Vet runs before artifact upload.
-- [ ] Record the correction in plan/status/log/recovery docs.
+- [x] Moved the existing diagnostics upload step after `go vet`, preserving `if: always()`.
+- [x] Kept all current log paths, commands, and exit-code handling unchanged.
+- [x] Re-read the resulting workflow; confirmed the Vet step precedes artifact upload and `vet.log` remains listed.
+- [x] Recorded the correction in the development plan, status, log, and CI recovery notes.
 - [ ] Inspect the new Actions run; runtime validation remains pending runner allocation.
 
 ## Validation
