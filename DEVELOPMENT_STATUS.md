@@ -4545,3 +4545,17 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 
 - Go CI #3195：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527765490（pending，检查时尚无 jobs）。
 - Runner Diagnostic #2809：https://github.com/jilieryuyi/go-PostScript/actions/runs/50527765461（queued，validation job `155907155862` 尚未分配 Runner，无日志）。
+
+
+## Increment 1091 — BOS Resolver miss preserves encoded-name semantics
+- **状态：回归测试已提交；CI 执行待 Runner**
+- [x] 在 `parser/parser_test.go` 新增 `TestParseBOSResolverMissPreservesEncodedNameSemantics`，以 Parse 端到端覆盖 Resolver 返回候选字符串但 `found=false) 的情况。
+- [x] 覆盖 executable Type 3、literal Type 3、Type 6 immediately-evaluated name。
+- [x] 断言未接受的候选字符串不覆盖原始 `EncodedSystemName`，并验证 token kind、Executable 标志及 Resolver 调用次数。
+- [x] 无生产代码改动、无新增测试文件。
+- [x] 增量计划归档：`docs/plans/2026-12-20-parser-bos-resolver-miss-preserves-encoded-name-increment-1091.md`。
+- 计划归档提交：`c207d6818beeb287d9492d1e3b59d8aebd414d97`。
+- 测试提交：`f78ef81967c5c30ade8f7bc21eea8f43b397c0ab`。
+- Go CI #3196：run `50527946674`，pending，检查时无 jobs。
+- Runner Diagnostic #2810：run `50527946625`，queued，未取得 Runner 日志。
+- [ ] 尚未取得实际测试执行结果，不标记通过。
