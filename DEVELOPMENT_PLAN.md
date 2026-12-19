@@ -1237,3 +1237,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local formatting, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
 - GitHub Actions ran for test commit `a52d58da48add926bd99051a325d4811ee1bc80d`: Go CI (run 2461) and Runner Diagnostic (run 2075) both concluded failure. Job-log retrieval returned 404, so the failure cause could not be confirmed; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-public-api-fuzz-parity-increment-660.md`.
+
+
+### 2026-12-19 — Increment 661: Lexer forward-progress and cursor invariants
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded fuzzing for arbitrary PostScript and binary-token input.
+- [x] Seeded all binary introducers 128–159, delimiter errors, unterminated strings/hex/ASCII85, comments, line endings, and ordinary tokens.
+- [x] Asserted non-EOF tokens and recoverable errors advance the cursor.
+- [x] Asserted byte offsets and line/column positions do not regress.
+- [x] Asserted EOF is reached within a bounded number of calls, is at input length, and remains stable.
+- [x] Reused `lexer/lexer_test.go`; no production changes or additional test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-lexer-forward-progress-fuzz-increment-661.md`.
