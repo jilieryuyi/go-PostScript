@@ -215,3 +215,10 @@ Goal: 100.0% statement coverage for the `lexer` package, independently measured 
 - [x] Confirms invalid radix-like spellings are tokenized as names rather than numeric values.
 - [x] Tests remain consolidated in `lexer/lexer_test.go`; no new test file.
 - [ ] Runtime tests and coverage measurement remain unverified; no pass or coverage percentage claimed.
+
+
+## Increment 234 — complete radix digit-value matrix
+- [x] Added `TestLexEveryLegalRadixDigitValue` for all legal digit values across bases 2..36 (665 base/digit combinations).
+- [x] Checks exact parsed values, uppercase alphabetic digit equivalence, and two-digit positional accumulation in every base.
+- [x] Reuses `lexer/lexer_test.go`; no additional test file.
+- [ ] Runtime test and coverage execution remain unverified; no coverage percentage claimed.
