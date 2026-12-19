@@ -1,0 +1,26 @@
+# Increment 1103 — Repeated BOS index changes from miss to hit across roots
+
+## Goal
+Verify that two top-level BOS tokens sharing the same sequence and EncodedSystemName index invoke the Resolver independently, and that a first miss does not poison a later hit for that same index.
+
+## Findings
+- Existing `TestParseSourceWithSystemNameResolverRepeatedIndexIsPerOccurrence` covers repeated indices within one BOS payload, but its first occurrence is a successful empty-name resolution.
+- Existing `TestParseSharedBOSSequenceRootsResolveIndependently` covers the same shared sequence across two token roots, but both Resolver calls succeed.
+- The combined case—same index across separate top-level roots, first callback returns a non-empty candidate with found=false, second callback returns found=true—is not directly asserted.
+
+## Incremental checklist
+- [x] Inspect existing repeated-index and shared-root Resolver tests.
+- [x] Confirm no test combines per-root repeated index with miss-then-hit outcomes.
+- [x] Archive this plan before test changes.
+- [ ] Add one regression to existing `parser/parser_test.go` using the same BOS sequence in two top-level token roots.
+- [ ] Make the first Resolver occurrence miss with a non-empty candidate and the second hit; assert both original index values, callback order, first unresolved EncodedName preservation, second resolved AST, and independent root storage.
+- [ ] Assert successful Program shape, parser final cursor/depth, cached Parse identity, and no repeated Resolver callbacks.
+- [ ] Keep test in the existing Parser test file; no production code or new test file.
+- [ ] Recheck CI; inspect logs if Runner starts. Do not claim tests passed without execution evidence.
+
+## Validation state
+- Branch: `main`.
+- Starting HEAD: `c32e6e173459ec45d32d246a323f8731624e977d`.
+- Go CI #3209 (run `50530068778`) pending with an empty Jobs list.
+- Runner Diagnostic #2823 (run `50530068754`) has validation job `155914366049` queued without steps or logs.
+- Test execution remains unverified until an actual runner produces logs.
