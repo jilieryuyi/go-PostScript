@@ -6884,3 +6884,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Fix only confirmed failures and update the development record with runner evidence.
 - Plan: `docs/plans/2026-12-20-parser-token-stream-preflight-increment-1005.md`.
 - Test commits: `4b44e7c6dcc222ea2c9c488ec1ff029fbbc1d96c`, `10776b2a64781eb1ba15537a2e943b675308467e`, `3e9e9cfc6d514dd3b299fb5c2a539df64f0f929b`.
+
+## 2026-12-20 — Increment 1006: Parser mixed synthetic/positioned stream continuity
+
+- [x] Archive the incremental plan before implementation.
+- [x] Add an accepted positioned → synthetic → positioned stream and a rejection case proving the synthetic token does not reset the previous positioned end.
+- [x] Keep both cases in the existing `parser/parser_test.go`; no production code change and no new test file.
+- [ ] Obtain runner evidence for focused Parser tests, full suite, coverage, race, fuzz, and vet.
+- Plan: `docs/plans/2026-12-20-parser-preflight-interleaved-stream-increment-1006.md`.
+- Test commit: `b7be6e77c560c89470c6861aaa4588e4f287b8b5`.
