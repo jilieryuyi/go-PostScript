@@ -277,3 +277,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through current GitHub connection.
 - [ ] Record CI outcome.
 - Plan archive: `docs/plans/2026-12-19-vm-cvi-exponent-compatibility-increment-538.md`.
+
+
+### 2026-12-19 — Increment 539: numeric comparison boundaries
+- [x] Audit mixed Integer/Real equality and relational comparison; existing implementation preserves exact integer precision.
+- [x] Add `eq/ne` tests at 2^53, adjacent representable floats, MinInt64/MaxInt64, fractional values, and signed zero.
+- [x] Add all four relational operator boundary cases, including subnormal values and the int64 upper edge.
+- [x] Verify NaN and both infinities are rejected without operand-stack mutation.
+- [ ] Execute gofmt and Go tests; not executed through current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-numeric-comparison-boundaries-increment-539.md`.
