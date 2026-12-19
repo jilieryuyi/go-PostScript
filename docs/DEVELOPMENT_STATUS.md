@@ -7395,3 +7395,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Go CI run #2806 and Runner Diagnostic run #2420 failed; both jobs exposed `steps=null` and no logs URL. Root cause is unknown. CI failure does not block the next increment.
 - Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-budget-roots-increment-916.md`.
 - Test commit: `6efa5037a9b340dbf3a1a30dcdeb5667d17d8eb0`.
+
+
+## 2026-12-19 — Increment 917: BOS cycle-closure depth boundary and rollback
+
+- [x] Added `TestBinaryObjectCycleClosureDepthBoundaryAndRollback` to the existing `parser/parser_test.go`.
+- [x] Exact maxDepth boundary succeeds and materializes a finite cycle-closing array node.
+- [x] One level beyond maxDepth returns the expected nesting-depth SyntaxError.
+- [x] Recursion path cleanup is asserted after success and failure.
+- [x] Both cases assert that the attempted cycle-closing node increments the shared materialization counter to three before depth validation.
+- [x] No production code change and no new test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [x] Push workflow lookup for test commit `49c8104e8e523927c0cb2199c7e8072196699567` returned no workflow runs.
+- Plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-depth-boundary-increment-917.md`.
