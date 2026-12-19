@@ -73,8 +73,8 @@ func ParseSource(source []byte) (*Program, error) {
 }
 
 // ParseSourceWithSystemNameResolver tokenizes and parses source while resolving
-// encoded PostScript system-name references through resolver. A nil resolver
-// preserves unresolved references as EncodedSystemName values.
+// encoded PostScript system-name references through resolver. If resolution is
+// unavailable (or resolver is nil), encoded references remain explicit.
 func ParseSourceWithSystemNameResolver(source []byte, resolver lexer.SystemNameResolver) (*Program, error) {
 	tokens, err := lexer.New(source).All()
 	if err != nil {
@@ -773,7 +773,7 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 		switch value := obj.Value.(type) {
 		case string:
 			// A 0xffff length is the BOS system-name-table sentinel. When
-			// the lexer has a resolver, it replaces the encoded reference
+			// the parser has a resolver, it replaces the encoded reference
 			// with its canonical name while preserving that sentinel.
 			if obj.Length != ^uint16(0) && uint64(len(value)) != uint64(obj.Length) {
 				return Node{}, syntaxError(fmt.Sprintf("binary name object type %d has inconsistent length metadata", obj.Type))
