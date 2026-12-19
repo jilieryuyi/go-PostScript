@@ -7878,3 +7878,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - No speculative source/test edit was made. The 100.0% coverage gates and one-test-file-per-module organization remain unchanged.
 - Next: authorized workflow dispatch, capture actual runner logs/profiles, then implement against evidence.
 
+## Increment 1165 — CI diagnostic logging
+- Updated `.github/workflows/ci.yml` to capture output from Lexer fuzz, Parser source fuzz, Parser arbitrary-token fuzz, and `go vet` into dedicated log files.
+- Each command now records `${PIPESTATUS[0]}` after `tee` and exits with that status, so diagnostic capture does not mask failures.
+- Added the four log files to the existing `go-ci-diagnostics` artifact upload step (`if: always()`).
+- Re-read the committed workflow and confirmed all four log paths are present and the fuzz command wrappers retain their original targets and durations.
+- No runtime success is claimed; the workflow must obtain a runner before tests and artifacts can be verified.
+
