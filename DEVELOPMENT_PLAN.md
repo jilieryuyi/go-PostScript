@@ -799,6 +799,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added `TestInterpreterExecutionBudgetExhaustionCleansPendingWorkAndRestoresContext` to existing `vm/vm_test.go`.
 - [x] Assertions cover exact retained operands, exact consumed/remaining budget, cleared execution backing slots, caller-owned execution stack identity/sentinel, and repeat Execute behavior after exhaustion.
 - [ ] Run gofmt, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection, no pass claimed.
-- [x] CI checked for test commit `f7ce056eec554e154eacd717b469af1db7b9888c`; workflow/status result recorded separately below.
+- [x] CI checked for test commit `f7ce056eec554e154eacd717b469af1db7b9888c`: Go CI run `50432649245` completed with `failure`; its job log endpoint returned BlobNotFound, so the underlying failure cause is unavailable. Runner Diagnostic run `50432649165` was still in progress at check time. CI failure is recorded and does not block the next increment.
 - Plan archive: `docs/plans/2026-12-19-vm-execution-budget-exhaustion-cleanup-increment-594.md`.
 - Test commit: `f7ce056eec554e154eacd717b469af1db7b9888c`.
