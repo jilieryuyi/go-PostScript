@@ -5370,3 +5370,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Local formatting and Go tests remain unexecuted.
 - [ ] CI validation pending inspection for code commit `86e63671e8cec3f2261311c269b8d44a52366bff`.
 - Status: test implementation complete; runtime/CI validation pending.
+
+ 
+### 2026-12-20 — Increment 1190: execution marker metadata snapshot ownership
+- [x] Inspect `vm/execution.go` and the existing grouped VM test.
+- [x] Identify a stale test contract: `pushProcedureScope` intentionally copies the marker struct, but an existing assertion still expects the scheduled marker pointer to equal the caller-owned marker.
+- [x] Archive `docs/plans/2026-12-20-execution-marker-metadata-snapshot-increment-1190.md` before test changes.
+- [ ] Correct the marker assertion and add coverage for metadata snapshot isolation and shared procedure payload semantics.
+- [ ] Keep all related cases in `vm/vm_test.go`; no new test file.
+- [ ] Run gofmt, focused VM tests, and the full suite when a runnable Go environment is available.
+- [ ] Inspect CI jobs and logs for the code commit; pending/zero-job runs are not passes.
+- Status: plan archived; test correction pending.
