@@ -14507,4 +14507,14 @@ func TestNestedCompositeAccessIsIndependentFromOwnerAccess(t *testing.T) {
 	if err := registry.Execute("put", ctx); err == nil { t.Fatal("put through second child alias unexpectedly succeeded") }
 	if !reflect.DeepEqual(ctx.OperandStack.values, beforeChildPut) { t.Fatalf("failed child alias put changed operands: before=%#v after=%#v", beforeChildPut, ctx.OperandStack.values) }
 	if got, found, err := child.Get(key("nested")); err != nil || !found || got.Value != int64(12) { t.Fatalf("failed child alias put changed nested dictionary: %#v found=%v err=%v", got, found, err) }
+
+	if err := ctx.OperandStack.Push(stringA); err != nil { t.Fatal(err) }
+	if err := registry.Execute("readonly", ctx); err != nil { t.Fatalf("readonly nested string: %v", err) }
+	if err := ctx.OperandStack.Push(stringB); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(integer(0)); err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(integer(int64('Q'))); err != nil { t.Fatal(err) }
+	beforeStringPut := append([]object.Object(nil), ctx.OperandStack.values...)
+	if err := registry.Execute("put", ctx); err == nil { t.Fatal("put through second string alias unexpectedly succeeded") }
+	if !reflect.DeepEqual(ctx.OperandStack.values, beforeStringPut) { t.Fatalf("failed string alias put changed operands: before=%#v after=%#v", beforeStringPut, ctx.OperandStack.values) }
+	if got, err := str.Text(); err != nil || got != "aXc" { t.Fatalf("failed string alias put changed nested string: %q err=%v", got, err) }
 }
