@@ -19150,3 +19150,52 @@ func TestControlScopeSchedulingOverflowPreservesPendingExecutionWork(t *testing.
 		})
 	}
 }
+
+
+func TestPushProcedureScopeSnapshotsMarkerMetadata(t *testing.T) {
+	stack, err := NewExecutionStack(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(6051)},
+	}}
+	marker := &executionMarker{
+		kind: markerRepeat,
+		procedure: procedure,
+		remaining: 3,
+	}
+	if err := stack.pushProcedureScope(marker); err != nil {
+		t.Fatalf("pushProcedureScope: %v", err)
+	}
+
+	// Mutating the caller-owned marker after scheduling must not rewrite the
+	// control metadata already queued for execution.
+	marker.kind = markerLoop
+	marker.remaining = 99
+
+	body, err := stack.Pop()
+	if err != nil || body.Kind != object.IntegerKind || body.Value != int64(6051) {
+		t.Fatalf("scheduled procedure body = %#v, %v; want integer 6051", body, err)
+	}
+	queued, err := stack.Pop()
+	if err != nil {
+		t.Fatalf("pop scheduled marker: %v", err)
+	}
+	queuedMarker, ok := queued.Value.(*executionMarker)
+	if queued.Kind != object.InvalidKind || !ok || queuedMarker == nil {
+		t.Fatalf("queued marker = %#v; want a valid execution marker", queued)
+	}
+	if queuedMarker == marker {
+		t.Fatal("queued marker retained caller-owned marker pointer")
+	}
+	if queuedMarker.kind != markerRepeat || queuedMarker.remaining != 3 {
+		t.Fatalf("queued marker metadata = kind %d, remaining %d; want Repeat/3", queuedMarker.kind, queuedMarker.remaining)
+	}
+	if len(queuedMarker.procedure.Children) != 1 || &queuedMarker.procedure.Children[0] != &procedure.Children[0] {
+		t.Fatal("queued marker detached procedure children; procedure snapshot semantics changed")
+	}
+	if got := stack.Len(); got != 0 {
+		t.Fatalf("execution stack depth after pop = %d, want 0", got)
+	}
+}
