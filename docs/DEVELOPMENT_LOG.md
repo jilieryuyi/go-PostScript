@@ -7514,3 +7514,8 @@ CI failure logs showed the exact-budget table omitted the control operator dispa
 ### Increment 966 — VM nested repeat fixture stack discipline
 
 CI identified `TestNestedRepeatExecutesDynamicExecutableArraysInOrder` leaving three operands instead of the expected single accumulator. Inspection showed the outer repeat body pushed an additional integer 1 which the inner dynamic executable array `[1 add]` never consumed. Removed that stray literal; the outer body now supplies only the inner repeat count and procedure. The intended two-by-two nested increments produce one final integer 4. Test-only change in existing `vm/vm_test.go`; no production change or new test file. Commit: `e8fc228b397e28f56d16a1ed454af7a8e41773be`. Fresh CI pending. Plan: `docs/plans/2026-12-19-vm-nested-repeat-fixture-increment-966.md`.
+
+
+### Increment 967 — Lexer Form Feed and opaque CR accounting
+
+CI logs for `e8fc228` exposed incorrect line positions after Form Feed and a mismatch in the documented opaque-CR boundary state. Updated `Lexer.advance` and `advanceOpaque` so Form Feed increments the line and resets the column. When an opaque chunk ends exactly after CR and more input remains, `advanceOpaque` now sets `pendingCR` regardless of the following byte; the next advance clears it and either consumes LF as part of CRLF or processes a non-LF byte normally. Added an opaque Form Feed assertion inside the existing Lexer test group. Commits: `5cf82df`, `59657fa`, `9c61d68`. Fresh CI pending. Plan: `docs/plans/2026-12-19-lexer-form-feed-opaque-cr-increment-967.md`.
