@@ -436,7 +436,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added coverage documenting that systemdict snapshots registered operator names at initialization; later registrations remain in the registry but do not appear retroactively in systemdict.
 - [x] Tests remain grouped in vm/vm_test.go.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI checked: Go CI #2625 and Runner Diagnostic #2239 failed; both job-step queries returned empty arrays, so root cause is unknown.
 - Plan: docs/plans/2026-12-19-vm-dictionary-initialization-boundaries-increment-569.md.
 
 ## Increment 570 — operator registry concurrency safety
@@ -2182,6 +2182,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 790: Consecutive BOS sequences and mixed ASCII composites
 - [x] Plan archived at `docs/plans/2026-12-19-parser-consecutive-bos-mixed-ascii-increment-790.md`.
-- [ ] Implementation pending in existing `parser/parser_test.go`.
+- [x] Added `FuzzParseSourceConsecutiveBOSAndASCIIMixedRoots` to existing `parser/parser_test.go`; no new test file.
 - [ ] Runtime validation pending; no tests claimed as run.
 - [ ] CI outcome pending.
