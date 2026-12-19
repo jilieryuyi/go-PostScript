@@ -19976,3 +19976,127 @@ func TestNewPreservesNilEmptyAndZeroLengthPayloadSemantics(t *testing.T) {
 		t.Fatal("mutating zero-length snapshot capacity changed caller-owned storage")
 	}
 }
+
+
+// TestNewPreservesSameStartCapacityViewsAcrossTokenRootOrders verifies that
+// same-start views with different capacities retain their individual headers,
+// shared backing offsets, and nested payload aliases regardless of root order.
+func TestNewPreservesSameStartCapacityViewsAcrossTokenRootOrders(t *testing.T) {
+	for _, reverse := range []bool{false, true} {
+		name := "narrow-first"
+		if reverse {
+			name = "wide-first"
+		}
+		t.Run(name, func(t *testing.T) {
+			nested := []byte("tail-payload")
+			anyBacking := []any{int64(10), int64(20), nested, int64(40)}
+			byteBacking := []byte{10, 20, 30, 40}
+			objectBacking := []lexer.BinaryObject{
+				{Type: 1, Value: int64(10)},
+				{Type: 1, Value: int64(20)},
+				{Type: 5, Value: nested},
+				{Type: 1, Value: int64(40)},
+			}
+			shortAny, wideAny := anyBacking[:1:2], anyBacking[:2:4]
+			shortBytes, wideBytes := byteBacking[:1:2], byteBacking[:2:4]
+			shortObjects := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objectBacking[:1:2]}
+			wideObjects := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objectBacking[:2:4]}
+
+			roots := []lexer.Token{
+				{Kind: lexer.HomogeneousNumberArray, Value: shortAny},
+				{Kind: lexer.HomogeneousNumberArray, Value: wideAny},
+				{Kind: lexer.String, Value: shortBytes},
+				{Kind: lexer.String, Value: wideBytes},
+				{Kind: lexer.BinaryObjectSequence, Value: shortObjects},
+				{Kind: lexer.BinaryObjectSequence, Value: wideObjects},
+			}
+			if reverse {
+				for left, right := 0, len(roots)-1; left < right; left, right = left+1, right-1 {
+					roots[left], roots[right] = roots[right], roots[left]
+				}
+			}
+			snapshot := New(roots)
+
+			findAny := func(wantLen, wantCap int) []any {
+				t.Helper()
+				for _, token := range snapshot.tokens {
+					if value, ok := token.Value.([]any); ok && len(value) == wantLen && cap(value) == wantCap {
+						return value
+					}
+				}
+				t.Fatalf("missing []any view len/cap %d/%d", wantLen, wantCap)
+				return nil
+			}
+			findBytes := func(wantLen, wantCap int) []byte {
+				t.Helper()
+				for _, token := range snapshot.tokens {
+					if value, ok := token.Value.([]byte); ok && len(value) == wantLen && cap(value) == wantCap {
+						return value
+					}
+				}
+				t.Fatalf("missing []byte view len/cap %d/%d", wantLen, wantCap)
+				return nil
+			}
+			findObjects := func(wantLen, wantCap int) []lexer.BinaryObject {
+				t.Helper()
+				for _, token := range snapshot.tokens {
+					if sequence, ok := token.Value.(*lexer.BinaryObjectSequence); ok &&
+						sequence != nil && len(sequence.Objects) == wantLen && cap(sequence.Objects) == wantCap {
+						return sequence.Objects
+					}
+				}
+				t.Fatalf("missing BOS Objects view len/cap %d/%d", wantLen, wantCap)
+				return nil
+			}
+
+			shortAnyClone, wideAnyClone := findAny(1, 2), findAny(2, 4)
+			shortBytesClone, wideBytesClone := findBytes(1, 2), findBytes(2, 4)
+			shortObjectsClone, wideObjectsClone := findObjects(1, 2), findObjects(2, 4)
+			shortAnyFull, wideAnyFull := shortAnyClone[:2], wideAnyClone[:4]
+			shortBytesFull, wideBytesFull := shortBytesClone[:2], wideBytesClone[:4]
+			shortObjectsFull, wideObjectsFull := shortObjectsClone[:2], wideObjectsClone[:4]
+
+			if &shortAnyFull[0] != &wideAnyFull[0] || &shortAnyFull[1] != &wideAnyFull[1] {
+				t.Fatal("same-start []any views lost shared capacity slots")
+			}
+			if &shortBytesFull[0] != &wideBytesFull[0] || &shortBytesFull[1] != &wideBytesFull[1] {
+				t.Fatal("same-start []byte views lost shared capacity slots")
+			}
+			if &shortObjectsFull[0] != &wideObjectsFull[0] || &shortObjectsFull[1] != &wideObjectsFull[1] {
+				t.Fatal("same-start BOS views lost shared capacity slots")
+			}
+
+			anyNested, ok := wideAnyFull[2].([]byte)
+			if !ok || string(anyNested) != "tail-payload" {
+				t.Fatalf("wide []any capacity-tail payload = %#v", wideAnyFull[2])
+			}
+			objectNested, ok := wideObjectsFull[2].Value.([]byte)
+			if !ok || string(objectNested) != "tail-payload" {
+				t.Fatalf("wide BOS capacity-tail payload = %#v", wideObjectsFull[2].Value)
+			}
+			if &anyNested[0] != &objectNested[0] {
+				t.Fatal("nested payload reachable through separate roots was cloned more than once")
+			}
+			if &anyNested[0] == &nested[0] {
+				t.Fatal("nested capacity-tail payload still aliases caller storage")
+			}
+
+			shortAnyFull[1] = int64(222)
+			shortBytesFull[1] = 222
+			shortObjectsFull[1] = lexer.BinaryObject{Type: 2, Value: "shared-slot"}
+			if wideAnyFull[1] != int64(222) || wideBytesFull[1] != 222 ||
+				wideObjectsFull[1].Type != 2 || wideObjectsFull[1].Value != "shared-slot" {
+				t.Fatal("writes through narrow capacity tails were not visible in wide views")
+			}
+			anyNested[0] = 'T'
+			if objectNested[0] != 'T' {
+				t.Fatal("nested payload alias was not shared across cloned token roots")
+			}
+			if anyBacking[1] != int64(20) || byteBacking[1] != 20 ||
+				objectBacking[1].Type != 1 || objectBacking[1].Value != int64(20) ||
+				string(nested) != "tail-payload" {
+				t.Fatal("snapshot mutations leaked into caller-owned storage")
+			}
+		})
+	}
+}
