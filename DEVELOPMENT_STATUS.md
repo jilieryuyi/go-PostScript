@@ -5166,3 +5166,6 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] CI 尚待本提交触发后的 Go CI / Runner Diagnostic 结果。
 - 最近提交：`2787d4700e171192c4eabf476b33a78fc4ca29b6`。
 
+
+- Follow-up correction: commit `bd83c77d0853c18a7e3d9f796a56b57587e5e149` uses reflected slice data pointers for recursive `[]any` identity assertions, avoiding interface comparison of non-comparable slice values.
+- CI snapshot for the corrected test commit: Go CI run `50536419423` is pending with zero jobs reported; Runner Diagnostic run `50536419464` is queued with its single job not yet started. No test result or pass is available.
