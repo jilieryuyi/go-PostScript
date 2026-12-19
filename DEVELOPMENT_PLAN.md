@@ -5184,3 +5184,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Canonical Go CI remains automatic and all quality gates are unchanged.
 - [ ] Observe queue behavior and obtain actual runner/test/coverage evidence.
 
+## Increment 1168 — Parser SyntaxError nil receiver coverage
+- [x] Retrieved historical CI logs and identified `(*SyntaxError).Error` nil-receiver branch as the only Parser function below full coverage in that run.
+- [x] Added a nil-receiver test to the existing `parser/parser_test.go`; no additional test file created.
+- [ ] Confirm current-main test suite and Parser coverage in a completed Actions run.
+
