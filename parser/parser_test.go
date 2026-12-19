@@ -32103,3 +32103,56 @@ func TestBinaryObjectMaterializationBudgetCountsCycleClosuresAcrossRoots(t *test
 		t.Errorf("aggregate materialized node count = %d, want 4 including both cycle closures", nodes)
 	}
 }
+
+
+func TestBinaryObjectCycleClosureDepthBoundaryAndRollback(t *testing.T) {
+	position := lexer.Position{Offset: 93, Line: 9, Column: 4}
+	seq := &lexer.BinaryObjectSequence{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 1, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 1}},
+		},
+	}
+
+	t.Run("cycle closure at exact depth boundary", func(t *testing.T) {
+		path := make(map[int]bool)
+		nodes := 0
+		node, err := binaryObjectNodeWithResolverBudget(seq, 0, path, 1, position, position, 3, nil, &nodes)
+		if err != nil {
+			t.Fatalf("materialize cycle at exact depth boundary: %v", err)
+		}
+		if node.Kind != ArrayNode || len(node.Children) != 1 {
+			t.Fatalf("root = %#v, want one child array", node)
+		}
+		child := node.Children[0]
+		if child.Kind != ArrayNode || len(child.Children) != 1 {
+			t.Fatalf("child = %#v, want one cycle-closing child", child)
+		}
+		closing := child.Children[0]
+		if closing.Kind != ArrayNode || len(closing.Children) != 0 {
+			t.Fatalf("cycle closure = %#v, want finite empty-child array", closing)
+		}
+		if nodes != 3 {
+			t.Errorf("materialized node count = %d, want 3 including cycle closure", nodes)
+		}
+		if len(path) != 0 {
+			t.Errorf("path after successful materialization = %v, want empty path", path)
+		}
+	})
+
+	t.Run("cycle closure one level beyond boundary rolls back path", func(t *testing.T) {
+		path := make(map[int]bool)
+		nodes := 0
+		_, err := binaryObjectNodeWithResolverBudget(seq, 0, path, 1, position, position, 2, nil, &nodes)
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok || syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != position {
+			t.Fatalf("materialization error = %#v, want nesting-depth SyntaxError at %+v", err, position)
+		}
+		if nodes != 3 {
+			t.Errorf("materialized node count = %d, want 3 including rejected cycle closure", nodes)
+		}
+		if len(path) != 0 {
+			t.Errorf("path after failed materialization = %v, want empty path after deferred rollback", path)
+		}
+	})
+}
