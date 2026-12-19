@@ -30220,3 +30220,57 @@ func TestParseSharedCyclicBOSRootsPreserveResolverTraversalOrder(t *testing.T) {
 		t.Errorf("parser state = pos %d depth %d, want 2/0", p.pos, p.depth)
 	}
 }
+
+// TestParseSourceInterleavesASCIIWithSharedCyclicBOSRoots verifies source-order
+// parsing and span accounting when a binary envelope contains a cyclic graph.
+func TestParseSourceInterleavesASCIIWithSharedCyclicBOSRoots(t *testing.T) {
+	bos := []byte{128, 2, 0, 20}
+	// The two array records point at each other. Array offsets are measured
+	// in eight-byte object records by the BOS format.
+	bos = append(bos, bosParserObject(9, 1, 8, false)...)
+	bos = append(bos, bosParserObject(9, 1, 0, false)...)
+	source := append([]byte("3\n"), bos...)
+	source = append(source, []byte("\n/after")...)
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("ParseSource() roots = %#v, want ASCII/BOS/ASCII roots", program)
+	}
+	before := program.Nodes[0]
+	if before.Kind != AtomNode || before.Token.Kind != lexer.Integer || before.Token.Value != int64(3) {
+		t.Errorf("leading root = %#v, want integer 3", before)
+	}
+	binaryRoot := program.Nodes[1]
+	if binaryRoot.Kind != ArrayNode || len(binaryRoot.Children) != 2 {
+		t.Fatalf("BOS root = %#v, want two top-level cyclic arrays", binaryRoot)
+	}
+	for i, root := range binaryRoot.Children {
+		if root.Kind != ArrayNode || len(root.Children) != 1 {
+			t.Fatalf("BOS child %d = %#v, want one cycle edge", i, root)
+		}
+		closing := root.Children[0]
+		if closing.Kind != ArrayNode || len(closing.Children) != 1 {
+			t.Fatalf("BOS child %d cycle edge = %#v, want nested array", i, closing)
+		}
+		closure := closing.Children[0]
+		if closure.Kind != ArrayNode || len(closure.Children) != 0 {
+			t.Errorf("BOS child %d cycle closure = %#v, want finite empty array", i, closure)
+		}
+	}
+	if binaryRoot.Token.Start != (lexer.Position{Offset: 2, Line: 2, Column: 1}) {
+		t.Errorf("BOS envelope start = %+v, want offset 2 line 2 column 1", binaryRoot.Token.Start)
+	}
+	after := program.Nodes[2]
+	if after.Kind != AtomNode || after.Token.Kind != lexer.LiteralName || after.Token.Value != "after" {
+		t.Errorf("trailing root = %#v, want literal name /after", after)
+	}
+	wantStart := lexer.Position{Offset: 23, Line: 3, Column: 1}
+	wantEnd := lexer.Position{Offset: 29, Line: 3, Column: 7}
+	if after.Token.Start != wantStart || after.Token.End != wantEnd {
+		t.Errorf("trailing token span = [%+v, %+v), want [%+v, %+v)",
+			after.Token.Start, after.Token.End, wantStart, wantEnd)
+	}
+}
