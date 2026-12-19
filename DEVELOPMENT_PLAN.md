@@ -2032,3 +2032,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused tests, `go test ./parser`, `go test ./...`, race, vet, and snapshot benchmarks; runtime validation pending.
 - [ ] Review CI independently; CI failures do not block subsequent development.
 - Test commit: `b3d4fae3de912ca2059bd4e831501b87d5d0e8f9`.
+
+- Increment 748 CI follow-up: Go CI #2570 and Runner Diagnostic #2184 failed; job records exposed no steps or logs. Root cause unknown; CI failure does not block subsequent development.
