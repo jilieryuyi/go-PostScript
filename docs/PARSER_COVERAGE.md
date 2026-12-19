@@ -653,3 +653,12 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage not executed; no coverage percentage claimed.
 
 - [ ] CI execution not successful: Go CI #2660 and Runner Diagnostic #2274 failed with empty step lists; logs unavailable (`BlobNotFound`). Runtime validation remains pending.
+
+
+## Increment 817 — decimal exponent token boundaries and source spans
+- [x] Added Lexer regression coverage for multiple exponent-form Real tokens in one source stream.
+- [x] Covered token text/value and exact source spans across CRLF comment termination, tab separation, and LF.
+- [x] Checked EOF location after the final token.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing test result is claimed.
+- [x] No push workflow run was returned for test commit `31f5645`.
+
