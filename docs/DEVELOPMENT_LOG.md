@@ -5797,3 +5797,11 @@
 - [x] CI Runner Diagnostic run `50441115093`, job `155637363042`, failed with no step details/log URL; root cause remains unknown and did not block development.
 - Plan: `docs/plans/2026-12-19-bos-offset-arithmetic-guards-increment-647.md`.
 - Test commit: `2607c946449f1488e78661fcc5d93a1404a4c22e`.
+
+## 2026-12-19 — Lexer arbitrary-byte fuzz baseline increment 648
+- [x] Added a Go fuzz target to the existing `lexer/lexer_test.go`; no separate fuzz/test file.
+- [x] Seed corpus includes empty, valid, malformed, high-byte, and four BOS-prefix inputs.
+- [x] Covered bulk `All` and incremental `Next` traversal, with input-size and iteration bounds.
+- [ ] Local formatting, focused/full Go tests, and fuzz execution were not available through the GitHub connection; no test pass is claimed.
+- [ ] CI result pending lookup; failures do not block independent development.
+- Plan: `docs/plans/2026-12-19-lexer-arbitrary-byte-fuzz-increment-648.md`.
