@@ -5903,3 +5903,14 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] VM bottom-index assertion now uses `At(0)` for the first pushed value.
 - [x] No new test files; changes remain in module-consolidated test files.
 - [ ] Fresh CI validation pending; remaining failures are open.
+
+
+## Increment 1213 — multi-module CI remediation
+- [x] Lexer boolean scanning added; tests cover true/false and near-miss names.
+- [x] Lexer recovery/UTF-8/ASCII85/BOS fixtures corrected.
+- [x] Object identity token now has non-zero size; permission and nested alias test expectations corrected.
+- [x] Parser byte-clone, cycle AST, and precondition error tests corrected.
+- [x] VM context stack pointer integrity checks strengthened; bind/alias/stopped tests corrected.
+- [x] All tests remain grouped in existing module test files; no new test files.
+- [ ] CI #3319 validation pending; remaining BOS boundary and runtime failures open.
+- Status: changes committed; no test-pass claim.
