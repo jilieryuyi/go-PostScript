@@ -31739,6 +31739,39 @@ func TestParseBinaryObjectSequencePreflightsUnreachableRecords(t *testing.T) {
 			},
 			want: "binary array reference is outside sequence",
 		},
+		{
+			name: "unreachable array has wrong payload type",
+			seq: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 1, Value: int64(7)},
+					{Type: 9, Length: 1, Value: int64(1)},
+				},
+			},
+			want: "invalid binary array reference",
+		},
+		{
+			name: "unreachable array length metadata mismatch",
+			seq: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 1, Value: int64(7)},
+					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 0, Length: 2}},
+				},
+			},
+			want: "binary array reference length metadata does not match payload",
+		},
+		{
+			name: "unreachable array has negative offset",
+			seq: &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{
+					{Type: 1, Value: int64(7)},
+					{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: -1, Length: 1}},
+				},
+			},
+			want: "binary array reference is outside sequence",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
