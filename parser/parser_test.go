@@ -5206,7 +5206,8 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 			}
 			shared := branch.Children[0]
 			if shared.Kind != ArrayNode || len(shared.Children) != 2 ||
-				shared.Children[0].Kind != ArrayNode || len(shared.Children[0].Children) != 0 ||
+				shared.Children[0].Kind != ArrayNode || len(shared.Children[0].Children) != 1 ||
+				shared.Children[0].Children[0].Kind != ArrayNode || len(shared.Children[0].Children[0].Children) != 0 ||
 				shared.Children[1].Token.Kind != lexer.Integer || shared.Children[1].Token.Value != int64(99) {
 				t.Fatalf("branch %d shared cyclic subgraph = %#v", i, shared)
 			}
@@ -5234,11 +5235,14 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 		if err != nil {
 			t.Fatalf("parse nested empty end-boundary reference: %v", err)
 		}
-		if len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode ||
-			len(program.Nodes[0].Children) != 2 {
-			t.Fatalf("parent array shape = %#v", program.Nodes)
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+			t.Fatalf("BOS wrapper shape = %#v", program.Nodes)
 		}
-		empty, sibling := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+		parent := program.Nodes[0].Children[0]
+		if parent.Kind != ArrayNode || len(parent.Children) != 2 {
+			t.Fatalf("parent array shape = %#v", parent)
+		}
+		empty, sibling := parent.Children[0], parent.Children[1]
 		if empty.Kind != ArrayNode || len(empty.Children) != 0 {
 			t.Fatalf("nested end-boundary reference = %#v, want empty array", empty)
 		}
@@ -5263,10 +5267,14 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 		if err != nil {
 			t.Fatalf("parse repeated empty end-boundary references: %v", err)
 		}
-		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 3 {
-			t.Fatalf("parent array shape = %#v", program.Nodes)
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+			t.Fatalf("BOS wrapper shape = %#v", program.Nodes)
 		}
-		first, second, sibling := program.Nodes[0].Children[0], program.Nodes[0].Children[1], program.Nodes[0].Children[2]
+		parent := program.Nodes[0].Children[0]
+		if parent.Kind != ArrayNode || len(parent.Children) != 3 {
+			t.Fatalf("parent array shape = %#v", parent)
+		}
+		first, second, sibling := parent.Children[0], parent.Children[1], parent.Children[2]
 		for i, empty := range []Node{first, second} {
 			if empty.Kind != ArrayNode || len(empty.Children) != 0 {
 				t.Fatalf("empty reference %d = %#v, want independent empty array", i, empty)
@@ -5301,10 +5309,14 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 		if err != nil {
 			t.Fatalf("parse mixed empty and self-cycle graph at max depth 3: %v", err)
 		}
-		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 2 {
-			t.Fatalf("mixed graph root shape = %#v", program.Nodes)
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+			t.Fatalf("BOS wrapper shape = %#v", program.Nodes)
 		}
-		empty, cycle := program.Nodes[0].Children[0], program.Nodes[0].Children[1]
+		root := program.Nodes[0].Children[0]
+		if root.Kind != ArrayNode || len(root.Children) != 2 {
+			t.Fatalf("mixed graph root shape = %#v", root)
+		}
+		empty, cycle := root.Children[0], root.Children[1]
 		if empty.Kind != ArrayNode || len(empty.Children) != 0 {
 			t.Fatalf("empty end-boundary sibling = %#v, want empty array", empty)
 		}
@@ -5332,10 +5344,14 @@ func TestParseBinaryObjectSequenceReferenceGraphTraversal(t *testing.T) {
 		if err != nil {
 			t.Fatalf("parse empty sibling and mutual cycle at max depth 4: %v", err)
 		}
-		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 3 {
-			t.Fatalf("mixed graph root shape = %#v", program.Nodes)
+		if len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
+			t.Fatalf("BOS wrapper shape = %#v", program.Nodes)
 		}
-		empty, first, second := program.Nodes[0].Children[0], program.Nodes[0].Children[1], program.Nodes[0].Children[2]
+		root := program.Nodes[0].Children[0]
+		if root.Kind != ArrayNode || len(root.Children) != 3 {
+			t.Fatalf("mixed graph root shape = %#v", root)
+		}
+		empty, first, second := root.Children[0], root.Children[1], root.Children[2]
 		if empty.Kind != ArrayNode || len(empty.Children) != 0 {
 			t.Fatalf("empty end-boundary sibling = %#v, want empty array", empty)
 		}
@@ -5387,7 +5403,8 @@ func TestNewDetachesMutableTokenPayloads(t *testing.T) {
 		t.Fatalf("node count = %d, want 2", len(program.Nodes))
 	}
 	array := program.Nodes[0]
-	if len(array.Children) != 1 || array.Children[0].Token.Value != int64(42) {
+	if len(array.Children) != 1 || array.Children[0].Kind != ArrayNode ||
+		len(array.Children[0].Children) != 1 || array.Children[0].Children[0].Token.Value != int64(42) {
 		t.Fatalf("BOS payload changed after New: %#v", array)
 	}
 	values := program.Nodes[1]
