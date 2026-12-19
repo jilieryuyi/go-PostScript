@@ -4988,3 +4988,4 @@
 - Existing deferred error rollback already covers the behavior; no production change and no new test file.
 - Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-explicit-operator-error-dictionary-rollback-increment-516.md`.
+- Increment 516 CI: Go CI Run 50414940859 and Runner Diagnostic Run 50414940886 both failed. Both job records expose `steps=null`; root cause unknown. CI failure does not block independent development.
