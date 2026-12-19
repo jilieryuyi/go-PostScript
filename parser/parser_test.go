@@ -30592,3 +30592,80 @@ func TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError(t *testing
 		t.Fatalf("parser state after cached EOF failure = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
+
+
+// TestParseConcurrentCallsShareCachedOutcome verifies that concurrent callers
+// observe the same one-time Parse result or the same cached syntax error.
+func TestParseConcurrentCallsShareCachedOutcome(t *testing.T) {
+	tests := []struct {
+		name        string
+		source      string
+		wantProgram bool
+	}{
+		{name: "successful program", source: "[1 { add }]", wantProgram: true},
+		{name: "cached syntax error", source: "[1", wantProgram: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lexer.New().All() error = %v", err)
+			}
+			p := New(tokens)
+
+			type outcome struct {
+				program *Program
+				err     error
+			}
+			const callers = 32
+			start := make(chan struct{})
+			results := make(chan outcome, callers)
+			var wg sync.WaitGroup
+			wg.Add(callers)
+			for i := 0; i < callers; i++ {
+				go func() {
+					defer wg.Done()
+					<-start
+					program, parseErr := p.Parse()
+					results <- outcome{program: program, err: parseErr}
+				}()
+			}
+			close(start)
+			wg.Wait()
+			close(results)
+
+			var first outcome
+			for i, got := range results {
+				if i == 0 {
+					first = got
+				} else {
+					if got.program != first.program {
+						t.Errorf("caller %d Program pointer = %p, want shared pointer %p", i, got.program, first.program)
+					}
+					if got.err != first.err {
+						t.Errorf("caller %d error = %v (%p), want shared cached error %v (%p)", i, got.err, got.err, first.err, first.err)
+					}
+				}
+			}
+			if tt.wantProgram {
+				if first.program == nil || first.err != nil {
+					t.Fatalf("Parse() = (%#v, %v), want one successful Program", first.program, first.err)
+				}
+				if p.pos != len(tokens) || p.depth != 0 {
+					t.Errorf("parser state after concurrent success = pos %d depth %d, want %d/0", p.pos, p.depth, len(tokens))
+				}
+			} else {
+				if first.program != nil {
+					t.Fatalf("Parse() Program = %#v, want nil on syntax error", first.program)
+				}
+				syntaxErr, ok := first.err.(*SyntaxError)
+				if !ok || syntaxErr.Message != "unterminated composite; expected ]" {
+					t.Fatalf("Parse() error = %#v, want unterminated-composite SyntaxError", first.err)
+				}
+				if p.pos != 0 || p.depth != 0 {
+					t.Errorf("parser state after concurrent failure = pos %d depth %d, want 0/0", p.pos, p.depth)
+				}
+			}
+		})
+	}
+}
