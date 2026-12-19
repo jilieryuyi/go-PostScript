@@ -2168,3 +2168,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-generated-ast-token-correspondence-increment-758.md`.
 
 - CI result: Go CI #2584 and Runner Diagnostic #2198 failed; both jobs returned `steps=null` and `logs_url=null`, leaving no actionable diagnostics. CI failure does not block development.
+
+
+### Increment 759 — Parse failure cache and cursor invariants
+- [x] Add a table-driven matrix spanning the major top-level parser failure paths.
+- [x] Verify nil Program and SyntaxError results for each malformed token stream.
+- [x] Verify repeated Parse returns the identical cached error instance.
+- [x] Verify cursor boundary stability and depth restoration.
+- [x] Keep tests in `parser/parser_test.go`; no new test file.
+- [ ] Execute gofmt, focused/parser/full tests, race, and vet; runtime verification pending.
+- Plan: `docs/plans/2026-12-19-parser-parse-failure-cache-invariants-increment-759.md`.
