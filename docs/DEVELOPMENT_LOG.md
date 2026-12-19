@@ -6683,3 +6683,8 @@ Added `FuzzParserDeepCompositeBOSLevels` to the existing Parser test file. The g
 ## 2026-12-19 — Increment 776: Sequential composite depth recovery and failure isolation
 
 Added `FuzzParserSequentialCompositeDepthRecovery` to the existing Parser test file. Generated inputs contain multiple successful top-level siblings with heterogeneous nested Array, Procedure, and Dictionary structures, followed by a separate sibling that exceeds the configured maximum depth. The test checks that earlier siblings are consumed once, the failing sibling rolls back to its own opener rather than rewinding the successful prefix, the returned Program is nil, the diagnostic points to the first over-limit opener, and depth returns to zero. It also checks cached-error identity on retry and successful parsing by a fresh Parser after the prior failure. No production code or new test file was added. Runtime verification remains pending.
+
+
+## 2026-12-19 — Increment 777: Nested composite syntax-error rollback fuzzing
+
+Added `FuzzParserNestedCompositeErrorRollback` to the existing Parser test file. Each generated stream begins with a valid top-level composite, then opens a mixed nesting chain of Array, Procedure, and Dictionary structures and injects a mismatched closing delimiter at a selected nesting level, optionally after valid scalar operands. Assertions check the exact delimiter diagnostic, nil partial Program, rollback to the failing top-level composite opener without rewinding the successful prefix, restoration of depth, and cached error identity. No production code or new test file was added. Runtime verification remains pending.
