@@ -41569,3 +41569,116 @@ func TestNewPreservesOneIdenticalBOSTableSharedByThreeRootsAcrossAllOrders(t *te
 		}
 	}
 }
+
+
+func TestParserResolverMutationOfCallerBOSHeaderAndCapacityTailDoesNotChangeSnapshot(t *testing.T) {
+	const resolverIndex uint32 = 1152
+	backing := []lexer.BinaryObject{
+		{Type: 1, Value: int64(42)},
+		{Type: 1, Value: int64(84)},
+	}
+	nested := &lexer.BinaryObjectSequenceData{
+		TokenType: 129, Tag: 7, TopLevelCount: 1,
+		Executable: true, TotalSize: 16,
+		Objects: backing[:1:2],
+	}
+	outer := &lexer.BinaryObjectSequenceData{
+		TokenType: 129, TopLevelCount: 1,
+		Objects: []lexer.BinaryObject{{
+			Type: 3, Length: ^uint16(0), Executable: true,
+			Value: lexer.EncodedSystemName{Index: resolverIndex},
+		}},
+	}
+
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != resolverIndex {
+			t.Errorf("Resolver index = %d, want %d", index, resolverIndex)
+		}
+		// Mutate both the caller-owned BOS header and its complete table
+		// backing, including a record reachable only through capacity.
+		nested.TokenType = 0
+		nested.Tag = 255
+		nested.TopLevelCount = 0
+		nested.Executable = false
+		nested.TotalSize = -1
+		nested.Objects = nil
+		backing[0] = lexer.BinaryObject{Type: 9, Value: int64(420)}
+		backing[1] = lexer.BinaryObject{Type: 9, Value: int64(840)}
+		return "header-snapshot-resolved", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.BinaryObjectSequence, Value: outer},
+		{Kind: lexer.BinaryObjectSequence, Value: nested},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	nestedSnapshot, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || nestedSnapshot == nil || nestedSnapshot == nested {
+		t.Fatalf("nested snapshot = %#v, want detached BOS", p.tokens[1].Value)
+	}
+	if nestedSnapshot.TokenType != 129 || nestedSnapshot.Tag != 7 ||
+		nestedSnapshot.TopLevelCount != 1 || !nestedSnapshot.Executable ||
+		nestedSnapshot.TotalSize != 16 {
+		t.Fatalf("snapshot BOS header = %#v, want original metadata", nestedSnapshot)
+	}
+	if len(nestedSnapshot.Objects) != 1 || cap(nestedSnapshot.Objects) != 2 {
+		t.Fatalf("snapshot object table len/cap = %d/%d, want 1/2",
+			len(nestedSnapshot.Objects), cap(nestedSnapshot.Objects))
+	}
+	snapshotFull := nestedSnapshot.Objects[:cap(nestedSnapshot.Objects)]
+	if snapshotFull[0].Value != int64(42) || snapshotFull[1].Value != int64(84) {
+		t.Fatalf("snapshot visible/capacity-tail values = %#v/%#v, want 42/84",
+			snapshotFull[0].Value, snapshotFull[1].Value)
+	}
+	if &snapshotFull[0] == &backing[0] {
+		t.Fatal("snapshot object table still aliases caller backing")
+	}
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want original detached snapshot to remain valid", err)
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls = %d, want exactly 1", resolverCalls)
+	}
+	if nested.TokenType != 0 || nested.Tag != 255 || nested.TopLevelCount != 0 ||
+		nested.Executable || nested.TotalSize != -1 || nested.Objects != nil {
+		t.Fatalf("Resolver did not mutate caller BOS header as intended: %#v", nested)
+	}
+	if backing[0].Value != int64(420) || backing[1].Value != int64(840) {
+		t.Fatalf("Resolver did not mutate caller table records: %#v", backing)
+	}
+	if nestedSnapshot.TokenType != 129 || nestedSnapshot.Tag != 7 ||
+		nestedSnapshot.TopLevelCount != 1 || !nestedSnapshot.Executable ||
+		nestedSnapshot.TotalSize != 16 || len(nestedSnapshot.Objects) != 1 ||
+		cap(nestedSnapshot.Objects) != 2 ||
+		snapshotFull[0].Value != int64(42) || snapshotFull[1].Value != int64(84) {
+		t.Fatalf("Resolver mutation leaked into parser snapshot: %#v / %#v",
+			nestedSnapshot, snapshotFull)
+	}
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("Program = %#v, want two BOS nodes", program)
+	}
+	resolved := program.Nodes[0]
+	if resolved.Kind != ArrayNode || len(resolved.Children) != 1 ||
+		resolved.Children[0].Kind != AtomNode ||
+		resolved.Children[0].Token.Kind != lexer.Name ||
+		resolved.Children[0].Token.Value != "header-snapshot-resolved" ||
+		!resolved.Children[0].Executable {
+		t.Fatalf("outer BOS AST = %#v, want resolved executable name", resolved)
+	}
+	value := program.Nodes[1]
+	if value.Kind != ArrayNode || len(value.Children) != 1 ||
+		value.Children[0].Kind != AtomNode ||
+		value.Children[0].Token.Kind != lexer.Integer ||
+		value.Children[0].Token.Value != int64(42) {
+		t.Fatalf("nested BOS AST = %#v, want original integer 42", value)
+	}
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program || resolverCalls != 1 {
+		t.Fatalf("cached Parse() = (%p, %v), Resolver calls=%d; want cached result and one call",
+			cachedProgram, cachedErr, resolverCalls)
+	}
+}
