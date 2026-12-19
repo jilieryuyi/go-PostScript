@@ -16158,14 +16158,23 @@ func FuzzBinaryObjectNodeFourNodeCycleEntryOrderParity(f *testing.F) {
 			assertCycle(node.Children[0], cycleEntry, label+" cycle")
 			_ = wrapper // wrapper index is included in the case table for diagnostics.
 		}
+		checkNestedWrapper := func(node Node, cycleEntry int, label string) {
+			t.Helper()
+			if node.Kind != ArrayNode || len(node.Children) != 1 ||
+				node.Children[0].Kind != ArrayNode || len(node.Children[0].Children) != 1 {
+				t.Fatalf("%s nested wrapper = %#v, want two one-child arrays", label, node)
+			}
+			assertCycle(node.Children[0].Children[0], cycleEntry, label+" cycle")
+		}
 		rootCheck := func(node Node, label string) {
 			t.Helper()
 			if node.Kind != ArrayNode || len(node.Children) != 4 {
 				t.Fatalf("%s root = %#v, want A/B/C/D", label, node)
 			}
-			for i, entry := range []int{5, 7, 10, 12} {
-				checkWrapper(node.Children[i], i+1, entry, fmt.Sprintf("%s branch %d", label, i))
-			}
+			checkWrapper(node.Children[0], 1, 5, label+" branch A")
+			checkNestedWrapper(node.Children[1], 7, label+" branch B")
+			checkNestedWrapper(node.Children[2], 10, label+" branch C")
+			checkNestedWrapper(node.Children[3], 12, label+" branch D")
 		}
 		type entryCase struct {
 			index, failDepth, passDepth, cycleEntry int
@@ -16175,9 +16184,9 @@ func FuzzBinaryObjectNodeFourNodeCycleEntryOrderParity(f *testing.F) {
 		entries := []entryCase{
 			{0, 7, 8, 0, "root", rootCheck},
 			{1, 5, 6, 5, "A", func(n Node, s string) { checkWrapper(n, 1, 5, s) }},
-			{2, 6, 7, 7, "B", func(n Node, s string) { checkWrapper(n, 2, 7, s) }},
-			{3, 6, 7, 10, "C", func(n Node, s string) { checkWrapper(n, 3, 10, s) }},
-			{4, 6, 7, 12, "D", func(n Node, s string) { checkWrapper(n, 4, 12, s) }},
+			{2, 6, 7, 7, "B", func(n Node, s string) { checkNestedWrapper(n, 7, s) }},
+			{3, 6, 7, 10, "C", func(n Node, s string) { checkNestedWrapper(n, 10, s) }},
+			{4, 6, 7, 12, "D", func(n Node, s string) { checkNestedWrapper(n, 12, s) }},
 			{5, 4, 5, 5, "X", func(n Node, s string) { assertCycle(n, 5, s) }},
 			{7, 4, 5, 7, "Y", func(n Node, s string) { assertCycle(n, 7, s) }},
 			{10, 4, 5, 10, "Z", func(n Node, s string) { assertCycle(n, 10, s) }},
@@ -16225,20 +16234,11 @@ func FuzzBinaryObjectNodeFourNodeCycleEntryOrderParity(f *testing.F) {
 			case 1:
 				checkWrapper(node, 1, 5, "alternate A")
 			case 2:
-				if node.Kind != ArrayNode || len(node.Children) != 1 {
-					t.Fatalf("alternate P = %#v", node)
-				}
-				assertCycle(node.Children[0], 7, "alternate P.Y")
+				checkNestedWrapper(node, 7, "alternate B.P.Y")
 			case 3:
-				if node.Kind != ArrayNode || len(node.Children) != 1 {
-					t.Fatalf("alternate Q = %#v", node)
-				}
-				assertCycle(node.Children[0], 10, "alternate Q.Z")
+				checkNestedWrapper(node, 10, "alternate C.Q.Z")
 			case 4:
-				if node.Kind != ArrayNode || len(node.Children) != 1 {
-					t.Fatalf("alternate R = %#v", node)
-				}
-				assertCycle(node.Children[0], 12, "alternate R.W")
+				checkNestedWrapper(node, 12, "alternate D.R.W")
 			case 5, 7, 10, 12:
 				assertCycle(node, index, "alternate cycle")
 			}
