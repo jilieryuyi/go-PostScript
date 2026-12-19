@@ -5996,3 +5996,5 @@
 - [ ] Local gofmt, `go test ./parser`, `go test ./...`, `go test -race ./parser`, fuzzing, and coverage have not been executed; no pass or coverage result is claimed.
 - Plan: `docs/plans/2026-12-19-concurrent-parser-cache-increment-664.md`.
 - Test commits: `7738d677e63f598d5439f2541a31a7b9b19417bb`, `fe63dbcff47e3e4655e1697d814ba37ad10694ff`.
+
+- CI for Increment 664 implementation commit `fe63dbcff47e3e4655e1697d814ba37ad10694ff`: Go CI run 2468 and Runner Diagnostic run 2082 failed. Job metadata had no steps/log URLs; cause unconfirmed. Local formatting, tests, race detection, fuzzing, and coverage remain unexecuted.
