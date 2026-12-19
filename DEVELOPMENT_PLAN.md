@@ -1262,3 +1262,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused `parser/parser_test.go`; no production changes or additional test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-public-api-parity-fuzz-increment-662.md`.
+
+- GitHub Actions for test commit `c2fc444bb73ca28bf5c7f71e4aa7a027a6cc3ced`: Go CI (run 2464) and Runner Diagnostic (run 2078) failed; job logs returned 404, cause unconfirmed. No CI pass is claimed.
