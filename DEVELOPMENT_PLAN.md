@@ -2473,3 +2473,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused/parser/full Go tests, race, and vet not executed because source checkout is unavailable; no pass claimed.
 - [x] CI checked for final test commit `c5aa54e`; no push workflow runs were returned.
 - Implementation complete; runtime validation pending.
+
+
+### Increment 807 — Append isolation and repeated BOS roots
+- [x] Archive plan before implementation: `docs/plans/2026-12-19-parser-empty-payload-append-and-repeated-roots-increment-807.md`.
+- [ ] Add regression for append isolation of zero-capacity `[]any`, `[]byte`, and BOS `Objects`, plus repeated BOS root pointer identity.
+- [ ] Verify both root orders, nested/root alias consistency, source isolation, and cross-Parser isolation.
+- [ ] Run gofmt, focused/parser/full tests, race, and vet when source checkout is available.
+- [ ] Check CI and archive its exact outcome.
+- Implementation and runtime validation pending.
