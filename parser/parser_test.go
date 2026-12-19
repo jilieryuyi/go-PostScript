@@ -3905,6 +3905,128 @@ func TestParseTokenOrderPreflightPreventsResolverSideEffects(t *testing.T) {
 	}
 }
 
+func TestParseRejectsInvalidOrBackwardSourceCoordinates(t *testing.T) {
+	position := func(offset, line, column int) lexer.Position {
+		return lexer.Position{Offset: offset, Line: line, Column: column}
+	}
+	tests := []struct {
+		name string
+		tokens []lexer.Token
+		wantPosition lexer.Position
+		wantMessage string
+	}{
+		{
+			name: "partial start coordinates",
+			tokens: []lexer.Token{
+				{Kind: lexer.Name, Text: "x", Value: "x", Start: position(0, 1, 0), End: position(1, 1, 2)},
+				{Kind: lexer.EOF, Start: position(1, 1, 2), End: position(1, 1, 2)},
+			},
+			wantPosition: position(0, 1, 0),
+			wantMessage: "invalid token source coordinates: line 1, column 0",
+		},
+		{
+			name: "negative end coordinates",
+			tokens: []lexer.Token{
+				{Kind: lexer.Name, Text: "x", Value: "x", Start: position(0, 1, 1), End: position(1, -1, 2)},
+				{Kind: lexer.EOF, Start: position(1, 1, 2), End: position(1, 1, 2)},
+			},
+			wantPosition: position(1, -1, 2),
+			wantMessage: "invalid token source coordinates: line -1, column 2",
+		},
+		{
+			name: "token end coordinate precedes start",
+			tokens: []lexer.Token{
+				{Kind: lexer.Name, Text: "x", Value: "x", Start: position(0, 2, 4), End: position(1, 2, 3)},
+				{Kind: lexer.EOF, Start: position(1, 2, 4), End: position(1, 2, 4)},
+			},
+			wantPosition: position(1, 2, 3),
+			wantMessage: "token source coordinates move backward: start 2:4, end 2:3",
+		},
+		{
+			name: "next token coordinates precede previous end",
+			tokens: []lexer.Token{
+				{Kind: lexer.Name, Text: "a", Value: "a", Start: position(0, 2, 1), End: position(1, 2, 2)},
+				{Kind: lexer.Name, Text: "b", Value: "b", Start: position(1, 1, 9), End: position(2, 1, 10)},
+				{Kind: lexer.EOF, Start: position(2, 2, 3), End: position(2, 2, 3)},
+			},
+			wantPosition: position(1, 1, 9),
+			wantMessage: "token source coordinates move backward: previous end 2:2, current start 1:9",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			program, firstErr := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := firstErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != tt.wantPosition {
+				t.Errorf("position = %+v, want %+v", syntaxErr.Position, tt.wantPosition)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+			_, repeatedErr := p.Parse()
+			if repeatedErr != firstErr {
+				t.Errorf("repeated Parse() error = %p, want cached error %p", repeatedErr, firstErr)
+			}
+		})
+	}
+}
+
+func TestParseAcceptsMonotonicAndUnspecifiedSourceCoordinates(t *testing.T) {
+	t.Run("CRLF-style multiline positions", func(t *testing.T) {
+		tokens := []lexer.Token{
+			{Kind: lexer.Name, Text: "first", Value: "first",
+				Start: lexer.Position{Offset: 0, Line: 1, Column: 1},
+				End: lexer.Position{Offset: 5, Line: 1, Column: 6}},
+			{Kind: lexer.Name, Text: "second", Value: "second",
+				Start: lexer.Position{Offset: 7, Line: 2, Column: 1},
+				End: lexer.Position{Offset: 13, Line: 2, Column: 7}},
+			{Kind: lexer.EOF,
+				Start: lexer.Position{Offset: 13, Line: 2, Column: 7},
+				End: lexer.Position{Offset: 13, Line: 2, Column: 7}},
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want nil for monotonic multiline coordinates", err)
+		}
+		if program == nil || len(program.Nodes) != 2 {
+			t.Fatalf("Parse() program = %#v, want two names", program)
+		}
+	})
+	t.Run("byte offsets without line and column metadata", func(t *testing.T) {
+		tokens := []lexer.Token{
+			{Kind: lexer.Name, Text: "first", Value: "first",
+				Start: lexer.Position{Offset: 0}, End: lexer.Position{Offset: 5}},
+			{Kind: lexer.EOF, Start: lexer.Position{Offset: 5}, End: lexer.Position{Offset: 5}},
+		}
+		program, err := New(tokens).Parse()
+		if err != nil {
+			t.Fatalf("Parse() error = %v, want nil for unspecified line/column metadata", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("Parse() program = %#v, want one name", program)
+		}
+	})
+	t.Run("all-zero synthetic positions", func(t *testing.T) {
+		tokens := []lexer.Token{
+			{Kind: lexer.Name, Text: "synthetic", Value: "synthetic"},
+			{Kind: lexer.EOF},
+		}
+		if _, err := New(tokens).Parse(); err != nil {
+			t.Fatalf("Parse() error = %v, want nil for all-zero synthetic positions", err)
+		}
+	})
+}
+
 func TestParseRejectsUnknownTokenKindPreservesPosition(t *testing.T) {
 	tokens := []lexer.Token{{Kind: lexer.Kind(255), Start: lexer.Position{Line: 4, Column: 9}}, {Kind: lexer.EOF}}
 	_, err := New(tokens).Parse()
