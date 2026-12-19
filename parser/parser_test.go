@@ -30090,7 +30090,7 @@ func TestTopLevelBOSRootsPreserveResolverSourceOrder(t *testing.T) {
 // TestTopLevelBOSFailureCachesErrorAfterEarlierRoot verifies a later malformed
 // BOS root does not invoke its Resolver, while Parse caches the failure after
 // preserving side effects from an earlier successfully materialized root.
-func TestTopLevelBOSFailureCachesErrorAfterEarlierRoot(t *testing.T) {
+func TestTopLevelBOSPreflightFailurePreventsEarlierRootResolver(t *testing.T) {
 	firstPos := lexer.Position{Offset: 12, Line: 2, Column: 3}
 	secondPos := lexer.Position{Offset: 36, Line: 4, Column: 7}
 	first := &lexer.BinaryObjectSequenceData{
@@ -30618,7 +30618,7 @@ func TestDictionaryLateMalformedBOSPreflightPreventsResolverSideEffects(t *testi
 // TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError verifies
 // a resolved BOS inside a dictionary cannot publish a partial Program when
 // the enclosing dictionary is missing its closing delimiter.
-func TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError(t *testing.T) {
+func TestDictionaryEOFAfterNestedBOSPreflightPreventsResolverSideEffects(t *testing.T) {
 	dictionaryPos := lexer.Position{Offset: 0, Line: 1, Column: 1}
 	arrayPos := lexer.Position{Offset: 3, Line: 1, Column: 4}
 	bosPos := lexer.Position{Offset: 5, Line: 1, Column: 6}
@@ -30668,8 +30668,8 @@ func TestDictionaryEOFAfterNestedBOSResolutionRollsBackAndCachesError(t *testing
 	if repeatedProgram != nil || repeatedErr != firstErr {
 		t.Fatalf("repeated Parse() = (%#v, %v), want nil Program and identical cached error %p", repeatedProgram, repeatedErr, firstErr)
 	}
-	if !reflect.DeepEqual(calls, []uint32{systemNameIndex}) {
-		t.Fatalf("Resolver calls after repeated Parse() = %v, want unchanged [%d]", calls, systemNameIndex)
+	if len(calls) != 0 {
+		t.Fatalf("Resolver calls after repeated Parse() = %v, want none after cached preflight failure", calls)
 	}
 	if p.pos != 0 || p.depth != 0 {
 		t.Fatalf("parser state after cached EOF failure = pos %d depth %d, want 0/0", p.pos, p.depth)
