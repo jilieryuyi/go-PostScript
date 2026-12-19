@@ -702,3 +702,10 @@
 - The Resolver callback mutates the nested scalar and clears caller-owned slots in both wrappers. Assertions verify the detached Parser snapshot preserves the cycles and shared identities, and the later AST retains the original scalar.
 - No production change or new test file. Test commits: `13f681396f13b9b23ca973b3cc503850d2fc0c08`, `ad483ad344a1c2bfcbf9745a1cf9751999c4c416`.
 - gofmt and Go test execution remain unverified; CI follow-up pending.
+
+
+## 2026-12-20 — Increment 1133: Cross-token shared recursive graph under Resolver mutation
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-resolver-cross-token-shared-graph-increment-1133.md`.
+- Extended the existing Parser Resolver regression with a separate peer BOS token whose payload references the same sibling wrapper graph. Assertions cover shared detached wrapper/BOS identities across tokens after Resolver mutates caller-owned data, three top-level roots, preserved later scalar, and Parse caching.
+- No production change or new test file. Test commit: `d4b527b4f6891420c520b9f416ecbe816e6331e2`.
+- gofmt and Go test execution remain unverified; CI follow-up pending.
