@@ -5113,6 +5113,6 @@
 - Failed put on a ReadOnly nested array, get on a NoAccess nested array, and undef on a ReadOnly owner preserve operand references/order and shared object/binding state.
 - No production changes and no new test files.
 - Local gofmt and Go tests were not executed through this environment; no pass is claimed.
-- Go CI Run 50418143422 and Runner Diagnostic Run 50418143392 failed for test commit e94ac09fc2beed08563ac4c6644cf70ec48de820. Both jobs exposed empty step lists; logs were unavailable and root cause remains unknown. CI failure does not block further development.
+- Go CI Run 50418247955 and Runner Diagnostic Run 50418247998 failed for test commit e94ac09fc2beed08563ac4c6644cf70ec48de820. Both jobs exposed empty step lists; logs were unavailable and root cause remains unknown. CI failure does not block further development.
 - Plan: docs/plans/2026-12-19-dictionary-nested-composite-alias-increment-529.md.
 - Test commit: e94ac09fc2beed08563ac4c6644cf70ec48de820.
