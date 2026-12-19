@@ -3124,3 +3124,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Implementation/source assertions complete; runtime validation pending.
 
 - Increment 880 CI observation: Go CI `50476689270` and Runner Diagnostic `50476689288` failed; the Go CI job had `runner_id=0` and zero steps, so no tests ran.
+
+### 2026-12-19 — Increment 881: shared BOS branches and Resolver traversal order
+- [x] Archived plan before implementation: `docs/plans/2026-12-19-parser-bos-shared-branch-resolver-order-increment-881.md`.
+- [x] Added `TestBOSSharedBranchesPreserveResolverDepthFirstOrder`: two sibling Type 9 references point to the same two-name object range; verifies independent branch materialization, resolver call order `[821,822,821,822]`, and Type 3/Type 6 semantics in both branches.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, and `go test ./...` not executed through the GitHub-only editing connection; no pass or coverage percentage is claimed.
+- CI pending at documentation time; runner failures do not block development.
+- Implementation/source assertions complete; runtime validation pending.
