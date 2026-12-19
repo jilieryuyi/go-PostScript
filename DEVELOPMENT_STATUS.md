@@ -197,3 +197,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
 - CI outcome: Go CI Run `50421176105` and Runner Diagnostic Run `50421176183` are queued for test commit `9bf4fbb`; both jobs have empty step lists. Prior increment 538/539 CI failures also exposed no Go test output or actionable cause.
 - Plan: `docs/plans/2026-12-19-vm-finite-arithmetic-operands-increment-540.md`.
+
+
+## Increment 541 — unary numeric boundaries
+- [x] Confirmed existing MinInt64 overflow protection for integer `neg` and `abs`.
+- [x] Added integer rounding identity, MinInt64 failure, large finite real, and non-finite input tests for unary operators.
+- [x] Failure cases verify the operand remains on the stack.
+- [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
+- CI outcome: pending inspection.
+- Plan: `docs/plans/2026-12-19-vm-unary-numeric-boundaries-increment-541.md`.
