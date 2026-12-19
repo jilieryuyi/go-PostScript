@@ -23,3 +23,5 @@
 - Verifies shared detached snapshot identity, nested byte-slice isolation, finite parsed cycle structure, preserved leaf values and positions, independent AST materialization, and cached Parse identity.
 - Test commit: `78935160c1ca424e4155d3544ba593a5a70019fd`.
 - Local gofmt, focused/full tests, active fuzzing, race testing, and coverage have not been executed; no pass is claimed.
+
+- GitHub Actions for test commit `78935160c1ca424e4155d3544ba593a5a70019fd`: Go CI run 50445621976 and Runner Diagnostic run 50445622002 failed; both job records expose empty step lists, cause unconfirmed. CI failure does not block independent development.
