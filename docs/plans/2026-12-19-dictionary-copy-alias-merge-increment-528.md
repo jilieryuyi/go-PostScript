@@ -28,4 +28,4 @@ Only commands actually executed may be marked passed. Record unavailable local e
 - Over-capacity merge: verifies a new source key beyond destination capacity fails atomically, preserving entries, order, operand identities/order, and old values.
 - No production code changes and no new test files.
 - Local gofmt, `go test ./vm`, and `go test ./...` were not executed through this environment; no pass is claimed.
-- Push workflow lookup for test commit `d1c2216ac16dceeaca9f16608ea1ffdcced7fd57` returned no workflow runs. CI status for this commit is unavailable.
+- Go CI Run `50417858026` and Runner Diagnostic Run `50417858029` both failed for test commit `d1c2216ac16dceeaca9f16608ea1ffdcced7fd57`. Both jobs exposed empty step lists; fetching job logs returned `BlobNotFound`, so root cause remains unknown. CI failure does not block further work.
