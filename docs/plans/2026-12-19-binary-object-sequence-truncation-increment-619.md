@@ -2,15 +2,15 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Planned
+- Status: Implemented; validation pending
 - Module: lexer
 - Scope: specify BOS header/payload truncation positions, declared-size boundary errors, and incremental recovery.
 - Test placement: extend lexer/lexer_test.go; no new test file.
 - Production changes: only if observed behavior violates intended scanner guarantees.
 - Acceptance criteria:
-  - [ ] Cover incomplete normal and extended headers.
-  - [ ] Cover sequence size smaller than header and payload length exceeding remaining input.
-  - [ ] Verify error positions point to the BOS token start.
-  - [ ] Verify subsequent Next begins at the first unconsumed byte and makes deterministic progress.
-  - [ ] Cover big- and little-endian token variants.
-  - [ ] Record local validation and CI status accurately.
+  - [x] Cover incomplete normal and extended headers in both byte orders.
+  - [x] Cover sequence size smaller than header and declared payload exceeding remaining input in both byte orders.
+  - [x] Verify errors are *LexError values positioned at the BOS token start.
+  - [x] Verify subsequent Next returns integer 42 from the first unconsumed byte, followed by EOF.
+  - [x] Cover big- and little-endian normal and extended sequence encodings.
+  - [x] Tests added to existing lexer/lexer_test.go; no production changes or extra test files.
