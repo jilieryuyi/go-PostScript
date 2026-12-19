@@ -32744,6 +32744,53 @@ func TestParseBinaryObjectSequenceCycleClosuresConsumeSharedPreflightBudget(t *t
 	}
 }
 
+func TestBinaryObjectSharedRootsAccumulateMaterializationBudgetTransactionally(t *testing.T) {
+	position := lexer.Position{Offset: 1092, Line: 109, Column: 13}
+	seq := &lexer.BinaryObjectSequenceData{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}},
+			{Type: 1, Value: int64(42)},
+		},
+	}
+	path := map[int]bool{77: true}
+	initialNodes := maxBinaryMaterializedNodes - 3
+	nodes := initialNodes
+
+	first, err := binaryObjectNodeWithResolverBudget(
+		seq, 0, path, 1, position, position, 8, nil, &nodes,
+	)
+	if err != nil {
+		t.Fatalf("materialize first shared root: %v", err)
+	}
+	if first.Kind != ArrayNode || len(first.Children) != 1 ||
+		first.Children[0].Token.Kind != lexer.Integer || first.Children[0].Token.Value != int64(42) {
+		t.Fatalf("first shared root = %#v, want array containing integer 42", first)
+	}
+	if nodes != maxBinaryMaterializedNodes-1 {
+		t.Fatalf("budget after first shared root = %d, want %d", nodes, maxBinaryMaterializedNodes-1)
+	}
+	if len(path) != 1 || !path[77] {
+		t.Fatalf("path after first shared root = %#v, want caller-owned mark {77:true}", path)
+	}
+
+	_, err = binaryObjectNodeWithResolverBudget(
+		seq, 1, path, 1, position, position, 8, nil, &nodes,
+	)
+	syntaxErr, ok := err.(*SyntaxError)
+	if !ok || syntaxErr.Message != "binary object materialization node limit exceeded" ||
+		syntaxErr.Position != position {
+		t.Fatalf("second shared root error = %#v, want materialization-limit SyntaxError at %+v", err, position)
+	}
+	if nodes != maxBinaryMaterializedNodes-1 {
+		t.Errorf("budget after failed second shared root = %d, want rollback to post-first-root count %d",
+			nodes, maxBinaryMaterializedNodes-1)
+	}
+	if len(path) != 1 || !path[77] {
+		t.Errorf("path after failed second shared root = %#v, want caller-owned mark {77:true}", path)
+	}
+}
+
 func TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary(t *testing.T) {
 	position := lexer.Position{Offset: 922, Line: 92, Column: 3}
 	seq := &lexer.BinaryObjectSequenceData{
@@ -32781,8 +32828,8 @@ func TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary(t *t
 		if !ok || syntaxErr.Message != "binary object materialization node limit exceeded" || syntaxErr.Position != position {
 			t.Fatalf("materialization error = %#v, want node-limit SyntaxError at %+v", err, position)
 		}
-		if nodes != maxBinaryMaterializedNodes {
-			t.Errorf("materialization count after rejected closure = %d, want unchanged limit %d", nodes, maxBinaryMaterializedNodes)
+		if nodes != maxBinaryMaterializedNodes-1 {
+			t.Errorf("materialization count after rejected closure = %d, want restored entry budget %d", nodes, maxBinaryMaterializedNodes-1)
 		}
 		if len(path) != 0 {
 			t.Errorf("path after boundary failure = %v, want empty path", path)
