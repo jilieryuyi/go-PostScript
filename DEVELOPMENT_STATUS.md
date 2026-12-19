@@ -2274,6 +2274,8 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 
 ## 2026-12-19 — Increment 802: mixed nested []any/BOS graphs with overlapping byte views
 - [x] Plan archived before implementation at `docs/plans/2026-12-19-parser-nested-any-bos-byte-views-increment-802.md`.
-- [ ] Add focused nested mixed-graph test to existing `parser/parser_test.go`; no new test file.
-- [ ] Verify overlapping byte-view identity, cross-type cycle, source detachment, and clone-call isolation.
-- [ ] Runtime validation and CI outcome pending; no tests claimed as run.
+- [x] Added `TestCloneTokenValuePreservesNestedBOSAnyGraphWithOverlappingByteViews` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers root []any → BOS object table → nested []any → overlapping []byte views, BOS back-reference cycle, exact byte-view len/cap and overlap offset, caller storage detachment, and independent clone isolation.
+- [ ] gofmt and Go test/race/vet commands not executed locally; repository source is not checked out. No pass claimed.
+- [x] CI checked for test commit `c11eca9`; no push workflow runs were returned.
+- Implementation complete; runtime validation pending.
