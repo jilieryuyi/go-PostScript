@@ -1771,3 +1771,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added many-disjoint-byte-slices benchmark coverage to parser/parser_test.go.
 - [ ] gofmt, compile, go test ./parser, full tests, race, vet, and benchmark measurements not executed; no pass or speedup claim is made.
 - [ ] CI result for the resulting commit remains to be reviewed independently.
+
+
+## 2026-12-19 — Increment 737: snapshot region ordering invariants
+- [x] Plan archived in docs/plans/2026-12-19-snapshot-region-ordering-invariants-increment-737.md.
+- [x] Added grouped Parser invariant test for []any, []byte, and []lexer.BinaryObject region lists.
+- [x] Covers overlapping views, disjoint views, and zero-length views with spare capacity.
+- [x] Verifies strictly increasing starts, positive capacities, and non-overlapping intervals.
+- [x] No production code changes and no new test file.
+- [ ] gofmt, compilation, focused test, go test ./parser, full tests, race, vet, and benchmarks not executed; no pass is claimed.
+- [ ] CI result for the resulting commit remains to be reviewed independently.

@@ -18967,3 +18967,86 @@ func FuzzParserManyRootFailureAtomicity(f *testing.F) {
 		}
 	})
 }
+
+
+// TestPrepareTokenSliceClonesProducesSortedDisjointRegions verifies the
+// predecessor-search invariant for every mutable slice region type. It mixes
+// overlapping views, disjoint views, and zero-length views with spare capacity.
+func TestPrepareTokenSliceClonesProducesSortedDisjointRegions(t *testing.T) {
+	anyBacking := make([]any, 16)
+	anyViews := []any{
+		anyBacking[0:4:12],
+		anyBacking[3:5:8],
+		anyBacking[12:12:16],
+	}
+
+	byteBacking := make([]byte, 16)
+	byteViews := [][]byte{
+		byteBacking[0:4:12],
+		byteBacking[3:5:8],
+		byteBacking[12:12:16],
+	}
+
+	objectBacking := make([]lexer.BinaryObject, 16)
+	objectViews := []*lexer.BinaryObjectSequence{
+		{Objects: objectBacking[0:4:12]},
+		{Objects: objectBacking[3:5:8]},
+		{Objects: objectBacking[12:12:16]},
+	}
+
+	values := make([]any, 0, len(anyViews)+len(byteViews)+len(objectViews))
+	for _, view := range anyViews {
+		values = append(values, view)
+	}
+	for _, view := range byteViews {
+		values = append(values, view)
+	}
+	for _, view := range objectViews {
+		values = append(values, view)
+	}
+
+	anyRegions, byteRegions, objectRegions := prepareTokenSliceClones(values)
+
+	assertSortedDisjoint := func(name string, pointers []uintptr, capacities []int, elementSize uintptr) {
+		t.Helper()
+		if len(pointers) != len(capacities) {
+			t.Fatalf("%s region metadata lengths = %d/%d, want equal", name, len(pointers), len(capacities))
+		}
+		for i := range pointers {
+			if capacities[i] <= 0 {
+				t.Errorf("%s region %d has non-positive capacity %d", name, i, capacities[i])
+			}
+			if i == 0 {
+				continue
+			}
+			if pointers[i] <= pointers[i-1] {
+				t.Errorf("%s region pointers are not strictly increasing at %d: %#x then %#x", name, i, pointers[i-1], pointers[i])
+			}
+			previousEnd := pointers[i-1] + uintptr(capacities[i-1])*elementSize
+			if pointers[i] < previousEnd {
+				t.Errorf("%s regions %d and %d overlap: previous end %#x, next start %#x", name, i-1, i, previousEnd, pointers[i])
+			}
+		}
+	}
+
+	anyPointers := make([]uintptr, len(anyRegions))
+	anyCapacities := make([]int, len(anyRegions))
+	for i, region := range anyRegions {
+		anyPointers[i], anyCapacities[i] = region.pointer, region.capacity
+	}
+	assertSortedDisjoint("[]any", anyPointers, anyCapacities, reflect.TypeOf((*any)(nil)).Elem().Size())
+
+	bytePointers := make([]uintptr, len(byteRegions))
+	byteCapacities := make([]int, len(byteRegions))
+	for i, region := range byteRegions {
+		bytePointers[i], byteCapacities[i] = region.pointer, region.capacity
+	}
+	assertSortedDisjoint("[]byte", bytePointers, byteCapacities, 1)
+
+	objectPointers := make([]uintptr, len(objectRegions))
+	objectCapacities := make([]int, len(objectRegions))
+	for i, region := range objectRegions {
+		objectPointers[i], objectCapacities[i] = region.pointer, region.capacity
+	}
+	assertSortedDisjoint("[]lexer.BinaryObject", objectPointers, objectCapacities, reflect.TypeOf(lexer.BinaryObject{}).Size())
+}
