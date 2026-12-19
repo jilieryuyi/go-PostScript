@@ -7172,3 +7172,10 @@ Go CI run #2811 and Runner Diagnostic run #2425 failed; both jobs returned `step
 Archived the Increment 921 plan before implementation. Added `TestParseBinaryObjectSequenceCycleClosuresConsumeSharedPreflightBudget` to the existing `parser/parser_test.go`. Two BOS roots share a compact DAG with repeated expansion paths; its terminal array contains a self-reference and a resolver-backed Type 3 encoded name. The regression asserts that the all-roots preflight materialization budget counts repeated expansions and cycle-closing nodes, rejects the sequence before any Resolver callback, returns no partial Program, leaves parser position/depth at zero, and caches the error for repeated Parse calls. No production code or additional test file was added.
 
 Go CI run #2812 and Runner Diagnostic run #2426 failed; both jobs returned `steps=null` and no logs URL, so the root cause is unknown. Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no test-pass or coverage claim is made.
+
+
+## 2026-12-19 — Increment 922: BOS cycle-closure exact budget boundary
+
+Archived the Increment 922 plan before implementation. Added `TestBinaryObjectCycleClosureConsumesExactMaterializationBudgetBoundary` to the existing `parser/parser_test.go`. The self-referential array consumes one budget unit for its root and one for its cycle-closing child. With exactly two slots remaining, materialization succeeds and reaches the global limit; with one slot remaining, the closure is rejected and the counter stays at the limit. Both cases assert that the cycle path is cleaned up. No production code or additional test file was added.
+
+No push workflow runs were associated with test commit `136b012fe212c79b47ca49b5d1152eeb6353359c` at lookup time. Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no test-pass or coverage claim is made.
