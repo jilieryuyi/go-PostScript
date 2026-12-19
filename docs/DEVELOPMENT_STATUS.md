@@ -6710,3 +6710,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI Runner Diagnostic run `50441115093`, job `155637363042`, failed with no step details/log URL; root cause unknown. Combined status returned no checks.
 - Plan: `docs/plans/2026-12-19-bos-offset-arithmetic-guards-increment-647.md`.
 - Test commit: `2607c946449f1488e78661fcc5d93a1404a4c22e`.
+
+
+## 2026-12-19 — Increment 678: Shared BOS malformed payload-kind isolation fuzz
+- [x] 在既有 `parser/parser_test.go` 增加有界 fuzz：`FuzzBinaryObjectNodeSharedMalformedPayloadKinds`。
+- [x] 覆盖 real 定点精度元数据、name payload 类型、string 长度元数据、负 array-reference offset 四类独立校验分支。
+- [x] 验证两个共享同一错误叶节点的根返回相同 SyntaxError、错误位置精确一致。
+- [x] 验证调用方预置 true/false path marks 在失败、独立成功及重试后完整保留，且无递归标记泄漏。
+- [x] 验证错误后独立整数节点仍可正确物化，失败根重试错误稳定。
+- [x] 测试集中在 `parser/parser_test.go`，无新增测试文件、无生产代码变更。
+- [x] 增量计划已归档：`docs/plans/2026-12-19-shared-bos-malformed-payload-kind-fuzz-increment-678.md`。
+- [ ] 本地 gofmt、`go test ./parser`、`go test ./...`、主动 fuzz、race、vet、coverage 均未执行；不声明测试通过或覆盖率达标。
+- [x] 已查询测试提交 push workflow：未返回 workflow runs；CI 不阻塞后续开发。
+- 测试提交：`ecbb34ae7aeb4865cc928e295993c5061881139d`。
