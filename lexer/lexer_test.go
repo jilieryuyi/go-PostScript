@@ -5857,6 +5857,18 @@ func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("opaque form feed advances line", func(t *testing.T) {
+		l := New([]byte("\\fX"))
+		l.advanceOpaque(1)
+		if got, want := l.position(), (Position{Offset: 1, Line: 2, Column: 1}); got != want {
+			t.Fatalf("position after opaque form feed = %+v, want %+v", got, want)
+		}
+		l.advance()
+		if got, want := l.position(), (Position{Offset: 2, Line: 2, Column: 2}); got != want {
+			t.Fatalf("position after following byte = %+v, want %+v", got, want)
+		}
+	})
 }
 
 // TestLexBinaryTokenErrorsLeaveDeterministicNextState verifies that a rejected
