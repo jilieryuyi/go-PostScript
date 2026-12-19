@@ -765,3 +765,13 @@ undefinedundefinedundefined
 - [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
 - [x] No push workflow run was returned for test commit `a14b1df`.
 
+
+
+## Increment 830 — multibyte and escaped delimiter name decoding
+- [x] Added UTF-8 multi-byte name decoding coverage using consecutive hexadecimal byte escapes.
+- [x] Added mixed ordinary/escaped byte and upper/lowercase hexadecimal coverage.
+- [x] Added escaped parentheses, brackets, braces, angle brackets, percent, slash, and hash within nested names.
+- [x] Checks source spelling, decoded values, token classes, AST nesting/order, and executable flags.
+- [ ] Runtime tests and coverage measurement remain unverified; no coverage percentage or passing result is claimed.
+- [x] No push workflow run was returned for test commit `aeb785b`.
+
