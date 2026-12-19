@@ -285,7 +285,11 @@ func TestLexNumberFormsAndFallbackNames(t *testing.T) {
 }
 
 func TestLexNumericRangeAndRadixBoundaries(t *testing.T) {
-	valid := []struct { source string; kind Kind; want any }{
+	valid := []struct {
+		source string
+		kind   Kind
+		want   any
+	}{
 		{"9223372036854775807", Integer, int64(9223372036854775807)},
 		{"-9223372036854775808", Integer, int64(-9223372036854775808)},
 		{"9223372036854775808", Real, float64(9223372036854775808)},
@@ -295,11 +299,18 @@ func TestLexNumericRangeAndRadixBoundaries(t *testing.T) {
 	}
 	for _, tt := range valid {
 		tokens, err := New([]byte(tt.source)).All()
-		if err != nil { t.Errorf("%q: %v", tt.source, err); continue }
-		if tokens[0].Kind != tt.kind || tokens[0].Value != tt.want { t.Errorf("%q = (%v, %#v), want (%v, %#v)", tt.source, tokens[0].Kind, tokens[0].Value, tt.kind, tt.want) }
+		if err != nil {
+			t.Errorf("%q: %v", tt.source, err)
+			continue
+		}
+		if tokens[0].Kind != tt.kind || tokens[0].Value != tt.want {
+			t.Errorf("%q = (%v, %#v), want (%v, %#v)", tt.source, tokens[0].Kind, tokens[0].Value, tt.kind, tt.want)
+		}
 	}
 	for _, source := range []string{"1e9999", "16#10000000000000000"} {
-		if _, err := New([]byte(source)).All(); err == nil { t.Errorf("%q: expected numeric range error", source) }
+		if _, err := New([]byte(source)).All(); err == nil {
+			t.Errorf("%q: expected numeric range error", source)
+		}
 	}
 }
 
@@ -489,20 +500,24 @@ func TestLexHexStrings(t *testing.T) {
 }
 
 func TestLexASCII85ZeroTupleAndWhitespace(t *testing.T) {
-	tests := []struct { source, want string }{
+	tests := []struct{ source, want string }{
 		{"<~z~>", "\x00\x00\x00\x00"},
 		{"<~ \nz\t~>", "\x00\x00\x00\x00"},
 		{"<~\x00\t87cUR\fD_*#TDfTZ)+T ~>", "Hello, world!"},
 	}
 	for _, tt := range tests {
 		tokens, err := New([]byte(tt.source)).All()
-		if err != nil { t.Fatalf("%q: %v", tt.source, err) }
-		if tokens[0].Value != tt.want { t.Errorf("%q decoded as %q, want %q", tt.source, tokens[0].Value, tt.want) }
+		if err != nil {
+			t.Fatalf("%q: %v", tt.source, err)
+		}
+		if tokens[0].Value != tt.want {
+			t.Errorf("%q decoded as %q, want %q", tt.source, tokens[0].Value, tt.want)
+		}
 	}
 }
 
 func TestLexASCII85PartialTupleBoundaries(t *testing.T) {
-	valid := []struct { source, want string }{
+	valid := []struct{ source, want string }{
 		{"<~~>", ""},
 		{"<~!!~>", "\x00"},
 		{"<~!!!~>", "\x00\x00"},
@@ -511,11 +526,18 @@ func TestLexASCII85PartialTupleBoundaries(t *testing.T) {
 	}
 	for _, tt := range valid {
 		tokens, err := New([]byte(tt.source)).All()
-		if err != nil { t.Errorf("%q: %v", tt.source, err); continue }
-		if tokens[0].Value != tt.want { t.Errorf("%q decoded as %q, want %q", tt.source, tokens[0].Value, tt.want) }
+		if err != nil {
+			t.Errorf("%q: %v", tt.source, err)
+			continue
+		}
+		if tokens[0].Value != tt.want {
+			t.Errorf("%q decoded as %q, want %q", tt.source, tokens[0].Value, tt.want)
+		}
 	}
 	for _, source := range []string{"<~!~>", "<~!z~>", "<~!!!!z~>"} {
-		if _, err := New([]byte(source)).All(); err == nil { t.Errorf("%q: expected malformed ASCII85 error", source) }
+		if _, err := New([]byte(source)).All(); err == nil {
+			t.Errorf("%q: expected malformed ASCII85 error", source)
+		}
 	}
 }
 
@@ -638,7 +660,6 @@ func TestHexDecode(t *testing.T) {
 	}
 }
 
-
 func FuzzLexerNeverPanics(f *testing.F) {
 	for _, seed := range []string{
 		"42 /name (text) [1 2] {add} << /key 1 >>",
@@ -737,7 +758,6 @@ func FuzzLexerNeverPanics(f *testing.F) {
 	})
 }
 
-
 func TestLexRejectsGoOnlyNumericFormsAsNumbers(t *testing.T) {
 	for _, source := range []string{
 		"NaN", "Inf", "-Inf", "Infinity", "0x1p2", "1_000",
@@ -787,7 +807,6 @@ func TestParseNumberStrictPostScriptForms(t *testing.T) {
 	}
 }
 
-
 func TestLexEmptyAndImmediatelyEvaluatedNames(t *testing.T) {
 	tests := []struct {
 		source string
@@ -826,7 +845,6 @@ func TestImmediatelyEvaluatedNameTokenText(t *testing.T) {
 	}
 }
 
-
 func TestRadixDigitValidation(t *testing.T) {
 	tests := []struct {
 		source string
@@ -847,7 +865,6 @@ func TestRadixDigitValidation(t *testing.T) {
 	}
 }
 
-
 func TestLexIntegerRangeSemantics(t *testing.T) {
 	tokens, err := New([]byte("9223372036854775808 16#FFFFFFFFFFFFFFFF")).All()
 	if err != nil {
@@ -863,10 +880,10 @@ func TestLexIntegerRangeSemantics(t *testing.T) {
 
 func TestParseNumberIntegerRangeAndOverflow(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		source string
-		want any
-		valid bool
+		want   any
+		valid  bool
 	}{
 		{name: "int64-max", source: "9223372036854775807", want: int64(9223372036854775807), valid: true},
 		{name: "int64-min", source: "-9223372036854775808", want: int64(-9223372036854775808), valid: true},
@@ -934,7 +951,6 @@ func TestParseNumberLargeDecimalIntegerBecomesReal(t *testing.T) {
 		t.Fatalf("large decimal integer type = %T, want float64", value)
 	}
 }
-
 
 func TestLexASCII85PartialTuples(t *testing.T) {
 	tests := []struct {
@@ -1016,8 +1032,6 @@ func TestLexCRLFPositionAndOffsets(t *testing.T) {
 	}
 }
 
-
-
 func TestLexRejectsNumericValuesOutsideSupportedRange(t *testing.T) {
 	for _, source := range []string{
 		"16#10000000000000000",
@@ -1047,9 +1061,11 @@ func TestLexHexErrorPointsAtInvalidByte(t *testing.T) {
 	}
 }
 
-
 func TestNumericSyntaxHelpers(t *testing.T) {
-	tests := []struct { source string; want bool }{
+	tests := []struct {
+		source string
+		want   bool
+	}{
 		{"0", true}, {"-12", true}, {"+1.5", true}, {"1e+2", true},
 		{"16#FF", true}, {"2#101", true}, {"", false}, {"name", false},
 		{"1e+", false}, {"1.2.3", false}, {"1#0", false}, {"37#1", false},
@@ -1057,34 +1073,60 @@ func TestNumericSyntaxHelpers(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.source, func(t *testing.T) {
-			if got := numericSyntax(tt.source); got != tt.want { t.Errorf("numericSyntax(%q) = %v, want %v", tt.source, got, tt.want) }
+			if got := numericSyntax(tt.source); got != tt.want {
+				t.Errorf("numericSyntax(%q) = %v, want %v", tt.source, got, tt.want)
+			}
 		})
 	}
 }
 
 func TestNumberGrammarHelpers(t *testing.T) {
-	for _, tt := range []struct { source string; want bool }{{"0", true}, {"123", true}, {"", false}, {"12a", false}} {
-		if got := decimalDigits(tt.source); got != tt.want { t.Errorf("decimalDigits(%q) = %v, want %v", tt.source, got, tt.want) }
+	for _, tt := range []struct {
+		source string
+		want   bool
+	}{{"0", true}, {"123", true}, {"", false}, {"12a", false}} {
+		if got := decimalDigits(tt.source); got != tt.want {
+			t.Errorf("decimalDigits(%q) = %v, want %v", tt.source, got, tt.want)
+		}
 	}
-	for _, tt := range []struct { source string; want bool }{{"+1", true}, {"-1", true}, {"1", true}, {"+", false}, {"-", false}, {"", false}, {"--1", false}} {
-		if got := signedDecimalDigits(tt.source); got != tt.want { t.Errorf("signedDecimalDigits(%q) = %v, want %v", tt.source, got, tt.want) }
+	for _, tt := range []struct {
+		source string
+		want   bool
+	}{{"+1", true}, {"-1", true}, {"1", true}, {"+", false}, {"-", false}, {"", false}, {"--1", false}} {
+		if got := signedDecimalDigits(tt.source); got != tt.want {
+			t.Errorf("signedDecimalDigits(%q) = %v, want %v", tt.source, got, tt.want)
+		}
 	}
-	for _, tt := range []struct { source string; base int; want bool }{{"0", 2, true}, {"1", 2, true}, {"2", 2, false}, {"Ff", 16, true}, {"G", 16, false}, {"Z", 36, true}, {"", 10, false}, {"+1", 10, false}} {
-		if got := radixDigits(tt.source, tt.base); got != tt.want { t.Errorf("radixDigits(%q, %d) = %v, want %v", tt.source, tt.base, got, tt.want) }
+	for _, tt := range []struct {
+		source string
+		base   int
+		want   bool
+	}{{"0", 2, true}, {"1", 2, true}, {"2", 2, false}, {"Ff", 16, true}, {"G", 16, false}, {"Z", 36, true}, {"", 10, false}, {"+1", 10, false}} {
+		if got := radixDigits(tt.source, tt.base); got != tt.want {
+			t.Errorf("radixDigits(%q, %d) = %v, want %v", tt.source, tt.base, got, tt.want)
+		}
 	}
 }
 
 func TestRealSyntaxGrammarBoundaries(t *testing.T) {
 	valid := []string{"1", "1.", ".1", "-.1", "+1.25", "1e2", "1E+2", "1e-2", "-.5E+3"}
-	for _, source := range valid { if !realSyntax(source) { t.Errorf("realSyntax(%q) rejected valid spelling", source) } }
+	for _, source := range valid {
+		if !realSyntax(source) {
+			t.Errorf("realSyntax(%q) rejected valid spelling", source)
+		}
+	}
 	invalid := []string{"", "+", "-", ".", "+.", "-.", "e2", ".e2", "1e", "1e+", "1e-", "1.2.3", "1e2x"}
-	for _, source := range invalid { if realSyntax(source) { t.Errorf("realSyntax(%q) accepted invalid spelling", source) } }
+	for _, source := range invalid {
+		if realSyntax(source) {
+			t.Errorf("realSyntax(%q) accepted invalid spelling", source)
+		}
+	}
 }
 
 func TestLexBinaryTokenPrimitives(t *testing.T) {
 	tests := []struct {
 		name string
-		src []byte
+		src  []byte
 		kind Kind
 		want any
 	}{
@@ -1111,15 +1153,24 @@ func TestLexBinaryTokenPrimitives(t *testing.T) {
 	}
 	nativeReal := []byte{140, 0, 0, 0, 0}
 	binary.NativeEndian.PutUint32(nativeReal[1:], math.Float32bits(1.5))
-	tests = append(tests, struct { name string; src []byte; kind Kind; want any }{"native-real", nativeReal, Real, float64(1.5)})
+	tests = append(tests, struct {
+		name string
+		src  []byte
+		kind Kind
+		want any
+	}{"native-real", nativeReal, Real, float64(1.5)})
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tokens, err := New(tt.src).All()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if tokens[0].Kind != tt.kind || !reflect.DeepEqual(tokens[0].Value, tt.want) {
 				t.Fatalf("got (%v, %#v), want (%v, %#v)", tokens[0].Kind, tokens[0].Value, tt.kind, tt.want)
 			}
-			if tokens[0].End.Offset != len(tt.src) { t.Fatalf("end offset = %d, want %d", tokens[0].End.Offset, len(tt.src)) }
+			if tokens[0].End.Offset != len(tt.src) {
+				t.Fatalf("end offset = %d, want %d", tokens[0].End.Offset, len(tt.src))
+			}
 		})
 	}
 }
@@ -1128,9 +1179,9 @@ func TestLexBinaryTokenPrimitives(t *testing.T) {
 // exact minimum and maximum of every binary integer width and byte order.
 func TestLexBinaryIntegerSignedBoundaries(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		source []byte
-		want int64
+		want   int64
 	}{
 		{name: "int32-big-endian-min", source: []byte{132, 0x80, 0, 0, 0}, want: -1 << 31},
 		{name: "int32-big-endian-max", source: []byte{132, 0x7f, 0xff, 0xff, 0xff}, want: 1<<31 - 1},
@@ -1219,7 +1270,9 @@ func TestLexNameBoundariesAroundOpaqueBinaryPayload(t *testing.T) {
 func TestLexMixedASCIIAndBinaryToken(t *testing.T) {
 	source := append([]byte("add"), 132, 0, 0, 0, 7, '1', '2', '3', 133, 8, 0, 0, 0)
 	tokens, err := New(source).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(tokens) != 4 || tokens[0].Kind != Name || tokens[0].Value != "add" || tokens[1].Kind != Integer || tokens[1].Value != int64(7) || tokens[2].Kind != Integer || tokens[2].Value != int64(123) || tokens[3].Kind != Integer || tokens[3].Value != int64(8) {
 		t.Fatalf("unexpected mixed tokens: %#v", tokens)
 	}
@@ -1231,7 +1284,9 @@ func TestLexBinaryTokenErrors(t *testing.T) {
 		{141}, {141, 2}, {142, 2, 'x'}, {143, 0, 2, 'x'},
 		{128}, {129}, {130}, {131}, {145}, {146}, {147}, {148}, {149, 48}, {149, 50, 0, 0}, {149, 0, 0, 1, 0}, {150},
 	} {
-		if _, err := New(source).All(); err == nil { t.Errorf("expected error for bytes %v", source) }
+		if _, err := New(source).All(); err == nil {
+			t.Errorf("expected error for bytes %v", source)
+		}
 	}
 }
 
@@ -1245,9 +1300,9 @@ func TestLexHomogeneousNumberArray(t *testing.T) {
 	nativeLowOrder[0], nativeLowOrder[1], nativeLowOrder[2], nativeLowOrder[3] = 149, 177, 1, 0
 	binary.NativeEndian.PutUint32(nativeLowOrder[4:], math.Float32bits(1.5))
 	tests := []struct {
-		name string
+		name   string
 		source []byte
-		want []any
+		want   []any
 	}{
 		{"fixed32-be", []byte{149, 0, 0, 2, 0, 0, 0, 3, 0xff, 0xff, 0xff, 0xfe}, []any{int64(3), int64(-2)}},
 		{"fixed16-be", []byte{149, 32, 0, 2, 0, 3, 0xff, 0xfe}, []any{int64(3), int64(-2)}},
@@ -1261,27 +1316,44 @@ func TestLexHomogeneousNumberArray(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tokens, err := New(tt.source).All()
-			if err != nil { t.Fatal(err) }
-			if tokens[0].Kind != HomogeneousNumberArray { t.Fatalf("kind = %v", tokens[0].Kind) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tokens[0].Kind != HomogeneousNumberArray {
+				t.Fatalf("kind = %v", tokens[0].Kind)
+			}
 			values, ok := tokens[0].Value.([]any)
-			if !ok || !reflect.DeepEqual(values, tt.want) { t.Fatalf("values = %#v, want %#v", tokens[0].Value, tt.want) }
+			if !ok || !reflect.DeepEqual(values, tt.want) {
+				t.Fatalf("values = %#v, want %#v", tokens[0].Value, tt.want)
+			}
 		})
 	}
 }
 
 func TestLexEncodedSystemNameReferences(t *testing.T) {
-	for _, tt := range []struct { token byte; literal bool }{{145, true}, {146, false}} {
+	for _, tt := range []struct {
+		token   byte
+		literal bool
+	}{{145, true}, {146, false}} {
 		tokens, err := New([]byte{tt.token, 42}).All()
-		if err != nil { t.Fatal(err) }
-		if tokens[0].Kind != EncodedName { t.Fatalf("kind = %v", tokens[0].Kind) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if tokens[0].Kind != EncodedName {
+			t.Fatalf("kind = %v", tokens[0].Kind)
+		}
 		ref, ok := tokens[0].Value.(EncodedSystemName)
-		if !ok || ref.Index != 42 || ref.Literal != tt.literal { t.Fatalf("encoded name = %#v", tokens[0].Value) }
+		if !ok || ref.Index != 42 || ref.Literal != tt.literal {
+			t.Fatalf("encoded name = %#v", tokens[0].Value)
+		}
 	}
 }
 
 func TestLexBinaryPayloadPreservesExactOffsetsAndLineEndings(t *testing.T) {
 	tokens, err := New([]byte{142, 2, '\r', '\n', 'x'}).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if tokens[0].Value != "\r\n" || tokens[0].End.Offset != 4 {
 		t.Fatalf("binary string = %#v, end = %+v", tokens[0].Value, tokens[0].End)
 	}
@@ -1306,18 +1378,27 @@ func bosObject(kind byte, length uint16, value uint32, little bool) []byte {
 func bosNormal(tokenType byte, topCount byte, payload []byte, little bool) []byte {
 	out := []byte{tokenType, topCount, 0, 0}
 	total := uint16(4 + len(payload))
-	if little { binary.LittleEndian.PutUint16(out[2:4], total) } else { binary.BigEndian.PutUint16(out[2:4], total) }
+	if little {
+		binary.LittleEndian.PutUint16(out[2:4], total)
+	} else {
+		binary.BigEndian.PutUint16(out[2:4], total)
+	}
 	return append(out, payload...)
 }
 
 func TestLexBinaryObjectSequenceNormalHeaderAndNestedArray(t *testing.T) {
-	for _, tt := range []struct { tokenType byte; little bool }{{128, false}, {129, true}, {130, false}, {131, true}} {
+	for _, tt := range []struct {
+		tokenType byte
+		little    bool
+	}{{128, false}, {129, true}, {130, false}, {131, true}} {
 		t.Run(string(rune('0'+tt.tokenType-128)), func(t *testing.T) {
 			payload := append(bosObject(1, 0, 42, tt.little), bosObject(9, 1, 16, tt.little)...)
 			payload = append(payload, bosObject(1, 0, uint32(0xfffffff9), tt.little)...)
 			source := append(bosNormal(tt.tokenType, 2, payload, tt.little), 'x')
 			tokens, err := New(source).All()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if len(tokens) != 3 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != Name || tokens[1].Value != "x" {
 				t.Fatalf("unexpected tokens: %#v", tokens)
 			}
@@ -1325,10 +1406,16 @@ func TestLexBinaryObjectSequenceNormalHeaderAndNestedArray(t *testing.T) {
 			if !ok || seq.TopLevelCount != 2 || len(seq.Objects) != 3 || seq.TotalSize != 28 {
 				t.Fatalf("sequence = %#v", tokens[0].Value)
 			}
-			if seq.Objects[0].Value != int64(42) { t.Fatalf("integer = %#v", seq.Objects[0]) }
+			if seq.Objects[0].Value != int64(42) {
+				t.Fatalf("integer = %#v", seq.Objects[0])
+			}
 			ref, ok := seq.Objects[1].Value.(BinaryArrayReference)
-			if !ok || ref.Offset != 2 || ref.Length != 1 { t.Fatalf("array reference = %#v", seq.Objects[1].Value) }
-			if seq.Objects[2].Value != int64(-7) { t.Fatalf("subsidiary object = %#v", seq.Objects[2]) }
+			if !ok || ref.Offset != 2 || ref.Length != 1 {
+				t.Fatalf("array reference = %#v", seq.Objects[1].Value)
+			}
+			if seq.Objects[2].Value != int64(-7) {
+				t.Fatalf("subsidiary object = %#v", seq.Objects[2])
+			}
 		})
 	}
 }
@@ -1337,7 +1424,9 @@ func TestLexBinaryObjectSequenceExtendedHeader(t *testing.T) {
 	source := []byte{129, 0, 1, 0, 16, 0, 0, 0}
 	source = append(source, bosObject(4, 0, 1, true)...)
 	tokens, err := New(source).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.TopLevelCount != 1 || seq.TotalSize != 16 || seq.Objects[0].Value != true {
 		t.Fatalf("extended sequence = %#v", seq)
@@ -1389,7 +1478,9 @@ func TestLexBinaryObjectSequenceStringAndNameOffsets(t *testing.T) {
 	payload = append(payload, bosObject(3, 2, 18, false)...)
 	payload = append(payload, 'o', 'k', 'n', 'm')
 	tokens, err := New(bosNormal(128, 2, payload, false)).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.Objects[0].Value != "ok" || seq.Objects[1].Value != "nm" {
 		t.Fatalf("string/name values = %#v, %#v", seq.Objects[0].Value, seq.Objects[1].Value)
@@ -1398,9 +1489,9 @@ func TestLexBinaryObjectSequenceStringAndNameOffsets(t *testing.T) {
 
 func TestLexBinaryObjectSequenceOverlappingStringAndNameStorageAcrossEncodings(t *testing.T) {
 	for _, encoding := range []struct {
-		name string
+		name      string
 		tokenType byte
-		little bool
+		little    bool
 	}{
 		{"big-endian", 128, false},
 		{"little-endian", 129, true},
@@ -1428,9 +1519,9 @@ func TestLexBinaryObjectSequenceOverlappingStringAndNameStorageAcrossEncodings(t
 
 func TestLexBinaryObjectSequenceSharedStringStorageWithDifferentLengths(t *testing.T) {
 	for _, encoding := range []struct {
-		name string
+		name      string
 		tokenType byte
-		little bool
+		little    bool
 	}{
 		{"big-endian", 128, false},
 		{"little-endian", 129, true},
@@ -1455,9 +1546,9 @@ func TestLexBinaryObjectSequenceSharedStringStorageWithDifferentLengths(t *testi
 
 func TestLexBinaryObjectSequenceFindsEarliestSharedDataOffset(t *testing.T) {
 	for _, encoding := range []struct {
-		name string
+		name      string
 		tokenType byte
-		little bool
+		little    bool
 	}{
 		{"big-endian", 128, false},
 		{"little-endian", 129, true},
@@ -1486,7 +1577,10 @@ func TestLexBinaryObjectSequenceFindsEarliestSharedDataOffset(t *testing.T) {
 }
 
 func TestLexBinaryObjectSequenceRejectsMalformedInputs(t *testing.T) {
-	tests := []struct { name string; source []byte }{
+	tests := []struct {
+		name   string
+		source []byte
+	}{
 		{"truncated-normal-header", []byte{128, 1, 0}},
 		{"size-smaller-than-header", []byte{128, 1, 0, 3}},
 		{"truncated-payload", []byte{128, 1, 0, 12, 1, 0, 0, 0}},
@@ -1571,21 +1665,33 @@ func TestLexNamesPreserveNonASCIIBytesAndBytePositions(t *testing.T) {
 }
 
 func TestLexNameDelimiterBoundaries(t *testing.T) {
-	tests := []struct { source string; kinds []Kind; values []any }{
-		{ "/[", []Kind{LiteralName, ArrayStart, EOF}, []any{"", nil, nil} },
-		{ "/%", []Kind{LiteralName, EOF}, []any{"", nil} },
-		{ "//{", []Kind{ImmediatelyEvaluatedName, ProcedureStart, EOF}, []any{"", nil, nil} },
-		{ "/a(b)", []Kind{LiteralName, String, EOF}, []any{"a", "b", nil} },
-		{ "/a<<>>", []Kind{LiteralName, DictionaryStart, DictionaryEnd, EOF}, []any{"a", nil, nil, nil} },
+	tests := []struct {
+		source string
+		kinds  []Kind
+		values []any
+	}{
+		{"/[", []Kind{LiteralName, ArrayStart, EOF}, []any{"", nil, nil}},
+		{"/%", []Kind{LiteralName, EOF}, []any{"", nil}},
+		{"//{", []Kind{ImmediatelyEvaluatedName, ProcedureStart, EOF}, []any{"", nil, nil}},
+		{"/a(b)", []Kind{LiteralName, String, EOF}, []any{"a", "b", nil}},
+		{"/a<<>>", []Kind{LiteralName, DictionaryStart, DictionaryEnd, EOF}, []any{"a", nil, nil, nil}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.source, func(t *testing.T) {
 			tokens, err := New([]byte(tt.source)).All()
-			if err != nil { t.Fatal(err) }
-			if len(tokens) != len(tt.kinds) { t.Fatalf("got %d tokens, want %d: %#v", len(tokens), len(tt.kinds), tokens) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(tokens) != len(tt.kinds) {
+				t.Fatalf("got %d tokens, want %d: %#v", len(tokens), len(tt.kinds), tokens)
+			}
 			for i, kind := range tt.kinds {
-				if tokens[i].Kind != kind { t.Errorf("token %d kind = %s, want %s", i, tokens[i].Kind, kind) }
-				if tokens[i].Value != tt.values[i] { t.Errorf("token %d value = %#v, want %#v", i, tokens[i].Value, tt.values[i]) }
+				if tokens[i].Kind != kind {
+					t.Errorf("token %d kind = %s, want %s", i, tokens[i].Kind, kind)
+				}
+				if tokens[i].Value != tt.values[i] {
+					t.Errorf("token %d value = %#v, want %#v", i, tokens[i].Value, tt.values[i])
+				}
 			}
 		})
 	}
@@ -1593,15 +1699,23 @@ func TestLexNameDelimiterBoundaries(t *testing.T) {
 
 func TestLexCROnlyCommentAndPosition(t *testing.T) {
 	tokens, err := New([]byte("% comment\r42\r% second\r7")).All()
-	if err != nil { t.Fatal(err) }
-	if len(tokens) != 3 || tokens[0].Value != int64(42) || tokens[1].Value != int64(7) { t.Fatalf("unexpected tokens: %#v", tokens) }
-	if tokens[0].Start.Line != 2 || tokens[1].Start.Line != 4 { t.Fatalf("CR-only line positions = %+v, %+v", tokens[0].Start, tokens[1].Start) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tokens) != 3 || tokens[0].Value != int64(42) || tokens[1].Value != int64(7) {
+		t.Fatalf("unexpected tokens: %#v", tokens)
+	}
+	if tokens[0].Start.Line != 2 || tokens[1].Start.Line != 4 {
+		t.Fatalf("CR-only line positions = %+v, %+v", tokens[0].Start, tokens[1].Start)
+	}
 }
 
 func TestLexBinaryObjectSequenceSystemNameIndex(t *testing.T) {
 	record := bosObject(3, 0xffff, 0x1234, false)
 	tokens, err := New(bosNormal(128, 1, record, false)).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	name, ok := seq.Objects[0].Value.(EncodedSystemName)
 	if !ok || name.Index != 0x1234 || !name.Literal {
@@ -1641,7 +1755,6 @@ func TestLexBOSImmediatelyEvaluatedSystemNameIgnoresAttribute(t *testing.T) {
 		}
 	}
 }
-
 
 func TestLexBinaryLengthHeaderCRLFCrossesPayloadBoundary(t *testing.T) {
 	// The final byte of the 16-bit big-endian length header is CR; the
@@ -1701,7 +1814,9 @@ func TestLexConsecutiveBinaryTokensAfterPayloadCRLFBoundary(t *testing.T) {
 
 func TestLexBinaryPayloadCRLFCrossesTokenBoundary(t *testing.T) {
 	tokens, err := New([]byte{142, 1, '\r', '\n', 'x'}).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if tokens[1].Kind != Name || tokens[1].Start.Line != 2 || tokens[1].Start.Column != 1 {
 		t.Fatalf("following token position = %+v, want line 2 column 1", tokens[1].Start)
 	}
@@ -1710,7 +1825,7 @@ func TestLexBinaryPayloadCRLFCrossesTokenBoundary(t *testing.T) {
 func TestLexBinaryObjectSequenceRejectsReservedZeroNameLength(t *testing.T) {
 	for _, encoding := range []struct {
 		tokenType byte
-		little bool
+		little    bool
 	}{{128, false}, {129, true}, {130, false}, {131, true}} {
 		for _, objectType := range []byte{3, 6} {
 			t.Run(fmt.Sprintf("token-%d/object-%d", encoding.tokenType, objectType), func(t *testing.T) {
@@ -1731,7 +1846,7 @@ func TestLexBinaryObjectSequenceRejectsReservedZeroNameLength(t *testing.T) {
 func TestLexBinaryObjectSequenceSharedNameTextReferences(t *testing.T) {
 	for _, encoding := range []struct {
 		tokenType byte
-		little bool
+		little    bool
 	}{{128, false}, {129, true}, {130, false}, {131, true}} {
 		t.Run(fmt.Sprintf("token-%d", encoding.tokenType), func(t *testing.T) {
 			payload := append(bosObject(3, 3, 24, encoding.little), bosObject(3, 3, 24, encoding.little)...)
@@ -1806,10 +1921,10 @@ func TestLexBinaryObjectSequenceCrossTypeSharedPayload(t *testing.T) {
 
 func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 	tests := []struct {
-		name string
-		object []byte
-		data []byte
-		want any
+		name       string
+		object     []byte
+		data       []byte
+		want       any
 		objectType byte
 	}{
 		{"null", bosObject(0, 0, 0, false), nil, nil, 0},
@@ -1825,14 +1940,18 @@ func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 			payload := append([]byte(nil), tt.object...)
 			payload = append(payload, tt.data...)
 			tokens, err := New(bosNormal(128, 1, payload, false)).All()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			seq := tokens[0].Value.(*BinaryObjectSequenceData)
 			obj := seq.Objects[0]
 			if obj.Value != tt.want || obj.Type != tt.objectType {
 				t.Fatalf("object = %#v, want value %#v", obj, tt.want)
 			}
 			if tt.objectType == 9 {
-				if ref, ok := obj.Value.(BinaryArrayReference); !ok || ref.Length != 0 { t.Fatalf("empty array ref = %#v", obj.Value) }
+				if ref, ok := obj.Value.(BinaryArrayReference); !ok || ref.Length != 0 {
+					t.Fatalf("empty array ref = %#v", obj.Value)
+				}
 			}
 		})
 	}
@@ -1844,7 +1963,9 @@ func TestLexBinaryObjectSequenceRejectsExtendedHeaderErrors(t *testing.T) {
 		{129, 0, 1, 0, 7, 0, 0, 0},
 		{128, 0, 1, 0, 0, 0, 0, 8},
 	} {
-		if _, err := New(source).All(); err == nil { t.Errorf("expected extended header error for %v", source) }
+		if _, err := New(source).All(); err == nil {
+			t.Errorf("expected extended header error for %v", source)
+		}
 	}
 }
 
@@ -1852,10 +1973,14 @@ func TestLexBinaryObjectSequenceAccepts32BitFixedPointScaleBoundary(t *testing.T
 	for _, scale := range []uint16{1, 31} {
 		source := bosNormal(128, 1, bosObject(2, scale, 7, false), false)
 		tokens, err := New(source).All()
-		if err != nil { t.Fatalf("scale %d: %v", scale, err) }
+		if err != nil {
+			t.Fatalf("scale %d: %v", scale, err)
+		}
 		got := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value
 		want := math.Ldexp(7, -int(scale))
-		if got != want { t.Errorf("scale %d = %v, want %v", scale, got, want) }
+		if got != want {
+			t.Errorf("scale %d = %v, want %v", scale, got, want)
+		}
 	}
 }
 
@@ -1864,7 +1989,9 @@ func TestLexBinaryObjectSequenceParsesEntireRecordRegion(t *testing.T) {
 	// does not reference it; the token's record region is still contiguous.
 	payload := append(bosObject(1, 0, 7, false), bosObject(4, 0, 1, false)...)
 	tokens, err := New(bosNormal(128, 1, payload, false)).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if len(seq.Objects) != 2 || seq.Objects[1].Value != true {
 		t.Fatalf("decoded records = %#v", seq.Objects)
@@ -1887,20 +2014,29 @@ func TestLexBinaryObjectSequenceRejectsUnalignedStringRegion(t *testing.T) {
 }
 
 func TestLexBinaryObjectSequenceNativeRealUsesHostFormat(t *testing.T) {
-	for _, tt := range []struct { tokenType byte; little bool }{{130, false}, {131, true}} {
+	for _, tt := range []struct {
+		tokenType byte
+		little    bool
+	}{{130, false}, {131, true}} {
 		record := bosObject(2, 0, 0, tt.little)
 		binary.NativeEndian.PutUint32(record[4:], math.Float32bits(1.5))
 		tokens, err := New(bosNormal(tt.tokenType, 1, record, tt.little)).All()
-		if err != nil { t.Fatalf("type %d: %v", tt.tokenType, err) }
+		if err != nil {
+			t.Fatalf("type %d: %v", tt.tokenType, err)
+		}
 		got := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value
-		if got != float64(1.5) { t.Errorf("type %d native real = %v, want 1.5", tt.tokenType, got) }
+		if got != float64(1.5) {
+			t.Errorf("type %d native real = %v, want 1.5", tt.tokenType, got)
+		}
 	}
 }
 
 func TestLexBinaryObjectSequenceImmediatelyEvaluatedSystemNameIgnoresAttribute(t *testing.T) {
 	record := bosObject(6, 0xffff, 42, false)
 	tokens, err := New(bosNormal(128, 1, record, false)).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	name := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value.(EncodedSystemName)
 	if name.Index != 42 || name.Literal {
 		t.Fatalf("immediately evaluated system name = %#v; literal/executable attribute must be disregarded", name)
@@ -1916,7 +2052,9 @@ func TestLexBinaryObjectSequenceExtendedHeaderLargeTopLevelArray(t *testing.T) {
 	source := []byte{129, 0, 0, 1, 8, 8, 0, 0}
 	source = append(source, payload...)
 	tokens, err := New(source).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.TopLevelCount != count || len(seq.Objects) != count || seq.Objects[count-1].Value != int64(count-1) {
 		t.Fatalf("extended large sequence: top=%d records=%d last=%#v", seq.TopLevelCount, len(seq.Objects), seq.Objects[len(seq.Objects)-1])
@@ -1926,15 +2064,23 @@ func TestLexBinaryObjectSequenceExtendedHeaderLargeTopLevelArray(t *testing.T) {
 func TestLexEncodedSystemNamesWithResolver(t *testing.T) {
 	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
 		names := []string{"add", "currentfile"}
-		if index >= uint32(len(names)) { return "", false }
+		if index >= uint32(len(names)) {
+			return "", false
+		}
 		return names[index], true
 	})
-	for _, tt := range []struct { typ byte; kind Kind; value string }{
+	for _, tt := range []struct {
+		typ   byte
+		kind  Kind
+		value string
+	}{
 		{145, LiteralName, "add"},
 		{146, Name, "currentfile"},
 	} {
 		tokens, err := NewWithSystemNameResolver([]byte{tt.typ, 0}, resolver).All()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if tokens[0].Kind != tt.kind || tokens[0].Value != tt.value {
 			t.Errorf("type %d token = %#v; want %s %q", tt.typ, tokens[0], tt.kind, tt.value)
 		}
@@ -1947,7 +2093,9 @@ func TestLexEncodedSystemNamesWithResolver(t *testing.T) {
 func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
 	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
 		names := []string{"add", "currentfile", "pop"}
-		if index >= uint32(len(names)) { return "", false }
+		if index >= uint32(len(names)) {
+			return "", false
+		}
 		return names[index], true
 	})
 	payload := bosObject(3, 0xffff, 0, false)
@@ -1957,7 +2105,9 @@ func TestLexBinaryObjectSequenceResolvesSystemNameReferences(t *testing.T) {
 	payload = append(payload, executable...)
 	payload = append(payload, immediate...)
 	tokens, err := NewWithSystemNameResolver(bosNormal(128, 3, payload, false), resolver).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.Objects[0].Value != "add" || seq.Objects[1].Value != "currentfile" || seq.Objects[2].Value != "pop" {
 		t.Fatalf("resolved object values = %#v", seq.Objects)
@@ -2024,7 +2174,9 @@ func TestLexBinaryObjectSequenceResolvesFullUint32SystemNameIndices(t *testing.T
 
 func TestLexBinaryObjectSequenceRejectsUnknownResolvedSystemName(t *testing.T) {
 	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
-		if index == 1 { return "add", true }
+		if index == 1 {
+			return "add", true
+		}
 		return "", false
 	})
 	record := bosObject(3, 0xffff, 2, false)
@@ -2036,7 +2188,9 @@ func TestLexBinaryObjectSequenceRejectsUnknownResolvedSystemName(t *testing.T) {
 func TestLexNilSystemNameResolverFailsWithoutPanic(t *testing.T) {
 	var resolver SystemNameResolverFunc
 	_, err := NewWithSystemNameResolver([]byte{146, 0}, resolver).All()
-	if err == nil { t.Fatal("expected unresolved system-name error") }
+	if err == nil {
+		t.Fatal("expected unresolved system-name error")
+	}
 }
 
 func TestLexBinaryObjectSequenceExtendedHeaderLargeByteLength(t *testing.T) {
@@ -2050,7 +2204,9 @@ func TestLexBinaryObjectSequenceExtendedHeaderLargeByteLength(t *testing.T) {
 	source := []byte{128, 0, 0x20, 0, 0, 1, 0, 8}
 	source = append(source, payload...)
 	tokens, err := New(source).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	seq := tokens[0].Value.(*BinaryObjectSequenceData)
 	if seq.TotalSize != 65544 || seq.TopLevelCount != count || len(seq.Objects) != count {
 		t.Fatalf("extended sequence: size=%d top=%d records=%d", seq.TotalSize, seq.TopLevelCount, len(seq.Objects))
@@ -2102,7 +2258,9 @@ func TestLexHomogeneousNativeRealIgnoresIntegerByteOrder(t *testing.T) {
 		source := []byte{149, representation, 1, 0, 0, 0, 0, 0}
 		binary.NativeEndian.PutUint32(source[4:], math.Float32bits(-2.25))
 		tokens, err := New(source).All()
-		if err != nil { t.Fatalf("representation %d: %v", representation, err) }
+		if err != nil {
+			t.Fatalf("representation %d: %v", representation, err)
+		}
 		values := tokens[0].Value.([]any)
 		if len(values) != 1 || values[0] != float64(-2.25) {
 			t.Errorf("representation %d decoded %v; want native -2.25", representation, values)
@@ -2112,9 +2270,9 @@ func TestLexHomogeneousNativeRealIgnoresIntegerByteOrder(t *testing.T) {
 
 func TestLexBinaryObjectSequenceStringEndingAtSequenceBoundary(t *testing.T) {
 	for _, encoding := range []struct {
-		name string
+		name      string
 		tokenType byte
-		little bool
+		little    bool
 	}{
 		{"big-endian", 128, false},
 		{"little-endian", 129, true},
@@ -2144,7 +2302,9 @@ func TestLexBinaryObjectSequenceDisregardsEmptyCompositeOffsets(t *testing.T) {
 		t.Run(fmt.Sprintf("empty-array-offset-%d", value), func(t *testing.T) {
 			record := bosObject(9, 0, value, false)
 			tokens, err := New(bosNormal(128, 1, record, false)).All()
-			if err != nil { t.Fatalf("empty array value field must be disregarded: %v", err) }
+			if err != nil {
+				t.Fatalf("empty array value field must be disregarded: %v", err)
+			}
 			ref := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value.(BinaryArrayReference)
 			if ref.Offset != 0 || ref.Length != 0 {
 				t.Fatalf("empty array reference = %+v, want zero-value reference", ref)
@@ -2153,7 +2313,9 @@ func TestLexBinaryObjectSequenceDisregardsEmptyCompositeOffsets(t *testing.T) {
 		t.Run(fmt.Sprintf("empty-string-offset-%d", value), func(t *testing.T) {
 			record := bosObject(5, 0, value, false)
 			tokens, err := New(bosNormal(128, 1, record, false)).All()
-			if err != nil { t.Fatalf("empty string value field must be disregarded: %v", err) }
+			if err != nil {
+				t.Fatalf("empty string value field must be disregarded: %v", err)
+			}
 			if got := tokens[0].Value.(*BinaryObjectSequenceData).Objects[0].Value; got != "" {
 				t.Fatalf("empty string value = %#v", got)
 			}
@@ -2161,13 +2323,12 @@ func TestLexBinaryObjectSequenceDisregardsEmptyCompositeOffsets(t *testing.T) {
 	}
 }
 
-
 func TestLexBinaryFixedPointRepresentationBoundaries(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		source []byte
-		kind Kind
-		want any
+		kind   Kind
+		want   any
 	}{
 		{"32be-scale-zero-min", []byte{137, 0, 0x80, 0, 0}, Integer, int64(-2147483648)},
 		{"32be-scale-max", []byte{137, 31, 0x7f, 0xff, 0xff}, Real, math.Ldexp(float64(0x7fffffff), -31)},
@@ -2181,7 +2342,9 @@ func TestLexBinaryFixedPointRepresentationBoundaries(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			tokens, err := New(tt.source).All()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if len(tokens) != 1 || tokens[0].Kind != tt.kind || !reflect.DeepEqual(tokens[0].Value, tt.want) {
 				t.Fatalf("got %#v, want kind=%v value=%#v", tokens, tt.kind, tt.want)
 			}
@@ -2191,11 +2354,11 @@ func TestLexBinaryFixedPointRepresentationBoundaries(t *testing.T) {
 
 func TestLexHomogeneousNumberArrayRepresentationBoundaries(t *testing.T) {
 	tests := []struct {
-		name string
-		rep byte
-		count []byte
+		name    string
+		rep     byte
+		count   []byte
 		payload []byte
-		want any
+		want    any
 	}{
 		{"fixed32-be-scale-zero", 0, []byte{0, 1}, []byte{0x80, 0, 0, 0}, []any{int64(-2147483648)}},
 		{"fixed32-be-scale-max", 31, []byte{0, 1}, []byte{0x7f, 0xff, 0xff, 0xff}, []any{math.Ldexp(float64(0x7fffffff), -31)}},
@@ -2216,7 +2379,9 @@ func TestLexHomogeneousNumberArrayRepresentationBoundaries(t *testing.T) {
 			source = append(source, tt.count...)
 			source = append(source, tt.payload...)
 			tokens, err := New(source).All()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			if len(tokens) != 1 || tokens[0].Kind != HomogeneousNumberArray || !reflect.DeepEqual(tokens[0].Value, tt.want) {
 				t.Fatalf("got %#v, want %#v", tokens, tt.want)
 			}
@@ -2236,17 +2401,20 @@ func TestLexHomogeneousNumberArrayRejectsReservedRepresentations(t *testing.T) {
 func TestLexHomogeneousNumberArrayZeroLengthAndTrailingToken(t *testing.T) {
 	source := []byte{149, 0, 0, 0, '7'}
 	tokens, err := New(source).All()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(tokens) != 2 || tokens[0].Kind != HomogeneousNumberArray {
 		t.Fatalf("tokens = %#v, want empty array followed by integer token", tokens)
 	}
 	values, ok := tokens[0].Value.([]any)
-	if !ok || len(values) != 0 { t.Fatalf("empty homogeneous array = %#v", tokens[0].Value) }
+	if !ok || len(values) != 0 {
+		t.Fatalf("empty homogeneous array = %#v", tokens[0].Value)
+	}
 	if tokens[1].Kind != Integer || tokens[1].Value != int64(7) {
 		t.Fatalf("trailing token = %#v, want integer 7", tokens[1])
 	}
 }
-
 
 func TestLexBinaryFixedPointRejectsReservedRepresentations(t *testing.T) {
 	for _, rep := range []byte{48, 127, 176, 177, 255} {
@@ -2260,7 +2428,9 @@ func TestLexBinaryFixedPointRejectsReservedRepresentations(t *testing.T) {
 func TestLexHomogeneousNumberArrayRejectsTruncatedPayloads(t *testing.T) {
 	for _, rep := range []byte{0, 32, 48, 49, 128, 160, 176, 177} {
 		count := []byte{0, 1}
-		if rep >= 128 { count = []byte{1, 0} }
+		if rep >= 128 {
+			count = []byte{1, 0}
+		}
 		source := []byte{149, rep}
 		source = append(source, count...)
 		if _, err := New(source).All(); err == nil {
@@ -2269,7 +2439,9 @@ func TestLexHomogeneousNumberArrayRejectsTruncatedPayloads(t *testing.T) {
 	}
 	for _, rep := range []byte{0, 32, 48, 49, 128, 160, 176, 177} {
 		count := []byte{0xff, 0xff}
-		if rep >= 128 { count = []byte{0xff, 0xff} }
+		if rep >= 128 {
+			count = []byte{0xff, 0xff}
+		}
 		source := []byte{149, rep}
 		source = append(source, count...)
 		if _, err := New(source).All(); err == nil {
@@ -2278,7 +2450,6 @@ func TestLexHomogeneousNumberArrayRejectsTruncatedPayloads(t *testing.T) {
 	}
 }
 
-
 func TestSystemNameResolverFuncNil(t *testing.T) {
 	var resolver SystemNameResolverFunc
 	if name, ok := resolver.ResolveSystemName(7); ok || name != "" {
@@ -2286,11 +2457,10 @@ func TestSystemNameResolverFuncNil(t *testing.T) {
 	}
 }
 
-
 func TestLexReservedAndUnassignedBinaryTokenErrors(t *testing.T) {
 	tests := []struct {
-		name string
-		token byte
+		name    string
+		token   byte
 		message string
 	}{
 		{"display-user-name-literal", 147, "Display PostScript encoded user-name token is unsupported"},
@@ -2325,7 +2495,7 @@ func TestLexReservedAndUnassignedBinaryTokenErrors(t *testing.T) {
 
 func TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		source []byte
 	}{
 		{"int32-be-short", []byte{132, 0, 0, 0}},
@@ -2389,28 +2559,28 @@ func TestLexBinaryObjectSequenceRejectsZeroTopLevelCountInExtendedHeader(t *test
 
 func TestLexBinaryPayloadPreservesLineAccounting(t *testing.T) {
 	tests := []struct {
-		name string
-		source []byte
+		name                 string
+		source               []byte
 		wantLine, wantColumn int
 	}{
 		{
-			name: "crlf-inside-payload",
-			source: []byte{142, 2, '\r', '\n', '4', '2'},
+			name:     "crlf-inside-payload",
+			source:   []byte{142, 2, '\r', '\n', '4', '2'},
 			wantLine: 2, wantColumn: 1,
 		},
 		{
-			name: "cr-at-payload-boundary-before-lf",
-			source: []byte{142, 1, '\r', '\n', '4', '2'},
+			name:     "cr-at-payload-boundary-before-lf",
+			source:   []byte{142, 1, '\r', '\n', '4', '2'},
 			wantLine: 2, wantColumn: 1,
 		},
 		{
-			name: "cr-at-payload-boundary-before-token",
-			source: []byte{142, 1, '\r', '4', '2'},
+			name:     "cr-at-payload-boundary-before-token",
+			source:   []byte{142, 1, '\r', '4', '2'},
 			wantLine: 2, wantColumn: 1,
 		},
 		{
-			name: "lf-inside-payload",
-			source: []byte{142, 1, '\n', '4', '2'},
+			name:     "lf-inside-payload",
+			source:   []byte{142, 1, '\n', '4', '2'},
 			wantLine: 2, wantColumn: 1,
 		},
 	}
@@ -2448,7 +2618,6 @@ func TestDecodeBinaryObjectSequenceRejectsTopLevelCountBeyondPayload(t *testing.
 	}
 }
 
-
 func TestLexBinaryObjectSequenceRejectsEveryUndefinedObjectTypeCode(t *testing.T) {
 	for code := byte(7); code < 128; code++ {
 		if code == 9 || code == 10 {
@@ -2464,37 +2633,36 @@ func TestLexBinaryObjectSequenceRejectsEveryUndefinedObjectTypeCode(t *testing.T
 	}
 }
 
-
 func TestLexMixedASCIIAndBinaryEncodingContexts(t *testing.T) {
 	binarySeven := []byte{132, 0, 0, 0, 7}
 	tests := []struct {
-		name string
-		source []byte
-		wantKinds []Kind
+		name       string
+		source     []byte
+		wantKinds  []Kind
 		wantValues []any
 	}{
 		{
-			name: "ascii-number-boundary",
-			source: append(append([]byte("123"), binarySeven...), []byte("456")...),
-			wantKinds: []Kind{Integer, Integer, Integer, EOF},
+			name:       "ascii-number-boundary",
+			source:     append(append([]byte("123"), binarySeven...), []byte("456")...),
+			wantKinds:  []Kind{Integer, Integer, Integer, EOF},
 			wantValues: []any{int64(123), int64(7), int64(456), nil},
 		},
 		{
-			name: "ascii-name-boundary",
-			source: append(append([]byte("add"), binarySeven...), []byte("sub")...),
-			wantKinds: []Kind{Name, Integer, Name, EOF},
+			name:       "ascii-name-boundary",
+			source:     append(append([]byte("add"), binarySeven...), []byte("sub")...),
+			wantKinds:  []Kind{Name, Integer, Name, EOF},
 			wantValues: []any{"add", int64(7), "sub", nil},
 		},
 		{
-			name: "binary-bytes-inside-comment-are-ignored",
-			source: append(append([]byte("% ignored "), binarySeven...), append([]byte("\r\n"), binarySeven...)...),
-			wantKinds: []Kind{Integer, EOF},
+			name:       "binary-bytes-inside-comment-are-ignored",
+			source:     append(append([]byte("% ignored "), binarySeven...), append([]byte("\r\n"), binarySeven...)...),
+			wantKinds:  []Kind{Integer, EOF},
 			wantValues: []any{int64(7), nil},
 		},
 		{
-			name: "high-byte-inside-parenthesized-string-is-data",
-			source: append([]byte{'(', 132, ')'}, binarySeven...),
-			wantKinds: []Kind{String, Integer, EOF},
+			name:       "high-byte-inside-parenthesized-string-is-data",
+			source:     append([]byte{'(', 132, ')'}, binarySeven...),
+			wantKinds:  []Kind{String, Integer, EOF},
 			wantValues: []any{string([]byte{132}), int64(7), nil},
 		},
 	}
@@ -2518,7 +2686,6 @@ func TestLexMixedASCIIAndBinaryEncodingContexts(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexBinaryObjectSequenceNormalHeaderMaximumByteLength(t *testing.T) {
 	// A normal header can represent at most 65,535 bytes including its header.
@@ -2548,7 +2715,6 @@ func TestLexBinaryObjectSequenceNormalHeaderMaximumByteLength(t *testing.T) {
 		t.Fatalf("decoded maximum-size string has type %T and length %d", seq.Objects[0].Value, len(value))
 	}
 }
-
 
 func TestLexBinaryObjectSequenceNormalHeaderMaximumTopLevelCount(t *testing.T) {
 	const count = 255
@@ -2593,9 +2759,8 @@ func TestLexBinaryObjectSequenceExtendedHeaderAt65536Bytes(t *testing.T) {
 	}
 }
 
-
 func TestLexBinaryObjectSequenceOverlappingArrayRanges(t *testing.T) {
-	payload := bosObject(9, 2, 8, false)  // records [1, 3)
+	payload := bosObject(9, 2, 8, false)                     // records [1, 3)
 	payload = append(payload, bosObject(9, 2, 16, false)...) // records [2, 4)
 	payload = append(payload, bosObject(1, 0, 11, false)...)
 	payload = append(payload, bosObject(1, 0, 22, false)...)
@@ -2712,10 +2877,10 @@ func TestLexBinaryTokenTerminatesPrecedingASCIIName(t *testing.T) {
 func TestLexBinaryTokenTerminatesPrefixedNames(t *testing.T) {
 	binarySeven := []byte{132, 0, 0, 0, 7}
 	tests := []struct {
-		name string
+		name   string
 		prefix []byte
-		kind Kind
-		value string
+		kind   Kind
+		value  string
 	}{
 		{name: "literal-name", prefix: []byte("/literal"), kind: LiteralName, value: "literal"},
 		{name: "immediately-evaluated-name", prefix: []byte("//immediate"), kind: ImmediatelyEvaluatedName, value: "immediate"},
@@ -2746,10 +2911,10 @@ func TestLexBinaryTokenTerminatesPrefixedNames(t *testing.T) {
 func TestLexEscapedNamesTerminateAtBinaryToken(t *testing.T) {
 	binarySeven := []byte{132, 0, 0, 0, 7}
 	tests := []struct {
-		name string
+		name   string
 		prefix []byte
-		kind Kind
-		value string
+		kind   Kind
+		value  string
 	}{
 		{name: "executable-name", prefix: []byte("a#2Fb"), kind: Name, value: "a/b"},
 		{name: "literal-name", prefix: []byte("/a#2Fb"), kind: LiteralName, value: "a/b"},
@@ -2831,12 +2996,11 @@ func TestLexHighBytesOutsideBinaryTokenRangeRemainNameBytes(t *testing.T) {
 	}
 }
 
-
 func TestAdvanceOpaquePreservesCRLFAcrossSegments(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		source []byte
-		want Position
+		want   Position
 	}{
 		{name: "lf-continues-crlf", source: []byte{'\r', '\n'}, want: Position{Offset: 2, Line: 2, Column: 1}},
 		{name: "non-lf-starts-next-column", source: []byte{'\r', 'x'}, want: Position{Offset: 2, Line: 2, Column: 2}},
@@ -2861,45 +3025,45 @@ func TestAdvanceOpaquePreservesCRLFAcrossSegments(t *testing.T) {
 
 func TestLexBinaryPayloadCRAtBoundaryWithFollowingLF(t *testing.T) {
 	tests := []struct {
-		name string
-		source []byte
+		name      string
+		source    []byte
 		wantValue string
-		wantEOF Position
-		wantNext *Position
+		wantEOF   Position
+		wantNext  *Position
 	}{
 		{
-			name: "CR-in-payload-LF-outside",
-			source: []byte{142, 1, '\r', '\n', 'x'},
+			name:      "CR-in-payload-LF-outside",
+			source:    []byte{142, 1, '\r', '\n', 'x'},
 			wantValue: "\r",
-			wantEOF: Position{Offset: 5, Line: 2, Column: 2},
-			wantNext: &Position{Offset: 4, Line: 2, Column: 1},
+			wantEOF:   Position{Offset: 5, Line: 2, Column: 2},
+			wantNext:  &Position{Offset: 4, Line: 2, Column: 1},
 		},
 		{
-			name: "CR-in-payload-followed-by-name",
-			source: []byte{142, 1, '\r', 'x'},
+			name:      "CR-in-payload-followed-by-name",
+			source:    []byte{142, 1, '\r', 'x'},
 			wantValue: "\r",
-			wantEOF: Position{Offset: 4, Line: 2, Column: 2},
-			wantNext: &Position{Offset: 3, Line: 2, Column: 1},
+			wantEOF:   Position{Offset: 4, Line: 2, Column: 2},
+			wantNext:  &Position{Offset: 3, Line: 2, Column: 1},
 		},
 		{
-			name: "LF-in-payload-followed-by-name",
-			source: []byte{142, 1, '\n', 'x'},
+			name:      "LF-in-payload-followed-by-name",
+			source:    []byte{142, 1, '\n', 'x'},
 			wantValue: "\n",
-			wantEOF: Position{Offset: 4, Line: 2, Column: 2},
-			wantNext: &Position{Offset: 3, Line: 2, Column: 1},
+			wantEOF:   Position{Offset: 4, Line: 2, Column: 2},
+			wantNext:  &Position{Offset: 3, Line: 2, Column: 1},
 		},
 		{
-			name: "CRLF-entirely-in-payload",
-			source: []byte{142, 2, '\r', '\n', 'x'},
+			name:      "CRLF-entirely-in-payload",
+			source:    []byte{142, 2, '\r', '\n', 'x'},
 			wantValue: "\r\n",
-			wantEOF: Position{Offset: 5, Line: 2, Column: 2},
-			wantNext: &Position{Offset: 4, Line: 2, Column: 1},
+			wantEOF:   Position{Offset: 5, Line: 2, Column: 2},
+			wantNext:  &Position{Offset: 4, Line: 2, Column: 1},
 		},
 		{
-			name: "CR-at-end-of-input",
-			source: []byte{142, 1, '\r'},
+			name:      "CR-at-end-of-input",
+			source:    []byte{142, 1, '\r'},
 			wantValue: "\r",
-			wantEOF: Position{Offset: 3, Line: 2, Column: 1},
+			wantEOF:   Position{Offset: 3, Line: 2, Column: 1},
 		},
 	}
 	for _, tt := range tests {
@@ -2928,8 +3092,6 @@ func TestLexBinaryPayloadCRAtBoundaryWithFollowingLF(t *testing.T) {
 	}
 }
 
-
-
 func TestLexErrorFormatting(t *testing.T) {
 	err := (&LexError{
 		Position: Position{Offset: 7, Line: 3, Column: 5},
@@ -2939,7 +3101,6 @@ func TestLexErrorFormatting(t *testing.T) {
 		t.Fatalf("LexError.Error() = %q", err)
 	}
 }
-
 
 // TestLexerGrammarHelperBoundaries keeps the lexical grammar's small
 // predicates and decoders covered in one module-level test file. These helpers
@@ -3097,7 +3258,6 @@ func TestLexerGrammarHelperBoundaries(t *testing.T) {
 	})
 }
 
-
 // TestLexerByteGrammarExhaustive checks the complete byte domain rather than
 // relying on representative ASCII samples. PostScript names are byte-oriented,
 // and the binary-token introducer range is part of the lexical boundary.
@@ -3206,18 +3366,17 @@ func TestLexerKindStringExhaustive(t *testing.T) {
 	}
 }
 
-
 // TestDecodeBinaryObjectSequenceMetadataGuards exercises the decoder directly,
 // independently of the token scanner's header validation.
 func TestDecodeBinaryObjectSequenceMetadataGuards(t *testing.T) {
 	tests := []struct {
-		name string
-		typ byte
-		topCount int
+		name      string
+		typ       byte
+		topCount  int
 		totalSize int
-		payload []byte
-		little bool
-		want string
+		payload   []byte
+		little    bool
+		want      string
 	}{
 		{name: "invalid token type", typ: 127, topCount: 1, totalSize: 12, payload: make([]byte, 8), want: "invalid binary object sequence token type"},
 		{name: "byte order mismatch", typ: 129, topCount: 1, totalSize: 12, payload: make([]byte, 8), little: false, want: "byte order does not match"},
@@ -3241,9 +3400,9 @@ func TestDecodeBinaryObjectSequenceMetadataGuards(t *testing.T) {
 func TestScanBinaryObjectSequenceEntryGuards(t *testing.T) {
 	start := Position{Offset: 7, Line: 3, Column: 2}
 	tests := []struct {
-		name string
-		lexer *Lexer
-		typ byte
+		name        string
+		lexer       *Lexer
+		typ         byte
 		wantMessage string
 	}{
 		{name: "nil lexer", lexer: nil, typ: 128, wantMessage: "nil lexer"},
@@ -3277,10 +3436,10 @@ func TestScanBinaryObjectSequenceEntryGuards(t *testing.T) {
 func TestScanBinaryEntryGuards(t *testing.T) {
 	start := Position{Offset: 4, Line: 2, Column: 3}
 	tests := []struct {
-		name string
-		lexer *Lexer
+		name        string
+		lexer       *Lexer
 		wantMessage string
-		wantOffset int
+		wantOffset  int
 	}{
 		{name: "nil lexer", lexer: nil, wantMessage: "nil lexer"},
 		{name: "eof", lexer: New(nil), wantMessage: "unexpected end of input"},
@@ -3317,8 +3476,8 @@ func TestScanBinaryEntryGuards(t *testing.T) {
 // when scanWord is called directly with a delimiter or at end of input.
 func TestScanWordRejectsEmptyInternalInput(t *testing.T) {
 	tests := []struct {
-		name string
-		source string
+		name        string
+		source      string
 		wantMessage string
 	}{
 		{name: "array end", source: "]", wantMessage: "unexpected byte"},
@@ -3365,7 +3524,6 @@ func TestScanWordRejectsEmptyInternalInput(t *testing.T) {
 	}
 }
 
-
 // TestLexerAdvanceNBoundaries exercises the bounded byte-advance helper at
 // empty, negative, exact-end, and beyond-end counts. CRLF remains one line.
 func TestLexerAdvanceNBoundaries(t *testing.T) {
@@ -3401,14 +3559,13 @@ func TestLexerAdvanceNBoundaries(t *testing.T) {
 
 }
 
-
 // TestLexBinaryRejectsReservedRepresentations covers malformed representation
 // selectors and invalid boolean payloads in standalone binary tokens.
 func TestLexBinaryRejectsReservedRepresentations(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		source []byte
-		want string
+		want   string
 	}{
 		{name: "fixed point selector", source: []byte{137, 48}, want: "invalid fixed-point representation"},
 		{name: "boolean payload", source: []byte{141, 2}, want: "invalid binary boolean value"},
@@ -3434,7 +3591,6 @@ func TestLexBinaryRejectsReservedRepresentations(t *testing.T) {
 	}
 }
 
-
 // TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences covers
 // reserved negative name lengths and unresolved system-name references in BOS
 // object records. The value field for a -1 name length is unsigned uint32.
@@ -3443,24 +3599,24 @@ func TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences(t *testing
 		return "", false
 	})
 	tests := []struct {
-		name string
-		length uint16
-		value uint32
+		name     string
+		length   uint16
+		value    uint32
 		resolver SystemNameResolver
-		want string
+		want     string
 	}{
 		{
-			name: "reserved negative name length",
+			name:   "reserved negative name length",
 			length: 0xfffe,
-			value: 0,
-			want: "reserved negative name length",
+			value:  0,
+			want:   "reserved negative name length",
 		},
 		{
-			name: "undefined resolved system name",
-			length: 0xffff,
-			value: 7,
+			name:     "undefined resolved system name",
+			length:   0xffff,
+			value:    7,
 			resolver: resolver,
-			want: "undefined system name index",
+			want:     "undefined system name index",
 		},
 	}
 	for _, tt := range tests {
@@ -3477,24 +3633,23 @@ func TestDecodeBinaryObjectSequenceRejectsInvalidSystemNameReferences(t *testing
 	}
 }
 
-
 // TestDecodeBinaryObjectSequenceValidatesArrayRecordRanges distinguishes
 // payload bounds from the stricter object-record region bounds.
 func TestDecodeBinaryObjectSequenceValidatesArrayRecordRanges(t *testing.T) {
 	tests := []struct {
-		name string
+		name    string
 		payload []byte
-		want string
+		want    string
 	}{
 		{
-			name: "unaligned offset",
+			name:    "unaligned offset",
 			payload: bosObject(9, 1, 1, false),
-			want: "array offset is not 8-byte aligned",
+			want:    "array offset is not 8-byte aligned",
 		},
 		{
-			name: "outside payload",
+			name:    "outside payload",
 			payload: bosObject(9, 2, 0, false),
-			want: "array range is outside sequence bounds",
+			want:    "array range is outside sequence bounds",
 		},
 		{
 			name: "inside payload but outside record region",
@@ -3525,24 +3680,23 @@ func TestDecodeBinaryObjectSequenceRejectsPartialObjectRecord(t *testing.T) {
 	}
 }
 
-
 // TestDecodeBinaryObjectSequenceRejectsCharacterDataOffsetsOutsidePayload
 // exercises the independent name and string offset guards.
 func TestDecodeBinaryObjectSequenceRejectsCharacterDataOffsetsOutsidePayload(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		object []byte
-		want string
+		want   string
 	}{
 		{
-			name: "name offset",
+			name:   "name offset",
 			object: bosObject(3, 1, 8, false),
-			want: "name offset is outside sequence bounds",
+			want:   "name offset is outside sequence bounds",
 		},
 		{
-			name: "string offset",
+			name:   "string offset",
 			object: bosObject(5, 1, 8, false),
-			want: "string offset is outside sequence bounds",
+			want:   "string offset is outside sequence bounds",
 		},
 	}
 	for _, tt := range tests {
@@ -3560,19 +3714,19 @@ func TestDecodeBinaryObjectSequenceRejectsCharacterDataOffsetsOutsidePayload(t *
 func TestDecodeBinaryObjectSequenceRejectsInconsistentDeclaredSizes(t *testing.T) {
 	payload := bosObject(1, 0, 7, false)
 	tests := []struct {
-		name string
+		name      string
 		totalSize int
-		want string
+		want      string
 	}{
 		{
-			name: "declared size smaller than payload",
+			name:      "declared size smaller than payload",
 			totalSize: 7,
-			want: "sequence length is smaller than payload",
+			want:      "sequence length is smaller than payload",
 		},
 		{
-			name: "inferred header size is invalid",
+			name:      "inferred header size is invalid",
 			totalSize: 8,
-			want: "invalid sequence header size",
+			want:      "invalid sequence header size",
 		},
 	}
 	for _, tt := range tests {
@@ -3585,13 +3739,12 @@ func TestDecodeBinaryObjectSequenceRejectsInconsistentDeclaredSizes(t *testing.T
 	}
 }
 
-
 func TestPLRMSystemNameTableIndices(t *testing.T) {
 	resolver := PLRMSystemNameTable{}
 	tests := []struct {
 		index uint32
-		want string
-		ok bool
+		want  string
+		ok    bool
 	}{
 		{0, "abs", true},
 		{48, "cvs", true},
@@ -3619,7 +3772,7 @@ func TestPLRMSystemNameTableIndices(t *testing.T) {
 
 func TestLexBinaryTokensResolvePLRMSystemNames(t *testing.T) {
 	for _, tt := range []struct {
-		token byte
+		token    byte
 		wantKind Kind
 	}{
 		{145, LiteralName},
@@ -3638,7 +3791,6 @@ func TestLexBinaryTokensResolvePLRMSystemNames(t *testing.T) {
 	}
 }
 
-
 func TestLexBinaryObjectSequenceResolvesPLRMSystemNames(t *testing.T) {
 	for _, objectType := range []byte{3, 6} {
 		record := bosObject(objectType, 0xffff, 0, false)
@@ -3654,7 +3806,6 @@ func TestLexBinaryObjectSequenceResolvesPLRMSystemNames(t *testing.T) {
 		}
 	}
 }
-
 
 // TestLexPLRMNumberGrammarConformance keeps the published PostScript number
 // forms together as a small language-level regression corpus. The examples
@@ -3750,7 +3901,6 @@ func TestLexPLRMNumericLookalikesRemainNames(t *testing.T) {
 	}
 }
 
-
 // TestLexNameEscapesDecodeEveryByteValue verifies the complete two-hex-digit
 // escape domain in PostScript names, including bytes that would otherwise be
 // delimiters, whitespace, control characters, or binary-token prefixes.
@@ -3775,7 +3925,6 @@ func TestLexNameEscapesDecodeEveryByteValue(t *testing.T) {
 		})
 	}
 }
-
 
 // TestLexStringOctalEscapesExhaustive covers every three-digit octal escape.
 // PostScript string escapes consume at most three octal digits and append the
@@ -3822,7 +3971,6 @@ func TestLexStringOctalEscapeConsumesAtMostThreeDigits(t *testing.T) {
 		})
 	}
 }
-
 
 // TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples exercises the
 // character and 32-bit tuple limits of the ASCII85 alphabet.
@@ -3874,7 +4022,6 @@ func TestLexASCII85ErrorsPointToOpeningDelimiter(t *testing.T) {
 	}
 }
 
-
 func TestLexFixedPointRepresentationCodesExhaustive(t *testing.T) {
 	tests := make([]struct {
 		code  byte
@@ -3884,32 +4031,32 @@ func TestLexFixedPointRepresentationCodesExhaustive(t *testing.T) {
 	}, 0, 96)
 	for code := 0; code <= 31; code++ {
 		tests = append(tests, struct {
-			code byte
-			size int
+			code  byte
+			size  int
 			scale int
 			order binary.ByteOrder
 		}{byte(code), 4, code, binary.BigEndian})
 	}
 	for code := 32; code <= 47; code++ {
 		tests = append(tests, struct {
-			code byte
-			size int
+			code  byte
+			size  int
 			scale int
 			order binary.ByteOrder
 		}{byte(code), 2, code - 32, binary.BigEndian})
 	}
 	for code := 128; code <= 159; code++ {
 		tests = append(tests, struct {
-			code byte
-			size int
+			code  byte
+			size  int
 			scale int
 			order binary.ByteOrder
 		}{byte(code), 4, code - 128, binary.LittleEndian})
 	}
 	for code := 160; code <= 175; code++ {
 		tests = append(tests, struct {
-			code byte
-			size int
+			code  byte
+			size  int
 			scale int
 			order binary.ByteOrder
 		}{byte(code), 2, code - 160, binary.LittleEndian})
@@ -3945,7 +4092,6 @@ func TestLexFixedPointRepresentationCodesExhaustive(t *testing.T) {
 		})
 	}
 }
-
 
 // TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive exercises
 // every assigned representation byte from PLRM Table 3.13, including both
@@ -4034,7 +4180,6 @@ func TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive(t *testing.T
 	}
 }
 
-
 func TestLexASCII85AcceptsEveryPostScriptWhitespaceByte(t *testing.T) {
 	whitespace := []byte{0, '\t', '\n', '\f', '\r', ' '}
 	for _, b := range whitespace {
@@ -4059,8 +4204,6 @@ func TestLexASCII85AcceptsEveryPostScriptWhitespaceByte(t *testing.T) {
 		})
 	}
 }
-
-
 
 func TestLexASCII85RejectsVerticalTabAsWhitespace(t *testing.T) {
 	source := []byte("<~!\v!~>")
@@ -4103,7 +4246,11 @@ func TestLexBinaryTokenIntroducersTerminateASCIIWordsAndNames(t *testing.T) {
 }
 
 func TestLexNameEscapesCanEncodeDelimiterBytes(t *testing.T) {
-	tests := []struct { source string; kind Kind; want string }{
+	tests := []struct {
+		source string
+		kind   Kind
+		want   string
+	}{
 		{"a#2Fb", Name, "a/b"},
 		{"a#28b#29", Name, "a(b)"},
 		{"/a#20b", LiteralName, "a b"},
@@ -4113,9 +4260,15 @@ func TestLexNameEscapesCanEncodeDelimiterBytes(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.source, func(t *testing.T) {
 			tokens, err := New([]byte(tt.source)).All()
-			if err != nil { t.Fatalf("Lex(%q): %v", tt.source, err) }
-			if len(tokens) != 2 || tokens[0].Kind != tt.kind || tokens[0].Value != tt.want { t.Fatalf("Lex(%q) = %#v, want kind %s and value % x", tt.source, tokens, tt.kind, []byte(tt.want)) }
-			if tokens[0].Text != tt.source { t.Errorf("raw text = %q, want %q", tokens[0].Text, tt.source) }
+			if err != nil {
+				t.Fatalf("Lex(%q): %v", tt.source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != tt.kind || tokens[0].Value != tt.want {
+				t.Fatalf("Lex(%q) = %#v, want kind %s and value % x", tt.source, tokens, tt.kind, []byte(tt.want))
+			}
+			if tokens[0].Text != tt.source {
+				t.Errorf("raw text = %q, want %q", tokens[0].Text, tt.source)
+			}
 		})
 	}
 }
@@ -4125,8 +4278,12 @@ func TestLexNameEscapeErrorsReportTokenStart(t *testing.T) {
 		t.Run(source, func(t *testing.T) {
 			_, err := New([]byte(source)).All()
 			lexErr, ok := err.(*LexError)
-			if !ok { t.Fatalf("error = %T %v, want *LexError", err, err) }
-			if lexErr.Position.Offset != 0 || lexErr.Position.Line != 1 || lexErr.Position.Column != 1 { t.Errorf("error position = %+v, want start of name", lexErr.Position) }
+			if !ok {
+				t.Fatalf("error = %T %v, want *LexError", err, err)
+			}
+			if lexErr.Position.Offset != 0 || lexErr.Position.Line != 1 || lexErr.Position.Column != 1 {
+				t.Errorf("error position = %+v, want start of name", lexErr.Position)
+			}
 		})
 	}
 }
@@ -4154,7 +4311,6 @@ func TestDecodeBinaryObjectSequenceRejectsCharacterDataOverlappingObjectRecords(
 		})
 	}
 }
-
 
 // TestBinaryScannerNilReceiversReturnLexicalErrors covers the defensive nil
 // receiver guards on the internal binary-token entry points.
@@ -4187,7 +4343,6 @@ func TestBinaryScannerNilReceiversReturnLexicalErrors(t *testing.T) {
 	}
 }
 
-
 // TestSystemNameResolverFuncNilAndCallback covers both the nil adapter guard
 // and the delegated resolver path.
 func TestSystemNameResolverFuncNilAndCallback(t *testing.T) {
@@ -4212,7 +4367,6 @@ func TestSystemNameResolverFuncNilAndCallback(t *testing.T) {
 		t.Fatalf("resolver returned (%q, %t), want (resolved, true)", name, ok)
 	}
 }
-
 
 func TestBinaryTokenSystemNameResolutionAndOpaqueLineAccounting(t *testing.T) {
 	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
@@ -4277,7 +4431,6 @@ func TestBinaryTokenSystemNameResolutionAndOpaqueLineAccounting(t *testing.T) {
 	}
 }
 
-
 func TestLexHomogeneousNumberArrayEmptyAndTruncatedPayload(t *testing.T) {
 	t.Run("empty-array", func(t *testing.T) {
 		tokens, err := New([]byte{149, 0, 0, 0}).All()
@@ -4329,7 +4482,6 @@ func TestLexHomogeneousNumberArrayEmptyAndTruncatedPayload(t *testing.T) {
 	})
 }
 
-
 func TestLexBinaryObjectSequenceRejectsMalformedRecordFields(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -4366,7 +4518,6 @@ func TestLexBinaryObjectSequenceRejectsMalformedRecordFields(t *testing.T) {
 		}
 	})
 }
-
 
 func TestLexBinaryObjectSequenceRejectsMalformedHeaders(t *testing.T) {
 	tests := []struct {
@@ -4429,7 +4580,6 @@ func TestLexBinaryObjectSequenceRejectsPartialObjectRecordRegion(t *testing.T) {
 		t.Fatalf("error = %v, want partial object-record region error", err)
 	}
 }
-
 
 func TestLexBinaryObjectSequenceRealAcrossAllByteOrderVariants(t *testing.T) {
 	const want = float32(1.5)
@@ -4495,7 +4645,6 @@ func TestLexBinaryObjectSequenceImmediatelyEvaluatedNameObject(t *testing.T) {
 	}
 }
 
-
 func TestLexBinaryObjectSequenceExtendedHeaderAndArrayReferenceBounds(t *testing.T) {
 	t.Run("valid-extended-header", func(t *testing.T) {
 		record := bosObject(1, 0, 42, false)
@@ -4545,7 +4694,6 @@ func TestLexBinaryObjectSequenceEmptyStringAndArrayIgnoreValueField(t *testing.T
 		})
 	}
 }
-
 
 func TestLexBinaryObjectSequenceNameExecutionAttributes(t *testing.T) {
 	tests := []struct {
@@ -4603,7 +4751,6 @@ func TestLexBinaryObjectSequenceFixedPointSignedBoundaries(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexDecimalRealIEEE754Boundaries(t *testing.T) {
 	tests := []struct {
@@ -4666,7 +4813,6 @@ func TestParseNumberRadixAndDecimalConversionBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestLexStringLineContinuationPreservesSourcePositions(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -4706,7 +4852,6 @@ func TestLexStringLineContinuationPreservesSourcePositions(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexHexStringsAcceptEveryPostScriptWhitespaceByte(t *testing.T) {
 	tests := []struct {
@@ -4824,67 +4969,67 @@ func TestLexASCII85TerminatorAndEOFBoundaries(t *testing.T) {
 
 func TestLexErrorsLeaveDeterministicNextState(t *testing.T) {
 	tests := []struct {
-		name       string
-		source     string
-		wantError  string
-		wantNext   Kind
-		wantText   string
-		wantStart  Position
+		name      string
+		source    string
+		wantError string
+		wantNext  Kind
+		wantText  string
+		wantStart Position
 	}{
 		{
-			name: "invalid-hex-then-integer",
-			source: "<4G42",
+			name:      "invalid-hex-then-integer",
+			source:    "<4G42",
 			wantError: "invalid byte in hexadecimal string",
-			wantNext: Integer,
-			wantText: "42",
+			wantNext:  Integer,
+			wantText:  "42",
 			wantStart: Position{Offset: 3, Line: 1, Column: 4},
 		},
 		{
-			name: "invalid-ascii85-then-integer",
-			source: "<~!!~~>42",
+			name:      "invalid-ascii85-then-integer",
+			source:    "<~!!~~>42",
 			wantError: "invalid ASCII85 string:",
-			wantNext: Integer,
-			wantText: "42",
+			wantNext:  Integer,
+			wantText:  "42",
 			wantStart: Position{Offset: 7, Line: 1, Column: 8},
 		},
 		{
-			name: "out-of-range-real-then-name",
-			source: "1e9999 tail",
+			name:      "out-of-range-real-then-name",
+			source:    "1e9999 tail",
 			wantError: "numeric value exceeds implementation range",
-			wantNext: Name,
-			wantText: "tail",
+			wantNext:  Name,
+			wantText:  "tail",
 			wantStart: Position{Offset: 7, Line: 1, Column: 8},
 		},
 		{
-			name: "out-of-range-radix-integer-then-name",
-			source: "16#10000000000000000 tail",
+			name:      "out-of-range-radix-integer-then-name",
+			source:    "16#10000000000000000 tail",
 			wantError: "numeric value exceeds implementation range",
-			wantNext: Name,
-			wantText: "tail",
+			wantNext:  Name,
+			wantText:  "tail",
 			wantStart: Position{Offset: 21, Line: 1, Column: 22},
 		},
 		{
-			name: "invalid-executable-name-escape-then-name",
-			source: "bad#G0 tail",
+			name:      "invalid-executable-name-escape-then-name",
+			source:    "bad#G0 tail",
 			wantError: "invalid hexadecimal escape in name",
-			wantNext: Name,
-			wantText: "tail",
+			wantNext:  Name,
+			wantText:  "tail",
 			wantStart: Position{Offset: 6, Line: 1, Column: 7},
 		},
 		{
-			name: "incomplete-literal-name-escape-then-name",
-			source: "/bad#0 tail",
+			name:      "incomplete-literal-name-escape-then-name",
+			source:    "/bad#0 tail",
 			wantError: "invalid hexadecimal escape in name",
-			wantNext: Name,
-			wantText: "tail",
+			wantNext:  Name,
+			wantText:  "tail",
 			wantStart: Position{Offset: 7, Line: 1, Column: 8},
 		},
 		{
-			name: "invalid-immediately-evaluated-name-escape-then-name",
-			source: "//bad#GG tail",
+			name:      "invalid-immediately-evaluated-name-escape-then-name",
+			source:    "//bad#GG tail",
 			wantError: "invalid hexadecimal escape in name",
-			wantNext: Name,
-			wantText: "tail",
+			wantNext:  Name,
+			wantText:  "tail",
 			wantStart: Position{Offset: 9, Line: 1, Column: 10},
 		},
 	}
@@ -4944,20 +5089,20 @@ func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 		wantEnd   Position
 	}{
 		{
-			name: "literal-name",
-			source: "/é 1",
-			wantKind: LiteralName,
-			wantText: "/é",
+			name:      "literal-name",
+			source:    "/é 1",
+			wantKind:  LiteralName,
+			wantText:  "/é",
 			wantStart: Position{Offset: 0, Line: 1, Column: 1},
-			wantEnd: Position{Offset: 3, Line: 1, Column: 4},
+			wantEnd:   Position{Offset: 3, Line: 1, Column: 4},
 		},
 		{
-			name: "parenthesized-string",
-			source: "(é)42",
-			wantKind: String,
-			wantText: "(é)",
+			name:      "parenthesized-string",
+			source:    "(é)42",
+			wantKind:  String,
+			wantText:  "(é)",
 			wantStart: Position{Offset: 0, Line: 1, Column: 1},
-			wantEnd: Position{Offset: 4, Line: 1, Column: 5},
+			wantEnd:   Position{Offset: 4, Line: 1, Column: 5},
 		},
 	}
 	for _, tt := range tests {
@@ -4981,11 +5126,11 @@ func TestLexUTF8PositionsUseByteOffsetsAndColumns(t *testing.T) {
 
 func TestLexASCII85AdjacentNamesAndStringForms(t *testing.T) {
 	tests := []struct {
-		name       string
-		source     string
-		wantKind   Kind
-		wantValue  string
-		wantEnd    Position
+		name      string
+		source    string
+		wantKind  Kind
+		wantValue string
+		wantEnd   Position
 	}{
 		{name: "literal-name", source: "<~z~>/name", wantKind: LiteralName, wantValue: "name", wantEnd: Position{Offset: 10, Line: 1, Column: 11}},
 		{name: "immediately-evaluated-name", source: "<~z~>//name", wantKind: ImmediatelyEvaluatedName, wantValue: "name", wantEnd: Position{Offset: 11, Line: 1, Column: 12}},
@@ -5263,7 +5408,6 @@ func TestLexASCII85RejectsTrailingEncodedDataBeforeTerminator(t *testing.T) {
 	}
 }
 
-
 // TestPLRMSystemNameTableExhaustiveAssignedRanges checks every published
 // Appendix F index, including the intentionally unassigned gap.
 func TestPLRMSystemNameTableExhaustiveAssignedRanges(t *testing.T) {
@@ -5288,14 +5432,13 @@ func TestPLRMSystemNameTableExhaustiveAssignedRanges(t *testing.T) {
 	}
 }
 
-
 // TestAdvanceOpaqueRejectsInvalidAdvanceState covers defensive no-op paths
 // before advanceOpaque computes an end offset or reads from the source.
 func TestAdvanceOpaqueRejectsInvalidAdvanceState(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		offset int
-		count int
+		count  int
 	}{
 		{name: "negative count", offset: 0, count: -1},
 		{name: "zero count", offset: 0, count: 0},
@@ -5318,7 +5461,6 @@ func TestAdvanceOpaqueRejectsInvalidAdvanceState(t *testing.T) {
 	var nilLexer *Lexer
 	nilLexer.advanceOpaque(1)
 }
-
 
 func TestBinarySequenceLengthFitsUsesFullInputWidth(t *testing.T) {
 	tests := []struct {
@@ -5427,7 +5569,6 @@ func FuzzDecodeBinaryObjectSequenceRejectsMalformedPayloadsSafely(f *testing.F) 
 	})
 }
 
- 
 // FuzzDecodeNameEscapesMatchesReference checks arbitrary PostScript name bytes
 // against a small independent implementation of the #xx escape grammar.
 func FuzzDecodeNameEscapesMatchesReference(f *testing.F) {
@@ -5468,7 +5609,6 @@ func FuzzDecodeNameEscapesMatchesReference(f *testing.F) {
 	})
 }
 
- 
 // FuzzPostScriptNumericGrammarClassification checks numericSyntax against an
 // independent byte-level grammar and verifies parseNumber never accepts a
 // token that the grammar classifies as a name.
@@ -5603,7 +5743,6 @@ func signedReferenceDecimal(s string) bool {
 	return true
 }
 
- 
 // FuzzASCII85RoundTripWithPostScriptWhitespace verifies successful ASCII85
 // decoding for arbitrary payload bytes while exercising every PostScript
 // whitespace byte inside the encoded representation (excluding vertical tab).
@@ -5652,12 +5791,11 @@ func FuzzASCII85RoundTripWithPostScriptWhitespace(f *testing.F) {
 	})
 }
 
-
 func TestLexAllTriviaReturnsSingleEOFAtFinalPosition(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		source string
-		want Position
+		want   Position
 	}{
 		{name: "empty input", source: "", want: Position{Offset: 0, Line: 1, Column: 1}},
 		{name: "whitespace only", source: " \t\n", want: Position{Offset: 3, Line: 2, Column: 1}},
@@ -5684,14 +5822,13 @@ func TestLexAllTriviaReturnsSingleEOFAtFinalPosition(t *testing.T) {
 	}
 }
 
-
 // TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes locks down the pending-CR
 // state when an opaque payload ends immediately after CR. A following LF is
 // part of the same line ending; any other byte clears the pending state and is
 // counted normally by both advancement paths.
 func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 	tests := []struct {
-		name string
+		name             string
 		advanceFollowing func(*Lexer)
 	}{
 		{name: "ordinary advance with non-LF", advanceFollowing: func(l *Lexer) { l.advance() }},
@@ -5727,44 +5864,44 @@ func TestAdvanceAfterOpaqueCRDistinguishesFollowingBytes(t *testing.T) {
 // subsequent Next call must begin at the first byte after that consumed prefix.
 func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 	tests := []struct {
-		name string
-		source []byte
-		wantKinds []Kind
-		wantTexts []string
+		name       string
+		source     []byte
+		wantKinds  []Kind
+		wantTexts  []string
 		wantStarts []Position
-		wantEnds []Position
+		wantEnds   []Position
 	}{
 		{
-			name: "normal-header-short",
-			source: []byte{128, '1', 't'},
-			wantKinds: []Kind{Integer, Name, EOF},
-			wantTexts: []string{"1", "t", ""},
+			name:       "normal-header-short",
+			source:     []byte{128, '1', 't'},
+			wantKinds:  []Kind{Integer, Name, EOF},
+			wantTexts:  []string{"1", "t", ""},
 			wantStarts: []Position{{Offset: 1, Line: 1, Column: 2}, {Offset: 2, Line: 1, Column: 3}, {Offset: 3, Line: 1, Column: 4}},
-			wantEnds: []Position{{Offset: 2, Line: 1, Column: 3}, {Offset: 3, Line: 1, Column: 4}, {Offset: 3, Line: 1, Column: 4}},
+			wantEnds:   []Position{{Offset: 2, Line: 1, Column: 3}, {Offset: 3, Line: 1, Column: 4}, {Offset: 3, Line: 1, Column: 4}},
 		},
 		{
-			name: "extended-header-short",
-			source: []byte{128, 0, 0, 't', 'a'},
-			wantKinds: []Kind{Name, EOF},
-			wantTexts: []string{"a", ""},
+			name:       "extended-header-short",
+			source:     []byte{128, 0, 0, 't', 'a'},
+			wantKinds:  []Kind{Name, EOF},
+			wantTexts:  []string{"a", ""},
 			wantStarts: []Position{{Offset: 4, Line: 1, Column: 5}, {Offset: 5, Line: 1, Column: 6}},
-			wantEnds: []Position{{Offset: 5, Line: 1, Column: 6}, {Offset: 5, Line: 1, Column: 6}},
+			wantEnds:   []Position{{Offset: 5, Line: 1, Column: 6}, {Offset: 5, Line: 1, Column: 6}},
 		},
 		{
-			name: "normal-payload-short-with-crlf",
-			source: []byte{128, 1, 0, 12, '\r', '\n', 'x'},
-			wantKinds: []Kind{Name, EOF},
-			wantTexts: []string{"x", ""},
+			name:       "normal-payload-short-with-crlf",
+			source:     []byte{128, 1, 0, 12, '\r', '\n', 'x'},
+			wantKinds:  []Kind{Name, EOF},
+			wantTexts:  []string{"x", ""},
 			wantStarts: []Position{{Offset: 6, Line: 2, Column: 1}, {Offset: 7, Line: 2, Column: 2}},
-			wantEnds: []Position{{Offset: 7, Line: 2, Column: 2}, {Offset: 7, Line: 2, Column: 2}},
+			wantEnds:   []Position{{Offset: 7, Line: 2, Column: 2}, {Offset: 7, Line: 2, Column: 2}},
 		},
 		{
-			name: "extended-payload-short-with-crlf",
-			source: []byte{128, 0, 0, 1, 0, 0, 0, 16, '\r', '\n', 'x'},
-			wantKinds: []Kind{Name, EOF},
-			wantTexts: []string{"x", ""},
+			name:       "extended-payload-short-with-crlf",
+			source:     []byte{128, 0, 0, 1, 0, 0, 0, 16, '\r', '\n', 'x'},
+			wantKinds:  []Kind{Name, EOF},
+			wantTexts:  []string{"x", ""},
 			wantStarts: []Position{{Offset: 10, Line: 2, Column: 1}, {Offset: 11, Line: 2, Column: 2}},
-			wantEnds: []Position{{Offset: 11, Line: 2, Column: 2}, {Offset: 11, Line: 2, Column: 2}},
+			wantEnds:   []Position{{Offset: 11, Line: 2, Column: 2}, {Offset: 11, Line: 2, Column: 2}},
 		},
 	}
 	for _, tt := range tests {
@@ -5795,7 +5932,6 @@ func TestLexBOSTruncationErrorsPreserveNextPosition(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexBOSArrayReferenceIntegerAndEmptyRangeBoundaries(t *testing.T) {
 	encodings := []struct {
@@ -6348,10 +6484,10 @@ func TestLexBOSExtendedTotalLengthPayloadBoundaries(t *testing.T) {
 
 func TestLexBOSExtendedLengthIntegerBoundariesRecover(t *testing.T) {
 	tests := []struct {
-		name       string
-		tokenType  byte
-		totalSize  uint32
-		wantError  string
+		name      string
+		tokenType byte
+		totalSize uint32
+		wantError string
 	}{
 		{name: "big-endian-zero", tokenType: 128, totalSize: 0, wantError: "sequence length is smaller than its header"},
 		{name: "little-endian-seven", tokenType: 129, totalSize: 7, wantError: "sequence length is smaller than its header"},
@@ -6620,33 +6756,33 @@ func TestLexBOSDecodeErrorsPreservePayloadForRecovery(t *testing.T) {
 
 func TestLexBinaryTruncationErrorsPreserveNextPosition(t *testing.T) {
 	tests := []struct {
-		name string
-		source []byte
+		name     string
+		source   []byte
 		wantKind Kind
 		wantNext Position
-		wantEnd Position
+		wantEnd  Position
 		wantText string
 	}{
 		{
-			name: "fixed-width-payload-remains-unconsumed-after-truncation",
-			source: []byte{132, '\r', '\n'},
+			name:     "fixed-width-payload-remains-unconsumed-after-truncation",
+			source:   []byte{132, '\r', '\n'},
 			wantKind: EOF,
 			wantNext: Position{Offset: 3, Line: 2, Column: 1},
-			wantEnd: Position{Offset: 3, Line: 2, Column: 1},
+			wantEnd:  Position{Offset: 3, Line: 2, Column: 1},
 		},
 		{
-			name: "long-string-length-header-consumed-before-truncated-payload",
-			source: []byte{143, '\r', '\n'},
+			name:     "long-string-length-header-consumed-before-truncated-payload",
+			source:   []byte{143, '\r', '\n'},
 			wantKind: EOF,
 			wantNext: Position{Offset: 3, Line: 2, Column: 1},
-			wantEnd: Position{Offset: 3, Line: 2, Column: 1},
+			wantEnd:  Position{Offset: 3, Line: 2, Column: 1},
 		},
 		{
-			name: "short-string-truncated-payload-prefix-remains-unconsumed",
-			source: []byte{142, 3, 'x', '\r'},
+			name:     "short-string-truncated-payload-prefix-remains-unconsumed",
+			source:   []byte{142, 3, 'x', '\r'},
 			wantKind: Name,
 			wantNext: Position{Offset: 2, Line: 1, Column: 3},
-			wantEnd: Position{Offset: 3, Line: 1, Column: 4},
+			wantEnd:  Position{Offset: 3, Line: 1, Column: 4},
 			wantText: "x",
 		},
 	}
@@ -6750,7 +6886,6 @@ func TestLexBinaryTokenErrorsLeaveDeterministicNextState(t *testing.T) {
 	}
 }
 
-
 // TestDecodeBinaryObjectSequenceFixedPointScaleMatrix covers every assigned
 // non-zero BOS fixed-point scale, both byte orders, and all real-format token
 // variants. Signed boundary mantissas ensure sign extension is preserved
@@ -6797,7 +6932,6 @@ func TestDecodeBinaryObjectSequenceFixedPointScaleMatrix(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexUnexpectedClosingDelimiterRecovery(t *testing.T) {
 	tests := []struct {
@@ -6846,7 +6980,6 @@ func TestLexUnexpectedClosingDelimiterRecovery(t *testing.T) {
 	}
 }
 
-
 func TestLexTruncatedOctalStringEscapesReachStableEOF(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -6889,7 +7022,6 @@ func TestLexTruncatedOctalStringEscapesReachStableEOF(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexStringEscapesEveryFollowingByte(t *testing.T) {
 	for value := 0; value < 256; value++ {
@@ -6944,7 +7076,6 @@ func TestLexStringEscapesEveryFollowingByte(t *testing.T) {
 	}
 }
 
-
 func TestKindStringCoversDeclaredAndUnknownKinds(t *testing.T) {
 	tests := []struct {
 		kind Kind
@@ -6981,7 +7112,6 @@ func TestKindStringCoversDeclaredAndUnknownKinds(t *testing.T) {
 	}
 }
 
-
 func TestLexerByteClassifiersCoverEveryByte(t *testing.T) {
 	whitespace := map[byte]bool{
 		0: true, '\t': true, '\n': true, '\f': true, '\r': true, ' ': true,
@@ -7003,7 +7133,6 @@ func TestLexerByteClassifiersCoverEveryByte(t *testing.T) {
 		}
 	}
 }
-
 
 func TestAdvanceOpaqueMatchesEverySegmentation(t *testing.T) {
 	var check func([]byte)
@@ -7088,7 +7217,6 @@ func TestAdvanceOpaqueBoundsAndNoOpCases(t *testing.T) {
 	nilLexer.advanceOpaque(math.MaxInt)
 }
 
-
 // TestLexBinaryTokensRejectEveryProperPrefix systematically checks every
 // truncation boundary of representative complete binary token encodings.
 func TestLexBinaryTokensRejectEveryProperPrefix(t *testing.T) {
@@ -7133,7 +7261,6 @@ func TestLexBinaryTokensRejectEveryProperPrefix(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountBoundaries(t *testing.T) {
 	encodings := []struct {
@@ -7257,7 +7384,6 @@ func TestLexBOSArrayReferenceExhaustiveSmallRangeMatrix(t *testing.T) {
 	}
 }
 
-
 func TestLexBOSStringAndNamePayloadRangeLayouts(t *testing.T) {
 	encodings := []struct {
 		name      string
@@ -7270,34 +7396,34 @@ func TestLexBOSStringAndNamePayloadRangeLayouts(t *testing.T) {
 		{name: "little-endian-native-real", tokenType: 131, little: true},
 	}
 	cases := []struct {
-		name    string
-		first   []byte
-		second  []byte
-		data    string
-		want    [2]string
+		name   string
+		first  []byte
+		second []byte
+		data   string
+		want   [2]string
 	}{
 		{
-			name: "partially-overlapping-ranges",
+			name:  "partially-overlapping-ranges",
 			first: bosObject(5, 4, 16, false), second: bosObject(5, 3, 18, false),
 			data: "abcde", want: [2]string{"abcd", "cde"},
 		},
 		{
-			name: "adjacent-ranges",
+			name:  "adjacent-ranges",
 			first: bosObject(5, 2, 16, false), second: bosObject(5, 3, 18, false),
 			data: "abcde", want: [2]string{"ab", "cde"},
 		},
 		{
-			name: "reverse-offset-order",
+			name:  "reverse-offset-order",
 			first: bosObject(5, 2, 19, false), second: bosObject(5, 3, 16, false),
 			data: "abcde", want: [2]string{"de", "abc"},
 		},
 		{
-			name: "gap-between-ranges",
+			name:  "gap-between-ranges",
 			first: bosObject(5, 1, 16, false), second: bosObject(5, 1, 20, false),
 			data: "aXYZb", want: [2]string{"a", "b"},
 		},
 		{
-			name: "mixed-name-and-string-ranges",
+			name:  "mixed-name-and-string-ranges",
 			first: bosObject(3, 3, 16, false), second: bosObject(5, 2, 19, false),
 			data: "foo!!", want: [2]string{"foo", "!!"},
 		},
@@ -7335,7 +7461,6 @@ func TestLexBOSStringAndNamePayloadRangeLayouts(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexBOSExtremeStringAndNameLengthBoundaries(t *testing.T) {
 	encodings := []struct {
@@ -7411,7 +7536,6 @@ func TestLexBOSExtremeStringAndNameLengthBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestLexBOSSystemNameResolverEmptySuccessAndFailureMatrix(t *testing.T) {
 	encodings := []struct {
 		name      string
@@ -7484,7 +7608,6 @@ func TestLexBOSSystemNameResolverEmptySuccessAndFailureMatrix(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexBOSRepeatedSystemNameResolutionIsPerObject(t *testing.T) {
 	encodings := []struct {
@@ -7613,7 +7736,6 @@ func TestLexBOSSystemNameResolverMissStopsLaterResolution(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexBinaryIntegerTruncatedPayloadCursor(t *testing.T) {
 	encodings := []struct {
@@ -8168,8 +8290,8 @@ func TestLexStandaloneBinaryRealIEEE754Boundaries(t *testing.T) {
 		{"native-endian", 140, func(dst []byte, bits uint32) { binary.NativeEndian.PutUint32(dst, bits) }},
 	}
 	patterns := []struct {
-		name string
-		bits uint32
+		name  string
+		bits  uint32
 		check func(float64) bool
 	}{
 		{"positive-zero", 0x00000000, func(v float64) bool { return v == 0 && !math.Signbit(v) }},
@@ -8234,8 +8356,8 @@ func TestLexBinaryObjectSequenceRealIEEE754BitPatterns(t *testing.T) {
 		{name: "little-header-native-real", typ: 131, little: true, native: true},
 	}
 	patterns := []struct {
-		name string
-		bits uint32
+		name  string
+		bits  uint32
 		check func(float64) bool
 	}{
 		{name: "positive-zero", bits: 0x00000000, check: func(v float64) bool { return v == 0 && !math.Signbit(v) }},
@@ -8286,8 +8408,8 @@ func TestLexBinaryObjectSequenceRealIEEE754BitPatterns(t *testing.T) {
 
 func TestLexHomogeneousNumberArrayRealIEEE754BitPatterns(t *testing.T) {
 	representations := []struct {
-		name string
-		code byte
+		name   string
+		code   byte
 		little bool
 		native bool
 	}{
@@ -8297,8 +8419,8 @@ func TestLexHomogeneousNumberArrayRealIEEE754BitPatterns(t *testing.T) {
 		{name: "little-header-native-real", code: 177, little: true, native: true},
 	}
 	patterns := []struct {
-		name string
-		bits uint32
+		name  string
+		bits  uint32
 		check func(float64) bool
 	}{
 		{name: "positive-zero", bits: 0x00000000, check: func(v float64) bool { return v == 0 && !math.Signbit(v) }},
@@ -8410,11 +8532,11 @@ func TestLexHomogeneousNumberArrayCountBoundaries(t *testing.T) {
 
 func TestLexHomogeneousNumberArraySignedIntegerRepresentationBoundaries(t *testing.T) {
 	representations := []struct {
-		name string
-		code byte
-		bits int
+		name   string
+		code   byte
+		bits   int
 		little bool
-		scale int
+		scale  int
 	}{
 		{name: "fixed32-be-scale0", code: 0, bits: 32},
 		{name: "fixed32-be-scale31", code: 31, bits: 32, scale: 31},
@@ -8480,28 +8602,28 @@ func TestLexHomogeneousNumberArraySignedIntegerRepresentationBoundaries(t *testi
 
 func TestLexHomogeneousArrayTruncationErrorPositionAndNextRecovery(t *testing.T) {
 	tests := []struct {
-		name string
-		source []byte
+		name           string
+		source         []byte
 		wantNextOffset int
 	}{
 		{
-			name: "truncated-array-header",
-			source: []byte{149, '4', '2'},
+			name:           "truncated-array-header",
+			source:         []byte{149, '4', '2'},
 			wantNextOffset: 1,
 		},
 		{
-			name: "no-payload-bytes",
-			source: []byte{149, 0, 0, 1, '4', '2'},
+			name:           "no-payload-bytes",
+			source:         []byte{149, 0, 0, 1, '4', '2'},
 			wantNextOffset: 4,
 		},
 		{
-			name: "partial-payload-bytes",
-			source: []byte{149, 0, 0, 1, ' ', '4', '2'},
+			name:           "partial-payload-bytes",
+			source:         []byte{149, 0, 0, 1, ' ', '4', '2'},
 			wantNextOffset: 4,
 		},
 		{
-			name: "partial-two-byte-elements",
-			source: []byte{149, 32, 0, 2, ' ', '4', '2'},
+			name:           "partial-two-byte-elements",
+			source:         []byte{149, 32, 0, 2, ' ', '4', '2'},
 			wantNextOffset: 4,
 		},
 	}
@@ -8545,8 +8667,8 @@ func TestLexHomogeneousArrayTruncationErrorPositionAndNextRecovery(t *testing.T)
 
 func TestLexBinaryObjectSequenceTruncationRecovery(t *testing.T) {
 	tests := []struct {
-		name string
-		source []byte
+		name       string
+		source     []byte
 		wantOffset int
 	}{
 		{"big-endian-short-normal-header", []byte{128, '4', '2'}, 1},
@@ -8596,9 +8718,9 @@ func TestLexBinaryObjectSequenceTruncationRecovery(t *testing.T) {
 
 func TestLexBinaryObjectSequenceMalformedRecordRecoveryAcrossEncodings(t *testing.T) {
 	for _, encoding := range []struct {
-		name string
+		name      string
 		tokenType byte
-		little bool
+		little    bool
 	}{
 		{"big-endian", 128, false},
 		{"little-endian", 129, true},
@@ -8653,9 +8775,9 @@ func TestLexBinaryObjectSequenceMalformedRecordRecoveryAcrossEncodings(t *testin
 
 func TestLexBinaryObjectSequenceOverlappingCharacterDataBoundaries(t *testing.T) {
 	for _, encoding := range []struct {
-		name string
+		name      string
 		tokenType byte
-		little bool
+		little    bool
 	}{
 		{"big-endian", 128, false},
 		{"little-endian", 129, true},
@@ -8698,9 +8820,9 @@ func TestLexBinaryObjectSequenceOverlappingCharacterDataBoundaries(t *testing.T)
 
 func TestLexBinaryObjectSequenceSharedArrayReferenceBoundary(t *testing.T) {
 	for _, encoding := range []struct {
-		name string
+		name      string
 		tokenType byte
-		little bool
+		little    bool
 	}{
 		{"big-endian", 128, false},
 		{"little-endian", 129, true},
@@ -8742,7 +8864,6 @@ func TestLexBinaryObjectSequenceSharedArrayReferenceBoundary(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexBinaryObjectSequenceRecursiveOverlappingArrayReferences(t *testing.T) {
 	for _, encoding := range []struct {
@@ -8793,7 +8914,6 @@ func TestLexBinaryObjectSequenceRecursiveOverlappingArrayReferences(t *testing.T
 		})
 	}
 }
-
 
 func TestLexBinaryObjectSequenceArrayReferenceValidationBoundaries(t *testing.T) {
 	for _, encoding := range []struct {
@@ -8851,7 +8971,6 @@ func TestLexBinaryObjectSequenceArrayReferenceValidationBoundaries(t *testing.T)
 		})
 	}
 }
-
 
 func TestLexBinaryObjectSequenceSharedCharacterDataRanges(t *testing.T) {
 	for _, encoding := range []struct {
@@ -8930,7 +9049,6 @@ func TestLexBinaryObjectSequenceSharedCharacterDataRanges(t *testing.T) {
 	}
 }
 
-
 func TestLexBinaryObjectSequenceExtendedHeaderAcrossEncodings(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
@@ -9003,7 +9121,6 @@ func TestLexBinaryObjectSequenceExtendedHeaderAcrossEncodings(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexBinaryObjectSequenceTruncatedHeaderBoundaries(t *testing.T) {
 	assertBOSLexError := func(t *testing.T, source []byte, want string) {
@@ -9108,7 +9225,6 @@ func TestLexBinaryObjectSequenceTruncatedPayloadBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
@@ -9159,7 +9275,6 @@ func TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings(t *testi
 	}
 }
 
-
 func TestLexBinaryObjectSequenceValidMixedObjectTypes(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
@@ -9173,14 +9288,14 @@ func TestLexBinaryObjectSequenceValidMixedObjectTypes(t *testing.T) {
 	} {
 		t.Run(encoding.name, func(t *testing.T) {
 			records := [][]byte{
-				bosObject(0, 0, 0, encoding.little),             // null
-				bosObject(1, 0, 42, encoding.little),            // integer
-				bosObject(2, 1, 6, encoding.little),             // fixed-point real: 3
-				bosObject(3, 0xffff, 7, encoding.little),        // system name
-				bosObject(4, 0, 1, encoding.little),             // true
-				bosObject(5, 0, 0xffffffff, encoding.little),    // empty string
-				bosObject(9, 0, 0xffffffff, encoding.little),    // empty array
-				bosObject(10, 0, 0, encoding.little),            // mark
+				bosObject(0, 0, 0, encoding.little),          // null
+				bosObject(1, 0, 42, encoding.little),         // integer
+				bosObject(2, 1, 6, encoding.little),          // fixed-point real: 3
+				bosObject(3, 0xffff, 7, encoding.little),     // system name
+				bosObject(4, 0, 1, encoding.little),          // true
+				bosObject(5, 0, 0xffffffff, encoding.little), // empty string
+				bosObject(9, 0, 0xffffffff, encoding.little), // empty array
+				bosObject(10, 0, 0, encoding.little),         // mark
 			}
 			payload := make([]byte, 0, len(records)*8)
 			for _, record := range records {
@@ -9220,9 +9335,9 @@ func TestLexBinaryObjectSequenceRejectsInvalidObjectFields(t *testing.T) {
 	} {
 		t.Run(encoding.name, func(t *testing.T) {
 			tests := []struct {
-				name string
+				name   string
 				record []byte
-				want string
+				want   string
 			}{
 				{"null-nonzero-length", bosObject(0, 1, 0, encoding.little), "non-zero unused null fields"},
 				{"null-nonzero-value", bosObject(0, 0, 1, encoding.little), "non-zero unused null fields"},
@@ -9292,7 +9407,6 @@ func (r testSystemNameResolver) ResolveSystemName(index uint32) (string, bool) {
 	name, ok := r.names[index]
 	return name, ok
 }
-
 
 func TestLexBinaryObjectSequenceArrayReferenceGraph(t *testing.T) {
 	for _, encoding := range []struct {
@@ -9439,7 +9553,6 @@ func TestLexBinaryObjectSequenceArrayReferenceCannotEnterStringData(t *testing.T
 	}
 }
 
-
 func TestLexBinaryObjectSequenceSharedAndOverlappingCharacterData(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
@@ -9548,7 +9661,6 @@ func TestLexBinaryObjectSequenceCharacterDataRegionBoundaries(t *testing.T) {
 	}
 }
 
-
 func TestLexBinaryObjectSequenceCharacterDataExtremeFields(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
@@ -9645,7 +9757,6 @@ func TestLexBinaryObjectSequenceCharacterDataExtremeFields(t *testing.T) {
 	}
 }
 
-
 func TestLexBinaryObjectSequenceMixedArrayAndCharacterDataGraph(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
@@ -9658,7 +9769,7 @@ func TestLexBinaryObjectSequenceMixedArrayAndCharacterDataGraph(t *testing.T) {
 		{"little-endian-native-real", 131, true},
 	} {
 		t.Run(encoding.name, func(t *testing.T) {
-			payload := bosObject(9, 2, 16, encoding.little) // records 2 and 3
+			payload := bosObject(9, 2, 16, encoding.little)                    // records 2 and 3
 			payload = append(payload, bosObject(5, 3, 40, encoding.little)...) // shared text
 			payload = append(payload, bosObject(9, 1, 32, encoding.little)...) // record 4
 			payload = append(payload, bosObject(3, 3, 40, encoding.little)...) // same text
@@ -9738,7 +9849,6 @@ func TestLexBinaryObjectSequenceValidatesUnreachableMixedRecords(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexBinaryObjectSequenceArrayReferenceTargetInvariants(t *testing.T) {
 	for _, encoding := range []struct {
@@ -9825,7 +9935,6 @@ func TestLexBinaryObjectSequenceArrayReferenceTargetInvariants(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexBinaryObjectSequenceHeaderLengthAndCursorBoundaries(t *testing.T) {
 	encodings := []struct {
@@ -9973,7 +10082,6 @@ func TestLexBinaryObjectSequenceHeaderLengthAndCursorBoundaries(t *testing.T) {
 	}
 }
 
-
 // TestLexBinaryObjectSequenceCRLFBoundaryPositions verifies opaque BOS payload
 // accounting when CRLF is split at the sequence boundary or contained entirely
 // inside the payload. Both cases must count as one source line ending.
@@ -10068,7 +10176,6 @@ func TestLexBinaryObjectSequenceCRLFBoundaryPositions(t *testing.T) {
 		})
 	}
 }
-
 
 // TestLexBinaryObjectSequenceExtendedHeaderCRLFBoundaryPositions verifies
 // source line accounting for CRLF at and within extended BOS payload boundaries.
@@ -10286,8 +10393,8 @@ func TestLexerErrorRecoveryAndEOFState(t *testing.T) {
 func TestLexerLineEndingPositionInvariants(t *testing.T) {
 	t.Run("standalone separators", func(t *testing.T) {
 		tests := []struct {
-			name       string
-			source     string
+			name        string
+			source      string
 			secondStart Position
 			secondEnd   Position
 		}{
@@ -10313,10 +10420,10 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 
 	t.Run("comment terminators", func(t *testing.T) {
 		tests := []struct {
-			name  string
+			name   string
 			source string
-			want  Position
-			end   Position
+			want   Position
+			end    Position
 		}{
 			{name: "CR", source: "%x\\r7", want: Position{Offset: 3, Line: 2, Column: 1}, end: Position{Offset: 4, Line: 2, Column: 2}},
 			{name: "LF", source: "%x\\n7", want: Position{Offset: 3, Line: 2, Column: 1}, end: Position{Offset: 4, Line: 2, Column: 2}},
@@ -10338,10 +10445,10 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 
 	t.Run("literal string line endings", func(t *testing.T) {
 		tests := []struct {
-			name       string
-			source     string
-			value      string
-			stringEnd  Position
+			name        string
+			source      string
+			value       string
+			stringEnd   Position
 			numberStart Position
 		}{
 			{name: "CR", source: "(a\\rb) 7", value: "a\\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
@@ -10546,9 +10653,9 @@ func TestLexBOSObjectExecutableAttributeMatrix(t *testing.T) {
 		t.Run(encoding.name, func(t *testing.T) {
 			var payload []byte
 			type expectedObject struct {
-				kind      byte
+				kind       byte
 				executable bool
-				value     any
+				value      any
 			}
 			var expected []expectedObject
 
@@ -11080,8 +11187,6 @@ func TestLexBOSValidCharacterDataIntervalMatrix(t *testing.T) {
 	}
 }
 
-
-
 func TestLexBOSEmptyArrayObjectSequenceHeaderBoundaries(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
@@ -11167,7 +11272,6 @@ func TestLexBOSEmptyArrayObjectSequenceHeaderBoundaries(t *testing.T) {
 	}
 }
 
-
 func FuzzBOSReferenceFieldsDoNotPanic(f *testing.F) {
 	// Seeds cover valid references, empty values with ignored offsets,
 	// out-of-range character data, unaligned arrays, and record overlap.
@@ -11225,7 +11329,6 @@ func FuzzBOSReferenceFieldsDoNotPanic(f *testing.F) {
 		}
 	})
 }
-
 
 func FuzzBOSPublicAPIsHaveConsistentResults(f *testing.F) {
 	for _, seed := range [][]byte{
@@ -11315,7 +11418,6 @@ func FuzzBOSPublicAPIsHaveConsistentResults(f *testing.F) {
 	})
 }
 
-
 func FuzzLexerForwardProgressAndCursorInvariants(f *testing.F) {
 	for _, seed := range [][]byte{
 		{},
@@ -11399,7 +11501,6 @@ func FuzzLexerForwardProgressAndCursorInvariants(f *testing.F) {
 	})
 }
 
-
 // TestLexEveryRadixDigitBoundary checks the complete supported radix domain.
 // Each base accepts its highest legal digit and rejects the first digit beyond
 // that base, including the case-insensitive alphabetic digit range.
@@ -11455,7 +11556,6 @@ func TestLexEveryRadixDigitBoundary(t *testing.T) {
 	}
 }
 
-
 // TestLexEveryLegalRadixDigitValue verifies each digit value in every supported
 // base, including uppercase alphabetic spellings and positional accumulation.
 func TestLexEveryLegalRadixDigitValue(t *testing.T) {
@@ -11496,7 +11596,6 @@ func TestLexEveryLegalRadixDigitValue(t *testing.T) {
 		}
 	}
 }
-
 
 func TestLexPromotedDecimalIntegerFloat64RoundingBoundaries(t *testing.T) {
 	tests := []struct {
@@ -11540,7 +11639,6 @@ func TestLexPromotedDecimalIntegerFloat64RoundingBoundaries(t *testing.T) {
 		})
 	}
 }
-
 
 func TestLexDecimalExponentPaddingAndRangeBoundaries(t *testing.T) {
 	tests := []struct {
@@ -11602,7 +11700,6 @@ func TestLexDecimalExponentOverflowAndMalformedClassification(t *testing.T) {
 	}
 }
 
-
 // TestLexDecimalExponentTokenSpansAcrossSeparators pins down source positions
 // for exponent-form reals separated by comments, tabs, CRLF, and LF.
 func TestLexDecimalExponentTokenSpansAcrossSeparators(t *testing.T) {
@@ -11659,7 +11756,6 @@ func TestLexDecimalExponentTokenSpansAcrossSeparators(t *testing.T) {
 		t.Fatalf("EOF token = %#v, want stable EOF at %+v", eof, wantEOF)
 	}
 }
-
 
 // FuzzLexerAdvanceOpaqueCRLFBoundarySplits verifies that consuming an opaque
 // payload in two chunks produces the same physical source position as one
@@ -11723,7 +11819,6 @@ func FuzzLexerAdvanceOpaqueCRLFBoundarySplits(f *testing.F) {
 		}
 	})
 }
-
 
 // FuzzLexerBinaryTokenTruncationAndBounds exercises every binary token
 // introducer against every prefix of an arbitrary payload. Truncation must
@@ -11792,7 +11887,6 @@ func FuzzLexerBinaryTokenTruncationAndBounds(f *testing.F) {
 	})
 }
 
-
 // FuzzDecodeBinaryObjectSequenceBounds feeds arbitrary BOS object-record and
 // string-area bytes through the decoder and validates all successful graph
 // references. The bounded payload keeps the target fast while exercising
@@ -11856,7 +11950,6 @@ func FuzzDecodeBinaryObjectSequenceBounds(f *testing.F) {
 		}
 	})
 }
-
 
 // FuzzBOSSystemNameIndexResolution verifies that BOS system-name indices stay
 // unsigned and lossless, and that resolver outcomes preserve name semantics.
@@ -11936,7 +12029,6 @@ func FuzzBOSSystemNameIndexResolution(f *testing.F) {
 	})
 }
 
-
 // FuzzBOSStringAreaReferenceBoundaries exercises shared, overlapping, empty,
 // aligned, and out-of-range BOS string/name references without copying the
 // referenced bytes into the object-record area.
@@ -11985,7 +12077,7 @@ func FuzzBOSStringAreaReferenceBoundaries(f *testing.F) {
 				t.Fatalf("decoder accepted out-of-bounds range offset=%d length=%d payload=%d",
 					offset, length, len(payload))
 			}
-			want := string(payload[int(offset):int(offset)+int(length)])
+			want := string(payload[int(offset) : int(offset)+int(length)])
 			got, ok := sequence.Objects[index].Value.(string)
 			if !ok {
 				t.Fatalf("object %d value type = %T, want string", index, sequence.Objects[index].Value)
@@ -11998,7 +12090,6 @@ func FuzzBOSStringAreaReferenceBoundaries(f *testing.F) {
 		check(1, offsetB, lengthB)
 	})
 }
-
 
 // FuzzBOSArrayReferenceGraphBoundaries checks that self-referential, cyclic,
 // nested, and shared BOS array ranges remain flat references into the object
@@ -12029,7 +12120,9 @@ func FuzzBOSArrayReferenceGraphBoundaries(f *testing.F) {
 		}
 		if sequence == nil || len(sequence.Objects) != 4 {
 			t.Fatalf("successful decode returned sequence with %d objects", func() int {
-				if sequence == nil { return 0 }
+				if sequence == nil {
+					return 0
+				}
 				return len(sequence.Objects)
 			}())
 		}
@@ -12069,7 +12162,6 @@ func FuzzBOSArrayReferenceGraphBoundaries(f *testing.F) {
 		}
 	})
 }
-
 
 // FuzzBOSScalarObjectFieldInvariants exercises reserved-field rules and
 // numeric decoding for the scalar BOS object types.
@@ -12173,7 +12265,6 @@ func FuzzBOSScalarObjectFieldInvariants(f *testing.F) {
 	})
 }
 
-
 // FuzzBOSUndefinedObjectTypeCodes verifies that reserved BOS object type
 // codes are rejected regardless of executable metadata or numeric fields.
 func FuzzBOSUndefinedObjectTypeCodes(f *testing.F) {
@@ -12204,7 +12295,6 @@ func FuzzBOSUndefinedObjectTypeCodes(f *testing.F) {
 		}
 	})
 }
-
 
 // FuzzBOSNameAndStringReferenceBoundaries exercises ordinary byte references,
 // empty strings, and the reserved system-name index encoding.
@@ -12289,7 +12379,6 @@ func FuzzBOSNameAndStringReferenceBoundaries(f *testing.F) {
 	})
 }
 
-
 // FuzzBOSObjectAndStringDataRegionBoundaries checks that BOS string data
 // offsets delimit complete object records and that accepted references stay
 // within the source payload.
@@ -12368,7 +12457,6 @@ func FuzzBOSObjectAndStringDataRegionBoundaries(f *testing.F) {
 		checkString(3, offsetC, lengthC)
 	})
 }
-
 
 // FuzzBOSSequenceHeaderAndPayloadFraming validates ordinary/extended BOS
 // headers, declared payload boundaries, and preservation of trailing source.
@@ -12464,7 +12552,6 @@ func FuzzBOSSequenceHeaderAndPayloadFraming(f *testing.F) {
 		}
 	})
 }
-
 
 // FuzzBOSOpaquePayloadLineEndingContinuity checks CR/LF accounting across
 // opaque BOS payload boundaries and subsequent ordinary PostScript tokens.

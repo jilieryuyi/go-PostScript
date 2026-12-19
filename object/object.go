@@ -78,10 +78,10 @@ type Object struct {
 	// Identity is a stable token for composite objects whose representation is
 	// otherwise an inline child slice (notably procedures, including empty ones).
 	// Copying an Object preserves this token.
-	Identity   *Identity
-	Children   []Object
-	Start      lexer.Position
-	End        lexer.Position
+	Identity *Identity
+	Children []Object
+	Start    lexer.Position
+	End      lexer.Position
 }
 
 // Identity distinguishes composite objects that do not have a pointer-backed

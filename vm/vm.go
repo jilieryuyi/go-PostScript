@@ -9,10 +9,10 @@ import (
 )
 
 var (
-	ErrStackUnderflow = errors.New("vm: stack underflow")
-	ErrStackOverflow  = errors.New("vm: stack overflow")
-	ErrExecutionLimit = errors.New("vm: execution budget exhausted")
-	ErrEmptyDictStack = errors.New("vm: dictionary stack is empty")
+	ErrStackUnderflow     = errors.New("vm: stack underflow")
+	ErrStackOverflow      = errors.New("vm: stack overflow")
+	ErrExecutionLimit     = errors.New("vm: execution budget exhausted")
+	ErrEmptyDictStack     = errors.New("vm: dictionary stack is empty")
 	ErrDictStackUnderflow = errors.New("vm: dictionary stack underflow")
 )
 
@@ -31,26 +31,38 @@ func NewOperandStack(limit int) (*OperandStack, error) {
 }
 
 func (s *OperandStack) Len() int {
-	if s == nil { return 0 }
+	if s == nil {
+		return 0
+	}
 	return len(s.values)
 }
 
 func (s *OperandStack) Limit() int {
-	if s == nil { return 0 }
+	if s == nil {
+		return 0
+	}
 	return s.limit
 }
 
 func (s *OperandStack) Push(value object.Object) error {
-	if s == nil { return fmt.Errorf("vm: nil operand stack") }
-	if len(s.values) >= s.limit { return ErrStackOverflow }
+	if s == nil {
+		return fmt.Errorf("vm: nil operand stack")
+	}
+	if len(s.values) >= s.limit {
+		return ErrStackOverflow
+	}
 	s.values = append(s.values, value)
 	return nil
 }
 
 func (s *OperandStack) Pop() (object.Object, error) {
-	if s == nil { return object.Object{}, fmt.Errorf("vm: nil operand stack") }
-	if len(s.values) == 0 { return object.Object{}, ErrStackUnderflow }
-	last := len(s.values)-1
+	if s == nil {
+		return object.Object{}, fmt.Errorf("vm: nil operand stack")
+	}
+	if len(s.values) == 0 {
+		return object.Object{}, ErrStackUnderflow
+	}
+	last := len(s.values) - 1
 	value := s.values[last]
 	s.values[last] = object.Object{}
 	s.values = s.values[:last]
@@ -59,21 +71,33 @@ func (s *OperandStack) Pop() (object.Object, error) {
 
 // Peek returns the item depth positions below the top (depth 0 is the top).
 func (s *OperandStack) Peek(depth int) (object.Object, error) {
-	if s == nil { return object.Object{}, fmt.Errorf("vm: nil operand stack") }
-	if depth < 0 || depth >= len(s.values) { return object.Object{}, ErrStackUnderflow }
+	if s == nil {
+		return object.Object{}, fmt.Errorf("vm: nil operand stack")
+	}
+	if depth < 0 || depth >= len(s.values) {
+		return object.Object{}, ErrStackUnderflow
+	}
 	return s.values[len(s.values)-1-depth], nil
 }
 
 // At returns an item by bottom-based index.
 func (s *OperandStack) At(index int) (object.Object, error) {
-	if s == nil { return object.Object{}, fmt.Errorf("vm: nil operand stack") }
-	if index < 0 || index >= len(s.values) { return object.Object{}, ErrStackUnderflow }
+	if s == nil {
+		return object.Object{}, fmt.Errorf("vm: nil operand stack")
+	}
+	if index < 0 || index >= len(s.values) {
+		return object.Object{}, ErrStackUnderflow
+	}
 	return s.values[index], nil
 }
 
 func (s *OperandStack) Clear() {
-	if s == nil { return }
-	for i := range s.values { s.values[i] = object.Object{} }
+	if s == nil {
+		return
+	}
+	for i := range s.values {
+		s.values[i] = object.Object{}
+	}
 	s.values = s.values[:0]
 }
 
@@ -84,27 +108,41 @@ type DictionaryStack struct {
 }
 
 func NewDictionaryStack(limit int) (*DictionaryStack, error) {
-	if limit < 0 { return nil, fmt.Errorf("vm: negative dictionary stack limit %d", limit) }
+	if limit < 0 {
+		return nil, fmt.Errorf("vm: negative dictionary stack limit %d", limit)
+	}
 	return &DictionaryStack{values: make([]*object.Dictionary, 0, limit), limit: limit}, nil
 }
 
 func (s *DictionaryStack) Len() int {
-	if s == nil { return 0 }
+	if s == nil {
+		return 0
+	}
 	return len(s.values)
 }
 
 func (s *DictionaryStack) Push(dictionary *object.Dictionary) error {
-	if s == nil { return fmt.Errorf("vm: nil dictionary stack") }
-	if dictionary == nil { return fmt.Errorf("vm: cannot push nil dictionary") }
-	if len(s.values) >= s.limit { return ErrStackOverflow }
+	if s == nil {
+		return fmt.Errorf("vm: nil dictionary stack")
+	}
+	if dictionary == nil {
+		return fmt.Errorf("vm: cannot push nil dictionary")
+	}
+	if len(s.values) >= s.limit {
+		return ErrStackOverflow
+	}
 	s.values = append(s.values, dictionary)
 	return nil
 }
 
 func (s *DictionaryStack) Pop() (*object.Dictionary, error) {
-	if s == nil { return nil, fmt.Errorf("vm: nil dictionary stack") }
-	if len(s.values) == 0 { return nil, ErrEmptyDictStack }
-	last := len(s.values)-1
+	if s == nil {
+		return nil, fmt.Errorf("vm: nil dictionary stack")
+	}
+	if len(s.values) == 0 {
+		return nil, ErrEmptyDictStack
+	}
+	last := len(s.values) - 1
 	dictionary := s.values[last]
 	if dictionary == nil {
 		return nil, fmt.Errorf("vm: dictionary stack contains nil dictionary at index %d", last)
@@ -115,7 +153,9 @@ func (s *DictionaryStack) Pop() (*object.Dictionary, error) {
 }
 
 func (s *DictionaryStack) Current() (*object.Dictionary, error) {
-	if s == nil || len(s.values) == 0 { return nil, ErrEmptyDictStack }
+	if s == nil || len(s.values) == 0 {
+		return nil, ErrEmptyDictStack
+	}
 	current := s.values[len(s.values)-1]
 	if current == nil {
 		return nil, fmt.Errorf("vm: dictionary stack contains nil dictionary at index %d", len(s.values)-1)
@@ -138,22 +178,34 @@ func (s *DictionaryStack) validateEntries() error {
 }
 
 func (s *DictionaryStack) Lookup(name object.Object) (object.Object, bool, error) {
-	if err := s.validateEntries(); err != nil { return object.Object{}, false, err }
-	for i := len(s.values)-1; i >= 0; i-- {
+	if err := s.validateEntries(); err != nil {
+		return object.Object{}, false, err
+	}
+	for i := len(s.values) - 1; i >= 0; i-- {
 		value, found, err := s.values[i].Get(name)
-		if err != nil { return object.Object{}, false, err }
-		if found { return value, true, nil }
+		if err != nil {
+			return object.Object{}, false, err
+		}
+		if found {
+			return value, true, nil
+		}
 	}
 	return object.Object{}, false, nil
 }
 
 // Find returns the nearest dictionary containing name, searching from top to bottom.
 func (s *DictionaryStack) Find(name object.Object) (*object.Dictionary, bool, error) {
-	if err := s.validateEntries(); err != nil { return nil, false, err }
-	for i := len(s.values)-1; i >= 0; i-- {
+	if err := s.validateEntries(); err != nil {
+		return nil, false, err
+	}
+	for i := len(s.values) - 1; i >= 0; i-- {
 		_, found, err := s.values[i].Get(name)
-		if err != nil { return nil, false, err }
-		if found { return s.values[i], true, nil }
+		if err != nil {
+			return nil, false, err
+		}
+		if found {
+			return s.values[i], true, nil
+		}
 	}
 	return nil, false, nil
 }
@@ -183,43 +235,54 @@ func (g *executionGuard) isActive() bool {
 
 // ExecutionContext owns the mutable state of one interpreter execution.
 type ExecutionContext struct {
-	OperandStack    *OperandStack
-	DictionaryStack *DictionaryStack
-	ExecutionStack  *ExecutionStack
+	OperandStack     *OperandStack
+	DictionaryStack  *DictionaryStack
+	ExecutionStack   *ExecutionStack
 	SystemDictionary *object.Dictionary
-	UserDictionary *object.Dictionary
-	budget          uint64
-	steps           uint64
-	executionGuard  *executionGuard
-	identity        *executionContextIdentity
+	UserDictionary   *object.Dictionary
+	budget           uint64
+	steps            uint64
+	executionGuard   *executionGuard
+	identity         *executionContextIdentity
 }
 
 func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*ExecutionContext, error) {
 	operands, err := NewOperandStack(operandLimit)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	dictionaries, err := NewDictionaryStack(dictionaryLimit)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget, executionGuard: &executionGuard{}, identity: &executionContextIdentity{}}, nil
 }
 
 func (c *ExecutionContext) Steps() uint64 {
-	if c == nil { return 0 }
+	if c == nil {
+		return 0
+	}
 	return c.steps
 }
 
 func (c *ExecutionContext) RemainingBudget() uint64 {
-	if c == nil || c.steps >= c.budget { return 0 }
-	return c.budget-c.steps
+	if c == nil || c.steps >= c.budget {
+		return 0
+	}
+	return c.budget - c.steps
 }
 
 // Tick accounts for one unit of interpreter work.
 func (c *ExecutionContext) Tick() error {
-	if c == nil { return fmt.Errorf("vm: nil execution context") }
-	if c.steps >= c.budget { return ErrExecutionLimit }
+	if c == nil {
+		return fmt.Errorf("vm: nil execution context")
+	}
+	if c.steps >= c.budget {
+		return ErrExecutionLimit
+	}
 	c.steps++
 	return nil
 }
-
 
 // permanentDictionaryDepth validates the interpreter's permanent dictionary
 // metadata and returns the number of protected base entries. An uninitialized
@@ -254,7 +317,9 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
 		return fmt.Errorf("vm: incomplete execution context")
 	}
-	if operators == nil { return fmt.Errorf("vm: nil operator registry") }
+	if operators == nil {
+		return fmt.Errorf("vm: nil operator registry")
+	}
 	if c.SystemDictionary != nil || c.UserDictionary != nil {
 		return fmt.Errorf("vm: dictionaries already initialized")
 	}
@@ -266,15 +331,23 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 	}
 	names := operators.Names()
 	system, err := object.NewDictionary(len(names))
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	user, err := object.NewDictionary(1024)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	for _, name := range names {
 		key := object.Object{Kind: object.LiteralNameKind, Value: name}
 		value := object.Object{Kind: object.OperatorKind, Value: name}
-		if err := system.Put(key, value); err != nil { return err }
+		if err := system.Put(key, value); err != nil {
+			return err
+		}
 	}
-	if err := c.DictionaryStack.Push(system); err != nil { return err }
+	if err := c.DictionaryStack.Push(system); err != nil {
+		return err
+	}
 	if err := c.DictionaryStack.Push(user); err != nil {
 		_, _ = c.DictionaryStack.Pop()
 		return err

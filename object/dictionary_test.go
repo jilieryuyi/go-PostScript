@@ -61,15 +61,15 @@ func TestDictionaryFloatingPointKeys(t *testing.T) {
 
 	t.Run("exact integer and real keys are equivalent", func(t *testing.T) {
 		tests := []struct {
-			name string
+			name    string
 			integer int64
-			real float64
+			real    float64
 		}{
 			{name: "zero", integer: 0, real: 0},
 			{name: "negative integer", integer: -42, real: -42},
-			{name: "largest consecutive integer", integer: 1<<53, real: float64(1 << 53)},
+			{name: "largest consecutive integer", integer: 1 << 53, real: float64(1 << 53)},
 			{name: "minimum int64", integer: math.MinInt64, real: -0x1p63},
-			{name: "largest exactly representable int64 below limit", integer: 1<<62, real: float64(1 << 62)},
+			{name: "largest exactly representable int64 below limit", integer: 1 << 62, real: float64(1 << 62)},
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
@@ -93,9 +93,9 @@ func TestDictionaryFloatingPointKeys(t *testing.T) {
 
 	t.Run("fractional and rounded large reals do not alias integers", func(t *testing.T) {
 		tests := []struct {
-			name string
+			name    string
 			integer int64
-			real float64
+			real    float64
 		}{
 			{name: "fractional", integer: 1, real: 1.5},
 			{name: "float rounding above 2^53", integer: 1<<53 + 1, real: float64(1 << 53)},
@@ -145,10 +145,10 @@ func TestDictionaryFloatingPointKeys(t *testing.T) {
 
 func TestEqualIntegerAndRealDoesNotRoundInt64(t *testing.T) {
 	tests := []struct {
-		name string
+		name    string
 		integer int64
-		real float64
-		want bool
+		real    float64
+		want    bool
 	}{
 		{name: "exact small value", integer: 17, real: 17, want: true},
 		{name: "exact negative value", integer: -17, real: -17, want: true},
@@ -169,25 +169,40 @@ func TestEqualIntegerAndRealDoesNotRoundInt64(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCopyFromSemantics(t *testing.T) {
 	t.Run("overwrites source keys and retains destination-only keys", func(t *testing.T) {
 		destination, _ := NewDictionary(4)
 		source, _ := NewDictionary(2)
-		if err := destination.Put(integerKey(1), Object{Kind: BooleanKind, Value: false}); err != nil { t.Fatal(err) }
-		if err := destination.Put(integerKey(2), Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
-		if err := source.Put(integerKey(1), Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
-		if err := source.Put(integerKey(3), Object{Kind: BooleanKind, Value: false}); err != nil { t.Fatal(err) }
+		if err := destination.Put(integerKey(1), Object{Kind: BooleanKind, Value: false}); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.Put(integerKey(2), Object{Kind: BooleanKind, Value: true}); err != nil {
+			t.Fatal(err)
+		}
+		if err := source.Put(integerKey(1), Object{Kind: BooleanKind, Value: true}); err != nil {
+			t.Fatal(err)
+		}
+		if err := source.Put(integerKey(3), Object{Kind: BooleanKind, Value: false}); err != nil {
+			t.Fatal(err)
+		}
 
-		if err := destination.CopyFrom(source); err != nil { t.Fatal(err) }
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatal(err)
+		}
 		entries := destination.Entries()
-		if len(entries) != 3 { t.Fatalf("entry count = %d, want 3", len(entries)) }
+		if len(entries) != 3 {
+			t.Fatalf("entry count = %d, want 3", len(entries))
+		}
 		wantKeys := []int64{1, 2, 3}
 		for i, want := range wantKeys {
-			if got := entries[i].Key.Value; got != want { t.Fatalf("entry %d key = %v, want %d", i, got, want) }
+			if got := entries[i].Key.Value; got != want {
+				t.Fatalf("entry %d key = %v, want %d", i, got, want)
+			}
 		}
 		got, ok, err := destination.Get(integerKey(1))
-		if err != nil || !ok || got.Value != true { t.Fatalf("overwritten key = (%#v, %v, %v), want true", got, ok, err) }
+		if err != nil || !ok || got.Value != true {
+			t.Fatalf("overwritten key = (%#v, %v, %v), want true", got, ok, err)
+		}
 	})
 
 	t.Run("capacity failure leaves destination unchanged", func(t *testing.T) {
@@ -203,7 +218,9 @@ func TestDictionaryCopyFromSemantics(t *testing.T) {
 			t.Fatal("CopyFrom succeeded despite insufficient capacity")
 		}
 		after := destination.Entries()
-		if len(after) != len(before) { t.Fatalf("entry count changed from %d to %d", len(before), len(after)) }
+		if len(after) != len(before) {
+			t.Fatalf("entry count changed from %d to %d", len(before), len(after))
+		}
 		for i := range before {
 			if before[i].Key.Kind != after[i].Key.Kind || before[i].Key.Value != after[i].Key.Value ||
 				before[i].Value.Kind != after[i].Value.Kind || before[i].Value.Value != after[i].Value.Value {
@@ -216,10 +233,16 @@ func TestDictionaryCopyFromSemantics(t *testing.T) {
 		source, _ := NewDictionary(1)
 		destination, _ := NewDictionary(1)
 		_ = source.Put(integerKey(1), integerKey(9))
-		if err := source.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-		if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom(read-only source): %v", err) }
+		if err := source.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom(read-only source): %v", err)
+		}
 		got, ok, err := destination.Get(integerKey(1))
-		if err != nil || !ok || got.Value != int64(9) { t.Fatalf("copied value = (%#v, %v, %v), want 9", got, ok, err) }
+		if err != nil || !ok || got.Value != int64(9) {
+			t.Fatalf("copied value = (%#v, %v, %v), want 9", got, ok, err)
+		}
 	})
 
 	t.Run("execute-only source is not readable", func(t *testing.T) {
@@ -228,22 +251,32 @@ func TestDictionaryCopyFromSemantics(t *testing.T) {
 		_ = source.Put(integerKey(1), integerKey(9))
 		_ = source.SetAccess(ExecuteOnly)
 		before := destination.Entries()
-		if err := destination.CopyFrom(source); err == nil { t.Fatal("CopyFrom(execute-only source) succeeded") }
-		if len(destination.Entries()) != len(before) { t.Fatal("destination mutated after rejected source") }
+		if err := destination.CopyFrom(source); err == nil {
+			t.Fatal("CopyFrom(execute-only source) succeeded")
+		}
+		if len(destination.Entries()) != len(before) {
+			t.Fatal("destination mutated after rejected source")
+		}
 	})
 
 	t.Run("self copy is harmless while writable", func(t *testing.T) {
 		d, _ := NewDictionary(1)
 		_ = d.Put(integerKey(1), integerKey(2))
-		if err := d.CopyFrom(d); err != nil { t.Fatalf("CopyFrom(self): %v", err) }
-		if d.Len() != 1 { t.Fatalf("Len() = %d, want 1", d.Len()) }
+		if err := d.CopyFrom(d); err != nil {
+			t.Fatalf("CopyFrom(self): %v", err)
+		}
+		if d.Len() != 1 {
+			t.Fatalf("Len() = %d, want 1", d.Len())
+		}
 	})
 }
 
 func TestDictionaryDeleteSemantics(t *testing.T) {
 	d, _ := NewDictionary(3)
 	for i := int64(1); i <= 3; i++ {
-		if err := d.Put(integerKey(i), integerKey(i*10)); err != nil { t.Fatal(err) }
+		if err := d.Put(integerKey(i), integerKey(i*10)); err != nil {
+			t.Fatal(err)
+		}
 	}
 	value, found, err := d.Delete(integerKey(2))
 	if err != nil || !found || value.Value != int64(20) {
@@ -256,15 +289,17 @@ func TestDictionaryDeleteSemantics(t *testing.T) {
 	if _, found, err := d.Delete(integerKey(99)); err != nil || found {
 		t.Fatalf("Delete(missing) = (found=%v, err=%v), want false, nil", found, err)
 	}
-	if d.Len() != 2 { t.Fatalf("Len() after missing deletion = %d, want 2", d.Len()) }
+	if d.Len() != 2 {
+		t.Fatalf("Len() after missing deletion = %d, want 2", d.Len())
+	}
 }
 
 func TestDictionaryAccessRestrictions(t *testing.T) {
 	tests := []struct {
-		name string
-		access Access
-		wantGetError bool
-		wantPutError bool
+		name            string
+		access          Access
+		wantGetError    bool
+		wantPutError    bool
 		wantDeleteError bool
 	}{
 		{name: "read write", access: ReadWrite},
@@ -275,23 +310,33 @@ func TestDictionaryAccessRestrictions(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			d, _ := NewDictionary(2)
-			if err := d.Put(integerKey(1), integerKey(10)); err != nil { t.Fatal(err) }
-			if err := d.SetAccess(tt.access); err != nil { t.Fatal(err) }
+			if err := d.Put(integerKey(1), integerKey(10)); err != nil {
+				t.Fatal(err)
+			}
+			if err := d.SetAccess(tt.access); err != nil {
+				t.Fatal(err)
+			}
 			_, _, getErr := d.Get(integerKey(1))
-			if (getErr != nil) != tt.wantGetError { t.Fatalf("Get error = %v, wantError=%v", getErr, tt.wantGetError) }
+			if (getErr != nil) != tt.wantGetError {
+				t.Fatalf("Get error = %v, wantError=%v", getErr, tt.wantGetError)
+			}
 			putErr := d.Put(integerKey(2), integerKey(20))
-			if (putErr != nil) != tt.wantPutError { t.Fatalf("Put error = %v, wantError=%v", putErr, tt.wantPutError) }
+			if (putErr != nil) != tt.wantPutError {
+				t.Fatalf("Put error = %v, wantError=%v", putErr, tt.wantPutError)
+			}
 			_, _, deleteErr := d.Delete(integerKey(1))
-			if (deleteErr != nil) != tt.wantDeleteError { t.Fatalf("Delete error = %v, wantError=%v", deleteErr, tt.wantDeleteError) }
+			if (deleteErr != nil) != tt.wantDeleteError {
+				t.Fatalf("Delete error = %v, wantError=%v", deleteErr, tt.wantDeleteError)
+			}
 		})
 	}
 }
 
 func TestDictionaryAccessCannotBeIncreased(t *testing.T) {
 	tests := []struct {
-		name string
-		initial Access
-		next Access
+		name      string
+		initial   Access
+		next      Access
 		wantError bool
 	}{
 		{name: "read write to read only", initial: ReadWrite, next: ReadOnly},
@@ -306,10 +351,16 @@ func TestDictionaryAccessCannotBeIncreased(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			d, _ := NewDictionary(1)
-			if err := d.SetAccess(tt.initial); err != nil { t.Fatal(err) }
+			if err := d.SetAccess(tt.initial); err != nil {
+				t.Fatal(err)
+			}
 			err := d.SetAccess(tt.next)
-			if (err != nil) != tt.wantError { t.Fatalf("SetAccess(%v) error = %v, wantError=%v", tt.next, err, tt.wantError) }
-			if tt.wantError && d.Access() != tt.initial { t.Fatalf("access changed after rejected transition: got %v, want %v", d.Access(), tt.initial) }
+			if (err != nil) != tt.wantError {
+				t.Fatalf("SetAccess(%v) error = %v, wantError=%v", tt.next, err, tt.wantError)
+			}
+			if tt.wantError && d.Access() != tt.initial {
+				t.Fatalf("access changed after rejected transition: got %v, want %v", d.Access(), tt.initial)
+			}
 		})
 	}
 }
@@ -320,9 +371,10 @@ func TestDictionaryEntriesReturnsDetachedSlice(t *testing.T) {
 	snapshot := d.Entries()
 	snapshot[0] = Entry{Key: integerKey(99), Value: integerKey(99)}
 	got, ok, err := d.Get(integerKey(1))
-	if err != nil || !ok || got.Value != int64(10) { t.Fatalf("dictionary changed through Entries snapshot: (%#v, %v, %v)", got, ok, err) }
+	if err != nil || !ok || got.Value != int64(10) {
+		t.Fatalf("dictionary changed through Entries snapshot: (%#v, %v, %v)", got, ok, err)
+	}
 }
-
 
 // TestDictionaryPreservesCompositeReferenceAliases verifies that Dictionary
 // operations copy Object headers shallowly and retain managed composite identity.
@@ -480,7 +532,6 @@ func TestDictionaryPreservesCompositeReferenceAliases(t *testing.T) {
 	})
 }
 
-
 // TestDictionaryCyclicReferenceSemantics verifies that ordinary dictionary
 // operations preserve cyclic composite references without traversing the graph.
 func TestDictionaryCyclicReferenceSemantics(t *testing.T) {
@@ -629,7 +680,6 @@ func TestDictionaryCyclicReferenceSemantics(t *testing.T) {
 		}
 	})
 }
-
 
 // TestDictionaryCopyFromAliasAndCapacitySemantics covers shared composite
 // payloads, self-copy, capacity boundaries, and failure atomicity.
@@ -810,7 +860,6 @@ func TestDictionaryCopyFromAliasAndCapacitySemantics(t *testing.T) {
 	})
 }
 
-
 // TestDictionaryKeyNormalizationBoundaries locks down scalar key aliases,
 // duplicate normalization order, and CopyFrom validation atomicity.
 func TestDictionaryKeyNormalizationBoundaries(t *testing.T) {
@@ -869,10 +918,10 @@ func TestDictionaryKeyNormalizationBoundaries(t *testing.T) {
 
 	t.Run("integer real aliases collapse at exact boundaries", func(t *testing.T) {
 		tests := []struct {
-			name string
+			name    string
 			integer int64
-			real float64
-			equal bool
+			real    float64
+			equal   bool
 		}{
 			{name: "minimum int64", integer: math.MinInt64, real: -0x1p63, equal: true},
 			{name: "exact 2^53", integer: 1 << 53, real: 0x1p53, equal: true},

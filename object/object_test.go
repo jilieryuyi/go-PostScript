@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math"
 	"reflect"
-	"strings"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
@@ -132,7 +132,6 @@ func TestConvertEmptyProgramReturnsNonNilSlice(t *testing.T) {
 	}
 }
 
-
 func TestConvertRejectsCyclicOrExcessivelyNestedNodeGraphs(t *testing.T) {
 	children := make([]parser.Node, 1)
 	root := parser.Node{Kind: parser.ArrayNode, Children: children}
@@ -142,7 +141,6 @@ func TestConvertRejectsCyclicOrExcessivelyNestedNodeGraphs(t *testing.T) {
 		t.Fatalf("Convert(cyclic node graph) error = %v, want bounded-depth error", err)
 	}
 }
-
 
 func TestConvertPreservesNullAndMarkObjects(t *testing.T) {
 	parsed := &parser.Program{Nodes: []parser.Node{
@@ -167,7 +165,6 @@ func TestConvertRejectsMismatchedCompositeToken(t *testing.T) {
 		t.Fatalf("Convert(mismatched composite) error = %v", err)
 	}
 }
-
 
 func TestDictionaryCRUDAndInsertionOrder(t *testing.T) {
 	dictionary, err := NewDictionary(2)
@@ -294,35 +291,72 @@ func TestDictionaryNameAttributesDoNotAffectKeyIdentity(t *testing.T) {
 	}
 }
 
-
 func TestArrayMutationAccessAndSlices(t *testing.T) {
 	array, err := NewArray(3)
-	if err != nil { t.Fatalf("NewArray: %v", err) }
-	if array.Len() != 3 { t.Fatalf("Len = %d, want 3", array.Len()) }
-	if err := array.Put(1, Object{Kind: IntegerKind, Value: int64(42)}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatalf("NewArray: %v", err)
+	}
+	if array.Len() != 3 {
+		t.Fatalf("Len = %d, want 3", array.Len())
+	}
+	if err := array.Put(1, Object{Kind: IntegerKind, Value: int64(42)}); err != nil {
+		t.Fatal(err)
+	}
 	value, err := array.Get(1)
-	if err != nil || value.Value != int64(42) { t.Fatalf("Get = %#v, %v", value, err) }
+	if err != nil || value.Value != int64(42) {
+		t.Fatalf("Get = %#v, %v", value, err)
+	}
 	slice, err := array.Slice(1, 3)
-	if err != nil { t.Fatal(err) }
-	if slice.Len() != 2 { t.Fatalf("slice Len = %d, want 2", slice.Len()) }
-	if err := slice.Put(0, Object{Kind: IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slice.Len() != 2 {
+		t.Fatalf("slice Len = %d, want 2", slice.Len())
+	}
+	if err := slice.Put(0, Object{Kind: IntegerKind, Value: int64(7)}); err != nil {
+		t.Fatal(err)
+	}
 	value, _ = array.Get(1)
-	if value.Value != int64(7) { t.Fatal("slice mutation was not visible in source array") }
+	if value.Value != int64(7) {
+		t.Fatal("slice mutation was not visible in source array")
+	}
 	snapshot, err := array.Values()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	snapshot[1] = Object{Kind: NullKind}
 	value, _ = array.Get(1)
-	if value.Value != int64(7) { t.Fatal("Values snapshot changed source array") }
-	if err := array.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-	if err := array.Put(0, Object{}); err == nil { t.Fatal("write to read-only array succeeded") }
-	if err := array.SetAccess(ExecuteOnly); err == nil { t.Fatal("array permission escalation succeeded") }
+	if value.Value != int64(7) {
+		t.Fatal("Values snapshot changed source array")
+	}
+	if err := array.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	if err := array.Put(0, Object{}); err == nil {
+		t.Fatal("write to read-only array succeeded")
+	}
+	if err := array.SetAccess(ExecuteOnly); err == nil {
+		t.Fatal("array permission escalation succeeded")
+	}
 	writeOnlyArray := ArrayFrom(nil)
-	if err := writeOnlyArray.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
-	if _, err := writeOnlyArray.Get(0); err == nil { t.Fatal("read from execute-only array succeeded") }
-	if err := writeOnlyArray.Put(0, Object{}); err == nil { t.Fatal("write to execute-only array succeeded") }
-	if _, err := NewArray(-1); err == nil { t.Fatal("NewArray(-1) succeeded") }
-	if _, err := array.Slice(-1, 1); err == nil { t.Fatal("invalid slice succeeded") }
-	if err := array.SetAccess(Access(255)); err == nil { t.Fatal("invalid access mode accepted") }
+	if err := writeOnlyArray.SetAccess(ExecuteOnly); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := writeOnlyArray.Get(0); err == nil {
+		t.Fatal("read from execute-only array succeeded")
+	}
+	if err := writeOnlyArray.Put(0, Object{}); err == nil {
+		t.Fatal("write to execute-only array succeeded")
+	}
+	if _, err := NewArray(-1); err == nil {
+		t.Fatal("NewArray(-1) succeeded")
+	}
+	if _, err := array.Slice(-1, 1); err == nil {
+		t.Fatal("invalid slice succeeded")
+	}
+	if err := array.SetAccess(Access(255)); err == nil {
+		t.Fatal("invalid access mode accepted")
+	}
 }
 
 func TestArrayFromCopiesInputAndNilReceiver(t *testing.T) {
@@ -330,13 +364,25 @@ func TestArrayFromCopiesInputAndNilReceiver(t *testing.T) {
 	array := ArrayFrom(values)
 	values[0].Value = int64(2)
 	got, err := array.Get(0)
-	if err != nil || got.Value != int64(1) { t.Fatalf("ArrayFrom did not copy input: %#v, %v", got, err) }
+	if err != nil || got.Value != int64(1) {
+		t.Fatalf("ArrayFrom did not copy input: %#v, %v", got, err)
+	}
 	var nilArray *Array
-	if nilArray.Len() != 0 || nilArray.Access() != NoAccess { t.Fatalf("nil array Len/Access = %d/%v, want 0/NoAccess", nilArray.Len(), nilArray.Access()) }
-	if _, err := nilArray.Get(0); err == nil { t.Fatal("nil array Get succeeded") }
-	if err := nilArray.Put(0, Object{}); err == nil { t.Fatal("nil array Put succeeded") }
-	if _, err := nilArray.Slice(0, 0); err == nil { t.Fatal("nil array Slice succeeded") }
-	if _, err := nilArray.Values(); err == nil { t.Fatal("nil array Values succeeded") }
+	if nilArray.Len() != 0 || nilArray.Access() != NoAccess {
+		t.Fatalf("nil array Len/Access = %d/%v, want 0/NoAccess", nilArray.Len(), nilArray.Access())
+	}
+	if _, err := nilArray.Get(0); err == nil {
+		t.Fatal("nil array Get succeeded")
+	}
+	if err := nilArray.Put(0, Object{}); err == nil {
+		t.Fatal("nil array Put succeeded")
+	}
+	if _, err := nilArray.Slice(0, 0); err == nil {
+		t.Fatal("nil array Slice succeeded")
+	}
+	if _, err := nilArray.Values(); err == nil {
+		t.Fatal("nil array Values succeeded")
+	}
 }
 
 func TestArrayFromCopiesOuterSlotsAndSharesCompositeChildren(t *testing.T) {
@@ -389,9 +435,13 @@ func TestArrayFromPreservesSharedChildrenAcrossSiblingObjects(t *testing.T) {
 	// ArrayFrom copies the outer slots but must preserve the alias graph
 	// between nested Children slices belonging to different root objects.
 	left, err := array.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	right, err := array.Get(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	left.Children[0].Value = int64(10)
 	if got, err := array.Get(1); err != nil || got.Children[0].Value != int64(10) {
 		t.Fatalf("sibling Children did not retain shared backing storage: %#v, err=%v", got, err)
@@ -427,9 +477,13 @@ func TestArrayFromPreservesOverlappingChildrenViews(t *testing.T) {
 	array := ArrayFrom(input)
 
 	left, err := array.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	right, err := array.Get(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(left.Children) != 3 || len(right.Children) != 3 {
 		t.Fatalf("overlapping Children lengths = %d/%d, want 3/3", len(left.Children), len(right.Children))
 	}
@@ -477,9 +531,13 @@ func TestArrayFromChildrenAppendCapacityAndReallocation(t *testing.T) {
 		})
 
 		left, err := array.Get(0)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		right, err := array.Get(1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		left.Children = append(left.Children, Object{Kind: BooleanKind, Value: true})
 		if len(left.Children) != 3 || left.Children[2].Kind != BooleanKind {
 			t.Fatalf("appended local left view = %#v", left.Children)
@@ -488,7 +546,9 @@ func TestArrayFromChildrenAppendCapacityAndReallocation(t *testing.T) {
 			t.Fatalf("append within shared capacity was not visible in overlapping sibling: %#v", got)
 		}
 		storedLeft, err := array.Get(0)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if len(storedLeft.Children) != 2 {
 			t.Fatalf("append changed stored slice header length = %d, want 2", len(storedLeft.Children))
 		}
@@ -507,9 +567,13 @@ func TestArrayFromChildrenAppendCapacityAndReallocation(t *testing.T) {
 		})
 
 		left, err := array.Get(0)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		right, err := array.Get(1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		left.Children = append(left.Children, Object{Kind: BooleanKind, Value: true})
 		if len(left.Children) != 2 || left.Children[1].Kind != BooleanKind {
 			t.Fatalf("reallocated local left view = %#v", left.Children)
@@ -521,7 +585,9 @@ func TestArrayFromChildrenAppendCapacityAndReallocation(t *testing.T) {
 			t.Fatalf("sibling view changed after reallocated append: %#v", right.Children)
 		}
 		storedLeft, err := array.Get(0)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if len(storedLeft.Children) != 1 {
 			t.Fatalf("reallocated append changed stored slice header length = %d, want 1", len(storedLeft.Children))
 		}
@@ -538,9 +604,13 @@ func TestArrayFromChildrenEmptyAndRepeatedAppendGrowth(t *testing.T) {
 		})
 
 		left, err := array.Get(0)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		right, err := array.Get(1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		left.Children = append(left.Children, Object{Kind: BooleanKind, Value: true})
 		if len(left.Children) != 1 || left.Children[0].Kind != BooleanKind {
 			t.Fatalf("append to zero-capacity view = %#v", left.Children)
@@ -565,9 +635,13 @@ func TestArrayFromChildrenEmptyAndRepeatedAppendGrowth(t *testing.T) {
 		})
 
 		left, err := array.Get(0)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		sibling, err := array.Get(1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		// First append consumes the sole spare slot in the shared backing array.
 		left.Children = append(left.Children, Object{Kind: BooleanKind, Value: true})
 		if got := sibling.Children[:1][0]; got.Kind != IntegerKind || got.Value != int64(20) {
@@ -603,9 +677,13 @@ func TestArrayFromSiblingChildrenViewsAppendIndependently(t *testing.T) {
 	})
 
 	left, err := array.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	right, err := array.Get(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	// Both views initially share the same backing array. Each append below
 	// first consumes the spare slot visible to the sibling.
@@ -655,9 +733,13 @@ func TestArrayFromSiblingChildrenViewsAppendIndependently(t *testing.T) {
 		t.Fatalf("original stored view lengths changed: %d/%d", len(leftView), len(rightView))
 	}
 	storedLeft, err := array.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	storedRight, err := array.Get(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(storedLeft.Children) != 1 || len(storedRight.Children) != 1 {
 		t.Fatalf("Array stored view headers changed: %d/%d", len(storedLeft.Children), len(storedRight.Children))
 	}
@@ -673,7 +755,9 @@ func TestArrayFromNestedChildrenViewsAppendAndGrowth(t *testing.T) {
 	})
 
 	root, err := array.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	child := root.Children[0]
 
 	// Grow the nested child view within its spare capacity. The original
@@ -719,7 +803,9 @@ func TestArrayFromNestedChildrenViewsAppendAndGrowth(t *testing.T) {
 		t.Fatalf("original nested backing changed unexpectedly: %#v", innerBacking)
 	}
 	storedRoot, err := array.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(storedRoot.Children) != 1 {
 		t.Fatalf("Array stored ancestor slice header length = %d, want 1", len(storedRoot.Children))
 	}
@@ -744,7 +830,9 @@ func TestArrayFromNestedViewsRetainAliasesAcrossAlternatingGrowth(t *testing.T) 
 	parentBacking[0] = Object{Kind: ArrayKind, Children: leftChildren}
 	array := ArrayFrom([]Object{{Kind: ArrayKind, Children: parentBacking}})
 	root, err := array.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	root.Children = append(root.Children, Object{Kind: ProcedureKind})
 	if len(root.Children) != 2 || len(parentBacking) != 1 {
@@ -781,7 +869,9 @@ func TestArrayFromNestedViewsRetainAliasesAcrossAlternatingGrowth(t *testing.T) 
 	// Its Children header was copied by value and remains attached to the
 	// original backing storage, not to the local grown left.Children.
 	storedParent, err := array.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	storedChild := storedParent.Children[0]
 	if len(storedChild.Children) != 1 {
 		t.Fatalf("stored nested Children header length = %d, want 1", len(storedChild.Children))
@@ -799,7 +889,9 @@ func TestArrayFromNestedViewsRetainAliasesAcrossAlternatingGrowth(t *testing.T) 
 	// shared storage until the local child view reallocated.
 	root.Children[0] = Object{Kind: StringKind, Value: "replacement"}
 	storedParent, err = array.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := storedParent.Children[0]; got.Kind != ArrayKind {
 		t.Fatalf("Array stored child replaced through local parent copy: %#v", got)
 	}
@@ -841,9 +933,13 @@ func TestArrayFromRepeatedShallowCopiesPreserveNestedAliases(t *testing.T) {
 	// Recover the nested payloads from the independent copies. Their
 	// Children slices still refer to the original shared backing array.
 	firstNested, err := secondCopy.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	secondNested, err := firstCopy.Get(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	firstNested.Children[0] = Object{Kind: IntegerKind, Value: int64(11)}
 	if got := secondNested.Children[0]; got.Value != int64(11) {
 		t.Fatalf("second nested view did not observe first nested write: %#v", got)
@@ -874,7 +970,9 @@ func TestArrayFromRepeatedShallowCopiesPreserveNestedAliases(t *testing.T) {
 	// outer-slot copy but retains the nested payload's current backing alias.
 	thirdCopy := ArrayFrom(original)
 	thirdNested, err := thirdCopy.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := thirdNested.Children[0]; got.Value != int64(12) {
 		t.Fatalf("third copy nested payload = %#v, want shared value 12", got)
 	}
@@ -914,9 +1012,13 @@ func TestArrayFromSharedNestedCompositeObjectsAcrossCopies(t *testing.T) {
 	// Mutating a leaf through either copied parent reaches the shared leaf
 	// backing array, and the other parent sees the same nested payload.
 	leftParent, err := firstCopy.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	rightParent, err := secondCopy.Get(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	leftNested := leftParent.Children[0]
 	rightNested := rightParent.Children[0]
 	leftNested.Children[0] = Object{Kind: IntegerKind, Value: int64(11)}
@@ -928,7 +1030,9 @@ func TestArrayFromSharedNestedCompositeObjectsAcrossCopies(t *testing.T) {
 	// array, which is also shared by the ArrayFrom shallow copies.
 	leftParent.Children[0] = Object{Kind: StringKind, Value: "replaced-nested"}
 	rightParent, err = secondCopy.Get(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if got := rightParent.Children[0]; got.Kind != StringKind || got.Value != "replaced-nested" {
 		t.Fatalf("sibling copy did not observe shared parent-child slot replacement: %#v", got)
 	}
@@ -953,7 +1057,9 @@ func TestArrayFromSharedNestedCompositeObjectsAcrossCopies(t *testing.T) {
 		t.Fatalf("detached nested view changed after original backing mutation: %#v", got)
 	}
 	leftParent, err = firstCopy.Get(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	leftStoredNested := leftParent.Children[0]
 	if got := leftStoredNested.Children[0]; got.Value != int64(12) {
 		t.Fatalf("other copy lost original nested backing alias: %#v", got)
@@ -974,7 +1080,9 @@ func TestArrayFromSharedNestedCompositeObjectsAcrossCopies(t *testing.T) {
 	// Local append changed only rightNested's slice header; the nested
 	// Object stored in the shared parent Children slot retains its old length.
 	storedParent, err := secondCopy.Get(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	storedNested := storedParent.Children[0]
 	if len(storedNested.Children) != 2 {
 		t.Fatalf("stored nested Children length = %d, want 2", len(storedNested.Children))
@@ -988,40 +1096,84 @@ func TestStringByteMutationAndAccess(t *testing.T) {
 	input := []byte("A中")
 	value := NewString(input)
 	input[0] = 'Z'
-	if value.Len() != len([]byte("A中")) { t.Fatalf("byte length = %d", value.Len()) }
+	if value.Len() != len([]byte("A中")) {
+		t.Fatalf("byte length = %d", value.Len())
+	}
 	first, err := value.Get(0)
-	if err != nil || first != 'A' { t.Fatalf("Get(0) = %q, %v", first, err) }
-	if err := value.Put(0, 'B'); err != nil { t.Fatal(err) }
+	if err != nil || first != 'A' {
+		t.Fatalf("Get(0) = %q, %v", first, err)
+	}
+	if err := value.Put(0, 'B'); err != nil {
+		t.Fatal(err)
+	}
 	text, err := value.Text()
-	if err != nil || text != "B中" { t.Fatalf("Text = %q, %v", text, err) }
+	if err != nil || text != "B中" {
+		t.Fatalf("Text = %q, %v", text, err)
+	}
 	snapshot, err := value.Bytes()
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	snapshot[0] = 'X'
 	first, _ = value.Get(0)
-	if first != 'B' { t.Fatal("Bytes snapshot changed string") }
-	if err := value.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-	if err := value.Put(0, 'C'); err == nil { t.Fatal("write to read-only string succeeded") }
-	if err := value.SetAccess(ExecuteOnly); err == nil { t.Fatal("string permission escalation succeeded") }
+	if first != 'B' {
+		t.Fatal("Bytes snapshot changed string")
+	}
+	if err := value.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	if err := value.Put(0, 'C'); err == nil {
+		t.Fatal("write to read-only string succeeded")
+	}
+	if err := value.SetAccess(ExecuteOnly); err == nil {
+		t.Fatal("string permission escalation succeeded")
+	}
 	writeOnlyString := NewString([]byte("x"))
-	if err := writeOnlyString.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
-	if _, err := writeOnlyString.Get(0); err == nil { t.Fatal("read from execute-only string succeeded") }
-	if _, err := writeOnlyString.Bytes(); err == nil { t.Fatal("Bytes on execute-only string succeeded") }
-	if err := writeOnlyString.Put(0, 'y'); err == nil { t.Fatal("write to execute-only string succeeded") }
-	if err := value.SetAccess(Access(255)); err == nil { t.Fatal("invalid access mode accepted") }
+	if err := writeOnlyString.SetAccess(ExecuteOnly); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := writeOnlyString.Get(0); err == nil {
+		t.Fatal("read from execute-only string succeeded")
+	}
+	if _, err := writeOnlyString.Bytes(); err == nil {
+		t.Fatal("Bytes on execute-only string succeeded")
+	}
+	if err := writeOnlyString.Put(0, 'y'); err == nil {
+		t.Fatal("write to execute-only string succeeded")
+	}
+	if err := value.SetAccess(Access(255)); err == nil {
+		t.Fatal("invalid access mode accepted")
+	}
 }
 
 func TestStringEmptyAndNilReceiver(t *testing.T) {
 	value := NewString(nil)
-	if value.Len() != 0 { t.Fatalf("empty string Len = %d", value.Len()) }
+	if value.Len() != 0 {
+		t.Fatalf("empty string Len = %d", value.Len())
+	}
 	text, err := value.Text()
-	if err != nil || text != "" { t.Fatalf("empty Text = %q, %v", text, err) }
-	if _, err := value.Get(0); err == nil { t.Fatal("empty string Get succeeded") }
+	if err != nil || text != "" {
+		t.Fatalf("empty Text = %q, %v", text, err)
+	}
+	if _, err := value.Get(0); err == nil {
+		t.Fatal("empty string Get succeeded")
+	}
 	var nilString *String
-	if nilString.Len() != 0 || nilString.Access() != NoAccess { t.Fatalf("nil string Len/Access = %d/%v, want 0/NoAccess", nilString.Len(), nilString.Access()) }
-	if _, err := nilString.Get(0); err == nil { t.Fatal("nil string Get succeeded") }
-	if err := nilString.Put(0, 0); err == nil { t.Fatal("nil string Put succeeded") }
-	if _, err := nilString.Bytes(); err == nil { t.Fatal("nil string Bytes succeeded") }
-	if err := nilString.SetAccess(ReadOnly); err == nil { t.Fatal("nil string SetAccess succeeded") }
+	if nilString.Len() != 0 || nilString.Access() != NoAccess {
+		t.Fatalf("nil string Len/Access = %d/%v, want 0/NoAccess", nilString.Len(), nilString.Access())
+	}
+	if _, err := nilString.Get(0); err == nil {
+		t.Fatal("nil string Get succeeded")
+	}
+	if err := nilString.Put(0, 0); err == nil {
+		t.Fatal("nil string Put succeeded")
+	}
+	if _, err := nilString.Bytes(); err == nil {
+		t.Fatal("nil string Bytes succeeded")
+	}
+	if err := nilString.SetAccess(ReadOnly); err == nil {
+		t.Fatal("nil string SetAccess succeeded")
+	}
 }
 
 func TestArrayExecutableValuesAccessAndSnapshot(t *testing.T) {
@@ -1030,16 +1182,22 @@ func TestArrayExecutableValuesAccessAndSnapshot(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(11)},
 			{Kind: StringKind, Value: "payload"},
 		})
-		if err := array.SetAccess(access); err != nil { t.Fatalf("SetAccess(%v): %v", access, err) }
+		if err := array.SetAccess(access); err != nil {
+			t.Fatalf("SetAccess(%v): %v", access, err)
+		}
 
 		snapshot, err := array.ExecutableValues()
-		if err != nil { t.Fatalf("ExecutableValues with access %v: %v", access, err) }
+		if err != nil {
+			t.Fatalf("ExecutableValues with access %v: %v", access, err)
+		}
 		if !reflect.DeepEqual(snapshot, []Object{{Kind: IntegerKind, Value: int64(11)}, {Kind: StringKind, Value: "payload"}}) {
 			t.Fatalf("ExecutableValues with access %v = %#v", access, snapshot)
 		}
 		snapshot[0] = Object{Kind: IntegerKind, Value: int64(99)}
 		again, err := array.ExecutableValues()
-		if err != nil { t.Fatalf("ExecutableValues second snapshot with access %v: %v", access, err) }
+		if err != nil {
+			t.Fatalf("ExecutableValues second snapshot with access %v: %v", access, err)
+		}
 		if again[0].Value != int64(11) {
 			t.Fatalf("mutating executable snapshot changed source with access %v: %#v", access, again[0])
 		}
@@ -1047,7 +1205,9 @@ func TestArrayExecutableValuesAccessAndSnapshot(t *testing.T) {
 
 	for _, access := range []Access{ReadOnly, NoAccess} {
 		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
-		if err := array.SetAccess(access); err != nil { t.Fatalf("SetAccess(%v): %v", access, err) }
+		if err := array.SetAccess(access); err != nil {
+			t.Fatalf("SetAccess(%v): %v", access, err)
+		}
 		if _, err := array.ExecutableValues(); err == nil {
 			t.Errorf("ExecutableValues unexpectedly succeeded with access %v", access)
 		}
@@ -1062,14 +1222,22 @@ func TestArrayExecutableValuesAccessAndSnapshot(t *testing.T) {
 func TestStringExecutableBytesAccessAndSnapshot(t *testing.T) {
 	for _, access := range []Access{ReadWrite, ExecuteOnly} {
 		value := NewString([]byte("payload"))
-		if err := value.SetAccess(access); err != nil { t.Fatalf("SetAccess(%v): %v", access, err) }
+		if err := value.SetAccess(access); err != nil {
+			t.Fatalf("SetAccess(%v): %v", access, err)
+		}
 
 		snapshot, err := value.ExecutableBytes()
-		if err != nil { t.Fatalf("ExecutableBytes with access %v: %v", access, err) }
-		if string(snapshot) != "payload" { t.Fatalf("ExecutableBytes with access %v = %q", access, snapshot) }
+		if err != nil {
+			t.Fatalf("ExecutableBytes with access %v: %v", access, err)
+		}
+		if string(snapshot) != "payload" {
+			t.Fatalf("ExecutableBytes with access %v = %q", access, snapshot)
+		}
 		snapshot[0] = 'X'
 		again, err := value.ExecutableBytes()
-		if err != nil { t.Fatalf("ExecutableBytes second snapshot with access %v: %v", access, err) }
+		if err != nil {
+			t.Fatalf("ExecutableBytes second snapshot with access %v: %v", access, err)
+		}
 		if string(again) != "payload" {
 			t.Fatalf("mutating executable snapshot changed source with access %v: %q", access, again)
 		}
@@ -1077,7 +1245,9 @@ func TestStringExecutableBytesAccessAndSnapshot(t *testing.T) {
 
 	for _, access := range []Access{ReadOnly, NoAccess} {
 		value := NewString([]byte("payload"))
-		if err := value.SetAccess(access); err != nil { t.Fatalf("SetAccess(%v): %v", access, err) }
+		if err := value.SetAccess(access); err != nil {
+			t.Fatalf("SetAccess(%v): %v", access, err)
+		}
 		if _, err := value.ExecutableBytes(); err == nil {
 			t.Errorf("ExecutableBytes unexpectedly succeeded with access %v", access)
 		}
@@ -1091,73 +1261,136 @@ func TestStringExecutableBytesAccessAndSnapshot(t *testing.T) {
 
 func TestCompositeAccessCannotBeReenabled(t *testing.T) {
 	array := ArrayFrom([]Object{{Kind: NullKind}})
-	if !array.CanExecute() { t.Fatal("new array should be executable") }
-	if err := array.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-	if array.CanExecute() { t.Fatal("read-only array unexpectedly executable") }
-	if err := array.SetAccess(ReadWrite); err == nil { t.Fatal("array access escalation succeeded") }
-	if err := array.SetAccess(NoAccess); err != nil { t.Fatal(err) }
-	if _, err := array.Get(0); err == nil { t.Fatal("read from no-access array succeeded") }
-	if array.CanExecute() { t.Fatal("no-access array unexpectedly executable") }
+	if !array.CanExecute() {
+		t.Fatal("new array should be executable")
+	}
+	if err := array.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	if array.CanExecute() {
+		t.Fatal("read-only array unexpectedly executable")
+	}
+	if err := array.SetAccess(ReadWrite); err == nil {
+		t.Fatal("array access escalation succeeded")
+	}
+	if err := array.SetAccess(NoAccess); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := array.Get(0); err == nil {
+		t.Fatal("read from no-access array succeeded")
+	}
+	if array.CanExecute() {
+		t.Fatal("no-access array unexpectedly executable")
+	}
 
 	value := NewString([]byte("x"))
-	if !value.CanExecute() { t.Fatal("new string should be executable") }
-	if err := value.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
-	if !value.CanExecute() { t.Fatal("execute-only string lost execute access") }
-	if _, err := value.Get(0); err == nil { t.Fatal("read from execute-only string succeeded") }
-	if err := value.SetAccess(ReadWrite); err == nil { t.Fatal("string access escalation succeeded") }
-	if err := value.SetAccess(NoAccess); err != nil { t.Fatal(err) }
-	if value.CanExecute() { t.Fatal("no-access string unexpectedly executable") }
+	if !value.CanExecute() {
+		t.Fatal("new string should be executable")
+	}
+	if err := value.SetAccess(ExecuteOnly); err != nil {
+		t.Fatal(err)
+	}
+	if !value.CanExecute() {
+		t.Fatal("execute-only string lost execute access")
+	}
+	if _, err := value.Get(0); err == nil {
+		t.Fatal("read from execute-only string succeeded")
+	}
+	if err := value.SetAccess(ReadWrite); err == nil {
+		t.Fatal("string access escalation succeeded")
+	}
+	if err := value.SetAccess(NoAccess); err != nil {
+		t.Fatal(err)
+	}
+	if value.CanExecute() {
+		t.Fatal("no-access string unexpectedly executable")
+	}
 }
 
 func TestStringSliceSharesStorageAndPreservesAccess(t *testing.T) {
 	value := NewString([]byte("abcd"))
 	part, err := value.Slice(1, 3)
-	if err != nil { t.Fatal(err) }
-	if err := part.Put(0, 'X'); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := part.Put(0, 'X'); err != nil {
+		t.Fatal(err)
+	}
 	text, err := value.Text()
-	if err != nil || text != "aXcd" { t.Fatalf("parent string after interval write = %q, %v", text, err) }
+	if err != nil || text != "aXcd" {
+		t.Fatalf("parent string after interval write = %q, %v", text, err)
+	}
 
 	readOnly := NewString([]byte("xy"))
-	if err := readOnly.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+	if err := readOnly.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
 	view, err := readOnly.Slice(0, 1)
-	if err != nil { t.Fatal(err) }
-	if view.Access() != ReadOnly { t.Fatalf("slice access = %v, want ReadOnly", view.Access()) }
-	if err := view.Put(0, 'z'); err == nil { t.Fatal("write through read-only interval succeeded") }
-	if _, err := value.Slice(-1, 1); err == nil { t.Fatal("invalid string interval succeeded") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if view.Access() != ReadOnly {
+		t.Fatalf("slice access = %v, want ReadOnly", view.Access())
+	}
+	if err := view.Put(0, 'z'); err == nil {
+		t.Fatal("write through read-only interval succeeded")
+	}
+	if _, err := value.Slice(-1, 1); err == nil {
+		t.Fatal("invalid string interval succeeded")
+	}
 }
-
 
 func TestCompositeSliceEmptyBoundariesAndAccess(t *testing.T) {
 	array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
 	for _, boundary := range []int{0, 1, array.Len()} {
 		part, err := array.Slice(boundary, boundary)
-		if err != nil { t.Fatalf("Array.Slice(%d,%d): %v", boundary, boundary, err) }
-		if part.Len() != 0 { t.Errorf("empty array slice Len = %d at boundary %d, want 0", part.Len(), boundary) }
+		if err != nil {
+			t.Fatalf("Array.Slice(%d,%d): %v", boundary, boundary, err)
+		}
+		if part.Len() != 0 {
+			t.Errorf("empty array slice Len = %d at boundary %d, want 0", part.Len(), boundary)
+		}
 		values, err := part.Values()
-		if err != nil || len(values) != 0 { t.Errorf("empty array slice Values = %#v, %v", values, err) }
+		if err != nil || len(values) != 0 {
+			t.Errorf("empty array slice Values = %#v, %v", values, err)
+		}
 	}
 
 	readOnlyArray := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
-	if err := readOnlyArray.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+	if err := readOnlyArray.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
 	arrayView, err := readOnlyArray.Slice(0, 1)
-	if err != nil { t.Fatalf("ReadOnly Array.Slice: %v", err) }
-	if arrayView.Access() != ReadOnly { t.Fatalf("ReadOnly array slice access = %v", arrayView.Access()) }
+	if err != nil {
+		t.Fatalf("ReadOnly Array.Slice: %v", err)
+	}
+	if arrayView.Access() != ReadOnly {
+		t.Fatalf("ReadOnly array slice access = %v", arrayView.Access())
+	}
 	if err := arrayView.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil {
 		t.Error("write through ReadOnly array slice succeeded")
 	}
 
 	for _, access := range []Access{ExecuteOnly, NoAccess} {
 		value := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
-		if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+		if err := value.SetAccess(access); err != nil {
+			t.Fatal(err)
+		}
 		if _, err := value.Slice(0, 0); err == nil {
 			t.Errorf("Array.Slice unexpectedly succeeded with access %v", access)
 		}
 	}
-	if _, err := array.Slice(0, array.Len()+1); err == nil { t.Error("Array.Slice accepted end beyond length") }
-	if _, err := array.Slice(2, 1); err == nil { t.Error("Array.Slice accepted reversed interval") }
+	if _, err := array.Slice(0, array.Len()+1); err == nil {
+		t.Error("Array.Slice accepted end beyond length")
+	}
+	if _, err := array.Slice(2, 1); err == nil {
+		t.Error("Array.Slice accepted reversed interval")
+	}
 	for _, bounds := range [][2]int{{-1, 0}, {0, -1}, {-1, -1}} {
 		before, snapshotErr := array.Values()
-		if snapshotErr != nil { t.Fatal(snapshotErr) }
+		if snapshotErr != nil {
+			t.Fatal(snapshotErr)
+		}
 		if _, err := array.Slice(bounds[0], bounds[1]); err == nil {
 			t.Errorf("Array.Slice%v accepted negative boundary", bounds)
 		}
@@ -1170,31 +1403,53 @@ func TestCompositeSliceEmptyBoundariesAndAccess(t *testing.T) {
 	value := NewString([]byte("ab"))
 	for _, boundary := range []int{0, 1, value.Len()} {
 		part, err := value.Slice(boundary, boundary)
-		if err != nil { t.Fatalf("String.Slice(%d,%d): %v", boundary, boundary, err) }
-		if part.Len() != 0 { t.Errorf("empty string slice Len = %d at boundary %d, want 0", part.Len(), boundary) }
+		if err != nil {
+			t.Fatalf("String.Slice(%d,%d): %v", boundary, boundary, err)
+		}
+		if part.Len() != 0 {
+			t.Errorf("empty string slice Len = %d at boundary %d, want 0", part.Len(), boundary)
+		}
 		bytes, err := part.Bytes()
-		if err != nil || len(bytes) != 0 { t.Errorf("empty string slice Bytes = %q, %v", bytes, err) }
+		if err != nil || len(bytes) != 0 {
+			t.Errorf("empty string slice Bytes = %q, %v", bytes, err)
+		}
 	}
 
 	readOnlyString := NewString([]byte("x"))
-	if err := readOnlyString.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+	if err := readOnlyString.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
 	stringView, err := readOnlyString.Slice(0, 1)
-	if err != nil { t.Fatalf("ReadOnly String.Slice: %v", err) }
-	if stringView.Access() != ReadOnly { t.Fatalf("ReadOnly string slice access = %v", stringView.Access()) }
-	if err := stringView.Put(0, 'y'); err == nil { t.Error("write through ReadOnly string slice succeeded") }
+	if err != nil {
+		t.Fatalf("ReadOnly String.Slice: %v", err)
+	}
+	if stringView.Access() != ReadOnly {
+		t.Fatalf("ReadOnly string slice access = %v", stringView.Access())
+	}
+	if err := stringView.Put(0, 'y'); err == nil {
+		t.Error("write through ReadOnly string slice succeeded")
+	}
 
 	for _, access := range []Access{ExecuteOnly, NoAccess} {
 		source := NewString([]byte("x"))
-		if err := source.SetAccess(access); err != nil { t.Fatal(err) }
+		if err := source.SetAccess(access); err != nil {
+			t.Fatal(err)
+		}
 		if _, err := source.Slice(0, 0); err == nil {
 			t.Errorf("String.Slice unexpectedly succeeded with access %v", access)
 		}
 	}
-	if _, err := value.Slice(0, value.Len()+1); err == nil { t.Error("String.Slice accepted end beyond length") }
-	if _, err := value.Slice(2, 1); err == nil { t.Error("String.Slice accepted reversed interval") }
+	if _, err := value.Slice(0, value.Len()+1); err == nil {
+		t.Error("String.Slice accepted end beyond length")
+	}
+	if _, err := value.Slice(2, 1); err == nil {
+		t.Error("String.Slice accepted reversed interval")
+	}
 	for _, bounds := range [][2]int{{-1, 0}, {0, -1}, {-1, -1}} {
 		before, snapshotErr := value.Bytes()
-		if snapshotErr != nil { t.Fatal(snapshotErr) }
+		if snapshotErr != nil {
+			t.Fatal(snapshotErr)
+		}
 		if _, err := value.Slice(bounds[0], bounds[1]); err == nil {
 			t.Errorf("String.Slice%v accepted negative boundary", bounds)
 		}
@@ -1207,17 +1462,31 @@ func TestCompositeSliceEmptyBoundariesAndAccess(t *testing.T) {
 
 func TestDictionaryCopyFromIsAtomicAndPreservesDestinationEntries(t *testing.T) {
 	source, err := NewDictionary(3)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	destination, err := NewDictionary(3)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	sharedKey := Object{Kind: LiteralNameKind, Value: "get"}
 	sourceOnly := Object{Kind: IntegerKind, Value: int64(2)}
 	destinationOnly := Object{Kind: IntegerKind, Value: int64(3)}
-	if err := source.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
-	if err := source.Put(sourceOnly, Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
-	if err := destination.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
-	if err := destination.Put(destinationOnly, Object{Kind: IntegerKind, Value: int64(30)}); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err != nil { t.Fatal(err) }
+	if err := source.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sourceOnly, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(sharedKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(destinationOnly, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatal(err)
+	}
 	if got, found, err := destination.Get(sharedKey); err != nil || !found || got.Value != int64(10) {
 		t.Fatalf("copied shared value = %#v, found=%v, err=%v", got, found, err)
 	}
@@ -1227,7 +1496,9 @@ func TestDictionaryCopyFromIsAtomicAndPreservesDestinationEntries(t *testing.T) 
 	if got, found, err := destination.Get(destinationOnly); err != nil || !found || got.Value != int64(30) {
 		t.Fatalf("destination-only value = %#v, found=%v, err=%v", got, found, err)
 	}
-	if destination.Len() != 3 { t.Fatalf("destination length = %d, want 3", destination.Len()) }
+	if destination.Len() != 3 {
+		t.Fatalf("destination length = %d, want 3", destination.Len())
+	}
 	if err := destination.CopyFrom(destination); err != nil {
 		t.Fatalf("writable dictionary self-copy: %v", err)
 	}
@@ -1241,23 +1512,38 @@ func TestDictionaryCopyFromRejectsCapacityAndAccessBeforeMutation(t *testing.T) 
 	_ = source.Put(keyB, Object{Kind: IntegerKind, Value: int64(20)})
 	destination, _ := NewDictionary(1)
 	_ = destination.Put(keyA, Object{Kind: IntegerKind, Value: int64(1)})
-	if err := destination.CopyFrom(source); err == nil { t.Fatal("copy succeeded beyond destination capacity") }
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("copy succeeded beyond destination capacity")
+	}
 	if got, found, err := destination.Get(keyA); err != nil || !found || got.Value != int64(1) {
 		t.Fatalf("destination changed after capacity failure: %#v, %v, %v", got, found, err)
 	}
-	if destination.Len() != 1 { t.Fatalf("destination length after capacity failure = %d", destination.Len()) }
+	if destination.Len() != 1 {
+		t.Fatalf("destination length after capacity failure = %d", destination.Len())
+	}
 
-	if err := source.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err == nil { t.Fatal("copy accepted execute-only source") }
+	if err := source.SetAccess(ExecuteOnly); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("copy accepted execute-only source")
+	}
 	if got, found, err := destination.Get(keyA); err != nil || !found || got.Value != int64(1) {
 		t.Fatalf("destination changed after source access failure: %#v, %v, %v", got, found, err)
 	}
-	if err := source.SetAccess(NoAccess); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err == nil { t.Fatal("copy accepted noaccess source") }
-	if err := destination.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(destination); err == nil { t.Fatal("readonly self-copy unexpectedly succeeded") }
+	if err := source.SetAccess(NoAccess); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("copy accepted noaccess source")
+	}
+	if err := destination.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(destination); err == nil {
+		t.Fatal("readonly self-copy unexpectedly succeeded")
+	}
 }
-
 
 func TestDictionarySupportedScalarKeyKindsRoundTrip(t *testing.T) {
 	keys := []Object{
@@ -1268,10 +1554,14 @@ func TestDictionarySupportedScalarKeyKindsRoundTrip(t *testing.T) {
 		{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: true}},
 	}
 	dictionary, err := NewDictionary(len(keys))
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	for i, key := range keys {
 		value := Object{Kind: IntegerKind, Value: int64(i + 100)}
-		if err := dictionary.Put(key, value); err != nil { t.Fatalf("Put key kind %s: %v", key.Kind, err) }
+		if err := dictionary.Put(key, value); err != nil {
+			t.Fatalf("Put key kind %s: %v", key.Kind, err)
+		}
 	}
 	for i, key := range keys {
 		got, found, err := dictionary.Get(key)
@@ -1285,23 +1575,33 @@ func TestDictionarySupportedScalarKeyKindsRoundTrip(t *testing.T) {
 			t.Fatalf("reuse capacity for key kind %s: %v", key.Kind, err)
 		}
 	}
-	if dictionary.Len() != len(keys) { t.Fatalf("dictionary length after delete/reinsert = %d, want %d", dictionary.Len(), len(keys)) }
+	if dictionary.Len() != len(keys) {
+		t.Fatalf("dictionary length after delete/reinsert = %d, want %d", dictionary.Len(), len(keys))
+	}
 }
 
 func TestDictionaryDeletePreservesOrderAndReusesCapacity(t *testing.T) {
 	dictionary, err := NewDictionary(3)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	keys := []Object{
 		{Kind: LiteralNameKind, Value: "first"},
 		{Kind: LiteralNameKind, Value: "middle"},
 		{Kind: LiteralNameKind, Value: "last"},
 	}
 	for i, key := range keys {
-		if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(i)}); err != nil { t.Fatal(err) }
+		if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(i)}); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if _, found, err := dictionary.Delete(keys[1]); err != nil || !found { t.Fatalf("Delete middle found=%v, err=%v", found, err) }
+	if _, found, err := dictionary.Delete(keys[1]); err != nil || !found {
+		t.Fatalf("Delete middle found=%v, err=%v", found, err)
+	}
 	replacement := Object{Kind: LiteralNameKind, Value: "replacement"}
-	if err := dictionary.Put(replacement, Object{Kind: IntegerKind, Value: int64(9)}); err != nil { t.Fatalf("insert after delete: %v", err) }
+	if err := dictionary.Put(replacement, Object{Kind: IntegerKind, Value: int64(9)}); err != nil {
+		t.Fatalf("insert after delete: %v", err)
+	}
 	entries := dictionary.Entries()
 	if len(entries) != 3 || entries[0].Key.Value != "first" || entries[1].Key.Value != "last" || entries[2].Key.Value != "replacement" {
 		t.Fatalf("entry order after delete/reinsert = %#v", entries)
@@ -1311,7 +1611,6 @@ func TestDictionaryDeletePreservesOrderAndReusesCapacity(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryAccessPermissionMatrixAndMonotonicity(t *testing.T) {
 	key := Object{Kind: LiteralNameKind, Value: "permission-key"}
 	value := Object{Kind: IntegerKind, Value: int64(41)}
@@ -1319,29 +1618,49 @@ func TestDictionaryAccessPermissionMatrixAndMonotonicity(t *testing.T) {
 		name := []string{"readwrite", "readonly", "executeonly", "noaccess"}[index]
 		t.Run(name, func(t *testing.T) {
 			dictionary, err := NewDictionary(2)
-			if err != nil { t.Fatal(err) }
-			if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
-			if err := dictionary.SetAccess(mode); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(key, value); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.SetAccess(mode); err != nil {
+				t.Fatal(err)
+			}
 			_, found, getErr := dictionary.Get(key)
 			readAllowed := mode == ReadWrite || mode == ReadOnly
-			if readAllowed && (getErr != nil || !found) { t.Fatalf("Get denied: found=%v err=%v", found, getErr) }
-			if !readAllowed && getErr == nil { t.Fatalf("Get allowed in mode %d", mode) }
+			if readAllowed && (getErr != nil || !found) {
+				t.Fatalf("Get denied: found=%v err=%v", found, getErr)
+			}
+			if !readAllowed && getErr == nil {
+				t.Fatalf("Get allowed in mode %d", mode)
+			}
 			putErr := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(42)})
 			writeAllowed := mode == ReadWrite
-			if writeAllowed && putErr != nil { t.Fatalf("Put denied: %v", putErr) }
-			if !writeAllowed && putErr == nil { t.Fatalf("Put allowed in mode %d", mode) }
+			if writeAllowed && putErr != nil {
+				t.Fatalf("Put denied: %v", putErr)
+			}
+			if !writeAllowed && putErr == nil {
+				t.Fatalf("Put allowed in mode %d", mode)
+			}
 			_, _, deleteErr := dictionary.Delete(key)
-			if writeAllowed && deleteErr != nil { t.Fatalf("Delete denied: %v", deleteErr) }
-			if !writeAllowed && deleteErr == nil { t.Fatalf("Delete allowed in mode %d", mode) }
-			if !writeAllowed && dictionary.Len() != 1 { t.Fatalf("denied mutation changed length to %d", dictionary.Len()) }
+			if writeAllowed && deleteErr != nil {
+				t.Fatalf("Delete denied: %v", deleteErr)
+			}
+			if !writeAllowed && deleteErr == nil {
+				t.Fatalf("Delete allowed in mode %d", mode)
+			}
+			if !writeAllowed && dictionary.Len() != 1 {
+				t.Fatalf("denied mutation changed length to %d", dictionary.Len())
+			}
 		})
 	}
 
 	for _, transition := range []struct {
 		name string
 		from Access
-		to Access
-		ok bool
+		to   Access
+		ok   bool
 	}{
 		{"readwrite-to-readonly", ReadWrite, ReadOnly, true},
 		{"readwrite-to-executeonly", ReadWrite, ExecuteOnly, true},
@@ -1354,23 +1673,36 @@ func TestDictionaryAccessPermissionMatrixAndMonotonicity(t *testing.T) {
 	} {
 		t.Run(transition.name, func(t *testing.T) {
 			dictionary, err := NewDictionary(0)
-			if err != nil { t.Fatal(err) }
-			if err := dictionary.SetAccess(transition.from); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.SetAccess(transition.from); err != nil {
+				t.Fatal(err)
+			}
 			err = dictionary.SetAccess(transition.to)
-			if transition.ok && err != nil { t.Fatalf("valid restriction rejected: %v", err) }
-			if !transition.ok && err == nil { t.Fatal("permission escalation accepted") }
+			if transition.ok && err != nil {
+				t.Fatalf("valid restriction rejected: %v", err)
+			}
+			if !transition.ok && err == nil {
+				t.Fatal("permission escalation accepted")
+			}
 			want := transition.from
-			if transition.ok { want = transition.to }
-			if dictionary.Access() != want { t.Fatalf("access = %d, want %d", dictionary.Access(), want) }
+			if transition.ok {
+				want = transition.to
+			}
+			if dictionary.Access() != want {
+				t.Fatalf("access = %d, want %d", dictionary.Access(), want)
+			}
 		})
 	}
 }
 
-
 func TestDictionaryLargeLogicalCapacityDoesNotPreallocateEntries(t *testing.T) {
 	capacity := int(^uint(0) >> 1)
 	dictionary, err := NewDictionary(capacity)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if dictionary.Capacity() != capacity || dictionary.Len() != 0 {
 		t.Fatalf("large dictionary state: capacity=%d length=%d", dictionary.Capacity(), dictionary.Len())
 	}
@@ -1378,25 +1710,38 @@ func TestDictionaryLargeLogicalCapacityDoesNotPreallocateEntries(t *testing.T) {
 	if err := dictionary.Put(key, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
 		t.Fatalf("insert into large logical-capacity dictionary: %v", err)
 	}
-	if dictionary.Len() != 1 { t.Fatalf("length after insert = %d, want 1", dictionary.Len()) }
+	if dictionary.Len() != 1 {
+		t.Fatalf("length after insert = %d, want 1", dictionary.Len())
+	}
 }
-
 
 func TestDictionaryRealKeyEqualityRejectsNaNAndNormalizesSignedZero(t *testing.T) {
 	dictionary, err := NewDictionary(4)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	nan := Object{Kind: RealKind, Value: math.NaN()}
 	if err := dictionary.Put(nan, Object{Kind: IntegerKind, Value: int64(1)}); err == nil {
 		t.Fatal("Put accepted NaN key")
 	}
-	if _, _, err := dictionary.Get(nan); err == nil { t.Fatal("Get accepted NaN key") }
-	if _, _, err := dictionary.Delete(nan); err == nil { t.Fatal("Delete accepted NaN key") }
+	if _, _, err := dictionary.Get(nan); err == nil {
+		t.Fatal("Get accepted NaN key")
+	}
+	if _, _, err := dictionary.Delete(nan); err == nil {
+		t.Fatal("Delete accepted NaN key")
+	}
 
 	positiveZero := Object{Kind: RealKind, Value: float64(0)}
 	negativeZero := Object{Kind: RealKind, Value: math.Copysign(0, -1)}
-	if err := dictionary.Put(positiveZero, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
-	if err := dictionary.Put(negativeZero, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
-	if dictionary.Len() != 1 { t.Fatalf("signed zero produced %d entries, want one", dictionary.Len()) }
+	if err := dictionary.Put(positiveZero, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(negativeZero, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("signed zero produced %d entries, want one", dictionary.Len())
+	}
 	if got, found, err := dictionary.Get(positiveZero); err != nil || !found || got.Value != int64(2) {
 		t.Fatalf("positive-zero lookup = %#v found=%v err=%v", got, found, err)
 	}
@@ -1407,12 +1752,20 @@ func TestDictionaryRealKeyEqualityRejectsNaNAndNormalizesSignedZero(t *testing.T
 
 func TestDictionaryEncodedNameKeysUseValueIdentity(t *testing.T) {
 	dictionary, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	keyA := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: true}}
 	keyB := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 42, Literal: true}}
-	if err := dictionary.Put(keyA, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
-	if err := dictionary.Put(keyB, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
-	if dictionary.Len() != 1 { t.Fatalf("equal encoded names produced %d entries", dictionary.Len()) }
+	if err := dictionary.Put(keyA, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(keyB, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("equal encoded names produced %d entries", dictionary.Len())
+	}
 	if got, found, err := dictionary.Get(keyB); err != nil || !found || got.Value != int64(2) {
 		t.Fatalf("encoded name lookup = %#v found=%v err=%v", got, found, err)
 	}
@@ -1425,18 +1778,23 @@ func TestDictionaryCopyFromRejectsMalformedNonReflexiveSourceKeyAtomically(t *te
 	source, _ := NewDictionary(1)
 	destination, _ := NewDictionary(1)
 	source.entries = append(source.entries, Entry{
-		Key: Object{Kind: RealKind, Value: math.NaN()},
+		Key:   Object{Kind: RealKind, Value: math.NaN()},
 		Value: Object{Kind: IntegerKind, Value: int64(9)},
 	})
 	originalKey := Object{Kind: LiteralNameKind, Value: "keep"}
-	if err := destination.Put(originalKey, Object{Kind: IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err == nil { t.Fatal("CopyFrom accepted malformed NaN source key") }
+	if err := destination.Put(originalKey, Object{Kind: IntegerKind, Value: int64(7)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom accepted malformed NaN source key")
+	}
 	if got, found, err := destination.Get(originalKey); err != nil || !found || got.Value != int64(7) {
 		t.Fatalf("destination changed after malformed source: %#v found=%v err=%v", got, found, err)
 	}
-	if destination.Len() != 1 { t.Fatalf("destination length = %d, want 1", destination.Len()) }
+	if destination.Len() != 1 {
+		t.Fatalf("destination length = %d, want 1", destination.Len())
+	}
 }
-
 
 func TestDictionaryCopyFromAccessMatrixAndInsertionOrder(t *testing.T) {
 	for _, mode := range []Access{ReadOnly, ExecuteOnly, NoAccess} {
@@ -1450,8 +1808,12 @@ func TestDictionaryCopyFromAccessMatrixAndInsertionOrder(t *testing.T) {
 			_ = destination.Put(first, Object{Kind: IntegerKind, Value: int64(1)})
 			_ = destination.SetAccess(mode)
 			before := destination.Entries()
-			if err := destination.CopyFrom(source); err == nil { t.Fatal("CopyFrom accepted non-writable destination") }
-			if !reflect.DeepEqual(destination.Entries(), before) { t.Fatal("destination changed after access failure") }
+			if err := destination.CopyFrom(source); err == nil {
+				t.Fatal("CopyFrom accepted non-writable destination")
+			}
+			if !reflect.DeepEqual(destination.Entries(), before) {
+				t.Fatal("destination changed after access failure")
+			}
 		})
 	}
 	for _, mode := range []Access{ExecuteOnly, NoAccess} {
@@ -1463,8 +1825,12 @@ func TestDictionaryCopyFromAccessMatrixAndInsertionOrder(t *testing.T) {
 			_ = source.SetAccess(mode)
 			_ = destination.Put(Object{Kind: LiteralNameKind, Value: "keep"}, Object{Kind: IntegerKind, Value: int64(1)})
 			before := destination.Entries()
-			if err := destination.CopyFrom(source); err == nil { t.Fatal("CopyFrom accepted unreadable source") }
-			if !reflect.DeepEqual(destination.Entries(), before) { t.Fatal("destination changed after source access failure") }
+			if err := destination.CopyFrom(source); err == nil {
+				t.Fatal("CopyFrom accepted unreadable source")
+			}
+			if !reflect.DeepEqual(destination.Entries(), before) {
+				t.Fatal("destination changed after source access failure")
+			}
 		})
 	}
 	source, _ := NewDictionary(2)
@@ -1476,27 +1842,44 @@ func TestDictionaryCopyFromAccessMatrixAndInsertionOrder(t *testing.T) {
 	_ = destination.Put(b, Object{Kind: IntegerKind, Value: int64(2)})
 	_ = source.Put(b, Object{Kind: IntegerKind, Value: int64(22)})
 	_ = source.Put(c, Object{Kind: IntegerKind, Value: int64(3)})
-	if err := destination.CopyFrom(source); err != nil { t.Fatal(err) }
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatal(err)
+	}
 	entries := destination.Entries()
 	if len(entries) != 3 || entries[0].Key.Value != "a" || entries[1].Key.Value != "b" || entries[2].Key.Value != "c" {
 		t.Fatalf("copy changed insertion order: %#v", entries)
 	}
-	if entries[1].Value.Value != int64(22) { t.Fatalf("replacement value = %#v", entries[1].Value) }
-	if err := destination.CopyFrom(destination); err != nil { t.Fatalf("self copy: %v", err) }
-	if !reflect.DeepEqual(destination.Entries(), entries) { t.Fatal("self copy changed dictionary") }
+	if entries[1].Value.Value != int64(22) {
+		t.Fatalf("replacement value = %#v", entries[1].Value)
+	}
+	if err := destination.CopyFrom(destination); err != nil {
+		t.Fatalf("self copy: %v", err)
+	}
+	if !reflect.DeepEqual(destination.Entries(), entries) {
+		t.Fatal("self copy changed dictionary")
+	}
 }
 
 func TestDictionaryDeleteReinsertReusesCapacity(t *testing.T) {
 	dictionary, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	first := Object{Kind: LiteralNameKind, Value: "first"}
 	second := Object{Kind: LiteralNameKind, Value: "second"}
-	if err := dictionary.Put(first, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
-	if _, found, err := dictionary.Delete(first); err != nil || !found { t.Fatalf("delete found=%v err=%v", found, err) }
-	if err := dictionary.Put(second, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatalf("reinsert after delete: %v", err) }
-	if dictionary.Len() != 1 { t.Fatalf("length = %d, want 1", dictionary.Len()) }
+	if err := dictionary.Put(first, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, found, err := dictionary.Delete(first); err != nil || !found {
+		t.Fatalf("delete found=%v err=%v", found, err)
+	}
+	if err := dictionary.Put(second, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatalf("reinsert after delete: %v", err)
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("length = %d, want 1", dictionary.Len())
+	}
 }
-
 
 func TestDictionaryDeleteClearsVacatedBackingSlots(t *testing.T) {
 	dictionary, err := NewDictionary(4)
@@ -1557,7 +1940,6 @@ func TestDictionaryDeleteClearsVacatedBackingSlots(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCopyFromLateMalformedKeyIsAtomic(t *testing.T) {
 	source, err := NewDictionary(3)
 	if err != nil {
@@ -1609,7 +1991,6 @@ func TestDictionaryCopyFromLateMalformedKeyIsAtomic(t *testing.T) {
 		t.Fatalf("source-only key after validation failure found=%v err=%v; want absent", found, err)
 	}
 }
-
 
 func TestDictionaryEntriesReturnsDetachedSnapshot(t *testing.T) {
 	dictionary, err := NewDictionary(4)
@@ -1869,8 +2250,6 @@ func TestDictionaryCopyFromAllowsReadOnlySource(t *testing.T) {
 	}
 }
 
-
-
 func TestDictionaryRejectsDistinctNaNRealKeyEncodingsAtomically(t *testing.T) {
 	// Include positive/negative quiet NaNs and signaling NaN payloads. NaN
 	// payload bits must never make a non-reflexive real key acceptable.
@@ -1936,7 +2315,6 @@ func TestDictionaryRejectsDistinctNaNRealKeyEncodingsAtomically(t *testing.T) {
 		})
 	}
 }
-
 
 func TestDictionarySignedZeroDeleteReinsertAndCopyFromAlias(t *testing.T) {
 	positiveZero := Object{Kind: RealKind, Value: float64(0)}
@@ -2018,10 +2396,9 @@ func TestDictionarySignedZeroDeleteReinsertAndCopyFromAlias(t *testing.T) {
 	})
 }
 
-
 func TestDictionaryCopyFromSignedZeroAliasPreservesKeySignAtCapacity(t *testing.T) {
 	tests := []struct {
-		name          string
+		name            string
 		destinationZero float64
 		sourceZero      float64
 		wantNegative    bool
@@ -2080,7 +2457,6 @@ func TestDictionaryCopyFromSignedZeroAliasPreservesKeySignAtCapacity(t *testing.
 	}
 }
 
-
 func TestDictionarySignedZeroDeleteMiddleEntryCompactsAndReusesCapacity(t *testing.T) {
 	dictionary, err := NewDictionary(3)
 	if err != nil {
@@ -2131,13 +2507,12 @@ func TestDictionarySignedZeroDeleteMiddleEntryCompactsAndReusesCapacity(t *testi
 	}
 }
 
-
 func TestDictionaryIntegerAndRealKeysShareExactNumericIdentity(t *testing.T) {
 	tests := []struct {
-		name      string
-		integer   int64
-		real      float64
-		equal     bool
+		name    string
+		integer int64
+		real    float64
+		equal   bool
 	}{
 		{name: "positive integer", integer: 1, real: 1},
 		{name: "negative integer", integer: -2, real: -2},
@@ -2203,19 +2578,19 @@ func TestDictionaryIntegerAndRealKeysShareExactNumericIdentity(t *testing.T) {
 
 func TestDictionaryCopyFromMergesIntegerAndRealNumericAliases(t *testing.T) {
 	tests := []struct {
-		name          string
+		name           string
 		destinationKey Object
 		sourceKey      Object
 	}{
 		{
-			name: "integer destination real source",
+			name:           "integer destination real source",
 			destinationKey: Object{Kind: IntegerKind, Value: int64(7)},
-			sourceKey: Object{Kind: RealKind, Value: float64(7)},
+			sourceKey:      Object{Kind: RealKind, Value: float64(7)},
 		},
 		{
-			name: "real destination integer source",
+			name:           "real destination integer source",
 			destinationKey: Object{Kind: RealKind, Value: float64(-9)},
-			sourceKey: Object{Kind: IntegerKind, Value: int64(-9)},
+			sourceKey:      Object{Kind: IntegerKind, Value: int64(-9)},
 		},
 	}
 	for _, test := range tests {
@@ -2248,13 +2623,12 @@ func TestDictionaryCopyFromMergesIntegerAndRealNumericAliases(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryStringAndNameKeysShareCanonicalIdentity(t *testing.T) {
 	tests := []struct {
-		name string
-		left Object
+		name  string
+		left  Object
 		right Object
-		want string
+		want  string
 	}{
 		{name: "string and executable name", left: Object{Kind: StringKind, Value: "alpha"}, right: Object{Kind: NameKind, Value: "alpha", Executable: true}, want: "alpha"},
 		{name: "literal and immediate name", left: Object{Kind: LiteralNameKind, Value: "beta"}, right: Object{Kind: ImmediateNameKind, Value: "beta"}, want: "beta"},
@@ -2384,7 +2758,6 @@ func TestDictionaryRejectsUnresolvedEncodedNameKey(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCopyFromDeduplicatesEquivalentSourceKeys(t *testing.T) {
 	destination, err := NewDictionary(3)
 	if err != nil {
@@ -2463,7 +2836,6 @@ func TestDictionaryCopyFromDuplicateAliasesAtFullCapacity(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryAccessPermissionsApplyToCanonicalKeyAliases(t *testing.T) {
 	stringKey := Object{Kind: StringKind, Value: "access_alias"}
 	nameKey := Object{Kind: ImmediateNameKind, Value: "access_alias"}
@@ -2474,10 +2846,18 @@ func TestDictionaryAccessPermissionsApplyToCanonicalKeyAliases(t *testing.T) {
 	for _, mode := range []Access{ReadOnly, ExecuteOnly, NoAccess} {
 		t.Run(fmt.Sprintf("mode-%d", mode), func(t *testing.T) {
 			dictionary, err := NewDictionary(3)
-			if err != nil { t.Fatal(err) }
-			if err := dictionary.Put(stringKey, value); err != nil { t.Fatal(err) }
-			if err := dictionary.Put(integerKey, value); err != nil { t.Fatal(err) }
-			if err := dictionary.SetAccess(mode); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(stringKey, value); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(integerKey, value); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.SetAccess(mode); err != nil {
+				t.Fatal(err)
+			}
 
 			_, found, getErr := dictionary.Get(nameKey)
 			readAllowed := mode == ReadOnly
@@ -2515,16 +2895,28 @@ func TestDictionaryCopyFromAccessPermissionsWithCanonicalAliases(t *testing.T) {
 	for _, sourceMode := range []Access{ReadWrite, ReadOnly, ExecuteOnly, NoAccess} {
 		t.Run(fmt.Sprintf("source-%d", sourceMode), func(t *testing.T) {
 			source, err := NewDictionary(1)
-			if err != nil { t.Fatal(err) }
-			if err := source.Put(key, value); err != nil { t.Fatal(err) }
-			if err := source.SetAccess(sourceMode); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := source.Put(key, value); err != nil {
+				t.Fatal(err)
+			}
+			if err := source.SetAccess(sourceMode); err != nil {
+				t.Fatal(err)
+			}
 			destination, err := NewDictionary(1)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			before := destination.Entries()
 			err = destination.CopyFrom(source)
 			readAllowed := sourceMode == ReadWrite || sourceMode == ReadOnly
-			if readAllowed && err != nil { t.Fatalf("CopyFrom readable source: %v", err) }
-			if !readAllowed && err == nil { t.Fatalf("CopyFrom accepted source access %d", sourceMode) }
+			if readAllowed && err != nil {
+				t.Fatalf("CopyFrom readable source: %v", err)
+			}
+			if !readAllowed && err == nil {
+				t.Fatalf("CopyFrom accepted source access %d", sourceMode)
+			}
 			if readAllowed {
 				if got, found, getErr := destination.Get(alias); getErr != nil || !found || got.Value != int64(23) {
 					t.Fatalf("destination alias = %#v found=%v err=%v", got, found, getErr)
@@ -2539,8 +2931,12 @@ func TestDictionaryCopyFromAccessPermissionsWithCanonicalAliases(t *testing.T) {
 		t.Run(fmt.Sprintf("destination-%d", destinationMode), func(t *testing.T) {
 			source, _ := NewDictionary(1)
 			destination, _ := NewDictionary(1)
-			if err := source.Put(key, value); err != nil { t.Fatal(err) }
-			if err := destination.SetAccess(destinationMode); err != nil { t.Fatal(err) }
+			if err := source.Put(key, value); err != nil {
+				t.Fatal(err)
+			}
+			if err := destination.SetAccess(destinationMode); err != nil {
+				t.Fatal(err)
+			}
 			before := destination.Entries()
 			if err := destination.CopyFrom(source); err == nil {
 				t.Fatalf("CopyFrom accepted destination access %d", destinationMode)
@@ -2552,20 +2948,27 @@ func TestDictionaryCopyFromAccessPermissionsWithCanonicalAliases(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCopyFromSelfCopyRespectsAccessPermissions(t *testing.T) {
 	key := Object{Kind: LiteralNameKind, Value: "self_copy"}
 	value := Object{Kind: IntegerKind, Value: int64(73)}
 	for _, mode := range []Access{ReadWrite, ReadOnly, ExecuteOnly, NoAccess} {
 		t.Run(fmt.Sprintf("access-%d", mode), func(t *testing.T) {
 			dictionary, err := NewDictionary(1)
-			if err != nil { t.Fatal(err) }
-			if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
-			if err := dictionary.SetAccess(mode); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(key, value); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.SetAccess(mode); err != nil {
+				t.Fatal(err)
+			}
 			before := dictionary.Entries()
 			err = dictionary.CopyFrom(dictionary)
 			if mode == ReadWrite {
-				if err != nil { t.Fatalf("ReadWrite self-copy failed: %v", err) }
+				if err != nil {
+					t.Fatalf("ReadWrite self-copy failed: %v", err)
+				}
 			} else if err == nil {
 				t.Fatalf("self-copy unexpectedly bypassed access mode %d", mode)
 			}
@@ -2581,12 +2984,20 @@ func TestDictionaryCopyFromSelfCopyRespectsAccessPermissions(t *testing.T) {
 
 func TestDictionaryFurtherAccessTighteningPreservesExistingEntries(t *testing.T) {
 	dictionary, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	key := Object{Kind: StringKind, Value: "tighten"}
 	value := Object{Kind: IntegerKind, Value: int64(81)}
-	if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
-	if err := dictionary.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-	if err := dictionary.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(key, value); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.SetAccess(NoAccess); err != nil {
+		t.Fatal(err)
+	}
 	if err := dictionary.SetAccess(ReadWrite); err == nil {
 		t.Fatal("access escalation from NoAccess was accepted")
 	}
@@ -2610,11 +3021,17 @@ func TestDictionaryFurtherAccessTighteningPreservesExistingEntries(t *testing.T)
 
 func TestDictionaryCopyFromValidatesMalformedSourceBeforeCapacityFailure(t *testing.T) {
 	destination, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	stableKey := Object{Kind: LiteralNameKind, Value: "stable"}
-	if err := destination.Put(stableKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(stableKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	source.entries = []Entry{
 		{Key: Object{Kind: StringKind, Value: "would-overflow"}, Value: Object{Kind: IntegerKind, Value: int64(2)}},
 		{Key: Object{Kind: NullKind}, Value: Object{Kind: IntegerKind, Value: int64(3)}},
@@ -2631,7 +3048,6 @@ func TestDictionaryCopyFromValidatesMalformedSourceBeforeCapacityFailure(t *test
 		t.Fatalf("destination len/capacity = %d/%d, want 1/1", destination.Len(), destination.Capacity())
 	}
 }
-
 
 func TestDictionaryKeyEqualityIsAnEquivalenceRelation(t *testing.T) {
 	keys := []struct {
@@ -2694,7 +3110,6 @@ func TestDictionaryKeyEqualityIsAnEquivalenceRelation(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCRUDUsesConsistentCanonicalKeyIdentity(t *testing.T) {
 	stringKey := Object{Kind: StringKind, Value: "get"}
 	literalName := Object{Kind: LiteralNameKind, Value: "get"}
@@ -2702,14 +3117,22 @@ func TestDictionaryCRUDUsesConsistentCanonicalKeyIdentity(t *testing.T) {
 	encodedName := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: false}}
 
 	dictionary, err := NewDictionary(3)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	first := Object{Kind: IntegerKind, Value: int64(1)}
 	second := Object{Kind: IntegerKind, Value: int64(2)}
 	third := Object{Kind: IntegerKind, Value: int64(3)}
 
-	if err := dictionary.Put(stringKey, first); err != nil { t.Fatal(err) }
-	if err := dictionary.Put(executableName, second); err != nil { t.Fatal(err) }
-	if dictionary.Len() != 1 { t.Fatalf("equivalent name Put created %d entries, want 1", dictionary.Len()) }
+	if err := dictionary.Put(stringKey, first); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(executableName, second); err != nil {
+		t.Fatal(err)
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("equivalent name Put created %d entries, want 1", dictionary.Len())
+	}
 	for _, alias := range []Object{stringKey, literalName, executableName, encodedName} {
 		got, found, err := dictionary.Get(alias)
 		if err != nil || !found || got.Value != int64(2) {
@@ -2718,9 +3141,15 @@ func TestDictionaryCRUDUsesConsistentCanonicalKeyIdentity(t *testing.T) {
 	}
 
 	// Numeric aliases must replace the same entry and preserve its position.
-	if err := dictionary.Put(Object{Kind: IntegerKind, Value: int64(9)}, first); err != nil { t.Fatal(err) }
-	if err := dictionary.Put(Object{Kind: RealKind, Value: float64(9)}, second); err != nil { t.Fatal(err) }
-	if dictionary.Len() != 2 { t.Fatalf("integer/real replacement produced %d entries, want 2", dictionary.Len()) }
+	if err := dictionary.Put(Object{Kind: IntegerKind, Value: int64(9)}, first); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(Object{Kind: RealKind, Value: float64(9)}, second); err != nil {
+		t.Fatal(err)
+	}
+	if dictionary.Len() != 2 {
+		t.Fatalf("integer/real replacement produced %d entries, want 2", dictionary.Len())
+	}
 	entries := dictionary.Entries()
 	if entries[0].Key.Kind != LiteralNameKind || entries[0].Key.Value != "get" {
 		t.Fatalf("first canonical key = %#v, want literal name get", entries[0].Key)
@@ -2733,7 +3162,9 @@ func TestDictionaryCRUDUsesConsistentCanonicalKeyIdentity(t *testing.T) {
 	if err != nil || !found || deleted.Value != int64(2) {
 		t.Fatalf("Delete(encoded alias) = %#v, found=%v, err=%v; want value 2", deleted, found, err)
 	}
-	if dictionary.Len() != 1 { t.Fatalf("Len after name alias Delete = %d, want 1", dictionary.Len()) }
+	if dictionary.Len() != 1 {
+		t.Fatalf("Len after name alias Delete = %d, want 1", dictionary.Len())
+	}
 	if _, found, err := dictionary.Get(literalName); err != nil || found {
 		t.Fatalf("Get after alias Delete found=%v err=%v, want absent", found, err)
 	}
@@ -2741,10 +3172,14 @@ func TestDictionaryCRUDUsesConsistentCanonicalKeyIdentity(t *testing.T) {
 	if err != nil || !found || deleted.Value != int64(2) {
 		t.Fatalf("Delete(real alias) = %#v, found=%v, err=%v; want value 2", deleted, found, err)
 	}
-	if dictionary.Len() != 0 { t.Fatalf("Len after numeric alias Delete = %d, want 0", dictionary.Len()) }
+	if dictionary.Len() != 0 {
+		t.Fatalf("Len after numeric alias Delete = %d, want 0", dictionary.Len())
+	}
 
 	// A fresh insertion after deletion must work and must not retain stale values.
-	if err := dictionary.Put(literalName, third); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(literalName, third); err != nil {
+		t.Fatal(err)
+	}
 	got, found, err := dictionary.Get(stringKey)
 	if err != nil || !found || got.Value != int64(3) {
 		t.Fatalf("Get after reinsert = %#v, found=%v, err=%v; want value 3", got, found, err)
@@ -2753,25 +3188,42 @@ func TestDictionaryCRUDUsesConsistentCanonicalKeyIdentity(t *testing.T) {
 
 func TestDictionaryCopyFromUsesSameKeyIdentityAsCRUD(t *testing.T) {
 	destination, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	destinationName := Object{Kind: StringKind, Value: "get"}
 	sourceName := Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 75, Literal: true}}
 	destinationNumber := Object{Kind: IntegerKind, Value: int64(12)}
 	sourceNumber := Object{Kind: RealKind, Value: float64(12)}
 
-	if err := destination.Put(destinationName, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
-	if err := destination.Put(destinationNumber, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
-	if err := source.Put(sourceName, Object{Kind: IntegerKind, Value: int64(11)}); err != nil { t.Fatal(err) }
-	if err := source.Put(sourceNumber, Object{Kind: IntegerKind, Value: int64(21)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(destinationName, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(destinationNumber, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sourceName, Object{Kind: IntegerKind, Value: int64(11)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sourceNumber, Object{Kind: IntegerKind, Value: int64(21)}); err != nil {
+		t.Fatal(err)
+	}
 
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom equivalent aliases: %v", err) }
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom equivalent aliases: %v", err)
+	}
 	if destination.Len() != 2 {
 		t.Fatalf("CopyFrom created duplicate aliases: Len=%d, want 2", destination.Len())
 	}
-	for _, tc := range []struct{ key Object; want int64 }{
+	for _, tc := range []struct {
+		key  Object
+		want int64
+	}{
 		{key: Object{Kind: LiteralNameKind, Value: "get"}, want: 11},
 		{key: Object{Kind: IntegerKind, Value: int64(12)}, want: 21},
 		{key: Object{Kind: RealKind, Value: float64(12)}, want: 21},
@@ -2790,10 +3242,11 @@ func TestDictionaryCopyFromUsesSameKeyIdentityAsCRUD(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCapacityBoundariesAndReplacement(t *testing.T) {
 	zero, err := NewDictionary(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	zeroBefore := zero.Entries()
 	if err := zero.Put(Object{Kind: LiteralNameKind, Value: "zero"}, Object{Kind: IntegerKind, Value: int64(0)}); err == nil {
 		t.Fatal("Put succeeded with zero capacity")
@@ -2803,7 +3256,9 @@ func TestDictionaryCapacityBoundariesAndReplacement(t *testing.T) {
 	}
 
 	dictionary, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	firstKey := Object{Kind: StringKind, Value: "first"}
 	secondKey := Object{Kind: IntegerKind, Value: int64(2)}
 	thirdKey := Object{Kind: LiteralNameKind, Value: "third"}
@@ -2811,8 +3266,12 @@ func TestDictionaryCapacityBoundariesAndReplacement(t *testing.T) {
 	replacement := Object{Kind: IntegerKind, Value: int64(11)}
 	secondValue := Object{Kind: IntegerKind, Value: int64(20)}
 
-	if err := dictionary.Put(firstKey, firstValue); err != nil { t.Fatal(err) }
-	if err := dictionary.Put(secondKey, secondValue); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(firstKey, firstValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(secondKey, secondValue); err != nil {
+		t.Fatal(err)
+	}
 	if dictionary.Len() != dictionary.Capacity() {
 		t.Fatalf("full dictionary len/capacity = %d/%d, want equal", dictionary.Len(), dictionary.Capacity())
 	}
@@ -2821,7 +3280,9 @@ func TestDictionaryCapacityBoundariesAndReplacement(t *testing.T) {
 	if err := dictionary.Put(Object{Kind: LiteralNameKind, Value: "first"}, replacement); err != nil {
 		t.Fatalf("replacement at capacity failed: %v", err)
 	}
-	if dictionary.Len() != 2 { t.Fatalf("replacement changed Len to %d, want 2", dictionary.Len()) }
+	if dictionary.Len() != 2 {
+		t.Fatalf("replacement changed Len to %d, want 2", dictionary.Len())
+	}
 	got, found, err := dictionary.Get(firstKey)
 	if err != nil || !found || got.Value != int64(11) {
 		t.Fatalf("Get replaced key = %#v found=%v err=%v, want value 11", got, found, err)
@@ -2842,14 +3303,20 @@ func TestDictionaryCapacityBoundariesAndReplacement(t *testing.T) {
 	if err := dictionary.Put(thirdKey, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
 		t.Fatalf("Put after Delete did not reuse capacity: %v", err)
 	}
-	if dictionary.Len() != 2 { t.Fatalf("Len after capacity reuse = %d, want 2", dictionary.Len()) }
+	if dictionary.Len() != 2 {
+		t.Fatalf("Len after capacity reuse = %d, want 2", dictionary.Len())
+	}
 }
 
 func TestDictionaryCopyFromCapacityFailureIsAtomic(t *testing.T) {
 	destination, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	stableKey := Object{Kind: StringKind, Value: "stable"}
 	destinationOnlyKey := Object{Kind: IntegerKind, Value: int64(2)}
@@ -2857,10 +3324,18 @@ func TestDictionaryCopyFromCapacityFailureIsAtomic(t *testing.T) {
 	originalStable := Object{Kind: IntegerKind, Value: int64(1)}
 	replacementStable := Object{Kind: IntegerKind, Value: int64(10)}
 
-	if err := destination.Put(stableKey, originalStable); err != nil { t.Fatal(err) }
-	if err := destination.Put(destinationOnlyKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
-	if err := source.Put(Object{Kind: LiteralNameKind, Value: "stable"}, replacementStable); err != nil { t.Fatal(err) }
-	if err := source.Put(sourceNewKey, Object{Kind: IntegerKind, Value: int64(3)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(stableKey, originalStable); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(destinationOnlyKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(Object{Kind: LiteralNameKind, Value: "stable"}, replacementStable); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sourceNewKey, Object{Kind: IntegerKind, Value: int64(3)}); err != nil {
+		t.Fatal(err)
+	}
 
 	before := destination.Entries()
 	if err := destination.CopyFrom(source); err == nil {
@@ -2881,14 +3356,19 @@ func TestDictionaryCopyFromCapacityFailureIsAtomic(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCopyFromDeduplicatesEquivalentSourceEntriesDeterministically(t *testing.T) {
 	destination, err := NewDictionary(4)
-	if err != nil { t.Fatal(err) }
-	if err := destination.Put(Object{Kind: StringKind, Value: "destination"}, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(Object{Kind: StringKind, Value: "destination"}, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
 
 	source, err := NewDictionary(4)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	// Simulate legacy/internal snapshots containing aliases that public Put
 	// would already have coalesced. First occurrence owns the position and
 	// canonical key; the last occurrence supplies the final value.
@@ -2899,8 +3379,12 @@ func TestDictionaryCopyFromDeduplicatesEquivalentSourceEntriesDeterministically(
 		{Key: Object{Kind: RealKind, Value: float64(7)}, Value: Object{Kind: IntegerKind, Value: int64(71)}},
 	}
 
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom legacy duplicate source: %v", err) }
-	if destination.Len() != 3 { t.Fatalf("Len after deduplication = %d, want 3", destination.Len()) }
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom legacy duplicate source: %v", err)
+	}
+	if destination.Len() != 3 {
+		t.Fatalf("Len after deduplication = %d, want 3", destination.Len())
+	}
 	entries := destination.Entries()
 	if entries[0].Key.Value != "destination" || entries[1].Key.Kind != LiteralNameKind || entries[1].Key.Value != "get" || entries[2].Key.Kind != IntegerKind || entries[2].Key.Value != int64(7) {
 		t.Fatalf("unexpected deterministic insertion order/canonical keys: %#v", entries)
@@ -2912,9 +3396,13 @@ func TestDictionaryCopyFromDeduplicatesEquivalentSourceEntriesDeterministically(
 
 func TestDictionaryCopyFromEmptySourceAndEmptyDestination(t *testing.T) {
 	emptyDestination, err := NewDictionary(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	emptySource, err := NewDictionary(0)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := emptyDestination.CopyFrom(emptySource); err != nil {
 		t.Fatalf("copy empty source to zero-capacity destination: %v", err)
 	}
@@ -2923,17 +3411,27 @@ func TestDictionaryCopyFromEmptySourceAndEmptyDestination(t *testing.T) {
 	}
 
 	destination, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
-	if err := destination.Put(Object{Kind: LiteralNameKind, Value: "keep"}, Object{Kind: IntegerKind, Value: int64(5)}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(Object{Kind: LiteralNameKind, Value: "keep"}, Object{Kind: IntegerKind, Value: int64(5)}); err != nil {
+		t.Fatal(err)
+	}
 	before := destination.Entries()
-	if err := destination.CopyFrom(emptySource); err != nil { t.Fatalf("copy empty source: %v", err) }
+	if err := destination.CopyFrom(emptySource); err != nil {
+		t.Fatalf("copy empty source: %v", err)
+	}
 	if !reflect.DeepEqual(destination.Entries(), before) {
 		t.Fatalf("copying empty source changed destination: got %#v want %#v", destination.Entries(), before)
 	}
 
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
-	if err := source.Put(Object{Kind: StringKind, Value: "from_source"}, Object{Kind: IntegerKind, Value: int64(8)}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(Object{Kind: StringKind, Value: "from_source"}, Object{Kind: IntegerKind, Value: int64(8)}); err != nil {
+		t.Fatal(err)
+	}
 	if err := emptyDestination.CopyFrom(source); err == nil {
 		t.Fatal("copy non-empty source into zero-capacity destination succeeded")
 	}
@@ -2942,8 +3440,12 @@ func TestDictionaryCopyFromEmptySourceAndEmptyDestination(t *testing.T) {
 	}
 
 	freshDestination, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
-	if err := freshDestination.CopyFrom(source); err != nil { t.Fatalf("copy into empty destination: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := freshDestination.CopyFrom(source); err != nil {
+		t.Fatalf("copy into empty destination: %v", err)
+	}
 	if freshDestination.Len() != 1 {
 		t.Fatalf("fresh destination Len = %d, want 1", freshDestination.Len())
 	}
@@ -2955,16 +3457,20 @@ func TestDictionaryCopyFromEmptySourceAndEmptyDestination(t *testing.T) {
 
 func TestDictionaryEntriesSnapshotDoesNotMutateDictionary(t *testing.T) {
 	dictionary, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	key := Object{Kind: StringKind, Value: "snapshot"}
 	value := Object{Kind: IntegerKind, Value: int64(42)}
-	if err := dictionary.Put(key, value); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(key, value); err != nil {
+		t.Fatal(err)
+	}
 
 	snapshot := dictionary.Entries()
 	snapshot[0].Key = Object{Kind: LiteralNameKind, Value: "changed"}
 	snapshot[0].Value = Object{Kind: IntegerKind, Value: int64(99)}
 	snapshot = append(snapshot, Entry{
-		Key: Object{Kind: LiteralNameKind, Value: "injected"},
+		Key:   Object{Kind: LiteralNameKind, Value: "injected"},
 		Value: Object{Kind: IntegerKind, Value: int64(100)},
 	})
 
@@ -2983,29 +3489,34 @@ func TestDictionaryEntriesSnapshotDoesNotMutateDictionary(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryEntriesSnapshotPreservesCompositePayloadSharing(t *testing.T) {
 	dictionary, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	key := Object{Kind: LiteralNameKind, Value: "array"}
 	array := Object{Kind: ArrayKind, Children: []Object{
 		{Kind: IntegerKind, Value: int64(1)},
 	}}
-	if err := dictionary.Put(key, array); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(key, array); err != nil {
+		t.Fatal(err)
+	}
 
 	snapshot := dictionary.Entries()
 	// The Entry slice is detached, but a composite Object's Children backing
 	// storage remains shared. This is intentional shallow-copy behavior.
 	snapshot[0].Children[0].Value = int64(2)
 	got, found, err := dictionary.Get(key)
-	if err != nil || !found { t.Fatalf("Get composite value: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get composite value: found=%v err=%v", found, err)
+	}
 	if got.Children[0].Value != int64(2) {
 		t.Fatalf("composite child mutation through snapshot was not shared: %#v", got.Children)
 	}
 
 	// Replacing the Object in the snapshot itself must not replace the entry.
 	snapshot[0] = Entry{
-		Key: Object{Kind: LiteralNameKind, Value: "other"},
+		Key:   Object{Kind: LiteralNameKind, Value: "other"},
 		Value: Object{Kind: IntegerKind, Value: int64(99)},
 	}
 	got, found, err = dictionary.Get(key)
@@ -3016,15 +3527,23 @@ func TestDictionaryEntriesSnapshotPreservesCompositePayloadSharing(t *testing.T)
 
 func TestDictionaryCopyFromPreservesCompositePayloadSharing(t *testing.T) {
 	source, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	destination, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	key := Object{Kind: LiteralNameKind, Value: "procedure"}
 	procedure := Object{Kind: ProcedureKind, Children: []Object{
 		{Kind: IntegerKind, Value: int64(10)},
 	}}
-	if err := source.Put(key, procedure); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom composite value: %v", err) }
+	if err := source.Put(key, procedure); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom composite value: %v", err)
+	}
 
 	// CopyFrom copies Object values shallowly; it does not clone the nested
 	// composite payload. Mutations remain visible through either dictionary.
@@ -3041,20 +3560,29 @@ func TestDictionaryCopyFromPreservesCompositePayloadSharing(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryNestedDictionaryValuePreservesIdentity(t *testing.T) {
 	inner, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	innerKey := Object{Kind: LiteralNameKind, Value: "inner"}
-	if err := inner.Put(innerKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := inner.Put(innerKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
 
 	outer, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	outerKey := Object{Kind: LiteralNameKind, Value: "nested"}
-	if err := outer.Put(outerKey, Object{Kind: DictionaryKind, Value: inner}); err != nil { t.Fatal(err) }
+	if err := outer.Put(outerKey, Object{Kind: DictionaryKind, Value: inner}); err != nil {
+		t.Fatal(err)
+	}
 
 	value, found, err := outer.Get(outerKey)
-	if err != nil || !found { t.Fatalf("Get nested dictionary: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get nested dictionary: found=%v err=%v", found, err)
+	}
 	gotInner, ok := value.Value.(*Dictionary)
 	if !ok || gotInner != inner {
 		t.Fatalf("nested dictionary identity = %p (%T), want original %p", gotInner, value.Value, inner)
@@ -3071,17 +3599,29 @@ func TestDictionaryNestedDictionaryValuePreservesIdentity(t *testing.T) {
 
 func TestDictionaryCopyFromPreservesNestedDictionaryIdentity(t *testing.T) {
 	nested, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	nestedKey := Object{Kind: LiteralNameKind, Value: "child"}
-	if err := nested.Put(nestedKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
+	if err := nested.Put(nestedKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
 
 	source, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	destination, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	outerKey := Object{Kind: LiteralNameKind, Value: "nested"}
-	if err := source.Put(outerKey, Object{Kind: DictionaryKind, Value: nested}); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom nested dictionary: %v", err) }
+	if err := source.Put(outerKey, Object{Kind: DictionaryKind, Value: nested}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom nested dictionary: %v", err)
+	}
 
 	sourceValue, sourceFound, sourceErr := source.Get(outerKey)
 	destinationValue, destinationFound, destinationErr := destination.Get(outerKey)
@@ -3105,22 +3645,34 @@ func TestDictionaryCopyFromPreservesNestedDictionaryIdentity(t *testing.T) {
 
 func TestDictionaryDeleteRetainsExternalCompositeReferences(t *testing.T) {
 	nested, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	nestedKey := Object{Kind: LiteralNameKind, Value: "still_alive"}
-	if err := nested.Put(nestedKey, Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+	if err := nested.Put(nestedKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatal(err)
+	}
 
 	outer, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	outerKey := Object{Kind: LiteralNameKind, Value: "nested"}
-	if err := outer.Put(outerKey, Object{Kind: DictionaryKind, Value: nested}); err != nil { t.Fatal(err) }
+	if err := outer.Put(outerKey, Object{Kind: DictionaryKind, Value: nested}); err != nil {
+		t.Fatal(err)
+	}
 
 	deleted, found, err := outer.Delete(outerKey)
-	if err != nil || !found { t.Fatalf("Delete nested dictionary entry: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Delete nested dictionary entry: found=%v err=%v", found, err)
+	}
 	deletedNested, ok := deleted.Value.(*Dictionary)
 	if !ok || deletedNested != nested {
 		t.Fatalf("Delete returned nested dictionary %p (%T), want original %p", deletedNested, deleted.Value, nested)
 	}
-	if outer.Len() != 0 { t.Fatalf("outer Len after Delete = %d, want 0", outer.Len()) }
+	if outer.Len() != 0 {
+		t.Fatalf("outer Len after Delete = %d, want 0", outer.Len())
+	}
 
 	if err := deletedNested.Put(Object{Kind: LiteralNameKind, Value: "after_delete"}, Object{Kind: IntegerKind, Value: int64(9)}); err != nil {
 		t.Fatalf("external nested reference became unusable after Delete: %v", err)
@@ -3131,18 +3683,25 @@ func TestDictionaryDeleteRetainsExternalCompositeReferences(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryMultipleEntriesShareCompositeArrayPayload(t *testing.T) {
 	dictionary, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	sharedChildren := []Object{{Kind: IntegerKind, Value: int64(1)}}
 	firstKey := Object{Kind: LiteralNameKind, Value: "first"}
 	secondKey := Object{Kind: LiteralNameKind, Value: "second"}
-	if err := dictionary.Put(firstKey, Object{Kind: ArrayKind, Children: sharedChildren}); err != nil { t.Fatal(err) }
-	if err := dictionary.Put(secondKey, Object{Kind: ArrayKind, Children: sharedChildren}); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(firstKey, Object{Kind: ArrayKind, Children: sharedChildren}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(secondKey, Object{Kind: ArrayKind, Children: sharedChildren}); err != nil {
+		t.Fatal(err)
+	}
 
 	first, found, err := dictionary.Get(firstKey)
-	if err != nil || !found { t.Fatalf("Get first array: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get first array: found=%v err=%v", found, err)
+	}
 	first.Children[0].Value = int64(2)
 	second, found, err := dictionary.Get(secondKey)
 	if err != nil || !found || second.Children[0].Value != int64(2) {
@@ -3152,18 +3711,24 @@ func TestDictionaryMultipleEntriesShareCompositeArrayPayload(t *testing.T) {
 
 func TestDictionaryNestedProcedureArraySharingAcrossMultipleLevels(t *testing.T) {
 	dictionary, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	key := Object{Kind: LiteralNameKind, Value: "program"}
 	array := Object{Kind: ArrayKind, Children: []Object{
 		{Kind: IntegerKind, Value: int64(3)},
 	}}
 	procedure := Object{Kind: ProcedureKind, Children: []Object{array}}
-	if err := dictionary.Put(key, procedure); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(key, procedure); err != nil {
+		t.Fatal(err)
+	}
 
 	snapshot := dictionary.Entries()
 	snapshot[0].Value.Children[0].Children[0].Value = int64(33)
 	got, found, err := dictionary.Get(key)
-	if err != nil || !found { t.Fatalf("Get nested procedure: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get nested procedure: found=%v err=%v", found, err)
+	}
 	if got.Kind != ProcedureKind || len(got.Children) != 1 || got.Children[0].Kind != ArrayKind || got.Children[0].Children[0].Value != int64(33) {
 		t.Fatalf("nested composite mutation was not shared across levels: %#v", got)
 	}
@@ -3171,16 +3736,22 @@ func TestDictionaryNestedProcedureArraySharingAcrossMultipleLevels(t *testing.T)
 
 func TestDictionaryReplacingAndDeletingCompositeValuesKeepsExternalReferences(t *testing.T) {
 	dictionary, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	key := Object{Kind: LiteralNameKind, Value: "composite"}
 	oldChildren := []Object{{Kind: IntegerKind, Value: int64(1)}}
 	oldValue := Object{Kind: ArrayKind, Children: oldChildren}
-	if err := dictionary.Put(key, oldValue); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(key, oldValue); err != nil {
+		t.Fatal(err)
+	}
 
 	externalSnapshot := dictionary.Entries()
 	if err := dictionary.Put(key, Object{Kind: ProcedureKind, Children: []Object{
 		{Kind: IntegerKind, Value: int64(9)},
-	}}); err != nil { t.Fatalf("replace composite value: %v", err) }
+	}}); err != nil {
+		t.Fatalf("replace composite value: %v", err)
+	}
 
 	// Replacement changes the dictionary association, not previously copied
 	// Object values that callers still hold.
@@ -3203,31 +3774,50 @@ func TestDictionaryReplacingAndDeletingCompositeValuesKeepsExternalReferences(t 
 	}
 }
 
-
 func TestDictionaryMutualCyclePreservesIdentityAndSharedMutation(t *testing.T) {
 	left, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	right, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	leftKey := Object{Kind: LiteralNameKind, Value: "right"}
 	rightKey := Object{Kind: LiteralNameKind, Value: "left"}
 	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
 
-	if err := left.Put(leftKey, Object{Kind: DictionaryKind, Value: right}); err != nil { t.Fatal(err) }
-	if err := right.Put(rightKey, Object{Kind: DictionaryKind, Value: left}); err != nil { t.Fatal(err) }
-	if err := left.Put(stateKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := left.Put(leftKey, Object{Kind: DictionaryKind, Value: right}); err != nil {
+		t.Fatal(err)
+	}
+	if err := right.Put(rightKey, Object{Kind: DictionaryKind, Value: left}); err != nil {
+		t.Fatal(err)
+	}
+	if err := left.Put(stateKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
 
 	rightValue, found, err := left.Get(leftKey)
-	if err != nil || !found { t.Fatalf("Get left -> right: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get left -> right: found=%v err=%v", found, err)
+	}
 	gotRight, ok := rightValue.Value.(*Dictionary)
-	if !ok || gotRight != right { t.Fatalf("left -> right identity = %p (%T), want %p", gotRight, rightValue.Value, right) }
+	if !ok || gotRight != right {
+		t.Fatalf("left -> right identity = %p (%T), want %p", gotRight, rightValue.Value, right)
+	}
 
 	leftValue, found, err := gotRight.Get(rightKey)
-	if err != nil || !found { t.Fatalf("Get right -> left: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get right -> left: found=%v err=%v", found, err)
+	}
 	gotLeft, ok := leftValue.Value.(*Dictionary)
-	if !ok || gotLeft != left { t.Fatalf("right -> left identity = %p (%T), want %p", gotLeft, leftValue.Value, left) }
+	if !ok || gotLeft != left {
+		t.Fatalf("right -> left identity = %p (%T), want %p", gotLeft, leftValue.Value, left)
+	}
 
-	if err := gotLeft.Put(stateKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if err := gotLeft.Put(stateKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
 	state, found, err := left.Get(stateKey)
 	if err != nil || !found || state.Value != int64(2) {
 		t.Fatalf("mutation through cyclic reference not visible at origin: %#v found=%v err=%v", state, found, err)
@@ -3235,62 +3825,104 @@ func TestDictionaryMutualCyclePreservesIdentityAndSharedMutation(t *testing.T) {
 
 	// Remove both graph edges so this test does not leave a cycle reachable
 	// from local references longer than necessary.
-	if _, found, err := left.Delete(leftKey); err != nil || !found { t.Fatalf("break left -> right edge: found=%v err=%v", found, err) }
-	if _, found, err := right.Delete(rightKey); err != nil || !found { t.Fatalf("break right -> left edge: found=%v err=%v", found, err) }
+	if _, found, err := left.Delete(leftKey); err != nil || !found {
+		t.Fatalf("break left -> right edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := right.Delete(rightKey); err != nil || !found {
+		t.Fatalf("break right -> left edge: found=%v err=%v", found, err)
+	}
 }
 
 func TestDictionaryCopyFromPreservesCyclicReferenceGraph(t *testing.T) {
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	peer, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	sourceKey := Object{Kind: LiteralNameKind, Value: "peer"}
 	peerKey := Object{Kind: LiteralNameKind, Value: "source"}
 	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
-	if err := source.Put(sourceKey, Object{Kind: DictionaryKind, Value: peer}); err != nil { t.Fatal(err) }
-	if err := peer.Put(peerKey, Object{Kind: DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+	if err := source.Put(sourceKey, Object{Kind: DictionaryKind, Value: peer}); err != nil {
+		t.Fatal(err)
+	}
+	if err := peer.Put(peerKey, Object{Kind: DictionaryKind, Value: source}); err != nil {
+		t.Fatal(err)
+	}
 
 	destination, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom cyclic source: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom cyclic source: %v", err)
+	}
 
 	copiedPeerValue, found, err := destination.Get(sourceKey)
-	if err != nil || !found { t.Fatalf("Get copied peer: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get copied peer: found=%v err=%v", found, err)
+	}
 	copiedPeer, ok := copiedPeerValue.Value.(*Dictionary)
-	if !ok || copiedPeer != peer { t.Fatalf("CopyFrom changed peer identity: %p (%T), want %p", copiedPeer, copiedPeerValue.Value, peer) }
+	if !ok || copiedPeer != peer {
+		t.Fatalf("CopyFrom changed peer identity: %p (%T), want %p", copiedPeer, copiedPeerValue.Value, peer)
+	}
 	backReference, found, err := copiedPeer.Get(peerKey)
-	if err != nil || !found { t.Fatalf("Get peer back-reference: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get peer back-reference: found=%v err=%v", found, err)
+	}
 	backToSource, ok := backReference.Value.(*Dictionary)
-	if !ok || backToSource != source { t.Fatalf("peer back-reference identity = %p (%T), want original source %p", backToSource, backReference.Value, source) }
+	if !ok || backToSource != source {
+		t.Fatalf("peer back-reference identity = %p (%T), want original source %p", backToSource, backReference.Value, source)
+	}
 
-	if err := destination.Put(stateKey, Object{Kind: IntegerKind, Value: int64(42)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(stateKey, Object{Kind: IntegerKind, Value: int64(42)}); err != nil {
+		t.Fatal(err)
+	}
 	peerBackValue, found, err := backToSource.Get(stateKey)
 	if err != nil || !found || peerBackValue.Value != int64(42) {
 		t.Fatalf("mutation through copied graph did not reach original source: %#v found=%v err=%v", peerBackValue, found, err)
 	}
-	if _, found, err := peer.Delete(peerKey); err != nil || !found { t.Fatalf("break peer -> source edge: found=%v err=%v", found, err) }
-	if _, found, err := source.Delete(sourceKey); err != nil || !found { t.Fatalf("break source -> peer edge: found=%v err=%v", found, err) }
+	if _, found, err := peer.Delete(peerKey); err != nil || !found {
+		t.Fatalf("break peer -> source edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := source.Delete(sourceKey); err != nil || !found {
+		t.Fatalf("break source -> peer edge: found=%v err=%v", found, err)
+	}
 }
 
 func TestArrayAndProcedureCanRetainNestedDictionaryIdentity(t *testing.T) {
 	nested, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
-	if err := nested.Put(stateKey, Object{Kind: IntegerKind, Value: int64(5)}); err != nil { t.Fatal(err) }
+	if err := nested.Put(stateKey, Object{Kind: IntegerKind, Value: int64(5)}); err != nil {
+		t.Fatal(err)
+	}
 
 	array := Object{Kind: ArrayKind, Children: []Object{
 		{Kind: DictionaryKind, Value: nested},
 	}}
 	procedure := Object{Kind: ProcedureKind, Children: []Object{array}}
 	outer, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	outerKey := Object{Kind: LiteralNameKind, Value: "procedure"}
-	if err := outer.Put(outerKey, procedure); err != nil { t.Fatal(err) }
+	if err := outer.Put(outerKey, procedure); err != nil {
+		t.Fatal(err)
+	}
 
 	gotProcedure, found, err := outer.Get(outerKey)
-	if err != nil || !found { t.Fatalf("Get procedure: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get procedure: found=%v err=%v", found, err)
+	}
 	gotNested, ok := gotProcedure.Children[0].Children[0].Value.(*Dictionary)
-	if !ok || gotNested != nested { t.Fatalf("nested dictionary identity = %p (%T), want %p", gotNested, gotProcedure.Children[0].Children[0].Value, nested) }
+	if !ok || gotNested != nested {
+		t.Fatalf("nested dictionary identity = %p (%T), want %p", gotNested, gotProcedure.Children[0].Children[0].Value, nested)
+	}
 
 	if err := gotNested.Put(stateKey, Object{Kind: IntegerKind, Value: int64(6)}); err != nil {
 		t.Fatalf("mutate nested dictionary through Procedure -> Array: %v", err)
@@ -3301,20 +3933,31 @@ func TestArrayAndProcedureCanRetainNestedDictionaryIdentity(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryDirectSelfReferencePreservesIdentity(t *testing.T) {
 	dictionary, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	selfKey := Object{Kind: LiteralNameKind, Value: "self"}
 	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
-	if err := dictionary.Put(selfKey, Object{Kind: DictionaryKind, Value: dictionary}); err != nil { t.Fatal(err) }
-	if err := dictionary.Put(stateKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
+	if err := dictionary.Put(selfKey, Object{Kind: DictionaryKind, Value: dictionary}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(stateKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
 
 	selfValue, found, err := dictionary.Get(selfKey)
-	if err != nil || !found { t.Fatalf("Get self reference: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get self reference: found=%v err=%v", found, err)
+	}
 	self, ok := selfValue.Value.(*Dictionary)
-	if !ok || self != dictionary { t.Fatalf("self reference = %p (%T), want %p", self, selfValue.Value, dictionary) }
-	if err := self.Put(stateKey, Object{Kind: IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+	if !ok || self != dictionary {
+		t.Fatalf("self reference = %p (%T), want %p", self, selfValue.Value, dictionary)
+	}
+	if err := self.Put(stateKey, Object{Kind: IntegerKind, Value: int64(7)}); err != nil {
+		t.Fatal(err)
+	}
 	state, found, err := dictionary.Get(stateKey)
 	if err != nil || !found || state.Value != int64(7) {
 		t.Fatalf("self-reference mutation not visible: %#v found=%v err=%v", state, found, err)
@@ -3326,57 +3969,103 @@ func TestDictionaryDirectSelfReferencePreservesIdentity(t *testing.T) {
 
 func TestDictionaryIndirectCycleAcrossThreeNodes(t *testing.T) {
 	first, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	third, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	firstToSecond := Object{Kind: LiteralNameKind, Value: "next"}
 	secondToThird := Object{Kind: LiteralNameKind, Value: "next"}
 	thirdToFirst := Object{Kind: LiteralNameKind, Value: "next"}
 	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
-	if err := first.Put(firstToSecond, Object{Kind: DictionaryKind, Value: second}); err != nil { t.Fatal(err) }
-	if err := second.Put(secondToThird, Object{Kind: DictionaryKind, Value: third}); err != nil { t.Fatal(err) }
-	if err := third.Put(thirdToFirst, Object{Kind: DictionaryKind, Value: first}); err != nil { t.Fatal(err) }
-	if err := third.Put(stateKey, Object{Kind: BooleanKind, Value: false}); err != nil { t.Fatal(err) }
+	if err := first.Put(firstToSecond, Object{Kind: DictionaryKind, Value: second}); err != nil {
+		t.Fatal(err)
+	}
+	if err := second.Put(secondToThird, Object{Kind: DictionaryKind, Value: third}); err != nil {
+		t.Fatal(err)
+	}
+	if err := third.Put(thirdToFirst, Object{Kind: DictionaryKind, Value: first}); err != nil {
+		t.Fatal(err)
+	}
+	if err := third.Put(stateKey, Object{Kind: BooleanKind, Value: false}); err != nil {
+		t.Fatal(err)
+	}
 
 	next, found, err := first.Get(firstToSecond)
-	if err != nil || !found { t.Fatalf("first -> second: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("first -> second: found=%v err=%v", found, err)
+	}
 	secondRef, ok := next.Value.(*Dictionary)
-	if !ok || secondRef != second { t.Fatalf("first -> second identity mismatch: %p (%T)", secondRef, next.Value) }
+	if !ok || secondRef != second {
+		t.Fatalf("first -> second identity mismatch: %p (%T)", secondRef, next.Value)
+	}
 	next, found, err = secondRef.Get(secondToThird)
-	if err != nil || !found { t.Fatalf("second -> third: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("second -> third: found=%v err=%v", found, err)
+	}
 	thirdRef, ok := next.Value.(*Dictionary)
-	if !ok || thirdRef != third { t.Fatalf("second -> third identity mismatch: %p (%T)", thirdRef, next.Value) }
+	if !ok || thirdRef != third {
+		t.Fatalf("second -> third identity mismatch: %p (%T)", thirdRef, next.Value)
+	}
 	next, found, err = thirdRef.Get(thirdToFirst)
-	if err != nil || !found { t.Fatalf("third -> first: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("third -> first: found=%v err=%v", found, err)
+	}
 	firstRef, ok := next.Value.(*Dictionary)
-	if !ok || firstRef != first { t.Fatalf("third -> first identity mismatch: %p (%T)", firstRef, next.Value) }
+	if !ok || firstRef != first {
+		t.Fatalf("third -> first identity mismatch: %p (%T)", firstRef, next.Value)
+	}
 
-	if err := firstRef.Put(stateKey, Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+	if err := firstRef.Put(stateKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatal(err)
+	}
 	state, found, err := third.Get(stateKey)
 	if err != nil || !found || state.Value != true {
 		t.Fatalf("three-node cycle mutation not visible: %#v found=%v err=%v", state, found, err)
 	}
-	if _, found, err := first.Delete(firstToSecond); err != nil || !found { t.Fatalf("break first cycle edge: found=%v err=%v", found, err) }
-	if _, found, err := second.Delete(secondToThird); err != nil || !found { t.Fatalf("break second cycle edge: found=%v err=%v", found, err) }
-	if _, found, err := third.Delete(thirdToFirst); err != nil || !found { t.Fatalf("break third cycle edge: found=%v err=%v", found, err) }
+	if _, found, err := first.Delete(firstToSecond); err != nil || !found {
+		t.Fatalf("break first cycle edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := second.Delete(secondToThird); err != nil || !found {
+		t.Fatalf("break second cycle edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := third.Delete(thirdToFirst); err != nil || !found {
+		t.Fatalf("break third cycle edge: found=%v err=%v", found, err)
+	}
 }
 
 func TestDictionaryCopyFromCyclicSourceCapacityFailureIsAtomic(t *testing.T) {
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	peer, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	sourceCycleKey := Object{Kind: LiteralNameKind, Value: "peer"}
 	peerCycleKey := Object{Kind: LiteralNameKind, Value: "source"}
-	if err := source.Put(sourceCycleKey, Object{Kind: DictionaryKind, Value: peer}); err != nil { t.Fatal(err) }
-	if err := peer.Put(peerCycleKey, Object{Kind: DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+	if err := source.Put(sourceCycleKey, Object{Kind: DictionaryKind, Value: peer}); err != nil {
+		t.Fatal(err)
+	}
+	if err := peer.Put(peerCycleKey, Object{Kind: DictionaryKind, Value: source}); err != nil {
+		t.Fatal(err)
+	}
 
 	destination, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	keptKey := Object{Kind: LiteralNameKind, Value: "kept"}
-	if err := destination.Put(keptKey, Object{Kind: IntegerKind, Value: int64(11)}); err != nil { t.Fatal(err) }
+	if err := destination.Put(keptKey, Object{Kind: IntegerKind, Value: int64(11)}); err != nil {
+		t.Fatal(err)
+	}
 	before := destination.Entries()
 	if err := destination.CopyFrom(source); err == nil {
 		t.Fatal("CopyFrom unexpectedly succeeded beyond destination capacity")
@@ -3388,65 +4077,114 @@ func TestDictionaryCopyFromCyclicSourceCapacityFailureIsAtomic(t *testing.T) {
 	if source.Len() != 1 || peer.Len() != 1 {
 		t.Fatalf("failed CopyFrom changed source cycle: source=%d peer=%d", source.Len(), peer.Len())
 	}
-	if _, found, err := source.Delete(sourceCycleKey); err != nil || !found { t.Fatalf("break source cycle edge: found=%v err=%v", found, err) }
-	if _, found, err := peer.Delete(peerCycleKey); err != nil || !found { t.Fatalf("break peer cycle edge: found=%v err=%v", found, err) }
+	if _, found, err := source.Delete(sourceCycleKey); err != nil || !found {
+		t.Fatalf("break source cycle edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := peer.Delete(peerCycleKey); err != nil || !found {
+		t.Fatalf("break peer cycle edge: found=%v err=%v", found, err)
+	}
 }
 
 func TestMultipleDictionariesShareCycleAfterOuterReplacementAndDelete(t *testing.T) {
 	root, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	peer, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	rootPeerKey := Object{Kind: LiteralNameKind, Value: "peer"}
 	peerRootKey := Object{Kind: LiteralNameKind, Value: "root"}
 	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
-	if err := root.Put(rootPeerKey, Object{Kind: DictionaryKind, Value: peer}); err != nil { t.Fatal(err) }
-	if err := peer.Put(peerRootKey, Object{Kind: DictionaryKind, Value: root}); err != nil { t.Fatal(err) }
+	if err := root.Put(rootPeerKey, Object{Kind: DictionaryKind, Value: peer}); err != nil {
+		t.Fatal(err)
+	}
+	if err := peer.Put(peerRootKey, Object{Kind: DictionaryKind, Value: root}); err != nil {
+		t.Fatal(err)
+	}
 
 	firstOuter, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	secondOuter, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	firstKey := Object{Kind: LiteralNameKind, Value: "graph"}
 	secondKey := Object{Kind: LiteralNameKind, Value: "graph"}
-	if err := firstOuter.Put(firstKey, Object{Kind: DictionaryKind, Value: root}); err != nil { t.Fatal(err) }
-	if err := secondOuter.Put(secondKey, Object{Kind: DictionaryKind, Value: root}); err != nil { t.Fatal(err) }
+	if err := firstOuter.Put(firstKey, Object{Kind: DictionaryKind, Value: root}); err != nil {
+		t.Fatal(err)
+	}
+	if err := secondOuter.Put(secondKey, Object{Kind: DictionaryKind, Value: root}); err != nil {
+		t.Fatal(err)
+	}
 
-	if err := firstOuter.Put(firstKey, Object{Kind: IntegerKind, Value: int64(99)}); err != nil { t.Fatal(err) }
-	if _, found, err := secondOuter.Delete(secondKey); err != nil || !found { t.Fatalf("delete second outer reference: found=%v err=%v", found, err) }
-	if err := root.Put(stateKey, Object{Kind: IntegerKind, Value: int64(123)}); err != nil { t.Fatal(err) }
+	if err := firstOuter.Put(firstKey, Object{Kind: IntegerKind, Value: int64(99)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, found, err := secondOuter.Delete(secondKey); err != nil || !found {
+		t.Fatalf("delete second outer reference: found=%v err=%v", found, err)
+	}
+	if err := root.Put(stateKey, Object{Kind: IntegerKind, Value: int64(123)}); err != nil {
+		t.Fatal(err)
+	}
 	back, found, err := peer.Get(peerRootKey)
-	if err != nil || !found { t.Fatalf("Get peer -> root after outer changes: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get peer -> root after outer changes: found=%v err=%v", found, err)
+	}
 	backRoot, ok := back.Value.(*Dictionary)
-	if !ok || backRoot != root { t.Fatalf("cycle root identity changed: %p (%T), want %p", backRoot, back.Value, root) }
+	if !ok || backRoot != root {
+		t.Fatalf("cycle root identity changed: %p (%T), want %p", backRoot, back.Value, root)
+	}
 	state, found, err := backRoot.Get(stateKey)
 	if err != nil || !found || state.Value != int64(123) {
 		t.Fatalf("shared cycle became unusable after outer changes: %#v found=%v err=%v", state, found, err)
 	}
-	if _, found, err := root.Delete(rootPeerKey); err != nil || !found { t.Fatalf("break root -> peer edge: found=%v err=%v", found, err) }
-	if _, found, err := peer.Delete(peerRootKey); err != nil || !found { t.Fatalf("break peer -> root edge: found=%v err=%v", found, err) }
+	if _, found, err := root.Delete(rootPeerKey); err != nil || !found {
+		t.Fatalf("break root -> peer edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := peer.Delete(peerRootKey); err != nil || !found {
+		t.Fatalf("break peer -> root edge: found=%v err=%v", found, err)
+	}
 }
-
 
 func TestDictionaryCopyFromMutuallyReferencingSourceAndDestination(t *testing.T) {
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	destination, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	sourceToDestinationKey := Object{Kind: LiteralNameKind, Value: "destination"}
 	destinationToSourceKey := Object{Kind: LiteralNameKind, Value: "source"}
 	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
 
-	if err := source.Put(sourceToDestinationKey, Object{Kind: DictionaryKind, Value: destination}); err != nil { t.Fatal(err) }
-	if err := destination.Put(destinationToSourceKey, Object{Kind: DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom mutually referencing dictionaries: %v", err) }
+	if err := source.Put(sourceToDestinationKey, Object{Kind: DictionaryKind, Value: destination}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(destinationToSourceKey, Object{Kind: DictionaryKind, Value: source}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom mutually referencing dictionaries: %v", err)
+	}
 
 	copied, found, err := destination.Get(sourceToDestinationKey)
-	if err != nil || !found { t.Fatalf("Get copied destination edge: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get copied destination edge: found=%v err=%v", found, err)
+	}
 	self, ok := copied.Value.(*Dictionary)
-	if !ok || self != destination { t.Fatalf("copied edge should point to destination itself: %p (%T), want %p", self, copied.Value, destination) }
+	if !ok || self != destination {
+		t.Fatalf("copied edge should point to destination itself: %p (%T), want %p", self, copied.Value, destination)
+	}
 
-	if err := self.Put(stateKey, Object{Kind: IntegerKind, Value: int64(17)}); err != nil { t.Fatal(err) }
+	if err := self.Put(stateKey, Object{Kind: IntegerKind, Value: int64(17)}); err != nil {
+		t.Fatal(err)
+	}
 	state, found, err := destination.Get(stateKey)
 	if err != nil || !found || state.Value != int64(17) {
 		t.Fatalf("self-reference created by CopyFrom did not retain identity: %#v found=%v err=%v", state, found, err)
@@ -3464,77 +4202,141 @@ func TestDictionaryCopyFromMutuallyReferencingSourceAndDestination(t *testing.T)
 
 func TestDictionaryCopyFromPreservesDestinationOrderWithCyclicValues(t *testing.T) {
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	sourcePeer, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	sourceKey := Object{Kind: LiteralNameKind, Value: "shared"}
 	sourcePeerKey := Object{Kind: LiteralNameKind, Value: "owner"}
-	if err := source.Put(sourceKey, Object{Kind: DictionaryKind, Value: sourcePeer}); err != nil { t.Fatal(err) }
-	if err := sourcePeer.Put(sourcePeerKey, Object{Kind: DictionaryKind, Value: source}); err != nil { t.Fatal(err) }
+	if err := source.Put(sourceKey, Object{Kind: DictionaryKind, Value: sourcePeer}); err != nil {
+		t.Fatal(err)
+	}
+	if err := sourcePeer.Put(sourcePeerKey, Object{Kind: DictionaryKind, Value: source}); err != nil {
+		t.Fatal(err)
+	}
 
 	destination, err := NewDictionary(3)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	destinationOnlyKey := Object{Kind: LiteralNameKind, Value: "local"}
-	if err := destination.Put(sourceKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
-	if err := destination.Put(destinationOnlyKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom cyclic source: %v", err) }
+	if err := destination.Put(sourceKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.Put(destinationOnlyKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom cyclic source: %v", err)
+	}
 
 	entries := destination.Entries()
 	if len(entries) != 2 || entries[0].Key.Value != "shared" || entries[1].Key.Value != "local" {
 		t.Fatalf("CopyFrom changed destination insertion order: %#v", entries)
 	}
 	shared, found, err := destination.Get(sourceKey)
-	if err != nil || !found { t.Fatalf("Get shared cyclic value: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get shared cyclic value: found=%v err=%v", found, err)
+	}
 	gotPeer, ok := shared.Value.(*Dictionary)
-	if !ok || gotPeer != sourcePeer { t.Fatalf("copied cyclic payload identity = %p (%T), want %p", gotPeer, shared.Value, sourcePeer) }
+	if !ok || gotPeer != sourcePeer {
+		t.Fatalf("copied cyclic payload identity = %p (%T), want %p", gotPeer, shared.Value, sourcePeer)
+	}
 	back, found, err := gotPeer.Get(sourcePeerKey)
-	if err != nil || !found { t.Fatalf("Get peer back edge: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get peer back edge: found=%v err=%v", found, err)
+	}
 	backSource, ok := back.Value.(*Dictionary)
-	if !ok || backSource != source { t.Fatalf("peer back edge should retain source identity: %p (%T), want %p", backSource, back.Value, source) }
+	if !ok || backSource != source {
+		t.Fatalf("peer back edge should retain source identity: %p (%T), want %p", backSource, back.Value, source)
+	}
 
-	if _, found, err := source.Delete(sourceKey); err != nil || !found { t.Fatalf("break source -> peer edge: found=%v err=%v", found, err) }
-	if _, found, err := sourcePeer.Delete(sourcePeerKey); err != nil || !found { t.Fatalf("break peer -> source edge: found=%v err=%v", found, err) }
+	if _, found, err := source.Delete(sourceKey); err != nil || !found {
+		t.Fatalf("break source -> peer edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := sourcePeer.Delete(sourcePeerKey); err != nil || !found {
+		t.Fatalf("break peer -> source edge: found=%v err=%v", found, err)
+	}
 }
 
 func TestDictionaryDeleteAndReinsertSameKeySeparatesOldAndNewReferences(t *testing.T) {
 	dictionary, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	key := Object{Kind: LiteralNameKind, Value: "node"}
 	oldNested, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	newNested, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	oldStateKey := Object{Kind: LiteralNameKind, Value: "old"}
 	newStateKey := Object{Kind: LiteralNameKind, Value: "new"}
-	if err := oldNested.Put(oldStateKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil { t.Fatal(err) }
-	if err := newNested.Put(newStateKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
-	if err := dictionary.Put(key, Object{Kind: DictionaryKind, Value: oldNested}); err != nil { t.Fatal(err) }
+	if err := oldNested.Put(oldStateKey, Object{Kind: IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := newNested.Put(newStateKey, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(key, Object{Kind: DictionaryKind, Value: oldNested}); err != nil {
+		t.Fatal(err)
+	}
 
 	removed, found, err := dictionary.Delete(key)
-	if err != nil || !found { t.Fatalf("Delete old nested value: found=%v err=%v", found, err) }
-	if err := dictionary.Put(key, Object{Kind: DictionaryKind, Value: newNested}); err != nil { t.Fatalf("reinsert same key: %v", err) }
+	if err != nil || !found {
+		t.Fatalf("Delete old nested value: found=%v err=%v", found, err)
+	}
+	if err := dictionary.Put(key, Object{Kind: DictionaryKind, Value: newNested}); err != nil {
+		t.Fatalf("reinsert same key: %v", err)
+	}
 
 	current, found, err := dictionary.Get(key)
-	if err != nil || !found { t.Fatalf("Get reinserted value: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get reinserted value: found=%v err=%v", found, err)
+	}
 	currentNested, ok := current.Value.(*Dictionary)
-	if !ok || currentNested != newNested { t.Fatalf("reinserted identity = %p (%T), want new nested %p", currentNested, current.Value, newNested) }
+	if !ok || currentNested != newNested {
+		t.Fatalf("reinserted identity = %p (%T), want new nested %p", currentNested, current.Value, newNested)
+	}
 	oldReference, ok := removed.Value.(*Dictionary)
-	if !ok || oldReference != oldNested { t.Fatalf("deleted value identity = %p (%T), want old nested %p", oldReference, removed.Value, oldNested) }
+	if !ok || oldReference != oldNested {
+		t.Fatalf("deleted value identity = %p (%T), want old nested %p", oldReference, removed.Value, oldNested)
+	}
 
-	if err := oldReference.Put(oldStateKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
-	if err := currentNested.Put(newStateKey, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
+	if err := oldReference.Put(oldStateKey, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := currentNested.Put(newStateKey, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatal(err)
+	}
 	oldState, found, err := oldNested.Get(oldStateKey)
-	if err != nil || !found || oldState.Value != int64(10) { t.Fatalf("old reference mutation missing: %#v found=%v err=%v", oldState, found, err) }
+	if err != nil || !found || oldState.Value != int64(10) {
+		t.Fatalf("old reference mutation missing: %#v found=%v err=%v", oldState, found, err)
+	}
 	newState, found, err := currentNested.Get(newStateKey)
-	if err != nil || !found || newState.Value != int64(20) { t.Fatalf("new reference mutation missing: %#v found=%v err=%v", newState, found, err) }
-	if oldNested == newNested { t.Fatal("old and new nested dictionaries unexpectedly alias") }
+	if err != nil || !found || newState.Value != int64(20) {
+		t.Fatalf("new reference mutation missing: %#v found=%v err=%v", newState, found, err)
+	}
+	if oldNested == newNested {
+		t.Fatal("old and new nested dictionaries unexpectedly alias")
+	}
 }
 
 func TestDictionaryMixedArrayProcedureCycleRetainsNestedIdentity(t *testing.T) {
 	root, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	peer, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	rootKey := Object{Kind: LiteralNameKind, Value: "program"}
 	peerKey := Object{Kind: LiteralNameKind, Value: "root"}
 	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
@@ -3543,25 +4345,44 @@ func TestDictionaryMixedArrayProcedureCycleRetainsNestedIdentity(t *testing.T) {
 		{Kind: DictionaryKind, Value: peer},
 	}}
 	procedure := Object{Kind: ProcedureKind, Children: []Object{array}}
-	if err := root.Put(rootKey, procedure); err != nil { t.Fatal(err) }
-	if err := peer.Put(peerKey, Object{Kind: DictionaryKind, Value: root}); err != nil { t.Fatal(err) }
+	if err := root.Put(rootKey, procedure); err != nil {
+		t.Fatal(err)
+	}
+	if err := peer.Put(peerKey, Object{Kind: DictionaryKind, Value: root}); err != nil {
+		t.Fatal(err)
+	}
 
 	gotProcedure, found, err := root.Get(rootKey)
-	if err != nil || !found { t.Fatalf("Get procedure: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get procedure: found=%v err=%v", found, err)
+	}
 	gotPeer, ok := gotProcedure.Children[0].Children[0].Value.(*Dictionary)
-	if !ok || gotPeer != peer { t.Fatalf("Procedure -> Array -> Dictionary identity = %p (%T), want %p", gotPeer, gotProcedure.Children[0].Children[0].Value, peer) }
+	if !ok || gotPeer != peer {
+		t.Fatalf("Procedure -> Array -> Dictionary identity = %p (%T), want %p", gotPeer, gotProcedure.Children[0].Children[0].Value, peer)
+	}
 	back, found, err := gotPeer.Get(peerKey)
-	if err != nil || !found { t.Fatalf("Get peer -> root: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get peer -> root: found=%v err=%v", found, err)
+	}
 	backRoot, ok := back.Value.(*Dictionary)
-	if !ok || backRoot != root { t.Fatalf("peer back-reference identity = %p (%T), want %p", backRoot, back.Value, root) }
-	if err := backRoot.Put(stateKey, Object{Kind: BooleanKind, Value: true}); err != nil { t.Fatal(err) }
+	if !ok || backRoot != root {
+		t.Fatalf("peer back-reference identity = %p (%T), want %p", backRoot, back.Value, root)
+	}
+	if err := backRoot.Put(stateKey, Object{Kind: BooleanKind, Value: true}); err != nil {
+		t.Fatal(err)
+	}
 	state, found, err := root.Get(stateKey)
-	if err != nil || !found || state.Value != true { t.Fatalf("mixed cycle mutation not visible: %#v found=%v err=%v", state, found, err) }
+	if err != nil || !found || state.Value != true {
+		t.Fatalf("mixed cycle mutation not visible: %#v found=%v err=%v", state, found, err)
+	}
 
-	if _, found, err := root.Delete(rootKey); err != nil || !found { t.Fatalf("remove procedure edge: found=%v err=%v", found, err) }
-	if _, found, err := peer.Delete(peerKey); err != nil || !found { t.Fatalf("break mixed cycle edge: found=%v err=%v", found, err) }
+	if _, found, err := root.Delete(rootKey); err != nil || !found {
+		t.Fatalf("remove procedure edge: found=%v err=%v", found, err)
+	}
+	if _, found, err := peer.Delete(peerKey); err != nil || !found {
+		t.Fatalf("break mixed cycle edge: found=%v err=%v", found, err)
+	}
 }
-
 
 func TestDictionaryDeleteCompactsEntriesAndClearsVacatedSlots(t *testing.T) {
 	dictionary, err := NewDictionary(4)
@@ -3635,7 +4456,6 @@ func TestDictionaryDeleteCompactsEntriesAndClearsVacatedSlots(t *testing.T) {
 		t.Fatalf("vacated slot after reinsertion = %#v, want zero Entry", got)
 	}
 }
-
 
 func TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic(t *testing.T) {
 	dictionary, err := NewDictionary(4)
@@ -3722,7 +4542,6 @@ func TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryDeleteKeepsAdjacentIntegerAndRealKeysDistinct(t *testing.T) {
 	integerKey := Object{Kind: IntegerKind, Value: int64((1 << 53) + 1)}
 	realKey := Object{Kind: RealKind, Value: float64(1 << 53)}
@@ -3780,7 +4599,6 @@ func TestDictionaryDeleteKeepsAdjacentIntegerAndRealKeysDistinct(t *testing.T) {
 		t.Fatalf("Len after deleting adjacent integer = %d, want 1", dictionary.Len())
 	}
 }
-
 
 func TestDictionaryDeleteNegativeNumericBoundariesRemainDistinct(t *testing.T) {
 	tests := []struct {
@@ -3862,12 +4680,11 @@ func TestDictionaryDeleteNegativeNumericBoundariesRemainDistinct(t *testing.T) {
 	})
 }
 
-
 func TestDictionaryDeleteUsesCanonicalSignedZeroAliases(t *testing.T) {
 	tests := []struct {
-		name       string
-		insertKey  Object
-		deleteKey  Object
+		name      string
+		insertKey Object
+		deleteKey Object
 	}{
 		{
 			name:      "positive real zero deleted by negative real zero",
@@ -3987,7 +4804,6 @@ func TestDictionaryDeleteUsesCanonicalSignedZeroAliases(t *testing.T) {
 	})
 }
 
-
 func TestDictionaryDeleteAfterInterleavedNumericAliasUpdates(t *testing.T) {
 	dictionary, err := NewDictionary(8)
 	if err != nil {
@@ -4089,7 +4905,6 @@ func TestDictionaryDeleteAfterInterleavedNumericAliasUpdates(t *testing.T) {
 		t.Fatalf("Entries after deleting rounded Real = %#v", got)
 	}
 }
-
 
 func TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage(t *testing.T) {
 	dictionary, err := NewDictionary(5)
@@ -4216,7 +5031,6 @@ func TestDictionaryDeleteNumericAliasesPreservesCapacityAndBackingStorage(t *tes
 	}
 }
 
-
 func TestDictionaryDeleteReinsertNumericAliasLifecycle(t *testing.T) {
 	dictionary, err := NewDictionary(4)
 	if err != nil {
@@ -4299,7 +5113,6 @@ func TestDictionaryDeleteReinsertNumericAliasLifecycle(t *testing.T) {
 		}
 	}
 }
-
 
 func TestDictionaryDeleteInterleavedNumericAliasesPreservesGlobalOrder(t *testing.T) {
 	dictionary, err := NewDictionary(5)
@@ -4389,7 +5202,6 @@ func TestDictionaryDeleteInterleavedNumericAliasesPreservesGlobalOrder(t *testin
 		assertValue("final state", check.key, check.want)
 	}
 }
-
 
 func TestDictionaryDeleteMultipleNumericAliasesAndCapacityBoundaries(t *testing.T) {
 	dictionary, err := NewDictionary(6)
@@ -4514,7 +5326,6 @@ func TestDictionaryDeleteMultipleNumericAliasesAndCapacityBoundaries(t *testing.
 	assertValue("reused key real alias", real5, "five-v2")
 }
 
-
 func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 	t.Run("array shared storage", func(t *testing.T) {
 		parent := ArrayFrom([]Object{
@@ -4523,7 +5334,9 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(3)},
 		})
 		view, err := parent.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 
 		if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
 			t.Fatalf("write through view: %v", err)
@@ -4545,14 +5358,20 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 	t.Run("string shared storage", func(t *testing.T) {
 		parent := NewString([]byte("abcd"))
 		view, err := parent.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 
-		if err := view.Put(0, 'X'); err != nil { t.Fatalf("write through view: %v", err) }
+		if err := view.Put(0, 'X'); err != nil {
+			t.Fatalf("write through view: %v", err)
+		}
 		if got, err := parent.Text(); err != nil || got != "aXcd" {
 			t.Fatalf("parent after view write = %q, %v; want aXcd", got, err)
 		}
 
-		if err := parent.Put(2, 'Y'); err != nil { t.Fatalf("write through parent: %v", err) }
+		if err := parent.Put(2, 'Y'); err != nil {
+			t.Fatalf("write through parent: %v", err)
+		}
 		if got, err := view.Text(); err != nil || got != "XY" {
 			t.Fatalf("view after parent write = %q, %v; want XY", got, err)
 		}
@@ -4561,12 +5380,18 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 	t.Run("slice restriction is local and monotonic", func(t *testing.T) {
 		parent := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
 		view, err := parent.Slice(0, 1)
-		if err != nil { t.Fatal(err) }
-		if err := view.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := view.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
 		if parent.Access() != ReadWrite {
 			t.Fatalf("restricting view changed parent access to %v", parent.Access())
 		}
-		if view.Access() != ReadOnly { t.Fatalf("view access = %v, want ReadOnly", view.Access()) }
+		if view.Access() != ReadOnly {
+			t.Fatalf("view access = %v, want ReadOnly", view.Access())
+		}
 		if err := view.SetAccess(ReadWrite); err == nil {
 			t.Fatal("view access restriction was reversible")
 		}
@@ -4581,8 +5406,12 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 	t.Run("parent restriction does not rewrite existing view metadata", func(t *testing.T) {
 		parent := NewString([]byte("xy"))
 		view, err := parent.Slice(0, 2)
-		if err != nil { t.Fatal(err) }
-		if err := parent.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := parent.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
 		if parent.Access() != ReadOnly || view.Access() != ReadWrite {
 			t.Fatalf("access after parent restriction: parent=%v view=%v; want ReadOnly/ReadWrite", parent.Access(), view.Access())
 		}
@@ -4601,7 +5430,6 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 	})
 }
 
-
 func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 	t.Run("nested array views", func(t *testing.T) {
 		root := ArrayFrom([]Object{
@@ -4612,10 +5440,16 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(4)},
 		})
 		outer, err := root.Slice(1, 4)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		inner, err := outer.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
-		if inner.Len() != 2 { t.Fatalf("nested array Len = %d, want 2", inner.Len()) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if inner.Len() != 2 {
+			t.Fatalf("nested array Len = %d, want 2", inner.Len())
+		}
 
 		if err := inner.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
 			t.Fatalf("write through nested array: %v", err)
@@ -4632,7 +5466,9 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 			t.Fatalf("nested view after root write = %#v, %v; want 30", got, err)
 		}
 		deep, err := inner.Slice(1, 2)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := deep.Put(0, Object{Kind: IntegerKind, Value: int64(31)}); err != nil {
 			t.Fatalf("write through third-level array view: %v", err)
 		}
@@ -4645,22 +5481,36 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 	t.Run("nested string views", func(t *testing.T) {
 		root := NewString([]byte("abcdef"))
 		outer, err := root.Slice(1, 5)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		inner, err := outer.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
-		if inner.Len() != 2 { t.Fatalf("nested string Len = %d, want 2", inner.Len()) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if inner.Len() != 2 {
+			t.Fatalf("nested string Len = %d, want 2", inner.Len())
+		}
 
-		if err := inner.Put(0, 'X'); err != nil { t.Fatalf("write through nested string: %v", err) }
+		if err := inner.Put(0, 'X'); err != nil {
+			t.Fatalf("write through nested string: %v", err)
+		}
 		if got, err := root.Text(); err != nil || got != "abXdef" {
 			t.Fatalf("root after nested write = %q, %v; want abXdef", got, err)
 		}
-		if err := root.Put(3, 'Y'); err != nil { t.Fatalf("write through root string: %v", err) }
+		if err := root.Put(3, 'Y'); err != nil {
+			t.Fatalf("write through root string: %v", err)
+		}
 		if got, err := inner.Text(); err != nil || got != "XY" {
 			t.Fatalf("nested view after root write = %q, %v; want XY", got, err)
 		}
 		deep, err := inner.Slice(1, 2)
-		if err != nil { t.Fatal(err) }
-		if err := deep.Put(0, 'Z'); err != nil { t.Fatalf("write through third-level string view: %v", err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := deep.Put(0, 'Z'); err != nil {
+			t.Fatalf("write through third-level string view: %v", err)
+		}
 		if got, err := root.Text(); err != nil || got != "abXZef" {
 			t.Fatalf("root after third-level write = %q, %v; want abXZef", got, err)
 		}
@@ -4670,9 +5520,13 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
 		for _, boundary := range []int{0, 1, array.Len()} {
 			outer, err := array.Slice(boundary, boundary)
-			if err != nil { t.Fatalf("Array.Slice empty at %d: %v", boundary, err) }
+			if err != nil {
+				t.Fatalf("Array.Slice empty at %d: %v", boundary, err)
+			}
 			inner, err := outer.Slice(0, 0)
-			if err != nil { t.Fatalf("nested empty Array.Slice at %d: %v", boundary, err) }
+			if err != nil {
+				t.Fatalf("nested empty Array.Slice at %d: %v", boundary, err)
+			}
 			if inner.Len() != 0 {
 				t.Errorf("nested empty array Len at %d = %d, want 0", boundary, inner.Len())
 			}
@@ -4681,9 +5535,13 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 		value := NewString([]byte("ab"))
 		for _, boundary := range []int{0, 1, value.Len()} {
 			outer, err := value.Slice(boundary, boundary)
-			if err != nil { t.Fatalf("String.Slice empty at %d: %v", boundary, err) }
+			if err != nil {
+				t.Fatalf("String.Slice empty at %d: %v", boundary, err)
+			}
 			inner, err := outer.Slice(0, 0)
-			if err != nil { t.Fatalf("nested empty String.Slice at %d: %v", boundary, err) }
+			if err != nil {
+				t.Fatalf("nested empty String.Slice at %d: %v", boundary, err)
+			}
 			if inner.Len() != 0 {
 				t.Errorf("nested empty string Len at %d = %d, want 0", boundary, inner.Len())
 			}
@@ -4692,15 +5550,23 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 
 	t.Run("nested access snapshots and monotonicity", func(t *testing.T) {
 		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
-		if err := array.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := array.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
 		child, err := array.Slice(0, 1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		grandchild, err := child.Slice(0, 1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if child.Access() != ReadOnly || grandchild.Access() != ReadOnly {
 			t.Fatalf("nested access = child:%v grandchild:%v; want ReadOnly/ReadOnly", child.Access(), grandchild.Access())
 		}
-		if err := grandchild.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+		if err := grandchild.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
 		if child.Access() != ReadOnly || array.Access() != ReadOnly {
 			t.Fatalf("restricting grandchild changed ancestors: root=%v child=%v", array.Access(), child.Access())
 		}
@@ -4710,11 +5576,19 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 
 		value := NewString([]byte("xy"))
 		childString, err := value.Slice(0, 2)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		grandchildString, err := childString.Slice(0, 2)
-		if err != nil { t.Fatal(err) }
-		if err := value.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-		if err := childString.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := value.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := childString.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
 		if value.Access() != ReadOnly || childString.Access() != ExecuteOnly || grandchildString.Access() != ReadWrite {
 			t.Fatalf("access states after ancestor restrictions: root=%v child=%v grandchild=%v", value.Access(), childString.Access(), grandchildString.Access())
 		}
@@ -4727,7 +5601,6 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 	})
 }
 
-
 func TestCompositeSliceVisibleBoundaryIsolation(t *testing.T) {
 	t.Run("array view boundaries", func(t *testing.T) {
 		root := ArrayFrom([]Object{
@@ -4738,7 +5611,9 @@ func TestCompositeSliceVisibleBoundaryIsolation(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(50)},
 		})
 		view, err := root.Slice(1, 4)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(21)}); err != nil {
 			t.Fatalf("write first visible element: %v", err)
 		}
@@ -4767,9 +5642,15 @@ func TestCompositeSliceVisibleBoundaryIsolation(t *testing.T) {
 	t.Run("string view boundaries", func(t *testing.T) {
 		root := NewString([]byte("abcde"))
 		view, err := root.Slice(1, 4)
-		if err != nil { t.Fatal(err) }
-		if err := view.Put(0, 'B'); err != nil { t.Fatalf("write first visible byte: %v", err) }
-		if err := view.Put(view.Len()-1, 'D'); err != nil { t.Fatalf("write last visible byte: %v", err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := view.Put(0, 'B'); err != nil {
+			t.Fatalf("write first visible byte: %v", err)
+		}
+		if err := view.Put(view.Len()-1, 'D'); err != nil {
+			t.Fatalf("write last visible byte: %v", err)
+		}
 		if got, err := root.Text(); err != nil || got != "aBcDe" {
 			t.Fatalf("root after in-view writes = %q, %v; want aBcDe", got, err)
 		}
@@ -4786,7 +5667,9 @@ func TestCompositeSliceVisibleBoundaryIsolation(t *testing.T) {
 	t.Run("empty views reject writes", func(t *testing.T) {
 		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
 		emptyArray, err := array.Slice(1, 1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := emptyArray.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil {
 			t.Fatal("empty array view accepted index 0")
 		}
@@ -4799,7 +5682,9 @@ func TestCompositeSliceVisibleBoundaryIsolation(t *testing.T) {
 
 		value := NewString([]byte("xy"))
 		emptyString, err := value.Slice(1, 1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := emptyString.Put(0, 'Z'); err == nil {
 			t.Fatal("empty string view accepted index 0")
 		}
@@ -4809,7 +5694,6 @@ func TestCompositeSliceVisibleBoundaryIsolation(t *testing.T) {
 	})
 }
 
-
 func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 	t.Run("array snapshots are independently detached", func(t *testing.T) {
 		root := ArrayFrom([]Object{
@@ -4818,7 +5702,9 @@ func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(3)},
 		})
 		first, err := root.Values()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := root.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
 			t.Fatalf("mutate source after snapshot: %v", err)
 		}
@@ -4827,7 +5713,9 @@ func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 		}
 
 		second, err := root.Values()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		first[1] = Object{Kind: IntegerKind, Value: int64(20)}
 		if first[1].Value != int64(20) {
 			t.Fatalf("first snapshot mutation not retained locally: %#v", first[1])
@@ -4841,9 +5729,13 @@ func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 		}
 
 		view, err := root.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		viewSnapshot, err := view.Values()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		viewSnapshot[0] = Object{Kind: IntegerKind, Value: int64(200)}
 		got, err := view.Get(0)
 		if err != nil || got.Value != int64(2) {
@@ -4864,14 +5756,20 @@ func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 	t.Run("string snapshots are independently detached", func(t *testing.T) {
 		root := NewString([]byte("abc"))
 		first, err := root.Bytes()
-		if err != nil { t.Fatal(err) }
-		if err := root.Put(0, 'A'); err != nil { t.Fatalf("mutate source after snapshot: %v", err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(0, 'A'); err != nil {
+			t.Fatalf("mutate source after snapshot: %v", err)
+		}
 		if string(first) != "abc" {
 			t.Fatalf("first byte snapshot changed after source mutation: %q", first)
 		}
 
 		second, err := root.Bytes()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		first[1] = 'B'
 		if string(first) != "aBc" {
 			t.Fatalf("first snapshot mutation not retained locally: %q", first)
@@ -4884,14 +5782,20 @@ func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 		}
 
 		view, err := root.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		viewSnapshot, err := view.Bytes()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		viewSnapshot[0] = 'X'
 		if got, err := view.Text(); err != nil || got != "bc" {
 			t.Fatalf("string view changed after snapshot mutation: %q, %v; want bc", got, err)
 		}
-		if err := view.Put(1, 'C'); err != nil { t.Fatalf("mutate string view after snapshot: %v", err) }
+		if err := view.Put(1, 'C'); err != nil {
+			t.Fatalf("mutate string view after snapshot: %v", err)
+		}
 		if string(viewSnapshot) != "bc" {
 			t.Fatalf("view byte snapshot changed after view mutation: %q", viewSnapshot)
 		}
@@ -4903,36 +5807,49 @@ func TestCompositeValueSnapshotsAreDetachedFromSourceAndViews(t *testing.T) {
 	t.Run("empty snapshots remain valid and independent", func(t *testing.T) {
 		array := ArrayFrom(nil)
 		arrayFirst, err := array.Values()
-		if err != nil { t.Fatalf("empty Array.Values: %v", err) }
+		if err != nil {
+			t.Fatalf("empty Array.Values: %v", err)
+		}
 		arraySecond, err := array.Values()
-		if err != nil { t.Fatalf("second empty Array.Values: %v", err) }
+		if err != nil {
+			t.Fatalf("second empty Array.Values: %v", err)
+		}
 		if len(arrayFirst) != 0 || len(arraySecond) != 0 {
 			t.Fatalf("empty array snapshots lengths = %d/%d, want 0/0", len(arrayFirst), len(arraySecond))
 		}
 
 		value := NewString(nil)
 		bytesFirst, err := value.Bytes()
-		if err != nil { t.Fatalf("empty String.Bytes: %v", err) }
+		if err != nil {
+			t.Fatalf("empty String.Bytes: %v", err)
+		}
 		bytesSecond, err := value.Bytes()
-		if err != nil { t.Fatalf("second empty String.Bytes: %v", err) }
+		if err != nil {
+			t.Fatalf("second empty String.Bytes: %v", err)
+		}
 		if len(bytesFirst) != 0 || len(bytesSecond) != 0 {
 			t.Fatalf("empty string snapshots lengths = %d/%d, want 0/0", len(bytesFirst), len(bytesSecond))
 		}
 	})
 }
 
-
 func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
 	t.Run("array readable and executable snapshots", func(t *testing.T) {
 		for _, access := range []Access{ReadWrite, ReadOnly} {
 			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(7)}})
-			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := array.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			snapshot, err := array.Values()
-			if err != nil { t.Fatalf("Values with %v: %v", access, err) }
+			if err != nil {
+				t.Fatalf("Values with %v: %v", access, err)
+			}
 			if len(snapshot) != 1 || snapshot[0].Value != int64(7) {
 				t.Fatalf("Values with %v = %#v", access, snapshot)
 			}
-			if err := array.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+			if err := array.SetAccess(NoAccess); err != nil {
+				t.Fatal(err)
+			}
 			snapshot[0] = Object{Kind: IntegerKind, Value: int64(70)}
 			if snapshot[0].Value != int64(70) {
 				t.Fatalf("previous snapshot was not independently mutable: %#v", snapshot)
@@ -4950,13 +5867,19 @@ func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
 
 		for _, access := range []Access{ReadWrite, ExecuteOnly} {
 			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(8)}})
-			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := array.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			snapshot, err := array.ExecutableValues()
-			if err != nil { t.Fatalf("ExecutableValues with %v: %v", access, err) }
+			if err != nil {
+				t.Fatalf("ExecutableValues with %v: %v", access, err)
+			}
 			if len(snapshot) != 1 || snapshot[0].Value != int64(8) {
 				t.Fatalf("ExecutableValues with %v = %#v", access, snapshot)
 			}
-			if err := array.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+			if err := array.SetAccess(NoAccess); err != nil {
+				t.Fatal(err)
+			}
 			snapshot[0] = Object{Kind: IntegerKind, Value: int64(80)}
 			if _, err := array.ExecutableValues(); err == nil {
 				t.Fatal("ExecutableValues succeeded after NoAccess restriction")
@@ -4968,14 +5891,18 @@ func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
 
 		for _, access := range []Access{ExecuteOnly, NoAccess} {
 			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(9)}})
-			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := array.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			if _, err := array.Values(); err == nil {
 				t.Errorf("Values unexpectedly succeeded with %v", access)
 			}
 		}
 		for _, access := range []Access{ReadOnly, NoAccess} {
 			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(9)}})
-			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := array.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			if _, err := array.ExecutableValues(); err == nil {
 				t.Errorf("ExecutableValues unexpectedly succeeded with %v", access)
 			}
@@ -4985,15 +5912,29 @@ func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
 	t.Run("string readable and executable snapshots", func(t *testing.T) {
 		for _, access := range []Access{ReadWrite, ReadOnly} {
 			value := NewString([]byte("read"))
-			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := value.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			snapshot, err := value.Bytes()
-			if err != nil { t.Fatalf("Bytes with %v: %v", access, err) }
-			if string(snapshot) != "read" { t.Fatalf("Bytes with %v = %q", access, snapshot) }
-			if err := value.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatalf("Bytes with %v: %v", access, err)
+			}
+			if string(snapshot) != "read" {
+				t.Fatalf("Bytes with %v = %q", access, snapshot)
+			}
+			if err := value.SetAccess(NoAccess); err != nil {
+				t.Fatal(err)
+			}
 			snapshot[0] = 'R'
-			if string(snapshot) != "Read" { t.Fatalf("previous byte snapshot changed unexpectedly: %q", snapshot) }
-			if _, err := value.Bytes(); err == nil { t.Fatal("Bytes succeeded after NoAccess restriction") }
-			if _, err := value.ExecutableBytes(); err == nil { t.Fatal("ExecutableBytes succeeded after NoAccess restriction") }
+			if string(snapshot) != "Read" {
+				t.Fatalf("previous byte snapshot changed unexpectedly: %q", snapshot)
+			}
+			if _, err := value.Bytes(); err == nil {
+				t.Fatal("Bytes succeeded after NoAccess restriction")
+			}
+			if _, err := value.ExecutableBytes(); err == nil {
+				t.Fatal("ExecutableBytes succeeded after NoAccess restriction")
+			}
 			if value.Len() != 4 || value.Access() != NoAccess {
 				t.Fatalf("string state after denied requests: Len=%d Access=%v", value.Len(), value.Access())
 			}
@@ -5001,11 +5942,19 @@ func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
 
 		for _, access := range []Access{ReadWrite, ExecuteOnly} {
 			value := NewString([]byte("exec"))
-			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := value.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			snapshot, err := value.ExecutableBytes()
-			if err != nil { t.Fatalf("ExecutableBytes with %v: %v", access, err) }
-			if string(snapshot) != "exec" { t.Fatalf("ExecutableBytes with %v = %q", access, snapshot) }
-			if err := value.SetAccess(NoAccess); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatalf("ExecutableBytes with %v: %v", access, err)
+			}
+			if string(snapshot) != "exec" {
+				t.Fatalf("ExecutableBytes with %v = %q", access, snapshot)
+			}
+			if err := value.SetAccess(NoAccess); err != nil {
+				t.Fatal(err)
+			}
 			snapshot[0] = 'E'
 			if _, err := value.ExecutableBytes(); err == nil {
 				t.Fatal("ExecutableBytes succeeded after NoAccess restriction")
@@ -5017,12 +5966,18 @@ func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
 
 		for _, access := range []Access{ExecuteOnly, NoAccess} {
 			value := NewString([]byte("read"))
-			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
-			if _, err := value.Bytes(); err == nil { t.Errorf("Bytes unexpectedly succeeded with %v", access) }
+			if err := value.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := value.Bytes(); err == nil {
+				t.Errorf("Bytes unexpectedly succeeded with %v", access)
+			}
 		}
 		for _, access := range []Access{ReadOnly, NoAccess} {
 			value := NewString([]byte("exec"))
-			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := value.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			if _, err := value.ExecutableBytes(); err == nil {
 				t.Errorf("ExecutableBytes unexpectedly succeeded with %v", access)
 			}
@@ -5031,40 +5986,61 @@ func TestCompositeSnapshotAccessLifecycle(t *testing.T) {
 
 	t.Run("nil receivers reject all snapshot APIs", func(t *testing.T) {
 		var array *Array
-		if _, err := array.Values(); err == nil { t.Error("nil Array.Values succeeded") }
-		if _, err := array.ExecutableValues(); err == nil { t.Error("nil Array.ExecutableValues succeeded") }
+		if _, err := array.Values(); err == nil {
+			t.Error("nil Array.Values succeeded")
+		}
+		if _, err := array.ExecutableValues(); err == nil {
+			t.Error("nil Array.ExecutableValues succeeded")
+		}
 		var value *String
-		if _, err := value.Bytes(); err == nil { t.Error("nil String.Bytes succeeded") }
-		if _, err := value.ExecutableBytes(); err == nil { t.Error("nil String.ExecutableBytes succeeded") }
+		if _, err := value.Bytes(); err == nil {
+			t.Error("nil String.Bytes succeeded")
+		}
+		if _, err := value.ExecutableBytes(); err == nil {
+			t.Error("nil String.ExecutableBytes succeeded")
+		}
 	})
 }
-
 
 func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 	t.Run("array Values empty sources and access", func(t *testing.T) {
 		newSources := map[string]func() *Array{
 			"ArrayFrom": func() *Array { return ArrayFrom(nil) },
-			"NewArray": func() *Array { value, err := NewArray(0); if err != nil { t.Fatal(err) }; return value },
+			"NewArray": func() *Array {
+				value, err := NewArray(0)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return value
+			},
 			"zero-length view": func() *Array {
 				root := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
 				view, err := root.Slice(0, 0)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				return view
 			},
 		}
 		for name, create := range newSources {
 			for _, access := range []Access{ReadWrite, ReadOnly} {
 				array := create()
-				if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+				if err := array.SetAccess(access); err != nil {
+					t.Fatal(err)
+				}
 				snapshot, err := array.Values()
-				if err != nil { t.Fatalf("%s Values with %v: %v", name, access, err) }
+				if err != nil {
+					t.Fatalf("%s Values with %v: %v", name, access, err)
+				}
 				if snapshot != nil || len(snapshot) != 0 {
 					t.Fatalf("%s Values with %v = %#v (nil=%v, len=%d), want nil empty snapshot", name, access, snapshot, snapshot == nil, len(snapshot))
 				}
 			}
 			for _, access := range []Access{ExecuteOnly, NoAccess} {
 				array := create()
-				if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+				if err := array.SetAccess(access); err != nil {
+					t.Fatal(err)
+				}
 				if snapshot, err := array.Values(); err == nil || snapshot != nil {
 					t.Errorf("%s Values with %v = %#v, %v; want nil snapshot and error", name, access, snapshot, err)
 				}
@@ -5078,18 +6054,28 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 	t.Run("array ExecutableValues empty sources and access", func(t *testing.T) {
 		for _, access := range []Access{ReadWrite, ExecuteOnly} {
 			array, err := NewArray(0)
-			if err != nil { t.Fatal(err) }
-			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := array.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			snapshot, err := array.ExecutableValues()
-			if err != nil { t.Fatalf("ExecutableValues with %v: %v", access, err) }
+			if err != nil {
+				t.Fatalf("ExecutableValues with %v: %v", access, err)
+			}
 			if snapshot != nil || len(snapshot) != 0 {
 				t.Fatalf("ExecutableValues with %v = %#v, want nil empty snapshot", access, snapshot)
 			}
 		}
 		for _, access := range []Access{ReadOnly, NoAccess} {
 			array, err := NewArray(0)
-			if err != nil { t.Fatal(err) }
-			if err := array.SetAccess(access); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := array.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			if snapshot, err := array.ExecutableValues(); err == nil || snapshot != nil {
 				t.Errorf("ExecutableValues with %v = %#v, %v; want nil snapshot and error", access, snapshot, err)
 			}
@@ -5101,28 +6087,36 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 
 	t.Run("string Bytes empty sources and access", func(t *testing.T) {
 		newSources := map[string]func() *String{
-			"NewString": func() *String { return NewString(nil) },
+			"NewString":      func() *String { return NewString(nil) },
 			"StringFromText": func() *String { return StringFromText("") },
 			"zero-length view": func() *String {
 				root := NewString([]byte("x"))
 				view, err := root.Slice(0, 0)
-				if err != nil { t.Fatal(err) }
+				if err != nil {
+					t.Fatal(err)
+				}
 				return view
 			},
 		}
 		for name, create := range newSources {
 			for _, access := range []Access{ReadWrite, ReadOnly} {
 				value := create()
-				if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+				if err := value.SetAccess(access); err != nil {
+					t.Fatal(err)
+				}
 				snapshot, err := value.Bytes()
-				if err != nil { t.Fatalf("%s Bytes with %v: %v", name, access, err) }
+				if err != nil {
+					t.Fatalf("%s Bytes with %v: %v", name, access, err)
+				}
 				if snapshot != nil || len(snapshot) != 0 {
 					t.Fatalf("%s Bytes with %v = %#v (nil=%v, len=%d), want nil empty snapshot", name, access, snapshot, snapshot == nil, len(snapshot))
 				}
 			}
 			for _, access := range []Access{ExecuteOnly, NoAccess} {
 				value := create()
-				if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+				if err := value.SetAccess(access); err != nil {
+					t.Fatal(err)
+				}
 				if snapshot, err := value.Bytes(); err == nil || snapshot != nil {
 					t.Errorf("%s Bytes with %v = %#v, %v; want nil snapshot and error", name, access, snapshot, err)
 				}
@@ -5136,16 +6130,22 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 	t.Run("string ExecutableBytes empty sources and access", func(t *testing.T) {
 		for _, access := range []Access{ReadWrite, ExecuteOnly} {
 			value := NewString(nil)
-			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := value.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			snapshot, err := value.ExecutableBytes()
-			if err != nil { t.Fatalf("ExecutableBytes with %v: %v", access, err) }
+			if err != nil {
+				t.Fatalf("ExecutableBytes with %v: %v", access, err)
+			}
 			if snapshot != nil || len(snapshot) != 0 {
 				t.Fatalf("ExecutableBytes with %v = %#v, want nil empty snapshot", access, snapshot)
 			}
 		}
 		for _, access := range []Access{ReadOnly, NoAccess} {
 			value := NewString(nil)
-			if err := value.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := value.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
 			if snapshot, err := value.ExecutableBytes(); err == nil || snapshot != nil {
 				t.Errorf("ExecutableBytes with %v = %#v, %v; want nil snapshot and error", access, snapshot, err)
 			}
@@ -5177,7 +6177,6 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 	})
 }
 
-
 func TestCompositeSnapshotsRemainDetachedAcrossRepeatedMutations(t *testing.T) {
 	t.Run("array snapshots across mutation epochs", func(t *testing.T) {
 		root := ArrayFrom([]Object{
@@ -5186,32 +6185,56 @@ func TestCompositeSnapshotsRemainDetachedAcrossRepeatedMutations(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(3)},
 		})
 		first, err := root.Values()
-		if err != nil { t.Fatal(err) }
-		if err := root.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+			t.Fatal(err)
+		}
 		second, err := root.ExecutableValues()
-		if err != nil { t.Fatal(err) }
-		if err := root.Put(1, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(1, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+			t.Fatal(err)
+		}
 		third, err := root.Values()
-		if err != nil { t.Fatal(err) }
-		if err := root.Put(2, Object{Kind: IntegerKind, Value: int64(30)}); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(2, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+			t.Fatal(err)
+		}
 
 		assertValues := func(label string, values []Object, want []int64) {
 			t.Helper()
-			if len(values) != len(want) { t.Fatalf("%s length = %d, want %d", label, len(values), len(want)) }
+			if len(values) != len(want) {
+				t.Fatalf("%s length = %d, want %d", label, len(values), len(want))
+			}
 			for i, expected := range want {
-				if values[i].Value != expected { t.Errorf("%s[%d] = %#v, want %d", label, i, values[i].Value, expected) }
+				if values[i].Value != expected {
+					t.Errorf("%s[%d] = %#v, want %d", label, i, values[i].Value, expected)
+				}
 			}
 		}
 		assertValues("first snapshot", first, []int64{1, 2, 3})
 		assertValues("second snapshot", second, []int64{10, 2, 3})
 		assertValues("third snapshot", third, []int64{10, 20, 3})
 		current, err := root.Values()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		assertValues("current source snapshot", current, []int64{10, 20, 30})
 
-		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-		if err := root.SetAccess(NoAccess); err != nil { t.Fatal(err) }
-		if _, err := root.Values(); err == nil { t.Fatal("Values succeeded after source access was restricted to NoAccess") }
+		if err := root.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := root.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := root.Values(); err == nil {
+			t.Fatal("Values succeeded after source access was restricted to NoAccess")
+		}
 		first[0] = Object{Kind: IntegerKind, Value: int64(100)}
 		second[1] = Object{Kind: IntegerKind, Value: int64(200)}
 		third[2] = Object{Kind: IntegerKind, Value: int64(300)}
@@ -5228,14 +6251,26 @@ func TestCompositeSnapshotsRemainDetachedAcrossRepeatedMutations(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(4)},
 		})
 		view, err := root.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		fromViewFirst, err := view.Values()
-		if err != nil { t.Fatal(err) }
-		if err := root.Put(1, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(1, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+			t.Fatal(err)
+		}
 		fromViewSecond, err := view.ExecutableValues()
-		if err != nil { t.Fatal(err) }
-		if err := view.Put(1, Object{Kind: IntegerKind, Value: int64(300)}); err != nil { t.Fatal(err) }
-		if err := root.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := view.Put(1, Object{Kind: IntegerKind, Value: int64(300)}); err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(0, Object{Kind: IntegerKind, Value: int64(10)}); err != nil {
+			t.Fatal(err)
+		}
 
 		if got := []int64{fromViewFirst[0].Value.(int64), fromViewFirst[1].Value.(int64)}; got[0] != 2 || got[1] != 3 {
 			t.Fatalf("first view snapshot changed: %v", got)
@@ -5244,15 +6279,27 @@ func TestCompositeSnapshotsRemainDetachedAcrossRepeatedMutations(t *testing.T) {
 			t.Fatalf("second view snapshot changed: %v", got)
 		}
 		rootValues, err := root.Values()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		wantRoot := []int64{10, 20, 300, 4}
 		for i, want := range wantRoot {
-			if rootValues[i].Value != want { t.Errorf("root[%d] = %#v, want %d", i, rootValues[i].Value, want) }
+			if rootValues[i].Value != want {
+				t.Errorf("root[%d] = %#v, want %d", i, rootValues[i].Value, want)
+			}
 		}
-		if err := view.SetAccess(NoAccess); err != nil { t.Fatal(err) }
-		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-		if err := root.SetAccess(NoAccess); err != nil { t.Fatal(err) }
-		if _, err := view.Values(); err == nil { t.Fatal("view Values succeeded after view restriction") }
+		if err := view.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if err := root.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := root.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := view.Values(); err == nil {
+			t.Fatal("view Values succeeded after view restriction")
+		}
 		fromViewFirst[0] = Object{Kind: IntegerKind, Value: int64(2000)}
 		fromViewSecond[1] = Object{Kind: IntegerKind, Value: int64(3000)}
 		if fromViewFirst[0].Value != int64(2000) || fromViewSecond[1].Value != int64(3000) {
@@ -5263,20 +6310,38 @@ func TestCompositeSnapshotsRemainDetachedAcrossRepeatedMutations(t *testing.T) {
 	t.Run("string snapshots across mutation epochs", func(t *testing.T) {
 		root := NewString([]byte("abc"))
 		first, err := root.Bytes()
-		if err != nil { t.Fatal(err) }
-		if err := root.Put(0, 'A'); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(0, 'A'); err != nil {
+			t.Fatal(err)
+		}
 		second, err := root.ExecutableBytes()
-		if err != nil { t.Fatal(err) }
-		if err := root.Put(1, 'B'); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(1, 'B'); err != nil {
+			t.Fatal(err)
+		}
 		third, err := root.Bytes()
-		if err != nil { t.Fatal(err) }
-		if err := root.Put(2, 'C'); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(2, 'C'); err != nil {
+			t.Fatal(err)
+		}
 		if string(first) != "abc" || string(second) != "Abc" || string(third) != "ABc" {
 			t.Fatalf("snapshots across mutation epochs = %q / %q / %q", first, second, third)
 		}
-		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-		if err := root.SetAccess(NoAccess); err != nil { t.Fatal(err) }
-		if _, err := root.Bytes(); err == nil { t.Fatal("Bytes succeeded after source access was restricted to NoAccess") }
+		if err := root.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := root.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := root.Bytes(); err == nil {
+			t.Fatal("Bytes succeeded after source access was restricted to NoAccess")
+		}
 		first[0], second[1], third[2] = 'x', 'y', 'z'
 		if string(first) != "xbc" || string(second) != "Ayc" || string(third) != "ABz" {
 			t.Fatalf("snapshots not independently mutable after restriction: %q / %q / %q", first, second, third)
@@ -5286,31 +6351,50 @@ func TestCompositeSnapshotsRemainDetachedAcrossRepeatedMutations(t *testing.T) {
 	t.Run("string view snapshots across root and view writes", func(t *testing.T) {
 		root := NewString([]byte("abcd"))
 		view, err := root.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		fromViewFirst, err := view.Bytes()
-		if err != nil { t.Fatal(err) }
-		if err := root.Put(1, 'B'); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(1, 'B'); err != nil {
+			t.Fatal(err)
+		}
 		fromViewSecond, err := view.ExecutableBytes()
-		if err != nil { t.Fatal(err) }
-		if err := view.Put(1, 'C'); err != nil { t.Fatal(err) }
-		if err := root.Put(0, 'A'); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := view.Put(1, 'C'); err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Put(0, 'A'); err != nil {
+			t.Fatal(err)
+		}
 		if string(fromViewFirst) != "bc" || string(fromViewSecond) != "Bc" {
 			t.Fatalf("view snapshots changed after shared-storage writes: %q / %q", fromViewFirst, fromViewSecond)
 		}
 		if got, err := root.Text(); err != nil || got != "ABCd" {
 			t.Fatalf("root after root/view writes = %q, %v; want ABCd", got, err)
 		}
-		if err := view.SetAccess(NoAccess); err != nil { t.Fatal(err) }
-		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-		if err := root.SetAccess(NoAccess); err != nil { t.Fatal(err) }
-		if _, err := view.Bytes(); err == nil { t.Fatal("view Bytes succeeded after access restriction") }
+		if err := view.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if err := root.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := root.SetAccess(NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := view.Bytes(); err == nil {
+			t.Fatal("view Bytes succeeded after access restriction")
+		}
 		fromViewFirst[0], fromViewSecond[1] = 'x', 'y'
 		if string(fromViewFirst) != "xc" || string(fromViewSecond) != "By" {
 			t.Fatalf("view snapshots not independently mutable after restriction: %q / %q", fromViewFirst, fromViewSecond)
 		}
 	})
 }
-
 
 func TestDictionaryEntriesSnapshotsRemainStableAcrossCopyDeleteAndReinsert(t *testing.T) {
 	target, err := NewDictionary(4)
@@ -5368,8 +6452,6 @@ func TestDictionaryEntriesSnapshotsRemainStableAcrossCopyDeleteAndReinsert(t *te
 	assertEntries("after reinsert remains stable", afterReinsert, entry(alpha, 10), entry(gamma, 3), entry(beta, 20))
 	assertEntries("dictionary current state", target.Entries(), entry(alpha, 10), entry(gamma, 3), entry(beta, 20))
 }
-
-
 
 func TestDictionaryCopyFromRepeatedMergesPreserveOrderAndSnapshots(t *testing.T) {
 	destination, err := NewDictionary(5)
@@ -5463,7 +6545,6 @@ func TestDictionaryCopyFromRepeatedMergesPreserveOrderAndSnapshots(t *testing.T)
 		entry(alpha, 10), entry(delta, 41), entry(epsilon, 5))
 }
 
-
 func TestDictionaryCopyFromRepeatedCapacityFailuresAreAtomicAndRecoverable(t *testing.T) {
 	destination, err := NewDictionary(3)
 	if err != nil {
@@ -5536,7 +6617,6 @@ func TestDictionaryCopyFromRepeatedCapacityFailuresAreAtomicAndRecoverable(t *te
 		t.Fatalf("destination changed after post-recovery capacity failure: got %#v, want %#v", got, before)
 	}
 }
-
 
 func TestDictionaryCopyFromRepeatedNumericAliasesNormalizeAtCapacityBoundaries(t *testing.T) {
 	destination, err := NewDictionary(3)
@@ -5623,7 +6703,6 @@ func TestDictionaryCopyFromRepeatedNumericAliasesNormalizeAtCapacityBoundaries(t
 	}
 }
 
-
 func TestDictionaryCopyFromNumericExtremeBoundariesAndInvalidNaNAreAtomic(t *testing.T) {
 	destination, err := NewDictionary(5)
 	if err != nil {
@@ -5707,7 +6786,6 @@ func TestDictionaryCopyFromNumericExtremeBoundariesAndInvalidNaNAreAtomic(t *tes
 		t.Fatalf("destination storage changed after NaN rejection: len=%d cap=%d", len(destination.entries), cap(destination.entries))
 	}
 }
-
 
 func TestDictionaryCopyFromSignedZeroAliasesFailureDeleteRetryLifecycle(t *testing.T) {
 	destination, err := NewDictionary(3)
@@ -5800,7 +6878,6 @@ func TestDictionaryCopyFromSignedZeroAliasesFailureDeleteRetryLifecycle(t *testi
 	assertEntries("after repeated zero-alias replacement",
 		destination, entry(negativeZero, 32), entry(anchor, 3), entry(incoming, 20))
 }
-
 
 func TestDictionaryCopyFromPreservesSharedNestedCompositePayloadsAcrossRetry(t *testing.T) {
 	destination, err := NewDictionary(2)
@@ -5898,7 +6975,6 @@ func TestDictionaryCopyFromPreservesSharedNestedCompositePayloadsAcrossRetry(t *
 		t.Fatalf("destination did not observe source nested mutation: %#v found=%v err=%v", destinationArray, found, err)
 	}
 }
-
 
 func TestDictionaryCopyFromSharedNestedDictionaryDeleteReinsertAcrossRounds(t *testing.T) {
 	shared, err := NewDictionary(3)
@@ -6018,7 +7094,6 @@ func TestDictionaryCopyFromSharedNestedDictionaryDeleteReinsertAcrossRounds(t *t
 		t.Fatalf("replacement dictionary was unexpectedly mutated: %#v found=%v err=%v", replacementValue, found, err)
 	}
 }
-
 
 func TestDictionaryCopyFromMixedCompositeCycleCapacityRetryAndEdgeRemoval(t *testing.T) {
 	root, err := NewDictionary(2)
@@ -6152,7 +7227,6 @@ func TestDictionaryCopyFromMixedCompositeCycleCapacityRetryAndEdgeRemoval(t *tes
 		t.Fatalf("remove root metadata edge: found=%v err=%v", found, err)
 	}
 }
-
 
 func TestDictionaryCopyFromSharedCycleAliasesDeleteReinsertAndReconcile(t *testing.T) {
 	source, err := NewDictionary(3)
@@ -6314,7 +7388,6 @@ func TestDictionaryCopyFromSharedCycleAliasesDeleteReinsertAndReconcile(t *testi
 	}
 }
 
-
 // TestDictionaryCopyFromPreservesCompositeSliceSharingAndObjectMetadata verifies
 // CopyFrom keeps Object metadata and the documented shallow Children-slice
 // sharing while detaching the dictionary's top-level entry storage.
@@ -6400,7 +7473,6 @@ func TestDictionaryCopyFromPreservesCompositeSliceSharingAndObjectMetadata(t *te
 		t.Fatalf("detached entry snapshot changed stored composite: %#v", stored)
 	}
 }
-
 
 // TestDictionaryCopyFromCompositeChildrenAppendBoundaries documents that
 // CopyFrom copies the Children slice header by value: lengths and capacities
@@ -6585,7 +7657,6 @@ func TestDictionaryCopyFromCompositeChildrenAppendBoundaries(t *testing.T) {
 		}
 	})
 
-
 	t.Run("nested header growth follows parent slot sharing boundary", func(t *testing.T) {
 		inner := make([]Object, 1, 1)
 		inner[0] = Object{Kind: IntegerKind, Value: int64(11)}
@@ -6656,7 +7727,6 @@ func TestDictionaryCopyFromCompositeChildrenAppendBoundaries(t *testing.T) {
 	})
 
 }
-
 
 // TestDictionaryCopyFromMultiHopCompositeReferenceConsistency verifies that
 // successive shallow CopyFrom operations preserve nested Dictionary identity,
@@ -6775,7 +7845,6 @@ func TestDictionaryCopyFromMultiHopCompositeReferenceConsistency(t *testing.T) {
 	}
 }
 
-
 // TestDictionaryCopyFromNestedCompositeMutationAndReplacementIsolation covers
 // mixed Array → Procedure → Dictionary graphs copied through Dictionary values.
 func TestDictionaryCopyFromNestedCompositeMutationAndReplacementIsolation(t *testing.T) {
@@ -6866,7 +7935,7 @@ func TestDictionaryCopyFromNestedCompositeMutationAndReplacementIsolation(t *tes
 		t.Fatal(err)
 	}
 	replacement := Object{Kind: ArrayKind, Children: []Object{{
-		Kind: ProcedureKind,
+		Kind:     ProcedureKind,
 		Children: []Object{{Kind: DictionaryKind, Value: replacementDictionary}},
 	}}}
 	if err := source.Put(rootKey, replacement); err != nil {
@@ -6901,7 +7970,6 @@ func TestDictionaryCopyFromNestedCompositeMutationAndReplacementIsolation(t *tes
 		t.Fatalf("destination did not adopt replacement graph: got %p want %p", got, replacementDictionary)
 	}
 }
-
 
 // TestDictionaryCopyFromNilOperandsAndAccessFailuresPreserveDestinationState
 // checks CopyFrom's early validation paths before any destination mutation.
@@ -6998,7 +8066,6 @@ func TestDictionaryCopyFromReplacementCapacityFailureRetryRetainsSnapshots(t *te
 	}
 }
 
-
 func TestDictionaryCopyFromNilOperandsAndAccessFailuresPreserveDestinationState(t *testing.T) {
 	key := Object{Kind: LiteralNameKind, Value: "graph"}
 	stateKey := Object{Kind: LiteralNameKind, Value: "state"}
@@ -7034,8 +8101,8 @@ func TestDictionaryCopyFromNilOperandsAndAccessFailuresPreserveDestinationState(
 	})
 
 	for _, test := range []struct {
-		name            string
-		sourceAccess    Access
+		name              string
+		sourceAccess      Access
 		destinationAccess Access
 	}{
 		{name: "execute-only source", sourceAccess: ExecuteOnly, destinationAccess: ReadWrite},
@@ -7094,7 +8161,6 @@ func TestDictionaryCopyFromNilOperandsAndAccessFailuresPreserveDestinationState(
 		})
 	}
 }
-
 
 // TestDictionaryDeleteNumericAliasThenCopyFromDeduplicatesAndReinsertsAtTail
 // exercises the combined delete/reinsert and legacy-alias merge lifecycle.
@@ -7182,7 +8248,6 @@ func TestDictionaryDeleteNumericAliasThenCopyFromDeduplicatesAndReinsertsAtTail(
 		t.Fatalf("pre-delete snapshot changed: got %#v want %#v", beforeDeleteSnapshot, wantSnapshot)
 	}
 }
-
 
 // TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder
 // combines string/name and integer/real aliases in one mutation lifecycle.
@@ -7295,8 +8360,6 @@ func TestDictionaryCopyFromMixedAliasDeleteAndReinsertPreservesGlobalOrder(t *te
 		t.Fatalf("initial Entries snapshot changed: %#v", initialSnapshot)
 	}
 }
-
-
 
 // TestDictionaryCopyFromMixedAliasesCapacityFailureDeleteRetryAndReconcile
 // verifies that mixed key-family normalization remains atomic across retries.
@@ -7422,7 +8485,6 @@ func TestDictionaryCopyFromMixedAliasesCapacityFailureDeleteRetryAndReconcile(t 
 	}
 }
 
-
 // TestDictionaryEncodedNameAliasCopyDeleteReinsertLifecycle verifies that a
 // resolved PLRM system name shares identity with ordinary name keys throughout
 // repeated CopyFrom, Delete, and reinsertion operations.
@@ -7518,7 +8580,6 @@ func TestDictionaryEncodedNameAliasCopyDeleteReinsertLifecycle(t *testing.T) {
 		t.Fatalf("initial Entries snapshot changed: %#v", initialSnapshot)
 	}
 }
-
 
 // TestDictionaryMultipleEncodedSystemNamesRemainIndependentAcrossDeleteAndRetry
 // verifies that distinct resolved system-name indices never alias each other.
@@ -7642,13 +8703,16 @@ func TestDictionaryMultipleEncodedSystemNamesRemainIndependentAcrossDeleteAndRet
 	}
 }
 
-
 func TestDictionaryCopyFromNormalizesDestinationSnapshotAtomically(t *testing.T) {
 	t.Run("deduplicates destination aliases before merging source", func(t *testing.T) {
 		destination, err := NewDictionary(3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		source, err := NewDictionary(1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 
 		// Simulate a legacy destination snapshot with two aliases for one key.
 		destination.entries = []Entry{
@@ -7656,9 +8720,13 @@ func TestDictionaryCopyFromNormalizesDestinationSnapshotAtomically(t *testing.T)
 			{Key: Object{Kind: LiteralNameKind, Value: "shared"}, Value: Object{Kind: IntegerKind, Value: int64(2)}},
 			{Key: Object{Kind: BooleanKind, Value: true}, Value: Object{Kind: IntegerKind, Value: int64(3)}},
 		}
-		if err := source.Put(Object{Kind: StringKind, Value: "shared"}, Object{Kind: IntegerKind, Value: int64(4)}); err != nil { t.Fatal(err) }
+		if err := source.Put(Object{Kind: StringKind, Value: "shared"}, Object{Kind: IntegerKind, Value: int64(4)}); err != nil {
+			t.Fatal(err)
+		}
 
-		if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom legacy destination: %v", err) }
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom legacy destination: %v", err)
+		}
 		want := []Entry{
 			{Key: Object{Kind: LiteralNameKind, Value: "shared"}, Value: Object{Kind: IntegerKind, Value: int64(4)}},
 			{Key: Object{Kind: BooleanKind, Value: true}, Value: Object{Kind: IntegerKind, Value: int64(3)}},
@@ -7673,14 +8741,20 @@ func TestDictionaryCopyFromNormalizesDestinationSnapshotAtomically(t *testing.T)
 
 	t.Run("rejects malformed destination entry without mutation", func(t *testing.T) {
 		destination, err := NewDictionary(2)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		source, err := NewDictionary(1)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		destination.entries = []Entry{
 			{Key: Object{Kind: LiteralNameKind, Value: "valid"}, Value: Object{Kind: IntegerKind, Value: int64(1)}},
 			{Key: Object{Kind: IntegerKind, Value: "malformed"}, Value: Object{Kind: IntegerKind, Value: int64(2)}},
 		}
-		if err := source.Put(Object{Kind: LiteralNameKind, Value: "source"}, Object{Kind: IntegerKind, Value: int64(3)}); err != nil { t.Fatal(err) }
+		if err := source.Put(Object{Kind: LiteralNameKind, Value: "source"}, Object{Kind: IntegerKind, Value: int64(3)}); err != nil {
+			t.Fatal(err)
+		}
 
 		beforeDestination := destination.Entries()
 		beforeSource := source.Entries()
@@ -7699,12 +8773,13 @@ func TestDictionaryCopyFromNormalizesDestinationSnapshotAtomically(t *testing.T)
 	})
 }
 
-
 func TestDictionaryCopyFromNormalizedCapacityBoundariesAndRetry(t *testing.T) {
 	newDictionary := func(capacity int) *Dictionary {
 		t.Helper()
 		dictionary, err := NewDictionary(capacity)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		return dictionary
 	}
 	key := func(kind Kind, value any) Object { return Object{Kind: kind, Value: value} }
@@ -7726,7 +8801,9 @@ func TestDictionaryCopyFromNormalizedCapacityBoundariesAndRetry(t *testing.T) {
 			entry(sharedName, 2),
 			entry(flag, 3),
 		}
-		if err := source.Put(newKey, Object{Kind: IntegerKind, Value: int64(4)}); err != nil { t.Fatal(err) }
+		if err := source.Put(newKey, Object{Kind: IntegerKind, Value: int64(4)}); err != nil {
+			t.Fatal(err)
+		}
 
 		if err := destination.CopyFrom(source); err != nil {
 			t.Fatalf("CopyFrom normalized result at exact capacity: %v", err)
@@ -7753,8 +8830,12 @@ func TestDictionaryCopyFromNormalizedCapacityBoundariesAndRetry(t *testing.T) {
 			entry(sharedName, 2),
 			entry(removeKey, 3),
 		}
-		if err := source.Put(beta, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
-		if err := source.Put(gamma, Object{Kind: IntegerKind, Value: int64(30)}); err != nil { t.Fatal(err) }
+		if err := source.Put(beta, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+			t.Fatal(err)
+		}
+		if err := source.Put(gamma, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+			t.Fatal(err)
+		}
 
 		beforeDestination := destination.Entries()
 		beforeSource := source.Entries()
@@ -7790,7 +8871,6 @@ func TestDictionaryCopyFromNormalizedCapacityBoundariesAndRetry(t *testing.T) {
 		}
 	})
 }
-
 
 func TestDictionaryCopyFromDetachesEntryStorageAfterMerge(t *testing.T) {
 	destination, err := NewDictionary(4)
@@ -7855,7 +8935,6 @@ func TestDictionaryCopyFromDetachesEntryStorageAfterMerge(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCopyFromOverlappingEntryStorageIsolated(t *testing.T) {
 	destination, err := NewDictionary(3)
 	if err != nil {
@@ -7910,7 +8989,6 @@ func TestDictionaryCopyFromOverlappingEntryStorageIsolated(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCopyFromOverlappingStorageMalformedSourceIsAtomic(t *testing.T) {
 	destination, err := NewDictionary(3)
 	if err != nil {
@@ -7959,12 +9037,15 @@ func TestDictionaryCopyFromOverlappingStorageMalformedSourceIsAtomic(t *testing.
 	}
 }
 
-
 func TestDictionaryCopyFromOverlappingStorageCapacityFailureIsAtomicAndRetryable(t *testing.T) {
 	destination, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	key := func(name string) Object { return Object{Kind: LiteralNameKind, Value: name} }
 	value := func(n int64) Object { return Object{Kind: IntegerKind, Value: n} }
 	entry := func(name string, n int64) Entry { return Entry{Key: key(name), Value: value(n)} }
@@ -8002,12 +9083,15 @@ func TestDictionaryCopyFromOverlappingStorageCapacityFailureIsAtomicAndRetryable
 	}
 }
 
-
 func TestDictionaryCopyFromOverlappingStorageNormalizesNameAliasesAtCapacity(t *testing.T) {
 	destination, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	stringAlias := Object{Kind: StringKind, Value: "shared"}
 	nameAlias := Object{Kind: NameKind, Value: "shared"}
 	literalAlias := Object{Kind: LiteralNameKind, Value: "shared"}
@@ -8039,7 +9123,6 @@ func TestDictionaryCopyFromOverlappingStorageNormalizesNameAliasesAtCapacity(t *
 		t.Fatalf("Get string alias = %#v found=%v err=%v, want last source value 3", got, found, err)
 	}
 }
-
 
 // TestDictionaryCopyFromSelfCopyPreservesEntryStorage verifies the self-copy
 // fast path is a true no-op for both logical contents and backing storage.
@@ -8075,7 +9158,6 @@ func TestDictionaryCopyFromSelfCopyPreservesEntryStorage(t *testing.T) {
 		t.Fatal("self CopyFrom replaced the original Entry backing storage")
 	}
 }
-
 
 // TestDictionaryCopyFromPreservesArrayAndStringObjectIdentity verifies that
 // runtime Array and String payload pointers remain shared across a shallow copy.
@@ -8153,16 +9235,15 @@ func TestDictionaryCopyFromPreservesArrayAndStringObjectIdentity(t *testing.T) {
 	}
 }
 
-
 // TestDictionaryCopyFromPreservesRuntimeObjectAccess verifies CopyFrom retains
 // the identity and restrictive access mode of referenced Array and String values.
 func TestDictionaryCopyFromPreservesRuntimeObjectAccess(t *testing.T) {
 	modes := []struct {
-		name        string
-		access      Access
-		readable    bool
-		writable    bool
-		executable  bool
+		name       string
+		access     Access
+		readable   bool
+		writable   bool
+		executable bool
 	}{
 		{name: "read-write", access: ReadWrite, readable: true, writable: true, executable: true},
 		{name: "read-only", access: ReadOnly, readable: true, writable: false, executable: false},
@@ -8264,58 +9345,110 @@ func TestDictionaryCopyFromPreservesRuntimeObjectAccess(t *testing.T) {
 	}
 }
 
-
 // TestDictionaryCopyFromPreservesNestedRuntimeObjectAccessGraph verifies that
 // access restrictions on runtime objects nested inside an Array remain shared
 // and observable through both dictionaries after a shallow CopyFrom.
 func TestDictionaryCopyFromPreservesNestedRuntimeObjectAccessGraph(t *testing.T) {
 	inner, err := NewArray(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	textValue := NewString([]byte("nested"))
 	nestedDictionary, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
-	if err := nestedDictionary.Put(Object{Kind: LiteralNameKind, Value: "item"}, Object{Kind: IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
-	if err := inner.Put(0, Object{Kind: StringKind, Value: textValue}); err != nil { t.Fatal(err) }
-	if err := inner.Put(1, Object{Kind: DictionaryKind, Value: nestedDictionary}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := nestedDictionary.Put(Object{Kind: LiteralNameKind, Value: "item"}, Object{Kind: IntegerKind, Value: int64(7)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.Put(0, Object{Kind: StringKind, Value: textValue}); err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.Put(1, Object{Kind: DictionaryKind, Value: nestedDictionary}); err != nil {
+		t.Fatal(err)
+	}
 	root, err := NewArray(1)
-	if err != nil { t.Fatal(err) }
-	if err := root.Put(0, Object{Kind: ArrayKind, Value: inner}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := root.Put(0, Object{Kind: ArrayKind, Value: inner}); err != nil {
+		t.Fatal(err)
+	}
 
 	source, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	destination, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	key := Object{Kind: LiteralNameKind, Value: "graph"}
-	if err := source.Put(key, Object{Kind: ArrayKind, Value: root}); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom nested runtime graph: %v", err) }
+	if err := source.Put(key, Object{Kind: ArrayKind, Value: root}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom nested runtime graph: %v", err)
+	}
 
 	copiedRootObject, found, err := destination.Get(key)
-	if err != nil || !found { t.Fatalf("destination Get root: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("destination Get root: found=%v err=%v", found, err)
+	}
 	copiedRoot, ok := copiedRootObject.Value.(*Array)
-	if !ok || copiedRoot != root { t.Fatalf("root Array identity = %p (%T), want %p", copiedRoot, copiedRootObject.Value, root) }
+	if !ok || copiedRoot != root {
+		t.Fatalf("root Array identity = %p (%T), want %p", copiedRoot, copiedRootObject.Value, root)
+	}
 	copiedInnerObject, err := copiedRoot.Get(0)
-	if err != nil { t.Fatalf("root Get nested Array: %v", err) }
+	if err != nil {
+		t.Fatalf("root Get nested Array: %v", err)
+	}
 	copiedInner, ok := copiedInnerObject.Value.(*Array)
-	if !ok || copiedInner != inner { t.Fatalf("nested Array identity = %p (%T), want %p", copiedInner, copiedInnerObject.Value, inner) }
+	if !ok || copiedInner != inner {
+		t.Fatalf("nested Array identity = %p (%T), want %p", copiedInner, copiedInnerObject.Value, inner)
+	}
 	copiedTextObject, err := copiedInner.Get(0)
-	if err != nil { t.Fatalf("nested Array Get String: %v", err) }
+	if err != nil {
+		t.Fatalf("nested Array Get String: %v", err)
+	}
 	copiedText, ok := copiedTextObject.Value.(*String)
-	if !ok || copiedText != textValue { t.Fatalf("nested String identity = %p (%T), want %p", copiedText, copiedTextObject.Value, textValue) }
+	if !ok || copiedText != textValue {
+		t.Fatalf("nested String identity = %p (%T), want %p", copiedText, copiedTextObject.Value, textValue)
+	}
 	copiedDictionaryObject, err := copiedInner.Get(1)
-	if err != nil { t.Fatalf("nested Array Get Dictionary: %v", err) }
+	if err != nil {
+		t.Fatalf("nested Array Get Dictionary: %v", err)
+	}
 	copiedDictionary, ok := copiedDictionaryObject.Value.(*Dictionary)
-	if !ok || copiedDictionary != nestedDictionary { t.Fatalf("nested Dictionary identity = %p (%T), want %p", copiedDictionary, copiedDictionaryObject.Value, nestedDictionary) }
+	if !ok || copiedDictionary != nestedDictionary {
+		t.Fatalf("nested Dictionary identity = %p (%T), want %p", copiedDictionary, copiedDictionaryObject.Value, nestedDictionary)
+	}
 
-	if err := copiedText.SetAccess(ExecuteOnly); err != nil { t.Fatalf("restrict nested String through destination: %v", err) }
-	if err := copiedDictionary.SetAccess(ReadOnly); err != nil { t.Fatalf("restrict nested Dictionary through destination: %v", err) }
-	if textValue.Access() != ExecuteOnly { t.Fatalf("source nested String access = %v, want ExecuteOnly", textValue.Access()) }
-	if nestedDictionary.Access() != ReadOnly { t.Fatalf("source nested Dictionary access = %v, want ReadOnly", nestedDictionary.Access()) }
-	if _, err := textValue.Get(0); err == nil { t.Fatal("source nested String remained readable after ExecuteOnly restriction") }
-	if _, err := textValue.ExecutableBytes(); err != nil { t.Fatalf("source nested String lost execute access: %v", err) }
-	if _, _, err := nestedDictionary.Get(Object{Kind: LiteralNameKind, Value: "item"}); err != nil { t.Fatalf("source nested Dictionary lost read access: %v", err) }
-	if err := nestedDictionary.Put(Object{Kind: LiteralNameKind, Value: "other"}, Object{Kind: IntegerKind, Value: int64(8)}); err == nil { t.Fatal("source nested Dictionary remained writable after ReadOnly restriction") }
+	if err := copiedText.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("restrict nested String through destination: %v", err)
+	}
+	if err := copiedDictionary.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("restrict nested Dictionary through destination: %v", err)
+	}
+	if textValue.Access() != ExecuteOnly {
+		t.Fatalf("source nested String access = %v, want ExecuteOnly", textValue.Access())
+	}
+	if nestedDictionary.Access() != ReadOnly {
+		t.Fatalf("source nested Dictionary access = %v, want ReadOnly", nestedDictionary.Access())
+	}
+	if _, err := textValue.Get(0); err == nil {
+		t.Fatal("source nested String remained readable after ExecuteOnly restriction")
+	}
+	if _, err := textValue.ExecutableBytes(); err != nil {
+		t.Fatalf("source nested String lost execute access: %v", err)
+	}
+	if _, _, err := nestedDictionary.Get(Object{Kind: LiteralNameKind, Value: "item"}); err != nil {
+		t.Fatalf("source nested Dictionary lost read access: %v", err)
+	}
+	if err := nestedDictionary.Put(Object{Kind: LiteralNameKind, Value: "other"}, Object{Kind: IntegerKind, Value: int64(8)}); err == nil {
+		t.Fatal("source nested Dictionary remained writable after ReadOnly restriction")
+	}
 }
-
 
 // TestDictionaryCopyFromKeepsParentAndAliasedChildAccessIndependent verifies
 // parent Array restrictions do not cascade into child objects, aliases retain
@@ -8327,36 +9460,62 @@ func TestDictionaryCopyFromKeepsParentAndAliasedChildAccessIndependent(t *testin
 		{Kind: ArrayKind, Value: child},
 	})
 	source, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	destination, err := NewDictionary(1)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	key := Object{Kind: LiteralNameKind, Value: "parent"}
-	if err := source.Put(key, Object{Kind: ArrayKind, Value: parent}); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom: %v", err) }
+	if err := source.Put(key, Object{Kind: ArrayKind, Value: parent}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom: %v", err)
+	}
 
 	copiedObject, found, err := destination.Get(key)
-	if err != nil || !found { t.Fatalf("destination Get: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("destination Get: found=%v err=%v", found, err)
+	}
 	copiedParent, ok := copiedObject.Value.(*Array)
-	if !ok || copiedParent != parent { t.Fatalf("parent identity = %p (%T), want %p", copiedParent, copiedObject.Value, parent) }
-	if err := copiedParent.SetAccess(ExecuteOnly); err != nil { t.Fatalf("restrict parent: %v", err) }
+	if !ok || copiedParent != parent {
+		t.Fatalf("parent identity = %p (%T), want %p", copiedParent, copiedObject.Value, parent)
+	}
+	if err := copiedParent.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("restrict parent: %v", err)
+	}
 	if copiedParent.Access() != ExecuteOnly || child.Access() != ReadWrite {
 		t.Fatalf("parent/child access = %v/%v, want ExecuteOnly/ReadWrite", copiedParent.Access(), child.Access())
 	}
-	if _, err := copiedParent.Get(0); err == nil { t.Fatal("ExecuteOnly parent unexpectedly allowed read") }
-	if _, err := copiedParent.ExecutableValues(); err != nil { t.Fatalf("ExecuteOnly parent should remain executable: %v", err) }
+	if _, err := copiedParent.Get(0); err == nil {
+		t.Fatal("ExecuteOnly parent unexpectedly allowed read")
+	}
+	if _, err := copiedParent.ExecutableValues(); err != nil {
+		t.Fatalf("ExecuteOnly parent should remain executable: %v", err)
+	}
 
 	// A retained child reference remains independently writable even though
 	// its containing Array is ExecuteOnly.
 	if err := child.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
 		t.Fatalf("child permission incorrectly inherited parent restriction: %v", err)
 	}
-	if err := copiedParent.SetAccess(NoAccess); err != nil { t.Fatalf("further restrict parent: %v", err) }
-	if child.Access() != ReadWrite { t.Fatalf("child access changed with parent: got %v", child.Access()) }
+	if err := copiedParent.SetAccess(NoAccess); err != nil {
+		t.Fatalf("further restrict parent: %v", err)
+	}
+	if child.Access() != ReadWrite {
+		t.Fatalf("child access changed with parent: got %v", child.Access())
+	}
 
 	// The second alias is the same child object and therefore observes its
 	// own permission changes regardless of the parent's access mode.
-	if err := child.SetAccess(ReadOnly); err != nil { t.Fatalf("restrict shared child: %v", err) }
-	if child.Access() != ReadOnly { t.Fatalf("shared child access = %v, want ReadOnly", child.Access()) }
+	if err := child.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("restrict shared child: %v", err)
+	}
+	if child.Access() != ReadOnly {
+		t.Fatalf("shared child access = %v, want ReadOnly", child.Access())
+	}
 	if err := child.Put(0, Object{Kind: IntegerKind, Value: int64(3)}); err == nil {
 		t.Fatal("ReadOnly shared child unexpectedly allowed write")
 	}
@@ -8368,20 +9527,29 @@ func TestDictionaryCopyFromKeepsParentAndAliasedChildAccessIndependent(t *testin
 		{Kind: ArrayKind, Value: child},
 		{Kind: ArrayKind, Value: child},
 	})
-	if err := editableParent.Put(0, Object{Kind: ArrayKind, Value: replacement}); err != nil { t.Fatalf("replace first alias: %v", err) }
+	if err := editableParent.Put(0, Object{Kind: ArrayKind, Value: replacement}); err != nil {
+		t.Fatalf("replace first alias: %v", err)
+	}
 	first, err := editableParent.Get(0)
-	if err != nil { t.Fatalf("read replacement slot: %v", err) }
+	if err != nil {
+		t.Fatalf("read replacement slot: %v", err)
+	}
 	second, err := editableParent.Get(1)
-	if err != nil { t.Fatalf("read retained alias slot: %v", err) }
+	if err != nil {
+		t.Fatalf("read retained alias slot: %v", err)
+	}
 	firstArray, firstOK := first.Value.(*Array)
 	secondArray, secondOK := second.Value.(*Array)
-	if !firstOK || firstArray != replacement { t.Fatalf("first slot identity = %p (%T), want replacement %p", firstArray, first.Value, replacement) }
-	if !secondOK || secondArray != child { t.Fatalf("second slot identity = %p (%T), want original child %p", secondArray, second.Value, child) }
+	if !firstOK || firstArray != replacement {
+		t.Fatalf("first slot identity = %p (%T), want replacement %p", firstArray, first.Value, replacement)
+	}
+	if !secondOK || secondArray != child {
+		t.Fatalf("second slot identity = %p (%T), want original child %p", secondArray, second.Value, child)
+	}
 	if child.Access() != ReadOnly || replacement.Access() != ReadWrite {
 		t.Fatalf("replacement changed access isolation: old=%v new=%v", child.Access(), replacement.Access())
 	}
 }
-
 
 // TestDictionaryCopyFromPreservesArrayAndStringSliceViews verifies CopyFrom
 // retains runtime slice-view identity, shared backing storage, and independent
@@ -8393,56 +9561,101 @@ func TestDictionaryCopyFromPreservesArrayAndStringSliceViews(t *testing.T) {
 		{Kind: IntegerKind, Value: int64(3)},
 	})
 	arrayView, err := array.Slice(1, 3)
-	if err != nil { t.Fatalf("Array.Slice: %v", err) }
+	if err != nil {
+		t.Fatalf("Array.Slice: %v", err)
+	}
 	stringValue := NewString([]byte("abcd"))
 	stringView, err := stringValue.Slice(1, 3)
-	if err != nil { t.Fatalf("String.Slice: %v", err) }
+	if err != nil {
+		t.Fatalf("String.Slice: %v", err)
+	}
 
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	destination, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	arrayKey := Object{Kind: LiteralNameKind, Value: "array-view"}
 	stringKey := Object{Kind: LiteralNameKind, Value: "string-view"}
-	if err := source.Put(arrayKey, Object{Kind: ArrayKind, Value: arrayView}); err != nil { t.Fatal(err) }
-	if err := source.Put(stringKey, Object{Kind: StringKind, Value: stringView}); err != nil { t.Fatal(err) }
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom: %v", err) }
+	if err := source.Put(arrayKey, Object{Kind: ArrayKind, Value: arrayView}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(stringKey, Object{Kind: StringKind, Value: stringView}); err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom: %v", err)
+	}
 
 	arrayObject, found, err := destination.Get(arrayKey)
-	if err != nil || !found { t.Fatalf("Get Array view: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get Array view: found=%v err=%v", found, err)
+	}
 	copiedArrayView, ok := arrayObject.Value.(*Array)
-	if !ok || copiedArrayView != arrayView { t.Fatalf("Array view identity = %p (%T), want %p", copiedArrayView, arrayObject.Value, arrayView) }
+	if !ok || copiedArrayView != arrayView {
+		t.Fatalf("Array view identity = %p (%T), want %p", copiedArrayView, arrayObject.Value, arrayView)
+	}
 	stringObject, found, err := destination.Get(stringKey)
-	if err != nil || !found { t.Fatalf("Get String view: found=%v err=%v", found, err) }
+	if err != nil || !found {
+		t.Fatalf("Get String view: found=%v err=%v", found, err)
+	}
 	copiedStringView, ok := stringObject.Value.(*String)
-	if !ok || copiedStringView != stringView { t.Fatalf("String view identity = %p (%T), want %p", copiedStringView, stringObject.Value, stringView) }
+	if !ok || copiedStringView != stringView {
+		t.Fatalf("String view identity = %p (%T), want %p", copiedStringView, stringObject.Value, stringView)
+	}
 
 	// Mutate through copied views and observe the shared backing storage.
-	if err := copiedArrayView.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatalf("write Array view: %v", err) }
+	if err := copiedArrayView.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatalf("write Array view: %v", err)
+	}
 	arrayValue, err := array.Get(1)
-	if err != nil || arrayValue.Value != int64(20) { t.Fatalf("original Array after view write = %#v, err=%v; want 20", arrayValue, err) }
-	if err := copiedStringView.Put(0, 'X'); err != nil { t.Fatalf("write String view: %v", err) }
+	if err != nil || arrayValue.Value != int64(20) {
+		t.Fatalf("original Array after view write = %#v, err=%v; want 20", arrayValue, err)
+	}
+	if err := copiedStringView.Put(0, 'X'); err != nil {
+		t.Fatalf("write String view: %v", err)
+	}
 	stringByte, err := stringValue.Get(1)
-	if err != nil || stringByte != 'X' { t.Fatalf("original String after view write = %q, err=%v; want X", stringByte, err) }
+	if err != nil || stringByte != 'X' {
+		t.Fatalf("original String after view write = %q, err=%v; want X", stringByte, err)
+	}
 
 	// Restricting the view is local: the original composite retains its
 	// independent access mode, while both references to the view see its mode.
-	if err := copiedArrayView.SetAccess(ReadOnly); err != nil { t.Fatalf("restrict Array view: %v", err) }
-	if err := copiedStringView.SetAccess(ExecuteOnly); err != nil { t.Fatalf("restrict String view: %v", err) }
+	if err := copiedArrayView.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("restrict Array view: %v", err)
+	}
+	if err := copiedStringView.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("restrict String view: %v", err)
+	}
 	if arrayView.Access() != ReadOnly || array.Access() != ReadWrite {
 		t.Fatalf("Array view/original access = %v/%v, want ReadOnly/ReadWrite", arrayView.Access(), array.Access())
 	}
 	if stringView.Access() != ExecuteOnly || stringValue.Access() != ReadWrite {
 		t.Fatalf("String view/original access = %v/%v, want ExecuteOnly/ReadWrite", stringView.Access(), stringValue.Access())
 	}
-	if _, err := copiedArrayView.Get(0); err != nil { t.Fatalf("ReadOnly Array view should remain readable: %v", err) }
-	if err := copiedArrayView.Put(0, Object{Kind: IntegerKind, Value: int64(21)}); err == nil { t.Fatal("ReadOnly Array view allowed write") }
-	if _, err := copiedStringView.Get(0); err == nil { t.Fatal("ExecuteOnly String view allowed read") }
-	if _, err := copiedStringView.ExecutableBytes(); err != nil { t.Fatalf("ExecuteOnly String view should remain executable: %v", err) }
-	if err := array.Put(1, Object{Kind: IntegerKind, Value: int64(22)}); err != nil { t.Fatalf("original Array access was changed by view restriction: %v", err) }
-	if err := stringValue.Put(1, 'Y'); err != nil { t.Fatalf("original String access was changed by view restriction: %v", err) }
+	if _, err := copiedArrayView.Get(0); err != nil {
+		t.Fatalf("ReadOnly Array view should remain readable: %v", err)
+	}
+	if err := copiedArrayView.Put(0, Object{Kind: IntegerKind, Value: int64(21)}); err == nil {
+		t.Fatal("ReadOnly Array view allowed write")
+	}
+	if _, err := copiedStringView.Get(0); err == nil {
+		t.Fatal("ExecuteOnly String view allowed read")
+	}
+	if _, err := copiedStringView.ExecutableBytes(); err != nil {
+		t.Fatalf("ExecuteOnly String view should remain executable: %v", err)
+	}
+	if err := array.Put(1, Object{Kind: IntegerKind, Value: int64(22)}); err != nil {
+		t.Fatalf("original Array access was changed by view restriction: %v", err)
+	}
+	if err := stringValue.Put(1, 'Y'); err != nil {
+		t.Fatalf("original String access was changed by view restriction: %v", err)
+	}
 }
-
 
 // TestNestedArraySliceAccessSnapshotsAcrossAncestorRestrictions verifies
 // Array views capture their own access mode at creation, even when ancestors
@@ -8450,16 +9663,24 @@ func TestDictionaryCopyFromPreservesArrayAndStringSliceViews(t *testing.T) {
 func TestNestedArraySliceAccessSnapshotsAcrossAncestorRestrictions(t *testing.T) {
 	root := ArrayFrom([]Object{
 		{Kind: IntegerKind, Value: int64(1)},
-			{Kind: IntegerKind, Value: int64(2)},
-			{Kind: IntegerKind, Value: int64(3)},
+		{Kind: IntegerKind, Value: int64(2)},
+		{Kind: IntegerKind, Value: int64(3)},
 	})
 	child, err := root.Slice(0, 3)
-	if err != nil { t.Fatalf("root Slice: %v", err) }
+	if err != nil {
+		t.Fatalf("root Slice: %v", err)
+	}
 	grandchild, err := child.Slice(1, 3)
-	if err != nil { t.Fatalf("child Slice: %v", err) }
+	if err != nil {
+		t.Fatalf("child Slice: %v", err)
+	}
 
-	if err := root.SetAccess(ReadOnly); err != nil { t.Fatalf("restrict root: %v", err) }
-	if err := child.SetAccess(ExecuteOnly); err != nil { t.Fatalf("restrict child: %v", err) }
+	if err := root.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("restrict root: %v", err)
+	}
+	if err := child.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("restrict child: %v", err)
+	}
 	if root.Access() != ReadOnly || child.Access() != ExecuteOnly || grandchild.Access() != ReadWrite {
 		t.Fatalf("access after ancestor restrictions: root=%v child=%v grandchild=%v; want ReadOnly/ExecuteOnly/ReadWrite", root.Access(), child.Access(), grandchild.Access())
 	}
@@ -8478,7 +9699,9 @@ func TestNestedArraySliceAccessSnapshotsAcrossAncestorRestrictions(t *testing.T)
 	if _, err := child.ExecutableValues(); err != nil {
 		t.Fatalf("ExecuteOnly child should remain executable: %v", err)
 	}
-	if err := grandchild.SetAccess(NoAccess); err != nil { t.Fatalf("restrict grandchild: %v", err) }
+	if err := grandchild.SetAccess(NoAccess); err != nil {
+		t.Fatalf("restrict grandchild: %v", err)
+	}
 	if root.Access() != ReadOnly || child.Access() != ExecuteOnly || grandchild.Access() != NoAccess {
 		t.Fatalf("restricting grandchild changed another view: root=%v child=%v grandchild=%v", root.Access(), child.Access(), grandchild.Access())
 	}
@@ -8487,21 +9710,32 @@ func TestNestedArraySliceAccessSnapshotsAcrossAncestorRestrictions(t *testing.T)
 	}
 }
 
-
 // TestCompositeSliceAccessCannotBeElevatedAcrossNestedViews exercises the
 // permission inheritance and non-escalation matrix for both composite types.
 func TestCompositeSliceAccessCannotBeElevatedAcrossNestedViews(t *testing.T) {
 	t.Run("array", func(t *testing.T) {
 		root := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
-		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := root.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
 		child, err := root.Slice(0, 2)
-		if err != nil { t.Fatalf("ReadOnly root Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("ReadOnly root Slice: %v", err)
+		}
 		grandchild, err := child.Slice(0, 1)
-		if err != nil { t.Fatalf("ReadOnly child Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("ReadOnly child Slice: %v", err)
+		}
 		for name, view := range map[string]*Array{"child": child, "grandchild": grandchild} {
-			if view.Access() != ReadOnly { t.Errorf("%s access = %v, want ReadOnly", name, view.Access()) }
-			if err := view.SetAccess(ReadWrite); err == nil { t.Errorf("%s access escalation to ReadWrite succeeded", name) }
-			if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil { t.Errorf("%s allowed write with ReadOnly access", name) }
+			if view.Access() != ReadOnly {
+				t.Errorf("%s access = %v, want ReadOnly", name, view.Access())
+			}
+			if err := view.SetAccess(ReadWrite); err == nil {
+				t.Errorf("%s access escalation to ReadWrite succeeded", name)
+			}
+			if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil {
+				t.Errorf("%s allowed write with ReadOnly access", name)
+			}
 		}
 		if got, err := root.Get(0); err != nil || got.Value != int64(1) {
 			t.Fatalf("root changed after rejected escalation: %#v, %v", got, err)
@@ -8510,15 +9744,27 @@ func TestCompositeSliceAccessCannotBeElevatedAcrossNestedViews(t *testing.T) {
 
 	t.Run("string", func(t *testing.T) {
 		root := NewString([]byte("ab"))
-		if err := root.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := root.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
 		child, err := root.Slice(0, 2)
-		if err != nil { t.Fatalf("ReadOnly root Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("ReadOnly root Slice: %v", err)
+		}
 		grandchild, err := child.Slice(0, 1)
-		if err != nil { t.Fatalf("ReadOnly child Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("ReadOnly child Slice: %v", err)
+		}
 		for name, view := range map[string]*String{"child": child, "grandchild": grandchild} {
-			if view.Access() != ReadOnly { t.Errorf("%s access = %v, want ReadOnly", name, view.Access()) }
-			if err := view.SetAccess(ReadWrite); err == nil { t.Errorf("%s access escalation to ReadWrite succeeded", name) }
-			if err := view.Put(0, 'X'); err == nil { t.Errorf("%s allowed write with ReadOnly access", name) }
+			if view.Access() != ReadOnly {
+				t.Errorf("%s access = %v, want ReadOnly", name, view.Access())
+			}
+			if err := view.SetAccess(ReadWrite); err == nil {
+				t.Errorf("%s access escalation to ReadWrite succeeded", name)
+			}
+			if err := view.Put(0, 'X'); err == nil {
+				t.Errorf("%s allowed write with ReadOnly access", name)
+			}
 		}
 		if got, err := root.Text(); err != nil || got != "ab" {
 			t.Fatalf("root changed after rejected escalation: %q, %v", got, err)
@@ -8526,13 +9772,12 @@ func TestCompositeSliceAccessCannotBeElevatedAcrossNestedViews(t *testing.T) {
 	})
 }
 
-
 // TestCompositeAccessEntryPointMatrix keeps Array and String permission
 // behavior aligned across ordinary, executable, mutation, and Slice APIs.
 func TestCompositeAccessEntryPointMatrix(t *testing.T) {
 	modes := []struct {
-		name string
-		access Access
+		name                                      string
+		access                                    Access
 		readable, writable, executable, sliceable bool
 	}{
 		{name: "read-write", access: ReadWrite, readable: true, writable: true, executable: true, sliceable: true},
@@ -8544,40 +9789,71 @@ func TestCompositeAccessEntryPointMatrix(t *testing.T) {
 	for _, mode := range modes {
 		t.Run("array/"+mode.name, func(t *testing.T) {
 			value := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(7)}})
-			if err := value.SetAccess(mode.access); err != nil { t.Fatal(err) }
+			if err := value.SetAccess(mode.access); err != nil {
+				t.Fatal(err)
+			}
 			_, getErr := value.Get(0)
 			_, valuesErr := value.Values()
 			_, execErr := value.ExecutableValues()
 			putErr := value.Put(0, Object{Kind: IntegerKind, Value: int64(8)})
 			_, sliceErr := value.Slice(0, 1)
-			if (getErr == nil) != mode.readable { t.Errorf("Get allowed=%v, want %v (err=%v)", getErr == nil, mode.readable, getErr) }
-			if (valuesErr == nil) != mode.readable { t.Errorf("Values allowed=%v, want %v (err=%v)", valuesErr == nil, mode.readable, valuesErr) }
-			if (execErr == nil) != mode.executable { t.Errorf("ExecutableValues allowed=%v, want %v (err=%v)", execErr == nil, mode.executable, execErr) }
-			if (putErr == nil) != mode.writable { t.Errorf("Put allowed=%v, want %v (err=%v)", putErr == nil, mode.writable, putErr) }
-			if (sliceErr == nil) != mode.sliceable { t.Errorf("Slice allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr) }
-			if got := value.Len(); got != 1 { t.Errorf("Len = %d, want 1", got) }
-			if value.Access() != mode.access { t.Errorf("Access = %v, want %v", value.Access(), mode.access) }
+			if (getErr == nil) != mode.readable {
+				t.Errorf("Get allowed=%v, want %v (err=%v)", getErr == nil, mode.readable, getErr)
+			}
+			if (valuesErr == nil) != mode.readable {
+				t.Errorf("Values allowed=%v, want %v (err=%v)", valuesErr == nil, mode.readable, valuesErr)
+			}
+			if (execErr == nil) != mode.executable {
+				t.Errorf("ExecutableValues allowed=%v, want %v (err=%v)", execErr == nil, mode.executable, execErr)
+			}
+			if (putErr == nil) != mode.writable {
+				t.Errorf("Put allowed=%v, want %v (err=%v)", putErr == nil, mode.writable, putErr)
+			}
+			if (sliceErr == nil) != mode.sliceable {
+				t.Errorf("Slice allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr)
+			}
+			if got := value.Len(); got != 1 {
+				t.Errorf("Len = %d, want 1", got)
+			}
+			if value.Access() != mode.access {
+				t.Errorf("Access = %v, want %v", value.Access(), mode.access)
+			}
 		})
 
 		t.Run("string/"+mode.name, func(t *testing.T) {
 			value := NewString([]byte("x"))
-			if err := value.SetAccess(mode.access); err != nil { t.Fatal(err) }
+			if err := value.SetAccess(mode.access); err != nil {
+				t.Fatal(err)
+			}
 			_, getErr := value.Get(0)
 			_, bytesErr := value.Bytes()
 			_, execErr := value.ExecutableBytes()
 			putErr := value.Put(0, 'y')
 			_, sliceErr := value.Slice(0, 1)
-			if (getErr == nil) != mode.readable { t.Errorf("Get allowed=%v, want %v (err=%v)", getErr == nil, mode.readable, getErr) }
-			if (bytesErr == nil) != mode.readable { t.Errorf("Bytes allowed=%v, want %v (err=%v)", bytesErr == nil, mode.readable, bytesErr) }
-			if (execErr == nil) != mode.executable { t.Errorf("ExecutableBytes allowed=%v, want %v (err=%v)", execErr == nil, mode.executable, execErr) }
-			if (putErr == nil) != mode.writable { t.Errorf("Put allowed=%v, want %v (err=%v)", putErr == nil, mode.writable, putErr) }
-			if (sliceErr == nil) != mode.sliceable { t.Errorf("Slice allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr) }
-			if got := value.Len(); got != 1 { t.Errorf("Len = %d, want 1", got) }
-			if value.Access() != mode.access { t.Errorf("Access = %v, want %v", value.Access(), mode.access) }
+			if (getErr == nil) != mode.readable {
+				t.Errorf("Get allowed=%v, want %v (err=%v)", getErr == nil, mode.readable, getErr)
+			}
+			if (bytesErr == nil) != mode.readable {
+				t.Errorf("Bytes allowed=%v, want %v (err=%v)", bytesErr == nil, mode.readable, bytesErr)
+			}
+			if (execErr == nil) != mode.executable {
+				t.Errorf("ExecutableBytes allowed=%v, want %v (err=%v)", execErr == nil, mode.executable, execErr)
+			}
+			if (putErr == nil) != mode.writable {
+				t.Errorf("Put allowed=%v, want %v (err=%v)", putErr == nil, mode.writable, putErr)
+			}
+			if (sliceErr == nil) != mode.sliceable {
+				t.Errorf("Slice allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr)
+			}
+			if got := value.Len(); got != 1 {
+				t.Errorf("Len = %d, want 1", got)
+			}
+			if value.Access() != mode.access {
+				t.Errorf("Access = %v, want %v", value.Access(), mode.access)
+			}
 		})
 	}
 }
-
 
 // TestCompositeExecutableSnapshotsAreDetachedAndViewScoped verifies that
 // executable snapshots copy the selected composite storage rather than
@@ -8590,29 +9866,49 @@ func TestCompositeExecutableSnapshotsAreDetachedAndViewScoped(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(3)},
 		})
 		view, err := root.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
-		if err := root.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := root.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
 		rootSnapshot, err := root.ExecutableValues()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		rootSnapshot[0] = Object{Kind: IntegerKind, Value: int64(90)}
 		current, err := root.ExecutableValues()
-		if err != nil { t.Fatal(err) }
-		if current[0].Value != int64(1) { t.Fatalf("root changed through snapshot: %#v", current[0]) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if current[0].Value != int64(1) {
+			t.Fatalf("root changed through snapshot: %#v", current[0])
+		}
 
-		if err := root.SetAccess(ReadWrite); err == nil { t.Fatal("ExecuteOnly root access unexpectedly elevated") }
+		if err := root.SetAccess(ReadWrite); err == nil {
+			t.Fatal("ExecuteOnly root access unexpectedly elevated")
+		}
 		// Create a view while the root is executable, then independently
 		// restrict the view and verify the snapshot contains only its range.
 		view, err := root.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		viewSnapshot, err := view.ExecutableValues()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if len(viewSnapshot) != 2 || viewSnapshot[0].Value != int64(2) || viewSnapshot[1].Value != int64(3) {
 			t.Fatalf("view snapshot = %#v, want [2 3]", viewSnapshot)
 		}
 		viewSnapshot[0] = Object{Kind: IntegerKind, Value: int64(80)}
 		again, err := view.ExecutableValues()
-		if err != nil { t.Fatal(err) }
-		if again[0].Value != int64(2) { t.Fatalf("view changed through snapshot: %#v", again[0]) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if again[0].Value != int64(2) {
+			t.Fatalf("view changed through snapshot: %#v", again[0])
+		}
 		if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err == nil {
 			t.Fatal("ExecuteOnly view unexpectedly allowed mutation")
 		}
@@ -8620,24 +9916,44 @@ func TestCompositeExecutableSnapshotsAreDetachedAndViewScoped(t *testing.T) {
 
 	t.Run("string root and view", func(t *testing.T) {
 		root := NewString([]byte("abcd"))
-		if err := root.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		if err := root.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
 		rootSnapshot, err := root.ExecutableBytes()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		rootSnapshot[0] = 'X'
 		current, err := root.ExecutableBytes()
-		if err != nil { t.Fatal(err) }
-		if string(current) != "abcd" { t.Fatalf("root changed through snapshot: %q", current) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(current) != "abcd" {
+			t.Fatalf("root changed through snapshot: %q", current)
+		}
 
 		view, err := root.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		viewSnapshot, err := view.ExecutableBytes()
-		if err != nil { t.Fatal(err) }
-		if string(viewSnapshot) != "bc" { t.Fatalf("view snapshot = %q, want bc", viewSnapshot) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(viewSnapshot) != "bc" {
+			t.Fatalf("view snapshot = %q, want bc", viewSnapshot)
+		}
 		viewSnapshot[0] = 'Y'
 		again, err := view.ExecutableBytes()
-		if err != nil { t.Fatal(err) }
-		if string(again) != "bc" { t.Fatalf("view changed through snapshot: %q", again) }
-		if err := view.Put(0, 'Z'); err == nil { t.Fatal("ExecuteOnly view unexpectedly allowed mutation") }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(again) != "bc" {
+			t.Fatalf("view changed through snapshot: %q", again)
+		}
+		if err := view.Put(0, 'Z'); err == nil {
+			t.Fatal("ExecuteOnly view unexpectedly allowed mutation")
+		}
 	})
 }
 
@@ -9103,9 +10419,9 @@ func TestCompositeSiblingViewBoundariesAndOverlap(t *testing.T) {
 			t.Fatal(err)
 		}
 		cases := []struct {
-			name string
+			name       string
 			start, end int
-			want []int64
+			want       []int64
 		}{
 			{"first element", 0, 1, []int64{1}},
 			{"last element", 3, 4, []int64{4}},
@@ -9173,9 +10489,9 @@ func TestCompositeSiblingViewBoundariesAndOverlap(t *testing.T) {
 			t.Fatal(err)
 		}
 		cases := []struct {
-			name string
+			name       string
 			start, end int
-			want string
+			want       string
 		}{
 			{"first byte", 0, 1, "b"},
 			{"last byte", 3, 4, "e"},
@@ -9548,8 +10864,8 @@ func TestCompositeAccessTransitionMatrix(t *testing.T) {
 // non-empty values, without allowing boundary operations to escape the view.
 func TestCompositeEmptyViewAccessMatrix(t *testing.T) {
 	modes := []struct {
-		name string
-		access Access
+		name                            string
+		access                          Access
 		readable, executable, sliceable bool
 	}{
 		{name: "read-write", access: ReadWrite, readable: true, executable: true, sliceable: true},
@@ -9562,23 +10878,43 @@ func TestCompositeEmptyViewAccessMatrix(t *testing.T) {
 		t.Run("array/"+mode.name, func(t *testing.T) {
 			root := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
 			view, err := root.Slice(1, 1)
-			if err != nil { t.Fatal(err) }
-			if err := view.SetAccess(mode.access); err != nil { t.Fatal(err) }
-			if view.Len() != 0 { t.Fatalf("Len = %d, want 0", view.Len()) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := view.SetAccess(mode.access); err != nil {
+				t.Fatal(err)
+			}
+			if view.Len() != 0 {
+				t.Fatalf("Len = %d, want 0", view.Len())
+			}
 			_, valuesErr := view.Values()
 			_, executableErr := view.ExecutableValues()
 			_, getErr := view.Get(0)
 			putErr := view.Put(0, Object{Kind: IntegerKind, Value: int64(9)})
 			_, sliceErr := view.Slice(0, 0)
-			if (valuesErr == nil) != mode.readable { t.Errorf("Values allowed=%v, want %v (err=%v)", valuesErr == nil, mode.readable, valuesErr) }
-			if (executableErr == nil) != mode.executable { t.Errorf("ExecutableValues allowed=%v, want %v (err=%v)", executableErr == nil, mode.executable, executableErr) }
-			if getErr == nil { t.Error("Get(0) succeeded on empty view") }
-			if putErr == nil { t.Error("Put(0) succeeded on empty view") }
-			if (sliceErr == nil) != mode.sliceable { t.Errorf("Slice(0,0) allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr) }
+			if (valuesErr == nil) != mode.readable {
+				t.Errorf("Values allowed=%v, want %v (err=%v)", valuesErr == nil, mode.readable, valuesErr)
+			}
+			if (executableErr == nil) != mode.executable {
+				t.Errorf("ExecutableValues allowed=%v, want %v (err=%v)", executableErr == nil, mode.executable, executableErr)
+			}
+			if getErr == nil {
+				t.Error("Get(0) succeeded on empty view")
+			}
+			if putErr == nil {
+				t.Error("Put(0) succeeded on empty view")
+			}
+			if (sliceErr == nil) != mode.sliceable {
+				t.Errorf("Slice(0,0) allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr)
+			}
 			if sliceErr == nil {
 				child, err := view.Slice(0, 0)
-				if err != nil { t.Fatal(err) }
-				if child.Len() != 0 || child.Access() != mode.access { t.Errorf("child Len/Access = %d/%v, want 0/%v", child.Len(), child.Access(), mode.access) }
+				if err != nil {
+					t.Fatal(err)
+				}
+				if child.Len() != 0 || child.Access() != mode.access {
+					t.Errorf("child Len/Access = %d/%v, want 0/%v", child.Len(), child.Access(), mode.access)
+				}
 			}
 			if got, err := root.Values(); err != nil || len(got) != 2 || got[0].Value != int64(1) || got[1].Value != int64(2) {
 				t.Errorf("root changed through empty view: %#v, %v", got, err)
@@ -9588,23 +10924,43 @@ func TestCompositeEmptyViewAccessMatrix(t *testing.T) {
 		t.Run("string/"+mode.name, func(t *testing.T) {
 			root := NewString([]byte("ab"))
 			view, err := root.Slice(1, 1)
-			if err != nil { t.Fatal(err) }
-			if err := view.SetAccess(mode.access); err != nil { t.Fatal(err) }
-			if view.Len() != 0 { t.Fatalf("Len = %d, want 0", view.Len()) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := view.SetAccess(mode.access); err != nil {
+				t.Fatal(err)
+			}
+			if view.Len() != 0 {
+				t.Fatalf("Len = %d, want 0", view.Len())
+			}
 			_, bytesErr := view.Bytes()
 			_, executableErr := view.ExecutableBytes()
 			_, getErr := view.Get(0)
 			putErr := view.Put(0, 'x')
 			_, sliceErr := view.Slice(0, 0)
-			if (bytesErr == nil) != mode.readable { t.Errorf("Bytes allowed=%v, want %v (err=%v)", bytesErr == nil, mode.readable, bytesErr) }
-			if (executableErr == nil) != mode.executable { t.Errorf("ExecutableBytes allowed=%v, want %v (err=%v)", executableErr == nil, mode.executable, executableErr) }
-			if getErr == nil { t.Error("Get(0) succeeded on empty view") }
-			if putErr == nil { t.Error("Put(0) succeeded on empty view") }
-			if (sliceErr == nil) != mode.sliceable { t.Errorf("Slice(0,0) allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr) }
+			if (bytesErr == nil) != mode.readable {
+				t.Errorf("Bytes allowed=%v, want %v (err=%v)", bytesErr == nil, mode.readable, bytesErr)
+			}
+			if (executableErr == nil) != mode.executable {
+				t.Errorf("ExecutableBytes allowed=%v, want %v (err=%v)", executableErr == nil, mode.executable, executableErr)
+			}
+			if getErr == nil {
+				t.Error("Get(0) succeeded on empty view")
+			}
+			if putErr == nil {
+				t.Error("Put(0) succeeded on empty view")
+			}
+			if (sliceErr == nil) != mode.sliceable {
+				t.Errorf("Slice(0,0) allowed=%v, want %v (err=%v)", sliceErr == nil, mode.sliceable, sliceErr)
+			}
 			if sliceErr == nil {
 				child, err := view.Slice(0, 0)
-				if err != nil { t.Fatal(err) }
-				if child.Len() != 0 || child.Access() != mode.access { t.Errorf("child Len/Access = %d/%v, want 0/%v", child.Len(), child.Access(), mode.access) }
+				if err != nil {
+					t.Fatal(err)
+				}
+				if child.Len() != 0 || child.Access() != mode.access {
+					t.Errorf("child Len/Access = %d/%v, want 0/%v", child.Len(), child.Access(), mode.access)
+				}
 			}
 			if got, err := root.Text(); err != nil || got != "ab" {
 				t.Errorf("root changed through empty view: %q, %v", got, err)
@@ -9627,31 +10983,59 @@ func TestCompositeNestedExecuteOnlySnapshotsAndSiblingIsolation(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(5)},
 		})
 		parent, err := root.Slice(1, 5)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		child, err := parent.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		grandchild, err := child.Slice(0, 2)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		sibling, err := root.Slice(2, 4)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 
-		if err := child.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
-		if err := grandchild.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		if err := child.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := grandchild.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
 		for name, view := range map[string]*Array{"child": child, "grandchild": grandchild} {
-			if !view.CanExecute() { t.Errorf("%s should be executable", name) }
-			if _, err := view.Get(0); err == nil { t.Errorf("%s unexpectedly readable", name) }
-			if _, err := view.Values(); err == nil { t.Errorf("%s Values unexpectedly succeeded", name) }
-			if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(90)}); err == nil { t.Errorf("%s unexpectedly writable", name) }
-			if _, err := view.Slice(0, 1); err == nil { t.Errorf("%s unexpectedly allowed nested Slice", name) }
+			if !view.CanExecute() {
+				t.Errorf("%s should be executable", name)
+			}
+			if _, err := view.Get(0); err == nil {
+				t.Errorf("%s unexpectedly readable", name)
+			}
+			if _, err := view.Values(); err == nil {
+				t.Errorf("%s Values unexpectedly succeeded", name)
+			}
+			if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(90)}); err == nil {
+				t.Errorf("%s unexpectedly writable", name)
+			}
+			if _, err := view.Slice(0, 1); err == nil {
+				t.Errorf("%s unexpectedly allowed nested Slice", name)
+			}
 		}
 		snapshot, err := child.ExecutableValues()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		if len(snapshot) != 2 || snapshot[0].Value != int64(2) || snapshot[1].Value != int64(3) {
 			t.Fatalf("child snapshot = %#v, want [2 3]", snapshot)
 		}
 		grandSnapshot, err := grandchild.ExecutableValues()
-		if err != nil { t.Fatal(err) }
-		if !reflect.DeepEqual(grandSnapshot, snapshot) { t.Fatalf("grandchild snapshot = %#v, want %#v", grandSnapshot, snapshot) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(grandSnapshot, snapshot) {
+			t.Fatalf("grandchild snapshot = %#v, want %#v", grandSnapshot, snapshot)
+		}
 		snapshot[0] = Object{Kind: IntegerKind, Value: int64(200)}
 		if fresh, err := child.ExecutableValues(); err != nil || fresh[0].Value != int64(2) {
 			t.Fatalf("mutating snapshot changed child: %#v, %v", fresh, err)
@@ -9660,15 +11044,21 @@ func TestCompositeNestedExecuteOnlySnapshotsAndSiblingIsolation(t *testing.T) {
 		if parent.Access() != ReadWrite || root.Access() != ReadWrite || sibling.Access() != ReadWrite {
 			t.Fatalf("unrelated permissions changed: root/parent/sibling=%v/%v/%v", root.Access(), parent.Access(), sibling.Access())
 		}
-		if err := root.Put(2, Object{Kind: IntegerKind, Value: int64(20)}); err != nil { t.Fatal(err) }
-		if snapshot[1].Value != int64(3) { t.Fatalf("captured snapshot changed after root mutation: %#v", snapshot) }
+		if err := root.Put(2, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+			t.Fatal(err)
+		}
+		if snapshot[1].Value != int64(3) {
+			t.Fatalf("captured snapshot changed after root mutation: %#v", snapshot)
+		}
 		if fresh, err := child.ExecutableValues(); err != nil || fresh[0].Value != int64(20) {
 			t.Fatalf("fresh child snapshot after root mutation = %#v, %v", fresh, err)
 		}
 		if got, err := sibling.Get(0); err != nil || got.Value != int64(20) {
 			t.Fatalf("sibling did not observe shared write: %#v, %v", got, err)
 		}
-		if err := sibling.Put(1, Object{Kind: IntegerKind, Value: int64(30)}); err != nil { t.Fatal(err) }
+		if err := sibling.Put(1, Object{Kind: IntegerKind, Value: int64(30)}); err != nil {
+			t.Fatal(err)
+		}
 		if fresh, err := child.ExecutableValues(); err != nil || fresh[1].Value != int64(30) {
 			t.Fatalf("child snapshot did not observe sibling write: %#v, %v", fresh, err)
 		}
@@ -9677,29 +11067,59 @@ func TestCompositeNestedExecuteOnlySnapshotsAndSiblingIsolation(t *testing.T) {
 	t.Run("string nested views", func(t *testing.T) {
 		root := NewString([]byte("012345"))
 		parent, err := root.Slice(1, 5)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		child, err := parent.Slice(1, 3)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		grandchild, err := child.Slice(0, 2)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		sibling, err := root.Slice(2, 4)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 
-		if err := child.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
-		if err := grandchild.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		if err := child.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := grandchild.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
+		}
 		for name, view := range map[string]*String{"child": child, "grandchild": grandchild} {
-			if !view.CanExecute() { t.Errorf("%s should be executable", name) }
-			if _, err := view.Get(0); err == nil { t.Errorf("%s unexpectedly readable", name) }
-			if _, err := view.Bytes(); err == nil { t.Errorf("%s Bytes unexpectedly succeeded", name) }
-			if err := view.Put(0, 'X'); err == nil { t.Errorf("%s unexpectedly writable", name) }
-			if _, err := view.Slice(0, 1); err == nil { t.Errorf("%s unexpectedly allowed nested Slice", name) }
+			if !view.CanExecute() {
+				t.Errorf("%s should be executable", name)
+			}
+			if _, err := view.Get(0); err == nil {
+				t.Errorf("%s unexpectedly readable", name)
+			}
+			if _, err := view.Bytes(); err == nil {
+				t.Errorf("%s Bytes unexpectedly succeeded", name)
+			}
+			if err := view.Put(0, 'X'); err == nil {
+				t.Errorf("%s unexpectedly writable", name)
+			}
+			if _, err := view.Slice(0, 1); err == nil {
+				t.Errorf("%s unexpectedly allowed nested Slice", name)
+			}
 		}
 		snapshot, err := child.ExecutableBytes()
-		if err != nil { t.Fatal(err) }
-		if string(snapshot) != "23" { t.Fatalf("child snapshot = %q, want 23", snapshot) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(snapshot) != "23" {
+			t.Fatalf("child snapshot = %q, want 23", snapshot)
+		}
 		grandSnapshot, err := grandchild.ExecutableBytes()
-		if err != nil { t.Fatal(err) }
-		if string(grandSnapshot) != string(snapshot) { t.Fatalf("grandchild snapshot = %q, want %q", grandSnapshot, snapshot) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(grandSnapshot) != string(snapshot) {
+			t.Fatalf("grandchild snapshot = %q, want %q", grandSnapshot, snapshot)
+		}
 		snapshot[0] = 'X'
 		if fresh, err := child.ExecutableBytes(); err != nil || string(fresh) != "23" {
 			t.Fatalf("mutating snapshot changed child: %q, %v", fresh, err)
@@ -9708,21 +11128,26 @@ func TestCompositeNestedExecuteOnlySnapshotsAndSiblingIsolation(t *testing.T) {
 		if parent.Access() != ReadWrite || root.Access() != ReadWrite || sibling.Access() != ReadWrite {
 			t.Fatalf("unrelated permissions changed: root/parent/sibling=%v/%v/%v", root.Access(), parent.Access(), sibling.Access())
 		}
-		if err := root.Put(2, 'A'); err != nil { t.Fatal(err) }
-		if string(snapshot) != "X3" { t.Fatalf("captured snapshot changed after root mutation: %q", snapshot) }
+		if err := root.Put(2, 'A'); err != nil {
+			t.Fatal(err)
+		}
+		if string(snapshot) != "X3" {
+			t.Fatalf("captured snapshot changed after root mutation: %q", snapshot)
+		}
 		if fresh, err := child.ExecutableBytes(); err != nil || string(fresh) != "A3" {
 			t.Fatalf("fresh child snapshot after root mutation = %q, %v", fresh, err)
 		}
 		if got, err := sibling.Get(0); err != nil || got != 'A' {
 			t.Fatalf("sibling did not observe shared write: %q, %v", got, err)
 		}
-		if err := sibling.Put(1, 'B'); err != nil { t.Fatal(err) }
+		if err := sibling.Put(1, 'B'); err != nil {
+			t.Fatal(err)
+		}
 		if fresh, err := child.ExecutableBytes(); err != nil || string(fresh) != "AB" {
 			t.Fatalf("child snapshot did not observe sibling write: %q, %v", fresh, err)
 		}
 	})
 }
-
 
 func TestDictionaryEntriesShallowCompositeSnapshotContract(t *testing.T) {
 	dictionary, err := NewDictionary(3)
@@ -9799,7 +11224,6 @@ func TestDictionaryEntriesShallowCompositeSnapshotContract(t *testing.T) {
 		t.Fatalf("shared structural Children = %#v found=%v err=%v; want child 11", storedStructural.Children, found, err)
 	}
 }
-
 
 func TestDictionaryCopyFromPreservesCompositePayloadAliases(t *testing.T) {
 	source, err := NewDictionary(4)
@@ -9903,7 +11327,6 @@ func TestDictionaryCopyFromPreservesCompositePayloadAliases(t *testing.T) {
 		t.Fatalf("destination deletion changed source membership: found=%v err=%v", found, err)
 	}
 }
-
 
 func TestDictionaryCopyFromPreservesNestedDictionaryReferenceGraph(t *testing.T) {
 	leaf, err := NewDictionary(4)
@@ -10035,7 +11458,6 @@ func TestDictionaryCopyFromPreservesNestedDictionaryReferenceGraph(t *testing.T)
 	}
 }
 
-
 func TestDictionaryCopyFromPreservesSelfAndMutualCycles(t *testing.T) {
 	source, err := NewDictionary(4)
 	if err != nil {
@@ -10125,7 +11547,6 @@ func TestDictionaryCopyFromPreservesSelfAndMutualCycles(t *testing.T) {
 		t.Fatalf("destination deletion changed source self-cycle: %#v found=%v err=%v", got, found, err)
 	}
 }
-
 
 func TestDictionaryCopyFromCyclicMutationAndFailureAtomicity(t *testing.T) {
 	source, err := NewDictionary(3)
@@ -10259,7 +11680,6 @@ func TestDictionaryCopyFromCyclicMutationAndFailureAtomicity(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCopyFromMixedCompositeCyclesAndAccess(t *testing.T) {
 	source, err := NewDictionary(3)
 	if err != nil {
@@ -10340,8 +11760,8 @@ func TestDictionaryCopyFromMixedCompositeCyclesAndAccess(t *testing.T) {
 		t.Fatalf("mutate peer: %v", err)
 	}
 	peerRoutes := map[string]*Dictionary{
-		"direct": copiedDirect.Value.(*Dictionary),
-		"array": copiedArray.Value.(*Array),
+		"direct":    copiedDirect.Value.(*Dictionary),
+		"array":     copiedArray.Value.(*Array),
 		"procedure": copiedProcedure.Children[0].Value.(*Dictionary),
 	}
 	for label, reference := range peerRoutes {
@@ -10400,7 +11820,6 @@ func TestDictionaryCopyFromMixedCompositeCyclesAndAccess(t *testing.T) {
 		t.Fatal("self CopyFrom on ExecuteOnly dictionary succeeded; want access error")
 	}
 }
-
 
 func TestArrayAccessRestrictionsPreserveNestedDictionaryBoundaries(t *testing.T) {
 	nested, err := NewDictionary(2)
@@ -10501,7 +11920,6 @@ func TestArrayAccessRestrictionsPreserveNestedDictionaryBoundaries(t *testing.T)
 	}
 }
 
-
 func TestProcedureNestedObjectsEnforceIndependentAccess(t *testing.T) {
 	nested, err := NewDictionary(1)
 	if err != nil {
@@ -10579,7 +11997,6 @@ func TestProcedureNestedObjectsEnforceIndependentAccess(t *testing.T) {
 		t.Fatal("nested permission changes unexpectedly rewrote Procedure structural references")
 	}
 }
-
 
 func TestDictionaryCopyFromPreservesStringAliasesAcrossCompositePaths(t *testing.T) {
 	root := NewString([]byte("abcdef"))
@@ -10710,7 +12127,6 @@ func TestDictionaryCopyFromPreservesStringAliasesAcrossCompositePaths(t *testing
 	}
 }
 
-
 func TestDictionaryStringReplacementAndDeletionPreserveExternalViews(t *testing.T) {
 	root := NewString([]byte("abcdef"))
 	view, err := root.Slice(1, 4)
@@ -10788,7 +12204,6 @@ func TestDictionaryStringReplacementAndDeletionPreserveExternalViews(t *testing.
 	}
 }
 
-
 func TestStringRoundTripsArbitraryByteSequences(t *testing.T) {
 	input := []byte{0x00, 0x09, 0x7f, 0x80, 0xff, 0xc3, 0x28}
 	value := NewString(input)
@@ -10796,7 +12211,7 @@ func TestStringRoundTripsArbitraryByteSequences(t *testing.T) {
 
 	// Construction must preserve every byte, including NUL and invalid UTF-8.
 	for label, current := range map[string]*String{
-		"NewString": value,
+		"NewString":      value,
 		"StringFromText": textValue,
 	} {
 		got, err := current.Bytes()
@@ -10842,7 +12257,6 @@ func TestStringRoundTripsArbitraryByteSequences(t *testing.T) {
 		t.Fatalf("detached view snapshot changed after mutation: %v", viewSnapshot)
 	}
 }
-
 
 func TestStringEmptySliceBoundariesAndNestedViews(t *testing.T) {
 	value := NewString([]byte("abcd"))
@@ -10926,7 +12340,6 @@ func TestStringEmptySliceBoundariesAndNestedViews(t *testing.T) {
 	}
 }
 
-
 func TestArraySnapshotsPreserveStringPayloadIdentity(t *testing.T) {
 	stringValue := NewString([]byte("shared"))
 	input := []Object{{Kind: StringKind, Value: stringValue}}
@@ -10989,8 +12402,6 @@ func TestArraySnapshotsPreserveStringPayloadIdentity(t *testing.T) {
 		t.Fatal("Array's String reference bypassed shared NoAccess restriction")
 	}
 }
-
-
 
 func TestArraySnapshotsPreserveStructuralChildrenSharing(t *testing.T) {
 	array := ArrayFrom([]Object{
@@ -11065,7 +12476,6 @@ func TestArraySnapshotsPreserveStructuralChildrenSharing(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryArraySnapshotsPreserveMultiHopChildrenSharing(t *testing.T) {
 	key := Object{Kind: LiteralNameKind, Value: "graph"}
 	dictionary, err := NewDictionary(1)
@@ -11075,7 +12485,7 @@ func TestDictionaryArraySnapshotsPreserveMultiHopChildrenSharing(t *testing.T) {
 	original := Object{
 		Kind: ArrayKind,
 		Children: []Object{{
-			Kind: ArrayKind,
+			Kind:     ArrayKind,
 			Children: []Object{{Kind: IntegerKind, Value: int64(1)}},
 		}},
 	}
@@ -11145,7 +12555,6 @@ func TestDictionaryArraySnapshotsPreserveMultiHopChildrenSharing(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryCopyFromCompositeCapacityFailureDoesNotLeakAliases(t *testing.T) {
 	sharedKey := Object{Kind: LiteralNameKind, Value: "shared"}
 	sourceOnlyKey := Object{Kind: LiteralNameKind, Value: "source-only"}
@@ -11154,15 +12563,27 @@ func TestDictionaryCopyFromCompositeCapacityFailureDoesNotLeakAliases(t *testing
 	sourceOnlyArray := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(20)}})
 
 	destination, err := NewDictionary(1)
-	if err != nil { t.Fatalf("NewDictionary destination: %v", err) }
+	if err != nil {
+		t.Fatalf("NewDictionary destination: %v", err)
+	}
 	source, err := NewDictionary(2)
-	if err != nil { t.Fatalf("NewDictionary source: %v", err) }
-	if err := destination.Put(sharedKey, Object{Kind: ArrayKind, Value: destinationArray}); err != nil { t.Fatal(err) }
-	if err := source.Put(sharedKey, Object{Kind: ArrayKind, Value: sourceArray}); err != nil { t.Fatal(err) }
-	if err := source.Put(sourceOnlyKey, Object{Kind: ArrayKind, Value: sourceOnlyArray}); err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatalf("NewDictionary source: %v", err)
+	}
+	if err := destination.Put(sharedKey, Object{Kind: ArrayKind, Value: destinationArray}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sharedKey, Object{Kind: ArrayKind, Value: sourceArray}); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(sourceOnlyKey, Object{Kind: ArrayKind, Value: sourceOnlyArray}); err != nil {
+		t.Fatal(err)
+	}
 
 	before := destination.Entries()
-	if err := destination.CopyFrom(source); err == nil { t.Fatal("CopyFrom over capacity succeeded") }
+	if err := destination.CopyFrom(source); err == nil {
+		t.Fatal("CopyFrom over capacity succeeded")
+	}
 	if after := destination.Entries(); !reflect.DeepEqual(after, before) {
 		t.Fatalf("failed CopyFrom changed destination: before=%#v after=%#v", before, after)
 	}
@@ -11174,19 +12595,29 @@ func TestDictionaryCopyFromCompositeCapacityFailureDoesNotLeakAliases(t *testing
 		t.Fatalf("failed CopyFrom installed source-only entry: found=%v err=%v", found, err)
 	}
 
-	if err := sourceArray.Put(0, Object{Kind: IntegerKind, Value: int64(11)}); err != nil { t.Fatal(err) }
+	if err := sourceArray.Put(0, Object{Kind: IntegerKind, Value: int64(11)}); err != nil {
+		t.Fatal(err)
+	}
 	if got, err := destinationArray.Get(0); err != nil || got.Value != int64(1) {
 		t.Fatalf("destination observed rejected source alias: %#v err=%v", got, err)
 	}
-	if err := destinationArray.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err != nil { t.Fatal(err) }
+	if err := destinationArray.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
 	if got, err := sourceArray.Get(0); err != nil || got.Value != int64(11) {
 		t.Fatalf("source observed destination mutation: %#v err=%v", got, err)
 	}
-	if source.Len() != 2 { t.Fatalf("failed CopyFrom changed source length = %d", source.Len()) }
+	if source.Len() != 2 {
+		t.Fatalf("failed CopyFrom changed source length = %d", source.Len())
+	}
 
 	rebuilt, err := NewDictionary(2)
-	if err != nil { t.Fatal(err) }
-	if err := rebuilt.CopyFrom(source); err != nil { t.Fatalf("CopyFrom retry: %v", err) }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := rebuilt.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom retry: %v", err)
+	}
 	if got, found, err := rebuilt.Get(sharedKey); err != nil || !found || got.Value != sourceArray {
 		t.Fatalf("retry shared Array = %#v found=%v err=%v", got, found, err)
 	}
@@ -11195,7 +12626,6 @@ func TestDictionaryCopyFromCompositeCapacityFailureDoesNotLeakAliases(t *testing
 	}
 }
 
-
 func TestDictionaryStructuralSnapshotSurvivesDeleteAndReinsert(t *testing.T) {
 	dictionary, err := NewDictionary(1)
 	if err != nil {
@@ -11203,7 +12633,7 @@ func TestDictionaryStructuralSnapshotSurvivesDeleteAndReinsert(t *testing.T) {
 	}
 	key := Object{Kind: LiteralNameKind, Value: "graph"}
 	oldGraph := Object{Kind: ArrayKind, Children: []Object{{
-		Kind: ProcedureKind,
+		Kind:     ProcedureKind,
 		Children: []Object{{Kind: IntegerKind, Value: int64(1)}},
 	}}}
 	if err := dictionary.Put(key, oldGraph); err != nil {
@@ -11229,7 +12659,7 @@ func TestDictionaryStructuralSnapshotSurvivesDeleteAndReinsert(t *testing.T) {
 	}
 
 	newGraph := Object{Kind: ArrayKind, Children: []Object{{
-		Kind: ProcedureKind,
+		Kind:     ProcedureKind,
 		Children: []Object{{Kind: IntegerKind, Value: int64(2)}},
 	}}}
 	if err := dictionary.Put(key, newGraph); err != nil {
@@ -11267,7 +12697,6 @@ func TestDictionaryStructuralSnapshotSurvivesDeleteAndReinsert(t *testing.T) {
 		t.Fatalf("new graph mutation changed deleted graph: %#v", deleted.Children[0].Children[0].Value)
 	}
 }
-
 
 func TestArrayFromPreservesNestedArrayPayloadIdentityAndAccess(t *testing.T) {
 	nested := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
@@ -11315,8 +12744,6 @@ func TestArrayFromPreservesNestedArrayPayloadIdentityAndAccess(t *testing.T) {
 		t.Fatalf("nested Array after outer slot replacement = %#v err=%v", got, err)
 	}
 }
-
-
 
 func TestDictionaryArrayPayloadSurvivesReplaceAndDelete(t *testing.T) {
 	key := Object{Kind: LiteralNameKind, Value: "payload"}
@@ -11382,7 +12809,6 @@ func TestDictionaryArrayPayloadSurvivesReplaceAndDelete(t *testing.T) {
 		t.Fatalf("deleted Array after rejected write = %#v err=%v", got, err)
 	}
 }
-
 
 func TestArraySiblingSlicesShareOverlappingStorageAndIndependentAccess(t *testing.T) {
 	root := ArrayFrom([]Object{
@@ -11452,7 +12878,6 @@ func TestArraySiblingSlicesShareOverlappingStorageAndIndependentAccess(t *testin
 		t.Fatalf("root after right sibling write = %#v err=%v", got, err)
 	}
 }
-
 
 func TestArrayEmptySiblingViewsKeepIndependentAccessAndZeroLengthSource(t *testing.T) {
 	root := ArrayFrom([]Object{
@@ -11540,7 +12965,6 @@ func TestArrayEmptySiblingViewsKeepIndependentAccessAndZeroLengthSource(t *testi
 		t.Fatalf("zero-length source changed after slicing: Len=%d", emptyRoot.Len())
 	}
 }
-
 
 func TestArrayNestedEmptyAndAdjacentNonEmptyViewsRemainIsolated(t *testing.T) {
 	root := ArrayFrom([]Object{
@@ -11643,7 +13067,6 @@ func TestArrayNestedEmptyAndAdjacentNonEmptyViewsRemainIsolated(t *testing.T) {
 	}
 }
 
-
 func TestCompositeArrayStringNestedSliceSemanticsStayAligned(t *testing.T) {
 	t.Run("array nested offsets and empty sibling", func(t *testing.T) {
 		root := ArrayFrom([]Object{
@@ -11656,13 +13079,21 @@ func TestCompositeArrayStringNestedSliceSemanticsStayAligned(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(6)},
 		})
 		outer, err := root.Slice(1, 6)
-		if err != nil { t.Fatalf("outer Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("outer Slice: %v", err)
+		}
 		middle, err := outer.Slice(1, 4)
-		if err != nil { t.Fatalf("middle Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("middle Slice: %v", err)
+		}
 		empty, err := middle.Slice(1, 1)
-		if err != nil { t.Fatalf("empty sibling Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("empty sibling Slice: %v", err)
+		}
 		leaf, err := middle.Slice(1, 3)
-		if err != nil { t.Fatalf("leaf Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("leaf Slice: %v", err)
+		}
 		if empty.Len() != 0 || leaf.Len() != 2 {
 			t.Fatalf("empty/leaf lengths = %d/%d; want 0/2", empty.Len(), leaf.Len())
 		}
@@ -11675,10 +13106,16 @@ func TestCompositeArrayStringNestedSliceSemanticsStayAligned(t *testing.T) {
 		if empty.Len() != 0 {
 			t.Fatalf("empty sibling grew after leaf write: Len=%d", empty.Len())
 		}
-		if err := empty.SetAccess(ReadOnly); err != nil { t.Fatalf("empty.SetAccess: %v", err) }
+		if err := empty.SetAccess(ReadOnly); err != nil {
+			t.Fatalf("empty.SetAccess: %v", err)
+		}
 		nestedEmpty, err := empty.Slice(0, 0)
-		if err != nil { t.Fatalf("nested empty Slice: %v", err) }
-		if err := nestedEmpty.SetAccess(NoAccess); err != nil { t.Fatalf("nestedEmpty.SetAccess: %v", err) }
+		if err != nil {
+			t.Fatalf("nested empty Slice: %v", err)
+		}
+		if err := nestedEmpty.SetAccess(NoAccess); err != nil {
+			t.Fatalf("nestedEmpty.SetAccess: %v", err)
+		}
 		if err := leaf.Put(1, Object{Kind: IntegerKind, Value: int64(40)}); err != nil {
 			t.Fatalf("leaf remains writable: %v", err)
 		}
@@ -11696,29 +13133,49 @@ func TestCompositeArrayStringNestedSliceSemanticsStayAligned(t *testing.T) {
 	t.Run("string nested offsets and empty sibling", func(t *testing.T) {
 		root := NewString([]byte("0123456"))
 		outer, err := root.Slice(1, 6)
-		if err != nil { t.Fatalf("outer Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("outer Slice: %v", err)
+		}
 		middle, err := outer.Slice(1, 4)
-		if err != nil { t.Fatalf("middle Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("middle Slice: %v", err)
+		}
 		empty, err := middle.Slice(1, 1)
-		if err != nil { t.Fatalf("empty sibling Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("empty sibling Slice: %v", err)
+		}
 		leaf, err := middle.Slice(1, 3)
-		if err != nil { t.Fatalf("leaf Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("leaf Slice: %v", err)
+		}
 		if empty.Len() != 0 || leaf.Len() != 2 {
 			t.Fatalf("empty/leaf lengths = %d/%d; want 0/2", empty.Len(), leaf.Len())
 		}
-		if err := leaf.Put(0, 'A'); err != nil { t.Fatalf("leaf.Put: %v", err) }
+		if err := leaf.Put(0, 'A'); err != nil {
+			t.Fatalf("leaf.Put: %v", err)
+		}
 		if got, err := root.Get(3); err != nil || got != 'A' {
 			t.Fatalf("root[3] = %q, %v; want A", got, err)
 		}
 		if empty.Len() != 0 {
 			t.Fatalf("empty sibling grew after leaf write: Len=%d", empty.Len())
 		}
-		if err := empty.SetAccess(ReadOnly); err != nil { t.Fatalf("empty.SetAccess: %v", err) }
+		if err := empty.SetAccess(ReadOnly); err != nil {
+			t.Fatalf("empty.SetAccess: %v", err)
+		}
 		nestedEmpty, err := empty.Slice(0, 0)
-		if err != nil { t.Fatalf("nested empty Slice: %v", err) }
-		if err := nestedEmpty.SetAccess(NoAccess); err != nil { t.Fatalf("nestedEmpty.SetAccess: %v", err) }
-		if err := leaf.Put(1, 'B'); err != nil { t.Fatalf("leaf remains writable: %v", err) }
-		if _, err := empty.Bytes(); err != nil { t.Fatalf("ReadOnly empty Bytes: %v", err) }
+		if err != nil {
+			t.Fatalf("nested empty Slice: %v", err)
+		}
+		if err := nestedEmpty.SetAccess(NoAccess); err != nil {
+			t.Fatalf("nestedEmpty.SetAccess: %v", err)
+		}
+		if err := leaf.Put(1, 'B'); err != nil {
+			t.Fatalf("leaf remains writable: %v", err)
+		}
+		if _, err := empty.Bytes(); err != nil {
+			t.Fatalf("ReadOnly empty Bytes: %v", err)
+		}
 		if _, err := nestedEmpty.Bytes(); err == nil {
 			t.Fatal("NoAccess nested empty Bytes unexpectedly succeeded")
 		}
@@ -11727,7 +13184,6 @@ func TestCompositeArrayStringNestedSliceSemanticsStayAligned(t *testing.T) {
 		}
 	})
 }
-
 
 func TestCompositeSliceCapacityCannotReachSiblingStorage(t *testing.T) {
 	t.Run("array slice append cannot overwrite sibling", func(t *testing.T) {
@@ -11738,9 +13194,13 @@ func TestCompositeSliceCapacityCannotReachSiblingStorage(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(40)},
 		})
 		left, err := root.Slice(0, 1)
-		if err != nil { t.Fatalf("left Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("left Slice: %v", err)
+		}
 		right, err := root.Slice(1, 3)
-		if err != nil { t.Fatalf("right Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("right Slice: %v", err)
+		}
 		if cap(left.values) != left.Len() || cap(right.values) != right.Len() {
 			t.Fatalf("slice capacities left/right = %d/%d; lengths = %d/%d",
 				cap(left.values), cap(right.values), left.Len(), right.Len())
@@ -11763,9 +13223,13 @@ func TestCompositeSliceCapacityCannotReachSiblingStorage(t *testing.T) {
 	t.Run("string slice append cannot overwrite sibling", func(t *testing.T) {
 		root := NewString([]byte("abcd"))
 		left, err := root.Slice(0, 1)
-		if err != nil { t.Fatalf("left Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("left Slice: %v", err)
+		}
 		right, err := root.Slice(1, 3)
-		if err != nil { t.Fatalf("right Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("right Slice: %v", err)
+		}
 		if cap(left.bytes) != left.Len() || cap(right.bytes) != right.Len() {
 			t.Fatalf("slice capacities left/right = %d/%d; lengths = %d/%d",
 				cap(left.bytes), cap(right.bytes), left.Len(), right.Len())
@@ -11788,24 +13252,31 @@ func TestCompositeSliceCapacityCannotReachSiblingStorage(t *testing.T) {
 	t.Run("nested empty views have zero capacity", func(t *testing.T) {
 		arrayRoot := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}})
 		arrayView, err := arrayRoot.Slice(1, 1)
-		if err != nil { t.Fatalf("array empty Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("array empty Slice: %v", err)
+		}
 		arrayNested, err := arrayView.Slice(0, 0)
-		if err != nil { t.Fatalf("array nested empty Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("array nested empty Slice: %v", err)
+		}
 		if cap(arrayView.values) != 0 || cap(arrayNested.values) != 0 {
 			t.Fatalf("Array empty capacities = %d/%d; want 0/0", cap(arrayView.values), cap(arrayNested.values))
 		}
 
 		stringRoot := NewString([]byte("xy"))
 		stringView, err := stringRoot.Slice(1, 1)
-		if err != nil { t.Fatalf("string empty Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("string empty Slice: %v", err)
+		}
 		stringNested, err := stringView.Slice(0, 0)
-		if err != nil { t.Fatalf("string nested empty Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("string nested empty Slice: %v", err)
+		}
 		if cap(stringView.bytes) != 0 || cap(stringNested.bytes) != 0 {
 			t.Fatalf("String empty capacities = %d/%d; want 0/0", cap(stringView.bytes), cap(stringNested.bytes))
 		}
 	})
 }
-
 
 func TestBoundedSliceCapacitySurvivesArrayAndDictionaryCopies(t *testing.T) {
 	t.Run("ArrayFrom preserves bounded nested Children capacity", func(t *testing.T) {
@@ -11816,15 +13287,21 @@ func TestBoundedSliceCapacitySurvivesArrayAndDictionaryCopies(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(40)},
 		})
 		parent, err := root.Slice(0, 3)
-		if err != nil { t.Fatalf("parent Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("parent Slice: %v", err)
+		}
 		view, err := parent.Slice(1, 2)
-		if err != nil { t.Fatalf("nested Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("nested Slice: %v", err)
+		}
 		if cap(view.values) != view.Len() {
 			t.Fatalf("nested view capacity = %d, length = %d", cap(view.values), view.Len())
 		}
 		wrapper := ArrayFrom([]Object{{Kind: ArrayKind, Children: view.values}})
 		wrapped, err := wrapper.Get(0)
-		if err != nil { t.Fatalf("wrapper.Get: %v", err) }
+		if err != nil {
+			t.Fatalf("wrapper.Get: %v", err)
+		}
 		if cap(wrapped.Children) != len(wrapped.Children) {
 			t.Fatalf("ArrayFrom widened nested Children capacity: cap=%d len=%d",
 				cap(wrapped.Children), len(wrapped.Children))
@@ -11846,18 +13323,28 @@ func TestBoundedSliceCapacitySurvivesArrayAndDictionaryCopies(t *testing.T) {
 			{Kind: IntegerKind, Value: int64(4)},
 		})
 		view, err := root.Slice(1, 2)
-		if err != nil { t.Fatalf("root Slice: %v", err) }
+		if err != nil {
+			t.Fatalf("root Slice: %v", err)
+		}
 		source, err := NewDictionary(1)
-		if err != nil { t.Fatalf("NewDictionary source: %v", err) }
+		if err != nil {
+			t.Fatalf("NewDictionary source: %v", err)
+		}
 		destination, err := NewDictionary(1)
-		if err != nil { t.Fatalf("NewDictionary destination: %v", err) }
+		if err != nil {
+			t.Fatalf("NewDictionary destination: %v", err)
+		}
 		key := Object{Kind: LiteralNameKind, Value: "bounded-view"}
 		if err := source.Put(key, Object{Kind: ArrayKind, Children: view.values}); err != nil {
 			t.Fatalf("source.Put: %v", err)
 		}
-		if err := destination.CopyFrom(source); err != nil { t.Fatalf("CopyFrom: %v", err) }
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom: %v", err)
+		}
 		copied, found, err := destination.Get(key)
-		if err != nil || !found { t.Fatalf("destination.Get: found=%v err=%v", found, err) }
+		if err != nil || !found {
+			t.Fatalf("destination.Get: found=%v err=%v", found, err)
+		}
 		if cap(copied.Children) != len(copied.Children) {
 			t.Fatalf("Dictionary CopyFrom widened nested Children capacity: cap=%d len=%d",
 				cap(copied.Children), len(copied.Children))
@@ -11876,13 +13363,16 @@ func TestBoundedSliceCapacitySurvivesArrayAndDictionaryCopies(t *testing.T) {
 	})
 }
 
-
 func TestBoundedStringSliceIdentitySurvivesCompositeObjectCopies(t *testing.T) {
 	root := NewString([]byte("abcdef"))
 	view, err := root.Slice(1, 4)
-	if err != nil { t.Fatalf("root.Slice: %v", err) }
+	if err != nil {
+		t.Fatalf("root.Slice: %v", err)
+	}
 	sibling, err := root.Slice(4, 6)
-	if err != nil { t.Fatalf("sibling Slice: %v", err) }
+	if err != nil {
+		t.Fatalf("sibling Slice: %v", err)
+	}
 	if cap(view.bytes) != view.Len() || cap(sibling.bytes) != sibling.Len() {
 		t.Fatalf("initial String view capacities = %d/%d; lengths = %d/%d",
 			cap(view.bytes), cap(sibling.bytes), view.Len(), sibling.Len())
@@ -11894,7 +13384,9 @@ func TestBoundedStringSliceIdentitySurvivesCompositeObjectCopies(t *testing.T) {
 		{Kind: StringKind, Value: sibling},
 	})
 	arrayValues, err := array.Values()
-	if err != nil { t.Fatalf("Array.Values: %v", err) }
+	if err != nil {
+		t.Fatalf("Array.Values: %v", err)
+	}
 	copiedView, ok := arrayValues[1].Value.(*String)
 	if !ok || copiedView != view {
 		t.Fatalf("Array snapshot String view identity = %p (%T), want %p", copiedView, arrayValues[1].Value, view)
@@ -11904,9 +13396,13 @@ func TestBoundedStringSliceIdentitySurvivesCompositeObjectCopies(t *testing.T) {
 	}
 
 	source, err := NewDictionary(3)
-	if err != nil { t.Fatalf("NewDictionary source: %v", err) }
+	if err != nil {
+		t.Fatalf("NewDictionary source: %v", err)
+	}
 	destination, err := NewDictionary(3)
-	if err != nil { t.Fatalf("NewDictionary destination: %v", err) }
+	if err != nil {
+		t.Fatalf("NewDictionary destination: %v", err)
+	}
 	keys := []Object{
 		{Kind: LiteralNameKind, Value: "root-string"},
 		{Kind: LiteralNameKind, Value: "view-string"},
@@ -11918,14 +13414,22 @@ func TestBoundedStringSliceIdentitySurvivesCompositeObjectCopies(t *testing.T) {
 		{Kind: StringKind, Value: sibling},
 	}
 	for i := range keys {
-		if err := source.Put(keys[i], values[i]); err != nil { t.Fatalf("source.Put(%d): %v", i, err) }
+		if err := source.Put(keys[i], values[i]); err != nil {
+			t.Fatalf("source.Put(%d): %v", i, err)
+		}
 	}
-	if err := destination.CopyFrom(source); err != nil { t.Fatalf("Dictionary.CopyFrom: %v", err) }
+	if err := destination.CopyFrom(source); err != nil {
+		t.Fatalf("Dictionary.CopyFrom: %v", err)
+	}
 	entries := destination.Entries()
-	if len(entries) != 3 { t.Fatalf("Entries length = %d; want 3", len(entries)) }
+	if len(entries) != 3 {
+		t.Fatalf("Entries length = %d; want 3", len(entries))
+	}
 	for i, want := range []*String{root, view, sibling} {
 		got, found, err := destination.Get(keys[i])
-		if err != nil || !found { t.Fatalf("destination.Get(%d): found=%v err=%v", i, found, err) }
+		if err != nil || !found {
+			t.Fatalf("destination.Get(%d): found=%v err=%v", i, found, err)
+		}
 		payload, ok := got.Value.(*String)
 		if !ok || payload != want {
 			t.Fatalf("Dictionary payload %d identity = %p (%T), want %p", i, payload, got.Value, want)
@@ -11938,11 +13442,15 @@ func TestBoundedStringSliceIdentitySurvivesCompositeObjectCopies(t *testing.T) {
 		}
 	}
 
-	if err := view.Put(0, 'X'); err != nil { t.Fatalf("view.Put: %v", err) }
+	if err := view.Put(0, 'X'); err != nil {
+		t.Fatalf("view.Put: %v", err)
+	}
 	if got, err := root.Text(); err != nil || got != "aXcdef" {
 		t.Fatalf("root after copied-view alias mutation = %q, %v; want aXcdef", got, err)
 	}
-	if err := copiedView.Put(1, 'Y'); err != nil { t.Fatalf("copiedView.Put: %v", err) }
+	if err := copiedView.Put(1, 'Y'); err != nil {
+		t.Fatalf("copiedView.Put: %v", err)
+	}
 	if got, err := root.Text(); err != nil || got != "aXYdef" {
 		t.Fatalf("root after Array snapshot alias mutation = %q, %v; want aXYdef", got, err)
 	}
@@ -11962,21 +13470,26 @@ func TestBoundedStringSliceIdentitySurvivesCompositeObjectCopies(t *testing.T) {
 	}
 }
 
-
 func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
 	oldRoot := NewString([]byte("abcdef"))
 	oldView, err := oldRoot.Slice(1, 3)
-	if err != nil { t.Fatalf("oldRoot.Slice: %v", err) }
+	if err != nil {
+		t.Fatalf("oldRoot.Slice: %v", err)
+	}
 	newRoot := NewString([]byte("uvwxyz"))
 	newView, err := newRoot.Slice(2, 4)
-	if err != nil { t.Fatalf("newRoot.Slice: %v", err) }
+	if err != nil {
+		t.Fatalf("newRoot.Slice: %v", err)
+	}
 	if cap(oldView.bytes) != oldView.Len() || cap(newView.bytes) != newView.Len() {
 		t.Fatalf("initial view capacities old/new = %d/%d; lengths = %d/%d",
 			cap(oldView.bytes), cap(newView.bytes), oldView.Len(), newView.Len())
 	}
 
 	dictionary, err := NewDictionary(1)
-	if err != nil { t.Fatalf("NewDictionary: %v", err) }
+	if err != nil {
+		t.Fatalf("NewDictionary: %v", err)
+	}
 	key := Object{Kind: LiteralNameKind, Value: "payload"}
 	if err := dictionary.Put(key, Object{Kind: StringKind, Value: oldView}); err != nil {
 		t.Fatalf("Put old view: %v", err)
@@ -12005,11 +13518,15 @@ func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
 			cap(newView.bytes), newView.Len())
 	}
 
-	if err := oldRoot.Put(1, 'A'); err != nil { t.Fatalf("mutate oldRoot: %v", err) }
+	if err := oldRoot.Put(1, 'A'); err != nil {
+		t.Fatalf("mutate oldRoot: %v", err)
+	}
 	if got, err := oldView.Text(); err != nil || got != "Ac" {
 		t.Fatalf("old snapshot view after replacement = %q, %v; want Ac", got, err)
 	}
-	if err := newRoot.Put(2, 'X'); err != nil { t.Fatalf("mutate newRoot: %v", err) }
+	if err := newRoot.Put(2, 'X'); err != nil {
+		t.Fatalf("mutate newRoot: %v", err)
+	}
 	if got, err := newView.Text(); err != nil || got != "Xx" {
 		t.Fatalf("current replacement view = %q, %v; want Xx", got, err)
 	}
@@ -12021,7 +13538,9 @@ func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
 	if err != nil || !found || deleted.Value != newView {
 		t.Fatalf("Delete replacement = %#v found=%v err=%v; want new view %p", deleted, found, err, newView)
 	}
-	if dictionary.Len() != 0 { t.Fatalf("Len after Delete = %d; want 0", dictionary.Len()) }
+	if dictionary.Len() != 0 {
+		t.Fatalf("Len after Delete = %d; want 0", dictionary.Len())
+	}
 	if got, err := newView.Text(); err != nil || got != "Xw" {
 		t.Fatalf("deleted external view = %q, %v; want Xw", got, err)
 	}
@@ -12059,121 +13578,190 @@ func TestDictionaryStringViewCapacityAcrossReplaceDeleteReinsert(t *testing.T) {
 	}
 }
 
-
 func TestCompositePutRangeValidationAndAtomicity(t *testing.T) {
 	t.Run("array valid and empty ranges", func(t *testing.T) {
 		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}})
-		if err := a.PutRange(1, []Object{{Kind: IntegerKind, Value: int64(8)}, {Kind: IntegerKind, Value: int64(9)}}); err != nil { t.Fatal(err) }
-		if err := a.PutRange(a.Len(), nil); err != nil { t.Fatal(err) }
+		if err := a.PutRange(1, []Object{{Kind: IntegerKind, Value: int64(8)}, {Kind: IntegerKind, Value: int64(9)}}); err != nil {
+			t.Fatal(err)
+		}
+		if err := a.PutRange(a.Len(), nil); err != nil {
+			t.Fatal(err)
+		}
 		values, err := a.Values()
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		want := []Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(8)}, {Kind: IntegerKind, Value: int64(9)}}
-		if !reflect.DeepEqual(values, want) { t.Fatalf("array values = %#v; want %#v", values, want) }
+		if !reflect.DeepEqual(values, want) {
+			t.Fatalf("array values = %#v; want %#v", values, want)
+		}
 	})
 
 	t.Run("array invalid ranges preserve contents", func(t *testing.T) {
 		for _, start := range []int{-1, 4} {
 			a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}})
-			if err := a.PutRange(start, []Object{{Kind: IntegerKind, Value: int64(7)}}); err == nil { t.Fatalf("PutRange(%d) unexpectedly succeeded", start) }
+			if err := a.PutRange(start, []Object{{Kind: IntegerKind, Value: int64(7)}}); err == nil {
+				t.Fatalf("PutRange(%d) unexpectedly succeeded", start)
+			}
 			values, err := a.Values()
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			want := []Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}}
-			if !reflect.DeepEqual(values, want) { t.Fatalf("array mutated after invalid range: %#v", values) }
+			if !reflect.DeepEqual(values, want) {
+				t.Fatalf("array mutated after invalid range: %#v", values)
+			}
 		}
 	})
 
 	t.Run("array restricted access preserves contents", func(t *testing.T) {
 		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
-		if err := a.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-		if err := a.PutRange(0, []Object{{Kind: IntegerKind, Value: int64(7)}}); err == nil { t.Fatal("PutRange unexpectedly succeeded") }
+		if err := a.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := a.PutRange(0, []Object{{Kind: IntegerKind, Value: int64(7)}}); err == nil {
+			t.Fatal("PutRange unexpectedly succeeded")
+		}
 		// Restore is intentionally impossible; inspect through the existing
 		// public read operation, which remains allowed for ReadOnly.
 		values, err := a.Values()
-		if err != nil { t.Fatal(err) }
-		if len(values) != 1 || values[0].Value != int64(1) { t.Fatalf("array mutated: %#v", values) }
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(values) != 1 || values[0].Value != int64(1) {
+			t.Fatalf("array mutated: %#v", values)
+		}
 	})
 
 	t.Run("string valid and empty ranges", func(t *testing.T) {
 		s := StringFromText("abcd")
-		if err := s.PutRange(1, []byte("XY")); err != nil { t.Fatal(err) }
-		if err := s.PutRange(s.Len(), nil); err != nil { t.Fatal(err) }
+		if err := s.PutRange(1, []byte("XY")); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.PutRange(s.Len(), nil); err != nil {
+			t.Fatal(err)
+		}
 		got, err := s.Text()
-		if err != nil || got != "aXYd" { t.Fatalf("string = %q, %v; want aXYd", got, err) }
+		if err != nil || got != "aXYd" {
+			t.Fatalf("string = %q, %v; want aXYd", got, err)
+		}
 	})
 
 	t.Run("string invalid ranges preserve contents", func(t *testing.T) {
 		for _, start := range []int{-1, 4} {
 			s := StringFromText("abcd")
-			if err := s.PutRange(start, []byte("Z")); err == nil { t.Fatalf("PutRange(%d) unexpectedly succeeded", start) }
+			if err := s.PutRange(start, []byte("Z")); err == nil {
+				t.Fatalf("PutRange(%d) unexpectedly succeeded", start)
+			}
 			got, err := s.Text()
-			if err != nil || got != "abcd" { t.Fatalf("string mutated: %q, %v", got, err) }
+			if err != nil || got != "abcd" {
+				t.Fatalf("string mutated: %q, %v", got, err)
+			}
 		}
 	})
 
 	t.Run("string restricted access preserves contents", func(t *testing.T) {
 		s := StringFromText("a")
-		if err := s.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
-		if err := s.PutRange(0, []byte("z")); err == nil { t.Fatal("PutRange unexpectedly succeeded") }
+		if err := s.SetAccess(ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.PutRange(0, []byte("z")); err == nil {
+			t.Fatal("PutRange unexpectedly succeeded")
+		}
 		got, err := s.Text()
-		if err != nil || got != "a" { t.Fatalf("string mutated: %q, %v", got, err) }
+		if err != nil || got != "a" {
+			t.Fatalf("string mutated: %q, %v", got, err)
+		}
 	})
 }
-
 
 func TestCompositePutRangeAliasingAndByteBoundaries(t *testing.T) {
 	t.Run("array overlapping source before destination", func(t *testing.T) {
 		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}, {Kind: IntegerKind, Value: int64(4)}})
 		source := a.values[:3]
-		if err := a.PutRange(1, source); err != nil { t.Fatal(err) }
+		if err := a.PutRange(1, source); err != nil {
+			t.Fatal(err)
+		}
 		want := []Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}}
-		if !reflect.DeepEqual(a.values, want) { t.Fatalf("array = %#v; want %#v", a.values, want) }
+		if !reflect.DeepEqual(a.values, want) {
+			t.Fatalf("array = %#v; want %#v", a.values, want)
+		}
 	})
 
 	t.Run("array overlapping source after destination", func(t *testing.T) {
 		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}, {Kind: IntegerKind, Value: int64(4)}})
 		source := a.values[1:]
-		if err := a.PutRange(0, source); err != nil { t.Fatal(err) }
+		if err := a.PutRange(0, source); err != nil {
+			t.Fatal(err)
+		}
 		want := []Object{{Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}, {Kind: IntegerKind, Value: int64(4)}, {Kind: IntegerKind, Value: int64(4)}}
-		if !reflect.DeepEqual(a.values, want) { t.Fatalf("array = %#v; want %#v", a.values, want) }
+		if !reflect.DeepEqual(a.values, want) {
+			t.Fatalf("array = %#v; want %#v", a.values, want)
+		}
 	})
 
 	t.Run("string overlapping source before destination", func(t *testing.T) {
 		s := StringFromText("abcd")
-		if err := s.PutRange(1, s.bytes[:3]); err != nil { t.Fatal(err) }
-		if got := string(s.bytes); got != "aabc" { t.Fatalf("string bytes = %q; want aabc", got) }
+		if err := s.PutRange(1, s.bytes[:3]); err != nil {
+			t.Fatal(err)
+		}
+		if got := string(s.bytes); got != "aabc" {
+			t.Fatalf("string bytes = %q; want aabc", got)
+		}
 	})
 
 	t.Run("string overlapping source after destination", func(t *testing.T) {
 		s := StringFromText("abcd")
-		if err := s.PutRange(0, s.bytes[1:]); err != nil { t.Fatal(err) }
-		if got := string(s.bytes); got != "bcdd" { t.Fatalf("string bytes = %q; want bcdd", got) }
+		if err := s.PutRange(0, s.bytes[1:]); err != nil {
+			t.Fatal(err)
+		}
+		if got := string(s.bytes); got != "bcdd" {
+			t.Fatalf("string bytes = %q; want bcdd", got)
+		}
 	})
 
 	t.Run("string indexes utf8 by bytes", func(t *testing.T) {
 		s := StringFromText("你A")
-		if s.Len() != 4 { t.Fatalf("byte length = %d; want 4", s.Len()) }
-		if err := s.PutRange(1, []byte{0x58}); err != nil { t.Fatal(err) }
+		if s.Len() != 4 {
+			t.Fatalf("byte length = %d; want 4", s.Len())
+		}
+		if err := s.PutRange(1, []byte{0x58}); err != nil {
+			t.Fatal(err)
+		}
 		want := []byte{0xe4, 0x58, 0xa0, 'A'}
-		if !reflect.DeepEqual(s.bytes, want) { t.Fatalf("bytes = % x; want % x", s.bytes, want) }
+		if !reflect.DeepEqual(s.bytes, want) {
+			t.Fatalf("bytes = % x; want % x", s.bytes, want)
+		}
 	})
 
 	t.Run("max integer index rejected without mutation", func(t *testing.T) {
 		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(7)}})
-		if err := a.PutRange(int(^uint(0)>>1), []Object{{Kind: IntegerKind, Value: int64(8)}}); err == nil { t.Fatal("array max-int range unexpectedly succeeded") }
-		if len(a.values) != 1 || a.values[0].Value != int64(7) { t.Fatalf("array mutated: %#v", a.values) }
+		if err := a.PutRange(int(^uint(0)>>1), []Object{{Kind: IntegerKind, Value: int64(8)}}); err == nil {
+			t.Fatal("array max-int range unexpectedly succeeded")
+		}
+		if len(a.values) != 1 || a.values[0].Value != int64(7) {
+			t.Fatalf("array mutated: %#v", a.values)
+		}
 		s := StringFromText("q")
-		if err := s.PutRange(int(^uint(0)>>1), []byte("r")); err == nil { t.Fatal("string max-int range unexpectedly succeeded") }
-		if string(s.bytes) != "q" { t.Fatalf("string mutated: %q", s.bytes) }
+		if err := s.PutRange(int(^uint(0)>>1), []byte("r")); err == nil {
+			t.Fatal("string max-int range unexpectedly succeeded")
+		}
+		if string(s.bytes) != "q" {
+			t.Fatalf("string mutated: %q", s.bytes)
+		}
 	})
 
 	t.Run("empty range at end", func(t *testing.T) {
 		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
-		if err := a.PutRange(a.Len(), nil); err != nil { t.Fatal(err) }
+		if err := a.PutRange(a.Len(), nil); err != nil {
+			t.Fatal(err)
+		}
 		s := StringFromText("z")
-		if err := s.PutRange(s.Len(), nil); err != nil { t.Fatal(err) }
+		if err := s.PutRange(s.Len(), nil); err != nil {
+			t.Fatal(err)
+		}
 	})
 }
-
 
 func TestCompositePutRangeEmptyBoundaryMatrixAndNilReceivers(t *testing.T) {
 	t.Run("array empty writes at every boundary are no-ops", func(t *testing.T) {
@@ -12271,7 +13859,6 @@ func TestCompositePutRangeEmptyBoundaryMatrixAndNilReceivers(t *testing.T) {
 		}
 	})
 }
-
 
 func TestCompositeSliceNestedAliasingAndCapacityIsolation(t *testing.T) {
 	t.Run("nested array views share selected elements", func(t *testing.T) {
@@ -12418,7 +14005,6 @@ func TestCompositeSliceNestedAliasingAndCapacityIsolation(t *testing.T) {
 	})
 }
 
-
 // TestCompositeSliceAccessSnapshotIndependence documents that access modes are
 // copied when views are created and then restricted independently per view.
 func TestCompositeSliceAccessSnapshotIndependence(t *testing.T) {
@@ -12525,14 +14111,13 @@ func TestCompositeSliceAccessSnapshotIndependence(t *testing.T) {
 	})
 }
 
-
 // TestCompositeAccessModePermissionMatrix verifies the PostScript r/w/x
 // permission matrix for arrays and strings, including monotonic restrictions.
 func TestCompositeAccessModePermissionMatrix(t *testing.T) {
 	modes := []struct {
-		access Access
-		read bool
-		write bool
+		access  Access
+		read    bool
+		write   bool
 		execute bool
 	}{
 		{access: ReadWrite, read: true, write: true, execute: true},
@@ -12543,31 +14128,59 @@ func TestCompositeAccessModePermissionMatrix(t *testing.T) {
 	for _, mode := range modes {
 		t.Run(fmt.Sprintf("array/%d", mode.access), func(t *testing.T) {
 			array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
-			if err := array.SetAccess(mode.access); err != nil { t.Fatal(err) }
-			if array.CanExecute() != mode.execute { t.Fatalf("CanExecute = %v, want %v", array.CanExecute(), mode.execute) }
+			if err := array.SetAccess(mode.access); err != nil {
+				t.Fatal(err)
+			}
+			if array.CanExecute() != mode.execute {
+				t.Fatalf("CanExecute = %v, want %v", array.CanExecute(), mode.execute)
+			}
 			_, readErr := array.Get(0)
-			if (readErr == nil) != mode.read { t.Fatalf("Get error = %v, readable = %v; want %v", readErr, readErr == nil, mode.read) }
+			if (readErr == nil) != mode.read {
+				t.Fatalf("Get error = %v, readable = %v; want %v", readErr, readErr == nil, mode.read)
+			}
 			writeErr := array.Put(0, Object{Kind: IntegerKind, Value: int64(2)})
-			if (writeErr == nil) != mode.write { t.Fatalf("Put error = %v, writable = %v; want %v", writeErr, writeErr == nil, mode.write) }
+			if (writeErr == nil) != mode.write {
+				t.Fatalf("Put error = %v, writable = %v; want %v", writeErr, writeErr == nil, mode.write)
+			}
 		})
 		t.Run(fmt.Sprintf("string/%d", mode.access), func(t *testing.T) {
 			str := StringFromText("a")
-			if err := str.SetAccess(mode.access); err != nil { t.Fatal(err) }
-			if str.CanExecute() != mode.execute { t.Fatalf("CanExecute = %v, want %v", str.CanExecute(), mode.execute) }
+			if err := str.SetAccess(mode.access); err != nil {
+				t.Fatal(err)
+			}
+			if str.CanExecute() != mode.execute {
+				t.Fatalf("CanExecute = %v, want %v", str.CanExecute(), mode.execute)
+			}
 			_, readErr := str.Get(0)
-			if (readErr == nil) != mode.read { t.Fatalf("Get error = %v, readable = %v; want %v", readErr, readErr == nil, mode.read) }
+			if (readErr == nil) != mode.read {
+				t.Fatalf("Get error = %v, readable = %v; want %v", readErr, readErr == nil, mode.read)
+			}
 			writeErr := str.Put(0, 'b')
-			if (writeErr == nil) != mode.write { t.Fatalf("Put error = %v, writable = %v; want %v", writeErr, writeErr == nil, mode.write) }
+			if (writeErr == nil) != mode.write {
+				t.Fatalf("Put error = %v, writable = %v; want %v", writeErr, writeErr == nil, mode.write)
+			}
 		})
 	}
 	t.Run("ReadOnly can be reached from ReadWrite and further restricted", func(t *testing.T) {
 		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
-		if err := array.SetAccess(ReadOnly); err != nil { t.Fatalf("ReadWrite to ReadOnly: %v", err) }
-		if err := array.SetAccess(ExecuteOnly); err != nil { t.Fatalf("ReadOnly to ExecuteOnly: %v", err) }
-		if err := array.SetAccess(ReadOnly); err == nil { t.Fatal("ExecuteOnly to ReadOnly unexpectedly restored read access") }
+		if err := array.SetAccess(ReadOnly); err != nil {
+			t.Fatalf("ReadWrite to ReadOnly: %v", err)
+		}
+		if err := array.SetAccess(ExecuteOnly); err != nil {
+			t.Fatalf("ReadOnly to ExecuteOnly: %v", err)
+		}
+		if err := array.SetAccess(ReadOnly); err == nil {
+			t.Fatal("ExecuteOnly to ReadOnly unexpectedly restored read access")
+		}
 		str := StringFromText("a")
-		if err := str.SetAccess(ReadOnly); err != nil { t.Fatalf("string ReadWrite to ReadOnly: %v", err) }
-		if err := str.SetAccess(ExecuteOnly); err != nil { t.Fatalf("string ReadOnly to ExecuteOnly: %v", err) }
-		if err := str.SetAccess(ReadOnly); err == nil { t.Fatal("string ExecuteOnly to ReadOnly unexpectedly restored read access") }
+		if err := str.SetAccess(ReadOnly); err != nil {
+			t.Fatalf("string ReadWrite to ReadOnly: %v", err)
+		}
+		if err := str.SetAccess(ExecuteOnly); err != nil {
+			t.Fatalf("string ReadOnly to ExecuteOnly: %v", err)
+		}
+		if err := str.SetAccess(ReadOnly); err == nil {
+			t.Fatal("string ExecuteOnly to ReadOnly unexpectedly restored read access")
+		}
 	})
 }

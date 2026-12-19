@@ -8,7 +8,7 @@ import (
 
 // EncodedSystemName preserves a PLRM system-name-table reference for later resolution.
 type EncodedSystemName struct {
-	Index uint32
+	Index   uint32
 	Literal bool
 }
 
@@ -49,101 +49,212 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 	case 128, 129, 130, 131:
 		return l.scanBinaryObjectSequence(start, typ)
 	case 132, 133:
-		p, err := read(4); if err != nil { return fail(err.Error()) }
+		p, err := read(4)
+		if err != nil {
+			return fail(err.Error())
+		}
 		var n int32
-		if typ == 132 { n = int32(be32(p)) } else { n = int32(le32(p)) }
+		if typ == 132 {
+			n = int32(be32(p))
+		} else {
+			n = int32(le32(p))
+		}
 		return l.token(Integer, start, int64(n)), nil
 	case 134, 135:
-		p, err := read(2); if err != nil { return fail(err.Error()) }
+		p, err := read(2)
+		if err != nil {
+			return fail(err.Error())
+		}
 		var n int16
-		if typ == 134 { n = int16(be16(p)) } else { n = int16(le16(p)) }
+		if typ == 134 {
+			n = int16(be16(p))
+		} else {
+			n = int16(le16(p))
+		}
 		return l.token(Integer, start, int64(n)), nil
 	case 136:
-		p, err := read(1); if err != nil { return fail(err.Error()) }
+		p, err := read(1)
+		if err != nil {
+			return fail(err.Error())
+		}
 		return l.token(Integer, start, int64(int8(p[0]))), nil
 	case 137:
-		header, err := read(1); if err != nil { return fail(err.Error()) }
+		header, err := read(1)
+		if err != nil {
+			return fail(err.Error())
+		}
 		r := int(header[0])
 		size, scale, little := 0, 0, false
 		switch {
-		case r <= 31: size, scale = 4, r
-		case r >= 32 && r <= 47: size, scale = 2, r-32
-		case r >= 128 && r <= 159: size, scale, little = 4, r-128, true
-		case r >= 160 && r <= 175: size, scale, little = 2, r-160, true
-		default: return fail(fmt.Sprintf("invalid fixed-point representation %d", r))
+		case r <= 31:
+			size, scale = 4, r
+		case r >= 32 && r <= 47:
+			size, scale = 2, r-32
+		case r >= 128 && r <= 159:
+			size, scale, little = 4, r-128, true
+		case r >= 160 && r <= 175:
+			size, scale, little = 2, r-160, true
+		default:
+			return fail(fmt.Sprintf("invalid fixed-point representation %d", r))
 		}
-		p, err := read(size); if err != nil { return fail(err.Error()) }
+		p, err := read(size)
+		if err != nil {
+			return fail(err.Error())
+		}
 		var n int64
-		if size == 4 { if little { n = int64(int32(le32(p))) } else { n = int64(int32(be32(p))) } } else {
-			if little { n = int64(int16(le16(p))) } else { n = int64(int16(be16(p))) }
+		if size == 4 {
+			if little {
+				n = int64(int32(le32(p)))
+			} else {
+				n = int64(int32(be32(p)))
+			}
+		} else {
+			if little {
+				n = int64(int16(le16(p)))
+			} else {
+				n = int64(int16(be16(p)))
+			}
 		}
 		if scale == 0 {
 			return l.token(Integer, start, n), nil
 		}
 		return l.token(Real, start, math.Ldexp(float64(n), -scale)), nil
 	case 138, 139, 140:
-		p, err := read(4); if err != nil { return fail(err.Error()) }
+		p, err := read(4)
+		if err != nil {
+			return fail(err.Error())
+		}
 		var bits uint32
-		if typ == 139 { bits = le32(p) } else if typ == 140 { bits = binary.NativeEndian.Uint32(p) } else { bits = be32(p) }
+		if typ == 139 {
+			bits = le32(p)
+		} else if typ == 140 {
+			bits = binary.NativeEndian.Uint32(p)
+		} else {
+			bits = be32(p)
+		}
 		return l.token(Real, start, float64(math.Float32frombits(bits))), nil
 	case 141:
-		p, err := read(1); if err != nil { return fail(err.Error()) }
-		if p[0] > 1 { return fail(fmt.Sprintf("invalid binary boolean value %d", p[0])) }
+		p, err := read(1)
+		if err != nil {
+			return fail(err.Error())
+		}
+		if p[0] > 1 {
+			return fail(fmt.Sprintf("invalid binary boolean value %d", p[0]))
+		}
 		return l.token(Boolean, start, p[0] == 1), nil
 	case 142:
-		p, err := read(1); if err != nil { return fail(err.Error()) }
-		value, err := read(int(p[0])); if err != nil { return fail(err.Error()) }
+		p, err := read(1)
+		if err != nil {
+			return fail(err.Error())
+		}
+		value, err := read(int(p[0]))
+		if err != nil {
+			return fail(err.Error())
+		}
 		return l.token(String, start, string(value)), nil
 	case 143, 144:
-		p, err := read(2); if err != nil { return fail(err.Error()) }
-		n := int(be16(p)); if typ == 144 { n = int(le16(p)) }
-		value, err := read(n); if err != nil { return fail(err.Error()) }
+		p, err := read(2)
+		if err != nil {
+			return fail(err.Error())
+		}
+		n := int(be16(p))
+		if typ == 144 {
+			n = int(le16(p))
+		}
+		value, err := read(n)
+		if err != nil {
+			return fail(err.Error())
+		}
 		return l.token(String, start, string(value)), nil
 	case 145, 146:
-		p, err := read(1); if err != nil { return fail(err.Error()) }
+		p, err := read(1)
+		if err != nil {
+			return fail(err.Error())
+		}
 		index := uint32(p[0])
 		if l.systemNames != nil {
 			name, ok := l.systemNames.ResolveSystemName(index)
-			if !ok { return fail(fmt.Sprintf("undefined system name index %d", index)) }
+			if !ok {
+				return fail(fmt.Sprintf("undefined system name index %d", index))
+			}
 			kind := Name
-			if typ == 145 { kind = LiteralName }
+			if typ == 145 {
+				kind = LiteralName
+			}
 			return l.token(kind, start, name), nil
 		}
 		return l.token(EncodedName, start, EncodedSystemName{Index: index, Literal: typ == 145}), nil
 	case 147, 148:
 		return fail("Display PostScript encoded user-name token is unsupported")
 	case 149:
-		header, err := read(3); if err != nil { return fail(err.Error()) }
+		header, err := read(3)
+		if err != nil {
+			return fail(err.Error())
+		}
 		r := int(header[0])
 		little := r >= 128
 		count := int(be16(header[1:]))
-		if little { count = int(le16(header[1:])) }
+		if little {
+			count = int(le16(header[1:]))
+		}
 		size, scale, real := 0, 0, false
 		switch {
-		case r <= 31: size, scale = 4, r
-		case r >= 32 && r <= 47: size, scale = 2, r-32
-		case r == 48 || r == 49: size, real = 4, true
-		case r >= 128 && r <= 159: size, scale = 4, r-128
-		case r >= 160 && r <= 175: size, scale = 2, r-160
-		case r == 176 || r == 177: size, real = 4, true
-		default: return fail(fmt.Sprintf("invalid homogeneous-array representation %d", r))
+		case r <= 31:
+			size, scale = 4, r
+		case r >= 32 && r <= 47:
+			size, scale = 2, r-32
+		case r == 48 || r == 49:
+			size, real = 4, true
+		case r >= 128 && r <= 159:
+			size, scale = 4, r-128
+		case r >= 160 && r <= 175:
+			size, scale = 2, r-160
+		case r == 176 || r == 177:
+			size, real = 4, true
+		default:
+			return fail(fmt.Sprintf("invalid homogeneous-array representation %d", r))
 		}
-		if count > (len(l.src)-l.off)/size { return fail("truncated homogeneous number array payload") }
-		payload, err := read(count*size); if err != nil { return fail(err.Error()) }
+		if count > (len(l.src)-l.off)/size {
+			return fail("truncated homogeneous number array payload")
+		}
+		payload, err := read(count * size)
+		if err != nil {
+			return fail(err.Error())
+		}
 		values := make([]any, count)
 		for i := 0; i < count; i++ {
-			p := payload[i*size:(i+1)*size]
+			p := payload[i*size : (i+1)*size]
 			if real {
 				var bits uint32
-				if r == 49 || r == 177 { bits = binary.NativeEndian.Uint32(p) } else if little { bits = le32(p) } else { bits = be32(p) }
+				if r == 49 || r == 177 {
+					bits = binary.NativeEndian.Uint32(p)
+				} else if little {
+					bits = le32(p)
+				} else {
+					bits = be32(p)
+				}
 				values[i] = float64(math.Float32frombits(bits))
 				continue
 			}
 			var n int64
-			if size == 4 { if little { n = int64(int32(le32(p))) } else { n = int64(int32(be32(p))) } } else {
-				if little { n = int64(int16(le16(p))) } else { n = int64(int16(be16(p))) }
+			if size == 4 {
+				if little {
+					n = int64(int32(le32(p)))
+				} else {
+					n = int64(int32(be32(p)))
+				}
+			} else {
+				if little {
+					n = int64(int16(le16(p)))
+				} else {
+					n = int64(int16(be16(p)))
+				}
 			}
-			if scale == 0 { values[i] = n } else { values[i] = math.Ldexp(float64(n), -scale) }
+			if scale == 0 {
+				values[i] = n
+			} else {
+				values[i] = math.Ldexp(float64(n), -scale)
+			}
 		}
 		return l.token(HomogeneousNumberArray, start, values), nil
 	default:
@@ -151,7 +262,6 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 	}
 }
 
- 
 // advanceOpaque consumes exactly n bytes while preserving physical line
 // accounting. Unlike advanceN, it never crosses the payload boundary.
 func (l *Lexer) advanceOpaque(n int) {
@@ -169,12 +279,19 @@ func (l *Lexer) advanceOpaque(n int) {
 		b := l.src[l.off]
 		if l.pendingCR {
 			l.pendingCR = false
-			if b == '\n' { l.off++; continue }
+			if b == '\n' {
+				l.off++
+				continue
+			}
 		}
 		l.off++
 		switch b {
 		case '\r':
-			if l.off < end && l.src[l.off] == '\n' { l.off++ } else if l.off == end && l.off < len(l.src) && l.src[l.off] == '\n' { l.pendingCR = true }
+			if l.off < end && l.src[l.off] == '\n' {
+				l.off++
+			} else if l.off == end && l.off < len(l.src) && l.src[l.off] == '\n' {
+				l.pendingCR = true
+			}
 			l.line++
 			l.col = 1
 		case '\n':
@@ -185,7 +302,6 @@ func (l *Lexer) advanceOpaque(n int) {
 		}
 	}
 }
-
 
 // BinaryArrayReference identifies a range of object records in a binary
 // object sequence. Offset is relative to the first object record.
@@ -208,12 +324,12 @@ type BinaryObject struct {
 // BinaryObjectSequence is the decoded, flat object graph of a PLRM binary
 // object sequence. Objects[0:TopLevelCount] form the top-level array.
 type BinaryObjectSequenceData struct {
-	TokenType    byte
-	Tag          byte
+	TokenType     byte
+	Tag           byte
 	TopLevelCount int
-	Executable bool
-	TotalSize    int
-	Objects      []BinaryObject
+	Executable    bool
+	TotalSize     int
+	Objects       []BinaryObject
 }
 
 // binarySequenceLengthFits compares the 32-bit on-disk length without
@@ -240,41 +356,57 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 		if n < 0 || len(l.src)-l.off < n {
 			return nil, fmt.Errorf("truncated header: need %d bytes", n)
 		}
-		p := l.src[l.off:l.off+n]
+		p := l.src[l.off : l.off+n]
 		l.advanceOpaque(n)
 		return p, nil
 	}
 	u16 := func(p []byte) uint16 {
-		if little { return binary.LittleEndian.Uint16(p) }
+		if little {
+			return binary.LittleEndian.Uint16(p)
+		}
 		return binary.BigEndian.Uint16(p)
 	}
 	u32 := func(p []byte) uint32 {
-		if little { return binary.LittleEndian.Uint32(p) }
+		if little {
+			return binary.LittleEndian.Uint32(p)
+		}
 		return binary.BigEndian.Uint32(p)
 	}
 	header, err := read(3)
-	if err != nil { return fail(err.Error()) }
+	if err != nil {
+		return fail(err.Error())
+	}
 	headerSize := 4
 	topCount := int(header[0])
 	totalSize := int(u16(header[1:3]))
 	if topCount == 0 {
 		extended, readErr := read(4)
-		if readErr != nil { return fail(readErr.Error()) }
+		if readErr != nil {
+			return fail(readErr.Error())
+		}
 		topCount = int(u16(header[1:3]))
 		if topCount == 0 {
 			return fail("top-level object count must be non-zero")
 		}
 		totalSize32 := u32(extended)
-		if !binarySequenceLengthFits(totalSize32, uint64(len(l.src))) { return fail("extended sequence length exceeds input size") }
+		if !binarySequenceLengthFits(totalSize32, uint64(len(l.src))) {
+			return fail("extended sequence length exceeds input size")
+		}
 		totalSize = int(totalSize32)
 		headerSize = 8
 	}
-	if totalSize < headerSize { return fail("sequence length is smaller than its header") }
+	if totalSize < headerSize {
+		return fail("sequence length is smaller than its header")
+	}
 	payloadSize := totalSize - headerSize
-	if payloadSize > len(l.src)-l.off { return fail("truncated sequence payload") }
-	payload := l.src[l.off:l.off+payloadSize]
+	if payloadSize > len(l.src)-l.off {
+		return fail("truncated sequence payload")
+	}
+	payload := l.src[l.off : l.off+payloadSize]
 	seq, decodeErr := decodeBinaryObjectSequence(typ, topCount, totalSize, payload, little, l.systemNames)
-	if decodeErr != nil { return fail(decodeErr.Error()) }
+	if decodeErr != nil {
+		return fail(decodeErr.Error())
+	}
 	l.advanceOpaque(payloadSize)
 	return l.token(BinaryObjectSequence, start, seq), nil
 }
@@ -299,11 +431,15 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	}
 	nativeReal := typ == 130 || typ == 131
 	u16 := func(p []byte) uint16 {
-		if little { return binary.LittleEndian.Uint16(p) }
+		if little {
+			return binary.LittleEndian.Uint16(p)
+		}
 		return binary.BigEndian.Uint16(p)
 	}
 	u32 := func(p []byte) uint32 {
-		if little { return binary.LittleEndian.Uint32(p) }
+		if little {
+			return binary.LittleEndian.Uint32(p)
+		}
 		return binary.BigEndian.Uint32(p)
 	}
 	if topCount > len(payload)/8 {
@@ -323,7 +459,7 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		if recordStart+8 > minStringOffset {
 			return nil, fmt.Errorf("object-record region ends in a partial record")
 		}
-		record := payload[recordStart:recordStart+8]
+		record := payload[recordStart : recordStart+8]
 		if i == 0 {
 			// The second byte of the first top-level object is the BOS tag.
 			tag = record[1]
@@ -336,10 +472,14 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 		signedValue := int32(rawValue)
 		switch code {
 		case 0: // null
-			if obj.Length != 0 || rawValue != 0 { return nil, fmt.Errorf("object %d has non-zero unused null fields", i) }
+			if obj.Length != 0 || rawValue != 0 {
+				return nil, fmt.Errorf("object %d has non-zero unused null fields", i)
+			}
 			obj.Value = nil
 		case 1: // integer
-			if obj.Length != 0 { return nil, fmt.Errorf("object %d has non-zero unused integer length", i) }
+			if obj.Length != 0 {
+				return nil, fmt.Errorf("object %d has non-zero unused integer length", i)
+			}
 			obj.Value = int64(signedValue)
 		case 2: // real; zero selects IEEE float, otherwise a 32-bit fixed-point scale.
 			if obj.Length > 31 {
@@ -347,7 +487,9 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			}
 			if obj.Length == 0 {
 				bits := rawValue
-				if nativeReal { bits = binary.NativeEndian.Uint32(record[4:8]) }
+				if nativeReal {
+					bits = binary.NativeEndian.Uint32(record[4:8])
+				}
 				obj.Value = float64(math.Float32frombits(bits))
 			} else {
 				obj.Value = math.Ldexp(float64(signedValue), -int(obj.Length))
@@ -362,29 +504,39 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 				index := rawValue
 				if resolver != nil {
 					name, ok := resolver.ResolveSystemName(index)
-					if !ok { return nil, fmt.Errorf("object %d references undefined system name index %d", i, index) }
+					if !ok {
+						return nil, fmt.Errorf("object %d references undefined system name index %d", i, index)
+					}
 					obj.Value = name
 				} else {
 					obj.Value = EncodedSystemName{Index: index, Literal: code == 3 && !obj.Executable}
 				}
 			default:
-				if int16(obj.Length) < 0 { return nil, fmt.Errorf("object %d has reserved negative name length %d", i, int16(obj.Length)) }
+				if int16(obj.Length) < 0 {
+					return nil, fmt.Errorf("object %d has reserved negative name length %d", i, int16(obj.Length))
+				}
 				if rawValue > uint32(len(payload)) || uint64(rawValue)+uint64(obj.Length) > uint64(len(payload)) {
 					return nil, fmt.Errorf("object %d name offset is outside sequence bounds", i)
 				}
-				if int(rawValue) < minStringOffset { minStringOffset = int(rawValue) }
-				obj.Value = string(payload[int(rawValue):int(rawValue)+int(obj.Length)])
+				if int(rawValue) < minStringOffset {
+					minStringOffset = int(rawValue)
+				}
+				obj.Value = string(payload[int(rawValue) : int(rawValue)+int(obj.Length)])
 			}
 		case 4: // boolean
-			if obj.Length != 0 || rawValue > 1 { return nil, fmt.Errorf("object %d has invalid boolean fields", i) }
+			if obj.Length != 0 || rawValue > 1 {
+				return nil, fmt.Errorf("object %d has invalid boolean fields", i)
+			}
 			obj.Value = rawValue == 1
 		case 5: // string
 			if obj.Length != 0 {
 				if rawValue > uint32(len(payload)) || uint64(rawValue)+uint64(obj.Length) > uint64(len(payload)) {
 					return nil, fmt.Errorf("object %d string offset is outside sequence bounds", i)
 				}
-				if int(rawValue) < minStringOffset { minStringOffset = int(rawValue) }
-				obj.Value = string(payload[int(rawValue):int(rawValue)+int(obj.Length)])
+				if int(rawValue) < minStringOffset {
+					minStringOffset = int(rawValue)
+				}
+				obj.Value = string(payload[int(rawValue) : int(rawValue)+int(obj.Length)])
 			} else {
 				// The value field is explicitly disregarded for an empty string.
 				obj.Value = ""
@@ -407,7 +559,9 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 			arrayRefs = append(arrayRefs, ref)
 			obj.Value = ref
 		case 10: // mark
-			if obj.Length != 0 || rawValue != 0 { return nil, fmt.Errorf("object %d has non-zero unused mark fields", i) }
+			if obj.Length != 0 || rawValue != 0 {
+				return nil, fmt.Errorf("object %d has non-zero unused mark fields", i)
+			}
 			obj.Value = nil
 		default:
 			return nil, fmt.Errorf("object %d has undefined type code %d", i, code)
