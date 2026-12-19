@@ -12,7 +12,7 @@ Verify first-error precedence when different unexpected top-level composite clos
 
 ## Checklist
 - [x] Inspect existing unexpected top-level closer tests and parser cursor behavior.
-- [ ] Add first-of-consecutive-closers table-driven regression.
+- [x] Added `TestParseFirstOfConsecutiveExtraClosersWinsAfterValidRoots` to `parser/parser_test.go`.
 - [ ] Update development plan, status, log, and this increment plan.
 - [ ] Check CI metadata; failures do not block development.
 - [ ] Run Go formatting and tests when a Go runtime is available.
