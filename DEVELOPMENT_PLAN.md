@@ -2369,3 +2369,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
 - [ ] Record CI result; failures do not block development.
 - CI: Go CI and Runner Diagnostic failed; job steps were empty and log downloads returned BlobNotFound, so root cause is unavailable. Runtime validation pending; CI failure does not block development.
+
+
+### Increment 796 — Overlapping BOS object-table views with cross-sequence cycles
+- [x] Archive plan at `docs/plans/2026-12-19-parser-overlapping-bos-views-cycles-increment-796.md`.
+- [ ] Add bounded fuzz coverage in existing `parser/parser_test.go`; no new test file.
+- [ ] Vary overlapping object-table view starts, lengths, capacities, and token root order.
+- [ ] Verify shared table identity, cross-sequence cycles, nested `[]any` and byte aliases, source detachment, and snapshot-local mutation.
+- [ ] Run gofmt, focused fuzzing, parser/full tests, race, and vet when available.
+- [ ] Record CI result; failures do not block development.
