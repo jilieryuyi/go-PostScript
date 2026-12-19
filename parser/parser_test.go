@@ -23736,3 +23736,169 @@ func FuzzParserBinarySequenceSharedAndCyclicReferences(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserBinaryObjectPayloadMatrix covers the supported scalar object
+// encodings and verifies their materialized token values and node ordering.
+func FuzzParserBinaryObjectPayloadMatrix(f *testing.F) {
+	for _, seed := range [][]byte{{}, {0}, {1}, {2}, {3}, {4}, {5}, {6}, {10}, {255, 1, 2}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		count := 8
+		objects := []lexer.BinaryObject{
+			{Type: 0},
+			{Type: 1, Value: int64(byteAt(0))},
+			{Type: 2, Length: uint16(byteAt(1) % 32), Value: float64(int(byteAt(2)) - 128) / 10},
+			{Type: 3, Executable: true, Length: 4, Value: "name"},
+			{Type: 4, Value: byteAt(3)%2 == 0},
+			{Type: 5, Length: 4, Value: "text"},
+			{Type: 6, Length: 4, Value: "eval"},
+			{Type: 10},
+		}
+		seq := &lexer.BinaryObjectSequence{TopLevelCount: count, Objects: objects}
+		pos := lexer.Position{Offset: 90, Line: 9, Column: 1}
+		program, err := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}).Parse()
+		if err != nil {
+			t.Fatalf("valid scalar matrix rejected: %v", err)
+		}
+		if program == nil || len(program.Nodes) != count {
+			t.Fatalf("matrix Parse() returned %#v, want %d nodes", program, count)
+		}
+		wantKinds := []lexer.Kind{lexer.Null, lexer.Integer, lexer.Real, lexer.Name, lexer.Boolean, lexer.String, lexer.ImmediatelyEvaluatedName, lexer.Mark}
+		for i, wantKind := range wantKinds {
+			if program.Nodes[i].Kind != AtomNode || program.Nodes[i].Token.Kind != wantKind {
+				t.Fatalf("node %d = %#v, want AtomNode token kind %v", i, program.Nodes[i], wantKind)
+			}
+		}
+		if program.Nodes[1].Token.Value != objects[1].Value ||
+			program.Nodes[2].Token.Value != objects[2].Value ||
+			program.Nodes[3].Token.Value != "name" ||
+			program.Nodes[4].Token.Value != objects[4].Value ||
+			program.Nodes[5].Token.Value != "text" ||
+			program.Nodes[6].Token.Value != "eval" {
+			t.Fatalf("materialized scalar values do not match source objects: %#v", program.Nodes)
+		}
+		if !program.Nodes[3].Executable || program.Nodes[6].Executable {
+			t.Fatalf("name executable flags = %v/%v, want true/false", program.Nodes[3].Executable, program.Nodes[6].Executable)
+		}
+	})
+}
+
+// FuzzParserBinaryTopLevelCountBoundaries verifies the binary sequence
+// envelope rejects invalid top-level counts and accepts the exact boundary.
+func FuzzParserBinaryTopLevelCountBoundaries(f *testing.F) {
+	for _, seed := range [][]byte{{}, {0}, {1}, {2}, {3}, {255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		objectCount := 1 + int(byteAt(0)%5)
+		mode := byteAt(1) % 4
+		topCount := objectCount
+		switch mode {
+		case 0:
+			topCount = -1
+		case 1:
+			topCount = 0
+		case 2:
+			topCount = objectCount + 1
+		}
+		objects := make([]lexer.BinaryObject, objectCount)
+		for i := range objects {
+			objects[i] = lexer.BinaryObject{Type: 1, Value: int64(i)}
+		}
+		seq := &lexer.BinaryObjectSequence{TopLevelCount: topCount, Objects: objects}
+		pos := lexer.Position{Offset: 100, Line: 10, Column: 1}
+		p := New([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}})
+		program, err := p.Parse()
+		if mode == 3 {
+			if err != nil || program == nil || len(program.Nodes) != objectCount {
+				t.Fatalf("valid top-level count %d/%d = (%#v, %v)", topCount, objectCount, program, err)
+			}
+			for i, node := range program.Nodes {
+				if node.Token.Value != int64(i) {
+					t.Fatalf("node %d value = %#v, want %d", i, node.Token.Value, i)
+				}
+			}
+		} else {
+			if program != nil {
+				t.Fatalf("invalid top-level count %d returned Program %#v", topCount, program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "invalid binary object sequence payload" || syntaxErr.Position != pos {
+				t.Fatalf("invalid top-level count error = %#v", err)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Fatalf("invalid envelope parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		}
+	})
+}
+
+// FuzzParserBinaryNestedArrayDepthBoundary exercises nested binary arrays
+// immediately within and beyond the configured materialization depth.
+func FuzzParserBinaryNestedArrayDepthBoundary(f *testing.F) {
+	for _, seed := range [][]byte{{}, {1}, {2}, {3}, {4}, {255}} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 16 {
+			input = input[:16]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		arrayCount := 1 + int(byteAt(0)%4)
+		maxDepth := 2 + arrayCount - 1 + int(byteAt(1)%2)
+		objects := make([]lexer.BinaryObject, arrayCount+1)
+		for i := 0; i < arrayCount; i++ {
+			objects[i] = lexer.BinaryObject{Type: 9, Value: lexer.BinaryArrayReference{Offset: i + 1, Length: 1}}
+		}
+		objects[arrayCount] = lexer.BinaryObject{Type: 1, Value: int64(byteAt(2))}
+		seq := &lexer.BinaryObjectSequence{TopLevelCount: 1, Objects: objects}
+		pos := lexer.Position{Offset: 120, Line: 12, Column: 1}
+		p := NewWithMaxDepth([]lexer.Token{{Kind: lexer.BinaryObjectSequence, Value: seq, Start: pos, End: pos}, {Kind: lexer.EOF, Start: pos, End: pos}}, maxDepth)
+		program, err := p.Parse()
+		deepestArrayDepth := arrayCount + 1
+		if deepestArrayDepth <= maxDepth {
+			if err != nil || program == nil || len(program.Nodes) != 1 {
+				t.Fatalf("nested binary arrays (%d) maxDepth %d = (%#v, %v), want success", arrayCount, maxDepth, program, err)
+			}
+			if p.pos != 2 || p.depth != 0 {
+				t.Fatalf("successful nested parse state = pos %d depth %d", p.pos, p.depth)
+			}
+		} else {
+			if program != nil {
+				t.Fatalf("over-depth binary arrays returned Program %#v", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok || syntaxErr.Message != "binary object nesting depth exceeded" || syntaxErr.Position != pos {
+				t.Fatalf("over-depth binary error = %#v", err)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Fatalf("over-depth parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		}
+	})
+}
