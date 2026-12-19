@@ -578,3 +578,13 @@
 - The test checks shared cloned slot identity, view lengths/capacities, caller-storage detachment, isolation from later caller mutation, and shared mutation semantics between cloned views.
 - Test commit: `34bf5d3b5a4889a8f13bba0c33a0b0e175c4a247`.
 - GitHub Actions lookup for the test commit returned Go CI run `50533804238` (#3226, pending) and Runner Diagnostic run `50533804237` (#2840, queued). No job execution output is available; gofmt, focused/full tests, race, fuzz, coverage, and vet remain unverified. No pass is claimed.
+
+
+## 2026-12-20 — Increment 1120: Cyclic overlapping []any views across token roots
+- Refreshed `main`, parser slice-region snapshot cloning, and existing self-reference / overlapping-view tests.
+- Identified a missing combined graph: two partially overlapping `[]any` views at different offsets mutually reference one another and are independently supplied as token payloads.
+- Archived the plan before implementation: `docs/plans/2026-12-20-parser-cyclic-overlapping-any-slice-views-increment-1120.md`.
+- Added `TestNewPreservesOverlappingCyclicAnySliceViewsAcrossTokens` to the existing `parser/parser_test.go`; no new test file and no production change.
+- The regression verifies exact view lengths/capacities, both cycle edges closing onto cloned token views, shared overlap identity, caller-storage detachment, caller mutation isolation, and cross-view snapshot mutation visibility.
+- Test commit: `3fdcd3fb8d15a880ac7ebaef7e17271bcbe452b3`.
+- CI and executable test verification are pending; no gofmt, focused/full test, race, fuzz, coverage, or vet pass is claimed.
