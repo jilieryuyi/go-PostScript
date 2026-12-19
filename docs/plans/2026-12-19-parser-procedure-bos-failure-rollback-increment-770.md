@@ -7,11 +7,11 @@
 - [x] Assert every enclosing Procedure rolls the cursor back to the outermost Procedure opener, depth returns to zero, and repeated Parse returns the cached error identity.
 - [ ] Preserve Procedure executable semantics for successful parsing; no production change unless a defect is exposed.
 - [ ] Run gofmt, focused fuzz seeds/fuzzing, go test ./parser, go test ./..., race, and vet when a runnable environment is available; do not claim unexecuted checks passed.
-- [ ] Record Actions outcomes separately; CI failures do not block the next increment.
+- [x] Recorded Go CI and Runner Diagnostic failures for the implementation commit; both jobs expose no step details/logs through the available Actions response. CI failures do not block the next increment.
 
 ## Completion
 
 - Status: implemented; runtime verification pending.
 - Branch: main.
-- Runtime verification: pending; no local Go execution was available in this workflow.
+- Runtime verification: pending; no local Go execution was available in this workflow. Go CI and Runner Diagnostic both failed; job step details/logs were unavailable.
 - Implementation commit: `62617c074430633667655cfeea389e3b9815a29e`.
