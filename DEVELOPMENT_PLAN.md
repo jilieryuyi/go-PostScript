@@ -3047,3 +3047,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Runtime gofmt/tests remain unexecuted; no pass or coverage percentage is claimed.
 - CI runner startup failures do not block development; latest diagnostics recorded separately.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 874: shared deep BOS name resolution outcomes
+- [x] Archived and completed plan: `docs/plans/2026-12-19-parser-bos-shared-deep-name-resolution-outcomes-increment-874.md`.
+- [x] Added a three-level BOS graph where two parent paths expand the same nested array containing Type 3 and Type 6 references to index 55.
+- [x] Verified four independent depth-first Resolver calls for the shared occurrences.
+- [x] Covered successful empty-string hit, miss, and distinct later hit outcomes.
+- [x] Verified Type 3/Type 6 token kinds, payloads, and executable flags on both expanded paths.
+- [x] Kept coverage in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unexecuted; no pass or coverage percentage is claimed.
+- CI startup failure does not block development; runner diagnostics are recorded separately.
+- Implementation complete; runtime validation pending.
