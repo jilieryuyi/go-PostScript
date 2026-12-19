@@ -4582,3 +4582,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verify later BOS budget error/position, zero Resolver calls, nil Program, rollback, and cached error identity.
 - [x] No production changes and no new test file; test commit `4f8218f6af956eaa9fb5d32383b135348f68ba22`.
 - [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
+
+### 2026-12-20 — Increment 1117: Resolver mutation isolation across overlapping BOS tables
+- [x] Refresh main records, parser implementation, and adjacent clone/overlap/Resolver-mutation tests.
+- [x] Identify missing combined scenario: Resolver mutation of caller-owned record shared by overlapping BOS table views across separate tokens.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-resolver-mutation-overlapping-bos-snapshot-increment-1117.md`.
+- [x] Add `TestParserResolverMutationOfCallerOverlappingBOSTablesDoesNotChangeLaterSnapshot` to existing `parser/parser_test.go`.
+- [x] Verify detached snapshot preserves overlap identity and later BOS AST retains original value despite first Resolver mutating caller storage.
+- [x] No production changes and no new test file; test commit `652c64c78a9afcb90627c5de59bdbcc69e1afa84`.
+- [ ] Inspect CI jobs/logs and obtain actual test execution evidence; no unexecuted tests may be marked passed.
