@@ -6413,3 +6413,12 @@
 - 计划：`docs/plans/2026-12-19-atomic-token-prefix-parity-increment-707.md`。
 - 测试提交：`e9420714dd3e619d1e7af11bd5a57e363256c304`。
 - gofmt、Go tests、fuzz、race、vet、coverage 尚未执行，不宣称通过。
+
+
+## 2026-12-19 — Parser concurrent Parse cache audit increment 708
+
+- 对准备新增的 Parse 并发成功 / 失败缓存测试进行去重审查。
+- 确认 `parser/parser_test.go` 已有 `TestParseConcurrentCallsShareCachedResult` 与 `TestParseConcurrentCallsShareCachedFailure`，覆盖同一 Parser 并发调用时的 Program 指针身份、错误缓存身份及游标完成行为。
+- 为避免重复测试和继续扩大单一测试文件，取消本轮重复实现；未修改生产代码和测试代码。
+- 增量计划已归档：`docs/plans/2026-12-19-parser-concurrent-parse-cache-increment-708.md`。
+- 本轮未执行测试，不声明通过。
