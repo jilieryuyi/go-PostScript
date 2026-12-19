@@ -1834,3 +1834,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused parser/parser_test.go; no new test file or production change.
 - [ ] Run gofmt, focused test, go test ./parser, go test ./..., race, fuzz, vet, and coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
 - [ ] Review CI independently; runner failures do not block the next increment.
+
+
+### Increment 731 — unterminated composite boundary matrix
+
+- [x] Audited existing EOF tests: the mixed-nesting case covers Array-root unwind, while token-stream boundary cases cover empty composite openers.
+- [x] Added Array, Procedure, and Dictionary EOF cases after each parser has consumed a valid child.
+- [x] For each composite kind, test both explicit lexer EOF and a token stream with EOF removed.
+- [x] Assert the kind-specific diagnostic, exact EOF/end-of-stream position, outer cursor rollback, depth unwind, and cached error stability.
+- [x] Reuse parser/parser_test.go; no new test file and no production change.
+- [ ] Run gofmt, focused test, go test ./parser, go test ./..., race, fuzz, vet, and coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
+- [ ] Review CI independently; runner failures do not block the next increment.

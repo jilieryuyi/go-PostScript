@@ -18626,3 +18626,81 @@ func TestParseUnexpectedTopLevelClosingDelimiters(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseUnterminatedCompositeKindsReportTheirOwnBoundary verifies EOF
+// diagnostics for each composite parser after it has consumed a valid child.
+func TestParseUnterminatedCompositeKindsReportTheirOwnBoundary(t *testing.T) {
+	tests := []struct {
+		name        string
+		source      string
+		wantMessage string
+	}{
+		{
+			name:        "array",
+			source:      "[ 17",
+			wantMessage: "unterminated composite; expected ArrayEnd",
+		},
+		{
+			name:        "procedure",
+			source:      "{ 17",
+			wantMessage: "unterminated composite; expected ProcedureEnd",
+		},
+		{
+			name:        "dictionary",
+			source:      "<< /key 17",
+			wantMessage: "unterminated dictionary; expected >>",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokensWithEOF, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			if len(tokensWithEOF) < 2 || tokensWithEOF[len(tokensWithEOF)-1].Kind != lexer.EOF {
+				t.Fatalf("lexer output does not end with EOF: %#v", tokensWithEOF)
+			}
+			eof := tokensWithEOF[len(tokensWithEOF)-1]
+			cases := []struct {
+				name   string
+				tokens []lexer.Token
+				want   lexer.Position
+			}{
+				{name: "explicit EOF", tokens: tokensWithEOF, want: eof.Start},
+				{name: "missing EOF", tokens: tokensWithEOF[:len(tokensWithEOF)-1], want: tokensWithEOF[len(tokensWithEOF)-2].End},
+			}
+
+			for _, tc := range cases {
+				t.Run(tc.name, func(t *testing.T) {
+					p := New(tc.tokens)
+					program, firstErr := p.Parse()
+					if program != nil {
+						t.Fatalf("Parse() program = %#v, want nil", program)
+					}
+					syntaxErr, ok := firstErr.(*SyntaxError)
+					if !ok {
+						t.Fatalf("Parse() error = %T (%v), want *SyntaxError", firstErr, firstErr)
+					}
+					if syntaxErr.Message != tt.wantMessage {
+						t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+					}
+					if syntaxErr.Position != tc.want {
+						t.Errorf("error position = %+v, want composite boundary %+v", syntaxErr.Position, tc.want)
+					}
+					if p.pos != 0 || p.depth != 0 {
+						t.Errorf("state after EOF failure = cursor %d depth %d, want 0/0", p.pos, p.depth)
+					}
+					secondProgram, secondErr := p.Parse()
+					if secondProgram != nil || secondErr != firstErr {
+						t.Errorf("repeated Parse() = (%#v, %v), want nil and cached error %p", secondProgram, secondErr, firstErr)
+					}
+					if p.pos != 0 || p.depth != 0 {
+						t.Errorf("state after cached EOF failure = cursor %d depth %d, want 0/0", p.pos, p.depth)
+					}
+				})
+			}
+		})
+	}
+}
