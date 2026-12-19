@@ -5562,3 +5562,8 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - Go CI `50545815023` is Pending with zero jobs/artifacts; Runner Diagnostic `50544561171` is Queued with one unstarted job. No failed job can be rerun.
 - Local Go 1.23.2 is installed, but no checkout is available; clone attempt failed due to GitHub DNS resolution.
 - Tests, Race/Fuzz/Vet, and Lexer/Parser 100.0% coverage remain unverified; manual dispatch is required.
+
+## Increment 1176 — CI queue isolation
+- Go CI concurrency group changed to `go-postscript-ci-v2-${{ github.ref }}`; no validation step or gate changed.
+- New run `50546517568` has one queued `test` job; no runner steps, logs, or artifacts exist yet.
+- Old run `50545815023` remains Pending with zero jobs. Tests and coverage remain unverified.
