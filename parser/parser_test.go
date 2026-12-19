@@ -22665,3 +22665,105 @@ func FuzzParserSequentialCompositeDepthRecovery(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserNestedCompositeErrorRollback checks that nested syntax errors
+// unwind every enclosing composite without rewinding an earlier top-level node.
+func FuzzParserNestedCompositeErrorRollback(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{1, 0, 0, 0},
+		{7, 6, 3, 2, 1},
+		{255, 255, 255, 255, 255},
+		{4, 2, 1, 5, 9, 3},
+		{16, 31, 63, 127, 255},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		byteAt := func(index int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[index%len(input)]
+		}
+
+		maxDepth := int(byteAt(0)%8) + 1
+		depth := int(byteAt(1)%byte(maxDepth)) + 1
+		failureLevel := int(byteAt(2) % byte(depth))
+		prefixOperands := int(byteAt(3) % 4)
+		rotation := int(byteAt(4) % 3)
+		openKinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
+		closeKinds := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
+		openTexts := []string{"[", "{", "<<"}
+		closeTexts := []string{"]", "}", ">>"}
+
+		tokens := []lexer.Token{
+			{Kind: lexer.ArrayStart, Text: "[", Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.ArrayEnd, Text: "]", Start: lexer.Position{Offset: 2, Line: 1, Column: 2}},
+		}
+		failingRootIndex := len(tokens)
+		rootPosition := lexer.Position{Offset: 100, Line: 10, Column: 1}
+		for level := 0; level < depth; level++ {
+			kind := (rotation + level) % len(openKinds)
+			position := lexer.Position{Offset: 100 + level*20, Line: 10 + level, Column: 1 + level}
+			tokens = append(tokens, lexer.Token{
+				Kind: openKinds[kind], Text: openTexts[kind],
+				Start: position, End: position,
+			})
+			if level == failureLevel {
+				for operand := 0; operand < prefixOperands; operand++ {
+					operandPosition := lexer.Position{
+						Offset: 500 + operand*3, Line: 50 + operand, Column: 4,
+					}
+					tokens = append(tokens, lexer.Token{
+						Kind: lexer.Integer, Text: fmt.Sprintf("%d", operand+1),
+						Value: int64(operand + 1), Start: operandPosition, End: operandPosition,
+					})
+				}
+				expectedClosing := closeKinds[kind]
+				wrongClosing := closeKinds[(kind+1)%len(closeKinds)]
+				errorPosition := lexer.Position{Offset: 900, Line: 90, Column: 7}
+				tokens = append(tokens, lexer.Token{
+					Kind: wrongClosing, Text: closeTexts[(kind+1)%len(closeTexts)],
+					Start: errorPosition, End: errorPosition,
+				})
+				break
+			}
+		}
+		eof := lexer.Position{Offset: 1200, Line: 120, Column: 1}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF, Start: eof, End: eof})
+
+		p := NewWithMaxDepth(tokens, maxDepth)
+		program, err := p.Parse()
+		if program != nil {
+			t.Fatalf("Parse() returned partial Program %#v after nested delimiter mismatch", program)
+		}
+		syntaxErr, ok := err.(*SyntaxError)
+		if !ok {
+			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
+		}
+		errorPosition := lexer.Position{Offset: 900, Line: 90, Column: 7}
+		wrongClosing := closeKinds[(rotation+failureLevel+1)%len(closeKinds)]
+		wantMessage := "mismatched closing delimiter " + wrongClosing.String()
+		if syntaxErr.Message != wantMessage || syntaxErr.Position != errorPosition {
+			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, errorPosition)
+		}
+		if p.pos != failingRootIndex || p.depth != 0 {
+			t.Fatalf("parser state after nested error = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		}
+		again, repeatedErr := p.Parse()
+		if again != nil || repeatedErr != err {
+			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
+		}
+		if p.pos != failingRootIndex || p.depth != 0 {
+			t.Fatalf("parser state after cached nested error = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
+		}
+		if rootPosition.Offset != tokens[failingRootIndex].Start.Offset {
+			t.Fatalf("generated failing root position = %+v, token position = %+v", rootPosition, tokens[failingRootIndex].Start)
+		}
+	})
+}
