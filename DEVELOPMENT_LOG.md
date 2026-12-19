@@ -557,3 +557,12 @@
 - CI inspection pending.
 
 - CI follow-up: Go CI run `50533364826` (#3224) pending with no jobs. Runner Diagnostic `50533364842` (#2838) queued; job `155924661102` has no steps/log URL. No executable test output is available; focused/full tests, race, fuzz, coverage, and vet remain unverified.
+
+
+## 2026-12-20 — Increment 1118: Nested BOS references inside token payload graphs
+- Reviewed parser graph snapshot cloning and adjacent overlapping-table / Resolver mutation tests.
+- Identified a nested graph edge: a `BinaryObject.Value` `[]any` payload references a BOS sequence also used by a later top-level token.
+- Archived plan before implementation: `docs/plans/2026-12-20-parser-nested-bos-payload-graph-increment-1118.md`.
+- Added `TestParserResolverMutationOfNestedBOSPayloadDoesNotChangeLaterTokenSnapshot` to existing `parser/parser_test.go`; verifies nested sequence identity, detachment from caller storage, stable later AST value under Resolver mutation, and cached Program identity.
+- Test commit: `d46aba4654919de4f28c40341441f656fc20d127`. No production changes and no new test file.
+- CI inspection pending.
