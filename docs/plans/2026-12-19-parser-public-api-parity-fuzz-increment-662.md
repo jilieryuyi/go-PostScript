@@ -23,3 +23,5 @@
 - The target caps inputs at 512 bytes; compares public API results/errors with the explicit lexer/parser pipeline; validates AST shape and depth.
 - Test commit: `c2fc444bb73ca28bf5c7f71e4aa7a027a6cc3ced`.
 - Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
+
+- GitHub Actions: Go CI (run 2464) and Runner Diagnostic (run 2078) both concluded failure for test commit `c2fc444bb73ca28bf5c7f71e4aa7a027a6cc3ced`. Both job-log downloads returned 404; the cause is unconfirmed and no CI pass is claimed.
