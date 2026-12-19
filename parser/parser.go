@@ -117,7 +117,9 @@ func New(tokens []lexer.Token) *Parser {
 }
 
 // NewWithSystemNameResolver creates a parser that resolves encoded BOS system-name
-// references each time a shared object is materialized in the AST.
+// references each time a shared object is materialized in the AST. Resolver callbacks
+// may parse other Parser instances, but must not recursively call Parse on this same
+// Parser: Parse is single-flight, so same-instance recursive calls cannot complete.
 func NewWithSystemNameResolver(tokens []lexer.Token, resolver lexer.SystemNameResolver) *Parser {
 	p := NewWithMaxDepth(tokens, 256)
 	p.resolver = resolver
