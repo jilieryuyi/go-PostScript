@@ -19,7 +19,7 @@ Strengthen the Parser's validation-helper regression coverage without changing p
 
 - [x] Inspect current `main`, existing Parser validation code, and test-file organization.
 - [x] Confirm prior Go CI #3057 and Runner Diagnostic #2671 have not yielded usable logs or artifacts.
-- [ ] Add focused helper-contract tests to `parser/parser_test.go`.
+- [x] Add focused helper-contract tests to `parser/parser_test.go` in commit `61175f5da8ed541cb1fe30a59544c7746c5de581`.
 - [ ] Run focused Parser tests and full Go test suite on a runner; record exact outcomes.
 - [ ] Inspect Parser/Lexer coverage, race, fuzz, and vet results; fix confirmed issues.
 - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`.
