@@ -17,14 +17,14 @@ Add Parse-level integration coverage for multiple top-level BOS roots that share
 - No production change unless the integration test exposes a defect; do not add another test file.
 
 ## Acceptance
-- [ ] Plan archived before implementation.
-- [ ] Parse succeeds with two top-level roots sharing the same cyclic subgraph.
-- [ ] Each root contains the expected shared-subgraph shape and a finite cycle closure.
-- [ ] Resolver is called exactly twice, once per materialized copy.
-- [ ] Both resolved atom values are present in the AST.
-- [ ] Parser state ends at pos 2, depth 0.
-- [ ] Test remains in `parser/parser_test.go`.
-- [ ] Record CI and runtime validation honestly; CI failure does not block progress.
+- [x] Plan archived before implementation.
+- [x] Parse-level test asserts success with two top-level roots sharing the same cyclic subgraph.
+- [x] Each root is asserted to contain the shared-subgraph shape and a finite cycle closure.
+- [x] Resolver call count is asserted to be exactly twice, once per materialized copy.
+- [x] Both resolved atom values and executable-name token kinds are asserted in the AST.
+- [x] Parser state is asserted at pos 2, depth 0.
+- [x] Test remains in `parser/parser_test.go`; no additional test file.
+- [x] Push workflow lookup returned no runs; local Go runtime validation remains unavailable and no pass is claimed.
 
 ## Validation
 - Run gofmt, focused Parser test, `go test ./...`, race, vet, and coverage when a Go runtime is available.
