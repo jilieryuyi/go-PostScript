@@ -9459,14 +9459,14 @@ func TestLexBinaryObjectSequenceValidMixedObjectTypes(t *testing.T) {
 	} {
 		t.Run(encoding.name, func(t *testing.T) {
 			records := [][]byte{
-				bosObject(0, 0, 0, encoding.little),          // null
-				bosObject(1, 0, 42, encoding.little),         // integer
-				bosObject(2, 1, 6, encoding.little),          // fixed-point real: 3
+				bosObject(0, 0, 0, encoding.little),           // null
+				bosObject(1, 0, 42, encoding.little),          // integer
+				bosObject(2, 1, 6, encoding.little),           // fixed-point real: 3
 				bosObject(0x80|3, 0xffff, 7, encoding.little), // executable system name
-				bosObject(4, 0, 1, encoding.little),          // true
-				bosObject(5, 0, 0xffffffff, encoding.little), // empty string
-				bosObject(9, 0, 0xffffffff, encoding.little), // empty array
-				bosObject(10, 0, 0, encoding.little),         // mark
+				bosObject(4, 0, 1, encoding.little),           // true
+				bosObject(5, 0, 0xffffffff, encoding.little),  // empty string
+				bosObject(9, 0, 0xffffffff, encoding.little),  // empty array
+				bosObject(10, 0, 0, encoding.little),          // mark
 			}
 			payload := make([]byte, 0, len(records)*8)
 			for _, record := range records {
