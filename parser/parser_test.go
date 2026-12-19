@@ -21193,3 +21193,99 @@ func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
 		t.Fatalf("final parser state = pos %d depth %d, want %d/0 (EOF at %+v)", p.pos, p.depth, len(tokens), eofPosition)
 	}
 }
+
+
+// FuzzParserDictionaryBOSOperandsPreserveOrder generates dictionaries with
+// repeated BOS values, both direct and nested in arrays, and checks siblings.
+func FuzzParserDictionaryBOSOperandsPreserveOrder(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{0},
+		{1, 2, 3, 4},
+		{255, 0, 127, 128, 64},
+		{9, 9, 9, 9, 9, 9},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 32 {
+			input = input[:32]
+		}
+		var tokens []lexer.Token
+		offset := 0
+		appendToken := func(kind lexer.Kind, text string, value any) {
+			start := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+			offset += len(text) + 1
+			end := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+			tokens = append(tokens, lexer.Token{Kind: kind, Text: text, Value: value, Start: start, End: end})
+		}
+		appendToken(lexer.DictionaryStart, "<<", nil)
+		for i, selector := range input {
+			key := fmt.Sprintf("key_%d", i)
+			appendToken(lexer.LiteralName, "/"+key, key)
+			bos := &lexer.BinaryObjectSequence{
+				TopLevelCount: 1,
+				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(selector)}},
+			}
+			bosText := fmt.Sprintf("BOS_%d", i)
+			if selector&1 == 0 {
+				appendToken(lexer.BinaryObjectSequence, bosText, bos)
+				continue
+			}
+			appendToken(lexer.ArrayStart, "[", nil)
+			appendToken(lexer.BinaryObjectSequence, bosText, bos)
+			appendToken(lexer.Integer, fmt.Sprintf("%d", int64(selector)+100), int64(selector)+100)
+			appendToken(lexer.ArrayEnd, "]", nil)
+		}
+		appendToken(lexer.DictionaryEnd, ">>", nil)
+		eofPosition := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		appendToken(lexer.EOF, "", nil)
+
+		p := New(tokens)
+		program, err := p.Parse()
+		if err != nil {
+			t.Fatalf("Parse() rejected generated dictionary/BOS stream: %v", err)
+		}
+		if program == nil || len(program.Nodes) != 1 {
+			t.Fatalf("Program = %#v, want one dictionary root", program)
+		}
+		dict := program.Nodes[0]
+		if dict.Kind != DictionaryNode || len(dict.Children) != len(input)*2 {
+			t.Fatalf("dictionary has kind %v and %d operands, want DictionaryNode/%d", dict.Kind, len(dict.Children), len(input)*2)
+		}
+		for i, selector := range input {
+			keyNode, valueNode := dict.Children[i*2], dict.Children[i*2+1]
+			wantKey := fmt.Sprintf("key_%d", i)
+			if keyNode.Token.Kind != lexer.LiteralName || keyNode.Token.Value != wantKey {
+				t.Fatalf("operand %d key = %#v, want literal name %q", i, keyNode.Token, wantKey)
+			}
+			if selector&1 == 0 {
+				if valueNode.Kind != ArrayNode || !valueNode.Executable || len(valueNode.Children) != 1 {
+					t.Fatalf("operand %d direct BOS value = %#v, want executable one-child array", i, valueNode)
+				}
+				if valueNode.Children[0].Token.Kind != lexer.Integer || valueNode.Children[0].Token.Value != int64(selector) {
+					t.Fatalf("operand %d BOS child = %#v, want integer %d", i, valueNode.Children[0], selector)
+				}
+				continue
+			}
+			if valueNode.Kind != ArrayNode || valueNode.Executable || len(valueNode.Children) != 2 {
+				t.Fatalf("operand %d nested array = %#v, want literal array with two children", i, valueNode)
+			}
+			bosNode := valueNode.Children[0]
+			if bosNode.Kind != ArrayNode || !bosNode.Executable || len(bosNode.Children) != 1 {
+				t.Fatalf("operand %d nested BOS = %#v, want executable one-child array", i, bosNode)
+			}
+			if bosNode.Children[0].Token.Kind != lexer.Integer || bosNode.Children[0].Token.Value != int64(selector) {
+				t.Fatalf("operand %d nested BOS child = %#v, want integer %d", i, bosNode.Children[0], selector)
+			}
+			tail := valueNode.Children[1]
+			wantTail := int64(selector) + 100
+			if tail.Token.Kind != lexer.Integer || tail.Token.Value != wantTail {
+				t.Fatalf("operand %d trailing array sibling = %#v, want integer %d", i, tail, wantTail)
+			}
+		}
+		if p.pos != len(tokens) || p.depth != 0 {
+			t.Fatalf("final parser state = pos %d depth %d, want %d/0 (EOF at %+v)", p.pos, p.depth, len(tokens), eofPosition)
+		}
+	})
+}
