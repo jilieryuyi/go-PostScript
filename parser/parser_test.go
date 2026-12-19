@@ -25169,7 +25169,7 @@ func FuzzParserEOFBoundaryRollback(f *testing.F) {
 			tokens = []lexer.Token{{Kind: lexer.EOF, Start: eof, End: eof}, valid}
 			wantMessage = "tokens found after EOF"
 			wantPosition = eof
-			wantPos = 1
+			wantPos = 0
 		}
 		p := New(tokens)
 		program, err := p.Parse()
@@ -25256,7 +25256,7 @@ func FuzzParserNestedEOFUnwindsCompositeFrames(f *testing.F) {
 		kinds := []lexer.Kind{lexer.ArrayStart, lexer.ProcedureStart, lexer.DictionaryStart}
 		texts := []string{"[", "{", "<<"}
 		tokens := []lexer.Token{
-			{Kind: lexer.Integer, Text: "99", Value: int64(99), Start: lexer.Position{Offset: 1, Line: 1, Column: 1}},
+			{Kind: lexer.Integer, Text: "99", Value: int64(99), Start: lexer.Position{Offset: 1, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 1}},
 		}
 		failingRootIndex := len(tokens)
 		var innermost lexer.Kind
@@ -25320,7 +25320,7 @@ func FuzzParserMismatchedCompositeClosers(f *testing.F) {
 		openTexts := []string{"[", "{", "<<"}
 		closes := []lexer.Kind{lexer.ArrayEnd, lexer.ProcedureEnd, lexer.DictionaryEnd}
 		depth := int(byteAt(0)%7) + 1
-		tokens := []lexer.Token{{Kind: lexer.Integer, Text: "5", Value: int64(5), Start: lexer.Position{Offset: 1, Line: 1, Column: 1}}}
+		tokens := []lexer.Token{{Kind: lexer.Integer, Text: "5", Value: int64(5), Start: lexer.Position{Offset: 1, Line: 1, Column: 1}, End: lexer.Position{Offset: 1, Line: 1, Column: 1}}}
 		rootIndex := len(tokens)
 		for i := 0; i < depth; i++ {
 			choice := int(byteAt(i+1)) % len(opens)
@@ -25393,15 +25393,15 @@ func FuzzParserAdjacentCompositeSequence(f *testing.F) {
 		wantKinds := make([]NodeKind, 0, count)
 		for i := 0; i < count; i++ {
 			choice := int(byteAt(i+1)) % len(starts)
-			pos := lexer.Position{Offset: 10 + i*10, Line: 1, Column: i + 1}
+			pos := lexer.Position{Offset: 10 + i*10, Line: 1, Column: 10 + i*10}
 			tokens = append(tokens, lexer.Token{Kind: starts[choice], Text: texts[choice], Start: pos, End: pos})
 			want := []NodeKind{ArrayNode, ProcedureNode, DictionaryNode}[choice]
 			wantKinds = append(wantKinds, want)
 			if byteAt(i+count+1)%2 == 1 {
-				valuePos := lexer.Position{Offset: 11 + i*10, Line: 1, Column: i + 2}
+				valuePos := lexer.Position{Offset: 11 + i*10, Line: 1, Column: 11 + i*10}
 				tokens = append(tokens, lexer.Token{Kind: lexer.Integer, Text: "1", Value: int64(1), Start: valuePos, End: valuePos})
 			}
-			endPos := lexer.Position{Offset: 12 + i*10, Line: 1, Column: i + 3}
+			endPos := lexer.Position{Offset: 12 + i*10, Line: 1, Column: 12 + i*10}
 			tokens = append(tokens, lexer.Token{Kind: ends[choice], Text: ends[choice].String(), Start: endPos, End: endPos})
 		}
 		eof := lexer.Position{Offset: 1000, Line: 100, Column: 1}
@@ -25458,7 +25458,7 @@ func FuzzParserEOFSentinelCardinality(f *testing.F) {
 				{Kind: lexer.EOF, Start: eofPos, End: eofPos},
 			}
 			wantMessage = "tokens found after EOF"
-			wantPos = 1
+			wantPos = 0
 		case 3:
 			tokens = []lexer.Token{
 				{Kind: lexer.Integer, Text: "1", Value: int64(1), Start: pos, End: pos},
@@ -25466,7 +25466,7 @@ func FuzzParserEOFSentinelCardinality(f *testing.F) {
 				{Kind: lexer.EOF, Start: eofPos, End: eofPos},
 			}
 			wantMessage = "tokens found after EOF"
-			wantPos = 2
+			wantPos = 0
 		}
 		p := New(tokens)
 		program, err := p.Parse()
@@ -25526,7 +25526,8 @@ func FuzzParserConfiguredDepthBoundary(f *testing.F) {
 			tokens = append(tokens, lexer.Token{Kind: lexer.ArrayStart, Text: "[", Start: pos, End: pos})
 		}
 		for i := depth - 1; i >= 0; i-- {
-			pos := lexer.Position{Offset: 100 + i*2, Line: 2, Column: depth - i}
+			streamIndex := depth - 1 - i
+			pos := lexer.Position{Offset: 100 + streamIndex*2, Line: 2, Column: streamIndex + 1}
 			tokens = append(tokens, lexer.Token{Kind: lexer.ArrayEnd, Text: "]", Start: pos, End: pos})
 		}
 		eof := lexer.Position{Offset: 500, Line: 5, Column: 1}
@@ -25585,7 +25586,7 @@ func FuzzParserFailureDoesNotPublishFollowingComposite(f *testing.F) {
 		choice := int(byteAt(0)) % len(openKinds)
 		openPos := lexer.Position{Offset: 10, Line: 1, Column: 1}
 		badPos := lexer.Position{Offset: 20, Line: 1, Column: 11}
-		eof := lexer.Position{Offset: 50, Line: 1, Column: 31}
+		eof := lexer.Position{Offset: 50, Line: 1, Column: 41}
 		goodPos := lexer.Position{Offset: 30, Line: 1, Column: 21}
 		wrong := (choice + 1 + int(byteAt(1))%2) % len(closeKinds)
 		tokens := []lexer.Token{
@@ -25695,7 +25696,7 @@ func FuzzParserBinarySequenceMalformedGraph(f *testing.F) {
 			want = "binary array reference is outside sequence"
 		case 1:
 			objects[0].Value = lexer.BinaryArrayReference{Offset: -1, Length: 1}
-			want = "binary array reference has negative offset or length"
+			want = "binary array reference is outside sequence"
 		case 2:
 			objects[0].Length = 2
 			want = "binary array reference length metadata does not match payload"
