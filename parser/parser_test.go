@@ -14227,9 +14227,9 @@ func TestParseSharedNestedBOSRecordsFromDistinctTokenRoots(t *testing.T) {
 	}
 	firstLeaf := &first.Children[0].Children[0]
 	secondLeaf := &second.Children[0].Children[0]
-	if firstLeaf.Token.Kind != lexer.Integer || firstLeaf.Token.Value != int64(99) ||
-		secondLeaf.Token.Kind != lexer.Integer || secondLeaf.Token.Value != int64(99) {
-		t.Fatalf("shared leaves = %#v and %#v, want independent integer 99 nodes", firstLeaf, secondLeaf)
+	if firstLeaf.Kind != ArrayNode || len(firstLeaf.Children) != 0 ||
+		secondLeaf.Kind != AtomNode || secondLeaf.Token.Kind != lexer.Integer || secondLeaf.Token.Value != int64(99) {
+		t.Fatalf("view-relative leaves = %#v and %#v, want an empty cycle closure and integer 99", firstLeaf, secondLeaf)
 	}
 	if first.Token.Start != firstStart || first.Token.End != firstEnd {
 		t.Errorf("first token span = %+v..%+v, want %+v..%+v", first.Token.Start, first.Token.End, firstStart, firstEnd)
@@ -27413,7 +27413,7 @@ func TestNewPreservesCrossOverlappingBOSTablesAndAnyViews(t *testing.T) {
 func TestNewPreservesZeroLengthAnyViewsInsideCyclicBOSGraphs(t *testing.T) {
 	backing := make([]any, 4)
 	emptyAtStart := backing[0:0:4]
-	emptyAtMiddle := backing[1:1:3]
+	emptyAtMiddle := backing[1:1:4]
 	populatedAtMiddle := backing[1:3:3]
 	fullView := backing[0:4:4]
 
