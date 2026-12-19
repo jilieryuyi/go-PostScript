@@ -5896,3 +5896,10 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 - [x] No new test files.
 - [ ] Fresh CI #3304 result pending; remaining Lexer/VM runtime failures need re-evaluation.
 - Status: first remediation committed; validation pending.
+
+
+## Increment 1212 — concrete CI test defects
+- [x] Parser transitive byte-view overlap test now compares full-capacity reslices, preventing its out-of-range panic.
+- [x] VM bottom-index assertion now uses `At(0)` for the first pushed value.
+- [x] No new test files; changes remain in module-consolidated test files.
+- [ ] Fresh CI validation pending; remaining failures are open.
