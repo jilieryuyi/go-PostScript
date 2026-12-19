@@ -12263,3 +12263,123 @@ func FuzzParseSourcePublicAPIParity(f *testing.F) {
 		}
 	})
 }
+
+
+func FuzzParseSourceWithSystemNameResolverParity(f *testing.F) {
+	f.Add([]byte{3, 1, 0, 0, 0, 1, 6, 1, 0, 0, 0, 2})
+	f.Add([]byte{3, 0, 0, 0, 0, 3, 6, 0, 0, 0, 0, 4})
+	// Index 10 is deliberately unresolved by the deterministic resolver.
+	f.Add([]byte{3, 1, 0, 0, 0, 10})
+	f.Add([]byte{})
+	f.Add([]byte{6, 1, 0xff, 0xff, 0xff, 0xff})
+
+	f.Fuzz(func(t *testing.T, input []byte) {
+		// Six input bytes describe one BOS system-name record. Keep the
+		// generated sequence small and its 16-bit BOS byte length bounded.
+		if len(input) > 24*6 {
+			input = input[:24*6]
+		}
+		count := len(input) / 6
+		payload := make([]byte, 0, count*8)
+		indices := make([]uint32, 0, count)
+		kinds := make([]byte, 0, count)
+		executable := make([]bool, 0, count)
+		for i := 0; i < count; i++ {
+			recordInput := input[i*6 : i*6+6]
+			kind := byte(3)
+			if recordInput[0]&1 != 0 {
+				kind = 6
+			}
+			isExecutable := recordInput[1]&1 != 0
+			if kind == 3 && isExecutable {
+				kind |= 0x80
+			}
+			index := binary.BigEndian.Uint32(recordInput[2:6])
+			record := bosParserObject(kind, 0xffff, index, false)
+			payload = append(payload, record...)
+			indices = append(indices, index)
+			kinds = append(kinds, kind&0x7f)
+			executable = append(executable, isExecutable)
+		}
+
+		totalLength := 4 + len(payload)
+		source := []byte{128, byte(count), byte(totalLength >> 8), byte(totalLength)}
+		source = append(source, payload...)
+
+		newResolver := func() (lexer.SystemNameResolver, *[]uint32) {
+			calls := make([]uint32, 0, count)
+			resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+				calls = append(calls, index)
+				if index%11 == 10 {
+					return "", false
+				}
+				return fmt.Sprintf("sys_%08x", index), true
+			})
+			return resolver, &calls
+		}
+
+		publicResolver, publicCalls := newResolver()
+		publicProgram, publicErr := ParseSourceWithSystemNameResolver(source, publicResolver)
+
+		pipelineResolver, pipelineCalls := newResolver()
+		tokens, lexErr := lexer.NewWithSystemNameResolver(source, pipelineResolver).All()
+		if lexErr != nil {
+			if publicProgram != nil {
+				t.Fatalf("public API returned partial program after resolver error: %#v", publicProgram)
+			}
+			if !reflect.DeepEqual(publicErr, lexErr) {
+				t.Fatalf("public API resolver error = %#v, lexer error = %#v", publicErr, lexErr)
+			}
+			if !reflect.DeepEqual(*publicCalls, *pipelineCalls) {
+				t.Fatalf("resolver calls differ: public=%v pipeline=%v", *publicCalls, *pipelineCalls)
+			}
+			return
+		}
+
+		pipelineProgram, pipelineErr := New(tokens).Parse()
+		if !reflect.DeepEqual(publicErr, pipelineErr) {
+			t.Fatalf("public API error = %#v, explicit pipeline error = %#v", publicErr, pipelineErr)
+		}
+		if !reflect.DeepEqual(*publicCalls, *pipelineCalls) {
+			t.Fatalf("resolver calls differ: public=%v pipeline=%v", *publicCalls, *pipelineCalls)
+		}
+		if pipelineErr != nil {
+			if publicProgram != nil {
+				t.Fatalf("public API returned partial program after parser error: %#v", publicProgram)
+			}
+			return
+		}
+		if publicProgram == nil || pipelineProgram == nil {
+			t.Fatalf("successful resolver parse returned nil program: public=%#v pipeline=%#v", publicProgram, pipelineProgram)
+		}
+		if !reflect.DeepEqual(publicProgram, pipelineProgram) {
+			t.Fatalf("resolver public API AST differs from explicit pipeline:\npublic:   %#v\npipeline: %#v", publicProgram, pipelineProgram)
+		}
+		if len(publicProgram.Nodes) != 1 || publicProgram.Nodes[0].Kind != ArrayNode {
+			t.Fatalf("resolved BOS root = %#v, want one array node", publicProgram.Nodes)
+		}
+		children := publicProgram.Nodes[0].Children
+		if len(children) != count {
+			t.Fatalf("resolved BOS child count = %d, want %d", len(children), count)
+		}
+		for i, child := range children {
+			wantValue := fmt.Sprintf("sys_%08x", indices[i])
+			switch kinds[i] {
+			case 3:
+				wantKind := lexer.LiteralName
+				if executable[i] {
+					wantKind = lexer.Name
+				}
+				if child.Token.Kind != wantKind || child.Token.Value != wantValue || child.Executable != executable[i] {
+					t.Fatalf("Type 3 child %d = %#v executable=%t, want %s %q executable=%t", i, child.Token, child.Executable, wantKind, wantValue, executable[i])
+				}
+			case 6:
+				if child.Token.Kind != lexer.ImmediatelyEvaluatedName || child.Token.Value != wantValue || child.Executable {
+					t.Fatalf("Type 6 child %d = %#v executable=%t, want immediately evaluated %q", i, child.Token, child.Executable, wantValue)
+				}
+			default:
+				t.Fatalf("unexpected generated BOS object kind %d", kinds[i])
+			}
+		}
+	})
+}
