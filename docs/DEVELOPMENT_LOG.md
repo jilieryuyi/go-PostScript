@@ -7524,3 +7524,8 @@ CI logs for `e8fc228` exposed incorrect line positions after Form Feed and a mis
 #### Increment 967 validation correction
 
 Reviewing the committed test revealed that its Go byte-slice literal represented a literal backslash followed by `f`, not Form Feed. Corrected the fixture to the actual `\f` escape in commit `cfa8350`. The prior CI run for `9c61d68` completed with full-suite and Lexer/Parser coverage-gate failures; the corrected commit's CI is pending. This correction is tracked explicitly rather than treating the initial assertion as valid coverage.
+
+
+### Increment 968 — Lexer statement-coverage closure
+
+CI coverage artifact identified four uncovered Lexer blocks. Removed the redundant homogeneous-array payload read error check after its exact bounds precondition, extracted a testable hexadecimal payload helper and covered both valid and malformed inputs, removed the impossible ASCII85 partial-consumption check for a successful flush decode with a sufficiently sized destination, and covered advancement on EOF. All tests remain grouped in `lexer/lexer_test.go`; no new test file was created. Commits: `fb15e7f`, `5d86e71`, `d3085a0`. Fresh CI must confirm the coverage gate; no 100% claim yet. Plan: `docs/plans/2026-12-19-lexer-coverage-closure-increment-968.md`.
