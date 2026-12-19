@@ -8449,3 +8449,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Corrected zero-length array reference success assertions to include the BOS wrapper and its empty nested array.
 - [x] Corrected the non-positive default-depth diagnostic expectation.
 - [ ] CI #3038 / Runner Diagnostic #2652 pending; full suite/race/fuzz/Vet still not verified.
+
+### Increment 987 — CI queue policy
+
+- [x] Identified `cancel-in-progress: true` in `.github/workflows/ci.yml` as a mechanism that cancels in-progress validation when a newer main commit enters the same concurrency group.
+- [x] Changed the setting to `cancel-in-progress: false` so main-branch CI runs queue rather than pre-empt one another.
+- [x] Archived the incremental plan.
+- [ ] Verify the newly triggered Go CI run completes its test, coverage, race, fuzz, and Vet steps; no result is available yet.
+- [ ] Continue Parser preflight performance analysis using a completed CI baseline.
+- Plan: docs/plans/2026-12-19-ci-queue-policy-increment-987.md; implementation commit abca635.
