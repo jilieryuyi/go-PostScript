@@ -2,19 +2,19 @@
 
 Date: 2026-12-19
 Branch: main
-Status: In progress
+Status: Completed — implementation committed; execution validation pending
 
 ## Objective
 Strengthen the existing arbitrary-token-stream fuzz target with parser state convergence checks. EOF boundary layouts already have dedicated coverage, so this increment avoids duplicating those cases.
 
 ## Work
 - [x] Archive this incremental plan before implementation.
-- [ ] Extend existing FuzzParserArbitraryTokenStreams.
-- [ ] On successful Parse(), assert the cursor consumed the complete token slice including EOF.
-- [ ] On both successful and failed Parse(), assert composite depth has unwound to zero.
+- [x] Extended existing FuzzParserArbitraryTokenStreams.
+- [x] Successful Parse() must consume the complete token slice including EOF.
+- [x] Both successful and failed Parse() must unwind composite depth to zero.
 - [ ] Retain existing cache identity and repeated-call state stability assertions.
-- [ ] Update development plan, status, and log.
-- [ ] Execute gofmt and Go tests/fuzz/race/vet only if an execution environment is available; report observed status only.
+- [x] Updated development plan, status, and log.
+- [ ] gofmt and Go tests/fuzz/race/vet were not executed in this environment; no pass is claimed.
 
 ## Constraints
 - Reuse parser/parser_test.go and the existing fuzz target.
