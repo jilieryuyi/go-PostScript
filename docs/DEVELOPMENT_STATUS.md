@@ -7609,3 +7609,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Plan: `docs/plans/2026-12-19-parser-first-of-consecutive-extra-closers-increment-932.md`.
 
 - [x] Go CI #2826 and Runner Diagnostic #2440 for Increment 932 both failed; jobs exposed `steps=null` and `logs_url=null`, so root cause is unknown. CI failure did not block development.
+
+
+## 2026-12-19 — Increment 933: nested first-mismatch precedence and rollback
+
+- [x] Added `TestParseNestedFirstMismatchedCloserWinsAndRollsBack` to `parser/parser_test.go`.
+- [x] Covered three nested mismatch shapes: ArrayEnd and ProcedureEnd while Dictionary is innermost, and DictionaryEnd while Procedure is innermost; trailing closers follow each first mismatch.
+- [x] Asserted exact diagnostic and position, nil partial Program, full cursor/depth rollback, and cached error stability.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim is made.
+- [ ] CI status has not yet been verified for test commit `f2af246fc7c9888f2342afb5783d75a412ccf994`.
+- Plan: `docs/plans/2026-12-19-parser-nested-first-mismatch-rollback-increment-933.md`.
