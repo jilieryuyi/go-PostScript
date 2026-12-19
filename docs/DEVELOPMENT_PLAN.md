@@ -6299,3 +6299,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Full test suite and 100% lexer/parser coverage remain failing/unverified; do not claim success.
 - [x] CI confirmed formatting passes on commit `a96fe43db5d6b7ef528eb9fda49ac79be3abf4b3`; test/coverage failures remain. Lexer coverage was 99.4%, Parser coverage 0.0% at the earlier run due parser test build failures.
 - [ ] Latest repair commit `7a368da8a04861a3e7fb67d7d5e6883f224dedb8` awaits final CI validation (Go CI #2857, Runner Diagnostic #2471).
+
+
+### Increment 936 — VM uint64 execution-budget boundary
+
+- [x] Archived `docs/plans/2026-12-19-vm-execution-budget-uint64-boundary-increment-936.md` before implementation.
+- [x] Added `TestExecutionContextBudgetUint64MaximumBoundary` to existing `vm/vm_test.go`.
+- [x] Positioned the context at MaxUint64-1 and verified the final permitted Tick reaches MaxUint64 without wrapping.
+- [x] Verified RemainingBudget reaches zero and repeated rejected ticks preserve the saturated counter.
+- [x] Tests remain grouped in the existing VM test file; no production change and no new test file.
+- [ ] Local gofmt, focused VM tests, full tests, race, vet, and coverage not executed; no pass/coverage claim.
+- [ ] CI status for test commit `a721445ea3c7044315b2f86460cd2ca711b89ce4` pending.
+- Test commit: `a721445ea3c7044315b2f86460cd2ca711b89ce4`.
