@@ -3440,3 +3440,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Added Parser regression coverage in the existing test file.
 - [ ] CI pending for `5bad7d9` / `43bd6fb`.
 - Plan: `docs/plans/2026-12-19-parser-crlf-coordinate-validation-increment-954.md`.
+
+
+## 2026-12-19 — Increment 955
+
+- [x] Corrected Parser token-stream fuzz spans, coordinate order, EOF cursor expectations, and negative reference diagnostic.
+- [ ] CI pending for `87b7acd`.
+- Plan: `docs/plans/2026-12-19-parser-token-stream-fuzz-contracts-increment-955.md`.
