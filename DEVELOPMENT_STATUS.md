@@ -1142,5 +1142,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Seeded all four BOS encodings with normal and extended headers, plus malformed/truncated inputs.
 - [x] Tests remain centralized in `lexer/lexer_test.go`; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, and coverage have not been executed; no pass is claimed.
-- CI lookup for test commit `a52d58da48add926bd99051a325d4811ee1bc80d` currently returns no push workflow runs.
+- GitHub Actions ran for test commit `a52d58da48add926bd99051a325d4811ee1bc80d`: Go CI (run 2461) and Runner Diagnostic (run 2075) both concluded failure. Job-log retrieval returned 404, so the failure cause could not be confirmed; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-public-api-fuzz-parity-increment-660.md`.
