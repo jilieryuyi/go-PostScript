@@ -13114,3 +13114,78 @@ func TestExecuteDeferredIntegrityFailureRollsBackDictionaryEntries(t *testing.T)
 		t.Fatal("context stack identities changed during interpreter reuse")
 	}
 }
+
+// TestExecuteDeferredExecutionStackIntegrityFailureRollsBackDictionaryEntries
+// covers a deferred integrity error when only the execution-stack pointer is
+// replaced after the original dictionary stack has been mutated.
+func TestExecuteDeferredExecutionStackIntegrityFailureRollsBackDictionaryEntries(t *testing.T) {
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-515-replace-execution-stack-final", func(context *ExecutionContext) error {
+		if _, err := context.DictionaryStack.Pop(); err != nil {
+			return err
+		}
+		replacement, err := NewExecutionStack(8)
+		if err != nil {
+			return err
+		}
+		context.ExecutionStack = replacement
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(8, 4, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalOperands := context.OperandStack
+	originalDictionaries := context.DictionaryStack
+	originalExecution := context.ExecutionStack
+	interpreterExecution := interpreter.ExecutionStack
+	entrySnapshot := append([]*object.Dictionary(nil), originalDictionaries.values...)
+	systemDictionary, userDictionary := context.SystemDictionary, context.UserDictionary
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-515-replace-execution-stack-final"},
+	}})
+	if err == nil || err.Error() != "vm: operator replaced an execution context stack" {
+		t.Fatalf("Execute error = %v, want deferred stack-integrity error", err)
+	}
+	if context.OperandStack != originalOperands || context.DictionaryStack != originalDictionaries {
+		t.Fatal("unchanged operand/dictionary stack pointers were not preserved")
+	}
+	if context.ExecutionStack != originalExecution {
+		t.Fatal("previous execution-stack pointer was not restored")
+	}
+	if interpreter.ExecutionStack != interpreterExecution || interpreterExecution.Len() != 0 {
+		t.Fatal("interpreter execution stack identity or cleanup changed")
+	}
+	if !reflect.DeepEqual(originalDictionaries.values, entrySnapshot) {
+		t.Fatalf("dictionary entries after deferred integrity failure = %#v, want %#v", originalDictionaries.values, entrySnapshot)
+	}
+	if context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
+		t.Fatal("permanent dictionary metadata changed")
+	}
+	if current, err := originalDictionaries.Current(); err != nil || current != userDictionary {
+		t.Fatalf("Current after rollback = %p, %v; want userdict %p", current, err, userDictionary)
+	}
+	if found, ok, err := originalDictionaries.Find(object.Object{Kind: object.LiteralNameKind, Value: "def"}); err != nil || !ok || found != systemDictionary {
+		t.Fatalf("Find system operator after rollback = %p, found=%v err=%v; want systemdict %p", found, ok, err, systemDictionary)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(515)},
+	}}); err != nil {
+		t.Fatalf("reuse interpreter after deferred execution-stack integrity failure: %v", err)
+	}
+	if got, err := originalOperands.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(515) {
+		t.Fatalf("reused interpreter result = %#v, %v; want 515", got, err)
+	}
+	if context.OperandStack != originalOperands || context.DictionaryStack != originalDictionaries || context.ExecutionStack != originalExecution {
+		t.Fatal("context stack identities changed during interpreter reuse")
+	}
+}
