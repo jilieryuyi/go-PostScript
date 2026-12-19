@@ -39796,3 +39796,97 @@ func TestParserResolverMutationOfCallerOverlappingNestedPayloadViewsDoesNotChang
 		t.Fatalf("Resolver calls after cached Parse = %d, want 1", resolverCalls)
 	}
 }
+
+
+// TestNewPreservesTransitiveOverlappingByteViewsAcrossTokenAndBOSRoots verifies
+// that pairwise-overlapping byte views are merged transitively into one detached
+// snapshot region even when the first and last views do not overlap directly.
+func TestNewPreservesTransitiveOverlappingByteViewsAcrossTokenAndBOSRoots(t *testing.T) {
+	backing := []byte("abcdefgh")
+	first := backing[0:1:4]
+	middle := backing[2:3:6]
+	last := backing[4:5:8]
+	sequence := &lexer.BinaryObjectSequenceData{
+		TopLevelCount: 1,
+		Objects:       []lexer.BinaryObject{{Type: 5, Value: middle}},
+	}
+
+	p := New([]lexer.Token{
+		{Kind: lexer.String, Value: first},
+		{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		{Kind: lexer.String, Value: last},
+		{Kind: lexer.EOF},
+	})
+	firstSnapshot, ok := p.tokens[0].Value.([]byte)
+	if !ok {
+		t.Fatalf("first snapshot type = %T, want []byte", p.tokens[0].Value)
+	}
+	sequenceSnapshot, ok := p.tokens[1].Value.(*lexer.BinaryObjectSequenceData)
+	if !ok || sequenceSnapshot == nil {
+		t.Fatalf("BOS snapshot = %#v, want non-nil sequence", p.tokens[1].Value)
+	}
+	middleSnapshot, ok := sequenceSnapshot.Objects[0].Value.([]byte)
+	if !ok {
+		t.Fatalf("middle BOS payload type = %T, want []byte", sequenceSnapshot.Objects[0].Value)
+	}
+	lastSnapshot, ok := p.tokens[2].Value.([]byte)
+	if !ok {
+		t.Fatalf("last snapshot type = %T, want []byte", p.tokens[2].Value)
+	}
+	for name, view := range map[string][]byte{
+		"first": firstSnapshot, "middle": middleSnapshot, "last": lastSnapshot,
+	} {
+		if len(view) != 1 || cap(view) != 4 {
+			t.Errorf("%s snapshot len/cap = %d/%d, want 1/4", name, len(view), cap(view))
+		}
+	}
+	if &firstSnapshot[2] != &middleSnapshot[0] {
+		t.Fatal("first and middle snapshots lost their overlap")
+	}
+	if &middleSnapshot[2] != &lastSnapshot[0] {
+		t.Fatal("middle and last snapshots lost their overlap")
+	}
+	if &firstSnapshot[0] == &lastSnapshot[0] {
+		t.Fatal("first and last views unexpectedly share a directly overlapping start")
+	}
+	if &firstSnapshot[0] == &backing[0] ||
+		&middleSnapshot[0] == &backing[2] ||
+		&lastSnapshot[0] == &backing[4] {
+		t.Fatal("transitively overlapping snapshots still alias caller storage")
+	}
+	if got := string(firstSnapshot[:cap(firstSnapshot)]); got != "abcd" {
+		t.Fatalf("first full-capacity snapshot = %q, want abcd", got)
+	}
+	if got := string(middleSnapshot[:cap(middleSnapshot)]); got != "cdef" {
+		t.Fatalf("middle full-capacity snapshot = %q, want cdef", got)
+	}
+	if got := string(lastSnapshot[:cap(lastSnapshot)]); got != "efgh" {
+		t.Fatalf("last full-capacity snapshot = %q, want efgh", got)
+	}
+
+	copy(backing, "WXYZ1234")
+	if got := string(firstSnapshot[:cap(firstSnapshot)]); got != "abcd" {
+		t.Fatalf("caller mutation leaked into first snapshot: %q", got)
+	}
+	if got := string(middleSnapshot[:cap(middleSnapshot)]); got != "cdef" {
+		t.Fatalf("caller mutation leaked into middle snapshot: %q", got)
+	}
+	if got := string(lastSnapshot[:cap(lastSnapshot)]); got != "efgh" {
+		t.Fatalf("caller mutation leaked into last snapshot: %q", got)
+	}
+
+	middleSnapshot[2] = 'X'
+	if firstSnapshot[2] != 'c' {
+		t.Fatalf("middle mutation changed non-overlapping first byte: %q", firstSnapshot[2])
+	}
+	if lastSnapshot[0] != 'X' {
+		t.Fatalf("middle mutation not visible through last overlap: %q", lastSnapshot[0])
+	}
+	middleSnapshot[0] = 'Y'
+	if firstSnapshot[2] != 'Y' {
+		t.Fatalf("middle mutation not visible through first overlap: %q", firstSnapshot[2])
+	}
+	if backing[2] != 'Y' || backing[4] != '1' {
+		t.Fatalf("snapshot mutation escaped into caller backing: %q", backing)
+	}
+}
