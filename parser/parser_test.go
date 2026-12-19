@@ -25019,3 +25019,140 @@ func FuzzParserBOSGraphCloneRootPermutationInvariance(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzParserOverlappingBOSObjectViewsPreserveCrossCycles checks partially
+// overlapping object-table views that contain cross-sequence cycles and
+// aliased []any/byte payloads, independent of token discovery order.
+func FuzzParserOverlappingBOSObjectViewsPreserveCrossCycles(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{0},
+		{1, 2, 3, 4},
+		{4, 3, 2, 1},
+		{255, 0, 128, 64, 32},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, input []byte) {
+		if len(input) > 24 {
+			input = input[:24]
+		}
+		byteAt := func(i int) byte {
+			if len(input) == 0 {
+				return 0
+			}
+			return input[i%len(input)]
+		}
+		// Both views overlap at backing indexes 2 and 3. Their capacities
+		// extend through the same backing array, exposing its capacity tail.
+		backing := make([]lexer.BinaryObject, 6)
+		first := &lexer.BinaryObjectSequence{TokenType: 128, Tag: uint32(byteAt(0)), Objects: backing[0:4:6]}
+		second := &lexer.BinaryObjectSequence{TokenType: 129, Tag: uint32(byteAt(1)), Objects: backing[2:5:6]}
+		payload := []byte{byteAt(2), byteAt(3), byteAt(4), byteAt(5), byteAt(6), byteAt(7), byteAt(8), byteAt(9)}
+		byteViewA := payload[0:5:8]
+		byteViewB := payload[2:7:8]
+		sharedAny := []any{first, second, byteViewA}
+		backing[0] = lexer.BinaryObject{Type: 1, Value: second}
+		backing[1] = lexer.BinaryObject{Type: 1, Value: sharedAny}
+		backing[2] = lexer.BinaryObject{Type: 1, Value: byteViewA}
+		backing[3] = lexer.BinaryObject{Type: 1, Value: byteViewB}
+		backing[4] = lexer.BinaryObject{Type: 1, Value: first}
+		backing[5] = lexer.BinaryObject{Type: 1, Value: sharedAny}
+
+		roots := []lexer.Token{
+			{Kind: lexer.Null, Value: first},
+			{Kind: lexer.Boolean, Value: second},
+		}
+		tokens := make([]lexer.Token, len(roots))
+		if byteAt(10)&1 == 0 {
+			tokens[0], tokens[1] = roots[0], roots[1]
+		} else {
+			tokens[0], tokens[1] = roots[1], roots[0]
+		}
+
+		verify := func(label string, parser *Parser) (*lexer.BinaryObjectSequence, *lexer.BinaryObjectSequence, []any, []byte, []byte) {
+			t.Helper()
+			var cloneFirst, cloneSecond *lexer.BinaryObjectSequence
+			for _, token := range parser.tokens {
+				switch token.Kind {
+				case lexer.Null:
+					cloneFirst, _ = token.Value.(*lexer.BinaryObjectSequence)
+				case lexer.Boolean:
+					cloneSecond, _ = token.Value.(*lexer.BinaryObjectSequence)
+				}
+			}
+			if cloneFirst == nil || cloneSecond == nil {
+				t.Fatalf("%s: missing cloned BOS roots", label)
+			}
+			if cloneFirst == first || cloneSecond == second || cloneFirst == cloneSecond {
+				t.Fatalf("%s: clone roots alias source or each other", label)
+			}
+			if len(cloneFirst.Objects) != 4 || cap(cloneFirst.Objects) != 6 ||
+				len(cloneSecond.Objects) != 3 || cap(cloneSecond.Objects) != 4 {
+				t.Fatalf("%s: cloned view shapes = %d/%d and %d/%d, want 4/6 and 3/4",
+					label, len(cloneFirst.Objects), cap(cloneFirst.Objects),
+					len(cloneSecond.Objects), cap(cloneSecond.Objects))
+			}
+			if &cloneFirst.Objects[2] != &cloneSecond.Objects[0] ||
+				&cloneFirst.Objects[3] != &cloneSecond.Objects[1] {
+				t.Fatalf("%s: overlapping object-table views lost shared backing identity", label)
+			}
+			if cloneFirst.Objects[0].Value != cloneSecond ||
+				cloneSecond.Objects[2].Value != cloneFirst {
+				t.Fatalf("%s: cross-sequence cycle edges were not preserved", label)
+			}
+			anyFromFirst, ok := cloneFirst.Objects[1].Value.([]any)
+			if !ok || len(anyFromFirst) != 3 ||
+				anyFromFirst[0] != cloneFirst || anyFromFirst[1] != cloneSecond {
+				t.Fatalf("%s: shared []any graph = %#v", label, cloneFirst.Objects[1].Value)
+			}
+			anyFromCapacityTail := cloneSecond.Objects[:cap(cloneSecond.Objects)][3].Value
+			anyFromTail, ok := anyFromCapacityTail.([]any)
+			if !ok || len(anyFromTail) != 3 ||
+				reflect.ValueOf(anyFromTail).Pointer() != reflect.ValueOf(anyFromFirst).Pointer() {
+				t.Fatalf("%s: capacity-tail []any alias was not preserved", label)
+			}
+			clonedByteA, okA := cloneFirst.Objects[2].Value.([]byte)
+			clonedByteB, okB := cloneFirst.Objects[3].Value.([]byte)
+			if !okA || !okB || len(clonedByteA) != 5 || len(clonedByteB) != 5 ||
+				cap(clonedByteA) != 8 || cap(clonedByteB) != 6 ||
+				clonedByteA[2] != clonedByteB[0] {
+				t.Fatalf("%s: overlapping byte views = %#v / %#v", label, clonedByteA, clonedByteB)
+			}
+			if clonedByteA[0] != payload[0] || clonedByteB[0] != payload[2] {
+				t.Fatalf("%s: byte payload contents changed during clone", label)
+			}
+			return cloneFirst, cloneSecond, anyFromFirst, clonedByteA, clonedByteB
+		}
+
+		firstParser := New(tokens)
+		cloneA, cloneB, clonedAny, cloneBytesA, cloneBytesB := verify("first snapshot", firstParser)
+		secondParser := New(tokens)
+		otherA, otherB, otherAny, otherBytesA, otherBytesB := verify("second snapshot", secondParser)
+		if cloneA == otherA || cloneB == otherB ||
+			reflect.ValueOf(clonedAny).Pointer() == reflect.ValueOf(otherAny).Pointer() ||
+			reflect.ValueOf(cloneBytesA).Pointer() == reflect.ValueOf(otherBytesA).Pointer() {
+			t.Fatal("separate Parser instances share cloned storage")
+		}
+
+		cloneBytesA[2] ^= 0xff
+		if cloneBytesB[0] != cloneBytesA[2] {
+			t.Fatal("overlapping byte view mutation did not propagate within snapshot")
+		}
+		if otherBytesA[2] != payload[2] || otherBytesB[0] != payload[2] ||
+			byteViewA[2] != payload[2] {
+			t.Fatal("byte view mutation leaked to source or another Parser")
+		}
+		cloneA.Objects[2].Value = "snapshot-local"
+		if cloneB.Objects[0].Value != "snapshot-local" ||
+			otherA.Objects[2].Value == "snapshot-local" ||
+			backing[2].Value == "snapshot-local" {
+			t.Fatal("overlapping object-table mutation did not remain snapshot-local")
+		}
+		clonedAny[0] = nil
+		if otherAny[0] != otherA || sharedAny[0] != first {
+			t.Fatal("shared []any mutation leaked across graph snapshots")
+		}
+	})
+}
