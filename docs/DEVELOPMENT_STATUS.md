@@ -6225,6 +6225,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Existing store-capacity, where-overflow, and load-failure tests reused; no duplicate tests.
 - [x] No production changes or additional test files.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [ ] CI runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) were queued at last check.
+- [ ] CI runs 50419882499 (Go CI) and 50419882509 (Runner Diagnostic) both failed; jobs exposed empty step lists and root cause is unavailable.
 - Plan: docs/plans/2026-12-19-dictionary-put-capacity-atomicity-increment-534.md.
 - Test commit: ec878ded66dbcb1077a515ab747f7c2782e0b3f7.
