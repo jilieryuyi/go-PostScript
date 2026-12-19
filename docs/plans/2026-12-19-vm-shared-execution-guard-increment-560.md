@@ -9,4 +9,4 @@
 - [x] Add regression coverage for callbacks replacing both stacks and attempting nested execution before outer integrity validation.
 - [x] Keep tests grouped in existing `vm/vm_test.go`.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...`; not executed through the current GitHub connection.
-- [ ] Record CI outcome.
+- [x] Record CI outcome: Go CI `50427083702` and Runner Diagnostic `50427083691` failed; job records have no steps or log URLs. No actionable test output is available; root cause remains undetermined.
