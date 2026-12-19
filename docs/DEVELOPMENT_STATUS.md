@@ -6698,3 +6698,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] CI lookup for test commit `6d53d1291a5f24825778fb7993281791c727def6` returned no push workflow runs or status checks.
 - Plan: `docs/plans/2026-12-19-bos-declared-size-boundaries-increment-646.md`.
 - Test commit: `6d53d1291a5f24825778fb7993281791c727def6`.
+
+
+## Increment 647 — BOS offset arithmetic and integer-boundary validation
+- [x] Added `TestLexBinaryObjectSequenceMaximumOffsetAndLengthGuards` covering maximum uint32 name/string offsets, maximum positive signed name length, maximum uint16 string/array lengths, and maximum aligned array offset.
+- [x] Covered four BOS encodings with normal and extended headers: 24 malformed-input combinations.
+- [x] Verified diagnostic category, LexError Position at BOS start, and cursor recovery at complete header boundary.
+- [x] Added exact end-exclusive character-data boundary acceptance tests for name and string records across all four encodings.
+- [x] Tests grouped in `lexer/lexer_test.go`; no production code or new test files.
+- [ ] Local gofmt, `go test ./lexer`, and `go test ./...` not executed; no test pass is claimed.
+- [x] CI Runner Diagnostic run `50441115093`, job `155637363042`, failed with no step details/log URL; root cause unknown. Combined status returned no checks.
+- Plan: `docs/plans/2026-12-19-bos-offset-arithmetic-guards-increment-647.md`.
+- Test commit: `2607c946449f1488e78661fcc5d93a1404a4c22e`.
