@@ -10423,3 +10423,99 @@ func nativeFloat32Bytes(value float32) []byte {
 	return out
 }
 
+func TestLexBOSObjectExecutableAttributeMatrix(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-endian", tokenType: 128},
+		{name: "little-endian", tokenType: 129, little: true},
+		{name: "big-endian-native-real", tokenType: 130},
+		{name: "little-endian-native-real", tokenType: 131, little: true},
+	}
+	objectTypes := []byte{0, 1, 2, 3, 4, 5, 6, 9, 10}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			var payload []byte
+			type expectedObject struct {
+				kind      byte
+				executable bool
+				value     any
+			}
+			var expected []expectedObject
+
+			for _, objectType := range objectTypes {
+				for _, executable := range []bool{false, true} {
+					var length uint16
+					var raw uint32
+					var want any
+					switch objectType {
+					case 0, 10:
+						want = nil
+					case 1:
+						raw, want = 42, int64(42)
+					case 2:
+						length, raw, want = 1, 6, float64(3)
+					case 3:
+						length, raw = 0xffff, 7
+						want = EncodedSystemName{Index: 7, Literal: !executable}
+					case 4:
+						raw, want = 1, true
+					case 5:
+						raw, want = 0xffffffff, ""
+					case 6:
+						length, raw = 0xffff, 7
+						want = EncodedSystemName{Index: 7, Literal: false}
+					case 9:
+						length, raw = 0, 0xffffffff
+						want = BinaryArrayReference{}
+					}
+
+					record := bosObject(objectType, length, raw, encoding.little)
+					if executable {
+						record[0] |= 0x80
+					}
+					if len(expected) == 0 {
+						record[1] = 0xfa // The first record's tag is independent of attribute bits.
+					}
+					payload = append(payload, record...)
+					expected = append(expected, expectedObject{
+						kind: objectType, executable: executable, value: want,
+					})
+				}
+			}
+
+			source := bosNormal(encoding.tokenType, byte(len(expected)), payload, encoding.little)
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("decode object attribute matrix: %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+			}
+			seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+			if !ok {
+				t.Fatalf("BOS value type = %T, want *BinaryObjectSequence", tokens[0].Value)
+			}
+			if seq.TopLevelCount != len(expected) || len(seq.Objects) != len(expected) {
+				t.Fatalf("BOS counts = top-level %d, records %d; want %d", seq.TopLevelCount, len(seq.Objects), len(expected))
+			}
+			if seq.Tag != 0xfa {
+				t.Fatalf("BOS tag = %#x, want 0xfa", seq.Tag)
+			}
+			for i, want := range expected {
+				got := seq.Objects[i]
+				if got.Type != want.kind || got.Executable != want.executable {
+					t.Errorf("object %d attributes = type %d executable %t; want type %d executable %t",
+						i, got.Type, got.Executable, want.kind, want.executable)
+				}
+				if !reflect.DeepEqual(got.Value, want.value) {
+					t.Errorf("object %d value = %#v, want %#v", i, got.Value, want.value)
+				}
+			}
+		})
+	}
+}
+
