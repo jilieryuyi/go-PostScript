@@ -4842,3 +4842,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - 测试提交：`6ccde8705604ad2fb10efcfeecc2d45370c3407e`。
 
 - CI snapshot for test commit `6ccde8705604ad2fb10efcfeecc2d45370c3407e`: Go CI run `50537007758` is pending with no jobs reported; Runner Diagnostic run `50537007807` is queued with job `155936069025` queued and not started. Prior Go CI run `50536823338` for Increment 1136 completed as cancelled. No source test result is available; runner queue/cancellation is not evidence of a test failure or pass.
+
+
+## Increment 1138 — Multiple nested BOS cycles through transitive capacity-tail regions
+- **状态：回归测试已提交；执行验证与 CI 待完成**
+- [x] 先归档增量计划：`docs/plans/2026-12-20-parser-multiple-nested-bos-cycle-increment-1138.md`。
+- [x] 在既有 `parser/parser_test.go` 增加 `TestNewPreservesMultipleNestedBOSCyclesAcrossTransitiveCapacityTails`，没有新增测试文件。
+- [x] 构造两个不同的嵌套 BOS，均指向同一个 `[]any` 容器；容器再回指两个 BOS，并持有共享字节载荷，形成跨类型循环图。
+- [x] 将两个嵌套 BOS 分别放入 A/B/C 传递重叠对象表的容量尾部和可见区域，并先从容器 Token 根发现图。
+- [x] 验证两个 BOS 身份独立且跨引用一致、循环边、共享字节别名、表重叠和调用方隔离。
+- [x] 修正测试中的切片接口身份比较，使用反射指针比较，避免对不可比较的 `[]any` 接口值直接比较。
+- [x] 无生产代码修改；测试仍集中在 Parser 测试文件。
+- [ ] gofmt、定向测试和 `go test ./...` 尚未取得执行结果，不标记通过。
+- [ ] 检查本增量 CI / Runner Diagnostic。
+- 测试提交：`aaf3d80f46367d7854858c193a4cd855a3b80c33`；比较修正：`881db0b54011fc7486dffcd50a848f596c32424e`。

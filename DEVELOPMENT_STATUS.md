@@ -5211,3 +5211,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 测试提交：`6ccde8705604ad2fb10efcfeecc2d45370c3407e`。
 
 - CI snapshot for test commit `6ccde8705604ad2fb10efcfeecc2d45370c3407e`: Go CI run `50537007758` is pending with no jobs reported; Runner Diagnostic run `50537007807` is queued with job `155936069025` queued and not started. Prior Go CI run `50536823338` for Increment 1136 completed as cancelled. No source test result is available; runner queue/cancellation is not evidence of a test failure or pass.
+
+
+## Increment 1138 — 多个嵌套 BOS 循环与传递容量尾部
+- **状态：回归测试已提交；运行验证与 CI 待完成**
+- [x] 计划先行归档，增量计划编号 1138。
+- [x] 在 `parser/parser_test.go` 增加多个嵌套 BOS 循环图测试。
+- [x] 覆盖两个独立 BOS、共享 `[]any` 循环容器、共享字节载荷、A-B/B-C 表重叠及容量尾部发现。
+- [x] 覆盖混合 Token 根顺序和调用方图修改后的快照隔离。
+- [x] 修正不可比较接口值的切片身份断言；无生产代码修改，无新测试文件。
+- [ ] gofmt、定向测试和全量测试未取得执行结果，不标记通过。
+- [ ] CI / Runner Diagnostic 待检查。
+- 测试提交：`aaf3d80f46367d7854858c193a4cd855a3b80c33`；修正提交：`881db0b54011fc7486dffcd50a848f596c32424e`。

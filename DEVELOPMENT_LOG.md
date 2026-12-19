@@ -759,3 +759,13 @@
 - Formatting and test execution remain unverified pending an available runner.
 
 - CI snapshot for test commit `6ccde8705604ad2fb10efcfeecc2d45370c3407e`: Go CI run `50537007758` is pending with no jobs reported; Runner Diagnostic run `50537007807` is queued with job `155936069025` queued and not started. Prior Go CI run `50536823338` for Increment 1136 completed as cancelled. No source test result is available; runner queue/cancellation is not evidence of a test failure or pass.
+
+
+## 2026-12-20 — Increment 1138: Multiple nested BOS cycles through transitive capacity tails
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-multiple-nested-bos-cycle-increment-1138.md`.
+- Added `TestNewPreservesMultipleNestedBOSCyclesAcrossTransitiveCapacityTails` to existing `parser/parser_test.go`; no new test file.
+- The graph contains two distinct nested BOS nodes pointing to one shared `[]any` container; that container points back to both BOS nodes and shares a byte payload. The nested nodes are discovered through distinct capacity-tail slots in a transitive A-B-C table overlap.
+- Assertions cover distinct node identity, mutual cycle edges, shared byte aliases, table overlap, root order, and caller isolation.
+- A follow-up commit corrected slice identity assertions to use reflect slice pointers instead of comparing non-comparable interface values.
+- No production changes. Test commits: `aaf3d80f46367d7854858c193a4cd855a3b80c33`, `881db0b54011fc7486dffcd50a848f596c32424e`.
+- Formatting and test execution remain unverified pending runner availability.
