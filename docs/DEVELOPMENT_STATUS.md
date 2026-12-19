@@ -7632,3 +7632,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused tests, full test suite, race, vet, fuzz, and coverage remain unexecuted; no pass/coverage claim is made.
 - [ ] CI status not yet checked.
 - Plan: `docs/plans/2026-12-19-lexer-binary-sequence-name-and-escape-fixes-increment-934.md`.
+
+
+## 2026-12-19 — Increment 934: lexer compile repairs and CI follow-up
+
+- [x] Renamed decoded payload type to `BinaryObjectSequenceData`, preserving the `BinaryObjectSequence` token kind; updated lexer/parser references.
+- [x] Corrected malformed lexer whitespace rune/string escapes.
+- [x] Fixed CI-discovered parser composite-literal commas, negative-to-unsigned test constants, `Token.Type` references, and duplicate test function name.
+- [x] No new test files.
+- [ ] Local gofmt/tests/race/vet/fuzz/coverage remain unexecuted; no pass or coverage claim.
+- [x] Go CI #2835 / Runner Diagnostic #2453 identified initial compile blockers and 0.0% coverage due to package build failure.
+- [ ] Go CI #2840 still fails `Check Go formatting` and skips tests; Runner Diagnostic #2454 was in progress at last poll. Need retrieve formatting file list and final Runner result.
+- Plan: `docs/plans/2026-12-19-lexer-binary-sequence-name-and-escape-fixes-increment-934.md`.
