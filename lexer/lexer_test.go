@@ -11613,3 +11613,71 @@ func FuzzLexerAdvanceOpaqueCRLFBoundarySplits(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzLexerBinaryTokenTruncationAndBounds exercises every binary token
+// introducer against every prefix of an arbitrary payload. Truncation must
+// return a positioned LexError rather than panic or produce an invalid span.
+func FuzzLexerBinaryTokenTruncationAndBounds(f *testing.F) {
+	f.Add([]byte{})
+	f.Add([]byte{0})
+	f.Add([]byte{0, 0, 0, 0, 0, 0, 0, 0})
+	f.Add([]byte{0xff, 0xff, 0xff, 0xff, '\r', '\n', 0x80, 0x9f})
+	f.Add([]byte("PostScript binary payload"))
+
+	f.Fuzz(func(t *testing.T, payload []byte) {
+		if len(payload) > 256 {
+			payload = payload[:256]
+		}
+		for introducer := 128; introducer <= 159; introducer++ {
+			for prefixLength := 0; prefixLength <= len(payload); prefixLength++ {
+				source := make([]byte, 1+prefixLength)
+				source[0] = byte(introducer)
+				copy(source[1:], payload[:prefixLength])
+
+				lexer := New(source)
+				token, err := lexer.Next()
+				if lexer.off < 0 || lexer.off > len(source) {
+					t.Fatalf("introducer 0x%02x prefix %d: lexer offset %d outside [0,%d]",
+						introducer, prefixLength, lexer.off, len(source))
+				}
+				if lexer.line < 1 || lexer.col < 1 {
+					t.Fatalf("introducer 0x%02x prefix %d: invalid lexer position %d:%d",
+						introducer, prefixLength, lexer.line, lexer.col)
+				}
+
+				if err != nil {
+					lexErr, ok := err.(*LexError)
+					if !ok {
+						t.Fatalf("introducer 0x%02x prefix %d: error type %T, want *LexError",
+							introducer, prefixLength, err)
+					}
+					if lexErr.Position.Offset < 0 || lexErr.Position.Offset > len(source) ||
+						lexErr.Position.Line < 1 || lexErr.Position.Column < 1 {
+						t.Fatalf("introducer 0x%02x prefix %d: invalid error position %+v",
+							introducer, prefixLength, lexErr.Position)
+					}
+					continue
+				}
+
+				if token.Start.Offset != 0 || token.Start.Line != 1 || token.Start.Column != 1 {
+					t.Fatalf("introducer 0x%02x prefix %d: token start %+v, want source origin",
+						introducer, prefixLength, token.Start)
+				}
+				if token.End.Offset < token.Start.Offset || token.End.Offset != lexer.off ||
+					token.End.Offset > len(source) {
+					t.Fatalf("introducer 0x%02x prefix %d: invalid token span [%+v,%+v), lexer offset %d",
+						introducer, prefixLength, token.Start, token.End, lexer.off)
+				}
+				if token.End.Line < token.Start.Line || token.End.Column < 1 {
+					t.Fatalf("introducer 0x%02x prefix %d: invalid token end %+v",
+						introducer, prefixLength, token.End)
+				}
+				if token.Text != string(source[:token.End.Offset]) {
+					t.Fatalf("introducer 0x%02x prefix %d: token text does not match consumed source",
+						introducer, prefixLength)
+				}
+			}
+		}
+	})
+}
