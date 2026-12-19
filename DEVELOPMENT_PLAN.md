@@ -3068,3 +3068,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Kept tests in `parser/parser_test.go`; no new test file.
 - [ ] Runtime gofmt/tests remain unexecuted; no pass or coverage percentage is claimed.
 - Implementation complete; runtime validation pending. CI startup failure does not block development.
+
+### 2026-12-19 — Increment 876: multiple BOS sequences inside one Procedure
+- [x] Archived the incremental plan before implementation: `docs/plans/2026-12-19-parser-bos-multiple-procedure-sequences-increment-876.md`.
+- [x] Extended the existing `TestParseSourceBOSInsideProcedurePreservesSiblingOrder` in `parser/parser_test.go`; no new test function or file.
+- [x] Covered two independent BOS arrays separated by an ordinary literal-name operand inside one Procedure.
+- [x] Asserted Resolver order `[71, 72, 73, 74]`, distinct ordered BOS array children, surrounding siblings, and Type 3/Type 6 execution semantics.
+- [ ] Runtime gofmt, focused Parser tests, and `go test ./...` remain unexecuted through the GitHub-only editing connection; no passing result is claimed.
+- CI outcome pending; CI failures do not block independent development.
+- Implementation/source assertions complete; runtime validation pending.
