@@ -4357,3 +4357,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524840049
 - Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524839986
 - 源码静态核对：两个 nil receiver 测试函数各保留一份；此项不等同于 Go 编译/测试通过。
+
+
+## Increment 1077 — Parser SyntaxError duplicate test cleanup
+- **状态：冗余测试已删除；CI 测试待实际执行**
+- 源码审查发现原有 `TestNilSyntaxErrorErrorMethodIsSafe` 已覆盖 nil `*SyntaxError` 的 `Error()` 分支，与增量 1075 新增测试断言完全相同。
+- [x] 删除冗余的 `TestSyntaxErrorNilReceiver`，保留原有测试。
+- [x] 修正增量 1075 计划记录，避免重复计算覆盖成果。
+- 代码提交：`d54d7ac6b5b265a3008b7235c7dccaa69d1760f6`。
+- [ ] 尚无本轮代码提交的测试执行结果，不标记通过。
