@@ -14600,6 +14600,49 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 
 // TestPushProcedureScopeCommitsBodyAndMarkerAtomically verifies scope
 // scheduling performs one capacity-checked batch and preserves execution order.
+// TestExecProcedureExpansionCapacityBoundary verifies exec preserves its
+// procedure operand on overflow and schedules source order at exact capacity.
+func TestExecProcedureExpansionCapacityBoundary(t *testing.T) {
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}}
+
+	t.Run("overflow preserves procedure operand", func(t *testing.T) {
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		execution, err := NewExecutionStack(1)
+		if err != nil { t.Fatal(err) }
+		context.ExecutionStack = execution
+		if err := context.OperandStack.Push(procedure); err != nil { t.Fatal(err) }
+		if err := NewStandardOperatorRegistry().Execute("exec", context); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("exec error = %v, want ErrStackOverflow", err)
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || got.Kind != procedure.Kind || len(got.Children) != len(procedure.Children) {
+			t.Fatalf("procedure operand after failed exec = %#v, %v; want original procedure", got, err)
+		}
+		if execution.Len() != 0 { t.Fatalf("execution stack after failed exec = %d, want 0", execution.Len()) }
+	})
+
+	t.Run("exact capacity preserves source order", func(t *testing.T) {
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		execution, err := NewExecutionStack(2)
+		if err != nil { t.Fatal(err) }
+		context.ExecutionStack = execution
+		if err := context.OperandStack.Push(procedure); err != nil { t.Fatal(err) }
+		if err := NewStandardOperatorRegistry().Execute("exec", context); err != nil { t.Fatalf("exec at exact capacity: %v", err) }
+		if context.OperandStack.Len() != 0 { t.Fatalf("successful exec left %d operands", context.OperandStack.Len()) }
+		for _, want := range []int64{41, 42} {
+			got, err := execution.Pop()
+			if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+				t.Fatalf("scheduled object = %#v, %v; want %d", got, err, want)
+			}
+		}
+		if execution.Len() != 0 { t.Fatalf("execution stack has %d pending objects", execution.Len()) }
+	})
+}
 func TestPushProcedureScopeCommitsBodyAndMarkerAtomically(t *testing.T) {
 	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(31)},

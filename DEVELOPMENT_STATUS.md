@@ -275,3 +275,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no passing result claimed.
 - [ ] CI result pending.
 - Plan: `docs/plans/2026-12-19-vm-procedure-scope-single-allocation-increment-549.md`.
+
+## Increment 550 — exec procedure capacity regression
+- [x] Added `exec` overflow and exact-capacity procedure scheduling regressions.
+- [x] Failed expansion preserves the procedure operand and leaves execution stack empty; exact capacity preserves source order.
+- [ ] Local gofmt and Go tests not executed; no passing result claimed.
+- [ ] CI result pending.
+- Plan: `docs/plans/2026-12-19-vm-exec-procedure-capacity-regression-increment-550.md`.
