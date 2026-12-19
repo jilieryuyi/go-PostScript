@@ -2684,6 +2684,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Covers empty arrays, procedures, dictionaries, mixed nesting, and empty dictionary values while preserving key/value order.
 - [x] Covers EOF in nested array, procedure, and dictionary contexts, including CRLF; asserts exact message and EOF byte/line/column.
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
-- [x] Checked push workflow runs for test commit `a2f8335`; no runs were returned.
+- [x] Go CI #2669 and Runner Diagnostic #2283 failed for test commit `a2f8335`; both jobs exposed no steps and no logs URL, so no test assertion failure can be confirmed.
 - Implementation complete; runtime validation pending.
 
