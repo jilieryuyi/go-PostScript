@@ -3540,3 +3540,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] BOS graph Length metadata and wrapper AST assertions corrected.
 - [ ] CI pending for latest code commit `6297380`.
 - Remaining: CRLF split-boundary source-coordinate handling; Lexer/Parser coverage gaps.
+
+
+## 2026-12-19 — Increment 954
+
+- [x] CRLF split-boundary source-coordinate handling and regression test implemented.
+- [ ] CI pending for latest code commits.
