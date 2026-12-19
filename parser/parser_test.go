@@ -19223,7 +19223,6 @@ func TestCompositeDiagnosticsTrackMixedNewlineSourcePositions(t *testing.T) {
 			for i := range tokens {
 				if tokens[i].Kind == lexer.ArrayEnd {
 					illegal = &tokens[i]
-					break
 				}
 			}
 			if illegal == nil {
@@ -20200,10 +20199,10 @@ func TestParseDiscardsPartialProgramAfterCompositePrefixFailure(t *testing.T) {
 		name   string
 		source string
 	}{
-		{name: "array prefix", source: "[1 2] @"},
-		{name: "procedure prefix", source: "{ 1 2 } @"},
-		{name: "dictionary prefix", source: "<< /key [1] >> @"},
-		{name: "mixed composite prefix", source: "[{<< /key 1 >>}] 23 @"},
+		{name: "array prefix", source: "[1 2] \x01"},
+		{name: "procedure prefix", source: "{ 1 2 } \x01"},
+		{name: "dictionary prefix", source: "<< /key [1] >> \x01"},
+		{name: "mixed composite prefix", source: "[{<< /key 1 >>}] 23 \x01"},
 	}
 
 	for _, tt := range tests {
@@ -22437,8 +22436,11 @@ func TestParseNestedDictionariesPreserveMultipleBOSOperands(t *testing.T) {
 	offset := 0
 	appendToken := func(kind lexer.Kind, text string, value any) lexer.Token {
 		start := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
-		offset += len(text) + 1
-		end := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		end := start
+		if kind != lexer.EOF {
+			offset += len(text) + 1
+			end = lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		}
 		token := lexer.Token{Kind: kind, Text: text, Value: value, Start: start, End: end}
 		tokens = append(tokens, token)
 		return token
@@ -29736,7 +29738,7 @@ func TestParseCachesTopLevelBOSFailureAfterMultipleRoots(t *testing.T) {
 		{Kind: lexer.EOF, Start: lexer.Position{Offset: 23, Line: 4, Column: 2}, End: lexer.Position{Offset: 23, Line: 4, Column: 2}},
 	}
 	p := New(tokens)
-	failingRootIndex := 2 // integer 5 and literal name /ready precede the BOS root.
+	failingRootIndex := 0 // complete-token preflight rejects missing EOF before consuming roots.
 
 	program, parseErr := p.Parse()
 	if program != nil {
@@ -29755,8 +29757,8 @@ func TestParseCachesTopLevelBOSFailureAfterMultipleRoots(t *testing.T) {
 	if p.pos != failingRootIndex || p.depth != 0 {
 		t.Fatalf("parser state after top-level BOS failure = pos %d depth %d, want %d/0", p.pos, p.depth, failingRootIndex)
 	}
-	if current, ok := p.current(); !ok || current.Kind != lexer.BinaryObjectSequence {
-		t.Fatalf("current token after failure = %#v, ok=%v; want failing BOS root", current, ok)
+	if current, ok := p.current(); !ok || current.Kind != lexer.Integer {
+		t.Fatalf("current token after preflight failure = %#v, ok=%v; want first unconsumed token", current, ok)
 	}
 
 	again, repeatedErr := p.Parse()
@@ -29804,8 +29806,8 @@ func TestParseCachesMissingEOFAfterValidBOS(t *testing.T) {
 	if again != nil || repeatedErr != parseErr {
 		t.Fatalf("repeated Parse() = (%#v, %v), want nil Program and identical cached error %v", again, repeatedErr, parseErr)
 	}
-	if p.pos != 1 || p.depth != 0 {
-		t.Fatalf("parser state after cached missing-EOF error = pos %d depth %d, want 1/0", p.pos, p.depth)
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("parser state after cached missing-EOF error = pos %d depth %d, want 0/0", p.pos, p.depth)
 	}
 }
 
