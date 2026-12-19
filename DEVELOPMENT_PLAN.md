@@ -4254,7 +4254,7 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect existing shared-DAG, multi-root, cycle-closure, exact-boundary, and path-state regression coverage.
 - [x] Identify missing transactional invariant: failed materialization currently leaves its caller-supplied node counter advanced although no root Node is returned.
 - [x] Archive the incremental plan before source/test changes.
-- [ ] Make one root materialization transactional for the node counter: preserve entry value on any error, retain successful counts.
+- [x] Make one root materialization transactional for the node counter: preserve entry value on any error, retain successful counts.
 - [x] Add regression coverage for nested failure after partial expansion; assert node counter and caller path map restoration.
 - [x] Verify a subsequent valid root can reuse the same counter and path state.
 - [x] Keep tests grouped in parser/parser_test.go; no new test file.
