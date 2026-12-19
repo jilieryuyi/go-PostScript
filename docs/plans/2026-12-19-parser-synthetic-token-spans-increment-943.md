@@ -18,9 +18,9 @@ Go CI #2881/#2882 logs still show:
 
 - [x] Inspect CI logs and locate deterministic fixture construction defects.
 - [x] Archive plan before implementation.
-- [ ] Fix EOF helper span.
-- [ ] Fix close-token source offsets in composite-depth fuzz test.
-- [ ] Update plan/status/log and inspect CI for latest main.
+- [x] Fix the shared dictionary/BOS fuzz appendToken helper so EOF is zero-width and does not advance the source offset.
+- [x] Assign increasing source offsets to closing delimiters in actual token-stream order.
+- [x] Normalize nine additional malformed synthetic EOF fixtures in the existing Parser test file; latest CI #2885/#2886 queued or running.
 
 ## Acceptance
 
