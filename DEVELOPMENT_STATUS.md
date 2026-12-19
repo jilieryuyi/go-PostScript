@@ -4422,3 +4422,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 测试集中在 `parser/parser_test.go`，未新增测试文件、未修改生产代码。
 - 测试提交：`e515f7b5c3a1ff8701a3cadd90098b81542b0286`。
 - [ ] 尚未取得实际 Go 测试执行日志，不标记通过。
+
+
+## Increment 1082 — Source Metadata 与 Payload 错误优先级
+- **状态：回归测试已提交；CI 执行结果待确认**
+- [x] 新增 `TestParseSourceMetadataErrorsPrecedeAtomPayloadErrors`。
+- [x] 覆盖负 Source Span、Start 坐标不完整、End 坐标不完整三种冲突场景，均同时携带非法 Integer Payload。
+- [x] 验证元数据错误优先、错误位置准确、Resolver 调用为 0、Parser 状态不变、重复 Parse 使用缓存错误。
+- [x] 测试集中在 `parser/parser_test.go`，无新增测试文件及生产代码改动。
+- 测试提交：`70049644cac6329bef6534d409997285ce6a922e`。
+- [ ] 尚未取得实际 Go 测试执行日志，不标记通过。
