@@ -7805,3 +7805,9 @@ Archived the incremental plan at `docs/plans/2026-12-20-parser-eof-validation-pr
 
 
 Increment 1008 CI refresh: Go CI #3066 (`50510100765`) remains pending with zero jobs; Runner Diagnostic #2680 (`50510100865`) is queued with one queued job and no logs/steps. No test execution evidence, pass, failure, or coverage result is available.
+
+
+
+## Increment 1009 — Parser byte-oriented source-position integration
+
+Archived the plan before implementation. Added a single table-driven integration test to the existing `parser/parser_test.go`. It obtains tokens from the real Lexer, verifies exact byte offsets and byte-oriented columns for a UTF-8 multi-byte name followed by an integer, and checks LF, CR, and CRLF token boundaries including their distinct byte offsets and common line-transition semantics. Each fixture then passes those tokens into the Parser and verifies that parsing succeeds and the AST retains the original token spans. Inspection showed the existing production behavior already matches the intended byte-oriented contract, so no production code was changed. No new test file was added. Test commit: `4ee00c4ac09011fd5842ff35b8e04640859a851b`. Runtime validation remains pending; no test pass is claimed. No workflow run was associated with the test commit at inspection. Previous Go CI #3066 (`50510100765`) still has zero jobs, while Runner Diagnostic #2680 (`50510100865`) remains queued with one job and no logs/steps.
