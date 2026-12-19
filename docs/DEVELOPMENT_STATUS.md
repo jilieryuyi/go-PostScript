@@ -7181,3 +7181,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for increment 784 implementation commit `bb1bcd56668bdccf4d3abfd2fe29bc5504ea2887`: Go CI failed (run `50460922506`); Runner Diagnostic failed (run `50460922479`). Both job records have `steps: null` and no logs URL. Root cause is not established; runtime validation remains pending.
+
+
+## 2026-12-19 — Increment 785: Binary Object Sequence graph boundaries and mixed streams
+
+- [x] Added `FuzzParserBinarySequenceMixedTopLevel`, `FuzzParserBinarySequenceMalformedGraph`, and `FuzzParserBinarySequenceSharedAndCyclicReferences` to the existing parser test file.
+- [x] Covered mixed binary/text top-level ordering, malformed graph payloads/references, shared references, self-cycles, and cycle-closing depth limits.
+- [x] Checked malformed binary parse rollback without exposing a partial Program.
+- [x] No production code changes or new test files.
+- [ ] Runtime validation not executed; no test pass is claimed.
+- [ ] CI for implementation commit pending.
+- Plan: `docs/plans/2026-12-19-parser-binary-graph-boundaries-increment-785.md`.
