@@ -3168,3 +3168,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Implementation/source assertions complete; runtime validation pending.
 
 - Increment 884 CI observation: Go CI `50477332972` and Runner Diagnostic `50477332999` failed before runner startup (`runner_id=0`, zero steps); no test output was produced.
+
+### 2026-12-19 — Increment 885: mixed composite/BOS depth boundary
+- [x] Archived the plan before implementation.
+- [x] Added `TestMixedCompositeBOSDepthBoundary` in `parser/parser_test.go` with exact-boundary success (`maxDepth=6`) and one-level-over rejection (`maxDepth=5`).
+- [x] Success case asserts Procedure/Dictionary/Array/BOS AST shape, resolved executable Type 3 leaf, and one Resolver call.
+- [x] Failure case asserts the BOS nesting-depth error, zero Resolver calls during preflight, and complete parser rollback to cursor/depth `0/0`.
+- [x] Kept tests grouped in the existing Parser test file.
+- [ ] Runtime gofmt, focused tests, and `go test ./...` not executed through the GitHub-only editing connection; no pass or coverage claim.
+- CI diagnostics pending.
+- Status: implementation/source assertions complete; runtime validation pending.
