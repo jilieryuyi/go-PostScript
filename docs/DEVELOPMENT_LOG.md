@@ -6995,3 +6995,9 @@ All coverage remains in `parser/parser_test.go`; no new test file was added. Run
 
 - CI: Go CI run `50476081374` and Runner Diagnostic run `50476081351` both failed for test commit `c369f27a1e8fb535ea566940408a4b305127c713`. Both job records had empty steps and runner_id 0; no test output or root cause was exposed.
 - Runtime gofmt/tests remain unexecuted via this GitHub-only editing connection. CI failure does not block continued development.
+
+## 2026-12-19 — Increment 877: BOS nested in Dictionary → Array → Procedure
+
+Archived the incremental plan before implementation. Added `TestParseSourceBOSInsideNestedDictionaryArrayProcedure` next to the existing source-level BOS tests in `parser/parser_test.go`. The fixture nests a BOS sequence through a Dictionary value, an Array, and a Procedure, with ordinary operands surrounding the embedded BOS and outer Dictionary value. Assertions verify the AST's Dictionary/Array/Procedure boundaries, sibling ordering, Resolver callback order `[81, 82]`, Type 3 executable-name behavior, and Type 6 immediately-evaluated-name behavior.
+
+No new test file was added. Runtime gofmt and Go tests were not executed because this GitHub editing connection does not expose a local checkout; no passing result is claimed. No CI run for this commit was visible when this entry was recorded; the latest visible runs still targeted the previous increment and failed before runner startup. CI failures do not block continued development.
