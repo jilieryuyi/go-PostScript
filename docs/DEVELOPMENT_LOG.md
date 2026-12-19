@@ -7539,3 +7539,8 @@ The uploaded coverage profile for `d3085a0` showed exactly one uncovered Lexer b
 #### Lexer validation correction — Increment 967/968
 
 CI evidence showed the first Form Feed change incorrectly advanced physical line numbers and the first opaque-CR change marked pending state even when the next byte was not LF. Existing invariant tests establish that Form Feed ends comments and separates tokens while retaining same-line position, and pendingCR represents only a split CRLF. Reverted those incorrect semantics and updated the conflicting expectations in the existing test file. The first coverage-closure edit also removed `hexDecode`, which existing unit tests call directly; restored that helper while keeping the unreachable scanner-level error branch removed. Corrected the one extra blank line flagged by gofmt. Relevant commits: `8c9cd76`, `efe4e71`, `2e8c428`, `8904b78`, `6c30b1e`, `f8ab7f7`, `4e21e07`, `844ca0a`, `dfbc1a6`, `7cf2993`. Fresh CI pending; no passing claim.
+
+
+### Increment 969 — Parser coverage closure started
+
+Archived the Parser coverage plan and added focused tests to the existing Parser test file. The new cases target structural payload/span validation at composite and dictionary boundaries, unterminated composite paths, binary sequence metadata branches, nil materialization budget, a resolver callback that changes the depth limit between preflight and materialization to exercise error propagation, and adjacent-token coordinate delta validation. The initial test append needed a gofmt spacing correction, committed as `8d4dff9`. CI validation is pending; the full suite remains known to have failures in several packages.
