@@ -833,3 +833,11 @@ undefinedundefinedundefined
 - [x] Verifies unresolved descriptor metadata, literal semantics, and exact resolver-returned bytes.
 - [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
 - [x] No push workflow run was returned for implementation commit `bdfa7714b41228e9d2e443809be797d754bebe28`.
+
+ 
+## Increment 838 — BOS string-area reference boundary fuzzing
+- [x] Added `FuzzBOSStringAreaReferenceBoundaries` to the existing `lexer/lexer_test.go`.
+- [x] Covers shared and overlapping string/name references, zero-length strings, out-of-range offsets, alignment, and record-area overlap.
+- [x] Verifies successful string/name values against exact source slices.
+- [ ] Runtime tests and independent Lexer/Parser coverage measurement remain unexecuted; no passing result or percentage is claimed.
+- [x] No push workflow run was returned for implementation commit `9bba12b5283dc9ad5cf70e770ce17c400370d59a`.
