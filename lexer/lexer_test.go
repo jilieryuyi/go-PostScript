@@ -7615,6 +7615,93 @@ func TestLexBinaryFixedPointTruncatedPayloadCursor(t *testing.T) {
 	})
 }
 
+func TestLexHomogeneousNumberArrayHeaderTruncationCursor(t *testing.T) {
+	for headerLength := 0; headerLength < 3; headerLength++ {
+		t.Run(fmt.Sprintf("header-%d", headerLength), func(t *testing.T) {
+			source := []byte{149, 0, 0, 1}
+			source = source[:1+headerLength]
+			l := New(source)
+			_, err := l.Next()
+			if err == nil || !strings.Contains(err.Error(), "truncated binary token 149: need 3 payload bytes") {
+				t.Fatalf("Next() error = %v, want truncated three-byte array header", err)
+			}
+			lexErr, ok := err.(*LexError)
+			if !ok || lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+				t.Errorf("error = %#v, want LexError at 0:1:1", err)
+			}
+			if l.off != 1 {
+				t.Errorf("cursor = %d, want 1 after token introducer", l.off)
+			}
+		})
+	}
+}
+
+func TestLexHomogeneousNumberArrayPayloadTruncationCursor(t *testing.T) {
+	representations := []struct {
+		name string
+		code byte
+		size int
+	}{
+		{"int32-big", 0, 4},
+		{"int16-big", 32, 2},
+		{"float32-big", 48, 4},
+		{"int32-little", 128, 4},
+		{"int16-little", 160, 2},
+		{"float32-little", 176, 4},
+	}
+	for _, representation := range representations {
+		for payloadLength := 0; payloadLength < 2*representation.size; payloadLength++ {
+			t.Run(fmt.Sprintf("%s-payload-%d", representation.name, payloadLength), func(t *testing.T) {
+				source := []byte{149, representation.code, 0, 2}
+				source = append(source, make([]byte, payloadLength)...)
+				l := New(source)
+				_, err := l.Next()
+				if err == nil || !strings.Contains(err.Error(), "truncated homogeneous number array payload") {
+					t.Fatalf("Next() error = %v, want truncated homogeneous array payload", err)
+				}
+				lexErr, ok := err.(*LexError)
+				if !ok || lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error = %#v, want LexError at 0:1:1", err)
+				}
+				if l.off != 4 {
+					t.Errorf("cursor = %d, want 4 after complete three-byte array header", l.off)
+				}
+			})
+		}
+	}
+}
+
+func TestLexHomogeneousNumberArrayInvalidRepresentationAndEmptyPayload(t *testing.T) {
+	t.Run("invalid-representation", func(t *testing.T) {
+		l := New([]byte{149, 50, 0, 1})
+		_, err := l.Next()
+		if err == nil || !strings.Contains(err.Error(), "invalid homogeneous-array representation 50") {
+			t.Fatalf("Next() error = %v, want invalid representation 50", err)
+		}
+		if l.off != 4 {
+			t.Errorf("cursor = %d, want 4 after complete array header", l.off)
+		}
+	})
+
+	t.Run("zero-elements", func(t *testing.T) {
+		l := New([]byte{149, 0, 0, 0})
+		token, err := l.Next()
+		if err != nil {
+			t.Fatalf("Next() error = %v, want empty homogeneous array", err)
+		}
+		if token.Type != HomogeneousNumberArray {
+			t.Errorf("token type = %v, want HomogeneousNumberArray", token.Type)
+		}
+		values, ok := token.Value.([]any)
+		if !ok || len(values) != 0 {
+			t.Errorf("token value = %#v, want empty []any", token.Value)
+		}
+		if l.off != 4 {
+			t.Errorf("cursor = %d, want 4 after empty array header", l.off)
+		}
+	})
+}
+
 func TestLexStandaloneBinaryRealTruncatedPayloadCursor(t *testing.T) {
 	encodings := []struct {
 		name string
