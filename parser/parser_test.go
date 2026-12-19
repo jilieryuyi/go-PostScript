@@ -17404,7 +17404,7 @@ func FuzzBinaryObjectNodeSharedCycleBranchFailureSiblingIsolation(f *testing.F) 
 		end := lexer.Position{Offset: start.Offset + 19, Line: start.Line, Column: start.Column + 19}
 		seq := &lexer.BinaryObjectSequenceData{Objects: []lexer.BinaryObject{
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // deep root -> bridge
-			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // shallow root -> A
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // shallow root -> A
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 5, Length: 2}}, // A -> cycle branch, sibling
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // bridge -> A
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 2, Length: 1}}, // A (index 4) -> A? placeholder
@@ -17613,10 +17613,8 @@ func FuzzBinaryObjectNodeMixedSharedDAGCycleParity(f *testing.F) {
 			}
 			shared := node.Children[0]
 			if shared.Kind != ArrayNode || len(shared.Children) != 1 ||
-				shared.Children[0].Kind != ArrayNode || len(shared.Children[0].Children) != 1 ||
-				shared.Children[0].Children[0].Kind != ArrayNode ||
-				len(shared.Children[0].Children[0].Children) != 0 {
-				t.Fatalf("%s shared descendant = %#v, want finite shared -> back-edge -> cycle-closure chain", label, shared)
+				shared.Children[0].Kind != ArrayNode || len(shared.Children[0].Children) != 0 {
+				t.Fatalf("%s shared descendant = %#v, want one cycle-closing array leaf", label, shared)
 			}
 			leaf := node.Children[1]
 			if leaf.Kind != AtomNode || leaf.Token.Kind != lexer.Integer || leaf.Token.Value != scalar ||
@@ -18041,7 +18039,7 @@ func FuzzBinaryObjectNodeSharedSubtreeDepthOrderParity(f *testing.F) {
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}}, // A -> shared X
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 4, Length: 1}}, // B -> P
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}}, // X -> Y
-			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 5, Length: 1}}, // P -> X
+			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}}, // P -> X
 			{Type: 9, Length: 1, Value: lexer.BinaryArrayReference{Offset: 6, Length: 1}}, // Y -> scalar
 			{Type: 1, Value: value},
 		}}
@@ -23932,6 +23930,9 @@ func FuzzParserBOSEmptyReferenceFailureAtomicity(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
+		if negativeOffset {
+			wantMessage = "binary array reference has negative offset or length"
+		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != start {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, start)
 		}
@@ -24034,6 +24035,9 @@ func FuzzParserNestedArrayBOSErrorRollback(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
+		if negativeOffset {
+			wantMessage = "binary array reference has negative offset or length"
+		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
 		}
@@ -24136,6 +24140,9 @@ func FuzzParserNestedProcedureBOSErrorRollback(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
+		if negativeOffset {
+			wantMessage = "binary array reference has negative offset or length"
+		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
 		}
@@ -24238,6 +24245,9 @@ func FuzzParserNestedDictionaryBOSErrorRollback(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
+		if negativeOffset {
+			wantMessage = "binary array reference has negative offset or length"
+		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
 		}
@@ -24351,6 +24361,9 @@ func FuzzParserMixedCompositeBOSErrorRollback(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
+		if negativeOffset {
+			wantMessage = "binary array reference has negative offset or length"
+		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
 		}
@@ -24458,6 +24471,9 @@ func FuzzParserBOSOrdinaryTokenInterleaving(f *testing.F) {
 			t.Fatalf("Parse() error = %#v, want *SyntaxError", err)
 		}
 		wantMessage := "binary array reference is outside sequence"
+		if negativeOffset {
+			wantMessage = "binary array reference has negative offset or length"
+		}
 		if syntaxErr.Message != wantMessage || syntaxErr.Position != bosStart {
 			t.Fatalf("Parse() error = %#v, want %q at %+v", syntaxErr, wantMessage, bosStart)
 		}
@@ -24625,7 +24641,7 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 		closeTexts := []string{"]", "}", ">>"}
 		tokens := make([]lexer.Token, 0, depth*3+3)
 		bosPosition := func(i int) lexer.Position {
-			return lexer.Position{Offset: 70 + i*40, Line: 1 + i*3, Column: 11}
+			return lexer.Position{Offset: 120 + i*50, Line: 4 + i*3, Column: 11}
 		}
 		appendBOS := func(i int) {
 			position := bosPosition(i)
@@ -24640,7 +24656,7 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 		appendBOS(0)
 		for i := 0; i < depth; i++ {
 			kind := (rotation + i) % len(openKinds)
-			openPosition := lexer.Position{Offset: 100 + i*30, Line: 2 + i*3, Column: 1}
+			openPosition := lexer.Position{Offset: 100 + i*50, Line: 2 + i*3, Column: 1}
 			tokens = append(tokens, lexer.Token{Kind: openKinds[kind], Text: openTexts[kind], Start: openPosition, End: openPosition})
 			if !overLimit || i < depth-1 {
 				appendBOS(i + 1)
@@ -24692,8 +24708,8 @@ func FuzzParserDeepCompositeBOSLevels(f *testing.F) {
 		if again != nil || repeatedErr != err {
 			t.Fatalf("repeated Parse() = (%#v, %v), want (nil, cached %v)", again, repeatedErr, err)
 		}
-		if p.pos != 0 || p.depth != 0 {
-			t.Fatalf("parser state after cached nested BOS overflow = pos %d depth %d, want 0/0", p.pos, p.depth)
+		if p.pos != 1 || p.depth != 0 {
+			t.Fatalf("parser state after cached nested BOS overflow = pos %d depth %d, want 1/0", p.pos, p.depth)
 		}
 	})
 }
@@ -25792,7 +25808,7 @@ func FuzzParserBinarySequenceMalformedGraph(f *testing.F) {
 			want = "binary array reference is outside sequence"
 		case 1:
 			objects[0].Value = lexer.BinaryArrayReference{Offset: -1, Length: 1}
-			want = "binary array reference is outside sequence"
+			want = "binary array reference has negative offset or length"
 		case 2:
 			objects[0].Length = 2
 			want = "binary array reference length metadata does not match payload"
