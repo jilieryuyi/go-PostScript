@@ -22426,6 +22426,89 @@ func TestParserConcurrentParseSuppressesResolverOnPreflightFailure(t *testing.T)
 	}
 }
 
+// TestParserResolverPanicIsCached verifies a panic from caller-provided
+// resolver code becomes one stable parse error for sequential and concurrent
+// Parse callers, rather than sync.Once exposing an empty success afterward.
+func TestParserResolverPanicIsCached(t *testing.T) {
+	tests := []struct {
+		name     string
+		callers  int
+		repeated bool
+	}{
+		{name: "sequential repeated Parse", callers: 1, repeated: true},
+		{name: "concurrent Parse", callers: 64},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			panicValue := &struct{ message string }{message: "resolver exploded"}
+			resolverCalls := 0
+			resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				resolverCalls++
+				panic(panicValue)
+			})
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 31}},
+				{Kind: lexer.EOF},
+			}, resolver)
+
+			type result struct {
+				program *Program
+				err     error
+			}
+			results := make([]result, tc.callers)
+			if tc.callers == 1 {
+				results[0].program, results[0].err = p.Parse()
+			} else {
+				start := make(chan struct{})
+				var wg sync.WaitGroup
+				wg.Add(tc.callers)
+				for i := 0; i < tc.callers; i++ {
+					go func(index int) {
+						defer wg.Done()
+						<-start
+						results[index].program, results[index].err = p.Parse()
+					}(i)
+				}
+				close(start)
+				wg.Wait()
+			}
+
+			first := results[0]
+			if first.program != nil {
+				t.Fatalf("Parse() returned partial Program %#v, want nil", first.program)
+			}
+			panicErr, ok := first.err.(*ResolverPanicError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *ResolverPanicError", first.err, first.err)
+			}
+			if panicErr.Value != panicValue {
+				t.Fatalf("ResolverPanicError.Value = %#v, want original panic value %#v", panicErr.Value, panicValue)
+			}
+			if !strings.Contains(first.err.Error(), "resolver panicked:") {
+				t.Fatalf("ResolverPanicError.Error() = %q, want resolver panic diagnostic", first.err)
+			}
+			for i, got := range results {
+				if got.program != nil || got.err != first.err {
+					t.Fatalf("caller %d received (%p, %p), want (nil, cached error %p)", i, got.program, got.err, first.err)
+				}
+			}
+			if tc.repeated {
+				program, err := p.Parse()
+				if program != nil || err != first.err {
+					t.Fatalf("repeated Parse() = (%p, %p), want (nil, cached error %p)", program, err, first.err)
+				}
+			}
+			if resolverCalls != 1 {
+				t.Fatalf("Resolver calls = %d, want exactly one", resolverCalls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Fatalf("Parser state = pos %d depth %d, want 0/0 after resolver panic", p.pos, p.depth)
+			}
+		})
+	}
+}
+
 // TestParserParseFailureCacheAndCursorMatrix verifies every major top-level
 // syntax failure is cached once and leaves a stable parser boundary.
 func TestParserParseFailureCacheAndCursorMatrix(t *testing.T) {
