@@ -5856,3 +5856,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Verify exact referenced bytes and encoded system-name index semantics for successful decodes.
 - [ ] Run gofmt, focused fuzz, `go test ./...`, race, vet, and independent Lexer/Parser coverage; runtime validation remains pending.
 - [x] Push workflow lookup for implementation commit `bc5aa5f5c6e7edc667dc400d1e6705f136898ea4` returned no runs.
+
+ 
+### Increment 843 — BOS object/data region boundary fuzzing
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-bos-object-data-boundaries-increment-843.md`.
+- [x] Add `FuzzBOSObjectAndStringDataRegionBoundaries` to the existing `lexer/lexer_test.go`.
+- [x] Generate bounded object tables with multiple string records and arbitrary string-data bytes.
+- [x] Cover aligned/unaligned data boundaries, shared/overlapping ranges, exact-end and out-of-range descriptors, and empty strings.
+- [x] For successful decodes, verify record count, aligned boundary, and exact string bytes.
+- [ ] Run local gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage; runtime validation remains pending.
+- [x] Push CI runs created for implementation commit `cc735459ffad6b255c5484637b477a1629fe8783` (Go CI #2690 and Runner Diagnostic #2304); status was queued at inspection.
