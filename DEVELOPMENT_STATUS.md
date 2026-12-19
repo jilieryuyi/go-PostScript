@@ -4304,3 +4304,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] 测试和 CI 尚未获得新执行结果，不标记通过。
 - Code commit: `f05858e70ff0505e97954b96ecf92f76ed4770e2`.
 - Plan archive: `docs/plans/2026-12-20-parser-sibling-cycle-fixture-increment-1072.md`.
+
+
+## Increment 1073 — Parser CI and coverage revalidation
+- **状态：计划已归档；等待 CI Runner 分配，代码验证未完成**
+- [x] 检查 `main` 最新提交、Go CI 与 Runner Diagnostic 状态。
+- [x] Go CI #3172（run ID `50524252988`）仍为 pending，当前没有分配 job；Runner Diagnostic #2786（run ID `50524253107`）的验证 job 仍为 queued，暂无日志。
+- [x] 复核 Increment 1072 的兄弟分支环与后续损坏叶子可达性；测试继续集中在 `parser/parser_test.go`。
+- [x] 归档计划：`docs/plans/2026-12-20-parser-ci-coverage-revalidation-increment-1073.md`，计划提交 `833a0c093acb8bd052202a0cf395e8135511dc15`。
+- [ ] Increment 1072 的新测试执行结果仍待 Runner；不把历史诊断当作当前通过结果。
+- [ ] 取得新 CI 日志后检查真实失败并修复；复核 Parser 覆盖率及 ResolverPanicError nil-receiver 分支。
+- Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524252988
+- Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50524253107
