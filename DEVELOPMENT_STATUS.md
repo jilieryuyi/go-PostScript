@@ -741,6 +741,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Verified completed body side effect 7 remains, while neither the true stop result nor false Stopped completion result is emitted; trailing body value 8 does not execute.
 - [x] Verified exact steps, zero remaining budget, private execution-stack/backing-slot cleanup, caller stack restoration, and exhausted-context reuse.
 - [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
-- [ ] CI status pending verification.
+- [x] CI checked for test commit `a384777df7e645cc3d4d1a028ebe5e8e88315098`: Go CI run `50433196516` failed and Runner Diagnostic run `50433196560` failed. Both jobs expose `steps=null` and `logs_url=null`; the failure root cause cannot be determined from available job metadata. CI failure is recorded and does not block the next independent increment.
 - Plan archive: `docs/plans/2026-12-19-vm-stopped-budget-exhaustion-increment-598.md`.
 - Test commit: `a384777df7e645cc3d4d1a028ebe5e8e88315098`.
