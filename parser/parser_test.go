@@ -12150,3 +12150,116 @@ func TestNewWithMaxDepthNonPositiveUsesDefaultBoundary(t *testing.T) {
 		t.Fatalf("Parse() error = %#v, want default-depth SyntaxError", err)
 	}
 }
+
+
+func FuzzParseSourcePublicAPIParity(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		[]byte("1 /name (text) [2 { add } << /key true >>]"),
+		[]byte("[[[]]] { << /nested [1 2] >> }"),
+		[]byte("[1 }"),
+		[]byte("<< /key >>"),
+		[]byte("(unterminated"),
+		[]byte("<414"),
+		[]byte("<~unterminated"),
+		[]byte("% comment\r\n[1 2]"),
+		[]byte("<< /a [1] /b {2} >>"),
+		{132, 0, 0, 0, 42},
+		{141, 1},
+		{142, 2, 'o', 'k'},
+		{149, 48, 0, 1, 0x3f, 0x80, 0, 0},
+		{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 42},
+		{129, 1, 12, 0, 1, 0, 0, 0, 42, 0, 0, 0},
+		{128, 1, 0, 12, 9, 0, 0, 0, 0, 0, 0, 8},
+		append([]byte("[1] "), []byte{132, 0, 0, 0, 7}...),
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, source []byte) {
+		if len(source) > 512 {
+			source = source[:512]
+		}
+
+		publicProgram, publicErr := ParseSource(source)
+		tokens, lexErr := lexer.New(source).All()
+		if lexErr != nil {
+			if publicProgram != nil {
+				t.Fatalf("ParseSource returned partial program %#v after lexical error %v", publicProgram, lexErr)
+			}
+			publicLexErr, ok := publicErr.(*lexer.LexError)
+			if !ok {
+				t.Fatalf("ParseSource error = %T (%v), want preserved *lexer.LexError", publicErr, publicErr)
+			}
+			if !reflect.DeepEqual(publicLexErr, lexErr) {
+				t.Fatalf("ParseSource lexical error = %#v, lexer error = %#v", publicLexErr, lexErr)
+			}
+			return
+		}
+
+		pipelineProgram, pipelineErr := New(tokens).Parse()
+		if pipelineErr != nil {
+			if publicProgram != nil {
+				t.Fatalf("ParseSource returned partial program %#v after parser error %v", publicProgram, pipelineErr)
+			}
+			publicSyntaxErr, ok := publicErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("ParseSource error = %T (%v), want *SyntaxError", publicErr, publicErr)
+			}
+			pipelineSyntaxErr, ok := pipelineErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("explicit parser pipeline error = %T (%v), want *SyntaxError", pipelineErr, pipelineErr)
+			}
+			if !reflect.DeepEqual(publicSyntaxErr, pipelineSyntaxErr) {
+				t.Fatalf("ParseSource syntax error = %#v, pipeline error = %#v", publicSyntaxErr, pipelineSyntaxErr)
+			}
+			return
+		}
+
+		if publicErr != nil {
+			t.Fatalf("ParseSource error = %T (%v), explicit pipeline succeeded", publicErr, publicErr)
+		}
+		if publicProgram == nil || pipelineProgram == nil {
+			t.Fatalf("successful parse returned nil program: public=%#v pipeline=%#v", publicProgram, pipelineProgram)
+		}
+		if !reflect.DeepEqual(publicProgram, pipelineProgram) {
+			t.Fatalf("ParseSource AST differs from explicit pipeline:\npublic:   %#v\npipeline: %#v", publicProgram, pipelineProgram)
+		}
+
+		var validateNode func(Node, int)
+		validateNode = func(node Node, depth int) {
+			t.Helper()
+			if depth > 256 {
+				t.Fatalf("AST depth %d exceeds default parser limit", depth)
+			}
+			switch node.Kind {
+			case AtomNode:
+				if len(node.Children) != 0 {
+					t.Fatalf("atom node has children: %#v", node)
+				}
+			case ArrayNode:
+				if node.Token.Kind != lexer.ArrayStart &&
+					node.Token.Kind != lexer.BinaryObjectSequence &&
+					node.Token.Kind != lexer.HomogeneousNumberArray {
+					t.Fatalf("array node token kind = %v", node.Token.Kind)
+				}
+			case ProcedureNode:
+				if node.Token.Kind != lexer.ProcedureStart {
+					t.Fatalf("procedure node token kind = %v", node.Token.Kind)
+				}
+			case DictionaryNode:
+				if node.Token.Kind != lexer.DictionaryStart {
+					t.Fatalf("dictionary node token kind = %v", node.Token.Kind)
+				}
+			default:
+				t.Fatalf("unknown AST node kind %d", node.Kind)
+			}
+			for _, child := range node.Children {
+				validateNode(child, depth+1)
+			}
+		}
+		for _, node := range publicProgram.Nodes {
+			validateNode(node, 1)
+		}
+	})
+}
