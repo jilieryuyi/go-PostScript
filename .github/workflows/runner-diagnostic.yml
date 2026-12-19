@@ -2,20 +2,8 @@ name: Runner Diagnostic
 
 # Independent Go validation path on the lightweight hosted runner pool.
 on:
-  push:
-    branches: [main]
-    paths:
-      - '**.go'
-      - 'go.mod'
-      - 'go.sum'
-      - '.github/workflows/**'
-  pull_request:
-    branches: [main]
-    paths:
-      - '**.go'
-      - 'go.mod'
-      - 'go.sum'
-      - '.github/workflows/**'
+  # This auxiliary workflow is opt-in. Canonical Go CI already validates every
+  # relevant push/PR; auto-running a second job amplified the hosted-runner queue.
   workflow_dispatch:
 
 permissions:
