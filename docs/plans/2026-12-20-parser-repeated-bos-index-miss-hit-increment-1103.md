@@ -28,3 +28,10 @@ Verify that two top-level BOS tokens sharing the same sequence and EncodedSystem
 - Go CI #3209 (run `50530068778`) pending with an empty Jobs list.
 - Runner Diagnostic #2823 (run `50530068754`) has validation job `155914366049` queued without steps or logs.
 - Test execution remains unverified until an actual runner produces logs.
+
+
+## Post-commit CI observation
+- Go CI #3210: run `50530300430`, pending with an empty Jobs list.
+- Runner Diagnostic #2824: run `50530300455`, validation job `155915063571` queued without steps/logs.
+- Go CI #3209 was cancelled after this newer test commit superseded it.
+- No test/race/fuzz/coverage/vet pass is claimed; test execution remains unverified.
