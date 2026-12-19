@@ -5935,6 +5935,6 @@
 - [x] Compared successful `All()` output with repeated `Next()`, including EOF; on errors compared `LexError` position and message.
 - [x] No production changes and no additional test files.
 - [ ] Local gofmt, focused `go test ./lexer`, full `go test ./...`, active fuzzing, and coverage have not been executed; no pass or coverage result is claimed.
-- CI lookup for test commit `a52d58da48add926bd99051a325d4811ee1bc80d` currently returns no push workflow runs.
+- GitHub Actions ran for test commit `a52d58da48add926bd99051a325d4811ee1bc80d`: Go CI (run 2461) and Runner Diagnostic (run 2075) both concluded failure. Job-log retrieval returned 404, so the failure cause could not be confirmed; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-bos-public-api-fuzz-parity-increment-660.md`.
 - Test commit: `a52d58da48add926bd99051a325d4811ee1bc80d`.
