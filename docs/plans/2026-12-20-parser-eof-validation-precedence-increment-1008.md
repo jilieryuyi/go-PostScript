@@ -25,7 +25,7 @@ Make EOF validation follow the same deterministic source-metadata-first ordering
 - [x] Move EOF width validation into the shared validation loop after source-span and coordinate checks; remove duplicate early payload validation. Commit `4525cc18d6ca86ccc861e979c5f0a67866921de3`.
 - [ ] Run gofmt, focused Parser tests, full tests, race, fuzz, Vet, and coverage; execution is not available through the GitHub file/Actions connection. Await CI; no pass is claimed.
 - [x] Inspect fresh Go CI #3066 (`50510100765`): pending with zero jobs at inspection; no logs or test output available.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
+- [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/DEVELOPMENT_LOG.md` with exact commits and outcomes.
 
 ## Guardrails
 
