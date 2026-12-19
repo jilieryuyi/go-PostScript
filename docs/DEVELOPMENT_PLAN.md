@@ -4813,6 +4813,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Verify restoring permissions is rejected and stack structure remains stable after failed lookup.
 - [x] Keep tests in existing vm/vm_test.go; no new test file and no production changes.
 - [ ] Run gofmt, go test ./vm, and go test ./...; not executed in this environment.
-- [x] CI checked: Go CI Run 50419181706 and Runner Diagnostic Run 50419181830 both failed; jobs exposed empty step lists and root cause is unavailable.
+- [x] CI checked: Go CI Run 50419181706 and Runner Diagnostic Run 50419181830 failed with empty job step lists; the final test commit additionally triggered Go CI 50419298656 and Runner Diagnostic 50419298687 (status pending at last check).
 - Plan: docs/plans/2026-12-19-dictionary-access-stack-boundaries-increment-532.md.
-- Test commit: edefad7db298d7c97747881e29fe54ac76848586.
+- Test commit: 8ddc1cae837e2c345b6258f5390ca263306e29e2.
