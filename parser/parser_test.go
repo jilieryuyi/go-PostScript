@@ -32187,6 +32187,53 @@ func TestBinaryObjectMaterializationBudgetExhaustionRollsBackRoot(t *testing.T) 
 	}
 }
 
+func TestBinaryObjectMaterializationBudgetRollsBackAfterResolverPanic(t *testing.T) {
+	position := lexer.Position{Offset: 1090, Line: 109, Column: 11}
+	seq := &lexer.BinaryObjectSequenceData{
+		Objects: []lexer.BinaryObject{
+			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 1, Length: 2}},
+			{Type: 1, Value: int64(17)},
+			{Type: 3, Length: ^uint16(0), Value: lexer.EncodedSystemName{Index: 90}},
+			{Type: 1, Value: int64(23)},
+		},
+	}
+	path := map[int]bool{77: true}
+	initialNodes := 12
+	nodes := initialNodes
+	resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+		panic("resolver failure")
+	})
+	_, err := binaryObjectNodeWithResolverBudget(
+		seq, 0, path, 1, position, position, 8, resolver, &nodes,
+	)
+	resolverErr, ok := err.(*ResolverPanicError)
+	if !ok || resolverErr.Value != "resolver failure" {
+		t.Fatalf("failed root error = %#v, want ResolverPanicError preserving panic value", err)
+	}
+	if nodes != initialNodes {
+		t.Errorf("node budget after resolver panic = %d, want restored entry value %d", nodes, initialNodes)
+	}
+	if len(path) != 1 || !path[77] {
+		t.Errorf("path after resolver panic = %#v, want only caller-owned mark {77:true}", path)
+	}
+
+	node, err := binaryObjectNodeWithResolverBudget(
+		seq, 3, path, 1, position, position, 8, nil, &nodes,
+	)
+	if err != nil {
+		t.Fatalf("materialize independent root after resolver panic: %v", err)
+	}
+	if node.Kind != AtomNode || node.Token.Value != int64(23) {
+		t.Fatalf("independent root = %#v, want integer atom 23", node)
+	}
+	if nodes != initialNodes+1 {
+		t.Errorf("node budget after independent root = %d, want %d", nodes, initialNodes+1)
+	}
+	if len(path) != 1 || !path[77] {
+		t.Errorf("path after independent root = %#v, want caller-owned mark {77:true}", path)
+	}
+}
+
 func TestBinaryObjectMaterializationBudgetExactBoundary(t *testing.T) {
 	position := lexer.Position{Offset: 90, Line: 9, Column: 1}
 	seq := &lexer.BinaryObjectSequenceData{
