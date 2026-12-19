@@ -863,3 +863,10 @@ undefinedundefinedundefined
 - [x] Covers reserved codes 7, 8, and 11–127 with executable-bit variants.
 - [ ] Runtime tests and Lexer/Parser coverage measurement remain pending; no pass or percentage is claimed.
 - [x] No push workflow run was returned for implementation commit `c37bc01001cdd2f04bfbb91a3806ffa9dd1b5e6f`.
+
+ 
+## Increment 842 — BOS name/string reference boundaries
+- [x] Added name/string reference fuzz coverage in the existing Lexer test file.
+- [x] Covers shared/overlapping data ranges, empty strings, system-name indexes, and malformed offsets/lengths.
+- [ ] Runtime tests and Lexer/Parser coverage measurement remain pending; no pass or percentage is claimed.
+- [x] No push workflow run was returned for implementation commit `bc5aa5f5c6e7edc667dc400d1e6705f136898ea4`.
