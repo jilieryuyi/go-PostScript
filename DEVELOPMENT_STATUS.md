@@ -3801,6 +3801,16 @@ CI for test commit `46682fd3b14a2e267117d14e3d945a61fb610b33`: Go CI #3084 (`505
 - [x] Reused existing assertions for offending-token position, error text, full rollback, and cached error behavior.
 - [x] No production code change and no new test file.
 - [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass is claimed.
-CI for test commit `0bee410a155eede46855f2d1acb1fd2f1c191d47`: Go CI #3086 (`50512574011`) is pending with zero jobs allocated; Runner Diagnostic #2700 (`50512573977`) is queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
+CI for Increment 1020 test commit `0bee410a155eede46855f2d1acb1fd2f1c191d47` has changed: Go CI #3086 (`50512574011`) completed with conclusion `cancelled`; it exposed zero jobs. Runner Diagnostic #2700 (`50512573977`) remains queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-nested-mismatch-comments-increment-1020.md`.
 - Test commit: `0bee410a155eede46855f2d1acb1fd2f1c191d47`.
+
+
+## Increment 1021 — Consecutive top-level closers across newline styles
+- [x] Extended the existing first-extra-closer table to cover CRLF, CR, and LF comment termination across Array, Procedure, and Dictionary closer cases.
+- [x] Preserved first-error position, unconsumed cursor, zero depth, and cached repeated-error assertions.
+- [x] No production code change and no new test file.
+- [ ] gofmt and executable test suites remain unexecuted; no pass is claimed.
+- [ ] CI lookup for test commit `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f` currently returns no workflow runs; recheck next increment.
+- Plan: `docs/plans/2026-12-20-parser-consecutive-closers-newlines-increment-1021.md`.
+- Test commit: `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`.
