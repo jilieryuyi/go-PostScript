@@ -7411,3 +7411,8 @@ Corrected Parser fuzz fixture source spans and preflight expectations: added End
 ## 2026-12-19 — Increment 956
 
 Archived the next focused plan before implementation. The remaining deterministic issues from Go CI #2898 are isolated to a Parser fuzz-helper assumption about non-final EOF prevalidation and a VM test format-argument ordering error. Increment 955's source-span/cursor fixture corrections are already committed at `87b7acd`; this increment avoids duplicating them. Plan: `docs/plans/2026-12-19-parser-arbitrary-token-fuzz-and-vet-increment-956.md`.
+
+
+## 2026-12-19 — Increment 956 implementation
+
+Corrected the arbitrary-token fuzz helper's non-final EOF assumption without relaxing Parser validation (commit `be0b305`). Corrected the VM Vet diagnostic argument ordering so the operator string matches `%s` and the object is formatted with `%#v` (commit `6354732`). Runner Diagnostic #2513 belongs to earlier commit `87b7acd`; it cannot validate these two fixes. Its measured coverage baseline remains Lexer 99.4% and Parser 97.2%, with broad outstanding Lexer and Parser fixture failures. Plan: `docs/plans/2026-12-19-parser-arbitrary-token-fuzz-and-vet-increment-956.md`.
