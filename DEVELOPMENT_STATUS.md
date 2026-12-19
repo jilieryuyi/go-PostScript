@@ -149,5 +149,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added colocated tests in `vm/vm_test.go` for nil context, missing stack, and insufficient operands.
 - [x] Insufficient-operand failure is asserted to preserve the existing operand.
 - [ ] Local gofmt and Go tests have not been executed through this connection; no passing result is claimed.
-- CI outcome: pending inspection for the implementation commit; failures do not block independent development.
+- CI outcome: Go CI Run `50420232699` and Runner Diagnostic Run `50420232658` failed before exposing any job steps (`steps=[]`, runner ID 0); cause unknown, and no Go test result can be inferred. Failures do not block independent development.
 - Plan: `docs/plans/2026-12-19-vm-bitshift-missing-stack-safety-increment-535.md`.
