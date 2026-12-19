@@ -5217,3 +5217,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Preserved Parser/Lexer code and module-level test grouping; no reproducible defect/profile supports a safe code change.
 - [ ] Obtain real runner output and complete focused/full tests, race, fuzz, vet, formatting, and both 100.0% coverage gates.
 - Decision: runner execution remains pending; no speculative edits or unsupported pass claims.
+
+## Increment 1173 — nil LexError receiver safety
+- [ ] Add a nil receiver guard to `(*lexer.LexError).Error`, consistent with Parser error types.
+- [ ] Add regression coverage in existing `lexer/lexer_test.go`; no new test file.
+- [ ] Run formatting and focused/full validation where execution is available; inspect resulting automatic CI.
+- [ ] Archive actual results in status/log; no unsupported pass claims.
