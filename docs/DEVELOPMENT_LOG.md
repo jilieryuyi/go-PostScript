@@ -6872,3 +6872,9 @@ Runtime validation (gofmt, focused Parser tests, `go test ./...`, race, vet, and
 Added `TestParseCachesMissingEOFAfterValidBOS` to the existing `parser/parser_test.go`. The test supplies a valid one-record BOS token without an EOF token and verifies that parsing returns no partial Program, reports `token stream is missing EOF` at the final token's End position, leaves the cursor at the token-slice boundary with zero composite depth, and returns the identical cached error on retry. No production code or additional test file was introduced.
 
 Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
+
+## 2026-12-19 — Increment 858: BOS system-name resolver hit/miss integration
+
+Added `TestParseSourceWithSystemNameResolverHandlesBOSHitAndMiss` to the existing `parser/parser_test.go`. It exercises the public `ParseSourceWithSystemNameResolver` entry point with a single BOS root containing an executable Type 3 system-name record resolved to a canonical name and a Type 6 immediately evaluated name record deliberately left unresolved. Assertions cover resolver call order, AST structure, name representation, value/index, and executable semantics. No production code or additional test file was introduced.
+
+Runtime formatting and tests remain pending because no repository execution environment is available through the current GitHub connection. No passing result or coverage percentage is claimed; CI failure does not block continued development.
