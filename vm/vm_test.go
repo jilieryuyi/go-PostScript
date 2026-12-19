@@ -4584,7 +4584,8 @@ func TestInterpreterResolvesExecutableNameAliasesThroughDictionaries(t *testing.
 	// eventually resolves the systemdict operator.
 	program := &object.Program{Objects: []object.Object{
 		{Kind: object.LiteralNameKind, Value: "sum"},
-		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.LiteralNameKind, Value: "add"},
+		{Kind: object.NameKind, Value: "cvx", Executable: true},
 		{Kind: object.NameKind, Value: "def", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(19)},
 		{Kind: object.IntegerKind, Value: int64(23)},
