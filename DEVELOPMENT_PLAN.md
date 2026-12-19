@@ -1823,3 +1823,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reuse parser/parser_test.go; no new test file and no production change unless a reproducible defect is found.
 - [ ] Run gofmt, focused test, go test ./parser, go test ./..., race, fuzz, vet, and coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
 - [ ] Review CI independently; runner failures do not block the next increment.
+
+
+### Increment 730 — top-level unexpected composite closer matrix
+
+- [x] Audited top-level closing-delimiter handling; existing source-position coverage exercised only the Array closer.
+- [x] Added table-driven ArrayEnd, ProcedureEnd, and DictionaryEnd cases after a valid prefix.
+- [x] Asserted exact SyntaxError message and lexer-derived source position for each delimiter.
+- [x] Asserted no partial Program, offending-token cursor preservation, zero composite depth, and stable cached error on repeated Parse.
+- [x] Reused parser/parser_test.go; no new test file or production change.
+- [ ] Run gofmt, focused test, go test ./parser, go test ./..., race, fuzz, vet, and coverage when a runnable Go environment is available; do not claim unexecuted checks passed.
+- [ ] Review CI independently; runner failures do not block the next increment.

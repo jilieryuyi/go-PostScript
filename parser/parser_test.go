@@ -18543,3 +18543,86 @@ func TestParseMixedCompositeOpeningTokensMatchLexerSourcePositions(t *testing.T)
 		t.Errorf("lexer composite opener count = %d, want 6", got)
 	}
 }
+
+
+// TestParseUnexpectedTopLevelClosingDelimiters checks that every PostScript
+// composite closer is rejected at top level without consuming the offending
+// token or leaking composite parser depth.
+func TestParseUnexpectedTopLevelClosingDelimiters(t *testing.T) {
+	tests := []struct {
+		name      string
+		source    string
+		kind      lexer.Kind
+		wantError string
+	}{
+		{
+			name:      "array closer",
+			source:    "17\\r\\n]",
+			kind:      lexer.ArrayEnd,
+			wantError: "unexpected closing delimiter ArrayEnd",
+		},
+		{
+			name:      "procedure closer",
+			source:    "17\\n}",
+			kind:      lexer.ProcedureEnd,
+			wantError: "unexpected closing delimiter ProcedureEnd",
+		},
+		{
+			name:      "dictionary closer",
+			source:    "17\\r\\n>>",
+			kind:      lexer.DictionaryEnd,
+			wantError: "unexpected closing delimiter DictionaryEnd",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := lexer.New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("lex source: %v", err)
+			}
+			closingIndex := -1
+			for i, token := range tokens {
+				if token.Kind == tt.kind {
+					closingIndex = i
+					break
+				}
+			}
+			if closingIndex < 0 {
+				t.Fatalf("lexer output does not contain %v: %#v", tt.kind, tokens)
+			}
+			wantPosition := tokens[closingIndex].Start
+			p := New(tokens)
+			program, parseErr := p.Parse()
+			if program != nil {
+				t.Errorf("Parse() returned partial program %#v, want nil", program)
+			}
+			syntaxErr, ok := parseErr.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", parseErr, parseErr)
+			}
+			if syntaxErr.Message != tt.wantError {
+				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantError)
+			}
+			if syntaxErr.Position != wantPosition {
+				t.Errorf("error position = %+v, want closing-token start %+v", syntaxErr.Position, wantPosition)
+			}
+			if p.pos != closingIndex {
+				t.Errorf("parser cursor = %d, want offending delimiter index %d", p.pos, closingIndex)
+			}
+			if current, ok := p.current(); !ok || current.Kind != tt.kind {
+				t.Errorf("current token = %#v, %v; want unconsumed %v", current, ok, tt.kind)
+			}
+			if p.depth != 0 {
+				t.Errorf("parser composite depth = %d, want 0", p.depth)
+			}
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != parseErr {
+				t.Errorf("repeated Parse() = (%#v, %v), want nil and identical cached error %p", cachedProgram, cachedErr, parseErr)
+			}
+			if p.pos != closingIndex || p.depth != 0 {
+				t.Errorf("repeated Parse() changed parser state to cursor %d depth %d", p.pos, p.depth)
+			}
+		})
+	}
+}
