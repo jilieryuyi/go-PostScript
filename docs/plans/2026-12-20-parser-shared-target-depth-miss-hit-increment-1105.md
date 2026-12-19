@@ -13,10 +13,14 @@ Exercise one shared encoded-name target reached first through a shallow top-leve
 - [x] Inspect shared deep mixed outcomes and shared-cycle mixed-depth tests.
 - [x] Confirm the same-index miss-then-hit combination across different path depths is not directly covered.
 - [x] Archive this plan before implementation.
-- [ ] Add focused regression to existing `parser/parser_test.go` with two top-level roots referencing one shared target through different nesting depths.
-- [ ] Assert Resolver call order, first miss preservation, second hit semantics, per-root AST shape, Parser state and cached Parse behavior.
-- [ ] Keep tests grouped in the existing Parser test file; avoid production changes and new test files unless a defect is found.
+- [x] Add focused regression to existing `parser/parser_test.go` with two top-level roots referencing one shared target through different nesting depths.
+- [x] Assert Resolver call order, first miss preservation, second hit semantics, per-root AST shape, Parser state and cached Parse behavior.
+- [x] Keep tests grouped in the existing Parser test file; avoid production changes and new test files unless a defect is found.
 - [ ] Recheck CI; inspect actual runner logs if available. Do not claim tests passed without execution evidence.
+
+## Implementation state
+- Test commit: `50a4671413c8b9350583b5c9449e4fb4d838d370`.
+- Added `TestParseSharedBOSTargetDifferentDepthMissThenHit` to existing `parser/parser_test.go`; no production change or new test file.
 
 ## Validation state
 - Branch: `main`.
