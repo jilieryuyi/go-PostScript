@@ -899,6 +899,75 @@ func TestParserCopiesInputTokens(t *testing.T) {
 	}
 }
 
+func TestParserResolverMutationOfCallerSharedBytePayloadDoesNotChangeActiveSnapshot(t *testing.T) {
+	backing := []byte("abcd")
+	firstView := backing[0:2:4]
+	secondView := backing[1:3:4]
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		if index != 812 {
+			t.Errorf("Resolver index = %d, want 812", index)
+		}
+		// Both later String tokens share this caller-owned backing array.
+		// Mutate their overlapping byte while Parse is in progress.
+		backing[1] = 'X'
+		return "resolved-name", true
+	})
+	p := NewWithSystemNameResolver([]lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 812}},
+		{Kind: lexer.String, Value: firstView},
+		{Kind: lexer.String, Value: secondView},
+		{Kind: lexer.EOF},
+	}, resolver)
+
+	program, err := p.Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v, want detached byte payload snapshot", err)
+	}
+	if backing[1] != 'X' {
+		t.Fatalf("Resolver did not mutate caller backing byte: %q", backing)
+	}
+	if program == nil || len(program.Nodes) != 3 {
+		t.Fatalf("Program = %#v, want three top-level nodes", program)
+	}
+	if got := program.Nodes[0].Token.Value; got != "resolved-name" || program.Nodes[0].Token.Kind != lexer.Name {
+		t.Errorf("resolved first node = %#v, want resolved executable name", program.Nodes[0])
+	}
+	first, ok := program.Nodes[1].Token.Value.([]byte)
+	if !ok {
+		t.Fatalf("first String payload = %#v (%T), want []byte", program.Nodes[1].Token.Value, program.Nodes[1].Token.Value)
+	}
+	second, ok := program.Nodes[2].Token.Value.([]byte)
+	if !ok {
+		t.Fatalf("second String payload = %#v (%T), want []byte", program.Nodes[2].Token.Value, program.Nodes[2].Token.Value)
+	}
+	if string(first) != "ab" || string(second) != "bc" {
+		t.Fatalf("String payloads = %q and %q, want original snapshot values ab and bc", first, second)
+	}
+	if len(first) != 2 || cap(first) != 4 || len(second) != 2 || cap(second) != 3 {
+		t.Fatalf("snapshot len/cap = %d/%d and %d/%d, want 2/4 and 2/3",
+			len(first), cap(first), len(second), cap(second))
+	}
+	if &first[1] != &second[0] {
+		t.Fatal("AST payloads lost their shared overlapping backing slot")
+	}
+	if &first[0] == &backing[0] || &second[0] == &backing[1] {
+		t.Fatal("AST payloads still alias caller-owned byte storage")
+	}
+	if resolverCalls != 1 {
+		t.Fatalf("Resolver calls = %d, want exactly one", resolverCalls)
+	}
+
+	cachedProgram, cachedErr := p.Parse()
+	if cachedErr != nil || cachedProgram != program {
+		t.Fatalf("repeated Parse() = (%p, %v), want cached Program %p", cachedProgram, cachedErr, program)
+	}
+	if resolverCalls != 1 {
+		t.Errorf("Resolver calls after cached Parse = %d, want unchanged 1", resolverCalls)
+	}
+}
+
 func TestParserResolverMutationOfCallerTokensDoesNotChangeActiveSnapshot(t *testing.T) {
 	start := lexer.Position{Offset: 0, Line: 1, Column: 1}
 	end := lexer.Position{Offset: 2, Line: 1, Column: 3}
