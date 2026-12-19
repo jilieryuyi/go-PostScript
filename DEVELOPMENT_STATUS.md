@@ -3971,3 +3971,15 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [ ] gofmt and focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no local Go execution runner is exposed by the current GitHub editing connection.
 - CI for test commit `694fb36f0b199efb3af4307dbcd953aa967517fb`: Go CI #3110 (`50516161204`) is pending; Runner Diagnostic #2724 (`50516161195`) is queued with its validation job queued. No execution logs are available and no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-preflight-runtime-cursor-increment-1036.md`.
+
+
+## Increment 1037 — Concurrent Parse resolver single-flight
+- [x] Added `TestParserConcurrentParseResolverSingleFlight` to the existing `parser/parser_test.go`; no new test file.
+- [x] Starts 64 concurrent callers against one Parser and asserts all receive the same cached Program pointer.
+- [x] Uses two encoded-name occurrences with the same index (one executable, one literal) and verifies the Resolver runs exactly twice in source order, not once per caller and not deduplicated by index.
+- [x] Verifies resolved name kinds/attributes and final parser cursor/depth.
+- [x] Source-reviewed `lexer.EncodedSystemName` fields and existing imports; no additional imports required.
+- [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted; this GitHub editing connection exposes no Go execution runner. No test pass is claimed.
+- CI for test commit `a11d93fa026c8d5e932fdd2717c722b344502f54`: Go CI #3115 (`50516476844`) is pending with zero jobs allocated; Runner Diagnostic #2729 (`50516476733`) has one validation job queued, but no steps or logs. CI cannot yet confirm test execution.
+- Plan: `docs/plans/2026-12-20-parser-concurrent-resolver-singleflight-increment-1037.md`.
+- Implementation commit: `a11d93fa026c8d5e932fdd2717c722b344502f54`.
