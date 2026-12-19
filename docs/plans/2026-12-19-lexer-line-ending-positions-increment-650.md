@@ -20,3 +20,5 @@
 
 - Implementation: `lexer/lexer_test.go`, `TestLexerLineEndingPositionInvariants`.
 - Test commit: `61862829aec60c59ef26025c654b6a0c2ce603b5`.
+
+- CI: Go CI run `50441702867` and Runner Diagnostic run `50441702934` both failed; their job records expose no steps/log URLs, so the root cause is unknown. CI failure does not block development.
