@@ -7,10 +7,11 @@
 ## Tasks
 - [x] Re-read canonical `.github/workflows/ci.yml` and confirm test/race logs are captured but Fuzz/Vet logs are not.
 - [x] Preserve the existing Go version, runner, test commands, coverage gates, and race/fuzz targets.
-- [ ] Wrap each Fuzz and Vet command with explicit output capture and exit-code preservation.
-- [ ] Include the new log files in the existing `go-ci-diagnostics` artifact.
-- [ ] Re-read the updated workflow and inspect the diff for shell syntax and step-condition consistency.
-- [ ] Verify a workflow run after the commit; do not claim execution success until Actions reports it.
+- [x] Wrap each Fuzz and Vet command with explicit output capture and exit-code preservation.
+- [x] Include the new log files in the existing `go-ci-diagnostics` artifact.
+- [x] Re-read the updated workflow and confirm all four logs are included; command wrappers preserve `PIPESTATUS[0]`.
+- [x] Verify push-triggered runs were created: Go CI `50544361661` and Runner Diagnostic `50544361663`.
+- [ ] Wait for runner allocation and inspect actual logs/artifacts; both runs currently have no executing job.
 
 ## Validation
 - Fuzz and Vet command exit codes must remain the step exit codes (logging must not mask failures).
