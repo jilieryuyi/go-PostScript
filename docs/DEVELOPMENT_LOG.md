@@ -6825,3 +6825,10 @@ Runtime validation has not been executed: gofmt, focused fuzzing, `go test ./...
 Added `FuzzBOSScalarObjectFieldInvariants` to the existing Lexer test file. The fuzz target varies BOS token type, scalar type, executable bit, length, value bits, and byte order. It validates reserved-field constraints for null, integer, boolean, and mark objects; checks real/fixed-point scale boundaries; and verifies decoded metadata and values, including signed integer extrema and IEEE special-value patterns. No production changes or extra test files were introduced.
 
 Runtime validation (gofmt, focused fuzzing, `go test ./...`, race, vet, and Lexer/Parser coverage) remains pending. CI Go CI run 2686 and Runner Diagnostic run 2300 both failed, but job step summaries were empty and downloadable job logs unavailable; root cause cannot be attributed to code or infrastructure. Per project requirements, this does not block the next development increment.
+
+ 
+## 2026-12-19 — Increment 841: BOS undefined object type rejection
+
+Added `FuzzBOSUndefinedObjectTypeCodes` to `lexer/lexer_test.go`. The target generates undefined BOS type codes (7, 8, and 11–127), toggles the executable bit, varies all four BOS token types and corresponding byte orders, and randomizes length/value fields. It asserts that undefined types are rejected, regardless of executable metadata. No production changes or new test files were added.
+
+Runtime validation (gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage) remains pending. Push workflow lookup for implementation commit `c37bc01001cdd2f04bfbb91a3806ffa9dd1b5e6f` returned no runs.
