@@ -21503,11 +21503,9 @@ func FuzzParserOverlappingBOSArrayGraphsExpandRootsIndependently(f *testing.F) {
 
 		first, firstKind, firstValue, firstExec := makeLeaf(byteAt(0))
 		last, lastKind, lastValue, lastExec := makeLeaf(byteAt(1))
-		shared, sharedKind, sharedValue, sharedExec := makeLeaf(byteAt(2))
 		rootExecA := byteAt(3)&1 != 0
 		rootExecB := byteAt(4)&1 != 0
 		nestedExec := byteAt(5)&1 != 0
-		cycleExec := byteAt(6)&1 != 0
 
 		// Roots 0 and 1 overlap. Both reach record 3, whose [3,5) range
 		// includes itself and record 4, creating a finite cycle closure.
@@ -21518,10 +21516,6 @@ func FuzzParserOverlappingBOSArrayGraphsExpandRootsIndependently(f *testing.F) {
 			{Type: 9, Length: 2, Value: lexer.BinaryArrayReference{Offset: 3, Length: 2}, Executable: nestedExec},
 			last,
 		}
-		_ = shared
-		_ = sharedKind
-		_ = sharedValue
-		_ = sharedExec
 		sequence := &lexer.BinaryObjectSequence{TopLevelCount: 2, Objects: objects}
 		start := lexer.Position{Offset: 11, Line: 2, Column: 3}
 		end := lexer.Position{Offset: 51, Line: 2, Column: 43}
