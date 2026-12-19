@@ -3505,3 +3505,11 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] BOS wrapper, metadata envelope, reference-length, and ASCII composite span test contracts corrected.
 - [ ] CI #2890 running; #2891 pending.
 - Remaining: CR-only opaque payload position semantics, Lexer uncovered branches (hex string, ASCII85, advance), further BOS reference and graph fuzz failures, Parser statement coverage at 97.0% on the prior run.
+
+
+## 2026-12-19 — Increment 950
+
+- [x] Parser fuzz helper formatting and malformed-atom spans corrected.
+- [x] VM Vet recovery-step type mismatch corrected.
+- [ ] CI #2892 running; #2893 queued.
+- Remaining Lexer failures: form-feed whitespace/comments, escape/name parsing, binary token/record boundaries and payload validation, ASCII85 invalid input; Parser BOS fixture contracts and 100% coverage.
