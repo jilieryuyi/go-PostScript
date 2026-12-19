@@ -2316,3 +2316,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] gofmt, focused/parser/full Go tests, race, and vet not executed locally because source checkout is unavailable. No test pass claimed.
 - [x] CI checked for final test commit `c5aa54e`; no push workflow runs were returned.
 - Implementation complete; runtime validation pending.
+
+
+## 2026-12-19 — Increment 807: append isolation and repeated BOS roots
+- [x] Plan archived before implementation.
+- [ ] Add append-isolation and duplicate-root identity regression.
+- [ ] Runtime validation and CI outcome pending.
