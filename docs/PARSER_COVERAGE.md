@@ -977,3 +977,11 @@ undefinedundefinedundefined
 - No coverage percentage is available for this increment. Both 100.0% statement coverage requirements remain enforced and unverified.
 - Continue coverage-driven work only after obtaining real `lexer.cover` and `parser.cover` profiles.
 
+
+
+### Increment 1194 — sequential Parser.Parse cache contract
+
+- Added a single consolidated regression in `parser/parser_test.go` for repeated successful and failed `Parse` calls.
+- Successful calls must return the same cached Program pointer and leave the parser cursor unchanged; failed calls must return the same cached SyntaxError instance and preserve its failure cursor.
+- Test commit: `94c3ac935d65a85be86b5f66ad2229230d21f9f6`; plan: `docs/plans/2026-12-20-parser-parse-cache-increment-1194.md`.
+- Local test execution and Parser/Lexer coverprofiles remain unverified; 100.0% statement coverage is not measured or accepted.
