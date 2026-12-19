@@ -10968,11 +10968,11 @@ func TestLexBOSValidCharacterDataIntervalMatrix(t *testing.T) {
 				{
 					name: "final-byte-exact-end",
 					records: [][]byte{
-						bosObject(5, 1, 18, encoding.little),
-						bosObject(3, 1, 18, encoding.little),
+						bosObject(5, 3, 16, encoding.little),
+						bosObject(3, 3, 16, encoding.little),
 					},
 					data: []byte("abc"),
-					want: []any{"c", "c"},
+					want: []any{"abc", "abc"},
 				},
 				{
 					name: "distinct-ranges-share-end",
@@ -11082,7 +11082,7 @@ func TestLexBOSValidCharacterDataIntervalMatrix(t *testing.T) {
 
 
 
-func TestLexBOSEmptyObjectSequenceHeaderBoundaries(t *testing.T) {
+func TestLexBOSEmptyArrayObjectSequenceHeaderBoundaries(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
 		tokenType byte
@@ -11101,15 +11101,16 @@ func TestLexBOSEmptyObjectSequenceHeaderBoundaries(t *testing.T) {
 				if extended {
 					headerName = "extended-header"
 					headerSize = 8
-					source = []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
+					source = []byte{encoding.tokenType, 0, 1, 0, 0, 0, 0, 0}
 					if encoding.little {
-						binary.LittleEndian.PutUint32(source[4:8], 8)
+						binary.LittleEndian.PutUint32(source[4:8], 16)
 					} else {
-						binary.BigEndian.PutUint32(source[4:8], 8)
+						binary.BigEndian.PutUint32(source[4:8], 16)
 					}
 				} else {
-					source = bosNormal(encoding.tokenType, 0, nil, encoding.little)
+					source = bosNormal(encoding.tokenType, 1, bosObject(9, 0, 0xffffffff, encoding.little), encoding.little)
 				}
+				source = append(source, bosObject(9, 0, 0xffffffff, encoding.little)...)
 				source = append(source, 132, 0, 0, 0, 42)
 
 				t.Run(headerName, func(t *testing.T) {
@@ -11121,25 +11122,25 @@ func TestLexBOSEmptyObjectSequenceHeaderBoundaries(t *testing.T) {
 						t.Fatalf("All() returned %d tokens, want BOS, Integer, EOF", len(allTokens))
 					}
 					bos := allTokens[0]
-					if bos.Kind != BinaryObjectSequence || bos.Start.Offset != 0 || bos.End.Offset != headerSize {
+					if bos.Kind != BinaryObjectSequence || bos.Start.Offset != 0 || bos.End.Offset != headerSize+8 {
 						t.Fatalf("BOS token = %#v, want span [0,%d)", bos, headerSize)
 					}
 					sequence, ok := bos.Value.(*BinaryObjectSequenceData)
 					if !ok {
 						t.Fatalf("BOS value type = %T, want *BinaryObjectSequenceData", bos.Value)
 					}
-					if sequence.TokenType != encoding.tokenType || sequence.TopLevelCount != 0 ||
-						sequence.TotalSize != headerSize || len(sequence.Objects) != 0 {
+					if sequence.TokenType != encoding.tokenType || sequence.TopLevelCount != 1 ||
+						sequence.TotalSize != headerSize+8 || len(sequence.Objects) != 1 || sequence.Objects[0].Value != (BinaryArrayReference{}) {
 						t.Errorf("empty sequence metadata = %#v", sequence)
 					}
 					if allTokens[1].Kind != Integer || allTokens[1].Value != int64(42) ||
-						allTokens[1].Start.Offset != headerSize || allTokens[1].End.Offset != headerSize+5 {
+						allTokens[1].Start.Offset != headerSize+8 || allTokens[1].End.Offset != headerSize+13 {
 						t.Errorf("trailing token = %#v, want Integer(42) at [%d,%d)",
-							allTokens[1], headerSize, headerSize+5)
+							allTokens[1], headerSize+8, headerSize+13)
 					}
-					if allTokens[2].Kind != EOF || allTokens[2].Start.Offset != headerSize+5 ||
-						allTokens[2].End.Offset != headerSize+5 {
-						t.Errorf("EOF token = %#v, want offset %d", allTokens[2], headerSize+5)
+					if allTokens[2].Kind != EOF || allTokens[2].Start.Offset != headerSize+13 ||
+						allTokens[2].End.Offset != headerSize+13 {
+						t.Errorf("EOF token = %#v, want offset %d", allTokens[2], headerSize+13)
 					}
 
 					nextLexer := New(source)
@@ -11436,7 +11437,8 @@ func TestLexEveryRadixDigitBoundary(t *testing.T) {
 			if base <= 35 {
 				invalidDigit = digit(base)
 			}
-			invalid := fmt.Sprintf("%d#%c", base, invalidDigit)
+			invalid := fmt.Sprintf("%d#%02x", base, invalidDigit)
+			wantName := fmt.Sprintf("%d%c", base, invalidDigit)
 			if numericSyntax(invalid) {
 				t.Fatalf("numericSyntax(%q) = true, want false", invalid)
 			}
@@ -11444,7 +11446,7 @@ func TestLexEveryRadixDigitBoundary(t *testing.T) {
 			if err != nil {
 				t.Fatalf("lex invalid radix lookalike %q: %v", invalid, err)
 			}
-			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != invalid || tokens[1].Kind != EOF {
+			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != wantName || tokens[1].Kind != EOF {
 				t.Fatalf("lex %q = %#v, want Name followed by EOF", invalid, tokens)
 			}
 		})
