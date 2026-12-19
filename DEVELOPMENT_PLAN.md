@@ -3897,3 +3897,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, focused/full tests, race, and vet when a Go execution runner is available; no unexecuted check will be marked passed.
 - CI baseline: Go CI #3114 (`50516161204`) is pending with no allocated jobs; Runner Diagnostic #2728 (`50516161195`) has one validation job queued and no steps/logs. The CI environment issue does not block independent parser work.
 - Plan archive commit: `ff8d01993a41e0dbfa3a635396634698ff276311`.
+
+
+### 2026-12-20 — Increment 1038: concurrent resolver suppression on preflight failure
+- [x] Inspect Parser preflight path and existing concurrent Parse tests.
+- [x] Archive `docs/plans/2026-12-20-parser-concurrent-resolver-preflight-failure-increment-1038.md` before implementation.
+- [ ] Add a grouped concurrent regression to existing `parser/parser_test.go`: an encoded name precedes a malformed composite, concurrent Parse callers share one cached SyntaxError, and the Resolver remains uncalled.
+- [ ] Assert no partial Program and unchanged original Parser cursor/depth.
+- [ ] Run gofmt, focused/full tests, race, and vet when an execution runner is available; no unexecuted check will be marked passed.
+- [ ] Inspect CI for the resulting test commit and record actual job/log status.
+- Plan archive commit: `9e1e737d474c1fb7db7d29f40b88182802ff1228`.
