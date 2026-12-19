@@ -1327,3 +1327,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-sequential-composite-failure-fuzz-increment-667.md`.
 
 - Increment 667 CI: Go CI (2471) and Runner Diagnostic (2085) failed; step metadata/logs unavailable, cause unconfirmed. Local formatting/tests/fuzz/race/coverage remain unexecuted.
+
+
+### 2026-12-19 — Increment 668: Sequential composite success continuation fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserSequentialCompositeSuccessContinuation` to `parser/parser_test.go`.
+- [x] Generated two sequential composites across Array, Procedure, and Dictionary, each with one integer child, followed by a trailing top-level atom.
+- [x] Checked AST order/kinds, child values, trailing atom value, full cursor consumption, depth restoration, and cached Program identity.
+- [x] Reused the existing parser test file; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-sequential-composite-success-fuzz-increment-668.md`.
