@@ -318,3 +318,10 @@
 - No production code change was needed because `validateTokenKind` already runs during whole-stream preflight. CI/test execution remains unverified.
 
 - CI observation for increment 1080: Go CI run `50525748219` is pending without jobs; diagnostic run `50525748241` has validation job `155900884937` queued without logs. No test result is available.
+
+
+## 2026-12-20 — Increment 1081: EOF framing diagnostic precedence
+- Added `TestParseEOFFramingPrecedesTrailingTokenValidation` for unknown token kind and malformed integer payload after EOF.
+- Locked in EOF-framing-first precedence, exact first-EOF location, resolver suppression, unchanged parser state, and cached-error stability.
+- Test commit: `e515f7b5c3a1ff8701a3cadd90098b81542b0286`.
+- No production code change; actual Go test execution remains unverified pending runner availability.
