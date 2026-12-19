@@ -1710,3 +1710,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] No production changes and no additional test file.
 - [ ] gofmt, focused tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage not executed; no pass or coverage claim is made.
 - [ ] CI result for the resulting commit remains to be reviewed independently.
+
+
+## 2026-12-19 — Increment 731: unterminated composite boundary matrix
+- [x] Plan archived in docs/plans/2026-12-19-unterminated-composite-boundary-matrix-increment-731.md.
+- [x] Added Array, Procedure, and Dictionary unterminated-after-child cases.
+- [x] Each composite kind covers explicit EOF and missing EOF.
+- [x] Verified diagnostic text/position, outer cursor rollback, depth unwind, and cached error stability.
+- [x] No production changes and no additional test file.
+- [ ] gofmt, focused tests, go test ./parser, go test ./..., race, fuzz, vet, and coverage not executed; no pass or coverage claim is made.
+- [ ] CI result for the resulting commit remains to be reviewed independently.
