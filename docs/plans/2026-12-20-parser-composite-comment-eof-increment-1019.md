@@ -17,12 +17,15 @@ Extend the existing composite EOF diagnostic matrix to cover trailing comments a
 ## Checklist
 - [x] Inspect latest `main`, existing nested composite EOF tests, and prior increment/CI status.
 - [x] Archive this plan before implementation.
-- [ ] Add focused trailing-comment EOF cases to the existing table.
+- [x] Add focused trailing-comment EOF cases to the existing table.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
 - [ ] Inspect CI for the test commit and record exact workflow/job state.
-- [ ] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan.
+- [x] Update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and this plan with implementation outcome.
 
 ## Guardrails
 - Preserve current grammar and error wording.
 - Error positions must equal the Lexer EOF position (including CRLF as one line break).
 - Avoid duplicate tests already covered by the existing matrix.
+
+Test commit: `46682fd3b14a2e267117d14e3d945a61fb610b33`.
+- [ ] Executable validation and CI confirmation pending; no test pass is claimed.
