@@ -7227,3 +7227,10 @@ Archived the Increment 927 plan before implementation. Added `TestParseMixedEmpt
 Local gofmt and Go tests were not executed because this connection does not expose a local Go runtime; no test-pass or coverage claim is made. CI status for the test commit remains to be checked. CI or runner failures do not block the next development increment.
 
 Go CI run #2820 and Runner Diagnostic #2434 for test commit `2c0e6adbc4a132542a6fe661473c133f63bb8ce1` completed with failure. Both job responses had `steps=null` and `logs_url=null`, so the root cause cannot be identified from available metadata. This does not block subsequent work. Local Go execution remains unavailable; no test-pass or coverage claim is made.
+
+
+## 2026-12-19 — Increment 928: mixed composite nesting-depth boundaries
+
+Archived the Increment 928 plan before implementation. Added `TestParseMixedCompositeNestingLimitReportsDeepestOpeningAndRollsBack` to the existing `parser/parser_test.go`. Three fixtures rotate Array, Procedure, and Dictionary so each kind appears as the third nested opener. With max depth 2, the test asserts the error points to that exact opener, the parser rolls cursor/depth back to 0/0, and repeated Parse returns the cached error. Each fixture is also parsed with max depth 3 to cover the exact accepted boundary. No production code or additional test file was added.
+
+Local Go formatting and tests were not executed because this connection does not expose a local Go runtime; no passing-test or coverage claim is made. CI status remains to be checked; failures do not block continued development.
