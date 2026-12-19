@@ -534,3 +534,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
 - [x] Record CI outcome: Go CI `50428675480` and Runner Diagnostic `50428675534` failed; both job records expose `steps=null` and `logs_url=null`, so no test output or actionable root cause is available..
 - Plan archive: `docs/plans/2026-12-19-vm-dictionary-scope-and-shallow-context-increment-568.md`.
+
+### 2026-12-19 — Increment 569: dictionary initialization boundaries
+- [x] Audit InitializeDictionaries preconditions and permanent systemdict/userdict metadata assignment.
+- [x] Test insufficient dictionary-stack capacity fails without partial stack or metadata mutation.
+- [x] Test non-empty caller-provided dictionary stacks are preserved when initialization is rejected.
+- [x] Document and test systemdict's registry-name snapshot: registrations made after initialization do not retroactively appear in the dictionary.
+- [x] Keep tests grouped in `vm/vm_test.go`.
+- [ ] Run gofmt and Go tests; not executed through the current GitHub connection.
+- [ ] Record CI outcome.
+- Plan archive: `docs/plans/2026-12-19-vm-dictionary-initialization-boundaries-increment-569.md`.
