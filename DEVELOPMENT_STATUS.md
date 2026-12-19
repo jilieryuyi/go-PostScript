@@ -3533,3 +3533,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] BOS wrapper AST assertions, detached payload deep equality, nested reference metadata, and cycle EOF ordering corrected.
 - [ ] CI pending for latest code commit `df6fad2`.
 - Remaining: Parser arbitrary-token EOF placement and coverage gaps; Lexer binary sequence/line-ending/ASCII85 behavior and coverage.
+
+
+## 2026-12-19 — Increment 953
+
+- [x] BOS graph Length metadata and wrapper AST assertions corrected.
+- [ ] CI pending for latest code commit `6297380`.
+- Remaining: CRLF split-boundary source-coordinate handling; Lexer/Parser coverage gaps.
