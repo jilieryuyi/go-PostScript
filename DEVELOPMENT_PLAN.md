@@ -1461,5 +1461,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Verified four distinct scalar leaves, source positions, multiple root orders, and caller path-map restoration.
 - [x] Kept tests consolidated in the existing parser test file; no extra test file or production changes.
 - [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; unavailable through the current GitHub connection.
-- [x] Push-workflow lookup for test commit `ea1cc8a8db0186d4751d535fd3a44b57066f824a` returned no workflow runs; no CI pass is claimed.
+- [x] Push workflows were found for test commit `ea1cc8a8db0186d4751d535fd3a44b57066f824a`: Go CI run `50447557315` and Runner Diagnostic run `50447557305` both failed. Their job records exposed no step details/logs, so the failure cause is unconfirmed; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-multi-node-cross-linked-cycle-increment-690.md`.
