@@ -4371,3 +4371,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - 本轮 CI：Go CI run `50525013431` 仍 pending 且未报告 job；Runner Diagnostic run `50525013482` 的 validation job queued、无日志。测试仍待实际执行。
 - Go CI: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525013431
 - Runner Diagnostic: https://github.com/jilieryuyi/go-PostScript/actions/runs/50525013482
+
+
+## Increment 1078 — EOF framing 与 Resolver 副作用隔离
+- **状态：测试已提交；CI 执行结果待确认**
+- [x] 新增 `TestParseMalformedEOFFramingSuppressesResolverSideEffects`，覆盖重复 EOF、EOF 后多余 Token 两种情况。
+- [x] 验证较早出现的 EncodedName 不会触发 Resolver；错误缓存后再次 Parse 也不会触发回调。
+- [x] 验证 EOF 帧错误优先返回，Parser cursor/depth 保持不变。
+- [x] 测试仍集中在 `parser/parser_test.go`，没有新增测试文件或生产代码改动。
+- 测试提交：`edfec9f9db39410c771f68814ca7bead8466568d`。
+- [ ] 尚未取得该提交的实际 Go CI 测试日志，不标记通过。
