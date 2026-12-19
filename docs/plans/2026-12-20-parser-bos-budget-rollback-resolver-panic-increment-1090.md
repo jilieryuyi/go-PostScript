@@ -21,7 +21,8 @@ Verify that a caller-provided system-name Resolver panic cannot leak partially c
 - [ ] Run focused Parser tests and `go test ./...` when a runner is available; record only observed results.
 
 ## Validation state
-- Previous Go CI #3194 (run `50527630357`) was pending with no jobs at the last check.
-- Runner Diagnostic #2808 (run `50527630395`) remained queued with no logs.
+- Go CI #3195 (run `50527765490`) is pending and currently has no jobs.
+- Runner Diagnostic #2809 (run `50527765461`) is queued; validation job `155907155862` has no runner assignment or logs.
+- Test commit: `e2d4e968380b8cf28637e25b2ccca1b3cdff0407`.
 - Test commit: `e2d4e968380b8cf28637e25b2ccca1b3cdff0407`.
 - No test execution result is available yet; this increment must not claim test success.
