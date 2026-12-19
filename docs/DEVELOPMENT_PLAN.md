@@ -6769,3 +6769,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Add Parser BOS envelope threshold and record-capacity boundary tests.
 - [ ] Validate with Go test output and coverage profile when runner evidence becomes available.
 - Plan: `docs/plans/2026-12-19-parser-bos-envelope-boundaries-increment-971.md`.
+
+- [x] Increment 971: correct gofmt alignment after CI precheck identified the formatting issue.
+- [ ] Await fresh CI execution for test and race validation.
