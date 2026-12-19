@@ -5323,3 +5323,10 @@
 - The regression test uses a synchronization channel and a mutex-protected callback counter to assert only one callback executes.
 - Local gofmt and Go tests were not executed through the current GitHub connection; no passing result is claimed. CI result pending.
 - Plan: docs/plans/2026-12-19-vm-concurrent-execution-admission-increment-561.md.
+
+## 2026-12-19 — Increment 582: executable string snapshot isolation
+- Added a VM regression proving `exec` parses mutable string source from a detached snapshot.
+- A registered operator mutates the original `object.String` after parsing; the already-scheduled integer remains unchanged, while the original string reflects the mutation.
+- Tests remain grouped in `vm/vm_test.go`; no production code or additional test file.
+- Local gofmt and Go tests have not been executed through the current GitHub connection; no pass is claimed. CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-executable-string-snapshot-isolation-increment-582.md`.
