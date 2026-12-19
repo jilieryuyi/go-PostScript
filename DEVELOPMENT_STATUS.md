@@ -3680,3 +3680,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Test-only commit: `4ee00c4ac09011fd5842ff35b8e04640859a851b`.
 
 - Increment 1009 CI refresh: Go CI #3067 (`50510336125`) is pending and Runner Diagnostic #2681 (`50510336133`) is queued; no jobs/logs or test output are available yet.
+
+
+
+## Increment 1010 — BOS opaque payload CRLF boundary integration
+- [x] Added a deterministic Parser integration test in the existing `parser/parser_test.go` for a one-byte CR at the end of a BOS inline String payload followed by LF outside the opaque payload.
+- [x] Verified expected byte offsets and line/column coordinates across the split CRLF boundary, including the BOS envelope, following integer, and EOF.
+- [x] Verified Parser acceptance, BOS inline payload value, root ordering, and AST span preservation.
+- [x] Corrected the BOS inline payload offset in the fixture; no production change and no new test file.
+- [ ] gofmt, focused/full tests, race, fuzz, Vet, and coverage remain unexecuted; no pass or coverage claim.
+- CI: Go CI #3069 (`50510647193`) pending with zero jobs; Runner Diagnostic #2683 (`50510647179`) queued without logs/steps. No test execution output. Earlier runs #3068/#2682 and #3067/#2681 are also stalled.
+- Plan: `docs/plans/2026-12-20-parser-bos-crlf-boundary-increment-1010.md`.
+- Test commits: `25a4963e04080153fcca0f778987d803dbf7d2c0`, `38f1bd135da7372171f64e4afb23876317103377`.
