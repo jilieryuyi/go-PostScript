@@ -20,7 +20,8 @@ Lock down the materialization budget semantics for cycle-closing array nodes whe
 - [x] Each root and its cycle-closing node consumes one budget unit; aggregate counter is asserted to be exactly four.
 - [x] Cycle closure remains finite and the shared path map is asserted empty before the next root.
 - [x] Test remains in `parser/parser_test.go`; no production code or extra test file.
-- [ ] Runtime validation and CI outcome still pending; CI failure does not block the next independent increment.
+- [x] CI outcome recorded: Go CI run #2806 and Runner Diagnostic run #2420 both failed; each job returned `steps=null` and no logs URL. The failure cause is unknown and does not block development.
+- [ ] Local Go formatting/tests remain unexecuted; no passing test result is claimed.
 
 ## Validation
 - Attempt focused Parser test and `go test ./...` when Go execution is available.
