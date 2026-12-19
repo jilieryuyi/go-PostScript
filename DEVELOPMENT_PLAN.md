@@ -5785,3 +5785,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add grouped tests for positive/negative ties, adjacent floats around ±0.5, negative half values, large magnitude, and integer-type preservation.
 - [ ] Verify Go CI #3335: gofmt, full tests, exact Lexer/Parser 100.0% coverage, race, fuzz, and vet.
 - Status: implementation committed; CI queued.
+
+
+### 2026-12-20 — Increment 1231: atan zero/zero domain
+- [x] Archive `docs/plans/2026-12-20-vm-atan-zero-zero-domain-increment-1231.md` before source modification.
+- [ ] Reject `0 0 atan` as undefined while allowing either axis operand to be zero.
+- [ ] Add mixed integer/real zero and stack-preservation tests in existing `vm/vm_test.go`.
+- [ ] Verify formatting, full tests, exact Lexer/Parser 100.0% coverage, race, fuzz, and vet.
+- Status: plan archived; implementation pending.
