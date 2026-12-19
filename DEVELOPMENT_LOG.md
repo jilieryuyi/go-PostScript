@@ -1065,3 +1065,8 @@
 - Canonical `.github/workflows/ci.yml` remains automatic on push/PR and all quality gates remain intact.
 - Existing queued runs are not automatically cancelled by this change. Runtime validation remains pending.
 
+## Increment 1168 — Parser SyntaxError nil-receiver coverage
+- Retrieved logs and coverage artifact from completed historical Runner Diagnostic run `50521698444`, tested commit `b59662d956e5e7708093cad22aaaacb274934a4a`.
+- That historical run reported Lexer 100.0%, Parser 99.9%; `(*SyntaxError).Error` was 66.7%, exposing the nil-receiver branch as a direct coverage target. The same historical run had many test failures and is not evidence about current main because it tested an older commit.
+- Added `TestSyntaxErrorNilReceiverError` to `parser/parser_test.go` (existing grouped file). Current-main test and coverage validation awaits the newly triggered Go CI.
+
