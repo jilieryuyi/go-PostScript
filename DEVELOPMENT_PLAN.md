@@ -2676,3 +2676,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Push workflows Go CI #2668 and Runner Diagnostic #2282 failed for test commit `2f9157c`; both jobs returned no steps and no logs URL. Treat as infrastructure/diagnostic failure, not a confirmed test-code failure.
 - Implementation complete; runtime validation and CI pending.
 
+
+
+### Increment 825 — empty nested composites and EOF diagnostics
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-empty-nested-eof-increment-825.md`.
+- [x] Added `TestParseEmptyNestedCompositeStructures` and `TestParseNestedCompositeEOFDiagnostics` to existing `parser/parser_test.go`; no new test file.
+- [x] Covers empty arrays, procedures, dictionaries, mixed nesting, and empty dictionary values while preserving key/value order.
+- [x] Covers EOF in nested array, procedure, and dictionary contexts, including CRLF; asserts exact message and EOF byte/line/column.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `a2f8335`; no runs were returned.
+- Implementation complete; runtime validation pending.
+
