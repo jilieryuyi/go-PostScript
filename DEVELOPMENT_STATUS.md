@@ -2504,3 +2504,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Go CI #2668 and Runner Diagnostic #2282 failed for commit `2f9157c`; both jobs exposed `steps: null` and `logs_url: null`, so no test failure details are available. CI failure does not block development.
 - Implementation complete; runtime validation and CI pending.
 
+
+
+## 2026-12-19 — Increment 825: empty nested composites and EOF diagnostics
+- [x] Plan archived before implementation.
+- [x] Added grouped tests to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies empty array/procedure/dictionary nodes and mixed nested empty composites.
+- [x] Verifies innermost expected delimiter and exact EOF position across array, procedure, dictionary, and CRLF cases.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed; no pass claimed.
+- [x] No push workflow runs returned for test commit `a2f8335`.
+- Implementation complete; runtime validation pending.
+
