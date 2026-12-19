@@ -28,3 +28,8 @@ No production source changes and no new test file.
 
 ## Validation
 GitHub file operations do not execute Go commands. Formatting, compilation, tests, and benchmark measurements have not been run in this session; no performance improvement or pass is claimed.
+
+## CI follow-up
+- Runner Diagnostic #2182 and Go CI #2568 failed on benchmark commit 25cd994.
+- Both jobs returned empty step lists and null log URLs; log downloads returned BlobNotFound (404).
+- Root cause is unavailable. Local gofmt, tests, and benchmark measurements remain unexecuted.
