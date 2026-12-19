@@ -28,7 +28,7 @@ Go CI #2908 / Runner Diagnostic #2522 checked the BOS fixture repairs:
 - [x] Aligned missing-EOF positions to the final token End in delimiter matrix and nested failure consistency fuzz.
 - [x] Changed invalid EOF layout and top-level invalid EOF cursor expectations to prevalidation cursor zero.
 - [x] Normalized EOF spans in sequential composite failure isolation, mixed-composite nesting success, and top-level invalid-token fixtures.
-- [ ] Update plan/status/log and inspect fresh CI.
+- [x] Recorded the first validation run and follow-up cursor correction in commit `2552c87`; Runner Diagnostic #2525 and Go CI #2911 are now running.
 
 ## Acceptance
 
