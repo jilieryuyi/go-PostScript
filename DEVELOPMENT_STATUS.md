@@ -1504,3 +1504,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Test commit: `863dc8f00420375aed1951843bafb8b1a6eb3c13`.
 - Follow-up corrections: `8a801faf23b759188f0796e2e1f4a6314e57aba2`, `40f267cc83ac082e0dc43c83a32c1c8faa7c41f5`.
 - CI Go run `50449149783` and Runner Diagnostic `50449149826` failed with empty job step arrays; cause unknown, no test pass claimed.
+
+
+## Increment 701 — BOS expansion inside ASCII composites
+- [x] Added bounded `FuzzParserBOSExpansionInsideASCIIComposite` to `parser/parser_test.go`.
+- [x] Crosses all three ASCII composite kinds (Array, Procedure, Dictionary) with BOS nested-array expansion.
+- [x] Checks local executable attributes at each AST layer, integer payload, source spans, following operand, cursor, and depth.
+- [x] No production changes and no new test file.
+- [ ] Formatting, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- [x] Plan archived at `docs/plans/2026-12-19-bos-inside-ascii-composites-increment-701.md`.
+- Test commit: `91fb5fc930c90372797e270e70b13534a6b94225`.
+- CI: no workflow run returned for the test commit at review time; no test result inferred.
