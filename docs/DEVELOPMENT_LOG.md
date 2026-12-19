@@ -7001,3 +7001,9 @@ All coverage remains in `parser/parser_test.go`; no new test file was added. Run
 Archived the incremental plan before implementation. Added `TestParseSourceBOSInsideNestedDictionaryArrayProcedure` next to the existing source-level BOS tests in `parser/parser_test.go`. The fixture nests a BOS sequence through a Dictionary value, an Array, and a Procedure, with ordinary operands surrounding the embedded BOS and outer Dictionary value. Assertions verify the AST's Dictionary/Array/Procedure boundaries, sibling ordering, Resolver callback order `[81, 82]`, Type 3 executable-name behavior, and Type 6 immediately-evaluated-name behavior.
 
 No new test file was added. Runtime gofmt and Go tests were not executed because this GitHub editing connection does not expose a local checkout; no passing result is claimed. No CI run for this commit was visible when this entry was recorded; the latest visible runs still targeted the previous increment and failed before runner startup. CI failures do not block continued development.
+
+## 2026-12-19 — Increment 878: BOS across multiple nesting paths
+
+Archived the incremental plan before editing. Added `TestParseSourceBOSAcrossNestedPathsPreservesDepthFirstResolverOrder` in the existing `parser/parser_test.go`. A single outer Array contains two distinct nesting paths: Procedure → Dictionary → BOS Type 3, followed by Dictionary → Array → Procedure → BOS Type 6. The regression checks the AST boundaries and source ordering throughout both paths, confirms Resolver callback order `[91, 92]`, and verifies executable Type 3 versus immediately-evaluated Type 6 semantics.
+
+No new test file was added. Runtime gofmt and Go tests were not executed because no local checkout is exposed through this GitHub editing connection; no passing result or coverage percentage is claimed. CI for this commit was pending when this log entry was written. CI failures do not block continued development.
