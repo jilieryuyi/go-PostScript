@@ -1649,3 +1649,17 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - CI review returned no workflow run for final test commit `650f744bbdaef0afa1b97d06969a4d2abb9360e3`; no test result inferred.
 - Test commit: `3b1e00cc278ca787bb837d6ef625be9206a41ec6`; assertion correction: `650f744bbdaef0afa1b97d06969a4d2abb9360e3`.
 - Plan: `docs/plans/2026-12-19-sequential-bos-failure-recovery-increment-703.md`.
+
+
+### 2026-12-19 — Increment 704: BOS multi-root late-failure atomicity fuzz
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserBOSMultiRootLateFailureAtomicity` to existing `parser/parser_test.go`.
+- [x] Varies one to six valid roots preceding a malformed declared root.
+- [x] Covers malformed integer payload, inconsistent string length, invalid array-reference payload, and unsupported object type.
+- [x] Checks exact positioned SyntaxError, nil Program, unchanged cursor, depth restoration, and stable cached error.
+- [x] Checks caller-owned BOS records remain unchanged and no partial Program is exposed.
+- [x] No production code changes and no new test file.
+- [ ] gofmt, `go test ./parser`, `go test ./...`, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- CI review pending for final test commit `08d90dcffc6cea49c92e9ff61ef4a3b99582ac25`.
+- Test commit: `08d90dcffc6cea49c92e9ff61ef4a3b99582ac25`.
+- Plan: `docs/plans/2026-12-19-bos-multi-root-late-failure-fuzz-increment-704.md`.
