@@ -32298,7 +32298,7 @@ func TestParseBinaryObjectSequenceAcceptsUnspecifiedAndValidEnvelopeMetadata(t *
 			name: "minimum normal envelope",
 			seq: &lexer.BinaryObjectSequenceData{
 				TokenType: 128, TotalSize: 12, TopLevelCount: 1,
-				Objects: []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
+				Objects:       []lexer.BinaryObject{{Type: 1, Value: int64(7)}},
 			},
 		},
 	}
@@ -36923,10 +36923,10 @@ func TestParseBOSResolverMissPreservesEncodedNameSemantics(t *testing.T) {
 	}{
 		{
 			name:           "unresolved executable ordinary name",
-				objectType:     3,
-				encoded:        lexer.EncodedSystemName{Index: 73},
-				wantKind:       lexer.EncodedName,
-				wantExecutable: true,
+			objectType:     3,
+			encoded:        lexer.EncodedSystemName{Index: 73},
+			wantKind:       lexer.EncodedName,
+			wantExecutable: true,
 		},
 		{
 			name:       "unresolved literal ordinary name",
