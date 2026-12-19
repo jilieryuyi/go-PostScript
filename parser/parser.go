@@ -1026,7 +1026,7 @@ func binaryObjectNodeWithResolverBudget(seq *lexer.BinaryObjectSequenceData, ind
 // Illegal is a declared token kind and is reported later as a normal syntax error.
 func validateTokenKind(tok lexer.Token) error {
 	if tok.Kind > lexer.Mark {
-		return fmt.Errorf("unknown token kind: %d", tok.Kind)
+		return fmt.Errorf("unknown token kind %d", tok.Kind)
 	}
 	return nil
 }
