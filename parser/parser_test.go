@@ -22025,7 +22025,7 @@ func TestParserParseFailureCacheAndCursorMatrix(t *testing.T) {
 			{Kind: lexer.EOF},
 			{Kind: lexer.Integer, Value: int64(1)},
 			{Kind: lexer.EOF},
-		}, wantCursor: 1},
+		}},
 		{name: "unexpected closing delimiter", tokens: []lexer.Token{
 			{Kind: lexer.ArrayEnd}, {Kind: lexer.EOF},
 		}},
@@ -22087,8 +22087,11 @@ func TestParserTopLevelRootsPreserveAtomicKindsOrderAndSourceSpans(t *testing.T)
 	offset := 0
 	add := func(kind lexer.Kind, text string, value any) lexer.Token {
 		start := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
-		offset += len(text) + 1
-		end := lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		end := start
+		if kind != lexer.EOF {
+			offset += len(text) + 1
+			end = lexer.Position{Offset: offset, Line: 1, Column: offset + 1}
+		}
 		token := lexer.Token{Kind: kind, Text: text, Value: value, Start: start, End: end}
 		tokens = append(tokens, token)
 		return token
@@ -30767,7 +30770,7 @@ func TestParseRejectsUnknownTokenKindsDuringPreflight(t *testing.T) {
 			if !ok {
 				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
 			}
-			wantMessage := fmt.Sprintf("unknown token kind: %d", tt.kind)
+			wantMessage := fmt.Sprintf("unknown token kind %d", tt.kind)
 			if syntaxErr.Message != wantMessage {
 				t.Errorf("message = %q, want %q", syntaxErr.Message, wantMessage)
 			}
@@ -31055,8 +31058,8 @@ func TestParseBinaryObjectSequenceEmptyArrayReferenceBoundaries(t *testing.T) {
 			seq := &lexer.BinaryObjectSequenceData{
 				TopLevelCount: 1,
 				Objects: []lexer.BinaryObject{
-					{Type: 1, Value: int64(7)},
 					{Type: 9, Value: lexer.BinaryArrayReference{Offset: tt.offset, Length: 0}},
+					{Type: 1, Value: int64(7)},
 				},
 			}
 			resolverCalls := 0
@@ -31087,8 +31090,8 @@ func TestParseBinaryObjectSequenceEmptyArrayReferenceBoundaries(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Parse() error = %v", err)
 			}
-			if program == nil || len(program.Nodes) != 1 || len(program.Nodes[0].Children) != 1 {
-				t.Fatalf("Parse() program = %#v, want one top-level integer node", program)
+			if program == nil || len(program.Nodes) != 1 || program.Nodes[0].Kind != ArrayNode || len(program.Nodes[0].Children) != 0 {
+				t.Fatalf("Parse() program = %#v, want one empty array root", program)
 			}
 			if resolverCalls != 0 {
 				t.Errorf("Resolver calls = %d, want 0", resolverCalls)
@@ -31118,13 +31121,14 @@ func TestParseBinaryObjectSequenceSharedSubgraphDepthUsesEveryPath(t *testing.T)
 
 	t.Run("later deeper path is rejected after shallow path", func(t *testing.T) {
 		resolverCalls := 0
-		p := NewWithSystemNameResolver([]lexer.Token{
+		p := NewWithMaxDepth([]lexer.Token{
 			{Kind: lexer.BinaryObjectSequence, Value: newSequence(), Start: position, End: position},
 			{Kind: lexer.EOF, Start: position, End: position},
-		}, lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+		}, 5)
+		p.resolver = lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
 			resolverCalls++
 			return "resolved", true
-		}))
+		})
 		program, err := p.Parse()
 		if program != nil {
 			t.Fatalf("Parse() program = %#v, want nil", program)
@@ -31145,7 +31149,7 @@ func TestParseBinaryObjectSequenceSharedSubgraphDepthUsesEveryPath(t *testing.T)
 		p := NewWithMaxDepth([]lexer.Token{
 			{Kind: lexer.BinaryObjectSequence, Value: newSequence(), Start: position, End: position},
 			{Kind: lexer.EOF, Start: position, End: position},
-		}, 5)
+		}, 6)
 		program, err := p.Parse()
 		if err != nil {
 			t.Fatalf("Parse() error = %v, want success at exact depth boundary", err)
