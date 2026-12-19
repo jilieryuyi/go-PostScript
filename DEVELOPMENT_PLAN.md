@@ -876,10 +876,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 
 ### 2026-12-19 — Increment 601: recoverable operator error and interpreter reuse
-- [ ] Add a deliberate operator-failure/reuse test to existing `vm/vm_test.go`.
-- [ ] Verify the exact sentinel error is returned and execution storage/caller stack are restored.
-- [ ] Reuse the same Interpreter and ExecutionContext for a successful subsequent program.
-- [ ] Verify preserved operands and cumulative budget accounting.
-- [ ] Run Go formatting/tests when available; record unexecuted validation honestly.
-- [ ] Record CI independently.
+- [x] Added `TestRecoverableOperatorErrorAllowsInterpreterReuse` to existing `vm/vm_test.go`; no extra test file.
+- [x] A deliberate custom operator returns a sentinel error after a prior literal is pushed; Execute returns that error.
+- [x] Verified the earlier operand remains, private execution stack/backing slots are cleared, and caller stack identity/sentinel are restored.
+- [x] Reused the same Interpreter and ExecutionContext successfully; adding 1 to preserved 41 yields 42.
+- [x] Verified cumulative steps advance and remaining budget stays positive.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` have not been executed through this GitHub connection; no test pass is claimed.
+- [ ] CI status pending verification.
 - Plan archive: `docs/plans/2026-12-19-vm-recoverable-error-interpreter-reuse-increment-601.md`.
+- Test commit: `05bbcb4e5a6b1443f483ad1e3d9f5c0b8cc8bba0`.
