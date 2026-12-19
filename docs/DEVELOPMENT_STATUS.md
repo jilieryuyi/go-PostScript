@@ -6545,3 +6545,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local formatting and Go tests not executed; no pass is claimed.
 - [x] CI Go run `50438675231` failed before steps ran (`steps=[]`); cause unknown. Runner Diagnostic was queued. No CI pass claimed.
 - Plan: `docs/plans/2026-12-19-bos-character-data-extremes-increment-632.md`.
+
+## Increment 633 — BOS mixed object graph and character data
+- [x] Mixed nested array and Name/String references with shared character data covered.
+- [x] Unreachable valid records retained; unreachable invalid records rejected.
+- [x] Top-level count versus object-record boundary validated.
+- [ ] Local formatting and Go tests not executed; no pass is claimed.
+- [x] CI lookup returned no workflow runs for the test commit; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-bos-mixed-object-graph-increment-633.md`.
