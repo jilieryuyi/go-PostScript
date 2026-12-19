@@ -37,3 +37,10 @@
 - Added tests for empty input, valid payload decoding, and malformed alphabet error propagation in the existing Lexer test file. Commit: 5e0fc81bee5391ae308a74e2faa7d42fd2d6466f.
 - Historical CI coverage identified scanASCII85 at 94.7% and validateASCII85 at 95.7%; the scanner's defensive decode-error branch is not reachable through valid prevalidated PostScript input, so the helper's independent error contract is tested directly.
 - The latest observed Go CI #3138 remained queued; subsequent commits had no workflow association at the time of this update. No fresh test or coverage result is claimed.
+
+
+### Increment 1050 follow-up — positioned ASCII85 decoder errors
+- Moved standard decoder error conversion into decodeASCII85Token. The scanner still validates first, then delegates directly; malformed decoder inputs remain errors with the original source position.
+- Added direct tests for empty and valid payloads and malformed decoder input. Latest test fixture sets the lexer cursor consistently with its token span.
+- Commits: fa3aad785671e89ca01c8c16eadd514393c3a2eb, de8c179ee9f7fe3346868431ada91e0b5745a806, e97c52322308cfc60b880b69103dbef3a5e36b3f.
+- CI #3142 remains queued for the earlier helper commit; latest follow-up still requires CI confirmation. No local execution or coverage pass is claimed.
