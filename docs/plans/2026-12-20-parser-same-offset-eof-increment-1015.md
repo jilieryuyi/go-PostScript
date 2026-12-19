@@ -17,10 +17,10 @@ Close the Parser boundary where EOF has the same byte offset as the previous tok
 ## Checklist
 - [x] Inspect current source-order and offset/coordinate-delta validation.
 - [x] Archive plan before implementation.
-- [ ] Add grouped same-offset EOF coordinate consistency tests in `parser/parser_test.go`.
-- [ ] Apply minimal production correction only if tests expose a defect.
+- [x] Add grouped same-offset EOF coordinate consistency tests in `parser/parser_test.go`: reject forward and backward same-line column movement at an unchanged byte offset, while accepting an EOF exactly equal to the preceding end position.
+- [x] No production correction: the existing validator rejects both coordinate movements through backward-coordinate and offset/column-delta checks.
 - [ ] Run gofmt, focused/full tests, race, fuzz, Vet, and coverage where execution is available; do not claim unavailable checks.
-- [ ] Inspect current CI workflow runs and job/log state.
+- [x] Inspect CI for test commit `08e923c32ac9de90e35eda74233955f0f6e38c97`: no workflow runs and no combined-status entries were returned; Runner Diagnostic #2683 (`50510647179`) remains queued without logs/steps.
 - [ ] Update development plan, status, log, and this plan with exact outcomes.
 
 ## Guardrails
