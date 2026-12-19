@@ -1,8 +1,8 @@
 # Increment 981 — close Parser source-span and BOS preflight validation gaps
 
 - [ ] Reconcile remaining Parser source-span assertions with lexer byte offsets and line/column positions; preserve valid lexer behavior and repair only stale synthetic fixtures.
-- [ ] Audit BOS preflight against the materializer for reachable-root semantics: reachable malformed records must fail before resolver side effects; unreachable malformed tail records must remain ignored.
-- [ ] Add or consolidate regression coverage only where the audit finds a missing contract; keep all Parser tests in `parser/parser_test.go`.
+- [x] Audited BOS preflight against materialization: reachable malformed roots are rejected before resolver side effects; unreachable malformed tail records are ignored.
+- [x] Added an unreachable unsupported-Type-99 tail record case to the existing table-driven regression; all Parser tests remain in `parser/parser_test.go`.
 - [ ] Verify cursor, depth, cached-error identity, resolver-call count, and caller-owned reference-path marks on both failure and retry paths where applicable.
 - [ ] Review the latest Go CI and Runner Diagnostic runs; extract job steps/logs when available, fix actionable formatting/test failures, and distinguish runner failures from code failures.
 - [ ] Run focused Parser tests, full repository tests, race, fuzz, Vet, and Lexer/Parser coverage gates when an executable runner is available; record exact results without inferring success from coverage alone.
@@ -15,6 +15,12 @@
 - Previous code HEAD: `9dd43291bdc7244beba51af065901c50d582ba15`.
 - Parser tests remain consolidated in `parser/parser_test.go`; do not create per-case test files.
 - Increment 980 corrected diagnostic glyph expectations, whole-stream missing-EOF expectations, unreachable BOS tail assertions, and shared-cycle/DAG fixtures.
+
+## Evidence-backed progress
+
+- Source review confirmed that `Parser.parse` preflights only declared roots and recursively reachable records with a shared node budget and a nil resolver, then materializes those roots with the configured resolver.
+- Existing `TestBOSPreflightRejectsMalformedLaterObjectsBeforeResolverSideEffects` covers malformed reachable roots before resolver calls; `TestParseBinaryObjectSequenceIgnoresUnreachableRecordsDuringPreflight` now additionally covers an unreachable unsupported object type (99).
+- Test commit: `842cb79e812e9bd0f219d497c8a9ed0af2001e72`.
 
 ## CI baseline
 
