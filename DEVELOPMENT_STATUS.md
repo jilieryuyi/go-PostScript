@@ -4254,3 +4254,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Updated `TestLexHomogeneousNumberArrayZeroLengthAndTrailingToken` to assert array, integer 7, and EOF.
 - [x] All changes remain grouped in `lexer/lexer_test.go`; no production change and no new test file.
 - [ ] Focused/full Lexer tests and CI verification remain pending; no pass is claimed.
+
+
+## Increment 1067 — Separate binary introducer and delimiter predicates
+- [x] Archived plan: `docs/plans/2026-12-20-lexer-binary-introducer-delimiter-predicate-increment-1067.md`.
+- [x] Corrected the existing `TestLexerGrammarHelperBoundaries` test: ordinary PostScript delimiters remain under `isDelimiterOrSpace`; bytes 128, 129, 158, and 159 are checked with `isBinaryTokenIntroducer`; 127 and 160 are checked as outside its range.
+- [x] Asserted binary introducers are not ordinary delimiters; no production change and no new test file.
+- [ ] Focused/full Lexer tests and CI verification remain pending; no pass is claimed.
