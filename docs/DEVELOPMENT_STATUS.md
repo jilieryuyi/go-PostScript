@@ -8255,3 +8255,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added direct tests for invalid composite node kind and invalid closing token in the grouped Parser internal-guard test.
 - [x] All Parser tests remain in `parser/parser_test.go`.
 - [ ] Go CI #2993 and Runner Diagnostic #2607 pending; no 100% Parser coverage claim yet.
+
+
+### Increment 978 follow-up — grouped test structure correction
+
+- [x] Corrected the placement of the invalid composite-kind and invalid closing-token subtests so both remain inside `TestParserInternalEntryPointsRejectInvalidSourceSpans`.
+- [x] Re-fetched the updated function from `main` and inspected its structure.
+- [ ] Go CI for correction commit `c31689a0a26afb2b9cb524d1971c22a7cc9c6e38` not yet visible; no local Go execution available.
