@@ -3014,3 +3014,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt and runtime tests remain unexecuted; no passing result or coverage percentage is claimed.
 - CI failure does not block continued development; runner status is recorded separately.
 - Implementation complete; runtime validation pending.
+
+### 2026-12-19 — Increment 871: cycle-closure depth preflight before Resolver callbacks
+- [x] Archived and completed plan: `docs/plans/2026-12-19-parser-bos-cycle-closure-resolver-depth-increment-871.md`.
+- [x] Extended the existing grouped Resolver regression with a valid Type 3 name followed by a self-referential Type 9 array.
+- [x] Asserted a cycle-closure depth overflow is rejected during preflight, before any Resolver callback, with Parser cursor/depth unchanged at `0/0`.
+- [x] Asserted the exact depth boundary succeeds and resolves the earlier name exactly once.
+- [x] Verified finite cycle-closure AST shape, resolved name value, and successful Parser cursor/depth state.
+- [x] Kept tests in `parser/parser_test.go`; no new test file.
+- [ ] gofmt and runtime tests remain unexecuted; no passing result or coverage percentage is claimed.
+- CI failure does not block continued development; runner status is recorded separately.
+- Implementation complete; runtime validation pending.
