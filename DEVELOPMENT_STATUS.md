@@ -1591,3 +1591,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Avoided duplicate tests and additional test-file growth; increment closed as audit-only.
 - [ ] gofmt, focused tests, `go test ./...`, race, vet, and independent coverage remain unexecuted; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-parser-concurrent-parse-cache-increment-708.md`.
+
+
+## Increment 709 — Arbitrary token stream Parse cache invariants
+- [x] Extended existing `FuzzParserArbitraryTokenStreams` in `parser/parser_test.go`.
+- [x] Added success/failure cache identity assertions and repeated-call cursor/depth stability checks.
+- [x] No production changes and no additional test file.
+- [ ] Formatting, focused fuzz execution, `go test ./parser`, `go test ./...`, race, and vet remain unexecuted; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-parser-arbitrary-stream-cache-invariants-increment-709.md`.
+- Test commit: `d5c2b86c5c95834557787dd69029b28d6e4568e6`.
