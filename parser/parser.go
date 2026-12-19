@@ -1166,6 +1166,30 @@ func isFiniteReal(value float64) bool {
 	return !math.IsNaN(value) && !math.IsInf(value, 0)
 }
 
+// validateHomogeneousNumberArrayPayload checks the complete primitive payload
+// before parsing can invoke resolver callbacks for earlier tokens.
+func validateHomogeneousNumberArrayPayload(tok lexer.Token) error {
+	if tok.Kind != lexer.HomogeneousNumberArray {
+		return nil
+	}
+	values, ok := tok.Value.([]any)
+	if !ok {
+		return fmt.Errorf("invalid homogeneous number array payload")
+	}
+	for _, value := range values {
+		switch number := value.(type) {
+		case int64:
+		case float64:
+			if !isFiniteReal(number) {
+				return fmt.Errorf("invalid homogeneous number array element: non-finite real")
+			}
+		default:
+			return fmt.Errorf("invalid homogeneous number array element")
+		}
+	}
+	return nil
+}
+
 func validateAtomPayload(tok lexer.Token) error {
 	switch tok.Kind {
 	case lexer.Integer:
