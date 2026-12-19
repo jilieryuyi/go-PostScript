@@ -22,7 +22,8 @@ Verify end-to-end that lexer-produced EOF tokens are zero-width and located at t
 - [x] Asserted zero-width EOF and exact byte offset, line, and column at source end.
 - [x] Asserted successful one-node AST and preserved final integer-token span before trailing trivia.
 - [x] No production change or additional test file.
-- [ ] Record CI/runtime validation accurately; CI failures do not block progress.
+- [x] Go CI run #2816 and Runner Diagnostic #2430 were created for test commit `9de63c083de59cbe7abd02719c48735fd47b4bdf`; both jobs completed with `failure`, but `steps=null` and `logs_url=null`, so the root cause is unknown. CI failure did not block progress.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage percentage is claimed.
 
 ## Validation
 - Run gofmt, focused Parser tests, go test ./..., race, vet, and coverage when a Go runtime is available.
