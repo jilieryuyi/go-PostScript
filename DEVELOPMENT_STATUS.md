@@ -220,7 +220,9 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added shared nil-operand-stack validation to OperatorRegistry.Execute before budget accounting and callback dispatch.
 - [x] Added colocated regression coverage proving the callback is not invoked and execution steps remain unchanged.
 - [ ] Local gofmt and Go tests not executed through this GitHub connection; no passing result is claimed.
-- [ ] CI result pending after main-branch push.
+- [x] CI result recorded: Go CI run 50424245976 and Runner Diagnostic run 50424245950 both completed with failure for commit dfd6dd41fa0689799520f7190ac54509c635ac61. Their jobs exposed steps=null and logs_url=null; fetching logs returned BlobNotFound. No test output or actionable root cause is available, so this is recorded as an infrastructure/CI failure with unknown cause, not as evidence that the code tests passed or failed.
 - Plan: docs/plans/2026-12-19-vm-operator-registry-missing-stack-preflight-increment-543.md.
 
 - Increment 543 CI: No Go CI or Runner Diagnostic workflow run was associated with commit dfd6dd41fa0689799520f7190ac54509c635ac61 when checked. The newest visible runs, 50421433849 and 50421433855, belong to earlier commit b0a833145dc7920b7aba047767c3b1df6f755ee9 and both failed without exposing test output; they are not results for Increment 543.
+
+- Increment 543 CI detail: Go CI run 50424245976 and Runner Diagnostic run 50424245950 both completed with failure for commit dfd6dd41fa0689799520f7190ac54509c635ac61. Their jobs exposed steps=null and logs_url=null; fetching logs returned BlobNotFound. No test output or actionable root cause is available, so this is recorded as an infrastructure/CI failure with unknown cause, not as evidence that the code tests passed or failed.
