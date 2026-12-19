@@ -4621,3 +4621,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 增量计划：docs/plans/2026-12-20-parser-bos-resolver-callback-snapshot-increment-1096.md。
 - 测试提交：fd7a28ee218f424831ef963a13261ac7346f80e9。
 - [ ] 等待 CI 实际执行日志；当前无测试通过结论。
+## Increment 1097 — 共享 BOS 深层 AST 存储隔离
+- **状态：回归测试已提交；等待 CI**
+- [x] 新增 TestParseBOSSharedDeepDescendantsHaveIndependentASTStorage，构造两个分支汇聚到同一嵌套 BOS 对象范围。
+- [x] 验证深层 Children 切片底层存储独立；修改第一个分支的深层叶节点并 append 子节点，不影响第二个分支。
+- [x] 现有直接叶节点测试未重复；本轮专门补充更深层切片所有权边界。
+- [x] 测试集中于 parser/parser_test.go；无生产代码改动、无新测试文件。
+- [x] 增量计划：docs/plans/2026-12-20-parser-bos-deep-ast-isolation-increment-1097.md。
+- 测试提交：06aef645f9c6adc23244b9e64b92be3ccc16bc16。
+- [ ] 等待 CI 实际执行日志；当前不标记测试通过。
