@@ -3654,3 +3654,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - Plan: `docs/plans/2026-12-20-parser-eof-source-metadata-increment-1007.md`.
 
 - Increment 1007 CI refresh: Go CI #3064 (`50509850652`) is pending with zero jobs; Runner Diagnostic #2678 (`50509850632`) is queued with one queued job and no logs/steps. No test output or conclusion is available.
+
+
+
+## Increment 1008 — Parser EOF validation precedence
+- [x] Added three precedence regressions in the existing `parser/parser_test.go`: negative source span versus malformed payload; partial coordinates versus malformed payload; non-zero-width EOF versus malformed payload.
+- [x] Updated `parser/parser.go` so token kind, source span, and coordinate validation run before EOF width and structural payload checks. Removed duplicate early EOF payload validation.
+- [x] No new test file; no unrelated Parser behavior changed.
+- [ ] Runtime validation (gofmt, focused/full tests, race, fuzz, Vet, coverage) remains pending; no pass is claimed.
+- CI: Go CI #3066 (`50510100765`) pending with zero jobs at inspection. Await job allocation and inspect logs.
+- Plan: `docs/plans/2026-12-20-parser-eof-validation-precedence-increment-1008.md`.
+- Test commit: `8fa8302c692a67c57ced26eeb73d877e02a98e56`; production commit: `4525cc18d6ca86ccc861e979c5f0a67866921de3`.
