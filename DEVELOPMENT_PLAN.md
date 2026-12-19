@@ -2482,3 +2482,10 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused/parser/full Go tests, race, and vet not executed because source checkout is unavailable; no pass claimed.
 - [x] CI checked for final test commit `cd6c2fe`; no push workflow runs were returned.
 - Implementation complete; runtime validation pending.
+### Increment 808 — exhaustive PostScript radix digit boundaries
+- [x] Archive the plan before implementation at `docs/plans/2026-12-19-lexer-radix-digit-boundaries-increment-808.md`.
+- [x] Extend existing `lexer/lexer_test.go`; no new test file.
+- [x] Cover bases 2..36: zero, highest legal digit, first illegal digit, uppercase alphabetic digits, and invalid-lookalike token classification.
+- [ ] Run gofmt, focused lexer tests, `go test ./...`, race, and vet; not executed in this GitHub-only session. No pass claimed.
+- [ ] Check and record CI diagnostics; failures do not block development.
+- Implementation complete; runtime validation pending.
