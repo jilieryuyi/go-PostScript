@@ -8046,3 +8046,61 @@ func TestLexBinaryObjectSequenceRecursiveOverlappingArrayReferences(t *testing.T
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceArrayReferenceValidationBoundaries(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-endian", 128, false},
+		{"little-endian", 129, true},
+		{"big-endian-native-real", 130, false},
+		{"little-endian-native-real", 131, true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			t.Run("reject unaligned offset", func(t *testing.T) {
+				payload := bosObject(9, 1, 1, encoding.little)
+				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "array offset is not 8-byte aligned") {
+					t.Fatalf("Next error = %v, want unaligned array offset error", err)
+				}
+			})
+
+			t.Run("reject character data target", func(t *testing.T) {
+				// The reference starts at byte 24, exactly where the eight
+				// bytes of string data begin. The payload is large enough for
+				// the coarse payload bound; only the record-region bound
+				// distinguishes this invalid target.
+				payload := bosObject(9, 1, 24, encoding.little)
+				payload = append(payload, bosObject(5, 8, 24, encoding.little)...)
+				payload = append(payload, bosObject(1, 0, 7, encoding.little)...)
+				payload = append(payload, []byte("abcdefgh")...)
+				_, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
+				if err == nil || !strings.Contains(err.Error(), "extends beyond the object-record region") {
+					t.Fatalf("Next error = %v, want object-record region boundary error", err)
+				}
+			})
+
+			t.Run("empty array ignores offset", func(t *testing.T) {
+				payload := bosObject(9, 0, 0xffffffff, encoding.little)
+				tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("decode empty array with disregarded offset: %v", err)
+				}
+				if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence {
+					t.Fatalf("tokens = %#v, want BOS and EOF", tokens)
+				}
+				seq, ok := tokens[0].Value.(*BinaryObjectSequence)
+				if !ok || len(seq.Objects) != 1 {
+					t.Fatalf("sequence = %#v, want one decoded object", tokens[0].Value)
+				}
+				ref, ok := seq.Objects[0].Value.(BinaryArrayReference)
+				if !ok || ref != (BinaryArrayReference{}) {
+					t.Fatalf("empty array reference = %#v, want zero descriptor", seq.Objects[0].Value)
+				}
+			})
+		})
+	}
+}
