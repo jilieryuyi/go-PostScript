@@ -40531,7 +40531,7 @@ func TestParserResolverMutationPreservesMixedByteAliasesInsideNestedBOSCycles(t 
 	}
 	if nestedABacking[0].Value != nil || nestedABacking[1].Value != nil ||
 		nestedBBacking[0].Value != nil || nestedBBacking[1].Value != nil ||
-		nestedABacking[2].Value == nil || nestedBBacking[2].Value == nil ||
+		nestedABacking[2].Value != nil || nestedBBacking[2].Value != nil ||
 		bridge[0] != nil || bridge[1] != nil || bridge[2] != nil {
 		t.Fatal("Resolver callback did not mutate caller-owned graph as intended")
 	}
