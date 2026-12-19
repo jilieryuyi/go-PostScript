@@ -346,8 +346,8 @@ func (l *Lexer) scanHexString(start Position) (Token, error) {
 			if len(digits)%2 == 1 {
 				digits = append(digits, '0')
 			}
-			decoded := make([]byte, len(digits)/2)
-			if _, err := hexDecode(decoded, digits); err != nil {
+			decoded, err := decodeHexString(digits)
+			if err != nil {
 				return Token{}, &LexError{Position: start, Message: "invalid hexadecimal string"}
 			}
 			return l.token(String, start, string(decoded)), nil
@@ -384,12 +384,9 @@ func (l *Lexer) scanASCII85(start Position) (Token, error) {
 		}
 	}
 	decoded := make([]byte, len(compact)*4/5+8)
-	n, consumed, err := ascii85.Decode(decoded, compact, true)
+	n, _, err := ascii85.Decode(decoded, compact, true)
 	if err != nil {
 		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: " + err.Error()}
-	}
-	if consumed != len(compact) {
-		return Token{}, &LexError{Position: start, Message: "invalid ASCII85 string: trailing encoded data"}
 	}
 	return l.token(String, start, string(decoded[:n])), nil
 }
@@ -643,6 +640,15 @@ func isDelimiterOrSpace(b byte) bool {
 	return false
 }
 func isHex(b byte) bool { return b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F' }
+// decodeHexString decodes an already whitespace-filtered hexadecimal payload.
+func decodeHexString(digits []byte) ([]byte, error) {
+	decoded := make([]byte, len(digits)/2)
+	if _, err := hexDecode(decoded, digits); err != nil {
+		return nil, err
+	}
+	return decoded, nil
+}
+
 func hexDecode(dst, src []byte) (int, error) {
 	if len(src) != len(dst)*2 {
 		return 0, fmt.Errorf("hexadecimal input length does not match destination")
