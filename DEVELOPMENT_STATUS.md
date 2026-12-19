@@ -4878,3 +4878,13 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] 无生产代码修改、无新增测试文件；测试提交 `e5779ea0ae53f14bae55efcad004d5666e07ee52`。
 - [x] 检查 CI Jobs 和日志：Go CI `50532309307`（#3219）pending 且无 jobs；Runner Diagnostic `50532309334`（#2833）queued，job `155921350667` 无 steps/log URL，拉取日志返回 `BlobNotFound`。
 - [ ] 获取实际测试运行日志；当前不宣称测试通过。
+
+
+## Increment 1113 — 后续 BOS 可达引用错误必须先于 Resolver 副作用
+- **状态：回归测试已提交；CI/执行验证待完成**
+- [x] 先归档计划：`docs/plans/2026-12-20-parser-later-bos-reference-preflight-increment-1113.md`。
+- [x] 在现有 `parser/parser_test.go` 增加 `TestParseLaterBOSReachableReferenceFailurePreventsEarlierResolverSideEffects`。
+- [x] 第一个 BOS 有效并包含 Resolver 编码名称；第二个 BOS 的 token metadata 有效，但其可达数组引用越界。
+- [x] 验证后续 BOS 的结构错误和位置、Resolver 调用数为 0、nil Program、Parser 游标/深度回滚及缓存错误 identity。
+- [x] 无生产代码修改、无新增测试文件；测试提交 `2be6b4857ce651a8d1fe1aa06c9429c2c79edb52`。
+- [ ] 检查 CI 并取得实际测试日志；当前不宣称测试通过。
