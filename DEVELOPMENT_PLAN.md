@@ -5386,9 +5386,9 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 ### 2026-12-20 — Increment 1191: execution marker validation and atomic rejection
 - [x] Inspect marker validation and scope scheduling order.
 - [x] Archive `docs/plans/2026-12-20-execution-marker-validation-increment-1191.md` before test changes.
-- [ ] Add invalid-marker table tests (nil, unknown kind, non-positive repeat count, wrong procedure kind) to existing `vm/vm_test.go`.
-- [ ] Assert each rejection preserves pre-existing execution work.
-- [ ] Keep tests consolidated; no new test file.
-- [ ] Run formatting, focused VM tests, and full Go suite when possible.
-- [ ] Inspect CI run/jobs/logs for the code commit.
-- Status: plan archived; test implementation pending.
+- [x] Add invalid-marker table tests (nil, unknown kind, zero/negative repeat count, wrong procedure kind) to existing `vm/vm_test.go`.
+- [x] Assert each rejection preserves pre-existing execution work.
+- [x] Keep tests consolidated; no new test file.
+- [ ] Run formatting, focused VM tests, and full Go suite; no local Go checkout/runtime is available through this connection.
+- [x] Inspect CI for code commit `05d02998c3a5a581dc90198ae7344bd972ccaa6c`: no push workflow run/status was returned; no pass is claimed.
+- Status: test implementation complete; runtime validation pending; CI unconfirmed.
