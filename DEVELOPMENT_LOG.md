@@ -670,3 +670,11 @@
 - The ASCII Resolver callback mutates the caller's shared backing byte during Parse; assertions check original AST bytes, len/cap, preserved overlap identity, detached storage, resolver call count, and cached result.
 - No production change or new test file. Test commit: `1a522d4a6debcc530ee6dfec53a328bd779c0079`.
 - gofmt and Go test execution remain unverified; CI status follow-up pending.
+
+
+## 2026-12-20 — Increment 1129: Resolver-time overlapping homogeneous-number array isolation
+- Archived the plan before implementation at `docs/plans/2026-12-20-parser-resolver-overlapping-number-arrays-increment-1129.md`.
+- Added a regression in `parser/parser_test.go`: overlapping `[]any` views feed two homogeneous-number-array tokens; the earlier ASCII Resolver callback mutates the caller's shared numeric slot.
+- Assertions cover original AST child values, retained payload values, overlap identity, len/cap, caller-storage isolation, resolver count, and cached Parse result.
+- No production changes and no new test file. Test commit: `015bfc165d348bda45dc55aa070e32d64c967919`.
+- gofmt and Go test execution remain unverified; CI follow-up pending.
