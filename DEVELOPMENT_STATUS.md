@@ -2460,3 +2460,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Checked push workflow runs for test commit `84830a4`; none returned. No CI failure is inferred.
 - Implementation complete; runtime validation pending.
 
+
+
+## 2026-12-19 — Increment 821: composite delimiter diagnostics after exponent operands
+- [x] Plan archived before implementation.
+- [x] Added table-driven malformed composite coverage to existing `parser/parser_test.go`; no new test file.
+- [x] Checks EOF diagnostics for unterminated array, procedure, and dictionary after exponent Real operands.
+- [x] Checks mismatched closing delimiter diagnostics and exact source positions.
+- [ ] gofmt, focused/full tests, race, vet, and coverage not executed in this GitHub-only session; no pass claimed.
+- [x] Checked push workflow runs for test commit `11b3c10`; none returned. No CI failure is inferred.
+- Implementation complete; runtime validation pending.
+
