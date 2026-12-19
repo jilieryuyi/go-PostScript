@@ -7151,3 +7151,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for increment 782 implementation commit `da6cd3ea5e644fdb38969cf6a6853f10620fee53`: Go CI failed (run `50460589210`); Runner Diagnostic failed (run `50460589102`). Both job records have `steps: null` and no logs URL. Root cause is not established. A follow-up test-only correction was committed as `9f8e85f000d49180d181a69d8f6d725a21b2c7ec`; local runtime validation remains pending.
+
+
+## 2026-12-19 — Increment 783: Composite delimiter mismatch and consecutive composites
+
+- [x] Added mismatched-closer fuzzing and adjacent composite sequence fuzzing to the existing `parser/parser_test.go`.
+- [x] Covered wrong closing delimiters within mixed Array/Procedure/Dictionary nesting and checked exact error location.
+- [x] Asserted nil partial output, rollback, depth restoration, and cached error identity.
+- [x] Covered adjacent empty and populated composites, preserving node order and kind.
+- [x] No production changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for implementation commit pending.
+- Plan: `docs/plans/2026-12-19-parser-composite-delimiter-mismatch-increment-783.md`.
