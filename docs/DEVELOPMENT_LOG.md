@@ -6704,3 +6704,8 @@ Added a fuzz target that constructs a valid top-level Array prefix followed by m
 
 
 CI for increment 779 implementation commit `7bec868da708a53bd2635c82b34fa1e4579d1e07` failed in Go CI (run `50460155667`) and Runner Diagnostic (run `50460155668`). Both job records contain no steps or logs URL, so the failure cannot be attributed to the code. Runtime validation remains pending and CI failure does not block subsequent work.
+
+
+## 2026-12-19 — Increment 780: Nested composite atom-payload type matrix
+
+Added a table-driven fuzz target covering every atom payload validation branch in the parser: Real, Name, LiteralName, ImmediatelyEvaluatedName, String, Boolean, EncodedName, Null, and Mark. Each generated malformed atom is placed at a variable level in a heterogeneous nested Array/Procedure/Dictionary chain after a valid top-level prefix. Assertions verify the exact payload error and source position, nil partial Program, rollback to the failing top-level opener, restored depth, and cached error identity. The existing parser test file was extended; production code and test-file count remain unchanged. Runtime verification remains pending.
