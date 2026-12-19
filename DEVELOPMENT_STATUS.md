@@ -296,3 +296,10 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Local gofmt and Go tests not executed; no pass claimed.
 - [ ] CI outcome pending.
 - Plan: `docs/plans/2026-12-19-vm-operator-dispatch-budget-increment-552.md`.
+
+## Increment 553 — callback panic context rollback integration
+- [x] Added a grouped regression test for a registered callback that mutates operand/dictionary state, replaces context stack pointers, and panics.
+- [x] Verified contextual error conversion, stack-pointer restoration, dictionary-entry rollback, preservation of completed operand effects, execution-stack cleanup, and interpreter reuse.
+- [ ] Local gofmt and Go tests not executed; no pass claimed.
+- [ ] CI outcome pending.
+- Plan: `docs/plans/2026-12-19-vm-callback-panic-context-rollback-increment-553.md`.

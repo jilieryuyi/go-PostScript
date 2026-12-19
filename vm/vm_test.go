@@ -15518,3 +15518,96 @@ func TestDictionaryPutCapacityReplacementAndFailureAreAtomic(t *testing.T) {
 	}
 	if dictionary.Len() != 2 { t.Fatalf("dictionary length = %d, want 2", dictionary.Len()) }
 }
+
+// TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries verifies
+// that a callback panic follows the same context-integrity cleanup path as an
+// ordinary operator error, while preserving completed operand effects.
+func TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries(t *testing.T) {
+	var originalDictionaries *DictionaryStack
+	var temporary *object.Dictionary
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-553-mutate-and-panic", func(context *ExecutionContext) error {
+		if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(553)}); err != nil {
+			return err
+		}
+		if _, err := originalDictionaries.Pop(); err != nil {
+			return err
+		}
+		if err := originalDictionaries.Push(temporary); err != nil {
+			return err
+		}
+		replacementOperands, err := NewOperandStack(8)
+		if err != nil {
+			return err
+		}
+		replacementDictionaries, err := NewDictionaryStack(8)
+		if err != nil {
+			return err
+		}
+		replacementExecution, err := NewExecutionStack(8)
+		if err != nil {
+			return err
+		}
+		context.OperandStack = replacementOperands
+		context.DictionaryStack = replacementDictionaries
+		context.ExecutionStack = replacementExecution
+		panic("increment 553 callback panic")
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(8, 5, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalOperands := context.OperandStack
+	originalDictionaries = context.DictionaryStack
+	originalExecution := context.ExecutionStack
+	entrySnapshot := append([]*object.Dictionary(nil), originalDictionaries.values...)
+	systemDictionary, userDictionary := context.SystemDictionary, context.UserDictionary
+	temporary, err = object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-553-mutate-and-panic"},
+	}})
+	if err == nil || !strings.Contains(err.Error(), `operator "increment-553-mutate-and-panic" panicked: increment 553 callback panic`) {
+		t.Fatalf("Execute error = %v, want contextual callback-panic error", err)
+	}
+	if context.OperandStack != originalOperands || context.DictionaryStack != originalDictionaries {
+		t.Fatal("original operand/dictionary stack pointers were not restored")
+	}
+	if context.ExecutionStack != originalExecution {
+		t.Fatal("previous execution-stack pointer was not restored")
+	}
+	if !reflect.DeepEqual(originalDictionaries.values, entrySnapshot) {
+		t.Fatalf("dictionary entries after panic = %#v, want snapshot %#v", originalDictionaries.values, entrySnapshot)
+	}
+	if context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
+		t.Fatal("permanent dictionary metadata changed after callback panic")
+	}
+	if got, err := originalOperands.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(553) {
+		t.Fatalf("completed operand effect after panic = %#v, %v; want integer 553", got, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("interpreter execution stack retained %d objects after panic", interpreter.ExecutionStack.Len())
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(554)},
+	}}); err != nil {
+		t.Fatalf("reuse interpreter after callback panic: %v", err)
+	}
+	if got, err := originalOperands.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(554) {
+		t.Fatalf("reused interpreter result = %#v, %v; want integer 554", got, err)
+	}
+	if context.OperandStack != originalOperands || context.DictionaryStack != originalDictionaries || context.ExecutionStack != originalExecution {
+		t.Fatal("context stack identities changed during interpreter reuse")
+	}
+}
