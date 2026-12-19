@@ -5695,3 +5695,12 @@ The temporary TestParserSourcePositionHelperBoundaryMatrix was removed in commit
 ## CI snapshot: 50548820325
 - Run `50548820325` for code commit `86e63671e8cec3f2261311c269b8d44a52366bff` is `pending` with zero jobs; no runner logs or test results are available.
 - Prior Run `50548698508` is `completed/cancelled`, also with zero jobs. No CI pass is claimed.
+
+ 
+## Increment 1190 — Execution marker metadata snapshot ownership
+- [x] Inspected `vm/execution.go`: `pushProcedureScope` copies the marker struct into stack-owned metadata while retaining the procedure object value.
+- [x] Found an obsolete assertion in the existing `TestPushProcedureScopeCommitsBodyAndMarkerAtomically`: it expects the popped marker pointer to be the caller-owned pointer.
+- [x] Archived the plan at `docs/plans/2026-12-20-execution-marker-metadata-snapshot-increment-1190.md`.
+- [ ] Correct the test contract and add mutation-isolation/shared-procedure-payload regression coverage in `vm/vm_test.go`.
+- [ ] Local formatting and Go tests pending; no pass is claimed.
+- [ ] CI validation pending for the new code commit.
