@@ -810,3 +810,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] CI checked for test commit `59a3d58828be13f64ec95f51be7d024fa5a9c1fc`: Go CI run `50434143290` and Runner Diagnostic run `50434143331` both completed with failure. Job-level diagnostics are unavailable from the returned metadata; root cause remains unconfirmed. CI failure does not block subsequent development.
 - Plan archive: `docs/plans/2026-12-19-vm-preserve-pending-work-on-scope-overflow-increment-604.md`.
 - Test commit: `59a3d58828be13f64ec95f51be7d024fa5a9c1fc`.
+
+
+## Increment 605 — snapshot execution marker metadata
+- [x] Changed `pushProcedureScope` to store a copy of the marker struct instead of the caller-owned marker pointer.
+- [x] Preserved shared procedure object/child backing semantics; Repeat continues to re-snapshot procedure contents for each iteration.
+- [x] Added `TestPushProcedureScopeSnapshotsMarkerMetadata` to existing `vm/vm_test.go`; no new test file.
+- [x] Verified post-scheduling mutation of the original marker's kind/count does not alter queued metadata, and procedure child backing remains shared.
+- [ ] Local `gofmt`, `go test ./vm`, and `go test ./...` were not executed through this GitHub connection; no test pass is claimed.
+- [ ] CI workflow status could not be retrieved for test commit `efc059e712fd464bff2d76b9b31e5b838cce7dd6`; no run result is claimed.
+- Plan archive: `docs/plans/2026-12-19-vm-execution-marker-metadata-snapshot-increment-605.md`.
+- Implementation commit: `279ff47be1e7cef83ba22ac79b91b5090a3d0a90`.
+- Test commit: `efc059e712fd464bff2d76b9b31e5b838cce7dd6`.
