@@ -5785,3 +5785,15 @@
 - [x] CI lookup returned no push workflow runs or status checks for test commit `6d53d1291a5f24825778fb7993281791c727def6`.
 - Plan: `docs/plans/2026-12-19-bos-declared-size-boundaries-increment-646.md`.
 - Test commit: `6d53d1291a5f24825778fb7993281791c727def6`.
+
+
+## 2026-12-19 — BOS offset arithmetic boundaries increment 647
+- [x] Added maximum uint32 name/string offset and maximum 16-bit length cases.
+- [x] Added maximum aligned array offset / maximum array length cases.
+- [x] Exercised all four BOS encodings with normal and extended headers; asserted errors, BOS-start positions, and cursor boundary.
+- [x] Added valid name/string character-data cases whose byte range ends exactly at payload end.
+- [x] No production changes or new test files; all cases remain in `lexer/lexer_test.go`.
+- [ ] Local gofmt, focused Lexer tests, full `go test ./...`, and coverage were not executed; no pass or coverage figure is claimed.
+- [x] CI Runner Diagnostic run `50441115093`, job `155637363042`, failed with no step details/log URL; root cause remains unknown and did not block development.
+- Plan: `docs/plans/2026-12-19-bos-offset-arithmetic-guards-increment-647.md`.
+- Test commit: `2607c946449f1488e78661fcc5d93a1404a4c22e`.
