@@ -11,8 +11,8 @@ Restore package compilation by resolving the Go package-level identifier collisi
 
 ## Checklist
 - [x] Inspect package declarations and CI compiler diagnostics.
-- [ ] Apply consistent data-type rename across Go sources/tests.
-- [ ] Correct malformed lexer escape fixtures.
-- [ ] Update development plan, status, log, and this plan.
+- [x] Renamed the decoded payload type to `BinaryObjectSequenceData` while preserving the `BinaryObjectSequence` token kind; updated lexer and parser production/tests.
+- [x] Corrected tab/form-feed rune literals and the hex-string expected byte escape in `lexer/lexer_test.go`.
+- [x] Updated development plan, status, log, and this plan.
 - [ ] Check CI after fixes; failure does not block subsequent development.
 - [ ] Do not claim local tests or formatting ran unless actually executed.
