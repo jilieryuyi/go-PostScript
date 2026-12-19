@@ -2154,3 +2154,5 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Plan: `docs/plans/2026-12-19-parser-concurrent-parse-singleflight-increment-757.md`.
 
 - CI result: Go CI #2583 and Runner Diagnostic #2197 failed. Both jobs returned `steps=null` and `logs_url=null`; no actionable failure details were exposed. CI failure does not block development.
+
+- CI result: Go CI #2583 and Runner Diagnostic #2197 failed; both jobs had `steps=null` and `logs_url=null`, so no actionable diagnostics were available. CI failure does not block development.
