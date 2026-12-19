@@ -30669,3 +30669,61 @@ func TestParseConcurrentCallsShareCachedOutcome(t *testing.T) {
 		})
 	}
 }
+
+
+// TestParseEncodedNameRejectsMalformedPayloadBeforeResolver verifies that
+// externally supplied EncodedName tokens are validated before Resolver calls.
+func TestParseEncodedNameRejectsMalformedPayloadBeforeResolver(t *testing.T) {
+	position := lexer.Position{Offset: 12, Line: 2, Column: 4}
+	tests := []struct {
+		name        string
+		value       any
+		wantMessage string
+	}{
+		{name: "string payload", value: "not encoded", wantMessage: "invalid encoded system-name payload: string"},
+		{name: "integer payload", value: int64(7), wantMessage: "invalid encoded system-name payload: int64"},
+		{name: "nil payload", value: nil, wantMessage: "invalid encoded system-name payload: <nil>"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resolverCalls := 0
+			resolver := lexer.SystemNameResolverFunc(func(uint32) (string, bool) {
+				resolverCalls++
+				return "must-not-run", true
+			})
+			p := NewWithSystemNameResolver([]lexer.Token{
+				{Kind: lexer.EncodedName, Value: tt.value, Start: position, End: position},
+				{Kind: lexer.EOF, Start: position, End: position},
+			}, resolver)
+
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() Program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("SyntaxError message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != position {
+				t.Errorf("SyntaxError position = %+v, want %+v", syntaxErr.Position, position)
+			}
+			if resolverCalls != 0 {
+				t.Errorf("Resolver calls = %d, want 0 for malformed token", resolverCalls)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("Parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+
+			cachedProgram, cachedErr := p.Parse()
+			if cachedProgram != nil || cachedErr != err {
+				t.Errorf("cached Parse() = (%#v, %v), want (nil, original error %p)", cachedProgram, cachedErr, err)
+			}
+			if resolverCalls != 0 || p.pos != 0 || p.depth != 0 {
+				t.Errorf("cached failure changed state/callbacks: calls=%d pos=%d depth=%d", resolverCalls, p.pos, p.depth)
+			}
+		})
+	}
+}
