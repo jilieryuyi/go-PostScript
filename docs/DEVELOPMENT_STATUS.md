@@ -7806,3 +7806,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Shared-cycle fixture EOF is positioned after closing delimiters.
 - [ ] CI pending for `df6fad2`.
 - CI #2508 on prior commit `d1701e2` failed; remaining failures include these BOS wrapper/metadata contracts and Lexer test/coverage gaps.
+
+
+## 2026-12-19 — Increment 953
+
+- [x] Fixed missing Type 9 Length metadata in mixed-root, malformed graph, shared-reference, and cycle fixtures.
+- [x] Updated shared BOS and envelope assertions for wrapper → root array → scalar structure.
+- [ ] CI pending for `6297380`.
+- CI #2509 for prior code `df6fad2` reported these remaining metadata and wrapper assertions plus CRLF split-boundary coordinates; those are now being addressed.
