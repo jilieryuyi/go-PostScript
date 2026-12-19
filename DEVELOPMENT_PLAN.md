@@ -4502,8 +4502,8 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Inspect repeated-BOS-token Resolver and later-token panic regressions.
 - [x] Confirm three-token miss-hit-panic rollback is not directly asserted.
 - [x] Archive incremental plan before test changes: docs/plans/2026-12-20-parser-repeated-bos-miss-hit-panic-increment-1109.md.
-- [ ] Add grouped regression to existing parser/parser_test.go.
-- [ ] Assert same-index callback order, nil partial Program, original panic payload, failing-token cursor, depth cleanup, and cached error identity.
+- [x] Add grouped regression to existing parser/parser_test.go.
+- [x] Assert same-index callback order, nil partial Program, original panic payload, failing-token cursor, depth cleanup, and cached error identity.
 - [x] Inspect CI run/job metadata and attempt log retrieval; no executable job output is available.
 - Go CI run `50531673312` (#3216) is pending with no jobs; Runner Diagnostic `50531673326` (#2830) is queued without steps/logs. Job log retrieval returned `BlobNotFound`; no source failure is established.
 - [ ] Obtain focused/full test execution evidence when a Runner starts; do not mark tests passed without logs.
@@ -4512,4 +4512,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Add `TestParserRepeatedBOSResolverMissHitPanicRollsBackProgram` to existing `parser/parser_test.go`.
 - [x] Verify three same-index BOS Resolver outcomes (miss, hit, panic), nil partial Program, original panic payload, cursor/depth boundary, and cached error identity.
 - [x] No production code changes and no new test file; test commit `7b9f1f6c48fbcdfe9a3d4e2b4939a9bfbccf4f0b`.
-- [ ] Inspect CI logs and obtain focused/full test execution evidence; validation is not yet complete.
+- [x] Inspect CI logs; Runner had no executable steps/logs. Focused/full test execution evidence remains pending.
+### 2026-12-20 — Increment 1110: Shared cyclic BOS payload miss-hit-panic rollback
+- [x] Refresh main files and inspect Increment 1108/1109 tests.
+- [x] Identify shared cyclic payload pointer + miss-hit-panic as an uncovered combination.
+- [x] Archive plan before implementation: `docs/plans/2026-12-20-parser-shared-cyclic-bos-miss-hit-panic-increment-1110.md`.
+- [ ] Add focused regression in existing `parser/parser_test.go`.
+- [ ] Assert same-index calls, original panic value, nil partial Program, third-token cursor, depth cleanup, and cached error identity.
+- [ ] Correct Increment 1109 plan-index checkbox drift and synchronize status/log.
+- [ ] Inspect CI jobs/logs; no unexecuted tests may be marked passed.
