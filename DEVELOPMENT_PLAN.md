@@ -3729,6 +3729,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Retain assertions that the first extra closer wins, exact source position is reported, cursor remains at that token, depth is zero, and repeated Parse returns the cached failure.
 - [x] Keep changes in `parser/parser_test.go`; no new test file or production change.
 - [ ] Execute gofmt, focused/full tests, race, fuzz, Vet, and coverage; no local Go execution output is available through the current GitHub editing connection.
-- [ ] Inspect CI for test commit `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`; workflow lookup currently returns no runs.
+- [x] Inspect CI: CI for test commit `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`: Go CI #3087 (`50512718266`) is pending with zero jobs allocated; Runner Diagnostic #2701 (`50512718251`) is queued with one queued job and no logs/steps. Combined status has no entries. No executable test output is available; no pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-consecutive-closers-newlines-increment-1021.md`.
 - Test commit: `d09fdc69afaed4fcc40ad93c85f6edd928c68d1f`.
