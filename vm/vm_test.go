@@ -2549,6 +2549,89 @@ func TestRelationalOperatorsCompareIntegersAndRealsExactly(t *testing.T) {
 	}
 }
 
+func TestNumericEqualityAtFloatAndInt64Boundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name string
+		left, right object.Object
+		want bool
+	}{
+		{"2^53 exact integer and real", object.Object{Kind: object.IntegerKind, Value: int64(1 << 53)}, object.Object{Kind: object.RealKind, Value: float64(1 << 53)}, true},
+		{"2^53 plus one is not rounded equal", object.Object{Kind: object.IntegerKind, Value: int64(1<<53) + 1}, object.Object{Kind: object.RealKind, Value: float64(1 << 53)}, false},
+		{"2^53 plus one differs from next float", object.Object{Kind: object.IntegerKind, Value: int64(1<<53) + 1}, object.Object{Kind: object.RealKind, Value: math.Nextafter(float64(1<<53), math.Inf(1))}, false},
+		{"2^53 plus two exact next float", object.Object{Kind: object.IntegerKind, Value: int64(1<<53) + 2}, object.Object{Kind: object.RealKind, Value: math.Nextafter(float64(1<<53), math.Inf(1))}, true},
+		{"minimum int64 exact real", object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}, object.Object{Kind: object.RealKind, Value: -0x1p63}, true},
+		{"maximum int64 not rounded to 2^63", object.Object{Kind: object.IntegerKind, Value: int64(math.MaxInt64)}, object.Object{Kind: object.RealKind, Value: 0x1p63}, false},
+		{"integer differs from fractional real", object.Object{Kind: object.IntegerKind, Value: int64(1)}, object.Object{Kind: object.RealKind, Value: math.Nextafter(1, 2)}, false},
+		{"zero equals negative zero", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			for _, operator := range []string{"eq", "ne"} {
+				context, _ := NewExecutionContext(4, 2, 100)
+				_ = context.OperandStack.Push(test.left)
+				_ = context.OperandStack.Push(test.right)
+				if err := registry.Execute(operator, context); err != nil { t.Fatal(err) }
+				got, err := context.OperandStack.Pop()
+				want := test.want
+				if operator == "ne" { want = !want }
+				if err != nil || got.Kind != object.BooleanKind || got.Value != want {
+					t.Errorf("%s = %#v, %v; want %v", operator, got, err, want)
+				}
+			}
+		})
+	}
+}
+
+func TestRelationalOperatorsAtNumericBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name, operator string
+		left, right object.Object
+		want bool
+	}{
+		{"lt adjacent above 2^53", "lt", object.Object{Kind: object.IntegerKind, Value: int64(1 << 53)}, object.Object{Kind: object.IntegerKind, Value: int64(1<<53) + 1}, true},
+		{"gt adjacent above 2^53 mixed", "gt", object.Object{Kind: object.IntegerKind, Value: int64(1<<53) + 1}, object.Object{Kind: object.RealKind, Value: float64(1 << 53)}, true},
+		{"lt maximum int64 and 2^63", "lt", object.Object{Kind: object.IntegerKind, Value: int64(math.MaxInt64)}, object.Object{Kind: object.RealKind, Value: 0x1p63}, true},
+		{"gt minimum int64 and below", "gt", object.Object{Kind: object.RealKind, Value: math.Nextafter(-0x1p63, math.Inf(-1))}, object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}, false},
+		{"lt zero and smallest subnormal", "lt", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.RealKind, Value: math.SmallestNonzeroFloat64}, true},
+		{"le signed zero", "le", object.Object{Kind: object.IntegerKind, Value: int64(0)}, object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, true},
+		{"ge signed zero", "ge", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(0)}, true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, _ := NewExecutionContext(4, 2, 100)
+			_ = context.OperandStack.Push(test.left)
+			_ = context.OperandStack.Push(test.right)
+			if err := registry.Execute(test.operator, context); err != nil { t.Fatal(err) }
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.BooleanKind || got.Value != test.want {
+				t.Fatalf("%s = %#v, %v; want %v", test.operator, got, err, test.want)
+			}
+			if context.OperandStack.Len() != 0 { t.Fatalf("stack length = %d, want 0", context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestRelationalOperatorsRejectAllNonFiniteRealsWithoutMutation(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, number := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		for _, operator := range []string{"lt", "le", "gt", "ge"} {
+			context, _ := NewExecutionContext(4, 2, 100)
+			left := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+			right := object.Object{Kind: object.RealKind, Value: number}
+			_ = context.OperandStack.Push(left)
+			_ = context.OperandStack.Push(right)
+			if err := registry.Execute(operator, context); err == nil {
+				t.Errorf("%s accepted non-finite real %v", operator, number)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Errorf("%s consumed operands for non-finite real %v", operator, number)
+			}
+		}
+	}
+}
+
 func TestRelationalOperatorsRejectInvalidOperandsWithoutMutation(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct { operator string; left, right object.Object }{
