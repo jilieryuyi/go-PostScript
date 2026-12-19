@@ -1,14 +1,14 @@
 # Increment 1180 — VM operand stack read-only access regression
 
 - Branch: `main`
-- Status: In progress
+- Status: Implementation complete; validation pending
 - Goal: correct the existing VM stack test so it verifies that `OperandStack.At` is a read-only, bottom-indexed accessor.
 - [x] Inspect `OperandStack.At` implementation and the colocated test.
-- [ ] Correct the contradictory assertion in the existing `vm/vm_test.go`; do not add a new test file.
+- [x] Correct the contradictory assertion in the existing `vm/vm_test.go`; no new test file.
 - [ ] Run `gofmt`, `go test ./vm`, and `go test ./...` where an executable checkout is available.
 - [ ] Inspect the workflow result for the resulting code commit and record the actual status.
 - [ ] If CI exposes a failure, inspect job steps/logs and fix actionable code/test failures; do not treat queued runs as passing.
-- [ ] Update the development ledger/status after implementation and validation.
+- [x] Update the development ledger/status with implementation and current validation state.
 
 ## Findings
 The `At(1)` call returns the bottom-indexed item and must not mutate the stack. The subsequent assertion currently expects the top item to change from 2 to 1, contradicting both the implementation and the documented accessor semantics.
