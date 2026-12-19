@@ -7210,3 +7210,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for increment 786 implementation commit `214216fdee6d10b55e5d27054ccb78b8fec035ee`: Go CI failed (run `50461312501`); Runner Diagnostic failed (run `50461312531`). Both job records have `steps: null` and no logs URL. Root cause is not established; runtime validation remains pending.
+
+
+## 2026-12-19 — Increment 787: Binary executable flags, overlapping references, and envelope metadata
+
+- [x] Added `FuzzParserBinaryExecutableFlagMatrix`, `FuzzParserBinaryOverlappingArrayReferences`, and `FuzzParserBinarySequenceEnvelopeMetadata` to existing `parser/parser_test.go`.
+- [x] Covered executable/literal semantics for binary Name, String, ImmediatelyEvaluatedName, Array, and unresolved encoded system names.
+- [x] Covered partially overlapping array references and shared record materialization.
+- [x] Covered BinaryObjectSequence TokenType, Tag, Executable, and TotalSize preservation.
+- [x] No production changes or additional test files.
+- [ ] Runtime validation not executed; no test pass is claimed.
+- [ ] CI for implementation commit pending.
+- Plan: `docs/plans/2026-12-19-parser-binary-executable-overlap-metadata-increment-787.md`.
