@@ -41177,3 +41177,101 @@ func TestNewKeepsAdjacentZeroLengthByteCapacityViewsSeparateAcrossRootOrders(t *
 		}
 	}
 }
+
+
+func TestNewPreservesOverlappingByteViewsReachableThroughAnyCapacityTailAcrossRootOrders(t *testing.T) {
+	for _, order := range [][4]int{
+		{0, 1, 2, 3},
+		{1, 0, 3, 2},
+		{2, 3, 0, 1},
+		{3, 2, 1, 0},
+	} {
+		backing := []byte("abcdefgh")
+		views := [3][]byte{
+			backing[0:2:5],
+			backing[3:5:8],
+			backing[1:1:4],
+		}
+		payloadBacking := []any{views[0], views[2], views[1]}
+		payload := payloadBacking[:0:3]
+		tokens := make([]lexer.Token, 0, len(order)+1)
+		for _, root := range order {
+			var value any
+			switch root {
+			case 0:
+				value = payload
+			case 1:
+				value = views[0]
+			case 2:
+				value = views[1]
+			case 3:
+				value = views[2]
+			}
+			tokens = append(tokens, lexer.Token{Kind: lexer.Null, Value: value})
+		}
+		tokens = append(tokens, lexer.Token{Kind: lexer.EOF})
+		p := New(tokens)
+
+		var clonedPayload []any
+		var clonedViews [3][]byte
+		for i, root := range order {
+			switch root {
+			case 0:
+				cloned, ok := p.tokens[i].Value.([]any)
+				if !ok {
+					t.Fatalf("order %v payload root type = %T, want []any", order, p.tokens[i].Value)
+				}
+				clonedPayload = cloned
+			case 1, 2, 3:
+				cloned, ok := p.tokens[i].Value.([]byte)
+				if !ok {
+					t.Fatalf("order %v byte root %d type = %T, want []byte", order, root, p.tokens[i].Value)
+				}
+				clonedViews[root-1] = cloned
+			}
+		}
+		if len(clonedPayload) != 0 || cap(clonedPayload) != 3 {
+			t.Fatalf("order %v payload len/cap = %d/%d, want 0/3",
+				order, len(clonedPayload), cap(clonedPayload))
+		}
+		payloadFull := clonedPayload[:cap(clonedPayload)]
+		for i, viewIndex := range []int{0, 2, 1} {
+			view, ok := payloadFull[i].([]byte)
+			if !ok {
+				t.Fatalf("order %v payload capacity tail[%d] type = %T, want []byte",
+					order, i, payloadFull[i])
+			}
+			if len(view) != len(clonedViews[viewIndex]) || cap(view) != cap(clonedViews[viewIndex]) ||
+				&view[:cap(view)][0] != &clonedViews[viewIndex][:cap(clonedViews[viewIndex])][0] {
+				t.Fatalf("order %v payload capacity tail[%d] lost direct-root byte-view identity", order, i)
+			}
+		}
+
+		full := [3][]byte{
+			clonedViews[0][:cap(clonedViews[0])],
+			clonedViews[1][:cap(clonedViews[1])],
+			clonedViews[2][:cap(clonedViews[2])],
+		}
+		if len(full[0]) != 5 || len(full[1]) != 5 || len(full[2]) != 3 {
+			t.Fatalf("order %v cloned capacities = %d/%d/%d, want 5/5/3",
+				order, len(full[0]), len(full[1]), len(full[2]))
+		}
+		if &full[0][1] != &full[2][0] || &full[0][3] != &full[1][0] ||
+			&full[2][2] != &full[1][0] {
+			t.Fatalf("order %v transitive byte-view overlap topology was not preserved", order)
+		}
+		if &full[0][0] == &backing[0] || &full[1][0] == &backing[3] ||
+			&full[2][0] == &backing[1] {
+			t.Fatalf("order %v cloned byte views still alias caller backing", order)
+		}
+		if string(full[0]) != "abcde" || string(full[1]) != "defgh" ||
+			string(full[2]) != "bcd" {
+			t.Fatalf("order %v cloned capacity tails = %q/%q/%q",
+				order, full[0], full[1], full[2])
+		}
+		full[2][2] = '!'
+		if full[0][3] != '!' || full[1][0] != '!' || backing[3] != 'd' {
+			t.Fatalf("order %v shared overlap mutation or caller isolation failed", order)
+		}
+	}
+}
