@@ -39882,8 +39882,8 @@ func TestNewPreservesTransitiveOverlappingByteViewsAcrossTokenAndBOSRoots(t *tes
 	if lastSnapshot[0] != 'X' {
 		t.Fatalf("middle mutation not visible through last overlap: %q", lastSnapshot[0])
 	}
-	middleSnapshot[0] = 'Y'
-	if firstSnapshot[2] != 'Y' {
+	middleSnapshot[0] = 'Q'
+	if firstSnapshot[2] != 'Q' {
 		t.Fatalf("middle mutation not visible through first overlap: %q", firstSnapshot[2])
 	}
 	if backing[2] != 'Y' || backing[4] != '1' {
