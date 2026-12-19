@@ -5892,3 +5892,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Compare token positions against an independent CR/LF/CRLF position calculator.
 - [ ] Run local gofmt, focused fuzz, `go test ./...`, race, vet, and Lexer/Parser coverage; runtime validation remains pending.
 - [x] Push workflow lookup returned Runner Diagnostic run #2306; no Go CI run was returned at inspection.
+ 
+### Increment 886 — top-level BOS root Resolver ordering
+
+- [x] Archive the increment plan before implementation in `docs/plans/2026-12-19-parser-top-level-bos-resolver-order-increment-886.md`.
+- [x] Add `TestTopLevelBOSRootsPreserveResolverSourceOrder` to the existing `parser/parser_test.go`.
+- [x] Cover two independent top-level BOS roots with encoded Type 3 names, one executable and one literal.
+- [x] Assert shared Resolver callback order `[401, 402]`, independent AST root materialization, resolved values, token kinds, and executable flags.
+- [x] Keep Parser tests grouped; no new test file.
+- [ ] Runtime gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no pass or coverage claim.
+- [x] CI run inspection: Runner Diagnostic #2367 and Go CI #2753 both failed with `steps=null`; no test output is available. CI failure does not block development.
+
