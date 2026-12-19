@@ -2861,3 +2861,13 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
 - [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
 - Status: implementation complete; runtime validation pending.
+
+## 2026-12-19 — Increment 874: shared deep BOS name resolution outcomes
+- [x] Plan archived and completed: `docs/plans/2026-12-19-parser-bos-shared-deep-name-resolution-outcomes-increment-874.md`.
+- [x] Added nested shared-subgraph coverage with two parent paths and mixed Type 3/Type 6 name leaves.
+- [x] Resolver called independently four times in depth-first order for the repeated index.
+- [x] Successful empty-string hit is distinguished from a miss; unresolved Type 6 retains its encoded payload.
+- [x] AST token kinds and executable flags verified for each expanded occurrence.
+- [x] Tests remain grouped in `parser/parser_test.go`; no new test file.
+- [ ] Runtime gofmt/tests remain unverified; no pass or coverage claim.
+- Status: implementation complete; runtime validation pending.
