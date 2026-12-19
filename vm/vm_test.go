@@ -16526,3 +16526,120 @@ func TestExecuteRejectsFinalOperatorOperandStackReplacement(t *testing.T) {
 		t.Fatalf("interpreter reuse after stack replacement: %v", err)
 	}
 }
+
+func TestShallowExecutionContextCannotBypassSharedExecutionGuard(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shallowCopy := *context
+	primary, err := NewInterpreter(context, NewOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err := NewInterpreter(&shallowCopy, NewOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var nestedErr error
+	if err := primary.Operators.Register("increment-568-attempt-shallow-reentry", func(*ExecutionContext) error {
+		nestedErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(568)},
+		}})
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := primary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-568-attempt-shallow-reentry"},
+	}}); err != nil {
+		t.Fatalf("primary Execute: %v", err)
+	}
+	if nestedErr == nil || !strings.Contains(nestedErr.Error(), "execution already in progress") {
+		t.Fatalf("shallow-copy reentry error = %v, want shared execution guard rejection", nestedErr)
+	}
+	if context.executionGuard != shallowCopy.executionGuard || context.identity != shallowCopy.identity {
+		t.Fatal("shallow context copy did not retain shared guard and identity")
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("nested execution modified shared operand stack: len=%d", context.OperandStack.Len())
+	}
+	if primary.ExecutionStack.Len() != 0 || secondary.ExecutionStack.Len() != 0 {
+		t.Fatal("execution stack was not clean after shallow-copy reentry")
+	}
+}
+
+func TestDictionaryStackCapacityAndPopBoundaries(t *testing.T) {
+	stack, err := NewDictionaryStack(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := stack.Push(dictionary); err != nil {
+		t.Fatalf("first Push: %v", err)
+	}
+	if err := stack.Push(dictionary); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("Push beyond limit = %v, want ErrStackOverflow", err)
+	}
+	if stack.Len() != 1 {
+		t.Fatalf("stack length after rejected Push = %d, want 1", stack.Len())
+	}
+	popped, err := stack.Pop()
+	if err != nil || popped != dictionary {
+		t.Fatalf("Pop = %p, %v; want %p, nil", popped, err, dictionary)
+	}
+	if stack.Len() != 0 {
+		t.Fatalf("stack length after Pop = %d, want 0", stack.Len())
+	}
+	if _, err := stack.Pop(); !errors.Is(err, ErrEmptyDictStack) {
+		t.Fatalf("Pop empty stack = %v, want ErrEmptyDictStack", err)
+	}
+	if stack.Len() != 0 {
+		t.Fatalf("empty Pop changed stack length to %d", stack.Len())
+	}
+}
+
+func TestExecuteDictionaryScopeRollbackPreservesDictionaryContents(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalDepth := context.DictionaryStack.Len()
+	key := object.Object{Kind: object.LiteralNameKind, Value: "increment-568-persistent-definition"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(568)}
+	if err := interpreter.Operators.Register("increment-568-define-then-fail", func(active *ExecutionContext) error {
+		if err := active.UserDictionary.Put(key, value); err != nil {
+			return err
+		}
+		temporary, err := object.NewDictionary(1)
+		if err != nil {
+			return err
+		}
+		if err := active.DictionaryStack.Push(temporary); err != nil {
+			return err
+		}
+		return errors.New("increment-568-intentional-execution-error")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-568-define-then-fail"},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "increment-568-intentional-execution-error") {
+		t.Fatalf("Execute error = %v, want intentional operator error", err)
+	}
+	if context.DictionaryStack.Len() != originalDepth {
+		t.Fatalf("dictionary scope depth after rollback = %d, want %d", context.DictionaryStack.Len(), originalDepth)
+	}
+	got, found, lookupErr := context.UserDictionary.Get(key)
+	if lookupErr != nil || !found || got.Kind != object.IntegerKind || got.Value != int64(568) {
+		t.Fatalf("dictionary content after scope rollback = %#v, found %v, err %v", got, found, lookupErr)
+	}
+}
