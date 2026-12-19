@@ -7814,3 +7814,9 @@ Archived the plan before implementation. Added a single table-driven integration
 
 
 Increment 1009 CI refresh: the test commit `4ee00c4ac09011fd5842ff35b8e04640859a851b` triggered Go CI #3067 (`50510336125`, pending) and Runner Diagnostic #2681 (`50510336133`, queued). Neither provides test execution output yet. The previous Go CI #3066 still has zero jobs, and Runner Diagnostic #2680 remains queued without logs/steps.
+
+
+
+## Increment 1010 — BOS opaque payload CRLF boundary integration
+
+Archived the plan before coding. Added a deterministic integration regression to the existing `parser/parser_test.go`. The fixture constructs a minimal BOS envelope containing one inline String whose payload ends with CR, then places LF and the integer source text immediately after the opaque envelope. The test checks the Lexer spans for the leading integer, BOS token, following integer, and EOF; it verifies the one-byte offset / zero-column-delta transition at the split CRLF boundary; and it confirms Parser acceptance, inline payload preservation, root ordering, and AST span preservation. During fixture review, corrected the inline payload offset to byte 8 relative to the BOS payload. No production code or additional test file was needed. Initial test commit: `25a4963e04080153fcca0f778987d803dbf7d2c0`; fixture correction commit: `38f1bd135da7372171f64e4afb23876317103377`. Runtime validation remains pending; no test pass is claimed. Final test commit triggered Go CI #3069 (`50510647193`, pending with zero jobs) and Runner Diagnostic #2683 (`50510647179`, queued without logs/steps).
