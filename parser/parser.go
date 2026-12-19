@@ -956,26 +956,29 @@ func binaryObjectNodeWithResolver(seq *lexer.BinaryObjectSequence, index int, pa
 // validateTokenStreamSourceOrder validates all supplied spans before any AST or
 // Resolver side effects can occur.
 func validateTokenStreamSourceOrder(tokens []lexer.Token) error {
-	if len(tokens) == 0 || tokens[len(tokens)-1].Kind != lexer.EOF {
+	eofIndex := -1
+	for i, tok := range tokens {
+		if tok.Kind == lexer.EOF {
+			eofIndex = i
+			break
+		}
+	}
+	if eofIndex >= 0 && eofIndex != len(tokens)-1 {
+		return &SyntaxError{Position: tokens[eofIndex].Start, Message: "tokens found after EOF"}
+	}
+	if eofIndex < 0 {
 		position := lexer.Position{}
 		if len(tokens) > 0 {
 			position = tokens[len(tokens)-1].End
 		}
 		return &SyntaxError{Position: position, Message: "token stream is missing EOF"}
 	}
-	for i, tok := range tokens {
-		if tok.Kind != lexer.EOF {
-			continue
-		}
-		if i != len(tokens)-1 {
-			return &SyntaxError{Position: tok.Start, Message: "tokens found after EOF"}
-		}
-		if tok.Start != tok.End {
-			return &SyntaxError{Position: tok.Start, Message: "EOF token must have zero-width span"}
-		}
-		if err := validateStructuralTokenPayload(tok); err != nil {
-			return &SyntaxError{Position: tok.Start, Message: err.Error()}
-		}
+	eof := tokens[eofIndex]
+	if eof.Start != eof.End {
+		return &SyntaxError{Position: eof.Start, Message: "EOF token must have zero-width span"}
+	}
+	if err := validateStructuralTokenPayload(eof); err != nil {
+		return &SyntaxError{Position: eof.Start, Message: err.Error()}
 	}
 	var previousEnd lexer.Position
 	hasPrevious := false
