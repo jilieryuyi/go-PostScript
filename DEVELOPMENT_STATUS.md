@@ -4202,3 +4202,11 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] CI coverage artifact for Go CI #3155 showed Lexer 716/716 (100%) and Parser 673/674 (99.8516%); the only uncovered statement was the nil-receiver branch of `(*ResolverPanicError).Error()`.
 - [x] Added `TestResolverPanicErrorNilReceiver` beside existing ResolverPanicError formatting tests in `parser/parser_test.go`; asserts the exact stable nil-receiver diagnostic.
 - [ ] Re-run CI to verify 100% Parser coverage and investigate formatting/race failures; no local Go execution is available in this environment.
+
+
+## CI diagnostic follow-up — Go CI #3155
+- [x] Downloaded and inspected the Parser/Lexer coverage artifact: Lexer 716/716 (100%); Parser 673/674 (99.8516%).
+- [x] Identified the sole uncovered Parser block as the nil-receiver branch of `(*ResolverPanicError).Error()`; increment 1060 adds a direct regression for it.
+- [x] Inspected the race-test diagnostic artifact. It reports failures across Lexer, Object, Parser, and VM suites (131 top-level failing tests/subtests aggregated); these are assertion/behavior failures, not a hosted-runner queue failure. The full remediation is not yet complete.
+- [x] The formatting failure was traced to excess blank lines at the append boundaries in the newly added Parser and VM test functions. Normalized both existing test files in commits `d9ab45274307681dcda965c7d88b1ba8b233d87d` and `f222ffc4280c8c9ce6baf4a935b2ee2d369f685f`.
+- [ ] Revalidate formatting, Parser 100% coverage, the VM budget boundary regression, and the remaining test failures on a non-cancelled CI run.
