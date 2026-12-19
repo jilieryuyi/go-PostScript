@@ -6720,3 +6720,8 @@ Added two fuzz targets to the existing `parser/parser_test.go`. The nested unkno
 
 
 CI for increment 781 implementation commit `21fa52ae1d1b00633e2f32490fcb4a4b0e13f1ed` failed in Go CI (run `50460440514`) and Runner Diagnostic (run `50460440629`). Both job records contain no steps or logs URL, so the failure cannot be attributed to the code. Runtime validation remains pending; CI failure does not block subsequent work.
+
+
+## 2026-12-19 — Increment 782: Dictionary parity and nested EOF recovery
+
+Added two fuzz targets to the existing parser test file. Dictionary parity fuzzing confirms that the parser preserves dictionary operands structurally for both odd and even counts; pair/key validation remains an execution concern. Nested EOF fuzzing varies Array, Procedure, and Dictionary frames and checks the innermost unterminated-structure diagnostic, source position, nil partial program, rollback to the top-level composite opener, zero depth, and cached error identity. No production code or additional test file was introduced. Runtime verification remains pending.
