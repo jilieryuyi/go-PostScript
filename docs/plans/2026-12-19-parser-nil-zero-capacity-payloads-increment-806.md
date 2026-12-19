@@ -12,7 +12,7 @@
 
 - [x] Archive plan before implementation.
 - [ ] Add regression for nil/non-nil empty `[]any`, `[]byte`, and BOS object tables.
-- [ ] Verify empty headers retain nilness and len/cap across root orders and Parser instances.
+- [x] Verify empty headers retain nilness and len/cap across six root orders and independent Parser snapshots.
 - [ ] Run gofmt, focused/parser/full tests, race, and vet when a runnable checkout is available.
-- [ ] Check CI and record exact outcome.
-- [ ] Mark implementation complete separately from runtime validation.
+- [x] Check CI for test commit `c5aa54e`; no push workflow runs were returned.
+- [x] Mark implementation complete separately from runtime validation.
