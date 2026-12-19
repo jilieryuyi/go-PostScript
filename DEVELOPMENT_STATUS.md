@@ -5405,3 +5405,12 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - Follow-up cleanup: removed an unused local counter from the regression before validation. Corrected test commit: `214cc6e79df3803c60b84bff4b4725abb3d1753a`. CI for the earlier test commit `0bb50c92c00dde31479cfefea2899e5fe4bc9d04` is not evidence for this corrected commit; new commit workflow state is tracked separately.
 
 - Corrected test commit CI snapshot (`214cc6e79df3803c60b84bff4b4725abb3d1753a`): Go CI run `50541225334` is pending with no jobs allocated; Runner Diagnostic run `50541225373` is queued with job `155949304174` not started. No test runner execution evidence yet.
+
+
+## Increment 1154 — Parser empty-payload snapshot semantics
+- [x] Archived the plan in `docs/plans/2026-12-20-parser-empty-payload-slice-snapshot-increment-1154.md` before implementation.
+- [x] Added `TestNewPreservesNilAndNonNilZeroCapacityPayloadSlices` to the existing `parser/parser_test.go`; no new test file.
+- [x] Covered nil and non-nil zero-capacity `[]any`, `[]byte`, and BOS `[]lexer.BinaryObject` payload slices, including exact nilness/len/cap and BOS pointer detachment.
+- [ ] gofmt, focused test, full Go suite, race, vet, and 100% Lexer/Parser coverage remain unverified; do not claim a passing result.
+- [ ] Current commit CI and Runner Diagnostic results pending inspection.
+- Test commit: `118506ac7bed1e4fc8f253bdcae1c89b14ff3108`.
