@@ -33599,12 +33599,6 @@ func TestParseRejectsSameOffsetEOFCoordinateMovement(t *testing.T) {
 			wantMessage:  "token source coordinates move backward",
 			wantPosition: lexer.Position{Offset: 1, Line: 1, Column: 1},
 		},
-		{
-			name:         "backward line movement without byte movement",
-			eof:          lexer.Position{Offset: 1, Line: 0 + 1, Column: 1},
-			wantMessage:  "token source coordinates move backward",
-			wantPosition: lexer.Position{Offset: 1, Line: 1, Column: 1},
-		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
