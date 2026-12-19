@@ -2830,3 +2830,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
 - CI push workflow status pending; CI failures do not block independent development.
 - Implementation complete; runtime validation pending.
+
+
+### 2026-12-19 — Increment 852: malformed BOS inside an ASCII composite
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-nested-ascii-composite-malformed-bos-increment-852.md`.
+- [x] Added `TestParseSourceNestedMalformedBOSDoesNotPublishPartialComposite` to existing `parser/parser_test.go`; no new test file.
+- [x] Exercises a valid top-level root followed by an ASCII array containing a valid child and a malformed BOS record.
+- [x] Asserts no partial Program is published, the unsupported-record SyntaxError is returned, and its position is the nested BOS envelope start.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted through the available GitHub connection; no passing result is claimed.
+- CI push workflow status pending; CI failures do not block independent development.
+- Implementation complete; runtime validation pending.
