@@ -27,3 +27,9 @@ No production change and no new test file. This benchmark adds a workload; it do
 
 ## Validation
 The available GitHub operations commit and inspect repository files but do not execute Go commands. No formatting, compilation, test, or benchmark result is claimed.
+
+
+## CI follow-up
+- Go CI #2561 and Runner Diagnostic #2175 failed on benchmark commit b0e9403.
+- Both job-log fetches returned BlobNotFound (404), so the failure cause cannot be determined from available evidence.
+- No local Go formatting, compilation, tests, or benchmark measurement has been performed in this session.
