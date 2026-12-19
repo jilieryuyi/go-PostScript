@@ -1915,3 +1915,14 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Archived the next incremental plan: `docs/plans/2026-12-19-snapshot-overlap-alias-fuzz-increment-750.md`.
 - [ ] Implement bounded fuzz coverage for snapshot alias topology across `[]any`, `[]byte`, and `[]lexer.BinaryObject` overlapping views.
 - [ ] Runtime validation remains unavailable/unverified; do not claim tests passed.
+
+
+## 2026-12-19 — Increment 750: snapshot alias-topology fuzzing
+- [x] Audited existing interval-union fuzzing and deterministic snapshot overlap coverage.
+- [x] Added `FuzzNewPreservesSnapshotAliasTopologyAcrossSliceViews` to `parser/parser_test.go`.
+- [x] Generates bounded views for `[]any`, `[]byte`, and `[]lexer.BinaryObject`, including overlap, nesting, adjacency, disjoint ranges, and zero-length views with non-zero capacity.
+- [x] Checks cloned len/cap, values, detached backing, exact pointer deltas for overlapping views, independent storage for disjoint views, and mutation propagation/isolation.
+- [x] No new test file.
+- [ ] Fuzz seeds, focused fuzzing, `go test ./parser`, `go test ./...`, race, vet, and gofmt have not been executed; no pass claimed.
+- [ ] CI status pending; no workflow runs returned for commit `d99be54` at archive time.
+- Commit: `d99be54ad7d451b41f88d5d4439e54807bf6e22f`.
