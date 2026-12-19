@@ -1446,3 +1446,5 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] Go formatting and test execution remain pending.
 - [x] Initial CI runs failed with unavailable job-step/log metadata; follow-up correction commit has no reported workflow runs.
 - Correction commit: `11ca32ce7c69bb1f32ed4c5bf0c53fa40dee22b2`.
+
+- [x] Follow-up correction commit also produced failed Go CI and Runner Diagnostic runs; job-step/log metadata remains unavailable, so the cause is unknown.
