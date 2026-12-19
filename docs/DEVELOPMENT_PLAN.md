@@ -6311,3 +6311,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local gofmt, focused VM tests, full tests, race, vet, and coverage not executed; no pass/coverage claim.
 - [ ] CI status for test commit `a721445ea3c7044315b2f86460cd2ca711b89ce4` pending.
 - Test commit: `a721445ea3c7044315b2f86460cd2ca711b89ce4`.
+
+
+### Increment 934 — build repair follow-up
+
+- [x] Rename decoded BOS payload type to `BinaryObjectSequenceData`; keep token kind `BinaryObjectSequence` stable.
+- [x] Repair malformed lexer rune/string escape fixtures and BOS/radix boundary fixtures.
+- [x] Repair parser production and test compile issues discovered by CI: object slice element size, homogeneous real assertion, invalid byte metadata constants, stale EncodedSystemName fields, wrong token-kind type, invalid three-index slices, integer conversions, and channel iteration.
+- [x] Repair object and VM test compile issues: import/route type errors, stale stack accessors, and comparisons of non-comparable Object structs.
+- [x] Run gofmt over all Go sources through a temporary one-time workflow; remove the temporary workflow after the format commit.
+- [ ] Full test suite and 100% lexer/parser coverage remain failing/unverified; do not claim success.
+- [x] CI confirmed formatting passes on commit `a96fe43db5d6b7ef528eb9fda49ac79be3abf4b3`; test/coverage failures remain. Lexer coverage was 99.4%, Parser coverage 0.0% at the earlier run due parser test build failures.
+- [ ] Latest repair commit `7a368da8a04861a3e7fb67d7d5e6883f224dedb8` awaits final CI validation (Go CI #2857, Runner Diagnostic #2471).
