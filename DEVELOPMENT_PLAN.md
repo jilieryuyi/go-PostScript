@@ -2698,3 +2698,14 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Checked push workflow runs for test commit `da7e023`; no runs were returned.
 - Implementation complete; runtime validation pending.
 
+
+
+### Increment 827 — executable and literal name attributes in nested contexts
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-nested-name-attributes-increment-827.md`.
+- [x] Added `TestParseNameExecutionAttributesInNestedContexts` to existing `parser/parser_test.go`; no new test file.
+- [x] Verifies executable Name, LiteralName, and ImmediatelyEvaluatedName token distinctions inside procedures.
+- [x] Verifies dictionary key/value order, source spellings, decoded name values, token kinds, and executable flags.
+- [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
+- [x] Checked push workflow runs for test commit `3b89452`; no runs were returned.
+- Implementation complete; runtime validation pending.
+
