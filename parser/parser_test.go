@@ -25881,7 +25881,8 @@ func TestNewPreservesMultiRootBOSOverlapAcrossTraversalOrders(t *testing.T) {
 		if nestedA[0] != a || nestedA[1] != b || nestedA[2] != c ||
 			a.Objects[1].Value.([]any)[0] != a ||
 			b.Objects[1].Value.([]any)[1] != b ||
-			c.Objects[1].Value.([]any)[2] != c {
+			c.Objects[0].Value.([]any)[2] != c ||
+			c.Objects[1].Value != a {
 			t.Fatalf("order %v nested BOS back-references do not resolve to clones", order)
 		}
 
