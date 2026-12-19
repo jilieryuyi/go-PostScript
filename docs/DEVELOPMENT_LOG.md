@@ -7964,3 +7964,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Reviewed BOS root/materialization semantics, object-reference bounds, cycles, shared graphs, expansion budgets, and failure rollback.
 - Matched these paths to the existing consolidated `parser/parser_test.go` regression matrix; no proven bug warranted a source change.
 - Hosted Actions remained queued without execution output; no tests or coverage are claimed as passing.
+
+## Increment 1179 — Lexer/Parser source-position contract audit
+- Plan: `docs/plans/2026-12-20-lexer-parser-position-contract-audit-increment-1179.md`.
+- Reviewed Lexer byte-oriented offsets/columns, UTF-8, mixed newline handling, and binary payload CRLF boundary accounting.
+- Reviewed Parser token source-order validation, synthetic position handling, EOF span constraints, coordinate monotonicity, and error position propagation.
+- Cross-checked the consolidated Lexer and Parser regression tests; no reproducible defect was established, so no speculative source patch was made.
+- Actions remain queued without runner output; no tests or coverage are claimed as passing.
