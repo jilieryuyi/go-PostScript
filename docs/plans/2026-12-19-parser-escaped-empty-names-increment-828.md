@@ -2,7 +2,7 @@
 
 - Date: 2026-12-19
 - Branch: main
-- Status: Planned
+- Status: Implemented; runtime validation pending
 - Module: Lexer/Parser name boundary integration
 - Motivation: Extend name coverage from ordinary slash-prefixed spellings to PostScript hexadecimal name escapes, empty literal/immediately-evaluated names, and malformed escape propagation through the public Parser entry point.
 - Scope:
@@ -12,10 +12,10 @@
   - Verify escaped delimiter bytes (space, slash, hash) remain part of names and do not split tokens or composites.
   - Verify malformed hexadecimal name escapes return the original Lexer error through `ParseSource`, including exact position.
 - Acceptance criteria:
-  - [ ] Add grouped valid escaped/empty name Parser regression.
-  - [ ] Add malformed name-escape propagation regression with exact lexical position.
-  - [ ] Assert token kinds, text, decoded values, executable flags, and AST ordering.
+  - [x] Add grouped valid escaped/empty name Parser regression.
+  - [x] Add malformed name-escape propagation regression with exact lexical position.
+  - [x] Assert token kinds, text, decoded values, executable flags, and AST ordering.
   - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a runnable checkout/runner is available; do not claim unexecuted checks.
-  - [ ] Inspect CI evidence; distinguish empty-step/log infrastructure failures from code test failures; CI failures do not block progress.
-  - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
+  - [x] Checked push workflow runs for test commit `67a2cc0`; no runs were returned. Runtime validation pending; CI does not block progress.
+  - [x] Incrementally updated `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
 - Test organization: keep Parser tests in `parser/parser_test.go`.
