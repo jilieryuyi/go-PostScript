@@ -6649,6 +6649,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Asserted exact truncation error, error source position `0:1:1`, and cursor offset 1 after the introducer.
 - [x] No production changes and no new test file.
 - [ ] Local gofmt, `go test ./lexer`, and `go test ./...` were not executed; no test pass is claimed.
-- [ ] CI Runner Diagnostic #2052 and Go CI #2438 were queued when checked; no conclusion yet.
+- [x] CI Runner Diagnostic #2052 and Go CI #2438 completed with failure; job steps were unavailable and log retrieval returned 404 BlobNotFound. Cause undetermined; CI failure does not block development.
 - Plan: `docs/plans/2026-12-19-standalone-real-truncation-increment-642.md`.
 - Test commit: `13d7a78883ee3d8117c1b71157f65511ad473693`.
