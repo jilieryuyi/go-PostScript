@@ -33543,3 +33543,43 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 		})
 	}
 }
+
+func TestValidateBinarySequenceMetadataHeaderAndRecordBoundaries(t *testing.T) {
+	tests := []struct {
+		name       string
+		topLevel   int
+		totalSize  int
+		objectCount int
+		wantError  string
+	}{
+		{name: "normal header exact boundary", topLevel: 255, totalSize: 4},
+		{name: "normal header too small", topLevel: 255, totalSize: 3, wantError: "binary object sequence total size 3 cannot contain 0 object records and its 4-byte header"},
+		{name: "normal header one record exact fit", topLevel: 255, totalSize: 12, objectCount: 1},
+		{name: "normal header record overflow", topLevel: 255, totalSize: 12, objectCount: 2, wantError: "binary object sequence total size 12 cannot contain 2 object records and its 4-byte header"},
+		{name: "extended header exact boundary", topLevel: 256, totalSize: 8},
+		{name: "extended header too small", topLevel: 256, totalSize: 7, wantError: "binary object sequence total size 7 cannot contain 0 object records and its 8-byte header"},
+		{name: "extended header one record exact fit", topLevel: 256, totalSize: 16, objectCount: 1},
+		{name: "extended header record overflow", topLevel: 256, totalSize: 16, objectCount: 2, wantError: "binary object sequence total size 16 cannot contain 2 object records and its 8-byte header"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			objects := make([]lexer.BinaryObject, tt.objectCount)
+			seq := &lexer.BinaryObjectSequenceData{
+				TopLevelCount: tt.topLevel,
+				TotalSize:     tt.totalSize,
+				Objects:       objects,
+			}
+			err := validateBinarySequenceMetadata(seq, lexer.Position{}, lexer.Position{})
+			if tt.wantError == "" {
+				if err != nil {
+					t.Fatalf("validateBinarySequenceMetadata() error = %v, want nil", err)
+				}
+				return
+			}
+			if err == nil || err.Error() != tt.wantError {
+				t.Fatalf("validateBinarySequenceMetadata() error = %v, want %q", err, tt.wantError)
+			}
+		})
+	}
+}
