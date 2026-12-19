@@ -51,6 +51,7 @@ jobs:
 
       - name: Check Go formatting
         run: |
+          gofmt -d ./lexer/lexer_test.go
           unformatted=$(gofmt -l $(find . -name '*.go' -not -path './vendor/*'))
           if [ -n "$unformatted" ]; then
             printf 'The following Go files need gofmt:\n%s\n' "$unformatted"
