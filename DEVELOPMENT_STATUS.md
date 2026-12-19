@@ -417,7 +417,7 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Confirmed existing numeric operator tests cover operand preservation on invalid input and division by zero; no unsupported global rollback behavior was introduced.
 - [x] Tests remain grouped in vm/vm_test.go.
 - [ ] Local gofmt, go test ./vm, and go test ./... not executed; no pass claimed.
-- [ ] CI outcome pending.
+- [x] CI checked: no push workflow run was returned for the implementation commit; status remains unavailable.
 - Plan: docs/plans/2026-12-19-vm-execution-budget-and-stack-identity-increment-567.md.
 
 ## Increment 568 — dictionary scope and shallow-context boundaries
