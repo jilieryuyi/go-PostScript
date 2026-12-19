@@ -15,9 +15,9 @@ Strengthen Parser regression coverage so malformed EOF framing never invokes cal
 ## Tasks
 - [x] Inspect existing EOF framing and resolver-preflight tests to avoid duplicating their assertions.
 - [x] Archive this plan before editing tests.
-- [ ] Add table-driven cases for duplicate EOF and tokens after EOF, with an EncodedName before the malformed framing.
-- [ ] Assert SyntaxError precedence, zero resolver calls, and unchanged parser cursor/depth.
-- [ ] Keep tests in existing `parser/parser_test.go`; add no test file.
+- [x] Add table-driven cases for duplicate EOF and tokens after EOF, with an EncodedName before the malformed framing.
+- [x] Assert SyntaxError precedence, zero resolver calls, and unchanged parser cursor/depth.
+- [x] Keep tests in existing `parser/parser_test.go`; add no test file.
 - [ ] Update project plan/status/log and this increment with completion state.
 - [ ] Inspect Actions; distinguish queued runners from actual test results.
 
@@ -26,3 +26,10 @@ Strengthen Parser regression coverage so malformed EOF framing never invokes cal
 - Resolver callback count remains zero in both cases.
 - Parser cursor and nesting depth remain unchanged.
 - No production change unless the regression test demonstrates a real implementation defect.
+
+
+## Implementation
+- Test commit: `edfec9f9db39410c771f68814ca7bead8466568d`.
+- Added `TestParseMalformedEOFFramingSuppressesResolverSideEffects` with duplicate-EOF and trailing-token cases.
+- Each case asserts the first EOF framing error, zero resolver calls (including after cached Parse), and unchanged parser cursor/depth.
+- No production code changed. CI execution is not yet confirmed.
