@@ -14,9 +14,9 @@ Cover the combined case where two distinct BOS token payloads expose overlapping
 - [x] Refresh main records, parser implementation, and adjacent clone/overlap/Resolver-mutation tests.
 - [x] Identify missing combined scenario: Resolver mutation of caller-owned record shared by overlapping BOS table views across separate tokens.
 - [x] Archive plan before implementation.
-- [ ] Add focused test to `parser/parser_test.go`.
-- [ ] Verify first Resolver mutation cannot alter the second BOS snapshot or AST.
-- [ ] Update plan index, status, and log with commit and CI observations.
+- [x] Add focused test to `parser/parser_test.go`.
+- [x] Verify first Resolver mutation cannot alter the second BOS snapshot or AST.
+- [x] Update plan index, status, and log with commit and CI observations.
 - [ ] Inspect CI jobs/logs; no tests may be marked passed without execution evidence.
 
 ## Validation baseline
@@ -26,4 +26,9 @@ Cover the combined case where two distinct BOS token payloads expose overlapping
 - No actual test execution evidence was available for Increment 1116.
 
 ## Implementation
-Pending.
+- Added `TestParserResolverMutationOfCallerOverlappingBOSTablesDoesNotChangeLaterSnapshot` to existing `parser/parser_test.go`.
+- Two distinct BOS sequence structs expose overlapping views of one caller-owned object backing slice; the first view has a capacity tail that overlaps the second view's visible record.
+- The first BOS Resolver mutates that caller-owned overlapping record. The test asserts parser snapshot overlap identity is preserved while detached from caller storage, and the second BOS still materializes the original integer value.
+- Also verifies Resolver call count, AST shape, Parser completion state, and cached Program identity.
+- Test commit: `652c64c78a9afcb90627c5de59bdbcc69e1afa84`.
+- No production changes and no new test file.
