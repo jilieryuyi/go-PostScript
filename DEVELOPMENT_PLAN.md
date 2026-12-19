@@ -2527,3 +2527,12 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### Increment 811 — CI diagnostics
 - Go CI #2653 and Runner Diagnostic #2267 failed; both job step lists were empty and logs returned `BlobNotFound`. Root cause unavailable; proceed with the next planned increment.
+
+### Increment 812 — end-to-end BOS IEEE-754 real validation
+- [x] Archived the plan before implementation: `docs/plans/2026-12-19-parser-bos-ieee754-integration-increment-812.md`.
+- [x] Added `TestParseBinaryRealIEEE754BitPatternsEndToEnd` to existing `parser/parser_test.go`; no new test file.
+- [x] Exercises raw BOS real records across big-endian, little-endian, big-header/native-real, and little-header/native-real variants.
+- [x] Confirms NaN and ±Inf are rejected after Lexer decoding; finite signed zero, subnormal, normal, and maximum float32 values reach Real AST atoms with sign preserved.
+- [ ] Run gofmt, focused parser tests, `go test ./...`, race, vet, and coverage; not executed in this GitHub-only session.
+- [ ] Check and record CI diagnostics; CI failures do not block development.
+- Implementation complete; runtime validation pending.
