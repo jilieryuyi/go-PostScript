@@ -4269,3 +4269,10 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Corrected the malformed unused-tag fixture to set the second object record's tag byte non-zero; the first record's byte remains the valid sequence tag.
 - [x] Changes are grouped in existing `lexer/lexer_test.go`; no production code change and no new test file.
 - [ ] Focused/full Lexer tests and CI verification remain pending; no pass is claimed.
+
+
+## Increment 1069 — BOS executable system-name fixture
+- [x] Archived plan: `docs/plans/2026-12-20-lexer-bos-executable-system-name-fixture-increment-1069.md`.
+- [x] Updated the mixed-object BOS test's system-name record to set its executable bit. The expected `EncodedSystemName{Index: 7, Literal: false}` now matches the record attributes for all four encoding variants.
+- [x] Change remains in existing `lexer/lexer_test.go`; no production change and no new test file.
+- [ ] Focused/full Lexer tests and CI verification remain pending; no pass is claimed.
