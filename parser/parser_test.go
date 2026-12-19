@@ -181,15 +181,15 @@ func TestParseRejectsMalformedAtomPayloads(t *testing.T) {
 			if syntaxErr.Message != tt.wantMessage {
 				t.Errorf("error message = %q, want %q", syntaxErr.Message, tt.wantMessage)
 			}
-			if p.pos != 1 {
-				t.Errorf("parser cursor after malformed atom = %d, want failing token index 1", p.pos)
+			if p.pos != 0 {
+				t.Errorf("parser cursor after malformed atom preflight = %d, want untouched cursor 0", p.pos)
 			}
 			_, repeatedErr := p.Parse()
 			if repeatedErr != err {
 				t.Errorf("repeated Parse error = %v (%p), want cached error %v (%p)", repeatedErr, repeatedErr, err, err)
 			}
-			if p.pos != 1 {
-				t.Errorf("parser cursor after cached malformed-atom error = %d, want 1", p.pos)
+			if p.pos != 0 {
+				t.Errorf("parser cursor after cached malformed-atom error = %d, want unchanged 0", p.pos)
 			}
 		})
 	}
@@ -852,15 +852,15 @@ func TestParseAtomPositionErrorUsesStartAndKeepsCursor(t *testing.T) {
 	if syntaxErr.Position != start {
 		t.Errorf("error position = %+v, want token Start %+v (not End %+v)", syntaxErr.Position, start, end)
 	}
-	if p.pos != 1 {
-		t.Errorf("parser cursor = %d, want failing atom index 1", p.pos)
+	if p.pos != 0 {
+		t.Errorf("parser cursor after payload preflight = %d, want untouched cursor 0", p.pos)
 	}
 	_, repeatedErr := p.Parse()
 	if repeatedErr != err {
 		t.Errorf("repeated Parse error = %v, want cached error %v", repeatedErr, err)
 	}
-	if p.pos != 1 {
-		t.Errorf("cursor after cached error = %d, want 1", p.pos)
+	if p.pos != 0 {
+		t.Errorf("cursor after cached error = %d, want unchanged 0", p.pos)
 	}
 }
 
@@ -5859,10 +5859,10 @@ func TestParseEmptyHomogeneousNumberArray(t *testing.T) {
 		{
 			Kind:  lexer.HomogeneousNumberArray,
 			Value: []any{},
-			Start: lexer.Position{Line: 1, Column: 1},
-			End:   lexer.Position{Line: 1, Column: 5},
+			Start: lexer.Position{Offset: 0, Line: 1, Column: 1},
+			End:   lexer.Position{Offset: 4, Line: 1, Column: 5},
 		},
-		{Kind: lexer.EOF, Start: lexer.Position{Line: 1, Column: 5}, End: lexer.Position{Line: 1, Column: 5}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 4, Line: 1, Column: 5}, End: lexer.Position{Offset: 4, Line: 1, Column: 5}},
 	}
 	program, err := New(tokens).Parse()
 	if err != nil {
@@ -8892,8 +8892,8 @@ func TestParseRejectsDuplicateEOF(t *testing.T) {
 	if syntaxErr.Position != position {
 		t.Errorf("error position = %+v, want first EOF position %+v", syntaxErr.Position, position)
 	}
-	if p.pos != 1 {
-		t.Errorf("parser cursor = %d, want 1 (first EOF consumed only)", p.pos)
+	if p.pos != 0 {
+		t.Errorf("parser cursor after EOF preflight = %d, want untouched cursor 0", p.pos)
 	}
 	_, repeatedErr := p.Parse()
 	if repeatedErr != err {
@@ -8923,15 +8923,15 @@ func TestParseRejectsTokensAfterEOFAtEOFPosition(t *testing.T) {
 	if syntaxErr.Position != eofPosition {
 		t.Errorf("error position = %+v, want EOF position %+v", syntaxErr.Position, eofPosition)
 	}
-	if p.pos != 2 {
-		t.Errorf("parser cursor after trailing-token error = %d, want 2 (immediately after EOF)", p.pos)
+	if p.pos != 0 {
+		t.Errorf("parser cursor after trailing-token preflight = %d, want untouched cursor 0", p.pos)
 	}
 	_, repeatedErr := p.Parse()
 	if repeatedErr != err {
 		t.Errorf("repeated Parse() error = %p, want cached error %p", repeatedErr, err)
 	}
-	if p.pos != 2 {
-		t.Errorf("parser cursor after cached error = %d, want unchanged 2", p.pos)
+	if p.pos != 0 {
+		t.Errorf("parser cursor after cached error = %d, want unchanged 0", p.pos)
 	}
 }
 
