@@ -23604,3 +23604,42 @@ func TestOperatorRegistryNamesReturnsDetachedSortedSnapshot(t *testing.T) {
 		t.Fatalf("fresh Names() after snapshot mutation = %v, want %v", fresh, want)
 	}
 }
+
+
+func TestExecutionContextRejectedTicksPreserveBudgetAccounting(t *testing.T) {
+	tests := []struct {
+		name   string
+		budget uint64
+		ticks  uint64
+	}{
+		{name: "zero budget", budget: 0},
+		{name: "exhausted budget", budget: 1, ticks: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			context, err := NewExecutionContext(1, 1, tt.budget)
+			if err != nil {
+				t.Fatalf("NewExecutionContext: %v", err)
+			}
+			for i := uint64(0); i < tt.ticks; i++ {
+				if err := context.Tick(); err != nil {
+					t.Fatalf("Tick %d before exhaustion: %v", i+1, err)
+				}
+			}
+
+			wantSteps := tt.ticks
+			wantRemaining := tt.budget - tt.ticks
+			for attempt := 0; attempt < 3; attempt++ {
+				if err := context.Tick(); !errors.Is(err, ErrExecutionLimit) {
+					t.Fatalf("rejected Tick %d error = %v, want ErrExecutionLimit", attempt+1, err)
+				}
+				if got := context.Steps(); got != wantSteps {
+					t.Errorf("Steps after rejected Tick %d = %d, want unchanged %d", attempt+1, got, wantSteps)
+				}
+				if got := context.RemainingBudget(); got != wantRemaining {
+					t.Errorf("RemainingBudget after rejected Tick %d = %d, want unchanged %d", attempt+1, got, wantRemaining)
+				}
+			}
+		})
+	}
+}
