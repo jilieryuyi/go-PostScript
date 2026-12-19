@@ -123,3 +123,10 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - An authorized repository operator must manually dispatch **Go CI** on `main`; dispatch **Parser and Lexer Coverage** if the canonical run does not produce both profiles.
 - No Lexer/Parser coverage percentage is available. Preserve the 100.0% gates and choose follow-up changes only from real `go tool cover -func` output or a concrete failing test.
 - Plan: `docs/plans/2026-12-20-coverage-evidence-recovery-increment-1195.md`.
+
+## Increment 1197 — CI runner allocation recheck (2026-12-20)
+- Rechecked the latest 15 Actions runs. Go CI `50550066755` remains the newest run; there is no newer dispatch or push run.
+- Run `50550066755` is still Pending (attempt 1), with no job records, no artifacts, and no updated execution after its initial run start. This is a pre-job allocation stall, not a test failure.
+- Both Go CI and Parser and Lexer Coverage workflows are enabled and define `workflow_dispatch`. Go CI concurrency has `cancel-in-progress: false`; its first job step records hosted-runner metadata, and coverage/report/artifact steps run with `always()` after a runner starts.
+- The linked GitHub connection has repository admin/push permission, but the available Actions tool surface has no workflow-dispatch operation; it can inspect runs and rerun existing failed jobs only. The pending run has no failed job to rerun.
+- Plan: `docs/plans/2026-12-20-ci-runner-allocation-recheck-increment-1197.md`.
