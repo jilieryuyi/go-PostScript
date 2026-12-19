@@ -7048,3 +7048,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 - CI outcome for final implementation commit `e22f3a1d84baf04821b1eee2c9ad1cda173f8d6a`: Runner Diagnostic failed (run `50459506292`); Go CI failed (run `50459506287`). Both job responses omitted step details/logs, so root cause is not established. Development continues independently.
+
+
+## 2026-12-19 — Increment 776: Sequential composite depth recovery and failure isolation
+
+- [x] Added `FuzzParserSequentialCompositeDepthRecovery` in the existing `parser/parser_test.go`.
+- [x] Generated one to three valid top-level composite siblings with mixed nested Array, Procedure, and Dictionary nodes, followed by a sibling exceeding `maxDepth`.
+- [x] Verified the successful prefix is consumed once, the failing sibling rolls back to its own opener, SyntaxError identifies the first over-limit opener, Program remains nil, and depth returns to zero.
+- [x] Verified repeated Parse preserves cached error and state; a fresh Parser successfully parses the equivalent within-limit stream.
+- [x] No production code changes and no new test file.
+- [ ] Local gofmt, focused fuzz, package/full tests, race, and vet not executed; no pass claimed.
+- [ ] CI for implementation commit `518753913edc0fec562407a03c4ec4e07e670497` pending.
+- Plan: `docs/plans/2026-12-19-parser-sequential-composite-depth-recovery-increment-776.md`.
