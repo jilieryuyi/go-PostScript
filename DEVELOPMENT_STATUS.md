@@ -3597,3 +3597,12 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Added a positive case asserting `<~zz~>` decodes to eight zero bytes.
 - [x] Kept tests consolidated in `lexer/lexer_test.go`.
 - [ ] CI verification pending; no test pass claimed.
+
+
+## Increment 996 — CI failure inventory and Lexer conformance triage
+- [x] Reviewed the full available Go CI #3046 job log and grouped historical Lexer, BOS, Parser, and VM failures.
+- [x] Revalidated PLRM system-name table cardinality and representative index anchors against the source constants and existing tests.
+- [x] Distinguished historical ASCII85 failures from the later strict-validator and valid repeated-`z` fixture commits.
+- [ ] Fresh current-main CI validation is still unavailable; Go CI #3052 is pending with no jobs allocated and Runner Diagnostic #2666 is queued.
+- [ ] Next: obtain fresh CI evidence, then fix only failures reproducible on current main and grounded in PostScript semantics.
+- No code changes or test passes are claimed for this increment.
