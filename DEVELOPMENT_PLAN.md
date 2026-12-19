@@ -1514,3 +1514,16 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; unavailable through the current GitHub connection.
 - [x] Push-workflow lookup for final test commit `6d8f10882321548e6718f5d68910a478f481d4eb` returned no workflow runs; no CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-three-way-cross-linked-cycle-increment-694.md`.
+
+
+### 2026-12-19 — Increment 695: Three-node cross-cycle depth and retry isolation
+- [x] Archived the incremental plan before implementation.
+- [ ] Add bounded `FuzzBinaryObjectNodeThreeNodeCrossCycleRetryIsolation` to `parser/parser_test.go`.
+- [ ] Cover root→A/B/C, A→X, B→P→Y, C→Q→Z, and X→Y→Z→X.
+- [ ] Verify exact maxDepth boundaries from root, wrappers, and all cycle nodes.
+- [ ] Alternate failures and successes with one caller-owned path map and assert cleanup.
+- [ ] Verify finite cycle closures and scalar/source-position parity.
+- [ ] Keep tests consolidated; no extra test file or production change unless a defect is demonstrated.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing when execution is available.
+- [ ] Record CI independently; CI failure/unavailability does not block development.
+- Plan: `docs/plans/2026-12-19-three-node-cross-cycle-increment-695.md`.
