@@ -3349,3 +3349,6 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [ ] CI outcome pending; no test-pass claim.
 - Status: regression source committed; runtime validation pending. Existing traversal already checks every path; no production change required.
 - Commit: `0f8e435` (shared-subgraph depth regressions).
+
+
+- Increment 912 CI observation: Go CI run `50481980037` and Runner Diagnostic run `50481980091` both failed; each job exposes `steps=null` with no test output. This does not establish a code-level test failure. Local Go validation remains unavailable; development continues.
