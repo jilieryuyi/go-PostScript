@@ -7518,3 +7518,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage remain unexecuted; no passing-test or coverage claim is made.
 - [x] Go CI #2817/#2818 and Runner Diagnostic #2431/#2432 failed without step summaries or log URLs; root cause unknown. Development continued per requirement.
 - Plan: `docs/plans/2026-12-19-parser-empty-dictionary-delimiter-boundaries-increment-925.md`.
+
+
+## 2026-12-19 — Increment 926: empty Procedure delimiter and following-root boundaries
+
+- [x] Added `TestParseEmptyProcedureTriviaPreservesDelimiterAndRootBoundaries` to the existing `parser/parser_test.go`.
+- [x] Covered adjacent `{}`, comment/LF trivia between braces, and CRLF trivia with preceding/following integer roots.
+- [x] Asserted empty executable ProcedureNode, exact opening-token identity and one-byte source span, integer root order, and parser cursor/depth.
+- [x] No production-code change and no additional test file.
+- [ ] Local gofmt, focused Parser tests, `go test ./...`, race, vet, and independent Lexer/Parser coverage remain unexecuted; no pass or coverage percentage is claimed.
+- [ ] CI status has not yet been verified for this commit.
+- Plan: `docs/plans/2026-12-19-parser-empty-procedure-delimiter-boundaries-increment-926.md`.
+- Test commit: `dc0f31f48441b5936efac16c926f29aea65d57c1`.
