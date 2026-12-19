@@ -33551,11 +33551,11 @@ func TestParseRejectsMalformedEOFStreamContracts(t *testing.T) {
 
 func TestValidateBinarySequenceMetadataHeaderAndRecordBoundaries(t *testing.T) {
 	tests := []struct {
-		name       string
-		topLevel   int
-		totalSize  int
+		name        string
+		topLevel    int
+		totalSize   int
 		objectCount int
-		wantError  string
+		wantError   string
 	}{
 		{name: "normal header exact boundary", topLevel: 255, totalSize: 4},
 		{name: "normal header too small", topLevel: 255, totalSize: 3, wantError: "binary object sequence total size 3 cannot contain 0 object records and its 4-byte header"},
