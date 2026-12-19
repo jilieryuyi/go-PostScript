@@ -215,6 +215,7 @@ func prepareTokenSliceClones(values []any) ([]anySliceCloneRegion, []byteSliceCl
 	}
 
 	elementSize := reflect.TypeOf((*any)(nil)).Elem().Size()
+	objectSize := reflect.TypeOf(lexer.BinaryObject{}).Size()
 	sort.Slice(anyViews, func(i, j int) bool {
 		return anyViews[i].pointer < anyViews[j].pointer
 	})
@@ -618,7 +619,7 @@ func (p *Parser) parseObject() (Node, error) {
 			case int64:
 				// Integer values are emitted by the binary homogeneous-array decoder.
 			case float64:
-				if !isFiniteReal(value) {
+				if !isFiniteReal(value.(float64)) {
 					return Node{}, &SyntaxError{Position: tok.Start, Message: "invalid homogeneous number array element: non-finite real"}
 				}
 				kind = lexer.Real
