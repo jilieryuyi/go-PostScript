@@ -290,9 +290,8 @@ func (l *Lexer) advanceOpaque(n int) {
 		case '\r':
 			if l.off < end && l.src[l.off] == '\n' {
 				l.off++
-			} else if l.off == end && l.off < len(l.src) {
+			} else if l.off == end && l.off < len(l.src) && l.src[l.off] == '\n' {
 				// Defer the CRLF decision when the opaque chunk ends at CR.
-				// The next advance clears this state for non-LF bytes too.
 				l.pendingCR = true
 			}
 			l.line++
