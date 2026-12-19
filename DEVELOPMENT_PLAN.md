@@ -1358,3 +1358,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Reused the existing parser test file; no production changes or extra test files.
 - [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
 - Plan: `docs/plans/2026-12-19-top-level-invalid-token-isolation-increment-670.md`.
+
+
+### 2026-12-19 — Increment 671: Composite delimiter boundary matrix fuzzing
+- [x] Archived the incremental plan before implementation.
+- [x] Added bounded `FuzzParserCompositeDelimiterBoundaryMatrix` to `parser/parser_test.go`.
+- [x] Covered all nine opener/closer pairs plus explicit EOF and truncated-stream boundaries.
+- [x] Verified matching-close success, mismatched-close errors, unterminated composites, exact positions, rollback, depth restoration, and cached results.
+- [x] Reused the existing parser test file; no production changes or extra test files.
+- [ ] Local gofmt, focused/full Go tests, active fuzzing, race tests, and coverage have not been executed; no pass is claimed.
+- Plan: `docs/plans/2026-12-19-composite-delimiter-boundary-matrix-increment-671.md`.
