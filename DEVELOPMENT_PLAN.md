@@ -5085,3 +5085,15 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - Test commit: `e7f6f553ea837615cb1318a6ad8f489cc829684a`.
 - Go CI run `50541959233`: pending, no runner execution evidence yet.
 - Runner Diagnostic run `50541959264`: queued, no execution evidence yet.
+
+
+## Increment 1155 correction
+- The added `TestParserSourcePositionHelperBoundaryMatrix` was removed in commit `c8ba1af5d49362f237151fae16055b714448ba9d` after checking the full existing `TestParserValidationHelperContracts` body; it already covers the same coordinate, delta, CRLF, predicate, and span contracts. Do not count Increment 1155 as new Parser coverage. The earlier CI run `50541959233` ended `cancelled`, not pending.
+
+## Increment 1156 — Lexer decimal-radix prefix classifier boundaries
+- [x] Archived plan: `docs/plans/2026-12-20-lexer-decimal-radix-prefix-increment-1156.md`.
+- [x] Added `TestHasDecimalRadixPrefixBoundaries` to the existing `lexer/lexer_test.go`; no new test file.
+- [x] Covered decimal prefixes, leading zeroes, empty/malformed suffixes, invalid radix candidates, signs, missing markers, non-decimal and Unicode prefixes.
+- [ ] Run gofmt, focused Lexer test, `go test ./...`, race, vet, and Lexer/Parser coverage; runner execution pending.
+- Test commit: `8c04d8af5ee559a431cdc8b064c87ffb6f9102c5`.
+- Go CI run `50542294870`: pending with no jobs allocated. Runner Diagnostic run `50542294853`: queued with job `155952632905` not started and no steps/logs.
