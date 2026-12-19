@@ -1545,10 +1545,13 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 
 ### 2026-12-19 — Increment 697: Shared-node dual-cycle traversal and retry parity
 - [x] Archived the incremental plan before implementation.
-- [ ] Add bounded `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity` to `parser/parser_test.go`.
-- [ ] Cover two cycles sharing X: X→Y→X and X→Z→W→X, with root/wrapper entry paths.
-- [ ] Verify both cycle closures and exact depth boundaries from all relevant roots.
-- [ ] Reuse a caller-owned path map across failure/retry and alternate entry order.
-- [ ] Keep tests consolidated; no extra test files or production changes unless a defect is demonstrated.
-- [ ] Record Go validation and CI state accurately; CI failures do not block development.
+- [x] Added bounded `FuzzBinaryObjectNodeSharedNodeDualCycleRetryParity` to `parser/parser_test.go`.
+- [x] Covered two cycles sharing X: X→Y→X and X→Z→W→X, with root branches entering X/Y/Z.
+- [x] Verified fail/pass depth boundaries: root 5/6; A 4/5; B/C 5/6; X/W 3/4; Y 4/5; Z 3/4.
+- [x] Asserted both closures from X/Y and alternate closure pattern from Z, plus scalar/source-position parity.
+- [x] Reused one caller-owned path map across failures, retries, and alternate entry orders; caller marks and sentinels remain unchanged.
+- [x] Corrected Z's boundary after checking its maximum traversal depth.
+- [x] Kept tests consolidated; no production changes or additional test files.
+- [ ] Run gofmt, `go test ./parser`, `go test ./...`, and focused fuzzing; not executed through GitHub file operations.
+- [x] Initial test commit CI runs failed with no job steps/logs available; cause unknown. Boundary correction commit had no workflow runs returned. No CI pass is claimed.
 - Plan: `docs/plans/2026-12-19-shared-node-dual-cycle-increment-697.md`.
