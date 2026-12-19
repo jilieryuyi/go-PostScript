@@ -4008,3 +4008,14 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - CI for test commit `0a51650962f87ea16c5a0c2a2b566b8f2d4d5572`: Go CI #3120 (`50516984384`) is pending with zero jobs allocated; Runner Diagnostic #2734 (`50516984307`) has one validation job queued with no steps/logs. Execution remains unverified.
 - Plan: `docs/plans/2026-12-20-parser-resolver-panic-cache-increment-1039.md`.
 - Implementation commits: `392cbcc9f35da8c75642f7769d509ad0cad64d76` (production fix), `16628a2a76cf42f6fb890c3b5ccccb9390eca22f` (token panic tests), `0a51650962f87ea16c5a0c2a2b566b8f2d4d5572` (BOS panic test).
+
+
+## Increment 1040 — Safe formatting of arbitrary Resolver panic values
+- [x] Changed `ResolverPanicError.Error()` from `%v` to `%T`, preventing formatting from invoking arbitrary caller-provided `String()` or `Error()` methods on recovered panic values.
+- [x] Kept the original recovered value intact in `ResolverPanicError.Value`.
+- [x] Added grouped hostile Stringer and hostile error-like panic payload regressions to existing `parser/parser_test.go`; no new test file.
+- [x] Verified in test assertions that both panic payloads are preserved and repeated `Error()` calls are stable and non-panicking.
+- [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted because no Go execution runner is exposed by the current GitHub editing connection. No test pass is claimed.
+- CI lookup for test commit `bae26f97f8ce973ddfd8966245da57fd2ea4a1fe` currently returns no push workflow run; execution status is unverified.
+- Plan: `docs/plans/2026-12-20-parser-safe-resolver-panic-error-format-increment-1040.md`.
+- Implementation commits: `401bb5889908380452ae8934282fc09d1a33adfc` (safe error formatting), `4efef7151cd91a679d651f5943bf41baba76dfab` and `bae26f97f8ce973ddfd8966245da57fd2ea4a1fe` (hostile panic payload tests).
