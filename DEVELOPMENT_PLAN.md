@@ -4094,3 +4094,11 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Archive `docs/plans/2026-12-20-lexer-bos-executable-system-name-fixture-increment-1069.md`.
 - [x] Set the executable bit on the system-name fixture in the existing mixed-object test.
 - [ ] Verify focused/full Lexer tests in CI.
+
+
+### 2026-12-20 — Increment 1070: Parser nested BOS system-name tag fixtures
+- [x] Inspect parser CI failures involving non-zero unused subsidiary Tag bytes in nested/shared BOS fixtures.
+- [x] Confirm Type 3 executability is represented by the high bit of the record type byte, while byte 1 is reserved for the first record's sequence tag.
+- [x] Archive `docs/plans/2026-12-20-parser-bos-system-name-tag-fixtures-increment-1070.md`.
+- [ ] Correct the affected existing Parser fixtures to set the executable type bit rather than the subsidiary tag byte.
+- [ ] Verify focused/full Parser tests in CI.
