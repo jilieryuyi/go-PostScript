@@ -5006,3 +5006,10 @@
 - No production code change or new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
 - Plan: `docs/plans/2026-12-19-interpreter-partial-operand-effects-on-failure-increment-518.md`.
 - Increment 518 CI: Go CI Run 50415303875 and Runner Diagnostic Run 50415303933 both failed. Job step lists were unavailable (`steps=null`); log downloads returned `BlobNotFound`. Root cause unknown. CI failure does not block the next increment.
+
+## 2026-12-19 — Increment 519: dictionary contents after execution failure
+- Added `TestExecuteDoesNotRollbackDictionaryContentsAfterLaterOperatorFailure` to existing `vm/vm_test.go`, with subtests for inserting a new userdict entry and replacing an existing entry.
+- Both paths execute `def` successfully and then return a sentinel error from a later operator. The tests assert that dictionary-stack structure is restored but the successful dictionary-object mutation remains.
+- Code inspection confirms the distinction: Execute snapshots dictionary-stack entries, while `operatorDef` calls `Dictionary.Put`; the dictionary object's entries are not part of the deferred rollback snapshot.
+- No production change and no new test file. Local gofmt and Go tests have not been executed; no passing result is claimed.
+- Plan: `docs/plans/2026-12-19-interpreter-dictionary-content-effects-on-failure-increment-519.md`.
