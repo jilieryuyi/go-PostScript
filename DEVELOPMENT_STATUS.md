@@ -1539,3 +1539,15 @@ See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) for the incremental roadmap and b
 - [x] Plan archived at `docs/plans/2026-12-19-sequential-bos-failure-recovery-increment-703.md`.
 - Test commit: `3b1e00cc278ca787bb837d6ef625be9206a41ec6`; assertion correction: `650f744bbdaef0afa1b97d06969a4d2abb9360e3`.
 - CI: no workflow run returned for final test commit at review time; no test result inferred.
+
+
+## Increment 704 — BOS multi-root late-failure atomicity fuzz
+- [x] Added bounded `FuzzParserBOSMultiRootLateFailureAtomicity` to `parser/parser_test.go`.
+- [x] Covers one to six valid declared roots followed by malformed integer, string, array-reference, or unsupported records.
+- [x] Checks exact positioned SyntaxError, nil Program, cursor/depth preservation, and identical cached error.
+- [x] Verifies caller-owned records remain unchanged and no partial Program escapes.
+- [x] No production changes and no new test file.
+- [ ] Formatting, Go tests, active fuzzing, race, vet, and coverage remain unexecuted; no pass is claimed.
+- [x] Plan archived at `docs/plans/2026-12-19-bos-multi-root-late-failure-fuzz-increment-704.md`.
+- Test commit: `08d90dcffc6cea49c92e9ff61ef4a3b99582ac25`.
+- CI: review pending.
