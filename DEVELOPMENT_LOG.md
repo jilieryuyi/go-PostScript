@@ -139,3 +139,12 @@
 - The format check failed because the newly appended Parser and VM tests had excess blank lines. Both consolidated test files were normalized in commits `d9ab45274307681dcda965c7d88b1ba8b233d87d` and `f222ffc4280c8c9ce6baf4a935b2ee2d369f685f`.
 - The race-test diagnostic artifact reports 131 top-level failing test groups/subtests across Lexer, Object, Parser, and VM. This is a real test-suite failure, not a runner-queue symptom; it requires incremental triage and remediation. Fuzz steps and go vet completed successfully in that run, while ordinary tests were skipped after the format check failed.
 - No full test/race pass is claimed. Current commits need a non-cancelled CI run before their results can be verified.
+
+
+## 2026-12-20 — Increment 1061: ResolverPanicError diagnostic assertion
+
+- Archived plan: `docs/plans/2026-12-20-parser-resolver-panic-message-assertion-increment-1061.md`.
+- CI #3155 race-test diagnostics showed both sequential and concurrent `TestParserResolverPanicIsCached` subtests failing because the test expected the obsolete text `resolver panicked:`, while the implementation emits `system-name resolver panicked (value type ...)`.
+- Updated the single assertion in the existing `parser/parser_test.go` to check the stable phrase `resolver panicked`, avoiding punctuation coupling.
+- Test commit: `ccb8866cd3ee48a9d734a40f0167a290c065ce2e`.
+- No production changes or new test files. Verification remains pending CI.
