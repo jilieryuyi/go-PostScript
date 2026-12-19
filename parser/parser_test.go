@@ -22367,6 +22367,65 @@ func TestParserConcurrentParseSingleFlight(t *testing.T) {
 	}
 }
 
+// TestParserConcurrentParseSuppressesResolverOnPreflightFailure verifies
+// malformed later syntax is rejected before any concurrent Parse caller can
+// trigger an earlier encoded-name Resolver callback.
+func TestParserConcurrentParseSuppressesResolverOnPreflightFailure(t *testing.T) {
+	const callers = 64
+	resolverCalls := 0
+	resolver := lexer.SystemNameResolverFunc(func(index uint32) (string, bool) {
+		resolverCalls++
+		return "add", true
+	})
+	tokens := []lexer.Token{
+		{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 23}},
+		{Kind: lexer.ArrayStart},
+		{Kind: lexer.Integer, Value: int64(7)},
+		{Kind: lexer.EOF},
+	}
+	p := NewWithSystemNameResolver(tokens, resolver)
+
+	type result struct {
+		program *Program
+		err     error
+	}
+	results := make([]result, callers)
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(callers)
+	for i := 0; i < callers; i++ {
+		go func(index int) {
+			defer wg.Done()
+			<-start
+			results[index].program, results[index].err = p.Parse()
+		}(i)
+	}
+	close(start)
+	wg.Wait()
+
+	first := results[0]
+	if first.program != nil {
+		t.Fatalf("Parse() returned partial Program %#v, want nil", first.program)
+	}
+	if first.err == nil {
+		t.Fatal("Parse() error = nil, want unterminated-array SyntaxError")
+	}
+	if _, ok := first.err.(*SyntaxError); !ok || !strings.Contains(first.err.Error(), "unexpected EOF") {
+		t.Fatalf("Parse() error = %T (%v), want *SyntaxError containing unexpected EOF", first.err, first.err)
+	}
+	for i, got := range results {
+		if got.program != nil || got.err != first.err {
+			t.Fatalf("caller %d received (%p, %p), want (nil, %p)", i, got.program, got.err, first.err)
+		}
+	}
+	if resolverCalls != 0 {
+		t.Fatalf("Resolver calls = %d, want 0 because preflight must reject malformed syntax first", resolverCalls)
+	}
+	if p.pos != 0 || p.depth != 0 {
+		t.Fatalf("original Parser state = pos %d depth %d, want 0/0 after isolated preflight failure", p.pos, p.depth)
+	}
+}
+
 // TestParserParseFailureCacheAndCursorMatrix verifies every major top-level
 // syntax failure is cached once and leaves a stable parser boundary.
 func TestParserParseFailureCacheAndCursorMatrix(t *testing.T) {
