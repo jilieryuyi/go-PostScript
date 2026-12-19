@@ -2673,6 +2673,6 @@ A roadmap item is complete only when implementation, focused tests, relevant int
 - [x] Parses nested array → procedure → dictionary → array with CRLF/LF comments, tab, and spaces.
 - [x] Verifies AST nesting, dictionary key/value ordering, and exact Start/End positions for all composite openers and selected leaf atoms.
 - [ ] gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage not executed; no pass or coverage percentage claimed.
-- [ ] Push workflows Go CI #2668 and Runner Diagnostic #2282 were queued for test commit `2f9157c`; results pending.
+- [x] Push workflows Go CI #2668 and Runner Diagnostic #2282 failed for test commit `2f9157c`; both jobs returned no steps and no logs URL. Treat as infrastructure/diagnostic failure, not a confirmed test-code failure.
 - Implementation complete; runtime validation and CI pending.
 
