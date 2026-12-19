@@ -29,4 +29,4 @@ Only commands actually executed may be marked passed. Record unavailable local e
 - Restricts the shared array to ReadOnly and verifies a failed VM `put` preserves all operand references/order and does not change array contents.
 - No production code changes and no new test files; tests remain grouped in `vm/vm_test.go`.
 - Local gofmt, `go test ./vm`, and `go test ./...` were not executed through this environment; no pass is claimed.
-- Push workflow lookup for test commit `4363b724756430823f5386bb0b2ba191a6c19b54` returned no workflow runs at check time; CI status unavailable.
+- Push workflow lookup for test commit `e94ac09fc2beed08563ac4c6644cf70ec48de820` initially returned no runs; a subsequent Actions check found Go CI Run `50418143422` and Runner Diagnostic Run `50418143392` failed. Both jobs exposed empty step lists, so root cause is unknown.
