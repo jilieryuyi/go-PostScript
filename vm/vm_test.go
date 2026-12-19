@@ -17500,7 +17500,7 @@ func TestInterpreterExecutableArrayExpansionBoundaries(t *testing.T) {
 	t.Run("nested expansion overflow", func(t *testing.T) {
 		context, err := NewExecutionContext(8, 4, 16)
 		if err != nil { t.Fatal(err) }
-		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 3)
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 4)
 		if err != nil { t.Fatal(err) }
 		nested := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 			{Kind: object.IntegerKind, Value: int64(5803)},
