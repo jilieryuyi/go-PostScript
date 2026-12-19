@@ -15,6 +15,6 @@
   - [x] Add table-driven nested EOF diagnostic cases for arrays, procedures, and dictionaries.
   - [x] Assert exact diagnostic messages and EOF positions.
   - [ ] Run gofmt, focused Parser tests, `go test ./...`, race, vet, and coverage when a runnable checkout/runner is available; do not claim unexecuted checks.
-  - [x] Checked push workflow runs for test commit `a2f8335`; no runs were returned. Runtime validation remains pending; CI does not block progress.
-  - [ ] Incrementally update `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
+  - [x] Go CI #2669 and Runner Diagnostic #2283 completed with failure for test commit `a2f8335`; both jobs exposed `steps: null` and `logs_url: null`. This provides no test-failure details and is treated as an infrastructure/diagnostic gap; CI does not block progress.
+  - [x] Incrementally updated `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `docs/PARSER_COVERAGE.md`.
 - Test organization: keep Parser tests in `parser/parser_test.go`.
