@@ -36771,3 +36771,25 @@ func TestParseSourceMetadataErrorsPrecedeAtomPayloadErrors(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseAcceptsMaximumMonotonicCoordinateDeltas(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	start := lexer.Position{Offset: 0, Line: 1, Column: 1}
+	end := lexer.Position{Offset: maxInt, Line: maxInt, Column: 1}
+	tokens := []lexer.Token{
+		{Kind: lexer.Integer, Value: int64(1), Start: start, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
+	}
+
+	program, err := New(tokens).Parse()
+	if err != nil {
+		t.Fatalf("Parse() rejected maximum monotonic coordinate delta: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("Parse() program = %#v, want one AST node", program)
+	}
+	if got := program.Nodes[0].Token.End; got != end {
+		t.Errorf("token end = %+v, want %+v", got, end)
+	}
+}
