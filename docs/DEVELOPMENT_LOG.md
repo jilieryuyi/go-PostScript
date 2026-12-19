@@ -8022,3 +8022,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Fixed the two gofmt deviations in the existing Parser test file identified by CI #3308.
 - Recorded #3308 results: Lexer coverage 100.0%, Parser profile blocked by test failures, three fuzz targets and vet passed, race failed on older tests.
 - Plan archived at `docs/plans/2026-12-20-ci-3308-parser-gofmt-followup-increment-1215.md`; latest CI #3323 pending.
+
+
+## 2026-12-20 — Increment 1216: final BOS header fixture
+- Corrected the last extended BOS test helper to use count bytes [2:4].
+- Confirmed no remaining [1:3] slices in the Lexer test file.
+- Plan archived at `docs/plans/2026-12-20-final-bos-header-fixture-increment-1216.md`; CI #3324 pending.
