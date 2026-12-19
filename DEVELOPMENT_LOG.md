@@ -1120,3 +1120,8 @@
 - Archived plan: `docs/plans/2026-12-20-plrm-numeric-ascii85-audit-increment-1177.md`.
 - Performed static numeric and ASCII85 grammar review; kept tests consolidated and avoided speculative code changes.
 - Hosted Actions jobs remain queued without output; no test or coverage result is claimed.
+
+## Increment 1178 — Parser composite/BOS boundary audit
+- Archived plan: `docs/plans/2026-12-20-parser-composite-bos-boundary-audit-increment-1178.md`.
+- Completed static review of composite grammar and BOS graph materialization against existing Parser regression coverage.
+- No speculative source change or duplicate test file added. CI remains queued; no runtime pass claimed.
