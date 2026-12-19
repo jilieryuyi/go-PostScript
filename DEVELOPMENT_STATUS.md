@@ -3992,6 +3992,6 @@ CI for test commit `44cded06a49b9019ee4ef30ca399c78c27d7b557`: Go CI #3092 (`505
 - [x] Asserts the original Parser cursor/depth remain at 0/0 after isolated preflight failure.
 - [x] Checked the diagnostic assertion against `parseComposite`; corrected it to the exact unterminated-composite diagnostic.
 - [ ] gofmt and executable tests (`go test ./parser`, `go test ./...`, race, vet) remain unexecuted; no Go execution runner is exposed by this GitHub editing connection. No test pass is claimed.
-- CI lookup for test commit `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a` returned no push workflow run at the time of inspection; execution status therefore remains unverified.
+- CI for test commit `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a`: Go CI #3117 (`50516733333`) is pending with zero jobs allocated; Runner Diagnostic #2731 (`50516733384`) has one validation job queued. No steps/logs are available, so no test pass is claimed.
 - Plan: `docs/plans/2026-12-20-parser-concurrent-resolver-preflight-failure-increment-1038.md`.
 - Implementation commits: `5a517ed822af4dfc32188ea33c6b98e444855c83` (test), `500c3c63c17e9e7fa4c6772b489b79a47ae4e86a` (diagnostic assertion correction).
