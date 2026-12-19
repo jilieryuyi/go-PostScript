@@ -4027,6 +4027,109 @@ func TestParseAcceptsMonotonicAndUnspecifiedSourceCoordinates(t *testing.T) {
 	})
 }
 
+func TestParseRejectsInconsistentOffsetCoordinateDeltas(t *testing.T) {
+	position := func(offset, line, column int) lexer.Position {
+		return lexer.Position{Offset: offset, Line: line, Column: column}
+	}
+	tests := []struct {
+		name string
+		tokens []lexer.Token
+		wantPosition lexer.Position
+		wantMessage string
+	}{
+		{
+			name: "same-line token span mismatch",
+			tokens: []lexer.Token{
+				{Kind: lexer.Name, Text: "x", Value: "x", Start: position(0, 1, 1), End: position(2, 1, 2)},
+				{Kind: lexer.EOF, Start: position(2, 1, 2), End: position(2, 1, 2)},
+			},
+			wantPosition: position(2, 1, 2),
+			wantMessage: "inconsistent token source coordinates: byte offset delta 2 does not match same-line column delta 1",
+		},
+		{
+			name: "cross-line span too short",
+			tokens: []lexer.Token{
+				{Kind: lexer.Name, Text: "x", Value: "x", Start: position(0, 1, 1), End: position(1, 3, 1)},
+				{Kind: lexer.EOF, Start: position(1, 3, 1), End: position(1, 3, 1)},
+			},
+			wantPosition: position(1, 3, 1),
+			wantMessage: "inconsistent token source coordinates: byte offset delta 1 is smaller than line delta 2",
+		},
+		{
+			name: "adjacent same-line boundary mismatch",
+			tokens: []lexer.Token{
+				{Kind: lexer.Name, Text: "a", Value: "a", Start: position(0, 1, 1), End: position(1, 1, 2)},
+				{Kind: lexer.Name, Text: "b", Value: "b", Start: position(3, 1, 3), End: position(4, 1, 4)},
+				{Kind: lexer.EOF, Start: position(4, 1, 4), End: position(4, 1, 4)},
+			},
+			wantPosition: position(3, 1, 3),
+			wantMessage: "inconsistent token source coordinates: byte offset delta 2 does not match same-line column delta 1",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := New(tt.tokens)
+			program, err := p.Parse()
+			if program != nil {
+				t.Fatalf("Parse() program = %#v, want nil", program)
+			}
+			syntaxErr, ok := err.(*SyntaxError)
+			if !ok {
+				t.Fatalf("Parse() error = %T (%v), want *SyntaxError", err, err)
+			}
+			if syntaxErr.Message != tt.wantMessage {
+				t.Errorf("message = %q, want %q", syntaxErr.Message, tt.wantMessage)
+			}
+			if syntaxErr.Position != tt.wantPosition {
+				t.Errorf("position = %+v, want %+v", syntaxErr.Position, tt.wantPosition)
+			}
+			if p.pos != 0 || p.depth != 0 {
+				t.Errorf("parser state = pos %d depth %d, want 0/0", p.pos, p.depth)
+			}
+		})
+	}
+}
+
+func TestParseAcceptsOffsetCoordinateDeltasForLFCRLFAndZeroWidth(t *testing.T) {
+	tests := []struct {
+		name string
+		start lexer.Position
+		end lexer.Position
+	}{
+		{
+			name: "same-line bytes",
+			start: lexer.Position{Offset: 0, Line: 1, Column: 1},
+			end: lexer.Position{Offset: 4, Line: 1, Column: 5},
+		},
+		{
+			name: "LF transition",
+			start: lexer.Position{Offset: 0, Line: 1, Column: 1},
+			end: lexer.Position{Offset: 2, Line: 2, Column: 1},
+		},
+		{
+			name: "CRLF transition",
+			start: lexer.Position{Offset: 0, Line: 1, Column: 1},
+			end: lexer.Position{Offset: 3, Line: 2, Column: 1},
+		},
+		{
+			name: "zero-width position",
+			start: lexer.Position{Offset: 7, Line: 3, Column: 4},
+			end: lexer.Position{Offset: 7, Line: 3, Column: 4},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens := []lexer.Token{
+				{Kind: lexer.Name, Text: "x", Value: "x", Start: tt.start, End: tt.end},
+				{Kind: lexer.EOF, Start: tt.end, End: tt.end},
+			}
+			if _, err := New(tokens).Parse(); err != nil {
+				t.Fatalf("Parse() error = %v, want nil for valid coordinate delta", err)
+			}
+		})
+	}
+}
+
 func TestParseRejectsUnknownTokenKindPreservesPosition(t *testing.T) {
 	tokens := []lexer.Token{{Kind: lexer.Kind(255), Start: lexer.Position{Line: 4, Column: 9}}, {Kind: lexer.EOF}}
 	_, err := New(tokens).Parse()
