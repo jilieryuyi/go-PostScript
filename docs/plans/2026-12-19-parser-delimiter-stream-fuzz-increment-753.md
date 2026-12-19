@@ -14,3 +14,5 @@
 - Branch: `main`.
 
 - Test commit: `fdb022a08bbdd39d3766c0e03842c84b5f06a792`.
+
+- CI follow-up: Increment 752 Go CI #2577 and Runner Diagnostic #2191 failed; Increment 753 Go CI #2578 and Runner Diagnostic #2192 failed. All jobs returned `steps=null` and `logs_url=null`; root cause unavailable. CI failures do not block development.
