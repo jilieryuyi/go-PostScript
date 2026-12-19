@@ -1249,3 +1249,11 @@
 - Code commit: `4a93eed24906d1c3ffda014d4d3c8548088745f2`.
 - Local formatting and Go tests remain unexecuted; no pass is claimed.
 - Go CI Run `50549503993` (#3297) targets the code commit and remains Pending with zero jobs and no logs; no CI pass is claimed.
+
+
+## Increment 1193 — Nested Stopped cleanup preserves the live outer scope
+- Archived the incremental plan before implementation: `docs/plans/2026-12-20-nested-stopped-cleanup-increment-1193.md`.
+- The existing suite covers nested Stopped outcomes, but this increment targets the intermediate execution-stack state immediately after the inner stop is caught.
+- Planned observer asserts that only the outer Stopped marker remains and inner pending work has been discarded; final operands must preserve inner true and outer false results.
+- Keep all coverage grouped in `vm/vm_test.go`; no new test file.
+- Runtime and CI results pending; no pass is claimed.
